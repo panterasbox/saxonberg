@@ -16,10 +16,16 @@ import { FusionMixin } from "../../../lib/material/Fusion";
 import { PorosityMixin } from "../../../lib/material/Porosity";
 import { VolatilityMixin } from "../../../lib/material/Volatility";
 
-export default class Salt extends CompoundMixin(
+export default class Salt extends VolatilityMixin(
   SolutionMixin(
-    AcidityMixin(
-      SolidityMixin(FusionMixin(PorosityMixin(VolatilityMixin(Mineral)))),
+    SolidityMixin(
+      PorosityMixin(
+        FusionMixin(
+          CompoundMixin(
+            AcidityMixin(Mineral),
+          ),
+        ),
+      ),
     ),
   ),
 ) {}

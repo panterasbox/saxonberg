@@ -338,7 +338,7 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
   // ⭐ A soilable thing is washed (`WashableMixin`, controller-liquidity W7c):
   // `wash` asks it the plan, and the default washes the load by `washSite`.
   // …and brushed (`BrushableMixin`, decomposition D9): the loose dirt out.
-  return class SoilableMixin extends BrushableMixin(WashableMixin(Base)) implements Soilable {
+  return class SoilableMixin extends WashableMixin(BrushableMixin(Base)) implements Soilable {
     static _mixinName: string = 'SoilableMixin';
 
     static fieldMeta: FieldMeta = {

@@ -102,8 +102,16 @@ const NO_SENSE_REASON: Record<VerbSense, Extract<SenseAnswer, { ok: false }>['re
   taste: 'no-taste',
 };
 
-const ActorBase = DispositionedMixin(
-  CombatantMixin(PerceptionMixin(MobileMixin(EngagedMixin(SensorMixin(Creature))))),
+const ActorBase = SensorMixin(
+  PerceptionMixin(
+    MobileMixin(
+      EngagedMixin(
+        DispositionedMixin(
+          CombatantMixin(Creature),
+        ),
+      ),
+    ),
+  ),
 );
 
 export abstract class Actor extends ActorBase {

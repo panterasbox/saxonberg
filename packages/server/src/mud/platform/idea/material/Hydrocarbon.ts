@@ -13,6 +13,12 @@ import { VolatilityMixin } from "../../../lib/material/Volatility";
 import { ToxicityMixin } from "../../../lib/material/Toxicity";
 import { SolidityMixin } from "../../../lib/material/Solidity";
 
-export default class Hydrocarbon extends CombustionMixin(
-  FusionMixin(VolatilityMixin(SolidityMixin(ToxicityMixin(Organic)))),
+export default class Hydrocarbon extends VolatilityMixin(
+  ToxicityMixin(
+    SolidityMixin(
+      FusionMixin(
+        CombustionMixin(Organic),
+      ),
+    ),
+  ),
 ) {}

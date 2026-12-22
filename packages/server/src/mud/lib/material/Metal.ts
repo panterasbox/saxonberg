@@ -16,8 +16,14 @@ import { DegradationMixin } from "./Degradation";
 import { ToxicityMixin } from "./Toxicity";
 import { ExtractionMixin } from "./Extraction";
 
-export default class Metal extends ExtractionMixin(
+export default class Metal extends VolatilityMixin(
   ToxicityMixin(
-    DegradationMixin(SolidityMixin(FusionMixin(VolatilityMixin(Mineral)))),
+    SolidityMixin(
+      FusionMixin(
+        ExtractionMixin(
+          DegradationMixin(Mineral),
+        ),
+      ),
+    ),
   ),
 ) {}

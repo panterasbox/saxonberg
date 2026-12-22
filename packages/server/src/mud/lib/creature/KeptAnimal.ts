@@ -89,11 +89,15 @@ import type { Stuff } from '../stuff/Stuff';
 import type { Container } from '../spatial/Container';
 import { EquanimityMixin } from '../mind/Equanimity';
 
-// Named beneath the agency layers so the stack reads outermost-first and
-// inference does not collapse across this many nested factories in one
-// expression (the PlantPot lesson).
-const KeptAnimalBody = HandlingMixin(
-  BeliefStoreMixin(NamedMixin(EquanimityMixin(Actor))),
+// The body's layers named as one stack so inference does not collapse
+// across this many nested factories in one expression (the PlantPot
+// lesson).
+const KeptAnimalBody = NamedMixin(
+  HandlingMixin(
+    EquanimityMixin(
+      BeliefStoreMixin(Actor),
+    ),
+  ),
 );
 
 // ⭐ `BrandedMixin` INSIDE `Persistable`, for the reason above it: the

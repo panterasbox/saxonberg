@@ -11,6 +11,10 @@ import { OdorMixin } from "../../../lib/material/Odor";
 import { FusionMixin } from "../../../lib/material/Fusion";
 import { KineticMixin } from "../../../lib/material/Kinetic";
 
-export default class Glue extends CoatingMixin(
-  OdorMixin(FusionMixin(KineticMixin(Material))),
+export default class Glue extends OdorMixin(
+  KineticMixin(
+    FusionMixin(
+      CoatingMixin(Material),
+    ),
+  ),
 ) {}

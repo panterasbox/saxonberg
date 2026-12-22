@@ -167,7 +167,7 @@ export function GreenwareMixin<TBase extends MixinConstructor<Stuff & Wet & Mois
   // and so affords `carve` and `impress` to whoever is holding it or beside
   // it. Its own plan asks for the edge. Without the affordance `carve foot
   // on mug` was "I don't understand" (the ceramics drive).
-  class GreenwareMixin extends CarvableMixin(ImpressibleMixin(Base)) implements Greenware {
+  class GreenwareMixin extends ImpressibleMixin(CarvableMixin(Base)) implements Greenware {
     static _mixinName = 'GreenwareMixin';
 
     static markupAugmenters: MarkupAugmenter[] = [greenAugmenter];

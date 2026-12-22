@@ -16,10 +16,16 @@ import { KineticMixin } from "../../../lib/material/Kinetic";
 import { ExtractionMixin } from "../../../lib/material/Extraction";
 import { DegradationMixin } from "../../../lib/material/Degradation";
 
-export default class Wood extends DegradationMixin(
-  ExtractionMixin(
-    SolidityMixin(
-      PorosityMixin(CombustionMixin(ShrinkageMixin(KineticMixin(Plant)))),
+export default class Wood extends SolidityMixin(
+  ShrinkageMixin(
+    PorosityMixin(
+      KineticMixin(
+        ExtractionMixin(
+          DegradationMixin(
+            CombustionMixin(Plant),
+          ),
+        ),
+      ),
     ),
   ),
 ) {}

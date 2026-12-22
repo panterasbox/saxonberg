@@ -11,6 +11,8 @@ import { SolidityMixin } from "../../../lib/material/Solidity";
 import { PorosityMixin } from "../../../lib/material/Porosity";
 import { DegradationMixin } from "../../../lib/material/Degradation";
 
-export default class StructuralTissue extends DegradationMixin(
-  SolidityMixin(PorosityMixin(Animal)),
+export default class StructuralTissue extends SolidityMixin(
+  PorosityMixin(
+    DegradationMixin(Animal),
+  ),
 ) {}

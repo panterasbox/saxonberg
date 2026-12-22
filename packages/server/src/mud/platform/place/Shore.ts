@@ -15,4 +15,4 @@ import { FrameSitedMixin } from '../../lib/expanse/FrameSited';
 import Locale from './Locale';
 import { ShoreMixin } from '../../lib/place/Shore';
 
-export default class Shore extends FrameSitedMixin(ShoreMixin(Locale)) {}
+export default class Shore extends ShoreMixin(FrameSitedMixin(Locale)) {}

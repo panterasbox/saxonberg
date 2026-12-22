@@ -49,7 +49,7 @@ export interface BandCost {
   wayFactor?: number;
 }
 
-export default class Band extends NamedMixin(SingletonMixin(Idea)) {
+export default class Band extends SingletonMixin(NamedMixin(Idea)) {
   static fieldMeta: FieldMeta = {
     extent: { persistent: true, authorable: true },
     direction: { persistent: true, authorable: true },

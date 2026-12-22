@@ -15,10 +15,16 @@ import { SolidityMixin } from "../../../lib/material/Solidity";
 import { PorosityMixin } from "../../../lib/material/Porosity";
 import { ShrinkageMixin } from "../../../lib/material/Shrinkage";
 
-export default class Soap extends KineticMixin(
-  FusionMixin(
-    VolatilityMixin(
-      AcidityMixin(SolidityMixin(PorosityMixin(ShrinkageMixin(Organic)))),
+export default class Soap extends VolatilityMixin(
+  SolidityMixin(
+    ShrinkageMixin(
+      PorosityMixin(
+        KineticMixin(
+          FusionMixin(
+            AcidityMixin(Organic),
+          ),
+        ),
+      ),
     ),
   ),
 ) {}

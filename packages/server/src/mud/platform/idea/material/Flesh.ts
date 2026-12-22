@@ -13,6 +13,12 @@ import { SolidityMixin } from "../../../lib/material/Solidity";
 import { PorosityMixin } from "../../../lib/material/Porosity";
 import { MixtureMixin } from "../../../lib/material/Mixture";
 
-export default class Flesh extends EdibilityMixin(
-  PerishabilityMixin(SolidityMixin(PorosityMixin(MixtureMixin(Animal)))),
+export default class Flesh extends SolidityMixin(
+  PorosityMixin(
+    PerishabilityMixin(
+      MixtureMixin(
+        EdibilityMixin(Animal),
+      ),
+    ),
+  ),
 ) {}

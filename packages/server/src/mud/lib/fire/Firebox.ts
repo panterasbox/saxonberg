@@ -48,7 +48,7 @@ import { ThermalMixin } from '../thermal/Thermal';
 import { BurnerMixin } from './Burner';
 import type { FieldMeta } from '../mixin';
 
-const FireboxBase = BurnerMixin(LightSourceMixin(ThermalMixin(Thing)));
+const FireboxBase = BurnerMixin(ThermalMixin(LightSourceMixin(Thing)));
 
 export default class Firebox extends FireboxBase {
   static fieldMeta: FieldMeta = {};

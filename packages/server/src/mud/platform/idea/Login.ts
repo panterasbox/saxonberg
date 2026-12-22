@@ -120,9 +120,13 @@ export interface CharacterDraft {
  * mixin's `commandContributions` now, so composing it is also what
  * keeps Login's verb set identical (pinned by Login.verbs.test.ts).
  */
-const LoginBase = CommandGiverMixin(
-  SensorMixin(
-    SaxonbergClientMixin(ClientStateMixin(HasInteractiveMixin(Idea))),
+const LoginBase = SensorMixin(
+  SaxonbergClientMixin(
+    ClientStateMixin(
+      HasInteractiveMixin(
+        CommandGiverMixin(Idea),
+      ),
+    ),
   ),
 );
 

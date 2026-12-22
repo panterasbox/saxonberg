@@ -28,7 +28,7 @@ import type { BulkSlot } from '../bulk/Bulkable';
 import type { Stuff } from '../stuff/Stuff';
 import { Placements } from '../spatial/Placement';
 
-const HobBase = FluedMixin(PlacingMixin(Firebox));
+const HobBase = PlacingMixin(FluedMixin(Firebox));
 
 export default class Hob extends HobBase {
   /**

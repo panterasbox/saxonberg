@@ -14,6 +14,12 @@ import { AcidityMixin } from "../../../lib/material/Acidity";
 import { ToxicityMixin } from "../../../lib/material/Toxicity";
 import { OdorMixin } from "../../../lib/material/Odor";
 
-export default class Acid extends CompoundMixin(
-  SolutionMixin(AcidityMixin(ToxicityMixin(OdorMixin(Mineral)))),
+export default class Acid extends ToxicityMixin(
+  SolutionMixin(
+    OdorMixin(
+      CompoundMixin(
+        AcidityMixin(Mineral),
+      ),
+    ),
+  ),
 ) {}

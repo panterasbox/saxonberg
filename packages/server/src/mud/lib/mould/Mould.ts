@@ -293,7 +293,7 @@ export function MouldMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
   // a sand flask on the floor, a wax block in your hand — and a riser is
   // CARVED in it (`CarvableMixin`); both afford their verbs by what the
   // mould is. A mould cut to its own shape answers with its own refusal.
-  return class MouldMixin extends CarvableMixin(ImpressibleMixin(Base)) implements Mould {
+  return class MouldMixin extends ImpressibleMixin(CarvableMixin(Base)) implements Mould {
     static _mixinName: string = 'MouldMixin';
 
     static markupAugmenters: MarkupAugmenter[] = [mouldAugmenter];

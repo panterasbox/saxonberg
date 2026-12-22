@@ -59,7 +59,7 @@ import { CONTENT, MUD, mudSourceFiles, parseTs, ratchet } from "./pack-roots";
  * ⭐ The census, ratcheted (lint-family § census then ratchet): stacks that
  * depart from the canonical order with no divergence marker.
  */
-export const MIXIN_ORDER_CEILING = 194; // cms W8c: −32 — the semantic reorders (GardenBed, PlantPot, Vat, Garment, Retort, Sheet, Beast, Structure) and the divergences marked (25 a subclass cannot reorder its base; CreatureBase held for the owner; MouldBase). W8d–W8e drive it to 0.
+export const MIXIN_ORDER_CEILING = 76; // cms W8d (kernel): −118 — 95 kernel stacks reordered with an empty resolution diff, 23 marked to keep the order their look reads in (markupAugmenters). The packs follow.
 
 /**
  * Statics every mixin declares for itself and the framework MERGES (never a
