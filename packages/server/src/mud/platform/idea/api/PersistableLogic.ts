@@ -1079,7 +1079,9 @@ async function restoreItem(
   }
   if (!entry.templatePath) return null;
   const path = entry.templatePath;
-  const clone = await setAsideIfStale(path, `an item in ${host.getIdentityPath() ?? host.stuffId}`, () =>
+  // ⚠ `host` is null for a hung fixture (Adornable re-hangs it by slot).
+  const where = host ? `an item in ${host.getIdentityPath() ?? host.stuffId}` : 'a hung fixture';
+  const clone = await setAsideIfStale(path, where, () =>
     StuffApi.clone<Stuff>(path),
   );
   if (clone === null) return null;
