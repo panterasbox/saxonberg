@@ -392,7 +392,7 @@ The four bartenders besides her keep a short tree each (opening, order, done), t
 - **Validation**, at build time, refuses with the offending entry named: a condition that is not a need, material, biome
   or anthrome; a cited claim the culture doesn't have; a bank
   name or core word that breaks the language's sounds (unless marked `homage` or `loan` with a reason, rare tier only); a
-  bank name that breaks the naming pattern (a Ninefold surname that is not one of its halls); a seed with no citation.
+  bank name that breaks the naming pattern (a Ninefold surname that is not one of its halls); a seed with no citation; an ethos with both poles of one axis, or over three points (a fierce pole counts two).
   A material that doesn't come from the homeland and isn't marked `imported` is reported, not refused.
 - **The no-degree gate:** no kernel code may read a person's culture beyond the creation-time defaults (name, native
   language, starting seed).
@@ -549,6 +549,10 @@ leather apron and hold boots). The other four keep a plain work outfit each and 
 27. **Tolla's deeper story** reads as drafted (G11): trusted at regard 50, inner circle at 80, its four and one lines.
 28. **Hosts**: the languages a person knows on every person; raising as an act on the persona; the cover check as
     *an absent rostered holder*; speech in a language rendered per listener before it leaves the server.
+
+29. **The ethos's rules** ([culture-slate](../slates/world/culture-slate.md) ruling 29): one pole per axis at most;
+    three points at most, a fierce pole counting two; zero allowed; nothing conserved across cultures; the toolkit's
+    rule for every culture. Validation refuses a row that breaks them, naming it.
 
 ## Cross-references
 

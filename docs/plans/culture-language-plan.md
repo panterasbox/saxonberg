@@ -453,6 +453,11 @@ W4 (the sleeper already tolerates it). Drive 9; build-1's speech conversion is r
 - **C6 — fault lines** (api-normalization-slate Part 8): the two cover rules; `ReadController`'s remaining wording
   `switch`; `SayController`'s old-style refusals for `whisper`/`shout`; `CharGenConfig` copied key by key.
 
+## Ruling after plan (owner, 2026-12-23): the ethos's rules
+
+`lint:cultures` gains an ethos arm (W1): one pole per axis; at most three points, `fiercely: true` counting two; an
+empty ethos passes; no cross-culture check. Requirements ruling 29.
+
 ## Plan-level decisions
 
 - **D1 — Culture, language and script are document kinds; a holiday is an entry on its culture's row.** None has

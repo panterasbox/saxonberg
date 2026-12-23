@@ -667,3 +667,12 @@ not rule it out is not yet ruled.
     to last because stone lasts. Ninefold's conditions, in the world's vocabulary: scarce — the needs light, fuel,
     food (raw) and housing, and the material wood; abundant — the materials stone, ore and metal; above — alpine
     pasture; the biome underground.
+29. **The ethos has rules, checked by the culture gate** (the owner: *"record those five"*). Its budget exists for
+    **legibility**, not balance: the ethos confers nothing, so nothing needs balancing, but a fingerprint that claims
+    every pole says nothing.
+    1. **One pole per axis at most.** An axis left empty means the people sit in the middle, or don't care.
+    2. **Three points at most; a fierce pole counts two.** Ninefold: fiercely Traditional (2) + Proprietary (1) = 3.
+    3. **Zero is allowed.** A people with no strong collective values is a real thing to describe.
+    4. **Nothing is conserved across cultures.** No world total, and no rule that cultures must differ.
+    5. **It is the toolkit's rule, not the world's**: local cultures follow it too. If the ethos ever gains mechanical
+       weight (suggested defaults), the budget is revisited then.
