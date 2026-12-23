@@ -179,3 +179,24 @@ describe('privacy: a reference never names what not everyone may read', () => {
     expect(out).toBe('[[Secret Plans]] [[/home/bo/subjects/secret]] [[board:secret]]');
   });
 });
+
+describe('the `[[` list (the composer’s choices)', () => {
+  async function choices(word: string) {
+    vi.spyOn(HelpApi, 'typeahead').mockReturnValue([]);
+    return ExecutionContextApi.runRoot(null, 'forum.test', async () => {
+      ExecutionContextApi.tagActingAuthor(actor);
+      return raw().composeChoices('reference', word);
+    }, { acting: { boundary: 'test' } });
+  }
+
+  it('a candidate reads by its own title, never the words typed so far', async () => {
+    world({ subjects: [VOTES_LAW, TAVERN] });
+    const found = await choices('votes act');
+    expect(found.references[0]).toMatchObject({ label: 'The Votes Act', words: 'the law' });
+  });
+
+  it('a `[[` already closed offers nothing — the brackets are never a label', async () => {
+    world({ subjects: [VOTES_LAW, TAVERN] });
+    expect((await choices('Votes Act]] ')).references).toEqual([]);
+  });
+});

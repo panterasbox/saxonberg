@@ -680,6 +680,8 @@ export default class WikiRegistry extends WikiRegistryBase {
     const typed = word.trim().slice(0, 120);
     if (writer === null || typed === '') return { mentions: [], references: [] };
     if (kind === 'mention') return { mentions: await this.mentionChoices(writer, typed), references: [] };
+    // A `[[` the writer already closed offers nothing — it is written.
+    if (typed.includes(']]')) return { mentions: [], references: [] };
     return { mentions: [], references: await this.referenceChoices(writer, typed) };
   }
 
@@ -722,9 +724,21 @@ export default class WikiRegistry extends WikiRegistryBase {
       const key = `${ref.getKind()} ${ref.getTo()}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push({ write, label: ref.getLabel(), words: REFERENCE_WORDS[ref.getKind()] ?? '' });
+      out.push({ write, label: await this.ownLabelOf(ref, publicBoards), words: REFERENCE_WORDS[ref.getKind()] ?? '' });
     }
     return out;
+  }
+
+  /**
+   * A candidate's own title, never the words typed so far: a bare title's
+   * lookup labels by the author's words (`votes act`), so the list asks
+   * again by the target's address, which labels by its title (`Votes Act`).
+   */
+  private async ownLabelOf(ref: Reference, publicBoards: () => Promise<Subject[]>): Promise<string> {
+    const kind = ref.getKind();
+    const address = kind === 'law' || kind === 'board' ? ref.getTo() : `${kind}:${ref.getTo()}`;
+    const own = await this.lookupReference(address, publicBoards);
+    return own.found === 'one' ? own.ref.getLabel() : ref.getLabel();
   }
 
   /**
