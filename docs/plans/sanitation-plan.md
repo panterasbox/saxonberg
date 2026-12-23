@@ -1704,6 +1704,354 @@ master ledger: master 642e08c8c9..b4928c0603: brings `packages/wire/tests/paths.
 
 master 8637f07f9d..25aa2c2583 (merge 44cdf50bfe, 2026-12-23; sweep-1 + cms, 175 commits): brings 616 non-doc files (+18,424/−2,270) — server 414 (the #375 split: `Mobile.traverse` is the bare crossing, `LocomotionApi.go` the act — cascade, `beforeTraverse`, engagement, the place's `canExit`; `traverseWithDefault` retired; #301 bodies moved by something else teleport/cross in its words; #326 a body that cannot act does not deliberate; #357 the held core projection; cms W8 one canonical mixin order across ~540 stacks + 7 new gates: mixin-order, mixin-shadows, api-gates, host-escapes, roster-stations, soak-drives, stuff-surface), scripts 32, client 22 (cms + cards), content ~70 (mixin reorders; every NPC `person` wears a jumper; the bar room answers to `dave's`, not `bar`; bar-spoon/stool lose `bar`), wire harness 3 (soak-only lived jumps; reference packages) · the merge's own fixes: our 7 new stacks reordered by `--fix` (resolution diff 0), direction markers on Elimination/Exerting, our 6 new Api statics state `Public` (D141), Stall.test → `go` · drive/walk: TOUCHED — every step where a body moves goes through the new `go`: 4 (`down`), 6/8/9/20/21/25 (the stall's enter, the occupied refusal, `out`), 24/28 (the café's drop-in door), 27 (the walk to the convenience), 13/14/35 (Stew's round and Dave's errand by `BrainMoves`), and the walk's three tests; the jumper reaches Stew, Dave and Sal (steps 13, 35, 45) but no player (step 40's cold body is a player, `dress` gives a coat); nothing else the drive reads moved (Elimination, Toilet, WasteSink, Soilable, NarrativeLogic, Employed, ParcelLogic only reordered or untouched) · unit cover green: Stall, DropInRoom, tpa-booth.integration, Conduit · suite: re-runs (fingerprinted) at /finalize, not now · cost: ~37 min (merge + resolution 12, tsc 2×2, gates ~4, test:near 19, packs 3).
 
+## Review wave R1 — norms are house rules, amenities are the premises' (owner, 2026-12-23)
+
+The owner in review of !918 (2026-12-23): *"Norm on every Zone feels off. and a lot of the stuff on Location and not
+Locale? … I just suspect somethings off with how broadly stuff is being applied. the amenities thing is also specific
+to like certain places only."* The direction below is the owner's (*"yes do it in this MR"*); this section is its
+engineering. It supersedes D14, D16 (where the norm is declared and read), D80, D139 (where the door is named) and the
+`Location`/`SpatialZone` lines of § Fields, per host. D15/D68 (`lint:restrooms`) keep their rule and change their
+source. No code is written by this section. Server paths below are under `S/`.
+
+### ⛔ Product gaps — for the owner before the sub-wave named
+
+Everything here is something a person reads or an author types that the requirements' surface does not carry. None is
+decided below; each sub-wave says which it waits on.
+
+- **Q1 — the words of the new house-rule provisions** (blocks R1a's content commit). House rules are public law
+  (house-rules-act/0.2) and a provision is its `text`. Three are needed: the lounge's *staff wash* (Dave's Bar), the
+  lounge's *restroom left clean*, the Sump's *restroom tolerates soiled* — and the Sump needs an instrument `title`.
+  Drafts, the owner's to change: *"Staff wash their hands before they serve."* · *"Leave the restroom as clean as you
+  found it."* · *"Nobody here minds the state of the restroom."* · *House Rules of the Sump*.
+- **Q2 — three authored names** (blocks R1a and R1d): the provision's typed block (`norm:` below, holding `upkeep`,
+  `staffWash`, `at`), and the title claim's two keys (`amenities:` for the premises, `amenitiesAt:` for one place of
+  it). The values inside them are the shipped ones, unchanged.
+- **Q3 — somebody else's dirt on a fixture that stands OPEN in a room** (blocks R1c). Today any arrival in any place
+  scans its contents, so the next person in finds an unflushed toilet that stands in no stall (a home's bathroom). With
+  the scan gone, R1c's two triggers are the stall you step into and the floor you step onto. An open-standing toilet or
+  basin is then found by nobody on arrival. Either that is accepted, or it is found at another moment (when it is next
+  used, say) — a different telling. No drive step reads it (20 uses a stall; 17, 19, 21 the floor); shipped content with
+  the case: Terminus homes.
+- **Q4 — the requirements' own sentences.** Six say a PLACE declares its norms or its amenity answer: pattern 2's row
+  (l. 139), § Placement (l. 154–157), l. 223, the default (l. 500), the author's surface (l. 548–549). The approved
+  direction contradicts them; R1e amends them in place, dated, as decision 15 was — the owner confirms the wording
+  there.
+
+### Grounding (verified 2026-12-23, tip `48fa28168b`)
+
+**What exists and already does the job**
+
+- **House rules are a shipped law instrument that no code reads.** `C/panterasbox-lounge/content/law/house-rules.yaml`
+  (`enactment.process: proprietary`, `body: the lounge group`, `status: draft`; provisions with `enforcement:` and
+  `cites:`; provision 1.2 *Be nice.* is already `enforcement: norm`). The kind is `C/compact-law/content/kinds/law.yaml`
+  (`shipped: { dir: law }`; *"`process: proprietary` + `body:` the holder = house rules … at `<extent>/law/`"*). The Act
+  is `C/compact-law/content/law/house-rules-act.yaml` — 0.1 *a law document at `<extent>/law/`, binding everyone within
+  the extent*; 1.4 *breaking one is never a crime*.
+- **One reader of law as provisions:** `platform/idea/catalogue/LawCatalogue.ts`. `parse()` reads five typed blocks
+  (`parameter`, `award`, `trope`, `counting`, `weight`) into value classes in `lib/governance/Law.ts`; `enforcement:`
+  is not read at all. Its index (`build()`) lists `/compact/law` only (P29: a body's own laws set no setting, pay
+  nothing, schedule nothing). `ensure(path)` (from `lib/document/DocumentCatalogue.ts`) parses any `law` document by
+  path; a provision is live unless the instrument is `model|repealed|superseded|suspended`, the provision `repealed`,
+  or its `state` starts `uncodified` — so `draft` house rules are in force. `forget()` is called by
+  `AppApi.projectLaw` (installer, enactment); the `law` kind is deliberately not `catalogued`, so
+  `DocumentLogic`'s per-kind `forget` (l. 565, 1445, 1701) does not reach it.
+- **Lib mixins already reach a catalogue** by a type import and its path (`lib/archetype/Archetype.ts`,
+  `lib/magic/Caster.ts`, `lib/perception/Lighting.ts`).
+- **The premises citation.** `lib/parcel/ParcelRecord.ts` carries `waterSource`, `wasteSink` (sanitation D9),
+  `powerSource`, `powerOrder` (a `string[]`), `demandResponse`, `powerPayer`; `TitleClaim` mirrors them;
+  `api/pack.ts` `RequiredTitle` + `platform/idea/api/PackLogic.ts` (l. 478–570 validation, l. 3615 claim build) read
+  them off `requires.title[]`; `platform/idea/registry/ParcelRegistry.ts` `grant()` writes a new row and fills a
+  citation an existing row lacks (l. 518–560); `waterOf`/`wasteOf` (l. 196–238) resolve longest-prefix, then walk
+  `parentParcel` for the first row that cites. `ParcelApi.waterOf/wasteOf/powerOf` take a PATH. No claim field is a
+  map today; none names a place below its extent. `Location.premisesPath()` (`lib/place/Location.ts` l. 336) is what a
+  fixture asks the registry with: the persistence key of a keyed room, else the template path.
+- **Sub-parcels under a district exist** (`C/test-fixtures/pack.yaml` l. 116: `/world/terminus/city/market/bathhouse`,
+  `parentParcel: …/market`). Nothing in R1 needs a new one.
+
+**What R1 removes or moves**
+
+- `lib/place/Location.ts` l. 95–306: fields `amenities`, `norms` (both `authorable`); `getAmenities/setAmenities`,
+  `amenityAnswer`, `amenitiesOf`, `getNorms/setNorms`, `normFor`, `holdsToilet`, `holdsBasin`, `upkeepBand`,
+  `pastNorm`, `keptSurfaces`, `onEntered`, `onExited`, `commonsSurfaces`. Every arrival in every place runs
+  `commonsSurfaces()` (floor + a contents scan); every departure of a body with its own hand dirt runs `holdsBasin()`.
+- `lib/zone/SpatialZone.ts` l. 90–92, 300–328: `amenities`, `norms` and their four accessors, on every spatial zone.
+- `lib/place/Norm.ts` (`Norms`, `NormRecord`, `NormDimension`), `lib/place/Amenity.ts` (`AMENITIES`, `Amenities`,
+  `AmenityAnswer`, whose `door` holds an `Exit`).
+- `onEntered`/`onExited` are an OPTIONAL `Exitable` protocol (`lib/boundary/Exitable.ts` l. 238–240), called by
+  `Mobile.traverse`'s post-move block (`lib/spatial/Mobile.ts` l. 808–813). Before D80 only subclasses had them.
+  Other implementers, none of them commons: `platform/place/Tombstone.ts`, `platform/thing/Booth.ts`,
+  `C/tpa/src/thing/TpaBooth.ts`, `C/water/src/place/BankPatch.ts`, `lib/place/WaterPlace.ts`,
+  `lib/expanse/FrameSited.ts`, `world/substation/FloodedCell.ts`, `C/generic-objects/src/place/DropInRoom.ts`.
+  `Tombstone` and `DropInRoom` call `super` only because D80 put a body on `Location`.
+- The same post-move block already asks the arrival floor directly (`toFloor.receiveTraffic(mover)`, cleanliness D15:
+  *"the floor is a fixture and is asked directly, never searched"*), and calls the mover's `onTraversed(exit)` —
+  implemented by `lib/respiration/Respiration.ts` l. 946 and `lib/place/Cartographer.ts` l. 152, each chaining to the
+  prototype below. `Exit.getSource()` exists (`lib/boundary/Exit.ts` l. 609).
+- `SoilableMixin` already finds its own place and reads the norm itself on the `tidy` path
+  (`lib/cleanliness/Soilable.ts` l. 755–759, `commonsPlace()`), while `noteFoundBy(finder, norm, place)` is handed both.
+
+**Who authors them today** (`git grep -n "norms:\|amenities:" packages/content`)
+
+| row | says | under claim |
+|---|---|---|
+| `C/panterasbox-lounge/content/world/lounge.yaml` (zone) | `amenities.restroom: { elsewhere: The restroom is downstairs., at: /world/lounge/place/restroom }` | `/world/lounge` |
+| `…/lounge/place/bar.yaml` | `norms: { staffWash: true }` | `/world/lounge` |
+| `…/lounge/place/restroom.yaml` | `norms: { upkeep: clean }` | `/world/lounge` |
+| `C/test-fixtures/…/city/general-store.yaml` (zone) | `amenities.restroom: { elsewhere: The nearest is the public convenience on the market square. }` | `…/city/general-store` |
+| `…/general-store/shop-floor.yaml` | `amenities.restroom: none` | same |
+| `…/city/market/cafe.yaml` | `amenities.restroom: { via: restroom }` | `…/city/market` |
+| `…/city/market/dive-bar.yaml` (zone) | `norms: { upkeep: soiled }` | `…/city/market` |
+| `…/market/dive-bar/bar.yaml` | `amenities.restroom: { via: east }` | `…/city/market` |
+
+Comments only: `…/market/convenience.yaml`, `…/dive-bar/restroom.yaml`,
+`C/generic-objects/content/stuff/idea/exits/restroom-door.yaml`, `C/generic-objects/src/idea/DropInDoor.ts`.
+
+### Decisions
+
+- **D143 — a norm is a typed clause of a house-rule provision.** `LawCatalogue.parse` reads a sixth block, `norm:
+  { upkeep?: <soil band>, staffWash?: <bool>, at?: <absolute path> }`, into `NormClause` (`lib/governance/Law.ts`,
+  beside `AwardClause`: its `ProvisionRef`, the two dimensions, `at`). Refused by citation, as the other five are: an
+  unknown key, a band outside `SOIL_BANDS`, a non-boolean, an `at` that is not under the document's own extent (the
+  path before `/law/` — house-rules-act/1.2, *no house rule reaches past the holder's extent*), a `norm:` on a
+  provision whose `enforcement` is not `norm` (the owner: *an expectation with no enforcement*), or on an instrument
+  whose `enactment.process` is not `proprietary`. `at` omitted means the whole extent. `Law.getNorms()` returns the live
+  ones. `lib/place/Norm.ts` is deleted; nothing else keeps its types.
+- **D144 — the norm read is the catalogue's, by path.** `LawCatalogue.normAt(paths: readonly string[])` →
+  `{ upkeep: SoilBand | null; staffWash: boolean }`. For the covering parcel of the first path
+  (`ParcelApi.coveringParcelOfSync`) and each `parentParcel` above it (the `waterOf` walk, seen-set included): the
+  proprietary `law` documents under `<extent>/law/` (`DocumentApi.list`, the range read `build()` uses), parsed and
+  kept per extent. A clause applies when its `at` is a prefix of any given path; per dimension the longest `at` wins,
+  the nearer parcel before the farther, and two clauses tied on one dimension raise one diagnostic and the first in
+  path order stands (the `parameters` rule). Callers pass the place's `premisesPath()` and its template path (the pair
+  `Soilable` l. 761 already builds). P29 is untouched: a norm moves no setting, pays nothing, schedules nothing, and
+  the Compact's index does not hold it. The per-extent memory is dropped by `forget()`; ⚠ see risk 2.
+- **D145 — the commons is a value, not a place's methods.** `lib/cleanliness/Commons.ts` (the "named value-object" row
+  of the module table; requirements pattern 1's own noun, and `Commons.test.ts` already carries it): `new
+  Commons(place)`, no statics, no state but the place. `surfaces()` (the floor, what stands here, what stands in a stall
+  here; never a body — `commonsSurfaces` + `keptSurfaces`), `upkeep()` (D144's authored band, else *marked* when the
+  place holds a toilet, standing open or in a stall, else `null` — the restroom default stays derived and stays the
+  only default), `staffWash()`, `band()` (was `upkeepBand`), `past()` (was `pastNorm`), `holdsBasin()`. `Toilet`,
+  `Booth`, `Basin` are imported on use exactly as `Location` does today (`Booth` will import `Commons`).
+  It composes on nothing, so a place that nobody asks about does nothing.
+- **D146 — each reader builds one where it reads.** `SoilableMixin` (the `tidy` path, and `noteFoundBy`, which now
+  takes the finder alone and resolves its own `commonsPlace()` and norm — the same shape as its `tidy` path);
+  `HygieneMixin.noteLeftUnwashed(place)` (the `upkeep() !== null` and `holdsBasin()` gates) and
+  `onShiftWhereStaffWash` (D144 by PATH — no `findByTemplatePath`, so an unloaded post is still read);
+  `EmployedMixin` (both `upkeepBand` reads and `judgeShift`'s norm); `NPC` l. 647; `lib/behavior/tidies.ts` l. 207;
+  `platform/thing/Booth.ts` l. 152–170 (its scan stays, the norm lookup goes into `noteFoundBy`).
+- **D147 — the crossing asks two things it already has in hand.** `Location.onEntered`/`onExited` are deleted, and
+  `DropInRoom` and `Tombstone` stop calling `super` (the baseline for `Tombstone.ts` is the branch's own merge point,
+  per file — CLAUDE.md worktree rule 7). Arrival: in `Mobile.traverse`'s post-move block, beside
+  `toFloor.receiveTraffic(mover)`, the arrival floor is asked `hasLeftBy()` and, only when it has, `noteFoundBy(mover)`
+  — outside `receiveTraffic`, whose early returns (no feet, a floor that takes no soil) are about tracking dirt in, not
+  finding it. `Booth.onEntered` keeps asking its own. Departure: `HygieneMixin` gains `onTraversed(via)`, chaining to
+  the prototype below as `Cartographer` does; a body with its own dirt on its hands
+  (`carriesOwnDirtOnHands()`, the check that is first today) asks `noteLeftUnwashed(via.getSource())`. If the mixin
+  order makes that chain unsafe on any composing host, the fallback is one line in the same post-move block beside
+  `fromFloor.soilFeetOf(mover)`. Per crossing in a place nobody has fouled: one field read on the floor already in
+  hand and one on the mover; no contents scan, no norm read. ⚠ Q3.
+- **D148 — an amenity is a citation on the premises' title.** `ParcelRecord` gains `amenities` (the premises' record:
+  `{ restroom: none | { elsewhere, at? } }` — the shape a zone row had, checked by `new Amenities(raw, 'zone')`
+  unchanged) and `amenitiesAt` (place template path → `{ restroom: { via } | none | { elsewhere, at? } }` — the shape a
+  place row had, checked by `new Amenities(raw)` unchanged, each key under the claim's extent). `TitleClaim`,
+  `RequiredTitle`, `PackLogic`'s validation and claim build, `ParcelRegistry.grant` (new row; fill a row that has
+  neither) and `schema/parcels.yaml` follow `wasteSink` line for line. `lib/place/Amenity.ts` moves to
+  `lib/parcel/Amenity.ts`; `AmenityAnswer`'s `door` carries the way's NAME (`{ kind: 'door'; via: string }`), so the
+  value no longer imports `Exit`, and the `'place' | 'zone'` holder words become `'place' | 'premises'`.
+- **D149 — `ParcelApi.amenityOf(premises, need, place?)`** (→ `ParcelLogic` → `ParcelRegistry`, `SecurityPolicies.Public`
+  stated, D141's rule; the twin of `wasteOf`, a path first, never a world object). Returns `{ via: string | null;
+  answer }`: `via` is the covering row's `amenitiesAt[place]` way for the need, when it names one; `answer` is what
+  stands without it — the place entry's `none`/elsewhere, else the covering row's `amenities`, else each `parentParcel`
+  above; a `none` keeps walking for the first elsewhere as its `nearest`; nothing anywhere is `unanswered`. This is
+  `amenityAnswer`'s order with *zone above* read as *premises, then parent parcel*.
+- **D150 — the one reader resolves the door.** `EliminationMixin.noToiletHere` (`lib/metabolism/Elimination.ts` l.
+  601–620, the only caller of `amenityAnswer`) asks `amenityOf(room.premisesPath(), 'restroom', room.getTemplatePath())`,
+  answers `door` when `room.getExit(via)` stands built, and `answer` otherwise — today's fall-through for a way that is
+  gone or unbuilt. The three refusal rows and `NPC`'s two errand cases (l. 610–625) read the same facts.
+- **D151 — `lint:restrooms` reads the claims.** Indoor is unchanged. Answered: `amenitiesAt[<row path>].restroom` in
+  any manifest (a `via` must still name one of the row's own `exits:` entries); or the longest-prefix claim over the
+  row's path, or a `parentParcel` above it, declares `amenities.restroom`; or the row is born with a toilet. The
+  finding's words name the claim. `UNANSWERED_CEILING` stays **144**; `--report` before and after must list the same
+  rows, and a row that moves is explained by name in the drive record (a zone's reach and a path prefix's are not
+  always the same set — risk 3).
+- **D152 — content moves value for value.** Nothing a player reads changes but by Q1 (new provisions exist) and Q3.
+
+### New and retired substrate (P1, P10–P13, P17)
+
+| item | P1 — what already does its job | P10 | P11 | P12 | P13 |
+|---|---|---|---|---|---|
+| `norm:` clause + `NormClause` | house rules (shipped, unread) and `LawCatalogue.parse`'s typed blocks; searched `enforcement`, `house-rules`, `settingAt`/`local-law` (a seat's dial on a legal parameter — not a holder's rule) | the rule IS a `law` document | readers ask one call | replaces `Norms`, adds no second | n/a (value) |
+| `LawCatalogue.normAt` | the catalogue's own lookups (`parameter`, `method`) | — | one read for both dimensions' callers | replaces `normFor` | n/a |
+| `Commons` | *genuinely new as a class*; replaces seven `Location` methods. Searched `lib/cleanliness`, `lib/ground` (`Floor`), `Exposure` (a computed value about a place) | none stored | callers do not branch on place class | replaces, 1:1 | n/a |
+| `ParcelRecord.amenities`, `.amenitiesAt` | `waterSource`/`wasteSink` and the parent walk | fields on the `parcels` Document | `amenityOf` hides place vs premises vs parent | replaces the two row fields | n/a |
+| `ParcelApi.amenityOf` | `waterOf`/`wasteOf` | — | one call | replaces `amenityAnswer` | n/a |
+| `HygieneMixin.onTraversed` | `Mobile`'s mover hook, two implementers | — | — | — | *"the body's hygiene"*: the body walking its own dirt out is its header's sentence |
+
+Retired: `Location.amenities/norms` and fourteen members; `SpatialZone.amenities/norms` and four accessors;
+`lib/place/Norm.ts`; `Location.onEntered/onExited`; `noteFoundBy`'s `norm` and `place` parameters. No new mixin, Api
+class, logic singleton, document kind, collection, event or broadcast (P17: none). `Mixins` is untouched.
+
+### Host placement (P2)
+
+- **Norms: no host.** A norm is a provision; the places it covers are named by the provision. Of ~155 indoor rows,
+  three state one today. Putting the read on `Room`/`PersistentRoom` instead (the rung `PlumbedMixin` sits on) was
+  weighed and declined: it still answers *nothing expected* on nearly every room, and pattern 1's later cases (a
+  campsite) are not rooms.
+- **Amenities: the parcel row**, beside the other things a premises cites. Every parcel may carry one; most districts
+  will, since the answer is asked of every indoor place under them (`lint:restrooms` drives the count to zero).
+- **`Commons`: composed on nothing.** It claims nothing about any class.
+- **`HygieneMixin.onTraversed`:** on the hosts `HygieneMixin` already composes; it claims that any hygienic body may
+  carry its own dirt out of a room, which is that mixin's subject. Its first line is the existing field check.
+- **The floor's arrival ask** adds no member to `FloorMixin` or `SoilableMixin`; it calls two that exist.
+- **Narrowing guards added: none.** `Location` loses its imports of `Toilet`, `Booth`, `Basin`, `Soilable`.
+
+### The surface, by kind
+
+**What an author writes — the bar's norm** (`C/panterasbox-lounge/content/law/house-rules.yaml`; key name Q2, text Q1):
+
+```yaml
+  - id: "2"
+    title: Dave's Bar
+    provisions:
+      # …2.1–2.3 as shipped…
+      - id: "2.4"
+        text: >-
+          <Q1 — the owner's words>
+        enforcement: norm
+        norm: { staffWash: true, at: /world/lounge/place/bar }
+        deliberation: [sanitation D23 — declared by the author, never derived]
+  - id: "3"
+    title: The restroom
+    provisions:
+      - id: "3.1"
+        text: >-
+          <Q1 — the owner's words>
+        enforcement: norm
+        norm: { upkeep: clean, at: /world/lounge/place/restroom }
+```
+
+The Sump's is a second instrument in `C/test-fixtures/content/law/` (the pack's root is `/world/terminus`, a claimed
+extent the market's parcel walks up to), one provision with `norm: { upkeep: soiled, at:
+/world/terminus/city/market/dive-bar }`. The builder checks first whether a pack may ship a `law` document at a
+deeper extent; either way the read is the same walk.
+
+**The café's amenity** (`C/test-fixtures/pack.yaml`, the market's existing claim; key names Q2):
+
+```yaml
+    - extent: /world/terminus/city/market
+      parentParcel: /world/terminus
+      # …holder, landUse, feeder, waterSource, wasteSink as shipped…
+      amenitiesAt:
+        /world/terminus/city/market/cafe:         { restroom: { via: restroom } }
+        /world/terminus/city/market/dive-bar/bar: { restroom: { via: east } }
+```
+
+The general store's claim: `amenities: { restroom: { elsewhere: The nearest is the public convenience on the market
+square. } }` and `amenitiesAt: { /world/terminus/city/general-store/shop-floor: { restroom: none } }`. The lounge's:
+`amenities: { restroom: { elsewhere: The restroom is downstairs., at: /world/lounge/place/restroom } }`.
+
+**Api statics:** `ParcelApi.amenityOf` (+1, gated `Public`). **Catalogue:** `LawCatalogue.normAt`. **Value classes:**
+`NormClause`, `Commons`; `Amenities` moved. **Mixin methods:** `HygieneMixin.onTraversed` (+1);
+`SoilableMixin.noteFoundBy(finder)` (two parameters fewer). **Fields:** `ParcelRecord.amenities`, `.amenitiesAt`.
+**Command layer, reasons, help topics, settings, beats, tropes:** unchanged. **Studio:** the two `authorable` fields
+leave `Location` and `SpatialZone`'s schema with the fields.
+
+### Census of consumers
+
+| consumer | today | after |
+|---|---|---|
+| `lib/cleanliness/Soilable.ts` l. 532, 755–759 | `noteFoundBy(finder, norm, place)`; `place.normFor('upkeep')` | `noteFoundBy(finder)`; `new Commons(place).upkeep()` |
+| `lib/cleanliness/Hygiene.ts` l. 424–430, 465–476 | `place.normFor('upkeep')`; `where.normFor('staffWash')` on a found place | `Commons` gates; `normAt([path]).staffWash` |
+| `lib/employment/Employed.ts` l. 618, 660–662 | `upkeepBand()`, `normFor('upkeep')` | `Commons.band()`, `.upkeep()` |
+| `lib/npc/NPC.ts` l. 610–625, 647 | errand facts; `post.normFor('staffWash')` | same facts; `Commons(post).staffWash()` |
+| `lib/behavior/tidies.ts` l. 207 | `room.pastNorm()` | `new Commons(room).past()` |
+| `platform/thing/Booth.ts` l. 152–170 | scan, then `place.normFor` | scan, then `noteFoundBy(mover)` |
+| `lib/metabolism/Elimination.ts` l. 604 | `room.amenityAnswer('restroom')` | D150 |
+| `lib/spatial/Mobile.ts` l. 808–825 | calls the place's hooks | + the floor ask (D147) |
+| `C/generic-objects/src/place/DropInRoom.ts` l. 115–123, `platform/place/Tombstone.ts` l. 101 | `super.onEntered/onExited` | no `super` |
+| `scripts/check-restrooms.ts` | rows and zone rows | manifests (D151) |
+| tests | `lib/place/__tests__/Location.amenity.test.ts` (7 cases) → a `ParcelRegistry` amenity test + an `Elimination` door case; `lib/cleanliness/__tests__/Commons.test.ts` (calls `r.onEntered`) → drives the two triggers; `platform/thing/__tests__/Toilet.test.ts` l. 277–279; `platform/idea/cmd/employment/__tests__/apply-clock.test.ts`; `Tombstone.test.ts` (unchanged calls); a new `LawCatalogue` norm-clause test (parse, refusals, nearest-wins, the walk) |
+| `packages/wire/tests/sanitation.soak.dirty.wire.test.ts` l. 216 | `r.upkeepBand()`, `r.pastNorm()` by `eval` | the same two reads through `Commons` |
+| docs | `docs/subsystems/sanitation.md`, `cleanliness.md`, `location.md`, `narrative.md` name the row fields → rewritten in R1e; `parcel.md`, `water-supply.md § premises citation`, `governance.md` (house rules now read by code — the first typed clause outside the Compact's root), `lint-family.md` (`lint:restrooms`' source) gain the new facts |
+
+**Drive steps that read a norm or an amenity** (requirements § drive script): **13** (Stew mops a floor past the norm),
+**14** (the player on the seat; `clock off` judges against it), **19–21** (the three place tropes in the lounge),
+**22** (the Sump: the same stall plays nothing), **23** (hands, heavier for staff), **24** (the café's door), **27** (the
+shop names the convenience), **29** (the place check and its count), **35** (Dave washes — the bar's norm), and the
+lounge's bare `relieve` line (*The restroom is downstairs.*). The `span` check (*Stew's rounds keep the restroom within
+its norm*) and the walk's restroom leg read the same. R1e re-drives these once, after the whole wave (the reconciled
+rule: stale steps, one re-drive after the batch), on a fresh world.
+
+### Convention conformance
+
+- **Module categories:** no new category, no free helper, no new Api class or logic singleton. `Commons` is a value
+  class in its subsystem's `lib/` folder (risk 1 says why this is the nearest fit and what the alternative is).
+- **Methods are the contract; verbs live on objects:** `amenityOf` takes paths (`lint:object-verbs` stays 0).
+- **Persistence per content:** a house rule is a pack-installed document; the amenity rides the `parcels` row, written
+  by `grant` only (no runtime setter is added — nothing on the surface asks for one).
+- **Gates this wave must pass:** `lint:family` whole; by name `lint:restrooms` (144, same rows), `lint:api-gates` (no
+  rise: `amenityOf` states its gate), `lint:lib-statics` (no static on `Commons`/`NormClause`), `lint:schema`
+  (`parcels.yaml` says the two fields), `lint:closed-vocabularies` (`AMENITIES` at its new path), `lint:imports`,
+  `lint:module-scope`, `lint:instanceable` (no row keeps `norms:`/`amenities:`), `lint:row-repeats`, `lint:laws`,
+  `lint:folders`. No ceiling rises; one that would is a finding, not an edit.
+- **Tests:** `pnpm test:near` + `C/generic-objects`, `C/panterasbox-lounge`, `C/test-fixtures`, `C/compact-law`
+  vitest per sub-wave. The full suite is not run in this wave (review round; CLAUDE.md).
+- **American English; no `.js` imports; stage by name.**
+
+### Sub-waves
+
+Each ends at a commit and leaves the branch green on `test:near` + `lint:family`.
+
+- **R1a — the norm clause** (waits on Q1, Q2). `NormClause`, the sixth block in `parse`, `Law.getNorms()`,
+  `LawCatalogue.normAt`, its test; the lounge's two provisions and the Sump's instrument. Nothing reads it yet.
+  *Accept:* the lounge's house rules parse with two norms; `normAt` answers `clean` at the lounge restroom, `staffWash`
+  at the bar, `soiled` at both Sump rooms, nothing in the market square; each refusal in D143 is a test. **~50 min.**
+- **R1b — the commons reads leave `Location`.** `Commons`; the six readers (D146); `noteFoundBy(finder)`; delete
+  `Location`'s norm half (`norms`, `getNorms/setNorms`, `normFor`, `holdsToilet`, `holdsBasin`, `upkeepBand`,
+  `pastNorm`, `keptSurfaces`), `SpatialZone.norms`, `Norm.ts`, and the three `norms:` rows, in one commit (a row
+  cannot keep a field its class lost). `Location.onEntered/onExited` stay for this commit, building a `Commons`.
+  *Accept:* `Commons.test.ts`, `Toilet.test.ts`, `apply-clock.test.ts` green with their norms authored as house
+  rules; `git grep -n "normFor\|pastNorm\|upkeepBand\|getNorms" packages` is empty. **~80 min.**
+- **R1c — the crossing** (waits on Q3). D147: the floor ask, `HygieneMixin.onTraversed`, the two hooks and
+  `commonsSurfaces` off `Location`, `super` calls out of `DropInRoom` and `Tombstone`. *Accept:* `Commons.test.ts`
+  drives a real `traverse` for *found on the floor*, *found in a stall* and *left unwashed*; a spy shows a crossing
+  between two clean places reads no contents and no law; `witness.test.ts` order unchanged. **~50 min.**
+- **R1d — amenities on the claim** (waits on Q2; independent of R1a–c). D148–D151, the four manifests' entries, the
+  five rows' `amenities:` and both zone/place fields deleted, comments in `restroom-door.yaml`, `DropInDoor.ts`,
+  `convenience.yaml`, `dive-bar/restroom.yaml`. *Accept:* the seven `Location.amenity` cases pass as registry cases
+  (door, elsewhere, `none` with and without a nearest, unanswered, a `via` whose way is unbuilt falls through);
+  `lint:restrooms --report` lists the same 144 rows; `git grep -n "amenityAnswer\|getAmenities" packages` is empty.
+  **~90 min.**
+- **R1e — docs, the requirements lines (Q4), the re-drive.** The eight subsystem docs above; the drive steps named
+  above plus the walk's restroom leg, once, on a reset DB; the drive record; `lint:family`; `test:near`.
+  *Accept:* every named step passes with its approved line word for word. **~75 min** (a full drive run was 20–28 min).
+
+**≈ 5 ¾ h**, one agent, in the order a → b → c → d → e (d may go first if Q1 is slow).
+
+### Risks
+
+1. **`Commons` is a value class that looks at a live place.** The alternatives are worse by this repo's own rules: a
+   mixin on a place rung answers *no* on most of its hosts (the review's complaint), and an Api static taking a place
+   is `lint:object-verbs`. If review reads it as a helper in a class's clothes, the fallback is the same six members on
+   `FloorMixin` (every place has exactly one floor, and it is the first commons surface) — a rename, not a redesign.
+2. **A house rule edited at runtime may not go live.** `LawCatalogue.forget` is reached only through
+   `AppApi.projectLaw`; the `law` kind is not `catalogued`. R1a's test writes a house-rule document through
+   `DocumentApi` and reads the new norm; if it is stale, the fix belongs where a `law` document outside the Compact's
+   root is written, and is recorded as a decision.
+3. **A zone's reach is not a path prefix.** The lounge's rooms answered through their zone chain; they now answer
+   because their path is under `/world/lounge`. A minted or keyed room whose `premisesPath()` is a persistence key
+   outside its claim's extent would stop answering. R1a and R1d each assert the lounge bar's, restroom's and a budded
+   host room's `premisesPath()` and template path against the claim and the clause; the drop-in restroom has neither
+   and falls to the toilet default, as it does today.
+4. **A dev database keeps its old parcel rows.** `grant` fills a row that has no amenity and never overwrites one
+   (the `wasteSink` rule). Pre-alpha: the drive runs on a reset DB and the deploy resets content; no shim.
+5. **`HygieneMixin.onTraversed` joins a chain two other mixins share.** A missed prototype call silences
+   respiration's reassess or the map. R1c's test asserts all three fire on one crossing; D147 names the fallback.
+6. **Import direction.** `Booth` → `Commons` → (`Booth`, `Toilet`, `Basin` on use). Static imports there would close a
+   cycle; keep them on use, as `Location` has them now.
+7. **Master moving** under a five-hour wave: `ParcelRegistry`, `PackLogic` and `LawCatalogue` are shared files. Merge
+   master before R1a and before R1d; read what it brings first.
+
 ## Drive record
 
 *(appended at build time)*
