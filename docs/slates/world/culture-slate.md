@@ -575,3 +575,12 @@ Tolla's culture, modeled in full. Order of work:
 4. **How a person learns a language is central and is designed in conversation**, not picked from a menu (the owner:
    *"this is like central to the design I can't just pick from a multiple choice"*). See
    [language-slate](../engine/language-slate.md) § Learning.
+5. **Overhearing a language you don't know:** a description (*"Tolla mutters something in the hold tongue."*), with no
+   words — except a handful of set phrases the whole city knows by sound (her toast, her greeting), shown as words.
+6. **`say --in <language>` ships now.** A person may speak any language they know; an alpha player knows only the
+   trade tongue, so for them it refuses.
+7. **The bar staff are replaced in this build**: Tolla, Jory, Ambrose, Wren and Bev, with names from their cultures,
+   their upbringings and dossiers, replace the shipped Mara, Remy, Sloane and Augie. The build merges after
+   sanitation, which edits the same lounge rows.
+8. **The ethos only describes at alpha**: shown on the culture's wiki page and readable by authors; nothing reads it to
+   change anything. Suggested defaults wait for a culture with places of its own.
