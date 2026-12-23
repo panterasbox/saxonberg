@@ -17,7 +17,11 @@ import { StagedMixin } from '../../lib/stuff/Staged';
 // `look chest` reads "on the lid vs in the box" instead of one flat list.
 // It defaults to offering `on`; Container already supplies the interior.
 const ChestBase = StagedMixin(
-  PlacingMixin(SealableMixin(ContainerMixin(Good))),
+  SealableMixin(
+    PlacingMixin(
+      ContainerMixin(Good),
+    ),
+  ),
 );
 
 export default class Chest extends ChestBase {}

@@ -35,7 +35,9 @@ import { VesselKindMixin } from '../../lib/bulk/VesselKind';
 // to ride `BulkableMixin`, which handed one to every puddle and garden
 // bed; it is composed by the classes that actually have a kind now.
 const PackageBase = VesselKindMixin(
-  CirculatingMixin(SealableMixin(GradedReceptacle)),
+  SealableMixin(
+    CirculatingMixin(GradedReceptacle),
+  ),
 );
 
 export default class Package extends PackageBase {

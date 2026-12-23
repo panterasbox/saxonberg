@@ -51,6 +51,26 @@ versions rather than one quietly replacing the other.
 
 `wiki preview` shows exactly what saving will produce.
 
+## A page for every capability {#capabilities}
+
+Every capability a thing can have — what makes a chest a container,
+what makes a coat something you wear — has a page already, even
+before anybody writes one: `wiki container` opens it. Under the
+prose it shows the engine's own reference for it and what in the
+world has it, and those parts write themselves. What it lacks is
+yours: `wiki edit container` writes the first words. A page can be
+about two capabilities together, too —
+[[main:container-and-sealable|Container + Sealable]] is the example.
+
+`help` opens the same reading card, and **‹ Back** returns to what
+you were reading before.
+
+## Outside the game {#outside}
+
+Every page is also on the web at `/wiki/<namespace>/<page>` — for
+example `/wiki/main/lambret` — for anyone, with no account. It shows
+only what a newcomer sees: anything behind a spoiler stays out.
+
 ## Reusable pieces {#snippets}
 
 A page in the `snippet` namespace can be dropped into any article

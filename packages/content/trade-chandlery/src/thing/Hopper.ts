@@ -35,6 +35,10 @@ import { ExecutionContextApi } from '@saxonberg/server/mud/api/execution-context
 /** The profile a hopper of water and ash runs. */
 const LEACH = '/trade/chandlery/maturation-profiles/lye-leach';
 
+// mixin-order: diverges -- a subclass cannot reorder its base: Vat already
+// composes Placing and Durable, so this stack's Container outside Placing
+// (placementFor); Container outside Durable (captureSlice) stands until the
+// base takes the mixin itself.
 export default class Hopper extends ContainerMixin(Vat) {
   /**
    * ⭐ Water leaches into lye only through ash — and the ash is spent by

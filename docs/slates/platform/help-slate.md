@@ -170,7 +170,12 @@ Topic-as-transclusion-unit for wiki `{{help:…}}`.
 
 **Wave 3 (or parallel) — the public face.** Render the anonymous-floor
 index + `api-model` on the **public read-only surface** (pre-auth), and
-the standalone public docs render.
+the standalone public docs render. The help REST routes are still
+`requireAuth` (the wiki's public page shipped without them, cms W6).
+
+**Laws beyond the plain entry** (from the cms build, which shipped a law as
+a reference entry — help.md § The law projector): typed clauses, relations
+(*cited by*), realms' local laws, a public URL — Wave 2's projectors.
 
 **Later.** Developer-tier L3 source surfacing in topics (shared with the
 wiki source viewer + the CMS edit handoff).

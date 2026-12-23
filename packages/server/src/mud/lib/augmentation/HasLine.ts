@@ -213,6 +213,7 @@ export interface HasLine extends AetherHost, CredentialWallet {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type LineBase = abstract new (...args: any[]) => Stuff & AetherHost & CredentialWallet;
 
+// mixin-order: outside CredentialWalletMixin -- defaultCredentialKinds, presentCredential: this layer's answer stands over the inner one's
 export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
   abstract class HasLineMixin extends Base implements HasLine {
     static _mixinName = 'HasLineMixin';

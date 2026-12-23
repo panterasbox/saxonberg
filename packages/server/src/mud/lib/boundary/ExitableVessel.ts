@@ -108,6 +108,10 @@ export interface VesselDoorWords {
 // `Atmospheric` innermost of the additions: `Adornable` and `Exitable`
 // read nothing off it, and `openExteriorOpenings` needs `isExitable` to
 // be true of the COMPOSED class, which it is at any order.
+// mixin-order: diverges -- a subclass cannot reorder its base: Vessel already
+// composes Container, so this stack's Slotted outside Container
+// (captureSlice, cleanupOnDestruct) stands until the base takes the mixin
+// itself.
 const ExitableVesselBase = ExitableMixin(AdornableMixin(AtmosphericMixin(Vessel)));
 
 export default class ExitableVessel extends ExitableVesselBase {

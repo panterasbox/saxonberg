@@ -123,6 +123,21 @@ describe('Mml.markdownToMml — link handling (#12, #13, #15, #16)', () => {
       'bogus',
     );
   });
+
+  // ⭐ Owner (cms W4): a wiki page's https links are live. Only the wiki's
+  // `'all'` door admits one; a forum post and chat keep the label alone,
+  // and no other scheme survives anywhere.
+  it('the wiki keeps an https link; a forum post and every other scheme do not', () => {
+    const wiki = { longForm: true } as const;
+    expect(Mml.markdownToMml('[the site](https://example.com/a)', undefined, wiki).toString()).toBe(
+      '<link href="https://example.com/a">the site</link>',
+    );
+    expect(Mml.markdownToMml('[plain](http://example.com)', undefined, wiki).toString()).toBe('plain');
+    expect(Mml.markdownToMml('[bogus](javascript:alert(1))', undefined, wiki).toString()).toBe('bogus');
+    expect(
+      Mml.markdownToMml('[the site](https://example.com)', undefined, { longForm: true, tags: 'inert' }).toString(),
+    ).toBe('the site');
+  });
 });
 
 describe('Mml.markdownToMml — mentions (#17, #18)', () => {

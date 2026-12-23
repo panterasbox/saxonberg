@@ -760,6 +760,7 @@ export default class AccessRegistry extends AccessRegistryBase {
     // merge-missing philosophy of the lounge/core seeding; drop a
     // member via `wizard revoke`. Runs before any `isWizard` read, so the
     // lazy member cache picks the seeded ids up on first use.
+    // host-escape: the deploy's wizard seed (WIZARD_PLAYER_IDS), read once at the registry's boot
     if (await this.seedMembers(WIZARDS_GROUP, process.env.WIZARD_PLAYER_IDS)) {
       this.cachedWizardPlayerIds = null;
     }
@@ -771,6 +772,7 @@ export default class AccessRegistry extends AccessRegistryBase {
     // playerIds) — the operator/root floor that owns wizard conferral.
     // Additive + idempotent (never removes), mirroring the wizard
     // env seed. Runs before any `isArchwizard` read.
+    // host-escape: the deploy's archwizard seed (ARCHWIZARD_PLAYER_IDS), read once at the registry's boot
     if (await this.seedMembers(ARCHWIZARDS_GROUP, process.env.ARCHWIZARD_PLAYER_IDS)) {
       this.cachedArchwizardPlayerIds = null;
     }

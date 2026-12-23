@@ -77,18 +77,25 @@ import type { ImpressionData } from '../../../lib/mould/Impression';
 // any blade still opens a carcass), while **carrying** is a property of food
 // equipment. A blade does the cutting; it is not food kit.
 //
-// ⭐ Assembled INSIDE Keen (repair D3, D4): a sword is a blade, a guard, a
+// ⭐ Assembled and Keen (repair D3, D4): a sword is a blade, a guard, a
 // grip and a pommel, a dagger is one piece, and both are weapons. Keen
-// reads outward to the edged lines of a whole, so it sits outside.
+// reads the edged lines of a whole through the object, so the two commute
+// and sit in the canonical mixin order (cms D18).
 //
 // ⭐ Named BENEATH Assembled (repair D18): a weapon may bear a proper name
 // (*Hollin*), and a sword's lives in its blade — `Assembled.getName` reads
 // the named part before this field, so a re-hilted sword answers to it.
 const WeaponBase = WieldableMixin(
   SlottableMixin(
-    KeenMixin(
-      AssembledMixin(
-        NamedMixin(CraftedMixin(DurableMixin(ConstructedMixin(Good)))),
+    AssembledMixin(
+      NamedMixin(
+        KeenMixin(
+          DurableMixin(
+            CraftedMixin(
+              ConstructedMixin(Good),
+            ),
+          ),
+        ),
       ),
     ),
   ),

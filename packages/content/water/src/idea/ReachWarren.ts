@@ -126,7 +126,11 @@ interface StopRecord {
   side: RiverSide | 'mid';
 }
 
-export default class ReachWarren extends ZoneMintingMixin(LaunchableMixin(SingletonMixin(RoomWarren))) implements Ledgered {
+export default class ReachWarren extends ZoneMintingMixin(
+  SingletonMixin(
+    LaunchableMixin(RoomWarren),
+  ),
+) implements Ledgered {
   /** Where the singleton lives. */
   static readonly PATH = '/system/water/idea/ReachWarren';
 

@@ -19,7 +19,7 @@ import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
 import { MixinApi } from '../../../../api/mixin';
 import { SourceTreeApi, SourceTreeSandboxError } from '../../../../api/source-tree';
-import { Template } from '../../../../lib/stuff/Template';
+import { TemplateApi } from '../../../../api/template';
 
 /** The content-tree grep's match cap (the code tree's is `SourceTreeApi.search`'s). */
 const TEMPLATE_MATCH_CAP = 200;
@@ -111,7 +111,8 @@ export default class GrepController extends CommandController<GrepModel> {
     recursive: boolean,
     lines: string[],
   ): Promise<'matches' | null> {
-    const all = await Template.findDescendants(basePath);
+    // Through the reader's door: an access token's read bounds hold (cms D8).
+    const all = await TemplateApi.rowsUnder(basePath);
     const baseSegments = basePath === '/' ? 0 : basePath.split('/').length;
     for (const tpl of all) {
       const tplSegments = tpl.path.split('/').length;

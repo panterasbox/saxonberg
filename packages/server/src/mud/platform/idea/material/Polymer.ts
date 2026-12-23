@@ -15,7 +15,13 @@ import { PorosityMixin } from "../../../lib/material/Porosity";
 import { MixtureMixin } from "../../../lib/material/Mixture";
 
 export default class Polymer extends SolidityMixin(
-  KineticMixin(
-    CombustionMixin(FusionMixin(PorosityMixin(MixtureMixin(Organic)))),
+  PorosityMixin(
+    MixtureMixin(
+      KineticMixin(
+        FusionMixin(
+          CombustionMixin(Organic),
+        ),
+      ),
+    ),
   ),
 ) {}

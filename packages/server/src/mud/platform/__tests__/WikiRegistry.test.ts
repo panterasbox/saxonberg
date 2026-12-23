@@ -359,7 +359,7 @@ describe('⭐ no game model is touched (7)', () => {
     });
     // The binding is one-directional by construction — the ONLY
     // storage is this field on this row, in the wiki's own collection.
-    expect(page.getSubject()?.ref).toBe('/stuff/idea/material/oak');
+    expect(page.getSubject()).toEqual({ kind: 'template', ref: '/stuff/idea/material/oak' });
     expect(db.all(Collections.Content)).toEqual([]);
   });
 

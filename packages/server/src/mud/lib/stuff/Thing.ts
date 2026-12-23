@@ -103,11 +103,21 @@ import type { FieldMeta } from '../mixin';
 // take a tied label — a sign somebody wrote, which replaces the name for
 // everyone. It was on garments, plants and five arcana items; the rule the
 // requirements give is *every plant and thing you can reach*.
-const ThingBase = LabelledMixin(WetMixin(
+const ThingBase = WetMixin(
   VisibleMixin(
-    DetailedMixin(PerceptibleMixin(TangibleMixin(ShapedMixin(ContainableMixin(Stuff))))),
+    TangibleMixin(
+      ShapedMixin(
+        DetailedMixin(
+          PerceptibleMixin(
+            LabelledMixin(
+              ContainableMixin(Stuff),
+            ),
+          ),
+        ),
+      ),
+    ),
   ),
-));
+);
 
 export default class Thing extends ThingBase {
   static fieldMeta: FieldMeta = {};

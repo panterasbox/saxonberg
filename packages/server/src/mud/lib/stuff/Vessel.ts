@@ -81,6 +81,9 @@ import { SlottableMixin } from '../slot/Slottable';
 // An article, like a good: it carries the one damage record (IntegrityMixin).
 // ⭐ Slottable, as every good is (size and carrying W7): a hand holds a
 // bucket, a bottle, a chest light enough to lift — the grip decides.
+// mixin-order: diverges -- a subclass cannot reorder its base: Holder already
+// composes Container, so this stack's Slottable outside Container
+// (cleanupOnDestruct) stands until the base takes the mixin itself.
 const VesselBase = SlottableMixin(IntegrityMixin(MadeFromMixin(ChattelMixin(ConcealableMixin(Holder)))));
 
 export class Vessel extends VesselBase {

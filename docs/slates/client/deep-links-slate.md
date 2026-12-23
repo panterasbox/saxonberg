@@ -11,7 +11,8 @@
 > words) → [connection.md § Arriving watching](../../subsystems/connection.md)
 > **Left:** the intent route and its closed set · the confirm card · link-only argument rules
 > (watch targets limited to registered streamers) · arriving signed out (guest, or sign in with
-> Twitch) · link previews · the later intents (visit, join, read, claim, invite, open a card)
+> Twitch) · link previews · the later intents (visit, join, read, claim, invite, open a card) — **read** first wanted
+> by the wiki's public page (cms W6, shipped without it: a public page links to sign-in, not into the client)
 > **Size:** a build — small; the watch intent first
 
 ## 0. The ask **[DECIDED — the owner]**

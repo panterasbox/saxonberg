@@ -129,6 +129,8 @@ interface Schedule {
    * clock.
    */
   continuation: ContinuationClaim;
+  /** Told when the work's token stops it at a step (`ScheduleOpts.onStop`, cms D9). */
+  onStop: (() => void) | null;
 }
 
 const WorldClockRegistryBase = Idea;
@@ -854,6 +856,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
         registrantScope === OMNI_SCOPE ? null : registrantScope,
       coalesce: spec.opts?.coalesce === true,
       continuation: this.armingContinuation(spec.opts?.system),
+      onStop: spec.opts?.onStop ?? null,
     };
     s.handle = {
       id,
@@ -1037,6 +1040,34 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
   }
 
   private invoke(s: Schedule): void {
+    // ⭐ Work an access token began re-admits at each step (cms D9): the
+    // token is read afresh before the callback runs — a coroutine's or a
+    // `do` script's resume among them — and a step it refuses does not
+    // run and cancels its own schedule, so a recurring one does not ask
+    // again every tick. A hand's continuation takes the synchronous path
+    // below, unchanged.
+    if (s.continuation.agent !== null) {
+      void ExecutionContextApi.runRootGuarded(
+        WorldClockApi,
+        'fire',
+        async () => {
+          const { AccessTokenApi } = await import('../../../api/access-token');
+          if (!(await AccessTokenApi.continues(s.continuation))) {
+            this.cancelInternal(s);
+            // What waited on the step ends with it (a script's resume) —
+            // once, though two fires in flight may both be refused.
+            const onStop = s.onStop;
+            s.onStop = null;
+            if (onStop !== null) onStop();
+            return;
+          }
+          s.cb(s.handle);
+        },
+        'swallow',
+        { acting: { continuation: s.continuation }, circleScope: s.birthScope ?? OMNI_SCOPE },
+      );
+      return;
+    }
     try {
       if (s.birthScope !== null) {
         // Circle-registered schedule: re-root the callback under its

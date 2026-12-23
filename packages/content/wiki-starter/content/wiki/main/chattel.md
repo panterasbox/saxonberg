@@ -18,10 +18,6 @@ carries its whole chain of title, which is why a stolen thing is
 awkward to sell: the provenance goes with it, and fencing is the
 hard part, exactly as in life.
 
-## What can be owned {#composed-by}
-
-<composition kind="mixin" of="ChattelMixin"/>
-
 ## What cannot {#what-cannot}
 
 **People.** A player, a townsperson, a passer-by, a shade and a
@@ -33,7 +29,7 @@ unnoticed for so long.
 **Anything you cannot carry off.** A floor, a hearth, a forge, a
 shop counter, a yard wall. These belong to whoever holds the
 *land*, which is a different kind of ownership with its own
-records — see the parcel. The panel above will not list one, and
+records — see the parcel. The panel below will not list one, and
 if it ever does, something has been composed on the wrong class.
 
 The line is portability, and it is the same line that decides

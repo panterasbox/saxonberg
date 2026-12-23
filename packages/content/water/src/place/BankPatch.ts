@@ -34,7 +34,15 @@ import type ReachWarren from '../idea/ReachWarren';
 const CATALOGUE_PATH = '/system/water/idea/WatercourseCatalogue';
 const WARREN_PATH = '/system/water/idea/ReachWarren';
 
-const BankPatchBase = MovingPlaceMixin(ShoreMixin(MovingMixin(PositionedMixin(WarrenMemberMixin(Location)))));
+const BankPatchBase = WarrenMemberMixin(
+  ShoreMixin(
+    MovingPlaceMixin(
+      MovingMixin(
+        PositionedMixin(Location),
+      ),
+    ),
+  ),
+);
 
 export default class BankPatch extends BankPatchBase {
   /** A bank does not drift: it moves only as its walkers walk. */

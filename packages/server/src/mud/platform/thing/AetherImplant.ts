@@ -34,8 +34,12 @@ import { TemplatePaths } from '../../lib/paths';
 // ⭐ A line carrier (the Exchange build): seated, it shows its person's line
 // — every app on it — straight to the mind (`manifestsAs: known`). It hosts
 // nothing itself; the apps live on the line.
-const AetherImplantBase = LineCarrierMixin(
-  AugmentMixin(SlottableMixin(TangibleMixin(Good))),
+const AetherImplantBase = TangibleMixin(
+  SlottableMixin(
+    LineCarrierMixin(
+      AugmentMixin(Good),
+    ),
+  ),
 );
 
 export default class AetherImplant extends AetherImplantBase {

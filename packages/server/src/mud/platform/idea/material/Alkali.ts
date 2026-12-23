@@ -16,11 +16,17 @@ import { VolatilityMixin } from "../../../lib/material/Volatility";
 import { PorosityMixin } from "../../../lib/material/Porosity";
 import { KineticMixin } from "../../../lib/material/Kinetic";
 
-export default class Alkali extends AcidityMixin(
-  SolutionMixin(
-    ToxicityMixin(
-      OdorMixin(
-        FusionMixin(VolatilityMixin(PorosityMixin(KineticMixin(Mineral)))),
+export default class Alkali extends VolatilityMixin(
+  ToxicityMixin(
+    SolutionMixin(
+      PorosityMixin(
+        OdorMixin(
+          KineticMixin(
+            FusionMixin(
+              AcidityMixin(Mineral),
+            ),
+          ),
+        ),
       ),
     ),
   ),

@@ -64,10 +64,18 @@ const sheetAugmenter: MarkupAugmenter = (text, host, _viewer, opts) => {
   return text && text.length > 0 ? `${text}\n\n${words}` : words;
 };
 
-const SheetBase = TearableMixin(
-  FoldableMixin(
-    StackableMixin(
-      CombustibleMixin(ThermalMixin(ReservedMixin(MoistureMixin(MarkedMixin(Good))))),
+const SheetBase = CombustibleMixin(
+  ThermalMixin(
+    TearableMixin(
+      MoistureMixin(
+        StackableMixin(
+          ReservedMixin(
+            MarkedMixin(
+              FoldableMixin(Good),
+            ),
+          ),
+        ),
+      ),
     ),
   ),
 );

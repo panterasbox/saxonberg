@@ -9,4 +9,4 @@ import Food from "./Food";
 import { SolutionMixin } from "../../../lib/material/Solution";
 import { VolatilityMixin } from "../../../lib/material/Volatility";
 
-export default class LiquidFood extends SolutionMixin(VolatilityMixin(Food)) {}
+export default class LiquidFood extends VolatilityMixin(SolutionMixin(Food)) {}

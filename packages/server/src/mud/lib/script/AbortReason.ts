@@ -18,9 +18,11 @@
  *
  * The values are `true`-keyed registry augmentations, exactly like the
  * engagement reasons; `SCRIPT_ABORT_REASONS` is the runtime array for
- * iteration/validation. `host-destroyed` and `cancelled` (already in the
- * registry) are also legitimate script aborts — they are simply not
- * re-declared here.
+ * iteration/validation. `host-destroyed`, `cancelled` and `token-stopped`
+ * (already in the registry) are also legitimate script aborts — they are
+ * simply not re-declared here. `token-stopped` ends a script whose access
+ * token was revoked or expired at a step; the character was told the
+ * `Stopped:` line there, so the stop itself says nothing more (cms D9).
  */
 
 declare module "@saxonberg/types" {
@@ -43,6 +45,7 @@ export const SCRIPT_ABORT_REASONS = [
   "resource-limit",
   "host-destroyed",
   "cancelled",
+  "token-stopped",
 ] as const;
 
 /** A reason a running script can be aborted with. */

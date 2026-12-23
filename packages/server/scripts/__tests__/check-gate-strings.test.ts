@@ -20,6 +20,7 @@ const ARCANA: PackSource = {
   packDir: '/proj/packages/content/arcana',
   srcDir: '/proj/packages/content/arcana/src',
   roots: ['/system/arcana'],
+  testOnly: false,
 };
 const MUD = '/proj/packages/server/src/mud';
 

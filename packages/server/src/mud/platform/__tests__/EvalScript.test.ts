@@ -173,6 +173,22 @@ describe('EvalScript', () => {
       }
     });
 
+    it('⭐ refuses an import with the import guard\'s line, `eval` in the file\'s place (cms D24, ruling 17)', async () => {
+      script.setCode("return await import('mongodb');");
+      await expect(script.run(receiver)).rejects.toThrow(
+        "eval may not import mongodb: the game's own code reads the database, and reading around it breaks Access Act 6.1.",
+      );
+      // As the code passed it, wherever the import sits; strings, comments
+      // and `x.import(` are not imports.
+      script.setCode("const n = 'node:' + 'fs'; return `${await import(n)}`;");
+      await expect(script.run(receiver)).rejects.toThrow(/^eval may not import node:fs: the game's own code reads/);
+      script.setCode("/* import('x') */ return ['import(\\'y\\')', `import(z)`, { import(q) { return q; } }.import(3)];");
+      expect(await script.run(receiver)).toEqual(["import('y')", 'import(z)', 3]);
+      // The world stays up: the next eval runs.
+      script.setCode('return 7;');
+      expect(await script.run(receiver)).toBe(7);
+    });
+
     it('blocks access to host `globalThis.process`', async () => {
       // Even reaching through globalThis must not surface the host's
       // process. The sandbox's globalThis is its own object.

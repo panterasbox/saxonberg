@@ -31,8 +31,12 @@ import type { Slotted } from '@saxonberg/server/mud/lib/slot/Slotted';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { BATTERY_SLOT } from '../lib/ManaPowered';
 
-const ManaCellBase = CirculatingMixin(
-  SlottableMixin(ChargedMixin(ReservedMixin(Good))),
+const ManaCellBase = SlottableMixin(
+  ReservedMixin(
+    CirculatingMixin(
+      ChargedMixin(Good),
+    ),
+  ),
 );
 
 export default class ManaCell extends ManaCellBase {

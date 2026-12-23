@@ -634,7 +634,7 @@ Market Street and Saxonberg) · build-3 — **the money audit**, planned, parked
 **Just outside the ten** (swap freely): **show night** (the rundown, the chapter button, the Stream Deck page — wanted for the
 January shows) · **0c, capital for the demo** (bounties, the time deposit, the escrowed raise —
 [capital-allocation-slate](../society/capital-allocation-slate.md)) · screens and C-PAN · account links beyond GitLab
-· the handle audit (logic on Ideas you find — the path audit is **in** the list, below) · the Bun runtime · **mixin order** — 6 real constraints, a lint, 119 mechanical reorders, the 18 repeated sets named as bases ([mixin-order-slate](../tech-debt/mixin-order-slate.md)); the owner: *"we'll fit it whenever, probably when we do the CMS work"* · **the wiki build, with the API docs bridge** — one ID per mixin across wiki, reference and site, mixin pages first, composition pages, one reading card ([api-docs-slate](./api-docs-slate.md)); the owner (12-17): *"this is all gonna get bundled with the wiki build but I'm waiting to do that until everything else for alpha is done pretty much"* · ⭐ **the launch walk**, always last.
+· the handle audit (logic on Ideas you find — the path audit is **in** the list, below) · the Bun runtime · ~~**mixin order**~~ and ~~**the API docs bridge**~~ — ✅ shipped with the alpha CMS build (2026-12-22: `lint:mixin-order` at 0, mixin pages, composition pages, one reading card → [mixins.md](../../subsystems/mixins.md), [wiki.md](../../subsystems/wiki.md)); naming the repeated sets as bases stays on [mixin-order-slate](../tech-debt/mixin-order-slate.md) · ⭐ **the launch walk**, always last.
 
 #### The launch-world fold's break list (#290, 2026-12-11) — fixed by the build list's #4 and #3
 

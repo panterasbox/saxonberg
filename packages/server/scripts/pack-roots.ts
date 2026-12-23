@@ -31,11 +31,14 @@ export interface PackSource {
   srcDir: string;
   /** The class-namespace roots this `src/` backs (`/arcana`, plus claims). */
   roots: string[];
+  /** A test-only pack (`testOnly: true` — refused outside a test world). */
+  testOnly: boolean;
 }
 
 interface Manifest {
   id: string;
   root?: string;
+  testOnly?: boolean;
   requires?: { title?: Array<{ extent: string }> };
 }
 
@@ -73,7 +76,7 @@ function readPackSources(contentDir: string): PackSource[] {
     const roots = [...all].filter(
       (r) => ![...all].some((o) => o !== r && (r === o || r.startsWith(o + "/"))),
     );
-    out.push({ id: m.id, packDir, srcDir, roots });
+    out.push({ id: m.id, packDir, srcDir, roots, testOnly: m.testOnly === true });
   }
   return out;
 }

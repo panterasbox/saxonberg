@@ -55,6 +55,12 @@ import { MixinApi } from './mixin';
 /** The installer — the one caller of the meaning check outside the store. */
 const INSTALLER_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic');
 
+/**
+ * The path match's one caller: the CMS search (cms D2, W2b). The gate is
+ * on the static — every logic method's caller is its own Api face.
+ */
+const CMS_SEARCH_CALLERS = SecurityPolicies.FromModule('/platform/idea/api/CmsLogic#CmsLogic');
+
 /** Where the kind catalogue stands. */
 const KIND_CATALOGUE = '/platform/idea/catalogue/DocumentKindCatalogue';
 
@@ -313,6 +319,18 @@ export class DocumentApi {
    */
   static list(prefix: string): Promise<StoredDocument[]> {
     return logic().list(prefix);
+  }
+
+  /**
+   * Every document at or under `prefix` whose path holds `needle`, case
+   * ignored — the CMS search's documents arm (cms D2, W2b). The match runs
+   * in the store; the read gate is `list`'s, applied to the matches only:
+   * a prefix whoever is acting may not read refuses, and only what they
+   * may read is answered.
+   */
+  @CallSecurity(CMS_SEARCH_CALLERS)
+  static listMatching(prefix: string, needle: string): Promise<StoredDocument[]> {
+    return logic().listMatching(prefix, needle);
   }
 
   /**
@@ -866,13 +884,20 @@ export class DocumentApi {
    * keyed on the path. The acting author is derived from context, never a
    * parameter. The store does **not** inspect `data` or run any
    * kind-specific go-live — that belongs to the kind's consumer.
+   *
+   * ⭐ `expected` is the version the writer READ (cms D6, D7): compared
+   * against the document as stored, inside the path's write section, and
+   * refused `stale-version` when it moved. Omitted (every save but a door
+   * that read first), the save waits its turn and lands as before. Answers
+   * the document's new version.
    */
   static save(
     path: string,
     kind: string,
     data: Record<string, unknown>,
-  ): Promise<void> {
-    return logic().save(path, kind, data);
+    expected?: string,
+  ): Promise<string> {
+    return logic().save(path, kind, data, expected);
   }
 
   /**
@@ -884,6 +909,18 @@ export class DocumentApi {
    */
   static delete(path: string): Promise<boolean> {
     return logic().delete(path);
+  }
+
+  /**
+   * ⭐ Resolves once every document write queued at the moment of the call
+   * has landed (P32): the planned stop waits on it before the process
+   * ends, so a write in flight is kept rather than cut. Only a root may
+   * call it (`SystemRoot`, as `WorldClockApi.shutdown`: the stop runs
+   * under its own root).
+   */
+  @CallSecurity(SecurityPolicies.SystemRoot)
+  static settleWrites(): Promise<void> {
+    return logic().settleWrites();
   }
 }
 

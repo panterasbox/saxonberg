@@ -16,6 +16,11 @@ import type { Stuff } from '../../lib/stuff/Stuff';
 import { BulkableApi } from '../../api/bulk';
 import { WaterDrawableMixin } from '../../lib/bulk/WaterDrawable';
 
+// mixin-order: diverges -- a subclass cannot reorder its base: Furniture
+// already composes Assembled and Placing and Soilable, so this stack's
+// Bulkable outside Assembled (getVolumeM3); Bulkable outside Placing
+// (getKeywords); Thermal outside Soilable (rebaseClocks) stands until the
+// base takes the mixin itself.
 const TubBase = WaterDrawableMixin(BulkableMixin(ThermalMixin(Furniture)));
 
 export default class Tub extends TubBase {

@@ -9,8 +9,8 @@
  *
  * Backend-discriminated node refs (`{backend, path}`); there is **no
  * merged namespace** — the unified-ness is that one Api / one explorer
- * drives both. All cross-backend dispatch, the verbatim write gating
- * (mirrored from `WriteController`), and the save→go-live split (source
+ * drives both. All cross-backend dispatch (each write through its tree's
+ * own gated, versioned write funnel — cms D6), and the save→go-live split (source
  * → `HotReloadApi.reload`; content → re-hydrate live instances via
  * `TemplateApi.restoreFromTemplate`) live in the hot-reloadable
  * {@link CmsLogic} singleton at `/platform/idea/api/cms`, reached synchronously via
@@ -26,9 +26,13 @@ import { HotReloadApi } from './hot-reload';
 import { CmsLogic } from '../platform/idea/api/CmsLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type {
   CmsBackend,
+  CmsNodeRef,
   CmsRowForm,
+  CmsSearchResult,
   CmsTreeListing,
   CmsReadResult,
   CmsStatResult,
@@ -38,6 +42,8 @@ import type {
 export type {
   CmsBackend,
   CmsNodeKind,
+  CmsNodeRef,
+  CmsSearchResult,
   CmsRowForm,
   CmsTreeEntry,
   CmsTreeListing,
@@ -49,33 +55,47 @@ export type {
 } from '@saxonberg/types';
 
 /**
- * The single error class the CMS surface throws for the four
+ * The single error class the CMS surface throws for the three
  * application-level failure modes. The REST layer maps `code` to an
  * HTTP status:
  *   - `denied`    → 403
  *   - `not-found` → 404
  *   - `invalid`   → 400
- *   - `stale`     → 409 — the write named a version that has moved since;
- *     `version` carries the one now stored (mcp D8)
+ *
+ * A stale write is not one of them: the store's own write funnel refuses
+ * it (`Refusal('stale-version')`, cms D6), whichever door it came
+ * through, and the REST layer answers it 409.
  *
  * Sandbox escapes stay the existing `SourceTreeSandboxError` (which
  * propagates unchanged). No new `lib/cms/` module: this error lives
  * with the surface that throws it.
  */
 export class CmsError extends Error {
-  public readonly code: 'denied' | 'not-found' | 'invalid' | 'stale';
-  /** On `stale`: the version now stored. */
-  public readonly version?: string;
-  constructor(
-    code: 'denied' | 'not-found' | 'invalid' | 'stale',
-    message: string,
-    detail: { version?: string } = {}
-  ) {
+  public readonly code: 'denied' | 'not-found' | 'invalid';
+  constructor(code: 'denied' | 'not-found' | 'invalid', message: string) {
     super(message);
     this.name = 'CmsError';
     this.code = code;
-    if (detail.version !== undefined) this.version = detail.version;
   }
+}
+
+/**
+ * ⭐ Where `cms [<path>]` opens, for the acting character (cms D1, D3):
+ * refused — a guest or a request with no character
+ * (`cms-needs-character`), or a path no tree holds READABLY
+ * (`cms-nothing-at` — *denied* folded into *absent*, so the line never
+ * confirms a private path) — or the trees that hold it (empty for a bare
+ * `cms`).
+ */
+export type CmsLocated =
+  | { ok: true; nodes: CmsNodeRef[] }
+  | { ok: false; reason: 'cms-needs-character'; facts: Record<string, never> }
+  | { ok: false; reason: 'cms-nothing-at'; facts: { path: string } };
+
+/** A content row as the read rule asks of it: its path and the class it names. */
+export interface CmsRowRef {
+  path: string;
+  class: string;
 }
 
 const LOGIC_PATH = '/platform/idea/api/cms';
@@ -130,6 +150,31 @@ export class CmsApi {
     return logic().read(backend, path, form);
   }
 
+  /**
+   * ⭐ Every readable path, in all three trees, whose path holds `query`
+   * (case ignored), grouped by tree (cms D2). Paths only, uncapped; each
+   * match passes the token's extent and its tree's read rule inside the
+   * logic — a path that fails is never in the answer, and nothing counts
+   * it. An empty query answers nothing. The reader is derived from the
+   * execution context, never passed; a guest is refused
+   * `cms-needs-character`.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static search(query: string): Promise<CmsSearchResult> {
+    return logic().search(query);
+  }
+
+  /**
+   * ⭐ May the acting character open the CMS, and where (cms D1, D3) —
+   * {@link CmsLocated}. `stat` asked of three trees with *denied* folded
+   * into *absent*, decided inside the logic. The reader is derived from the
+   * execution context, never passed.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static locate(path?: string): Promise<CmsLocated> {
+    return logic().locate(path);
+  }
+
   /** Lightweight existence/kind probe (no body); read-gated. */
   public static stat(
     backend: CmsBackend,
@@ -148,9 +193,9 @@ export class CmsApi {
    * passed); the per-backend write gates apply unchanged; then the
    * go-live step runs. A content `body` is the row's `data` as JSON, or
    * with `form: 'yaml'` the whole row as an author writes it (a YAML write
-   * at the absent version creates the row). Throws `CmsError('stale')`
-   * (carrying the current version) when it has moved,
-   * `('denied')` on access denial, `('not-found')` for an absent content
+   * at the absent version creates the row). Throws
+   * `Refusal('stale-version')` (its facts carrying the current version) when
+   * it has moved, `CmsError('denied')` on access denial, `('not-found')` for an absent content
    * row written as JSON, `('invalid')` for a malformed body; lets
    * `SourceTreeSandboxError` propagate. The result carries the new
    * version.
@@ -163,6 +208,32 @@ export class CmsApi {
     form: CmsRowForm = 'json'
   ): Promise<CmsWriteResult> {
     return logic().write(backend, path, body, version, form);
+  }
+
+  /**
+   * ⭐ The paths of `rows` the acting reader may read by the content read
+   * rule — the rule `read` and the search ask — or, when nobody is acting
+   * (a public page renders for nobody), only the rows on the open floor
+   * (`protection: anyone`). The reader is derived, never passed. Asked by
+   * the wiki's composers panel alone, so a page never names a row its
+   * reader could not open (cms /finalize).
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/WikiRegistry'))
+  public static readableRows(rows: readonly CmsRowRef[]): Promise<string[]> {
+    return logic().readableRows(rows);
+  }
+
+  /**
+   * ⭐ The class paths of `classes` the acting reader may be told of — the
+   * composers panel's "composed by" line (cms /finalize). A class whose
+   * source lies under a character's home (`/home/<id>/…`) is named to that
+   * character alone, as their rows are; nobody acting (the public page)
+   * hears only the classes on the open floor, never a home's. The reader
+   * is derived, never passed. Asked by the wiki's composers panel alone.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/WikiRegistry'))
+  public static readableClasses(classes: readonly string[]): string[] {
+    return logic().readableClasses(classes);
   }
 }
 

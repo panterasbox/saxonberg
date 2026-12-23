@@ -18,11 +18,9 @@ shut room with a fire in it stops being as cold as outside.
 
 ## What has it {#composed-by}
 
-The panel below answers the inverse question — *what in this world
+The panel at the foot of this page answers the inverse question — *what in this world
 has its own air?* — by reading every row there is, every time
 somebody opens the page.
-
-<composition kind="mixin" of="AtmosphericMixin"/>
 
 ## What does not have it {#what-does-not}
 

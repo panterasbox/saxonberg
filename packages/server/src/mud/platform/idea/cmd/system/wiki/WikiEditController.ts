@@ -12,6 +12,11 @@ import { WikiControllerBase, type WikiModel } from './WikiControllerBase';
 
 export default class WikiEditController extends WikiControllerBase {
   protected async run(model: WikiModel, context: CommandContext): Promise<void> {
+    // ⭐ A mixin's stub is written by editing it (cms D13): the composer
+    // opens on a NEW page whose subject is the mixin; nothing is stored
+    // until it saves.
+    const stub = await (await this.registry()).mixinStub((model.page ?? '').trim());
+    if (stub) return this.writeStub(stub, model, context);
     const page = await this.requirePage(model, context);
     if (!page) return;
     const registry = await this.registry();
@@ -24,7 +29,7 @@ export default class WikiEditController extends WikiControllerBase {
     if (subject === 'invalid') {
       return this.fail(
         context,
-        `--subject must be template:<path>, mixin:<Name> or command:<file>`,
+        `--subject must be template:<path>, mixin:<Name>, command:<file> or composition:<A>,<B>`,
         'bad-subject',
       );
     }
@@ -152,6 +157,24 @@ export default class WikiEditController extends WikiControllerBase {
       context,
       Mml.compose`\n'${page.getTitle()}' changed while you were editing — it is at rev ${String(err.currentRev)}, you started from ${String(err.baseRev)}. Nothing was overwritten. Re-read it and reapply your edit.\n`,
     );
+  }
+
+  /** Write a mixin's first page from its stub — `wiki create`'s act, its subject preset. */
+  private async writeStub(stub: WikiPage, model: WikiModel, context: CommandContext): Promise<void> {
+    const registry = await this.registry();
+    const refusal = await registry.refusalToCreate(stub.getNamespace());
+    if (refusal !== null) return this.fail(context, refusal, 'wiki-denied');
+    const body = await this.resolveBody(model, context, 'Write the article:');
+    if (body === null) return; // needs-input, noted
+    const page = await registry.createPage({
+      namespace: stub.getNamespace(),
+      slug: stub.getSlug(),
+      title: model.title ?? stub.getTitle(),
+      body,
+      subject: stub.getSubject(),
+      ...(model.summary ? { summary: model.summary } : {}),
+    });
+    this.send(context, Mml.compose`\nCreated '${page.getTitle()}' (${page.getHandle()}).\n`);
   }
 
   /** A human list of a body's section anchors, for a refusal. */

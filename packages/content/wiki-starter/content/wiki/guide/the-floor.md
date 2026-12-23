@@ -48,4 +48,4 @@ through their own delegation too; a loop, a dead end or a recusal counts as no p
 - `bill delegate --clear` (or `--clear labor`) ends it.
 - An election never follows a delegation, and an agent acting for you can't recuse or delegate.
 
-<help verb="bill"/>
+<help id="command.bill"/>

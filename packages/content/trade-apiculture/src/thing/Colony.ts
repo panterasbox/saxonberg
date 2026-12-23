@@ -39,7 +39,13 @@ import { ColonyMixin, APICULTURE } from '../lib/Colony';
 // chain of title is the point rather than an incidental. Found by the
 // terminus standup the moment the shelf started stocking them.
 const ColonyThingBase = HandledMixin(
-  HandlingMixin(ColonyMixin(OrganismMixin(DetailedMixin(Good)))),
+  ColonyMixin(
+    OrganismMixin(
+      HandlingMixin(
+        DetailedMixin(Good),
+      ),
+    ),
+  ),
 );
 
 export default class Colony extends ColonyThingBase {

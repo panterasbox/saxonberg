@@ -210,6 +210,17 @@ The follower never type-checks: a type error that still evaluates goes live, as 
 
 **At zero** the look in flight finishes — its row lands before the stop settles — and nothing after it applies.
 
+⭐ **The reference rides beside the merges** (cms W3). After each look's merges the follower asks the package
+registry for the newest `reference` version (CI's `build-reference`, built with the Friday release — keyed
+`<UTC commit date>-<short sha>`, so the greatest key is the newest commit and a manual run on an older commit
+cannot replace it). If it differs from the one served (`reference.json`'s `key`) it fetches, verifies, unpacks
+(`author-surface.json`, `authorable-fields.json`, `reference.json` — the stamp last) and calls
+`HelpApi.reproject()` (gated `SystemRootOf('update')`), so `help` answers from the new reference with no reboot.
+One fetch per look; it never holds a merge; a version that cannot be had is logged once. A server that serves no
+client (a local or wire world) follows no reference; the follow harness points drives at an empty reference store
+of their own. `DeployNeed` is unchanged — the reference is keyed by the release, not by merges — and may lag
+master by up to a week.
+
 ### What a merge needs — `DeployNeed`
 
 A merge's need is **derived from the files it changed**: each reads as one of six words — **live** ·
@@ -352,13 +363,14 @@ first-deploy runbook; in short:
   no December 2026 stop had saved), `KillMode=mixed`, `SAXONBERG_PLANNED_STOP=1`,
   `SAXONBERG_FOLLOW=origin/master`, `TimeoutStopSec=1800` (the countdown, the save and room),
   `Restart=always`, `TimeoutStartSec=900`. `ExecStartPre=prepare.sh` fast-forwards, installs, builds the types,
-  fetches the bundle and runs `gen:authorship`; a failed fast-forward or fetch boots what is there and says
-  so. A `systemctl stop` stays stopped.
+  fetches the bundle and the newest reference (step 6, the shared `fetch_package`) and runs `gen:authorship`;
+  a failed fast-forward or fetch boots what is there and says so. A `systemctl stop` stays stopped.
 - **`update.sh [--in <d>] [--reason …]`** is the reboot from a shell: the request file, `systemctl restart`,
   then `/healthz` until `world: open` for ten minutes, else exit non-zero with the journal's tail.
 - **Caddy**'s `handle_errors` (502/503/504) serves `var/maintenance.html`.
 - **CI** never deploys: `build-client` on a master push touching client or types, `tag-release` on the Friday
-  schedule (tags the commit the live box reports), `build-image` on a release tag, `write-env` by hand
+  schedule (tags the commit the live box reports), `build-reference` on the same schedule (or ▶ on master;
+  `tag-release` skips it), `build-image` on a release tag, `write-env` by hand
   (effective at the next reboot). The **Docker image** is the self-hoster's (`deploy/prod/`); our box never
   runs it, and it never follows.
 

@@ -108,7 +108,7 @@ const BLOW_GRADE: Readonly<Record<CompetenceBandName, number>> = {
   expert: 3,
 };
 
-const GatherBase = AlloyedMixin(ThermalMixin(Good));
+const GatherBase = ThermalMixin(AlloyedMixin(Good));
 
 export default class Gather extends GatherBase implements Formable {
   // ⚠ Own-property only — the framework merges the mixin chain's own

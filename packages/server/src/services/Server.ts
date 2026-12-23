@@ -29,6 +29,7 @@ import { IllustrationRoutes } from '../backend/IllustrationRoutes';
 import { EmoteRoutes } from '../backend/EmoteRoutes';
 import { PressRoutes } from '../backend/PressRoutes';
 import { FrontRoutes } from '../backend/FrontRoutes';
+import { WikiPublicRoutes } from '../backend/WikiPublicRoutes';
 import { StreamRoutes } from '../backend/StreamRoutes';
 import { ModerationRoutes } from '../backend/ModerationRoutes';
 import { KickWebhookRoutes } from '../backend/KickWebhookRoutes';
@@ -311,6 +312,9 @@ export class Server {
     // above (registered before the SPA `*` fallback).
     PressRoutes.setup(this.app);
     FrontRoutes.setup(this.app);
+    // The wiki's public page (cms D17) — anonymous HTML at /wiki/<ns>/<page>,
+    // before the static bundle and the SPA fallback.
+    WikiPublicRoutes.setup(this.app);
     // The broadcast log for the owner's clip tooling (control token only).
     StreamRoutes.setup(this.app);
     ModerationRoutes.setup(this.app);

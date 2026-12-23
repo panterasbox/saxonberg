@@ -90,14 +90,26 @@ type BoatShape = Stuff & Slotted & Mobile & Container & Containable & Exitable &
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type BoatCtor = new (...args: any[]) => BoatShape;
 
-const BoatBase = BilgeMixin(
-  DurableMixin(FacedMixin(
-    HirableMixin(
-      PullableMixin(
-        HaulableMixin(AnchoringMixin(SmallCraftMixin(StagedMixin(EngagedMixin(MobileMixin(ExitableVessel))))) as unknown as MixinConstructor<BoatShape>),
-      ) as unknown as MixinConstructor<BoatShape>,
-    ) as unknown as MixinConstructor<BoatShape>,
-  ) as unknown as MixinConstructor<BoatShape>) as unknown as MixinConstructor<BoatShape>,
+const BoatBase = StagedMixin(
+  SmallCraftMixin(
+    PullableMixin(
+      MobileMixin(
+        HirableMixin(
+          HaulableMixin(
+            DurableMixin(
+              FacedMixin(
+                EngagedMixin(
+                  BilgeMixin(
+                    AnchoringMixin(ExitableVessel),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
 ) as unknown as BoatCtor;
 
 /** What a boat affords to whoever sits in it. */

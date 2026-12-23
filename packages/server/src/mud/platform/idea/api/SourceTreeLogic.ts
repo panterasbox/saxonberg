@@ -9,6 +9,8 @@ import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { SourceTreeSandboxError } from '../../../lib/shell/SourceTreeSandboxError';
+import { SerialQueue } from '../../../lib/SerialQueue';
+import { ContentVersion } from '../../../lib/persistence/ContentVersion';
 import YAML from 'yaml';
 
 /** Search limits (controller-liquidity C86): the defaults a caller may lower. */
@@ -37,6 +39,17 @@ const SourceTreeApiCallers = SecurityPolicies.FromModule('/api/source-tree#Sourc
 let rootCache: string | null = null;
 
 /**
+ * ⭐ The code tree's write sections, one per absolute file path (cms D6):
+ * a write reads the file, compares the version its writer named, and
+ * writes inside one section, so two writers naming one version cannot
+ * both land. Module scope, so a re-found logic singleton keeps it (#340);
+ * a file holding it reads as restart to a live apply. ⚠ Never entered
+ * from inside a section of the same path: `cp` and `mv` hold both ends,
+ * in sorted order.
+ */
+const fileWrites = new SerialQueue();
+
+/**
  * SourceTreeLogic — the hot-reloadable logic singleton behind
  * {@link SourceTreeApi}.
  *
@@ -60,6 +73,12 @@ let rootCache: string | null = null;
  */
 @Unshadowable
 export class SourceTreeLogic extends ApiLogic {
+  /** See {@link SourceTreeApi.settleWrites}. */
+  @CallSecurity(SourceTreeApiCallers)
+  public settleWrites(): Promise<void> {
+    return fileWrites.allSettled();
+  }
+
   /** See {@link SourceTreeApi.getSandboxRoot}. */
   @CallSecurity(SourceTreeApiCallers)
   public getSandboxRoot(): string {
@@ -221,12 +240,14 @@ export class SourceTreeLogic extends ApiLogic {
   /** See {@link SourceTreeApi.read}. */
   @CallSecurity(SourceTreeApiCallers)
   public async read(absolutePath: string): Promise<string> {
+    await agentGate(absolutePath, 'read');
     return fs.readFile(absolutePath, 'utf8');
   }
 
   /** See {@link SourceTreeApi.list}. */
   @CallSecurity(SourceTreeApiCallers)
   public async list(absolutePath: string): Promise<DirEntry[]> {
+    await agentGate(absolutePath, 'read');
     const ents = await fs.readdir(absolutePath, { withFileTypes: true });
     return ents.map((ent) => ({
       name: ent.name,
@@ -332,17 +353,27 @@ export class SourceTreeLogic extends ApiLogic {
    * See {@link SourceTreeApi.write}. ⭐ The source tree's one write, so the
    * authoring record is written here (the MCP build): every writer of a
    * file — the shell, the CMS, the Studio — leaves a row, attributed to
-   * whoever is acting (nobody acting, no row).
+   * whoever is acting (nobody acting, no row). ⭐ The version the writer
+   * named is compared against the file's bytes inside the file's write
+   * section (cms D6); answers the file's new version.
    */
   @CallSecurity(SourceTreeApiCallers)
-  public async write(absolutePath: string, content: string): Promise<void> {
+  public async write(absolutePath: string, content: string, expected?: string): Promise<string> {
     await agentGate(absolutePath);
-    await fs.mkdir(path.dirname(absolutePath), { recursive: true });
-    await fs.writeFile(absolutePath, content, 'utf8');
-    // A file outside the sandbox (a test's scratch dir) is nobody's authoring.
-    if (!absolutePath.startsWith(sandboxRoot() + path.sep)) return;
-    const { ProvenanceApi } = await import('../../../api/provenance');
-    await ProvenanceApi.recordAuthoring({ path: displayPathOf(absolutePath) });
+    return fileWrites.run(absolutePath, async () => {
+      if (expected !== undefined) {
+        const stale = (await fileVersion(absolutePath)).staleFor(expected);
+        if (stale !== null) throw stale;
+      }
+      await fs.mkdir(path.dirname(absolutePath), { recursive: true });
+      await fs.writeFile(absolutePath, content, 'utf8');
+      // A file outside the sandbox (a test's scratch dir) is nobody's authoring.
+      if (absolutePath.startsWith(sandboxRoot() + path.sep)) {
+        const { ProvenanceApi } = await import('../../../api/provenance');
+        await ProvenanceApi.recordAuthoring({ path: displayPathOf(absolutePath) });
+      }
+      return new ContentVersion({ bytes: content }).toString();
+    });
   }
 
   /** See {@link SourceTreeApi.mkdir}. */
@@ -371,7 +402,7 @@ export class SourceTreeLogic extends ApiLogic {
     // The source is READ: its extent is asked, never a write scope.
     await agentGate(src, null);
     await agentGate(dst);
-    await fs.cp(src, dst, { recursive: true });
+    await bothEnds(src, dst, () => fs.cp(src, dst, { recursive: true }));
   }
 
   /** See {@link SourceTreeApi.mv}. */
@@ -379,7 +410,7 @@ export class SourceTreeLogic extends ApiLogic {
   public async mv(src: string, dst: string): Promise<void> {
     await agentGate(src);
     await agentGate(dst);
-    await fs.rename(src, dst);
+    await bothEnds(src, dst, () => fs.rename(src, dst));
   }
 }
 
@@ -395,12 +426,36 @@ export class SourceTreeLogic extends ApiLogic {
  * gate (`AccessApi.sourceWriteRefusal`, title and the wizard flag) is the
  * caller's and runs as before — a token adds no trust.
  */
-async function agentGate(absolutePath: string, need: 'write:source' | null = 'write:source'): Promise<void> {
+async function agentGate(
+  absolutePath: string,
+  need: 'write:source' | 'read' | null = 'write:source',
+): Promise<void> {
   // Lazy: the access and module layers sit above this low-level logic.
   const { AccessApi } = await import('../../../api/access');
   const { ModuleApi } = await import('../../../api/module');
   const refused = AccessApi.agentRefusal(need, ModuleApi.moduleIdOfUrl(absolutePath));
   if (refused !== null) throw refused;
+}
+
+/**
+ * Run `work` holding both ends' write sections, entered in sorted order
+ * (cms D6) — so `mv a b` and `mv b a` at once cannot deadlock, and no
+ * versioned write lands on either end mid-copy.
+ */
+function bothEnds(a: string, b: string, work: () => Promise<void>): Promise<void> {
+  const [first, second] = [a, b].sort() as [string, string];
+  if (first === second) return fileWrites.run(first, work);
+  return fileWrites.run(first, () => fileWrites.run(second, work));
+}
+
+/** A file's version now: its bytes, or nothing stored. A directory is not a file's version. */
+async function fileVersion(absolutePath: string): Promise<ContentVersion> {
+  try {
+    return new ContentVersion({ bytes: await fs.readFile(absolutePath, 'utf8') });
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return new ContentVersion(null);
+    throw err;
+  }
 }
 
 /**

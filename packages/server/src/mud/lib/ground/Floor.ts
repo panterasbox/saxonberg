@@ -458,6 +458,8 @@ function snowAugmenter(text: string, host: Stuff, _viewer: Stuff): string {
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
+// mixin-order: outside SlottedMixin -- getSlotNames, getSlotSpec: this layer wraps the inner one's
+// mixin-order: outside BulkableMixin -- getKeywords: this layer wraps the inner one's
 export function FloorMixin<
   TBase extends NestingConstructor<
     Stuff & Tangible & Slotted & Bulkable & Adornment & Visible

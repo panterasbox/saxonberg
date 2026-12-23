@@ -40,7 +40,7 @@ function dial(key: string, fallback: number): number {
   }
 }
 
-const BrickTableBase = FormingMixin(ToolMixin(DurableMixin(Good)));
+const BrickTableBase = ToolMixin(FormingMixin(DurableMixin(Good)));
 
 // ⭐ It FORMS (`FormingMixin`), which is also what affords `shape`.
 export default class BrickTable extends BrickTableBase {

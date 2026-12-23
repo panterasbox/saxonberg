@@ -24,15 +24,19 @@ import { ExtractionMixin } from "../../../lib/material/Extraction";
 import { CombustionMixin } from "../../../lib/material/Combustion";
 import { VolatilityMixin } from "../../../lib/material/Volatility";
 
-export default class Finish extends CombustionMixin(
-  VolatilityMixin(
-    ExtractionMixin(
-      CoatingMixin(
+export default class Finish extends VolatilityMixin(
+  ToxicityMixin(
+    SolutionMixin(
+      SolidityMixin(
         OdorMixin(
           KineticMixin(
             FusionMixin(
-              SolutionMixin(
-                SolidityMixin(ToxicityMixin(AcidityMixin(Material))),
+              ExtractionMixin(
+                CombustionMixin(
+                  CoatingMixin(
+                    AcidityMixin(Material),
+                  ),
+                ),
               ),
             ),
           ),

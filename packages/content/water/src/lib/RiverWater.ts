@@ -60,6 +60,7 @@ export interface RiverWater {
   riverCurrentMps(): number;
 }
 
+// mixin-order: outside MovingWaterMixin -- currentFor, roughnessFor: this layer's answer stands over the inner one's
 export function RiverWaterMixin<TBase extends MixinConstructor<Stuff & WaterPlace & Shore & MovingWater>>(Base: TBase) {
   return class RiverWaterMixin extends Base implements RiverWater {
     static _mixinName: string = RIVER_WATER_MIXIN;

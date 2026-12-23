@@ -32,6 +32,10 @@ export function columnsFor(width: number, minWidth: number, gap: number): number
  * Place `ids` in order, each into the shortest column. A card not yet
  * measured counts as `estimate` tall, so the first frame is close and
  * the next one exact.
+ *
+ * ⭐ A card may SPAN columns (`spans`, absent = one; the CMS takes two):
+ * it goes into the run of adjacent columns whose tallest is shortest, and
+ * sits below all of them. It never spans more columns than there are.
  */
 export function packCards(
   ids: readonly string[],
@@ -40,19 +44,31 @@ export function packCards(
   minWidth: number,
   gap: number,
   estimate = 160,
+  spans: ReadonlyMap<string, number> = new Map(),
 ): Packing {
-  // ⭐ Never more columns than cards: one card on a two-column gallery
-  // spans it, rather than leaving half the screen empty (owner's walk,
-  // 2026-11-02).
-  const columns = Math.max(1, Math.min(columnsFor(width, minWidth, gap), ids.length));
+  const spanOf = (id: string): number => Math.max(1, Math.floor(spans.get(id) ?? 1));
+  // ⭐ Never more columns than cards ask for: one card on a two-column
+  // gallery spans it, rather than leaving half the screen empty (owner's
+  // walk, 2026-11-02).
+  const asked = ids.reduce((n, id) => n + spanOf(id), 0);
+  const columns = Math.max(1, Math.min(columnsFor(width, minWidth, gap), asked));
   const colWidth = (width - gap * (columns - 1)) / columns;
   const tops = new Array<number>(columns).fill(0);
   const slots = new Map<string, PackedSlot>();
   for (const id of ids) {
+    const span = Math.min(spanOf(id), columns);
+    // The run of `span` adjacent columns whose tallest is shortest.
     let col = 0;
-    for (let c = 1; c < columns; c++) if (tops[c]! < tops[col]!) col = c;
-    slots.set(id, { x: col * (colWidth + gap), y: tops[col]!, width: colWidth });
-    tops[col] = tops[col]! + (heights.get(id) ?? estimate) + gap;
+    let top = Infinity;
+    for (let c = 0; c + span <= columns; c++) {
+      const runTop = Math.max(...tops.slice(c, c + span));
+      if (runTop < top) {
+        top = runTop;
+        col = c;
+      }
+    }
+    slots.set(id, { x: col * (colWidth + gap), y: top, width: span * colWidth + (span - 1) * gap });
+    for (let c = col; c < col + span; c++) tops[c] = top + (heights.get(id) ?? estimate) + gap;
   }
   const height = Math.max(0, ...tops.map((t) => t - gap));
   return { slots, height, columns };

@@ -17,10 +17,6 @@ the way. Without it a thing is perfectly real and perfectly present and
 you cannot refer to it, which reads to a player as the thing not being
 there at all.
 
-## What answers to a name {#composed-by}
-
-<composition kind="mixin" of="PerceptibleMixin"/>
-
 ## What does not {#what-does-not}
 
 **Ideas.** A discipline, a quantity marshaller, a locomotion mode, a

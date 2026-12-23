@@ -93,6 +93,12 @@ export type CardSource =
        */
       readonly producer: CardPayloadKind;
       /**
+       * ⭐ The other payload kinds this card shows (cms D16): the reading
+       * card carries a wiki page or a reference entry, in place. Absent on
+       * every card that shows only its producer's.
+       */
+      readonly alsoCarries?: readonly CardPayloadKind[];
+      /**
        * ⭐ A payload a SOURCE can keep current (the which build): the
        * subscription source's path. A live row with one subscribes while
        * the player keeps it (pinned, placed, a role) and the open carried
@@ -129,7 +135,11 @@ export type CardPayloadKind =
 
 /** Everything the server needs to open one named card. */
 export interface CardDefinition {
-  /** Human label — what `client-card list` prints and a waiting card says. */
+  /**
+   * Human label — the card's name as a person says it (*the wiki*). The
+   * catalogue's own word, for its readers and tests: `client-card list`
+   * prints the card's id and key, never this.
+   */
   readonly label: string;
   readonly source: CardSource;
   /**
@@ -175,6 +185,22 @@ export interface CardDefinition {
    * is not a second reading, it is a second application.
    */
   readonly singleton?: true;
+  /**
+   * ⭐ The document kinds this card opens, each with the command that opens
+   * one (cms D4b, ruling 13): which card shows a kind is the CARD's to say,
+   * never the kind row's. In the command, `<path>` is the document's path,
+   * `<leaf>` its last segment, and any other `<name>` the document's own
+   * `name` field (`illustrate <depicts>` — the image's subject). Read by
+   * `CardApi.openerFor`; absent on every row that opens no document kind.
+   */
+  readonly opensKinds?: Readonly<Record<string, string>>;
+  /**
+   * ⭐ How many of the card area's columns the card spans while it flows
+   * at unit size — the CMS takes two, so its explorer and its reader's
+   * path read whole (owner, cms /finalize). Never more than the area has;
+   * absent = one.
+   */
+  readonly span?: 2;
 }
 
 /**
@@ -265,20 +291,21 @@ export const CARDS: Readonly<Record<CardId, CardDefinition>> = {
     command: 'press',
   },
 
+  /**
+   * ⭐⭐ **The one reading card** (cms D16): a wiki page and a reference
+   * entry read in the same card, titled by what it shows. A singleton keyed
+   * `wiki` — a second `wiki`/`help` read touches it and replaces its body;
+   * the client keeps the back history of what it replaced.
+   */
   wiki: {
     label: 'the wiki',
-    source: { kind: 'payload', producer: 'wikiPage' },
+    source: { kind: 'payload', producer: 'wikiPage', alsoCarries: ['helpTopic'] },
     pinnedByDefault: false,
     live: false,
     command: 'wiki <subject>',
-  },
-
-  help: {
-    label: 'the rulebook',
-    source: { kind: 'payload', producer: 'helpTopic' },
-    pinnedByDefault: false,
-    live: false,
-    command: 'help <subject>',
+    singleton: true,
+    // ⭐ A law reads in the reading card as a reference entry (ruling 15).
+    opensKinds: { law: 'help law.<leaf>' },
   },
 
   /**
@@ -312,6 +339,7 @@ export const CARDS: Readonly<Record<CardId, CardDefinition>> = {
     command: 'cms',
     noProse: true,
     singleton: true,
+    span: 2,
   },
 
   git: {
@@ -485,6 +513,9 @@ export const CARDS: Readonly<Record<CardId, CardDefinition>> = {
     pinnedByDefault: true,
     live: false,
     command: 'illustrate <subject>',
+    // ⭐ An image opens as its SUBJECT's card, with the image hung on it
+    // (owner, after cms W0): `illustrate` takes the thing, not the image.
+    opensKinds: { illustration: 'illustrate <depicts>' },
   },
 
   /** ⭐ Every subject under a path, captioned (`illustrate --set <path>`); a click opens one's card. */

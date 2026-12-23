@@ -23,6 +23,10 @@ import { DurableMixin } from '../../lib/material/Durable';
 import { AssembledMixin } from '../../lib/craft/Assembled';
 import { MouldMixin } from '../../lib/mould/Mould';
 
+// mixin-order: diverges -- the declared directions put Assembled outside
+// Mould (Assembled > Placing > Mould would otherwise close a cycle); this
+// mould keeps Mould outside, as written, so its own composition rule reports
+// first and its line reads before the assembly's (markupAugmenters).
 const MouldBase = MouldMixin(
   AssembledMixin(
     DurableMixin(CraftedMixin(ThermalMixin(BulkableMixin(ContainerMixin(Good))))),

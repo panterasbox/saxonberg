@@ -147,6 +147,7 @@ export interface Compounding extends KneadVessel {
   payloadFor(charge: readonly BuildContribution[]): BulkPayload | null;
 }
 
+// mixin-order: outside BulkableMixin -- stirPlanFor: this layer's answer stands over the inner one's
 export function CompoundingMixin<TBase extends NestingConstructor<Stuff>>(Base: TBase) {
   // ⭐ A compounding vessel is a knead VESSEL (`KneadVesselMixin`): it binds
   // as `knead`'s vessel and affords it. ⚠ NOT a dip bath: only a tub of

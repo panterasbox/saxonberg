@@ -12,4 +12,4 @@ import { FrameSitedMixin } from '../../lib/expanse/FrameSited';
 import Street from './Street';
 import { ShoreMixin } from '../../lib/place/Shore';
 
-export default class Quay extends FrameSitedMixin(ShoreMixin(Street)) {}
+export default class Quay extends ShoreMixin(FrameSitedMixin(Street)) {}

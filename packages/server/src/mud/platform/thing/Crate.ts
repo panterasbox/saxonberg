@@ -16,9 +16,7 @@ import { ContainerMixin } from '../../lib/spatial/Container';
 import { StagedMixin } from '../../lib/stuff/Staged';
 import { CirculatingMixin } from '../../lib/residency/Circulating';
 
-const CrateBase = CirculatingMixin(
-  StagedMixin(ContainerMixin(Good)),
-);
+const CrateBase = StagedMixin(ContainerMixin(CirculatingMixin(Good)));
 
 export default class Crate extends CrateBase {
   constructor() {

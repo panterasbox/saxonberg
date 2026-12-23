@@ -41,7 +41,13 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { VOLATILE_RECEIVER_MIXIN, type VolatileReceiver } from '../lib/VolatileReceiver';
 
 // ⭐ Made of parts (ceramics D19): its lining wears with every charge.
-const RetortBase = AssembledMixin(DurableMixin(ContainerMixin(PlacingMixin(Firebox))));
+const RetortBase = AssembledMixin(
+  PlacingMixin(
+    DurableMixin(
+      ContainerMixin(Firebox),
+    ),
+  ),
+);
 
 export default class Retort extends RetortBase {
   /**

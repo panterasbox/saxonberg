@@ -29,7 +29,7 @@ import type { VetoResult } from '../../lib/errors';
 
 // ⭐ Durable (decomposition D1, D12): a post or a ring out in the weather
 // has a condition, and can be authored rusted — the mooring ring is.
-export default class Bollard extends DurableMixin(PlacingMixin(Good)) {
+export default class Bollard extends PlacingMixin(DurableMixin(Good)) {
   public override fixedInPlace = true;
 
   /** ⭐ A line is flaked down on it, and nothing else. */

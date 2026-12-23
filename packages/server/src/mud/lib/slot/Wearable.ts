@@ -248,6 +248,7 @@ function dial(key: string, fallback: number): number {
   }
 }
 
+// mixin-order: outside SlottableMixin -- fitsSlot: this layer's answer stands over the inner one's
 export function WearableMixin<
   TBase extends MixinConstructor<Stuff & Slottable & Containable>
 >(Base: TBase) {

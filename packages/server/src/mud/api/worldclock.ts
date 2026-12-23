@@ -65,6 +65,14 @@ export interface ScheduleOpts {
    * period.
    */
   coalesce?: boolean;
+  /**
+   * ⭐ Called once when work an access token began is stopped at this
+   * schedule's step (cms D9): the token was revoked or has expired, the
+   * character was told the `Stopped:` line, and the schedule is cancelled.
+   * Whatever waited on the step ends here — a script's resume ends the
+   * script (`token-stopped`) rather than waiting forever.
+   */
+  onStop?: () => void;
 }
 
 /**

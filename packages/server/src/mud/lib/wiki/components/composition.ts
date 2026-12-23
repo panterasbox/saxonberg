@@ -66,6 +66,7 @@ import type { MmlNode } from '../../../api/mml';
 import { Mixins } from '../../mixin';
 import { StuffApi } from '../../../api/stuff';
 import { IllustrationApi } from '../../../api/illustration';
+import { WikiApi } from '../../../api/wiki';
 import { Template } from '../../stuff/Template';
 import { SpoilerLevels, type ComponentContext, type SpoilerLevel } from '../render';
 
@@ -73,22 +74,6 @@ import { SpoilerLevels, type ComponentContext, type SpoilerLevel } from '../rend
 type Kind = 'template' | 'mixin' | 'command';
 
 const KINDS: readonly Kind[] = ['template', 'mixin', 'command'];
-
-/**
- * How many classes the mixin inverse will scan before giving up.
- *
- * ⚠ A silent cap would be a lie: "what can burn" answering "these
- * twelve things" when it means "the first twelve I looked at" is worse
- * than refusing. So the cap is reported in the panel when it bites.
- *
- * ⚠⚠ **1000, because the content tree named 683 distinct `class:` paths
- * on 2026-09-28** and 400 truncated silently-but-for-the-note the
- * moment the scan root was corrected. A truncated inverse is the one
- * failure a reader cannot detect from the answer: *what can burn* reads
- * like a complete list whatever it contains. Raise this before the
- * class count reaches it, or memoize the index.
- */
-const INVERSE_SCAN_CAP = 1000;
 
 /**
  * How many matching template paths the inverse will list individually
@@ -340,9 +325,14 @@ function unitOf(entry: FieldMetaEntry | undefined): string | null {
 // ── mixin: what does this provide, and what has it ──
 
 async function describeMixin(
-  name: string,
+  of: string,
   ctx: ComponentContext,
 ): Promise<MmlNode[]> {
+  // ⭐ One mixin, or a COMPOSITION — `of="ContainerMixin,SealableMixin"`
+  // (cms D12): then the panel answers what has ALL of them.
+  const names = of.split(',').map((n) => n.trim()).filter((n) => n !== '');
+  const name = names.join(', ');
+  const together = names.length > 1;
   const rows: MmlNode[] = [headerRow('Capability', name)];
 
   // The forward view: what the mixin itself declares.
@@ -355,15 +345,13 @@ async function describeMixin(
   // capability page that names another capability's fields is worse
   // than one that names none: a reader has no way to tell which of the
   // eighty the page is actually about.
-  const owners = await classesComposing(name, ctx);
-  if (owners.exemplar) {
-    const layer = MixinApi.queryMixins(owners.exemplar).find(
-      (m) => m._mixinName === name,
-    ) as { fieldMeta?: Record<string, unknown> } | undefined;
-    const own = Object.keys(layer?.fieldMeta ?? {}).sort();
-    if (own.length) {
-      rows.push(row('fields', own.join(', '), SpoilerLevels.OPEN));
-    }
+  // ⭐ Exact (cms W5): the registry's composers index holds every class a
+  // row names — no scan cap, no truncation note.
+  const owners = await WikiApi.composersOf(names, INVERSE_ROW_LIST_CAP);
+  // The component READS the budget; it does not spend it (D-5).
+  void ctx.budget;
+  if (owners.fields.length && !together) {
+    rows.push(row('fields', owners.fields.join(', '), SpoilerLevels.OPEN));
   }
 
   // ⭐ The inverse: what in this world composes it. The question a
@@ -383,109 +371,46 @@ async function describeMixin(
   // in this world can be owned* is 73 kinds of thing, not 470
   // individual rows, and a kind is what an author composes. The rows are
   // still listed whole while they fit.
-  if (owners.byClass.size === 0) {
-    rows.push(row('composed by', '(nothing yet)', SpoilerLevels.OPEN));
-  } else {
+  if (owners.byClass.size > 0) {
     const classes = [...owners.byClass.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([cls, n]) => (n > 1 ? `${cls} (${n})` : cls));
     rows.push(row('composed by', classes.join(', '), SpoilerLevels.OPEN));
-    rows.push(
-      row(
-        'rows',
-        owners.paths.length <= INVERSE_ROW_LIST_CAP
-          ? owners.paths.join(', ')
-          : `${owners.paths.length} across ${owners.byClass.size} classes ` +
-            `— too many to list; the classes are above`,
-        SpoilerLevels.OPEN,
-      ),
-    );
+    // ⭐ The rows listed are the ones the reader may open (cms /finalize);
+    // with none of them theirs, no empty cell.
+    if (owners.count > INVERSE_ROW_LIST_CAP || owners.paths.length > 0) {
+      rows.push(
+        row(
+          'rows',
+          owners.count <= INVERSE_ROW_LIST_CAP
+            ? owners.paths.join(', ')
+            : `${owners.count} across ${owners.byClass.size} classes ` +
+              `— too many to list; the classes are above`,
+          SpoilerLevels.OPEN,
+        ),
+      );
+    }
   }
-  if (owners.truncated) {
-    rows.push(
-      row(
-        'note',
-        `list truncated at ${INVERSE_SCAN_CAP} classes scanned`,
-        SpoilerLevels.OPEN,
-      ),
-    );
-  }
-  return [table(rows)];
+  return [lead(owners.count, names, together), table(rows)];
 }
 
 /**
- * Every template path whose backing class composes `mixinName`.
- *
- * Scans the `domain` templates rather than the source tree, and that
- * is the right corpus: the question is *what in this WORLD can burn*,
- * not *what classes exist*. A class nothing instantiates is not part
- * of the answer.
+ * ⭐ The panel's first line (cms W4): how many things here compose it —
+ * all of them, for a composition — or that nothing does yet.
  */
-async function classesComposing(
-  mixinName: string,
-  ctx: ComponentContext,
-): Promise<{
-  paths: string[];
-  byClass: Map<string, number>;
-  exemplar: AnyConstructor | null;
-  truncated: boolean;
-}> {
-  // ⚠⚠ The root is `/` — every namespace. This read `'/obj'` from the
-  // component's first commit and `/obj` has never held a row (the path
-  // pattern is `<root>/<branch>/`), so the inverse answered
-  // "(nothing yet)" for every mixin in the game while looking healthy.
-  // `findDescendants` is a `^prefix/` regex, so `'/'` is the whole tree.
-  const templates = await Template.findDescendants('/');
-  const paths: string[] = [];
-  const byClass = new Map<string, number>();
-  let exemplar: AnyConstructor | null = null;
-  // `classPath → its mixin NAMES`, built once per class and reused for
-  // every row of that class.
-  //
-  // ⚠⚠ **Per render, deliberately not across renders.** The prototype
-  // walk was being redone once per TEMPLATE — 1922 walks over 684
-  // distinct classes — which is the waste, not the module import (ESM
-  // caches that). Caching the constructors across renders instead would
-  // want a hot-reload invalidation hook that does not exist, and a wiki
-  // panel that has gone stale is precisely the kind of lie this
-  // component was built to make impossible.
-  const seen = new Map<string, AnyConstructor | null>();
-  const mixinsOf = new Map<string, Set<string>>();
-  let scanned = 0;
-  let truncated = false;
+function lead(count: number, names: readonly string[], together: boolean): MmlNode {
+  const text =
+    count > 0
+      ? `${together ? 'Composed together here' : 'Composed here'} by ${count} ${count === 1 ? 'thing' : 'things'}`
+      : together
+        ? 'Nothing here composes all of these yet.'
+        : `Nothing here composes ${conceptOf(names[0] ?? '')} yet.`;
+  return { kind: 'tag', tag: 'strong', attrs: {}, children: [{ kind: 'text', text }] };
+}
 
-  for (const tpl of templates) {
-    const classPath = tpl.class;
-    if (!classPath) continue;
-    if (!seen.has(classPath)) {
-      if (scanned >= INVERSE_SCAN_CAP) {
-        truncated = true;
-        break;
-      }
-      scanned += 1;
-      const loaded = await loadClass(classPath);
-      seen.set(classPath, loaded);
-      if (loaded) {
-        mixinsOf.set(
-          classPath,
-          new Set(
-            MixinApi.queryMixins(loaded)
-              .map((m) => m._mixinName)
-              .filter((n): n is string => typeof n === 'string' && n !== ''),
-          ),
-        );
-      }
-    }
-    const ctor = seen.get(classPath) ?? null;
-    if (!ctor) continue;
-    if (!mixinsOf.get(classPath)?.has(mixinName)) continue;
-    if (!exemplar) exemplar = ctor;
-    paths.push(tpl.path);
-    byClass.set(classPath, (byClass.get(classPath) ?? 0) + 1);
-  }
-  // The component READS the budget; it does not spend it (D-5).
-  void ctx.budget;
-  return { paths: paths.sort(), byClass, exemplar, truncated };
+/** `ContainerMixin` → `Container`: the capability's name, as a reader says it. */
+function conceptOf(name: string): string {
+  return name.endsWith('Mixin') ? name.slice(0, -'Mixin'.length) : name;
 }
 
 // ── command: what can I type, and what gates it ──

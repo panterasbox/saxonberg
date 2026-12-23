@@ -35,7 +35,11 @@ import Hive from './Hive';
 // chain of title is the point rather than an incidental. Found by the
 // terminus standup the moment the shelf started stocking them.
 export default class Frame extends AssembledMixin(
-  CraftedMixin(DurableMixin(DetailedMixin(Good))),
+  DurableMixin(
+    DetailedMixin(
+      CraftedMixin(Good),
+    ),
+  ),
 ) {
   /**
    * ⭐ The derived line. A frame is the one object in the trade that

@@ -103,6 +103,8 @@ export interface Postmortem {
   interIn(grave: Stuff & Container): boolean;
 }
 
+// mixin-order: outside ContainableMixin, ContainerMixin -- canEvict: this layer wraps the inner one's
+// mixin-order: outside VitalsMixin -- getPostmortemProgressions: this layer's answer stands over the inner one's
 export function PostmortemMixin<TBase extends MixinConstructor<Stuff>>(
   Base: TBase,
 ) {

@@ -77,7 +77,7 @@ function templatePaths(): Set<string> {
 
 interface SeedEntry {
   page: string;
-  subject?: { kind?: string; ref?: string } | null;
+  subject?: { kind?: string; ref?: string; refs?: string[] } | null;
   body?: string;
 }
 
@@ -139,6 +139,20 @@ describe('shipped wiki subjects (the wiki-starter pack)', () => {
       }
     }
     expect(broken).toEqual([]);
+  });
+
+  it('⭐ every `mixin` and `composition` subject names a kernel mixin (cms D12)', () => {
+    // The subject writes the page's reference block and panel now, so a
+    // typo'd ref is an empty panel exactly as a typo'd in-body one was.
+    const mixinNames = new Set(Object.values(Mixins).map(String));
+    const subjects = seededPages().filter((p) => p.subject?.kind === 'mixin' || p.subject?.kind === 'composition');
+    expect(subjects.length).toBeGreaterThan(5);
+    const broken = subjects
+      .flatMap((p) => (p.subject?.kind === 'mixin' ? [p.subject.ref] : (p.subject?.refs ?? [])).map((r) => [p.page, String(r)] as const))
+      .filter(([, r]) => !mixinNames.has(r))
+      .map(([page, r]) => `${page} → ${r}`);
+    expect(broken).toEqual([]);
+    expect(subjects.some((p) => p.page === 'main:container-and-sealable')).toBe(true);
   });
 
   it('⚠ the mixin half of that gate is not vacuous either', () => {

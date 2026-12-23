@@ -16,7 +16,9 @@
  * not imports and stay reachable — several mudlib registries read
  * `process.env` today for founder/wizard allowlists. Closing that wants
  * a different mechanism (an identifier lint, or a real module sandbox).
- * So: a strong architectural boundary, not a security perimeter.
+ * So: a strong architectural boundary, not a security perimeter. The
+ * runtime twin is the loader hook's guard (`import-rule.js`), which holds
+ * the same rule for a file written on the box after any lint ran.
  *
  * Four tiers:
  *   - **mudlib** (the default — `lib/`, `platform/` outside `platform/idea/api/`,
@@ -40,7 +42,9 @@
  * capability, not about vocabulary.
  *
  * Both allowlists are **enumerated, not open** — a new built-in or npm
- * dependency in the Api tier is a deliberate edit here, which is the
+ * dependency in the Api tier is a deliberate edit to
+ * `src/services/loader/import-rule.js` (the one rule this lint and the
+ * runtime import guard both read — cms D24), which is the
  * tripwire that forces the conversation (the same discipline as the
  * export-discipline exception registry). Driver-level dependencies
  * (mongodb / express / ws / passport) are not on the list at any tier:
@@ -64,6 +68,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join, relative, resolve } from "path";
 import { packSources, type PackSource } from "./pack-roots";
+import { allowedKey, bareKey, tierOf as ruleTierOf, type KernelTier } from "../src/services/loader/import-rule";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SERVER_SRC = resolve(join(here, "..", "src"));
@@ -73,72 +78,28 @@ const SERVER_PACKAGE_JSON = join(here, "..", "package.json");
 const REPORT = process.argv.includes("--report");
 
 /* ------------------------------------------------------------------ */
-/* The allowlists                                                      */
+/* The rule                                                            */
 /* ------------------------------------------------------------------ */
 
-/** Allowed for every tier, including mudlib: the shared types package. */
-const ALWAYS_ALLOWED = new Set(["@saxonberg/types"]);
-
-/**
- * Node built-ins the Api tier may import. Enumerated on purpose — adding
- * one is a deliberate widening of what the mudlib can be given.
- */
-const API_BUILTINS = new Set([
-  "async_hooks",
-  "child_process",
-  "crypto",
-  "fs",
-  "fs/promises",
-  "module",
-  "os",
-  "path",
-  "url",
-  "vm",
-]);
-
-/**
- * npm packages the Api tier may import. Driver-level packages (mongodb,
- * express, ws, passport) are deliberately absent — those live in
- * `backend/`, behind an Api that wraps them.
- */
-const API_NPM = new Set([
-  "ajv",
-  "geoip-lite",
-  "liquidjs",
-  "nanoid",
-  "simple-git",
-  "yaml",
-]);
-
-/** Directories outside `src/mud/` the Api tier may reach into. */
-const API_OUT_OF_TREE_PREFIXES = ["backend/"];
-
-/* ------------------------------------------------------------------ */
-/* The exception registry                                              */
-/* ------------------------------------------------------------------ */
-
-/**
- * Per-file exceptions: a mudlib-tier file that may import specific
- * modules, each with the reason it is not folded into an Api.
+/*
+ * ⭐ The tiers, the allowlists and the built-in / package classification
+ * are NOT here: they are `src/services/loader/import-rule.js`, the one
+ * rule the runtime guard (the loader hook's `resolve`) reads too (cms
+ * D24). A widening is an edit there, and it widens both. What stays here
+ * is what only a static reader of a checkout needs: comment stripping,
+ * `import type`, computed specifiers, `createRequire`, and the pack
+ * import profile below.
  *
- * **Deliberately empty.** The boundary holds with no carve-outs at all —
- * every capability, and every library that reaches outside the tree,
- * lives behind an Api. Keeping the mechanism (and this comment) costs
- * nothing and means a future genuine exception is a one-entry edit with
- * its reason recorded, rather than a reason to weaken the rule.
- *
- * Adding an entry is drift by definition: the lint failing is the
- * intended tripwire, and the answer has so far always been "fold it into
- * an Api." **Ask before adding one.** Keys are paths relative to
- * `src/mud/`.
+ * There is no per-file exception registry: the guard has no switch, so
+ * an exception here would pass the lint and stop the world at its next
+ * boot. The answer to a finding is "fold it into an Api".
  */
-const EXCEPTIONS: Record<string, { modules: string[]; reason: string }> = {};
 
 /* ------------------------------------------------------------------ */
 /* Scanning                                                            */
 /* ------------------------------------------------------------------ */
 
-type Tier = "mudlib" | "api" | "objapi" | "test" | "pack";
+type Tier = KernelTier | "pack";
 
 /* ------------------------------------------------------------------ */
 /* The pack tier                                                       */
@@ -206,7 +167,7 @@ export function packImportRefusal(abs: string, spec: string, ctx: PackImportCont
     return `relative import escapes the pack's src/ — import the kernel as @saxonberg/server/mud/…`;
   }
   const bare = spec.startsWith("node:") ? spec.slice(5) : spec;
-  if (bare === "@saxonberg/types") return null;
+  if (allowedKey("pack", bareKey(bare))) return null;
   if (bare === "@saxonberg/server" || bare.startsWith("@saxonberg/server/")) {
     const subpath = "." + bare.slice("@saxonberg/server".length);
     if (subpath === ".") return `'@saxonberg/server' has no root export — import a subpath the exports map lists`;
@@ -226,13 +187,6 @@ export function packImportRefusal(abs: string, spec: string, ctx: PackImportCont
   return `'${bare}' — a pack imports only @saxonberg/server/<exported>, @saxonberg/types and its declared pack dependencies (no Node built-ins, no other packages)`;
 }
 
-function tierOf(rel: string): Tier {
-  if (rel.includes("/__tests__/") || rel.startsWith("__tests__/"))
-    return "test";
-  if (rel.startsWith("api/")) return "api";
-  if (rel.startsWith("platform/idea/api/")) return "objapi";
-  return "mudlib";
-}
 
 /**
  * Import / re-export bodies contain only identifiers, braces, commas,
@@ -354,26 +308,19 @@ function keyFor(abs: string, spec: string): string | null {
     if (target.startsWith(MUD + "/") || target === MUD) return null;
     return relative(SERVER_SRC, target).split("\\").join("/");
   }
-  const bare = spec.startsWith("node:") ? spec.slice(5) : spec;
-  if (bare.startsWith("@")) return bare.split("/").slice(0, 2).join("/");
-  // `fs/promises` keeps its subpath; other packages collapse to the root.
-  if (bare.startsWith("fs/")) return bare;
-  return bare.split("/")[0]!;
+  return bareKey(spec);
 }
 
-function allowed(rel: string, tier: Tier, key: string): boolean {
-  if (tier === "test") return true;
-  if (ALWAYS_ALLOWED.has(key)) return true;
-
-  const exception = EXCEPTIONS[rel];
-  if (exception && exception.modules.includes(key)) return true;
-
-  if (tier === "api" || tier === "objapi") {
-    if (API_BUILTINS.has(key)) return true;
-    if (API_NPM.has(key)) return true;
-    if (API_OUT_OF_TREE_PREFIXES.some((p) => key.startsWith(p))) return true;
-  }
-  return false;
+/**
+ * ⭐ The lint's decision for one import a KERNEL file makes: `null` when
+ * allowed, else the allowlist key it crossed to. `rel` is the importer's
+ * path inside `src/mud/`. The table test (`import-rule.test.ts`) feeds the
+ * same cases to this and to the guard.
+ */
+export function kernelImportFinding(abs: string, rel: string, spec: string): string | null {
+  const key = keyFor(abs, spec);
+  if (key === null) return null;
+  return allowedKey(ruleTierOf(rel), key) ? null : key;
 }
 
 function main(): void {
@@ -405,7 +352,7 @@ for (const abs of files) {
   const rel = pack
     ? `packages/content/${pack.id}/src/${relative(pack.srcDir, abs).split("\\").join("/")}`
     : relative(MUD, abs).split("\\").join("/");
-  const tier: Tier = pack ? (rel.includes("/__tests__/") ? "test" : "pack") : tierOf(rel);
+  const tier: Tier = pack ? (rel.includes("/__tests__/") ? "test" : "pack") : ruleTierOf(rel);
   const src = stripComments(readFileSync(abs, "utf8"));
   const ctx: PackImportContext | null = pack
     ? { pack, dependsOn: dependsOnOf(pack), serverExports }
@@ -425,9 +372,8 @@ for (const abs of files) {
       findings.push({ file: rel, tier, line: lineOf(src, index), spec, key: refusal, kind });
       return;
     }
-    const key = keyFor(abs, spec);
+    const key = kernelImportFinding(abs, rel, spec);
     if (key === null) return;
-    if (allowed(rel, tier, key)) return;
     findings.push({
       file: rel,
       tier,

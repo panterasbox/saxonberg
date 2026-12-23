@@ -26,6 +26,9 @@ import { ExecutionContextApi } from '../mud/api/execution-context';
 import { CommandApi } from '../mud/api/command';
 import { PackApi } from '../mud/api/pack';
 import { WorldClockApi } from '../mud/api/worldclock';
+import { TemplateApi } from '../mud/api/template';
+import { DocumentApi } from '../mud/api/document';
+import { SourceTreeApi } from '../mud/api/source-tree';
 import { AppApi } from '../mud/api/app';
 import { AppSettings } from '../mud/lib/config/AppSettings';
 import { MixinApi } from '../mud/api/mixin';
@@ -431,6 +434,15 @@ export class AppBootstrap {
     console.info(
       `AppBootstrap: shutdown captured ${r.captured} persistable host(s) in ${r.ms} ms (${r.failed} failed)`,
     );
+    try {
+      // ⭐ The content stores' writes in flight land before the process
+      // ends (P32): a row, a document or a source file a writer is saving
+      // is kept, not cut off mid-section. Last before the stop row, so a write
+      // the save above queued is waited for too; each queue drains as it stands.
+      await Promise.all([TemplateApi.settleWrites(), DocumentApi.settleWrites(), SourceTreeApi.settleWrites()]);
+    } catch (err) {
+      console.error('AppBootstrap: the content write queues did not settle:', err);
+    }
     // ⭐ The stop on the box's ledger: the next boot reads it
     // and knows this was not a crash. A planned stop (a countdown ran — the
     // PM's `reboot`, or an armed signal) says why and who asked, and its

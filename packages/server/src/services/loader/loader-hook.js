@@ -15,7 +15,10 @@
  *
  * It also RESOLVES: `resolve` below re-points an import inside a
  * dependent reload's set at that set's fresh copy
- * (`HotReloadApi.reloadSet`). Untouched for every other import.
+ * (`HotReloadApi.reloadSet`), and ⭐ GUARDS: an import a guarded file
+ * (author-writable game code) makes of Node's built-ins, the server's
+ * internals or any package but `@saxonberg/types` is refused —
+ * `import-rule.js`, the one rule the lint reads too (cms D24).
  *
  * Plain JS by necessity: `module.register()` only accepts a JS module
  * URL — the registration URL is loaded BEFORE the loader chain it's
@@ -32,6 +35,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { transformSource, shouldTransform } from './transform.js';
+import { importRefusal } from './import-rule.js';
 
 /**
  * The directory `HotReloadApi.reloadSet` writes a generation's list to:
@@ -90,6 +94,11 @@ export async function resolve(specifier, context, nextResolve) {
   const resolved = await nextResolve(specifier, context);
   const parent = context.parentURL;
   if (parent === undefined) return resolved;
+  // ⭐ The import guard (cms D24): judged by what the import resolved to,
+  // so an alias or a deep relative path cannot dodge it. A refusal fails
+  // the importing module's load — a boot, a reload, a clone's class.
+  const refused = importRefusal(parent, specifier, resolved.url);
+  if (refused !== null) throw new Error(refused);
   const m = HMR_QUERY.exec(parent);
   if (m === null) return resolved;
   const g = m[1];

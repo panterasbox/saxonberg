@@ -49,8 +49,12 @@ import type { CommandContributions } from '../../api/command';
 /** What lies in a bilge: the water she let in. */
 const WATER_PATH = '/stuff/idea/material/bulk/water';
 
-const BilgeWellBase = LiftSourceMixin(
-  PumpSourceMixin(StagedMixin(ContainerMixin(Thing))),
+const BilgeWellBase = StagedMixin(
+  PumpSourceMixin(
+    LiftSourceMixin(
+      ContainerMixin(Thing),
+    ),
+  ),
 );
 
 export default class BilgeWell extends BilgeWellBase implements LiftSource, PumpSource {

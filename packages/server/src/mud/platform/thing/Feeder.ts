@@ -21,9 +21,7 @@ import { BulkableMixin } from '../../lib/bulk/Bulkable';
 import { ContainerMixin } from '../../lib/spatial/Container';
 import Good from '../../lib/stuff/Good';
 
-const FeederBase = FeederMixin(
-  BulkableMixin(ContainerMixin(Good)),
-);
+const FeederBase = FeederMixin(ContainerMixin(BulkableMixin(Good)));
 
 export class Feeder extends FeederBase {
   public override interiorBulk = true;

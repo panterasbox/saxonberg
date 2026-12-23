@@ -44,7 +44,7 @@ interface FlowSource {
   flowAt(reach: string, nowS: number): Promise<{ m3s: number } | null>;
 }
 
-const GristMillBase = ComminutingMixin(ToolMixin(Good));
+const GristMillBase = ToolMixin(ComminutingMixin(Good));
 
 export default class GristMill extends GristMillBase {
   /**

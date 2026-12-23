@@ -31,6 +31,7 @@
 import { Document } from "../persistence/Document";
 import type { FieldMeta } from "../mixin";
 import { Collections } from '../persistence/Collections';
+import { ContentVersion } from '../persistence/ContentVersion';
 import type { DocumentKeyValue } from './DocumentKind';
 
 /**
@@ -96,6 +97,15 @@ export class StoredDocument extends Document {
 
   getData(): Record<string, unknown> {
     return this.data;
+  }
+
+  /**
+   * ⭐ This document's version (cms D6) — the fingerprint of its
+   * `{ kind, data }`, what a writer who read it names, and what the
+   * document store's write funnel compares inside the path's section.
+   */
+  getVersion(): ContentVersion {
+    return new ContentVersion({ value: { kind: this.kind, data: this.data } });
   }
 
   getKeys(): Record<string, DocumentKeyValue> {

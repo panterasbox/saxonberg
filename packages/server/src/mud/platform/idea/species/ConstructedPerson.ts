@@ -17,6 +17,12 @@ import { MindMixin } from "../../../lib/species/Mind";
 import { SensesMixin } from "../../../lib/species/Senses";
 import { GaitMixin } from "../../../lib/species/Gait";
 
-export default class ConstructedPerson extends PersonhoodMixin(
-  SentienceMixin(MindMixin(SensesMixin(GaitMixin(Species)))),
+export default class ConstructedPerson extends SentienceMixin(
+  SensesMixin(
+    PersonhoodMixin(
+      MindMixin(
+        GaitMixin(Species),
+      ),
+    ),
+  ),
 ) {}

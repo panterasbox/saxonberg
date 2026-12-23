@@ -224,6 +224,7 @@ export interface Equanimity {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type MindBase<T> = abstract new (...args: any[]) => T;
 
+// mixin-order: outside BehavedMixin -- comeIntoView: this layer wraps the inner one's
 export function EquanimityMixin<TBase extends MindBase<EquanimityHost>>(Base: TBase) {
   abstract class EquanimityMixin extends Base implements Equanimity {
     static _mixinName = 'EquanimityMixin';

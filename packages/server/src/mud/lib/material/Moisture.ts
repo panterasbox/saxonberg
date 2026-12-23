@@ -598,6 +598,8 @@ export interface Moist {
   waterClockStamp: number;
 }
 
+// mixin-order: outside StackableMixin -- __validateComposition__: likewise, the moisture rule reports first
+// mixin-order: outside AssembledMixin, FractionatingMixin -- __validateComposition__: the framework walks this layer first
 export function MoistureMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
   return class MoistureMixin extends Base implements Moist {
     static _mixinName = 'MoistureMixin';

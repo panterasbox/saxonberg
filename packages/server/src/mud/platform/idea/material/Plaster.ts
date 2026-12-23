@@ -11,4 +11,4 @@ import Stone from "./Stone";
 import { MixtureMixin } from "../../../lib/material/Mixture";
 import { DegradationMixin } from "../../../lib/material/Degradation";
 
-export default class Plaster extends DegradationMixin(MixtureMixin(Stone)) {}
+export default class Plaster extends MixtureMixin(DegradationMixin(Stone)) {}

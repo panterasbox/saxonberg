@@ -72,9 +72,17 @@ import { NamedMixin } from '../../lib/description/Named';
 // the grandfather's axe, a sword's blade lying loose — and an assembly's
 // name lives in the part that bears it, so `Assembled.getName` reads the
 // named part before this field.
-const ToolBase = AssembledMixin(
-  NamedMixin(
-    KeenMixin(CraftedMixin(ToolMixin(DurableMixin(ConstructedMixin(Good))))),
+const ToolBase = ToolMixin(
+  AssembledMixin(
+    NamedMixin(
+      KeenMixin(
+        DurableMixin(
+          CraftedMixin(
+            ConstructedMixin(Good),
+          ),
+        ),
+      ),
+    ),
   ),
 );
 

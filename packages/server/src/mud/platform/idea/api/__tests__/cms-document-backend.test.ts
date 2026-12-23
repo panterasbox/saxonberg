@@ -138,7 +138,7 @@ describe("⭐ versions on the document backend (mcp D8)", () => {
     expect((await runAs(() => CmsApi.stat("document", SCRIPT_PATH))).version).toBe(out.version);
     await expect(
       runAs(() => CmsApi.write("document", SCRIPT_PATH, "again", v1)),
-    ).rejects.toMatchObject({ code: "stale", version: out.version });
+    ).rejects.toMatchObject({ reason: "stale-version", facts: { version: out.version } });
     expect((scripts[0]!.data as { source: string }).source).toBe("stir");
   });
 
@@ -148,7 +148,7 @@ describe("⭐ versions on the document backend (mcp D8)", () => {
     await runAs(() => DocumentApi.save(SCRIPT_PATH, "msh", { source: "by another door" }));
     await expect(
       runAs(() => CmsApi.write("document", SCRIPT_PATH, "mine", version)),
-    ).rejects.toMatchObject({ code: "stale" });
+    ).rejects.toMatchObject({ reason: "stale-version" });
     expect((scripts[0]!.data as { source: string }).source).toBe("by another door");
   });
 
@@ -165,7 +165,7 @@ describe("⭐ versions on the document backend (mcp D8)", () => {
   it("a new path: the absent version creates; any other is stale", async () => {
     await expect(
       runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", "abcdefabcdef")),
-    ).rejects.toMatchObject({ code: "stale", version: CMS_ABSENT_VERSION });
+    ).rejects.toMatchObject({ reason: "stale-version", facts: { version: CMS_ABSENT_VERSION } });
     expect(scripts).toHaveLength(0);
     await runAs(() => CmsApi.write("document", SCRIPT_PATH, "ping", CMS_ABSENT_VERSION));
     expect(scripts).toHaveLength(1);
@@ -183,7 +183,7 @@ describe("⭐ the wiki in the document tree — read-only (paths D14, G8)", () =
           : null,
     );
     vi.spyOn(WikiApi, "sourceAt").mockImplementation(async (path: string) =>
-      path === "/wiki/moderators-guild/handbook" ? { body: "# The Moderators' Handbook", rev: 2 } : null,
+      path === "/wiki/moderators-guild/handbook" ? { body: "# The Moderators' Handbook", rev: 2, ref: "moderators-guild:handbook" } : null,
     );
     const root = await runAs(() => CmsApi.listTree("document", "/wiki"));
     expect(root.entries.map((e) => [e.path, e.kind])).toEqual([

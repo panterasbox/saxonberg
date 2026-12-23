@@ -2369,6 +2369,21 @@ reads the notes — the code draw, `gen:laws`, `lint:laws` — is
 [standing-ledger.md](./standing-ledger.md)'s and
 [provenance.md](./provenance.md)'s.
 
+## The import guard — the loader refuses an import around the gates (cms W1b)
+
+Call security gates *calls*; nothing in it stops guarded code from
+importing the database driver or a Node built-in and reading around every
+gate. Since the cms build the **loader** refuses that: the same
+`services/loader/` hook that stamps module identity also asks
+`importRule.importRefusal` (`services/loader/import-rule.js`, the one rule
+the `lint:imports` gate reads too) in its `resolve` for every import a
+`mudlib`- or `pack`-tier file makes, and a refusal stops the importing
+module from loading, naming Access Act 6.1. `eval` refuses the same line.
+Not a sandbox: `process`, `globalThis` and the vm constructor escape are not
+imports, and `lint:host-escapes` holds them at zero instead. The rule, the
+line and the law are in [access.md § The import
+guard](./access.md#-the-import-guard--reading-around-a-gate-is-flagrant-cms-w1b-2026-12).
+
 ## Errors
 
 All extend `Error`.

@@ -140,6 +140,7 @@ export interface Colonial {
  */
 type ColonyBase = Stuff & { getSpecies(): Species | null };
 
+// mixin-order: outside OrganismMixin -- getSpecies: this layer wraps the inner one's
 export function ColonyMixin<TBase extends MixinConstructor<ColonyBase>>(
   Base: TBase,
 ) {

@@ -18,6 +18,6 @@ import { DurableMixin } from '../../lib/material/Durable';
 import { CraftedMixin } from '../../lib/craft/Crafted';
 import { AssembledMixin } from '../../lib/craft/Assembled';
 
-const AssemblyBase = AssembledMixin(CraftedMixin(DurableMixin(Good)));
+const AssemblyBase = AssembledMixin(DurableMixin(CraftedMixin(Good)));
 
 export default class Assembly extends AssemblyBase {}

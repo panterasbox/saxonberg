@@ -56,10 +56,24 @@ const CATALOGUE_PATH = '/system/water/idea/WatercourseCatalogue';
 const ICE_CLOSES_M = 0.02;
 const WARREN_PATH = '/system/water/idea/ReachWarren';
 
-export const ReachPlaceBase = MovingPlaceMixin(
-  RiverWaterMixin(MovingWaterMixin(
-    HaulOutMixin(WaterPlaceMixin(SwimmableMixin(ShoreMixin(MovingMixin(PositionedMixin(WarrenMemberMixin(Location))))))),
-  )),
+export const ReachPlaceBase = RiverWaterMixin(
+  MovingWaterMixin(
+    WaterPlaceMixin(
+      WarrenMemberMixin(
+        SwimmableMixin(
+          ShoreMixin(
+            MovingPlaceMixin(
+              MovingMixin(
+                PositionedMixin(
+                  HaulOutMixin(Location),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
 );
 
 export default class ReachPatch extends ReachPlaceBase {

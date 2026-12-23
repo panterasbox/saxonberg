@@ -36,8 +36,14 @@ import { PumpableMixin } from '../../lib/pump/Pumpable';
 
 // ⭐ `PumpableMixin` INSIDE `PumpingMixin`: the protocol's refusing defaults
 // sit under the handle that overrides them (controllers-are-io D8a).
-const PumpBase = PumpingMixin(
-  PumpableMixin(StagedMixin(ContainerMixin(CraftedMixin(Good)))),
+const PumpBase = StagedMixin(
+  PumpingMixin(
+    PumpableMixin(
+      CraftedMixin(
+        ContainerMixin(Good),
+      ),
+    ),
+  ),
 );
 
 export default class Pump extends PumpBase {

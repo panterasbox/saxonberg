@@ -23,9 +23,7 @@ import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import type { MarkupAugmenter } from '@saxonberg/server/mud/api/mml';
 import { GridPoweredMixin } from '../lib/GridPowered';
 
-const ColdRoomBase = ClimateControlMixin(
-  GridPoweredMixin(Hall),
-);
+const ColdRoomBase = ClimateControlMixin(GridPoweredMixin(Hall));
 
 export default class ColdRoom extends ColdRoomBase {
   static markupAugmenters: MarkupAugmenter[] = [coldRoomStateAugmenter];

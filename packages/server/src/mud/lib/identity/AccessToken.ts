@@ -52,13 +52,25 @@ export const TOKEN_SCOPE_REFUSALS: Readonly<Record<TokenScope, string>> = {
 
 /**
  * How an act arrived through a token — planted on a root's acting claim
- * and read back by the record. Frozen: the token's name and what it
- * allows — never its id (the hash, the record's path) — so a funnel deep in the stack can answer
- * *may this agent write here* without reading the store again — and it
- * answers with the token's own rules ({@link AccessToken.allows},
+ * and read back by the record. Frozen: the token's name, what it allows,
+ * and its `id` (the hash, the record's path; cms D22) — the id so a
+ * continuation of the act can be re-admitted at each deferred step
+ * (`AccessTokenApi.continues` reads THIS token again), never the secret,
+ * which nothing keeps. The id opens no door: re-admission is gated to the
+ * network's edge and the three deferred funnels, and the authorship record
+ * already keeps it. So a funnel deep in the stack can answer *may this
+ * agent write here* without reading the store again — and it answers with
+ * the token's own rules ({@link AccessToken.allows},
  * {@link AccessToken.covers}), so no reader compares scopes or paths.
+ *
+ * ⭐ The mark answers from the live token value it was made from: a
+ * revocation marks that value and an expiry is a clock compare, so work
+ * the token started that runs on with no deferred step (a detached async
+ * body) is refused at its next gated call (cms D9).
  */
 export interface AgentMark {
+  /** The token's id — its document's leaf (the sha256 of its secret), never the secret. */
+  readonly id: string;
   readonly token: string;
   readonly scopes: readonly TokenScope[];
   readonly extent: string | null;
@@ -66,8 +78,18 @@ export interface AgentMark {
   allows(scope: TokenScope): boolean;
   /** Does the token reach `path` (segment-wise)? */
   covers(path: string): boolean;
-  /** Why the token may not do `need` at `path`, or null when it may. */
-  refusal(need: TokenScope | null, path: string): Refusal | null;
+  /**
+   * Is the token held inside an extent narrower than everywhere? A read
+   * of something at no path (a recalled frame, the console ring) is
+   * outside every such extent (cms D8).
+   */
+  bounded(): boolean;
+  /**
+   * Why the token may not do `need` at `path`, or null when it may. A
+   * `null` path asks the scope alone — a read that is not at a path
+   * (`recall`, `query`), whose answer the extent then filters.
+   */
+  refusal(need: TokenScope | null, path: string | null): Refusal | null;
 }
 
 /** What one `access-token` document holds — never the secret. */
@@ -100,6 +122,14 @@ export class AccessToken {
     private readonly id: string,
     private readonly record: AccessTokenRecord,
   ) {}
+
+  /**
+   * When this value was seen revoked, or null — set by {@link markRevoked}
+   * on the live value the token logic holds, so every mark made from it
+   * refuses at once (cms D9). Not the record's `revokedAt`: the record is
+   * read afresh at every door; this is what a mark closed over sees.
+   */
+  private revokedSeenAt: number | null = null;
 
   /** The token's id: the sha256 hex of its secret, and its document's leaf. */
   public getId(): string {
@@ -135,7 +165,16 @@ export class AccessToken {
   }
 
   public isRevoked(): boolean {
-    return this.record.revokedAt !== null;
+    return this.record.revokedAt !== null || this.revokedSeenAt !== null;
+  }
+
+  /**
+   * ⭐ Mark this live value revoked (cms D9): the token logic calls it on
+   * revoke, so a mark made from this value — riding work the token began —
+   * is refused at its next gated call, with no store read.
+   */
+  public markRevoked(at: number): void {
+    this.revokedSeenAt ??= at;
   }
 
   public isExpired(nowMs: number): boolean {
@@ -153,35 +192,65 @@ export class AccessToken {
    * A token with no extent reaches everything its character does.
    */
   public covers(path: string): boolean {
-    const extent = this.record.extent;
-    if (extent === null || extent === '/') return true;
+    if (!this.bounded()) return true;
+    const extent = this.record.extent!;
     return path === extent || path.startsWith(`${extent}/`);
+  }
+
+  /** Is the token held inside an extent narrower than everywhere? */
+  public bounded(): boolean {
+    const extent = this.record.extent;
+    return extent !== null && extent !== '/';
   }
 
   /** The mark an act through this token carries (D4). */
   public toMark(): AgentMark {
     return Object.freeze({
+      id: this.id,
       token: this.record.name,
       scopes: Object.freeze([...this.record.scopes]),
       extent: this.record.extent,
       allows: (scope: TokenScope) => this.allows(scope),
       covers: (path: string) => this.covers(path),
-      refusal: (need: TokenScope | null, path: string) => this.refusal(need, path),
+      bounded: () => this.bounded(),
+      refusal: (need: TokenScope | null, path: string | null) => this.refusal(need, path, Date.now()),
     });
   }
 
   /**
    * ⭐ Why this token may not do `need` at `path`, or null when it may (D5):
-   * the scope first (`token-scope-<tree>`), then the extent
-   * (`token-extent-path`). `need` null asks the extent alone (a read).
-   * Only the token's own bounds — the character's gates run after, and a
-   * token adds no trust.
+   * revoked or expired since it was admitted first (cms D9 — work it began
+   * runs on after the door), then the scope (`token-scope-<tree>`), then the
+   * extent (`token-extent-path`). `need` null asks the extent alone (a
+   * read); `path` null the scope alone (a read at no path, cms D8). Only
+   * the token's own bounds — the character's gates run after, and a token
+   * adds no trust.
    *
    * @nothing the token's scope and extent allow it: the character's own gates decide.
    */
-  public refusal(need: TokenScope | null, path: string): Refusal | null {
+  public refusal(need: TokenScope | null, path: string | null, nowMs: number): Refusal | null {
+    if (this.isRevoked()) return new Refusal('token-revoked', { name: this.getName() });
+    if (this.isExpired(nowMs)) return new Refusal('token-expired', { name: this.getName(), date: this.expiryDate() });
     if (need !== null && !this.allows(need)) return new Refusal(TOKEN_SCOPE_REFUSALS[need], {});
-    if (!this.covers(path)) return new Refusal('token-extent-path', { extent: this.extentWords() });
+    if (path !== null && !this.covers(path)) return new Refusal('token-extent-path', { extent: this.extentWords() });
+    return null;
+  }
+
+  /**
+   * ⭐ Why work this token began stops at its next step (cms D9), or null
+   * while it may go on: revoked, or expired — the `Stopped:` rows, the
+   * expiry told as the stop line has it (`Dec 30`, UTC). The scope, the
+   * account and a ban are asked after, by the admission.
+   *
+   * @nothing the token is neither revoked nor expired: the work goes on to its other checks.
+   */
+  public stopRefusal(nowMs: number): Refusal | null {
+    if (this.isRevoked()) return new Refusal('token-stopped-revoked', { name: this.getName() });
+    if (this.isExpired(nowMs)) {
+      const d = new Date(this.record.expiresAt);
+      const day = `${MONTHS[d.getUTCMonth()]!.slice(0, 3)} ${d.getUTCDate()}`;
+      return new Refusal('token-stopped-expired', { name: this.getName(), date: day });
+    }
     return null;
   }
 

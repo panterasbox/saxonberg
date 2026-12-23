@@ -22,9 +22,10 @@ import type { PoolRole } from '@saxonberg/server/mud/lib/storage/StoreLine';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 
-// ⚠ Poolable OVER Stackable: the store pools heaps by band, and the stack
-// substrate still merges two loose heaps on a floor.
-const SawdustBase = PoolableMixin(StackableMixin(Good));
+// ⚠ Poolable AND Stackable: the store pools heaps by band, and the stack
+// substrate still merges two loose heaps on a floor (they share no member,
+// so they sit in the canonical mixin order, cms D18).
+const SawdustBase = StackableMixin(PoolableMixin(Good));
 
 export default class Sawdust extends SawdustBase {
   /** ⭐ Sawdust pools by its wetness band: wet packing is its own line. */

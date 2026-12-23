@@ -25,6 +25,7 @@ import { PersistApi } from '../../../api/persist';
 import { Collections } from '../../../lib/persistence/Collections';
 import { Template } from '../../../lib/stuff/Template';
 import { AddressApi } from '../../../api/address';
+import { WikiApi } from '../../../api/wiki';
 import { StuffApi } from '../../../api/stuff';
 import { TemplatePathPrefixes, TemplatePaths } from '../../../lib/paths';
 
@@ -48,6 +49,9 @@ export default class DomainHook extends DomainHookBase {
     await TemplateApi.validateFolderLeafSave(doc);
     await TemplateApi.validateNoAuthoredContainer(doc);
     const id = await next(doc);
+    // ⭐ What composes a mixin is read from the rows (cms W5): a row write
+    // can change it, so the wiki's composers index is dropped.
+    WikiApi.forgetComposers();
     await this.keepGraph(doc);
     await this.keepAddressIndex(typeof doc.path === 'string' ? doc.path : null);
     return id;
@@ -69,6 +73,7 @@ export default class DomainHook extends DomainHookBase {
       path = null;
     }
     await next(id);
+    WikiApi.forgetComposers();
     if (path && NavigationApi.isGraphWarm()) {
       try {
         await NavigationApi.removeRow(path);

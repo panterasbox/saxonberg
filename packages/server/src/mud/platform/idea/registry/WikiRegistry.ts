@@ -49,9 +49,15 @@ import { GroupApi } from '../../../api/group';
 import { StuffApi } from '../../../api/stuff';
 import { PlayerApi } from '../../../api/player';
 import { ExecutionContextApi } from '../../../api/execution-context';
-import { MixinApi } from '../../../api/mixin';
+import { MixinApi, type AnyConstructor } from '../../../api/mixin';
+import { EventApi, type Subscription } from '../../../api/event';
+import { Events } from '../../../lib/events';
 import { Template } from '../../../lib/stuff/Template';
 import { TemplatePaths } from '../../../lib/paths';
+import { Mixins } from '../../../lib/mixin';
+import { HelpApi } from '../../../api/help';
+import { CommandApi } from '../../../api/command';
+import { Mml, type MmlNode } from '../../../api/mml';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import WikiNamespaceZone from '../zone/WikiNamespaceZone';
 import {
@@ -63,7 +69,7 @@ import { WikiRevision, type RevisionKind } from '../../../lib/wiki/WikiRevision'
 import { Sections } from '../../../lib/wiki/Section';
 import { SourceDiff } from '../../../lib/wiki/SourceDiff';
 import type WikiRenderer from '../WikiRenderer';
-import type { TooltipDoc } from '@saxonberg/types';
+import type { TooltipDoc, WikiPageFrame } from '@saxonberg/types';
 import { type SpoilerLevel } from '../../../lib/wiki/render';
 import { Refusal } from '../../../lib/errors';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
@@ -102,6 +108,18 @@ const WikiControllerOnly = SecurityPolicies.FromModule(
 );
 
 /**
+ * ⭐ Who reads a page into the reading card (cms D13, D16): the `wiki` verb,
+ * and the `help` verb, which reads a mixin's topic as that mixin's page.
+ */
+const WikiReaders = SecurityPolicies.AnyOf(
+  WikiControllerOnly,
+  SecurityPolicies.FromModule(
+    '/platform/idea/cmd/system/help/HelpControllerBase#HelpControllerBase',
+    { includeSubclasses: true },
+  ),
+);
+
+/**
  * The two callers of `createPage` / `editPage`: the verb, and the
  * content installer — which submits a pack's `wiki` kind AS the pack
  * (`asInstaller: <packId>`; the pack is the author of what it ships).
@@ -131,9 +149,67 @@ export const SNIPPET_NAMESPACE = 'snippet';
  * not" without "here is how you may" is how a would-be author leaves.
  */
 const GUEST_REFUSAL =
-  'the wiki is read-only for guests — an edit has to be attributable to ' +
+  'The wiki is read-only for guests — an edit has to be attributable to ' +
   'somebody who is still here tomorrow. Make a character and it is yours ' +
   'to write.';
+
+/**
+ * What composes a set of mixins (cms W5) — the composers panel's answer:
+ * every row whose class composes them all, how many rows each class
+ * stands for, and (for one mixin) the fields the mixin itself declares.
+ */
+export interface Composers {
+  /**
+   * How many rows compose them — ALL of them, whoever reads: a count
+   * names nobody.
+   */
+  count: number;
+  /**
+   * The rows themselves, only those the reader may read by the content
+   * read rule (cms /finalize) — and only when `count` is at most the
+   * caller's `listUpTo` (empty otherwise: nothing is listed, nothing is
+   * asked).
+   */
+  paths: string[];
+  /**
+   * The classes, each with how many rows it stands for — only those the
+   * reader may be told of: a class under a character's home is named to
+   * them alone (cms /finalize).
+   */
+  byClass: Map<string, number>;
+  fields: string[];
+}
+
+/**
+ * ⭐ The least time between two rebuilds of the composers index (cms
+ * /finalize): a burst of row writes costs one rebuild a minute.
+ */
+const COMPOSERS_REBUILD_MS = 60_000;
+
+/** The composers index: rows by class, mixins by class, a mixin's own fields. */
+interface ComposersIndex {
+  rowsOf: Map<string, string[]>;
+  mixinsOf: Map<string, Set<string>>;
+  fieldsOf: Map<string, string[]>;
+}
+
+/**
+ * ⭐ A page as the public site shows it (cms D17): rendered for nobody —
+ * the guest floor, every fragment above level 0 already deleted — with its
+ * links rewritten for a reader outside the game.
+ */
+export interface PublicWikiPage {
+  /** The page's title (a stub's: its concept). */
+  title: string;
+  /** Where the page answers (`/wiki/main/lambret`). */
+  path: string;
+  /** The body as MML, ready for `Mml.toHtml`. */
+  bodyMml: string;
+  /** The rendered text's first sentence — a link preview's description. */
+  lead: string;
+  /** What a guest is told in place of an edit control, as MML (the `wiki-guest` row). */
+  guestLine: string | null;
+}
 
 /** What a name lookup resolved to, and how. */
 export interface PageLookup {
@@ -178,8 +254,172 @@ export default class WikiRegistry extends WikiRegistryBase {
   private subjectIndex: Map<string, { id: string; ref: string }> | null = null;
   private subjectIndexLoading: Promise<void> | null = null;
 
+  /**
+   * ⭐ The composers index (cms W5): every class a row names, the rows that
+   * name it, and the mixins it composes — so *what in this world composes
+   * Chattel* is an exact count, never a scan that stops at a cap. Built on
+   * the first panel that asks; marked STALE by every row write
+   * ({@link forgetComposers}, from the content chokepoint) and by every code
+   * reload, and then rebuilt from what is true — at most once per
+   * {@link COMPOSERS_REBUILD_MS}, the stale index served meanwhile, so a
+   * burst of writes costs one rebuild, not one each (cms /finalize).
+   */
+  private composersBuilt: ComposersIndex | null = null;
+  /** The build in flight, if any — never more than one. */
+  private composersBuilding: Promise<ComposersIndex> | null = null;
+  /** When the last build was started (epoch ms). */
+  private composersBuiltAt = 0;
+  /** A row or the code changed since the last build was started. */
+  private composersStale = false;
+  /** The code-reload watches that mark {@link composersBuilt} stale; set once. */
+  private composersWatch: Subscription[] = [];
+
   public override async onCreate(_context?: unknown): Promise<void> {
     await this.warmSubjectIndex().catch(reportColdIndex);
+  }
+
+  public override onDestruct(): void {
+    for (const watch of this.composersWatch) watch.unsubscribe();
+    this.composersWatch = [];
+    super.onDestruct();
+  }
+
+  /**
+   * ⭐ What composes every one of `mixinNames` (cms W5): each row whose class
+   * composes them all, how many rows each class stands for, and — for one
+   * mixin — the fields the mixin itself declares. Exact: the index holds
+   * every class a row names.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
+  public async composersOf(mixinNames: readonly string[], listUpTo: number): Promise<Composers> {
+    const index = await this.composersIndex();
+    const classes = [...index.rowsOf.keys()].filter((cls) => {
+      const has = index.mixinsOf.get(cls);
+      return has !== undefined && mixinNames.every((n) => has.has(n));
+    });
+    const rows: { path: string; class: string }[] = [];
+    for (const cls of classes) {
+      for (const path of index.rowsOf.get(cls) ?? []) rows.push({ path, class: cls });
+    }
+    // ⭐ The classes NAMED are the ones the reader may be told of (cms
+    // /finalize): a class under a character's home is named to them alone.
+    // The count above stays total — a count names nobody.
+    const byClass = new Map<string, number>();
+    for (const cls of await this.readableClassesOf(classes)) {
+      byClass.set(cls, index.rowsOf.get(cls)?.length ?? 0);
+    }
+    const only = mixinNames.length === 1 ? mixinNames[0]! : null;
+    return {
+      count: rows.length,
+      paths: rows.length <= listUpTo ? (await this.readableOf(rows)).sort() : [],
+      byClass,
+      fields: only !== null && classes.length > 0 ? (index.fieldsOf.get(only) ?? []) : [],
+    };
+  }
+
+  /**
+   * ⭐ The rows the reader may read (cms /finalize): a panel lists a row
+   * only if its reader could open it — a private `/home/<id>/…` row is
+   * named to its owner and nobody else, and to nobody on the public page.
+   * The content read rule is the CMS's; the reader is derived there.
+   */
+  private async readableOf(rows: readonly { path: string; class: string }[]): Promise<string[]> {
+    if (rows.length === 0) return [];
+    // Lazy: the CMS logic reaches the wiki; a static import is a cycle risk.
+    const { CmsApi } = await import('../../../api/cms');
+    return CmsApi.readableRows(rows);
+  }
+
+  /** The classes the reader may be told of (cms /finalize); the rule is the CMS's. */
+  private async readableClassesOf(classes: readonly string[]): Promise<string[]> {
+    if (classes.length === 0) return [];
+    const { CmsApi } = await import('../../../api/cms');
+    return CmsApi.readableClasses(classes);
+  }
+
+  /** Mark the composers index stale; a later panel rebuilds it (cms W5). */
+  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
+  public forgetComposers(): void {
+    this.composersStale = true;
+  }
+
+  /**
+   * The composers index: the first build is waited for; after that a stale
+   * index is rebuilt at most once per {@link COMPOSERS_REBUILD_MS}, one
+   * build in flight, and the last finished index answers meanwhile.
+   */
+  private composersIndex(): Promise<ComposersIndex> {
+    if (this.composersWatch.length === 0) {
+      const stale = (): void => {
+        this.composersStale = true;
+      };
+      this.composersWatch = [
+        EventApi.on(Events.ModuleReloaded, stale),
+        EventApi.on(Events.ModuleRolledBack, stale),
+        EventApi.on(Events.ModuleUnloaded, stale),
+      ];
+    }
+    const due = this.composersStale && Date.now() - this.composersBuiltAt >= COMPOSERS_REBUILD_MS;
+    if (this.composersBuilding === null && (this.composersBuilt === null || due)) {
+      this.composersStale = false;
+      this.composersBuiltAt = Date.now();
+      const building = this.buildComposers();
+      this.composersBuilding = building;
+      building
+        .then(
+          (index) => {
+            this.composersBuilt = index;
+          },
+          () => {
+            // A failed build is not kept: the next panel asks again.
+            this.composersStale = true;
+            this.composersBuiltAt = 0;
+          },
+        )
+        .finally(() => {
+          if (this.composersBuilding === building) this.composersBuilding = null;
+        });
+    }
+    // The standing index answers while a rebuild runs; the first build is
+    // waited for.
+    if (this.composersBuilt !== null) return Promise.resolve(this.composersBuilt);
+    return this.composersBuilding!;
+  }
+
+  /**
+   * Read every row once and every class it names once. The corpus is the
+   * ROWS, not the source tree: the question is what in this WORLD composes
+   * a capability, and a class nothing instantiates is not part of it.
+   */
+  private async buildComposers(): Promise<ComposersIndex> {
+    const rowsOf = new Map<string, string[]>();
+    for (const tpl of await Template.findDescendants('/')) {
+      if (!tpl.class) continue;
+      const rows = rowsOf.get(tpl.class);
+      if (rows) rows.push(tpl.path);
+      else rowsOf.set(tpl.class, [tpl.path]);
+    }
+    const mixinsOf = new Map<string, Set<string>>();
+    const fieldsOf = new Map<string, string[]>();
+    await Promise.all(
+      [...rowsOf.keys()].map(async (cls) => {
+        const ctor = await StuffApi.loadClassByPath(cls).catch(() => null);
+        if (typeof ctor !== 'function') return;
+        const names = new Set<string>();
+        for (const layer of MixinApi.queryMixins(ctor as AnyConstructor)) {
+          const name = layer._mixinName;
+          if (typeof name !== 'string' || name === '') continue;
+          names.add(name);
+          // ⚠ The MIXIN's own `fieldMeta`, never the composed class's.
+          if (!fieldsOf.has(name)) {
+            const own = (layer as { fieldMeta?: Record<string, unknown> }).fieldMeta;
+            fieldsOf.set(name, Object.keys(own ?? {}).sort());
+          }
+        }
+        mixinsOf.set(cls, names);
+      }),
+    );
+    return { rowsOf, mixinsOf, fieldsOf };
   }
 
   // ── Reads (ungated: the renderer resolves links + snippets) ──
@@ -195,7 +435,7 @@ export default class WikiRegistry extends WikiRegistryBase {
    */
   public async resolve(
     ref: string,
-    opts: { includeDeleted?: boolean } = {},
+    opts: { includeDeleted?: boolean; mixins?: boolean } = {},
   ): Promise<PageLookup | null> {
     const { namespace, name } = WikiPage.parseRef(ref, DEFAULT_NAMESPACE);
     if (!name) return null;
@@ -208,6 +448,98 @@ export default class WikiRegistry extends WikiRegistryBase {
     for (const page of byAlias) {
       if (page.isDeleted() && !opts.includeDeleted) continue;
       return { page, viaAlias: true };
+    }
+    // ⭐ The last rung (cms D13): a name that is a mixin's is that mixin's
+    // page — the one written about it, else its stub. READS ask for it
+    // (`mixins`); a name check never does, so a stub holds no name and
+    // `wiki edit container` can write the page.
+    if (opts.mixins && namespace === DEFAULT_NAMESPACE) {
+      const mixin = this.mixinNamed(name);
+      if (mixin !== null) {
+        const written = await this.writtenAbout(mixin);
+        if (written) return { page: written, viaAlias: false };
+        return { page: await this.stubOf(mixin), viaAlias: false };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * ⭐ The stub `ref` names — a mixin's page nobody has written yet, as an
+   * unsaved value — or null: when the name is no mixin's, when a page about
+   * that mixin is written, or when a page already holds the name. What
+   * `wiki edit <stub>` writes (cms D13): nothing is stored until it saves.
+   */
+  public async mixinStub(ref: string): Promise<WikiPage | null> {
+    if (await this.resolve(ref, { includeDeleted: true })) return null;
+    const { namespace, name } = WikiPage.parseRef(ref, DEFAULT_NAMESPACE);
+    if (namespace !== DEFAULT_NAMESPACE) return null;
+    const mixin = this.mixinNamed(name);
+    if (mixin === null || (await this.writtenAbout(mixin))) return null;
+    return this.stubOf(mixin);
+  }
+
+  /** The live page written about `mixin` (by the subject index), or null. */
+  private async writtenAbout(mixin: string): Promise<WikiPage | null> {
+    if (this.subjectIndex === null) await this.warmSubjectIndex().catch(reportColdIndex);
+    const id = this.subjectIndex?.get(mixinKey(mixin))?.id;
+    if (!id) return null;
+    const page = await this.byId(id);
+    return page && !page.isDeleted() ? page : null;
+  }
+
+  /**
+   * ⭐ The page a mixin has before anybody writes one (cms D13) — a value,
+   * never saved: its title is the capability's name, its body the
+   * invitation (only when the reader may write the page), and its subject
+   * the mixin, so its tail is the reference block and the panel.
+   */
+  private async stubOf(mixin: string): Promise<WikiPage> {
+    const invite = (await this.refusalToCreate(DEFAULT_NAMESPACE)) === null;
+    const concept = mixin.replace(/Mixin$/, '');
+    const page = new WikiPage();
+    page.namespace = DEFAULT_NAMESPACE;
+    page.slug = WikiPage.normalizeName(concept);
+    page.title = concept;
+    page.body = invite
+      ? `Nobody has written about ${concept} yet.  Write it: wiki edit ${page.slug}`
+      : `Nobody has written about ${concept} yet.`;
+    page.subject = { kind: 'mixin', ref: mixin };
+    return page;
+  }
+
+  /**
+   * ⭐ The reference `wiki <ref>` opens a mixin's page by (cms D13) — the
+   * page written about it, else its stub's name — or null when `name` is no
+   * mixin's. Synchronous, from the subject index and the roster.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
+  public mixinPageRef(name: string): string | null {
+    return this.mixinRefOf(name);
+  }
+
+  /** {@link mixinPageRef}'s answer, for this registry's own callers. */
+  private mixinRefOf(name: string): string | null {
+    const mixin = this.mixinNamed(WikiPage.normalizeName(name.replace(/Mixin$/, '')));
+    if (mixin === null) return null;
+    if (this.subjectIndex === null) void this.warmSubjectIndex().catch(reportColdIndex);
+    const written = this.subjectIndex?.get(mixinKey(mixin))?.ref;
+    return written ?? WikiPage.normalizeName(mixin.replace(/Mixin$/, ''));
+  }
+
+  /**
+   * The registry name of the mixin whose concept is `name` (case and
+   * spelling as a slug), or null — over the roster the help catalogue
+   * reads (cms D15): the kernel's {@link Mixins} and every pack's declared
+   * mixin.
+   */
+  private mixinNamed(name: string): string | null {
+    const want = WikiPage.normalizeName(name);
+    if (!want) return null;
+    for (const mixin of [...Object.values(Mixins), ...MixinApi.declaredPackMixins().keys()]) {
+      if (WikiPage.normalizeName(mixin.replace(/Mixin$/, '')) === want) {
+        return mixin.endsWith('Mixin') ? mixin : `${mixin}Mixin`;
+      }
     }
     return null;
   }
@@ -226,7 +558,9 @@ export default class WikiRegistry extends WikiRegistryBase {
   public async articleFor(subject: WikiSubject): Promise<WikiPage | null> {
     const rows = await WikiPage.find<WikiPage>({
       'subject.kind': subject.kind,
-      'subject.ref': subject.ref,
+      ...(subject.kind === 'composition'
+        ? { 'subject.refs': subject.refs }
+        : { 'subject.ref': subject.ref }),
     } as Record<string, unknown>);
     return rows.find((p) => !p.isDeleted()) ?? null;
   }
@@ -251,9 +585,11 @@ export default class WikiRegistry extends WikiRegistryBase {
   private warmSubjectIndex(): Promise<void> {
     this.subjectIndexLoading ??= (async () => {
       try {
-        const rows = await WikiPage.find<WikiPage>({
-          'subject.kind': 'template',
-        } as Record<string, unknown>);
+        // Template pages by path, mixin pages by `mixin:<Name>` (cms D13).
+        const rows = [
+          ...(await WikiPage.find<WikiPage>({ 'subject.kind': 'template' } as Record<string, unknown>)),
+          ...(await WikiPage.find<WikiPage>({ 'subject.kind': 'mixin' } as Record<string, unknown>)),
+        ];
         const index = new Map<string, { id: string; ref: string }>();
         for (const page of rows) {
           const entry = indexEntryOf(page);
@@ -387,7 +723,117 @@ export default class WikiRegistry extends WikiRegistryBase {
     page: WikiPage,
     opts: { body?: string; appetite?: SpoilerLevel } = {},
   ): Promise<string> {
-    return this.renderInContext(page, opts);
+    // ⭐ A whole page is its body and its SUBJECT's tail (cms D12): the
+    // reference block, the panel and the reference link are body text, so
+    // they go through the one pipeline and the one gate.
+    const body = (opts.body ?? page.getBody()) + page.subjectTail(this.referenceUrlFor(page));
+    return this.renderInContext(page, { ...opts, body });
+  }
+
+  /**
+   * ⭐ A page read for the reading card (cms D13, D16): `ref` resolved — a
+   * mixin's name to its page or stub — rendered for the acting reader, its
+   * card frame, and the read's header line. `null` when nothing answers.
+   * One read for `wiki <page>` and `help mixin.<Name>`, so the two cannot
+   * drift. ⚠ The presence note (standing plan D7) stays with the callers:
+   * `notePresence` admits the noting SITES by file, and this is not one.
+   */
+  @CallSecurity(WikiReaders)
+  public async readingOf(
+    ref: string,
+    opts: { appetite?: SpoilerLevel } = {},
+  ): Promise<{ page: WikiPage; frame: WikiPageFrame; header: string } | null> {
+    const hit = await this.resolve(ref, { mixins: true });
+    if (!hit) return null;
+    const { page, viaAlias } = hit;
+    const body = page.getBody() + page.subjectTail(this.referenceUrlFor(page));
+    const rendered = await this.renderInContext(page, { ...opts, body });
+    // ⭐ An old name redirects (paths D14): the read says so, naming the
+    // name it came by. A stub has no revision to name (cms D13).
+    const header = page.isStub()
+      ? page.getTitle()
+      : viaAlias
+        ? `${page.getTitle()}  (${page.getHandle()}, rev ${page.getRev()} — redirected from '${WikiPage.parseRef(ref, DEFAULT_NAMESPACE).name}')`
+        : `${page.getTitle()}  (${page.getHandle()}, rev ${page.getRev()})`;
+    return { page, frame: await this.pageFrame(page, rendered), header };
+  }
+
+  /**
+   * The reading card's frame for `page`, around a body already rendered —
+   * never a second render (criterion 24). The outline reads the stored
+   * source, or the DRAFT when a preview is shown.
+   */
+  public async pageFrame(
+    page: WikiPage,
+    rendered: string,
+    opts: { draft?: string; preview?: boolean } = {},
+  ): Promise<WikiPageFrame> {
+    let mayEdit = false;
+    try {
+      mayEdit = await this.mayEdit(page);
+    } catch {
+      // A display hint is never worth failing a read over.
+      mayEdit = false;
+    }
+    const subject = page.getSubject();
+    return {
+      kind: 'wiki-page',
+      handle: page.getHandle(),
+      title: page.getTitle(),
+      rev: page.getRev(),
+      body: rendered,
+      tags: [...page.getTags()],
+      related: [...page.getRelated()],
+      sections: Sections.list(opts.draft ?? page.getBody()).map((sec) => ({
+        level: sec.level,
+        anchor: sec.anchor,
+        title: sec.title,
+      })),
+      // A composition's members ride as the `--subject` option writes them.
+      subject: subject
+        ? { kind: subject.kind, ref: subject.kind === 'composition' ? subject.refs.join(',') : subject.ref }
+        : null,
+      updatedBy: page.getUpdatedBy(),
+      updatedAt: page.getUpdatedAt().getTime(),
+      mayEdit,
+      ...(opts.preview ? { preview: true } : {}),
+    };
+  }
+
+  /**
+   * ⭐ The page at `path` for the public site (cms D17), or null when no
+   * page answers there — a mixin's stub answers (it is a page). Rendered
+   * through the one gate for NOBODY: the reader is derived, and here there
+   * is none, so the ceiling is 0 and every fragment above it is deleted
+   * before anything leaves (D23). ⚠ Refuses to run with somebody acting: a
+   * caller that planted a reader would publish what that reader may see.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
+  public async publicPageAt(path: string): Promise<PublicWikiPage | null> {
+    if (ExecutionContextApi.getActingAuthor() !== null) {
+      throw new Error('the public wiki page renders for nobody: a reader is acting');
+    }
+    const hit = await this.resolve(path, { mixins: true });
+    if (!hit) return null;
+    const { page } = hit;
+    const body = page.getBody() + page.subjectTail(this.referenceUrlFor(page));
+    const rendered = await this.renderInContext(page, { body });
+    const nodes = withoutTitleHeading(publicLinks(Mml.parseTree(rendered)), page.getTitle());
+    const guest = await CommandApi.wordReason('wiki-guest', {});
+    return {
+      title: page.getTitle(),
+      path: page.getPath(),
+      bodyMml: Mml.serialize(nodes),
+      lead: firstSentence(plainText(nodes)),
+      guestLine: guest ? guest.line.toString() : null,
+    };
+  }
+
+  /** The **Full reference ↗** address a mixin page's tail links, or null. */
+  private referenceUrlFor(page: WikiPage): string | null {
+    const subject = page.getSubject();
+    if (subject?.kind !== 'mixin') return null;
+    return HelpApi.referenceUrl(`mixin.${subject.ref.replace(/Mixin$/, '')}`);
   }
 
   /**
@@ -442,11 +888,11 @@ export default class WikiRegistry extends WikiRegistryBase {
    * surface does — with its revision; null when no page answers there.
    */
   @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
-  public async sourceAt(path: string): Promise<{ body: string; rev: number } | null> {
+  public async sourceAt(path: string): Promise<{ body: string; rev: number; ref: string } | null> {
     const hit = await this.resolve(path);
     if (!hit || hit.viaAlias) return null;
     const body = await (await this.renderer()).redactSource(hit.page.getBody());
-    return { body, rev: hit.page.getRev() };
+    return { body, rev: hit.page.getRev(), ref: shortRefOf(hit.page) };
   }
 
   /**
@@ -478,8 +924,10 @@ export default class WikiRegistry extends WikiRegistryBase {
       spoilerDefault: page.getSpoilerLevel(),
       ...(zone ? { namespaceZone: zone } : {}),
       ...(opts.appetite !== undefined ? { appetite: opts.appetite } : {}),
+      // A mixin's page exists before anybody writes it (cms D13), so a
+      // link to one is a link, never a redlink.
       resolveLink: async (r) => {
-        const target = await this.resolve(r);
+        const target = await this.resolve(r, { mixins: true });
         return target
           ? { handle: target.page.getHandle(), title: target.page.getTitle() }
           : null;
@@ -1202,11 +1650,88 @@ function reportColdIndex(err: unknown): void {
   console.error('wiki: the template-subject index could not be read', err);
 }
 
-/** A page's entry in the template-subject index, or `null` when it is not one. */
+/**
+ * A page's entry in the subject index, or `null` when it is not one: a
+ * template page under its path, a mixin page under `mixin:<Name>`.
+ */
 function indexEntryOf(page: WikiPage): { path: string; value: { id: string; ref: string } } | null {
   const subject = page.getSubject();
-  if (page.isDeleted() || subject?.kind !== 'template' || !subject.ref) return null;
-  const ns = page.getNamespace();
-  const ref = ns === DEFAULT_NAMESPACE ? page.getSlug() : page.getHandle();
-  return { path: subject.ref, value: { id: page._id ?? '', ref } };
+  if (page.isDeleted() || subject === null) return null;
+  const value = { id: page._id ?? '', ref: shortRefOf(page) };
+  if (subject.kind === 'template' && subject.ref) return { path: subject.ref, value };
+  if (subject.kind === 'mixin' && subject.ref) {
+    const name = subject.ref.endsWith('Mixin') ? subject.ref : `${subject.ref}Mixin`;
+    return { path: mixinKey(name), value };
+  }
+  return null;
+}
+
+/** The subject index's key for a mixin page — never a template path, which starts `/`. */
+function mixinKey(name: string): string {
+  return `mixin:${name}`;
+}
+
+/** The shortest reference `wiki <ref>` opens a page by: its slug in `main`, else its handle. */
+function shortRefOf(page: WikiPage): string {
+  return page.getNamespace() === DEFAULT_NAMESPACE ? page.getSlug() : page.getHandle();
+}
+
+/**
+ * A rendered body's links as the public site reads them (cms D17): a page
+ * link (`mudcmd:wiki <ref>`) becomes the page's address on the site, and a
+ * reference link (`mudcmd:help <id>`) the reference site's page for it when
+ * the reference has one. Every other link is left as it is, and
+ * `Mml.toHtml` turns it into its words.
+ */
+function publicLinks(nodes: readonly MmlNode[]): MmlNode[] {
+  return nodes.map((node) => {
+    if (node.kind === 'text') return node;
+    const children = publicLinks(node.children);
+    if (node.tag !== 'link') return { ...node, children };
+    const href = publicHref(node.attrs.href ?? '');
+    return { ...node, attrs: href === null ? {} : { href }, children };
+  });
+}
+
+/** One link's public address — see {@link publicLinks}. Null drops the link to its words. */
+function publicHref(href: string): string | null {
+  const wiki = /^mudcmd:wiki (\S+)$/.exec(href);
+  if (wiki) {
+    const [ref, anchor] = wiki[1]!.split('#', 2) as [string, string | undefined];
+    const { namespace, name } = WikiPage.parseRef(ref, DEFAULT_NAMESPACE);
+    if (!namespace || !name) return null;
+    return `${WikiPage.zonePathFor(namespace)}/${name}${anchor ? `#${anchor}` : ''}`;
+  }
+  const help = /^mudcmd:help (\S+)$/.exec(href);
+  if (help) return HelpApi.referenceUrl(help[1]!);
+  return href.startsWith('mudcmd:') ? null : href;
+}
+
+/**
+ * The body without an opening `h1` that only repeats the title — the
+ * public frame states the title once, as its own heading.
+ */
+function withoutTitleHeading(nodes: MmlNode[], title: string): MmlNode[] {
+  const first = nodes.findIndex((n) => n.kind !== 'text' || n.text.trim() !== '');
+  const head = nodes[first];
+  if (head?.kind !== 'tag' || head.tag !== 'h1') return nodes;
+  if (plainText(head.children).trim() !== title.trim()) return nodes;
+  const rest = nodes.slice(first + 1);
+  const lead = rest[0];
+  if (lead?.kind === 'text') rest[0] = { kind: 'text', text: lead.text.trimStart() };
+  return rest;
+}
+
+/** The words of a node list, headings left out (a lead is prose, not a title). */
+function plainText(nodes: readonly MmlNode[]): string {
+  return nodes
+    .map((n) => (n.kind === 'text' ? n.text : /^h[1-3]$/.test(n.tag) ? ' ' : plainText(n.children)))
+    .join('');
+}
+
+/** The first sentence of `text`, whitespace collapsed. */
+function firstSentence(text: string): string {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  const end = /[.!?](?=\s|$)/.exec(flat);
+  return end ? flat.slice(0, end.index + 1) : flat;
 }

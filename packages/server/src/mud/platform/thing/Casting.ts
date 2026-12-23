@@ -21,6 +21,12 @@ import { CompositionMixin } from '../../lib/material/Composition';
 // ⭐ A casting is MADE (B95): a maker, a grade, and what it was cast from.
 import { CraftedMixin } from '../../lib/craft/Crafted';
 
-const CastingBase = CraftedMixin(CompositionMixin(MeltableMixin(ThermalMixin(Good))));
+const CastingBase = ThermalMixin(
+  MeltableMixin(
+    CraftedMixin(
+      CompositionMixin(Good),
+    ),
+  ),
+);
 
 export default class Casting extends CastingBase {}

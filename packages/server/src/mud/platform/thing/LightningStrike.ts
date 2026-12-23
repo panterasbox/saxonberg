@@ -28,6 +28,10 @@ import { VisibleMixin } from '../../lib/description/Visible';
 import { AudibleMixin } from '../../lib/perception/Audible';
 import { EnergizedMixin } from '../../lib/electricity/Energized';
 
-const LightningStrikeBase = EnergizedMixin(AudibleMixin(VisibleMixin(Thing)));
+const LightningStrikeBase = VisibleMixin(
+  EnergizedMixin(
+    AudibleMixin(Thing),
+  ),
+);
 
 export default class LightningStrike extends LightningStrikeBase {}

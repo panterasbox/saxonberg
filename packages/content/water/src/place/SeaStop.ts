@@ -39,10 +39,22 @@ import type SeaWarren from '../idea/SeaWarren';
 const WARREN_PATH = '/system/water/idea/SeaWarren';
 
 export default class SeaStop extends WreckSiteMixin(
-  MovingPlaceMixin(
-    HaulOutMixin(WaterPlaceMixin(
-      SwimmableMixin(ShoreMixin(PersistableMixin(MovingMixin(PositionedMixin(WarrenMemberMixin(Location)))))),
-    )),
+  WaterPlaceMixin(
+    ShoreMixin(
+      PersistableMixin(
+        WarrenMemberMixin(
+          SwimmableMixin(
+            MovingPlaceMixin(
+              MovingMixin(
+                PositionedMixin(
+                  HaulOutMixin(Location),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
   ),
 ) {
   /** A stop holds where it is: nothing moves it. */

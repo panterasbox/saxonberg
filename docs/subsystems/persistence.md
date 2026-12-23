@@ -623,7 +623,11 @@ the setter gates it routes through. See
 Persistence is a property of **hosts** — singletons keyed by `templatePath`
 (an avatar, an authored home/room, a unique container). A host composes
 `PersistableMixin` (`lib/persistence/Persistable.ts`, `_mixinName =
-'PersistableMixin'`), **outermost**, and carries three behaviors: a
+'PersistableMixin'`) — composed **outside every mixin it shares a member
+with** (`Container`, `Slotted`, `Staged`, `HasInteractive`, `Singleton`, …:
+declared pairs on its factory, held by `lint:mixin-order`; not
+"outermost" — where it shares nothing the canonical tiebreak places it,
+[mixins.md](./mixins.md)) — and carries three behaviors: a
 `onCreate` **materialize driver** (with a record → restore; without →
 capture the first record, the seed-then-persist gate), an `applyProps`
 override that skips the seed once a record exists (no duplication), and a
@@ -1129,7 +1133,7 @@ since-last-capture changes.
 
 Avatar persists through the universal spine — the per-player-template
 `snapshotToTemplate` path is **retired**. Avatar composes `PersistableMixin`
-outermost; its record carries its declared fields, its carried inventory
+(outside the `Container` and `Slotted` it captures); its record carries its declared fields, its carried inventory
 (`Container` slice), its worn gear (`Slotted` slice — new; gear was lost on
 logout before), and its **own spawn/recall location** (`place`). `Avatar.save`
 → `PersistableApi.capture`; a body is restored by `materialize` once, at

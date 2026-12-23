@@ -11,7 +11,8 @@
 > bound channels whose audience is a group ([chat.md](../../subsystems/chat.md)),
 > the notify policy, the append-only chronicle, contract breach as a
 > durable row, and the per-instance chattel record.
-> **Left:** the case object (matter · parties · fact record · claims ·
+> **Left:** a wizard's case under Access Act 6.1 (code written to get around a pen or to read what the law closes —
+> 6.3's `state: uncodified`; the cms build named reading in 6.1) · the case object (matter · parties · fact record · claims ·
 > verdict · remedy) · ⭐ the **pool** primitive — the venire, sortition at
 > the moment of need, mechanical conflict exclusion, the widening rule,
 > the founding pool of one · the **clerk** (an NPC seat executing rules)

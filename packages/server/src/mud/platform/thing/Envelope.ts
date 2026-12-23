@@ -23,6 +23,10 @@ import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { ContainmentApi } from '../../api/containment';
 
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Sealable, Thermal rather than Thermal, Sealable. The tree
+// has no one order for those lines yet; choosing one is the owner's.
 const EnvelopeBase = TearableMixin(
   SealableMixin(CombustibleMixin(ThermalMixin(ReservedMixin(ContainerMixin(Good))))),
 );

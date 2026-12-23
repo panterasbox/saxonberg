@@ -1,5 +1,6 @@
 # CMS connectors slate — your own editor, and your own Claude Code, against the live runtime
 
+> **Maturity:** mostly built · 2026-12-21 (tokens and the MCP shipped in !886; WebDAV is what is left, not alpha)
 > **Status: PARTIAL** — the surface it adapts shipped (the unified tree,
 > `CmsApi` read/write/stat/listTree, the REST data API, the gating table,
 > save go-live) → [cms.md](../../subsystems/cms.md); no connector exists,

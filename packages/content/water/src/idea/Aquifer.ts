@@ -37,7 +37,7 @@ import type { HydrationSource, HydrateOutcome } from '@saxonberg/server/mud/lib/
 /** The longest unwatched gap a recharge is integrated over (a year). */
 const MAX_GAP_S = 365 * 86_400;
 
-export default class Aquifer extends NamedMixin(SingletonMixin(Idea)) implements Ledgered {
+export default class Aquifer extends SingletonMixin(NamedMixin(Idea)) implements Ledgered {
   static fieldMeta: FieldMeta = {
     areaKm2: { persistent: true, authorable: true },
     capacityM3: { persistent: true, authorable: true },

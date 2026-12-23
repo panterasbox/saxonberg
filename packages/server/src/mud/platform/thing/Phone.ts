@@ -49,10 +49,16 @@ import type { MarkupAugmenter } from '../../api/mml';
 import type { FieldMeta } from '../../lib/mixin';
 
 // Wieldable: a hand takes a phone (a biped's hands accept `WieldableMixin`).
-const PhoneBase = BatteryMixin(
-  ReservedMixin(
-    LineCarrierMixin(
-      SwitchableMixin(BrandedMixin(AugmentMixin(WieldableMixin(Good)))),
+const PhoneBase = WieldableMixin(
+  SwitchableMixin(
+    BatteryMixin(
+      ReservedMixin(
+        LineCarrierMixin(
+          BrandedMixin(
+            AugmentMixin(Good),
+          ),
+        ),
+      ),
     ),
   ),
 );

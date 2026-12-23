@@ -127,6 +127,10 @@ export interface CarvedEntry {
   type: WorkingType;
 }
 
+// mixin-order: diverges -- a subclass cannot reorder its base:
+// FloorplanWarren already composes Persistable, so this stack's Singleton
+// outside Persistable (getDurableHandle) stands until the base takes the
+// mixin itself.
 const MineWarrenBase = SingletonMixin(FloorplanWarren);
 
 export default class MineWarren extends MineWarrenBase {

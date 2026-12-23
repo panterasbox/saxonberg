@@ -10,4 +10,6 @@ import Animal from "./Animal";
 import { HabitatMixin } from "../../../lib/species/Habitat";
 import { TractabilityMixin } from "../../../lib/species/Tractability";
 
-export default class AquaticAnimal extends HabitatMixin(TractabilityMixin(Animal)) {}
+export default class AquaticAnimal extends TractabilityMixin(
+  HabitatMixin(Animal),
+) {}

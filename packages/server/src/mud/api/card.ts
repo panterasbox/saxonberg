@@ -39,6 +39,8 @@ import { CardLogic } from '../platform/idea/api/CardLogic';
 import { CARDS, CARDS_BY_NAME } from '../lib/connection/Cards';
 import type { CardDefinition, CardSource } from '../lib/connection/Cards';
 import { fileURLToPath } from 'url';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 export type { CardOpenOptions };
 export type { CardDefinition, CardSource };
@@ -177,6 +179,42 @@ export class CardApi {
   public static keyFor(context: CommandContext, cardId: CardId): string {
     const normalized = logic().normalizeKey(context);
     return normalized || CARDS[cardId].command;
+  }
+
+  /**
+   * ⭐ The command that opens the document of `kind` at `path` as its own
+   * card (cms D4b), or `null` when no card row lists the kind. The CARD
+   * says which kinds it opens (`opensKinds`), so no kind row carries it.
+   * `<path>` fills with `path`, `<leaf>` with its last segment, and any
+   * other `<name>` with the document's own `fields[name]` — a name with no
+   * text there answers `null` (no button rather than a broken command).
+   *
+   * ⚠ Opens nothing, reads nothing and takes no reader (cms D23): a pure
+   * lookup of public card rows over its arguments, so it cannot confirm
+   * that anything is at `path`. Kept that way — no `await` in it.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static openerFor(
+    kind: string,
+    path: string,
+    fields: Readonly<Record<string, unknown>> = {},
+  ): string | null {
+    for (const def of Object.values(CARDS)) {
+      const command = def.opensKinds?.[kind];
+      if (command === undefined) continue;
+      const leaf = path.slice(path.lastIndexOf('/') + 1);
+      let missing = false;
+      const filled = command.replace(/<([a-z][a-zA-Z]*)>/g, (_whole, name: string) => {
+        if (name === 'path') return path;
+        if (name === 'leaf') return leaf;
+        const value = fields[name];
+        if (typeof value === 'string' && value !== '') return value;
+        missing = true;
+        return '';
+      });
+      return missing ? null : filled;
+    }
+    return null;
   }
 
   /** Whether the catalogue declares this card live. */

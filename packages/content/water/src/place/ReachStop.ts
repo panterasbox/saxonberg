@@ -36,13 +36,29 @@ import type ReachWarren from '../idea/ReachWarren';
 const CATALOGUE_PATH = '/system/water/idea/WatercourseCatalogue';
 const WARREN_PATH = '/system/water/idea/ReachWarren';
 
-export default class ReachStop extends WreckSiteMixin(MovingPlaceMixin(
-  RiverWaterMixin(MovingWaterMixin(
-    HaulOutMixin(WaterPlaceMixin(
-      SwimmableMixin(ShoreMixin(PersistableMixin(MovingMixin(PositionedMixin(WarrenMemberMixin(Location)))))),
-    )),
-  )),
-)) {
+export default class ReachStop extends WreckSiteMixin(
+  RiverWaterMixin(
+    MovingWaterMixin(
+      WaterPlaceMixin(
+        ShoreMixin(
+          PersistableMixin(
+            WarrenMemberMixin(
+              SwimmableMixin(
+                MovingPlaceMixin(
+                  MovingMixin(
+                    PositionedMixin(
+                      HaulOutMixin(Location),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+) {
   constructor() {
     super();
     // The river's bed under its water (D13): stood on where it is shallow.

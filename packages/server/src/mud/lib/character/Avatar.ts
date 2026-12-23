@@ -173,9 +173,10 @@ export interface AvatarInitContext {
 // aether once a tuner confers it; no NPC ever does. HasLineMixin beside it:
 // a person has a line at the Exchange — every app and aether credential they
 // hold — reached through whatever carrier they bear (the Exchange build).
-// PersistableMixin is composed **outermost** so its persistence-host
+// PersistableMixin is composed outside every layer it shares a member with
+// (the declared mixin-order pairs, cms D18), so its persistence-host
 // behaviors (materialize/seed on `onCreate`, capture-on-destruct
-// backstop, the persistable `canEvict` fall-through) wrap the rest. Avatar
+// backstop, the persistable `canEvict` fall-through) wrap theirs. Avatar
 // persists through the universal spine (see docs/subsystems/persistence.md):
 // its record carries its declared fields, its carried inventory (Container
 // slice), its worn gear (Slotted slice), and its own spawn/recall location
@@ -184,71 +185,82 @@ export interface AvatarInitContext {
 // `shouldPersist()` (below) gates guests out.
 type AvatarCommandGiver = import("../command/CommandGiver").CommandGiver;
 
-const AvatarBase = PersistableMixin(
-  // ⭐ A played person KEEPS A MAP of the places they perceive
-  // (location-graph B3). Outermost of the epistemic layers because it
-  // reads `getIdentityPath()` and `shouldPersist()` — both of which the
-  // composition below supplies — and because what it writes is a
-  // DOCUMENT rather than host state, so it adds nothing to the
-  // snapshot this stack captures.
-  CartographerMixin(
-  EstateMixin(
-    ForkableMixin(
+const AvatarBase = 
+  // ⭐ The wardrobe rides the `holder_snapshots` capture
+  // this composition already performs — named outfits are
+  // a `Record<string, string[]>` field, so they need no
+  // collection and no marshaller of their own.
+  WardrobeMixin(
+    SubjectSubscriberMixin(
       SaxonbergClientMixin(
-        ClientStateMixin(
-          HasInteractiveMixin(
-            // ⭐ A played body is a citizen of the Compact (the court build;
-            // was `ModeratedMixin`): it answers for its account under
-            // moderation (moderation-go-live D2 — the one admission question
-            // every producer asks of the speaker) and has the realm's verbs
-            // (`court`, `office`, `committee`, `mod`, `conduct`, `government`)
-            // wherever it stands. Holds no state of its own — the record is
-            // the truth and the registry the cache — so its place in the
-            // stack is immaterial; it wraps the comms it gates.
-            CitizenMixin(
-            // ⭐ A person's comms — `dm`, `reply`, `broadcast`, `chat` and
-            // what waits (aether-devices D2). On the person, never on an
-            // app: Messages is what it looks for on the host that tunes.
-            CommsMixin(
-            HasLineMixin(
-            AetherMixin(
-              // ⭐ A played person keeps a personal calendar (D12) — dated
-              // reminders in the calendar app on the person. Inside PersistableMixin, so the
-              // entries ride the Avatar snapshot; the ping re-arms at login.
-              CalendarMixin(
+        // ⭐ What others may see about this person — the four
+        // `privacy.*` settings and the `privacy` verb (privacy-holes
+        // D8). On Avatar because Avatar is always a player's; beside
+        // the contact lists its `contacts` / `list:` audiences read.
+        PrivacyMixin(
+          PersistableMixin(
+            ContactsMixin(
+              PartyMemberMixin(
                 NotifyPolicyMixin(
-                  // ⭐ What others may see about this person — the four
-                  // `privacy.*` settings and the `privacy` verb (privacy-holes
-                  // D8). On Avatar because Avatar is always a player's; beside
-                  // the contact lists its `contacts` / `list:` audiences read.
-                  PrivacyMixin(
-                  ContactsMixin(
-                    // ⭐ The wardrobe rides the `holder_snapshots` capture
-                    // this composition already performs — named outfits are
-                    // a `Record<string, string[]>` field, so they need no
-                    // collection and no marshaller of their own.
-                    WardrobeMixin(
-                      PartyMemberMixin(
-                        SubjectSubscriberMixin(
-                          // ⭐ A player body has a name because EMBODY WRITES
-                          // ONE, and it is the one piece of identity a player
-                          // typed themselves. Composed here rather than
-                          // inherited from the creature base: a body is not a
-                          // somebody, and an Avatar is.
-                          //
-                          // ⚠ The fails-closed check on this is the ROUND
-                          // TRIP — embody → `holder_snapshots` → reconnect. A
-                          // missing field hydrates as empty and the banner
-                          // reads "Welcome, ." with nothing thrown.
-                          // ⭐ A person hosts their apps and holds their aether
-                          // credentials (the Exchange build): their line,
-                          // `HasLineMixin` above, is built on these two.
-                          NamedMixin(AetherHostMixin(CredentialWalletMixin(EquanimityMixin(ShelledCharacter)))),
+                  // ⭐ A player body has a name because EMBODY WRITES
+                  // ONE, and it is the one piece of identity a player
+                  // typed themselves. Composed here rather than
+                  // inherited from the creature base: a body is not a
+                  // somebody, and an Avatar is.
+                  //
+                  // ⚠ The fails-closed check on this is the ROUND
+                  // TRIP — embody → `holder_snapshots` → reconnect. A
+                  // missing field hydrates as empty and the banner
+                  // reads "Welcome, ." with nothing thrown.
+                  // ⭐ A person hosts their apps and holds their aether
+                  // credentials (the Exchange build): their line,
+                  // `HasLineMixin` above, is built on these two.
+                  NamedMixin(
+                    HasLineMixin(
+                      ClientStateMixin(
+                        HasInteractiveMixin(
+                          ForkableMixin(
+                            EstateMixin(
+                              // ⭐ A played body is a citizen of the Compact (the court build;
+                              // was `ModeratedMixin`): it answers for its account under
+                              // moderation (moderation-go-live D2 — the one admission question
+                              // every producer asks of the speaker) and has the realm's verbs
+                              // (`court`, `office`, `committee`, `mod`, `conduct`, `government`)
+                              // wherever it stands. Holds no state of its own — the record is
+                              // the truth and the registry the cache — so its place in the
+                              // stack is immaterial; it wraps the comms it gates.
+                              CitizenMixin(
+                                EquanimityMixin(
+                                  CredentialWalletMixin(
+                                    // ⭐ A person's comms — `dm`, `reply`, `broadcast`, `chat` and
+                                    // what waits (aether-devices D2). On the person, never on an
+                                    // app: Messages is what it looks for on the host that tunes.
+                                    CommsMixin(
+                                      // ⭐ A played person KEEPS A MAP of the places they perceive
+                                      // (location-graph B3). It reads `getIdentityPath()` and
+                                      // `shouldPersist()` — both of which the composition supplies — and
+                                      // what it writes is a DOCUMENT rather than host state, so it adds
+                                      // nothing to the
+                                      // snapshot this stack captures.
+                                      CartographerMixin(
+                                        // ⭐ A played person keeps a personal calendar (D12) — dated
+                                        // reminders in the calendar app on the person. Inside PersistableMixin, so the
+                                        // entries ride the Avatar snapshot; the ping re-arms at login.
+                                        CalendarMixin(
+                                          AetherMixin(
+                                            AetherHostMixin(ShelledCharacter),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                      ),
                     ),
-                  ),
                   ),
                 ),
               ),
@@ -257,11 +269,7 @@ const AvatarBase = PersistableMixin(
         ),
       ),
     ),
-  ),
-  ),
-  ),
-  ),
-);
+  );
 
 /**
  * What an entry was asked to watch (stream arrival D4): a program's short

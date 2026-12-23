@@ -81,7 +81,9 @@ const CHIME = "The console chimes.";
 type BoothChassisShape = ExitableVessel & Stuff & Sealable & Container & Containable & Exitable & Fixture;
 
 const BoothChassis = SingletonMixin(
-  FixtureMixin(SealableMixin(ExitableVessel) as unknown as MixinConstructor<Stuff & Containable>),
+  SealableMixin(
+    FixtureMixin(ExitableVessel),
+  ),
 ) as unknown as new (...args: unknown[]) => BoothChassisShape;
 
 export default class TpaBooth extends BoothChassis {

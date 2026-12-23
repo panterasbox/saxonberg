@@ -39,8 +39,14 @@ import { FocusedMixin } from '../command/Focused';
 import { WorkspaceMixin } from './Workspace';
 import { AuthorMixin } from './Author';
 
-const ShelledCharacterBase = AuthorMixin(
-  WorkspaceMixin(AliasMixin(EnvironmentMixin(FocusedMixin(Character)))),
+const ShelledCharacterBase = WorkspaceMixin(
+  FocusedMixin(
+    EnvironmentMixin(
+      AuthorMixin(
+        AliasMixin(Character),
+      ),
+    ),
+  ),
 );
 
 export abstract class ShelledCharacter extends ShelledCharacterBase {}

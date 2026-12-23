@@ -41,7 +41,15 @@ import type { CommandContributions } from '../../api/command';
 // sound one (the `constructionForm` precedent). Not Assembled: a stack of
 // staves is stock, not a whole — it goes INTO a thing of parts.
 const TimberBase = SeasoningMixin(
-  MoistureMixin(StackableMixin(DurableMixin(ConstructedMixin(CraftedMixin(Good))))),
+  MoistureMixin(
+    StackableMixin(
+      DurableMixin(
+        CraftedMixin(
+          ConstructedMixin(Good),
+        ),
+      ),
+    ),
+  ),
 );
 
 export default class Timber extends TimberBase {

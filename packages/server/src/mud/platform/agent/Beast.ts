@@ -40,7 +40,7 @@ import type Exit from '../../lib/boundary/Exit';
 import type { TraversalGuard } from '../../lib/boundary/Exit';
 import type { Stuff } from '../../lib/stuff/Stuff';
 
-const BeastBase = BehavedMixin(EquanimityMixin(Actor));
+const BeastBase = EquanimityMixin(BehavedMixin(Actor));
 
 export class Beast extends BeastBase {
   /**

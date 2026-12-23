@@ -230,6 +230,7 @@ function bandFor(viewer: Stuff, discipline: string): CompetenceBandName {
   return digest.find((d) => d.discipline === discipline)?.band ?? 'untrained';
 }
 
+// mixin-order: outside BulkableMixin -- getBulkMaterialPath, debitBulk: this layer wraps the inner one's; getBulkAvailable, getBulkPayloadForDraw: this layer's answer stands over the inner one's
 export function FractionatingMixin<TBase extends MixinConstructor<Stuff>>(
   Base: TBase,
 ) {

@@ -17,10 +17,6 @@ that is named when you are harmed or when you do harm. A person with no
 employer still has the second — you belong to *somebody*, even if the
 somebody is only yourself.
 
-## Who can be employed {#composed-by}
-
-<composition kind="mixin" of="EmployedMixin"/>
-
 ## Who cannot {#who-cannot}
 
 Animals. A draft horse works harder than most clerks and holds no post:

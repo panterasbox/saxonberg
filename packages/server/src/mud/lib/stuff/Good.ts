@@ -77,6 +77,11 @@ import type { FieldMeta } from '../mixin';
 // `get` goes to a hand, whatever the thing is; whether the hand CAN is the
 // grip's question (`Carrying.handsFor`), never the class's. A good that is
 // also worn or wielded composes Slottable again harmlessly (once).
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Chattel, Faced, Flawed rather than Chattel, Flawed,
+// Faced. The tree has no one order for those lines yet; choosing one is the
+// owner's.
 const GoodBase = SlottableMixin(FacedMixin(IntegrityMixin(MadeFromMixin(ChattelMixin(ConcealableMixin(Thing))))));
 
 export default class Good extends GoodBase {

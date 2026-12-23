@@ -17,4 +17,4 @@ pays, so a scroll of a working beyond you is a gamble you take with your
 own reserves. And you have to make out the marks to say them: an inked
 scroll wants light to read by, an embossed one does not.
 
-<help verb="recite"/>
+<help id="command.recite"/>
