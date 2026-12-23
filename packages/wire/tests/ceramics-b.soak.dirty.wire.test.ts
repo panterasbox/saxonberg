@@ -358,6 +358,9 @@ suite('⭐ 10 — make firebrick', () => {
   }, 3_600_000);
 
   it('moulded at the Delight table into firebricks, dried and burnt in the pottery kiln', async () => {
+    // ⚠ (soak, 12-21 — #324) Begun at dawn, so the nine hours' shaping ends
+    // in daylight: a read in the dark shed gave "something:" for the bricks.
+    await toHour(6, 8);
     await goTo(SHED);
     const day = await act('shape clay into firebrick', '9 hours');
     expect(day.said, `the firebricks: ${day.said}`).toMatch(/brick/i);
@@ -387,6 +390,10 @@ suite('⭐ 10 — make firebrick', () => {
     await act('fire kiln for 10 hours', '10 hours');
     await say('douse kiln');
     await advance('12 hours');
+    // By daylight: the burnt bricks are read in hand, and in the dark the
+    // hands read nothing.
+    await toHour(9, 15);
+    await goTo(SHOP);
     await say('get firebricks from kiln');
     const fired = await examine('me:I:firebrick');
     expect(fired, 'the burnt firebricks').toMatch(/refractory|pale, gritty|fired/i);
