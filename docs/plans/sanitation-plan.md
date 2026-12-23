@@ -1285,6 +1285,21 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   against 84 usable) and the mind takes the whole ×0.75 for it — the drag is binary on any shiver. Step 16 now reads
   the wolf before staging it (the two settling hours left its stamp stale, and the read after the stage recovered it
   away).
+- **D134 — `lint:wire-content` 140 → 141 (build W10c, test-only).** `sanitation.soak.dirty` runs the requirements'
+  span steps over the lounge restroom and Stew, the bar's par and Market Street's restaurant supply, and the
+  Wharfside outfall — the soak's subjects; the scaffold has none. The paths soak's +1 is the precedent.
+- **D135 — the soak, as written (build W10c).** Six spans, not five: the requirements' first span has two halves and
+  the second (Stew off stage, by `testharness vanish`) takes him away, so it is the last `it`. The month of wear runs
+  before the week of supplies, so each starts on a sound valve. Every jump ≤ 6 game hours (`advanceLiving`, which
+  feeds and empties the founder); a visitor signs in for its visit and out after it. The river is read as a person
+  reads it — `analyze water` with the test kit on the Wharfside bank and the estuary reach (banded: nothing · traces ·
+  fouled) — because the watercourse catalogue is outside the founder's eval sandbox from `/world/terminus`; the
+  outfall's own load (`dischargeLoad`) is read by `eval`. Probed on the walk's world before commit (a temporary
+  file, deleted): every read answers; a committee on `/world/eternal-city` cannot be seated (the PM's office holds
+  it). Not run end to end (the soak lane's, after merge).
+- **D136 — the walk's two reds were the walk's (build W10c).** The drop-in's look lands after the move's line (the
+  client looks on arrival), and a refusal's backticked commands are shown as written — the convention of every reason
+  row with a command in it (`court`, `calendar`, `poll`), not this build's to change.
 
 ## ⭐⭐ Host placement
 
@@ -1456,7 +1471,13 @@ Each ends green on `pnpm test:near`, the touched packs' vitest and `lint:family`
   states its pocket's air at 299 K (295 still shivered the starting clothes); mind step 3 was the honest cold feed,
   re-staged warm. Surprise: the thermal model's comfort for half a clo is ~26 °C, and the mind's cold drag is whole for
   a 3 W shiver.
-- **W10 — the drive, the walk, the docs.** `packages/wire/tests/sanitation.dirty.wire.test.ts` (49 steps),
+- ✅ **W10c — the soak drive, the walk, help, the docs, the record run.** Done (D134–D136):
+  `sanitation.soak.dirty.wire.test.ts` (six spans, typechecked, its reads probed — not run end to end),
+  `e2e/tests/sanitation-walk.spec.ts` (green in Chromium: the lounge restroom, the café's drop-in, the store's answer,
+  `help relieve`), `docs/subsystems/sanitation.md` and the sanitation sections of ten others, the CLAUDE.md line, and
+  the record run (§ Drive record). Surprise: the house's advance funds the gin, vodka and sugar a fresh rail orders
+  first, so the restroom's par lines wait on the till — the soak's supplies span will say so (below, for the owner).
+- ✅ **W10 — the drive, the walk, the docs.** (W10a–c; the full `pnpm test` is the code-complete run, not a wave's.) `packages/wire/tests/sanitation.dirty.wire.test.ts` (49 steps),
   `sanitation.soak.dirty.wire.test.ts` (5 spans), `e2e/tests/sanitation-walk.spec.ts`, help for `relieve`, a new
   `docs/subsystems/sanitation.md` and the edits to the subsystem docs the build touched. Then the one full
   `pnpm test`.
@@ -1647,6 +1668,7 @@ the drop-in, a refusal's backticked commands, a chronicle telling.
 | W10 drive (49 steps) + walk + docs | W9 | ~2 h | standing's drive took ~1 h; this one is larger |
 | W10a (actual, 2026-12-22) | W9 | ~8.5 h | 4 fixes + 16 found; 12 full drive runs (~20–28 min each) — see the drive record |
 | W10b soak drive + walk + help + docs | W10a | ~3 h | the walk is new; the docs are a new subsystem doc |
+| W10c (actual, 2026-12-22) | W10b | ~1 h | writing ~25 min; walk 7 min with its boot; the soak probe 8 min; the record run 27 min (49/49 first time) |
 | lint:family at code-complete | W10 | 10 min | table |
 → ≈ 12–16 h to code-complete MR · risks: W5 (drop-in rooms) and W6 (seat ceiling 3 → 7) are the novel ones.
 
@@ -1826,3 +1848,43 @@ beside the world) 10857 passed, 1 failed → `check-wire-content` (the temporary
 `Metabolic.construct.test` + `first-aid.test` 22/22; lints row-repeats, species-classes, material-classes,
 light-sources, biome, biome-sky, envelope, locations, duck-typing, lib-statics, object-verbs, folders, instanceable,
 wire-content, test-content, silent-catch, module-scope, mixin-names, imports, mixin-clusters — all green.
+
+**W10c — the record run, `sanitation.dirty.wire.test.ts` (2026-12-22 15:39–16:06, `reset:db`, `WIRE_BOOT=1
+WIRE_PORT=2019`, one fresh world, tip `6a6f48cc6d`): 49/49 ✓, 1467 s wall (tests 1314 s, the boot ~150 s).** No
+step failed, so nothing was re-run. Steps 13 and 35 — W10b's watch (Dave slept instead of going after long on-shift
+jumps) — are green in the full run: Stew's round and Dave's errand both completed, so W10b's 35 red was the narrowed
+run's world (mind.dirty's two days of jumps before it), not a defect of Dave's duty or his sleep.
+
+1 ✓ (2s) · 2 ✓ (12s) · 3 ✓ (2s) · 4 ✓ (6s) · 5 ✓ (1s) · 6 ✓ (4s) · 7 ✓ (1s) · 8 ✓ (8s) · 9 ✓ (5s) · 10 ✓ (3s) ·
+11 ✓ (5s) · 12 ✓ (12s) · 13 ✓ (69s) · 14 ✓ (31s) · 15 ✓ (18s) · 16 ✓ (4s) · 17 ✓ (9s) · 18 ✓ (18s) · 19 ✓ (6s) ·
+20 ✓ (11s) · 21 ✓ (15s) · 22 ✓ (9s) · 23 ✓ (26s) · 24 ✓ (8s) · 25 ✓ (3s) · 26 ✓ (0s) · 27 ✓ (10s) · 28 ✓ (8s) ·
+29 ✓ (17s) · 30 ✓ (11s) · 31 ✓ (56s) · 32 ✓ (13s) · 33 ✓ (7s) · 34 ✓ (1s) · 35 ✓ (94s) · 36 ✓ (10s) · 37 ✓ (6s) ·
+38 ✓ (13s) · 39 ✓ (98s) · 40 ✓ (78s) · 41 ✓ (49s) · 42 ✓ (14s) · 43 ✓ (7s) · 44 ✓ (53s) · 45 ✓ (97s) · 46 ✓ (99s) ·
+47 ✓ (10s) · 48 ✓ (12s) · 49 ✓ (261s).
+
+Over a minute, and why: 13 (Stew's round — a beat, and eleven game minutes when it changed nothing), 31 (a night's
+logout), 35 (Dave's beats until he is back), 39 and 40 (#364's ten hours and #317's eight — the requirements' own
+spans), 45 and 46 (incubation staged past, then the drink's), 49 (the restart). Each is a clock jump or a restart;
+only 13 and 35 could shrink, by fewer idle beats.
+
+**W10c — the browser walk, `e2e/tests/sanitation-walk.spec.ts` (2026-12-22 15:26–15:33, `reset:db`, a server on 2019
+with `AUTH_MODE=test SAXONBERG_TEST_WORLD=1`, vite on 5179):** boot 210 s; one run, 1 ✓ (the lounge, 11 s) 2 ✗; the
+two reds were the walk's own (D136), fixed, and the two re-run ✓ (café 6 s, store 4 s). Seen in Chromium: `help
+relieve`; the stairs line; the BODY row reading *restroom* after a staged need and letting go after; every lounge
+restroom line word for word through `wash`, with soap; the café's door, the drop-in's look, the flush, `out`; the
+store's answer with its backticked way to go anyway. Then a temporary probe of the soak's reads on the same world
+(deleted; D135) — it found the eternal-city committee, the back bar's placed stock and the sandboxed catalogue, and
+that a fresh rail's first `restocks` beat posts gin 83, vodka 73 and sugar 4 and no restroom line (below). Nothing
+listens on 2019 or 5179 after either world.
+
+*For the owner (W10c):*
+- ⚠ **The restroom's par lines wait on the till.** On a fresh world the bar's advance (170) funds the first lines
+  `restocks` reads — gin, vodka, sugar (160) — and the paper and soap (about 9 and 15 with carriage) are not ordered
+  until the till refills; Stew's seat draws 24 a day from the same account, and a seat unpaid for its stand days
+  walks off the job. The soak's S1 (a week, Stew on the books) and S4 (the runner) will meet this on the soak lane;
+  the house's money is the owner's ruling (money-integrity-slate), not a sanitation fix.
+- The soak file is written, typechecked and probed, not run (the soak lane's, after merge).
+
+*Gates (W10c):* tsc wire (25 s) and e2e (8 s) clean; eslint on the two new files clean; `lint:wire-content` 141/141
+(D134), `lint:test-content`, `lint:drive-scripts` (0/0), `lint:deploy-needs` ✔; `check-wire-content.test` 11/11. Server
+tsc not re-run: the only server-package change is that gate's ceiling constant and its comment.
