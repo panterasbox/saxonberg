@@ -82,6 +82,15 @@ read the code path) or PLAUSIBLE. Always include these asks:
   default, or an interface the compiler checks. ⚠ The lint is a **ratchet**:
   a branch can add a probe while removing one elsewhere and stay green — so
   the audit reads the **diff**, not the count.
+- ⛔⛔ **Gate dodges** — any code that meets a gate's letter while defeating its
+  reason: a scan behind a new Api name, a scan the regex cannot see (`for…of`
+  over `all*` / `connectedAvatars` / `findAll()` / `find({})`), an
+  exemption-shaped reshape (`@quiet`, `@nothing`, a boolean return,
+  `@internal`). For every new or moved read, ask **P34** (whose state changes
+  when this answer changes, and does the method live there?), **P35** (what
+  event keeps this read current?) and **P36** (does each call cost in
+  proportion to the answer, or to the world?). *Evidence:* the 2026-12-23 audit
+  of master — 19 of the 25 worst candidates were workarounds.
 
 Verify each CONFIRMED finding in the code yourself before acting on it, fix in
 place, and put any finding that needs a values call to the owner. *Evidence:*

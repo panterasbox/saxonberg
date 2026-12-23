@@ -249,6 +249,13 @@ rules did not hold* 5). So every delegated brief includes, inline:
    run. Before any check of 10+ minutes, the agent writes what it will verify that is not verified yet — one fix is
    the wrong check. It reports the wall time of every run, and why any step costs over 60 s.
 
+9. ⛔⛔ **A falling count is not the deliverable; the reason is** (gate-dodge audit, 2026-12-23: 19 of the 25 worst
+   candidates on master met a gate's letter and defeated its reason). Before meeting any gate, read the gate's header
+   for WHY, and name that reason in the commit. Ask P34–P36: whose state changes when the answer changes, what event
+   keeps the read current, does each call cost in proportion to the answer or to the world. **Never** meet a gate by
+   moving a loop behind a new name, by reshaping into an exemption (`@quiet`, `@nothing`, a boolean return,
+   `@internal`), or by a ceiling rise without the owner.
+
 ### ⛔⛔ The watchdog — every delegation gets a measured trigger (2026-12-22)
 
 An agent has no sense of time, so the orchestrating session **arms a timer with every handoff**: state the estimate,

@@ -320,7 +320,7 @@ Logic Split). This section is about whether it should exist at all.
 
 ## An Api May Not Hand Back Its Table
 > **ap** · reach `layer:api` · guard `lint:whole-table` · caught `commit` · live
-> **Rule:** Don't return a whole table for the caller to narrow — add a named keyed read on the owner (recordFor, lanesAt).
+> **Rule:** Don't return a whole table for the caller to narrow — ask the object whose state changes when the answer does, and name the event that keeps its read current.
 
 **ANTIPATTERN**: A public read that returns a whole collection, which
 the caller then narrows.
@@ -338,8 +338,21 @@ caller to do it too.
 
 **INSTEAD**: name the question and answer it inside the owner.
 `registry.recordFor(extent)`, `catalogue.lanesAt(here)`,
-`PlayerApi.findAvatarByUserId(id)`. If the owner has no such read, **add
-one** — that is the fix, and it is where an index can later go.
+`PlayerApi.findAvatarByUserId(id)`.
+
+⭐⭐ **The owner is the object whose state changes when the answer
+changes** — not whoever happens to hold the table. And a narrow read must
+cost in proportion to the ANSWER: **name the event that keeps it
+current** (a connection or presence event, a subscribe/unsubscribe, the
+write that changes the relation), or it is still a scan behind a new
+name.
+
+Worked example — a forum's followers. The wrong fix added
+`PlayerApi.followersOf(subject)`, which met the gate's letter and walked
+every live avatar to answer it: the scan moved, it did not go. The
+followers change when somebody follows or unfollows, so the right fix is
+a follower record written at `follow` and removed at `unfollow`, and the
+read is a keyed lookup on that record.
 
 ⭐ **Three tests decide whether a whole-table read is a defect:**
 

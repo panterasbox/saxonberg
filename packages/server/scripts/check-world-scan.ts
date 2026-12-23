@@ -15,14 +15,19 @@
  *
  * **The sanctioned fix is now the OWNER'S QUESTION.** *Which business
  * operates here*, *who works at this organization*, *which host holds
- * this item*, *what lanes touch this place* — each is asked of whoever
- * owns the answer, and that method is where an index can later go
- * without a caller moving. When the population genuinely is global and
- * selective — every `PersistableMixin`, every `BankMixin` — the read is
- * `StuffApi.findByMixin(name)` from a method NAMED in the
- * `RegistryWideReaders` pair list in `api/stuff.ts`. It takes a mixin
- * NAME, so an unindexed engine read is inexpressible rather than
- * runtime-rejected.
+ * this item*, *what lanes touch this place* — each is asked of the
+ * object whose state changes when the answer changes, and that read
+ * must cost in proportion to the answer: name the event that keeps it
+ * current (a presence event, a subscribe/unsubscribe, the write that
+ * changes the relation), or it is still a scan behind a new name.
+ *
+ * ⚠ `StuffApi.findByMixin(name)` from a method NAMED in the
+ * `RegistryWideReaders` pair list in `api/stuff.ts` is ONLY for a
+ * population that genuinely is global and selective — every
+ * `PersistableMixin`, every `BankMixin` — where the whole population is
+ * the answer. It is not a way to get a frame for a narrow question:
+ * code that re-enters its own Api to reach a listed method, and then
+ * narrows, has moved the scan, not removed it.
  *
  * A person typing `world:` is refused outright, with one exception:
  * somebody the executive says may read the world (today the holder of
@@ -172,11 +177,13 @@ if (worldQueryFindings.length > 0) {
     );
   }
   console.error(
-    `\nAsk the owner: 'which business operates here', 'who works at this\n` +
-      `organization', 'which host holds this item'. When the population\n` +
-      `really is global AND selective, add a (template, method) pair to\n` +
-      `RegistryWideReaders in mud/api/stuff.ts and read through\n` +
-      `StuffApi.findByMixin(name) from that method.`
+    `\nAsk the owner — the object whose state changes when the answer\n` +
+      `changes: 'which business operates here', 'who works at this\n` +
+      `organization', 'which host holds this item'. Name the event that\n` +
+      `keeps its read current, or it is still a scan behind a new name.\n` +
+      `RegistryWideReaders + StuffApi.findByMixin(name) is only for a\n` +
+      `population that is global AND is the whole answer — never a frame\n` +
+      `to narrow from.`
   );
   process.exit(1);
 }
@@ -185,7 +192,8 @@ if (findings.length > 0) {
   console.error(
     `check-world-scan: ${findings.length} bespoke ` +
       `StuffApi.getAllObjects() call${findings.length === 1 ? "" : "s"} ` +
-      `outside the sanctioned homes (use MQL — see ` +
+      `outside the sanctioned homes (ask the owner whose state changes ` +
+      `when the answer does — see ` +
       `docs/antipatterns.md § Bespoke Object-Search Algorithms):`
   );
   for (const f of findings) {
