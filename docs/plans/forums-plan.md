@@ -912,6 +912,20 @@ Each ends at a commit and is landable on its own. Gate per wave: `pnpm test:near
 - The blocking drive (wire) and the browser walk `e2e/tests/forums-walk.spec.ts`, once each; then `pnpm test`.
 - **Commit:** `docs(forums): …` then the drive record appended below.
 
+
+### Audit fix wave (2026-12-23 — owner: *"we have connection events exactly to maintain these kinds of records"*)
+An independent audit found seven places this build answered a relation by scanning at ask time. Each is now a record
+kept by the event where the relation changes:
+- followers → a `follow` kept record per follower, filed/deleted at the one follow write point (`SubjectLogic`); notices
+  read `SubjectApi.followersOf` (indexed); `PlayerApi.followersOf` deleted (0b1d2bfcfc, 4aabaa0442);
+- channel members → `ChannelCatalogue`'s present/tunedIn/listedOn, kept by sign-in, sign-out, join, leave, mute; read by
+  `audienceFor` (master's every-chat-line scan, fixed here), `membersFor`, `@here`; `@channel` files to away followers;
+- references resolve one subject by key; the followed-thread notice lives at `inbox/thread-<rootId>`; `Entry.replies` is
+  kept at reply time and `freshCounts` replaces `commentCounts`; the stamped render's catches record and rethrow
+  (f63e685b3d); `holdsPath` became `AccessApi.mayWriteAs` (runs as the person, `requireActor`).
+Residuals, recorded: an offline follower of a PRIVATE subject is not told (person handle); a reader admitted by `title
+readers … allow` joins a channel's record at their next sign-in/join; a stale whole-document save of a root can clobber
+`replies` (the same hazard `up`/`down` already have). Master's remaining sites → #383; gate texts → !921 (merged).
 ---
 
 ## Reachability wiring
@@ -1089,6 +1103,7 @@ W1 and can be ordered by which gaps are answered first.
   D25 done (`{{help:x}}` → `<help id>` by `HelpApi.resolveTopic`); `Mml.toHtml` decides `<ref>` · drive: re-run on a
   fresh world **53/53** (386 s) · walk: touched — stations 2, 9, 10, 11 render through `MmlRenderer` (one `WebLink`
   now, master's), station 10's opener moved into `usePostModeOpener`; stations 1, 3–8 read no changed code.
+- master ..da9035234e (2026-12-23): !921, gate message text and docs only · drive/walk: untouched · cost: 0.
 
 ## Drive record
 
