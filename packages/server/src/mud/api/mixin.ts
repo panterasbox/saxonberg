@@ -54,6 +54,9 @@ import type { Prescription } from '../lib/vitals/Prescription';
 import type { Named } from '../lib/description/Named';
 import type { Gendered } from '../lib/character/Gendered';
 import type { Persona } from '../lib/character/Persona';
+import type { Linguist } from '../lib/culture/Linguist';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { Dispositioned } from '../lib/trait/Dispositioned';
 import type { Advancing } from '../lib/advancement/Advancement';
 import type { Sampled } from '../lib/instrument/Sampled';
@@ -1285,6 +1288,12 @@ export class MixinApi {
 
   public static isPersona(obj: Stuff): obj is Stuff & Persona {
     return this.hasMixin(obj, Mixins.Persona);
+  }
+
+  /** ⭐ A person who knows languages (culture-language D3) — every Character; an animal is not one. */
+  @CallSecurity(SecurityPolicies.Public)
+  public static isLinguist(obj: Stuff): obj is Stuff & Linguist {
+    return this.hasMixin(obj, Mixins.Linguist);
   }
 
   public static isDispositioned(obj: Stuff): obj is Stuff & Dispositioned {

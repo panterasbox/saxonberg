@@ -80,6 +80,15 @@ export interface RenownClaim {
   asserting: BandName;
 }
 
+/**
+ * Where an authored person was raised (culture-language D3): a culture row
+ * and the locality it records. Both are absolute paths.
+ */
+export interface Upbringing {
+  culture: string;
+  locality: string;
+}
+
 /** Public method surface. The dossier fields are applier-facing. */
 export interface Cast extends Named {
   /** The archetype that minted this character's seeded rows, or `''`. */
@@ -107,6 +116,12 @@ export interface Cast extends Named {
    *   seeded run of signature work credited to the transcript, once.
    */
   seedCompetence(claims: readonly CompetenceClaim[]): Promise<void>;
+  /**
+   * @hook The template applier's phase-3 call for `upbringing:` — the
+   *   person's `raiseIn`, at EVERY mint: the language is re-known on each
+   *   re-mint; the deed and the seed are the ledgers' once.
+   */
+  seedUpbringing(value: Upbringing): Promise<void>;
 }
 
 export function CastMixin<TBase extends MixinConstructor<EquanimityHost>>(Base: TBase) {
@@ -138,6 +153,9 @@ export function CastMixin<TBase extends MixinConstructor<EquanimityHost>>(Base: 
       prologue: { persistent: true, authorable: true, seed: true },
       competence: { persistent: true, authorable: true, seed: true },
       renown: { persistent: true, authorable: true, seed: true },
+      // ⭐ Where this person was raised (culture-language D3) — seeded at
+      // every mint through the person's own `raiseIn`.
+      upbringing: { persistent: true, authorable: true, seed: true },
     };
 
     /**
@@ -162,6 +180,9 @@ export function CastMixin<TBase extends MixinConstructor<EquanimityHost>>(Base: 
      */
     public renown: RenownClaim[] = [];
 
+    /** Where this person was raised, or `null` — a role or a construct has none. */
+    public upbringing: Upbringing | null = null;
+
     public getArchetype(): string {
       return this.archetype;
     }
@@ -176,6 +197,24 @@ export function CastMixin<TBase extends MixinConstructor<EquanimityHost>>(Base: 
 
     public getRenownClaims(): readonly RenownClaim[] {
       return this.renown;
+    }
+
+    // ⛔ No `getUpbringing()`: nothing reads a person's culture past the
+    // creation-time defaults (the no-degree rule, `lint:no-degree`).
+
+    /** Set the authored upbringing; throws unless both halves are absolute paths. */
+    public setUpbringing(value: Upbringing | null): void {
+      if (value === null || value === undefined) {
+        this.upbringing = null;
+        return;
+      }
+      const v = value as unknown as Record<string, unknown>;
+      for (const half of ['culture', 'locality'] as const) {
+        if (typeof v[half] !== 'string' || !(v[half] as string).startsWith('/')) {
+          throw new Error(`upbringing.${half}: '${String(v[half])}' is not a path`);
+        }
+      }
+      this.upbringing = { culture: v.culture as string, locality: v.locality as string };
     }
 
     // ⭐⭐ **There is no `onCreate` override on this rung any more**, and
@@ -221,6 +260,22 @@ export function CastMixin<TBase extends MixinConstructor<EquanimityHost>>(Base: 
       await self.seedChronicleClaims(
         lines.map((text, i) => ({ text, order: i, archetype: stamp })),
       );
+    }
+
+    /**
+     * Phase-3 applier for the authored `upbringing:` — this person's own
+     * `raiseIn` (culture-language D3).
+     *
+     * ⭐ Runs at EVERY mint, and that is the point: a `Cast` is re-minted at
+     * a restart and its languages are not otherwise restored, so step 1 of
+     * `raiseIn` (the native language) runs again; the deed and the seed are
+     * guarded by their own ledgers, as {@link seedPrologue}'s history is.
+     */
+    public async seedUpbringing(value: Upbringing): Promise<void> {
+      this.setUpbringing(value);
+      const self = this as unknown as Stuff;
+      if (!this.upbringing || !MixinApi.isPersona(self)) return;
+      await self.raiseIn(this.upbringing.culture, this.upbringing.locality);
     }
 
     /**

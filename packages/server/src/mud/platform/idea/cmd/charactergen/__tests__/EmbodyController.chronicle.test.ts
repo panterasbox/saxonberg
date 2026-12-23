@@ -53,6 +53,15 @@ import { PersistenceManager } from '../../../../../../backend/PersistenceManager
 import { makeStuff, makeStuffAtPath } from '../../../../../lib/security/__tests__/test-setup';
 import type { CommandContext, CommandModel } from '../../../../../api/command';
 import { TestHarnessApi } from '../../../../../api/test-harness';
+import { readFileSync } from 'fs';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
+import { parse as parseYaml } from 'yaml';
+
+const TERMINUS_ROW = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '../../../../../../../../content/cultures/content/terminus/cultures/terminus.yaml',
+);
 
 const SAPIENS =
   '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens';
@@ -69,11 +78,17 @@ describe('EmbodyController.commit → chronicle seeding', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     EmbodyController.resetConfigCache();
-    // The upbringing's culture and a bank for it (synthetic), as the store would serve them.
+    // The upbringing's culture — the SHIPPED Terminus row (its name is the
+    // line) — and a synthetic bank for it, as the store would serve them.
     const culturePath = EmbodyController.loadConfig().upbringing!.culture;
+    const terminus = parseYaml(readFileSync(TERMINUS_ROW, 'utf8')) as Record<string, unknown>;
     CultureApi.cultures().remember(
       culturePath,
-      CultureApi.cultures().parse({ name: 'Testville', naming: { bank: '/test/name-banks/testville' } }, culturePath),
+      CultureApi.cultures().parse({ ...terminus, naming: { bank: '/test/name-banks/testville' } }, culturePath),
+    );
+    CultureApi.languages().remember(
+      '/platform/languages/trade',
+      CultureApi.languages().parse({ name: 'the trade tongue', handle: 'trade', common: true }, '/platform/languages/trade'),
     );
     CultureApi.nameBanks().remember(
       '/test/name-banks/testville',
@@ -200,5 +215,24 @@ describe('EmbodyController.commit → chronicle seeding', () => {
     );
     expect(founding).toBeDefined();
     expect(String(founding!.text)).toBe('Embodied as Bobalu.');
+  });
+
+  it('⭐ a new player is raised in Terminus: one deed, dated first, the place recorded (culture-language D3)', async () => {
+    const confirm = () =>
+      TestHarnessApi.actAs(ctx.commandGiver, () =>
+        ctrl.execute({ rest: 'confirm' } as CommandModel & { rest?: string }, ctx),
+      );
+    await confirm();
+    const deeds = [...store.values()].filter((d) => d.owner === avatarPath && d.kind === 'deed');
+    const raised = deeds.filter((d) => d.key === 'upbringing');
+    expect(raised).toHaveLength(1);
+    expect(raised[0]).toMatchObject({
+      text: 'Raised in Terminus.',
+      where: '/address/terminus',
+      when: 0,
+      tags: ['upbringing', 'culture:/culture/terminus/cultures/terminus'],
+    });
+    // Dated before every other deed, so the chronicle lists it first.
+    expect(Math.min(...deeds.map((d) => Number(d.when)))).toBe(0);
   });
 });

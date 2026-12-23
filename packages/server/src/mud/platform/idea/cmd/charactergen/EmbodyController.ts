@@ -752,6 +752,13 @@ export default class EmbodyController extends CommandController<EmbodyModel> {
     // 5b'. ⭐ The people's temperament (species D10) — a light seed, written
     //      once beside the founding deed; it fades as the person acts.
     await avatar.seedSpeciesTemperament();
+    // 5b''. ⭐ The upbringing (culture-language D3): every new player is
+    //       raised where the config says (Terminus at alpha, no choice) —
+    //       the native language, *"Raised in Terminus."* and the culture's
+    //       seed, beside the species seed.
+    if (cfg.upbringing) {
+      await avatar.raiseIn(cfg.upbringing.culture, cfg.upbringing.locality);
+    }
 
     // 5c. ⭐ The Arrival Note (economic bootstrap D10). A committed
     //     non-guest ISSUES a note to the Treasury and receives the
