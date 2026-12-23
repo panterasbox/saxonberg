@@ -18,6 +18,12 @@
  *
  * All three stamp `meta.modality = 'hearing'` for sensorium gating.
  *
+ * ⭐ `say(text, target, language)` speaks in a language (culture-language
+ * D4): the speaker must know it (`language-not-spoken`), and each listener
+ * hears the words or *"X says something in the hold tongue."* by whether
+ * they know it (`Scene.inLanguage`). A set phrase is heard as words by
+ * everyone; a common language (the trade tongue) is plain speech, unstamped.
+ *
  * Scope follows the Containable-wins rule (§7.3): a Containable speaker
  * addresses peers in its environment; a pure-Container speaker (a
  * haunted room) addresses its own contents; a walking-house defers to
@@ -37,9 +43,15 @@ import { ReactionApi } from '../../api/reaction';
 import { ExecutionContextApi } from '../../api/execution-context';
 import { BiomeApi } from '../../api/biome';
 import type { CommandContributions } from '../../api/command';
+import type { Language } from '../culture/Language';
+import type { ActRefusal } from '../craft/ActPlan';
 
 export interface Vocal {
-  say(text: string, target?: Stuff): VocalResult;
+  /**
+   * Speak aloud. `language`, when it is not a common one, is the language
+   * spoken — refused `language-not-spoken` unless this speaker knows it.
+   */
+  say(text: string, target?: Stuff, language?: Language): SayResult;
   whisper(text: string, target?: Stuff): VocalResult;
   shout(text: string, target?: Stuff): VocalResult;
   /** Can this voice be heard now — breath to drive it, a medium to carry it? */
@@ -71,6 +83,9 @@ export const VOCAL_DB = {
 export type VocalResult =
   | { ok: true }
   | { ok: false; reason: 'no-breath' | 'no-air'; line: string };
+
+/** What `say` did: a voice's answer, or the language it does not speak. */
+export type SayResult = VocalResult | ActRefusal<'language-not-spoken', { language: string }>;
 
 export function VocalMixin<TBase extends MixinConstructor>(Base: TBase) {
   return class VocalMixin extends Base {
@@ -116,12 +131,19 @@ export function VocalMixin<TBase extends MixinConstructor>(Base: TBase) {
       return { ok: true };
     }
 
-    say(text: string, target?: Stuff): VocalResult {
-      return vocalEmit(this as unknown as Stuff, text, {
+    say(text: string, target?: Stuff, language?: Language): SayResult {
+      const self = this as unknown as Stuff;
+      // A common language is the speech everyone shares: plain `say`.
+      const spoken = language === undefined || language.common ? undefined : language;
+      if (spoken !== undefined && !(MixinApi.isLinguist(self) && self.knowsLanguage(spoken))) {
+        return { ok: false, reason: 'language-not-spoken', facts: { language: spoken.inWords() } };
+      }
+      return vocalEmit(self, text, {
         topic: 'speech.vocal',
         verb: 'say',
         acousticDb: VOCAL_DB.say,
         target,
+        language: spoken,
       });
     }
 
@@ -150,6 +172,8 @@ interface VocalEmitOptions {
   verb: 'say' | 'whisper' | 'shout';
   acousticDb: number;
   target?: Stuff;
+  /** The language spoken — never a common one (that is plain speech). */
+  language?: Language;
 }
 
 /**
@@ -190,17 +214,28 @@ function vocalEmit(
   const verbThird = opts.verb === 'say' ? 'says' : `${opts.verb}s`;
 
   const target = opts.target;
+  const language = opts.language;
+  // ` in the hold tongue` — after the address, before the words.
+  const tongue = language ? ` in ${language.inWords()}` : '';
   let selfBody: Mml;
   let peersBody: Mml;
   let targetBody: Mml | undefined;
+  // What a listener who does not know the language hears instead.
+  let peersUnheard: Mml | undefined;
+  let targetUnheard: Mml | undefined;
   if (target) {
     const targetName = Mml.actor(target);
-    selfBody = Mml.compose`You ${verbSelf} to ${targetName}, ${speechFragment}`;
-    peersBody = Mml.compose`${Mml.actor(speaker)} ${verbThird} to ${targetName}, ${speechFragment}`;
-    targetBody = Mml.compose`${Mml.actor(speaker)} ${verbThird} to you, ${speechFragment}`;
+    selfBody = Mml.compose`You ${verbSelf} to ${targetName}${tongue}, ${speechFragment}`;
+    peersBody = Mml.compose`${Mml.actor(speaker)} ${verbThird} to ${targetName}${tongue}, ${speechFragment}`;
+    targetBody = Mml.compose`${Mml.actor(speaker)} ${verbThird} to you${tongue}, ${speechFragment}`;
+    if (language) {
+      peersUnheard = Mml.compose`${Mml.actor(speaker)} ${verbThird} something to ${targetName}${tongue}.`;
+      targetUnheard = Mml.compose`${Mml.actor(speaker)} ${verbThird} something to you${tongue}.`;
+    }
   } else {
-    selfBody = Mml.compose`You ${verbSelf}, ${speechFragment}`;
-    peersBody = Mml.compose`${Mml.actor(speaker)} ${verbThird}, ${speechFragment}`;
+    selfBody = Mml.compose`You ${verbSelf}${tongue}, ${speechFragment}`;
+    peersBody = Mml.compose`${Mml.actor(speaker)} ${verbThird}${tongue}, ${speechFragment}`;
+    if (language) peersUnheard = Mml.compose`${Mml.actor(speaker)} ${verbThird} something${tongue}.`;
   }
 
   const scene = MessageApi.scene(speaker)
@@ -216,6 +251,13 @@ function vocalEmit(
 
   if (target && targetBody) {
     scene.toTarget(target, targetBody);
+  }
+
+  // ⭐ In a language, each listener hears the words or the unheard line
+  // (D4). A set phrase is known by sound to everyone: words for all.
+  if (language) {
+    if (language.isSetPhrase(text)) scene.inLanguage(language);
+    else scene.inLanguage(language, { target: targetUnheard, peers: peersUnheard, contents: peersUnheard });
   }
 
   if (MixinApi.isContainable(speaker)) {

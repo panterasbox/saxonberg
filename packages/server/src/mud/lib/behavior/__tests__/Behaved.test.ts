@@ -387,6 +387,62 @@ describe('witness dispatch (emote) — the room carries emotes', () => {
   });
 });
 
+describe('witness dispatch (speech) — a line in a language the NPC does not know (culture-language D4)', () => {
+  // The NPC's frame carries the unheard line and NO `payload.text`; the
+  // `speech` witness recovers its subject from the act registry, never the
+  // words, so it still fires.
+  it('fires a speech-triggered brain with the speaker as subject, on a frame with no text', async () => {
+    const { VocalMixin } = await import('../../message/Vocal');
+    const { LinguistMixin } = await import('../../culture/Linguist');
+    const { CommandGiverMixin } = await import('../../command/CommandGiver');
+    const { NamedMixin } = await import('../../description/Named');
+    const { CultureApi } = await import('../../../api/culture');
+    const { withRootContext } = await import('../../security/__tests__/test-setup');
+    const { PerceptionApi } = await import('../../../api/perception');
+    // The bare test NPC has no body to hear with; once another test stands
+    // the modality roster up, a `hearing` frame would be dropped before the
+    // witness. This NPC hears — the question here is the missing words.
+    vi.spyOn(PerceptionApi, 'canPerceive').mockReturnValue(true);
+    const HOLD = '/culture/ninefold-hold/languages/hold-tongue';
+    const hold = CultureApi.languages().remember(
+      HOLD,
+      CultureApi.languages().parse({ name: 'the hold tongue', handle: 'hold' }, HOLD),
+    );
+    class Speaker extends VocalMixin(
+      LinguistMixin(CommandGiverMixin(SensorMixin(ContainableMixin(NamedMixin(Idea))))),
+    ) {}
+
+    const room = makeStuff(() => new TestRoom());
+    const npc = makeStuff(() => new TestNPC()) as unknown as NPC;
+    ContainmentApi.move(npc as never, room as never);
+    npc.behaviors = [{ brain: PROBE, trigger: 'speech' }];
+    await npc.onCreate();
+    const heard: MessageFrame[] = [];
+    const deliver = npc.onMessage.bind(npc);
+    vi.spyOn(npc, 'onMessage').mockImplementation((f: MessageFrame) => {
+      heard.push(f);
+      deliver(f);
+    });
+
+    const tolla = makeStuff(() => new Speaker());
+    tolla.setName('Tolla');
+    ContainmentApi.move(tolla as never, room as never);
+    await withRootContext(tolla, 'learn', () => tolla.addLanguage(HOLD));
+
+    vi.spyOn(ExecutionContextApi, 'getCurrentCommandContext').mockReturnValue({
+      commandId: 'cmd-say-1',
+    } as never);
+    tolla.say('Dakkir ul brund.', undefined, hold);
+
+    expect(heard).toHaveLength(1);
+    expect((heard[0]!.payload as { text?: string }).text).toBeUndefined();
+    await vi.waitFor(() => {
+      const hit = fires().find((f) => f.source === 'witness');
+      expect(hit?.subject).toBe((tolla as unknown as { stuffId: string }).stuffId);
+    });
+  });
+});
+
 describe('⭐ converse — the NPC opens its own conversation (call-security pass D10)', () => {
   it("the brain's open runs AS THE NPC, though the player's `talk` asked", async () => {
     const npc = makeStuff(() => new TestNPC()) as unknown as NPC;

@@ -16,6 +16,7 @@
 import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
 import { Language } from '../../../lib/culture/Language';
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
+import { GrammarApi, type NameAnswer } from '../../../api/grammar';
 
 export default class LanguageCatalogue extends DocumentCatalogue<Language> {
   /** A reference catalogue everyone reads (the commons). */
@@ -33,5 +34,26 @@ export default class LanguageCatalogue extends DocumentCatalogue<Language> {
       );
     }
     return language;
+  }
+
+  /**
+   * Every language, as a person is offered them: the common ones first,
+   * then by name.
+   */
+  public async roster(): Promise<Language[]> {
+    return (await this.all()).sort((a, b) => Number(b.common) - Number(a.common) || a.name.localeCompare(b.name));
+  }
+
+  /**
+   * ⭐ The language a player's word names (`say --in hold`) — by its
+   * handle, through the one naming rule. Each entry's title is how the
+   * roster offers it (*the hold tongue (hold)*), so a word no language
+   * answers to comes back with the roster in order.
+   */
+  public async languageNamed(text: string): Promise<NameAnswer<Language>> {
+    return GrammarApi.nameAmong(
+      text,
+      (await this.roster()).map((l) => ({ value: l, keywords: [l.handle], title: `${l.inWords()} (${l.handle})` })),
+    );
   }
 }

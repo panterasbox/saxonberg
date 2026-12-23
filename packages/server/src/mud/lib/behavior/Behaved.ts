@@ -1002,8 +1002,8 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
         state: wiring.state,
         perceived,
         trigger: { source, raw: wiring.spec.trigger },
-        say: (text, target) => {
-          if (MixinApi.isVocal(host)) host.say(text, target);
+        say: (text, target, language) => {
+          if (MixinApi.isVocal(host)) host.say(text, target, language);
         },
         emote: async (verb, target) => {
           if (!MixinApi.isSoul(host)) return;

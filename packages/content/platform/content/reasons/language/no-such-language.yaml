@@ -1,0 +1,7 @@
+# `say --in <word>` where no language answers to the word: never a silent
+# fall to plain speech — the roster of languages, each by its short name.
+facts:
+  word: text
+  roster: text
+says: "There's no language called \"{{ word }}\". Languages: {{ roster }}."
+topic: shell.error

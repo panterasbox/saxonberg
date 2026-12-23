@@ -27,6 +27,7 @@
 
 import type { AbortReason } from '@saxonberg/types';
 import type { Stuff } from '../stuff/Stuff';
+import type { Language } from '../culture/Language';
 import type { EngagementSlot } from '../activity/Engaged';
 import type { Urgency } from './Urgency';
 import type { TaskKind } from './Urgency';
@@ -124,8 +125,12 @@ export interface BrainContext {
   // brains stay free of mixin-narrowing boilerplate and the contract
   // keeps "the actor is the receiver, never an argument"). Each is a
   // safe no-op when the host lacks the relevant mixin.
-  /** Speak as the host (no-op if the host isn't Vocal). */
-  say(text: string, target?: Stuff): void;
+  /**
+   * Speak as the host (no-op if the host isn't Vocal). `language` speaks in
+   * a language the host knows (`Vocal.say`'s third argument); one it does
+   * not know says nothing.
+   */
+  say(text: string, target?: Stuff, language?: Language): void;
   /** Resolve a catalog emote by verb and perform it (no-op if not Soul / unknown verb). */
   emote(verb: string, target?: Stuff): Promise<void>;
   /** Perform a free-form emote (no-op if the host isn't Soul). */

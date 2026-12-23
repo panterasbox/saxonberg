@@ -26,6 +26,7 @@ import { MessageApi } from '../../api/message';
 import { PerceptionApi } from '../../api/perception';
 import { AudienceGather } from '../perception/AudienceGather';
 import { Sound } from '../perception/Sound';
+import type { Language } from '../culture/Language';
 
 /**
  * What a producer passes to `.toSelf` / `.toTarget` / `.toPeers` /
@@ -66,6 +67,8 @@ export class Scene {
   #sharedTags: string[] = [];
   #sharedPayload: unknown = undefined;
   #frames: AudienceFrame[] = [];
+  #language: Language | null = null;
+  #unheard: Partial<Record<AudienceFrame['recipientKind'], Body>> = {};
 
   /** @internal — only `MessageApi.scene` may call. */
   constructor(actor: Stuff, sentinel: symbol) {
@@ -110,6 +113,26 @@ export class Scene {
    */
   meta(partial: Partial<MessageFrame['meta']>): this {
     Object.assign(this.#extraMeta, partial);
+    return this;
+  }
+
+  /**
+   * ⭐ **This scene is in a language** (culture-language D4): the listener
+   * decides. Each recipient whose audience has an `unheard` body is asked
+   * whether they follow `language` (`Linguist.knowsLanguage` — an animal
+   * is no Linguist and follows none): one who does gets the words; anyone
+   * else gets the unheard body, and the payload's `text` (where speech
+   * carries its words) is removed. ⚠ The words never ride a frame to
+   * someone who cannot follow them — not even for a filter to drop later.
+   *
+   * An audience with no unheard body hears the words (the speaker's own
+   * line; a set phrase passes none at all). `meta.language` — the
+   * language's path — rides every frame, words or not.
+   */
+  inLanguage(language: Language, unheard: Partial<Record<AudienceFrame['recipientKind'], Body>> = {}): this {
+    this.#language = language;
+    this.#unheard = { ...unheard };
+    this.#extraMeta.language = language.path;
     return this;
   }
 
@@ -328,12 +351,16 @@ export class Scene {
         if (causingCommandId !== undefined) meta.causingCommandId = causingCommandId;
         if (this.#modality !== null) meta.modality = this.#modality;
         Object.assign(meta, this.#extraMeta);
+        // ⭐ In a language, the listener decides (D4): the words, or the
+        // unheard body and a payload with no words in it.
+        const unheard = this.#unheardFor(af.recipientKind, recipient);
+        const shown = unheard ?? af.body;
         // ⭐ A body is one synchronous READ under the send's hold: an NPC's
         // `look` over a full room re-walked the light graph per object, and a
         // long clock advance stopped the world answering for minutes (the
         // ceramics drives, runs 29–30; the silk walk's counter, again).
         const body: MessageFrame['body'] =
-          af.body instanceof Mml ? af.body.toString(recipient) : af.body;
+          shown instanceof Mml ? shown.toString(recipient) : shown;
         const frame: MessageFrame = {
           id: SecurityApi.uuid(),
           topic: this.#topic!,
@@ -341,7 +368,7 @@ export class Scene {
           body,
           meta,
         };
-        if (payload !== undefined) frame.payload = payload;
+        if (payload !== undefined) frame.payload = unheard === null ? payload : withoutWords(payload);
         return frame;
       };
 
@@ -420,6 +447,20 @@ export class Scene {
     }
   }
 
+  /**
+   * The unheard body `recipient` gets in place of the words — `null` when
+   * they hear the words: the scene is in no language, the audience has no
+   * unheard body, or the recipient knows the language.
+   */
+  #unheardFor(kind: AudienceFrame['recipientKind'], recipient: Stuff & Sensor): Body | null {
+    const language = this.#language;
+    if (language === null) return null;
+    const unheard = this.#unheard[kind];
+    if (unheard === undefined) return null;
+    if (MixinApi.isLinguist(recipient) && recipient.knowsLanguage(language)) return null;
+    return unheard;
+  }
+
   #assertNoDuplicate(kind: AudienceFrame['recipientKind']): void {
     if (this.#frames.some((f) => f.recipientKind === kind)) {
       throw new Error(
@@ -428,6 +469,16 @@ export class Scene {
       );
     }
   }
+}
+
+/**
+ * A payload with its words taken out — speech carries them in `text`
+ * (culture-language D4). Any other payload is passed on as it is.
+ */
+function withoutWords(payload: unknown): unknown {
+  if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) return payload;
+  const { text: _words, ...rest } = payload as Record<string, unknown>;
+  return rest;
 }
 
 function capitalize(s: string): string {
