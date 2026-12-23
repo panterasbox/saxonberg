@@ -33,11 +33,18 @@ const Card = styled.div`
   background: ${tokens.color.surfaceSunken};
 `;
 
+/*
+ * ⭐ The header WRAPS (owner, cms /finalize): when the path and the buttons
+ * do not fit one line, the buttons take the next, so the path reads whole
+ * and the read only chip is never under a button. Only a path wider than
+ * the whole card is cut short.
+ */
 const Header = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: ${tokens.space.md};
+  gap: ${tokens.space.sm} ${tokens.space.md};
   padding: ${tokens.space.sm} ${tokens.space.md};
   border-bottom: 1px solid ${tokens.color.borderMuted};
   background: ${tokens.color.surface};
@@ -64,6 +71,7 @@ const Where = styled.span`
   align-items: center;
   gap: ${tokens.space.xs};
   min-width: 0;
+  max-width: 100%;
   font-family: ${tokens.font.mono};
   font-size: ${tokens.font.small};
   color: ${tokens.color.fgMuted};
@@ -92,6 +100,7 @@ const Actions = styled.div`
   align-items: center;
   gap: ${tokens.space.md};
   flex: none;
+  margin-left: auto;
 `;
 
 const Notice = styled.span`

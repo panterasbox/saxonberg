@@ -62,18 +62,25 @@ async function headerReadsWhole(page: Page, chip: boolean): Promise<void> {
     const path = where.querySelector('[data-testid="cms-editor-path"]') as HTMLElement | null;
     const readOnly = where.querySelector('[data-testid="cms-read-only"]') as HTMLElement | null;
     const actions = where.nextElementSibling as HTMLElement | null;
-    const right = (el: HTMLElement | null): number => el?.getBoundingClientRect().right ?? Infinity;
+    // Two boxes overlap when they share area — the buttons may sit on the
+    // next line, and then nothing is under them.
+    const overlap = (a: HTMLElement, b: HTMLElement | null): boolean => {
+      if (b === null) return false;
+      const r = a.getBoundingClientRect();
+      const q = b.getBoundingClientRect();
+      return r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1;
+    };
     return {
       path: path?.textContent ?? '',
       pathClipped: path === null || path.scrollWidth > path.clientWidth + 1,
       chip: readOnly !== null,
       chipClipped:
-        readOnly !== null &&
-        (readOnly.scrollWidth > readOnly.clientWidth + 1 ||
-          right(readOnly) > (actions?.getBoundingClientRect().left ?? Infinity) + 1),
+        readOnly !== null && (readOnly.scrollWidth > readOnly.clientWidth + 1 || overlap(readOnly, actions)),
+      pathUnderButtons: path !== null && overlap(path, actions),
     };
   });
   expect(fit.pathClipped, `the path header "${fit.path}" reads whole`).toBe(false);
+  expect(fit.pathUnderButtons, 'the path is clear of the buttons').toBe(false);
   expect(fit.chip, 'the read only chip').toBe(chip);
   expect(fit.chipClipped, 'the read only chip is clear of the buttons').toBe(false);
 }
