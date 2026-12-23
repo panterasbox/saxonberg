@@ -211,7 +211,7 @@ no ledger row; their reuse is argued here against requirements § *What already 
 | N4 | `Toilet` | `S/platform/thing/Toilet.ts` | genuinely new class (searched `platform/thing`: no bowl on a drain) |
 | N5 | `SuppliedMixin` | `S/lib/supply/Supplied.ts` | a pure move out of `WaterFixture` |
 | N6 | `Basin` | `S/platform/thing/Basin.ts` = `SoilableMixin(WaterFixture)` | genuinely new, thin: the sheet's `wash basin` needs a soilable basin |
-| N7 | `Booth` + `Vacating` protocol | `S/platform/thing/Booth.ts`, `S/lib/boundary/Vacating.ts` | ledger *the stall* (**generalize**): the tpa chassis and its show-out, moved to the kernel |
+| N7 | `Booth` ~~+ `Vacating` protocol~~ | `S/platform/thing/Booth.ts`, ~~`S/lib/boundary/Vacating.ts`~~ | ledger *the stall* (**generalize**): the tpa chassis, moved to the kernel; ~~and its show-out~~ — the show-out stays the TPA booth's own, private (D140) |
 | N8 | `Stall` | `C/generic-objects/src/thing/Stall.ts` = `LockableMixin(Booth)` | pattern 3; the TPA booth stays on `Booth`, unlocked (surface decision 16) |
 | N9 | `DropInDoor`, `DropInWarren`, `DropInRoom` | `C/generic-objects/src/{idea,place}/` | pattern 4 on shipped `DeferredDestinationExit`, `CirculationWarren`, `ZoneMintingMixin` |
 | N10 | `Amenity` vocabulary + `AmenityAnswer` value | `S/lib/place/Amenity.ts` | pattern 5, genuinely new (searched `lib/place`, `lib/zone`: no per-need place answer) |
@@ -243,7 +243,7 @@ No new Api, no logic singleton, no new collection, no new folder under `lib/`, n
 | N13 | n/a | as N3 | n/a | the working |
 | N14 | its route and stock are config | acts through each object's own method | not `restocks` (one room, a stock sheet) and not `patrols` (no work) | a brain |
 
-P17: no new event or broadcast. The drop calls the body's own container (`Vacating.vacate`). The three beats enter
+P17: no new event or broadcast. ~~The drop calls the body's own container (`Vacating.vacate`).~~ (D140: a drop does nothing special.) The three beats enter
 by `NarrativeApi.occurred`, which is not a broadcast: it hands the occurrence to the matcher, and the matcher writes
 only to the people the occurrence names. Each is raised by the one object whose state holds both people (D17).
 
@@ -289,7 +289,7 @@ only to the people the occurrence names. Each is raised by the one object whose 
 | `HeldGoodsMixin` (the `Locker`) | `canRemoveContainable` refuses anyone but the held good's owner, with the reason `not-yours` | the lost-and-found box lets only its owner take a thing |
 | `KeptAnimal` | authored `housetrained` | Pilot |
 | `NPC` | `Discomfort` gains `'relief'`; `answerFor('relief')` | ledger *an NPC's restroom task* |
-| `Avatar.onLinkdead` | one call: `container.vacate(this)` when the container is `Vacating` | a dropped occupant walks out |
+| ~~`Avatar.onLinkdead`~~ | ~~one call: `container.vacate(this)` when the container is `Vacating`~~ | ~~a dropped occupant walks out~~ — deleted, D140; master's shape |
 | `NarrativeLogic.fire` / `tell` | the Extra guard covers regard (as holder and as subject) and the telling as well as trait, for every trope | "an Extra never is" (surface decision 26) |
 | `PerceptionApi` | `witnessesOf(actor)`: the harm ledger's own read (`AccountabilityLogic.witnessesOf`, `:28-51`), moved so the four seats and the ledger share one. Same gate as the Api's other reads; `AccountabilityLogic` calls it | who saw |
 
@@ -297,8 +297,9 @@ only to the people the occurrence names. Each is raised by the one object whose 
 
 - `WasteSink`: `serves(premises)`, `sinkState(): SupplyState | null`, `takeWaste(load)`. Three implementers, asked by
   `Toilet.flush()`.
-- `Vacating`: `vacate(occupant): Promise<void>`. Implemented by `Booth` (so `Stall` and `TpaBooth`) and
-  `DropInRoom`; asked by `Avatar.onLinkdead` and by `TpaBooth`'s own arrival timers (its `showOut` becomes this).
+- ~~`Vacating`: `vacate(occupant): Promise<void>`. Implemented by `Booth` (so `Stall` and `TpaBooth`) and
+  `DropInRoom`; asked by `Avatar.onLinkdead` and by `TpaBooth`'s own arrival timers (its `showOut` becomes this).~~
+  Deleted (D140): the owner called it an antipattern dressed as a pattern.
 
 Predicates follow the `WaterSupply` precedent in `SupplyState.ts`; no `?.()` on an unnamed member (P4).
 
@@ -334,7 +335,7 @@ None new. No collection, no schema doc, no `gen:schema` run.
 
 ### Retired
 
-- The tpa chassis, its `OCCUPIED` literal and its private `showOut` (moved to `Booth.vacate`).
+- The tpa chassis and its `OCCUPIED` literal. ~~…and its private `showOut` (moved to `Booth.vacate`)~~ — it stays `TpaBooth`'s, private (D140).
 - `WaterFixture`'s private premises and supply resolution (moved to `SuppliedMixin` and `Location.premisesPath()`).
 - The toilet test and its line in "ZERO new classes"; `docs/subsystems/metabolism.md:430-437`,
   `furnishing.md:308` and `:373`, the header of `toilet.yaml`.
@@ -459,7 +460,7 @@ Drive touch: steps 19-23, 46, 48.
 | `Location` / zone `fieldMeta` | `SpatialZone.authoredFields.test.ts` | steps 3, 22, 27, 29 |
 | `HeldGoodsMixin`'s removal veto | every `Locker`: the storeroom locker (`LettingWarren.boxGoods`), cloakroom racks (`rack check` / `rack reclaim`), the `Rack` rows in retail. A plain `get` of another's checked good is refused where it may have been allowed; the wave reads `HeldGoods` first and, if a plain `get` is already refused, only the wording changes | step 13 |
 | `AccountabilityLogic.witnessesOf` → `PerceptionApi.witnessesOf` | the harm ledger's `record` (`AccountabilityLogic.ts:207`); its tests | step 23 |
-| `Avatar.onLinkdead` | `leaveShifts`, `parked`, the drop grace | step 32 |
+| ~~`Avatar.onLinkdead`~~ | ~~`leaveShifts`, `parked`, the drop grace~~ | ~~step 32~~ — retired, D140; master's shape |
 | `NPC.Discomfort`; position `keeps`; `parLines` | `NPC.ts:86-88,451,502,522,824`; `Position.ts`; `stockSheetFor` | steps 13, 35 |
 
 P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes how every producer's dwell accrues.
@@ -543,15 +544,15 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
 - **D12 — Booth and stall.** `Booth` = `FixtureMixin(SealableMixin(ExitableVessel))`, row-bearing; `canEnter` refuses
   a second agent with the reason row the row names; self and peer words from `doorWords`. `TpaBooth` =
   `SingletonMixin(Booth)`. `Stall` = `LockableMixin(Booth)` with an inside latch; `out` from a latched stall
-  unlatches and words the row's line. `Booth.vacate(occupant)` is tpa's show-out, moved: traverse `out`, else the
-  shipped teleport fallback. `Avatar.onLinkdead` calls it before its `parked` return.
+  unlatches and words the row's line. ~~`Booth.vacate(occupant)` is tpa's show-out, moved: traverse `out`, else the
+  shipped teleport fallback. `Avatar.onLinkdead` calls it before its `parked` return.~~ Superseded by D140.
 - **D13 — The door and the drop-in.** Kind row `/stuff/idea/exits/restroom-door` (`class:
   /generic-objects/idea/DropInDoor`, `amenity: restroom`, `keywords: [restroom, door]`, `warren:
   /stuff/idea/drop-in/restroom`). An authored destination makes it an ordinary exit (staged); none mints:
   `(await StuffApi.singleton(warren)).admit(key)`, `key` from the source's premises path and the exit's direction.
   `DropInWarren` = `SingletonMixin(ZoneMintingMixin(CirculationWarren))`: `standUpHolding` wakes the copy zone and
   clones the one room; `wireHubExit` binds `out` to the door's source; the room answers the host's `premisesPath()`
-  and implements `Vacating`; `canTraverse` refuses while a present occupant is inside; the last occupant's exit
+  ~~and implements `Vacating`~~ (D140); `canTraverse` refuses while a present occupant is inside; the last occupant's exit
   runs `sleepHolding` → `destroyCopy`, so the next entrant gets a clean clone. `applyExits` accepts an entry with no
   `destination` when its kind's class is a `DeferredDestinationExit`.
 - **D14 — The amenity answer.** `amenities: { restroom: none | { elsewhere: "<words>" } }` on a place row or a zone
@@ -839,7 +840,7 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   with soap in reach adds ", with soap" to the shipped line*, requirements § the surface and § the commons) wins over the
   transcript's paraphrased example: the shipped bare-wash line gains *, with soap*, its words otherwise unchanged. Soap in
   reach for a bare `wash` lands with W8's soap dishes. Flagged for the owner at the MR as a wording the owner has not seen.
-- **D57 — `showOut`, not `vacate` (build W4).** Every vessel already answers `vacate(slot, candidate)` (`Slotted`,
+- ~~**D57 — `showOut`, not `vacate` (build W4).**~~ **Superseded by D140.** Every vessel already answers `vacate(slot, candidate)` (`Slotted`,
   a seat's), so one object cannot carry the plan's `Vacating.vacate`. The protocol keeps its name (`VacatingMixin`,
   `MixinApi.isVacating`, `Mixins.Vacating`); its one method is `showOut(occupant)` — the TPA booth's own word for the
   same act, now the kernel's. `Avatar.onLinkdead` asks it before the `parked` return, on both the drop and the
@@ -864,7 +865,7 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   is `/generic-objects/reasons/occupied-stall`. `canEnter` returns the `EntryVeto` refusal and the crossing words it.
   A `Booth` row naming none throws at the second entry (an authoring error, never a silent admit). `use-stall` is
   the platform row `relief-use-stall`, chosen when the place holds a `Booth` with a `Toilet` in it.
-- **D62 — a drop in a TPA booth is a show-out (build W4).** `TpaBooth.showOut` overrides the kernel's to keep its
+- ~~**D62 — a drop in a TPA booth is a show-out (build W4).**~~ **Superseded by D140** (a drop does nothing special, as on master). `TpaBooth.showOut` overrides the kernel's to keep its
   arrival waits and `shownOutWords`, so a dropped occupant leaves in the booth's show-out words (*The console in the
   TPA booth chimes twice, and X steps out.*) — the TPA booth's existing line for a show-out, now also said on a drop.
 - **D63 — `out` is a default alias (build W4).** The transcript's bare `> out` answered *I don't understand 'out'*: a
@@ -918,7 +919,7 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   the room's `out`, whose `messageIn` is *X comes out of the restroom.*). Occupancy counts any body (`isAgent`), not
   only a player's. ⭐ `DropInRoom` is NOT a `WarrenMember`: a body captured in a warren member is landed through the
   warren's HOST, and a drop-in has none — so it keeps its door and warren as runtime refs (`standBehind`). A drop and a
-  sign-out walk the occupant out first (D57); only a crash with somebody inside captures the room, which restores to
+  sign-out walk the occupant out first (D57 — superseded, D140: a dropped body stays in the room); only a crash with somebody inside captures the room, which restores to
   the realm's default start (the shipped backstop). One-at-a-time is the room's `canEnter` (the `Booth` shape), its
   row's `occupiedReason`; its two self lines are the row's `enteredWords` / `leftWords`.
 - **D70 — `excretionPlanFor` is async (build W5).** The place's answer walks zones (`ZoneApi.getEnclosingZone`),
@@ -1311,6 +1312,17 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   }` on the café and the Sump's bar room; a zone refuses `via` (it has no ways); `amenityAnswer` resolves it live
   (`getExit`, built) and answers the same `door`. `lint:restrooms` reads the declaration (a `via` naming none of the
   row's entries answers nothing); its count holds at 144.
+- **D140 — Vacating deleted; a drop is nothing special (owner, review).** The owner (2026-12-23): Vacating *"feels
+  like a hack but it's the worst kind of hack because its dressed up as a real pattern we should follow and it's
+  totally not, it's an antipattern if anything … in real life whoever manages the premises unlocks the door and either
+  uses force or calls the authorities."* Deleted: `lib/boundary/Vacating.ts`, `Mixins.Vacating`,
+  `MixinApi.isVacating`, the call in `Avatar.onLinkdead` (master's shape restored), the kernel `Booth`'s `showOut` /
+  `showOutCause` and its `Vacating` composition, `DropInRoom`'s `showOut` and composition, the stall's show-out test,
+  and drive step 32 (requirements surface decision 15 and its two surface lines retired in place). The TPA booth keeps
+  master's behavior exactly: its own clocks (`arrivalWaitS + showOutWaitS`) and `clearForArrival` see an occupant
+  out, through a PRIVATE `TpaBooth.showOut`; a drop there does nothing special (D62 reverted). A dropped body stays
+  where it stands, in a stall or a drop-in like anywhere else. The real pattern is written into bathroom-slate
+  § Occupied stalls (the house's key, the constabulary, the player's own setting). The drive is 48 steps.
 
 ## ⭐⭐ Host placement
 
@@ -1327,8 +1339,8 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
 | `keeps` | every position | any seat may keep places | one seat. Authored data beside `fulfills` |
 | `Basin` = `Soilable(WaterFixture)` | basin rows | a basin gets dirty | all basin rows; taps, pumps and the tub are untouched |
 | `Toilet` (`Soilable`, `Durable`, `Supplied`) | toilet rows | all | all |
-| `Booth` | stalls, the TPA booth | one occupant, shown out | all; the latch is `Stall`'s alone |
-| `Vacating` call | `Avatar.onLinkdead` | a drop empties an enclosure | only what a connection can mean; a body outside an enclosure does nothing |
+| `Booth` | stalls, the TPA booth | one occupant ~~, shown out~~ (D140) | all; the latch is `Stall`'s alone |
+| ~~`Vacating` call~~ | ~~`Avatar.onLinkdead`~~ | ~~a drop empties an enclosure~~ | deleted, D140 |
 | the shift's upkeep row | `EmploymentLogic` | a shift can be judged | only seats with `keeps` |
 | the owner-only veto | `HeldGoodsMixin` | a held good leaves only with its owner | every `Locker` and rack: all mean it (that is what holding for someone is). **F7** |
 | `'need'` wake | any sleeper that holds | persons | an animal goes when due |
@@ -1348,9 +1360,9 @@ No guard re-narrows a host: `producesWaste()` is the species capability read, th
   owner's request, 2026-12-21**. No new module category, folder or collection.
 - Module scope declares; no free helper; no new `eslint-disable`. Packs import the kernel by specifier only;
   generic-objects imports neither water nor arcana; nothing imports `morality-commons` (`lint:tropes`).
-- Verbs on objects: `body.excrete`, `toilet.flush`, `sink.takeWaste`, `location.amenityAnswer`, `booth.vacate`.
+- Verbs on objects: `body.excrete`, `toilet.flush`, `sink.takeWaste`, `location.amenityAnswer`. ~~`booth.vacate`~~ (D140).
 - **P3** every failure is a reason row, a recorded skip, or a typed throw checked first. `Hygiene.soilFrom`'s silent
-  no-op is not used for `here`. **P4** `WasteSink`, `Vacating`. **P5** above. **P7** sink, warren, supply, store
+  no-op is not used for `here`. **P4** `WasteSink` ~~, `Vacating`~~ (D140). **P5** above. **P7** sink, warren, supply, store
   load by `StuffApi.singleton` on authored paths; no boot entry (Stew acts while watched; the bar's Business is
   already booted). **P18 / P20** no value leaves a row. **P19** `Reclaimer` is one object (its state is its own),
   not the TPA's Business-plus-works split. **P21** `Elimination` is a mixin. **P22** no shim; the toilet and basin
@@ -1416,13 +1428,15 @@ Each ends green on `pnpm test:near`, the touched packs' vitest and `lint:family`
   paper, `look me` reads *Your hands are soiled, fouled.* (the world below); a bare `wash` without soap leaves a feces
   film (*not clean yet*), which is drive step 9's soap, W8's.
 - ✅ **W4 — the enclosure.** N7, N8, D12; tpa's chassis deleted; `Avatar.onLinkdead`'s call.
-  **Done** — D57–D65. Kernel `Booth` (`/platform/thing/Booth`, `Vacating(Fixture(Sealable(ExitableVessel)))`) +
-  the `Vacating` protocol; `TpaBooth` = `Singleton(Booth)` (behavior unchanged — its suite and a world ride: in, *Someone
+  **Done** — D57–D65. Kernel `Booth` (`/platform/thing/Booth`, ~~`Vacating(`~~`Fixture(Sealable(ExitableVessel))`~~)~~) +
+  ~~the `Vacating` protocol~~; `TpaBooth` = `Singleton(Booth)` (behavior unchanged — its suite and a world ride: in, *Someone
   is in the booth.*, out, a drop shown out); `Stall` = `Props(Lockable(Booth))` + the `stall` row; `use-stall` and the
   overheard flush wired in `excretionPlanFor`/`RelieveController`. Surprises: `vacate` was already `Slotted`'s
   (`showOut`, D57); bare `out` was never a verb (D63); a vessel's `props:` was inert and a volumed stall pitch dark
   (D64). World (reset DB, `WIRE_PORT=2019`, a temporary probe, deleted): every stall line of the transcript word for
   word, *The toilet flushes.* heard outside and *uses the toilet* not, a dropped latched occupant walked out.
+  ⚠ **Superseded in review (D140):** `Vacating` deleted, and with it the drop's show-out (D57, D62); the TPA
+  booth's show-out is its own clocks' again, private, as on master.
 - ✅ **W5 — the door, the drop-in, the answer, the gate.** N9, N10, N15, D13-D15; `applyExits`; the Terminus café,
   shop and public convenience.
   **Done** — D67–D74. `Amenity` (the closed word list, `Amenities` the validated record, `AmenityAnswer` the union),
@@ -1488,7 +1502,7 @@ Each ends green on `pnpm test:near`, the touched packs' vitest and `lint:family`
   `help relieve`), `docs/subsystems/sanitation.md` and the sanitation sections of ten others, the CLAUDE.md line, and
   the record run (§ Drive record). Surprise: the house's advance funds the gin, vodka and sugar a fresh rail orders
   first, so the restroom's par lines wait on the till — the soak's supplies span will say so (below, for the owner).
-- ✅ **W10 — the drive, the walk, the docs.** (W10a–c; the full `pnpm test` is the code-complete run, not a wave's.) `packages/wire/tests/sanitation.dirty.wire.test.ts` (49 steps),
+- ✅ **W10 — the drive, the walk, the docs.** (W10a–c; the full `pnpm test` is the code-complete run, not a wave's.) `packages/wire/tests/sanitation.dirty.wire.test.ts` (49 steps; 48 since D140 retired step 32),
   `sanitation.soak.dirty.wire.test.ts` (5 spans), `e2e/tests/sanitation-walk.spec.ts`, help for `relieve`, a new
   `docs/subsystems/sanitation.md` and the edits to the subsystem docs the build touched. Then the one full
   `pnpm test`.
@@ -1570,7 +1584,7 @@ two-room fixture (a month of flushes wearing a toilet is arithmetic here); the g
 | 19-23 | instant | two or three sessions; the dive bar is a fixture place with `norms: { upkeep: soiled }`; read chronicles and regard |
 | 24-29 | instant | the Terminus fixtures; read the conduit; `lint:restrooms` on a fixture row and the tree |
 | 30, 31 | short | a staged need then `sleep` and an advance; a session closed across a night |
-| 32 | instant | close a session inside a latched stall |
+| ~~32~~ | ~~instant~~ | ~~close a session inside a latched stall~~ — retired, D140 |
 | 33, 34 | instant | player verbs; `analyze water` downstream |
 | 35, 36 | short | `stage` Dave's and an animal's stocks; a second animal staged `housetrained` beside the first |
 | 37, 38 | instant | `testharness species`; `testharness setting body.relief.mode off` |
@@ -1633,7 +1647,7 @@ the drop-in, a refusal's backticked commands, a chronicle telling.
 - Other drop-ins and enclosures: rows → [bathroom-slate](../slates/world/bathroom-slate.md) § *The drop-in room*.
 - Walks and litter: `holdsIt()` and `housetrained` → [pets.md](../subsystems/pets.md)'s next build.
 - Stew's kitchen, charging and deliveries → [daves-bar-slate](../slates/world/daves-bar-slate.md).
-- The pause: `Vacating` is the attach point → [absent-body-slate](../slates/engine/absent-body-slate.md).
+- The pause → [absent-body-slate](../slates/engine/absent-body-slate.md). ~~`Vacating` is the attach point~~ (D140: deleted; what a dropped body does is the player's setting — bathroom-slate § Occupied stalls).
 - The watch-mode mark → client work.
 
 ## Critical files
@@ -1861,7 +1875,7 @@ light-sources, biome, biome-sky, envelope, locations, duck-typing, lib-statics, 
 wire-content, test-content, silent-catch, module-scope, mixin-names, imports, mixin-clusters — all green.
 
 **W10c — the record run, `sanitation.dirty.wire.test.ts` (2026-12-22 15:39–16:06, `reset:db`, `WIRE_BOOT=1
-WIRE_PORT=2019`, one fresh world, tip `6a6f48cc6d`): 49/49 ✓, 1467 s wall (tests 1314 s, the boot ~150 s).** No
+WIRE_PORT=2019`, one fresh world, tip `6a6f48cc6d`): 49/49 ✓, 1467 s wall (tests 1314 s, the boot ~150 s).** ⚠ Since D140 the drive is **48 steps** (step 32 retired, its number kept); the record below is the 49-step run. No
 step failed, so nothing was re-run. Steps 13 and 35 — W10b's watch (Dave slept instead of going after long on-shift
 jumps) — are green in the full run: Stew's round and Dave's errand both completed, so W10b's 35 red was the narrowed
 run's world (mind.dirty's two days of jumps before it), not a defect of Dave's duty or his sleep.

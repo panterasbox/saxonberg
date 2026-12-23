@@ -34,7 +34,6 @@ import type { Powered } from '../lib/supply/Powered';
 import type { WaterPowered } from '../lib/supply/WaterPowered';
 import type { PowerSource } from '../lib/supply/PowerSource';
 import type { WasteSink } from '../lib/supply/WasteSink';
-import type { Vacating } from '../lib/boundary/Vacating';
 import type { Supplied } from '../lib/supply/Supplied';
 import type { MeterKeeper } from '../lib/supply/MeterKeeper';
 import type { NameTaking } from '../lib/description/NameTaking';
@@ -2871,11 +2870,6 @@ export class MixinApi {
   /** Where a premises' waste goes — a sewer, a reclaimer, a midden (`WasteSinkMixin`, a protocol). */
   public static isWasteSink(obj: Stuff): obj is Stuff & WasteSink {
     return this.hasMixin(obj, Mixins.WasteSink);
-  }
-
-  /** Sees its occupant out — a booth, a stall, a drop-in room (`VacatingMixin`, a protocol). */
-  public static isVacating(obj: Stuff): obj is Stuff & Vacating {
-    return this.hasMixin(obj, Mixins.Vacating);
   }
 
   /** Draws on its premises' water supply (`SuppliedMixin`). */

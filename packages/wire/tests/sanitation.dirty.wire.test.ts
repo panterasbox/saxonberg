@@ -1,6 +1,7 @@
 /**
  * ⭐⭐ **Sanitation — the blocking drive** (sanitation requirements § The drive,
- * 49 blocking steps), against the real socket. One `it` per step, named
+ * 48 blocking steps — step 32 retired by the owner, 2026-12-23), against the
+ * real socket. One `it` per step, named
  * `step N [pace · tag] — …`, so the record counts steps.
  *
  * The body fills and says so; `relieve` empties it at a toilet in reach, into
@@ -221,15 +222,6 @@ async function heard(s: Session, ms = 1_500): Promise<string> {
   const t = squash(await s.listen(ms, { sinceDrain: true }));
   note(`${s.handle} heard → ${t.replace(/\n/g, ' ⏎ ')}`);
   return t;
-}
-
-/** Listen until `re` has been heard (or `ms` passes); everything heard. */
-async function until(s: Session, re: RegExp, ms = 20_000): Promise<string> {
-  let all = '';
-  const end = Date.now() + ms;
-  while (Date.now() < end && !re.test(all)) all += `\n${squash(await s.listen(1_000, { sinceDrain: true }))}`;
-  note(`${s.handle} until ${re} → ${all.trim().replace(/\n/g, ' ⏎ ')}`);
-  return all;
 }
 
 /** Lines `text` holds exactly (one line, whole). */
@@ -1115,24 +1107,6 @@ suite('sanitation — the blocking drive', () => {
     bo = await at(bo.handle, RESTROOM);
     pat = await at(pat.handle, RESTROOM);
     for (const s of [ana, bo, pat]) await nourish(s);
-  });
-
-  it('step 32 [instant · staged] — a dropped connection in a locked stall walks out; the stall is free', async () => {
-    const uma = await fresh('uma', RESTROOM);
-    expectLine((await say(uma, 'go stall')).text, LINES.intoStall);
-    expectLine((await say(uma, 'lock stall')).text, LINES.lockStall);
-    await bo.drainProse();
-    uma.drop();
-    const seen = await until(bo, /steps out of a stall\./, 15_000);
-    expect(seen).toMatch(new RegExp(`${uma.handle} steps out of a stall\\.`, 'i'));
-    // Free: with the other two taken, Bo walks into the one Uma was bolted in.
-    const c1 = await fresh('c1', RESTROOM);
-    const c2 = await fresh('c2', RESTROOM);
-    for (const c of [c1, c2]) expectLine((await say(c, 'go stall')).text, LINES.intoStall);
-    expectLine((await say(bo, 'go stall')).text, LINES.intoStall);
-    for (const c of [c1, c2, bo]) expectOk((await say(c, 'out')).r);
-    c1.close();
-    c2.close();
   });
 
   /** Wyn — a Terminus room with a toilet in it (33, 34). */

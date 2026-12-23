@@ -9,8 +9,9 @@
  *   - **it is its host's** — it answers its host's premises, so its basin
  *     draws on its host's supply and its toilet drains where its host
  *     drains (`premisesPath`);
- *   - **it sees its occupant out** (`Vacating`) — a dropped connection is
- *     walked out by `out`, never left holding the room;
+ *   - **a dropped body stays put** — a dropped connection is nothing
+ *     special in here (sanitation D140): an occupied restroom is the
+ *     premises' to deal with (bathroom-slate § Occupied stalls);
  *   - **its warren hears who comes and goes** — the last body out puts it to
  *     sleep, and it keeps nothing;
  *   - **its words are the row's** — the one line the occupant reads going
@@ -26,29 +27,21 @@
 
 import Room from "@saxonberg/server/mud/platform/place/Room";
 import Location from "@saxonberg/server/mud/lib/place/Location";
-import { VacatingMixin } from "@saxonberg/server/mud/lib/boundary/Vacating";
 import { Refusal } from "@saxonberg/server/mud/lib/errors";
 import type Exit from "@saxonberg/server/mud/lib/boundary/Exit";
 import type { EntryVeto } from "@saxonberg/server/mud/lib/boundary/Exitable";
-import type { Vacating } from "@saxonberg/server/mud/lib/boundary/Vacating";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import type { Container } from "@saxonberg/server/mud/lib/spatial/Container";
 import type { Containable } from "@saxonberg/server/mud/lib/spatial/Containable";
 import type { Mobile } from "@saxonberg/server/mud/lib/spatial/Mobile";
-import type { MixinConstructor, FieldMeta } from "@saxonberg/server/mud/lib/mixin";
-import { LocomotionApi } from "@saxonberg/server/mud/api/locomotion";
+import type { FieldMeta } from "@saxonberg/server/mud/lib/mixin";
 import { MessageApi } from "@saxonberg/server/mud/api/message";
 import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import { Mml } from "@saxonberg/server/mud/api/mml";
 import type DropInDoor from "../idea/DropInDoor";
 import type DropInWarren from "../idea/DropInWarren";
 
-/** The cast restores the instance type the mixin factory loses (the `Coach` precedent). */
-const DropInRoomBase = VacatingMixin(Room as unknown as MixinConstructor<Stuff>) as unknown as new (
-  ...args: unknown[]
-) => Room & Vacating;
-
-export default class DropInRoom extends DropInRoomBase {
+export default class DropInRoom extends Room {
   /** The reason row that words *somebody is in here* — the row's. */
   public occupiedReason: string | null = null;
 
@@ -145,23 +138,6 @@ export default class DropInRoom extends DropInRoomBase {
     if (!thing.isAgent()) return;
     const warren = this._warren;
     if (warren !== null && !warren.isDestroyed()) warren.notifyPopulationChange(this as unknown as Stuff & Container);
-  }
-
-  /**
-   * ⭐ See `occupant` out by their own feet (the `Vacating` protocol): the
-   * way `out`, which says the host's words. A way that refuses them
-   * (asleep, seated) cannot keep the room: the gate puts them back in the
-   * host place.
-   */
-  public override async showOut(occupant: Stuff): Promise<void> {
-    if (!MixinApi.isContainable(occupant) || occupant.getContainer() !== (this as unknown as Stuff)) return;
-    const out = this.getExit("out");
-    if (MixinApi.isMobile(occupant) && out) {
-      const went = await LocomotionApi.traverseWithDefault(occupant, out);
-      if (went.ok) return;
-    }
-    const host = this.hostPlace();
-    if (host !== null && MixinApi.isMobile(occupant)) occupant.teleport(host);
   }
 
   private tell(mover: Stuff, words: string | null): void {

@@ -894,8 +894,10 @@ occupant is a player — and things carried in are not bodies.
 
 - **One at a time.** `canEnter` — the walker's gate only, the kernel
   `Booth`'s — refuses *Someone is in the booth.* (the pack's reason row)
-  while a body is inside. A dropped connection inside is shown out
-  (`Avatar.onLinkdead` → the `Vacating` protocol's `showOut`, sanitation W4).
+  while a body is inside. A dropped connection inside is nothing special:
+  the body stays where it stands, and only the booth's own waits (if it
+  arrived by the gate) or an inbound ride's `clearForArrival` see it out
+  (sanitation D140 — the drop's show-out was deleted in review).
 - **An arrival is never refused.** The ride clears the destination's booth
   first (`clearForArrival`, the occupant shown out) and then marks the
   arrival (`noteArrival`).
@@ -903,9 +905,10 @@ occupant is a player — and things carried in are not bodies.
   `arrivalWaitS` (the ask — *The console chimes twice: please step out.*,
   the occupant's one line) and `showOutWaitS` after it (shown out). Both
   are cancelled when the arrival leaves, and with the booth.
-- **Showing out is a crossing, then the gate.** The occupant leaves by the
-  way out (the street reads `shownOutWords`); a body the way refuses
-  (asleep, seated) is put out by a teleport in the same words. The one
+- **Showing out is a crossing, then the gate** (`TpaBooth`'s own,
+  private). The occupant leaves by the way out (the street reads
+  `shownOutWords`); a body the way refuses (asleep, seated) is put out by a
+  teleport in the same words. The one
   shown out reads no line about it — the street's look says it (W9).
 
 ### The jump's words

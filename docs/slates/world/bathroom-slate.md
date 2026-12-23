@@ -120,6 +120,31 @@ in its own zone with no direction (`out` is the only way back), one occupant at 
 the first (the sanitation build). ⭐ **The pattern repeats** — a changing room, a supply closet — each archetype its own
 decision.
 
+## ⭐⭐ Occupied stalls — the premises deal with it (2026-12-23) **[DECIDED — the owner]**
+
+The sanitation build shipped a `Vacating` protocol: a dropped connection inside a stall or a drop-in walked its body
+out. The owner deleted it in review (MR !918, plan D140): *"feels like a hack but it's the worst kind of hack because its
+dressed up as a real pattern we should follow and it's totally not, it's an antipattern if anything … in real life
+whoever manages the premises unlocks the door and either uses force or calls the authorities."*
+
+A dropped body stays where it stands — in a stall or a drop-in as anywhere else. An occupied stall is a problem for
+people, not for code:
+
+- **(a) The house's key opens its own stalls.** A premises keyholder — the staff — can unlock a stall's latch from
+  outside. Keys and locks already ship ([boundary.md § Locks & keys](../../subsystems/boundary.md)); what is left is the
+  stall latch honoring the house's key (today it opens only from the inside face, sanitation D58).
+- **(b) Removing a person is the constabulary's** — `mod eject`
+  ([moderation.md](../../subsystems/moderation.md)), a seat acting under law with its record and its reversal rate;
+  never code moving a body.
+- **(c) A player may choose what their body does on a drop** — stay, step out, go home. That is the long-term answer,
+  and it is a player setting, not a place's rule (→ [absent-body-slate](../engine/absent-body-slate.md)).
+
+Lenses that decided it: **3b participation** — the premises keeper is a role, and the economy has a keeper-shaped
+hole a rule would have filled; **7 governance** — the keeper acts on their own premises, and removing a person is an
+office with a named criterion and an appeal; **2 creative expression** — the player chooses what their own body does.
+⭐ The same three answers serve a **connected camper**: someone awake in a stall all night is unlocked by the house or
+ejected by the constabulary, and no drop-only rule could ever have reached them.
+
 ## The LOD ladder [DECIDED]
 
 | Rung | What ships | Where |

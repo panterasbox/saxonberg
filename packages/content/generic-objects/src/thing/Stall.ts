@@ -1,7 +1,8 @@
 /**
  * Stall — ⭐ **a one-person enclosure with a latch** (sanitation N8, D12;
- * requirements pattern 3): the kernel `Booth` — one at a time, shut, it sees
- * a dropped occupant out — and a bolt you throw from inside.
+ * requirements pattern 3): the kernel `Booth` — one at a time, shut — and a
+ * bolt you throw from inside. A dropped occupant stays put (sanitation D140):
+ * an occupied stall is the premises' to deal with.
  *
  * The latch is the shipped lock (`LockableMixin`), so `lock stall` and
  * `unlock stall` are the shipped verbs. What makes it a LATCH, not a lock:

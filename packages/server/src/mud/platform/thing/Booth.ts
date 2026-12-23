@@ -16,17 +16,17 @@
  *     shut booth is still walked into and out of (traverse reads the exit,
  *     not the seal), and it hides who is inside; the place outside hears
  *     what the booth lets out ({@link Booth.overheard}) and nothing else;
- *   - **it sees its occupant out** — {@link Booth.showOut} (the `Vacating`
- *     protocol) walks a body out by the booth's own way `out`, and only a
- *     way that refuses them (asleep, seated) falls back to the gate. A
- *     dropped connection asks it (`Avatar.onLinkdead`), so a booth never
- *     holds a frozen body; the TPA booth's show-out is the same call;
+ *   - **a dropped body stays put** — a dropped connection is nothing
+ *     special in here (sanitation D140, the owner): an occupied stall is
+ *     the premises' to deal with — the house's key, or the constabulary
+ *     (bathroom-slate § Occupied stalls). The TPA booth's show-out is its
+ *     own clock's, private to it;
  *   - **its words are the row's** — the street's from `doorWords` (who steps
  *     in, who steps out), and the one line the occupant reads stepping in,
  *     `enteredWords`, when the row states one (a stall does; the TPA booth,
  *     whose rider reads no line saying they moved, does not).
  *
- * `Vacating(Fixture(Sealable(ExitableVessel)))`, `fixedInPlace`: placed by
+ * `Fixture(Sealable(ExitableVessel))`, `fixedInPlace`: placed by
  * its place's `props:` or seated by `seatIn`, fixed (a vessel's on-move
  * weather reset never fires).
  */
@@ -35,7 +35,6 @@ import ExitableVessel from '../../lib/boundary/ExitableVessel';
 import type Exit from '../../lib/boundary/Exit';
 import { SealableMixin } from '../../lib/spatial/Sealable';
 import { FixtureMixin } from '../../lib/stuff/Fixture';
-import { VacatingMixin } from '../../lib/boundary/Vacating';
 import { Refusal } from '../../lib/errors';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { MixinConstructor, FieldMeta } from '../../lib/mixin';
@@ -45,10 +44,6 @@ import type { Mobile } from '../../lib/spatial/Mobile';
 import type { Sealable } from '../../lib/spatial/Sealable';
 import type { Exitable, EntryVeto } from '../../lib/boundary/Exitable';
 import type { Fixture } from '../../lib/stuff/Fixture';
-import type { Vacating } from '../../lib/boundary/Vacating';
-import type { MoveWords } from '../../lib/locomotion/Move';
-import { LocomotionApi } from '../../api/locomotion';
-import { ContainmentApi } from '../../api/containment';
 import { MessageApi } from '../../api/message';
 import { MixinApi } from '../../api/mixin';
 import { Mml } from '../../api/mml';
@@ -68,14 +63,13 @@ type BoothBaseShape = ExitableVessel &
   Container &
   Containable &
   Exitable &
-  Fixture &
-  Vacating & {
+  Fixture & {
     // `Atmospheric`'s witness, which every vessel composes: a subclass chains it.
     onContainableRemoved(thing: Stuff & Containable, to?: Stuff | null): void;
   };
 
-const BoothBase = VacatingMixin(
-  FixtureMixin(SealableMixin(ExitableVessel) as unknown as MixinConstructor<Stuff & Containable>),
+const BoothBase = FixtureMixin(
+  SealableMixin(ExitableVessel) as unknown as MixinConstructor<Stuff & Containable>,
 ) as unknown as new (...args: unknown[]) => BoothBaseShape;
 
 export default class Booth extends BoothBase {
@@ -185,40 +179,6 @@ export default class Booth extends BoothBase {
   public overheard(body: Mml): void {
     if (this.getContainer() === null) return;
     MessageApi.scene(this).topic('act.deed').toPeers(body).send();
-  }
-
-  /**
-   * ⭐ See `occupant` out by their own feet (the `Vacating` protocol; the
-   * TPA booth's show-out, moved): the booth's way `out`, which says the
-   * street's words. A way that refuses them (asleep, seated) cannot keep
-   * the booth: the gate puts them out, in {@link showOutCause}'s words.
-   */
-  public override async showOut(occupant: Stuff): Promise<void> {
-    if (!MixinApi.isContainable(occupant) || occupant.getContainer() !== (this as unknown as Stuff)) return;
-    const out = this.getExit('out');
-    const place = this.getContainer();
-    if (!MixinApi.isMobile(occupant)) {
-      // Not a body: a thing with no feet is set down where the booth stands.
-      if (place) ContainmentApi.move(occupant, place);
-      return;
-    }
-    if (out) {
-      const went = await LocomotionApi.traverseWithDefault(occupant, out);
-      if (went.ok) return;
-    }
-    if (place) {
-      const cause = this.showOutCause();
-      occupant.teleport(place, cause !== null ? { cause } : {});
-    }
-  }
-
-  /**
-   * @hook The words the place reads when the gate puts an occupant out
-   * (the way refused them), or `null` for the derived line. The TPA booth
-   * states its own.
-   */
-  protected showOutCause(): MoveWords | null {
-    return null;
   }
 
   /** A line of the row's words, or null for none; anything else is an authoring error. */

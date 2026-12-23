@@ -878,9 +878,6 @@ export const Mixins = {
   // ⭐ Where a premises' waste goes — a sewer, a reclaimer, a midden
   // (sanitation N3, a protocol).
   WasteSink: 'WasteSinkMixin',
-  // ⭐ A place that sees its occupant out — a booth, a stall, a drop-in
-  // room (sanitation N7, a protocol): a dropped body never holds one.
-  Vacating: 'VacatingMixin',
   // ⭐ Draws on its premises' water supply — a tap, a toilet's cistern
   // (sanitation N5).
   Supplied: 'SuppliedMixin',

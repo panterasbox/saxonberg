@@ -1,8 +1,8 @@
 # A stall — the restroom's one-person enclosure (sanitation N8, D12;
 # requirements pattern 3): you `go stall` into it, `lock stall` from inside,
 # and `out` draws the latch. It holds one: a second body is told it is
-# occupied, and a dropped occupant is walked out, so it never holds a frozen
-# body (`Stall` on the kernel `Booth`).
+# occupied (`Stall` on the kernel `Booth`). A dropped occupant stays put: an
+# occupied stall is the premises' to deal with (sanitation D140).
 #
 # The restroom outside reads who steps in and out, and the flush — never
 # what happens inside. Its toilet and its paper holder (a roll in it) are its

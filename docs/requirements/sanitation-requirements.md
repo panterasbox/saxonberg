@@ -117,7 +117,7 @@ The reuse ledger is in the sanitation-and-pollution slate (*Reuse ledger for the
 - **Litter boxes, walks and housetraining** → the pets build. Pilot (a lambret, cast in no room yet) is declared
   housetrained until then: his business happens off stage.
 - **The watch-mode body mark** → client work. The `BODY` shelf row carries the need in this build.
-- **A pause mechanic** → absent-body-slate. This build handles a dropped occupant (below).
+- **A pause mechanic** → absent-body-slate. A dropped occupant stays where it is (below).
 - **Other content on the general patterns** — a shared kitchen, a fitting room, a voting booth, other venue norms (dress,
   noise, smoking) → each a later decision, as rows on this build's substrate.
 - **Mocking the Accident** (a player asserting a slight on purpose) → the emote-instrumentation work (go-live #8, with
@@ -511,12 +511,13 @@ The {{ organism }} that laid {{ sick }} low came from {{ carrier }}'s hands.    
 - **Supplies** — from the bar's stock, on the bar's books, bought on Market Street.
 - **Repair** — wants the plumbing skill; a plumber is paid by whoever hires them.
 - **Who may use a toilet** — anyone who can reach it; house rules and law govern.
-- **A stall or a drop-in** holds one. **A dropped occupant walks out** (traverses `out`), so it never holds a stall.
+- **A stall or a drop-in** holds one. ~~**A dropped occupant walks out** (traverses `out`), so it never holds a stall.~~
+  (retired by the owner 2026-12-23: a dropped body stays where it is; the premises deal with an occupied stall — bathroom-slate § Occupied stalls)
 
 ### What happens on its own
 
 - **The bladder and bowel fill** as you digest, for every embodied body in time. Logged out: a night's worth at most.
-  Dropped: frozen, and walked out of any stall or drop-in.
+  Dropped: frozen. ~~…and walked out of any stall or drop-in.~~ (retired by the owner 2026-12-23: a dropped body stays where it is; the premises deal with an occupied stall — bathroom-slate § Occupied stalls)
 - **The urge speaks** as its band deepens, and **wakes a sleeper** at *need to go now*: the first need that wakes one.
 - **A pressing need slows equanimity's recovery**: a new mind feed, `relief`. It is a drag from *need to go* (0.9) and
   more at *need to go now* (0.75), never a spend. The limit's soiling feeds the shipped `filth`.
@@ -611,8 +612,8 @@ The `BODY` shelf row gains *restroom* when the need is at least *could use a res
     *Lens 3a.*
 14. **The reclaimer reclaims**: water back to the cistern, solids unmade, priced by arcane science. Unmaking everything
     would cost about 1,200 τ a visit against a ~300 τ reserve. *Lens 1, 6.*
-15. **A dropped occupant walks out of the stall.** No body is moved by fiat; a stall never holds a frozen body.
-    *Lens 3a.*
+15. ~~**A dropped occupant walks out of the stall.** No body is moved by fiat; a stall never holds a frozen body.
+    *Lens 3a.*~~ (retired by the owner 2026-12-23: a dropped body stays where it is; the premises deal with an occupied stall — bathroom-slate § Occupied stalls)
 16. **The stall is a lockable enclosure on a shared base; the TPA booth stays unlocked on the same base.** *Lens 2.*
 17. **Pilot is housetrained** until the pets build gives him walks. *Lens 3a.*
 18. **Seven tropes, not ten.** Mocking the Accident, Customers Only and the Stall Hog need beats this build does not
@@ -729,7 +730,8 @@ fine).
 30. `short` `player` — Asleep with a rising need: *You wake. You need to go now.*
 31. `short` `player` — A long night's logout: *You could use a restroom.* on the first beat, no more than a night's
     worth.
-32. `instant` `staged` — Drop an occupant's connection inside a locked stall: they walk out; the stall is free.
+32. ~~`instant` `staged` — Drop an occupant's connection inside a locked stall: they walk out; the stall is free.~~
+    (retired by the owner 2026-12-23: a dropped body stays where it is; the premises deal with an occupied stall — bathroom-slate § Occupied stalls)
 33. `instant` `player` — A chamber pot: `relieve in pot`; `pour pot into toilet` flushes it.
 34. `instant` `player` — A Terminus home's toilet: `relieve` flushes; the outfall's load rose downstream.
 35. `short` `staged` — Dave on stage with a rising need: *Dave steps away.* … *Dave comes back.*, having washed (the

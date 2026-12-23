@@ -1,8 +1,8 @@
 /**
  * The stall (sanitation N8, D12) — the kernel `Booth` with a latch: one at a
  * time, the restroom reads who steps in and out, the occupant reads the row's
- * two lines, the latch is thrown from inside and drawn by the last body out,
- * and a stall sees a dropped occupant out by its own way (`Vacating`).
+ * two lines, and the latch is thrown from inside and drawn by the last body
+ * out.
  */
 
 import "@saxonberg/server/test-bootstrap";
@@ -182,23 +182,6 @@ describe("the stall (sanitation W4)", () => {
     mara.received = [];
     await LocomotionApi.traverseWithDefault(mara as never, w.stall.getExit("out")!);
     expect(heard(mara)).not.toContain("unlock");
-  });
-
-  it("⭐ a stall sees its occupant out (`Vacating`): a dropped body walks out, the latch drawn", async () => {
-    const w = await seed();
-    const mara = body("Mara", w.restroom);
-    const dana = body("Dana", w.restroom);
-    expect(MixinApi.isVacating(w.stall)).toBe(true);
-    await LocomotionApi.traverseWithDefault(mara as never, w.stall.getEntryExit()!);
-    await as(mara, () => w.stall.lock(mara));
-    dana.received = [];
-    await w.stall.showOut(mara);
-    expect(mara.getContainer()).toBe(w.restroom);
-    expect(w.stall.isLocked()).toBe(false);
-    expect(heard(dana)).toContain("steps out of a");
-    // Not inside: a no-op.
-    await w.stall.showOut(mara);
-    expect(mara.getContainer()).toBe(w.restroom);
   });
 
   it("⭐ `go stall` with several: a taken stall shows you to a free one of its kind; all taken, its own door (W8)", async () => {

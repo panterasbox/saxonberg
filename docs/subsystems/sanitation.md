@@ -142,16 +142,20 @@ title claim, read by `ParcelApi.wasteOf` (the twin of `waterOf` /
 ## The enclosure
 
 - **`Booth`** (`platform/thing/Booth.ts`, kernel) — a one-person
-  enclosure: `Vacating(Fixture(Sealable(ExitableVessel)))`. `canEnter`
+  enclosure: `Fixture(Sealable(ExitableVessel))`. `canEnter`
   refuses a second agent; a shut booth is the room's for light and smell,
   never for sound (the flush is overheard, *uses the toilet* is not).
   `go stall` takes a free one. `TpaBooth` is `Singleton(Booth)`.
 - **`Stall`** (generic-objects, `content/generic-objects/src/thing/Stall.ts`)
   = `Props(Lockable(Booth))`: an inside latch; `out` from a latched stall
   unlatches. There is no `wash` inside (no water).
-- **`Vacating`** (`lib/boundary/Vacating.ts`) — `vacate(occupant)`: a dropped
-  connection inside walks out (`Avatar.onLinkdead`), so a stall or a drop-in
-  is never held by nobody.
+- **A dropped body stays put.** A dropped connection is nothing special in a
+  stall or a drop-in: the body stays where it stands, as anywhere else (the
+  owner, 2026-12-23 — a `Vacating` protocol that walked it out was deleted in
+  review as an antipattern dressed as a pattern). An occupied stall is the
+  premises' to deal with — the house's key, the constabulary (`mod eject`),
+  and in time the player's own setting for what their body does on a drop:
+  [bathroom-slate § Occupied stalls](../slates/world/bathroom-slate.md).
 
 ## The drop-in door
 
@@ -274,7 +278,7 @@ veto is the Locker's (`HeldGoodsMixin.canRemoveContainable`, reason
 `lint:restrooms` (above). Tests: `Elimination.test`, `Toilet.test`,
 `Booth.test`, the drop-in's, `Amenity`/`Norm`, `Beat.test` (v3), the trope
 rows', `tidies`, `Metabolic.construct.test`. Drives:
-`packages/wire/tests/sanitation.dirty.wire.test.ts` (49 blocking steps),
+`packages/wire/tests/sanitation.dirty.wire.test.ts` (48 blocking steps; step 32 retired),
 `sanitation.soak.dirty.wire.test.ts` (six spans, the soak lane's),
 `e2e/tests/sanitation-walk.spec.ts`.
 

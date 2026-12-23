@@ -30,11 +30,13 @@
  * stands free and still has a plate.
  *
  * `Singleton(Booth)`: the kernel's one-person enclosure
- * (`/platform/thing/Booth` — one at a time, shut, fixed, sees its occupant
- * out; sanitation N7 moved the chassis there, and a stall is the same
- * enclosure with a latch). This class adds the network's part: the clocks,
- * the ask, the chime, an arrival's priority and the way out's words while
- * an arrival is inside. Placed by `seatIn` — stood up where it sits by the
+ * (`/platform/thing/Booth` — one at a time, shut, fixed; sanitation N7
+ * moved the chassis there, and a stall is the same enclosure with a
+ * latch). This class adds the network's part: the clocks and the
+ * show-out they end in, the ask, the chime, an arrival's priority and the
+ * way out's words while an arrival is inside. ⚠ A dropped connection is
+ * nothing special here: the body stays where it stands, and if it came
+ * by the gate the booth's own clocks still see it out (sanitation D140). Placed by `seatIn` — stood up where it sits by the
  * console it encloses (no `onCreate` of its own; `TpaTerminal.onCreate`
  * seats it) or by its place's `props:`. Its folding door is a seal, not a
  * lock: it does not lock (sanitation surface decision 16).
@@ -45,12 +47,13 @@ import type { VesselExitWords } from "@saxonberg/server/mud/lib/boundary/Exitabl
 import { SingletonMixin } from "@saxonberg/server/mud/lib/stuff/Singleton";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import type { MixinConstructor, FieldMeta } from "@saxonberg/server/mud/lib/mixin";
-import type { MoveWords } from "@saxonberg/server/mud/lib/locomotion/Move";
 import type Exit from "@saxonberg/server/mud/lib/boundary/Exit";
 import type { Mobile } from "@saxonberg/server/mud/lib/spatial/Mobile";
 import type { Containable } from "@saxonberg/server/mud/lib/spatial/Containable";
 import type { ClockHandle } from "@saxonberg/server/mud/api/worldclock";
 import { WorldClockApi } from "@saxonberg/server/mud/api/worldclock";
+import { LocomotionApi } from "@saxonberg/server/mud/api/locomotion";
+import { ContainmentApi } from "@saxonberg/server/mud/api/containment";
 import { MessageApi } from "@saxonberg/server/mud/api/message";
 import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import { Mml } from "@saxonberg/server/mud/api/mml";
@@ -162,32 +165,37 @@ export default class TpaBooth extends TpaBoothBase {
   }
 
   /**
-   * ⭐ Show `occupant` out (the kernel booth's `showOut`): the street reads
-   * the row's `shownOutWords` (the cause) on the way out, the occupant reads
-   * the street — nothing tells them they moved (W9). A way that refuses them
-   * (asleep, seated) cannot keep the booth: the gate puts them out, in the
-   * same words.
+   * Show `occupant` out by their own feet: the street reads the row's
+   * `shownOutWords` (the cause), the occupant reads the street — nothing
+   * tells them they moved (W9). A way that refuses them (asleep, seated)
+   * cannot keep the booth: the gate puts them out, a jump in the cause's
+   * words. The booth's own clocks and an inbound ride ask it; nothing else
+   * does (a dropped connection leaves its body where it stands).
    */
-  public override async showOut(occupant: Stuff): Promise<void> {
-    const inside = MixinApi.isContainable(occupant) && occupant.getContainer() === (this as unknown as Stuff);
-    if (!inside) {
+  private async showOut(occupant: Stuff): Promise<void> {
+    if (!MixinApi.isContainable(occupant) || occupant.getContainer() !== (this as unknown as Stuff)) {
       if (occupant === this.arrival) this.forgetArrival();
       return;
     }
     this.forgetArrival();
-    this.showingOut = occupant;
-    this.restateExits();
-    try {
-      await super.showOut(occupant);
-    } finally {
-      this.showingOut = null;
-      this.restateExits();
+    const out = this.getExit("out");
+    const place = this.getContainer();
+    if (!MixinApi.isMobile(occupant)) {
+      if (place) ContainmentApi.move(occupant, place);
+      return;
     }
-  }
-
-  /** The gate's words for a show-out the way refused — the cause's, the row's. */
-  protected override showOutCause(): MoveWords | null {
-    return this.shownOutWords !== null ? { in: this.shownOutWords } : null;
+    if (out) {
+      this.showingOut = occupant;
+      this.restateExits();
+      try {
+        const went = await LocomotionApi.traverseWithDefault(occupant, out);
+        if (went.ok) return;
+      } finally {
+        this.showingOut = null;
+        this.restateExits();
+      }
+    }
+    if (place) occupant.teleport(place, this.shownOutWords !== null ? { cause: { in: this.shownOutWords } } : {});
   }
 
   /** The ask (G2): the occupant's one line, a warning before the show-out. */
