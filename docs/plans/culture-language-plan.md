@@ -458,6 +458,23 @@ W4 (the sleeper already tolerates it). Drive 9; build-1's speech conversion is r
 `lint:cultures` gains an ethos arm (W1): one pole per axis; at most three points, `fiercely: true` counting two; an
 empty ethos passes; no cross-culture check. Requirements ruling 29.
 
+## Ruling after plan (owner, 2026-12-23): a folder per culture
+
+Culture-slate ruling 30 replaces the by-kind layout (`/culture/cultures/…`, `/culture/languages/…`, `/culture/scripts/…`,
+`/culture/name-banks/…`) with **one folder per culture**: `/culture/ninefold-hold/` holds the culture row, its language,
+its script and its bank, each in its kind's own folder inside (`/culture/ninefold-hold/languages/hold-tongue`, …), so
+`lint:folders`' one-family rule still holds; `/culture/eternal-city/` likewise. Every path below that reads
+`/culture/<kind>/<name>` is read as `/culture/<culture>/<kind>/<name>`.
+
+⚠ **This changes the pack installer (a shared mechanism).** Today a shipped document sits at
+`<pack root>/<kind dir>/<rel>`: kind dirs are recognized only at a pack's content root, and every other
+`content/**/*.yaml` is a template row. W1 teaches the installer to recognize a declared kind dir **at any depth**
+(`content/ninefold-hold/languages/hold-tongue.yaml` → `/culture/ninefold-hold/languages/hold-tongue`). Census
+(2026-12-23): 46 declared kind dirs, **no folder below any pack's content root shares one's name**, so no shipped row
+changes meaning; W1 adds a `lint:folders` arm (or `lint:content-refs` arm) refusing a template folder named like a kind
+dir, so it stays that way. The plan's consumer census gains the installer's readers (every pack install; the drive's
+world boot covers them).
+
 ## Plan-level decisions
 
 - **D1 — Culture, language and script are document kinds; a holiday is an entry on its culture's row.** None has

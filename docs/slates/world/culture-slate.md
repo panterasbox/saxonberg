@@ -676,3 +676,11 @@ not rule it out is not yet ruled.
     4. **Nothing is conserved across cultures.** No world total, and no rule that cultures must differ.
     5. **It is the toolkit's rule, not the world's**: local cultures follow it too. If the ethos ever gains mechanical
        weight (suggested defaults), the budget is revisited then.
+30. **A folder is a pen; every relationship is a field** (the owner: *"yes, a folder per culture"*). Under `/culture`
+    each canonical culture has one folder holding everything that is its own: the culture row, its language, its
+    script, its name bank (`/culture/ninefold-hold/…`). A local culture does the same inside its own content
+    (`/world/<town>/culture/<people>/…`). A folder's position means only who may edit it — it never shadows the
+    locality tree and never means kinship. The map link is the `homeland:` field; kinship is `relations:` (a graph:
+    *blended from* has two parents); a language or script shared with another culture lives with the culture it came
+    from and is cited. The trade tongue is the platform's. Why one folder: the Minister may give a deputy one culture,
+    which is then a single title over one extent.

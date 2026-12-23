@@ -554,6 +554,10 @@ leather apron and hold boots). The other four keep a plain work outfit each and 
     three points at most, a fierce pole counting two; zero allowed; nothing conserved across cultures; the toolkit's
     rule for every culture. Validation refuses a row that breaks them, naming it.
 
+30. **A folder per culture** ([culture-slate](../slates/world/culture-slate.md) ruling 30): everything that is one
+    culture's own sits in its folder under `/culture`; a folder means only who may edit; homeland and kinship are
+    fields.
+
 ## Cross-references
 
 - [culture-slate](../slates/world/culture-slate.md) — the model, the toolkit, the claims, Ninefold, rulings 1–21
