@@ -606,3 +606,10 @@ Tolla's culture, modeled in full. Order of work:
 17. **First Cut is 1 Ingot.** The hold keeps no sky calendar; its new year is the anniversary of the oldest hall's
     first stone, which falls in the city's month of Ingot.
 18. **The Minister of Culture's seat is vacant at alpha**; the PM holds its pen until someone is seated.
+19. **Routines are not in this build.** The bar slate's § 6, § 9, § 10 and § 11 (the house noticing help, the bar's
+    practice, Tolla's routine, Dave on call) go to the routines build ([npc-behavior-slate](../engine/npc-behavior-slate.md)
+    § Routines). The new bartenders work with today's shipped behavior. Tolla's First Cut lamp is in.
+20. **Jory, Ambrose, Wren and Bev get minimal profiles for now**: their species seed and a few traits each, full
+    profiles later.
+21. **Only Tolla and Bev record an upbringing.** Jory, Ambrose and Wren's chronicles carry none until Gullwater, the
+    Fellmarch and Harrowdown are built; their dossiers say where they grew up.
