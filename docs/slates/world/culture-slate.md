@@ -1,5 +1,7 @@
 # Culture slate: how people were raised, apart from what body they have
 
+> **Maturity:** designed · 2026-12-23 (model, toolkit, claims and Ninefold decided; the surface and four cultures' content open)
+
 > **Status: IN DESIGN (2026-12-17)**, with the owner, topic by topic.
 > **Left:**
 > - **languages**, designed first ([language-slate](../engine/language-slate.md));
@@ -560,3 +562,16 @@ Tolla's culture, modeled in full. Order of work:
 4. ✅ **History** — decided 2026-12-21 (below).
 5. ✅ **Beyond the bar** — decided 2026-12-21 (below).
 6. ✅ **The wiki page** — written 2026-12-21.
+
+## Rulings at requirements (2026-12-23) **[the owner]**
+
+1. **Every alpha player is raised in the Eternal City.** A player has no upbringing choice at alpha: names from
+   everywhere, native in the trade tongue only. The other cultures are NPC upbringings until beta.
+2. **Tolla speaks the hold tongue in her own words only.** Her greetings, oaths, toasts and mutterings are in the hold
+   tongue; everything a customer needs (prices, orders, refusals) is in the trade tongue, so nobody is stranded. A
+   carved board in tally script hangs at the bar.
+3. **The Ministry of Culture is built in this build**: its office and organization rows, title over the canonical
+   cultures and `/expression`, and the soul committee as its deputy (Offices Act S.12).
+4. **How a person learns a language is central and is designed in conversation**, not picked from a menu (the owner:
+   *"this is like central to the design I can't just pick from a multiple choice"*). See
+   [language-slate](../engine/language-slate.md) § Learning.

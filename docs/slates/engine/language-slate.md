@@ -1,5 +1,7 @@
 # Language (working slate)
 
+> **Maturity:** designed · 2026-12-23 (the 12-17 redesign and the hold tongue decided; the layers below them are the August design, superseded where they disagree)
+
 > **Status: PARTIAL** — the written half shipped 2026-08 as `MarkedMixin`
 > + `read` + `markScript` (no owning subsystem doc)
 > **Left:** the `Language` Idea + catalogue (today `MARK_SCRIPTS` is a
