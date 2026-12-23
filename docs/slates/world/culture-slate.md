@@ -636,3 +636,27 @@ must account for: reuse, generalize, or say why genuinely new.
 | the roster and cover | `Business` positions, `rosterSlots`, `coveredBy: proprietor` (`Position.ts`, `NPC.ts`) | change the cover rule's meaning to *an absent rostered holder* |
 | a talk tree by regard | Mara's tree-dialogue (`mara.yaml`) | reuse for Tolla and the short trees |
 | an NPC's idle lines | `idles`/`random-chatter` behaviors | reuse for Tolla's mutters |
+22. **A culture's conditions use the world's own vocabulary** (the owner, after the strategy-games survey: *"yes to 1
+    and 2"*). Every scarce, abundant or above claim names one of the settlement model's nineteen needs, a material, a
+    biome or an anthrome — never a free word — so a culture can be checked against its homeland now and derived from
+    it later. Validation refuses a condition outside that vocabulary.
+23. **An upbringing names a place as well as a culture**: the locality a person was raised in. Ninefold Hold's homeland
+    is a locality on the map with nothing built in it (a bounty); the city's is the Eternal City.
+24. **A place's prevailing culture stays authored** at alpha. Nothing derives it from the people who live there; if that
+    is ever built, the rule that guards it (a census of where a people lives is what the Nazi test exists for) is
+    written first.
+
+### The strategy layer, for the record (2026-12-23)
+
+The owner: *"sometimes I fantasize about taking the topology of an MMO like this one and building a 4x metagame on top
+of it, where fights are resolved with real combat but there's also a metalayer on everything and that's where broad
+ideas like cultures can live on the 'map'."* The survey (CK3, EU4, Victoria 3, Stellaris, Civilization VII,
+Humankind, Old World, Dwarf Fortress; EVE Online, Ashes of Creation's nodes, realm-versus-realm) found that our
+topology already is a Paradox map: locality = province, biome and anthrome = terrain, parcel title and its body =
+owner, settlement type = development, the six networks = trade nodes, prevailing cultures = province culture, people =
+pops. What to keep from it: culture from conditions (Stellaris's drift, CK3's terrain traditions), divergence and
+blending (our relations), and cultures named by people, never by the engine (EVE): the engine may show that a group
+has lived under shared conditions; naming it a culture is a person's act. ⚠ Not borrowed: Victoria 3's citizenship
+laws. Whether a polity may treat people differently by culture is a constitution question (measurement.md's
+unamendable tier), to decide before a legislature tries it. Whether to design toward the strategy layer now or only
+not rule it out is not yet ruled.
