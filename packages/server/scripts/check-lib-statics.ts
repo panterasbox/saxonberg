@@ -34,9 +34,11 @@
  *   - **an author calls it** → it belongs on an **Api** (or is already
  *     reachable through one, in which case this static is plumbing);
  *   - **only `lib/` and `platform/idea/api/` call it** → it is not
- *     author surface at all, and the honest disposition is a class-level
- *     **`@internal`** — counted separately, excluded from the ceiling,
- *     invisible *because its author said so*.
+ *     author surface, and it still moves: a lookup to its family's
+ *     catalogue singleton (reached through the Api), a computation about
+ *     the world to a logic singleton. ⛔⛔ **Never a class-level
+ *     `@internal` to leave the count** — the owner ruled it out
+ *     (2026-11-10); this header recommended it until 2026-12-23.
  *
  * ⚠ **A ratchet rise wants a caller audit, not a doctrine quotation.**
  * Being type-level makes a static legitimate to EXIST; it does not make
@@ -188,11 +190,10 @@ const REPO_ROOT = join(MUD, '../../../..');
  * the invisibility this gate exists to stop — and citing the bucket that
  * collects the invisible ones as proof of visibility is circular.
  *
- * ⭐ **The honest disposition was already here and went unused:
- * class-level `@internal`** (see `statsOf`). It is counted separately,
- * excluded from the ceiling, and means *invisible because its author said
- * so*. So the five were re-examined by CALLER, which is the question that
- * settles it:
+ * ⚠ (History — the disposition below, class-level `@internal`, was
+ * later ruled out by the owner; it is recorded, not recommended.) The
+ * five were re-examined by CALLER, which is the question that settles
+ * it:
  *
  * | class | every caller | author surface? |
  * |---|---|---|
@@ -331,11 +332,9 @@ export function exportedClasses(
   const decl = /^(?:export\s+(?:default\s+)?)?(?:abstract\s+)?class\s+(\w+)/gm;
   for (const m of source.matchAll(decl)) {
     if (!m[0].startsWith('export') && !deferred.has(m[1]!)) continue;
-    // ⭐ A CLASS-level `@internal` is the honest disposition for a `lib/`
-    // helper whose every caller sits in one subsystem: the class is that
-    // subsystem's private collaborator, TypeDoc drops it whole, and the
-    // cohesion that made it a class in the first place survives — which
-    // folding its methods into a 5,000-line logic singleton would not.
+    // A CLASS-level `@internal` is detected so it can be reported
+    // separately. ⛔ It is not a way to leave the ceiling (owner,
+    // 2026-11-10): a static's home is a catalogue or logic singleton.
     const before = source.slice(0, m.index);
     const lastDoc = before.lastIndexOf('/**');
     const internal =
@@ -377,11 +376,10 @@ export function publicStaticsOf(body: string): string[] {
  * Split a class body's public statics into the ones that breach the
  * invariant and the ones that **declare** they do not.
  *
- * ⭐ `@internal` is the honest escape: TypeDoc drops it, so the member is
- * invisible *because its author said so*, not silently. That is not the
- * breach — the breach was invisibility nobody chose. But it is an escape
- * hatch, so the gate counts it separately and prints it: a rising
- * `declaredInternal` is a reviewable fact, not a hidden one.
+ * ⛔ `@internal` is NOT an escape (owner, 2026-11-10): the gate counts it
+ * separately and prints it so a rising `declaredInternal` is a reviewable
+ * fact, and tagging a static to drop it from the ceiling is the dodge
+ * the ratchet exists to stop.
  */
 export function statsOf(body: string): {
   surface: string[];
@@ -486,8 +484,12 @@ function main(): void {
         `    an author calls it   -> it belongs on an Api (or is already ` +
         `reachable through one, in which case this static is plumbing)\n` +
         `    only lib/ + platform/idea/api/ call it -> it is NOT author ` +
-        `surface: give the CLASS a @internal doc tag, which is counted ` +
-        `separately and excluded from this ceiling\n\n` +
+        `surface, and it still moves: a lookup to its family's catalogue ` +
+        `singleton, a computation about the world to a logic singleton\n\n` +
+        `  ⛔ Never meet this gate by tagging @internal, by turning the ` +
+        `static into an instance method, or by raising the ceiling ` +
+        `without the owner: a falling count is not the deliverable, the ` +
+        `reason is.\n\n` +
         `  ⛔ Do NOT justify it as "a type-level static, documented as a ` +
         `value-static". That bucket is the projection's CATCH-ALL ` +
         `(!isStaticApi && !isStuffMethod && mud/ && !sealed), so it ` +

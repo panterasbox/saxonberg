@@ -24,6 +24,16 @@
  * argument?* — `BankingApi.accountsOf` and `ContractApi.activeClaims`
  * both look unkeyed and are not), and the call side is mechanical.
  *
+ * ⭐⭐ **Meet the REASON, not the letter.** The owner is the object whose
+ * state changes when the answer changes — not whoever holds the table —
+ * and its narrow read must cost in proportion to the answer: name the
+ * event that keeps it current (a connection/presence event, a
+ * subscribe/unsubscribe, the write that changes the relation), or it is
+ * still a scan behind a new name. This header used to say "if the owner
+ * has no such read, ADD ONE", and the fix that followed was
+ * `PlayerApi.followersOf`, which walked every live avatar; the right one
+ * was a follower record written at follow and unfollow.
+ *
  * ⚠ **A ratchet at zero, not a census.** The offenders the world-scan
  * build found were fixed in the same build, so the ceiling starts where
  * it ends. `EXEMPT` ships empty; an entry needs a reason a reviewer
@@ -141,8 +151,11 @@ console.error(
   `\nAsk the owner the question instead of asking for the table:\n` +
     `  registry.recordFor(x)   not   registry.allRecords().find(…)\n` +
     `  catalogue.lanesAt(p)    not   catalogue.allLanes().filter(…)\n\n` +
-    `If the owner has no such read, ADD ONE — that is the fix, and it is\n` +
-    `where an index can later go without a caller moving. See\n` +
+    `The owner is the object whose state changes when the answer changes,\n` +
+    `not whoever holds the table. Its read must cost in proportion to the\n` +
+    `answer: name the event that keeps it current (a presence event, a\n` +
+    `subscribe/unsubscribe, the write that changes the relation), or it is\n` +
+    `still a scan behind a new name. See\n` +
     `docs/antipatterns.md § An Api May Not Hand Back Its Table.`,
 );
 process.exit(EXIT_ON_FINDINGS ? 1 : 0);
