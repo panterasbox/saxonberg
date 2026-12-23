@@ -1281,8 +1281,9 @@ are in [culture-slate](./slates/world/culture-slate.md).
   *Ambrose Ennick's.*
 - **Harrowdown** — lowland farm country; Hierarchical and Mundane, wary of the arcane; names a person for the season of
   their birth. *Wren Harrowtide's*, which is why a girl who felt the aether did not fit there.
-- **the Eternal City** *(alpha only, lore after it; never named in the game)* — the cosmopolitan default every alpha
-  player is raised in; its names come from everywhere. *Bev Castellane's.*
+- **Terminus** — the city's own culture, the cosmopolitan default every alpha player is raised in (*"Raised in
+  Terminus."*); its names come from everywhere. Its map is not yet built. *Bev Castellane's.* (*Eternal City* is only
+  the placeholder zone Market Street sits in until Terminus is built, and says nothing about Terminus.)
 - **An attuned culture** may exist: a community the returned built in the city after the dispossession, with the
   ancient attuned as its lore. It is a culture by shared conditions, not a bloodline (§ *The attuned*).
 
