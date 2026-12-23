@@ -36,6 +36,7 @@
  * | 23 | [staged] restart: everything reads back | drive 23 › `23` (an owned test world only — it reboots) |
  * | 24 | Govern opens a law's page and the docket; a bill's link + mention | W9b › `drive 24` · the Govern screen: the walk |
  * | 24a | the wiki renders unchanged | drive 24a › `24a` |
+ * | AF | the audit fix wave: records kept by their events — an offline follower is told, `@channel` files to an away member, a member list moves on sign-in and sign-out | audit fix wave › its three tests |
  *
  * Every step has a wire test or names the walk for its screen half; none
  * is undriven. The walk is `e2e/tests/forums-walk.spec.ts`.
@@ -1291,6 +1292,84 @@ suite('W9b — embeds (law · help · poll), a private target, and a bill’s li
     expect(view.diff[removed]?.text, JSON.stringify(view.diff)).toBe(`4.2 ${was}`.trimEnd());
     expect(view.diffMml[added], JSON.stringify(view.diffMml)).toContain('<mention who=');
     expect(view.diffMml[removed]).not.toContain('<ref');
+  });
+});
+
+suite('audit fix wave — the records are kept by the events that change them', () => {
+  const tag = Date.now().toString(36);
+  const FORUM = '/platform/idea/registry/ForumSubscriptionRegistry';
+  type Delta = { subscriptionId?: string; changes: Array<{ op: string; key: string; fields?: Record<string, unknown> }> };
+  const settle = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
+
+  /** `handle` signs back in (the roster, then `play`), as a returning player does. */
+  async function back(handle: string): Promise<Session> {
+    const again = await Session.openAtRoster(handle, { startLocation: PLAZA, accountAgeS: DAY_S });
+    again.session.playerId = again.playerId;
+    await again.session.play(again.playerId);
+    return again.session;
+  }
+
+  it('⭐ a follower who has SIGNED OUT is told of a reply in a thread on the board they follow — the follower record', async () => {
+    const board = `afw${tag}`;
+    expectOk(await ava.cmd(`subject make /forum/${board}`));
+    let dee = await Session.open(uniqueHandle('afw-dee'), { startLocation: PLAZA, accountAgeS: DAY_S });
+    const handle = dee.handle;
+    try {
+      const followed = await run(dee, `forum follow ${board}`);
+      expect(followed.text, followed.text).toContain(`You follow ${board}.`);
+      const posted = await run(ava, `forum post ${board} --title "Sittings ${tag}" when shall we sit afwpost`);
+      const thread = /#([0-9a-f]{4,24})…/.exec(posted.text)?.[1] ?? '';
+      expect(thread, posted.text).not.toBe('');
+      // Signed out: the body leaves the world — no loaded body follows the board now.
+      dee.close();
+      await settle(2_500);
+      expectOk(await bo.cmd(`forum reply ${thread} weekly afwreply`));
+      dee = await back(handle);
+      const inbox = await run(dee, 'inbox');
+      expect(inbox.text, inbox.text).toContain(`New reply in "Sittings ${tag}" (followed)`);
+    } finally {
+      dee.close();
+    }
+  });
+
+  it('⭐ @channel reaches a member who has signed out — filed to their inbox', async () => {
+    const chan = `afwc${tag}`;
+    expectOk(await ava.cmd(`subject make /forum/${chan}`));
+    let eve = await Session.open(uniqueHandle('afw-eve'), { startLocation: PLAZA, accountAgeS: DAY_S });
+    const handle = eve.handle;
+    try {
+      expectOk(await eve.cmd(`chat join ${chan}`));
+      eve.close();
+      await settle(2_500);
+      expectOk(await ava.cmd(`chat ${chan} @channel the vote opens at noon afwmass`));
+      eve = await back(handle);
+      const inbox = await run(eve, 'inbox');
+      expect(inbox.text, inbox.text).toContain(`mentioned you in #${chan}`);
+    } finally {
+      eve.close();
+    }
+  });
+
+  it('⭐ a channel’s member list moves on a sign-in and a sign-out — nobody joins or leaves anything', async () => {
+    const chan = `afwm${tag}`;
+    expectOk(await ava.cmd(`subject make /forum/${chan}`));
+    const answer = await ava.subscribe(FORUM, { scope: { kind: 'channel', id: `/forum/${chan}` } });
+    expect(answer.type, JSON.stringify(answer)).toBe('subscription-result');
+    const sub = (answer as { subscriptionId: string }).subscriptionId;
+    const fay = await Session.open(uniqueHandle('afw-fay'), { startLocation: PLAZA, accountAgeS: DAY_S });
+    const fayId = `/platform/agent/Avatar/${fay.playerId}`;
+    try {
+      const added = await ava.awaitEnvelope<Delta>('subscription-delta', (e) =>
+        e.subscriptionId === sub && e.changes.some((c) => c.key === fayId && c.op === 'add'),
+      );
+      expect(added.changes.find((c) => c.key === fayId)?.fields).toMatchObject({ present: true });
+    } finally {
+      fay.close();
+    }
+    const gone = await ava.awaitEnvelope<Delta>('subscription-delta', (e) =>
+      e.subscriptionId === sub && e.changes.some((c) => c.key === fayId && c.op === 'remove'),
+    );
+    expect(gone).toBeTruthy();
   });
 });
 
