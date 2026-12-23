@@ -8,8 +8,8 @@ import { mintSession, enterWorld, runCommand, uniqueHandle } from './helpers';
  * a real Chromium on the real client. The requirements' blocking drive
  * (forums-requirements § The drive) names these screen halves:
  *
- *   1  Post mode from the rail; Ava's board under Your boards, Bo's view of
- *      it under /forum (drive 3)
+ *   1  Post mode from the rail; Bo's empty Home; every commons board under
+ *      /forum — Bo opens /forum/general, which has no posts (drive 3)
  *   2  Create post: the document editor — title, a flair, a heading and a law
  *      link in the body, the preview, Post; the Reddit row with its flair
  *      (drives 6, 21)
@@ -26,7 +26,7 @@ import { mintSession, enterWorld, runCommand, uniqueHandle } from './helpers';
  *   9  Cy, an account under an hour old, sends a link: refused, the line kept
  *      in the composer with "Your line is kept in the composer." (drive 14)
  *  10  a `[[Votes Act]]` reference in a chat line: clicking it opens the
- *      law's board — `forum read`, never a command the writer chose (drive 8)
+ *      law's board in Post mode, never a command the writer chose (drive 8)
  *  11  Govern: a bill whose provision carries `[[law:votes-act]]` and `@Bo`
  *      renders the law link and the mention on its page (drive 24)
  *
@@ -127,13 +127,21 @@ test.describe('forums — Chat and Post', () => {
       await waitFor(ava.page, /You add the flair "proposal"/);
 
       // ── 1 · Post mode; the board under Your boards (Ava) and /forum (Bo) ──
-      // A commons board you do not hold is no row of the list: Bo reaches it
-      // through the /forum feed once it has a post (step 4).
       for (const who of [ava, bo]) {
         await toMode(who.page, 'post');
         await expect(who.page.getByTestId('post-stage')).toBeVisible();
       }
-      await expect(ava.page.getByTestId('board-list').locator(`[data-board="${PATH}"]`)).toBeVisible();
+      // Bo follows nothing yet: Home says so (owner, after the walk).
+      await expect(bo.page.getByTestId('feed-empty')).toHaveText('You follow no boards yet.');
+      // ⭐ Every commons board is listed under /forum, posts or none — Bo opens
+      // /forum/general, which has none, and could follow it (drive 3).
+      for (const who of [ava, bo]) {
+        await expect(who.page.getByTestId('board-list').locator(`[data-board="${PATH}"]`)).toBeVisible();
+      }
+      await bo.page.getByTestId('board-list').locator('[data-board="/forum/general"]').click();
+      await expect(bo.page.getByTestId('post-page')).toHaveAttribute('data-place', '/forum/general');
+      await expect(bo.page.getByTestId('feed-empty')).toContainText('No posts yet.');
+      await expect(bo.page.getByTestId('follow-board')).toHaveText('Follow');
       await bo.page.getByTestId('board-list').locator('[data-place="all"]').click();
       await expect(bo.page.getByTestId('post-page')).toHaveAttribute('data-place', 'all');
       await ava.page.getByTestId('board-list').locator(`[data-board="${PATH}"]`).click();
@@ -229,8 +237,7 @@ test.describe('forums — Chat and Post', () => {
       await expect(
         bo.page.getByTestId('channel-list').locator(`[data-place="${PATH}"]`).getByTestId('mention-badge'),
       ).toHaveText('@1');
-      // Chat mode's dock shows its Chat lines; the inbox answers under All.
-      await bo.page.getByRole('button', { name: 'All', exact: true }).click();
+      // A command typed answers in the dock whatever its view (Chat mode's is Chat).
       await runCommand(bo.page, 'inbox');
       await waitFor(bo.page, new RegExp(`1 ● .* mentioned you in #?${BOARD}`, 'i'));
 
@@ -281,10 +288,10 @@ test.describe('forums — Chat and Post', () => {
       const cited = avaChat.getByTestId('chat-line').filter({ hasText: `fw4${tag}` });
       const law = cited.locator('[data-ref-kind="law"]');
       await expect(law).toContainText('Votes Act');
-      // What it runs answers in the dock — under All (Chat mode's dock shows Chat lines).
-      await ava.page.getByRole('button', { name: 'All', exact: true }).click();
+      // ⭐ In Chat mode it opens in Post mode, on the law's board (owner, after the walk).
       await law.click();
-      await waitFor(ava.page, />\s*forum read \/compact\/legislature\/floor\/votes-act/i);
+      await expect(ava.page.getByTestId('post-stage')).toBeVisible();
+      await expect(ava.page.getByTestId('post-page')).toHaveAttribute('data-place', '/compact/legislature/floor/votes-act');
 
       // ── 11 · Govern: a bill line carrying a law link and a mention ──
       await runCommand(ava.page, `bill draft "Walk ${tag}" --amends votes-act`);
