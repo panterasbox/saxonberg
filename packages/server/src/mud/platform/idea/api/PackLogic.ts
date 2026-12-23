@@ -274,15 +274,12 @@ function shippedKindDirNames(): ReadonlySet<string> {
  */
 function* nestedKindDirs(contentRoot: string, dirName: string): Generator<string> {
   const topSkip = nonTemplateDirs();
-  const dirs = (dir: string): string[] => {
-    try {
-      return readdirSync(dir).filter(
-        (e) => !e.startsWith('.') && e !== '__tests__' && e !== 'node_modules' && statSync(join(dir, e)).isDirectory(),
-      );
-    } catch {
-      return [];
-    }
-  };
+  // No catch: every dir walked here was just listed as a directory, so an
+  // unreadable one is a broken install and must say so.
+  const dirs = (dir: string): string[] =>
+    readdirSync(dir).filter(
+      (e) => !e.startsWith('.') && e !== '__tests__' && e !== 'node_modules' && statSync(join(dir, e)).isDirectory(),
+    );
   for (const top of dirs(contentRoot)) {
     if (topSkip.has(top)) continue;
     if (dirs(join(contentRoot, top)).includes(dirName)) yield join(contentRoot, top, dirName);

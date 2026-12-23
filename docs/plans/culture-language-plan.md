@@ -871,6 +871,18 @@ chosen; `chronicle`; the bar's `look`; `talk to tolla`; `read board`; `calendar`
 - `COMMONS_CEILING` 49 → 52 with the caller audit. A local DB that ever installed test-fixtures needs `reset:db`
   (`/address/terminus` is stamped to test-fixtures); the deploy already takes a content reset.
 
+#### W2 — done (2026-12-23) `53e17d629b`
+
+- `NameBank` moved to `lib/culture/` and generalized (tiers, weights, `culture:`, `{ name, loan|homage }` at rare);
+  `suggest`/`reroll` on the value with an optional seeded `draw`. Terminus's bank (the nine folded, Tolkien names,
+  species flavor words, Disney/goetia names and the founder's own name dropped; hold loans Tolla, Brennik, Fourthhall,
+  Seventhhall at rare — never Ninthall) and Ninefold's (80/17/3 too). The gate checks a pattern half drawn from a list
+  (`halls`) against the list, not the phonology. Embody throws on a missing culture/bank (authored citation, P3); the
+  guest login degrades to "Guest". The hint is built from the culture's name.
+- Ceilings fell: api-gates 1530→1528, lib-statics 327→326, row-repeats idea 1744→1740.
+- Fix after W2: W1's `nestedKindDirs` had a silent `catch` (silent-catch 961/960); removed — an unreadable dir that was
+  just listed is a broken install and throws.
+
 ## Drive record
 
 *(appended at build time)*
