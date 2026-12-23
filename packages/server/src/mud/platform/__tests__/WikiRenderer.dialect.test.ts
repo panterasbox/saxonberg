@@ -40,6 +40,8 @@ import type {
 } from '../../lib/wiki/render';
 import { Reference } from '../../lib/wiki/Reference';
 import { Mml } from '../../api/mml';
+import { DiagnosticApi } from '../../api/diagnostics';
+import { RenderBudgetExceeded } from '../../lib/wiki/RenderBudget';
 
 class Principal extends Idea {}
 
@@ -205,6 +207,21 @@ describe('⭐ the stamped faces (forums D4): stamp at write, renderStamped at re
     vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(true);
     const held = await raw().renderStamped(stored, { policy: 'rich', path: '/s', reader });
     expect(held.body).toBe('<h1>T</h1><spoiler level="2">deep</spoiler><spoiler>bare</spoiler>');
+  });
+
+  it('⭐ renderStamped: a bound renders inline; a defect is recorded and thrown, never swallowed (the audit fix wave)', async () => {
+    const record = vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined);
+    const resolve = vi.spyOn(WikiRenderer.prototype as never, 'resolveComponents' as never);
+    resolve.mockRejectedValueOnce(new RenderBudgetExceeded('maxOutputChars', 'too long to render') as never);
+    const bound = await raw().renderStamped('<p>x</p>', { policy: 'rich', path: '/s', reader });
+    expect(bound.diagnostics).toEqual(['too long to render']);
+    expect(bound.body).toContain('too long to render');
+    expect(record).not.toHaveBeenCalled();
+
+    const defect = new Error('a component broke');
+    resolve.mockRejectedValueOnce(defect as never);
+    await expect(raw().renderStamped('<p>x</p>', { policy: 'rich', path: '/s', reader })).rejects.toBe(defect);
+    expect(record).toHaveBeenCalledWith(expect.objectContaining({ path: '/s', message: expect.stringContaining('a component broke') }));
   });
 
   it('renderStamped resolves only the policy’s embeds — never a component the policy does not admit', async () => {

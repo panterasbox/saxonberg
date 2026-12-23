@@ -67,6 +67,7 @@ import { ExecutionContextApi } from '../../api/execution-context';
 import { StuffApi } from '../../api/stuff';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { RenderBudget, RenderBudgetExceeded } from '../../lib/wiki/RenderBudget';
+import { DiagnosticApi } from '../../api/diagnostics';
 import { Snippets, type SnippetInvocation } from '../../lib/wiki/Snippet';
 import {
   SpoilerLevels,
@@ -434,20 +435,16 @@ export default class WikiRenderer extends Idea {
       // 4. the policy's embeds — only those (the tag-policy table).
       nodes = await this.resolveComponents(nodes, {}, budget, diagnostics, opts.policy);
     } catch (err) {
-      // @quiet not silent: a bound hit mid-pipeline renders as an inline error node and is returned in `diagnostics` (as `render`)
-      const detail = describe(err);
-      diagnostics.push(detail);
-      return { body: Mml.serialize([errorNode(detail)]), diagnostics, budget };
+      if (!(err instanceof RenderBudgetExceeded)) throw await recordedDefect(err, opts.path);
+      return overBudget(err, diagnostics, budget);
     }
     // 5. gate · 6. emit
     const out = Mml.serialize(this.gateNodes(nodes, SpoilerLevels.OPEN, reader, false, true));
     try {
       budget.checkOutput(out);
     } catch (err) {
-      // @quiet not silent: an over-budget output renders as an inline error node and is returned in `diagnostics`
-      const detail = describe(err);
-      diagnostics.push(detail);
-      return { body: Mml.serialize([errorNode(detail)]), diagnostics, budget };
+      if (!(err instanceof RenderBudgetExceeded)) throw await recordedDefect(err, opts.path);
+      return overBudget(err, diagnostics, budget);
     }
     return { body: out, diagnostics, budget };
   }
@@ -1281,6 +1278,27 @@ function isNodeArray(value: unknown): value is readonly MmlNode[] {
         ((n as MmlNode).kind === 'text' || (n as MmlNode).kind === 'tag'),
     )
   );
+}
+
+/**
+ * ⭐ A stamped body's render hit a BOUND (the audit fix wave) —
+ * `RenderBudgetExceeded`, the body too large or too deep: it renders in its
+ * place as the inline error node, as `render` does. Anything else is a
+ * defect ({@link recordedDefect}), never swallowed into a body nobody reads.
+ */
+function overBudget(err: RenderBudgetExceeded, diagnostics: string[], budget: RenderBudget): RenderResult {
+  diagnostics.push(err.message);
+  return { body: Mml.serialize([errorNode(err.message)]), diagnostics, budget };
+}
+
+/** A stamped body's render failed by a defect: recorded where an author sees it (at the body's place), and handed back to throw on. */
+async function recordedDefect(err: unknown, path: string | undefined): Promise<unknown> {
+  await DiagnosticApi.record({
+    path: path ?? null,
+    message: `WikiRenderer.renderStamped: ${describe(err)}`,
+    stack: err instanceof Error ? (err.stack ?? null) : null,
+  });
+  return err;
 }
 
 /** Human-readable text for a pipeline failure. */
