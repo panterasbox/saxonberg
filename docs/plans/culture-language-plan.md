@@ -486,6 +486,22 @@ changes meaning; W1 adds a `lint:folders` arm (or `lint:content-refs` arm) refus
 dir, so it stays that way. The plan's consumer census gains the installer's readers (every pack install; the drive's
 world boot covers them).
 
+## P34–P36 for this build's reads (added 2026-12-23, after !921)
+
+| read | P34: whose state changes it, and is it there | P35: what keeps it current | P36: cost per call |
+|---|---|---|---|
+| `knowsLanguage` / `readsScript` | the person's (`LinguistMixin` on `Character`): only `raiseIn`/`addLanguage` change it — the method is on the person | those two writes; nothing else | the person's languages (1–2) |
+| the per-listener render of speech | each listener's own `knowsLanguage`, asked by `Scene` per recipient frame | as above | one check per recipient the frame already reaches |
+| a name suggestion | the culture's bank row | a write to the bank row | one bank, one weighted draw |
+| `raiseIn`'s upbringing | the person's chronicle | runs once at creation | constant |
+| ⚠ `calendar`'s next holiday / today's | **the culture rows** hold the holidays, but *everyone sees every culture's holidays*, so a naive read walks every culture row on every `calendar` — cost in proportion to the world, answer one line | **D-P36:** `CultureCatalogue` keeps a **holiday index** (month-day → holidays) rebuilt only when a culture row is written or installed (the row write is the event); `calendar` reads the next entry from the index | one index lookup; never a walk over cultures. The index is built from a row query on the `holidays` field at first use (load on use, P7), never a boot list |
+| `observes` (Tolla's First Cut) | her upbringing's culture row, by path, and her own shift | the day turning; her shift starting | one row by path + her shift: constant per beat |
+| `hasAbsentHolder(positionKey)` | the organization's roster and its holders' presence | a roster write; a holder's shift start/end | the slots of one position (≤ 6) |
+| `lint:no-degree`, `lint:cultures` | build time | — | — |
+
+No read in this build scans every live person or avatar. The holiday index is the one place the plan's first draft
+would have cost in proportion to the world; W6 builds it as above.
+
 ## Plan-level decisions
 
 - **D1 — Culture, language and script are document kinds; a holiday is an entry on its culture's row.** None has
