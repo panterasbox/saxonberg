@@ -25,10 +25,12 @@
  * (`abstract: true`) and an `Offstage` are no place.
  *
  * It is ANSWERED when any of:
- *  - an `exits:` entry names a kind whose effective row says
- *    `amenity: restroom` (a restroom door, staged or drop-in);
- *  - its effective row, or a zone row above it (the nearest-ancestor walk),
- *    declares `amenities.restroom`;
+ *  - its effective row declares `amenities.restroom` — `none`, an
+ *    elsewhere, or `{ via: <name> }` naming one of its own `exits:` entries
+ *    (a restroom door, staged or drop-in; a `via` naming no entry answers
+ *    nothing — the place is the door's only witness, the owner in review);
+ *  - a zone row above it (the nearest-ancestor walk) declares
+ *    `amenities.restroom`;
  *  - it is born with a toilet — a `props:` entry whose class is a
  *    `Toilet`, or one born with one (a stall) — a restroom answers itself.
  *
@@ -113,10 +115,22 @@ function propPath(entry: unknown): string | null {
   return null;
 }
 
-/** Does this declare the need — `none` or an elsewhere? */
+/**
+ * Does this declare the need — `none`, an elsewhere, or a way it names?
+ * A `via` counts only when it names one of the row's own `exits:` entries
+ * (a zone row has none, and its loader refuses `via`).
+ */
 function declares(data: Record<string, unknown> | undefined): boolean {
   const a = data?.amenities;
-  return !!a && typeof a === "object" && !Array.isArray(a) && NEED in (a as Record<string, unknown>);
+  if (!a || typeof a !== "object" || Array.isArray(a)) return false;
+  const decl = (a as Record<string, unknown>)[NEED];
+  if (decl === undefined) return false;
+  if (decl === null || typeof decl !== "object") return true;
+  const via = (decl as { via?: unknown }).via;
+  if (via === undefined) return true;
+  const exits = data?.exits;
+  return typeof via === "string" && !!exits && typeof exits === "object" && !Array.isArray(exits) &&
+    Object.prototype.hasOwnProperty.call(exits, via);
 }
 
 export interface Census {
@@ -149,18 +163,6 @@ export function census(): Census {
     return false;
   };
 
-  /** A way here whose kind leads to the need. */
-  const doorHere = (data: Record<string, unknown>): boolean => {
-    const exits = data.exits;
-    if (!exits || typeof exits !== "object" || Array.isArray(exits)) return false;
-    for (const spec of Object.values(exits as Record<string, unknown>)) {
-      const kind = spec && typeof spec === "object" ? (spec as { kind?: unknown }).kind : undefined;
-      if (typeof kind !== "string") continue;
-      if (byPath.get(kind)?.data.amenity === NEED) return true;
-    }
-    return false;
-  };
-
   /** A zone row above `path` (nearest first) declares the need. */
   const zoneAnswers = (path: string): boolean => {
     const segs = path.split("/").filter(Boolean);
@@ -181,7 +183,7 @@ export function census(): Census {
     const roofs = is(r.class, roofed) || (roof !== undefined && roof !== null && roof !== "none");
     if (!roofs) continue;
     indoor++;
-    if (declares(r.data) || doorHere(r.data) || bornWithToilet(r.data) || zoneAnswers(r.path)) continue;
+    if (declares(r.data) || bornWithToilet(r.data) || zoneAnswers(r.path)) continue;
     unanswered.push(r.path);
   }
   unanswered.sort();
@@ -204,7 +206,7 @@ function main(): void {
       (p) =>
         `${p}: answers nothing — author \`amenities: { restroom: none }\` or ` +
         `\`{ elsewhere: "<words>" }\` on it or a zone above it, a restroom door ` +
-        `(an \`exits:\` entry of kind /stuff/idea/exits/restroom-door), or a toilet`,
+        `it names (\`{ via: <its exits: entry> }\`), or a toilet`,
     ),
     "A new indoor place says where you go from birth (sanitation D15); the count only falls.",
   );

@@ -1,8 +1,9 @@
 # A restroom door (sanitation D13, D14; requirements § Where you go) — one
 # kind of way, known to a player by its sign (the place's own words: *a door
-# marked RESTROOM*) and to the game by this row: it leads to a restroom
-# (`amenity`), so the place it leaves answers *where do you go here* without
-# loading the far side, and `go restroom` takes it.
+# marked RESTROOM*) and to the game by this row, and `go restroom` takes it.
+# The place it leaves names it as where you go (`amenities: { restroom:
+# { via: <this entry's name> } }` on the place's row), so the far side is
+# never loaded to answer.
 #
 # ⭐ Staged or drop-in is the entry's choice: an `exits:` entry that names a
 # `destination:` leads to that authored room; one that names none has its
@@ -10,7 +11,6 @@
 # own zone, one occupant at a time, keeping nothing.
 class: /generic-objects/idea/DropInDoor
 data:
-  amenity: restroom
   warren: /stuff/idea/drop-in-warren/restroom
   keywords: [restroom, door]
   messageOut: "{{ mover }} goes into the restroom."

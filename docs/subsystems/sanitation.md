@@ -157,7 +157,8 @@ title claim, read by `ParcelApi.wasteOf` (the twin of `waterOf` /
 
 A café's *door marked RESTROOM* is a way whose far side is minted per
 door (generic-objects): the kind row `/stuff/idea/exits/restroom-door`
-(`amenity: restroom`) on `DropInDoor`; with no destination it mints through
+on `DropInDoor` (the place names it as where you go — `amenities: { restroom:
+{ via: restroom } }` — the way carries no such word); with no destination it mints through
 `DropInWarren` (`Singleton(ZoneMinting(CirculationWarren))`) one
 `DropInRoom` — *A small, clean restroom: a toilet, a basin under a mirror, a
 light. The only way is out.* — on its host's premises, lit, with a worked
@@ -168,15 +169,19 @@ goes through `applyExits`.
 ## The amenity answer
 
 `lib/place/Amenity.ts` (a closed word list — `restroom` today) and
-`Location.amenityAnswer(word)`: an exit here whose kind says `amenity:
-<word>` → *The restroom's through that door.*; else the place's
-`amenities:`, else a zone's above it — `{ elsewhere: "<a sentence>" }`
+`Location.amenityAnswer(word)`: the place's own `amenities:` naming a way
+here (`{ via: <its exits: entry> }`, built) → *The restroom's through that
+door.*; else the place's `none`/elsewhere, else a zone's above it (a zone
+has no ways, so it refuses `via`) — `{ elsewhere: "<a sentence>" }`
 (*There's no restroom here. The restroom is downstairs.*) or `none`, which
 names the first `elsewhere` above it as the nearest (*There's no restroom
 here. The nearest is the public convenience on the market square.* and the
 backticked way to go anyway). References are followed upward, never
-searched. ⭐ **`lint:restrooms`** (`scripts/check-restrooms.ts`, a ratchet):
-an indoor place row with no answer counts against the ceiling; a place born
+searched. ⚠ The door is the PLACE's word, never the way's (the owner in
+review, !918): an `amenity` field on `Exit` answered *no* on every way but
+one kind row. ⭐ **`lint:restrooms`** (`scripts/check-restrooms.ts`, a ratchet):
+an indoor place row with no answer counts against the ceiling (a `via`
+naming none of the row's `exits:` entries answers nothing); a place born
 with a toilet answers itself.
 
 ## The commons — norms, `leftBy`, beats and tropes

@@ -12,11 +12,11 @@
  *
  * ⭐ **Staged or drop-in is the row's choice.** An entry that authors a
  * `destination:` is an ordinary way to an authored room (a home's bathroom
- * behind its restroom door): the kind still says what it leads to (its
- * `amenity`), and the room is the authored one.
+ * behind its restroom door), and the room is the authored one. Either way
+ * the PLACE names the door as where you go (`amenities: { restroom: { via:
+ * <the entry's name> } }`); the way carries no such word.
  *
- * The kind row says the rest: `amenity: restroom` (what the place answers
- * *where do you go here* with), its keywords (`go restroom`), the words the
+ * The kind row says the rest: its keywords (`go restroom`), the words the
  * place reads (*Mara goes into the restroom.*) and `warren:`.
  */
 

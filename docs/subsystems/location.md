@@ -831,8 +831,9 @@ rooms by rule 1 and keep the word.
 
 ## What a place answers for a body (sanitation, 2026-12)
 
-- **`amenities:`** on a place or zone row (`lib/place/Amenity.ts`): `Location.amenityAnswer('restroom')` — an exit
-  here whose kind says `amenity: restroom` (the drop-in door), else the place's field, else a zone's above it
+- **`amenities:`** on a place or zone row (`lib/place/Amenity.ts`): `Location.amenityAnswer('restroom')` — the way
+  the place's own row names (`{ via: <its exits: entry> }`, the drop-in door; a place's word, never the way's), else
+  the place's `none`/elsewhere, else a zone's above it
   (`elsewhere: "<sentence>"` or `none`, naming the first `elsewhere` above as the nearest); followed upward, never
   searched. `lint:restrooms` ratchets the indoor places with no answer.
 - **`norms:`** (`lib/place/Norm.ts`) — `upkeep` (a soil band) and `staffWash`; `normFor()`, `upkeepBand()` and

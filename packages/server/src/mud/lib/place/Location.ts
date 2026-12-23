@@ -98,8 +98,8 @@ export default class Location extends LocationBase {
 
   /**
    * ⭐ Where a body's need is met from here (sanitation D14), or `null` to
-   * inherit it from the zones above — `none`, or the words of an
-   * elsewhere. A way here that leads to it answers first, from its kind.
+   * inherit it from the zones above — a way here that leads to it (`via:`
+   * its name), `none`, or the words of an elsewhere.
    */
   protected amenities: AmenityRecord | null = null;
 
@@ -114,16 +114,21 @@ export default class Location extends LocationBase {
 
   /**
    * ⭐ *Where do you go here* (sanitation D14, pattern 5) — the one call.
-   * A way here whose kind leads to it answers `door`; else this place's
-   * own declaration; else the nearest zone above that declares one. A
-   * `none` names the first `elsewhere` above it as the nearest. References
-   * are followed upward, never searched.
+   * This place's own declaration first: a way it names (`via:`) answers
+   * `door` while that way stands built; else the nearest zone above that
+   * declares one. A `none` names the first `elsewhere` above it as the
+   * nearest. References are followed upward, never searched.
+   *
+   * ⚠ The door is the PLACE's word, not the way's (the owner in review,
+   * !918): a field on every way answered *no* on all of them but one. A
+   * `via:` whose way is gone or unbuilt says nothing, and the zones answer.
    */
   public async amenityAnswer(word: Amenity): Promise<AmenityAnswer> {
-    for (const exit of this.getExits().values()) {
-      if (exit.getAmenity() === word && !exit.isUnbuilt()) return { kind: 'door', exit };
-    }
-    const own = this.getAmenities()?.declarationFor(word) ?? null;
+    const mine = this.getAmenities();
+    const via = mine?.wayFor(word) ?? null;
+    const exit = via === null ? undefined : this.getExit(via);
+    if (exit !== undefined && !exit.isUnbuilt()) return { kind: 'door', exit };
+    const own = mine?.declarationFor(word) ?? null;
     let zone = this.getZone() as Zone | null;
     // Up the zone chain from here: the first declaration answers, and a
     // `none` keeps walking for the elsewhere it names as the nearest.

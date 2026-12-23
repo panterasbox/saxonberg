@@ -305,11 +305,11 @@ export abstract class SpatialZone extends Zone {
   protected amenities: AmenityRecord | null = null;
 
   public getAmenities(): Amenities | null {
-    return this.amenities === null ? null : new Amenities(this.amenities);
+    return this.amenities === null ? null : new Amenities(this.amenities, 'zone');
   }
   /** Throws on an unknown need or a malformed declaration. */
   public setAmenities(value: unknown): void {
-    this.amenities = value === null || value === undefined ? null : new Amenities(value).toJSON();
+    this.amenities = value === null || value === undefined ? null : new Amenities(value, 'zone').toJSON();
   }
 
   /**

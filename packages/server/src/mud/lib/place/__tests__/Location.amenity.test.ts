@@ -36,6 +36,7 @@ describe('Location.amenityAnswer (sanitation D14)', () => {
       { path: '/town', class: '/platform/idea/zone/CartesianZone', data: { amenities: { restroom: { elsewhere: ELSEWHERE } } } },
       { path: '/town/shop', class: '/platform/place/Location', data: { amenities: { restroom: 'none' } } },
       { path: '/town/hall', class: '/platform/place/Location', data: {} },
+      { path: '/town/cafe', class: '/platform/place/Location', data: { amenities: { restroom: { via: 'north' } } } },
       { path: '/wild', class: '/platform/idea/zone/CartesianZone', data: {} },
       { path: '/wild/glade', class: '/platform/place/Location', data: {} },
       { path: '/wild/hut', class: '/platform/place/Location', data: { amenities: { restroom: 'none' } } },
@@ -64,14 +65,17 @@ describe('Location.amenityAnswer (sanitation D14)', () => {
     expect(await glade.amenityAnswer('restroom')).toEqual({ kind: 'unanswered' });
   });
 
-  it('⭐ a way here whose kind leads to it answers first: door', async () => {
-    const shop = await StuffApi.singleton<Location>('/town/shop');
+  it('⭐ a way the place names answers: door (the place says it, not the way)', async () => {
+    const cafe = await StuffApi.singleton<Location>('/town/cafe');
     const hall = await StuffApi.singleton<Location>('/town/hall');
-    const door = makeStuff(() => new Exit({ direction: 'north', source: shop, destination: hall }));
-    door.setAmenity('restroom');
-    await shop.addExit(door);
-    const answer = await shop.amenityAnswer('restroom');
-    expect(answer.kind).toBe('door');
+    const door = makeStuff(() => new Exit({ direction: 'north', source: cafe, destination: hall }));
+    await cafe.addExit(door);
+    expect(await cafe.amenityAnswer('restroom')).toEqual({ kind: 'door', exit: door });
+  });
+
+  it('a via whose way is not here says nothing: the zones answer', async () => {
+    const cafe = await StuffApi.singleton<Location>('/town/cafe');
+    expect(await cafe.amenityAnswer('restroom')).toEqual({ kind: 'elsewhere', words: ELSEWHERE, at: null });
   });
 
   it('an unknown need or a malformed declaration throws where it is set', () => {
@@ -84,7 +88,10 @@ describe('Location.amenityAnswer (sanitation D14)', () => {
       at: '/w/restroom',
     });
     expect(() => new Amenities({ restroom: { elsewhere: 'Downstairs.', at: 'restroom' } })).toThrow(/expected 'none'/);
-    const exit = makeStuff(() => new Exit());
-    expect(() => exit.setAmenity('shower')).toThrow(/not one of restroom/);
+    // ⭐ A place names its way; a zone has none to name.
+    expect(new Amenities({ restroom: { via: 'east' } }).wayFor('restroom')).toBe('east');
+    expect(new Amenities({ restroom: { via: 'east' } }).toJSON()).toEqual({ restroom: { via: 'east' } });
+    expect(() => new Amenities({ restroom: { via: 'east', elsewhere: 'x' } })).toThrow(/via/);
+    expect(() => new Amenities({ restroom: { via: 'east' } }, 'zone')).toThrow(/a zone has no ways/);
   });
 });

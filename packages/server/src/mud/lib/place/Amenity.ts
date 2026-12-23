@@ -6,8 +6,10 @@
  * to it (a restroom door), somewhere else (*The restroom is downstairs.*), or
  * nowhere for the public (`none`, which still names the nearest elsewhere
  * above it). A place says it on its own row or inherits it from a zone row
- * above it (`amenities:`), and a way says what it leads to on its kind row
- * (`amenity:`), so the far side is never loaded to answer.
+ * above it (`amenities:`). ⭐ The door is the PLACE's to name (`via:` its
+ * way's name, the owner in review, !918): a way carries no word for what it
+ * leads to — that answered *no* on every way but one — and the far side is
+ * never loaded to answer.
  *
  * ⭐ The vocabulary is the engine's own list of bodily needs a place can
  * answer — read by code, by name — and it has one word today. A second word
@@ -27,8 +29,10 @@ export const AMENITIES = ['restroom'] as const;
 export type Amenity = (typeof AMENITIES)[number];
 
 /**
- * What an author declares for one need: `none` (nothing here for the
- * public), or `{ elsewhere: <words> }` — the sentence that tells a person
+ * What an author declares for one need: `{ via: <a way's name> }` (a way
+ * here leads to it — the name its `exits:` entry has: `restroom`, `east`;
+ * a place's own row only, since a zone has no ways), `none` (nothing here
+ * for the public), or `{ elsewhere: <words> }` — the sentence that tells a person
  * where to go (*The restroom is downstairs.*), said after *There's no
  * restroom here.* and named again by every `none` below it — and, when the
  * elsewhere is one place, `at: <its path>`: the place it points at, which
@@ -37,12 +41,15 @@ export type Amenity = (typeof AMENITIES)[number];
  */
 export type AmenityDeclaration = 'none' | { elsewhere: string; at?: string };
 
+/** A place's `{ via: <a way's name> }` — the way here that leads to it. */
+export type AmenityWay = { via: string };
+
 /** The authored record: one declaration per need it answers. */
-export type AmenityRecord = Partial<Record<Amenity, AmenityDeclaration>>;
+export type AmenityRecord = Partial<Record<Amenity, AmenityDeclaration | AmenityWay>>;
 
 /**
  * How a place answered — the one call (`Location.amenityAnswer`):
- *  - `door` — a way here leads to it;
+ *  - `door` — the place names a way here that leads to it (`via:`);
  *  - `elsewhere` — none here; the words say where;
  *  - `none` — nothing for the public; `nearest` is the first `elsewhere`
  *    above the `none`, or `null`;
@@ -58,23 +65,42 @@ export type AmenityAnswer =
  * ⭐ An authored `amenities:` record, checked once where it is set — a
  * place's and a zone's alike (the `HorizonOverride` precedent). An unknown
  * need or a declaration of the wrong shape throws: the hydrator would
- * otherwise keep a word no reader ever asks for.
+ * otherwise keep a word no reader ever asks for. A zone's record refuses
+ * `via:` — a zone has no ways to name.
  */
 export class Amenities {
-  private readonly record: AmenityRecord;
+  /** `none` and the elsewheres — what a zone above may answer too. */
+  private readonly record: Partial<Record<Amenity, AmenityDeclaration>> = {};
+  /** The ways a place names (`via:`), by need — a place's own only. */
+  private readonly ways: Partial<Record<Amenity, string>> = {};
 
-  constructor(raw: unknown) {
+  constructor(
+    raw: unknown,
+    private readonly holder: 'place' | 'zone' = 'place',
+  ) {
     if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
       throw new TypeError(`amenities: expected a record of needs, got ${JSON.stringify(raw)}`);
     }
-    const out: AmenityRecord = {};
     for (const [word, value] of Object.entries(raw as Record<string, unknown>)) {
       if (!(AMENITIES as readonly string[]).includes(word)) {
         throw new TypeError(`amenities: '${word}' is not one of ${AMENITIES.join(', ')}`);
       }
-      out[word as Amenity] = this.declaration(word, value);
+      const way = this.way(word, value);
+      if (way !== null) this.ways[word as Amenity] = way;
+      else this.record[word as Amenity] = this.declaration(word, value);
     }
-    this.record = out;
+  }
+
+  /** A `{ via: <name> }` declaration's way name, or `null` when it is not one. */
+  private way(word: string, value: unknown): string | null {
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
+    const { via, ...rest } = value as { via?: unknown };
+    if (via === undefined) return null;
+    if (this.holder === 'zone') {
+      throw new TypeError(`amenities.${word}: a zone has no ways to name — \`via\` is a place's own, got ${JSON.stringify(value)}`);
+    }
+    if (typeof via === 'string' && via.trim() !== '' && Object.keys(rest).length === 0) return via.trim();
+    throw new TypeError(`amenities.${word}: expected { via: "<a way's name>" }, got ${JSON.stringify(value)}`);
   }
 
   private declaration(word: string, value: unknown): AmenityDeclaration {
@@ -87,16 +113,23 @@ export class Amenities {
       }
     }
     throw new TypeError(
-      `amenities.${word}: expected 'none' or { elsewhere: "<words>", at?: "<place path>" }, got ${JSON.stringify(value)}`,
+      `amenities.${word}: expected 'none', { via: "<a way's name>" } or { elsewhere: "<words>", at?: "<place path>" }, got ${JSON.stringify(value)}`,
     );
   }
 
-  /** The declaration for one need, or `null` when this record says nothing of it. */
+  /** The name of the way here that leads to one need, or `null` when this record names none. */
+  public wayFor(word: Amenity): string | null {
+    return this.ways[word] ?? null;
+  }
+
+  /** The `none` or elsewhere for one need, or `null` when this record says nothing of it. */
   public declarationFor(word: Amenity): AmenityDeclaration | null {
     return this.record[word] ?? null;
   }
 
   public toJSON(): AmenityRecord {
-    return { ...this.record };
+    const out: AmenityRecord = { ...this.record };
+    for (const [word, via] of Object.entries(this.ways)) out[word as Amenity] = { via };
+    return out;
   }
 }

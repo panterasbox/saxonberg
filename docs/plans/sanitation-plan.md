@@ -283,7 +283,7 @@ only to the people the occurrence names. Each is raised by the one object whose 
 | `EquanimityMixin` | one branch in `mindThrottle()` | the feed |
 | `lib/place/Location` | authored `amenities`, `norms`; `amenityAnswer(word)`; `normFor(dimension)`; `premisesPath()`; `commonsState()` | patterns 5, 2, 1: the place answers |
 | the zone class that declares authored fields | authored `amenities`, `norms` | inherited |
-| `lib/boundary/Exit` | authored `amenity` | the door's kind says what it leads to without loading the far side |
+| ~~`lib/boundary/Exit`~~ | ~~authored `amenity`~~ — moved to the place's `amenities: { restroom: { via } }` (D139) | the door's kind says what it leads to without loading the far side |
 | `PositionData` | `keeps?: string[]` (places the seat keeps to their norm) | pattern 6: what a shift is judged by, as data beside `fulfills` |
 | `EmployedMixin` | a transient shift tally (runtime only, never persisted) and `judgeShift()`, called at `clock off` and at an NPC's shift end | *Just Doing the Job* / *Letting It Go*; the contract ledger is untouched |
 | `HeldGoodsMixin` (the `Locker`) | `canRemoveContainable` refuses anyone but the held good's owner, with the reason `not-yours` | the lost-and-found box lets only its owner take a thing |
@@ -323,7 +323,7 @@ None new. No collection, no schema doc, no `gen:schema` run.
 | `carried` | `SoilableMixin` | with `deposits` | every host no infected deposit has touched |
 | `leftBy` (`site\|kind` → `{ by: identity path, accident?: true }`) | `SoilableMixin`, beside `deposits` | with `deposits`, in whatever keeps the host: the kept restroom's floor, toilets and basins survive a restart; a drop-in keeps nothing; a garment's rides its wearer's snapshot (`holder_snapshots`, wipe) | every deposit made with no `by` (ordinary wear), which is most |
 | `amenities`, `norms` | `Location`, zone rows | authored | most rows inherit |
-| `amenity` | exit kind rows | authored | every kind but `restroom-door` |
+| ~~`amenity`~~ | ~~exit kind rows~~ — the place's `via` (D139) | authored | every kind but `restroom-door` |
 | `wasteSink` | `ParcelRecord` (claim key) | `parcels` (the wave reads `schema/parcels.yaml` and states its reset) | claims that inherit |
 | `receivedLoad`, `receivedCarrying`, `receivedStampS` | `Conduit` | where a conduit's state lands (the wave reads `Conduit.fieldMeta` and states the four P6 facts) | supply conduits (flag F3) |
 | `keeps` | a position | authored | every seat but the cleaner's |
@@ -1306,6 +1306,11 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
 - **D138 — Stew's dossier (build, code-complete; `lint:dossiers`, ceiling 0).** W9's new Cast row carried none:
   `archetype: steward` and a two-line prologue from daves-bar-slate § Steward 6 (a discontinued aevex model who ended
   up in Dave's pocket bar). Provisional, like the staff's, for the go-live content pass.
+- **D139 — `Exit.amenity` moved to the place (owner, review).** A field on every way answered *no* on all but the
+  restroom-door kind (P2, F6a). The place names its door instead: `amenities: { restroom: { via: <its exits: entry> }
+  }` on the café and the Sump's bar room; a zone refuses `via` (it has no ways); `amenityAnswer` resolves it live
+  (`getExit`, built) and answers the same `door`. `lint:restrooms` reads the declaration (a `via` naming none of the
+  row's entries answers nothing); its count holds at 144.
 
 ## ⭐⭐ Host placement
 
@@ -1317,7 +1322,7 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
 | `carried` | `SoilableMixin` | any soilable surface can carry a sourced load | sixteen host classes; non-empty only where infected waste or an infected hand has touched. **F4** |
 | `amenities`, `norms` (authored) | `Location`, zone | a place says where you go and what it expects | authored data; most inherit |
 | `amenityAnswer`, `normFor`, `premisesPath`, `commonsState` | `Location` | every place answers | all for `normFor` (a default) and `premisesPath`; `amenityAnswer` is asked indoors. **F5** |
-| `amenity` | every exit kind | any way can lead to an amenity | one kind row of the shipped dozens. Authored data, but on every exit. **F6a** |
+| `amenity` | every exit kind | any way can lead to an amenity | one kind row of the shipped dozens. Authored data, but on every exit. **F6a**  → moved to the place, D139 |
 | `housetrained` | `KeptAnimal` | any kept animal may be | one row (Pilot). **F6** |
 | `keeps` | every position | any seat may keep places | one seat. Authored data beside `fulfills` |
 | `Basin` = `Soilable(WaterFixture)` | basin rows | a basin gets dirty | all basin rows; taps, pumps and the tub are untouched |
