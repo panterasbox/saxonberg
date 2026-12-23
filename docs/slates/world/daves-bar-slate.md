@@ -866,3 +866,492 @@ has to take care of his space like you would your dorm room or home."*
 5. **The bar area, expanded:** the bar · the office, and Dave's room behind it · the cellar with its spring and the lambret · the
    kitchen · the restroom below the lounge. Every room teaches something; Dave never needs to leave.
 
+
+## ⭐⭐ The bartenders, detailed (2026-12-17) **[IN PROGRESS — the owner, topic by topic]**
+
+> **The owner, 2026-12-17:** *"I wanna start detailing the bar staff … not stew and not Pilot, just the bartenders.
+> we'll start with their shift schedule and then their gender/species and we'll kinda go from there. we want to figure
+> out all of their traits and then start crafting their routine. we also need to talk about their outfit and probably
+> set some general guidelines for npcs in the process."* On Dave: *"I dont want him to work bar ever unless for some
+> reason he has to cover someone in an emergency. but he does come out from his office to greet regulars and
+> micromanage the staff (quietly)."*
+
+The order: **shifts → gender and species → traits → routine → outfit (plus general NPC guidelines) → Dave's routine.**
+
+### 1. The shift schedule **[DECIDED]**
+
+**What changes:** the clock runs at 4.25×. An 8-hour shift is about 1 hour 53 minutes of real time, and a game week
+is about 39½ real hours. Someone who plays at the same real hour every day lands 6 game hours later each time.
+⚠ So *"which bartender you meet depends on when you live in the game"* (The cast, above) no longer holds: **every
+player meets the whole crew within a few real days.** What a player notices instead is the rhythm: who opens, who
+closes, who doubles on the busy night, and who is sitting at the end of the rail on their day off.
+
+**Three 8-hour shifts:** open 6–14, swing 14–22, close 22–6. Each bartender has a home shift and two days off in a row.
+
+| | shifts | home | days off | per week |
+|---|---|---|---|---|
+| **Mara** | open Mon–Fri | open | Sat–Sun | 5 |
+| **Remy** | swing Tue–Sat | swing | Sun–Mon | 5 |
+| **Sloane** | close, Sun–Thu nights | close | Fri–Sat nights | 5 |
+| **Augie** | open Sat–Sun, plus the Friday double swing | weekend open | Mon–Thu | 3 (semi-retired, for real) |
+| **the fifth bartender** *(new; who they are comes next)* | swing Sun–Mon, close Fri–Sat nights | floater | Tue–Thu | 4 |
+
+- **Every hour of the week has a rostered bartender.** The old schedule had Augie working 18-hour weekend days and
+  Sloane working all seven nights. Both are gone.
+- **The double is Friday's swing (Remy and Augie).** 19–22 is the regulars' hour, so the second pair of hands goes
+  where the fiction is busy. The 12–14 lunch overlap is retired: at this clock a lunch rush means nothing to players.
+- **Headcount rises from 5 to 6.** Five seats are filled by NPCs, and the sixth stays open, because it is what the
+  help-wanted sign reads and where a player is hired once hiring opens.
+
+**Inventory and Dave** (the owner: *"dave only does inventory when the normal person is out"*):
+- **Inventory is the open shift's job, and it always has a normal holder.** Mara holds the clipboard Mon–Fri.
+  **Augie holds it on his weekend opens.** He is the clipboard's previous holder (Leadership, above), so the weekend is
+  the lineage made visible. *(Chosen for the cast's coherence; lenses 2 and 3a.)*
+- **Dave does inventory only when the rostered holder is absent.** He never does it on their days off: no rostered
+  holder means the inventory waits.
+- **Dave tends the bar only in an emergency.** The cover rule already steps him behind an empty rail only when no
+  rostered bartender is on shift. With every hour now rostered, that happens only when someone is missing.
+- ⚠ **A code change for a build:** `coveredBy: proprietor` today means *"cover whenever nobody holding the seat is on
+  shift"*, which made Dave the clipboard's holder 14–6 every day. The ruling needs *"cover only a rostered slot whose
+  holder is absent."* The bartending cover already behaves this way.
+
+### 2. Who they are: species and gender **[DECIDED — the owner, 2026-12-17]**
+
+The owner started the cast over: *"I'm gonna start completely over."* The old names (Mara, Remy, Sloane, Augie) are
+retired. Each bartender is called by species until named.
+
+| bartender | species (temperament seed, from the species build) | gender | role |
+|---|---|---|---|
+| the dwarf | dwarf (Stubborn · Candid) | woman | **head bartender; does the inventory** |
+| the catfolk | catfolk (Curious · Aloof) | man | |
+| the attuned-born | attuned-born (Curious · Idealistic) | woman | the attuned one, chosen *"to show off how the aether works"* |
+| the human | human (Ambitious) | woman | the second human, besides Dave |
+| the troll | troll (Patient · Stubborn) | man | |
+
+- The gnome was dropped for the attuned-born.
+- The temperament seeds are the species build's (build-1, `build/species`), which authors every species' seed at
+  valence 3. A bartender's own traits sit on top of the seed.
+
+**The attuned-born, worked out with the owner** (aether-devices § 12.1 and § 12.4 already answered it):
+- **Nobody runs apps in their head, and phones don't either.** Software runs at the Exchange's works, and a device is a
+  window onto your line. An attuned-born is a window they were born with: no device, no battery, no brand, nothing to
+  lose. They still need an Exchange account.
+- **What being native adds is feeling the field.** They feel its strength by place (nodes, dead spots), the volume of
+  traffic around them, and silence where an author has shut the field off. They never feel content.
+- **They cannot turn it off.** Busy places wear on their composure (equanimity). Silence unnerves them. Where a realm
+  powers devices down at its border, they still hear.
+- ⚠ **Open, the owner's to decide:** whether they can feel that one particular person keeps receiving messages (a vague
+  read, same room only, never the sender), or only a room's overall traffic.
+- ⚠ **Gap:** the senses vocabulary has no channel that perceives the aether field.
+- **The human is the weekend pro, not a new hire** (the owner, 2026-12-17): *"an experienced bartender but who has
+  other weekday obligations, maybe even another job. the weekend day shift is really its own little bubble in terms of
+  people that frequent that shift."* She works the Saturday and Sunday opens, and those regulars know her and nobody
+  else.
+
+### 3. Ages **[DECIDED — the owner, 2026-12-17]**
+
+Each age is scaled by the species' maximum lifespan (from the species build) into a **human-equivalent**, meaning the
+stage of life the person is at. This assumes every species ages at the same relative pace.
+
+| | age | lifespan max | human-equivalent | the point |
+|---|---|---|---|---|
+| **Dave** (human) | 62 | 120 | 62 | easing out; already slowly winding down (above) |
+| **the dwarf** | 150 | 400 | ~45 | in her prime; has tended bar longer than Dave has been alive, and he still treats her like the help |
+| **the human** | 41 | 120 | 41 | about 20 years behind bars; the weekday job and life are why she is only here on weekends |
+| **the attuned-born** | 31 | 120 | 31 | young enough for the night shift, old enough to be trusted with 3am problems |
+| **the troll** | 70 | 300 | ~28 | older than everyone but the dwarf in years, a young man in troll terms; "the kid," who remembers things from before the others were born |
+| **the catfolk** | 22 | 90 | ~29 | the youngest in years, still deciding what he will be |
+
+### 4. Upbringing: five cultures behind one bar **[DECIDED — the owner, 2026-12-17]**
+
+The bar is where a player meets the game's cultures before any homeland exists ([culture-slate](./culture-slate.md)),
+so the staff are drawn from five of the six.
+
+| bartender | upbringing | why |
+|---|---|---|
+| the dwarf | her hold (one hold among many; name to choose) | a trading people; she came to the clearing house and stayed |
+| the catfolk | a river-and-coast town | grew up on the boats and docks, where everyone has a deal going; the side hustles are a trader's habits |
+| the troll | a highland herding people | long solitary seasons with the flock made a patient boy a reader; the city is his first crowd |
+| the attuned-born | a lowland farming country | the field is quiet in the country and loud in the city, so **she works nights because that is when it goes quiet** |
+| the human | the Eternal City | the local: born here, works a weekday job here |
+| **Dave** | **somewhere else; lives in the Eternal City** | the owner: *"Dave is from Eternal City (but not originally) … they can have met there."* His upbringing is not yet chosen |
+
+⚠ Each is **one particular** culture, never the culture of a species or trade (culture-slate § There is no "the
+dwarf culture"). Only her hold's language exists at alpha, so the other four speak the trade tongue. Their cultures still shape their
+names (naming patterns: § the culture slate).
+
+### 5. Names, provisional **[the owner: "the names are fine for now, I'm gonna revisit them"]**
+
+Each culture and its naming pattern is in the culture slate (§ the culture toolkit).
+
+| bartender | name | culture | the pattern |
+|---|---|---|---|
+| the dwarf | **Tolla Ninthall** *(was Hilka, 12-21)* | Ninefold Hold (fiercely Traditional · Proprietary) | her family cut the ninth hall |
+| the catfolk | **Jory Merrow** | Gullwater (Open · Communal) | the family boat, the *Merrow* |
+| the troll | **Ambrose Ennick** | the Fellmarch (Insular · Egalitarian) | his mother, Ennick |
+| the attuned-born | **Wren Harrowtide** | Harrowdown (Hierarchical · Mundane) | born at harrowing time |
+| the human | **Bev Castellane** | the Eternal City (Open · Innovative) | a city name |
+
+- Each is a particular culture, never the culture of a species.
+- Harrowdown is wary of the arcane, so a girl who felt the aether did not fit. That is why she left, and why the city's
+  quiet night shift suits her.
+
+### 6. ⭐⭐ The house notices who helps the house (2026-12-17) **[DECIDED — the owner: "yeah write it up this is good stuff"]**
+
+The owner: *"make sure we look at these things in the greater context of the lounge. the lounge is gonna need bussing
+that stew does right now. but if people bring their empties or their trash to the bar so stew doesn't have to do that,
+that's something that may get recognized … there's other things going on in the greater lounge/bar area we can tap
+into."*
+
+**The rule.** Every task in the lounge and bar is someone's work, and it is real in the sim: glasses are bought, Stew's
+joints wear, newcomers need waking. When a player does part of that work, **the person whose work it is notices**, and
+their traits weigh how much it matters. This is where every staff member's likes and dislikes come from, not a list of
+favors invented per character. It is derivable (lens 1): who cares follows from whose job it is.
+
+| what happens | whose work | why it is real |
+|---|---|---|
+| bringing empties back to the bar | Stew's (bussing), the head bartender's (the glass count) | a glass left in the lounge is shrinkage on her count, and the house buys a replacement from Restaurant Supply (real money, in the books that run at a loss); every glass returned is a walk Stew does not make, so less of the wear his wage pays for |
+| clearing pizza boxes and trash | Stew's | miles off his rounds |
+| handing found things to the lost-and-found | the head bartender's (the box is at the bar) | title says whose each thing is; turning in someone's dropped coat is honesty she sees, and taking what is not yours is the hidden mistake |
+| checking your steel at the rack | Dave's (the house rules) | the rack and the 86 ship |
+| backing the bartender, not escalating | Dave's and the bartender on shift | the 86 is the bartender's call; Dave backs them |
+| welcoming a newcomer who just woke | the regulars' ritual, which the staff watch over | welcoming is renewable ([lounge-slate](./lounge-slate.md) § The alpha) |
+| runs to Market Street | the head bartender's (she orders the stock), Dave's (the runners' list) | a completed run is stock on her shelf; a runner who pockets goods is already dropped |
+| tabs and tips | the bartender's | settling exactly is honesty |
+| washing your hands downstairs | Stew's (he bakes) | the restroom's fecal-oral lesson |
+
+- **Players are the regulars** ([bar-cast-slate](./bar-cast-slate.md): only the staff are NPCs). A staff member's
+  relationship with a regular is their regard for that player, built from acts they witness.
+- ⚠ **Gap — what NPCs can witness:** whether an item set on the counter, a drop into the lost-and-found box or a cleared
+  box leaves an event the staff can react to needs a survey. It is a build question.
+
+### 7. Tolla Ninthall, profiled (2026-12-17; named 2026-12-21) **[the owner: "this is really good actually"]**
+
+**Her name** **[DECIDED — the owner, 2026-12-21: "Tolla Ninthall works"]**, under the culture slate's naming model:
+- **formal:** **Tolla Ninthall**, a common-tier Ninefold name, ordinary at home. In the hold she is *Tolla of Nunddakar*
+  (the ninth hall).
+- **ekenames:**
+  - Dave calls her **"Ninthall"**: he is old-fashioned and uses surnames for people he respects;
+  - Jory calls her **"Boss"**, half teasing, and she pretends to hate it. The regulars pick it up from him;
+  - the cutters of Ninefold called her ***Truecount*** (*Dakkutra*), given after the elders' hearing for holding to the
+    true count. It is the last layer of her story, and only her inner circle learns it.
+
+**At the bar:** head bartender, 150 (about 45 in human terms), the weekday opener. She holds the keys, the clipboard and
+the deliveries, and actually runs the place, while letting Dave believe her ideas were his.
+
+**From:** Ninefold Hold, a fiercely Traditional, Proprietary people underground. Her family cut the ninth hall. She
+trained as a cutter, carving new rooms out of the rock over generations.
+
+**The finger.** Before a hold cuts into new rock, someone **sounds** the face: taps it along a set pattern, listens for
+the hollow note of a fault, and counts and records every tap.
+- At about 80 (a twenty-something in human terms), her cutting partner, her closest friend and her **intended**, told
+  her the face was sounded. He had skipped it to make the hall's quota and logged a count he never took.
+- The rock slipped and took **the little finger of her left hand**, the hand she holds a glass with, so it is seen every
+  time she polishes one.
+- Ninefold marries hall to hall, and his family held more of the hall than hers, so the elders' choice was political.
+  He stood by his false count. She told the truth, and the record she could check (the empty tally) proved her right.
+  She was believed, and it cost her a marriage, a friend and her place in the work. Ninefold forgets nothing quickly.
+  She left for the city.
+- **The history behind it** ([culture-slate](./culture-slate.md) § Ninefold's history, 2026-12-21): her intended was of
+  the **Fifth hall, the counting-house**, so the hall of witnessed counts produced the false one. *His family held more
+  of the hall* means the Fifth's investors held more shares in the ninth hall than her family, who were cutting it.
+  The rock slipped at the ninth hall's new face; the hall is still unfinished, like her token. The hearing was about
+  65 years before the Charter.
+
+**What it shapes: who she trusts.**
+- **A count she made herself.** She does inventory because she once trusted a count she did not make. The clipboard is
+  a scar, not fussiness.
+- **People who own what they did.** An owned mistake is forgiven on the spot; a hidden one never is.
+- **Not assurances, not charm.** *"It's handled"* means nothing until she has checked. This is her running friction
+  with the catfolk, and her ease with the troll, who says plainly what he did.
+- **Dave checking her counts is the exception.** Checking is what she would do.
+
+**Her traits (individual, over the species and culture seeds):**
+
+| axis | position |
+|---|---|
+| honesty | strongly Honest |
+| candor | Candid |
+| fairness | strongly Fair |
+| trust | leans Paranoid |
+| diligence | Diligent |
+| patience · composure | Patient · Calm |
+| temperance | Temperate: one measured drink, never on shift |
+| sociability · warmth | Shy · slightly Aloof (warm only inside her circle) |
+| humility | Humble |
+| worldview | slightly Cynical |
+| forgiveness | slightly Forgiving |
+
+- *Forgives the owned, never the hidden* is not two positions on one axis. It falls out of the rest: an owned mistake
+  meets her mild forgiveness, while a hidden one is a lie, which strikes her strong honesty and fairness.
+- **She never comps a drink**: a Proprietary culture, and she counts. Mara's old *"This one's on the house"* is gone.
+
+**Off shift:**
+- **She lives below street level**, in a rented cellar room. A hold-raised dwarf sleeps badly above ground.
+- **She carves soapstone with nine fingers.** A palm-sized model of the ninth hall has been on her shelf for decades.
+- **She sounds things without thinking:** two taps on a new wall before she trusts it, and two taps on the bar before
+  she pours. A regular eventually works out where the habit comes from.
+- **Saturday evenings she is at the end of the rail** while Ambrose works the swing, the colleague she trusts most. One
+  dark beer, slowly; they barely talk.
+- **She avoids Ninefold's people in the city.** She speaks the hold tongue only when muttering at the clipboard.
+
+**Romance:**
+- **Past:** her intended (the story above).
+- **Now:** a decades-long, on-and-off arrangement outside the bar, with a counting-house clerk at Goodkin's, someone
+  whose numbers always add up. They are not a public couple.
+- **Her rule: never anyone from the bar**, staff or patron. In a bar where people do hook up, she is the counterweight.
+- ⚠ **Open, the owner's:** can players romance the staff at all? Her rule answers it for her; the catfolk raises it for
+  real.
+
+**How her story is learned** (the tree dialogue's regard-gated branches; Dave's row uses them):
+
+| she regards you as | you get |
+|---|---|
+| a stranger | the missing finger is visible; ask and it is *"Hall work."* |
+| a regular | the sounding, and that someone skipped it |
+| a trusted regular | the friend, the false count, the elders, why she left |
+| her inner circle | what became of him. *Left open as a hook:* he may be in the city too, perhaps for a bounty writer |
+
+**Pleasing and displeasing her** (§ 6 is the general rule; these are her weights):
+- **Raises her regard:**
+  - owning up out loud (*"I broke a glass"*), her strongest response;
+  - settling a tab exactly, before leaving;
+  - returning glasses, which she feels on her count before she has said a word to you;
+  - turning things in to the lost-and-found;
+  - completing runs;
+  - **counting bottles nobody asked you to count**: the succession arc, and the player she begins to teach;
+  - trying the hold tongue, or asking about the hold (not the finger).
+- **Lowers it:**
+  - a hidden mistake (unforgiven, and noticed by others);
+  - false assurances;
+  - touching the back bar, the stock or her clipboard;
+  - charm offensives, haggling, asking for a free one;
+  - pushing about the finger before she is ready, which rewinds the layers.
+
+**What her culture's practices give her** (2026-12-21, from [culture-slate](./culture-slate.md) § Ninefold's practices):
+- **Her two taps on the bar are the hold's greeting.** A player who greets her the hold's way (two taps, palm laid
+  flat) is speaking her culture back to her, which is among the strongest things that raise her regard.
+- **She lights a lamp for a regular she has decided to welcome**, the hold's highest hospitality. It is the moment a
+  player learns they have moved up a layer with her.
+- **The soapstone hall on her shelf was begun as her betrothal token**, for her intended, and never given. It belongs to
+  the last layer of her story.
+
+⚠ **Gap — a missing finger is not modeled.** Body parts reach the hand (severance and amputation ship), not each
+finger. It lives in her description and history until finger-level hand anatomy exists.
+
+Her relationships with the other staff wait until they are profiled.
+
+### 8. What NPCs carry, and how they pay (2026-12-17)
+
+**Romance: the bar's staff are never romanceable** (decided by the master session; the owner: *"you decide"*). The
+owner's reason: *"it's actually a little uncanny now with LLMs what we could do romance wise, we'd actually need to be
+responsible like how do we feel about actually exploiting players' loneliness."* Romance with NPCs, if it ever comes,
+needs its own responsible design, and the bar is not where to find it by accident. Tolla's *"never anyone from the bar"*
+says it in character.
+- **Flirting is not romance** (the owner: *"that doesn't preclude any of the staff from flirting with you or having
+  those character traits"*). A flirt is a personality, written and played like any other, and it can be part of a
+  bartender's style. What the staff never do is open a romance with a player.
+
+
+**Paying** **[DECIDED — the owner: "yes this is right"]**:
+- **The house card retires.** Its authority was always the seat (a card off a counter already pays for nobody).
+- **Buying for the house goes on the house's account.** *Put it on Dave's account.* The supplier bills the house and
+  the books settle it, which is the credit subsystem's first rung (terms). The authority is the seat, checked when the
+  order is placed. Nothing is carried, and a player hired into a buying seat later works the same way. *(Build: this
+  replaces `issueHouseCardImpl`.)*
+- **Personal spending is coin, from wages, and it is staged content more than an economy.** The owner: *"it can be
+  spent as part of their routine but it needs to be flexible. like they hang out at the bar off shift and they can buy
+  drinks but if they're broke they can still just sit there and hang out. or maybe they leave. or maybe they borrow
+  money! I dunno its all content."* An NPC decides from its traits, regard and purse, never an authored rule. Tolla
+  pays for her own beer (she never comps, herself included).
+- **No electronic transfers for NPCs yet. When they are needed, the NPC gets a carrier** (*"a phone, rather than a
+  unitasker. or possibly a watch!"*) and with it a line. A multitasking device, never a single-purpose card.
+
+**General NPC guidelines** *(proposed 2026-12-17; the payment rows decided)*:
+1. **An NPC carries what their job and story need, and nothing generic.** Every item is a real object: it can be stolen
+   or dropped, and its title is recorded.
+2. **No phones until NPCs need electronic transfers;** then a carrier (phone or watch) and a line, never a unitasker.
+   The house's devices are the house's.
+3. **Coin for personal spending; the house's account for the house's.**
+4. **Their own two sets of clothes, no uniforms** (bar-cast slate § 2). Their culture shapes their dress; the job shapes
+   the work set.
+5. **One telling object each**, the thing a regular learns to read: Dave's watch, Tolla's clipboard.
+6. **What they carry is what you see up close**, so the inventory is honest.
+
+**Tolla's things** **[the owner: "hilka's things are otherwise fine"]**:
+- a paper clipboard of tally sheets and a pencil. She counts on paper first and then enters it on the tablet, because
+  she trusts a count she made herself;
+- the bar's key ring;
+- a bar towel;
+- a purse of coin;
+- her grandmother's iron braid ring;
+- off shift, a soapstone carving and a small knife.
+
+**Her clothes** **[accepted with her things]**:
+- **work:** a dark wool waistcoat over a rolled-sleeve linen shirt, a heavy leather apron and hold boots;
+- **off shift:** a long hold-cut wool coat in earth tones, fastened with a family buckle.
+
+⚠ **Open: the house tablet predates the Exchange design.** It is a screen that `house stock` puts the sheet on. The
+modern shape is the business holding a line, with the stocking app on it as an Exchange app another bar could buy, and
+the tablet a window onto the house's line.
+
+### 9. ⭐⭐ The practice of Dave's Bar (2026-12-22) **[DECIDED — the owner: "yeah write it down"]**
+
+The bar is the proving ground for the routines architecture ([npc-behavior-slate](../engine/npc-behavior-slate.md)
+§ Routines). A venue is a **practice**: the roles, offered activities and norms a place keeps, written by whoever holds
+it. **Dave writes this one**, since it is his house.
+
+**Roles.** A person may hold several at once; Tolla on a Saturday is off-shift staff and a patron.
+
+| role | holder |
+|---|---|
+| owner | Dave |
+| head bartender | Tolla |
+| bartender on shift | whoever is rostered (a hired player, later) |
+| kitchen | Stew |
+| off-shift staff | staff on their own time, **as patrons** |
+| regular | earned: a player the staff know |
+| newcomer | a player new to the bar |
+| patron | anyone drinking |
+| runner | a player on Dave's runners' list |
+
+**What it offers, by spot:**
+
+| spot | activities | to whom |
+|---|---|---|
+| the rail | serve an order · **invite** (a coaster, a water, a nod at the stool) · polish, wipe, prep garnishes in a lull · watch the tabs · cut someone off · the shift-change ritual | the bartender on shift |
+| the end stool | sit with one drink · talk with the bartender · a pastime (Tolla carves, Ambrose reads) | off-shift staff, regulars |
+| the room | take empties back · turn in lost property · welcome someone who just woke | anyone (§ 6) |
+| the back | the office (the books, inventory cover) · the cellar (runs, feeding Pilot) · the kitchen · the restroom downstairs | by role; the restroom for everyone |
+| the door | check your steel at the rack | anyone carrying |
+
+**Norms**, the standards performance is judged against:
+
+| norm | tests |
+|---|---|
+| pay what you owe, and settle before you leave | fairness, honesty |
+| own your mistakes | honesty |
+| check your steel | the house rule |
+| keep off the back bar | property |
+| the bartender's call stands (the 86) | — |
+| don't crowd the rail when it is busy | patience, fairness |
+| take your empties back | § 6 |
+| welcome the newcomer | warmth, sociability |
+| off-shift staff pay like anyone | fairness |
+| ⭐ **when patrons are talking to each other, the rail stays quiet** | patience |
+
+- **Step-back is a norm, not a chatter rate.** Reading the room is part of performing the bartender's role well. It
+  needs one new perception, *people here are talking to each other*, after which invitations wait for a lull.
+- **Traits are exercised through the norms, both ways.**
+  - **Performing:** the actor's traits shape the style (a Patient bartender waits out the lull; an Impatient one cuts
+    in, and the room notices).
+  - **Judging:** the judge's traits weigh what matters (Tolla weighs an unowned mistake far heavier than Jory does).
+  - No trait-specific brains are needed: the practice supplies the situations, and the traits do the weighing.
+
+### 10. Tolla's routine (2026-12-22) **[DECIDED — the owner: "the routine works"]**
+
+Her day is built from what four sources offer her: her **body**, her **seat**, **the bar's practice** (§ 9) and **her
+story** ([npc-behavior-slate](../engine/npc-behavior-slate.md) § Routines). The roster sets her shift and the body sets
+her sleep. Everything else wins the beat on its own terms; **nothing is an authored day**. Her shift is a **scene**
+([stage-and-simulation-slate](./stage-and-simulation-slate.md) § Staging, made concrete): she enters and exits it
+through the console, and her offstage time is billed, never simulated. A game day is about 5 h 40 min real; her 8-hour
+shift is about 1 h 53 min.
+
+**A weekday (Monday to Friday):**
+
+| game time | what | offered by | traits |
+|---|---|---|---|
+| **5:30** | arrives through the lounge's console and walks through the lounge, **half an hour early, always** | story, body | Diligent |
+| **6:00** | **the handoff from Wren**, the shift-change ritual: count, reconcile, read Wren's note, two quiet words. One woman leaving the night, one arriving to the day | seat | Fair, Candid |
+| 6:00–8:00 | **open up**: inventory on paper first, then into the tablet; the par sheet; orders on the house account, posted to the works board as runner jobs. **Monday's count is the big one**, two days of weekend sales | seat | Diligent; Paranoid-leaning (she recounts the till if a stranger was near it) |
+| 8:00–14:00 | **the rail**: serve, strictly in the order people arrived; in lulls polish, wipe and prep; shelve runners' deliveries from the receiving bench; a midday glass count that shows the lounge's returned empties | seat, practice | Fair, Patient (waits out lulls; the rail stays quiet while patrons talk) |
+| any lull | **invitations**: a coaster set down, never a word. Two taps on the bar before every pour | practice, culture | Shy |
+| ~10:00 | **her own lunch** behind the bar: hard cheese and flatbread from a cloth she brought | body, story | Temperate |
+| as needed | the restroom downstairs; water | body | |
+| **14:00** | **the handoff to Jory**. **If he is late, she stays until he comes**, with no cover, because it is her duty. The regulars watch the friction, and her regard for him moves | seat, practice | Diligent |
+| ~14:15 | exits through the console, captured and freed. Offstage (billed at her next entry): the cellar room, the carving, perhaps the clerk, sleep by about 22:00 | story, body | |
+
+**The weekend:**
+- **Saturday 19:00–22:00: the end stool.** One brakk, slowly, while Ambrose works the swing; they barely talk. She pays
+  for it. *(Practice and story; a preferred window, so a broke or tired Saturday can go another way.)*
+- Otherwise offstage. **Inventory waits for Monday.**
+
+**Rarer moments:**
+- **the lamp**, lit for a regular she has decided to welcome;
+- **First Cut**: on Ninefold's hall anniversaries a lamp burns on the back bar all shift, and she will not say why
+  unless she trusts you;
+- **the factor's name** mentioned: a long silence.
+
+**What a player can catch**, every one an act, seen in full by whoever is focused on her:
+- the 6:00 handoff, night to day;
+- the 14:00 handoff, on time or not;
+- Monday's big count;
+- a delivery landing;
+- the two taps before a pour;
+- Saturday at the end stool;
+- the lamp.
+
+None of it is unprompted speech.
+
+**Why the day comes out this way:**
+- **Arriving early** wins because she is Diligent.
+- **Staying for a late Jory** wins because duty outranks going home for her.
+- **Jory's lateness is his own beat's decision** (his Fickle trait, his side hustle). It is never a draw on whether he
+  turns up.
+- **The exceptional day** ([npc-behavior-slate](../engine/npc-behavior-slate.md) § Exceptional events): once, a
+  pressure in her story may top duty while Jory is late. She goes, and **Dave covers the rail for ten or fifteen game
+  minutes**, a scene of its own, remembered by the bar. It can happen; nobody knows if it does. *What pulls her away is
+  left open until her pressures are written.*
+
+### 11. Dave, re-approached: on call, the role first, his story by traces (2026-12-22) **[DECIDED — the owner: "yes to all three"]**
+
+The owner: *"he's my backstop for anyone getting out of line at the bar so I kinda want to keep him always on alert …
+most of the time he's behind a closed door no one enters except other NPCs … dave is mostly reactive compared to the
+rest of the staff but that doesn't mean he's 100% reactive. he does have a story of his own yet it's more mysterious."*
+
+**Three ways a cast member is staged** ([stage-and-simulation-slate](./stage-and-simulation-slate.md) § Staging):
+
+| | how | at the bar |
+|---|---|---|
+| **scheduled** | enters and exits on the roster through the console; offstage billed | Tolla, Jory, Wren, Bev, Ambrose |
+| **on call** | **behind a door, out of memory, until something brings them in**; offstage billed; enters through their own door, narrated | **Dave** |
+| **always present** | never exits; rests **in place, in view** | **Stew**: no bed and no sleep; he powers down where he stands to recharge (the owner: *"he can take care of his needs just by powering down in place"*) |
+
+**What brings Dave through the door:**
+- **trouble, first and always** (raised voices, a weapon drawn, the bartender's 86 call; he is the backstop);
+- the 14:00 and 22:00 handovers and their till counts;
+- a regular he knows arriving;
+- **his own pressures building while he is behind the door** (§ 12).
+
+**A practice can call in an on-call role holder.** A bar event brings the owner through his door: the same narrated
+entry as a console arrival, triggered by an event or a built-up pressure instead of the roster. *"Always on alert"* costs
+no memory, because the bar's practice holds the alarm. (The shipped `enforces` brain already hears the floor from the
+office; this generalizes it.)
+
+**His story is told by traces, not scenes:**
+- the office light on late;
+- the envelope that arrives each month (the residuals);
+- a remark about his room's upkeep;
+- what the staff say about him;
+- the talk tree's three deep stories, told one at a time to the trusted;
+- the rare invitation into his room.
+
+He is the one character whose interior is never shown directly.
+
+**The owner is a role; Dave holds it for now.** The owner: *"if I ever did take over the bar I may hire a floor manager
+for some of what dave does today so it's not a 1:1, the point is more that the bar is mine … if I lost all power of the
+pen the one pocket of the game I want to hold on to is this bar … this bar is where I can exercise my own power of the
+pen to express my artistic voice."*
+- Everything Dave does is something the owner role offers, through player verbs: keeping order, greeting, the till
+  counts, the books, the rota, hiring, the comp.
+- The staff respond to the owner, whoever holds the role.
+- Nothing in the bar depends on Dave being an NPC.
+- The bar is a private holding (its title is the owner's), with no rule about the founder. Whoever holds the role may
+  divide it, for example with a floor manager.
+- **Dave's own fate in that future is left open** (November: *"Dave is forever content"*).
+
+**How he engages** (the owner): *"even though he spends a lot of time in back, he wants to know everything that's
+happening in his bar. so he does come out to talk to people and more importantly people can talk to him, but he keeps
+conversations brief and will put distance between himself and even the most regular regular if they're getting too
+familiar. this is his micromanager side and attention to detail."* **No schedule: a pressure that builds**, perhaps from
+what he hears from the office, exercising his curiosity. How to model that is § 12.
