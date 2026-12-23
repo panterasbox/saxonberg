@@ -50,6 +50,7 @@ import {
   isOwnedTestWorld,
   advanceWorldClock,
   worldClockNow,
+  dress,
 } from '../src/harness';
 
 /**
@@ -196,8 +197,12 @@ async function refused(s: Session, text: string, reason: string): Promise<string
 }
 
 async function read(s: Session, text: string): Promise<string> {
+  // The reply can arrive in more than one frame ("Kept: …" first, the room
+  // after): the read is the reply AND what follows it, or a look reads only
+  // its first line.
+  await s.drainProse();
   const r = await s.cmd(text);
-  const said = await r.said();
+  const said = `${await r.said()} ${await s.listen(1_000).catch(() => '')}`.trim();
   note(`${text} → ${said.slice(0, 500)}`);
   return said;
 }
@@ -224,6 +229,13 @@ async function advance(seconds: number): Promise<void> {
   const back = here;
   const park = seconds >= 6 * 3_600 && p !== undefined && back !== STORE;
   if (park) await goTo(STORE);
+  // ⚠ (soak lane, 12-22) A phone left in a pocket runs flat within ten game
+  // days, and the wallet pays through it: the hand reached 6a's `buy sickle`
+  // with "no means of payment". Through a long jump at the store the phone
+  // sits on the store's own charger, and comes back off it — `from charger`,
+  // never a bare `get phone`, which takes the counter's stock as well.
+  const charging = seconds >= 6 * 3_600 && p !== undefined && (park || back === STORE);
+  if (charging) await act(p!, 'put phone on charger');
   let left = seconds;
   while (left > 0) {
     const step = Math.min(left, 10 * DAY);
@@ -234,6 +246,13 @@ async function advance(seconds: number): Promise<void> {
     left -= step;
   }
   await new Promise((r) => setTimeout(r, 800));
+  if (charging) {
+    if (here !== STORE) await goTo(STORE);
+    await act(p!, 'get phone from charger');
+    // Back into the pocket it came from: in the hand it fills one of two
+    // (step 8's `get 1 pail` was refused with phone and sickle in hand).
+    await act(p!, 'put phone in "breast pocket"');
+  }
   if (park && back) await goTo(back);
 }
 
@@ -401,6 +420,11 @@ beforeAll(async () => {
     x.close();
   }
   p = await Session.open(handle, { startLocation: STORE });
+  // ⚠ (soak, 12-21) Dressed: the hand works a field through the seasons,
+  // and an undressed body dies of cold over the jumps — after which its
+  // wallet is on the corpse (`buy sickle` → no means of payment) and a
+  // shade cannot `drink` (sweep-1's death log found the cold deaths).
+  await dress(p);
 }, 600_000);
 
 afterAll(() => {
@@ -418,21 +442,38 @@ function expectOkish(r: CommandResult): void {
 suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => {
   it('6a. hired on, the home field is ploughed and sown field by field', async () => {
     await toDay(SOW_DAY);
+    // Hired first, hands still free: the home field is wanted for the plough
+    // (the cover drive's step 13), so the herd goes to the back paddock.
+    // ⚠ (soak lane, 12-22) `move` belongs to the herdbook (or to a drafted
+    // animal beside you), and it reaches only the fields next to where you
+    // stand: asked in the field with no book it was unknown-verb, asked at
+    // the book in the yard the back paddock was two fields away — and the
+    // herd grazed the sown wheat to death by Stage C. The book is fixed in
+    // place, so the hand drafts a head (a keeper's act: on shift, in the
+    // yard), WALKS into the field — `goTo` is a fresh login and ends the shift
+    // — and moves the herd from beside it; then walks back and returns it.
+    await goTo(YARD);
+    await doing(p, 'job apply for labourer');
+    await doing(p, 'clock on');
+    await doing(p, 'draft 1');
+    await doing(p, 'go field');
+    await doing(p, 'move college herd to back paddock');
+    await act(p, 'return cow');
+    await doing(p, 'go yard');
     await goTo(STORE);
     await doing(p, 'buy sickle');
+    // Two hands: the sickle rides in a pocket until harvest, so the sacks,
+    // the can and the pail each find a free hand.
+    await doing(p, 'put sickle in "left pocket"');
     // Two sacks: the home field's seed drill (field population D22) lays
     // the crop on half the seed, so 50 kg sows about two-thirds of the
     // hectare — the gate end, the far side, and a strip of the middle.
     for (let i = 0; i < 2; i++) await doing(p, 'buy "seed wheat"');
-    // ⚠ Two words: the potting-soil sack answers to `compost` too, and a
-    // one-word query is not name-ranked (W2's scorer rule).
-    await doing(p, 'buy "compost sack"');
-    await goTo(YARD);
-    await doing(p, 'job apply for labourer');
+    // (The compost is bought at step 9: with both seed sacks in hand a third
+    // sack is set down at the counter and left there.)
     await goTo(HOME_FIELD);
+    // The store was a fresh login, which ended the shift: back on it.
     await act(p, 'clock on');
-    // The home field is wanted for the plough (the cover drive's step 13).
-    await act(p, 'move college herd to back paddock');
     // ⭐ The seedbed is a FIELD's (tracts build D24): each field the drive
     // sows is ploughed by name.
     for (const field of ['the gate end', 'the middle', 'the far side']) {
@@ -488,7 +529,10 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — the home field in spring', () => 
     const tied = await doing(p, 'label wheat trial at the "gate end"');
     expect(tied).toMatch(/tie your label to a stem of wheat at the gate end\s*: trial/i);
     await goTo(HOME_FIELD);
-    expect(await read(p, 'look')).toMatch(/You also see:[^]*\btrial\b/i);
+    const field = await read(p, 'look');
+    // A labeled (named) plant is listed with the living things, on the
+    // `Here:` row — not with the objects under `You also see:`.
+    expect(field, field).toMatch(/(?:Here|You also see):[^\n]*\btrial\b/i);
     const trial = await freshRead(handle, HOME_FIELD, 'look trial');
     // Stage and condition like a pot plant (the unbanded read).
     expect(trial).toMatch(/It is thriving\.|It looks healthy\.|It looks stressed\.|It is failing\./);
@@ -671,6 +715,10 @@ suite.skipIf(!isOwnedTestWorld())('Stage C — care by field, and the hand', () 
   }, 1_200_000);
 
   it('9. compost at the far side: the reply states the kilograms, the far side alone is fed', async () => {
+    // Two free hands for the sack: the can and the pail are done with.
+    for (const t of ['can', 'pail']) await act(p, `drop ${t}`);
+    await goTo(STORE);
+    await doing(p, 'buy "compost sack"');
     await goTo(HOME_FIELD);
     // ⭐ Staging: a hungry far side. The campus hand feeds the hungriest
     // field every beat (W5), so by now she may have filled it — and a
@@ -769,6 +817,8 @@ suite.skipIf(!isOwnedTestWorld())('Stage C — care by field, and the hand', () 
         await advance(10 * DAY);
       }
       await onShift();
+      // The sickle has ridden in a pocket since 6a: into a hand to cut.
+      await act(p, 'ready sickle');
       for (let i = 0; i < 40 && (await p.query('me:i:wheat')).length === 0; i++) {
         await daylight();
         await drink();
