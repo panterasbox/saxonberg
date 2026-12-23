@@ -526,7 +526,7 @@ describe('⭐ the mixin panel and its INVERSE', () => {
     });
 
     it('the composers answer is the component\'s alone — no script asks it', async () => {
-      await expect((async () => WikiApi.composersOf(['CombustibleMixin'], 40))()).rejects.toThrow(/denied WikiApi\.composersOf/);
+      await expect((async () => WikiApi.composersOf(['CombustibleMixin'], 40))()).rejects.toThrow(/denied _?WikiApi\.composersOf/);
     });
   });
 });
