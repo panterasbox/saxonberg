@@ -1385,6 +1385,11 @@ suite('drive 23 — [staged] a restart reads everything back', () => {
       // ⭐ A dozen writes by one person in seconds is a flood by automod's shipped
       // dials (burst 5, 12/min). This step measures persistence, not automod (the
       // automod steps do), so the dials are raised while it stages.
+      // Its own two people: an earlier step's flood hold or acquaintance must not decide this one.
+      ava.close();
+      bo.close();
+      ava = await Session.open(uniqueHandle('d23-ava'), { startLocation: PLAZA, accountAgeS: DAY_S });
+      bo = await Session.open(uniqueHandle('d23-bo'), { startLocation: PLAZA, accountAgeS: DAY_S });
       const restoreAutomod = await raiseAutomodDials();
       const avaName = await nameOf(ava);
       const boName = await nameOf(bo);
