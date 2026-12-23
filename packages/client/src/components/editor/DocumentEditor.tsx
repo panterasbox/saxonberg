@@ -205,10 +205,19 @@ export default function DocumentEditor({
     [suggest],
   );
 
+  const sheet = useRef<HTMLDivElement>(null);
   const editor = useEditor({
     extensions,
     content: initial,
-    autofocus: 'end',
+    // ⭐ The body takes focus when the editor is ready — unless the writer is
+    // already typing somewhere on the sheet. The editor is created a beat
+    // after the sheet shows (lazy chunk, then TipTap), and TipTap's own
+    // autofocus there took focus from a title being typed (the forums walk
+    // once saw title and body run together).
+    onCreate: ({ editor: e }) => {
+      if (sheet.current?.contains(document.activeElement)) return;
+      e.commands.focus('end');
+    },
     onUpdate: ({ editor: e }) => {
       setPreview(null);
       onChange(e.getJSON(), serializeMarkdown(e.state.doc));
@@ -279,7 +288,7 @@ export default function DocumentEditor({
         if (e.target === e.currentTarget) actions.current.back();
       }}
     >
-      <Sheet role="dialog" aria-modal="true">
+      <Sheet ref={sheet} role="dialog" aria-modal="true">
         {post ? (
           <>
             <Row>

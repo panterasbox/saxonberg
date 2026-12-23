@@ -12,6 +12,7 @@ import type { Editor } from '@tiptap/core';
 import { websocketClient } from '../../../services/websocket';
 import { InlineComposer, sendOutcomeOf, type SendOutcome } from '../InlineComposer';
 import { DRAFT_IDLE_MS } from '../useDraft';
+import DocumentEditor from '../DocumentEditor';
 
 const REFUSAL = "New accounts can't post links for their first 1 hour.";
 const KEPT = 'Your reply is kept in the composer.';
@@ -179,5 +180,40 @@ describe('one editor, two chromes (D22, drive 21)', () => {
     });
     expect(preview).toHaveBeenCalledWith('## Plan', 'rich', []);
     await waitFor(() => expect(dialog.textContent).toContain('Plan'));
+  });
+});
+
+describe('the full editor takes focus once, and never from the writer', () => {
+  const props = {
+    initial: { type: 'doc', content: [{ type: 'paragraph' }] },
+    submitLabel: 'Post',
+    refusal: null,
+    refused: false,
+    busy: false,
+    onBack: () => undefined,
+    onSend: () => undefined,
+    onChange: () => undefined,
+    post: { title: '', flair: '', flairs: [], onFields: () => undefined },
+  };
+
+  it('the body has focus when nothing on the sheet does', async () => {
+    const { container } = render(<DocumentEditor {...props} />);
+    await waitFor(() => expect(container.querySelector('.ProseMirror')).not.toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(container.querySelector('.ProseMirror')));
+  });
+
+  it('⭐ a writer already in the title keeps it when the editor comes up (the walk’s title/body mix-up)', async () => {
+    // Focus the title before the editor exists — a layout effect runs before
+    // TipTap creates the editor in its passive one, as a fast writer does.
+    function TypingFirst(): React.ReactElement {
+      React.useLayoutEffect(() => {
+        (document.querySelector('[role="dialog"] input') as HTMLInputElement).focus();
+      }, []);
+      return <DocumentEditor {...props} />;
+    }
+    const { container } = render(<TypingFirst />);
+    await waitFor(() => expect(container.querySelector('.ProseMirror')).not.toBeNull());
+    await new Promise((r) => setTimeout(r, 20));
+    expect(document.activeElement).toBe(container.querySelector('[role="dialog"] input'));
   });
 });
