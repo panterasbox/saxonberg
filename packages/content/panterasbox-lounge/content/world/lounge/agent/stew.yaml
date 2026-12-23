@@ -18,6 +18,14 @@ data:
   shortDescription: Steward 6
   longDescription: |
     A Steward 6, a service model aevex stopped making years ago, its lowercase mark still stamped small on his chest plate. A canvas apron hangs from his neck to keep the grime off a chassis of brushed steel, and his left forearm is a replacement in a darker finish that does not quite match the rest of him. He moves through a room with the unhurried precision of something built to notice what needs doing, and then does it.
+  # ── the dossier ─────────────────────────────────────────────────
+  # Evidence, never values (identity.md): seeded once at onCreate as
+  # `claim` rows. From daves-bar-slate § Steward 6; provisional like the
+  # staff's, for the go-live content pass.
+  archetype: steward
+  prologue:
+    - "Came off an aevex line as a Steward 6, and kept on working after aevex stopped making them."
+    - "Ended up in Dave's pocket bar, where somebody still needed looking after."
   # The slate's carve: work done well is his liking; company is not.
   dispositions:
     - { disposition: diligence, valence: 70 }

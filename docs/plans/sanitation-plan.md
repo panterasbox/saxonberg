@@ -1300,6 +1300,12 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
 - **D136 — the walk's two reds were the walk's (build W10c).** The drop-in's look lands after the move's line (the
   client looks on arrival), and a refusal's backticked commands are shown as written — the convention of every reason
   row with a command in it (`court`, `calendar`, `poll`), not this build's to change.
+- **D137 — the bowl is unmade by design (build, code-complete; `lint:bills`).** D116's `/stuff/thing/toilet-bowl`
+  joins `UNMADE_PARTS` beside the firebrick: porcelain is shaped and fired, no recipe by design (ceramics M1), and the
+  valve is the wear part (D103), so a mend never needs a bowl made. The list grew by one — listed for the owner.
+- **D138 — Stew's dossier (build, code-complete; `lint:dossiers`, ceiling 0).** W9's new Cast row carried none:
+  `archetype: steward` and a two-line prologue from daves-bar-slate § Steward 6 (a discontinued aevex model who ended
+  up in Dave's pocket bar). Provisional, like the staff's, for the go-live content pass.
 
 ## ⭐⭐ Host placement
 
