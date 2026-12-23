@@ -149,6 +149,7 @@ import Location from '../../place/Location';
 import Exit from '../../boundary/Exit';
 import { ContainmentApi } from '../../../api/containment';
 import { MixinApi } from '../../../api/mixin';
+import { LocomotionApi } from '../../../api/locomotion';
 
 const MountSlottedBase = MountableMixin(SlottedMixin(Idea));
 class TestMount extends MountSlottedBase {}
@@ -287,7 +288,7 @@ describe('Mobile.traverse mode-gate', () => {
     }));
     const mover = makeStuff(() => new MobileObject());
     ContainmentApi.move(mover, locA);
-    const guard = await mover.traverse(exit, 'walk');
+    const guard = await LocomotionApi.go(mover, exit, 'walk');
     expect(guard.ok).toBe(false);
     expect(guard.gate).toBe('exitMode');
     expect(mover.getContainer()).toBe(locA);
@@ -305,7 +306,7 @@ describe('Mobile.traverse mode-gate', () => {
     }));
     const mover = makeStuff(() => new MobileObject());
     ContainmentApi.move(mover, locA);
-    await expect(mover.traverse(exit, 'walk')).resolves.toEqual({ ok: true });
+    await expect(LocomotionApi.go(mover, exit, 'walk')).resolves.toEqual({ ok: true });
     expect(mover.getContainer()).toBe(locB);
   });
 });

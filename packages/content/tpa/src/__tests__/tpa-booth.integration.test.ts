@@ -236,7 +236,7 @@ describe("the TPA booth, the cart and the fare (eternal-city W2)", () => {
     // Nobody on the street sees a body appear; they hear it step out.
     expect(heard(passer)).not.toContain("sasha");
     const out = w.booth.getExit("out")!;
-    await LocomotionApi.traverseWithDefault(sasha as never, out);
+    await LocomotionApi.go(sasha as never, out);
     expect(sasha.getContainer()).toBe(w.street);
     expect(heard(passer)).toContain("The console in the");
     expect(heard(passer)).toContain("chimes, and");
@@ -251,7 +251,7 @@ describe("the TPA booth, the cart and the fare (eternal-city W2)", () => {
     const lounger = makeStuff(() => new Watcher());
     ContainmentApi.move(lounger, w.lounge);
 
-    const went = await LocomotionApi.traverseWithDefault(sasha as never, w.booth.getEntryExit()!);
+    const went = await LocomotionApi.go(sasha as never, w.booth.getEntryExit()!);
     expect(went.ok).toBe(true);
     expect(heard(passer)).toContain("steps into the");
     expect((await ride(sasha, w.console, "lounge")).ok).toBe(true);
@@ -265,8 +265,8 @@ describe("the TPA booth, the cart and the fare (eternal-city W2)", () => {
     const w = await seed();
     const sasha = await rider("sasha", w.street);
     const dana = await rider("dana", w.street);
-    await LocomotionApi.traverseWithDefault(sasha as never, w.booth.getEntryExit()!);
-    const second = await LocomotionApi.traverseWithDefault(dana as never, w.booth.getEntryExit()!);
+    await LocomotionApi.go(sasha as never, w.booth.getEntryExit()!);
+    const second = await LocomotionApi.go(dana as never, w.booth.getEntryExit()!);
     expect(second.ok).toBe(false);
     expect(second.reason).toBe("Someone is in the booth.");
     expect(dana.getContainer()).toBe(w.street);
@@ -278,7 +278,7 @@ describe("the TPA booth, the cart and the fare (eternal-city W2)", () => {
     const truck = cart(25, 0.04);
     ContainmentApi.move(truck, w.street);
     sasha.hitch(truck);
-    const went = await LocomotionApi.traverseWithDefault(sasha as never, w.booth.getEntryExit()!);
+    const went = await LocomotionApi.go(sasha as never, w.booth.getEntryExit()!);
     expect(went.ok).toBe(false);
     expect(truck.getContainer()).toBe(w.street);
   });
@@ -287,16 +287,16 @@ describe("the TPA booth, the cart and the fare (eternal-city W2)", () => {
     const w = await seed();
     w.booth.setOpen(false);
     const sasha = await rider("sasha", w.street);
-    expect((await LocomotionApi.traverseWithDefault(sasha as never, w.booth.getEntryExit()!)).ok).toBe(true);
+    expect((await LocomotionApi.go(sasha as never, w.booth.getEntryExit()!)).ok).toBe(true);
     expect(w.street.getContents()).not.toContain(sasha);
-    expect((await LocomotionApi.traverseWithDefault(sasha as never, w.booth.getExit("out")!)).ok).toBe(true);
+    expect((await LocomotionApi.go(sasha as never, w.booth.getExit("out")!)).ok).toBe(true);
     expect(sasha.getContainer()).toBe(w.street);
   });
 
   it("an inbound traveller takes priority: an idle occupant is shown out first", async () => {
     const w = await seed();
     const dana = await rider("dana", w.street);
-    await LocomotionApi.traverseWithDefault(dana as never, w.booth.getEntryExit()!);
+    await LocomotionApi.go(dana as never, w.booth.getEntryExit()!);
     const sasha = await rider("sasha", w.lounge);
 
     expect((await ride(sasha, w.pillar, "market")).ok).toBe(true);
@@ -326,7 +326,7 @@ describe("the TPA booth, the cart and the fare (eternal-city W2)", () => {
     // A second arrival who steps out at once hears no wait at all.
     const dana = await rider("dana", w.lounge);
     await ride(dana, w.pillar, "market");
-    await LocomotionApi.traverseWithDefault(dana as never, w.booth.getExit("out")!);
+    await LocomotionApi.go(dana as never, w.booth.getExit("out")!);
     const after = dana.received.length;
     WorldClockApi.advance(Quantity.of(200, "s"));
     await settle();

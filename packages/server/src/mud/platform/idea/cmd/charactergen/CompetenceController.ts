@@ -34,6 +34,9 @@ import type { CommandContext, CommandModel } from "../../../../api/command";
 import { MessageApi } from "../../../../api/message";
 import { Mml } from "../../../../api/mml";
 import type { Stuff } from "../../../../lib/stuff/Stuff";
+import { StuffApi } from "../../../../api/stuff";
+import { TemplatePaths } from "../../../../lib/paths";
+import type DisciplineCatalogue from "../../catalogue/DisciplineCatalogue";
 
 /** Identity-family self readout — reuse, don't invent a topic. */
 const TOPIC = "act.deed";
@@ -90,6 +93,11 @@ export default class CompetenceController extends RecordControllerBase<Competenc
       ? subject.expressionSuppression()
       : 0;
 
+    // A Discipline reads by its label, not its key (#348): the catalogue is
+    // resident — the bands were read off it.
+    const catalogue = StuffApi.findByTemplatePath<DisciplineCatalogue>(TemplatePaths.disciplineCatalogue);
+    const labelOf = (key: string): string => catalogue?.getDiscipline(key)?.label ?? key;
+
     const heading = isSelf
       ? "Competence"
       : `${subject.getPresentation()} — competence`;
@@ -109,7 +117,7 @@ export default class CompetenceController extends RecordControllerBase<Competenc
       blocks.push(
         // ⚠ `Mml.li` per band — see the note in `ChronicleController`.
         Mml.unorderedList(
-          bands.map((b) =>
+          bands.map((b) => ({ ...b, discipline: labelOf(b.discipline) })).map((b) =>
             Mml.li(
               Mml.fromMarkup(
                 `${Mml.escape(b.discipline)} — ${Mml.strong(b.band).toString()}`

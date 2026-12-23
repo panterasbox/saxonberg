@@ -30,5 +30,10 @@ data:
     - { template: /stuff/thing/clothes/student-shirt, as: shirt }
     - { template: /stuff/thing/clothes/student-trousers, as: trousers }
     - { template: /stuff/thing/clothes/canvas-shoes, as: shoes }
+    # ⭐ A jumper over the shirt (sweep 1, wave 7): an unheated room in
+    # winter reads 5–8 °C, and a shirt alone left every person shivering
+    # through the day on food they could not get — then cold when the food
+    # ran out. A person's row takes it off with `{ remove: jumper, why: … }`.
+    - { template: /stuff/thing/clothes/jumper, as: jumper }
   behaviors:
     - { brain: /lib/behavior/fends, trigger: candidate }

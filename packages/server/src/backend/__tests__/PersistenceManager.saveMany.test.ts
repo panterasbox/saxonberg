@@ -15,6 +15,7 @@ import {
   BatchOnHookedCollectionError,
   SandboxWriteRefusedError,
   type AroundSaveFn,
+  type AroundDeleteFn,
 } from '../PersistenceManager';
 
 type Op = Record<string, { filter?: Record<string, unknown>; update?: Record<string, unknown>; upsert?: boolean; document?: Record<string, unknown> }>;
@@ -30,6 +31,10 @@ function installFake(pm: PersistenceManager): { calls: Op[][]; options: unknown[
     }),
     insertOne: vi.fn(async () => ({ insertedId: { toString: () => 'id' } })),
     updateOne: vi.fn(async () => ({})),
+    deleteMany: vi.fn(async () => {
+      calls.push([]);
+      return { deletedCount: 1 };
+    }),
   };
   vi.spyOn(pm, 'getCollection').mockReturnValue(
     fake as unknown as ReturnType<PersistenceManager['getCollection']>
@@ -114,6 +119,17 @@ describe('PersistenceManager.saveMany', () => {
     pm.registerHook('reenter', 'save', hook);
     await expect(pm.save('reenter', { a: 1 })).rejects.toBeInstanceOf(BatchOnHookedCollectionError);
     expect(calls).toHaveLength(0);
+  });
+
+  it('⚠ deleteMany on a collection with an around-delete hook is refused before anything is sent (the hook is never skipped)', async () => {
+    const { calls } = installFake(pm);
+    const hook: AroundDeleteFn = async (_c, id, next) => next(id);
+    pm.registerHook('hooked-del', 'delete', hook);
+    await expect(pm.deleteMany('hooked-del', { a: 1 })).rejects.toBeInstanceOf(BatchOnHookedCollectionError);
+    expect(calls).toHaveLength(0);
+    // An unhooked collection still bulk-deletes.
+    expect(await pm.deleteMany('plain-del', { a: 1 })).toBe(1);
+    expect(calls).toHaveLength(1);
   });
 
   describe('the sandbox policy is save’s sentence', () => {

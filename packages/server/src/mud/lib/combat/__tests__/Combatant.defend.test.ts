@@ -11,11 +11,14 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { CombatantMixin } from '../Combatant';
 import type { GambitEligibility } from '../../../api/combat';
 import { Idea } from '../../stuff/Idea';
+import { MobileMixin } from '../../spatial/Mobile';
+import { ContainableMixin } from '../../spatial/Containable';
 import type { Stuff } from '../../stuff/Stuff';
 import { StuffApi } from '../../../api/stuff';
 import { makeStuff } from '../../security/__tests__/test-setup';
 
-class Fighter extends CombatantMixin(Idea) {
+// A fighter is a body that moves (its `beforeTraverse` chains Mobile's).
+class Fighter extends CombatantMixin(MobileMixin(ContainableMixin(Idea))) {
   public gambit: GambitEligibility = { ok: true };
   public coup = false;
   public ally: { ok: boolean; reason?: string } = { ok: true };

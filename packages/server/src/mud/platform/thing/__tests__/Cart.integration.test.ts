@@ -142,7 +142,7 @@ describe('haulage integration — self-haul', () => {
     expect(giver.getBorneBurden().rawValue()).toBeCloseTo(before);
 
     giver.hitch(cart);
-    await giver.traverse(north, 'walk');
+    await LocomotionApi.go(giver, north, 'walk');
 
     expect(giver.getContainer()).toBe(locB);
     expect(cart.getContainer()).toBe(locB);
@@ -201,7 +201,7 @@ describe('haulage integration — ridden (animal-hauled)', () => {
     expect(steed.getHaulDraft().rawValue()).toBeCloseTo((25 + 300) * 0.04);
     expect(rider.getBorneBurden().rawValue()).toBeCloseTo(0);
 
-    await steed.traverse(north, 'walk');
+    await LocomotionApi.go(steed, north, 'walk');
 
     expect(steed.getContainer()).toBe(locB); // host moved
     expect(rider.getContainer()).toBe(locB); // rider rode along (ripple)

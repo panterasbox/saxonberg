@@ -34,6 +34,8 @@ import { HotReloadApi } from './hot-reload';
 import { PackLogic } from '../platform/idea/api/PackLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { ParcelOwner } from '../lib/parcel/ParcelRecord';
 
 /**
@@ -471,6 +473,20 @@ export class PackApi {
   /** Read + order the shipped pack manifests (`dependsOn` honored). */
   public static async discoverPacks(): Promise<PackManifest[]> {
     return logic().discoverPacks();
+  }
+
+  /**
+   * The id of the shipped pack whose root (`manifest.root`, longest prefix)
+   * holds `path` when THIS world did not install it (`SAXONBERG_PACKS` left
+   * it out), else `null` — a path under an installed root, or under no
+   * pack's root at all. A restore asks it before setting a missing row's
+   * goods aside: a row missing because its pack was left out of the deploy
+   * is not stale, and the restore fails loudly instead of purging them.
+   * Sync (a disk read of the manifests).
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static uninstalledPackOf(path: string): string | null {
+    return logic().uninstalledPackOf(path);
   }
 
   /**

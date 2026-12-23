@@ -149,4 +149,17 @@ describe("drive 8 — death keeps exactly the coin you carried, on the corpse (m
     expect(worth(back)).toBe(0);
     expect(fallen() + worth(back)).toBe(10_000);
   });
+
+  it("⭐ a player's death is observable in its own tick: the arc and its cause land before the first await (sweep-1)", async () => {
+    // The soak's keep-alive read brought a body current, the body died IN
+    // that read, and the read answered "alive" — the arc landed only after
+    // the chronicle and the bank were written.
+    const room = makeStuff(() => new Room());
+    const body = makeAvatar();
+    ContainmentApi.move(body as never, room as never);
+    const dying = ConditionApi.die(body, "dehydration");
+    expect(body.getMortalArc()).toMatchObject({ cause: "dehydration" });
+    await dying;
+    expect(body.isDestroyed()).toBe(true);
+  });
 });

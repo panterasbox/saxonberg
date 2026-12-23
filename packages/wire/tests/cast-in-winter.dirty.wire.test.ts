@@ -58,12 +58,16 @@ async function advanceTo(h: number): Promise<void> {
   await advanceWorldClock(`${by}h`);
 }
 
-/** App settings are the founder's (the sugar soak's precedent), not a parcel wizard's. */
+/**
+ * App settings are the founder's (the sugar soak's precedent), not a parcel
+ * wizard's. A dial the law sets (the Commerce Act sets the unpaid stand)
+ * refuses `config` (`set-by-law`); the test world stages it directly.
+ */
 async function setSettings(pairs: Array<[string, string | number]>): Promise<void> {
   const founder = await Session.open('founder', { startLocation: WORKS });
   try {
     for (const [key, value] of pairs) {
-      const r = await founder.cmd(`config ${key} ${value}`);
+      const r = await founder.cmd(`testharness setting ${key} ${value}`);
       expect(r.status, await r.said()).toBe('ok');
     }
   } finally {

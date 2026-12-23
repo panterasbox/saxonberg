@@ -100,6 +100,9 @@ const DEFAULT_DARK_BAND_M = 10;
 /** The most dark bands a column has; past it they thicken. */
 const DEFAULT_MAX_DARK_BANDS = 5;
 
+/** The most ways up a held body is carried — more than any column has bands; a guard against a loop of ways. */
+const MAX_RISE_STEPS = 16;
+
 /** What a swimmer's kick is worth against weight, N. */
 const SWIM_THRUST_N = 40;
 
@@ -223,8 +226,9 @@ export interface WaterPlace {
   wayUp(): { exit: Exit } | { reason: string; line: string };
   /**
    * ⭐ A body with nothing left to stay up with goes under (underwater
-   * D12): into the first band of the column, silently. `false` when this
-   * water has no column (you would be standing).
+   * D12): carried down the column's way into its first band, the room
+   * told. `false` when this water has no column (you would be standing)
+   * or the way refuses the body (it stays).
    */
   takeUnder(body: Stuff): Promise<boolean>;
   /**
@@ -241,7 +245,12 @@ export interface WaterPlace {
    * ⭐ Hold a body face-up at the surface (underwater D11): the
    * disconnected player's water answer. Brought up to the surface place
    * and held there, breathing, until they come back or someone moves
-   * them. The dying clock, if it was already running, runs on.
+   * them. The dying clock, if it was already running, runs on. Carried up
+   * the column's ways, a band at a time; `false`, and the body stays, when
+   * a way refuses it: under ice with no hole, held down, or too heavy to
+   * rise (each band's way up asks {@link canRise} — weight). A body that
+   * stays down is not held; its breath drain is frozen while it is
+   * linkdead.
    */
   holdAtSurface(body: Stuff): Promise<boolean>;
   /**
@@ -284,7 +293,7 @@ export interface WaterPlace {
 }
 
 type FloorStuff = Stuff & Floor;
-type WaterHost = Stuff & Container & Shore & Swimmable & {
+type WaterHost = Stuff & Container & Shore & Swimmable & Pick<Exitable, 'canExit'> & {
   getFloor(): Stuff | null;
 };
 
@@ -608,17 +617,22 @@ export function WaterPlaceMixin<TBase extends MixinConstructor<WaterHost>>(Base:
     }
 
     public async takeUnder(body: Stuff): Promise<boolean> {
-      const first = this.bandsNow()[0];
-      if (first === undefined || !MixinApi.isContainable(body)) return false;
-      const column = await waterColumn();
-      const band = column ? await column.bandOf(this as unknown as Stuff & Container, first) : null;
-      if (band === null || body.isDestroyed()) return false;
-      const floor = this.waterFloor();
-      if (floor !== null && MixinApi.isSlotted(floor) && floor.supports(body)) {
-        floor.vacate(GROUND_SLOT, body as unknown as Stuff & Slottable);
-      }
+      // Only a body is taken under — the caller is a drowning body's own breath.
+      if (this.bandsNow().length === 0 || !MixinApi.isMobile(body) || !MixinApi.isContainable(body)) return false;
+      if (body.isDestroyed()) return false;
+      await this.ensureColumnExits();
+      const down = (this as unknown as Stuff & Exitable).getExit('down');
+      if (!down) return false;
+      // ⭐ Down the column's own way, carried by the water (#301): the bare
+      // crossing (#375), never a raw move or a jump — the way's say holds,
+      // the room sees it. No act, so no `canExit`: the body is not leaving
+      // the water, the water is moving it. The floor lets it go as it
+      // leaves (`onExited`).
+      const went = await body.traverse(down, 'swim', {
+        cause: { out: '{{ mover }} goes under.', in: '{{ mover }} sinks down from above.' },
+      });
+      if (!went.ok) return false;
       if (MixinApi.isRespiration(body)) body.releaseHold();
-      ContainmentApi.move(body, band);
       return true;
     }
 
@@ -639,8 +653,26 @@ export function WaterPlaceMixin<TBase extends MixinConstructor<WaterHost>>(Base:
 
     public async holdAtSurface(body: Stuff): Promise<boolean> {
       const surface = this.surfacePlace();
-      if (surface === null || !MixinApi.isContainable(body) || body.isDestroyed()) return false;
-      if (body.getContainer() !== surface) ContainmentApi.move(body, surface);
+      // Only a body is held up — a disconnected player's, or one's own.
+      if (surface === null || !MixinApi.isMobile(body) || !MixinApi.isContainable(body)) return false;
+      if (body.isDestroyed()) return false;
+      // ⭐ Up the column a band at a time, each band's own way up, carried by
+      // the water it is in (#301). A way that refuses (the ice is a ceiling,
+      // a body held down, a body too heavy to rise — `canRise`) leaves the
+      // body where it is: not held.
+      for (let step = 0; step < MAX_RISE_STEPS && body.getContainer() !== surface; step++) {
+        // Below the surface (the loop's own test — `wayUp`'s), the way up is
+        // the band's `up`, as the way down is the surface's `down`.
+        const here = body.getContainer();
+        if (here === null || !MixinApi.isWaterPlace(here) || !MixinApi.isExitable(here)) return false;
+        const up = here.getExit('up');
+        if (!up) return false;
+        const rose = await body.traverse(up, 'swim', {
+          cause: { out: '{{ mover }} bobs up to the surface.', in: '{{ mover }} bobs up to the surface.' },
+        });
+        if (!rose.ok) return false;
+      }
+      if (body.getContainer() !== surface) return false;
       if (MixinApi.isRespiration(body)) body.holdUp();
       return true;
     }
@@ -856,11 +888,8 @@ export function WaterPlaceMixin<TBase extends MixinConstructor<WaterHost>>(Base:
 
     /** ⭐ A body in the water leaves by swimming. */
     public canExit(mover: Stuff & Mobile & Containable, via: Exit): VetoResult {
-      const base = (Base.prototype as { canExit?: (m: unknown, v: unknown) => VetoResult }).canExit;
-      if (base) {
-        const veto = base.call(this, mover, via);
-        if (!veto.ok) return veto;
-      }
+      const veto = super.canExit(mover, via);
+      if (!veto.ok) return veto;
       const floor = this.waterFloor();
       if (floor === null || !floor.supportIsSlotted()) return { ok: true };
       if (floor.supports(mover)) return { ok: true };

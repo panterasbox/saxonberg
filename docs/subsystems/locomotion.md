@@ -141,28 +141,68 @@ emissionAt(mover)            → EmissionData | null
 eligibleModes(actor)         → readonly LocomotionMode[]
 engagedMode(actor)           → LocomotionMode | null (non-Mobile-safe)
 isTransientEngagement(mode, exit) → boolean
-engageAround(actor, mode, exit, action) → Promise<TraversalGuard>  (internal to Mobile.traverse)
+engageAround(actor, mode, exit, action) → Promise<TraversalGuard>  (internal to go)
 defaultModeFor(actor)        → string (chain: setting → bodyplan → 'walk')
-traverseWithDefault(actor, exit) → Promise<TraversalGuard>  (= actor.traverse(exit, defaultModeFor(actor)))
+go(actor, exit, mode?, words?) → Promise<TraversalGuard>  (THE ACT — mode defaults to defaultModeFor)
 ```
 
-## ⭐⭐ The one crossing — `Mobile.traverse`
+## ⭐⭐ Two calls: the act (`LocomotionApi.go`) and the crossing (`Mobile.traverse`)
 
-Every self-powered move — a player's `go`/`climb`/`ride`, an NPC brain,
-a `Journey` leg — is one call, `actor.traverse(exit, mode)`, and it owns
-the whole sequence. Callers choose the exit and the mode; the crossing
-decides whether, and does it. A refusal is **returned** as a
-`TraversalGuard`, never thrown.
+⭐ **The owner's ruling (#375, sweep-1 review, 2026-12-22):** *"mobile
+gives you two things: the ability to move through exits, and the ability
+to teleport. they're distinct and there's no such thing as 'teleporting
+through an exit'."* — and `traverse` *"says nothing about who's acting
+… it shouldn't have to be anything more than Mobile things moving through
+exits when it comes to horses and carts and anything else."*
+
+So movement through a way is two calls:
+
+- **`mobile.traverse(exit, mode?, words?)` — the bare crossing.** A
+  Mobile thing passes through a way: the way's own `canTraverse`, an
+  exit that applies the crossing itself, the far side's `canEnter`, the
+  move, the lines, the ripple, the witnesses, the arrival look. It says
+  nothing about who is acting. A rider carried by its mount, a body
+  thrown out of a fight, a body the water takes under or holds up: each
+  is this call alone, with the caller's words (`cause`/`by`, the `Move`'s
+  CAUSE tier) or `silent` (named in somebody else's line). `mode` defaults
+  to the mover's own (`defaultModeFor`); it chooses the derived line's verb,
+  the hazards' read and the concealment cost.
+- **`LocomotionApi.go(body, exit, mode?, words?)` — the act.** A body goes
+  through a way under its own power: a player's `go`/`climb`/`ride`, an
+  NPC brain, a `Journey` leg, a led animal, an animal called. It owns the
+  whole act and ends in `traverse`. Callers choose the exit and the mode;
+  the act decides whether, and does it. A refusal is **returned** as a
+  `TraversalGuard`, never thrown.
 
 | step | what | who can hook it |
 |---|---|---|
-| 1 gate | `LocomotionApi.canTraverseExit` — the cascade below; the exit's own `canTraverse` is **async**, so a ford reads its river, a pass its snow and an ice crossing its sheet *as it is asked* | the exit's `canTraverse` (`@hook`); the rows (modes, body plans, enablement hosts) |
-| 2 the mover's say | `beforeTraverse(via)` → `TraversalGuard` — may act and refuse | any mover mixin; **combat's flee** is the first (a parting shot, a pin that holds you, gate `breakaway`) |
-| 3 passthrough | a ride/drive mode hands the crossing to the conveyance host, which runs 1–7 under its own mode | — |
+| 1 gate | `canTraverseExit` — the cascade below; the exit's own `canTraverse` is **async**, so a ford reads its river, a pass its snow and an ice crossing its sheet *as it is asked* | the exit's `canTraverse` (`@hook`); the rows (modes, body plans, enablement hosts) |
+| 2 the mover's say | `beforeTraverse(via)` → `TraversalGuard` — may act and refuse (`MobileMixin`'s default: nothing to say) | any mover mixin; **combat's flee** is the first (a parting shot, a pin that holds you, gate `breakaway`); the place ban; a beast's balk |
+| 3 passthrough | a ride/drive mode is the conveyance host's OWN act (`go(host, exit, hostMode)`), whose ripple carries the rider through | — |
 | 4 engage | `engageAround`: engaged mode, then exertion + limp **only if the crossing happened** | — |
-| 5 apply | `exit.applyTraversal(mover)` — an exit that handles the crossing itself (the wardrobe) | the exit (`@hook`) |
-| 6 the places' say | `canExit` on the source, `canEnter` on the destination (`VetoResult` → gate `veto`) | the rooms |
-| 7 the move | the departure line, `ContainmentApi.move`, the conveyance ripple + the tow + the led, the arrival line (one for the party — [messaging.md § Movement lines](./messaging.md#movement-lines--built-from-the-move)), `onExited`/`onEntered`/`onTraversed`, hazards, concealment, the arrival sense | the rooms + the mover (`on*`) |
+| 5 the place left | `canExit` on the source (`Exitable`'s default: yes) — the place's say on a body **leaving of its own accord**, read under the engaged mode (the water's *swim for it*) | the rooms |
+| 6 the crossing | `mobile.traverse(exit, mode, words)` — below | — |
+
+The bare crossing, `Mobile.traverse`:
+
+| step | what | who can hook it |
+|---|---|---|
+| a the way | `exit.canTraverse(mover, mode)` | the exit (`@hook`) |
+| b apply | `exit.applyTraversal(mover)` — an exit that handles the crossing itself (the wardrobe) | the exit (`@hook`) |
+| c the place entered | `canEnter` on the destination (`EntryVeto` → gate `veto`) — one body at a time in a booth holds for a thrown body too | the rooms |
+| d the move | the departure line (unless `silent`), `ContainmentApi.move`, the conveyance ripple (riders: `traverse(…, { silent })`) + the tow + the led (each its own `go(…, { silent })`), the arrival line (one for the party — [messaging.md § Movement lines](./messaging.md#movement-lines--built-from-the-move)), `onExited`/`onEntered`/`onTraversed`, hazards, concealment, the arrival sense | the rooms + the mover (`on*`) |
+
+⭐ **Why `canExit` is the act's and `canEnter` the crossing's.** The
+only `canExit` (the water's) reads the mover's ENGAGED mode — *you
+cannot walk out of a pool you are swimming in* — which is a fact about a
+body leaving by itself. A body the water carries out of itself, or a
+fight throws out, is not leaving: it is moved, and asking it to swim for
+it was the bug #301's review patched with a carrier option. `canEnter`
+(the booth's one body at a time) is the far side's capacity, true however
+the body arrives. ⚠ An act's crossing asks the way's `canTraverse` twice
+(the cascade, then the bare crossing): the world may move between the
+flee and the move, and the second ask is the crossing's own. `canTraverse`
+is a read.
 
 ⭐ **One question, one hook.** *May this mover pass, now?* is
 `Exit.canTraverse`, and it is async so it can read whatever moves. A
@@ -172,11 +212,15 @@ last-known summary (a ford's last read of its river). (A separate
 `prepareTraversal` step lived here briefly while `canTraverse` was sync;
 it was the same question asked in two halves, and it is gone.)
 
-**A carried rider** (`opts.carriedBy`, the ripple's) skips 1–4: it is
-carried, not walking — only the exit's own `canTraverse` under the
-host's mode, and it never exerts.
+**A carried rider** is the bare crossing alone (the ripple's
+`traverse(exit, mode, { silent: true })`): it is carried, not walking —
+only the way's own `canTraverse` under the host's mode, no flee, no
+`canExit`, and it never exerts. There is no carrier option: a carried
+crossing is simply a `traverse` that no act wrapped (`carriedBy` and
+`inParty` retired with #375).
 
-⚠ **Why one place (the climate build, 2026-10-10).** The controller
+⚠ **Why one act (the climate build, 2026-10-10; the act moved off
+`Mobile` into `go` with #375).** The controller
 used to run the gate and the flee itself and then call `traverse`, which re-ran the
 exit's gate as a backstop — two layers each deciding, and an NPC brain
 or a `Journey` leg skipped the controller's half entirely (no body-plan,
@@ -188,7 +232,7 @@ controller resolves, calls, and renders.
 ⭐ **The host hears of it** (cordage D11): on an ok crossing in a mode with
 an enablement mixin, the guard carries the host the enablement walk found
 (`TraversalGuard.host`, threaded past haulage in `canTraverseExit`), and
-`traverse` calls `host.afterEnabledTraverse(actor, direction, exit)` inside
+the act calls `host.afterEnabledTraverse(actor, direction, exit)` inside
 the engagement, after the move and its witnesses. Climbable, Swimmable and
 Flyable default it to nothing; a rope at a drop takes its wear, parts or
 spills there. The belay (`BelayEngagement`, `belay <person>`) catches the
@@ -345,8 +389,8 @@ and must stay so — a duration on ordinary movement would put a real-time
 toll on every step in the game. Where movement *does* take time (a wagon
 to the next town) the time belongs to the transport pack's Journey
 ([logistics.md § The Journey](./logistics.md)): a sustained engagement on
-the driver whose every beat issues the same `traverse` a player's `go`
-does, spending `Exit.edgeMinutes × 1/LocomotionMode.speed × loadFactor`
+the driver whose every beat issues the same act (`LocomotionApi.go`) a
+player's `go` does, spending `Exit.edgeMinutes × 1/LocomotionMode.speed × loadFactor`
 game minutes per leg. `Exit.edgeMinutes` is authored per EDGE — an event
 budget, not a metric: no `Exit.length`, nothing derived from `coords` —
 and nothing in the kernel reads it. `speed` is the relative multiplier
@@ -393,11 +437,22 @@ Passthrough modes (`ride`, `drive`) have `medium: null` and are never
 admitted directly — the controller substitutes the host's mode at
 the gate call site (see `LocomotionControllerBase.execute`).
 
-## Mobile.traverse returns its refusal
+## The act and the crossing return their refusal
 
-`Mobile.traverse` RETURNS the first failing step's `TraversalGuard`
-(see **The one crossing** above); it no longer throws `ContainmentError`
-on a gate, and a `canExit`/`canEnter` veto comes back as gate `veto`.
+`LocomotionApi.go` and `Mobile.traverse` RETURN the first failing step's
+`TraversalGuard` (see **Two calls** above); neither throws
+`ContainmentError` on a gate, and a `canExit`/`canEnter` veto comes back
+as gate `veto`.
+
+⚠ **The timed crossing is the movement verbs', not the act's** (#375,
+left). A way whose length is the cost (`Exit.crossingRealS` > 0 — a
+column band, a reach, a ferry) is held for its real seconds by
+`LocomotionControllerBase.cross` (a `ManualBuildStep` on the hands, the
+*You swim down.* line, `stop` leaves you where you were), which then
+calls `go`. Moving that hold into `go` would make every NPC errand, follow
+and Journey leg over such a way timed too — a behavior change, and the
+hold's IO (the hands slot, the busy refusal, the note) is a controller's.
+It is listed on [class-cleanup-slate](../slates/tech-debt/class-cleanup-slate.md).
 Brains read `guard.ok` (`follows` remembers a leader only on a step that
 happened; `stocks` reports a stranded keeper).
 

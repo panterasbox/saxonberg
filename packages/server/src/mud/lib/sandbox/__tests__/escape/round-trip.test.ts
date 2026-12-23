@@ -36,6 +36,7 @@ import type { Containable } from '../../../spatial/Containable';
 import type { Container } from '../../../spatial/Container';
 import type { Mobile } from '../../../spatial/Mobile';
 import { Document } from '../../../../lib/persistence/Document';
+import { LocomotionApi } from '../../../../api/locomotion';
 
 /*
  * ⚠⚠ **A 20 s timeout, and the number is a MEASUREMENT rather than a
@@ -256,7 +257,7 @@ describe('sandbox-escape: the round-trip criterion', () => {
     ).getExit('crossing');
 
     // ENTER through the door.
-    await (avatar as unknown as Mobile).traverse(passage, 'walk');
+    await LocomotionApi.go(avatar as never, passage, 'walk');
     const wireBody = SandboxApi.activeBodyFor(PLAYER)!;
     expect(wireBody).toBeTruthy();
 
@@ -308,7 +309,7 @@ describe('sandbox-escape: the round-trip criterion', () => {
         const out = (
           entry as unknown as { getExit(d: string): SandboxCrossingExit }
         ).getExit('out');
-        return (wireBody as unknown as Mobile).traverse(out, 'walk');
+        return LocomotionApi.go(wireBody as never, out, 'walk');
       },
       { acting: { boundary: 'test' }, circleScope: OMNI_SCOPE }
     );

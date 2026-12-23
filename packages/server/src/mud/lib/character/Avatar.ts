@@ -766,7 +766,8 @@ export default abstract class Avatar extends AvatarBase {
     // transient occupant, so it ignores the returned Warren (no fixture
     // registration — host migration drains occupants separately).
     const { container } = await ContainmentApi.resolveLanding(ref);
-    ContainmentApi.move(this as unknown as Stuff & Containable, container);
+    // A body lands by its own mixin, silently — a spawn is not announced (#301).
+    this.teleport(container, { silent: true });
   }
 
   /**

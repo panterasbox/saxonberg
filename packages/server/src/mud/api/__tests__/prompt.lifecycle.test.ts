@@ -290,3 +290,35 @@ describe('PromptApi — mqlMany lifecycle', () => {
     await expect(p).resolves.toEqual([a]);
   });
 });
+
+describe('PromptApi — two sockets, one person (#359)', () => {
+  beforeEach(() => {
+    StuffApi.clearAll();
+    ShadowApi._clearAllForTesting();
+    EventApi._clearAllForTesting();
+    PromptApi._clearAllForTesting();
+  });
+
+  it('a question asked on one socket is answered from the person\'s other socket; another person\'s is refused', async () => {
+    await bootRegistry();
+    const { interactive, avatar } = await makeAvatarInteractive();
+    const second = await StuffApi.create(() => new Interactive('sock-2', 'sess-2', { _id: 'u1' } as never));
+    second.transferTo(avatar);
+    const envelopes = captureEnvelopes(avatar);
+    const promise = interactive.promptChoice('Pick', [
+      { label: 'A', response: 'a' },
+      { label: 'B', response: 'b' },
+    ]);
+    const promptId = envelopes[0]!.promptId!;
+
+    const stranger = await StuffApi.create(() => new Avatar());
+    const theirs = await StuffApi.create(() => new Interactive('sock-3', 'sess-3', { _id: 'u2' } as never));
+    theirs.transferTo(stranger);
+    theirs.handlePromptResponse({ promptId, response: 'a' });
+    expect(PromptApi._getResolverCountForTesting()).toBe(1);
+
+    second.handlePromptResponse({ promptId, response: 'b' });
+    await expect(promise).resolves.toBe('b');
+    expect(PromptApi._getResolverCountForTesting()).toBe(0);
+  });
+});

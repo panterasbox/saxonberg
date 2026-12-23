@@ -27,6 +27,7 @@ import SandboxCrossing from '../../platform/thing/sandbox/SandboxCrossing';
 import type { Containable } from '../../lib/spatial/Containable';
 import type { Container } from '../../lib/spatial/Container';
 import { Document } from '../../lib/persistence/Document';
+import { LocomotionApi } from '../locomotion';
 
 /*
  * ⚠ **20 s, not vitest's 5 s default.** Every sandbox test stands up a
@@ -141,7 +142,7 @@ describe('go wardrobe (the real command path)', () => {
         getExit(d: string): import('../../lib/boundary/Exit').default;
       }
     ).getExit('crossing');
-    await (avatar as unknown as import('../../lib/spatial/Mobile').Mobile).traverse(
+    await LocomotionApi.go(avatar as never, 
       exit,
       'walk'
     );
@@ -161,9 +162,7 @@ describe('go wardrobe (the real command path)', () => {
           getExit(d: string): import('../../lib/boundary/Exit').default;
         }
       ).getExit('out');
-      await (
-        wireBody as unknown as import('../../lib/spatial/Mobile').Mobile
-      ).traverse(back, 'walk');
+      await LocomotionApi.go(wireBody as never, back, 'walk');
     });
     expect(interactive.getHolder()).toBe(avatar);
     expect(avatar.isParked()).toBe(false);

@@ -738,7 +738,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     //
     // ⚠ Armed by DAY rather than by a recomputed sunset, and that is
     // the honest simplification: sunset drifts through the year, but a
-    // settle is idempotent per night (`_lightingNight` guards it), so
+    // settle is idempotent per night (`_lightingNight`, noon to noon, guards it), so
     // firing at a fixed daily cadence from the first sunset lands
     // inside the right night everywhere. The BOOT settle below is what
     // makes a restart at midnight not un-light the town.

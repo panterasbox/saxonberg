@@ -335,6 +335,10 @@ for the rule it enforces. `DomainHook.aroundSave` also calls
 authors `data.container` (runtime-only since 2026-10-15 —
 [spatial.md](./spatial.md)).
 
+The second is `UpdateEventsHook`, the box's ledger's writer gate: only the
+boot, the stop and the follower write `update_events` (see
+[live-ops.md § The ledger](./live-ops.md)).
+
 ⚠ **A consequence for the pack installer: its content writes cannot
 simply be parallelized.** The around-save hook validates the folder/leaf
 invariant by walking the row's ancestors, which reads rows an earlier
@@ -974,6 +978,41 @@ that keep a record, and only after their `restoreOrSeed`); the
 (`Persistable(Compartment)`) is a dependent of her warren
 ([holding.md](./holding.md) § The plan is the INITIAL mint).
 
+### ⭐ A stale reference never bricks a restore
+
+A record can cite a row that has since moved or been deleted (a content
+rename between two deploys — there are no migrations). The restore sets
+that ONE thing aside, says so in one log line naming it and the missing
+path, and the rest of the record restores
+([stale-reference-boot-slate](../slates/tech-debt/stale-reference-boot-slate.md)):
+
+- **a field** — a constituent (`identity:constituent`) field whose cited
+  row is gone (`StuffApi.ensureConstituent` answers `false` only for a
+  missing row) is skipped in `restore` mode by the `TemplateApplier`; its
+  class default stands. Set, its setter's synchronous read would meet the
+  missing row and throw — the lye move (!644) died at boot that way. Mint
+  and go-live keep the degraded holder (`lint:census` refuses the row).
+- **an item, or a nested host** — `restoreItem` / `cloneHost` mint through
+  `setAsideIfStale`: when the mint throws and no row holds the path, the
+  thing (and what it held) is skipped. Any other failure throws as before;
+  the row is read only on a failure.
+
+⚠ **A pack left out of the world is not a stale reference.** Before
+either skip, the restore asks `PackApi.uninstalledPackOf(path)` — the
+shipped pack whose root holds the path (longest prefix), when this
+world's `SAXONBERG_PACKS` did not install it. If there is one, the
+restore THROWS naming the pack: a deploy that left a pack out fails
+loudly, rather than setting aside — and so purging at the next save —
+every player's goods from that pack. A path under an installed root, or
+under no pack's root (`/stuff`), is skipped as above. (A commons row a
+left-out pack ships outside its own root is not covered: the root is
+what is asked.)
+
+The set-aside thing is **dropped**: the host's next capture writes the
+record without it. Still open on the slate: author diagnostics for the
+skip, the rest of the census (marshalled runtime fields, class paths,
+`extends:`), and the pre-deploy check.
+
 ### `captureHostOf` — the mutating-act capture
 
 Capture is **event-driven, not periodic**: autosave is Avatar-only.
@@ -1012,6 +1051,19 @@ ready — so a process killed at its grace has kept every batch already
 written — and returns `ShutdownCaptureReport { captured, failed, ms }`,
 logged as `shutdown captured <n> persistable host(s) in <ms> ms (<f>
 failed)`, the line an operator (and the db-performance drive) reads.
+
+⭐ **Each host once, the players first** (#197, sweep-1). A warren's rooms
+are its dependents AND hosts in the population, so the sweep wrote each
+room once for itself and again for every host above it; a taken-set
+writes each host once. Connected bodies are queued ahead of the places, so
+a stop killed at its grace has kept the players. `AppBootstrap.shutdown`
+logs each phase (`shutdown took <ms> — clock · record layer · play
+buckets · capture · stop row`) and `Server.stop` times the socket and
+HTTP close apart: a wire world's stop measured 40–70 s while its capture
+took 1–5 s, so the line names where the rest went. ⚠ The play-bucket
+flush (`StandingApi.flushPlay`, gated `SystemRootOf('shutdown')`) was
+refused at every stop until then — `runAsSystem` pushed a frame above the
+stop's own root; it runs under a `shutdown` root of its own.
 
 ⚠ A `PersistableRegistry` briefly sat here, with hosts enrolling on
 `setPersistenceKey` and withdrawing on destruct. It was deleted: a third
