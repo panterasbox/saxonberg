@@ -894,6 +894,19 @@ chosen; `chronicle`; the bar's `look`; `talk to tolla`; `read board`; `calendar`
   on restore (authored citation, P3) — a content drop of a language needs a reset.
 - `check-soak-drives` is red until W9 writes `culture-language.soak.wire.test.ts` (expected).
 
+#### W4 — done (2026-12-23) `83a345e982`
+
+- `Scene.inLanguage` strips `text` per recipient (`withoutWords`); `Vocal.say` returns `SayResult` with
+  `language-not-spoken`; `say --in`; `reasons/language/`; `BrainContext.say(…, language?)`. Live: the three lines
+  word for word in a booted world.
+- Decisions: the word is named through `GrammarApi.nameAmong` (via `LanguageCatalogue.languageNamed`), not
+  `byWord` + a compare (`lint:hand-matchers` 0) — so a handle prefix (`ho`) also names; roster order common first then
+  by name (`LanguageCatalogue.roster()`, out of the controller for `controller-decisions`); `unheard` keyed by
+  audience; the language check precedes the mute check.
+- ⚠ Product gap raised to the owner: the `say` help paragraph and the `--in` option description are new words.
+- Census 5: only the sleeper reads `text` (tolerates it; tested); the speech witness tested; record layer, renown and
+  the overlay never carry speech text.
+
 ## Drive record
 
 *(appended at build time)*
