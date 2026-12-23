@@ -14,7 +14,9 @@
 > portal (§ 9) · pages shipped by the pack that adds the thing · `wiki-starter` for cross-cutting
 > concepts, the guides and the portals · `/finalize` graduating the player-facing version into the
 > pack's pages · live values transcluded, never restated · spoiler levels for discovery content only
-> · then the public read route (level 0), link previews, a read deep link, caching
+> · ~~the public read route (level 0), link previews, caching~~ (✅ shipped — cms W6, 2026-12-22 →
+> [wiki.md § The public page](../../subsystems/wiki.md)) · the public route's **rate limit** · the
+> **read** deep-link intent
 > **Size:** a build
 
 Settles the [wiki slate](./wiki-slate.md)'s open question 5 (anonymous read).
@@ -99,11 +101,13 @@ The 600–800 pages, portal by portal — an agent per pack or portal, reviewed 
 build 1 only for the portals and tags; nothing else. Timed by the owner to land just before
 broadcasting starts, so the pages describe the platform as it is then.
 
-### Later — the public route
+### Later — the public route ✅ (but two pieces)
 
-Level-0 pages over the same renderer, link-preview tags, caching, a rate limit, registered before the
-client's catch-all; and **the read intent** — the deep link that opens a page in the client's wiki
-mode. Not in either build.
+Shipped with the cms build (W6): `/wiki/<ns>/<page>`, level 0 over the same renderer, link-preview
+tags, a 60 s single-flight cache, mounted before the client's catch-all → [wiki.md § The public
+page](../../subsystems/wiki.md). **Left:** a **rate limit** on the route (the cache ships; a limiter
+does not), and **the read intent** — the deep link that opens a page in the client's wiki mode
+([deep-links-slate](../client/deep-links-slate.md)).
 
 ## 6. The lens pass
 
@@ -123,8 +127,8 @@ nobody reads.)*
 
 ## 7. Open
 
-1. **The URL shape** — beside the deep links' `/go/…`, or its own path (public-route step).
-2. **The public route's cache** — how long, and invalidated by a page edit (public-route step).
+1. ~~**The URL shape**~~ — its own path, `/wiki/<namespace>/<page>` (owner, cms ruling 8).
+2. ~~**The public route's cache**~~ — 60 s, not invalidated by an edit (cms W6).
 3. **Read on the phone** — whether the wiki's panel card is a drawer from the left, as chat's channel
    list is (modes-slate § 6b).
 4. **A changed pack page under a player's edit** (§ 10) — the note is decided; whether the edit's

@@ -332,9 +332,15 @@ test suite (~160s) is too slow to gate commits, so tests belong in CI
 
 ### Documentation (live now)
 
-The `pages` job runs `pnpm docs` (TypeDoc → static site) and publishes
-it to GitLab Pages from the default branch. The project is public, so
-the docs are reachable without a GitLab login.
+The `pages` job (manual) runs `pnpm run docs` (TypeDoc → static site,
+`scripts/build-reference.ts`: the kernel, then the capability packs in
+groups of 13, one process at a time at a 6 GB heap), then `docs:check`
+(every page the game links into the site exists), copies the client's
+fonts, and publishes to GitLab Pages from the default branch. The site is
+grouped by `mud/lib/<subsystem>` folder, in the client's look, with a
+**Kernel** + per-pack sidebar, and each mixin's page links its wiki page
+(cms W7). The project is public, so the docs are reachable without a
+GitLab login. ⚠ A full build measured 28 min (kernel ~15 min).
 
 ### ⭐ The box follows master (live-ops, 2026-12)
 
@@ -352,7 +358,8 @@ the docs are reachable without a GitLab login.
   in-game countdown; at zero the server saves everyone and exits; systemd
   (`Restart=always`) starts it again through `deploy/dev/prepare.sh`, which
   fast-forwards to `origin/master`, runs `pnpm install --frozen-lockfile`,
-  builds `@saxonberg/types`, fetches the client bundle and runs
+  builds `@saxonberg/types`, fetches the client bundle and the newest
+  reference (step 6) and runs
   **`pnpm gen:authorship`** — so everything that was waiting goes live. A
   `systemctl stop` stays stopped.
 - ⭐ **`gen:authorship`** writes `packages/server/.generated/authorship.json`
@@ -444,6 +451,17 @@ wedged the instance until a reboot ~22 hours later.
   artifact the build context carries in. This is the **self-hoster's
   image** — `deploy/prod/docker-compose.yml` is the example that runs it. Our
   box never runs it.
+- **`build-reference`** (stage `build`, cms W3) — on the **Friday release
+  schedule** (default branch only), or ▶ on master: `pnpm run docs`, then
+  `reference.tgz` (`author-surface.json`, `authorable-fields.json`,
+  `reference.json`) uploaded as the generic package
+  `reference/<UTC commit date>-<short sha>/` (a fixed `latest` is impossible:
+  the group refuses duplicate generic packages). A key already published is
+  skipped. `NODE_OPTIONS=--max-old-space-size=6144`, timeout 2 h. The box
+  serves the greatest key — `prepare.sh` step 6 at boot, the follower after a
+  look ([live-ops.md § The follower](./subsystems/live-ops.md)) — so `help`'s
+  api, mixin and type topics exist in production; it may lag master by up
+  to a week. `tag-release` skips this schedule's pipeline.
 - **`write-env`** (stage `config`, manual, master) — `materialize-env.sh dev`
   and `scp` to `/srv/saxonberg/.env`. It restarts nothing: the file takes
   effect at the next reboot.
@@ -676,7 +694,10 @@ Registry; `deploy/prod/docker-compose.yml` + `deploy/prod/Caddyfile` are the
 example that runs one: an `.env` beside them, `IMAGE_TAG=<release>`, your
 hostname in the Caddyfile, `docker compose up -d`. The image stamps its own
 version, serves its own client, and gives a stop ten minutes to save
-(`stop_grace_period`).
+(`stop_grace_period`). ⚠ The image's build stage builds the engine's
+reference (`pnpm run docs` at `--max-old-space-size=6144`, the last step of
+its `RUN` so a failure names itself) and keeps only the projection: a
+self-hoster's build machine needs **~6 GB** free for it.
 
 ## Configuration & secrets
 

@@ -1,21 +1,27 @@
 # CMS / content-authoring-tools slate (working doc)
 
-> **Maturity:** mostly built · 2026-12-21 (alpha = browse + search + the text editor; the editors, drafts and review gate are beta)
+> **Maturity:** alpha built · 2026-12-22 (the alpha CMS — browse, search, `cms <path>`, read only, Open as card — shipped; editing beyond the text editor is beta)
 > **Status: PARTIAL** — the code editor, the REST surface + attribution
-> bridge, git, diagnostics and the Studio (the generic schema-driven form +
-> the blueprint catalogue) shipped, and the CMS became CARDS in the play
-> client's one feed → [cms.md](../../subsystems/cms.md),
-> [studio.md](../../subsystems/studio.md),
+> bridge, git, diagnostics, the Studio (the generic schema-driven form +
+> the blueprint catalogue), the CMS as CARDS, and **the alpha CMS build**
+> (every player browses the three trees; search over names and paths;
+> `cms [<path>]`; versions compared in each store's write funnel; the
+> **read only** chip and **Open as card**) shipped →
+> [cms.md](../../subsystems/cms.md), [studio.md](../../subsystems/studio.md),
 > [git-workflow.md](../../subsystems/git-workflow.md),
 > [diagnostics.md](../../subsystems/diagnostics.md)
-> **Left:** `domain_history` op-log versioning · the draft/changeset
-> overlay + atomic publish · the law==code review gate (the forums `mature`
-> consumer) · the per-type content editors (room · zone) + the zone map ·
-> engine-typed IntelliSense/LSP + the external-editor path (the LSP is
+> **Left (beta editing and after):** **full-text search**, and whether the
+> four searches (the CMS's, `wiki search`, `help search`, MQL) are one ·
+> **versions as history** — the `domain_history` op-log · a reload action
+> on a stale save · the editor's YAML form (the REST and MCP have it; the
+> editor writes JSON `data`) · the draft/changeset overlay + atomic publish
+> · the law==code review gate (the forums `mature` consumer) · the per-type
+> content editors (room · zone) + the zone map · engine-typed
+> IntelliSense/LSP + the external-editor path (the LSP is
 > authoring-intelligence's; the VS Code extension is contested by
 > cms-connectors) · external template authoring (Q3) · inline preview (Q6)
-> · anon read-only · the CMS-live delta channel (`cms-delta`) · the
-> cost-to-create seam (game-phase)
+> · the CMS-live delta channel (`cms-delta`) · the cost-to-create seam
+> (game-phase)
 > **Size:** a build
 > ⭐ **Alpha scope (the owner, 2026-12-13):** browse the trees, the text editor, and the image card and set
 > ([image-provenance-slate](./image-provenance-slate.md) § 12). The per-type editors, object creators and wizards are **beta**.
@@ -480,48 +486,14 @@ This slate boils down to:
 The per-type content editors, the LSP depth, host isolation (untrusted
 code), and inline preview wait for their own work.
 
-## Rulings for the alpha CMS build (owner, 2026-12-21)
+## The alpha CMS build — shipped (2026-12-22)
 
-The build: the CMS as a **browser** over the three trees, with search, plus the wiki and API-docs systems, the MCP/CMS issues
-#339–#342 and #350, and mixin order (merged last). The owner: *"now that we have the MCP, the CMS really just needs to function
-as a browser mainly for browsing the three trees and maybe we want to have search too."*
-
-1. **Every player browses**, reading what the per-path read gates allow; writing stays gated as today (every player is an author).
-2. **Search finds names and paths across all three trees**, each match opening in the browser. Full-text search is not this build.
-3. **Of the wiki slate's tail, only anonymous read before sign-in** joins this build; the page-card and source embeds, flagging
-   and progress-gated reveals stay on [wiki-slate](./wiki-slate.md).
-4. **The stream's [studio-slate](./studio-slate.md) is not this build.**
-
-5. **All seven pieces of [api-docs-slate](./api-docs-slate.md)** are in this build, the site and composition pages included.
-6. **Opening a leaf shows its text as stored**, read-only where you cannot write; a kind with its own card (a wiki page, a law,
-   an illustration) also offers to open that card.
-7. **`cms [<path>]`** opens the browser, at a path if given; search is a box on the card. No subcommand.
-8. **The trees keep their names: content · source · documents** (the verb's help, which says otherwise, is corrected).
-
-**The shared render pipeline, agreed with build-1 (forums), 2026-12-21:** one pipeline, no fork. build-1 owns the tag-policy
-table (`rich`, `inert` retired into it), mentions and `[[link]]` resolution, write-time reference stamping, and the post-quote,
-poll and law embeds. This build owns the public guest-floor route and the **help-topic transclusion component** (one prop: a
-help ID), which is the mixin page's reference block and build-1's help embed alike. Whichever lands second merges onto the other.
-
-## Reuse ledger for the plan (the alpha CMS build, 2026-12-21)
-
-From the [CMS requirements](../../requirements/cms-requirements.md). Every row is one the plan must account for.
-
-| concept the build needs | what already does it | reuse / generalize |
-|---|---|---|
-| the browser | the `cms` card, `CmsExplorer`, `/api/cms/*`, `CmsLogic.listTree`/`read` and their per-path read gates | reuse; drop the wizard-only launcher hint |
-| search over names and paths | `listTree` per backend; the template, source and document listings | generalize the listings into a name/path query — no new index |
-| `cms <path>` | `CmsController` (opens the card), the card's open-node state | reuse; a path arg on the view |
-| one reading card with back | the `wiki` and `help` cards (`Cards.ts`), card keying by subject (card-surface.md) | fold two cards into one; back is the card's own history |
-| the reference block | the help catalogue's mixin/type/api topics and derived relations | a wiki **component** transcluding a help ID (shared with build-1's help embed) |
-| stub pages | the typed subject (`kind: mixin`), the inverse "composes this" panel | a derived page per registered mixin with no authored page — not stored rows |
-| composition pages | the typed subject, the inverse panel | a new subject kind over the same panel |
-| inspection click | `SegmentSource`, the popover's help chip | reuse; the chip opens the page |
-| public wiki page | the wiki render pipeline at the guest floor, `WikiApi` reads | a public route over it; the maintenance page is the only HTML route today |
-| production reference data | `pnpm docs` → `author-surface.json`, `HelpCatalogue`'s loader | run it in the box's prepare and the Docker build |
-| the site | TypeDoc + the `pages` job | theme, navigation and links; no new generator |
-| token work stops | `AccessTokenLogic.admitById`, the agent mark, prompt re-admission (!886) | generalize re-admission to continuations and `do` |
-| token read scope through `run` | `AccessApi.agentRefusal` in `CmsLogic`/`DiagnosticLogic` | ask it in the shared read funnels |
-| version races | `CmsLogic`'s compare-and-swap + serial queue | move the check to where every door saves |
-| row with no live instance | `CmsLogic`'s write gate via `findByTemplatePath` | gate by title over the path, not by an instance |
-| mixin order | the `Mixins` registry, `lint-family` ratchets, the slate's census | a derived order + a ratchet lint; the six pairs declared |
+Its rulings (every player browses; search over names and paths; of the
+wiki tail only the public page; all seven API-docs pieces; a leaf opens as
+stored, with Open as card; `cms [<path>]`; the trees keep their names) and
+its reuse ledger are built → [cms.md § Browsing](../../subsystems/cms.md),
+[wiki.md](../../subsystems/wiki.md), [help.md](../../subsystems/help.md),
+[mixins.md § One canonical order](../../subsystems/mixins.md). What it
+left is the **Left** line above. The page-card and source embeds, flagging
+and progress-gated reveals stay on [wiki-slate](./wiki-slate.md); the
+stream's [studio-slate](./studio-slate.md) was never this build.

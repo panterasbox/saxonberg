@@ -1,8 +1,8 @@
 /**
  * ⛔ **A SOAK file** (a span step — `pnpm wire:soak cms`, run by the soak
  * lane after merge, never in a blocking run). The span twin of the CMS
- * build's blocking step 12 (docs/requirements/cms-requirements.md § Soak
- * drive):
+ * build's blocking step 12 (the cms requirements' § Soak, retired at the
+ * merge sweep — what it holds is cms.md and help.md now):
  *
  *   1. `span` `staged` — across a week of the box following master: after
  *      each merge the reference CI publishes with the Friday release is

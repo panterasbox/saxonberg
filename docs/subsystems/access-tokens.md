@@ -306,10 +306,14 @@ and a banner would corrupt it. The package README says the same.
   refused everything). The engine-held jurisdiction bound for `run` was
   spiked and failed (every verb was denied at its own freshly cloned
   controller); it is a deferred seam.
-- **In-game writes reached through `run` carry no version.** `write`, `cp`
-  and `edit` are held by scope and extent but stay last-write-wins, as they
-  are for a person typing them.
-- **The Studio's saves are unversioned.**
+- **Blind in-game writes stay blind** (cms D7). `write`, `cp`, `mv` and an
+  `edit` that names no version are held by scope and extent, queue in the
+  store's write section with every other writer and land; they move the
+  version, so a versioned writer after them is told it is stale, but they
+  cannot be told they lost a race they were never in. `edit` names the
+  version it read through its structured payload field `version`.
+- **The Studio's class saves are unversioned** — its create names `new`;
+  `commitClass` and `publishBlueprint` stay blind.
 - **A content row has no diagnostics.** What the diagnostics pane carries is
   runtime errors (keyed to the controller or the backend, not the row) and
   code that does not compile, so a token held to an extent sees *No

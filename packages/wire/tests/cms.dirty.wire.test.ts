@@ -1,6 +1,7 @@
 /**
  * ⭐ The CMS build's blocking drive — the wire half
- * (docs/requirements/cms-requirements.md § The drive; the plan's drive table).
+ * (the cms requirements' § The drive, retired at the merge sweep — the
+ * contract now lives in docs/subsystems/cms.md, wiki.md and help.md).
  *
  * Twenty-one requirement steps, in the requirements' order (1–19, 21, then
  * 20). What only a browser shows — the menu item, the chip, the search box,

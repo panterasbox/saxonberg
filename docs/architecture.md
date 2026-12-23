@@ -1489,6 +1489,7 @@ registry) lives in `lib/mixin.ts`.
 | `lib/husbandry/` | `BondedMixin` | ⭐ **an animal somebody could come to care about** (pets build): the bond as `regard/100 × handling` (never a new number; regard never decays, handling does — *difficult, not feral*), `wouldComply` / `wouldEat` / `offerRung` / `feelsSafeToEatAmong` as deterministic thresholds over measured state with closed outcomes, home + the trail (memory, not navigation), the ask (`askingOf`), and **the five verbs' affordance** as a static (`commandContributions.peers`). Narrows to `BeliefStore` and `Handling` as siblings rather than demanding them. See [pets.md](./subsystems/pets.md). |
 | `lib/husbandry/` | `FeederMixin` | a vessel an animal eats from — `feederKind` (`bowl` / `trough` / `hopper`), `offerings()`, `lastFilledBy`; the species' `feedingStyle` says which kinds it will use. Composed on `platform/thing/Feeder`. |
 | `lib/husbandry/` | `OfferEngagement` *(a `DurativeActivity`, not a mixin)* | the `approach` rung of an offer: the offerer's `hands` for `APPROACH_MS`; at completion the animal decides on the world as it is then. The `SearchActivity` shape. |
+| `lib/persistence/` | `ContentVersion` (value class) | ⭐ **the version of a stored thing** (cms W1): the first 12 hex of a sha256 over its sorted-key JSON preimage (a row's raw `class`/`extends`/`abstract`/`data`, a document's `{kind, data}`, a file's bytes) — `new ContentVersion({value}\|{bytes}\|null)`, `toString`, `staleFor`, `ABSENT` (`new`). Nothing stored; each store's write funnel compares it inside its per-path write section. Hashed through `PersistApi.fingerprint` (`lib/` imports no `crypto`). See [cms.md § Versions](./subsystems/cms.md). |
 | `lib/errors.ts` | `Refusal` · `Unavailable` · `ContentError` (classes, not mixins) | ⭐⭐ **the one thrown failure family** (failure-model, 2026-11): a `Refusal` is *the act was refused* — a reason code (its row's address) and facts — and words, notes and handles exactly like a returned `{ ok: false, reason, facts }`; `Unavailable` is *try again* (a `Refusal`, also recorded); `ContentError` is *a content row is wrong* (never catchable; the row's title holder is told). Anything else thrown is a bug. Every guarded root hands what it caught to `CommandApi.reportFailure`. See [response-envelope.md](./subsystems/response-envelope.md). |
 | `lib/command/` | `Reason` (value class) | **one reason an act can be refused** — a `reason` document (`<pack root>/reasons/<code>.yaml`: `facts` + a Liquid `says`) served by `ReasonCatalogue` (`/platform/idea/catalogue/ReasonCatalogue`, reached as `CommandApi.reasons()`); a bare code is the platform's, a path any pack's. Worded at emit; a script handles it by code (`try … on <reason>`). |
 | `lib/governance/` | `Law` (value class, + `LawParameter` · `AwardClause` · `ScheduleEntry` · `CountingMethod`) | **a `law` document read as provisions** — the parameters a law sets, its award clauses, its schedule entries (a trope pinned by digest), its counting methods, clause weights. Built by `LawCatalogue.parse` (`platform/idea/catalogue/LawCatalogue`), which reads the Compact's `/compact/law` for parameters, awards and the schedule, and resolves a body's counting method in that body's own laws root first. See [app-settings.md](./subsystems/app-settings.md) + [standing-ledger.md](./subsystems/standing-ledger.md). |
@@ -1591,6 +1592,13 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
 When a constraint is intentionally relaxed (e.g., `CommandGiverMixin`
 isn't bound to Container/Containable so loose objects can still expose
 commands), leave a comment explaining why.
+
+⭐ **One canonical order** (cms W8): every stack composes its mixins in the
+order `lint:mixin-order` derives from the bounds and the declared pairs
+(`// mixin-order: outside <BMixin> -- <reason>` on the outer factory), a
+stable tiebreak for the rest; a stack that needs another order says so
+beside itself (`// mixin-order: diverges -- <reason>`). See
+[mixins.md § One canonical order](./subsystems/mixins.md).
 
 #### ⚠⚠ `MixinConstructor<Stuff>`, and the pack-boundary trap
 

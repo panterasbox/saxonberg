@@ -58,8 +58,13 @@ export interface CardDefinition {
   readonly command: string;
   readonly noProse?: true;
   readonly singleton?: true;           // re-running touches, not stacks
+  readonly opensKinds?: Record<string, string>; // document kind → the command that opens it here (cms D4b)
+  readonly span?: 2;                   // card-area columns it takes while it flows (cms /finalize)
 }
 ```
+
+`label` is the catalogue's own word for the card (*the wiki*);
+`client-card list` prints a card's id and key, never its label.
 
 **Pinned is the whole lifetime.** An unpinned card ages out of a
 relevance window since it was last touched, and **says so** when it
@@ -287,7 +292,7 @@ shipped rows at all, so `CardSource` is a discriminated union:
   half of the question — *is every declared kind reachable* — beside the
   list of mint sites it already had.
 
-The thirteen shipped rows (`live` is the KIND's capability — whether a
+The twelve rows shown here (`live` is the KIND's capability — whether a
 given card holds a subscription is per instance, above):
 
 | id | source | live | pinned | key | prose |
@@ -295,10 +300,9 @@ given card holds a subscription is per instance, above):
 | `subject` | mql `$subject`, `detail` | **✓** | ✗ | `look <subject>` | `look`'s / `sense`'s body |
 | `who` | payload `roster` | ✗ | ✗ | `who` | `WhoController` |
 | `news` | payload `releases` | ✗ | ✗ | `press` | `PressReadController` |
-| `wiki` | payload `wikiPage` | ✗ | ✗ | `wiki <slug>` | the page read |
-| `help` | payload `helpTopic` | ✗ | ✗ | `help <topic>` | the topic read |
+| `wiki` | payload `wikiPage` (+ `helpTopic`) | ✗ | ✗ | `wiki` (singleton) | the page or topic read |
 | `prompt` | prompt | ✗ | ✓ | `prompt <promptId>` | `noProse` |
-| `cms` | client | ✗ | ✓ | `cms` (singleton) | `noProse` |
+| `cms` | client (+ `cmsTarget`) | ✗ | ✓ | `cms` (singleton, `span: 2`) | `noProse` |
 | `git` | client | ✗ | ✓ | `git` (singleton) | `noProse` |
 | `studio` | client | ✗ | ✓ | `studio` (singleton) | `noProse` |
 | `stock` | mql `reachable:[mixin.BulkableMixin]`, many | **✓** | ✗ | `house stock` | the par sheet |
@@ -375,6 +379,37 @@ and no lifetime, and forcing it to declare them would make the
 required-fields gate meaningless — which is the gate that makes the
 whole "strict taxonomy" claim real. The client names it on the wire as
 `chrome: 'self'`.
+
+### ⭐ One reading card — the wiki and `help` share it (the cms build)
+
+The `help` row is **deleted**: `wiki` is a singleton labelled *the wiki*
+whose payload source names one producer (`wikiPage`) and **also carries**
+`helpTopic` (`alsoCarries` — one card, two payload kinds; the producer
+stays single, so the subscription path is unchanged). `wiki <page>`, `help
+<topic>` and `conduct` all open it in place. The client keeps a **back
+history per card** — entries `{ command, title }` derived from the payload
+(`wiki main:container`, `help <id>`) — for the card's lifetime: a link
+followed inside the card, or a new `wiki`/`help` command, adds an entry and
+**‹ Back** re-sends the previous one; the card's refresh re-sends what it
+shows, not a bare `wiki`. A player who liked two wiki cards side by side
+loses that — the requirements' decision (*one card*), not a regression.
+
+⭐ **Which card opens a document kind is said by the CARD** (cms D4b):
+`opensKinds` on the row maps a kind to its command (`wiki`: `law → help
+law.<leaf>`; `illustration`: `illustration → illustrate <depicts>`), and
+`CardApi.openerFor(kind, path, fields)` reads it for the CMS's **Open as
+card**. A kind row names no card. ⚠ A pack's kind cannot name one — cards
+are kernel code (api-normalization-slate Part 8).
+
+⭐ **A client-source card carries a payload** (cms W2):
+`CardRegistry.resolveInto` sets `state.payload` for a `client` source on
+open and on touch, and **deletes it when absent** (a bare `cms` after `cms
+<path>` must not resend the old target) — `cmsTarget`, no protocol change.
+
+⭐ **`span`** (cms /finalize): a row may declare how many card-area columns
+it takes while it flows; the CMS spans 2. `card-opened` carries it, and the
+client's packing places a spanning card across the adjacent columns whose
+tallest is shortest, never more than the area has.
 
 ### ⭐ A payload a SOURCE keeps current — the `which` card (the which build)
 

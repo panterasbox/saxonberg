@@ -110,6 +110,7 @@ game class opts into.
 subject: { kind: template, ref: /stuff/idea/material/oak }
 subject: { kind: mixin,    ref: CombustibleMixin }
 subject: { kind: command,  ref: inventory/plant.yaml }
+subject: { kind: composition, refs: [ContainerMixin, SealableMixin] }
 subject: null
 ```
 
@@ -138,6 +139,67 @@ clade's own name, lowercased — a clade has no common name: `mammalia`,
 `procyonidae`, …). Each is a one-line lead and the subject's
 `<composition>`; the chip opens the nearest of them at or above the rung
 a viewer reads.
+
+### ⭐ A page for every mixin (the cms build, 2026-12)
+
+Every mixin — the kernel's `Mixins` and every pack's declared mixin
+(`declaredPackMixins()`) — has a page **the moment it exists**, with
+nothing authored:
+
+- **The written page** is a page whose `subject` is `kind: mixin`
+  (`chattel` is the Chattel mixin's; `good` was re-subjected). Its body is
+  the community's prose, and the registry appends the **subject tail**
+  (`WikiPage.subjectTail(referenceUrl)`): the reference block
+  (`<help id="mixin.X"/>`), the composers panel, and **Full reference ↗**
+  — the API site's page for the entry (`HelpApi.referenceUrl`, gated to
+  the registry), absent when the box has no reference site.
+- **The stub** (`WikiRegistry.stubOf`) answers when nobody has written
+  one: *"Nobody has written about Container yet.  Write it: wiki edit
+  container"* above the same tail. A guest sees the first sentence only.
+- **Resolution** — `resolve(ref, { mixins: true })`'s last rung: a name
+  that is a mixin's concept (`container` → `ContainerMixin`) opens that
+  mixin's page, else its stub. Only READS ask for the rung; a name check
+  never does, so a stub holds no name and `wiki edit container` creates
+  the page (after which the stub is gone). `[[links]]` to a mixin name
+  resolve the same way; `WikiApi.pageForMixin` is the read the
+  inspection popover's **About <Mixin>** chip uses.
+- **A composition page** — `kind: composition` with two or more `refs`:
+  each member's reference block side by side (a one-row pipe table, one
+  `<help>` per cell), then *"Composed together here by N things"* / *"Nothing
+  here composes all of these yet."* The shipped example is
+  `container-and-sealable` (`wiki-starter`). `wiki edit --subject` takes
+  `composition:<A>,<B>`.
+- **Install** validates a page's subject: an unknown kind, a missing ref,
+  or a composition under two members is refused, naming the file.
+- **The reference block** (`<help id="mixin.X"/>`): the summary, the
+  conferred methods with signatures, then lines labelled with help's
+  relation words — *requires · composes · consumed-by* — each a link
+  ([help.md](./help.md)).
+
+The rulings it rests on (graduated from the retired api-docs slate, owner
+2026-12-17):
+
+- **The static site stays, and stays comprehensive** — *"it's going to be
+  comprehensive and what you're describing is going to leave some things
+  out if it's all organized by mixin."* TypeDoc remains the published
+  reference for everything public; the capability-organized wiki is a way
+  into it, never a replacement.
+- **Mixin pages first; a page about several is a COMPOSITION page** —
+  *"if we find that certain mixins generally operate in combination then we
+  can start authoring pages about combinations … so people are always still
+  thinking in terms of mixin composition."* Written when readers notice
+  mixins working together, never planned ahead; never framed as a
+  subsystem or a topic.
+- **No class gets a wiki page because it is a class.** Value classes, Apis
+  and types live in the reference; a mixin page shows the value classes its
+  interface uses, pulled in, never written out (lens 2: the signatures
+  write themselves, the community writes concepts). A `type.X` entry's
+  *used by* names the mixins as links to their pages — the path back.
+- **One ID per mixin** — `mixin.Container` is the wiki subject's, the help
+  topic's and the site page's name for it; `type.Grade`, `api.XApi.member`
+  likewise.
+- The pages are the wiki editors' (`/wiki`); the reference and the site are
+  the code holder's, the Ministry of Engineering.
 
 ### Revisions
 
@@ -451,8 +513,29 @@ slashes and dots are unrepresentable before any resolver sees the
 string.
 
 Shipped: `infobox` (pure presentation), `image` (a key; **no upload
-path**), `help` (transclude a verb's topic), `composition` (the live
-architecture panel).
+path**), `help` (transclude a help topic by `id` — `<help id="mixin.X"/>`
+renders the reference block; any other id the topic's body; no id renders
+*"[wiki: <help> needs a topic]"*; the old `verb=` prop is gone), and
+`composition` (the live architecture panel).
+
+⭐ **The composers index** (cms W5, `WikiRegistry.composersOf`). The mixin
+panel's inverse — *what in this world composes it* — reads an index the
+registry keeps: every row by class, every class's mixins, each mixin's
+**own** `fieldMeta`. **Exact**, no scan cap and no truncation note (Chattel
+read 307 under the old 1,000-class cap; it is 1,259). Built lazily on first
+ask, one build in flight; a row write (`DomainHook`, through
+`WikiApi.forgetComposers`) or a module reload/rollback/unload marks it
+stale, and a stale index is rebuilt **at most once a minute** while the
+standing one answers. `composition of="A,B"` asks for all of them. The
+panel leads with the **total** count (*"Composed here by N things"*;
+*"Nothing here composes Container yet."*), then **composed by** (class ·
+row count) and, while 40 or fewer, the rows. ⭐ **What it names is its
+reader's** (cms /finalize): `WikiApi.composersOf` is gated to the renderer
+(no public face); a listed row must pass the CMS content read rule for the
+reader, and a class whose source lies under a character's home is named to
+that character alone (`CmsApi.readableRows` / `readableClasses`); with
+nobody acting — the public page — only the open floor. The count stays
+total: a count names nobody.
 
 #### ⭐ `composition kind="template"` reports VALUES, not schema
 
@@ -752,6 +835,11 @@ markup an author may write:
 Defaults preserve what every caller had before the option existed:
 `all` under `longForm`, `none` otherwise.
 
+⭐ **https links are live on the wiki** (owner, cms W5): the `all` door
+keeps `[x](https://…)`, and the client's `MmlRenderer` opens it in a new
+tab (`noopener noreferrer`) marked ` ↗` — only `https:`. Chat and forums
+still strip it.
+
 > ⚠ The excluded tags are excluded for a reason worth keeping written
 > down. `<link>` and `<mention>` are **affordances that act** — the
 > client renders a clickable that ISSUES A COMMAND. `<name>`,
@@ -823,6 +911,15 @@ or a `# comment` in a shell sample acquires an anchor.
 
 ## The client — one card, everything a command
 
+⭐ **One reading card** (cms W5): the wiki and `help` share it. The `wiki`
+card is a singleton labelled *the wiki* that also carries the help topic
+payload (`alsoCarries: ['helpTopic']`); the `help` card row is gone.
+`help mixin.Container` and `wiki container` show the same page (the
+help→wiki hand-off is one registry read, `WikiRegistry.readingOf`). A link
+inside the card follows **in place**, and the card keeps a back history of
+`{command, title}` entries for its lifetime (**‹ Back**); a new `wiki` or
+`help` command adds to it. See [card-surface.md](./card-surface.md).
+
 `wiki <page>` sends the article's prose to the scroll on
 `shell.result.wiki` **and** a structured twin on `publication.wiki`.
 `WikiCard` reads the twin: title, handle/rev/author, the outline, the
@@ -870,6 +967,29 @@ the second reader, and it goes **through the same gate**:
   character.
 - The ceiling deletes, and the appetite (`spoiler.appetite`) collapses.
 - A missing page and a page you may not read return one answer, `null`.
+
+---
+
+## ⭐ The public page (cms W6)
+
+`GET /wiki/<namespace>/<page>` (`backend/WikiPublicRoutes.ts`, mounted
+before the static files) serves a page to anyone, no account:
+`WikiApi.publicPage` (`NetworkBoundary`) → `WikiRegistry.publicPageAt`,
+which **throws if anyone is acting** — the page renders for nobody, at the
+guest floor (level 0; every fragment above it is deleted, never hidden).
+The mixin rung answers, so a stub page is public too. Links are rewritten
+for a reader outside the game (`mudcmd:wiki` → `/wiki/<ns>/<slug>`,
+`mudcmd:help <id>` → its API-site page when one exists); the body is HTML
+through `Mml.toHtml` (`api/mml/html.ts` — its own allowlist, tested against
+every `KNOWN_TAGS` entry; only a checked `href` and a heading anchor
+survive; `/wiki/` paths and `https:` links only). The frame: title *"<Page>
+— the Saxonberg wiki"*, the four `og:` tags (a link preview's title, first
+sentence and site name *Saxonberg*), a footer *"Read this in the game"* and
+the guest line in place of any edit control. An unknown page is a 404 with
+*"No wiki page at /wiki/main/lambert."* Cached 60 s, single flight, 256
+paths, 404s cached; `Cache-Control: public, max-age=60`. ⚠ No rate limit
+ships (the cache does) — wiki-content-slate. A page whose default spoiler
+level is above 0 renders an empty public article (owner: OK as built).
 
 ---
 
@@ -1098,8 +1218,13 @@ that is the whole tree — and `INVERSE_SCAN_CAP` rose from 400 to 1000
 against a content tree naming 683 distinct `class:` paths on
 2026-09-28. ⚠ **A truncated inverse is the one failure a reader cannot
 detect from the answer**: *what can burn* reads like a complete list
-whatever it contains. The cap is reported in the panel when it bites;
-raise it before the class count reaches it, or memoize the index.
+whatever it contains.
+
+⭐ **The cap bit, and the index replaced it** (cms W4–W5, `561f0ea932`…`dd4f0cb6d6`):
+the cms build's own drive found Chattel reading *"Composed here by 307
+things"* under the 1,000-class cap. The scan, `classesComposing`, the cap
+and its truncation note were deleted for the composers index (*§
+Components*) — exact, kept by the registry; Chattel reads 1,259.
 
 ---
 
