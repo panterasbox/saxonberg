@@ -1,7 +1,8 @@
 # @saxonberg/content-species-and-names
 
-The **species-and-names** content pack — the species roster and the
-char-gen name banks, distributed as pure data (zero TypeScript).
+The **species-and-names** content pack — the species roster, distributed
+as pure data (zero TypeScript). ⭐ Names follow culture, never species: the
+name banks are the `cultures` pack's, one per culture (culture-language D2).
 
 Contents:
 
@@ -9,11 +10,6 @@ Contents:
   (`/lib/species/...`). Kingdom `Clade` folders (`animalia`, `plantae`,
   `fungi`, `constructa`) and the `Species` leaves under them. Installed
   as ordinary `domain` rows (the `domain` content kind).
-- `content/name-banks/**` — one file per `NameBank` (`common.yaml`,
-  `dwarvish.yaml`, …), each a per-flavor given/surname pool the char-gen
-  name suggester unions. Installed as `name-bank` documents under this
-  pack's root, so `common.yaml` is `/species-and-names/name-banks/common` —
-  the path a `Species` names in its `nameBanks:` list.
 
 Files under `content/lib/` mirror the template-path namespace
 (`content/lib/species/.../sapiens.yaml` → `/lib/species/.../sapiens`).

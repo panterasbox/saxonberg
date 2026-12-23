@@ -23,7 +23,7 @@
  *   (d) A `cast:` entry names a row on an AGENT branch.
  *   (e) ⭐ The PURE-REPEAT ratchet — see {@link PURE_REPEAT_CEILING}.
  *   (g) ⭐ Every field that names DOCUMENTS by path ({@link
- *       DOCUMENT_PATH_FIELDS} — a species' `nameBanks`) resolves to a
+ *       DOCUMENT_PATH_FIELDS} — a menu's `offeredRecipes`) resolves to a
  *       document some pack ships: a pack's document is stored at its root
  *       + the kind's content dir + the file, and a document's path is its
  *       only identity (owner, 2026-11-08). Aroma paths are `lint:aromas`'.
@@ -1155,8 +1155,6 @@ function checkFieldRefs(rows: Map<string, string>): number {
 const SHARED_FIELD_NAMES: ReadonlySet<string> = new Set(['mechanism', 'forms', 'constructionForm']);
 
 const DOCUMENT_PATH_FIELDS: Readonly<Record<string, string>> = {
-  // A species' name banks (`/species-and-names/name-banks/common`).
-  nameBanks: 'name-banks',
   // A menu's offered recipes (`/trade/hospitality/recipes/martini`).
   offeredRecipes: 'recipes',
   // A pump's mechanism (`/platform/pump-mechanisms/suction`) — a rowless one

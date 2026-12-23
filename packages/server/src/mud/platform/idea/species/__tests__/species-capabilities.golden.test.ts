@@ -200,7 +200,6 @@ function answers(sp: Species): Record<string, unknown> {
     lifespanMin: sp.getLifespanMin(),
     lifespanMax: sp.getLifespanMax(),
     diet: sp.getDiet(),
-    nameBanks: person?.getNameBanks() ?? [],
     facultyProfile: person?.getFacultyProfile() ?? null,
     innateMixins: sp.getInnateMixins(),
     shortDescription: sp.getShortDescription(),

@@ -57,7 +57,7 @@ import type {
 import type Interactive from "./Interactive";
 import type Species from "../../lib/species/Species";
 import type { User } from "../../lib/identity/User";
-import { SpeciesApi } from '../../api/species';
+import { CultureApi } from '../../api/culture';
 import { ModerationApi } from '../../api/moderation';
 import { CourtApi } from '../../api/court';
 import { CommandApi } from '../../api/command';
@@ -179,8 +179,6 @@ export default class Login extends LoginBase {
    * only; fuzzy/homoglyph near-misses are out of scope.
    */
   static readonly GUEST_RESERVED_WORD = "Guest";
-  /** The name bank a guest's surname is drawn from. */
-  static readonly GUEST_NAME_BANK = "/species-and-names/name-banks/common";
 
   private readonly interactive: Interactive;
   private characterDraft: CharacterDraft | null = null;
@@ -333,7 +331,8 @@ export default class Login extends LoginBase {
 
   /**
    * Generate a recognizable guest name: the reserved word plus a
-   * surname drawn from the real `common` `NameBank` ("Guest Mallow").
+   * surname from the common tier of the bank of the culture char-gen
+   * raises every new player in (Terminus's — "Guest Mallow"; plan G2).
    * No parallel name list — when the bank is unseeded (a content gap,
    * or no DB in a unit test) the guest is simply "Guest", with no
    * fabricated surname. Pure read; safe to call before mint.
@@ -345,13 +344,19 @@ export default class Login extends LoginBase {
     name: string;
     surname?: string;
   }> {
-    let surnames: string[] = [];
+    let surname: string | undefined;
     try {
-      surnames = (await SpeciesApi.resolveNamePools([Login.GUEST_NAME_BANK])).surname;
+      const { default: EmbodyController } = await import(
+        "./cmd/charactergen/EmbodyController"
+      );
+      const culturePath = EmbodyController.loadConfig().upbringing?.culture;
+      const culture = culturePath ? await CultureApi.cultures().ensure(culturePath) : null;
+      if (culture?.nameBank) {
+        surname = (await CultureApi.nameBanks().ensure(culture.nameBank)).pickFrom("surname", "common");
+      }
     } catch {
-      /* NameBank unavailable (e.g. no DB) — degrade to a bare "Guest" */
+      /* the culture or its bank unavailable (e.g. no DB) — degrade to a bare "Guest" */
     }
-    const surname = pickRandom(surnames);
     return surname
       ? { name: Login.GUEST_RESERVED_WORD, surname }
       : { name: Login.GUEST_RESERVED_WORD };

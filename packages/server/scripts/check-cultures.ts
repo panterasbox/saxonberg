@@ -29,9 +29,15 @@
  *   conserved across cultures.
  * - **Unique handles.** No two languages share a `handle` (`say --in` takes
  *   it).
- *
- * The name-bank arms (pattern, phonology, tier marks) arrive with names
- * (culture-language W2).
+ * - **Name banks** (culture-language D2 — names follow culture). A bank
+ *   parses (`NameBank`: it names its `culture:`, its tiers are `common`,
+ *   `uncommon`, `rare`, a `homage`/`loan` mark sits at the rare tier and
+ *   says why); its culture is shipped and names it back (`naming.bank`), as
+ *   every culture's `naming.bank` names a shipped bank of its own; every
+ *   name keeps the culture's naming pattern (a half the pattern draws from
+ *   a list — a Ninefold surname is one of its `halls` — is one of that
+ *   list); and every other name fits the culture's language's sounds,
+ *   unless marked. ⛔ No bank anywhere holds a {@link RETIRED_NAMES} name.
  *
  * ⭐ The gate carries its own lists (a linter carries its own knowledge —
  * no kernel declaration whose only reader is a gate): the nineteen needs
@@ -53,6 +59,7 @@ import { CONTENT, SERVER_SRC, kindDocumentFiles, packManifests, packSources, tem
 import { Culture } from "../src/mud/lib/culture/Culture";
 import { Language } from "../src/mud/lib/culture/Language";
 import { Script } from "../src/mud/lib/culture/Script";
+import { NameBank, type NamePart } from "../src/mud/lib/culture/NameBank";
 
 const GATE = "lint:cultures";
 
@@ -77,6 +84,23 @@ export const ETHOS_AXES: ReadonlyArray<{ axis: string; poles: readonly [string, 
   { axis: "change", poles: ["traditional", "innovative"] },
   { axis: "the arcane", poles: ["arcane", "mundane"] },
 ];
+
+/**
+ * ⛔ The names no bank may hold, anywhere (culture-slate ruling 13): the
+ * Tolkien names today's species banks carried, their near-copies, and the
+ * rest of the company they came from. Compared with case and accents folded.
+ */
+export const RETIRED_NAMES: readonly string[] = [
+  "Bofur", "Bifur", "Bombur", "Durin", "Thrain", "Thror", "Throra", "Thorin", "Balin", "Dwalin", "Gloin",
+  "Oin", "Fili", "Kili", "Dain", "Gimli", "Gimna", "Luthien", "Nimwe", "Thalion", "Bilbo", "Bilba",
+  "Frodo", "Frodi", "Baggins", "Underhill", "Brandybuck", "Gamgee", "Samwise", "Meriadoc", "Peregrin",
+  "Took", "Gandalf", "Aragorn", "Legolas", "Elrond", "Galadriel", "Arwen", "Beren", "Earendil",
+];
+
+/** A name folded for comparison: accents off, lower case. */
+function fold(name: string): string {
+  return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
 
 /** The most points an ethos may spend; a fierce pole counts two. */
 export const ETHOS_BUDGET = 3;
@@ -111,15 +135,20 @@ export function vocabulary(contentDir: string = CONTENT): Vocabulary {
 
 /** One shipped culture-family document. */
 interface Doc {
-  kind: "culture" | "language" | "script";
+  kind: "culture" | "language" | "script" | "name-bank";
   path: string;
   where: string;
   data: Record<string, unknown>;
 }
 
-const KIND_OF_DIR: Record<string, Doc["kind"]> = { cultures: "culture", languages: "language", scripts: "script" };
+const KIND_OF_DIR: Record<string, Doc["kind"]> = {
+  cultures: "culture",
+  languages: "language",
+  scripts: "script",
+  "name-banks": "name-bank",
+};
 
-/** Every culture, language and script the packs under `contentDir` ship. */
+/** Every culture, language, script and name bank the packs under `contentDir` ship. */
 function shippedDocs(contentDir: string): Doc[] {
   const out: Doc[] = [];
   for (const m of packManifests(contentDir)) {
@@ -166,6 +195,8 @@ export function checkCultures(contentDir: string = CONTENT, vocab: Vocabulary = 
   const cultures = new Map<string, Culture>();
   const languages: Array<{ value: Language; where: string }> = [];
   const scripts: Array<{ value: Script; where: string }> = [];
+  const banks: Array<{ value: NameBank; where: string }> = [];
+  const languageOf = new Map<string, Language>();
   const shipped = new Set<string>();
   const whereOf = new Map<string, string>();
   for (const d of shippedDocs(contentDir)) {
@@ -173,8 +204,12 @@ export function checkCultures(contentDir: string = CONTENT, vocab: Vocabulary = 
     whereOf.set(d.path, d.where);
     try {
       if (d.kind === "culture") cultures.set(d.path, new Culture(d.data, d.path));
-      else if (d.kind === "language") languages.push({ value: new Language(d.data, d.path), where: d.where });
-      else scripts.push({ value: new Script(d.data, d.path), where: d.where });
+      else if (d.kind === "language") {
+        const l = new Language(d.data, d.path);
+        languages.push({ value: l, where: d.where });
+        languageOf.set(d.path, l);
+      } else if (d.kind === "script") scripts.push({ value: new Script(d.data, d.path), where: d.where });
+      else banks.push({ value: new NameBank(d.data, d.path), where: d.where });
     } catch (err) {
       findings.push(`${d.where}: ${(err as Error).message}`);
     }
@@ -225,6 +260,7 @@ export function checkCultures(contentDir: string = CONTENT, vocab: Vocabulary = 
     for (const h of c.holidays()) cite(where, `holiday '${h.name}'`, path, h.expresses, false);
     named(where, "language", c.language, "language");
     named(where, "script", c.script, "script");
+    named(where, "naming.bank", c.nameBank, "name bank");
   }
 
   // ── languages ──
@@ -248,7 +284,65 @@ export function checkCultures(contentDir: string = CONTENT, vocab: Vocabulary = 
     named(where, "culture", s.culture, "culture");
     cite(where, `script '${s.name}'`, s.culture, s.expresses, false);
   }
+  // ── name banks ──
+  for (const { value: b, where } of banks) findings.push(...bankFindings(b, where, cultures, languageOf, shipped));
   return findings.sort();
+}
+
+/**
+ * The bank arms over one bank: its culture and the culture's `naming.bank`,
+ * the naming pattern, the language's sounds and the retired names.
+ */
+export function bankFindings(
+  bank: NameBank,
+  where: string,
+  cultures: ReadonlyMap<string, Culture>,
+  languages: ReadonlyMap<string, Language>,
+  shipped: ReadonlySet<string>,
+): string[] {
+  const out: string[] = [];
+  const retired = new Set(RETIRED_NAMES.map(fold));
+  for (const { part, tier, entry } of bank.entries()) {
+    if (retired.has(fold(entry.name))) {
+      out.push(`${where}: ${part}.${tier} '${entry.name}' is a retired name (a Tolkien name) — no bank may hold it`);
+    }
+  }
+  const culture = cultures.get(bank.culture);
+  if (!culture) {
+    if (!shipped.has(bank.culture)) out.push(`${where}: culture '${bank.culture}' names no shipped culture`);
+    return out;
+  }
+  if (culture.nameBank !== bank.path) {
+    out.push(`${where}: ${culture.name} does not name this bank (its naming.bank is ${culture.nameBank ?? "unset"})`);
+  }
+  const pattern = (culture.naming.pattern ?? {}) as Record<string, unknown>;
+  const language = culture.language ? (languages.get(culture.language) ?? null) : null;
+  for (const part of ["given", "surname"] as const satisfies readonly NamePart[]) {
+    const source = typeof pattern[part] === "string" ? (pattern[part] as string) : "bank";
+    if (source !== "bank") {
+      // The half is drawn from one of the culture's own lists (`halls`).
+      const list = culture.naming[source];
+      const allowed = new Set(Array.isArray(list) ? list.filter((x): x is string => typeof x === "string") : []);
+      if (allowed.size === 0) {
+        out.push(`${where}: ${culture.name}'s naming pattern draws ${part} names from '${source}', a list naming does not hold`);
+        continue;
+      }
+      for (const { part: p, tier, entry } of bank.entries()) {
+        if (p === part && !allowed.has(entry.name)) {
+          out.push(`${where}: ${part}.${tier} '${entry.name}' breaks ${culture.name}'s naming pattern (a ${part} name is one of its ${source})`);
+        }
+      }
+      continue;
+    }
+    if (language === null) continue;
+    for (const { part: p, tier, entry } of bank.entries()) {
+      if (p !== part || entry.homage !== null || entry.loan !== null) continue;
+      if (!language.fits(entry.name)) {
+        out.push(`${where}: ${part}.${tier} '${entry.name}' breaks the sounds of ${language.inWords()} (mark it 'homage' or 'loan' with a reason, at the rare tier)`);
+      }
+    }
+  }
+  return out;
 }
 
 function main(): void {
@@ -260,7 +354,7 @@ function main(): void {
     for (const f of findings) console.error(`  ${f}`);
     process.exit(1);
   }
-  console.log(`✔ ${GATE} — every culture's conditions, citations, sounds and ethos stand.`);
+  console.log(`✔ ${GATE} — every culture's conditions, citations, sounds, ethos and names stand.`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();

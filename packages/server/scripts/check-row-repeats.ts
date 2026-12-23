@@ -207,7 +207,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // 1744 (species W5, the lambret and ringtail authored — owner
   // 2026-12-16): −1, measured; the lambret extends the ringtail and no
   // longer pastes the quadruped plan or the nocturnal band.
-  idea: 1744,
+  // 1740 (culture-language W2): −4, measured; the species rows lost their
+  // `nameBanks:` lines (names follow culture, not species).
+  idea: 1740,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,

@@ -31,6 +31,7 @@ naming:
   # A personal name and the hall the family cut (a surname is a place in the hold).
   pattern: { given: bank, surname: halls }
   halls: [Firsthall, Secondhall, Thirdhall, Fourthhall, Fifthhall, Sixthhall, Seventhhall, Eighthhall, Ninthall]
+  bank: /culture/ninefold-hold/name-banks/ninefold-hold
   tone: mostly ordinary
   ekenames: [a trade or deed name given by one's hall]
 language: /culture/ninefold-hold/languages/hold-tongue

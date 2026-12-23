@@ -39,8 +39,6 @@ data:
     A lithe, light-footed figure in a short coat of tawny fur, with a
     cat's broad-cheeked face, tall ears that turn to every sound, and a
     tail that says rather more than its owner does.
-  # No bank of its own yet (the lineage build): the sylvan, blended with the common.
-  nameBanks: [/species-and-names/name-banks/sylvan, /species-and-names/name-banks/common]
   facultyProfile: { depth: mid, serenity: mid, composure: high }
   temperament:
     - { disposition: curiosity, valence: 3 }

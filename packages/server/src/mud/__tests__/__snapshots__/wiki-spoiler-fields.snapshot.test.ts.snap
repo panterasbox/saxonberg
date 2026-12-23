@@ -1003,7 +1003,6 @@ PersistentLocation.postedAs = 0
 PersonaMixin.avatarImage = 0
 PersonaMixin.bio = 0
 PersonhoodMixin.facultyProfile = 1 (name 0)
-PersonhoodMixin.nameBanks = 0
 PhenologyMixin.breeding = 0
 PhenologyMixin.phenology = 0
 Phone.ownerLocked = 0

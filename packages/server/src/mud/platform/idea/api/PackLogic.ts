@@ -15,7 +15,6 @@ import { fileURLToPath } from 'url';
 import { basename, dirname, join, relative, resolve } from 'path';
 import YAML from 'yaml';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
-import { NameBank } from '../../../lib/species/NameBank';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { Collections } from '../../../lib/persistence/Collections';

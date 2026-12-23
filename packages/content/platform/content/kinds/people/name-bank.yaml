@@ -1,4 +1,19 @@
+# A name bank — one culture's tiered pool of given names and surnames
+# (culture-language D2): what char-gen suggests from, and the guest's
+# surname. Names follow culture, never species. A tier entry is a name, or
+# `{ name, homage | loan: <reason> }` at the rare tier only; `lint:cultures`
+# checks every entry against its culture's naming pattern and sounds.
+# Shipped one folder per culture (`/culture/<people>/name-banks/`).
 title: Name bank
 traits:
   catalogued: { by: /platform/idea/catalogue/NameBankCatalogue, load: per-path }
   shipped: { dir: name-banks }
+fields:
+  # The culture whose names these are (it names the bank back: `naming.bank`).
+  culture: { type: string, required: true }
+  # { common, uncommon, rare } — how often each tier is drawn.
+  weights: { type: map }
+  # { common: [...], uncommon: [...], rare: [...] }
+  given: { type: map }
+  surname: { type: map }
+  style: { type: string }

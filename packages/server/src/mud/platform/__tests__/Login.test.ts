@@ -17,6 +17,8 @@ import { Mixins } from '../../lib/mixin';
 import { User } from '../../lib/identity/User';
 import type Avatar from '../../lib/character/Avatar';
 import { makeStuff } from '../../lib/security/__tests__/test-setup';
+import { CultureApi } from '../../api/culture';
+import EmbodyController from '../idea/cmd/charactergen/EmbodyController';
 
 function fakeUser(id: string, playerIds: string[] = []): User {
   // A real User: the roster reads the account's Compact character off it.
@@ -235,15 +237,39 @@ describe('Login', () => {
       expect(Login.GUEST_RESERVED_WORD).toBe('Guest');
     });
 
-    it('names a guest with the reserved word + an optional namebank surname', async () => {
+    it('names a guest with the reserved word + an optional surname', async () => {
       const { name, surname } = await Login.generateGuestName();
       expect(name).toBe(Login.GUEST_RESERVED_WORD);
-      // No parallel hardcoded name list: the surname comes from the real
-      // `common` NameBank, or is absent when the bank is unseeded (here,
-      // no DB) — never a fabricated fallback.
+      // No parallel hardcoded name list: the surname comes from the
+      // upbringing culture's bank, or is absent when the bank is unseeded
+      // (here, no DB) — never a fabricated fallback.
       if (surname !== undefined) {
         expect(surname.length).toBeGreaterThan(0);
         expect(surname.toLowerCase()).not.toBe('guest');
+      }
+    });
+
+    it("⭐ draws the guest's surname from the common tier of the char-gen culture's bank (G2)", async () => {
+      const culturePath = EmbodyController.loadConfig().upbringing!.culture;
+      const bankPath = '/culture/test/name-banks/test';
+      const cultures = CultureApi.cultures();
+      const banks = CultureApi.nameBanks();
+      cultures.remember(culturePath, cultures.parse({ name: 'Testville', naming: { bank: bankPath } }, culturePath));
+      banks.remember(
+        bankPath,
+        banks.parse(
+          { culture: culturePath, given: { common: ['Ada'] }, surname: { common: ['Mallow', 'Reed'], rare: ['Zzrare'] } },
+          bankPath,
+        ),
+      );
+      try {
+        for (let i = 0; i < 20; i++) {
+          const { surname } = await Login.generateGuestName();
+          expect(['Mallow', 'Reed']).toContain(surname);
+        }
+      } finally {
+        cultures.forget([culturePath]);
+        banks.forget([bankPath]);
       }
     });
   });

@@ -16,6 +16,7 @@ const KINDS = {
     traits: { shipped: { dir: 'languages' }, keyworded: { keywords: 'handle', unique: true }, titled: { field: 'name' } },
   },
   'kinds/people/script.yaml': { title: 'Script', traits: { shipped: { dir: 'scripts' }, titled: { field: 'name' } } },
+  'kinds/people/name-bank.yaml': { title: 'Name bank', traits: { shipped: { dir: 'name-banks' } } },
 };
 
 const SOUNDS = {
@@ -130,6 +131,57 @@ describe('lint:cultures', () => {
     const twice = hold({}, {}, { 'other/languages/hold.yaml': { name: 'another', handle: 'hold' } });
     expect(twice.join('\n')).toMatch(/handle 'hold' is already/);
     expect(hold({ script: '/culture/hold/scripts/nothing' }).join('\n')).toMatch(/script '\/culture\/hold\/scripts\/nothing' names no shipped script/);
+  });
+
+  describe('the name-bank arms', () => {
+    const BANK = '/culture/hold/name-banks/hold';
+    const named = { naming: { pattern: { given: 'bank', surname: 'halls' }, halls: ['Firsthall', 'Ninthall'], bank: BANK } };
+    const bank = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
+      culture: CULTURE,
+      weights: { common: 80, uncommon: 17, rare: 3 },
+      given: { common: ['Tolla', 'Dakka'], rare: [] },
+      surname: { common: ['Ninthall', 'Firsthall'] },
+      ...over,
+    });
+    const banked = (b: Record<string, unknown> = {}, c: Record<string, unknown> = named): string[] =>
+      hold(c, {}, { 'hold/name-banks/hold.yaml': bank(b) });
+
+    it('a sound bank passes', () => {
+      expect(banked()).toEqual([]);
+    });
+
+    it('⭐ a bank with no culture fails', () => {
+      const { culture: _c, ...none } = bank();
+      const out = hold(named, {}, { 'hold/name-banks/hold.yaml': none });
+      expect(out.join('\n')).toMatch(/'culture' is required/);
+    });
+
+    it("a bank its culture does not name back fails; a culture's naming.bank with no bank fails", () => {
+      expect(banked({}, { naming: { bank: '/culture/hold/name-banks/other' } }).join('\n')).toMatch(/does not name this bank/);
+      expect(hold(named).join('\n')).toMatch(/naming\.bank '\/culture\/hold\/name-banks\/hold' names no shipped name bank/);
+    });
+
+    it('⭐ a surname outside the halls breaks the naming pattern', () => {
+      expect(banked({ surname: { common: ['Stonebeard'] } }).join('\n')).toMatch(/surname\.common 'Stonebeard' breaks Ninefold Hold's naming pattern/);
+    });
+
+    it('⭐ a given name with an e breaks the sounds; marked homage at the rare tier it passes', () => {
+      expect(banked({ given: { common: ['Brennik'] } }).join('\n')).toMatch(/given\.common 'Brennik' breaks the sounds of the hold tongue/);
+      expect(banked({ given: { common: ['Tolla'], rare: [{ name: 'Brennik', homage: 'an old hold name' }] } })).toEqual([]);
+    });
+
+    it('⭐ a mark below the rare tier, or a mark with no reason, fails its parse', () => {
+      expect(banked({ given: { common: [{ name: 'Brennik', loan: 'x' }] } }).join('\n')).toMatch(/belongs in the rare tier/);
+      expect(banked({ given: { rare: [{ name: 'Brennik' }] } }).join('\n')).toMatch(/says why/);
+      expect(banked({ given: { legendary: ['Tolla'] } }).join('\n')).toMatch(/'given\.legendary' is not a tier/);
+    });
+
+    it('⭐ a retired (Tolkien) name fails in any bank, whatever its culture or mark', () => {
+      expect(banked({ given: { common: ['Tolla'], rare: [{ name: 'Durin', loan: 'x' }] } }).join('\n')).toMatch(/'Durin' is a retired name/);
+      const city = { 'city/cultures/city.yaml': { name: 'City', naming: { bank: '/culture/city/name-banks/city' } },
+        'city/name-banks/city.yaml': { culture: '/culture/city/cultures/city', given: { common: ['Lúthien', 'Alden'] } } };
+      expect(hold({}, {}, city).join('\n')).toMatch(/given\.common 'Lúthien' is a retired name/);
+    });
   });
 
   it('the shipped tree passes, and its vocabulary holds the words Ninefold names', () => {

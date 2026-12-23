@@ -55,6 +55,8 @@ export class Culture {
   public readonly seed: readonly CultureSeed[];
   /** The naming claims, as authored (`pattern`, `halls`, `bank`, `tone`, `ekenames`). */
   public readonly naming: Readonly<Record<string, unknown>>;
+  /** The culture's name bank (`naming.bank`) — where a suggested name is drawn from. */
+  public readonly nameBank: string | null;
   public readonly language: string | null;
   public readonly script: string | null;
   public readonly relations: readonly unknown[];
@@ -76,6 +78,7 @@ export class Culture {
       bad("'naming' must be a map");
     }
     this.naming = { ...((data.naming as Record<string, unknown> | undefined) ?? {}) };
+    this.nameBank = pathOrNull(this.naming.bank, 'naming.bank', bad);
     this.language = pathOrNull(data.language, 'language', bad);
     this.script = pathOrNull(data.script, 'script', bad);
     this.relations = listOf(data.relations, 'relations', bad);

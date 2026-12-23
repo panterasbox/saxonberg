@@ -5,4 +5,7 @@
 name: Terminus
 homeland: /address/terminus
 language: /platform/languages/trade
+naming:
+  # Names from everywhere, one tiered bank (rulings 13, 31).
+  bank: /culture/terminus/name-banks/terminus
 relations: []

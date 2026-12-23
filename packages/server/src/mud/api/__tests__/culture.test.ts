@@ -1,6 +1,6 @@
 /**
- * CultureApi — the three doors answer: a culture, a language (by path and
- * by handle) and a script, read through each kind's catalogue from the
+ * CultureApi — the four doors answer: a culture, a language (by path and
+ * by handle), a script and a name bank, read through each kind's catalogue from the
  * shipped rows (the cultures pack's and the platform's own files, read off
  * disk and served as the store would).
  */
@@ -21,6 +21,7 @@ const SHIPPED: Record<string, [string, string]> = {
   '/culture/ninefold-hold/languages/hold-tongue': ['language', 'cultures/content/ninefold-hold/languages/hold-tongue.yaml'],
   '/culture/ninefold-hold/scripts/tally': ['script', 'cultures/content/ninefold-hold/scripts/tally.yaml'],
   '/culture/terminus/cultures/terminus': ['culture', 'cultures/content/terminus/cultures/terminus.yaml'],
+  '/culture/terminus/name-banks/terminus': ['name-bank', 'cultures/content/terminus/name-banks/terminus.yaml'],
   '/platform/languages/trade': ['language', 'platform/content/languages/trade.yaml'],
   '/platform/scripts/braille': ['script', 'platform/content/scripts/braille.yaml'],
 };
@@ -33,7 +34,7 @@ function stored(path: string): StoredDocument | null {
 }
 
 beforeEach(() => {
-  for (const c of [CultureApi.cultures(), CultureApi.languages(), CultureApi.scripts()]) c.forget();
+  for (const c of [CultureApi.cultures(), CultureApi.languages(), CultureApi.scripts(), CultureApi.nameBanks()]) c.forget();
   vi.spyOn(DocumentApi, 'read').mockImplementation(async (path: string) => stored(path));
   vi.spyOn(DocumentApi, 'findByKey').mockImplementation(async (kind: string, _key: string, q: unknown) =>
     Object.keys(SHIPPED)
@@ -65,6 +66,14 @@ describe('CultureApi', () => {
   it('scripts() reads tally script (named) and braille (not)', async () => {
     expect((await CultureApi.scripts().ensure('/culture/ninefold-hold/scripts/tally')).described).toBe('carved tally script');
     expect((await CultureApi.scripts().ensure('/platform/scripts/braille')).described).toBeNull();
+  });
+
+  it("nameBanks() reads the bank a culture names (names follow culture)", async () => {
+    const terminus = await CultureApi.cultures().ensure('/culture/terminus/cultures/terminus');
+    expect(terminus.nameBank).toBe('/culture/terminus/name-banks/terminus');
+    const bank = await CultureApi.nameBanks().ensure(terminus.nameBank!);
+    expect(bank.culture).toBe(terminus.path);
+    expect(bank.tier('given', 'common').length).toBeGreaterThan(0);
   });
 
   it('a path with no row of the kind throws (an authored citation)', async () => {

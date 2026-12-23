@@ -29,11 +29,6 @@ import { SpeciesLogic } from '../platform/idea/api/SpeciesLogic';
 import BodyModuleCatalogue from '../platform/idea/catalogue/BodyModuleCatalogue';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
-import type { NamePools } from '../lib/species/NameBank';
-import NameBankCatalogue from '../platform/idea/catalogue/NameBankCatalogue';
-
-/** Where the name banks are served. */
-const NAME_BANK_CATALOGUE = '/platform/idea/catalogue/NameBankCatalogue';
 
 const LOGIC_PATH = '/platform/idea/api/species';
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -53,15 +48,6 @@ function logic(): SpeciesLogic {
 }
 
 export class SpeciesApi {
-  /**
-   * ⭐ The name banks — the given-name and surname pools char-gen suggests
-   * from (`name-bank` documents), served by {@link NameBankCatalogue} and
-   * read the first time a species names one.
-   */
-  static nameBanks(): NameBankCatalogue {
-    return StuffApi.singletonSync(NAME_BANK_CATALOGUE, () => new NameBankCatalogue());
-  }
-
   /**
    * The kingdom a body's species sits under: its `clade` rung's chain
    * climbed by `parent` to the Clade whose `rank === 'kingdom'` (species
@@ -156,23 +142,6 @@ export class SpeciesApi {
     speciesPath: string,
   ): Promise<SpeciesDossier> {
     return logic().buildDossier(species, speciesPath);
-  }
-
-  /**
-   * Merge a list of name-bank document paths into one set of pools — given names,
-   * surnames, and any style hints, order-preserving with duplicates
-   * collapsed.
-   *
-   * ⭐ A **missing bank is recorded and skipped**: a species naming a
-   * path with no bank is a content gap an author sees in `errors`, and
-   * the suggester degrading to the banks that ARE there is better than
-   * refusing to name anybody. Each bank is read by its path on first
-   * use and cached until the installer's go-live.
-   */
-  public static async resolveNamePools(
-    paths: readonly string[],
-  ): Promise<NamePools> {
-    return logic().resolveNamePools(paths);
   }
 }
 

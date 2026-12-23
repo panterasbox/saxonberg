@@ -15,6 +15,7 @@ import "../../../../../../test-bootstrap";
 import { spySaveMany } from '../../../../../lib/persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import EmbodyController from '../EmbodyController';
+import { CultureApi } from '../../../../../api/culture';
 import EmbodyConfirmController from '../EmbodyConfirmController';
 import Login from '../../../Login';
 import Interactive from '../../../Interactive';
@@ -68,6 +69,16 @@ describe('EmbodyController.commit → chronicle seeding', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     EmbodyController.resetConfigCache();
+    // The upbringing's culture and a bank for it (synthetic), as the store would serve them.
+    const culturePath = EmbodyController.loadConfig().upbringing!.culture;
+    CultureApi.cultures().remember(
+      culturePath,
+      CultureApi.cultures().parse({ name: 'Testville', naming: { bank: '/test/name-banks/testville' } }, culturePath),
+    );
+    CultureApi.nameBanks().remember(
+      '/test/name-banks/testville',
+      CultureApi.nameBanks().parse({ culture: culturePath, given: { common: ['Ada'] }, surname: { common: ['Reed'] } }, '/test/name-banks/testville'),
+    );
 
     // In-memory PM store so chronicle mints actually persist.
     store = new Map();
@@ -112,7 +123,6 @@ describe('EmbodyController.commit → chronicle seeding', () => {
     species.setSexDeterminationSystem('dioecious');
     species.setCommonNames(['human']);
     species.setLongDescription('an ordinary-looking person');
-    species.setNameBanks(['/species-and-names/name-banks/common']);
     vi.spyOn(StuffApi, 'singleton').mockImplementation(async (p: string) =>
       p === SAPIENS ? (species as never) : (undefined as never)
     );
