@@ -149,7 +149,7 @@ export const SNIPPET_NAMESPACE = 'snippet';
  * not" without "here is how you may" is how a would-be author leaves.
  */
 const GUEST_REFUSAL =
-  'the wiki is read-only for guests — an edit has to be attributable to ' +
+  'The wiki is read-only for guests — an edit has to be attributable to ' +
   'somebody who is still here tomorrow. Make a character and it is yours ' +
   'to write.';
 
