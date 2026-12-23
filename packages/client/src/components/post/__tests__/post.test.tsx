@@ -309,6 +309,20 @@ describe("a thread: every control is a command from the sheet", () => {
     expect(onSend).toHaveBeenLastCalledWith(`react --post ${ROOT} thank`);
   });
 
+  it("react on a session that never reacted fetches the emotes, and the picker fills", async () => {
+    useStore.setState({ emoteCatalogue: new Map(), emoteCatalogueState: "idle" });
+    const fetched = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ emotes: [{ verb: "smile", emoji: "🙂", searchTerms: [], tags: [], slots: [] }] })),
+    );
+    renderThread(false);
+    const root = document.querySelector(`[data-entry="${ROOT}"]`)!.firstElementChild as HTMLElement;
+    await act(async () => {
+      fireEvent.click(within(root).getByText("react"));
+    });
+    expect(fetched.mock.calls[0]![0]).toMatch(/\/api\/emotes$/);
+    expect(await screen.findByText("smile")).toBeTruthy();
+  });
+
   it("the board's holder pins, locks and moves the thread", () => {
     const onSend = renderThread(true);
     const root = document.querySelector(`[data-entry="${ROOT}"]`)!.firstElementChild as HTMLElement;

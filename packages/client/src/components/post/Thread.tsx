@@ -25,6 +25,7 @@ import { keptLineFor } from "../editor/kept";
 import { websocketClient } from "../../services/websocket";
 import { useStore } from "../../store";
 import { EmotePicker } from "../social/EmotePicker";
+import { ensureEmoteCatalogue } from "../../store/emoteCatalogue";
 import { sortRecords } from "./sort";
 import { Action, FlairChip, Head, Meta, VoteControls, Where, sealedTitle } from "./Feed";
 import { ageOf, quoteWord, shortOf, type PostSort } from "./postView";
@@ -174,7 +175,11 @@ function EntryView({ entry, ctx, root }: { entry: ForumEntryRecord; ctx: Ctx; ro
   const mine = ctx.mineId !== null && entry.author === ctx.mineId;
   const editable = entry.source !== undefined && sealed === null;
   const kids = sortRecords(ctx.children.get(entry.id) ?? [], ctx.sort);
-  const toggle = (kind: NonNullable<Open>["kind"]): void => setOpen((o) => (o?.kind === kind ? null : { kind }));
+  const toggle = (kind: NonNullable<Open>["kind"]): void => {
+    // The picker's emotes are fetched on the first reaction opened (store/emoteCatalogue).
+    if (kind === "react") void ensureEmoteCatalogue();
+    setOpen((o) => (o?.kind === kind ? null : { kind }));
+  };
   const control = (label: string, run: () => void, cmd?: string): React.ReactElement => (
     <Control
       type="button"
