@@ -106,6 +106,20 @@ at **339, three below where the build found it.**
 > whether the population may grow while a sweep is mid-flight, which is
 > the only thing a ratchet is asserting.
 
+**5. ⛔⛔ A gate's fix text is part of the gate** (gate-dodge audit,
+2026-12-23: 19 of the 25 worst candidates on master met a gate's letter and
+defeated its reason). Three messages pointed agents at the wrong fix:
+`lint:whole-table` said *"if the owner has no such read, ADD ONE"*, so the
+read was added to whoever held the table (`PlayerApi.followersOf` walked
+every live avatar); `lint:world-scan` sanctioned `findByMixin` from a named
+method, so code re-entered its own Api to get a frame to narrow; and
+`lint:lib-statics` told agents to tag a class `@internal` to leave the
+count, which this file forbids. All three now say the same thing: **the
+owner is the object whose state changes when the answer changes, and its
+read must name the event that keeps it current** (review questions
+P34–P36); lib-statics names catalogue and logic singletons and refuses
+`@internal`. A gate that recommends a dodge teaches it.
+
 ---
 
 ## Architecture & call security

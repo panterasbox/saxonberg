@@ -193,7 +193,7 @@ Don't add an Api method that relays one object's answer or takes the host first 
 
 ### An Api May Not Hand Back Its Table
 
-Don't return a whole table for the caller to narrow — add a named keyed read on the owner (recordFor, lanesAt). — caught at **commit** · lint:whole-table · [the entry](./antipatterns/api.md#an-api-may-not-hand-back-its-table)
+Don't return a whole table for the caller to narrow — ask the object whose state changes when the answer does, and name the event that keeps its read current. — caught at **commit** · lint:whole-table · [the entry](./antipatterns/api.md#an-api-may-not-hand-back-its-table)
 
 ### A subject-first Api static for a verb the object could carry
 

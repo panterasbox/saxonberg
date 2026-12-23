@@ -244,6 +244,12 @@ rules did not hold* 5). So every delegated brief includes, inline:
    failures the branch's. Ask the soak lane for master's run.
 7. **A wait loop brackets its `pgrep -f` pattern** (`pgrep -f '[t]ypescript/bin/tsc'`): an unbracketed pattern
    matches its own shell and the loop never ends — five such loops ran for days on one build.
+8. ⛔⛔ **A falling count is not the deliverable; the reason is** (gate-dodge audit, 2026-12-23: 19 of the 25 worst
+   candidates on master met a gate's letter and defeated its reason). Before meeting any gate, read the gate's header
+   for WHY, and name that reason in the commit. Ask P34–P36: whose state changes when the answer changes, what event
+   keeps the read current, does each call cost in proportion to the answer or to the world. **Never** meet a gate by
+   moving a loop behind a new name, by reshaping into an exemption (`@quiet`, `@nothing`, a boolean return,
+   `@internal`), or by a ceiling rise without the owner.
 
 ### ⭐ Fix, fix, fix — then verify (2026-11-30)
 

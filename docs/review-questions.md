@@ -543,6 +543,27 @@ inherits its folder's readers, which may be public, and if the second step throw
 private, so each one was readable by anyone for a moment, accused or applicant name included. The kept transport now
 takes the readers and sets them inside the folder's write turn.
 
+### P34. Whose state changes when this answer changes, and does the method live there?
+
+The owner of a read is the object whose state changes when the answer changes — not whoever holds the table, and
+not the Api tier because it is the cheapest legal home. *Evidence:* the gate-dodge audit (2026-12-23) found 19 of
+the 25 worst candidates on master met a gate's letter and defeated its reason; `lint:whole-table`'s old fix text
+(*"if the owner has no such read, ADD ONE"*) sent agents to the table's holder, so a forum's followers became
+`PlayerApi.followersOf`, a walk over every live avatar. See [antipatterns/api.md § An Api May Not Hand Back Its
+Table](./antipatterns/api.md#an-api-may-not-hand-back-its-table).
+
+### P35. What event keeps this read current?
+
+Name it: a connection or presence event, a subscribe/unsubscribe, the write that changes the relation. A narrow read
+with no such event is a scan behind a new name. *Evidence:* the same audit — the right fix for the followers was a
+follower record written at `follow` and removed at `unfollow`.
+
+### P36. Does each call cost in proportion to the answer, or to the world?
+
+A read whose cost grows with every live object, row or avatar while its answer is a handful is still the scan the
+gate forbids, whatever it is called and wherever it sits. *Evidence:* the same audit — scans the regexes cannot see
+(`for…of` over `all*`, `connectedAvatars`, `findAll()`, `find({})`) and loops moved behind a new Api name.
+
 ## B — build
 
 ### B1. Did this wave add substrate the plan's ledger does not list?
@@ -592,3 +613,10 @@ names; a read a wave adds mid-build is checked here. *Evidence:* cms !917 — th
 read, then W5 added `WikiApi.composersOf` as `Public` for the composers index; it returned every template row path,
 players' `/home/<id>/…` rows included, to any script and, through the stub pages, to anonymous readers of the public
 wiki. Only the `/finalize` audit found it.
+
+### B7. Did this wave meet a gate's letter while defeating its reason?
+
+Ask **P34–P36** of every read the wave added or moved to satisfy a gate, and read the gate's header for WHY before
+meeting it. A loop behind a new name, an exemption-shaped reshape (`@quiet`, `@nothing`, a boolean return,
+`@internal`) or a ceiling rise without the owner is the defect, however the count moved. `/finalize`'s audit asks
+the same.
