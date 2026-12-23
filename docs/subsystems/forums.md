@@ -251,9 +251,12 @@ and the holder only — the edit box), `short`, `flair`, `pinned`,
 flattened back to markdown — cut server-side),
 `reactions` and `boardName`. `ForumSubjectRecord` gained `followed`,
 `held` (`canAtPath` write-document), `flairs` and `chatReadAt`. A board
-read sorts pinned first, then the chosen sort. `ForumsApi.commentCounts`
-counts a board's comments and the fresh ones past a read mark in one
-indexed query.
+read sorts pinned first, then the chosen sort. ⭐ A thread root keeps its
+own reply count (`Entry.replies`, every depth — bumped in the root's turn
+where a reply or an argument entry is written; a retraction leaves it, the
+row still stands, and a move changes the board, not the thread), so a
+listing reads one number per row; `ForumsApi.freshCounts` reads only the
+replies after each read mark (one query, `thread` + `createdAt > mark`).
 
 ### ⭐ The `/forum` commons and `~/subjects`
 
@@ -297,12 +300,22 @@ refuse. The four requests live in `backend/inbound/compose.ts`.
 
 ### Known gaps the build leaves (deferred, by ruling)
 
-- **Offline fan-out waits on the person handle**
+- ⭐ **Followers are a record** (the audit fix wave, owner 2026-12-23: *"we
+  have connection events exactly to maintain these kinds of records"*): a
+  stored follow (`subject`/`forum follow`, `chat join`, a mute that stores
+  the bit) files a `follow` kept record under the follower's home, the
+  subject's path on its card, in the SAME write as the person's stored
+  bit (`SubjectLogic.setSubscription`/`follow`/`mute` — the one write
+  point; `chat join`/`leave`/`mute` go through it too). `SubjectApi.
+  followersOf(path)` is one indexed read, so an offline follower of a
+  followed thread and an away member `@channel` names file their notice.
+  Only the stored choice is a record (Home is what you chose): a channel
+  followed by default and never touched is none. ⚠ **What still waits on
+  the person handle**
   ([person-targeting-slate § 3](../slates/engine/person-targeting-slate.md)):
-  followed-thread activity and `@channel` reach loaded people only — no
-  snapshot scan, no reverse index (owner). A mention of or reply to an
-  offline person DOES file their notice (a record write by identity
-  path); a mention of an offline person opens nothing until then.
+  an offline follower of a PRIVATE subject (whether an identity reads a
+  private path with no body to ask fails closed), and a mention of an
+  offline person opens nothing.
 - Search, saved posts, crossposting, modmail, image upload, moderation
   by reach — [forums-full-slate](../slates/platform/forums-full-slate.md).
 - Polls anyone may ask under a subject — the votes slate (§ 7).
@@ -747,8 +760,13 @@ reply, 4 followed threads with new posts — `inbox`.*) is told once per
 login. `inbox` lists (numbered, newest first, `●` unread), `inbox read
 <#> | all` marks. A mention in a DM files a notice for the DM's
 recipients only (*"Remy mentioned you in a direct message."*, toast +
-inbox — owner, after W3). ⚠ An offline follower or `@channel` member is
-not found: that fan-out waits on the person handle (above, *Known gaps*).
+inbox — owner, after W3). An offline follower or an away `@channel` member
+is found by the follower record (above, *Known gaps*). ⭐ A followed
+thread's notice is kept at its own key, `inbox/thread-<root id>` — a post
+reads that one record (stamped while unread, opened again once read),
+never the inbox; the inbox is listed only for a recipient in the world
+(their count moves on screen), and an absent one's is kept to its bounds
+(G10) when it is read.
 
 (markdown → `WikiApi.stamp` server-side (`rich`) →
 stored MML → rendered per reader → `MmlRenderer` displays). `ForumControllerBase.resolveBody`

@@ -458,11 +458,11 @@ seat line in `PlayerLogic`): *"While you were away: 2 mentions, 1 reply, 4
 followed threads with new posts — `inbox`."* Silent when nothing is
 unread.
 
-⚠ **Offline fan-out waits on the person handle.** A mention or reply to
-an offline person files by identity path; but finding the offline
-FOLLOWERS of a thread or the offline members a `@channel` names would
-need a scan or a reverse index, which the owner ruled out — that fan-out
-reaches loaded people until the person-handle build
+⭐ **Offline fan-out reads records.** A mention or reply to an offline
+person files by identity path; the offline FOLLOWERS of a thread and the
+away members a `@channel` names are the follower record each follow
+writes (forums.md § Known gaps — never a walk of loaded bodies). An
+offline follower of a private subject waits on the person handle
 ([person-targeting-slate § 3](../slates/engine/person-targeting-slate.md)).
 Email and Discord push are nowhere at alpha (ruled).
 
