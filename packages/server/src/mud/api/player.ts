@@ -137,17 +137,6 @@ export class PlayerApi {
     return logic().avatarsOfUser(userId);
   }
 
-  /**
-   * ⭐ The loaded avatars who FOLLOW the subject at `subjectPath` (forums
-   * D8: a followed board tells its followers of a new post). Loaded only —
-   * a follower who is not in the world is told by the person-handle build,
-   * not by a scan of the records. Gated to the forum, its one caller.
-   */
-  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/ForumsLogic#ForumsLogic'))
-  public static followersOf(subjectPath: string): Avatar[] {
-    return logic().followersOf(subjectPath);
-  }
-
   /** The connected, non-destroyed avatars — the `who` roster's source. */
   public static connectedAvatars(): Avatar[] {
     return logic().connectedAvatars();

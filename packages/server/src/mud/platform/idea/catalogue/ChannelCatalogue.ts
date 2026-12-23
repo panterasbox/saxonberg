@@ -58,6 +58,8 @@ import { SubscriptionApi } from '../../../api/subscription';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import type { MentionPick } from '../../../lib/wiki/render';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
+import { EventApi, type Subscription } from '../../../api/event';
+import { Events } from '../../../lib/events';
 /** Fallback when app-settings is unread (pre-warm / tests); the seeded
  * `chat.historyCap` is authoritative at runtime. */
 const DEFAULT_HISTORY_CAP = 200;
@@ -162,8 +164,152 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
    * kept HERE, where no client ever reads it.
    */
   private lineAuthors: Map<string, string> = new Map();
+  /**
+   * The rings each line still in one sits in: `commandId` → channel ids,
+   * kept beside {@link lineAuthors} as a line is appended and trimmed — so
+   * naming, editing or retracting one line reads its own ring, never every
+   * ring.
+   */
+  private lineRings: Map<string, Set<string>> = new Map();
   /** An edited line's earlier texts, oldest first, for the ring's life (forums D18, C5). */
   private priorTexts: Map<string, string[]> = new Map();
+  /**
+   * ⭐ Who is in the world now, by player id — signed in, a dropped line
+   * included until it signs out. Kept by the presence events
+   * ({@link armPresence}); the catalogue is warmed at boot, before anybody
+   * signs in, so it starts empty and true.
+   */
+  private present: Map<string, Avatar> = new Map();
+  /**
+   * ⭐⭐ **Who is tuned in to each channel, of those in the world** (forums
+   * audit fix wave) — path → player id → body. A channel's live members are
+   * this record, kept current by the events that change it: signing in and
+   * out ({@link armPresence}), and a join, a leave or a mute
+   * ({@link setSubscription}). A channel's entry is built once, the first
+   * time it is read, from {@link present}; every read after is the record.
+   * The read rule is still asked per reader — of these members only.
+   */
+  private tunedIn: Map<string, { channel: Subject; members: Map<string, Avatar> }> = new Map();
+  /** The channels each person in the world is listed on — what signing out strikes. */
+  private listedOn: Map<string, Set<string>> = new Map();
+  /** The presence taps, kept so a second arm is a no-op and a destruct lets go. */
+  private presenceTaps: Subscription<unknown>[] = [];
+
+  /** Warmed at boot (the platform pack's `boot:`): arm the presence taps. */
+  public override async onCreate(context?: unknown): Promise<void> {
+    await super.onCreate(context);
+    this.armPresence();
+  }
+
+  public override onDestruct(): void {
+    for (const tap of this.presenceTaps) tap.unsubscribe();
+    this.presenceTaps = [];
+    super.onDestruct();
+  }
+
+  /**
+   * ⭐ The presence events keep {@link present} and {@link tunedIn}: a
+   * person signing in (or back in) joins every live channel record they
+   * are tuned in to and may read; signing out strikes them from every one.
+   * A dropped line is still in the world — the body stands until it signs
+   * out — so `PlayerDisconnected` moves nothing here (`@here` asks who is
+   * connected of the members).
+   */
+  private armPresence(): void {
+    if (this.presenceTaps.length > 0) return;
+    const comeIn = (p: { playerId?: string }): void => {
+      void this.comeIn(p?.playerId).catch((err) =>
+        console.error(`ChannelCatalogue: indexing ${String(p?.playerId)} failed`, err),
+      );
+    };
+    this.presenceTaps = [
+      EventApi.on<{ playerId?: string }>(Events.PlayerLoggedIn, comeIn),
+      EventApi.on<{ playerId?: string }>(Events.PlayerReconnected, comeIn),
+      EventApi.on<{ playerId?: string }>(Events.PlayerLoggedOut, (p) => this.goOut(p?.playerId)),
+    ];
+  }
+
+  /** `playerId` signed in: listed on each live channel record they are tuned in to and read. */
+  private async comeIn(playerId: string | undefined): Promise<void> {
+    if (!playerId) return;
+    const body = PlayerApi.findAvatarByPlayerId(playerId);
+    if (body === undefined) return;
+    this.present.set(playerId, body);
+    for (const [path, entry] of this.tunedIn) {
+      if (entry.members.get(playerId) === body || !subscriptionsOf(body, path).followed) continue;
+      if ((await SubjectApi.audienceOf(entry.channel, [body])).length === 0) continue;
+      this.list(path, playerId, body);
+    }
+  }
+
+  /** `playerId` signed out: struck from every channel record they were on. */
+  private goOut(playerId: string | undefined): void {
+    if (!playerId) return;
+    const body = this.present.get(playerId);
+    this.present.delete(playerId);
+    for (const path of this.listedOn.get(playerId) ?? []) {
+      this.tunedIn.get(path)?.members.delete(playerId);
+      if (body !== undefined) SubscriptionApi.poke(SUBSCRIPTION_SOURCES.forum, body, { channel: path });
+    }
+    this.listedOn.delete(playerId);
+  }
+
+  /** Put `body` on `path`'s live record, and wake that channel's member lists (P17). */
+  private list(path: string, playerId: string, body: Avatar): void {
+    this.tunedIn.get(path)?.members.set(playerId, body);
+    let paths = this.listedOn.get(playerId);
+    if (!paths) {
+      paths = new Set();
+      this.listedOn.set(playerId, paths);
+    }
+    paths.add(path);
+    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.forum, body, { channel: path });
+  }
+
+  /** Take `body` off `path`'s live record. */
+  private unlist(path: string, playerId: string): void {
+    this.tunedIn.get(path)?.members.delete(playerId);
+    this.listedOn.get(playerId)?.delete(path);
+  }
+
+  /** Drop `path`'s live record (its readers changed): the next read builds it from {@link present}. */
+  private forgetMembers(path: string): void {
+    for (const playerId of this.tunedIn.get(path)?.members.keys() ?? []) this.listedOn.get(playerId)?.delete(path);
+    this.tunedIn.delete(path);
+  }
+
+  /**
+   * ⭐ The people in the world tuned in to `channel` who may read it now —
+   * its live record ({@link tunedIn}), built from {@link present} the first
+   * time it is asked and kept by the events after; the read rule asked of
+   * its members alone.
+   */
+  private async tunedInMembers(channel: Subject): Promise<Avatar[]> {
+    const path = channel.getPath();
+    let entry = this.tunedIn.get(path);
+    if (entry === undefined) {
+      const built = { channel, members: new Map<string, Avatar>() };
+      const tuned = [...this.present.values()].filter((b) => subscriptionsOf(b, path).followed);
+      for (const r of await SubjectApi.audienceOf(channel, tuned)) {
+        if (!PlayerApi.isAvatarStuff(r)) continue;
+        built.members.set(r.getPlayerId(), r);
+        let paths = this.listedOn.get(r.getPlayerId());
+        if (!paths) {
+          paths = new Set();
+          this.listedOn.set(r.getPlayerId(), paths);
+        }
+        paths.add(path);
+      }
+      // A concurrent first read may have built it already: keep the first.
+      entry = this.tunedIn.get(path) ?? built;
+      this.tunedIn.set(path, entry);
+      return [...entry.members.values()];
+    }
+    // ⭐ The read rule, asked again of the record's members only — a reader
+    // shut out since they were listed is not told.
+    const readers = await SubjectApi.audienceOf(channel, [...entry.members.values()]);
+    return readers.filter((r): r is Avatar => PlayerApi.isAvatarStuff(r));
+  }
 
   // --- Channel resolution -------------------------------------------
 
@@ -205,8 +351,23 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
 
   public disbandAdHoc(handle: string): boolean {
     const ok = this.byHandle.delete(handle);
-    this.history.delete(handle);
+    this.moveRing(handle, null);
     return ok;
+  }
+
+  /** A ring leaves `from` — for `to` (a promoted conversation), or gone — and its lines' ring index with it. */
+  private moveRing(from: string, to: string | null): void {
+    const ring = this.history.get(from) ?? [];
+    this.history.delete(from);
+    if (to !== null) this.history.set(to, [...ring]);
+    for (const f of ring) {
+      const id = f.meta?.commandId;
+      const rings = id === undefined ? undefined : this.lineRings.get(id);
+      if (id === undefined || rings === undefined) continue;
+      rings.delete(from);
+      if (to !== null) rings.add(to);
+      if (rings.size === 0) this.lineRings.delete(id);
+    }
   }
 
   /**
@@ -237,14 +398,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
    * sockets the live vessel holds — not here.
    */
   public async audienceFor(channel: Subject): Promise<Stuff[]> {
-    const readers = await SubjectApi.audienceOf(channel, PlayerApi.getAllAvatars());
-    const out: Stuff[] = [];
-    for (const r of readers) {
-      if (!PlayerApi.isAvatarStuff(r)) continue;
-      const sub = this.getSubscription(r, channel);
-      if (sub.tunedIn && !sub.muted) out.push(r);
-    }
-    return out;
+    return (await this.tunedInMembers(channel)).filter((r) => !this.getSubscription(r, channel).muted);
   }
 
   /**
@@ -256,12 +410,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
    */
   @CallSecurity(FromForumSource)
   public async membersFor(channel: Subject): Promise<Avatar[]> {
-    const readers = await SubjectApi.audienceOf(channel, PlayerApi.getAllAvatars());
-    const out: Avatar[] = [];
-    for (const r of readers) {
-      if (PlayerApi.isAvatarStuff(r) && this.getSubscription(r, channel).tunedIn) out.push(r);
-    }
-    return out;
+    return this.tunedInMembers(channel);
   }
 
   /**
@@ -592,13 +741,16 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     };
     for (const who of stamped.mentions) await tell(who, 'mention', true);
     if (stamped.mass === null) return;
-    const readers = await SubjectApi.audienceOf(channel, PlayerApi.getAllAvatars());
-    for (const r of readers) {
-      if (!PlayerApi.isAvatarStuff(r) || !this.getSubscription(r, channel).tunedIn) continue;
+    // The members in the world (the channel's live record) — told at once.
+    for (const r of await this.tunedInMembers(channel)) {
       if (stamped.mass === 'here' && !r.isConnected()) continue;
       const who = r.getIdentityPath();
       if (who !== null) await tell(who, 'mass', stamped.mass === 'channel');
     }
+    if (stamped.mass !== 'channel') return;
+    // ⭐ `@channel` reaches every member (G6): those who chose to follow it
+    // and are away too — the follower record, filed to their inbox.
+    for (const who of await SubjectApi.followersOf(place)) await tell(who, 'mass', true);
   }
 
   /**
@@ -618,13 +770,20 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       this.history.set(channelId, ring);
     }
     ring.push(frame);
+    const added = frame.meta?.commandId;
+    if (added !== undefined) this.ringsOf(added).add(channelId);
     while (ring.length > historyCap()) {
       // A line out of the ring is out of reach (D17): its author and its
       // earlier texts go with it.
       const gone = ring.shift()?.meta?.commandId;
-      if (gone !== undefined) {
-        this.lineAuthors.delete(gone);
-        this.priorTexts.delete(gone);
+      if (gone !== undefined && !ring.some((f) => f.meta?.commandId === gone)) {
+        const rings = this.lineRings.get(gone);
+        rings?.delete(channelId);
+        if (rings === undefined || rings.size === 0) {
+          this.lineRings.delete(gone);
+          this.lineAuthors.delete(gone);
+          this.priorTexts.delete(gone);
+        }
       }
     }
   }
@@ -640,7 +799,17 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic'),
   )
   public retractLine(commandId: string, body: string): number {
-    return retractInRings(this.history, commandId, body);
+    return retractInRings(this.history, this.lineRings.get(commandId) ?? [], commandId, body);
+  }
+
+  /** The rings `commandId` sits in — made on first use. */
+  private ringsOf(commandId: string): Set<string> {
+    let rings = this.lineRings.get(commandId);
+    if (!rings) {
+      rings = new Set();
+      this.lineRings.set(commandId, rings);
+    }
+    return rings;
   }
 
   // --- A line's author and holders: edit, retract, pin (forums D17–D19) ---
@@ -687,7 +856,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     if (prior !== null) {
       this.priorTexts.set(found.commandId, [...(this.priorTexts.get(found.commandId) ?? []), prior]);
     }
-    amendInRings(this.history, found.commandId, span, text);
+    amendInRings(this.history, this.lineRings.get(found.commandId) ?? [], found.commandId, span, text);
     await this.tellHolders(found.commandId, await RecordApi.amend({ commandId: found.commandId }, span));
     if (channel !== null && pinned) {
       await SubjectApi.setChatPins(
@@ -721,7 +890,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     if (found instanceof Refusal) return refusedBy(found);
     if (!this.wrote(author, found.commandId)) return { ok: false, reason: 'chat-not-your-line', facts: {} };
     const body = Mml.em('retracted by its author').toString();
-    retractInRings(this.history, found.commandId, body);
+    retractInRings(this.history, this.lineRings.get(found.commandId) ?? [], found.commandId, body);
     this.priorTexts.delete(found.commandId);
     const { owners } = await RecordApi.retract({ commandId: found.commandId }, body);
     await this.tellHolders(found.commandId, { amended: owners.map((owner) => ({ owner, body })) });
@@ -771,7 +940,7 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     await SubjectApi.setChatPins(channel.getPath(), pins);
     const span = spanOf(innerOf(oldSpan), on);
     if (span !== oldSpan) {
-      amendInRings(this.history, found.commandId, span, null);
+      amendInRings(this.history, this.lineRings.get(found.commandId) ?? [], found.commandId, span, null);
       await this.tellHolders(found.commandId, await RecordApi.amend({ commandId: found.commandId }, span));
     }
     return { ok: true, reason: on ? 'chat-pinned' : 'chat-unpinned', facts };
@@ -817,8 +986,8 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     AccessApi.requireActor(actor);
     const commandId = ref.commandId;
     if (commandId === null) return new Refusal('chat-no-such-line', { line: ref.number });
-    for (const [channelId, ring] of this.history) {
-      const frame = ring.find((f) => f.meta?.commandId === commandId);
+    for (const channelId of [...(this.lineRings.get(commandId) ?? [])]) {
+      const frame = this.history.get(channelId)?.find((f) => f.meta?.commandId === commandId);
       if (frame === undefined) continue;
       const ad = this.byHandle.get(channelId);
       if (ad) {
@@ -936,10 +1105,18 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     const muted = new Set(current.mutedSurfaces);
     if (next.muted === true) muted.add('open-chat');
     if (next.muted === false) muted.delete('open-chat');
-    avatar.setSubjectSubscription(path, {
+    // ⭐ Through the person's own subscription write — the subject logic's
+    // one write, which keeps the follower record beside the stored bit.
+    const stored = await avatar.updateSubjectSubscription(path, {
       followed: next.tunedIn ?? current.followed,
       mutedSurfaces: [...muted],
     });
+    // ⭐ The channel's live record moves with the join or the leave.
+    const playerId = avatar.getPlayerId();
+    if (this.tunedIn.has(path)) {
+      if (stored.followed && this.present.has(playerId)) this.list(path, playerId, avatar);
+      else this.unlist(path, playerId);
+    }
     if (next.tunedIn === true) await this.introduceJoiner(avatar, channel);
     // ⭐ A join, a leave or a mute moves the channel's member list (forums
     // W8): the forum source re-reads only that channel's subscribers — and
@@ -1059,9 +1236,9 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       if (m === promoter || !id || id === promoter.getIdentityPath()) continue;
       await SubjectApi.allowReader(promoter, made.path, id);
     }
-    const oldRing = this.history.get(handle) ?? [];
-    this.history.set(made.path, [...oldRing]);
-    this.history.delete(handle);
+    // Its readers just changed: its live record is built afresh at its next read.
+    this.forgetMembers(made.path);
+    this.moveRing(handle, made.path);
     this.byHandle.delete(handle);
     const channel = await SubjectApi.subjectAt(made.path);
     if (channel !== null) {
@@ -1178,11 +1355,17 @@ function textOf(frame: MessageFrame): string | null {
 }
 
 /** Retract `commandId` in every ring: each frame reads `body` and keeps no payload text. */
-function retractInRings(history: Map<string, MessageFrame[]>, commandId: string, body: string): number {
+function retractInRings(
+  history: Map<string, MessageFrame[]>,
+  channels: Iterable<string>,
+  commandId: string,
+  body: string,
+): number {
   if (!commandId) return 0;
   let n = 0;
-  for (const [channelId, ring] of history) {
-    if (!ring.some((f) => f.meta?.commandId === commandId)) continue;
+  for (const channelId of [...channels]) {
+    const ring = history.get(channelId);
+    if (ring === undefined) continue;
     history.set(
       channelId,
       ring.map((f) => {
@@ -1199,9 +1382,16 @@ function retractInRings(history: Map<string, MessageFrame[]>, commandId: string,
 }
 
 /** Amend `commandId` in every ring: its `<msg>` region becomes `span` (and its payload text `text`, when given). */
-function amendInRings(history: Map<string, MessageFrame[]>, commandId: string, span: string, text: string | null): void {
-  for (const [channelId, ring] of history) {
-    if (!ring.some((f) => f.meta?.commandId === commandId)) continue;
+function amendInRings(
+  history: Map<string, MessageFrame[]>,
+  channels: Iterable<string>,
+  commandId: string,
+  span: string,
+  text: string | null,
+): void {
+  for (const channelId of [...channels]) {
+    const ring = history.get(channelId);
+    if (ring === undefined) continue;
     history.set(
       channelId,
       ring.map((f) => {

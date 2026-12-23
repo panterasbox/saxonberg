@@ -1,7 +1,11 @@
 /**
- * SubjectSubscriberMixin — per-Avatar subscription state for Subjects
- * (the forum / chat audience spine). One entry per subscribed Subject:
- * a `follow` toggle plus a per-surface mute set.
+ * SubjectSubscriberMixin — a person's own side of the forums and chat
+ * (forums P2-a): their subscription per Subject (one entry per subscribed
+ * Subject: a `follow` toggle plus a per-surface mute set; a stored follow
+ * is also a follower record, written by the subject logic), their read
+ * marks (place → ms, on the avatar), and the actor face for their inbox
+ * and drafts — both kept under their home by their keepers (the social
+ * and subject logic), not on the body.
  *
  * Storage is a typed keyed map (subject PATH → SubjectSubscription — the
  * floor build moved subjects to paths, D18),

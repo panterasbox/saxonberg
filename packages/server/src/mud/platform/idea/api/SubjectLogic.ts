@@ -60,7 +60,12 @@ const DRAFT_BODY_MAX = 40_000;
 /** The longest title or flair a draft keeps. */
 const DRAFT_LINE_MAX = 300;
 
-/** A place's draft leaf: one path segment, whatever the place's key holds. */
+/** The kind a follow is kept as (`content/kinds/follow.yaml`). */
+const FOLLOW_KIND = 'follow';
+/** Where in a home the follows are kept (`/home/<key>/follows/<leaf>`). */
+const FOLLOWS_FOLDER = 'follows';
+
+/** A place's draft (or follow) leaf: one path segment, whatever the place's key holds. */
 function draftLeaf(place: string): string {
   return createHash('sha256').update(place).digest('hex').slice(0, 24);
 }
@@ -400,23 +405,34 @@ export class SubjectLogic extends ApiLogic {
     return (await requireCatalogue()).getSubscription(avatar, path);
   }
 
-  /** The policy update of a person's subscription to `path`. */
+  /**
+   * The policy update of a person's subscription to `path` — ⭐ THE write of
+   * a follow (`subject follow`, `forum follow`, `chat join` / `leave` /
+   * `mute`): the person's stored bit and the follower record move together
+   * ({@link keepFollowRecord}).
+   */
   @CallSecurity(SubjectActorCallers)
   public async setSubscription(
     avatar: Avatar,
     path: string,
     next: Partial<SubjectSubscription>,
   ): Promise<SubjectSubscription> {
-    return (await requireCatalogue()).setSubscription(avatar, path, next);
+    const before = storedFollow(avatar, path);
+    const merged = (await requireCatalogue()).setSubscription(avatar, path, next);
+    await keepFollowRecord(avatar, path, before);
+    return merged;
   }
 
-  /** Follow / unfollow `path`. */
+  /** Follow / unfollow `path` (see {@link setSubscription}). */
   @CallSecurity(SubjectActorCallers)
   public async follow(avatar: Avatar, path: string, followed: boolean): Promise<SubjectSubscription> {
-    return (await requireCatalogue()).follow(avatar, path, followed);
+    const before = storedFollow(avatar, path);
+    const merged = (await requireCatalogue()).follow(avatar, path, followed);
+    await keepFollowRecord(avatar, path, before);
+    return merged;
   }
 
-  /** Mute / unmute one surface of `path`. */
+  /** Mute / unmute one surface of `path` (see {@link setSubscription}). */
   @CallSecurity(SubjectActorCallers)
   public async mute(
     avatar: Avatar,
@@ -424,7 +440,24 @@ export class SubjectLogic extends ApiLogic {
     surface: SubjectSurface,
     muted: boolean,
   ): Promise<SubjectSubscription> {
-    return (await requireCatalogue()).mute(avatar, path, surface, muted);
+    const before = storedFollow(avatar, path);
+    const merged = (await requireCatalogue()).mute(avatar, path, surface, muted);
+    await keepFollowRecord(avatar, path, before);
+    return merged;
+  }
+
+  /** See {@link SubjectApi.followersOf}. */
+  @CallSecurity(SubjectApiCallers)
+  public async followersOf(path: string): Promise<string[]> {
+    const everyone = (await AccessApi.readersOf(path)).mode === 'public';
+    const out: string[] = [];
+    for (const doc of await DocumentApi.findKept(FOLLOW_KIND, 'place', { eq: path })) {
+      const who = doc.getData().follower;
+      if (typeof who !== 'string' || who === '' || out.includes(who)) continue;
+      if (!everyone && !(await readsNow(who, path))) continue;
+      out.push(who);
+    }
+    return out;
   }
 
   /** See {@link SubjectApi.catalogue}. */
@@ -439,6 +472,53 @@ export class SubjectLogic extends ApiLogic {
 // ---------------------------------------------------------------------------
 
 /** No module-level memo: a memo would pin a stale catalogue across an HMR reseed. */
+/** Is `path` followed by `avatar`'s STORED choice (Home's bit, forums W9) — never the default? */
+function storedFollow(avatar: Avatar, path: string): boolean {
+  return avatar.getSubjectSubscription(path)?.followed === true;
+}
+
+/**
+ * ⭐⭐ **The follower record** (forums audit fix wave) — who follows `path`
+ * is a record written where the choice is made, never a walk of whoever is
+ * loaded. The record holds the STORED choice (Home is what you chose — the
+ * default follow of a channel you never touched is no record), kept under
+ * the follower's own home at `/home/<key>/follows/<leaf>` with the subject
+ * path on its card, so a subject's followers are one indexed read
+ * ({@link SubjectLogic.followersOf}) and an offline follower is told.
+ * Written or struck only when the stored bit moved (`before`); a guest has
+ * no home and keeps no record.
+ */
+async function keepFollowRecord(avatar: Avatar, path: string, before: boolean): Promise<void> {
+  const after = storedFollow(avatar, path);
+  if (after === before) return;
+  const who = avatar.getIdentityPath();
+  const home = ParcelApi.homePathFor(who);
+  if (home === null || who === null) return;
+  const leaf = draftLeaf(path);
+  if (!after) {
+    await DocumentApi.deleteKept(FOLLOW_KIND, `${home}/${FOLLOWS_FOLDER}/${leaf}`);
+    return;
+  }
+  await DocumentApi.fileKept(
+    FOLLOW_KIND,
+    `${home}/${FOLLOWS_FOLDER}`,
+    { place: path, follower: who, at: Date.now(), wipedWithAccounts: true },
+    { leaf },
+  );
+}
+
+/**
+ * ⭐ May the follower at `who` read the private `path` NOW? Asked of their
+ * body when it is in the world. ⚠ An offline follower of a PRIVATE subject
+ * fails closed: whether an identity reads a private path with nobody to
+ * ask is the person handle's (person-targeting-slate § 3) — a notice never
+ * names a thread to somebody the holder has since shut out.
+ */
+async function readsNow(who: string, path: string): Promise<boolean> {
+  const body = StuffApi.findByIdentityPath(who).find((s) => PlayerApi.isAvatarStuff(s)) ?? null;
+  return body !== null && (await AccessApi.mayReadAs(body, path));
+}
+
 async function requireCatalogue(): Promise<SubjectCatalogue> {
   return StuffApi.singleton<SubjectCatalogue>(CATALOGUE_PATH);
 }

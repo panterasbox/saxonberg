@@ -146,8 +146,23 @@ export class SubjectApi {
 
   /**
    * Those of `candidates` who may read `subject` — its audience (D22). Gated
-   * to the chat catalogue's fan-out (D219) and the forums' notices of a
-   * followed thread (forums D8): it says who reads a private one.
+   * to the chat catalogue (D219), which asks it of a channel's tuned-in
+   * members only: it says who reads a private one.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'))
+  static async audienceOf(subject: Subject, candidates: readonly Stuff[]): Promise<Stuff[]> {
+    return logic().audienceOf(subject, candidates);
+  }
+
+  /**
+   * ⭐ The people who FOLLOW the subject at `path` (forums D8, the audit fix
+   * wave): identity paths from the follower record each follow writes
+   * ({@link SubjectLogic}'s one write), offline followers included — one
+   * indexed read, never a walk of who is loaded. Only those who may read it
+   * now: a public subject's every follower; a private one's whose body is
+   * in the world and reads it (an offline follower of a private subject
+   * waits for the person handle). Gated to the forum's notices and the
+   * chat's `@channel` — it says who follows a private subject.
    */
   @CallSecurity(
     SecurityPolicies.AnyOf(
@@ -155,8 +170,8 @@ export class SubjectApi {
       SecurityPolicies.FromModule('/platform/idea/api/ForumsLogic#ForumsLogic'),
     ),
   )
-  static async audienceOf(subject: Subject, candidates: readonly Stuff[]): Promise<Stuff[]> {
-    return logic().audienceOf(subject, candidates);
+  static async followersOf(path: string): Promise<string[]> {
+    return logic().followersOf(path);
   }
 
   /** Whether `path` is read by everyone or only by its readers. */

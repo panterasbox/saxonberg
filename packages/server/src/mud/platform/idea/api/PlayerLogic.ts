@@ -585,16 +585,6 @@ export class PlayerLogic extends ApiLogic {
     }
   }
 
-  /** See {@link PlayerApi.followersOf}. */
-  @CallSecurity(PlayerApiCallers)
-  public followersOf(subjectPath: string): Avatar[] {
-    const out: Avatar[] = [];
-    for (const avatar of this.avatarsByPlayerId.values()) {
-      if (avatar.getSubjectSubscription(subjectPath)?.followed === true) out.push(avatar);
-    }
-    return out;
-  }
-
   /** See {@link PlayerApi.connectedAvatars}. */
   @CallSecurity(PlayerApiCallers)
   public connectedAvatars(): Avatar[] {
