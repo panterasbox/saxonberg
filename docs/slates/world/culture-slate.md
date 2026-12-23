@@ -584,3 +584,11 @@ Tolla's culture, modeled in full. Order of work:
    sanitation, which edits the same lounge rows.
 8. **The ethos only describes at alpha**: shown on the culture's wiki page and readable by authors; nothing reads it to
    change anything. Suggested defaults wait for a culture with places of its own.
+9. **Names at enroll follow culture, never species.** A city-raised player's suggestion draws from the city's names,
+   which come from everywhere; the species-named banks are retired.
+10. **Practices at alpha:** holidays are real, on the game calendar (First Cut first); every other practice is
+    described on the culture's wiki page only.
+11. **A person's upbringing shows in their `chronicle`.** An alpha player's reads *"Raised in the city."*, never naming
+    it.
+12. **Only Ninefold Hold is built at alpha** (the owner: *"dont worry about anyone else for now"*). Gullwater, the
+    Fellmarch and Harrowdown stay in the slates and the story bible; their staff's names are authored as they stand.
