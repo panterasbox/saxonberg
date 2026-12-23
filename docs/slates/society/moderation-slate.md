@@ -1531,7 +1531,7 @@ can"* (the owner).
   (`Vocal`, `Soul`), not `ShelledCharacter`. An Extra's authored bark is then covered by the host's
   filter too, which is right: the filter is the host's floor whoever wrote the words.
 - **Split the mixin.** The gate moves to `Character`. The account's half (notices at the door,
-  `refreshModerates`, `releaseHeld`, the account and network levels) stays on `Avatar`.
+  `refreshModerates`, `rerunHeldLine`, the account and network levels) stays on `Avatar`.
   `moderationSubject()` is the one method that differs.
 - **Two keys on an NPC act.** What the act lands on is the instance (`npc:<identity path>`). Who
   answers is the maintainer, read off the labor plane (`getActingAuthor`, `authoring_events`;

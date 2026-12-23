@@ -1515,7 +1515,7 @@ export default class WikiRegistry extends WikiRegistryBase {
    * reviewing**: there is no review queue, `wiki rollback` takes about
    * four seconds, and the deterrent is that an edit is attributable to
    * somebody who is still around afterwards. A guest is an anonymous
-   * throwaway whose identity (`/platform/agent/Avatar/guest-<uuid>`) evaporates
+   * throwaway whose identity (`/platform/agent/Avatar/guest-<session id>`) evaporates
    * at disconnect — nobody to talk to, nobody to refuse next time,
    * and a revision log full of names that mean nothing. The whole
    * accountability model assumes a durable author, so admitting a

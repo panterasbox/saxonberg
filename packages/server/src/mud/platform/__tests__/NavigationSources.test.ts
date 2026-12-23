@@ -61,6 +61,16 @@ function session(holder: Body, sink: Env[]): Interactive {
 
 const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 5));
 
+/**
+ * ⭐ Wait for the flush a positive assertion needs (#351). The flush is a
+ * `ScheduleApi.schedule(0, …)` beat whose compute may await, so a fixed
+ * 5 ms tick held under a loaded box and missed it. This waits on the
+ * condition itself; a fixed `tick` stays only where the assertion is that
+ * NOTHING happened (load can only make those pass).
+ */
+const flushed = (check: () => void): Promise<void> =>
+  vi.waitFor(check, { timeout: 30_000, interval: 5 });
+
 describe('WhereaboutsSource — sections, one flush per beat', () => {
   beforeEach(async () => {
     StuffApi.clearAll();
@@ -89,7 +99,7 @@ describe('WhereaboutsSource — sections, one flush per beat', () => {
     const before = body.reads;
     SubscriptionApi.poke(SUBSCRIPTION_SOURCES.whereabouts, body as never);
     SubscriptionApi.poke(SUBSCRIPTION_SOURCES.whereabouts, body as never, { names: ['ways'] });
-    await tick();
+    await flushed(() => expect(sink.some((e) => e.type === 'subscription-delta')).toBe(true));
     expect(body.reads - before).toBe(1); // two pokes, one recompute
     const deltas = sink.filter((e) => e.type === 'subscription-delta');
     expect(deltas).toHaveLength(1);
@@ -178,7 +188,7 @@ describe('⭐⭐ WhereaboutsSource — ONE declared wake table (navigation-serve
     const { body, sink } = await subscribed();
     body.sections.you = { v: 0, pace: 'walk', posture: 'sit' } as never;
     asCommand('cmd-sit', () => SubscriptionApi.fireFieldChange(body, 'posture', 'stand', 'sit'));
-    await tick();
+    await flushed(() => expect(sink.some((e) => e.type === 'subscription-delta')).toBe(true));
     expect(body.asked).toEqual([['you', 'ways', 'place']]);
     const delta = sink.find((e) => e.type === 'subscription-delta') as Env & { causes?: string[] };
     expect(delta?.changes?.map((c) => c.key)).toEqual(['you']);
@@ -204,7 +214,7 @@ describe('⭐⭐ WhereaboutsSource — ONE declared wake table (navigation-serve
     const { body, sink } = await subscribed();
     body.sections.place = { v: 0, stuffId: 'a', name: 'here', daylight: 'night' } as never;
     SubscriptionApi.poke(SUBSCRIPTION_SOURCES.whereabouts, null, { names: ['place'] });
-    await tick();
+    await flushed(() => expect(sink.some((e) => e.type === 'subscription-delta')).toBe(true));
     expect(body.asked).toEqual([['place']]);
     const delta = sink.find((e) => e.type === 'subscription-delta') as Env & { causes?: string[] };
     expect(delta?.causes).toBeUndefined();

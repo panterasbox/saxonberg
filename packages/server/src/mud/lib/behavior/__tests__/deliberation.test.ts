@@ -56,9 +56,14 @@ class TestPlayer extends HasInteractiveMixin(SensorMixin(ContainableMixin(Idea))
 
 /** A host that may be asleep (organism-sleep D16); `sleeping` is the test's dial. */
 let sleeping = false;
+/** …or out cold, or dead (#326); `consciousness` is the test's dial. */
+let consciousness: 'conscious' | 'asleep' | 'unconscious' | 'dead' = 'conscious';
 class SleepyNPC extends TestNPC {
   isSleeping(): boolean {
     return sleeping;
+  }
+  getConsciousness(): string {
+    return sleeping ? 'asleep' : consciousness;
   }
 }
 
@@ -149,6 +154,33 @@ describe('a sleeping host (organism-sleep D16)', () => {
     sleeping = false;
     await vi.advanceTimersByTimeAsync(BEAT_MS * 1.5);
     expect(d().ran.length).toBeGreaterThan(0);
+  });
+
+  it('⭐ #326: an unconscious or dead host does not deliberate either — no act a verb would refuse', async () => {
+    vi.useFakeTimers();
+    const room = makeStuff(() => new TestRoom());
+    const npc = makeStuff(() => new SleepyNPC()) as unknown as NPC;
+    ContainmentApi.move(npc as never, room as never);
+    ContainmentApi.move(makeStuff(() => new TestPlayer()) as never, room as never);
+    npc.behaviors = [{ brain: FILLER, trigger: 'candidate' }];
+    const real = MixinApi.isVitals.bind(MixinApi);
+    vi.spyOn(MixinApi, 'isVitals').mockImplementation((o: Stuff) => (o === (npc as unknown as Stuff) ? true : real(o)) as never);
+    sleeping = false;
+    consciousness = 'unconscious';
+    try {
+      await npc.onCreate();
+      d().bands = { 'cand-filler': 'wanted' };
+      await vi.advanceTimersByTimeAsync(BEAT_MS * 1.5);
+      expect(d().ran.length).toBe(0);
+      consciousness = 'dead';
+      await vi.advanceTimersByTimeAsync(BEAT_MS * 1.5);
+      expect(d().ran.length).toBe(0);
+      consciousness = 'conscious';
+      await vi.advanceTimersByTimeAsync(BEAT_MS * 1.5);
+      expect(d().ran.length).toBeGreaterThan(0);
+    } finally {
+      consciousness = 'conscious';
+    }
   });
 });
 

@@ -218,7 +218,7 @@ export default class TpaBooth extends BoothChassis {
       this.showingOut = occupant;
       this.restateExits();
       try {
-        const went = await LocomotionApi.traverseWithDefault(occupant, out);
+        const went = await LocomotionApi.go(occupant, out);
         if (went.ok) return;
       } finally {
         this.showingOut = null;

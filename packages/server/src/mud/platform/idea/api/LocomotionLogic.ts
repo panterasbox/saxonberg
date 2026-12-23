@@ -7,7 +7,7 @@ import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Containable } from '../../../lib/spatial/Containable';
-import type { Mobile } from '../../../lib/spatial/Mobile';
+import type { Mobile, TraverseOptions as CrossingWords } from '../../../lib/spatial/Mobile';
 import type Exit from '../../../lib/boundary/Exit';
 import type { TraversalGuard, TraverseOptions } from '../../../lib/boundary/Exit';
 import { LocomotionMode } from '../LocomotionMode';
@@ -29,6 +29,10 @@ import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
 import { ProseApi } from '../../../api/prose';
 import { NavigationApi } from '../../../api/navigation';
+import { SchedulerApi } from '../../../api/scheduler';
+import { CommandApi } from '../../../api/command';
+import type { ExerciseActivity } from '../../../lib/activity/Engaged';
+import { Exercise } from '../../../lib/advancement/Exercise';
 
 /** Hard depth cap for the passthrough chain walk; matches the conveyance ripple. */
 const MAX_PASSTHROUGH_DEPTH = 16;
@@ -199,8 +203,8 @@ export class LocomotionLogic extends ApiLogic {
     // ⭐ The same rule one step in: an organism with NO body plan (no
     // species, or a species with none) has no anatomy to constrain it
     // either. Only a plan that exists and lacks the mode refuses — the
-    // sessile plant. This became load-bearing when `Mobile.traverse`
-    // took over the cascade: a player always passed through it, but an
+    // sessile plant. This became load-bearing when the act (`go`, once
+    // `Mobile.traverse`) took over the cascade: a player always passed through it, but an
     // NPC brain never did, and a species-less NPC would otherwise stop
     // walking silently. Anatomy is preloaded first, so "no plan" here is
     // a body that has none, not a cold cache.
@@ -633,13 +637,13 @@ export class LocomotionLogic extends ApiLogic {
       // A refused crossing moved nothing and costs nothing.
       if (!result.ok) return result;
       // ⭐ The traverse is an EXERTION — fires only after a *successful*
-      // self-powered traverse. `Mobile.traverse` calls this for every
-      // self-powered crossing — a player's `go`, an NPC brain, a Journey
-      // leg — so a body tires whatever initiated the step: a walk costs
-      // nothing, a run or a climb costs its excess, a load raises the
-      // power. A carried rider (`carriedBy`) and a passthrough rider (its
-      // mount crosses instead) never reach here, and neither does a
-      // `forceMove` — the walked-vs-rode exclusion stays structural. The mixin owns the
+      // self-powered crossing. The act (`go`) calls this for every one — a
+      // player's `go`, an NPC brain, a Journey leg — so a body tires
+      // whatever initiated the step: a walk costs nothing, a run or a climb
+      // costs its excess, a load raises the power. A carried rider (the
+      // bare `traverse`, no act) and a passthrough rider (its mount acts
+      // instead) never reach here, and neither does a `forceMove` — the
+      // walked-vs-rode exclusion stays structural. The mixin owns the
       // dials; a logic singleton holds none.
       if (MixinApi.isExerting(actor)) {
         actor.exertTraverse(mode);
@@ -740,15 +744,78 @@ export class LocomotionLogic extends ApiLogic {
     scene.send();
   }
 
-  // ── default-mode convenience ─────────────────────────────────────
+  // ── the act ──────────────────────────────────────────────────────
 
-  /** See {@link LocomotionApi.traverseWithDefault}. */
+  /** See {@link LocomotionApi.go}. */
   @CallSecurity(LocomotionApiCallers)
-  public async traverseWithDefault(
+  public async go(
     actor: Stuff & Mobile & Containable,
     exit: Exit,
+    mode?: string,
+    words?: CrossingWords,
   ): Promise<TraversalGuard> {
-    return actor.traverse(exit, this.defaultModeFor(actor));
+    const modeName = mode ?? this.defaultModeFor(actor);
+    await this.preloadActorAnatomy(actor);
+    const engaged = await this.loadMode(modeName);
+    // 1. the body × mode × way cascade.
+    const guard = await this.canTraverseExit(actor, exit, engaged, exit.getDirection());
+    if (!guard.ok) return guard;
+
+    // 2. the mover's say — may act and refuse (the flee's parting shot).
+    const before = actor.beforeTraverse(exit);
+    if (!before.ok) {
+      // A sync hook hands its refusal over unworded; its row words it here.
+      const worded =
+        before.reason === undefined && before.refusal
+          ? await CommandApi.wordReason(before.refusal.reason, before.refusal.facts)
+          : null;
+      return { mode: modeName, ...before, ...(worded ? { reason: worded.line.toString() } : {}) };
+    }
+
+    // 3. passthrough — a rider's crossing is its mount's own act; the
+    //    mount's ripple carries the rider through.
+    if (engaged.getPassthrough()) {
+      const host = this.findConveyanceHost(actor, engaged);
+      if (!host || !MixinApi.isMobile(host) || !MixinApi.isContainable(host)) {
+        return {
+          ok: false,
+          gate: 'noConveyance',
+          mode: modeName,
+          reason: engaged.refusalFor('noConveyance', exit.getDirection()) ?? `You're not ${modeName}ing anything.`,
+        };
+      }
+      return this.go(host, exit, this.resolveHostMode(host).getName());
+    }
+
+    // ⭐ The host that enabled it hears of the crossing after the move and
+    // its witnesses (cordage D11): a rope at the lip takes its wear here.
+    const enabler = guard.host;
+    // The work under way HERE, read before the crossing — after it the body
+    // may stand in another scope (a sandbox circle), past a boundary.
+    const working = MixinApi.isEngaged(actor)
+      ? actor.getEngagements().filter((e) => (e as Partial<ExerciseActivity>).exercise instanceof Exercise)
+      : [];
+    // 4. engaged in the mode, exerted for it — around the crossing.
+    const result = await this.engageAround(actor, engaged, exit, async () => {
+      // 5. the place's say on a body leaving of its own accord (the water's
+      //    *swim for it*) — read under the engaged mode, so here.
+      const source = actor.getContainer();
+      if (source !== null && MixinApi.isExitable(source)) {
+        const out = source.canExit(actor, exit);
+        if (!out.ok) return { ok: false, gate: 'veto', mode: modeName, reason: out.reason };
+      }
+      // 6. the bare crossing.
+      const crossed = await actor.traverse(exit, modeName, words);
+      if (crossed.ok && enabler) await enabler.afterEnabledTraverse(actor, exit.getDirection(), exit);
+      return crossed;
+    });
+    // ⭐ Work is done where it was begun (tropes D10): a worker who walks
+    // off leaves it — its preconditions changed by their own act, so the
+    // scheduler records it as walked away from. No work under way, nothing.
+    if (result.ok) {
+      for (const e of working) SchedulerApi.cancel(e, 'preconditions-changed');
+    }
+    return result;
   }
 }
 

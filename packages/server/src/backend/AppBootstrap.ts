@@ -371,11 +371,22 @@ export class AppBootstrap {
    * transport code stays free of engine concerns.
    */
   public static async shutdown(stop: PlannedStop | null = null): Promise<void> {
+    // ⭐ Each phase timed (#197): a wire world's stop measured 40–70 s while
+    // its capture took 1–5 s, so the line names where the rest went.
+    const t0 = Date.now();
+    const phases: string[] = [];
+    let mark = t0;
+    const lap = (name: string): void => {
+      const now = Date.now();
+      phases.push(`${name} ${now - mark} ms`);
+      mark = now;
+    };
     try {
       await WorldClockApi.shutdown();
     } catch (err) {
       console.error('AppBootstrap: world-clock shutdown failed:', err);
     }
+    lap('clock');
     try {
       // Drain the record layer's write buffer. It is deliberately
       // async-batched — the frame write is the highest-volume one in the
@@ -386,14 +397,20 @@ export class AppBootstrap {
     } catch (err) {
       console.error('AppBootstrap: record-layer flush failed:', err);
     }
+    lap('record layer');
     try {
       // Keep the open play buckets (standing plan D8): the minutes of play
       // since each bucket opened are draw's raw facts, and a stop would
-      // drop them.
-      await ExecutionContextApi.runAsSystem('shutdown', () => StandingApi.flushPlay());
+      // drop them. ⚠ A ROOT of its own, never `runAsSystem` (#197): the
+      // stop arrives under the `stop` root, where `runAsSystem` pushes a
+      // frame above it and `SystemRootOf('shutdown')` refused every stop.
+      await ExecutionContextApi.runRoot(null, 'system:shutdown', () => StandingApi.flushPlay(), {
+        acting: { system: 'shutdown' },
+      });
     } catch (err) {
       console.error('AppBootstrap: play-bucket flush failed:', err);
     }
+    lap('play buckets');
     // The world's persistable singletons — venue rooms, stock counters —
     // capture at establish and at the residency sweep; a stop between two
     // sweeps would lose everything consigned or placed since (the
@@ -413,6 +430,7 @@ export class AppBootstrap {
     // them on read anyway (`isPersistable`, a null key, `isDestroyed`),
     // which is the tell that a cache is buying nothing.
     const r = await PersistableApi.captureAtShutdown();
+    lap('capture');
     console.info(
       `AppBootstrap: shutdown captured ${r.captured} persistable host(s) in ${r.ms} ms (${r.failed} failed)`,
     );
@@ -447,5 +465,7 @@ export class AppBootstrap {
     } catch (err) {
       console.error('AppBootstrap: the stop row was not written (the next boot will read a crash):', err);
     }
+    lap('stop row');
+    console.info(`AppBootstrap: shutdown took ${Date.now() - t0} ms — ${phases.join(' · ')}`);
   }
 }

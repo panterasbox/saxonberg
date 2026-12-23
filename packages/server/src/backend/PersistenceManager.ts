@@ -387,15 +387,22 @@ export interface BatchWrite {
 
 /**
  * Thrown by `saveMany` on a collection with a registered around-save hook,
- * before anything is sent. A hook may rewrite or veto a document; a batch
- * that skipped it silently would be the defect, so a hooked collection is
- * written one `save` at a time.
+ * and by `deleteMany` on one with a registered around-delete hook, before
+ * anything is sent. A hook may rewrite or veto a write; a batch that
+ * skipped it silently would be the defect, so a hooked collection is
+ * written one `save` / `delete` at a time.
  */
 export class BatchOnHookedCollectionError extends Error {
-  constructor(public readonly collection: string) {
+  constructor(
+    public readonly collection: string,
+    public readonly op: 'saveMany' | 'deleteMany' = 'saveMany'
+  ) {
     super(
-      `PersistenceManager.saveMany: '${collection}' has an around-save hook — ` +
-        'a batch would skip it. Write it with save().'
+      op === 'saveMany'
+        ? `PersistenceManager.saveMany: '${collection}' has an around-save hook — ` +
+            'a batch would skip it. Write it with save().'
+        : `PersistenceManager.deleteMany: '${collection}' has an around-delete hook — ` +
+            'a bulk delete would skip it. Delete it with delete().'
     );
     this.name = 'BatchOnHookedCollectionError';
   }
@@ -820,7 +827,7 @@ export class PersistenceManager {
    *     a `shadow`/`skip` collection writes nothing and returns 0;
    *   - it runs inside the `(collection, save)` slot, so re-entry throws;
    *   - the resident `content` cache is dropped whole after it, as
-   *     `deleteMany` does (unreachable while `content` is hooked).
+   *     `deleteMany` does (both unreachable while `content` is hooked).
    *
    * ⚠ The wrong tool for a row whose `_id` the caller needs back (it
    * returns a count) and for a hooked collection — both are `save`'s.
@@ -998,11 +1005,14 @@ export class PersistenceManager {
    * Delete every document matching `filter`.
    *
    * A bulk maintenance operation (compile-row supersede, scoped-row
-   * discard): it does NOT dispatch through the per-id around-delete hook
-   * chain — hooks are per-document lifecycle witnesses and a bulk filter
-   * has no per-document identity to hand them — but it DOES reserve the
-   * `(collection, delete)` slot, so a hook that bulk-deletes its own
-   * collection from inside its own dispatch still fails loudly.
+   * discard). A bulk filter has no per-document identity to hand the
+   * per-id around-delete hook chain, so — like `saveMany` — a collection
+   * with a registered around-delete hook is REFUSED
+   * ({@link BatchOnHookedCollectionError}) before anything is sent: a
+   * hook that guards a ledger (`UpdateEventsHook`) or a tree's invariant
+   * (`DomainHook`) would otherwise be skipped silently. A hooked
+   * collection is deleted one `delete` at a time. It also reserves the
+   * `(collection, delete)` slot, so re-entry fails loudly.
    *
    * @returns The number of documents deleted.
    */
@@ -1010,6 +1020,9 @@ export class PersistenceManager {
     collectionName: string,
     filter: Record<string, unknown>
   ): Promise<number> {
+    if ((this.deleteHooks.get(`${collectionName}:delete`) ?? []).length > 0) {
+      throw new BatchOnHookedCollectionError(collectionName, 'deleteMany');
+    }
     // Sandbox policy seam: a scoped context bulk-deletes only its own
     // rows on STAMP collections; REFUSE refuses; SHADOW skips; PASS
     // passes (identity-real bulk deletes, e.g. the compile-row

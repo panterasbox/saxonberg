@@ -46,6 +46,7 @@ import {
   expectRefused,
   expectNote,
   realMsFor,
+  dress,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -64,7 +65,7 @@ const STORE = '/world/terminus/city/general-store/shop-floor';
 const BANK = '/world/terminus/city/wharfside/bank';
 const SQUARE = '/world/terminus/city/market/square';
 const HEATH = '/world/moor/stormy-heath';
-const MILLSITE = '/world/hearts-delight/place/millsite';
+const MILLSITE = '/world/terminus/country/hearts-delight/place/millsite';
 const PARCEL = '--parcel /world/terminus/city/market';
 /**
  * The angler's login when it stages by `eval`: the wizard axis (it types
@@ -236,6 +237,10 @@ beforeAll(async () => {
   }
   s.close();
   s = await Session.open(handle, { startLocation: STORE });
+  // ⚠ (#356) Two hands hold two things: a carrier routes what it cannot
+  // hold to a bag, else sets it down with the line (carrying.md). Twenty
+  // purchases want a pack on the back, as an angler's kit would.
+  await dress(s, '/stuff/thing/gear/backpack');
   // ⚠ `pot` alone is the farming pack's clay pot at this counter; the
   // crab pot answers to `crab-pot`.
   // ⚠ A day's fishing is eight game hours, and a body burns food to stay

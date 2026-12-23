@@ -94,7 +94,7 @@ describe('Locomotion integration — § 16 compositions', () => {
     const actor = makeStuff(() => new Mover());
     ContainmentApi.move(actor, locA);
 
-    await LocomotionApi.traverseWithDefault(actor, exit);
+    await LocomotionApi.go(actor, exit);
 
     expect(actor.getContainer()).toBe(locB);
     expect(actor.getEngagedMode()).toBeNull(); // walk is transient
@@ -122,7 +122,7 @@ describe('Locomotion integration — § 16 compositions', () => {
     expect(guard.ok).toBe(true);
 
     await LocomotionApi.engageAround(actor, climb, exit, () =>
-      actor.traverse(exit, climb.getName()),
+      LocomotionApi.go(actor, exit, climb.getName()),
     );
     expect(actor.getContainer()).toBe(locB);
     // Destination isn't Climbable and has no Climbable contents — transient.
@@ -165,7 +165,7 @@ describe('Locomotion integration — § 16 compositions', () => {
     expect(guard.ok).toBe(true);
 
     await LocomotionApi.engageAround(swimmer, swim, exit, () =>
-      swimmer.traverse(exit, swim.getName()),
+      LocomotionApi.go(swimmer, exit, swim.getName()),
     );
     expect(swimmer.getContainer()).toBe(beach);
     // Beach isn't Swimmable; engagement is transient.
@@ -190,7 +190,7 @@ describe('Locomotion integration — § 16 compositions', () => {
     ContainmentApi.move(swimmer, pond1);
 
     await LocomotionApi.engageAround(swimmer, swim, exit, () =>
-      swimmer.traverse(exit, swim.getName()),
+      LocomotionApi.go(swimmer, exit, swim.getName()),
     );
     expect(swimmer.getEngagedMode()).toBe(swim);
   });
@@ -220,7 +220,7 @@ describe('Locomotion integration — § 16 compositions', () => {
     const hostMode = LocomotionApi.resolveHostMode(horse);
     expect(hostMode).toBe(walk); // no vehicularMode authored
     await LocomotionApi.engageAround(horse, hostMode, exit, () =>
-      horse.traverse(exit, hostMode.getName()),
+      LocomotionApi.go(horse, exit, hostMode.getName()),
     );
 
     expect(horse.getContainer()).toBe(locB);
@@ -267,7 +267,7 @@ describe('Locomotion integration — § 16 compositions', () => {
     expect(hostMode).toBe(wheeled);
 
     await LocomotionApi.engageAround(cart, hostMode, exit, () =>
-      cart.traverse(exit, hostMode.getName()),
+      LocomotionApi.go(cart, exit, hostMode.getName()),
     );
 
     expect(cart.getContainer()).toBe(locB);

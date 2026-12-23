@@ -51,12 +51,8 @@ export class Beast extends BeastBase {
    * `beforeTraverse` first.
    */
   public beforeTraverse(via: Exit): TraversalGuard {
-    const inner = (BeastBase.prototype as { beforeTraverse?: (v: Exit) => TraversalGuard })
-      .beforeTraverse;
-    if (typeof inner === 'function') {
-      const said = inner.call(this, via);
-      if (!said.ok) return said;
-    }
+    const said = super.beforeTraverse(via);
+    if (!said.ok) return said;
     let dest: Stuff | null = null;
     try {
       dest = via.getDestination();

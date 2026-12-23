@@ -23,6 +23,7 @@ import { MixinApi } from '../../../api/mixin';
 import Beast from '../../../platform/agent/Beast';
 import { TieableMixin } from '../Tieable';
 import { WearableMixin } from '../../slot/Wearable';
+import { LocomotionApi } from '../../../api/locomotion';
 
 /** A collar: a worn Tieable a lead is made fast to (the W6 halter's shape). */
 class Collar extends TieableMixin(WearableMixin(SlottableMixin(Thing))) {}
@@ -71,7 +72,7 @@ describe('Mobile.traverse — leading (D18)', () => {
 
   it('the mule follows the leader through the way', async () => {
     const { locB, exit, me, mule, end } = setup();
-    const guard = await me.traverse(exit, 'walk');
+    const guard = await LocomotionApi.go(me, exit, 'walk');
     expect(guard.ok).toBe(true);
     expect(me.getContainer()).toBe(locB);
     expect(mule.getContainer()).toBe(locB);
@@ -84,7 +85,7 @@ describe('Mobile.traverse — leading (D18)', () => {
     vi.spyOn(exit, 'canTraverse').mockImplementation(async (mover, mode) =>
       mover === mule ? { ok: false, gate: 'clearance', reason: 'the panniers won\'t fit.' } : real(mover, mode),
     );
-    const guard = await me.traverse(exit, 'walk');
+    const guard = await LocomotionApi.go(me, exit, 'walk');
     expect(guard.ok).toBe(false);
     expect(guard.reason).toMatch(/won't follow you: the panniers won't fit/);
     expect(me.getContainer()).toBe(locA);
@@ -96,7 +97,7 @@ describe('Mobile.traverse — leading (D18)', () => {
     const { me: diver } = makeBody();
     ContainmentApi.move(diver, locA);
     end.animal = diver;
-    await me.traverse(exit, 'walk');
+    await LocomotionApi.go(me, exit, 'walk');
     expect(me.getContainer()).toBe(locB);
     expect(diver.getContainer()).toBe(locA);
   });
@@ -113,7 +114,7 @@ describe('Mobile.traverse — leading (D18)', () => {
     expect(MixinApi.isCarrying(hog)).toBe(false);
     expect(hog.wornStack().find((w) => MixinApi.isTieable(w))).toBe(halter);
     end.animal = hog;
-    await me.traverse(exit, 'walk');
+    await LocomotionApi.go(me, exit, 'walk');
     expect(hog.getContainer()).toBe(locB);
   });
 
@@ -127,7 +128,7 @@ describe('Mobile.traverse — leading (D18)', () => {
     expect(dog.handSlots().length).toBeGreaterThan(0);
     expect(dog.wornStack().find((w) => MixinApi.isTieable(w))).toBe(collar);
     end.animal = dog;
-    await me.traverse(exit, 'walk');
+    await LocomotionApi.go(me, exit, 'walk');
     expect(me.getContainer()).toBe(locB);
     expect(dog.getContainer()).toBe(locB);
   });

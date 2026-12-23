@@ -599,10 +599,13 @@ name. `CircleAvatar` was considered and rejected for a subtler reason:
 - **Traversal seam (Decision H)**: `Exit.applyTraversal(mover)` — an
   `@hook` an exit subclass overrides to fully apply the traversal
   (`true` = handled; nothing resolves, announces, or moves).
-  `Mobile.traverse` consults it after every gate and the mover's
-  `beforeTraverse`, BEFORE destination resolution (a crossing has no
-  destination and no departure — the body stays put). ⚠ It only
-  CROSSES; it decides nothing (see locomotion.md § The one crossing).
+  `Mobile.traverse` (the bare crossing) consults it after the way's own
+  `canTraverse` — and, for a body acting under its own power, after the
+  act's gates and the mover's `beforeTraverse` (`LocomotionApi.go`) —
+  BEFORE destination resolution (a crossing has no destination and no
+  departure — the body stays put). ⚠ It only CROSSES; it decides nothing
+  (see [locomotion.md § Two calls: the act and the
+  crossing](./locomotion.md#-two-calls-the-act-locomotionapigo-and-the-crossing-mobiletraverse)).
 - **`SandboxCrossingExit`**: `enter` direction runs the full door gate
   in its async `canTraverse` — person-shape checks, then the authority
   read for this mover (own circle always yours, else title holder or

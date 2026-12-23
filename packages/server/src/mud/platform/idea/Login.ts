@@ -24,8 +24,7 @@
  */
 
 import { SEXES_BY_SYSTEM } from "../../lib/species/SexDetermination";
-import { SecurityApi } from "../../api/security";
-import { TemplatePaths, TemplatePathPrefixes } from "../../lib/paths";
+import { TemplatePaths } from "../../lib/paths";
 import { Idea } from "../../lib/stuff/Idea";
 import { StuffApi } from "../../api/stuff";
 import { AppApi } from "../../api/app";
@@ -305,7 +304,23 @@ export default class Login extends LoginBase {
    */
   public async enterAsGuest(): Promise<void> {
     const { interactive } = this;
-    const avatar = await Login.mintRandomGuestAvatar(interactive.getUser());
+    const user = interactive.getUser();
+    // ⭐ One session, one guest: the identity is the session's, so a second
+    // connection from it (another tab) joins the guest it already has, as a
+    // player's second connection joins their character — two live bodies
+    // with one identity would split every read that expects one.
+    const live = StuffApi.findByIdentityPath(user.guestIdentityPath()).find(
+      (b) => !b.isDestroyed() && PlayerApi.isAvatarStuff(b),
+    );
+    if (live && PlayerApi.isAvatarStuff(live)) {
+      live.claimForLogin();
+      interactive.transferTo(live);
+      console.info(`Login: Guest reconnected - ${live.getFullName()}`);
+      await live.enter(interactive, { watching: interactive.getArrivalWatching() });
+      StuffApi.destruct(this);
+      return;
+    }
+    const avatar = await Login.mintRandomGuestAvatar(user);
     interactive.transferTo(avatar);
     console.info(`Login: Guest connected - ${avatar.getFullName()}`);
     // ⭐ The guest's two words, off the socket (stream arrival D4).
@@ -386,9 +401,10 @@ export default class Login extends LoginBase {
 
     const guestName = await Login.generateGuestName();
 
-    // Transient template at a unique guest path. Pronouns are NOT
-    // overridden — the seed's `they` carries through (always they/them).
-    const path = `${TemplatePathPrefixes.guestAvatar}${SecurityApi.uuid()}`;
+    // The guest's identity, derived from its session principal. Pronouns
+    // are NOT overridden — the seed's `they` carries through (always
+    // they/them).
+    const path = user.guestIdentityPath();
     const data: Record<string, unknown> = {
       ...seed.data,
       // Guests spawn at the same app-config default as enrolled avatars
@@ -411,13 +427,11 @@ export default class Login extends LoginBase {
     const avatar = await StuffApi.clone<Avatar>(
       TemplatePaths.primaryAvatar,
       { user, isGuest: true },
-      // identity-keyed-by: none — a guest identity is a random uuid,
-      // recorded nowhere and re-derivable from nothing; `shouldPersist()`
-      // is false and no ledger ever names it. ⛔ UNJUSTIFIED and
-      // deliberately left alone: this is the login path, and its purpose
-      // (avoiding a throwaway template row) is real. It is the first
-      // entry the census ceiling is allowed to fall by —
-      // docs/slates/tech-debt/instance-addressing-slate.md owns the fix.
+      // identity-keyed-by: referenced — a guest's identity is derived from
+      // its session principal (`User.guestIdentityPath`), which the
+      // moderation record (`account:anon:<id>`) and the sign-in address
+      // row already name: a guest's acts resolve to the login that made
+      // them, and a reconnect in the same session is the same guest.
       { dataOverlay: data, asIdentityPath: path },
     );
 

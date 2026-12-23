@@ -21,6 +21,7 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 import { makeStuff } from '../../security/__tests__/test-setup';
 import { cart } from '../../slot/__tests__/haulage-fixtures';
 import { massThing } from '../../encumbrance/__tests__/encumbrance-fixtures';
+import { LocomotionApi } from '../../../api/locomotion';
 
 // A mover that is both Mobile and a Hauler (the cart-puller).
 class MobileHauler extends HaulerMixin(MobileMixin(ContainableMixin(Idea))) {
@@ -59,7 +60,7 @@ describe('Mobile.traverse — the tow', () => {
     ContainmentApi.move(chest, c);
     mover.hitch(c);
 
-    await mover.traverse(exit, 'walk');
+    await LocomotionApi.go(mover, exit, 'walk');
 
     expect(mover.getContainer()).toBe(locB);
     expect(c.getContainer()).toBe(locB); // cart towed
@@ -73,7 +74,7 @@ describe('Mobile.traverse — the tow', () => {
     const c = cart();
     ContainmentApi.move(c, locA); // present but NOT hitched
 
-    await mover.traverse(exit, 'walk');
+    await LocomotionApi.go(mover, exit, 'walk');
 
     expect(mover.getContainer()).toBe(locB);
     expect(c.getContainer()).toBe(locA); // stays put

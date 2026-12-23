@@ -158,7 +158,9 @@ async function hours(n: number, ...readers: Session[]): Promise<void> {
 
 /** Moderation's first-hour bucket (burst 3, 4 a minute) would gate a
  * drive's fresh characters talking; this drive is about sleep, so it is
- * widened for the run and put back after. */
+ * widened for the run and put back after. The law sets these dials, so
+ * `config` refuses them (`set-by-law`); the test world stages them with
+ * `testharness setting`. */
 const AUTOMOD: Array<[string, string, string]> = [
   ['moderation.automod.newAccount.burst', '100', '3'],
   ['moderation.automod.newAccount.perMinute', '100', '4'],
@@ -168,11 +170,11 @@ beforeAll(async () => {
   wiz = await Session.open('founder', { startLocation: HALL, wizard: true });
   opened.push(wiz);
   await wiz.drainProse();
-  for (const [key, wide] of AUTOMOD) expectOk(await wiz.cmd(`config ${key} ${wide}`));
+  for (const [key, wide] of AUTOMOD) expectOk(await wiz.cmd(`testharness setting ${key} ${wide}`));
 }, 300_000);
 
 afterAll(async () => {
-  for (const [key, , seed] of AUTOMOD) await wiz.cmd(`config ${key} ${seed}`).catch(() => undefined);
+  for (const [key, , seed] of AUTOMOD) await wiz.cmd(`testharness setting ${key} ${seed}`).catch(() => undefined);
   await unpinWeather(YARD).catch(() => undefined);
   for (const s of opened) s.close();
 });
@@ -258,7 +260,8 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     expect((await row(oto)).asleep).toBe(true);
     const held = await say(oto, 'reply from a phone in my sleep');
     log('3 phone send', held);
-    expect(held).toMatch(/phone is in your hand, and you are asleep/i);
+    // The carrier names itself (the Exchange build's carriers): a screen needs eyes.
+    expect(held).toMatch(/needs your eyes, and you are asleep/i);
     expect(held).toMatch(/Held/);
     oto.clearCaptures();
     await say(oto, 'wake');

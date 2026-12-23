@@ -30,6 +30,7 @@ import type { MarkupAugmenter } from "../../api/mml";
 import type { Stuff } from "../stuff/Stuff";
 import type Exit from "../boundary/Exit";
 import type { TraversalGuard } from "../boundary/Exit";
+import type { Mobile } from "../spatial/Mobile";
 import type { Channel } from "../material/Channel";
 import type { CombatHookContext } from "./CombatHookContext";
 import { CHANNELS } from "../material/Channel";
@@ -98,7 +99,7 @@ export type DefendOutcome =
 export type HandActDestination = Stuff | 'unfasten' | 'take-off';
 
 export interface Combatant {
-  /** `Mobile.traverse`'s mover witness: walking out of a fight is fleeing it. */
+  /** The act's (`LocomotionApi.go`) mover witness: walking out of a fight is fleeing it. */
   beforeTraverse(via: Exit): TraversalGuard;
   /**
    * ⭐ Deliver `item` at `target` (controllers-are-io D10): the arrival (the
@@ -301,7 +302,7 @@ export interface Combatant {
   onCoupBegun(ctx: CombatHookContext): void;
 }
 
-export function CombatantMixin<TBase extends MixinConstructor>(Base: TBase) {
+export function CombatantMixin<TBase extends MixinConstructor<Pick<Mobile, "beforeTraverse">>>(Base: TBase) {
   return class CombatantMixin extends Base implements Combatant {
     static _mixinName = "CombatantMixin";
     static fieldMeta: FieldMeta = {
@@ -638,20 +639,16 @@ export function CombatantMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
-     * @hook `Mobile.traverse`'s mover witness: walking out of a fight IS
+     * @hook The act's (`LocomotionApi.go`) mover witness: walking out of a fight IS
      * fleeing it. Runs after the crossing's gates have passed — you do
      * not take a parting shot for a wall — and before anything moves; a
      * pin that holds you refuses the crossing. A no-op when not
-     * fighting. Chains any inner `beforeTraverse` first.
+     * fighting. Chains the inner `beforeTraverse` first (Mobile's default
+     * says nothing).
      */
     public beforeTraverse(via: Exit): TraversalGuard {
-      const inner = (Base.prototype as {
-        beforeTraverse?: (v: Exit) => TraversalGuard;
-      }).beforeTraverse;
-      if (typeof inner === "function") {
-        const said = inner.call(this, via);
-        if (!said.ok) return said;
-      }
+      const said = super.beforeTraverse(via);
+      if (!said.ok) return said;
       const broke = this.disengage();
       return broke.ok
         ? { ok: true }

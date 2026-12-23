@@ -394,8 +394,9 @@ export class PersistApi {
 
   /**
    * Delete every document in `collection` matching `filter`; returns the
-   * delete count. Bulk maintenance — skips per-id around-delete hooks
-   * (see `PersistenceManager.deleteMany`).
+   * delete count. Bulk maintenance — ⚠ refused on a collection with an
+   * around-delete hook (`BatchOnHookedCollectionError`), before anything
+   * is sent (see `PersistenceManager.deleteMany`).
    */
   static async deleteMany(
     collection: string,

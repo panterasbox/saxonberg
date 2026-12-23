@@ -2848,6 +2848,25 @@ the follower combines by *highest*, so it can never lower a need. A file the fol
 (failing upward is safe, and still wrong), so the gate refuses a bad name, a missing or extra key, a word outside
 the six, or a reason that is not one line before it merges. It replaces the free-text *"deploy needs …"* note.
 
+## The sweep-1 gates (2026-12-21)
+
+Five retro asks, each built census-then-ratchet with a positive fixture
+beside its test (the classifier is seen to find the shape that shipped).
+Ceilings are this branch's census on 2026-12-21; the lead re-pins at merge.
+
+| gate | what it counts | why (the shape that shipped) | ceiling |
+|---|---|---|---|
+| `lint:api-gates` | public statics on an exported `*Api` in `mud/api/*.ts` with no `@CallSecurity`/`@TestOnly`, not `_`-prefixed (a class-form `@CallSecurity` covers its statics) | an ungated static falls to the PUBLIC fallback and is bound into `eval` — `AccessTokenApi.issue` (!886), `PersistableApi.retire`, `EmploymentApi.payroll` (!887); #346, #353. ⛔ `@internal` does not remove a static from this count | 1531 |
+| `lint:stuff-surface` | public, non-static, non-`@hook` methods declared on `Stuff` | a method on `Stuff` answers for every chair and coin — `rungFor` (!889); #358 | 26 |
+| `lint:mixin-shadows` | (upper, lower, method): one method declared by two mixin layers of one host where the upper neither chains (`super.<name>`, `Base.prototype.<name>`) nor is a `@hook` | `CitizenMixin.releaseHeld` hid `CarryingMixin.releaseHeld` and crashed the world (#311); #321. Reads the LOADED classes every row names, through the call-security loader (`check-mixin-shadows-preload.js`, test-only packs included) — a script cannot walk mixin layers by syntax | 50 |
+| `lint:soak-drives` | requirements docs whose `### Soak drive` has span steps but no soak file (named, or `<feature>.soak*`), and no `Waiver:` line | !822 named `capital-month` and never wrote it; #284. ⚠ The MR description is beyond a lint — `/merge` check 8 still `ls`es the file | 1 (locks) |
+| `lint:roster-stations` | rostered slots whose seat `fulfills` and which name no `station` | the roster tick fetches an evicted hand back only to a station — the Terminus clerk (!821); #280 | 11 (all Terminus fixtures) |
+
+⚠ Deferred: the #301 census (raw `ContainmentApi.move` on a `MobileMixin`
+body). A syntax census can read only the argument's NAME (*a census's
+classifier must read the thing it classifies*); counting honestly needs the
+argument's TYPE, i.e. a type-checked program, which is a build of its own.
+
 ## History
 
 - **2026-11-11 — load-on-use round two (MR !575).** Census clause (h)

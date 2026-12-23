@@ -690,6 +690,10 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
       // bout's end is the body's alarm, and the next beat is awake.
       const sleeper = this as unknown as Stuff;
       if (MixinApi.isVitals(sleeper) && sleeper.isSleeping()) return;
+      // ⭐ Nor does a body that cannot act (#326): unconscious or dead, every
+      // act a brain chose was refused at the verb (*not conscious enough*),
+      // beat after beat, for the whole of a soak world's long faint.
+      if (MixinApi.isVitals(sleeper) && sleeper.getConsciousness() !== 'conscious') return;
       this._lastBeatAt = Date.now();
       const candidates = this._candidates();
       if (!candidates.length) return;

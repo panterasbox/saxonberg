@@ -4146,6 +4146,19 @@ export class PackLogic extends ApiLogic {
     return discover().map((p) => p.manifest);
   }
 
+  /** See {@link PackApi.uninstalledPackOf}. */
+  @CallSecurity(PackApiCallers)
+  public uninstalledPackOf(path: string): string | null {
+    const installed = new Set(discover().map((p) => p.manifest.id));
+    let owner: PackManifest | null = null;
+    for (const p of discoverUnfiltered()) {
+      const root = p.manifest.root;
+      if (path !== root && !path.startsWith(root.endsWith('/') ? root : `${root}/`)) continue;
+      if (owner === null || root.length > owner.root.length) owner = p.manifest;
+    }
+    return owner !== null && !installed.has(owner.id) ? owner.id : null;
+  }
+
   /** See {@link PackApi.contentRoots}. */
   @CallSecurity(PackApiCallers)
   public contentRoots(): string[] {

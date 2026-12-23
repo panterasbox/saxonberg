@@ -70,7 +70,7 @@ export class BrainMoves {
       if (!MixinApi.isExitable(before)) return false;
       const exit = before.getExits().get(direction);
       if (!exit) return false;
-      await LocomotionApi.traverseWithDefault(host, exit);
+      await LocomotionApi.go(host, exit);
     }
     return host.getContainer() !== before;
   }

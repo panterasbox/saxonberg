@@ -734,7 +734,7 @@ unattributable edit attributable.
 Open editing works here because **undoing is cheaper than reviewing**:
 no queue, `wiki rollback` in about four seconds, and an edit that
 belongs to somebody who is still there afterwards. A guest is an
-anonymous throwaway (`/platform/agent/Avatar/guest-<uuid>`, persists nothing)
+anonymous throwaway (`/platform/agent/Avatar/guest-<session id>`, persists nothing)
 whose identity evaporates at disconnect — nobody to talk to, nobody to
 refuse next time, and a revision log of names that mean nothing.
 Admitting guests would not loosen the wiki; it would remove the thing

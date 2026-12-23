@@ -292,6 +292,25 @@ describe('the tide reaches the place (D11, D25)', () => {
   });
 });
 
+describe('a body moved by the water crosses a way, never jumps (#301, sweep-1 review)', () => {
+  it('with no way up from where the body is, it is not held — and never teleported there', async () => {
+    const { pool: water } = await pool({ of: '/sea', depthM: 3 });
+    const below = makeStuff(() => new Locale());
+    const body = walker();
+    ContainmentApi.move(body as never, below as never);
+    const tp = vi.spyOn(body, 'teleport');
+    expect(await water.holdAtSurface(body)).toBe(false);
+    expect(tp).not.toHaveBeenCalled();
+    expect(body.getContainer()).toBe(below);
+  });
+
+  it('only a body is held up — a thing the water holds is refused, never moved raw', async () => {
+    const { pool: water } = await pool({ of: '/sea', depthM: 3 });
+    const thing = makeStuff(() => new Good());
+    expect(await water.holdAtSurface(thing as never)).toBe(false);
+  });
+});
+
 describe('a basin the ebb leaves (D21, D25)', () => {
   it('⭐ below its rim a tidepool keeps its water, cut off, and its oxygen falls by the hour', async () => {
     const { pool: tidepool } = await pool({ of: '/sea', depthM: -0.5 });

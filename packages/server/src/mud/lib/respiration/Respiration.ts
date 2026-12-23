@@ -626,6 +626,14 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
       // the air over it; only a body under the surface is immersed.
       const read = BiomeApi.mediumFor(self);
       if (read.immersed && !read.atSurface) return { medium: read.substance, immersed: true };
+      // ⭐ …except a body that breathes the water it is in (#357): a fish at
+      // the top of a pool still has its gills in it. Read as the air over
+      // the water, the mullet in the tidepool and the frog in the mere were
+      // in a crisis drain for days that never lowered a breath — ten
+      // thousand empty beats a game day, the soak worlds' slowest jumps.
+      if (read.immersed && this.getBreathableMedia().includes(read.substance)) {
+        return { medium: read.substance, immersed: true };
+      }
       const place = self.getContainer();
       if (read.atSurface && place !== null) {
         return { medium: await BiomeApi.resolveAtmosphereFor(place), immersed: false };
@@ -739,9 +747,10 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
      * Fold the current medium's inhaled contaminant (if any) into the body's
      * metabolism toxin burden — the biome `contaminant` seam's first consumer.
      * No-op for a clean medium or a non-Metabolic body. Bounded: one
-     * increment per reassess, cleared over time by the toxin's `Condition`.
+     * increment per breath a reassess stands for, cleared over time by the
+     * toxin's `Condition`.
      */
-    private async applyMediumContaminant(): Promise<void> {
+    private async applyMediumContaminant(breaths: number): Promise<void> {
       const self = this as unknown as Stuff;
       if (!MixinApi.isMetabolic(self)) return;
       let contaminant: string | null = null;
@@ -758,7 +767,7 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
         AppSettingKeys.respirationContaminantBurdenPerBreath,
         5,
       );
-      self.addToxinBurden(contaminant, perBreath);
+      self.addToxinBurden(contaminant, perBreath * breaths);
     }
 
     /**
@@ -772,7 +781,7 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
      * perfectly breathable room can be poisoning you, which is the
      * whole carbon-monoxide lesson.
      */
-    private applyMediumContents(): void {
+    private applyMediumContents(breaths: number): void {
       const self = this as unknown as Stuff;
       if (!MixinApi.isMetabolic(self)) return;
       if (!MixinApi.isContainable(self) || !self.getContainer()) return;
@@ -787,12 +796,45 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
         if (!material) continue;
         for (const toxin of MixinApi.hasToxicity(material) ? material.getToxicity() : []) {
           if (!(toxin.amount > 0)) continue;
-          self.addToxinBurden(toxin.type, toxin.amount * c.amount);
+          self.addToxinBurden(toxin.type, toxin.amount * c.amount * breaths);
         }
       }
     }
 
-    public async reassess(): Promise<void> {
+    /**
+     * ⭐⭐ One re-resolve at a time (#357). A body in a crisis asks for one
+     * every breath beat, and a jump of the clock replays a day's beats
+     * SYNCHRONOUSLY — none of the asks can run until the jump returns, so
+     * each was queued, and the ten thousand a day from one mullet in an
+     * ebbing tidepool ran after it, every one reading the same final world
+     * (the soak lane's minutes-long shore reads were waiting behind them).
+     * Asks that arrive while one runs are served by ONE more run, started
+     * after the last of them; it doses the air's toxins for every breath
+     * it stands for, so the body takes on exactly what the asks did.
+     */
+    public reassess(): Promise<void> {
+      this._reassessAsked++;
+      if (this._reassessRun !== null) return this._reassessRun;
+      const run = (async (): Promise<void> => {
+        try {
+          while (this._reassessAsked > 0) {
+            const breaths = this._reassessAsked;
+            this._reassessAsked = 0;
+            await this.reassessOnce(breaths);
+          }
+        } finally {
+          this._reassessRun = null;
+        }
+      })();
+      this._reassessRun = run;
+      return run;
+    }
+    /** The re-resolve in flight, which every ask made meanwhile joins (runtime). */
+    private _reassessRun: Promise<void> | null = null;
+    /** Asks not yet served by a run — the breaths the next one stands for (runtime). */
+    private _reassessAsked = 0;
+
+    private async reassessOnce(breaths: number): Promise<void> {
       const self = this as unknown as Stuff;
       // ⚠ A body destructed mid-drain (a released fish) still has a tick
       // or a move hook in flight; an inert proxy answers every read with
@@ -850,8 +892,8 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
       // (smoke → carbon monoxide) takes on the toxin as a metabolism burden,
       // whether or not it can still exchange O₂. An enclosed fire poisons as
       // well as smothers.
-      await this.applyMediumContaminant();
-      this.applyMediumContents();
+      await this.applyMediumContaminant(breaths);
+      this.applyMediumContents(breaths);
       const drain = engaged.getEngagementByType('respiration-drain');
       const recovery = engaged.getEngagementByType('respiration-recovery');
 
@@ -862,7 +904,10 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
       await this.warmWaterBands();
       if (self.isDestroyed()) return;
       const tread = engaged.getEngagementByType('respiration-tread');
-      const treading = exchanging && medium.immersed && medium.atSurface && medium.tag === 'water';
+      // ⭐ Treading is what keeps an air-breather's mouth out of the water;
+      // a body that breathes the water swims in it and treads nothing (#357).
+      const treading = exchanging && medium.immersed && medium.atSurface && medium.tag === 'water' &&
+        !this.getBreathableMedia().includes(medium.substance);
       if (!medium.immersed || !medium.atSurface) {
         this._floating = false;
         this._heldUp = false;
@@ -957,12 +1002,16 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
       // ⭐ Under water the hold IS the store, and it is silent: nobody
       // tells you the air is gone, your chest does (`self.body`). A room
       // that fills with smoke you notice at once.
-      const under = drain.cause === 'medium' && this.underWater();
+      // One read of the medium a beat (#357): a jump replays ten thousand
+      // beats a day, and the water's read is the beat's dearest step.
+      const surfaced = BiomeApi.mediumFor(self);
+      const under = drain.cause === 'medium' && surfaced.immersed && !surfaced.atSurface && surfaced.tag === 'water';
       // ⭐ Come up into the air (found by the drive): a drain tick that
       // lands between the arrival and the reassess is not a crisis — the
       // swimmer at the surface breathes. Reassess and say nothing.
-      const surfaced = BiomeApi.mediumFor(self);
-      if (drain.cause === 'medium' && surfaced.tag === 'water' && surfaced.immersed && surfaced.atSurface) {
+      // (A body that breathes the water is not saved by the air over it.)
+      if (drain.cause === 'medium' && surfaced.tag === 'water' && surfaced.immersed && surfaced.atSurface &&
+          !this.getBreathableMedia().includes(surfaced.substance)) {
         void this.reassess();
         return;
       }

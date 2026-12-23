@@ -95,7 +95,7 @@ describe('analyze soundness (D16)', () => {
     StuffApi.clearAll();
     rememberShippedJoints();
     vi.spyOn(AppApi, 'setting').mockReturnValue('');
-    vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue();
+    vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue(true);
     vi.spyOn(Template, 'findByPath').mockResolvedValue(null as never);
     makeStuffAtPath(() => {
       const m = new Metal();

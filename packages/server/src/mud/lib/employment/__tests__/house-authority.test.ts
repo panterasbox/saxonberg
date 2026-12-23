@@ -276,3 +276,21 @@ describe("⭐ Q2/PG6 — the wage of a worker with no account is paid in coin", 
     expect(coinOn(hand)).toBe(0);
   });
 });
+
+describe("⭐ the house card is dealt only to a body still standing", () => {
+  it("a buyer who dies while the house's account is found is dealt nothing, and the deal does not throw", async () => {
+    const buyer = person("/test/authority/agent/doomed", "a doomed buyer");
+    const issue = vi.spyOn(BankingApi, "issueCard");
+    const ensure = BankingApi.ensureVenueAccount.bind(BankingApi);
+    // The roster's deal awaits the house's account; the body dies (and is
+    // replaced by its corpse) inside that await — the soak lane's
+    // `getCarriedContents is not a function` on a destroyed body.
+    vi.spyOn(BankingApi, "ensureVenueAccount").mockImplementation((async (...args: Parameters<typeof ensure>) => {
+      const account = await ensure(...args);
+      await asSystem(() => StuffApi.destruct(buyer as never));
+      return account;
+    }) as never);
+    await expect(house.appoint(buyer as never, "buyer")).resolves.toBeDefined();
+    expect(issue).not.toHaveBeenCalled();
+  });
+});

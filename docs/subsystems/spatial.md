@@ -52,7 +52,7 @@ substrate in `lib/spatial/`:
 | `ShapedMixin` | mixin | ⭐ A thing's SIZE, composed beside Containable on every host of it (`Thing`, `Creature`) — size is what fitting asks, but it is its own concept: `shape`/`dimensions` (authorable), `getShape`/`setShape` (the shape a `shape` document — `lib/spatial/Shape.ts`, `ContainmentApi.shapes()`; W10j), `getDimensions`/`setDimensions`/`hasAuthoredSize`, `getVolumeM3` (from `Tangible.getMatterVolumeM3` where the host is matter), `getPackedVolumeM3`, `foldPackingFactor` (`@hook`), `getFitBox`, the class `defaultShape`; `MixinApi.isShaped`. See [size.md](./size.md) (size and carrying W10g). |
 | `PlacingMixin` | mixin | **Placement**: the members this host offers (`placements`), the lazy `getPlaced` read, and the `canPlace` veto. Was `SurfacedMixin` until 2026-09-28. |
 | `Placement` | document value class | A **way of sitting**, as a `placement` document: `on` · `in` · `from`. Any pack ships one under `content/placements/`; a host cites it by path. |
-| `MobileMixin` | mixin | Locomotion: `traverse` (async)/`teleport` and movement narration. |
+| `MobileMixin` | mixin | A thing that moves: `traverse` (async — the bare crossing through a way) and `teleport` (the jump to a place). Neither says who is acting; a body's own act is `LocomotionApi.go`. |
 | `SealableMixin` | mixin | Binary `open` state (predicate `isOpen()`). Used by `Door` and `Window`; reusable for chests, trapdoors, envelopes. Generic, stays in `lib/spatial/`. |
 | `ContainmentApi` | static API | The single public surface for moving Stuff between containers. |
 | `NavigationApi` | static API | Direction normalization, aliases, grid offsets, inverses. |
@@ -713,9 +713,11 @@ pipe's water — each used to pick its own receiver.
 
 **`ContainmentApi.move(item, dest[, placement])`** is the movement
 primitive — the ONE way anything is put anywhere. **`MobileMixin`'s
-`traverse`** is the other layer: a thing moving of its own accord,
-crossing exits, arriving through `move`. There is no third call
-(`place` and `land` were folded in by the assembly build, 2026-10-12).
+`traverse`** is the other layer: a Mobile thing passing through a way,
+arriving through `move` — whoever moves it (#375: a body's own act,
+`LocomotionApi.go`, is the locomotion layer's, and ends in `traverse`).
+There is no third call (`place` and `land` were folded in by the
+assembly build, 2026-10-12).
 
 A destination that offers placements and holds nothing — a desk, a
 rack — is a placement: `move(apple, desk)` puts it ON the desk (the
@@ -1062,14 +1064,22 @@ thing that cannot be contained is nonsensical.
 
 ### Two modes: `traverse` and `teleport`
 
-**`traverse(exit, mode, opts?)`** — ⭐ **the one authoritative
-crossing** under a named locomotion mode (short name: `'walk'`,
-`'climb'`, …). It RETURNS a `TraversalGuard`; a refusal is never thrown.
-The full sequence — the gate cascade (the exit's async `canTraverse`
-included) → the mover's
-`beforeTraverse` → passthrough → engagement → apply → the places' vetoes
-→ the move — is tabled in
-[locomotion.md § The one crossing](./locomotion.md). The move itself:
+⭐ **The owner (#375):** *"mobile gives you two things: the ability to
+move through exits, and the ability to teleport. they're distinct and
+there's no such thing as 'teleporting through an exit'."*
+
+**`traverse(exit, mode?, opts?)`** — ⭐ **the bare crossing**: this thing
+passes through `exit`, under a locomotion mode (short name: `'walk'`,
+`'climb'`, …; default the mover's own). It says nothing about who is
+acting. It RETURNS a `TraversalGuard`; a refusal is never thrown. It asks
+the way (`exit.canTraverse`), lets an exit apply the crossing itself, asks
+the far side (`canEnter`), and moves. `opts` are the crossing's WORDS —
+`silent` (named in somebody else's line), `cause`/`by` (a body somebody
+else moves: the bum-rush, the water) — the same shape as `teleport`'s.
+A body going under its OWN power is the act, `LocomotionApi.go(body, exit,
+mode?)`: the cascade → the mover's `beforeTraverse` → passthrough →
+engagement → the place left's `canExit` → this; tabled in
+[locomotion.md § Two calls](./locomotion.md). The move itself:
 
 1. **Departure line:** `LocomotionApi.announceDeparture(move)` — one line
    for the whole party, built from the move
@@ -1078,11 +1088,12 @@ included) → the mover's
    which fires its own containment-layer hooks (`canMove` /
    `canRemoveContainable` / `canAddContainable` / etc.).
 3. **Conveyance ripple, the tow and the led:** for each occupant of the
-   mover's slots, `traverse(exit, mode, { carriedBy: mover })` if
-   Mobile+Containable (carried: no cascade, no flee, no exertion, no line
-   of its own), else `ContainmentApi.move(occupant, destination)`; a
-   hitched cart follows; each led animal `traverse(exit, mode, { partyOf:
-   mover })` — every gate, no line of its own. See
+   mover's slots, the bare `traverse(exit, mode, { silent: true })` if
+   Mobile+Containable (carried: no act — no cascade, no flee, no exertion
+   — and no line of its own), else `ContainmentApi.move(occupant,
+   destination)`; a hitched cart follows; each led animal its own act,
+   `LocomotionApi.go(animal, exit, undefined, { silent: true })` — every
+   gate, no line of its own. See
    [conveyance.md § Conveyance ripple](./conveyance.md#conveyance-ripple).
 4. **Arrival line:** `LocomotionApi.announceArrival(move)` — once the
    party is across; the crossing's pace rides its own frame as `meta.pace`
@@ -1137,8 +1148,9 @@ room changed.
 
 | Hook | On | Fires from |
 |---|---|---|
-| `canTraverse(via)` | mover | `Mobile.traverse` (pre) |
-| `canExit(mover, via)` | source room | `Mobile.traverse` (pre) |
+| `canTraverse(via)` | the exit | `Mobile.traverse` (pre); the act's cascade too |
+| `beforeTraverse(via)` | mover | the act, `LocomotionApi.go` (pre) — never a bare crossing |
+| `canExit(mover, via)` | source room | the act, `LocomotionApi.go` (pre) — a body leaving of its own accord; never a bare crossing |
 | `canEnter(mover, via)` | dest room | `Mobile.traverse` (pre) |
 | `onExited(mover, via)` | source room | `Mobile.traverse` (post) |
 | `onEntered(mover, via)` | dest room | `Mobile.traverse` (post) |
@@ -1191,8 +1203,8 @@ be made inconsistent. **Structural invariants throw at the chokepoint;
 
 After `ContainmentApi.move(mover, destination)`, `Mobile.traverse`
 walks the immediate level of the mover's slot map and ripples each
-occupant by capability: Mobile occupants `traverse(exit, mode, {
-carriedBy })` — their hooks and their look, but no line of their own
+occupant by capability: Mobile occupants the bare `traverse(exit, mode, {
+silent: true })` — their hooks and their look, but no act and no line of their own
 (the mount's line names its rider); non-Mobile occupants fall back to
 `ContainmentApi.move`
 silently (the container model). A veto on a rider's `canTraverse`
@@ -1215,7 +1227,7 @@ unengaged). `getEngagedMode()` resolves it via the singleton cache;
 singleton or a short-name / full-path string.
 
 `LocomotionApi.engageAround(actor, mode, exit, action)` is the
-engagement scope `Mobile.traverse` runs a self-powered crossing inside
+engagement scope the act (`LocomotionApi.go`) runs a self-powered crossing inside
 (callers never call it): it sets engagedMode, runs the inner
 traversal, then conditionally clears engagedMode based on
 `isTransientEngagement(mode, exit)` — passthrough modes (ride / drive)

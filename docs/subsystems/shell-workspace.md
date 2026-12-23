@@ -39,7 +39,7 @@ the identity rather than the vessel, so every body a player wears answers
 with the same home. ⭐ **A guest has no home** (the owner, paths review
 2026-12-18: *"I'd prefer if guests have no home"*): `getHomePath()`
 answers `null`, and so does `ParcelApi.homePathFor` for a guest identity
-(`/platform/agent/Avatar/guest-<uuid>`, `TemplatePathPrefixes.guestAvatar`)
+(`/platform/agent/Avatar/guest-<session id>`, `TemplatePathPrefixes.guestAvatar`)
 — so no rule built on the self-home gives a guest the pen under
 `/home/guest-*`. A guest's `cd`/`~`/`$HOME` is `/`; `group make` and
 `subject make` with a bare name refuse in words (`group-no-home`,

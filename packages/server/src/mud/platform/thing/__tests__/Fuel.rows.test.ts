@@ -184,6 +184,7 @@ beforeEach(() => {
   vi.spyOn(PersistApi, 'find').mockResolvedValue([]);
   vi.spyOn(StuffApi, 'ensureConstituent').mockImplementation(async (p: string) => {
     await standMaterial(p);
+    return true;
   });
 });
 

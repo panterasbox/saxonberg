@@ -489,6 +489,64 @@ the schema no longer declares are dropped by the boot itself and named in the
 boot report (#281). Read a boot for `FAILED at step` (the box's journal is in
 **UTC**: `journalctl -u saxonberg --since '<UTC time>'`).
 
+### Runbook — a content reset (a merge that raises to `reset`)
+
+A merge whose `deploy/needs/<branch>.yaml` says `need: reset` moved stored
+rows to new paths or shapes (the paths build: templates, parcels and title
+claims, documents and kept records, office holders, groups). The follower
+holds it and every merge behind it until a reboot (live-ops § *What a merge
+needs*) — and a reboot alone would boot the new code over the old rows. The
+reset is that reboot with the drop in the middle: the start fast-forwards to
+master, so every held merge goes live with it. Before the January stream a reset is the owner's
+standing pre-alpha ruling, on the owner's word for the deploy; from then on
+it is a **wipe announced at least seven days ahead** (live-ops ruling 2).
+
+**What it drops** — the whole live database, `saxonberg_demo`: every
+collection, accounts and characters included (`users`, `account_links`,
+`holder_snapshots`, the ledgers, `documents`, `content`, `pack_installs`,
+`app_settings`, `update_events`, `archive_events`). A partial drop is not a
+reset: the drift a `reset` names spans the rows and the records that cite
+them, and a world that boots over half of it fails at the pack install.
+
+**What it keeps** — everything outside Mongo: the checkout and its `var/`,
+the `.env` (SSM, `write-env`), the archive's sealed copies on the box and in
+S3 and the two key shares, the media bucket.
+
+1. **Note the live settings** — in the game, as the PM: `config` (the list).
+   A drop takes every value set live; the pack seeds come back at boot, any
+   other value is set again by hand in step 6.
+2. **Keep a copy** — on the box, as `saxonberg`:
+   `pnpm -C packages/server archive copy`. With the world stopped the copy is
+   complete, so stop first when the world can wait (step 3), copy, then drop.
+3. **Stop and stay stopped** — a short countdown, then the stop:
+   `printf '{"inMs":60000,"reason":"content reset"}' > /srv/saxonberg/var/stop-request.json`
+   · `sudo systemctl stop saxonberg` (it saves and exits after the countdown;
+   `systemctl status saxonberg` reads `inactive`).
+4. **Drop** — `mongosh "$MONGODB_URI" --eval
+   'db.getSiblingDB("saxonberg_demo").dropDatabase()'` (or the Atlas UI).
+   ⚠ `pnpm reset:db` refuses `saxonberg_demo` by design; this is the one
+   database it may not drop.
+5. **Start** — `sudo systemctl start saxonberg`; `prepare.sh` fast-forwards,
+   installs and fetches the bundle, and the cold boot reinstalls every pack
+   from the checkout. Watch `journalctl -u saxonberg -f` until *world open*
+   (~8 minutes).
+6. **Set back** what step 1 listed that the packs do not seed; the nightly
+   wipe stays off (`config world.reset.mode off`).
+7. **Re-key the archive** — the drop took its key record: move the old
+   `pm.share`/`archivist.share` out of the working directory (older copies
+   still need them), `pnpm -C packages/server archive keygen --env
+   /srv/saxonberg/.env`, put the printed public key in SSM under the path it
+   prints (`/saxonberg/dev/ARCHIVE_RECIPIENT` on this box, #282), run
+   `write-env`, then `reboot in 1m` (§ The archive's copies).
+8. **Remove the raise** — the merge's `deploy/needs/*.yaml` goes with the
+   week's release notes (`tools/release-notes --remove-needs`).
+
+**Verify:** the boot has no `FAILED at step` (`journalctl -u saxonberg
+--since '<UTC time>' | grep -c 'FAILED at step'` reads `0`); `/healthz`
+answers `world: open`; in the game `pack status` lists every pack installed
+with no conflicts; `update` names master's newest merge and *live since*,
+with nothing waiting; a fresh `enroll` reaches the lounge.
+
 ### Runbook — the first deploy of live-ops (by hand, once)
 
 The live-ops merge deletes the job that would have deployed it, so the first

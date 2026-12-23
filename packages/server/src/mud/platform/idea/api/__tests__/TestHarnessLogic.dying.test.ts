@@ -175,3 +175,26 @@ describe('testharness soil-moisture', () => {
     await expect(TestHarnessApi.setSoilMoisture('#p1', Number.NaN)).rejects.toThrow(/from 0 to 1/);
   });
 });
+
+describe('testharness vanish — an animal a drive cloned may be taken out; a person may not (#348)', () => {
+  beforeEach(async () => {
+    await standShippedConditions();
+    installV1QuantityMarshallers();
+    standMaterials(TEST_TISSUES);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('a creature that is not a person is removed', async () => {
+    const c = body();
+    expect(c.isPerson()).toBe(false);
+    const destruct = vi.spyOn(StuffApi, 'destruct').mockResolvedValue(undefined as never);
+    await expect(TestHarnessApi.removeThing(`#${c.stuffId}`)).resolves.toMatchObject({ removed: expect.any(String) });
+    expect(destruct).toHaveBeenCalledWith(c);
+  });
+
+  it('a person is refused, and told the verb that ends a body', async () => {
+    const c = body();
+    vi.spyOn(c, 'isPerson').mockReturnValue(true);
+    await expect(TestHarnessApi.removeThing(`#${c.stuffId}`)).rejects.toThrow(/body-kill/);
+  });
+});

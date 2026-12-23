@@ -600,8 +600,26 @@ export function ThermalRegulationMixin<TBase extends NestingConstructor<Stuff & 
       if (nowS === null || this.thermalRegStamp === 0) return stored;
       const elapsed = nowS - this.thermalRegStamp;
       if (!this.wouldIntegrate(elapsed)) return stored;
-      return this.regProject(() => this.regSolve(elapsed, this.regBodyState()).state.core);
+      // ⭐ Held with the rest read (#357/#211): a metabolic reconcile reads
+      // the core every slice, up to 720 for one gap, all at the same instant
+      // and over the same stored state — and the projection solves the whole
+      // gap since this body's thermal stamp, which for a body nobody watched
+      // is hours. Inside the reconcile's hold the instant and the state are
+      // the key; any write to the core, the load or the stamp misses it.
+      const held = this.regHost.isRestHeld();
+      const memo = this._projectedCore;
+      if (held && memo !== null && memo.nowS === nowS && memo.stampS === this.thermalRegStamp &&
+          memo.storedK === stored && memo.loadJ === this.heatLoadJ) {
+        return memo.coreK;
+      }
+      const coreK = this.regProject(() => this.regSolve(elapsed, this.regBodyState()).state.core);
+      this._projectedCore = held
+        ? { nowS, stampS: this.thermalRegStamp, storedK: stored, loadJ: this.heatLoadJ, coreK }
+        : null;
+      return coreK;
     }
+    /** The last projection made under a rest hold, and what it was made from (runtime). */
+    private _projectedCore: { nowS: number; stampS: number; storedK: number; loadJ: number; coreK: number } | null = null;
 
     /** Would a reconcile now integrate `elapsed` (the reconcile's own guards)? */
     private wouldIntegrate(elapsed: number): boolean {

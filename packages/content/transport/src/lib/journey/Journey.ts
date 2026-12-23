@@ -7,11 +7,11 @@
  * would lie to the player about when they arrive. So the order is a
  * command and the advance is the scheduler (logistics D4).
  *
- * ## ⭐⭐ Every beat issues the same `traverse` a player's `go` does
+ * ## ⭐⭐ Every beat issues the same act a player's `go` does
  *
  * This is the load-bearing rule and the reason there is no second
- * movement implementation: each leg goes through
- * `LocomotionApi.engageAround` → `Mobile.traverse`, so the mode gates,
+ * movement implementation: each leg goes through the act
+ * `LocomotionApi.go` → `Mobile.traverse`, so the mode gates,
  * `Exit.canTraverse`, the conveyance ripple and the haulage tow all run
  * on the shipped path, and **a journey cannot silently bypass a gate**.
  * The vehicle is genuinely present in every node it passes, which is
@@ -277,8 +277,8 @@ export class Journey implements SustainedEngagement {
     // a ford risen since the lane compiled, a pass snowed shut, refuse
     // HERE (`canTraverse` reads them as it asks). Nothing in a Journey
     // moves anything itself, and nothing pre-reads `isBlocked()` stale.
-    const crossed = await mover
-      .traverse(exit, this.mode ?? LocomotionApi.defaultModeFor(mover))
+    const crossed = await LocomotionApi
+      .go(mover, exit, this.mode)
       .catch(() => ({ ok: false }));
     if (!crossed.ok) {
       // A gate refused mid-route. The vehicle stays where it is.
