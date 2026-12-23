@@ -136,7 +136,7 @@ The reuse ledger is in the sanitation-and-pollution slate (*Reuse ledger for the
 | pattern | the restroom's version | where it recurs (later, as rows) |
 |---|---|---|
 | **1. A shared space kept up by its users.** Its state is ordinary wear, plus what the inconsiderate leave, minus what cleaners clean; the dirt remembers who left it | the restroom; the lounge's tables (bussing) | the office kitchenette, the break-room fridge, a laundry room, the gym, a campsite, the dorm common room |
-| **2. The venue's norms.** An expectation window per place, per dimension, set by its author as data, which tropes measure against | how clean a restroom should be left; staff must wash where food is served | dress codes, a library's quiet, smoking, pets, shoes off at home, a hospital ward (Semmelweis as the norm) |
+| **2. The venue's norms.** An expectation window per place, per dimension, set by its holder as a clause of its house rules, which tropes measure against *(amended 2026-12-23, owner: norms are house rules; amenities are the premises' claim)* | how clean a restroom should be left; staff must wash where food is served | dress codes, a library's quiet, smoking, pets, shoes off at home, a hospital ward (Semmelweis as the norm) |
 | **3. A one-person lockable enclosure** | the stall | a fitting room, a shower stall, a phone booth, a voting booth, a confessional; the TPA booth moves onto it |
 | **4. A drop-in room behind a door, minted per door** | the drop-in restroom | a changing room, a supply closet, coat check, a private dining room |
 | **5. Every place answers where a body's need is met**, as an amenity with a vocabulary | *where do you go here* (the amenity *restroom*, the only entry) | where you sleep, where you get water, where you get warm |
@@ -151,10 +151,11 @@ reclaimer as a closed loop), a festival's portable toilets (1 under load), a pri
   thing off for a private copy.
 - **Dirt's memory of who left it, the three new beats** — kernel; the beat vocabulary is public contract,
   bumped deliberately.
-- **The venue's norms (pattern 2)** — kernel substrate: a place declares expectations as data. Tropes read them; the
-  engine never refuses on them.
+- **The venue's norms (pattern 2)** — kernel substrate: a holder's house rules declare expectations as typed clauses,
+  naming the places they cover. Tropes read them; the engine never refuses on them. *(amended 2026-12-23, owner: norms are house rules; amenities are the premises' claim)*
 - **The enclosure (3), the drop-in door and room (4), the amenity answer (5)** — the commons (generic-objects) on the
-  shipped deferred-destination and minted-zone machinery, and the place check as a content gate.
+  shipped deferred-destination and minted-zone machinery; the amenity answer is the premises' title claim, and the
+  place check a content gate over the claims. *(amended 2026-12-23, owner: norms are house rules; amenities are the premises' claim)*
 - **Toilet, chamber pot, a building's drain** — the commons and the water pack's disposal side.
 - **The reclaimer** — the arcana pack (a working priced by arcane science).
 - **The restroom tropes** — `morality-commons` (the roster pack; nothing depends on it).
@@ -220,8 +221,8 @@ backstop**: outdoors you can always go on the ground, and anywhere `in <vessel>`
 **A shared space's state is the sum of what its users and keepers do** (pattern 1). Ordinary use wears it a little, and
 that is nobody's fault (machinery, N1). What a person **avoidably** leaves is remembered on the dirt, against them: not flushing,
 `relieve here` on the floor, skipping the paper, missing the bowl at the limit. What a person **cleans that they did
-not dirty** is credited to them when they clean it. Both are read against **the venue's norms** (pattern 2): an author declares, per
-place, the worst state a user may leave it in, and whether staff must wash. A dive bar's restroom tolerates *marked*; the
+not dirty** is credited to them when they clean it. Both are read against **the venue's norms** (pattern 2): the holder's
+house rules declare, per place, the worst state a user may leave it in, and whether staff must wash *(amended 2026-12-23, owner: norms are house rules; amenities are the premises' claim)*. A dive bar's restroom tolerates *marked*; the
 lounge expects *clean*; anywhere food is served, staff wash.
 
 **Stew 6 — "Stew"**, the lounge's steward ([daves-bar-slate](../slates/world/daves-bar-slate.md) § *Steward 6*): a
@@ -497,9 +498,9 @@ The {{ organism }} that laid {{ sick }} low came from {{ carrier }}'s hands.    
   and no body fills.
 - **The limit is long**: most of a game day of ignored warnings past *need to go now*.
 - **Rates derive** from intake and the one clock (about two trips in a two-hour session).
-- **A venue's norms**: a place that declares none expects a restroom left no worse than *marked*. Whether staff must
-  wash is **declared by the place's author** (Dave's Bar declares it); it is not derived. An author may relax or
-  tighten either.
+- **A venue's norms**: a place no house rule covers expects a restroom left no worse than *marked*. Whether staff must
+  wash is **declared in the holder's house rules** (Dave's Bar declares it); it is not derived. A holder may relax or
+  tighten either. *(amended 2026-12-23, owner: norms are house rules; amenities are the premises' claim)*
 - **Fiber**: the undigested remainder of a food's mass. Rows that list no water read high (bread at 41 %), accepted, and
   fixed when touched.
 
@@ -545,8 +546,10 @@ shipped job contract.
 
 - **A species row** declares whether its bodies produce waste, and its `mind:` feeds (`relief` joins
   `kind/hominid` and `Animal`).
-- **A place's amenity answer** (inherited): a restroom door here, the elsewhere it points at, or `none`.
-- **A place's norms**: the worst state a restroom may be left in; whether staff wash.
+- **A premises' amenity answer**, on its title claim (premises-wide, or for one place of it; inherited up the parent
+  parcels): a restroom door at a place, the elsewhere it points at, or `none`. *(amended 2026-12-23, owner: norms are house rules; amenities are the premises' claim)*
+- **A house rule's norm**: the worst state a restroom may be left in; whether staff wash — a typed clause of a
+  provision in the holder's house rules, naming the place it covers. *(amended 2026-12-23, owner: norms are house rules; amenities are the premises' claim)*
 - **A restroom door** row: staged (a room behind it) or drop-in (none). Its sign is its words; staff-only is its lock.
 - **A toilet** row names its sink (its building's drain, a reclaimer, or none). A **place's drain**: its extent's sewer
   or a reclaimer.

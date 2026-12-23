@@ -1103,7 +1103,11 @@ engagement → the place left's `canExit` → this; tabled in
 5. **Traversal post-hooks:** `onExited` (source), `onEntered`
    (destination), `onTraversed` (mover). ⚠ A mixin implementing one
    CHAINS the inner implementer (`Cartographer` used to shadow
-   `Respiration`'s `onTraversed` on every Avatar).
+   `Respiration`'s `onTraversed` on every Avatar). ⭐ A plain `Location`
+   implements neither place hook (sanitation R1c): the commons asks ride
+   the crossing itself (`crossExit`) beside the floor's `receiveTraffic` —
+   the arrival floor's `noteFoundBy` when it remembers somebody, and a
+   leaver's `noteLeftUnwashed` when its own dirt is on its hands.
 
 The `go` verb routes through `LocomotionApi.defaultModeFor(actor)` —
 a three-tier chain (explicit setting → bodyplan default → `'walk'`)

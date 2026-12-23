@@ -4,8 +4,9 @@ Every body that eats and drinks fills, and says so in words; `relieve`
 empties it into a **sink** — a toilet that flushes down its premises'
 drain, a vessel, or the floor where you stand. Where it goes is a fact
 about the place (its title claim cites a drain), and whether the place is
-kept is a fact about its people: the dirt remembers who left it, a place
-says what it expects (its **norm**), and the commons tropes read who left
+kept is a fact about its people: the dirt remembers who left it, the
+holder's house rules say what a place is expected to be left in (its
+**norm**), and the commons tropes read who left
 a place worse than they found it, who cleaned up after somebody else, and
 whose unwashed hands an illness came from.
 
@@ -74,13 +75,13 @@ beside `vomit` — where matter leaves a body); controller
 the reason rows under `platform/content/reasons/relief/`.
 
 ⭐ **One decision, on the body** — `excretionPlanFor({ where, only })`
-(async: the amenity answer loads a zone): not a producer → `does-not`;
+(async): not a producer → `does-not`;
 nothing due → `not-due`; `here` → the floor; `in <vessel>` → the vessel (the
 bowel only into an open one of at least `body.relief.potLitres`, else
 `wont-do`; holding anything but its own kind → `not-empty`; full →
 `vessel-full`); bare → a `Toilet` in the body's own container, else
-`use-stall` when the place holds a `Booth` with a toilet, else the place's
-amenity answer (below). `--bladder` / `--bowel` go with one. Instant.
+`use-stall` when the place holds a `Booth` with a toilet, else the
+premises' amenity answer (below). `--bladder` / `--bowel` go with one. Instant.
 
 `excrete(plan)` empties, hands one `WasteLoad` to the sink, spends four
 sheets of paper from a holder in reach for a bowel movement (none → *There's
@@ -161,8 +162,9 @@ title claim, read by `ParcelApi.wasteOf` (the twin of `waterOf` /
 
 A café's *door marked RESTROOM* is a way whose far side is minted per
 door (generic-objects): the kind row `/stuff/idea/exits/restroom-door`
-on `DropInDoor` (the place names it as where you go — `amenities: { restroom:
-{ via: restroom } }` — the way carries no such word); with no destination it mints through
+on `DropInDoor` (the premises names it as where you go from the place — an
+`amenitiesAt:` entry on its title claim, `{ restroom: { via: restroom } }` —
+and the way carries no such word); with no destination it mints through
 `DropInWarren` (`Singleton(ZoneMinting(CirculationWarren))`) one
 `DropInRoom` — *A small, clean restroom: a toilet, a basin under a mirror, a
 light. The only way is out.* — on its host's premises, lit, with a worked
@@ -170,42 +172,82 @@ floor. One occupant (*The restroom is occupied.*); the last one out destroys
 the copy, so the next gets a clean room. A destination-less `exits:` entry
 goes through `applyExits`.
 
-## The amenity answer
+## The amenity answer — the premises' word
 
-`lib/place/Amenity.ts` (a closed word list — `restroom` today) and
-`Location.amenityAnswer(word)`: the place's own `amenities:` naming a way
-here (`{ via: <its exits: entry> }`, built) → *The restroom's through that
-door.*; else the place's `none`/elsewhere, else a zone's above it (a zone
-has no ways, so it refuses `via`) — `{ elsewhere: "<a sentence>" }`
-(*There's no restroom here. The restroom is downstairs.*) or `none`, which
-names the first `elsewhere` above it as the nearest (*There's no restroom
-here. The nearest is the public convenience on the market square.* and the
-backticked way to go anyway). References are followed upward, never
-searched. ⚠ The door is the PLACE's word, never the way's (the owner in
-review, !918): an `amenity` field on `Exit` answered *no* on every way but
-one kind row. ⭐ **`lint:restrooms`** (`scripts/check-restrooms.ts`, a ratchet):
-an indoor place row with no answer counts against the ceiling (a `via`
-naming none of the row's `exits:` entries answers nothing); a place born
-with a toilet answers itself.
+Where a body's need is met is a fact about the **premises**, so it is
+cited on the title claim beside its water and its drain (review R1d, the
+owner: *"the amenities thing is also specific to like certain places
+only"*): `amenities:` for the premises as a whole — `{ restroom: none | {
+elsewhere: "<a sentence>", at?: <its place> } }` — and `amenitiesAt:` for one
+place of it, keyed by the place's template path — `{ restroom: { via: <its
+exits: entry> } }` for a restroom door, or its own `none`/elsewhere. Both
+ride `ParcelRecord` (`lib/parcel/Amenity.ts` holds the closed word list —
+`restroom` today — and the checked record; `PackLogic` checks a manifest's,
+and a place key must lie under the claim's extent).
+
+`ParcelApi.amenityOf(premises, need, place?)` — `wasteOf`'s twin, paths in,
+`SecurityPolicies.Public` — walks the covering row and each `parentParcel`
+above it: the first row with an `amenitiesAt` entry for the place gives its
+`via` and, when it says so, its `none`/elsewhere; else the first row whose
+own `amenities` says answers. A `none` names the first elsewhere above it as
+the nearest; nothing anywhere is `unanswered`. It returns `{ via, answer }`
+and resolves no way: `EliminationMixin.noToiletHere` asks with the room's
+`premisesPath()` and template path, takes `room.getExit(via)` while it stands
+built → *The restroom's through that door.*, and otherwise words the answer —
+*There's no restroom here. The restroom is downstairs.* (an elsewhere), or
+*There's no restroom here. The nearest is the public convenience on the
+market square.* and the backticked way to go anyway (a `none` and its
+nearest). ⚠ The door is the place's entry, never the way's word: an `amenity`
+field on `Exit` answered *no* on every way but one kind row (!918). A grant
+fills a row that says nothing of amenities and never overwrites one.
+
+Shipped: the lounge's claim (*The restroom is downstairs.*, `at` the
+restroom), the general store's (the convenience as the elsewhere; the shop
+floor `none`), and the market's `amenitiesAt` for the café (`via: restroom`)
+and the Sump's bar (`via: east`).
+
+⭐ **`lint:restrooms`** (`scripts/check-restrooms.ts`, a ratchet, ceiling
+144) reads the manifests: an indoor place row answers when an `amenitiesAt`
+entry names its path (a `via` must name one of the row's own `exits:`
+entries), when the longest-prefix claim over its path or a parent parcel
+above declares `amenities.restroom`, or when it is born with a toilet.
 
 ## The commons — norms, `leftBy`, beats and tropes
 
-- **Norms are data** (`lib/place/Norm.ts`): `norms: { upkeep: <soil band>,
-  staffWash: <bool> }` on a place or zone; `Location.normFor()` returns the
-  authored value or the default (`upkeep: marked` for restroom places;
-  `staffWash: false`). `upkeepBand()` is the place's worst kept surface
-  (the floor, what stands there, what stands in a stall); `pastNorm()` what
-  is past it. The engine never refuses on a norm; the Sump (a dive bar in
-  test-fixtures) is `soiled`, so the same unflushed stall plays nothing there.
+- **Norms are house rules** (review R1a, the owner: *"Norm on every Zone
+  feels off"*). A norm is a typed clause of a provision in the holder's
+  house rules (`law` documents at `<extent>/law/`, `process: proprietary`):
+  `enforcement: norm` and `norm: { upkeep?: <soil band>, staffWash?: <bool>,
+  at?: <a path under the extent> }` (`NormClause`, `lib/governance/Law.ts`;
+  refused by citation — an unknown key, a band outside `SOIL_BANDS`, an `at`
+  past the extent, a non-`norm` enforcement, a non-proprietary instrument).
+  `LawCatalogue.normAt(paths)` walks the covering parcel and its parents;
+  per dimension the longest `at` wins, the nearer parcel first; a write to a
+  `law` document goes live at `DocumentLogic`'s funnel. Shipped: Dave's Bar
+  2.4 (*Staff wash their hands before they serve.*, `at` the bar), the
+  lounge's 3.1 (*Leave the restroom as clean as you found it.*, `upkeep:
+  clean`), and *House Rules of the Sump* (*Nobody here minds the state of
+  the restroom.*, `upkeep: soiled`, at `/world/terminus/law/`).
+- **The commons is a value** — `new Commons(place)`
+  (`lib/cleanliness/Commons.ts`), built where it is read: `surfaces()` (the
+  floor, what stands there, what stands in a stall), `upkeep()` (the house
+  rule, else *marked* where the place holds a toilet, else nothing — the one
+  default), `staffWash()`, `band()` (the worst kept surface), `past()`,
+  `holdsBasin()`. No place class carries a norm. The engine never refuses on
+  one; the Sump is `soiled`, so the same unflushed stall plays nothing there.
 - **Dirt remembers who left it** — `SoilableMixin.leftBy` (`site|kind` →
   the identity path and an `accident` mark) beside `deposits`, persisted
   with them; a wash, sweep or flush that takes the deposit takes the name. A
   soap wash leaves residue, so a name goes with the last of its dirt.
 - **Beats v3** (`lib/narrative/Beat.ts`): `soil`, `tidy`, `trace`, all
   non-durable, raised by the one object whose state holds both people —
-  `SoilableMixin.noteFoundBy` (a place's and a booth's arrival hooks),
-  its cleaners (`tidy`), `HygieneMixin.noteLeftUnwashed` (a place with a
-  basin, on leaving; witnesses from `PerceptionApi.witnessesOf`),
+  `SoilableMixin.noteFoundBy(finder)` (asked by the crossing of the arrival
+  floor that remembers somebody, by a booth on entry, and by a toilet at its
+  next use — R1c; it reads its own place's rules only when somebody else's
+  untold dirt is on it), its cleaners (`tidy`),
+  `HygieneMixin.noteLeftUnwashed(placeLeft)` (asked by the crossing for a
+  body leaving with its own dirt on its hands; a place with a basin, then its
+  upkeep; witnesses from `PerceptionApi.witnessesOf`),
   `EmployedMixin.judgeShift()` and `VitalsMixin` at symptom onset (`trace`).
   Seven seats on `NarrativeApi.occurred`. See [narrative.md](./narrative.md).
 - **The tropes** — nine rows for seven tropes in `morality-commons`
@@ -276,7 +318,8 @@ veto is the Locker's (`HeldGoodsMixin.canRemoveContainable`, reason
 ## Gates
 
 `lint:restrooms` (above). Tests: `Elimination.test`, `Toilet.test`,
-`Booth.test`, the drop-in's, `Amenity`/`Norm`, `Beat.test` (v3), the trope
+`Booth.test`, the drop-in's, `Amenity` + `ParcelRegistry` (§ `amenityOf`),
+`LawCatalogue.norms`, `Commons`, `Beat.test` (v3), the trope
 rows', `tidies`, `Metabolic.construct.test`. Drives:
 `packages/wire/tests/sanitation.dirty.wire.test.ts` (48 blocking steps; step 32 retired),
 `sanitation.soak.dirty.wire.test.ts` (six spans, the soak lane's),

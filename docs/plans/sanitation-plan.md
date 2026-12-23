@@ -1928,6 +1928,14 @@ Comments only: `…/market/convenience.yaml`, `…/dive-bar/restroom.yaml`,
   144 rows, byte for byte (`diff` empty). Positive control: the lounge claim's `amenities` renamed → 147 (its three
   indoor rooms), restored → 144.
 
+- **D163 — the re-drive's set is the touched steps plus what they stand on, and 19 stands on 15–17** (build R1e).
+  Named (R1 and #375's `go`): 3, 4, 6, 8, 9, 13, 14, 19–25, 27–29, 35. Prerequisites: 1, 2, 5, 7 (Ana's body and the
+  restroom's first users), 10–12 (the paper holder 13 reads empty), 18 (Liz and Max, whom 19 reads), 26 (between 24's
+  outfall reading and 27). The first run skipped 15–17, which moved the clock under Stew: his round reached the
+  restroom inside 18's ten minutes and mopped Liz's accident — and its name — before Max's wash (the drive heard
+  *Steward 6 mops the restroom floor.*). In record order (1–19) 19 is green; no code changed. A narrowed drive
+  through Stew's restroom keeps every step between the ones it names.
+
 ### New and retired substrate (P1, P10–P13, P17)
 
 | item | P1 — what already does its job | P10 | P11 | P12 | P13 |
@@ -2121,6 +2129,13 @@ Each ends at a commit and leaves the branch green on `test:near` + `lint:family`
 - **R1e — docs, the requirements lines (Q4), the re-drive.** The eight subsystem docs above; the drive steps named
   above plus the walk's restroom leg, once, on a reset DB; the drive record; `lint:family`; `test:near`.
   *Accept:* every named step passes with its approved line word for word. **~75 min** (a full drive run was 20–28 min).
+  ✅ **Done (build R1e, 2026-12-23).** Docs: `sanitation.md` (the amenity answer rewritten as the premises' word,
+  norms as house rules, `Commons`, the crossing's two asks, the gates' tests), `location.md` (a place carries neither),
+  `parcel.md` (the two fields), `water-supply.md` (the premises' facts: water, drain, restroom), `cleanliness.md`,
+  `narrative.md`, `employment.md`, `behavior.md`, `spatial.md` (no place hook on a plain `Location`),
+  `app-settings.md` (the `norm:` clause — the first typed clause read outside the Compact) and `governance.md` (house
+  rules read by code). The six requirements sentences (pattern 2's row, § Placement ×2, § The commons, the default,
+  the author's surface ×2) amended in place, dated (Q4). The re-drive and the walk: § Drive record, *R1e*. D163.
 
 **≈ 5 ¾ h**, one agent, in the order a → b → c → d → e (d may go first if Q1 is slow).
 
@@ -2362,3 +2377,31 @@ listens on 2019 or 5179 after either world.
 *Gates (W10c):* tsc wire (25 s) and e2e (8 s) clean; eslint on the two new files clean; `lint:wire-content` 141/141
 (D134), `lint:test-content`, `lint:drive-scripts` (0/0), `lint:deploy-needs` ✔; `check-wire-content.test` 11/11. Server
 tsc not re-run: the only server-package change is that gate's ceiling constant and its comment.
+
+**R1e — the review re-drive (2026-12-23, `reset:db` before each world, `WIRE_BOOT=1 WIRE_PORT=2019`, the R1d tree
+`89b12f04fb`):** the record is 48 steps (step 32 retired); R1 and the master merge's `go` (#375) touched these, re-run
+once after the whole wave (D163 for the set).
+
+- **Run 1 (14:40–14:50, 509 s wall, tests 309 s):** steps 1–14, 18–29, 35 → 26 ✓, 1 ✗. 1 ✓ (2s) · 2 ✓ (10s) · 3 ✓
+  (2s — *There's no restroom here. The restroom is downstairs.*, from the lounge's claim) · 4 ✓ (5s) · 5 ✓ (1s) · 6 ✓
+  (4s) · 7 ✓ (1s) · 8 ✓ (8s) · 9 ✓ (5s) · 10 ✓ (3s) · 11 ✓ (5s) · 12 ✓ (10s) · 13 ✓ (64s) · 14 ✓ (26s) · 18 ✓ (18s)
+  · 19 ✗ (12s) · 20 ✓ (11s) · 21 ✓ (16s) · 22 ✓ (9s) · 23 ✓ (29s) · 24 ✓ (8s — *The restroom's through that door.*,
+  from the market's `amenitiesAt`) · 25 ✓ (3s) · 26 ✓ (0s) · 27 ✓ (10s — the store's elsewhere and the shop floor's
+  `none`) · 28 ✓ (8s) · 29 ✓ (14s — 144 of 158) · 35 ✓ (22s). Step 19's red: D163 (Stew's round mopped Liz's
+  accident first; the narrowed run's timeline).
+- **Re-run (14:52–14:58, 370 s wall, tests 211 s):** steps 1–19 in record order → 19/19 ✓ — 15 ✓ (18s) · 16 ✓ (5s) ·
+  17 ✓ (11s) · 18 ✓ (21s) · 19 ✓ (6s); 1–14 as above within a second or two (13: 65s, 14: 27s).
+- **Over a minute:** 13 only (Stew's round — a beat and eleven game minutes when it changed nothing), as in the record.
+- **Ran in R1e:** 1–29 and 35 (29 steps), every one green in its last run. **Stand from the 49/49 record run:** 30,
+  31, 33, 34, 36–49 — none reads a norm or an amenity answer: 30/31 the urge across sleep and logout (31's walk
+  through the café's door is 24/25/28's crossing, green here), 33/34/47 a flush through `Toilet.take` (R1c's
+  pre-flush `noteFoundBy` fires only when the bowl remembers somebody else — 20 reads exactly that, and 6, 10, 11
+  flush through the same call, all green), 36 an animal's deposit (no crossing reads it), 37/38 the `does-not`
+  refusal (decided before any amenity), 39–43 the body's stocks, 44–46 the infection and its trace (hands and a
+  drink — no place reads), 48 `relieve here` in a home (harm, no norm), 49 the restart (R1d's fields are re-granted
+  from the claims, which a reset world and three boots here did).
+- **The walk** (`e2e/tests/sanitation-walk.spec.ts`, 15:05–15:06, `reset:db`, a server on 2019 with
+  `AUTH_MODE=test SAXONBERG_TEST_WORLD=1`, vite on 5179; boot ≈ 7 min): 3/3 ✓ in 31 s — the lounge's restroom (the
+  stairs, BODY, *The restroom is downstairs.*, the stall, the flush, the wash), the café's drop-in door, the store's
+  *There's no restroom here. The nearest is the public convenience on the market square.* and its backticked way.
+  Nothing listens on 2019 or 5179 after (the two listeners stopped by PID).

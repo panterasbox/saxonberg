@@ -78,7 +78,7 @@ beats:
 | `promise` · `keep` · `break` | promiser · promisee | the contract ledger (a claim that **lapses** without fault is no `break` — [contract.md](./contract.md)) |
 | `resolve` (v2) | resolver | the moderation record: a `resolve` row, or an `act` row answering a report (`refers` set), made from a seat at an organization — params `entry`, `seat`, `node`; ⛔ never the reporter or the subject; automod and the court are no beat |
 | `provide` · `tell` | provider · provided / teller · told | non-durable (a kept animal; a listener's memory) |
-| `soil` (v3) | soiler · affected | non-durable: the dirt remembers who left it (`SoilableMixin.leftBy`). Found past the place's norm by the next one in (`noteFoundBy`, what `place`; affected = the finder), or one's own restroom dirt walked out on unwashed hands, seen (`HygieneMixin.noteLeftUnwashed`, what `hands`; affected = the first witness; `staff` where the house's place says staff wash). Params `what`, `norm`, `band`, `place` (the place's name, for the telling), `staff` |
+| `soil` (v3) | soiler · affected | non-durable: the dirt remembers who left it (`SoilableMixin.leftBy`). Found past the place's norm — its holder's house rule (`norm:`), else *marked* where a toilet stands — by the next one in (`noteFoundBy`, what `place`; affected = the finder), or one's own restroom dirt walked out on unwashed hands, seen (`HygieneMixin.noteLeftUnwashed`, what `hands`; affected = the first witness; `staff` where the house rules say staff wash there). Params `what`, `norm`, `band`, `place` (the place's name, for the telling), `staff` |
 | `tidy` (v3) | tidier · for | non-durable: somebody cleaned dirt somebody else left — a wash, a sweep, a flush that takes a remembered deposit (`SoilableMixin`). Params `accident` (the dirt's own mark — the limit, a body's blood), `onShift` (the cleaner is on shift for a house operating the place), `norm`, `place` |
 | `trace` (v3) | carrier · sick | non-durable: an infection that remembers whose hands put it into the food (`carriedFrom`, stamped at exposure from the payload's `handCarried`) is traced to them as its symptoms begin (`VitalsMixin`), once. Param `organism` |
 
@@ -100,8 +100,9 @@ blood gift — whose shortage only the bank knows — and the commons' `soil` ·
 state holds both people at that moment) and counted by `lint:characterization`; build 2's incident
 memory gives them a ledger. ⭐ **The commons write nothing per use** (the owner, sanitation): who left
 a deposit lives as long as the dirt and is saved with whatever holds it; a beat fires only against a
-place's declared norm (`Location.normFor` — by default *marked* in a restroom and nothing anywhere
-else), so the same unflushed bowl is a trope in the lounge and nothing in a dive bar.
+place's norm — a clause of its holder's house rules (`LawCatalogue.normAt`, read through `Commons`), by
+default *marked* where a toilet stands and nothing anywhere else — so the same unflushed bowl is a trope
+in the lounge and nothing in a dive bar.
 
 ## Tropes
 
