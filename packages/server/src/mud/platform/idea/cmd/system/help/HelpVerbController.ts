@@ -23,6 +23,6 @@ export default class HelpVerbController extends HelpControllerBase {
       });
       return;
     }
-    HelpControllerBase.renderTopic(topic, context);
+    return HelpControllerBase.renderTopic(topic, context);
   }
 }

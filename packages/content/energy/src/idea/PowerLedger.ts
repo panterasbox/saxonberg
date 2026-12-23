@@ -254,7 +254,11 @@ const FromTheGridOrItself = SecurityPolicies.AnyOf(
   SecurityPolicies.FromClass(() => PowerLedger),
 );
 
-export default class PowerLedger extends MeterKeeperMixin(RegistrarMixin(SingletonMixin(Idea))) {
+export default class PowerLedger extends SingletonMixin(
+  RegistrarMixin(
+    MeterKeeperMixin(Idea),
+  ),
+) {
   static fieldMeta: FieldMeta = {};
 
   /** Runtime: the live books, by premises extent. */

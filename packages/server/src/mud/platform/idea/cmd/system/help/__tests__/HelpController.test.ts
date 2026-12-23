@@ -23,6 +23,8 @@ import { MessageApi } from "../../../../../../api/message";
 import { Mml } from "../../../../../../api/mml";
 import { HelpApi } from "../../../../../../api/help";
 import { StuffApi } from "../../../../../../api/stuff";
+import { CardApi } from "../../../../../../api/card";
+import { WikiApi } from "../../../../../../api/wiki";
 import { makeStuff } from "../../../../../../lib/security/__tests__/test-setup";
 import { TestHarnessApi } from "../../../../../../api/test-harness";
 import { AppApi } from "../../../../../../api/app";
@@ -147,6 +149,46 @@ describe("help controllers", () => {
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => ctrl.execute(model as CommandModel, ctx$)))(ctx as CommandContext);
     return { topic: topicName, body: (selfBody as Mml)?.toString() ?? "" };
   }
+
+  // ⭐ One reading card (cms D16): a topic lands in the `wiki` card, keyed
+  // `wiki`; a MIXIN's topic is read as that mixin's wiki page (D13) — the
+  // wiki verb's own read runs, on this command's context.
+  it("⭐ a topic opens the one reading card, keyed `wiki`", async () => {
+    const open = vi.spyOn(CardApi, "open").mockReturnValue("card-1");
+    await run({ topic: "look" });
+    expect(open).toHaveBeenCalledWith(expect.anything(), "wiki", expect.objectContaining({ key: "wiki" }));
+    expect(open.mock.calls[0]![2]).toMatchObject({ payload: { kind: "helpTopic" }, title: "look" });
+  });
+
+  it("⭐ `help mixin.Container` is read as the Container page — the wiki's one read, the one card", async () => {
+    vi.spyOn(HelpApi, "resolveTopic").mockImplementation((w: string) =>
+      w === "mixin.Container" ? { ...topic("mixin.Container", "x"), kind: "mixin" } : null,
+    );
+    const pageFor = vi.spyOn(WikiApi, "pageForMixin").mockReturnValue("container");
+    const open = vi.spyOn(CardApi, "open").mockReturnValue("card-1");
+    const frame = { kind: "wiki-page", handle: "main:container", title: "Container", body: "Nobody has written about Container yet." };
+    const readingOf = vi.fn(async () => ({ page: { isStub: () => true }, frame, header: "Container" }));
+    vi.spyOn(StuffApi, "singleton").mockResolvedValue({ readingOf } as never);
+    const out = await run({ topic: "mixin.Container" });
+    expect(pageFor).toHaveBeenCalledWith("Container");
+    expect(readingOf).toHaveBeenCalledWith("container");
+    expect(open).toHaveBeenCalledWith(
+      expect.anything(),
+      "wiki",
+      expect.objectContaining({ key: "wiki", payload: { kind: "wikiPage", page: frame }, title: "Container" }),
+    );
+    expect(out.body).toContain("Nobody has written about Container yet.");
+  });
+
+  it("a mixin with no page shows its topic", async () => {
+    vi.spyOn(HelpApi, "resolveTopic").mockImplementation((w: string) =>
+      w === "mixin.Container" ? { ...topic("mixin.Container", "CONTAINER BODY"), kind: "mixin" } : null,
+    );
+    vi.spyOn(WikiApi, "pageForMixin").mockReturnValue(null);
+    vi.spyOn(CardApi, "open").mockReturnValue("card-1");
+    const out = await run({ topic: "mixin.Container" });
+    expect(out.body).toContain("CONTAINER BODY");
+  });
 
   it("bare `help` renders the landing/index on shell.result", async () => {
     const out = await run({});

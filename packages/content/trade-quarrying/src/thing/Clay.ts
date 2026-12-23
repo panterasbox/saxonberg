@@ -179,7 +179,7 @@ const clayAugmenter: MarkupAugmenter = (text, host, _viewer, opts) => {
 
 // ⭐ Clay is SHAPED by hand (`ShapeableMixin` — it plans the coil, and
 // affords `shape` to whoever holds it or stands beside it).
-const ClayBase = ShapeableMixin(CompositionMixin(MoistureMixin(Lump)));
+const ClayBase = ShapeableMixin(MoistureMixin(CompositionMixin(Lump)));
 
 export default class Clay extends ClayBase implements Formable {
   static markupAugmenters: MarkupAugmenter[] = [clayAugmenter];

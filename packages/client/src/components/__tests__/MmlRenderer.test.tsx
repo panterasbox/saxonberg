@@ -497,3 +497,42 @@ describe("⭐ a stamped mention names a PERSON (forums W3)", () => {
     expect(screen.getByText(/📌/)).toBeTruthy();
   });
 });
+
+// ⭐ Owner (cms W4): an https link in a wiki page is LIVE — a real anchor
+// opening a new tab, marked ↗. Every other non-mud scheme stays inert text.
+describe("MmlRenderer — web links", () => {
+  it("an https link is an anchor that opens a new tab, marked ↗", () => {
+    const { container, onCommandClick } = renderRenderer(
+      '<link href="https://docs.example/ContainerMixin">the reference</link>'
+    );
+    const a = container.querySelector("a")!;
+    expect(a.getAttribute("href")).toBe("https://docs.example/ContainerMixin");
+    expect(a.getAttribute("target")).toBe("_blank");
+    expect(a.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(a.textContent).toBe("the reference ↗");
+    expect(a.hasAttribute("title")).toBe(false);
+    fireEvent.click(a);
+    expect(onCommandClick).not.toHaveBeenCalled();
+  });
+
+  it("a label already ending in ↗ is not marked twice", () => {
+    const { container } = renderRenderer(
+      '<link href="https://docs.example/x">Full reference ↗</link>'
+    );
+    expect(container.querySelector("a")!.textContent).toBe("Full reference ↗");
+  });
+
+  it.each([
+    ["http://docs.example/x"],
+    ["javascript:alert(1)"],
+    ["data:text/html,hi"],
+    ["ftp://docs.example/x"],
+  ])("%s stays inert text", (href) => {
+    const { container, onCommandClick } = renderRenderer(
+      `<link href="${href}">not live</link>`
+    );
+    expect(container.querySelector("a")).toBeNull();
+    fireEvent.click(screen.getByText("not live"));
+    expect(onCommandClick).not.toHaveBeenCalled();
+  });
+});

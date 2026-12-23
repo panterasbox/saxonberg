@@ -128,6 +128,8 @@ export interface Pumping extends Pumpable {
   liftsFrom(source: Stuff & LiftSource): Promise<boolean>;
 }
 
+// mixin-order: outside PumpableMixin -- planPump, completePump: this layer's answer stands over the inner one's
+// mixin-order: outside ContainerMixin -- canAddContainable: this layer's answer stands over the inner one's
 export function PumpingMixin<TBase extends MixinConstructor>(Base: TBase) {
   return class PumpingMixin extends Base implements Pumping {
     static _mixinName: string = 'PumpingMixin';

@@ -489,15 +489,18 @@ export class AccessApi {
    * `null` when no access token is acting, or when the token allows it;
    * else the `Refusal` that says why: the token lacks the scope
    * (`token-scope-<tree>`) or `path` is outside its extent
-   * (`token-extent-path`). `need` null asks the extent alone (a read).
+   * (`token-extent-path`), or it was revoked or expired since the door
+   * (cms D9). `need` null asks the extent alone (a read); `path` null the
+   * scope alone — a read at no path (`recall`, `query`, the console ring),
+   * whose answer the extent then filters (cms D8).
    *
-   * Asked FIRST by each tree's write funnel and by the CMS read gate; the
+   * Asked FIRST by each tree's write funnel and by every read funnel; the
    * character's own gates run after it, unchanged — ⚖ a token adds no
    * trust, it only narrows. The same funnels serve an in-game writer
    * reached through `run`, so `run` does not get around a missing write
    * scope.
    */
-  public static agentRefusal(need: TokenScope | null, path: string): Refusal | null {
+  public static agentRefusal(need: TokenScope | null, path: string | null): Refusal | null {
     return logic().agentRefusal(need, path);
   }
 

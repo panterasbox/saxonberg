@@ -9,6 +9,4 @@ import Lipid from "./Lipid";
 import { EdibilityMixin } from "../../../lib/material/Edibility";
 import { PerishabilityMixin } from "../../../lib/material/Perishability";
 
-export default class Fat extends EdibilityMixin(
-  PerishabilityMixin(Lipid),
-) {}
+export default class Fat extends PerishabilityMixin(EdibilityMixin(Lipid)) {}

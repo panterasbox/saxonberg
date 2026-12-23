@@ -62,7 +62,7 @@ interface Offer {
 
 const TOPIC = "civics.title";
 
-export default class Realtor extends CastMixin(StagedMixin(NPC)) {
+export default class Realtor extends StagedMixin(CastMixin(NPC)) {
   /**
    * ⭐ The plat books this agent fronts (the scan sweep, 2026-10-14) — a
    * realtor sells the subdivisions his row names, each stood up when

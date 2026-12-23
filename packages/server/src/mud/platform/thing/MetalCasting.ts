@@ -19,6 +19,10 @@ import { MarkedMixin } from '../../lib/description/Marked';
 import { CraftedMixin } from '../../lib/craft/Crafted';
 
 // A casting may bear a founder's stamped device, as an ingot may (`MarkedMixin`).
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Marked, Thermal rather than Thermal, Marked. The tree has
+// no one order for those lines yet; choosing one is the owner's.
 const MetalCastingBase = MarkedMixin(CraftedMixin(AlloyedMixin(MeltableMixin(ThermalMixin(Good)))));
 
 export default class MetalCasting extends MetalCastingBase {}

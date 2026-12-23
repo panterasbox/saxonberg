@@ -91,7 +91,11 @@ function gateStateAugmenter(text: string, host: Stuff): string {
   return `${text}\n\n${lines.join(' ')}`;
 }
 
-const GateBase = ThrottleableMixin(LockableMixin(SealableMixin(ControlStructure)));
+const GateBase = ThrottleableMixin(
+  SealableMixin(
+    LockableMixin(ControlStructure),
+  ),
+);
 
 export default class Gate extends GateBase implements Ledgered {
   static fieldMeta: FieldMeta = {

@@ -90,6 +90,7 @@ export interface KneadVessel {
   kneadPlanFor(req: KneadRequest): Promise<KneadPlan | KneadRefusal | null>;
 }
 
+// mixin-order: outside BulkableMixin, ManualBuildMixin -- stirPlanFor: this layer's answer stands over the inner one's
 export function KneadVesselMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
   // ⭐ A knead vessel is also stirred (`StirTargetMixin`, matter-model-
   // overlaps D15): what it holds is stiff, so its answer is `wrong-work`

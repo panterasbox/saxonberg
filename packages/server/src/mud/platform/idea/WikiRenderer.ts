@@ -262,7 +262,7 @@ export default class WikiRenderer extends Idea {
 
   /**
    * ⭐ The embeds of a `rich` body (owner, after W8/W9): a top-level line
-   * that is exactly `{{law:<law>/<provision>}}`, `{{help:<verb>}}` or
+   * that is exactly `{{law:<law>/<provision>}}`, `{{help:<word>}}` or
    * `{{poll:<path>}}` becomes the tag the registry's resolver names for the
    * writer — resolved again per reader at read. A line the resolver names
    * nothing for, one inside a list or a quote, or one with other words on it

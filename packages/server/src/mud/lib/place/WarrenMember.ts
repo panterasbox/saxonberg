@@ -62,6 +62,7 @@ export interface WarrenMember {
   onWarrenWake(): Promise<void>;
 }
 
+// mixin-order: outside ContainerMixin -- cleanupOnDestruct: the framework walks this layer first; canEvict: this layer wraps the inner one's
 export function WarrenMemberMixin<TBase extends MixinConstructor<Stuff & Container>>(
   Base: TBase,
 ) {

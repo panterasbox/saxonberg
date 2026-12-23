@@ -99,6 +99,7 @@ export interface Slottable {
   _noteReleased(host: Stuff & Slotted, slotName: string): void;
 }
 
+// mixin-order: outside ContainableMixin -- cleanupOnDestruct: the framework walks this layer first
 export function SlottableMixin<TBase extends MixinConstructor<Stuff>>(
   Base: TBase
 ) {

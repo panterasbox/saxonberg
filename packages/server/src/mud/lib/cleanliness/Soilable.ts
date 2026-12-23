@@ -329,13 +329,16 @@ export interface Soilable {
   heat: HeatStamp | null;
 }
 
+// mixin-order: outside ThermalMixin -- rebaseClocks: the wash clocks rebase over the thermal log
+// mixin-order: outside VitalsMixin -- rebaseClocks: this layer wraps the inner one's
+// mixin-order: outside DurableMixin -- brushRefusal, brushDown: this layer wraps the inner one's
 export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
   Base: TBase,
 ) {
   // ⭐ A soilable thing is washed (`WashableMixin`, controller-liquidity W7c):
   // `wash` asks it the plan, and the default washes the load by `washSite`.
   // …and brushed (`BrushableMixin`, decomposition D9): the loose dirt out.
-  return class SoilableMixin extends BrushableMixin(WashableMixin(Base)) implements Soilable {
+  return class SoilableMixin extends WashableMixin(BrushableMixin(Base)) implements Soilable {
     static _mixinName: string = 'SoilableMixin';
 
     static fieldMeta: FieldMeta = {

@@ -189,7 +189,13 @@ function fieldAugmenter(text: string, host: Stuff, viewer: Stuff): string {
 // The soil half composed separately: inference through this many nested
 // generic mixin factories in one expression collapses (the `Tract`
 // precedent).
-const FieldGround = SoilMixin(ReservedMixin(AdornmentMixin(VisibleMixin(Thing))));
+const FieldGround = VisibleMixin(
+  SoilMixin(
+    ReservedMixin(
+      AdornmentMixin(Thing),
+    ),
+  ),
+);
 // ⭐ No `PersistableMixin` (persistence-model D3): a field rides its tract.
 const FieldBase = SwardMixin(CharacteredSoilMixin(FieldGround));
 

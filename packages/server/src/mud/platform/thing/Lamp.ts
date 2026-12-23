@@ -132,6 +132,11 @@ const LAMP = {
 // `getFixtures()` and lights the room fixture-side, as a wall sconce does.
 // Unhung it is carried like any good. `Burner` stays the outermost FIRE
 // mixin, so a doused lamp is dark however it hangs.
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Bulkable, Durable, Assembled, Thermal, Burner, Soilable
+// rather than Thermal, Bulkable, Burner, Durable, Assembled, Soilable. The
+// tree has no one order for those lines yet; choosing one is the owner's.
 const LampBase = AdornmentMixin(
   SoilableMixin(
     AssembledMixin(

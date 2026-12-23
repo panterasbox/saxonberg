@@ -46,6 +46,10 @@ import type { FieldMeta } from '../../lib/mixin';
 // is gone in game-minutes (correct physics: a bare block's own R is
 // tiny). The generic row below ships EMPTY; a venue that keeps ice
 // says so with `extends:` and a `props:` line.
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Sealable, Thermal rather than Thermal, Sealable. The tree
+// has no one order for those lines yet; choosing one is the owner's.
 const IceboxBase = CoolboxMixin(
   SealableMixin(
     StagedMixin(ThermalMixin(ContainerMixin(Good))),

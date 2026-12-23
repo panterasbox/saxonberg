@@ -1,7 +1,7 @@
 /**
  * cmsClient — the thin `fetch` REST client for the CMS data surface.
  *
- * One method per CMS route (`/api/cms/{csrf,tree,read,stat,write}`), each
+ * One method per CMS route (`/api/cms/{csrf,tree,read,stat,search,write}`), each
  * a 1:1 binding to a `CmsApi` op behind the server's attribution bridge.
  * All calls carry the session cookie (`credentials: 'include'`); writes
  * additionally send the double-submit CSRF token in the `X-CMS-CSRF`
@@ -15,6 +15,7 @@ import type {
   CmsBackend,
   CmsErrorBody,
   CmsReadResult,
+  CmsSearchResult,
   CmsStatResult,
   CmsTreeListing,
   CmsWriteRequest,
@@ -91,6 +92,19 @@ export const cmsClient = {
       credentials: "include",
     });
     return unwrap<CmsReadResult>(res);
+  },
+
+  /**
+   * Every readable path in the three trees holding `query` (cms D2) —
+   * grouped by tree, paths only. The caller sends no request for an empty
+   * query.
+   */
+  async search(query: string): Promise<CmsSearchResult> {
+    const params = new URLSearchParams({ q: query });
+    const res = await fetch(`${BASE}/search?${params.toString()}`, {
+      credentials: "include",
+    });
+    return unwrap<CmsSearchResult>(res);
   },
 
   /** Lightweight existence/kind probe. */

@@ -215,6 +215,11 @@ export interface BilgeState {
 
 export const SHIP_CLASS_PATH = '/platform/idea/Ship';
 
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Faced, Durable, Flawed rather than Faced, Flawed,
+// Durable. The tree has no one order for those lines yet; choosing one is the
+// owner's.
 export default class Ship extends MaintainableMixin(AnchoringMixin(BilgeMixin(PersistableMixin(
   VoyagingMixin(MovingMixin(EngagedMixin(PositionedMixin(DurableMixin(FlawedMixin(FacedMixin(Structure))))))),
 )))) {

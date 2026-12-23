@@ -23,6 +23,8 @@ declareFile({
 });
 
 const DISTILLERY = '/world/terminus/city/goods-yards/veshko/place/distillery';
+/** A light to carry: the world boots at midnight, and on a dim floor the vat reads "something". */
+const GLOWCAP = '/world/terminus/hills/rejection/thing/glowcap-jar';
 const squash = (t: string) => plain(t).replace(/\s+/g, ' ').trim();
 
 async function say(s: Session, line: string): Promise<string> {
@@ -33,6 +35,9 @@ async function say(s: Session, line: string): Promise<string> {
 suite('load on use, on the clock', () => {
   it('S1. a vat left to ripen reaches its profile’s next stage with no wizard help', async () => {
     const s = await Session.open(uniqueHandle('vintner'), { startLocation: DISTILLERY });
+    // ⚠ (soak, 12-21 — #299/#324) Carry a light: at the world's midnight the
+    // distillery floor is dim and every look read the vat as "something".
+    await hand(s, GLOWCAP);
     const vat = await hand(s, '/trade/distilling/thing/vat');
     await say(s, `drop #${vat}`);
     const bucket = await hand(s, '/trade/distilling/thing/wash-bucket', {

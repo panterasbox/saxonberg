@@ -17,4 +17,4 @@ import NPC from "@saxonberg/server/mud/lib/npc/NPC";
 import { CastMixin } from "@saxonberg/server/mud/lib/npc/Cast";
 import { StagedMixin } from "@saxonberg/server/mud/lib/stuff/Staged";
 
-export default class Tinker extends CastMixin(StagedMixin(NPC)) {}
+export default class Tinker extends StagedMixin(CastMixin(NPC)) {}

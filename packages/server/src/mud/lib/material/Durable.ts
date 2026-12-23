@@ -227,6 +227,8 @@ function wholeDecay(host: Stuff & Durable): { mark: DecayMark; product: string }
   return marks.map((r) => ({ mark: new DecayMark(r), product }));
 }
 
+// mixin-order: outside FacedMixin, SlottedMixin -- captureSlice: the framework walks this layer first
+// mixin-order: outside ContainerMixin -- captureSlice: condition is captured over the holder it wears on
 export function DurableMixin<TBase extends MixinConstructor>(Base: TBase) {
   // ⭐ A brush goes over it (`BrushableMixin`, decomposition D9): rust,
   // verdigris, tarnish and mold come off a thing that wears.

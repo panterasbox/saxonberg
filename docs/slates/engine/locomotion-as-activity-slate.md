@@ -12,9 +12,10 @@
 > **Left:** the durative `TraverseActivity` promotion (mode-name as
 > engagement type) · the sync/async split (`Mobile.traverseSync` +
 > `TraverseActivity.beginFor`) · the `engagedMode` storage migration onto
-> `EngagedMixin` · the three retirements (`engageAround` ·
-> `traverseWithDefault` · `isTransientEngagement`, and the CLAUDE.md
-> antipattern-table edit they force) · the per-mode controller refactor to
+> `EngagedMixin` · the two retirements left (`engageAround` ·
+> `isTransientEngagement`, and the CLAUDE.md antipattern-table edit they
+> force — `traverseWithDefault` retired into the act, `LocomotionApi.go`,
+> by #375) · the per-mode controller refactor to
 > the shared `beginFor` shape · `crawl`, if still wanted · Q1–Q5 (the
 > replacement set · cancel prose · the NPC-AI initiator · footstep
 > emissions · the restart lifecycle)
@@ -224,7 +225,8 @@ deletes from `Mobile`. The usage today is contained — a couple of
 methods on `Mobile`, one test, one jsdoc comment on
 `LocomotionMode`.
 
-**`LocomotionApi.engageAround` and `traverseWithDefault` retire.**
+**`LocomotionApi.engageAround` retires** (`traverseWithDefault`
+already has — #375 folded it into the act, `LocomotionApi.go`).
 They were convenience wrappers for the "engaged-mode is a field;
 flip it for the duration of a traverse call" model that the
 activity framework replaces. The replacement is
@@ -388,8 +390,8 @@ This slate boils down to:
   `durationOverrideMs` are superseded by `Exit.edgeMinutes × 1/speed` —
   see § Duration source above)*
 - `Mobile.engagedMode` storage migration onto `EngagedMixin`.
-- `LocomotionApi.engageAround` / `traverseWithDefault` /
-  `isTransientEngagement` retirement.
+- `LocomotionApi.engageAround` / `isTransientEngagement` retirement
+  (`traverseWithDefault` retired by #375).
 - Per-mode controller refactor to the shared `beginFor` shape.
 - New `sneak` and `crawl` mode templates.
 - Tests gating per-mode acceptance (duration formula, precondition

@@ -382,7 +382,7 @@ describe('⭐ embeds (owner, after W8/W9): `{{kind:target}}` on a line of its ow
   it('only a rich body places one; a typed <law>/<poll>/<help> is text', async () => {
     const chat = await stampOk('{{help:chat}}', { policy: 'spoiler', resolveEmbed: placed });
     expect(chat.body).toBe('{{help:chat}}');
-    const typed = await stampOk('<law path="/x" provision="1"/>\n<poll path="/p"></poll>\n<help verb="look"/>', {
+    const typed = await stampOk('<law path="/x" provision="1"/>\n<poll path="/p"></poll>\n<help id="command.look"/>', {
       policy: 'rich',
       resolveEmbed: placed,
     });

@@ -203,6 +203,7 @@ export interface SaxonbergClient extends ClientState {
   openArrangement(interactive: Interactive): void;
 }
 
+// mixin-order: outside ClientStateMixin -- snapshotClientState: this layer wraps the inner one's; clientStateSchema: this layer's answer stands over the inner one's
 export function SaxonbergClientMixin<
   TBase extends MixinConstructor<HasInteractive & ClientState>,
 >(Base: TBase) {

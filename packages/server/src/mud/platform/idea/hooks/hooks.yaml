@@ -16,3 +16,10 @@ hooks:
   - collection: content
     operation: delete
     template: /platform/idea/hooks/DomainHook
+  # The box's ledger: only the boot, the stop and the follower write it (#366).
+  - collection: update_events
+    operation: save
+    template: /platform/idea/hooks/UpdateEventsHook
+  - collection: update_events
+    operation: delete
+    template: /platform/idea/hooks/UpdateEventsHook

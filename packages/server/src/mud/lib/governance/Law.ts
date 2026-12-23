@@ -363,6 +363,26 @@ export interface ClauseWeight {
  * uncodified…`), a value the law leaves open (`null`), and every provision
  * of a model or repealed instrument set nothing.
  */
+/**
+ * ⭐ One numbered line of a law AS IT READS (cms D21) — an article or a
+ * provision: its number, its text, and the provisions under it in their own
+ * order. A repealed provision keeps its number and is marked; its stored
+ * text stays in the document and is not carried here, so nothing prints it
+ * as if in force. The reading form only — no typed clause rides it.
+ */
+export interface LawLine {
+  /** The number — `I`, `0.1`, `6.1`; never reused. */
+  readonly id: string;
+  /** An article's heading; absent on a provision. */
+  readonly title?: string;
+  /** The text in force; '' for a repealed provision and an article with none. */
+  readonly text: string;
+  /** The provision is repealed — it keeps its number. */
+  readonly repealed: boolean;
+  /** What sits under it, in the document's order. */
+  readonly provisions: readonly LawLine[];
+}
+
 export class Law {
   constructor(
     private readonly _path: string,
@@ -374,6 +394,7 @@ export class Law {
     private readonly _schedule: readonly ScheduleEntry[],
     private readonly _methods: readonly CountingMethod[],
     private readonly _weights: readonly ClauseWeight[],
+    private readonly _articles: readonly LawLine[] = [],
   ) {}
 
   /** The document's path — `/compact/law/standing-act`. */
@@ -424,5 +445,10 @@ export class Law {
   /** Every clause weight it gives. */
   getWeights(): readonly ClauseWeight[] {
     return this._weights;
+  }
+
+  /** The law as it reads: its articles and their provisions, in order (cms D21). */
+  getArticles(): readonly LawLine[] {
+    return this._articles;
   }
 }

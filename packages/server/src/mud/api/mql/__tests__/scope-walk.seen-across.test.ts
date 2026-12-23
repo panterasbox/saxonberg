@@ -74,6 +74,22 @@ describe('candidatesForHere — a place seen across an exit', () => {
     expect(pool.some((c) => c.stuff === sheaf)).toBe(false);
   });
 
+  it('⭐ answers by its own name, never by its details (#330: the deck at the quay answered to `river`)', async () => {
+    const deck = makeStuff(() => new OpenGround());
+    deck.setShortDescription("the Ostrander's deck");
+    deck.setKeywords(['deck']);
+    deck.setDetail(['river', 'water', 'rail'], 'Below the rail, the Kestrel.');
+    field.addLocation(deck, 0, 1, 0);
+    await yard.addBidirectionalExit(deck, 'north');
+    const c = candidatesForHere(viewer).find((x) => x.stuff === deck);
+    expect(c?.keywords).toContain('deck');
+    expect(c?.keywords).not.toContain('river');
+    expect(c?.keywords).not.toContain('water');
+    expect(c?.facets ?? []).toEqual([]);
+    // From inside, the detail is the deck's as ever.
+    expect(deck.getKeywords()).toContain('river');
+  });
+
   it('a room is entered to be seen — not offered', async () => {
     const barn = makeStuff(() => new Location());
     barn.setShortDescription('the barn');

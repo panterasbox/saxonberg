@@ -19,10 +19,11 @@
  * an order written six times is a class nobody had minted.
  *
  * ⚠ **The order is load-bearing and the tests know it.** `Burner`
- * outermost, because igniting and dousing must see the composed answers
- * of everything under them through `super`; `LightSource` next, so a
- * doused lamp goes dark; `Thermal` innermost, because the fuel's heat is
- * what the thermal model integrates. A lit
+ * outside both, because igniting and dousing must see the composed answers
+ * of everything under them through `super` — `LightSource`'s flux, so a
+ * doused lamp goes dark, and `Thermal`'s temperature, the fuel's heat the
+ * thermal model integrates (declared mixin-order pairs, cms D18). The two
+ * beneath share no member, so they sit in the canonical order. A lit
  * forge does not warm the room and a lit hearth does — that difference
  * is `SpaceHeating` composed OUTSIDE this chain, not a dial inside it.
  *
@@ -48,7 +49,7 @@ import { ThermalMixin } from '../thermal/Thermal';
 import { BurnerMixin } from './Burner';
 import type { FieldMeta } from '../mixin';
 
-const FireboxBase = BurnerMixin(LightSourceMixin(ThermalMixin(Thing)));
+const FireboxBase = BurnerMixin(ThermalMixin(LightSourceMixin(Thing)));
 
 export default class Firebox extends FireboxBase {
   static fieldMeta: FieldMeta = {};

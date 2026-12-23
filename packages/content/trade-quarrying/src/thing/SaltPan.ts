@@ -20,4 +20,7 @@ import Mould from '@saxonberg/server/mud/platform/thing/Mould';
 import { MaturingMixin } from '@saxonberg/server/mud/lib/maturation/Maturing';
 import { VesselKindMixin } from '@saxonberg/server/mud/lib/bulk/VesselKind';
 
+// mixin-order: diverges -- a subclass cannot reorder its base: Mould already
+// composes Assembled, so this stack's Maturing outside Assembled
+// (__validateComposition__) stands until the base takes the mixin itself.
 export default class SaltPan extends VesselKindMixin(MaturingMixin(Mould)) {}

@@ -24,9 +24,13 @@ import { WaterPlaceMixin } from '../../lib/place/WaterPlace';
 import { HaulOutMixin } from '../../lib/place/HaulOut';
 import { TemplatePaths } from '../../lib/paths';
 
-export default class Pool extends HaulOutMixin(WaterPlaceMixin(
-  SwimmableMixin(ShoreMixin(Locale)),
-)) {
+export default class Pool extends WaterPlaceMixin(
+  SwimmableMixin(
+    ShoreMixin(
+      HaulOutMixin(Locale),
+    ),
+  ),
+) {
   constructor() {
     super();
     // ⭐ A pool's floor is the water's surface unless its row names one

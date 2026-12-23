@@ -57,9 +57,17 @@ import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 
 type SurfaceStuff = Stuff & Container & WaterPlace & Shore;
 
-const BandBase = HaulOutMixin(WaterPlaceMixin(
-  SwimmableMixin(ShoreMixin(PersistableMixin(WarrenMemberMixin(Location)))),
-));
+const BandBase = WaterPlaceMixin(
+  ShoreMixin(
+    PersistableMixin(
+      WarrenMemberMixin(
+        SwimmableMixin(
+          HaulOutMixin(Location),
+        ),
+      ),
+    ),
+  ),
+);
 
 export default class Band extends BandBase {
   static fieldMeta: FieldMeta = {

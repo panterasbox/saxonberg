@@ -284,7 +284,7 @@ describe('3. the first wage discharges the Note', () => {
   it('⭐ the moment a wage lands the note discharges: a message, no note in the wallet, the balance theirs', async () => {
     // The newcomer banks (an account to be paid into), the founder puts
     // them on the Counting-Houses' chart and pays them a wage from the
-    // house — a house that opened on the treasury's advance.
+    // house — a house the Treasury funds for it.
     // They arrived in the hall (the start location the drive set) and
     // introduce themselves — until they do, the founder sees "a human"
     // and has no name to appoint.
@@ -296,6 +296,10 @@ describe('3. the first wage discharges the Note', () => {
     // the worker, so the wage stands on the book first — as a shift the
     // house could not pay would have left it.
     await owe(COUNTING_HOUSES, a, 5);
+    // ⭐ Alpha faucets: only Dave's Bar opens on an advance; the
+    // Counting-Houses open on nothing, so the Treasury funds the wage first
+    // (the Minister's own act, the drive's staging — not a faucet).
+    expectOk(await founder.cmd(`treasury appropriate 5 to ${COUNTING_HOUSES}`));
     const paid = await founder.prose(`house payroll ${aName} 5`);
     expect(paid).toMatch(/You pay .* a wage of 5 zorkmids/);
     const heard = await a.prose('wallet');
@@ -497,12 +501,13 @@ describe('9. a borrower stops trading', () => {
     expectOk(await wizard.cmd('goto /world/terminus/city/market/square'));
     expect(await wizard.prose(`look "${stem}"`)).toMatch(/crate of oranges/);
     // The horizon collapsed to now; the next read of the book reveals it.
-    expectOk(await founder.cmd('config reserve.defaultHorizonGameDays 0'));
+    // (A law-set dial — Treasury & Credit Act S.6 — so the test seam, not `config`.)
+    expectOk(await founder.cmd('testharness setting reserve.defaultHorizonGameDays 0'));
     await a.prose('house book');
     expect(await until(async () => !/crate of oranges/.test(await wizard.prose(`look "${stem}"`)), 30_000)).toBe(true);
     // The horizon back FIRST: the dashboard's read reconciles every open
     // loan, and at zero it would default the general store's too.
-    expectOk(await founder.cmd('config reserve.defaultHorizonGameDays 30'));
+    expectOk(await founder.cmd('testharness setting reserve.defaultHorizonGameDays 30'));
     // The officer's dashboard: the rate is no longer zero.
     const board = await founder.prose('reserve');
     expect(board).toMatch(/default rate on window paper: (?!zero)/);

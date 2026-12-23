@@ -38,7 +38,7 @@ import { SlottableMixin } from '@saxonberg/server/mud/lib/slot/Slottable';
 
 // `ChargedMixin` stores its energy in a `Reserve` rather than a bare
 // number — the same substrate mana, endurance and fuel use — so
-// `ReservedMixin` is its prerequisite and is composed beneath it.
+// `ReservedMixin` is its prerequisite and is composed with it.
 // `Identifiable` + `Labelled`: a wand is an unidentified item on the
 // same axis as a potion (there is a `wand` descriptor bank), and a
 // player can name their own. Without these the bank had no consumer.
@@ -53,12 +53,16 @@ import { SlottableMixin } from '@saxonberg/server/mud/lib/slot/Slottable';
 // because `Identifiable` lenses the tree — a detail key is a parser
 // token, so an unidentified item shows its CLASS's parts (`grip`, `seal`)
 // and never its own. See `Detailed.detailRoot`.
-const WandBase = CirculatingMixin(
-  WieldableMixin(
-    SlottableMixin(
-      BlessableMixin(
-        IdentifiableMixin(
-          ChargedMixin(ReservedMixin(ArcaneMixin(Good))),
+const WandBase = WieldableMixin(
+  SlottableMixin(
+    ReservedMixin(
+      IdentifiableMixin(
+        CirculatingMixin(
+          ChargedMixin(
+            BlessableMixin(
+              ArcaneMixin(Good),
+            ),
+          ),
         ),
       ),
     ),

@@ -13,6 +13,12 @@ import { ToxicityMixin } from "../../../lib/material/Toxicity";
 import { AcidityMixin } from "../../../lib/material/Acidity";
 import { TissueMixin } from "../../../lib/material/Tissue";
 
-export default class Food extends EdibilityMixin(
-  PerishabilityMixin(ToxicityMixin(AcidityMixin(TissueMixin(Organic)))),
+export default class Food extends ToxicityMixin(
+  TissueMixin(
+    PerishabilityMixin(
+      EdibilityMixin(
+        AcidityMixin(Organic),
+      ),
+    ),
+  ),
 ) {}

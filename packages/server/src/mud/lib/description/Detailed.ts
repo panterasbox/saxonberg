@@ -211,6 +211,7 @@ export interface Detailed {
 /**
  * Mixin that adds hierarchical detail system to objects.
  */
+// mixin-order: outside PerceptibleMixin -- getKeywords: this layer wraps the inner one's
 export function DetailedMixin<TBase extends MixinConstructor>(Base: TBase) {
   // Whether the composition beneath answers to words (decided once per
   // class, lazily — the factory runs at import).

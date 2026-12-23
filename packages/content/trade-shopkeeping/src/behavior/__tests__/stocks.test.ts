@@ -15,7 +15,7 @@
  * ⭐ The WALK is not stubbed away: the fixture is a real three-room
  * neighbourhood with real doors, and the keeper walks it a `go` at a time
  * (`ctx.goTo`, B107). The `go` verb is a stub that takes the room's real
- * exit, `traverseWithDefault` is mocked (it writes through the
+ * exit, `LocomotionApi.go` is mocked (it writes through the
  * persistence layer), and the ROUTER is a planner over these three rooms'
  * own doors — the world index is not built in a unit test, and the
  * kernel's router has its own suite.
@@ -248,12 +248,12 @@ beforeEach(async () => {
     if (dir === undefined) return dispatch(text);
     const here = keeper.getContainer() as unknown as Location | null;
     const exit = here?.getExits().get(dir);
-    if (exit) await LocomotionApi.traverseWithDefault(keeper as never, exit as never);
+    if (exit) await LocomotionApi.go(keeper as never, exit as never);
   }) as never);
   // ⚠ The traverse writes through the persistence layer, so it is mocked
   // HERE and not one layer up: the exit it hands over is the real one.
   walked = [];
-  vi.spyOn(LocomotionApi, 'traverseWithDefault').mockImplementation(step as never);
+  vi.spyOn(LocomotionApi, 'go').mockImplementation(step as never);
   // The router, over these rooms' own doors, scoped by the extent as the
   // kernel's is (an identity prefix).
   vi.spyOn(NavigationApi, 'routeBetween').mockImplementation((async (
@@ -386,7 +386,7 @@ describe('⭐ the keeper stocks the counter — buys the shortfall as the house,
     balance = 100;
     // The way back from the wholesaler is shut on the first beat.
     let shut = true;
-    vi.spyOn(LocomotionApi, 'traverseWithDefault').mockImplementation((async (
+    vi.spyOn(LocomotionApi, 'go').mockImplementation((async (
       mover: unknown,
       exit: { getDestinationTemplatePath: () => string },
     ) => {

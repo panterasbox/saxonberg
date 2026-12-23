@@ -28,6 +28,7 @@ import { installShapes } from '../../spatial/__tests__/size-fixture';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { makeBody, pack, wornGarment } from '../../slot/__tests__/carrying-fixture';
 import { makeStuff } from '../../security/__tests__/test-setup';
+import { LocomotionApi } from '../../../api/locomotion';
 
 class Halter extends TieableMixin(WearableMixin(SlottableMixin(Thing))) {}
 class LeadEnd extends TetherEndMixin(WieldableMixin(SlottableMixin(Thing))) {
@@ -109,7 +110,7 @@ describe('Creature.wornBulk — side load (W7)', () => {
     end.animal = mule;
     end.setSlotClaims({ [plan]: ['hand:right'] });
     me.seatInSlot(end, 'hand:right');
-    const guard = await me.traverse(gate, 'walk');
+    const guard = await LocomotionApi.go(me, gate, 'walk');
     expect(guard.ok).toBe(false);
     expect(guard.reason).toMatch(/won't follow you: its canvas panniers won't go through — take them off first\.$/);
     expect(me.getContainer()).toBe(yard);

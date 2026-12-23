@@ -28,6 +28,11 @@ const verdictAugmenter: MarkupAugmenter = (text: string, host: Stuff, viewer: St
   return text && text.length > 0 ? `${text}\n\n${verdict}` : verdict;
 };
 
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Durable, Marked, Moisture, Greenware, Thermal rather than
+// Durable, Thermal, Moisture, Marked, Greenware. The tree has no one order
+// for those lines yet; choosing one is the owner's.
 const FlowerPotBase = GreenwareMixin(
   MarkedMixin(MoistureMixin(ThermalMixin(DurableMixin(CraftedMixin(PlantPot))))),
 );

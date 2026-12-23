@@ -207,27 +207,139 @@ async function postTestRoute(path: string, body: unknown): Promise<Response> {
 export async function advanceWorldClock(
   duration: string
 ): Promise<{ before: number; after: number }> {
-  // ⭐ (#137) A soak jump past a game day goes a day at a time. The world
+  // ⭐ (#137) A soak jump goes a step at a time. The world
   // drains every schedule in the skipped interval synchronously, so one
   // 30–60 day jump held the event loop until the client's header timeout
   // ended it as `fetch failed`, and every later step ran on a half-advanced
-  // world. A day per request settles (`whenQuiet`) between steps; the
+  // world. A step per request settles (`whenQuiet`) between steps; the
   // schedules fire in the same order either way.
+  // ⭐ (sweep-1) …and a LIVED jump goes a quarter-day at a time: a full
+  // water bar empties in about eleven game hours, so no top-up before a
+  // day-long jump keeps a body through it (field-population: the hand died
+  // of thirst three days after its last drink, at 10 % floors).
   const total = durationSecondsOf(duration);
-  if (total !== null && total > JUMP_STEP_S && process.env.WIRE_SOAK === '1') {
+  const soak = process.env.WIRE_SOAK === '1';
+  if (total !== null && total > LIVED_STEP_S && soak) {
     let first: number | null = null;
     let last = { before: 0, after: 0 };
-    for (let left = total; left > 0; left -= JUMP_STEP_S) {
-      last = await advanceWorldClockOnce(`${Math.min(left, JUMP_STEP_S)} seconds`);
+    for (let left = total; left > 0; left -= LIVED_STEP_S) {
+      last = await livedJump(Math.min(left, LIVED_STEP_S));
       first ??= last.before;
     }
     return { before: first ?? last.before, after: last.after };
   }
-  return advanceWorldClockOnce(duration);
+  if (!soak) return advanceWorldClockOnce(duration);
+  return total === null ? livedJump(duration) : livedJump(total);
 }
 
-/** The largest single jump a soak drive asks of the world (#137): a game day. */
-const JUMP_STEP_S = 86_400;
+/**
+ * ⭐⭐ **A soak jump is LIVED by whoever the drive has open (#296).** A soak
+ * drive stands its player through days of jumped clock, and a body that
+ * never drinks dies of thirst at 61 game hours: the shade cluster —
+ * field-population, dairy, sugar, paint, potash, tropes — passed its first
+ * step and ran every later one as a shade (`Your hand passes through it.`),
+ * with nothing anywhere saying why.
+ *
+ * So, around every soak jump, for every session in the world:
+ *  - **before**, a reserve that would not last the jump is topped up
+ *    (`/auth/test-nourish` with a per-reserve `floor`, {@link keepAliveFloors})
+ *    — the meals a person living through those hours would have taken,
+ *    and no more: a reserve the drive keeps low on purpose above the floor
+ *    (the mind soak's field rations) is left as it is. Never warmth,
+ *    drying or tending: those stay {@link nourish}'s, asked for by name;
+ *  - **after**, a body that lived into the jump and came out dead FAILS
+ *    the jump, by name and cause, instead of every later step failing as a
+ *    mystery. The after-read is a reconcile, and a body can die IN it — the
+ *    server answers that read dead (sweep-1). The server's own log carries
+ *    the same line (`[death] …`), and a cause the read cannot give is
+ *    taken from it.
+ *
+ * Soak mode only: a blocking drive jumps a day at most per step, and the
+ * drives that test thirst and hunger themselves are blocking ones.
+ */
+async function livedJump(duration: number | string): Promise<{ before: number; after: number }> {
+  const { Session: SessionClass } = await import('./session');
+  const floor = keepAliveFloors(typeof duration === 'number' ? duration : null);
+  const asked = typeof duration === 'number' ? `${duration} seconds` : duration;
+  const living = new Map<string, boolean>();
+  for (const s of SessionClass.inWorldSessions()) {
+    if (s.handle === 'guest' || living.has(s.handle)) continue;
+    const r = await keepAlive(s.handle, floor);
+    if (r) living.set(s.handle, r.alive);
+  }
+  const moved = await advanceWorldClockOnce(asked);
+  for (const [handle, wasAlive] of living) {
+    if (!wasAlive) continue;
+    const r = await keepAlive(handle, floor);
+    if (r && !r.alive) {
+      const said = `wire: '${handle}' died during the jump of ${asked} (game ${moved.before} → ${moved.after}) — ${r.cause ?? deathLineFor(handle) ?? 'cause not recorded'}`;
+      // eslint-disable-next-line no-console -- the death line, said where the run's log reads it
+      console.error(said);
+      throw new Error(said);
+    }
+  }
+  return moved;
+}
+
+/** The longest LIVED soak jump (sweep-1): a quarter of a game day. */
+const LIVED_STEP_S = 6 * 3_600;
+
+/**
+ * What an idle body draws from each reserve in a game hour, in % of the
+ * bar, and the margin the keep-alive allows on it. ⚠ Mirrors the kernel's
+ * basal rates (`METABOLIC_DEFAULTS.BASAL_*_PER_MIN` in `Metabolic.ts`:
+ * 0.15 %/min water, 0.055 %/min food); a heavy or feverish body draws more
+ * (mass × Q10), which is what the water margin is for — water is the one
+ * that kills inside a jump. Food takes no margin, so the mind soak's
+ * field rations (15 % satiation, three-hour jumps) stay rations.
+ */
+const DRAW_PCT_PER_HOUR = { hydration: 9 * 1.5, satiation: 3.3 } as const;
+
+/** The share of a reserve under which a soak jump always tops it up (#296). */
+const KEEP_ALIVE_FLOOR_PCT = 10;
+
+/**
+ * Per-reserve floors for a jump of `seconds`: a reserve tops up when it
+ * would not last the jump, and never under {@link KEEP_ALIVE_FLOOR_PCT}.
+ * A jump of unknown length gets the plain floor.
+ */
+function keepAliveFloors(seconds: number | null): Record<'satiation' | 'hydration' | 'vitamin-c', number> {
+  const hours = (seconds ?? 0) / 3_600;
+  const at = (perHour: number): number => Math.min(100, Math.max(KEEP_ALIVE_FLOOR_PCT, perHour * hours));
+  return {
+    hydration: at(DRAW_PCT_PER_HOUR.hydration),
+    satiation: at(DRAW_PCT_PER_HOUR.satiation),
+    'vitamin-c': KEEP_ALIVE_FLOOR_PCT,
+  };
+}
+
+/**
+ * The server log's own `[death]` line for `handle`, if the world it
+ * booted kept one — the cause a shade can no longer give (its arc lives on
+ * the record, not the shade). The LAST such line: a character may die twice.
+ */
+function deathLineFor(handle: string): string | null {
+  const escaped = handle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const lines = serverLog().match(new RegExp(`^\\[death\\] ${escaped} \\(.*$`, 'gm'));
+  const last = lines?.[lines.length - 1];
+  return last ? `the server log: ${last}` : null;
+}
+
+/**
+ * One keep-alive read: top up what is under its floor, and say if the body
+ * lives. `null` when the world answers to nobody of that name — a session
+ * whose character is not resident is not this helper's to stand up.
+ */
+async function keepAlive(
+  handle: string,
+  floor: Record<string, number>,
+): Promise<{ alive: boolean; cause: string | null } | null> {
+  const res = await postTestRoute('/auth/test-nourish', { handle, floor }).catch(() => null);
+  if (!res) return null;
+  const body = (await res.json().catch(() => ({}))) as { alive?: boolean; cause?: string | null };
+  if (!res.ok || typeof body.alive !== 'boolean') return null;
+  return { alive: body.alive, cause: body.cause ?? null };
+}
 
 /** `'<n> <unit>'` in game seconds, or null for a form only the server reads. */
 function durationSecondsOf(duration: string): number | null {

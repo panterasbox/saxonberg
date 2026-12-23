@@ -172,14 +172,16 @@ describe('create', () => {
     });
   });
 
-  it('rejects an unparseable subject NAMING the three kinds', async () => {
+  it('rejects an unparseable subject NAMING the four kinds (owner, cms W4)', async () => {
     const { body, notes } = await run({
       subcommand: 'create',
       page: 'oak',
       subject: 'nonsense',
     });
     expect(reasons(notes)).toContain('bad-subject');
-    expect(body).toContain('mixin:');
+    expect(body).toContain(
+      '--subject must be template:&lt;path&gt;, mixin:&lt;Name&gt;, command:&lt;file&gt; or composition:&lt;A&gt;,&lt;B&gt;',
+    );
     expect(db.all(Collections.Wiki)).toHaveLength(0);
   });
 

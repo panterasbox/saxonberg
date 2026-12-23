@@ -45,6 +45,6 @@ export default class HelpApiController extends HelpControllerBase {
       });
       return;
     }
-    HelpControllerBase.renderTopic(topic, context);
+    return HelpControllerBase.renderTopic(topic, context);
   }
 }

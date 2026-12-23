@@ -136,7 +136,10 @@ export function installForumKit(): ForumKit {
       .filter(([p]) => p.slice(p.lastIndexOf("/") + 1).toLowerCase() === q?.eq)
       .map(([p, d]) => fakeDoc(p, d)),
   );
-  vi.spyOn(DocumentApi, 'save').mockImplementation(async (path: string, _kind: string, data) => write(path, data));
+  vi.spyOn(DocumentApi, 'save').mockImplementation(async (path: string, _kind: string, data) => {
+    await write(path, data);
+    return 'v';
+  });
   vi.spyOn(DocumentApi, 'saveSubjectFor').mockImplementation(async (path: string, data) => write(path, data));
   vi.spyOn(DocumentApi, 'mayWrite').mockImplementation(async (actor, path) => {
     const holder = nearest(holders, path);

@@ -14,8 +14,14 @@ import { CompoundMixin } from "../../../lib/material/Compound";
 import { KineticMixin } from "../../../lib/material/Kinetic";
 import { DegradationMixin } from "../../../lib/material/Degradation";
 
-export default class Fiber extends DegradationMixin(
-  SolidityMixin(
-    PorosityMixin(CombustionMixin(CompoundMixin(KineticMixin(Plant)))),
+export default class Fiber extends SolidityMixin(
+  PorosityMixin(
+    KineticMixin(
+      DegradationMixin(
+        CompoundMixin(
+          CombustionMixin(Plant),
+        ),
+      ),
+    ),
   ),
 ) {}

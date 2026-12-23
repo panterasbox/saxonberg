@@ -16,6 +16,6 @@ import { MindMixin } from "../../../lib/species/Mind";
 import { SentienceMixin } from "../../../lib/species/Sentience";
 import type { MindFeed } from "../../../lib/mind/MindFeed";
 
-export default class Animal extends MindMixin(SentienceMixin(Fauna)) {
+export default class Animal extends SentienceMixin(MindMixin(Fauna)) {
   protected override mind: readonly MindFeed[] = ['hunger', 'thirst', 'tiredness', 'pain', 'cold', 'heat'];
 }

@@ -72,7 +72,7 @@ describe("⚠⚠ the seeding clobber", () => {
   });
 
   it("saved views delivered by the payload SURVIVE the mount", () => {
-    const saved: CardView[] = [{ name: "Reading", kinds: ["wiki", "help"] }];
+    const saved: CardView[] = [{ name: "Reading", kinds: ["wiki", "news"] }];
     render(<CardViewStrip />);
     // …the payload lands after the mount, which is the racing order.
     useStore.setState({
@@ -127,8 +127,8 @@ describe("a player's own views", () => {
     expect(getActiveCardView()).toBe("Reading");
     expect([...(activeCardKinds() ?? [])]).toEqual(["wiki"]);
 
-    setCardViewKinds("Reading", ["wiki", "help"]);
-    expect([...(activeCardKinds() ?? [])]).toEqual(["wiki", "help"]);
+    setCardViewKinds("Reading", ["wiki", "news"]);
+    expect([...(activeCardKinds() ?? [])]).toEqual(["wiki", "news"]);
 
     renameCardView("Reading", "Study");
     expect(getCardViews().map((v) => v.name)).toEqual(["Study"]);

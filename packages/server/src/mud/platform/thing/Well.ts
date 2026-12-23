@@ -57,9 +57,17 @@ import { WaterDrawableMixin } from '../../lib/bulk/WaterDrawable';
 /** What stands at the bottom of a well when the row does not say. */
 const WATER_PATH = '/stuff/idea/material/bulk/water';
 
-const WellBase = WaterDrawableMixin(LiftSourceMixin(
-  PumpSourceMixin(StagedMixin(ContainerMixin(BulkableMixin(Thing)))),
-));
+const WellBase = WaterDrawableMixin(
+  StagedMixin(
+    PumpSourceMixin(
+      LiftSourceMixin(
+        ContainerMixin(
+          BulkableMixin(Thing),
+        ),
+      ),
+    ),
+  ),
+);
 
 export default class Well extends WellBase implements LiftSource, PumpSource {
   /** Metres from the collar down to the standing water. */

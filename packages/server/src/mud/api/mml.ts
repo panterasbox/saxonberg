@@ -61,6 +61,7 @@ import { MixinApi } from './mixin';
 import { escapeText, decodeEntity } from './mml/entities';
 import { KNOWN_TAGS } from './mml/tags';
 import { flatten as flattenInternal } from './mml/flatten';
+import { toHtml as toHtmlInternal } from './mml/html';
 import { isKnownLinkScheme } from './mml/schemes';
 import {
   ChannelMentionResolver,
@@ -938,6 +939,19 @@ export class Mml {
    */
   static flatten(body: string): string {
     return flattenInternal(body);
+  }
+
+  /**
+   * ⭐ An MML body as HTML, for a reader who runs no script — the public
+   * wiki page (cms D17). Through an allowlist: every known tag has a
+   * decided rendering, an unknown tag drops to its text, every text is
+   * escaped, and a link is live only when it is `https:` (a new tab, ` ↗`)
+   * or a page under `/wiki/`; any other link is its words. It filters
+   * nothing by spoiler level — render the body for its reader first.
+   * Implementation in `api/mml/html.ts`.
+   */
+  static toHtml(body: string): string {
+    return toHtmlInternal(body);
   }
 
   /**

@@ -39,6 +39,9 @@ import { AssayingMixin, type AssayBatch } from '../../lib/Assaying';
 export type { AssayBatch };
 
 // ⭐ A container, because handing the samples over puts them IN it.
+// mixin-order: diverges -- a subclass cannot reorder its base: Tool already
+// composes Durable, so this stack's Container outside Durable (captureSlice)
+// stands until the base takes the mixin itself.
 const AssayBenchBase = AssayingMixin(ContainerMixin(Tool));
 
 export default class AssayBench extends AssayBenchBase {

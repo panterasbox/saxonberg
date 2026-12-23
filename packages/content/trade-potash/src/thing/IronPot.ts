@@ -56,6 +56,10 @@ const PURITY = 0.65;
  */
 const SATURATED_KG_PER_L = 1.1;
 
+// mixin-order: diverges -- a subclass cannot reorder its base: CraftVessel
+// already composes Soilable and Brushable, so this stack's Durable outside
+// Soilable (brushRefusal, brushDown); Durable outside Brushable
+// (brushRefusal, brushDown) stands until the base takes the mixin itself.
 const IronPotBase = MouldMixin(DurableMixin(CraftVessel));
 
 export default class IronPot extends IronPotBase {

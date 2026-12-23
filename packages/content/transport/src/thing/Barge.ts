@@ -25,6 +25,10 @@ import { SlottedMixin } from '@saxonberg/server/mud/lib/slot/Slotted';
 import { BulkableMixin } from '@saxonberg/server/mud/lib/bulk/Bulkable';
 import { VehicularMixin } from '../lib/Vehicular';
 
+// mixin-order: diverges -- a subclass cannot reorder its base: Vessel already
+// composes Container, so this stack's Slotted outside Container
+// (captureSlice, cleanupOnDestruct) stands until the base takes the mixin
+// itself.
 const BargeBase = VehicularMixin(
   BulkableMixin(DrivableMixin(SlottedMixin(MobileMixin(Vessel)))),
 );

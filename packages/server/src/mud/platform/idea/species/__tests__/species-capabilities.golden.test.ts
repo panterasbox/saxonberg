@@ -252,7 +252,7 @@ describe('⭐⭐ species capabilities — every getter of every species, frozen 
   const golden: Record<string, Record<string, unknown>> = {};
 
   beforeAll(async () => {
-    vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue(undefined);
+    vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue(true);
     standConstituents(rows);
     for (const r of rows) golden[r.path] = answers(await mint(r));
   });

@@ -303,6 +303,23 @@ export class Session extends GameConnection {
   /** Composer sends waiting on the dispatch-response that echoes their ref. */
   private readonly pendingRefs = new Map<string, (env: Record<string, unknown>) => void>();
 
+  /**
+   * ⭐ Every session that entered the world and is not closed (#296): the
+   * bodies a soak jump keeps alive and checks are still alive after it
+   * (`advanceWorldClock`). A drive names nobody — whoever it has open, lives.
+   */
+  private static readonly inWorld = new Set<Session>();
+
+  /** The open sessions that entered the world, oldest first (#296). */
+  static inWorldSessions(): Session[] {
+    return [...Session.inWorld].filter((s) => s.isOpen());
+  }
+
+  override close(): void {
+    Session.inWorld.delete(this);
+    super.close();
+  }
+
   /** The session cookie, for a wire file that drives a REST surface as this player. */
   public cookie = '';
 
@@ -349,6 +366,7 @@ export class Session extends GameConnection {
     const playerId = await s.awaitRoster(opts.character ?? 0);
     await s.enterWorld(playerId);
     s.proseFrames.length = 0;
+    Session.inWorld.add(s);
     return s;
   }
 
@@ -567,6 +585,7 @@ export class Session extends GameConnection {
       await pause(250);
     }
     s.proseFrames.length = 0;
+    Session.inWorld.add(s);
     return s;
   }
 

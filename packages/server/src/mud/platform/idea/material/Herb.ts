@@ -10,6 +10,8 @@ import { PerishabilityMixin } from "../../../lib/material/Perishability";
 import { SolidityMixin } from "../../../lib/material/Solidity";
 import { PorosityMixin } from "../../../lib/material/Porosity";
 
-export default class Herb extends PerishabilityMixin(
-  SolidityMixin(PorosityMixin(Plant)),
+export default class Herb extends SolidityMixin(
+  PorosityMixin(
+    PerishabilityMixin(Plant),
+  ),
 ) {}

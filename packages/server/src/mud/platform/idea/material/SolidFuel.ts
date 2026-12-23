@@ -13,6 +13,12 @@ import { SolidityMixin } from "../../../lib/material/Solidity";
 import { MixtureMixin } from "../../../lib/material/Mixture";
 import { KineticMixin } from "../../../lib/material/Kinetic";
 
-export default class SolidFuel extends CombustionMixin(
-  PorosityMixin(SolidityMixin(MixtureMixin(KineticMixin(Organic)))),
+export default class SolidFuel extends SolidityMixin(
+  PorosityMixin(
+    MixtureMixin(
+      KineticMixin(
+        CombustionMixin(Organic),
+      ),
+    ),
+  ),
 ) {}

@@ -28,6 +28,10 @@ import { DurableMixin } from '@saxonberg/server/mud/lib/material/Durable';
 import { CompositionMixin } from '@saxonberg/server/mud/lib/material/Composition';
 import { MarkedMixin } from '@saxonberg/server/mud/lib/description/Marked';
 
+// mixin-order: diverges -- a subclass cannot reorder its base: CraftVessel
+// already composes Soilable and Brushable, so this stack's Durable outside
+// Soilable (brushRefusal, brushDown); Durable outside Brushable
+// (brushRefusal, brushDown) stands until the base takes the mixin itself.
 const ClayVesselBase = GreenwareMixin(
   MarkedMixin(MoistureMixin(AssembledMixin(NamedMixin(DurableMixin(CompositionMixin(CraftVessel)))))),
 );

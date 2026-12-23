@@ -1,4 +1,5 @@
 import "../../../../test-bootstrap";
+import { GrammarApi } from '../../../api/grammar';
 import { describe, it, expect, beforeEach, afterEach, vi  } from 'vitest';
 import Exit from '../Exit';
 import Door from '../../../platform/thing/Door';
@@ -17,6 +18,7 @@ import {
 } from '../../security/__tests__/test-setup';
 import { Idea } from "../../stuff/Idea";
 import { buildAllModes } from '../../locomotion/__tests__/test-helpers';
+import { LocomotionApi } from '../../../api/locomotion';
 
 const SensorBase = NamedMixin(MobileMixin(SensorMixin(ContainableMixin(Idea))));
 class TestMover extends SensorBase {
@@ -145,13 +147,13 @@ describe('Exit', () => {
   describe('traverse', () => {
     it('moves the mover to the destination', async () => {
       const exit = makeStuff(() => new Exit({ direction: 'north', source: locA, destination: locB }));
-      await mover.traverse(exit, 'walk');
+      await LocomotionApi.go(mover, exit, 'walk');
       expect(mover.getContainer()).toBe(locB);
     });
 
     it('broadcasts departure to source peers excluding the mover', async () => {
       const exit = makeStuff(() => new Exit({ direction: 'north', source: locA, destination: locB }));
-      await mover.traverse(exit, 'walk');
+      await LocomotionApi.go(mover, exit, 'walk');
 
       const peerATexts = bodiesOf(peerInA.received);
       expect(peerATexts.length).toBe(1);
@@ -166,7 +168,7 @@ describe('Exit', () => {
       // Found driving the rubber build's flooded substation in a browser:
       // "You leave to the down. You arrive from the up."
       const exit = makeStuff(() => new Exit({ direction: 'down', source: locA, destination: locB }));
-      await mover.traverse(exit, 'walk');
+      await LocomotionApi.go(mover, exit, 'walk');
       const left = bodiesOf(peerInA.received)[0]!;
       expect(left).toMatch(/walks (<direction>)?down/);
       expect(left).not.toContain('to the');
@@ -182,7 +184,7 @@ describe('Exit', () => {
         messageOut: 'custom departure',
         messageIn: 'custom arrival',
       }));
-      await mover.traverse(exit, 'walk');
+      await LocomotionApi.go(mover, exit, 'walk');
       expect(bodiesOf(peerInA.received)).toEqual(['custom departure']);
       expect(bodiesOf(peerInB.received)).toEqual(['custom arrival']);
     });
@@ -195,7 +197,7 @@ describe('Exit', () => {
         messageOut: '{{ mover }} leaves the wardrobe.',
         messageIn: '{{ mover }} emerges from the wardrobe.',
       }));
-      await mover.traverse(exit, 'walk');
+      await LocomotionApi.go(mover, exit, 'walk');
       const departText = bodiesOf(peerInA.received)[0]!;
       const arriveText = bodiesOf(peerInB.received)[0]!;
       expect(departText).toContain('Alice');
@@ -207,7 +209,7 @@ describe('Exit', () => {
 
     it('degrades arrival message when direction has no inverse', async () => {
       const exit = makeStuff(() => new Exit({ direction: 'office', source: locA, destination: locB }));
-      await mover.traverse(exit, 'walk');
+      await LocomotionApi.go(mover, exit, 'walk');
       const arrText = bodiesOf(peerInB.received)[0]!;
       expect(arrText).toContain('walks in');
       expect(arrText).not.toContain('from the');
@@ -216,7 +218,7 @@ describe('Exit', () => {
     it('invokes ContainmentApi.move between broadcasts', async () => {
       const moveSpy = vi.spyOn(ContainmentApi, 'move');
       const exit = makeStuff(() => new Exit({ direction: 'north', source: locA, destination: locB }));
-      await mover.traverse(exit, 'walk');
+      await LocomotionApi.go(mover, exit, 'walk');
       expect(moveSpy).toHaveBeenCalledWith(mover, locB);
       moveSpy.mockRestore();
     });
@@ -405,13 +407,19 @@ describe('Exit.media', () => {
       expect(exit.allowsMode('walk')).toBe(false);
     });
 
-    it('a way named for the water it goes into is called the way into it; its word stays a keyword', async () => {
+    it('a way named for the water it goes into is called the way into it, and answers to that phrase (#330)', async () => {
       const river = makeStuff(() => new Exit({
         direction: 'river', source: locA, destination: locB,
         media: ['water', 'vertical'],
       }));
       expect(river.presentationPhrase().render()).toBe('the way into the river');
-      expect(river.getKeywords()).toContain('river');
+      // ⭐ The bare word is the water's: `look river` on the bank is the river,
+      // not a tie with the way. A word of the phrase still finds the way, one
+      // tier down (`swim river`, whose scope is ways only).
+      expect(river.getKeywords()).not.toContain('river');
+      expect(river.getKeywords()).toContain('way into the river');
+      const [score] = GrammarApi.scoreAll([river.getKeywords()], ['river']);
+      expect(score).toBe(GrammarApi.TIER_WORDS);
       // A direction stays its direction, water or not; a dry named way stays its word.
       const south = makeStuff(() => new Exit({ direction: 'south', source: locA, destination: locB, media: ['water'] }));
       expect(south.presentationPhrase().render()).toBe('south');

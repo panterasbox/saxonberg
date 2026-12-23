@@ -225,10 +225,16 @@ export interface CutCost {
 }
 
 export default class Wellhead
-  extends PersistableMixin(
-    LiftSourceMixin(
-      PumpSourceMixin(
-        StagedMixin(ContainerMixin(BulkableMixin(GroundPointMixin(Good)))),
+  extends GroundPointMixin(
+    PersistableMixin(
+      StagedMixin(
+        PumpSourceMixin(
+          LiftSourceMixin(
+            ContainerMixin(
+              BulkableMixin(Good),
+            ),
+          ),
+        ),
       ),
     ),
   )

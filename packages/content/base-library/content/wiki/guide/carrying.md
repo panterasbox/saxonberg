@@ -72,7 +72,7 @@ list. To see only part, narrow the query: `query --ledger me:i:held`,
 `query --ledger me:i:worn`. `query --ledger me:I` opens the packs on your
 back as well.
 
-<help verb="query"/>
+<help id="command.query"/>
 
 ## Putting things away {#readying}
 
@@ -144,8 +144,8 @@ what would work.
   of a stair.
 - You cannot stand up under a ceiling lower than you are.
 
-<help verb="stoop"/>
-<help verb="crawl"/>
+<help id="command.stoop"/>
+<help id="command.crawl"/>
 
 ## Giving and buying {#giving}
 
@@ -170,5 +170,5 @@ end. Where you go, the animal follows, as long as it fits. A mule laden
 with panniers may not fit through a narrow gate, and you are told so.
 While you pull a cart, your hands are on its handles.
 
-<help verb="get"/>
-<help verb="put"/>
+<help id="command.get"/>
+<help id="command.put"/>

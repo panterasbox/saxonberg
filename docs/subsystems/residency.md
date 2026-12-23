@@ -498,8 +498,9 @@ not (maturation reconciles); a kept animal is.
 
 - `Persistable.pinsResidency()` — a `@hook`, default false. A class
   answers true to say *I emit while unobserved*. `KeptAnimal` does
-  (on the class body — `Persistable` is the outermost layer, so a mixin
-  further in cannot override its default).
+  (on the class body — a mixin composed inside `Persistable` cannot
+  override its default, and the canonical order fixes no mixin's place
+  outside it; the class body always is).
 - The pin **rides the host's own record** (persistence-model D8,
   2026-11-24): capture writes `pinned: true` on the `holder_snapshots`
   row when the class opts in and the host has an explicit key. A partial

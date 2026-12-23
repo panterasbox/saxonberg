@@ -115,15 +115,21 @@ const SoiledWriters = SecurityPolicies.AnyOf(
 // ⭐ And a vessel can be GREASY as well as used (cleanliness D3):
 // `Serviceable.soiled` keeps its *used* meaning, Soilable carries the dirt
 // by kind — two facts, two fields — and the clean tiers read both.
-const CraftVesselBase = SoilableMixin(ContaminableMixin(
-  ServiceableMixin(
-  VesselKindMixin(
-  CraftedMixin(
-    ThermalMixin(BulkableMixin(ContainerMixin(Good))),
+const CraftVesselBase = VesselKindMixin(
+  SoilableMixin(
+    ThermalMixin(
+      ServiceableMixin(
+        CraftedMixin(
+          ContaminableMixin(
+            ContainerMixin(
+              BulkableMixin(Good),
+            ),
+          ),
+        ),
+      ),
+    ),
   ),
-  ),
-  ),
-));
+);
 
 /**
  * ⭐ What the vessel's CONTENTS say about their spoilage — to `look` and

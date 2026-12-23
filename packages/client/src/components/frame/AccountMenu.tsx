@@ -118,7 +118,6 @@ interface AccountMenuProps {
 export const AccountMenu: React.FC<AccountMenuProps> = ({ extras }) => {
   const player = useStore((s) => s.auth.player);
   const displayName = useStore((s) => s.auth.user?.displayName);
-  const isWizard = useStore((s) => s.auth.isWizard === true);
   const setSocialPanelOpen = useStore((s) => s.setSocialPanelOpen);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -160,8 +159,8 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ extras }) => {
 
   // Enter build mode (the CMS, re-homed in-session). Command-bus
   // primacy: an explicit `cockpit mode build` click, not a takeover tab
-  // — the WebSocket session stays live. Visible only to developers (a
-  // non-authoritative UX gate; the REST CMS routes remain the authority).
+  // — the WebSocket session stays live. Shown to everyone; the REST CMS
+  // routes decide what each may read and write.
   const openCms = () => {
     setOpen(false);
     websocketClient.sendCommand("cockpit mode build");
@@ -220,11 +219,11 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({ extras }) => {
           <Item role="menuitem" onClick={openSocial}>
             Social / Notifications
           </Item>
-          {isWizard && (
-            <Item role="menuitem" onClick={openCms}>
-              CMS editor
-            </Item>
-          )}
+          {/* ⭐ Every signed-in player browses the game, a guest included
+              (cms D1, ruling 13): what each may read is the server's call. */}
+          <Item role="menuitem" onClick={openCms}>
+            CMS
+          </Item>
           <Item role="menuitem" onClick={handleSignOut}>
             Sign out
           </Item>

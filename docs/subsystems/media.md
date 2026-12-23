@@ -148,7 +148,10 @@ way; the engine files a commissioned one at
 `media_assets` collection (document-store.md's audit verdict).
 
 `illustrate <thing>` prints a subject's label; `illustrate --set <path>`
-lists every subject under a path, captioned. Nothing retired is kept:
+lists every subject under a path, captioned. ⭐ A set is a family, never
+the world (#365): it reads at most 500 rows under its path, and a path with
+more is refused (`set-too-large`, *name a narrower path*) before any row's
+class is loaded — the command and `GET /api/illustration/set` alike. Nothing retired is kept:
 the June watercolors (the Duncan Hall lobby's included), the 2026-12-11
 Deco set and the watercolor pen were deleted, not labelled (owner,
 2026-12-17/18). A pen has no retired state — a pen nobody uses is

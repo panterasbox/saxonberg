@@ -9,4 +9,4 @@ import Glue from "./Glue";
 import { CombustionMixin } from "../../../lib/material/Combustion";
 import { VolatilityMixin } from "../../../lib/material/Volatility";
 
-export default class Resin extends CombustionMixin(VolatilityMixin(Glue)) {}
+export default class Resin extends VolatilityMixin(CombustionMixin(Glue)) {}

@@ -76,9 +76,15 @@ const floodAugmenter: MarkupAugmenter = (text, host, _viewer, opts) => {
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 };
 
-export default class Compartment extends HaulOutMixin(WaterPlaceMixin(
-  SwimmableMixin(ShoreMixin(WarrenMemberMixin(Location))),
-)) {
+export default class Compartment extends WaterPlaceMixin(
+  WarrenMemberMixin(
+    SwimmableMixin(
+      ShoreMixin(
+        HaulOutMixin(Location),
+      ),
+    ),
+  ),
+) {
   static fieldMeta: FieldMeta = {
     floorM: { persistent: true, authorable: true },
   };

@@ -15,7 +15,10 @@
 > for non-staff verbs (chat gag-as-deny, channel post/moderate roles,
 > guild kick, field masks) + deny-wins composition · the location/context
 > source · the lease-vs-quota design question, which should not ride the
-> audit sink's cycle
+> audit sink's cycle · **a real isolate for author code** (`isolated-vm`;
+> closing `process` and the `vm` constructor escape — the cms build's import
+> guard made getting around a gate flagrant, not impossible; access.md
+> § The import guard)
 > **Size:** a tail
 
 > **⚠ AUDIT 2026-08-08 — this slate should be SPLIT; half of it is a

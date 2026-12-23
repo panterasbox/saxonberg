@@ -104,6 +104,7 @@ describe("the doors (load-on-use W0)", () => {
     vi.spyOn(StuffApi, "ensureConstituent").mockImplementation(async (path: string) => {
       const m = makeStuff(() => new Material());
       stampTemplatePathForTest(m, path);
+      return true;
     });
     const got = await catalogue.ensure("/stuff/idea/material/ash");
     expect(got).toBe(StuffApi.findByTemplatePath("/stuff/idea/material/ash"));
@@ -116,7 +117,7 @@ describe("the doors (load-on-use W0)", () => {
     const live = makeStuff(() => new Material());
     stampTemplatePathForTest(live, "/stuff/idea/material/live");
     expect(catalogue.ensureCited(["/stuff/idea/material/live", "", null])).toBeUndefined();
-    vi.spyOn(StuffApi, "ensureConstituent").mockResolvedValue(undefined);
+    vi.spyOn(StuffApi, "ensureConstituent").mockResolvedValue(true);
     await expect(catalogue.ensureCited(["/stuff/idea/material/cold"])).resolves.toBeUndefined();
     expect(StuffApi.ensureConstituent).toHaveBeenCalledWith("/stuff/idea/material/cold");
   });
@@ -125,7 +126,7 @@ describe("the doors (load-on-use W0)", () => {
     // ⚠ Without the keys, a restored coat's binder read cold and its color
     // fell back to undyed.
     const catalogue = makeStuff(() => new MaterialCatalogue());
-    vi.spyOn(StuffApi, "ensureConstituent").mockResolvedValue(undefined);
+    vi.spyOn(StuffApi, "ensureConstituent").mockResolvedValue(true);
     await catalogue.ensureCitedIn({
       paint: {
         binder: "/stuff/idea/material/linseed-oil",

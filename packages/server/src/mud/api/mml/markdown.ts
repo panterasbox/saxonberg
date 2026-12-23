@@ -608,10 +608,15 @@ function matchLink(
   const labelMarkup = processInline(label, resolver, ctx);
 
   // A `mud*:` link becomes a clickable that issues a command, so only
-  // a surface that admits every tag (the wiki) may write one. Every
-  // other surface keeps the label: a click never runs a command a
-  // player typed (D2 of the forums build).
-  if (TAG_POLICIES[ctx.tags].keepsMudLinks && isKnownLinkScheme(uri)) {
+  // a surface that admits every tag (the wiki) may write one; an https
+  // link survives there too (owner, cms W4: a wiki page's web links are
+  // live, opening a new tab). Every other surface, and every other
+  // scheme, keeps the label: a click never runs a command a player
+  // typed (D2 of the forums build).
+  if (
+    TAG_POLICIES[ctx.tags].keepsMudLinks &&
+    (isKnownLinkScheme(uri) || /^https:\/\//i.test(uri))
+  ) {
     return {
       markup: `<link href="${escapeText(uri)}">${labelMarkup}</link>`,
       next: closeParen + 1,

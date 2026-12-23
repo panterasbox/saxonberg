@@ -8,7 +8,7 @@
  * line of TypeScript. That is the falsifiable test the whole trade is
  * built on.
  *
- * The composition, outermost first:
+ * The composition (in the canonical mixin order, cms D18):
  *
  *  - **`PersistableMixin`** — the host rule (its `cleanupOnDestruct` must
  *    fire before the inner `Container` evacuates). ⚠ Over the PERMISSIVE
@@ -34,7 +34,11 @@ import { WarrenMemberMixin } from '@saxonberg/server/mud/lib/place/WarrenMember'
 import { WorkingMixin } from '../lib/Working';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 
-const MineRoomBase = PersistableMixin(WarrenMemberMixin(WorkingMixin(Location)));
+const MineRoomBase = PersistableMixin(
+  WorkingMixin(
+    WarrenMemberMixin(Location),
+  ),
+);
 
 export default class MineRoom extends MineRoomBase {
   static fieldMeta: FieldMeta = {};

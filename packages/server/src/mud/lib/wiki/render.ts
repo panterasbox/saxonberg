@@ -316,7 +316,7 @@ export interface StampResolveOptions extends StampOptions {
   resolveMention?: (word: string) => Promise<MentionLookup>;
   /**
    * The stamped tag one `{{kind:target}}` line places (`<law path provision>`,
-   * `<help verb>`, `<poll path>`), or null when the writer names nothing
+   * `<help id>`, `<poll path>`), or null when the writer names nothing
    * they may read there — the line then stays as typed.
    */
   resolveEmbed?: (kind: EmbedKind, target: string) => Promise<MmlNode | null>;

@@ -1,27 +1,51 @@
 /**
- * CmsController — `cms`, the content editor's front door.
+ * CmsController — `cms [<path>]`, the CMS's front door.
  *
- * ⭐⭐ **The verb opens a CARD and nothing else.** The editor's body is
- * a `client`-source card: the explorer, the tree and Monaco all speak
- * the `/api/cms/*` REST routes, which is where what a wizard may SEE
- * and WRITE is actually decided. A controller that tried to answer that
- * here would be a second authorization surface for one question.
+ * ⭐⭐ **The verb opens a CARD and nothing else.** The CMS's body is a
+ * `client`-source card: the explorer, the search and the reader all speak
+ * the `/api/cms/*` REST routes, which is where what a person may SEE and
+ * WRITE is actually decided. The controller asks `CmsApi.locate` whether
+ * the acting character may open it and where (cms D1, D3), and renders the
+ * answer: refused → the reason's row words it; one tree holds the path →
+ * the card opens on it, selected; several → on a search for it; no path →
+ * at its three roots.
  *
- * ⚠ The card is pinned by default and declares `noProse`. An editor
- * that aged out of a relevance window mid-edit would be a data-loss bug
- * wearing a lifetime rule; and a `terminal`-only `shell.result` must
- * not take Monaco away, which is what the declaration prevents.
+ * ⚠ The card is pinned by default and declares `noProse`. An editor that
+ * aged out of a relevance window mid-edit would be a data-loss bug wearing
+ * a lifetime rule; and a `terminal`-only `shell.result` must not take the
+ * editor away, which is what the declaration prevents.
  */
 
 import { CommandController } from '../../../../lib/command/CommandController';
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import { MessageApi } from '../../../../api/message';
 import { CardApi } from '../../../../api/card';
+import { CmsApi } from '../../../../api/cms';
 import { Mml } from '../../../../api/mml';
+import type { CardPayload } from '@saxonberg/types';
 
-export default class CmsController extends CommandController<CommandModel> {
-  execute(_model: CommandModel, context: CommandContext): void {
-    const opened = CardApi.open(context, 'cms');
+interface CmsModel extends CommandModel {
+  path?: string;
+}
+
+export default class CmsController extends CommandController<CmsModel> {
+  async execute(model: CmsModel, context: CommandContext): Promise<void> {
+    const path = typeof model.path === 'string' && model.path !== '' ? model.path : undefined;
+    const located = await CmsApi.locate(path);
+    if (!located.ok) return this.refuse(context, located);
+    const [only, ...more] = located.nodes;
+    // ⭐ The card's one key, whatever the path: it is a singleton, so a
+    // second `cms` touches the open one with its new target (or none).
+    const target: CardPayload | undefined =
+      only === undefined
+        ? undefined
+        : more.length === 0
+          ? { kind: 'cmsTarget', open: only }
+          : { kind: 'cmsTarget', search: path };
+    const opened = CardApi.open(context, 'cms', {
+      key: 'cms',
+      ...(target ? { payload: target } : {}),
+    });
     if (opened === null) {
       MessageApi.scene(context.commandGiver)
         .topic('shell.result')

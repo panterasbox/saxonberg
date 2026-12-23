@@ -1,6 +1,6 @@
 /**
  * WriteController — `edit` (the verb was `write` until the underwater
- * review; the class keeps its name, which the CMS and Studio gates cite):
+ * review; the class keeps its name):
  * author a content-tree template or source-tree
  * file.
  *
@@ -68,6 +68,7 @@ import { SourceTreeApi, SourceTreeSandboxError } from '../../../../api/source-tr
 import { TemplateApi } from '../../../../api/template';
 import { Template } from '../../../../lib/stuff/Template';
 import { AccessApi } from '../../../../api/access';
+import { Refusal } from '../../../../lib/errors';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import type { MqlOneResult } from '../../../../api/mql';
 import { TemplatePaths } from '../../../../lib/paths';
@@ -81,6 +82,8 @@ interface WriteModel extends CommandModel {
   source?: boolean;
   class?: string;
   extends?: string;
+  /** The version the composer READ (payload only, cms D7) — the write is refused if it moved. */
+  version?: string;
 }
 
 const DEFAULT_CONTENT_CLASS = TemplatePaths.idea;
@@ -146,11 +149,13 @@ export default class WriteController extends CommandController<WriteModel> {
           class: classPath,
           extends: parentPath,
           data: model.data,
-        });
+        }, model.version);
         if (!wrote.ok) {
           return this.fail(context, "you don't have permission to write there", 'access-denied');
         }
       } catch (err) {
+        // A token's bounds or a stale version: the refusal's row words it.
+        if (err instanceof Refusal) return this.refuse(context, err);
         return this.fail(context, (err as Error).message);
       }
       // ⭐⭐ Say what nobody will apply, at the moment the author wrote
@@ -203,7 +208,7 @@ export default class WriteController extends CommandController<WriteModel> {
       }
       throw err;
     }
-    await SourceTreeApi.write(abs, model.body);
+    await SourceTreeApi.write(abs, model.body, model.version);
     this.tell(context, `\nwrote ${SourceTreeApi.toDisplayPath(abs)}\n`);
     return;
   }

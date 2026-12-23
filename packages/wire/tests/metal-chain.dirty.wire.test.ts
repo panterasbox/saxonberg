@@ -163,13 +163,15 @@ suite('the chain — the fuel yard and the smelter are PLACES', () => {
    * answer than "I don't understand 'smelt'", and it is the
    * *afford statically, decline diegetically* rule doing its job.
    */
-  it('⭐⭐ `smelt` REACHES the fuel yard, and the clamp refuses it by what it is', async () => {
+  it('`smelt` is the furnace\'s: next door at the fuel yard nothing affords it (#289)', async () => {
+    // ⭐ A room next door lends only the verbs of someone you can address
+    // (216b0a7720): the furnace one room east is a thing, so the fuel yard
+    // has no `smelt` — it is typed at the furnace, in the smelter.
     const smelt = await f.cmd('smelt');
     expect(
-      smelt.notes.find((n) => n.kind === 'command-rejected'),
-      'the verb exists now — it used to be afforded by nothing anywhere'
-    ).toBeUndefined();
-    expect(await smelt.said()).toMatch(/clamp|air|tuy|draught/i);
+      smelt.notes.find((n) => n.kind === 'command-rejected' && (n as { reason?: string }).reason === 'unknown-verb'),
+      'a furnace next door lends no verb',
+    ).toBeDefined();
   }, 60_000);
 
   it('the smelter is one room east, and it is a real place', async () => {
@@ -179,5 +181,8 @@ suite('the chain — the fuel yard and the smelter are PLACES', () => {
     expect(String((here as { displayName?: string })?.displayName)).toMatch(
       /smelter|furnace|slag/i
     );
+    // …and at the furnace `smelt` is a verb: it reaches a controller.
+    const smelt = await f.cmd('smelt');
+    expect(smelt.notes.find((n) => n.kind === 'command-rejected'), 'the furnace affords smelt').toBeUndefined();
   }, 120_000);
 });

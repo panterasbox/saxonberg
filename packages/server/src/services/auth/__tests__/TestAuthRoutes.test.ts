@@ -45,8 +45,7 @@ function makeApp(
 
 /**
  * Stub that mints a deterministic user id without DB or runRoot. A
- * module mock (not a spy) so the re-import under `vi.resetModules`
- * below sees the same stub.
+ * module mock (not a spy), hoisted above every import of the routes.
  */
 vi.mock('../../../backend/TestHooks', () => ({
   TestHooks: {
@@ -113,11 +112,10 @@ describe('TestAuthRoutes', () => {
   });
 
   it('rejects with 403 when TEST_AUTH_TOKEN is set and the header is missing', async () => {
-    vi.resetModules();
+    // ⭐ The token is read at the request (#351): no module re-import, whose
+    // cold transform of the whole graph timed this test out on a loaded box.
     vi.stubEnv('TEST_AUTH_TOKEN', 'sekret');
-    // Re-import so the module captures the stubbed token.
-    const { TestAuthRoutes: Gated } = await import('../TestAuthRoutes');
-    const app = makeApp(Gated);
+    const app = makeApp();
 
     const denied = await request(app)
       .post('/auth/test-login')

@@ -43,10 +43,14 @@ import { BlessableMixin } from '@saxonberg/server/mud/lib/magic/Blessable';
 // because `Identifiable` lenses the tree — a detail key is a parser
 // token, so an unidentified item shows its CLASS's parts (`grip`, `seal`)
 // and never its own. See `Detailed.detailRoot`.
-const ScrollBase = CirculatingMixin(
-  BlessableMixin(
-    IdentifiableMixin(
-      ConsumableMixin(ArcaneMixin(MarkedMixin(Good))),
+const ScrollBase = MarkedMixin(
+  IdentifiableMixin(
+    ConsumableMixin(
+      CirculatingMixin(
+        BlessableMixin(
+          ArcaneMixin(Good),
+        ),
+      ),
     ),
   ),
 );

@@ -7,16 +7,18 @@
  *   GET  /api/cms/tree?backend=&path=   → CmsApi.listTree
  *   GET  /api/cms/read?backend=&path=[&form=yaml] → CmsApi.read
  *   GET  /api/cms/stat?backend=&path=   → CmsApi.stat
+ *   GET  /api/cms/search?q=             → CmsApi.search
  *   POST /api/cms/write                 → CmsApi.write   (CSRF-protected)
  *   GET  /api/cms/csrf                  → mint a double-submit token
  *
  * **No authz lives here.** The route validates payload shape, calls the
  * bridge (which resolves the session Avatar + plants the Root frame),
  * and maps the typed errors `CmsApi` throws onto HTTP status codes. All
- * gating is `CmsLogic`'s, mirrored verbatim from `WriteController` — the
- * REST layer adds no new authz surface.
+ * gating is `CmsLogic`'s, which asks each tree's own write gate — the one
+ * the shell's `edit` meets (`TemplateApi`'s for a row) — so the REST layer
+ * adds no new authz surface.
  *
- * The five data routes are `requireCaller` — a session OR a personal
+ * The six data routes are `requireCaller` — a session OR a personal
  * access token (the MCP build, D2); the CSRF mint is `requireAuth`
  * (session only). A session write additionally requires a CSRF
  * double-submit token: the client fetches `/api/cms/csrf` once, then
@@ -60,12 +62,26 @@ const STALE_REASON = 'token-stale-version';
 /**
  * Map a thrown error onto an HTTP status + uniform `CmsErrorBody`.
  *   - `Refusal`               → 403 `denied`, with its `reason` and its row's words
+ *   - `Refusal` `stale-version` → 409 (stale — with `reason` and the current `version`)
  *   - `CmsError`              → 403 (denied) / 404 (not-found) / 400 (invalid)
- *                               / 409 (stale — with `reason` and the current `version`)
  *   - `SourceTreeSandboxError` → 400 (sandbox escape)
  *   - anything else            → 500 (internal)
  */
 async function sendCmsError(res: Response, e: unknown): Promise<void> {
+  // ⭐ A stale write is refused by the store's own write funnel (cms D6),
+  // whichever door it came through; here it keeps the 409 it always had,
+  // with the words the refusal carries (the `stale-version` row's line,
+  // which `ContentVersion` words with no catalogue read).
+  if (e instanceof Refusal && e.reason === 'stale-version') {
+    const body: CmsErrorBody = {
+      error: 'stale',
+      reason: STALE_REASON,
+      version: typeof e.facts.version === 'string' ? e.facts.version : '',
+      message: e.message,
+    };
+    res.status(409).json(body);
+    return;
+  }
   if (e instanceof Refusal) {
     // ⭐ A refusal is worded by its row (the MCP build): a token's scope or
     // extent, a funnel's own — the caller reads the words, never a code.
@@ -78,16 +94,6 @@ async function sendCmsError(res: Response, e: unknown): Promise<void> {
     return;
   }
   if (e instanceof CmsError) {
-    if (e.code === 'stale') {
-      const body: CmsErrorBody = {
-        error: 'stale',
-        reason: STALE_REASON,
-        version: e.version ?? '',
-        message: e.message,
-      };
-      res.status(409).json(body);
-      return;
-    }
     const status =
       e.code === 'denied' ? 403 : e.code === 'not-found' ? 404 : 400;
     res.status(status).json({ error: e.code, message: e.message });
@@ -185,6 +191,20 @@ export class CmsRoutes {
       try {
         const out = await CmsSession.runAsSessionPlayer(req, 'cms.stat', () =>
           CmsApi.stat(backend, path)
+        );
+        res.json(out);
+      } catch (e) {
+        await sendCmsError(res, e);
+      }
+    });
+
+    // ⭐ The explorer's search box (cms D2): every readable path holding
+    // `q`, in all three trees — decided inside `CmsLogic.search` (D23).
+    app.get('/api/cms/search', requireCaller, async (req, res) => {
+      const query = typeof req.query.q === 'string' ? req.query.q : '';
+      try {
+        const out = await CmsSession.runAsSessionPlayer(req, 'cms.search', () =>
+          CmsApi.search(query)
         );
         res.json(out);
       } catch (e) {

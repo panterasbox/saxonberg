@@ -9,9 +9,11 @@ makes the change live without a restart.
 This is the **first build** of the CMS / authoring tools
 ([cms-slate.md](../slates/platform/cms-slate.md), Wave 1) — the "start with
 the code editor" front half, built against the backend that already exists
-(`SourceTreeApi`, `TemplateApi`, `HotReloadApi`, `AccessApi`). It is
-for **authors**: what each act may touch is decided per path by title,
-and only writing a code file asks for the wizard axis (the wizard-axis
+(`SourceTreeApi`, `TemplateApi`, `HotReloadApi`, `AccessApi`). ⭐ Since
+the alpha CMS build (2026-12, *§ Browsing*) it is **for every player** —
+every player is an author: the menu item **CMS** shows to everyone, and
+what each act may read or touch is decided per path by the server, by
+title; only writing a code file asks for the wizard axis (the wizard-axis
 cleanup, 2026-11-05; it shipped wizard-tier). The lease model, content editors, history, git, the
 LSP, and the law==code review gate are **deferred** — see *Deferral
 boundary* below. Since the MCP build every read carries a **version** and
@@ -89,9 +91,12 @@ synchronously via `StuffApi.singletonSync`):
 
 ```
 listTree(backend, path)                     → CmsTreeListing  // immediate children; a row's or a document's version (not a source file's, #342)
-read(backend, path, form?)                  → CmsReadResult   // a leaf's body + language + version
+read(backend, path, form?)                  → CmsReadResult   // a leaf's body + language + version + writable + card
 stat(backend, path)                         → CmsStatResult   // existence/kind probe + version
 write(backend, path, body, version, form?)  → CmsWriteResult  // compare, gate, go-live; the new version
+search(query)                               → CmsSearchResult // names and paths in all three trees, each pruned by its read rule
+locate(path?)                               → CmsLocated      // which trees hold a path the reader may read (`cms <path>`)
+readableRows(rows)  · readableClasses(cls)  → string[]        // the wiki's composers panel only (gated to WikiRegistry)
 ```
 
 **There is no `actor` parameter — by design (the anti-spoof property).**
@@ -104,28 +109,31 @@ gate's subject, because there is no argument to pass it through — exactly
 the provenance/standing rule (*derive from context, never trust the call
 argument*). A context with no derivable actor → `null` → every gate fails
 closed. **All cross-backend dispatch lives in `CmsLogic`**, never in the
-REST handlers — the write gates are module-private functions mirroring
-`WriteController._gateContentWrite` / `_gateSourceWrite` verbatim. Every
+REST handlers. ⭐ `CmsLogic` keeps no content write gate and no version
+compare of its own (cms W1): a content write goes through
+`TemplateApi.writeTemplate` (the shell's `edit -c` door, the content tree's
+one gate, asked dry first by `TemplateApi.mayWrite`), and each tree's write
+funnel compares the version. Every
 public `CmsLogic` method carries `@CallSecurity(FromModule('/api/cms#CmsApi'))`:
 anything that grabs the singleton and calls it other than through `CmsApi`
 gets `SecurityError`.
 
 The wire types (`Cms*`) live in `@saxonberg/types`. The one
 application-level error, **`CmsError`** (with a `code: 'denied' |
-'not-found' | 'invalid' | 'stale'`, and on `stale` the version now
-stored), is exported from `mud/api/cms.ts` itself — homed
+'not-found' | 'invalid'`), is exported from `mud/api/cms.ts` itself — homed
 with the surface that throws it, no separate `lib/cms/` module. Sandbox
 escapes stay the existing `SourceTreeSandboxError`.
 
 ## REST data API + the WS split
 
-Six routes, mounted by `CmsRoutes.setup(app)` in `Server.setupRoutes()`
+Seven routes, mounted by `CmsRoutes.setup(app)` in `Server.setupRoutes()`
 after the session/passport middleware and before the SPA catch-all:
 
 ```
 GET  /api/cms/tree?backend=&path=   → CmsApi.listTree
 GET  /api/cms/read?backend=&path=   → CmsApi.read
 GET  /api/cms/stat?backend=&path=   → CmsApi.stat
+GET  /api/cms/search?q=             → CmsApi.search
 POST /api/cms/write                 → CmsApi.write   (CSRF-protected)
 GET  /api/cms/csrf                  → mint a double-submit token
 GET  /api/cms/diagnostics           → DiagnosticApi.list  (diagnostics.md § Reader B)
@@ -138,7 +146,7 @@ bridge, and maps the thrown errors onto HTTP status via `sendCmsError`
 as `message`, `SourceTreeSandboxError` → 400, else 500). A write with no
 `version` is a 400, never a silent overwrite.
 
-The five data routes are **`AuthMiddleware.requireCaller`**: a session
+The six data routes are **`AuthMiddleware.requireCaller`**: a session
 cookie, or `Authorization: Bearer <secret>` (a personal access token). A
 bearer header that does not admit is a 401 and never falls through to the
 cookie; a GET asks the token's `read` scope at the door. `/api/cms/csrf`
@@ -215,10 +223,11 @@ is no author tier (content-packs wave 3; [access.md](./access.md)):
 | Template read / stat | **`canRead(actor, path)`** (module-private; the template backend only) — the actor's own `/home/<key>` subtree, **or** `AccessApi.canAtPath(actor, 'read', path)` (title over the covering extent — a held parcel, or the seat-held platform for the executive's head and staff), **or** a path whose covering zone's `protection` field is `anyone` (the wiki floor) |
 | Template list | the listing is **pruned** to the entries `canRead` admits — a child the actor cannot read is not shown, so a non-holder's tree is `/wiki` and their home, the founder's is `/obj`, `/cmd`, … |
 | Source write | `AccessApi.sourceWriteRefusal(actor, path)` — a code file (`.ts`, `.js`, …): `isWizard` **and** `can('write', resolveSourceFolderZone(path))`; anything else (a pack's content YAML): title only |
-| Content write | live Zone → `canMutateZone(zone)`; else `can('write', liveAtPath)` |
+| Content write | ⭐ the content tree's ONE gate, `TemplateLogic._mayWrite` (#350, cms W1): a row that IS one live Zone asks `canMutateZone`; every other row asks title over **its own path** (`canAtPath(…, 'write-template', path)`) — never a live instance's `can()`, which resolves title at the instance's zone root (cms /finalize) |
 
 Through an access token, **`AccessApi.agentRefusal(need, path)` runs first**
-in every op: a read needs the path inside the token's extent, a write also
+in every op, and the store's own read funnels ask it again with `read` (cms
+D8, [access-tokens.md](./access-tokens.md)): a read needs the path inside the token's extent, a write also
 needs the tree's write scope (`write:content` · `write:document` ·
 `write:source`). The gates above run after it, unchanged — a token only
 narrows.
@@ -227,11 +236,66 @@ A `null` (unattributable) context fails every gate closed. Denials surface
 as `CmsError('denied')` → HTTP 403 → an inline error in the editor, never a
 silent no-op.
 
-`/auth/status` carries a top-level **`isWizard`** boolean (read via
-`AccessApi.isWizard` for the session avatar) so the client can hide the
-CMS launcher for non-wizards. This is a **non-authoritative UX hint** —
-the REST gates remain the authority, and the `cms` verb itself carries no
-validator, so anyone may open the card.
+⭐ **`/home` names your own home and no other** (owner, cms /finalize) — in
+every tree, superseding for the CMS the documents' *every folder is named*:
+the `/home` listing keeps the reader's own home only, and the search drops
+every `/home/<other>/…` path from all three arms, even one the reader could
+read by another rule (a title, a public document). A character's home is
+not named to anybody else here.
+
+⭐ **A guest has no CMS** (cms D1): every door — `cms`, `GET /api/cms/*` —
+answers the `cms/needs-character` row, *"Browsing the game needs a
+character. Make one and it is yours to read."* (a guest is no actor, or an
+avatar whose `getIsGuest()`).
+
+`/auth/status` still carries a top-level **`isWizard`** boolean (read via
+`AccessApi.isWizard`); the Studio's warning banner reads it. It no longer
+hides the CMS launcher — the menu item shows to everyone (cms D1).
+
+## Browsing (the alpha CMS)
+
+The cms build (2026-12, `45f5dd2c01`…`f37ff9639b`) turned the editor into a
+**browser of the three trees** for every player. Each read is decided at the
+server's gated funnel before anything leaves it (ruling 14) — nothing is
+hidden after the fact in the client.
+
+- **Search** (`CmsApi.search`, cms D2) — **names and paths**, never text, in
+  all three trees side by side, case ignored, no minimum length. Each arm keeps
+  only what its tree's read rule admits and what a token's extent reaches: the
+  content arm asks the store by path infix (`Template.findByPathInfix`) and
+  then the content read rule through one memoized reader (`contentReader` —
+  the open floor, the reader's home, a mark, then title asked once per
+  covering parcel **and** folder); the source arm walks names only; the
+  documents arm is the store's own gated path match
+  (`DocumentApi.listMatching`, `mayRead` on each match, secret kinds never)
+  plus the wiki's listing. Measured inside D2's 300 ms for ordinary queries
+  (lambret 106–120 ms); a one-letter query takes seconds. The client sends
+  250 ms after typing stops or on Enter; results sit above the tree, a tree
+  with no match prints `(none)`, a click reveals the node.
+- **`cms [<path>]`** — `CmsApi.locate` answers which trees hold the path
+  *readably* (denied folds into absent, so it never confirms a private
+  path); one tree opens the card there (a `cmsTarget` payload on the
+  client-source card — `CardRegistry.resolveInto` carries it on open and on
+  touch, and deletes it when absent); several open it on a search; none is
+  the `cms/nothing-at` row (*"Nothing at /nowhere in content, source or
+  documents."*).
+- **`writable` and `card` on a read** — `writable` asks each tree's write
+  gate dry (the token's write scope first), so the header's **read only**
+  chip says what a save would say. `card` is `CardApi.openerFor(kind, path,
+  fields)`: which card opens a document kind is said by **the card**
+  (`opensKinds` on its catalogue row — `wiki` for a page and a law,
+  `illustration` for an illustration, whose command takes the document's
+  `depicts`), never by the kind row; the header shows **Open as card**,
+  which sends that command. ⚠ A pack's document kind cannot name a card —
+  cards are kernel code (api-normalization-slate Part 8).
+- **The listing** names the ancestors of a nested parcel the reader holds
+  (cms D5: `leadsToHeld` — names only; a read still asks the rule).
+- **The wiki's composers panel** asks two gated reads here
+  (`readableRows`, `readableClasses`, callable from `WikiRegistry` only):
+  a listed row passes the content read rule for the reader, and a class
+  whose source lies under a character's home is named to that character
+  alone; nobody acting (the public page) gets the open floor only. The
+  count stays total — a count names nobody ([wiki.md](./wiki.md)).
 
 ## Versions
 
@@ -247,20 +311,32 @@ is stored. `new` (`CMS_ABSENT_VERSION`) is the version of a path with
 nothing there.
 
 `write` runs the read gate first (a stale refusal never shows a version to
-someone who cannot read), then compares and writes inside one serial section
-per `backend:path` on `CmsLogic`, so two writers naming one version cannot
-both land. A write by any other door between the read and the write
-(`TemplateApi.saveTemplate`, `DocumentApi.save`, a file written on disk)
-moves the fingerprint, so it is caught too. A stale write throws
-`CmsError('stale')` with the current version → 409, worded *"Not saved:
-changed since you read it (now version 9c41d07e). Read it again."* — the
-same line for the editor, a token, and the MCP.
+someone who cannot read), then hands the version to the tree's own write
+funnel. ⭐ **The compare lives in the store, not the CMS** (cms D6):
+`TemplateLogic`, `DocumentLogic` and `SourceTreeLogic` each take an optional
+`expected` version and run *read current → compare → write* inside one
+`SerialQueue` section keyed by the path — a module-scope queue, so a re-found
+logic singleton keeps it (#340) and the file reads as restart to a live
+apply. Two writers naming one version cannot both land, **whichever door
+each came through** (the CMS, the MCP, `edit` with its payload `version`, a
+script save). A write by a door that names none waits its turn and lands
+(cms D7: `cp`, `mv`, `mkdir`, a blind `edit`), and moves the fingerprint, so a
+versioned writer after it is caught; `mv` and `cp` hold both ends in sorted
+order. The Studio's create names `new`. The version is the stored thing's own
+(`Template.getVersion`, `StoredDocument.getVersion`, a `ContentVersion` over
+a file's bytes). A stale write is refused `stale-version` (the reason row
+`reasons/cms/stale-version.yaml`) with the current version → 409, worded
+*"Not saved: changed since you read it (now version 9c41d07e). Read it
+again."* — the same line for the editor, a token, the MCP and `edit`.
 
-The editor keeps the read's version, sends it, adopts the result's, and shows
-the stale refusal inline. It has no reload button: reopen the file.
+⭐ **A planned stop drains the queues** (cms P32): `AppBootstrap.shutdown`
+awaits `TemplateApi`/`DocumentApi`/`SourceTreeApi.settleWrites` (gated to
+the null-target system root) just before the stop row, so a write already
+in its section lands before the process exits.
 
-⚠ Only `CmsApi.write` is versioned. The Studio's saves and the in-game
-`write`, `cp` and `edit` stay last-write-wins.
+The editor keeps the read's version, sends it, adopts the result's (the
+funnel's answer, never a second read), and shows the stale refusal inline.
+It has no reload button: reopen the file.
 
 ### The YAML row form
 
@@ -302,12 +378,18 @@ path*:
 
 The CMS opens as the `cms` card in the `build` cockpit mode (see *§ The
 CMS is a CARD*; the `?surface=cms` full-screen tab is gone). The account
-menu's launcher (visible only when `auth.isWizard`) sends `cockpit mode
-build` over the game socket — command-bus primacy, not a takeover tab.
+menu's **CMS** item (every signed-in player — cms D1; a guest's opens to the
+needs-character line) sends `cockpit mode build` over the game socket —
+command-bus primacy, not a takeover tab. ⭐ The card opens **two columns
+wide** (its catalogue row declares `span: 2`; [card-surface.md](./card-surface.md)),
+and the editor's header wraps so the path and the **read only** chip read
+whole.
 
-- **Explorer** (`CmsExplorer` + `CmsTreeNode`) — three fixed roots; folders
-  lazy-expand via `listTree` (children cached per node); leaves open via
-  `read`. Themed via `tokens`.
+- **Explorer** (`CmsExplorer` + `CmsTreeNode`) — the search box (*"Search
+  names and paths…"*) on top of three fixed roots; folders lazy-expand via
+  `listTree` (children cached per node); leaves open via `read`; nothing
+  open reads *"Select a leaf in the explorer to read it."* Themed via
+  `tokens`.
 - **Editor** (`CmsEditor` + `MonacoLazy` → `MonacoInner`) — Monaco wrapped
   in `React.lazy` + `Suspense`, so it code-splits into its own Vite chunk
   loaded **only when the editor first mounts** (the main bundle is
@@ -350,11 +432,14 @@ What this build does **not** do, and where it lands:
   snapshot-and-push from the box's own working tree, never
   clone→edit→push (the source-agnostic review model remains the VCS
   spine).
-- **Anon read-only** → deferred, and now harder than a flag flip: reads are
-  author-gated on the context-derived actor, so an anon reader has no actor
-  → denied. A future anon-browse would need an explicit unauthenticated
-  read path (its own gate decision), **scoped to the content tree only**,
-  never the source FS — not just dropping `requireAuth`.
+- **Anon read-only** → the CMS stays closed to anyone without a character
+  (*§ Gating*). The one anonymous read that shipped is the wiki's **public
+  page** (`/wiki/<ns>/<page>`, level 0; [wiki.md](./wiki.md)) — its own
+  gate decision, never the CMS's trees.
+- **Full-text search**, whether the four searches (CMS, `wiki search`,
+  `help`, MQL) are one, **versions as history** (the op-log), a reload action
+  on a stale save and the editor's YAML form → the
+  [cms-slate](../slates/platform/cms-slate.md).
 - **Cross-tab live-state sync** (SharedWorker / BroadcastChannel) → later.
 
 **Forward constraint (decision A):** the eventual review/versioning model is
@@ -381,6 +466,16 @@ not entangle the review model with a specific store.
   reads by `AccessApi.mayRead`; `canRead` (which admitted the executive's
   staff to every home through the `/home` extent's title) now serves only
   the template backend.
+- **The alpha CMS** (`8164a604a7`…`f37ff9639b`, 2026-12-21/22) — every
+  player browses; search, `cms <path>`, `writable`/`card` on a read; the
+  version compare moved out of `CmsLogic` into each store's write funnel
+  (W1: two doors naming one version cannot both land); the content tree's
+  one write gate is `TemplateLogic._mayWrite` — a non-Zone row asks title
+  over **its own path** (`canAtPath(…, 'write-template', path)`), never one
+  live instance's `can()`, which resolved title at the instance's zone root
+  (a sub-parcel holder was refused their own row; /finalize `6141742946`);
+  `/home` names only your own. Search shipped at 0.3–57 s and was brought
+  inside D2 by the memoized reader and the store's path match (W2b).
 
 ## "Test in holodeck"
 

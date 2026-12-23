@@ -14,7 +14,9 @@ import {
   beforeAll,
   beforeEach,
   afterEach,
+  vi,
 } from 'vitest';
+import { BiomeApi } from '../../../api/biome';
 import { Character } from '../../character/Character';
 import Place from '../../stuff/Place';
 import BodyPlan from '../../../platform/idea/species/BodyPlan';
@@ -133,5 +135,26 @@ describe('RespirationMixin — the smoke contaminant fold', () => {
     r.setAtmosphere('smoke');
     await new Promise((res) => setTimeout(res, 0)); // the fire-and-forget breath lands
     expect(coBurden(body)).toBe(before);
+  });
+
+  it('⭐ #357: asks that pile up while one runs are ONE more run — dosed for every breath they stand for', async () => {
+    const body = makeBody();
+    ContainmentApi.move(body, room('smoke'));
+    await new Promise((res) => setTimeout(res, 0)); // the move's breath lands
+    const before = coBurden(body);
+    await body.reassess();
+    const perBreath = coBurden(body) - before;
+    expect(perBreath).toBeGreaterThan(0);
+    const reads = vi.spyOn(BiomeApi, 'contaminantOf');
+    try {
+      // A jump replays a day of breath beats with nothing awaited between
+      // them: every ask is made before the first can run.
+      const asks = Array.from({ length: 50 }, () => body.reassess());
+      await Promise.all(asks);
+      expect(reads.mock.calls.length).toBeLessThanOrEqual(2);
+      expect(coBurden(body) - before - perBreath).toBeCloseTo(50 * perBreath, 6);
+    } finally {
+      reads.mockRestore();
+    }
   });
 });

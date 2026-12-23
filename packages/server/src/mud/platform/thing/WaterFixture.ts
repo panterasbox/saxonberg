@@ -151,7 +151,13 @@ const FOULED_WATER_PATH = '/stuff/idea/material/bulk/fouled-water';
 // ⭐ A piped outlet has a VALVE (the browser walk: the public health
 // officer had no way to take a fouled standpipe out of service). `switch
 // standpipe off` shuts it; it reads `off` in the shipped vocabulary.
-const WaterFixtureBase = WaterDrawableMixin(SwitchableMixin(ThermalMixin(BulkableMixin(Thing))));
+const WaterFixtureBase = WaterDrawableMixin(
+  ThermalMixin(
+    SwitchableMixin(
+      BulkableMixin(Thing),
+    ),
+  ),
+);
 
 export default class WaterFixture
   extends WaterFixtureBase

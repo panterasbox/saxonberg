@@ -37,12 +37,18 @@ import { DurableMixin } from '@saxonberg/server/mud/lib/material/Durable';
 // D1, D12): a ring is a worn metal article with a condition — silver
 // tarnishes, and a ring row can be authored so. (The wand is untouched:
 // what decay means for a stored charge is magic-items-slate's question.)
-const RingBase = CirculatingMixin(
-  WearableMixin(
-    SlottableMixin(
-      BlessableMixin(
-        IdentifiableMixin(
-          ChargedMixin(ReservedMixin(ArcaneMixin(DurableMixin(Good)))),
+const RingBase = WearableMixin(
+  SlottableMixin(
+    ReservedMixin(
+      IdentifiableMixin(
+        DurableMixin(
+          CirculatingMixin(
+            ChargedMixin(
+              BlessableMixin(
+                ArcaneMixin(Good),
+              ),
+            ),
+          ),
         ),
       ),
     ),

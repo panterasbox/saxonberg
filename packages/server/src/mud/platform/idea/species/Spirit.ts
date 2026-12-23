@@ -14,6 +14,10 @@ import { SentienceMixin } from "../../../lib/species/Sentience";
 import { MindMixin } from "../../../lib/species/Mind";
 import { SensesMixin } from "../../../lib/species/Senses";
 
-export default class Spirit extends PersonhoodMixin(
-  SentienceMixin(MindMixin(SensesMixin(Species))),
+export default class Spirit extends SentienceMixin(
+  SensesMixin(
+    PersonhoodMixin(
+      MindMixin(Species),
+    ),
+  ),
 ) {}

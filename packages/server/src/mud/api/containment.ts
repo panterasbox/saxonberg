@@ -487,7 +487,8 @@ export class ContainmentApi {
    * something in. The reference is EITHER a Warren — land in its lazily
    * created (and migration-tracked) host via `getHost()` — or an ordinary
    * location: a singleton room is reused, a non-singleton is cloned fresh
-   * (`StuffApi.singletonOrClone`).
+   * (`StuffApi.singletonOrClone`). A room an elastic warren mints (the
+   * lounge), named by its row, is the warren's: it lands in the host (#325).
    *
    * Returns the resolved container plus the Warren when the ref named one,
    * so a caller that must follow host migration — a self-seating fixture —

@@ -32,6 +32,10 @@ import type { VetoResult } from '../../lib/errors';
 //  - `Sealable` — a tarpaulin drawn over the load closes its top (D24/D27:
 //    a shut, opaque holder hides what is in it). It starts OPEN and closes
 //    only under a cover lying in it (`Haulable.coverFor`).
+// mixin-order: diverges -- a subclass cannot reorder its base: Vessel already
+// composes Container, so this stack's Slotted outside Container
+// (captureSlice, cleanupOnDestruct) stands until the base takes the mixin
+// itself.
 const CartBase = HaulableMixin(
   PosturedMixin(SlottedMixin(SealableMixin(Vessel))),
 );

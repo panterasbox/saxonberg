@@ -47,11 +47,19 @@ function seatDial(key: string, fallback: number): number {
 // ⭐ Soilable OUTERMOST (cleanliness D16): every seat and bed may be
 // filthy, and a filthy bed rests you worse — a factor that sits OUTSIDE
 // whatever structural factor the chain below it applies.
-// ⭐ Placing innermost, as Duncan Hall's `Bed` composed it: a surface under
-// the slots, so a body's slot and a cup's surface never share an override.
+// ⭐ Placing under the slots, as Duncan Hall's `Bed` composed it: a body's
+// slot and a cup's surface never share an override.
 const FurnitureBase = SoilableMixin(
-  AssembledMixin(
-    CraftedMixin(DurableMixin(PosturedMixin(SlottedMixin(PlacingMixin(Good))))),
+  PosturedMixin(
+    AssembledMixin(
+      DurableMixin(
+        SlottedMixin(
+          PlacingMixin(
+            CraftedMixin(Good),
+          ),
+        ),
+      ),
+    ),
   ),
 );
 

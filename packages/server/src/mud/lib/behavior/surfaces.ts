@@ -83,9 +83,7 @@ export const brain = class Surfaces {
     if (!up && MixinApi.isWaterPlace(room)) await room.ensureColumnExits();
     const exit = room.getExit(up ? 'up' : 'down') as Exit | undefined;
     if (!exit) return;
-    await LocomotionApi.preloadActorAnatomy(host);
-    const mode = await LocomotionApi.loadMode('swim');
-    const guard = await host.traverse(exit, mode.getName());
+    const guard = await LocomotionApi.go(host, exit, 'swim');
     if (guard.ok && up && whereIn(host) === 'surface') ctx.state.upAtS = nowS();
   }
 } satisfies BrainStatics;

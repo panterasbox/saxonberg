@@ -23,6 +23,7 @@ import { cart } from '../../../lib/slot/__tests__/haulage-fixtures';
 import { makeStuff, stampTemplatePathForTest } from '../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { standMaterials, TEST_TISSUES } from '../../../lib/material/__tests__/materials';
+import { LocomotionApi } from '../../../api/locomotion';
 
 function seedAsleepRow(): void {
   if (StuffApi.findByTemplatePath(TemplatePaths.dormancyAsleep)) return;
@@ -68,7 +69,7 @@ describe('a dozing draft animal, driven on', () => {
     expect(horse.fallAsleep().ok).toBe(true);
     expect(horse.getConsciousness()).toBe('asleep');
 
-    const crossed = await horse.traverse(north, 'walk');
+    const crossed = await LocomotionApi.go(horse, north, 'walk');
 
     expect(horse.getConsciousness()).toBe('conscious');
     expect(crossed.ok).toBe(true);

@@ -580,6 +580,8 @@ function assertRecordOfNonNeg(value: Record<string, number>, what: string): void
   }
 }
 
+// mixin-order: outside VitalsMixin -- firstAidFor, giveFirstAid: this layer wraps the inner one's
+// mixin-order: outside ReservedMixin -- getReserve, getReserves: this layer's answer stands over the inner one's
 export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>(Base: TBase) {
   return class MetabolicMixin extends Base implements Metabolic {
     static _mixinName = "MetabolicMixin";

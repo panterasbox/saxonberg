@@ -49,7 +49,15 @@ const FACE_M2 = 1e-4;
  */
 const STRIKING = ['trade/smithing/cmd/crafting/hammer.yaml', 'platform/cmd/crafting/impress.yaml'];
 
-export default class Die extends StrikingDieMixin(MarkedMixin(ToolMixin(DurableMixin(CraftedMixin(Good))))) {
+export default class Die extends ToolMixin(
+  StrikingDieMixin(
+    MarkedMixin(
+      DurableMixin(
+        CraftedMixin(Good),
+      ),
+    ),
+  ),
+) {
   static commandContributions: CommandContributions = {
     environment: STRIKING,
     peers: STRIKING,

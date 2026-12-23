@@ -24,7 +24,7 @@ block, never this file. Back to [all slates](../README.md).
 | [wire-suite-growth](./wire-suite-growth-slate.md) | tail | UNBUILT | boot groups · the compressed-clock group (farming's arc as its first customer) · farming's yard legs (the one-actor problem) · metal-chain's provisioning leg … |
 | [world-slots](./world-slots-slate.md) | wave | UNBUILT | the admission rule · what a waiting boot does · the holder record and `tools/box` · which consumers join … |
 
-## Partial — substrate shipped, the remainder below (40)
+## Partial — substrate shipped, the remainder below (41)
 
 | slate | size | status | left |
 |---|---|---|---|
@@ -45,6 +45,7 @@ block, never this file. Back to [all slates](../README.md).
 | [labor-code-sweep](./labor-code-sweep-slate.md) | tail | MOSTLY | the docs' backticked identifiers in the slates and the glossary · ⚠ the owner's 2026-12-06 ruling that the standing verb's *Make* becomes its labor word — open against the one-standing chamber words (`make`, ruling 15), for the owner |
 | [legibility](./legibility-slate.md) | build | PARTLY | Part C — contents **grouping** beside `looseContents`, consumed by the same three call sites, and the card's dead `+N more` · Part D — cut `sense`, point arrival at `look`, untagged prose becomes vision-channel prose |
 | [material-decomposition](./material-decomposition-slate.md) | build | AT | (the decomposition shipped in !555) § 7, the next Idea-tree pass: species split into person, kept and aquatic; maturation split by mechanism; the dead fields removed (condition `contagion`, discipline `conferrals`, sentinel `lifespanMin`) · § 8, the data-gap burn-down per trade (`lint:material-kinds --gaps`) |
+| [mixin-order](./mixin-order-slate.md) | ? | PARTIAL | name the 19 repeated stacks as bases · ⭐ **one order for description lines** (an owner product question) · `CreatureBase`, held. |
 | [money-integrity](./money-integrity-slate.md) | build | PARTIAL | ⭐ the **write-off doctrine** (2026-09-24 — ground coin is ephemeral BY DESIGN; the boot `fullReconcile` + the typed shrinkage drain, write-offs automatic / write-UPS never, fail-closed, the two-tier attributed-vs-residual posting, the single `Coin.onDestruct` chokepoint, shrinkage in the reset keep set) · pass 1 the census over surfaces A–E (create · mutate · persist/restore … |
 | [mql-predicate-parity](./mql-predicate-parity-slate.md) | tail | PARTIAL | the `placement.<member>` filter atom (*what is on the back-bar*, as a query) · the fuel-arg candidate preference from the fire build (the clamp bound over the baskets of charcoal — below) |
 | [object-taxonomy](./object-taxonomy-slate.md) | tail | PARTIAL | the census's ratchet — flag as genuinely distinct only the same-signature sets carrying a member-name conflict (§ 2) · blueprint-as-`gen:`-output (§ 4) · the non-wizard composition mint + its namespace lint (§ 5) · the categorical-validator classification + affordance suppression (§ 7) … |
@@ -75,11 +76,10 @@ block, never this file. Back to [all slates](../README.md).
 |---|---|---|---|
 | [hydration-framework](./hydration-framework-slate.md) | tail | SHIPPED | nothing of this slate's own; its one live tail — the never-fault predicate on `check-on-create.ts` — was rehomed to eager-residency-slate § 2. |
 
-## ⚠ No readable status block — fix the block (4)
+## ⚠ No readable status block — fix the block (3)
 
 | slate | size | status | left |
 |---|---|---|---|
 | [kernel-to-pack-sweep](./kernel-to-pack-sweep-slate.md) | build | ? | — |
 | [lint-ratchets](./lint-ratchets-slate.md) | ? | ? | — |
-| [mixin-order](./mixin-order-slate.md) | ? | ? | — |
 | [topic-tree](./topic-tree-slate.md) | ? | ? | — |

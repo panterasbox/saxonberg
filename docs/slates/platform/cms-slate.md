@@ -1,20 +1,27 @@
 # CMS / content-authoring-tools slate (working doc)
 
+> **Maturity:** alpha built · 2026-12-22 (the alpha CMS — browse, search, `cms <path>`, read only, Open as card — shipped; editing beyond the text editor is beta)
 > **Status: PARTIAL** — the code editor, the REST surface + attribution
-> bridge, git, diagnostics and the Studio (the generic schema-driven form +
-> the blueprint catalogue) shipped, and the CMS became CARDS in the play
-> client's one feed → [cms.md](../../subsystems/cms.md),
-> [studio.md](../../subsystems/studio.md),
+> bridge, git, diagnostics, the Studio (the generic schema-driven form +
+> the blueprint catalogue), the CMS as CARDS, and **the alpha CMS build**
+> (every player browses the three trees; search over names and paths;
+> `cms [<path>]`; versions compared in each store's write funnel; the
+> **read only** chip and **Open as card**) shipped →
+> [cms.md](../../subsystems/cms.md), [studio.md](../../subsystems/studio.md),
 > [git-workflow.md](../../subsystems/git-workflow.md),
 > [diagnostics.md](../../subsystems/diagnostics.md)
-> **Left:** `domain_history` op-log versioning · the draft/changeset
-> overlay + atomic publish · the law==code review gate (the forums `mature`
-> consumer) · the per-type content editors (room · zone) + the zone map ·
-> engine-typed IntelliSense/LSP + the external-editor path (the LSP is
+> **Left (beta editing and after):** **full-text search**, and whether the
+> four searches (the CMS's, `wiki search`, `help search`, MQL) are one ·
+> **versions as history** — the `domain_history` op-log · a reload action
+> on a stale save · the editor's YAML form (the REST and MCP have it; the
+> editor writes JSON `data`) · the draft/changeset overlay + atomic publish
+> · the law==code review gate (the forums `mature` consumer) · the per-type
+> content editors (room · zone) + the zone map · engine-typed
+> IntelliSense/LSP + the external-editor path (the LSP is
 > authoring-intelligence's; the VS Code extension is contested by
 > cms-connectors) · external template authoring (Q3) · inline preview (Q6)
-> · anon read-only · the CMS-live delta channel (`cms-delta`) · the
-> cost-to-create seam (game-phase)
+> · the CMS-live delta channel (`cms-delta`) · the cost-to-create seam
+> (game-phase)
 > **Size:** a build
 > ⭐ **Alpha scope (the owner, 2026-12-13):** browse the trees, the text editor, and the image card and set
 > ([image-provenance-slate](./image-provenance-slate.md) § 12). The per-type editors, object creators and wizards are **beta**.
@@ -478,3 +485,15 @@ This slate boils down to:
 
 The per-type content editors, the LSP depth, host isolation (untrusted
 code), and inline preview wait for their own work.
+
+## The alpha CMS build — shipped (2026-12-22)
+
+Its rulings (every player browses; search over names and paths; of the
+wiki tail only the public page; all seven API-docs pieces; a leaf opens as
+stored, with Open as card; `cms [<path>]`; the trees keep their names) and
+its reuse ledger are built → [cms.md § Browsing](../../subsystems/cms.md),
+[wiki.md](../../subsystems/wiki.md), [help.md](../../subsystems/help.md),
+[mixins.md § One canonical order](../../subsystems/mixins.md). What it
+left is the **Left** line above. The page-card and source embeds, flagging
+and progress-gated reveals stay on [wiki-slate](./wiki-slate.md); the
+stream's [studio-slate](./studio-slate.md) was never this build.

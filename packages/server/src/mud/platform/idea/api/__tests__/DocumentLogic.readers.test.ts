@@ -26,6 +26,7 @@ import { Refusal } from '../../../../lib/errors';
 import { findDocuments } from '../../../../lib/document/__tests__/document-query';
 import LsController from '../../cmd/shell/LsController';
 import { CmsApi } from '../../../../api/cms';
+import { WikiApi } from '../../../../api/wiki';
 
 type Doc = Record<string, unknown> & { _id?: string };
 let docs: Doc[];
@@ -219,19 +220,32 @@ describe('the CMS document backend agrees with the shell', () => {
     }, { acting: { boundary: 'test' } }) as Promise<T>;
   }
 
-  it('reads what cat reads, refuses what cat refuses, and names the folders ls names', async () => {
+  it('reads what cat reads, refuses what cat refuses, and names the folders ls names — /home but the reader\'s own', async () => {
     const own = await viaCms(ana, () => CmsApi.read('document', '/home/ana/scripts/greet'));
     expect(own.body).toBe('say hi');
     await expect(viaCms(ben, () => CmsApi.read('document', '/home/ana/scripts/greet'))).rejects.toThrow(
       /do not hold \/home\/ana\/scripts\/greet, and it is not public/,
     );
     await expect(viaCms(ben, () => CmsApi.listTree('document', '/home/ana'))).rejects.toThrow(/not public/);
+    // ⭐ The CMS names the reader's OWN home under /home and no other
+    // (owner, cms /finalize) — where `ls` still names every folder.
     const home = await viaCms(ben, () => CmsApi.listTree('document', '/home'));
-    expect(home.entries.map((e) => [e.path, e.kind])).toEqual([
-      ['/home/ana', 'folder'],
-      ['/home/ben', 'folder'],
-    ]);
-    expect(home.entries.map((e) => e.path)).toEqual(await as(ben, () => DocumentApi.foldersUnder('/home')));
+    expect(home.entries.map((e) => [e.path, e.kind])).toEqual([['/home/ben', 'folder']]);
+    expect(await as(ben, () => DocumentApi.foldersUnder('/home'))).toEqual(['/home/ana', '/home/ben']);
     expect((await viaCms(ben, () => CmsApi.read('document', '/studio/guide/new-here'))).body).toBe('look');
+  });
+
+  it('search matches in the store, case ignored, and answers only what the reader may read (W2b)', async () => {
+    vi.spyOn(WikiApi, 'listingAt').mockResolvedValue(null);
+    const listed = vi.spyOn(DocumentApi, 'list');
+    expect((await viaCms(ben, () => CmsApi.search('ARRIVAL'))).document).toEqual(['/home/ben/papers/arrival-note']);
+    expect((await viaCms(ana, () => CmsApi.search('arrival'))).document).toEqual(['/home/ana/papers/arrival-note']);
+    expect((await viaCms(ben, () => CmsApi.search('new-here'))).document).toEqual(['/studio/guide/new-here']);
+    // The search never lists the whole store to filter it.
+    expect(listed).not.toHaveBeenCalled();
+  });
+
+  it('the path match admits the CMS search alone', () => {
+    expect(() => as(ben, () => DocumentApi.listMatching('/', 'arrival'))).toThrow(/CmsLogic#CmsLogic\) denied/);
   });
 });

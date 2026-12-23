@@ -24,7 +24,7 @@ import type { FieldMeta } from '../../lib/mixin';
 // because `clone()` throws after the first.
 // {@link SphericalLocale} is the opt-in.
 const SphericalLocationBase =
-  ExitableMixin(SphericalCoordinatesMixin(Place));
+  SphericalCoordinatesMixin(ExitableMixin(Place));
 
 export default class SphericalLocation extends SphericalLocationBase {
   /**

@@ -6,8 +6,9 @@
  * picture in its declared shape, never cropped.
  */
 
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { clearTooltipCaches } from "../../../services/tooltipSource";
 import { useStore } from "../../../store/index";
 import { InspectionBody } from "../InspectionBody";
 import { BACKBAR, CORPSE, PINT } from "./fixtures/inspection";
@@ -233,4 +234,38 @@ describe("⭐ the species chip (species D18, G14)", () => {
     expect(screen.getByTestId("illustration-plate")).toBeTruthy();
     expect(screen.queryByTestId("species-chip")).toBeNull();
   });
+
+  it("⭐ the interface's popover chip reads **About <Mixin>** and opens its wiki page (cms D13)", async () => {
+    clearTooltipCaches();
+    const fetched: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        fetched.push(url);
+        return {
+          ok: true,
+          json: async () => ({
+            topic: { id: "mixin.Bulkable", kind: "mixin", title: "Bulkable", summary: "Holds matter.", relations: [] },
+            wikiPage: "bulkable",
+          }),
+        };
+      }),
+    );
+    const sent: string[] = [];
+    render(<InspectionBody card={PINT} onSendCommand={(t) => sent.push(t)} />);
+    const stripe = screen.getAllByTestId("segment-stripe").find((s) => s.getAttribute("data-source") === "Bulkable")!;
+    fireEvent.click(stripe);
+    const chip = await screen.findByTestId("source-about");
+    expect(chip.textContent).toBe("About Bulkable");
+    // The ref rode the summary's own fetch — by id, no new route.
+    expect(fetched.some((u) => u.includes("/api/help/topic?id=mixin.Bulkable"))).toBe(true);
+    fireEvent.click(chip);
+    expect(sent).toEqual(["wiki bulkable"]);
+    expect(screen.queryByText("help mixin.Bulkable")).toBeNull();
+  });
 });
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+

@@ -229,6 +229,20 @@ export class PersistApi {
   }
 
   /**
+   * ⭐ The fingerprint of a stored thing's preimage — the first `digits`
+   * hex digits of its sha256 (cms D6: a `ContentVersion`). Unkeyed, so it
+   * is no oracle: it names a stored thing's state, never who wrote it, and
+   * anyone who may read the thing could compute it. Here because `crypto`
+   * is outside `src/mud/` and only the Api tier may import it — the
+   * `sealString` precedent: a fingerprint of what is stored is this
+   * subsystem's face.
+   */
+  @CallSecurity(SecurityPolicies.Not(SecurityPolicies.FromModule('/platform/idea/EvalScript')))
+  static fingerprint(preimage: string, digits: number): string {
+    return crypto.createHash('sha256').update(preimage).digest('hex').slice(0, digits);
+  }
+
+  /**
    * Encrypt a string for storage — AES-256-GCM under `TOKEN_ENC_KEY`,
    * with a fresh random IV per call. Plaintext lives only in memory;
    * Mongo only ever sees the {@link EncryptedEnvelope}.
@@ -380,8 +394,9 @@ export class PersistApi {
 
   /**
    * Delete every document in `collection` matching `filter`; returns the
-   * delete count. Bulk maintenance — skips per-id around-delete hooks
-   * (see `PersistenceManager.deleteMany`).
+   * delete count. Bulk maintenance — ⚠ refused on a collection with an
+   * around-delete hook (`BatchOnHookedCollectionError`), before anything
+   * is sent (see `PersistenceManager.deleteMany`).
    */
   static async deleteMany(
     collection: string,

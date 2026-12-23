@@ -1149,6 +1149,9 @@ export function CardBody(props: CardBodyProps): React.ReactElement {
    * own transport. One dispatch, in one place — a `kind` check inside
    * every body would be a default that silently renders the wrong one.
    */
+  // ⭐ A client card's payload is only where it opens (`cmsTarget`), never a
+  // body — the client body reads it.
+  if (CLIENT_BODIES[card.cardId]) return <ClientBody card={card} />;
   if (card.payload) return <PayloadBody {...props} />;
   if (card.promptId) return <PromptCardBody card={card} />;
   // ⭐ Settings are a card (client-surface D10): the editor that was a
@@ -1181,7 +1184,6 @@ export function CardBody(props: CardBodyProps): React.ReactElement {
       />
     );
   }
-  if (CLIENT_BODIES[card.cardId]) return <ClientBody card={card} />;
   return <MqlBody {...props} />;
 }
 
@@ -1207,7 +1209,7 @@ function NavigatorCardBody(props: {
  * ⚠ A map rather than a switch inside the body, so `CardBody`'s
  * dispatch can ask *is this a client card* without knowing which one.
  */
-const CLIENT_BODIES: Partial<Record<CardId, React.ComponentType>> = {
+const CLIENT_BODIES: Partial<Record<CardId, React.ComponentType<{ card: CardState }>>> = {
   cms: CmsEditorBody,
   git: CmsGitPanel,
   studio: StudioComposerBody,
@@ -1226,7 +1228,7 @@ function ClientBody({ card }: { card: CardState }): React.ReactElement {
   }, [cmsInit]);
   return (
     <ClientSurface data-testid={`client-body-${card.cardId}`}>
-      <Body />
+      <Body card={card} />
     </ClientSurface>
   );
 }
@@ -1257,8 +1259,17 @@ const EditorSplit = styled.div`
   min-height: 0;
 `;
 
-/** The content editor: the tree beside Monaco. */
-function CmsEditorBody(): React.ReactElement {
+/**
+ * The CMS: the tree beside the reader. ⭐ Where the card was opened
+ * (`cms <path>` — a `cmsTarget` payload) is applied each time the server
+ * sends a new one; a bare `cms` sends none, so nothing moves.
+ */
+function CmsEditorBody({ card }: { card: CardState }): React.ReactElement {
+  const cmsApplyTarget = useStore((s) => s.cmsApplyTarget);
+  const target = card.payload?.kind === "cmsTarget" ? card.payload : null;
+  React.useEffect(() => {
+    if (target !== null) void cmsApplyTarget(target);
+  }, [target, cmsApplyTarget]);
   return (
     <EditorSplit>
       <ExplorerColumn>
@@ -1316,11 +1327,20 @@ function PayloadBody(props: CardBodyProps): React.ReactElement {
         />
       );
     case 'helpTopic':
-      return <HelpTopicBody topic={payload.topic} />;
+      return (
+        <HelpTopicBody
+          topic={payload.topic}
+          onSendCommand={onSendCommand}
+          onCommandPreview={onCommandPreview}
+        />
+      );
     case 'survey':
       return <SurveyBody survey={payload.survey} />;
     case 'receipt':
       return <ReceiptBody receipt={payload.receipt} />;
+    case 'cmsTarget':
+      // Only the `cms` card carries a target, and its client body reads it.
+      return <ClientBody card={card} />;
     case 'which':
       return (
         <WhichBody
@@ -2069,7 +2089,20 @@ function splitLabelledRuns(
   return out;
 }
 
-function HelpTopicBody({ topic }: { topic: HelpTopic }): React.ReactElement {
+/**
+ * ⭐ A reference entry in the reading card (cms D16): its links FOLLOW, in
+ * place — a link or a *See also* line sends its read, which touches this
+ * same card and leaves a step for **‹ Back**.
+ */
+function HelpTopicBody({
+  topic,
+  onSendCommand,
+  onCommandPreview,
+}: {
+  topic: HelpTopic;
+  onSendCommand: (text: string) => void;
+  onCommandPreview?: (command: string | null) => void;
+}): React.ReactElement {
   const blocks = React.useMemo(() => helpBlocks(topic.body), [topic.body]);
   return (
     <div data-testid="card-help-topic">
@@ -2081,8 +2114,8 @@ function HelpTopicBody({ topic }: { topic: HelpTopic }): React.ReactElement {
           <Wrap key={key} data-help-block={b.kind}>
             <MmlRenderer
               text={b.text}
-              onCommandClick={() => undefined}
-              onCommandPreview={() => undefined}
+              onCommandClick={onSendCommand}
+              onCommandPreview={onCommandPreview ?? (() => undefined)}
             />
           </Wrap>
         );
@@ -2090,11 +2123,25 @@ function HelpTopicBody({ topic }: { topic: HelpTopic }): React.ReactElement {
       {topic.relations.length > 0 && (
         <>
           <Label>See also</Label>
-          {topic.relations.map((rel) => (
-            <Prose key={`${rel.kind}-${rel.targetTitle}`}>
-              {rel.kind}: {rel.targetTitle}
-            </Prose>
-          ))}
+          {topic.relations.map((rel) => {
+            const command = `help ${rel.targetId}`;
+            return (
+              <Prose key={`${rel.kind}-${rel.targetId}`}>
+                {rel.kind}:{" "}
+                <Tip tip={commandDoc(command)}>
+                  <InlineLink
+                    data-testid="help-relation"
+                    aria-label={command}
+                    onClick={() => onSendCommand(command)}
+                    onMouseEnter={() => onCommandPreview?.(command)}
+                    onMouseLeave={() => onCommandPreview?.(null)}
+                  >
+                    {rel.targetTitle}
+                  </InlineLink>
+                </Tip>
+              </Prose>
+            );
+          })}
         </>
       )}
     </div>

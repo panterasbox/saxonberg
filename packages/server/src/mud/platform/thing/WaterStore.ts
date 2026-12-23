@@ -35,6 +35,7 @@ import { ZoneApi } from '../../api/zone';
 import { WeatherApi } from '../../api/weather';
 import { AddressApi } from '../../api/address';
 import { WorldClockApi } from '../../api/worldclock';
+import { ExecutionContextApi } from '../../api/execution-context';
 import { Quantity } from '../../lib/quantity';
 import '../../lib/supply/WaterChemistry';
 import { WaterDrawableMixin } from '../../lib/bulk/WaterDrawable';
@@ -134,15 +135,27 @@ export default class WaterStore extends WaterStoreBase implements WaterSupply {
    */
   private prime(): void {
     if (this._primed) return;
+    // ⚠ A walk holding the world still (a `smell`'s fold) reads the first
+    // level without standing it (#349): `unprimedLevelL` answers it.
+    if (ExecutionContextApi.worldHeldStill) return;
+    const first = this.unprimedLevelL();
     this._primed = true;
-    if (this.fillStamp === null && this.initialLevelL >= 0) {
-      const raw = super.getBulkAmount('interior').rawValue();
-      if (!(raw > 0)) this.standAt(this.initialLevelL);
-    }
+    if (first !== null) this.standAt(first);
+  }
+
+  /** The authored first level `prime` would stand, or null when it would stand nothing. */
+  private unprimedLevelL(): number | null {
+    if (this._primed || this.fillStamp !== null || this.initialLevelL < 0) return null;
+    const raw = super.getBulkAmount('interior').rawValue();
+    return raw > 0 ? null : Math.max(0, Math.min(this.capacityL(), this.initialLevelL));
   }
 
   public override getBulkAmount(affordance: BulkAffordance): Quantity<'L'> {
-    if (affordance === 'interior') this.prime();
+    if (affordance === 'interior') {
+      this.prime();
+      const first = this.unprimedLevelL();
+      if (first !== null) return Quantity.of(first, 'L');
+    }
     return super.getBulkAmount(affordance);
   }
 
@@ -152,7 +165,11 @@ export default class WaterStore extends WaterStoreBase implements WaterSupply {
   }
 
   public override isBulkEmpty(affordance: BulkAffordance): boolean {
-    if (affordance === 'interior') this.prime();
+    if (affordance === 'interior') {
+      this.prime();
+      const first = this.unprimedLevelL();
+      if (first !== null) return first <= 0;
+    }
     return super.isBulkEmpty(affordance);
   }
 
@@ -181,6 +198,9 @@ export default class WaterStore extends WaterStoreBase implements WaterSupply {
    * rate. The first read stamps and stands it at its authored first level.
    */
   public reconcileFill(nowS: number): void {
+    // A walk holding the world still reads the level as banked; the fill's
+    // backlog waits for the next read that may write (#349).
+    if (ExecutionContextApi.worldHeldStill) return;
     if (this.fillStamp === null) {
       if (this.initialLevelL >= 0 && this.levelL() <= 0) this.standAt(this.initialLevelL);
       this.fillStamp = nowS;

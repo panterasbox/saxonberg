@@ -115,7 +115,7 @@ async function pump(
     if (effect.kind === "dispatch") {
       resume = await dispatch(effect.command, effect.model, effect.prep);
     } else {
-      await reschedule();
+      await reschedule(() => undefined);
       resume = undefined;
     }
   }

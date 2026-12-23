@@ -98,6 +98,12 @@ The components:
   carries over is worse than a wrong figure, because the player **acts**
   on it: they keep going, believing the work is banked. The two
   exits are distinct — leaving the world ≠ ending the account.
+  ⭐ It also holds **CMS** (was *CMS editor*), shown to **every** player
+  since the cms build (D1, ruling 13): it sends `cockpit mode build`, and
+  what each person may read or write there is the server's call per path
+  ([cms.md](./cms.md)). A guest sees the item too; opening it answers
+  *"Browsing the game needs a character. Make one and it is yours to
+  read."* It no longer reads the `isWizard` hint.
 - **`Portrait`** — the small avatar image; renders `player.portraitUrl`
   with an initials fallback when the URL is empty (the server's "no
   image" sentinel) or fails to load. No broken-image icon ever shows.

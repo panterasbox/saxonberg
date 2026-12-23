@@ -17,6 +17,7 @@ import { AddressApi } from '../../../api/address';
 import { WorldClockApi } from '../../../api/worldclock';
 import { ContainmentApi } from '../../../api/containment';
 import { Quantity } from '../../../lib/quantity';
+import { ExecutionContextApi } from '../../../api/execution-context';
 import {
   makeStuff,
   makeStuffAtPath,
@@ -126,5 +127,33 @@ describe('a store as a supply', () => {
     rain(0);
     const report = await butt().supplyReport(now);
     expect(report.lines.join(' ')).toContain('fills from the rain on 10 m² of roof');
+  });
+});
+
+describe('⭐ a walk that holds the world still reads the store without writing it (#349)', () => {
+  it('the first read answers the authored level and stands nothing; the fill waits for a read that may write', async () => {
+    rain(0);
+    const b = butt();
+    const release = ExecutionContextApi.holdWorldStill('smell fold');
+    try {
+      // Throws WalkWriteError in a test world if either read writes.
+      expect(b.levelL()).toBe(50);
+      expect(b.isBulkEmpty('interior')).toBe(false);
+      b.reconcileFill(now);
+    } finally {
+      release();
+    }
+    await b.settleBulk('interior');
+    rain(6);
+    now += 3 * DAY;
+    const again = ExecutionContextApi.holdWorldStill('smell fold');
+    try {
+      b.reconcileFill(now);
+      expect(b.levelL()).toBe(50);
+    } finally {
+      again();
+    }
+    await b.settleBulk('interior');
+    expect(b.levelL()).toBe(50 + 60);
   });
 });

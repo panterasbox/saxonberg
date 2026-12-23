@@ -44,6 +44,7 @@ import {
   expectRefused,
   expectNote,
   realMsFor,
+  hand,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -86,6 +87,11 @@ const COACH_ROW = '/system/transport/thing/coach';
 // is the only reason the coach can be stood up at all. Recorded as a
 // finding: it is a title gap, not a model one.
 const LANTERN_ROW = '/world/terminus/city/general-store/thing/lantern';
+/**
+ * The lantern is sold DRY (the fire build: `light` answers `no-fuel` on an
+ * empty one), so it is handed FILLED — setup, not the act under test.
+ */
+const LANTERN_FILLED = { interiorMaterial: '/stuff/idea/material/bulk/lamp-oil', interiorAmount: 0.5 };
 const RATIONS_ROW = '/world/terminus/city/general-store/thing/rations';
 
 /* Part E's places. */
@@ -262,7 +268,7 @@ beforeAll(async () => {
   // about rations and coaches that were standing right there. The
   // doctrine is working; the drive has to carry a lamp.
   for (const s of [founder, walker]) {
-    expectOk(await s.cmd(`clone ${LANTERN_ROW}`));
+    await hand(s, LANTERN_ROW, LANTERN_FILLED);
     // ⚠ `me:i:` — the rule this file already states for `feel`. By the
     // time part E stands its sessions up the street holds five cloned
     // lanterns, and a bare `light lantern` raises a disambiguation
@@ -711,7 +717,7 @@ suite('E — what is a GOOD, and what is part of the place', () => {
     delver = await at(CORRIDOR, 'delver', true);
     keeper = await at(LANE, 'keeper', true);
     for (const s of [delver, keeper]) {
-      expectOk(await s.cmd(`clone ${LANTERN_ROW}`));
+      await hand(s, LANTERN_ROW, LANTERN_FILLED);
       expectOk(await s.cmd('light me:i:lantern'));
       await s.drainProse();
     }
@@ -1038,7 +1044,7 @@ suite('G — a horse is not a person, and a wolf fights back', () => {
      * asserted by `Beast.test.ts` and read off the `hauler` panel in G5.
      */
     hunter = await at(TREELINE, 'hunter', true);
-    expectOk(await hunter.cmd(`clone ${LANTERN_ROW}`));
+    await hand(hunter, LANTERN_ROW, LANTERN_FILLED);
     expectOk(await hunter.cmd('light me:i:lantern'));
     await hunter.drainProse();
 
@@ -1225,7 +1231,7 @@ suite('H — a room can be named, and a cellar can be read', () => {
     // is the most interior room in the game — the first run read *"It
     // is pitch dark. You can make out nothing."*, which is the doctrine
     // working, not the fix failing. Carry the lamp in.
-    expectOk(await cellar.cmd(`clone ${LANTERN_ROW}`));
+    await hand(cellar, LANTERN_ROW, LANTERN_FILLED);
     expectOk(await cellar.cmd('light me:i:lantern'));
     await cellar.drainProse();
     await new Promise((r) => setTimeout(r, 2000));

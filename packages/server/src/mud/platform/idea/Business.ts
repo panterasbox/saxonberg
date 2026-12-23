@@ -511,8 +511,12 @@ export function BusinessMixin<
  * concrete class has its own — keeps the interface from merging with the
  * class into a recursive base type).
  */
-class BusinessEntity extends BusinessMixin(
-  OnCallMixin(PublisherMixin(OrganizationMixin(Idea))),
+class BusinessEntity extends PublisherMixin(
+  BusinessMixin(
+    OrganizationMixin(
+      OnCallMixin(Idea),
+    ),
+  ),
 ) {
   /** Singleton refusal (mirrors the catalogue singletons). */
   public canDestruct(): VetoResult {

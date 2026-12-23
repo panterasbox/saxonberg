@@ -81,7 +81,7 @@ describe('movement lines — built from the move', () => {
 
   describe('the derived default', () => {
     it('a walk reads its mode: *Wren walks north.* / *Wren walks in from the south.*', async () => {
-      await wren.traverse(north, 'walk');
+      await LocomotionApi.go(wren, north, 'walk');
       expect(left.lines()).toEqual(['Wren walks north.']);
       expect(there.lines()).toEqual(['Wren walks in from the south.']);
     });
@@ -105,14 +105,14 @@ describe('movement lines — built from the move', () => {
     });
 
     it('stamps the pace on the arrival (a light sleeper wakes to it)', async () => {
-      await wren.traverse(north, 'walk');
+      await LocomotionApi.go(wren, north, 'walk');
       expect(there.received[0]?.meta.pace).toBe('walk');
     });
   });
 
   describe('the mover reads nothing about having moved', () => {
     it('a walk says nothing to the walker', async () => {
-      await wren.traverse(north, 'walk');
+      await LocomotionApi.go(wren, north, 'walk');
       expect(wren.lines().filter((l) => /You (leave|arrive)|walks|walk /.test(l))).toEqual([]);
     });
 
@@ -150,21 +150,21 @@ describe('movement lines — built from the move', () => {
       north.setMessageOut('{{ mover }} climbs the ladder{{ with }}.');
       // A way words both ends of itself: `messageIn` is what the far room reads.
       north.setMessageIn('{{ mover }} arrives by the ladder.');
-      await wren.traverse(north, 'walk');
+      await LocomotionApi.go(wren, north, 'walk');
       expect(left.lines()).toEqual(['Wren climbs the ladder.']);
       expect(there.lines()).toEqual(['Wren arrives by the ladder.']);
     });
 
     it('the shipped `{{ direction }}` piece still reads the way', async () => {
       north.setMessageOut('{{ mover }} strikes out {{ direction }}.');
-      await wren.traverse(north, 'walk');
+      await LocomotionApi.go(wren, north, 'walk');
       expect(left.lines()).toEqual(['Wren strikes out north.']);
     });
 
     it('the PLACE beats the default, with every piece', async () => {
       locA.setMessageOut('{{ mover }} {{ verb }} off {{ way }} along the quay.');
       locB.setMessageIn('{{ mover }} {{ verb }} up off the quay.');
-      await wren.traverse(north, 'walk');
+      await LocomotionApi.go(wren, north, 'walk');
       expect(left.lines()).toEqual(['Wren walks off north along the quay.']);
       expect(there.lines()).toEqual(['Wren walks up off the quay.']);
     });

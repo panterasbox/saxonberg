@@ -192,6 +192,20 @@ function push<T>(
 }
 
 /**
+ * ⭐ Whether `interactive` may answer (or cancel) `record` (#359): the
+ * socket that asked, or another socket of the SAME person — a question is
+ * shown on every connection a person has (the envelope goes to the
+ * holder), so an answer from any of them is that person's. Dropping one
+ * silently left the asking command waiting forever. Another person's
+ * socket is still refused.
+ */
+function answerableFrom(record: ResolverRecord, interactive: Interactive): boolean {
+  if (record.interactive === interactive) return true;
+  const asker = record.interactive.getHolder();
+  return asker !== null && asker !== undefined && asker === interactive.getHolder();
+}
+
+/**
  * The command this prompt is being pushed from, if any.
  *
  * ⚠ The INNERMOST command frame, not the outermost: a verb that
@@ -576,7 +590,7 @@ export class PromptLogic extends ApiLogic {
   ): void {
     const record = resolvers.get(payload.promptId);
     if (!record) return;
-    if (record.interactive !== interactive) return; // tampered
+    if (!answerableFrom(record, interactive)) return; // tampered
 
     // ⭐ An empty answer to a text prompt is meaningful only to a prompt
     // that can judge it (hiring audit): with no `validate` the prompt stays
@@ -652,7 +666,7 @@ export class PromptLogic extends ApiLogic {
   ): void {
     const record = resolvers.get(payload.promptId);
     if (!record) return;
-    if (record.interactive !== interactive) return;
+    if (!answerableFrom(record, interactive)) return;
     cancelOne(record, 'cancelled');
   }
 

@@ -19,6 +19,8 @@ import { PersistApi } from '../../../api/persist';
 import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
 import { Mml } from '../../../api/mml';
 import { MessageApi } from '../../../api/message';
+import { ExecutionContextApi } from '../../../api/execution-context';
+import { WikiPage } from '../../../lib/wiki/WikiPage';
 
 const RecordApiCallers = SecurityPolicies.FromModule('/api/record#RecordApi');
 
@@ -540,6 +542,12 @@ export class RecordLogic extends ApiLogic {
     scope: RecallScope,
     search: string,
   ): Promise<RecallHit[]> {
+    // ⭐ Through an access token (cms D8): no `read`, refused — recall is at
+    // no path, so the scope alone is asked; with `read`, only what lies
+    // inside the token's extent is answered, and nothing says what was
+    // left out (a count would be the leak).
+    const noRead = AccessApi.agentRefusal('read', null);
+    if (noRead !== null) throw noRead;
     const want = terms(search);
     if (want.length === 0) return [];
     const limit = readInt(
@@ -547,9 +555,18 @@ export class RecordLogic extends ApiLogic {
       DEFAULT_RECALL_LIMIT,
     );
     if (!connected()) return [];
-    if (scope === 'frames') return this.recallFrames(owner, want, limit);
-    if (scope === 'wiki') return this.recallWiki(want, limit);
-    return this.recallForums(want, limit);
+    const agent = ExecutionContextApi.getActingAgent();
+    if (scope === 'frames') {
+      // ⚠ A stored frame records no place it was heard (owner, topic,
+      // body, tags, time — never where), so it is outside every extent:
+      // an extent-held token recalls no frame at all. Fail closed (D8).
+      if (agent?.bounded() === true) return [];
+      return this.recallFrames(owner, want, limit);
+    }
+    // A page and a post are at a path — a page's own, a post's subject's.
+    const within = (path: string): boolean => agent === null || agent.covers(path);
+    if (scope === 'wiki') return this.recallWiki(want, limit, within);
+    return this.recallForums(want, limit, within);
   }
 
   /**
@@ -591,7 +608,11 @@ export class RecordLogic extends ApiLogic {
     }));
   }
 
-  private async recallWiki(want: string[], limit: number): Promise<RecallHit[]> {
+  private async recallWiki(
+    want: string[],
+    limit: number,
+    within: (path: string) => boolean,
+  ): Promise<RecallHit[]> {
     let rows: Record<string, unknown>[] = [];
     try {
       rows = await PersistApi.find(
@@ -613,6 +634,7 @@ export class RecordLogic extends ApiLogic {
     // back door around the delete.
     return rows
       .filter((r) => r.deletedAt == null)
+      .filter((r) => within(`${WikiPage.zonePathFor(String(r.namespace ?? ''))}/${String(r.slug ?? '')}`))
       .map((r) => {
         const handle = `${String(r.namespace ?? '')}:${String(r.slug ?? '')}`;
         return {
@@ -627,6 +649,7 @@ export class RecordLogic extends ApiLogic {
   private async recallForums(
     want: string[],
     limit: number,
+    within: (path: string) => boolean,
   ): Promise<RecallHit[]> {
     let rows: Record<string, unknown>[] = [];
     try {
@@ -649,7 +672,7 @@ export class RecordLogic extends ApiLogic {
     const readable: Record<string, unknown>[] = [];
     for (const r of rows) {
       const subject = String(r.subject ?? '');
-      if (subject.startsWith('/') && (await AccessApi.mayRead(subject))) readable.push(r);
+      if (subject.startsWith('/') && within(subject) && (await AccessApi.mayRead(subject))) readable.push(r);
     }
     return readable.map((r) => {
       // A post has no title of its own; the thread it hangs under is the

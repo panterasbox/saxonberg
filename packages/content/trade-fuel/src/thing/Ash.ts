@@ -41,7 +41,7 @@ import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { MarkupAugmenter } from '@saxonberg/server/mud/api/mml';
 import { ContentsTitle } from '@saxonberg/server/mud/lib/chattel/ContentsTitle';
 
-const AshBase = PercolatingMixin(CompositionMixin(CraftedMixin(Good)));
+const AshBase = PercolatingMixin(CraftedMixin(CompositionMixin(Good)));
 
 /** What a leached heap leaves behind (potash D6). */
 const SPENT_ASH = '/trade/fuel/thing/spent-ash';

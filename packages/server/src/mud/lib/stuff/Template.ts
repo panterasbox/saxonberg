@@ -36,6 +36,7 @@
 import { Document } from '../persistence/Document';
 import { Collections } from '../persistence/Collections';
 import { PersistApi } from '../../api/persist';
+import { ContentVersion } from '../persistence/ContentVersion';
 import { MixinApi, type AnyConstructor } from '../../api/mixin';
 import { ZoneApi } from '../../api/zone';
 import { TemplateError } from './TemplateError';
@@ -358,6 +359,32 @@ export abstract class Template extends Document {
   public isAbstract(): boolean {
     return this.abstract;
   }
+
+  /**
+   * ⭐ This row as an author writes it in a pack — what it ITSELF states,
+   * never the effective values: `class` and `extends` when present,
+   * `abstract` when true, then `data`, in that key order. The CMS's YAML
+   * form and the row's {@link getVersion} both read this, so the two
+   * see one row (cms D6).
+   */
+  public ownRow(): TemplateSpec {
+    return {
+      ...(this.own.class ? { class: this.own.class } : {}),
+      ...(this.extends ? { extends: this.extends } : {}),
+      ...(this.abstract ? { abstract: true } : {}),
+      data: this.own.data,
+    };
+  }
+
+  /**
+   * ⭐ This row's version (cms D6) — the fingerprint of {@link ownRow}:
+   * what a writer who read it names, and what the content tree's write
+   * funnel compares inside the row's section.
+   */
+  public getVersion(): ContentVersion {
+    return new ContentVersion({ value: this.ownRow() });
+  }
+
 
   /**
    * Split the stored doc into RAW (`own` + `extends`) and seed the
@@ -1009,13 +1036,17 @@ export abstract class Template extends Document {
    * every trade pack's material rows alike). The root-agnostic sibling
    * of {@link findDescendants}: a reference roster that lives under the
    * same branch in every pack is found by the branch, never by a list
-   * of roots.
+   * of roots. `ignoreCase` matches the infix whatever its case (the CMS
+   * search's content arm, cms D2).
    */
-  static async findByPathInfix(infix: string): Promise<Template[]> {
+  static async findByPathInfix(
+    infix: string,
+    opts: { ignoreCase?: boolean } = {},
+  ): Promise<Template[]> {
     const escaped = infix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const docs = (await PersistApi.find(
       Template.collectionName,
-      { path: { $regex: escaped } }
+      { path: opts.ignoreCase === true ? { $regex: escaped, $options: 'i' } : { $regex: escaped } }
     )) as DomainDoc[];
     return Promise.all(docs.map((d) => Template._materialize(d)));
   }
@@ -1042,12 +1073,16 @@ export abstract class Template extends Document {
     ))];
   }
 
-  static async findDescendants(basePath: string): Promise<Template[]> {
+  static async findDescendants(
+    basePath: string,
+    opts: { limit?: number } = {}
+  ): Promise<Template[]> {
     const prefix = basePath.endsWith('/') ? basePath : basePath + '/';
     const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const docs = (await PersistApi.find(
       Template.collectionName,
-      { path: { $regex: `^${escaped}` } }
+      { path: { $regex: `^${escaped}` } },
+      opts.limit !== undefined ? { limit: opts.limit } : undefined
     )) as DomainDoc[];
     return Promise.all(docs.map((d) => Template._materialize(d)));
   }

@@ -222,7 +222,8 @@ swimming band, ±0.5 m/s per 100 N of net weight or lift — ballast
 speeds the way down and slows the way up — clamped to
 `[0.15, 2.5 × base]`).
 
-The movement base's one crossing asks it. A timed crossing:
+The movement verbs' one crossing (`LocomotionControllerBase.cross`) asks
+it, and ends in the act `LocomotionApi.go` (#375). A timed crossing:
 
 1. pre-checks the **whole** traversal gate (`LocomotionApi.canTraverseExit`
    — body, posture, load, exit) so a way that would refuse at the end
@@ -231,7 +232,7 @@ The movement base's one crossing asks it. A timed crossing:
    seconds (scaled to game time by the world rate) and says *"You swim
    down."*;
 3. lands in `arriveAfter`: nothing if the mover blacked out on the way;
-   otherwise `actor.traverse` again (the world moved while you swam), its
+   otherwise the act `LocomotionApi.go` again (the world moved while you swam), its
    refusal said in the crossing's words. `stop` leaves you where you were.
    A completion runs outside any command, so it catches and logs — an
    unhandled rejection there takes the server down.
@@ -354,16 +355,30 @@ reconciles; a body nobody touches floats as its last reconcile left it.
   out"*). The body climbs the nearest other swimmer at the surface
   (`beClungTo`: the rescuer treads for two — *reach, throw, don't go* is
   derived, not taught).
-- **After 60 s** spent, `WaterPlace.takeUnder(body)` moves it into the
-  first band, silently to others; the swimmer's own line is *"The water
-  closes over your head."* Then the breath model takes over.
+- **After 60 s** spent, `WaterPlace.takeUnder(body)` carries it down the
+  surface's `down` way into the first band — the bare crossing (#375:
+  `body.traverse(down, 'swim', { cause })`, no act — the body is not
+  leaving the water, the water is moving it, so the water's own `canExit`
+  *swim for it* is not asked; that is the act's), never a jump: the rooms
+  read *"Wren goes under."* / *"Wren sinks down from above."*, and a way
+  that refuses leaves the body where it is. Being a full crossing, the
+  sink fires its arrival effects in the band below (`onTraversed`: a
+  `walked` map edge; the band's hazards). The swimmer's own line is
+  *"The water closes over your head."* Then the breath model takes over.
 
 ## ⭐ The disconnected body is held at the surface
 
 A player who drops connection in the water is floated up and **held
 face-up at the surface** until they come back: `Avatar.onLinkdead()` →
-`WaterPlace.holdAtSurface(body)` (moved to the surface place,
-`Respiration.holdUp()` — breathing, no tread). The hold is a breathing
+`WaterPlace.holdAtSurface(body)` (carried up the column's `up` ways — the bare crossing — a
+band at a time to the surface place, *"bobs up to the surface"*;
+`Respiration.holdUp()` — breathing, no tread). The way up refuses — and
+the body stays under, not held — under ice with no hole, held down, or
+too heavy to rise (each band's way up asks `canRise`): a disconnected
+body too heavy to rise stays down; its drain is frozen while linkdead.
+Carried up by the bare crossing, the body fires the full crossing's
+arrival effects in each band it enters (`onTraversed`: a `walked` map
+edge, the band's hazards), as `takeUnder`'s sink does going down. The hold is a breathing
 state on respiration, not an Avatar field. `Avatar.enter()` releases it.
 The dying clock, if it was running, runs on. ⭐ A flood does the same:
 `WaterPlace.reconcileOccupants()` (on entry, and on every fresh read of

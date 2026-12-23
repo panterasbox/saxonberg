@@ -82,6 +82,11 @@ import HiveBox from './HiveBox';
  *  - `HandledMixin` and `HandlingMixin` side by side, never nested —
  *    nesting factories collapses TypeScript's inference through the chain.
  */
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Detailed, Organism, Sealable rather than Detailed,
+// Sealable, Organism. The tree has no one order for those lines yet; choosing
+// one is the owner's.
 const HiveBase = SplittableMixin(HandledMixin(
   HandlingMixin(
     ProducingMixin(

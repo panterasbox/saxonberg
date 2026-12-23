@@ -38,6 +38,7 @@ export interface Wieldable extends Slottable {
   setSlotClaims(value: Record<string, string[]>): void;
 }
 
+// mixin-order: outside SlottableMixin -- fitsSlot: this layer's answer stands over the inner one's
 export function WieldableMixin<
   TBase extends MixinConstructor<Stuff & Slottable & Containable>
 >(Base: TBase) {

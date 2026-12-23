@@ -77,6 +77,7 @@
 
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
+import { PackApi } from '../../api/pack';
 import { Idea } from '../../lib/stuff/Idea';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { Marshaller } from '../../lib/persistence/Marshaller';
@@ -188,8 +189,36 @@ export default class TemplateApplier extends Idea {
       // thing is made of is read synchronously, so the cited rows stand
       // up before the field is set — on mint, go-live and restore alike.
       if (meta[field]?.ref === 'identity:constituent') {
+        let gone: string | null = null;
         for (const cited of TemplateApplier.pathsIn(raw)) {
-          await StuffApi.ensureConstituent(cited, host.getTemplatePath());
+          const stands = await StuffApi.ensureConstituent(cited, host.getTemplatePath());
+          if (!stands && gone === null) gone = cited;
+        }
+        // ⭐ A stale reference never bricks a restore (stale-reference
+        // boot): a record that cites a row since moved or deleted sets
+        // THIS FIELD aside, says so, and the rest of the record restores.
+        // Set, its setter's synchronous read would meet the missing row
+        // and throw — and at boot nothing above it catches. Mint and
+        // go-live keep the degraded holder (`lint:census` refuses the row).
+        // ⚠ Not when the row's pack was left out of this world
+        // (`SAXONBERG_PACKS`): that is a deploy missing a pack, not a stale
+        // record, and the restore throws naming it rather than dropping it.
+        if (gone !== null && mode === 'restore') {
+          const absent = PackApi.uninstalledPackOf(gone);
+          if (absent !== null) {
+            throw new Error(
+              `TemplateApplier: restore of '${field}' on ` +
+                `${host.getIdentityPath() ?? host.stuffId} cites '${gone}', which pack ` +
+                `'${absent}' ships — and this world did not install it (SAXONBERG_PACKS). ` +
+                `Not a stale reference: install the pack.`,
+            );
+          }
+          console.warn(
+            `TemplateApplier: restore skipped '${field}' on ` +
+              `${host.getIdentityPath() ?? host.stuffId} — it cites '${gone}', ` +
+              `which no row holds (a stale reference; the rest restores)`,
+          );
+          continue;
         }
       }
       const path = marshallerPaths[field];

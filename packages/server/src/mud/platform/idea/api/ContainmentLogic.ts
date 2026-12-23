@@ -16,6 +16,7 @@ import type { VetoResult } from '../../../lib/errors';
 import type { Warren } from '../../../lib/place/Warren';
 import { CommandApi } from '../../../api/command';
 import { MixinApi } from '../../../api/mixin';
+import { Mixins } from '../../../lib/mixin';
 import { SubscriptionApi } from '../../../api/subscription';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentError } from '../../../api/containment';
@@ -338,8 +339,17 @@ export class ContainmentLogic extends ApiLogic {
   ): Promise<{ container: Stuff & Container; warren: Warren | null }> {
     const { Warren } = await import('../../../lib/place/Warren');
     const cls = await StuffApi.classForRef(ref);
-    if ((cls.prototype as object) instanceof Warren) {
-      const warren = await StuffApi.singleton<Warren>(ref);
+    let warrenRef: string | null = (cls.prototype as object) instanceof Warren ? ref : null;
+    // ⭐ A room an elastic warren mints (the lounge), named by its ROW: every
+    // live one is a clone of that row, so a landing by the row means the
+    // warren's host — never another clone, dark and with no ways out (#325).
+    if (warrenRef === null && MixinApi.hasMixin(cls, Mixins.Lounge)) {
+      const { Template } = await import('../../../lib/stuff/Template');
+      const seed = (await Template.findByPath(ref))?.data['warren'];
+      if (typeof seed === 'string' && seed !== '') warrenRef = seed;
+    }
+    if (warrenRef !== null) {
+      const warren = await StuffApi.singleton<Warren>(warrenRef);
       return { container: await warren.getHost(), warren };
     }
     return {

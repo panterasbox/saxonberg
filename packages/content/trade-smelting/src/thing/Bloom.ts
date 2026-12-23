@@ -51,7 +51,15 @@ import IronCarbon from '@saxonberg/content-trade-smithing/src/lib/IronCarbon';
 // bloom's first blow consolidates it ({@link Bloom.firstBlow}); a quench
 // treats it on its own carbon like any hot iron.
 const BloomBase = QuenchableMixin(
-  HammerableMixin(AlloyedMixin(ManualBuildMixin(MeltableMixin(ThermalMixin(Good))))),
+  HammerableMixin(
+    ThermalMixin(
+      MeltableMixin(
+        ManualBuildMixin(
+          AlloyedMixin(Good),
+        ),
+      ),
+    ),
+  ),
 );
 
 /** The two bars a consolidated bloom can become, and the slag it leaves. */

@@ -136,13 +136,13 @@ export type BuyFromOutcome =
 // or a producer's floor hand consigning AS its business) puts up, so a
 // distributor whose counter carries no `stockLines` at all — the
 // cash-and-carry — is still a `Stock` (`buy` resolves either). `Persistable`
-// is outermost and load-bearing exactly as on `ConsignmentShelf`: a good
+// is load-bearing exactly as on `ConsignmentShelf`: a good
 // in the shop's custody survives a bounce.
-const StockBase = PersistableMixin(
-  ConsignmentShelfMixin(
-    ResettableMixin(
-      AttendantMixin(
-        PricedOfferMixin(Holder),
+const StockBase = ResettableMixin(
+  PricedOfferMixin(
+    PersistableMixin(
+      ConsignmentShelfMixin(
+        AttendantMixin(Holder),
       ),
     ),
   ),

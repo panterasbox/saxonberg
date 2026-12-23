@@ -1070,7 +1070,26 @@ Found while building seat duties; logged here for the Api pass, not fixed:
    `wipe-except` keeps or takes (floor D32) — the first use of the third reset verb. A kind-level reset rule (*a bill
    dies nightly*) would be the general answer; the marker is per row.
 
-## 8.14 Forums and chat (2026-12-22) — [forums.md](../../subsystems/forums.md), [wiki.md](../../subsystems/wiki.md), [chat.md](../../subsystems/chat.md)
+## 8.14 The alpha CMS (2026-12-22) — [cms.md](../../subsystems/cms.md), [wiki.md](../../subsystems/wiki.md), [help.md](../../subsystems/help.md)
+
+1. **Two MML renderers** — the client's React `MmlRenderer` and the server's `Mml.toHtml` (the public wiki page), each
+   with its own tag table (`toHtml`'s is tested against `KNOWN_TAGS` so a new tag fails loudly). A shared
+   tag-to-element table in `@saxonberg/types` would make them one.
+2. **Four searches, four corpora** — `CmsApi.search` (names and paths, three trees), `HelpApi.search`, `recall
+   --scope`, the wiki's search port. Full text was left to a later build (cms-slate); unifying them is that build's
+   question.
+3. **Read statics with no stated gate** on `HelpApi`, `WikiApi` and `CmsApi` — the build states its gate on every
+   static it added (and moved `WikiApi.composersOf` and `TemplateApi.row/rowsUnder` off `Public` at /finalize) and
+   left the older ones; a census belongs to this pass.
+4. **`opensKinds` on kernel card rows** — which card opens a document kind is said by the card, and cards are kernel
+   code, so a pack's kind cannot name its card. Cards as rows a pack ships would lift it.
+5. **Help's ID families** keep growing (command · api · mixin · type · collection · concept · law); whether a law is a
+   *help* thing or a *wiki* thing is help.md § *The line*'s question.
+6. **`authorable-fields.json` is dead weight** — its projector still selects by the retired `@authorable` TSDoc tag,
+   so it carries no fields, yet the reference package ships it and `StudioLogic` joins it (studio.md § Field-schema).
+   Re-point it at `fieldMeta` or delete it.
+
+## 8.15 Forums and chat (2026-12-22) — [forums.md](../../subsystems/forums.md), [wiki.md](../../subsystems/wiki.md), [chat.md](../../subsystems/chat.md)
 
 1. **`WikiRenderer` / `WikiApi` serve five surfaces and are named for one.** The wiki, forum posts, chat and DMs, press
    releases and bill provision lines all render through `stamp` / `renderStamped` / `render` (forums N4, C5). Kept the

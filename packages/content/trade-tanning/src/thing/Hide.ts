@@ -53,6 +53,11 @@ import { CraftedMixin } from '@saxonberg/server/mud/lib/craft/Crafted';
 import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import { TanningMixin } from '../lib/Tanning';
 
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Freshness, Moisture, Thermal, Tanning rather than
+// Thermal, Freshness, Moisture, Tanning. The tree has no one order for those
+// lines yet; choosing one is the owner's.
 export default class Hide extends TanningMixin(
   CraftedMixin(MoistureMixin(FreshnessMixin(ThermalMixin(Good)))),
 ) {

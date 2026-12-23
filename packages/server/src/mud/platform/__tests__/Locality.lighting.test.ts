@@ -98,6 +98,16 @@ describe('a night with no supply named', () => {
     await city.settleStreetLighting(86_400 + 3600, [A]);
     expect([...city.getLitStreets()]).toEqual([A]);
   });
+
+  it('⭐ a fresh world\'s first evening settles: the boot settle found no streets, and the small hours are the night before (#322)', async () => {
+    await city.settleStreetLighting(60, []); // 00:01 on day 0, before the street rows load
+    expect([...city.getLitStreets()]).toEqual([]);
+    await city.settleStreetLighting(18 * 3600, QUEUE); // day 0's dusk
+    expect([...city.getLitStreets()]).toEqual([A, B, C]);
+    // Past midnight is still that night.
+    await city.settleStreetLighting(86_400 + 3600, [A]);
+    expect([...city.getLitStreets()]).toEqual([A, B, C]);
+  });
 });
 
 describe('an extent that keeps no service', () => {

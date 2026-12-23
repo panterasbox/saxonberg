@@ -47,10 +47,14 @@ import type { FieldMeta } from "../../lib/mixin";
 // what lets a FIELD have soil without having a plant slot. Naming the
 // intermediate stack is not cosmetic: inference through this many nested
 // generic mixin factories in one expression collapses to `never`.
-const GardenBedGround = SoilMixin(
-  StagedMixin(
-    SlottedMixin(
-      BulkableMixin(ContainerMixin(ReservedMixin(Thing))),
+const GardenBedGround = StagedMixin(
+  SoilMixin(
+    ContainerMixin(
+      SlottedMixin(
+        ReservedMixin(
+          BulkableMixin(Thing),
+        ),
+      ),
     ),
   ),
 );

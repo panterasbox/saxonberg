@@ -17,6 +17,7 @@ import Exit from '../../boundary/Exit';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
 import { makeStuff } from '../../security/__tests__/test-setup';
+import { LocomotionApi } from '../../../api/locomotion';
 
 class Room extends ContainerMixin(Idea) {}
 
@@ -52,7 +53,7 @@ describe('fleeing is part of the crossing', () => {
   it('a pin that holds refuses the crossing with the break gate, in combat\'s words', async () => {
     const { here, fighter, exit } = scene();
     fighter.breaks = false;
-    const guard = await fighter.traverse(exit, 'walk');
+    const guard = await LocomotionApi.go(fighter, exit, 'walk');
     expect(guard).toEqual({
       ok: false,
       gate: 'breakaway',
@@ -64,7 +65,7 @@ describe('fleeing is part of the crossing', () => {
 
   it('a clean break lets the crossing go on', async () => {
     const { there, fighter, exit } = scene();
-    expect(await fighter.traverse(exit, 'walk')).toEqual({ ok: true });
+    expect(await LocomotionApi.go(fighter, exit, 'walk')).toEqual({ ok: true });
     expect(fighter.attempts).toBe(1);
     expect(fighter.getContainer()).toBe(there);
   });
@@ -80,7 +81,7 @@ describe('fleeing is part of the crossing', () => {
           media: ['vertical'],
         }),
     );
-    const guard = await fighter.traverse(wall, 'walk');
+    const guard = await LocomotionApi.go(fighter, wall, 'walk');
     expect(guard.ok).toBe(false);
     expect(guard.gate).toBe('exitMode');
     expect(fighter.attempts).toBe(0);

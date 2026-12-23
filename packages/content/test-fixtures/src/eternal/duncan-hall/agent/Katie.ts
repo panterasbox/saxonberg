@@ -36,7 +36,7 @@ import { CastMixin } from '@saxonberg/server/mud/lib/npc/Cast';
 import { StagedMixin } from '@saxonberg/server/mud/lib/stuff/Staged';
 import type { CommandContributions } from '@saxonberg/server/mud/api/command';
 
-export default class Katie extends CastMixin(StagedMixin(NPC)) {
+export default class Katie extends StagedMixin(CastMixin(NPC)) {
   /**
    * The raw desk verbs behind the diegetic dialogue path. Katie IS the
    * front desk, so she affords `provision`/`unprovision` to whoever stands

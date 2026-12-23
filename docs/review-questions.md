@@ -581,3 +581,14 @@ gap (P16), returned to the owner, never decided in the wave. ⚠ "Improving" an 
 feel like inventing one, which is why it slips past the boundary. *Evidence:* live ops !904 — one wave
 dropped `update`'s three approved summary lines as redundant, and a merge agent switched the version
 line to the game's configured name; both were reverted to the approved words.
+
+### B6. Did this wave add a Public read, or a read reachable without signing in?
+
+For every Api static gated `Public` (stated or by fallback) and every route a guest or an anonymous visitor reaches,
+name **what it returns to a reader who may not read it**. The answer must be decided at the server's gated funnel,
+before anything leaves it — never trimmed later in a controller, a route or the client (owner ruling, cms 2026-12-21:
+*"patch security holes to a level such that working around them is always flagrant"*). The plan checks the reads it
+names; a read a wave adds mid-build is checked here. *Evidence:* cms !917 — the plan's table covered every planned
+read, then W5 added `WikiApi.composersOf` as `Public` for the composers index; it returned every template row path,
+players' `/home/<id>/…` rows included, to any script and, through the stub pages, to anonymous readers of the public
+wiki. Only the `/finalize` audit found it.

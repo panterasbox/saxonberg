@@ -55,7 +55,9 @@ function loafAugmenter(
 /** The share of a loaf's mass the claying water carries out as molasses. */
 const CLAY_WASHES = 0.12;
 
-export default class SugarLoaf extends CuttableMixin(PercolatingMixin(Provision)) implements Cuttable {
+export default class SugarLoaf extends PercolatingMixin(
+  CuttableMixin(Provision),
+) implements Cuttable {
   static markupAugmenters: MarkupAugmenter[] = [loafAugmenter];
 
   /**

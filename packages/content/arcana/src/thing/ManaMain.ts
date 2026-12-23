@@ -31,7 +31,11 @@ import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 import type { SupplyState } from '@saxonberg/server/mud/lib/supply/SupplyState';
 
 const ManaMainBase = SingletonMixin(
-  FixtureMixin(ChargedMixin(ReservedMixin(Thing))),
+  ReservedMixin(
+    FixtureMixin(
+      ChargedMixin(Thing),
+    ),
+  ),
 );
 
 export default class ManaMain extends ManaMainBase {

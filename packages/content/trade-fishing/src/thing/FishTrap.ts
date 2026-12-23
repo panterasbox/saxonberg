@@ -57,6 +57,10 @@ import Waters, { WATERS_PATH } from '../idea/Waters';
 import Fish from '../agent/Fish';
 import { MaterialApi } from '@saxonberg/server/mud/api/material';
 
+// mixin-order: diverges -- a subclass cannot reorder its base: Tool already
+// composes Assembled and Durable, so this stack's Bulkable outside Assembled
+// (getVolumeM3); Container outside Durable (captureSlice) stands until the
+// base takes the mixin itself.
 const FishTrapBase = BulkableMixin(ContainerMixin(Tool));
 
 const AGENT_PREFIX = '/trade/fishing/agent/';

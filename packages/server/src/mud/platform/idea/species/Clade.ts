@@ -75,7 +75,11 @@ const MAX_DEPTH = 16;
 // (`BankingLogic`), an actor (`Climbable`/`Flyable`/`Swimmable`), a
 // slot occupant (`Drivable`) or `EventRegistry` itself. None is a
 // reference singleton.
-export default class Clade extends SingletonMixin(FieldMarkedMixin(VisibleMixin(Zone))) {
+export default class Clade extends VisibleMixin(
+  SingletonMixin(
+    FieldMarkedMixin(Zone),
+  ),
+) {
   /**
    * the clade vocabulary — a body was refused its own clade's rank.
    *

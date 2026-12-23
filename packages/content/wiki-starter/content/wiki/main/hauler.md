@@ -17,14 +17,10 @@ thing that says *a load can be attached to this and dragged along
 behind it*. What happens next is ordinary physics — the load is weighed
 against what the puller can carry, and an overloaded rig breaks away.
 
-## What can pull {#composed-by}
-
-<composition kind="mixin" of="HaulerMixin"/>
-
 ## What cannot {#what-cannot}
 
 A wolf. A cat. A canary. An animal that acts is not thereby an animal
-that works, and the panel above is where that distinction is kept
+that works, and the panel below is where that distinction is kept
 honest — **you cannot hitch a wagon to something that was never bred to
 pull one.**
 

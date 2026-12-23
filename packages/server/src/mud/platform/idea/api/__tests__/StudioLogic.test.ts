@@ -205,7 +205,7 @@ describe('StudioLogic.publishBlueprint — signature dedup + durable id', () => 
   beforeEach(() => {
     // The curated layer is a `kind: 'blueprint'` document on /blueprints/;
     // DocumentApi.save records provenance itself (no synthetic path here).
-    docSave = vi.spyOn(DocumentApi, 'save').mockResolvedValue(undefined) as never;
+    docSave = vi.spyOn(DocumentApi, 'save').mockResolvedValue('v') as never;
     vi.spyOn(ProvenanceApi, 'recordAuthoring').mockResolvedValue(undefined);
   });
 
@@ -323,7 +323,7 @@ describe('StudioLogic.publishBlueprint — trust + attribution', () => {
     const record = vi
       .spyOn(ProvenanceApi, 'recordAuthoring')
       .mockResolvedValue(undefined);
-    const docSave = vi.spyOn(DocumentApi, 'save').mockResolvedValue(undefined);
+    const docSave = vi.spyOn(DocumentApi, 'save').mockResolvedValue('v');
 
     const out = await StudioApi.publishBlueprint({
       name: 'Attributed',
@@ -644,11 +644,13 @@ describe('StudioLogic.createTemplate', () => {
     // just typed. The class here is unresolvable in this suite, so
     // `describeFill` honestly reports nothing rather than guessing.
     expect(out.message).toBe('fills nothing');
-    // The class + data were passed straight to the saveTemplate chokepoint.
-    expect(save).toHaveBeenCalledWith('/world/parlor/my-lantern', {
-      class: '/stuff/thing/Lantern',
-      data: { name: 'My Lantern', lit: true },
-    });
+    // The class + data were passed straight to the saveTemplate chokepoint,
+    // naming the version of nothing stored — CREATE-only (cms D7).
+    expect(save).toHaveBeenCalledWith(
+      '/world/parlor/my-lantern',
+      { class: '/stuff/thing/Lantern', data: { name: 'My Lantern', lit: true } },
+      'new',
+    );
   });
 
   it('refuses an existing path (denied, CREATE-only) without writing', async () => {

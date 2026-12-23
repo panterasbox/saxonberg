@@ -138,6 +138,60 @@ kernel file and a pack's `src/` file both read as `/world/x/Foo`. A file under
 no namespace is outside every extent. `tree` outside the extent is refused;
 there is no browsing of ancestors.
 
+The mark carries the token's **id** (its document's leaf, the sha256 of the
+secret — never the secret; cms D22), so work the token began can be read
+again later.
+
+### Reads through `run` (cms D8)
+
+The read funnels ask `agentRefusal('read', path)` themselves, so a read
+reached through `run` is held as the MCP's `read` tool is: a content row
+(`TemplateApi.row` / `rowsUnder`, the doors `cat`, `ls`, `grep` and `cp`
+read through), a document (`DocumentApi.read` / `list`), a code file
+(`SourceTreeApi.read` / `list`) and the diagnostics. A document served to
+the game whoever reads it (a catalogued kind, an edition by its path) is
+the game's read, not the token's. `recall` and `query` are at no path: with
+no `read` they are refused (`path` null asks the scope alone); with it their
+answers are **filtered** to the extent, and nothing says what was left out.
+⚠ A recalled frame records no place it was heard, so an extent-held token
+recalls no frame at all (fail closed); the console ring likewise.
+
+### Work a token began (cms D9)
+
+A scheduled callback, a world-clock step (a coroutine's or a `do` script's
+resume) and an engagement's emission and completion each ask
+`AccessTokenApi.continues(claim)` before a marked step runs: the token is
+read afresh and asked only that it still **stands** — no scope. The work
+was admitted at its door under that door's scope (`run` for a command,
+`illustrate` for a REST commission), and a token is never re-scoped, so
+the scope holds while the token does; ⚠ asking `run` here dropped every
+step of work begun through another door (a REST commission's drawing).
+Revoked or expired, the step does not
+run, its own handle is cancelled, and the character hears *"Stopped: the
+token "…" is revoked."* / *"…expired on Dec 30."* (`AccessToken.stopRefusal`
+— the stop line's own date, short month and day; the door's `token-expired`
+keeps *"30 December"*), **once per piece of work** (one line per mark, so a
+`do` script stopped at its own engagement and at its wait says it once);
+barred or its account gone, it stops with no new line. What
+waited on the step ends with it: an engagement ends with the abort reason
+`token-stopped` (no abandonment recorded — the worker did not walk away),
+and a script's resume, `every`, `when` or slice ends the script
+`token-stopped` through the schedule's `onStop` (`ScheduleApi` and
+`WorldClockApi` options), which `reportStop` does not word — the `Stopped:`
+line was said. ⚠ An engagement's own `onAbort` still speaks its own
+interruption line where it has one (*"Your search is interrupted."*): no
+abort reason is silent framework-wide. A hand's continuation takes the
+synchronous path, unchanged. The three funnels are enumerated by a test
+that fails on a fourth.
+
+Work with no deferred step (a detached async body) is held by the mark
+itself: `AccessTokenLogic` keeps one live value per admitted id, `revoke`
+marks it, and expiry is a clock compare, so the body's next gated call is
+refused. ⚠ A re-found `AccessTokenLogic` singleton (a live reload of the
+file) starts with no live values, and a mark made before keeps the value it
+closed over — such a body runs on until its next deferred step, where
+`continues` reads the store.
+
 ## Commands that refuse agents
 
 A view, or one subcommand, declares `agents: refused | allowed` (absent means
@@ -176,10 +230,11 @@ the sandbox display path. See [provenance.md](./provenance.md).
 ## Versions
 
 Every CMS read returns a **version**, a short fingerprint of the stored file
-(12 hex of a sha256; `new` when nothing is there). Every write names the
-version it read and is refused when the file changed since. The rule is the
-CMS's, not the token's, so a browser tab and an agent cannot overwrite each
-other. See [cms.md § Versions](./cms.md).
+(12 hex of a sha256; `new` when nothing is there; `ContentVersion`). Every
+write names the version it read and is refused when the file changed since.
+The compare is each store's own, inside its per-path write section (cms D6),
+so a browser tab, an agent, `edit` and the Studio cannot overwrite each other
+whichever door each came through. See [cms.md § Versions](./cms.md).
 
 ## The MCP program
 
@@ -256,10 +311,14 @@ and a banner would corrupt it. The package README says the same.
   refused everything). The engine-held jurisdiction bound for `run` was
   spiked and failed (every verb was denied at its own freshly cloned
   controller); it is a deferred seam.
-- **In-game writes reached through `run` carry no version.** `write`, `cp`
-  and `edit` are held by scope and extent but stay last-write-wins, as they
-  are for a person typing them.
-- **The Studio's saves are unversioned.**
+- **Blind in-game writes stay blind** (cms D7). `write`, `cp`, `mv` and an
+  `edit` that names no version are held by scope and extent, queue in the
+  store's write section with every other writer and land; they move the
+  version, so a versioned writer after them is told it is stale, but they
+  cannot be told they lost a race they were never in. `edit` names the
+  version it read through its structured payload field `version`.
+- **The Studio's class saves are unversioned** — its create names `new`;
+  `commitClass` and `publishBlueprint` stay blind.
 - **A content row has no diagnostics.** What the diagnostics pane carries is
   runtime errors (keyed to the controller or the backend, not the row) and
   code that does not compile, so a token held to an extent sees *No

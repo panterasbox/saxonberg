@@ -47,7 +47,7 @@ async function rusty<T extends Stuff>(make: () => T, path: string, band = 'bloom
 
 beforeEach(() => {
   StuffApi.clearAll();
-  vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue();
+  vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue(true);
   makeStuffAtPath(() => {
     const m = new Metal();
     m.setName('iron');

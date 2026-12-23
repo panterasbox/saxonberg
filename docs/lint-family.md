@@ -144,8 +144,38 @@ at **339, three below where the build found it.**
   `src/mud/` imports outside the tree (Node built-ins included) except
   the Api tier, which imports and wraps. `import type` is exempt
   everywhere; the built-in and npm allowlists are enumerated so a
-  widening is a deliberate edit. The per-file exception registry is
-  **empty** — ask before adding the first.
+  widening is a deliberate edit. ⭐ The tiers, allowlists and the
+  built-in / package classification live in
+  `src/services/loader/import-rule.js` — the **one rule** the runtime
+  import guard (the loader hook's `resolve`) reads too, so a file written
+  on the box after any lint ran is held to it (cms D24); one table test
+  feeds both readers. There is **no exception registry** (retired with
+  the guard): the guard has no switch, so an exception would pass the
+  lint and stop the next boot.
+- **`lint:host-escapes`** — the host reaches that are not imports:
+  `process`, `globalThis`, `Function(…)` / `new Function`, `eval` (direct
+  and indirect) and a `.constructor(…)` call (the vm escape — widened from
+  `.constructor.constructor` at the cms /finalize, census still 0), in game code
+  outside the Api tier (kernel `src/mud` less the Api tier, every pack's
+  `src/`, tests excluded), read from the AST. A legitimate use moves to
+  the Api tier or carries `// host-escape: <reason>` on its line or the
+  line above. Census 4 at its arrival (cms W1b, owner ruling 17) — the
+  deploy-time seat seeds in `AccessRegistry` and `OfficeRegistry` — all
+  four marked, so the ceiling is 0.
+- **`lint:mixin-order`** — one canonical order for composing mixins
+  (cms W8): a topological order under the generic bounds and the declared
+  semantic pairs (`// mixin-order: outside <BMixin> -- <reason>` on the
+  outer factory), a stable tiebreak for the rest (kernel beneath pack,
+  then by name). An undeclared pair (two mixins defining one member in a
+  stack or its resolved chain) and a cycle are errors; a departing stack is
+  the census, unless it carries `// mixin-order: diverges -- <reason>`.
+  Census **226 → 0**, ceiling 0; 113 declared pairs, 62 divergences
+  (25 base-held, 34 look-line order, `CreatureBase`, `MouldBase`,
+  `PlaceBase`). `--list`, `--fix [<prefix>]`, and `--record` / `--diff` —
+  the **resolution diff** that proves a reorder changed only declared
+  pairs. Its test asserts the invariant on fixtures (a departure, an
+  undeclared pair, a cycle are each found), not the number. See
+  [mixins.md § One canonical order](./subsystems/mixins.md).
 - **`lint:module-scope`** — module scope declares; lifecycles
   initialize. No import-time executable statements in `src/mud/**`, with
   two sanctioned exceptions (branch registration, an Api's trailing
@@ -2817,6 +2847,25 @@ raises it with `deploy/needs/<branch-slug>.yaml` — exactly `need:` (one of the
 the follower combines by *highest*, so it can never lower a need. A file the follower cannot read raises to restart
 (failing upward is safe, and still wrong), so the gate refuses a bad name, a missing or extra key, a word outside
 the six, or a reason that is not one line before it merges. It replaces the free-text *"deploy needs …"* note.
+
+## The sweep-1 gates (2026-12-21)
+
+Five retro asks, each built census-then-ratchet with a positive fixture
+beside its test (the classifier is seen to find the shape that shipped).
+Ceilings are this branch's census on 2026-12-21; the lead re-pins at merge.
+
+| gate | what it counts | why (the shape that shipped) | ceiling |
+|---|---|---|---|
+| `lint:api-gates` | public statics on an exported `*Api` in `mud/api/*.ts` with no `@CallSecurity`/`@TestOnly`, not `_`-prefixed (a class-form `@CallSecurity` covers its statics) | an ungated static falls to the PUBLIC fallback and is bound into `eval` — `AccessTokenApi.issue` (!886), `PersistableApi.retire`, `EmploymentApi.payroll` (!887); #346, #353. ⛔ `@internal` does not remove a static from this count | 1531 |
+| `lint:stuff-surface` | public, non-static, non-`@hook` methods declared on `Stuff` | a method on `Stuff` answers for every chair and coin — `rungFor` (!889); #358 | 26 |
+| `lint:mixin-shadows` | (upper, lower, method): one method declared by two mixin layers of one host where the upper neither chains (`super.<name>`, `Base.prototype.<name>`) nor is a `@hook` | `CitizenMixin.releaseHeld` hid `CarryingMixin.releaseHeld` and crashed the world (#311); #321. Reads the LOADED classes every row names, through the call-security loader (`check-mixin-shadows-preload.js`, test-only packs included) — a script cannot walk mixin layers by syntax | 50 |
+| `lint:soak-drives` | requirements docs whose `### Soak drive` has span steps but no soak file (named, or `<feature>.soak*`), and no `Waiver:` line | !822 named `capital-month` and never wrote it; #284. ⚠ The MR description is beyond a lint — `/merge` check 8 still `ls`es the file | 1 (locks) |
+| `lint:roster-stations` | rostered slots whose seat `fulfills` and which name no `station` | the roster tick fetches an evicted hand back only to a station — the Terminus clerk (!821); #280 | 11 (all Terminus fixtures) |
+
+⚠ Deferred: the #301 census (raw `ContainmentApi.move` on a `MobileMixin`
+body). A syntax census can read only the argument's NAME (*a census's
+classifier must read the thing it classifies*); counting honestly needs the
+argument's TYPE, i.e. a type-checked program, which is a build of its own.
 
 ## History
 

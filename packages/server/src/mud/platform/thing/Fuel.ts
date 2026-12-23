@@ -38,6 +38,10 @@ import { CombustibleMixin } from '../../lib/fire/Combustible';
 import { MoistureMixin } from '../../lib/material/Moisture';
 import { GradedMixin } from '../../lib/craft/Graded';
 
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Moisture, Thermal rather than Thermal, Moisture. The tree
+// has no one order for those lines yet; choosing one is the owner's.
 const FuelBase = GradedMixin(MoistureMixin(CombustibleMixin(ThermalMixin(ReservedMixin(Good)))));
 
 export default class Fuel extends FuelBase {}

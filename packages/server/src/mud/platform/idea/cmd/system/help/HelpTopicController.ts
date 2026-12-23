@@ -27,7 +27,7 @@ export default class HelpTopicController extends HelpControllerBase {
    * by that name should say the verb does not exist, not wander off into
    * the persistence layer.
    */
-  private static showFallthrough(target: string, context: CommandContext): void {
+  private static async showFallthrough(target: string, context: CommandContext): Promise<void> {
     // A concept (`help extraction`) sits after the verb and before the
     // collection: a rulebook word a player asks about is more often a
     // concept than a table, and a concept key cannot collide with a verb.
@@ -47,7 +47,7 @@ export default class HelpTopicController extends HelpControllerBase {
       });
       return;
     }
-    HelpControllerBase.renderTopic(topic, context);
+    return HelpControllerBase.renderTopic(topic, context);
   }
 
   /** `help <category>` — that category's verbs, one line each. */

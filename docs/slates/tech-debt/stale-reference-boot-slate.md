@@ -1,10 +1,13 @@
 # Stale references in stored state — one bad record never bricks the boot
 
-> **Status: UNBUILT** — captured 2026-11-21 from build-1's report after MR !644.
-> **Left:** the census of restore paths that throw on a missing row · skip-and-say at each (the
-> record is set aside and reported, boot continues) · what happens to the set-aside record (kept
-> for repair or dropped with a log line) · a drive step that boots a world whose stored state
-> cites a moved row
+> **Status: PARTLY BUILT** (sweep-1, 2026-12-21) — skip-and-say at the three generic restore
+> doors: a constituent field, a content item, a nested host (persistence.md § *A stale reference
+> never bricks a restore*). The unit is the field or the item; the set-aside thing is dropped with
+> one log line (the next capture writes the record without it).
+> **Left:** the rest of the census (marshalled runtime fields, class paths in snapshots,
+> `extends:`, the estate's entries) · the skip in the author diagnostics (`errors`) as well as the
+> log · the pre-deploy check (Open 4) · a drive step that boots a world whose stored state cites a
+> moved row
 > **Size:** a build — small, but a census across every restore door; a go-live blocker for a
 > world that stops wiping nightly
 

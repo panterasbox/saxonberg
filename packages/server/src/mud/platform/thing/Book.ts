@@ -89,6 +89,11 @@ function listOf(ns: readonly number[]): string {
   return `${ns.slice(0, -1).join(', ')} and ${ns[ns.length - 1]}`;
 }
 
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Durable, Assembled, Marked, Thermal rather than Marked,
+// Durable, Assembled, Thermal. The tree has no one order for those lines yet;
+// choosing one is the owner's.
 const BookBase = TearableMixin(
   CombustibleMixin(ThermalMixin(ReservedMixin(AssembledMixin(CraftedMixin(DurableMixin(MarkedMixin(Good))))))),
 );

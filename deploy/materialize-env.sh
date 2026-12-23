@@ -23,5 +23,8 @@ for tree in "/saxonberg/default" "/saxonberg/${ENV_NAME}"; do
       [ -n "$name" ] && echo "$(basename "$name")=${value}" >> "$OUT"
     done
 done
+# The tree this file was rendered from (#282): a tool on the box that prints
+# an SSM path (`archive keygen`/`rekey`) reads it, rather than guessing.
+echo "DEPLOY_ENV=${ENV_NAME}" >> "$OUT"
 
 echo "wrote ${OUT} ($(grep -c '=' "$OUT" || true) keys) for env '${ENV_NAME}'"

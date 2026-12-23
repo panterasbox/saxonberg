@@ -6,9 +6,10 @@
  * Each concrete controller overrides `modeName()` to return its mode's
  * short name (e.g. `'climb'`). The controller is presentation and
  * coordination only: it picks the mode (and drops a run the body cannot
- * hold to a walk), resolves the exit, calls `Mobile.traverse` — which
- * owns every gate, the flee, the conveyance host and the move — and
- * renders the refusal the crossing returns.
+ * hold to a walk), resolves the exit, calls the act `LocomotionApi.go` —
+ * which owns every gate, the flee, the conveyance host and engagement,
+ * and ends in the bare crossing `Mobile.traverse` — and renders the
+ * refusal it returns.
  *
  * Target shape mirrors `go.yaml`: MQL binds the player's typed
  * direction (or the way's keyword) to the EXIT itself — an exit is a
@@ -39,6 +40,7 @@ import { SchedulerApi } from '../../../../api/scheduler';
 import { WorldClockApi } from '../../../../api/worldclock';
 import { ManualBuildStep } from '../../../../lib/craft/ManualBuildStep';
 import type { Mobile } from '../../../../lib/spatial/Mobile';
+import type { Containable } from '../../../../lib/spatial/Containable';
 
 export interface LocomotionModel extends CommandModel {
   target?: MqlOneResult;
@@ -131,9 +133,9 @@ export abstract class LocomotionControllerBase extends CommandController<Locomot
       );
       return;
     }
-    // ⭐ The crossing decides — prepare, every gate, the flee, the
-    // conveyance host, engagement and the move all live in
-    // `Mobile.traverse`, the one authoritative sequence. The controller
+    // ⭐ The act decides — prepare, every gate, the flee, the conveyance
+    // host and engagement live in `LocomotionApi.go`, which ends in the
+    // bare crossing `Mobile.traverse` (#375). The controller
     // chose the exit and the mode; it reports what the crossing said.
     await this.cross(actor, exit, mode, model, context);
   }
@@ -144,7 +146,7 @@ export abstract class LocomotionControllerBase extends CommandController<Locomot
    * column. The crossing decides; this reports what it said.
    */
   protected async crossPicked(actor: Stuff, exit: Exit, context: CommandContext): Promise<void> {
-    if (!MixinApi.isMobile(actor)) return;
+    if (!MixinApi.isMobile(actor) || !MixinApi.isContainable(actor)) return;
     await LocomotionApi.preloadActorAnatomy(actor);
     const mode = await LocomotionApi.loadMode(this.modeName(context));
     await this.cross(actor, exit, mode, {} as LocomotionModel, context);
@@ -155,23 +157,24 @@ export abstract class LocomotionControllerBase extends CommandController<Locomot
    * (`Exit.crossingRealS` — a swim down the water) is asked first whether
    * it will let you through at all, then holds your hands that long and
    * crosses at the end: `stop` leaves you where you were. Any other way is
-   * the instant crossing. The crossing decides; this reports what it said.
+   * the instant crossing. Either way it ends in the act, `LocomotionApi.go`
+   * (#375): the act decides; this reports what it said.
    */
   private async cross(
-    actor: Stuff & Mobile,
+    actor: Stuff & Mobile & Containable,
     exit: Exit,
     mode: LocomotionMode,
     model: LocomotionModel,
     context: CommandContext,
   ): Promise<void> {
     const realS = await exit.crossingRealS(actor);
-    if (realS > 0 && MixinApi.isEngaged(actor) && MixinApi.isContainable(actor)) {
+    if (realS > 0 && MixinApi.isEngaged(actor)) {
       // Asked BEFORE the time is spent: a way that will refuse at the end
       // (the ice overhead, too heavy to rise) refuses now — the WHOLE
-      // gate `traverse` will ask (body, posture, load, the exit), not the
+      // gate the act (`go`) will ask (body, posture, load, the exit), not the
       // exit's alone: the browser walk swam a band and was told "you're
       // carrying too much to swim" at the end of it. (⚠ A deliberate
-      // pre-gate: `traverse` asks again at the end, because the world
+      // pre-gate: `go` asks again at the end, because the world
       // moves while you swim.)
       const gate = await LocomotionApi.canTraverseExit(actor, exit, mode, exit.getDirection());
       if (!gate.ok) {
@@ -210,7 +213,7 @@ export abstract class LocomotionControllerBase extends CommandController<Locomot
         .send();
       return;
     }
-    const guard = await actor.traverse(exit, mode.getName());
+    const guard = await LocomotionApi.go(actor, exit, mode.getName());
     if (!guard.ok) this.emitRejection(guard, mode, model, context);
   }
 
@@ -305,18 +308,18 @@ function mapGate(gate: string | undefined): LocomotionGateFailedNote['gate'] {
  * out on the way (they got no further). A refusal at the last is said in
  * the crossing's own words.
  */
-async function arriveAfter(actor: Stuff & Mobile, exit: Exit, mode: string): Promise<void> {
+async function arriveAfter(actor: Stuff & Mobile & Containable, exit: Exit, mode: string): Promise<void> {
   if (actor.isDestroyed()) return;
   if (MixinApi.isVitals(actor) && actor.getConsciousness() !== 'conscious') return;
   // ⭐ A swim that ends with you standing (the water you were in came into
   // the shallows while you swam — the river drive, A3) pushes off again:
   // the stroke was already taken.
-  if (mode === 'swim' && MixinApi.isContainable(actor)) {
+  if (mode === 'swim') {
     const room = actor.getContainer();
     const floor = room !== null && MixinApi.isWaterPlace(room) && MixinApi.isAdornable(room) ? room.getFloor() : null;
     if (floor instanceof WaterSurface && floor.supports(actor) && floor.openWaterAreaM2() > 0) floor.giveWay(actor, true);
   }
-  const guard = await actor.traverse(exit, mode);
+  const guard = await LocomotionApi.go(actor, exit, mode);
   if (!guard.ok) {
     MessageApi.scene(actor).topic('shell.result').toSelf(Mml.fromMarkup(guard.reason ?? 'You can\'t get there.')).send();
   }

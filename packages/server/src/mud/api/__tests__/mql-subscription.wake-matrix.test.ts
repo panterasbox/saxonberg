@@ -151,6 +151,37 @@ const RESIDUAL: Record<string, string> = {
 };
 
 /** The fields a REF row of the thing depends on — what a place card shows of it. */
+/**
+ * ⭐ How long a thirty-card drain may go WITHOUT PROGRESS (#351): measured
+ * against the run's own baseline — the setup that built the thirty viewers,
+ * the same kind of work under the same load — and never under the 10 s the
+ * quiet box was given. The drain is time-sliced in real time
+ * (`DRAIN_SLICE_MS`), so fake timers would test a different drain.
+ */
+function drainBudget(setupMs: number): number {
+  return Math.min(50_000, Math.max(10_000, 4 * setupMs));
+}
+
+/**
+ * Wait for `read()` to reach `want`, failing only when it has stopped
+ * MOVING for `idleMs` — a loaded box that slows the drain keeps it moving,
+ * so the wait stretches with the load; a drain that stalls short is caught.
+ * (A fixed deadline failed at 22 of 30 under a full test run, #351.)
+ */
+async function settlesAt(read: () => number, want: number, idleMs: number): Promise<void> {
+  let last = read();
+  let movedAt = Date.now();
+  while (read() !== want && Date.now() - movedAt < idleMs) {
+    await new Promise((r) => setTimeout(r, 50));
+    const now = read();
+    if (now !== last) {
+      last = now;
+      movedAt = Date.now();
+    }
+  }
+  expect(read()).toBe(want);
+}
+
 const REF_SHOWN = new Set(['displayName', 'primaryKeyword', 'shortDescription', 'placement']);
 
 describe('⭐⭐ the wake matrix (crowded-rooms D1/D2)', () => {
@@ -248,10 +279,12 @@ describe('⭐⭐ the wake matrix (crowded-rooms D1/D2)', () => {
   });
 
   it('⭐ one body walking into a room of thirty wakes the thirty room cards and none of thirty bound to a barrel there', async () => {
+    const setupStarted = Date.now();
     const place = await StuffApi.create(() => new Place());
     const barrel = await good(() => new Thing(), 'barrel', place);
     const viewers: Interactive[] = [];
     for (let i = 0; i < 30; i++) viewers.push((await viewerIn(place, `P${i}`, `crowd-${i}`)).interactive);
+    const budget = drainBudget(Date.now() - setupStarted);
     for (const [i, interactive] of viewers.entries()) {
       for (const [id, subjectId] of [[`room-${i}`, place.stuffId], [`barrel-${i}`, barrel.stuffId]] as const) {
         openMql({
@@ -265,11 +298,11 @@ describe('⭐⭐ the wake matrix (crowded-rooms D1/D2)', () => {
     await good(() => new Thing(), 'newcomer', place);
     // The drain is time-sliced (it gives the loop back every 20 ms), so
     // wait for it to settle, then make sure nothing more arrives.
-    await expect.poll(() => spy.mock.calls.length, { timeout: 10_000, interval: 50 }).toBe(30);
+    await settlesAt(() => spy.mock.calls.length, 30, budget);
     await new Promise((r) => setTimeout(r, 300));
     expect(spy.mock.calls.length, 'exactly the thirty room cards').toBe(30);
     spy.mockRestore();
-  }, 60_000);
+  }, 180_000); // the progress wait is the bound (settlesAt); this is only a backstop
 
   /**
    * ⭐⭐ Row-level dirt (crowded-rooms D3): a re-resolve re-projects only the
@@ -311,10 +344,12 @@ describe('⭐⭐ the wake matrix (crowded-rooms D1/D2)', () => {
     });
 
     it('⭐ W8 — one arrival into a room of thirty, watched by thirty room cards, resolves the room’s membership ONCE', async () => {
+      const setupStarted = Date.now();
       const place = await StuffApi.create(() => new Place());
       for (let i = 0; i < 30; i++) await good(() => new Thing(), `thing${i}`, place);
       const viewers: Interactive[] = [];
       for (let i = 0; i < 30; i++) viewers.push((await viewerIn(place, `V${i}`, `w8-${i}`)).interactive);
+      const budget = drainBudget(Date.now() - setupStarted);
       for (const [i, interactive] of viewers.entries()) {
         openMql({
           interactive, subscriptionId: `room-${i}`, query: '', cardinality: 'one',
@@ -325,11 +360,11 @@ describe('⭐⭐ the wake matrix (crowded-rooms D1/D2)', () => {
       const projections = vi.spyOn(SubscriptionApi, 'collectProjections');
       const resolves = vi.spyOn(MqlApi, 'resolveMany');
       await good(() => new Thing(), 'newcomer', place);
-      await expect.poll(() => projections.mock.calls.length, { timeout: 10_000, interval: 50 }).toBe(30);
+      await settlesAt(() => projections.mock.calls.length, 30, budget);
       expect(resolves.mock.calls.length, 'the membership, once for all thirty cards').toBe(1);
       projections.mockRestore();
       resolves.mockRestore();
-    }, 60_000);
+    }, 180_000); // the progress wait is the bound (settlesAt); this is only a backstop
 
     it('a row that left is dropped, and nothing else is recomputed', async () => {
       const { things } = await roomOfThirty();

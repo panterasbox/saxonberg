@@ -216,7 +216,11 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
   // worked by its method (`stir` — the `StirTargetMixin` protocol,
   // matter-model-overlaps D15: the build answers while one is staged, and
   // hands the question to the liquid beneath when none is).
-  return class ManualBuildMixin extends HeatedMixin(StirTargetMixin(PourTargetMixin(Base))) implements Builds {
+  return class ManualBuildMixin extends StirTargetMixin(
+    PourTargetMixin(
+      HeatedMixin(Base),
+    ),
+  ) implements Builds {
     static _mixinName = "ManualBuildMixin";
 
     /** @hook `heat`: a build is worked in the heat, paced by the pot. */

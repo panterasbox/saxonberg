@@ -1195,7 +1195,7 @@ suite('W9b — embeds (law · help · poll), a private target, and a bill’s li
     expect(body, body).not.toContain('{{law:');
   });
 
-  it('a help topic: the verb’s help, read-only', async () => {
+  it('a help topic: `help chat`’s topic, stamped <help id>, read-only', async () => {
     const thread = await postThread(`Help ${tag}`, `How to talk:\n{{help:chat}}`);
     const body = await bodyFor(bo, thread);
     expect(body, body).toMatch(/<blockquote><strong>[^<]*chat[^<]*<\/strong>/);

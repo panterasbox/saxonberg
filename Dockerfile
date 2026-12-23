@@ -72,6 +72,18 @@ RUN pnpm --filter @saxonberg/types build \
          > packages/client/dist/build.json; \
      fi
 
+# ⭐ The engine's reference (cms W3): `help`'s api, mixin and type topics
+# read packages/server/docs/api/author-surface.json, which nothing in the
+# image could make at run time. Built here, at the release's commit: every
+# TypeDoc run (the kernel, then the packs in groups — scripts/build-reference.ts),
+# then the projection. The heap is the largest run's, measured in cms W3 —
+# the image build needs that much memory once. The site and the models are
+# dropped: the server reads only the projection (the site is the `pages`
+# job's). Unset reference and wiki addresses: a self-hoster's image links to
+# no site.
+RUN NODE_OPTIONS=--max-old-space-size=6144 pnpm run docs \
+  && rm -rf packages/server/docs/api/html packages/server/docs/api/model
+
 ENV NODE_ENV=production
 ENV PORT=2010
 # The server serves the built client bundle from its own origin.

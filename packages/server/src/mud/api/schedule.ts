@@ -94,6 +94,14 @@ export interface ScheduleOptions {
    * pack or a controller naming the system throws.
    */
   system?: string;
+  /**
+   * ⭐ Called once when work an access token began is stopped at a fire
+   * (cms D9): the token was revoked or has expired, the character was told
+   * the `Stopped:` line, and the handle is cancelled. Whatever waited on
+   * the fire ends here (a script's slice ends the script) rather than
+   * waiting forever.
+   */
+  onStop?: () => void;
 }
 
 export interface RecurringOptions extends ScheduleOptions {
@@ -187,7 +195,8 @@ function captureAttribution(opts: ScheduleOptions | undefined): ContinuationClai
 function planRun(
   causing: ContinuationClaim,
   fn: () => void,
-  circleScope: string | null = null
+  circleScope: string | null,
+  stop: () => void
 ): void {
   // Continuations carry BIRTH scope: a callback scheduled from circle
   // context re-plants that scope on its fresh root, so the four
@@ -195,23 +204,41 @@ function planRun(
   // the scheduling act (the `causingCommandId` precedent, verbatim).
   // A scheduled callback is a fresh root — never part of the clone tree
   // that armed it (see `StuffApi.outsideCloneTree`).
-  StuffApi.outsideCloneTree(() => planRunInner(causing, fn, circleScope));
+  StuffApi.outsideCloneTree(() => planRunInner(causing, fn, circleScope, stop));
 }
 
 function planRunInner(
   causing: ContinuationClaim,
   fn: () => void,
-  circleScope: string | null
+  circleScope: string | null,
+  stop: () => void
 ): void {
+  const opts = {
+    acting: { continuation: causing },
+    ...(circleScope !== null ? { circleScope } : {}),
+  };
+  // A hand's continuation runs synchronously, as it always has.
+  if (causing.agent === null) {
+    void ExecutionContextApi.runRootGuarded(ScheduleApi, 'fire', fn, 'swallow', opts);
+    return;
+  }
+  // ⭐ Work an access token began re-admits at each fire (cms D9): the
+  // token is read afresh first, and a fire it refuses does not run and
+  // cancels its own handle, so a recurring callback does not ask again.
   void ExecutionContextApi.runRootGuarded(
     ScheduleApi,
     'fire',
-    fn,
+    async () => {
+      // Lazy: the token logic sits far above the scheduler.
+      const { AccessTokenApi } = await import('./access-token');
+      if (!(await AccessTokenApi.continues(causing))) {
+        stop();
+        return;
+      }
+      fn();
+    },
     'swallow',
-    {
-      acting: { continuation: causing },
-      ...(circleScope !== null ? { circleScope } : {}),
-    }
+    opts
   );
 }
 
@@ -266,7 +293,10 @@ export class ScheduleApi {
           return;
         }
         _unindexHandle(birthScope, handle);
-        planRun(causing, fn, birthScope);
+        planRun(causing, fn, birthScope, () => {
+          handle.cancel();
+          if (opts?.onStop !== undefined) opts.onStop();
+        });
       }, delayMs > 0 ? leg : delayMs);
     };
     let timer = arm();
@@ -312,10 +342,19 @@ export class ScheduleApi {
 
     let timeout: ReturnType<typeof setTimeout> | null = null;
     let interval: ReturnType<typeof setInterval> | null = null;
+    // A fire the token refuses cancels the whole recurrence (cms D9).
+    let stopped = false;
+    const stop = (): void => {
+      handle.cancel();
+      // Two fires in flight may both be refused: the holder is told once.
+      if (stopped) return;
+      stopped = true;
+      if (opts?.onStop !== undefined) opts.onStop();
+    };
 
     const fireFixedDelay = (): void => {
       if (cancelled) return;
-      planRun(causing, fn, birthScope);
+      planRun(causing, fn, birthScope, stop);
       if (cancelled) return;
       timeout = setTimeout(fireFixedDelay, intervalMs);
     };
@@ -327,7 +366,7 @@ export class ScheduleApi {
       // long, depending on the runtime's policy.
       interval = setInterval(() => {
         if (cancelled) return;
-        planRun(causing, fn, birthScope);
+        planRun(causing, fn, birthScope, stop);
       }, intervalMs);
     };
 
@@ -337,7 +376,7 @@ export class ScheduleApi {
       timeout = setTimeout(() => {
         timeout = null;
         if (cancelled) return;
-        planRun(causing, fn, birthScope);
+        planRun(causing, fn, birthScope, stop);
         startFixedRate();
       }, initialDelay);
     }

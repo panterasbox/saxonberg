@@ -29,6 +29,9 @@ import { AssayingMixin } from '../../lib/Assaying';
 
 // ⭐ It speaks the assay protocol with the field defaults (no fee, no queue,
 // the slow furnace), and it takes the samples it reads (controller-liquidity W9).
+// mixin-order: diverges -- a subclass cannot reorder its base: Tool already
+// composes Durable, so this stack's Container outside Durable (captureSlice)
+// stands until the base takes the mixin itself.
 const AssayKitBase = AssayingMixin(ContainerMixin(Tool));
 
 export default class AssayKit extends AssayKitBase {

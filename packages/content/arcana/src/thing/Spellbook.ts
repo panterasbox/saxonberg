@@ -102,10 +102,16 @@ const QUALITY_SPEEDUP_PER_BAND = 0.12;
 // ⭐ Paper: a spellbook is leaves and boards, and it BURNS — the
 // working text goes with it (the `Marked` ash read). Its reading behavior
 // (`study`, the comprehension floor) is untouched.
-const SpellbookBase = CirculatingMixin(
-  GradedMixin(
-    IdentifiableMixin(
-      CombustibleMixin(ThermalMixin(ReservedMixin(MarkedMixin(Good)))),
+const SpellbookBase = CombustibleMixin(
+  ThermalMixin(
+    ReservedMixin(
+      MarkedMixin(
+        IdentifiableMixin(
+          GradedMixin(
+            CirculatingMixin(Good),
+          ),
+        ),
+      ),
     ),
   ),
 );

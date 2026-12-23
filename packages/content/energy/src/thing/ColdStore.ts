@@ -37,7 +37,13 @@ import { GridPoweredMixin } from '../lib/GridPowered';
 
 const ColdStoreBase = ClimateControlMixin(
   GridPoweredMixin(
-    StagedMixin(SealableMixin(AtmosphericMixin(ContainerMixin(Good)))),
+    StagedMixin(
+      SealableMixin(
+        ContainerMixin(
+          AtmosphericMixin(Good),
+        ),
+      ),
+    ),
   ),
 );
 

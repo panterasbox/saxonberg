@@ -793,7 +793,7 @@ export class AccessLogic extends ApiLogic {
 
   /** See {@link AccessApi.agentRefusal}. */
   @CallSecurity(AccessApiCallers)
-  public agentRefusal(need: TokenScope | null, path: string): Refusal | null {
+  public agentRefusal(need: TokenScope | null, path: string | null): Refusal | null {
     return ExecutionContextApi.getActingAgent()?.refusal(need, path) ?? null;
   }
 

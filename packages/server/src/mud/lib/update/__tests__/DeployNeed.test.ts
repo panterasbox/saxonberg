@@ -6,6 +6,8 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { ImportGraph } from '../ImportGraph';
 import { DeployNeed, type ChangedFile, type DeployRaise } from '../DeployNeed';
 
@@ -214,4 +216,28 @@ describe('DeployNeed — memory', () => {
     const rows = need(['packages/content/trade-glass/content/x.yaml'], { heldMb: 1000 });
     expect([rows.need, rows.cause]).toEqual(['content', null]);
   });
+});
+
+describe('DeployNeed — the three store write funnels (cms D6)', () => {
+  // ⭐ Each funnel keeps its per-path write sections in a module-scope
+  // SerialQueue, so a live apply of the file would split the queue between
+  // two copies: the REAL files must read as restart, cause state.
+  const REAL = ['TemplateLogic', 'DocumentLogic', 'SourceTreeLogic'];
+  const realMud = fileURLToPath(new URL('../../..', import.meta.url));
+  const tree = new Map<string, string>(
+    REAL.map((name) => [
+      `${MUD}/platform/idea/api/${name}.ts`,
+      readFileSync(`${realMud}/platform/idea/api/${name}.ts`, 'utf8'),
+    ]),
+  );
+  const realGraph = new ImportGraph(tree, { mudRoot: MUD, packages: new Map() });
+  for (const name of REAL) {
+    it(`${name} reads as restart: its write queue is state`, () => {
+      const out = new DeployNeed([{ path: `${S}/platform/idea/api/${name}.ts`, status: 'M' }], realGraph, {
+        repoRoot: REPO,
+      });
+      expect([out.need, out.cause]).toEqual(['restart', 'state']);
+      expect(realGraph.stateOf(`${MUD}/platform/idea/api/${name}.ts`).some((w) => /new SerialQueue/.test(w))).toBe(true);
+    });
+  }
 });

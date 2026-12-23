@@ -17,7 +17,7 @@ import Good from "@saxonberg/server/mud/lib/stuff/Good";
 import { ToolMixin } from "@saxonberg/server/mud/lib/craft/Tool";
 import { ManualBuildMixin } from "@saxonberg/server/mud/lib/craft/ManualBuild";
 
-const CocktailShakerBase = ManualBuildMixin(ToolMixin(Good));
+const CocktailShakerBase = ToolMixin(ManualBuildMixin(Good));
 
 // The bar's working verbs ride the seeds' `shaker`/`mixing-glass`
 // capability entries through the capability table — no statics; the

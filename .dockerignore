@@ -4,7 +4,12 @@ node_modules
 **/node_modules
 dist
 **/dist
+# Every package's, not only the root's (a pattern without a glob matches the
+# root alone): a host `packages/types/tsconfig.tsbuildinfo` copied in tells
+# the image's `tsc` its build is current, so no `dist/` is emitted, and the
+# reference build's TypeDoc then fails on every `@saxonberg/types` import (cms W3).
 *.tsbuildinfo
+**/*.tsbuildinfo
 
 # VCS, docs, CI, and local cruft the runtime doesn't need.
 .git

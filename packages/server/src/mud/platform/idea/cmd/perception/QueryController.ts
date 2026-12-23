@@ -42,6 +42,7 @@ import type { HorizonView } from '../../../../api/perception';
 import { PerceptionApi } from '../../../../api/perception';
 import { MessageApi } from '../../../../api/message';
 import { MixinApi } from '../../../../api/mixin';
+import { AccessApi } from '../../../../api/access';
 import { Mml } from '../../../../api/mml';
 import { Quantity } from '../../../../lib/quantity';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
@@ -74,6 +75,11 @@ interface CarriedTiers {
 
 export default class QueryController extends CommandController<QueryModel> {
   execute(model: QueryModel, context: CommandContext): void {
+    // ⭐ A list is a READ (cms D8): through an access token without `read`
+    // the token's refusal words it. The set itself was bound inside the
+    // token's extent by the resolve.
+    const noRead = AccessApi.agentRefusal('read', null);
+    if (noRead !== null) return this.refuse(context, noRead);
     const raw = model.set?.raw ?? '';
     // ⭐ What the viewer perceives of what the query names (D23). The binder
     // already filtered the bound set; this is the surface's own guarantee.

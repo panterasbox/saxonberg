@@ -29,6 +29,7 @@ import { IllustrationRoutes } from '../backend/IllustrationRoutes';
 import { EmoteRoutes } from '../backend/EmoteRoutes';
 import { PressRoutes } from '../backend/PressRoutes';
 import { FrontRoutes } from '../backend/FrontRoutes';
+import { WikiPublicRoutes } from '../backend/WikiPublicRoutes';
 import { StreamRoutes } from '../backend/StreamRoutes';
 import { ModerationRoutes } from '../backend/ModerationRoutes';
 import { KickWebhookRoutes } from '../backend/KickWebhookRoutes';
@@ -311,6 +312,9 @@ export class Server {
     // above (registered before the SPA `*` fallback).
     PressRoutes.setup(this.app);
     FrontRoutes.setup(this.app);
+    // The wiki's public page (cms D17) — anonymous HTML at /wiki/<ns>/<page>,
+    // before the static bundle and the SPA fallback.
+    WikiPublicRoutes.setup(this.app);
     // The broadcast log for the owner's clip tooling (control token only).
     StreamRoutes.setup(this.app);
     ModerationRoutes.setup(this.app);
@@ -377,6 +381,7 @@ export class Server {
    */
   public async stop(stop: PlannedStop | null = null): Promise<void> {
     console.info('Server: Shutting down gracefully...');
+    const t0 = Date.now();
 
     try {
       if (stop !== null) {
@@ -390,6 +395,7 @@ export class Server {
       // etc.) before transport shuts down. Engine concerns live behind
       // AppBootstrap, not in this transport class.
       await AppBootstrap.shutdown(stop);
+      const saved = Date.now();
 
       // Close WebSocket connections
       this.backend.closeAllConnections();
@@ -405,7 +411,8 @@ export class Server {
         });
       }
 
-      console.info('Server: Shutdown complete');
+      // The sockets and the HTTP close timed apart from the save (#197).
+      console.info(`Server: Shutdown complete in ${Date.now() - t0} ms (sockets and HTTP ${Date.now() - saved} ms)`);
     } catch (error) {
       console.error('Server: Error during shutdown:', error);
       throw error;

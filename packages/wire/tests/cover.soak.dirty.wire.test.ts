@@ -361,13 +361,14 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
   it('13a. the college herd is on the home field, and is moved by a keeper only', async () => {
     await goTo(YARD);
     expect(await read(p, 'look herdbook')).toMatch(/grazing the (far side of the )?home field/i);
-    // A stranger is refused — the herd, and the field. ⚠ Asked from the
-    // home field: `move` finds the field among the ways from where the
-    // keeper stands, and the back paddock is reached only through the home
-    // field — from the yard it is `no-such-field`, which is asked BEFORE
-    // the keeper (controller liquidity W3).
+    // A stranger is refused — the herd, and the field. ⚠ (soak, 12-21 —
+    // #293) Asked at the BOOK, in the yard: `move` is the herdbook's verb
+    // (and a drafted head's), so in the field with no head beside you it is
+    // `unknown-verb`. From the yard the field named must be a way from
+    // here — the home field — or it is `no-such-field`, asked before the
+    // keeper (controller liquidity W3).
+    await refused(p, 'move college herd to home field', 'not-keeper');
     await doing(p, 'go field');
-    await refused(p, 'move college herd to back paddock', 'not-keeper');
     await refused(p, 'plant wheat', 'not-held');
     await doing(p, 'go yard');
     // Hired: the labourer's seat.
@@ -378,10 +379,17 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
     // Spring.
     await toDay(80);
     spring3 = await collegeHead(3);
-    await goTo(HOME_FIELD);
-    await act(p, 'clock on');
     // 13. On shift, the herd moves — the home field is wanted for the plough.
+    // ⚠ (soak lane, 12-22) `move` is the book's or a drafted head's, and
+    // reaches only fields next to where you stand: on shift in the yard,
+    // draft a head, WALK into the field (`goTo` logs in afresh and ends the
+    // shift) and move the herd from beside it, then put the head back.
+    await goTo(YARD);
+    await act(p, 'clock on');
+    await doing(p, 'draft 3');
+    await doing(p, 'go field');
     await doing(p, 'move college herd to back paddock');
+    await act(p, 'return cow');
     await doing(p, 'go east');
     expect(await read(p, 'look')).toMatch(/six head of the college herd are grazing it/i);
     await doing(p, 'go west');

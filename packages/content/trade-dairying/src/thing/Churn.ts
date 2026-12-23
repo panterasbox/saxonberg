@@ -47,6 +47,11 @@ const CHURNING = ['trade/dairying/cmd/crafting/churn.yaml'];
 // that gets dirty and is WASHED — and the wash is what spends the cream its
 // oak wall has learned (matter-model-overlaps D11). Found by the drive:
 // `wash churn` was refused, "not something you can wash".
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Bulkable, Fractionating, Thermal, Soilable rather than
+// Bulkable, Thermal, Fractionating, Soilable. The tree has no one order for
+// those lines yet; choosing one is the owner's.
 const ChurnBase = SoilableMixin(
   HandWorkedMixin(
     FractionatingMixin(ContaminableMixin(CraftedMixin(ThermalMixin(BulkableMixin(Good))))),

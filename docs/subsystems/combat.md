@@ -556,8 +556,13 @@ loser (yield concedes and records a loss; break does not — which is what
 makes backing down chooseable). Multi-party: a partial break drops only
 the now-edgeless combatants. `fight rush <direction>` is the bum's rush —
 a control winner throws a `grappled` foe out through an exit (leaves the
-session, relocated teleport-style via `ContainmentApi.move`, lands
-`Postures.Lie`); a general control-win outcome, not a Dave feature.
+session, carried through the way by the bare crossing — `Mobile.traverse`
+with the rush's own words, no act of the thrown body's — lands
+`Postures.Lie`); a general control-win outcome, not a Dave feature. The
+way's own say holds: a shut, locked or climb-only way refuses the throw
+(`no-exit`; the hold stands and the beat is not spent). Being a full
+crossing, the throw fires the thrown body's arrival effects in the room
+it lands in (`onTraversed`: a `walked` map edge; that room's hazards).
 ⚠ **Corrected 2026-09-23:** it sets the posture with `setPosture`, **not**
 `transferPosture` — so the field reads *lie* while the body occupies no
 posture-bearing slot. It is lying on nothing, which passes only because most
@@ -885,8 +890,8 @@ seam (see [party.md](./party.md)).
   `CombatGraph.redirect`s a foe's edge off the ally onto the interposer).
 - **Fleeing** — combat's resolution of a **locomotion attempt made while
   engaged** (not a verb, not a mode). `actor.disengage()`, called from
-  `CombatantMixin.beforeTraverse` — the mover's witness inside
-  `Mobile.traverse`, after the gates pass and before anything moves (so
+  `CombatantMixin.beforeTraverse` — the mover's say inside the act,
+  `LocomotionApi.go`, after the gates pass and before anything moves (so
   every mover flees the same way, an NPC brain and a `Journey` leg as
   much as a player's `go`; it used to be controller code that only a
   player reached) — is a no-op when not fighting

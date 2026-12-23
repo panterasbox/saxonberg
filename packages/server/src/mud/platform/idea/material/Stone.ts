@@ -13,5 +13,9 @@ import { FusionMixin } from "../../../lib/material/Fusion";
 import { KineticMixin } from "../../../lib/material/Kinetic";
 
 export default class Stone extends SolidityMixin(
-  PorosityMixin(FusionMixin(KineticMixin(Mineral))),
+  PorosityMixin(
+    KineticMixin(
+      FusionMixin(Mineral),
+    ),
+  ),
 ) {}

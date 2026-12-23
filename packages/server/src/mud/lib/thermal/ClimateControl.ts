@@ -75,6 +75,7 @@ export interface ClimateControl {
 
 type ClimateBase = Stuff & Container & Atmospheric & Powered;
 
+// mixin-order: outside AtmosphericMixin -- reconcileEnvelope: this layer wraps the inner one's; climateSetpointK, envelopeDriveW: this layer's answer stands over the inner one's
 export function ClimateControlMixin<
   TBase extends MixinConstructor<ClimateBase>,
 >(Base: TBase) {

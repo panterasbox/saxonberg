@@ -122,8 +122,13 @@ export type DispatchFn = (
   line?: string,
 ) => Promise<CommandContext>;
 
-/** Yields the event loop for one macrotask (the preemption slice). */
-export type RescheduleFn = () => Promise<void>;
+/**
+ * Yields the event loop for one macrotask (the preemption slice).
+ * `onStop` is called if the slice is stopped instead — the access token
+ * that began the work was revoked or has expired (cms D9) — and the
+ * promise then resolves at once, so the run can see it was ended.
+ */
+export type RescheduleFn = (onStop: () => void) => Promise<void>;
 
 /** Outcome of a driven script. */
 export interface DriveResult {
