@@ -22,6 +22,8 @@ import { AccessApi } from '../access';
 import { ParcelApi } from '../parcel';
 import type { ParcelRecord } from '../../lib/parcel/ParcelRecord';
 import { WikiApi } from '../wiki';
+import { DocumentApi } from '../document';
+import type { StoredDocument } from '../../lib/document/StoredDocument';
 import { ExecutionContextApi } from '../execution-context';
 import { SourceTreeApi } from '../source-tree';
 import { StuffApi } from '../stuff';
@@ -207,6 +209,26 @@ describe('search — every readable path holding the query (D2)', () => {
     const found = await CmsApi.search('lambret-');
     expect(found.content).toEqual([`${mine}/lambret-a`, `${mine}/lambret-b`]);
     expect(title).toHaveBeenCalledTimes(2);
+  });
+
+  it('⭐ another character\'s home is in no tree\'s answer, even what they would let you read (owner, cms /finalize)', async () => {
+    installStore([
+      { path: '/home/rook/thing/lamp', class: LEAF_CLASS, data: {} },
+      { path: '/home/wren/thing/rook-lamp', class: LEAF_CLASS, data: {} },
+    ]);
+    // The reader could read rook's home by every other rule — a title, a
+    // public document — and still is not told of it in the CMS.
+    vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(true);
+    vi.spyOn(ParcelApi, 'homePathFor').mockImplementation((key: string | null | undefined) =>
+      key === ACTOR.getIdentityPath() ? '/home/wren' : null,
+    );
+    const doc = (p: string): StoredDocument => ({ getPath: () => p }) as unknown as StoredDocument;
+    vi.spyOn(DocumentApi, 'listMatching').mockResolvedValue([doc('/home/rook/notes'), doc('/home/wren/rook-notes')]);
+    const found = await CmsApi.search('rook');
+    const all = [...found.content, ...found.source, ...found.document];
+    expect(all.filter((p) => p.startsWith('/home/rook'))).toEqual([]);
+    expect(found.content).toEqual(['/home/wren/thing/rook-lamp']);
+    expect(found.document).toEqual(['/home/wren/rook-notes']);
   });
 
   it('keeps only what an access token\'s extent reaches', async () => {

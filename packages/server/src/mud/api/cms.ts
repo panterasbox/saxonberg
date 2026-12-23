@@ -222,6 +222,19 @@ export class CmsApi {
   public static readableRows(rows: readonly CmsRowRef[]): Promise<string[]> {
     return logic().readableRows(rows);
   }
+
+  /**
+   * ⭐ The class paths of `classes` the acting reader may be told of — the
+   * composers panel's "composed by" line (cms /finalize). A class whose
+   * source lies under a character's home (`/home/<id>/…`) is named to that
+   * character alone, as their rows are; nobody acting (the public page)
+   * hears only the classes on the open floor, never a home's. The reader
+   * is derived, never passed. Asked by the wiki's composers panel alone.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/WikiRegistry'))
+  public static readableClasses(classes: readonly string[]): string[] {
+    return logic().readableClasses(classes);
+  }
 }
 
 SecurityApi.decorateApiClass(CmsApi);

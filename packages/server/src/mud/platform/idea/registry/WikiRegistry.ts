@@ -171,6 +171,11 @@ export interface Composers {
    * asked).
    */
   paths: string[];
+  /**
+   * The classes, each with how many rows it stands for — only those the
+   * reader may be told of: a class under a character's home is named to
+   * them alone (cms /finalize).
+   */
   byClass: Map<string, number>;
   fields: string[];
 }
@@ -293,11 +298,15 @@ export default class WikiRegistry extends WikiRegistryBase {
       return has !== undefined && mixinNames.every((n) => has.has(n));
     });
     const rows: { path: string; class: string }[] = [];
-    const byClass = new Map<string, number>();
     for (const cls of classes) {
-      const of = index.rowsOf.get(cls) ?? [];
-      for (const path of of) rows.push({ path, class: cls });
-      byClass.set(cls, of.length);
+      for (const path of index.rowsOf.get(cls) ?? []) rows.push({ path, class: cls });
+    }
+    // ⭐ The classes NAMED are the ones the reader may be told of (cms
+    // /finalize): a class under a character's home is named to them alone.
+    // The count above stays total — a count names nobody.
+    const byClass = new Map<string, number>();
+    for (const cls of await this.readableClassesOf(classes)) {
+      byClass.set(cls, index.rowsOf.get(cls)?.length ?? 0);
     }
     const only = mixinNames.length === 1 ? mixinNames[0]! : null;
     return {
@@ -319,6 +328,13 @@ export default class WikiRegistry extends WikiRegistryBase {
     // Lazy: the CMS logic reaches the wiki; a static import is a cycle risk.
     const { CmsApi } = await import('../../../api/cms');
     return CmsApi.readableRows(rows);
+  }
+
+  /** The classes the reader may be told of (cms /finalize); the rule is the CMS's. */
+  private async readableClassesOf(classes: readonly string[]): Promise<string[]> {
+    if (classes.length === 0) return [];
+    const { CmsApi } = await import('../../../api/cms');
+    return CmsApi.readableClasses(classes);
   }
 
   /** Mark the composers index stale; a later panel rebuilds it (cms W5). */

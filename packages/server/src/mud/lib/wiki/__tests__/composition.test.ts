@@ -496,6 +496,35 @@ describe('⭐ the mixin panel and its INVERSE', () => {
       expect(out).toContain(HOME_ROW);
     });
 
+    describe('⭐ a class written under a home is named to its owner alone', () => {
+      const HOME_CLASS = '/home/alice/thing/Lantern';
+      beforeEach(() => {
+        vi.mocked(Template.findDescendants).mockResolvedValue([
+          template('/stuff/thing/Torch', '/stuff/thing/Torch'),
+          template(HOME_ROW, HOME_CLASS),
+        ]);
+        vi.mocked(StuffApi.loadClassByPath).mockImplementation(
+          async (p: string) => (p === '/stuff/thing/Torch' ? Torch : p === HOME_CLASS ? Log : Rock) as never,
+        );
+      });
+
+      it('nobody and another player see the count, never the class', async () => {
+        for (const reader of [null, bob]) {
+          as(reader);
+          const out = await panel({ kind: 'mixin', of: 'CombustibleMixin' });
+          expect(out).toContain('Composed here by 2 things');
+          expect(out).toContain('/stuff/thing/Torch');
+          expect(out).not.toContain('/home/alice');
+        }
+      });
+
+      it('its owner sees it', async () => {
+        as(alice);
+        const out = await panel({ kind: 'mixin', of: 'CombustibleMixin' });
+        expect(out).toContain(HOME_CLASS);
+      });
+    });
+
     it('the composers answer is the component\'s alone — no script asks it', async () => {
       await expect((async () => WikiApi.composersOf(['CombustibleMixin'], 40))()).rejects.toThrow(/denied WikiApi\.composersOf/);
     });

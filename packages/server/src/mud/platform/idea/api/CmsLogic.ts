@@ -585,14 +585,19 @@ export class CmsLogic extends ApiLogic {
   /** See {@link CmsApi.search}. */
   @CallSecurity(CmsApiCallers)
   public async search(query: string): Promise<CmsSearchResult> {
-    requireCharacter(); // a reader with no character searches nothing
+    const actor = requireCharacter(); // a reader with no character searches nothing
     const needle = query.trim().toLowerCase();
     if (needle === '') return { query, content: [], source: [], document: [] };
     // ⭐ Each arm keeps only what its tree's read rule admits, and only what
     // an access token's extent reaches (cms D23) — a path that fails is
-    // never in the answer. The three arms run side by side.
+    // never in the answer. The three arms run side by side. ⭐ And no arm
+    // names another character's home (owner, cms /finalize): in the CMS a
+    // player sees their own home and no other, as the `/home` listing does.
+    const home = ParcelApi.homePathFor(actor.getIdentityPath());
+    const ownOrNoHome = (path: string): boolean =>
+      !path.startsWith('/home/') || (home !== null && (path === home || path.startsWith(`${home}/`)));
     const matches = (path: string): boolean =>
-      path.toLowerCase().includes(needle) && AccessApi.agentRefusal(null, path) === null;
+      path.toLowerCase().includes(needle) && ownOrNoHome(path) && AccessApi.agentRefusal(null, path) === null;
     const [content, source, document] = await Promise.all([
       this.searchContent(needle, matches),
       sourcePaths().then((paths) => paths.filter(matches)),
@@ -622,6 +627,19 @@ export class CmsLogic extends ApiLogic {
     const readable = this.contentReader(actingActor());
     const verdicts = await Promise.all(rows.map(readable));
     return rows.filter((_, i) => verdicts[i]).map((row) => row.path);
+  }
+
+  /** See {@link CmsApi.readableClasses}. */
+  @CallSecurity(CmsApiCallers)
+  public readableClasses(classes: readonly string[]): string[] {
+    // The reader is derived, never told: the one acting, or nobody.
+    const actor = actingActor();
+    const home = actor === null ? null : ParcelApi.homePathFor(actor.getIdentityPath());
+    return classes.filter(
+      (cls) =>
+        !cls.startsWith('/home/') ||
+        (home !== null && (cls === home || cls.startsWith(`${home}/`))),
+    );
   }
 
   /**
