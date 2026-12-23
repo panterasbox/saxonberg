@@ -242,7 +242,13 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
       try {
         norms = this.remember(doc.getPath(), this.parse(doc.getData(), doc.getPath())).getNorms();
       } catch (err) {
-        await this.diagnose(doc.getPath(), `${(err as Error).message} — its house rules expect nothing until it is fixed`);
+        // A malformed house rule is said where its author reads (`errors`), and skipped.
+        const { DiagnosticApi } = await import('../../../api/diagnostics');
+        await DiagnosticApi.record({
+          path: doc.getPath(),
+          severity: 'error',
+          message: `LawCatalogue: ${(err as Error).message} — its house rules expect nothing until it is fixed`,
+        });
         continue;
       }
       for (const clause of norms) {

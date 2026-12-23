@@ -277,18 +277,27 @@ describe('what the bowl keeps is somebody\'s (sanitation D17)', () => {
     // A restroom (a room with a toilet) expects at worst `marked` — the one
     // default, where no house rule says (sanitation D145).
     expect(await new Commons(room).upkeep()).toBe('marked');
+    // ⭐ Standing open (no stall), it is found by its next USER, not by
+    // whoever walks in (sanitation Q3): Bo's coming in reads nothing.
     ContainmentApi.move(bo, room);
-    room.onEntered(bo as never, null as never);
     for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));
-    expect(beats.map((b) => [b.beat, b.roles.soiler, b.roles.affected, b.params.what])).toEqual([
-      ['soil', MARA, BO, 'place'],
-    ]);
-    // Bo's use flushes it all away — Mara's with it.
+    expect(beats).toEqual([]);
+    // Bo's use finds it — and then flushes it all away, Mara's with it.
     sink.state = null;
     expect(await t.take(use(0.3), bo)).toBe('flushed');
     for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));
+    expect(beats[0] && [beats[0].beat, beats[0].roles.soiler, beats[0].roles.affected, beats[0].params.what]).toEqual([
+      'soil', MARA, BO, 'place',
+    ]);
     expect(t.hasLeftBy()).toBe(false);
     expect(beats.slice(1).map((b) => [b.beat, b.roles.tidier, b.roles.for])).toEqual([['tidy', BO, MARA]]);
+    // Mara using her own unflushed bowl finds nothing of hers.
+    beats.length = 0;
+    sink.state = 'off';
+    expect(await t.take(use(0.4, 0.2), mara)).toBe('kept');
+    expect(await t.take(use(0.1), mara)).toBe('kept');
+    for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));
+    expect(beats).toEqual([]);
   });
 });
 

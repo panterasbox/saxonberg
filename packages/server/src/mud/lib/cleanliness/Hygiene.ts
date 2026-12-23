@@ -96,13 +96,14 @@ export interface Hygiene {
    */
   washesForWork(): Promise<boolean>;
   /**
-   * ⭐⭐ This body left `place` (a place with a basin) carrying its own dirt
-   * on its hands, unwashed (sanitation D17): the `soil` beat (what: hands),
-   * when the place expects something (a norm resolves for it) and somebody
-   * there saw them go — `staff` when the body is on shift for a house
-   * operating a place whose norm says staff wash. Told once per dirt.
+   * ⭐⭐ This body left `place` carrying its own dirt on its hands, unwashed
+   * (sanitation D17, D147): the `soil` beat (what: hands), when a basin
+   * stands there, the place expects something (its house rules, or the
+   * restroom default) and somebody there saw them go — `staff` when the
+   * body is on shift for a house whose rules say staff wash. Told once per
+   * dirt. Asked by the crossing of a body {@link carriesOwnDirtOnHands}.
    */
-  noteLeftUnwashed(place: Location): Promise<void>;
+  noteLeftUnwashed(place: Stuff): Promise<void>;
   /**
    * ⭐ What these hands would pass on, with whose it was (sanitation D19):
    * the carried loads on the layer at each hand — a glove when worn, else
@@ -423,12 +424,18 @@ export function HygieneMixin<
       return this.ownHandDirt().length > 0;
     }
 
-    public async noteLeftUnwashed(place: Location): Promise<void> {
+    public async noteLeftUnwashed(left: Stuff): Promise<void> {
       const self = this as unknown as Stuff;
       const me = self.getIdentityPath();
       const dirt = this.ownHandDirt();
       if (!me || dirt.length === 0) return;
-      const norm = await new Commons(place).upkeep();
+      // ⚠ Imported on use: the place sits above the body in the import graph.
+      const { default: Place } = await import('../place/Location');
+      if (!(left instanceof Place)) return;
+      const place: Location = left;
+      const commons = new Commons(place);
+      if (!(await commons.holdsBasin())) return;
+      const norm = await commons.upkeep();
       if (norm === null) return;
       // Seen by the room it left, as it went.
       const witnesses = PerceptionApi.witnessesOf(self, { place });

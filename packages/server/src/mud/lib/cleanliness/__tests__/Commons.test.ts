@@ -23,10 +23,19 @@ import { DirtKinds } from '../DirtKind';
 import type { BeatOccurrence } from '../../narrative/Beat';
 import type { Creature } from '../../creature/Creature';
 import { Actor } from '../../creature/Actor';
-import type Exit from '../../boundary/Exit';
 import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { installDirtKinds, soilBody } from './soil-fixtures';
 import { DocumentApi } from '../../../api/document';
+import { ExecutionContextApi } from '../../../api/execution-context';
+import { LocomotionLogic } from '../../../platform/idea/api/LocomotionLogic';
+import { buildAllModes } from '../../locomotion/__tests__/test-helpers';
+import Exit from '../../boundary/Exit';
+import Floor from '../../../platform/thing/Floor';
+import Booth from '../../../platform/thing/Booth';
+import Basin from '../../../platform/thing/Basin';
+import { Commons } from '../Commons';
+import type { Container } from '../../spatial/Container';
+import type { Stuff } from '../../stuff/Stuff';
 import { ParcelApi } from '../../../api/parcel';
 import LawCatalogue from '../../../platform/idea/catalogue/LawCatalogue';
 import type { StoredDocument } from '../../document/StoredDocument';
@@ -163,17 +172,50 @@ describe('leftBy — the dirt remembers who left it (D17)', () => {
   });
 });
 
-describe('soil — the next one in finds it (D17)', () => {
-  it('⭐ fires once, against the place\'s norm, naming leaver, finder and the place', async () => {
+/** A body that walks (an acting body) with soilBody's hands — the crossing's mover. */
+function walker(name: string): Actor {
+  const w = watcher(name);
+  w.setSpecies(soilBody().getSpecies()!);
+  return w;
+}
+
+/** The room's floor, fitted as a place's floor is. */
+function floored(r: Location): Floor {
+  const f = makeStuff(() => new Floor());
+  r.addFixture(f, 'floor');
+  return f;
+}
+
+/** A way from `from` to `to`. */
+function way(from: Stuff, to: Stuff): Exit {
+  return StuffApi.createSync(
+    () => new Exit({ direction: 'north', source: from as Stuff & Container, destination: to as Stuff & Container }),
+  );
+}
+
+/** ⭐ A REAL crossing (sanitation D147): the bare `traverse`, as a carrier runs it. */
+async function cross(body: Actor, exit: Exit): Promise<void> {
+  const guard = await ExecutionContextApi.run(null, LocomotionLogic, 'carry', undefined, () =>
+    body.traverse(exit, 'walk', { silent: true }),
+  );
+  expect(guard).toEqual({ ok: true });
+  await settle();
+}
+
+describe('soil — the next one in finds it (D17, D147: asked at the crossing)', () => {
+  beforeEach(() => buildAllModes());
+
+  it("⭐ on the FLOOR: fires once, against the place's house rule, naming leaver, finder and the place", async () => {
+    const hall = room(null);
     const r = room();
-    const m = mat(r);
+    const floor = floored(r);
     const mara = person('mara');
-    const bo = person('bo');
-    const cy = person('cy');
-    m.soil(DirtKinds.URINE, 0.5, mara);
-    into(bo, r);
-    r.onEntered(bo as never, NO_EXIT);
-    await settle();
+    const bo = walker('bo');
+    const cy = walker('cy');
+    ContainmentApi.move(bo as never, hall as never);
+    ContainmentApi.move(cy as never, hall as never);
+    floor.soil(DirtKinds.URINE, 0.5, mara);
+    await cross(bo, way(hall, r));
     expect(beats).toHaveLength(1);
     expect(beats[0]).toMatchObject({
       beat: 'soil',
@@ -182,9 +224,7 @@ describe('soil — the next one in finds it (D17)', () => {
       durable: false,
     });
     // Ten people walking in tell it once.
-    into(cy, r);
-    r.onEntered(cy as never, NO_EXIT);
-    await settle();
+    await cross(cy, way(hall, r));
     expect(beats).toHaveLength(1);
   });
 
@@ -194,15 +234,51 @@ describe('soil — the next one in finds it (D17)', () => {
     ['within the norm (a dive bar tolerates soiled)', 'bo', { upkeep: 'soiled' }, false],
     ['no norm at all (a dining room nobody declared)', 'bo', null, false],
   ])('nothing for %s', async (_why, finder, norms, accident) => {
+    const hall = room(null);
     const r = room(norms as { upkeep: string } | null);
-    const m = mat(r);
-    const mara = person('mara');
-    const who = finder === 'mara' ? mara : person(finder);
-    m.soil(DirtKinds.URINE, 0.5, mara, '', null, accident);
-    into(who, r);
-    r.onEntered(who as never, NO_EXIT);
-    await settle();
+    const floor = floored(r);
+    const who = walker(finder);
+    ContainmentApi.move(who as never, hall as never);
+    floor.soil(DirtKinds.URINE, 0.5, finder === 'mara' ? who : person('mara'), '', null, accident);
+    await cross(who, way(hall, r));
     expect(beats).toHaveLength(0);
+  });
+
+  it('⭐ in a STALL: the stall stepped into finds its own; the room outside read nothing', async () => {
+    const r = room();
+    const stall = makeStuff(() => new Booth());
+    ContainmentApi.move(stall as never, r as never);
+    const bowl = mat(r);
+    ContainmentApi.move(bowl as never, stall as never);
+    const bo = walker('bo');
+    ContainmentApi.move(bo as never, r as never);
+    bowl.soil(DirtKinds.FECES, 0.5, person('mara'));
+    await cross(bo, way(r, stall));
+    expect(beats.map((b) => [b.beat, b.roles.soiler, b.roles.affected, b.params.what])).toEqual([
+      ['soil', '/platform/agent/Avatar/mara', '/platform/agent/Avatar/bo', 'place'],
+    ]);
+  });
+
+  it('⭐ a crossing between two places nobody has fouled reads no contents and no law', async () => {
+    const hall = room(null);
+    const r = room();
+    floored(hall);
+    floored(r);
+    for (let i = 0; i < 5; i++) mat(r);
+    const bo = walker('bo');
+    ContainmentApi.move(bo as never, hall as never);
+    // (The crossing's own hazard pass still lists what is here; the commons
+    // adds no read of its own.)
+    const found = vi.spyOn(Floor.prototype, 'noteFoundBy');
+    const surfaces = vi.spyOn(Commons.prototype, 'surfaces');
+    const basin = vi.spyOn(Commons.prototype, 'holdsBasin');
+    const law = vi.spyOn(LawCatalogue.prototype, 'normAt');
+    await cross(bo, way(hall, r));
+    expect(found).not.toHaveBeenCalled();
+    expect(surfaces).not.toHaveBeenCalled();
+    expect(basin).not.toHaveBeenCalled();
+    expect(law).not.toHaveBeenCalled();
+    expect(beats).toEqual([]);
   });
 });
 
@@ -245,16 +321,26 @@ describe('tidy — somebody cleans what they did not leave (D17)', () => {
   });
 });
 
-describe('soil (hands) — walking your own dirt out unwashed, seen (D17)', () => {
-  it('⭐ seen at the basins: told once; unseen or washed, nothing', async () => {
+describe('soil (hands) — walking your own dirt out unwashed, seen (D17, D147: asked at the crossing)', () => {
+  beforeEach(() => buildAllModes());
+
+  /** A basin where hands are washed. */
+  function basinIn(r: Location): void {
+    const b = makeStuff(() => new Basin());
+    ContainmentApi.move(b as never, r as never);
+  }
+
+  it('⭐ seen at the basins: told once; washed, nothing', async () => {
     const r = room();
-    const mara = person('mara');
+    const hall = room(null);
+    basinIn(r);
+    const mara = walker('mara');
     const bo = watcher('bo');
-    into(mara, r);
+    ContainmentApi.move(mara as never, r as never);
     ContainmentApi.move(bo as never, r as never);
     mara.soilHands(DirtKinds.URINE, 0.1, mara);
     expect(mara.carriesOwnDirtOnHands()).toBe(true);
-    await mara.noteLeftUnwashed(r);
+    await cross(mara, way(r, hall));
     expect(beats).toHaveLength(1);
     expect(beats[0]).toMatchObject({
       beat: 'soil',
@@ -270,14 +356,23 @@ describe('soil (hands) — walking your own dirt out unwashed, seen (D17)', () =
     mara.soilHands(DirtKinds.URINE, 0.1, mara);
     mara.washHands({ waterK: 300, hardnessDgh: 4, cleansers: [], effort: 1 });
     expect(mara.carriesOwnDirtOnHands()).toBe(false);
+  });
 
-    // Unseen: nobody there.
-    const alone = person('alone');
-    const empty = room();
-    into(alone, empty);
-    alone.soilHands(DirtKinds.URINE, 0.1, alone);
-    await alone.noteLeftUnwashed(empty);
+  it.each([
+    ['unseen — nobody there', true, true],
+    ['no basin where it left', false, false],
+  ])('nothing when %s', async (_why, basin, alone) => {
+    const r = room();
+    const hall = room(null);
+    if (basin) basinIn(r);
+    const mara = walker('mara');
+    ContainmentApi.move(mara as never, r as never);
+    if (!alone) ContainmentApi.move(watcher('bo') as never, r as never);
+    mara.soilHands(DirtKinds.URINE, 0.1, mara);
+    await cross(mara, way(r, hall));
     expect(beats).toHaveLength(0);
+    // Not told, so it is still carried.
+    expect(mara.carriesOwnDirtOnHands()).toBe(true);
   });
 });
 

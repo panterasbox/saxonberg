@@ -112,15 +112,13 @@ export default class DropInRoom extends Room {
   }
 
   /** The occupant's line going in, when the row states one. */
-  public override onEntered(mover: Stuff & Mobile & Containable, via: Exit): void {
+  public onEntered(mover: Stuff & Mobile & Containable, _via: Exit): void {
     this.tell(mover, this.enteredWords);
-    super.onEntered(mover, via);
   }
 
   /** The line coming out, when the row states one. */
-  public override onExited(mover: Stuff & Mobile & Containable, via: Exit): void {
+  public onExited(mover: Stuff & Mobile & Containable, _via: Exit): void {
     this.tell(mover, this.leftWords);
-    super.onExited(mover, via);
   }
 
   public override onContainableAdded(thing: Stuff & Containable, from?: Stuff | null): void {

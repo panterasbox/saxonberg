@@ -40,10 +40,6 @@ import type { FieldMeta } from '../mixin';
 import type { IllustrationSubject } from '../media/Illustration';
 import type { AnyActRefusal } from '../craft/ActPlan';
 import { Amenities } from './Amenity';
-import { Commons } from '../cleanliness/Commons';
-import type { Soilable } from '../cleanliness/Soilable';
-import type { Mobile } from '../spatial/Mobile';
-import type { Containable } from '../spatial/Containable';
 import type { Amenity, AmenityAnswer, AmenityDeclaration, AmenityRecord } from './Amenity';
 import type { Zone } from '../zone/Zone';
 
@@ -153,48 +149,6 @@ export default class Location extends LocationBase {
   /** A zone's own `amenities:` — only a region in space declares one. */
   private amenitiesOf(zone: Zone): Amenities | null {
     return zone instanceof SpatialZone ? zone.getAmenities() : null;
-  }
-
-  /**
-   * @hook ⭐ A body came in (the crossing's post-move notice): the commons
-   * reads what it walked into (sanitation D17). Each soilable thing here —
-   * the floor, a toilet, a basin; never a body — is asked whether its dirt,
-   * left by somebody else, is past what this place expects
-   * (`SoilableMixin.noteFoundBy`). A place nobody has left dirt in asks
-   * nothing further. A subclass that words an arrival calls `super`.
-   */
-  public onEntered(mover: Stuff & Mobile & Containable, _via: Exit): void {
-    for (const t of this.commonsSurfaces()) {
-      if (!t.hasLeftBy()) continue;
-      t.noteFoundBy(mover).catch((err: unknown) => console.error('commons: an arrival was not read', err));
-    }
-  }
-
-  /**
-   * @hook ⭐ A body left (the crossing's post-move notice): a place with a
-   * basin in it asks the body whether it is carrying its own restroom dirt
-   * out unwashed (`HygieneMixin.noteLeftUnwashed`) — a place that expects
-   * nothing asks nothing. A subclass that words a departure calls `super`.
-   */
-  public onExited(mover: Stuff & Mobile & Containable, _via: Exit): void {
-    if (!MixinApi.isHygienic(mover) || !mover.carriesOwnDirtOnHands()) return;
-    void new Commons(this)
-      .holdsBasin()
-      .then(async (basin) => {
-        if (basin) await mover.noteLeftUnwashed(this);
-      })
-      .catch((err: unknown) => console.error('commons: a departure was not read', err));
-  }
-
-  /** The soilable surfaces a person finds here: the floor and what stands here, never a body. */
-  private commonsSurfaces(): (Stuff & Soilable)[] {
-    const out: (Stuff & Soilable)[] = [];
-    const floor = this.getFloor() as unknown as Stuff | null;
-    if (floor && MixinApi.isSoilable(floor)) out.push(floor);
-    for (const c of this.getContents()) {
-      if (!c.isAgent() && MixinApi.isSoilable(c)) out.push(c);
-    }
-    return out;
   }
 
   /**

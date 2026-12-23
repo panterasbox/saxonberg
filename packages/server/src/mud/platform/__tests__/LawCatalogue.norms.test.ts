@@ -7,7 +7,7 @@
  */
 
 import "../../../test-bootstrap";
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi, type MockInstance } from "vitest";
 import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import YAML from "yaml";
@@ -106,7 +106,7 @@ function record(extent: string): ParcelRecord {
 
 describe("normAt — the house rules over a place (D144)", () => {
   let stored: StoredDocument[];
-  let list: ReturnType<typeof vi.spyOn>;
+  let list: MockInstance<(prefix: string) => Promise<StoredDocument[]>>;
   let diagnosed: string[];
 
   const cat = (): LawCatalogue => StuffApi.singletonSync("/platform/idea/catalogue/LawCatalogue", () => new LawCatalogue());

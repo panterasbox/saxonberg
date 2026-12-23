@@ -1894,6 +1894,18 @@ Comments only: `…/market/convenience.yaml`, `…/dive-bar/restroom.yaml`,
 - **D156 — `noteFoundBy` filters before it reads the law** (build R1b). It is `async` now (the house rules are a
   document read); the sync scan for somebody else's untold, unaccidental dirt runs first, so a thing whose only dirt is
   the finder's own, an accident's or already told reads no rule at all. The `soil` beat's facts are unchanged.
+- **D157 — the departure is asked in the crossing, not on `HygieneMixin.onTraversed`** (build R1c; D147's fallback).
+  The `onTraversed` chain is a duck-typed probe at every link (`typeof inner === 'function'` on the base prototype —
+  `Respiration`, `Cartographer`), and a third copy would be a new probe in the diff (the brief's P4: fixed in the wave,
+  never added). So `crossExit`, beside the feet, asks `MixinApi.isHygienic(mover) && mover.carriesOwnDirtOnHands()` →
+  `noteLeftUnwashed(source)` — typed narrowing, the hygiene still decided on the mixin. `noteLeftUnwashed` now takes the
+  place left (any `Stuff`) and owns both gates D146 named: a `Location`, a basin there (`Commons.holdsBasin`), then the
+  upkeep. Nothing joins the `onTraversed` chain, so risks 4 and 5 cannot fire; `witness.test.ts` holds the order.
+- **D158 — Q3: an open toilet's bowl is found at its next use** (build R1c; the owner's answer). `Toilet.take(load,
+  by)` asks `noteFoundBy(by)` first, when the bowl remembers anybody, and awaits it before the flush can take the dirt
+  — so the beat order is *soil* then *tidy*, as it was when the arrival scan found it. A stall's toilet was found on
+  stepping in and is told once; the user's own dirt is never theirs to find. A basin standing open is not found on
+  arrival any more (the owner's Q3 named the toilet only).
 
 ### New and retired substrate (P1, P10–P13, P17)
 
@@ -2045,6 +2057,22 @@ Each ends at a commit and leaves the branch green on `test:near` + `lint:family`
   `commonsSurfaces` off `Location`, `super` calls out of `DropInRoom` and `Tombstone`. *Accept:* `Commons.test.ts`
   drives a real `traverse` for *found on the floor*, *found in a stall* and *left unwashed*; a spy shows a crossing
   between two clean places reads no contents and no law; `witness.test.ts` order unchanged. **~50 min.**
+  ✅ **Done (build R1c, 2026-12-23, ~25 min wall + the verification batch).** The two asks sit in `crossExit` — the
+  module-private bare crossing in `lib/spatial/Mobile.ts` that `Mobile.traverse` runs and `LocomotionApi.go` (the act,
+  after #375) reaches through it, so riders, led animals and carried bodies pass it too — right after
+  `toFloor.receiveTraffic(mover)`: the arrival floor's `hasLeftBy()` → `noteFoundBy(mover)`, and the departure as D157
+  (not `onTraversed`). `Location.onEntered/onExited` and `commonsSurfaces` gone; `DropInRoom` keeps its words without
+  `super`; `Tombstone.ts` restored from the merge point `5f7ca7ebc6` (only W6 had touched it). Q3: `Toilet.take` finds
+  somebody else's unflushed bowl for its next user before the flush (D158). `Commons.test.ts` drives real `traverse`
+  crossings (floor, stall, hands, a clean crossing with spies on the floor's `noteFoundBy`, `Commons` and `normAt`);
+  mutation-checked (both asks disabled → the floor and hands cases go red). Risk 4/5 do not arise (D157).
+  **R1 verification (once, after R1c, tip before the R1c commit):** server tsc 0 errors (462 s, then 131 s after a
+  test-type fix), wire tsc 0 (9 s); `pnpm test:near` 1084 files / 11125 tests green (2236 s — wide because `Mobile` and
+  `Location` are near everything); test-fixtures 294 ✓ (78 s), generic-objects 54 ✓ (14 s) — panterasbox-lounge,
+  compact-law and morality-commons have no vitest; gates laws, closed-vocabularies, duck-typing, lib-statics,
+  object-verbs, mixin-order, mixin-names, api-gates, stuff-surface, host-escapes, characterization, tropes, row-repeats,
+  folders, instanceable, field-meta, content-refs, module-scope, imports ✓; restrooms 144 / 144 ✓; silent-catch went
+  959/958 on the malformed-rule catch and is 958 ✓ after it reports through `DiagnosticApi.record` directly.
 - **R1d — amenities on the claim** (waits on Q2; independent of R1a–c). D148–D151, the four manifests' entries, the
   five rows' `amenities:` and both zone/place fields deleted, comments in `restroom-door.yaml`, `DropInDoor.ts`,
   `convenience.yaml`, `dive-bar/restroom.yaml`. *Accept:* the seven `Location.amenity` cases pass as registry cases

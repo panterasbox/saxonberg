@@ -98,8 +98,7 @@ export default class Tombstone extends Location {
    * pin it open forever, and anything still inside goes wherever a
    * destructing container sends its occupants.
    */
-  public override onExited(mover: Stuff & Mobile & Containable, via: Exit): void {
-    super.onExited(mover, via);
+  public onExited(_mover: Stuff & Mobile & Containable, _via: Exit): void {
     const self = this as unknown as Stuff;
     const contents = (
       this as unknown as { getContents(): Stuff[] }

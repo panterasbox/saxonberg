@@ -165,9 +165,13 @@ export default class Toilet extends ToiletBase {
    * when the toilet can flush, else the bowl keeps it — unless the bowl
    * has no room for it, when nothing is taken (`full`). Ordinary use
    * leaves its little film. ⭐ What the bowl keeps soils it with `by`'s name
-   * on it (D17): the dirt remembers who left it.
+   * on it (D17): the dirt remembers who left it. ⭐ And somebody else's,
+   * left unflushed, is FOUND by the one who comes to use it (sanitation
+   * Q3) — before their own use takes it down. A toilet in a stall was found
+   * already, stepping in, and is told once.
    */
   public async take(load: WasteLoad, by: Stuff | null = null): Promise<ToiletUse> {
+    if (by !== null && this.hasLeftBy()) await this.noteFoundBy(by);
     if ((await this.flushWith(load, by)) === null) {
       this.leaveUseFilm();
       return 'flushed';
