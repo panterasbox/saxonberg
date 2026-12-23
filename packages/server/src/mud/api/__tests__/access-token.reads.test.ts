@@ -35,7 +35,8 @@ import { CommandGiverMixin } from '../../lib/command/CommandGiver';
 import { ContainerMixin } from '../../lib/spatial/Container';
 import { ContainableMixin } from '../../lib/spatial/Containable';
 import type { Stuff } from '../../lib/stuff/Stuff';
-import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
+import { ModuleApi } from '../module';
 import { Collections, PersistenceManager } from '../../../backend/PersistenceManager';
 
 class Player extends CommandGiverMixin(ContainerMixin(ContainableMixin(Idea))) {
@@ -81,9 +82,9 @@ function person(identity = '/test/gallery/alice'): Player {
   return makeStuffAtPath(() => new Player(), BODY_ROW, identity);
 }
 
-function actingAs<T>(actor: Stuff, agent: AgentMark | null, fn: () => Promise<T>): Promise<T> {
+function actingAs<T>(actor: Stuff, agent: AgentMark | null, fn: () => Promise<T>, caller: Stuff | null = null): Promise<T> {
   return ExecutionContextApi.runRoot(
-    null,
+    caller,
     'test.read',
     () => {
       ExecutionContextApi.tagActingAuthor(actor);
@@ -133,24 +134,42 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
+/**
+ * ⭐ The shell's `cat` as the caller — the row doors admit only their
+ * callers (cms /finalize), and the token's gate is what is asked here.
+ */
+function cat(): Stuff {
+  class CatCaller extends Idea {}
+  ModuleApi._stampForTest(CatCaller, '/platform/idea/cmd/shell/CatController');
+  return makeStuff(() => new CatCaller());
+}
+
 describe('content rows — the door `cat`, `ls`, `grep` and `cp` read through', () => {
+  it('⭐ is not a public read: a script outside the shell\'s readers is refused (cms /finalize)', async () => {
+    const alice = person();
+    await expect(actingAs(alice, null, async () => TemplateApi.row(ROW_ELSEWHERE))).rejects.toThrow(/denied TemplateApi\.row/);
+    await expect(actingAs(alice, null, async () => TemplateApi.rowsUnder('/test'))).rejects.toThrow(
+      /denied TemplateApi\.rowsUnder/,
+    );
+  });
+
   it('a hand reads any row; a token without `read` cannot; with it, only inside its extent', async () => {
     const alice = person();
-    expect((await actingAs(alice, null, () => TemplateApi.row(ROW_ELSEWHERE)))?.path).toBe(ROW_ELSEWHERE);
-    expect(await refusalOf(() => actingAs(alice, mark(['run']), () => TemplateApi.row(ROW)))).toBe('token-scope-read');
+    expect((await actingAs(alice, null, () => TemplateApi.row(ROW_ELSEWHERE), cat()))?.path).toBe(ROW_ELSEWHERE);
+    expect(await refusalOf(() => actingAs(alice, mark(['run']), () => TemplateApi.row(ROW), cat()))).toBe('token-scope-read');
     const glass = mark(['read', 'run'], '/test/gallery');
-    expect((await actingAs(alice, glass, () => TemplateApi.row(ROW)))?.path).toBe(ROW);
-    expect(await refusalOf(() => actingAs(alice, glass, () => TemplateApi.row(ROW_ELSEWHERE)))).toBe('token-extent-path');
+    expect((await actingAs(alice, glass, () => TemplateApi.row(ROW), cat()))?.path).toBe(ROW);
+    expect(await refusalOf(() => actingAs(alice, glass, () => TemplateApi.row(ROW_ELSEWHERE), cat()))).toBe('token-extent-path');
   });
 
   it('a listing is the same door: refused above or outside the extent, read inside it', async () => {
     const alice = person();
     const glass = mark(['read', 'run'], '/test/gallery');
-    expect(await refusalOf(() => actingAs(alice, glass, () => TemplateApi.rowsUnder('/test')))).toBe('token-extent-path');
-    expect(await refusalOf(() => actingAs(alice, mark(['run']), () => TemplateApi.rowsUnder('/test/gallery')))).toBe(
+    expect(await refusalOf(() => actingAs(alice, glass, () => TemplateApi.rowsUnder('/test'), cat()))).toBe('token-extent-path');
+    expect(await refusalOf(() => actingAs(alice, mark(['run']), () => TemplateApi.rowsUnder('/test/gallery'), cat()))).toBe(
       'token-scope-read',
     );
-    await expect(actingAs(alice, glass, () => TemplateApi.rowsUnder('/test/gallery'))).resolves.toBeInstanceOf(Array);
+    await expect(actingAs(alice, glass, () => TemplateApi.rowsUnder('/test/gallery'), cat())).resolves.toBeInstanceOf(Array);
   });
 });
 

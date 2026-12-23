@@ -47,6 +47,19 @@ const LOGIC_CLASS_FILE = fileURLToPath(
 /** Resolve the HMR-able TemplateLogic singleton (sync). */
 const APP_STORE = '/platform/idea/AppStore';
 
+/**
+ * ⭐ Who reads a row whole by path (cms /finalize): the shell's four
+ * readers and the CMS's locate — not any script. A row's read rule is the
+ * CMS's; these doors apply only a token's.
+ */
+const TemplateRowReaders = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/cmd/shell/CatController'),
+  SecurityPolicies.FromModule('/platform/idea/cmd/shell/CpController'),
+  SecurityPolicies.FromModule('/platform/idea/cmd/shell/LsController'),
+  SecurityPolicies.FromModule('/platform/idea/cmd/shell/GrepController'),
+  SecurityPolicies.FromModule('/platform/idea/api/CmsLogic#CmsLogic'),
+);
+
 function logic(): TemplateLogic {
   return StuffApi.singletonSync(
     LOGIC_PATH,
@@ -166,21 +179,25 @@ export class TemplateApi {
   }
 
   /**
-   * ⭐ The row at `path` as a READER asks for it (cms D8) — the door `cat`
-   * reads a row through: through an access token, refused without `read`
-   * or outside the token's extent (the token's refusal is thrown); by
-   * hand, exactly `Template.findByPath`. Null when there is no row.
+   * ⭐ The row at `path` as the shell's readers ask for it (cms D8) — the
+   * door `cat` and `cp` read a row through: through an access token,
+   * refused without `read` or outside the token's extent (the token's
+   * refusal is thrown); by hand, exactly `Template.findByPath`, applying
+   * NO content read rule — what those verbs show a hand is unchanged (the
+   * CMS asks its own read rule before it asks here). Null when there is no
+   * row. ⚠ Not a public read: admitted only to its callers (cms /finalize).
    */
-  @CallSecurity(SecurityPolicies.Public)
+  @CallSecurity(TemplateRowReaders)
   public static async row(path: string): Promise<Template | null> {
     return logic().row(path);
   }
 
   /**
-   * Every row at or under `path` as a READER asks for them — the door
-   * `ls` and `grep` list through, gated as {@link row} is, at `path`.
+   * Every row at or under `path` as the shell's readers ask for them — the
+   * door `ls` and `grep` list through, gated as {@link row} is, at `path`,
+   * and admitted to the same callers.
    */
-  @CallSecurity(SecurityPolicies.Public)
+  @CallSecurity(TemplateRowReaders)
   public static async rowsUnder(path: string): Promise<Template[]> {
     return logic().rowsUnder(path);
   }

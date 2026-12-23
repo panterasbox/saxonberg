@@ -114,8 +114,11 @@ pnpm --filter @saxonberg/server gen:authorship \
   || echo "prepare: gen:authorship failed — pack rows are credited by the in-game authoring record alone until the next start" >&2
 
 # ── 6. the reference (cms W3) ──
-# The newest version CI has published: the registry's package list, newest
-# first — or, for a `file://` root, the greatest folder name. Its stamp
+# The newest version CI has published: the GREATEST key — `<UTC date of the
+# commit>-<sha>` (`build-reference`), so by the commit's date, never by when
+# a run uploaded it: a manual run on an older commit cannot become the
+# reference (cms /finalize). The registry's list (its newest hundred) or,
+# for a `file://` root, the folder names. Its stamp
 # (`reference.json`'s `key`) must name the version asked for, and the stamp
 # is put in place last, so a start stopped half-way fetches again.
 API="$ROOT/packages/server/docs/api"
@@ -128,8 +131,8 @@ key_of() {
 case "$REFERENCES" in
   file://*) REF_KEY="$(find "${REFERENCES#file://}" -mindepth 2 -maxdepth 2 -name reference.tgz 2>/dev/null | sort | tail -1 | xargs -r dirname | xargs -r basename)" || REF_KEY="" ;;
   */packages/generic/*)
-    LIST="${REFERENCES%/packages/generic/*}/packages?package_type=generic&package_name=${REFERENCES##*/}&order_by=created_at&sort=desc&per_page=1"
-    REF_KEY="$(curl -fsSL --max-time 30 "$LIST" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const v=JSON.parse(s)[0]?.version;process.stdout.write(typeof v==="string"&&/^[\w.+-]+$/.test(v)?v:"")}catch{}})')" || REF_KEY="" ;;
+    LIST="${REFERENCES%/packages/generic/*}/packages?package_type=generic&package_name=${REFERENCES##*/}&order_by=created_at&sort=desc&per_page=100"
+    REF_KEY="$(curl -fsSL --max-time 30 "$LIST" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const v=JSON.parse(s).map(p=>p?.version).filter(v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}-[\w.+-]+$/.test(v)).sort().pop();process.stdout.write(v??"")}catch{}})')" || REF_KEY="" ;;
   *) REF_KEY="" ;;
 esac
 SERVED_REF="$(key_of "$API")"

@@ -3,14 +3,25 @@
  * Api tier** (owner ruling 17, cms W1b).
  *
  * The import guard (`src/services/loader/import-rule.js`) stops game code
- * IMPORTING a capability. Three host reaches are not imports, so neither
+ * IMPORTING a capability. These host reaches are not imports, so neither
  * the guard nor `lint:imports` sees them:
  *
  *  - `process` — the environment, the exit, `process.binding`,
  *    `process.getBuiltinModule` (a built-in with no import at all);
  *  - `globalThis` — whatever the host hung on the global;
- *  - `.constructor.constructor` — from any function to the host realm's
- *    `Function`, and from there to anything.
+ *  - `Function(…)` / `new Function(…)` — code from a string, in the host
+ *    realm, where `process` and `import()` are one line away;
+ *  - `eval` — direct (`eval(…)`) or indirect (`(0, eval)(…)`, `const e =
+ *    eval`): any reference to the global;
+ *  - `.constructor.constructor`, and a single `.constructor(…)` CALL (or
+ *    `['constructor'](…)`) — from a function value to the host realm's
+ *    `Function`, and from there to anything. (`new this.constructor()` is a
+ *    copy of one's own class, not a call, and is not counted.)
+ *
+ * ⭐ Owner ruling 17's intent (cms /finalize): any host escape in game
+ * code outside the Api tier is a deliberate, flagrant act — so the census
+ * names every shape a reviewer would call one. It is a census, not a
+ * sandbox: there is no runtime guard on these (out of scope).
  *
  * This counts each in **game code outside the Api tier**: the kernel's
  * `src/mud/` (less `mud/api/**` and `mud/platform/idea/api/**`, the tier
@@ -42,11 +53,36 @@ import { tierOf } from "../src/services/loader/import-rule";
 
 const REPO_ROOT = join(MUD, "../../../..");
 
-/** Unmarked host escapes in game code — census 4 at cms W1b, all four marked: 0. */
+/**
+ * Unmarked host escapes in game code — census 4 at cms W1b, all four marked:
+ * 0. Widened at cms /finalize (`Function`, `eval`, a `.constructor(…)` call):
+ * the census found none of the new shapes, so the ceiling stays 0.
+ */
 export const HOST_ESCAPES_CEILING = 0;
 
-/** The identifiers that reach the host. */
-const HOST_NAMES = new Set(["process", "globalThis"]);
+/** The identifiers whose every reference reaches the host. */
+const HOST_NAMES = new Set(["process", "globalThis", "eval"]);
+
+/** Is `expr` (parentheses and a comma's last operand unwrapped) the global `name`? */
+function calleeIs(expr: ts.Expression, name: string): boolean {
+  let e: ts.Expression = expr;
+  for (;;) {
+    if (ts.isParenthesizedExpression(e)) e = e.expression;
+    else if (ts.isBinaryExpression(e) && e.operatorToken.kind === ts.SyntaxKind.CommaToken) e = e.right;
+    else break;
+  }
+  return ts.isIdentifier(e) && e.text === name;
+}
+
+/** `x.constructor` or `x['constructor']`. */
+function isConstructorMember(expr: ts.Expression): boolean {
+  if (ts.isPropertyAccessExpression(expr)) return expr.name.text === "constructor";
+  return (
+    ts.isElementAccessExpression(expr) &&
+    ts.isStringLiteralLike(expr.argumentExpression) &&
+    expr.argumentExpression.text === "constructor"
+  );
+}
 
 /** The marker that makes a use deliberate. */
 const MARKER = /\/\/\s*host-escape:\s*\S/;
@@ -80,6 +116,11 @@ export function escapesIn(file: string, text: string): Array<{ line: number; wha
   };
   const visit = (node: ts.Node): void => {
     if (ts.isIdentifier(node) && HOST_NAMES.has(node.text) && isGlobalReference(node)) note(node, node.text);
+    // `Function(…)` / `new Function(…)` — the callee only: `Function` as a
+    // TYPE (`(x: Function) => …`) reaches nothing.
+    if ((ts.isCallExpression(node) || ts.isNewExpression(node)) && calleeIs(node.expression, "Function")) {
+      note(node, ts.isNewExpression(node) ? "new Function" : "Function(…)");
+    }
     if (
       ts.isPropertyAccessExpression(node) &&
       node.name.text === "constructor" &&
@@ -87,6 +128,8 @@ export function escapesIn(file: string, text: string): Array<{ line: number; wha
       node.expression.name.text === "constructor"
     ) {
       note(node, ".constructor.constructor");
+    } else if (ts.isCallExpression(node) && isConstructorMember(node.expression)) {
+      note(node, ".constructor(…)");
     }
     ts.forEachChild(node, visit);
   };
@@ -121,7 +164,7 @@ function main(): void {
   }
   const ok = ratchet(
     "lint:host-escapes",
-    "unmarked host escapes (process, globalThis, .constructor.constructor) in game code",
+    "unmarked host escapes (process, globalThis, Function, eval, .constructor) in game code",
     unmarked.length,
     HOST_ESCAPES_CEILING,
     unmarked.map((r) => r.row),

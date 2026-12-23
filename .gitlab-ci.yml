@@ -393,7 +393,10 @@ build-reference:
     SAXONBERG_REFERENCE_URL: $CI_PAGES_URL
     SAXONBERG_PUBLIC_URL: https://mud.panterasbox.com
   script:
-    - KEY="$(date -u +%Y-%m-%d)-$CI_COMMIT_SHORT_SHA"
+    # ⭐ The key's date is the COMMIT's (UTC), never the run's: the box
+    # serves the greatest key, so a manual run on an older commit sorts
+    # below the reference already published (cms /finalize).
+    - KEY="$(node -e 'process.stdout.write(new Date(process.argv[1]).toISOString().slice(0,10))' "$CI_COMMIT_TIMESTAMP")-$CI_COMMIT_SHORT_SHA"
     - PKG="$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/reference/$KEY/reference.tgz"
     - >-
       if curl --fail --silent --head --output /dev/null
@@ -413,7 +416,7 @@ build-reference:
       --header "JOB-TOKEN: $CI_JOB_TOKEN"
       --upload-file reference.tgz "$PKG"
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     - if: '$CI_PIPELINE_SOURCE != "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: manual
       allow_failure: true

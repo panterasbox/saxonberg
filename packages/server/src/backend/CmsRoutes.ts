@@ -14,8 +14,9 @@
  * **No authz lives here.** The route validates payload shape, calls the
  * bridge (which resolves the session Avatar + plants the Root frame),
  * and maps the typed errors `CmsApi` throws onto HTTP status codes. All
- * gating is `CmsLogic`'s, mirrored verbatim from `WriteController` — the
- * REST layer adds no new authz surface.
+ * gating is `CmsLogic`'s, which asks each tree's own write gate — the one
+ * the shell's `edit` meets (`TemplateApi`'s for a row) — so the REST layer
+ * adds no new authz surface.
  *
  * The six data routes are `requireCaller` — a session OR a personal
  * access token (the MCP build, D2); the CSRF mint is `requireAuth`

@@ -36,7 +36,10 @@
  * it); a pack file one under `/packages/content/<pkg>/src/` (the shape
  * `transform.js` stamps). The guard's fixture tree (a spawned `tsx`, as
  * Vitest runs no loader hook) is a server-shaped tree in the test's own
- * folder, and nothing about the guard can be switched off.
+ * folder, and nothing about the guard can be switched off. ⭐ What an
+ * import may LAND on is by where this file sits (cms /finalize): a kernel
+ * file reaches its own tree's `src/mud/`, a pack THIS server's, and the
+ * types package is this repository's — never a look-alike directory.
  *
  * Plain JS by necessity, like the rest of `services/loader/`: the loader
  * hook runs in a worker `module.register()` loads, which takes JS only.
@@ -45,7 +48,7 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { posix } from 'node:path';
+import { dirname, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isBuiltin } from 'node:module';
 
@@ -151,6 +154,29 @@ export function allowedKey(tier, key) {
 const MUD_DIR = '/src/mud/';
 const PACK_SRC = /^(.*\/packages\/content\/[^/]+)\/src\/(.*)$/;
 
+/** This rule's own directory (`<server>/src/services/loader`), forward-slashed. */
+const LOADER_DIR = dirname(fileURLToPath(import.meta.url)).replace(/\\/g, '/');
+
+/**
+ * ⭐ THIS server's kernel tree (`<server>/src/mud`): the one `src/mud/` a
+ * pack may reach. Any other directory named `src/mud` — a copy, a fixture,
+ * a folder somebody made to look like one — is not the kernel (cms
+ * /finalize).
+ */
+const SERVER_MUD_ROOT = posix.resolve(LOADER_DIR, '..', '..', 'mud');
+
+/**
+ * ⭐ This repository's shared types package — its workspace directory
+ * (`packages/types/`) and its links in this repository's `node_modules` —
+ * and nothing else: not a `packages/types/` or `@saxonberg/types` folder
+ * anywhere else on the disk (cms /finalize).
+ */
+const TYPES_ROOTS = [
+  `${posix.resolve(LOADER_DIR, '..', '..', '..', '..', 'types')}/`,
+  `${posix.resolve(LOADER_DIR, '..', '..', '..', 'node_modules', '@saxonberg', 'types')}/`,
+  `${posix.resolve(LOADER_DIR, '..', '..', '..', '..', '..', 'node_modules', '@saxonberg', 'types')}/`,
+];
+
 /**
  * A file URL or path as a forward-slashed path with no query (a reload's
  * `?hmr=G` stripped), or null for anything that is not a file.
@@ -237,14 +263,14 @@ export function refusalLine(file, specifier) {
 }
 
 /**
- * Is `path` the shared types package (`@saxonberg/types`, through
- * `node_modules` or the workspace's real path)?
+ * Is `path` THIS repository's shared types package (`@saxonberg/types`,
+ * through this repository's `node_modules` or the workspace's real path)?
  *
  * @param {string} path
  * @returns {boolean}
  */
 function isTypesPackage(path) {
-  return path.includes('/node_modules/@saxonberg/types/') || /\/packages\/types\//.test(path);
+  return TYPES_ROOTS.some((root) => path.startsWith(root));
 }
 
 /**
@@ -279,8 +305,10 @@ export function importRefusal(importerUrl, specifier, resolvedUrl) {
   const place = placeOf(target);
   if (place === null) return refused;
   if (place.kind === 'pack') return null;
-  // A kernel file: the importer's own kernel tree (a pack reaches it as
-  // `@saxonberg/server/mud/…`), never another tree's `src/mud/`.
+  // A kernel file: the importer's own kernel tree, never another tree's
+  // `src/mud/`; and a pack reaches THIS server's kernel alone (as
+  // `@saxonberg/server/mud/…`).
   if (importer.kind === 'kernel' && place.root !== importer.root) return refused;
+  if (importer.kind === 'pack' && place.root !== SERVER_MUD_ROOT) return refused;
   return null;
 }

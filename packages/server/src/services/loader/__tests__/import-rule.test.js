@@ -67,6 +67,13 @@ const TABLE = [
   ['pack:idea/Kiln.ts', '@saxonberg/types', TYPES, true],
   ['pack:idea/Kiln.ts', '../lib/Glass', join(GLASS, 'src', 'lib', 'Glass.ts'), true],
   ['pack:idea/__tests__/Kiln.test.ts', 'node:fs', 'node:fs', true],
+  // ⭐ cms /finalize: a pack reaches THIS server's kernel only, and the
+  // types package is this repository's — never a look-alike directory.
+  ['pack:idea/Kiln.ts', '/tmp/elsewhere/src/mud/lib/Peek', '/tmp/elsewhere/src/mud/lib/Peek.ts', false],
+  ['pack:idea/Kiln.ts', '../../../../../../elsewhere/src/mud/lib/Peek', '/tmp/elsewhere/src/mud/lib/Peek.ts', false],
+  ['pack:idea/Kiln.ts', '/tmp/elsewhere/packages/types/dist/index.js', '/tmp/elsewhere/packages/types/dist/index.js', false],
+  ['pack:idea/Kiln.ts', '/tmp/elsewhere/node_modules/@saxonberg/types/index.js', '/tmp/elsewhere/node_modules/@saxonberg/types/index.js', false],
+  ['lib/x/Foo.ts', '/tmp/elsewhere/packages/types/dist/index.js', '/tmp/elsewhere/packages/types/dist/index.js', false],
 ];
 
 function importerAbs(importer) {
