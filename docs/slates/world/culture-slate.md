@@ -592,3 +592,10 @@ Tolla's culture, modeled in full. Order of work:
     it.
 12. **Only Ninefold Hold is built at alpha** (the owner: *"dont worry about anyone else for now"*). Gullwater, the
     Fellmarch and Harrowdown stay in the slates and the story bible; their staff's names are authored as they stand.
+13. **The city has a name bank of its own.** Today's species banks fold into one tiered Eternal City bank (the names
+    from everywhere), with the Tolkien names dropped. Ninefold names appear in it only at the rare tier, as a hold
+    family settled in the city would.
+14. **On First Cut, Tolla observes it.** The hold's new year shows on the calendar as *First Cut (Ninefold Hold)*; at the
+    bar Tolla lights a lamp and reads a count aloud in the hold tongue (a set phrase), and the regulars see it.
+15. **Everyone sees every culture's holidays.** The city keeps every people's holidays; knowing one confers and measures
+    nothing.
