@@ -43,14 +43,19 @@ Seeds: [go-live-slate](../slates/platform/go-live-slate.md) § *The build list* 
 - **The floor** ([floor.md](../subsystems/floor.md)): two bodies — the Compact's legislature (three houses) and the
   Moderators' Guild (one) — each keeping its elections at `<body>/elections/<house>/<n>`. **Every deadline is in game
   seconds**: a 7-day Speaker vote is 7 game days, about 40 real hours at 4.25×, and stops when the server is down.
+- **The weekly notes** ([releases-slate](../slates/platform/releases-slate.md) § 3, [live-ops.md](../subsystems/live-ops.md)):
+  `tools/release-notes` drafts the week from the merges and the deploy ledger, for the Office to edit and post as a
+  `changelog` release, with a copy in `docs/releases/`. **No week has been posted**, and the page shows headlines only, so
+  full notes have nowhere public to be read.
 - **The press**: the anonymous press room and archive; the in-game news card; Rodney's crawl (OBS only).
 - **The policies**: `docs/policies/terms-of-use.md` and `privacy-policy.md`, drafts dated 2026-12-11, *"Takes effect when
   posted on the front page"*. Nothing serves them; nothing asks an age.
 - **The books**: none. The budget slate's design (an authored journal, a generated export, a lint, a runtime read)
   is unbuilt.
 
-**Therefore what is genuinely new here is:** the age question; the two policies served and linked; Play's *The world
-needs* lines read from the boards; the Compact's books and Fund's goals from them; elections on their body's calendar
+**Therefore what is genuinely new here is:** the age question; the two policies served and linked; a public page for each release (the weekly notes) and the
+weekly habit of posting them; Make's moderator line; Play's *The world
+needs* lines read from the boards; the Compact's books and Fund's running costs and capital raised from them; elections on their body's calendar
 and on Coming up; `calendar follow`/`unfollow` with defaults; and the floor's deadlines in real time.
 
 The reuse ledger for the plan is [front-page-slate § Reuse ledger](../slates/client/front-page-slate.md) plus the rows
@@ -62,8 +67,11 @@ added for this build there.
 - **The terms of use and the privacy policy are in effect** — posted on the front page, linked from the footer and from
   the age question.
 - **Play shows what the world needs now**: open work on public boards, ranked by money waiting, each line true.
-- **Fund shows plain goals and progress**, read from the Compact's own books, which the owner keeps by driving Claude.
-- **A visitor can see when the next election closes**, in their own time, and a member can plan to vote.
+- **Fund shows what it costs to run and what has been raised**, read from the Compact's own books, which the owner keeps
+  by driving Claude.
+- **Every weekly refresh has public notes**: a summary on the front page, the full notes one click away.
+- **A visitor sees that the Compact elects its Speakers**, and when, in their own time; a member can plan to vote.
+- **A visitor sees that the Moderators' Guild is accepting moderators**, in one line.
 - **Every player sees the Compact's and the show's dates in their own calendar** without doing anything, and can choose
   others or drop them.
 
@@ -80,6 +88,10 @@ added for this build there.
 - **The show tile's stream still and viewer count** → front-page-slate open 2 (Twitch's terms).
 - **Wall-time reminders** (a ping when a vote is about to close) → nowhere: calendar.md forbids a wall-clock scheduler.
   The reminders are the front page, the day ahead and the floor's own notices.
+- **Spending proposals on the page** (*a bigger server*) → nowhere, deliberately (the owner, 2026-12-23: *"I dont want
+  anything in there about a bigger server"*).
+- **The other offices on the page** (the Guild Master, the Sergeant at Arms…) → their body's calendar inside the game
+  only (the owner).
 - **The inference write path, accrual, the chart by office** → budget-slate's open questions; the first books are hand
   kept on a cash basis.
 - **The Make Worldcrafting row and Play's Raising line** → demand-slate § 6d and capital-allocation-slate § 5b.
@@ -177,29 +189,57 @@ Gig · Deliver a crate of glass to Market Street · the works board · pays 6z
 **Fund** (under its sentence, above the Capital House line):
 
 ```
-PAY FOR ITSELF   $0 of $236 a month
-▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  (0%)
-THEN   A bigger server — more people at once, faster answers · +$40 a month
+Running costs   $236 last month
+Raised          $0 so far
+The Capital House — 0 capital · 3 members
 ```
 
-- *Pay for itself*: support from other people last month (`Income:Support:*` only — never the founder's own money)
-  against last month's running costs, whoever paid them. Last month = the last complete month in the books.
-- *Then*: the first open proposal, its words and monthly cost. No open proposal → the line is absent.
-- No books, or no complete month → the goal block is absent; the Capital House line stays.
-- No line items, no totals, no support button (front-page-slate § 4c).
+- **Running costs**: everything spent in the last complete month in the books, whoever paid it — one total, no line
+  items.
+- **Raised**: support from other people since the books began (`Income:Support:*` — Twitch, YouTube, Kick), a running
+  total; never the founder's own money, never who gave it.
+- No books → both lines absent; the Capital House line stays. No support button, no proposals, no target.
 
-**Coming up** with elections:
+**Make** — the shipped hiring hall becomes **one line** while the guild's ad is open (the owner: *"a fine line between
+teasing them with the complexity but not going over the top"*):
+
+```
+Moderators' Guild — accepting moderators · apply to join →
+```
+
+Who hires from the guild, seats filled and pay stay inside the game. No open ad → the line is absent.
+
+**Latest — the weekly notes** — a release's headline is its summary; every Latest headline (and every archive row)
+opens **that release's own public page**, `?release=<n>`, with its full body:
+
+```
+FROM THE OFFICE OF THE PRIME MINISTER
+Dec 26   Week 2026.52 — the age question, the Compact's books, Speakers on the calendar
+Dec 19   …
+Every notice, in the archive →
+```
+
+The weekly post is the Office's (`press post "<summary>" --body "<the full notes>" --kind changelog --as
+/compact/executive/organization/prime-minister`), drafted by `tools/release-notes` and driven through a **`notes`
+skill**: draft → the owner edits → post as the Office → commit the copy to `docs/releases/<week>.md`.
+
+**Coming up** (sample):
 
 ```
 COMING UP
-Sat, Jan 9 · 10:00 AM      The Bobalu Show
+Sat, Jan 2 · 10:00 AM      The Bobalu Show
 Tue, Jan 12 · 6:00 PM      Election · Speaker of the Capital House — the vote closes
-To be set                  Election · Guild Master of the Moderators' Guild — nominations open
+To be set                  Elections · Speakers of the Labor and Consumer Houses
 ```
 
-- An election shows one row for its **next dated step** (the vote opens / the vote closes) in the visitor's zone; while
-  only nominations are open, an undated row *To be set — nominations open*, sorted last.
-- At most four rows, as today; dated rows first.
+- **The show**: one weekly entry on its program, **Saturdays 10:00 AM Pacific** (America/Los_Angeles, so it stays 10 AM
+  across daylight saving) — the owner's time, set by this build as the show's entry.
+- **The Compact's Speakers only** reach the front page. While a house's seat is vacant and nothing is dated, its
+  election joins **one** undated row — *To be set · Elections · Speakers of the …* naming every such house (today all
+  three: *the Capital, Labor and Consumer Houses*). When a house's vote opens, it leaves that row for its own dated row.
+- Every other body's election (the Guild Master…) and every other office stays off the page — on its body's calendar
+  inside the game.
+- At most four rows; dated rows first, the undated row last.
 
 **In the game**:
 
@@ -280,7 +320,7 @@ itself** / **Then** · **Coming up** · *To be set* · **Terms of use** / **Priv
   where the body is (the Guild's is readable by anyone, as its elections are).
 - **Nobody can write a body's calendar** — it is derived.
 - **The books are written only by merging the journal** (code review — *the books get code review*). The owner drives a
-  `books` skill: *book the AWS invoice*, *open a proposal*, *close it when the spend starts*.
+  `books` skill: *book the AWS invoice*, *book the Twitch payout*.
 
 ### What happens on its own
 
@@ -290,13 +330,13 @@ itself** / **Then** · **Coming up** · *To be set* · **Terms of use** / **Priv
   or featured show change.
 - The floor's deadlines fire at **real** times: the first read at or after the real instant acts, as today with game
   time. ⚠ A deadline that passes while the server is down acts at the first read after it is back up.
-- Play's lines change as gigs are posted, claimed, fulfilled or expire; Fund's goal changes when a merged journal does.
+- Play's lines change as gigs are posted, claimed, fulfilled or expire; Fund's figures change when a merged journal does.
 
 ### The law's notes
 
 - The **Rules of the Floor** windows (legislature settings) are still the PM's `config` until enacted; their unit
   becomes real time. If the compact-law pack's text names a window in game days, it gains *real*. (The plan checks.)
-- **Art. I §2**: Fund shows what money is for and that it arrived; it buys nothing — the goal block never names who
+- **Art. I §2**: Fund shows what running costs and that support arrived; it buys nothing — Fund never names who
   paid.
 
 ### Who carries it
@@ -314,12 +354,14 @@ follows (the calendar's fork question stays the slate's).
 
 - **The bar's supply bounties** are Play's first lines — the story the demand slate tells: *sell it to Dave instead of the
   import* (lens 3b: a blacksmith-shaped hole a stranger can see).
-- **The first books**: December's real costs and one proposal (*a bigger server*), the owner's.
+- **The first books**: December's real costs, the owner's; support $0.
+- **The first weekly notes**: this build's own week, posted by the Office.
+- **The show's entry**: Saturdays 10:00 AM Pacific.
 - **The Speaker elections and the Guild Master's**: the first entries on a body's calendar.
 
 ### The screen
 
-The page as it ships, plus Play's block under Play's sentence, Fund's goal above the Capital House line, election rows in
+The page as it ships, plus Play's block under Play's sentence, Fund's two figures above the Capital House line, election rows in
 Coming up, two footer links, the age modal, and two policy pages. Phone order unchanged.
 
 ## Surface decisions
@@ -329,13 +371,21 @@ Coming up, two footer links, the age modal, and two policy pages. Phone order un
    hinted). Only *13 or older* is kept; a refusal is remembered in the browser and sends nothing to the server.
 2. **Post the drafts as they stand** (the owner): the two policies render from `docs/policies/` and take effect when the
    build is live; the owner may edit the text before merge.
-3. **Fund's goals ride this build, with the books** (the owner: *build the books here*). Beancount journal, generated
+3. **Fund shows running costs and capital raised, from the books** (the owner: *"just post our expenses and show how
+   much capital we've raised"*; *raised* a running total). The books ride this build: beancount journal, generated
    export, a lint that the export is current, the page's read, and the `books` skill — budget-slate's architecture.
+   No proposals.
 4. **No more news** (the owner).
 5. **Play shows gigs only**, from public boards, ranked by money waiting (demand-slate § 6, 6b, 6c).
 6. **Elections are derived on read onto their body's calendar** and never written (personal-calendar-slate § 1).
 7. **Every floor deadline is real time** (personal-calendar-slate § 2): the closing is fixed as a real instant when it
    opens.
+8a. **The weekly notes**: each is a release whose body is the full notes; its headline is the summary; the front page
+   links every headline to the release's own public page (the owner chose this over a wiki page). A `notes` skill makes
+   the weekly post one ask.
+8b. **The calendar is the front page's marketing** (the owner): the show, and the Compact's three Speakers — one undated
+   row until a vote is dated. Nothing else from the floor reaches the page.
+8c. **Make's moderator block is one line** (the owner).
 8. **Default follows = what Coming up shows** (lens 2: one rule an author can predict — a player's calendar and the
    public page agree).
 
@@ -375,20 +425,23 @@ Coming up, two footer links, the age modal, and two policy pages. Phone order un
 | 12 | instant | player | A player posts a delivery gig paying more than any bounty on the works board: it heads Play as a **Gig** line. |
 | 13 | instant | player | The player claims it: it leaves Play. A gig on the members-only board never appears. |
 | 14 | instant | staged | A gig past its expiry: not shown. |
-| 15 | instant | staged | The journal holds December's costs and support $0, and one open proposal: Fund shows *Pay for itself $0 of $… a month*, the bar at 0, and *Then: a bigger server · +$40 a month*. |
-| 16 | instant | staged | The proposal closed in the journal: the *Then* line is gone; the goal stays. The export stale against the journal: the lint fails. |
+| 15 | instant | staged | The journal holds December's costs and no support: Fund shows *Running costs $… last month* and *Raised $0 so far*. |
+| 16 | instant | staged | A Twitch support line and a founder equity line booked: *Raised* grows by the support only. The export stale against the journal: the lint fails. |
+| 16a | instant | player | The Moderators' Guild's ad open: Make shows *Moderators' Guild — accepting moderators · apply to join →*; it opens `job ad` after sign-in. Ad closed: the line is gone. |
+| 16b | instant | player | The Office posts this week's notes (`press post … --kind changelog`): the summary heads Latest; clicking it opens the release's public page with the full notes, signed out. |
 | 17 | instant | player | Fresh character: `calendar` lists the Office's and the show's entries and *You follow: the Compact, the Office of the Prime Minister, the Bobalu Show.* |
 | 18 | instant | player | `calendar follow /guild/moderators` → *You follow…*; again → *You already follow…*; `calendar follow /world/lounge` → refused. |
 | 19 | instant | player | `calendar unfollow /compact/legislature` → its entries leave `calendar`; again → *You don't follow…*. |
-| 20 | instant | player | A Capital House member stands for Speaker: `calendar --as /compact/legislature` shows *nominations open*; the front page's Coming up shows *To be set — nominations open*. |
-| 21 | instant | player | The house's closing count carries and certifies (staged standing): the vote opens; its closing shows as a real date 7 real days ahead — on the body's calendar, in followers' `calendar`, on Coming up, and in `election capital`'s *until*. |
+| 19a | instant | player | Front page: Coming up shows *Sat · 10:00 AM · The Bobalu Show* in the visitor's zone, and one row *To be set · Elections · Speakers of the Capital, Labor and Consumer Houses*. |
+| 20 | instant | player | A Capital House member stands for Speaker: `calendar --as /compact/legislature` shows *nominations open*; the front page's undated row is unchanged. |
+| 21 | instant | player | The house's closing count carries and certifies (staged standing): the vote opens; its closing shows as a real date 7 real days ahead — on the body's calendar, in followers' `calendar`, on Coming up as its own dated row (the undated row now names the Labor and Consumer Houses only), and in `election capital`'s *until*. |
 | 22 | instant | player | `election vote capital <name>`: the ballot line's *until* is the same real date. |
 | 23 | instant | staged | Advance the **game** clock 30 game days: the vote is still open. |
 | 24 | instant | staged | Move real time past the closing (the staged wall clock): the next read counts it; the Speaker is seated; the election leaves the calendars. |
 | 25 | instant | staged | A bill passes the houses: the PM's window reads *until* a real date 7 real days out; game-clock jumps do not end it. |
 | 26 | instant | player | `calendar add 2027-02-01 x --as /compact/legislature` → refused as derived. |
 | 27 | instant | staged | **Restart** the world: follows, unfollows, the open election's real closing, the age mark and Play's lines all read back the same. |
-| 28 | instant | player | The Moderators' Guild's Guild Master election: on `/guild/moderators`'s calendar for a follower, not for a non-follower. |
+| 28 | instant | player | The Moderators' Guild's Guild Master election: on `/guild/moderators`'s calendar for a follower, not for a non-follower, and never on the front page. |
 | 29 | instant | player | Phone width: sign-in and the show first; Play, Fund, Latest and Coming up below, as designed. |
 
 ### Soak drive
@@ -406,10 +459,15 @@ Coming up, two footer links, the age modal, and two policy pages. Phone order un
 - The terms of use and the privacy policy are readable from the front page by anyone, and the footer always links them.
 - Play shows only open, unexpired gigs from public boards, at most three, ranked by money waiting, each with kind, what,
   where and pay; nothing when there are none.
-- Fund's goal reads the books: last complete month's support from others against its running costs, and the first open
-  proposal; absent without books.
-- An election's next dated step appears on its body's calendar, in its followers' `calendar`, and on Coming up, at a real
-  date; an undated election shows *To be set*.
+- Fund shows last complete month's running costs and the support raised from others so far, from the books; absent
+  without books; never a proposal or a payer.
+- Every weekly release has a public page with its full notes, opened from its Latest headline; the week's notes are
+  posted by the Office.
+- Make shows one moderators' line while the guild's ad is open, and nothing else about hiring.
+- The show's Saturday 10 AM Pacific entry is on Coming up and in every player's `calendar`.
+- An election's next dated step appears on its body's calendar and in its followers' `calendar` at a real date; on the
+  front page only the Compact's Speakers appear — dated when a vote is open, otherwise one *To be set* row naming every
+  vacant house.
 - Every floor deadline a person reads is a real date and time, and none ends because the game clock jumped.
 - A new player follows the Compact's, the Office's and the show's calendars without doing anything; `follow`/`unfollow`
   work on any public calendar and survive a restart.
