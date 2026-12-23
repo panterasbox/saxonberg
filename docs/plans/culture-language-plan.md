@@ -842,6 +842,16 @@ chosen; `chronicle`; the bar's `look`; `talk to tolla`; `read board`; `calendar`
   `packages/content/wiki-starter/content/wiki/lore/ninefold-hold.md`.
 - `packages/server/scripts/{check-boundary-roles,check-template-census,check-dossiers,pack-roots}.ts`.
 
+## Build ledger
+
+#### W0 — done (2026-12-23, at `0056e0658b`, 0 behind master)
+
+- Sanitation !918 and forums !916 are still open: W1–W7 proceed; W8 waits for sanitation (re-read `Position.ts`,
+  `NPC.ts`, `EmploymentLogic.ts`, `business.yaml` after it merges); W4 re-reads `say.yaml`/`Vocal.ts` if forums lands.
+- Ceilings at W0: `boundary-roles` COMMONS 49 · `api-gates` 1530 · `lib-statics` 327 · `closed-vocabularies` 4.
+- Census at W0: old cast whole-word 200 files (packages + e2e + tools, includes generated/fixture files; W8 lists the
+  real set) · name-bank readers 63 files · `markScript`/`MARK_SCRIPTS` 5 files · `coveredBy:` 2 hits.
+
 ## Drive record
 
 *(appended at build time)*
