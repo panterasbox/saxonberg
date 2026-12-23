@@ -612,8 +612,9 @@ export class CmsLogic extends ApiLogic {
    * content read rule ({@link contentReader}).
    */
   private async searchContent(needle: string, matches: (path: string) => boolean): Promise<string[]> {
-    // The reader is derived, never told (lint:actor-claims): the one acting.
-    const readable = this.contentReader(requireCharacter());
+    // Browsing needs a character; the reader itself is derived in the rule.
+    requireCharacter();
+    const readable = this.contentReader();
     const rows = (await Template.findByPathInfix(needle, { ignoreCase: true })).filter((tpl) => matches(tpl.path));
     const verdicts = await Promise.all(rows.map(readable));
     return rows.filter((_, i) => verdicts[i]).map((tpl) => tpl.path);
@@ -622,9 +623,8 @@ export class CmsLogic extends ApiLogic {
   /** See {@link CmsApi.readableRows}. */
   @CallSecurity(CmsApiCallers)
   public async readableRows(rows: readonly CmsRowRef[]): Promise<string[]> {
-    // The reader is derived, never told: the one acting, or nobody (a
-    // public page renders for nobody).
-    const readable = this.contentReader(actingActor());
+    // A public page renders for nobody: the rule's reader is then null.
+    const readable = this.contentReader();
     const verdicts = await Promise.all(rows.map(readable));
     return rows.filter((_, i) => verdicts[i]).map((row) => row.path);
   }
@@ -647,9 +647,11 @@ export class CmsLogic extends ApiLogic {
    * for one reader. Memoized for the batch by the row's covering folder:
    * rows that share a parent share its zone's `protection`, so a broad
    * batch walks each folder's ancestors once, not once per row. With no
-   * reader, only the open floor (`protection: anyone`) reads.
+   * reader, only the open floor (`protection: anyone`) reads. The reader is
+   * derived, never told (lint:actor-claims): the one acting, or nobody.
    */
-  private contentReader(actor: Stuff | null): (row: CmsRowRef) => Promise<boolean> {
+  private contentReader(): (row: CmsRowRef) => Promise<boolean> {
+    const actor = actingActor();
     const open = new Map<string, Promise<boolean>>();
     const openUnder = (folder: string): Promise<boolean> => {
       let known = open.get(folder);

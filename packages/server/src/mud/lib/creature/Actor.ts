@@ -67,6 +67,8 @@
  * requires it in its base, which this rung supplies. `Engaged` inner of
  * `Mobile`, so the body-slot engagement that is the source of truth for
  * `Mobile.getEngagedMode` can be read without a forward reference.
+ * `Combatant` sits outside `Mobile` (its generic bound): its flee is the
+ * `beforeTraverse` that wins, chaining `Mobile`'s default first.
  * `Combatant`'s `onExchangeResolved` terminal sits above the body, and
  * `Character`'s override still wins by being on the class.
  *
@@ -105,10 +107,10 @@ const NO_SENSE_REASON: Record<VerbSense, Extract<SenseAnswer, { ok: false }>['re
 
 const ActorBase = SensorMixin(
   PerceptionMixin(
-    MobileMixin(
-      EngagedMixin(
-        DispositionedMixin(
-          CombatantMixin(Creature),
+    CombatantMixin(
+      MobileMixin(
+        EngagedMixin(
+          DispositionedMixin(Creature),
         ),
       ),
     ),
