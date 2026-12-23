@@ -458,6 +458,17 @@ W4 (the sleeper already tolerates it). Drive 9; build-1's speech conversion is r
 `lint:cultures` gains an ethos arm (W1): one pole per axis; at most three points, `fiercely: true` counting two; an
 empty ethos passes; no cross-culture check. Requirements ruling 29.
 
+## Ruling after plan (owner, 2026-12-23): the alpha culture is Terminus
+
+Culture-slate ruling 31: read every **eternal-city culture, bank or upbringing** in this plan as **Terminus**:
+`/culture/terminus/…` (the row, its bank), the upbringing line *"Raised in Terminus."*, the enroll hint *"Suggested from
+your account name and Terminus's names."*, the guest's surname from Terminus's bank. G4 changes: the upbringing's
+locality is **`/address/terminus`**, which today ships only in **test-fixtures** (`content/address/terminus.yaml`, name
+Terminus, with fixture children under it). W1 **moves** that row into the cultures pack (one row, one owner; the
+fixture children stay in test-fixtures beneath it) rather than shipping a second. ⚠ Market Street's `/world/eternal-city`
+zone and its `eternal-city` wire test are untouched: the placeholder stays, and nothing in this build ties it to
+Terminus.
+
 ## Ruling after plan (owner, 2026-12-23): a folder per culture
 
 Culture-slate ruling 30 replaces the by-kind layout (`/culture/cultures/…`, `/culture/languages/…`, `/culture/scripts/…`,

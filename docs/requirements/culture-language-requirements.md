@@ -14,7 +14,7 @@ and after that it touches nothing. It never has a degree: nothing measures how m
 language here is texture: a people's sound, loanwords in the shared trade tongue, the sense of being outside a
 conversation, and marks you can or cannot read. Knowing one is yes or no, and nothing teaches one at alpha.
 
-This build makes that real for one people, **Ninefold Hold**, and for the city every alpha player is raised in. It also
+This build makes that real for one people, **Ninefold Hold**, and for Terminus, the city every alpha player is raised in. It also
 restarts Dave's Bar's cast as the five bartenders the bar slate designed, with Tolla Ninthall of Ninefold at their head,
 and seats the Ministry of Culture that keeps the canonical list.
 
@@ -57,8 +57,8 @@ the Ministry of Culture as a seated office; and the bar's cast restart with its 
 
 - **A person has an upbringing**: a culture and the place they were raised. It is set once when the person is made,
   shown in their chronicle, and gives their name, native language and a fading starting seed. Every alpha player is
-  raised in the city.
-- **Names follow culture, never species.** A new player's suggested name comes from the city's names, whatever their
+  raised in Terminus.
+- **Names follow culture, never species.** A new player's suggested name comes from Terminus's names, whatever their
   species. A Ninefold person's name follows Ninefold's pattern (a personal name and the hall the family cut).
 - **Ninefold Hold exists as a culture, and its homeland as a place on the map** with nothing built in it (a bounty): its
   conditions, ethos, seed, naming (pattern, tiered bank, ekename customs),
@@ -101,7 +101,7 @@ the Ministry of Culture as a seated office; and the bar's cast restart with its 
 - **Kernel:** a culture, a language and a script as kinds of row; a person's upbringing and the languages they know; a
   holiday on the game calendar; speech in a language; marks in a script; names drawn by culture. A private copy of the
   game wants all of it: its own peoples are the first thing a world author writes, and nothing here is about our show.
-- **A new pack, `cultures`:** the city's culture (unnamed in the game) and its bank, and Ninefold Hold with the hold
+- **A new pack, `cultures`:** the Terminus culture and its bank, and Ninefold Hold with the hold
   tongue, tally script, First Cut and its homeland locality (nothing built in it). Canonical cultures sit under one extent the Ministry of Culture holds; a local
   culture sits in its own content's extent, held by whoever holds that content.
 - **species-and-names:** loses its species-named banks and the species' bank links.
@@ -117,7 +117,7 @@ the Ministry of Culture as a seated office; and the bar's cast restart with its 
   for the new cast. ⚠ build-4's sanitation build edits the same lounge rows and adds staff washing up; this build merges
   after it and takes the lounge as sanitation leaves it.
 - **The species name banks.** Every species row loses its bank link; any Extra or minted NPC that was named from a
-  species bank is named from the city's names. Authored NPC names (Market Street, Saxonberg) are untouched.
+  species bank is named from Terminus's names. Authored NPC names (Market Street, Saxonberg) are untouched.
 - **`embody`.** The name hint and *pick a species first* change: names no longer wait for a species.
 - **`say`.** build-1's forums build changes how speech text is converted; `--in` sits beside `--to` on the same view.
   Whichever merges second takes the other's view.
@@ -170,7 +170,7 @@ the Ministry of Culture as a seated office; and the bar's cast restart with its 
 ```
 The name field's hint, before and after picking a species, reads:
 ```
-Suggested from your account name and the city's names.
+Suggested from your account name and Terminus's names.
 ```
 (was *"Suggested from your account name and the species' name banks."*; the *"Pick a species first — names come from
 its name banks."* hint is retired: a name is suggested from the start.) Suggestions are city names, mostly common, now
@@ -182,7 +182,7 @@ and then uncommon, rarely a hold name (*Tolla*, *Brennik*), and never depend on 
 Your chronicle is just beginning.
 
 Deeds
-  • Raised in the city.
+  • Raised in Terminus.
 ```
 
 **Tolla's chronicle (a Cast chronicle is public):**
@@ -198,7 +198,7 @@ Prologue
 Deeds
   • Raised in Ninefold Hold.
 ```
-Bev's reads *"Raised in the city."*; Jory, Ambrose and Wren's carry no upbringing line (their cultures are not built).
+Bev's reads *"Raised in Terminus."*; Jory, Ambrose and Wren's carry no upbringing line (their cultures are not built).
 
 **At the bar, a weekday morning** (the shipped roll-call shape, the new names):
 ```
@@ -324,7 +324,7 @@ The four bartenders besides her keep a short tree each (opening, order, done), t
 | name | where it's read |
 |---|---|
 | **Ninefold Hold** | Tolla's chronicle, the calendar's holiday, wiki, help |
-| **the city** | the alpha upbringing line; the Eternal City is never named in the game |
+| **Terminus** | the alpha upbringing line and the culture; Market Street's placeholder *Eternal City* zone is not Terminus and never says it is |
 | **the trade tongue** (handle `trade`) | `say --in`, help |
 | **the hold tongue** (handle `hold`) | speech lines, `say --in`, help |
 | **tally script** | the board, help |
@@ -336,20 +336,20 @@ The four bartenders besides her keep a short tree each (opening, order, done), t
 ### Defaults and settings
 
 - Every person knows the trade tongue; speech is in it unless `--in` says otherwise.
-- An alpha player's upbringing is the city, with no choice.
-- Name suggestions: the city's tiers, weighted mostly common, some uncommon, a few rare.
+- An alpha player's upbringing is Terminus, with no choice.
+- Name suggestions: Terminus's tiers, weighted mostly common, some uncommon, a few rare.
 - No new settings.
 
 ### Costs and who may
 
 - `say --in`: free; anyone, for a language they know.
-- Editing Ninefold Hold, the city's culture or `/expression`: the Ministry of Culture (the PM while it is vacant).
+- Editing Ninefold Hold, the Terminus culture or `/expression`: the Ministry of Culture (the PM while it is vacant).
 - A local culture: whoever holds the content it belongs to.
 
 ### What happens on its own
 
-- **An upbringing is recorded** when a person is made: an enrolling player (*the city*), a Cast row naming one (Tolla:
-  Ninefold; Bev: the city). Fires on: a player confirming `embody`; a Cast NPC's first creation. Never again.
+- **An upbringing is recorded** when a person is made: an enrolling player (*Terminus*), a Cast row naming one (Tolla:
+  Ninefold; Bev: Terminus). Fires on: a player confirming `embody`; a Cast NPC's first creation. Never again.
 - **A culture's seed is applied** at the same moment, beside the species seed, and fades like all evidence.
 - **First Cut arrives** on 1 Ingot each game year: everyone's calendar shows it, and if Tolla is on shift (or when her
   shift starts that day) she lights the lamp, reads the count and gives the toast. Fires on: the day turning to 1
@@ -373,7 +373,7 @@ The four bartenders besides her keep a short tree each (opening, order, done), t
 
 | state | player | Cast | Extra | animal | construct |
 |---|---|---|---|---|---|
-| upbringing | yes (the city) | yes, when its row names one (Tolla, Bev) | no: a role has no history | no: an animal has no culture | no |
+| upbringing | yes (Terminus) | yes, when its row names one (Tolla, Bev) | no: a role has no history | no: an animal has no culture | no |
 | languages known | yes | yes | yes (the trade tongue) | no: animals don't speak | as authored (Stew speaks the trade tongue) |
 | culture seed | yes | yes | no | no | no |
 
@@ -402,7 +402,7 @@ The four bartenders besides her keep a short tree each (opening, order, done), t
 | consumer | the story it tells | lens |
 |---|---|---|
 | **Ninefold Hold** | a people whose scarcities (light, farmland, space, timber) explain their script, food, dress and seed | 1: derivable from conditions |
-| **the city's culture** | the cosmopolitan default: no bank of its own in the fiction, names from everywhere; one tiered bank at alpha | 3a: the city the player wakes in |
+| **the Terminus culture** | the cosmopolitan default: names from everywhere, one tiered bank at alpha; its map not yet built | 3a: the city the player comes from |
 | **the hold tongue** | a language as texture: sounds, a few hundred core words for names and loanwords, two set phrases | 1, 2: consistent, no learning curve |
 | **tally script on the tally board** | marks the city knows of and can't read; read by touch | 3a |
 | **First Cut** | a holiday that shows on every calendar and that one person behind a bar keeps | 3b: the city keeps every people's days |
@@ -423,8 +423,8 @@ are for). Those the surface turns on:
 - **Overhearing is a description, except set phrases** (ruling 5).
 - **`say --in` ships now** (ruling 6), though no alpha player knows a second language: speaking is innate, and Tolla uses
   the same option.
-- **Names follow culture** (ruling 9); **the city has its own tiered bank** (ruling 13).
-- **The upbringing shows in the chronicle** as *"Raised in the city."* (ruling 11).
+- **Names follow culture** (ruling 9); **Terminus has its own tiered bank** (rulings 13, 31).
+- **The upbringing shows in the chronicle** as *"Raised in Terminus."* (ruling 11).
 - **First Cut, 1 Ingot, everyone's calendar, Tolla's lamp** (rulings 14, 15, 17).
 - **The Minister's seat is vacant; the PM acts** (ruling 18).
 - **The cast restart includes the roster** (ruling 16); routines do not (ruling 19).
@@ -470,7 +470,7 @@ leather apron and hold boots). The other four keep a plain work outfit each and 
   fake tongue with a real tongue's learning curve would teach nonsense; that is the honest answer to lens 1, not a gap.
 - **2 Creative expression.** The ordinary case is rows: a second culture, a second language, a second holiday need no
   code. The bespoke case (a culture's ethos suggesting defaults, practices as real acts) has a clean seam left for it.
-- **3a Immersion.** The city is never named; nobody's culture is printed over their head; a language you don't know is
+- **3a Immersion.** Market Street's placeholder zone never claims to be Terminus; nobody's culture is printed over their head; a language you don't know is
   heard as a language, not as nonsense words. **3b Participation:** the Ministry's pen and the local-culture extents
   are where the polity can do something we did not plan (a culture we never imagined, written by whoever holds a
   place). Gap: at alpha no player can be raised anywhere but the city, so participation is the authors', not the
@@ -490,10 +490,10 @@ leather apron and hold boots). The other four keep a plain work outfit each and 
 
 | # | step | pace | how |
 |---|---|---|---|
-| 1 | A new player runs `embody`; the name hint reads *"Suggested from your account name and the city's names."* before and after picking a species; five rerolls as a dwarf and five as a catfolk all come from the city's bank | instant | player |
-| 2 | They confirm; `chronicle` shows *"Raised in the city."* under Deeds | instant | player |
+| 1 | A new player runs `embody`; the name hint reads *"Suggested from your account name and Terminus's names."* before and after picking a species; five rerolls as a dwarf and five as a catfolk all come from the city's bank | instant | player |
+| 2 | They confirm; `chronicle` shows *"Raised in Terminus."* under Deeds | instant | player |
 | 3 | At the bar on a weekday morning, `look` shows *"Tolla Ninthall, behind the bar"* and the help-wanted sign | short | staged (clock) |
-| 4 | `chronicle tolla` shows her prologue and *"Raised in Ninefold Hold."*; `chronicle bev` *"Raised in the city."*; `chronicle jory` no upbringing line | instant | player |
+| 4 | `chronicle tolla` shows her prologue and *"Raised in Ninefold Hold."*; `chronicle bev` *"Raised in Terminus."*; `chronicle jory` no upbringing line | instant | player |
 | 5 | `talk to tolla`: the stranger's opening and *"Hall work."*; staged regard as a regular gives the second layer | instant | player, then staged regard |
 | 6 | Tolla mutters at the clipboard: the player sees *"Tolla Ninthall mutters something in the hold tongue."* | short | staged (trigger) |
 | 7 | Tolla greets a regular: everyone sees *"Dakk brund."* as words | instant | staged regard |
@@ -506,7 +506,7 @@ leather apron and hold boots). The other four keep a plain work outfit each and 
 | 14 | Tolla absent on a weekday open (staged): Dave covers the rail; on Saturday at 15:00 Dave is not doing the inventory | short | staged |
 | 15 | `office` lists *"Minister of Culture … vacant · duties with the Prime Minister"*; the PM can still `soul make` an emote | instant | player (PM) |
 | 16 | An author adds a Ninefold bank name with an *e* in it: validation refuses it, naming the entry; marked `homage` at the rare tier it passes. An author adds a free-word condition (`scarce: [quiet]`): refused, naming it | instant | staged (author) |
-| 17 | No species-named bank exists; a guest's surname comes from the city's bank; the Market Street cast keep their authored names; an Extra still takes the article | instant | staged |
+| 17 | No species-named bank exists; a guest's surname comes from Terminus's bank; the Market Street cast keep their authored names; an Extra still takes the article | instant | staged |
 | 18 | **Restart** the world: the player's and Tolla's upbringing lines, the roster, and the lamp-free back bar after First Cut read back as before | short | player |
 
 ### Soak drive
@@ -557,6 +557,11 @@ leather apron and hold boots). The other four keep a plain work outfit each and 
 30. **A folder per culture** ([culture-slate](../slates/world/culture-slate.md) ruling 30): everything that is one
     culture's own sits in its folder under `/culture`; a folder means only who may edit; homeland and kinship are
     fields.
+
+31. **The alpha culture is Terminus, not the Eternal City** ([culture-slate](../slates/world/culture-slate.md) ruling 31).
+    Every player and Bev are raised in Terminus (*"Raised in Terminus."*); the culture, its bank and the upbringing's
+    locality are Terminus's, its map not yet built. *Eternal City* stays only as Market Street's placeholder zone and
+    goes away with it.
 
 ## Cross-references
 

@@ -684,3 +684,10 @@ not rule it out is not yet ruled.
     *blended from* has two parents); a language or script shared with another culture lives with the culture it came
     from and is cited. The trade tongue is the platform's. Why one folder: the Minister may give a deputy one culture,
     which is then a single title over one extent.
+31. **The alpha culture is Terminus, not the Eternal City** (the owner: *"I dont really think we need an eternal city
+    culture, we can just make it the terminus culture even if terminus doesn't technically exist yet … Terminus is the
+    long term content and we can start creating its culture even without its map"*). Every alpha player is raised in
+    Terminus, and their chronicle says so: *"Raised in Terminus."* (the owner chose naming it). *Eternal City* is only
+    the placeholder zone Market Street sits in until the real map is built in Terminus, and it goes away then; nothing
+    implies Market Street is part of Terminus. Supersedes the "never named" part of § For alpha and rulings 1, 9, 11,
+    13 and 23 where they say *the city* or *Eternal City*.
