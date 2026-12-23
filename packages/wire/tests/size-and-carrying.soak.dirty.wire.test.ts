@@ -62,6 +62,20 @@ async function say(text: string): Promise<string> {
 }
 
 /**
+ * ⚠ (soak, 12-21 — #179) A line whose act takes the hands for a while —
+ * `wear`, `remove` — waited out to its end, or the next line meets hands
+ * still busy (taking the pack off is ~32 s).
+ */
+async function sayAndWait(text: string): Promise<string> {
+  const r = await walker.cmd(text);
+  const w = squash(await r.said());
+  record.push(`${text} → ${r.status} · ${w.slice(0, 200)}`);
+  const started = (r.notes as Array<{ kind?: string; engagementId?: string }>).find((n) => n.kind === 'engagement-started');
+  if (started?.engagementId) await walker.awaitActivity(started.engagementId, 300_000).catch(() => undefined);
+  return w;
+}
+
+/**
  * The pack's weight as `query --ledger --weight me:I` gives it (the packs
  * opened — what `inventory --weight --all` was before W10h), and the burden word.
  */
@@ -87,12 +101,22 @@ suite.skipIf(!isOwnedTestWorld())('size and carrying — the soak drive', () => 
     if (wait > 60) await advanceWorldClock(`${Math.ceil(wait / 60)} minutes`);
     walker = await Session.open(uniqueHandle('scsoak'), { startLocation: YARD });
     await walker.drainProse();
+    // ⚠ (soak, 12-21 — #179) Packed one thing at a time: two hands hold
+    // two things, so handing all nine before packing left most of them
+    // routed to the floor. The pack is set down to be filled, then worn —
+    // and the wearing waited out.
     const pack = await hand(walker, '/stuff/thing/gear/backpack');
-    for (let i = 0; i < 6; i++) await hand(walker, '/stuff/thing/items/ration-stock');
-    for (let i = 0; i < 2; i++) await hand(walker, '/stuff/thing/vessel/pail', { interiorMaterial: '/stuff/idea/material/bulk/water', interiorAmount: 2 });
-    for (let i = 0; i < 6; i++) await say(`put ration in #${pack}`);
-    for (let i = 0; i < 2; i++) await say(`put pail in #${pack}`);
-    await say(`wear #${pack}`);
+    await say(`drop #${pack}`);
+    for (let i = 0; i < 6; i++) {
+      const ration = await hand(walker, '/stuff/thing/items/ration-stock');
+      await say(`put #${ration} in #${pack}`);
+    }
+    for (let i = 0; i < 2; i++) {
+      const pail = await hand(walker, '/stuff/thing/vessel/pail', { interiorMaterial: '/stuff/idea/material/bulk/water', interiorAmount: 2 });
+      await say(`put #${pail} in #${pack}`);
+    }
+    await say(`get #${pack}`);
+    await sayAndWait(`wear #${pack}`);
   }, 600_000);
 
   it('1. [span · player] twelve game hours walking: what was eaten and drunk is gone from the pack, and the burden line follows', async () => {
@@ -107,10 +131,10 @@ suite.skipIf(!isOwnedTestWorld())('size and carrying — the soak drive', () => 
       await say(`go ${way}`);
       await new Promise((r) => setTimeout(r, leg));
       await say(`go ${BACK[way]}`);
-      await say('remove backpack');
+      await sayAndWait('remove backpack');
       await say('eat ration');
       await say('drink from pail');
-      await say('wear backpack');
+      await sayAndWait('wear backpack');
       const now = await packRead();
       expect(now.kg, `stop ${stop + 1}: the pack lightens`).toBeLessThan(last.kg);
       expect(now.burden, `stop ${stop + 1}: the burden line is never heavier`).toBeLessThanOrEqual(last.burden);
