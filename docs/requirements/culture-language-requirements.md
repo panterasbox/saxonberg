@@ -18,7 +18,7 @@ This build makes that real for one people, **Ninefold Hold**, and for the city e
 restarts Dave's Bar's cast as the five bartenders the bar slate designed, with Tolla Ninthall of Ninefold at their head,
 and seats the Ministry of Culture that keeps the canonical list.
 
-Seeding slates: [culture-slate](../slates/world/culture-slate.md) (rulings at requirements 1–21),
+Seeding slates: [culture-slate](../slates/world/culture-slate.md) (rulings at requirements 1–24),
 [language-slate](../slates/engine/language-slate.md) § What languages are for,
 [daves-bar-slate](../slates/world/daves-bar-slate.md) § The bartenders, detailed (§ 1–5, § 7–8). The reuse ledger for the
 plan is in the culture slate (§ Reuse ledger for the plan).
@@ -55,11 +55,13 @@ the Ministry of Culture as a seated office; and the bar's cast restart with its 
 
 ## Goals
 
-- **A person has an upbringing.** It is set once when the person is made, shown in their chronicle, and gives their name,
-  native language and a fading starting seed. Every alpha player is raised in the city.
+- **A person has an upbringing**: a culture and the place they were raised. It is set once when the person is made,
+  shown in their chronicle, and gives their name, native language and a fading starting seed. Every alpha player is
+  raised in the city.
 - **Names follow culture, never species.** A new player's suggested name comes from the city's names, whatever their
   species. A Ninefold person's name follows Ninefold's pattern (a personal name and the hall the family cut).
-- **Ninefold Hold exists as a culture**: its conditions, ethos, seed, naming (pattern, tiered bank, ekename customs),
+- **Ninefold Hold exists as a culture, and its homeland as a place on the map** with nothing built in it (a bounty): its
+  conditions, ethos, seed, naming (pattern, tiered bank, ekename customs),
   its language (the hold tongue) and script (tally script), and First Cut, every piece citing the claim it expresses.
 - **A language is heard as texture.** Someone who doesn't know a language knows it is being spoken; a few set phrases
   the whole city knows are heard as words; marks in an unknown script stay marks.
@@ -69,7 +71,8 @@ the Ministry of Culture as a seated office; and the bar's cast restart with its 
   the six-seat roster, with Dave covering only a rostered slot whose holder is absent.
 - **The Ministry of Culture is an office** with a vacant seat, holding the canonical cultures and `/expression`, the
   soul committee as its deputy.
-- **Authors get the culture toolkit**: a culture row, and validation that refuses a name or word that breaks the
+- **Authors get the culture toolkit**: a culture row whose conditions are written in the world's own vocabulary (needs,
+  materials, biomes, anthromes), and validation that refuses a condition outside it, or a name or word that breaks the
   culture's own rules.
 
 ## Non-goals
@@ -99,7 +102,7 @@ the Ministry of Culture as a seated office; and the bar's cast restart with its 
   holiday on the game calendar; speech in a language; marks in a script; names drawn by culture. A private copy of the
   game wants all of it: its own peoples are the first thing a world author writes, and nothing here is about our show.
 - **A new pack, `cultures`:** the city's culture (unnamed in the game) and its bank, and Ninefold Hold with the hold
-  tongue, tally script and First Cut. Canonical cultures sit under one extent the Ministry of Culture holds; a local
+  tongue, tally script, First Cut and its homeland locality (nothing built in it). Canonical cultures sit under one extent the Ministry of Culture holds; a local
   culture sits in its own content's extent, held by whoever holds that content.
 - **species-and-names:** loses its species-named banks and the species' bank links.
 - **panterasbox-lounge:** the five bartenders, the roster, the tally board, Tolla's things and clothes.
@@ -372,15 +375,18 @@ The four bartenders besides her keep a short tree each (opening, order, done), t
 
 ### The author's surface
 
-- **A culture row** carries its claims: `conditions` (scarce, abundant, above), `ethos` (two or three poles, any
+- **A culture row** carries its claims: `conditions` (scarce, abundant, above — each one of the settlement model's
+  nineteen needs, a material, a biome or an anthrome, never a free word), a `homeland` (a locality), `ethos` (two or three poles, any
   *fiercely*), `seed`, `naming` (pattern, tiered bank, tone, ekename customs), `language`, `script`, `holidays` (name,
   month, day), `relations`. Every part is optional except a name.
 - **A language row**: its sounds (consonants, vowels, syllable shapes, openings, stress), its core words, its set
   phrases (shown as words to everyone), its handle and display name.
-- **A Cast row** names its `upbringing:` (a culture) and may name `languages:` beyond it.
+- **A Cast row** names its `upbringing:` (a culture and the locality it was raised in) and may name `languages:` beyond
+  it.
 - **A content row a culture shapes** (a bank name, a core word, a garment, a food, a holiday) carries `culture:` and
   `expresses:` naming the claim it expresses.
-- **Validation**, at build time, refuses with the offending entry named: a cited claim the culture doesn't have; a bank
+- **Validation**, at build time, refuses with the offending entry named: a condition that is not a need, material, biome
+  or anthrome; a cited claim the culture doesn't have; a bank
   name or core word that breaks the language's sounds (unless marked `homage` or `loan` with a reason, rare tier only); a
   bank name that breaks the naming pattern (a Ninefold surname that is not one of its halls); a seed with no citation.
   A material that doesn't come from the homeland and isn't marked `imported` is reported, not refused.
@@ -495,7 +501,7 @@ leather apron and hold boots). The other four keep a plain work outfit each and 
 | 13 | The roster across a staged week: Mon 07:00 Tolla · Mon 15:00 Jory · Tue 15:00 Ambrose · Wed 23:00 Wren · Fri 15:00 Ambrose and Bev · Sat 07:00 Bev · Sat 23:00 Jory | short | staged (clock) |
 | 14 | Tolla absent on a weekday open (staged): Dave covers the rail; on Saturday at 15:00 Dave is not doing the inventory | short | staged |
 | 15 | `office` lists *"Minister of Culture … vacant · duties with the Prime Minister"*; the PM can still `soul make` an emote | instant | player (PM) |
-| 16 | An author adds a Ninefold bank name with an *e* in it: validation refuses it, naming the entry; marked `homage` at the rare tier it passes | instant | staged (author) |
+| 16 | An author adds a Ninefold bank name with an *e* in it: validation refuses it, naming the entry; marked `homage` at the rare tier it passes. An author adds a free-word condition (`scarce: [quiet]`): refused, naming it | instant | staged (author) |
 | 17 | An Extra minted in the world gets a city name; the Market Street cast keep their authored names | instant | staged |
 | 18 | **Restart** the world: the player's and Tolla's upbringing lines, the roster, and the lamp-free back bar after First Cut read back as before | short | player |
 
@@ -520,7 +526,10 @@ leather apron and hold boots). The other four keep a plain work outfit each and 
 - The tally board reads as carved tally script to everyone at alpha, in light and in the dark.
 - `calendar` shows First Cut ahead and on the day, for everyone; Tolla lights the lamp on 1 Ingot.
 - `office` shows the Minister of Culture, vacant, with the Prime Minister acting.
-- A Ninefold name or word that breaks the hold tongue's sounds cannot be shipped.
+- A Ninefold name or word that breaks the hold tongue's sounds, or a culture condition outside the world's vocabulary,
+  cannot be shipped.
+- Every upbringing records the place a person was raised as well as the culture; Ninefold Hold's homeland is a locality
+  with nothing built in it.
 - Nothing in the game shows, ranks or gates a person by their culture beyond their name, native language and starting
   seed.
 - After a restart every upbringing, the roster and the holiday state read back unchanged.
