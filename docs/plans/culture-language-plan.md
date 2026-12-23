@@ -852,6 +852,25 @@ chosen; `chronicle`; the bar's `look`; `talk to tolla`; `read board`; `calendar`
 - Census at W0: old cast whole-word 200 files (packages + e2e + tools, includes generated/fixture files; W8 lists the
   real set) · name-bank readers 63 files · `markScript`/`MARK_SCRIPTS` 5 files · `coveredBy:` 2 hits.
 
+#### W1 — done (2026-12-23) `bad1894b13`
+
+- **D13 (build): kind dirs are recognized at a pack's content root and ONE folder below it**, not at any depth. The
+  plan's census was wrong: `test-fixtures/…/terminus/ships/`, `…/city/harbor/ships/` and
+  `platform/…/cmd/system/conduct/` are template folders named like kind dirs; at any depth they would have become
+  documents. One level down is exactly the folder-per-culture layout. `lint:folders` arm K refuses a template row in a
+  kind-named folder one level down. Local cultures under `/world/<town>/culture/<people>/` will need it widened later.
+- Paths: `/culture/ninefold-hold/{cultures/ninefold-hold,languages/hold-tongue,scripts/tally}`,
+  `/culture/terminus/cultures/terminus`; `/address/terminus` moved from test-fixtures; `/address/ninefold-hold` new.
+- The hold tongue: 223 core words, each citing a claim; syllables `[V, VC, CV, CVC, CVCC]` (the slate's own approved
+  words need vowel onsets and two-consonant codas); six words the sounds refused were rewritten, none marked loan;
+  `doubled`/`stress` descriptive only. Seed valence 30 (the species rows' scale). Ethos axes live in the gate only.
+- Material tag `stone` added to granite, limestone and slate (ruling 25 names it; nothing carried it).
+- `/culture` titled to the PM's office for now; W7 swaps it to the Ministry organization.
+- ⚠ Product gap raised to the owner: the msh kind's title became *Msh script* (kind titles are unique words, and the
+  ruled kind name is `script`).
+- `COMMONS_CEILING` 49 → 52 with the caller audit. A local DB that ever installed test-fixtures needs `reset:db`
+  (`/address/terminus` is stamped to test-fixtures); the deploy already takes a content reset.
+
 ## Drive record
 
 *(appended at build time)*
