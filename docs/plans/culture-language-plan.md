@@ -883,6 +883,17 @@ chosen; `chronicle`; the bar's `look`; `talk to tolla`; `read board`; `calendar`
 - Fix after W2: W1's `nestedKindDirs` had a silent `catch` (silent-catch 961/960); removed — an unreadable dir that was
   just listed is a broken install and throws.
 
+#### W3 — done (2026-12-23) `da0f6783c7`
+
+- `LinguistMixin` on `Character` (inside `MemorizedMixin`, canonical order); `raiseIn` on `Persona` (three steps in
+  order); `Cast.upbringing` + `seedUpbringing`; `commit` calls `raiseIn`; `lint:no-degree` (allowlist per file and arm,
+  in the gate; calendar/observes readers reserved for W6). Chronicle reads *Raised in Terminus.* in a booted world.
+- Decisions: `addLanguage` never lists a `common` language (keeps the plan's "empty on every player"); no
+  `getUpbringing()` (a culture reader is what no-degree forbids); `setLanguages` gated (else it bypasses
+  `addLanguage`'s SelfOnly, P24); `MixinApi.isLinguist` gated Public; a snapshot citing a deleted language row throws
+  on restore (authored citation, P3) — a content drop of a language needs a reset.
+- `check-soak-drives` is red until W9 writes `culture-language.soak.wire.test.ts` (expected).
+
 ## Drive record
 
 *(appended at build time)*
