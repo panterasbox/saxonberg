@@ -336,7 +336,7 @@ itself** / **Then** · **Coming up** · *To be set* · **Terms of use** / **Priv
 
 - The **Rules of the Floor** windows (legislature settings) are still the PM's `config` until enacted; their unit
   becomes real time. If the compact-law pack's text names a window in game days, it gains *real*. (The plan checks.)
-- **Art. I §2**: Fund shows what running costs and that support arrived; it buys nothing — Fund never names who
+- **Art. I §2**: Fund shows what it costs to run and that support arrived; it buys nothing — Fund never names who
   paid.
 
 ### Who carries it
@@ -362,7 +362,7 @@ follows (the calendar's fork question stays the slate's).
 ### The screen
 
 The page as it ships, plus Play's block under Play's sentence, Fund's two figures above the Capital House line, election rows in
-Coming up, two footer links, the age modal, and two policy pages. Phone order unchanged.
+Coming up, two footer links, the age modal, and two policy pages, a release page, and Make's one moderators line. Phone order unchanged.
 
 ## Surface decisions
 
