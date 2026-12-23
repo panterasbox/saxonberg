@@ -1390,6 +1390,9 @@ suite('drive 23 — [staged] a restart reads everything back', () => {
       const boName = await nameOf(bo);
       expectOk(await ava.cmd(`subject make ${path}`));
       for (const s of [ava, bo]) expectOk(await s.cmd(`chat join ${board}`));
+      // Bo learns Ava's name the ordinary way — a plain line in a channel they both read — so
+      // the step stands on its own, not on an earlier step having introduced them.
+      expectOk(await ava.cmd(`chat ${board} hello d23intro${tag}`));
       expectOk(await ava.cmd(`forum flairs ${board} add proposal`));
       const thread = entryIn((await run(ava, `forum post ${board} "Kept ${tag}" --flair proposal`)).text);
       const closed = entryIn((await run(ava, `forum post ${board} "Closed ${tag}"`)).text);
@@ -1409,7 +1412,7 @@ suite('drive 23 — [staged] a restart reads everything back', () => {
       ava.pauseSubscription((opened as { subscriptionId: string }).subscriptionId);
       await new Promise((r) => setTimeout(r, 500));
       expectOk(await bo.cmd(`forum reply ${thread} one more d23reply`));
-      expectOk(await bo.cmd(`forum reply ${thread} for you @${avaName} d23mention`));
+      expectOk(await bo.cmd(`forum reply ${thread} for you @${avaName.split(/\s+/)[0]!} d23mention`));
 
       // A chat line Ava pins in her own channel; her channel read mark.
       expectOk(await ava.cmd(`chat ${board} we sit weekly d23pin`));
