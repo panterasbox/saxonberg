@@ -613,3 +613,26 @@ Tolla's culture, modeled in full. Order of work:
     profiles later.
 21. **Only Tolla and Bev record an upbringing.** Jory, Ambrose and Wren's chronicles carry none until Gullwater, the
     Fellmarch and Harrowdown are built; their dossiers say where they grew up.
+
+## Reuse ledger for the plan (culture and language, 2026-12-23)
+
+From the [culture-language requirements](../../requirements/culture-language-requirements.md). Every row is one the plan
+must account for: reuse, generalize, or say why genuinely new.
+
+| concept | already doing it | this build |
+|---|---|---|
+| a name pool | `NameBank` (`lib/species/NameBank.ts`, `name-bank` document kind, `NameBankCatalogue`) | generalize: tiers + weights, owned by a culture; species-named banks deleted |
+| suggesting a name | `Personhood.suggestName` / `SpeciesApi.resolveNamePools`, `EmbodyController.refreshSuggestion` | re-point at the upbringing's culture; drop the species dependency |
+| a fading starting seed | species `temperament: ClaimSeed[]` → `seedSpeciesTemperament` (claims at ±3) | reuse the same seeding for the culture's seed |
+| an upbringing | chronicle deeds (`PersonaMixin.recordDeed`, `recordChronicleOnce`) | reuse: one deed at creation |
+| knowing a script | `MarkedMixin` perceive/decode, `MARK_SCRIPTS`, embossed reads by touch | generalize: scripts as rows; a reader's known scripts |
+| speech in a language | `Vocal` (`speech.vocal`), the shadowable `filterMessage` (a garbler is its named intended shadow) | the language on the utterance + a per-listener render |
+| `--in` on say | `say.yaml` `--to` option | add an option |
+| a holiday | personal/organization `calendar` entries; `registerSystemSchedules` (empty) | genuinely new: a game-calendar holiday declared by content |
+| a culture row | (none) — nearest: the `Corpo` ethos field, `Discipline` rows, document kinds | genuinely new: a document kind with keyed claims |
+| claim validation | `lint:dossiers`, `lint:dispositions`, `lint:content-refs` (author asserts vs derived) | the same pattern for `expresses:` and phonology |
+| the no-degree gate | census-then-ratchet gates (`lint-family.md`) | a new gate in that pattern |
+| an office + ministry | office rows in `platform/content/compact/offices/` (Minister of Engineering precedent), organizations, group holders | reuse: one office row, one organization, the soul group's holder moved |
+| the roster and cover | `Business` positions, `rosterSlots`, `coveredBy: proprietor` (`Position.ts`, `NPC.ts`) | change the cover rule's meaning to *an absent rostered holder* |
+| a talk tree by regard | Mara's tree-dialogue (`mara.yaml`) | reuse for Tolla and the short trees |
+| an NPC's idle lines | `idles`/`random-chatter` behaviors | reuse for Tolla's mutters |
