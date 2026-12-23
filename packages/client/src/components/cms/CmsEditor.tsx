@@ -277,13 +277,13 @@ export const CmsEditor: React.FC = () => {
     <Card>
       <Header>
         <Where data-testid="cms-editor-where">
-          <Tip tip={hoverDoc(`${TREE_NAME[open.backend]}:${open.path}`)}><PathLabel>
+          <Tip tip={hoverDoc(`${TREE_NAME[open.backend]}:${open.path}`)}><PathLabel data-testid="cms-editor-path">
             {TREE_NAME[open.backend]}:{open.path}
           </PathLabel></Tip>
           {!open.writable && (
             <>
               {" · "}
-              <ReadOnlyChip>read only</ReadOnlyChip>
+              <ReadOnlyChip data-testid="cms-read-only">read only</ReadOnlyChip>
             </>
           )}
         </Where>

@@ -13,15 +13,18 @@ import { commandInput, enterWorld, mintSession, runCommand, sendUntil, uniqueHan
  *      card's three roots — content · source · documents. Extra checkpoint:
  *      a guest's menu shows CMS too, and `cms` answers the needs-character line
  *   2  a source file opens with its text and the **read only** chip; Save is
- *      refused inline with the server's line
- *   3  the search box: `lambret` → content and documents groups; a click opens it
+ *      refused inline with the server's line; the header reads whole (the
+ *      card opens two columns wide)
+ *   3  the search box: `lambret` → the documents hit (no content row is Wren's
+ *      to read); a click opens it
  *   4  `cms /trade/glass` opens the tree there, expanded; `cms /nowhere` says so
  *   5  the wiki leaf's **Open as card** opens the reading card on Lambret; a
  *      law leaf's opens it as a reference entry (extra checkpoint, ruling 13)
  *   7  `wiki chattel`; a reference link (`type.Grade`) shows Grade in place;
  *      **‹ Back** returns to Chattel
  *   8  `help mixin.Container` — the stub's sentence in the same card
- *  10  `look`; a solid stripe; **About <Mixin>**; the reading card on its page
+ *  10  `look`; a solid stripe (whatever interface it names); **About <Mixin>**;
+ *      the reading card on its page
  *
  *   AUTH_MODE=test SAXONBERG_TEST_WORLD=1 … server on :2013
  *   VITE_SERVER_URL=http://localhost:2013 VITE_WS_URL=ws://localhost:2013 vite --port 5183
@@ -47,6 +50,32 @@ async function enter(browser: Browser, prefix: string) {
   const { state, handle } = await mintSession({ handle: uniqueHandle(prefix), withCharacter: true, startLocation: PLAZA });
   const { context, page } = await enterWorld(browser, state, WIDE);
   return { page, handle, close: () => context.close() };
+}
+
+/**
+ * ⭐ The reader's header reads whole (owner, cms /finalize: the CMS card
+ * opens two columns wide): the path is not cut short by its ellipsis, and
+ * the **read only** chip, when there is one, sits clear of the buttons.
+ */
+async function headerReadsWhole(page: Page, chip: boolean): Promise<void> {
+  const fit = await page.getByTestId('cms-editor-where').evaluate((where) => {
+    const path = where.querySelector('[data-testid="cms-editor-path"]') as HTMLElement | null;
+    const readOnly = where.querySelector('[data-testid="cms-read-only"]') as HTMLElement | null;
+    const actions = where.nextElementSibling as HTMLElement | null;
+    const right = (el: HTMLElement | null): number => el?.getBoundingClientRect().right ?? Infinity;
+    return {
+      path: path?.textContent ?? '',
+      pathClipped: path === null || path.scrollWidth > path.clientWidth + 1,
+      chip: readOnly !== null,
+      chipClipped:
+        readOnly !== null &&
+        (readOnly.scrollWidth > readOnly.clientWidth + 1 ||
+          right(readOnly) > (actions?.getBoundingClientRect().left ?? Infinity) + 1),
+    };
+  });
+  expect(fit.pathClipped, `the path header "${fit.path}" reads whole`).toBe(false);
+  expect(fit.chip, 'the read only chip').toBe(chip);
+  expect(fit.chipClipped, 'the read only chip is clear of the buttons').toBe(false);
 }
 
 /** Bring the CMS card up (build mode's feed), whether or not its chip is folded. */
@@ -100,6 +129,7 @@ test.describe('the CMS — the walk', () => {
       await expect(where).toContainText('source:/lib/fire/Hob.ts', { timeout: 30_000 });
       await expect(where).toContainText('read only');
       await expect(page.locator('.monaco-editor').first()).toBeVisible({ timeout: 30_000 });
+      await headerReadsWhole(page, true);
       await page.locator('.monaco-editor textarea').first().focus();
       await page.keyboard.press('Control+End');
       await page.keyboard.type(' ');
@@ -117,9 +147,9 @@ test.describe('the CMS — the walk', () => {
       await box.fill('lambret');
       const results = page.getByTestId('cms-search-results');
       await expect(results).toContainText('/wiki/main/lambret', { timeout: 20_000 });
-      // ⚠ PRODUCT GAP (the drive record): a player who holds nothing reads no
-      // content row under /stuff, so the transcript's content hit is not there.
-      await expect.soft(results, 'GAP: the content group').toContainText('/stuff/idea/species/lambret');
+      // ⭐ The content read rule stands (owner, 2026-12-22): a player who
+      // holds nothing reads no content row under /stuff — no content hit.
+      await expect(results).not.toContainText('/stuff/idea/species/lambret');
       await expect(results).toContainText('source');
       await page.screenshot({ path: 'test-results/cms-walk-3-search.png' });
       await results.getByRole('button', { name: '/wiki/main/lambret' }).click();
@@ -132,6 +162,8 @@ test.describe('the CMS — the walk', () => {
       await box.fill('lambret');
       await results.getByRole('button', { name: '/wiki/main/lambret' }).click();
       await expect(where).toContainText('documents:/wiki/main/lambret', { timeout: 20_000 });
+      // The wiki leaf reads in the CMS read only (`wiki edit` writes it).
+      await headerReadsWhole(page, true);
       await page.getByRole('button', { name: 'Open as card' }).click();
       await expect(reading(page)).toContainText('Lambret', { timeout: 20_000 });
       await page.screenshot({ path: 'test-results/cms-walk-5-open-as-card.png' });
@@ -152,8 +184,9 @@ test.describe('the CMS — the walk', () => {
       // (the pack's documents): the tree opens there, expanded.
       await expect(node(page, 'document', '/trade/glass')).toBeVisible({ timeout: 30_000 });
       await expect(node(page, 'document', '/trade/glass/forms')).toBeVisible({ timeout: 30_000 });
-      // ⚠ PRODUCT GAP (the drive record): the transcript opens content:/trade/glass.
-      await expect.soft(node(page, 'content', '/trade/glass'), 'GAP: content:/trade/glass').toBeVisible({ timeout: 5_000 });
+      // ⭐ The content read rule stands (owner, 2026-12-22): content does not
+      // hold /trade/glass for Wren.
+      await expect(node(page, 'content', '/trade/glass')).toHaveCount(0);
       await page.screenshot({ path: 'test-results/cms-walk-4-path.png' });
       await runCommand(page, 'cms /nowhere');
       await expect
@@ -195,11 +228,9 @@ test.describe('the CMS — the walk', () => {
       const stripes = page.locator('[data-card-key="look lockers"] [data-testid="segment-stripe"][data-stripe-kind="solid"]');
       await expect(stripes.first()).toBeVisible({ timeout: 30_000 });
       const sources = await stripes.evaluateAll((els) => els.map((e) => e.getAttribute('data-source') ?? ''));
-      // Container if a line is Container's; otherwise the first capability's
-      // stripe (the transcript's example names Container — drive record).
-      const mixin = (s: string): boolean => !s.startsWith('look');
-      const container = sources.findIndex((s) => s === 'Container');
-      const pick = container >= 0 ? container : sources.findIndex(mixin);
+      // ⭐ Whatever interface stripe a look line carries (orchestrator,
+      // 2026-12-22): the first capability's.
+      const pick = sources.findIndex((s) => !s.startsWith('look'));
       expect(pick, `a capability's line on the lockers (stripes: ${sources.join(', ')})`).toBeGreaterThanOrEqual(0);
       const name = sources[pick]!;
       console.log(`cms-walk: stripes ${sources.join(', ')} — clicking ${name}`);

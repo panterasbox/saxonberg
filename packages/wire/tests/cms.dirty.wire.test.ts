@@ -398,11 +398,13 @@ suite('the CMS — the blocking drive', () => {
       const peek = await api.get<{ message: string }>(`/api/cms/tree?backend=document&path=${q(otherHome)}`);
       expect(peek.status, JSON.stringify(peek.body)).toBe(403);
       expect(peek.body.message).toBe(`you do not hold ${otherHome}, and it is not public`);
-      // ⚠ PRODUCT GAP (drive record): the document tree names EVERY folder
-      // (privacy-holes D3, "every folder is named, whoever may read inside
-      // it"), so /home lists other characters' homes — the requirement's
-      // "each listing only what Wren may read" says it should not.
-      expect.soft(listed, 'GAP: /home lists a home Wren may not read').not.toContain(otherHome);
+      // ⭐ /home names Wren's own home and no other character's (owner,
+      // 2026-12-22) — in the content tree and in documents alike.
+      expect(listed, '/home lists only Wren\'s home').toEqual([`/home/${wren.playerId}`]);
+      expect(listed).not.toContain(otherHome);
+      const contentHomes = await api.get<{ entries: Array<{ path: string }> }>(`/api/cms/tree?backend=content&path=/home`);
+      expect(contentHomes.status).toBe(200);
+      expect(contentHomes.body.entries.map((e) => e.path).filter((p) => p !== `/home/${wren.playerId}`)).toEqual([]);
     } finally {
       wren.close();
     }
@@ -456,10 +458,10 @@ suite('the CMS — the blocking drive', () => {
       expect(found.status).toBe(200);
       expect(found.body.document).toContain('/wiki/main/lambret');
       expect(found.body.source).toEqual([]);
-      // ⚠ PRODUCT GAP (drive record): the transcript's content hit is a row
-      // under /stuff, which the unchanged content read rule closes to a
-      // player who holds nothing (step 1's content roots are home · wiki).
-      expect.soft(found.body.content, 'GAP: no content match for a player who holds nothing').toContain('/stuff/idea/species/lambret');
+      // ⭐ The content read rule stands (owner, 2026-12-22): the row under
+      // /stuff is closed to a player who holds nothing, so the match is the
+      // documents' and none is content's.
+      expect(found.body.content, 'no content match for a player who holds nothing').toEqual([]);
       expect(ms, 'search inside D2 (300 ms) on a warm world; recorded').toBeLessThan(5_000);
       for (const [backend, path] of [['document', '/wiki/main/lambret']] as const) {
         const open = await api.get(`/api/cms/read?backend=${backend}&path=${q(path)}`);
@@ -477,15 +479,12 @@ suite('the CMS — the blocking drive', () => {
     try {
       expectOk(await wren.cmd('cms /trade/glass'));
       const card = await cardAfter(wren, (c) => c.payload?.kind === 'cmsTarget');
-      // ⚠ PRODUCT GAP (drive record): for Wren the one tree holding
-      // /trade/glass readably is documents (the pack's documents); content
-      // is closed by the unchanged read rule.
+      // ⭐ The content read rule stands (owner, 2026-12-22): for Wren the one
+      // tree holding /trade/glass readably is documents (the pack's
+      // documents), so it opens there.
       expect(card.payload).toEqual({ kind: 'cmsTarget', open: { backend: 'document', path: '/trade/glass' } });
-      expect.soft(card.payload, 'GAP: the transcript opens content:/trade/glass').toEqual({
-        kind: 'cmsTarget',
-        open: { backend: 'content', path: '/trade/glass' },
-      });
-      // The holder of /trade/glass reads it in content, where the transcript opens it.
+      // Its holder reads it in content AND documents — held in two trees, it
+      // opens on a search.
       const glazier = await standIn(PLAZA, 'cms-glass-reader', { parcels: ['/trade/glass'] });
       try {
         expectOk(await glazier.cmd('cms /trade/glass'));
@@ -917,13 +916,11 @@ suite('the CMS — the blocking drive', () => {
         expect(saved.status, JSON.stringify(saved.body)).toBe(200);
         return saved.body;
       };
-      // One live marver answers for itself (#350): its holder's write is the
-      // permission line, naming whose it is.
+      // ⭐ A row one live thing is (the marver) is still title over the ROW
+      // path (cms /finalize): its holder may write it, wherever it stands.
       const marver = await api.get<{ body: string; version: string; writable: boolean }>(`/api/cms/read?backend=content&path=${q('/trade/glass/thing/marver')}`);
-      expect(marver.body.writable).toBe(false);
-      const denied = await api.write('content', '/trade/glass/thing/marver', marver.body.body, marver.body.version);
-      expect(denied.status).toBe(403);
-      expect(String(denied.body.message)).toMatch(/^you don't have permission to write there( — it is held by .+)?$/);
+      expect(marver.status).toBe(200);
+      expect(marver.body.writable, 'the marver row is its holder\'s').toBe(true);
       // Nothing uses a glass cylinder yet: "saved".
       expect((await edit('/trade/glass/thing/cylinder', `Drive ${RUN}.`)).reloaded).toBe(false);
 

@@ -190,6 +190,13 @@ export interface CardDefinition {
    * `CardApi.openerFor`; absent on every row that opens no document kind.
    */
   readonly opensKinds?: Readonly<Record<string, string>>;
+  /**
+   * ⭐ How many of the card area's columns the card spans while it flows
+   * at unit size — the CMS takes two, so its explorer and its reader's
+   * path read whole (owner, cms /finalize). Never more than the area has;
+   * absent = one.
+   */
+  readonly span?: 2;
 }
 
 /**
@@ -328,6 +335,7 @@ export const CARDS: Readonly<Record<CardId, CardDefinition>> = {
     command: 'cms',
     noProse: true,
     singleton: true,
+    span: 2,
   },
 
   git: {

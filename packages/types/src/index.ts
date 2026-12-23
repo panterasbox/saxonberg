@@ -2276,6 +2276,11 @@ export interface CardOpenedEnvelope {
   segments?: LookSegment[];
   /** The card's width class (client-surface D5). */
   size: WidthClass;
+  /**
+   * ⭐ How many of the card area's columns the card spans while it flows at
+   * unit size (its catalogue row's word — the CMS takes two); absent = one.
+   */
+  span?: number;
   /** Set when the player PLACED it; flowing cards carry none. */
   placed?: CardPlacement;
   /** In the tray. */

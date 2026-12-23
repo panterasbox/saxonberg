@@ -139,6 +139,7 @@ export function useCardFeed(): void {
         openedAt: Date.now(),
         ...(env.segments ? { segments: env.segments } : {}),
         ...(env.size ? { size: env.size } : {}),
+        ...(env.span ? { span: env.span } : {}),
         ...(env.placed ? { placed: env.placed } : {}),
         ...(env.minimized ? { minimized: true } : {}),
         ...(env.role ? { role: env.role } : {}),

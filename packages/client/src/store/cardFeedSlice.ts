@@ -146,6 +146,8 @@ export interface CardState {
   segments?: LookSegment[];
   /** Width class; absent reads as `unit` (client-surface D5). */
   size?: WidthClass;
+  /** Columns of the card area it spans while it flows; absent = one (the CMS: two). */
+  span?: number;
   /** Set when the player placed it — units, never pixels. */
   placed?: CardPlacement;
   /** In the tray. */

@@ -528,6 +528,7 @@ export default class CardRegistry extends CardRegistryBase {
       ...(state.subjectKind ? { subjectKind: state.subjectKind } : {}),
       ...(state.segments ? { segments: state.segments } : {}),
       ...(state.private ? { private: true } : {}),
+      ...(def.span ? { span: def.span } : {}),
     };
     holder.onEnvelope(template);
     return state.instanceId;
