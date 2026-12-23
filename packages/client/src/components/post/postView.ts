@@ -13,6 +13,7 @@ import type { ForumEntryRecord, ForumSubjectRecord, ForumSubscriptionScope } fro
 import { useStore } from "../../store";
 import { asEntries, subscribeForumScope, unsubscribeForumScope } from "../../store/forumActions";
 import type { ForumSort } from "./sort";
+import type { RefOpener } from "../MmlRenderer";
 
 /** Where in the board list: Home (followed), the `/forum` commons, or one board. */
 export type PostPlace = { kind: "home" } | { kind: "all" } | { kind: "board"; path: string };
@@ -158,6 +159,26 @@ export function postViewForRef(kind: string, to: string): Partial<PostView> | nu
   if (kind === "board" || kind === "law") return { place: { kind: "board", path: to }, thread: null, creating: false };
   if (kind === "thread" || kind === "post") return { thread: to, creating: false };
   return null;
+}
+
+/**
+ * ⭐ Chat's opener for a reference (owner, after the walk) — desktop Chat's
+ * stage and the phone's chat both provide it through `RefOpenerContext`: a
+ * board, law, thread or post sets Post mode's view and switches to it; any
+ * other kind answers `false` and its click sends its command as everywhere.
+ */
+export function usePostModeOpener(send: (command: string) => void): RefOpener {
+  const setPostView = useStore((s) => s.setPostView);
+  return React.useCallback<RefOpener>(
+    (kind, to) => {
+      const view = postViewForRef(kind, to);
+      if (view === null) return false;
+      setPostView(view);
+      send("cockpit mode post");
+      return true;
+    },
+    [setPostView, send],
+  );
 }
 
 /** The root of a thread's records — what a thread opened by one of its posts shows from. */

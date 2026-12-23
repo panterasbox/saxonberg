@@ -54,6 +54,11 @@ import { CardSheet } from "./CardSheet";
 import { TargetChip } from "./TargetChip";
 import { GovernPhone } from "../govern/GovernPhone";
 import { PostPhone } from "../post/PostPhone";
+import { usePostModeOpener } from "../post/postView";
+import { RefOpenerContext, type RefOpener } from "../MmlRenderer";
+
+/** Outside chat a reference sends its command (the context's default). */
+const SENDS_ITS_COMMAND: RefOpener = () => false;
 
 /** A card key as a command argument: quoted when it has a space or a quote. */
 function quoteKey(key: string): string {
@@ -168,6 +173,9 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
   const channelSubjects = useSubjectRail();
   const chatPlace = useStore((s) => s.chatView.place);
   const setChatView = useStore((s) => s.setChatView);
+  // ⭐ As on desktop: a board, law, thread or post clicked in the phone's
+  // chat opens in Post mode (owner, after the walk).
+  const openRef = usePostModeOpener(onCommandClick);
 
   const live = Object.values(cards).filter((c) => !c.closed);
   const primary = live.find((c) => c.cardId === "terminal" && c.role === "primary");
@@ -283,166 +291,168 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
   );
 
   return (
-    <Root
-      data-testid="phone-shell"
-      data-phone-mode={mode}
-      onTouchStart={(e) => {
-        touchX.current = e.touches[0]?.clientX ?? null;
-      }}
-      onTouchEnd={(e) => {
-        const start = touchX.current;
-        touchX.current = null;
-        const end = e.changedTouches[0]?.clientX;
-        if (start === null || end === undefined) return;
-        const dx = end - start;
-        // Swipe right opens the channels; swipe left, who is here.
-        if (dx > SWIPE_PX) setDrawer("left");
-        else if (dx < -SWIPE_PX) setDrawer("right");
-      }}
-    >
-      {mode !== "govern" && mode !== "post" ? (
-        <DrawerButtons>
-          <DrawerButton type="button" data-testid="open-channels" onClick={() => setDrawer("left")}>
-            ‹ channels
-          </DrawerButton>
-          <DrawerButton type="button" data-testid="open-here" onClick={() => setDrawer("right")}>
-            who&rsquo;s here ›
-          </DrawerButton>
-        </DrawerButtons>
-      ) : null}
-      {mode === "watch" ? (
-        <Video data-testid="phone-video">
-          <StreamEmbed target={watchTarget} />
-        </Video>
-      ) : null}
-      {mode === "govern" || mode === "post" ? (
-        <>
-          {mode === "govern" ? (
-            <GovernPhone onSend={onCommandClick} onPreview={onCommandPreview} />
-          ) : (
-            <PostPhone onSend={onCommandClick} onPreview={onCommandPreview} />
-          )}
+    <RefOpenerContext.Provider value={mode === "chat" ? openRef : SENDS_ITS_COMMAND}>
+      <Root
+        data-testid="phone-shell"
+        data-phone-mode={mode}
+        onTouchStart={(e) => {
+          touchX.current = e.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(e) => {
+          const start = touchX.current;
+          touchX.current = null;
+          const end = e.changedTouches[0]?.clientX;
+          if (start === null || end === undefined) return;
+          const dx = end - start;
+          // Swipe right opens the channels; swipe left, who is here.
+          if (dx > SWIPE_PX) setDrawer("left");
+          else if (dx < -SWIPE_PX) setDrawer("right");
+        }}
+      >
+        {mode !== "govern" && mode !== "post" ? (
+          <DrawerButtons>
+            <DrawerButton type="button" data-testid="open-channels" onClick={() => setDrawer("left")}>
+              ‹ channels
+            </DrawerButton>
+            <DrawerButton type="button" data-testid="open-here" onClick={() => setDrawer("right")}>
+              who&rsquo;s here ›
+            </DrawerButton>
+          </DrawerButtons>
+        ) : null}
+        {mode === "watch" ? (
+          <Video data-testid="phone-video">
+            <StreamEmbed target={watchTarget} />
+          </Video>
+        ) : null}
+        {mode === "govern" || mode === "post" ? (
+          <>
+            {mode === "govern" ? (
+              <GovernPhone onSend={onCommandClick} onPreview={onCommandPreview} />
+            ) : (
+              <PostPhone onSend={onCommandClick} onPreview={onCommandPreview} />
+            )}
+            <Terminal
+              frames={shown}
+              strip
+              onCommandClick={onCommandClick}
+              onCommandPreview={onCommandPreview}
+            />
+          </>
+        ) : (
           <Terminal
             frames={shown}
-            strip
             onCommandClick={onCommandClick}
             onCommandPreview={onCommandPreview}
+            onCommandSend={onCommandSend}
+            onLineMenu={setLineMenu}
           />
-        </>
-      ) : (
-        <Terminal
-          frames={shown}
-          onCommandClick={onCommandClick}
-          onCommandPreview={onCommandPreview}
-          onCommandSend={onCommandSend}
-          onLineMenu={setLineMenu}
-        />
-      )}
-      {mode !== "govern" && mode !== "post" && inline.length > 0 ? (
-        <InlineStack data-testid="inline-card-stack">
-          {inline.map((card) => (
-            <div
-              key={card.instanceId}
-              onClick={(e) => {
-                // A tap on the card (not on one of its controls) opens
-                // it at stage.
-                if ((e.target as HTMLElement).closest("button")) return;
-                setSheet(card.instanceId);
+        )}
+        {mode !== "govern" && mode !== "post" && inline.length > 0 ? (
+          <InlineStack data-testid="inline-card-stack">
+            {inline.map((card) => (
+              <div
+                key={card.instanceId}
+                onClick={(e) => {
+                  // A tap on the card (not on one of its controls) opens
+                  // it at stage.
+                  if ((e.target as HTMLElement).closest("button")) return;
+                  setSheet(card.instanceId);
+                }}
+              >
+                <InlineCard card={card} onSendCommand={onCommandClick} onCommandPreview={onCommandPreview} />
+              </div>
+            ))}
+          </InlineStack>
+        ) : null}
+        {mode === "explore" ? (
+          <>
+            <PinnedChipRow onSendCommand={onCommandClick} />
+            <ButtonBar onCommandClick={onCommandClick} />
+          </>
+        ) : null}
+        {bar}
+        {!typing ? <ModeTabs mode={mode} onCommandClick={onCommandClick} /> : null}
+
+        {drawer === "left" ? (
+          <PhoneDrawer side="left" label="channels" onClose={() => setDrawer(null)}>
+            {/*
+              ⭐ Chat's channel list (forums W8): your channels and direct
+              messages, with their unread and mention badges. A channel
+              points the terminal at it; a direct conversation starts a line
+              to that person in the bar.
+            */}
+            <ChannelList
+              subjects={channelSubjects}
+              place={chatPlace}
+              onPlace={(p) => {
+                setDrawer(null);
+                setChatView({ place: p });
+                if (p.kind === "channel") onCommandClick(`cockpit terminal #${p.path}`);
+                else setSeed({ text: `${p.send} `, nonce: Date.now() });
               }}
-            >
-              <InlineCard card={card} onSendCommand={onCommandClick} onCommandPreview={onCommandPreview} />
-            </div>
-          ))}
-        </InlineStack>
-      ) : null}
-      {mode === "explore" ? (
-        <>
-          <PinnedChipRow onSendCommand={onCommandClick} />
-          <ButtonBar onCommandClick={onCommandClick} />
-        </>
-      ) : null}
-      {bar}
-      {!typing ? <ModeTabs mode={mode} onCommandClick={onCommandClick} /> : null}
+            />
+            {tray.length > 0 ? (
+              <>
+                <DrawerLabel>Tray</DrawerLabel>
+                {tray.map((c) => (
+                  <TrayItem
+                    key={c.instanceId}
+                    type="button"
+                    data-testid="tray-card"
+                    onClick={() => onCommandClick(`client-card restore ${quoteKey(c.key)}`)}
+                  >
+                    {c.title ?? c.cardId} <code>client-card restore {quoteKey(c.key)}</code>
+                  </TrayItem>
+                ))}
+              </>
+            ) : null}
+          </PhoneDrawer>
+        ) : null}
+        {drawer === "right" ? (
+          <PhoneDrawer side="right" label="who's here" onClose={() => setDrawer(null)}>
+            {here ? renderCard(here) : <DrawerLabel>Nobody looked around yet — type look.</DrawerLabel>}
+          </PhoneDrawer>
+        ) : null}
 
-      {drawer === "left" ? (
-        <PhoneDrawer side="left" label="channels" onClose={() => setDrawer(null)}>
-          {/*
-            ⭐ Chat's channel list (forums W8): your channels and direct
-            messages, with their unread and mention badges. A channel
-            points the terminal at it; a direct conversation starts a line
-            to that person in the bar.
-          */}
-          <ChannelList
-            subjects={channelSubjects}
-            place={chatPlace}
-            onPlace={(p) => {
-              setDrawer(null);
-              setChatView({ place: p });
-              if (p.kind === "channel") onCommandClick(`cockpit terminal #${p.path}`);
-              else setSeed({ text: `${p.send} `, nonce: Date.now() });
-            }}
+        {sheetCard ? (
+          <CardSheet
+            card={sheetCard}
+            onClose={() => setSheet(null)}
+            renderCard={renderCard}
+            strip={
+              <>
+                <Terminal
+                  frames={shown}
+                  strip
+                  onCommandClick={onCommandClick}
+                  onCommandPreview={onCommandPreview}
+                />
+                {bar}
+              </>
+            }
           />
-          {tray.length > 0 ? (
-            <>
-              <DrawerLabel>Tray</DrawerLabel>
-              {tray.map((c) => (
-                <TrayItem
-                  key={c.instanceId}
-                  type="button"
-                  data-testid="tray-card"
-                  onClick={() => onCommandClick(`client-card restore ${quoteKey(c.key)}`)}
-                >
-                  {c.title ?? c.cardId} <code>client-card restore {quoteKey(c.key)}</code>
-                </TrayItem>
-              ))}
-            </>
-          ) : null}
-        </PhoneDrawer>
-      ) : null}
-      {drawer === "right" ? (
-        <PhoneDrawer side="right" label="who's here" onClose={() => setDrawer(null)}>
-          {here ? renderCard(here) : <DrawerLabel>Nobody looked around yet — type look.</DrawerLabel>}
-        </PhoneDrawer>
-      ) : null}
+        ) : null}
 
-      {sheetCard ? (
-        <CardSheet
-          card={sheetCard}
-          onClose={() => setSheet(null)}
-          renderCard={renderCard}
-          strip={
-            <>
-              <Terminal
-                frames={shown}
-                strip
-                onCommandClick={onCommandClick}
-                onCommandPreview={onCommandPreview}
-              />
-              {bar}
-            </>
-          }
-        />
-      ) : null}
-
-      {lineMenu ? (
-        <LinePressMenu
-          frame={lineMenu}
-          moderates={moderates}
-          onClose={() => setLineMenu(null)}
-          onSend={onCommandClick}
-          onSeed={(text) => setSeed({ text, nonce: Date.now() })}
-          onReact={setReactTo}
-        />
-      ) : null}
-      {reactTo && reactTo.frameId !== undefined ? (
-        <EmoteSheet
-          frameId={reactTo.frameId}
-          mine={[]}
-          onSend={onCommandSend ?? onCommandClick}
-          onClose={() => setReactTo(null)}
-        />
-      ) : null}
-      <RadialOverlay onSendCommand={onCommandClick} onCommandPreview={onCommandPreview} />
-    </Root>
+        {lineMenu ? (
+          <LinePressMenu
+            frame={lineMenu}
+            moderates={moderates}
+            onClose={() => setLineMenu(null)}
+            onSend={onCommandClick}
+            onSeed={(text) => setSeed({ text, nonce: Date.now() })}
+            onReact={setReactTo}
+          />
+        ) : null}
+        {reactTo && reactTo.frameId !== undefined ? (
+          <EmoteSheet
+            frameId={reactTo.frameId}
+            mine={[]}
+            onSend={onCommandSend ?? onCommandClick}
+            onClose={() => setReactTo(null)}
+          />
+        ) : null}
+        <RadialOverlay onSendCommand={onCommandClick} onCommandPreview={onCommandPreview} />
+      </Root>
+    </RefOpenerContext.Provider>
   );
 }

@@ -1059,7 +1059,8 @@ the Discord screen: the channel list, the stream with a hover menu,
 the inline composer and the member list (the `channel` scope above).
 ⭐ In Chat mode a board, law, thread or post reference opens **in Post
 mode** (owner, after the walk) — `RefOpenerContext` in `MmlRenderer`,
-provided by Chat's stage; a `thread` scope named by a post's id is its
+provided by Chat's stage and by the phone's chat (`PhoneShell`, through
+the one hook `usePostModeOpener`); a `thread` scope named by a post's id is its
 thread (the source canonicalizes to the root). Wiki, help and bill refs
 send their command as everywhere. And a command the player TYPED answers
 in the dock whatever its view (`Frame.typed`, `framesFor`). The
