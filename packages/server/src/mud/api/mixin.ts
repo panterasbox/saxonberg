@@ -34,7 +34,6 @@ import type { Powered } from '../lib/supply/Powered';
 import type { WaterPowered } from '../lib/supply/WaterPowered';
 import type { PowerSource } from '../lib/supply/PowerSource';
 import type { WasteSink } from '../lib/supply/WasteSink';
-import type { Supplied } from '../lib/supply/Supplied';
 import type { MeterKeeper } from '../lib/supply/MeterKeeper';
 import type { NameTaking } from '../lib/description/NameTaking';
 import type { Mobile } from '../lib/spatial/Mobile';
@@ -2875,12 +2874,6 @@ export class MixinApi {
   @CallSecurity(SecurityPolicies.Public)
   public static isWasteSink(obj: Stuff): obj is Stuff & WasteSink {
     return this.hasMixin(obj, Mixins.WasteSink);
-  }
-
-  /** Draws on its premises' water supply (`SuppliedMixin`). */
-  @CallSecurity(SecurityPolicies.Public)
-  public static isSupplied(obj: Stuff): obj is Stuff & Supplied {
-    return this.hasMixin(obj, Mixins.Supplied);
   }
 
   /** Keeps premises' meters for one utility kind — `power` (`MeterKeeperMixin`, a protocol). */

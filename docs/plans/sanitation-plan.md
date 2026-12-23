@@ -1324,6 +1324,8 @@ P28: *dead of thirst* gains a diuretic's draw as a producer; #364's fix changes 
   where it stands, in a stall or a drop-in like anywhere else. The real pattern is written into bathroom-slate
   § Occupied stalls (the house's key, the constabulary, the player's own setting). The drive is 48 steps.
 - **D141 — this branch's six new Api statics state `SecurityPolicies.Public` (master merge, 2026-12-23; `lint:api-gates`).** Master's new gate counts an Api static with no stated gate; ours added six (`MixinApi.hasWaste/isElimination/isWasteSink/isSupplied`, `ParcelApi.wasteOf`, `PerceptionApi.witnessesOf`), 1536 over the ceiling 1530. Caller audit: the four predicates are pure type checks; `wasteOf` is the twin of the ungated `waterOf` (read by `Toilet` and `ParcelRegistry.test`); `witnessesOf` is read by `AccountabilityLogic`, `HygieneMixin`, `SoilableMixin` and answers nothing the public `perceives` does not. `Public` is the behavior each already had by fallback, now stated; no rise. Narrowing `witnessesOf` to its three callers is possible but would change a gate with no world run in review — left for /finalize's audit.
+- **D142 — `MixinApi.isSupplied` deleted (owner, review 2026-12-23).** No caller ever narrowed on it; `SuppliedMixin`
+  stays (the supply resolution moved out of `WaterFixture`, two hosts), and so does `Mixins.Supplied` (`lint:mixin-names`).
 
 ## ⭐⭐ Host placement
 
