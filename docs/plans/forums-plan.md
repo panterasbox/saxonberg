@@ -1107,6 +1107,10 @@ W1 and can be ordered by which gaps are answered first.
 
 ## Drive record
 
+**Blocking drive, run 2 (2026-12-23, after the audit fix wave and the master merge; fresh world): 56/56, 509 s** — the
+three new checks pass: an offline follower gets the followed-thread notice; `@channel` files to an away member; the
+member list adds on sign-in and removes on sign-out. Server tsc clean.
+
 **Blocking drive, run 1 (2026-12-23, fresh world, `forums.wire.test.ts`, WIRE_PORT=2031): 53/53 tests, 347 s** —
 every requirements step 1–24 (+1a–1c, 24a) driven or its screen half assigned to the walk (map in the file's header).
 Found on the way, all three in the test, none in the product: step 23 tripped automod's flood guard (it stages a dozen
