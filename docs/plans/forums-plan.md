@@ -1082,6 +1082,13 @@ W1 and can be ordered by which gaps are answered first.
 - master b4928c0603..(merge a9cd3a1a82, 2026-12-22, at code-complete): brings 44 commits, all docs but one law row
   (`compact-law/…/offices-act.yaml`) · drive/walk: untouched — no forums step reads the Offices Act · suite: at
   /finalize · cost: 0.
+- master 8637f07f9d..5f7ca7ebc6 (merge 98051265c9, 2026-12-23, in review): brings the sweep !914 (`LocomotionApi.go`,
+  `rerunHeldLine`, five new ratchets — no branch site used a renamed name) and the alpha CMS !917 (the wiki reading
+  card, `<help id>`, live https links in the wiki, `lint:mixin-order` / `lint:host-escapes`). Conflicts all in the
+  render pipeline (`wiki.ts`, `WikiRegistry`, `markdown.ts`, `MmlRenderer`) + api-normalization § 8.14 (forums → § 8.15);
+  D25 done (`{{help:x}}` → `<help id>` by `HelpApi.resolveTopic`); `Mml.toHtml` decides `<ref>` · drive: re-run on a
+  fresh world **53/53** (386 s) · walk: touched — stations 2, 9, 10, 11 render through `MmlRenderer` (one `WebLink`
+  now, master's), station 10's opener moved into `usePostModeOpener`; stations 1, 3–8 read no changed code.
 
 ## Drive record
 
