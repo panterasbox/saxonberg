@@ -1082,6 +1082,12 @@ W1 and can be ordered by which gaps are answered first.
 
 ## Drive record
 
+**Blocking drive, run 1 (2026-12-23, fresh world, `forums.wire.test.ts`, WIRE_PORT=2031): 53/53 tests, 347 s** —
+every requirements step 1–24 (+1a–1c, 24a) driven or its screen half assigned to the walk (map in the file's header).
+Found on the way, all three in the test, none in the product: step 23 tripped automod's flood guard (it stages a dozen
+writes in seconds — now under raised dials, as the crowd harness does), stood on an earlier step's introduction, and
+inherited an earlier step's slow hold (it now stages with its own two people).
+
 *(appended at build time)*
 
 - W10 (2026-12-22): the steps W10 added, on an owned world — drive 2's mid-line italic ✓, drive 8 ✓, **drive 23 the restart ✓** (345 s; the world stopped in 14.3 s, 154 hosts captured, 0 failed), 24a ✓ (on a second boot, after its first check was fixed — the page's prose says *does not exist*, and `said()` is flattened). The file's other 49 steps last ran green in W9b (611 s); the whole file runs again at code-complete.
