@@ -161,13 +161,18 @@ recalls no frame at all (fail closed); the console ring likewise.
 A scheduled callback, a world-clock step (a coroutine's or a `do` script's
 resume) and an engagement's emission and completion each ask
 `AccessTokenApi.continues(claim)` before a marked step runs: the token is
-read afresh and admitted for `run`. Revoked or expired, the step does not
+read afresh and asked only that it still **stands** — no scope. The work
+was admitted at its door under that door's scope (`run` for a command,
+`illustrate` for a REST commission), and a token is never re-scoped, so
+the scope holds while the token does; ⚠ asking `run` here dropped every
+step of work begun through another door (a REST commission's drawing).
+Revoked or expired, the step does not
 run, its own handle is cancelled, and the character hears *"Stopped: the
 token "…" is revoked."* / *"…expired on Dec 30."* (`AccessToken.stopRefusal`
 — the stop line's own date, short month and day; the door's `token-expired`
 keeps *"30 December"*), **once per piece of work** (one line per mark, so a
 `do` script stopped at its own engagement and at its wait says it once);
-barred, its account gone or a scope lost, it stops with no new line. What
+barred or its account gone, it stops with no new line. What
 waited on the step ends with it: an engagement ends with the abort reason
 `token-stopped` (no abandonment recorded — the worker did not walk away),
 and a script's resume, `every`, `when` or slice ends the script

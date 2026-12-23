@@ -133,10 +133,11 @@ export class AccessTokenApi {
   /**
    * ⭐ May work a token began take its next deferred step (cms D9)? Asked
    * by the three deferred funnels before a continuation whose claim
-   * carries an agent runs: the token is read afresh and admitted for
-   * `run`. Revoked or expired, the character is told the `Stopped:` line
-   * and the answer is false; barred, its account gone or the scope lost,
-   * false with no new line. A claim with no agent answers true without a
+   * carries an agent runs: the token is read afresh and asked only that
+   * it still stands — no scope, since a token is never re-scoped and the
+   * work was admitted under its door's scope. Revoked or expired, the
+   * character is told the `Stopped:` line and the answer is false; barred
+   * or its account gone, false with no new line. A claim with no agent answers true without a
    * read. Not {@link readmit} under a new name: it takes a continuation,
    * answers a boolean and tells the character why the work stopped.
    */

@@ -165,6 +165,25 @@ describe('a scheduled callback (ScheduleApi)', () => {
     ]);
   });
 
+  it('⭐ work begun through a non-run scope continues while the token stands, and stops on revoke', async () => {
+    // A REST commission's drawing: admitted at its door for `illustrate`,
+    // and the token holds no `run` — the step asks only that it stands.
+    record = { ...record, scopes: ['read', 'illustrate'] };
+    const body = makeStuff(() => new Body());
+    const fired = vi.fn();
+    asToken(body, () => ScheduleApi.recurring(20, fired));
+    await settle();
+    const before = fired.mock.calls.length;
+    expect(before).toBeGreaterThan(0);
+    expect(told).toEqual([]);
+    revoke();
+    await settle();
+    await settle();
+    await settle();
+    expect(fired.mock.calls.length).toBe(before);
+    expect(told).toEqual([{ code: 'token-stopped-revoked', facts: { name: NAME } }]);
+  });
+
   it('a banned owner\'s step stops with no new line (ruling 13)', async () => {
     barred = new Refusal('moderation-banned', {});
     const body = makeStuff(() => new Body());

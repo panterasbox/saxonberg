@@ -235,20 +235,25 @@ export class AccessTokenLogic extends ApiLogic {
 
   /**
    * See {@link AccessTokenApi.continues}. ⭐ Work a token began re-admits at
-   * each deferred step (cms D9): `run`, read afresh, as a command on the
-   * token's connection would be. Refused revoked or expired, the character
-   * the work runs as is told why — the `Stopped:` row — and the step does
-   * not run; refused for a ban, a gone account or a lost scope, it stops
-   * with no new line (ruling 13: the ban was told at the door). A claim
-   * with no agent answers true and reads nothing. Never stamps `last used`
-   * (P24: it asks; it does not write).
+   * each deferred step (cms D9): read afresh, asking only that the token
+   * still STANDS — not revoked, not expired, its account there and not
+   * barred. It asks no scope: the work was admitted at its door under the
+   * scope that door asked (`run` for a command, `illustrate` for a REST
+   * commission, …), and a token is never re-scoped, so that scope still
+   * holds while the token does. Demanding `run` here dropped every step of
+   * work begun through another door. Refused revoked or expired, the
+   * character the work runs as is told why — the `Stopped:` row — and the
+   * step does not run; refused for a ban or a gone account, it stops with
+   * no new line (ruling 13: the ban was told at the door). A claim with no
+   * agent answers true and reads nothing. Never stamps `last used` (P24:
+   * it asks; it does not write).
    */
   @CallSecurity(AccessTokenApiCallers)
   public async continues(claim: ContinuationClaim): Promise<boolean> {
     const mark = claim.agent;
     if (mark === null) return true;
     try {
-      await this.admitById(mark.id, 'run', { stamp: false, stopping: true });
+      await this.admitById(mark.id, null, { stamp: false, stopping: true });
       return true;
     } catch (err) {
       if (!(err instanceof Refusal)) throw err;

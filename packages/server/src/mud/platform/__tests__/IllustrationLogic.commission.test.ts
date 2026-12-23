@@ -47,7 +47,9 @@ import express from 'express';
 import request from 'supertest';
 import { ModuleApi } from '../../api/module';
 import { PlayerApi } from '../../api/player';
-import { AccessToken, type TokenScope } from '../../lib/identity/AccessToken';
+import { AccessToken, type AccessTokenRecord, type TokenScope } from '../../lib/identity/AccessToken';
+import { User } from '../../lib/identity/User';
+import { ModerationApi } from '../../api/moderation';
 import { Refusal } from '../../lib/errors';
 import { makeStuff } from '../../lib/security/__tests__/test-setup';
 import { Backend } from '../../../backend/Backend';
@@ -454,9 +456,14 @@ describe('R1 — the throwaway specimen (D12): a row with no live instance', () 
 
 /* ───────────── W4 — the illustrate scope and the MCP's routes (D15, D16) ───────────── */
 
-/** A token of `scopes` held by the PM's character. */
+/**
+ * A token of `scopes` held by the PM's character, FILED in the documents
+ * store as `token issue` files one — the drawing a commission schedules is
+ * work the token began, and it re-reads the token at its step (cms D9).
+ */
 function tokenOf(scopes: TokenScope[], extent: string | null = null): AccessToken {
-  return new AccessToken('f'.repeat(64), {
+  const id = 'f'.repeat(64);
+  const record: AccessTokenRecord = {
     playerId: 'pm',
     userId: 'u-pm',
     name: 'laptop',
@@ -466,7 +473,19 @@ function tokenOf(scopes: TokenScope[], extent: string | null = null): AccessToke
     expiresAt: Number.MAX_SAFE_INTEGER,
     lastUsedAt: null,
     revokedAt: null,
+  };
+  const { lastUsedAt: _l, revokedAt: _r, extent: _e, ...data } = record;
+  store.set(`token-${id}`, {
+    _id: `token-${id}`,
+    path: `/platform/access-tokens/${id}`,
+    kind: 'access-token',
+    owner: '/platform/access-tokens',
+    data: { ...data, ...(extent === null ? {} : { extent }) },
   });
+  // The account behind it is there and not barred — what the door asks.
+  vi.spyOn(User, 'findById').mockResolvedValue({ playerIds: ['pm'] } as unknown as User);
+  vi.spyOn(ModerationApi, 'entryRefusal').mockResolvedValue(null);
+  return new AccessToken(id, record);
 }
 
 /** As the verb's controller, typed through a token's `run` (the root carries its mark). */
