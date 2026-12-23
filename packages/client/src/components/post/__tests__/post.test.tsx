@@ -15,7 +15,8 @@ import { BoardList } from "../BoardList";
 import { Feed } from "../Feed";
 import { Thread } from "../Thread";
 import { CreatePost, postCommand } from "../CreatePost";
-import { feedPaths, groupBoards, ageOf } from "../postView";
+import { feedPaths, groupBoards, ageOf, postViewForRef, threadRootOf } from "../postView";
+import { MmlRenderer, RefOpenerContext } from "../../MmlRenderer";
 import { sortFeed } from "../sort";
 import { keptLineFor } from "../../editor/kept";
 
@@ -80,8 +81,10 @@ describe("the board list (requirements § The screen)", () => {
   ];
 
   it("groups by who holds the path: the Compact's under /compact, yours where you hold the pen; a chat is no board", () => {
-    const { yours, compact, shared } = groupBoards([...subjects, subject("/home/bo/subjects/club")]);
-    expect(yours.map((s) => s.path)).toEqual(["/forum/tavern-talk", "/home/ava/subjects/notes"]);
+    const { commons, yours, compact, shared } = groupBoards([...subjects, subject("/home/bo/subjects/club")]);
+    // Every commons board, posts or none, held or not (owner, after the walk).
+    expect(commons.map((s) => s.path)).toEqual(["/forum/general", "/forum/tavern-talk"]);
+    expect(yours.map((s) => s.path)).toEqual(["/home/ava/subjects/notes"]);
     expect(compact.map((s) => s.path)).toEqual(["/compact/legislature/capital", "/compact/legislature/floor"]);
     expect(shared.map((s) => s.path)).toEqual(["/home/bo/subjects/club"]);
   });
@@ -100,9 +103,12 @@ describe("the board list (requirements § The screen)", () => {
     const onPlace = vi.fn();
     render(<BoardList subjects={subjects} place={{ kind: "home" }} onPlace={onPlace} />);
     const list = screen.getByTestId("board-list");
-    expect(list.textContent).toBe("Home/forumYour boardstavern-talknotesCompactcapitalfloor");
+    expect(list.textContent).toBe("Home/forumgeneraltavern-talkYour boardsnotesCompactcapitalfloor");
     fireEvent.click(within(list).getByText("tavern-talk"));
     expect(onPlace).toHaveBeenCalledWith({ kind: "board", path: "/forum/tavern-talk" });
+    // A commons board with no posts, not yours, opens like any other.
+    fireEvent.click(within(list).getByText("general"));
+    expect(onPlace).toHaveBeenCalledWith({ kind: "board", path: "/forum/general" });
   });
 });
 
@@ -230,6 +236,9 @@ describe("the feed (drive 19)", () => {
     expect(screen.getByTestId("feed-empty").textContent).toBe(
       "No boards yet — start one with subject make /forum/<name>.",
     );
+    // Home with nothing followed (owner, after the walk).
+    rerender(<Feed {...props} onCreate={null} noBoards home />);
+    expect(screen.getByTestId("feed-empty").textContent).toBe("You follow no boards yet.");
     rerender(<Feed {...props} board="/forum/x" onCreate={() => undefined} noBoards={false} />);
     expect(screen.getByTestId("feed-empty").textContent).toBe("No posts yet.+ Create post");
     rerender(<Feed {...props} onCreate={null} noBoards={false} />);
@@ -408,5 +417,44 @@ describe("the kept line per kind (owner, after W6)", () => {
     expect(keptLineFor("forum reply 6b29 --quote 6b29")).toBe("Your reply is kept in the composer.");
     expect(keptLineFor("forum edit 6b29")).toBe("Your edit is kept in the composer.");
     expect(keptLineFor("inbox read all")).toBeUndefined();
+  });
+});
+
+describe("a reference clicked in Chat opens in Post mode (owner, after the walk)", () => {
+  it("a board or a law opens that board; a thread or a post its thread; wiki, help and bill are not Post mode's", () => {
+    expect(postViewForRef("law", "/compact/legislature/floor/votes-act")).toEqual({
+      place: { kind: "board", path: "/compact/legislature/floor/votes-act" },
+      thread: null,
+      creating: false,
+    });
+    expect(postViewForRef("board", "/forum/general")).toMatchObject({ place: { kind: "board", path: "/forum/general" } });
+    expect(postViewForRef("thread", "6b29")).toEqual({ thread: "6b29", creating: false });
+    expect(postViewForRef("post", "6b2a")).toEqual({ thread: "6b2a", creating: false });
+    for (const kind of ["wiki", "help", "bill"]) expect(postViewForRef(kind, "x")).toBeNull();
+  });
+
+  it("a thread opened by one of its posts shows from its root", () => {
+    const records = [entry("r00t", { parent: null }), entry("p0st", { parent: "r00t" })];
+    expect(threadRootOf(records, "p0st")).toBe("r00t");
+    expect(threadRootOf(null, "p0st")).toBe("p0st");
+  });
+
+  it("the screen's opener takes the click; a reference it does not open still sends its command", () => {
+    const opened = vi.fn((kind: string) => kind === "law");
+    const onCommandClick = vi.fn();
+    render(
+      <RefOpenerContext.Provider value={opened}>
+        <MmlRenderer
+          text={'see <ref kind="law" to="/compact/legislature/floor/votes-act">Votes Act</ref> and <ref kind="help" to="chat">chat</ref>'}
+          onCommandClick={onCommandClick}
+          onCommandPreview={() => undefined}
+        />
+      </RefOpenerContext.Provider>,
+    );
+    fireEvent.click(screen.getByText("Votes Act"));
+    expect(opened).toHaveBeenLastCalledWith("law", "/compact/legislature/floor/votes-act");
+    expect(onCommandClick).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("chat"));
+    expect(onCommandClick).toHaveBeenLastCalledWith("help chat");
   });
 });

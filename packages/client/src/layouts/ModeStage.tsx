@@ -54,6 +54,8 @@ import { GovernRail } from "../components/govern/GovernRail";
 import { GovernPage } from "../components/govern/GovernPage";
 import { BillPanel } from "../components/govern/BillPanel";
 import { PostBoardList, PostPage } from "../components/post/PostPage";
+import { postViewForRef } from "../components/post/postView";
+import { RefOpenerContext, type RefOpener } from "../components/MmlRenderer";
 
 const Stage = styled.div`
   display: flex;
@@ -812,8 +814,20 @@ function ChatBody({
   const subjects = useSubjectRail();
   const place = useStore((s) => s.chatView.place);
   const members = useChannelMembers(place?.kind === "channel" ? place.path : null);
+  const setPostView = useStore((s) => s.setPostView);
+  // ⭐ A board, law, thread or post clicked in Chat opens in Post mode (owner, after the walk).
+  const openRef = React.useCallback<RefOpener>(
+    (kind, to) => {
+      const view = postViewForRef(kind, to);
+      if (view === null) return false;
+      setPostView(view);
+      onCommandClick("cockpit mode post");
+      return true;
+    },
+    [setPostView, onCommandClick],
+  );
   return (
-    <>
+    <RefOpenerContext.Provider value={openRef}>
       <PageCenter data-testid="chat-stage">
         <PageRegion>
           <ChatPage subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />
@@ -826,7 +840,7 @@ function ChatBody({
           <MemberList members={members} />
         </GovernPanelRegion>
       ) : null}
-    </>
+    </RefOpenerContext.Provider>
   );
 }
 

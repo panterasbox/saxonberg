@@ -58,23 +58,29 @@ export function under(path: string, root: string): boolean {
 }
 
 /**
- * ⭐ The board list's groups, by who holds the board's path (requirements
- * § The screen): the Compact's boards under `/compact`, the boards the
- * reader holds, and (owner, after W7) **Shared with you** — a board the
- * reader may read that is none of those and not in the `/forum` commons
- * (whose boards the `/forum` feed already lists). Home and `/forum` are
- * feeds, not lists.
+ * ⭐ The board list's groups, by where the board's path is, then who holds
+ * it (requirements § The screen): the `/forum` commons — EVERY readable
+ * board under it, posts or none (owner, after the walk: drive 3, a board
+ * "lists in Post mode under /forum", so `/forum/general` and a brand-new
+ * board can be opened and followed by anyone) — the Compact's boards under
+ * `/compact`, the boards the reader holds elsewhere, and (owner, after W7)
+ * **Shared with you** — a board the reader may read that is none of those.
+ * As a Compact board you hold is listed under Compact, a commons board you
+ * hold is listed under `/forum`. Home and `/forum` are also feeds.
  */
 export function groupBoards(subjects: readonly ForumSubjectRecord[]): {
+  commons: ForumSubjectRecord[];
   yours: ForumSubjectRecord[];
   compact: ForumSubjectRecord[];
   shared: ForumSubjectRecord[];
 } {
   const boards = subjects.filter(hasBoard).sort((a, b) => a.path.localeCompare(b.path));
+  const elsewhere = boards.filter((s) => !under(s.path, COMPACT) && !under(s.path, COMMONS));
   return {
+    commons: boards.filter((s) => under(s.path, COMMONS)),
     compact: boards.filter((s) => under(s.path, COMPACT)),
-    yours: boards.filter((s) => s.held === true && !under(s.path, COMPACT)),
-    shared: boards.filter((s) => s.held !== true && !under(s.path, COMPACT) && !under(s.path, COMMONS)),
+    yours: elsewhere.filter((s) => s.held === true),
+    shared: elsewhere.filter((s) => s.held !== true),
   };
 }
 
@@ -139,6 +145,24 @@ export function useThreadRecords(threadId: string | null): ForumEntryRecord[] | 
   }, [threadId]);
   const records = useStore((s) => (id === null ? undefined : s.forumRecords[id]));
   return React.useMemo(() => (records === undefined ? null : asEntries(records)), [records]);
+}
+
+/**
+ * ⭐ Where Post mode opens a reference clicked elsewhere (owner, after the
+ * walk: in Chat mode a board, law, thread or post opens in Post mode, not a
+ * `forum read` the chat filter hides): a board or a law is that board; a
+ * thread or a post opens the thread it is in (the source answers a post's
+ * id with its thread). `null` — not Post mode's to open (wiki, help, bill).
+ */
+export function postViewForRef(kind: string, to: string): Partial<PostView> | null {
+  if (kind === "board" || kind === "law") return { place: { kind: "board", path: to }, thread: null, creating: false };
+  if (kind === "thread" || kind === "post") return { thread: to, creating: false };
+  return null;
+}
+
+/** The root of a thread's records — what a thread opened by one of its posts shows from. */
+export function threadRootOf(records: readonly ForumEntryRecord[] | null, opened: string): string {
+  return records?.find((r) => r.parent === null)?.id ?? opened;
 }
 
 /** An entry's short id as commands print it (`#6b29`), from the record. */

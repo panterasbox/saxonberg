@@ -705,7 +705,8 @@ words it. One title naming two kinds refuses the line with
 the Govern screen) — no command shows a law's text. A board or a law
 resolves only when everyone may read it, so a stored `to` never names a
 private subject. The client opens a ref with a fixed read-only verb from
-its own table (`wiki`, `help`, `forum read`); `web` opens a new tab and
+its own table (`wiki`, `help`, `forum read` — in Chat mode a board, law,
+thread or post opens in Post mode instead); `web` opens a new tab and
 shows `label (domain)`; no `ref` reaches `commandForLink`.
 
 ⭐ **Mentions name a person and tell them** (forums W3). The stamp turns
@@ -1041,8 +1042,11 @@ imports `SubjectApi`.
 The forum left the terminal's column for two cockpit modes of its own —
 [cockpit.md](./cockpit.md) has the list, [client-shell.md](./client-shell.md)
 the stages. **Post** (`components/post/`) is the Reddit screen: the board
-list in groups **Home** (boards you chose to follow) · **/forum** · **Your
-boards** · **Compact** · **Shared with you** (any other board you read);
+list in groups **Home** (boards you chose to follow) · **/forum** (a feed,
+and under it every readable commons board, posts or none — drive 3; a
+commons board you hold is listed here, as a Compact one you hold is under
+Compact) · **Your boards** · **Compact** · **Shared with you** (any other
+board you read);
 the feed (Hot · New · Top, pinned first on one board; a row is score,
 title, flair, author, age, comment count, *● n new*, a one-line snippet;
 an aggregated feed names each row's board); the thread (the post, then a
@@ -1052,7 +1056,13 @@ board header with **Follow / Unfollow**; **Create post** opening the
 document editor. Argument boards are listed but never in a feed; they
 open in `ForumView`'s lens, unchanged. **Chat** (`components/chat/`) is
 the Discord screen: the channel list, the stream with a hover menu,
-the inline composer and the member list (the `channel` scope above). The
+the inline composer and the member list (the `channel` scope above).
+⭐ In Chat mode a board, law, thread or post reference opens **in Post
+mode** (owner, after the walk) — `RefOpenerContext` in `MmlRenderer`,
+provided by Chat's stage; a `thread` scope named by a post's id is its
+thread (the source canonicalizes to the root). Wiki, help and bill refs
+send their command as everywhere. And a command the player TYPED answers
+in the dock whatever its view (`Frame.typed`, `framesFor`). The
 subject rail (`SubjectRail`) left Chat mode; Govern keeps its own.
 
 The composer and the document editor are one TipTap engine in two chromes
@@ -1068,7 +1078,8 @@ clears it.
 
 ⚠ **Provisional words** until the owner's screen design session: the
 empty states (*"No posts yet."*, *"No boards yet — start one with subject
-make /forum/<name>."*), [☺], **Back**, the toolbar hover labels, the
+make /forum/<name>."*; an empty Home reads *"You follow no boards yet."*
+— owner's words), [☺], **Back**, the toolbar hover labels, the
 **Remove** box's *Reason*, *Follow*/*Unfollow*.
 
 ## Open questions / deferred

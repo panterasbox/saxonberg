@@ -268,9 +268,12 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       return { kind: 'index', id: '' };
     }
     if (scope.kind === 'thread') {
-      const root = await ForumsApi.getEntry(scope.id);
+      // A post's id names the thread it is in (a `post` reference opens its
+      // thread — owner, after the walk): the scope is that thread's root.
+      const entry = await ForumsApi.getEntry(scope.id);
+      const root = entry === null || entry.isRoot() ? entry : await ForumsApi.getEntry(entry.getThread());
       if (!root || !(await AccessApi.mayReadAs(viewer, root.getSubject()))) return null;
-      return scope;
+      return { kind: 'thread', id: root._id ?? scope.id };
     }
     if (scope.kind === 'channel') {
       const channel = await chatAt(scope.id, viewer);

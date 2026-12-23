@@ -433,13 +433,20 @@ function App() {
       if (isEcho) {
         const snap = useStore.getState().shiftEchoSnapshot();
         sigil = snap?.sigil ?? useStore.getState().basePrompt;
+        if (snap?.typed === true && frame.meta?.commandId !== undefined) {
+          useStore.getState().noteTypedCommand(frame.meta.commandId);
+        }
       }
+      const typed =
+        frame.meta?.commandId !== undefined &&
+        useStore.getState().typedCommandIds.includes(frame.meta.commandId);
       useStore.getState().appendFrame({
         id: frame.id,
         topic: frame.topic,
         body: frame.body,
         timestamp: frame.meta?.timestamp ?? Date.now(),
         ...(sigil !== undefined ? { sigil } : {}),
+        ...(typed ? { typed: true } : {}),
         ...(frame.meta?.commandId !== undefined
           ? { commandId: frame.meta.commandId }
           : {}),
@@ -586,6 +593,8 @@ function App() {
       useStore.getState().pushEchoSnapshot({
         slot: "base",
         sigil: useStore.getState().basePrompt,
+        // A bar submission carries its barId; a click does not.
+        ...(barId !== undefined ? { typed: true } : {}),
       });
     }
 

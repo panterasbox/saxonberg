@@ -207,9 +207,14 @@ export const BASE_SLOT = "base" as const;
  * string at send time, so the scrollback stays internally
  * consistent even if focus moves before the echo arrives.
  */
+/** How many typed commands' answers are still recognized as typed. */
+const TYPED_WINDOW = 50;
+
 export interface EchoSnapshot {
   slot: string;
   sigil: string;
+  /** Typed in a command bar (not a click): its answer shows whatever the view's filter. */
+  typed?: boolean;
 }
 
 /**
@@ -254,6 +259,12 @@ export interface Frame {
    * --msg <gutter#>`; gutter→commandId stays server-side).
    */
   commandId?: string;
+  /**
+   * ⭐ The echo or an answer of a command the player TYPED (owner, after
+   * the forums walk): it shows in every view, whatever the filter — the
+   * Chat view no longer hides what `inbox` answered.
+   */
+  typed?: boolean;
   /**
    * A relayed line's platform id (`meta.relayId`) — what a platform
    * delete retracts by (moderation-go-live D13).
@@ -992,6 +1003,10 @@ interface StoreState
    * snapshot-on-send pattern).
    */
   echoSnapshotQueue: EchoSnapshot[];
+  /** The act keys of the last commands the player typed (newest last, a short window). */
+  typedCommandIds: string[];
+  /** Note an act key as a typed command's. */
+  noteTypedCommand: (commandId: string) => void;
   /**
    * Push a fresh prompt entry. If `entry.foreground` is true (the
    * default), the active slot flips to the new entry; if false,
@@ -1760,6 +1775,13 @@ export const useStore = create<StoreState>((set, get) => ({
   primaryBarId: null,
   basePrompt: ">",
   echoSnapshotQueue: [],
+  typedCommandIds: [],
+  noteTypedCommand: (commandId) =>
+    set((state) =>
+      state.typedCommandIds.includes(commandId)
+        ? {}
+        : { typedCommandIds: [...state.typedCommandIds, commandId].slice(-TYPED_WINDOW) },
+    ),
 
   setPrimaryBarId: (barId) =>
     set((state) => (state.primaryBarId === barId ? {} : { primaryBarId: barId })),

@@ -261,6 +261,8 @@ export interface FeedProps {
   follow: { path: string; followed: boolean } | null;
   /** The place reads no board at all (Home with nothing followed, an empty commons). */
   noBoards: boolean;
+  /** The place is Home: with no board it says you follow none (owner, after the walk). */
+  home?: boolean;
   onOpenThread: (r: ForumEntryRecord) => void;
   onOpenBoard: (path: string) => void;
   onSend: Send;
@@ -276,6 +278,7 @@ export function Feed({
   onCreate,
   follow,
   noBoards,
+  home = false,
   onOpenThread,
   onOpenBoard,
   onSend,
@@ -307,7 +310,9 @@ export function Feed({
       </Head>
       {rows.length === 0 ? (
         <Empty data-testid="feed-empty">
-          {noBoards ? (
+          {noBoards && home ? (
+            <>You follow no boards yet.</>
+          ) : noBoards ? (
             <>No boards yet — start one with subject make /forum/&lt;name&gt;.</>
           ) : (
             <>

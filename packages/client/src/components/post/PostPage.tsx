@@ -21,6 +21,7 @@ import {
   feedPaths,
   hasBoard,
   hasOpenBoard,
+  threadRootOf,
   useBoardFeeds,
   useThreadRecords,
   type PostPlace,
@@ -85,11 +86,13 @@ export function PostPage({
 
   let body: React.ReactElement;
   if (thread !== null) {
-    const root = threadRecords?.find((r) => r.id === thread) ?? null;
+    // Opened by a post's reference, `thread` is that post: show its thread from the root.
+    const rootId = threadRootOf(threadRecords, thread);
+    const root = threadRecords?.find((r) => r.id === rootId) ?? null;
     body = (
       <Thread
         records={threadRecords ?? []}
-        rootId={thread}
+        rootId={rootId}
         sort={sort}
         board={root !== null ? subjectAt(root.subject) : board}
         held={held}
@@ -111,6 +114,7 @@ export function PostPage({
         onCreate={board !== null && hasOpenBoard(board) ? () => setView({ creating: true }) : null}
         follow={board !== null ? { path: board.path, followed: board.followed === true } : null}
         noBoards={paths.length === 0}
+        home={place.kind === "home"}
         onOpenThread={(r: ForumEntryRecord) => setView({ thread: r.id })}
         onOpenBoard={openBoard}
         onSend={onSend}

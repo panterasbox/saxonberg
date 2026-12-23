@@ -1,8 +1,9 @@
 /**
  * BoardList — Post mode's left column (forums W7; requirements § The
  * screen): **Home** (the boards you follow) and the `/forum` commons are
- * feeds; **Your boards**, the **Compact**'s and **Shared with you** are the
- * boards themselves, grouped by who holds the board's path.
+ * feeds; under `/forum` every commons board is listed (posts or none), and
+ * **Your boards**, the **Compact**'s and **Shared with you** are the boards
+ * themselves, grouped by who holds the board's path.
  *
  * ⭐ It reads the `subjects` scope AS THE READER: a private board reaches
  * this list only for someone who reads its path, so nothing here can name
@@ -63,7 +64,7 @@ export interface BoardListProps {
 }
 
 export function BoardList({ subjects, place, onPlace }: BoardListProps): React.ReactElement {
-  const { yours, compact, shared } = React.useMemo(() => groupBoards(subjects), [subjects]);
+  const { commons, yours, compact, shared } = React.useMemo(() => groupBoards(subjects), [subjects]);
   const on = (p: PostPlace): boolean =>
     p.kind === place.kind && (p.kind !== "board" || (place.kind === "board" && place.path === p.path));
   const board = (s: ForumSubjectRecord): React.ReactElement => {
@@ -82,6 +83,7 @@ export function BoardList({ subjects, place, onPlace }: BoardListProps): React.R
       <FeedRow type="button" $on={on({ kind: "all" })} data-place="all" onClick={() => onPlace({ kind: "all" })}>
         {COMMONS}
       </FeedRow>
+      {commons.map(board)}
       {yours.length > 0 ? (
         <>
           <Group>Your boards</Group>

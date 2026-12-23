@@ -224,6 +224,15 @@ export function commandForRef(kind: string, to: string): string | null {
   return open(to);
 }
 
+/**
+ * Opens a reference on the screen instead of sending its command — `true`
+ * when it did. A mode provides one (Chat: a board, law, thread or post opens
+ * in Post mode); the default opens nothing and the click sends its command.
+ */
+export type RefOpener = (kind: string, to: string) => boolean;
+
+export const RefOpenerContext = React.createContext<RefOpener>(() => false);
+
 /** The mark a pinned line carries (forums D19) — the forum's own pin. */
 export const PIN_MARK = '📌 ';
 
@@ -612,6 +621,8 @@ interface RenderCtx {
   listDepth?: number;
   /** Inside a tooltip's prose — see {@link MmlRendererProps.inDoc}. */
   inDoc?: boolean;
+  /** The screen's own opener for a reference ({@link RefOpenerContext}). */
+  openRef: RefOpener;
 }
 
 function renderNode(
@@ -808,21 +819,26 @@ function renderNode(
           </React.Fragment>
         );
       }
-      const cmd = commandForRef(node.attrs.kind ?? '', to);
+      const kind = node.attrs.kind ?? '';
+      const cmd = commandForRef(kind, to);
       if (cmd === null) return <InertLinkSpan key={key}>{children}</InertLinkSpan>;
+      // The screen may open it itself (Chat mode: in Post mode); else the click sends `cmd`.
+      const open = (c: string): void => {
+        if (!ctx.openRef(kind, to)) ctx.onCommandClick(c);
+      };
       return (
         <Tip key={key} tip={termTip(cmd) ?? commandDoc(cmd)}>
           <ClickableSpan
             data-ref-kind={node.attrs.kind}
             $grammar={ctx.inDoc ? 'term' : undefined}
-            onClick={(e) => handleAffordanceClick(e, cmd, ctx.onCommandClick)}
+            onClick={(e) => handleAffordanceClick(e, cmd, open)}
             onContextMenu={(e) => {
               e.preventDefault();
               copyCommand(cmd);
             }}
             onMouseEnter={() => ctx.onCommandPreview(cmd)}
             onMouseLeave={() => ctx.onCommandPreview(null)}
-            {...linkKeys(cmd, ctx.onCommandClick)}
+            {...linkKeys(cmd, open)}
           >
             {children}
           </ClickableSpan>
@@ -901,12 +917,14 @@ export function MmlRenderer({
   // Your own identity path, unless the caller renders as somebody else.
   const selfIdentityPath = useStore((s) => s.selfIdentityPath);
   const identity = viewerIdentityPath ?? selfIdentityPath ?? undefined;
+  const openRef = React.useContext(RefOpenerContext);
 
   return (
     <>
       {renderNodes(tree, {
         onCommandClick,
         onCommandPreview,
+        openRef,
         viewerStuffId,
         ...(identity !== undefined ? { viewerIdentityPath: identity } : {}),
         ...(inDoc ? { inDoc } : {}),

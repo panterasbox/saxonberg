@@ -617,6 +617,18 @@ describe('ForumSubscriptionRegistry — Post mode (forums W7)', () => {
     expect(snapshotOf<{ snippet?: string }>('b1')[0]!.snippet).toBe('Weekly sittings');
   });
 
+  it('a thread scope named by one of its posts is that post’s thread, from the root', async () => {
+    const author = makeActor();
+    const board = await kit.board('/test/gossip');
+    const thread = await TestHarnessApi.actAs(author, () => author.postThread(board, 'Weekly?', 'body'));
+    const reply = await TestHarnessApi.actAs(author, () => author.replyToEntry(thread, 'first'));
+    const interactive = fakeInteractive(makeStuff(() => new Actor()));
+    await interactive.subscribe('t1', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'thread', id: reply._id! } });
+    const ids = snapshotOf<{ id: string; parent: string | null }>('t1');
+    expect(ids.find((r) => r.parent === null)?.id).toBe(thread._id);
+    expect(ids.map((r) => r.id)).toContain(reply._id);
+  });
+
   it('a paused thread is not read by what arrives while it is off screen', async () => {
     const author = makeActor();
     const board = await kit.board('/test/gossip');
