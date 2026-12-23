@@ -12,7 +12,13 @@ Seeding slates: [culture-slate](../slates/world/culture-slate.md) (rulings 1–2
 
 > **The build does not start until the owner has answered § Product gaps and the P2 flags in § Host placement.**
 
-## ⛔ Product gaps (for the owner)
+## ✅ Product gaps — ruled (owner, 2026-12-23)
+
+**All sixteen taken as recommended** (the owner: G1–G4 *"take all four"*; G11 *"they read right"*; G5–G10, G12–G16
+*"take them all"*). Host flags F1–F3 and the per-listener render in `Scene`: *"OK as planned."* The recommendations
+below are now the surface, word for word; the requirements doc carries the same as rulings 26–28.
+
+### The gaps as found
 
 Perceivable things the build needs that the requirements' surface does not word, and two places the requirements
 disagree with the shipped code. Each has a recommendation; none is decided here.
@@ -636,7 +642,7 @@ calendar, governance, employment, content-packs, document-store, identity, behav
 `story-bible.md` § Cultures and the bar's people; `testharness beat`; the wire drive
 `packages/wire/tests/culture-language.dirty.wire.test.ts` (18 steps), the soak drive
 `culture-language.soak.wire.test.ts` (S1–S3), the walk `e2e/tests/culture-language-walk.spec.ts`; B2 (each checkpoint
-made to fail once). The full suite runs here, once, beside review. *Commit:* `docs(culture-language): subsystem docs
+made to fail once). The full suite runs once, at `/finalize` (not here). *Commit:* `docs(culture-language): subsystem docs
 and the drive record`. ⚠ `CLAUDE.md`'s map lines and the five-axes table (`/culture`) are the sweep's.
 
 ## Reachability wiring

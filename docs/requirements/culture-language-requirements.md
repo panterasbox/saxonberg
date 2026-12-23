@@ -506,7 +506,7 @@ leather apron and hold boots). The other four keep a plain work outfit each and 
 | 14 | Tolla absent on a weekday open (staged): Dave covers the rail; on Saturday at 15:00 Dave is not doing the inventory | short | staged |
 | 15 | `office` lists *"Minister of Culture … vacant · duties with the Prime Minister"*; the PM can still `soul make` an emote | instant | player (PM) |
 | 16 | An author adds a Ninefold bank name with an *e* in it: validation refuses it, naming the entry; marked `homage` at the rare tier it passes. An author adds a free-word condition (`scarce: [quiet]`): refused, naming it | instant | staged (author) |
-| 17 | An Extra minted in the world gets a city name; the Market Street cast keep their authored names | instant | staged |
+| 17 | No species-named bank exists; a guest's surname comes from the city's bank; the Market Street cast keep their authored names; an Extra still takes the article | instant | staged |
 | 18 | **Restart** the world: the player's and Tolla's upbringing lines, the roster, and the lamp-free back bar after First Cut read back as before | short | player |
 
 ### Soak drive
@@ -537,6 +537,18 @@ leather apron and hold boots). The other four keep a plain work outfit each and 
 - Nothing in the game shows, ranks or gates a person by their culture beyond their name, native language and starting
   seed.
 - After a restart every upbringing, the roster and the holiday state read back unchanged.
+
+## Rulings at plan (owner, 2026-12-23)
+
+26. **The plan's product gaps G1–G16 are taken as recommended** ([the plan](../plans/culture-language-plan.md)
+    § Product gaps), word for word: drive step 17 becomes *no species bank exists, and a guest's surname comes from the
+    city's bank* (no Extra is ever named); the validation gate carries the biome and anthrome words until
+    biome-normalization ships (Ninefold: biome underground, above alpine / rangeland); the cultures pack adds an empty
+    Eternal City locality shown as *the city*; the target lines, the lamp line, Tolla's ambient and choice lines, the
+    calendar's game days, tiers 80/17/3, the upbringing line printing the culture, the root `/culture`.
+27. **Tolla's deeper story** reads as drafted (G11): trusted at regard 50, inner circle at 80, its four and one lines.
+28. **Hosts**: the languages a person knows on every person; raising as an act on the persona; the cover check as
+    *an absent rostered holder*; speech in a language rendered per listener before it leaves the server.
 
 ## Cross-references
 
