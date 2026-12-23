@@ -29,7 +29,6 @@ import type { BlessingOdds } from '../magic/Blessing';
 import type { CelestialProfile } from '../time/CelestialProfile';
 import { Suppressions } from '../magic/Suppression';
 import { Amenities, type AmenityRecord } from '../place/Amenity';
-import { Norms, type NormRecord } from '../place/Norm';
 import type { MagicSuppression } from '../magic/Suppression';
 
 /**
@@ -88,8 +87,6 @@ export abstract class SpatialZone extends Zone {
     horizon: { persistent: true, authorable: true },
     // Where a body's need is met in this region (sanitation D14).
     amenities: { persistent: true, authorable: true },
-    // What the region expects of the people who use its places (sanitation D16).
-    norms: { persistent: true, authorable: true },
     // ⭐ The region's GEOGRAPHY (the water and climate builds): where on
     // the world it is. On `Zone` until the climate build's review, which
     // offered a latitude to `/wiki` and to Animalia — see the block at
@@ -310,21 +307,6 @@ export abstract class SpatialZone extends Zone {
   /** Throws on an unknown need or a malformed declaration. */
   public setAmenities(value: unknown): void {
     this.amenities = value === null || value === undefined ? null : new Amenities(value, 'zone').toJSON();
-  }
-
-  /**
-   * ⭐ What this region expects of the people who use the places in it that
-   * do not say (sanitation D16, pattern 2) — a dive bar's whole floor
-   * tolerating *marked*. `null` walks on. Read by `Location.normFor`.
-   */
-  protected norms: NormRecord | null = null;
-
-  public getNorms(): Norms | null {
-    return this.norms === null ? null : new Norms(this.norms);
-  }
-  /** Throws on an unknown dimension or a malformed value. */
-  public setNorms(value: unknown): void {
-    this.norms = value === null || value === undefined ? null : new Norms(value).toJSON();
   }
 
   /**

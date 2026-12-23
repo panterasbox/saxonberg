@@ -1,6 +1,6 @@
 # The Sump's restroom — one stall and a basin. It expects what the bar
-# does (the zone's `norms:`), so leaving it worse than you found it is,
-# here, much of the point of the place.
+# does (the Sump's house rules, `law/sump-house-rules.yaml`), so leaving it
+# worse than you found it is, here, much of the point of the place.
 extends: /world/terminus/city/market/dive-bar/premises
 data:
   coords: { x: 1, y: 0, z: 0 }

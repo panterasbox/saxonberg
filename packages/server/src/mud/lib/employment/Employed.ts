@@ -91,6 +91,7 @@ import { NarrativeApi } from '../../api/narrative';
 import { ExecutionContextApi } from '../../api/execution-context';
 import { WorldClockApi } from '../../api/worldclock';
 import { SOIL_BANDS, type SoilBand } from '../cleanliness/Soilable';
+import { Commons } from '../cleanliness/Commons';
 
 /** One game day in game seconds — the unit the unpaid stand is dialled in. */
 const ONE_GAME_DAY_S = 86_400;
@@ -615,7 +616,7 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
         // What the hand finds as it starts: a place nobody has stood up is
         // as it was made. Read, never loaded (P7).
         const place = StuffApi.findByTemplatePath(path);
-        const worst = place instanceof Location ? await place.upkeepBand() : 'clean';
+        const worst = place instanceof Location ? await new Commons(place).band() : 'clean';
         tally.set(path, { worst, cleaned: false });
       }
       this.shiftTallies.set(organizationPath, tally);
@@ -657,9 +658,10 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
       for (const path of kept) {
         const place = StuffApi.findByTemplatePath(path);
         if (!(place instanceof Location)) continue;
-        const norm = await place.normFor('upkeep');
+        const commons = new Commons(place);
+        const norm = await commons.upkeep();
         if (norm === null) continue;
-        const now = await place.upkeepBand();
+        const now = await commons.band();
         const seen = tally?.get(path);
         const leftPast = seen !== undefined && !seen.cleaned && rank(seen.worst) > rank(norm);
         if (rank(now) > rank(norm) || leftPast) {

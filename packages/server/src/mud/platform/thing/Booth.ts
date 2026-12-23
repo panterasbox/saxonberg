@@ -47,8 +47,6 @@ import type { Fixture } from '../../lib/stuff/Fixture';
 import { MessageApi } from '../../api/message';
 import { MixinApi } from '../../api/mixin';
 import { Mml } from '../../api/mml';
-import Location from '../../lib/place/Location';
-import type { Soilable } from '../../lib/cleanliness/Soilable';
 
 /**
  * The cast restores what the runtime knows — the `Coach` precedent:
@@ -147,26 +145,18 @@ export default class Booth extends BoothBase {
    * The occupant's one line stepping in, when the row states one — and ⭐
    * what they find in here (sanitation D17): each soilable thing in the
    * booth (a stall's toilet) is asked whether somebody else's dirt on it is
-   * past what the booth's place expects.
+   * past what the booth's place expects (its house rules).
    */
   public onEntered(mover: Stuff & Mobile & Containable, _via: Exit): void {
     if (this.enteredWords !== null && MixinApi.isSensor(mover)) {
       MessageApi.scene(mover).topic('act.move').toSelf(Mml.text(this.enteredWords)).send();
     }
-    const place = this.getContainer();
-    if (!(place instanceof Location)) return;
-    const things: (Stuff & Soilable)[] = [];
+    // Each thing reads its own place's house rules (sanitation D146), and
+    // only when somebody else's dirt is on it.
     for (const c of this.getContents() as Stuff[]) {
-      if (!c.isAgent() && MixinApi.isSoilable(c) && c.hasLeftBy()) things.push(c);
+      if (c.isAgent() || !MixinApi.isSoilable(c) || !c.hasLeftBy()) continue;
+      c.noteFoundBy(mover).catch((err: unknown) => console.error('commons: an arrival was not read', err));
     }
-    if (things.length === 0) return;
-    void place
-      .normFor('upkeep')
-      .then((norm) => {
-        if (norm === null) return;
-        for (const t of things) t.noteFoundBy(mover, norm, place);
-      })
-      .catch((err: unknown) => console.error('commons: an arrival was not read', err));
   }
 
   /**

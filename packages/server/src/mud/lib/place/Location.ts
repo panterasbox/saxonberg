@@ -40,8 +40,8 @@ import type { FieldMeta } from '../mixin';
 import type { IllustrationSubject } from '../media/Illustration';
 import type { AnyActRefusal } from '../craft/ActPlan';
 import { Amenities } from './Amenity';
-import { Norms, type NormDimension, type NormRecord } from './Norm';
-import { SOIL_BANDS, type SoilBand, type Soilable } from '../cleanliness/Soilable';
+import { Commons } from '../cleanliness/Commons';
+import type { Soilable } from '../cleanliness/Soilable';
 import type { Mobile } from '../spatial/Mobile';
 import type { Containable } from '../spatial/Containable';
 import type { Amenity, AmenityAnswer, AmenityDeclaration, AmenityRecord } from './Amenity';
@@ -97,7 +97,6 @@ export default class Location extends LocationBase {
     coords: { persistent: true, authorable: true },
     extent: { persistent: true, authorable: true },
     amenities: { persistent: true, authorable: true },
-    norms: { persistent: true, authorable: true },
   };
 
   /**
@@ -157,108 +156,6 @@ export default class Location extends LocationBase {
   }
 
   /**
-   * ⭐ What this place expects of the people who use it (sanitation D16), or
-   * `null` to inherit it from the zones above.
-   */
-  protected norms: NormRecord | null = null;
-
-  public getNorms(): Norms | null {
-    return this.norms === null ? null : new Norms(this.norms);
-  }
-
-  /** Throws on an unknown dimension or a malformed value. */
-  public setNorms(value: unknown): void {
-    this.norms = value === null || value === undefined ? null : new Norms(value).toJSON();
-  }
-
-  /**
-   * ⭐⭐ **What this place expects** on one dimension (sanitation D16,
-   * decision 28): its own `norms:`, else the nearest zone above that sets
-   * it, else the default — for `upkeep`, *marked* in a restroom (a place
-   * that holds a toilet, or a stall with one) and NO norm anywhere else, so
-   * dirt left on a dining room's floor plays nothing until its author
-   * declares one; for `staffWash`, `false`. Never derived from the place's
-   * use beyond that; never a refusal. References are followed upward,
-   * never searched.
-   */
-  public async normFor(dimension: 'upkeep'): Promise<SoilBand | null>;
-  public async normFor(dimension: 'staffWash'): Promise<boolean>;
-  public async normFor(dimension: NormDimension): Promise<SoilBand | boolean | null> {
-    const read = (n: Norms | null): SoilBand | boolean | null =>
-      n === null ? null : dimension === 'upkeep' ? n.upkeep() : n.staffWash();
-    let found = read(this.getNorms());
-    let zone = this.getZone() as Zone | null;
-    while (found === null && zone !== null) {
-      found = read(zone instanceof SpatialZone ? zone.getNorms() : null);
-      zone = await ZoneApi.getEnclosingZone(zone);
-    }
-    if (found !== null) return found;
-    if (dimension === 'staffWash') return false;
-    return (await this.holdsToilet()) ? 'marked' : null;
-  }
-
-  /**
-   * Is this a restroom — a place with a toilet in it, standing open or in
-   * a stall? The upkeep default's one question. ⚠ The classes are imported
-   * on use: `Location` sits under them in the import graph.
-   */
-  private async holdsToilet(): Promise<boolean> {
-    const [{ default: Toilet }, { default: Booth }] = await Promise.all([
-      import('../../platform/thing/Toilet'),
-      import('../../platform/thing/Booth'),
-    ]);
-    return this.getContents().some(
-      (c) => c instanceof Toilet || (c instanceof Booth && c.getContents().some((t) => t instanceof Toilet)),
-    );
-  }
-
-  /** Does a basin stand here — where hands are washed (imported on use, as above)? */
-  private async holdsBasin(): Promise<boolean> {
-    // A drop-in room goes when its last body leaves (W10): nothing to read then.
-    if (this.isDestroyed()) return false;
-    if (!this.getContents().some((c) => MixinApi.isWaterDrawable(c) && MixinApi.isSoilable(c))) return false;
-    const { default: Basin } = await import('../../platform/thing/Basin');
-    return this.getContents().some((c) => c instanceof Basin);
-  }
-
-  /**
-   * ⭐ **The state this place is kept in** (sanitation D21): the worst soil
-   * band among what a person finds here — the floor, what stands here and
-   * what stands in a stall here (never a body). What a seat that `keeps`
-   * this place is judged by at the end of a shift, against `normFor`.
-   */
-  public async upkeepBand(): Promise<SoilBand> {
-    let worst = 0;
-    for (const t of await this.keptSurfaces()) worst = Math.max(worst, SOIL_BANDS.indexOf(t.soilBand()));
-    return SOIL_BANDS[worst] ?? 'clean';
-  }
-
-  /**
-   * ⭐ **What wants cleaning here** (sanitation D27): each surface a person
-   * finds — the floor, what stands here, what stands in a stall — whose dirt
-   * is past what this place expects (`normFor('upkeep')`). Nothing where the
-   * place expects nothing. Whoever keeps the place reads it (`tidies`); the
-   * place decides, the keeper acts.
-   */
-  public async pastNorm(): Promise<Array<Stuff & Soilable>> {
-    const norm = await this.normFor('upkeep');
-    if (norm === null) return [];
-    const limit = SOIL_BANDS.indexOf(norm);
-    return (await this.keptSurfaces()).filter((t) => SOIL_BANDS.indexOf(t.soilBand()) > limit);
-  }
-
-  /** The commons surfaces and what stands in a stall here (never a body). */
-  private async keptSurfaces(): Promise<Array<Stuff & Soilable>> {
-    const { default: Booth } = await import('../../platform/thing/Booth');
-    const surfaces = [...this.commonsSurfaces()];
-    for (const c of this.getContents()) {
-      if (!(c instanceof Booth)) continue;
-      for (const t of c.getContents()) if (!t.isAgent() && MixinApi.isSoilable(t)) surfaces.push(t);
-    }
-    return surfaces;
-  }
-
-  /**
    * @hook ⭐ A body came in (the crossing's post-move notice): the commons
    * reads what it walked into (sanitation D17). Each soilable thing here —
    * the floor, a toilet, a basin; never a body — is asked whether its dirt,
@@ -267,14 +164,10 @@ export default class Location extends LocationBase {
    * nothing further. A subclass that words an arrival calls `super`.
    */
   public onEntered(mover: Stuff & Mobile & Containable, _via: Exit): void {
-    const things = this.commonsSurfaces().filter((t) => t.hasLeftBy());
-    if (things.length === 0) return;
-    void this.normFor('upkeep')
-      .then((norm) => {
-        if (norm === null) return;
-        for (const t of things) t.noteFoundBy(mover, norm, this);
-      })
-      .catch((err: unknown) => console.error('commons: an arrival was not read', err));
+    for (const t of this.commonsSurfaces()) {
+      if (!t.hasLeftBy()) continue;
+      t.noteFoundBy(mover).catch((err: unknown) => console.error('commons: an arrival was not read', err));
+    }
   }
 
   /**
@@ -285,7 +178,8 @@ export default class Location extends LocationBase {
    */
   public onExited(mover: Stuff & Mobile & Containable, _via: Exit): void {
     if (!MixinApi.isHygienic(mover) || !mover.carriesOwnDirtOnHands()) return;
-    void this.holdsBasin()
+    void new Commons(this)
+      .holdsBasin()
       .then(async (basin) => {
         if (basin) await mover.noteLeftUnwashed(this);
       })

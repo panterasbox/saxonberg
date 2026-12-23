@@ -334,7 +334,7 @@ export interface PositionData {
   /**
    * ⭐ **The places this seat keeps** (sanitation D21, pattern 6), by
    * template path — what a shift in it is judged by at `clock off`: each
-   * kept place's state against what the place expects (its `norms:`). The
+   * kept place's state against what its house rules expect (`Commons.upkeep`). The
    * job trope reads the upkeep, never the job contract. Absent = the seat
    * keeps nothing, and its shifts are judged on nothing.
    */

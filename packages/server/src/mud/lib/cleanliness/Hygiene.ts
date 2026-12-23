@@ -27,6 +27,7 @@ import type { Soilable, SoilBand, WashSpec } from './Soilable';
 import type { SoilSpec } from './SoilSpec';
 import { CleanserUse } from './CleanserUse';
 import { CarriedLoads } from './CarriedLoads';
+import { Commons } from './Commons';
 import { type Washable, type WashPlan, type WashRefusal, type WashRequest } from './Washable';
 import { MixinApi } from '../../api/mixin';
 import { AppApi } from '../../api/app';
@@ -36,6 +37,7 @@ import { StuffApi } from '../../api/stuff';
 import { WorldClockApi } from '../../api/worldclock';
 import { ExecutionContextApi } from '../../api/execution-context';
 import type Location from '../place/Location';
+import type LawCatalogue from '../../platform/idea/catalogue/LawCatalogue';
 import { AppSettingKeys } from '../config/AppSettings';
 
 /** What a body that is kept clean can be asked. */
@@ -426,7 +428,7 @@ export function HygieneMixin<
       const me = self.getIdentityPath();
       const dirt = this.ownHandDirt();
       if (!me || dirt.length === 0) return;
-      const norm = await place.normFor('upkeep');
+      const norm = await new Commons(place).upkeep();
       if (norm === null) return;
       // Seen by the room it left, as it went.
       const witnesses = PerceptionApi.witnessesOf(self, { place });
@@ -454,9 +456,9 @@ export function HygieneMixin<
     }
 
     /**
-     * Is this body on shift for a house that operates a place whose norm
-     * says staff wash (the bar)? Only a place already standing is asked: the
-     * house's own premises stand while it trades.
+     * Is this body on shift for a house that operates a place whose house
+     * rules say staff wash (the bar)? Read by the place's path, standing or
+     * not.
      */
     public washesForWork(): Promise<boolean> {
       return this.onShiftWhereStaffWash();
@@ -467,11 +469,13 @@ export function HygieneMixin<
       if (!MixinApi.isEmployed(self)) return false;
       const paths = self.onShiftLocations();
       if (paths.length === 0) return false;
-      // ⚠ Imported on use: the place sits above the body in the import graph.
-      const { default: Place } = await import('../place/Location');
+      // ⭐ The house rules by PATH (sanitation D144, D146): a post nobody has
+      // stood up is still read. ⚠ Imported on use: the reader of law sits
+      // above the body in the import graph.
+      const { default: Catalogue } = await import('../../platform/idea/catalogue/LawCatalogue');
+      const laws = StuffApi.singletonSync<LawCatalogue>('/platform/idea/catalogue/LawCatalogue', () => new Catalogue());
       for (const path of paths) {
-        const where = StuffApi.findByTemplatePath(path);
-        if (where instanceof Place && (await where.normFor('staffWash'))) return true;
+        if ((await laws.normAt([path])).staffWash) return true;
       }
       return false;
     }

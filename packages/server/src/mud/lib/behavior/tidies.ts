@@ -9,7 +9,7 @@
  *    glasses back to the bar;
  * 2. notes a broken toilet, once a breakage (*notes the toilet is broken and
  *    tells Dave.*) — it does not repair it;
- * 3. cleans what the place says is past its norm (`Location.pastNorm`) with
+ * 3. cleans what the place says is past its norm (`Commons.past`) with
  *    the place's own water — the floor (*mops the restroom floor.*), a toilet,
  *    a basin — never in a stall somebody is in;
  * 4. restocks an empty holder or dish from what it carries (*restocks the
@@ -46,6 +46,7 @@ import type { Stuff } from '../stuff/Stuff';
 import type { Container } from '../spatial/Container';
 import type { Containable } from '../spatial/Containable';
 import type { Soilable, WashSpec } from '../cleanliness/Soilable';
+import { Commons } from '../cleanliness/Commons';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { ContainmentApi } from '../../api/containment';
@@ -204,7 +205,7 @@ async function noteBroken(ctx: BrainContext, room: Stuff & Container, state: Rou
 async function clean(ctx: BrainContext, keeper: Keeper, room: Stuff & Container, state: RoundState): Promise<boolean> {
   const { default: Location } = await import('../place/Location');
   if (!(room instanceof Location)) return false;
-  const past = await room.pastNorm();
+  const past = await new Commons(room).past();
   if (past.length === 0) return false;
   const reachable = new Set((await within(room)).map((t) => t.stuffId));
   const floor = room.getFloor() as unknown as Stuff | null;

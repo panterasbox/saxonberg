@@ -209,11 +209,12 @@ async function stewBeats(n: number): Promise<void> {
   }
 }
 
-/** The restroom's upkeep: its worst surface's band, and how many are past the norm. */
+/** The restroom's upkeep, read as a commons (sanitation D145): its worst surface's band, and how many are past the norm. */
 async function upkeep(): Promise<{ band: string; past: number }> {
   return ev(
     `(async () => { const r = StuffApi.findByTemplatePath('${RESTROOM}'); ` +
-      `return { band: await r.upkeepBand(), past: (await r.pastNorm()).length }; })()`,
+      `const Commons = await StuffApi.resolveExport('/lib/cleanliness/Commons', 'Commons'); const c = new Commons(r); ` +
+      `return { band: await c.band(), past: (await c.past()).length }; })()`,
   );
 }
 

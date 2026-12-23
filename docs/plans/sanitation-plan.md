@@ -1891,6 +1891,9 @@ Comments only: `…/market/convenience.yaml`, `…/dive-bar/restroom.yaml`,
 - **D155 — a tie is settled when an extent's rules are read** (build R1a). Two clauses tied on one dimension cover the
   same paths only when their `at` is the same, so the tie is found once per read of `<extent>/law/` (one diagnostic, the
   first in path order stands) rather than on every ask. A `norm:` that states neither dimension is refused.
+- **D156 — `noteFoundBy` filters before it reads the law** (build R1b). It is `async` now (the house rules are a
+  document read); the sync scan for somebody else's untold, unaccidental dirt runs first, so a thing whose only dirt is
+  the finder's own, an accident's or already told reads no rule at all. The `soil` beat's facts are unchanged.
 
 ### New and retired substrate (P1, P10–P13, P17)
 
@@ -2032,6 +2035,12 @@ Each ends at a commit and leaves the branch green on `test:near` + `lint:family`
   cannot keep a field its class lost). `Location.onEntered/onExited` stay for this commit, building a `Commons`.
   *Accept:* `Commons.test.ts`, `Toilet.test.ts`, `apply-clock.test.ts` green with their norms authored as house
   rules; `git grep -n "normFor\|pastNorm\|upkeepBand\|getNorms" packages` is empty. **~80 min.**
+  ✅ **Done (build R1b, 2026-12-23, ~10 min wall).** `lib/cleanliness/Commons.ts` (surfaces · upkeep · staffWash · band ·
+  past · holdsBasin); the six readers switched; `noteFoundBy(finder)` is async and reads its own place's rules only when
+  somebody else's untold dirt is on it (D156); `Location`'s and `SpatialZone`'s norm half, `Norm.ts` and the three
+  `norms:` rows gone in one commit. The grep is empty but for `Law.getNorms()` — D143's own name, a law's not a place's.
+  `Booth` no longer imports `Location` (risk 6 needs no `Commons` import there either). The three tests author their
+  norms as house rules through a stubbed `DocumentApi.list` + `ParcelApi.coveringParcelOfSync`.
 - **R1c — the crossing** (waits on Q3). D147: the floor ask, `HygieneMixin.onTraversed`, the two hooks and
   `commonsSurfaces` off `Location`, `super` calls out of `DropInRoom` and `Tombstone`. *Accept:* `Commons.test.ts`
   drives a real `traverse` for *found on the floor*, *found in a stall* and *left unwashed*; a spy shows a crossing

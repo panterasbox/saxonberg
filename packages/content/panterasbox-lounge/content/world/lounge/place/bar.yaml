@@ -32,10 +32,8 @@ data:
     x: 0
     y: 1
     z: 0
-  # ⭐ Food and drink are served here, so the staff wash (sanitation D23;
-  # declared, never derived — the author's call).
-  norms:
-    staffWash: true
+  # ⭐ Food and drink are served here, so the staff wash — a house rule of
+  # the lounge's (`law/house-rules.yaml` 2.4; sanitation D23, D143).
   shortDescription: Dave's Bar
   # ⭐ Not bare `bar` (presentation drive, #268): in a bar, `look bar` is the
   # bar — the counter — and the room answers to its own name.

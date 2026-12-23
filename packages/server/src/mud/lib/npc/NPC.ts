@@ -50,6 +50,7 @@ import { DialogueEffectRegistry } from './DialogueEffects';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import { VENUE_LIST_EFFECT, CALL_OUT_EFFECT } from '../employment/VenueEffects';
+import { Commons } from '../cleanliness/Commons';
 import type { BusinessStuff } from '../../api/employment';
 
 // ⭐⭐ `CostumedMixin` — `costume:`, the third designation beside `props:`
@@ -581,7 +582,7 @@ export class NPC extends NPCBase {
    * outside its stalls, `go <stall>`, `relieve`, `go out`; beside a restroom
    * door, through it; elsewhere, to the place the answer points at (an
    * errand the post sees as *steps away*). Then it washes where its post
-   * says staff wash (`norms: { staffWash: true }`). One act a beat: a hand
+   * says staff wash (a house rule's `norm: { staffWash: true }`). One act a beat: a hand
    * that went this beat relieves itself the next. Nowhere to go, the need
    * stands — it does not go on the floor by choice; the limit decides that.
    */
@@ -633,7 +634,7 @@ export class NPC extends NPCBase {
     }
   }
 
-  /** Wash, when the post it went from says its staff wash (the bar's norm). */
+  /** Wash, when the post it went from says its staff wash (the bar's house rule). */
   private async washUpForPost(): Promise<void> {
     const self = this as unknown as Stuff;
     if (!MixinApi.isCommandGiver(self)) return;
@@ -641,10 +642,10 @@ export class NPC extends NPCBase {
     const post = from ?? (MixinApi.isContainable(self) ? self.getEnclosingPlace() : null);
     // ⚠ Imported on use: the place sits above the body in the import graph.
     const { default: Location } = await import('../place/Location');
-    // ⭐ Its post's norm, or its work's (W10): Dave keeps the office, but he is
-    // on shift for the bar, whose norm says staff wash — the hands beat's rule.
+    // ⭐ Its post's house rules, or its work's (W10): Dave keeps the office, but
+    // he is on shift for the bar, whose rules say staff wash — the hands beat's rule.
     const washes =
-      (post instanceof Location && (await post.normFor('staffWash'))) ||
+      (post instanceof Location && (await new Commons(post).staffWash())) ||
       (MixinApi.isHygienic(self) && (await self.washesForWork()));
     if (washes) await self.forceCommand('wash');
   }

@@ -26,6 +26,7 @@ import { WasteLoad, WasteSinkMixin } from '../../../lib/supply/WasteSink';
 import { CarriedLoads } from '../../../lib/cleanliness/CarriedLoads';
 import type { SupplyReport, SupplyState } from '../../../lib/supply/SupplyState';
 import { installDirtKinds } from '../../../lib/cleanliness/__tests__/soil-fixtures';
+import { Commons } from '../../../lib/cleanliness/Commons';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 import { NarrativeLogic } from '../../idea/api/NarrativeLogic';
 import type { BeatOccurrence } from '../../../lib/narrative/Beat';
@@ -273,8 +274,9 @@ describe('what the bowl keeps is somebody\'s (sanitation D17)', () => {
       ['/platform/dirt/feces', MARA],
       ['/platform/dirt/urine', MARA],
     ]);
-    // A restroom (a room with a toilet) expects at worst `marked`.
-    expect(await room.normFor('upkeep')).toBe('marked');
+    // A restroom (a room with a toilet) expects at worst `marked` — the one
+    // default, where no house rule says (sanitation D145).
+    expect(await new Commons(room).upkeep()).toBe('marked');
     ContainmentApi.move(bo, room);
     room.onEntered(bo as never, null as never);
     for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));

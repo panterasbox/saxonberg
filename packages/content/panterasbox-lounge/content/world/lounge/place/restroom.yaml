@@ -12,8 +12,9 @@
 # The stairs are wired by the lounge's warren onto whichever room is its
 # host (`down` / `up`), like the doorway to the bar: no `exits:` here.
 #
-# The lounge expects it CLEAN (`norms:`) — leaving it worse than that is
-# what the commons tropes judge.
+# The lounge expects it CLEAN — a house rule (`law/house-rules.yaml` 3.1;
+# sanitation D143) — and leaving it worse than that is what the commons
+# tropes judge.
 extends: /world/lounge/place/kind/pocket-room
 class: /platform/place/PersistentHall
 data:
@@ -26,8 +27,6 @@ data:
   keywords: [restroom, lavatory, wc]
   register: definite
   longDescription: The restroom. Three stalls along one wall, two basins under a long mirror, and at the end a squat brass reclaimer humming to itself.
-  norms:
-    upkeep: clean
   # Tiled, so it is mopped (sanitation W9: an earth floor is strewn and
   # swept, and water on it only makes mud — the restroom's would never wash).
   floor: { material: /stuff/idea/material/ceramic/terracotta, worked: true }

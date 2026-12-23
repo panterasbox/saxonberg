@@ -1,9 +1,10 @@
 # The Sump — ⭐ a dive bar off the market square, staged for the sanitation
 # drive (step 22, requirements § The commons and its keepers): the same act
-# in two venues. Its zone declares what it expects of the people who use
-# it, and it expects little — a restroom here tolerates *soiled* — so an
-# unflushed bowl that is a trope in a place that expects better plays
-# nothing here. The engine refuses nothing on a norm; it only reads it.
+# in two venues. Its house rules (`law/sump-house-rules.yaml`; sanitation
+# D143) say what it expects of the people who use it, and it expects little
+# — a restroom here tolerates *soiled* — so an unflushed bowl that is a
+# trope in a place that expects better plays nothing here. The engine
+# refuses nothing on a norm; it only reads it.
 #
 # A bar room off the square's northwest corner, which was free, and its
 # restroom behind a door marked as one.
@@ -11,5 +12,3 @@ class: /platform/idea/zone/CartesianZone
 data:
   name: The Sump
   _address: terminus/city/market
-  norms:
-    upkeep: soiled

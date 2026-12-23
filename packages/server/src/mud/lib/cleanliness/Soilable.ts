@@ -62,6 +62,7 @@ import { BrushableMixin, type BrushRefusal, type BrushResult } from './Brushable
 import type { BrushOffer } from '../material/DecayMark';
 import { WashableMixin } from './Washable';
 import { CarriedLoads, type CarriedRecord } from './CarriedLoads';
+import { Commons } from './Commons';
 import { DirtKinds, type DirtKindDescriptor } from './DirtKind';
 import type { CleanserAction, CleanserDescriptor } from './Cleanser';
 import { MaterialApi } from '../../api/material';
@@ -257,12 +258,13 @@ export interface Soilable {
   markLeftByTold(site: string, kind: string): void;
   /**
    * ⭐⭐ `finder` came in and found this (sanitation D17): the `soil` beat
-   * (what: place), when this thing's band is past `norm` (what `place`
-   * expects), the dirt at fault was left by somebody other than the finder,
-   * not by accident, and nobody has been told of it yet. Called by the
-   * place (or the stall) the finder entered.
+   * (what: place), when this thing's band is past what the place it is
+   * found in expects (its house rules, D146), the dirt at fault was left by
+   * somebody other than the finder, not by accident, and nobody has been
+   * told of it yet. Asked by the crossing (the floor) or the stall the
+   * finder entered; the place's rules are read only when such dirt is here.
    */
-  noteFoundBy(finder: Stuff, norm: SoilBand, place: Stuff): void;
+  noteFoundBy(finder: Stuff): Promise<void>;
   /**
    * ⭐ What the dirt at `site` carries, with its source (sanitation F4) —
    * empty where no infected waste or hand has touched it.
@@ -529,14 +531,25 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       if (this.leftBy[key]) this.leftByTold.add(key);
     }
 
-    public noteFoundBy(finder: Stuff, norm: SoilBand, place: Stuff): void {
+    public async noteFoundBy(finder: Stuff): Promise<void> {
       const finderId = finder.getIdentityPath();
       if (!finderId) return;
+      // Somebody else's untold dirt first — a place's rules are read only for it.
+      const untold = (): Array<[string, LeftBy]> =>
+        Object.entries(this.leftBy).filter(
+          ([key, rec]) =>
+            rec.accident !== true && rec.by !== finderId && !this.leftByTold.has(key) && (this.deposits[key] ?? 0) > 0,
+        );
+      if (untold().length === 0) return;
+      // ⚠ Imported on use: the place sits above the dirt in the import graph.
+      const { default: Location } = await import('../place/Location');
+      const place = this.commonsPlace();
+      if (!(place instanceof Location)) return;
+      const norm = await new Commons(place).upkeep();
+      if (norm === null) return;
       let worst: { site: string; rec: LeftBy; load: number } | null = null;
-      for (const [key, rec] of Object.entries(this.leftBy)) {
-        if (rec.accident === true || rec.by === finderId || this.leftByTold.has(key)) continue;
+      for (const [key, rec] of untold()) {
         const load = this.deposits[key] ?? 0;
-        if (!(load > 0)) continue;
         const [site] = splitKey(key);
         if (SOIL_BANDS.indexOf(this.soilBand(site)) <= SOIL_BANDS.indexOf(norm)) continue;
         if (worst === null || load > worst.load) worst = { site, rec, load };
@@ -756,7 +769,7 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
         this.pendingTidy = null;
         const place = this.commonsPlace();
         if (!(place instanceof Location)) return;
-        const norm = await place.normFor('upkeep');
+        const norm = await new Commons(place).upkeep();
         if (norm === null) return;
         const where = placePathOf(place);
         const here = [place.getTemplatePath(), place.premisesPath(), where];

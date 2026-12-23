@@ -26,6 +26,11 @@ import { Actor } from '../../creature/Actor';
 import type Exit from '../../boundary/Exit';
 import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { installDirtKinds, soilBody } from './soil-fixtures';
+import { DocumentApi } from '../../../api/document';
+import { ParcelApi } from '../../../api/parcel';
+import LawCatalogue from '../../../platform/idea/catalogue/LawCatalogue';
+import type { StoredDocument } from '../../document/StoredDocument';
+import type { ParcelRecord } from '../../parcel/ParcelRecord';
 
 const DIRT = [
   { key: 'urine', adjective: 'urine-stained', form: 'film', answersTo: ['surfactant'], waterLifts: 0.8 },
@@ -54,10 +59,37 @@ function watcher(name: string): Actor {
   return makeStuffAtPath(() => new Watcher(), `/platform/agent/Avatar/${name}`) as Actor;
 }
 
-function room(norms: Record<string, unknown> | null = { upkeep: 'clean' }): Location {
+/**
+ * ⭐ The holder's house rules over `/test` (sanitation D143): each room a
+ * provision names, with what it expects. A norm is a house rule now, never a
+ * field of the room.
+ */
+let provisions: Record<string, unknown>[] = [];
+
+function houseRules(): StoredDocument {
+  const data = {
+    title: 'House Rules of the Test',
+    instrument: 'prohibition',
+    status: 'draft',
+    version: 'v0',
+    enactment: { process: 'proprietary', body: 'the test' },
+    articles: [{ id: '1', provisions }],
+  };
+  return { getPath: () => '/test/law/house-rules', getKind: () => 'law', getData: () => data } as unknown as StoredDocument;
+}
+
+function room(norms: { upkeep: string } | null = { upkeep: 'clean' }): Location {
   const r = makeStuffAtPath(() => new Location(), `/test/place/commons-${(n += 1)}`) as Location;
   r.setShortDescription('restroom');
-  if (norms) r.setNorms(norms);
+  if (norms) {
+    provisions.push({
+      id: `1.${provisions.length + 1}`,
+      text: 'Leave it as you found it.',
+      enforcement: 'norm',
+      norm: { upkeep: norms.upkeep, at: r.getTemplatePath() },
+    });
+    StuffApi.singletonSync('/platform/idea/catalogue/LawCatalogue', () => new LawCatalogue()).forget();
+  }
   return r;
 }
 
@@ -73,6 +105,13 @@ function into(c: Creature, where: Location): void {
 
 beforeEach(() => {
   installDirtKinds(DIRT as Record<string, unknown>[]);
+  provisions = [];
+  vi.spyOn(DocumentApi, 'list').mockImplementation(async (prefix: string) => (prefix === '/test/law' ? [houseRules()] : []));
+  vi.spyOn(ParcelApi, 'coveringParcelOfSync').mockImplementation((path: string) =>
+    path.startsWith('/test/')
+      ? ({ getExtent: () => '/test', getParentParcel: () => null } as unknown as ParcelRecord)
+      : null,
+  );
   beats = [];
   vi.spyOn(NarrativeLogic.prototype, 'occurred').mockImplementation(async (occ: readonly BeatOccurrence[]) => {
     beats.push(...occ);
@@ -155,7 +194,7 @@ describe('soil — the next one in finds it (D17)', () => {
     ['within the norm (a dive bar tolerates soiled)', 'bo', { upkeep: 'soiled' }, false],
     ['no norm at all (a dining room nobody declared)', 'bo', null, false],
   ])('nothing for %s', async (_why, finder, norms, accident) => {
-    const r = room(norms as Record<string, unknown> | null);
+    const r = room(norms as { upkeep: string } | null);
     const m = mat(r);
     const mara = person('mara');
     const who = finder === 'mara' ? mara : person(finder);
