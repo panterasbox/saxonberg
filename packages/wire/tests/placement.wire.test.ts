@@ -53,6 +53,9 @@ afterAll(() => {
 
 suite('A — nothing that worked has stopped working', () => {
   it('1. the hall lists its furniture and NOT the things resting on the shelf', async () => {
+    // ⚠ (#304) The setup's `put` taught the "Not kept" line, which names the
+    // notebook — that is the put's answer, not the room's: drained first.
+    await drinker.drainProse();
     const said = await drinker.prose('look');
     expect(said.length, 'look must answer at all').toBeGreaterThan(0);
     expect(said).toMatch(/shelf|chair|tablet/i);

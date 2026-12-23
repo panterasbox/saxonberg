@@ -28,6 +28,8 @@ import type { LandUse, CultivationScale } from "../lib/parcel/LandUse";
 import type { PowerBand } from "../lib/parcel/PowerBand";
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 const LOGIC_PATH = "/platform/idea/api/parcel";
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -190,6 +192,7 @@ export class ParcelApi {
    * chain says). {@link waterOf} reversed; a toilet resolves it at the flush
    * and loads the sink on use.
    */
+  @CallSecurity(SecurityPolicies.Public)
   public static wasteOf(path: string): { sink: string; parcel: ParcelRecord | null } {
     return logic().wasteOf(path);
   }

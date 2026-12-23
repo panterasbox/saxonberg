@@ -19,8 +19,14 @@ import { TearableMixin, type TearOutcome } from '@saxonberg/server/mud/lib/mater
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 
-export default class Packet extends TearableMixin(
-  CombustibleMixin(ThermalMixin(ReservedMixin(ContainerMixin(Good)))),
+export default class Packet extends CombustibleMixin(
+  ThermalMixin(
+    TearableMixin(
+      ReservedMixin(
+        ContainerMixin(Good),
+      ),
+    ),
+  ),
 ) {
   private spilledInto(): string {
     const n = this.getContents().length;

@@ -30,6 +30,8 @@ import request from 'supertest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { CmsRoutes } from '../CmsRoutes';
+import { Backend } from '../Backend';
+import { Refusal } from '../../mud/lib/errors';
 import { User } from '../../mud/lib/identity/User';
 import { PlayerApi } from '../../mud/api/player';
 import { SourceTreeApi } from '../../mud/api/source-tree';
@@ -177,9 +179,10 @@ describe('CmsRoutes', () => {
   });
 
   it('non-developer write (no loaded Avatar) is denied 403', async () => {
-    // No Avatar loaded → bridge yields actor=null → AccessApi fails
-    // closed → CmsError('denied') → 403. The SAME gated op as the
-    // developer path, denied — no parallel authz.
+    // No Avatar loaded → bridge yields actor=null → browsing needs a
+    // character (cms D1) → 403. The SAME gated op as the developer path,
+    // denied — no parallel authz.
+    vi.spyOn(Backend, 'wordRefusal').mockImplementation(async (r: Refusal) => `words for ${r.reason}`);
     const user = new User();
     user.playerIds = ['p-1'];
     vi.spyOn(User, 'findById').mockResolvedValue(user);
@@ -196,6 +199,22 @@ describe('CmsRoutes', () => {
       .send({ backend: 'source', path: '/server/src/foo.ts', body: 'x', version: 'new' });
     expect(res.status).toBe(403);
     expect(res.body.error).toBe('denied');
+    expect(res.body.reason).toBe('cms-needs-character');
+  });
+
+  it('⭐ a guest\'s tree and search carry the needs-character refusal (cms D1)', async () => {
+    vi.spyOn(Backend, 'wordRefusal').mockImplementation(async (r: Refusal) => `words for ${r.reason}`);
+    const app = makeApp();
+    app.post('/guest-login', (req, res) => {
+      req.login({ id: `${User.ANONYMOUS_PREFIX}guest-1` } as Express.User, () => res.json({ ok: true }));
+    });
+    const agent = request.agent(app);
+    await agent.post('/guest-login').expect(200);
+    for (const url of ['/api/cms/tree?backend=content&path=/', '/api/cms/tree?backend=source&path=/', '/api/cms/search?q=lambret']) {
+      const res = await agent.get(url);
+      expect(res.status).toBe(403);
+      expect(res.body).toEqual({ error: 'denied', reason: 'cms-needs-character', message: 'words for cms-needs-character' });
+    }
   });
 
   it('developer write returns 200 and reloads', async () => {

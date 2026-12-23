@@ -37,7 +37,7 @@ import { SealableMixin } from '../../lib/spatial/Sealable';
 import { FixtureMixin } from '../../lib/stuff/Fixture';
 import { Refusal } from '../../lib/errors';
 import type { Stuff } from '../../lib/stuff/Stuff';
-import type { MixinConstructor, FieldMeta } from '../../lib/mixin';
+import type { FieldMeta } from '../../lib/mixin';
 import type { Container } from '../../lib/spatial/Container';
 import type { Containable } from '../../lib/spatial/Containable';
 import type { Mobile } from '../../lib/spatial/Mobile';
@@ -68,9 +68,7 @@ type BoothBaseShape = ExitableVessel &
     onContainableRemoved(thing: Stuff & Containable, to?: Stuff | null): void;
   };
 
-const BoothBase = FixtureMixin(
-  SealableMixin(ExitableVessel) as unknown as MixinConstructor<Stuff & Containable>,
-) as unknown as new (...args: unknown[]) => BoothBaseShape;
+const BoothBase = SealableMixin(FixtureMixin(ExitableVessel)) as unknown as new (...args: unknown[]) => BoothBaseShape;
 
 export default class Booth extends BoothBase {
   /**

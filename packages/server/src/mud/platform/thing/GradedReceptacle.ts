@@ -65,6 +65,11 @@ function verdictAugmenter(text: string, host: Stuff, viewer: Stuff): string {
 //
 // ⚠ `VesselKindMixin` is deliberately NOT added here: `Package` already
 // wraps it, and a double composition is the bug.
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Branded, Bulkable, Thermal rather than Bulkable, Branded,
+// Thermal. The tree has no one order for those lines yet; choosing one is the
+// owner's.
 const GradedReceptacleBase = ThermalMixin(
   BrandedMixin(CraftedMixin(BulkableMixin(Good))),
 );

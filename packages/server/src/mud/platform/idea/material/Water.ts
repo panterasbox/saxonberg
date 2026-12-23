@@ -18,12 +18,18 @@ import { AcidityMixin } from "../../../lib/material/Acidity";
 import { OpticsMixin } from "../../../lib/material/Optics";
 import { OdorMixin } from "../../../lib/material/Odor";
 
-export default class Water extends CompoundMixin(
-  FusionMixin(
-    VolatilityMixin(
-      SolutionMixin(
-        EdibilityMixin(
-          ToxicityMixin(AcidityMixin(OpticsMixin(OdorMixin(Mineral)))),
+export default class Water extends VolatilityMixin(
+  ToxicityMixin(
+    SolutionMixin(
+      OpticsMixin(
+        OdorMixin(
+          FusionMixin(
+            EdibilityMixin(
+              CompoundMixin(
+                AcidityMixin(Mineral),
+              ),
+            ),
+          ),
         ),
       ),
     ),

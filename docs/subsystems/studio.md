@@ -26,46 +26,35 @@ code-execution surface.
 > See [document-store.md § When a collection should be a document
 > instead](./document-store.md).
 
-## Field-schema derivation — the `@authorable` classification
+## Field-schema derivation — the classification is the declaration
 
 A form needs, per field, its *type shape* and whether it is author-facing.
-The engine had neither as machine-readable data (a mixin declares fields as
-a bare name list). The Studio derives
-both without a hand-authored parallel schema:
+The Studio reads both off the field's own declaration — no hand-authored
+parallel schema:
 
-- **Classification** (`@authorable` vs `@runtimeState`) is an **inline TSDoc
-  block tag** on every persistent/instruction field. Every mixin in the
-  `Mixins` registry is audited — each field carries **exactly one** of the
-  two tags (the `authorable-coverage.test.ts` guard is the tripwire; a
-  new-but-unclassified field fails it). `@authorable` = authored initial
-  configuration (names, descriptions, capacities, geometry, materials,
-  behavior specs, initial states); `@runtimeState` = engine-written
-  live/derived/session state (clock-stamps, caches, live vitals, per-player
-  accumulators, the craft maker's-mark). A ref field carries
-  `@authorable ref:<Type>` (the reference-picker signal).
-
-- **The classification is read by a source-scan, not TypeDoc.** TypeDoc does
-  **not** reflect a mixin factory's instance-field declarations — a mixin is
-  an anonymous class-expression returned from a factory; only its companion
-  *interface*'s methods reflect. So the emitted `authorable-fields.json` is
-  *sparse*, and the authoritative classification is a fast regex scan of the
-  `@authorable`/`@runtimeState`/`ref:` tags over the mud source tree
-  (`StudioLogic.scanClassification`, cached on the singleton; the source is
-  present in the deployed server). Instruction-only fields (no instance
-  declaration — `container`, `exits`, `adornments`, `props`, `warren`)
-  are classified on their **`applyX` applier** (the scan maps
-  `applyWarren → warren`).
-
-- **Type shape** comes from the TypeDoc `authorable-fields.json` artifact
-  *where present* (the projector renders property field types, or the
-  `applyX` **parameter** type for instruction fields — the data-payload
-  shape, not the runtime field type; plus `enumValues` for string unions and
-  `refShape`/`refType` for `ref:` tags). Because the artifact is sparse, the
-  effective fallback is **runtime sample-value inference** (`typeof`,
-  `instanceof Quantity`, array), then the raw-JSON widget. The projector
-  (`scripts/project-author-surface.ts`, the `@hook` precedent) and its
-  artifact are gitignored/regenerated — the Studio degrades gracefully when
-  absent.
+- **Classification is `fieldMeta`** (Studio W2c, `3702ac73c5`). A mixin's
+  `static fieldMeta` entry says it: `authorable: true` (authored initial
+  configuration — names, descriptions, capacities, geometry, materials,
+  behavior specs, initial states), `runtimeState: true` (engine-written
+  live/derived/session state — clock-stamps, caches, live vitals, the craft
+  maker's-mark), and `authorPicker: '<Type>'` for a ref the composer offers
+  a picker for. `StudioLogic` reads them with `MixinApi.getAllFieldMeta`
+  (and, per mixin, each layer's OWN `fieldMeta`). ⚠ It used to be an inline
+  TSDoc tag (`@authorable` / `@runtimeState` / `@authorable ref:<T>`) read
+  back by a regex scan of the mud source; the tags, the scan and its
+  underscore-insensitive name guessing are gone, and **no source carries
+  `@authorable` any more**.
+- **Type shape** — `StudioLogic` still joins in the TypeDoc artifact
+  `authorable-fields.json` *when present*, for richer type and ref shapes;
+  it now ships in the box's reference package beside `author-surface.json`
+  ([help.md](./help.md)). ⚠ But its projector
+  (`projectAuthorableFields` in `scripts/project-author-surface.ts`) still
+  selects members by the retired `@authorable` tag, so the artifact carries
+  **no fields** today: in practice the type shape is **runtime sample-value
+  inference** (`typeof`, `instanceof Quantity`, array), then the raw-JSON
+  widget, with `fieldMeta`'s `marshaller` where declared. Re-pointing the
+  projector at `fieldMeta` or deleting the artifact is open
+  (api-normalization-slate Part 8).
 
 ## `StudioApi` / `StudioLogic`
 
@@ -80,7 +69,7 @@ gate closed.
 | Op | Gate | Purpose |
 |---|---|---|
 | `describeClass(classPath, contextPath?)` | none (a read; reads are ungated since wave 3) | effective mixin set + authorable field list joined to type shape + effective value/source |
-| `describeMixin(name)` | none | one mixin for the composer's inspector card — its FULL multi-paragraph concept comment + the authorable fields it contributes (name + type shape) + its runtime-state field names (all from the source scan) + optional HelpApi enrichment (typed relations + conferred method names, degrading to empty when the help artifact is absent) |
+| `describeMixin(name)` | none | one mixin for the composer's inspector card — its FULL multi-paragraph concept comment + the authorable fields it contributes (name + type shape) + its runtime-state field names (the fields from `fieldMeta`, the comment from the source) + optional HelpApi enrichment (typed relations + conferred method names, degrading to empty when the help artifact is absent) |
 | `createTemplate(input)` | the write gate at the target path (`CmsApi.write`'s rules — title; naming a `class` is content) | **act #1** — save a NEW content template at a fresh path (CREATE-only; updates go through `CmsApi.write`) |
 | `listBlueprints()` / `getBlueprint(id)` | none | browse the catalogue (ungated reads over the singleton) |
 | `publishBlueprint(input)` | the document gate on the `/blueprints` mint branch (platform-held — a `SecurityError` from `DocumentApi.save` is the denial) | **act #2** — name/publish a composition of approved classes |
@@ -361,12 +350,10 @@ Three design→implementation shifts are worth recording:
   *superclass*, resolved by name via the export-source scan. The structural
   signature still keys on the fundamental root so a bare subclass is flagged as an
   exact match to its base.
-- **Classification is a source-scan, not TypeDoc.** TypeDoc cannot reflect a mixin
-  factory's instance-field declarations (an anonymous class-expression from a
-  factory), so the emitted `authorable-fields.json` is sparse and the authoritative
-  `@authorable`/`@runtimeState`/`ref:` read is a fast regex scan over the mud source
-  tree (present in the deployed server), with runtime sample-value inference as the
-  type-shape fallback.
+- **Classification was a source-scan, not TypeDoc** (superseded by W2c:
+  `fieldMeta` is the classification — *§ Field-schema derivation*). TypeDoc
+  cannot reflect a mixin factory's instance-field declarations, which is why
+  the tag scan existed.
 - **`BlueprintSeeder` (later `BlueprintCatalogue.rebuild()`/`warm()`; since paths W1 an in-memory `warm()` with nothing stored, so the collision below cannot recur) was made idempotent across signature drift** (the
   concealment build). Composing `ConcealableMixin` onto `Thing` shifted the
   structural `signature` of every Thing-based blueprint; the seeder's

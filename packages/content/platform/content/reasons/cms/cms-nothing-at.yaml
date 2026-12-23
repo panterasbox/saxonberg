@@ -1,0 +1,7 @@
+# `cms <path>` where no tree holds the path for the reader (cms D3): one
+# answer for *nothing there* and *nothing you may read*, so the line never
+# confirms a private path.
+facts:
+  path: text
+says: "Nothing at {{ path }} in content, source or documents."
+topic: shell.error

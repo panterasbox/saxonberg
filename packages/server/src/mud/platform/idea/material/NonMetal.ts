@@ -13,6 +13,12 @@ import { FusionMixin } from "../../../lib/material/Fusion";
 import { CombustionMixin } from "../../../lib/material/Combustion";
 import { OdorMixin } from "../../../lib/material/Odor";
 
-export default class NonMetal extends ElementMixin(
-  SolidityMixin(FusionMixin(CombustionMixin(OdorMixin(Mineral)))),
+export default class NonMetal extends SolidityMixin(
+  OdorMixin(
+    FusionMixin(
+      ElementMixin(
+        CombustionMixin(Mineral),
+      ),
+    ),
+  ),
 ) {}

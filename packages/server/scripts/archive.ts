@@ -269,10 +269,32 @@ function archivistShareWords(path: string, hands: { archivist: string | null; ar
     : `${path} — hand it to ${hands.archivistName ?? 'the Archivist'}`;
 }
 
-/** The one SSM command, run from a trusted machine. */
-function ssmLine(env: NodeJS.ProcessEnv, recipient: string): string {
-  const tree = env.DEPLOY_ENV ?? 'production';
+/**
+ * The one SSM command, run from a trusted machine, for the tree THIS box's
+ * deploy renders (#282): `DEPLOY_ENV` from the environment, else the line
+ * `materialize-env.sh` writes into the env file. Never a guess — the old
+ * fallback to `production` printed a path no deploy of the dev box reads.
+ */
+function ssmLine(env: NodeJS.ProcessEnv, envFile: string, recipient: string): string {
+  const tree = env.DEPLOY_ENV ?? envFileValue(envFile, 'DEPLOY_ENV');
+  if (!tree) {
+    return (
+      `Store it for the next deploy (from a trusted machine), under the tree this box's deploy renders — ` +
+      `${envFile} names no DEPLOY_ENV, so put it in for <env>: ` +
+      `aws ssm put-parameter --name /saxonberg/<env>/ARCHIVE_RECIPIENT --type String --overwrite --value ${recipient}`
+    );
+  }
   return `Store it for the next deploy (from a trusted machine): aws ssm put-parameter --name /saxonberg/${tree}/ARCHIVE_RECIPIENT --type String --overwrite --value ${recipient}`;
+}
+
+/** One `KEY=value` line's value from an env file, or `null`. */
+function envFileValue(file: string, key: string): string | null {
+  if (!existsSync(file)) return null;
+  const line = readFileSync(file, 'utf-8')
+    .split('\n')
+    .find((l) => l.startsWith(`${key}=`));
+  const value = line?.slice(key.length + 1).trim();
+  return value ? value : null;
 }
 
 /** The copy a drill or a restore opens: `--from`, else the newest on the box. */
@@ -321,7 +343,7 @@ async function makeKey(db: Db, ctx: ToolContext, envFile: string, reason: string
   ctx.out(`  Prime Minister's share:  written to ./${basename(paths.pm)} — keep it on your USB key and in your password manager`);
   ctx.out(`  Archivist's share:       written to ${archivistShareWords(`./${basename(paths.archivist)}`, hands)}`);
   ctx.out("The public key is in the box's config. Logged: re-key.");
-  ctx.out(ssmLine(ctx.env, recipient));
+  ctx.out(ssmLine(ctx.env, envFile, recipient));
   return recipient;
 }
 

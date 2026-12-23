@@ -152,7 +152,7 @@ export abstract class DocumentCatalogue<T> extends Idea implements ServesDocumen
     for (const [path, value] of this.memory().known) {
       if (path.slice(path.lastIndexOf('/') + 1) === word) return [{ path, value: value as T }];
     }
-    const docs = await (await import('../../api/document')).DocumentApi.findByKey(this.kind, 'word', { eq: word });
+    const docs = await (await import('../../api/document')).DocumentApi.findByKey(this.kind, 'word', { eq: word.toLowerCase() }); // the card is lowercased (#354)
     return docs.map((doc) => ({ path: doc.getPath(), value: this.keep(doc) }));
   }
 

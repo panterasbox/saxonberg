@@ -29,6 +29,10 @@ import type Material from '@saxonberg/server/mud/lib/material/Material';
 import { MaterialApi } from '@saxonberg/server/mud/api/material';
 import { VolatileReceiverMixin } from '../lib/VolatileReceiver';
 
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Bulkable, Thermal rather than Thermal, Bulkable. The tree
+// has no one order for those lines yet; choosing one is the owner's.
 const GasometerBase = VolatileReceiverMixin(BulkableMixin(ThermalMixin(Thing)));
 
 export default class Gasometer extends GasometerBase {

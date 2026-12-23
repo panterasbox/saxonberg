@@ -30,8 +30,6 @@ import Locale from '@saxonberg/server/mud/platform/place/Locale';
 import { PersistableMixin } from '@saxonberg/server/mud/lib/persistence/Persistable';
 import { OpenWorkingMixin } from '../lib/OpenWorking';
 
-const OpenWorkingBase = PersistableMixin(
-  OpenWorkingMixin(Locale),
-);
+const OpenWorkingBase = OpenWorkingMixin(PersistableMixin(Locale));
 
 export default class OpenWorking extends OpenWorkingBase {}

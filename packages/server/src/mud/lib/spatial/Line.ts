@@ -85,7 +85,7 @@ export interface LineSignal {
 /** What a line act did — the line's own words, or why not. */
 export type LineOutcome = { ok: true; line: string } | { ok: false; reason: string; line: string };
 
-export default class Line extends PullableMixin(TossableMixin(GoodBase)) {
+export default class Line extends TossableMixin(PullableMixin(GoodBase)) {
   /** ⭐ A line gives and coils (size and carrying D1). */
   static defaultShape = 'flexible';
 

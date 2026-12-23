@@ -148,7 +148,7 @@ export interface Citizen {
   ownFloor<T>(read: () => Promise<T>): Promise<T>;
   /**
    * ⭐ The place ban is the MOVER's say (D6): walking into a place an act
-   * in force bars you from is refused here, at `traverse` step 2, before
+   * in force bars you from is refused here, at the act's step 2 (`LocomotionApi.go`), before
    * anything moves — and before a fight's parting shot.
    */
   beforeTraverse(via: Exit): TraversalGuard;
@@ -170,7 +170,7 @@ export interface Citizen {
    * player going under threw a SecurityError out of Vitals and took the
    * server down (alpha-places drive run 5).
    */
-  releaseHeldLine(commandText: string): Promise<void>;
+  rerunHeldLine(commandText: string): Promise<void>;
   /**
    * ⭐ Project whether this person holds a seat that may moderate onto the
    * `moderates` client-state key (moderation-go-live W9) — the line menu's
@@ -181,8 +181,9 @@ export interface Citizen {
   refreshModerates(): Promise<void>;
 }
 
+// mixin-order: outside EquanimityMixin -- onMoved: this layer wraps the inner one's
 export function CitizenMixin<TBase extends MixinConstructor>(Base: TBase) {
-  // Declared-then-returned (the Posed shape) so `releaseHeldLine` may carry its
+  // Declared-then-returned (the Posed shape) so `rerunHeldLine` may carry its
   // gate — a class EXPRESSION cannot carry a method decorator.
   class CitizenMixin extends Base implements Citizen {
     static _mixinName = 'CitizenMixin';
@@ -298,9 +299,9 @@ export function CitizenMixin<TBase extends MixinConstructor>(Base: TBase) {
       });
     }
 
-    /** See {@link Citizen.releaseHeldLine}. Run as this body's own command, so nothing compels it. */
+    /** See {@link Citizen.rerunHeldLine}. Run as this body's own command, so nothing compels it. */
     @CallSecurity(FromModerationLogic)
-    async releaseHeldLine(commandText: string): Promise<void> {
+    async rerunHeldLine(commandText: string): Promise<void> {
       const self = this as unknown as Stuff;
       MessageApi.scene(self)
         .topic('session.notice')

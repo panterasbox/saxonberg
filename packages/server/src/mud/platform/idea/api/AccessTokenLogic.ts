@@ -26,6 +26,9 @@ import { PlayerApi } from '../../../api/player';
 import { ConnectionApi } from '../../../api/connection';
 import { CompactApi } from '../../../api/compact';
 import { GrammarApi } from '../../../api/grammar';
+import { CommandApi } from '../../../api/command';
+import { MessageApi } from '../../../api/message';
+import type { ContinuationClaim } from '../../../api/execution-context';
 import { Refusal } from '../../../lib/errors';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import { User } from '../../../lib/identity/User';
@@ -35,6 +38,7 @@ import {
   TOKEN_SCOPES,
   TOKEN_SCOPE_REFUSALS,
   type AccessTokenRecord,
+  type AgentMark,
   type TokenScope,
 } from '../../../lib/identity/AccessToken';
 
@@ -132,6 +136,19 @@ export class AccessTokenLogic extends ApiLogic {
   /** When each token's `last used` was last written (D9) — a cache, never state. */
   private lastStamped: Map<string, number> = new Map();
 
+  /**
+   * ⭐ The live value of each token admitted since this singleton stood
+   * (cms D9): every admission of one id answers the same value, so every
+   * mark made from it — riding work the token began — sees `revoke` mark
+   * it. An optimization for work with no deferred step (a detached async
+   * body): `continues` reads the store at every step regardless. A
+   * re-found singleton starts empty, and marks made before keep the value
+   * they closed over (access-tokens.md § Work a token began).
+   */
+  private live: Map<string, AccessToken> = new Map();
+  /** The work already told its `Stopped:` line (cms D9) — one line per mark. */
+  private toldStop: WeakSet<AgentMark> = new WeakSet();
+
   /** See {@link AccessTokenApi.issue}. */
   @CallSecurity(AccessTokenApiCallers)
   public async issue(spec: AccessTokenIssueSpec): Promise<{ secret: string; token: AccessToken }> {
@@ -188,8 +205,12 @@ export class AccessTokenLogic extends ApiLogic {
     const wanted = name.trim();
     const token = (await this.held(holder)).find((t) => t.getName() === wanted);
     if (token === undefined) throw new Refusal('token-not-held', { name: wanted });
-    await DocumentApi.stampAccessToken(token.getId(), { field: 'revokedAt', at: Date.now() });
+    const at = Date.now();
+    await DocumentApi.stampAccessToken(token.getId(), { field: 'revokedAt', at });
     this.lastStamped.delete(token.getId());
+    // ⭐ Every mark made from the live value refuses from now on (cms D9).
+    this.live.get(token.getId())?.markRevoked(at);
+    this.live.delete(token.getId());
     // ⭐ It stops working NOW (D7): its open game connections close — a live
     // socket would still read what its body perceives. Each close is a
     // deliberate leave, so a body only the token held leaves the world.
@@ -212,6 +233,43 @@ export class AccessTokenLogic extends ApiLogic {
     return this.admitById(tokenId, need);
   }
 
+  /**
+   * See {@link AccessTokenApi.continues}. ⭐ Work a token began re-admits at
+   * each deferred step (cms D9): read afresh, asking only that the token
+   * still STANDS — not revoked, not expired, its account there and not
+   * barred. It asks no scope: the work was admitted at its door under the
+   * scope that door asked (`run` for a command, `illustrate` for a REST
+   * commission, …), and a token is never re-scoped, so that scope still
+   * holds while the token does. Demanding `run` here dropped every step of
+   * work begun through another door. Refused revoked or expired, the
+   * character the work runs as is told why — the `Stopped:` row — and the
+   * step does not run; refused for a ban or a gone account, it stops with
+   * no new line (ruling 13: the ban was told at the door). A claim with no
+   * agent answers true and reads nothing. Never stamps `last used` (P24:
+   * it asks; it does not write).
+   */
+  @CallSecurity(AccessTokenApiCallers)
+  public async continues(claim: ContinuationClaim): Promise<boolean> {
+    const mark = claim.agent;
+    if (mark === null) return true;
+    try {
+      await this.admitById(mark.id, null, { stamp: false, stopping: true });
+      return true;
+    } catch (err) {
+      if (!(err instanceof Refusal)) throw err;
+      const told = err.reason === 'token-stopped-revoked' || err.reason === 'token-stopped-expired';
+      // ⭐ Told once per piece of work (the mark one admission made): a `do`
+      // script waiting on its own engagement stops at two steps, one line.
+      const body = claim.actor.actor;
+      if (told && body instanceof Stuff && !this.toldStop.has(mark)) {
+        this.toldStop.add(mark);
+        const worded = await CommandApi.wordReason(err.reason, err.facts);
+        if (worded !== null) MessageApi.scene(body).topic(worded.topic).toSelf(worded.line).send();
+      }
+      return false;
+    }
+  }
+
   /** See {@link AccessTokenApi.listing}. */
   @CallSecurity(AccessTokenApiCallers)
   public async listing(): Promise<string[]> {
@@ -232,14 +290,27 @@ export class AccessTokenLogic extends ApiLogic {
    * afresh every time, so a revocation or an expiry since the last call
    * is seen at once.
    */
-  private async admitById(id: string, need: TokenScope | null): Promise<AccessToken> {
-    const token = tokenOf(await DocumentApi.accessTokenAt(id));
-    if (token === null) throw new Refusal('token-unknown', {});
-    if (token.isRevoked()) throw new Refusal('token-revoked', { name: token.getName() });
+  private async admitById(
+    id: string,
+    need: TokenScope | null,
+    opts: { stamp: boolean; stopping?: boolean } = { stamp: true },
+  ): Promise<AccessToken> {
+    const read = tokenOf(await DocumentApi.accessTokenAt(id));
+    if (read === null) throw new Refusal('token-unknown', {});
     const now = Date.now();
-    if (token.isExpired(now)) {
-      throw new Refusal('token-expired', { name: token.getName(), date: token.expiryDate() });
+    // At the door the refusal (`token-revoked`, `token-expired`); for work
+    // the token began, the `Stopped:` row (cms D9).
+    const ended = opts.stopping === true ? read.stopRefusal(now) : read.refusal(null, null, now);
+    if (ended !== null) {
+      if (read.isRevoked()) this.live.get(id)?.markRevoked(now);
+      this.live.delete(id);
+      throw ended;
     }
+    // ⭐ One live value per id (cms D9): a token is never re-scoped, so the
+    // value first admitted answers for every later admission — and every
+    // mark made from it sees a revocation.
+    const token = this.live.get(id) ?? read;
+    this.live.set(id, token);
     // ⭐ Fail closed (D3): the account is gone, or the character is no longer
     // one of its characters — the game no longer knows whom it would admit.
     const user = await User.findById<User>(token.getUserId());
@@ -247,7 +318,7 @@ export class AccessTokenLogic extends ApiLogic {
     const barred = await ModerationApi.entryRefusal(`account:${token.getUserId()}`, token.getPlayerId());
     if (barred !== null) throw barred;
     if (need !== null && !token.allows(need)) throw new Refusal(TOKEN_SCOPE_REFUSALS[need], {});
-    await this.stampUse(token, now);
+    if (opts.stamp) await this.stampUse(read, now);
     return token;
   }
 

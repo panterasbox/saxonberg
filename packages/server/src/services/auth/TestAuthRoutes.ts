@@ -57,8 +57,6 @@ import { Refusal } from '../../mud/lib/errors';
 import type { VoteSecrecy } from '../../mud/lib/vote/Vote';
 import { FrontRoutes } from '../../backend/FrontRoutes';
 
-const TEST_AUTH_TOKEN = process.env.TEST_AUTH_TOKEN;
-
 /** The bench hour's opening (data-capacity D9): the token, and when it closes. */
 export interface BenchWindow {
   token: string;
@@ -78,6 +76,17 @@ const BENCH_REFUSED = [
 
 export class TestAuthRoutes {
   /**
+   * Whether a configured `TEST_AUTH_TOKEN` refuses what the request
+   * presented. Read at the REQUEST, not captured at module load, so the
+   * token a process runs with is the one it checks (and a unit test sets it
+   * with `vi.stubEnv` instead of re-importing the module graph — #351).
+   */
+  private static tokenRefuses(presented: unknown): boolean {
+    const token = process.env.TEST_AUTH_TOKEN;
+    return Boolean(token) && presented !== token;
+  }
+
+  /**
    * Mount the test-login route. Call only from the `AUTH_MODE === 'test'`
    * branch in `Server`.
    *
@@ -86,7 +95,7 @@ export class TestAuthRoutes {
    */
   public static setup(app: Express, application: Application): void {
     app.post('/auth/test-login', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -356,7 +365,7 @@ export class TestAuthRoutes {
     // that the client resumes from its own tab storage. A navigation sends
     // no header, so a configured token rides the query.
     app.get('/auth/test-return', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.query.token !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.query.token)) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -394,7 +403,7 @@ export class TestAuthRoutes {
     // while `WorldClockApi.advance` refuses independently on
     // `@TestOnly` — three questions, three gates.
     app.post('/auth/test-clock', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -443,7 +452,7 @@ export class TestAuthRoutes {
     // mount gate and token check as its siblings; every other key is the
     // real route's to judge.
     app.get('/auth/test-front', async (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -462,7 +471,7 @@ export class TestAuthRoutes {
     // `TestHooks.stageTwitch`. The running relay talks to a fake Twitch
     // over `TwitchClient`'s injected transport; this drives Twitch's side.
     app.post('/auth/test-twitch', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -483,7 +492,7 @@ export class TestAuthRoutes {
     // — see `TestHooks.stageSupport`. The running readers talk to fakes over
     // their clients' injected transports; this drives the platforms' side.
     app.post('/auth/test-platform', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -504,7 +513,7 @@ export class TestAuthRoutes {
     // `scope` is a place's or a Locality's template path; the pin lands
     // on the covering Locality (TestHarnessApi.pinWeather).
     app.post('/auth/test-weather', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -540,7 +549,7 @@ export class TestAuthRoutes {
     // settling?: true}` —
     // put lying where and as the drive needs her, never sailed there.
     app.post('/auth/test-ship', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -583,17 +592,37 @@ export class TestAuthRoutes {
     // checkpoints) — a route for the clock's reason: a parcel-bound `eval`
     // may not read the biome the body's reconcile reads.
     app.post('/auth/test-nourish', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
-      const handle = (req.body as { handle?: unknown } | undefined)?.handle;
+      const asked = req.body as { handle?: unknown; floor?: unknown } | undefined;
+      const handle = asked?.handle;
       if (typeof handle !== 'string' || handle === '') {
         res.status(400).json({ error: 'handle must be a string' });
         return;
       }
+      // ⭐ `floor` (a percent): the soak harness's keep-alive (#296) — only a
+      // reserve under it is topped up, and the answer says if the body lives.
+      // A floor is one percent for every reserve, or one per reserve
+      // (`{ hydration: 81 }`) — what would not last the jump ahead.
+      const floor = asked?.floor;
+      const pct = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v <= 100;
+      const perReserve =
+        floor !== null &&
+        typeof floor === 'object' &&
+        Object.entries(floor).every(([k, v]) => ['satiation', 'hydration', 'vitamin-c'].includes(k) && pct(v));
+      if (floor !== undefined && !pct(floor) && !perReserve) {
+        res.status(400).json({ error: 'floor must be a percent, 0–100, or {satiation|hydration|vitamin-c: percent}' });
+        return;
+      }
       try {
-        res.json(TestHooks.nourishCharacter(handle));
+        res.json(
+          TestHooks.nourishCharacter(
+            handle,
+            floor === undefined ? {} : { floorPct: floor as number | Partial<Record<'satiation' | 'hydration' | 'vitamin-c', number>> },
+          ),
+        );
       } catch (err) {
         console.error('TestAuthRoutes: test-nourish failed:', err);
         res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
@@ -603,7 +632,7 @@ export class TestAuthRoutes {
     // ⭐ A body tired to a level (organism-sleep D19): the sleep stock set,
     // brought current, a beat asked — every staged sleep step is `short`.
     app.post('/auth/test-tire', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -625,7 +654,7 @@ export class TestAuthRoutes {
     // low, an outfall loaded). A parcel-bound `eval` may not reach a
     // realm-level Idea, which is right; this is the harness's door.
     app.post('/auth/test-stage', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -653,7 +682,7 @@ export class TestAuthRoutes {
     // caches (bodies, the group cache, balances, the roster) would re-write
     // a delete made underneath them.
     app.post('/auth/test-purge', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -667,7 +696,7 @@ export class TestAuthRoutes {
 
     // ⭐ The Capital House count's staged twin (capital-faucet W5).
     app.post('/auth/test-capital-count', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -687,7 +716,7 @@ export class TestAuthRoutes {
     // ⭐ Force the nightly reset now (capital-faucet W5): the staged twin of
     // the night — what the kept collections survive.
     app.post('/auth/test-force-reset', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -702,7 +731,7 @@ export class TestAuthRoutes {
     // ⭐ Stage an outage (failure-model D8): the next N record reads or
     // writes fail as a lost connection would.
     app.post('/auth/test-datastore-fail', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -721,7 +750,7 @@ export class TestAuthRoutes {
 
     // ⭐ Refuse a character's saves, and save a batch (persistence-model D10).
     app.post('/auth/test-save-fail', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -738,7 +767,7 @@ export class TestAuthRoutes {
         });
     });
     app.post('/auth/test-save', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -758,7 +787,7 @@ export class TestAuthRoutes {
     // ⭐ Force a bad row past its validator (failure-model D6) — what the
     // drive needs to see a content error reach the player and its keeper.
     app.post('/auth/test-force-document', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -778,7 +807,7 @@ export class TestAuthRoutes {
     // ⭐ A holder-snapshot record written as given (money-sweep D9): a
     // doubled record or an unreadable one, for the boot audit to meet.
     app.post('/auth/test-force-snapshot', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -799,7 +828,7 @@ export class TestAuthRoutes {
     // coin in hand (a walk's real cash, where `reserve override` is only
     // ledger money the till rightly refuses to pay out).
     app.post('/auth/test-arrive', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -821,7 +850,7 @@ export class TestAuthRoutes {
     // ballot rows read back exactly as stored — the drive's staging of
     // `VoteApi.askForTest` / `storedBallotsForTest`, which eval never binds.
     app.post('/auth/test-vote', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -847,7 +876,7 @@ export class TestAuthRoutes {
     // `TestHooks.stageStanding` refuses independently on `AUTH_MODE`, and
     // `StandingApi.stageStandingForTest` on `@TestOnly`.
     app.post('/auth/test-standing', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -876,7 +905,7 @@ export class TestAuthRoutes {
     // check as its siblings; `TestHooks.stageShares` refuses independently
     // on `AUTH_MODE`, and `ProvenanceApi.stageSharesForTest` on `@TestOnly`.
     app.post('/auth/test-shares', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -902,7 +931,7 @@ export class TestAuthRoutes {
     });
 
     app.post('/auth/test-ballots', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }
@@ -922,7 +951,7 @@ export class TestAuthRoutes {
     // ⭐ A test character handed a thing (a drive's setup: a winter coat to
     // wear, an ore to smelt) — by name, not dropped from the founder's hands.
     app.post('/auth/test-hand', (req: Request, res: Response) => {
-      if (TEST_AUTH_TOKEN && req.get('x-test-auth') !== TEST_AUTH_TOKEN) {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
         res.status(403).json({ error: 'forbidden' });
         return;
       }

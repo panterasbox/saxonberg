@@ -90,7 +90,15 @@ export type ToiletUse = 'flushed' | 'kept' | 'full';
 /** Why a flush did not happen — the bowl keeps it. */
 export type FlushFailure = 'broken' | 'no-drain' | 'no-water';
 
-const ToiletBase = SoilableMixin(AssembledMixin(DurableMixin(SuppliedMixin(BulkableMixin(Thing)))));
+const ToiletBase = SuppliedMixin(
+  SoilableMixin(
+    AssembledMixin(
+      DurableMixin(
+        BulkableMixin(Thing),
+      ),
+    ),
+  ),
+);
 
 export default class Toilet extends ToiletBase {
   static fieldMeta: FieldMeta = {

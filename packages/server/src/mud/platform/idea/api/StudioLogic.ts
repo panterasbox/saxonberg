@@ -28,6 +28,8 @@ import { Mixins } from '../../../lib/mixin';
 import type { FieldMeta } from '../../../lib/mixin';
 import { StudioError, type ProtocolAnswerers } from '../../../api/studio';
 import { SecurityError } from '../../../lib/security/errors';
+import { Refusal } from '../../../lib/errors';
+import { ContentVersion } from '../../../lib/persistence/ContentVersion';
 import { Blueprint } from '../../../lib/studio/Blueprint';
 import { Idea } from '../../../lib/stuff/Idea';
 import Thing from '../../../lib/stuff/Thing';
@@ -1061,8 +1063,14 @@ export class StudioLogic extends ApiLogic {
     }
 
     try {
-      await TemplateApi.saveTemplate(path, { class: classPath, data: input.data ?? {} });
+      // ⭐ CREATE-only, so it names the version of nothing stored (cms D7):
+      // a create that lost a race to another door is refused inside the
+      // row's write section, never landed over the winner.
+      await TemplateApi.saveTemplate(path, { class: classPath, data: input.data ?? {} }, ContentVersion.ABSENT);
     } catch (err) {
+      if (err instanceof Refusal && err.reason === 'stale-version') {
+        return { disposition: 'denied', message: `a template already exists at ${path}` };
+      }
       // The code-field gate (a non-wizard setting `class`) throws a
       // `TemplateError` at the `saveTemplate` chokepoint — a content-authoring
       // refusal, surfaced as a graceful `denied` (the wizard-lockdown stays

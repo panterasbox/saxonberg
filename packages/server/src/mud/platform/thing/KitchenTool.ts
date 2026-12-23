@@ -37,7 +37,7 @@ const GREASE_PER_USE = 0.15;
 // greasy knife, a board scrubbed in hot soapy water. `Tool` itself stays
 // unsoilable: a sledge is soilable for nobody.
 // ⭐ Held in the flame it is sterilized — `HeatedMixin` (controller-liquidity W7c).
-const KitchenToolBase = HeatedMixin(SoilableMixin(ContaminableMixin(Tool)));
+const KitchenToolBase = SoilableMixin(HeatedMixin(ContaminableMixin(Tool)));
 
 export default class KitchenTool extends KitchenToolBase {
   /**

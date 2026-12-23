@@ -86,6 +86,10 @@ import {
 // reads it), `shows: ['prose']` — a board is prose, and this terminal's
 // prose is COMPUTED rather than driven (`readScreen` below). See
 // docs/subsystems/display.md.
+// mixin-order: diverges -- a subclass cannot reorder its base: Holder already
+// composes Container, so this stack's Slotted outside Container
+// (captureSlice, cleanupOnDestruct) stands until the base takes the mixin
+// itself.
 const TpaTerminalBase = DisplayMixin(
   PersistableMixin(
     SingletonMixin(

@@ -227,8 +227,13 @@ export interface Exitable {
    * `refusal`, and the crossing (async) words it — `beforeTraverse`'s shape.
    */
   canEnter?(mover: Stuff & Mobile & Containable, via: Exit): EntryVeto;
-  /** Optional pre-traversal veto: "may this mover EXIT via via?" */
-  canExit?(mover: Stuff & Mobile & Containable, via: Exit): VetoResult;
+  /**
+   * The place's say on a body LEAVING OF ITS OWN ACCORD by `via` — asked by
+   * the act (`LocomotionApi.go`), never by a bare crossing: a body the
+   * water carries or a fight throws out is moved, not leaving (#375).
+   * Default: yes. The water's is *swim for it*.
+   */
+  canExit(mover: Stuff & Mobile & Containable, via: Exit): VetoResult;
   /** Fired after the mover entered through `via`. */
   onEntered?(mover: Stuff & Mobile & Containable, via: Exit): void;
   /** Fired after the mover exited through `via`. */
@@ -391,6 +396,7 @@ export interface ExitInstruction {
   conditional?: boolean;
 }
 
+// mixin-order: outside AdornableMixin -- onDestruct: this layer wraps the inner one's
 export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>(Base: TBase) {
   return class ExitableMixin extends Base {
     static _mixinName = 'ExitableMixin';
@@ -477,6 +483,16 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
         throw new TypeError(`Exitable.messageIn must be a string, got ${JSON.stringify(value)}`);
       }
       this.messageIn = value ?? null;
+    }
+
+    /**
+     * @hook See {@link Exitable.canExit}. Override and chain the inner
+     *   layer's first. Default: a body may leave.
+     */
+    public canExit(mover: Stuff & Mobile & Containable, via: Exit): VetoResult {
+      void mover;
+      void via;
+      return { ok: true };
     }
 
     /**

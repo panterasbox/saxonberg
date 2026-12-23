@@ -40,7 +40,7 @@ import type Exit from '../../lib/boundary/Exit';
 import type { TraversalGuard } from '../../lib/boundary/Exit';
 import type { Stuff } from '../../lib/stuff/Stuff';
 
-const BeastBase = BehavedMixin(EquanimityMixin(Actor));
+const BeastBase = EquanimityMixin(BehavedMixin(Actor));
 
 export class Beast extends BeastBase {
   /**
@@ -51,12 +51,8 @@ export class Beast extends BeastBase {
    * `beforeTraverse` first.
    */
   public beforeTraverse(via: Exit): TraversalGuard {
-    const inner = (BeastBase.prototype as { beforeTraverse?: (v: Exit) => TraversalGuard })
-      .beforeTraverse;
-    if (typeof inner === 'function') {
-      const said = inner.call(this, via);
-      if (!said.ok) return said;
-    }
+    const said = super.beforeTraverse(via);
+    if (!said.ok) return said;
     let dest: Stuff | null = null;
     try {
       dest = via.getDestination();

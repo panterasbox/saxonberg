@@ -108,7 +108,7 @@ export interface BerthBookRecord {
   hails: HailRecord[];
 }
 
-export default class HarborBook extends MarkedMixin(PayableMixin(Good)) {
+export default class HarborBook extends PayableMixin(MarkedMixin(Good)) {
   public override fixedInPlace = true;
 
   /** ⭐ The harbormaster's call is made at the book. */

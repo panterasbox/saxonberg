@@ -88,9 +88,12 @@ Concrete rooms layer Visible, Exitable, and a coordinate mixin on top:
 
       PersistableMixin( … Locale)
 
-  with `Persistable` **outermost** (its `cleanupOnDestruct` must fire
+  with `Persistable` **outside `Container` and `Staged`** — declared
+  pairs, held by `lint:mixin-order` (its `cleanupOnDestruct` must fire
   before the inner `Container` evacuates, and its `applyProps`/`applyCast`
-  wrap `Staged`), and over `Locale` rather than the
+  wrap `Staged`); it is not "outermost": since the cms build no mixin has a
+  fixed position, only declared pairs fix an order
+  ([mixins.md](./mixins.md)) — and over `Locale` rather than the
   permissive base — ⚠⚠ **a durable room over the permissive base would
   silently share ONE `holder_snapshots` scope across every mint.**
   `StuffApi.singleton` is the establishing context (restore-or-seed, the
@@ -98,10 +101,10 @@ Concrete rooms layer Visible, Exitable, and a coordinate mixin on top:
 
   The shipped example is forestry's `Wood`
   ([forestry.md](./forestry.md)), which is this shape with two mixins
-  inside the outermost `Persistable`. ⚠ A one-line
+  composed beside `Persistable` in its own stack. ⚠ A one-line
   `PersistentLocale` class existed for this cell of the
   taxonomy and **no row ever named it** — the one real consumer could not
-  extend it anyway, because it needed mixins inside the outermost layer.
+  extend it anyway, because it needed mixins in its own stack.
   It was retired by the base-class narrowing build; the RULE is what was
   load-bearing, and it is written here now instead of being inferred from
   a class nobody instanced. The keyed multi-instance interior unit

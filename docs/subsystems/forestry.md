@@ -71,7 +71,7 @@ PersistableMixin(StandMixin(SoilMixin(ReservedMixin(Locale))))
   exit — the singleton cell. [location.md](./location.md) states the rule
   for the durable version (*a durable room over the permissive base would
   silently share ONE `holder_snapshots` scope across every mint*); the
-  Wood is that shape with two mixins inside the outermost `Persistable`.
+  Wood is that shape with two mixins composed beside `Persistable`.
   ⭐ **The Wood is the shipped example of it** — there was a
   `PersistentLocale` class stating the same rule and no row
   ever named it (the Wood could not `extend` it, for exactly the reason

@@ -217,7 +217,9 @@ export function CardArea({
       ? 16
       : parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const gapPx = tokens.width.gap * rootPx;
-  const packing = packCards(shownOrder, heights, width, CARD_MIN_REM * rootPx, gapPx);
+  // ⭐ A card its catalogue row widens (the CMS: two columns) spans them.
+  const spans = new Map(cards.flatMap((c) => (c.span ? [[c.instanceId, c.span] as const] : [])));
+  const packing = packCards(shownOrder, heights, width, CARD_MIN_REM * rootPx, gapPx, undefined, spans);
 
   const endDrag = (): void => {
     setDragging(null);

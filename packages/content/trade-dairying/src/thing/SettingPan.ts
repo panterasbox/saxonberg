@@ -25,6 +25,11 @@ import { MoistureMixin } from '@saxonberg/server/mud/lib/material/Moisture';
 // ⭐ (ceramics W4) A setting pan is a potter's piece too: thrown green and
 // fired, so it composes green ware over its own water (the plan read it as
 // already Moist; it was not).
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Bulkable, Fractionating, Moisture, Greenware, Thermal
+// rather than Bulkable, Thermal, Fractionating, Moisture, Greenware. The tree
+// has no one order for those lines yet; choosing one is the owner's.
 const SettingPanBase = GreenwareMixin(MoistureMixin(FractionatingMixin(
   ContaminableMixin(CraftedMixin(ThermalMixin(BulkableMixin(Good)))),
 )));

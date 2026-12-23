@@ -1,0 +1,8 @@
+# A write that named the version it read, when the thing has changed since
+# (cms D6) — asked inside each store's write funnel, so every door says it:
+# the CMS, the MCP, `edit`, the Studio, a document save. The MCP says it as
+# it comes (it carries its own "Not saved: ").
+facts:
+  version: text
+says: "Not saved: changed since you read it (now version {{ version }}). Read it again."
+topic: shell.error

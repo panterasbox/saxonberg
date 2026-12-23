@@ -256,6 +256,7 @@ export interface Elimination {
   loseControl(): void;
 }
 
+// mixin-order: outside MetabolicMixin -- integrateSlice, absorbDigestion, basalDrain, routeIntake, onMetabolismReconciled, vomit: this layer wraps the inner one's
 export function EliminationMixin<TBase extends NestingConstructor<EliminationHost>>(Base: TBase) {
   return class EliminationMixin extends Base implements Elimination {
     static _mixinName = 'EliminationMixin';

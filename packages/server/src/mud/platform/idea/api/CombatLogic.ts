@@ -4,8 +4,6 @@
 import type { Carrying, ReadyRefusal } from '../../../lib/slot/Carrying';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
-import { LocomotionApi } from '../../../api/locomotion';
-import { Move } from '../../../lib/locomotion/Move';
 import { ApiLogic } from "../../../lib/stuff/ApiLogic";
 import { CallSecurity, Unshadowable } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
@@ -25,10 +23,8 @@ import { StuffApi } from "../../../api/stuff";
 import { AppApi } from "../../../api/app";
 import { PartyApi } from "../../../api/party";
 import { PerceptionApi } from "../../../api/perception";
-import { ContainmentApi } from "../../../api/containment";
 import { Postures } from "../../../lib/slot/Postured";
 import type { Container } from "../../../lib/spatial/Container";
-import type { Containable } from "../../../lib/spatial/Containable";
 import { ShellApi } from "../../../api/shell";
 import { AppSettingKeys } from "../../../lib/config/AppSettings";
 import { AccountabilityApi } from "../../../api/accountability";
@@ -3795,9 +3791,10 @@ function offerBreakImpl(
  * `fight rush <direction>` — the bum's rush: a control winner throws a
  * **grappled** foe out through an exit. A general combat outcome, not a
  * Dave feature — any control winner, any exit. The loser leaves the
- * session (dissolving it if a side empties) and is relocated
- * teleport-style (`ContainmentApi.move`, not `traverse` — the loser isn't
- * *acting*; the containment witnesses still fire) and lands sprawled
+ * session (dissolving it if a side empties) and is carried through the
+ * way (the bare `traverse`, no act — the loser isn't *acting*: no gate
+ * cascade, no flee, no exertion; the exit's own say still holds, and a
+ * way that refuses the body refuses the throw) and lands sprawled
  * (`Postures.Lie`). Rushing spends the actor's beat.
  */
 async function bumRushImpl(
@@ -3823,28 +3820,22 @@ async function bumRushImpl(
   const exit =
     room && MixinApi.isExitable(room) ? room.getExit(direction) : undefined;
   if (!exit) return { ok: false, reason: "no-exit" };
-  let dest: Stuff & Container;
   try {
-    dest = await exit.resolveDestination();
+    await exit.resolveDestination();
   } catch {
     return { ok: false, reason: "no-exit" };
   }
-  if (!MixinApi.isContainable(target)) {
+  // A body is thrown by its own mixin — the bare crossing, no act of its own
+  // (#375) — never a raw move (#301).
+  if (!MixinApi.isMobile(target) || !MixinApi.isContainable(target)) {
     return { ok: false, reason: "no-exit" };
   }
-
-  const actorState = session.getState(actor);
-  if (actorState) actorState.queuedGambit = null; // the rush spends the beat
 
   // ⭐ The rush is the CAUSE and words its own move (W9): the room left reads
   // the throw, the room entered the sprawl; the thrown body reads the throw
   // (the look cannot show who threw it), then the new room's look.
   // The rusher is named as each viewer knows them (`{{ by }}`, `Mml.actor`).
-  const move = new Move({
-    mover: target,
-    from: target.getContainer(),
-    to: dest,
-    way: exit,
+  const thrown = await target.traverse(exit, undefined, {
     by: actor,
     cause: {
       out: '{{ by }} hurls {{ mover }} out through the {{ direction }} exit.',
@@ -3852,14 +3843,14 @@ async function bumRushImpl(
       self: Mml.compose`${Mml.actor(actor)} hurls you out through the ${direction} exit.`,
     },
   });
-  LocomotionApi.announceDeparture(move);
+  // A way that will not take the body (shut, locked, too tight) is no way
+  // to throw them: the hold stands and the beat is not spent.
+  if (!thrown.ok) return { ok: false, reason: "no-exit" };
+
+  const actorState = session.getState(actor);
+  if (actorState) actorState.queuedGambit = null; // the rush spends the beat
   session.removeParticipant(target); // leaves the fight (dissolves if empty)
-  ContainmentApi.move(target as Stuff & Containable, dest as Stuff & Container);
   if (MixinApi.isPosed(target)) target.setPosture(Postures.Lie);
-  LocomotionApi.announceArrival(move);
-  if (MixinApi.isMobile(target)) {
-    void target.autoLookOnArrival().catch((err: unknown) => console.warn('CombatLogic: the look after a bum-rush failed:', err));
-  }
   return { ok: true };
 }
 
@@ -3990,6 +3981,18 @@ function checkVitalsResolution(session: CombatSession): void {
       }
       // The attrition down (DECISION F) — same witness as the contest loss.
       dispatchDowned(session, killer ? session.getState(killer) : null, s);
+      // ⭐ A beast downed by its wounds under lethal terms is culled, as a
+      // poise loss is (`handleDown`) — however it went down (#347).
+      if (
+        killer &&
+        termsFor(session, killer, s.combatant).isLethalAuthorized() &&
+        !isPersonBody(s.combatant)
+      ) {
+        killImpl(s.combatant, "slain", buildDeathRow(session, killer, s.combatant));
+        endWith(session, "death", s.combatant, killer);
+        runResolutionConsumers(session, killer, s.combatant, true, false);
+        return;
+      }
       endWith(session, "incapacitation", s.combatant, killer ?? undefined);
       // The two-stage death follows **incapacitation**, however it was
       // reached: under lethal terms a downed sentient can still be

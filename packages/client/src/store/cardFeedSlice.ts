@@ -146,12 +146,44 @@ export interface CardState {
   segments?: LookSegment[];
   /** Width class; absent reads as `unit` (client-surface D5). */
   size?: WidthClass;
+  /** Columns of the card area it spans while it flows; absent = one (the CMS: two). */
+  span?: number;
   /** Set when the player placed it — units, never pixels. */
   placed?: CardPlacement;
   /** In the tray. */
   minimized?: boolean;
   /** A role it fills — the `here` room card, the primary terminal. */
   role?: CardRole;
+  /**
+   * ⭐ The reading card's back history (cms D16): each entry is what a
+   * touch REPLACED — the command that showed it and its title — newest
+   * last. It lives as long as the card; **‹ Back** pops one and re-sends
+   * its command, so a page deleted or hidden since is told honestly.
+   */
+  history?: ReadingEntry[];
+  /**
+   * The command a **‹ Back** just re-sent: the touch that answers it is a
+   * return and pushes nothing. Cleared by the next touch either way.
+   */
+  returning?: string;
+}
+
+/** One step of the reading card's back history (cms D16). */
+export interface ReadingEntry {
+  /** What re-shows it — `wiki <handle>` or `help <id>`. */
+  command: string;
+  title?: string;
+}
+
+/**
+ * ⭐ The command that shows a reading-card payload again, or null for
+ * every other payload: a wiki page by its handle, a reference entry by
+ * its id (cms D16). Re-sending it re-runs the read's own gate.
+ */
+export function readingCommand(payload: CardPayload | undefined): string | null {
+  if (payload?.kind === "wikiPage") return `wiki ${payload.page.handle}`;
+  if (payload?.kind === "helpTopic") return `help ${payload.topic.id}`;
+  return null;
 }
 
 /**
@@ -316,6 +348,12 @@ export interface CardFeedSlice {
       >
     >,
   ) => void;
+  /**
+   * ⭐ **‹ Back** on the reading card (cms D16): pop the last entry, mark
+   * the card as returning to it, and answer the command to re-send — or
+   * null when there is no history.
+   */
+  backCard: (instanceId: string) => string | null;
   /** A subscription delta landed for a live card. */
   setCardRecords: (instanceId: string, records: CardRecord[]) => void;
   /** ⭐ A payload card's source pushed a new body (the which build). */
@@ -354,6 +392,27 @@ export interface CardFeedSlice {
   pinnedCardCount: () => number;
   /** Forget everything (disconnect / character switch). */
   clearCards: () => void;
+}
+
+/**
+ * ⭐ What a touch does to the reading card's back history (cms D16): a
+ * payload that shows something else pushes what it replaced — unless the
+ * touch answers a **‹ Back**, which is a return and pushes nothing. A
+ * touch that re-shows the same thing changes nothing.
+ */
+function readingStep(
+  card: CardState,
+  payload: CardPayload | undefined,
+): Pick<CardState, "history" | "returning"> {
+  const next = readingCommand(payload);
+  if (next === null) return {};
+  const was = readingCommand(card.payload);
+  const returning = card.returning;
+  if (was === null || was === next || returning === next) {
+    return { history: card.history ?? [], returning: undefined };
+  }
+  const entry: ReadingEntry = card.title === undefined ? { command: was } : { command: was, title: card.title };
+  return { history: [...(card.history ?? []), entry], returning: undefined };
 }
 
 /**
@@ -426,6 +485,7 @@ export const createCardFeedSlice = (
           [instanceId]: {
             ...card,
             ...patch,
+            ...readingStep(card, patch.payload),
             /*
              * ⚠ Position is ARRIVAL and never moves. The feed reads
              * oldest → newest like the transcript, so re-dating a
@@ -439,6 +499,23 @@ export const createCardFeedSlice = (
         },
       };
     }),
+
+  backCard: (instanceId) => {
+    const card = get().cards[instanceId];
+    const entry = card?.history?.[card.history.length - 1];
+    if (!card || !entry) return null;
+    set((s) => ({
+      cards: {
+        ...s.cards,
+        [instanceId]: {
+          ...card,
+          history: card.history!.slice(0, -1),
+          returning: entry.command,
+        },
+      },
+    }));
+    return entry.command;
+  },
 
   setCardPayload: (instanceId, payload) =>
     set((s) => {

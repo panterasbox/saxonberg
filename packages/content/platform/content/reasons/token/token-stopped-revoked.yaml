@@ -1,0 +1,7 @@
+# Told to the character when work a token started (a scheduled step, a
+# waiting `do` script, an engagement's finish) reaches its next step and
+# the token has been revoked since (cms D9). The work stops there.
+facts:
+  name: text
+says: 'Stopped: the token "{{ name }}" is revoked.'
+topic: shell.error

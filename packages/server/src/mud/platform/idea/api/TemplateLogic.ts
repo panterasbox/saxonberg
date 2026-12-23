@@ -28,12 +28,26 @@ import type { Stuff } from '../../../lib/stuff/Stuff';
 import TemplateApplier from '../TemplateApplier';
 import { GrammarApi } from '../../../api/grammar';
 import type { NounPhrase } from '../../../lib/description/NounPhrase';
+import { SerialQueue } from '../../../lib/SerialQueue';
+import { ContentVersion } from '../../../lib/persistence/ContentVersion';
 
 /** The content tree's folder row: what `mkdir` makes. */
 const FOLDER_CLASS = '/platform/idea/zone/FolderZone';
 
 const TemplateApiCallers = SecurityPolicies.FromModule('/api/template#TemplateApi'
 );
+
+/**
+ * ⭐ The content tree's write sections, one per row path (cms D6): a save
+ * reads the row, compares the version its writer named, and writes inside
+ * one section, so two writers naming one version cannot both land —
+ * whichever door each came through. Module scope, so a re-found logic
+ * singleton keeps it (#340), and a file holding it reads as restart to a
+ * live apply. ⚠ Never entered from inside a section of the same path
+ * (`SerialQueue`'s rule): `move` holds both ends, in sorted order, and
+ * calls the section's body directly.
+ */
+const rowWrites = new SerialQueue();
 
 /**
  * TemplateLogic — the hot-reloadable logic singleton behind
@@ -58,31 +72,59 @@ const TemplateApiCallers = SecurityPolicies.FromModule('/api/template#TemplateAp
  */
 @Unshadowable
 export class TemplateLogic extends ApiLogic {
+  /** See {@link TemplateApi.settleWrites}. */
+  @CallSecurity(TemplateApiCallers)
+  public settleWrites(): Promise<void> {
+    return rowWrites.allSettled();
+  }
+
   /** See {@link TemplateApi.saveTemplate}. */
   @CallSecurity(TemplateApiCallers)
   public async saveTemplate(
     path: string,
     spec: TemplateSpec,
+    expected?: string,
   ): Promise<string> {
-    return this._save(path, spec);
+    return rowWrites.run(path, () => this._saveWithin(path, spec, expected)).then((w) => w.id);
   }
 
   /**
    * See {@link TemplateApi.writeTemplate}. ⭐ The title gate is the
    * write's own, on the acting principal (controller-liquidity D9): the in-world authoring verbs
-   * (`write`, `cp`, `mkdir`) reach the tree only through here.
+   * (`edit`, `cp`, `mkdir`) and the CMS reach the tree only through here.
    */
   @CallSecurity(TemplateApiCallers)
   public async writeTemplate(
     path: string,
     spec: TemplateSpec,
+    expected?: string,
   ): Promise<TemplateWrite> {
     await this._agentGate(path);
     if (!(await this._mayWrite(path))) {
       return { ok: false, reason: 'access-denied', path };
     }
-    await this._save(path, spec);
-    return { ok: true, paths: [path] };
+    const wrote = await rowWrites.run(path, () => this._saveWithin(path, spec, expected));
+    return { ok: true, paths: [path], version: wrote.version };
+  }
+
+  /** See {@link TemplateApi.mayWrite}. The write's own gate, asked without a write. */
+  @CallSecurity(TemplateApiCallers)
+  public async mayWrite(path: string): Promise<boolean> {
+    return this._mayWrite(path);
+  }
+
+  /** See {@link TemplateApi.row}. */
+  @CallSecurity(TemplateApiCallers)
+  public async row(path: string): Promise<Template | null> {
+    await this._readGate(path);
+    return Template.findByPath(path);
+  }
+
+  /** See {@link TemplateApi.rowsUnder}. */
+  @CallSecurity(TemplateApiCallers)
+  public async rowsUnder(path: string): Promise<Template[]> {
+    await this._readGate(path);
+    return Template.findDescendants(path);
   }
 
   /** See {@link TemplateApi.makeFolder}. */
@@ -95,7 +137,7 @@ export class TemplateLogic extends ApiLogic {
     if (!(await this._mayWrite(path))) {
       return { ok: false, reason: 'access-denied', path };
     }
-    await this._save(path, { class: FOLDER_CLASS, data });
+    await rowWrites.run(path, () => this._saveWithin(path, { class: FOLDER_CLASS, data }));
     return { ok: true, paths: [path] };
   }
 
@@ -105,6 +147,10 @@ export class TemplateLogic extends ApiLogic {
    * exists, and the source is not a parent (a folder with descendants or a
    * row others extend) — the delete that would refuse is asked FIRST, so a
    * refused move leaves no stray copy at the destination.
+   *
+   * ⭐ Both ends' write sections are held, entered in sorted order (cms
+   * D6), so `mv a b` and `mv b a` at once cannot deadlock, and no writer
+   * lands on either row between the read and the delete.
    */
   @CallSecurity(TemplateApiCallers)
   public async move(
@@ -119,24 +165,29 @@ export class TemplateLogic extends ApiLogic {
     if (!(await this._mayWrite(dst))) {
       return { ok: false, reason: 'access-denied', path: dst };
     }
-    const tpl = await Template.findByPath(src);
-    if (!tpl) return { ok: false, reason: 'no-template', path: src };
-    if ((await this._descendantsOf(src)).length > 0) {
-      return { ok: false, reason: 'has-descendants', path: src };
-    }
-    if ((await this._extendersOf(src)).length > 0) {
-      return { ok: false, reason: 'extended', path: src };
-    }
-    // ⭐ The RAW row travels, never the effective one: a moved child is a
-    // child, and flattening the chain would fork it away from its parent.
-    await this._save(dst, {
-      class: tpl.own.class,
-      extends: tpl.extends,
-      abstract: tpl.isAbstract(),
-      data: tpl.own.data ?? {},
-    });
-    await tpl.delete();
-    return { ok: true, paths: [dst] };
+    const [first, second] = [src, dst].sort() as [string, string];
+    const body = async (): Promise<TemplateWrite> => {
+      const tpl = await Template.findByPath(src);
+      if (!tpl) return { ok: false, reason: 'no-template', path: src };
+      if ((await this._descendantsOf(src)).length > 0) {
+        return { ok: false, reason: 'has-descendants', path: src };
+      }
+      if ((await this._extendersOf(src)).length > 0) {
+        return { ok: false, reason: 'extended', path: src };
+      }
+      // ⭐ The RAW row travels, never the effective one: a moved child is a
+      // child, and flattening the chain would fork it away from its parent.
+      await this._saveWithin(dst, {
+        class: tpl.own.class,
+        extends: tpl.extends,
+        abstract: tpl.isAbstract(),
+        data: tpl.own.data ?? {},
+      });
+      await tpl.delete();
+      return { ok: true, paths: [dst] };
+    };
+    if (first === second) return rowWrites.run(first, body);
+    return rowWrites.run(first, () => rowWrites.run(second, body));
   }
 
   /**
@@ -182,21 +233,41 @@ export class TemplateLogic extends ApiLogic {
   }
 
   /**
-   * May the acting principal write the row at `path`? Derived from the
-   * dispatched context, never passed — the document store's gate
-   * (`DocumentLogic`) — so it cannot be spoofed; a forced chain is
-   * unattributable and refused. A live Zone there asks for the
-   * zone-mutation role (`canMutateZone`); anything else the covering
-   * title (`canAtPath`). Untitled is nobody's.
+   * ⭐⭐ **The content tree's one write gate** (cms W1; #350). May the
+   * acting principal write the row at `path`? Derived from the dispatched
+   * context, never passed, so it cannot be spoofed; a forced chain is
+   * unattributable and refused. ⭐ A row is title over the ROW's path
+   * (`canAtPath`) — the parcel that covers it, the self-home rung, the
+   * venue-record carve-out — however many things it is: never one live
+   * instance's `can`, which resolves title at the instance's ZONE ROOT and
+   * so refused a sub-parcel holder their own row and admitted the zone
+   * root's holder to it (cms /finalize). The one exception is a row that IS
+   * a live Zone, which asks the zone-mutation role (`canMutateZone`).
+   * Untitled is nobody's. Found BY IDENTITY: a minted instance's row is not
+   * its record.
    */
   private async _mayWrite(path: string): Promise<boolean> {
     const giver = (ExecutionContextApi.getActingAuthor() as Stuff | null) ?? null;
     if (!giver) return false;
     // Lazy: the access layer reaches templates; a static import is a cycle risk.
     const { AccessApi } = await import('../../../api/access');
-    const live = StuffApi.findByTemplatePath<Stuff>(path) ?? null;
-    if (live instanceof Zone) return AccessApi.canMutateZone(giver, live);
+    const filed = StuffApi.findByIdentityPath<Stuff>(path);
+    const zone = filed.length === 1 ? filed[0] : undefined;
+    if (zone instanceof Zone) return AccessApi.canMutateZone(giver, zone);
     return AccessApi.canAtPath(giver, 'write-template', path);
+  }
+
+  /**
+   * ⭐ The content tree's READ gate for an access token (cms D8): through a
+   * token, a row is read only with `read` and inside the token's extent.
+   * Throws the token's refusal; a hand passes — a row is public to read
+   * by hand, as `Template.findByPath` always was.
+   */
+  private async _readGate(path: string): Promise<void> {
+    // Lazy: the access layer reaches templates; a static import is a cycle risk.
+    const { AccessApi } = await import('../../../api/access');
+    const refused = AccessApi.agentRefusal('read', path);
+    if (refused !== null) throw refused;
   }
 
   /**
@@ -212,10 +283,22 @@ export class TemplateLogic extends ApiLogic {
     if (refused !== null) throw refused;
   }
 
-  /** The save itself — shared by `saveTemplate` and the gated writers (no self-calls through the gate). */
-  private async _save(path: string, spec: TemplateSpec): Promise<string> {
+  /**
+   * The save itself, INSIDE `path`'s write section — shared by every
+   * writer (no self-calls through the gate). ⭐ The version the writer
+   * named is compared here, against the row as stored now (cms D6): a
+   * mismatch refuses `stale-version` before anything is written. Answers
+   * the saved row's id and its new version.
+   */
+  private async _saveWithin(
+    path: string,
+    spec: TemplateSpec,
+    expected?: string,
+  ): Promise<{ id: string; version: string }> {
     await this._agentGate(path);
     const existing = await Template.findByPath(path);
+    const stale = (existing ? existing.getVersion() : new ContentVersion(null)).staleFor(expected);
+    if (stale !== null) throw stale;
     const classPath = spec.class;
     const data = spec.data;
 
@@ -285,7 +368,7 @@ export class TemplateLogic extends ApiLogic {
     // client-controlled `data` blob. An unattributable context (programmatic
     // / system save, forced, non-avatar principal) records nothing.
     await ProvenanceApi.recordAuthoring({ path });
-    return tpl._id!;
+    return { id: tpl._id!, version: tpl.getVersion().toString() };
   }
 
   /** See {@link TemplateApi.distinctClasses}. */

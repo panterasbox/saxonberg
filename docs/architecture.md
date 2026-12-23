@@ -769,6 +769,18 @@ reason as `check-gate-strings`, and because `no-restricted-imports`
 cannot express "a relative import that escapes this subtree" without a
 resolver plugin. `--report` prints crossings grouped by module and file.
 
+⭐ **And at runtime** (cms D24): the rule itself — tiers, allowlists, the
+built-in / package classification — lives in
+`src/services/loader/import-rule.js`, and the loader hook's `resolve`
+reads it for every import a `mudlib` or `pack` file makes, judged by what
+the import resolves to. A refused import fails the importing module's
+load (a boot, a reload, a clone's class) with *"<file> may not import
+<specifier>: the game's own code reads the database, and reading around
+it breaks Access Act 6.1."*; `eval`'s code says the same with `eval` in
+the file's place. The lint and the guard share one table test. The three
+host reaches that are not imports — `process`, `globalThis`,
+`.constructor.constructor` — are `lint:host-escapes`.
+
 ### The tiers
 
 | Tier | Files | May import |
@@ -793,7 +805,7 @@ Two deliberate softenings:
   and confers no runtime capability. The rule is about capability, not
   vocabulary — `import type { BootstrapEntry }` from backend is fine.
 - **Both allowlists are enumerated, not open.** A new built-in or npm
-  dependency in the Api tier is a deliberate edit to the script. That is
+  dependency in the Api tier is a deliberate edit to `import-rule.js`. That is
   the tripwire that forces the conversation, the same discipline as the
   export-discipline registry. Driver-level packages (mongodb, express,
   ws, passport) are on no tier's list: they belong to `backend/`.
@@ -823,8 +835,9 @@ argument, a CMS field), and the pure path arithmetic `toMudPath` /
 
 ### No exceptions
 
-The registry in `check-mud-imports.ts` is **empty**, and the rule is
-enforced with no carve-outs at all. Getting there took one more pass than
+There is no exception registry (the last, empty one went with the
+runtime guard, which has no switch), and the rule is enforced with no
+carve-outs at all. Getting there took one more pass than
 expected, and the pattern that dissolved every hard case is the same one:
 
 > When a mudlib module holds a capability, the part that *needs* the
@@ -1476,6 +1489,7 @@ registry) lives in `lib/mixin.ts`.
 | `lib/husbandry/` | `BondedMixin` | ⭐ **an animal somebody could come to care about** (pets build): the bond as `regard/100 × handling` (never a new number; regard never decays, handling does — *difficult, not feral*), `wouldComply` / `wouldEat` / `offerRung` / `feelsSafeToEatAmong` as deterministic thresholds over measured state with closed outcomes, home + the trail (memory, not navigation), the ask (`askingOf`), and **the five verbs' affordance** as a static (`commandContributions.peers`). Narrows to `BeliefStore` and `Handling` as siblings rather than demanding them. See [pets.md](./subsystems/pets.md). |
 | `lib/husbandry/` | `FeederMixin` | a vessel an animal eats from — `feederKind` (`bowl` / `trough` / `hopper`), `offerings()`, `lastFilledBy`; the species' `feedingStyle` says which kinds it will use. Composed on `platform/thing/Feeder`. |
 | `lib/husbandry/` | `OfferEngagement` *(a `DurativeActivity`, not a mixin)* | the `approach` rung of an offer: the offerer's `hands` for `APPROACH_MS`; at completion the animal decides on the world as it is then. The `SearchActivity` shape. |
+| `lib/persistence/` | `ContentVersion` (value class) | ⭐ **the version of a stored thing** (cms W1): the first 12 hex of a sha256 over its sorted-key JSON preimage (a row's raw `class`/`extends`/`abstract`/`data`, a document's `{kind, data}`, a file's bytes) — `new ContentVersion({value}\|{bytes}\|null)`, `toString`, `staleFor`, `ABSENT` (`new`). Nothing stored; each store's write funnel compares it inside its per-path write section. Hashed through `PersistApi.fingerprint` (`lib/` imports no `crypto`). See [cms.md § Versions](./subsystems/cms.md). |
 | `lib/errors.ts` | `Refusal` · `Unavailable` · `ContentError` (classes, not mixins) | ⭐⭐ **the one thrown failure family** (failure-model, 2026-11): a `Refusal` is *the act was refused* — a reason code (its row's address) and facts — and words, notes and handles exactly like a returned `{ ok: false, reason, facts }`; `Unavailable` is *try again* (a `Refusal`, also recorded); `ContentError` is *a content row is wrong* (never catchable; the row's title holder is told). Anything else thrown is a bug. Every guarded root hands what it caught to `CommandApi.reportFailure`. See [response-envelope.md](./subsystems/response-envelope.md). |
 | `lib/command/` | `Reason` (value class) | **one reason an act can be refused** — a `reason` document (`<pack root>/reasons/<code>.yaml`: `facts` + a Liquid `says`) served by `ReasonCatalogue` (`/platform/idea/catalogue/ReasonCatalogue`, reached as `CommandApi.reasons()`); a bare code is the platform's, a path any pack's. Worded at emit; a script handles it by code (`try … on <reason>`). |
 | `lib/governance/` | `Law` (value class, + `LawParameter` · `AwardClause` · `ScheduleEntry` · `CountingMethod`) | **a `law` document read as provisions** — the parameters a law sets, its award clauses, its schedule entries (a trope pinned by digest), its counting methods, clause weights. Built by `LawCatalogue.parse` (`platform/idea/catalogue/LawCatalogue`), which reads the Compact's `/compact/law` for parameters, awards and the schedule, and resolves a body's counting method in that body's own laws root first. See [app-settings.md](./subsystems/app-settings.md) + [standing-ledger.md](./subsystems/standing-ledger.md). |
@@ -1578,6 +1592,13 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
 When a constraint is intentionally relaxed (e.g., `CommandGiverMixin`
 isn't bound to Container/Containable so loose objects can still expose
 commands), leave a comment explaining why.
+
+⭐ **One canonical order** (cms W8): every stack composes its mixins in the
+order `lint:mixin-order` derives from the bounds and the declared pairs
+(`// mixin-order: outside <BMixin> -- <reason>` on the outer factory), a
+stable tiebreak for the rest; a stack that needs another order says so
+beside itself (`// mixin-order: diverges -- <reason>`). See
+[mixins.md § One canonical order](./subsystems/mixins.md).
 
 #### ⚠⚠ `MixinConstructor<Stuff>`, and the pack-boundary trap
 

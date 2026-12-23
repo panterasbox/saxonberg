@@ -11,6 +11,10 @@ import { FusionMixin } from "../../../lib/material/Fusion";
 import { VolatilityMixin } from "../../../lib/material/Volatility";
 import { SolidityMixin } from "../../../lib/material/Solidity";
 
-export default class Lipid extends CombustionMixin(
-  FusionMixin(VolatilityMixin(SolidityMixin(Organic))),
+export default class Lipid extends VolatilityMixin(
+  SolidityMixin(
+    FusionMixin(
+      CombustionMixin(Organic),
+    ),
+  ),
 ) {}

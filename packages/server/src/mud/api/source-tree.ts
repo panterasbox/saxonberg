@@ -31,6 +31,8 @@ import { HotReloadApi } from './hot-reload';
 import { SourceTreeLogic } from '../platform/idea/api/SourceTreeLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 export { SourceTreeSandboxError } from '../lib/shell/SourceTreeSandboxError';
 
@@ -290,10 +292,16 @@ export class SourceTreeApi {
     return logic().isDir(absolutePath);
   }
 
+  /**
+   * A file's text. ⭐ Through an access token, refused without `read` or
+   * outside the token's extent (cms D8) — the extent read against the
+   * file's namespace path, as a write's is.
+   */
   public static async read(absolutePath: string): Promise<string> {
     return logic().read(absolutePath);
   }
 
+  /** A folder's entries — gated for an access token as {@link read} is. */
   public static async list(absolutePath: string): Promise<DirEntry[]> {
     return logic().list(absolutePath);
   }
@@ -324,11 +332,18 @@ export class SourceTreeApi {
     return logic().compilePattern(pattern, ignoreCase);
   }
 
+  /**
+   * Write a file's bytes. ⭐ `expected` is the version the writer READ
+   * (cms D6, D7): compared against the file inside its write section and
+   * refused `stale-version` when it moved; omitted, the write waits its
+   * turn and lands. Answers the file's new version.
+   */
   public static async write(
     absolutePath: string,
     content: string,
-  ): Promise<void> {
-    return logic().write(absolutePath, content);
+    expected?: string,
+  ): Promise<string> {
+    return logic().write(absolutePath, content, expected);
   }
 
   public static async mkdir(absolutePath: string): Promise<void> {
@@ -348,6 +363,18 @@ export class SourceTreeApi {
 
   public static async mv(src: string, dst: string): Promise<void> {
     return logic().mv(src, dst);
+  }
+
+  /**
+   * ⭐ Resolves once every file write queued at the moment of the call
+   * has landed (P32): the planned stop waits on it before the process
+   * ends, so a write in flight is kept rather than cut. Only a root may
+   * call it (`SystemRoot`, as `WorldClockApi.shutdown`: the stop runs
+   * under its own root).
+   */
+  @CallSecurity(SecurityPolicies.SystemRoot)
+  static settleWrites(): Promise<void> {
+    return logic().settleWrites();
   }
 }
 

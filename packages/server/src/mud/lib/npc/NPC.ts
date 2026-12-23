@@ -902,10 +902,16 @@ export class NPC extends NPCBase {
         return null;
       }
     };
+    const me = self.getIdentityPath();
     for (const e of this.getActiveEmployments()) {
       const house = StuffApi.findByTemplatePath(e.organizationPath);
       if (!house || !MixinApi.isBusiness(house)) continue;
       for (const path of house.getOperatingLocations()) add(standing(path));
+      // …and the stations of its seats: an owner whose roster puts him in
+      // the back office uses the office too (the docstring's D11, unbuilt).
+      for (const a of house.getRosterAssignments()) {
+        if (a.assignee === me && a.station) add(standing(a.station));
+      }
     }
     const home = this.getPresence().home();
     if (home) add(await StuffApi.singleton<Stuff>(home).catch(() => null));
@@ -968,7 +974,11 @@ export class NPC extends NPCBase {
       if (!MixinApi.isContainer(place)) continue;
       for (const thing of place.getContents()) {
         if (!usable(place, thing)) continue;
-        if (kind === 'thirst' && MixinApi.isWaterDrawable(thing)) return thing;
+        // ⭐ Water from what HOLDS water now, by the source's own answer
+        // (#326): a bin, a bag or a crucible with nothing in it is a vessel,
+        // not a drink — choosing it by kind sent a thirsty hand back to the
+        // same empty bag every beat (48 % of one soak world's dispatches).
+        if (kind === 'thirst' && MixinApi.isWaterDrawable(thing) && (await thing.drawWaterFor(self)).ok) return thing;
         if (kind === 'hunger' && MixinApi.isPricedOffer(thing) && (await this.chooseFood(thing))) return thing;
         // A bed (D14): something it can lie on, free, that rests better than
         // the ground — and a slot this body may take (found by the drive:

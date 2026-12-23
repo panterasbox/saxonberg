@@ -130,6 +130,7 @@ export interface Adornable {
   applyAdornments(specs: AdornmentSpec[]): Promise<void>;
 }
 
+// mixin-order: outside ContainerMixin -- captureSlice: the framework walks this layer first
 export function AdornableMixin<TBase extends MixinConstructor<Stuff & Container>>(
   Base: TBase
 ) {

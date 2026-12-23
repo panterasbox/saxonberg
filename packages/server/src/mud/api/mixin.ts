@@ -367,6 +367,8 @@ import type { CombatReactive } from '../lib/combat/CombatReactive';
 import type { PartyMember } from '../lib/party/PartyMember';
 import { ShadowApi } from './shadow';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 // Re-export Mixins constants for convenience
 export { Mixins } from '../lib/mixin';
@@ -1689,6 +1691,7 @@ export class MixinApi {
   }
 
   /** A kind whose bodies produce waste (sanitation N2). */
+  @CallSecurity(SecurityPolicies.Public)
   public static hasWaste(obj: Stuff | null | undefined): obj is Species & Waste {
     return this.hasMixin(obj as Stuff, Mixins.Waste);
   }
@@ -1790,6 +1793,7 @@ export class MixinApi {
   }
 
   /** A body with a bladder and a bowel — it fills, and feels it (sanitation N1). */
+  @CallSecurity(SecurityPolicies.Public)
   public static isElimination(obj: Stuff): obj is Stuff & Elimination {
     return this.hasMixin(obj, Mixins.Elimination);
   }
@@ -2868,11 +2872,13 @@ export class MixinApi {
   }
 
   /** Where a premises' waste goes — a sewer, a reclaimer, a midden (`WasteSinkMixin`, a protocol). */
+  @CallSecurity(SecurityPolicies.Public)
   public static isWasteSink(obj: Stuff): obj is Stuff & WasteSink {
     return this.hasMixin(obj, Mixins.WasteSink);
   }
 
   /** Draws on its premises' water supply (`SuppliedMixin`). */
+  @CallSecurity(SecurityPolicies.Public)
   public static isSupplied(obj: Stuff): obj is Stuff & Supplied {
     return this.hasMixin(obj, Mixins.Supplied);
   }

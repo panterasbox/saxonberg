@@ -37,6 +37,7 @@ import {
   TROPE_PAYS,
   type ClauseWeight,
   type LawLocal,
+  type LawLine,
   type LawRange,
   type CountingKind,
   type ProvisionRef,
@@ -74,6 +75,8 @@ interface LawIndex {
   weights: Map<string, number>;
   /** Each law's title by its citation key (`money-act` → `The Money Act`). */
   titles: Map<string, string>;
+  /** Every law that parsed, in path order — what `help law.<leaf>` reads (cms D21). */
+  laws: Law[];
 }
 
 export default class LawCatalogue extends DocumentCatalogue<Law> {
@@ -127,6 +130,15 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
   public async titleOf(citation: string): Promise<string | null> {
     const leaf = citation.split('/')[0] ?? '';
     return (await this.index()).titles.get(leaf) ?? null;
+  }
+
+  /**
+   * ⭐ Every law of the Compact that parsed, in path order — the reference
+   * entries `help law.<leaf>` shows (cms D21). A malformed law is not here:
+   * it was refused by its citation and said in `errors`.
+   */
+  public async laws(): Promise<readonly Law[]> {
+    return (await this.index()).laws;
   }
 
   /** Forget what was read — and the index with it (the go-live of a law's write). */
@@ -192,7 +204,30 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
         }
       }
     }
-    return new Law(path, title, status, version, parameters, awards, schedule, methods, weights);
+    return new Law(path, title, status, version, parameters, awards, schedule, methods, weights, this.linesOf(articles));
+  }
+
+  /**
+   * The law as it reads (cms D21): each article, then its provisions — and
+   * a provision's own nested provisions under it — in the document's order.
+   * A repealed provision keeps its number and carries no text.
+   */
+  private linesOf(raw: readonly unknown[]): LawLine[] {
+    return raw.map((entry) => {
+      const r = (entry ?? {}) as Record<string, unknown>;
+      // An article with no number reads as its heading alone; a provision
+      // with none was already refused above, by its law.
+      const id = r.id === undefined || r.id === null ? '' : String(r.id);
+      const repealed = r.repealed !== undefined;
+      const title = typeof r.title === 'string' ? r.title.trim() : '';
+      return {
+        id,
+        ...(title ? { title } : {}),
+        text: repealed || typeof r.text !== 'string' ? '' : r.text.trim(),
+        repealed,
+        provisions: Array.isArray(r.provisions) ? this.linesOf(r.provisions as unknown[]) : [],
+      };
+    });
   }
 
   /* ─────────────────────────── the typed blocks ─────────────────────────── */
@@ -373,7 +408,7 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
     const docs = (await DocumentApi.list(COMPACT_LAWS))
       .filter((d) => d.getKind() === this.kind && typeof d.getPath() === 'string' && d.getPath().startsWith(`${COMPACT_LAWS}/`))
       .sort((a, b) => a.getPath().localeCompare(b.getPath()));
-    const out: LawIndex = { parameters: new Map(), awards: [], schedule: [], methods: new Map(), weights: new Map(), titles: new Map() };
+    const out: LawIndex = { parameters: new Map(), awards: [], schedule: [], methods: new Map(), weights: new Map(), titles: new Map(), laws: [] };
     for (const doc of docs) {
       let law: Law;
       try {
@@ -389,6 +424,7 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
         continue;
       }
       out.titles.set(law.getLeaf(), law.getTitle());
+      out.laws.push(law);
       for (const p of law.getParameters()) {
         const first = out.parameters.get(p.getKey());
         if (first) {

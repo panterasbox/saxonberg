@@ -12,5 +12,7 @@ import { OdorMixin } from "../../../lib/material/Odor";
 import { ToxicityMixin } from "../../../lib/material/Toxicity";
 
 export default class Gas extends VolatilityMixin(
-  OdorMixin(ToxicityMixin(Mineral)),
+  ToxicityMixin(
+    OdorMixin(Mineral),
+  ),
 ) {}

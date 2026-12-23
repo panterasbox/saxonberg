@@ -102,9 +102,9 @@ describe("the live census", () => {
   it("⭐ the unjustified meter sits on its ceiling and may only fall", () => {
     const unjustified = collectMintSites().filter((s) => s.keyedBy === "none");
     expect(unjustified.length).toBeLessThanOrEqual(UNJUSTIFIED_CEILING);
-    // The two are named non-goals: the anonymous guest and the corpse.
+    // The one named non-goal left: the corpse (the anonymous guest's
+    // identity derives from its session principal since sweep-1).
     expect(unjustified.map((s) => s.file).sort()).toEqual([
-      "src/mud/platform/idea/Login.ts",
       "src/mud/platform/idea/api/ConditionLogic.ts",
     ]);
   });

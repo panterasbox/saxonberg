@@ -168,6 +168,12 @@ import type { AnyActRefusal } from '../craft/ActPlan';
 // ⭐ Hygiene OUTERMOST (cleanliness, review): how a body is kept clean reads
 // the covering stack (Attired) and writes the body's soil by part
 // (Soilable), so it sits outside both — and clothing knows nothing of dirt.
+// mixin-order: diverges -- the widest class in the game, held as it is until
+// the owner rules (cms W8c): its canonical order would change three destruct
+// walks for every body (cleanupOnDestruct: Slotted and Slottable outside
+// Containable, Slotted outside Slottable), the clock rebase (Soilable outside
+// Thermal, rebaseClocks) and the order of a body's look lines
+// (markupAugmenters).
 const CreatureBase = PalateMixin(OlfactoryMixin(HygieneMixin(PostmortemMixin(
   ConcealableMixin(
   // ⭐ Buoyancy beside the burden (controllers-are-io D6 co-use split).

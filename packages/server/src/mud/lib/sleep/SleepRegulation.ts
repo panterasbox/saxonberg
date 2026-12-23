@@ -127,6 +127,11 @@ export interface SleepRegulation {
   sleepOffStage(sec: number): void;
 }
 
+// mixin-order: outside ExertingMixin -- sleepinessBand: this layer wraps the inner one's
+// mixin-order: outside ThermalRegulationMixin -- comeIntoView, reconcileThermalRegulation: this layer wraps the inner one's
+// mixin-order: outside AttendedMixin -- comeIntoView: this layer wraps the inner one's
+// mixin-order: outside MetabolicMixin -- reconcileMetabolism: this layer wraps the inner one's
+// mixin-order: outside VitalsMixin -- fallAsleep, wake: this layer wraps the inner one's
 export function SleepRegulationMixin<TBase extends NestingConstructor<SleepHost>>(Base: TBase) {
   return class SleepRegulationMixin extends Base implements SleepRegulation {
     static _mixinName = 'SleepRegulationMixin';

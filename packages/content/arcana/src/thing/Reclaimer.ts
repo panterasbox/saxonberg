@@ -52,10 +52,16 @@ const ROOM_K = 293;
 /** k — kilojoules a thaum delivers (arcane science). */
 const KJ_PER_TAU = 1;
 
-const ReclaimerBase = SingletonMixin(
+const ReclaimerBase = ManaPoweredMixin(
   WasteSinkMixin(
-    ManaPoweredMixin(
-      SlottedMixin(ChargedMixin(ReservedMixin(BulkableMixin(Thing)))),
+    SlottedMixin(
+      SingletonMixin(
+        ReservedMixin(
+          ChargedMixin(
+            BulkableMixin(Thing),
+          ),
+        ),
+      ),
     ),
   ),
 );

@@ -1,0 +1,69 @@
+/*
+ * typedoc-site.css — the reference site in the client's look (cms W7).
+ *
+ * The grounds are the client's themes, verbatim: Marble for a light
+ * reader (`packages/client/src/lib/style/themes/marble.ts`), Ink for a
+ * dark one (`ink.ts`). The faces are its four
+ * (`packages/client/src/styles/faces.ts`): Public Sans for the chrome,
+ * Spectral for headings, Newsreader for a comment's prose, IBM Plex Mono
+ * for code. The woff2 files are the client's own (`packages/client/public/
+ * fonts/`), copied into each part's `assets/fonts/` by the `pages` job;
+ * a build without them falls back to each stack's generic face.
+ *
+ * TypeDoc's own sheet sits in `@layer typedoc`, so these unlayered rules
+ * win without `!important`.
+ */
+
+@font-face { font-family: "Spectral"; src: url("fonts/spectral-latin.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Spectral"; src: url("fonts/spectral-500-latin.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Public Sans"; src: url("fonts/public-sans-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader-latin.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader-italic-latin.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/plex-mono-latin.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+:root {
+  /* Marble — the light ground */
+  --light-color-background: #f7f6f2;
+  --light-color-background-secondary: #eceae4;
+  --light-color-background-active: #dcd9d0;
+  --light-color-accent: #c4c0b4;
+  --light-color-text: #0b1830;
+  --light-color-contrast-text: #0b1830;
+  --light-color-text-aside: #42506b;
+  --light-color-link: #002868;
+  --light-color-focus-outline: #8a6d1f;
+  --light-color-ts-class: #002868;
+  --light-color-ts-function: #8a6d1f;
+  --light-color-ts-interface: #2f6d62;
+
+  /* Ink — the dark ground */
+  --dark-color-background: #0d1c38;
+  --dark-color-background-secondary: #071224;
+  --dark-color-background-active: #15274a;
+  --dark-color-accent: #22355e;
+  --dark-color-text: #f2f5fa;
+  --dark-color-contrast-text: #ffffff;
+  --dark-color-text-aside: #9fb0cc;
+  --dark-color-link: #5b8fd6;
+  --dark-color-focus-outline: #c9a227;
+  --dark-color-ts-class: #5b8fd6;
+  --dark-color-ts-function: #c9a227;
+
+  --saxonberg-display: "Spectral", Georgia, serif;
+  --saxonberg-chrome: "Public Sans", system-ui, sans-serif;
+  --saxonberg-narrative: "Newsreader", Georgia, serif;
+  --saxonberg-command: "IBM Plex Mono", "Courier New", monospace;
+}
+
+body { font-family: var(--saxonberg-chrome); }
+h1, h2, h3, h4, .tsd-page-title h1, .title { font-family: var(--saxonberg-display); font-weight: 500; }
+.tsd-comment, .tsd-typography { font-family: var(--saxonberg-narrative); }
+code, pre, .tsd-signature, .tsd-kind-icon ~ span { font-family: var(--saxonberg-command); }
+
+/* The wiki link a mixin's page opens with. */
+.saxonberg-wiki { margin: 0 0 1rem; font-family: var(--saxonberg-chrome); }
+
+/* Every part of the site, from every page. */
+.saxonberg-parts { margin: 0 0 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--color-accent); }
+.saxonberg-parts ul { list-style: none; margin: 0.25rem 0 0; padding: 0 0 0 0.75rem; columns: 2; }
+.saxonberg-parts a.current { font-weight: 600; }

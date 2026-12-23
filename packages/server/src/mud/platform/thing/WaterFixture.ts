@@ -122,7 +122,15 @@ const FOULED_WATER_PATH = '/stuff/idea/material/bulk/fouled-water';
 // standpipe off` shuts it; it reads `off` in the shipped vocabulary.
 // ⭐ Supplied (sanitation N5): the premises, the supply it cites, the head
 // and the pipe — the same resolution a toilet's cistern draws through.
-const WaterFixtureBase = WaterDrawableMixin(SwitchableMixin(SuppliedMixin(ThermalMixin(BulkableMixin(Thing)))));
+const WaterFixtureBase = WaterDrawableMixin(
+  ThermalMixin(
+    SwitchableMixin(
+      SuppliedMixin(
+        BulkableMixin(Thing),
+      ),
+    ),
+  ),
+);
 
 export default class WaterFixture
   extends WaterFixtureBase

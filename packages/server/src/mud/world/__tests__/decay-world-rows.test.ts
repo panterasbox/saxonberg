@@ -106,7 +106,7 @@ beforeEach(() => {
   installV1QuantityMarshallers();
   MaterialApi.decayEnvironments().forget();
   rememberShippedJoints();
-  vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue();
+  vi.spyOn(StuffApi, 'ensureConstituent').mockResolvedValue(true);
   vi.spyOn(Template, 'findByPath').mockResolvedValue(null as never);
   vi.spyOn(DocumentApi, 'read').mockImplementation((async (path: string) => {
     if (!path.startsWith('/platform/decay-environments/')) return null;

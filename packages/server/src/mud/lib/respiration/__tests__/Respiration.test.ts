@@ -558,6 +558,25 @@ describe('RespirationMixin — the crisis core', () => {
     expect(trout.getEngagementByType('respiration-drain')).toBeDefined();
   });
 
+  it('⭐ #357: a fish at the TOP of the water still breathes it — no crisis drain; an air-breather there breathes the air', async () => {
+    const atTop: MediumRead = {
+      tag: 'water', substance: 'water', immersed: true, atSurface: true,
+      temperatureK: 285, depthM: 0, waterRef: null, oxygenMgL: 9,
+    };
+    const mullet = bodyWith({ breathableMedia: ['water'] });
+    const swimmer = bodyWith({ breathableMedia: ['air'] });
+    ContainmentApi.move(mullet, room('air'));
+    ContainmentApi.move(swimmer, room('air'));
+    vi.spyOn(BiomeApi, 'mediumFor').mockReturnValue(atTop);
+    await mullet.reassess();
+    await swimmer.reassess();
+    expect(mullet.getEngagementByType('respiration-drain')).toBeUndefined();
+    expect(swimmer.getEngagementByType('respiration-drain')).toBeUndefined();
+    // …and the fish swims there: only the air-breather treads to stay up.
+    expect(mullet.getEngagementByType('respiration-tread')).toBeUndefined();
+    expect(swimmer.getEngagementByType('respiration-tread')).toBeDefined();
+  });
+
   /* ─────────────── a working held (underwater D18) ─────────────── */
 
   it('⭐ breathe-water held: under the water it breathes; when the working lapses it is on its own breath again', async () => {

@@ -90,11 +90,15 @@ import type { Container } from '../spatial/Container';
 import type { FieldMeta } from '../mixin';
 import { EquanimityMixin } from '../mind/Equanimity';
 
-// Named beneath the agency layers so the stack reads outermost-first and
-// inference does not collapse across this many nested factories in one
-// expression (the PlantPot lesson).
-const KeptAnimalBody = HandlingMixin(
-  BeliefStoreMixin(NamedMixin(EquanimityMixin(Actor))),
+// The body's layers named as one stack so inference does not collapse
+// across this many nested factories in one expression (the PlantPot
+// lesson).
+const KeptAnimalBody = NamedMixin(
+  HandlingMixin(
+    EquanimityMixin(
+      BeliefStoreMixin(Actor),
+    ),
+  ),
 );
 
 // ⭐ `BrandedMixin` INSIDE `Persistable`, for the reason above it: the
@@ -114,6 +118,9 @@ const KeptAnimalBody = HandlingMixin(
 // It was NOT true of the player Avatar, the Cast member, the Extra, the
 // ShadeAvatar and the Corpse that also descend from `Creature`. A person is
 // nobody's property.
+// mixin-order: diverges -- a subclass cannot reorder its base: KeptAnimalBody
+// already composes Equanimity, so this stack's Behaved outside Equanimity
+// (comeIntoView) stands until the base takes the mixin itself.
 const KeptAnimalBase = PersistableMixin(
   ChattelMixin(
     BrandedMixin(

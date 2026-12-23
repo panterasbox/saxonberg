@@ -35,6 +35,7 @@ import type { Containable } from '../../lib/spatial/Containable';
 import type { Container } from '../../lib/spatial/Container';
 import type { Mobile } from '../../lib/spatial/Mobile';
 import { Document } from '../../lib/persistence/Document';
+import { LocomotionApi } from '../locomotion';
 
 /*
  * ⚠⚠ **A 20 s timeout, and the number is a MEASUREMENT rather than a
@@ -199,7 +200,7 @@ describe('the wardrobe door (Wave 4)', () => {
     const passage = wardrobeExitOf(room);
 
     // ENTER through the real movement path: nothing material traverses.
-    await (avatar as unknown as Mobile).traverse(passage, 'walk');
+    await LocomotionApi.go(avatar as never, passage, 'walk');
 
     // This fixture is UNOWNED (nothing stamped it), so it is a public
     // booth: it takes no link at all and opens onto whoever walked in.
@@ -221,7 +222,7 @@ describe('the wardrobe door (Wave 4)', () => {
         'out'
       ) as SandboxCrossingExit;
       expect(out).toBeInstanceOf(SandboxCrossingExit);
-      await (wireBody as unknown as Mobile).traverse(out, 'walk');
+      await LocomotionApi.go(wireBody as never, out, 'walk');
     });
 
     expect(interactive.getHolder()).toBe(avatar);
@@ -237,7 +238,7 @@ describe('the wardrobe door (Wave 4)', () => {
     w1.setLinkedSandboxPath(SCOPE);
     w2.setLinkedSandboxPath(SCOPE);
 
-    await (avatar as unknown as Mobile).traverse(wardrobeExitOf(room), 'walk');
+    await LocomotionApi.go(avatar as never, wardrobeExitOf(room), 'walk');
     const session = SandboxApi.sessionForScope(SCOPE);
     expect(session).not.toBeNull();
     // the second door names the same live session
@@ -256,7 +257,7 @@ describe('the wardrobe door (Wave 4)', () => {
     } as never);
     const grant = vi.spyOn(ParcelApi, 'hasUseGrant').mockResolvedValue(false);
 
-    const refused = await (avatar as unknown as Mobile).traverse(wardrobeExitOf(room), 'walk');
+    const refused = await LocomotionApi.go(avatar as never, wardrobeExitOf(room), 'walk');
     expect(refused).toMatchObject({
       ok: false,
       gate: 'blocked',
@@ -266,7 +267,7 @@ describe('the wardrobe door (Wave 4)', () => {
 
     // A use-grant opens it: the verdict is re-read on every crossing.
     grant.mockResolvedValue(true);
-    const crossed = await (avatar as unknown as Mobile).traverse(wardrobeExitOf(room), 'walk');
+    const crossed = await LocomotionApi.go(avatar as never, wardrobeExitOf(room), 'walk');
     expect(crossed.ok).toBe(true);
     expect(avatar.isParked()).toBe(true);
 
@@ -278,7 +279,7 @@ describe('the wardrobe door (Wave 4)', () => {
       const out = (entry as unknown as { getExit(d: string): unknown }).getExit(
         'out'
       ) as SandboxCrossingExit;
-      await (wireBody as unknown as Mobile).traverse(out, 'walk');
+      await LocomotionApi.go(wireBody as never, out, 'walk');
     });
     expect(avatar.isParked()).toBe(false);
     vi.restoreAllMocks();
@@ -290,7 +291,7 @@ describe('the wardrobe door (Wave 4)', () => {
     // A linked door — the case where the fixture really is the mouth of
     // one named circle, so tearing it out has to evict cleanly.
     wardrobe.setLinkedSandboxPath(SCOPE);
-    await (avatar as unknown as Mobile).traverse(
+    await LocomotionApi.go(avatar as never, 
       wardrobeExitOf(room),
       'walk'
     );
@@ -312,7 +313,7 @@ describe('the wardrobe door (Wave 4)', () => {
     // is the circle's OWN `out` passage, which the booth never owned.
     // Destroying it must therefore be a true non-event, not an eviction.
     const wardrobe = await placeWardrobe(room);
-    await (avatar as unknown as Mobile).traverse(wardrobeExitOf(room), 'walk');
+    await LocomotionApi.go(avatar as never, wardrobeExitOf(room), 'walk');
     const wireBody = SandboxApi.activeBodyFor(PLAYER)!;
 
     StuffApi.destruct(wardrobe as unknown as Stuff);
@@ -328,7 +329,7 @@ describe('the wardrobe door (Wave 4)', () => {
       const out = (entry as unknown as { getExit(d: string): unknown }).getExit(
         'out'
       ) as SandboxCrossingExit;
-      await (wireBody as unknown as Mobile).traverse(out, 'walk');
+      await LocomotionApi.go(wireBody as never, out, 'walk');
     });
     expect(interactive.getHolder()).toBe(avatar);
     expect(avatar.isParked()).toBe(false);

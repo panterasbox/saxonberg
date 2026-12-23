@@ -87,18 +87,30 @@ function caskDial(key: string, fallback: number): number {
 // ⭐ Soilable outside the vessel (matter-model-overlaps D11): a working
 // vessel gets dirty and is washed — and `wash <cask>` binds, which is how a
 // cask's wall gives up what it has soaked up.
-// ⭐ Placing outermost (thing-rows W4): every vat has a top a thing can be
+// ⭐ Placing (thing-rows W4): every vat has a top a thing can be
 // set on — a sugar cone point-down on a curing pot, a salt pan on its
 // bittern tub. The curing pot and the tub were `PlacingMixin(Vat)` classes
-// of their own for that alone.
-const VatBase = PlacingMixin(
-  SoilableMixin(
-    AssembledMixin(
+// of their own for that alone. It sits just inside Assembled (the canonical
+// mixin order, cms D18): when both composition rules fail, the assembly's
+// is the one reported.
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Bulkable, Durable, Maturing, Assembled, Sealable,
+// Thermal, Soilable rather than Bulkable, Thermal, Sealable, Maturing,
+// Durable, Assembled, Soilable. The tree has no one order for those lines
+// yet; choosing one is the owner's.
+const VatBase = SoilableMixin(
+  AssembledMixin(
+    PlacingMixin(
       DurableMixin(
         VesselKindMixin(
           MaturingMixin(
             CraftedMixin(
-              SealableMixin(ThermalMixin(BulkableMixin(Good))),
+              SealableMixin(
+                ThermalMixin(
+                  BulkableMixin(Good),
+                ),
+              ),
             ),
           ),
         ),

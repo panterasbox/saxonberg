@@ -11,6 +11,7 @@ import { AppApi } from "../../../api/app";
 import { AppSettingKeys } from "../../../lib/config/AppSettings";
 import { SpeciesApi } from "../../../api/species";
 import { StuffApi } from "../../../api/stuff";
+import { PackApi } from "../../../api/pack";
 import { ContainmentApi } from "../../../api/containment";
 import type { Adornment } from "../../../lib/boundary/Adornment";
 import { ParcelApi } from "../../../api/parcel";
@@ -744,12 +745,21 @@ async function captureAtShutdownImpl(): Promise<ShutdownCaptureReport> {
   // A capture already queued for a record finishes first: the sweep's
   // write of that record must land after it, not beside it.
   await recordWrites.allSettled();
-  const queue: Stuff[] = [];
+  // ⭐ What matters first (#197): a connected body's record goes ahead of
+  // the places, so a stop killed at its grace has kept the players.
+  const bodies: Stuff[] = [];
+  const rest: Stuff[] = [];
   for (const stuff of StuffApi.findByMixin('PersistableMixin')) {
     if (!MixinApi.isPersistable(stuff)) continue;
     if (!stuff.capturesAtShutdown()) continue;
-    queue.push(stuff);
+    (MixinApi.isHasInteractive(stuff) ? bodies : rest).push(stuff);
   }
+  const queue: Stuff[] = [...bodies, ...rest];
+  // ⭐ Each host ONCE (#197): a warren's rooms are its dependents AND hosts
+  // of their own in the population, so without this a room was written
+  // once for itself and once more for every host above it.
+  const taken = new Set<Stuff>();
+  let next = 0;
   let captured = 0;
   let failed = 0;
   let chunk: PreparedCapture[] = [];
@@ -768,12 +778,16 @@ async function captureAtShutdownImpl(): Promise<ShutdownCaptureReport> {
     );
   };
   const worker = async (): Promise<void> => {
-    for (let host = queue.shift(); host !== undefined; host = queue.shift()) {
+    // A cursor, not `shift()`: the queue runs to thousands on a loaded world.
+    while (next < queue.length) {
+      const host = queue[next++]!;
+      if (taken.has(host)) continue;
+      taken.add(host);
       try {
         const prepared = await prepareCapture(host);
         if (!prepared) continue;
         chunk.push(prepared);
-        for (const d of prepared.dependents) if (!d.isDestroyed()) queue.push(d);
+        for (const d of prepared.dependents) if (!d.isDestroyed() && !taken.has(d)) queue.push(d);
         if (chunk.length >= SHUTDOWN_WRITE_CHUNK) flush();
       } catch (err) {
         failed += 1;
@@ -1076,7 +1090,13 @@ async function restoreItem(
     return nested;
   }
   if (!entry.templatePath) return null;
-  const clone = await StuffApi.clone<Stuff>(entry.templatePath);
+  const path = entry.templatePath;
+  // ⚠ `host` is null for a hung fixture (Adornable re-hangs it by slot).
+  const where = host ? `an item in ${host.getIdentityPath() ?? host.stuffId}` : 'a hung fixture';
+  const clone = await setAsideIfStale(path, where, () =>
+    StuffApi.clone<Stuff>(path),
+  );
+  if (clone === null) return null;
   clearSeededContents(clone, entry.state);
   await restoreState(clone, entry.state, principal);
   if (MixinApi.isContainable(clone) && MixinApi.isContainer(host)) {
@@ -1168,7 +1188,9 @@ async function cloneHost(scope: string, key?: string, zoneFrom?: string): Promis
       );
       return null;
     }
-    const nested = await StuffApi.clone<Stuff>(scope, undefined, zoneFrom !== undefined ? { zoneFrom } : undefined);
+    const nested = await setAsideIfStale(scope, `the kept '${scope}#${key}'`, () =>
+      StuffApi.clone<Stuff>(scope, undefined, zoneFrom !== undefined ? { zoneFrom } : undefined),
+    );
     if (nested && MixinApi.isPersistable(nested)) {
       nested.setPersistenceKey(key);
       await materializeImpl(nested, key);
@@ -1181,7 +1203,41 @@ async function cloneHost(scope: string, key?: string, zoneFrom?: string): Promis
   // under the scope-derived key). Routing through it keeps the two ways a
   // singleton host can come to life — walked to / booted, or restored as
   // a room's nested `{ ref }` — on one path, so neither can mint a second.
-  return StuffApi.singleton<Stuff>(scope);
+  return setAsideIfStale(scope, `the kept '${scope}'`, () => StuffApi.singleton<Stuff>(scope));
+}
+
+/**
+ * ⭐ **A stale reference never bricks a restore** (stale-reference boot).
+ * Mint `path` for a record being restored; when the mint throws and NO ROW
+ * holds `path` — moved or deleted since the record was written — the thing
+ * (and whatever it held) is set aside with one line naming it, and the rest
+ * of the record restores. Any other failure is thrown as before. The row is
+ * read only on a failure, so a restore that succeeds pays nothing.
+ *
+ * ⚠ A row missing because its PACK was left out of this world
+ * (`SAXONBERG_PACKS`) is not stale: setting it aside would purge every
+ * player's goods from that pack at their next save. That restore throws,
+ * naming the pack, so the deploy fails loudly instead.
+ */
+async function setAsideIfStale<T>(path: string, what: string, mint: () => Promise<T>): Promise<T | null> {
+  try {
+    return await mint();
+  } catch (err) {
+    if (await Template.findByPath(path)) throw err;
+    const absent = PackApi.uninstalledPackOf(path);
+    if (absent !== null) {
+      throw new Error(
+        `PersistableLogic: restore of ${what} needs '${path}', which pack '${absent}' ships — ` +
+          `and this world did not install it (SAXONBERG_PACKS). Not a stale reference: install the pack.`,
+        { cause: err },
+      );
+    }
+    console.warn(
+      `PersistableLogic: restore skipped ${what} — no row at '${path}' ` +
+        `(a stale reference; the rest restores)`,
+    );
+    return null;
+  }
 }
 
 /**

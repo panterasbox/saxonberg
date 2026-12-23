@@ -58,7 +58,13 @@ export type GlassCutPlan<F = undefined> = ActPlan<undefined, F, GlassCutRefusal>
 // ⭐ And it plans its own cold-bench cuts — METHODS, not a protocol: one host
 // each (controller-liquidity D14). `scribe`, `snap`, `groze` ask the sheet
 // what the cut does to it.
-const GlassSheetBase = TintedMixin(AlloyedMixin(MeltableMixin(ThermalMixin(Good))));
+const GlassSheetBase = TintedMixin(
+  ThermalMixin(
+    MeltableMixin(
+      AlloyedMixin(Good),
+    ),
+  ),
+);
 
 export default class GlassSheet extends GlassSheetBase {
   // ⭐ A pane affords `glaze` to whoever holds it (environment = carrier).

@@ -31,6 +31,8 @@ import { StuffApi } from "./stuff";
 import { TemplatePaths } from "../lib/paths";
 import type HelpCatalogue from "../platform/idea/catalogue/HelpCatalogue";
 import { SecurityApi } from './security';
+import { CallSecurity } from "../lib/security/decorators";
+import { SecurityPolicies } from "../lib/security/SecurityPolicies";
 
 /**
  * The viewer's capability tier. `anonymous` is the floor — sees
@@ -217,7 +219,7 @@ export class HelpApi {
 
   /**
    * ⭐ What `help <word>` means, in one place (tooltips D7): a verb, then a
-   * concept, a collection, and the engine surface — the order a player
+   * concept, a collection, the engine surface, and a law — the order a player
    * means by a bare word. The `help` verb and a tooltip's glossary term
    * both resolve through here, so a term's tooltip and the page `help`
    * shows can never be two different topics. A verb CATEGORY is not a
@@ -234,8 +236,41 @@ export class HelpApi {
       HelpApi.conceptTopic(w, viewer) ??
       HelpApi.collectionTopic(w, viewer) ??
       HelpApi.apiTopic(w, viewer) ??
+      // ⭐ The law rung (cms D21, ruling 15): a law of the Compact by its
+      // citation key (`access-act`). LAST of the named rungs, so a law never
+      // takes a word from anything asked before it — `draft` stays the
+      // ranching verb, and `law.draft` is the law (the exact-id rung).
+      HelpApi.applyFilter(
+        [catalogue()?.findLawTopic(w)].filter((t): t is HelpTopic => t != null),
+        (t) => t.spoiler,
+        viewer,
+      )[0] ??
       HelpApi.fullTopic(w, viewer)
     );
+  }
+
+  /**
+   * ⭐ The **Full reference ↗** address of a topic (cms D11) — the site's base
+   * and the topic's page — or null when the reference names no site (a
+   * local world) or has no page for it. Its one caller is the wiki registry,
+   * writing a mixin page's tail; the address is public, and the gate is
+   * narrow because nothing else needs it.
+   */
+  @CallSecurity(SecurityPolicies.FromTemplate("/platform/idea/registry/WikiRegistry"))
+  static referenceUrl(id: string): string | null {
+    return catalogue()?.referenceUrl(id) ?? null;
+  }
+
+  /**
+   * ⭐ Re-read the reference (cms W3): re-run the catalogue's projectors
+   * over the `author-surface.json` on disk and the live command roster.
+   * The box's follower calls it after it fetched a newer reference; a world
+   * with no catalogue stood does nothing. Gated to the follower's root —
+   * the `update` system, as `HotReloadApi.reloadSet` is.
+   */
+  @CallSecurity(SecurityPolicies.SystemRootOf("update"))
+  static async reproject(): Promise<void> {
+    await catalogue()?.reproject();
   }
 
   /**

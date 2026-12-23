@@ -623,6 +623,69 @@ disembodied admin console, say) can still expose commands — leave a
 short comment explaining the relaxation. Loose bounds are the
 exception, not the default.
 
+### ⭐⭐ One canonical order — `lint:mixin-order` (cms W8, 2026-12-22)
+
+Every class composes its mixins in **one canonical order**, derived, never
+ranked (cms D18). The order matters only where two mixins touch the same
+thing — both define one member (an override chained through `super`, a
+framework-walked static such as `cleanupOnDestruct` or `markupAugmenters`),
+or one is the other's generic bound. Everywhere else two mixins commute, so
+a stable tiebreak gives every set ONE order:
+
+1. **Constraints**, *A outside B*: a generic bound naming another mixin's
+   interface (`MobileMixin<TBase extends MixinConstructor<Stuff &
+   Containable>>` puts Mobile outside Containable), and a **semantic pair**
+   — two factories that define the same member — whose direction and reason
+   are written on the outer factory:
+   `// mixin-order: outside <BMixin> -- <reason>`.
+2. **Order**: a topological order under those constraints, ties broken
+   inner-to-outer by layer (kernel mixins beneath a pack's), then by name.
+3. A semantic pair with **no marker** is an error naming both files and the
+   shared member; a cycle among constraints is an error. Statics every mixin
+   declares for itself and the framework merges (`_mixinName`, `fieldMeta`,
+   …) are not pairs.
+4. A stack that departs is a finding. **`// mixin-order: diverges --
+   <reason>`** beside the stack says why it may — the line a class that
+   needs another order writes.
+5. Pairs are checked across the **resolved class chain** (a mixin a base
+   brings counts); the tiebreak only within one stack expression — a
+   subclass cannot reorder its base.
+
+The gate's line: *"ThermalMixin composes outside SoilableMixin here; the
+canonical order is Soilable outside Thermal (rebaseClocks). Reorder, or
+mark the divergence with its reason."* `--list` prints every departing
+stack, `--fix [<prefix>]` rewrites them, and `--record`/`--diff` is the
+**resolution diff** — for every stack, member → the layer whose
+implementation wins, and per static the ordered layers that define it — the
+proof a reorder changed nothing but declared pairs. ⚠ It cannot see a
+constructor or field initializer that reads another mixin's field at build
+time (a construction-time scan found none); `tsc` and the composers' suites
+guard that.
+
+What the build found and left (W8, `f66a8cf3f8`…`708848bac3`): the census
+was **226** departing stacks and is **0**; **113 pairs** share a member
+inside a stack (not the six the slate named), declared on 102 markers — the
+six semantic ones carry their reasons (Container · Slotted, Durable ·
+Container, Placing · Container, Assembled · Placing, Moisture · Stackable,
+Soilable · Thermal), the rest take the majority direction across stack and
+chain. **62 divergence markers**: 25 *a subclass cannot reorder its base*;
+34 *keeps the order its look reads in* — `markupAugmenters` has no single
+direction (its implied directions cycle across 24 mixins, and
+`senseStripAugmenter` is a filter, so line order may decide what is
+stripped), so a reorder that would change a look's line order is refused
+and marked; **`CreatureBase` held** (its canonical order would change three
+`cleanupOnDestruct` walks for every body, the Soilable/Thermal rebase and a
+body's look-line order); `MouldBase` (a declared cycle broken by Assembled
+outside Mould); `PlaceBase` (Adornable composes Slotted inside itself).
+Destruct and capture/restore of Container + Slotted and Durable + Container
+holders are pinned in both orders by test. **One order for description
+lines** is the owner's open product question
+([mixin-order-slate](../slates/tech-debt/mixin-order-slate.md)).
+
+⚠ **No mixin has a fixed position.** Persistable, in particular, is not
+"composed outermost": where it shares no member with its neighbors the
+tiebreak places it, and only a declared pair fixes an order.
+
 ### What overrides what
 
 JS prototype dispatch: the outermost layer that defines a method wins.

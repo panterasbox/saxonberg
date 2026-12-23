@@ -11,7 +11,7 @@
 import "../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { execFileSync } from 'child_process';
-import { existsSync, linkSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'fs';
+import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { MasterFollower } from '../MasterFollower';
@@ -22,6 +22,13 @@ import { HotReloadApi } from '../../mud/api/hot-reload';
 import { SubscriptionApi } from '../../mud/api/subscription';
 import { Collections } from '../../mud/lib/persistence/Collections';
 import { DeployNeed } from '../../mud/lib/update/DeployNeed';
+import { HelpApi } from '../../mud/api/help';
+import { StuffApi } from '../../mud/api/stuff';
+import { SourceTreeApi } from '../../mud/api/source-tree';
+import { ExecutionContextApi } from '../../mud/api/execution-context';
+import { TemplatePaths } from '../../mud/lib/paths';
+import HelpCatalogue from '../../mud/platform/idea/catalogue/HelpCatalogue';
+import { makeStuffAtPath } from '../../mud/lib/security/__tests__/test-setup';
 
 const REPO = '/repo';
 const MUD = `${REPO}/packages/server/src/mud`;
@@ -89,12 +96,15 @@ describe('MasterFollower — the look', () => {
     vi.spyOn(GitApi, 'rewindTo').mockResolvedValue();
     vi.spyOn(HotReloadApi, 'reloadSet').mockImplementation(async (paths) => ({ reloaded: [...paths] }) as never);
     vi.spyOn(SubscriptionApi, 'poke').mockImplementation(() => {});
+    // A look that serves a client also follows the reference: never the network here.
+    process.env.SAXONBERG_REFERENCE_PACKAGES = 'file:///nonexistent/saxonberg-reference';
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
     delete process.env.CLIENT_DIST;
     delete process.env.SAXONBERG_CLIENT_BUNDLES;
+    delete process.env.SAXONBERG_REFERENCE_PACKAGES;
   });
 
   it('⭐ holds a merge when a DEPENDENT in its reload set has a live edit, not only a file it changed', async () => {
@@ -253,5 +263,127 @@ describe('MasterFollower — a bundle is read before it is unpacked', () => {
     const stage = (MasterFollower as unknown as { stageBundle(s: string): Promise<string> }).stageBundle(sha);
     expect(await stage).toBe('missing');
     expect(existsSync(join(dir, 'dist.incoming'))).toBe(false);
+  });
+});
+
+describe('MasterFollower — the reference (cms W3)', () => {
+  let dir: string;
+  const surfaceWith = (face: string): Record<string, unknown> => ({
+    consumer: [
+      {
+        kind: 'api-static',
+        module: `mud/api/${face.toLowerCase()}`,
+        face,
+        name: 'go',
+        qualified: `mud/api/${face.toLowerCase()}#${face}.go`,
+        signature: 'go(): void',
+        summary: `${face} goes.`,
+        signatureTypes: [],
+      },
+    ],
+    extension: [],
+    types: [],
+    mixins: [],
+    site: { base: null, wiki: null },
+    sitePages: {},
+  });
+  /** Publish a reference package `key` at the file root, carrying a surface with one Api face. */
+  const publish = (key: string, face: string, stamp = key): void => {
+    const src = join(dir, 'build', key);
+    mkdirSync(src, { recursive: true });
+    writeFileSync(join(src, 'author-surface.json'), JSON.stringify(surfaceWith(face)));
+    writeFileSync(join(src, 'reference.json'), JSON.stringify({ key: stamp }));
+    mkdirSync(join(dir, 'packages', key), { recursive: true });
+    execFileSync('tar', ['-czf', join(dir, 'packages', key, 'reference.tgz'), '.'], { cwd: src, stdio: 'ignore' });
+  };
+  const asUpdate = (fn: () => Promise<void>): Promise<void> =>
+    ExecutionContextApi.runRoot(null, 'system:update', fn, { acting: { system: 'update' } }) as Promise<void>;
+  let catalogue: HelpCatalogue;
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+    dir = mkdtempSync(join(tmpdir(), 'follower-reference-'));
+    mkdirSync(join(dir, 'dist'));
+    mkdirSync(join(dir, 'api'));
+    process.env.CLIENT_DIST = join(dir, 'dist');
+    process.env.SAXONBERG_REFERENCE_PACKAGES = `file://${join(dir, 'packages')}`;
+    const pm = PersistenceManager.get();
+    vi.spyOn(pm, 'find').mockResolvedValue([]);
+    vi.spyOn(pm, 'save').mockResolvedValue('id');
+    vi.spyOn(AppApi, 'isWorldOpen').mockReturnValue(true);
+    vi.spyOn(AppApi, 'recordVersion').mockImplementation(() => {});
+    vi.spyOn(AppApi, 'setting').mockReturnValue('');
+    vi.spyOn(GitApi, 'head').mockResolvedValue(null);
+    vi.spyOn(GitApi, 'advanceTo').mockResolvedValue();
+    vi.spyOn(HotReloadApi, 'reloadSet').mockImplementation(async (paths) => ({ reloaded: [...paths] }) as never);
+    vi.spyOn(SubscriptionApi, 'poke').mockImplementation(() => {});
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    // The box reads the reference where the follower puts it.
+    vi.spyOn(MasterFollower as unknown as { referenceDir(): string }, 'referenceDir').mockReturnValue(join(dir, 'api'));
+    const read = SourceTreeApi.readJsonResource.bind(SourceTreeApi);
+    vi.spyOn(SourceTreeApi, 'readJsonResource').mockImplementation(((base: string, rel: string) =>
+      rel.endsWith('/docs/api/author-surface.json')
+        ? JSON.parse(readFileSync(join(dir, 'api', 'author-surface.json'), 'utf8'))
+        : read(base, rel)) as typeof SourceTreeApi.readJsonResource);
+    catalogue = makeStuffAtPath(() => new HelpCatalogue(), TemplatePaths.helpCatalogue);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+    rmSync(dir, { recursive: true, force: true });
+    delete process.env.CLIENT_DIST;
+    delete process.env.SAXONBERG_REFERENCE_PACKAGES;
+  });
+
+  it('⭐ after an applied merge, help answers a topic that exists only in the newer reference', async () => {
+    const f = follower();
+    publish('2026-12-20-aaaaaaa', 'FirstApi');
+    vi.spyOn(GitApi, 'upstream').mockResolvedValue(read([]));
+    await asUpdate(() => look(f));
+    expect(catalogue.getTopic('api.FirstApi')).not.toBeNull();
+    expect(catalogue.getTopic('api.SecondApi')).toBeNull();
+
+    publish('2026-12-21-bbbbbbb', 'SecondApi');
+    vi.spyOn(GitApi, 'upstream').mockResolvedValue(read([merge(1, [OTHER])]));
+    await asUpdate(() => look(f));
+    expect(HotReloadApi.reloadSet).toHaveBeenCalled();
+    expect(catalogue.getTopic('api.SecondApi')).not.toBeNull();
+    expect(catalogue.getTopic('api.FirstApi')).toBeNull();
+    expect(JSON.parse(readFileSync(join(dir, 'api', 'reference.json'), 'utf8'))).toEqual({ key: '2026-12-21-bbbbbbb' });
+  });
+
+  it('fetches a version once: the next look finds it served and re-reads nothing', async () => {
+    const f = follower();
+    publish('2026-12-21-bbbbbbb', 'SecondApi');
+    vi.spyOn(GitApi, 'upstream').mockResolvedValue(read([]));
+    const reproject = vi.spyOn(HelpApi, 'reproject');
+    await asUpdate(() => look(f));
+    await asUpdate(() => look(f));
+    expect(reproject).toHaveBeenCalledTimes(1);
+  });
+
+  it('a package whose stamp names another version is refused, the served one stays, and no merge waits on it', async () => {
+    const f = follower();
+    publish('2026-12-21-bbbbbbb', 'SecondApi', 'something-else');
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(GitApi, 'upstream').mockResolvedValue(read([merge(1, [OTHER])]));
+    await asUpdate(() => look(f));
+    expect(existsSync(join(dir, 'api', 'reference.json'))).toBe(false);
+    expect(err.mock.calls.some((c) => String(c[0]).includes('the reference 2026-12-21-bbbbbbb could not be had'))).toBe(true);
+    expect((await f.status()).behind).toBeNull();
+    // Logged once, not at every look.
+    await asUpdate(() => look(f));
+    expect(err.mock.calls.filter((c) => String(c[0]).includes('could not be had'))).toHaveLength(1);
+  });
+
+  it('a server that serves no client follows no reference', async () => {
+    delete process.env.CLIENT_DIST;
+    const f = follower();
+    publish('2026-12-21-bbbbbbb', 'SecondApi');
+    vi.spyOn(GitApi, 'upstream').mockResolvedValue(read([]));
+    await asUpdate(() => look(f));
+    expect(existsSync(join(dir, 'api', 'reference.json'))).toBe(false);
   });
 });

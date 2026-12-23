@@ -119,6 +119,11 @@ import {
 // whose placement is immaterial.
 // ⭐ `Butcherable` innermost (controller-liquidity D14): a carcass answers
 // the butcher's knife with its own ledger.
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Attired, Organism, Vitals, Thermal rather than Organism,
+// Attired, Vitals, Thermal. The tree has no one order for those lines yet;
+// choosing one is the owner's.
 const CorpseBase = PostmortemMixin(
   ConcealableMixin(
     ContaminableMixin(

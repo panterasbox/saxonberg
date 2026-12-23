@@ -31,6 +31,9 @@ const HOT_SHOP = [
   "trade/glass/cmd/glass/crack.yaml",
 ];
 
+// mixin-order: diverges -- a subclass cannot reorder its base: Tool already
+// composes Durable, so this stack's Container outside Durable (captureSlice)
+// stands until the base takes the mixin itself.
 export default class Blowpipe extends FormingMixin(ContainerMixin(Tool)) {
   // ⭐ A verb an object affords is a static on the class — the pipe
   // affords the hot shop to whoever holds it (environment = the carrier).

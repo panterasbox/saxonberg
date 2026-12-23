@@ -19,4 +19,8 @@ import { TintedMixin } from "../lib/Tinted";
 // ⭐ A bottle remelts because it is warm (ceramics W0, ruling C): in a
 // hot kiln it melts by phase change into the pot beside it, its iron with
 // it — a green bottle comes back green. No class changes at any rung.
-export default class GlassBottle extends TintedMixin(AlloyedMixin(MeltableMixin(Package))) {}
+export default class GlassBottle extends TintedMixin(
+  MeltableMixin(
+    AlloyedMixin(Package),
+  ),
+) {}

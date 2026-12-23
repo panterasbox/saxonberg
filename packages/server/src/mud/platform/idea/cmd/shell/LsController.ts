@@ -20,6 +20,7 @@ import type { MqlOneResult } from '../../../../api/mql';
 import { PathPatternApi } from '../../../../api/path-pattern';
 import { SourceTreeApi, SourceTreeSandboxError } from '../../../../api/source-tree';
 import { AccessApi } from '../../../../api/access';
+import { TemplateApi } from '../../../../api/template';
 import { Template } from '../../../../lib/stuff/Template';
 import { DocumentApi } from '../../../../api/document';
 
@@ -115,10 +116,15 @@ export default class LsController extends CommandController<LsModel> {
   ): Promise<void> {
     const hasGlob = GLOB_RE.test(basePath);
     if (hasGlob) {
-      // Glob over all templates (descendants of the longest non-glob
-      // prefix), filtered by PathPatternApi.matches. v1 keeps it
-      // simple: walk all descendants of root and filter.
-      const all = await Template.findDescendants('/');
+      // Glob over the rows under the longest non-glob prefix, filtered by
+      // PathPatternApi.matches — read through the reader's door, so an
+      // access token's read bounds hold at that prefix (cms D8).
+      const fixed: string[] = [];
+      for (const seg of basePath.split('/').slice(1)) {
+        if (GLOB_RE.test(seg)) break;
+        fixed.push(seg);
+      }
+      const all = await TemplateApi.rowsUnder(`/${fixed.join('/')}`);
       const matched = all
         .filter((t) => PathPatternApi.matches(t.path, basePath))
         .map((t) => t.path)
@@ -126,7 +132,7 @@ export default class LsController extends CommandController<LsModel> {
       lines.push(...matched);
       return;
     }
-    const direct = await Template.findDescendants(basePath);
+    const direct = await TemplateApi.rowsUnder(basePath);
     const baseSegments = basePath === '/' ? 0 : basePath.split('/').length;
     for (const tpl of direct.sort((a, b) => a.path.localeCompare(b.path))) {
       const tplSegments = tpl.path.split('/').length;

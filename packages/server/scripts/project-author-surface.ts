@@ -1,6 +1,7 @@
 /**
  * project-author-surface — the three-tier author-surface projection
- * over TypeDoc's `api-model.json`.
+ * over the reference run's TypeDoc models (`docs/api/model/*.json`, one per
+ * run — the kernel and the pack groups; `scripts/build-reference.ts`).
  *
  * The surface-architecture refactor makes the author-facing doc surface
  * a *computed projection*, not a hand-curated index. This script reads
@@ -45,7 +46,7 @@
  * small fixture model; the CLI tail reads/writes the real files.
  */
 
-import { readFileSync, writeFileSync } from "fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join, resolve } from "path";
 
@@ -195,6 +196,20 @@ export interface AuthorSurface {
    * summaries said what one method did, which is not what a mixin is.
    */
   mixins: MixinSummary[];
+  /**
+   * ⭐ Where the reference was published (cms D11), from the two build-time
+   * variables `SAXONBERG_REFERENCE_URL` and `SAXONBERG_PUBLIC_URL` — a fact
+   * about where the artifact went, so it travels with the artifact. `null`
+   * when the build was not told (a local build): the game then shows no
+   * link.
+   */
+  site: { base: string | null; wiki: string | null };
+  /**
+   * Help id → the page's path under `site.base`, taken from each
+   * reflection's own TypeDoc URL as the run rendered it (the
+   * `typedoc-site` plugin's map) — never re-derived from the file layout.
+   */
+  sitePages: Record<string, string>;
 }
 
 /** A mixin's name (no `Mixin` suffix) and its factory's first paragraph. */
@@ -660,11 +675,32 @@ function extractTsdoc(member: Refl): MemberTsdoc {
   return { summary, params, returns, examples };
 }
 
+/** What one model's projection is told besides the model (cms D11). */
+export interface ProjectionOptions {
+  /** Reflection id → its page URL in this run's site (the `typedoc-site` plugin's map). */
+  urls?: Readonly<Record<string, string>>;
+  /** The run's folder under the site root (`''` for the kernel, `packs/<group>/` for a pack group). */
+  sitePrefix?: string;
+  /** Where the site is published; both null for a local build. */
+  site?: { base: string | null; wiki: string | null };
+}
+
 /**
  * Build the three-tier author surface + the re-export report from a
  * TypeDoc project model. Pure — no IO.
  */
-export function projectAuthorSurface(project: Refl): ProjectionResult {
+export function projectAuthorSurface(project: Refl, opts: ProjectionOptions = {}): ProjectionResult {
+  // ⭐ Help id → page, from the reflection's own URL in this run (D11).
+  const sitePages: Record<string, string> = {};
+  const pageOf = (id: number | undefined): string | null => {
+    if (id === undefined) return null;
+    const url = opts.urls?.[String(id)];
+    return url === undefined ? null : `${opts.sitePrefix ?? ""}${url}`;
+  };
+  const putPage = (helpId: string, id: number | undefined): void => {
+    const page = pageOf(id);
+    if (page !== null && sitePages[helpId] === undefined) sitePages[helpId] = page;
+  };
   const consumer: ConsumerMember[] = [];
   const unclassifiedReport: UnclassifiedMember[] = [];
   // hook name → { contract, faces } accumulated across the codebase.
@@ -744,6 +780,7 @@ export function projectAuthorSurface(project: Refl): ProjectionResult {
     for (const cls of mod.children ?? []) {
       if (cls.kind !== Kind.Class && cls.kind !== Kind.Interface) continue;
       const apiClass = isApiClass(cls, mod.name);
+      if (apiClass) putPage(`api.${cls.name}`, cls.id);
       // `mud/api/mml/**`, `mud/api/mql/**` — internals of a sealing face.
       const sealedSubdir =
         mod.name.startsWith("mud/api/") &&
@@ -862,6 +899,7 @@ export function projectAuthorSurface(project: Refl): ProjectionResult {
         }
         if (tsdoc.examples.length > 0) entry.examples = tsdoc.examples;
         consumer.push(entry);
+        if (isStaticApi) putPage(`api.${cls.name}.${member.name}`, member.id);
       }
     }
   }
@@ -891,6 +929,7 @@ export function projectAuthorSurface(project: Refl): ProjectionResult {
         module: hit.module,
         kind: hit.refl.kind,
       });
+      putPage(`type.${hit.refl.name}`, id);
     }
   }
   types.sort((a, b) => a.name.localeCompare(b.name));
@@ -940,6 +979,8 @@ export function projectAuthorSurface(project: Refl): ProjectionResult {
       if (child.kind !== Kind.Function || !/Mixin$/.test(child.name)) continue;
       const name = child.name.replace(/Mixin$/, "");
       if (seenMixin.has(name)) continue;
+      // The factory's page, summary or none: the reference is the code's.
+      putPage(`mixin.${name}`, child.id);
       const summary = extractTsdoc(child).summary.split(/\n\s*\n/)[0]!.trim();
       if (!summary) continue;
       seenMixin.add(name);
@@ -953,36 +994,191 @@ export function projectAuthorSurface(project: Refl): ProjectionResult {
   unclassifiedReport.sort((a, b) => a.qualified.localeCompare(b.qualified));
 
   return {
-    surface: { consumer, extension, types, mixins },
+    surface: {
+      consumer,
+      extension,
+      types,
+      mixins,
+      site: opts.site ?? { base: null, wiki: null },
+      sitePages: sortedRecord(sitePages),
+    },
     reexportReport,
     unclassifiedReport,
   };
 }
 
+/** A record with its keys in order (a stable file). */
+function sortedRecord<T>(rec: Record<string, T>): Record<string, T> {
+  const out: Record<string, T> = {};
+  for (const k of Object.keys(rec).sort()) out[k] = rec[k]!;
+  return out;
+}
+
+/**
+ * ⭐ One surface from the runs' projections (cms W3): the reference is
+ * built as SEPARATE TypeDoc runs — the kernel, then the packs in groups —
+ * because one run over all of it does not fit a runner. Each run's model
+ * is projected on its own (a reflection id means something only inside its
+ * own model), and the projections are joined here: members and types
+ * concatenated, a hook's faces united under its first contract, a mixin
+ * and a site page kept from the first run that has it.
+ */
+export function mergeProjections(parts: readonly ProjectionResult[]): ProjectionResult {
+  const consumer: ConsumerMember[] = [];
+  const extension = new Map<string, { contract: string; faces: string[] }>();
+  const types: TypeEntry[] = [];
+  const typeKeys = new Set<string>();
+  const mixins = new Map<string, MixinSummary>();
+  const sitePages: Record<string, string> = {};
+  const reexportReport: ReexportIssue[] = [];
+  const unclassifiedReport: UnclassifiedMember[] = [];
+  let site: AuthorSurface["site"] = { base: null, wiki: null };
+  for (const part of parts) {
+    const s = part.surface;
+    consumer.push(...s.consumer);
+    for (const hook of s.extension) {
+      const entry = extension.get(hook.name) ?? { contract: "", faces: [] };
+      if (!entry.contract && hook.contract) entry.contract = hook.contract;
+      entry.faces.push(...hook.faces);
+      extension.set(hook.name, entry);
+    }
+    for (const t of s.types) {
+      const key = `${t.module}#${t.name}`;
+      if (typeKeys.has(key)) continue;
+      typeKeys.add(key);
+      types.push(t);
+    }
+    for (const m of s.mixins) if (!mixins.has(m.name)) mixins.set(m.name, m);
+    for (const [id, page] of Object.entries(s.sitePages)) sitePages[id] ??= page;
+    if (s.site.base !== null || s.site.wiki !== null) site = s.site;
+    reexportReport.push(...part.reexportReport);
+    unclassifiedReport.push(...part.unclassifiedReport);
+  }
+  return {
+    surface: {
+      consumer: consumer.sort((a, b) => a.qualified.localeCompare(b.qualified)),
+      extension: [...extension.entries()]
+        .map(([name, e]) => ({ name, contract: e.contract, faces: e.faces.sort() }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+      types: types.sort((a, b) => a.name.localeCompare(b.name)),
+      mixins: [...mixins.values()].sort((a, b) => a.name.localeCompare(b.name)),
+      site,
+      sitePages: sortedRecord(sitePages),
+    },
+    reexportReport: reexportReport.sort((a, b) => a.face.localeCompare(b.face)),
+    unclassifiedReport: unclassifiedReport.sort((a, b) => a.qualified.localeCompare(b.qualified)),
+  };
+}
+
+/** The `@authorable` schemas of several runs as one (a mixin lives in one run). */
+export function mergeAuthorableFields(parts: readonly AuthorableFieldsArtifact[]): AuthorableFieldsArtifact {
+  const fields: Record<string, AuthorableFieldDescriptor[]> = {};
+  const unclassified: string[] = [];
+  const doubleClassified: string[] = [];
+  for (const part of parts) {
+    for (const [mixin, list] of Object.entries(part.fields)) fields[mixin] ??= list;
+    unclassified.push(...part.coverage.unclassified);
+    doubleClassified.push(...part.coverage.doubleClassified);
+  }
+  return {
+    fields: sortedRecord(fields),
+    coverage: { unclassified: unclassified.sort(), doubleClassified: doubleClassified.sort() },
+  };
+}
+
+/**
+ * ⭐ The reference run's manifest (`docs/api/model/run.json`), written by
+ * `build-reference.ts` BEFORE any TypeDoc run starts: when the run began
+ * and which models it makes. The projection reads only what it names.
+ */
+export interface ReferenceRun {
+  /** When the run began, ms since the epoch. */
+  startedAt: number;
+  /** One per TypeDoc run, in order: its model's name and its folder under the site root. */
+  groups: { name: string; sitePrefix: string }[];
+}
+
+/**
+ * ⭐⭐ Why a run's models may not be projected, or null when they may
+ * (cms W0's finding): TypeDoc 0.28 once wrote the HTML and FAILED to write
+ * the model, and the projection then ran over a three-month-old model with
+ * exit 0. A model that is missing, or older than the run it follows, is
+ * refused — never silently projected. `mtimeOf` answers a file's mtime
+ * (ms) or null when there is none.
+ */
+export function staleModelRefusal(
+  run: ReferenceRun,
+  modelDir: string,
+  mtimeOf: (file: string) => number | null,
+): string | null {
+  if (run.groups.length === 0) return `${join(modelDir, "run.json")} names no TypeDoc run`;
+  for (const g of run.groups) {
+    const file = join(modelDir, `${g.name}.json`);
+    const at = mtimeOf(file);
+    if (at === null) return `${file} is missing — its TypeDoc run did not write it`;
+    if (at < run.startedAt) {
+      return `${file} is older than the run it follows (written ${new Date(at).toISOString()}, the run began ${new Date(run.startedAt).toISOString()}) — its TypeDoc run did not write it`;
+    }
+  }
+  return null;
+}
+
 // ── CLI ─────────────────────────────────────────────────────────────
+
+/**
+ * A build-time address, or null when unset or blank. The reference's base
+ * ends in one `/` (a page path is appended to it, D11); the wiki's ends in
+ * none (a `/wiki/<ns>/<page>` path is).
+ */
+function urlVar(name: string, trailingSlash: boolean): string | null {
+  const v = (process.env[name] ?? "").trim().replace(/\/+$/, "");
+  if (v === "") return null;
+  return trailingSlash ? `${v}/` : v;
+}
 
 function main(): void {
   const here = dirname(fileURLToPath(import.meta.url));
-  const modelPath =
-    process.argv[2] ?? resolve(here, "..", "docs", "api", "api-model.json");
-  const outPath =
-    process.argv[3] ?? join(dirname(modelPath), "author-surface.json");
+  const apiDir = process.argv[2] ?? resolve(here, "..", "docs", "api");
+  const modelDir = join(apiDir, "model");
+  const outPath = join(apiDir, "author-surface.json");
 
-  const project = JSON.parse(readFileSync(modelPath, "utf8")) as Refl;
-  const { surface, reexportReport, unclassifiedReport } =
-    projectAuthorSurface(project);
+  const runFile = join(modelDir, "run.json");
+  if (!existsSync(runFile)) {
+    console.error(`author-surface: ${runFile} is missing — run \`pnpm run docs\` (scripts/build-reference.ts) first`);
+    process.exit(1);
+  }
+  const run = JSON.parse(readFileSync(runFile, "utf8")) as ReferenceRun;
+  const refused = staleModelRefusal(run, modelDir, (f) => (existsSync(f) ? statSync(f).mtimeMs : null));
+  if (refused !== null) {
+    console.error(`author-surface: refused — ${refused}`);
+    process.exit(1);
+  }
+  const site = { base: urlVar("SAXONBERG_REFERENCE_URL", true), wiki: urlVar("SAXONBERG_PUBLIC_URL", false) };
+  const parts: ProjectionResult[] = [];
+  const authorables: AuthorableFieldsArtifact[] = [];
+  for (const g of run.groups) {
+    const project = JSON.parse(readFileSync(join(modelDir, `${g.name}.json`), "utf8")) as Refl;
+    const urlsFile = join(modelDir, `${g.name}.urls.json`);
+    const urls = existsSync(urlsFile)
+      ? (JSON.parse(readFileSync(urlsFile, "utf8")) as Record<string, string>)
+      : {};
+    parts.push(projectAuthorSurface(project, { urls, sitePrefix: g.sitePrefix, site }));
+    authorables.push(projectAuthorableFields(project));
+  }
+  const { surface, reexportReport, unclassifiedReport } = mergeProjections(parts);
 
   writeFileSync(outPath, JSON.stringify(surface, null, 2));
 
   console.log(
     `author-surface: ${surface.consumer.length} consumer, ` +
-      `${surface.extension.length} extension, ${surface.types.length} types ` +
-      `→ ${outPath}`
+      `${surface.extension.length} extension, ${surface.types.length} types, ` +
+      `${surface.mixins.length} mixins, ${Object.keys(surface.sitePages).length} site pages ` +
+      `from ${run.groups.length} run(s) → ${outPath}`
   );
 
   // Second artifact: the @authorable field schema (Studio composer).
-  const authorablePath = join(dirname(outPath), "authorable-fields.json");
-  const authorable = projectAuthorableFields(project);
+  const authorablePath = join(apiDir, "authorable-fields.json");
+  const authorable = mergeAuthorableFields(authorables);
   writeFileSync(authorablePath, JSON.stringify(authorable, null, 2));
   const authorableCount = Object.values(authorable.fields).reduce(
     (n, d) => n + d.length,

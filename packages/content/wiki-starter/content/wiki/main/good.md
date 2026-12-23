@@ -1,8 +1,10 @@
 ---
 title: Good
 subject:
-  kind: mixin
-  ref: ChattelMixin
+  kind: composition
+  refs:
+  - ChattelMixin
+  - ConcealableMixin
 tags:
 - substrate
 - trade
@@ -30,10 +32,9 @@ of a thing you cannot carry belongs to whoever holds the land.
 
 ## What in this world can belong to somebody {#composed-by}
 
-The two capabilities below are what a good HAS, and a thing that
-has either has both — so the panel for one is the roster for the rung.
-
-<composition kind="mixin" of="ChattelMixin"/>
+The two capabilities at the foot of this page are what a good HAS, and
+a thing that has either has both — so the panel of what composes them
+together is the roster for the rung.
 
 ## The test {#the-test}
 

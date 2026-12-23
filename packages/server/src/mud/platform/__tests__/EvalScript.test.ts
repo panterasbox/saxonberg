@@ -173,6 +173,22 @@ describe('EvalScript', () => {
       }
     });
 
+    it('⭐ refuses an import with the import guard\'s line, `eval` in the file\'s place (cms D24, ruling 17)', async () => {
+      script.setCode("return await import('mongodb');");
+      await expect(script.run(receiver)).rejects.toThrow(
+        "eval may not import mongodb: the game's own code reads the database, and reading around it breaks Access Act 6.1.",
+      );
+      // As the code passed it, wherever the import sits; strings, comments
+      // and `x.import(` are not imports.
+      script.setCode("const n = 'node:' + 'fs'; return `${await import(n)}`;");
+      await expect(script.run(receiver)).rejects.toThrow(/^eval may not import node:fs: the game's own code reads/);
+      script.setCode("/* import('x') */ return ['import(\\'y\\')', `import(z)`, { import(q) { return q; } }.import(3)];");
+      expect(await script.run(receiver)).toEqual(["import('y')", 'import(z)', 3]);
+      // The world stays up: the next eval runs.
+      script.setCode('return 7;');
+      expect(await script.run(receiver)).toBe(7);
+    });
+
     it('blocks access to host `globalThis.process`', async () => {
       // Even reaching through globalThis must not surface the host's
       // process. The sandbox's globalThis is its own object.
@@ -257,22 +273,39 @@ describe('EvalScript', () => {
   });
 
   describe('⭐ the budget (eval.timeoutMs) holds every shape of runaway', () => {
+    /**
+     * ⭐ The run's own baseline (#351): how long a trivial script takes on
+     * this box, right now. "Answered in time" is the 200 ms budget plus a
+     * margin scaled by that baseline — so a loaded box (one full-suite run
+     * saw 7 s) stretches the bound with everything else, while a runaway
+     * the budget did NOT stop still blows through it.
+     */
+    async function inTime(): Promise<number> {
+      script.setCode('return 1;');
+      const t0 = Date.now();
+      await script.run(receiver, { timeoutMs: 200 });
+      return 700 + 10 * (Date.now() - t0);
+    }
+
     it('a synchronous loop', async () => {
+      const bound = await inTime();
       script.setCode('while (true) {}');
       const t0 = Date.now();
       await expect(script.run(receiver, { timeoutMs: 200 })).rejects.toThrow(
         /timed out after 200 ms \(eval\.timeoutMs\)/,
       );
-      expect(Date.now() - t0).toBeLessThan(700);
+      expect(Date.now() - t0).toBeLessThan(bound);
     });
 
     it('an awaited tail that outlives it — abandoned, answered in time', async () => {
+      const bound = await inTime();
       script.setCode('await new Promise((r) => ScheduleApi.schedule(3000, r)); return 1;');
       const t0 = Date.now();
       await expect(script.run(receiver, { timeoutMs: 200 })).rejects.toThrow(
         /timed out after 200 ms .*abandoned/,
       );
-      expect(Date.now() - t0).toBeLessThan(700);
+      // Under 3 s on any box: it did not wait for the tail.
+      expect(Date.now() - t0).toBeLessThan(Math.min(bound, 3000));
     });
 
     it('a runaway that keeps calling into the world is refused past the deadline', async () => {

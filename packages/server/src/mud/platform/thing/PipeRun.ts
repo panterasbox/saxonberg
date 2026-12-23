@@ -87,6 +87,11 @@ function stateAugmenter(text: string, host: Stuff): string {
   return `${text}\n\nIt is ${host.stateWords()}.`;
 }
 
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Bulkable, Durable, Assembled, Thermal rather than
+// Bulkable, Thermal, Durable, Assembled. The tree has no one order for those
+// lines yet; choosing one is the owner's.
 const PipeRunBase = AdornmentMixin(
   AssembledMixin(DurableMixin(ThermalMixin(BulkableMixin(Good)))),
 );

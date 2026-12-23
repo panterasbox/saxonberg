@@ -39,10 +39,16 @@ import { DurableMixin } from '@saxonberg/server/mud/lib/material/Durable';
 // `accepts: WieldableMixin`, so a smoker that is not wieldable cannot BE
 // in a hand, and the read would have found nothing forever. Caught by the
 // sting test refusing to put one in a hand.
-const SmokerBase = BurnerMixin(
-  WieldableMixin(
-    SlottableMixin(
-      ThermalMixin(AssembledMixin(DurableMixin(DetailedMixin(Good)))),
+const SmokerBase = WieldableMixin(
+  BurnerMixin(
+    ThermalMixin(
+      SlottableMixin(
+        AssembledMixin(
+          DurableMixin(
+            DetailedMixin(Good),
+          ),
+        ),
+      ),
     ),
   ),
 );

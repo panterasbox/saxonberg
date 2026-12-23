@@ -160,13 +160,14 @@ const greenAugmenter: MarkupAugmenter = (text, host, _viewer, opts) => {
   return text && text.length > 0 ? `${text}\n\n${all}` : all;
 };
 
+// mixin-order: outside MoistureMixin -- dryingCrackRisk: this layer's answer stands over the inner one's
 export function GreenwareMixin<TBase extends MixinConstructor<Stuff & Wet & Moist>>(Base: TBase) {
   // ⭐ A green piece is CARVED (`CarvableMixin`) — trim, turn a foot, cut a
   // design — and takes an IMPRESSION (`ImpressibleMixin`) — a maker's mark —
   // and so affords `carve` and `impress` to whoever is holding it or beside
   // it. Its own plan asks for the edge. Without the affordance `carve foot
   // on mug` was "I don't understand" (the ceramics drive).
-  class GreenwareMixin extends CarvableMixin(ImpressibleMixin(Base)) implements Greenware {
+  class GreenwareMixin extends ImpressibleMixin(CarvableMixin(Base)) implements Greenware {
     static _mixinName = 'GreenwareMixin';
 
     static markupAugmenters: MarkupAugmenter[] = [greenAugmenter];

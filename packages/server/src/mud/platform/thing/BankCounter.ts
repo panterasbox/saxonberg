@@ -29,11 +29,7 @@ import { AttendantMixin } from "../../lib/attendant/Attendant";
 import { BANK_CIRCLE_EFFECT } from "../../lib/banking/BankDialogueEffect";
 import type { FieldMeta } from "../../lib/mixin";
 
-const BankCounterBase = AttendantMixin(
-  BankMixin(
-    Holder,
-  ),
-);
+const BankCounterBase = BankMixin(AttendantMixin(Holder));
 
 export default class BankCounter extends BankCounterBase {
   static fieldMeta: FieldMeta = {

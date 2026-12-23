@@ -46,6 +46,13 @@ const PRIME_MINISTER = 'prime-minister';
 /** The most drafts one commission draws — a variant grid (owner). */
 const MAX_DRAFTS = 4;
 
+/**
+ * The most rows one set reads (#365): a set is a family judged at once —
+ * the species, a locality's things — never the world. A path with more
+ * rows under it is refused before any of them is loaded.
+ */
+const MAX_SET_ROWS = 500;
+
 /** A thing a commission or an approval reads its facts and words from, and lets go of after (D12). */
 interface Specimen {
   ok: true;
@@ -229,9 +236,13 @@ export class IllustrationLogic extends ApiLogic {
   @CallSecurity(IllustrationApiCallers)
   public async setUnder(path: string): Promise<IllustrationSet> {
     const base = path.length > 1 ? path.replace(/\/+$/, '') : path;
+    // ⭐ The floor (#365): read one row past the most, and refuse before
+    // loading any class — `--set /` never walks the world.
+    const rows = await Template.findDescendants(base, { limit: MAX_SET_ROWS + 1 });
+    if (rows.length > MAX_SET_ROWS) throw new Refusal('set-too-large', { path: base, most: MAX_SET_ROWS });
     const images = this.images();
     const subjects = new Set<string>(images.subjectsUnder(base));
-    for (const row of await Template.findDescendants(base)) {
+    for (const row of rows) {
       if (!(row instanceof LeafTemplate) || row.isAbstract() || !row.class) continue;
       if (await this.drawsVisible(row.class)) subjects.add(row.path);
     }

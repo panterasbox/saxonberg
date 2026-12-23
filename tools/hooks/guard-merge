@@ -1,7 +1,7 @@
 #!/bin/sh
 # PreToolUse(mcp__gitlab__merge_merge_request): no merge on an unverified
 # claim. Before the GitLab merge runs, compare the source fingerprint of
-# the branch checked out here with the one tools/suite records after a
+# the MR's head on origin (refs/merge-requests/<iid>/head) with the one tools/suite records after a
 # green run (one unfiltered run, or one plus `--from` resumes on the same source). If they differ, or the branch is not pushed, the
 # merge is put to the OWNER as a permission prompt with the reason — it
 # is never silently allowed and never hard-refused (the owner may merge
@@ -15,36 +15,49 @@
 # to conclude."
 root=${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}
 cd "$root" || exit 0
-iid=$(jq -r '.tool_input.merge_request_iid // "?"')
-branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
+input=$(cat)
+iid=$(printf '%s' "$input" | jq -r '.tool_input.merge_request_iid // "?"')
+asked_sha=$(printf '%s' "$input" | jq -r '.tool_input.sha // ""')
 problem=''
+# ⭐ What the MR merges is its SOURCE BRANCH's head on origin — never what
+# this worktree has checked out (#262: the master worktree sits detached by
+# rule, so reading HEAD made every merge from it ask, docs-only included).
+# GitLab publishes every MR's head as refs/merge-requests/<iid>/head; fetch
+# that. The tool's own `sha`, when given, is the fallback.
+mr=''
+case "$iid" in
+  *[!0-9]*|'') ;;
+  *) git fetch -q origin "refs/merge-requests/$iid/head" 2>/dev/null && mr=$(git rev-parse -q --verify FETCH_HEAD 2>/dev/null) ;;
+esac
+if [ -z "$mr" ] && [ -n "$asked_sha" ] && git cat-file -e "$asked_sha^{commit}" 2>/dev/null; then
+  mr=$asked_sha
+fi
+git fetch -q origin master 2>/dev/null
 # A merge that changes no SOURCE needs no suite (CLAUDE.md: "a green run
-# stays valid until a SOURCE file changes"): if the branch's source
-# fingerprint equals its fork point's, the MR is docs-only — allow silently.
-# Still requires the branch pushed as checked out, so the check is of what
-# the MR actually merges.
-if [ "$branch" != "HEAD" ] && [ "$branch" != "master" ] \
-  && git fetch -q origin "$branch" master 2>/dev/null \
-  && [ "$(git rev-parse HEAD)" = "$(git rev-parse -q --verify "refs/remotes/origin/$branch" 2>/dev/null)" ] \
-  && base=$(git merge-base HEAD origin/master 2>/dev/null) \
-  && [ "$(tools/source-fingerprint HEAD)" = "$(tools/source-fingerprint "$base")" ]; then
+# stays valid until a SOURCE file changes"): if the MR head's source
+# fingerprint equals its fork point's, the MR is docs-only — allow silently,
+# from any worktree, checked out on anything.
+if [ -n "$mr" ] \
+  && base=$(git merge-base "$mr" origin/master 2>/dev/null) \
+  && [ "$(tools/source-fingerprint "$mr")" = "$(tools/source-fingerprint "$base")" ]; then
   exit 0
 fi
-if [ "$branch" = "HEAD" ] || [ "$branch" = "master" ]; then
-  problem="this worktree is not on a feature branch ($branch), so there is no suite record for what !$iid merges"
-elif git fetch -q origin "$branch" 2>/dev/null; [ "$(git rev-parse HEAD)" != "$(git rev-parse -q --verify "refs/remotes/origin/$branch" 2>/dev/null)" ]; then
-  # ⚠ Not '@{u}': a branch made from origin/master tracks origin/master,
-  # so an unpushed branch would pass. Compare with its OWN ref on origin.
-  problem="$branch is not pushed as checked out here (local and origin differ), so the code !$iid merges is not the code this worktree tested"
+# Source changed: the evidence is this worktree's suite record, so it speaks
+# for the MR only when this worktree holds exactly the MR's head.
+branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
+if [ -z "$mr" ]; then
+  problem="the head of !$iid could not be read from origin (refs/merge-requests/$iid/head), so nothing says what it merges"
+elif [ "$(git rev-parse HEAD)" != "$mr" ]; then
+  problem="this worktree ($branch at $(git rev-parse --short HEAD)) does not hold the head of !$iid ($(git rev-parse --short "$mr")), so its suite record cannot speak for what !$iid merges"
 elif ! tools/source-fingerprint --dirty; then
-  problem="$branch has modified source files that are not committed"
+  problem="the worktree holding !$iid has modified source files that are not committed"
 else
-  now=$(tools/source-fingerprint)
+  now=$(tools/source-fingerprint "$mr")
   rec=$(cut -d' ' -f1 .suite/green 2>/dev/null)
   if [ -z "$rec" ]; then
     problem="no full suite has passed in this worktree (no .suite/green)"
   elif [ "$rec" != "$now" ]; then
-    problem="the last green full suite ($(cut -d' ' -f2- .suite/green)) was for different source than $branch now has"
+    problem="the last green full suite ($(cut -d' ' -f2- .suite/green)) was for different source than !$iid merges"
   fi
 fi
 if [ -n "$problem" ]; then

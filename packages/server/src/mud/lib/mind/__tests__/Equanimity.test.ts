@@ -29,7 +29,8 @@ import { BiomeApi } from '../../../api/biome';
 import { ContainmentApi } from '../../../api/containment';
 import { Idea } from '../../stuff/Idea';
 import { ContainerMixin } from '../../spatial/Container';
-import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
+import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegistry';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
 class Mind extends EquanimityMixin(Actor) {}
@@ -393,6 +394,24 @@ describe('equanimity — one meter on every mind', () => {
       const m = mind();
       vi.spyOn(m, 'heatBudget').mockReturnValue({ regime: 'overheating' } as never);
       expect(m.coupledConsumers().find((x) => x.key === EQUANIMITY_RESERVE_KEY)!.throttle).toBeCloseTo(0.75);
+    });
+
+    it('#357: a reconcile over hours reads the heat budget ONCE, not once a slice', () => {
+      // The metabolism runs only where a world clock stands.
+      makeStuffAtPath(() => new WorldClockRegistry(), '/platform/idea/registry/WorldClockRegistry');
+      const m = mind();
+      const budget = vi.spyOn(m, 'heatBudget').mockReturnValue({ regime: 'overheating' } as never);
+      m.reconcileMetabolism(); // stamps the clock
+      now += 3 * 3600; // 180 one-minute slices
+      budget.mockClear();
+      const slices = vi.spyOn(m as unknown as { integrateSlice(s: number): void }, 'integrateSlice');
+      m.reconcileMetabolism();
+      expect(slices.mock.calls.length).toBeGreaterThan(100);
+      expect(budget.mock.calls.length).toBe(1);
+      // …and outside a reconcile the read is live again.
+      budget.mockClear();
+      m.coupledConsumers();
+      expect(budget.mock.calls.length).toBe(1);
     });
 
     it('9 · asleep, the mind recovers at twice the waking rate', () => {

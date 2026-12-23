@@ -16,7 +16,7 @@
  *   by a class called `PersistentLocale`, **which no longer
  *   exists**; this paragraph cited it in the present tense until the
  *   base-class narrowing (2026-09-30). The rule survives its class.
- *   The Wood is that shape with two mixins inside the outermost
+ *   The Wood is that shape with two mixins of its own beside
  *   `Persistable`, which is exactly why it could not have extended it. No `WarrenMember`: a clearing lives in a zone, not in a
  *   holding.
  * - **`SoilMixin(ReservedMixin(…))`** — the ground half, named first as
@@ -35,7 +35,9 @@
  *   its reserves; *a reserve is state*), rain-fed and generous: the LIMIT
  *   is the increment, not husbandry.
  * - **`StandMixin`** over the soil because it drinks it (the Sward rule).
- * - **`PersistableMixin`** OUTERMOST — the host rule.
+ * - **`PersistableMixin`** — the host rule. It shares no member with the
+ *   stand or the felling, so it sits where the canonical mixin order puts
+ *   a kernel layer: beneath the pack's two (cms D18).
  *
  * ## How it is minted and restored
  *
@@ -92,9 +94,11 @@ const LITRES_PER_M2_LOAM = 45;
 // The ground half first, named — the Field/GardenBed rule.
 const WoodGround = SoilMixin(ReservedMixin(Locale));
 // The stand goes OVER the soil because it drinks it (the Sward rule).
-// Persistable OUTERMOST — the host rule.
-// ⭐ Fellable over the stand: the felling is the stand's (controller-liquidity W11).
-const WoodBase = PersistableMixin(FellableMixin(StandMixin(WoodGround)));
+// Persistable — the host rule. It shares no member with the stand or the
+// felling, so the canonical mixin order (cms D18) puts the kernel layer
+// beneath the pack's two.
+// ⭐ Fellable with the stand: the felling is the stand's (controller-liquidity W11).
+const WoodBase = StandMixin(FellableMixin(PersistableMixin(WoodGround)));
 
 export default class Wood extends WoodBase {
   static fieldMeta: FieldMeta = {

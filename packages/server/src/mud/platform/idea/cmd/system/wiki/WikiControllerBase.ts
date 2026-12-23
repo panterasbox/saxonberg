@@ -32,9 +32,8 @@ import { TemplatePaths } from '../../../../../lib/paths';
 import WikiRegistry, { SNIPPET_NAMESPACE, WikiConflict } from '../../../registry/WikiRegistry';
 import { Refusal } from '../../../../../lib/errors';
 import WikiRenderer from '../../../WikiRenderer';
-import { WikiPage, type SubjectKind, type WikiSubject } from '../../../../../lib/wiki/WikiPage';
+import { WikiPage, type WikiSubject } from '../../../../../lib/wiki/WikiPage';
 import { SpoilerLevels, type SpoilerLevel } from '../../../../../lib/wiki/render';
-import { Sections } from '../../../../../lib/wiki/Section';
 import type { WikiPageFrame } from '@saxonberg/types';
 
 export interface WikiModel extends CommandModel {
@@ -71,10 +70,7 @@ export const TOPIC = 'shell.result';
  * rather than `shell.result.` because it is world content, and because
  * a player who filters the shell family should still get the card.
  */
-const PAGE_TOPIC = 'publication.wiki';
-
-/** The subject kinds a `--subject` option may name. */
-const SUBJECT_KINDS: readonly SubjectKind[] = ['template', 'mixin', 'command'];
+export const PAGE_TOPIC = 'publication.wiki';
 
 export abstract class WikiControllerBase extends CommandController<WikiModel> {
   /**
@@ -293,33 +289,18 @@ export abstract class WikiControllerBase extends CommandController<WikiModel> {
     preview = false,
   ): Promise<string | null> {
     const registry = await this.registry();
-    let mayEdit = false;
-    try {
-      mayEdit = await registry.mayEdit(page);
-    } catch {
-      // A display hint is never worth failing a read over.
-      mayEdit = false;
-    }
-    const subject = page.getSubject();
-    const frame: WikiPageFrame = {
-      kind: 'wiki-page',
-      handle: page.getHandle(),
-      title: page.getTitle(),
-      rev: page.getRev(),
-      body: rendered,
-      tags: [...page.getTags()],
-      related: [...page.getRelated()],
-      sections: Sections.list(draft ?? page.getBody()).map((s) => ({
-        level: s.level,
-        anchor: s.anchor,
-        title: s.title,
-      })),
-      subject: subject ? { kind: subject.kind, ref: subject.ref } : null,
-      updatedBy: page.getUpdatedBy(),
-      updatedAt: page.getUpdatedAt().getTime(),
-      mayEdit,
-      ...(preview ? { preview: true } : {}),
-    };
+    const frame = await registry.pageFrame(page, rendered, {
+      ...(draft !== undefined ? { draft } : {}),
+      preview,
+    });
+    return this.openReading(context, frame);
+  }
+
+  /**
+   * Send a read's frame on the side-channel and open — or touch — the one
+   * reading card with it (cms D16). Returns the card's instance id.
+   */
+  protected openReading(context: CommandContext, frame: WikiPageFrame): string | null {
     MessageApi.scene(context.commandGiver)
       .topic(PAGE_TOPIC)
       .toSelf(Mml.fromMarkup(''), frame)
@@ -332,11 +313,14 @@ export abstract class WikiControllerBase extends CommandController<WikiModel> {
      * card: a second render from source would be a second path along
      * which over-capability content could reach a client.
      */
+    // ⭐ The one reading card (cms D16), keyed `wiki`: a second read touches
+    // it and replaces the page in place.
     return CardApi.open(context, 'wiki', {
+      key: 'wiki',
       payload: { kind: 'wikiPage', page: frame },
       // ⭐ Named by the PAGE, not by "the wiki". A column of cards all
       // called "the wiki" is a column you cannot scan.
-      title: page.getTitle(),
+      title: frame.title,
     });
   }
 
@@ -357,8 +341,13 @@ export abstract class WikiControllerBase extends CommandController<WikiModel> {
     const kind = s.slice(0, colon).trim().toLowerCase();
     const ref = s.slice(colon + 1).trim();
     if (!ref) return 'invalid';
-    if (!(SUBJECT_KINDS as readonly string[]).includes(kind)) return 'invalid';
-    return { kind: kind as SubjectKind, ref };
+    if (kind === 'composition') {
+      // `composition:ContainerMixin,SealableMixin` — two members at least.
+      const refs = this.splitList(ref);
+      return refs[1] === undefined ? 'invalid' : { kind, refs };
+    }
+    if (kind === 'template' || kind === 'mixin' || kind === 'command') return { kind, ref };
+    return 'invalid';
   }
 
   /**

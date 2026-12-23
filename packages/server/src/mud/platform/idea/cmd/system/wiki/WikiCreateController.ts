@@ -19,7 +19,7 @@ export default class WikiCreateController extends WikiControllerBase {
     if (subject === 'invalid') {
       return this.fail(
         context,
-        `--subject must be template:<path>, mixin:<Name> or command:<file>`,
+        `--subject must be template:<path>, mixin:<Name>, command:<file> or composition:<A>,<B>`,
         'bad-subject',
       );
     }

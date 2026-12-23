@@ -6,8 +6,7 @@ import type { CommandContext } from '../../../../../api/command';
 import { MessageApi } from '../../../../../api/message';
 import { Mml } from '../../../../../api/mml';
 import { ExecutionContextApi } from '../../../../../api/execution-context';
-import { WikiPage } from '../../../../../lib/wiki/WikiPage';
-import { DEFAULT_NAMESPACE } from '../../../registry/WikiRegistry';
+import { SpoilerLevels, type SpoilerLevel } from '../../../../../lib/wiki/render';
 import { TOPIC, WikiControllerBase, type WikiModel } from './WikiControllerBase';
 
 export default class WikiReadController extends WikiControllerBase {
@@ -15,8 +14,12 @@ export default class WikiReadController extends WikiControllerBase {
     const ref = (model.page ?? '').trim();
     if (!ref) return this.fail(context, 'which page?', 'page-required');
     const registry = await this.registry();
-    const hit = await registry.resolve(ref);
-    if (!hit) {
+    // ⭐ One read (cms D13): a mixin's name opens its page — written, or its
+    // stub — the same read `help mixin.<Name>` makes.
+    const appetite =
+      model.spoiler !== undefined ? (SpoilerLevels.parse(model.spoiler) as SpoilerLevel) : undefined;
+    const reading = await registry.readingOf(ref, appetite !== undefined ? { appetite } : {});
+    if (!reading) {
       // A miss is an invitation, not an error: a wiki grows because
       // the reader who noticed the gap is the author who fills it.
       this.send(
@@ -26,18 +29,13 @@ export default class WikiReadController extends WikiControllerBase {
       context.note({ kind: 'empty-result', field: 'page', query: ref });
       return;
     }
-    const { page, viaAlias } = hit;
-    // ⭐ A page read is written content touched (standing plan D7): its path in the wiki tree.
-    ExecutionContextApi.notePresence('text', page.getPath());
-    const rendered = await this.render(page, model);
-    // ⭐ An old name redirects (paths D14): the read says so, naming the
-    // name it came by, so a reader following an old citation learns the
-    // page's name now.
-    const header = viaAlias
-      ? `${page.getTitle()}  (${page.getHandle()}, rev ${page.getRev()} — redirected from '${WikiPage.parseRef(ref, DEFAULT_NAMESPACE).name}')`
-      : `${page.getTitle()}  (${page.getHandle()}, rev ${page.getRev()})`;
+    const { page, frame, header } = reading;
+    // ⭐ A page read is written content touched (standing plan D7): its path
+    // in the wiki tree. A stub is nobody's writing, so it touches nothing.
+    if (!page.isStub()) ExecutionContextApi.notePresence('text', page.getPath());
+    const rendered = frame.body;
     // Card first, so `carded` states a fact rather than a promise.
-    const opened = await this.pushPage(context, page, rendered);
+    const opened = this.openReading(context, frame);
     this.sendCarded(
       context,
       Mml.fromMarkup(

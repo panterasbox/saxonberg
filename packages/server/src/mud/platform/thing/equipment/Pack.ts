@@ -43,6 +43,9 @@ import { SealableMixin } from '../../../lib/spatial/Sealable';
 // not), a shut pack hides what is in it (D24), and `close satchel` is the
 // shipped verb. Every pack starts OPEN (the constructor), so a pack that
 // was never shut behaves exactly as before; a row may author `open: false`.
+// mixin-order: diverges -- a subclass cannot reorder its base: Vessel already
+// composes Container, so this stack's Slottable outside Container
+// (cleanupOnDestruct) stands until the base takes the mixin itself.
 const PackBase = PlacingMixin(
   WearableMixin(SlottableMixin(SealableMixin(Vessel))),
 );

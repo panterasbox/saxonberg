@@ -174,7 +174,7 @@ function ctx(host: Stuff, subject?: Stuff, config = {}): BrainContext {
       const room = (host as unknown as { getContainer(): Stuff | null }).getContainer();
       const exit = (room as unknown as { getExits(): Map<string, unknown> } | null)?.getExits().get(direction);
       if (!exit) return false;
-      await LocomotionApi.traverseWithDefault(host as never, exit as never);
+      await LocomotionApi.go(host as never, exit as never);
       return true;
     },
     goTo: async () => false,
@@ -210,7 +210,7 @@ beforeEach(() => {
   vi.spyOn(MixinApi, 'isBeliefStore').mockReturnValue(true as never);
   vi.spyOn(MixinApi, 'isFeeder').mockReturnValue(false);
   vi.spyOn(MixinApi, 'isTangible').mockReturnValue(false);
-  vi.spyOn(LocomotionApi, 'traverseWithDefault').mockResolvedValue({
+  vi.spyOn(LocomotionApi, 'go').mockResolvedValue({
     ok: true,
   });
   vi.spyOn(PersistableApi, 'placeIdOf').mockImplementation(
@@ -252,7 +252,7 @@ describe('follows', () => {
     const a = animal({ bond: 0.9, in: here });
 
     await follows.act(ctx(a, me));
-    expect(LocomotionApi.traverseWithDefault).toHaveBeenCalled();
+    expect(LocomotionApi.go).toHaveBeenCalled();
     expect((a as never as { _followed: Stuff[] })._followed).toHaveLength(1);
   });
 
@@ -262,7 +262,7 @@ describe('follows', () => {
     link(here, there);
     const you = { stuffId: 'you', getContainer: () => R(there) } as unknown as Stuff;
     await follows.act(ctx(animal({ bond: 0.1, in: here }), you));
-    expect(LocomotionApi.traverseWithDefault).not.toHaveBeenCalled();
+    expect(LocomotionApi.go).not.toHaveBeenCalled();
   });
 
   it('⚠ `waiting` holds it where it was told to stay', async () => {
@@ -271,7 +271,7 @@ describe('follows', () => {
     link(here, there);
     const me = { stuffId: 'me', getContainer: () => R(there) } as unknown as Stuff;
     await follows.act(ctx(animal({ bond: 0.9, waiting: true, in: here }), me));
-    expect(LocomotionApi.traverseWithDefault).not.toHaveBeenCalled();
+    expect(LocomotionApi.go).not.toHaveBeenCalled();
   });
 
   it('⚠⚠ balks at an armed hazard, and the line names no cause', async () => {
@@ -285,7 +285,7 @@ describe('follows', () => {
     const me = { stuffId: 'me', getContainer: () => R(there) } as unknown as Stuff;
 
     await follows.act(ctx(animal({ bond: 0.9, in: here }), me));
-    expect(LocomotionApi.traverseWithDefault).not.toHaveBeenCalled();
+    expect(LocomotionApi.go).not.toHaveBeenCalled();
     expect(sent).toHaveLength(1);
     // ⭐⭐ The whole value of an animal as an instrument.
     for (const word of ['danger', 'trap', 'poison', 'bad air', 'sick', 'afraid']) {
@@ -489,7 +489,7 @@ describe('homes — it knows the way, it does not solve a graph', () => {
     const home = room('home');
     link(here, home);
     await homes.act(ctx(animal({ home: 'home', in: here })));
-    expect(LocomotionApi.traverseWithDefault).toHaveBeenCalledTimes(1);
+    expect(LocomotionApi.go).toHaveBeenCalledTimes(1);
   });
 
   it('⭐⭐ steps toward the earliest place it REMEMBERS', async () => {
@@ -502,7 +502,7 @@ describe('homes — it knows the way, it does not solve a graph', () => {
     await homes.act(
       ctx(animal({ home: 'home', trail: ['known', 'other'], in: here })),
     );
-    expect(LocomotionApi.traverseWithDefault).toHaveBeenCalledTimes(1);
+    expect(LocomotionApi.go).toHaveBeenCalledTimes(1);
   });
 
   it('⚠⚠ carried somewhere it has never been, it is LOST', async () => {
@@ -514,7 +514,7 @@ describe('homes — it knows the way, it does not solve a graph', () => {
     await homes.act(
       ctx(animal({ home: 'home', trail: ['known'], in: strange })),
     );
-    expect(LocomotionApi.traverseWithDefault).not.toHaveBeenCalled();
+    expect(LocomotionApi.go).not.toHaveBeenCalled();
   });
 
   it('⭐ a closed door across its route leaves it where it is', async () => {
@@ -522,7 +522,7 @@ describe('homes — it knows the way, it does not solve a graph', () => {
     const home = room('home');
     link(here, home, false);
     await homes.act(ctx(animal({ home: 'home', in: here })));
-    expect(LocomotionApi.traverseWithDefault).not.toHaveBeenCalled();
+    expect(LocomotionApi.go).not.toHaveBeenCalled();
   });
 
   it('notes where it is BEFORE any early return', async () => {
@@ -541,12 +541,12 @@ describe('homes — it knows the way, it does not solve a graph', () => {
     link(here, home);
     here.contents.push({ stuffId: 'me' } as unknown as Stuff);
     await homes.act(ctx(animal({ home: 'home', bond: 0.9, in: here })));
-    expect(LocomotionApi.traverseWithDefault).not.toHaveBeenCalled();
+    expect(LocomotionApi.go).not.toHaveBeenCalled();
   });
 
   it('does nothing when it is already home', async () => {
     await homes.act(ctx(animal({ home: 'home', in: room('home') })));
-    expect(LocomotionApi.traverseWithDefault).not.toHaveBeenCalled();
+    expect(LocomotionApi.go).not.toHaveBeenCalled();
   });
 
   it('`waiting` holds it', async () => {
@@ -555,7 +555,7 @@ describe('homes — it knows the way, it does not solve a graph', () => {
     await homes.act(
       ctx(animal({ home: 'home', waiting: true, in: here })),
     );
-    expect(LocomotionApi.traverseWithDefault).not.toHaveBeenCalled();
+    expect(LocomotionApi.go).not.toHaveBeenCalled();
   });
 });
 

@@ -552,6 +552,8 @@ const _presenceNoterAllowlist: ReadonlyArray<RegExp> = [
   /\/mud\/api\/security\.(ts|js)$/,
   /\/mud\/platform\/idea\/cmd\/perception\/ReadController\.(ts|js)$/,
   /\/mud\/platform\/idea\/cmd\/system\/wiki\/WikiReadController\.(ts|js)$/,
+  // ⭐ `help mixin.<Name>` reads the mixin's wiki page (cms D13) — the same read.
+  /\/mud\/platform\/idea\/cmd\/system\/help\/HelpControllerBase\.(ts|js)$/,
   /\.test\.(ts|js)$/,
 ];
 

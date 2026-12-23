@@ -17,6 +17,14 @@ import { PhenologyMixin } from "./Phenology";
 import { NaturalWeaponsMixin } from "./NaturalWeapons";
 import { GaitMixin } from "./Gait";
 
-export default class Fauna extends SensesMixin(
-  SleepMixin(PhysiologyMixin(PhenologyMixin(NaturalWeaponsMixin(GaitMixin(Species))))),
+export default class Fauna extends SleepMixin(
+  SensesMixin(
+    PhysiologyMixin(
+      PhenologyMixin(
+        NaturalWeaponsMixin(
+          GaitMixin(Species),
+        ),
+      ),
+    ),
+  ),
 ) {}

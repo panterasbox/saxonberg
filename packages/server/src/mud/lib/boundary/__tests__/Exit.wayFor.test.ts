@@ -29,6 +29,7 @@ import { Idea } from '../../stuff/Idea';
 import { MixinApi } from '../../../api/mixin';
 import { makeStuff, seedKernelContentStore } from '../../security/__tests__/test-setup';
 import { buildMode } from '../../locomotion/__tests__/test-helpers';
+import { LocomotionApi } from '../../../api/locomotion';
 
 class Walker extends CommandGiverMixin(NamedMixin(MobileMixin(SensorMixin(ContainableMixin(Idea))))) {}
 
@@ -68,7 +69,7 @@ describe('Exit.wayFor — the verdict is the check moving runs', () => {
     BoundaryApi.attach(door, north);
     const way = await north.wayFor(walker);
     expect(way.take?.ok).toBe(false);
-    const tried = await walker.traverse(north, 'walk');
+    const tried = await LocomotionApi.go(walker, north, 'walk');
     expect(tried.ok).toBe(false);
     expect(way.take && !way.take.ok ? way.take.reason : '').toBe(tried.reason);
     expect(walker.getContainer()).toBe(a);

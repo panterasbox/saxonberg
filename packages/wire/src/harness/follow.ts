@@ -36,6 +36,12 @@ import { WIRE_STATE_ROOT } from '../runner/boot';
 export const CLIENT_ROOT = join(WIRE_STATE_ROOT, 'client');
 const CLIENT_DIST_DIR = join(CLIENT_ROOT, 'dist');
 const CLIENT_BUNDLES_DIR = join(CLIENT_ROOT, 'bundles');
+/**
+ * CI's references (built with the Friday release), for a world that serves a client (cms W3): such a
+ * world also follows the reference, so a drive points it at an empty store
+ * of its own — never the registry, and never over the worktree's own docs.
+ */
+const REFERENCE_PACKAGES_DIR = join(CLIENT_ROOT, 'references');
 
 /** A stand-in client: an `index.html` that says `marker`, stamped `sha` (`build.json`). */
 function writeStandInClient(dir: string, sha: string, marker: string): void {
@@ -137,6 +143,8 @@ export async function startFollowing(opts: { intervalS?: number; client?: { sha:
       mkdirSync(CLIENT_BUNDLES_DIR, { recursive: true });
       process.env.CLIENT_DIST = CLIENT_DIST_DIR;
       process.env.SAXONBERG_CLIENT_BUNDLES = `file://${CLIENT_BUNDLES_DIR}`;
+      mkdirSync(REFERENCE_PACKAGES_DIR, { recursive: true });
+      process.env.SAXONBERG_REFERENCE_PACKAGES = `file://${REFERENCE_PACKAGES_DIR}`;
     }
     await restartWorld();
   } catch (err) {
@@ -231,6 +239,7 @@ export function stopFollowing(restore: string[] = []): void {
   // A world that served a client keeps serving it until its next restart.
   delete process.env.CLIENT_DIST;
   delete process.env.SAXONBERG_CLIENT_BUNDLES;
+  delete process.env.SAXONBERG_REFERENCE_PACKAGES;
   followingFrom = null;
   process.removeListener('exit', onExit);
 }

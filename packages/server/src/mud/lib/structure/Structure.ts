@@ -127,8 +127,16 @@ export interface OutsideRead {
 // thing answers to (`Named.getKeywords` folds it onto what lies beneath),
 // so `paint hesper` reaches the ship by her name through the one list MQL
 // scores (one-resolution slate § 4).
-export default class Structure extends DetailedMixin(
-  VisibleMixin(NamedMixin(PerceptibleMixin(Idea))),
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Detailed, Visible rather than Visible, Detailed. The tree
+// has no one order for those lines yet; choosing one is the owner's.
+export default class Structure extends NamedMixin(
+  DetailedMixin(
+    VisibleMixin(
+      PerceptibleMixin(Idea),
+    ),
+  ),
 ) {
   static fieldMeta: FieldMeta = {
     extent: { persistent: true, authorable: true },

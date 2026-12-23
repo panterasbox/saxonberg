@@ -62,6 +62,11 @@ import { MaterialApi } from '../../api/material';
 // soil reads after the ground sentence and the snow (augmenters fold
 // root → leaf). A floor that does not take soil (a water surface, an ice
 // sheet) refuses the deposit itself, below.
+// mixin-order: diverges -- keeps the order its look reads in: in the
+// canonical order its description lines (markupAugmenters, folded inner to
+// outer) would come Bulkable, Soilable, Visible, Floor rather than Visible,
+// Bulkable, Floor, Soilable. The tree has no one order for those lines yet;
+// choosing one is the owner's.
 const FloorBase = SoilableMixin(FloorMixin(
   BulkableMixin(
     PosturedMixin(

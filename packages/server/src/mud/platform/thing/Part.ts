@@ -32,7 +32,15 @@ import { NamedMixin } from '../../lib/description/Named';
 import { AssembledMixin } from '../../lib/craft/Assembled';
 
 const PartBase = AssembledMixin(
-  NamedMixin(KeenMixin(CraftedMixin(DurableMixin(ConstructedMixin(Good))))),
+  NamedMixin(
+    KeenMixin(
+      DurableMixin(
+        CraftedMixin(
+          ConstructedMixin(Good),
+        ),
+      ),
+    ),
+  ),
 );
 
 export default class Part extends PartBase {}

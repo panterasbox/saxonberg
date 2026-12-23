@@ -31,7 +31,7 @@ import { CastMixin } from "@saxonberg/server/mud/lib/npc/Cast";
 import { StagedMixin } from "@saxonberg/server/mud/lib/stuff/Staged";
 import type { CommandContributions } from "@saxonberg/server/mud/api/command";
 
-export default class Walter extends CastMixin(StagedMixin(NPC)) {
+export default class Walter extends StagedMixin(CastMixin(NPC)) {
   static commandContributions: CommandContributions = {
     // ⭐ SELF too: the desk's own dialogue `dispatch`es these verbs AS him, and a
     // verb nobody affords to the dispatcher is `unknown-verb` — the intake

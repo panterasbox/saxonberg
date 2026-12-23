@@ -385,6 +385,55 @@ authored here"* — a comment, not a rule. Inert without a wizard to `run`
 it, so not urgent; but **data that CONTAINS source** is the one thing a
 content gate could honestly be about, and nothing enforces it.
 
+## ⭐⭐ The import guard — reading around a gate is flagrant (cms W1b, 2026-12)
+
+Owner ruling 14 (cms): *"patch security holes to a level such that working
+around them is always flagrant and there can be no ambiguity about what law
+the wizard was attempting to break."* Three pieces:
+
+- **The runtime import guard.** `services/loader/import-rule.js` holds the
+  ONE import rule — the tiers, the allowlists, the built-in and package
+  classification and the refusal line — read by both the lint
+  (`lint:imports`, `scripts/check-mud-imports.ts`) and the loader hook's
+  `resolve`. Guarded: the `mudlib` and `pack` tiers, everywhere
+  author-written code can be. A guarded file that imports the database
+  driver, a Node built-in or `../backend/…` (judged by what the import
+  RESOLVES to, so an alias cannot dodge it) fails to load with *"<file> may
+  not import mongodb: the game's own code reads the database, and reading
+  around it breaks Access Act 6.1."* A pack reaches the kernel, any pack's
+  `src/` and `@saxonberg/types` — of **this** server and repository only
+  (cms /finalize: never a look-alike directory). The **Api tier**
+  (`mud/api/**`, `mud/platform/idea/api/**`) is the game's own code that
+  reads the database; changing it takes the wizard axis and title over the
+  platform's folders. `eval` says the same line with *eval* in the file's
+  place: a Node 22 vm script runs no `importModuleDynamically` without
+  `--experimental-vm-modules`, so `ScriptLogic` refuses by a fail-closed
+  rewrite of `import(` (`refuseImports`); the existing `<target>: error:`
+  prefix stays (owner).
+- **Access Act 6.1 names reading** — *"…and never to get around a pen they
+  do not hold, or to read what the law closes to them, whether or not the
+  platform could stop them."* — and **6.3** was amended to match (a wizard
+  found to have written code to do either is unmade). A wizard's case in
+  court under 6.1 is a later build (6.3's `state: uncodified`).
+- **`lint:host-escapes`** (ruling 17) — `process`, `globalThis`,
+  `Function(…)`/`new Function`, `eval` (direct and indirect) and the
+  `.constructor(…)` escape in game code outside the Api tier (kernel
+  `src/mud` and every pack's `src/`), by AST. A legitimate use moves to the
+  Api tier or carries `// host-escape: <reason>`; the census was 4 (the
+  `process.env` deploy seeds in `AccessRegistry` and `OfficeRegistry`, now
+  marked) and the ceiling is **0** ([lint-family.md](../lint-family.md)).
+
+⚠ **Flagrant-making, not a sandbox.** The guard refuses every `import` —
+static, dynamic and `eval`'s — from guarded code. It does not close what is
+not an import: `process.getBuiltinModule`, `process.binding` and the
+documented `vm` escape through a host function's constructor (`EvalScript`'s
+own header) still reach the host. After this build, getting around a gate
+means *writing that escape on purpose* — the act 6.1 names, and the lint
+makes visible. `isolated-vm` remains the wall and remains deferred
+([access-slate](../slates/platform/access-slate.md)). A wrong rule is an
+outage on the next restart, not a failed test; `services/**` reads as a
+restart to the follower.
+
 ## ⭐⭐ The distinction the rule was groping for: a row is a RECORD, cloning is EXECUTION
 
 > **Reviewer, same conversation:** *"a template can use any class, that's

@@ -92,48 +92,56 @@ import type { MarkupAugmenter } from '../../api/mml';
 //   a draft animal hauls; a wolf does not.
 //   LoadBearing (on Creature) reads its draft term dynamically via
 //   MixinApi.isHauling, so stack position doesn't matter.
-// - PersonaMixin + GenderedMixin (narrative + social identity) sit
-//   innermost on the person stack, above the Actor rung.
-// - BeliefStoreMixin (per-viewer identity memory) sits innermost of
-//   all — it reads nothing from the other mixins, so position is free;
-//   placing it at the base of the person stack keeps every PC and NPC
-//   (the viewer types) carrying it.
+// - PersonaMixin + GenderedMixin (narrative + social identity) sit on the
+//   person stack, above the Actor rung.
+// - BeliefStoreMixin (per-viewer identity memory) reads nothing from the
+//   other mixins, so position is free; composing it on the person stack
+//   keeps every PC and NPC (the viewer types) carrying it.
 // - EmployedMixin carries "who answers for you" (`institutionPath`) as
 //   well as the employment records — the harm ledger's `killerFor` /
 //   `victimFor`. On Character rather than on NPC deliberately: "every
 //   attribution has a person and a party" is true of a player too, and
 //   an Avatar is neither Cast nor Extra.
-// - AdvancementMixin sits OUTERMOST, above CommandGiverMixin: it pushes
-//   competence-conferred verbs onto the giver's affordance stack, so it
-//   needs CommandGiver's surface (pushCommandSource/popCommandSource) in
-//   its base.
-// - CarryingMixin (size and carrying W8) sits innermost, on the body: a
-//   person carries — hands, pockets, a pack — and places what is moved
-//   onto them (`arrivalFor`). It composes only on the classes that carry.
-const CharacterBase = AdvancementMixin(
-  CommandGiverMixin(
-  HaulerMixin(
-    CasterMixin(
-    MemorizedMixin(
-    AcquaintanceMixin(
+// - AdvancementMixin pushes competence-conferred verbs onto the giver's
+//   affordance stack through CommandGiver's surface
+//   (pushCommandSource/popCommandSource) — a call on the same object, so
+//   the two commute.
+// - CarryingMixin (size and carrying W8) is on the body: a person carries —
+//   hands, pockets, a pack — and places what is moved onto them
+//   (`arrivalFor`). It composes only on the classes that carry.
+// The stack is in the canonical mixin order (cms D18): no two of these
+// layers define one member, so where each sits is the order's, not a
+// choice.
+const CharacterBase = VocalMixin(
+  StatusMixin(
     SoulMixin(
-      VocalMixin(
+      PersonaMixin(
         PerceiverMixin(
-          GenderedMixin(
-            PersonaMixin(
-              StatusMixin(
-              BeliefStoreMixin(HidingMixin(EmployedMixin(CarryingMixin(Actor))))
-              )
-            )
-          )
-        )
-      )
-    )
-    )
-    )
-    )
-  )
-  )
+          MemorizedMixin(
+            HidingMixin(
+              HaulerMixin(
+                GenderedMixin(
+                  EmployedMixin(
+                    CommandGiverMixin(
+                      CasterMixin(
+                        CarryingMixin(
+                          BeliefStoreMixin(
+                            AdvancementMixin(
+                              AcquaintanceMixin(Actor),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
 );
 
 /**

@@ -188,8 +188,10 @@ beforeAll(async () => {
   // ⛔ No season walk here: open water is a SPAN (underwater.soak.dirty,
   // the soak-harness census). The steps below read daylight, not open water.
   diver = await outfitted(DIVER, [
-    'lifeline', '"diver\'s slate"', '"signal bell"', '"fish spear"',
-    '"air bag"', '"air bag"', '"air bag"', '"tide almanac"', '"glass-tipped wand"', '"weight belt"',
+    // `outfitted` quotes each name itself (`buy "${good}"`) — a name here
+    // is bare, or it is quoted twice and the buy binds nothing.
+    'lifeline', "diver's slate", 'signal bell', 'fish spear',
+    'air bag', 'air bag', 'air bag', 'tide almanac', 'glass-tipped wand', 'weight belt',
   ]);
   buddy = await Session.open(BUDDY, { startLocation: BANK });
   await daylight(buddy);

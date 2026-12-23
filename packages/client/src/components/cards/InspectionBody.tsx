@@ -33,7 +33,7 @@ import type { CardState } from "../../store/cardFeedSlice";
 import { tokens } from "../ui";
 import { websocketClient } from "../../services/websocket";
 import { Illustration, defaultIllustrationShape } from "../doc/Illustration";
-import { helpSummary, helpTip, thingTip } from "../../services/tooltipSource";
+import { helpTip, mixinAbout, thingTip } from "../../services/tooltipSource";
 import { commandDoc, controlDoc, thingDoc, type ThingRecord } from "../doc/docs";
 import { Tip } from "../tooltip/Tip";
 import { FactRows, SpoilerBlock } from "../doc/blocks";
@@ -244,20 +244,23 @@ const ActionLabel = styled.div`
  * the tooltip's help source, so the gutter and a help term's tooltip share
  * one fetch and one cache (tooltips W5).
  */
-function useSummary(source: SegmentSource | null): string | null {
+function useSummary(source: SegmentSource | null): { summary: string | null; page: string | null } {
   const key = source?.kind === "mixin" ? `mixin.${source.name}` : null;
-  const [summary, setSummary] = React.useState<string | null>(null);
+  const [about, setAbout] = React.useState<{ summary: string | null; page: string | null }>({
+    summary: null,
+    page: null,
+  });
   React.useEffect(() => {
     if (!key) return;
     let live = true;
-    void helpSummary(key).then((s) => {
-      if (live) setSummary(s);
+    void mixinAbout(key).then((a) => {
+      if (live) setAbout(a);
     });
     return () => {
       live = false;
     };
   }, [key]);
-  return summary;
+  return about;
 }
 
 /* ─── pieces ─── */
@@ -400,17 +403,19 @@ function SourcePopover({
   keyword?: string;
   onSendCommand: (text: string) => void;
 }): React.ReactElement {
-  const summary = useSummary(source);
+  const { summary, page } = useSummary(source);
   const mode = useLinkMode();
-  const help = source.kind === "mixin" ? `help mixin.${source.name}` : null;
+  // ⭐ The interface's page in the reading card (cms D13, D16): the ref
+  // rode the summary's own fetch.
+  const about = source.kind === "mixin" && page !== null ? `wiki ${page}` : null;
   return (
     <Popover data-testid="source-popover">
       <strong>{sourceLabel(source)}</strong>
       {summary ? <div>{summary}</div> : null}
       <ChipRow style={{ marginTop: tokens.space.xs }}>
-        {help ? (
-          <ItemChip type="button" onClick={() => onSendCommand(help)}>
-            {help}
+        {about ? (
+          <ItemChip type="button" data-testid="source-about" onClick={() => onSendCommand(about)}>
+            About {source.name}
           </ItemChip>
         ) : null}
         {stuffId ? (

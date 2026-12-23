@@ -25,6 +25,7 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 import { makeStuff } from '../../security/__tests__/test-setup';
 import { cart } from '../../slot/__tests__/haulage-fixtures';
 import { massThing } from '../../encumbrance/__tests__/encumbrance-fixtures';
+import { LocomotionApi } from '../../../api/locomotion';
 
 /** A mover that can pull a cart. */
 class MobileHauler extends HaulerMixin(MobileMixin(ContainableMixin(Idea))) {
@@ -169,7 +170,7 @@ describe('Mobile.teleport — D14', () => {
     const exit = makeStuff(
       () => new Exit({ direction: 'south', source: locB, destination: locA }),
     );
-    await wearer.traverse(exit, 'walk');
+    await LocomotionApi.go(wearer, exit, 'walk');
     expect(wearer.getContainer()).toBe(locA);
     expect(implant.getContainer()).toBe(wearer);
     expect(locA.getContents()).not.toContain(implant);

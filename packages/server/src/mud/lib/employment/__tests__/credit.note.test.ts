@@ -330,6 +330,29 @@ describe("the Arrival Note and the standing facility", () => {
     expect((await ContractApi.treasuryPaper(BankingApi.compactCurrency())).openingAdvancesOwed).toBe(49000);
   });
 
+  it("⭐ an advance refused while the treasury is short stays OWED — asked again at the next touch, even after a sale (#337)", async () => {
+    standUpBank(true);
+    const shop = standUpShop(500);
+    // Boot: nobody active yet, so the perpetual has bought nothing.
+    const members = vi.spyOn(PlayerApi, "activeMemberCount").mockResolvedValue(0);
+    const account = await EmploymentApi.operatingAccountOf(shop);
+    expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(0);
+    // A sale lands first: the account has history now.
+    const patronAcct = await BankingApi.ensureVenueAccount("/platform/agent/Avatar/patron", BankingApi.defaultCustodianBank(), "", BankingApi.compactCurrency());
+    await BankingApi.mint(patronAcct, zm(100000), "harness");
+    const patron = cardHolder("/platform/agent/Avatar/patron", patronAcct);
+    const sale: Charge = { amount: zm(1000), reason: "a sale", presented: true, payeeAccountId: account, category: "sales" };
+    await as(patron, () => BankingApi.settle(sale, { kind: "credential" }));
+    expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(1000);
+    // Members arrive; the next touch of the account is lent what is owed.
+    members.mockResolvedValue(2);
+    await EmploymentApi.operatingAccountOf(shop);
+    expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(51000);
+    // …once.
+    await EmploymentApi.operatingAccountOf(shop);
+    expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(51000);
+  });
+
   it("⭐ three asks in the same tick still advance ONCE (sugar drive: a house took three)", async () => {
     standUpBank(true);
     const shop = standUpShop(500);

@@ -83,8 +83,7 @@ a `Character` instead was also rejected: that stack drags in `Caster`,
 `Vocal` and `Employed` — a sheepdog that casts, speaks and holds a job.
 
 ⭐ **A kept animal can also carry a mark.** `BrandedMixin` composes on
-`KeptAnimal` (inside `Persistable`, which stays outermost for
-`pinsResidency`), so a pet, a canary, a `WorkingAnimal` and a
+`KeptAnimal` (whose class body answers `pinsResidency`), so a pet, a canary, a `WorkingAnimal` and a
 fishmonger's tank fish can all be branded — whose herd this is, resolved
 when it is read. It reached this rung in the base-class narrowing build,
 from `Creature`, where it had been marking every player character too.

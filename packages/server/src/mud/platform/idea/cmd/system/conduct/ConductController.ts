@@ -9,7 +9,7 @@
  * help word) — and that help says to type `conduct`.
  *
  * Input and output only: the topic, rendered as `help` renders one (the
- * help card included).
+ * reading card included).
  */
 
 import type { CommandContext } from "../../../../../api/command";
@@ -20,6 +20,6 @@ export default class ConductController extends HelpControllerBase {
   async execute(_model: HelpModel, context: CommandContext): Promise<void> {
     const topic = HelpApi.conceptTopic("conduct");
     if (!topic) return HelpControllerBase.tellText(context, "\nThe conduct code is not installed yet.\n");
-    HelpControllerBase.renderTopic(topic, context);
+    return HelpControllerBase.renderTopic(topic, context);
   }
 }

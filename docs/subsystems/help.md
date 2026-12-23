@@ -101,7 +101,9 @@ Reads the enriched `author-surface.json` (below) and the `Mixins`
 registry, emitting three graded kinds:
 
 1. **Mixins drive completeness.** The roster iterates the *entire*
-   `Mixins` registry (`lib/mixin.ts`), not only types that happen to
+   `Mixins` registry (`lib/mixin.ts`) **and every capability pack's
+   declared mixin** (`declaredPackMixins()`, cms W3 — a pack's mixin has its
+   topic and its reference block), not only types that happen to
    appear in a signature — so the capability model has no holes. Each
    value `'<Concept>Mixin'` → `mixin.<Concept>`, enriched from the
    author-surface consumer members whose `face === concept` (its
@@ -120,8 +122,29 @@ registry, emitting three graded kinds:
 3. **Types** — every `surface.types` entry not classified `api`/`mixin`
    → a lighter `type.<Name>` topic.
 
-Classification: a name is `mixin` iff `'<Name>Mixin'` ∈ the registry; `api`
-iff it ends in `Api` and lives under `mud/api/`; else `type`.
+Classification: a name is `mixin` iff `'<Name>Mixin'` ∈ the registry (or a
+pack's declared roster); `api` iff it ends in `Api` and lives under
+`mud/api/`; else `type`.
+
+### ⭐ The law projector — a law is a reference entry (cms W4b)
+
+Every `law` document of the Compact's code (`LawCatalogue.laws()`, the
+Compact root's index — guild rules, drafts and realms' local laws are
+excluded structurally) is a `law.<id>` topic (`HelpTopic.kind: 'law'`, kept
+in its own `lawTopics` map): the title, then each provision's number and
+text in the document's order — article headings in the law kind's paper
+form, no preamble; a **repealed** provision keeps its number, marked
+*repealed*, without its text (`LawLine` on `Law`). No clause details, no
+*cited by*, no public page, and laws are in no landing list or typeahead.
+`help law.access-act` and bare **`help access-act`** both open it: the law
+rung sits **after api and before the exact id**, so every word that
+resolved before still does (`help draft` is the ranching verb; `help
+law.draft` the law — a census of 509 words, unchanged). A malformed law has
+no topic and the catalogue still warms. ⚠ **A law enacted after boot
+appears at the next re-warm** (a reboot, or `HelpApi.reproject()` after a
+followed merge) — the index is harvested, not pushed. The CMS read of a law
+leaf carries `card: 'help law.<id>'` (its **Open as card**); a `local-law`
+leaf carries none.
 
 ### Collections projector — the persistence layer, readable
 
@@ -215,10 +238,32 @@ extraction (incl. the degrade-to-signature-only rule — a thin-TSDoc
 member is **never dropped**, only stripped to its signature).
 
 The artifact is a **gitignored build artifact**
-(`packages/server/docs/api/author-surface.json`, produced by `pnpm docs`
-→ `docs:project`). Wiring `docs:project` into the server build/deploy so
-production always carries it is a noted follow-on ops item, not built
-here.
+(`packages/server/docs/api/author-surface.json`). ⭐ **Production carries
+it now** (cms W3, `3189b4bbbf`…`2f833cafa9`):
+
+- **`pnpm docs` = `scripts/build-reference.ts`** — TypeDoc over the kernel,
+  then the capability packs' `src/` (not `test-fixtures` or `testOnly`
+  packs) in groups of 13, one process at a time at a 6 GB heap (one run
+  with every pack does not fit: it OOMs at 6 GB and was unfinished after 44
+  min at 8 GB). It writes `model/run.json` first and **the projection
+  refuses a model older than its run** — the kernel model alone had passed
+  V8's maximum string length under `pretty: true`, so for three months the
+  projection had run over a September file with exit 0. Each run's model is
+  projected alone and then merged (TypeDoc ids are per model). Measured:
+  kernel ~13–22 min, each pack group 2.5–6 min; 12,731 consumer members
+  (2,346 from packs), 4,405 site pages.
+- **`sitePages`** — each topic's page on the API site, from the site
+  plugin's URL map; `HelpApi.referenceUrl(id)` (null with no
+  `site.base`) is the wiki's **Full reference ↗**.
+- **Built with the Friday release** — CI's `build-reference` job runs on
+  the release schedule (or ▶ on master) and uploads
+  `reference/<UTC commit date>-<short sha>/reference.tgz` to the package
+  registry; the box fetches it (`prepare.sh` step 6 at setup, the follower
+  after a followed merge — [live-ops.md](./live-ops.md)) and
+  `HelpApi.reproject()` (gated `SystemRootOf('update')`) re-reads it. The
+  reference may lag master by up to a week; nobody runs `pnpm docs` by hand.
+- **The Docker image** builds it in its build stage at a 6 GB heap and
+  keeps only the projection.
 
 ## Typed relations — derived, never authored
 
@@ -269,8 +314,11 @@ viewer shape stays server-internal — not yet a wire DTO.
 Read-only `GET` endpoints (the CMS REST precedent, minus CSRF + the
 write-attribution bridge — there are no writes), registered in
 `Server.setupRoutes()` before the SPA catch-all. Every route is
-`requireAuth` this build (the public pre-auth face is a Wave 3 non-goal);
-the session-derived viewer is the anonymous floor.
+`requireAuth` this build (the public pre-auth face is a Wave 3 non-goal —
+help-slate);
+the session-derived viewer is the anonymous floor. A `mixin.<Name>`
+topic's result carries `wikiPage` — the ref the inspection popover's
+**About <Mixin>** chip sends `wiki` with (cms W5).
 
 ```
 GET /api/help/index             → HelpIndexResult       (entries + categories)
@@ -319,7 +367,10 @@ subcommand's `target` field; `fallthrough` requires both top-level
 
 `author-surface.json` is gitignored. If it is absent at boot, the API
 projector yields **no** `api`/`mixin`/`type` topics and logs **exactly one**
-boot warning (guarded); command topics and boot itself are unaffected.
+boot warning (guarded); command topics and boot itself are unaffected. On
+the box this no longer happens once the reference is fetched (*"(api index
+unavailable …)"* was the alpha box's state until the cms build). A
+surface with `site.base` null yields no reference link and logs nothing.
 
 ## The shaped-not-wired world→model bridge
 
@@ -357,8 +408,6 @@ the thing it documents, where the wiki is the community's.
 
 ## Deferred (later waves / non-goals)
 
-- **The client React help card** — designed in a layout-system session;
-  this build ships the server data contract it consumes.
 - **The rest of the inspection↔help bridge** (Wave 2) — the card's
   source popover reads `mixin.<Name>` summaries already (above); a
   quiet interface's "how you'd find out" line does not exist yet.
@@ -370,11 +419,16 @@ the thing it documents, where the wiki is the community's.
   the capability seam shipped here is what later gates it.
 - **The full spoiler substrate** — owned by the spoiler slate; help only
   consumes the ceiling and stubs it at the floor.
-- **`{{help:…}}` wiki transclusion** (Wave 2).
+- **Laws beyond the plain entry** — typed clauses, relations, local laws,
+  a public URL (help-slate Wave 2's projectors).
 - **L3 developer source-surfacing** — topic `file:line` + "view source" +
   the CMS edit handoff (slate-deferred).
-- **Replacing the TypeDoc HTML site** — this build consumes the JSON
-  model; the HTML output stands as-is.
+- **Replacing the TypeDoc HTML site** — the JSON model is consumed; the
+  HTML site stands, restyled (cms W7: navigation grouped by
+  `mud/lib/<subsystem>` folder, a **Kernel** + per-pack sidebar, the
+  client's Marble/Ink colors and four faces, *"About <X> on the wiki ↗"* on
+  each mixin's page; `docs:check` asserts every `sitePages` value is a
+  file). It still publishes by the manual `pages` job.
 
 ## Source map
 
@@ -391,12 +445,16 @@ the thing it documents, where the wiki is the community's.
 | Verb | `content/platform/cmd/system/help.yaml` + `mud/platform/idea/cmd/system/Help*Controller.ts` |
 | Warm wiring | `HelpApi.needs`, stood by `AppBootstrap` (no pack `boot:` entry since the scan sweep), `mud/lib/paths.ts`, `platform/content/platform/idea/catalogue/HelpCatalogue.yaml` |
 
-## ⭐ The help card exists now
+## ⭐ The help card exists now — and it is the wiki card
 
-`help <topic>` opens the `help` card, carrying the `HelpTopic` the read
-already resolved as its `payload`. It is the one Wave 7 surface that had
-no client-side existence at all — the REST catalogue shipped and nothing
-rendered it.
+`help <topic>` opens a card carrying the `HelpTopic` the read already
+resolved as its `payload`. ⭐ Since the cms build (W5) that card is **the
+reading card** — the `wiki` singleton, labelled *the wiki*, which carries
+both a wiki page and a help topic (`alsoCarries`); the `help` card row is
+gone. A `mixin.<Name>` topic opens that mixin's wiki page (one registry
+read, `WikiRegistry.readingOf`), so `help mixin.Container` and `wiki
+container` show the same body; a link inside a topic follows in place, with
+**‹ Back** ([wiki.md](./wiki.md), [card-surface.md](./card-surface.md)).
 
 ⚠ The card carries **the topic the controller resolved**, not a second
 fetch. One read, two renderings: the prose it emitted to the terminal
@@ -431,3 +489,8 @@ its reply points at `help <verb>` instead.
   `HelpConcept` Idea rows to `help-concept` documents at
   `content/concepts/`, named by their leaf, with `seeAlso:` as paths. See
   git log for the `reqs/documents-path-identity` branch.
+- **The cms build (2026-12-21/22, `3189b4bbbf`…`9f32799fe8`, `6eb905ccbf`)** —
+  packs in the roster; the reference built in CI and fetched by the box
+  (the projection had been reading a three-month-stale model); laws as
+  topics; the help card folded into the wiki's reading card. Topic bodies
+  are parsed as MML (they had been double-escaped).

@@ -125,7 +125,7 @@ describe("the stall (sanitation W4)", () => {
     const w = await seed();
     const mara = body("Mara", w.restroom);
     const dana = body("Dana", w.restroom);
-    const went = await LocomotionApi.traverseWithDefault(mara as never, w.stall.getEntryExit()!);
+    const went = await LocomotionApi.go(mara as never, w.stall.getEntryExit()!);
     expect(went.ok).toBe(true);
     expect(mara.getContainer()).toBe(w.stall);
     expect(heard(mara)).toContain("You step into the stall and close the door.");
@@ -137,8 +137,8 @@ describe("the stall (sanitation W4)", () => {
     const w = await seed();
     const mara = body("Mara", w.restroom);
     const dana = body("Dana", w.restroom);
-    await LocomotionApi.traverseWithDefault(mara as never, w.stall.getEntryExit()!);
-    const second = await LocomotionApi.traverseWithDefault(dana as never, w.stall.getEntryExit()!);
+    await LocomotionApi.go(mara as never, w.stall.getEntryExit()!);
+    const second = await LocomotionApi.go(dana as never, w.stall.getEntryExit()!);
     expect(second.ok).toBe(false);
     expect(second.refusal?.reason).toBe("/generic-objects/reasons/occupied-stall");
     expect(dana.getContainer()).toBe(w.restroom);
@@ -151,7 +151,7 @@ describe("the stall (sanitation W4)", () => {
     expect(MixinApi.isLockable(w.stall)).toBe(true);
     // From outside: no key fits.
     expect(await as(dana, () => w.stall.lock(dana))).toMatchObject({ ok: false, reason: "no-key" });
-    await LocomotionApi.traverseWithDefault(mara as never, w.stall.getEntryExit()!);
+    await LocomotionApi.go(mara as never, w.stall.getEntryExit()!);
     expect(await as(mara, () => w.stall.lock(mara))).toMatchObject({ ok: true });
     expect(w.stall.isLocked()).toBe(true);
     expect(await as(mara, () => w.stall.lock(mara))).toMatchObject({ ok: false, reason: "already-locked" });
@@ -161,26 +161,26 @@ describe("the stall (sanitation W4)", () => {
     const w = await seed();
     const mara = body("Mara", w.restroom);
     const dana = body("Dana", w.restroom);
-    await LocomotionApi.traverseWithDefault(mara as never, w.stall.getEntryExit()!);
+    await LocomotionApi.go(mara as never, w.stall.getEntryExit()!);
     await as(mara, () => w.stall.lock(mara));
     mara.received = [];
     dana.received = [];
-    const out = await LocomotionApi.traverseWithDefault(mara as never, w.stall.getExit("out")!);
+    const out = await LocomotionApi.go(mara as never, w.stall.getExit("out")!);
     expect(out.ok).toBe(true);
     expect(mara.getContainer()).toBe(w.restroom);
     expect(w.stall.isLocked()).toBe(false);
     expect(heard(mara)).toContain("You unlock the stall and step out.");
     expect(heard(dana)).toContain("steps out of a");
     // Dana may go in now.
-    expect((await LocomotionApi.traverseWithDefault(dana as never, w.stall.getEntryExit()!)).ok).toBe(true);
+    expect((await LocomotionApi.go(dana as never, w.stall.getEntryExit()!)).ok).toBe(true);
   });
 
   it("an unlatched stall's `out` says nothing to the occupant (the look says it)", async () => {
     const w = await seed();
     const mara = body("Mara", w.restroom);
-    await LocomotionApi.traverseWithDefault(mara as never, w.stall.getEntryExit()!);
+    await LocomotionApi.go(mara as never, w.stall.getEntryExit()!);
     mara.received = [];
-    await LocomotionApi.traverseWithDefault(mara as never, w.stall.getExit("out")!);
+    await LocomotionApi.go(mara as never, w.stall.getExit("out")!);
     expect(heard(mara)).not.toContain("unlock");
   });
 
@@ -202,19 +202,19 @@ describe("the stall (sanitation W4)", () => {
     const kit = body("Kit", restroom);
     // Free: its own door.
     expect(a.entryFor(mara)).toBe(a.getEntryExit());
-    await LocomotionApi.traverseWithDefault(mara as never, a.entryFor(mara)!);
+    await LocomotionApi.go(mara as never, a.entryFor(mara)!);
     expect(mara.getContainer()).toBe(a);
     // Taken: the next free one.
     expect(a.entryFor(dana)).toBe(b.getEntryExit());
-    await LocomotionApi.traverseWithDefault(dana as never, a.entryFor(dana)!);
+    await LocomotionApi.go(dana as never, a.entryFor(dana)!);
     expect(dana.getContainer()).toBe(b);
-    await LocomotionApi.traverseWithDefault(lee as never, a.entryFor(lee)!);
+    await LocomotionApi.go(lee as never, a.entryFor(lee)!);
     expect(lee.getContainer()).toBe(c);
     // The one you are in is your own way in.
     expect(a.entryFor(mara)).toBe(a.getEntryExit());
     // All taken: its own door, which words *occupied*.
     expect(a.entryFor(kit)).toBe(a.getEntryExit());
-    const refused = await LocomotionApi.traverseWithDefault(kit as never, a.entryFor(kit)!);
+    const refused = await LocomotionApi.go(kit as never, a.entryFor(kit)!);
     expect(refused.ok).toBe(false);
     expect(refused.refusal?.reason).toBe("/generic-objects/reasons/occupied-stall");
   });
@@ -223,7 +223,7 @@ describe("the stall (sanitation W4)", () => {
     const w = await seed();
     const mara = body("Mara", w.restroom);
     const dana = body("Dana", w.restroom);
-    await LocomotionApi.traverseWithDefault(mara as never, w.stall.getEntryExit()!);
+    await LocomotionApi.go(mara as never, w.stall.getEntryExit()!);
     mara.received = [];
     dana.received = [];
     const { Mml } = await import("@saxonberg/server/mud/api/mml");
@@ -235,7 +235,7 @@ describe("the stall (sanitation W4)", () => {
   it("⭐ shut, it is still the room's for light and air — never for sound (W10)", async () => {
     const w = await seed();
     const mara = body("Mara", w.restroom);
-    await LocomotionApi.traverseWithDefault(mara as never, w.stall.getEntryExit()!);
+    await LocomotionApi.go(mara as never, w.stall.getEntryExit()!);
     expect(w.stall.isOpen()).toBe(false);
     const toRoom = (channel?: "light" | "sound" | "smell"): boolean =>
       w.stall

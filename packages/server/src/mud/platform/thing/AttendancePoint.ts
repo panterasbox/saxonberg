@@ -14,7 +14,7 @@ import { VisibleMixin } from "../../lib/description/Visible";
 import { AttendantMixin } from "../../lib/attendant/Attendant";
 import type { FieldMeta } from "../../lib/mixin";
 
-const AttendancePointBase = AttendantMixin(VisibleMixin(Thing));
+const AttendancePointBase = VisibleMixin(AttendantMixin(Thing));
 
 export default class AttendancePoint extends AttendancePointBase {
   static fieldMeta: FieldMeta = {};

@@ -33,5 +33,5 @@ list is law, so it changes when the legislature changes it; `standing
 terms play` reads it, and [[guide:standing|Standing]] explains how it
 pays.
 
-<help verb="chronicle"/>
-<help verb="traits"/>
+<help id="command.chronicle"/>
+<help id="command.traits"/>

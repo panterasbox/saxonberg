@@ -40,6 +40,7 @@ const NORMAL = topic("command.look", "command", false);
 const SECRET = topic("api.SecretApi.x", "api", true);
 const CONCEPT = topic("concept.extraction", "concept" as HelpKind, false);
 const COLLECTION = topic("collection.bank_ledger", "collection" as HelpKind, false);
+const LAW = topic("law.access-act", "law" as HelpKind, false);
 
 function entry(t: HelpTopic): HelpIndexEntry {
   return {
@@ -77,6 +78,7 @@ function stubCatalogue(): HelpCatalogue {
       target.includes("SecretApi") ? SECRET : null,
     findConceptTopic: (key: string) => (key === "extraction" ? CONCEPT : null),
     findCollectionTopic: (name: string) => (name === "bank_ledger" ? COLLECTION : null),
+    findLawTopic: (leaf: string) => (leaf === "access-act" || leaf === "look" ? LAW : null),
   };
   return fake as unknown as HelpCatalogue;
 }
@@ -142,8 +144,10 @@ describe("HelpApi", () => {
     expect(HelpApi.typeahead("q")).toEqual([]);
   });
 
-  it("⭐ resolveTopic: what `help <word>` means — verb, concept, collection, api, then an exact id", () => {
+  it("⭐ resolveTopic: what `help <word>` means — verb, concept, collection, api, law, then an exact id", () => {
+    // A law asked LAST: a word a verb holds stays the verb's (cms D21).
     expect(HelpApi.resolveTopic("look")).toEqual(NORMAL);
+    expect(HelpApi.resolveTopic("access-act")).toEqual(LAW);
     expect(HelpApi.resolveTopic("extraction")).toEqual(CONCEPT);
     expect(HelpApi.resolveTopic("bank_ledger")).toEqual(COLLECTION);
     expect(HelpApi.resolveTopic("SecretApi.x")).toEqual(SECRET);

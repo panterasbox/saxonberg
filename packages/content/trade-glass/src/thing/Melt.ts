@@ -49,7 +49,7 @@ function dial(key: string, fallback: number): number {
   }
 }
 
-const MeltBase = DipBathMixin(AlloyedMixin(ThermalMixin(Good)));
+const MeltBase = ThermalMixin(DipBathMixin(AlloyedMixin(Good)));
 
 export default class Melt extends MeltBase {
   /**

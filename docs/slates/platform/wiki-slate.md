@@ -1,11 +1,15 @@
 # Wiki slate (working doc)
 
+> **Maturity:** designed · 2026-12-22 (a tail; the public page, mixin pages and the composers index shipped with the CMS build)
 > **Status: PARTIAL** — Wave 1 shipped 2026-08-04 end to end, plus the
 > article dialect, the reader rung, the client card and the per-surface tag
-> policy → [wiki.md](../../subsystems/wiki.md)
+> policy; the cms build (2026-12-22) added the public page
+> (`/wiki/<ns>/<page>`, Q5), a page for every mixin, composition pages,
+> one reading card and the exact composers index → [wiki.md](../../subsystems/wiki.md)
 > **Left:** the level-3 source embed · the rest of the transclusion
-> palette (page-card) · the diegetic narrative front · anonymous pre-auth
-> read (Q5) · progress-gated reveals (Q6) · moderation review/flagging (Q7)
+> palette (page-card) · the diegetic narrative front · progress-gated
+> reveals (Q6) · moderation review/flagging (Q7) · title links that
+> resolve (the finding below)
 > **Size:** a tail
 
 This slate is the **content** half of a systems↔content pair with the
@@ -199,12 +203,9 @@ model + the `tags` index (§ Collections).*
 
 **Still open.**
 
-5. ✅ **Anonymous read — decided 2026-10-30** → [wiki-content-slate](./wiki-content-slate.md) § 4:
-   a live public route rendered by the same pipeline at level 0, link previews, editing still needs a
-   character. *(The original question:)* public (no-login) read of level-0 pages for
-   newcomer/SEO. In-world guests read today; a pre-auth *web* view is
-   not built, and it shares a home with the docs mirror and the
-   TypeDoc HTML site rather than with the wiki verb.
+5. ✅ **Anonymous read — shipped** (cms W6, 2026-12-22) →
+   [wiki.md § The public page](../../subsystems/wiki.md); its rate limit
+   stays on [wiki-content-slate](./wiki-content-slate.md).
 6. **Progress-gated reveals** — and the build sharpened the question
    rather than answering it. ⚠ The capability ceiling is **not a
    knowledge model**: it cannot express "this character has worked oak

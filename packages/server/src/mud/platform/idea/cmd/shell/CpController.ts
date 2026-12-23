@@ -18,7 +18,7 @@ import { MixinApi } from '../../../../api/mixin';
 import { SourceTreeApi, SourceTreeSandboxError } from '../../../../api/source-tree';
 import { TemplateApi } from '../../../../api/template';
 import { AccessApi } from '../../../../api/access';
-import { Template } from '../../../../lib/stuff/Template';
+import { Refusal } from '../../../../lib/errors';
 
 interface CpModel extends CommandModel {
   src?: string;
@@ -46,11 +46,12 @@ export default class CpController extends CommandController<CpModel> {
       const src = SourceTreeApi.joinLogical(cwd, model.src, { home });
       const dst = SourceTreeApi.joinLogical(cwd, model.dst, { home });
       // The source is a READ, and reading the content tree is open (`cat`
-      // reads any row); the destination is a write, gated by the write
-      // itself (`writeTemplate`, D9 — C62's always-false `can(…, null)`).
-      const tpl = await Template.findByPath(src);
-      if (!tpl) return this.fail(context, `no template at ${src}`);
+      // reads any row) — through the reader's door, so an access token's
+      // read bounds hold (cms D8); the destination is a write, gated by the
+      // write itself (`writeTemplate`, D9 — C62's always-false `can(…, null)`).
       try {
+        const tpl = await TemplateApi.row(src);
+        if (!tpl) return this.fail(context, `no template at ${src}`);
         // ⭐ The RAW row travels, never the effective one: a copy of a
         // child is a child, and a `cp` that flattened the chain would
         // silently fork the content away from its parent.
@@ -68,6 +69,7 @@ export default class CpController extends CommandController<CpModel> {
           );
         }
       } catch (err) {
+        if (err instanceof Refusal) return this.refuse(context, err);
         return this.fail(context, (err as Error).message);
       }
       this.tell(context, `\ncopied ${src} → ${dst}\n`);

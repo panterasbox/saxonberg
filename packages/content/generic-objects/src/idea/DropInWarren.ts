@@ -49,7 +49,7 @@ import type MintedZone from "@saxonberg/server/mud/platform/idea/zone/MintedZone
 
 type MemberStuff = Stuff & Container;
 
-const DropInWarrenBase = SingletonMixin(ZoneMintingMixin(CirculationWarren));
+const DropInWarrenBase = ZoneMintingMixin(SingletonMixin(CirculationWarren));
 
 export default class DropInWarren extends DropInWarrenBase {
   static fieldMeta: FieldMeta = {

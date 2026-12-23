@@ -71,8 +71,12 @@ import type { Zone } from '../zone/Zone';
 // nothing. ⚠ It was here once as PUBLIC lighting and narrowed to `Street`
 // (five rows declared the town's service); what came back is a place's OWN
 // light. Who runs it is the subclass's: `Street` adds the town's service.
-const LocationBase = LightingMixin(
-  StagedMixin(ExitableMixin(CartesianCoordinatesMixin(Place))),
+const LocationBase = StagedMixin(
+  LightingMixin(
+    ExitableMixin(
+      CartesianCoordinatesMixin(Place),
+    ),
+  ),
 );
 
 export default class Location extends LocationBase {

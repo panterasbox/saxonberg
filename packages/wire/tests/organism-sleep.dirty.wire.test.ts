@@ -172,6 +172,8 @@ async function rouse(path: string): Promise<void> {
  * fills, so a fortnight of clock jumps leaves their wages on the book, and
  * after three game days unpaid the clerk walks off the job — her record is
  * `quit` and the roster never puts her back. This drive is not about wages.
+ * The law sets these dials, so `config` refuses them (`set-by-law`); the
+ * test world stages them with `testharness setting`.
  */
 const DIALS: Array<[string, string, string]> = [
   ['moderation.automod.newAccount.burst', '100', '3'],
@@ -185,7 +187,7 @@ beforeAll(async () => {
   await wiz.drainProse();
   const founder = await Session.open('founder', { startLocation: HALL, wizard: true });
   try {
-    for (const [key, wide] of DIALS) expectOk(await founder.cmd(`config ${key} ${wide}`));
+    for (const [key, wide] of DIALS) expectOk(await founder.cmd(`testharness setting ${key} ${wide}`));
   } finally {
     founder.close();
   }
@@ -198,7 +200,7 @@ afterAll(async () => {
   await wiz?.cmd(`testharness air-unpin --at ${SHAFT_HEAD}`).catch(() => undefined);
   const founder = await Session.open('founder', { startLocation: HALL, wizard: true }).catch(() => null);
   if (founder) {
-    for (const [key, , seed] of DIALS) await founder.cmd(`config ${key} ${seed}`).catch(() => undefined);
+    for (const [key, , seed] of DIALS) await founder.cmd(`testharness setting ${key} ${seed}`).catch(() => undefined);
     founder.close();
   }
   for (const s of opened) s.close();

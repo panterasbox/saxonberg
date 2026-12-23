@@ -59,7 +59,9 @@ export const PASSAGE_KINDS = ['linear', 'areal'] as const;
 export type PassageKind = (typeof PASSAGE_KINDS)[number];
 
 export default class ExpanseNode extends SphericalCoordinatesMixin(
-  NamedMixin(SingletonMixin(Idea)),
+  SingletonMixin(
+    NamedMixin(Idea),
+  ),
 ) {
   static fieldMeta: FieldMeta = {
     focus: { persistent: true, authorable: true },

@@ -35,9 +35,13 @@ import { WearableMixin } from "../../lib/slot/Wearable";
 // ⭐ Wearable outermost (size and carrying D27): a portable light may be worn
 // or clipped — the headlamp is a row claiming `[head]`; a row that claims
 // nothing (the glowcap jar) wears nothing, as before.
-const ColdLightBase = WearableMixin(SlottableMixin(LightSourceMixin(
-  SwitchableMixin(Good),
-)));
+const ColdLightBase = WearableMixin(
+  SwitchableMixin(
+    SlottableMixin(
+      LightSourceMixin(Good),
+    ),
+  ),
+);
 
 export default class ColdLight extends ColdLightBase {
   /** Emits the authored flux only while lit; dark (0 lumens) while off. */

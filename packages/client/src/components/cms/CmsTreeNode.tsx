@@ -63,14 +63,17 @@ export const CmsTreeNode: React.FC<CmsTreeNodeProps> = ({ entry, depth }) => {
   const expanded = useStore((s) => s.cms.expanded[key] ?? false);
   const children = useStore((s) => s.cms.children[key]);
   const openLeaf = useStore((s) => s.cms.open);
+  const selected = useStore((s) => s.cms.selected);
   const cmsExpand = useStore((s) => s.cmsExpand);
   const cmsOpen = useStore((s) => s.cmsOpen);
 
   const isFolder = entry.kind === "folder";
   const isActiveLeaf =
-    !isFolder &&
-    openLeaf?.backend === entry.backend &&
-    openLeaf?.path === entry.path;
+    (!isFolder &&
+      openLeaf?.backend === entry.backend &&
+      openLeaf?.path === entry.path) ||
+    // ⭐ A folder `cms <path>` opened on is selected too.
+    (selected?.backend === entry.backend && selected?.path === entry.path);
 
   const onClick = () => {
     if (isFolder) {
@@ -84,6 +87,8 @@ export const CmsTreeNode: React.FC<CmsTreeNodeProps> = ({ entry, depth }) => {
     <>
       <Tip tip={hoverDoc(entry.path)}><Row
         $active={isActiveLeaf}
+        aria-current={isActiveLeaf ? "true" : undefined}
+        data-testid={`cms-node-${entry.backend}:${entry.path}`}
         $depth={depth}
         onClick={onClick}
       >

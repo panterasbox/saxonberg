@@ -22,9 +22,7 @@ import { WearableMixin } from '@saxonberg/server/mud/lib/slot/Wearable';
 import { SlottableMixin } from '@saxonberg/server/mud/lib/slot/Slottable';
 import type { CommandContributions } from '@saxonberg/server/mud/api/command';
 
-const WhistleBase = AudibleMixin(
-  WearableMixin(SlottableMixin(Good)),
-);
+const WhistleBase = WearableMixin(SlottableMixin(AudibleMixin(Good)));
 
 export default class Whistle extends WhistleBase {
   /**

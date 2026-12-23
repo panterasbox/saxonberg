@@ -134,9 +134,17 @@ export interface ConduitReading {
 // ⭐ A WasteSink since sanitation (D10): a DISPOSAL conduit is where a
 // premises' drain goes — a toilet cites it (`wasteSink:`) and hands it each
 // flush. A supply main serves no drain (`sinkState` says `unplumbed`).
-const ConduitBase = WasteSinkMixin(PumpSourceMixin(
-  StagedMixin(ContainerMixin(SwitchableMixin(SingletonMixin(Thing)))),
-));
+const ConduitBase = WasteSinkMixin(
+  SwitchableMixin(
+    StagedMixin(
+      SingletonMixin(
+        PumpSourceMixin(
+          ContainerMixin(Thing),
+        ),
+      ),
+    ),
+  ),
+);
 
 /**
  * ⭐ What a flush adds to a sewer's discharge (sanitation D10): load-units ×

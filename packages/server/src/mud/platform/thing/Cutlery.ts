@@ -37,8 +37,12 @@ import { CutleryMixin } from '../../lib/bulk/Cutlery';
 // Crafted, because a spoon is made by somebody and carries their mark and
 // its grade — the carver is a roster gap, not a reason to drop the stamp.
 // Thermal, because it sits in the soup. No Bulkable at all.
-const CutleryBase = CutleryMixin(
-  ServiceableMixin(CraftedMixin(ThermalMixin(Good))),
+const CutleryBase = ThermalMixin(
+  ServiceableMixin(
+    CutleryMixin(
+      CraftedMixin(Good),
+    ),
+  ),
 );
 
 export default class Cutlery extends CutleryBase {}

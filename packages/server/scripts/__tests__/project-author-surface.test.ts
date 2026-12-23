@@ -17,8 +17,10 @@
 import "../../src/test-bootstrap";
 import { describe, it, expect } from "vitest";
 import {
+  mergeProjections,
   projectAuthorSurface,
   projectAuthorableFields,
+  staleModelRefusal,
   type Refl,
 } from "../project-author-surface";
 
@@ -697,5 +699,114 @@ describe("projectAuthorSurface — what counts as an Api face", () => {
   it("⚠ keeps a sealed-subdir internal off the surface entirely", () => {
     expect(surface.consumer.map((c) => c.face)).not.toContain("Tokenizer");
     expect(unclassifiedReport.map((u) => u.face)).toEqual(["Tokenizer"]);
+  });
+});
+
+describe("the reference's site pages and its runs (cms W3, D11, D15)", () => {
+  // The kernel run: a face with one static, a type it speaks, a mixin factory.
+  const KERNEL: Refl = {
+    name: "PROJECT",
+    kind: 1,
+    children: [
+      {
+        name: "mud/api/foo",
+        kind: Kind.Module,
+        children: [
+          {
+            id: 10,
+            name: "FooApi",
+            kind: Kind.Class,
+            children: [{ ...method("doThing", { isStatic: true }, { returnTypeId: 11, returnTypeName: "FooResult" }), id: 12 }],
+          },
+          { id: 11, name: "FooResult", kind: Kind.Interface, variant: "declaration" },
+        ],
+      },
+      {
+        name: "mud/lib/bulk/Bulkable",
+        kind: Kind.Module,
+        children: [
+          {
+            id: 13,
+            name: "BulkableMixin",
+            kind: Kind.Function,
+            signatures: [{ name: "BulkableMixin", kind: 4096, comment: { summary: [{ kind: "text", text: "Holds matter." }] } }],
+          },
+        ],
+      },
+    ],
+  };
+  // A pack run: its own ids (they collide with the kernel's — a model's ids mean nothing outside it).
+  const PACKS: Refl = {
+    name: "PROJECT",
+    kind: 1,
+    children: [
+      {
+        name: "arcana/src/lib/ManaPowered",
+        kind: Kind.Module,
+        children: [
+          {
+            id: 10,
+            name: "ManaPoweredMixin",
+            kind: Kind.Function,
+            signatures: [{ name: "ManaPoweredMixin", kind: 4096, comment: { summary: [{ kind: "text", text: "Runs on mana from the wall." }] } }],
+          },
+          {
+            id: 11,
+            name: "ManaPowered",
+            kind: Kind.Interface,
+            children: [{ ...method("drawMana", { isStatic: false }), id: 12 }],
+          },
+        ],
+      },
+    ],
+  };
+  const site = { base: "https://ref.example/", wiki: "https://mud.example" };
+  const kernel = projectAuthorSurface(KERNEL, {
+    urls: { "10": "classes/mud_api_foo.FooApi.html", "11": "interfaces/mud_api_foo.FooResult.html", "12": "classes/mud_api_foo.FooApi.html#doThing", "13": "functions/mud_lib_bulk_Bulkable.BulkableMixin.html" },
+    sitePrefix: "",
+    site,
+  });
+  const packs = projectAuthorSurface(PACKS, {
+    urls: { "10": "functions/arcana_src_lib_ManaPowered.ManaPoweredMixin.html" },
+    sitePrefix: "packs/01/",
+    site,
+  });
+  const merged = mergeProjections([kernel, packs]).surface;
+
+  it("maps a mixin, a type, an Api face and an Api member to the page its run rendered", () => {
+    expect(kernel.surface.sitePages).toEqual({
+      "api.FooApi": "classes/mud_api_foo.FooApi.html",
+      "api.FooApi.doThing": "classes/mud_api_foo.FooApi.html#doThing",
+      "mixin.Bulkable": "functions/mud_lib_bulk_Bulkable.BulkableMixin.html",
+      "type.FooResult": "interfaces/mud_api_foo.FooResult.html",
+    });
+    expect(kernel.surface.site).toEqual(site);
+  });
+
+  it("joins the runs: a pack mixin's summary, its members, and its page under its run's folder", () => {
+    expect(merged.mixins).toEqual([
+      { name: "Bulkable", summary: "Holds matter." },
+      { name: "ManaPowered", summary: "Runs on mana from the wall." },
+    ]);
+    expect(merged.consumer.map((c) => c.qualified)).toContain("arcana/src/lib/ManaPowered#ManaPowered.drawMana");
+    expect(merged.sitePages["mixin.ManaPowered"]).toBe("packs/01/functions/arcana_src_lib_ManaPowered.ManaPoweredMixin.html");
+    expect(merged.sitePages["api.FooApi.doThing"]).toBe("classes/mud_api_foo.FooApi.html#doThing");
+    expect(merged.site).toEqual(site);
+  });
+
+  it("a local build names no site", () => {
+    expect(projectAuthorSurface(KERNEL).surface.site).toEqual({ base: null, wiki: null });
+    expect(projectAuthorSurface(KERNEL).surface.sitePages).toEqual({});
+  });
+
+  it("⭐ refuses a model that is missing or older than the run it follows (W0: a stale model projected with exit 0)", () => {
+    const run = { startedAt: 1_000_000, groups: [{ name: "kernel", sitePrefix: "" }, { name: "packs-01", sitePrefix: "packs/01/" }] };
+    const at = (times: Record<string, number>) => (f: string) => times[f.split("/").pop()!] ?? null;
+    expect(staleModelRefusal(run, "/m", at({ "kernel.json": 1_000_500, "packs-01.json": 1_000_900 }))).toBeNull();
+    expect(staleModelRefusal(run, "/m", at({ "kernel.json": 999_999, "packs-01.json": 1_000_900 }))).toMatch(
+      /^\/m\/kernel\.json is older than the run it follows/,
+    );
+    expect(staleModelRefusal(run, "/m", at({ "kernel.json": 1_000_500 }))).toMatch(/^\/m\/packs-01\.json is missing/);
+    expect(staleModelRefusal({ startedAt: 1, groups: [] }, "/m", at({}))).toMatch(/names no TypeDoc run/);
   });
 });

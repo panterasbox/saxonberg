@@ -99,7 +99,7 @@ export default class CatController extends CommandController<CatModel> {
     context: CommandContext,
     path: string,
   ): Promise<void> {
-    const tpl = await Template.findByPath(path);
+    const tpl = await TemplateApi.row(path);
     if (!tpl) {
       // ⭐ The third path-addressed tree: a DOCUMENT at the path — a
       // member's papers (`/home/<key>/papers/arrival-note`, an

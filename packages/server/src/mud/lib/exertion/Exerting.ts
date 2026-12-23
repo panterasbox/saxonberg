@@ -260,6 +260,8 @@ function dial(key: string, fallback: number): number {
 
 type ExertingHost = Stuff & Reserved;
 
+// mixin-order: outside MetabolicMixin -- onMetabolismReconciled: this layer wraps the inner one's
+// mixin-order: outside EliminationMixin -- onMetabolismReconciled: this layer wraps the inner one's
 export function ExertingMixin<TBase extends MixinConstructor>(Base: TBase) {
   return class ExertingMixin extends Base implements Exerting {
     // ⚠ Widened to `string`: a pinned literal here collapses the mixin

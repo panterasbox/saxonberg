@@ -43,7 +43,7 @@ describe('SoulCatalogue (documents-backed)', () => {
     ];
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(DocumentApi, 'listOfKind').mockImplementation(async () => docs);
-    save = vi.spyOn(DocumentApi, 'save').mockResolvedValue(undefined) as never;
+    save = vi.spyOn(DocumentApi, 'save').mockResolvedValue('v') as never;
     del = vi.spyOn(DocumentApi, 'delete').mockResolvedValue(true) as never;
     void SoulApi.invalidateCache();
   });

@@ -18,6 +18,7 @@ import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import Location from '../../place/Location';
 import { StuffApi } from '../../../api/stuff';
 import { makeStuff } from '../../security/__tests__/test-setup';
+import { LocomotionApi } from '../../../api/locomotion';
 
 /** The plainest thing that can walk through an exit. */
 class Walker extends MobileMixin(ContainableMixin(Idea)) {
@@ -95,7 +96,7 @@ describe('Exit.edgeMinutes', () => {
     ContainmentApi.move(walker, locA);
 
     const before = Date.now();
-    await walker.traverse(exit, 'walk');
+    await LocomotionApi.go(walker, exit, 'walk');
     expect(Date.now() - before).toBeLessThan(500);
     expect(walker.getContainer()).toBe(locB);
   });

@@ -67,7 +67,11 @@ const NM_M = 1852;
 /** A ship as the sea's warren asks of her: a structure that voyages. */
 type ShipShape = Structure & Voyaging & Positioned;
 
-export default class SeaWarren extends ZoneMintingMixin(LaunchableMixin(SingletonMixin(RoomWarren))) {
+export default class SeaWarren extends ZoneMintingMixin(
+  SingletonMixin(
+    LaunchableMixin(RoomWarren),
+  ),
+) {
   /** The patches standing now. Runtime: a sea patch is never persisted. */
   private _patches = new Set<SeaPatch>();
   /**

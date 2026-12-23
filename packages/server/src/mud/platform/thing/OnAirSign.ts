@@ -23,7 +23,7 @@ import { MixinApi } from '../../api/mixin';
 import { Quantity } from '../../lib/quantity';
 import type { Stuff } from '../../lib/stuff/Stuff';
 
-const OnAirSignBase = AdornmentMixin(LightSourceMixin(Thing));
+const OnAirSignBase = LightSourceMixin(AdornmentMixin(Thing));
 
 export default class OnAirSign extends OnAirSignBase {
   /** Is somebody in the sign's place on the air right now? Derived, never stored. */

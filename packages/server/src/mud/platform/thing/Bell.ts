@@ -44,7 +44,13 @@ function pitchRefHz(): number {
  * itself through the audible system, and whoever listens for a bell (the
  * curfew, a ferryman) knows it rang.
  */
-export default class Bell extends RingableMixin(AudibleMixin(CraftedMixin(ThermalMixin(Good)))) {
+export default class Bell extends ThermalMixin(
+  RingableMixin(
+    CraftedMixin(
+      AudibleMixin(Good),
+    ),
+  ),
+) {
   /**
    * ⭐ The bell's fundamental, Hz — by its mass and its metal. `0` when it
    * is not a metal at all (a wooden bell is a clapper).

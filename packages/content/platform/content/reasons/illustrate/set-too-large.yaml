@@ -1,0 +1,8 @@
+# `illustrate --set <path>` (or the set's REST read) on a path with more
+# rows under it than one set reads (#365): a set is a family judged at
+# once, never the world.
+facts:
+  path: text
+  most: number
+says: "There are more than {{ most }} things under {{ path }}; name a narrower path."
+topic: shell.error

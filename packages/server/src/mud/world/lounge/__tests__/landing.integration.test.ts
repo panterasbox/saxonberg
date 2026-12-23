@@ -89,6 +89,20 @@ describe('lounge landing integration', () => {
     expect(warren.getMembers()).toEqual([host]);
   });
 
+  it("⭐ a landing named by the lounge ROOM's row lands in the warren's host, never a stray clone (#325)", async () => {
+    // The host already stands (the world has been up a while); a stray
+    // clone of the row would join beside it as a room with no ways out.
+    const warren = await StuffApi.singleton<LoungeWarren>(
+      LoungeWarren.WARREN_PATH,
+    );
+    const host = await warren.getHost();
+    const avatar = await land(LoungeWarren.LOUNGE_TEMPLATE);
+    expect(
+      (avatar as unknown as { getContainer(): unknown }).getContainer(),
+    ).toBe(host);
+    expect(warren.getMembers()).toEqual([host]);
+  });
+
   it('admit seam: an arrival into a full host is re-seated to a satellite synchronously — single sense (AC 2, 13)', async () => {
     const warren = await StuffApi.singleton<LoungeWarren>(
       LoungeWarren.WARREN_PATH,

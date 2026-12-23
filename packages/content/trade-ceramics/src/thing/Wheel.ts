@@ -19,7 +19,7 @@ import Clay, { type PieceYield } from '@saxonberg/content-trade-quarrying/src/th
 /** Throwing one pot, game-minutes. */
 const THROW_MS = 5 * 60_000;
 
-const WheelBase = FormingMixin(ToolMixin(DurableMixin(Good)));
+const WheelBase = ToolMixin(FormingMixin(DurableMixin(Good)));
 
 // ⭐ It FORMS (`FormingMixin`), which is also what affords `shape`.
 export default class Wheel extends WheelBase {

@@ -256,7 +256,6 @@ describe('a card is born on the server, or not at all', () => {
       [
         'cms',
         'git',
-        'help',
         // ⭐ An image's label and a set of them (images D14).
         'illustration',
         'illustration-set',

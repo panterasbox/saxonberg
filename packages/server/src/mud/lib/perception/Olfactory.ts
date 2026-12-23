@@ -80,6 +80,7 @@ function nowS(): number {
     : 0;
 }
 
+// mixin-order: outside RespirationMixin, ThermalMixin -- onMoved: this layer wraps the inner one's
 export function OlfactoryMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
   return class OlfactoryMixin extends Base implements Olfactory {
     static _mixinName = 'OlfactoryMixin';

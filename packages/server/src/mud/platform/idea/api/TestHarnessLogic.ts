@@ -1305,7 +1305,11 @@ export class TestHarnessLogic extends ApiLogic {
     const id = stuffId.replace(/^#/, '');
     const thing = StuffApi.findById(id);
     if (!thing || thing.isDestroyed()) throw new Error(`testharness remove: nothing has the id '${id}'`);
-    if (thing.isAgent()) throw new Error('testharness remove: a body is not a thing to remove');
+    // A person's body is ended with `testharness body-kill`; an animal a
+    // drive cloned (a cat, a wolf) is litter it may take out (#348).
+    if (thing.isAgent() && (!MixinApi.isOrganism(thing) || thing.isPerson())) {
+      throw new Error('testharness remove: a person is not a thing to remove — end a body with `testharness body-kill`');
+    }
     const name = thing.getPresentation();
     await StuffApi.destruct(thing);
     return { removed: name };

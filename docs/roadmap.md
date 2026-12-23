@@ -897,12 +897,19 @@ slate flags them as separate projects):
   content-editor form, the blueprint catalogue, and the class scaffold/commit
   bridge across the wizard-lockdown code boundary (see
   [studio.md](./subsystems/studio.md)); it also lit the first authoring-
-  intelligence catalogs (mixin particles + named blueprints). *Remaining*
-  (per [cms-slate.md](./slates/platform/cms-slate.md) +
+  intelligence catalogs (mixin particles + named blueprints). ~~**The alpha
+  CMS**~~ **shipped** (2026-12-22): every player browses the three trees,
+  search over names and paths, `cms <path>`, read only + Open as card,
+  versions compared in each store; with it a wiki page for every mixin,
+  composition pages, one reading card, the public wiki page, the engine's
+  reference in production, the API site restyled, the runtime import guard
+  and one canonical mixin order (cms.md, wiki.md, help.md, mixins.md).
+  *Remaining* (per [cms-slate.md](./slates/platform/cms-slate.md) +
   [authoring-intelligence-slate.md](./slates/platform/authoring-intelligence-slate.md)):
-  per-type / bespoke content editors + the zone/map canvas, the
-  external-editor/LSP / engine-typed IntelliSense path, drafts/publish + the
-  law==code forums-review gate, and versioning.
+  full-text search, per-type / bespoke content editors + the zone/map
+  canvas, the external-editor/LSP / engine-typed IntelliSense path,
+  drafts/publish + the law==code forums-review gate, and versioning (the
+  op-log).
 - ~~**Mobile cockpit**~~ — **shipped**. The chrome half landed
   2026-08-12 (Build C, client-rebuild Wave 1); the **play surface**
   landed with waves 2.5 + 4: one card per thing you look at, stacking

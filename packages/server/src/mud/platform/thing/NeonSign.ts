@@ -24,6 +24,6 @@ import { AdornmentMixin } from '../../lib/boundary/Adornment';
 import { BrandedMixin } from '../../lib/corpo/Branded';
 import { LightSourceMixin } from '../../lib/perception/LightSource';
 
-const NeonSignBase = AdornmentMixin(BrandedMixin(LightSourceMixin(Thing)));
+const NeonSignBase = LightSourceMixin(BrandedMixin(AdornmentMixin(Thing)));
 
 export default class NeonSign extends NeonSignBase {}

@@ -105,7 +105,7 @@ async function step(hand: Hand, direction: string): Promise<boolean> {
   if (!room || !MixinApi.isExitable(room)) return false;
   const exit = (room as Stuff & Exitable).getExits().get(direction);
   if (!exit) return false;
-  const moved = await LocomotionApi.traverseWithDefault(hand, exit);
+  const moved = await LocomotionApi.go(hand, exit);
   return moved.ok;
 }
 

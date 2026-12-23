@@ -1180,7 +1180,7 @@ owned boots on 2012 from sibling worktrees attach to EACH OTHER's world
 (the first probe answers from the sibling's server — no fishing pack in
 their world — while your own log shows no logins) and `bootOwnedWorld`'s
 preflight kills whatever holds the port, i.e. the sibling's drive.
-build-2 runs `WIRE_PORT=2013`; check `pgrep -f preload.js` +
+build-2 runs `WIRE_PORT=2013`; check `pgrep -f '[p]reload.js'` +
 `readlink /proc/<pid>/cwd` before a boot. And **a wire test character is
 DRESSED** (`TestHooks` puts the first aspiration's outfit on it, as
 `enroll` does a real one — 2026-09-21): a naked body burns food on cold
@@ -1243,7 +1243,7 @@ profiles on a busy box are for SHARES, never times.
 **The procedure** (`tests/crowd-timing.wire.test.ts`):
 
 1. Take the suite lock (`tools/lib/suite-lock.sh`).
-2. List other Saxonberg servers (`pgrep -af preload.js`, then
+2. List other Saxonberg servers (`pgrep -af '[p]reload.js'`, then
    `readlink /proc/<pid>/cwd`) and ask the sessions that own them to stop
    them. ⛔ Never kill a sibling's world.
 3. Drop this worktree's database; run

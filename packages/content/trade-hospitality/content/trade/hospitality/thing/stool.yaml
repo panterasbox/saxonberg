@@ -3,7 +3,7 @@
 extends: /stuff/thing/kind/seat
 data:
   shortDescription: bar stool
-  keywords: [stool, seat, bar-stool, bar]
+  keywords: [stool, seat, bar-stool, "bar stool"]
   longDescription: A tall stool with a worn leather seat, shaped by whoever sits there most.
   restQuality: 0.8
   mass: 6

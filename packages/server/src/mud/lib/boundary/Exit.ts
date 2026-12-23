@@ -13,9 +13,10 @@
  * An Exit carries *data* (endpoints, direction label, door, flags, custom
  * messages) and a single guard method — `canTraverse()`. The actual work
  * of traversing (announce departure, move, announce arrival) lives on
- * `MobileMixin.traverse(exit)`, because the mover is the thing performing
- * the action and the mover is what the messaging and containment update
- * are parameterized on.
+ * `MobileMixin.traverse(exit)` — the bare crossing, a thing passing
+ * through — because the mover is what the messaging and containment
+ * update are parameterized on. A body going under its own power is the
+ * act around it, `LocomotionApi.go`.
  *
  * Destination storage shape:
  *
@@ -394,11 +395,23 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
     const out = super.getKeywords(viewer);
     const dir = this.direction?.toLowerCase().trim();
     if (dir) {
-      for (const w of [dir, ...NavigationApi.shortFormsOf(dir)]) {
+      // ⭐ A way into the water answers to its PHRASE (#330): its bare word is
+      // the water's. One-resolution made every keyword one tier, so on the
+      // bank `look river` tied the way `river` with the river itself and
+      // prompted. The gangway's rule (`BerthExit.getKeywords`): a word of the
+      // phrase still finds the way one tier down, where `swim river` and
+      // `go river` (ways only) have nothing else to choose.
+      const words = this.isWayIntoWater() ? [`way into the ${dir}`] : [dir, ...NavigationApi.shortFormsOf(dir)];
+      for (const w of words) {
         if (!out.includes(w)) out.push(w);
       }
     }
     return out;
+  }
+
+  /** A way whose media are water and whose name is no direction — *the way into the river*. */
+  private isWayIntoWater(): boolean {
+    return this.media.includes('water') && NavigationApi.normalizeDirection(this.direction) === undefined;
   }
 
   /** Yes — see {@link Stuff.isExit}. */
@@ -422,7 +435,7 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
    */
   public override presentationPhrase(): NounPhrase {
     if (this.direction) {
-      if (this.media.includes('water') && NavigationApi.normalizeDirection(this.direction) === undefined) {
+      if (this.isWayIntoWater()) {
         return GrammarApi.properPhrase(`the way into the ${this.direction}`);
       }
       return GrammarApi.properPhrase(this.direction);
@@ -543,12 +556,12 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
       if (breakaway !== null) return { ok: false, gate: 'breakaway', reason: breakaway };
     }
     // ⭐ The place veto `go` asks (water's: you cannot walk out of a pool you
-    // are swimming in) is asked here too, through its own predicate. When
-    // the far side does not stand, the verdict says so rather than claiming
-    // a yes it cannot keep.
+    // are swimming in) is asked here too — `Exitable.canExit`, the place's
+    // say on a body leaving of its own accord. When the far side does not
+    // stand, the verdict says so rather than claiming a yes it cannot keep.
     const unseen = guard.unseen === true || far === null;
     const src = this.source;
-    if (src && MixinApi.isWaterPlace(src) && MixinApi.isMobile(viewer)) {
+    if (src && MixinApi.isExitable(src) && MixinApi.isMobile(viewer)) {
       const out = src.canExit(viewer, this);
       if (!out.ok) return { ok: false, gate: 'veto', reason: out.reason ?? "You can't leave." };
     }
@@ -1710,9 +1723,10 @@ export default class Exit extends VisibleMixin(PerceptibleMixin(ConcealableMixin
    * read state or refuse — it runs after the gate has decided; reading
    * and refusing are {@link canTraverse}'s.
    *
-   * @hook Invoked by `Mobile.traverse` after the gate and the mover's
-   *   `beforeTraverse`, BEFORE destination resolution, the source and
-   *   destination vetoes and the departure announcement. Return `true`
+   * @hook Invoked by `Mobile.traverse` after the way's own gate (and, in
+   *   an act, the mover's `beforeTraverse` and the source's `canExit`),
+   *   BEFORE destination resolution, the destination's veto and the
+   *   departure announcement. Return `true`
    *   when this exit has fully handled the traversal; `false` to continue
    *   the ordinary move. **Override** — the base is a constant `false`.
    */

@@ -19,12 +19,16 @@ import { BlessableMixin } from '@saxonberg/server/mud/lib/magic/Blessable';
 import { WearableMixin } from '@saxonberg/server/mud/lib/slot/Wearable';
 import { SlottableMixin } from '@saxonberg/server/mud/lib/slot/Slottable';
 
-const AmuletBase = CirculatingMixin(
-  WearableMixin(
-    SlottableMixin(
-      BlessableMixin(
-        IdentifiableMixin(
-          ChargedMixin(ReservedMixin(ArcaneMixin(Good))),
+const AmuletBase = WearableMixin(
+  SlottableMixin(
+    ReservedMixin(
+      IdentifiableMixin(
+        CirculatingMixin(
+          ChargedMixin(
+            BlessableMixin(
+              ArcaneMixin(Good),
+            ),
+          ),
         ),
       ),
     ),
