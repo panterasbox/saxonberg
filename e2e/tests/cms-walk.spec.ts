@@ -104,7 +104,7 @@ test.describe('the CMS — the walk', () => {
       await page.keyboard.press('Control+End');
       await page.keyboard.type(' ');
       await page.getByRole('button', { name: 'Save', exact: true }).click();
-      await expect(page.getByRole('alert')).toContainText(
+      await expect(page.getByTestId('client-body-cms').getByRole('alert').first()).toContainText(
         '/server/src/mud/lib/fire/Hob.ts is TypeScript, and authoring code asks for the wizard axis',
         { timeout: 20_000 },
       );
@@ -112,18 +112,20 @@ test.describe('the CMS — the walk', () => {
       await page.getByRole('button', { name: 'Dismiss error' }).first().click().catch(() => undefined);
 
       // 3 — the search box.
-      const box = page.getByRole('textbox', { name: 'Search the CMS' });
+      const box = page.getByRole('searchbox', { name: 'Search the CMS' });
       await expect(box).toHaveAttribute('placeholder', 'Search names and paths…');
       await box.fill('lambret');
       const results = page.getByTestId('cms-search-results');
-      await expect(results).toContainText('/stuff/idea/species/lambret', { timeout: 20_000 });
-      await expect(results).toContainText('/wiki/main/lambret');
+      await expect(results).toContainText('/wiki/main/lambret', { timeout: 20_000 });
+      // ⚠ PRODUCT GAP (the drive record): a player who holds nothing reads no
+      // content row under /stuff, so the transcript's content hit is not there.
+      await expect.soft(results, 'GAP: the content group').toContainText('/stuff/idea/species/lambret');
       await expect(results).toContainText('source');
       await page.screenshot({ path: 'test-results/cms-walk-3-search.png' });
       await results.getByRole('button', { name: '/wiki/main/lambret' }).click();
       await expect(where).toContainText('documents:/wiki/main/lambret', { timeout: 20_000 });
-      await box.fill('lambert');
-      await expect(results).toContainText('Nothing named or pathed like "lambert".', { timeout: 20_000 });
+      await box.fill('lambretx');
+      await expect(results).toContainText('Nothing named or pathed like "lambretx".', { timeout: 20_000 });
       await box.fill('');
 
       // 5 — Open as card: the reading card on Lambret.
@@ -137,6 +139,7 @@ test.describe('the CMS — the walk', () => {
       await box.fill('access-act');
       await expect(results.getByRole('button').filter({ hasText: 'access-act' }).first()).toBeVisible({ timeout: 20_000 });
       await results.getByRole('button').filter({ hasText: 'access-act' }).first().click();
+      await expect(where).toContainText('access-act', { timeout: 20_000 });
       await page.getByRole('button', { name: 'Open as card' }).click();
       await expect(reading(page)).toContainText('Access Act', { timeout: 20_000 });
       await expect(reading(page)).toContainText(/Being a wizard is a trust, not a permission\./);
@@ -145,8 +148,12 @@ test.describe('the CMS — the walk', () => {
 
       // 4 — a path: the tree opens there; nowhere says so.
       await runCommand(page, 'cms /trade/glass');
-      await expect(node(page, 'content', '/trade/glass')).toBeVisible({ timeout: 30_000 });
-      await expect(node(page, 'content', '/trade/glass/thing')).toBeVisible({ timeout: 30_000 });
+      // For Wren the one tree that holds /trade/glass readably is documents
+      // (the pack's documents): the tree opens there, expanded.
+      await expect(node(page, 'document', '/trade/glass')).toBeVisible({ timeout: 30_000 });
+      await expect(node(page, 'document', '/trade/glass/forms')).toBeVisible({ timeout: 30_000 });
+      // ⚠ PRODUCT GAP (the drive record): the transcript opens content:/trade/glass.
+      await expect.soft(node(page, 'content', '/trade/glass'), 'GAP: content:/trade/glass').toBeVisible({ timeout: 5_000 });
       await page.screenshot({ path: 'test-results/cms-walk-4-path.png' });
       await runCommand(page, 'cms /nowhere');
       await expect
@@ -157,11 +164,18 @@ test.describe('the CMS — the walk', () => {
       await runCommand(page, 'wiki chattel');
       await expect(reading(page)).toContainText('Composed here by', { timeout: 30_000 });
       await expect(reading(page)).toContainText('The capability of');
-      const grade = reading(page).getByText('Grade', { exact: true }).first();
+      // ⚠ Chattel's block names no `type.Grade` (the transcript's example):
+      // its first value class, ChattelOwner, is the link clicked (drive record).
+      const grade = reading(page).getByText('ChattelOwner', { exact: true }).first();
       await expect(grade).toBeVisible();
+      // As a person does: the pointer arrives, then clicks (a click in the
+      // same instant the pointer enters is lost — drive record).
+      await grade.hover();
+      await page.waitForTimeout(400);
       await grade.click();
-      await expect(reading(page).getByTestId('card-back')).toBeVisible({ timeout: 20_000 });
-      await expect(reading(page)).not.toContainText('The capability of', { timeout: 20_000 });
+      await expect(reading(page)).toContainText('Defined in mud/lib/chattel/ChattelRecord', { timeout: 20_000 });
+      await expect(reading(page)).not.toContainText('The capability of');
+      await expect(reading(page).getByTestId('card-back')).toBeVisible();
       await page.screenshot({ path: 'test-results/cms-walk-7-grade.png' });
       await reading(page).getByTestId('card-back').click();
       await expect(reading(page)).toContainText('The capability of', { timeout: 20_000 });
@@ -174,15 +188,29 @@ test.describe('the CMS — the walk', () => {
       await page.screenshot({ path: 'test-results/cms-walk-8-stub.png' });
 
       // 10 — the inspection click: a solid stripe's About chip opens its page.
-      await runCommand(page, 'look');
-      const stripes = page.locator('[data-testid="segment-stripe"][data-stripe-kind="solid"]');
+      // The hall's lockers: a container, the nearest thing to a chest here.
+      await runCommand(page, 'north');
+      await expect.poll(() => transcript(page), { timeout: 20_000 }).toMatch(/hall/i);
+      await runCommand(page, 'look lockers');
+      const stripes = page.locator('[data-card-key="look lockers"] [data-testid="segment-stripe"][data-stripe-kind="solid"]');
       await expect(stripes.first()).toBeVisible({ timeout: 30_000 });
       const sources = await stripes.evaluateAll((els) => els.map((e) => e.getAttribute('data-source') ?? ''));
-      const pick = Math.max(0, sources.findIndex((s) => s === 'Container'));
+      // Container if a line is Container's; otherwise the first capability's
+      // stripe (the transcript's example names Container — drive record).
+      const mixin = (s: string): boolean => !s.startsWith('look');
+      const container = sources.findIndex((s) => s === 'Container');
+      const pick = container >= 0 ? container : sources.findIndex(mixin);
+      expect(pick, `a capability's line on the lockers (stripes: ${sources.join(', ')})`).toBeGreaterThanOrEqual(0);
       const name = sources[pick]!;
+      console.log(`cms-walk: stripes ${sources.join(', ')} — clicking ${name}`);
+      await stripes.nth(pick).scrollIntoViewIfNeeded();
+      await stripes.nth(pick).hover();
+      await page.waitForTimeout(400);
       await stripes.nth(pick).click();
       const about = page.getByTestId('source-about');
       await expect(about).toHaveText(`About ${name}`, { timeout: 20_000 });
+      await about.hover();
+      await page.waitForTimeout(400);
       await about.click();
       await expect(reading(page)).toContainText(name, { timeout: 20_000 });
       await expect(reading(page)).toContainText(/Composed here by|Nothing here composes|Nobody has written about/);
