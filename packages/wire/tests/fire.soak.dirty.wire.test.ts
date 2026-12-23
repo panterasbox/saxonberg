@@ -331,7 +331,9 @@ suite('⭐⭐⭐ 10–19. the clamp, then the retort — and the three products'
     expect(engagementIdOf(charred), 'char started no burn').toBeTruthy();
     // Three game days, then the watch ends and the clamp is opened.
     await advanceWorldClock('3 days');
-    await settle(f, charred);
+    // The burn ends INSIDE the jump, so its completion may already have been
+    // sent: wait briefly, never fail on the wait — the look below is the check.
+    await f.awaitActivity(engagementIdOf(charred)!, 60_000).catch(() => undefined);
     await advanceWorldClock('1 hour');
     const looked = (await f.prose('look clamp')).replace(/<[^>]*>/g, '');
     expect(looked, 'the lengths did not come out charred').toMatch(/charred/i);
