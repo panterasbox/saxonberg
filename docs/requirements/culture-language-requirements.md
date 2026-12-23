@@ -18,7 +18,7 @@ This build makes that real for one people, **Ninefold Hold**, and for the city e
 restarts Dave's Bar's cast as the five bartenders the bar slate designed, with Tolla Ninthall of Ninefold at their head,
 and seats the Ministry of Culture that keeps the canonical list.
 
-Seeding slates: [culture-slate](../slates/world/culture-slate.md) (rulings at requirements 1–24),
+Seeding slates: [culture-slate](../slates/world/culture-slate.md) (rulings at requirements 1–25),
 [language-slate](../slates/engine/language-slate.md) § What languages are for,
 [daves-bar-slate](../slates/world/daves-bar-slate.md) § The bartenders, detailed (§ 1–5, § 7–8). The reuse ledger for the
 plan is in the culture slate (§ Reuse ledger for the plan).
@@ -126,6 +126,10 @@ the Ministry of Culture as a seated office; and the bar's cast restart with its 
 - **The calendar.** Bare `calendar` gains a holiday line.
 - **Dave's cover.** Today he holds the clipboard 14–6 every day; after this build only when the rostered holder is
   missing.
+- **The Ninefold Hold lore page** says the hold tongue is learned by listening, common words first; that is struck
+  (language-slate § What languages are for). Its hold-tongue paragraph is rewritten as texture: the city knows the
+  tongue by sound and a few set phrases, and nobody learns it at alpha. Its conditions follow ruling 25 (no *time*, no
+  *safety*).
 
 ## The surface
 

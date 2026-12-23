@@ -306,13 +306,14 @@ collective values. An insular hold can be full of gregarious people.
 
 *One hold among many, not the dwarves' culture.*
 
-Underground and long-lived. **Scarce:** daylight and lamp oil, farmland, space (every room is cut), timber and fuel.
-**Abundant:** stone, ore, metal, a constant temperature, safety, and time (about 400-year lives).
+Underground. **Scarce:** daylight and lamp oil, farmland, space (every room is cut), timber and fuel.
+**Abundant:** stone, ore, metal, and a constant temperature (the biome). *(Safety and time were struck 2026-12-23,
+ruling 25: time was the dwarf body's long life, which a culture never draws on, and safety is the biome's.)*
 - **They work by touch.** Light is dear.
 - **Their script is carved and read by touch.** Stone is plentiful and paper is not; the shipped embossed form reads in
   the dark.
 - **A trading people, so a contract culture.** That is where the seed *Candid* comes from: the stated word.
-- **Things are built to outlast you.** That is where *Stubborn* comes from.
+- **Things are built to last, because stone lasts.** That is where *Stubborn* comes from (`conditions.abundant.stone`).
 - **Dress:** wool and leather in earth tones; wealth worn as metal (clasps, braid rings, heirloom buckles).
 - **Food:** preserved and traded for: cheese, cured meat, dark-grown mushrooms, beer from bought grain.
 - **Language:** hard consonants that carry in tunnels. It is alpha's one language.
@@ -369,7 +370,7 @@ What other games offer, as summarized in the conversation:
 - *"Sound the face."* Check before you trust. [the sounding]
 - *"A count you didn't make is a story."* [seed `Candid`]
 - *"Light the lamp."* Welcome; be generous with what is scarce. [`conditions.scarce.light`]
-- *"Stone keeps."* Patience; things that last. [`conditions.abundant.stone`, `time`]
+- *"Stone keeps."* Patience; things that last. [`conditions.abundant.stone`]
 - *"Hollow rings."* A liar gives themselves away. [the sounding]
 
 ### Ninefold's material culture **[DECIDED for now — the owner, 2026-12-21]**
@@ -528,7 +529,7 @@ This is the content-declaration doctrine ([content-declaration-slate](../platfor
 the declaration.* Applied to cultures:
 
 1. **The culture row is a set of keyed claims.** For example: `conditions.scarce: [light, farmland, space, timber,
-   fuel]`, `conditions.abundant: [stone, ore, metal, safety, time]`, `ethos`, `seed`, `language.phonology`,
+   fuel]`, `conditions.abundant: [stone, ore, metal]`, `ethos`, `seed`, `language.phonology`,
    `naming.pattern`, `naming.halls`.
 2. **Everything a culture shapes cites the culture and the key it expresses.** A garment, a food, a practice, a saying,
    a core word, a bank name: each carries `culture:` and `expresses:` (for example, the greeting expresses
@@ -660,3 +661,9 @@ has lived under shared conditions; naming it a culture is a person's act. ⚠ No
 laws. Whether a polity may treat people differently by culture is a constitution question (measurement.md's
 unamendable tier), to decide before a legislature tries it. Whether to design toward the strategy layer now or only
 not rule it out is not yet ruled.
+25. **Ninefold drops "abundant time" and "abundant safety"** (the owner: *"yes drop both and re-cite to stone"*). Time was
+    the dwarf body's ~400-year life, and a culture never draws on a species; safety is the underground biome's. The seed
+    *Stubborn* and the saying *"Stone keeps."* now cite `conditions.abundant.stone`: a people with endless stone builds
+    to last because stone lasts. Ninefold's conditions, in the world's vocabulary: scarce — the needs light, fuel,
+    food (raw) and housing, and the material wood; abundant — the materials stone, ore and metal; above — alpine
+    pasture; the biome underground.
