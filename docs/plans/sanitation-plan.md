@@ -1718,6 +1718,10 @@ source. No code is written by this section. Server paths below are under `S/`.
 Everything here is something a person reads or an author types that the requirements' surface does not carry. None is
 decided below; each sub-wave says which it waits on.
 
+- ✅ **Owner's answers (2026-12-23, "yes take all four"):** Q1 — the drafts as written (*"Staff wash their hands before
+  they serve."* · *"Leave the restroom as clean as you found it."* · *"Nobody here minds the state of the restroom."* ·
+  *House Rules of the Sump*). Q2 — `norm:` on a provision; `amenities:` and `amenitiesAt:` on a title claim. Q3 — accept:
+  an open unflushed toilet is found by its next user. Q4 — amend the six requirements sentences in place, dated.
 - **Q1 — the words of the new house-rule provisions** (blocks R1a's content commit). House rules are public law
   (house-rules-act/0.2) and a provision is its `text`. Three are needed: the lounge's *staff wash* (Dave's Bar), the
   lounge's *restroom left clean*, the Sump's *restroom tolerates soiled* — and the Sump needs an instrument `title`.
