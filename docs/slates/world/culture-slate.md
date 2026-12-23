@@ -599,3 +599,10 @@ Tolla's culture, modeled in full. Order of work:
     bar Tolla lights a lamp and reads a count aloud in the hold tongue (a set phrase), and the regulars see it.
 15. **Everyone sees every culture's holidays.** The city keeps every people's holidays; knowing one confers and measures
     nothing.
+16. **The bar's cast restart is in this build, roster included**: the five bartenders (names, species, ages,
+    upbringings, traits, dossiers, Tolla's regard-gated story) and the six-seat roster from
+    [daves-bar-slate](./daves-bar-slate.md) § 1 (three shifts, the Friday double, the open sixth seat, Dave covering
+    only a rostered slot whose holder is absent).
+17. **First Cut is 1 Ingot.** The hold keeps no sky calendar; its new year is the anniversary of the oldest hall's
+    first stone, which falls in the city's month of Ingot.
+18. **The Minister of Culture's seat is vacant at alpha**; the PM holds its pen until someone is seated.
