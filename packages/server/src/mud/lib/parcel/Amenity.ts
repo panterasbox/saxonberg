@@ -1,15 +1,16 @@
 /**
- * Amenity — ⭐ **where a body's need is met, as every place answers it**
- * (sanitation N10, D14; requirements pattern 5).
+ * Amenity — ⭐ **where a body's need is met, as the premises answers it**
+ * (sanitation N10, D14; requirements pattern 5; review R1d, D148).
  *
  * Every indoor place answers *where do you go here*: a way here that leads
  * to it (a restroom door), somewhere else (*The restroom is downstairs.*), or
  * nowhere for the public (`none`, which still names the nearest elsewhere
- * above it). A place says it on its own row or inherits it from a zone row
- * above it (`amenities:`). ⭐ The door is the PLACE's to name (`via:` its
- * way's name, the owner in review, !918): a way carries no word for what it
- * leads to — that answered *no* on every way but one — and the far side is
- * never loaded to answer.
+ * above it). ⭐ The answer is the PREMISES' to give, on its title claim (the
+ * owner in review, !918: *"the amenities thing is also specific to like
+ * certain places only"*): `amenities:` for the premises as a whole, and
+ * `amenitiesAt:` for one place of it, keyed by its path. The door is the
+ * place's entry to name (`via:` its way's name): a way carries no word for
+ * what it leads to, and the far side is never loaded to answer.
  *
  * ⭐ The vocabulary is the engine's own list of bodily needs a place can
  * answer — read by code, by name — and it has one word today. A second word
@@ -22,8 +23,6 @@
  * the places that have not answered at all).
  */
 
-import type Exit from '../boundary/Exit';
-
 /** The needs a place answers (closed; `lint:closed-vocabularies`). */
 export const AMENITIES = ['restroom'] as const;
 export type Amenity = (typeof AMENITIES)[number];
@@ -31,7 +30,7 @@ export type Amenity = (typeof AMENITIES)[number];
 /**
  * What an author declares for one need: `{ via: <a way's name> }` (a way
  * here leads to it — the name its `exits:` entry has: `restroom`, `east`;
- * a place's own row only, since a zone has no ways), `none` (nothing here
+ * one place's entry only, since a premises has no ways), `none` (nothing here
  * for the public), or `{ elsewhere: <words> }` — the sentence that tells a person
  * where to go (*The restroom is downstairs.*), said after *There's no
  * restroom here.* and named again by every `none` below it — and, when the
@@ -41,42 +40,53 @@ export type Amenity = (typeof AMENITIES)[number];
  */
 export type AmenityDeclaration = 'none' | { elsewhere: string; at?: string };
 
-/** A place's `{ via: <a way's name> }` — the way here that leads to it. */
+/** A place's `{ via: <a way's name> }` — the way there that leads to it. */
 export type AmenityWay = { via: string };
 
 /** The authored record: one declaration per need it answers. */
 export type AmenityRecord = Partial<Record<Amenity, AmenityDeclaration | AmenityWay>>;
 
 /**
- * How a place answered — the one call (`Location.amenityAnswer`):
- *  - `door` — the place names a way here that leads to it (`via:`);
+ * What stands for a need once the way is set aside — the premises' word:
  *  - `elsewhere` — none here; the words say where;
  *  - `none` — nothing for the public; `nearest` is the first `elsewhere`
  *    above the `none`, or `null`;
  *  - `unanswered` — nothing here or above says (the place check counts it).
  */
 export type AmenityAnswer =
-  | { kind: 'door'; exit: Exit }
   | { kind: 'elsewhere'; words: string; at: string | null }
   | { kind: 'none'; nearest: string | null }
   | { kind: 'unanswered' };
 
 /**
- * ⭐ An authored `amenities:` record, checked once where it is set — a
- * place's and a zone's alike (the `HorizonOverride` precedent). An unknown
- * need or a declaration of the wrong shape throws: the hydrator would
- * otherwise keep a word no reader ever asks for. A zone's record refuses
- * `via:` — a zone has no ways to name.
+ * The premises' citation for one need at one place (`ParcelApi.amenityOf`):
+ * `via` is the way's NAME the place's entry gives (`null` when it gives
+ * none), and `answer` what stands without it — the reader that holds the
+ * place resolves the way and falls through to the answer when it is gone
+ * or unbuilt.
+ */
+export interface AmenityCitation {
+  via: string | null;
+  answer: AmenityAnswer;
+}
+
+/**
+ * ⭐ An authored amenity record, checked once where it is read — a
+ * premises' (`amenities:`) and one place's (an `amenitiesAt:` entry) alike
+ * (the `HorizonOverride` precedent). An unknown need or a declaration of
+ * the wrong shape throws: the claim would otherwise keep a word no reader
+ * ever asks for. A premises' record refuses `via:` — it has no ways to
+ * name.
  */
 export class Amenities {
-  /** `none` and the elsewheres — what a zone above may answer too. */
+  /** `none` and the elsewheres — what a premises above may answer too. */
   private readonly record: Partial<Record<Amenity, AmenityDeclaration>> = {};
   /** The ways a place names (`via:`), by need — a place's own only. */
   private readonly ways: Partial<Record<Amenity, string>> = {};
 
   constructor(
     raw: unknown,
-    private readonly holder: 'place' | 'zone' = 'place',
+    private readonly holder: 'place' | 'premises' = 'place',
   ) {
     if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
       throw new TypeError(`amenities: expected a record of needs, got ${JSON.stringify(raw)}`);
@@ -96,8 +106,8 @@ export class Amenities {
     if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
     const { via, ...rest } = value as { via?: unknown };
     if (via === undefined) return null;
-    if (this.holder === 'zone') {
-      throw new TypeError(`amenities.${word}: a zone has no ways to name — \`via\` is a place's own, got ${JSON.stringify(value)}`);
+    if (this.holder === 'premises') {
+      throw new TypeError(`amenities.${word}: a premises has no ways to name — \`via\` is a place's own (\`amenitiesAt:\`), got ${JSON.stringify(value)}`);
     }
     if (typeof via === 'string' && via.trim() !== '' && Object.keys(rest).length === 0) return via.trim();
     throw new TypeError(`amenities.${word}: expected { via: "<a way's name>" }, got ${JSON.stringify(value)}`);

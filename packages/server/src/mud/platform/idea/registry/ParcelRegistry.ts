@@ -43,6 +43,7 @@ import { ParcelEvent } from "../../../lib/parcel/ParcelEvent";
 import type { ParcelEventKind } from "../../../lib/parcel/ParcelEvent";
 import { LandUses, type LandUse } from "../../../lib/parcel/LandUse";
 import type { PowerBand } from "../../../lib/parcel/PowerBand";
+import type { Amenity, AmenityCitation, AmenityDeclaration } from "../../../lib/parcel/Amenity";
 import type { Quantity } from "../../../lib/quantity";
 import type { VetoResult } from "../../../lib/errors";
 import type { Stuff } from "../../../lib/stuff/Stuff";
@@ -234,6 +235,57 @@ export default class ParcelRegistry extends ParcelRegistryBase {
       record = this.coverage.exact(parent)[0] ?? null;
     }
     return { sink: "", parcel };
+  }
+
+  /**
+   * ⭐⭐ **The amenity read** (sanitation D14; review R1d, D149): where a
+   * body's `need` is met at `place` on the premises at `premises` — the
+   * twin of {@link wasteOf}, the same longest-prefix resolve and
+   * `parentParcel` walk. The first row up the walk with an `amenitiesAt`
+   * entry for `place` gives its `via` (the way's name) and, when it says
+   * `none` or an elsewhere, the answer; else the first row whose own
+   * `amenities` says answers. A `none` keeps walking for the first
+   * elsewhere above it as its `nearest`; nothing anywhere is `unanswered`.
+   */
+  @CallSecurity(ParcelApiCallers)
+  public amenityOf(premises: string, need: Amenity, place?: string): AmenityCitation {
+    const rows: ParcelRecord[] = [];
+    const seen = new Set<string>();
+    for (let record = this.coveringImpl(premises); record; ) {
+      rows.push(record);
+      const parent = record.getParentParcel();
+      if (parent === null || seen.has(parent)) break;
+      seen.add(parent);
+      record = this.coverage.exact(parent)[0] ?? null;
+    }
+    let via: string | null = null;
+    let found: AmenityDeclaration | null = null;
+    // Where the walk for a `none`'s nearest starts: the place entry's own
+    // row (its premises is above the place), else the row after the
+    // premises that said `none`.
+    let above = 0;
+    if (place !== undefined) {
+      const i = rows.findIndex((r) => r.getAmenitiesAt(place) !== null);
+      if (i >= 0) {
+        const own = rows[i]!.getAmenitiesAt(place)!;
+        via = own.wayFor(need);
+        found = own.declarationFor(need);
+        above = i;
+      }
+    }
+    // Up the walk: the first premises that says answers, and a `none`
+    // keeps walking for the elsewhere it names as the nearest.
+    for (let i = 0; found === null && i < rows.length; i++) {
+      found = rows[i]!.getAmenities()?.declarationFor(need) ?? null;
+      above = i + 1;
+    }
+    if (found === null) return { via, answer: { kind: "unanswered" } };
+    if (found !== "none") return { via, answer: { kind: "elsewhere", words: found.elsewhere, at: found.at ?? null } };
+    for (let i = above; i < rows.length; i++) {
+      const decl = rows[i]!.getAmenities()?.declarationFor(need) ?? null;
+      if (decl !== null && decl !== "none") return { via, answer: { kind: "none", nearest: decl.elsewhere } };
+    }
+    return { via, answer: { kind: "none", nearest: null } };
   }
 
   /**
@@ -535,6 +587,17 @@ export default class ParcelRegistry extends ParcelRegistryBase {
           existing.setWasteSink(drain);
           changed = true;
         }
+        // …and where a body's need is met (sanitation R1d), on a record
+        // that says nothing of it, premises-wide or at any place.
+        if (
+          (claim.amenities !== undefined || claim.amenitiesAt !== undefined) &&
+          existing.amenities === null &&
+          existing.amenitiesAt === null
+        ) {
+          existing.setAmenities(claim.amenities ?? null);
+          existing.setAmenitiesAt(claim.amenitiesAt ?? null);
+          changed = true;
+        }
         const power = claim.powerSource ?? "";
         if (power !== "" && existing.getPowerSource() === "") {
           existing.setPowerSource(power);
@@ -570,6 +633,8 @@ export default class ParcelRegistry extends ParcelRegistryBase {
     record.setPowerBand(claim.powerBand ?? null);
     record.setWaterSource(claim.waterSource ?? "");
     record.setWasteSink(claim.wasteSink ?? "");
+    record.setAmenities(claim.amenities ?? null);
+    record.setAmenitiesAt(claim.amenitiesAt ?? null);
     record.setPowerSource(claim.powerSource ?? "");
     record.setPowerOrder(claim.powerOrder ?? []);
     record.setDemandResponse(claim.demandResponse ?? false);

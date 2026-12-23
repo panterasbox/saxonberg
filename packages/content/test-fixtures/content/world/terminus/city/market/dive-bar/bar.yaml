@@ -9,9 +9,6 @@ data:
     A low room below the level of the square, reached down four steps worn into dishes. The bar is a single plank of something that was a ship once, scarred with rings and initials, and the stools along it lean whichever way they were last left. The air is beer, tobacco and wet wool, and the floor sticks a little underfoot in a way nobody here remarks on.
 
     A door at the back has RESTROOM painted on it in letters that have been touched up more than once.
-  # ⭐ Where you go here is the bar's to say: through the door at the back.
-  amenities:
-    restroom: { via: east }
   exits:
     southeast:
       destination: /world/terminus/city/market/square

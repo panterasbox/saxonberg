@@ -25,6 +25,7 @@ import {
 } from "../../../lib/parcel/ParcelRecord";
 import type { LandUse } from "../../../lib/parcel/LandUse";
 import type { PowerBand } from "../../../lib/parcel/PowerBand";
+import type { Amenity, AmenityCitation } from "../../../lib/parcel/Amenity";
 import type ParcelRegistry from "../registry/ParcelRegistry";
 import type { PowerCitation, PublishAnswer, SubdivisionRefusal } from "../../../api/parcel";
 
@@ -118,6 +119,13 @@ export class ParcelLogic extends ApiLogic {
   public wasteOf(path: string): { sink: string; parcel: ParcelRecord | null } {
     const reg = lookupRegistry();
     return reg ? reg.wasteOf(path) : { sink: "", parcel: null };
+  }
+
+  /** See {@link ParcelApi.amenityOf}. */
+  @CallSecurity(ParcelApiCallers)
+  public amenityOf(premises: string, need: Amenity, place?: string): AmenityCitation {
+    const reg = lookupRegistry();
+    return reg ? reg.amenityOf(premises, need, place) : { via: null, answer: { kind: "unanswered" } };
   }
 
   /** See {@link ParcelApi.parcelsOnWaterSource}. */

@@ -22,10 +22,6 @@ data:
     x: 0
     y: 0
     z: 0
-  # ⭐ A shop you pass through (sanitation D14): no restroom for the
-  # public; `relieve` names the nearest (the store's zone says which).
-  amenities:
-    restroom: none
   lighting:
     flux: 2400
     drawW: 180

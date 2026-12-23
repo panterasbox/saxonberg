@@ -21,9 +21,6 @@ data:
 
     Somebody has left a newspaper folded open at the racing results. A door marked RESTROOM stands at the back.
   coords: { x: 1, y: -1, z: 0 }
-  # ⭐ Where you go here is the café's to say: through its restroom door.
-  amenities:
-    restroom: { via: restroom }
   exits:
     northwest:
       destination: /world/terminus/city/market/square

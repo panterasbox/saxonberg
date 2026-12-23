@@ -1,9 +1,10 @@
 # A restroom door (sanitation D13, D14; requirements § Where you go) — one
 # kind of way, known to a player by its sign (the place's own words: *a door
 # marked RESTROOM*) and to the game by this row, and `go restroom` takes it.
-# The place it leaves names it as where you go (`amenities: { restroom:
-# { via: <this entry's name> } }` on the place's row), so the far side is
-# never loaded to answer.
+# The premises names it as where you go from the place it leaves
+# (`amenitiesAt: { <the place's path>: { restroom: { via: <this entry's
+# name> } } }` on its title claim), so the far side is never loaded to
+# answer.
 #
 # ⭐ Staged or drop-in is the entry's choice: an `exits:` entry that names a
 # `destination:` leads to that authored room; one that names none has its

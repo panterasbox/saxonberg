@@ -20,6 +20,9 @@ import Vessel from "../../../platform/thing/Vessel";
 import Sheet from "../../../platform/thing/Sheet";
 import type { WasteLoad } from "../../supply/WasteSink";
 import Place from "../../stuff/Place";
+import Location from "../../../platform/place/Location";
+import type Exit from "../../boundary/Exit";
+import { ParcelApi } from "../../../api/parcel";
 import { ContainmentApi } from "../../../api/containment";
 import { SoilableMixin } from "../../cleanliness/Soilable";
 import type Species from "../../species/Species";
@@ -195,6 +198,56 @@ describe("relieve (sanitation W2)", () => {
       c.setBladderL(0.3);
       const r = await refusal(c, null);
       expect(r.reason).toBe("relief-none-here");
+    });
+  });
+
+  describe("no toilet here: the premises' word (D14; review R1d)", () => {
+    const ELSEWHERE = "The nearest is the public convenience on the market square.";
+
+    function inRoom(c: Creature, path: string): Location {
+      const room = makeStuffAtPath(() => new Location(), path);
+      ContainmentApi.move(c as never, room as never);
+      return room;
+    }
+
+    /** A way here by `name`, built or not — what the room's own `getExit` answers. */
+    function wayHere(room: Location, name: string, unbuilt: boolean): void {
+      const way = { isUnbuilt: () => unbuilt, getDirection: () => name } as unknown as Exit;
+      vi.spyOn(room, "getExit").mockImplementation((d: string) => (d === name ? way : undefined));
+    }
+
+    it("⭐ the way the premises names for this place, standing built: through that door", async () => {
+      const c = body();
+      c.setBladderL(0.3);
+      const room = inRoom(c, "/town/cafe");
+      wayHere(room, "restroom", false);
+      const ask = vi.spyOn(ParcelApi, "amenityOf").mockReturnValue({
+        via: "restroom",
+        answer: { kind: "elsewhere", words: ELSEWHERE, at: null },
+      });
+      const r = await refusal(c, null);
+      expect(ask).toHaveBeenCalledWith("/town/cafe", "restroom", "/town/cafe");
+      expect(r).toEqual({ ok: false, reason: "relief-through-door", facts: { way: "restroom" } });
+    });
+
+    it("a way that is unbuilt or gone falls through to what stands without it", async () => {
+      const c = body();
+      c.setBladderL(0.3);
+      const room = inRoom(c, "/town/cafe");
+      wayHere(room, "restroom", true);
+      vi.spyOn(ParcelApi, "amenityOf").mockReturnValue({
+        via: "restroom",
+        answer: { kind: "elsewhere", words: ELSEWHERE, at: "/town/convenience" },
+      });
+      expect(await refusal(c, null)).toEqual({
+        ok: false,
+        reason: "relief-elsewhere",
+        facts: { words: ELSEWHERE, at: "/town/convenience" },
+      });
+      vi.spyOn(ParcelApi, "amenityOf").mockReturnValue({ via: "north", answer: { kind: "none", nearest: ELSEWHERE } });
+      expect(await refusal(c, null)).toEqual({ ok: false, reason: "relief-none-here", facts: { nearest: ELSEWHERE } });
+      vi.spyOn(ParcelApi, "amenityOf").mockReturnValue({ via: null, answer: { kind: "unanswered" } });
+      expect(await refusal(c, null)).toEqual({ ok: false, reason: "relief-none-here", facts: {} });
     });
   });
 

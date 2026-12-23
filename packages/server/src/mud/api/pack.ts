@@ -37,6 +37,7 @@ import { SecurityApi } from './security';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { ParcelOwner } from '../lib/parcel/ParcelRecord';
+import type { AmenityRecord } from '../lib/parcel/Amenity';
 
 /**
  * A group a pack REQUIRES (`requires.groups[]`; paths D6): the group kept at
@@ -80,6 +81,10 @@ export interface RequiredTitle {
   waterSource?: string;
   /** Where this premises' waste goes: a sink path or `none` (sanitation D9). */
   wasteSink?: string;
+  /** Where a body's need is met on this premises: `none` or an elsewhere, per need (sanitation R1d). */
+  amenities?: AmenityRecord;
+  /** …and at one place of it, by path: a door it names (`via`), `none` or an elsewhere (sanitation R1d). */
+  amenitiesAt?: Record<string, AmenityRecord>;
   /** This premises' own power source — a template path; beside a feeder, its backup (power-utility S11). */
   powerSource?: string;
   /** The order this premises' power meter starts with: appliance template paths (power-utility S11). */

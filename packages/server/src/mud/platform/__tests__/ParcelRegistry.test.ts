@@ -120,6 +120,8 @@ function seedParcel(entry: {
   powerOrder?: string[];
   demandResponse?: boolean;
   powerPayer?: string;
+  amenities?: Record<string, unknown>;
+  amenitiesAt?: Record<string, Record<string, unknown>>;
 }): void {
   col("parcels").push({
     _id: `seed-${++idCounter}`,
@@ -139,6 +141,8 @@ function seedParcel(entry: {
     ...(entry.powerOrder !== undefined ? { powerOrder: entry.powerOrder } : {}),
     ...(entry.demandResponse !== undefined ? { demandResponse: entry.demandResponse } : {}),
     ...(entry.powerPayer !== undefined ? { powerPayer: entry.powerPayer } : {}),
+    ...(entry.amenities !== undefined ? { amenities: entry.amenities } : {}),
+    ...(entry.amenitiesAt !== undefined ? { amenitiesAt: entry.amenitiesAt } : {}),
   });
 }
 
@@ -1050,6 +1054,93 @@ describe("ParcelApi.wasteOf — the premises drain citation (sanitation D9)", ()
 
   it("a malformed citation throws naming the value", () => {
     expect(() => new ParcelRecord().setWasteSink("city-outfall")).toThrow(/city-outfall/);
+  });
+});
+
+describe("ParcelApi.amenityOf — where you go, the premises' word (sanitation D14, review R1d)", () => {
+  beforeEach(() => {
+    reset();
+    installStore();
+  });
+  afterEach(reset);
+
+  const ELSEWHERE = "The nearest is the public convenience on the market square.";
+  const TOWN = { kind: "group", path: "/test/groups/town" } as const;
+
+  async function town(): Promise<void> {
+    seedParcel({ extent: "/town", owner: TOWN, amenities: { restroom: { elsewhere: ELSEWHERE } } });
+    seedParcel({
+      extent: "/town/shops",
+      owner: TOWN,
+      parentParcel: "/town",
+      amenitiesAt: {
+        "/town/shops/shop": { restroom: "none" },
+        "/town/shops/cafe": { restroom: { via: "north" } },
+      },
+    });
+    seedParcel({ extent: "/wild", owner: TOWN, amenitiesAt: { "/wild/hut": { restroom: "none" } } });
+    await boot();
+  }
+
+  it("a place that says nothing answers with its premises' elsewhere, up the parent walk", async () => {
+    await town();
+    expect(ParcelApi.amenityOf("/town/shops/hall", "restroom", "/town/shops/hall")).toEqual({
+      via: null,
+      answer: { kind: "elsewhere", words: ELSEWHERE, at: null },
+    });
+  });
+
+  it("⭐ none names the first elsewhere above it as the nearest", async () => {
+    await town();
+    expect(ParcelApi.amenityOf("/town/shops/shop", "restroom", "/town/shops/shop").answer).toEqual({
+      kind: "none",
+      nearest: ELSEWHERE,
+    });
+  });
+
+  it("none with nothing above: no nearest; nothing at all: unanswered", async () => {
+    await town();
+    expect(ParcelApi.amenityOf("/wild/hut", "restroom", "/wild/hut").answer).toEqual({ kind: "none", nearest: null });
+    expect(ParcelApi.amenityOf("/wild/glade", "restroom", "/wild/glade").answer).toEqual({ kind: "unanswered" });
+    expect(ParcelApi.amenityOf("/nowhere", "restroom").answer).toEqual({ kind: "unanswered" });
+  });
+
+  it("⭐ a place's entry names its way (the place says it, not the way), and what stands without it", async () => {
+    await town();
+    expect(ParcelApi.amenityOf("/town/shops/cafe", "restroom", "/town/shops/cafe")).toEqual({
+      via: "north",
+      answer: { kind: "elsewhere", words: ELSEWHERE, at: null },
+    });
+  });
+
+  it("⭐ a keyed room asks by its premises and its template path (risk 3)", async () => {
+    await town();
+    expect(ParcelApi.amenityOf("/town/shops/cafe/unit-1", "restroom", "/town/shops/cafe").via).toBe("north");
+  });
+
+  it("a claim's amenities reach a new row, and fill an existing row that says nothing — never overwrite one", async () => {
+    await boot();
+    await ParcelApi.grant({
+      extent: "/town",
+      holder: TOWN,
+      amenities: { restroom: { elsewhere: ELSEWHERE } },
+      amenitiesAt: { "/town/shop": { restroom: "none" } },
+    });
+    expect(ParcelApi.amenityOf("/town/shop", "restroom", "/town/shop").answer).toEqual({ kind: "none", nearest: ELSEWHERE });
+    await ParcelApi.grant({ extent: "/town", holder: TOWN, amenities: { restroom: "none" } });
+    expect(ParcelApi.amenityOf("/town/hall", "restroom", "/town/hall").answer).toEqual({
+      kind: "elsewhere",
+      words: ELSEWHERE,
+      at: null,
+    });
+  });
+
+  it("a malformed record throws: a premises names no way, a place entry stays under the extent", () => {
+    const record = new ParcelRecord();
+    record.extent = "/town";
+    expect(() => record.setAmenities({ restroom: { via: "north" } })).toThrow(/a premises has no ways/);
+    expect(() => record.setAmenitiesAt({ "/elsewhere/shop": { restroom: "none" } })).toThrow(/\/elsewhere\/shop/);
+    expect(() => record.setAmenitiesAt({ "/town/shop": { shower: "none" } })).toThrow(/not one of restroom/);
   });
 });
 

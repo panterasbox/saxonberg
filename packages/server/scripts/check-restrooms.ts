@@ -6,8 +6,9 @@
  *
  * Every body that eats and drinks produces waste (sanitation), and every
  * indoor place answers where it goes (requirements § Where you go; D15):
- * a restroom door here, an elsewhere's words, or `none` — on the place's
- * own row or a zone row above it. The check demands an ANSWER, not a
+ * a restroom door here, an elsewhere's words, or `none` — on its
+ * premises' title claim (review R1d): the place's own `amenitiesAt:`
+ * entry, or the `amenities:` of the claim over it or a parent parcel. The check demands an ANSWER, not a
  * restroom: `none` passes. A place that says nothing reads to a player as
  * *There's no restroom here.* with no nearest, which is honest but silent
  * about whether an author decided it.
@@ -25,12 +26,12 @@
  * (`abstract: true`) and an `Offstage` are no place.
  *
  * It is ANSWERED when any of:
- *  - its effective row declares `amenities.restroom` — `none`, an
- *    elsewhere, or `{ via: <name> }` naming one of its own `exits:` entries
- *    (a restroom door, staged or drop-in; a `via` naming no entry answers
- *    nothing — the place is the door's only witness, the owner in review);
- *  - a zone row above it (the nearest-ancestor walk) declares
- *    `amenities.restroom`;
+ *  - a manifest's `amenitiesAt:` entry for its path declares `restroom` —
+ *    `none`, an elsewhere, or `{ via: <name> }` naming one of its own
+ *    `exits:` entries (a restroom door, staged or drop-in; a `via` naming
+ *    no entry answers nothing — the row is the door's only witness);
+ *  - the longest-prefix claim over its path, or a `parentParcel` above
+ *    it, declares `amenities.restroom` (the `ParcelApi.amenityOf` walk);
  *  - it is born with a toilet — a `props:` entry whose class is a
  *    `Toilet`, or one born with one (a stall) — a restroom answers itself.
  *
@@ -40,7 +41,9 @@
  *   pnpm lint:restrooms --report   # every unanswered indoor place
  */
 
-import { readFileSync } from "fs";
+import { readFileSync, readdirSync, existsSync } from "fs";
+import { join } from "path";
+import YAML from "yaml";
 import {
   extendsAny,
   packSources,
@@ -50,6 +53,7 @@ import {
   effectiveRows,
   ratchet,
   MUD,
+  CONTENT,
   type PackSource,
   type EffectiveRowEntry,
 } from "./pack-roots";
@@ -72,9 +76,6 @@ const LOCATION_ROOTS = [
   "/platform/place/SphericalLocation",
   "/platform/place/SphericalLocale",
 ];
-
-/** The kernel's spatial-zone roots. */
-const ZONE_ROOTS = ["/platform/idea/zone/CartesianZone", "/platform/idea/zone/SphericalZone"];
 
 /** The bowl on a drain. */
 const TOILET = "/platform/thing/Toilet";
@@ -115,20 +116,41 @@ function propPath(entry: unknown): string | null {
   return null;
 }
 
+/** One title claim's amenity half, as a manifest authors it. */
+interface Claim {
+  extent: string;
+  parentParcel?: string;
+  amenities?: Record<string, unknown>;
+  amenitiesAt?: Record<string, Record<string, unknown>>;
+}
+
+/** Every title claim across every pack manifest (the `check-water-posture` reader). */
+function claims(): Claim[] {
+  const out: Claim[] = [];
+  if (!existsSync(CONTENT)) return out;
+  for (const pack of readdirSync(CONTENT)) {
+    const manifest = join(CONTENT, pack, "pack.yaml");
+    if (!existsSync(manifest)) continue;
+    const title = (YAML.parse(readFileSync(manifest, "utf8")) as { requires?: { title?: unknown } } | null)?.requires
+      ?.title;
+    if (!Array.isArray(title)) continue;
+    for (const c of title as Claim[]) if (c && typeof c.extent === "string") out.push(c);
+  }
+  return out;
+}
+
 /**
- * Does this declare the need — `none`, an elsewhere, or a way it names?
- * A `via` counts only when it names one of the row's own `exits:` entries
- * (a zone row has none, and its loader refuses `via`).
+ * Does this record declare the need — `none`, an elsewhere, or a way it
+ * names? A `via` counts only when it names one of the row's own `exits:`
+ * entries (a premises' record has none, and its loader refuses `via`).
  */
-function declares(data: Record<string, unknown> | undefined): boolean {
-  const a = data?.amenities;
-  if (!a || typeof a !== "object" || Array.isArray(a)) return false;
-  const decl = (a as Record<string, unknown>)[NEED];
+function declares(record: Record<string, unknown> | undefined, exits?: unknown): boolean {
+  if (!record || typeof record !== "object" || Array.isArray(record)) return false;
+  const decl = record[NEED];
   if (decl === undefined) return false;
   if (decl === null || typeof decl !== "object") return true;
   const via = (decl as { via?: unknown }).via;
   if (via === undefined) return true;
-  const exits = data?.exits;
   return typeof via === "string" && !!exits && typeof exits === "object" && !Array.isArray(exits) &&
     Object.prototype.hasOwnProperty.call(exits, via);
 }
@@ -147,8 +169,12 @@ export function census(): Census {
   const is = (cls: string | null, roots: readonly string[]): boolean =>
     cls !== null && extendsAny(cls, roots, 0, sources);
 
-  const zones = new Map<string, EffectiveRowEntry>();
-  for (const r of rows) if (is(r.class, ZONE_ROOTS)) zones.set(r.path, r);
+  const byExtent = new Map<string, Claim>();
+  const placeEntries = new Map<string, Record<string, unknown>>();
+  for (const c of claims()) {
+    if (!byExtent.has(c.extent)) byExtent.set(c.extent, c);
+    for (const [place, record] of Object.entries(c.amenitiesAt ?? {})) placeEntries.set(place, record);
+  }
 
   /** Born with a toilet: a toilet prop, or a prop born with one (a stall). */
   const bornWithToilet = (data: Record<string, unknown>, depth = 0): boolean => {
@@ -163,12 +189,18 @@ export function census(): Census {
     return false;
   };
 
-  /** A zone row above `path` (nearest first) declares the need. */
-  const zoneAnswers = (path: string): boolean => {
+  /** The claim over `path` (longest prefix), or a parent parcel above it, declares the need. */
+  const premisesAnswers = (path: string): boolean => {
     const segs = path.split("/").filter(Boolean);
-    for (let i = segs.length - 1; i > 0; i--) {
-      const z = zones.get("/" + segs.slice(0, i).join("/"));
-      if (z && declares(z.data)) return true;
+    let claim: Claim | undefined;
+    for (let i = segs.length; i > 0 && !claim; i--) claim = byExtent.get("/" + segs.slice(0, i).join("/"));
+    const seen = new Set<string>();
+    while (claim) {
+      if (declares(claim.amenities)) return true;
+      const parent = claim.parentParcel;
+      if (parent === undefined || seen.has(parent)) break;
+      seen.add(parent);
+      claim = byExtent.get(parent);
     }
     return false;
   };
@@ -183,7 +215,7 @@ export function census(): Census {
     const roofs = is(r.class, roofed) || (roof !== undefined && roof !== null && roof !== "none");
     if (!roofs) continue;
     indoor++;
-    if (declares(r.data) || bornWithToilet(r.data) || zoneAnswers(r.path)) continue;
+    if (declares(placeEntries.get(r.path), r.data.exits) || bornWithToilet(r.data) || premisesAnswers(r.path)) continue;
     unanswered.push(r.path);
   }
   unanswered.sort();
@@ -204,9 +236,10 @@ function main(): void {
     UNANSWERED_CEILING,
     unanswered.map(
       (p) =>
-        `${p}: answers nothing — author \`amenities: { restroom: none }\` or ` +
-        `\`{ elsewhere: "<words>" }\` on it or a zone above it, a restroom door ` +
-        `it names (\`{ via: <its exits: entry> }\`), or a toilet`,
+        `${p}: answers nothing — on its premises' title claim, author ` +
+        `\`amenities: { restroom: none }\` or \`{ elsewhere: "<words>" }\` (or ` +
+        `on a parent parcel's), an \`amenitiesAt:\` entry for it — \`none\`, an ` +
+        `elsewhere or a restroom door it has (\`{ via: <its exits: entry> }\`) — or a toilet`,
     ),
     "A new indoor place says where you go from birth (sanitation D15); the count only falls.",
   );

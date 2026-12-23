@@ -1907,6 +1907,27 @@ Comments only: `…/market/convenience.yaml`, `…/dive-bar/restroom.yaml`,
   stepping in and is told once; the user's own dirt is never theirs to find. A basin standing open is not found on
   arrival any more (the owner's Q3 named the toilet only).
 
+- **D159 — the citation carries the way's name; the answer has no door** (build R1d). `ParcelApi.amenityOf` returns
+  `AmenityCitation { via, answer }` and `AmenityAnswer` is `elsewhere | none | unanswered` — D148's *"`door` carries the
+  way's NAME"* became the citation's `via`, since the registry never sees a way: `noToiletHere`, the one reader that
+  holds the place, takes `room.getExit(via)` while it stands built and otherwise words the answer. `lib/parcel/Amenity.ts`
+  imports nothing.
+- **D160 — a place's entry is found up the walk, and its `none` reads its own row's premises** (build R1d). The first
+  row on the covering-then-parent walk with an `amenitiesAt` entry for the place gives `via` and its `none`/elsewhere;
+  a place's `none` names the nearest elsewhere starting at that same row's `amenities` (the premises stands above the
+  place), a premises' `none` from the row after it. The first registry test caught the off-by-one (`nearest: null`
+  where the general store's shop floor needs the store's elsewhere).
+- **D161 — P6 for the two fields** (build R1d). `ParcelRecord.amenities` / `.amenitiesAt` land in `parcels` (`reset:
+  wipe`), written only by `grant` from a claim (a new row, or one that says nothing of amenities — never overwritten)
+  and re-granted at the next install; they mirror and owe against no other collection; `null` on every row but the
+  three claims that author them (the lounge, the general store, the market). Mongo keys are place paths (no `.` in
+  any; a dotted path would want the list form).
+- **D162 — `lint:restrooms` reads the manifests itself** (build R1d). The `check-water-posture` reader, inline (a
+  script, not the mudlib): `amenitiesAt[<row path>]` in any manifest (a `via` still names one of the row's `exits:`),
+  else the longest-prefix claim or a parent parcel's `amenities`, else a toilet. `--report` before and after: the same
+  144 rows, byte for byte (`diff` empty). Positive control: the lounge claim's `amenities` renamed → 147 (its three
+  indoor rooms), restored → 144.
+
 ### New and retired substrate (P1, P10–P13, P17)
 
 | item | P1 — what already does its job | P10 | P11 | P12 | P13 |
@@ -2079,6 +2100,24 @@ Each ends at a commit and leaves the branch green on `test:near` + `lint:family`
   (door, elsewhere, `none` with and without a nearest, unanswered, a `via` whose way is unbuilt falls through);
   `lint:restrooms --report` lists the same 144 rows; `git grep -n "amenityAnswer\|getAmenities" packages` is empty.
   **~90 min.**
+  ✅ **Done (build R1d, 2026-12-23, ~10 min of code + the verification batch).** `lib/place/Amenity.ts` →
+  `lib/parcel/Amenity.ts` (holder words `'place' | 'premises'`; no `Exit` import); `ParcelRecord.amenities` /
+  `.amenitiesAt` with checked setters; `TitleClaim`, `RequiredTitle`, `PackLogic` (a malformed record or a place key
+  outside the extent refuses the manifest), `ParcelRegistry.grant` (new row; fill a row that says neither);
+  `ParcelApi.amenityOf` (`Public`, stated) → `ParcelLogic` → the registry walk; `noToiletHere` resolves the way.
+  Content value for value: the lounge's `amenities` on its claim, the general store's `amenities` + the shop floor's
+  `amenitiesAt`, the market's `amenitiesAt` for the café and the Sump's bar; `amenities:` gone from five rows and from
+  `Location`/`SpatialZone`. The seven old cases: the four walk cases + the door/`via` + a keyed room + the grant fill
+  in `ParcelRegistry.test.ts`, the two door/fall-through cases in `Elimination.relieve.test.ts`, the record's checks in
+  `Amenity.test.ts`. The grep is empty but for `ParcelRecord.getAmenities`/`getAmenitiesAt` — the record's own
+  readers, not a place's. `lint:restrooms --report`: identical before and after (D162). D159–D162.
+  **R1d verification (once, the R1d tree):** server tsc 0 (133 s), wire tsc 0 (10 s); the four touched unit files 97
+  ✓ (19 s; one red first — D160 — fixed, 65/65 on the registry file); `pnpm test:near` 1073 files / 11056 tests green
+  (≈ 31 min, 49 targets — wide since `Location` and `PackLogic` are near everything); test-fixtures 294 ✓ (72 s),
+  generic-objects 54 ✓ (15 s); gates restrooms 144/144, api-gates 1530/1530, laws, closed-vocabularies 4/4,
+  duck-typing 424/424 + 0/0, lib-statics 327/327, object-verbs 0, mixin-order, stuff-surface 26/26, host-escapes 0,
+  field-meta, schema, content-refs 0, location-graph (82 s), row-repeats, folders 288/288, instanceable, imports,
+  module-scope, silent-catch 958/958 ✓ — no ceiling moved.
 - **R1e — docs, the requirements lines (Q4), the re-drive.** The eight subsystem docs above; the drive steps named
   above plus the walk's restroom leg, once, on a reset DB; the drive record; `lint:family`; `test:near`.
   *Accept:* every named step passes with its approved line word for word. **~75 min** (a full drive run was 20–28 min).

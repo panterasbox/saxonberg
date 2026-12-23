@@ -18,6 +18,18 @@ requires:
     - { extent: /stuff/idea/lounge, holder: { group: /world/lounge/groups/lounge } }
     # ⭐ Its water is the cistern in Dave's office; its toilets drain to the
     # reclaimer, which gives the water back to it (sanitation D23, D24).
-    - { extent: /world/lounge, holder: { group: /world/lounge/groups/lounge }, waterSource: /world/lounge/thing/cistern, wasteSink: /world/lounge/thing/reclaimer }
+    # ⭐ Where you go here (sanitation D23, D14; review R1d): every lounge
+    # room, the bar and the office answer the same — the restroom is
+    # downstairs, off the lounge room you arrive in. The restroom itself is
+    # born with its toilets. `at` is the place the words point at — where a
+    # hand on an errand goes.
+    - extent: /world/lounge
+      holder: { group: /world/lounge/groups/lounge }
+      waterSource: /world/lounge/thing/cistern
+      wasteSink: /world/lounge/thing/reclaimer
+      amenities:
+        restroom:
+          elsewhere: The restroom is downstairs.
+          at: /world/lounge/place/restroom
 boot:
   - { template: /world/lounge/idea/business, role: producer, reason: "the bar's Business — the roster tick, Dave's appointing authority and the keeper's house account read it live; nothing else instantiates it; kept booted because its NPCs act while nobody is present (unobserved-economy-slate)" }

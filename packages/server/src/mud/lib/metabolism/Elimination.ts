@@ -592,21 +592,30 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
     }
 
     /**
-     * ⭐ No toilet in reach (D6, D14): the place's answer, worded — a way
+     * ⭐ No toilet in reach (D6, D14): the premises' answer, worded — a way
      * here that leads to a restroom (*The restroom's through that door.*),
      * an elsewhere's words, or none (naming the nearest elsewhere above it,
-     * and how to go anyway). A place that does not answer, or no place at
-     * all, words as none with no nearest.
+     * and how to go anyway). The answer is the premises' claim
+     * (`ParcelApi.amenityOf`, review R1d); the way it names is this place's
+     * to resolve, and one gone or unbuilt falls through to what stands
+     * without it. A place nothing answers for, or no place at all, words as
+     * none with no nearest.
      */
     private async noToiletHere(): Promise<ExcretionRefusal> {
       const self = this as unknown as EliminationHost;
       const room = MixinApi.isContainable(self) ? self.getContainer() : null;
-      const answer = room instanceof Location ? await room.amenityAnswer('restroom') : null;
+      if (!(room instanceof Location)) return { ok: false, reason: 'relief-none-here', facts: {} };
+      const premises = room.premisesPath();
+      const place = room.getTemplatePath();
+      const { via, answer } =
+        premises !== null ? ParcelApi.amenityOf(premises, 'restroom', place ?? undefined) : { via: null, answer: null };
+      const exit = via === null ? undefined : room.getExit(via);
+      // ⭐ The way and the place ride the refusal as facts (W9): the row
+      // words what a person reads; a hand on an errand (`fends`) goes by them.
+      if (exit !== undefined && !exit.isUnbuilt()) {
+        return { ok: false, reason: 'relief-through-door', facts: { way: exit.getDirection() } };
+      }
       switch (answer?.kind) {
-        // ⭐ The way and the place ride the refusal as facts (W9): the row
-        // words what a person reads; a hand on an errand (`fends`) goes by them.
-        case 'door':
-          return { ok: false, reason: 'relief-through-door', facts: { way: answer.exit.getDirection() } };
         case 'elsewhere':
           return {
             ok: false,

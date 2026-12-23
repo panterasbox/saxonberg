@@ -109,9 +109,35 @@ requires:
     # flush goes down its premises' `wasteSink`, the intake reversed.
     - { extent: /world/terminus/city/terminal,        parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, feeder: terminus-main:crossing, waterSource: /world/terminus/city/wharfside/thing/city-intake, wasteSink: /world/terminus/city/wharfside/thing/city-outfall }
     - { extent: /world/terminus/city/counting-houses, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake, wasteSink: /world/terminus/city/wharfside/thing/city-outfall }
-    - { extent: /world/terminus/city/general-store,   parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake, wasteSink: /world/terminus/city/wharfside/thing/city-outfall }
+    # ⭐ Where you go from the general store (sanitation D14; review R1d): a
+    # shop you pass through has no restroom for the public, and the market's
+    # public convenience is the nearest (the shop floor says `none`, and
+    # names this).
+    - extent: /world/terminus/city/general-store
+      parentParcel: /world/terminus
+      holder: { group: /world/terminus/groups/terminus }
+      landUse: commercial
+      feeder: terminus-main:avenue
+      waterSource: /world/terminus/city/wharfside/thing/city-intake
+      wasteSink: /world/terminus/city/wharfside/thing/city-outfall
+      amenities:
+        restroom:
+          elsewhere: The nearest is the public convenience on the market square.
+      amenitiesAt:
+        /world/terminus/city/general-store/shop-floor: { restroom: none }
     # The farmers market — the produce square off the counting-houses.
-    - { extent: /world/terminus/city/market,          parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:square, waterSource: /world/terminus/city/wharfside/thing/city-intake, wasteSink: /world/terminus/city/wharfside/thing/city-outfall }
+    # ⭐ Where you go is the café's and the Sump's bar's to say (review R1d):
+    # through each one's restroom door, by its way's name.
+    - extent: /world/terminus/city/market
+      parentParcel: /world/terminus
+      holder: { group: /world/terminus/groups/terminus }
+      landUse: commercial
+      feeder: terminus-main:square
+      waterSource: /world/terminus/city/wharfside/thing/city-intake
+      wasteSink: /world/terminus/city/wharfside/thing/city-outfall
+      amenitiesAt:
+        /world/terminus/city/market/cafe: { restroom: { via: restroom } }
+        /world/terminus/city/market/dive-bar/bar: { restroom: { via: east } }
     # ⭐ The bathhouse (cleanliness D28) — off the square, north.
     - { extent: /world/terminus/city/market/bathhouse, parentParcel: /world/terminus/city/market, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:square }
     - { extent: /world/terminus/city/registry,        parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake, wasteSink: /world/terminus/city/wharfside/thing/city-outfall }

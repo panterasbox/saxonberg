@@ -26,6 +26,7 @@ import {
 import { LandUses } from "../lib/parcel/LandUse";
 import type { LandUse, CultivationScale } from "../lib/parcel/LandUse";
 import type { PowerBand } from "../lib/parcel/PowerBand";
+import type { Amenity, AmenityCitation } from "../lib/parcel/Amenity";
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
 import { CallSecurity } from '../lib/security/decorators';
@@ -195,6 +196,21 @@ export class ParcelApi {
   @CallSecurity(SecurityPolicies.Public)
   public static wasteOf(path: string): { sink: string; parcel: ParcelRecord | null } {
     return logic().wasteOf(path);
+  }
+
+  /**
+   * ⭐⭐ **The amenity read** (sanitation D14; review R1d): where a body's
+   * `need` is met at `place` on the premises at `premises` — the way's name
+   * the place's entry gives (`via`, or `null`), and what stands without it:
+   * the place's own `none` or elsewhere, else the premises', else each
+   * parent parcel's above; a `none` names the first elsewhere above it as
+   * its nearest; nothing anywhere is `unanswered`. {@link wasteOf}'s twin:
+   * paths in, never a world object — the reader that holds the place
+   * resolves the way.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static amenityOf(premises: string, need: Amenity, place?: string): AmenityCitation {
+    return logic().amenityOf(premises, need, place);
   }
 
   /** Every parcel row citing water source `sourcePath` — the twin of {@link parcelsOnFeeder}. */

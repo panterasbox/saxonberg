@@ -38,6 +38,8 @@ import { LandUses } from "./LandUse";
 import type { LandUse } from "./LandUse";
 import { POWER_BANDS } from "./PowerBand";
 import type { PowerBand } from "./PowerBand";
+import { Amenities } from "./Amenity";
+import type { AmenityRecord } from "./Amenity";
 import type { FieldMeta } from "../mixin";
 
 /**
@@ -87,6 +89,10 @@ export interface TitleClaim {
   waterSource?: string;
   /** Where this premises' waste goes — see {@link ParcelRecord.wasteSink}. */
   wasteSink?: string;
+  /** Where a body's need is met on this premises — see {@link ParcelRecord.amenities}. */
+  amenities?: AmenityRecord;
+  /** …and at one place of it, by path — see {@link ParcelRecord.amenitiesAt}. */
+  amenitiesAt?: Record<string, AmenityRecord>;
   /** This premises' own power source — see {@link ParcelRecord.powerSource}. */
   powerSource?: string;
   /**
@@ -178,6 +184,8 @@ export class ParcelRecord extends Document {
     powerBand: { persistent: true },
     waterSource: { persistent: true },
     wasteSink: { persistent: true },
+    amenities: { persistent: true },
+    amenitiesAt: { persistent: true },
     powerSource: { persistent: true },
     powerOrder: { persistent: true },
     demandResponse: { persistent: true },
@@ -351,6 +359,25 @@ export class ParcelRecord extends Document {
   wasteSink: string = "";
 
   /**
+   * ⭐⭐ **Where a body's need is met on this premises** (sanitation D14;
+   * review R1d, D148) — `{ restroom: none | { elsewhere, at? } }`, said
+   * for every place under the extent that does not say for itself
+   * ({@link amenitiesAt}), and named by the `none`s below it as their
+   * nearest. `null` walks on to the parent parcel. A premises has no ways,
+   * so it names no door.
+   *
+   * See [docs/subsystems/sanitation.md].
+   */
+  amenities: AmenityRecord | null = null;
+
+  /**
+   * ⭐ **…and at one place of it** — place template path → its own record
+   * (a `{ via: <its way's name> }` door, `none`, or an elsewhere), each
+   * key {@link extent} or under it. `null` when no place of the premises says.
+   */
+  amenitiesAt: Record<string, AmenityRecord> | null = null;
+
+  /**
    * ⭐⭐ **This premises' own power source** (power-utility S11) — the
    * `waterSource` twin: the template path of a thing that answers the kernel
    * `PowerSource` protocol (a windmill, a mana converter), or `''` for none.
@@ -486,6 +513,45 @@ export class ParcelRecord extends Document {
       );
     }
     this.wasteSink = v;
+  }
+
+  /** The premises' own amenity record, or `null` when it says nothing. */
+  getAmenities(): Amenities | null {
+    return this.amenities === null ? null : new Amenities(this.amenities, "premises");
+  }
+
+  /** Throws on an unknown need, a malformed declaration, or a `via:`. */
+  setAmenities(value: unknown): void {
+    this.amenities =
+      value === null || value === undefined ? null : new Amenities(value, "premises").toJSON();
+  }
+
+  /** One place's own amenity record, or `null` when its entry says nothing. */
+  getAmenitiesAt(place: string): Amenities | null {
+    const entry = this.amenitiesAt?.[place];
+    return entry === undefined ? null : new Amenities(entry);
+  }
+
+  /**
+   * Set the places' records — each key this row's extent or a path under
+   * it, each value checked as a place's. Throws naming the key.
+   */
+  setAmenitiesAt(value: unknown): void {
+    if (value === null || value === undefined) {
+      this.amenitiesAt = null;
+      return;
+    }
+    if (typeof value !== "object" || Array.isArray(value)) {
+      throw new TypeError(`ParcelRecord.setAmenitiesAt: expected a record of place paths, got ${JSON.stringify(value)}`);
+    }
+    const out: Record<string, AmenityRecord> = {};
+    for (const [place, raw] of Object.entries(value as Record<string, unknown>)) {
+      if (place !== this.extent && !place.startsWith(this.extent + "/")) {
+        throw new RangeError(`ParcelRecord.setAmenitiesAt: '${place}' is not a place under '${this.extent}'`);
+      }
+      out[place] = new Amenities(raw).toJSON();
+    }
+    this.amenitiesAt = Object.keys(out).length === 0 ? null : out;
   }
 
   /** This premises' own power source (a template path), or `''`. */
