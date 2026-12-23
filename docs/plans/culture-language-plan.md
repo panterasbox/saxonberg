@@ -603,9 +603,11 @@ world boot covers them).
 
 Each ends at a commit, green on `tsc`, `pnpm test:near`, the touched packs' vitest and `lint:family`.
 
-**W0 — Catch up and measure.** Merge `origin/master` once sanitation has merged (and forums, if it has). Re-read
-`Position.ts`, `NPC.ts`, `EmploymentLogic.ts`, `business.yaml`, `say.yaml` as merged and correct this plan's line
-numbers in place. Record the ceilings (`boundary-roles`, `api-gates`, `lib-statics`, `closed-vocabularies`). Re-run the
+**W0 — Catch up and measure.** Merge `origin/master` (whatever has landed). ⭐ **Only W8 waits for sanitation (!918)**
+(owner, 2026-12-23): it alone touches the files sanitation edits (`Position.ts`, `NPC.ts`, `EmploymentLogic.ts`,
+`business.yaml`, the lounge rows). W1–W7 start now. Before W8: merge master again with sanitation in, re-read those
+files as merged and correct W8's line numbers in place; if sanitation has not landed by then, do W9's docs and drive
+scaffolding first and return to W8. Re-read `say.yaml` before W4 if forums has merged. Record the ceilings (`boundary-roles`, `api-gates`, `lib-statics`, `closed-vocabularies`). Re-run the
 three census greps and paste the counts into § census. *Commit:* `plan(culture-language): W0 baselines`.
 
 **W1 — The kinds, the values, the catalogues, the rows (D1, D11, D12).** `lib/culture/{Culture,Language,Script}.ts`;
