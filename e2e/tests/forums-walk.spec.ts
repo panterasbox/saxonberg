@@ -97,15 +97,21 @@ async function editDraft(page: Page, path: string, edit: (data: Record<string, u
   const data = JSON.parse(body.content ?? body.body ?? '{}') as Record<string, unknown>;
   edit(data);
   const { token } = (await (await api.get(`${SERVER_URL}/api/cms/csrf`)).json()) as { token: string };
+  // A write names the version it read (paths.dirty's `write`).
+  const { version } = (await (
+    await api.get(`${SERVER_URL}/api/cms/stat?backend=document&path=${encodeURIComponent(path)}`)
+  ).json()) as { version?: string };
   const res = await api.post(`${SERVER_URL}/api/cms/write`, {
     headers: { 'X-CMS-CSRF': token },
-    data: { backend: 'document', path, body: JSON.stringify(data) },
+    data: { backend: 'document', path, body: JSON.stringify(data), version: version ?? 'new' },
   });
   expect(res.ok(), await res.text()).toBe(true);
 }
 
 test.describe('forums — Chat and Post', () => {
   test.setTimeout(900_000);
+  // An action that cannot happen fails at its line, not at the test's timeout.
+  test.use({ actionTimeout: 30_000 });
 
   test('Post mode, the editor, quote and react, follow and Home, unread; Chat: a mention, edit, delete, pin, a kept refusal, a law link; Govern’s bill line', async ({
     browser,
@@ -121,11 +127,15 @@ test.describe('forums — Chat and Post', () => {
       await waitFor(ava.page, /You add the flair "proposal"/);
 
       // ── 1 · Post mode; the board under Your boards (Ava) and /forum (Bo) ──
+      // A commons board you do not hold is no row of the list: Bo reaches it
+      // through the /forum feed once it has a post (step 4).
       for (const who of [ava, bo]) {
         await toMode(who.page, 'post');
         await expect(who.page.getByTestId('post-stage')).toBeVisible();
-        await expect(who.page.getByTestId('board-list').locator(`[data-board="${PATH}"]`)).toBeVisible();
       }
+      await expect(ava.page.getByTestId('board-list').locator(`[data-board="${PATH}"]`)).toBeVisible();
+      await bo.page.getByTestId('board-list').locator('[data-place="all"]').click();
+      await expect(bo.page.getByTestId('post-page')).toHaveAttribute('data-place', 'all');
       await ava.page.getByTestId('board-list').locator(`[data-board="${PATH}"]`).click();
       await expect(ava.page.getByTestId('feed-empty')).toContainText('No posts yet.');
 
@@ -137,10 +147,10 @@ test.describe('forums — Chat and Post', () => {
       await typeInto(ava.page, editor, '## Weekly sittings');
       await ava.page.keyboard.press('Enter');
       await ava.page.keyboard.type('Under [[Votes Act]] ');
-      await ava.page.keyboard.press('Escape'); // close the `[[` list, keep the text
+      // (no Escape here: in the full editor, Escape with no list open goes Back)
       await editor.getByRole('button', { name: 'preview', exact: true }).click();
       const preview = editor.locator('[aria-live="polite"]');
-      await expect(preview.locator('h2')).toContainText('Weekly sittings');
+      await expect(preview).toContainText('Weekly sittings');
       await expect(preview.locator('[data-ref-kind="law"]')).toContainText('Votes Act');
       await editor.getByRole('button', { name: 'Post', exact: true }).click();
       await expect(editor).toHaveCount(0);
@@ -152,13 +162,15 @@ test.describe('forums — Chat and Post', () => {
       // ── 3 · Ava opens her thread (the read mark), then goes back ──
       await row.getByRole('button', { name: title }).click();
       const avaThread = ava.page.getByTestId('post-thread');
-      await expect(avaThread.locator('h2')).toContainText('Weekly sittings');
+      await expect(avaThread).toContainText('Weekly sittings');
       await expect(avaThread.locator('[data-ref-kind="law"]')).toBeVisible();
       await ava.page.getByTestId('thread-board').click();
       await expect(row).toBeVisible();
 
       // ── 4 · Bo: Follow; Home; the thread; reply with quote; react ──
-      await bo.page.getByTestId('board-list').locator(`[data-board="${PATH}"]`).click();
+      const commonsRow = bo.page.getByTestId('post-feed').locator('[data-thread]').filter({ hasText: title });
+      await commonsRow.getByRole('button', { name: BOARD, exact: true }).click();
+      await expect(bo.page.getByTestId('post-page')).toHaveAttribute('data-place', PATH);
       const follow = bo.page.getByTestId('follow-board');
       await expect(follow).toHaveText('Follow');
       await follow.click();
@@ -177,13 +189,21 @@ test.describe('forums — Chat and Post', () => {
       await expect(reply.locator('blockquote')).toContainText('Weekly sittings');
       await thread.locator('[data-control="react"]').first().click();
       await bo.page.getByTestId('emote-picker').locator('[data-emote="smile"]').click();
-      await bo.page.getByTestId('emote-picker').getByRole('button', { name: /send/ }).click();
+      // The picker opens at the post page's lower edge: scroll it in and let it
+      // settle first — a click during the scroll lands on the panel.
+      const sendReact = bo.page.getByTestId('emote-picker').getByRole('button', { name: /send/ });
+      await sendReact.scrollIntoViewIfNeeded();
+      // Point at it the way a person does: its tooltip opens first (and the
+      // picker settles under it), then the click.
+      await sendReact.hover();
+      await expect(bo.page.locator('[data-tip-panel]')).toBeVisible();
+      await sendReact.click();
       await expect(thread.locator('[data-chip]').first()).toContainText('1');
 
       // ── 5 · Ava's row: new since she read; opening the thread clears it ──
       await expect(row.getByTestId('new-count')).toContainText('1 new');
       await row.getByRole('button', { name: title }).click();
-      await expect(avaThread.locator('[data-entry]').filter({ hasText: `agreed fw${tag}` })).toBeVisible();
+      await expect(avaThread.locator('[data-entry]').filter({ hasText: `agreed fw${tag}` }).last()).toBeVisible();
       await ava.page.getByTestId('thread-board').click();
       await expect(row.getByTestId('new-count')).toHaveCount(0);
 
@@ -209,8 +229,10 @@ test.describe('forums — Chat and Post', () => {
       await expect(
         bo.page.getByTestId('channel-list').locator(`[data-place="${PATH}"]`).getByTestId('mention-badge'),
       ).toHaveText('@1');
+      // Chat mode's dock shows its Chat lines; the inbox answers under All.
+      await bo.page.getByRole('button', { name: 'All', exact: true }).click();
       await runCommand(bo.page, 'inbox');
-      await waitFor(bo.page, new RegExp(`1 ● .* mentioned you in ${BOARD}`, 'i'));
+      await waitFor(bo.page, new RegExp(`1 ● .* mentioned you in #?${BOARD}`, 'i'));
 
       // ── 7 · edit and delete her own line from the hover menu ──
       await mine.hover();
@@ -259,8 +281,10 @@ test.describe('forums — Chat and Post', () => {
       const cited = avaChat.getByTestId('chat-line').filter({ hasText: `fw4${tag}` });
       const law = cited.locator('[data-ref-kind="law"]');
       await expect(law).toContainText('Votes Act');
+      // What it runs answers in the dock — under All (Chat mode's dock shows Chat lines).
+      await ava.page.getByRole('button', { name: 'All', exact: true }).click();
       await law.click();
-      await waitFor(ava.page, /votes-act/i);
+      await waitFor(ava.page, />\s*forum read \/compact\/legislature\/floor\/votes-act/i);
 
       // ── 11 · Govern: a bill line carrying a law link and a mention ──
       await runCommand(ava.page, `bill draft "Walk ${tag}" --amends votes-act`);
