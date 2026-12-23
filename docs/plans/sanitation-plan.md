@@ -1879,6 +1879,18 @@ Comments only: `…/market/convenience.yaml`, `…/dive-bar/restroom.yaml`,
   rows, and a row that moves is explained by name in the drive record (a zone's reach and a path prefix's are not
   always the same set — risk 3).
 - **D152 — content moves value for value.** Nothing a player reads changes but by Q1 (new provisions exist) and Q3.
+- **D153 — the Sump's house rules ship at the pack's root** (build R1a). A pack ships a `law` document only at
+  `<root>/law/<file>` (`shipped: { dir: law }`, no `at: path`), so a deeper extent is not reachable from a pack: the
+  plan's fallback stands — `/world/terminus/law/sump-house-rules`, `at: /world/terminus/city/market/dive-bar`. The
+  market's parcel walks up to `/world/terminus`; one holder (the Terminus municipality) holds both, so 1.2 holds.
+- **D154 — a law write goes live at the funnel** (build R1a; risk 2). `DocumentLogic`'s save and delete tell the
+  resident `LawCatalogue` to forget the path (`forgetLaw`, by the kind's name, an `instanceof DocumentCatalogue` narrowing — the kind stays un-`catalogued`, so a
+  private draft keeps its readers). `LawCatalogue.forget(paths)` drops the house-rule norms always and the Compact's
+  index only when a path lies under `/compact/law/` (or none is named — `projectLaw`'s call), so a holder's edit never
+  re-reads the Compact. Tested in `DocumentLogic.funnel.test.ts`.
+- **D155 — a tie is settled when an extent's rules are read** (build R1a). Two clauses tied on one dimension cover the
+  same paths only when their `at` is the same, so the tie is found once per read of `<extent>/law/` (one diagnostic, the
+  first in path order stands) rather than on every ask. A `norm:` that states neither dimension is refused.
 
 ### New and retired substrate (P1, P10–P13, P17)
 
@@ -2010,6 +2022,10 @@ Each ends at a commit and leaves the branch green on `test:near` + `lint:family`
   `LawCatalogue.normAt`, its test; the lounge's two provisions and the Sump's instrument. Nothing reads it yet.
   *Accept:* the lounge's house rules parse with two norms; `normAt` answers `clean` at the lounge restroom, `staffWash`
   at the bar, `soiled` at both Sump rooms, nothing in the market square; each refusal in D143 is a test. **~50 min.**
+  ✅ **Done (build R1a, 2026-12-23, ~10 min wall).** `NormClause` + the `norm:` block + `LawCatalogue.normAt` (async — every
+  reader already awaited `normFor`) in `LawCatalogue.norms.test.ts` (22 cases); the lounge's 2.4/3.1 and *House Rules of
+  the Sump* with the owner's words. Risk 2 was real (a `DocumentApi.save` of a law never reached the reader) — fixed
+  at the write funnel (D154); risk 3 asserted in `LoungeWarren.test.ts` (host, budded room, bar, kept restroom). D153–D155.
 - **R1b — the commons reads leave `Location`.** `Commons`; the six readers (D146); `noteFoundBy(finder)`; delete
   `Location`'s norm half (`norms`, `getNorms/setNorms`, `normFor`, `holdsToilet`, `holdsBasin`, `upkeepBand`,
   `pastNorm`, `keptSurfaces`), `SpatialZone.norms`, `Norm.ts`, and the three `norms:` rows, in one commit (a row
