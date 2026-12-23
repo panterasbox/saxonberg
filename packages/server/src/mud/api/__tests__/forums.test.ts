@@ -129,6 +129,41 @@ describe('ForumsApi threads + replies', () => {
     expect(c1.getParent()).toBe(a._id);
   });
 
+  it('⭐ a root keeps its own reply count — every depth; a retraction and a move leave it (the audit fix wave)', async () => {
+    const creator = makeActor();
+    kit.hold('/test', creator);
+    const board = await kit.board('/test/gossip');
+    await kit.board('/test/other');
+    const a = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'A', 'a'));
+    const c1 = await TestHarnessApi.actAs(creator, () => creator.replyToEntry(a, 'comment on A'));
+    await TestHarnessApi.actAs(creator, () => creator.replyToEntry(c1, 'nested reply'));
+    const stored = (): unknown => kit.col('forum_entries').get(a._id!)?.replies;
+    expect(stored()).toBe(2);
+    // A post counts nothing of its own.
+    expect(c1.getReplies()).toBe(0);
+    // A retracted reply still stands in the thread, as *retracted*.
+    await TestHarnessApi.actAs(creator, () => creator.retractEntry(c1));
+    expect(stored()).toBe(2);
+    // A move changes the board, not the thread.
+    await TestHarnessApi.actAs(creator, () => creator.moveThread(a, '/test/other'));
+    expect(stored()).toBe(2);
+  });
+
+  it('⭐ fresh counts read only the replies after each read mark', async () => {
+    const creator = makeActor();
+    const board = await kit.board('/test/gossip');
+    const a = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'A', 'a'));
+    const b = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'B', 'b'));
+    const old = await TestHarnessApi.actAs(creator, () => creator.replyToEntry(a, 'before'));
+    await TestHarnessApi.actAs(creator, () => creator.replyToEntry(a, 'after'));
+    await TestHarnessApi.actAs(creator, () => creator.replyToEntry(b, 'on b'));
+    const fresh = await asModule('/platform/idea/registry/ForumSubscriptionRegistry', () =>
+      ForumsApi.freshCounts(new Map([[a._id!, old.createdAt.getTime()]])),
+    );
+    // Only thread A was read; only its reply after the mark is fresh (b is not asked).
+    expect([...fresh]).toEqual([[a._id, 1]]);
+  });
+
   it("a subject's two boards keep their threads apart", async () => {
     const creator = makeActor();
     kit.subject('/test/charter', ['open-forum', 'ordered-forum']);

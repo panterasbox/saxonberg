@@ -128,13 +128,6 @@ function logic(): ForumsLogic {
   );
 }
 
-/** A thread root's reply counts (forums W4, D11): every reply, and those since the reader's read mark when they have one. */
-export interface ThreadCounts {
-  comments: number;
-  /** Replies after the reader's read mark — present only when they have read the thread. */
-  fresh?: number;
-}
-
 /** An entry named by a word (`ForumsApi.findEntry`): the one it names, or why none. */
 export type EntryFound =
   | { ok: true; entry: Entry }
@@ -215,7 +208,8 @@ export class ForumsApi {
    * ⭐ Whether the entry `id` still stands (forums N5): what a `quote` of it
    * shows — the words frozen in the quote while it stands, never the sealed
    * text of one its author retracted or a moderator removed. Asks the
-   * entry's owner, not the store.
+   * entry's owner, not the store — and the reader: an entry they may not
+   * read is `gone` to them.
    */
   // A component runs inside the renderer's call, so the caller the gate sees
   // is the renderer: it is the only code that runs the `quote` component.
@@ -230,17 +224,14 @@ export class ForumsApi {
   }
 
   /**
-   * How many replies each thread root has, every depth (forums W4: a row's
-   * comment count), and — for a root the reader has a read mark on in
-   * `readTo` (root id → ms, forums D11) — how many came after it: one read
-   * for a whole board listing. Roots with no replies are absent.
+   * For each thread root the reader has a read mark on (`readTo`: root id →
+   * ms, forums D11), how many replies came after it — one query reading only
+   * those replies. Roots with none are absent. A root's whole count is its
+   * own (`Entry.getReplies`, kept where a reply is written).
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry'))
-  static async commentCounts(
-    rootIds: readonly string[],
-    readTo?: ReadonlyMap<string, number>,
-  ): Promise<Map<string, ThreadCounts>> {
-    return logic().commentCounts(rootIds, readTo);
+  static async freshCounts(readTo: ReadonlyMap<string, number>): Promise<Map<string, number>> {
+    return logic().freshCounts(readTo);
   }
 
   static async getVoteState(entry: Entry, voter: string): Promise<VoteState> {

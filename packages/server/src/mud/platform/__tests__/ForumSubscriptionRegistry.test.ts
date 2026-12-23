@@ -344,7 +344,9 @@ describe('ForumSubscriptionRegistry — argument organizer', () => {
     await reader.subscribe('r', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'board', id: '/test/gossip' } });
     // The board's holder: the pen at the subject's path reads at 2.
     const holder = makeActor();
+    // The renderer's ceiling asks the title check; the source asks it AS the viewer.
     vi.spyOn(AccessApi, 'canAtPath').mockImplementation((async (who: unknown) => who === holder) as never);
+    vi.spyOn(AccessApi, 'mayWriteAs').mockImplementation((async (who: unknown) => who === holder) as never);
     const held = fakeInteractive(holder);
     await held.subscribe('h', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'board', id: '/test/gossip' } });
 
@@ -550,7 +552,7 @@ describe('ForumSubscriptionRegistry — Post mode (forums W7)', () => {
     kit.subject('/test/gossip', ['open-forum'], { flairs: ['proposal', 'news'] });
     kit.subject('/test/other', ['open-forum']);
     kit.subject('/test/left', ['open-forum']);
-    vi.spyOn(AccessApi, 'canAtPath').mockImplementation(async (_who, _action, path) => path === '/test/gossip');
+    vi.spyOn(AccessApi, 'mayWriteAs').mockImplementation(async (_who, path) => path === '/test/gossip');
     const reader = makeActor();
     reader.setSubjectSubscription('/test/gossip', { followed: true, mutedSurfaces: [] });
     reader.setSubjectSubscription('/test/left', { followed: false, mutedSurfaces: [] });

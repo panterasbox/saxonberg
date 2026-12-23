@@ -948,13 +948,32 @@ async function noticesIn(home: string): Promise<Notice[]> {
   return out.sort(newestFirst);
 }
 
-/** Re-file one notice with a changed record — its own number, its own path. */
+/**
+ * ⭐ A followed thread's notice is kept at its OWN key (forums D8 (3), the
+ * audit fix wave): `inbox/thread-<root id>`, one per thread — so a post in a
+ * followed thread reads that one record, never the inbox. Every other
+ * notice is numbered by the one sequencer.
+ */
+function threadLeaf(notice: { kind: NoticeKind; thread?: string }): string | null {
+  return notice.kind === "followed" && notice.thread !== undefined ? `thread-${notice.thread}` : null;
+}
+
+/** Where one notice is kept under `home`. */
+function noticePath(home: string, notice: Notice): string {
+  const record = notice.toRecord();
+  return `${home}/${INBOX_FOLDER}/${threadLeaf(record) ?? notice.getN()}`;
+}
+
+/** Re-file one notice with a changed record — its own key, its own path. */
 async function refile(home: string, notice: Notice, change: Partial<NoticeRecord>): Promise<void> {
   const record = { ...notice.toRecord(), ...change };
-  await DocumentApi.fileKept(NOTICE_KIND, home, { ...record, wipedWithAccounts: true }, {
-    folder: INBOX_FOLDER,
-    n: notice.getN(),
-  });
+  const leaf = threadLeaf(record);
+  await DocumentApi.fileKept(
+    NOTICE_KIND,
+    leaf === null ? home : `${home}/${INBOX_FOLDER}`,
+    { ...record, wipedWithAccounts: true },
+    leaf === null ? { folder: INBOX_FOLDER, n: notice.getN() } : { leaf },
+  );
 }
 
 /**
@@ -966,7 +985,7 @@ async function pruneInbox(home: string, notices: readonly Notice[], now: number)
   for (const n of notices) {
     const stale = !n.isUnread() && now - n.getAt() > READ_DROPS_AFTER_MS;
     if (stale || kept.length >= INBOX_KEEPS) {
-      await DocumentApi.deleteKept(NOTICE_KIND, `${home}/${INBOX_FOLDER}/${n.getN()}`);
+      await DocumentApi.deleteKept(NOTICE_KIND, noticePath(home, n));
       continue;
     }
     kept.push(n);
@@ -1002,18 +1021,20 @@ async function noticeImpl(recipient: string, spec: NoticeSpec): Promise<void> {
   const home = ParcelApi.homePathFor(recipient);
   if (home === null) return;
   const now = Date.now();
+  // The inbox is listed only for a person in the world, whose inbox count
+  // moves on screen now; an absent one's is kept to its bounds at its read.
+  const listening = loadedAvatar(recipient) !== null;
   const filing =
     spec.keep === false
       ? null
-      : await inboxWrites.run(home, async (): Promise<{ filed: Notice | null; kept: Notice[] }> => {
-          const notices = await noticesIn(home);
-          // ⭐ One unread notice per followed thread (D8 (3)): stamp, never file again.
-          const open =
-            spec.kind === "followed" && spec.thread !== undefined
-              ? notices.find((n) => n.isUnread() && n.getKind() === "followed" && n.getThread() === spec.thread)
-              : undefined;
+      : await inboxWrites.run(home, async (): Promise<{ filed: Notice | null; kept: Notice[] | null }> => {
+          // ⭐ One unread notice per followed thread (D8 (3)), read by its
+          // own key: stamped while unread, opened again once read.
+          const leaf = threadLeaf(spec);
+          const prior = leaf === null ? null : await DocumentApi.readKept(NOTICE_KIND, `${home}/${INBOX_FOLDER}/${leaf}`);
+          const open = prior === null ? null : noticeOf(prior.getData());
           let filed: Notice | null = null;
-          if (open !== undefined) {
+          if (open !== null && open.isUnread()) {
             await refile(home, open, { at: now });
           } else {
             const record: Omit<NoticeRecord, "n"> = {
@@ -1027,13 +1048,18 @@ async function noticeImpl(recipient: string, spec: NoticeSpec): Promise<void> {
               ...(spec.text !== undefined && spec.kind !== "followed" ? { excerpt: excerptOf(spec.text) } : {}),
               at: now,
             };
-            const { n } = await DocumentApi.fileKept(NOTICE_KIND, home, { ...record, wipedWithAccounts: true }, {
-              folder: INBOX_FOLDER,
-              n: "next",
-            });
-            filed = new Notice({ ...record, n: n ?? 0 });
+            if (leaf !== null) {
+              await DocumentApi.fileKept(NOTICE_KIND, `${home}/${INBOX_FOLDER}`, { ...record, n: 0, wipedWithAccounts: true }, { leaf });
+              filed = new Notice({ ...record, n: 0 });
+            } else {
+              const { n } = await DocumentApi.fileKept(NOTICE_KIND, home, { ...record, wipedWithAccounts: true }, {
+                folder: INBOX_FOLDER,
+                n: "next",
+              });
+              filed = new Notice({ ...record, n: n ?? 0 });
+            }
           }
-          return { filed, kept: await pruneInbox(home, await noticesIn(home), now) };
+          return { filed, kept: listening ? await pruneInbox(home, await noticesIn(home), now) : null };
         });
   const line =
     filing?.filed ??
@@ -1051,7 +1077,7 @@ async function noticeImpl(recipient: string, spec: NoticeSpec): Promise<void> {
         .send();
     }
   }
-  if (filing !== null) pokeInbox(recipient, filing.kept);
+  if (filing?.kept) pokeInbox(recipient, filing.kept);
 }
 
 /** See {@link SocialLogic.inboxOf}. */

@@ -29,6 +29,8 @@ import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
 import ReasonCatalogue from '../idea/catalogue/ReasonCatalogue';
 import { Mml } from '../../api/mml';
+import { DocumentApi } from '../../api/document';
+import type { StoredDocument } from '../../lib/document/StoredDocument';
 
 class Principal extends Idea {
   getIdentityPath(): string {
@@ -69,7 +71,21 @@ function world(opts: {
     const t = opts.topics?.[word.trim().toLowerCase()];
     return t ? ({ id: t.id, title: t.title } as HelpTopic) : null;
   });
+  // The composer's `[[` list reads the boards the writer reads; a stamp
+  // never does — it finds one subject by its key (the audit fix wave).
   vi.spyOn(SubjectApi, 'readableBy').mockResolvedValue(opts.subjects ?? []);
+  vi.spyOn(SubjectApi, 'resolve').mockImplementation(async (_actor, word: string) => {
+    const hit = (opts.subjects ?? []).find((s) => s.getPath() === word);
+    return hit ? { ok: true, subject: hit } : { ok: false, reason: 'subject-not-found', facts: { word } };
+  });
+  vi.spyOn(DocumentApi, 'findByKey').mockImplementation(async (_kind, _key, q) =>
+    (opts.subjects ?? [])
+      .filter((s) => {
+        const title = s.getTitle().toLowerCase();
+        return [s.getLeaf(), title, title.replace(/^the /, '')].includes(String(q?.eq ?? ''));
+      })
+      .map((s) => ({ getPath: () => s.getPath() }) as unknown as StoredDocument),
+  );
   vi.spyOn(SubjectApi, 'readersWord').mockImplementation(async (path: string) =>
     opts.privatePaths?.includes(path) ? 'private' : 'public',
   );
@@ -103,6 +119,8 @@ describe('[[title]] across the kinds (G1)', () => {
     expect(await body('agreed — see [[Votes Act]]')).toBe(
       'agreed — see <ref kind="law" to="/compact/legislature/floor/votes-act">Votes Act</ref>',
     );
+    // ⭐ Found by its key — never by reading every board the writer reads.
+    expect(SubjectApi.readableBy).not.toHaveBeenCalled();
   });
 
   it('a board, a wiki page and a help topic each resolve alone', async () => {

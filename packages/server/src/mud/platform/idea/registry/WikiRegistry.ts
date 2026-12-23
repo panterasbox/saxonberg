@@ -1074,12 +1074,9 @@ export default class WikiRegistry extends WikiRegistryBase {
   @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
   public async stamp(source: string, opts: StampOptions): Promise<StampAnswer> {
     const writer = this.actor();
-    let boards: Promise<Subject[]> | null = null;
-    // The public boards the writer reads, read once per stamp and only if a `[[…]]` asks.
-    const publicBoards = (): Promise<Subject[]> => (boards ??= this.publicBoardsFor(writer));
     return (await this.renderer()).stamp(source, {
       policy: opts.policy,
-      resolveReference: (typed) => this.lookupReference(typed, publicBoards),
+      resolveReference: (typed) => this.lookupReference(typed),
       resolveMention: (word) => this.lookupMention(writer, word, opts.picks ?? []),
       resolveEmbed: (kind, target) => embedFor(kind, target),
     });
@@ -1154,7 +1151,7 @@ export default class WikiRegistry extends WikiRegistryBase {
     let boards: Promise<Subject[]> | null = null;
     const publicBoards = (): Promise<Subject[]> => (boards ??= this.publicBoardsFor(writer));
     const writes: string[] = [];
-    const exact = await this.lookupReference(typed, publicBoards);
+    const exact = await this.lookupReference(typed);
     if (exact.found === 'one') writes.push(typed);
     if (exact.found === 'many') writes.push(...exact.choices.map((c) => c.write.replace(/^\[\[|\]\]$/g, '')));
     const named = GrammarApi.nameAmong(
@@ -1168,13 +1165,13 @@ export default class WikiRegistry extends WikiRegistryBase {
     const seen = new Set<string>();
     for (const write of writes) {
       if (out.length >= CHOICES_SHOWN) break;
-      const lookup = await this.lookupReference(write, publicBoards);
+      const lookup = await this.lookupReference(write);
       if (lookup.found !== 'one') continue;
       const ref = lookup.ref;
       const key = `${ref.getKind()} ${ref.getTo()}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push({ write, label: await this.ownLabelOf(ref, publicBoards), words: REFERENCE_WORDS[ref.getKind()] ?? '' });
+      out.push({ write, label: await this.ownLabelOf(ref), words: REFERENCE_WORDS[ref.getKind()] ?? '' });
     }
     return out;
   }
@@ -1184,10 +1181,10 @@ export default class WikiRegistry extends WikiRegistryBase {
    * lookup labels by the author's words (`votes act`), so the list asks
    * again by the target's address, which labels by its title (`Votes Act`).
    */
-  private async ownLabelOf(ref: Reference, publicBoards: () => Promise<Subject[]>): Promise<string> {
+  private async ownLabelOf(ref: Reference): Promise<string> {
     const kind = ref.getKind();
     const address = kind === 'law' || kind === 'board' ? ref.getTo() : `${kind}:${ref.getTo()}`;
-    const own = await this.lookupReference(address, publicBoards);
+    const own = await this.lookupReference(address);
     return own.found === 'one' ? own.ref.getLabel() : ref.getLabel();
   }
 
@@ -1209,11 +1206,12 @@ export default class WikiRegistry extends WikiRegistryBase {
    *
    * The label is what the author wrote, unless they wrote an address (a
    * prefix or a path) — then the target's own title.
+   *
+   * ⭐ A board or a law is found by its KEY — the path, or the words its
+   * card carries (leaf, title) — and its readers asked of that one subject
+   * ({@link publicBoardAt}), never by reading every board the writer reads.
    */
-  private async lookupReference(
-    typed: string,
-    publicBoards: () => Promise<Subject[]>,
-  ): Promise<ReferenceLookup> {
+  private async lookupReference(typed: string): Promise<ReferenceLookup> {
     const bar = typed.indexOf('|');
     const target = (bar === -1 ? typed : typed.slice(0, bar)).trim();
     const written = bar === -1 ? '' : typed.slice(bar + 1).trim();
@@ -1223,7 +1221,7 @@ export default class WikiRegistry extends WikiRegistryBase {
 
     if (target.startsWith('/')) {
       if (target.startsWith('/wiki/')) return one(await this.wikiReference(target, written || null));
-      const subject = (await publicBoards()).find((b) => b.getPath() === target) ?? null;
+      const subject = await publicBoardAt(this.actor(), target);
       return one(subject === null ? null : boardReference(subject, written || subject.getTitle()));
     }
 
@@ -1248,7 +1246,7 @@ export default class WikiRegistry extends WikiRegistryBase {
         case 'law':
         case 'board': {
           const want = prefix === 'law';
-          const hits = subjectsNamed(rest, (await publicBoards()).filter((b) => isLawSubject(b) === want));
+          const hits = subjectsNamed(rest, (await publicBoardsNamed(this.actor(), rest)).filter((b) => isLawSubject(b) === want));
           return one(hits.length === 1 ? boardReference(hits[0]!, written || hits[0]!.getTitle()) : null);
         }
       }
@@ -1259,7 +1257,7 @@ export default class WikiRegistry extends WikiRegistryBase {
     const candidates: { ref: Reference; words: string; write: string }[] = [];
     const wiki = await this.wikiReference(target, label);
     if (wiki !== null) candidates.push({ ref: wiki, words: 'the wiki page', write: `[[wiki:${target}]]` });
-    const subjects = subjectsNamed(target, await publicBoards());
+    const subjects = subjectsNamed(target, await publicBoardsNamed(this.actor(), target));
     for (const want of [true, false]) {
       const hits = subjects.filter((b) => isLawSubject(b) === want);
       // Two of one kind under one title is no single target: left as typed.
@@ -1284,7 +1282,7 @@ export default class WikiRegistry extends WikiRegistryBase {
     return hit === null ? null : new Reference('wiki', hit.page.getHandle(), label ?? hit.page.getTitle());
   }
 
-  /** The subjects with a board that `writer` reads and everyone reads (see {@link lookupReference}). */
+  /** The subjects with a board that `writer` reads and everyone reads — the composer's `[[` list (see {@link referenceChoices}). */
   private async publicBoardsFor(writer: Stuff | null): Promise<Subject[]> {
     if (writer === null) return [];
     const out: Subject[] = [];
@@ -2148,6 +2146,8 @@ function firstSentence(text: string): string {
  * for a sentence (`the Floor`, `Help`) — what tells two people of one name
  * apart in an ambiguous `@name`. Asked of the stored subscriptions of the
  * writer and of the person if they are loaded; null when none is shared.
+ * ⭐ Each shared path is read by its key and asked once whether the writer
+ * reads it — never every subject the writer reads.
  */
 async function sharedChannelOf(writer: Stuff, who: string): Promise<string | null> {
   if (!MixinApi.isSubjectSubscriber(writer)) return null;
@@ -2155,10 +2155,47 @@ async function sharedChannelOf(writer: Stuff, who: string): Promise<string | nul
   if (them === null || !MixinApi.isSubjectSubscriber(them)) return null;
   const shared = writer
     .subscribedSubjectPaths()
-    .filter((p) => writer.getSubjectSubscription(p)?.followed === true && them.getSubjectSubscription(p)?.followed === true);
-  if (shared.length === 0) return null;
-  for (const subject of await SubjectApi.readableBy(writer)) {
-    if (subject.hasChat() && shared.includes(subject.getPath())) return subject.getTitle().replace(/^The /, 'the ');
+    .filter((p) => writer.getSubjectSubscription(p)?.followed === true && them.getSubjectSubscription(p)?.followed === true)
+    .sort();
+  for (const path of shared) {
+    const named = await SubjectApi.resolve(writer, path);
+    if (!named.ok || !named.subject.hasChat()) continue;
+    return named.subject.getTitle().replace(/^The /, 'the ');
   }
   return null;
+}
+
+/**
+ * ⭐ The board (or law) at `path` when `writer` (who is acting) reads it AND
+ * everyone does (see {@link WikiRegistry.lookupReference}'s privacy rule) —
+ * one subject read by its path, its readers asked once.
+ */
+async function publicBoardAt(writer: Stuff | null, path: string): Promise<Subject | null> {
+  if (writer === null) return null;
+  // The path names it; `resolve` asks the writer's read of that one subject.
+  const named = await SubjectApi.resolve(writer, path);
+  if (!named.ok || named.subject.boardOrganizer() === null) return null;
+  return (await SubjectApi.readersWord(path)) === 'public' ? named.subject : null;
+}
+
+/**
+ * ⭐ The public boards a typed name can name — found by the words on each
+ * subject's card (its leaf; its title, with and without *the*), each read
+ * by its path and asked its readers once. `subjectsNamed` then ranks the
+ * few it found by the one rule's phrase tier, exactly as before.
+ */
+async function publicBoardsNamed(writer: Stuff | null, typed: string): Promise<Subject[]> {
+  const bare = nameWords(GrammarApi.withoutArticle(typed));
+  const words = new Set([typed.trim().toLowerCase(), GrammarApi.withoutArticle(typed).trim().toLowerCase(), bare, bare.replace(/ /g, '-')]);
+  const paths = new Set<string>();
+  for (const word of words) {
+    if (word === '') continue;
+    for (const doc of await DocumentApi.findByKey('subject', 'word', { eq: word })) paths.add(doc.getPath());
+  }
+  const out: Subject[] = [];
+  for (const path of [...paths].sort()) {
+    const subject = await publicBoardAt(writer, path);
+    if (subject !== null) out.push(subject);
+  }
+  return out;
 }

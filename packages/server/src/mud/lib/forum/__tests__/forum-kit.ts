@@ -83,22 +83,29 @@ export function installForumKit(): ForumKit {
     return id;
   });
   spySaveMany(pm);
-  vi.spyOn(pm, 'find').mockImplementation(
-    async (c: string, query: Record<string, unknown>) =>
-      [...col(c).values()].filter((d) =>
-        Object.entries(query).every(([k, v]) =>
-          // `{ $regex }` (a short id's start), `{ $in }` and `{ $ne }` (a
-          // board's reply counts, forums W4/W7); else equality.
-          v !== null && typeof v === 'object' && '$regex' in v
-            ? typeof d[k] === 'string' && new RegExp(String((v as { $regex: unknown }).$regex)).test(d[k] as string)
-            : v !== null && typeof v === 'object' && '$in' in v
-              ? ((v as { $in: unknown[] }).$in).includes(d[k])
-              : v !== null && typeof v === 'object' && '$ne' in v
-                ? (d[k] ?? null) !== (v as { $ne: unknown }).$ne
-                : d[k] === v,
-        ),
-      ) as never,
-  );
+  // `{ $regex }` (a short id's start, with `$gt` paging past a page), `{ $in }`,
+  // `{ $ne }`, `{ $gt }` (a reply after a read mark) and a top-level `$or`
+  // (a board's fresh counts, forums W7 + the audit fix wave); else equality.
+  const ord = (x: unknown): unknown => (x instanceof Date ? x.getTime() : x);
+  const fieldMatches = (have: unknown, v: unknown): boolean => {
+    if (v === null || typeof v !== 'object' || v instanceof Date) return ord(have) === ord(v);
+    const ops = v as Record<string, unknown>;
+    if ('$regex' in ops && !(typeof have === 'string' && new RegExp(String(ops.$regex)).test(have))) return false;
+    if ('$in' in ops && !(ops.$in as unknown[]).includes(have)) return false;
+    if ('$ne' in ops && (have ?? null) === ops.$ne) return false;
+    if ('$gt' in ops && !(have !== undefined && have !== null && (ord(have) as number) > (ord(ops.$gt) as number))) return false;
+    return true;
+  };
+  const matches = (d: Record<string, unknown>, query: Record<string, unknown>): boolean =>
+    Object.entries(query).every(([k, v]) =>
+      k === '$or' ? (v as Record<string, unknown>[]).some((q) => matches(d, q)) : fieldMatches(d[k], v),
+    );
+  vi.spyOn(pm, 'find').mockImplementation(async (c: string, query: Record<string, unknown>, options?: { sort?: Record<string, 1 | -1>; limit?: number }) => {
+    let rows = [...col(c).values()].filter((d) => matches(d, query));
+    const [key, dir] = Object.entries(options?.sort ?? {})[0] ?? [];
+    if (key !== undefined) rows = rows.sort((a, b) => (String(a[key]) < String(b[key]) ? -dir! : String(a[key]) > String(b[key]) ? dir! : 0));
+    return (options?.limit !== undefined ? rows.slice(0, options.limit) : rows) as never;
+  });
   vi.spyOn(pm, 'findById').mockImplementation(async (c: string, id: string) => (col(c).get(id) ?? null) as never);
   vi.spyOn(pm, 'delete').mockImplementation(async (c: string, id: string) => {
     col(c).delete(id);

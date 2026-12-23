@@ -321,6 +321,27 @@ export class AccessApi {
   }
 
   /**
+   * ⭐ **Does `person` hold the pen at `path`?** — the title check
+   * (`write-document`), asked AS them while they are not acting: a forum
+   * push decides from it whether a body's raw `source` reaches its viewer
+   * (forums D4/D5, the audit fix wave), so the answer is never taken about
+   * somebody merely named. Runs with `person` acting and checks the claim
+   * like any act. Gated to the forum source.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry'))
+  public static async mayWriteAs(person: Stuff, path: string): Promise<boolean> {
+    return ExecutionContextApi.runRoot(
+      AccessApi,
+      'access.query',
+      async () => {
+        AccessApi.requireActor(person);
+        return logic().canAtPath(person, 'write-document', path);
+      },
+      { acting: { actor: person }, circleScope: OMNI_SCOPE },
+    );
+  }
+
+  /**
    * ⭐ **Set the readers of a subject the code has just made** (floor S20,
    * P24) — the same change {@link setReaders} makes, by the code that made
    * the subject rather than its holder: a party's chat (private, its party

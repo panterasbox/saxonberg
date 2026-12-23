@@ -36,7 +36,6 @@ import type {
   EntryStanding,
   EntryVersion,
   EntryFound,
-  ThreadCounts,
 } from '../../../api/forums';
 import { AccessApi } from '../../../api/access';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
@@ -257,6 +256,7 @@ export class ForumsLogic extends ApiLogic {
     entry.short = await shortFor(entry._id!);
     await entry.save();
     await seedAuthorVote(entry._id!, author);
+    await countReply(entry.thread);
     await recordEvent({
       kind: 'reply-created',
       subject: entry.subject,
@@ -307,6 +307,7 @@ export class ForumsLogic extends ApiLogic {
     await entry.save();
     entry.short = await shortFor(entry._id!);
     await entry.save();
+    await countReply(entry.thread);
     await recordEvent({
       kind: 'argument-attached',
       subject: entry.subject,
@@ -586,7 +587,7 @@ export class ForumsLogic extends ApiLogic {
     const who = actor.getIdentityPath();
     if (who === null) throw new Refusal('board-unowned');
     const glyph = spec.emote === FREE_FORM ? FREE_FORM_GLYPH : ((await SoulApi.resolve(spec.emote))?.emoji ?? spec.emote);
-    return reactionWrites.run(entry._id!, async () => {
+    return entryWrites.run(entry._id!, async () => {
       const fresh = (await Entry.findById(entry._id!)) ?? entry;
       const others = fresh.reactions.filter((r) => !(r.who === who && r.emote === spec.emote));
       const had = others.length !== fresh.reactions.length;
@@ -617,21 +618,15 @@ export class ForumsLogic extends ApiLogic {
     });
   }
 
-  /** See {@link ForumsApi.commentCounts}. */
+  /** See {@link ForumsApi.freshCounts}. */
   @CallSecurity(ForumsApiCallers)
-  public async commentCounts(
-    rootIds: readonly string[],
-    readTo: ReadonlyMap<string, number> = new Map(),
-  ): Promise<Map<string, ThreadCounts>> {
-    const out = new Map<string, ThreadCounts>();
-    if (rootIds.length === 0) return out;
-    for (const e of await Entry.find({ thread: { $in: [...rootIds] }, parent: { $ne: null } })) {
-      const thread = e.getThread();
-      const counts = out.get(thread) ?? { comments: 0, ...(readTo.has(thread) ? { fresh: 0 } : {}) };
-      counts.comments += 1;
-      const mark = readTo.get(thread);
-      if (mark !== undefined && e.createdAt.getTime() > mark) counts.fresh = (counts.fresh ?? 0) + 1;
-      out.set(thread, counts);
+  public async freshCounts(readTo: ReadonlyMap<string, number>): Promise<Map<string, number>> {
+    const out = new Map<string, number>();
+    if (readTo.size === 0) return out;
+    // Only the replies after each mark are read — one query, by thread.
+    const after = [...readTo].map(([thread, at]) => ({ thread, createdAt: { $gt: new Date(at) } }));
+    for (const e of await Entry.find({ parent: { $ne: null }, $or: after })) {
+      out.set(e.getThread(), (out.get(e.getThread()) ?? 0) + 1);
     }
     return out;
   }
@@ -640,10 +635,12 @@ export class ForumsLogic extends ApiLogic {
   @CallSecurity(ForumsApiCallers)
   public async entryStanding(id: string): Promise<EntryStanding> {
     if (!/^[0-9a-f]{24}$/i.test(id)) return 'gone';
-    const entry = await Entry.findById(id);
-    if (entry === null) return 'gone';
-    if (entry.getRemoval() !== null) return 'removed';
-    return entry.isRetracted() ? 'retracted' : 'stands';
+    const entry = await Entry.findById<Entry>(id);
+    // ⭐ Asked of the reader (the render runs as them): an entry they may
+    // not read is `gone` to them — its removal or retraction is not theirs
+    // to learn (the audit fix wave).
+    if (entry === null || !(await AccessApi.mayRead(entry.getSubject()))) return 'gone';
+    return entry.standing();
   }
 
   // --- Voting -------------------------------------------------------
@@ -736,9 +733,18 @@ export class ForumsLogic extends ApiLogic {
     // `short` index.
     const exact = await Entry.find<Entry>({ short: typed }, { limit: 2 });
     for (const e of exact) if (await readable(e)) return { ok: true, entry: e };
+    // ⭐ Readability is asked BEFORE the cap (the audit fix wave): the
+    // short ids are read in order, a page at a time, until the reader has
+    // ENTRY_PREFIX_SCAN entries they may read or there are no more — so
+    // unreadable entries sharing the start never hide a readable one.
     const hits: Entry[] = [];
-    for (const e of await Entry.find<Entry>({ short: { $regex: `^${typed}` } }, { limit: ENTRY_PREFIX_SCAN })) {
-      if (await readable(e)) hits.push(e);
+    let after = '';
+    for (;;) {
+      const short = after === '' ? { $regex: `^${typed}` } : { $regex: `^${typed}`, $gt: after };
+      const page = await Entry.find<Entry>({ short }, { sort: { short: 1 }, limit: ENTRY_PREFIX_SCAN });
+      for (const e of page) if (hits.length < ENTRY_PREFIX_SCAN && (await readable(e))) hits.push(e);
+      if (page.length < ENTRY_PREFIX_SCAN || hits.length >= ENTRY_PREFIX_SCAN) break;
+      after = page[page.length - 1]!.getShort();
     }
     if (hits.length === 1) return { ok: true, entry: hits[0]! };
     if (hits.length === 0) return none;
@@ -900,7 +906,8 @@ const FREE_FORM = 'free-form';
 const FREE_FORM_GLYPH = '💬';
 
 /** One entry's reactions change one at a time (D15): each re-reads the entry inside its turn. */
-const reactionWrites = new SerialQueue();
+/** One entry's read-modify-writes at a time — its reactions, a root's reply count. */
+const entryWrites = new SerialQueue();
 
 /** A board's flairs as a line reads them: `proposal · question · news`. */
 function flairWords(flairs: readonly string[]): string {
@@ -985,7 +992,7 @@ function leadingQuote(body: string): string {
   return first !== undefined && first.kind === 'tag' && first.tag === 'quote' ? Mml.serialize([first]) : '';
 }
 
-/** The most entries a typed start of short ids is checked against. */
+/** The most readable entries a typed start of short ids names (and the page it is read in). */
 const ENTRY_PREFIX_SCAN = 25;
 /** The shortest a short id may be. */
 const ENTRY_SHORT_MIN = 4;
@@ -1073,14 +1080,29 @@ async function noticeWrite(
   if (subject === null) return;
   const root = entry.getThread() === entry._id ? entry : await Entry.findById(entry.getThread());
   const threadTitle = root?.getTitle() ?? '';
-  for (const reader of await SubjectApi.audienceOf(subject, PlayerApi.followersOf(place))) {
-    const who = reader.getIdentityPath();
-    if (who === null || told.has(who)) continue;
+  // ⭐ The follower record (one indexed read, offline followers included) —
+  // those who may read the board now; the notice files for an absent one.
+  for (const who of await SubjectApi.followersOf(place)) {
+    if (told.has(who)) continue;
     told.add(who);
     await SocialApi.notice(who, { ...base, kind: 'followed', thread: entry.getThread(), threadTitle });
   }
 }
 
+
+/**
+ * ⭐ A reply was written under the thread `rootId`: its root's reply count
+ * moves (the audit fix wave) — the root read fresh and written in the
+ * root's turn, so two replies at once both count.
+ */
+async function countReply(rootId: string): Promise<void> {
+  await entryWrites.run(rootId, async () => {
+    const root = await Entry.findById<Entry>(rootId);
+    if (root === null) return;
+    root.replies += 1;
+    await root.save();
+  });
+}
 
 /** The people a stamped body names — the `who` of each `<mention>`. */
 function mentionedIn(body: string): Set<string> {

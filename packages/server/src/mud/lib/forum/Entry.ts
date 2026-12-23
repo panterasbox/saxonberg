@@ -93,6 +93,7 @@ export default class Entry extends Document {
     retractedAt: { persistent: true },
     removed: { persistent: true },
     reactions: { persistent: true },
+    replies: { persistent: true },
   };
 
   /** The path of the subject whose board this entry is on. */
@@ -181,6 +182,26 @@ export default class Entry extends Document {
 
   /** The reactions saved on it, each the full emote (ruling G3). */
   reactions: EntryReaction[] = [];
+
+  /**
+   * ⭐ A thread root's reply count, every depth (forums W4's comment count;
+   * the audit fix wave) — kept where a reply is written, so a board listing
+   * reads one number per row and never the replies. A retracted or removed
+   * reply still counts (its row still stands in the thread, as *retracted*);
+   * a move changes the board, not the thread. 0 on a post.
+   */
+  replies = 0;
+
+  /** Whether it still stands — what a quote of it shows: removed, retracted, or standing. */
+  standing(): 'stands' | 'retracted' | 'removed' {
+    if (this.getRemoval() !== null) return 'removed';
+    return this.isRetracted() ? 'retracted' : 'stands';
+  }
+
+  /** How many replies a thread root has, every depth. */
+  getReplies(): number {
+    return this.replies;
+  }
 
   /** Its short id as commands print and take it (`6b29`). */
   getShort(): string {

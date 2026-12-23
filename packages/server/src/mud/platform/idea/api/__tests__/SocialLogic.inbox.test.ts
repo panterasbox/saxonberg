@@ -27,6 +27,7 @@ import { StuffApi } from '../../../../api/stuff';
 import { PersistableApi } from '../../../../api/persistable';
 import { SubscriptionApi } from '../../../../api/subscription';
 import { Mml } from '../../../../api/mml';
+import { DocumentApi } from '../../../../api/document';
 import { makeStuff } from '../../../../lib/security/__tests__/test-setup';
 import { installKeptFake, type KeptFake } from '../../../../lib/document/__tests__/kept-fake';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
@@ -115,6 +116,25 @@ describe('⭐ who is told (D8)', () => {
     expect(filed()).toHaveLength(2);
   });
 
+  it('⭐ a followed thread’s notice is read by its own key — never the whole inbox — and opens again once read', async () => {
+    const followed = mention({ kind: 'followed', thread: 't1', threadTitle: 'Weekly sittings?' });
+    const now = vi.spyOn(Date, 'now');
+    now.mockReturnValue(1_000);
+    await logic.notice(AVA, followed);
+    expect(kept.docs.has('/home/ava/inbox/thread-t1')).toBe(true);
+    await logic.markInboxRead(holder(AVA), 'all');
+    const listed = vi.mocked(DocumentApi.listKept);
+    listed.mockClear();
+    now.mockReturnValue(2_000);
+    await logic.notice(AVA, followed);
+    // An absent recipient's inbox is not listed at all by a notice.
+    expect(listed).not.toHaveBeenCalled();
+    const again = kept.docs.get('/home/ava/inbox/thread-t1')!.data;
+    expect(again).toMatchObject({ thread: 't1', at: 2_000 });
+    expect(again.readAt).toBeUndefined();
+    expect(filed()).toHaveLength(1);
+  });
+
   it('@here (keep: false) files nothing', async () => {
     await logic.notice(AVA, mention({ kind: 'mass', keep: false }));
     expect(filed()).toHaveLength(0);
@@ -148,8 +168,11 @@ describe('⭐ the listing, the marks, the bounds (G8, G10)', () => {
     await logic.markInboxRead(holder(AVA), 'all');
     now.mockReturnValue(31 * 24 * 3600 * 1000);
     await logic.notice(AVA, mention({ fromWords: 'Fresh' }));
+    // An absent person's inbox is kept to its bounds when it is read.
+    await logic.inboxOf(holder(AVA));
     expect(filed().map((n) => n.fromWords)).toEqual(['Fresh']);
     for (let i = 0; i < 505; i++) await logic.notice(AVA, mention({ fromWords: `P${i}` }));
+    await logic.inboxOf(holder(AVA));
     expect(filed()).toHaveLength(500);
     expect(filed().map((n) => n.fromWords)).not.toContain('Fresh');
   });

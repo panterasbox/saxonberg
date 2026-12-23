@@ -42,7 +42,7 @@ import { ForumEventFired } from '../../../lib/forum/ForumEvent';
 import type Entry from '../../../lib/forum/Entry';
 import { WikiApi } from '../../../api/wiki';
 import { Mml } from '../../../api/mml';
-import type { ArgumentLensNode, ThreadCounts } from '../../../api/forums';
+import type { ArgumentLensNode } from '../../../api/forums';
 import type Interactive from '../Interactive';
 import type { Subscription } from '../../../api/event';
 import type { Stuff } from '../../../lib/stuff/Stuff';
@@ -484,15 +484,15 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
         if (at !== undefined) readTo.set(id, at);
       }
     }
-    const comments = await ForumsApi.commentCounts(roots, readTo);
-    return Promise.all(entries.map((e) => this.projectEntry(e, names, reading, comments, readTo)));
+    const fresh = await ForumsApi.freshCounts(readTo);
+    return Promise.all(entries.map((e) => this.projectEntry(e, names, reading, fresh, readTo)));
   }
 
   private async projectEntry(
     entry: Entry,
     names: Map<string, string>,
     reading: Reading,
-    comments: Map<string, ThreadCounts>,
+    fresh: ReadonlyMap<string, number>,
     readTo: ReadonlyMap<string, number>,
   ): Promise<ForumEntryRecord> {
     const displayScore = await ForumsApi.displayScoreFor(entry);
@@ -515,19 +515,20 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       createdAt: entry.createdAt.getTime(),
       editedAt: entry.getEditedAt() ? entry.getEditedAt()!.getTime() : null,
       ...reading.marksOf(entry, read.body),
-      ...(entry.isRoot() ? rowCounts(entry._id ?? '', comments, readTo) : {}),
+      ...(entry.isRoot() ? rowCounts(entry, fresh, readTo) : {}),
     };
   }
 
   /**
    * ⭐ Does the subscriber hold the pen at `path` (forums D4/D5) — the
-   * `held` badge, and whether a body's `source` is theirs to see. A
-   * yes/no read ABOUT the subscriber, not a claim to act for them: the
-   * push runs in whoever's write woke it, so the viewer is named — always
-   * the session's own holder (`viewerOf`) — and only an answer leaves.
+   * `held` badge, and whether a body's `source` (the raw markdown, before
+   * any reader's spoiler gate) reaches them. That DISCLOSES, so it is asked
+   * AS the viewer (`AccessApi.mayWriteAs` runs the title check with them
+   * acting, and checks the claim): the push runs in whoever's write woke
+   * it, and the viewer is the session's own holder (`viewerOf`).
    */
   private async holdsPath(viewer: Stuff & Sensor, path: string | null): Promise<boolean> {
-    return path !== null && (await AccessApi.canAtPath(viewer, 'write-document', path));
+    return path !== null && (await AccessApi.mayWriteAs(viewer, path));
   }
 
   /* ─── private: dependency index + listener ─── */
@@ -1040,13 +1041,13 @@ async function projectMembers(channel: Subject): Promise<ForumChannelMemberRecor
 
 /** A thread row's counts: its replies, and — once the reader has read it — how many came since. */
 function rowCounts(
-  rootId: string,
-  comments: ReadonlyMap<string, ThreadCounts>,
+  root: Entry,
+  fresh: ReadonlyMap<string, number>,
   readTo: ReadonlyMap<string, number>,
 ): Pick<ForumEntryRecord, 'commentCount' | 'newCount'> {
-  const counts = comments.get(rootId);
+  const id = root._id ?? '';
   return {
-    commentCount: counts?.comments ?? 0,
-    ...(readTo.has(rootId) ? { newCount: counts?.fresh ?? 0 } : {}),
+    commentCount: root.getReplies(),
+    ...(readTo.has(id) ? { newCount: fresh.get(id) ?? 0 } : {}),
   };
 }
