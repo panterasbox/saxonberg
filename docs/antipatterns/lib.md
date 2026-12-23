@@ -498,6 +498,30 @@ ContainmentApi.move(item, newContainer);
 
 **When to use**: never. Only `ContainmentApi` should call these methods.
 
+## Teleport Through an Exit — a Jump Is Not a Crossing
+> **ap** · reach `layer:lib` · guard `judgment` · caught `review` · live
+> **Rule:** `teleport` is a jump to a place and never names a way; a body moved THROUGH a way crosses it (`traverse`); a silent teleport or a raw `move()` on a Mobile states its reason.
+
+`MobileMixin` gives two different things: **passing through an exit**
+(`traverse`, Level 1 above) and **jumping to a place** (`teleport`). A
+teleport has nothing to do with exits or adjacency: you can teleport into
+the next room, but not *through* its door. The owner, sweep-1 review
+(!914): *"there's no such thing as 'teleporting through an exit'."*
+
+Pick the call by what the act **is**, never by a ban on `move()`:
+
+| the act | the call |
+|---|---|
+| a body goes through a way by its own power | `LocomotionApi.go` |
+| a body something else carries through a way (a throw, the water, a rider) | `traverse(exit, mode, { cause, by })` |
+| a body is put somewhere with no way between (spawn, a put-out, a spell) | `teleport(place, …)`, announced unless there is a reason |
+| a relocation nobody should see (move someone and straight back) | `ContainmentApi.move`, with a comment saying why |
+
+⛔ **Three tells**, all of which shipped in sweep-1's wave 7 and were reverted in review:
+- **A teleport given the exit's words.** That was `TeleportOptions.way`/`by`, added so a bum-rush could "teleport through" the way it is thrown out of. A thrown body crosses the way.
+- **`{ silent: true }` with no reason.** A body going under the water in front of other people is something the room sees. Entering the game is silent for a stated reason: a new body has just been made.
+- **`if (MixinApi.isMobile(x)) x.teleport(…) else ContainmentApi.move(…)`.** The caller should know whether it is moving an agent or a thing. When only bodies can arrive, narrow the parameter and drop the branch.
+
 ## Available API Methods
 > **ap** · reach `layer:lib` · guard `judgment` · caught `review` · live
 > **Rule:** Don't call low-level containment or conflate getTemplatePath() with template.path — use the listed MixinApi/ContainmentApi surface.
