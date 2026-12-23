@@ -32,6 +32,7 @@ import {
   CONTENT,
   classFileOf,
   kindDeclarations,
+  kindDocumentFiles,
   packManifests,
   packSources,
 } from './pack-roots';
@@ -120,6 +121,20 @@ export function checkDocumentKinds(content: string = CONTENT): string[] {
         );
       }
     }
+    // A kind's dir one folder down (one folder per culture) asks the same.
+    const nested = new Set<string>();
+    for (const f of kindDocumentFiles(contentDir, content)) {
+      const at = f.rel.slice(0, f.rel.indexOf(`/${f.dir}/`) + f.dir.length + 1);
+      if (f.rel.split('/')[0] === f.dir || nested.has(at)) continue;
+      nested.add(at);
+      const owner = byDir.get(f.dir);
+      if (owner && !reach.has(owner.pack)) {
+        findings.push(
+          `pack '${m.id}' ships ${owner.name} documents (content/${at}) but neither declares ` +
+            `the kind nor depends on '${owner.pack}', which does`,
+        );
+      }
+    }
   }
 
   // Unique words: one document per word across every pack.
@@ -128,11 +143,13 @@ export function checkDocumentKinds(content: string = CONTENT): string[] {
     if (!d.kind.isUnique() || !shipped?.dir) continue;
     const seen = new Map<string, string>();
     for (const m of manifests.values()) {
-      const dir = join(m.dir, 'content', shipped.dir);
-      if (!existsSync(dir) || !statSync(dir).isDirectory()) continue;
-      for (const file of walk(dir, shipped.ext)) {
-        const rel = relative(dir, file).replace(new RegExp(`\\.${shipped.ext}$`), '');
-        const path = `${m.root}/${shipped.dir}/${rel.split(/[\\/]/).join('/')}`;
+      const contentDir = join(m.dir, 'content');
+      if (!existsSync(contentDir)) continue;
+      // The kind's dir at the root and one folder down (one folder per culture).
+      for (const doc of kindDocumentFiles(contentDir, content)) {
+        if (doc.dir !== shipped.dir || !doc.file.endsWith(`.${shipped.ext}`)) continue;
+        const file = doc.file;
+        const path = `${m.root}/${doc.rel}`;
         const data =
           shipped.ext === 'yaml'
             ? ((YAML.parse(readFileSync(file, 'utf8')) ?? {}) as Record<string, unknown>)

@@ -1,0 +1,6 @@
+# The trade tongue — the language everyone speaks (culture-language D12): a
+# row, not a kernel constant, so a private game ships its own. Speech is in
+# it unless `say --in` names another. Written in the common letters.
+name: the trade tongue
+handle: trade
+common: true

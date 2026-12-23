@@ -4,6 +4,16 @@
 # every departures board (D13). The city tier below it is named
 # "Terminus City" (navigation card, 2026-11-20), so a crumb never reads
 # one word twice.
+#
+# ⭐ Shipped by the cultures pack (culture-language, ruling 31): Terminus
+# is the alpha culture's homeland and the locality every alpha upbringing
+# names, so the row ships in every world. Everything beneath it — the city,
+# its campus, the placeholder localities and both Terminus governments —
+# is still the test-fixtures pack's reference world, which installs only in
+# a test world. In a live world the locality stands empty: its government
+# key and its commons name rows only a test world holds, and nothing in a
+# live world resolves to Terminus to read them.
+#
 # Declares the Realm of Terminus's jurisdiction over the whole tree
 # (consent-by-construction: this seed is landowner-authored content).
 class: /platform/idea/Locality

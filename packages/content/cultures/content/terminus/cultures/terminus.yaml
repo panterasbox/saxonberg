@@ -1,0 +1,8 @@
+# Terminus — the city every alpha player is raised in (culture-slate
+# ruling 31): the cosmopolitan default, its names from everywhere. Its map
+# is not built yet; its locality is `/address/terminus`. Market Street's
+# placeholder Eternal City zone is not Terminus and never says it is.
+name: Terminus
+homeland: /address/terminus
+language: /platform/languages/trade
+relations: []

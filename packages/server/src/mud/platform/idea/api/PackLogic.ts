@@ -247,6 +247,63 @@ function nonTemplateDirs(): ReadonlySet<string> {
 }
 
 /**
+ * ⭐ The dirs shipped document kinds live in (`recipes`, `cultures`,
+ * `languages`), from the active declarations. A dir of one of these names
+ * holds that kind's documents at a pack's content root
+ * (`content/recipes/…` → `<root>/recipes/…`) AND one folder down
+ * (`content/ninefold-hold/languages/hold-tongue.yaml` →
+ * `<root>/ninefold-hold/languages/hold-tongue` — one folder per culture,
+ * culture-slate ruling 30). Its whole subtree is that kind's: the template
+ * walk never enters it. ⚠ No deeper: template trees already hold folders
+ * named like kind dirs (`world/terminus/ships/`, a verb's
+ * `idea/cmd/system/conduct/`), and those stay template rows. `lint:folders`
+ * refuses a template row in a kind-named folder one level down.
+ */
+function shippedKindDirNames(): ReadonlySet<string> {
+  const out = new Set<string>();
+  for (const k of activeDocumentKinds()) {
+    const dir = k.shipped()?.dir;
+    if (dir) out.add(dir);
+  }
+  return out;
+}
+
+/**
+ * Every dir named `dirName` ONE folder below a pack's content root
+ * (`content/<folder>/<dirName>/`; the root's own is read by the caller),
+ * skipping the root's non-template dirs and dot and test dirs.
+ */
+function* nestedKindDirs(contentRoot: string, dirName: string): Generator<string> {
+  const topSkip = nonTemplateDirs();
+  const dirs = (dir: string): string[] => {
+    try {
+      return readdirSync(dir).filter(
+        (e) => !e.startsWith('.') && e !== '__tests__' && e !== 'node_modules' && statSync(join(dir, e)).isDirectory(),
+      );
+    } catch {
+      return [];
+    }
+  };
+  for (const top of dirs(contentRoot)) {
+    if (topSkip.has(top)) continue;
+    if (dirs(join(contentRoot, top)).includes(dirName)) yield join(contentRoot, top, dirName);
+  }
+}
+
+/**
+ * The shipped kind dir a record key sits under — its first segment
+ * (`/recipes/…`) or, one folder down, its second (`/ninefold-hold/languages/…`)
+ * — or null for a template row's key.
+ */
+function kindDirOfKey(key: string): string | null {
+  const kindDirs = shippedKindDirNames();
+  const segments = key.split('/').filter((x) => x !== '');
+  if (segments.length > 1 && kindDirs.has(segments[0]!)) return segments[0]!;
+  if (segments.length > 2 && !nonTemplateDirs().has(segments[0]!) && kindDirs.has(segments[1]!)) return segments[1]!;
+  return null;
+}
+
+/**
  * One `content/settings/<section>.yaml` — the `app-settings.yaml` shape
  * verbatim (`{ settings: [{key, value}] }`), the merge-missing kind.
  */
@@ -991,8 +1048,12 @@ function* walkFiles(
   dir: string,
   ext: string,
   skipViewDirs = false,
+  depth = 0,
 ): Generator<string> {
   const inTree = skipViewDirs ? inTreeDirNames() : null;
+  // The template walk starts at a top-level folder: a kind's dir directly in
+  // it is that kind's documents (`shippedKindDirNames`).
+  const kindDirs = skipViewDirs && depth === 0 ? shippedKindDirNames() : null;
   let entries: string[];
   try {
     entries = readdirSync(dir);
@@ -1008,7 +1069,8 @@ function* walkFiles(
       // unless it sits under `idea`, where `cmd` is the controller-template
       // mirror (see `isViewPath`).
       if (inTree?.has(entry) && basename(dir) !== 'idea') continue;
-      yield* walkFiles(full, ext, skipViewDirs);
+      if (kindDirs?.has(entry)) continue;
+      yield* walkFiles(full, ext, skipViewDirs, depth + 1);
     } else if (st.isFile() && entry.endsWith(`.${ext}`)) yield full;
   }
 }
@@ -1031,10 +1093,11 @@ function readYamlObject(pack: ResolvedPack, file: string, what: string): Record<
 }
 
 /**
- * Read one shipped kind's files: `content/<dir>/` for a kind shipped by
- * dir, or every `<inTree>/` dir anywhere in a tree (command views' `cmd`,
- * keyed by the content-relative path). A `.yaml` file's object becomes
- * `data` (the file's place under the kind's dir IS its name —
+ * Read one shipped kind's files: every `<dir>/` for a kind shipped by dir —
+ * `content/<dir>/` and one folder down (`content/<culture>/<dir>/`,
+ * `nestedKindDirs`) — or every `<inTree>/` dir anywhere in a tree (command
+ * views' `cmd`); either way keyed by the content-relative path. A `.yaml`
+ * file's object becomes `data` (the file's place under the kind's dir IS its name —
  * `aromas/works/smoke/peat-smoke.yaml` is stored at `<root>/aromas/works/smoke/peat-smoke`;
  * nothing in the file names it); an `.msh` file becomes `data: { source }`.
  * The shape is checked here against the declaration's `fields:`; the
@@ -1047,10 +1110,14 @@ function readDocumentKind(pack: ResolvedPack, kind: DocumentKind): DocumentFile[
   const root = pack.manifest.root;
   const files: Array<{ file: string; relKey: string }> = [];
   if (shipped.dir !== undefined) {
-    const dir = join(pack.contentRoot, shipped.dir);
-    for (const file of walkFiles(dir, shipped.ext)) {
-      const rel = relative(dir, file).replace(new RegExp(`\\.${shipped.ext}$`), '');
-      files.push({ file, relKey: rel.split(/[\\/]/).join('/') });
+    // The kind's dir at the content root, and one folder down
+    // (`shippedKindDirNames`): a file's key is its content-relative path.
+    const dirs = [join(pack.contentRoot, shipped.dir), ...nestedKindDirs(pack.contentRoot, shipped.dir)];
+    for (const dir of dirs) {
+      for (const file of walkFiles(dir, shipped.ext)) {
+        const rel = relative(pack.contentRoot, file).replace(new RegExp(`\\.${shipped.ext}$`), '');
+        files.push({ file, relKey: rel.split(/[\\/]/).join('/') });
+      }
     }
   } else if (shipped.inTree !== undefined) {
     // Every tree's own `<inTree>/` dirs (`platform/cmd/<category>/`, a
@@ -1070,7 +1137,7 @@ function readDocumentKind(pack: ResolvedPack, kind: DocumentKind): DocumentFile[
   for (const { file, relKey } of files) {
     // A kind shipped by dir lives under the pack root; an in-tree kind's
     // path is its content-relative key (the dispatcher's key).
-    let key = shipped.dir !== undefined ? `/${shipped.dir}/${relKey}` : `/${relKey}`;
+    let key = `/${relKey}`;
     let path = shipped.dir !== undefined ? root + key : key;
     let data: Record<string, unknown>;
     if (shipped.ext === 'yaml') {
@@ -1158,7 +1225,8 @@ function readContent(pack: ResolvedPack): PackContent {
   // `/home`, `content/wiki/main.yaml` → `/wiki/main` (the namespace ZONE
   // rows; the wiki PAGES beside them are `.md`, a different extension,
   // read by the wiki kind below). `cmd/` is skipped at ANY depth — a
-  // command view has no `class:` and is the command-view document kind.
+  // command view has no `class:` and is the command-view document kind —
+  // and so is a shipped kind's dir one folder down (`shippedKindDirNames`).
   const kindDirs = nonTemplateDirs();
   const topLevel = readdirSync(pack.contentRoot, { withFileTypes: true }).filter(
     (e) => !e.name.startsWith('.'),
@@ -2833,9 +2901,10 @@ function strategyForKey(key: string, content: PackContent): KindStrategy<unknown
   if (key.startsWith('/subjects/')) {
     return subjectStrategy(content.subjects) as KindStrategy<unknown>;
   }
+  // A document's key sits under its kind's dir, at the root or one folder down.
+  const dir = kindDirOfKey(key);
   for (const kind of activeDocumentKinds()) {
-    const dir = kind.shipped()?.dir;
-    if (dir !== undefined && key.startsWith(`/${dir}/`)) {
+    if (dir !== null && kind.shipped()?.dir === dir) {
       return documentStrategy(kind, root) as KindStrategy<unknown>;
     }
   }

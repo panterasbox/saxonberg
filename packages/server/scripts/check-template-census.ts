@@ -54,6 +54,7 @@ import YAML from 'yaml';
 import { packSources,
   inTreeDirNames,
   nonTemplateDirs,
+  shippedDirNames,
   effectiveRow,
   inheritanceIndex,
   fieldMetaEntries,
@@ -85,6 +86,8 @@ function* walk(dir: string, ext: string, parent = ''): Generator<string> {
       // walk rule); kind dirs are enumerated, never guessed.
       if (inTreeDirNames().has(e) && parent !== 'idea') continue;
       if (NON_TEMPLATE_DIRS.has(e) && dir.endsWith('content')) continue;
+      // A shipped kind's dir one folder down holds documents (one folder per culture).
+      if (shippedDirNames().has(e) && dirname(dir).endsWith('content')) continue;
       yield* walk(p, ext, e);
     } else if (e.endsWith(ext)) yield p;
   }

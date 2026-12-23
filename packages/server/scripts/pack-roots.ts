@@ -840,7 +840,73 @@ export function isTemplateRelPath(rel: string, kindDirs: ReadonlySet<string>): b
   const parts = rel.split("/");
   const inTree = inTreeDirNames();
   if (parts.slice(0, -1).some((d) => inTree.has(d))) return false;
+  // ⭐ A shipped kind's dir one folder down holds that kind's documents too
+  // (the installer's `nestedKindDirs`): `ninefold-hold/languages/hold-tongue`.
+  if (parts.length > 2 && !kindDirs.has(parts[0]!) && shippedDirNames().has(parts[1]!)) return false;
   return !(parts.length > 1 && kindDirs.has(parts[0]!));
+}
+
+/** The shipped kinds' dir names (`recipes`, `cultures`), read once from the declarations. */
+let shippedDirCache: ReadonlySet<string> | null = null;
+export function shippedDirNames(contentDir: string = CONTENT): ReadonlySet<string> {
+  if (shippedDirCache && contentDir === CONTENT) return shippedDirCache;
+  const out = new Set<string>();
+  for (const d of kindDeclarations(contentDir)) {
+    const shipped = ((d.data.traits ?? {}) as Record<string, unknown>).shipped as { dir?: unknown } | undefined;
+    if (typeof shipped?.dir === "string") out.add(shipped.dir);
+  }
+  if (contentDir === CONTENT) shippedDirCache = out;
+  return out;
+}
+
+/** One shipped document file: the kind dir it sits in and its content-relative path (no extension). */
+export interface KindDocumentFile {
+  file: string;
+  /** The kind dir's name (`languages`). */
+  dir: string;
+  /** Content-relative, extension dropped: `ninefold-hold/languages/hold-tongue`. */
+  rel: string;
+}
+
+/**
+ * ⭐ Every document file a pack's `content/` ships through a shipped kind's
+ * dir — the root's (`content/recipes/…`) and one folder down
+ * (`content/ninefold-hold/languages/…`) — the installer's rule mirrored
+ * (`PackLogic.nestedKindDirs`): a kind dir's subtree is that kind's. No
+ * deeper: a template tree's own `ships/` stays template rows. Files of
+ * every extension (a kind's `ext` is the caller's filter).
+ */
+export function kindDocumentFiles(contentRoot: string, contentDir: string = CONTENT): KindDocumentFile[] {
+  const out: KindDocumentFile[] = [];
+  const shipped = shippedDirNames(contentDir);
+  const topSkip = nonTemplateDirs(contentDir);
+  const files = (dir: string, kindDir: string): void => {
+    for (const e of readdirSync(dir)) {
+      if (e.startsWith(".")) continue;
+      const p = join(dir, e);
+      if (statSync(p).isDirectory()) files(p, kindDir);
+      else out.push({ file: p, dir: kindDir, rel: relative(contentRoot, p).split("\\").join("/").replace(/\.[^./]+$/, "") });
+    }
+  };
+  const walk = (dir: string, depth: number): void => {
+    let entries: string[];
+    try {
+      entries = readdirSync(dir);
+    } catch {
+      return;
+    }
+    for (const e of entries) {
+      if (e.startsWith(".") || e === "__tests__" || e === "node_modules") continue;
+      const p = join(dir, e);
+      if (!statSync(p).isDirectory()) continue;
+      if (depth === 0 && (shipped.has(e) || e === "kinds")) files(p, e);
+      else if (depth === 0 && topSkip.has(e)) continue;
+      else if (depth === 1 && shipped.has(e)) files(p, e);
+      else if (depth === 0) walk(p, depth + 1);
+    }
+  };
+  walk(contentRoot, 0);
+  return out;
 }
 
 /**

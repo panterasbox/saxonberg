@@ -24,4 +24,4 @@ data:
   # does — a granite heading is roughly twice a slate one.
   hardness: 200
   toughness: 35
-  tags: ["rock", "igneous", "mixture", "crystalline", "felsic"]
+  tags: ["rock", "stone", "igneous", "mixture", "crystalline", "felsic"]
