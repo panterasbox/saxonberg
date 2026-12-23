@@ -479,6 +479,9 @@ on every row; nothing queries rows for it today.
   acceptance read that way). ⭐ No press editor this build. ⭐ Provisional Chat words: *"No channels yet."* · *"Pick a
   channel."* · *"No one here."* · no pins → the strip hidden · DM placeholder *"Message Remy"* · mention badge *"@2"*; DM
   unread lasts the session (no account read mark). → W9b.
+- **After the walk (owner, 2026-12-23)** — ⭐ in Chat mode a board/thread/post/law reference click **opens Post mode**
+  on that board/thread; a command the player types shows its answer whatever the dock filter. ⭐ An empty Home reads
+  *"You follow no boards yet."* Requirements decide, not a ruling: empty `/forum` boards list under /forum (drive 3).
 - **G2** — embeds that ship: the quote, a law provision, a help topic. A poll embed shows an existing poll, and a reader
   votes from it. Asking a poll under any subject → the votes slate (§ 7 item 2), not this build.
 - **G3** — `react <expression> --post <entry>`. ⭐ **And the saved reaction keeps the FULL emote** (owner: *"yes, keep
