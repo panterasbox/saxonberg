@@ -153,14 +153,19 @@ const Send = styled.button`
   cursor: pointer;
 `;
 
-/** Escape goes back to the inline box; Mod-Enter sends. Enter is a new paragraph here. */
-function documentKeys(back: () => void, send: () => void): Extension {
+/**
+ * Escape goes back to the inline box — unless an `@`/`[[` list is open,
+ * whose Escape closes the list (SuggestionList); Mod-Enter sends. Enter is
+ * a new paragraph here.
+ */
+function documentKeys(back: () => void, send: () => void, suggest: SuggestState): Extension {
   return Extension.create({
     name: 'documentKeys',
     priority: 1000,
     addKeyboardShortcuts() {
       return {
         Escape: () => {
+          if (suggest.open) return false;
           back();
           return true;
         },
@@ -195,7 +200,7 @@ export default function DocumentEditor({
       editorExtensions({
         mention: suggestionFor('mention', suggest),
         reference: suggestionFor('reference', suggest),
-        extra: [documentKeys(() => actions.current.back(), () => actions.current.send())],
+        extra: [documentKeys(() => actions.current.back(), () => actions.current.send(), suggest)],
       }),
     [suggest],
   );

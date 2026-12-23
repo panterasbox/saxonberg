@@ -135,6 +135,36 @@ describe('one editor, two chromes (D22, drive 21)', () => {
     expect(serializeMarkdown(editorIn(container).state.doc)).toBe(`${md}\n\nmore`);
   });
 
+  it('Escape with a `[[` list open closes the list, not the editor', async () => {
+    vi.spyOn(websocketClient, 'composeSuggest').mockResolvedValue({
+      type: 'compose-suggest-result',
+      frameId: 1,
+      requestId: 'r',
+      kind: 'reference',
+      mentions: [],
+      references: [{ write: 'law:votes-act', label: 'Votes Act', words: 'the law' }],
+    });
+    render(<InlineComposer place="p7" initial="" submitLabel="Post" allowEditor send={async () => null} />);
+    await act(async () => {
+      fireEvent.mouseDown(screen.getByText('open in editor'));
+    });
+    const dialog = await screen.findByRole('dialog');
+    const full = dialog.querySelector('.ProseMirror') as HTMLElement & { editor?: Editor };
+    act(() => {
+      full.editor!.commands.insertContent('see [[Vot');
+    });
+    await waitFor(() => expect(document.body.textContent).toContain('Votes Act'));
+    act(() => {
+      full.editor!.commands.keyboardShortcut('Escape');
+    });
+    expect(screen.queryByRole('dialog')).not.toBeNull();
+    // The list is closed now: the next Escape leaves the editor.
+    act(() => {
+      full.editor!.commands.keyboardShortcut('Escape');
+    });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
   it("the preview is the server's render of the markdown, with the picks", async () => {
     const preview = vi
       .spyOn(websocketClient, 'previewRender')
