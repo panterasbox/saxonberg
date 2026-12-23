@@ -942,8 +942,9 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     });
     if (next.tunedIn === true) await this.introduceJoiner(avatar, channel);
     // ⭐ A join, a leave or a mute moves the channel's member list (forums
-    // W8): the forum source re-reads only that channel's subscribers.
-    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.forum, null, { channel: path });
+    // W8): the forum source re-reads only that channel's subscribers — and
+    // the person's own subject list, whose `followed` just moved.
+    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.forum, avatar, { channel: path });
     return this.getSubscription(avatar, channel);
   }
 

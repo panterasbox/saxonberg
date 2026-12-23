@@ -229,12 +229,20 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
 
   /**
    * ⭐ The forum source wakes itself — the forum event ledger marks what
-   * changed. The one poke it takes is a channel's membership moving (a
-   * join, a leave, a mute — `{ channel: <path> }`, forums W8): only that
-   * channel's subscribers re-read (P17).
+   * changed. The pokes it takes are a person's own subscription moving: a
+   * channel's membership (a join, a leave, a mute — `{ channel: <path> }`,
+   * forums W8) re-reads only that channel's subscribers (P17), and a
+   * `holder` re-reads that person's own subject list — a follow is on no
+   * ledger, and their Follow button and Home read it.
    */
   @CallSecurity(SubscriptionSourceCallers)
-  public override pokeSubscriptions(_holder: Stuff | null, hint?: unknown): void {
+  public override pokeSubscriptions(holder: Stuff | null, hint?: unknown): void {
+    if (holder !== null) {
+      for (const [interactive, states] of this.registry) {
+        if (interactive.getHolder() !== holder) continue;
+        for (const s of states.values()) if (s.scope.kind === 'subjects') this.markDirty(s);
+      }
+    }
     const channel = (hint as { channel?: unknown } | null | undefined)?.channel;
     if (typeof channel !== 'string') return;
     for (const s of this.byChannel.get(channel) ?? []) this.markDirty(s);
@@ -716,7 +724,10 @@ function readingFor(viewer: Stuff & Sensor, holds: boolean): Reading {
       const removal = entry.getRemoval();
       if (removal !== null) out.removed = removal.reason;
       if (entry.isRoot() && !entry.isSealed()) {
-        const line = Mml.flatten(body).split('\n').map((l) => l.trim()).find((l) => l !== '') ?? '';
+        // The first line as a reader reads it: tags dropped, never the
+        // markdown a heading or a bold flattens back to (no typed markup
+        // reaches another screen as markup).
+        const line = Mml.stripTags(body).split('\n').map((l) => l.trim()).find((l) => l !== '') ?? '';
         if (line) out.snippet = line.length > SNIPPET_CHARS ? `${line.slice(0, SNIPPET_CHARS - 1).trimEnd()}…` : line;
       }
       // ⭐ Counts per glyph and whether the reader is among them — never who (D15).

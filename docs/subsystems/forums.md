@@ -247,7 +247,8 @@ the turn.
 **The projection** (`ForumEntryRecord`) gained `source` (to the author
 and the holder only — the edit box), `short`, `flair`, `pinned`,
 `locked`, `retracted`, `removed` (the reason), `commentCount`, `newCount`,
-`snippet` (the first line of the flattened body, cut server-side),
+`snippet` (the first line of the body as read — tags stripped, never
+flattened back to markdown — cut server-side),
 `reactions` and `boardName`. `ForumSubjectRecord` gained `followed`,
 `held` (`canAtPath` write-document), `flairs` and `chatReadAt`. A board
 read sorts pinned first, then the chosen sort. `ForumsApi.commentCounts`

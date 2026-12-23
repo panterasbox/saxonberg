@@ -567,6 +567,17 @@ describe('ForumSubscriptionRegistry — Post mode (forums W7)', () => {
     expect(other.flairs).toBeUndefined();
   });
 
+  it('⭐ a follow re-reads the follower’s own subject list — the Follow button and Home move at once', async () => {
+    kit.subject('/test/gossip', ['open-forum']);
+    const reader = makeActor();
+    const interactive = fakeInteractive(reader);
+    await interactive.subscribe('s1', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'subjects', id: '' } });
+    expect(snapshotOf<ForumSubjectRecord>('s1').find((r) => r.path === '/test/gossip')!.followed).toBeUndefined();
+    await TestHarnessApi.actAs(reader, () => reader.followSubject('/test/gossip', true));
+    await flush();
+    expect(lastFields('s1', '/test/gossip')).toMatchObject({ followed: true });
+  });
+
   it('⭐ a thread on screen is read (D11): its row counts only the replies after, and reading clears it', async () => {
     const author = makeActor();
     const board = await kit.board('/test/gossip');
@@ -595,6 +606,15 @@ describe('ForumSubscriptionRegistry — Post mode (forums W7)', () => {
     await interactive.subscribe('t2', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'thread', id: thread._id! } });
     await flush();
     expect(lastFields('b1', thread._id!)).toMatchObject({ commentCount: 2, newCount: 0 });
+  });
+
+  it('a row’s snippet is the first line as read — a heading’s words, never its markdown', async () => {
+    const author = makeActor();
+    const board = await kit.board('/test/gossip');
+    await TestHarnessApi.actAs(author, () => author.postThread(board, 'Weekly?', '## Weekly **sittings**\n\nUnder the act'));
+    const interactive = fakeInteractive(makeStuff(() => new Actor()));
+    await interactive.subscribe('b1', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'board', id: '/test/gossip' } });
+    expect(snapshotOf<{ snippet?: string }>('b1')[0]!.snippet).toBe('Weekly sittings');
   });
 
   it('a paused thread is not read by what arrives while it is off screen', async () => {

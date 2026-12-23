@@ -17,6 +17,8 @@
  */
 
 import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
+import { SubscriptionApi } from '../../../api/subscription';
+import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import Subject, {
   SUBJECT_SURFACES,
   type SubjectData,
@@ -175,6 +177,9 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
       mutedSurfaces: next.mutedSurfaces ?? current.mutedSurfaces,
     };
     avatar.setSubjectSubscription(path, merged);
+    // The person's own subject list carries `followed` (Post mode's Home
+    // and Follow button): it re-reads now — a follow is on no ledger.
+    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.forum, avatar);
     return merged;
   }
 
