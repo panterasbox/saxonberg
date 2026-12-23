@@ -150,6 +150,10 @@ thing doing an old job), P12 (a new name for an existing call) or P13
   who it admits — a static with none falls to the public fallback, which any authored code can call: MCP !886's
   `AccessTokenApi.issue` let any script mint a player's token);
   and any new Api (why no existing one owns the concept).
+  ⭐ Every new **read** answers three questions in its row (the gate-dodge audit, 2026-12-23):
+  - **P34** — whose state changes when this answer changes, and does the method live there?
+  - **P35** — what event keeps this read current?
+  - **P36** — does each call cost in proportion to the answer, or to the world?
 - **Mixin methods** — each new method, on which mixin, and the host set
   that mixin already has. Any new mixin, with its hosts.
 - **Protocols / interfaces** — who implements, who asks.
