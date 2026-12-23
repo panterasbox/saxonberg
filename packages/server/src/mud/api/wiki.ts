@@ -107,20 +107,24 @@ export class WikiApi {
 
   /**
    * ⭐ What in this world composes every one of `mixinNames` (cms W5) — the
-   * composers panel's answer, exact: every row whose class composes them
-   * all, the row count per class, and (for one mixin) its own fields. From
-   * an index the registry keeps; template paths and class paths are what
-   * the panel prints to every reader, so the read is public.
+   * composers panel's answer: how many rows compose them all (exact, a
+   * count names nobody), the row count per class, (for one mixin) its own
+   * fields, and — when the count is at most `listUpTo` — the rows the
+   * READER may read by the content read rule (cms /finalize): a public
+   * page lists only rows on the open floor, and a private `/home/<id>/…`
+   * row is named to its owner alone. The reader is derived, never passed.
+   * Asked by the `<composition>` component alone, which runs only inside
+   * the renderer's frame — so the renderer is the one caller admitted.
    */
-  @CallSecurity(SecurityPolicies.Public)
-  static async composersOf(mixinNames: readonly string[]): Promise<Composers> {
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/WikiRenderer'))
+  static async composersOf(mixinNames: readonly string[], listUpTo: number): Promise<Composers> {
     const registry = await StuffApi.singleton<WikiRegistry>(TemplatePaths.wikiRegistry);
-    return registry.composersOf(mixinNames);
+    return registry.composersOf(mixinNames, listUpTo);
   }
 
   /**
-   * A row was written or deleted: the composers index is dropped, and the
-   * next panel rebuilds it (cms W5). Asked by the content chokepoint alone.
+   * A row was written or deleted: the composers index is marked stale, and
+   * a later panel rebuilds it — at most once a minute (cms W5, /finalize). Asked by the content chokepoint alone.
    * Only a resident registry is told — nothing to drop before it stands.
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/hooks/DomainHook'))

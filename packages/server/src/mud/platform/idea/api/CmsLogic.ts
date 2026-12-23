@@ -29,7 +29,7 @@ import { Template } from '../../../lib/stuff/Template';
 import Brand from '../corpo/Brand';
 import { StoredDocument } from '../../../lib/document/StoredDocument';
 import { CmsError } from '../../../api/cms';
-import type { CmsLocated } from '../../../api/cms';
+import type { CmsLocated, CmsRowRef } from '../../../api/cms';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { TokenScope } from '../../../lib/identity/AccessToken';
 import type { TemplateSpec } from '../../../lib/stuff/Template';
@@ -559,12 +559,20 @@ export class CmsLogic extends ApiLogic {
     agentGate(null, path);
     await gateRead(backend, backend === 'document' ? path : undefined);
     const listing = await this.listTreeImpl(backend, path);
+    const actor = actingActor();
+    // ⭐ `/home` lists the reader's OWN home and no other (owner, cms
+    // /finalize) — in every tree: a character's home is not named to
+    // anybody else. This supersedes, for the CMS, the documents' "every
+    // folder is named" (privacy-holes D3).
+    if (barePath(path) === '/home') {
+      const home = actor === null ? null : ParcelApi.homePathFor(actor.getIdentityPath());
+      return { ...listing, entries: listing.entries.filter((entry) => home !== null && entry.path === home) };
+    }
     // The document listing is already the reader's: `list` omits what they
     // may not read, and folder names are never private.
     if (backend === 'source' || backend === 'document') return listing;
     // Per-path pruning: a child the actor cannot read is not shown — but a
     // folder on the way to something they hold is named (cms D5).
-    const actor = actingActor();
     const held = await AccessApi.heldExtents(actor);
     const kept: CmsTreeEntry[] = [];
     for (const entry of listing.entries) {
@@ -596,13 +604,34 @@ export class CmsLogic extends ApiLogic {
   /**
    * The content arm (cms D2): the rows whose path holds the needle, asked of
    * the store by a path match (never the whole table), each through the
-   * content read rule. ⭐ Memoized for the one call by the row's covering
-   * folder: rows that share a parent share its zone's `protection`, so a
-   * broad query walks each folder's ancestors once, not once per row.
+   * content read rule ({@link contentReader}).
    */
   private async searchContent(needle: string, matches: (path: string) => boolean): Promise<string[]> {
     // The reader is derived, never told (lint:actor-claims): the one acting.
-    const actor = requireCharacter();
+    const readable = this.contentReader(requireCharacter());
+    const rows = (await Template.findByPathInfix(needle, { ignoreCase: true })).filter((tpl) => matches(tpl.path));
+    const verdicts = await Promise.all(rows.map(readable));
+    return rows.filter((_, i) => verdicts[i]).map((tpl) => tpl.path);
+  }
+
+  /** See {@link CmsApi.readableRows}. */
+  @CallSecurity(CmsApiCallers)
+  public async readableRows(rows: readonly CmsRowRef[]): Promise<string[]> {
+    // The reader is derived, never told: the one acting, or nobody (a
+    // public page renders for nobody).
+    const readable = this.contentReader(actingActor());
+    const verdicts = await Promise.all(rows.map(readable));
+    return rows.filter((_, i) => verdicts[i]).map((row) => row.path);
+  }
+
+  /**
+   * ⭐ The content read rule ({@link canRead}) asked of many rows at once,
+   * for one reader. Memoized for the batch by the row's covering folder:
+   * rows that share a parent share its zone's `protection`, so a broad
+   * batch walks each folder's ancestors once, not once per row. With no
+   * reader, only the open floor (`protection: anyone`) reads.
+   */
+  private contentReader(actor: Stuff | null): (row: CmsRowRef) => Promise<boolean> {
     const open = new Map<string, Promise<boolean>>();
     const openUnder = (folder: string): Promise<boolean> => {
       let known = open.get(folder);
@@ -612,6 +641,11 @@ export class CmsLogic extends ApiLogic {
       }
       return known;
     };
+    const floor = async (row: CmsRowRef, parent: string): Promise<boolean> =>
+      (await ZoneApi.isFolderClass(row.class)) ? zoneIsOpen(row.path) : openUnder(parent);
+    if (actor === null) {
+      return (row) => floor(row, row.path.slice(0, Math.max(row.path.lastIndexOf('/'), 1)));
+    }
     // A mark is a rule of the row's CLASS, so it is asked once per class.
     const marks = new Map<string, Promise<boolean>>();
     const markClass = (path: string, cls: string): Promise<boolean> => {
@@ -645,18 +679,15 @@ export class CmsLogic extends ApiLogic {
     // (W2b): the answers are memoized as promises, so rows that share a
     // folder, a class or a parcel wait on ONE read, and the reads of
     // different folders overlap instead of queueing.
-    const readable = async (tpl: { path: string; class: string }): Promise<boolean> => {
-      const parent = tpl.path.slice(0, Math.max(tpl.path.lastIndexOf('/'), 1));
+    return async (row) => {
+      const parent = row.path.slice(0, Math.max(row.path.lastIndexOf('/'), 1));
       return (
-        (await ((await ZoneApi.isFolderClass(tpl.class)) ? zoneIsOpen(tpl.path) : openUnder(parent))) ||
-        (home !== null && (tpl.path === home || tpl.path.startsWith(`${home}/`))) ||
-        (await markClass(tpl.path, tpl.class)) ||
-        (await titleAt(tpl.path, parent))
+        (await floor(row, parent)) ||
+        (home !== null && (row.path === home || row.path.startsWith(`${home}/`))) ||
+        (await markClass(row.path, row.class)) ||
+        (await titleAt(row.path, parent))
       );
     };
-    const rows = (await Template.findByPathInfix(needle, { ignoreCase: true })).filter((tpl) => matches(tpl.path));
-    const verdicts = await Promise.all(rows.map(readable));
-    return rows.filter((_, i) => verdicts[i]).map((tpl) => tpl.path);
   }
 
   /**

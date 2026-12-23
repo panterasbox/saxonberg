@@ -30,6 +30,8 @@ import { ShellApi } from '../../../api/shell';
 import { StuffApi } from '../../../api/stuff';
 import { IllustrationApi } from '../../../api/illustration';
 import { ExecutionContextApi } from '../../../api/execution-context';
+import { ZoneApi } from '../../../api/zone';
+import { ParcelApi } from '../../../api/parcel';
 import { ProxyApi } from '../../../api/proxy';
 import { asModule, makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import WikiRegistry from '../../../platform/idea/registry/WikiRegistry';
@@ -94,7 +96,9 @@ const ctx: ComponentContext = { budget: new RenderBudget() };
 
 /** Render the component directly and flatten to a searchable string. */
 async function panel(props: Record<string, string>): Promise<string> {
-  const nodes = await composition.render(props, [], ctx);
+  // A component runs inside the renderer's frame — the caller its gated
+  // reads admit (cms /finalize).
+  const nodes = await asModule('/platform/idea/WikiRenderer', () => composition.render(props, [], ctx));
   return JSON.stringify(nodes);
 }
 
@@ -296,6 +300,12 @@ describe('⭐ the mixin panel and its INVERSE', () => {
     const singleton = StuffApi.singleton;
     vi.spyOn(StuffApi, 'singleton').mockImplementation((async (path: string) =>
       path === TemplatePaths.wikiRegistry ? registry : singleton(path)) as never);
+    // The content read rule's open floor (cms /finalize): the commons and
+    // the trades read for anyone; a home does not.
+    vi.spyOn(ZoneApi, 'resolveEnclosingZoneForPath').mockImplementation((async (p: string) =>
+      /^\/(stuff|trade)\//.test(p)
+        ? { lookupField: async () => 'anyone' }
+        : null) as never);
     vi.spyOn(Template, 'findDescendants').mockResolvedValue([
       template('/stuff/thing/Torch', '/stuff/thing/Torch'),
       template('/stuff/thing/Log', '/stuff/thing/Log'),
@@ -400,22 +410,95 @@ describe('⭐ the mixin panel and its INVERSE', () => {
     expect(out).not.toContain('truncated');
   });
 
-  it('⭐ reads the rows ONCE, until a row write drops the index (cms W5)', async () => {
+  it('⭐ reads the rows ONCE, until a row write marks the index stale (cms W5)', async () => {
     const spy = vi.mocked(Template.findDescendants);
     await panel({ kind: 'mixin', of: 'CombustibleMixin' });
     await panel({ kind: 'mixin', of: 'CombustibleMixin' });
     expect(spy).toHaveBeenCalledTimes(1);
     // A new row composing it is not counted until the content chokepoint
-    // says a row was written — then it is.
+    // says a row was written — then it is, once the rebuild is due.
     spy.mockResolvedValue([
       template('/stuff/thing/Torch', '/stuff/thing/Torch'),
       template('/stuff/thing/Log', '/stuff/thing/Log'),
       template('/stuff/thing/Log2', '/stuff/thing/Log'),
     ]);
     expect(await panel({ kind: 'mixin', of: 'CombustibleMixin' })).toContain('Composed here by 2 things');
+    const now = Date.now();
+    vi.spyOn(Date, 'now').mockReturnValue(now + 61_000);
     // The content chokepoint's own door (DomainHook), asked as that module.
     asModule('/platform/idea/hooks/DomainHook', () => WikiApi.forgetComposers());
-    expect(await panel({ kind: 'mixin', of: 'CombustibleMixin' })).toContain('Composed here by 3 things');
+    // The panel that finds it stale starts the rebuild and is served the
+    // standing index; the next is served the new one.
+    expect(await panel({ kind: 'mixin', of: 'CombustibleMixin' })).toContain('Composed here by 2 things');
+    await vi.waitFor(async () =>
+      expect(await panel({ kind: 'mixin', of: 'CombustibleMixin' })).toContain('Composed here by 3 things'),
+    );
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
+
+  it('⭐ a burst of row writes rebuilds at most once a minute, one build in flight (cms /finalize)', async () => {
+    const spy = vi.mocked(Template.findDescendants);
+    const start = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(start);
+    await panel({ kind: 'mixin', of: 'CombustibleMixin' });
+    expect(spy).toHaveBeenCalledTimes(1);
+    // Thirty seconds on, a write: not due yet — the standing index answers.
+    clock.mockReturnValue(start + 30_000);
+    asModule('/platform/idea/hooks/DomainHook', () => WikiApi.forgetComposers());
+    await panel({ kind: 'mixin', of: 'CombustibleMixin' });
+    await panel({ kind: 'mixin', of: 'CombustibleMixin' });
+    expect(spy).toHaveBeenCalledTimes(1);
+    // A minute after the last build: ONE rebuild, however many panels ask
+    // and however many more writes land while it runs.
+    clock.mockReturnValue(start + 60_000);
+    await Promise.all([
+      panel({ kind: 'mixin', of: 'CombustibleMixin' }),
+      panel({ kind: 'mixin', of: 'CombustibleMixin' }),
+    ]);
+    asModule('/platform/idea/hooks/DomainHook', () => WikiApi.forgetComposers());
+    await panel({ kind: 'mixin', of: 'CombustibleMixin' });
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
+
+  describe('⭐ a listed row is one its reader may open (cms /finalize)', () => {
+    const HOME_ROW = '/home/alice/thing/lantern';
+    const alice = { getIdentityPath: () => '/platform/agent/Avatar/alice' } as unknown as Stuff;
+    const bob = { getIdentityPath: () => '/platform/agent/Avatar/bob' } as unknown as Stuff;
+
+    beforeEach(() => {
+      vi.mocked(Template.findDescendants).mockResolvedValue([
+        template('/stuff/thing/Torch', '/stuff/thing/Torch'),
+        template(HOME_ROW, '/stuff/thing/Log'),
+      ]);
+      vi.spyOn(ParcelApi, 'homePathFor').mockImplementation((key: string | null | undefined) =>
+        key === '/platform/agent/Avatar/alice' ? '/home/alice' : key === '/platform/agent/Avatar/bob' ? '/home/bob' : null,
+      );
+      vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(false);
+    });
+
+    const as = (reader: Stuff | null): void => {
+      vi.spyOn(ExecutionContextApi, 'getActingAuthor').mockReturnValue(reader);
+    };
+
+    it('nobody (the public page) and another player see the count, never the home row', async () => {
+      for (const reader of [null, bob]) {
+        as(reader);
+        const out = await panel({ kind: 'mixin', of: 'CombustibleMixin' });
+        expect(out).toContain('Composed here by 2 things');
+        expect(out).toContain('/stuff/thing/Torch');
+        expect(out).not.toContain('/home/alice');
+      }
+    });
+
+    it('its owner sees it', async () => {
+      as(alice);
+      const out = await panel({ kind: 'mixin', of: 'CombustibleMixin' });
+      expect(out).toContain(HOME_ROW);
+    });
+
+    it('the composers answer is the component\'s alone — no script asks it', async () => {
+      await expect((async () => WikiApi.composersOf(['CombustibleMixin'], 40))()).rejects.toThrow(/denied WikiApi\.composersOf/);
+    });
   });
 });
 

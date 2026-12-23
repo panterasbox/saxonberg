@@ -30,10 +30,12 @@ import { fileURLToPath } from 'node:url';
 
 import { CmsApi, CmsError } from '../cms';
 import { CmsLogic } from '../../platform/idea/api/CmsLogic';
+import CartesianZone from '../../platform/idea/zone/CartesianZone';
 import { TemplateApi } from '../template';
 import { SourceTreeApi } from '../source-tree';
 import { HotReloadApi } from '../hot-reload';
 import { AccessApi } from '../access';
+import { ParcelApi } from '../parcel';
 import { ExecutionContextApi } from '../execution-context';
 import { StuffApi } from '../stuff';
 import { SecurityError } from '../../lib/security/errors';
@@ -420,6 +422,18 @@ describe('CmsApi — content backend', () => {
     expect(listing.entries.map((e) => e.path)).toEqual(['/cmstest/alpha']);
   });
 
+  it('⭐ /home lists the reader\'s OWN home and no other, even one they may read (owner, cms /finalize)', async () => {
+    tmpStore.push(
+      { _id: 'h1', path: '/home/ctx-actor/thing/lamp', class: LEAF_CLASS, data: {} },
+      { _id: 'h2', path: '/home/someone-else/thing/lamp', class: LEAF_CLASS, data: {} },
+    );
+    vi.spyOn(ParcelApi, 'homePathFor').mockImplementation((key: string | null | undefined) =>
+      key === ACTOR.getIdentityPath() ? '/home/ctx-actor' : null,
+    );
+    const listing = await CmsApi.listTree('content', '/home');
+    expect(listing.entries.map((e) => e.path)).toEqual(['/home/ctx-actor']);
+  });
+
   it('fails closed when the context has no acting principal', async () => {
     vi.spyOn(ExecutionContextApi, 'getActingAuthor').mockReturnValue(null);
     vi.spyOn(ExecutionContextApi, 'getActor').mockReturnValue(null);
@@ -749,16 +763,26 @@ describe('⭐ CmsApi — versions on the content backend', () => {
       expect(can).not.toHaveBeenCalled();
     });
 
-    it('a row exactly one thing is answers for that thing; a refusal writes nothing', async () => {
+    it('⭐ a row exactly one thing is is STILL title over the row path — never the instance\'s zone (cms /finalize)', async () => {
       const one = { stuffId: 'the-one' } as unknown as Stuff;
       vi.spyOn(StuffApi, 'findByIdentityPath').mockReturnValue([one]);
-      const can = vi.spyOn(AccessApi, 'can').mockResolvedValue(false);
+      const titled = vi.spyOn(AccessApi, 'canAtPath').mockResolvedValue(false);
+      const can = vi.spyOn(AccessApi, 'can');
       expect(await TemplateApi.writeTemplate('/vtest/row', { class: LEAF_CLASS, data: { hp: 6 } })).toMatchObject({
         ok: false,
         reason: 'access-denied',
       });
-      expect(can).toHaveBeenCalledWith(ACTOR, 'write', one);
+      expect(titled).toHaveBeenCalledWith(ACTOR, 'write-template', '/vtest/row');
+      expect(can).not.toHaveBeenCalled();
       expect(store.find((d) => d.path === '/vtest/row')?.data).toEqual({ hp: 1, keywords: ['a', 'b'] });
+    });
+
+    it('a row that IS one live zone asks the zone-mutation role', async () => {
+      const zone = makeStuffAtPath(() => new CartesianZone(), '/vtest');
+      vi.spyOn(StuffApi, 'findByIdentityPath').mockReturnValue([zone]);
+      const mutate = vi.spyOn(AccessApi, 'canMutateZone').mockResolvedValue(false);
+      expect(await TemplateApi.writeTemplate('/vtest', { class: ZONE_CLASS, data: {} })).toMatchObject({ ok: false });
+      expect(mutate).toHaveBeenCalledWith(ACTOR, zone);
     });
   });
 

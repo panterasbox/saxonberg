@@ -347,7 +347,7 @@ async function describeMixin(
   // eighty the page is actually about.
   // ⭐ Exact (cms W5): the registry's composers index holds every class a
   // row names — no scan cap, no truncation note.
-  const owners = await WikiApi.composersOf(names);
+  const owners = await WikiApi.composersOf(names, INVERSE_ROW_LIST_CAP);
   // The component READS the budget; it does not spend it (D-5).
   void ctx.budget;
   if (owners.fields.length && !together) {
@@ -376,18 +376,22 @@ async function describeMixin(
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([cls, n]) => (n > 1 ? `${cls} (${n})` : cls));
     rows.push(row('composed by', classes.join(', '), SpoilerLevels.OPEN));
-    rows.push(
-      row(
-        'rows',
-        owners.paths.length <= INVERSE_ROW_LIST_CAP
-          ? owners.paths.join(', ')
-          : `${owners.paths.length} across ${owners.byClass.size} classes ` +
-            `— too many to list; the classes are above`,
-        SpoilerLevels.OPEN,
-      ),
-    );
+    // ⭐ The rows listed are the ones the reader may open (cms /finalize);
+    // with none of them theirs, no empty cell.
+    if (owners.count > INVERSE_ROW_LIST_CAP || owners.paths.length > 0) {
+      rows.push(
+        row(
+          'rows',
+          owners.count <= INVERSE_ROW_LIST_CAP
+            ? owners.paths.join(', ')
+            : `${owners.count} across ${owners.byClass.size} classes ` +
+              `— too many to list; the classes are above`,
+          SpoilerLevels.OPEN,
+        ),
+      );
+    }
   }
-  return [lead(owners.paths.length, names, together), table(rows)];
+  return [lead(owners.count, names, together), table(rows)];
 }
 
 /**

@@ -159,10 +159,27 @@ const GUEST_REFUSAL =
  * stands for, and (for one mixin) the fields the mixin itself declares.
  */
 export interface Composers {
+  /**
+   * How many rows compose them — ALL of them, whoever reads: a count
+   * names nobody.
+   */
+  count: number;
+  /**
+   * The rows themselves, only those the reader may read by the content
+   * read rule (cms /finalize) — and only when `count` is at most the
+   * caller's `listUpTo` (empty otherwise: nothing is listed, nothing is
+   * asked).
+   */
   paths: string[];
   byClass: Map<string, number>;
   fields: string[];
 }
+
+/**
+ * ⭐ The least time between two rebuilds of the composers index (cms
+ * /finalize): a burst of row writes costs one rebuild a minute.
+ */
+const COMPOSERS_REBUILD_MS = 60_000;
 
 /** The composers index: rows by class, mixins by class, a mixin's own fields. */
 interface ComposersIndex {
@@ -236,13 +253,20 @@ export default class WikiRegistry extends WikiRegistryBase {
    * ⭐ The composers index (cms W5): every class a row names, the rows that
    * name it, and the mixins it composes — so *what in this world composes
    * Chattel* is an exact count, never a scan that stops at a cap. Built on
-   * the first panel that asks; dropped by every row write
+   * the first panel that asks; marked STALE by every row write
    * ({@link forgetComposers}, from the content chokepoint) and by every code
-   * reload, so it is rebuilt from what is true rather than kept current by
-   * hand.
+   * reload, and then rebuilt from what is true — at most once per
+   * {@link COMPOSERS_REBUILD_MS}, the stale index served meanwhile, so a
+   * burst of writes costs one rebuild, not one each (cms /finalize).
    */
-  private composers: Promise<ComposersIndex> | null = null;
-  /** The code-reload watches that drop {@link composers}; set once. */
+  private composersBuilt: ComposersIndex | null = null;
+  /** The build in flight, if any — never more than one. */
+  private composersBuilding: Promise<ComposersIndex> | null = null;
+  /** When the last build was started (epoch ms). */
+  private composersBuiltAt = 0;
+  /** A row or the code changed since the last build was started. */
+  private composersStale = false;
+  /** The code-reload watches that mark {@link composersBuilt} stale; set once. */
   private composersWatch: Subscription[] = [];
 
   public override async onCreate(_context?: unknown): Promise<void> {
@@ -262,54 +286,88 @@ export default class WikiRegistry extends WikiRegistryBase {
    * every class a row names.
    */
   @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
-  public async composersOf(mixinNames: readonly string[]): Promise<Composers> {
+  public async composersOf(mixinNames: readonly string[], listUpTo: number): Promise<Composers> {
     const index = await this.composersIndex();
     const classes = [...index.rowsOf.keys()].filter((cls) => {
       const has = index.mixinsOf.get(cls);
       return has !== undefined && mixinNames.every((n) => has.has(n));
     });
-    const paths: string[] = [];
+    const rows: { path: string; class: string }[] = [];
     const byClass = new Map<string, number>();
     for (const cls of classes) {
-      const rows = index.rowsOf.get(cls) ?? [];
-      paths.push(...rows);
-      byClass.set(cls, rows.length);
+      const of = index.rowsOf.get(cls) ?? [];
+      for (const path of of) rows.push({ path, class: cls });
+      byClass.set(cls, of.length);
     }
     const only = mixinNames.length === 1 ? mixinNames[0]! : null;
     return {
-      paths: paths.sort(),
+      count: rows.length,
+      paths: rows.length <= listUpTo ? (await this.readableOf(rows)).sort() : [],
       byClass,
       fields: only !== null && classes.length > 0 ? (index.fieldsOf.get(only) ?? []) : [],
     };
   }
 
-  /** Drop the composers index; the next panel rebuilds it (cms W5). */
-  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
-  public forgetComposers(): void {
-    this.composers = null;
+  /**
+   * ⭐ The rows the reader may read (cms /finalize): a panel lists a row
+   * only if its reader could open it — a private `/home/<id>/…` row is
+   * named to its owner and nobody else, and to nobody on the public page.
+   * The content read rule is the CMS's; the reader is derived there.
+   */
+  private async readableOf(rows: readonly { path: string; class: string }[]): Promise<string[]> {
+    if (rows.length === 0) return [];
+    // Lazy: the CMS logic reaches the wiki; a static import is a cycle risk.
+    const { CmsApi } = await import('../../../api/cms');
+    return CmsApi.readableRows(rows);
   }
 
-  /** The composers index, built once per change — one build in flight. */
+  /** Mark the composers index stale; a later panel rebuilds it (cms W5). */
+  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
+  public forgetComposers(): void {
+    this.composersStale = true;
+  }
+
+  /**
+   * The composers index: the first build is waited for; after that a stale
+   * index is rebuilt at most once per {@link COMPOSERS_REBUILD_MS}, one
+   * build in flight, and the last finished index answers meanwhile.
+   */
   private composersIndex(): Promise<ComposersIndex> {
     if (this.composersWatch.length === 0) {
-      const drop = (): void => {
-        this.composers = null;
+      const stale = (): void => {
+        this.composersStale = true;
       };
       this.composersWatch = [
-        EventApi.on(Events.ModuleReloaded, drop),
-        EventApi.on(Events.ModuleRolledBack, drop),
-        EventApi.on(Events.ModuleUnloaded, drop),
+        EventApi.on(Events.ModuleReloaded, stale),
+        EventApi.on(Events.ModuleRolledBack, stale),
+        EventApi.on(Events.ModuleUnloaded, stale),
       ];
     }
-    if (this.composers === null) {
+    const due = this.composersStale && Date.now() - this.composersBuiltAt >= COMPOSERS_REBUILD_MS;
+    if (this.composersBuilding === null && (this.composersBuilt === null || due)) {
+      this.composersStale = false;
+      this.composersBuiltAt = Date.now();
       const building = this.buildComposers();
-      this.composers = building;
-      // A failed build is not kept: the next panel asks again.
-      building.catch(() => {
-        if (this.composers === building) this.composers = null;
-      });
+      this.composersBuilding = building;
+      building
+        .then(
+          (index) => {
+            this.composersBuilt = index;
+          },
+          () => {
+            // A failed build is not kept: the next panel asks again.
+            this.composersStale = true;
+            this.composersBuiltAt = 0;
+          },
+        )
+        .finally(() => {
+          if (this.composersBuilding === building) this.composersBuilding = null;
+        });
     }
-    return this.composers;
+    // The standing index answers while a rebuild runs; the first build is
+    // waited for.
+    if (this.composersBuilt !== null) return Promise.resolve(this.composersBuilt);
+    return this.composersBuilding!;
   }
 
   /**

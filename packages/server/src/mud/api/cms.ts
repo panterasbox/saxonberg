@@ -92,6 +92,12 @@ export type CmsLocated =
   | { ok: false; reason: 'cms-needs-character'; facts: Record<string, never> }
   | { ok: false; reason: 'cms-nothing-at'; facts: { path: string } };
 
+/** A content row as the read rule asks of it: its path and the class it names. */
+export interface CmsRowRef {
+  path: string;
+  class: string;
+}
+
 const LOGIC_PATH = '/platform/idea/api/cms';
 const LOGIC_CLASS_FILE = fileURLToPath(
   new URL('../platform/idea/api/CmsLogic', import.meta.url)
@@ -187,9 +193,9 @@ export class CmsApi {
    * passed); the per-backend write gates apply unchanged; then the
    * go-live step runs. A content `body` is the row's `data` as JSON, or
    * with `form: 'yaml'` the whole row as an author writes it (a YAML write
-   * at the absent version creates the row). Throws `CmsError('stale')`
-   * (carrying the current version) when it has moved,
-   * `('denied')` on access denial, `('not-found')` for an absent content
+   * at the absent version creates the row). Throws
+   * `Refusal('stale-version')` (its facts carrying the current version) when
+   * it has moved, `CmsError('denied')` on access denial, `('not-found')` for an absent content
    * row written as JSON, `('invalid')` for a malformed body; lets
    * `SourceTreeSandboxError` propagate. The result carries the new
    * version.
@@ -202,6 +208,19 @@ export class CmsApi {
     form: CmsRowForm = 'json'
   ): Promise<CmsWriteResult> {
     return logic().write(backend, path, body, version, form);
+  }
+
+  /**
+   * ⭐ The paths of `rows` the acting reader may read by the content read
+   * rule — the rule `read` and the search ask — or, when nobody is acting
+   * (a public page renders for nobody), only the rows on the open floor
+   * (`protection: anyone`). The reader is derived, never passed. Asked by
+   * the wiki's composers panel alone, so a page never names a row its
+   * reader could not open (cms /finalize).
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/WikiRegistry'))
+  public static readableRows(rows: readonly CmsRowRef[]): Promise<string[]> {
+    return logic().readableRows(rows);
   }
 }
 

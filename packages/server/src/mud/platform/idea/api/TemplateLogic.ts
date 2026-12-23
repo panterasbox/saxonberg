@@ -236,13 +236,15 @@ export class TemplateLogic extends ApiLogic {
    * ⭐⭐ **The content tree's one write gate** (cms W1; #350). May the
    * acting principal write the row at `path`? Derived from the dispatched
    * context, never passed, so it cannot be spoofed; a forced chain is
-   * unattributable and refused. The row's ONE live instance answers when
-   * there is exactly one — a live Zone asks the zone-mutation role
-   * (`canMutateZone`), anything else `can(…, 'write', it)`; none live, or
-   * many (a KIND: coin, a coat), and the covering title over the path
-   * answers (`canAtPath`) — never the first instance found, which refused
-   * a titled author's write to a kind nobody had cloned yet. Untitled is
-   * nobody's. Found BY IDENTITY: a minted instance's row is not its record.
+   * unattributable and refused. ⭐ A row is title over the ROW's path
+   * (`canAtPath`) — the parcel that covers it, the self-home rung, the
+   * venue-record carve-out — however many things it is: never one live
+   * instance's `can`, which resolves title at the instance's ZONE ROOT and
+   * so refused a sub-parcel holder their own row and admitted the zone
+   * root's holder to it (cms /finalize). The one exception is a row that IS
+   * a live Zone, which asks the zone-mutation role (`canMutateZone`).
+   * Untitled is nobody's. Found BY IDENTITY: a minted instance's row is not
+   * its record.
    */
   private async _mayWrite(path: string): Promise<boolean> {
     const giver = (ExecutionContextApi.getActingAuthor() as Stuff | null) ?? null;
@@ -250,10 +252,9 @@ export class TemplateLogic extends ApiLogic {
     // Lazy: the access layer reaches templates; a static import is a cycle risk.
     const { AccessApi } = await import('../../../api/access');
     const filed = StuffApi.findByIdentityPath<Stuff>(path);
-    if (filed.length !== 1) return AccessApi.canAtPath(giver, 'write-template', path);
-    const live = filed[0]!;
-    if (live instanceof Zone) return AccessApi.canMutateZone(giver, live);
-    return AccessApi.can(giver, 'write', live);
+    const zone = filed.length === 1 ? filed[0] : undefined;
+    if (zone instanceof Zone) return AccessApi.canMutateZone(giver, zone);
+    return AccessApi.canAtPath(giver, 'write-template', path);
   }
 
   /**
