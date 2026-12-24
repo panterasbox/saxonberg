@@ -435,6 +435,61 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   this cause on this build: open → in world was 0.7–2.7 s. W8 measures again on a cold box before cutting, and its
   candidate is (b) alone.
 
+- **D20 — the funnels' fast path is a mark on the CLASS (build W1).** Risk 1 measured real: the report through the
+  three tiers is a gated static plus two proxied dispatches, and with nothing declared it cost **+10.7 µs per
+  `ContainmentApi.move` (+12 %), +30.7 µs per sync create-and-destroy (+37 %), +22.9 µs per async one (+13.5 %)**
+  (interleaved in one process, *Drive record § W1 cost*). Whether a class's members feed anything is a pure function
+  of the class and of which declarations are enrolled, so `KeptRegistry` memoizes it ON the class (`KeptMark`, a
+  symbol-keyed own property, as `MixinApi` memoizes composition) and the hot call sites read it before any gate:
+  one property read for a class nothing draws from. Validity is by epoch, never by search — the registry flips its
+  draw epoch when a derived declaration enrolls and both when it is destructed; a stale or absent mark sends the
+  report the full way, where a fresh one is written. Weighed: a cheaper policy chain alone (a static call is still
+  ~3 µs, +4 % on a move and +14 % on create); the answer cached on the logic or the Api (G8); the Api reading the
+  registry directly (the tier order).
+- **D21 — `audit(decl)` per keeper; reads tallied per keeper (build W1).** An `audit()` of every keeper would be the
+  registry enumerating itself (an M2 line in `lint:set-scans`, a rise); the soak names the shipped declarations
+  (W12). `extra` is a count, not a list, for the same reason. The read tally is `calls` + `maxReturned` per keeper,
+  not per reader: attributing a reader materializes the call stack on every read, and `maxReturned` is the column
+  step 11's "no per-row scan" needs.
+- **D22 — names and one added static (build W1).** `KeptLogic`'s report is `report`, not `touch`:
+  `Stuff.touch()` is residency's recency mark, which every proxied dispatch calls on its target, so a logic
+  method named `touch` was called with no member on every call into the logic. `KeptApi.ready(decl)` is added
+  (not in the table above): a `rows` keeper over documents rebuilds asynchronously, and P3 (a cold read never
+  answers empty) needs a way to settle it before a synchronous read; such a read throws until then. Not
+  perceivable. The template write funnel is `DomainHook` (its header: *the real template write chokepoint* —
+  the pack installer bypasses `TemplateLogic`), beside `WikiApi.forgetComposers()`.
+- **D23 — `lint:object-verbs` gains per-method exemptions now (build W1).** `KeptApi.touch` and `KeptApi.forget`
+  are subject-first by nature (mandate b, framework lifecycle); the gate went red the moment `KeptApi` existed, so
+  W11's per-method mechanism (`EXEMPT_METHODS`, `Api.method` → its mandate) lands here with these two lines only.
+  `forget` is not named in the plan; it is the same shape as `touch`. The whole-Api list is untouched.
+- **D24 — G8's census (build W1).** `lint:logic-state` measured **277 sites on 77 files** (75 instance fields on
+  logic singletons, 68 mutable statics, 61 module `let`s, 72 module `const`s the file writes into). The plan's
+  ≈201 + 107 was a grep of initialized fields; G8 counts a collection or literal only when its file writes into it
+  (a vocabulary nobody writes is data), every instance of a class (`new SerialQueue()` is state), and module
+  bindings in `api/*.ts` as well as statics (so moving a static to module scope is not a way past).
+  `KeptApi`/`KeptLogic` hold none; one of `api/stuff.ts`'s eight is the kept funnel's wiring slot (D26).
+- **D25 — the D5 clause is its own check, with no allowlist (build W1).** `touchMisses` in `check-set-scans`
+  reads every `derived` declaration's `reads` (literals `'Class.field'`; a non-literal or a class that declares no
+  such field fails), finds the class by name (a mixin's class expression counts), and fails every method, accessor
+  or arrow property that assigns, increments, deletes from or calls a mutator on `this.<field>` without
+  `KeptApi.touch(this…)`. Constructors and field initializers are exempt (the create funnel reports the newborn).
+  `KeptLogic.rebuild` does the rebuild's work (works the entries into fresh storage) rather than forwarding
+  `decl.rebuild()`, which `lint:thin-forwarder` refused. The `RegistryWideReaders` pair
+  `('/platform/idea/api/kept', 'rebuild')` does **not** land in W1: no shipped rebuild walks the registry yet, and
+  `registry-wide-readers.test.ts` holds the list at its high-water mark (13). It lands with the first declaration
+  whose rebuild needs it — W3's K5, which retires the attendant pair in the same commit (net zero). The W1
+  fixtures rebuild from their own populations.
+- **D26 — `StuffApi` reaches `KeptApi` through a wiring seam, not an import (build W1).** A static
+  `api/stuff` → `api/kept` edge reaches `KeptLogic` → `ApiLogic` → `Idea`, and `api/stuff` loads inside
+  `lib/stuff/Stuff`'s own definition: four `mml.*` suites failed at import with *Class extends value undefined*. The
+  fix is the registry-class-handoff precedent (`Stuff._registerRecognitionFace`): `BootstrapManager.
+  installFrameworkWiring()` (which the vitest setup runs before every suite) calls
+  `StuffApi._registerKeptFunnel(KeptApi)`, first wins; unset means nothing can be kept yet. It is one static field on
+  `StuffApi`, counted in G8's census. Weighed: `createRequire` at first use (would load a second, unstamped copy
+  of the class graph under tsx), and an Api-roster lookup by module id (a scan on every unmarked report). The
+  restore funnel reports the host AS ITSELF (`ExecutionContextApi.run(host, host, …)`): a nested restore runs
+  under its enclosing record's principal, so a module gate on `PersistableLogic` was the wrong question.
+
 ## Host placement
 
 | thing | host | what composing it claims | hosts that answer yes |
@@ -546,6 +601,16 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   clause in `lint:set-scans`; G8 at its measured baseline; `docs/subsystems/kept-collections.md`. Unit tests: each
   storage class; each feed; a reload of a logic and of the registry; a dormant vs a destroyed member; a write that
   skips `touch` fails the gate. *Acceptance:* no keeper is declared yet and nothing reads differently.
+  ✅ **Done (build W1).** `KeptApi` → `KeptLogic` → `KeptRegistry`, `KeptIndex` / `KeptDeadlines` (+ `WarmedIndex`
+  for values), the funnels (five create tails, restore, go-live, unregister, `setContainer`, `DomainHook`,
+  `DocumentLogic`), `PersistableMixin.hasStandingRecord()` shared with `Container`, the D5 check, G8 at 277, and
+  `docs/subsystems/kept-collections.md`. The surprise was risk 1: the tiers cost 12–37 % on create and move, so the
+  "one lookup" is a mark on the class read before any gate (D20); and `StuffApi` reaches the layer through a wiring
+  seam (D26). No keeper is declared. World boot (twice, `platform-smoke` on 2019, 10–16 min): 9/10; the red step
+  (`chat list` expects `/platform/help`) is red at the merge point by content — `saxonberg`'s help subject sits at
+  `/world/saxonberg/post/channels/help` there and nothing ships `/platform/help` — so it is a stale smoke
+  assertion, not W1's; no kept or security error in the server log. ⚠ **Owed to the
+  `/finalize` sweep:** the CLAUDE.md map line for `kept-collections.md`.
 - **W2 — the database half.** I2, I3, I5, I6, I7, Q1, Q4, K14; `pnpm gen:schema`; the sibling guard of #264
   (`ChattelLogic.handsTitle`, `:334`, admits `undefined`). *Drive:* 28, 29, 26, 33, 36.
 - **W3 — caches and small keepers.** The five-cache table but the online maps; K5; Q10; #156 (`Bonded.canEvict`
@@ -725,3 +790,22 @@ potter's shop, 4,910 ms, ran beside it on the loop) · the body's `restoreState`
 `reoccupy+onRestored` 77 · `refreshModerates` 30. **Ship:** `autoLookOnArrival` 123 · `reoccupy+onRestored` 51 ·
 `restoreState` 38 · `recordFirstArrival` 23 · `restorePlacement` 16. `applyStartLocation` never ran (D19). Wall time
 of the probe run: 518 s (two boots).
+
+### W1 cost (2026-12-24, build-4, risk 1)
+
+A micro-bench over the test bootstrap (no world): `StuffApi.create` + `destruct` of a `ContainableMixin(DetailedMixin(Idea))`
+(×3,000), the same through `createSync` (×3,000), and `ContainmentApi.move` between two boxes (×15,000); medians of 11
+trials, **the funnels switched ON and OFF alternately inside one process** (a temporary global read at the four hot
+call sites, never committed) — separate runs drifted ±25 % with the box's load (3.5–10) and could not resolve the
+change. `call-security-performance.baseline.json` is a quiet-box WORLD drive (login and `say` p95s, ~20 min with
+`WIRE_QUIET=1`); the box was never quiet this session, and its timed steps measure a whole login, where a 3 µs
+funnel is invisible — so the bench above is the measurement, and the drive's timed steps are W12's on a quiet box.
+
+| | OFF | ON, through the tiers | ON, with the class mark (D20) — run 1 · run 2 |
+|---|---|---|---|
+| create + destruct (async) | 170 µs | +22.9 µs (+13.5 %) | +6.1 % · −4.2 % |
+| createSync + destruct | 83 µs | +30.7 µs (+36.8 %) | +7.1 % · −2.1 % |
+| `ContainmentApi.move` | 89 µs | +10.7 µs (+12.1 %) | +4.1 % · +3.4 % |
+
+Stages of the through-the-tiers path (move, separate runs): the `KeptApi.touch` static alone ≈ +1.5 µs; `logic()`
+≈ +1.5 µs more; the logic's and the registry's proxied dispatches the rest. Wall time of the bench runs: ~45 s each.
