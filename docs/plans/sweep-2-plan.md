@@ -408,6 +408,32 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D16 — #319.** A ranked vote stamps the roll it closed on. A late read computes the roll as of `closesAtS` once,
   from the standing ledger's lines up to that instant (`{stock, holder}` index), and stamps it on the vote record in
   the record's write queue (one field, P24). Every later read uses the stamp.
+- **D17 — `lint:set-scans`' seed and its exemptions (build W0).** No name-based exemption from the census's § Step 3
+  draft (`warm*`, `boot*`, `onDestruct`, `*ForTest`, `clearAll`): the plan's G1 says a hit passes only inside a
+  declaration's `rebuild` or with a line, and a method name is a reshape away. So boot warms, teardowns and test resets
+  are `LEGIT` lines, and the census's FP rows that the classifier still flags are `FP` lines with the census's reason.
+  Two structural exclusions stay: a same-named forwarder (`PlayerApi.connectedAvatars` → the logic's) is the
+  accessor's own tier, and `findAllByTemplatePath` / `findByPathGlob` with a literal concrete path (no `*`) is a keyed
+  trie read; `all*`/`list*` needs `all`/`list` then a capital, so `allows`/`alloc` are not M3. Verdict mapping: census
+  HOT → `sweep-2` (33; `ChannelCatalogue.audienceFor` is build/forums', → `sweep-5`); WARM in this plan's K/Q tables →
+  `sweep-2` (34); other WARM → `sweep-5`; census FINE (narrow, bounded) → `sweep-5` with reason *bounded*. `rebuild` is
+  recognized as a function named `rebuild` in an object literal carrying `storage` and `feed` (W1's declaration shape).
+  Measured baselines, not FP: M1 57 · M1b 6 · M2 71 · M2c 8 · M3 26 · M4 5 · D1 36 · D2 22 · D3 9 · D4 33 · D5 1.
+- **D18 — G10's edges (build W0).** Gate files are `packages/server/scripts/check-*.ts` and `*-allowlist.txt` /
+  `*-baseline.txt` there; a rise is a grown `*_CEILING` or `*_BASELINE` constant, an added list line (a ` | ` line keyed
+  by its first four fields, so a re-worded reason or a changed verdict is not a rise), or a grown number on a counted
+  line. A file or constant that did not exist in the parent is a new gate's census, not a rise (so this wave's own
+  allowlist lands with its gate). The owner line is `Owner: "<quote>"`. `SAXONBERG_ALLOW` does **not** reach the check
+  (it is the escape for bulk deletion), and `lint:ceiling-rises` replays every non-merge commit since the merge base.
+- **D19 — the W0 probe re-ranks D13 (build W0).** Character select after a restart is already under the 5 s target in
+  both places on this box (§ W0 probe). (a) The seed's default `startLocation` is **not** stood up for a body with a
+  stored placement (no `applyStartLocation` ran in either login): cut (a) has nothing to cut. (b) The only large await
+  is `restorePlacement` → `CirculationWarren.admitFor` standing the dorm's warren up (1.6 s cold, 0.24 s warm), inflated
+  by the boot's own place restores still running on the same loop (a potter's shop took 4.9 s beside it). A ship's
+  deck costs nothing at select because every ship with a record is stood up at boot. (c) `enter` totals 0.2–0.27 s,
+  its largest step the arrival look (0.12–0.14 s); nothing to move after the welcome. #68 ("Connecting…" > 20 s) is not
+  this cause on this build: open → in world was 0.7–2.7 s. W8 measures again on a cold box before cutting, and its
+  candidate is (b) alone.
 
 ## Host placement
 
@@ -511,6 +537,10 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   (c) `lint:set-scans` with G1 and G2, and the allowlist seeded from the scan census (every non-FP row, with its
   verdict). *Acceptance:* the gate fails on a fixture of each rule; a commit that raises a ceiling beside another
   file is refused.
+  ✅ **Done (build W0).** Probe recorded under *Drive record § W0 probe*: both places are already under 5 s after a
+  restart (dorm 2.4 s, ship 0.34 s server-side); the one large await is the warren's `admitFor` (D19). `lint:set-scans`
+  (427 reads, 274 not FP) and G10 (`ceiling-rises.mjs` in both hooks + `lint:ceiling-rises`) landed with positive
+  fixtures; the allowlist is seeded with the census's verdicts (D17, D18).
 - **W1 — the layer.** N1–N4, the funnels in `api/stuff.ts`, `PersistableLogic`, the template and document write
   funnels and `Containable.setContainer`; the dormancy predicate on `PersistableMixin` (D6); `audit()`; the D5
   clause in `lint:set-scans`; G8 at its measured baseline; `docs/subsystems/kept-collections.md`. Unit tests: each
@@ -670,3 +700,28 @@ shape) · `packages/server/scripts/check-lib-statics.ts`, `check-mixin-clusters.
 ## Drive record
 
 *(appended at build time)*
+
+### W0 probe (2026-12-24, build-4, wire world on 2019, test world with every pack, dirty DB, box load ~11)
+
+A throwaway wire file leased a Duncan Hall dorm (Katie → `unit-1`, a keyed `CirculationWarren` room) for one player
+and put another aboard the Hesper (`go hesper` from the estuary mouth); both signed out; `restartWorld()`; each signed
+in again with its saved cookie (roster → `play`). Per-await timings came from temporary `console.info` marks in
+`Login.playCharacter`, `PrimaryAvatar.onCreate`, `Avatar.enter`, `PersistableLogic` (`restoreRecordOnce`,
+`restorePlacement`, the keyed anchor) and `PlayerLogic.materializeAvatar`; all removed, none committed.
+
+| | dorm (cold room) | ship (Hesper's deck) | dorm, second login (room standing) |
+|---|---|---|---|
+| wall, socket open → in world (roster + `play` + first `look`) | 2,674 ms | 845 ms | 717 ms |
+| server, `playCharacter` total | 2,403 ms | 341 ms | 611 ms |
+| `loadAvatarForUser` (the clone + `onCreate`) | 2,131 ms | 135 ms | 396 ms |
+| └ `materialize` | 2,023 ms | 109 ms | 373 ms |
+| &nbsp;&nbsp;└ `restorePlacement` | 1,644 ms (`admitFor` 1,633) | 16 ms (`standUpCraft` 1, `watchRoom` 1) | 243 ms (`admitFor` 237) |
+| &nbsp;&nbsp;└ the body's `restoreState` | 294 ms | 38 ms | 51 ms |
+| &nbsp;&nbsp;└ `reoccupy` + `onRestored` | 77 ms | 51 ms | 76 ms |
+| `enter` | 271 ms | 204 ms | 214 ms |
+
+Top five awaits — **dorm:** `admitFor` 1,633 (the unit room's own `restoreState` 300 of it; a boot restore of the
+potter's shop, 4,910 ms, ran beside it on the loop) · the body's `restoreState` 294 · `autoLookOnArrival` 138 ·
+`reoccupy+onRestored` 77 · `refreshModerates` 30. **Ship:** `autoLookOnArrival` 123 · `reoccupy+onRestored` 51 ·
+`restoreState` 38 · `recordFirstArrival` 23 · `restorePlacement` 16. `applyStartLocation` never ran (D19). Wall time
+of the probe run: 518 s (two boots).
