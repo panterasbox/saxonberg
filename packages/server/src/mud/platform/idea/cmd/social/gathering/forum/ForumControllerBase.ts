@@ -132,7 +132,10 @@ export abstract class ForumControllerBase extends CommandController<ForumModel> 
     const [only, ...rest] = CommandLineApi.parsePipeline(typed).commands;
     const tokens = only?.rawTokens ?? [];
     const token = tokens[0];
-    if (rest.length > 0 || tokens.length !== 1 || token?.raw !== typed) return typed;
+    // One token that IS the whole input: it starts it, and the command is
+    // nothing else (no second word, no pipe).
+    if (rest.length > 0 || tokens.length !== 1 || token === undefined) return typed;
+    if (token.pos !== 0 || only?.source.trim() !== typed.trim()) return typed;
     return token.kind === 'word' ? token.value.trim() : typed;
   }
   /** The composer's picks as the stamp takes them — a word and a person, both strings. */
