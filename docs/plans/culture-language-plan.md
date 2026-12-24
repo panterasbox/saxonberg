@@ -992,6 +992,14 @@ chosen; `chronicle`; the bar's `look`; `talk to tolla`; `read board`; `calendar`
   seat 7; reason-rows 956; row-repeats thing 842, idea 1742; wire-content 143 = both sides' two drives each from base
   139 — put to the owner). `sanitation.soak.dirty` named Mara; re-pointed to Tolla, Bev, Dave.
 
+#### Review: whisper and shout take `--in` (ruling 36, supersedes D4's non-goal) `bdda15ba3d` · `81be4f63bc`
+
+- The knowledge check moved into `vocalEmit` (all three acts); `LanguageCatalogue.languageNamed` throws
+  `no-such-language` itself (one naming path for three controllers); `SayResult` → `SpeechResult`. Drive step 9b added
+  and run alone green. Sanitation's unit tests' made-up Mara → Ann (census 3).
+- ⚠ Found: `shout` reaches only the speaker's room (its help says one or two rooms over); a whisper's bystanders have
+  always heard the words (its help says a redacted line). Both pre-existing; put to the owner.
+
 ## Drive record
 
 **Run of 2026-12-24** (`culture-language.dirty.wire.test.ts` on the live pack set, fresh `reset:db`, 623 s):
