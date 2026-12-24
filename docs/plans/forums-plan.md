@@ -482,6 +482,15 @@ on every row; nothing queries rows for it today.
 - **After the walk (owner, 2026-12-23)** — ⭐ in Chat mode a board/thread/post/law reference click **opens Post mode**
   on that board/thread; a command the player types shows its answer whatever the dock filter. ⭐ An empty Home reads
   *"You follow no boards yet."* Requirements decide, not a ruling: empty `/forum` boards list under /forum (drive 3).
+- **After seeing it (owner, 2026-12-23)** — W11, the screen pass: ⭐ a tooltip on EVERY unlabeled control (▲ ▼, the
+  score, ＋, react chips, Hot/New/Top, pin, lock, the rail) naming what it does and the command it sends; ⭐ a **person
+  tooltip** on every name (chat lines, Post bylines, mentions; click → `score @<id>`): your relationship (contact label ·
+  introduced · a stranger), public card facts, public standing, "new here" + account age — *"any of these are
+  negotiable depending on performance. I dont want to slow the entire server down with tooltips"*; ⭐ the board/channel
+  list shows only what you follow, with discovery in a separate **Browse** + **Search**; statutes leave the lists; ⭐ in
+  Chat and Post the page takes the full width and the terminal is a **slim dock** under it, draggable taller; the card
+  column only when a card is open; votes (rank) and reacts (expression) both stay — votes on the left rail, reacts as
+  chips under the post.
 - **G2** — embeds that ship: the quote, a law provision, a help topic. A poll embed shows an existing poll, and a reader
   votes from it. Asking a poll under any subject → the votes slate (§ 7 item 2), not this build.
 - **G3** — `react <expression> --post <entry>`. ⭐ **And the saved reaction keeps the FULL emote** (owner: *"yes, keep
