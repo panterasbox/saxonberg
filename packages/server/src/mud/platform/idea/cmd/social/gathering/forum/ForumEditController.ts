@@ -27,7 +27,7 @@ export default class ForumEditController extends ForumControllerBase {
     if (!body) return this.fail(context, 'body required', 'body-required');
     try {
       await actor.editEntryBody(entry, body);
-      this.send(context, Mml.compose`\nEdited (#${await this.shortOf(entry)}…).\n`);
+      this.send(context, Mml.compose`\nEdited (#${this.shortOf(entry)}…).\n`);
     } catch (err) {
       return this.failFrom(context, err, 'edit-failed');
     }

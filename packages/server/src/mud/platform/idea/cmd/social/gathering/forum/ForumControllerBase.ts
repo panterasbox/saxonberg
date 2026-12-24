@@ -187,13 +187,19 @@ export abstract class ForumControllerBase extends CommandController<ForumModel> 
   }
 
   /** An entry's id as it prints: its short id, from the end of its id (`6b29`). */
-  protected async shortOf(entry: Entry): Promise<string> {
+  protected shortOf(entry: Entry): string {
     return entry.getShort();
   }
 
-  /** The acting person's forum face (the mixin every person composes). */
+  /**
+   * The acting person's forum face (the mixin every person composes) —
+   * narrowed, never cast: a giver without it is refused (the reason row's
+   * words), which `answered` and every caller's catch word as any refusal.
+   */
   protected actor(context: CommandContext): Stuff & CommandGiver & SubjectSubscriber {
-    return context.commandGiver as Stuff & CommandGiver & SubjectSubscriber;
+    const giver = context.commandGiver;
+    if (!MixinApi.isSubjectSubscriber(giver)) throw new Refusal('not-board-member', {});
+    return giver as Stuff & CommandGiver & SubjectSubscriber;
   }
 
   /**
@@ -204,7 +210,14 @@ export abstract class ForumControllerBase extends CommandController<ForumModel> 
    */
   protected async follow(model: ForumModel, context: CommandContext, on: boolean): Promise<void> {
     if (this.refuseUnlessForums(context)) return;
-    const actor = this.actor(context);
+    let actor: Stuff & CommandGiver & SubjectSubscriber;
+    try {
+      actor = this.actor(context);
+    } catch (err) {
+      // A giver with no forum face is refused, worded by its row.
+      if (err instanceof Refusal) return this.refuse(context, err);
+      throw err;
+    }
     if (!PlayerApi.isAvatarStuff(actor)) {
       return this.fail(context, 'Only Avatars follow in v1.', 'avatar-required');
     }

@@ -38,12 +38,12 @@ export default class ForumReadController extends ForumControllerBase {
       const root = opened !== null ? await ForumsApi.getEntry(threadId) : rootFound !== null && rootFound.ok ? rootFound.entry : null;
       if (!root || root.getSubject() !== board.subject.getPath()) return this.fail(context, `No thread '${threadId}'.`, 'no-such-thread');
       const { posts } = await ForumsApi.readThread(root, sort);
-      const lines = [`${this.rowLabel(root)} (#${await this.shortOf(root)}…)  ${await this.scoreLabel(root)}`];
+      const lines = [`${this.rowLabel(root)} (#${this.shortOf(root)}…)  ${await this.scoreLabel(root)}`];
       if (root.isLocked()) lines.push('Locked — no new replies.');
       lines.push('');
       lines.push(`  ${this.stripMml(await ForumsApi.renderBody(root))}`);
       for (const p of posts) {
-        lines.push(`    ↳ #${await this.shortOf(p)}… ${await this.scoreLabel(p)} ${this.stripMml(await ForumsApi.renderBody(p))}`);
+        lines.push(`    ↳ #${this.shortOf(p)}… ${await this.scoreLabel(p)} ${this.stripMml(await ForumsApi.renderBody(p))}`);
       }
       this.send(context, Mml.fromMarkup(`\n${lines.join('\n')}\n`));
       return;
@@ -56,7 +56,7 @@ export default class ForumReadController extends ForumControllerBase {
     }
     const lines = [`Threads in ${handle} (by ${sort}):`];
     for (const t of threads) {
-      lines.push(`  #${await this.shortOf(t)}… ${await this.scoreLabel(t)} ${this.rowLabel(t)}`);
+      lines.push(`  #${this.shortOf(t)}… ${await this.scoreLabel(t)} ${this.rowLabel(t)}`);
     }
     this.send(context, Mml.fromMarkup(`\n${lines.join('\n')}\n`));
   }

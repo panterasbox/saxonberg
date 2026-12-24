@@ -36,7 +36,7 @@ export default class ForumReplyController extends ForumControllerBase {
       if (!body) return this.fail(context, 'body required', 'body-required');
       try {
         const entry = await actor.attachClaim(parent, relation, body);
-        this.send(context, Mml.compose`\nAttached (#${await this.shortOf(entry)}…).\n`);
+        this.send(context, Mml.compose`\nAttached (#${this.shortOf(entry)}…).\n`);
       } catch (err) {
         return this.failFrom(context, err, 'reply-failed');
       }
@@ -60,7 +60,7 @@ export default class ForumReplyController extends ForumControllerBase {
     if (!body) return this.fail(context, 'body required', 'body-required');
     try {
       const entry = await actor.replyToEntry(parent, body, { ...(quote ? { quote } : {}), picks: this.picksOf(model) });
-      this.send(context, Mml.compose`\nReplied (#${await this.shortOf(entry)}…).\n`);
+      this.send(context, Mml.compose`\nReplied (#${this.shortOf(entry)}…).\n`);
     } catch (err) {
       return this.failFrom(context, err, 'reply-failed');
     }

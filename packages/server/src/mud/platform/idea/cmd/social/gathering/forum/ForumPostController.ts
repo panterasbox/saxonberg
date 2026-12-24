@@ -33,7 +33,7 @@ export default class ForumPostController extends ForumControllerBase {
       const tag = entry.getFlair() !== null ? ` [${entry.getFlair()}]` : '';
       this.send(
         context,
-        Mml.compose`\nPosted thread '${title}' (#${await this.shortOf(entry)}…)${tag}.\n`,
+        Mml.compose`\nPosted thread '${title}' (#${this.shortOf(entry)}…)${tag}.\n`,
       );
     } catch (err) {
       return this.failFrom(context, err, 'post-failed');
