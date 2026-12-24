@@ -162,7 +162,10 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 139 (master merge, images !903, 2026-12-19; test-only, auto-approved on both sides):
 // this branch's 138 plus images.dirty, the one drive master's 137 counted that this
 // branch did not have — measured.
-export const WIRE_CONTENT_CEILING = 139;
+// → 140 (culture-language soak drive, 2026-12-23; test-only): S1–S3 read the bar's
+// five bartenders, their roster and Tolla's First Cut, which are the build's subject
+// and have no copy in the scaffold.
+export const WIRE_CONTENT_CEILING = 140;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 
