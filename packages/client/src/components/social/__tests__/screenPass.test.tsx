@@ -147,10 +147,12 @@ describe("every control says what it does (W11)", () => {
     // The rarer controls sit behind ⋯ — "More" (W12b).
     expect(words("more")?.text).toBe("More");
     fireEvent.click(document.querySelector('[data-control="more"]')!);
-    expect(words("pin")).toEqual({ text: "Pin", command: "forum pin t1" });
-    expect(words("lock")).toEqual({ text: "Lock", command: "forum lock t1" });
-    expect(words("history")).toEqual({ text: "History", command: "forum history t1" });
-    expect(words("remove")?.text).toBe("Remove");
+    // In the menu each item says its own word (its tooltip would cover the items beneath).
+    const item = (label: string) => document.querySelector(`[role="menu"] [data-control="${label}"]`)?.textContent;
+    expect(item("pin")).toBe("Pin");
+    expect(item("lock")).toBe("Lock");
+    expect(item("history")).toBe("History");
+    expect(item("remove")).toBe("Remove");
     // A chip with no catalogue verb yet is disabled: its tooltip rides a wrapper.
     const chip = document.querySelector('[data-chip="👍"]')!;
     expect(tipOf(chip.closest("[data-tip-wrap]") ?? chip)?.text).toBe("👍 2");

@@ -5,8 +5,10 @@
  * holder's and moderator's controls open from here.
  *
  * ⭐ Each item is the same control the bar drew before — the same
- * `data-control`, the same command, the same tooltip — moved, not changed.
- * Keyboard: Enter or Space opens it and focuses the first item, the arrows
+ * `data-control` and command — moved; a menu item says its word, so its
+ * tooltip stays on the bar's version only.
+ * Keyboard: Enter or Space opens it and focuses the first item (a click
+ * opens it and leaves focus on ⋯), the arrows
  * move, Escape closes and gives focus back to ⋯, Tab leaves it.
  */
 
@@ -89,9 +91,11 @@ export function MoreMenu({ items, up = false, onOpenChange }: MoreMenuProps): Re
   const menuItems = (): HTMLElement[] =>
     Array.from(wrap.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
 
+  // Opened from the keyboard, focus moves into the menu; a click leaves it on ⋯.
+  const byKeyboard = React.useRef(false);
   React.useEffect(() => {
     if (!open) return;
-    menuItems()[0]?.focus();
+    if (byKeyboard.current) menuItems()[0]?.focus();
     const away = (e: MouseEvent): void => {
       if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false);
     };
@@ -128,7 +132,8 @@ export function MoreMenu({ items, up = false, onOpenChange }: MoreMenuProps): Re
           aria-label="More"
           aria-haspopup="menu"
           aria-expanded={open}
-          onClick={() => {
+          onClick={(e) => {
+            byKeyboard.current = e.detail === 0;
             const r = button.current?.getBoundingClientRect();
             setFlip(r !== undefined && r.bottom > window.innerHeight * 0.6);
             setOpen(!open);
@@ -148,10 +153,15 @@ export function MoreMenu({ items, up = false, onOpenChange }: MoreMenuProps): Re
   );
 }
 
-/** The control itself as a menu item: its button takes `role="menuitem"`, wrapped in a Tip or not. */
+/**
+ * The control itself as a menu item: its button takes `role="menuitem"`.
+ * ⚠ Its tooltip is dropped here — a menu item says its word, and a tooltip
+ * opening under one item covered the items beneath it (W12b walk). The
+ * command still previews in the status bar on hover.
+ */
 function withMenuRole(el: React.ReactElement): React.ReactElement {
   const props = el.props as { children?: React.ReactNode; "data-control"?: string };
   if (props["data-control"] !== undefined) return React.cloneElement(el, { role: "menuitem" } as never);
   const child = React.Children.only(props.children) as React.ReactElement;
-  return React.cloneElement(el, {}, React.cloneElement(child, { role: "menuitem" } as never));
+  return React.cloneElement(child, { role: "menuitem" } as never);
 }

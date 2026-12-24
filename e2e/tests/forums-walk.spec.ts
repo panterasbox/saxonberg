@@ -138,7 +138,8 @@ test.describe('forums — Chat and Post', () => {
         await expect(who.page.getByTestId('terminal-column')).toHaveAttribute('data-dock', 'true');
       }
       // Bo follows nothing yet: Home says so (owner, after the walk).
-      await expect(bo.page.getByTestId('feed-empty')).toHaveText('You follow no boards yet.');
+      // The subjects list arrives first (~20 s on a loaded box): Home says nothing until it has.
+      await expect(bo.page.getByTestId('feed-empty')).toHaveText('You follow no boards yet.', { timeout: 90_000 });
       // ⭐ Browse lists every board you may read, by group, with a search box (W11).
       for (const who of [ava, bo]) {
         await who.page.getByTestId('board-list').locator('[data-place="browse"]').click();
