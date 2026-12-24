@@ -1804,6 +1804,18 @@ HAND's deed. See [cleanliness.md](./cleanliness.md) and [retail.md](./retail.md)
   `isOnShiftFor`; and a proprietor rostered on her own house never
   covers (`reconcileCover`).
 
+## The seat that keeps a place (sanitation, 2026-12)
+
+`PositionData.keeps?: string[]` — the places a seat keeps to their norm (the cleaner's: the lounge restroom; the norm
+is the house rules' — `new Commons(place).upkeep()`, see [sanitation.md](./sanitation.md)). It is
+what a shift is judged by: `EmployedMixin` keeps a runtime-only tally from `clock on` (never persisted — a restart
+mid-shift is judged on what the places are at `clock off`, which is the same reading), and `judgeShift()` at `clock
+off` or an NPC's shift end reads each kept place's band (`Commons.band()`) against its norm and raises one beat — *Just Doing the Job*
+or *Letting It Go*. `clock on` / `clock off` for such a seat count in the places it keeps (D111). A duty may stand
+down while another holder of its seat is on shift (`tidies`; `Business.isSeatManned`). The cleaner seat on Dave's
+Bar is `hiring: on-the-spot`, two places (Stew holds one round the clock; a player takes the other), `wageRate: 1`
+(24 a day for Stew; the house's advance was not re-sized). See [sanitation.md](./sanitation.md).
+
 ## History — off shift is null; the company files its table (2026-11-24)
 
 `origin/master..HEAD` on `build/persistence-model` (MR !654). D15: the

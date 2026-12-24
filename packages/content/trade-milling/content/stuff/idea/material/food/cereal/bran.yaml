@@ -27,5 +27,5 @@ data:
   waterActivity: 0.72
   spoilActivationEnergy: 38000
   nutrients: ["carb", "protein", "fibre"]
-  nutrientAmounts: { carb: 210000, protein: 155000, fibre: 430000 }
+  nutrientAmounts: { carb: 210000, protein: 155000, fibre: 430000, water: 100000, fat: 40000 }
   tags: ["food", "bran", "feed", "fibre"]

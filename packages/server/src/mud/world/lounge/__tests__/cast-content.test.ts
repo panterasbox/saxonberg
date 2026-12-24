@@ -75,7 +75,7 @@ describe("Dave's Bar cast seeds", () => {
     const names = castFiles()
       .map((f) => load(f).data.name)
       .sort();
-    expect(names).toEqual(['Ambrose Ennick', 'Bev Castellane', 'Dave', 'Jory Merrow', 'Tolla Ninthall', 'Wren Harrowtide']);
+    expect(names).toEqual(['Ambrose Ennick', 'Bev Castellane', 'Dave', 'Jory Merrow', 'Stew', 'Tolla Ninthall', 'Wren Harrowtide']);
   });
 
   it('every place-cast row exists in the agent folder', () => {
@@ -108,7 +108,8 @@ describe("Dave's Bar cast seeds", () => {
   it('every behavior brain path resolves to a real brain', async () => {
     for (const f of castFiles()) {
       const specs = load(f).data.behaviors ?? [];
-      expect(specs.length).toBeGreaterThan(0);
+      // ⭐ Stew has none of his own: his round is the cleaner seat's duty (sanitation W9).
+      if (f !== 'stew.yaml') expect(specs.length).toBeGreaterThan(0);
       for (const spec of specs) {
         const resolved = await StuffApi.resolveExport(spec.brain, 'brain');
         expect(resolved, `${f}: ${spec.brain}`).not.toBeNull();
@@ -192,6 +193,7 @@ describe("Dave's Bar cast seeds", () => {
       '/world/lounge/agent/bev',
       '/world/lounge/agent/dave',
       '/world/lounge/agent/jory',
+      '/world/lounge/agent/stew',
       '/world/lounge/agent/tolla',
       '/world/lounge/agent/wren',
     ]) {

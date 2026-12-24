@@ -1,0 +1,17 @@
+key: didnt-wash-your-hands-on-the-job
+title: Didn't Wash Your Hands
+reference: ours
+# The same, by staff on shift where the house's norm says staff wash —
+# where food is served. Twice the weight.
+cast:
+  person: { is: person }
+  witness: {}
+plot:
+  - beat: soil
+    roles: { soiler: person, affected: witness }
+    where: { what: hands, staff: true }
+writes:
+  - { to: person, trait: diligence, valence: -2 }
+  - { to: witnesses, regard: -6, of: person }
+telling:
+  text: "{{ person }} left {{ place }} without washing their hands, and {{ witness }} saw."

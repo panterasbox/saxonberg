@@ -70,3 +70,18 @@ articles:
         cites: [interpretation-act/5.1]
         state: "nothing refuses entry or service to one on the list; only an armed patron is acted on"
         deliberation: [/world/lounge/place/bar/records/eighty-six]
+      - id: "2.4"
+        text: >-
+          Staff wash their hands before they serve.
+        enforcement: norm
+        norm: { staffWash: true, at: /world/lounge/place/bar }
+        deliberation: [sanitation D23 — declared by the author, never derived; sanitation D143]
+  - id: "3"
+    title: The restroom
+    provisions:
+      - id: "3.1"
+        text: >-
+          Leave the restroom as clean as you found it.
+        enforcement: norm
+        norm: { upkeep: clean, at: /world/lounge/place/restroom }
+        deliberation: [sanitation D23, D143 — the commons tropes judge leaving it worse than clean]

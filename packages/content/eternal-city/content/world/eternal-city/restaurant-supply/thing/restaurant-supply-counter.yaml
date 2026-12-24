@@ -2,7 +2,8 @@
 # self-service counter (eternal-city-slate § 6o item 10, § 6d, § 6i). The
 # samples in the cabinets are the room's, never stock. Trade only; the
 # reset sweep keeps it to par. Every glass the bar keeps is here (owner
-# ruling G4: collins and rocks 2z, mug 3z; the tumbler is the rocks glass).
+# ruling G4: collins and rocks 2z, mug 3z; the tumbler is the rocks glass),
+# and the paper and soap its restroom uses (sanitation D25).
 extends: /world/eternal-city/thing/kind/trade-counter
 data:
   shortDescription: order desk
@@ -24,6 +25,11 @@ data:
     - { itemTemplatePath: /world/eternal-city/restaurant-supply/thing/serving-vessel/flute, par: 12 }
     - { itemTemplatePath: /world/eternal-city/restaurant-supply/thing/serving-vessel/copper-mug, par: 12 }
     - { itemTemplatePath: /world/eternal-city/restaurant-supply/thing/serving-vessel/mug, par: 12 }
+    # ⭐ A bar's restroom sundries (sanitation D25): soap by the bar, and
+    # paper by the SHEET — a roll is a stack of 200, and a stack's count and
+    # price are per piece (twelve rolls on hand; a roll comes to 2z).
+    - { itemTemplatePath: /world/eternal-city/restaurant-supply/thing/toilet-paper, par: 2400 }
+    - { itemTemplatePath: /trade/chandlery/thing/soap-bar, par: 12 }
   prices:
     /world/eternal-city/restaurant-supply/thing/serving-vessel/rocks: 2
     /world/eternal-city/restaurant-supply/thing/serving-vessel/highball: 2
@@ -34,3 +40,5 @@ data:
     /world/eternal-city/restaurant-supply/thing/serving-vessel/flute: 3
     /world/eternal-city/restaurant-supply/thing/serving-vessel/copper-mug: 3
     /world/eternal-city/restaurant-supply/thing/serving-vessel/mug: 3
+    /world/eternal-city/restaurant-supply/thing/toilet-paper: 0.01
+    /trade/chandlery/thing/soap-bar: 3

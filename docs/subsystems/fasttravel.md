@@ -518,7 +518,9 @@ refuses with *That ticket is for Gate A.* Tickets are found by
 
 **The terminal is always the console** (the owner, 2026-12-12). A **booth**
 is an optional enclosure around one: `TpaBooth`
-(`/system/tpa/thing/TpaBooth`, `Singleton(Fixture(Sealable(ExitableVessel)))`)
+(`/system/tpa/thing/TpaBooth`, `Singleton(Booth)` — the kernel's one-person
+enclosure, `/platform/thing/Booth`, since sanitation W4; a stall is the same
+enclosure with a latch)
 is street furniture you `go booth` into and `out` of, with an ordinary
 `TpaTerminal` seated INSIDE it by the console row's own `seatIn`. So a rider
 arrives inside the booth with no code (`getArrivalRoom()` is the console's
@@ -526,8 +528,9 @@ container), and a new booth anywhere is two rows — a booth and a console —
 over the pack's two kinds (`/system/tpa/thing/kind/booth`, `…/kind/console`).
 The console seats its booth in its own `onCreate`; the booth has none.
 
-- **The booth's house rule.** One at a time (`canEnter`: *Someone is in the
-  booth.*); an arrival who stays is asked after `arrivalWaitS` (*The
+- **The booth's house rule.** One at a time (the kernel `Booth.canEnter`,
+  worded by the row the TPA booth names — `/system/tpa/reasons/booth-occupied`:
+  *Someone is in the booth.*); an arrival who stays is asked after `arrivalWaitS` (*The
   console chimes twice: please step out.* — the occupant's one line, a
   warning before a move) and shown out `showOutWaitS` later, both on the
   **game** clock and cancelled when they leave; an inbound rider takes priority — the ride calls
@@ -889,8 +892,12 @@ The TPA Authority's house rule on its own premises (the House Rules Act);
 the machine is its staff. It binds any body — nothing asks whether the
 occupant is a player — and things carried in are not bodies.
 
-- **One at a time.** `canEnter` — the walker's gate only — refuses *Someone
-  is in the booth.* while a body is inside.
+- **One at a time.** `canEnter` — the walker's gate only, the kernel
+  `Booth`'s — refuses *Someone is in the booth.* (the pack's reason row)
+  while a body is inside. A dropped connection inside is nothing special:
+  the body stays where it stands, and only the booth's own waits (if it
+  arrived by the gate) or an inbound ride's `clearForArrival` see it out
+  (sanitation D140 — the drop's show-out was deleted in review).
 - **An arrival is never refused.** The ride clears the destination's booth
   first (`clearForArrival`, the occupant shown out) and then marks the
   arrival (`noteArrival`).
@@ -898,9 +905,10 @@ occupant is a player — and things carried in are not bodies.
   `arrivalWaitS` (the ask — *The console chimes twice: please step out.*,
   the occupant's one line) and `showOutWaitS` after it (shown out). Both
   are cancelled when the arrival leaves, and with the booth.
-- **Showing out is a crossing, then the gate.** The occupant leaves by the
-  way out (the street reads `shownOutWords`); a body the way refuses
-  (asleep, seated) is put out by a teleport in the same words. The one
+- **Showing out is a crossing, then the gate** (`TpaBooth`'s own,
+  private). The occupant leaves by the way out (the street reads
+  `shownOutWords`); a body the way refuses (asleep, seated) is put out by a
+  teleport in the same words. The one
   shown out reads no line about it — the street's look says it (W9).
 
 ### The jump's words

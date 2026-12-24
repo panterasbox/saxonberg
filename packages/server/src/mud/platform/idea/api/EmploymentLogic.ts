@@ -2959,7 +2959,13 @@ export class EmploymentLogic extends ApiLogic {
       if (onSlot && !currentlyOn) {
         this.parkedOff.delete(roundKey);
         business.beginShift(employed, nowRaw);
-        if (MixinApi.isEmployed(actor)) actor.beginsShift();
+        if (MixinApi.isEmployed(actor)) {
+          actor.beginsShift();
+          // ⭐ The shift's tally (sanitation D17): a seat that keeps places.
+          void actor.openShiftTally(business.getOrganizationPath()).catch((err) =>
+            console.error('EmploymentLogic: the shift tally did not open', err),
+          );
+        }
         moveTo(onSlot);
       } else if (onSlot && currentlyOn && stray) {
         // ⭐ Mid-shift, the hour moved the round to its next stop. A
@@ -3001,10 +3007,17 @@ export class EmploymentLogic extends ApiLogic {
         ).catch((err) =>
           console.error('EmploymentLogic: shift-wage settle failed', err),
         );
-        // ⭐ The shift's last act, where it stands, then the move off
-        // (culture-language W8): Tolla takes the First Cut lamp down
-        // before she leaves the bar.
-        void (MixinApi.isEmployed(actor) ? actor.endsShift() : Promise.resolve())
+        // ⭐ The shift ends in order: it is judged (sanitation D21, as a
+        // clock off is — a failed reading never holds the shift), then its
+        // last act where it stands (culture-language W8: Tolla takes the
+        // First Cut lamp down before she leaves the bar), then the move off.
+        const judged = MixinApi.isEmployed(actor)
+          ? actor
+              .judgeShift(business.getOrganizationPath(), emp.positionKey)
+              .catch((err: unknown) => console.error('EmploymentLogic: the shift was not judged', err))
+          : Promise.resolve();
+        void judged
+          .then(() => (MixinApi.isEmployed(actor) ? actor.endsShift() : undefined))
           .then(() => moveForShift(business, assignment, actor, false))
           .catch((err: unknown) => CommandApi.reportFailure(err));
       }
@@ -3350,6 +3363,18 @@ export class EmploymentLogic extends ApiLogic {
       if (key) operatingHere.add(key);
     }
     const onPremises = held.filter((e) => operatingHere.has(e.organizationPath));
+    // ⭐ A place the SEAT keeps is where that seat works (sanitation D111):
+    // the lounge's cleaner clocks off in the restroom the seat keeps, which
+    // no house operates. For that seat only — a bartender of the same house
+    // still clocks at the bar. Loaded off the holder's own records.
+    const roomPath = room?.getTemplatePath() ?? '';
+    for (const e of roomPath ? held : []) {
+      if (onPremises.includes(e)) continue;
+      const house = await StuffApi.singleton(e.organizationPath).catch(() => null);
+      if (house && MixinApi.isOrganization(house) && (house.getPosition(e.positionKey)?.keeps ?? []).includes(roomPath)) {
+        onPremises.push(e);
+      }
+    }
     // ⭐ A house with no premises clocks on anywhere (hiring D11): it has
     // no room to stand in, so every room is as good as any — but only when
     // no house you work for operates THIS room. Standing at the bar, the
@@ -3393,6 +3418,8 @@ export class EmploymentLogic extends ApiLogic {
     if (direction === 'on') {
       if (onShift) return { ok: false, reason: 'already-on-shift' };
       business.beginShift(actor as EmployedActor, nowRaw);
+      // ⭐ The shift's tally (sanitation D17): a seat that keeps places.
+      await (actor as EmployedActor).openShiftTally(employment.organizationPath);
       // ⭐ An unbanked worker owed a wage they were not there for is paid
       // it in coin as they clock on (PG6). A banked one's arrears are paid
       // at the next settlement, as always.
@@ -3418,6 +3445,11 @@ export class EmploymentLogic extends ApiLogic {
         business.beginShift(actor as EmployedActor, employment.onShiftSince ?? nowRaw);
         throw err;
       }
+      // ⭐ The shift is judged at its end (sanitation D21): one beat, read
+      // off the places its seat keeps. A failed reading never undoes a shift.
+      await (actor as EmployedActor)
+        .judgeShift(employment.organizationPath, employment.positionKey)
+        .catch((err: unknown) => console.error('EmploymentLogic: the shift was not judged', err));
     }
     return {
       ok: true,

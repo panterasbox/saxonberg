@@ -437,8 +437,19 @@ export default class ExitableVessel extends ExitableVesselBase {
     const all = super.getObviousNeighbours(opts);
     const self = this as unknown as Stuff;
     if (!MixinApi.isSealable(self) || self.isOpen()) return all;
+    if (opts?.channel && this.passesShut(opts.channel)) return all;
     const out = this.outCache;
     return all.filter((n) => n.exit !== out);
+  }
+
+  /**
+   * @hook Does `channel` pass this vessel while it is shut? No, here: a shut
+   * coach or wardrobe keeps its light, sound and air in. A stall answers
+   * light and smell (its partitions stop short of the ceiling), and keeps
+   * its sound to itself (sanitation W10).
+   */
+  public passesShut(_channel: 'light' | 'sound' | 'smell'): boolean {
+    return false;
   }
 
   public override getObviousExits(): Exit[] {
@@ -486,6 +497,20 @@ export default class ExitableVessel extends ExitableVesselBase {
     if (!env) return undefined;
     if (this.entryCacheEnvId !== env.stuffId) this.rebindVesselExits(env);
     return this.entryCache ?? undefined;
+  }
+
+  /**
+   * ⭐ The way in for `mover`, when they name this vessel (`go stall`): the
+   * VESSEL decides which door they are shown to (sanitation W8, D92), so
+   * the controller never chooses among vessels. A plain vessel answers its
+   * own entry; a one-person enclosure answers a free one of its kind
+   * standing beside it when it is taken (`Booth`).
+   *
+   * @hook Override to send a mover to another door; the default is this
+   * vessel's own entry exit ({@link getEntryExit}).
+   */
+  public entryFor(_mover: Stuff): Exit | undefined {
+    return this.getEntryExit();
   }
 
   private getOrSynthesizeOutExit(): Exit | undefined {

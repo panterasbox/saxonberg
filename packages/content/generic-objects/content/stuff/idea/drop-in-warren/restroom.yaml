@@ -1,0 +1,18 @@
+# The drop-in restroom (sanitation N9, D13; the owner's ruling,
+# bathroom-slate § *The drop-in room*) — the warren every restroom door with
+# no room behind it mints its room through: one generic restroom per door,
+# a copy of `place/drop-in-restroom` named by the door (`<place>/<direction>`)
+# and standing where the door does (`zoneNaming: key`, on its parcel), with
+# `out` the only way back. One at a time; it keeps nothing — the last one out
+# leaves it, and the next one in finds it clean.
+#
+# ⭐ The first archetype of a pattern that repeats: a changing room or a
+# supply closet is a zone row, a room row, a way-out kind and a row like
+# this one — each its own decision.
+class: /generic-objects/idea/DropInWarren
+data:
+  zoneNaming: key
+  joins: parcel
+  extent: /stuff/place/drop-in-restroom
+  room: /stuff/place/drop-in-restroom/room
+  wayOut: /stuff/idea/exits/restroom-out

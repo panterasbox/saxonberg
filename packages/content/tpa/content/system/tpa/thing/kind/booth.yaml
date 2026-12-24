@@ -6,8 +6,10 @@
 #
 # One at a time, and an arrival who stays is chimed at and then shown out
 # (`arrivalWaitS`, `showOutWaitS` — game seconds, G2): the booth's house
-# rule, and `TpaBooth`'s code. Its folding door is its seal, shut: ribbed
-# glass that hides who is inside.
+# rule, and `TpaBooth`'s code, on the kernel's one-person enclosure
+# (`/platform/thing/Booth`, sanitation D12 — a stall is the same, latched).
+# Its folding door is its seal, shut: ribbed glass that hides who is
+# inside. It does not lock.
 abstract: true
 class: /system/tpa/thing/TpaBooth
 data:

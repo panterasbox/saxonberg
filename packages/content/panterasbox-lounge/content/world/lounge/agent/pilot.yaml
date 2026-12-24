@@ -16,5 +16,8 @@ data:
   sex: male
   primaryKeyword: cat
   keywords: [cat, animal]
+  # ⭐ Housetrained (sanitation): his business happens off stage until the
+  # pets build gives him walks and a litter box.
+  housetrained: true
   longDescription: >-
     Sleek and long-bodied, with a tail ringed in faintly glowing bands.

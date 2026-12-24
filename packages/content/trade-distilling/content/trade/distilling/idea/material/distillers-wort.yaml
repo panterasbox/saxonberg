@@ -9,4 +9,5 @@ data:
   density: 1042
   nutrientAmounts:
     sugar: 95
+    water: 900000
   tags: ["liquid", "distillers-wort"]

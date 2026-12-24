@@ -1,0 +1,16 @@
+# A paper holder (sanitation D25, W8) — a little open bracket by a toilet
+# that a roll of toilet paper sits in (`put roll in holder`). A body that
+# needs paper finds it here, one reach from the seat; the roll runs down a
+# few sheets a visit and somebody restocks it.
+#
+# ⭐ A small CONTAINER (`Vessel`), not a `Fitting`: the roll is IN it. Born
+# with a roll, so a stall or a restroom that places a holder is stocked.
+extends: /stuff/thing/kind/fitted-holder
+data:
+  shortDescription: paper holder
+  keywords: [holder, "paper holder", "roll holder", bracket]
+  longDescription: |
+    A turned wooden spindle in a brass bracket screwed to the wall, at the height of a seated hand.
+  mass: 0.4
+  props:
+    - /stuff/thing/items/toilet-paper

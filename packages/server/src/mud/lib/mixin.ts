@@ -464,6 +464,8 @@ export const Mixins = {
   Mind: 'MindMixin',
   Senses: 'SensesMixin',
   Sleep: 'SleepMixin',
+  // A kind whose bodies produce waste (sanitation N2) — a marker.
+  Waste: 'WasteMixin',
   Tractability: 'TractabilityMixin',
   Habitat: 'HabitatMixin',
   Physiology: 'PhysiologyMixin',
@@ -669,6 +671,9 @@ export const Mixins = {
   Status: 'StatusMixin',
   Identifiable: 'IdentifiableMixin',
   Metabolic: 'MetabolicMixin',
+  // ⭐ What a digesting body puts out (sanitation N1): the bladder and the
+  // bowel, filled on metabolism's slice; the urge in words.
+  Elimination: 'EliminationMixin',
   // ⭐ The act of eating (`eat`), carved off digestion at controllers-are-io.
   Eating: 'EatingMixin',
   NutritionLabel: 'NutritionLabelMixin',
@@ -872,6 +877,12 @@ export const Mixins = {
   WaterPowered: 'WaterPoweredMixin',
   // ⭐ A source a grid carries, at a posted rate (power-utility D1).
   PowerSource: 'PowerSourceMixin',
+  // ⭐ Where a premises' waste goes — a sewer, a reclaimer, a midden
+  // (sanitation N3, a protocol).
+  WasteSink: 'WasteSinkMixin',
+  // ⭐ Draws on its premises' water supply — a tap, a toilet's cistern
+  // (sanitation N5).
+  Supplied: 'SuppliedMixin',
   // ⭐ Keeps premises' meters for one utility kind — what the platform's
   // `power` verb asks (power-utility S17, D15).
   MeterKeeper: 'MeterKeeperMixin',

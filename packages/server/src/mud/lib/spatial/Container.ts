@@ -315,8 +315,11 @@ export interface Container {
    * alone. Returns what left.
    */
   reconcilePressing(only?: Stuff): Stuff[];
-  /** Optional pre-remove veto. */
-  canRemoveContainable?(thing: Stuff & Containable): VetoResult;
+  /**
+   * Optional pre-remove veto. `to` is where it is going (`null`: nowhere) —
+   * a custodian asks who is taking it (sanitation W8, `HeldGoods`).
+   */
+  canRemoveContainable?(thing: Stuff & Containable, to?: Stuff | null): VetoResult;
   /** Fired after the Containable has been added; `from` is where it was. */
   onContainableAdded?(thing: Stuff & Containable, from?: Stuff | null): void;
   /** Fired after the Containable has been removed; `to` is where it went. */

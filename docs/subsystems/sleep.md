@@ -476,6 +476,12 @@ coupled consumer, so a bed beats rough ground for it as for breath, asleep it re
 mind at half rate and wakes with *You wake, but the sleep did you less good than it should have.*; the `sleep` stock
 itself is untouched.
 
+## A need wakes you (sanitation, 2026-12)
+
+`WakeCause` gains `'need'`: a bladder or bowel that reaches *now* wakes a sleeper — *You wake. You need to go now.*
+The fill halves asleep, and the limit's dwell holds still inside a night, so a logout is never an accident; the first
+beat after a night's logout retells the urge, at no more than *could*. See [sanitation.md](./sanitation.md).
+
 ## Deferred and open
 
 **Deferred — each with its destination:**

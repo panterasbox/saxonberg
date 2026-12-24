@@ -126,6 +126,28 @@ describe("an edit goes live through the kind's service (defect 1)", () => {
   }
 });
 
+describe('a house rule goes live (sanitation R1, risk 2)', () => {
+  const RULES = {
+    title: 'House Rules of the Test',
+    instrument: 'prohibition',
+    status: 'draft',
+    version: 'v0',
+    enactment: { process: 'proprietary', body: 'ann' },
+    articles: [{ id: '1', provisions: [{ id: '1.1', text: 'Keep it tidy.', enforcement: 'norm', norm: { upkeep: 'clean' } }] }],
+  };
+
+  it("⭐ a law saved outside the Compact's root is forgotten by the one reader of law, so its norms are read again", async () => {
+    const { default: LawCatalogue } = await import('../../catalogue/LawCatalogue');
+    const laws = StuffApi.singletonSync('/platform/idea/catalogue/LawCatalogue', () => new LawCatalogue());
+    const forget = vi.spyOn(laws, 'forget');
+    await runAs(() => DocumentApi.save('/test/x/law/house-rules', 'law', RULES));
+    expect(forget).toHaveBeenCalledWith(['/test/x/law/house-rules']);
+    forget.mockClear();
+    await runAs(() => DocumentApi.delete('/test/x/law/house-rules'));
+    expect(forget).toHaveBeenCalledWith(['/test/x/law/house-rules']);
+  });
+});
+
 describe('filed records, ledgers and secret kinds (A2)', () => {
   it('a plain save over a filed kind refuses, naming its transport', async () => {
     const r = await refusalOf(runAs(() => DocumentApi.save('/trade/ranching/herds/h1', 'herd', { name: 'Bess' })));

@@ -1,0 +1,6 @@
+# The way out of a drop-in restroom (sanitation D13) — `out`, the only way
+# back, to the place whose door it is behind. Its warren installs it; the
+# place outside reads who comes back out of the door, and nothing else.
+class: /platform/idea/Exit
+data:
+  messageIn: "{{ mover }} comes out of the restroom."

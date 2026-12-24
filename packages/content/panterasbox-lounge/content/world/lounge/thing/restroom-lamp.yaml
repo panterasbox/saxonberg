@@ -1,0 +1,5 @@
+# The restroom's light (sanitation D23) — the plain wall light, burning
+# always, in the lounge's brass.
+extends: /stuff/thing/fixture/wall-light
+data:
+  longDescription: A brass sconce over the long mirror, its frosted shade throwing a warm, even light down the length of the room.

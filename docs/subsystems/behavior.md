@@ -847,6 +847,19 @@ dangling brain path is caught at author time, not silently at spawn. A house's
   here). The Wave 1 requirements + plan were retired into this doc at the
   pre-merge sweep.
 
+## `tidies` and the restroom errand (sanitation, 2026-12)
+
+- **`tidies`** (`lib/behavior/tidies.ts`) — a keeper's round over the places its seat keeps: it walks the configured
+  ways, dwells where nothing is due, and in each room does what is due through the objects' own methods, saying the
+  row's line — wash what is past the norm, refill an empty holder or dish from the store, collect the house's
+  glasses, carry anything else loose to the lost-and-found box, note a broken toilet once. It stands down while
+  another holder of its seat is on shift, picks up only what its hands hold, and skips a refused step. Stew's.
+- **`fends` gains `relief`** — wanted at *need*, pressing at *now*; `answerFor('relief')` reads the premises' amenity
+  answer (the title claim's, through `relieve`'s refusal facts); the errand steps away, goes, washes by its work's norm (`staffWash`), and comes back (*steps away.* /
+  *comes back.*); the way back presses, and the errand ends when it is done.
+
+See [sanitation.md](./sanitation.md).
+
 ## History
 
 Wave 1 — the `Behaved` mixin, the seven canned brains, the path-resolved

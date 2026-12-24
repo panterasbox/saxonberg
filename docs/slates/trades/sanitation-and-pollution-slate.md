@@ -1,6 +1,9 @@
 # Sanitation & pollution slate — what bodies and fires leave behind, and who pays for it
 
-> **Status: UNBUILT** — designed at high level 2026-10-20 with the owner, out of the gap
+> **Maturity:** §§ 1–1c designed (the build's seed, 2026-12-21) · §§ 2–6 sketched
+
+> **Status: PARTIAL** — §§ 1–1c SHIPPED in the sanitation build (!918, 2026-12-23): the body's output for every body, `relieve`, the water closet and its sinks (sewer, reclaimer, midden), the commons and its tropes → [sanitation.md](../../subsystems/sanitation.md). Left: §§ 2–6 below (privy and cesspit, night soil, air pollution, the externality economics).
+> *(was: UNBUILT —* designed at high level 2026-10-20 with the owner, out of the gap
 > walk (*"connected to our plumbing stuff and also stewardship stuff"*). A **gathering
 > slate**: much is designed elsewhere, mapped in § 0, and this slate owns what nobody
 > does. ⚠ **No excretion model exists** — metabolism has no output — so the sanitation
@@ -214,6 +217,28 @@ accumulates; *an outfall above an intake* is a fact about terrain nobody wrote).
   models hand deposits; E. coli rides them); washing it off is the lesson, and it matters most for anyone serving food —
   Dave's staff washing up is food safety, not flavor;
 - **it soils over time** like any floor and fixture; Steward 6's tidying round covers it (lounge-slate § *Cleanup*).
+
+## Reuse ledger for the plan (2026-12-21 — bodies and sanitation requirements)
+
+Every concept the build needs, and what already does it. Each row is one the plan must account for.
+
+| the build needs | already does it | reuse or generalize |
+|---|---|---|
+| waste from intake | `MetabolicMixin`'s digestion buffer + hydration (`lib/metabolism/Metabolic.ts`) | **extend**: an output side on the same buffer; no second body clock |
+| the urge, felt in words | `FeltLadder` + the `BODY` shelf row (`lib/exertion/Exerting.ts` `bodyState`/`noteBodyState`, sleepiness's ladder) | **reuse**: a fourth band set on the same ladder |
+| the urge waking a sleeper | sleep's wake rule for needs (`sleep.md`) | reuse |
+| a logout accrues a night at most; the pause freezes | absent-body's three ways, sleep's logout-as-a-night | reuse |
+| a species' habit | the species row's sleep habit (`race.md`) | **generalize** the same declaration |
+| waste as floor dirt / hand dirt | `CleanlinessApi` `soil(kind, …)` + dirt-kind rows (`manure` carries E. coli, odor) | reuse: two new dirt rows, no new mechanism |
+| waste as liquid in a vessel | bulk materials + `Vessel` | reuse: two bulk material rows |
+| the stall | `TpaBooth` (`Singleton(Fixture(Sealable(ExitableVessel)))`, tpa pack) | ⚠ **generalize**: a stall is the same enclosure with no console; it cannot live in the tpa pack. The plan decides whether the enclosure moves to the commons |
+| the flush and the drain | `Conduit` disposal side (`watershed.md`), `PlumbedMixin` (`water-supply.md`) | **extend**: a building drain is a service run reversed |
+| the reclaimer | `ManaPowered` (arcana `lib/`), the lounge cellar's mana converter | reuse |
+| an NPC's restroom task | sleep's NPC night task (`behavior.md` `TaskKind`) | reuse |
+| an animal fouling where it stands | the byre's fouling by head × days (`cleanliness.md`) | **generalize** from byre to any animal body |
+| washing hands, garments | `wash` (bare = hands), `WashController` | reuse, unchanged |
+| empty a pot | `pour` | reuse, unchanged |
+| soiling another is harm | `accountability_events` | reuse |
 
 ## 2. ⭐⭐ Air pollution **[DECIDED]**
 

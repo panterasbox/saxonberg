@@ -23,7 +23,9 @@ data:
   # cascade with a rescuable window at the end of it: nothing new
   # kills anyone.
   signature:
-    - { kind: reserve, reserve: hydration, pctPerHour: -4 }
+    # ⭐ …by the bowel (sanitation D8): the water leaves as diarrhea, and its
+    # waste carries the organism onto whatever it touches.
+    - { kind: reserve, reserve: hydration, pctPerHour: -4, via: bowel }
   progression:
     law: logistic
   observableSigns: [nauseous, pallid, sweating]

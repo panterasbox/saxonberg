@@ -832,6 +832,28 @@ each a deliberate standalone sweep rather than piecemeal edits:
 `DormRoom`, `ColdRoom` and the holding rows (`/stuff/place/room/*`) are
 rooms by rule 1 and keep the word.
 
+## What a place answers for a body (sanitation, 2026-12; review R1, 2026-12-23)
+
+⭐ **A place carries neither its norms nor its amenities** (the owner in review, !918: *"Norm on every Zone feels off.
+and a lot of the stuff on Location and not Locale? … the amenities thing is also specific to like certain places
+only"*). Both are named FROM above, by path:
+
+- **Where you go** is the premises' word on its title claim — `amenities:` premises-wide, `amenitiesAt:` per place
+  (a `{ via: <its exits: entry> }` door, `none`, an elsewhere) — read by `ParcelApi.amenityOf(premises, need,
+  place)`; the place resolves only the way it names. See [sanitation.md § The amenity
+  answer](./sanitation.md#the-amenity-answer--the-premises-word) and [parcel.md](./parcel.md).
+- **What a place expects** is a clause of its holder's house rules (`norm:`, `LawCatalogue.normAt`), read through
+  `new Commons(place)` (`lib/cleanliness/Commons.ts`), a value nobody composes.
+- **`premisesPath()`** — the premises whose title claim cites a toilet's drain and supply, and its amenities.
+- **No arrival or departure hooks.** `Location.onEntered`/`onExited` are gone (R1c): the crossing (`crossExit` in
+  `lib/spatial/Mobile.ts`) asks the arrival floor whether it remembers somebody (`noteFoundBy`) and a leaver with its
+  own dirt on its hands to `noteLeftUnwashed` the place it left. A crossing between two clean places reads no
+  contents and no law.
+- The lounge's rooms extend the abstract `place/kind/pocket-room`, which cites the pocket's biome (299 K) — the
+  lounge is a pocket dimension, and with no biome an enclosed room read the December climate at its site.
+
+See [sanitation.md](./sanitation.md).
+
 ## Pitfalls
 
 Antipatterns that matter inside this subsystem only (moved from [antipatterns.md](../antipatterns.md), which indexes them with every other entry).

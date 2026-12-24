@@ -519,7 +519,7 @@ type SpillLeg = { tau: number; area: number; colour: Colour };
 function lightLegs(loc: Stuff & Container): Array<Leg<Stuff & Container>> {
   const out: Array<Leg<Stuff & Container>> = [];
   if (!MixinApi.isExitable(loc)) return out;
-  const ways = loc.getObviousNeighbours({ through: 'all' });
+  const ways = loc.getObviousNeighbours({ through: 'all', channel: 'light' });
 
   // (d) Through a boundary. ⭐ Collected, not merged: legs (d) and (e) are
   // both light from ANOTHER scope, so they share one cap — see

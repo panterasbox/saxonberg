@@ -27,3 +27,5 @@ requires:
     - { extent: /stuff/thing/surface, holder: { organization: /compact/executive/organization/trade } }
     - { extent: /stuff/idea/exits, holder: { organization: /compact/executive/organization/trade } }
     - { extent: /stuff/place/room, holder: { organization: /compact/executive/organization/trade } }
+    - { extent: /stuff/place/drop-in-restroom, holder: { organization: /compact/executive/organization/trade } }
+    - { extent: /stuff/idea/drop-in-warren, holder: { organization: /compact/executive/organization/trade } }

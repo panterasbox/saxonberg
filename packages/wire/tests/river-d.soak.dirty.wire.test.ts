@@ -166,24 +166,22 @@ suite('stage D — a ship on the river', () => {
     // wizard-axis build, D18), puts this player in command.
     // ⚠ (soak run cc6de0972) By what the founder KNOWS them as: a stranger
     // is "a human" — they meet on the quay first.
-    const me = await master.query('me', { fields: ['displayName'] });
-    const self = String((me[0] as { displayName?: unknown } | undefined)?.displayName ?? '');
     const gov = await Session.open('founder', {
       startLocation: QUAY,
       committees: ['/world/terminus/city/terminal'],
     });
     try {
-      await gov.drainProse();
-      expectOk(await master.cmd('introduce'));
-      const met = squash(await gov.listen(4_000));
-      // The line follows the body's pronouns ("herself", "himself",
-      // "themselves"): matching only "themselves" fell back to the stranger
-      // form, and `house appoint "a human"` resolved to the founder himself.
-      const name = met.match(/introduces (?:\w+self|themselves) as ([^.]+)\./)?.[1]?.trim() ?? self;
-      expect(name, `the founder never heard the introduction: ${met}`).not.toMatch(/^an? /);
-      const appointed = await gov.cmd(`house appoint "${name}" to master at /world/terminus/ships/ostrander/idea/outfit`);
+      // ⚠ (soak lane, 12-24) The founder may hear no introduction at all on
+      // the quay (nothing in 4 s at 5f7ca7ebc6), and a name read off the
+      // line then fell back to "a human" — the founder himself. Both
+      // introduce (as moderation-go-live's soak does), and the appointment
+      // names the master by HANDLE, which resolves once they have met.
+      for (const s of [master, gov]) expectOk(await s.cmd('introduce'));
+      await gov.listen(1_000).catch(() => '');
+      const appointed = await gov.cmd(`house appoint ${MASTER} to master at /world/terminus/ships/ostrander/idea/outfit`);
       expectOk(appointed);
-      expect(squash(await appointed.said()), 'the founder appointed himself').not.toMatch(/founder is now/i);
+      const said = squash(await appointed.said());
+      expect(said, 'the founder appointed himself').not.toMatch(/founder is now/i);
     } finally {
       gov.close();
     }

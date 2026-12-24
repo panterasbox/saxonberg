@@ -1,0 +1,8 @@
+# `relieve in <vessel>` for the bowel into a vessel smaller than a pot
+# (sanitation D6): a cup takes the bladder only. The vessel's bare noun and
+# its article.
+facts:
+  vessel: text
+  article: text
+says: "{{ article | cap }} {{ vessel }} won't do for that."
+topic: act.deed

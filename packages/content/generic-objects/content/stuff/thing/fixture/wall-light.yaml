@@ -1,0 +1,9 @@
+# A plain wall light that burns nothing, standing ON (sanitation D13): the
+# light of a small room nobody is staffed to — the drop-in restroom, a public
+# convenience — seen in its own light, by day or night, with no lamp to fill.
+extends: /stuff/thing/fixture/sconce-lamp
+data:
+  shortDescription: light
+  keywords: [light, lamp, shade]
+  longDescription: A plain frosted shade on the wall above the mirror, throwing an even light over the whole small room.
+  on: true

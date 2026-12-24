@@ -108,7 +108,8 @@ export function WashableMixin<TBase extends MixinConstructor>(Base: TBase) {
         facts: { kind: 'things', items },
         onComplete: () => {
           const washed = items.filter((t) => !t.isDestroyed());
-          const coWashed = { ...spec, coWashed: washed };
+          // ⭐ Washed BY the actor (sanitation D17): somebody else's dirt it takes is a `tidy`.
+          const coWashed = { ...spec, coWashed: washed, by: req.actor };
           const results: { item: Stuff; outcome: WashOutcome }[] = [];
           for (const item of washed) {
             if (!MixinApi.isSoilable(item)) continue;

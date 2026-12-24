@@ -22,5 +22,8 @@ data:
   waterActivity: 0.96
   nutrients: [carb]
   nutrientAmounts:
-    carb: 9000
+    water: 420000
+    carb: 440000
+    protein: 70000
+    fat: 12000
   tags: [liquid, food, grain, steeped-barley]

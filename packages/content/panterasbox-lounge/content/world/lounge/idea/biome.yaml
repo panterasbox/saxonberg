@@ -1,0 +1,21 @@
+# The lounge's air — the pocket the lounge and Dave's Bar stand in
+# (sanitation W10b). The lounge is in no weather: it is a pocket dimension
+# (daves-bar-slate § Steward 6; § The cellar — "a pocket dimension has no
+# ground to keep it cool"), so the realm's winter does not reach it. With no
+# biome of their own its rooms fell through to the CLIMATE at their site,
+# and stood in December's air — the bar 278 K, the restroom 273 K, every
+# body in them shivering (the sanitation drive, W10a).
+#
+# ⭐ This says what the OUTSIDE air is — the pocket's, mild the year round,
+# as `underground/upper-workings` says a mine's is (biome.md § The line a
+# biome may not cross) — never how well a room holds heat: each room still
+# drifts toward this air by its own construction, and the bodies and lamps
+# in it warm it from there. Not under `indoor/` (lint:envelope (d)).
+# 299 K (26 °C) is the air a person in the starting clothes (about half a
+# clo) stands or sits in without shivering: at 295 K, the universe row's
+# own number, every fresh body in the bar and the restroom still shivered
+# 22–27 W (the W10b probe). A coat in here is warm, as a coat indoors is.
+extends: /stuff/idea/biome/universe
+data:
+  name: lounge-pocket
+  _defaultTemperature: { value: 299, unit: K }

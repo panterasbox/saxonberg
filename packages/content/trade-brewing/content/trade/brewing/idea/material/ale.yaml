@@ -25,3 +25,4 @@ data:
     # Residual sugar (g/L) — what cask conditioning referments into
     # the sparkle (P9).
     sugar: 8
+    water: 920000

@@ -1,0 +1,6 @@
+# `go restroom` while somebody is in the drop-in restroom behind that door
+# (sanitation, the transcript): it holds one. The room row names this row
+# (`DropInRoom.occupiedReason`).
+facts: {}
+says: "The restroom is occupied."
+topic: act.deed

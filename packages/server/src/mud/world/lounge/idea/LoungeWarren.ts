@@ -51,6 +51,12 @@ export default class LoungeWarren extends SingletonMixin(RoomWarren) {
    *  was a `FolderZone`, which cannot hold a cell. */
   static readonly ZONE_PATH = '/world/lounge';
 
+  /** The restroom — the singleton kept room one flight below the host (sanitation D23). */
+  static readonly RESTROOM_PATH = '/world/lounge/place/restroom';
+  /** Direction host→restroom, and back. */
+  static readonly RESTROOM_DIRECTION = 'down';
+  static readonly RESTROOM_OPPOSITE = 'up';
+
   /** Direction host→Dave's (cardinal; auto-inverse 'south'). */
   static readonly BAR_DIRECTION = 'north';
   static readonly BAR_OPPOSITE = 'south';
@@ -63,7 +69,7 @@ export default class LoungeWarren extends SingletonMixin(RoomWarren) {
 
   // Star-hub direction pool for satellites. The lounge expands
   // horizontally, never north (that's Dave's Bar) and never vertically
-  // (no upstairs/downstairs unless the lounge ever gets huge). With small
+  // (down is the restroom's stairs). With small
   // live counts this is ample; a crowded star would exhaust it —
   // acceptable for v1 (the strategy is swappable). TS `private` per the
   // proxy-receiver rule.
@@ -246,10 +252,10 @@ export default class LoungeWarren extends SingletonMixin(RoomWarren) {
   }
 
   /**
-   * Wire the one host-only fixture: a north exit to Dave's Bar. The host
-   * is a non-singleton clone (a shared template path), so the back-exit
-   * (bar→host) holds a live ref. Satellites reach Dave's by walking to
-   * the host.
+   * Wire the host-only fixtures: a north exit to Dave's Bar and the stairs
+   * down to the restroom. The host is a non-singleton clone (a shared
+   * template path), so each back-exit holds a live ref. Satellites reach
+   * both by walking to the host.
    */
   protected async wireHostFixtures(host: MemberStuff): Promise<void> {
     const hostEx = this.requireExitable(host);
@@ -283,6 +289,15 @@ export default class LoungeWarren extends SingletonMixin(RoomWarren) {
         barCell[2] + back[2],
       ]);
     }
+    // ⭐ The stairs down to the restroom (sanitation D23): wired onto the
+    // host the way the bar's doorway is, a live ref back up (the host is a
+    // non-singleton clone), so the restroom always leads up to whichever
+    // room is the host now.
+    const restroom = await StuffApi.singleton<ExitableContainer>(LoungeWarren.RESTROOM_PATH);
+    await hostEx.addBidirectionalExit(restroom, LoungeWarren.RESTROOM_DIRECTION, {
+      opposite: LoungeWarren.RESTROOM_OPPOSITE,
+      keepLiveDestination: true,
+    });
     // The lounge's TPA terminal seats ITSELF into the host: it declares
     // `seatIn: <this warren>` and registers with the base Warren on
     // `onCreate`, which re-seats it on host migration. See FixtureMixin
@@ -291,20 +306,22 @@ export default class LoungeWarren extends SingletonMixin(RoomWarren) {
   }
 
   /**
-   * Remove the host-only fixture's neighbor-side half (Dave's `south`)
-   * left dangling when the old host was destroyed, so `wireHostFixtures`
-   * can re-install it onto the new host cleanly. Idempotent — no-op when
-   * Dave's isn't loaded or the exit is gone.
+   * Remove the host-only fixtures' neighbor-side halves (Dave's `south`,
+   * the restroom's `up`) left dangling when the old host was destroyed, so
+   * `wireHostFixtures` can re-install them onto the new host cleanly.
+   * Idempotent — a no-op for a neighbor not loaded or an exit gone.
    */
   protected async unwireHostFixtures(): Promise<void> {
-    const bar = StuffApi.findByTemplatePath<ExitableContainer>(
-      LoungeWarren.BAR_PATH,
-    );
-    if (!bar) return;
-    const exit = bar.getExit(LoungeWarren.BAR_OPPOSITE);
-    if (!exit) return;
-    bar.removeExit(LoungeWarren.BAR_OPPOSITE);
-    StuffApi.destruct(exit as unknown as Stuff);
+    for (const [path, dir] of [
+      [LoungeWarren.BAR_PATH, LoungeWarren.BAR_OPPOSITE],
+      [LoungeWarren.RESTROOM_PATH, LoungeWarren.RESTROOM_OPPOSITE],
+    ] as const) {
+      const room = StuffApi.findByTemplatePath<ExitableContainer>(path);
+      const exit = room?.getExit(dir);
+      if (!room || !exit) continue;
+      room.removeExit(dir);
+      StuffApi.destruct(exit as unknown as Stuff);
+    }
   }
 
   // ─────────────────────────── cues ───────────────────────────────

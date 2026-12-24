@@ -1,0 +1,20 @@
+key: leaving-it-for-the-next-person
+title: Leaving It for the Next Person
+reference: ours
+# A shared place left worse than it expects, avoidably, and the next person
+# in found it. Read against the place's own norm (the producer raises the
+# beat only past it), so the same unflushed bowl is this in the lounge and
+# nothing in a dive bar.
+cast:
+  leaver: { is: person }
+  next: { is: person }
+plot:
+  - beat: soil
+    roles: { soiler: leaver, affected: next }
+    where: { what: place }
+writes:
+  - { to: leaver, trait: diligence, valence: -1 }
+  - { to: leaver, trait: compassion, valence: -1 }
+  - { to: next, regard: -5, of: leaver }
+telling:
+  text: "{{ leaver }} left {{ place }} worse than they found it, and {{ next }} went in after them."

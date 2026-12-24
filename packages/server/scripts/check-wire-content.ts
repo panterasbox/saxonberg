@@ -167,7 +167,18 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // and have no copy in the scaffold.
 // → 141 (culture-language blocking drive, 2026-12-23; test-only): the same subject —
 // the bar's roster, Tolla's tree, the tally board — and the step-12 restart.
-export const WIRE_CONTENT_CEILING = 141;
+// → 140 (sanitation W10, 2026-12-22; test-only): `sanitation.dirty` drives the
+// lounge's restroom, the Terminus café's drop-in, the public convenience, the
+// Sump and a newbie-wilds cottage — the restrooms the build shipped ARE its
+// subject (requirements § The drive, 49 steps), and the scaffold has none.
+// → 141 (sanitation W10c, 2026-12-22; test-only, the paths soak's precedent):
+// `sanitation.soak.dirty` runs the requirements' span steps over the lounge
+// restroom and Stew, the bar's par and Market Street's restaurant supply, and
+// the Wharfside outfall — the soak's subjects, none of which the scaffold has.
+// → 143 (master merge, sanitation !918, 2026-12-24; test-only): both sides' two drives
+// rose from the same 139, so the union counts all four — culture-language.dirty,
+// culture-language.soak, sanitation.dirty, sanitation.soak.dirty — measured; no other file.
+export const WIRE_CONTENT_CEILING = 143;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

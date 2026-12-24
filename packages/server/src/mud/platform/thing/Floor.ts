@@ -47,6 +47,7 @@ import { PosturedMixin } from '../../lib/slot/Postured';
 import { BulkableMixin } from '../../lib/bulk/Bulkable';
 import { FloorMixin } from '../../lib/ground/Floor';
 import { SoilableMixin } from '../../lib/cleanliness/Soilable';
+import type { CarriedLoads } from '../../lib/cleanliness/CarriedLoads';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type Material from '../../lib/material/Material';
 import { StuffApi } from '../../api/stuff';
@@ -84,9 +85,13 @@ export default class Floor extends FloorBase {
     amount: number,
     by: Stuff | null = null,
     site?: string,
+    carrying: CarriedLoads | null = null,
+    accident: boolean = false,
   ): void {
     if (!this.takesSoil()) return;
-    super.soil(kind, amount, by, site);
+    // ⭐ The accident mark rides through (sanitation W10): it was dropped
+    // here, so a floor soiled at the limit read as anybody's mess.
+    super.soil(kind, amount, by, site, carrying, accident);
   }
 
   /**

@@ -1,0 +1,8 @@
+# `relieve` at a toilet that flushed (sanitation D7, D9): the flush is part
+# of the act; the urine line is the body's own water read, said to you
+# alone, only when the bladder went; no paper, and it says so.
+facts:
+  urine: text?
+  nopaper: text?
+says: "You use the toilet, and flush.{% if urine %} Your urine is {{ urine }}.{% endif %}{% if nopaper %} There's no paper.{% endif %}\nThat's better."
+topic: act.deed

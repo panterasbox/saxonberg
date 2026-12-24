@@ -23,6 +23,7 @@ data:
   waterActivity: 0.99
   nutrients: [protein, fat]
   nutrientAmounts:
-    protein: 20000
-    fat: 8000
+    water: 720000
+    protein: 200000
+    fat: 70000
   tags: [food, meat, fish, raw]

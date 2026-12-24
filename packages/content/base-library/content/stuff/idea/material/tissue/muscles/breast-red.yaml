@@ -12,6 +12,7 @@ data:
   work: 0.7
   waterActivity: 0.99
   nutrientAmounts:
-    protein: 26000
+    water: 740000
+    protein: 200000
   composition:
     - { materialPath: /stuff/idea/material/organic/animal-fat, fraction: 0.08 }

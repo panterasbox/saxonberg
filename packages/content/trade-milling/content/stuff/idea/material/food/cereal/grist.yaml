@@ -33,5 +33,5 @@ data:
   waterActivity: 0.45
   spoilActivationEnergy: 45000
   nutrients: ["carb", "sugar"]
-  nutrientAmounts: { carb: 14000, sugar: 80 }
+  nutrientAmounts: { water: 40000, carb: 730000, protein: 100000, fat: 20000, sugar: 80 }
   tags: ["food", "grist", "brewing", "feed"]

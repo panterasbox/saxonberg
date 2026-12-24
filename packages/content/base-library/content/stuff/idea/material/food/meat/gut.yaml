@@ -23,5 +23,7 @@ data:
   waterActivity: 0.99
   nutrients: [protein, water]
   nutrientAmounts:
-    protein: 18000
+    water: 790000
+    protein: 180000
+    fat: 20000
   tags: [food, meat, offal, organic, edible, raw, once-living]

@@ -38,6 +38,13 @@ export function loungeDocs(extra: Doc[] = []): Doc[] {
       class: '/world/lounge/place/Bar',
       data: { shortDescription: "Dave's Bar" },
     },
+    // The restroom the host's stairs lead down to (sanitation D23) — a plain
+    // hall here; the pack's row is a kept room.
+    {
+      path: LoungeWarren.RESTROOM_PATH,
+      class: '/platform/place/Hall',
+      data: { shortDescription: 'restroom' },
+    },
     // ⭐ The default floor. Since the ground build every Location mints one
     // at `onCreate`, so every fixture world that clones a room needs
     // this row — without it `ensureFloor` warns and continues (deliberate:

@@ -135,7 +135,17 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // counted apart; the union, with the TPA's `kind/terminal` retired for
   // !861's `kind/city-gate` and Market Street's lamps now `lighting:`).
   // 843 (culture-language W5: −4, `markForm`/`markScript` are the writing's own — the four embossed rows).
-  thing: 843,
+  // 848 (sanitation W5, D71, +1): the plain wall light a drop-in restroom
+  // and the public convenience hang states `on: true` — a light that burns
+  // nothing, standing on (the ColdLight class starts off). Caller audit: the
+  // 13 other rows stating the line are lights in four packs (the lounge, the
+  // testbed, the bathhouse, branded gear); the fold — a kind they all extend —
+  // is the next content pass's, not this wave's.
+  // 846 (sanitation W8, −2): `fixedInPlace: true` is the Locker class's own
+  // (three locker rows dropped the line) and a fitted holder's kind's.
+  // 842 (master merge, sanitation !918, 2026-12-24): base 847, culture-language
+  // W5 −4, sanitation W5 +1, sanitation W8 −2 → 842, measured.
+  thing: 842,
   // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
   // list became a default (W1, −149 with the thing branch's); the material
   // and species classes took their true rows; kinds took the families
@@ -213,7 +223,15 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // longer pastes the quadruped plan or the nocturnal band.
   // 1740 (culture-language W2): −4, measured; the species rows lost their
   // `nameBanks:` lines (names follow culture, not species).
-  idea: 1740,
+  // 1746 (sanitation W5, D71, +2): the drop-in warren row states
+  // `zoneNaming: key` and `joins: parcel`, the two lines `lint:locations`
+  // requires every minting warren to state AS WRITTEN (rule 2). Caller
+  // audit: the four other rows stating both are residential programmes
+  // (Seznick House, the farmstead, the dorm, the Hinkley house) — no kind is
+  // shared with a drop-in, and none should be.
+  // 1742 (master merge, sanitation !918, 2026-12-24): base 1744,
+  // culture-language W2 −4, sanitation W5 +2 → 1742, measured.
+  idea: 1742,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,

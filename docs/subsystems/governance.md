@@ -518,6 +518,18 @@ worth stating because each was a deliberate choice:
 ⚠ It is asked at most once per dispatch, and only when a query is
 actually refused — an ordinary command pays nothing for the lookup.
 
+## House rules — the holder's law, read by code (sanitation review R1, 2026-12-23)
+
+A holder's house rules (house-rules-act: a `law` document at `<extent>/law/`,
+`process: proprietary`) are public law that no office enforces — a provision
+whose `enforcement: norm` is an expectation, never a refusal or a crime. The
+sanitation review made one such provision READ: a typed `norm:` clause (what
+a place is to be left in, whether staff wash), which the commons beats and a
+keeper's shift are judged against. It is the holder's to write and change,
+within its extent only. See [app-settings.md § House
+rules](./app-settings.md#house-rules-are-read-too--the-norm-clause-sanitation-review-r1-2026-12-23)
+and [sanitation.md](./sanitation.md).
+
 ## Deferred
 
 - The **filling workflow** for the executive (investiture-by-bill,

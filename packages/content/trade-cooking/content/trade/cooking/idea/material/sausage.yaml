@@ -17,6 +17,7 @@ data:
   waterActivity: 0.96
   nutrients: [protein, fat, water]
   nutrientAmounts:
-    protein: 22000
-    fat: 25000
+    water: 500000
+    protein: 220000
+    fat: 250000
   tags: [food, meat, sausage, organic, edible, raw, once-living]

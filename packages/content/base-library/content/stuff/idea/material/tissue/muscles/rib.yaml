@@ -12,7 +12,8 @@ data:
   work: 0.35
   waterActivity: 0.99
   nutrientAmounts:
-    protein: 26000
+    water: 740000
+    protein: 200000
   # ⭐ Intramuscular fat as `composition`, not a field — the existing
   # readers (`NutritionLabel`, `BlendLabel`) then derive a belly's fat
   # against a loin's for free.

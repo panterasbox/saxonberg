@@ -93,7 +93,7 @@ describe("Dave's Bar — Business seed integrity", () => {
     expect(doc.data.operatingLocations).toContain(BAR);
   });
 
-  it('rosters the five bartenders and Dave (Tolla and Bev hold the clipboard; Dave holds the unpaid owner seat)', () => {
+  it('rosters the five bartenders, Dave and Stew (Tolla and Bev hold the clipboard; Dave holds the unpaid owner seat; Stew keeps the restroom)', () => {
     const doc = loadSeed();
     const assignees = [...new Set(doc.data.rosterSlots.map((s) => s.assignee))].sort();
     expect(assignees).toEqual([
@@ -101,6 +101,7 @@ describe("Dave's Bar — Business seed integrity", () => {
       '/world/lounge/agent/bev',
       '/world/lounge/agent/dave',
       '/world/lounge/agent/jory',
+      '/world/lounge/agent/stew',
       '/world/lounge/agent/tolla',
       '/world/lounge/agent/wren',
     ]);

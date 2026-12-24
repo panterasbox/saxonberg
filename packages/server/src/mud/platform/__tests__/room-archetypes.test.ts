@@ -98,7 +98,18 @@ describe("the four archetypes are template rows over ONE class (D6)", () => {
       // them, and a tap can read one as its supply (water-supply D8).
       "/platform/thing/WaterStore",
       "/platform/thing/Fitting", // the counter
-      "/platform/thing/Thing", // the toilet — prose, no capability
+      // ⭐⭐ Two fixtures that DID need a class (sanitation N4, N6), made
+      // explicitly. The TOILET was prose by decision; the sanitation build
+      // decided otherwise (every body produces waste, and where it goes is
+      // the lesson): a bowl on a drain, flushed from its premises' supply
+      // into the sink its premises cites. The BASIN gets dirty — a
+      // `WaterFixture` with a surface of its own.
+      "/platform/thing/Toilet",
+      "/platform/thing/Basin",
+      // ⭐ The STALL needed a class too (sanitation N8, D12): a one-person
+      // enclosure (the kernel `Booth`, which the TPA booth also is) with a
+      // latch thrown from inside. It ships in `generic-objects`.
+      "/generic-objects/thing/Stall",
       // ⭐ The one fixture that DID need a class, made explicitly (this
       // test's own instruction). A sconce is a light that lives in a
       // room's fixture map rather than its contents, which is
@@ -143,6 +154,9 @@ describe("the four archetypes are template rows over ONE class (D6)", () => {
       "/platform/thing/DryingRack",
       "/platform/thing/Midden",
       "/platform/thing/Tool",
+      // A paper holder and a soap dish are small open containers — the
+      // generic `Vessel`, fixed where they hang (sanitation W8, D93).
+      "/platform/thing/Vessel",
     ]);
     for (const file of (readdirSync(join(SEEDS, "stuff/thing/fixture"), { recursive: true }) as string[]).filter((f) => f.endsWith(".yaml"))) {
       // A child row inherits its class down `extends:` (agent-rows W1).
@@ -238,7 +252,7 @@ describe("the kitchen — BUNDLE (D12)", () => {
   });
 });
 
-describe("the bathroom — PRESENCE (D13)", () => {
+describe("the bathroom — PRESENCE (D13), and a working toilet", () => {
   it("its fixtures at their rungs of the LOD ladder", () => {
     expect(read("bathroom").data?.props).toEqual([
       "/stuff/thing/fixture/toilet",
@@ -255,21 +269,19 @@ describe("the bathroom — PRESENCE (D13)", () => {
     expect(read("bathroom").data?.plumbing).toBe("lead");
   });
 
-  it("the toilet does nothing, deliberately — prose, no capability", () => {
-    // Enforced rather than remembered. `/platform/thing/Thing` is Tangible +
-    // Visible + Containable and nothing else: no slot, no surface, no
-    // container, no bulk. If you are here to "finish" the toilet: don't.
+  it("the toilet is a water closet — a bowl on a drain (sanitation N4)", () => {
+    // It names neither its drain nor its water: its premises' title claim
+    // says both, so one row serves every house, café and restroom. Its
+    // bowl holds what it could not flush, and a full one takes no more.
     const toilet = read("stuff/thing/fixture/toilet.yaml");
-    expect(toilet.class).toBe("/platform/thing/Thing");
-    for (const capability of [
-      "staticSlots",
-      "interiorBulk",
-      "surfaceBulk",
-      "restQuality",
-      "open",
-    ]) {
-      expect(toilet.data?.[capability]).toBeUndefined();
-    }
+    expect(toilet.class).toBe("/platform/thing/Toilet");
+    expect(toilet.data?.interiorCapacity).toBeGreaterThan(0);
+    expect(toilet.data?.wasteSink).toBeUndefined();
+    expect(toilet.data?.suppliedBy).toBeUndefined();
+  });
+
+  it("the basin gets dirty (sanitation N6)", () => {
+    expect(read("stuff/thing/fixture/water-fixture/basin.yaml").class).toBe("/platform/thing/Basin");
   });
 
   it("the tub is a real rest surface, and it is warm", () => {

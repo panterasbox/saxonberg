@@ -11,5 +11,4 @@ data:
   keywords: [storeroom, cage, store, lockers]
   longDescription: |
     A wire cage behind the counter, its shelves stacked with labeled boxes — the things of tenants who have moved out, waiting to be collected.
-  fixedInPlace: true
   mass: 120

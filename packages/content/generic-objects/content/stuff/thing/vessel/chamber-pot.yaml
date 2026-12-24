@@ -1,0 +1,16 @@
+# A chamber pot — the oldest sink (sanitation): a lidless glazed pot kept
+# under a bed, gone in at night and emptied in the morning
+# (`pour pot into midden`, or into a toilet). `relieve in pot` takes the
+# bladder and the bowel both: it is pot-sized and open
+# (`body.relief.potLitres`).
+#
+# A plain `Receptacle` — an open bulk holder, as a bucket is.
+class: /platform/thing/Receptacle
+data:
+  shortDescription: chamber pot
+  keywords: [pot, "chamber pot", chamberpot, potty]
+  longDescription: |
+    A squat, round-bellied earthenware pot with a rolled rim and a loop of a handle, glazed a creamy white inside and a plain brown out. It is made to sit under a bed and to be emptied in the morning, and it looks it.
+  interiorCapacity: 2.5
+  _materialPath: /stuff/idea/material/ceramic/earthenware
+  mass: 1.4

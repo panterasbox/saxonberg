@@ -9,4 +9,5 @@ data:
   density: 1040
   nutrientAmounts:
     sugar: 90
+    water: 905000
   tags: ["liquid", "wort"]

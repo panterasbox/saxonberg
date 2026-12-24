@@ -12,8 +12,10 @@
  * The body states a species may list as feeding its mind (`mind:` on the
  * row). Each slows equanimity's recovery while it lasts; `thirst` and
  * `tiredness` are the recovery chain's own throttles, the rest the mind's.
+ * `relief` (sanitation) is the urge: a drag from *need to go*, more at
+ * *need to go now*, never a spend.
  */
-export const MIND_FEEDS = ['hunger', 'thirst', 'tiredness', 'pain', 'cold', 'heat', 'filth'] as const;
+export const MIND_FEEDS = ['hunger', 'thirst', 'tiredness', 'pain', 'cold', 'heat', 'relief', 'filth'] as const;
 export type MindFeed = (typeof MIND_FEEDS)[number];
 
 /** The felt words, steadiest first (D3). Only a sentient mind feels them. */

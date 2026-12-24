@@ -13,6 +13,8 @@
  */
 
 import "@saxonberg/server/test-bootstrap";
+import { readFileSync } from "fs";
+import YAML from "yaml";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { AetherMixin } from "@saxonberg/server/mud/lib/message/Aether";
 import { HasLineMixin } from "@saxonberg/server/mud/lib/augmentation/HasLine";
@@ -68,6 +70,11 @@ import EventRegistry from "@saxonberg/server/mud/platform/idea/registry/EventReg
 import { Stuff as StuffBase } from "@saxonberg/server/mud/lib/stuff/Stuff";
 import { TpaPaths } from "../lib/paths";
 import { installV1QuantityMarshallers } from "@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers";
+
+/** The pack's own refusal row (G1), as it ships: the kernel booth refuses in its words. */
+const OCCUPIED_ROW = YAML.parse(
+  readFileSync(new URL("../../content/reasons/booth-occupied.yaml", import.meta.url), "utf-8"),
+) as { says: string };
 
 const LOUNGE = "/world/test/booth/lounge";
 const STREET = "/world/test/booth/street";
@@ -268,7 +275,9 @@ describe("the TPA booth, the cart and the fare (eternal-city W2)", () => {
     await LocomotionApi.go(sasha as never, w.booth.getEntryExit()!);
     const second = await LocomotionApi.go(dana as never, w.booth.getEntryExit()!);
     expect(second.ok).toBe(false);
-    expect(second.reason).toBe("Someone is in the booth.");
+    // Refused by the kernel booth, in the row the TPA booth names (sanitation D12).
+    expect(second.refusal?.reason).toBe("/system/tpa/reasons/booth-occupied");
+    expect(OCCUPIED_ROW.says).toBe("Someone is in the booth.");
     expect(dana.getContainer()).toBe(w.street);
   });
 

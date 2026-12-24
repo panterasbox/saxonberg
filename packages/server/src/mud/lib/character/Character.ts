@@ -366,7 +366,19 @@ export abstract class Character extends CharacterBase {
    */
   public override onReturnedToStory(awayS: number): void {
     super.onReturnedToStory(awayS);
-    if (awayS > this.sleepBlipSec()) this.sleepOffStage(awayS);
+    if (awayS > this.sleepBlipSec()) {
+      this.sleepOffStage(awayS);
+      // ⭐ …and went, off stage, as anyone would (sanitation N1).
+      this.emptyUnseen();
+    }
+  }
+
+  /**
+   * ⭐ A person HOLDS it (sanitation N1): they go when they choose to, and
+   * meet the limit only if they never do. An animal goes where it stands.
+   */
+  protected override holdsIt(): boolean {
+    return true;
   }
 
   /** Runtime: inside the night's reconcile (sleep D11). Protected FIELD, not a
@@ -379,7 +391,9 @@ export abstract class Character extends CharacterBase {
   /** Inside the night, harm does not wake the body (found by the finalize
    * audit): the night goes on asleep, and the return wakes it. */
   public override wake(cause: WakeCause, by?: Stuff): SleepAnswer {
-    if (this._inNight && cause === 'harm') return { ok: true };
+    // …nor does a need (sanitation D5): the night is the absence's, and the
+    // return says what the body needs.
+    if (this._inNight && (cause === 'harm' || cause === 'need')) return { ok: true };
     return super.wake(cause, by);
   }
 

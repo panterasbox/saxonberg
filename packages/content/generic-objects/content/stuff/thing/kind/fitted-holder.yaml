@@ -1,0 +1,8 @@
+# A fitted holder (sanitation W8) — the KIND of a small open container fixed
+# where it is used: a paper holder by a toilet, a soap dish on a basin's
+# shelf. What it holds is IN it, one reach from whoever stands there; the
+# holder itself is screwed down, nobody's to pocket.
+abstract: true
+class: /platform/thing/Vessel
+data:
+  fixedInPlace: true
