@@ -47,6 +47,7 @@ import {
   advanceWorldClock,
   isOwnedTestWorld,
   restartWorld,
+  dress,
 } from '../src/harness';
 import { WIRE_LOG } from '../src/runner/boot';
 import { copyFileSync } from 'fs';
@@ -197,6 +198,9 @@ async function goTo(handle: string, where: string): Promise<Session> {
   const s = await Session.open(handle, { startLocation: where });
   if (!LIT.has(handle)) {
     LIT.add(handle);
+    // ⚠ (soak lane, 12-24) Dressed first, hands still empty: the wright died
+    // of hypothermia in a 6-hour step of the forty-day jump.
+    await dress(s);
     await cloneHere(where, GLOWCAP);
     await s.cmd('get glowcap');
   }
@@ -302,6 +306,9 @@ suite('⭐⭐ the pick is a head on a haft (drive 2, 10, 16; AC 2, 3, 10, 12)', 
     // nobody sells one: the founder clones the drive its own at the mill.
     smith = await goTo(handle, SAWMILL);
     await cloneHere(SAWMILL, T.billhook);
+    // ⚠ (soak lane, 12-24) Two hands, the jar and the pick: the jar goes into
+    // a pocket (it is day) so the billhook has a hand.
+    await say(smith, 'put jar in "breast pocket"');
     const hook = await say(smith, 'get billhook');
     expect(hook, `get billhook: ${hook}`).toMatch(/you pick up|billhook/i);
     expect(hook).not.toMatch(/can'?t|cannot|don'?t see|nothing/i);
@@ -369,6 +376,10 @@ suite('⭐ the wood column (drive 4, 16, 23 setup; AC 12, 20)', () => {
 
   it('⭐ drive 16 — buy thirty staves from a yard that makes nothing else of them', async () => {
     cooper = await newPlayer('cooper', SAWMILL);
+    // ⚠ (soak lane, 12-24) The jar into a pocket first (it is day): thirty
+    // staves want the hands, and with one hand on the jar the cooper's casks
+    // later found "not enough wood".
+    await say(cooper, 'put jar in "breast pocket"');
     await buy(cooper, 'stave', 30);
     const inv = await cooper.query('me:i', { fields: 'detail' });
     expect(JSON.stringify(inv), 'staves bought').toMatch(/stave/i);
