@@ -27,6 +27,8 @@ import { PlayerApi } from '../../api/player';
 import { SubjectApi } from '../../api/subject';
 import { installChannelWorld, type ChannelWorld } from './channel-world';
 import { TestHarnessApi } from '../../api/test-harness';
+import { EventApi } from '../../api/event';
+import { Events } from '../../lib/events';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type Avatar from '../../lib/character/Avatar';
 import type { MessageFrame } from '@saxonberg/types';
@@ -99,6 +101,34 @@ describe('ChannelCatalogue.audienceFor — the subject’s readers (D22)', () =>
     readers.delete(member.getIdentityPath()!);
     audience = await channels.audienceFor(GOSSIP);
     expect(audience).toEqual([owner]);
+  });
+
+  it('⭐ a reader let in later joins once the readers setting or the subject changes (the /finalize audit)', async () => {
+    const settle = async (): Promise<void> => {
+      for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+    };
+    const channels = await world.catalogue();
+    const owner = makeAvatar('p1');
+    const member = makeAvatar('p2');
+    const later = makeAvatar('p3');
+    await seen(owner, member, later);
+    readers = new Set([owner.getIdentityPath()!]);
+    expect(await channels.audienceFor(GOSSIP)).toEqual([owner]);
+    // Let in with no event: the live record does not know them yet.
+    readers.add(member.getIdentityPath()!);
+    expect(await channels.audienceFor(GOSSIP)).toEqual([owner]);
+    // A setting at the folder above: the record is built again from who is in the world.
+    EventApi.emit(Events.ReadersChanged, { path: '/home/p1' });
+    await settle();
+    expect(await channels.audienceFor(GOSSIP)).toEqual([owner, member]);
+    // A setting elsewhere leaves it; a subject write (a title, a close, a delete) drops it.
+    readers.add(later.getIdentityPath()!);
+    EventApi.emit(Events.ReadersChanged, { path: '/home/p11' });
+    await settle();
+    expect(await channels.audienceFor(GOSSIP)).toEqual([owner, member]);
+    EventApi.emit(Events.SubjectChanged, { paths: [GOSSIP.getPath()] });
+    await settle();
+    expect(await channels.audienceFor(GOSSIP)).toEqual([owner, member, later]);
   });
 
   it('leaves out a reader who is muted or tuned out', async () => {

@@ -213,7 +213,9 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
    * are tuned in to and may read; signing out strikes them from every one.
    * A dropped line is still in the world — the body stands until it signs
    * out — so `PlayerDisconnected` moves nothing here (`@here` asks who is
-   * connected of the members).
+   * connected of the members). ⭐ A readers setting filed or cleared, and a
+   * subject written or deleted (a title, a close), drop the live records
+   * they stale; the next read builds them again (the /finalize audit, P35).
    */
   private armPresence(): void {
     if (this.presenceTaps.length > 0) return;
@@ -226,6 +228,10 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       EventApi.on<{ playerId?: string }>(Events.PlayerLoggedIn, comeIn),
       EventApi.on<{ playerId?: string }>(Events.PlayerReconnected, comeIn),
       EventApi.on<{ playerId?: string }>(Events.PlayerLoggedOut, (p) => this.goOut(p?.playerId)),
+      EventApi.on<{ path?: string }>(Events.ReadersChanged, (p) => this.forgetUnder(p?.path)),
+      EventApi.on<{ paths?: string[] }>(Events.SubjectChanged, (p) => {
+        for (const path of p?.paths ?? [...this.tunedIn.keys()]) this.forgetMembers(path);
+      }),
     ];
   }
 
@@ -276,6 +282,15 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
   private forgetMembers(path: string): void {
     for (const playerId of this.tunedIn.get(path)?.members.keys() ?? []) this.listedOn.get(playerId)?.delete(path);
     this.tunedIn.delete(path);
+  }
+
+  /** Drop every live record at or under `path` — whose readers a setting there decides. */
+  private forgetUnder(path: string | undefined): void {
+    if (!path) return;
+    const under = `${path.endsWith('/') ? path.slice(0, -1) : path}/`;
+    for (const at of [...this.tunedIn.keys()]) {
+      if (at === path || at.startsWith(under)) this.forgetMembers(at);
+    }
   }
 
   /**

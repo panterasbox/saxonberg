@@ -18,6 +18,8 @@
 
 import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
 import { SubscriptionApi } from '../../../api/subscription';
+import { EventApi } from '../../../api/event';
+import { Events } from '../../../lib/events';
 import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import Subject, {
   SUBJECT_SURFACES,
@@ -88,6 +90,17 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
   static boundaryRole: BoundaryRole = 'commons';
 
   protected readonly kind = 'subject';
+
+  /**
+   * Forget `paths` (every subject when omitted) — the go-live of a subject
+   * write or delete — and say so: a live record built from the old subject
+   * (a channel's members, its title, whether it is closed) is stale now
+   * (the forums /finalize audit, P35).
+   */
+  public override forget(paths?: readonly string[]): void {
+    super.forget(paths);
+    EventApi.emit(Events.SubjectChanged, paths === undefined ? {} : { paths: [...paths] });
+  }
 
   /** Read a subject document's data into a {@link Subject} — and refuse a malformed one. */
   public parse(data: Record<string, unknown>, path: string): Subject {

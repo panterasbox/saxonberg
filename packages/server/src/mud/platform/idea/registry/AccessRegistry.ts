@@ -49,6 +49,8 @@ import { PlayerApi } from '../../../api/player';
 import { DocumentApi } from '../../../api/document';
 import { PathTrie } from '../../../lib/collections/PathTrie';
 import { ExecutionContextApi } from '../../../api/execution-context';
+import { EventApi } from '../../../api/event';
+import { Events } from '../../../lib/events';
 
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 /**
@@ -306,6 +308,8 @@ export default class AccessRegistry extends AccessRegistryBase {
     if (setting !== null) {
       this.readers.insert(path, Object.freeze({ path, ...setting, allow: Object.freeze([...setting.allow]) }));
     }
+    // ⭐ Live records of who reads under `path` are stale now (P35).
+    EventApi.emit(Events.ReadersChanged, { path });
   }
 
   /**
