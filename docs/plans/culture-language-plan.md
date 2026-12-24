@@ -922,6 +922,20 @@ chosen; `chronicle`; the bar's `look`; `talk to tolla`; `read board`; `calendar`
 - Owner (2026-12-23): the transcript reads `look tally`/`read tally` (three boards in the bar); *Msh script* stands;
   a knower reading in the dark gets *Something reads: …* (shipped behavior, left).
 
+#### W6 — done (2026-12-23) `698a19709b`
+
+- `Holiday.nextAfter/isOn` (game days; on the day, next is 360 off); the holiday index on `CultureCatalogue`, built on
+  first use from one read of the culture rows (the card can't index a list of maps), dropped by `forget` (the go-live
+  hook), P29 fence re-checked at the read; `calendar` lines from two rows (singular in the row); brain `observes`
+  (steps `{ free }` or `{ say, language? }`; acts only with someone present); `tallow-lamp.yaml`.
+- `next` is a list (G13 two-a-day applies to the next line too); month names exact-case (`lint:hand-matchers`; a
+  wrong case is refused at install with the month list).
+- ⚠ **W8 must solve:** the roster tick moves an off-shift NPC out before her next beat, so the lamp would stay lit
+  through other shifts. Options: an `endsShift()` hook beside `Employed.beginsShift()` giving a last beat, or
+  `offShift: here` on her row. ⚠ **W9:** the toast must be a `free` step (say has no lead-in); drive step 12 reads
+  `calendar` from a fresh session or charges the phone (a 209-day jump drains it); the world saw the *Next holiday*
+  line, never yet the *Today is* line.
+
 ## Drive record
 
 *(appended at build time)*
