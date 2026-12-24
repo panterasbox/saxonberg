@@ -165,7 +165,9 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 140 (culture-language soak drive, 2026-12-23; test-only): S1–S3 read the bar's
 // five bartenders, their roster and Tolla's First Cut, which are the build's subject
 // and have no copy in the scaffold.
-export const WIRE_CONTENT_CEILING = 140;
+// → 141 (culture-language blocking drive, 2026-12-23; test-only): the same subject —
+// the bar's roster, Tolla's tree, the tally board — and the step-12 restart.
+export const WIRE_CONTENT_CEILING = 141;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 
