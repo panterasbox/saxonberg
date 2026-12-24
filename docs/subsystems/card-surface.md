@@ -810,6 +810,14 @@ showed, and the new place gets a new `here` card. ⚠ Nothing in the rule
 knows WHY the look happened — arriving looks, and the look is what
 inspects; movement decides nothing about cards.
 
+⭐ **Chat and Post open no room card unasked** (forums W12b): their stage
+is a page, and the dock beside it held the plaza card on every arrival.
+`CardRegistry.open` declines a NEW `here` card when the innermost command
+is FORCED (the arrival look) and the session's `cockpit.mode` is `chat` or
+`post`; the look still answers in the terminal, and a look the player types
+opens it as anywhere. Chat's shipped arrangement opens no `who` card either
+— its member list is the page's.
+
 ⭐ **The room card is an ordinary inspection card** in the gallery — same
 controls, same sizes, closable. The desktop explore panel is the
 NAVIGATOR (where you are, at zone level), not the room.

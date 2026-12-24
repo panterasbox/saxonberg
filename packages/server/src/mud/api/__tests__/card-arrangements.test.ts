@@ -90,13 +90,13 @@ describe('the shipped arrangements', () => {
     }
   });
 
-  it('⭐ `build` and `chat` resolve a NON-EMPTY arrangement', () => {
+  it('⭐ `build` resolves a NON-EMPTY arrangement; `chat` opens none (its member list is the page)', () => {
     const nonEmpty = (mode: CockpitMode, arrangement: string): string[] =>
       (SHIPPED_ARRANGEMENT_CARDS[mode][arrangement] ?? []).map((c) =>
         typeof c === 'string' ? c : c.cardId,
       );
     expect(nonEmpty('build', 'default')).toEqual(['cms', 'git', 'studio']);
-    expect(nonEmpty('chat', 'default')).toEqual(['who']);
+    expect(nonEmpty('chat', 'default')).toEqual([]);
   });
 
   /**
