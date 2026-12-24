@@ -66,9 +66,16 @@ const Stage = styled.div`
   min-width: 0;
 `;
 
-const Panel = styled.aside`
+/**
+ * ⭐ A list panel (Chat's channels, Post's boards) is a NAVIGATION column,
+ * not a region of cards (W12): Discord's and Reddit's are about 15rem, and
+ * every rem it does not take is a rem the conversation keeps.
+ */
+const LIST_PANEL_REM = 16;
+
+const Panel = styled.aside<{ $list?: boolean }>`
   flex: none;
-  width: ${tokens.width.panel}rem;
+  width: ${(p) => (p.$list ? LIST_PANEL_REM : tokens.width.panel)}rem;
   display: flex;
   flex-direction: column;
   gap: ${tokens.space.sm};
@@ -417,12 +424,12 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
    * ⭐ Chat's and Post's card column (W11): the open cards at one unit, at
    * the right — there only while a card is open.
    */
-  const cardColumn =
+  const cardColumn = (units: number): React.ReactElement | null =>
     placeable.length > 0 ? (
       <CardStack>
         {medium ? renderCard(medium, true) : null}
         <CardArea
-          units={1}
+          units={units}
           exclude={exclude}
           onSendCommand={onCommandClick}
           onCommandPreview={onCommandPreview}
@@ -522,7 +529,7 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
   return (
     <Stage data-testid="mode-stage" data-panel-open={panelOpen ? "true" : "false"}>
       {panelOpen ? (
-        <Panel data-testid="mode-panel">
+        <Panel data-testid="mode-panel" $list={config.panel === "channels" || config.panel === "boards"}>
           <PanelHead>
             <PanelToggle
               type="button"
@@ -757,15 +764,6 @@ const DockHandle = styled.div`
   }
 `;
 
-/** The card column (W11): at the right of Chat and Post only while a card is open. */
-const CardColumn = styled.aside`
-  flex: none;
-  display: flex;
-  min-height: 0;
-  overflow-y: auto;
-  border-left: 1px solid ${tokens.color.borderMuted};
-`;
-
 const CardStack = styled.div`
   display: flex;
   flex-direction: column;
@@ -773,20 +771,96 @@ const CardStack = styled.div`
   min-height: 0;
 `;
 
-/** The dock's starting height, its floor and its ceiling (a share of the window). */
-export const DOCK_DEFAULT_PX = 176;
+/**
+ * The dock's starting height, its floor and its ceiling (a share of the
+ * window). ⭐ W12 (owner: *"the terminal needs to be a lot taller … tall
+ * enough to fit a card"*): it opens at 36 % of the window, never under 300 px.
+ */
+export const DOCK_DEFAULT_PX = 300;
+const DOCK_DEFAULT_SHARE = 0.36;
 export const DOCK_MIN_PX = 120;
 const DOCK_MAX_SHARE = 0.8;
+
+/** The dock's opening height for a window this tall. */
+export function dockDefaultHeight(windowHeight: number): number {
+  return Math.round(Math.max(DOCK_DEFAULT_PX, windowHeight * DOCK_DEFAULT_SHARE));
+}
+
+/** px per rem — the width classes are rem (client-surface D9). */
+const REM_PX = 16;
+
+/**
+ * ⭐ How many card columns sit beside the terminal in a dock this wide (W12,
+ * owner: *"cap the width and use the leftover room for one or two possible
+ * cards"*): the terminal keeps its reading measure, each card a unit, at
+ * most two. With a card open and no room, one column still shows and the
+ * terminal gives way — a card is never hidden for want of width.
+ */
+export function dockCardUnits(dockWidthPx: number, hasCards: boolean): number {
+  if (!hasCards) return 0;
+  const measure = tokens.width.measure * REM_PX;
+  const unit = tokens.width.unit.min * REM_PX;
+  const gap = tokens.width.gap * REM_PX;
+  return Math.max(1, Math.min(2, Math.floor((dockWidthPx - measure) / (unit + gap))));
+}
 
 /** Where a drag of the dock's top edge leaves its height: taller as it rises, held between floor and ceiling. */
 export function dockHeightAfter(start: number, fromY: number, toY: number, windowHeight: number): number {
   return Math.round(Math.min(windowHeight * DOCK_MAX_SHARE, Math.max(DOCK_MIN_PX, start + (fromY - toY))));
 }
 
-function TerminalDock({ children }: { children: React.ReactNode }): React.ReactElement {
-  const height = useStore((s) => s.dockHeight) ?? DOCK_DEFAULT_PX;
+/** The dock's row: the terminal at its measure, the cards beside it. */
+const DockRow = styled.div`
+  flex: 1;
+  min-height: 0;
+  display: flex;
+`;
+
+const DockTerminal = styled.div`
+  flex: 0 1 ${tokens.width.measure}rem;
+  min-width: 18rem;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+`;
+
+const DockCards = styled.aside`
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  border-left: 1px solid ${tokens.color.borderMuted};
+  padding: ${tokens.space.sm};
+  & > * {
+    flex: 1;
+  }
+`;
+
+function TerminalDock({
+  children,
+  cards,
+}: {
+  children: React.ReactNode;
+  /** The open cards at so many columns, or null when none is open. */
+  cards: (units: number) => React.ReactElement | null;
+}): React.ReactElement {
+  const stored = useStore((s) => s.dockHeight);
+  const height = stored ?? dockDefaultHeight(typeof window === "undefined" ? 800 : window.innerHeight);
   const setHeight = useStore((s) => s.setDockHeight);
   const drag = React.useRef<{ y: number; h: number } | null>(null);
+  const row = React.useRef<HTMLDivElement | null>(null);
+  const [width, setWidth] = React.useState(0);
+  React.useEffect(() => {
+    const el = row.current;
+    if (el === null || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver((entries) => setWidth(entries[0]?.contentRect.width ?? 0));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const probe = cards(1);
+  const units = dockCardUnits(width, probe !== null);
+  const shown = units > 0 ? (units === 1 ? probe : cards(units)) : null;
   return (
     <Dock data-testid="terminal-column" data-dock="true" style={{ height }}>
       <Tip tip={controlDoc("Resize", undefined, "Drag up to make the terminal taller, down to make it slimmer.")}>
@@ -808,10 +882,31 @@ function TerminalDock({ children }: { children: React.ReactNode }): React.ReactE
           }}
         />
       </Tip>
-      {children}
+      <DockRow ref={row}>
+        <DockTerminal>{children}</DockTerminal>
+        {shown !== null ? (
+          <DockCards data-testid="card-column" data-card-units={units}>
+            {shown}
+          </DockCards>
+        ) : null}
+      </DockRow>
     </Dock>
   );
 }
+
+/** The channel's members (W12): a Discord-width column, folded away when the stream would be squeezed. */
+const MembersRegion = styled.div`
+  flex: none;
+  width: 15rem;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  border-left: 1px solid ${tokens.color.borderMuted};
+  background: ${tokens.color.surface};
+  @media (max-width: 68.75rem) {
+    display: none;
+  }
+`;
 
 const GovernPanelRegion = styled.div`
   flex: none;
@@ -869,7 +964,7 @@ function PostBody({
   onCommandPreview,
 }: {
   terminal: React.ReactElement;
-  cards: React.ReactElement | null;
+  cards: (units: number) => React.ReactElement | null;
   onCommandClick: (command: string) => void;
   onCommandPreview: (command: string | null) => void;
 }): React.ReactElement {
@@ -880,9 +975,8 @@ function PostBody({
         <PageWide>
           <PostPage subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />
         </PageWide>
-        <TerminalDock>{terminal}</TerminalDock>
+        <TerminalDock cards={cards}>{terminal}</TerminalDock>
       </PageCenter>
-      {cards !== null ? <CardColumn data-testid="card-column">{cards}</CardColumn> : null}
     </>
   );
 }
@@ -900,7 +994,7 @@ function ChatBody({
   onCommandPreview,
 }: {
   terminal: React.ReactElement;
-  cards: React.ReactElement | null;
+  cards: (units: number) => React.ReactElement | null;
   onCommandClick: (command: string) => void;
   onCommandPreview: (command: string | null) => void;
 }): React.ReactElement {
@@ -916,13 +1010,12 @@ function ChatBody({
         <PageWide>
           <ChatPage subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />
         </PageWide>
-        <TerminalDock>{terminal}</TerminalDock>
+        <TerminalDock cards={cards}>{terminal}</TerminalDock>
       </PageCenter>
-      {cards !== null ? <CardColumn data-testid="card-column">{cards}</CardColumn> : null}
       {members !== null ? (
-        <GovernPanelRegion data-testid="members-panel">
+        <MembersRegion data-testid="members-panel">
           <MemberList members={members} />
-        </GovernPanelRegion>
+        </MembersRegion>
       ) : null}
     </RefOpenerContext.Provider>
   );
