@@ -828,6 +828,27 @@ commits; tests that build those paths from pieces are read through the row, not 
 - **D76 — `lint:wire-content` 141 → 143 (W8; the owner's to confirm).** Both front-page drives name Dave's Bar and
   Market Street's goods — the bar's restocking IS Play (steps 10–12, S2), and the scaffold has no house that buys. The
   sanitation precedent (140, 141); a ceiling rise, so on the MR for the owner's eye.
+- **D77 — a seat's `summary` (W8b; owner, 2026-12-24; B1: genuinely new).** The roles read an authored phrase on the
+  seat — `Position.summary`: *keeps the peace* · *keeps the channels* · *keeps order on the floor* (the requirements'
+  and design's words; the ruling's message wrote *keeps the Post's channels*, the design's *keeps the channels* won) —
+  never its `label` (the gerund the job lines read). Searched: `PositionData` (`label`, `noun`, `onShiftStatus`,
+  `duties`), the guild ad, the help-wanted sign — nothing says what a seat does as a listing does. Absent → the role
+  names its employer only.
+- **D78 — Fund's month (W8b; owner, 2026-12-24).** Until any month is booked, the CURRENT month's estimate; once one
+  is, the latest booked month up to now (a booked month after now is not read). Supersedes D24's *last complete
+  month* and G11's edges; the requirements' Fund row, its acceptance line and drive step 16 say the same.
+- **D79 — a stack's own noun (W8b; owner, 2026-12-24; B1: genuinely new).** `StackableMixin.stackNoun` (authored,
+  empty by default): a stack row that names itself is ordered in those — the commons toilet paper is a `roll`, so
+  Play reads *Toilet paper, three rolls*; a stack that names nothing keeps D72's units (*six hundred sheets*).
+  Searched: `Stackable`, `stacks.md`, `Sheet`, presentation, every `*Noun`/`stack*` field — none. Read off the row by
+  Play (D48's rule), as `interiorAmount` and `props` are.
+- **D80 — a settled supply order is a sale (W8b, the W8 drive's defect).** Stew carried a delivered keg off the
+  bench because its title was still the hauler's — the house had paid goods and carriage and held no title, so the
+  cleaner's `collect` read a player's thing left on a floor. `completeImpl` now passes the title of the delivered
+  pieces the completer held (and what of theirs they hold — a bag and its limes) to the issuer, `{ kind: 'sale',
+  txId }`, up to the order's count; another's goods on the bench stay theirs. The cleaner is unchanged: it never
+  takes a house's good. Unit test (`contract-lifecycle`) red with the pass removed. Not new substrate: the
+  chokepoint's `transferChattel`, the same walk as `countDeliveredItemsAt`.
 
 ## ⭐⭐ Host placement
 
