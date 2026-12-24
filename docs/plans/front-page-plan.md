@@ -10,6 +10,24 @@ server piece below names the page (or the `calendar` verb) as its first consumer
 > start on G1–G6 unanswered (each changes what a wave builds); G7–G11 have a literal reading the build may ship
 > and the owner may overrule at review.
 
+## ✅ Owner rulings on the product gaps (2026-12-23)
+
+- **G1** — *"can't we just stage everything we need from the get go? why do you need processes running its all just
+  staged content"*: the bar's opening state is **staged content** — the stock below par on a few lines AND the open
+  Market Street orders for those lines, installed with it when the bar starts with nothing. No process has to run for
+  the first minute to be true. After that the economy runs it (the keeper posts while the stock seat is on shift; the
+  gaps outside her and Dave's hours are accepted).
+- **G2** — the orders are bounties: delivered, never claimed; step 11 is *a player delivers the top order*.
+- **G3** — the legislature's calendar is named **the Compact** (an authored calendar name on the body row; the floor's
+  lines keep *the legislature*).
+- **G4** — the broadcast's program **ships as content**: *The weekly broadcast from the Acting PM*, its Saturday 10 a.m.
+  Pacific weekly entry, and `stream.featuredProgram` set to it.
+- **G5** — dated row = the calendar entry's label (*Speaker of the Capital House — the vote closes*); undated = *Elections
+  for the Speakers of the …* naming the vacant houses; *Every seat is vacant.* only while all are.
+- **G6** — the guild ad's *pays nothing* line becomes *The roles you're assigned to pay; the rate is agreed when you're
+  hired.*, and the same clause goes on the apply-through-the-guild and appointment notices.
+- G7–G11 — the plan's readings stand (the owner may still edit the policy drafts' two false lines, G10).
+
 ## Product gaps (P16) — for the owner, not decided here
 
 | # | gap | what was found | what the plan does until ruled |
