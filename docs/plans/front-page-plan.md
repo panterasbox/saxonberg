@@ -785,6 +785,34 @@ commits; tests that build those paths from pieces are read through the row, not 
   worded by the new row `account-age-unasked`. **Product gap:** that row's words — *"Answer the age question on the
   front page before you come in."* — are not on the requirements' surface; the owner's to set.
 
+- **D66 — the page's palette is a theme module (W7).** The design's inline colors are the spec, and the client's
+  `noHexLiterals` gate allows colors only under `lib/style/themes/`; so they live in `themes/front.ts`
+  (`FRONT_PALETTE`), its header saying why: the front page is outside the fiction and shown before anybody has a
+  theme, so it does not repaint — a decision, not a missed migration — and its seal red, white and the panel's blue
+  are the invariant ground's own.
+- **D67 — the broadcast plays for every visitor (W7, D17).** The design shows the player whenever the featured
+  program is live; the shipped dock played only on the arrival's carrier. `playingCarrier` (arrival.ts) answers the
+  arrival's carrier when the program has a feed there, else its first proven feed, and the dock reads it; entering
+  still arrives watching only on the arrival's own carrier, and *Continue watching inside* sets it
+  (`continueWatching`). *Apply inside* keeps the guild's ad (`keepAdIntent`) as a `?ad=` link would.
+- **D68 — who is asked the age question (W7, D12/D14).** A button pressed is asked unless this browser already
+  answered 13 or older (step 7: *no question*); an account `/auth/status` reports `ageAsked: false` is asked before
+  anything else whatever the browser remembers, and no socket opens until it answers (the app does not take the
+  session up). An under-13 answer is never overwritten.
+- **D69 — *Acting* comes back to the masthead (W7).** The grounding said `publicFaceOfOffice` carried `acting`; it
+  did not (front-page-sources had stripped it, *"never acting"*). The requirements' masthead is *Acting Prime
+  Minister* while the seat rests on the founder default, so `OfficeHolderResult`'s seated arm gains `byDefault`
+  (no hand-off row), the face carries `acting`, and `FrontRoutes.faceRow` passes it.
+- **D70 — `AuthStatusResponse.online` and `kept` retire (W7).** People inside ride `/api/front`'s `inside` (D21);
+  *kept*'s one reader was the retired *Your characters and what they own are kept.* — the alpha line replaced it.
+- **D71 — the two new views (W7).** `?policy=terms|privacy` (the footer and the age question link them; *Back*) and
+  `?notice=<releaseId>` (the notices' links; *Every notice* to `?archive`), shown in place of the page's body like
+  the archive. *The full calendar* has no public page and links to the sign-in panel (a gap, reported).
+- **D72 — a stack row is one piece of its quantity (W6b).** Play's piece rule read only a row's packed `props:`, so
+  the toilet paper (the sheet row as a 200-sheet stack, `quantity:`) read one sheet a piece. A stack is now one piece
+  of its quantity — whole rolls, as the keeper's counter counts a stack — and is said as the game says a stack, in
+  its units (*Toilet paper, six hundred sheets*): no row names a stack (the ream's rule).
+
 ## ⭐⭐ Host placement
 
 | item | host | what composing it claims | share that means it |
@@ -1003,13 +1031,23 @@ orders, nothing restaged; `lint:boot-entries` still 67.
   Checks: server `tsc` green; `test:near` 706/709 files (the reds: `check-soak-drives`, W8's unwritten drive, and
   `User.test`'s field list, fixed for `over13`); the named gates green at their ceilings.
 
-**W7 — the page** (the design; D12, D16, D17). Rebuild `StartScreen` to `Home.dc.html` and the panel to
+**W7 — the page** ✅ (the design; D12, D16, D17; D66–D72). Rebuild `StartScreen` to `Home.dc.html` and the panel to
 `SignIn.dc.html` — the inline styles are the spec (container-query grid at 960 px, the sticky panel, the phone
 order by source order, the live section first when live); `services/age.ts`, `services/popup.ts`, `arrival.ts`;
 new `front/{Houses,SignInPanel,AgeQuestion,Policy,Notice}.tsx`; `Latest` (5), `ComingUp` (5, undated last); the
 footer's links; the real `Seal`; no `@` glow; the copy word for word. Remove the retired components and tests;
 rewrite `StartScreen.front.test.tsx`, `FrontBlocks.test.tsx`. *Acceptance:* each of the six drawn states rendered
 from a fixture `FrontResponse` in a unit test; the e2e front specs re-run.
+  ✅ *W6b done (47d187c589):* the toilet paper's piece (D72). *Master merge 996f7ac324* (b69ba52e2a): five soak wire
+  files only (assembly, ceramics-b, cover, river-a, river-d) — nothing this build's drive exercises.
+  ✅ *Done.* `StartScreen` rebuilt to the design (`front/{Bands,Houses,SignInPanel,AgeQuestion,Policy,Notice}`,
+  `Latest` 5, `ComingUp` 5), `services/{age,popup}.ts`, `arrival.ts`'s two follow-ups, the popup's answer in
+  `main.tsx`; `ShowTile`, `Hiring` and the persistence-copy test removed. Each drawn state renders from a fixture
+  `FrontResponse` (`StartScreen.front.test.tsx`: launch, busy, full, quiet, the phone's source order, the panel's
+  age question and refusal, the two views). Decided: D66–D71. Surprises: the masthead had lost *acting* (D69); the
+  client's color gate (D66); the old e2e specs already asserted retired copy (*nothing you make is kept*).
+  Not on the surface and reported: the roles' lines read their seats' own labels (*keeping the peace as a
+  constable, for the Constabulary*, not the design's *keeps the peace*); *The full calendar* has no public page.
 
 **W8 — the drive, the walk, code-complete.** `packages/wire/tests/front-page.dirty.wire.test.ts` (every blocking
 step that has no browser), `e2e/tests/front-page-walk.spec.ts` (the browser steps and the Govern screen's dates),
