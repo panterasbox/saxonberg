@@ -1,0 +1,26 @@
+# The tallow lamp — what Tolla Ninthall lights on the back bar on First Cut
+# (culture-language D6). A hold keeps its new year with a lamp lit against
+# the dark it lives in; she sets one on the back bar for the rest of her
+# shift and takes it down when the shift ends.
+#
+# ⭐ Nothing places it: the `observes` brain clones it onto the back bar
+# when the day comes, and the lamp standing there IS the brain's memory —
+# a restart mid-shift lights it again, and after the shift it is gone.
+#
+# A `Lamp` whose fuel is its own bed of tallow (the torch's shape, a dish
+# of fat with a wick in it): a candle's power, a candle's light, burning
+# about a game day and a half — long past any shift. ⚠ It ships LIT: the
+# brain's line is the lighting.
+class: /platform/thing/Lamp
+data:
+  shortDescription: tallow lamp
+  keywords: [lamp, "tallow lamp", tallow]
+  longDescription: A small tallow lamp, burning on the back bar.
+  lit: true
+  mass: 0.4
+  maxBurnPowerW: 80
+  fuelCapacityKg: 0.25
+  fuelBed:
+    /trade/cooking/idea/material/tallow: 0.2
+  emittedIntensity: 20
+  emittedColorTemperature: 1800

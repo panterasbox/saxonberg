@@ -1,0 +1,7 @@
+# The day ahead's holiday line on the day itself (culture-language D6), a
+# line per holiday that falls today (G13). The transcript:
+# "  Today is First Cut (Ninefold Hold)."
+facts:
+  holiday: text
+says: "  Today is {{ holiday }}."
+topic: shell.result

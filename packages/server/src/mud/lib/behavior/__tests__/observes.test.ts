@@ -1,0 +1,197 @@
+/**
+ * `observes` — a person keeps a holiday of their people (culture-language
+ * D6): on the day, on shift, the prop is set on the fixture and the steps
+ * said; after the shift it is taken down with the end line. The memory is
+ * the prop itself, so the observance runs once per shift-day.
+ *
+ * A staged NPC (not Tolla — her wiring is W8's): a room, a back bar that
+ * things sit on, a hand whose shift the test sets. The culture row is the
+ * store's (stubbed read); the clock is pinned; the clone hands back a thing
+ * stamped with the prop's path.
+ */
+import '../../../../test-bootstrap';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { brain as observes } from '../observes';
+import type { BrainContext } from '../brain';
+import { Idea } from '../../stuff/Idea';
+import type { Stuff } from '../../stuff/Stuff';
+import { ContainerMixin } from '../../spatial/Container';
+import { ContainableMixin } from '../../spatial/Containable';
+import { PlacingMixin } from '../../spatial/Placing';
+import { EmployedMixin } from '../../employment/Employed';
+import { ContainmentApi } from '../../../api/containment';
+import { CultureApi } from '../../../api/culture';
+import { DocumentApi } from '../../../api/document';
+import { StuffApi } from '../../../api/stuff';
+import { WorldClockApi } from '../../../api/worldclock';
+import { DefaultCalendar } from '../../time/DefaultCalendar';
+import { Quantity } from '../../quantity';
+import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { BrainMoves } from '../BrainMoves';
+import type { StoredDocument } from '../../document/StoredDocument';
+
+class Room extends ContainerMixin(Idea) {
+  static _mixinName = 'ObservesTestRoom';
+}
+class BackBar extends PlacingMixin(ContainableMixin(Idea)) {
+  static _mixinName = 'ObservesTestBackBar';
+}
+class Lamp extends ContainableMixin(Idea) {
+  static _mixinName = 'ObservesTestLamp';
+}
+class Hand extends EmployedMixin(ContainerMixin(ContainableMixin(Idea))) {
+  static _mixinName = 'ObservesTestHand';
+}
+
+const CULTURE = '/culture/ninefold-hold/cultures/ninefold-hold';
+const LAMP = '/world/lounge/thing/tallow-lamp';
+const BACK_BAR = '/trade/hospitality/thing/back-bar';
+
+const CONFIG = {
+  culture: CULTURE,
+  holiday: 'First Cut',
+  prop: LAMP,
+  on: BACK_BAR,
+  steps: [
+    { free: 'lights a lamp and sets it on the back bar.' },
+    { free: 'reads a count aloud in the hold tongue.' },
+    { free: 'raises her glass and says in the hold tongue, "Gromm tarn."' },
+  ],
+  endLine: 'puts out the lamp and takes it down.',
+};
+
+const at = (text: string): number => DefaultCalendar.singleton().parseDate(text).rawValue();
+
+let room: Room;
+let backBar: BackBar;
+let hand: Hand;
+let onShift: boolean;
+let now: number;
+let lines: string[];
+let clones: number;
+
+function ctx(): BrainContext {
+  return {
+    host: hand as unknown as Stuff,
+    config: CONFIG,
+    state: {},
+    trigger: { source: 'candidate', raw: 'candidate' },
+    say: vi.fn(),
+    emote: vi.fn(async () => undefined),
+    ...new BrainMoves(hand as unknown as Stuff, CONFIG).members(),
+    emoteFree: vi.fn((text: string) => {
+      lines.push(text);
+    }),
+  };
+}
+
+/** One beat: asked, and run if it wants it. */
+async function beat(): Promise<boolean> {
+  const c = ctx();
+  if ((await observes.urgency(c)).band === 'idle') return false;
+  await observes.act(c);
+  return true;
+}
+
+const lampsOnTheBar = (): Stuff[] => [...backBar.getPlaced()].filter((t) => t.getTemplatePath() === LAMP);
+
+beforeEach(() => {
+  lines = [];
+  clones = 0;
+  onShift = true;
+  now = at('1 Ingot 3 07:00');
+  CultureApi.cultures().forget();
+  vi.spyOn(DocumentApi, 'read').mockImplementation(async (path: string) =>
+    path === CULTURE
+      ? ({
+          getPath: () => CULTURE,
+          getKind: () => 'culture',
+          getData: () => ({ name: 'Ninefold Hold', holidays: [{ name: 'First Cut', month: 'Ingot', day: 1 }] }),
+        } as unknown as StoredDocument)
+      : null,
+  );
+  vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => Quantity.of(now, 's'));
+  vi.spyOn(Hand.prototype, 'isOnShift').mockImplementation(() => onShift);
+  vi.spyOn(StuffApi, 'clone').mockImplementation((async (path: string) => {
+    clones += 1;
+    return makeStuffAtPath(() => new Lamp(), path);
+  }) as never);
+  room = makeStuff(() => new Room());
+  backBar = makeStuffAtPath(() => new BackBar(), BACK_BAR);
+  hand = makeStuff(() => new Hand());
+  ContainmentApi.move(backBar, room);
+  ContainmentApi.move(hand, room);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  StuffApi.clearAll();
+});
+
+describe('observes', () => {
+  it('⭐ on the day, on shift: sets the lamp on the back bar and says the observance, in order', async () => {
+    expect(await beat()).toBe(true);
+    expect(lampsOnTheBar()).toHaveLength(1);
+    expect(lines).toEqual([
+      'lights a lamp and sets it on the back bar.',
+      'reads a count aloud in the hold tongue.',
+      'raises her glass and says in the hold tongue, "Gromm tarn."',
+    ]);
+  });
+
+  it('runs once per shift-day: the lamp standing is the memory', async () => {
+    await beat();
+    expect(await beat()).toBe(false);
+    now = at('1 Ingot 3 13:00');
+    expect(await beat()).toBe(false);
+    expect(clones).toBe(1);
+    expect(lampsOnTheBar()).toHaveLength(1);
+  });
+
+  it('⭐ after the shift: puts the lamp out and takes it down, then rests', async () => {
+    await beat();
+    lines = [];
+    onShift = false;
+    expect(await beat()).toBe(true);
+    expect(lines).toEqual(['puts out the lamp and takes it down.']);
+    expect(lampsOnTheBar()).toHaveLength(0);
+    expect(await beat()).toBe(false);
+    expect(clones).toBe(1);
+  });
+
+  it('the day over, still on shift: the lamp comes down too', async () => {
+    await beat();
+    now = at('2 Ingot 3 00:30');
+    expect(await beat()).toBe(true);
+    expect(lampsOnTheBar()).toHaveLength(0);
+  });
+
+  it('a restart that lost the lamp mid-shift lights it again (P32)', async () => {
+    await beat();
+    StuffApi.destruct(lampsOnTheBar()[0]!);
+    lines = [];
+    expect(await beat()).toBe(true);
+    expect(lampsOnTheBar()).toHaveLength(1);
+    expect(lines[0]).toBe('lights a lamp and sets it on the back bar.');
+  });
+
+  it('wants nothing off the day, or off shift, or away from the back bar', async () => {
+    now = at('2 Ingot 3 07:00');
+    expect(await beat()).toBe(false);
+    now = at('1 Ingot 3 07:00');
+    onShift = false;
+    expect(await beat()).toBe(false);
+    onShift = true;
+    ContainmentApi.move(backBar, null);
+    expect(await beat()).toBe(false);
+    expect(clones).toBe(0);
+  });
+
+  it('a step in a language is speech in it', async () => {
+    const config = { ...CONFIG, steps: [{ say: 'Gromm tarn.', language: '/platform/languages/trade' }] };
+    vi.spyOn(CultureApi, 'languages').mockReturnValue({ ensure: async () => 'the-language' } as never);
+    const c = { ...ctx(), config };
+    await observes.act(c);
+    expect(c.say).toHaveBeenCalledWith('Gromm tarn.', undefined, 'the-language');
+  });
+});

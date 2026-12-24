@@ -35,7 +35,7 @@
  * `observes` (keeping a holiday), `guest-name` (the guest login's surname).
  * An unlisted `(file, arm)` fails; a count that ROSE fails; a count that
  * FELL is stale and fails too (lower the line — the census only shrinks,
- * or holds). `calendar` and `observes` have no lines yet: W6 adds them.
+ * or holds).
  *
  * ## Usage
  *
@@ -80,6 +80,10 @@ export const ALLOWED: readonly Allowed[] = [
   // seedUpbringing — a Cast row's authored upbringing, handed to raiseIn.
   { file: "lib/npc/Cast.ts", arm: "b", count: 5, reader: "seedUpbringing" },
   { file: "lib/npc/Cast.ts", arm: "c", count: 6, reader: "seedUpbringing" },
+  // calendar — the holiday lines: every culture's holidays, from the index (D6).
+  { file: "platform/idea/cmd/social/gathering/calendar/CalendarController.ts", arm: "a", count: 1, reader: "calendar" },
+  // observes — keeping a holiday: the holiday's own culture, by the path its row names.
+  { file: "lib/behavior/observes.ts", arm: "a", count: 1, reader: "observes" },
 ];
 
 /** Arm (c)'s directories, mud-relative: a person's own classes. */
