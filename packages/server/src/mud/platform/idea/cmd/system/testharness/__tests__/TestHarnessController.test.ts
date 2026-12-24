@@ -30,6 +30,7 @@ import TestHarnessDaylightPinController from '../environment/TestHarnessDaylight
 import TestHarnessDaylightUnpinController from '../environment/TestHarnessDaylightUnpinController';
 import TestHarnessBodyDyingController from '../body/TestHarnessBodyDyingController';
 import TestHarnessSoilMoistureController from '../environment/TestHarnessSoilMoistureController';
+import TestHarnessBeatController from '../TestHarnessBeatController';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { CommandApi } from '../../../../../../api/command';
@@ -98,6 +99,7 @@ describe('testharness controllers', () => {
     'daylight-unpin': TestHarnessDaylightUnpinController,
     'body-dying': TestHarnessBodyDyingController,
     'soil-moisture': TestHarnessSoilMoistureController,
+    beat: TestHarnessBeatController,
   } as const;
   const run = (m: Record<string, unknown>) => {
     const Ctrl = BY_WORD[m.subcommand as keyof typeof BY_WORD];
@@ -297,6 +299,21 @@ describe('testharness controllers', () => {
       expect(said.at(-1)).toBe("a small clay pot's soil moisture — 0%.");
     });
 
+    it('⭐ `beat <npc> <behavior>` forwards the bound NPC and the word (culture-language W9a)', async () => {
+      const bartender = { name: 'the bartender', stuffId: 'b1' };
+      const fb = vi
+        .spyOn(TestHarnessApi, 'fireBehavior')
+        .mockResolvedValueOnce({ npc: 'the bartender', behavior: '/lib/behavior/idles' });
+      await run({ subcommand: 'beat', target: { stuff: bartender }, value: 'idles' });
+      expect(fb).toHaveBeenCalledWith('#b1', 'idles');
+      expect(said.at(-1)).toBe('the bartender: one beat of /lib/behavior/idles.');
+      // A refusal comes back in its own words.
+      fb.mockRejectedValueOnce(new Error("testharness beat: 'the bartender' has no behavior 'observes' — idles"));
+      await run({ subcommand: 'beat', target: { stuff: bartender }, value: 'observes' });
+      expect(rejected()?.reason).toBe('test-refused');
+      expect(rejected()?.detail).toMatch(/no behavior 'observes'/);
+    });
+
     it('`daylight-pin <fraction>` / `daylight-unpin` hold and release the day', async () => {
       const pin = vi.spyOn(TestHarnessApi, 'pinDaylight').mockImplementation(async (f) => ({ pin: f, bodies: 0 }));
       await run({ subcommand: 'daylight-pin', amount: '0.35' });
@@ -412,6 +429,12 @@ describe('testharness controllers', () => {
       const m = bind('testharness soil-moisture pot 0.25');
       expect(m.controller).toBe(`${P}environment/TestHarnessSoilMoistureController`);
       expect(m.model).toMatchObject({ amount: '0.25' });
+    });
+
+    it('⭐ beat (culture-language W9a)', () => {
+      const b = bind('testharness beat bartender idles');
+      expect(b.controller).toBe(`${P}TestHarnessBeatController`);
+      expect(b.model).toMatchObject({ value: 'idles' });
     });
 
     it('standing-history', () => {
