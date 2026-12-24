@@ -4,15 +4,19 @@
  *
  * The server sends an instant (`ProgramListing.nextShowAt`, an event's
  * `atMs`) or a civil date (a date-only event); this formats it in the
- * browser's own time zone, labelled (*Sat, Jan 2 · 10 a.m. PST*). The show
- * tile and the calendar call the SAME function on the same value, so they
- * can never disagree. `timeZone` is for tests; the page passes none.
+ * browser's own time zone, labelled (*Sat, Jan 2, 10 a.m. PST*). The sign-in
+ * panel's next broadcast and Coming up call the SAME function on the same
+ * value, so they can never disagree. `timeZone` is for tests; the page passes none.
  */
 
 import type { WhenForm } from "@saxonberg/types";
 
-/** An instant as `Sat, Jan 2 · 10 a.m. PST` in the reader's zone. */
-export function formatShowTime(ms: number, timeZone?: string): string {
+/**
+ * An instant split as the front page prints it, in the reader's zone: the
+ * `day` (`Sat, Jan 2` — Coming up's date column) and the `clock`
+ * (`10 a.m. PST` — after the event's words).
+ */
+export function showTimeParts(ms: number, timeZone?: string): { day: string; clock: string } {
   const parts = new Intl.DateTimeFormat("en-US", {
     ...(timeZone ? { timeZone } : {}),
     weekday: "short",
@@ -26,9 +30,18 @@ export function formatShowTime(ms: number, timeZone?: string): string {
   const part = (type: Intl.DateTimeFormatPartTypes): string =>
     parts.find((p) => p.type === type)?.value ?? "";
   const minute = part("minute");
-  const clock = minute === "00" ? part("hour") : `${part("hour")}:${minute}`;
+  const hour = minute === "00" ? part("hour") : `${part("hour")}:${minute}`;
   const period = part("dayPeriod").toLowerCase() === "pm" ? "p.m." : "a.m.";
-  return `${part("weekday")}, ${part("month")} ${part("day")} · ${clock} ${period} ${part("timeZoneName")}`;
+  return {
+    day: `${part("weekday")}, ${part("month")} ${part("day")}`,
+    clock: `${hour} ${period} ${part("timeZoneName")}`,
+  };
+}
+
+/** An instant as `Sat, Jan 2, 10 a.m. PST` in the reader's zone (the sign-in panel's next broadcast). */
+export function formatShowTime(ms: number, timeZone?: string): string {
+  const { day, clock } = showTimeParts(ms, timeZone);
+  return `${day}, ${clock}`;
 }
 
 /**

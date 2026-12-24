@@ -70,7 +70,7 @@ test.describe('arrival on a phone', () => {
 
       // Sign-in above the fold: the provider controls sit within the
       // first screenful, and the press room is the scroll.
-      const google = page.getByRole('link', { name: /Continue with Google/i });
+      const google = page.getByRole('button', { name: /Continue with Google/i });
       await expect(google).toBeVisible();
       const box = await google.boundingBox();
       expect(box, 'the first provider control has no box').not.toBeNull();
@@ -81,7 +81,7 @@ test.describe('arrival on a phone', () => {
 
       // ⚠ The guest terms must not imply the session is carried over.
       const warning = await page.getByTestId('guest-warning').textContent();
-      expect(warning).toMatch(/nothing you make is kept/i);
+      expect(warning).toBe('A guest keeps nothing, and nobody can find them.');
       expect(warning ?? '').not.toMatch(/save your progress/i);
 
       // ⚠⚠ No reset claim ships while the server reports no policy.
@@ -227,25 +227,23 @@ test.describe('arrival on a phone', () => {
   });
 
   /**
-   * ⭐ `/auth/status` reports the two front-door facts, and reports the
-   * reset policy as ABSENT — which is what keeps the notice off screen.
-   * Asserted against the endpoint directly so a client-side default
-   * could not mask a server that stopped sending it.
+   * ⭐ `/auth/status` reports the reset policy as ABSENT — which is what
+   * keeps the notice off screen — and no longer a live count or a *kept*
+   * claim (front-page W7: people inside ride `/api/front`'s `inside`, and the
+   * alpha line replaced *kept*). Asserted against the endpoint directly so
+   * a client-side default could not mask a server that stopped sending it.
    */
-  test('the server reports an online count and no reset policy', async () => {
+  test('the server reports no reset policy, no online count and no kept claim', async () => {
     const ctx = await request.newContext({ baseURL: SERVER_URL });
     try {
       const res = await ctx.get('/auth/status');
       expect(res.ok()).toBe(true);
-      const body = (await res.json()) as {
-        online?: number;
-        resetPolicy?: string;
-        kept?: boolean;
-      };
-      expect(typeof body.online).toBe('number');
+      const body = (await res.json()) as Record<string, unknown>;
       expect(body.resetPolicy).toBeUndefined();
-      // ⭐ live-ops D20: with the wipe not armed, the box says it keeps.
-      expect(body.kept).toBe(true);
+      expect(body.online).toBeUndefined();
+      expect(body.kept).toBeUndefined();
+      const front = (await (await ctx.get('/api/front')).json()) as { inside?: number };
+      expect(typeof front.inside).toBe('number');
     } finally {
       await ctx.dispose();
     }

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { BrowserContext, Page } from '@playwright/test';
-import { openWorldAs, runCommand, uniqueHandle } from './helpers';
+import { answerAge, openWorldAs, routeSignIn, runCommand, uniqueHandle } from './helpers';
 
 /**
  * ⭐⭐ The stream-arrival walk — the half the wire drive cannot see: a real
@@ -9,16 +9,18 @@ import { openWorldAs, runCommand, uniqueHandle } from './helpers';
  * The carriers' players are STUBBED (`page.route`), each answering a page
  * that shows a boot id, so "the video did not restart" is a fact the walk
  * can read: the same boot id means the same iframe load. The sign-in round
- * trip is a REAL navigation away and back: `/auth/twitch` is routed to the
- * test seam `/auth/test-return`, which signs in and calls the same
- * `finishSignIn` the providers' callbacks do.
+ * trip is a REAL navigation, in the sign-in POPUP (front-page D16):
+ * `/auth/twitch` is routed to the test seam `/auth/test-return`, which signs
+ * in and calls the same `finishSignIn` the providers' callbacks do; the popup
+ * tells the page and closes, and the page never leaves.
  *
  *   1  tagged from Twitch, the program on air: the player plays its Twitch
  *      feed, muted; *You came from Twitch.*; Twitch first
  *   2  unmute: the src loses the mute flag
- *   3  untagged: no video, Google · Twitch · Kick
- *   4  off air: the offline tile with the next show, no video
- *   5  sign in: away and back, the video resumes DOCKED with no click
+ *   3  untagged: the live section plays the program's first proven feed
+ *      (front-page D17), Google · Twitch · Kick
+ *   4  off air: no live section, no video; Coming up names the show
+ *   5  sign in: the age question, then the popup — the video keeps playing
  *   6  creation: no "aspiration" anywhere; confirm shows and sends
  *      `embody confirm --watch <program> --twitch`
  *   7  the lounge: watch mode, the player in the stage's SLOT
@@ -105,23 +107,19 @@ test.describe('stream arrival, in a browser', () => {
       const p = await plainCtx.newPage();
       await p.goto(`${CLIENT_URL}/`);
       await expect(p.getByTestId('start-screen')).toBeVisible({ timeout: 30_000 });
-      await expect(p.getByTestId('show-tile')).toBeVisible({ timeout: 30_000 });
-      expect(await playerSrc(p)).toBeNull();
+      await expect(p.getByTestId('live-section')).toBeVisible({ timeout: 30_000 });
+      await expect.poll(() => playerSrc(p), { timeout: 30_000 }).toContain(`channel=${TWITCH}`);
       expect(await p.getByTestId(/^provider-/).first().getAttribute('data-testid')).toBe('provider-google');
       await plainCtx.close();
 
       // ── 5–7: sign in with Twitch, create, arrive watching ──
       const newcomer = uniqueHandle('sa-walk-new');
-      await v.route('**/auth/twitch', (route) =>
-        route.fulfill({
-          status: 302,
-          headers: { location: `${SERVER_URL}/auth/test-return?handle=${newcomer}&provider=twitch` },
-        }),
-      );
+      await routeSignIn(visitorCtx, 'twitch', newcomer, SERVER_URL);
       await v.getByTestId('provider-twitch').click();
-      // A real navigation away and back. ⚠ The front page's show is a dock
-      // too (review 11-24), so wait for CREATION before reading the dock —
-      // reading it first passes on the page being left.
+      // ⭐ The age question in place, then the provider in a popup: the page
+      // never leaves, so the video keeps playing (front-page D16). Wait for
+      // CREATION before reading the dock.
+      await answerAge(v);
       const confirm = v.getByTestId('chargen-confirm');
       await expect(confirm).toBeVisible({ timeout: 60_000 });
       // Creation's dock plays the same video, on screen, covering nothing.
@@ -157,7 +155,8 @@ test.describe('stream arrival, in a browser', () => {
       await stubCarriers(offCtx);
       const o = await offCtx.newPage();
       await o.goto(`${CLIENT_URL}/?from=twitch`);
-      await expect(o.getByTestId('show-offline')).toContainText('next show Sat,', { timeout: 60_000 });
+      await expect(o.getByTestId('coming-up')).toContainText('The Walk Hour', { timeout: 60_000 });
+      await expect(o.getByTestId('live-section')).toHaveCount(0);
       expect(await playerSrc(o)).toBeNull();
       await offCtx.close();
 

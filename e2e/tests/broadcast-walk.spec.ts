@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
-import { mintSession, enterWorld, runCommand, uniqueHandle } from './helpers';
+import { answerAge, mintSession, enterWorld, routeSignIn, runCommand, uniqueHandle } from './helpers';
 
 /**
  * ⭐⭐ The broadcast walk — what the streamer and a viewer SEE of the facts
@@ -193,12 +193,11 @@ test.describe('the broadcast — the walk', () => {
         await route.fulfill({ response: res, json: { ...body, providers: [...new Set([...providers, 'twitch'])] } });
       });
       const newcomer = uniqueHandle('bw-new');
-      await v.route('**/auth/twitch', (route) =>
-        route.fulfill({ status: 302, headers: { location: `${SERVER_URL}/auth/test-return?handle=${newcomer}&provider=twitch` } }),
-      );
+      await routeSignIn(visitorCtx, 'twitch', newcomer, SERVER_URL);
       await v.goto(`${CLIENT_URL}/?from=twitch`);
       await expect(v.getByTestId('start-screen')).toBeVisible({ timeout: 30_000 });
       await v.getByTestId('provider-twitch').click();
+      await answerAge(v);
       const confirm = v.getByTestId('chargen-confirm');
       await expect(confirm).toBeVisible({ timeout: 60_000 });
       for (const label of ['Human', 'Female', 'they/them', 'use this name']) {

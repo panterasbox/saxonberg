@@ -219,7 +219,8 @@ export class Office {
  * arm carries a credential: offices seat characters.
  */
 export type OfficeHolderResult =
-  | { kind: 'seated'; office: string; holderPlayerId: string }
+  /** `byDefault`: the Prime Minister's seat resting on the founder default, no hand-off (*acting*). */
+  | { kind: 'seated'; office: string; holderPlayerId: string; byDefault?: true }
   | { kind: 'vacant'; office: string; dutiesWith: string | null }
   | { kind: 'unknown'; office: string };
 

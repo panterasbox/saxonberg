@@ -383,6 +383,11 @@ function App() {
     } else if (authResult === "failure") {
       console.error("Authentication failed");
       window.history.replaceState({}, "", window.location.pathname);
+    } else if (authResult === "age") {
+      // ⭐ A redirect sign-in reached the provider with no answer to the age
+      // question (front-page D13): nothing was kept. The sign-in panel read
+      // the flag at its first paint and asks; the flag leaves the address.
+      window.history.replaceState({}, "", window.location.pathname);
     }
   }, []);
 
@@ -535,15 +540,21 @@ function App() {
       // these as a claim, and a defaulted one would be a claim nobody
       // made.
       useStore.getState().setServerFacts({
-        ...(typeof data.online === "number" ? { online: data.online } : {}),
         ...(typeof data.resetPolicy === "string" && data.resetPolicy
           ? { resetPolicy: data.resetPolicy }
           : {}),
-        ...(data.kept === true ? { kept: true as const } : {}),
         ...(data.build && typeof data.build.version === "string"
           ? { build: data.build }
           : {}),
       });
+
+      // ⭐ An account made before the age question (front-page D14): the
+      // front page asks it before the session is taken up — no socket
+      // opens until it is answered (`POST /auth/age`, then this read again).
+      if (data.isAuthenticated && data.ageAsked === false) {
+        useStore.getState().setAgeAsk(true);
+        return;
+      }
 
       if (data.isAuthenticated) {
         useStore.getState().setAuth({
@@ -730,7 +741,7 @@ function App() {
   const screen = ((): React.ReactElement | null => {
     switch (connectionPhase) {
       case "unauthenticated":
-        return <StartScreen />;
+        return <StartScreen onAuthChanged={() => void checkAuthStatus()} />;
 
       case "connecting":
         return <Splash>Connecting…</Splash>;

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { commandInput, sendUntil } from './helpers';
+import { answerAge, commandInput, sendUntil } from './helpers';
 
 /**
  * The anonymous-guest path: a fresh visitor clicks "Look around as a guest", the
@@ -23,6 +23,8 @@ test('an anonymous visitor can play as guest and enter the world', async ({
   await expect(page.getByTestId('start-screen')).toBeVisible();
 
   await page.getByRole('button', { name: 'Look around as a guest' }).click();
+  // ⭐ The age question first, in place (front-page D12).
+  await answerAge(page);
 
   // The guest mint + WS welcome flips us into the cockpit. Generous
   // timeout: the box may be under load.

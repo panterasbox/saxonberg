@@ -1,13 +1,14 @@
 /**
- * Latest — *From the Office of the Prime Minister* (front-page-sources D14):
- * what the world can read without signing in.
+ * Latest — *From the Office of the Prime Minister* (front-page-sources D14;
+ * front-page D26, W7): what the world can read without signing in.
  *
  * ⭐ **One voice.** The front page stocks one publisher, the Office of the
  * Prime Minister (`press.frontPage`); the Office reposts what it wants a
  * visitor to read, and a repost says where it came from (*— from the
  * Terminus Gazette*). So there is no per-item publisher label: every item
- * is the Office's, and each is a date and a headline. The body is the
- * archive's to show (*Every notice, in the archive →*).
+ * is the Office's, and each is a date and a headline that opens the notice's
+ * own page (`?notice=<releaseId>`). Five at most, newest first; a sixth only
+ * proves *Every notice* (the archive).
  *
  * Self-contained by design, and deliberately un-clever:
  *
@@ -38,44 +39,10 @@ import React from "react";
 import styled from "styled-components";
 import { SERVER_URL } from "../../config";
 import { tokens } from "../ui";
+import { DatedRow, GoldLink, ListSection } from "./Bands";
 import { MmlRenderer } from "../MmlRenderer";
 import { formatNoticeDate } from "../../lib/stream/showTime";
 import type { PublicReleaseRow } from "@saxonberg/types";
-
-const Panel = styled.section`
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  color: ${tokens.color.fg};
-  font-family: ${tokens.font.family};
-`;
-
-/* ⭐ The design's section heading and ruled list (review 11-24). */
-const Title = styled.h2`
-  margin: 0 0 4px 0;
-  font-family: ${tokens.font.engraved};
-  font-weight: 500;
-  font-size: 13px;
-  letter-spacing: 0.19em;
-  text-transform: uppercase;
-  color: ${tokens.color.fgEmphasis};
-`;
-
-const List = styled.ul`
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid ${tokens.color.borderMuted};
-`;
-
-const Item = styled.li`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 12px;
-  align-items: baseline;
-  padding: 7px 0;
-  border-bottom: 1px solid ${tokens.color.borderMuted};
-`;
 
 /** The date column: the publish date in the visitor's zone, in the mono face. */
 export const NoticeDate = styled.span`
@@ -109,29 +76,26 @@ const Pinned = styled(NoticeAside)`
   color: ${tokens.color.accent};
 `;
 
-const ArchiveLink = styled.a`
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  font-size: 13px;
-  color: ${tokens.color.fgEmphasis};
-`;
-
 /** Where the archive is: the front page's own URL, `?archive` (D31). */
 export const ARCHIVE_HREF = "?archive";
 
 /**
- * ⭐ How many notices the front page shows — the design's newest few, pinned
- * first (the press room's own order); everything else is the archive's.
- * Asked of the server AND held here, so a server that ignores `limit` still
- * cannot turn the block into the whole feed (16 rows, review 11-28).
+ * ⭐ How many notices the front page shows — the newest five, pinned first
+ * (the press room's own order); everything else is the archive's. The read
+ * asks for one more: a sixth only proves *Every notice*. Held here too, so a
+ * server that ignores `limit` still cannot turn the block into the whole feed.
  */
-export const NOTICE_LIMIT = 3;
+export const NOTICE_LIMIT = 5;
+
+/** A notice's own page: the front page's URL, `?notice=<releaseId>` (D26). */
+export function noticeHref(releaseId: string): string {
+  return `?notice=${encodeURIComponent(releaseId)}`;
+}
 
 /** The terminal states. Only `rows` renders. */
 type Feed =
   | { state: "loading" }
-  | { state: "rows"; rows: PublicReleaseRow[] }
+  | { state: "rows"; rows: PublicReleaseRow[]; more: boolean }
   /** Empty, unreachable, malformed, or refused — the block simply isn't there. */
   | { state: "none" };
 
@@ -162,7 +126,7 @@ export const Latest: React.FC = () => {
     // body — and an empty list all land in `none`: nothing renders.
     void (async () => {
       try {
-        const res = await fetch(`${SERVER_URL}/api/press/releases?limit=${NOTICE_LIMIT}`, {
+        const res = await fetch(`${SERVER_URL}/api/press/releases?limit=${NOTICE_LIMIT + 1}`, {
           // ⚠ NOT 'include'. This route reads no session and must be sent
           // no cookies; the rest of this client says 'include'.
           credentials: "omit",
@@ -176,7 +140,7 @@ export const Latest: React.FC = () => {
         if (abort.signal.aborted) return;
         setFeed(
           Array.isArray(rows) && rows.length > 0
-            ? { state: "rows", rows: rows.slice(0, NOTICE_LIMIT) }
+            ? { state: "rows", rows: rows.slice(0, NOTICE_LIMIT), more: rows.length > NOTICE_LIMIT }
             : { state: "none" },
         );
       } catch {
@@ -189,18 +153,25 @@ export const Latest: React.FC = () => {
   if (feed.state !== "rows") return null;
 
   return (
-    <Panel aria-labelledby="fp-latest" data-testid="latest">
-      <Title id="fp-latest">From the Office of the Prime Minister</Title>
-      <List>
+    <ListSection $grow={1.25} aria-labelledby="fp-latest" data-testid="latest">
+      <h2 id="fp-latest">From the Office of the Prime Minister</h2>
+      <div style={{ display: "flex", flexDirection: "column" }}>
         {feed.rows.map((row) => (
-          <Item key={row.releaseId} data-testid="notice">
-            <NoticeLine row={row} />
-          </Item>
+          <DatedRow key={row.releaseId} $date={76} data-testid="notice">
+            <span data-testid="notice-date">
+              {row.publishedAtMs !== undefined ? formatNoticeDate(row.publishedAtMs) : ""}
+            </span>
+            <a href={noticeHref(row.releaseId)} data-testid="notice-link">
+              <MmlRenderer text={row.headline} onCommandClick={noop} onCommandPreview={noop} />
+            </a>
+          </DatedRow>
         ))}
-      </List>
-      <ArchiveLink href={ARCHIVE_HREF} data-testid="archive-link">
-        Every notice, in the archive →
-      </ArchiveLink>
-    </Panel>
+      </div>
+      {feed.more ? (
+        <GoldLink href={ARCHIVE_HREF} data-testid="archive-link">
+          Every notice
+        </GoldLink>
+      ) : null}
+    </ListSection>
   );
 };

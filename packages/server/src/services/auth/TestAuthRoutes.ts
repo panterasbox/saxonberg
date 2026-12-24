@@ -395,7 +395,9 @@ export class TestAuthRoutes {
               res.status(500).json({ error: 'session establishment failed' });
               return;
             }
-            AuthRoutes.finishSignIn(res, provider);
+            // ⭐ `popup=1` (front-page D16): the walk's popup comes back the
+            // way a provider's popup does, its flag riding the return.
+            AuthRoutes.finishSignIn(res, provider, req.query.popup === '1');
           });
         },
         withCharacter

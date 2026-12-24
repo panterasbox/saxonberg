@@ -61,7 +61,7 @@ test.describe('live ops — the walk', () => {
   test('the version everywhere, a changelog in the news, a countdown, and a real reboot the page comes back from by itself', async ({ browser }) => {
     writeFileSync(join(DIST, 'build.json'), JSON.stringify({ sha: BUNDLE }));
 
-    // 1 — signed out: the footer's version and the kept notice.
+    // 1 — signed out: the footer's version and the alpha line (front-page W7).
     const visitor = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const front = await visitor.newPage();
     await front.goto(`${CLIENT_URL}/`);
@@ -69,7 +69,9 @@ test.describe('live ops — the walk', () => {
     const footer = front.getByTestId('footer-version');
     await expect(footer).toHaveText(/^Saxonberg \d{4}\.\d{2} · alpha$/, { timeout: 15_000 });
     const version = ((await footer.textContent()) ?? '').replace(/^Saxonberg /, '');
-    await expect(front.getByTestId('kept-notice')).toHaveText('Your characters and what they own are kept.');
+    await expect(front.getByTestId('alpha-line')).toHaveText(
+      'Saxonberg is in alpha. Your characters and what they own may not carry over to beta.',
+    );
     await expect(front.getByTestId('reset-notice')).toHaveCount(0);
 
     const pm = await enterAs(browser, 'founder');

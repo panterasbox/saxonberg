@@ -6179,16 +6179,6 @@ export interface ApiResponse<T = unknown> {
 export interface AuthStatusResponse {
   isAuthenticated: boolean;
   /**
-   * How many live sessions the server currently holds — an **aggregate
-   * only**, never names or identities.
-   *
-   * ⭐ The front door's "it is usually quiet · you may be the only
-   * person on" note was static apologetic copy nobody maintained. This
-   * replaces it with the fact. The websocket opens only after auth, so
-   * this counts signed-in sessions rather than page views.
-   */
-  online?: number;
-  /**
    * How often the world is reset, in words, when it is reset at all.
    *
    * ⚠⚠ **Absent means the server makes no such promise, and the client
@@ -6201,13 +6191,6 @@ export interface AuthStatusResponse {
    * resetting or it is not rendered.
    */
   resetPolicy?: string;
-  /**
-   * ⭐ The box keeps what its members own: sent instead of
-   * `resetPolicy` whenever the nightly wipe is not armed (`world.reset.mode`
-   * is not `enforce`). The front door then says *"Your characters and what
-   * they own are kept."* — and absent both, it says nothing.
-   */
-  kept?: true;
   /**
    * The build that is running (live-ops): the version line the front page's
    * footer shows (`Saxonberg 2026.51 · alpha`). Absent when there is no

@@ -94,6 +94,8 @@ export interface CompactPublicFace {
   seat?: string;
   /** The character's avatar image (`PersonaMixin`), a media key. */
   avatar?: string;
+  /** True while the seat rests on the founder default, no hand-off — the masthead's *Acting*. */
+  acting?: true;
 }
 
 /** A committee's chat channel: `name` is its subject's path (`/compact/committees/<name>`). */

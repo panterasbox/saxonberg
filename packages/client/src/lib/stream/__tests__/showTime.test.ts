@@ -10,9 +10,9 @@ describe("formatShowTime", () => {
   const show = Date.UTC(2026, 11, 5, 18, 0); // Sat 10:00 PST
 
   it("reads the instant in the given zone, labelled", () => {
-    expect(formatShowTime(show, "America/Los_Angeles")).toBe("Sat, Dec 5 · 10 a.m. PST");
-    expect(formatShowTime(show, "America/New_York")).toBe("Sat, Dec 5 · 1 p.m. EST");
-    expect(formatShowTime(show + 30 * 60_000, "UTC")).toBe("Sat, Dec 5 · 6:30 p.m. UTC");
+    expect(formatShowTime(show, "America/Los_Angeles")).toBe("Sat, Dec 5, 10 a.m. PST");
+    expect(formatShowTime(show, "America/New_York")).toBe("Sat, Dec 5, 1 p.m. EST");
+    expect(formatShowTime(show + 30 * 60_000, "UTC")).toBe("Sat, Dec 5, 6:30 p.m. UTC");
   });
 });
 

@@ -379,19 +379,22 @@ interface StoreState
    * a wipe, so the notice renders only when a server says it is true.
    */
   serverFacts: {
-    online?: number;
     resetPolicy?: string;
-    /** The box keeps what members own — the kept notice. */
-    kept?: true;
     /** The running build, for the footer's version line (live-ops). */
     build?: StreamBuild;
   };
   setServerFacts: (facts: {
-    online?: number;
     resetPolicy?: string;
-    kept?: true;
     build?: StreamBuild;
   }) => void;
+  /**
+   * ⭐ The signed-in account has not answered the age question (front-page
+   * D14, `/auth/status`'s `ageAsked: false`): the front page asks it in the
+   * sign-in panel before the session is taken up — no socket opens until it
+   * is answered.
+   */
+  ageAsk: boolean;
+  setAgeAsk: (ask: boolean) => void;
 
   /**
    * ⭐ The running build and any scheduled reboot —
@@ -1271,6 +1274,8 @@ export const useStore = create<StoreState>((set, get) => ({
 
   serverFacts: {},
   setServerFacts: (facts) => set({ serverFacts: facts }),
+  ageAsk: false,
+  setAgeAsk: (ask) => set({ ageAsk: ask }),
   buildState: null,
   setBuildState: (buildState) => set({ buildState }),
 

@@ -6,6 +6,7 @@ import { GlobalReset } from "./styles/GlobalReset";
 import { applyGround } from "./lib/style/useGround";
 import { INK_THEME } from "./lib/style/themes/ink";
 import { PickStyle } from "./components/PickMode";
+import { answerOpener } from "./services/popup";
 
 // Paint the default ground BEFORE the first render, so the very first
 // frame already resolves `var(--sx-*)` instead of flashing whatever the
@@ -14,7 +15,9 @@ import { PickStyle } from "./components/PickMode";
 // only to cover the gap before React mounts.
 applyGround(INK_THEME.ground);
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
+// ⭐ A sign-in popup's return (front-page D16): tell the opener how it ended
+// and close — the popup never boots a second client.
+if (!answerOpener()) ReactDOM.createRoot(document.getElementById("root")!).render(
   <>
     {/* GlobalFonts is mounted OUTSIDE StrictMode on purpose: a
         createGlobalStyle under React 18 StrictMode is injected on mount

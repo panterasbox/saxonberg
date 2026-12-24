@@ -411,3 +411,40 @@ export async function tipText(page: Page, target: import('@playwright/test').Loc
   await expect(page.getByTestId('tooltip')).toHaveCount(0, { timeout: 5_000 });
   return text;
 }
+
+/**
+ * ⭐ Answer the front page's age question (front-page D12) — the panel swaps
+ * to it in place when any sign-in button is pressed. `over` picks a birth
+ * thirty years ago (13 or older); `false` picks twelve years ago.
+ */
+export async function answerAge(page: Page, over = true): Promise<void> {
+  const question = page.getByTestId('age-question');
+  await expect(question).toBeVisible({ timeout: 15_000 });
+  const year = new Date().getFullYear() - (over ? 30 : 12);
+  await page.getByTestId('age-year').selectOption(String(year));
+  await page.getByTestId('age-month').selectOption('0');
+  await page.getByTestId('age-continue').click();
+}
+
+/**
+ * ⭐ Route a provider's start route to the test seam `/auth/test-return`, for
+ * every page of `context` — the sign-in popup included (front-page D16) — so
+ * the provider round trip is a real navigation that comes back the way a
+ * provider's callback does, its `popup=1` riding the return.
+ */
+export async function routeSignIn(
+  context: BrowserContext,
+  provider: 'google' | 'twitch' | 'kick',
+  handle: string,
+  serverUrl: string,
+): Promise<void> {
+  await context.route(new RegExp(`/auth/${provider}(\\?|$)`), (route) => {
+    const popup = new URL(route.request().url()).searchParams.get('popup') === '1';
+    route.fulfill({
+      status: 302,
+      headers: {
+        location: `${serverUrl}/auth/test-return?handle=${handle}&provider=${provider}${popup ? '&popup=1' : ''}`,
+      },
+    });
+  });
+}

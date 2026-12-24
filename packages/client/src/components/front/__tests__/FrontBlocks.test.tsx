@@ -1,154 +1,94 @@
 /**
- * The front page's sourced blocks (front-page-sources W6): each in its
- * three states — rows · an empty slice → nothing · the slice absent →
- * nothing — plus the host line, the calendar's merge in the visitor's zone,
- * the footer's operator links, and the archive.
+ * The front page's blocks, one by one (front-page W7): Coming up's rows in the
+ * visitor's zone, Fund's running-costs row, the line under *Sign in*, and the
+ * archive the notices lead to.
  */
 
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { FrontHiring, FrontResponse, FrontShow, PublicReleaseRow } from "@saxonberg/types";
-import { useStore } from "../../../store";
-import { ComingUp, calendarOf } from "../ComingUp";
-import { Latest } from "../Latest";
-import { ShowTile } from "../ShowTile";
+import type { PublicReleaseRow } from "@saxonberg/types";
+import { ComingUp, eventRow, LIMIT } from "../ComingUp";
+import { costsRow } from "../Houses";
+import { insideLine } from "../SignInPanel";
 import { Archive } from "../Archive";
-import { Hiring, adHref } from "../Hiring";
-import { StartScreen } from "../../StartScreen";
-import { formatShowTime } from "../../../lib/stream/showTime";
-
-const SHOW: FrontShow = {
-  name: "cafe-hour",
-  title: "The Cafe Hour",
-  live: false,
-  feeds: { twitch: "adaplays" },
-  nextShowAt: Date.UTC(2026, 11, 5, 18, 0),
-};
-
-function setFront(front: FrontResponse | null): void {
-  useStore.setState({ front, playerClosed: false, serverFacts: {}, configuredProviders: ["google"] });
-}
+import { BUSY, LAUNCH, NEXT_SHOW } from "./fixtures";
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   window.history.replaceState({}, "", "/");
 });
 
-describe("the show tile's host line (D11) — the name only", () => {
-  it("the host's name, and never the seat (the seat is the masthead's)", () => {
-    setFront({ show: { ...SHOW, host: { name: "Ada Lovelace", seat: "Prime Minister" } } });
-    render(<ShowTile />);
-    expect(screen.getByTestId("show-host").textContent).toBe("Ada Lovelace");
-    expect(screen.queryByTestId("show-seat")).toBeNull();
-    expect(screen.getByTestId("show-band").textContent).not.toContain("Prime Minister");
+describe("Coming up (D26)", () => {
+  it("⭐ a timed row: its day in the date column, its clock after the words — in the reader's zone", () => {
+    const row = { headline: "The weekly broadcast from the Acting PM", date: "2027-01-02", atMs: NEXT_SHOW };
+    expect(eventRow(row, "America/Los_Angeles")).toEqual({
+      when: "Sat, Jan 2",
+      text: "The weekly broadcast from the Acting PM, 10 a.m. PST",
+    });
+    expect(eventRow(row, "America/New_York")).toEqual({
+      when: "Sat, Jan 2",
+      text: "The weekly broadcast from the Acting PM, 1 p.m. EST",
+    });
   });
 
-  it("no host → no line, and never the owner caption in its place", () => {
-    setFront({ show: { ...SHOW, ownerName: "founder@e2e.local" } });
-    render(<ShowTile />);
-    expect(screen.queryByTestId("show-host")).toBeNull();
-    expect(screen.getByTestId("show-band").textContent).not.toContain("founder@e2e.local");
-  });
-});
-
-describe("the masthead — top of the page, in the identity band", () => {
-  it("the seat holder's name and seat beside the wordmark — never \"Acting\"; nothing in the notices block", () => {
-    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
-    setFront({ masthead: { name: "Bobalu Smallberries", seat: "Prime Minister" } });
-    render(<StartScreen />);
-    expect(screen.getByTestId("masthead-name").textContent).toBe("Bobalu Smallberries");
-    expect(screen.getByTestId("masthead-seat").textContent).toBe("Prime Minister");
-    // At the top: inside the identity band, before the chambers and the notices.
-    const masthead = screen.getByTestId("masthead");
-    const wordmark = screen.getByRole("heading", { level: 1, name: /saxonberg/i });
-    expect(masthead.parentElement).toBe(wordmark.parentElement?.parentElement);
-    expect(screen.queryByTestId("latest")).toBeNull();
-    vi.unstubAllGlobals();
+  it("a date-only row is the same day for every reader; the undated row is To be set", () => {
+    expect(eventRow({ headline: "A night at the bar", date: "2027-01-03" }, "Pacific/Auckland")).toEqual({
+      when: "Sun, Jan 3",
+      text: "A night at the bar",
+    });
+    expect(eventRow({ headline: "Elections for the Speakers of all three houses. Every seat is vacant.", date: "", undated: true })).toEqual({
+      when: "To be set",
+      text: "Elections for the Speakers of all three houses. Every seat is vacant.",
+    });
   });
 
-  it("the seat holder's avatar image beside the name, from our media host; none chosen → no image", () => {
-    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
-    setFront({ masthead: { name: "Bobalu Smallberries", seat: "Prime Minister", avatar: "avatar/bobalu-smallberries.png" } });
-    const { unmount } = render(<StartScreen />);
-    const img = screen.getByTestId("masthead-avatar") as HTMLImageElement;
-    expect(img.getAttribute("src")).toMatch(/\/avatar\/bobalu-smallberries\.png$/);
-    expect(img.getAttribute("src")).toMatch(/^https?:\/\//);
-    unmount();
-    setFront({ masthead: { name: "Bo", seat: "Prime Minister" } });
-    render(<StartScreen />);
-    expect(screen.queryByTestId("masthead-avatar")).toBeNull();
-    vi.unstubAllGlobals();
-  });
-
-  it("after a hand-off the seat alone; no holder → no masthead", () => {
-    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
-    setFront({ masthead: { name: "Bo", seat: "Prime Minister" } });
-    const { unmount } = render(<StartScreen />);
-    expect(screen.getByTestId("masthead-seat").textContent).toBe("Prime Minister");
-    unmount();
-    setFront({});
-    render(<StartScreen />);
-    expect(screen.queryByTestId("masthead")).toBeNull();
-    vi.unstubAllGlobals();
+  it("five rows at most, in the server's order; a sixth only proves The full calendar; none → no block", () => {
+    const six = Array.from({ length: 6 }, (_, i) => ({ headline: `Event ${i}`, date: `2027-01-0${i + 1}` }));
+    render(<ComingUp events={six} />);
+    expect(screen.getAllByTestId("coming-up-row")).toHaveLength(LIMIT);
+    expect(screen.getAllByTestId("coming-up-row")[0]!.textContent).toContain("Event 0");
+    expect(screen.getByTestId("full-calendar").textContent).toBe("The full calendar");
+    cleanup();
+    render(<ComingUp events={six.slice(0, 5)} />);
+    expect(screen.queryByTestId("full-calendar")).toBeNull();
+    cleanup();
+    const { container } = render(<ComingUp events={[]} />);
+    expect(container.innerHTML).toBe("");
   });
 });
 
-describe("Coming up (W8 C5)", () => {
-  it("the calendars' rows, soonest first, at most four — the show is one of them", () => {
-    const events = [
-      { headline: "Books open", date: "2026-12-01" },
-      { headline: "Town meeting", date: "2026-12-04", atMs: Date.UTC(2026, 11, 4, 19, 0) },
-      { headline: "The Cafe Hour", date: "2026-12-05", atMs: SHOW.nextShowAt! },
-      { headline: "Late", date: "2026-12-20", atMs: Date.UTC(2026, 11, 20, 19, 0) },
-      { headline: "Later", date: "2026-12-21" },
-    ];
-    const rows = calendarOf(events, "America/Los_Angeles");
-    expect(rows.map((r) => r.title)).toEqual(["Books open", "Town meeting", "The Cafe Hour", "Late"]);
-  });
-
-  it("⭐ one event, two zones, two labelled times; a date-only event is the same day for everyone", () => {
-    const events = [
-      { headline: "Town meeting", date: "2026-12-04", atMs: Date.UTC(2026, 11, 5, 3, 0) },
-      { headline: "Books open", date: "2026-12-01" },
-    ];
-    const la = calendarOf(events, "America/Los_Angeles");
-    const tokyo = calendarOf(events, "Asia/Tokyo");
-    const meetLa = la.find((r) => r.title === "Town meeting")!;
-    const meetTokyo = tokyo.find((r) => r.title === "Town meeting")!;
-    expect(meetLa.note).toBe("Fri, Dec 4 · 7 p.m. PST");
-    expect(meetTokyo.note).toBe("Sat, Dec 5 · 12 p.m. GMT+9");
-    expect(meetLa.day).toBe("4");
-    expect(meetTokyo.day).toBe("5");
-    const booksLa = la.find((r) => r.title === "Books open")!;
-    const booksTokyo = tokyo.find((r) => r.title === "Books open")!;
-    expect(booksLa.note).toBe(booksTokyo.note);
-    expect(booksLa.day).toBe("1");
-  });
-
-  it("⭐ the show's row and the tile format one instant identically; a label is plain text", () => {
-    const rows = calendarOf([{ headline: "<b>The Cafe Hour</b>", date: "2026-12-05", atMs: SHOW.nextShowAt! }], "UTC");
-    expect(rows[0]!.note).toBe(formatShowTime(SHOW.nextShowAt!, "UTC"));
-    setFront({ events: [{ headline: "<b>Fair</b>", date: "2026-12-02" }] });
-    const { unmount } = render(<ComingUp />);
-    expect(screen.getByTestId("coming-up-row").textContent).toContain("<b>Fair</b>");
-    unmount();
-  });
-
-  it("three states: rows · nothing to show → no block · no answer → no block", () => {
-    setFront({ events: [{ headline: "Town meeting", date: "2026-12-04" }] });
-    const { unmount } = render(<ComingUp />);
-    expect(screen.getAllByTestId("coming-up-row")).toHaveLength(1);
-    unmount();
-    setFront({ events: [], show: { ...SHOW, nextShowAt: undefined } });
-    const empty = render(<ComingUp />);
-    expect(empty.container.innerHTML).toBe("");
-    empty.unmount();
-    setFront(null);
-    expect(render(<ComingUp />).container.innerHTML).toBe("");
+describe("Fund's running costs (G11)", () => {
+  it("estimated until booked; whole dollars, the about kept; the bar is support's share, capped", () => {
+    expect(costsRow({ month: "2026-12", costsCents: 24_400, supportCents: 0, estimated: true })).toEqual({
+      what: "December's running costs",
+      by: "estimated",
+      value: "$0 of about $244",
+      label: "$0 raised of about $244",
+      share: 0,
+    });
+    const booked = costsRow({ month: "2027-01", costsCents: 25_049, supportCents: 30_000, estimated: false });
+    expect(booked.what).toBe("January's running costs");
+    expect(booked.by).toBe("");
+    expect(booked.value).toBe("$300 of about $250");
+    expect(booked.share).toBe(1);
   });
 });
 
+describe("the line under Sign in (D21)", () => {
+  it("from one person; at zero the next broadcast, never a zero; unread → nothing", () => {
+    expect(insideLine({ inside: 1 })).toEqual({ live: true, text: "1 person inside right now" });
+    expect(insideLine(BUSY)).toEqual({ live: true, text: "4 people inside right now" });
+    expect(insideLine(LAUNCH, "America/Los_Angeles")).toEqual({
+      live: false,
+      text: "Next broadcast Sat, Jan 2, 10 a.m. PST",
+    });
+    expect(insideLine({ inside: 0 })).toBeNull();
+    expect(insideLine({})).toBeNull();
+    expect(insideLine(null)).toBeNull();
+  });
+});
 
 function release(overrides: Partial<PublicReleaseRow> = {}): PublicReleaseRow {
   return {
@@ -205,133 +145,3 @@ describe("the archive (D15, D31)", () => {
   });
 });
 
-describe("the page (W6)", () => {
-  beforeEach(() => {
-    window.sessionStorage.clear();
-    window.localStorage.clear();
-  });
-
-  it("⭐ sign-in and the guest row paint with the store's front unset and every read pending", () => {
-    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
-    setFront(null);
-    render(<StartScreen />);
-    expect(screen.getByTestId("provider-google")).toBeTruthy();
-    expect(screen.getByTestId("guest-button")).toBeTruthy();
-    expect(screen.queryByTestId("coming-up")).toBeNull();
-    expect(screen.queryByTestId("latest")).toBeNull();
-    vi.unstubAllGlobals();
-  });
-
-  it("the footer's operator links appear exactly when set", () => {
-    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
-    setFront({ links: { discord: "https://discord.gg/abc" } });
-    render(<StartScreen />);
-    expect(screen.getByTestId("footer-discord").getAttribute("href")).toBe("https://discord.gg/abc");
-    expect(screen.queryByTestId("footer-public-record")).toBeNull();
-    cleanup();
-    setFront({});
-    render(<StartScreen />);
-    expect(screen.getByTestId("front-footer").textContent).not.toMatch(/Discord|public record|Privacy/);
-    vi.unstubAllGlobals();
-  });
-
-  it("?archive shows the archive in place of the bands", () => {
-    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
-    window.history.replaceState({}, "", "/?archive");
-    setFront({ show: SHOW });
-    render(<StartScreen />);
-    expect(screen.getByTestId("archive")).toBeTruthy();
-    expect(screen.queryByTestId("chambers")).toBeNull();
-    expect(screen.queryByTestId("provider-google")).toBeNull();
-    vi.unstubAllGlobals();
-  });
-});
-
-/* ─────────── Make's hiring block (hiring W6 — D16) ─────────── */
-
-const HIRING: FrontHiring = {
-  guilds: [
-    {
-      name: "the Moderators' Guild",
-      description: "a private guild",
-      members: 3,
-      paid: false,
-      ad: "/test/ads/moderators-guild",
-      employers: [
-        { name: "the Constabulary", seat: "constable", filled: 1, of: 5, line: "keeping the peace as a constable", paid: false },
-        { name: "the testbed newsroom", seat: "crier", filled: 0, of: 3, paid: true },
-      ],
-    },
-  ],
-  also: [
-    { title: "Shop hands", where: "the Wharfside chandlery", path: "/test/ads/shop-hands" },
-    { title: "Readers", path: "/stuff/ads/readers" },
-  ],
-};
-
-describe("Make's hiring block (hiring D16)", () => {
-  it("⭐ the guild box, its employers and ALSO HIRING, from the slice", () => {
-    setFront({ hiring: HIRING });
-    render(<Hiring />);
-    expect(screen.getByTestId("hiring-guild-name").textContent).toBe("the Moderators' Guild");
-    expect(screen.getByTestId("hiring-guild-meta").textContent).toBe(
-      "a private guild · 3 members · membership is unpaid",
-    );
-    const employers = screen.getAllByTestId("hiring-employer").map((e) => e.textContent);
-    expect(employers).toEqual([
-      "hired byThe Constabularyconstable · 1 of 5 seats filledkeeping the peace as a constableunpaid",
-      "hired byThe testbed newsroomcrier · 0 of 3 seats filledpaid by the hour",
-    ]);
-    // No label authored → no line under that employer.
-    expect(screen.getAllByTestId("hiring-employer-line")).toHaveLength(1);
-    expect(screen.getAllByTestId("hiring-also-ad").map((a) => a.textContent)).toEqual([
-      "Shop hands · the Wharfside chandlery",
-      "Readers · out of the fiction",
-    ]);
-  });
-
-  it("⭐ each apply goes to the ad by its path and lands on sign-in — never a provider", () => {
-    setFront({ hiring: HIRING });
-    render(<Hiring />);
-    expect(screen.getByTestId("hiring-apply").getAttribute("href")).toBe(
-      "?ad=%2Ftest%2Fads%2Fmoderators-guild#fp-signin",
-    );
-    expect(screen.getAllByTestId("hiring-also-ad")[0]!.getAttribute("href")).toBe(adHref("/test/ads/shop-hands"));
-    // No native hover text anywhere in the block.
-    expect(screen.getByTestId("hiring").querySelector("[title]")).toBeNull();
-  });
-
-  it("real or absent: no slice → nothing; no guild → no box; no other ad → no line", () => {
-    setFront({});
-    expect(render(<Hiring />).container.innerHTML).toBe("");
-    cleanup();
-    setFront({ hiring: { guilds: [], also: HIRING.also } });
-    render(<Hiring />);
-    expect(screen.queryByTestId("hiring-guild")).toBeNull();
-    expect(screen.getByTestId("hiring-also")).toBeTruthy();
-    cleanup();
-    setFront({ hiring: { guilds: HIRING.guilds, also: [] } });
-    render(<Hiring />);
-    expect(screen.queryByTestId("hiring-also")).toBeNull();
-  });
-
-  it("stacks in order — the guild box, then its employers, then ALSO HIRING", () => {
-    setFront({ hiring: HIRING });
-    render(<Hiring />);
-    const order = Array.from(
-      screen.getByTestId("hiring").querySelectorAll("[data-testid^='hiring-']"),
-    ).map((el) => el.getAttribute("data-testid"));
-    const first = (id: string): number => order.indexOf(id);
-    expect(first("hiring-guild")).toBeLessThan(first("hiring-employer"));
-    expect(first("hiring-employer")).toBeLessThan(first("hiring-also"));
-  });
-
-  it("sits in Make's chamber on the front page, and only there", () => {
-    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
-    setFront({ hiring: HIRING });
-    render(<StartScreen />);
-    const block = screen.getByTestId("hiring");
-    expect(block.closest("li")!.textContent).toContain("Make");
-    expect(screen.getAllByTestId("hiring")).toHaveLength(1);
-  });
-});

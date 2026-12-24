@@ -283,6 +283,8 @@ describe('OfficeRegistry', () => {
       kind: 'seated',
       office: '/compact/offices/prime-minister',
       holderPlayerId: 'founder',
+      // ⭐ No hand-off row: the founder default, held acting (front-page W7).
+      byDefault: true,
     });
     expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister')).toBe(true);
     expect(await CompactApi.holdsOffice(makeAvatar('rando'), 'prime-minister')).toBe(false);
@@ -490,6 +492,7 @@ describe('OfficeRegistry', () => {
         kind: 'seated',
         office: '/compact/offices/prime-minister',
         holderPlayerId: 'founder-alt',
+        byDefault: true,
       });
       expect(await CompactApi.holdsOffice(makeAvatar('founder-alt'), 'prime-minister')).toBe(true);
       expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister')).toBe(false);
@@ -530,7 +533,7 @@ describe('OfficeRegistry', () => {
       expect(await CompactApi.holdsOffice(makeAvatar('founder'), 'prime-minister')).toBe(true);
     });
 
-    it('publicFaceOf answers the name only; publicFaceOfOffice carries the seat and never "acting"', async () => {
+    it('publicFaceOf answers the name only; publicFaceOfOffice carries the seat, *acting* only on the founder default', async () => {
       process.env[TWITCH_ENV] = 'Bobalu_Smallberries';
       installInMemoryStore();
       seedFounderWithTwo();
@@ -540,14 +543,14 @@ describe('OfficeRegistry', () => {
       );
       expect(await CompactApi.publicFaceOf('founder-alt')).toEqual({ name: 'Odile Marsh' });
       const face = await CompactApi.publicFaceOfOffice('prime-minister');
-      expect(face).toMatchObject({ name: 'Odile Marsh', seat: 'Prime Minister' });
-      expect(face).not.toHaveProperty('acting');
+      // ⭐ The founder default, no hand-off: the masthead's *Acting* (front-page W7).
+      expect(face).toMatchObject({ name: 'Odile Marsh', seat: 'Prime Minister', acting: true });
       seedDoc('users', { playerIds: ['alice'] });
       seedDoc('office_holders', { path: '/compact/offices/prime-minister', holderId: 'alice' });
-      expect(await CompactApi.publicFaceOfOffice('prime-minister')).toMatchObject({
-        name: 'Alice Fenn',
-        seat: 'Prime Minister',
-      });
+      const handed = await CompactApi.publicFaceOfOffice('prime-minister');
+      expect(handed).toMatchObject({ name: 'Alice Fenn', seat: 'Prime Minister' });
+      // A hand-off is held, not acting.
+      expect(handed).not.toHaveProperty('acting');
       // A vacant seat has no face.
       expect(await CompactApi.publicFaceOfOffice('archivist')).toBeNull();
       expect(await CompactApi.publicFaceOf('nobody')).toBeNull();

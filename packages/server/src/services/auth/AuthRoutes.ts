@@ -23,7 +23,6 @@ import type { ProviderProfile } from '../../backend/Application';
 import { Backend } from '../../backend/Backend';
 import { CmsSession } from '../../backend/CmsSession';
 import { AccessApi } from '../../mud/api/access';
-import { ConnectionApi } from '../../mud/api/connection';
 import { AppApi } from '../../mud/api/app';
 import { AppSettingKeys } from '../../mud/lib/config/AppSettings';
 import { ExecutionContextApi } from '../../mud/api/execution-context';
@@ -227,29 +226,17 @@ export class AuthRoutes {
         providers: PassportConfig.configuredProviders(),
       };
 
-      // ⭐ Two facts the front door renders instead of static copy.
-      // Both are best-effort: this endpoint is the unauthenticated
-      // front door, and it must paint even if the world is still
-      // booting or a setting cannot be read.
       try {
-        response.online = ConnectionApi.getConnectionCount();
-      } catch {
-        /* world not up — omit rather than claim zero */
-      }
-      try {
-        // ⭐ What is true of this box: the reset policy only
-        // while the wipe is ARMED — the warden's own *armed together or not
-        // at all* — and otherwise that what members own is kept. Disarming
-        // the wipe (`config world.reset.mode off`) changes the sentence in
-        // the same act. ⚠ Neither is sent if the settings cannot be read:
-        // the client then says nothing, never a reassuring default.
+        // ⭐ The reset policy, only while the wipe is ARMED — the warden's own
+        // *armed together or not at all*; disarming the wipe (`config
+        // world.reset.mode off`) drops the sentence in the same act. ⚠ Not sent
+        // if the settings cannot be read: the client then says nothing, never
+        // a reassuring default. (People inside ride `/api/front`'s `inside`.)
         const armed = AppApi.setting(AppSettingKeys.worldResetMode) === 'enforce';
         const policy = AppApi.setting(AppSettingKeys.worldResetPolicy);
-        // (Armed with no policy the warden refuses to arm: kept.)
         if (armed && policy) response.resetPolicy = policy;
-        else response.kept = true;
       } catch {
-        /* same */
+        /* the world is not up — omit */
       }
       try {
         // The running build (live-ops): absent when there is none to name.

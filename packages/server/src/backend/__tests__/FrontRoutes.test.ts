@@ -272,7 +272,7 @@ describe("GET /api/front — Coming up merges two calendars (W8 C5)", () => {
 });
 
 describe("GET /api/front — the masthead", () => {
-  it("names the Prime Minister's seat holder (never \"acting\"), and the show's host carries no seat", async () => {
+  it("names the Prime Minister's seat holder, *acting* on the founder default, and the show's host carries no seat", async () => {
     const face = vi.spyOn(CompactApi, "publicFaceOfOffice").mockResolvedValue({
       name: "Bobalu Smallberries",
       seat: "Prime Minister",
@@ -286,6 +286,7 @@ describe("GET /api/front — the masthead", () => {
     expect(body.masthead).toEqual({
       name: "Bobalu Smallberries",
       seat: "Prime Minister",
+      acting: true,
       avatar: "avatar/bobalu-smallberries.png",
     });
     expect(body.show.host).toEqual({ name: "Ada Lovelace" });

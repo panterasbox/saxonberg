@@ -611,6 +611,7 @@ async function publicFaceOfOfficeImpl(
   const name = await characterName(held.holderPlayerId);
   if (!name || name === held.holderPlayerId) return null;
   const face: CompactPublicFace = { name, seat: office.getDisplayName() };
+  if (held.byDefault) face.acting = true;
   const avatar = await characterAvatar(held.holderPlayerId);
   if (avatar) face.avatar = avatar;
   return face;

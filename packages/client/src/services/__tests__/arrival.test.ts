@@ -15,6 +15,10 @@ import {
   readAdIntent,
   captureAdIntent,
   takeAdIntent,
+  playingCarrier,
+  continueWatching,
+  arrivalWatching,
+  keepAdIntent,
 } from "../arrival";
 
 describe("readArrival — D7's table", () => {
@@ -129,6 +133,33 @@ describe("the ad a link names (hiring D16)", () => {
     window.history.replaceState({}, "", "/?ad=job%20quit");
     captureAdIntent();
     expect(window.location.search).toBe("");
+    expect(takeAdIntent()).toBeNull();
+  });
+});
+
+describe("the front page's follow-ups (front-page D17)", () => {
+  const listing = { name: "weekly-broadcast", title: "The weekly broadcast", live: true, feeds: { youtube: "UC1", kick: "k1" } };
+
+  it("the page plays a live program on the arrival's carrier, else its first proven feed", () => {
+    expect(playingCarrier(listing, { door: "kick", carrier: "kick", watch: null })).toBe("kick");
+    expect(playingCarrier(listing, { door: "twitch", carrier: "twitch", watch: null })).toBe("youtube");
+    expect(playingCarrier(listing, { door: null, carrier: null, watch: null })).toBe("youtube");
+    expect(playingCarrier({ ...listing, live: false }, { door: null, carrier: null, watch: null })).toBeNull();
+  });
+
+  it("Continue watching inside keeps the playing carrier on the tab's arrival", () => {
+    window.sessionStorage.clear();
+    window.history.replaceState({}, "", "/");
+    continueWatching("youtube");
+    expect(arrival().carrier).toBe("youtube");
+    expect(arrivalWatching(listing, false)).toEqual({ program: "weekly-broadcast", carrier: "youtube" });
+  });
+
+  it("Apply inside keeps the guild's ad for the first entry, by pattern only", () => {
+    window.sessionStorage.clear();
+    keepAdIntent("/guild/moderators/ads/join");
+    expect(takeAdIntent()).toBe("/guild/moderators/ads/join");
+    keepAdIntent("not an ad");
     expect(takeAdIntent()).toBeNull();
   });
 });
