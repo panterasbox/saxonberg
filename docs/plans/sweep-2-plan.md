@@ -1,0 +1,660 @@
+# Sweep 2 — the foundation — implementation plan
+
+Executes [sweep-2-requirements](../requirements/sweep-2-requirements.md). **Kind:** refactor/sweep. **Lead end:**
+kernel. It builds the kept-collection layer and moves every hot scan onto it, gives "who is online" one answer, splits
+the player body's session into the socket (`HasInteractive`) and the played body (`PlayerMixin`), makes teardown chain,
+moves seven `@internal` classes' statics home, fixes the bugs on this ground, and lands ten guards at today's
+baselines. It is sweep-2 of four ([platform-shape-slate](../slates/tech-debt/platform-shape-slate.md) § 3); nothing
+from sweeps 3–5 is pulled in.
+
+Paths are relative to `packages/server/src/mud/` unless they start `packages/` or `docs/`. Line numbers are master
+`b69ba52e2a`.
+
+## Product gaps and requirements conflicts (for the owner, before `/build`)
+
+Listed here and decided nowhere in this plan. Each has the smallest engineering default the build uses **only** if
+the owner has not answered; none is a product choice the plan makes.
+
+| # | what | where it comes from | what the plan does meanwhile |
+|---|---|---|---|
+| PG1 | **`recall`'s fallback limit has no number.** Surface decision 6 says the fallback stays "with a limit". Capping the rows read changes which old pages and posts `recall` can find. | `RecordLogic.ts:569,607` read the whole wiki and every forum entry on a `$text` miss | W10 leaves both sites on the allowlist as `sweep-2: awaiting PG1` and changes nothing until the owner gives the cap |
+| PG2 | **Pet names.** The kept table lists "pet names" and step 25 says "a name another pet holds is refused". Shipped code refuses only a **connected player's** name (`lib/husbandry/Bonded.ts:748–754`; its comment says the pet half belongs to the naming slate). Refusing another pet's name is a behavior change the transcript does not list. | requirements table vs step 25 vs *"no player-visible line changes"* | W7 keeps the shipped rule on the online-name key; the pet-name keeper (K10) is built only on the owner's yes |
+| PG3 | **"A second window fires an event"** (surface decision 2). No shipped listener needs it: the six session listeners all act on the first connection. Review question P17 asks who listens to every new global event. | reuse ledger row *session events* | W7 keeps `who` right by the direct report in `addInteractive` (D4) and emits `Events.PlayerConnectionJoined` as the requirements say; the owner may strike the event |
+| PG4 | **The soak's recount needs a door.** "Every keeper matches a recount" needs something a wire drive can call. A `testharness` subcommand would be a new command; the command sheet says none. | soak drive | the plan uses a route in `packages/server/src/backend/TestHooks.ts` (test worlds only, no verb). If the owner wants a verb, that is a sheet change |
+| RQ1 | **#376 (field-population 7, 10) sits on sweep-4's ground.** The triage placed it "in husbandry/soil (Growing, Soil move this build)"; the requirements then moved Growing and Soil to sweep-4 but kept the drive green as a goal. | bug triage vs Non-goals | W12 fixes the bug at its cause and moves no code; if the cause needs the Growing/Soil split, the build stops and says so |
+| RQ2 | **"Signing out mid-shift … never ran for players" is half true.** `Avatar.onLinkdead` already settles the shift (`Avatar.ts:2071–2075`). What never ran is the *destruct* settle (`Employed.onDestruct`), which covers a body retired while on shift. Step 10 passes today on the first path. | transcript line 2 | W6 fixes the chain; step 10 is asserted on both paths |
+| RQ3 | **"A protocol with refusing defaults"** (Mobile). The shipped recipe (`Exitable.canExit` answers yes, `Mobile.beforeTraverse` says nothing) is an **allowing** default. A refusing default on `canEnter` would refuse entry to every place that never declared it. | requirements Goals vs class-cleanup-slate § 2 | D12 reads it as: the hooks get allowing defaults on the protocol's host, and a destination that does not speak the protocol is a typed throw (code asked the impossible), not a silent skip |
+
+P2 host flags that need the owner's ruling are in *Host placement*.
+
+## Grounding
+
+Verified by opening the file this cycle.
+
+**The registry.** `StuffApi.#indexes` (`api/stuff.ts:174`) holds `byId`, `byTemplatePath` (keyed on the raw identity
+stamp, `:293`) and `byMixin`; only `#updateIndexes` (`:286`) writes them, from `register` (`:1482`) and `unregister`
+(`:1766`). The comment at `:294–300` rules that this is *"not a bucket for a feature's slice … the start of an
+ever-growing bag of indexes"*: the layer is therefore **not** more indexes inside `StuffApi`. `register` runs at
+construction, **before** hydration and `onCreate` (`:1362–1363`), so a rule evaluated at register sees default field
+values. Five create paths exist: `clone` (`:499`), `singleton` (`:911`), `create` (`:1165`), `createSync` (`:1218`),
+`singletonSync` (`:1288`); only `create`'s tail emits `StuffCreated` (`:1375`), which has no production listener.
+`RegistryWideReaders` (`:88–150`) names 15 `(template, method)` pairs; seven of them are scans this build removes.
+
+**Destruct.** `#destructCore` (`:1698`) calls `canDestruct` and `onDestruct` through `callDestructHook`, a `typeof`
+probe (`:2307`). `Stuff.onDestruct` is a no-op terminal (`lib/stuff/Stuff.ts:1582`), so the probe is not needed.
+25 files override `onDestruct`; `Avatar.onDestruct` (`lib/character/Avatar.ts:2017–2043`) is the only one that never
+chains. `Employed` (`lib/employment/Employed.ts:940`) and `Behaved` (`lib/behavior/Behaved.ts:436`) chain through a
+`Base.prototype` probe instead of `super`. `Contacts.onDestruct` (`lib/social/Contacts.ts:411`) is correct and never
+runs on a player.
+
+**Dormancy.** Eviction is `PersistableApi.retire` → `StuffApi.destruct` (`PersistableLogic.ts:1477–1516`), with
+`markForRevert()` on the retired tree. `ContainerMixin` derives "dormant" inline as *persistable with a record that
+stands* (`lib/spatial/Container.ts:917–918`) and `Chattel.keepTitleThroughDestruct` (`lib/chattel/Chattel.ts:295`) is
+its per-item workaround.
+
+**State and hot reload.** `WarmedIndex` (`lib/persistence/WarmedIndex.ts`) is storage only and its header says where
+state may live: *on the record class or a registry holder, never the logic singleton*. Logic singletons hold state
+anyway: about 201 initialized instance fields across 52 of 87 `platform/idea/api/*Logic.ts` files, plus about 107
+module-level mutable bindings (a grep estimate; W1's census is the number). `PlayerLogic.avatarsByPlayerId` /
+`avatarsByUserId` (`PlayerLogic.ts:146`, and below `getAllAvatars`), `EmploymentLogic`'s business cache and roster memo (`:2612–2624`,
+`:2686–2687`), `PresenceLogic`'s four subscription handles (`:225–228`), `PerceptionLogic`'s module-level modality
+caches (`:614–641`) and `StandingApi.#staged` (`api/standing.ts:411`) are the ones on this ground.
+
+**Presence.** `connectedAvatars()` (`PlayerLogic.ts:590`) filters every loaded avatar; 15 production call sites.
+`SocialApi.online()` forwards to it (`PresenceLogic.ts:87,234`); 6 call sites. `getAllAvatars()` has 4 and
+`getAllInteractives()` 6 outside the connection layer. A parked body answers `isConnected()` from its vessel
+(`Avatar.ts:2418–2428`), and a vessel reports the real `playerId` while the field body keeps the slot
+(`PlayerLogic.ts:209–232`). The slot is swapped by acts, not by lifecycle: `PrimaryAvatar.ts:111`,
+`ConditionLogic.ts:781–785,1262–1265,1329`, `Avatar.ts:2038`. The residency, fire and weather ticks each walk every
+interactive's holder to its room (`ResidencyLogic.ts:127`, `FireLogic.ts:407`, `WeatherLogic.ts:931,1463`); the
+residency walk crosses circle boundaries with `SecurityApi.projectAcross` per holder.
+
+**The session.** `HasInteractive` (`lib/connection/HasInteractive.ts`) already holds only the connection set, the
+`prompt` verb, the `canEvict` veto, `hasLiveSession`, the portrait and `presenceStatus`. `Login` composes it
+(`platform/idea/Login.ts:125`) and repeats `handleMessage`/`handleEnvelope` (`:825–835`). `SandboxAvatar` overrides
+`shouldPersist`, `startAutoSave` (no-op), `announceSessionPresence` (silent) and `onLinkdead`; `ShadeAvatar` overrides
+`startAutoSave` (no-op). `FocusedMixin` (`lib/command/Focused.ts`) is composed once, in `ShelledCharacter`
+(`lib/shell/ShelledCharacter.ts:43`), which only `Avatar` extends.
+
+**Mobile.** `callTraverseHook` (`lib/spatial/Mobile.ts:895`) probes `canEnter` (`:702`), `onExited` (`:809`),
+`onEntered` (`:812`) and `onTraversed` (`:814`). Implementers: `canEnter` 2 (DropInRoom, Booth), `onExited` 4,
+`onEntered` 6, `onTraversed` 2 mixins (Cartographer, Respiration). `canExit` already has its default on
+`lib/boundary/Exitable.ts`. `autoLookOnArrival` / `autoIntroduceOnArrival` (`Mobile.ts:577,609`) return early unless
+the mover is `Focused`; outside callers are `Avatar.ts:1195`, `GotoController.ts:94`, `Rope.ts:976`, `Line.ts:456`.
+
+**Change notification.** `ContainableMixin.setContainer` (`lib/spatial/Containable.ts:498`) is the one containment
+write; `move` and `placeDirect` both end in it (`ContainmentLogic.ts:201,668`). `ShadowChangedEvent`
+(`lib/events/ShadowChangedEvent.ts`) is declared in six mixins' `subscribableFields` and never fired;
+`ShadowApi.attach` / `detach` / `_detachAllForHost` (`api/shadow.ts:116,197,439`) are the three firing sites. The
+document write funnels call `DocumentCatalogue.forget` (`DocumentLogic.ts:176,582,1463,1719`); the template-row
+write funnel has no equivalent, and W1 finds it and adds the call there.
+
+**Database.** Declared indexes (read from `packages/server/src/schema/*.yaml`): `users` `{createdAt}` only; `chattel`
+and `chattel_events` none; `ballots` `{vote,voter}`, `{vote,slip}`; `contracts` no `lapsesOwed`; `chronicles`
+`{owner}` only; `accountability_events` `{victim}`, `{sessionId}`; `location_graph` no `template`; `parties` already
+has `{memberIds}`; `documents` has the wildcard `{kind, keys.$**}` that `DocumentApi.findKept` (`api/document.ts:544`)
+reads. `FloorLogic.keptSeatHolder` (`:1612`) replays `electionsFiled` (`:1629`). `StandingApi.rollOf`
+(`api/standing.ts:614`) holds logic and state on the Api and reads every `User`.
+
+**Gates.** 144 `lint:*` scripts; `lint:family` derives the roster (`packages/server/scripts/lint-family.ts`). Ceilings
+are constants whose comments carry the "stated rise" prose (`check-mixin-clusters.ts:48` = 42,
+`check-lib-statics.ts:241` = 327, `check-duck-typing.ts:64` = 424, `check-mixin-shadows.ts:44` = 50).
+`check-lib-statics.ts:447–450` tallies `@internal` and never adds it to the count. Allowlist files have a precedent
+(`scripts/wizard-axis-allowlist.txt`). `.githooks/pre-commit` is bash and has three checks. The census's `scan.cjs`
+was never committed.
+
+**The seven `@internal` classes** (statics · production callers): `ThermalDose` 20 · CraftingLogic, Recipe;
+`CombatNarration` 16 · CombatLogic; `ContractRecord` 9 · ContractLogic; `AccountBalance` 9 · BankingLogic,
+CentralBank; `Freshness` 16 · BulkableLogic, CraftingLogic, Butcherable, ConsignmentShelf, Contaminable, and three
+pack files (Fish, Postmortem, TransfuseController); `ArchiveEvent` 5 · ArchiveLogic; `HeadSeed` 7 · HerdRegistry,
+Livestock. **No caller is author code**: every one is `lib/`, `platform/idea/` or a pack's own `src/`.
+
+**Siblings** (`git diff --name-only origin/master...origin/build/<x>`): build/forums touches `Avatar.ts`,
+`Interactive.ts`, `api/player.ts`, `PlayerLogic`, `SocialLogic`, `SubjectLogic`, `ForumsLogic`, `RecordLogic`,
+`ModerationLogic`, `CompactLogic`, `FloorLogic`, `PressLogic`, `VoteLogic`, `CardRegistry`, `ReactionRegistry`,
+`lib/stuff/Stuff.ts`, `check-mixin-clusters.ts`. build/front-page touches `Login.ts`, `PlayerLogic`, `BankingLogic`,
+`ContractLogic`, `EmploymentLogic`, `FloorLogic`, `StandingLogic`, `api/standing.ts`, `LedgerStandings`,
+`WorldClockRegistry`, `TestHarnessLogic`, `users.yaml`, `check-mixin-clusters.ts`, the wire harness and the hiring,
+floor and paths drives. build/culture-language touches `Login.ts`, `Mobile.ts`, `Behaved.ts`, `Employed.ts`,
+`Organization.ts`, `EmploymentLogic`, `CraftingLogic`, `SocialLogic`, `ConditionLogic`, `TestHarnessLogic`,
+`check-lib-statics.ts`. **`api/stuff.ts`, `HasInteractive.ts`, `Containable.ts`, `Focused.ts`, `Exitable.ts`, every
+new file and every schema doc but `users.yaml` are untouched by all three.**
+
+## New substrate
+
+| # | thing | category · home | ledger |
+|---|---|---|---|
+| N1 | `KeptIndex<M>` — key → set of members, with the reverse map | value class · `lib/collections/KeptIndex.ts` | genuinely new. Searched: `WarmedIndex` (key → one value, no reverse map), `PathTrie`, the MQL dependency index, `ParcelRegistry`'s hand maps, `employeeRosters` (the shape it generalizes; ledger row *a roster kept by events*) |
+| N2 | `KeptDeadlines<M>` — a heap by deadline with removal | value class · `lib/collections/KeptDeadlines.ts` | genuinely new. Searched: `WorldClockRegistry` (min over a map, `:917,988`), `SchedulerRegistry`, `CardRegistry`, `ReactionRegistry`: no heap exists |
+| N3 | `KeptApi` → `KeptLogic` → `KeptRegistry` | Api · logic singleton (`/platform/idea/api/kept`) · registry Idea (`platform/idea/registry/KeptRegistry.ts`) | genuinely new (the requirements name it so). Shape copied from `AccessApi` → `AccessLogic` → `AccessRegistry`; P19 holds: state must outlive a logic reload |
+| N4 | `KeptDeclaration` | a type exported by `api/kept.ts`; each instance a `static readonly` on the class that answers the read | genuinely new. Precedent for a declared static the framework reads: `static fieldMeta`, `static cleanupOnDestruct`, `static subscribableFields` |
+| N5 | `PlayerMixin` | mixin · `lib/connection/Player.ts`, `Mixins.Player` | ledger row *the session's life*, as the owner split it (12-24) |
+| N6 | `Events.PlayerConnectionJoined` | an entry in `lib/events.ts` | ledger row *session events* (PG3) |
+| N7 | protocol defaults: `Exitable.canEnter` / `onEntered` / `onExited`, `Mobile.onTraversed`, `Stuff.canDestruct` terminal | `@hook` methods on existing hosts | reuse: the `canExit` / `beforeTraverse` / `onDestruct` recipe. Each has 2+ implementers |
+| N8 | gates: `lint:set-scans` (G1+G2), `lint:logic-state` (G8), `lint:host-branches` (G4), `lint:kernel-content` (G5), `lint:hook-chains` (G7), `lint:payload-folds` (G9), `lint:ceiling-rises` (G10) | `packages/server/scripts/` | new scripts where no gate reads the shape; G3 and G6 extend `check-mixin-clusters` and `check-lib-statics` |
+
+Nothing else is new: no document kind, no collection, no new Api beside `KeptApi`, no new module category.
+`WarmedIndex` is **reused** as the layer's third storage shape.
+
+## The surface, by kind
+
+### The layer (D1–D6)
+
+**Three storage shapes, three feeds, one registry.**
+
+- **Storage** (value classes, no world knowledge): `KeptIndex` (a set is an index with one key; a count is a
+  bucket's size), `KeptDeadlines`, `WarmedIndex` (key → value, unchanged).
+- **Feed** — how a keeper hears a change:
+  - `derived` — members are live `Stuff`. The declaration names `from` (a mixin name), a synchronous `keysOf(member)`
+    that reads only the member's own state, and `reads` (the `Mixin.field` names that rule reads). The layer
+    re-evaluates one member when it is told that member changed.
+  - `written` — the act that changes the relation writes the entry (`KeptApi.set` / `drop`). For registries that own
+    non-`Stuff` entries and for relations between identities.
+  - `rows` — the keeper is derived from content. The declaration names path prefixes; a template row or document
+    written or deleted under one marks the keeper stale and its next read rebuilds.
+- **Lifetime** — `live` (a member that unregisters leaves) or `relation` (members are `getIdentityPath()` strings; an
+  unregister of a body whose record stands is **not** a change).
+- Every declaration also carries `rebuild()` (the one sanctioned full walk: first read, registry reload, audit) and
+  `readers` / `writers` (call-security policies).
+
+```ts
+// api/kept.ts — call shapes only
+export interface KeptDeclaration<M = unknown, V = unknown> {
+  readonly name: string;                         // 'player.online'
+  readonly storage: 'index' | 'deadlines' | 'values';
+  readonly feed:
+    | { kind: 'derived'; from: string; reads: readonly string[];
+        keysOf(member: M): readonly string[] }
+    | { kind: 'written' }
+    | { kind: 'rows'; under: readonly string[] };
+  readonly lifetime: 'live' | 'relation';
+  rebuild(): KeptEntries<M, V> | Promise<KeptEntries<M, V>>;
+  readonly readers: SecurityPolicy;
+  readonly writers?: SecurityPolicy;
+}
+```
+
+| `KeptApi` static | gate | P34 · P35 · P36 |
+|---|---|---|
+| `members(decl, key?)`, `countOf(decl, key?)`, `has(decl, key, member)` | `decl.readers`, checked in `KeptLogic` against the calling frame and counted per reader like `#recordRead` | the keeper's owner is the class that declares it · its feed · one bucket read |
+| `value(decl, key)`; `earliest(decl)`, `due(decl, nowS)` | `decl.readers` | same |
+| `set(decl, member, keys \| atS \| value)`, `drop(decl, member)` | `decl.writers` | writes |
+| `touch(member)` | the member itself, `StuffApi`, `PersistableLogic`, `TemplateLogic` (participant contract: `FromMixin` with `where: caller === member`, `AnyOf` the three modules) | — |
+| `forget(member, dormant)` | `FromModule('/api/stuff#StuffApi')` | — |
+| `rowWritten(path)` | the template and document write funnels' modules | — |
+| `audit()` | `FromModule` of `TestHarnessApi` only | recount, test worlds |
+
+`touch` is object-first by nature (an object reporting itself, as `EmploymentApi.noteEmployments(actor)` is today);
+it enters `check-object-verbs`' per-method exemptions with that reason (W11).
+
+**The funnels** — the closed list of places that call the layer:
+
+| change | funnel | call |
+|---|---|---|
+| created | the tail of all five create paths in `api/stuff.ts`, after `onCreate` | `KeptApi.touch(obj)` |
+| restored | `PersistableLogic` after `onRestored` (`:1875`); `TemplateApi.restoreFromTemplate` | `touch` (the hydrator bypasses setters) |
+| destroyed / unloaded | `StuffApi.unregister` (`:1766`) | `forget(obj, dormant)` |
+| moved | `ContainableMixin.setContainer` | `touch(this)` |
+| a declared field changed | every method that writes a field some declaration `reads` | `touch(this)` — **enforced by `lint:set-scans`** (D5) |
+| a relation changed | the act | `set` / `drop` |
+| content changed | document save / delete, beside `DocumentCatalogue.forget`; template save / move / delete | `rowWritten(path)` |
+
+### Kept answers (every HOT site, and the WARM ones a shared keeper answers)
+
+K-rows are keepers; I-rows are indexes; Q-rows are a narrower query with no keeper. "Census" numbers are the row's
+line in the scan census.
+
+| # | keeper | storage · feed · lifetime | declared on | kept by | replaces (site) | wave |
+|---|---|---|---|---|---|---|
+| K1 | `player.body` — player id, user id → the body of record | index · written · live | `PlayerLogic` | `registerAvatar` / `unregisterAvatar` (create, die, reembody, destruct) | `avatarsByPlayerId`, `avatarsByUserId` | W7 |
+| K2 | `player.online` — keys `''` and `name:<lower>` | index · derived from `Player` · live; reads `HasInteractiveMixin.interactives`, `PlayerMixin.parked`, `NamedMixin.name` | `PlayerLogic` | connect · last drop · reconnect · sign-out · park / unpark · a vessel's connect or drop (it touches its parked body) · the slot swap | `connectedAvatars` (HOT `:592`) and its 15 callers; `online()`'s 6; `Bonded.ts:751`; `activeMemberCount`'s first half | W7 |
+| K3 | `place.occupied` — room id → the bodies with a socket there | index · derived from `Player` · live; reads `interactives`, `ContainableMixin.container` | `PlayerLogic` | a body's move · connect · drop | `ResidencyLogic:127`, `FireLogic:407` (HOT), `WeatherLogic:931,1463`, `StreamLogic:2439` (HOT), ships' "is a player aboard" | W7 |
+| K4 | `stream.onAir` — hosts on air; `program:` hosts | index · written · live | `StreamLogic` | the broadcast phase change; program set / cleared | `LookController:953` (HOT), `StreamLogic:2293,2378`, `CourtLogic:485` (#383-4) | W7 |
+| K5 | `attendant.leased` — points with a live lease or queue; `cust:<identity>` | index · derived from `Attendant` · live | `AttendantLogic` | lease taken / dropped, queue joined / left | `AttendantLogic:107` (HOT); its `RegistryWideReaders` pair | W3 |
+| K6 | `banking.branches` — corpo key → branch | index · derived from `Bank` · live | `BankingLogic` | the bank's arrival and removal | `branchOf` (#383-8) and its unrefreshed memo | W9 |
+| K7 | `banking.accounts` (id → row) and `banking.accountsByOwner` (`o:<owner>`, `ob:<owner>\|<bank>`) | values + index · written | `BankingLogic` | the account row's save and removal; the warm | `indexedAccounts` (HOT `:238`); `AccountBalance`'s 9 statics | W9 |
+| K8 | `employment.businesses` — `loc:<place>`, `prop:<proprietor>` | index · derived from `Business` · live; reads `operatingLocations`, `proprietor` | `EmploymentLogic` | a business created, destroyed or re-pointed | `allBusinessesImpl` (HOT `:1028`), the three cache fields, `getOperatingRevision` | W9 |
+| K9 | `employment.roster` — `org`, `org#position` → identities | index · derived from `Employed` · **relation**; reads `EmployedMixin.employments` | `EmploymentLogic` | the `employments` setter (hire, fire, quit); entries leave when the record does | `employeeRosters` + `noteEmployments`; `tellAuthorities` (#383-3); `findOrganizationImpl`'s sibling pair | W9 |
+| K10 | `husbandry.petNames` | index · derived from `Bonded` · live | `BondedMixin` | naming, renaming | **PG2 — built only on the owner's yes** | W7 |
+| K11 | `recipes.byCapability`, `recipes.byInput` | index · rows (the recipe folders) | `RecipeCatalogue` | the catalogue's load and any recipe row written | `recipeTaking` (#383-14), `matchBuild`'s whole-roster argument, `Billet.ts:157` | W9 |
+| K12 | `schedules.byDeadline`; `byHost`, `byTag`, `byScope` | deadlines + index · written | `WorldClockRegistry` | schedule · cancel · fire · host rebased | `:917`, `:988` (HOT); `:347,359,375,1098` | W10 |
+| K13 | `cards.expiry`, `reactions.expiry` | deadlines · written | `CardRegistry`, `ReactionRegistry` | opened · touched · expired | their expiry sweeps (census "every row" table) | W10 |
+| K14 | `parcel.byHolder`, `parcel.byOwnerKey`, extent → bucket reverse maps | index · written | `ParcelRegistry` | grant · revoke · transfer · subdivide | `ParcelRecord.findAll` (HOT `:762`), `heldUnitOf` / `heldUnitsOf` (HOT), `extentsHeldBy` (HOT `:343`), `deindexExtent` ×4, `ParcelLogic.parcelsOn*` (#383-15) | W2 |
+| K15 | `standing.roll` — `stock\|account` → member | values + index by stock · written | `StandingLogic` | the standing ledger post; an account's character list or Compact character changing | `StandingApi.rollOf` (HOT `:616`), `#staged` | W10 |
+| K16 | `floor.seatHolder` — `body\|house` → identity | values · written, filled per key on first read | `FloorLogic` | the seat filled or vacated | `keptSeatHolder`'s replay in every authority check | W10 |
+| K17 | `forums.openObjections` — subject → count | values · written, filled per key on first read | `ForumsLogic` | an objection posted or resolved | `readArgumentLens` (HOT `:445`) | W10 |
+| K18 | `subject.byAudience` | index · rows (subject documents) | `SubjectCatalogue` | a subject saved or deleted, its readers changed | `readableImpl` (HOT `:374`) | W10 |
+
+| # | index or query | why | site | wave |
+|---|---|---|---|---|
+| I1 | `users {playerIds: 1}` | five reads find one account by a character | `CompactLogic:118`, `ModerationLogic:1653,2593`, `StandingLogic:932`, `VoteLogic:494` | W10 |
+| I2 | `chattel {chattelId: 1}` unique; `chattel_events {chattelId: 1}` | every release of a titled good scans | `ChattelRecord:82` | W2 |
+| I3 | `ballots {voter: 1}` | the compound `{vote, voter}` cannot serve `voter` alone | `VoteLogic:583,600` | W2 |
+| I4 | `contracts {lapsesOwed: 1}` | read at every sign-in | `ContractLogic:760` | W9 |
+| I5 | `chronicles {where: 1}` | custody trail by place | `trade-medicine … BankReading.ts:97` | W2 |
+| I6 | `accountability_events {victimFor: 1}`, `{killerFor: 1}` | an `$or` needs both branches indexed | `AccountabilityLogic:136` | W2 |
+| I7 | `location_graph {template: 1}` | every non-place row save | `LocationGraphRegistry:257` | W2 |
+| Q1 | `location_graph` by `identity` prefix range, scoped to the saved row's neighborhood | `identity` is indexed | `LocationGraphRegistry:993` | W2 |
+| Q2 | `findKept(kind, 'state', …)` for open cases, live bills, waiting hires, open claims | the wildcard key index exists | `CourtLogic:762`, `FloorLogic:2258`, `EmploymentLogic:469`, `Store.ts:1111` | W9, W10 |
+| Q3 | `ContractRecord` by `{kind: 'watch', state: 'claimed'}` | `{kind, state}` exists | the 30 s watch sweep | W9 |
+| Q4 | `PartyRecord.find({memberIds})` | index exists | `PartyLogic:637` (#383-13) | W2 |
+| Q5 | one folder level: a depth-bounded path range, or `limit 1` under a prefix | no subtree listing to answer "has children" | `CmsLogic:783,857`, `CdController:132` | W10 |
+| Q6 | a body's own connections | the answer is on the body | `ConnectionLogic:181` `originOf` (HOT; `who` × n) | W7 |
+| Q7 | `findAvatarByPlayerId` + `isConnected()` | keyed | `ContractLogic:545` (HOT), `EmploymentLogic:315`, `CourtLogic:977,991`, `FloorLogic:2136` (#383-9…12) | W7 |
+| Q8 | the principal's own employments × `publishes` | the state is on the principal | `PressLogic:195` (#383-5) | W10 |
+| Q9 | `EmploymentApi.rosterOf` | the organization keeps its roster | `CompactLogic:758` (#383-6) | W10 |
+| Q10 | the identifiable-kind rows, seeded by the item's signature | no world walk; the same item names the same decoy | `MagicLogic:1986` (#383-7) | W3 |
+| Q11 | `countDocuments` on the indexed `writtenAt` range | count, do not fetch | `PlayerLogic:306` | W7 |
+
+**Not here, and named:** `ChannelCatalogue.audienceFor` (build/forums, !916); `RecordLogic:569,607` (PG1). Every
+other WARM row stays on the allowlist as `sweep-5` with its census line as the reason.
+
+**#383's four object verbs** (16–19): `Organization.label()`, `combatant.moraleBand()`, `material.servingKgOf()` /
+`servingsOf()`, `member.getActivePartyPath()`; the Api statics are deleted (W9, W4).
+
+### The five caches
+
+| cache | refreshed by | wave |
+|---|---|---|
+| descriptions under a shadow | `ShadowApi.attach` / `detach` / `_detachAllForHost` fire `ShadowChangedEvent` (`EventApi.fire`, keyed to the host as the descriptors already declare) | W3 |
+| perception's modality caches | deleted: by-name is a keyed `findByTemplatePath`; by-organ resolves over the seven-name vocabulary. No cache, nothing to refresh | W3 |
+| the grid and drainage caches | `GridCatalogue` and `WatercourseCatalogue` declare a `rows` feed over their folders; the layer invalidates them. A pack catalogue is reached through the kernel layer, never by name (P4) | W3 |
+| the online-player maps on a logic singleton | K1, K2 | W7 |
+| nothing listens for creation | the create-tail funnel (D3). `Events.StuffCreated` keeps its emit; it is no longer the mechanism | W1 |
+| `HasLine`'s works reference (#191) | `getWorks()`'s remaining sync readers re-find through `currentWorks` (`lib/augmentation/HasLine.ts:277–290`); the cached field goes | W3 |
+
+### `HasInteractive` vs `PlayerMixin` vs the person, member by member
+
+| member (in `Avatar.ts` today) | goes to | note |
+|---|---|---|
+| `sendMessage`, `handleMessage` delivery, `handleEnvelope` | **`HasInteractive`** | `Login.ts:825–835` deleted. The record-layer producer and the feed computation inside `Avatar.handleMessage` stay with the played body as a `PlayerMixin` override that chains |
+| `getRoutingRules` | **`HasInteractive`** | P2 flag H3 |
+| `isConnected`, `isLinkdead`, `prompt`, the `canEvict` veto, portrait, `presenceStatus` | stay on `HasInteractive` | |
+| `hasLiveSession` | default stays on `HasInteractive`; the `sessionActive` override moves to `PlayerMixin` | |
+| `enter` and its steps (`resolveArrival`, `sayArrival`, `announceFirstArrival`, `assertStartingLocation`, `armSession`, `buildWelcomePayload`, `sendWelcome`, `openSessionSubscription`, `openArrangementGuarded`, `markSessionStarted`) | **`PlayerMixin`** | |
+| `announceSessionPresence`, `onLinkdead`, `bookDropGrace`, `dropGrace`, `clearDropGrace`, `dropGraceMs`, `DROP_GRACE_MS` | **`PlayerMixin`** | `SandboxAvatar`'s two overrides keep working by `super` |
+| `sessionActive`, `leaveIntent` / `setLeaveIntent`, `signOutHold`, `retireSignedOutBody`, `signOutRetirement`, `signOutRecheck` + its three methods, `claimForLogin`, `retireIfSessionless`, `SIGN_OUT_RECHECK_MS` | **`PlayerMixin`** | |
+| `commandsInFlight` + the `executeCommand` override | **`PlayerMixin`** | |
+| `lastSeen`, `getLastSeen`, `markSeen` | **`PlayerMixin`** | persisted field; stays public for the applier |
+| `leftAtS` (+ accessor, `getLeftAtS`), `wakeFromAbsence`, `_nightLine`, the `isLinkdead` in-night override | **`PlayerMixin`** | the trigger only; the night is `Character.sleepThroughAbsence` |
+| autosave: `periodicSaveHandle`, `startAutoSave`, `stopAutoSave`, the `world.autosave.interval` setting | **`PlayerMixin`** | P2 flag H1 |
+| `parked`, `isParked`, `setParked`, the `isConnected` and `canEvict` overrides | **`PlayerMixin`** | P2 flag H2 |
+| `onDestruct` | split: the session half (`stopAutoSave`, `clearSignOutRecheck`, detach interactives) to `PlayerMixin`; belief flush, guest map and `unregisterAvatar` stay on `Avatar`; **both chain `super`** | #265 |
+| `onRestored`'s ambient refresh | `Character.onRestored` | every person |
+| `reconcileSleep`'s freeze | `Character.reconcileSleep`, asking a `Character` hook `isHeldAbsent()` (default `false`: an NPC never); `PlayerMixin` answers `isLinkdead()` | P2 flag H4 |
+| `settleToLeaving` | `Character` (it reconciles the body's own clocks) | called by `PlayerMixin` at the grace's end |
+| `holdIfInWater` | `RespirationMixin` (it holds a body at the surface of the water it is in) | called by `PlayerMixin.onLinkdead` |
+| `filterMessage` + `ignoresSpeakerOf` | `ContactsMixin` (the ignore list is its own) and `CommsMixin` (`holdIfUnreachable` is already there), each chaining | |
+| `applyStartLocation` | `Character` | NPCs spawn too |
+| the body verbs in `commandContributions` (`analyze`, `measure`, `readings`, `sample`, `fit`) | `Character.commandContributions` | **only if** the affordance merge leaves NPC affordances unchanged; otherwise they stay and it is recorded (surface decision 1) |
+| the reference verbs, `hints.*`, `spoiler.appetite`, `teachOnce` | `AuthorMixin` / `WorkspaceMixin` / `FocusedMixin` by each one's header sentence | setting keys unchanged |
+| composition, identity, the account, `onCreate` / `save`, `recordFirstArrival`, `mortalArc`, fork/merge slices, maps | stay on `Avatar` | |
+| `setClientState`, `installDefaultLoadout`, `subscribableFields` | stay (the survey's "unclear" 130 lines) | sweep-5 |
+
+Mobile: `autoLookOnArrival`, `autoIntroduceOnArrival` and the `movement.arrivalCommand` setting move to
+`FocusedMixin` with their names and the setting key unchanged; the five callers narrow with `MixinApi.isFocused`.
+
+### Retired
+
+`callDestructHook`; `callTraverseHook`; `PlayerLogic.avatarsByPlayerId` / `avatarsByUserId`; `EmploymentLogic`'s
+`businessCache*`, `businessBy*`, `employeeRosters`, `rostersFilled`, `fillRosters`;
+`BusinessMixin.getOperatingRevision`; `PerceptionLogic`'s modality caches and `_resetModalityCacheForTest`;
+`StandingApi.#staged` and the body of `StandingApi.rollOf` (it forwards); the seven classes' statics; seven
+`RegistryWideReaders` pairs (attendant, banking, employment ×3, press, magic) with one added (`/platform/idea/api/kept`,
+`rebuild`); `MIXIN_CLUSTERS_CEILING` (replaced by the per-class baseline); `MagicApi.decoyNameFor`,
+`EmploymentApi.organizationLabel`, `CombatApi.moraleBand`, `MaterialApi.servingKgOf` / `servingsOf`,
+`PartyApi.activePartyOf`; `Login`'s message handlers; the local sign-out helpers in the sleep and hiring drives.
+
+### The command layer
+
+None. No view, verb, option or line is added. `movement.arrivalCommand`, `world.autosave.interval`,
+`connection.dropGraceMs`, `hints.*` and `spoiler.appetite` keep their keys and defaults.
+
+### Names
+
+`Kept*` collides with nothing in `api/` or `lib/` (the existing words are `fileKept` / `listKept` / `findKept` on
+`DocumentApi`, which mean *a document a kind's keeper files*; the layer's doc states the difference in its first
+paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already mean the played character.
+`Mixins.Player` is free.
+
+## A shared mechanism changed — consumer census
+
+| mechanism | readers (grep, this cycle) | drive step |
+|---|---|---|
+| **who is online** | `connectedAvatars`: BroadcastController, FloorLogic, CompactLogic, CourtLogic ×4, TestHarnessLogic, PlayerLogic, ContractLogic, PresenceLogic, EmploymentLogic ×2, Bonded. `online`: BroadcastFeed, WhoController, LookController, StreamLogic ×4. `getAllAvatars`: ChannelCatalogue (forums'), SocialLogic:701, PresenceLogic ×2 (broadcast fans: stay, allowlisted LEGIT), MqlGroupProvider | 1–5, 11, 12, 13, 16–18, 25, 31, 39 |
+| **identity → body** | 40 files call `findAvatarBy*` / `avatarsOfUser` (12 logics, TestHooks, CmsSession, three inbound handlers, six controllers) | 6, 12, 13, 17, 22, 35 |
+| **occupied rooms** | residency keep-alive and reset skip, the fire tick, the hourly weather restamp, storm strikes, the stream crawl, ships aboard | 4, 31, 38, 40; fire and weather by unit test and soak |
+| **session events** | PresenceLogic `:271–283`, SocialLogic `:883–895`, `api/standing.ts:380,393`, `backend/BroadcastFeed.ts:304,317`, `backend/TwitchRelayReader.ts:104`, `AttendantLogic:68`. Emitters move from `Avatar` to `PlayerMixin` with payloads unchanged | 1, 2, 3, 5 |
+| **the destruct chain** | 25 `onDestruct` overrides, every `static cleanupOnDestruct`, shadows that define the pair (dispatched by the proxy, so a direct call still reaches them) | 5, 8, 9, 10, 28 |
+| **the layer's funnels** | every create (5 paths), every unregister, every restore, every `setContainer`. A class that gains `PlayerMixin` changes no walk: it stays in the same `byMixin` buckets plus one | all; cost in *Risks* |
+| **`HasInteractive`'s message half** | `Login` and the three avatars; `SensorMixin` above it | 6, 7 |
+| **arrival presentation** | `Mobile.traverse`, `teleport`, `GotoController`, `Rope`, `Line`, `Avatar.enter` | 30, 38 |
+
+## Convergence and divergence
+
+- **C1.** The layer sits beside the registry's own indexes (the type axis), `WarmedIndex`, `DocumentCatalogue.forget`
+  and about ten hand-wired keepers. It reuses the first three and absorbs the hand-wired ones on this ground.
+- **C2 — survivors, each with its retirement.** Six other `WarmedIndex` statics on record classes
+  (`SupplyAggregate`, the standings, `AppSettings`, `WorldClockState`): sweep-5 with #286. `AddressRegistry`,
+  `ChattelRegistry`, `LocationGraphRegistry`, the MQL subscription index, `Warren` members: sound keepers, enrolled
+  for audit only when sweep-5 touches them. `ChannelCatalogue`'s audience set: build/forums. The 63 WARM rows not
+  listed above: sweep-5, each on the allowlist. `Events.StuffCreated`: left emitting; delete in sweep-5 if still
+  unread. `Chattel.keepTitleThroughDestruct`: stays (D6); `containment.ts`'s own hook probe: counted by G7, sweep-5.
+  **`MqlSubscriptionApi` is not touched** and is not a second layer: it re-resolves queries, it keeps no answer.
+- **C2 — the family.** One declaration type, not a keeper class per subsystem. `KeptApi` is one Api for all of them.
+- **C3.** `touch` and `forget` are generic words; they are the layer's only two world-facing verbs and their
+  docstrings say *re-evaluate this member* and *this member unregistered*.
+- **C4.** `KeptIndex` and `WarmedIndex` will look like siblings. Intended: one holds members under keys with a
+  reverse map, the other one value per key with an atomic replace.
+- **C5.** Row-side answers use a database index, not a keeper, wherever one index serves (I1–I7): the database
+  already keeps it.
+- **C6.** For the Api pass: `PlayerApi` now fronts three keepers; `StandingApi.rollOf`'s move leaves the Api thin.
+
+## Plan-level decisions
+
+- **D1 — The layer is an Api, a logic singleton and a registry Idea, with value classes in `lib/collections/`.**
+  Weighed: opening `StuffApi`'s indexes to declared keepers (refused by the ruling at `api/stuff.ts:294`, and it
+  would put feature rules in a bootstrap Api); state on each logic (lost at reload); state on each record class
+  (what `@internal` statics grew from). The registry Idea is the doctrine's own answer (`WarmedIndex` header).
+- **D2 — Call security.** A read presents its declaration; `KeptLogic` checks the caller against `decl.readers`
+  and counts the read per reader. `lint:gates` resolves every `(template, method)` pair in a declaration, as it does
+  for `RegistryWideReaders`. A `rebuild` is the only code that may walk a whole source, under one new
+  `RegistryWideReaders` pair.
+- **D3 — Hot reload.** All keeper storage is held by `KeptRegistry` under the declaration's name. A reloaded logic
+  finds its keeper intact and presents its fresh declaration, which replaces the stale one (rule closures included).
+  A reloaded `KeptRegistry` starts empty and each keeper rebuilds on its next read. Enrollment is lazy, on first read
+  (P7): no boot entry.
+- **D4 — Every change reaches it, synchronously.** The layer is called directly, never through `EventApi` (which
+  delivers on a microtask and would leave a stale read in the same turn). Membership is evaluated at the create
+  tail, not at `register` (fields are still defaults there), and again after a restore.
+- **D5 — The setter rule is a gate, not a convention.** `lint:set-scans` reads every `derived` declaration's
+  `reads`, finds the class that declares each named field, and fails unless every method in that class that assigns
+  or mutates it also calls `KeptApi.touch(this)`. A setter that does not fire fails at commit.
+- **D6 — Eviction is not death.** A `live` keeper holds loaded objects, and an unloaded one has left the loaded
+  world, which is what such a keeper means. A `relation` keeper holds identities and ignores an unregister whose
+  body is **dormant**: persistable with a record that stands. That predicate is hoisted from
+  `Container.ts:917–918` onto `PersistableMixin` as one method both call. No destruct marker is added.
+- **D7 — Rules read the member only.** `keysOf` is synchronous, reads own state (or another keeper), and is
+  evaluated under `SecurityApi.projectAcross`, as the residency walk is, so a wire body in a circle still counts.
+- **D8 — `PlayerMixin` lives at `lib/connection/Player.ts`** and composes outermost on `AvatarBase`
+  (`PlayerMixin(WardrobeMixin(…))`): it overrides `isConnected`, `canEvict`, `hasLiveSession`, `executeCommand`,
+  `handleMessage`, `onLinkdead` and `onDestruct`, and each chains. W6a is a pure move.
+- **D9 — The slot stays an act.** K1 is written by `registerAvatar` / `unregisterAvatar` with today's first-wins
+  and only-the-holder-leaves rules. It is not derived from lifecycle: death and reembody swap it deliberately.
+- **D10 — Teardown.** `#destructCore` calls `object.canDestruct()` and `object.onDestruct()` directly (a `@hook`
+  terminal `canDestruct` joins `Stuff`). `Avatar`, `Employed` and `Behaved` chain with `super.onDestruct()`.
+  `lint:hook-chains` (G7) holds `onDestruct` at zero un-chained and pins the other witness hooks at census.
+- **D11 — Presence order.** The split (W6) lands before the keepers (W7), so K2 and K3 are declared once, over
+  `Mixins.Player`.
+- **D12 — Mobile's hooks.** `canEnter` (answers ok), `onEntered`, `onExited` (no-ops) become `@hook` defaults on
+  `ExitableMixin` beside `canExit`; `onTraversed` on `MobileMixin`. W6b first censuses every exit destination; if
+  each composes `Exitable`, a destination that does not is a typed throw. If one does not, the build records it and
+  keeps that destination's behavior (RQ3).
+- **D13 — #303: wait for your own room.** Three cuts, measured by W0's probe before any is made: (a) a body with a
+  stored placement does not stand up the seed's default `startLocation` (`Avatar.ts:776`); (b)
+  `restorePlacement` (`PersistableLogic.ts:383–420`) waits for the establishment of the **room it lands in**, and
+  the warren's other rooms or the ship's other decks finish afterwards; (c) `enter`'s awaits that do not gate the
+  first frame run after the welcome. The room itself is still fully established before the arrival look (#305's
+  dark room must not come back; step 40 holds it).
+- **D14 — `@internal` homes.** Constants become `static readonly` data. Computations move to: `Freshness` →
+  `MaterialLogic` behind `MaterialApi` (its callers span six subsystems and three packs; only a kernel Api reaches
+  them all, and the load is a property of the material). `ThermalDose` → `CraftingLogic` behind `CraftingApi` (both
+  callers are crafting; sweep-4 moves the doneness block as one piece). `CombatNarration` → `CombatLogic`.
+  `ContractRecord`'s finders → `ContractLogic`. `AccountBalance`'s cache → K7. `ArchiveEvent` → `ArchiveLogic`.
+  `HeadSeed` → `HerdRegistry` (the pack has no logic). Never an instance method to leave the count, never a new Api.
+- **D15 — Guards land before the fixes they measure**, except the two whose scripts siblings edit (G3, G6: W11).
+- **D16 — #319.** A ranked vote stamps the roll it closed on. A late read computes the roll as of `closesAtS` once,
+  from the standing ledger's lines up to that instant (`{stock, holder}` index), and stamps it on the vote record in
+  the record's write queue (one field, P24). Every later read uses the stamp.
+
+## Host placement
+
+| thing | host | what composing it claims | hosts that answer yes |
+|---|---|---|---|
+| `PlayerMixin` | `Avatar` (abstract root) | every body a player wears has a session's life | 3 of 3 (primary, shade, holodeck) |
+| **H1** autosave on `PlayerMixin` | same | every played body saves on a timer | **1 of 3** — `ShadeAvatar` and `SandboxAvatar` override `startAutoSave` to a no-op. The requirements place it here by name; the alternative is `PrimaryAvatar` |
+| **H2** `parked` on `PlayerMixin` | same | every played body can be parked | **1 of 3 certain** (the field body); a vessel is never parked; a shade only if a shade may enter a circle |
+| **H3** `getRoutingRules` on `HasInteractive` | `Avatar` family + `Login` | anything with a socket routes messages to feeds | **3 of 4 classes** — `Login` has no rules and would answer empty. The alternative is `PlayerMixin` |
+| **H4** `isHeldAbsent()` on `Character` | every person | a person can be held absent | players only; every NPC answers `false`. The requirements rule this ("an NPC's linkdead freeze: never"); listed so the owner sees the share |
+| **H5** `canEnter` / `onEntered` / `onExited` defaults on `Exitable` | every place and exitable vessel | a place may refuse or witness an entry | 2 / 6 / 4 implementing files of all exitable classes; same shape as the shipped `canExit` default |
+| `onTraversed` default on `Mobile` | every mover | a mover witnesses its crossing | every breathing body (Respiration) and every cartographer |
+| message send / handle on `HasInteractive` | 4 classes | a socket holder delivers frames to its connections | 4 of 4 (`Login` has the duplicate today) |
+| arrival look / introduce on `Focused` | `ShelledCharacter` → the avatar family | a focused command giver looks when it arrives | 3 of 3 |
+| `touch` in `HasInteractive`'s three mutators and `Containable.setContainer` | every socket holder; every containable | nothing: a report, not a capability. A class no declaration draws from costs one map lookup | n/a |
+| `KeptDeclaration` statics | the logic, registry, catalogue or mixin that answers the read | — | — |
+
+No guard re-narrows a host in this plan. H1–H3 are quiet-no shapes the requirements wrote down; **each is put to the
+owner at the once-over, and `/build` does not start on an unanswered one.**
+
+## Review questions
+
+- **P1** — *New substrate*, above. Generalized and gone: the roster memo, the business cache, the avatar maps, the
+  global clusters ceiling.
+- **P2** — *Host placement*; five flags.
+- **P3** — a non-speaking destination throws (D12); a declaration's reader that is not admitted is denied by the
+  gate, never answered empty; a keeper read before its first rebuild rebuilds, it does not answer empty.
+- **P4** — both hook probes are deleted; pack catalogues are invalidated through the layer's `rows` feed.
+- **P5** — no controller gains a decision. `WhoController` loses its per-row origin scan to `PlayerMixin`.
+- **P6** — one persisted field is added: the roll stamp on a ranked vote record (D16), collection `documents`,
+  written once at close, absent on every vote that is not ranked or not yet closed; it mirrors `standing_ledger` as
+  of an instant and so cannot go stale. W10 confirms both collections' `reset:` agree before writing it. No keeper
+  is persisted: each rebuilds.
+- **P7** — keepers enroll on first read; K16 and K17 fill one key on its first read. No boot entry is added.
+- **P10** — no new metadata. **P11** — no caller branches on a destination. **P12** — `touch` / `forget` / `set` /
+  `drop` name acts nothing else does; moved members keep their names. **P13** — the member table; `Avatar` gains
+  nothing.
+- **P16** — the gaps table at the top.
+- **P17** — one new event, `PlayerConnectionJoined`, required by surface decision 2; no listener exists (PG3). The
+  layer itself adds none: it is called directly, and the shadow fix fires an event that already exists, keyed to its
+  host.
+- **P18, P20** — no value moves off a row. **P19** — the Access three-tier shape is copied for its reason (D1).
+  **P21** — the session is a mixin. **P22** — no shim: a stale snapshot field name is cleared by the nightly
+  `holder_snapshots` wipe; W6a keeps every persisted field's name. **P23, P25, P27, P29, P31, P37** — not
+  applicable: no carve-out, table, outside input, authorable substrate, person field or premises rule is added.
+  **P24** — D16; `KeptApi.set` changes one entry. **P26** — no file a test builds a path to is moved; `Player.ts`
+  is new. **P28** — "online" has three producers (own sockets, a connected vessel, K1's slot) and each touches K2.
+  **P30** — `sendMessage` on `HasInteractive` keeps sending to every connection, as today; nothing connection-only
+  is re-routed. **P32** — a restart loses every keeper; each rebuilds on first read, and step 39 reads them after
+  one. **P33** — no private record is added.
+- **P34–P36** — per read, in the K/I/Q tables: the declaring class is the owner, *kept by* is the event, and each
+  read is one bucket or one indexed query.
+
+## Convention conformance
+
+American English. No new module category; `lib/collections/` already exists. Module scope declares (declarations
+are `static readonly`). The import boundary: `lib/connection/Player.ts` reaches logic only through Apis. Api ↔ Logic
+split kept for `KeptApi`. Inter-Stuff contract: methods only; no `#` on mixin state. Persisted fields stay public.
+`Mixins.Player` is added to `lib/mixin.ts` (`lint:mixin-names`). Gates this build must pass: the whole family, and
+by name `lint:gates`, `lint:world-scan`, `lint:whole-table`, `lint:object-verbs`, `lint:thin-forwarder`,
+`lint:lib-statics`, `lint:mixin-clusters`, `lint:mixin-shadows`, `lint:mixin-names`, `lint:duck-typing` (falls),
+`lint:schema` (after `pnpm gen:schema`), `lint:imports`, `lint:module-scope`, `lint:api-gates`,
+`lint:stuff-surface`, `lint:soak-drives`, and the seven new ones.
+
+## The ten guards
+
+Each is census-then-ratchet with a positive fixture (the classifier is seen to find the shipped shape), a test that
+asserts the invariant and never the number, and fix text that says *the owner is the object whose state changes;
+name the event that keeps the read current* (lint-family ratchet lesson 5).
+
+| G | gate | rule | baseline |
+|---|---|---|---|
+| G1 | `lint:set-scans` (new, TS AST) | M1 world sweeps, M1b root globs, M2 kept-map enumeration, M2c connections, M3 `all*`/`list*`, M4 array fields, as the scan census § Step 3 drafts them. A hit passes only inside a declaration's `rebuild`, or with a line in `scripts/set-scans-allowlist.txt`: `rule \| file \| enclosing function \| source \| verdict \| reason`. Keyed without line numbers. Verdicts: `LEGIT` (broadcast, boot warm, admin, reset, test, pack install), `FP`, `sweep-5`, and `sweep-2`, which the gate refuses from W11 on | per site: M1 57, M1b 6, M2 71, M2c 8, M3 31, M4 6 (re-measured in W0) |
+| G2 | same script | D1 empty filter, D2 a filter whose keys start no index declared in `schema/<collection>.yaml`, D3 dynamic filter, D4 document-tree reads, D5 index-defeating regex. The script parses the schema docs itself | per site: D1 ~34, D2 23, D3 14, D4 33; D5 measured |
+| G3 | `lint:mixin-clusters`, widened | the same co-use classifier over every exported class in the kernel and pack `src/`; `scripts/cohesion-baseline.txt` holds `file#Class = groups`. Unlisted means one group; a listed class may fall | per class, measured in W11 (the audit's LCOM4 found 98) |
+| G4 | `lint:host-branches` (new) | inside a mixin factory's class in `lib/`: `MixinApi.is<X>(…)` or `instanceof` whose subject is `this` or an alias of it; and any `instanceof` in `lib/` whose class is imported from `platform/` (#384) | per file |
+| G5 | `lint:kernel-content` (new) | string literals in kernel `lib/` equal to a material tag any shipped material row states, a `trade-*` pack name, or a path under `/trade/`, `/world/`, `/stuff/`. The vocabulary is read from the content rows at lint time | per file |
+| G6 | `lint:lib-statics` | `@internal` statics count toward the ceiling; a tag is read only as `@internal — <reason>`; an unreasoned tag on a public method of a `Stuff` or mixin class fails | 327 + the tally (185 at audit), then minus the seven classes |
+| G7 | `lint:hook-chains` (new) | every override of a witness `@hook` (`onDestruct`, `onCreate`, `onRestored`, `onLinkdead`, …, read from the canonical declarations) contains `super.<name>(`; a `Base.prototype` probe does not count; a `typeof x[hook] === 'function'` hook caller is counted | `onDestruct` 0; others per hook; hook callers 1 (`containment.ts`) |
+| G8 | `lint:logic-state` (new) | a class extending `ApiLogic` has no mutable instance field and its file no module-level mutable binding; an `api/*.ts` class has no mutable `static`. `static readonly` declarations pass | per file (≈ 201 + 107 by grep; measured in W1) |
+| G9 | `lint:payload-folds` (new) | counts `BulkPayload` fields with no arm in the pour's blend. Prints; always exits 0 until sweep-4 | count only |
+| G10 | `scripts/ceiling-rises.mjs`, run by `.githooks/pre-commit`, a new `.githooks/commit-msg`, and `lint:ceiling-rises` | a **rise** is a `*_CEILING` constant whose number grew, a baseline line whose number grew, or a line added to an allowlist or baseline file. A commit with a rise may stage only gate files and must carry a line `Owner: "<quote>"`. In a merge, a value rises only if it exceeds both parents'. The lint replays the rule over every non-merge commit since the merge base, so an uninstalled hook does not dodge it | — |
+
+Also in W11, from #383's gate-level list: `check-object-verbs` exempts per `file#method` with a reason and pins the
+63 object-first statics under formerly exempt classes; `check-thin-forwarder` follows one hop into the logic and its
+`Impl`; `RegistryWideReaders` is pinned at its new size. `docs/review-questions.md` P13 and B1 and the build skill's
+wave doctrine gain the slate's four patterns and the owner's shape test.
+
+## Waves
+
+Each wave ends at one commit (plus a separate commit for any ceiling move), passes `pnpm test:near`, the touched
+packs' vitest and the gates named, and is landable alone. **Stage B waves touch files a sibling build edits: before
+each, fetch; if a sibling has merged, merge `origin/master` into this branch, read what it brings, and re-run
+`test:near`.** Stage B is ordered least-contended first. The full suite runs once, at code-complete.
+
+### Stage A — files no sibling touches
+
+- **W0 — measure, and lock the door.** (a) A timing probe of character select after a restart, for a keyed warren
+  room and for a ship: per-await timings through `Login.playCharacter` → `loadAvatarForUser` → `materialize` →
+  `restorePlacement` → `enter`, recorded in this plan under *Drive record* (also settles #68). (b) G10.
+  (c) `lint:set-scans` with G1 and G2, and the allowlist seeded from the scan census (every non-FP row, with its
+  verdict). *Acceptance:* the gate fails on a fixture of each rule; a commit that raises a ceiling beside another
+  file is refused.
+- **W1 — the layer.** N1–N4, the funnels in `api/stuff.ts`, `PersistableLogic`, the template and document write
+  funnels and `Containable.setContainer`; the dormancy predicate on `PersistableMixin` (D6); `audit()`; the D5
+  clause in `lint:set-scans`; G8 at its measured baseline; `docs/subsystems/kept-collections.md`. Unit tests: each
+  storage class; each feed; a reload of a logic and of the registry; a dormant vs a destroyed member; a write that
+  skips `touch` fails the gate. *Acceptance:* no keeper is declared yet and nothing reads differently.
+- **W2 — the database half.** I2, I3, I5, I6, I7, Q1, Q4, K14; `pnpm gen:schema`; the sibling guard of #264
+  (`ChattelLogic.handsTitle`, `:334`, admits `undefined`). *Drive:* 28, 29, 26, 33, 36.
+- **W3 — caches and small keepers.** The five-cache table but the online maps; K5; Q10; #156 (`Bonded.canEvict`
+  returns a `VetoResult`); `HeadSeed` → `HerdRegistry`. *Drive:* 27, 32, 25's pet half, pets.
+- **W4 — `@internal`, the uncontended four, and three census gates.** `Freshness`, `CombatNarration`,
+  `ArchiveEvent` (D14); `combatant.moraleBand()` and `material.servingKgOf()`; G4, G5, G9. *Acceptance:* each moved
+  static's callers compile against the Api; the three packs that call `Freshness` pass their own vitest.
+- **W5 — the socket half and teardown.** `sendMessage` / `handleMessage` / `handleEnvelope` / `getRoutingRules`
+  onto `HasInteractive` with `Avatar` and `Login` still overriding (deleted in W6a); D10's direct calls in
+  `#destructCore` and the `canDestruct` terminal; the arrival pair onto `Focused` with `Mobile` forwarding until
+  W6b; D12's defaults on `Exitable`; G7 pinned at census.
+
+### Stage B — shared files
+
+- **W6a — the session, a pure move.** `PlayerMixin` as the member table says; `Avatar` shrinks; `Login`'s handlers
+  go. No behavior change. *Acceptance:* `avatar-family`, `identity-kernel`, `sleep`, `stream-arrival` wire files
+  as on master; `lint:mixin-shadows` unchanged.
+- **W6b — the person, the shell, Mobile.** Body state to `Character` / `Respiration` / `Contacts` / `Comms`; shell
+  members; `callTraverseHook` deleted and the arrival pair off `Mobile`; `super.onDestruct()` in `Avatar`,
+  `Employed`, `Behaved`; G7's `onDestruct` to zero. *Drive:* 9, 10, 30.
+- **W6c — the session's bugs.** #158 (the `admitWhile` gate at `Creature.ts:849–855` against the nested owner
+  frame on re-login: reproduce first), #131 (the first command, across the Login → body handoff, is held and run,
+  not dropped), #64 (no send to a body destroyed during `enter`), #48 (a guest's gear returned or kept by the same
+  dormancy rule a player's is, at `Avatar.onLinkdead`'s guest reap and `Container.ts:917`), #373 (a content fault at
+  arrival is that room's shipped refusal plus a diagnostic), #190 (`Session.signOut()` in
+  `packages/wire/src/harness/session.ts`). *Drive:* 6, 7, 8.
+- **W7 — who is online.** K1, K2, K3, K4, Q6, Q7, Q11, `PlayerConnectionJoined`; every consumer in the census
+  moved; `PresenceLogic`'s and `StandingApi`'s subscription handles off the singletons (held by `PresenceRelay`,
+  which already arms them, and by a standings Idea); K10 only on PG2. *Drive:* 1–5, 11, 31, 4, 39.
+- **W8 — character select (#303, #68).** D13, in the order the probe ranks. *Acceptance:* under 5 s for both
+  places on the wire box; step 40's light. *Drive:* 38, 40.
+- **W9 — work and money.** K6, K7, K8, K9, K11, I4, Q2 (hires, claims), Q3; #392 (`issueHouseCardImpl` moves below
+  the terminal check at `EmploymentLogic.ts:2911`); `ThermalDose`, `ContractRecord`, `AccountBalance` statics;
+  `Organization.label()`, `member.getActivePartyPath()`. *Drive:* 12, 13, 14, 21–24.
+- **W10 — the realm.** I1 (merge with front-page's `users.yaml` text), K12, K13, K15 + D16 (#319), K16, K17, K18,
+  Q2 (cases, bills), Q5, Q8, Q9; the moderation queue and log page in the database where the census's rows allow
+  without changing the page. *Drive:* 15–20, 33–35, 37.
+- **W11 — the guards close.** G3, G6 (its re-base is its own commit, quoting the owner), the `check-object-verbs`
+  and `check-thin-forwarder` changes, `RegistryWideReaders` pinned; `lint:set-scans` refuses `sweep-2` verdicts; the
+  docs (P13, B1, the build skill's wave doctrine, `docs/lint-family.md` rows for the seven gates). `CLAUDE.md`'s
+  false sentence about `lint:lib-statics` is recorded for the `/finalize` sweep, which owns that file.
+- **W12 — the drive.** `packages/wire/tests/sweep-2.dirty.wire.test.ts` (blocking),
+  `packages/wire/tests/sweep-2.soak.dirty.wire.test.ts` (soak, through PG4's route), the red drives (#371
+  organism-sleep 8, 11, 17; #379 floor.dirty and sleep 17; #376 field-population 7, 10 per RQ1; #161 pets), and
+  `e2e/tests/sweep-2-walk.spec.ts` (sign in, `who`, a second window, sign out and back). Then the full suite.
+
+## Reachability wiring
+
+No verb, affordance or argument gate is added. The two links that can fail silent here:
+
+- **Data** — a keeper nothing feeds. Held by D5 for derived feeds, by `audit()` in the soak for written ones.
+- **Load** — a keeper read before anything enrolled it. Held by D3: the first read rebuilds.
+
+`PlayerMixin`'s affordances are the ones `Avatar.commandContributions` holds today, moved with their members;
+`lint:reachability` and `lint:self-contributions` must read the same before and after W6a.
+
+## Acceptance-criteria coverage and the drive
+
+Pace is from the requirements. "Existing" names the shipped drive whose subject covers the step; W12 reads each file
+and adds the step to `sweep-2.dirty` wherever the shipped drive does not assert it. **I did not open the drives'
+step lists**; the default for any doubt is the new file.
+
+| steps | wave | carried by |
+|---|---|---|
+| 1–5, 11 presence | W7 | new |
+| 6, 7, 8 | W6c | new |
+| 9, 10 | W6b | new; `sleep.dirty` for the off-shift return |
+| 12, 13, 14 | W9 | `hiring.dirty` + new for #392 |
+| 15, 16 | W10 | new |
+| 17 | W7, W10 | `court.dirty` |
+| 18, 19, 20 | W10 | `floor.census.dirty`, `floor.dirty`; new for 19, 20 |
+| 21 | W9 | `paths.dirty` |
+| 22, 23 | W9 | new |
+| 24 | W9 | `grain-chain.dirty` |
+| 25, 26, 27, 28, 29 | W3, W2 | `pets`; new |
+| 30 | W6b | new |
+| 31, 32 | W7, W3 | new |
+| 33–37 | W2, W10 | new |
+| 38, 39, 40 | W8, W7 | new, with `restartWorld` |
+| red drives | W12 | the ten named files |
+
+| criterion | where |
+|---|---|
+| every step passes through shipped verbs and lines | W12 |
+| no line changes but the transcript's | W6a's pure move; PG1–PG3 hold the rest |
+| character select under 5 s | W0 probe, W8 |
+| `who` right and instant | W7; step 11 asserts no per-row scan by the reader counter |
+| paid to the moment they left | W6b (RQ2) |
+| a disguise updates watchers | W3 |
+| each bug closed; hot sites gone or named | the K/I/Q tables; W11's refusal of `sweep-2` verdicts |
+| each guard refuses its sin; a mixed ceiling commit is refused | W0, W1, W4, W5, W11 fixtures |
+
+## Test and gate strategy
+
+Unit tests: the layer (W1), each keeper against a recount, the roll as of an instant (D16), the chain
+(`Contacts` and `Employed` teardown run on a destructed player), each gate's positive fixture. Only the drive can
+prove: sign-in timing, the second window, re-login on one boot, the restart. Fire and weather over occupied rooms are
+proved by unit test and the soak, since a blocking step cannot wait for a tick. `pnpm test` runs at code-complete
+and at `/finalize` only.
+
+## Risks and opens
+
+1. **The funnel is on every create and every move.** A class no declaration draws from must cost one lookup. W1
+   measures create and `move` cost against `call-security-performance.baseline.json`; a regression over the noise
+   floor is fixed before any keeper is declared.
+2. **Three siblings in the same files.** `Avatar.ts`, `PlayerLogic.ts`, `Login.ts`, `EmploymentLogic.ts`,
+   `FloorLogic.ts` and `Mobile.ts` will conflict. W6a moves ~1,190 lines out of `Avatar.ts`; build/forums' edits to
+   that file must be re-applied by hand to `Player.ts` if it lands after. Land W6a soon after forums merges, or ask
+   the owner for the order.
+3. **`PlayerMixin` under the cohesion gate.** A 1,190-line mixin may read as two groups (the park, autosave). That
+   is evidence for H1 and H2, not a ceiling to raise.
+4. **K9 changes what an unloaded hand reads as.** Today the roster is additive; after, a hand with no record that
+   stands leaves it when it unloads and returns when its place re-creates it. This matches a logic reload today.
+   `hiring.dirty` and the roster tick's unit tests hold it; if `holdersByPosition` misreads, K9 keeps such members
+   and the soak's growth bound is restated.
+5. **#303's cut can re-open #305** (a body entering a half-restored room). D13 keeps the landing room's full
+   establishment; step 40 and `eternal-city.dirty` watch it.
+6. **Unproven causes:** #158 ("unverified still reproduces"), #64, #131, #161. Each wave reproduces first and
+   closes the issue as not-reproducing with the evidence if it cannot.
+7. **G6's re-base** is a rise of about 185 by construction. It lands alone, quoting the owner's 12-24 ruling.
+8. **Circle boundaries.** K2 and K3 evaluate across the sandbox boundary; a wrong aperture silently drops everyone
+   in a circle from `who`. Step 4 and `sandbox` unit tests hold it.
+9. **`CombatLogic` and `CraftingLogic` grow** by the moved statics (D14) before G3 pins them. Sweep-3 and sweep-4
+   carve both.
+
+## Deferred seams
+
+Nothing is stubbed. Left as slates, unchanged: sweeps 3–5 in platform-shape-slate § 3; Mobile's engaged mode and
+verbs in class-cleanup-slate § 2; the naming defence (PG2) in the naming slate.
+
+## Critical files
+
+`api/stuff.ts` (`:174–330`, `:1165–1380`, `:1482`, `:1698–1790`, `:2295–2320`) · `lib/persistence/WarmedIndex.ts` ·
+`lib/connection/HasInteractive.ts` · `lib/character/Avatar.ts` · `platform/idea/Login.ts` ·
+`platform/idea/api/PlayerLogic.ts` · `platform/idea/api/PresenceLogic.ts` · `platform/idea/api/EmploymentLogic.ts`
+(`:2600–2720`) · `platform/idea/api/PersistableLogic.ts` (`:340–450`, `:1477–1516`) · `lib/spatial/Mobile.ts` ·
+`lib/spatial/Containable.ts` (`:498`) · `lib/spatial/Container.ts` (`:905–945`) · `api/access.ts` (the three-tier
+shape) · `packages/server/scripts/check-lib-statics.ts`, `check-mixin-clusters.ts`, `check-world-scan.ts`,
+`check-whole-table.ts` · `.githooks/pre-commit` · `docs/audits/2026-12-24-scan-census.md` (HOT, WARM, § Step 3) ·
+`docs/audits/2026-12-24-bug-triage.md` · `docs/lint-family.md` § *census, then ratchet*.
+
+## Drive record
+
+*(appended at build time)*
