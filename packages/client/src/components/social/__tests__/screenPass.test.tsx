@@ -175,6 +175,23 @@ describe("every control says what it does (W11)", () => {
   });
 });
 
+describe("a click is the act a tooltip previews (W11)", () => {
+  it("a click before the tooltip opens means it never opens; a click on an open one closes it", () => {
+    vi.useFakeTimers();
+    render(<Rail mode="chat" onCommandClick={() => undefined} onCommandPreview={() => undefined} />);
+    const post = screen.getByTestId("rail-mode-post");
+    fireEvent.mouseEnter(post);
+    fireEvent.click(post);
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(useStore.getState().tipStack).toHaveLength(0);
+    fireEvent.mouseEnter(post);
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(useStore.getState().tipStack).toHaveLength(1);
+    fireEvent.click(post);
+    expect(useStore.getState().tipStack).toHaveLength(0);
+  });
+});
+
 describe("who's who — the person tooltip (W11)", () => {
   it("is asked once per person: two opens share one request, and the answer is kept", async () => {
     const ask = vi.spyOn(websocketClient, "personTip").mockResolvedValue(STRANGER);
