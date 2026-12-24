@@ -1,6 +1,6 @@
 # The class cleanup — logic back on the class it belongs to (slate)
 
-> **Status: IN BUILD** — sweep-2 (build-4) takes Avatar's session half and Mobile's hook probes + arrival presentation.
+> **Status: IN BUILD** — the umbrella is [platform-shape-slate](platform-shape-slate.md); sweep-2 (build-4) takes Avatar's session half and Mobile's hook probes + arrival presentation.
 > **Maturity:** sketched · 2026-12-24 (survey below)
 > **Size:** a build per class, or one sweep once the survey says how much moves
 

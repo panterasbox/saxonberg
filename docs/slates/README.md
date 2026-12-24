@@ -44,12 +44,12 @@ it; a slate that straddles two goes where its *first build* would land.
 
 <!-- BEGIN GENERATED — ./tools/slate-index -->
 
-**504 slates in 7 folders.** Open a folder: its
+**505 slates in 7 folders.** Open a folder: its
 README lists every slate in it by status, with size and what is left.
 
 | folder | what is in it | unbuilt | partial | done? | no block |
 |---|---|---|---|---|---|
-| [tech-debt/](./tech-debt/README.md) | refactors, sweeps, census-and-ratchet gates, performance, test tooling | 13 | 42 | 1 | 4 |
+| [tech-debt/](./tech-debt/README.md) | refactors, sweeps, census-and-ratchet gates, performance, test tooling | 13 | 42 | 1 | 5 |
 | [engine/](./engine/README.md) | the world's systems: bodies, senses, combat, movement, physics, NPCs, the command language | 46 | 78 | 3 | 3 |
 | [trades/](./trades/README.md) | industries and their supply chains: what is made, from what, by whom | 28 | 60 | 4 | 0 |
 | [society/](./society/README.md) | governance, law, money, institutions, education, faith, standing | 43 | 42 | 0 | 1 |

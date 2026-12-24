@@ -76,11 +76,12 @@ block, never this file. Back to [all slates](../README.md).
 |---|---|---|---|
 | [hydration-framework](./hydration-framework-slate.md) | tail | SHIPPED | nothing of this slate's own; its one live tail — the never-fault predicate on `check-on-create.ts` — was rehomed to eager-residency-slate § 2. |
 
-## ⚠ No readable status block — fix the block (4)
+## ⚠ No readable status block — fix the block (5)
 
 | slate | size | status | left |
 |---|---|---|---|
 | [class-cleanup](./class-cleanup-slate.md) | build | ? | — |
 | [kernel-to-pack-sweep](./kernel-to-pack-sweep-slate.md) | build | ? | — |
 | [lint-ratchets](./lint-ratchets-slate.md) | ? | ? | — |
+| [platform-shape](./platform-shape-slate.md) | ? | ? | — |
 | [topic-tree](./topic-tree-slate.md) | ? | ? | — |
