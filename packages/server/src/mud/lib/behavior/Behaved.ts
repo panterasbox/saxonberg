@@ -956,6 +956,16 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
         }
       }
       this._seenPlayers = currentIds;
+      // ⭐ A departure is told BEFORE the body moves (`announceDeparture`,
+      // then the move), so at this read the leaver still stands in the room
+      // and stays "seen" — out through the door and straight back, a regular
+      // was never greeted or introduced again unless somebody else moved in
+      // between (culture-language drive step 7). Read the room once more
+      // when the move has landed.
+      ScheduleApi.schedule(1, () => {
+        if ((this as unknown as Stuff).isDestroyed()) return;
+        this._seenPlayers = new Set(this._currentPlayers().map((p) => p.stuffId));
+      });
     }
 
     private _recoverSubject(frame: MessageFrame): Stuff | undefined {
