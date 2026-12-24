@@ -538,8 +538,7 @@ and `bulkContentsAugmenter` on `BulkableMixin` (Bulk build), which
 appends a holder's contained `Material.appearance` (`look thermos` →
 "It holds dark, steaming coffee.").
 Future contributors (exit-direction auto-link on
-`ExitableMixin`, language masking on a future `LanguageMixin`,
-spoiler hide) plug in via the same `static markupAugmenters`
+`ExitableMixin`, spoiler hide) plug in via the same `static markupAugmenters`
 slot with no changes to `Visible` or its consumers.
 
 ### ⭐ The identity tags — `actor` / `thing` / `player` / `npc`
@@ -676,6 +675,19 @@ Surface:
   → `'verbal-esp'`. System / log / narrative frames omit it and
   deliver unconditionally. See [senses.md](./senses.md) for the
   cross-modality substrate.
+- `.inLanguage(language, unheard?)` — optional (culture-language D4):
+  the scene is in a language and **the listener decides**. `unheard` maps
+  an audience kind (`target`, `peers`, `contents`) to the body a recipient
+  who does not follow the language gets instead (*X says something in the
+  hold tongue.*). At render, each recipient of such an audience is asked
+  `MixinApi.isLinguist(r) && r.knowsLanguage(language)`: a knower gets the
+  words; anyone else (an animal included) gets the unheard body and the
+  payload with its `text` removed. ⚠ **The words never ride a frame to
+  someone who cannot follow them** — this is not a `filterMessage` job.
+  An audience with no unheard body (the speaker's own line; a set phrase,
+  which passes none) hears the words. `meta.language` — the language's
+  path — is stamped on every frame of the scene. Only `say` produces one
+  today. See [language.md](./language.md).
 - `.tags(tags[])` — optional shared tags merged with per-audience auto-tags.
 - `.payload(p)` — optional shared payload, used for any audience that
   doesn't override.
@@ -789,8 +801,13 @@ per-class when content requires it. See
 ### VocalMixin acoustic family — say / whisper / shout / `--to`
 
 `VocalMixin` extends to three acoustic verbs sharing one composition
-backbone: `say(text, target?)`, `whisper(text, target?)`,
-`shout(text, target?)`. Each stamps `meta.modality = 'hearing'` and
+backbone: `say(text, target?, language?)`, `whisper(text, target?)`,
+`shout(text, target?)`. ⭐ `say`'s `language` (`say --in`,
+culture-language D4) is refused `language-not-spoken` unless the speaker
+knows it, names the language in the lines (*You say in the hold tongue,
+"…"*) and composes the scene `.inLanguage(…)` with the *says something in
+the hold tongue* bodies — a set phrase with none; a common language (the
+trade tongue) is plain speech, unstamped. Its result type is `SayResult`. Each stamps `meta.modality = 'hearing'` and
 a per-verb `meta.acousticDb` source amplitude (30 / 60 / 90 dB
 respectively, exported as `VOCAL_DB` from `lib/message/Vocal.ts`) for the
 sound-propagation walk's reach computation. ⭐ `acousticDb` is a SOURCE
@@ -934,7 +951,7 @@ protected handleMessage(_frame: MessageFrame): void {
 ```
 
 - **`filterMessage`** is the per-recipient interception point. Game
-  content (deafness shadows, audit observers, language garblers) shadows
+  content (deafness shadows, audit observers) shadows
   this method via the shadow framework. Returning `null` drops the
   frame; returning a transformed frame substitutes it. Lifecycle
   binding, ordering, and call-security mediation are inherited from

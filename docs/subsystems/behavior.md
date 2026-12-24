@@ -180,7 +180,7 @@ the `act` entry live as **statics** so they read without instantiation
 | `state` | Per-(host, spec) runtime scratch bag the framework owns — patrol index, etc. Not persisted; brains stay stateless. |
 | `perceived?` | For witness triggers: `{ frame, subject? }` — the perceived frame + the resolved acting subject |
 | `trigger` | `{ source: 'cadence' \| 'witness', raw }` |
-| `say` / `emote` / `emoteFree` | Host-bound emission helpers (safe no-ops if the host lacks Vocal/Soul), so brains carry no mixin-narrowing boilerplate |
+| `say` / `emote` / `emoteFree` | Host-bound emission helpers (safe no-ops if the host lacks Vocal/Soul), so brains carry no mixin-narrowing boilerplate. ⭐ `say(text, target?, language?)` speaks in a `Language` the host knows (`Vocal.say`'s third argument, culture-language D4) — each listener hears the words or *says something in the hold tongue*; a language the host does not know says nothing ([language.md](./language.md)) |
 
 ## ⭐ A brain acts as its NPC (call-security pass)
 
@@ -657,6 +657,7 @@ on the brain's context — the player's side of the body.
 | `introduces` | `arrival` | `attention` | — | introduces the host to a newcomer (`learnIdentity`) unless already known | — |
 | `consigns` | cadence (not ambient, not presence-gated) | — | — | a producer's hand carries floor stock to the host shelf and consigns it **as the business** — literal verbs via `forceCommand` (`get`, `wallet use house`, `shelf consign … --ask`) and **walks** between floor and counter — ⚠ the word `teleport` stood here and was stale: `logistics-forcing-function.test.ts` asserts neither brain calls it. It plans with `NavigationApi.routeBetween` and issues one `go <dir>` per `RouteLeg`, stopping on the first step that does not land | `{ stock, shelf, ask: {censusKey: minor}, defaultAsk?, batch? }` |
 | `cellars` | cadence (not ambient, not presence-gated) | — | — | a fermenting trade's producing beat (fermentation P7; kernel commons because winemaking AND brewing bind it): bottle-and-consign a finished vat (the W0 seam stamps band + mark), `order` a crush/mash off the floor's unpriced work board and pour the bucket (pitching the house jar; the lager leg carries the cold mash to the cold store), the distills leg ignites the still and consigns spirit + gin, compound legs, a buys LIST on the house card — bounded, literal verbs, home in `finally` | `{ home, counterRoom, asks, crushes?, compounds?, distills?, lagerLeg?, buys?, vesselCategory?, vesselKeyword?, pitchJar?, inputKeyword?, inputMin?, batch?, buyEvery? }` |
+| `observes` | candidate (`social`, presence-gated) | `hands` | — | ⭐ a person keeps a holiday of their people (culture-language D6): wants the beat when today is the holiday (its culture row's own entry, by path), its host is on shift and its prop is not standing on the fixture in the room; then clones the prop onto the fixture and runs the steps in order — a `free` step a described act, a `say` step speech, in a language if it names one. Off shift or the day over, it says `endLine` and takes the prop down. ⭐ The memory is the prop: a restart that loses it on the day re-runs the observance. It reads a culture only by the path its config names (`lint:no-degree`'s `observes` reader). ⚠ An opening line must be a `free` step (`say` has no lead-in) | `{ culture, holiday, steps: ({ free } \| { say, language? })[], prop, on, endLine }` — [culture.md § Holidays](./culture.md) |
 | `restocks` | cadence (not ambient, not presence-gated) | — | — | the keeper reads `EmploymentApi.stockSheetFor` (perception-scoped), groups shortfall by each par line's supplier, `wallet use house` / `buy` a unit at a time / `put … on` / `pour … into`, then busses (`get`, `wash`, `put … in rack`); stops at the first `insufficient-funds` | `{ shelf, rack?, bin?, batch? }` — fixtures only; the supplier comes from the par line |
 
 (The trait-aware `converses` brain — cadence, claims `voice` — is documented
@@ -766,7 +767,12 @@ path per brain-name.
   the beat: two entries of one brain (the brewing hand's `cellars` for
   the brewhouse and the cold store) are two wirings with two intentions,
   and `Intention.key` names which. `fireBeat(name)` takes a key or a
-  brain path.
+  brain path. In a test world, **`testharness beat <npc> <behavior>`**
+  (`TestHarnessApi.fireBehavior`, culture-language W9a) fires one beat
+  through it — the behavior named by its `as`, its brain's path or its
+  brain's last segment (`idles`), refused when two entries share the word,
+  when none has it (listing what the NPC has) or when its wiring is not
+  running: the staged twin of waiting for a line out of a pool.
 - ⭐ **`lendBehaviors(source, lent)`** wires specs that are not the
   host's own row — a seat's duties ([employment.md](employment.md)) —
   through the same per-spec path as the row's, each under an optional

@@ -395,7 +395,7 @@ documents path identity build followed (the table above).
 
 ⭐⭐ **A document's identity is its PATH** (owner, 2026-11-08). A pack's document is
 stored at `<pack root>/<shipped dir>/<rel>`, so a reference names that full path
-(`/base-library/aromas/works/smoke`, `/species-and-names/name-banks/common`) and is read
+(`/base-library/aromas/works/smoke`, `/culture/terminus/name-banks/terminus`) and is read
 with `DocumentApi.read`; the path is the scoped namespace, and two packs shipping
 the same file name ship two documents. `naturalKey` — a second identity beside
 the path, with a unique partial index per flat-key kind — is **gone** (documents
@@ -426,7 +426,10 @@ they carry mutable state, documents just hold a buncha metadata"*):
    Government stay Ideas (loaded on reach) while DirtKind, PumpMechanism,
    Joint, Form, Operation, HelpConcept, CombatFormation, Placement, Topic
    and Aroma are documents — and, since size and carrying W10j, the size
-   `Shape` (the `Form` Idea that build first shipped).
+   `Shape` (the `Form` Idea that build first shipped). So are the three
+   people kinds (culture-language D1): **`culture`**, **`language`** and
+   **`script`** — nothing writes one at runtime, nothing acts on one, and
+   nobody queries through *the hold tongue* to reach something else.
 
 A document may still carry **pure computation over its own data** — a value
 class in `lib/` (`Aroma`, `Joint`) holds `rateAt(tempK)` as happily as a
@@ -1224,3 +1227,22 @@ The `pen` kind and the `/ops` tree: `pen` is the second in-tree kind
 (`shipped: { in-tree: ops }`, the parser already took any directory name;
 the lints' shared reader learned the rule); `pagesOf` gained `holder`;
 `cat` prints a pen's page. Code cites `archive D19`.
+
+### The people kinds (culture-language, 2026-12)
+
+Three kinds and a moved one, declared in a new family folder
+`platform/content/kinds/people/`: **`culture`** (`shipped: { dir:
+cultures }`, catalogued per path by `CultureCatalogue`, titled by `name`),
+**`language`** (`languages`, `LanguageCatalogue`, `keyworded: { keywords:
+handle, unique: true }` — so a second `hold` is refused at install and at
+save), **`script`** (`scripts`, `ScriptCatalogue`); `name-bank` moved here
+from `kinds/craft/` and gained tiers, weights and a `culture:`. Each
+catalogue's `parse` is the value's constructor (`lib/culture/`), so a
+malformed row — or a language word that breaks its own sounds — is refused
+by the installer and by a save alike. The four doors are `CultureApi`'s
+(`cultures()`, `languages()`, `scripts()`, `nameBanks()`). Shipped one
+folder per culture under `/culture` (the installer's kind dirs one folder
+down, D13). See [culture.md](./culture.md) and
+[language.md](./language.md). ⚠ The `msh` kind's title became *Msh
+script*, because kind titles are unique words and `script` is the people
+kind's.

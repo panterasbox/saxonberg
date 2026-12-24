@@ -22,7 +22,6 @@ Everything else on this page follows from these.
   trades for its grain, timber and fuel.
 - **Alpine pasture above.** The slopes over the halls carry the goats: wool, leather, cheese, tallow, and the bitter
   gentian root.
-- **Time.** Its people live long, and a hall outlasts everyone who cut it.
 
 ## What the hold prizes {#ethos}
 
@@ -42,8 +41,10 @@ sounding is taught. The Ninth is the youngest, and it is still being cut.
 ## The hold tongue {#the-hold-tongue}
 
 Hard sounds that carry down a tunnel, with no soft ones. Most hold people in the city speak the trade tongue as well,
-and use their own among themselves or under their breath. Learning it takes listening: the words are the same every
-time, and the common ones come first.
+and use their own among themselves or under their breath. The city knows the hold tongue by its sound, and by a few set
+phrases everyone has heard often enough: *Dakk brund.* (true face) and *Gromm tarn.* (stone keeps). Past those, a
+stranger hears only that something was said in it. A few of its words have passed into the trade tongue, *brakk* among
+them.
 
 **Tally script**, the hold's writing, grew out of the notches cutters carve to record a count. It is carved, not inked,
 and a hold-raised reader can read it in the dark by touch.

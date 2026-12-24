@@ -1269,10 +1269,12 @@ is a particular people in a particular place; there is no "the dwarf culture". T
 are in [culture-slate](./slates/world/culture-slate.md).
 
 - **Ninefold Hold** — a hold of nine halls cut into a mountain, the slopes above it alpine pasture. Fiercely
-  Traditional and Proprietary; a trading people, so a contract culture. Speaks the **hold tongue** (alpha's one language;
-  tally script carved and read by touch). Names a person for the hall their family cut. Its practices: two taps and an
-  open palm in greeting, a lamp lit for a guest, the witnessed count, the first sounding, the dead walled into their
-  hall, First Cut. Its beer is *brakk*, roasted on forge heat and bittered with gentian. *Tolla Ninthall's culture.*
+  Traditional and Proprietary; a trading people, so a contract culture. Speaks the **hold tongue**, which is texture
+  only: the city knows it by sound and by two set phrases (*Dakk brund.*, true face; *Gromm tarn.*, stone keeps), knowing
+  it is yes or no, and nobody learns it at alpha. Writes **tally script**, carved and read by touch. Names a person for
+  the hall their family cut. Its practices: two taps and an open palm in greeting, a lamp lit for a guest, the witnessed
+  count, the first sounding, the dead walled into their hall, and **First Cut on 1 Ingot**, the hold's new year, on
+  everyone's calendar. Its beer is *brakk*, roasted on forge heat and bittered with gentian. *Tolla Ninthall's culture.*
   Its history (≈ −1,100 founded on an ore seam, in the Fallow, whose only dated record is the hold's carved count;
   ≈ −600 the Long Dark; ≈ −300 the ninth hall's first cut, financed by shares held by the older halls; ≈ −65 the
   hearing) is in the culture slate. Its homeland is unbuilt: a bounty.

@@ -106,7 +106,8 @@ about animals living in a class about people.
 | is | somebody — Odile, Dave, *the* collier | a role — *a* sentry, *a* sellsword |
 | singleton | ✅ `SingletonMixin`; a second live clone **throws** | ❌ two sentries are the point |
 | dossier | ✅ | ⛔ a build error (`lint:identity`) |
-| proper name | ✅ `CastMixin` composes `NamedMixin` | ⛔ **structural** — the field is not there to fill in |
+| proper name | ✅ `CastMixin` composes `NamedMixin` — authored on the row | ⛔ **structural** — the field is not there to fill in |
+| upbringing | ✅ an authored `upbringing: { culture, locality }` → `raiseIn` at every mint (culture-language) | ⛔ never — `raiseIn` is on every person, and nobody calls it for a role |
 | register | ⚠ see below — **`register` is about the `shortDescription`, not the rung** | `indefinite` |
 | harm attributes to | the person **and** the institution | the institution only |
 | personality | ✅ | ✅ — a role is a mask, not a life, so it never changes |
@@ -130,6 +131,14 @@ Recognition is [belief.md](./belief.md)'s job, not `register`'s.
 Cast cannot present indefinitely, because there is nothing to learn — *"a
 hewer on tutwork"* really is just a role. A **named** one can. That guard is
 the point, not a hole.
+
+⭐ **No name comes from a bank.** A `Cast`'s name is authored on its row;
+an `Extra` has none. Nothing mints an NPC name from a name bank — there
+are no species banks since culture-language (2026-12-23), and the only
+bank readers are a new player's suggested name and the guest login's
+surname, both from the Terminus culture's bank
+([culture.md § Names](./culture.md)). The Market Street and Saxonberg
+cast keep their authored names.
 
 ⚠ **An `Extra` keeps its OWN identity.** It is not anonymous and it does
 not project onto its institution: two dead sentries must not collapse
@@ -226,6 +235,8 @@ renown:                        # → seeded reception events + a fold
   - { asserting: familiar }
 dispositions:                  # (stays on BehavedMixin — both rungs have one)
   - { disposition: boldness, valence: 70 }
+upbringing:                    # → raiseIn: the language, the deed, the culture's seed
+  { culture: /culture/ninefold-hold/cultures/ninefold-hold, locality: /address/ninefold-hold }
 ```
 
 ⚠ **No `participation`, ever.** That zero is what keeps an authored
