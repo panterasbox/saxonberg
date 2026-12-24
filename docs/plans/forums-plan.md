@@ -984,6 +984,64 @@ readers … allow` joins a channel's record at their next sign-in/join; a stale 
 > `forums-walk` on a fresh world (`reset:db`, server :2114, vite :5194): run 1 red at station 1 (the rail tooltip over
 > the list — fixed above), run 2 **1/1 green (41.9 s)** with the new stations (the dock, Browse + Search, Follow from
 > Browse adds the board to the list, ▲'s tooltip, a byline's person tooltip).
+
+### W12 — the visual pass (2026-12-23, owner after seeing it) — ✅ `a3af4729ff` · `30eded48d2` · `488d0a377f` · `8010067ee2` · `375a8d4210` · `e81c9eb47e` · `c26d8be1c4`
+> Owner: *"it's too hard to tell where one post ends and another begins … all the buttons around the message body are
+> small and kinda run together … everything is really out of proportion … you need to be running more posts with
+> different bodies and click around."* Seeded as four people with full names (Remy Calder, Wren Ashby, Ottoline Marsh,
+> Dez Kirby — test-login now takes `name` + `surname`) across `/forum/market-street` · `/forum/greenhouse` ·
+> `/forum/tavern-talk` and #help/#market-street: threads nested three deep, one-liners and long posts, every block kind,
+> a `--quote` reply, an edit with history, a retraction, a removal with its reason, a pin, a lock, flairs, votes and
+> repeated reactions; a post written in the editor. Then every screen judged as a first-time reader would.
+> **Fixed first.** ① A quoted CLI body reads the tokenizer's own escapes (`\n`, `\"` — command-parsing.md § Lexical
+> rules): the greedy arg keeps its source slice, so `resolveBody` re-reads a lone quoted token through
+> `CommandLineApi.parsePipeline` (it used a `[^"]*` regex — no escapes, and an escaped quote broke it). ② **Full names**:
+> `Named.getNameInFull()` (given + surname, no title — `getFullName()` stays the formal form) and
+> `PlayerApi.nameInFullOf` (live, else off the record) — bylines, quote authors, the mention notice, the member list,
+> `chat who`, the channel speaker (`bare`; `acquainted` when you know them by their given name), the person tooltip
+> (you, or someone you know by name), and a stamped mention's caption (`@Ottoline Marsh`, frozen at the write — P31's
+> caption is still frozen, now in full). `CompactLogic.characterName` reads the same rule. ③ Home said *You follow no
+> boards yet.* while the subjects were still loading (and for a followed ordered-only board): it waits for the subjects
+> and counts `followedBoards`. ④ The editor: `> ` in a list item leaves the list and stands a real quote after it; the
+> editor CSS draws quotes, lists and code; `@` lists people in the full editor (it did — the writer must KNOW the
+> person, `peopleKnownAs`; nothing shows on a bare `@`, as `[[` shows nothing bare). ⑤ The dock (owner's ruling): opens
+> at 36 % of the window (≥ 300 px), the terminal at its measure, the open cards beside it in one or two columns — the
+> same card area; the page stays full width.
+> **The visual pass** (per screen, problem → change): *a post body* was the chat line's inline flow in a flex column
+> (every bold word on its own line, a list drawn as "- " text) → `MmlRenderer article`: paragraphs, real lists, block
+> quotes/code/tables, headings stepping UP from a 15 px body; *where one post ends* → each feed row and the thread's post
+> is a card with a vote rail, cards spaced apart, a 50rem reading column centered in the full-width stage; *comments* →
+> author disc + name opens each, replies hang off a guide line, votes in the comment's row; *controls run together* →
+> icon + word buttons, 30 px targets, three groups split by a rule (reply · quote · react | edit · history · retract |
+> pin · lock · move · remove); *reactions* → 30 px pills, yours lit, and they fetch the emote catalogue when on screen
+> (they were disabled until React was opened once); *Locked* looked like a flair → a lock-marked state chip; *board
+> list* → Browse/Home as icon rows, not engraved labels, board discs, unread badges; *editor* → grouped icon toolbar
+> (every tool named), a title that reads as a title, preview as the article; *chat* → Discord grouping (disc + name +
+> time on a speaker's first line, the rest beneath, time in the gutter on hover, space between speakers), a line naming
+> you lit, a pinned line edged, a floating icon+word hover menu, members with discs and a presence mark; *proportion at
+> 1440×900 (CSS; the owner's display is 125 %)* → the list panel is 16rem in Chat/Post (it was the 22rem card region)
+> and the member list 15rem, folding away under 68.75rem — the stream had 392 px.
+> *Second look* (re-screenshotted): a `--quote` reply quoted a whole post as one pre-wrapped run → a quote in an article
+> holds blocks of its own; a code block opened on a blank line → the fence's own line breaks trimmed; headings stepped
+> DOWN from the body (the wiki's column rule) → they step up in a post; a hidden spoiler read as an empty bar → hatched;
+> Browse ran its Follow 1,400 px from the name → the reading column, 48 px rows, 30 px pill buttons; the dock squeezed a
+> card to 184 px on a 1440 window → the card keeps its unit and the terminal gives way (to 18rem); a line taken back
+> drew a "?" disc → no disc; your own lines' disc carries your name's letter and color.
+> **⛔ Product gaps (P16) — provisional words:** the member list's *Here — n* / *Away — n*; the editor tools' accessible
+> names *Strike · Code · Bullets · Numbers · Code block* (no tooltip — the owner's provisional set named only Bold,
+> Italic, Heading, Quote, Table, Mention); *N comments* heading over a thread's comments. **Open:** ⚠ Chat shows only the
+> lines this session received — a reload (or a server restart) empties a channel; `ChannelCatalogue.historyFor` exists
+> but nothing asks it on open (a Discord reader expects scrollback). A board you start is not on your list until you
+> follow it. Every comment's action bar shows all its controls at rest (Reddit folds the rarer ones into ⋯) — a
+> fold is a new control. The terminal's Chat view repeats the channel's lines in the dock under Chat mode.
+> **Verified:** client tsc + server tsc (clean); eslint on every touched file (no errors); client vitest — post, chat,
+> editor, layouts, social, components, ui (36 files / 429); server vitest near the change — the body test (+4), personTip,
+> describeForm, ForumSubscriptionRegistry, WikiRenderer/WikiRegistry, Login, moderation, player, TestAuthRoutes, forums,
+> chat, command-line, lib/stuff (43 files / 671); gates by name — silent-catch 960/960, duck-typing 424/424, imports,
+> module-scope, gates, envelope, hand-matchers, api-gates 1530/1530 (the new static states `Public`), thin-forwarder,
+> lib-statics 327/327, stuff-surface 26/26, object-verbs, person-keys. **Walk** `forums-walk` on its own ports (server
+> :2114, vite :5194; no reset — the seeded world kept, :2014 stopped while it ran) **1/1 green (1.6 m)**, no selector
+> changes needed. The 2014/5182 world is left seeded for the owner.
 ---
 
 ## Reachability wiring
