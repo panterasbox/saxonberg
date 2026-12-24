@@ -15,13 +15,13 @@
  * written `_x_`), `aligns` (a table's separator cells). None renders.
  */
 
-import { Extension, Mark, Node, mergeAttributes, type AnyExtension } from '@tiptap/core';
+import { Extension, InputRule, Mark, Node, mergeAttributes, type AnyExtension } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Code from '@tiptap/extension-code';
 import { Table, TableRow, TableHeader, TableCell } from '@tiptap/extension-table';
 import Mention from '@tiptap/extension-mention';
 import Suggestion, { type SuggestionOptions } from '@tiptap/suggestion';
-import { PluginKey } from '@tiptap/pm/state';
+import { PluginKey, TextSelection } from '@tiptap/pm/state';
 
 /** The blocks a `gap` (blank lines before) is kept on. */
 const GAPPED = ['paragraph', 'heading', 'bulletList', 'orderedList', 'blockquote', 'codeBlock', 'table'];
@@ -108,6 +108,50 @@ export function referenceNode(suggestion?: Omit<SuggestionOptions<ReferenceItem>
   });
 }
 
+/**
+ * ⭐ `> ` typed in a list item LEAVES the list and starts a quote (forums
+ * W12, owner: a `>` after a list nested inside the list and drew no quote
+ * bar). Markdown cannot write a quote inside a list item at our depth, so
+ * the quote a writer means is the block after it. Outside a list the
+ * blockquote's own rule runs (this answers null and steps aside).
+ */
+const QuoteOutOfList = Extension.create({
+  name: 'quoteOutOfList',
+  priority: 1000,
+  addInputRules() {
+    return [
+      new InputRule({
+        find: /^\s*>\s$/,
+        handler: ({ state, range }) => {
+          const $at = state.doc.resolve(range.from);
+          let item = -1;
+          let list = -1;
+          for (let d = $at.depth; d > 0; d--) {
+            const name = $at.node(d).type.name;
+            if (name === 'listItem' && item < 0) item = d;
+            if (name === 'bulletList' || name === 'orderedList') list = d;
+          }
+          if (item < 0 || list < 0) return null;
+          const { tr, schema } = state;
+          // What the item holds after the `> ` — its text block's content.
+          const block = $at.parent;
+          const rest = block.content.cut(range.to - $at.start());
+          const quote = schema.nodes.blockquote!.create(null, schema.nodes.paragraph!.create(null, rest));
+          const after = $at.after(list);
+          // The item goes (and a list it leaves empty with it); the quote stands after the outermost list.
+          const parentList = $at.node(item - 1);
+          const from = parentList.childCount === 1 ? $at.before(item - 1) : $at.before(item);
+          const to = parentList.childCount === 1 ? $at.after(item - 1) : $at.after(item);
+          tr.insert(after, quote);
+          tr.delete(from, to);
+          const at = tr.mapping.map(after, -1);
+          tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(at + 2, tr.doc.content.size))));
+        },
+      }),
+    ];
+  },
+});
+
 /** What the chrome hands the schema: the two suggestion lists, when it has them. */
 export interface EditorExtensionOptions {
   mention?: Omit<SuggestionOptions<MentionItem>, 'editor'>;
@@ -134,6 +178,7 @@ export function editorExtensions(opts: EditorExtensionOptions = {}): AnyExtensio
     // (`**a `b` c**` is bold around a code span), so neither may the schema.
     Code.extend({ excludes: '' }),
     Spoiler,
+    QuoteOutOfList,
     SourceAttributes,
     Table.configure({ resizable: false }),
     TableRow,
