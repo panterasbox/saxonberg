@@ -147,12 +147,12 @@ describe('the par manifest (D7)', () => {
     const limeFlesh = material('/stuff/test/material/lime', ['fruit', 'lime']);
 
     const loc = makeStuff(() => new Place());
-    const mara = makeStuffAtPath(() => new Keeper(), '/platform/agent/Avatar/mara');
-    ContainmentApi.move(mara as never, loc as never);
+    const tolla = makeStuffAtPath(() => new Keeper(), '/platform/agent/Avatar/tolla');
+    ContainmentApi.move(tolla as never, loc as never);
 
     // On the rail: 0.75 L gin; in hand: 0.5 L gin.
     ContainmentApi.move(bottle(gin, 0.75) as never, loc as never);
-    ContainmentApi.move(bottle(gin, 0.5) as never, mara as never);
+    ContainmentApi.move(bottle(gin, 0.5) as never, tolla as never);
     // In a closed chest: 1 L gin — not on the sheet. Opened: it is.
     const chest = makeStuff(() => new Chest());
     chest.setOpen(false);
@@ -172,7 +172,7 @@ describe('the par manifest (D7)', () => {
     }
     ContainmentApi.move(makeStuff(() => new Coupe()) as never, loc as never);
 
-    const sheet = biz.stockSheetFor(mara);
+    const sheet = biz.stockSheetFor(tolla);
     const by = Object.fromEntries(sheet.map((s) => [s.line.category, s]));
     expect(by.gin?.onHand).toBe(1.25);
     expect(by.gin?.shortfall).toBe(1.75);
@@ -182,7 +182,7 @@ describe('the par manifest (D7)', () => {
     expect(by.coupe?.onHand).toBe(1);
 
     chest.setOpen(true);
-    const again = biz.stockSheetFor(mara);
+    const again = biz.stockSheetFor(tolla);
     expect(again.find((s) => s.line.category === 'gin')?.onHand).toBe(2.25);
   });
 });

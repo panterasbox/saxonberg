@@ -149,8 +149,10 @@ its speech — a Gregarious host holds court (warm `chatty` pool); a Shy host
 mostly stays quiet, speaking tersely on the rare turn. This is the first
 brain to read the trait layer, establishing the allowed **behavior → trait**
 read edge (brains may read traits; the trait layer never reads behavior).
-Wired onto the cast: Remy (gregarious, loud) contrasted with Mara / Sloane
-(reserved, near-silent). Broad trait-awareness across the brain set is left
+Wired onto the cast when it shipped (the bar's first crew): a gregarious,
+loud bartender contrasted with reserved, near-silent ones. The 2026-12 cast
+(culture-language W8) carries no `converses` pool yet: Tolla's idle and
+chatter lines are her own, and the other four wait for their profiles. Broad trait-awareness across the brain set is left
 to the dialogue / follow-on builds (light touch by design).
 
 ## Cast personality at spawn — seeded `claim` evidence
@@ -162,7 +164,7 @@ derive-don't-track means a fresh ledger is near-neutral. The resolution
 `dispositions: ClaimSeed[]` field; at `onCreate` it seeds those as
 `claim`-kind rows via the host's own `seedTraitClaims` — **once** (idempotent across
 re-clone / CMS go-live: it skips if any `claim` row already exists). So
-Mara derives reserved & temperate, Remy gregarious, etc. — personality that
+Tolla Ninthall derives shy, honest & temperate, Bev Castellane gregarious, etc. — personality that
 came from a seeded history, not a slider. (This is the deliberate
 behavior → trait edge the demonstrator brain also establishes.)
 

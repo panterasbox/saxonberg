@@ -208,7 +208,7 @@ describe('DisplayMixin — a display drives itself', () => {
 
     it('staff: a position at the principal, never a bare holder', async () => {
       const biz = await makeBusiness();
-      const keeper = await makeViewer('Mara', booth);
+      const keeper = await makeViewer('Tolla', booth);
       const thief = await makeViewer('Tom', booth);
       biz.appoint(keeper.avatar, 'keeper');
       const tablet = await StuffApi.create(() => new Screen());
@@ -258,8 +258,8 @@ describe('DisplayMixin — a display drives itself', () => {
       tablet.setPairing('staff');
       tablet.setPrincipal(BIZ);
       ContainmentApi.move(tablet, booth);
-      const attuned = makeActor('Mara', true);
-      const deaf = makeActor('Augie', false);
+      const attuned = makeActor('Tolla', true);
+      const deaf = makeActor('Bev', false);
       ContainmentApi.move(attuned, cellar);
       ContainmentApi.move(deaf, cellar);
       biz.appoint(attuned as unknown as Stuff, 'keeper');

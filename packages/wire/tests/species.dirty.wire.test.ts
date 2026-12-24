@@ -28,8 +28,8 @@
  * lambret and the label, the plaza's cat, the shaft head and the yard for the
  * hearing, the construct, the fight and the dog, and wherever the porter (a
  * troll) has wandered. What the requirements name in placeholder content is
- * read elsewhere: Katie → the porter (the same troll row); Augie and Mara →
- * the walk (`e2e/tests/species-walk.spec.ts`) and their peoples' pages here;
+ * read elsewhere: Katie → the porter (the same troll row); the bar's dwarf
+ * (Tolla) and troll (Ambrose) → the walk (`e2e/tests/species-walk.spec.ts`) and their peoples' pages here;
  * the weaver → Hedda the smith (the same handle rule); 14b and 14c → the
  * fishing and dairy drives.
  *
@@ -292,8 +292,8 @@ suite('1–4 · the basic kit', () => {
     expect(kStature).toBeGreaterThan(hStature || 1.75);
   }, 300_000);
 
-  it('3 · the orc and the dwarf: their people’s pages — Homo robustus [player; Augie and Mara are the walk’s]', async () => {
-    // ⚠ Augie and Mara are the lounge's cast — content this drive may not
+  it('3 · the orc and the dwarf: their people’s pages — Homo robustus [player; the bar’s cast are the walk’s]', async () => {
+    // ⚠ The bar's bartenders are the lounge's cast — content this drive may not
     // name (lint:wire-content); the walk looks at them in the bar. Here the
     // peoples they now are read on their pages.
     const p = await person('cast', HALL);

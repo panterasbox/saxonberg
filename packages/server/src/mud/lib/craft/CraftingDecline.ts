@@ -51,7 +51,7 @@ export class CraftingDecline {
       case 'no-maker':
         return "There's no one on hand to make that.";
       case 'not-learned':
-        // ⭐ The refusal NAMES somebody, because "come back at two, Remy can
+        // ⭐ The refusal NAMES somebody, because "come back at two, Jory can
         // make that" is a different and far better answer than "no" — and
         // because a bar whose whole staff cannot make a listed drink is a
         // standing job advertisement, which is the thing worth saying out

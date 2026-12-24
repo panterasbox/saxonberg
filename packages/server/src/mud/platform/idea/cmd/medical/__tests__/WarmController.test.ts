@@ -186,19 +186,19 @@ describe('WarmController', () => {
     });
     const room = makeStuff(() => new Place());
     const me = makeStuff(() => new Creature());
-    const augie = makeStuff(() => new Creature());
-    augie.setLifecycleState('alive');
+    const bev = makeStuff(() => new Creature());
+    bev.setLifecycleState('alive');
     ContainmentApi.move(me, room);
-    ContainmentApi.move(augie, room);
+    ContainmentApi.move(bev, room);
     ContainmentApi.move(burningLog(), room);
-    augie.afflict({ kind: 'affliction', templatePath: TemplatePaths.thermalHypothermia, stage: 0, elapsed: 0 });
-    augie.beginDying('hypothermia', 1800);
-    expect(augie.isDying()).toBe(true);
+    bev.afflict({ kind: 'affliction', templatePath: TemplatePaths.thermalHypothermia, stage: 0, elapsed: 0 });
+    bev.beginDying('hypothermia', 1800);
+    expect(bev.isDying()).toBe(true);
     await ((ctx$) =>
       TestHarnessApi.actAs(ctx$.commandGiver, () =>
-        makeStuff(() => new WarmController()).execute({ source: reachable(me), patient: { stuff: augie } } as never, ctx$),
+        makeStuff(() => new WarmController()).execute({ source: reachable(me), patient: { stuff: bev } } as never, ctx$),
       ))(ctxFor(me));
-    expect(augie.isDying()).toBe(false);
-    expect(said.at(-1)).toBe(`You wrap ${augie.getPresentation()} close by the fire. It stops shivering toward the end.`);
+    expect(bev.isDying()).toBe(false);
+    expect(said.at(-1)).toBe(`You wrap ${bev.getPresentation()} close by the fire. It stops shivering toward the end.`);
   });
 });

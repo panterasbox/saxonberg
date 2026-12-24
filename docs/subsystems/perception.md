@@ -395,7 +395,7 @@ discovery realm's `BeliefPayload.foundOn`, the holder's identity path);
 rule 2 admits it only while the thing's holder is still that one — a
 move to another holder makes the find inert, checked on read, no sweep.
 A thing also concealed must still clear `resolveSearch`'s awareness
-check. Witnesses hear *"Mara goes through the dead man's pockets."*
+check. Witnesses hear *"Tolla goes through the dead man's pockets."*
 
 ⭐ **The builder lens** is a verb (`lens` reports, `lens on`, `lens off`
 — `author` category, afforded by `AuthorMixin`) and a memo on the author shell

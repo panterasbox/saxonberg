@@ -1249,13 +1249,13 @@ brief caretaker interim, the world modern and the founding imminent.
 
 ### People (dramatis personae) — *existing, indexed*
 
-- **Dave's Bar** *(recast 2026-12-17; Mara, Remy, Sloane and Augie are retired)* *[daves-bar-slate §§ The bartenders, detailed]*:
+- **Dave's Bar** *(recast 2026-12-17, built 2026-12-23: five bartenders on a six-seat roster, the sixth seat open)* *[daves-bar-slate §§ The bartenders, detailed]*:
   - **Dave** — the owner, 62, human, from elsewhere, living in the Eternal City; lives in the room behind his office, works from the office, greets the regulars and quietly micromanages, never works the rail except in an emergency.
   - **Tolla Ninthall** — dwarf, 150, of Ninefold Hold; head bartender and weekday opener, keeper of the count. Missing her left little finger from a cutting accident: her intended skipped the sounding and logged a false count. *Truecount* to her inner circle.
-  - **Jory Merrow** — catfolk, 22, of Gullwater; the weekday swing, the charmer with a side hustle.
+  - **Jory Merrow** — catfolk, 22, of Gullwater; the floater (the swing Sunday and Monday, the close Friday and Saturday nights), the charmer with a side hustle.
   - **Wren Harrowtide** — attuned-born, 31, raised on a Harrowdown farm; the night close, because that is when the aether goes quiet.
-  - **Bev Castellane** — human, 41, born in the Eternal City; the weekend opens, an experienced pro with a weekday life.
-  - **Ambrose Ennick** — troll, 70, of the Fellmarch; the floater and the Friday double, the gentle giant who reads.
+  - **Bev Castellane** — human, 41, raised in Terminus; the weekend opens and the Friday double swing, an experienced pro with a weekday life; holds the clipboard on her weekend opens.
+  - **Ambrose Ennick** — troll, 70, of the Fellmarch; the swing Tuesday to Saturday, the gentle giant who reads.
   - **Steward 6, "Stew"** — a discontinued aevex construct; bakes, delivers the pizza, buses the lounge.
   - **Pilot** — the cellar's lambret, Dave's pet.
 - **Campus:** **Katie** (Duncan Hall property manager — a troll), **Dr. Limen** (the Orientation guide — a preserved brain wired into the campus), **Dr. Vance** (medical examiner — a ghoul). *[onboarding-slate; staging/eternal-university]*

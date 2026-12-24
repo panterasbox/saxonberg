@@ -285,7 +285,7 @@ describe('two verbs, one sink (the 2026-12-17 ruling)', () => {
 
   it('point refuses a person: who someone is, you introduce', () => {
     const stranger = makeStuffAtPath(() => new Person(), '/v/someone');
-    stranger.setName('Mara');
+    stranger.setName('Tolla');
     vi.spyOn(MixinApi, 'isPersona').mockImplementation((s: Stuff) => s === stranger);
     const { bobalu } = bar(stranger);
     const isOrganism = MixinApi.isOrganism.bind(MixinApi);
@@ -298,7 +298,7 @@ describe('two verbs, one sink (the 2026-12-17 ruling)', () => {
 describe('nothing to tell', () => {
   it('refuses a person whose name you do not know', () => {
     const stranger = makeStuffAtPath(() => new Person(), '/v/stranger');
-    stranger.setName('Mara');
+    stranger.setName('Tolla');
     vi.spyOn(MixinApi, 'isPersona').mockImplementation((s: Stuff) => s === stranger);
     const { bobalu } = bar(stranger);
     expect(bobalu.introduceOther(stranger)).toMatchObject({ ok: false, reason: 'introduce-not-known' });
@@ -332,11 +332,11 @@ describe('a told rung', () => {
   it('a listener whose own read goes deeper keeps it', () => {
     const beast = creature();
     const { bobalu } = bar(beast, 'untrained');
-    const mara = person('Mara', 'novice');
-    ContainmentApi.move(mara, bobalu.getContainer() as never);
+    const tolla = person('Tolla', 'novice');
+    ContainmentApi.move(tolla, bobalu.getContainer() as never);
     bobalu.pointOut(beast);
-    expect(mara.recall(RECOGNITION, beast.getIdentityPath()!)?.payload.believedKind).toBe(P.procyonidae);
-    expect(beast.describeFor(mara)).toBe('a lambret');
+    expect(tolla.recall(RECOGNITION, beast.getIdentityPath()!)?.payload.believedKind).toBe(P.procyonidae);
+    expect(beast.describeFor(tolla)).toBe('a lambret');
   });
 });
 

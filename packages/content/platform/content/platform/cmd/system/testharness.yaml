@@ -144,10 +144,10 @@ examples:
     note: Stage her hull worn, six hours' water in her bilge
   - cmd: testharness gravity 0
     note: No gravity in the room you stand in
-  - cmd: testharness afflict Mara /platform/idea/Condition/metabolism/anaesthesia
-    note: Take Mara under
-  - cmd: testharness body cow perceiving Mara
-    note: Read the cow, and whether it perceives Mara
+  - cmd: testharness afflict Tolla /platform/idea/Condition/metabolism/anaesthesia
+    note: Take Tolla under
+  - cmd: testharness body cow perceiving Tolla
+    note: Read the cow, and whether it perceives Tolla
   - cmd: testharness body-wound wolf body.head.eye.left point 2
     note: Puncture the wolf's left eye
   - cmd: testharness daylight-pin 0.35

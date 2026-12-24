@@ -120,11 +120,11 @@ article that short description takes, nothing more:
 |---|---|---|---|
 | Dave | `Dave the Barkeep` | `proper` | *Dave the Barkeep* |
 | the collier | `collier, black to the elbow` | `definite` | *the collier…* |
-| ⭐ **Mara** | `steady, watchful dwarf tending bar` | **`indefinite`** | *a steady, watchful dwarf tending bar* |
+| ⭐ **Tolla Ninthall** | `square-built, watchful dwarf` | **`indefinite`** | *a square-built, watchful dwarf* |
 
 ⭐ **A named `Cast` with `register: indefinite` is CORRECT and is the normal
-case** — 22 rows do it, including the whole bar. Mara *has* a name; the
-name is what you **learn**, and until you do she is *a dwarf tending bar*.
+case** — 22 rows do it, including the whole bar. Tolla *has* a name; the
+name is what you **learn**, and until you do she is *a square-built, watchful dwarf*.
 Recognition is [belief.md](./belief.md)'s job, not `register`'s.
 
 ⭐ **Which is why `lint:identity` rule 2 guards on `!name`:** a **nameless**
@@ -572,13 +572,13 @@ it has a third reader, and it is the one with teeth:
 make without ever having been watched making it.
 
 So a dossier line is no longer only a *description*. `mixology: proficient`
-on Mara's row is what lets her mix a Manhattan the first time anybody orders
+on Tolla's row is what lets her mix a Manhattan the first time anybody orders
 one — and `competent` on Nev's row is what makes her and Odo differ in what
 they can cook, with no second menu authored anywhere.
 
 ⚠⚠ **Which means a dossier may not be tuned to make a number go green.** The
 build found that nobody at Dave's Bar can make the menu's one `hard`
-cocktail, and the answer was to leave it: promoting Mara to `expert` would be
+cocktail, and the answer was to leave it: promoting Tolla to `expert` would be
 rewriting a history to fix an outcome, and the outcome *is the finding* — a
 standing vacancy for a mixologist. `lint:menu-staff` reports it; it does not
 demand it be closed.

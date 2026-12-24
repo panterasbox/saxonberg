@@ -263,11 +263,11 @@ describe('every NPC person gets its people\'s seed at mint, dossier or none', ()
 
   it('a Cast row with a dossier gets the dossier as today, and its people\'s seed', async () => {
     const people = kind(() => new Person(), [{ disposition: 'ambition', valence: SEED }]);
-    const path = `/world/_test/agent/mara-${seq++}`;
-    const mara = makeStuffAtPath(() => new Cast(), path);
-    mara.setSpecies(people);
-    await apply(mara, { dispositions: [{ disposition: 'patience', valence: 70 }] });
-    const rows = await mara.dispositionEntries();
+    const path = `/world/_test/agent/tolla-${seq++}`;
+    const tolla = makeStuffAtPath(() => new Cast(), path);
+    tolla.setSpecies(people);
+    await apply(tolla, { dispositions: [{ disposition: 'patience', valence: 70 }] });
+    const rows = await tolla.dispositionEntries();
     expect(rows.map((r) => [r.disposition, r.archetype ?? ''])).toEqual(
       expect.arrayContaining([['patience', ''], ['ambition', SPECIES_SEED_ARCHETYPE]]),
     );

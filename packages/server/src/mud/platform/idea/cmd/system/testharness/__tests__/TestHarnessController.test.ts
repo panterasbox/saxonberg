@@ -233,13 +233,13 @@ describe('testharness controllers', () => {
     it('`afflict <body> <condition> [stage]` forwards the bound body, and reports how it reads', async () => {
       const aff = vi
         .spyOn(TestHarnessApi, 'afflict')
-        .mockResolvedValue({ character: 'Mara', condition: '/c/x', consciousness: 'unconscious' });
-      const mara = { name: 'Mara', stuffId: 'm1' };
-      await run({ subcommand: 'afflict', target: { stuff: mara }, condition: '/c/x', amount: '2' });
+        .mockResolvedValue({ character: 'Tolla', condition: '/c/x', consciousness: 'unconscious' });
+      const tolla = { name: 'Tolla', stuffId: 'm1' };
+      await run({ subcommand: 'afflict', target: { stuff: tolla }, condition: '/c/x', amount: '2' });
       expect(aff).toHaveBeenCalledWith('#m1', '/c/x', 2);
       expect(said.join('\n')).toMatch(/unconscious/);
       // ⭐ Stage 0 relieves (organism-biology D16).
-      await run({ subcommand: 'afflict', target: { stuff: mara }, condition: '/c/x', amount: '0' });
+      await run({ subcommand: 'afflict', target: { stuff: tolla }, condition: '/c/x', amount: '0' });
       expect(aff).toHaveBeenLastCalledWith('#m1', '/c/x', 0);
       expect(said.join('\n')).toMatch(/relieved of/);
     });
@@ -261,8 +261,8 @@ describe('testharness controllers', () => {
       expect(sv).toHaveBeenCalledWith('#c1', 'body.leg.frontLeft', null);
       // ⭐ A target that bound no thing forwards what was typed — a player's
       // name a stranger cannot see by (the walk's crash on `stuffId`).
-      await run({ subcommand: 'body-sever', target: { stuff: null, raw: 'Mara' }, part: 'body.leg.frontLeft' });
-      expect(sv).toHaveBeenLastCalledWith('Mara', 'body.leg.frontLeft', null);
+      await run({ subcommand: 'body-sever', target: { stuff: null, raw: 'Tolla' }, part: 'body.leg.frontLeft' });
+      expect(sv).toHaveBeenLastCalledWith('Tolla', 'body.leg.frontLeft', null);
       // ⭐ The third word seals the stump (D7's burned crab).
       await run({ subcommand: 'body-sever', target: { stuff: cow }, part: 'body.leg.frontLeft', sealedBy: 'heat' });
       expect(sv).toHaveBeenLastCalledWith('#c1', 'body.leg.frontLeft', 'heat');
@@ -333,7 +333,7 @@ describe('testharness controllers', () => {
 
     it('`species <name> <species>` forwards; a refusal comes back in its own words', async () => {
       vi.spyOn(TestHarnessApi, 'setSpecies').mockRejectedValue(new Error("testharness species: '/x' is not a species"));
-      await run({ subcommand: 'species', op: 'Mara', value: '/x' });
+      await run({ subcommand: 'species', op: 'Tolla', value: '/x' });
       expect(rejected()?.reason).toBe('test-refused');
       expect(rejected()?.detail).toMatch(/is not a species/);
     });
@@ -399,16 +399,16 @@ describe('testharness controllers', () => {
       const g = bind('testharness gravity 0 --at /test/there');
       expect(g.controller).toBe(`${P}environment/TestHarnessGravityController`);
       expect(g.model).toMatchObject({ value: '0', at: '/test/there' });
-      const a = bind('testharness afflict Mara /c/anaesthesia 2');
+      const a = bind('testharness afflict Tolla /c/anaesthesia 2');
       expect(a.controller).toBe(`${P}TestHarnessAfflictController`);
       expect(a.model).toMatchObject({ condition: '/c/anaesthesia', amount: '2' });
-      const sp = bind('testharness species Mara /s/gnomus');
+      const sp = bind('testharness species Tolla /s/gnomus');
       expect(sp.controller).toBe(`${P}TestHarnessSpeciesController`);
-      expect(sp.model).toMatchObject({ op: 'Mara', value: '/s/gnomus' });
+      expect(sp.model).toMatchObject({ op: 'Tolla', value: '/s/gnomus' });
     });
 
     it('⭐ body · body-wound · body-sever · body-kill · daylight-pin (organism-biology D16)', () => {
-      expect(bind('testharness body cow perceiving Mara').controller).toBe(`${P}body/TestHarnessBodyController`);
+      expect(bind('testharness body cow perceiving Tolla').controller).toBe(`${P}body/TestHarnessBodyController`);
       const w = bind('testharness body-wound wolf body.head.eye.left point 2');
       expect(w.controller).toBe(`${P}body/TestHarnessBodyWoundController`);
       expect(w.model).toMatchObject({ part: 'body.head.eye.left', channel: 'point', amount: '2' });

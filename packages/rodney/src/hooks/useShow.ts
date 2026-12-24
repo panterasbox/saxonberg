@@ -184,7 +184,7 @@ const MOCK_MONEY: Money = {
     ],
     recent: [
       { who: 'ironmonger', amount: 3.5, via: 'youtube' },
-      { who: 'Mara K.', amount: 8.5, via: 'patreon' },
+      { who: 'Ash K.', amount: 8.5, via: 'patreon' },
       { who: 'pelt_and_tallow', amount: 2.5, via: 'twitch' },
     ],
     daysLeft: 11,
@@ -198,7 +198,7 @@ const MOCK_COMMUNITY: Community = {
   recent: [
     { who: 'Iffy', kind: 'player' },
     { who: 'ironmonger', kind: 'gift', via: 'twitch', count: 2 },
-    { who: 'Mara K.', kind: 'patron', via: 'patreon' },
+    { who: 'Ash K.', kind: 'patron', via: 'patreon' },
   ],
 };
 

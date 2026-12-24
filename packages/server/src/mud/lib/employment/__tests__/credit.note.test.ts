@@ -371,7 +371,7 @@ describe("the Arrival Note and the standing facility", () => {
     const shop = standUpShop();
     const account = await EmploymentApi.operatingAccountOf(shop);
     await BankingApi.mint(account, zm(12), "harness");
-    const workerKey = "/platform/agent/Avatar/mara";
+    const workerKey = "/platform/agent/Avatar/tolla";
     await BankingApi.ensureVenueAccount(workerKey, BankingApi.defaultCustodianBank(), "", BankingApi.compactCurrency());
     const refused = await EmploymentApi.payHouseWage(shop, workerKey, 20);
     expect(refused.ok).toBe(false);
@@ -458,7 +458,7 @@ describe("the Arrival Note and the standing facility", () => {
     const bankAccount = await EmploymentApi.operatingAccountOf(bank);
     await BankingApi.mint(bankAccount, zm(1000), "harness");
     await BankingApi.mint(account, zm(5), "harness");
-    const workerKey = "/platform/agent/Avatar/mara";
+    const workerKey = "/platform/agent/Avatar/tolla";
     await BankingApi.ensureVenueAccount(workerKey, BankingApi.defaultCustodianBank(), "", BankingApi.compactCurrency());
     const paid = await EmploymentApi.payHouseWage(shop, workerKey, 20);
     expect(paid.ok).toBe(true);

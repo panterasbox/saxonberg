@@ -286,7 +286,7 @@ type MakerResolution =
  *     player**: twenty hand-built gin-tonics raise a player's lived band
  *     and license nothing by assertion.
  *
- * ⭐ That split is what lets Mara mix a Manhattan the first time anybody
+ * ⭐ That split is what lets Tolla mix a Manhattan the first time anybody
  * orders one — *a person who has tended this bar for years has made one
  * before* — without handing a player a shortcut past the same work.
  *
@@ -465,7 +465,7 @@ async function resolveMaker(
 /**
  * Who *could* have made it, for the refusal's `detail`. ⭐ Present able
  * makers first, then the house's roster holders who can, then nobody —
- * because "come back at two, Remy can make that" is a different and much
+ * because "come back at two, Jory can make that" is a different and much
  * better answer than "no".
  */
 function couldHave(fulfilling: readonly Stuff[], recipe: Recipe): string {

@@ -52,7 +52,7 @@ import { AppSettingKeys } from "../config/AppSettings";
  *
  * ⚠ Every member must be checkable by the engine at turn-in with no
  * human adjudicating, because escrow holds real money. That is the wall
- * fuzzier intents ("guard my shop", "be nice to Mara") sit behind, and
+ * fuzzier intents ("guard my shop", "be nice to Tolla") sit behind, and
  * it is the reason this list is closed rather than authored.
  *
  * ## ⭐⭐ `watch` — and it took kernel code, which is the finding

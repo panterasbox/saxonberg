@@ -153,7 +153,7 @@ export function AcquaintanceMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (!name) return false;
       // Modality-neutral (sign / gesture / speech) — same topic the
       // `introduce` verb uses; peers render the actor by their CURRENT
-      // perception ("a tall stranger introduces themselves as Mara"),
+      // perception ("a tall stranger introduces themselves as Tolla"),
       // upgraded by the learnIdentity below for next time.
       MessageApi.scene(actor)
         .topic('act.deed')

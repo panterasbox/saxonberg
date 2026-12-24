@@ -1968,7 +1968,7 @@ export interface SegmentItem {
   status?: string;
   /**
    * ⭐ What a person is resting on — "seated on" + the seat, which is its
-   * own clickable thing ("*Mara*, seated on *a bar stool*").
+   * own clickable thing ("*Tolla*, seated on *a bar stool*").
    */
   seat?: { posture: string; on: SegmentItem };
 }

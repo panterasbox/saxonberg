@@ -346,7 +346,7 @@ describe('slot contention (requiresFree yields while a slot is occupied)', () =>
 describe('witness dispatch (emote) — the room carries emotes', () => {
   // ⭐ aether-devices D7. Every emote used to be stamped `emotive-esp`, so
   // an NPC's sensor dropped the frame at `filterMessage` and no `emote`
-  // witness (Remy's `reacts`) ever fired. The room scene carries no
+  // witness (Jory's `reacts`) ever fired. The room scene carries no
   // modality now: an NPC with no aether sense perceives it.
   it('fires an emote-triggered brain on a player emote in the room', async () => {
     const { SoulMixin } = await import('../../social/Soul');

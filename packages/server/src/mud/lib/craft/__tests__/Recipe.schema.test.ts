@@ -249,11 +249,11 @@ describe('a recipe\'s serving words (alpha-places, owner ruling 2026-12-12)', ()
   });
 
   it('a named hand is its name', () => {
-    const mara = makeStuff(() => new Cast());
-    if (!MixinApi.isNamed(mara)) throw new Error('a Cast is Named');
-    mara.setName('Mara');
+    const tolla = makeStuff(() => new Cast());
+    if (!MixinApi.isNamed(tolla)) throw new Error('a Cast is Named');
+    tolla.setName('Tolla');
     const r = Recipe.fromData({ ...coffee, served: 'pours you a coffee' }, '/test/recipes/coffee');
-    expect(r.getServedLine(mara, '⊙2')).toBe("Mara pours you a coffee. That's ⊙2.");
+    expect(r.getServedLine(tolla, '⊙2')).toBe("Tolla pours you a coffee. That's ⊙2.");
   });
 
   it('no words ⇒ no line: the order keeps its shipped wording', () => {

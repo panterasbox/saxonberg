@@ -1126,8 +1126,8 @@ The derived default, by the move's kind:
 - **a jump with no way** (a spell, a gate, the TPA) — *Wren is gone.* /
   *Wren is suddenly here.*
 - **an errand whose walk the world skips** (`teleport(dest, { errand:
-  true })` — work, home, the cellar, fending) — *Mara leaves.* /
-  *Mara arrives.*, never *vanishes*.
+  true })` — work, home, the cellar, fending) — *Tolla leaves.* /
+  *Tolla arrives.*, never *vanishes*.
 
 **The party is one line.** A mount's rider names it (*Wren rides north on
 a gray mule.*); everything that moves with the body is one clause —

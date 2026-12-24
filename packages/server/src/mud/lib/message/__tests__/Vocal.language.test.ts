@@ -59,7 +59,7 @@ let hold: Language;
 let trade: Language;
 let tolla: Person;
 let bev: Person;
-let mara: Person;
+let ash: Person;
 let dog: Animal;
 
 async function person(name: string, room: Place, knowsHold: boolean): Promise<Person> {
@@ -83,7 +83,7 @@ beforeEach(async () => {
   const room = makeStuff(() => new Place());
   tolla = await person('Tolla', room, true);
   bev = await person('Bev', room, false);
-  mara = await person('Mara', room, true);
+  ash = await person('Ash', room, true);
   dog = makeStuff(() => new Animal());
   dog.setName('Rex');
   ContainmentApi.move(dog, room);
@@ -96,8 +96,8 @@ describe('say in a language', () => {
     expect(tolla.say('Dakkir ul brund.', undefined, hold)).toEqual({ ok: true });
 
     expect(tolla.received[0]!.body).toBe('You say in the hold tongue, <speech>"Dakkir ul brund."</speech>');
-    expect(mara.received[0]!.body).toBe(`${actor(tolla)} says in the hold tongue, <speech>"Dakkir ul brund."</speech>`);
-    expect(text(mara.received[0])).toBe('Dakkir ul brund.');
+    expect(ash.received[0]!.body).toBe(`${actor(tolla)} says in the hold tongue, <speech>"Dakkir ul brund."</speech>`);
+    expect(text(ash.received[0])).toBe('Dakkir ul brund.');
 
     for (const deaf of [bev, dog]) {
       const f = deaf.received[0]!;
@@ -106,12 +106,12 @@ describe('say in a language', () => {
       expect(text(f)).toBeUndefined();
       expect(JSON.stringify(f)).not.toContain('Dakkir');
     }
-    for (const p of [tolla, mara, bev, dog]) expect(p.received[0]!.meta.language).toBe(HOLD);
+    for (const p of [tolla, ash, bev, dog]) expect(p.received[0]!.meta.language).toBe(HOLD);
   });
 
   it('a set phrase reaches everyone as words', () => {
     tolla.say('Dakk brund.', undefined, hold);
-    for (const p of [mara, bev, dog]) {
+    for (const p of [ash, bev, dog]) {
       expect(p.received[0]!.body).toBe(`${actor(tolla)} says in the hold tongue, <speech>"Dakk brund."</speech>`);
       expect(text(p.received[0])).toBe('Dakk brund.');
       expect(p.received[0]!.meta.language).toBe(HOLD);
@@ -123,14 +123,14 @@ describe('say in a language', () => {
     expect(tolla.received[0]!.body).toBe(`You say to ${actor(bev)} in the hold tongue, <speech>"Dakkir ul brund."</speech>`);
     expect(bev.received[0]!.body).toBe(`${actor(tolla)} says something to you in the hold tongue.`);
     expect(text(bev.received[0])).toBeUndefined();
-    expect(mara.received[0]!.body).toBe(
+    expect(ash.received[0]!.body).toBe(
       `${actor(tolla)} says to ${actor(bev)} in the hold tongue, <speech>"Dakkir ul brund."</speech>`,
     );
     expect(dog.received[0]!.body).toBe(`${actor(tolla)} says something to ${actor(bev)} in the hold tongue.`);
 
-    mara.received = [];
-    tolla.say('Dakkir ul brund.', mara, hold);
-    expect(mara.received[0]!.body).toBe(`${actor(tolla)} says to you in the hold tongue, <speech>"Dakkir ul brund."</speech>`);
+    ash.received = [];
+    tolla.say('Dakkir ul brund.', ash, hold);
+    expect(ash.received[0]!.body).toBe(`${actor(tolla)} says to you in the hold tongue, <speech>"Dakkir ul brund."</speech>`);
   });
 
   it('a speaker who does not know it is refused, and nobody hears a thing', () => {
@@ -139,7 +139,7 @@ describe('say in a language', () => {
       reason: 'language-not-spoken',
       facts: { language: 'the hold tongue' },
     });
-    for (const p of [tolla, bev, mara, dog]) expect(p.received).toHaveLength(0);
+    for (const p of [tolla, bev, ash, dog]) expect(p.received).toHaveLength(0);
   });
 
   it('a common language is plain say, with no language stamp', () => {

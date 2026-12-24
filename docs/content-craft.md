@@ -221,7 +221,7 @@ dressed.
 ⭐ *Proposed, not ratified:* **state the personality and derive the
 performance.** `converses` reads `sociability` and sets both what is said
 and how often; the `trait:<axis>` dialogue guard selects branches by
-personality; `mara`, `sloane` and `remy` already use the guard and Dave
+personality; the bar's first crew used the guard and Dave
 does not. His `boldness +70 / humility −70 / ambition −70` is read by
 nothing in his own file, which means his personality is authored twice —
 once as numbers that do nothing, once as lines that do everything. If

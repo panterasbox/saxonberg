@@ -525,7 +525,7 @@ A gig may only be posted if its condition is a member of
 tidiness: **escrow holds real money from the moment the gig goes up**, so
 completion must be checkable by the engine at turn-in with nobody
 adjudicating. *"Bring me ten iron ore"* is checkable. *"Guard my shop"*
-and *"be nice to Mara"* are not, and are refused rather than
+and *"be nice to Tolla"* are not, and are refused rather than
 half-supported.
 
 ⭐⭐ **`supply` is why there is no extraction template**, and the

@@ -121,9 +121,9 @@ test.describe('species — walked', () => {
       // 2–3: who you are, and the dwarf's page.
       const self = await lookFor(me.page, 'me', /\bhuman\b/i);
       console.log(`walk 2: look me → ${self.replace(/\s+/g, ' ').slice(0, 160)}`);
-      // Augie (an orc) and Mara (a dwarf), whichever of the bar's cast is on.
+      // Tolla (a dwarf) and Ambrose (a troll), whichever of the bar's cast is on.
       const bar = await lookFor(me.page, '', /Dave's Bar/);
-      for (const [who, people] of [['augie', 'orc'], ['mara', 'dwarf']] as const) {
+      for (const [who, people] of [['tolla', 'dwarf'], ['ambrose', 'troll']] as const) {
         if (!new RegExp(`\\b${people}\\b|${who}`, 'i').test(bar)) continue;
         const seen = await lookFor(me.page, who, new RegExp(`\\b${people}\\b`, 'i'));
         console.log(`walk 3: look ${who} → ${seen.replace(/\s+/g, ' ').slice(0, 120)}`);
