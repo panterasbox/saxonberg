@@ -783,11 +783,11 @@ async function resolveAuthorNames(
       continue;
     }
     const live = PlayerApi.findAvatarByPlayerId(id);
-    if (live) out.set(id, live.getPresentation());
+    if (live) out.set(id, live.getNameInFull() || live.getPresentation());
     else offline.push(id);
   }
   if (offline.length > 0) {
-    await Promise.all(offline.map(async (id) => out.set(id, (await PlayerApi.storedNameOf(id)) ?? '')));
+    await Promise.all(offline.map(async (id) => out.set(id, (await PlayerApi.nameInFullOf(id)) ?? '')));
   }
   return out;
 }
@@ -1034,7 +1034,7 @@ async function projectMembers(channel: Subject): Promise<ForumChannelMemberRecor
   for (const m of members) {
     const id = m.getIdentityPath();
     if (!id) continue;
-    out.push({ id, name: m.getPresentation(), present: m.isConnected() });
+    out.push({ id, name: m.getNameInFull() || m.getPresentation(), present: m.isConnected() });
   }
   return out.sort((a, b) => Number(b.present) - Number(a.present) || a.name.localeCompare(b.name));
 }

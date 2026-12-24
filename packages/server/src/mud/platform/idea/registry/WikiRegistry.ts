@@ -1095,14 +1095,16 @@ export default class WikiRegistry extends WikiRegistryBase {
     // A pick is the composer's record of the very word it wrote: the same text, not a name to match.
     const pick = picks.find((p) => p.word === word);
     if (pick !== undefined) {
-      return known.some((c) => c.who === pick.who) ? { found: 'one', who: pick.who } : { found: 'unknown' };
+      const picked = known.find((c) => c.who === pick.who);
+      return picked ? { found: 'one', who: pick.who, name: await fullNameKnown(picked) } : { found: 'unknown' };
     }
     if (known.length === 0) return { found: 'none' };
-    if (known.length === 1) return { found: 'one', who: known[0]!.who };
+    if (known.length === 1) return { found: 'one', who: known[0]!.who, name: await fullNameKnown(known[0]!) };
     const choices: { words: string; write: string }[] = [];
     for (const c of known) {
       const where = await sharedChannelOf(writer, c.who);
-      choices.push({ words: where === null ? c.name : `${c.name} (${where})`, write: `@${c.name.split(/\s+/)[0]}` });
+      const name = await fullNameKnown(c);
+      choices.push({ words: where === null ? name : `${name} (${where})`, write: `@${c.name.split(/\s+/)[0]}` });
     }
     return { found: 'many', choices };
   }
@@ -1141,7 +1143,8 @@ export default class WikiRegistry extends WikiRegistryBase {
       // The word the composer writes must name them to the stamp: its pick check, exactly.
       if (!MENTION_WORD.test(word) || !writer.peopleKnownAs(word).some((k) => k.who === c.who)) continue;
       const where = await sharedChannelOf(writer, c.who);
-      out.push({ who: c.who, word, words: where === null ? c.name : `${c.name} (${where})` });
+      const name = await fullNameKnown(c);
+      out.push({ who: c.who, word, words: where === null ? name : `${name} (${where})` });
     }
     return out;
   }
@@ -2139,6 +2142,17 @@ function firstSentence(text: string): string {
   const flat = text.replace(/\s+/g, ' ').trim();
   const end = /[.!?](?=\s|$)/.exec(flat);
   return end ? flat.slice(0, end.index + 1) : flat;
+}
+
+/**
+ * ⭐ A person the writer knows, named in full (forums W12): a player known
+ * by their own given name is named by their full name (`PlayerApi
+ * .nameInFullOf`, given name and surname); anyone known by another word keeps it.
+ */
+async function fullNameKnown(c: { who: string; name: string }): Promise<string> {
+  if (!PlayerApi.isAvatarIdentityPath(c.who)) return c.name;
+  const full = await PlayerApi.nameInFullOf(c.who.slice(c.who.lastIndexOf('/') + 1));
+  return full !== null && (full === c.name || full.split(/\s+/)[0] === c.name) ? full : c.name;
 }
 
 /**

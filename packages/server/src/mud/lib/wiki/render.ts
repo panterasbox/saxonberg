@@ -282,7 +282,12 @@ export interface MentionChoice {
  * author asked which), or a composer pick the writer cannot name.
  */
 export type MentionLookup =
-  | { found: 'one'; who: string }
+  | {
+      found: 'one';
+      who: string;
+      /** The person's full name as the writer knows them — the mention's caption (forums W12); absent: as typed. */
+      name?: string;
+    }
   | { found: 'none' }
   | {
       found: 'many';

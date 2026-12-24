@@ -978,7 +978,7 @@ async function quoteOf(quoted: Entry, replyBoard: string): Promise<string> {
   }
   const author = quoted.getAuthor();
   const live = author ? PlayerApi.findAvatarByPlayerId(author) : undefined;
-  const name = live ? live.getPresentation() : author ? ((await PlayerApi.storedNameOf(author)) ?? '') : '';
+  const name = live ? live.getNameInFull() || live.getPresentation() : author ? ((await PlayerApi.nameInFullOf(author)) ?? '') : '';
   const at = (quoted.getEditedAt() ?? quoted.createdAt).getTime();
   const words = Mml.parseTree(quoted.getBody()).filter((n) => !(n.kind === 'tag' && n.tag === 'quote'));
   return Mml.serialize([
@@ -1061,7 +1061,7 @@ async function noticeWrite(
   const place = entry.getSubject();
   const placeWords = subject?.getLeaf() ?? place.slice(place.lastIndexOf('/') + 1);
   // The name opens the notice's line, so it reads with its capital (as a channel line's does).
-  const name = MixinApi.isNamed(actor) && actor.getName() ? actor.getName() : actor.getPresentation();
+  const name = MixinApi.isNamed(actor) && actor.getName() ? actor.getNameInFull() : actor.getPresentation();
   const fromWords = `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
   const text = Mml.flatten(stamped.body);
   const base = { sender, anonymous: false, fromWords, place, placeWords };

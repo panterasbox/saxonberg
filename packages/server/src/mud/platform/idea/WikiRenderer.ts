@@ -387,8 +387,11 @@ export default class WikiRenderer extends Idea {
         }
         if (lookup.found === 'one') {
           plain(m.index);
-          // The label is a caption, frozen as typed (P31); `who` is what is read.
-          out.push({ kind: 'tag', tag: 'mention', attrs: { who: lookup.who }, children: [{ kind: 'text', text: m[0] }] });
+          // The label is a caption, frozen at the write (P31) — the person's
+          // full name as the writer knows them (forums W12), else as typed;
+          // `who` is what is read.
+          const caption = lookup.name ? `@${lookup.name}` : m[0];
+          out.push({ kind: 'tag', tag: 'mention', attrs: { who: lookup.who }, children: [{ kind: 'text', text: caption }] });
           if (!found.mentions.includes(lookup.who)) found.mentions.push(lookup.who);
           cursor = m.index + m[0].length;
         }

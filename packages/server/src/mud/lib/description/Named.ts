@@ -174,6 +174,12 @@ export interface Named {
   setNameSuffix(value: string | undefined): void;
 
   getFullName(): string;
+  /**
+   * ⭐ The name a person goes by IN FULL — given name and surname, no
+   * honorific or suffix (forums W12: a byline, a chat speaker, a member
+   * list). `getFullName()` is the formal form with the titles.
+   */
+  getNameInFull(): string;
 
   getAlternateNames(kind?: NameKind): AlternateName[];
   setAlternateNames(alts: ReadonlyArray<AlternateName | string>): void;
@@ -347,6 +353,10 @@ export function NamedMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     getFullName(): string { return this.fullName; }
+
+    getNameInFull(): string {
+      return [this.name, this.surname].filter(Boolean).join(' ').trim();
+    }
 
     /**
      * Filtered view of alternate names. Pass a `kind` to narrow.

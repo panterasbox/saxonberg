@@ -662,6 +662,7 @@ describe('ForumSubscriptionRegistry — Chat mode (forums W8)', () => {
     return {
       getIdentityPath: () => `/platform/agent/Avatar/${playerId}`,
       getPresentation: () => name,
+      getNameInFull: () => name,
       isConnected: () => connected.now,
     } as unknown as Stuff;
   }

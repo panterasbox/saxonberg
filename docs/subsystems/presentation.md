@@ -101,9 +101,9 @@ viewer (`acquainted` added by the species build, 2026-12).
 
 | form | shows | wanted by |
 |---|---|---|
-| `bare` | the name alone | chat, when anonymity is off |
+| `bare` | the name in full — given name and surname, no title (`Named.getNameInFull()`; forums W12, owner: *"it should give full names"*) | chat, when anonymity is off; a byline, a member list (`PlayerApi.nameInFullOf` off the record) |
 | `handle` | article + the short handle | chat, when anonymity is on |
-| `acquainted` | the name if the viewer knows it, else the handle (the viewer's own line: the bare name) | chat, plain post on a permitting channel |
+| `acquainted` | the name if the viewer knows it, else the handle (the viewer's own line: the bare name). A person known by their own given name is named in full, as `bare` (W12) | chat, plain post on a permitting channel |
 | `concise` | the ordinary identity | act lines, emotes — most prose |
 | `presence` | + what they are doing | the room survey |
 | `distinguishing` | + what they are wearing, + a body's **decay band** | targeting, disambiguation |

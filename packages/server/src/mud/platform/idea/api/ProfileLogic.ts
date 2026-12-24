@@ -339,8 +339,14 @@ export class ProfileLogic extends ApiLogic {
       const known = MixinApi.isBeliefStore(viewer) ? viewer.knownNameOf(identity) : null;
       return { name: known, relation, here: false };
     }
+    // ⭐ Who you know is named in full (forums W12) — yourself, or someone
+    // whose own name you know; a stranger as they look.
+    const known = !self && MixinApi.isBeliefStore(viewer) ? viewer.knownNameOf(identity) : null;
+    const full = MixinApi.isNamed(body) && body.getName() ? body.getNameInFull() : null;
     const tip: PersonTip = {
-      name: self ? body.getPresentation() : body.describeFor(viewer),
+      name: full !== null && (self || (known !== null && MixinApi.isNamed(body) && known === body.getName()))
+        ? full
+        : self ? body.getPresentation() : body.describeFor(viewer),
       relation,
       here: true,
     };
