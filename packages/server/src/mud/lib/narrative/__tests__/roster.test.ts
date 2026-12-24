@@ -187,11 +187,13 @@ describe('the commons tropes (sanitation)', () => {
   const fired = (key: string): boolean =>
     rows('disposition_events').some((r) => r.trope === key) || toldText(key).length > 0;
   /** The telling as a chronicle reads it: the cast here are unnamed (*something*), the incident's words filled in. */
+  // A telling is a sentence: its first letter is raised after substitution.
   const rendered = (telling: string): string =>
     telling
       .replace('{{ place }}', 'the restroom')
       .replace('{{ organism }}', 'salmonella')
-      .replace(/\{\{ \w+ \}\}/g, 'something');
+      .replace(/\{\{ \w+ \}\}/g, 'something')
+      .replace(/^\w/, (c) => c.toUpperCase());
 
   it.each([
     [
@@ -364,7 +366,7 @@ describe('a telling is lensed to the chronicle\'s owner', () => {
     people();
     await raise(occ('soil', { soiler: MARA, affected: BO }, LEFT, { [MARA]: [], [BO]: [] }));
     expect(chronicleOf(BO, 'leaving-it-for-the-next-person')).toContain(
-      'someone left the restroom worse than they found it, and Bo went in after them.',
+      'Someone left the restroom worse than they found it, and Bo went in after them.',
     );
     expect(chronicleOf(MARA, 'leaving-it-for-the-next-person')).toContain(
       'Mara left the restroom worse than they found it, and someone went in after them.',
@@ -386,7 +388,8 @@ describe('a telling is lensed to the chronicle\'s owner', () => {
       'Mara left the restroom without washing their hands, and someone saw.',
     );
     expect(chronicleOf(BO, 'didnt-wash-your-hands')).toContain(
-      'a tall woman left the restroom without washing their hands, and Bo saw.',
+      // ⭐ A sentence opening on a handle is raised (finalize D164).
+      'A tall woman left the restroom without washing their hands, and Bo saw.',
     );
   });
 

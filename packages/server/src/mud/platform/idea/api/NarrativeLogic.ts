@@ -28,6 +28,7 @@ import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
 import { MessageApi } from '../../../api/message';
 import { ProseApi } from '../../../api/prose';
+import type { Mml } from '../../../api/mml';
 import { RenownApi } from '../../../api/renown';
 import { ScheduleApi } from '../../../api/schedule';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -371,18 +372,28 @@ async function tell(
     // ⭐ No telling in an Extra's chronicle (decision 26).
     if (!ownsItsIdentity(body)) continue;
     // ⭐ Told as THIS owner knows the others (finalize audit).
-    const vars = tellingVars(binding, close, body);
+    const text = told(trope.telling.text, tellingVars(binding, close, body)).toString();
     const who = Object.entries(binding).filter(([r]) => r !== role).map(([, other]) => other);
-    const fields = { template: trope.telling.text, vars, who, where: close.where, tags: [`trope:${trope.key}`] };
+    const fields = { text, who, where: close.where, tags: [`trope:${trope.key}`] };
     if (trope.telling.keep === 'every') await body.recordDeed(fields);
     else if (trope.telling.keep === 'once') await body.recordChronicleOnce(`trope:${trope.key}`, fields);
     else await body.recordChronicleOnce(`trope:${trope.key}:${perOther || who.join(',')}`, fields);
   }
   // ⭐ Said aloud only when surprising (D19 rule 2): against the grain.
   if (againstGrain && MixinApi.isSensor(againstGrain)) {
-    const vars = tellingVars(binding, close, againstGrain);
-    MessageApi.scene(againstGrain).topic('self.standing').toSelf(ProseApi.format(trope.telling.text, vars)).send();
+    const line = told(trope.telling.text, tellingVars(binding, close, againstGrain));
+    MessageApi.scene(againstGrain).topic('self.standing').toSelf(line).send();
   }
+}
+
+/**
+ * A telling rendered for one reader — a sentence, so its first letter is
+ * raised AFTER the cast is substituted: a party seen but not known reads as
+ * a lowercase handle (*a tall woman*), and a telling may open on one. The
+ * handle itself stays lowercase mid-sentence.
+ */
+function told(text: string, vars: Record<string, string>): Mml {
+  return ProseApi.format(text, vars).capitalized();
 }
 
 @Unshadowable
