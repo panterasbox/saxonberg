@@ -698,6 +698,49 @@ commits; tests that build those paths from pieces are read through the row, not 
   (D44) and the board is the deployment's (`/world/lounge/thing/works-board`, D34). The row is W5's, so until W5
   the slice is absent. `AuthStatusResponse.online` is left for W7: the client still reads it.
 
+- **D52 — the bar ROOM keeps, not a kept back-bar and ice bin (W5, re-planned in place).** `lint:instanceable`
+  invariant 15 — *only containers and bodies keep* (persistence-model N19) — refuses `PersistableMixin(BarStation)`
+  and `PersistableMixin(IceBin)`: a bottle on the back-bar is the ROOM's content (the auxiliary pair), and the ice
+  is the bin's own state, so a kept surface would be a thing keeping things it does not contain and a kept bin a
+  thing keeping itself — the retired rule. So `/world/lounge/place/Bar` extends `PersistentHall`: one record keyed
+  by its path; a reset world (no record) lays the row's `props:` once — the opening rail among them — and every
+  restart restores the record instead. The plan's three objections: *the cast* — false, a `Behaved` body is never
+  captured and the cast re-seeds from `cast:`; *the room evicts* — a persistable host is retired (captured, then
+  culled), and eviction ships in observe mode; *every dropped thing is kept* — true, and **perceivable: a product
+  gap for the owner** — `look` in the bar now reads *Kept: what is left in this place stays as it was left.*, and a
+  thing a patron leaves in the bar is there after a restart. No `KeptBarStation`/`KeptIceBin`, no lounge back-bar or
+  ice-bin row, no `as:` on the hospitality bundle; `Template._stageEntries` is unchanged.
+- **D53 — the staged float (W5; owner, 2026-12-23: "Seed the treasury.").** `reserve.stagedFloat` (whole zorkmids,
+  170 — the bar's advance; tier B beside `moneyPerActiveMember`) is a term of the perpetual rule: target =
+  `stagedFloat + moneyPerActiveMember × active members`, the one door (`reconcilePerpetualImpl`, a `perpetual`
+  mint through the conservation chokepoint, memo and log citing Money Act 3.1). Bought at the first treasury
+  touch — the bar's stand-up asking for its advance; a restart finds the lane's outstanding (the ledger's) at the
+  target and buys nothing; a reset buys it again. The law: Money Act 3.1's list of how money is created now reads
+  *up to the staged float plus the money per active member times the active members*, and Schedule S.1 names the
+  float — two lines, not one, because 3.1 is the closed list and a float it did not name would be unlawful.
+- **D54 — the stand-up opens the account (W5).** W0's *"the first roster pass already opens the account"* did not
+  hold on the W5 boots (the account opened at the first sign-in). D31's fallback is built: the roster pass
+  (`EmploymentLogic.runTick` → `standUpHouse`) opens the account of a house whose row names an opening advance, once
+  per process — no new schedule, no boot entry; the advance's once-test makes a restart's stand-up a no-op.
+- **D55 — a produce bag holds its fruit (W5, a content defect found by the boot).** The produce bag and the preserve
+  jar were `Package` kinds — a BULK receptacle that stages nothing — so every bag of limes and jar of cherries on
+  Market Street shipped empty: no counter could price a count line by them (the house's lime order was refused
+  *"sells nothing of it"*) and the par sheet counted no fruit in one. Both kinds are staged `Vessel`s now (open, so
+  the sheet reads into them). With that, D35's fix: a count line is ordered by its kind only when one piece holds
+  one unit (a glass); a packaged line (a bag of ten) by its category, priced by `counter.pieceFor`.
+- **D56 — the carter watches the bar's own board (W5, P26).** The Market Street carter's `hauls` duty listed only
+  the haulage kind's board path; the bar posts on `/world/lounge/thing/works-board` now, so the carrier's row lists
+  it too.
+- **D57 — the negotiated clause (W5, G6).** It rides the two hiring lines as *; the rate is agreed when you're
+  hired*, only when the seat's basis is `negotiated` (fact `negotiated`): *You've been appointed constable at the
+  Constabulary; the rate is agreed when you're hired.* and *Constable at the Constabulary hires members of the
+  Moderators' Guild; the rate is agreed when you're hired — apply to join: …*. `Position.payPhrase()` answers the
+  same clause for a negotiated seat, so `job ads` lists *· the rate is agreed when you're hired* after the three
+  seats (D19 said `payPhrase` answers the negotiated words). **For the owner's eye:** the clause's placement in both
+  lines, and the `job ads` addition, are the wave's rendering of G6.
+- **D58 — the opening rail's ice is three bags (W5).** Two of Market Street's ice bags hold 10.9 L = 9.995 kg, a
+  hair under the 10 kg par, and the keeper's first beat ordered the 5 g. The rail stages three (15 kg).
+
 ## ⭐⭐ Host placement
 
 | item | host | what composing it claims | share that means it |
@@ -862,7 +905,7 @@ anonymous read.
   Checks: `test:near` 666/668 files green (the one red is `check-soak-drives`, W8's unwritten soak drive, as at W3);
   one world booted (front read, sign-in, `look`) — it found the policy route reading `$SAXONBERG_ROOT` (D49).
 
-**W5 — the bar, staged, and the roles** (D28–D32, D34, D35, D19).
+**W5 — the bar, staged, and the roles** ✅ (D28–D32, D34, D35, D19; D52–D58).
 1. *Kernel:* `ConsignmentShelf.pieceFor(line)` and `Business.supplyCounter()` (moved from `restocks.ts`, which now
    calls them; D35's fix inside); `Business.openingOrders` (field, setter, `fieldMeta`); `ContractLogic`'s opening
    routine posts them after the advance (D31), with the trigger W0 decided; unit tests — installed once, not on a
@@ -877,6 +920,16 @@ anonymous read.
 33 · 23 · 7, escrowed from the advance; walk in → the rail is stocked short on exactly those lines and a drink is
 served; the keeper's next on-shift beat posts no duplicate; restart → same rail (a poured bottle at its level), same
 orders, nothing restaged; `lint:boot-entries` still 67.
+  ✅ *Done (b78cf5e571).* Master had not moved (0 behind) — no merge, so !916/!918's lines on `business.yaml` are still
+  to meet (risk 4). The acceptance boot passed on a `reset:db` world (the narrowed live pack set): nobody inside,
+  `/api/front`'s `play` read *Ale, a keg · 33 · Gin, two bottles · 23 · Lime, two bags · 7* within 36 s of the
+  boot, escrowed 33 + 23 + 7 from the 170 advance, the float minted once (17,000 minor, memo citing Money Act 3.1);
+  the rail stood short on exactly those lines and `order gin-tonic` was served; Mara's on-shift beat posted no
+  duplicate (one new line, tonic, which the drink had used); a graceful restart (`killed: false`) kept the rail (the
+  poured gin bottle at 0.7 L), the orders and the float, minted nothing, and the boot audit read *in balance*.
+  Decided in the wave: D52–D58. Surprises: the kept back-bar the plan specified is refused by `lint:instanceable`
+  invariant 15 (D52); W0's *"a fresh boot opens the account"* did not hold (D54); every produce bag and jar on
+  Market Street shipped EMPTY (D55).
 
 **W6 — the age mark, closing an account, the popup's server half** (D13–D16). `User`, `users.yaml`,
 `Application.findOrCreateUserFromProvider`, `AuthRoutes` (flags, `?auth=age`, `POST /auth/age`, `ageAsked`),
