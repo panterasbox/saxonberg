@@ -110,6 +110,22 @@ const Box = styled.div<{ $disabled: boolean }>`
   .ProseMirror p {
     margin: 0;
   }
+  .ProseMirror blockquote {
+    margin: 0.4em 0;
+    padding: 2px 0 2px 12px;
+    border-left: 3px solid ${tokens.color.borderEmphasis};
+    color: ${tokens.color.fgDim};
+  }
+  .ProseMirror ul,
+  .ProseMirror ol {
+    margin: 0.3em 0;
+    padding-left: 1.5em;
+  }
+  .ProseMirror pre {
+    padding: 6px 8px;
+    background: ${tokens.color.surfaceAlt};
+    border-radius: ${tokens.radius.sm};
+  }
   .sx-mention,
   .sx-reference {
     color: ${tokens.color.fgEmphasis};
@@ -140,13 +156,28 @@ const Tools = styled.div`
 `;
 
 export const ToolButton = styled.button<{ $on?: boolean }>`
-  min-width: 1.8em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 30px;
+  min-height: 30px;
   padding: 0 ${tokens.space.xs};
-  background: ${(p) => (p.$on ? tokens.color.accentWash : tokens.color.actionBg)};
-  color: ${tokens.color.fg};
-  border: 1px solid ${tokens.color.border};
-  cursor: pointer;
+  font: inherit;
+  font-size: ${tokens.font.small};
   font-weight: 600;
+  background: ${(p) => (p.$on ? tokens.color.accentWash : "transparent")};
+  color: ${(p) => (p.$on ? tokens.color.fg : tokens.color.fgDim)};
+  border: 1px solid ${(p) => (p.$on ? tokens.color.accent : "transparent")};
+  border-radius: ${tokens.radius.sm};
+  cursor: pointer;
+  &:hover {
+    background: ${tokens.color.actionBgHover};
+    color: ${tokens.color.fg};
+  }
+  &:focus-visible {
+    outline: 2px solid ${tokens.color.accent};
+  }
 `;
 
 const Send = styled.button`

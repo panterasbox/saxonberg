@@ -71,6 +71,14 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+
+/** An entry's control by its key (the button shows its word and an icon). */
+function ctl(el: HTMLElement, key: string): HTMLElement {
+  const found = el.querySelector(`[data-control="${key}"]`);
+  if (found === null) throw new Error(`no control ${key}`);
+  return found as HTMLElement;
+}
+
 describe("the board list (requirements § The screen)", () => {
   const subjects = [
     subject("/forum/general"),
@@ -234,8 +242,9 @@ describe("the feed (drive 19)", () => {
     );
     const item = document.querySelector(`[data-thread="${row.id}"]`)!;
     expect(item.textContent).toContain("Weekly sittings?proposal");
-    expect(item.textContent).toContain("by Remy · 3h · 12 comments · ● 2 new");
-    expect(item.textContent).toContain('“Should the Capital House meet weekly? …”');
+    expect(item.textContent).toContain("by Remy · 3h");
+    expect(item.textContent).toContain("12 comments● 2 new");
+    expect(item.textContent).toContain("Should the Capital House meet weekly? …");
     expect(within(item as HTMLElement).getByTestId("score").textContent).toBe("42");
     fireEvent.click(within(item as HTMLElement).getByLabelText("upvote"));
     expect(onSend).toHaveBeenCalledWith(`forum vote ${row.id} up`);
@@ -270,7 +279,7 @@ describe("the feed (drive 19)", () => {
     expect(screen.queryByTestId("create-post")).toBeNull();
     expect(screen.queryByTestId("follow-board")).toBeNull();
     // ⭐ The board's NAME, not its path (owner, after W7).
-    expect(screen.getByTestId("post-feed").textContent).toContain("tavern-talk · by Remy · 1h · 1 comment");
+    expect(screen.getByTestId("post-feed").textContent).toContain("tavern-talk · by Remy · 1h");
     expect(screen.getByTestId("post-feed").textContent).not.toContain("/forum/tavern-talk");
   });
 
@@ -374,24 +383,24 @@ describe("a thread: every control is a command from the sheet", () => {
     const onSend = renderThread(false);
     const root = document.querySelector(`[data-entry="${ROOT}"]`)!.firstElementChild as HTMLElement;
     const reply = document.querySelector(`[data-entry="${MINE}"]`) as HTMLElement;
-    const controls = (el: HTMLElement) => Array.from(el.querySelectorAll("[data-control]")).map((b) => b.textContent);
+    const controls = (el: HTMLElement) => Array.from(el.querySelectorAll("[data-control]")).map((b) => b.getAttribute("data-control"));
     expect(controls(root)).toEqual(["reply", "quote", "react"]);
-    expect(controls(reply)).toEqual(["(edited)", "reply", "quote", "react", "edit", "retract", "history"]);
+    expect(controls(reply)).toEqual(["(edited)", "reply", "quote", "react", "edit", "history", "retract"]);
     expect(root.textContent).toContain("Locked — no new replies.");
     expect(root.textContent).toContain("📌 Weekly sittings?");
-    fireEvent.click(within(reply).getByText("retract"));
+    fireEvent.click(ctl(reply, "retract"));
     expect(onSend).toHaveBeenLastCalledWith(`forum retract ${MINE}`);
-    fireEvent.click(within(reply).getByText("(edited)"));
+    fireEvent.click(ctl(reply, "(edited)"));
     expect(onSend).toHaveBeenLastCalledWith(`forum history ${MINE}`);
     // A chip is your reaction: clicking it takes it back.
-    fireEvent.click(within(reply).getByText("🙏 2"));
+    fireEvent.click(within(reply).getByLabelText("🙏 2"));
     expect(onSend).toHaveBeenLastCalledWith(`react --remove --post ${MINE} thank`);
   });
 
   it("react opens the emote picker on the post; a cell sends `react <emote> --post <entry>`", () => {
     const onSend = renderThread(false);
     const root = document.querySelector(`[data-entry="${ROOT}"]`)!.firstElementChild as HTMLElement;
-    fireEvent.click(within(root).getByText("react"));
+    fireEvent.click(ctl(root, "react"));
     const picker = screen.getByTestId("emote-picker");
     expect(picker.textContent).toContain(`reacting to #${ROOT.slice(-4)}`);
     fireEvent.click(picker.querySelector('[data-emote="thank"]')!);
@@ -406,7 +415,7 @@ describe("a thread: every control is a command from the sheet", () => {
     renderThread(false);
     const root = document.querySelector(`[data-entry="${ROOT}"]`)!.firstElementChild as HTMLElement;
     await act(async () => {
-      fireEvent.click(within(root).getByText("react"));
+      fireEvent.click(ctl(root, "react"));
     });
     expect(fetched.mock.calls[0]![0]).toMatch(/\/api\/emotes$/);
     expect(await screen.findByText("smile")).toBeTruthy();
@@ -415,11 +424,11 @@ describe("a thread: every control is a command from the sheet", () => {
   it("the board's holder pins, locks and moves the thread", () => {
     const onSend = renderThread(true);
     const root = document.querySelector(`[data-entry="${ROOT}"]`)!.firstElementChild as HTMLElement;
-    fireEvent.click(within(root).getByText("unpin"));
+    fireEvent.click(ctl(root, "unpin"));
     expect(onSend).toHaveBeenLastCalledWith(`forum unpin ${ROOT}`);
-    fireEvent.click(within(root).getByText("unlock"));
+    fireEvent.click(ctl(root, "unlock"));
     expect(onSend).toHaveBeenLastCalledWith(`forum unlock ${ROOT}`);
-    fireEvent.click(within(root).getByText("move"));
+    fireEvent.click(ctl(root, "move"));
     fireEvent.click(within(screen.getByTestId("move-to")).getByText("/forum/other"));
     expect(onSend).toHaveBeenLastCalledWith(`forum move ${ROOT} /forum/other`);
   });
@@ -427,7 +436,7 @@ describe("a thread: every control is a command from the sheet", () => {
   it("remove asks for the reason, then sends `forum remove <entry> <reason>` — the holder's, or a moderator's", () => {
     const onSend = renderThread(true);
     const reply = document.querySelector(`[data-entry="${MINE}"]`) as HTMLElement;
-    fireEvent.click(within(reply).getByText("remove"));
+    fireEvent.click(ctl(reply, "remove"));
     const form = screen.getByTestId("remove-form");
     expect(within(form).getByText("Remove").closest("button")!.disabled).toBe(true);
     fireEvent.change(within(form).getByLabelText("reason"), { target: { value: "off topic" } });
@@ -438,11 +447,11 @@ describe("a thread: every control is a command from the sheet", () => {
 
   it("a reader who neither holds the board nor moderates sees no remove; a moderator does", () => {
     renderThread(false);
-    expect(screen.queryByText("remove")).toBeNull();
+    expect(document.querySelector('[data-control="remove"]')).toBeNull();
     cleanup();
     useStore.setState({ clientState: { moderates: true } });
     renderThread(false);
-    expect(screen.getAllByText("remove").length).toBe(2);
+    expect(document.querySelectorAll('[data-control="remove"]').length).toBe(2);
     useStore.setState({ clientState: {} });
   });
 
@@ -450,7 +459,7 @@ describe("a thread: every control is a command from the sheet", () => {
     const sent = vi.spyOn(websocketClient, "sendCommandForOutcome").mockResolvedValue({ status: "ok", notes: [] } as never);
     renderThread(false);
     const root = document.querySelector(`[data-entry="${ROOT}"]`)!.firstElementChild as HTMLElement;
-    fireEvent.click(within(root).getByText("quote"));
+    fireEvent.click(ctl(root, "quote"));
     const box = root.querySelector(".ProseMirror") as HTMLElement & { editor?: { commands: { setContent: (s: string) => void } } };
     act(() => box.editor!.commands.setContent("Yes — Dave said so."));
     await act(async () => {

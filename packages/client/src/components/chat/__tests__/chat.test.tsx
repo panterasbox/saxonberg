@@ -328,7 +328,7 @@ describe("the members and the kept line", () => {
       />,
     );
     const items = screen.getAllByRole("listitem");
-    expect(items.map((i) => i.textContent)).toEqual(["●Remy", "○dev"]);
+    expect(items.map((i) => `${i.getAttribute("data-present")}:${i.textContent}`)).toEqual(["true:Remy", "false:dev"]);
   });
 
   it("a chat or dm line is a *line*; `chat edit` an *edit*", () => {

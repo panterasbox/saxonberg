@@ -17,6 +17,7 @@ import styled from "styled-components";
 import type { ForumSubjectRecord } from "@saxonberg/types";
 import { useStore } from "../../store";
 import { tokens } from "../ui";
+import { Icon } from "../ui/icons/Icon";
 import { Tip } from "../tooltip/Tip";
 import { controlDoc } from "../doc/docs";
 import {
@@ -43,25 +44,33 @@ const Group = styled.div`
   letter-spacing: 0.19em;
   text-transform: uppercase;
   color: ${tokens.color.sectionLabel};
-  padding: ${tokens.space.sm} ${tokens.space.md} ${tokens.space.xs};
+  padding: ${tokens.space.lg} ${tokens.space.md} ${tokens.space.xs};
 `;
 
 const Row = styled.button<{ $on: boolean; $unread: boolean }>`
   appearance: none;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: ${tokens.space.sm};
+  min-height: 34px;
   text-align: left;
   background: ${(p) => (p.$on ? tokens.color.surfaceAlt : "transparent")};
   border: none;
-  border-left: 2px solid ${(p) => (p.$on ? tokens.color.accent : "transparent")};
-  color: ${(p) => (p.$unread ? tokens.color.fgEmphasis : tokens.color.fg)};
+  border-left: 3px solid ${(p) => (p.$on ? tokens.color.accent : "transparent")};
+  border-radius: 0 ${tokens.radius.sm} ${tokens.radius.sm} 0;
+  color: ${(p) => (p.$on || p.$unread ? tokens.color.fg : tokens.color.fgDim)};
   font: inherit;
-  font-weight: ${(p) => (p.$unread ? 600 : 400)};
+  font-size: 14px;
+  font-weight: ${(p) => (p.$unread || p.$on ? 650 : 500)};
   cursor: pointer;
-  padding: ${tokens.space.xs} ${tokens.space.md} ${tokens.space.xs} calc(${tokens.space.md} + 0.75rem);
+  padding: 0 ${tokens.space.md} 0 calc(${tokens.space.md} + 0.25rem);
   &:hover {
     background: ${tokens.color.actionBgHover};
+    color: ${tokens.color.fg};
+  }
+  &:focus-visible {
+    outline: 2px solid ${tokens.color.accent};
+    outline-offset: -2px;
   }
 `;
 
@@ -72,14 +81,23 @@ const Name = styled.span`
 `;
 
 const Sigil = styled.span`
+  width: 1em;
+  text-align: center;
+  font-size: 16px;
   color: ${tokens.color.fgMuted};
-  font-family: ${tokens.font.mono};
 `;
 
 const Count = styled.span`
-  font-family: ${tokens.font.mono};
-  font-size: ${tokens.font.small};
-  color: ${tokens.color.fgMuted};
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: ${tokens.color.surfaceAlt};
+  border: 1px solid ${tokens.color.border};
+  font-size: ${tokens.font.micro};
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  color: ${tokens.color.fg};
 `;
 
 /** The empty list's line (owner, after W8/W9 — provisional). */
@@ -90,30 +108,40 @@ const Empty = styled.div`
 
 /** The mention badge: how many unread lines name you — `@2`, beside the unread count. */
 const Mention = styled.span`
-  font-family: ${tokens.font.mono};
-  font-size: ${tokens.font.small};
-  color: ${tokens.color.surface};
+  min-width: 22px;
+  font-size: ${tokens.font.micro};
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  color: ${tokens.color.onField};
   background: ${tokens.color.danger};
   border-radius: 999px;
-  padding: 0 0.4em;
+  padding: 0 6px;
 `;
 
 const BrowseRow = styled.button<{ $on: boolean }>`
   appearance: none;
+  display: flex;
+  align-items: center;
+  gap: ${tokens.space.md};
+  min-height: 36px;
   text-align: left;
   background: ${(p) => (p.$on ? tokens.color.surfaceAlt : "transparent")};
   border: none;
-  border-left: 2px solid ${(p) => (p.$on ? tokens.color.accent : "transparent")};
+  border-left: 3px solid ${(p) => (p.$on ? tokens.color.accent : "transparent")};
   font: inherit;
-  font-family: ${tokens.font.engraved};
-  font-size: ${tokens.font.label};
-  letter-spacing: 0.19em;
-  text-transform: uppercase;
-  color: ${tokens.color.sectionLabel};
+  font-size: 14px;
+  font-weight: 500;
+  color: ${(p) => (p.$on ? tokens.color.fg : tokens.color.fgDim)};
   cursor: pointer;
-  padding: ${tokens.space.xs} ${tokens.space.md};
+  padding: 0 ${tokens.space.md};
   &:hover {
     background: ${tokens.color.actionBgHover};
+    color: ${tokens.color.fg};
+  }
+  &:focus-visible {
+    outline: 2px solid ${tokens.color.accent};
+    outline-offset: -2px;
   }
 `;
 
@@ -167,6 +195,7 @@ export function ChannelList({ subjects, place, onPlace, onBrowse, browsing = fal
       {onBrowse !== undefined ? (
         <Tip tip={controlDoc("Browse", undefined, "Find channels to join, by name.")}>
           <BrowseRow type="button" $on={browsing} data-place="browse" onClick={onBrowse}>
+            <Icon name="post.browse" label="Browse" size={18} decorative />
             Browse
           </BrowseRow>
         </Tip>

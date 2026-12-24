@@ -35,10 +35,18 @@ const Page = styled.div`
 
 const Head = styled.div`
   flex: none;
-  padding: ${tokens.space.sm} ${tokens.space.md};
-  border-bottom: 1px solid ${tokens.color.borderMuted};
-  color: ${tokens.color.fgEmphasis};
-  font-weight: 500;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 ${tokens.space.xl};
+  border-bottom: 1px solid ${tokens.color.border};
+  background: ${tokens.color.surfaceMuted};
+  color: ${tokens.color.fg};
+  font-size: 16px;
+  font-weight: 650;
 `;
 
 const Lines = styled.div`
@@ -55,7 +63,8 @@ const PinsStrip = styled.button`
   background: transparent;
   border: none;
   cursor: pointer;
-  padding: ${tokens.space.xs} ${tokens.space.md};
+  padding: ${tokens.space.xs} ${tokens.space.xl};
+  min-height: 28px;
   &:hover {
     color: ${tokens.color.accent};
   }
@@ -63,9 +72,11 @@ const PinsStrip = styled.button`
 
 const Composer = styled.div`
   flex: none;
+  position: sticky;
+  bottom: 0;
   display: flex;
-  padding: ${tokens.space.sm} ${tokens.space.md};
-  border-top: 1px solid ${tokens.color.borderMuted};
+  padding: ${tokens.space.sm} ${tokens.space.xl} ${tokens.space.lg};
+  background: ${tokens.color.terminal};
 `;
 
 /** Send a composed line with `command` and learn ITS outcome (D20). A channel carries its picks. */

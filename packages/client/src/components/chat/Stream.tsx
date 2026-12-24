@@ -25,10 +25,11 @@ import { InlineComposer, sendOutcomeOf, type SendOutcome } from "../editor/Inlin
 import { keptLineFor } from "../editor/kept";
 import { websocketClient } from "../../services/websocket";
 import type { MmlNode } from "../../lib/mml/parseMml";
-import { chatLineOf, isOwn, timeOf, type ChatLine } from "./chatView";
+import { chatLineOf, isOwn, mentions, timeOf, type ChatLine } from "./chatView";
 import { Tip } from "../tooltip/Tip";
 import { controlDoc } from "../doc/docs";
-import { PersonName } from "../social/PersonName";
+import { PersonDisc, PersonName } from "../social/PersonName";
+import { Icon } from "../ui/icons/Icon";
 
 /**
  * What each line control does, in plain words (W11) — the tooltip's name
@@ -66,71 +67,151 @@ type Preview = (command: string | null) => void;
 const List = styled.div`
   display: flex;
   flex-direction: column;
-  padding: ${tokens.space.sm} 0;
+  padding: ${tokens.space.md} 0 ${tokens.space.lg};
 `;
 
-const LineRow = styled.div`
+/**
+ * ⭐ A chat line as Discord draws one (forums W12): a run of lines from one
+ * speaker is a GROUP — the first carries their disc, name and time, the
+ * rest sit under it with the time in the gutter on hover; a new speaker
+ * starts a new group with space above it. That space and the disc are what
+ * tell a reader where one person stops and the next begins.
+ */
+const LineRow = styled.div<{ $start: boolean; $mention: boolean; $pinned: boolean }>`
   position: relative;
   display: grid;
-  grid-template-columns: minmax(4rem, max-content) 3.2rem 1fr;
-  gap: ${tokens.space.sm};
-  align-items: baseline;
-  padding: 2px ${tokens.space.md};
+  grid-template-columns: 40px 1fr;
+  column-gap: ${tokens.space.lg};
+  padding: 2px ${tokens.space.xl} 2px ${tokens.space.lg};
+  margin-top: ${(p) => (p.$start ? tokens.space.lg : "0")};
+  border-left: 3px solid
+    ${(p) => (p.$mention ? tokens.color.fgEmphasis : p.$pinned ? tokens.color.accent : "transparent")};
+  background: ${(p) => (p.$mention ? tokens.color.accentWash : "transparent")};
   &:hover {
-    background: ${tokens.color.actionBgHover};
+    background: ${tokens.color.surfaceAlt};
   }
-  &:hover > [data-line-menu] {
+  &:hover > [data-line-menu],
+  &:focus-within > [data-line-menu] {
+    visibility: visible;
+  }
+  &:hover [data-gutter-time] {
     visibility: visible;
   }
 `;
 
+const Gutter = styled.div`
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+`;
+
+const GutterTime = styled.span`
+  visibility: hidden;
+  font-size: ${tokens.font.label};
+  line-height: 22px;
+  color: ${tokens.color.fgMuted};
+`;
+
+const LineMain = styled.div`
+  min-width: 0;
+`;
+
+const LineHead = styled.div`
+  display: flex;
+  align-items: baseline;
+  gap: ${tokens.space.sm};
+`;
+
 const Who = styled.span`
-  font-weight: 500;
-  color: ${tokens.color.fgEmphasis};
+  font-size: 15px;
+  font-weight: 650;
+  color: ${tokens.color.fg};
   overflow-wrap: anywhere;
 `;
 
 const When = styled.span`
-  font-family: ${tokens.font.mono};
-  font-size: ${tokens.font.small};
+  font-size: ${tokens.font.micro};
   color: ${tokens.color.fgMuted};
 `;
 
 const Body = styled.div`
+  font-size: 15px;
+  line-height: 1.45;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   min-width: 0;
+  color: ${tokens.color.fg};
 `;
 
 const Menu = styled.div`
   visibility: hidden;
   position: absolute;
-  right: ${tokens.space.md};
-  top: -0.6rem;
+  right: ${tokens.space.xl};
+  top: -14px;
+  z-index: 1;
   display: flex;
   gap: 2px;
   background: ${tokens.color.surface};
-  border: 1px solid ${tokens.color.borderMuted};
-  border-radius: ${tokens.radius.sm};
-  padding: 1px;
+  border: 1px solid ${tokens.color.borderEmphasis};
+  border-radius: ${tokens.radius.md};
+  padding: 2px;
+  box-shadow: 0 2px 8px ${tokens.color.shadow};
 `;
 
 const Control = styled.button`
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 ${tokens.space.sm};
   font: inherit;
   font-size: ${tokens.font.small};
+  font-weight: 600;
   border: none;
+  border-radius: ${tokens.radius.sm};
   background: transparent;
-  color: ${tokens.color.fg};
+  color: ${tokens.color.fgDim};
   cursor: pointer;
-  padding: 0 ${tokens.space.xs};
   &:hover {
-    color: ${tokens.color.accent};
+    background: ${tokens.color.actionBgHover};
+    color: ${tokens.color.fg};
+  }
+  &:focus-visible {
+    outline: 2px solid ${tokens.color.accent};
   }
 `;
 
 const Under = styled.div`
-  grid-column: 1 / -1;
+  grid-column: 2 / -1;
+  margin-top: ${tokens.space.xs};
 `;
+
+/** What each line control's icon is (the one icon map). */
+const LINE_CONTROL_ICONS: Readonly<Record<string, string>> = {
+  React: "post.react",
+  Reply: "post.reply",
+  Edit: "post.edit",
+  Delete: "post.remove",
+  Pin: "post.pin",
+  Unpin: "post.unpin",
+};
+
+/** Lines closer than this from one speaker read as one group. */
+const GROUP_GAP_MS = 7 * 60_000;
+
+/** Who a line is from, for grouping: the body it names, else its words. */
+function speakerKey(l: ChatLine): string {
+  const actor = l.sender[0];
+  if (actor?.kind === "tag") return `#${actor.attrs["stuff-id"] ?? ""}:${l.senderName ?? ""}`;
+  return l.sender.map((n) => (n.kind === "text" ? n.text : "")).join("");
+}
+
+/** A speaker's name as words — what their disc shows. */
+function speakerWords(l: ChatLine): string {
+  if (l.senderName !== null) return l.senderName;
+  return l.sender.map((n) => (n.kind === "text" ? n.text : plainText(n.children))).join("") || "?";
+}
 
 /** The plain text of a message — what an edit box opens with. */
 function plainText(nodes: readonly MmlNode[]): string {
@@ -154,6 +235,7 @@ export function Stream({ lines, mayPin, onReply, onSend, onPreview }: StreamProp
   const [open, setOpen] = React.useState<Open>(null);
   const reactable = useStore((s) => s.reactableTopics);
   const selfStuff = useStore((s) => s.selfAvatarId);
+  const selfIdentity = useStore((s) => s.selfIdentityPath);
   const end = React.useRef<HTMLDivElement | null>(null);
   const parsed = React.useMemo(() => lines.map(chatLineOf), [lines]);
   React.useEffect(() => {
@@ -162,7 +244,12 @@ export function Stream({ lines, mayPin, onReply, onSend, onPreview }: StreamProp
 
   const ctx = { onCommandClick: onSend, onCommandPreview: onPreview, ...(selfStuff ? { viewerStuffId: selfStuff } : {}) };
 
-  const line = (l: ChatLine): React.ReactElement => {
+  const line = (l: ChatLine, idx: number): React.ReactElement => {
+    const prev = idx > 0 ? parsed[idx - 1] : undefined;
+    const start =
+      prev === undefined ||
+      speakerKey(prev) !== speakerKey(l) ||
+      l.frame.timestamp - prev.frame.timestamp > GROUP_GAP_MS;
     const f = l.frame;
     const n = f.frameId;
     const own = isOwn(f);
@@ -171,10 +258,14 @@ export function Stream({ lines, mayPin, onReply, onSend, onPreview }: StreamProp
         <Control
           type="button"
           data-control={label}
+          aria-label={label}
           onClick={run}
           onMouseEnter={() => onPreview(cmd ?? null)}
           onMouseLeave={() => onPreview(null)}
         >
+          {LINE_CONTROL_ICONS[label] !== undefined ? (
+            <Icon name={LINE_CONTROL_ICONS[label]!} label={label} size={16} decorative />
+          ) : null}
           {label}
         </Control>
       </Tip>
@@ -186,15 +277,37 @@ export function Stream({ lines, mayPin, onReply, onSend, onPreview }: StreamProp
     };
     const editCmd = n !== undefined ? `chat edit ${n}` : "";
     return (
-      <LineRow key={f.id} data-testid="chat-line" data-frame={n ?? ""} data-own={own ? "true" : "false"}>
-        <Who>
-          <Speaker line={l} ctx={ctx} onSend={onSend} onPreview={onPreview} />
-        </Who>
-        <When>{timeOf(f.timestamp)}</When>
-        <Body>
-          {l.pinned ? PIN_MARK : null}
-          {renderTree(l.message, ctx)}
-        </Body>
+      <LineRow
+        key={f.id}
+        data-testid="chat-line"
+        data-frame={n ?? ""}
+        data-own={own ? "true" : "false"}
+        data-group-start={start ? "true" : "false"}
+        $start={start}
+        $mention={!own && mentions(f, selfIdentity)}
+        $pinned={l.pinned}
+      >
+        <Gutter>
+          {start ? (
+            <PersonDisc name={speakerWords(l)} size={36} />
+          ) : (
+            <GutterTime data-gutter-time="">{timeOf(f.timestamp)}</GutterTime>
+          )}
+        </Gutter>
+        <LineMain>
+          {start ? (
+            <LineHead>
+              <Who>
+                <Speaker line={l} ctx={ctx} onSend={onSend} onPreview={onPreview} />
+              </Who>
+              <When>{timeOf(f.timestamp)}</When>
+            </LineHead>
+          ) : null}
+          <Body>
+            {l.pinned ? PIN_MARK : null}
+            {renderTree(l.message, ctx)}
+          </Body>
+        </LineMain>
         <Menu data-line-menu role="toolbar">
           {n !== undefined && reactable.has(f.topic) ? control("React", () => toggle("react"), `react --msg ${n} …`) : null}
           {control("Reply", () => onReply(own ? null : l.senderName))}
@@ -240,7 +353,7 @@ export function Stream({ lines, mayPin, onReply, onSend, onPreview }: StreamProp
 
   return (
     <List data-testid="chat-stream">
-      {parsed.map(line)}
+      {parsed.map((l, i) => line(l, i))}
       <div ref={end} />
     </List>
   );

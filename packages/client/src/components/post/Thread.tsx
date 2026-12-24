@@ -27,63 +27,175 @@ import { useStore } from "../../store";
 import { EmotePicker } from "../social/EmotePicker";
 import { ensureEmoteCatalogue } from "../../store/emoteCatalogue";
 import { sortRecords } from "./sort";
-import { Action, Author, FlairChip, Head, Meta, VoteControls, Where, sealedTitle } from "./Feed";
+import { Action, Author, Card, Column, FlairChip, Head, Meta, VoteControls, sealedTitle } from "./Feed";
+import { Icon } from "../ui/icons/Icon";
+import { PersonDisc } from "../social/PersonName";
 import { Tip } from "../tooltip/Tip";
 import { controlDoc } from "../doc/docs";
-import { ageOf, quoteWord, shortOf, type PostSort } from "./postView";
+import { ageOf, boardName, quoteWord, shortOf, type PostSort } from "./postView";
 
 type Send = (command: string) => void;
 type Preview = (command: string | null) => void;
 
-const Body = styled.div`
-  padding: ${tokens.space.sm} ${tokens.space.md};
-`;
-
-const Entry = styled.div`
-  display: flex;
-  gap: ${tokens.space.sm};
-  padding: ${tokens.space.xs} 0;
-`;
-
-const Main = styled.div`
+/**
+ * ⭐ The thread as a Reddit reader expects it (forums W12): the post is a
+ * card — vote rail, who and when, a title, the body as an article, its
+ * reactions and a real action bar; the comments follow under a rule, each
+ * one opened by its author's disc and name, the replies hung off a guide
+ * line so you can follow who answered whom.
+ */
+const RootMain = styled.div`
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: ${tokens.space.sm};
+  padding: ${tokens.space.lg} ${tokens.space.xl} ${tokens.space.sm};
 `;
 
 const PostTitle = styled.h2`
   margin: 0;
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 650;
+  color: ${tokens.color.fg};
+`;
+
+const CommentsHead = styled.div`
+  margin: ${tokens.space.xl} 0 ${tokens.space.md};
+  padding-bottom: ${tokens.space.sm};
+  border-bottom: 1px solid ${tokens.color.border};
   font-size: ${tokens.font.title};
-  color: ${tokens.color.fgEmphasis};
+  font-weight: 600;
+  color: ${tokens.color.fgDim};
 `;
 
-const Nest = styled.div`
-  margin-left: 1.25rem;
-  padding-left: ${tokens.space.sm};
-  border-left: 1px solid ${tokens.color.borderMuted};
+/** One comment: its disc in the gutter, everything else beside it. */
+const Comment = styled.div`
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  column-gap: ${tokens.space.md};
+  & + & {
+    margin-top: ${tokens.space.lg};
+  }
 `;
 
-const Controls = styled.div`
+const Gutter = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+`;
+
+/** The thread line under a comment's disc, down past its replies. */
+const GuideLine = styled.div`
+  flex: 1;
+  width: 2px;
+  margin-top: ${tokens.space.xs};
+  background: ${tokens.color.border};
+  border-radius: 1px;
+`;
+
+const CommentMain = styled.div`
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: ${tokens.space.xs};
+`;
+
+const CommentHead = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: ${tokens.space.sm};
+  min-height: 32px;
+  align-content: center;
+  font-size: ${tokens.font.small};
+  color: ${tokens.color.fgDim};
+`;
+
+const CommentName = styled.span`
+  font-size: ${tokens.font.title};
+  font-weight: 650;
+  color: ${tokens.color.fg};
+`;
+
+const Replies = styled.div`
+  margin-top: ${tokens.space.md};
+`;
+
+/** A post's reactions: chips you can read and hit. */
+const Reactions = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: ${tokens.space.sm};
-  font-size: ${tokens.font.small};
+`;
+
+/** The action bar: groups of labeled buttons, a rule between groups. */
+const Controls = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin-left: -${tokens.space.sm};
+`;
+
+const GroupRule = styled.span`
+  width: 1px;
+  height: 18px;
+  margin: 0 ${tokens.space.xs};
+  background: ${tokens.color.border};
 `;
 
 const Control = styled.button`
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 ${tokens.space.sm};
+  background: none;
+  border: none;
+  border-radius: ${tokens.radius.sm};
+  font: inherit;
+  font-size: ${tokens.font.small};
+  font-weight: 600;
+  color: ${tokens.color.fgDim};
+  cursor: pointer;
+  &:hover {
+    background: ${tokens.color.actionBgHover};
+    color: ${tokens.color.fg};
+  }
+  &[data-open="true"] {
+    background: ${tokens.color.actionBgHover};
+    color: ${tokens.color.fg};
+  }
+  &:focus-visible {
+    outline: 2px solid ${tokens.color.accent};
+  }
+`;
+
+/** A link-like control inside a byline (`edited`). */
+const InlineControl = styled.button`
   appearance: none;
   background: none;
   border: none;
   padding: 0;
   font: inherit;
-  color: ${tokens.color.fgMuted};
+  color: inherit;
+  text-decoration: underline dotted;
   cursor: pointer;
   &:hover {
-    color: ${tokens.color.fgEmphasis};
-    text-decoration: underline;
+    color: ${tokens.color.fg};
   }
+`;
+
+const BoardWord = styled.span`
+  font-weight: 700;
+  color: ${tokens.color.fg};
+`;
+
+const Composer = styled.div`
+  margin-top: ${tokens.space.xs};
 `;
 
 const ReasonForm = styled.form`
@@ -127,20 +239,55 @@ function RemoveForm({ id, onSend, onDone }: { id: string; onSend: Send; onDone: 
 }
 
 const Chip = styled.button<{ $mine: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 ${tokens.space.md};
   font: inherit;
-  font-size: ${tokens.font.small};
-  padding: 0 ${tokens.space.xs};
-  border: 1px solid ${(p) => (p.$mine ? tokens.color.accent : tokens.color.borderMuted)};
-  border-radius: ${tokens.radius.sm};
-  background: transparent;
-  color: ${tokens.color.fg};
+  font-size: ${tokens.font.body};
+  font-weight: 600;
+  border: 1px solid ${(p) => (p.$mine ? tokens.color.accent : tokens.color.border)};
+  border-radius: 999px;
+  background: ${(p) => (p.$mine ? tokens.color.accentWash : tokens.color.surfaceAlt)};
+  color: ${(p) => (p.$mine ? tokens.color.fg : tokens.color.fgDim)};
   cursor: pointer;
+  & > [data-glyph] {
+    font-size: 16px;
+    line-height: 1;
+  }
+  &:hover {
+    border-color: ${tokens.color.borderEmphasis};
+    color: ${tokens.color.fg};
+  }
+  &:focus-visible {
+    outline: 2px solid ${tokens.color.accent};
+  }
 `;
 
 const Locked = styled.div`
   font-size: ${tokens.font.small};
-  color: ${tokens.color.fgMuted};
+  color: ${tokens.color.fgDim};
+  padding: ${tokens.space.xs} ${tokens.space.sm};
+  border-left: 3px solid ${tokens.color.warning};
+  background: ${tokens.color.surfaceAlt};
 `;
+
+/** What each control's icon is (the one icon map). */
+const ENTRY_CONTROL_ICONS: Readonly<Record<string, string>> = {
+  reply: "post.reply",
+  quote: "post.quote",
+  react: "post.react",
+  edit: "post.edit",
+  retract: "post.retract",
+  history: "post.history",
+  pin: "post.pin",
+  unpin: "post.unpin",
+  lock: "post.lock",
+  unlock: "post.unlock",
+  move: "post.move",
+  remove: "post.remove",
+};
 
 /**
  * What each entry control does, in plain words (owner, after seeing it:
@@ -178,6 +325,10 @@ interface Ctx {
   moveTo: readonly ForumSubjectRecord[];
   onSend: Send;
   onPreview: Preview;
+  /** The board's short name for the post's byline. */
+  boardWord: string | null;
+  /** How many replies the thread holds, every level. */
+  commentCount: number;
 }
 
 /** Send a composed body with `command`, and learn ITS outcome (D20). */
@@ -206,15 +357,18 @@ function EntryView({ entry, ctx, root }: { entry: ForumEntryRecord; ctx: Ctx; ro
   };
   const control = (label: string, run: () => void, cmd?: string): React.ReactElement => {
     const what = ENTRY_CONTROL_WORDS[label];
+    const icon = ENTRY_CONTROL_ICONS[label];
     const button = (
       <Control
         type="button"
         data-control={label}
+        data-open={open !== null && open.kind === label ? "true" : undefined}
         onClick={run}
         onMouseEnter={() => ctx.onPreview(cmd ?? null)}
         onMouseLeave={() => ctx.onPreview(null)}
       >
-        {label}
+        {icon !== undefined ? <Icon name={icon} label={what?.[0] ?? label} size={16} decorative /> : null}
+        {what?.[0] ?? label}
       </Control>
     );
     return what !== undefined ? <Tip tip={controlDoc(what[0], cmd, what[1])}>{button}</Tip> : button;
@@ -294,91 +448,171 @@ function EntryView({ entry, ctx, root }: { entry: ForumEntryRecord; ctx: Ctx; ro
     );
   };
 
-  return (
-    <div data-entry={id}>
-      <Entry>
-        <VoteControls entry={entry} onSend={ctx.onSend} onPreview={ctx.onPreview} />
-        <Main>
-          {root ? (
+  const edited =
+    entry.editedAt != null && sealed === null ? (
+      <Tip tip={controlDoc(ENTRY_CONTROL_WORDS["(edited)"]![0], `forum history ${id}`, ENTRY_CONTROL_WORDS["(edited)"]![1])}>
+        <InlineControl
+          type="button"
+          data-control="(edited)"
+          onClick={sendNow(`forum history ${id}`)}
+          onMouseEnter={() => ctx.onPreview(`forum history ${id}`)}
+          onMouseLeave={() => ctx.onPreview(null)}
+        >
+          (edited)
+        </InlineControl>
+      </Tip>
+    ) : null;
+
+  const reactions =
+    (entry.reactions ?? []).length > 0 ? (
+      <Reactions data-testid="reactions">
+        {(entry.reactions ?? []).map((c) => {
+          const verb = verbOfGlyph(c.glyph);
+          const cmd = verb === null ? null : reactCommand(verb, c.mine);
+          const tip = controlDoc(
+            `${c.glyph} ${c.count}`,
+            cmd ?? undefined,
+            c.mine ? "Your reaction. Click to take it back." : "Click to react the same way.",
+          );
+          return (
+            <Tip key={c.glyph} tip={tip}>
+              <Chip
+                type="button"
+                $mine={c.mine}
+                data-chip={c.glyph}
+                aria-label={`${c.glyph} ${c.count}`}
+                aria-pressed={c.mine}
+                disabled={cmd === null}
+                onClick={() => (cmd !== null ? ctx.onSend(cmd) : undefined)}
+                onMouseEnter={() => ctx.onPreview(cmd)}
+                onMouseLeave={() => ctx.onPreview(null)}
+              >
+                <span data-glyph="">{c.glyph}</span>
+                {c.count}
+              </Chip>
+            </Tip>
+          );
+        })}
+      </Reactions>
+    ) : null;
+
+  const ownGroup = [
+    editable ? control("edit", () => toggle("edit"), `forum edit ${id}`) : null,
+    mine ? control("history", sendNow(`forum history ${id}`), `forum history ${id}`) : null,
+    mine ? control("retract", sendNow(`forum retract ${id}`), `forum retract ${id}`) : null,
+  ].filter((c): c is React.ReactElement => c !== null);
+  const modGroup = [
+    ...(root && ctx.holder
+      ? [
+          entry.pinned === true
+            ? control("unpin", sendNow(`forum unpin ${id}`), `forum unpin ${id}`)
+            : control("pin", sendNow(`forum pin ${id}`), `forum pin ${id}`),
+          entry.locked === true
+            ? control("unlock", sendNow(`forum unlock ${id}`), `forum unlock ${id}`)
+            : control("lock", sendNow(`forum lock ${id}`), `forum lock ${id}`),
+          ctx.moveTo.length > 0 ? control("move", () => toggle("move")) : null,
+        ]
+      : []),
+    ctx.mayRemove ? control("remove", () => toggle("remove"), `forum remove ${id}`) : null,
+  ].filter((c): c is React.ReactElement => c !== null);
+  const group = (items: React.ReactElement[], key: string): React.ReactNode =>
+    items.length > 0 ? (
+      <React.Fragment key={key}>
+        <GroupRule aria-hidden="true" />
+        {items.map((c, i) => (
+          <React.Fragment key={i}>{c}</React.Fragment>
+        ))}
+      </React.Fragment>
+    ) : null;
+  const actions =
+    sealed === null ? (
+      <Controls role="toolbar" aria-label="post actions">
+        {root ? null : <VoteControls entry={entry} onSend={ctx.onSend} onPreview={ctx.onPreview} row />}
+        {control("reply", () => toggle("reply"), `forum reply ${id}`)}
+        {control("quote", () => toggle("quote"), `forum reply ${id} --quote ${id}`)}
+        {control("react", () => toggle("react"), `react … --post ${id}`)}
+        {group(ownGroup, "own")}
+        {group(modGroup, "mod")}
+      </Controls>
+    ) : root ? null : (
+      <Controls>
+        <VoteControls entry={entry} onSend={ctx.onSend} onPreview={ctx.onPreview} row />
+      </Controls>
+    );
+
+  const body = <MmlRenderer text={entry.body} onCommandClick={ctx.onSend} onCommandPreview={ctx.onPreview} article />;
+
+  if (root) {
+    return (
+      <div data-entry={id}>
+        <Card>
+          <VoteControls entry={entry} onSend={ctx.onSend} onPreview={ctx.onPreview} />
+          <RootMain>
+            <Meta>
+              {ctx.boardWord !== null ? (
+                <>
+                  <BoardWord>{ctx.boardWord}</BoardWord>
+                  <span aria-hidden="true">{" · "}</span>
+                </>
+              ) : null}
+              <span>
+                by <Author r={entry} onSend={ctx.onSend} onPreview={ctx.onPreview} />
+              </span>
+              <span aria-hidden="true">{" · "}</span>
+              <span>{ageOf(entry.createdAt)}</span>
+              {edited !== null ? " " : null}
+              {edited}
+            </Meta>
             <PostTitle>
               {entry.pinned === true ? "📌 " : null}
               {sealed ?? entry.title}
               {entry.flair !== undefined ? <FlairChip>{entry.flair}</FlairChip> : null}
             </PostTitle>
-          ) : null}
-          <Meta>
-            by <Author r={entry} onSend={ctx.onSend} onPreview={ctx.onPreview} /> · {ageOf(entry.createdAt)} · #{shortOf(entry)}
-            {entry.editedAt != null && sealed === null ? (
-              <>
-                {" · "}
-                {control("(edited)", sendNow(`forum history ${id}`), `forum history ${id}`)}
-              </>
-            ) : null}
-          </Meta>
-          {root && entry.locked === true ? <Locked>Locked — no new replies.</Locked> : null}
-          <MmlRenderer text={entry.body} onCommandClick={ctx.onSend} onCommandPreview={ctx.onPreview} />
-          {(entry.reactions ?? []).length > 0 ? (
-            <Controls>
-              {(entry.reactions ?? []).map((c) => {
-                const verb = verbOfGlyph(c.glyph);
-                const cmd = verb === null ? null : reactCommand(verb, c.mine);
-                const tip = controlDoc(
-                  `${c.glyph} ${c.count}`,
-                  cmd ?? undefined,
-                  c.mine ? "Your reaction. Click to take it back." : "Click to react the same way.",
-                );
-                return (
-                  <Tip key={c.glyph} tip={tip}>
-                  <Chip
-                    key={c.glyph}
-                    type="button"
-                    $mine={c.mine}
-                    data-chip={c.glyph}
-                    disabled={cmd === null}
-                    onClick={() => (cmd !== null ? ctx.onSend(cmd) : undefined)}
-                    onMouseEnter={() => ctx.onPreview(cmd)}
-                    onMouseLeave={() => ctx.onPreview(null)}
-                  >
-                    {c.glyph} {c.count}
-                  </Chip>
-                  </Tip>
-                );
-              })}
-            </Controls>
-          ) : null}
-          {sealed === null ? (
-            <Controls>
-              {control("reply", () => toggle("reply"), `forum reply ${id}`)}
-              {control("quote", () => toggle("quote"), `forum reply ${id} --quote ${id}`)}
-              {control("react", () => toggle("react"), `react … --post ${id}`)}
-              {editable ? control("edit", () => toggle("edit"), `forum edit ${id}`) : null}
-              {mine ? control("retract", sendNow(`forum retract ${id}`), `forum retract ${id}`) : null}
-              {mine ? control("history", sendNow(`forum history ${id}`), `forum history ${id}`) : null}
-              {root && ctx.holder ? (
-                <>
-                  {entry.pinned === true
-                    ? control("unpin", sendNow(`forum unpin ${id}`), `forum unpin ${id}`)
-                    : control("pin", sendNow(`forum pin ${id}`), `forum pin ${id}`)}
-                  {entry.locked === true
-                    ? control("unlock", sendNow(`forum unlock ${id}`), `forum unlock ${id}`)
-                    : control("lock", sendNow(`forum lock ${id}`), `forum lock ${id}`)}
-                  {ctx.moveTo.length > 0 ? control("move", () => toggle("move")) : null}
-                </>
-              ) : null}
-              {ctx.mayRemove ? control("remove", () => toggle("remove"), `forum remove ${id}`) : null}
-            </Controls>
-          ) : null}
-          {open !== null ? composerFor(open) : null}
-        </Main>
-      </Entry>
-      {kids.length > 0 ? (
-        <Nest>
-          {kids.map((k) => (
-            <EntryView key={k.id} entry={k} ctx={ctx} root={false} />
-          ))}
-        </Nest>
-      ) : null}
-    </div>
+            {entry.locked === true ? <Locked>Locked — no new replies.</Locked> : null}
+            {body}
+            {reactions}
+            {actions}
+            {open !== null ? <Composer>{composerFor(open)}</Composer> : null}
+          </RootMain>
+        </Card>
+        <CommentsHead data-testid="comments-head">
+          {ctx.commentCount} {ctx.commentCount === 1 ? "comment" : "comments"}
+        </CommentsHead>
+        {kids.map((k) => (
+          <EntryView key={k.id} entry={k} ctx={ctx} root={false} />
+        ))}
+      </div>
+    );
+  }
+
+  const name = entry.authorName || "someone";
+  return (
+    <Comment data-entry={id}>
+      <Gutter>
+        <PersonDisc name={name} size={32} />
+        {kids.length > 0 ? <GuideLine aria-hidden="true" /> : null}
+      </Gutter>
+      <CommentMain>
+        <CommentHead>
+          <CommentName>
+            <Author r={entry} onSend={ctx.onSend} onPreview={ctx.onPreview} />
+          </CommentName>
+          <span>{ageOf(entry.createdAt)}</span>
+          {edited}
+        </CommentHead>
+        {body}
+        {reactions}
+        {actions}
+        {open !== null ? <Composer>{composerFor(open)}</Composer> : null}
+        {kids.length > 0 ? (
+          <Replies>
+            {kids.map((k) => (
+              <EntryView key={k.id} entry={k} ctx={ctx} root={false} />
+            ))}
+          </Replies>
+        ) : null}
+      </CommentMain>
+    </Comment>
   );
 }
 
@@ -409,6 +643,12 @@ export function Thread({ records, rootId, sort, board, held, onOpenBoard, onSend
     }
     return map;
   }, [records]);
+  // A chip names a glyph and the catalogue names its verb: fetch it when a
+  // reaction is on screen, or every chip stays disabled until React is opened.
+  const reacted = records.some((r) => (r.reactions ?? []).length > 0);
+  React.useEffect(() => {
+    if (reacted) void ensureEmoteCatalogue();
+  }, [reacted]);
   const subject = root?.subject ?? board?.path ?? "";
   const ctx: Ctx = {
     sort,
@@ -419,17 +659,17 @@ export function Thread({ records, rootId, sort, board, held, onOpenBoard, onSend
     moveTo: held.filter((b) => b.path !== subject && b.surfaces.includes("open-forum")),
     onSend,
     onPreview,
+    boardWord: subject !== "" ? boardName(subject) : null,
+    commentCount: records.filter((r) => r.parent !== null).length,
   };
   return (
-    <section data-testid="post-thread" data-thread={rootId}>
+    <Column as="section" data-testid="post-thread" data-thread={rootId}>
       <Head>
-        <Where>
-          <Action type="button" data-testid="thread-board" onClick={() => onOpenBoard(subject)}>
-            {subject}
-          </Action>
-        </Where>
+        <Action type="button" data-testid="thread-board" onClick={() => onOpenBoard(subject)}>
+          ← {subject}
+        </Action>
       </Head>
-      <Body>{root !== null ? <EntryView entry={root} ctx={ctx} root /> : null}</Body>
-    </section>
+      {root !== null ? <EntryView entry={root} ctx={ctx} root /> : null}
+    </Column>
   );
 }

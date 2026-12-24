@@ -128,6 +128,15 @@ interface MmlRendererProps {
    * which the scrollback does not (tooltips D8).
    */
   inDoc?: boolean;
+  /**
+   * ⭐ Render as an ARTICLE (forums W12 — a post, a comment): the body's
+   * paragraphs are paragraphs, a `<list>` is a real bulleted or numbered
+   * list, and quotes, code, headings and tables stand as blocks with room
+   * around them. The chat line's inline flow (lists as `- ` lines, one
+   * pre-wrapped run) is the default and stays what every log template
+   * reads.
+   */
+  article?: boolean;
 }
 
 /**
@@ -508,6 +517,142 @@ const MentionSpan = styled.span<{ $self: boolean }>`
   border-radius: ${(p) => (p.$self ? tokens.radius.sm : '0')};
 `;
 
+/* ── A post's article body (forums W12) ─────────────────────────── */
+
+/**
+ * ⭐ A post reads like a post: paragraphs with air between them, real
+ * lists, quotes and code set apart as blocks — the space between blocks
+ * is what tells a reader where one thought ends. Sized at the prose step
+ * of the type ramp, at a reading measure.
+ */
+const ArticleBox = styled.div`
+  font-size: 15px;
+  line-height: 1.55;
+  color: ${tokens.color.fg};
+  max-width: 46rem;
+  overflow-wrap: anywhere;
+  /* Doubled (&&) so it outranks each block's own reset margin. */
+  && > * {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+  && > * + * {
+    margin-top: 0.75em;
+  }
+  && > p {
+    white-space: pre-wrap;
+  }
+  /* A post's headings step up from its body (the wiki's step down inside a message column). */
+  && > [data-heading="1"] {
+    font-size: 1.45em;
+    margin-top: 1em;
+  }
+  && > [data-heading="2"] {
+    font-size: 1.25em;
+    margin-top: 0.9em;
+  }
+  && > [data-heading="3"] {
+    font-size: 1.1em;
+    margin-top: 0.85em;
+  }
+  && > [data-heading]:first-child {
+    margin-top: 0;
+  }
+  && > blockquote {
+    margin-left: 0;
+    margin-right: 0;
+    padding: 2px 0 2px 12px;
+    border-left: 3px solid ${tokens.color.borderEmphasis};
+    color: ${tokens.color.fgDim};
+    white-space: pre-wrap;
+  }
+  && > pre {
+    padding: 8px 10px;
+    font-size: 13px;
+    line-height: 1.45;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  & table {
+    font-size: 14px;
+  }
+  & th,
+  & td {
+    padding: 4px 10px;
+  }
+`;
+
+const ArticleP = styled.p`
+  margin: 0;
+`;
+
+const ArticleUl = styled.ul`
+  margin: 0;
+  padding-left: 1.4em;
+  & & {
+    margin-top: 0.2em;
+  }
+  & > li + li {
+    margin-top: 0.2em;
+  }
+`;
+
+const ArticleOl = styled.ol`
+  margin: 0;
+  padding-left: 1.6em;
+  & > li + li {
+    margin-top: 0.2em;
+  }
+`;
+
+/** Tags that stand as their own block in an article. */
+const ARTICLE_BLOCKS: ReadonlySet<string> = new Set([
+  'list', 'blockquote', 'pre', 'h1', 'h2', 'h3', 'table', 'image', 'law', 'help', 'poll', 'quote',
+]);
+
+/** A run of nodes without the blank lines at its two ends. */
+function trimEdges(nodes: readonly MmlNode[]): MmlNode[] {
+  const out = [...nodes];
+  const first = out[0];
+  if (first?.kind === 'text') out[0] = { kind: 'text', text: first.text.replace(/^\s+/, '') };
+  const lastIdx = out.length - 1;
+  const last = out[lastIdx];
+  if (last?.kind === 'text') out[lastIdx] = { kind: 'text', text: last.text.replace(/\s+$/, '') };
+  return out.filter((n) => n.kind !== 'text' || n.text !== '');
+}
+
+/**
+ * An article's top-level nodes as blocks: a block tag stands alone; the
+ * inline runs between them split into paragraphs at every blank line.
+ */
+function articleBlocks(nodes: readonly MmlNode[]): Array<{ block: MmlNode } | { para: MmlNode[] }> {
+  const out: Array<{ block: MmlNode } | { para: MmlNode[] }> = [];
+  let para: MmlNode[] = [];
+  const flush = (): void => {
+    const trimmed = trimEdges(para);
+    if (trimmed.length > 0) out.push({ para: trimmed });
+    para = [];
+  };
+  for (const node of nodes) {
+    if (node.kind === 'tag' && ARTICLE_BLOCKS.has(node.tag)) {
+      flush();
+      out.push({ block: node });
+      continue;
+    }
+    if (node.kind === 'text' && /\n[ \t]*\n/.test(node.text)) {
+      const parts = node.text.split(/\n[ \t]*\n+/);
+      parts.forEach((part, i) => {
+        if (i > 0) flush();
+        if (part !== '') para.push({ kind: 'text', text: part });
+      });
+      continue;
+    }
+    para.push(node);
+  }
+  flush();
+  return out;
+}
+
 /* ── Long-form article treatments (the wiki build) ───────────────── */
 
 /**
@@ -579,8 +724,11 @@ const TableHeaderCell = styled.th`
  * the level rides a data attribute for the stylesheet overlay.
  */
 const SpoilerSpan = styled.span<{ $revealed: boolean }>`
+  /* Hidden: a hatched bar, so it reads as something covered, not a gap. */
   background: ${(p) =>
-    p.$revealed ? 'transparent' : tokens.color.surfaceAlt};
+    p.$revealed
+      ? 'transparent'
+      : `repeating-linear-gradient(135deg, ${tokens.color.surfaceAlt} 0 6px, ${tokens.color.hatch} 6px 12px)`};
   color: ${(p) => (p.$revealed ? 'inherit' : 'transparent')};
   border-radius: ${tokens.radius.sm};
   cursor: ${(p) => (p.$revealed ? 'inherit' : 'pointer')};
@@ -651,6 +799,8 @@ interface RenderCtx {
   inDoc?: boolean;
   /** The screen's own opener for a reference ({@link RefOpenerContext}). */
   openRef: RefOpener;
+  /** Rendering an article — see {@link MmlRendererProps.article}. */
+  article?: boolean;
 }
 
 function renderNode(
@@ -747,6 +897,19 @@ function renderNode(
     }
     case 'list': {
       const ordered = node.attrs.ordered === 'true';
+      if (ctx.article) {
+        const items = node.children.filter(
+          (c): c is Extract<MmlNode, { kind: 'tag' }> => c.kind === 'tag' && c.tag === 'li',
+        );
+        const List = ordered ? ArticleOl : ArticleUl;
+        return (
+          <List key={key}>
+            {items.map((li, liIdx) => (
+              <li key={liIdx}>{renderNodes(trimEdges(li.children), ctx)}</li>
+            ))}
+          </List>
+        );
+      }
       // v1 inline rendering: emit children with a separator. The
       // Wave 2 layout-library lift turns this into proper <ol>/<ul>
       // with indent + bullets.
@@ -782,7 +945,7 @@ function renderNode(
     case 'h3': {
       const level = Number(node.tag.slice(1)) as 1 | 2 | 3;
       return (
-        <Heading key={key} $level={level} id={node.attrs.anchor}>
+        <Heading key={key} $level={level} id={node.attrs.anchor} data-heading={level}>
           {children}
         </Heading>
       );
@@ -954,6 +1117,7 @@ export function MmlRenderer({
   viewerStuffId,
   viewerIdentityPath,
   inDoc,
+  article,
 }: MmlRendererProps) {
   const tree = React.useMemo(() => parseMml(text), [text]);
   // Your own identity path, unless the caller renders as somebody else.
@@ -961,16 +1125,27 @@ export function MmlRenderer({
   const identity = viewerIdentityPath ?? selfIdentityPath ?? undefined;
   const openRef = React.useContext(RefOpenerContext);
 
-  return (
-    <>
-      {renderNodes(tree, {
-        onCommandClick,
-        onCommandPreview,
-        openRef,
-        viewerStuffId,
-        ...(identity !== undefined ? { viewerIdentityPath: identity } : {}),
-        ...(inDoc ? { inDoc } : {}),
-      })}
-    </>
-  );
+  const ctx: RenderCtx = {
+    onCommandClick,
+    onCommandPreview,
+    openRef,
+    viewerStuffId,
+    ...(identity !== undefined ? { viewerIdentityPath: identity } : {}),
+    ...(inDoc ? { inDoc } : {}),
+    ...(article ? { article } : {}),
+  };
+  if (article) {
+    return (
+      <ArticleBox data-article="">
+        {articleBlocks(tree).map((b, i) =>
+          'block' in b ? (
+            <React.Fragment key={i}>{renderNode(b.block, i, ctx)}</React.Fragment>
+          ) : (
+            <ArticleP key={i}>{renderNodes(b.para, ctx)}</ArticleP>
+          ),
+        )}
+      </ArticleBox>
+    );
+  }
+  return <>{renderNodes(tree, ctx)}</>;
 }

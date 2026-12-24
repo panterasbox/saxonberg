@@ -28,6 +28,7 @@ import { editorExtensions } from './extensions';
 import { picksOf, serializeMarkdown } from './markdown';
 import { suggestionFor, type SuggestState } from './SuggestionList';
 import { RefusalLine, ToolButton, type ComposedSend } from './InlineComposer';
+import { Icon } from '../ui/icons/Icon';
 import { Tip } from '../tooltip/Tip';
 import { hoverDoc } from '../doc/docs';
 
@@ -76,7 +77,25 @@ const Sheet = styled.div`
 const Bar = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: ${tokens.space.xs};
+  align-items: center;
+  gap: 2px;
+  padding: ${tokens.space.xs};
+  background: ${tokens.color.surfaceAlt};
+  border: 1px solid ${tokens.color.border};
+  border-bottom: none;
+  border-radius: ${tokens.radius.sm} ${tokens.radius.sm} 0 0;
+`;
+
+/** The rule between tool groups. */
+const ToolRule = styled.span`
+  width: 1px;
+  height: 20px;
+  margin: 0 ${tokens.space.xs};
+  background: ${tokens.color.border};
+`;
+
+const Spacer = styled.span`
+  flex: 1;
 `;
 
 const Body = styled.div`
@@ -91,6 +110,8 @@ const Body = styled.div`
     outline: none;
     min-height: 10rem;
     white-space: pre-wrap;
+    font-size: 15px;
+    line-height: 1.55;
   }
   .ProseMirror table {
     border-collapse: collapse;
@@ -99,6 +120,25 @@ const Body = styled.div`
   .ProseMirror th {
     border: 1px solid ${tokens.color.border};
     padding: 0 ${tokens.space.xs};
+  }
+  .ProseMirror blockquote {
+    margin: 0.4em 0;
+    padding: 2px 0 2px 12px;
+    border-left: 3px solid ${tokens.color.borderEmphasis};
+    color: ${tokens.color.fgDim};
+  }
+  .ProseMirror ul,
+  .ProseMirror ol {
+    margin: 0.3em 0;
+    padding-left: 1.5em;
+  }
+  .ProseMirror pre {
+    padding: 6px 8px;
+    background: ${tokens.color.surfaceAlt};
+    border-radius: ${tokens.radius.sm};
+  }
+  .ProseMirror p {
+    margin: 0.3em 0;
   }
   .sx-mention,
   .sx-reference {
@@ -118,16 +158,38 @@ const Preview = styled.div`
 
 const Row = styled.label`
   display: flex;
-  gap: ${tokens.space.sm};
+  gap: ${tokens.space.md};
   align-items: center;
+  font-size: ${tokens.font.body};
+  font-weight: 600;
+  color: ${tokens.color.fgDim};
 `;
 
 const Input = styled.input`
   flex: 1;
-  padding: ${tokens.space.xs} ${tokens.space.sm};
+  min-height: 40px;
+  padding: 0 ${tokens.space.md};
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
   background: ${tokens.color.surfaceSunken};
   color: ${tokens.color.fg};
   border: 1px solid ${tokens.color.border};
+  border-radius: ${tokens.radius.sm};
+  &:focus {
+    outline: none;
+    border-color: ${tokens.color.accent};
+  }
+`;
+
+const FlairSelect = styled.select`
+  font: inherit;
+  min-height: 32px;
+  padding: 0 ${tokens.space.sm};
+  background: ${tokens.color.surfaceSunken};
+  color: ${tokens.color.fg};
+  border: 1px solid ${tokens.color.border};
+  border-radius: ${tokens.radius.sm};
 `;
 
 const Foot = styled.div`
@@ -264,12 +326,16 @@ export default function DocumentEditor({
 
   // ⭐ The hover labels are the owner's provisional words (after W6): Bold,
   // Italic, Heading, Quote, Table, Mention. A tool with no given word has none.
-  const tool = (face: React.ReactNode, on: boolean, run: () => void, label?: string): React.ReactElement => {
+  // ⭐ Every tool has an accessible name (W12): the given word, else its
+  // icon's provisional word — an icon-only button must still say what it is.
+  const tool = (face: React.ReactNode, on: boolean, run: () => void, label?: string, name?: string): React.ReactElement => {
+    const said = label ?? name;
     const button = (
       <ToolButton
         type="button"
         $on={on}
-        {...(label !== undefined ? { 'aria-label': label } : {})}
+        aria-pressed={on}
+        {...(said !== undefined ? { 'aria-label': said } : {})}
         onMouseDown={(e) => {
           e.preventDefault();
           run();
@@ -281,6 +347,8 @@ export default function DocumentEditor({
     return label !== undefined ? <Tip tip={hoverDoc(label)}>{button}</Tip> : button;
   };
   const chain = () => editor!.chain().focus();
+  /** A tool's face: its icon (the word is its accessible name, when it has one). */
+  const ic = (name: string, word: string): React.ReactElement => <Icon name={name} label={word} size={17} decorative />;
 
   return (
     <Scrim
@@ -298,37 +366,48 @@ export default function DocumentEditor({
             {post.flairs.length > 0 ? (
               <Row>
                 Flair
-                <select value={post.flair} onChange={(e) => post.onFields(post.title, e.target.value)}>
+                <FlairSelect value={post.flair} onChange={(e) => post.onFields(post.title, e.target.value)}>
                   <option value="">none</option>
                   {post.flairs.map((f) => (
                     <option key={f} value={f}>
                       {f}
                     </option>
                   ))}
-                </select>
+                </FlairSelect>
               </Row>
             ) : null}
           </>
         ) : null}
         {editor ? (
           <Bar>
-            {tool('B', editor.isActive('bold'), () => chain().toggleBold().run(), 'Bold')}
-            {tool(<i>I</i>, editor.isActive('italic'), () => chain().toggleItalic().run(), 'Italic')}
-            {tool('~~', editor.isActive('strike'), () => chain().toggleStrike().run())}
-            {tool('`', editor.isActive('code'), () => chain().toggleCode().run())}
-            {tool('#', editor.isActive('heading', { level: 1 }), () => chain().toggleHeading({ level: 1 }).run(), 'Heading')}
-            {tool('##', editor.isActive('heading', { level: 2 }), () => chain().toggleHeading({ level: 2 }).run(), 'Heading')}
-            {tool('###', editor.isActive('heading', { level: 3 }), () => chain().toggleHeading({ level: 3 }).run(), 'Heading')}
-            {tool('-', editor.isActive('bulletList'), () => chain().toggleBulletList().run())}
-            {tool('1.', editor.isActive('orderedList'), () => chain().toggleOrderedList().run())}
-            {tool('>', editor.isActive('blockquote'), () => chain().toggleBlockquote().run(), 'Quote')}
-            {tool('```', editor.isActive('codeBlock'), () => chain().toggleCodeBlock().run())}
-            {tool('|', editor.isActive('table'), () =>
+            {tool(ic('edit.bold', 'Bold'), editor.isActive('bold'), () => chain().toggleBold().run(), 'Bold')}
+            {tool(ic('edit.italic', 'Italic'), editor.isActive('italic'), () => chain().toggleItalic().run(), 'Italic')}
+            {tool(ic('edit.strike', 'Strike'), editor.isActive('strike'), () => chain().toggleStrike().run(), undefined, 'Strike')}
+            {tool(ic('edit.code', 'Code'), editor.isActive('code'), () => chain().toggleCode().run(), undefined, 'Code')}
+            <ToolRule aria-hidden="true" />
+            {tool(ic('edit.h1', 'Heading 1'), editor.isActive('heading', { level: 1 }), () => chain().toggleHeading({ level: 1 }).run(), 'Heading')}
+            {tool(ic('edit.h2', 'Heading 2'), editor.isActive('heading', { level: 2 }), () => chain().toggleHeading({ level: 2 }).run(), 'Heading')}
+            {tool(ic('edit.h3', 'Heading 3'), editor.isActive('heading', { level: 3 }), () => chain().toggleHeading({ level: 3 }).run(), 'Heading')}
+            <ToolRule aria-hidden="true" />
+            {tool(ic('edit.bullets', 'Bullets'), editor.isActive('bulletList'), () => chain().toggleBulletList().run(), undefined, 'Bullets')}
+            {tool(ic('edit.numbers', 'Numbers'), editor.isActive('orderedList'), () => chain().toggleOrderedList().run(), undefined, 'Numbers')}
+            {tool(ic('edit.quote', 'Quote'), editor.isActive('blockquote'), () => chain().toggleBlockquote().run(), 'Quote')}
+            {tool(ic('edit.codeBlock', 'Code block'), editor.isActive('codeBlock'), () => chain().toggleCodeBlock().run(), undefined, 'Code block')}
+            {tool(ic('edit.table', 'Table'), editor.isActive('table'), () =>
               chain().insertTable({ rows: 2, cols: 2, withHeaderRow: true }).run(),
             'Table')}
-            {tool('@', false, () => chain().insertContent('@').run(), 'Mention')}
+            <ToolRule aria-hidden="true" />
+            {tool(ic('edit.mention', 'Mention'), false, () => chain().insertContent('@').run(), 'Mention')}
             {tool('[[', false, () => chain().insertContent('[[').run())}
-            {tool('preview', preview !== null, () => void showPreview())}
+            <Spacer />
+            {tool(
+              <>
+                {ic('edit.preview', 'preview')}
+                preview
+              </>,
+              preview !== null,
+              () => void showPreview(),
+            )}
           </Bar>
         ) : null}
         <Body>
@@ -337,7 +416,7 @@ export default function DocumentEditor({
         {preview !== null ? (
           <Preview aria-live="polite">
             {preview.body !== null ? (
-              <MmlRenderer text={preview.body} onCommandClick={() => undefined} onCommandPreview={() => undefined} />
+              <MmlRenderer text={preview.body} onCommandClick={() => undefined} onCommandPreview={() => undefined} article />
             ) : preview.refusal !== undefined ? (
               <MmlRenderer text={preview.refusal} onCommandClick={() => undefined} onCommandPreview={() => undefined} />
             ) : null}

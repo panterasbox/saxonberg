@@ -20,6 +20,7 @@ import { Browse } from "../social/Browse";
 import {
   COMMONS,
   feedPaths,
+  followedBoards,
   hasBoard,
   hasOpenBoard,
   threadRootOf,
@@ -125,7 +126,8 @@ export function PostPage({
         board={board !== null ? board.path : null}
         onCreate={board !== null && hasOpenBoard(board) ? () => setView({ creating: true }) : null}
         follow={board !== null ? { path: board.path, followed: board.followed === true } : null}
-        noBoards={paths.length === 0}
+        noBoards={place.kind === "home" ? followedBoards(subjects).length === 0 : paths.length === 0}
+        loading={subjects.length === 0}
         home={place.kind === "home"}
         onOpenThread={(r: ForumEntryRecord) => setView({ thread: r.id })}
         onOpenBoard={openBoard}
