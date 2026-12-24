@@ -34,6 +34,7 @@ import {
   isOwnedTestWorld,
   advanceWorldClock,
   worldClockNow,
+  dress,
 } from '../src/harness';
 
 /**
@@ -157,8 +158,11 @@ async function refused(s: Session, text: string, reason: string): Promise<string
 }
 
 async function read(s: Session, text: string): Promise<string> {
+  // The reply can come in more than one frame ("Kept: …" first, the room
+  // after): read the reply AND what follows, or a look reads its first line.
+  await s.drainProse();
   const r = await s.cmd(text);
-  const said = await r.said();
+  const said = `${await r.said()} ${await s.listen(1_000).catch(() => '')}`.trim();
   note(`${text} → ${said.slice(0, 400)}`);
   return said;
 }
@@ -173,6 +177,12 @@ async function advance(seconds: number): Promise<void> {
   const back = here;
   const park = seconds >= 6 * 3_600 && p !== undefined && back !== STORE;
   if (park) await goTo(STORE);
+  // ⚠ (soak lane, 12-24) A phone in a pocket runs flat within ten game days
+  // and the wallet pays through it (`buy rations` → no-means-of-payment by
+  // step 3). Through a long jump at the store it sits on the store's own
+  // charger; `from charger` — a bare `get phone` takes the counter's stock.
+  const charging = seconds >= 6 * 3_600 && p !== undefined && (park || back === STORE);
+  if (charging) await act(p, 'put phone on charger');
   let left = seconds;
   while (left > 0) {
     const step = Math.min(left, 10 * DAY);
@@ -187,6 +197,11 @@ async function advance(seconds: number): Promise<void> {
     left -= step;
   }
   await new Promise((r) => setTimeout(r, 800));
+  if (charging) {
+    if (here !== STORE) await goTo(STORE);
+    await act(p, 'get phone from charger');
+    await act(p, 'put phone in "breast pocket"');
+  }
   if (park && back) await goTo(back);
 }
 
@@ -316,6 +331,9 @@ beforeAll(async () => {
   }
   k.close();
   p = await Session.open(handle, { startLocation: STORE });
+  // ⚠ (soak lane, 12-24) Dressed: an undressed hand died of hypothermia in a
+  // 6-hour jump at step 15.
+  await dress(p);
 }, 600_000);
 
 afterAll(() => {
@@ -367,7 +385,9 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
     // `unknown-verb`. From the yard the field named must be a way from
     // here — the home field — or it is `no-such-field`, asked before the
     // keeper (controller liquidity W3).
-    await refused(p, 'move college herd to home field', 'not-keeper');
+    // ⚠ (soak lane, 12-24) The home field is three fields: naming the tract
+    // asks "Which field?" before the keeper check — name one.
+    await refused(p, 'move college herd to the gate end', 'not-keeper');
     await doing(p, 'go field');
     await refused(p, 'plant wheat', 'not-held');
     await doing(p, 'go yard');
@@ -406,7 +426,9 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
     // then read the field, not the tract. Back to the room.
     await read(p, 'look here');
     await refused(p, 'plow at the "gate end"', 'already-ploughed');
-  }, 1_200_000);
+    // ⚠ 80 game days lived in 6-hour steps (the harness since sweep-1) outrun
+    // the old 20 minutes.
+  }, 3_600_000);
 
   it('4. sowing takes an area per act and spends the seed in proportion — drilled, on half of it: about two-thirds sown', async () => {
     // ⭐ The home field is three fields (field population D15) and every
@@ -458,7 +480,9 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
       // (field population W2), and the harness fails on a prompt. The
       // quoted `"wheat at the gate end"` is no substitute — from a room
       // focus it binds the room (field population W6).
-      await read(p, 'look "gate end wheat"');
+      // ⚠ (soak lane, 12-24) `look "gate end wheat"` prompted (the field and
+      // the seed sacks both answered): the record reads the FIELD instead.
+      await read(p, 'look at "the gate end"');
       // ⭐ Step 16's hay: the rest of the field is mown when it is ready,
       // and the bales lie where they fell until the winter.
       if (!mown && /a good even cover|ready to graze|grown long/i.test(looked)) {
@@ -494,8 +518,8 @@ suite.skipIf(!isOwnedTestWorld())('Stage A — arable', () => {
       await daylight();
       await goTo(HOME_FIELD);
       fields = await read(p, 'look');
-      // For the record (it pins the focus on the stand: read the room first).
-      await read(p, 'look "gate end wheat"');
+      // For the record (it pins the focus on the field: read the room first).
+      await read(p, 'look at "the gate end"');
     }
     expect(fields, 'the gate end and the middle both ripe').toMatch(/At the gate end it is ripe/i);
     expect(fields, 'the gate end and the middle both ripe').toMatch(/At the middle it is ripe/i);
@@ -704,9 +728,13 @@ suite.skipIf(!isOwnedTestWorld())('Stage B — grazing', () => {
     await goTo(YARD);
     await act(p, 'job apply for labourer');
     await doing(p, 'clock on');
+    // ⚠ (soak lane, 12-24) `move` is the book's or a drafted head's: draft
+    // one on shift in the yard, walk it into the field, move from beside it.
+    await doing(p, 'draft 1');
     await doing(p, 'go field');
     // ⭐ A herd grazes a FIELD (tracts build D34): the stubble of the gate end.
     await doing(p, 'move college herd to the gate end');
+    await act(p, 'return cow');
     const before = await read(p, 'look');
     expect(before).toMatch(/six head of the college herd are grazing the gate end/i);
   }, 600_000);

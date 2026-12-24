@@ -89,6 +89,9 @@ async function outfitted(handle: string, goods: string[]): Promise<Session> {
   }
   s.close();
   s = await Session.open(handle, { startLocation: SHOP });
+  // Dressed BEFORE the goods: putting a coat on takes both hands, and with
+  // three goods held `wear` is declined (the lane, 12-24: all 9 skipped).
+  await dress(s);
   for (const good of goods) expectOk(await s.cmd(`buy "${good}"`));
   return s;
 }
@@ -137,11 +140,10 @@ const A = uniqueHandle('rva');
 const B = uniqueHandle('rvb');
 
 beforeAll(async () => {
+  // ⚠ Dressed (inside `outfitted`, before its goods): the drive waits
+  // outdoors through jumps to open water and a morning, and an undressed body
+  // died of hypothermia at step 1 (sweep-1's death log, 12-21).
   a = await outfitted(A, ['current log', 'thermometer', 'diving stone']);
-  // ⚠ Dressed: the drive waits outdoors through jumps to open water and a
-  // morning, and an undressed body died of hypothermia at step 1 (sweep-1's
-  // death log, 12-21).
-  await dress(a);
   b = await Session.open(B, { startLocation: BANK });
   await dress(b);
 }, 300_000);

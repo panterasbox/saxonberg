@@ -151,6 +151,18 @@ line, not per listener) does not, so prefer asserting the cause. *Evidence:* aud
 from the 30-player live bench, where the audience-sized operations were 74 % of round trips; the drive's 10-player
 bench had them at 51 %, so −60 % was out of reach whatever the build did. The plan's W0 ceiling check caught it and
 the owner moved the check to the cause.
+### R12. When a rule says *the system makes sure of X*, who in the world would make sure of X?
+
+Before a requirement makes the code enforce an outcome on people (*a stall never holds a frozen body*, *nobody may
+camp the restroom*), ask who in real life sees to it — the premises' keeper with a key, the authorities called in,
+the person themself choosing — and build their tools first; automate only what nobody in the world would do (lens 3b:
+the economy has a hole shaped like that role). A rule the code enforces on its own is the hack, however general its
+shape looks. *Evidence:* sanitation !918. Requirements decided *a dropped occupant walks out of the stall*; the build
+made `Vacating`, a kernel protocol, to eject a netdead body. The owner, in review: *"whoever manages the premises
+unlocks the door and either uses force or calls the authorities … it's the worst kind of hack because its dressed up
+as a real pattern we should follow"* — deleted, and the keeper's key, the constabulary and the player's own on-drop
+choice went to the bathroom slate.
+
 ## P — plan
 
 ### P1. Every new mixin, Api, class, hook, registry and document kind cites the ledger
@@ -563,6 +575,16 @@ follower record written at `follow` and removed at `unfollow`.
 A read whose cost grows with every live object, row or avatar while its answer is a handful is still the scan the
 gate forbids, whatever it is called and wherever it sits. *Evidence:* the same audit — scans the regexes cannot see
 (`for…of` over `all*`, `connectedAvatars`, `findAll()`, `find({})`) and loops moved behind a new Api name.
+
+### P37. For anything a premises or its holder says, did you check house rules and the title claim first?
+
+What a place's operator expects (an upkeep standard, staff washing, quiet hours) is a **house rule** — a provision in
+the holder's `law` document — and what a premises *has or cites* (where its water comes from, where its waste goes,
+where you go to relieve yourself) is a fact on its **parcel claim**, inherited down the parent parcels. Neither is a
+new field on `Location`, `SpatialZone` or `Exit`. The reuse ledger misses this because it searches by subsystem name:
+search **law** and **parcel** for the concept's words too. *Evidence:* sanitation !918. Norms and the restroom answer
+were authored on every place, zone and exit (P2, twice in one build); review moved norms to house rules (`norm:`,
+`enforcement: norm`) and amenities to the claim (`amenities:` / `amenitiesAt:`, `ParcelApi.amenityOf`).
 
 ## B — build
 
