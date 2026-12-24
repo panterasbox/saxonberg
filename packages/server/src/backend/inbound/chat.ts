@@ -45,12 +45,17 @@ export const handleChatHistory: InboundHandler = async (ctx, message) => {
           // Edit, Delete, React and Pin work on it through the commands that
           // already exist (`chat edit <#>`, …), and the server still decides
           // who may (the line's author, the channel's holder).
-          const numbered =
-            commandId !== undefined && ReactionApi.isReactableTopic(f.topic) && ReactionApi.isReactableAct(commandId);
-          const frameId = numbered ? ctx.interactive.nextFrameId() : undefined;
-          if (frameId !== undefined && commandId !== undefined) {
-            ctx.interactive.registerReactions();
-            ctx.interactive.noteDeliveredFrame(frameId, commandId);
+          // A line this screen already shows keeps the number it has; the
+          // act need not be live in the reaction table — edit, delete and
+          // pin find a line by its act id, which the ring holds.
+          let frameId: number | undefined;
+          if (commandId !== undefined && ReactionApi.isReactableTopic(f.topic)) {
+            frameId = ctx.interactive.gutterNumberOf(commandId) ?? undefined;
+            if (frameId === undefined) {
+              frameId = ctx.interactive.nextFrameId();
+              ctx.interactive.registerReactions();
+              ctx.interactive.noteDeliveredFrame(frameId, commandId);
+            }
           }
           return {
             id: f.id,
