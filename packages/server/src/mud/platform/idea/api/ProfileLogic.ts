@@ -25,6 +25,8 @@ import { BankingApi } from '../../../api/banking';
 import { ParcelApi } from '../../../api/parcel';
 import { PerceptionApi } from '../../../api/perception';
 import { StuffApi } from '../../../api/stuff';
+import { TemplatePaths } from '../../../lib/paths';
+import type ChannelCatalogue from '../catalogue/ChannelCatalogue';
 import { EmploymentApi } from '../../../api/employment';
 import { CorpoApi } from '../../../api/corpo';
 import { GrammarApi } from '../../../api/grammar';
@@ -106,6 +108,24 @@ function shows(target: Stuff, kind: PrivacyKind): boolean {
   const key = target.getIdentityPath();
   if (key !== null && AccessApi.isReader([key])) return true;
   return MixinApi.isPrivacy(target) && target.showsTo(kind);
+}
+
+/**
+ * ⭐ Could `viewer` have seen `body` named on a line — the bound on a
+ * `#<id>` person tip (the forums /finalize audit)? Themself; someone they
+ * perceive; or someone on a channel's live record they are on too (both
+ * persons' own listings, never a walk of the world — P36). ⚠ A direct
+ * message's sender is none of these: its tip answers nothing until the
+ * conversation keeps who it is with (the person handle's).
+ */
+function mayHaveSeenNamed(viewer: Stuff, body: Stuff): boolean {
+  if (viewer.stuffId === body.stuffId) return true;
+  if (PerceptionApi.perceives(viewer, body)) return true;
+  const a = viewer.getPlayerId();
+  const b = body.getPlayerId();
+  if (a === null || b === null) return false;
+  const channels = StuffApi.findByTemplatePath<ChannelCatalogue>(TemplatePaths.channelCatalogue);
+  return channels?.sharesChannel(a, b) === true;
 }
 
 /**
@@ -317,7 +337,10 @@ export class ProfileLogic extends ApiLogic {
     if (byLine) {
       const found = StuffApi.findById(who.slice(1));
       body = found && PlayerApi.isAvatarStuff(found) ? found : null;
-      if (body === null) return null;
+      // ⭐ A body by its id only when the asker could have seen it named
+      // (the forums /finalize audit): in their sight, or a speaker on a
+      // channel they are both on. Anyone else is nobody to this asker.
+      if (body === null || !mayHaveSeenNamed(viewer, body)) return null;
     } else if (PlayerApi.isAvatarIdentityPath(who)) {
       body = PlayerApi.findAvatarByPlayerId(who.slice(AVATAR_IDENTITY_PREFIX.length)) ?? null;
     } else {

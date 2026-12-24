@@ -7,7 +7,9 @@
  *    told, nothing a privacy setting keeps;
  *  - someone not in the world gets the asker's memory alone (no card);
  *  - a disguise that hides who they are is never tied to them;
- *  - the asker must be who is acting; anyone not a player gets nothing.
+ *  - the asker must be who is acting; anyone not a player gets nothing;
+ *  - ⭐ a body by its `#<id>` only when the asker could have seen it named:
+ *    in their sight, or on a channel they are both on (the /finalize audit).
  *
  * The substrate Apis are stubbed (the `ProfileLogic.test.ts` precedent):
  * a pure logic test — no DB, no perception, no real mixins.
@@ -24,6 +26,7 @@ import { ShellApi } from '../../../../api/shell';
 import { StuffApi } from '../../../../api/stuff';
 import { ProxyApi } from '../../../../api/proxy';
 import { AccessApi } from '../../../../api/access';
+import { PerceptionApi } from '../../../../api/perception';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { ProfileLogic } from '../ProfileLogic';
 
@@ -60,6 +63,7 @@ function makeViewer(opts: { contacts?: { kind: 'avatar'; playerId: string; label
   return {
     stuffId: 's-ava',
     getIdentityPath: () => '/platform/agent/Avatar/p-ava',
+    getPlayerId: () => 'p-ava',
     allContacts: () => opts.contacts ?? [],
     knownNameOf: () => opts.known ?? null,
   } as unknown as Stuff;
@@ -81,6 +85,8 @@ function stub(live: Stuff | undefined): void {
   vi.spyOn(ConnectionApi, 'originOf').mockReturnValue({ country: 'Canada' } as never);
   vi.spyOn(ShellApi, 'resolveSetting').mockReturnValue('anyone' as never);
   vi.spyOn(RenownApi, 'renownOf').mockReturnValue(0);
+  // A body named on a line is in the asker's sight unless a test says not.
+  vi.spyOn(PerceptionApi, 'perceives').mockReturnValue(true);
 }
 
 afterEach(() => {
@@ -148,6 +154,22 @@ describe('ProfileLogic.personTip', () => {
     stub(undefined);
     expect(logicRaw().personTip(makeViewer(), '#s-gus')).toBeNull();
     expect(logicRaw().personTip(makeViewer(), '/world/terminus/agent/gus')).toBeNull();
+  });
+
+  it('⭐ a body by its id answers only someone in your sight or on a channel you share (the /finalize audit)', () => {
+    stub(makeRemy());
+    vi.mocked(PerceptionApi.perceives).mockReturnValue(false);
+    const shares = vi.fn((a: string, b: string) => a === 'p-ava' && b === 'p-remy');
+    const find = vi.spyOn(StuffApi, 'findByTemplatePath').mockReturnValue(undefined);
+    // Neither in sight nor on a shared channel: nobody, not even whether they are in the world.
+    expect(logicRaw().personTip(makeViewer(), '#s-remy')).toBeNull();
+    find.mockReturnValue({ sharesChannel: shares } as never);
+    expect(logicRaw().personTip(makeViewer(), '#s-remy')?.here).toBe(true);
+    expect(shares).toHaveBeenCalledWith('p-ava', 'p-remy');
+    shares.mockReturnValue(false);
+    expect(logicRaw().personTip(makeViewer(), '#s-remy')).toBeNull();
+    // A name (a mention) is the asker's own memory and the card's public facts — unchanged.
+    expect(logicRaw().personTip(makeViewer(), REMY)?.here).toBe(true);
   });
 
   it('your own name: This is you', () => {

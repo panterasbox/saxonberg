@@ -284,6 +284,22 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
     this.tunedIn.delete(path);
   }
 
+  /**
+   * ⭐ Are the people `a` and `b` both on some channel's live record — could
+   * one have seen the other's line there? Their OWN listings, the smaller
+   * walked (P36): the bound on `#<id>` person tips (the forums /finalize
+   * audit). Gated to the profile logic, which asks it of the asker alone.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/ProfileLogic#ProfileLogic'))
+  public sharesChannel(a: string, b: string): boolean {
+    const mine = this.listedOn.get(a);
+    const theirs = this.listedOn.get(b);
+    if (!mine || !theirs) return false;
+    const [small, big] = mine.size <= theirs.size ? [mine, theirs] : [theirs, mine];
+    for (const path of small) if (big.has(path)) return true;
+    return false;
+  }
+
   /** Drop every live record at or under `path` — whose readers a setting there decides. */
   private forgetUnder(path: string | undefined): void {
     if (!path) return;
