@@ -19,6 +19,7 @@ import { MessageApi } from '../../../../../../api/message';
 import { Mml } from '../../../../../../api/mml';
 import { MixinApi } from '../../../../../../api/mixin';
 import { MqlApi } from '../../../../../../api/mql';
+import { CommandLineApi } from '../../../../../../api/command-line';
 import { PlayerApi } from '../../../../../../api/player';
 import type { Forums } from '../../../../../../lib/forum/Forums';
 import type { Stuff } from '../../../../../../lib/stuff/Stuff';
@@ -100,8 +101,7 @@ export abstract class ForumControllerBase extends CommandController<ForumModel> 
     // bar open Sundays?"`, the transcript's form) is that string: the greedy
     // arg keeps quotes as typed, and the quotes are the command line's, not the post's.
     const typed = (model.body ?? '').trim();
-    const wrapped = /^"([^"]*)"$/.exec(typed);
-    const inline = wrapped ? wrapped[1]!.trim() : typed;
+    const inline = this.unquoteBody(typed);
     if (inline) return inline;
     // ⭐ Fail closed: a script names its body inline, or is refused
     // `needs-input` — `null` — never handed an empty post.
@@ -118,6 +118,22 @@ export abstract class ForumControllerBase extends CommandController<ForumModel> 
     } catch {
       return '';
     }
+  }
+  /**
+   * ⭐ A body typed as ONE quoted string is that string, read by the
+   * tokenizer's own rule — so the documented escapes inside `"…"` work
+   * (`\n` a new line, `\"` a quote; command-parsing.md § Lexical rules).
+   * The greedy arg keeps its source slice verbatim, so the quotes and the
+   * escapes both arrive raw; anything not one lone quoted token is the
+   * body as typed.
+   */
+  private unquoteBody(typed: string): string {
+    if (!typed.startsWith('"')) return typed;
+    const [only, ...rest] = CommandLineApi.parsePipeline(typed).commands;
+    const tokens = only?.rawTokens ?? [];
+    const token = tokens[0];
+    if (rest.length > 0 || tokens.length !== 1 || token?.raw !== typed) return typed;
+    return token.kind === 'word' ? token.value.trim() : typed;
   }
   /** The composer's picks as the stamp takes them — a word and a person, both strings. */
   protected picksOf(model: ForumModel): { word: string; who: string }[] {
