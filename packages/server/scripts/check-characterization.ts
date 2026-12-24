@@ -44,7 +44,7 @@ export const RENOWN_WRITE_CEILING = 0;
  *     handling; mechanics, not a reading) → stays.
  */
 export const REGARD_WRITE_CEILING = 2;
-export const REGARD_EFFECT_ROW_CEILING = 15;
+export const REGARD_EFFECT_ROW_CEILING = 13; // culture-language W8 (2026-12-23): fell 15 → 13 with the cast restart (the old four rows went; Tolla carries one regard effect), re-pinned.
 /** The non-durable beat seats: Bonded, BeliefStore, DonationBank → tropes build 2. */
 export const NON_DURABLE_SEAT_CEILING = 3;
 

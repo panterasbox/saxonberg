@@ -579,6 +579,13 @@ export function MarkedMixin<TBase extends MixinConstructor>(Base: TBase) {
       return CultureApi.scripts().ensure(this.markScript).then(() => undefined);
     }
 
+    /**
+     * Why `reader` cannot decode these marks, or `null` when they can.
+     *
+     * @nothing the reader can read the script (the common letters, a common
+     * script, or a script a language they know names): no refusal, the read
+     * proceeds.
+     */
     public async scriptRefusalFor(reader: Stuff): Promise<ScriptRefusal | null> {
       const path = this.getMarkScript();
       if (path === '') return null;
