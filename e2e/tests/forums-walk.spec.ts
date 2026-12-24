@@ -293,7 +293,17 @@ test.describe('forums — Chat and Post', () => {
       await toMode(ava.page, 'chat');
       await ava.page.getByTestId('channel-list').locator(`[data-place="${PATH}"]`).click({ timeout: 90_000 });
       await expect(avaChat.getByTestId('chat-line').filter({ hasText: `hello from bo fw${tag}` })).toBeVisible();
-      await expect(avaChat.getByTestId('chat-line').filter({ hasText: `fw2${tag}` })).toBeVisible();
+      const fromHistory = avaChat.getByTestId('chat-line').filter({ hasText: `fw2${tag}` });
+      await expect(fromHistory).toBeVisible();
+      // ⭐ A history line is hers by identity and keeps every control (W12c): Edit and
+      // Delete ride this screen's number for the line's act, not only Reply.
+      await expect(fromHistory).toHaveAttribute('data-own', 'true');
+      await fromHistory.hover();
+      await expect(fromHistory.locator('[data-control="React"]')).toBeVisible();
+      await fromHistory.locator('[data-control="more"]').click();
+      await expect(fromHistory.locator('[data-control="Edit"]')).toBeVisible();
+      await expect(fromHistory.locator('[data-control="Unpin"]')).toBeVisible();
+      await ava.page.keyboard.press('Escape');
       // …and the dock under it leaves that channel's lines out — the stream shows them.
       await expect(ava.page.getByTestId('terminal-column').getByText(`hello from bo fw${tag}`)).toHaveCount(0);
 

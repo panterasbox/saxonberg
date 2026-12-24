@@ -232,8 +232,10 @@ async function main(): Promise<void> {
     // one behind per run, cluttering every reader's lists. A board under
     // `/forum` whose subject document a purged character owns goes with them:
     // its documents (its readers setting included), its entries and their
-    // votes, its parcel, its renown rows. (Its chat ring is runtime state;
-    // the append-only `forum_events` / `parcel_events` stay — see the header.) ⚠ A running server keeps its own copy of the board
+    // votes, its parcel. (Its chat ring is runtime state; the append-only
+    // `forum_events` / `parcel_events` / `renown_events` stay — see the
+    // header — and a running server re-derives a board's `renown` row from
+    // the last, so those rows are left to the nightly wipe.) ⚠ A running server keeps its own copy of the board
     // until it restarts.
     const boards = (
       await db
@@ -282,8 +284,6 @@ async function main(): Promise<void> {
       // at `/platform/readers/forum/<name>`, which a path match misses).
       await db.collection(Collections.Documents).deleteMany({ $or: [{ path: under }, { owner: under }] });
       await db.collection(Collections.Parcels).deleteMany({ extent: under });
-      // The standing kept per board (a derived row, recomputed from events).
-      await db.collection(Collections.Renown).deleteMany({ scope: under });
     }
     await db
       .collection(Collections.HolderSnapshots)

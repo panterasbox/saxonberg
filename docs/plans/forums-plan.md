@@ -1071,6 +1071,35 @@ readers … allow` joins a channel's record at their next sign-in/join; a stale 
 > grouping does not join your live line ("You" copy) with your ring line (signed in full) into one group; *More things
 > you can do with this.* is a provisional tooltip line.
 
+### W12c — the visual pass, round 3 (2026-12-24, owner: *"yeah fix the load time and the rest"*) — `08d331772b` (WIP) · `7879ce62a8` · `3dcbc224f1` · `66fd7ca70c` · walk, purge and note (the commit after)
+> ① **The channel list's load.** Profiled per stage on the demo world (29 subjects, warm, load 17–21): asked per
+> subject, the pen check (`held`) was ~95 % of the snapshot (1.7 s warm, 4.7 s at load 9; the W12b gap's ~17 s at load
+> 19 was that, built three times — Chat mounted three `subjects` subscriptions). Now: ONE `subjects` subscription the
+> components share (`SubjectRail`); `AccessApi.mayWriteAllAs` → `AccessRegistry.canAtPaths` asks each DISTINCT title
+> owner once, concurrently (same legs as `canAtPath`); `ForumsApi.openObjectionsOf` reads every ordered board's entries
+> in ONE query (was one per board, ~22) and counts by the lens rule the rows flag. Nothing cached. With the pen batched
+> the snapshot was 750–860 ms (pen 430–760, readable 23–210, objections 5–95, readers 23–55); the empty list after a
+> reload showed for 340 ms → **163–235 ms** after (load ~15).
+> ② **Walk boards.** `purge-test-characters` takes a purged character's `/forum` boards whole: the subject and every
+> document under it or OWNED by it (the readers setting at `/platform/readers/forum/<name>` a path match missed),
+> entries, votes, parcel, and the purged players' `player_frames`. The demo's nine `walkmy…` boards' leftovers
+> (9 readers documents) were cleared once; their `renown` rows re-derive from the append-only `renown_events`, so they stay to the nightly wipe. (The fix of `Collections.Domain` — gone — is in the WIP: it had
+> made every purge throw and skip.) The chat ring is runtime state; a restart clears it.
+> ③ **History lines' controls.** A history line from the ring takes this screen's gutter number for its act (a shown
+> line keeps the number it has), so React · Reply · Edit · Delete · Pin act on it through the existing commands; the
+> server still decides who may (the author; the holder). No new syntax.
+> ④ **Your lines are one group**: yours by identity (your copy, or a history line naming your body / signed with your
+> name), so the live copy and the ring copy no longer split.
+> **Verified:** tsc types/server/client; eslint (no errors); client vitest chat + store + social (10 files / 86);
+> server vitest `ForumSubscriptionRegistry` + `forums` (36); gates whole-table, world-scan, actor-claims, silent-catch
+> 960/960, duck-typing, api-gates 1530/1530, record-reads, world-reads, gates, imports, module-scope, object-verbs,
+> lib-statics 327/327, thin-forwarder, person-keys. On the demo: a reloaded line of your own shows React · Reply and,
+> behind ⋯, Edit · Delete, and groups with the line above it. **Walk: 1/1 green (30.9 s)** on :2114/:5194 — station 8b
+> now asserts a reloaded line of your own is yours, offers React, and Edit · Unpin behind ⋯; the teardown purge took the
+> run's board (1 board, 2 entries) and left no document, entry or parcel under `/forum/walk…`.
+> **Gaps:** a line from before a RESTART (the record layer's backfill, not the ring) still offers Reply alone — editing
+> reaches only the ring (D18, *the reach is the ring's*), so this is the design, not a defect.
+
 ---
 
 ## Reachability wiring
