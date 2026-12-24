@@ -1986,6 +1986,12 @@ Comments only: `…/market/convenience.yaml`, `…/dive-bar/restroom.yaml`,
   `test-fixtures/src/city/market/__tests__/house-rules.test.ts`.
 - **D174 — the layering finding is filed, not fixed** (finalize audit): lib/ substrate's on-use `instanceof` of
   platform classes (Commons→Booth/Toilet/Basin; Soilable/Hygiene/Employed/NPC→Location) — #384.
+- **D175 — the suite's six are the tests catching up, not the rows** (finalize, full suite): the spoiler snapshot
+  takes this build's 17 fields (`SoilableMixin.carried` at 2 beside `stains`; the rest 0, review log entry written);
+  urine's `once-living` is honest (lime on a privy), so the corrosion test names it a non-food gain; Restaurant
+  Supply's paper and soap (D25/D98) join the market test's list, which now takes an absolute path for another pack's
+  good — § 6d itself is unchanged; the input-mode test's cold `preloadAll` timed out under suite load (6.2 s at
+  load 13, 2.8 s alone, nothing this branch changed) and gets a 30 s budget.
 
 ### New and retired substrate (P1, P10–P13, P17)
 
