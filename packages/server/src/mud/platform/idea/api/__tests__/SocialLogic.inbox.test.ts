@@ -8,6 +8,7 @@
  *     the sender;
  *   - a followed thread is one unread notice however many posts it gains;
  *   - `@here` (`keep: false`) files nothing;
+ *   - ⭐ a mention in a private place tells only a reader of it;
  *   - `inbox read <#>` names the listing's number, newest first; `all`
  *     marks every unread one;
  *   - the inbox keeps its newest 500 and drops a read notice past 30 days;
@@ -28,6 +29,7 @@ import { PersistableApi } from '../../../../api/persistable';
 import { SubscriptionApi } from '../../../../api/subscription';
 import { Mml } from '../../../../api/mml';
 import { DocumentApi } from '../../../../api/document';
+import { AccessApi } from '../../../../api/access';
 import { makeStuff } from '../../../../lib/security/__tests__/test-setup';
 import { installKeptFake, type KeptFake } from '../../../../lib/document/__tests__/kept-fake';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
@@ -77,6 +79,7 @@ beforeEach(() => {
   vi.spyOn(StuffApi, 'findByIdentityPath').mockReturnValue([]);
   vi.spyOn(PersistableApi, 'storedField').mockImplementation(async (scope) => stored[scope]);
   vi.spyOn(SubscriptionApi, 'poke').mockImplementation(() => undefined);
+  vi.spyOn(AccessApi, 'readersOf').mockResolvedValue({ mode: 'public' } as Awaited<ReturnType<typeof AccessApi.readersOf>>);
   logic = ProxyApi.unwrap(makeStuff(() => new SocialLogic()) as unknown as Stuff) as unknown as SocialLogic;
 });
 
@@ -138,6 +141,35 @@ describe('⭐ who is told (D8)', () => {
   it('@here (keep: false) files nothing', async () => {
     await logic.notice(AVA, mention({ kind: 'mass', keep: false }));
     expect(filed()).toHaveLength(0);
+  });
+});
+
+describe('⭐ a private place tells only its readers (forums /finalize audit)', () => {
+  beforeEach(() => {
+    vi.mocked(AccessApi.readersOf).mockResolvedValue({ mode: 'private' } as Awaited<ReturnType<typeof AccessApi.readersOf>>);
+  });
+
+  it('a mention of somebody who may not read the board files nothing — no excerpt, no place', async () => {
+    vi.mocked(PlayerApi.findAvatarByPlayerId).mockReturnValue(holder(AVA) as never);
+    const reads = vi.spyOn(AccessApi, 'mayReadAs').mockResolvedValue(false);
+    await logic.notice(AVA, mention({ place: '/guild/weavers/board' }));
+    expect(reads).toHaveBeenCalledWith(expect.anything(), '/guild/weavers/board');
+    expect([...kept.docs.keys()]).toEqual([]);
+  });
+
+  it('an absent person fails closed: nobody to ask, nothing filed', async () => {
+    const reads = vi.spyOn(AccessApi, 'mayReadAs').mockResolvedValue(true);
+    await logic.notice(AVA, mention({ place: '/guild/weavers/board' }));
+    expect(reads).not.toHaveBeenCalled();
+    expect(filed()).toHaveLength(0);
+  });
+
+  it('a reader of the board is still told', async () => {
+    vi.mocked(PlayerApi.findAvatarByPlayerId).mockReturnValue(holder(AVA) as never);
+    vi.spyOn(AccessApi, 'mayReadAs').mockResolvedValue(true);
+    await logic.notice(AVA, mention({ place: '/guild/weavers/board' }));
+    expect(filed()).toHaveLength(1);
+    expect(filed()[0]).toMatchObject({ kind: 'mention', place: '/guild/weavers/board' });
   });
 });
 

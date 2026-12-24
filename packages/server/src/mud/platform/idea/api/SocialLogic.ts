@@ -25,6 +25,7 @@ import type { SocialNotificationPayload } from "@saxonberg/types";
 import { SUBSCRIPTION_SOURCES, type InboxState } from "@saxonberg/types";
 import { DocumentApi } from "../../../api/document";
 import { ParcelApi } from "../../../api/parcel";
+import { AccessApi } from "../../../api/access";
 import { PersistableApi } from "../../../api/persistable";
 import { StuffApi } from "../../../api/stuff";
 import { SubscriptionApi } from "../../../api/subscription";
@@ -881,6 +882,19 @@ function loadedAvatar(identityPath: string): Stuff | null {
 }
 
 /**
+ * ⭐ May the person at `who` read `place` now? A public place, anyone; a
+ * private one, asked of their body in the world by the one read rule. ⚠ An
+ * absent person fails closed: whether an identity reads a private path with
+ * nobody to ask is the person handle's (person-targeting-slate § 3), the
+ * rule the follower record already keeps (`SubjectLogic` `readsNow`).
+ */
+async function readsPlace(who: string, place: string): Promise<boolean> {
+  if ((await AccessApi.readersOf(place)).mode === "public") return true;
+  const body = loadedAvatar(who);
+  return body !== null && (await AccessApi.mayReadAs(body, place));
+}
+
+/**
  * ⭐ Does the person at `recipient` block the sender (D8 (1), moderation
  * D9)? Asked of their live body when it is loaded; else of their stored
  * contacts, matched the way `ContactsMixin.blocks` matches — by any
@@ -1018,6 +1032,10 @@ async function noticeImpl(recipient: string, spec: NoticeSpec): Promise<void> {
   if (recipient === spec.sender) return;
   const sender = StuffApi.findByIdentityPath(spec.sender)[0] ?? null;
   if (await blocksSender(recipient, sender, spec.sender)) return;
+  // ⭐ A notice carries the place, its name and an excerpt: only a reader
+  // of the place is told (the forums /finalize audit — a mention in a
+  // private board or channel told someone who could not read it).
+  if (!(await readsPlace(recipient, spec.place))) return;
   const home = ParcelApi.homePathFor(recipient);
   if (home === null) return;
   const now = Date.now();

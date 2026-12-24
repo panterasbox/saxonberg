@@ -304,13 +304,15 @@ export class AccessApi {
    * ⭐ Gated to its callers (D219, floor audit #8): asked of anyone, it
    * would tell who is in a private body or a guild's membership — the
    * subject logic (a chat line's audience), the forum source (a viewer's
-   * rail) and the floor's logic (who is told of a bill).
+   * rail), the floor's logic (who is told of a bill) and the social logic
+   * (who a notice may tell).
    */
   @CallSecurity(
     SecurityPolicies.AnyOf(
       SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic'),
       SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry'),
       SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic'),
+      SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic'),
     ),
   )
   public static async mayReadAs(person: Stuff, path: string): Promise<boolean> {
