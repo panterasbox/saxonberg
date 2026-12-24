@@ -110,7 +110,7 @@ data:
           - { line: "Evening.", guard: [{ fact: regard, op: lt, value: 20 }] }
           - { line: "Welcome in.", guard: [{ fact: regard, op: lt, value: 20 }] }
           - { line: "Sit anywhere you like.", guard: [{ fact: regard, op: lt, value: 20 }] }
-          - { line: "Dakk brund.", in: /culture/ninefold-hold/languages/hold-tongue, guard: [{ fact: regard, op: gte, value: 20 }] }
+          - { line: "Dakk brund.", in: /culture/ninefold-hold/languages/hold-tongue, aloud: true, guard: [{ fact: regard, op: gte, value: 20 }] }
     # ⭐ First Cut, the hold's new year (culture-language D6): on 1 Ingot,
     # on shift, she lights a lamp on the back bar, reads a count and gives
     # the toast; at her shift's end she puts it out and takes it down. The

@@ -74,6 +74,12 @@ describe('greets', () => {
     expect([...(await pool())].sort()).toEqual([`Dakk brund. [language:${HOLD}]`, 'Plain.']);
   });
 
+  it('an `aloud` line is said to the room, not to the arriver (the approved "says in the hold tongue")', async () => {
+    const c = ctx([{ line: 'Dakk brund.', in: HOLD, aloud: true }]);
+    await greets.act(c);
+    expect(c.say).toHaveBeenCalledWith('Dakk brund.', undefined, `language:${HOLD}`);
+  });
+
   it('a bare list of strings greets as it always did', async () => {
     const c = ctx(['Hello.']);
     await greets.act(c);

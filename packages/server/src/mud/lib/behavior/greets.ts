@@ -10,7 +10,9 @@
  * the dialogue tree's one evaluator (`GuardFacts`): Tolla greets a regular
  * (regard ≥ 20) with *"Dakk brund."* in the hold tongue and a stranger with
  * a line of the trade tongue (culture-language W8). One line is drawn from
- * the entries whose guards pass.
+ * the entries whose guards pass. An entry marked `aloud: true` is said to
+ * the room rather than to the arriver — the approved *"Tolla Ninthall says
+ * in the hold tongue, "Dakk brund.""* has no listener named in it.
  */
 
 import type { EngagementSlot } from '../activity/Engaged';
@@ -21,7 +23,7 @@ import { GuardFacts } from '../npc/tree';
 import { CultureApi } from '../../api/culture';
 
 /** One greeting as a row authors it. */
-type GreetingEntry = string | { line: string; in?: string; guard?: DialogueGuard[] };
+type GreetingEntry = string | { line: string; in?: string; guard?: DialogueGuard[]; aloud?: boolean };
 
 export const brain = class {
   static label = 'greets';
@@ -37,20 +39,20 @@ export const brain = class {
       : [];
     const target = ctx.perceived?.subject;
     const facts = target ? new GuardFacts(ctx.host, target) : null;
-    const pool: { line: string; in?: string }[] = [];
+    const pool: { line: string; in?: string; aloud?: boolean }[] = [];
     for (const entry of entries) {
       if (typeof entry === 'string') {
         pool.push({ line: entry });
       } else if (typeof entry.line === 'string') {
         // A guarded line is about somebody: with nobody to read, it is not said.
         if (entry.guard?.length && !(facts && (await facts.passes(entry.guard)))) continue;
-        pool.push(entry.in ? { line: entry.line, in: entry.in } : { line: entry.line });
+        pool.push({ line: entry.line, ...(entry.in ? { in: entry.in } : {}), ...(entry.aloud === true ? { aloud: true } : {}) });
       }
     }
     const pick = pool[Math.floor(Math.random() * pool.length)];
     if (!pick) return;
     // An authored citation: a language that is not there throws (P3).
     const language = pick.in ? await CultureApi.languages().ensure(pick.in) : undefined;
-    ctx.say(pick.line, target, language);
+    ctx.say(pick.line, pick.aloud ? undefined : target, language);
   }
 } satisfies BrainStatics;
