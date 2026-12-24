@@ -6,7 +6,7 @@
  *
  *  1  instant · player — the anonymous reads answer alone, set no cookie
  *  2  instant · staged — the founder, two characters, no hand-off: the
- *     MASTHEAD is the FIRST character, *Prime Minister* (never "Acting"), wearing the
+ *     MASTHEAD is the FIRST character, *Acting Prime Minister* (front-page D69), wearing the
  *     avatar it chose (a URL refused); the show names its host only; no
  *     credential in any anonymous body or in `office list`
  *  3  instant · player — at character select, `play <id> --compact`
@@ -265,7 +265,7 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     const page = await front();
     expect(page.show?.name).toBe(PROGRAM);
     // ⭐ The seat is the masthead's (top of the page); the show names its host only.
-    expect(page.masthead, JSON.stringify(page)).toEqual({ name: 'founder', seat: 'Prime Minister' });
+    expect(page.masthead, JSON.stringify(page)).toEqual({ name: 'founder', seat: 'Prime Minister', acting: true });
     expect(page.show?.host, JSON.stringify(page.show)).toEqual({ name: 'founder' });
     // The avatar is the character's own (`player avatar`, a media key only).
     const url = await founder0.cmd('player avatar https://tracker.example/me.png');
@@ -292,7 +292,7 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     const page3 = await front();
     const host = page3.masthead;
     // The avatar was the FIRST character's: it does not follow the seat to the second.
-    expect(host).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister' });
+    expect(host).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister', acting: true });
     expect(page3.show?.host).toEqual({ name: FOUNDER_SECOND });
     // `player show` in the game says the same, on the other character.
     const shown = plain(await founder0.prose('player show'));
@@ -339,7 +339,7 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     const host = page5.masthead;
     expect(page5.show?.host?.name).toBe(FOUNDER_SECOND);
     // The masthead is the Prime Minister's, and stays so.
-    expect(host).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister' });
+    expect(host).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister', acting: true });
     const listed = plain(await founder0.prose('office list'));
     expect(listed).toMatch(new RegExp(`Archivist \\[executive/statute\\] — ${holderName0}`));
     note(`5 green: refused office-needs-compact-character; the Archivist seated; masthead still ${JSON.stringify(host)}`);
@@ -359,7 +359,7 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     altPlayer.session.close();
     expectOk(await founder0.cmd('office vacate archivist'));
     expectOk(await holder1.cmd('player compact'));
-    expect((await front()).masthead).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister' });
+    expect((await front()).masthead).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister', acting: true });
     holder0.close();
     holder1.close();
     note('6 green: compact-seated while seated (player compact; play --compact stayed at the roster); accepted after vacate');

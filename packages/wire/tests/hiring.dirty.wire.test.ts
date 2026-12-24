@@ -910,15 +910,16 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(guild!.paid).toBe(false);
       expect(guild!.ad).toBe('/world/saxonberg/ads/moderators-guild');
       const constabulary = guild!.employers.find((e) => e.name === 'the Constabulary');
-      expect(constabulary, text).toMatchObject({ seat: 'constable', of: 5, paid: false, line: 'keeping the peace as a constable' });
+      expect(constabulary, text).toMatchObject({ seat: 'constable', of: 5, paid: true, line: 'keeping the peace as a constable' });
       expect(constabulary!.filled).toBeGreaterThanOrEqual(1);
       // ⭐ The Post's moderators and the Sergeant's floor deputies hire from
       // it too (standing W4, D42); the show's company no longer does.
-      expect(guild!.employers.find((e) => e.name === 'the Saxonberg Post'), text).toMatchObject({ seat: 'moderator', of: 2, paid: false });
+      expect(guild!.employers.find((e) => e.name === 'the Saxonberg Post'), text).toMatchObject({ seat: 'moderator', of: 2, paid: true });
       expect(guild!.employers.find((e) => e.name === 'the Sergeant at Arms'), text).toMatchObject({
         seat: 'floor-deputy',
         of: 3,
-        paid: false,
+        // A negotiated seat pays (front-page D19/D57): the rate is agreed on hire.
+        paid: true,
         line: 'keeping order on the floor',
       });
       expect(guild!.employers.some((e) => e.name === "Pantera's Box Studios"), text).toBe(false);
@@ -942,7 +943,7 @@ suite('hiring — an ad, an application (W2)', () => {
       ]) {
         if (word) expect(text.toLowerCase(), `the front page names ${word}`).not.toContain(word.toLowerCase());
       }
-      note(`step 18: the front page shows the guild (${guild!.members} members, unpaid), the Constabulary ${constabulary!.filled} of 5, the Post and the Sergeant at Arms (unpaid), Shop hands under ALSO HIRING; no participant named`);
+      note(`step 18: the front page shows the guild (${guild!.members} members, membership unpaid), the Constabulary ${constabulary!.filled} of 5, the Post and the Sergeant at Arms (paid, rate agreed on hire), Shop hands under ALSO HIRING; no participant named`);
     }, 120_000);
 
     it("step 19 [instant · player] — the link's session half: `job ad <path>` signed in, from anywhere; a path naming nothing refused; the full guild's box absent", async () => {

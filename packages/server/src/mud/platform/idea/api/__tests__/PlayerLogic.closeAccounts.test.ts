@@ -56,7 +56,7 @@ beforeEach(() => {
   ] as never);
   vi.spyOn(GroupApi, 'dropMember').mockResolvedValue(true);
   vi.spyOn(ParcelApi, 'extentsHeldBy').mockImplementation(async (admits) =>
-    (await admits({ kind: 'player', templatePath: '/platform/agent/Avatar/p2' })) ? ['/world/x/plot'] : []);
+    (await admits({ kind: 'player', templatePath: '/platform/agent/Avatar/p2' })) ? ['/test/x/plot'] : []);
   vi.spyOn(ParcelApi, 'coveringParcelOf').mockResolvedValue(null);
   vi.spyOn(ParcelApi, 'transfer').mockResolvedValue({} as never);
   vi.spyOn(BankingApi, 'accountIdsOf').mockImplementation(async (owner) =>
@@ -85,7 +85,7 @@ describe('PlayerApi.closeAccounts (front-page D15)', () => {
     expect(GroupApi.dropMember).toHaveBeenCalledWith('/guild/x', '/platform/agent/Avatar/p1');
     expect(GroupApi.dropMember).not.toHaveBeenCalledWith('/guild/x', '/platform/agent/Avatar/other');
     // Up the tree: nothing above it, so the treasury.
-    expect(ParcelApi.transfer).toHaveBeenCalledWith('/world/x/plot', { kind: 'organization', templatePath: '/compact/executive/organization/treasury' });
+    expect(ParcelApi.transfer).toHaveBeenCalledWith('/test/x/plot', { kind: 'organization', templatePath: '/compact/executive/organization/treasury' });
     expect(removed).toEqual([{ collection: Collections.Users, id: 'u1' }]);
     expect(deleted).toContainEqual({ collection: Collections.AccountLinks, filter: { userId: 'u1' } });
     for (const c of [Collections.HolderSnapshots, Collections.PlayerFrames, Collections.Transcripts, Collections.Beliefs, Collections.DispositionEvents]) {

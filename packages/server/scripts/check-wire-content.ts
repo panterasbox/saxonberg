@@ -170,7 +170,13 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // `sanitation.soak.dirty` runs the requirements' span steps over the lounge
 // restroom and Stew, the bar's par and Market Street's restaurant supply, and
 // the Wharfside outfall — the soak's subjects, none of which the scaffold has.
-export const WIRE_CONTENT_CEILING = 141;
+// → 143 (front-page W8, 2026-12-24; test-only, the sanitation precedent):
+// `front-page.dirty` and `front-page.soak.dirty` drive Dave's Bar — its staged
+// rail, its opening orders on its own board, a delivery to its bench — and
+// hand the carrier Market Street's goods by their rows: the bar's restocking
+// IS the front page's Play block (requirements steps 10–12, S2), and the
+// scaffold has no house that buys. ⚠ A ceiling rise: the owner's to confirm.
+export const WIRE_CONTENT_CEILING = 143;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

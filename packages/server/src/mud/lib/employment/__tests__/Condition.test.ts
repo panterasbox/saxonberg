@@ -142,6 +142,21 @@ describe("Condition.matchesItem / holdsFor", () => {
     // …and to the room: the crate is in the room's contents via place().
     expect(new Condition(delivery()).holdsFor(crate)).toBe(true);
   });
+
+  it("⭐ delivers what an ancestor holds when the ancestor rests on the destination — a bag of limes on the bench (front-page W8)", () => {
+    const room = makeStuffAtPath(() => new TestRoom(), ROOM);
+    const bench = makeStuffAtPath(() => new TestCounter(), "/world/test/bench");
+    ContainmentApi.move(bench, room);
+    const bag = makeStuffAtPath(() => new TestChest(), "/obj/test/bag");
+    const crate = makeStuffAtPath(() => new TestCrate(), CRATE);
+    ContainmentApi.move(bag, room);
+    ContainmentApi.move(crate, bag);
+    const toBench = delivery({ destinationPath: "/world/test/bench" });
+    // In the bag on the floor: not at the bench.
+    expect(new Condition(toBench).holdsFor(crate)).toBe(false);
+    ContainmentApi.move(bag, bench, Placements.ON);
+    expect(new Condition(toBench).holdsFor(crate)).toBe(true);
+  });
 });
 
 /* ────────── W17: `watch` — the guard contract, and the finding ────────── */

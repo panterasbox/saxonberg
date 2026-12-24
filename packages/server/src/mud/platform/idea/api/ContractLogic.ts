@@ -435,6 +435,9 @@ function countDeliveredItemsAt(
       ) {
         found += contributionOf(condition, item);
       }
+      // What rests on the destination counts what it holds (a bag of limes
+      // on the bench — front-page W8).
+      if (depth <= MAX_SEARCH_DEPTH) found += countDeliveredItemsAt(item, condition, depth + 1);
     }
   }
   if (depth > MAX_SEARCH_DEPTH || !MixinApi.isContainer(dest)) return found;

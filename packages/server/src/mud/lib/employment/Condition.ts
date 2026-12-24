@@ -309,7 +309,8 @@ export class Condition {
    * The authoritative check, run at turn-in: does the condition hold for
    * this live `item` **now**? Walks the containment chain upward comparing
    * each ancestor's `templatePath` to the destination (bounded — "inside a
-   * chest inside Dave's bar" delivers), refusing if any ancestor is a
+   * chest inside Dave's bar" delivers), and each ancestor's surface (a bag
+   * of limes resting on the bench delivers its limes), refusing if any ancestor is a
    * {@link Creature} (strict possession: still-carried is not delivered),
    * and additionally accepts a direct `restingOn` surface match.
    * Viewer-blind by construction — engine code, no perception gate.
@@ -330,7 +331,12 @@ export class Condition {
     for (let depth = 0; node && depth < MAX_WALK_DEPTH; depth++) {
       if (node instanceof Creature) return false; // still in someone's hands
       if (node.getTemplatePath() === data.destinationPath) return true;
-      node = MixinApi.isContainable(node) ? node.getContainer() : null;
+      if (!MixinApi.isContainable(node)) break;
+      // ⭐ An ancestor resting ON the destination delivers what it holds —
+      // a bag of limes set on the receiving bench (front-page W8: a count
+      // line orders the fruit, and the fruit comes in the bag it is sold in).
+      if (node.getPlacement()?.host?.getTemplatePath() === data.destinationPath) return true;
+      node = node.getContainer();
     }
     return false;
   }
