@@ -56,6 +56,8 @@ import { BillPanel } from "../components/govern/BillPanel";
 import { PostBoardList, PostPage } from "../components/post/PostPage";
 import { usePostModeOpener } from "../components/post/postView";
 import { RefOpenerContext } from "../components/MmlRenderer";
+import { Tip } from "../components/tooltip/Tip";
+import { controlDoc } from "../components/doc/docs";
 
 const Stage = styled.div`
   display: flex;
@@ -411,6 +413,25 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
     </Card>
   );
 
+  /**
+   * ⭐ Chat's and Post's card column (W11): the open cards at one unit, at
+   * the right — there only while a card is open.
+   */
+  const cardColumn =
+    placeable.length > 0 ? (
+      <CardStack>
+        {medium ? renderCard(medium, true) : null}
+        <CardArea
+          units={1}
+          exclude={exclude}
+          onSendCommand={onCommandClick}
+          onCommandPreview={onCommandPreview}
+          resultDisplay={resultDisplay}
+          renderBody={renderBody}
+        />
+      </CardStack>
+    ) : null;
+
   /** The view chooser — the tab strip's views are the primary's filters. */
   const viewChooser = primary ? (
     <ViewBar data-testid="view-chooser">
@@ -588,40 +609,14 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
       ) : config.body === "chat" ? (
         <ChatBody
           terminal={terminalBits(false)}
-          chips={placeable.map((c) => {
-            const cmd = `client-card maximize ${quoteRef(c.key)}`;
-            return (
-              <StripChip
-                key={c.instanceId}
-                type="button"
-                onClick={() => onCommandClick(cmd)}
-                onMouseEnter={() => onCommandPreview(cmd)}
-                onMouseLeave={() => onCommandPreview(null)}
-              >
-                {titleOf(c)}
-              </StripChip>
-            );
-          })}
+          cards={cardColumn}
           onCommandClick={onCommandClick}
           onCommandPreview={onCommandPreview}
         />
       ) : config.body === "post" ? (
         <PostBody
           terminal={terminalBits(false)}
-          chips={placeable.map((c) => {
-            const cmd = `client-card maximize ${quoteRef(c.key)}`;
-            return (
-              <StripChip
-                key={c.instanceId}
-                type="button"
-                onClick={() => onCommandClick(cmd)}
-                onMouseEnter={() => onCommandPreview(cmd)}
-                onMouseLeave={() => onCommandPreview(null)}
-              >
-                {titleOf(c)}
-              </StripChip>
-            );
-          })}
+          cards={cardColumn}
           onCommandClick={onCommandClick}
           onCommandPreview={onCommandPreview}
         />
@@ -676,8 +671,17 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
 function ChannelsPanel(): React.ReactElement {
   const subjects = useSubjectRail();
   const place = useStore((s) => s.chatView.place);
+  const browsing = useStore((s) => s.chatView.browsing === true);
   const setView = useStore((s) => s.setChatView);
-  return <ChannelList subjects={subjects} place={place} onPlace={(p) => setView({ place: p })} />;
+  return (
+    <ChannelList
+      subjects={subjects}
+      place={place}
+      browsing={browsing}
+      onPlace={(p) => setView({ place: p, browsing: false })}
+      onBrowse={() => setView({ browsing: true })}
+    />
+  );
 }
 
 /** The post panel: the board list (forums W7). */
@@ -721,6 +725,93 @@ const PageTerminal = styled.div`
   display: flex;
   flex-direction: column;
 `;
+
+/** Chat's and Post's page (W11): the whole width the stage has, over the dock. */
+const PageWide = styled.div`
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+`;
+
+/**
+ * ⭐ The terminal dock (W11, owner: *"Slim dock under the page."*): the
+ * terminal at the full width under Chat's and Post's page, a few lines
+ * high, dragged taller by its top edge; the command line at its foot is
+ * always in view.
+ */
+const Dock = styled.div`
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid ${tokens.color.border};
+`;
+
+const DockHandle = styled.div`
+  flex: none;
+  height: 6px;
+  cursor: ns-resize;
+  background: ${tokens.color.surfaceMuted};
+  &:hover {
+    background: ${tokens.color.borderMuted};
+  }
+`;
+
+/** The card column (W11): at the right of Chat and Post only while a card is open. */
+const CardColumn = styled.aside`
+  flex: none;
+  display: flex;
+  min-height: 0;
+  overflow-y: auto;
+  border-left: 1px solid ${tokens.color.borderMuted};
+`;
+
+const CardStack = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${tokens.space.sm};
+  min-height: 0;
+`;
+
+/** The dock's starting height, its floor and its ceiling (a share of the window). */
+export const DOCK_DEFAULT_PX = 176;
+export const DOCK_MIN_PX = 120;
+const DOCK_MAX_SHARE = 0.8;
+
+/** Where a drag of the dock's top edge leaves its height: taller as it rises, held between floor and ceiling. */
+export function dockHeightAfter(start: number, fromY: number, toY: number, windowHeight: number): number {
+  return Math.round(Math.min(windowHeight * DOCK_MAX_SHARE, Math.max(DOCK_MIN_PX, start + (fromY - toY))));
+}
+
+function TerminalDock({ children }: { children: React.ReactNode }): React.ReactElement {
+  const height = useStore((s) => s.dockHeight) ?? DOCK_DEFAULT_PX;
+  const setHeight = useStore((s) => s.setDockHeight);
+  const drag = React.useRef<{ y: number; h: number } | null>(null);
+  return (
+    <Dock data-testid="terminal-column" data-dock="true" style={{ height }}>
+      <Tip tip={controlDoc("Resize", undefined, "Drag up to make the terminal taller, down to make it slimmer.")}>
+        <DockHandle
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label="resize the terminal"
+          data-testid="dock-handle"
+          onPointerDown={(e) => {
+            drag.current = { y: e.clientY, h: height };
+            (e.target as Element).setPointerCapture?.(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            if (drag.current === null) return;
+            setHeight(dockHeightAfter(drag.current.h, drag.current.y, e.clientY, window.innerHeight));
+          }}
+          onPointerUp={() => {
+            drag.current = null;
+          }}
+        />
+      </Tip>
+      {children}
+    </Dock>
+  );
+}
 
 const GovernPanelRegion = styled.div`
   flex: none;
@@ -773,24 +864,26 @@ function GovernBody({
  */
 function PostBody({
   terminal,
-  chips,
+  cards,
   onCommandClick,
   onCommandPreview,
 }: {
   terminal: React.ReactElement;
-  chips: React.ReactElement[];
+  cards: React.ReactElement | null;
   onCommandClick: (command: string) => void;
   onCommandPreview: (command: string | null) => void;
 }): React.ReactElement {
   const subjects = useSubjectRail();
   return (
-    <PageCenter data-testid="post-stage">
-      <PageRegion>
-        <PostPage subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />
-      </PageRegion>
-      <PageTerminal data-testid="terminal-column">{terminal}</PageTerminal>
-      {chips.length > 0 ? <StripChips data-testid="stage-chips">{chips}</StripChips> : null}
-    </PageCenter>
+    <>
+      <PageCenter data-testid="post-stage">
+        <PageWide>
+          <PostPage subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />
+        </PageWide>
+        <TerminalDock>{terminal}</TerminalDock>
+      </PageCenter>
+      {cards !== null ? <CardColumn data-testid="card-column">{cards}</CardColumn> : null}
+    </>
   );
 }
 
@@ -802,29 +895,30 @@ function PostBody({
  */
 function ChatBody({
   terminal,
-  chips,
+  cards,
   onCommandClick,
   onCommandPreview,
 }: {
   terminal: React.ReactElement;
-  chips: React.ReactElement[];
+  cards: React.ReactElement | null;
   onCommandClick: (command: string) => void;
   onCommandPreview: (command: string | null) => void;
 }): React.ReactElement {
   const subjects = useSubjectRail();
   const place = useStore((s) => s.chatView.place);
-  const members = useChannelMembers(place?.kind === "channel" ? place.path : null);
+  const browsing = useStore((s) => s.chatView.browsing === true);
+  const members = useChannelMembers(!browsing && place?.kind === "channel" ? place.path : null);
   // ⭐ A board, law, thread or post clicked in Chat opens in Post mode (owner, after the walk).
   const openRef = usePostModeOpener(onCommandClick);
   return (
     <RefOpenerContext.Provider value={openRef}>
       <PageCenter data-testid="chat-stage">
-        <PageRegion>
+        <PageWide>
           <ChatPage subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />
-        </PageRegion>
-        <PageTerminal data-testid="terminal-column">{terminal}</PageTerminal>
-        {chips.length > 0 ? <StripChips data-testid="stage-chips">{chips}</StripChips> : null}
+        </PageWide>
+        <TerminalDock>{terminal}</TerminalDock>
       </PageCenter>
+      {cards !== null ? <CardColumn data-testid="card-column">{cards}</CardColumn> : null}
       {members !== null ? (
         <GovernPanelRegion data-testid="members-panel">
           <MemberList members={members} />

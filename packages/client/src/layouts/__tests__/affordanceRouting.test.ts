@@ -100,8 +100,9 @@ describe('affordance routing', () => {
      * stale the moment a second layout adopted the feed — which is
      * exactly what Wave 7 did.
      */
-    // ⭐ client-surface W5/W6: the stage's card area and the phone's inline stack.
-    expect(inspected, 'the scan matched no card render sites').toBe(2);
+    // ⭐ client-surface W5/W6: the stage's card area and the phone's inline
+    // stack; forums W11: Chat's and Post's card column (one site, both modes).
+    expect(inspected, 'the scan matched no card render sites').toBe(3);
   });
 
   /*
