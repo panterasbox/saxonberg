@@ -950,6 +950,17 @@ chosen; `chronicle`; the bar's `look`; `talk to tolla`; `read board`; `calendar`
 - Fix after W7: W6's two kernel tests named `/world/lounge` and `/world/terminus` (`lint:test-content`); re-pointed
   to `/world/testbed`.
 
+#### W9a — done (2026-12-23) `6a03dd633d` · `fa0f4de559`
+
+- `testharness beat <npc> <behavior>` (`TestHarnessApi.fireBehavior`, `@TestOnly`) through `npc.fireBeat` — so a
+  candidate brain like `observes` fires only when it is wanted (on the day, on shift, lamp not standing).
+- `docs/subsystems/{culture,language}.md` new; char-gen, chronicle, trait, messaging, perception, perceiver, calendar,
+  governance, content-packs, document-store, identity, behavior, help, lint-family edited; the lore page (Time struck,
+  the hold tongue as texture); story-bible § Cultures. Employment, npc-dialogue and the cast wait for W8.
+- ⚠ **W8 owes:** `lint:reachability` is red (the tallow lamp is reached by nothing until Tolla's `observes` config
+  names it); `testharness.yaml` examples, `behavior.md` and `trait.md` still name Mara/Remy (census 3).
+- master 2bfc…..6ce74c1d1c: brings `docs/slates/platform/go-live-slate.md` only · drive/walk untouched · suite n/a.
+
 ## Drive record
 
 *(appended at build time)*
