@@ -1,0 +1,31 @@
+# The house rules of the Sump — the dive bar off the market square
+# (sanitation D143; drive step 22, the same act in two venues). The Sump's
+# restroom tolerates *soiled*: an unflushed bowl that is a trope where a
+# place expects better plays nothing here. The engine refuses nothing on a
+# norm; the commons beats only read it.
+#
+# ⚠ Shipped at the pack's root (`/world/terminus/law/`), not under the
+# market's own extent: a pack ships a `law` document only at
+# `<root>/law/<file>` (`shipped: { dir: law }`). Its `at` names the Sump,
+# which the market's parcel walks up to — the holder of both is the
+# Terminus municipality, so the rule reaches no further than its title.
+title: House Rules of the Sump
+instrument: prohibition
+status: draft
+version: v0
+enactment:
+  process: proprietary
+  body: the Terminus municipality
+  when: ""
+  deliberation:
+    - docs/subsystems/sanitation.md § the commons (house-rule norms)
+articles:
+  - id: "1"
+    title: The restroom
+    provisions:
+      - id: "1.1"
+        text: >-
+          Nobody here minds the state of the restroom.
+        enforcement: norm
+        norm: { upkeep: soiled, at: /world/terminus/city/market/dive-bar }
+        deliberation: [sanitation D143 — requirements pattern 2, the dive bar tolerates soiled]

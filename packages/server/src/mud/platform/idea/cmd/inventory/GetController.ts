@@ -46,6 +46,13 @@ interface GetPayload {
 export default class GetController extends CommandController<GetModel> {
   /** The body refused one candidate this dispatch; the rest are not asked. */
   private bodyRefused = false;
+  /**
+   * What the goods lie in refused one of them this dispatch, and said why
+   * (sanitation W9): it is said once — a second refused match is tried
+   * silently, and no *Nothing picked up.* follows (two scarves in the
+   * lost-and-found box are one *That isn't yours.*).
+   */
+  private containerRefused = false;
 
   async execute(
     model: GetModel,
@@ -239,7 +246,7 @@ export default class GetController extends CommandController<GetModel> {
         pickedNames.push(target.getPresentation());
       }
     }
-    if (pickedNames.length === 0) {
+    if (pickedNames.length === 0 && !this.containerRefused) {
       MessageApi.scene(context.commandGiver)
         .topic('sense.survey')
         .toSelf(Mml.compose`Nothing picked up.`)
@@ -439,7 +446,7 @@ export default class GetController extends CommandController<GetModel> {
       }
     }
 
-    if (!result.ok || result.payloads.length === 0) {
+    if ((!result.ok || result.payloads.length === 0) && !this.containerRefused) {
       MessageApi.scene(context.commandGiver)
         .topic('sense.survey')
         .toSelf(Mml.compose`Nothing picked up.`)
@@ -664,7 +671,14 @@ export default class GetController extends CommandController<GetModel> {
         ? ((err.facts as { said?: string } | undefined)?.said ?? '')
         : '';
       if (said === '') throw err;
-      this.refuse(context, new Refusal('refused-by-container', { said }));
+      // ⭐ A veto that names a reason CODE (a kebab-case word — the
+      // lost-and-found box's `not-yours`, sanitation W8) is worded by its
+      // row; a sentence (the till's) is said as it stands.
+      const code = /^[a-z][a-z0-9-]*$/.test(said);
+      // Said once: a second refused match tries on, silently.
+      if (this.containerRefused) return false;
+      this.containerRefused = true;
+      this.refuse(context, code ? new Refusal(said) : new Refusal('refused-by-container', { said }));
       return false;
     }
     const merged = operand.isDestroyed();

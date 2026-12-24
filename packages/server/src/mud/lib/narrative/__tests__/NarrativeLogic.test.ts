@@ -238,6 +238,26 @@ describe('the trope matcher (tropes D13–D19)', () => {
     expect(rows('chronicles').filter((c) => (c.tags as string[] | undefined)?.includes('trope:practice'))).toHaveLength(1);
   });
 
+  it('⭐ a telling is a sentence: its first letter is raised after the cast is substituted (finalize D164)', async () => {
+    // A party seen but not known reads as a lowercase handle (*a tall
+    // woman*), so a telling that opens on a role or a word in lower case
+    // must be raised as it is rendered — the first letter only.
+    trope('practice', {
+      cast: { worker: {} },
+      plot: [{ beat: 'attempt', roles: { worker: 'worker' }, where: { outcome: 'success' } }],
+      writes: [{ to: 'worker', trait: 'diligence', valence: 4 }],
+      telling: { text: '{{ worker }} kept at it, and {{ worker }} knew it.', keep: 'once' },
+    });
+    const wren = makeStuffAtPath(() => new Person(), ROW, P);
+    // The owner's own role reads its presentation; here a handle's form.
+    vi.spyOn(Person.prototype, 'getPresentation').mockReturnValue('a tall woman' as never);
+    await asAct('cmd-a', wren, () => wren.recordExercise(GATHER, { outcome: 'success' }));
+    await settle();
+    const told = rows('chronicles').filter((c) => (c.tags as string[] | undefined)?.includes('trope:practice'));
+    expect(told).toHaveLength(1);
+    expect(String(told[0]!.text)).toBe('A tall woman kept at it, and a tall woman knew it.');
+  });
+
   it('with no tropes installed, nothing characterizes anyone', async () => {
     const wren = makeStuffAtPath(() => new Person(), ROW, P);
     await asAct('cmd-x', wren, () => wren.recordExercise(GATHER, { outcome: 'failure', ending: 'abandoned' }));

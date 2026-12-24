@@ -49,6 +49,7 @@ import { PersistableApi } from '../../../api/persistable';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import { LandUses } from '../../../lib/parcel/LandUse';
 import { POWER_BANDS } from '../../../lib/parcel/PowerBand';
+import { Amenities, type AmenityRecord } from '../../../lib/parcel/Amenity';
 import type { ParcelOwner, TitleClaim } from '../../../lib/parcel/ParcelRecord';
 import type RecipeCatalogue from '../catalogue/RecipeCatalogue';
 import type ArchetypeCatalogue from '../catalogue/ArchetypeCatalogue';
@@ -548,6 +549,43 @@ function readRequires(m: Record<string, unknown>, file: string): PackRequires {
         );
       }
       entry.waterSource = t.waterSource;
+    }
+    if (t.wasteSink !== undefined) {
+      if (
+        typeof t.wasteSink !== 'string' ||
+        (t.wasteSink !== 'none' && !isAbsolutePath(t.wasteSink))
+      ) {
+        throw new Error(
+          `PackApi: manifest at ${file}: title '${t.extent}' has a malformed wasteSink ` +
+            `(expected 'none' or an absolute template path)`,
+        );
+      }
+      entry.wasteSink = t.wasteSink;
+    }
+    if (t.amenities !== undefined) {
+      try {
+        entry.amenities = new Amenities(t.amenities, 'premises').toJSON();
+      } catch (err) {
+        throw new Error(`PackApi: manifest at ${file}: title '${t.extent}' has malformed amenities: ${(err as Error).message}`);
+      }
+    }
+    if (t.amenitiesAt !== undefined) {
+      const at = t.amenitiesAt as Record<string, unknown> | null;
+      if (at === null || typeof at !== 'object' || Array.isArray(at)) {
+        throw new Error(`PackApi: manifest at ${file}: title '${t.extent}' has a malformed amenitiesAt (want a record of place paths)`);
+      }
+      const places: Record<string, AmenityRecord> = {};
+      for (const [place, raw] of Object.entries(at)) {
+        if (place !== t.extent && !place.startsWith(`${t.extent}/`)) {
+          throw new Error(`PackApi: manifest at ${file}: title '${t.extent}' amenitiesAt names '${place}', which is not under its extent`);
+        }
+        try {
+          places[place] = new Amenities(raw).toJSON();
+        } catch (err) {
+          throw new Error(`PackApi: manifest at ${file}: title '${t.extent}' amenitiesAt '${place}': ${(err as Error).message}`);
+        }
+      }
+      entry.amenitiesAt = places;
     }
     if (t.powerSource !== undefined) {
       if (typeof t.powerSource !== 'string' || !isAbsolutePath(t.powerSource)) {
@@ -3600,6 +3638,9 @@ async function applyRequiresFor(
     if (t.feeder !== undefined) claim.feeder = t.feeder;
     if (t.powerBand !== undefined) claim.powerBand = t.powerBand as TitleClaim['powerBand'];
     if (t.waterSource !== undefined) claim.waterSource = t.waterSource;
+    if (t.wasteSink !== undefined) claim.wasteSink = t.wasteSink;
+    if (t.amenities !== undefined) claim.amenities = t.amenities;
+    if (t.amenitiesAt !== undefined) claim.amenitiesAt = t.amenitiesAt;
     if (t.powerSource !== undefined) claim.powerSource = t.powerSource;
     if (t.powerOrder !== undefined) claim.powerOrder = [...t.powerOrder];
     if (t.demandResponse !== undefined) claim.demandResponse = t.demandResponse;

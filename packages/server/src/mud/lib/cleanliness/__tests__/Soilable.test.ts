@@ -24,11 +24,15 @@ import {
   makeStuff,
   makeStuffAtPath,
   stampTemplatePathForTest,
+  withRootContext,
 } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { rememberShippedDirt } from './soil-fixtures';
 import { MaterialApi } from '../../../api/material';
 import { setFlatParts } from '../../species/__tests__/flat-body';
+
+/** ⭐ Run `fn` as `who` — a write naming its doer is made by the doer (finalize audit). */
+const as = <T,>(who: unknown, fn: () => T): T => withRootContext(who, 'test', fn);
 
 const atGameSeconds = (g: number): void => {
   WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(g) * 1000);
@@ -161,8 +165,8 @@ describe('a deposit — kind, amount, site, band', () => {
     vi.spyOn(bleeder, 'bloodSystemOf').mockReturnValue('/sys/abo');
     stampTemplatePathForTest(bleeder, '/platform/agent/Avatar/_bleeder');
     const coat = makeStuff(() => new Garment());
-    coat.soil('/platform/dirt/blood', 0.5, bleeder);
-    coat.soil('/platform/dirt/mud', 0.5, bleeder);
+    as(bleeder, () => coat.soil('/platform/dirt/blood', 0.5, bleeder));
+    as(bleeder, () => coat.soil('/platform/dirt/mud', 0.5, bleeder));
     const stains = coat.stainsOf();
     expect(stains).toHaveLength(1);
     expect(stains[0]).toMatchObject({ kind: '/platform/dirt/blood', type: 'B', system: '/sys/abo', set: false });

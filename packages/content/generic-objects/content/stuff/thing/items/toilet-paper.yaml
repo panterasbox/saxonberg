@@ -1,0 +1,13 @@
+# A roll of toilet paper (sanitation D25) — a stack of sheets of soft
+# tissue, torn off a few at a time: a bowel movement spends four. It sits
+# in a paper holder (`put roll in holder`) and runs down with use; the bar's
+# par restocks it. Counted by the sheet, so a roll left nearly empty says so.
+extends: /platform/thing/sheet
+data:
+  shortDescription: sheet of toilet paper
+  keywords: [paper, roll, "toilet paper", "sheet of toilet paper", tissue, sheets]
+  longDescription: Thin, soft white tissue, perforated into squares and wound on a pasteboard core.
+  _materialPath: /stuff/idea/material/organic/toilet-paper
+  mass: 0.001
+  sized: false
+  quantity: 200

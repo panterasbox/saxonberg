@@ -1,0 +1,5 @@
+# Bare `relieve` beside a restroom door (sanitation D14, the `door` answer):
+# a way here leads to the restroom — go through it.
+facts: {}
+says: "The restroom's through that door."
+topic: act.deed

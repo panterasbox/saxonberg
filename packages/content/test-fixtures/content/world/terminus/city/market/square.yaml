@@ -78,6 +78,23 @@ data:
       destination: /world/terminus/city/market/place/under-the-awning
     west:
       destination: /world/terminus/city/market/bakery
+    # ⭐ (sanitation W5) Southeast to the café, whose restroom door mints its
+    # own restroom; southwest to the public convenience, the market's
+    # restroom for the shops round about. Both were free.
+    southeast:
+      destination: /world/terminus/city/market/cafe
+      media: [ground]
+      edgeMinutes: 1
+    southwest:
+      destination: /world/terminus/city/market/convenience
+      media: [ground]
+      edgeMinutes: 1
+    # ⭐ Northwest down to the Sump, a dive bar (sanitation drive step 22):
+    # the venue whose norm decides. `northwest` was free.
+    northwest:
+      destination: /world/terminus/city/market/dive-bar/bar
+      media: [ground]
+      edgeMinutes: 1
     # ⭐ North to the bathhouse (cleanliness D28): hot baths, washing taken
     # in, and a gym sharing the door. `north` was free.
     north:

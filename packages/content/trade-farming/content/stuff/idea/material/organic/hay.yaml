@@ -31,5 +31,8 @@ data:
   waterActivity: 0.55
   nutrients: [carb]
   nutrientAmounts:
-    carb: 7000
+    water: 150000
+    carb: 100000
+    protein: 90000
+    fat: 20000
   tags: [fodder, dried]

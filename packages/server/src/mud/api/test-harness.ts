@@ -201,7 +201,7 @@ export class TestHarnessApi {
   /**
    * Stage a state a drive cannot reach by playing: load the Stuff at
    * `path` (its live instance, else its singleton) and call one of its own
-   * authored mutators — `set*`, `add*`, `pond`, `invalidateCache` — with
+   * authored mutators — `set*`, `add*`, `pond`, `invalidateCache`, a house's `appoint`, a Durable's `wear` — with
    * `args`. Outside the eval sandbox, which (rightly) will not let a
    * parcel-bound eval reach a realm-level aquifer or the catchment.
    */

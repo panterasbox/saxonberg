@@ -484,6 +484,27 @@ function SelfSubject(argIndex = 0): SecurityPolicy {
 }
 
 /**
+ * ⭐ `ActorSubject(argIndex)` — the object at `args[argIndex]` is the one
+ * ACTING ({@link ExecutionContextApi.getActor}): a call may name as its
+ * subject only the person whose authority runs, whoever the code in between
+ * is (a controller completing their pour, a fixture taking their use). The
+ * relational half for a write that names WHO DID IT (sanitation, finalize
+ * audit — the dirt's `by`): nobody may be named the doer of somebody
+ * else's act. Compares by `stuffId`, as {@link SelfSubject} does.
+ */
+function ActorSubject(argIndex = 0): SecurityPolicy {
+  return {
+    name: `ActorSubject(${argIndex})`,
+    allows(_caller, _target, _method, args) {
+      const actor = ExecutionContextApi.getActor() as { stuffId?: string } | null;
+      if (actor === null || typeof actor !== 'object' || actor.stuffId === undefined) return false;
+      const subject = (args ?? [])[argIndex] as { stuffId?: string } | null | undefined;
+      return subject?.stuffId === actor.stuffId;
+    },
+  };
+}
+
+/**
  * `ApiOnly` — the Api tier: callers under `api/**` plus the Api's
  * hot-reloadable logic singletons under `obj/api/**`.
  *
@@ -745,6 +766,7 @@ export const SecurityPolicies = {
   FromMixin,
   FromController,
   SelfSubject,
+  ActorSubject,
   CommandGiverOf,
 } as const;
 

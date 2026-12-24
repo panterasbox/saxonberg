@@ -244,12 +244,28 @@ rules did not hold* 5). So every delegated brief includes, inline:
    failures the branch's. Ask the soak lane for master's run.
 7. **A wait loop brackets its `pgrep -f` pattern** (`pgrep -f '[t]ypescript/bin/tsc'`): an unbracketed pattern
    matches its own shell and the loop never ends — five such loops ran for days on one build.
-8. ⛔⛔ **A falling count is not the deliverable; the reason is** (gate-dodge audit, 2026-12-23: 19 of the 25 worst
+8. ⛔ **The verification budget, inline** — a full drive run is for the **record**, never for iterating: after a run,
+   fix **every** failure it showed as one batch, re-run **only the failing steps** (`vitest -t`), then one final full
+   run. Before any check of 10+ minutes, the agent writes what it will verify that is not verified yet — one fix is
+   the wrong check. It reports the wall time of every run, and why any step costs over 60 s.
+
+9. ⛔⛔ **A falling count is not the deliverable; the reason is** (gate-dodge audit, 2026-12-23: 19 of the 25 worst
    candidates on master met a gate's letter and defeated its reason). Before meeting any gate, read the gate's header
    for WHY, and name that reason in the commit. Ask P34–P36: whose state changes when the answer changes, what event
    keeps the read current, does each call cost in proportion to the answer or to the world. **Never** meet a gate by
    moving a loop behind a new name, by reshaping into an exemption (`@quiet`, `@nothing`, a boolean return,
    `@internal`), or by a ceiling rise without the owner.
+
+### ⛔⛔ The watchdog — every delegation gets a measured trigger (2026-12-22)
+
+An agent has no sense of time, so the orchestrating session **arms a timer with every handoff**: state the estimate,
+then start a background `sleep` at **1.5× the estimate** (`run_in_background`, so the harness wakes you when it
+exits). When it fires, or whenever a task notification's elapsed time passes the estimate, ask **"why is this taking
+so long?"** — read the actual runs (log timestamps, how many full re-runs, the slowest steps) and steer or re-plan.
+Never relay "still running" without having looked. *Evidence:* sanitation W10a ran its 49-step drive **11 times**
+at ~20 min each, one fix per run, for 5½ h against a 2 h estimate; every notification showed the time climbing and
+nobody asked until the owner did: *"you should be asking yourself 'why is this taking so long' but you have no sense
+of time so we need some kind of measured trigger."*
 
 ### ⭐ Fix, fix, fix — then verify (2026-11-30)
 

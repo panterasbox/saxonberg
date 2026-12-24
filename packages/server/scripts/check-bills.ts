@@ -123,6 +123,10 @@ export const UNMADE_PARTS: ReadonlyMap<string, string> = new Map([
   // the wheel, the hand) and FIRED by its material's heat transitions —
   // there is no recipe, by design (firing is one rule, M1). The trade that
   // mends it is the form row's discipline.
+  // (sanitation D137) The toilet's porcelain bowl is SHAPED and FIRED like a
+  // firebrick — no recipe, by design; it never wears (the valve is the wear
+  // part, D103), so the mend never needs it made.
+  ["/stuff/thing/toilet-bowl", "a porcelain bowl is shaped and fired — no recipe, by design; the valve is the wear part"],
   ["/stuff/thing/firebrick", "a firebrick is moulded by `shape` at the brick table and fired — no recipe, by design"],
   ["/trade/ceramics/thing/handle", "a handle is pulled by `shape` and joined green with slip — no recipe, by design"],
   ["/trade/chandlery/thing/wick", "the lantern's wick — no maker"],

@@ -1,0 +1,7 @@
+# `relieve in <vessel>` into one holding something else — or a cup already
+# used (sanitation D6).
+facts:
+  vessel: text
+  article: text?
+says: "The {{ vessel }} isn't empty."
+topic: act.deed

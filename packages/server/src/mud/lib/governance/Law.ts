@@ -1,7 +1,8 @@
 /**
  * Law — a `law` document read as PROVISIONS: the parameters it sets, the
- * awards it pays, the tropes it schedules, the counting methods it defines
- * and the weights it gives the clauses code binds to it (standing plan N1).
+ * awards it pays, the tropes it schedules, the counting methods it defines,
+ * the weights it gives the clauses code binds to it (standing plan N1) and
+ * the norms a holder's house rules state (sanitation D143).
  *
  * ⭐ THE LAW IS THE RECORD OF TRUTH for a legal number (`law.yaml`): the
  * settings row is its projection (`AppApi.projectLaw`), `config` refuses a
@@ -18,6 +19,8 @@
  * the law document's own name, unique across the laws root however deep it
  * sits, and an id is never reused.
  */
+
+import type { SoilBand } from '../cleanliness/Soilable';
 
 /** How often a scheduled trope pays its chooser (standing-mint Part 14). */
 export type TropePays = 'every' | 'once' | 'once-per-other';
@@ -351,6 +354,52 @@ export class CountingMethod {
   }
 }
 
+/**
+ * ⭐ A NORM — what a holder's house rule expects of the people who use a
+ * place it covers (sanitation D143; requirements pattern 2): the worst
+ * soil band a user may leave it in (`upkeep`), and whether the staff of a
+ * Business operating there wash (`staffWash`). Read from a provision's
+ * `norm:` block on a proprietary instrument whose `enforcement` is `norm`.
+ *
+ * ⭐⭐ Never a refusal: the commons beats read it (`soil`, `tidy`), so the
+ * same unflushed bowl is a trope in the lounge and nothing in the Sump.
+ * `at` is where it applies — the instrument's whole extent when the
+ * provision names no place.
+ */
+export class NormClause {
+  constructor(
+    private readonly _ref: ProvisionRef,
+    private readonly _upkeep: SoilBand | null,
+    private readonly _staffWash: boolean | null,
+    private readonly _at: string,
+  ) {}
+
+  /** `<leaf>/<id>` of the provision. */
+  getCitation(): string {
+    return this._ref.citation;
+  }
+
+  /** The provision's reference (law title, id, version, text). */
+  getRef(): ProvisionRef {
+    return this._ref;
+  }
+
+  /** The worst band a user may leave it in, or null when this clause says nothing of it. */
+  getUpkeep(): SoilBand | null {
+    return this._upkeep;
+  }
+
+  /** Whether staff wash, or null when this clause says nothing of it. */
+  getStaffWash(): boolean | null {
+    return this._staffWash;
+  }
+
+  /** The path it covers, and everything under it. */
+  getAt(): string {
+    return this._at;
+  }
+}
+
 /** A clause weight: the provision a code binding cites, and its weight. */
 export interface ClauseWeight {
   citation: string;
@@ -395,6 +444,7 @@ export class Law {
     private readonly _methods: readonly CountingMethod[],
     private readonly _weights: readonly ClauseWeight[],
     private readonly _articles: readonly LawLine[] = [],
+    private readonly _norms: readonly NormClause[] = [],
   ) {}
 
   /** The document's path — `/compact/law/standing-act`. */
@@ -445,6 +495,11 @@ export class Law {
   /** Every clause weight it gives. */
   getWeights(): readonly ClauseWeight[] {
     return this._weights;
+  }
+
+  /** Every norm a house rule states (sanitation D143), in force. */
+  getNorms(): readonly NormClause[] {
+    return this._norms;
   }
 
   /** The law as it reads: its articles and their provisions, in order (cms D21). */

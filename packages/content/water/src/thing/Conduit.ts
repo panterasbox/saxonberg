@@ -66,6 +66,8 @@ import { PumpSourceMixin, type PumpSource } from '@saxonberg/server/mud/lib/pump
 import type { SupplyServing, SupplyShares, WaterSupply } from '@saxonberg/server/mud/lib/supply/SupplyState';
 import { TrajectoryLog, Piecewise, type Breakpoint } from '@saxonberg/server/mud/lib/Trajectory';
 import { SingletonMixin } from '@saxonberg/server/mud/lib/stuff/Singleton';
+import { WasteSinkMixin, type WasteLoad } from '@saxonberg/server/mud/lib/supply/WasteSink';
+import { CarriedLoads } from '@saxonberg/server/mud/lib/cleanliness/CarriedLoads';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { AppSettingKeys } from '@saxonberg/server/mud/lib/config/AppSettings';
 import { ZoneApi } from '@saxonberg/server/mud/api/zone';
@@ -128,15 +130,36 @@ export interface ConduitReading {
 // ⭐ Singleton since the water-supply build: a premises cites a main by its
 // row path and a tap LOADS it on use (`StuffApi.singleton`); the room that
 // props it later adopts the same instance rather than minting a second.
-const ConduitBase = SwitchableMixin(
-  StagedMixin(
-    SingletonMixin(
-      PumpSourceMixin(
-        ContainerMixin(Thing),
+//
+// ⭐ A WasteSink since sanitation (D10): a DISPOSAL conduit is where a
+// premises' drain goes — a toilet cites it (`wasteSink:`) and hands it each
+// flush. A supply main serves no drain (`sinkState` says `unplumbed`).
+const ConduitBase = WasteSinkMixin(
+  SwitchableMixin(
+    StagedMixin(
+      SingletonMixin(
+        PumpSourceMixin(
+          ContainerMixin(Thing),
+        ),
       ),
     ),
   ),
 );
+
+/**
+ * ⭐ What a flush adds to a sewer's discharge (sanitation D10): load-units ×
+ * seconds per kilogram of the bowel's solids — a urine litre counts a tenth
+ * of one — released over {@link SEWER_TRANSIT_S} as a first-order decay, so
+ * a quarter-kilogram flush lifts the Wharfside outfall's 0.6/s by about a
+ * quarter at its peak and is gone within a few hours. Dimensionless, as the
+ * row's `dischargeLoadPerSecond` is; calibrated against it.
+ */
+const LOAD_S_PER_KG = 3600;
+const URINE_KG_EQUIVALENT_PER_L = 0.1;
+/** The sewer's mean transit, game-seconds: the e-folding of a flush's release. */
+const SEWER_TRANSIT_S = 3600;
+/** Below this a stock in transit is gone. */
+const STOCK_GONE_BELOW = 1e-3;
 
 export default class Conduit
   extends ConduitBase
@@ -393,8 +416,62 @@ export default class Conduit
     return this.reachRef;
   }
 
+  /**
+   * What it puts into its reach each second: the row's standing discharge,
+   * plus ⭐ what the drains it serves have flushed into it and is still in
+   * transit (sanitation D10) — the stock's first-order release, read now.
+   */
   public dischargeLoad(): { load: number; kind: ContaminantKind } {
-    return { load: this.dischargeLoadPerSecond, kind: this.dischargeKind };
+    const inTransit = this.receivedStockAt(WorldClockApi.getNow().rawValue());
+    return { load: this.dischargeLoadPerSecond + inTransit / SEWER_TRANSIT_S, kind: this.dischargeKind };
+  }
+
+  // ---------- ⭐ the WasteSink a premises cites (sanitation D10) ----------
+
+  /**
+   * ⚠ Runtime only (sanitation, the owner's *nothing persisted per use*): a
+   * flush in transit lives here until it has left the outfall, a few hours.
+   * A restart or an unload loses at most that much sewage in transit, and
+   * the row's standing discharge is untouched.
+   */
+  private _receivedStock = 0;
+  private _receivedStampS = 0;
+  private _receivedCarrying = new CarriedLoads();
+
+  /** The load-seconds still in transit at `nowS`. */
+  private receivedStockAt(nowS: number): number {
+    if (!(this._receivedStock > 0)) return 0;
+    const dt = Math.max(0, nowS - this._receivedStampS);
+    return this._receivedStock * Math.exp(-dt / SEWER_TRANSIT_S);
+  }
+
+  /** A sewer takes waste; a supply main, a cut line or a shut gate takes none. */
+  public override sinkState(): SupplyState | null {
+    if (this.direction !== 'disposal') return 'unplumbed';
+    return this.supplyStateNow();
+  }
+
+  /** ⭐ A flush arrives: its load joins what is in transit, its pathogens with it. */
+  public override async takeWaste(load: WasteLoad): Promise<void> {
+    if (this.sinkState() !== null) {
+      throw new Error(`Conduit '${this.getTemplatePath() ?? '?'}' takes no waste now (${this.sinkState()})`);
+    }
+    const nowS = WorldClockApi.getNow().rawValue();
+    const now = this.receivedStockAt(nowS);
+    const kg = load.solidsKg + load.urineL * URINE_KG_EQUIVALENT_PER_L;
+    this._receivedStock = now + kg * LOAD_S_PER_KG;
+    this._receivedStampS = nowS;
+    // ⭐ The organisms only — never whose they were (P31, finalize audit):
+    // the water in a sewer has no business knowing who flushed it.
+    const carrying = load.carrying.anonymous();
+    this._receivedCarrying = now < STOCK_GONE_BELOW ? carrying : this._receivedCarrying.merge(carrying);
+  }
+
+  /** The live pathogens in what it carries now, nobody's; empty once it has passed. */
+  public receivedCarrying(): CarriedLoads {
+    return this.receivedStockAt(WorldClockApi.getNow().rawValue()) < STOCK_GONE_BELOW
+      ? new CarriedLoads()
+      : this._receivedCarrying;
   }
 
   public getOwnerRef(): string {
@@ -521,7 +598,7 @@ export default class Conduit
    * rule. An empty extent serves nothing — *not everything*, which is
    * the direction that would be catastrophic.
    */
-  public serves(path: string): boolean {
+  public override serves(path: string): boolean {
     if (path === '') return false;
     return this.servedExtents().some(
       (e) => path === e || path.startsWith(e + '/'),

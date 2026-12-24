@@ -1,0 +1,14 @@
+# A water closet's flush valve, cut from leather (sanitation W9, D26). The
+# part of a toilet that wears: the plumber who fits water closets cuts their
+# valves, so a bill naming this part knows whose trade mends it — `repair
+# toilet` reads plumbing here.
+name: Flush Valve
+keywords: ["flush valve", valve]
+inputSlots:
+  - { slot: hide, category: leather, minGrade: poor, kind: item, count: 1 }
+toolCapabilities: [cutting]
+outputTemplate: /stuff/thing/flush-valve
+outputMaterial: ''
+outputApplication: tangible
+difficulty: standard
+discipline: plumbing

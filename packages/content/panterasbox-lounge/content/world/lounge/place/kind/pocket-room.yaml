@@ -1,0 +1,11 @@
+# A room of the lounge's pocket (sanitation W10b) — what every room the
+# lounge's warren holds shares: it stands in the pocket's air, never the
+# realm's weather (`/world/lounge/idea/biome`). The lounge room, Dave's
+# office and the restroom extend it; Dave's Bar extends the hospitality
+# trade's bar and cites the same air itself.
+#
+# ABSTRACT: a kind, never a place.
+abstract: true
+class: /platform/place/Hall
+data:
+  _biomePath: /world/lounge/idea/biome

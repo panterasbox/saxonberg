@@ -26,7 +26,8 @@ help: |
   `dry`, on a line in the sun or a rack by the fire.
 
   Bare `wash` — with no thing named — washes your own HANDS (or your
-  gloves, if you are wearing them). Clean hands treat a wound without
+  gloves, if you are wearing them), with soap when there is some in
+  reach. Clean hands treat a wound without
   infecting it, and handling a bleeding wound dirties them, so a careful
   medic washes between patients. Hands stay clean until something
   dirties them.
@@ -88,6 +89,10 @@ args:
     type: objects
     required: false
     prepositions: [with]
+    # ⭐ A bare `wash` uses soap in reach — in a dish by the basin, in your
+    # hand (sanitation ruling 22). Only a bare wash: the controller drops a
+    # defaulted cleanser when things are named.
+    default: "~reachable:[material.soap]"
     scope: ["~reachable"]
     requires: any
   # ⭐ WHAT WITH — the brush, DECLARED (`lint:controller-resolution`): a

@@ -53,7 +53,7 @@ function scheduleEntries(node: unknown, out: Array<Record<string, unknown>> = []
   return out;
 }
 
-/** Each pack's documents of one shipped dir: `<pack>/content/<dir>/*.yaml`. */
+/** Each pack's documents of one shipped dir, subfolders too (`<pack>/content/<dir>/…`). */
 function docsOf(dir: string): Array<{ file: string; path: string; root: string }> {
   const out: Array<{ file: string; path: string; root: string }> = [];
   for (const pack of readdirSync(CONTENT)) {
@@ -61,8 +61,9 @@ function docsOf(dir: string): Array<{ file: string; path: string; root: string }
     const d = join(CONTENT, pack, 'content', dir);
     if (!existsSync(manifest) || !existsSync(d)) continue;
     const root = String((YAML.parse(readFileSync(manifest, 'utf8')) as { root?: unknown }).root ?? '');
-    for (const f of readdirSync(d).filter((n) => n.endsWith('.yaml'))) {
-      out.push({ file: join(d, f), path: `${root}/${dir}/${f.replace(/\.yaml$/, '')}`, root });
+    for (const file of walkYamlFiles(d)) {
+      const rel = relative(d, file).split(/[\\/]/).join('/');
+      out.push({ file, path: `${root}/${dir}/${rel.replace(/\.yaml$/, '')}`, root });
     }
   }
   return out;

@@ -1,0 +1,17 @@
+# The Sump's restroom — one stall and a basin. It expects what the bar
+# does (the Sump's house rules, `law/sump-house-rules.yaml`), so leaving it
+# worse than you found it is, here, much of the point of the place.
+extends: /world/terminus/city/market/dive-bar/premises
+data:
+  coords: { x: 1, y: 0, z: 0 }
+  shortDescription: restroom
+  keywords: [restroom, lavatory, wc]
+  longDescription: |
+    A narrow brick room with one stall of scarred green boards and a cracked basin under a square of mirror gone brown at the edges. Somebody has written a poem on the wall in pencil, and somebody else has corrected its spelling.
+  exits:
+    west:
+      destination: /world/terminus/city/market/dive-bar/bar
+      kind: /stuff/idea/exits/restroom-out
+  props:
+    - /stuff/thing/fixture/stall
+    - /stuff/thing/fixture/water-fixture/basin

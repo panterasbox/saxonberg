@@ -427,11 +427,11 @@ describe("⭐ idea armed (idea-rows W8)", () => {
     );
   }, 120_000);
 
-  it("the idea fields move no other branch: agent 68, place 419, thing 846", () => {
+  it("the idea fields move no other branch: agent 68, place 419, thing 845", () => {
     const counts = pastedLines(inheritanceIndex());
     expect(counts.get("agent")).toBe(68);
     expect(counts.get("place")).toBe(419);
-    expect(counts.get("thing")).toBe(846); // front-page W5: −1, the produce bag a Vessel; first-hour W5: +4, the testbed's TPA terminals (test-only); alpha-places: −2 net; W10: −1, the electric-light rows retired; the !861 merge: −1 (measured)
+    expect(counts.get("thing")).toBe(845); // front-page W5: −1, the produce bag a Vessel; first-hour W5: +4, the testbed's TPA terminals (test-only); alpha-places: −2 net; W10: −1, the electric-light rows retired; the !861 merge: −1 (measured); sanitation W5: +1, the wall light's `on: true` (D71); sanitation W8: −2, a locker and a fitted holder say `fixedInPlace` once (D95)
     expect(counts.get("idea")).toBeLessThanOrEqual(PASTED_CEILINGS.idea!);
   }, 120_000);
 });

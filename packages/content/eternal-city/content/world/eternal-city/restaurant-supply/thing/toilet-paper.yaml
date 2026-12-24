@@ -1,0 +1,5 @@
+# A roll of toilet paper, as Restaurant Supply sells it to a bar (sanitation
+# D25) — the commons roll, with the shop's paper band round it.
+extends: /stuff/thing/items/toilet-paper
+data:
+  longDescription: "Thin, soft white tissue, perforated into squares and wound on a pasteboard core. A paper band round the roll reads: Restaurant Supply, Market Street."

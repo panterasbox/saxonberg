@@ -1,0 +1,18 @@
+# The Sump — a Business, staged so a drive can take a seat that KEEPS a
+# place (sanitation D21): the keeper's shift is judged at `clock off` on the
+# restroom it keeps, against what the restroom expects.
+extends: /world/terminus/idea/crown-outfit
+data:
+  name: "the Sump"
+  positions:
+    - key: keeper
+      hiring: on-the-spot
+      noun: barback
+      label: keeping the restroom
+      wageRate: 1
+      headcount: 1
+      keeps:
+        - /world/terminus/city/market/dive-bar/restroom
+  operatingLocations:
+    - /world/terminus/city/market/dive-bar/bar
+    - /world/terminus/city/market/dive-bar/restroom

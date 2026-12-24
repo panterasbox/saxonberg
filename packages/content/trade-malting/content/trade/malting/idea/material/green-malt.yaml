@@ -24,6 +24,9 @@ data:
   waterActivity: 0.94
   nutrients: [carb, sugar]
   nutrientAmounts:
-    carb: 12000
+    water: 430000
+    carb: 420000
+    protein: 70000
+    fat: 12000
     sugar: 60
   tags: [liquid, food, grain, green-malt]

@@ -1,0 +1,5 @@
+# `go stall` while somebody is in it (sanitation, the transcript): a stall
+# holds one. The stall names this row (`Stall.occupiedReason`).
+facts: {}
+says: "That stall is occupied."
+topic: act.deed

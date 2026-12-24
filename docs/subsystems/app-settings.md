@@ -305,6 +305,28 @@ alone). The test world's write skips both checks: `AppApi.stageSetting`,
 gated to the test harness, behind `testharness setting <key> <value>` — and
 a later projection writes the law's value back.
 
+### House rules are read too — the `norm:` clause (sanitation review R1, 2026-12-23)
+
+`LawCatalogue.parse` reads a sixth typed block beside `parameter`, `award`,
+`trope`, `counting` and `weight`: `norm: { upkeep?: <soil band>, staffWash?:
+<bool>, at?: <path> }` → `NormClause` (`lib/governance/Law.ts`). It is the
+first clause code reads outside the Compact's root: a **house rule**
+(house-rules-act — a `law` document at `<extent>/law/`, `enactment.process:
+proprietary`, binding everyone within the holder's extent, never a crime).
+Refused by citation: a `norm:` on a provision whose `enforcement` is not
+`norm` (*an expectation with no enforcement*), on an instrument that is not
+proprietary, an `at` past the document's own extent (1.2: *no house rule
+reaches past the holder's extent*), an unknown key, a band outside
+`SOIL_BANDS`, a non-boolean, or a clause that states neither dimension.
+`LawCatalogue.normAt(paths)` walks the covering parcel and its parents,
+longest `at` first, nearer parcel before farther; a tie raises one
+diagnostic and the first in path order stands. ⭐ A norm sets no key, pays
+nothing and schedules nothing (P29), and the Compact's index never holds it;
+a write to any `law` document is told to the catalogue at `DocumentLogic`'s
+funnel (`forget(paths)` — the Compact's index is re-read only for a path
+under `/compact/law/`). Readers: `Commons` (see
+[sanitation.md](./sanitation.md)).
+
 ## A legal parameter read at a place (paths W9, 2026-12)
 
 ⭐ **The nearest value on the way up wins; the root is the row above.** A law

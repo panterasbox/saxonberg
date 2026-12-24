@@ -162,7 +162,15 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 139 (master merge, images !903, 2026-12-19; test-only, auto-approved on both sides):
 // this branch's 138 plus images.dirty, the one drive master's 137 counted that this
 // branch did not have — measured.
-export const WIRE_CONTENT_CEILING = 139;
+// → 140 (sanitation W10, 2026-12-22; test-only): `sanitation.dirty` drives the
+// lounge's restroom, the Terminus café's drop-in, the public convenience, the
+// Sump and a newbie-wilds cottage — the restrooms the build shipped ARE its
+// subject (requirements § The drive, 49 steps), and the scaffold has none.
+// → 141 (sanitation W10c, 2026-12-22; test-only, the paths soak's precedent):
+// `sanitation.soak.dirty` runs the requirements' span steps over the lounge
+// restroom and Stew, the bar's par and Market Street's restaurant supply, and
+// the Wharfside outfall — the soak's subjects, none of which the scaffold has.
+export const WIRE_CONTENT_CEILING = 141;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

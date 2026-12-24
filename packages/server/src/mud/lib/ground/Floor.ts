@@ -274,9 +274,11 @@ export interface Floor {
    * kept by strewing and sweeping, everything on it and the old strewing;
    * on a scrubbed floor, the debris and whatever the strewing soaked up;
    * and the dust out of the air. Returns the kilograms taken up and the
-   * kinds by load, for the heap; the floor is that much cleaner.
+   * kinds by load, for the heap; the floor is that much cleaner. `by` —
+   * the sweeper (sanitation D17: what they take up that somebody else left
+   * is a `tidy`).
    */
-  sweepUp(): { kg: number; kinds: Record<string, number> };
+  sweepUp(by?: Stuff | null): { kg: number; kinds: Record<string, number> };
   /**
    * ⭐ The whole sweep (cleanliness D15): take it up, put the heap
    * (`getSweepsInto`) in the sweeper's hands, keep the room. `heap` is
@@ -520,7 +522,7 @@ export function FloorMixin<
     public async sweepInto(
       sweeper: Stuff,
     ): Promise<{ kg: number; kinds: Record<string, number>; heap: Stuff | null }> {
-      const { kg, kinds } = this.sweepUp();
+      const { kg, kinds } = this.sweepUp(sweeper);
       await PersistableApi.captureHostOf(this as unknown as Stuff).catch(() => {});
       if (!(kg > 0.01)) return { kg, kinds, heap: null };
       const heap = await StuffApi.clone<Stuff>(this.getSweepsInto()).catch(() => null);
@@ -534,7 +536,7 @@ export function FloorMixin<
       return { kg, kinds, heap };
     }
 
-    public sweepUp(): { kg: number; kinds: Record<string, number> } {
+    public sweepUp(by: Stuff | null = null): { kg: number; kinds: Record<string, number> } {
       this.reconcileStalls();
       const self = this as unknown as Stuff;
       const kinds: Record<string, number> = {};
@@ -544,7 +546,7 @@ export function FloorMixin<
         for (const kind of self.soilKinds('')) {
           const absorbed = this.strewn !== null && ABSORBED_KINDS.has(kind);
           if (!strewing && !DEBRIS_KINDS.has(kind) && !absorbed) continue;
-          const got = self.removeSoil(kind, 1, '');
+          const got = self.removeSoil(kind, 1, '', by);
           if (got > 0) {
             kinds[kind] = got;
             load += got;

@@ -51,6 +51,19 @@ import { MixinApi } from '../../../../../api/mixin';
 import Coin from '../../../../thing/Coin';
 import { installV1QuantityMarshallers } from '../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { installBankingHarness, teardownBankingHarness } from '../../../../../lib/banking/__tests__/banking-test-harness';
+import Location from '../../../../../lib/place/Location';
+import Furniture from '../../../../thing/Furniture';
+import { NarrativeLogic } from '../../../api/NarrativeLogic';
+import type { BeatOccurrence } from '../../../../../lib/narrative/Beat';
+import { DirtKinds } from '../../../../../lib/cleanliness/DirtKind';
+import { installDirtKinds } from '../../../../../lib/cleanliness/__tests__/soil-fixtures';
+import { ParcelApi } from '../../../../../api/parcel';
+import LawCatalogue from '../../../catalogue/LawCatalogue';
+import type { StoredDocument } from '../../../../../lib/document/StoredDocument';
+import type { ParcelRecord } from '../../../../../lib/parcel/ParcelRecord';
+
+/** ⭐ Run `fn` as `who` — a write naming its doer is made by the doer (finalize audit). */
+const as = <T,>(who: unknown, fn: () => T): T => withRootContext(who, 'test', fn);
 
 const SHOP = '/stuff/test/apply/place/shop';
 const YARD = '/stuff/test/apply/place/yard';
@@ -532,5 +545,154 @@ describe('⭐ Q2 — clock off with no account: the wage is paid in coin, and sa
     said = '';
     await clock('off');
     expect(said.trim()).toBe("You clock off at Tolley's yard.");
+  });
+});
+
+/**
+ * ⭐⭐ A seat that `keeps` a place is judged at `clock off` (sanitation D17,
+ * D21): its kept places against what each expects — one beat, `duty:
+ * shift`, the house in the other role. Nothing is written at clock on or
+ * during the shift; the tally is the holder's, in memory, and gone at a
+ * restart.
+ */
+describe('⭐ clock off — a seat that keeps a place is judged on it (sanitation D21)', () => {
+  const RESTROOM = '/stuff/test/apply/place/restroom';
+  let restroom: Location;
+  let floor: Furniture;
+  let beats: BeatOccurrence[];
+
+  beforeEach(async () => {
+    installDirtKinds([{ key: 'urine', adjective: 'urine-stained', form: 'film', answersTo: ['surfactant'], waterLifts: 0.8 }]);
+    restroom = makeStuffAtPath(() => new Location(), RESTROOM) as Location;
+    restroom.setShortDescription('restroom');
+    // ⭐ What it expects is the holder's house rule (sanitation D143).
+    houseRule('clean');
+    // A fixture of the place (fixed where it stands), so a keeper's clean counts.
+    floor = makeStuff(() => new Furniture());
+    floor.setFixedInPlace(true);
+    ContainmentApi.move(floor as never, restroom as never);
+    beats = [];
+    vi.spyOn(NarrativeLogic.prototype, 'occurred').mockImplementation(async (occ: readonly BeatOccurrence[]) => {
+      beats.push(...occ);
+    });
+    biz.positions = [seat({ keeps: [RESTROOM] })] as never;
+    await apply();
+  });
+
+  /** The house rules over the restroom — one provision, or none. */
+  function houseRule(upkeep: string | null): void {
+    const data = {
+      title: 'House Rules of the Yard',
+      instrument: 'prohibition',
+      status: 'draft',
+      version: 'v0',
+      enactment: { process: 'proprietary', body: 'the yard' },
+      articles: [
+        {
+          id: '1',
+          provisions:
+            upkeep === null ? [] : [{ id: '1.1', text: 'Keep it clean.', enforcement: 'norm', norm: { upkeep, at: RESTROOM } }],
+        },
+      ],
+    };
+    const rules = { getPath: () => '/stuff/test/apply/law/house-rules', getKind: () => 'law', getData: () => data } as unknown as StoredDocument;
+    vi.spyOn(DocumentApi, 'list').mockImplementation(async (prefix: string) =>
+      prefix === '/stuff/test/apply/law' ? [rules] : [],
+    );
+    vi.spyOn(ParcelApi, 'coveringParcelOfSync').mockImplementation((path: string) =>
+      path.startsWith('/stuff/test/apply/')
+        ? ({ getExtent: () => '/stuff/test/apply', getParentParcel: () => null } as unknown as ParcelRecord)
+        : null,
+    );
+    StuffApi.singletonSync('/platform/idea/catalogue/LawCatalogue', () => new LawCatalogue()).forget();
+  }
+
+  const bo = (): Person => makeStuffAtPath(() => new Person(), '/platform/agent/Avatar/bo');
+  const judged = (): unknown[] => beats.map((b) => [b.beat, b.roles, b.params]);
+
+  it('kept within its norm through the shift: `tidy`, the place named from the incident', async () => {
+    await clock('on');
+    await clock('off');
+    expect(judged()).toEqual([
+      ['tidy', { tidier: ALICE, for: BIZ }, { duty: 'shift', norm: 'clean', place: restroom.getPresentation() }],
+    ]);
+  });
+
+  it('let run past it: `soil`, with the band it reached', async () => {
+    await clock('on');
+    floor.soil(DirtKinds.URINE, 0.5);
+    await clock('off');
+    expect(judged()).toEqual([
+      ['soil', { soiler: ALICE, affected: BIZ }, { duty: 'shift', norm: 'clean', band: 'soiled', place: restroom.getPresentation() }],
+    ]);
+  });
+
+  it('found past it and cleaned by the keeper: kept', async () => {
+    floor.soil(DirtKinds.URINE, 0.5);
+    await clock('on');
+    as(alice, () => floor.removeSoil(DirtKinds.URINE, 1, '', alice as never));
+    await clock('off');
+    expect(beats.map((b) => b.beat)).toEqual(['tidy']);
+  });
+
+  it('found past it and cleaned by somebody else: let go, at the band it was seen at', async () => {
+    floor.soil(DirtKinds.URINE, 0.5);
+    await clock('on');
+    const cleaner = bo();
+    as(cleaner, () => floor.removeSoil(DirtKinds.URINE, 1, '', cleaner as never));
+    await clock('off');
+    expect(judged()).toEqual([
+      ['soil', { soiler: ALICE, affected: BIZ }, { duty: 'shift', norm: 'clean', band: 'soiled', place: restroom.getPresentation() }],
+    ]);
+  });
+
+  it('…and a restart mid-shift loses the tally: judged on what the place reads at clock off', async () => {
+    floor.soil(DirtKinds.URINE, 0.5);
+    // A seat with nothing kept at clock on opens no tally — the restart's state.
+    biz.positions = [seat()] as never;
+    await clock('on');
+    biz.positions = [seat({ keeps: [RESTROOM] })] as never;
+    const cleaner = bo();
+    as(cleaner, () => floor.removeSoil(DirtKinds.URINE, 1, '', cleaner as never));
+    await clock('off');
+    expect(beats.map((b) => b.beat)).toEqual(['tidy']);
+  });
+
+  it('⭐ the place a seat keeps is where it works: the keeper clocks on and off there (D111)', async () => {
+    ContainmentApi.move(alice as never, restroom as never);
+    const on = await clock('on', restroom as never);
+    expect(reasons(on)).toEqual([]);
+    expect(alice.isOnShift()).toBe(true);
+    const off = await clock('off', restroom as never);
+    expect(reasons(off)).toEqual([]);
+    expect(alice.isOnShift()).toBe(false);
+    // …and a seat that does not keep it is still employer-bounded there.
+    biz.positions = [seat()] as never;
+    const refused = await clock('on', restroom as never);
+    expect(reasons(refused)).toEqual(['not-on-premises']);
+  });
+
+  it('a place that expects nothing is not judged; a seat that keeps nothing raises nothing', async () => {
+    houseRule(null);
+    await clock('on');
+    await clock('off');
+    expect(beats).toEqual([]);
+    biz.positions = [seat()] as never;
+    await clock('on');
+    floor.soil(DirtKinds.URINE, 0.5);
+    await clock('off');
+    expect(beats).toEqual([]);
+  });
+
+  it('⭐ the keeper on shift in their own place is doing the job (`onShift`); off it, or not keeping it, they are not', async () => {
+    const leaver = bo();
+    as(leaver, () => floor.soil(DirtKinds.URINE, 0.5, leaver as never));
+    await clock('on');
+    expect(alice.keepsOnShift()).toEqual([RESTROOM]);
+    as(alice, () => floor.removeSoil(DirtKinds.URINE, 1, '', alice as never));
+    for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));
+    expect(beats.find((b) => b.beat === 'tidy')?.params.onShift).toBe(true);
+    await clock('off');
+    expect(alice.keepsOnShift()).toEqual([]);
   });
 });

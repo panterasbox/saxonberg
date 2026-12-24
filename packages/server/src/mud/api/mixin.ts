@@ -33,6 +33,7 @@ import type { ClimateControl } from '../lib/thermal/ClimateControl';
 import type { Powered } from '../lib/supply/Powered';
 import type { WaterPowered } from '../lib/supply/WaterPowered';
 import type { PowerSource } from '../lib/supply/PowerSource';
+import type { WasteSink } from '../lib/supply/WasteSink';
 import type { MeterKeeper } from '../lib/supply/MeterKeeper';
 import type { NameTaking } from '../lib/description/NameTaking';
 import type { Mobile } from '../lib/spatial/Mobile';
@@ -132,6 +133,7 @@ import type { Reserved } from '../lib/reserve/Reserved';
 import type { Producing } from '../lib/husbandry/Producing';
 import type { LoadBearing } from '../lib/encumbrance/LoadBearing';
 import type { Metabolic } from '../lib/metabolism/Metabolic';
+import type { Elimination } from '../lib/metabolism/Elimination';
 import type { Eating } from '../lib/metabolism/Eating';
 import type { Buoyant } from '../lib/encumbrance/Buoyant';
 import type { Exerting } from '../lib/exertion/Exerting';
@@ -200,6 +202,7 @@ import type { Degradation } from '../lib/material/Degradation';
 import type { Edibility } from '../lib/material/Edibility';
 import type { Personhood } from '../lib/species/Personhood';
 import type { Sentience } from '../lib/species/Sentience';
+import type { Waste } from '../lib/species/Waste';
 import type { Mind } from '../lib/species/Mind';
 import type { Senses } from '../lib/species/Senses';
 import type { Sleep } from '../lib/species/Sleep';
@@ -363,6 +366,8 @@ import type { CombatReactive } from '../lib/combat/CombatReactive';
 import type { PartyMember } from '../lib/party/PartyMember';
 import { ShadowApi } from './shadow';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 // Re-export Mixins constants for convenience
 export { Mixins } from '../lib/mixin';
@@ -1684,6 +1689,12 @@ export class MixinApi {
     return this.hasMixin(obj as Stuff, Mixins.Sleep);
   }
 
+  /** A kind whose bodies produce waste (sanitation N2). */
+  @CallSecurity(SecurityPolicies.Public)
+  public static hasWaste(obj: Stuff | null | undefined): obj is Species & Waste {
+    return this.hasMixin(obj as Stuff, Mixins.Waste);
+  }
+
   /** A kind that can be handled, asked and fed. */
   public static hasTractability(obj: Stuff | null | undefined): obj is Species & Tractability {
     return this.hasMixin(obj as Stuff, Mixins.Tractability);
@@ -1778,6 +1789,12 @@ export class MixinApi {
 
   public static isMetabolic(obj: Stuff): obj is Stuff & Metabolic {
     return this.hasMixin(obj, Mixins.Metabolic);
+  }
+
+  /** A body with a bladder and a bowel — it fills, and feels it (sanitation N1). */
+  @CallSecurity(SecurityPolicies.Public)
+  public static isElimination(obj: Stuff): obj is Stuff & Elimination {
+    return this.hasMixin(obj, Mixins.Elimination);
   }
 
   /** A weapon that stores its energy somewhere other than your arm. */
@@ -2851,6 +2868,12 @@ export class MixinApi {
   /** Makes watts for a grid to carry, at a posted rate (`PowerSourceMixin`). */
   public static isPowerSource(obj: Stuff): obj is Stuff & PowerSource {
     return this.hasMixin(obj, Mixins.PowerSource);
+  }
+
+  /** Where a premises' waste goes — a sewer, a reclaimer, a midden (`WasteSinkMixin`, a protocol). */
+  @CallSecurity(SecurityPolicies.Public)
+  public static isWasteSink(obj: Stuff): obj is Stuff & WasteSink {
+    return this.hasMixin(obj, Mixins.WasteSink);
   }
 
   /** Keeps premises' meters for one utility kind — `power` (`MeterKeeperMixin`, a protocol). */

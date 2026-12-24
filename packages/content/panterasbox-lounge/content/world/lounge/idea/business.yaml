@@ -156,6 +156,45 @@ data:
             # producer leg needs no capital at all, and this one needs
             # enough to front a load.
             reward: 3
+    # ⭐⭐ The cleaner (sanitation D27; requirements § the commons and its
+    # keepers): an hourly seat that keeps the lounge's restroom, paid from
+    # the bar's account like every seat here — the restroom's upkeep is the
+    # bar's work (its glasses, its stock). TWO places: Stew holds one by
+    # the roster below, and the other is the opening a player takes on the
+    # spot (`job apply`, `clock on`). Its duty stands down while a colleague
+    # is on shift, so a player on shift does the work and Stew resumes when
+    # they clock off. `keeps` is what the shift is judged by (the commons
+    # tropes, D21). Nobody keeping it, it visibly runs down.
+    - key: cleaner
+      noun: cleaner
+      label: cleaner
+      wageRate: 1
+      hiring: on-the-spot
+      headcount: 2
+      keeps: [/world/lounge/place/restroom]
+      duties:
+        - brain: /lib/behavior/tidies
+          trigger: candidate
+          config:
+            house: /world/lounge/idea/business
+            seat: cleaner
+            # The round: down from the bar through the lounge to the
+            # restroom and back — the ways the lounge's warren wires.
+            round: [south, down, up, north]
+            # Ten game minutes in a place with nothing to do, then on.
+            dwell: 600
+            bar: /world/lounge/place/bar
+            store: /trade/hospitality/thing/back-bar
+            lostAndFound: /world/lounge/thing/lost-and-found
+            supplies:
+              # A roll is 200 sheets (the toilet-paper row).
+              - { holder: /stuff/thing/fixture/paper-holder, category: toilet-paper, take: 200, line: "restocks the paper." }
+              - { holder: /world/lounge/thing/soap-dish, category: soap, take: 1 }
+            lines:
+              mop: "mops the restroom floor."
+              glasses: "collects the empty glasses."
+              carry: "carries {{ thing }} to the lost-and-found box."
+              broken: "notes the toilet is broken and tells Dave."
 
   # The roster — the single source of truth for who tends and when. The
   # schedules are lifted verbatim from what each NPC's `shifts` brain read
@@ -220,6 +259,14 @@ data:
         - { days: [1, 3], hours: [10, 22] }
         - { days: [1, 3, 5, 6], hours: [0, 1] }
         - { days: [6], hours: [14, 20] }
+    # ⭐ Stew keeps the restroom round the clock (daves-bar-slate § Steward
+    # 6: *24/7 less charging* — the charge is a later build's). The second
+    # cleaner place is open.
+    - positionKey: cleaner
+      assignee: /world/lounge/agent/stew
+      station: /world/lounge/place/bar
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [0, 24] }
   # ⭐ When the door is open (one-clock W6; owner, 2026-12-12: "Dave's is
   # 24/7"). Every day, all day — so the phone's clock app reads "Dave's Bar
   # is open around the clock." Hours are the game day's calendar hours, in
@@ -241,10 +288,11 @@ data:
   # Sized from the bar's own books, below: ONE FULL RESTOCK'S CARRIAGE from
   # an empty rail plus a day's wages.
   #  - the carriage: Mara's `restocks` beat posts one bounty per short par
-  #    line — 46 lines at the duty's `reward: 3` = 138;
+  #    line — 48 lines at the duty's `reward: 3` = 144 (46 until the
+  #    restroom's paper and soap, sanitation W8);
   #  - the margin: a weekday's bartender wages, 26 rostered hours × 1 =
   #    26 (Dave and the head-bartender seat draw none).
-  # 138 + 26 = 164, rounded up → 170 (the standing build's zorkmid
+  # 144 + 26 = 170 (it was 138 + 26 = 164, rounded up; the standing build's zorkmid
   # rebalance re-derived it; it was 1700 at 30 a line and 4 an hour).
   # ⚠ Each bounty also reimburses the goods at Market Street's posted
   # prices (owner, 2026-12-17) — about 1,150 escrowed for a full restock
@@ -252,6 +300,8 @@ data:
   # only what the till funds, and the rail fills as the bar sells. The
   # owner kept 170. When it runs out, and the law behind it, are a later
   # MR's (money-integrity-slate).
+  # ⚠ Stew's cleaner seat (sanitation W9) draws 24 a day more, round the
+  # clock; the advance was not re-sized — the owner's number stands.
   openingAdvance: 170
   # ⭐⭐ The orders this house OPENS with (front-page D31; owner, 2026-12-23
   # G1: "its all just staged content"): posted once, as the house, right
@@ -359,3 +409,8 @@ data:
     - { category: flute, unit: count, level: 4, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /world/eternal-city/restaurant-supply/thing/serving-vessel/flute }
     - { category: mug, unit: count, level: 4, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /world/eternal-city/restaurant-supply/thing/serving-vessel/mug }
     - { category: copper-mug, unit: count, level: 4, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /world/eternal-city/restaurant-supply/thing/serving-vessel/copper-mug }
+    # ⭐ The restroom's supplies (sanitation D25): paper counted by the sheet
+    # (three rolls), soap by the bar. Bought on Market Street like the glass,
+    # and the runner brings them back; `put` restocks a holder or a dish.
+    - { category: toilet-paper, unit: count, level: 600, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /world/eternal-city/restaurant-supply/thing/toilet-paper }
+    - { category: soap, unit: count, level: 4, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /trade/chandlery/thing/soap-bar }

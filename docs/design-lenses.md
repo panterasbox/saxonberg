@@ -483,6 +483,15 @@ as a member of the community?*
 *And (2026-11-29): what moral reading could it carry, and does that reading live outside the kernel? Who is acting — a
 person, or something standing in for one?*
 
+⭐⭐ **The moral reading is carried by TROPES** (the owner, 2026-12-21 — not an eighth lens; this one's mechanism). The
+kernel is descriptive up to the beat; a **trope** is the first prescriptive unit
+([tropes-slate](./slates/engine/tropes-slate.md) § 1a): **plot beats + a cast + a venue**, a mini narrative with moral
+consequence. So every design answers: *which tropes does this play?* — for each, the cast, the venue, the beats (shipped,
+or a versioned addition), **what the venue expects** (its window of acceptable — moral weight lands on the avoidable
+part, measured against the venue's own norms, never on machinery: tropes-slate N1), and what it writes (trait, regard,
+renown). Or, plainly, *none — morally neutral by design* (a harness, pure machinery). The sanitation build's restroom
+tropes are the worked example.
+
 Lens 1 is about **knowledge**. Lens 4 is about **values**. True, but it
 generates nothing on its own, so state the line as **decidability**:
 
@@ -891,7 +900,7 @@ and the fuller machinery recorded for later (*light on process now*; the long-te
 2. Expression — <what a player can make theirs; which chain it came from>
 3a. Immersion — <does the fiction betray itself anywhere>
 3b. Participation — <what role this opens; can the polity refuse us>
-4. Values — <the undecidable choice forced; who confers standing>
+4. Values — <the undecidable choice forced; who confers standing; the TROPES it plays (cast · venue · beats · the venue's norm · writes), or none>
 5. Continuity — <does it answer the same commands in another epoch>
 6. Economy — <what it produces and consumes; who pays; was the demand there>
 7. Governance — <when it judges a person: the criterion, the appeal, the tier>

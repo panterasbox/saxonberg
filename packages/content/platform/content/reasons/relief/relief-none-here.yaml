@@ -1,0 +1,11 @@
+# `relieve` with no toilet in reach and no restroom here (sanitation D6,
+# surface decision 3): it says so, names the nearest when the place knows
+# one, and says how to go anyway — going on the floor is a choice you name.
+# ⭐ The nearest is the first `elsewhere` above the place (D14): that
+# answer's own sentence (*The nearest is the public convenience on the
+# market square.*), so a district's words serve its unanswered places and
+# its `none` places alike (sanitation D67).
+facts:
+  nearest: text?
+says: "There's no restroom here.{% if nearest %} {{ nearest }}{% endif %}\n`relieve in &lt;vessel&gt;` or `relieve here` goes anyway."
+topic: act.deed

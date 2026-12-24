@@ -259,6 +259,12 @@ wattsPerKg`. The exemplar is trade-smithing's `barbell` (20–160 kg,
 15 W/kg, 30 s; a two-bar anvil recipe), on the Hearthworks smithy's
 own slate at 14.
 
+## The urge — the third ladder (sanitation, 2026-12)
+
+`BodyState.relief?` is a third ladder beside breath and fuel: `could · need · now`, each said once as it is reached
+(*You could use a restroom.* / *You really need to go.* / *You need to go now.*); the BODY shelf row carries the word
+*restroom*. The urge is `EliminationMixin.urgeBand()`'s; see [sanitation.md](./sanitation.md).
+
 ## Files
 
 - `lib/exertion/Exerting.ts` — the mixin; `__tests__/Exerting.test.ts`,

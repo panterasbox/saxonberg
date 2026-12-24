@@ -351,8 +351,9 @@ export abstract class FloorplanWarren extends FloorplanBase {
     for (const [authored, way] of Object.entries(spec.exits)) {
       const direction = mirrored(authored, this.mirrorAxis);
       if (from.getExit(direction)) continue;
-      const inside =
-        way.destination === plan.extent || way.destination.startsWith(`${plan.extent}/`);
+      // A way with no destination (a drop-in door) leads out of the plan.
+      const dest = way.destination;
+      const inside = dest !== undefined && (dest === plan.extent || dest.startsWith(`${plan.extent}/`));
       if (!inside) {
         await from.applyExits({ [direction]: way });
         continue;
@@ -418,9 +419,10 @@ export abstract class FloorplanWarren extends FloorplanBase {
       if (identity === undefined) continue;
       const exits: Record<string, Record<string, unknown>> = {};
       for (const [authored, way] of Object.entries(spec.exits)) {
-        const inside =
-          way.destination === plan.extent || way.destination.startsWith(`${plan.extent}/`);
-        const destination = inside ? handleOf.get(way.destination) : way.destination;
+        const to = way.destination;
+        if (to === undefined) continue;
+        const inside = to === plan.extent || to.startsWith(`${plan.extent}/`);
+        const destination = inside ? handleOf.get(to) : to;
         if (destination === undefined) continue;
         exits[mirrored(authored, this.mirrorAxis)] = { ...way, destination };
       }

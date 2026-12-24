@@ -1,0 +1,14 @@
+# Toilet paper (sanitation D25) — paper, thin and soft, made to be torn off
+# a roll a few sheets at a time and used once. A bowel movement spends a few
+# sheets from a roll in reach; with none, the hands take far more.
+#
+# ⭐ It is paper in every way that matters to fire and water (the parent);
+# what it adds is the identity tag `toilet-paper` the body looks for, so a
+# printed sheet or a ream is never spent this way.
+extends: /stuff/idea/material/organic/paper
+data:
+  name: toilet paper
+  keywords: [paper, "toilet paper", tissue]
+  appearance: thin, soft white tissue
+  density: 300
+  tags: ["organic", "plant", "cellulose", "paper", "once-living", "toilet-paper"]

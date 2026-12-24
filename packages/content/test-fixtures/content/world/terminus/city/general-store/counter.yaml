@@ -326,6 +326,11 @@ data:
     - { itemTemplatePath: /stuff/thing/furnishing/rug, par: 2 }
     - { itemTemplatePath: /stuff/thing/fixture/fitting/clothes-line, par: 2 }
     - { itemTemplatePath: /stuff/thing/vessel/colander, par: 2 }
+    # ⭐ What a body goes in when there is no toilet (sanitation): a chamber
+    # pot to keep under the bed, a tin cup — and prunes, the drive's fiber.
+    - { itemTemplatePath: /stuff/thing/vessel/chamber-pot, par: 2 }
+    - { itemTemplatePath: /stuff/thing/vessel/cup, par: 4 }
+    - { itemTemplatePath: /stuff/thing/items/prunes, par: 6 }
     - { itemTemplatePath: /stuff/thing/vessel/thermos, par: 2 }
     - { itemTemplatePath: /trade/farming/thing/crate/basket, par: 4 }
     - { itemTemplatePath: /trade/haulage/thing/supply-crate, par: 4 }
@@ -632,6 +637,9 @@ data:
     /stuff/thing/vessel/trough: 4
     /stuff/thing/vessel/compost-sack: 1
     /stuff/thing/vessel/colander: 2
+    /stuff/thing/vessel/chamber-pot: 3
+    /stuff/thing/vessel/cup: 1
+    /stuff/thing/items/prunes: 1
     /stuff/thing/vessel/thermos: 5
     /trade/farming/thing/crate/basket: 2
     /trade/haulage/thing/supply-crate: 3

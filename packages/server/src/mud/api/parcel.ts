@@ -26,8 +26,11 @@ import {
 import { LandUses } from "../lib/parcel/LandUse";
 import type { LandUse, CultivationScale } from "../lib/parcel/LandUse";
 import type { PowerBand } from "../lib/parcel/PowerBand";
+import type { Amenity, AmenityCitation } from "../lib/parcel/Amenity";
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 const LOGIC_PATH = "/platform/idea/api/parcel";
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -181,6 +184,33 @@ export class ParcelApi {
    */
   public static waterOf(path: string): { source: string; parcel: ParcelRecord | null } {
     return logic().waterOf(path);
+  }
+
+  /**
+   * ⭐⭐ **The drain read** (sanitation D9): where the premises at `path`
+   * sends its waste — a sink's template path (a sewer, a reclaimer, a
+   * midden), `'none'` (declared to drain nowhere), or `''` (nothing up the
+   * chain says). {@link waterOf} reversed; a toilet resolves it at the flush
+   * and loads the sink on use.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static wasteOf(path: string): { sink: string; parcel: ParcelRecord | null } {
+    return logic().wasteOf(path);
+  }
+
+  /**
+   * ⭐⭐ **The amenity read** (sanitation D14; review R1d): where a body's
+   * `need` is met at `place` on the premises at `premises` — the way's name
+   * the place's entry gives (`via`, or `null`), and what stands without it:
+   * the place's own `none` or elsewhere, else the premises', else each
+   * parent parcel's above; a `none` names the first elsewhere above it as
+   * its nearest; nothing anywhere is `unanswered`. {@link wasteOf}'s twin:
+   * paths in, never a world object — the reader that holds the place
+   * resolves the way.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static amenityOf(premises: string, need: Amenity, place?: string): AmenityCitation {
+    return logic().amenityOf(premises, need, place);
   }
 
   /** Every parcel row citing water source `sourcePath` — the twin of {@link parcelsOnFeeder}. */

@@ -486,6 +486,28 @@ describe("Consignment — sell loop over real ownership", () => {
     expect(shelf.activeListingCount("/platform/agent/Avatar/alice")).toBe(0);
   });
 
+  it("⭐ a consigned good taken off the shelf by a stranger is THEFT, not a refusal (soft limits; sanitation W9): it moves, its title stays the consignor's, and the listing still stands", async () => {
+    const loc = makeStuff(() => new Place());
+    const shelf = makeStuffAtPath(() => new ConsignmentShelf(), SHELF);
+    ContainmentApi.move(shelf as never, loc as never);
+    const alice = await fundedAvatar("/platform/agent/Avatar/alice", 0);
+    const bob = await fundedAvatar("/platform/agent/Avatar/bob", 0);
+    ContainmentApi.move(alice as never, loc as never);
+    ContainmentApi.move(bob as never, loc as never);
+    const torch = ownedTorch(alice);
+    await asOwner(alice, () => torch.stampChattel(alice));
+    await asOwner(alice, () =>
+      ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new ShelfConsignController()).execute({ thing: { stuff: torch as never, raw: "torch" }, ask: "8" , shelf: { stuff: shelf as never, raw: "shelf" } }, ctx$)))(ctx(alice, loc, shelf, "consign")),
+    );
+    expect(torch.getContainer()).toBe(shelf);
+    // The shelf asks nothing of a taking — no veto, as before the locker's: it moves.
+    await asOwner(bob, async () => ContainmentApi.move(torch as never, bob as never));
+    expect(torch.getContainer()).toBe(bob);
+    // Custody moved; title did not — what a recorded theft is.
+    expect(await torch.chattelOwner()).toEqual({ kind: "player", templatePath: "/platform/agent/Avatar/alice" });
+    expect(shelf.activeListingCount("/platform/agent/Avatar/alice")).toBe(1);
+  });
+
   /*
    * ⭐⭐ A STACK GOES UP A LOT AT A TIME.
    *

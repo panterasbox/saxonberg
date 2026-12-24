@@ -50,6 +50,7 @@ import { DialogueEffectRegistry } from './DialogueEffects';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import { VENUE_LIST_EFFECT, CALL_OUT_EFFECT } from '../employment/VenueEffects';
+import { Commons } from '../cleanliness/Commons';
 import type { BusinessStuff } from '../../api/employment';
 
 // ⭐⭐ `CostumedMixin` — `costume:`, the third designation beside `props:`
@@ -83,9 +84,16 @@ interface HeldSeat {
 }
 
 /** What a body can be uncomfortable with — the code says what the body FEELS ("needs" is taken). */
-export type Discomfort = 'cold' | 'thirst' | 'hunger' | 'sleep';
+export type Discomfort = 'cold' | 'thirst' | 'hunger' | 'relief' | 'sleep';
 /** In this order, so an equal band keeps the earlier (organism-sleep D14: sleep last). */
-const DISCOMFORTS: readonly Discomfort[] = ['cold', 'thirst', 'hunger', 'sleep'];
+const DISCOMFORTS: readonly Discomfort[] = ['cold', 'thirst', 'hunger', 'relief', 'sleep'];
+
+/**
+ * ⭐ What the post sees of a hand gone to the restroom (sanitation D28): it
+ * steps away, and comes back — never where it went.
+ */
+const STEPS_AWAY = { out: '{{ mover }} steps away.' } as const;
+const COMES_BACK = { in: '{{ mover }} comes back.' } as const;
 
 /** The game seconds in a calendar day (the rough sleeper's once-a-day). */
 const DAY_S = 86_400;
@@ -209,8 +217,8 @@ export class NPC extends NPCBase {
 
   /**
    * ⭐ **A fresh body for a role** (D17, the Extra rung's body half): its
-   * reserves full, its core at its setpoint, the conditions neglect gives
-   * a body cleared. The role continues; the body that held it last shift
+   * reserves full, its core at its setpoint, its bladder and bowel empty,
+   * the conditions neglect gives a body cleared. The role continues; the body that held it last shift
    * does not.
    */
   public refreshBody(): void {
@@ -225,6 +233,8 @@ export class NPC extends NPCBase {
     if (MixinApi.isThermalRegulation(self) && MixinApi.isVitals(self)) {
       self.setVitalSign('coreTemperature', self.getSetpoint());
     }
+    // ⭐ …and empty (sanitation N1): a fresh body has been, off stage.
+    if (MixinApi.isElimination(self)) self.emptyUnseen();
     if (MixinApi.isVitals(self)) {
       for (const c of [...self.getConditions()]) {
         if (c.kind !== 'affliction') continue;
@@ -451,6 +461,7 @@ export class NPC extends NPCBase {
   public discomfort(kind: Discomfort): Urgency {
     const self = this as unknown as Stuff;
     if (kind === 'sleep') return this.sleepDiscomfort();
+    if (kind === 'relief') return this.reliefDiscomfort();
     if (kind === 'cold') {
       if (!MixinApi.isThermalRegulation(self) || !MixinApi.isVitals(self)) return new Urgency('idle');
       const core = self.getVitalSign('coreTemperature').rawValue();
@@ -498,6 +509,24 @@ export class NPC extends NPCBase {
     }
   }
 
+  /**
+   * ⭐ **Needing to go, as an urgency** (sanitation D28): *need to go* is
+   * wanted, *need to go now* pressing. Idle for a body that makes no waste
+   * (a construct — Stew — a shade) or holds nothing yet.
+   */
+  private reliefDiscomfort(): Urgency {
+    const self = this as unknown as Stuff;
+    if (!MixinApi.isElimination(self) || !self.producesWaste()) return new Urgency('idle');
+    switch (self.urgeBand()) {
+      case 'now':
+        return new Urgency('pressing');
+      case 'need':
+        return new Urgency('wanted');
+      default:
+        return new Urgency('idle');
+    }
+  }
+
   /** The discomfort that presses most, or null when the body is fine (D12). */
   public worstDiscomfort(): { kind: Discomfort; urgency: Urgency } | null {
     let worst: { kind: Discomfort; urgency: Urgency } | null = null;
@@ -523,6 +552,7 @@ export class NPC extends NPCBase {
     const self = this as unknown as Stuff;
     if (!MixinApi.isMobile(self) || !MixinApi.isContainable(self) || !MixinApi.isCommandGiver(self)) return false;
     if (kind === 'sleep') return this.seeToSleep();
+    if (kind === 'relief') return this.seeToRelief();
     // Up out of the bed first, then on to the answer in the same act, as a
     // player stands and goes (found by the regression drives — a smith
     // woken cold on her forge floor lay there shivering; a separate beat
@@ -546,8 +576,85 @@ export class NPC extends NPCBase {
     return true;
   }
 
+  /**
+   * ⭐⭐ **To the restroom** (sanitation D28), by the verbs a player uses, as
+   * the body's own answer says: at a toilet, `relieve`; in a restroom
+   * outside its stalls, `go <stall>`, `relieve`, `go out`; beside a restroom
+   * door, through it; elsewhere, to the place the answer points at (an
+   * errand the post sees as *steps away*). Then it washes where its post
+   * says staff wash (a house rule's `norm: { staffWash: true }`). ⭐ One act
+   * a beat (finalize audit): the errand advances across beats like `tidies`'
+   * round — into the stall, `relieve`, then `go out` and the wash as the way
+   * back ({@link returnFromFending}), so `relieve` is never cut short by a
+   * `go out` typed behind it. Nowhere to go, the need stands — it does not
+   * go on the floor by choice; the limit decides that.
+   */
+  private async seeToRelief(): Promise<boolean> {
+    const self = this as unknown as Stuff;
+    if (!MixinApi.isElimination(self) || !MixinApi.isCommandGiver(self)) return false;
+    await this.riseFromBed();
+    const plan = await self.excretionPlanFor({ where: null });
+    if (plan.ok) {
+      await self.forceCommand('relieve');
+      // The rest of the errand is the way back, a beat at a time.
+      this._reliefRound = this._reliefRound === 'stall' ? 'out' : 'wash';
+      return true;
+    }
+    const facts = plan.facts as Readonly<Record<string, string>>;
+    switch (plan.reason) {
+      case 'relief-use-stall': {
+        const stall = facts['stall'] ? CommandLineApi.word(facts['stall']) : null;
+        if (!stall) return false;
+        await self.forceCommand(`go ${stall}`);
+        this._reliefRound = 'stall';
+        return true;
+      }
+      case 'relief-through-door': {
+        const way = facts['way'];
+        if (!way || !MixinApi.isContainable(self)) return false;
+        const here = self.getContainer();
+        if (here && !this._fendingFrom) this._fendingFrom = here.getTemplatePath() ?? null;
+        await self.forceCommand(`go ${CommandLineApi.word(way)}`);
+        this._fendingForRelief = true;
+        return true;
+      }
+      case 'relief-elsewhere': {
+        const at = facts['at'];
+        if (!at) return false;
+        const place = await StuffApi.singleton<Stuff>(at).catch((err: unknown) => {
+          // Skipped, and said: an answer pointing at a place that will not stand.
+          console.warn(`NPC: the restroom '${at}' an answer points at did not stand:`, err);
+          return null;
+        });
+        if (!place || !this.goToAnswer(place, STEPS_AWAY)) return false;
+        this._fendingForRelief = true;
+        return true;
+      }
+      default:
+        return false;
+    }
+  }
+
+  /** Wash, when the post it went from says its staff wash (the bar's house rule); true when it did. */
+  private async washUpForPost(): Promise<boolean> {
+    const self = this as unknown as Stuff;
+    if (!MixinApi.isCommandGiver(self)) return false;
+    const from = this._fendingFrom ? StuffApi.findByTemplatePath(this._fendingFrom) : null;
+    const post = from ?? (MixinApi.isContainable(self) ? self.getEnclosingPlace() : null);
+    // ⚠ Imported on use: the place sits above the body in the import graph.
+    const { default: Location } = await import('../place/Location');
+    // ⭐ Its post's house rules, or its work's (W10): Dave keeps the office, but
+    // he is on shift for the bar, whose rules say staff wash — the hands beat's rule.
+    const washes =
+      (post instanceof Location && (await new Commons(post).staffWash())) ||
+      (MixinApi.isHygienic(self) && (await self.washesForWork()));
+    if (!washes) return false;
+    await self.forceCommand('wash');
+    return true;
+  }
+
   /** Go where `target` stands, remembering where it was called from (D12). */
-  private goToAnswer(target: Stuff): boolean {
+  private goToAnswer(target: Stuff, words?: { out?: string; in?: string }): boolean {
     const self = this as unknown as Stuff;
     if (!MixinApi.isMobile(self) || !MixinApi.isContainable(self)) return false;
     const place = target.isPlace() ? target : MixinApi.isContainable(target) ? target.getEnclosingPlace() : null;
@@ -555,7 +662,7 @@ export class NPC extends NPCBase {
     const here = self.getContainer();
     if (here !== place) {
       if (here && !this._fendingFrom) this._fendingFrom = here.getTemplatePath() ?? null;
-      self.teleport(place as Stuff & Container, { errand: true });
+      self.teleport(place as Stuff & Container, { errand: true, ...(words ? { cause: words } : {}) });
     }
     return true;
   }
@@ -641,13 +748,30 @@ export class NPC extends NPCBase {
    */
   public async returnFromFending(): Promise<boolean> {
     const self = this as unknown as Stuff;
+    // ⭐ The relief errand's way back, one act a beat (finalize audit): out
+    // of the stall, then the wash its work asks for, then the post.
+    if (this._reliefRound === 'out' && MixinApi.isCommandGiver(self)) {
+      this._reliefRound = 'wash';
+      // `go out`: bare `out` is a player's alias (D63), and a hand types no alias.
+      await self.forceCommand('go out');
+      return true;
+    }
+    if (this._reliefRound === 'wash') {
+      this._reliefRound = null;
+      if (await this.washUpForPost()) return true;
+    }
+    this._reliefRound = null;
     const rose = await this.riseFromBed();
     const from = this._fendingFrom;
     if (!from) return rose;
     this._fendingFrom = null;
+    const relief = this._fendingForRelief;
+    this._fendingForRelief = false;
     const place = StuffApi.findByTemplatePath(from);
     if (!place || !MixinApi.isContainer(place) || !MixinApi.isMobile(self)) return false;
-    self.teleport(place as Stuff & Container, { errand: true });
+    // Already there (brought back by the roster): nothing to come back from.
+    if (MixinApi.isContainable(self) && self.getEnclosingPlace() === place) return true;
+    self.teleport(place as Stuff & Container, { errand: true, ...(relief ? { cause: COMES_BACK } : {}) });
     return true;
   }
 
@@ -669,6 +793,24 @@ export class NPC extends NPCBase {
     return this._fendingFrom !== null || (this._wentToBed && !this.isSleeping());
   }
   private _fendingFrom: string | null = null;
+
+  /** Away from its post on a restroom errand (sanitation D28): it goes back when it has gone. */
+  public isAwayForRelief(): boolean {
+    // Out of the stall and the wash still to come: the errand is not done.
+    if (this._reliefRound === 'out' || this._reliefRound === 'wash') return true;
+    if (!this._fendingForRelief || this._fendingFrom === null) return false;
+    // Back at the post already (the roster tick may have brought it): not away.
+    const self = this as unknown as Stuff;
+    const here = MixinApi.isContainable(self) ? self.getEnclosingPlace() : null;
+    return here?.getTemplatePath() !== this._fendingFrom;
+  }
+  /** Gone to the restroom (transient): it comes back as *comes back* (D28). */
+  private _fendingForRelief = false;
+  /**
+   * Where the relief errand stands (transient): gone into a stall, relieved
+   * in one (`out` next), or relieved and the wash next — `null` between.
+   */
+  private _reliefRound: 'stall' | 'out' | 'wash' | null = null;
   /** It lay down to the sleep it went to, and has not got up since (transient). */
   private _wentToBed = false;
 

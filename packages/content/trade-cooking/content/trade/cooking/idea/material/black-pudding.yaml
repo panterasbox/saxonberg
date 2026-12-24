@@ -18,6 +18,8 @@ data:
   waterActivity: 0.93
   nutrients: [protein, fat, water]
   nutrientAmounts:
-    protein: 14000
-    fat: 20000
+    water: 470000
+    protein: 140000
+    fat: 200000
+    carb: 150000
   tags: [food, meat, pudding, organic, edible, cooked, once-living]

@@ -25,5 +25,8 @@ data:
   waterActivity: 0.97
   nutrients: [carb]
   nutrientAmounts:
-    carb: 17000
+    water: 880000
+    carb: 85000
+    protein: 12000
+    fat: 2000
   tags: [food, vegetable, raw]

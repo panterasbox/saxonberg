@@ -20,5 +20,7 @@ data:
   waterActivity: 0.99
   nutrients: [protein, water]
   nutrientAmounts:
-    protein: 15000
+    water: 780000
+    protein: 170000
+    fat: 30000
   tags: [food, offal, vell, perishable, once-living, organic, raw]

@@ -790,7 +790,7 @@ export async function unpinWeather(scope: string): Promise<WeatherPinResult> {
 /**
  * ⭐ Stage a state a drive cannot reach by playing — an aquifer drawn low,
  * an outfall loaded, a ditch lined: one authored mutator (`set*`, `add*`,
- * `pond`, `invalidateCache`) on the Stuff at `path`, outside the eval
+ * `pond`, `invalidateCache`, a Durable's `wear` — an assembly wears in its worn part) on the Stuff at `path`, outside the eval
  * sandbox (a parcel-bound `eval` may not reach a realm-level Idea).
  * An argument `{ $stuff: '<id>' }` is the live object of that id (a setter
  * that takes a person — `setRegard(subject, n)`); `{ $character: '<name>' }`

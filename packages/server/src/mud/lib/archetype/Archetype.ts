@@ -127,10 +127,10 @@ export interface Satisfaction {
  *   `n`. What makes a bedroom a bedroom, and it is a real read: a body
  *   that sleeps on it recovers by `posture × restQuality`.
  * - `presence` — a thing answering to `<keyword>` is here. Deliberately
- *   the WEAKEST need in the vocabulary, and the honest one for a
- *   bathroom: a toilet is prose-LOD, it affords nothing the kernel
- *   checks, and claiming otherwise would be inventing a mechanic to
- *   make a checklist tidy.
+ *   the WEAKEST need in the vocabulary, and still the honest one for a
+ *   bathroom: a toilet works (sanitation), but whether it flushes is its
+ *   premises' water and drain, not anything in the room the checklist
+ *   could read.
  * - `lightLux` — the space is illuminated to at least `n` lux. The
  *   `coldStorage` shape: a property of the SPACE, satisfied by whatever
  *   lights it. ⭐ The divergence slot — an archetype says *you need

@@ -40,6 +40,25 @@
  * next reader can see the question was actually asked rather than the
  * snapshot blessed.
  *
+ * **Sanitation finalize (2026-12-23).**
+ *   - `SoilableMixin.carried` — **2**, its sibling `stains`' level: what a
+ *     site's dirt carries and whose it was (an infected waste's pathogen,
+ *     F4) is exactly what no sense reports and `analyze` is for.
+ *   - `SoilableMixin.leftBy` — level 0: who last left a deposit, read only
+ *     to fire the `soil` and `tidy` beats (D17); a record of something done
+ *     in the open, not a hidden weakness or resistance.
+ *   - `EliminationMixin.bladderL` · `bowelKg` · `bowelWaterL` ·
+ *     `gutTransitKg` · `urgentDwellS` — level 0, `MetabolicMixin`'s level
+ *     (`liquidVolume`, `solidVolume`): a body's runtime state the person
+ *     feels, not a hidden weakness.
+ *   - `Toilet.flushL` · `Booth.enteredWords` · `Booth.occupiedReason` ·
+ *     `KeptAnimal.housetrained` · `ParcelRecord.amenities` · `amenitiesAt`
+ *     · `wasteSink` — level 0: authored fixture facts and a parcel's
+ *     public utilities, read by using the place.
+ *   - `SuppliedMixin.continuous` · `natural` · `suppliedBy` — level 0,
+ *     unchanged: the three `WaterFixture` fields moved onto the mixin a
+ *     toilet shares with a tap.
+ *
  * **Standing W6 — account links (2026-12-16).**
  *   - `AccountLink.*` (`userId` · `provider` · `externalId` · `handle` ·
  *     `displayName` · `givenName` · `profileUrl` · `avatarUrl` · `emails` ·

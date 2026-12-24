@@ -57,6 +57,7 @@ import { MixinApi } from '../../api/mixin';
 import { ReservedMixin, Reserve } from '../reserve/Reserved';
 import { LoadBearingMixin } from '../encumbrance/LoadBearing';
 import { MetabolicMixin } from '../metabolism/Metabolic';
+import { EliminationMixin } from '../metabolism/Elimination';
 import { EatingMixin } from '../metabolism/Eating';
 import { BuoyantMixin } from '../encumbrance/Buoyant';
 import { ThermalMixin } from '../thermal/Thermal';
@@ -220,6 +221,11 @@ const CreatureBase = PalateMixin(OlfactoryMixin(HygieneMixin(PostmortemMixin(
               RespirationMixin(
                 // ⭐ The act of eating, carved off digestion (controllers-are-io D6).
                 EatingMixin(
+                // ⭐ What a digesting body puts out (sanitation N1): the
+                // bladder and bowel, filled on the metabolism's slice —
+                // directly outer of it, whose slice, intake and vomit it
+                // overrides.
+                EliminationMixin(
                 MetabolicMixin(
                   // ⭐ Dirt by kind, per body part (cleanliness D4): every
                   // body that wears things can be dirty where it was
@@ -260,7 +266,7 @@ const CreatureBase = PalateMixin(OlfactoryMixin(HygieneMixin(PostmortemMixin(
                       )
                     )
                   )
-                ))
+                )))
               )
             )
           )
@@ -460,8 +466,9 @@ export class Creature extends CreatureBase {
    * BODY row and `score`'s glance both print, in the row's order. Asleep
    * leads when true; the breath word always (so the line is never empty);
    * hunger and thirst only when they are saying something (`fed`, `full`
-   * and `fine` are words of nothing); then pain, sleepiness and the mind,
-   * each only while present.
+   * and `fine` are words of nothing); *restroom* while the urge is at least
+   * *could use a restroom*; then pain, sleepiness and the mind, each only
+   * while present.
    */
   public bodyWords(): string[] {
     const b = this.bodyState();
@@ -470,6 +477,9 @@ export class Creature extends CreatureBase {
     const words = asleep ? ['asleep', b.breath] : [b.breath];
     if (b.hunger !== 'full' && b.hunger !== 'fed') words.push(b.hunger);
     if (b.thirst !== 'fine') words.push(b.thirst);
+    // ⭐ The urge says one word whatever its depth (sanitation): the cue
+    // carries the depth, the row only that you could use a restroom.
+    if (b.relief) words.push('restroom');
     if (pain) words.push(pain);
     if (b.sleepiness) words.push(b.sleepiness);
     if (b.mind) words.push(b.mind);

@@ -51,6 +51,17 @@ function consciousGate(c: Creature): string | undefined {
 
 const STARVATION = "/platform/idea/Condition/metabolism/starvation";
 
+/** ⭐ A body in cool air (#317): a read of its food brings its heat
+ * budget current, and in the default 310 K air a body that cannot drink
+ * cannot sweat and dies of the heat before the thirst — these cases are
+ * about hunger and thirst. */
+const COOL_AIR_K = 300;
+function coolBody(): Creature {
+  const c = makeStuff(() => new Creature());
+  c.setEffectiveAmbientK(COOL_AIR_K);
+  return c;
+}
+
 describe("MetabolicMixin cascade — reserves → conditions", () => {
   beforeEach(async () => {
     // load-on-use W6: the cascade LANDS its afflictions — blank rows, not the
@@ -106,7 +117,7 @@ describe("MetabolicMixin cascade — reserves → conditions", () => {
   });
 
   it("death-spiral: collapsed + starving progresses to death (of thirst first)", () => {
-    const c = makeStuff(() => new Creature());
+    const c = coolBody();
     c.adjustReserve("endurance", Q(-100)); // collapsed (can't exert)
     c.adjustReserve("satiation", Q(-100)); // starving
     c.getReserve("endurance"); // seed
@@ -124,7 +135,7 @@ describe("MetabolicMixin cascade — reserves → conditions", () => {
   });
 
   it("⭐ no rule spares the world's cast (cast-in-winter W9): a body nobody answers for starves too", () => {
-    const c = makeStuff(() => new Creature());
+    const c = coolBody();
     c.adjustReserve("satiation", Q(-100));
     c.adjustReserve("hydration", Q(-100));
     c.getReserve("endurance"); // seed
@@ -133,7 +144,7 @@ describe("MetabolicMixin cascade — reserves → conditions", () => {
   });
 
   it("dehydration progresses faster than starvation", () => {
-    const c = makeStuff(() => new Creature());
+    const c = coolBody();
     c.adjustReserve("satiation", Q(-100));
     c.adjustReserve("hydration", Q(-100));
     c.getReserve("endurance"); // seed
@@ -152,5 +163,41 @@ describe("MetabolicMixin cascade — reserves → conditions", () => {
     advance(c, METABOLIC_DEFAULTS.DYING_WINDOW_SEC + 60);
     expect(c.getCauseOfDeath()).toBe("dehydration");
     expect(c.getConditionBand()).toBe("dead");
+  });
+});
+
+describe("MetabolicMixin cascade — the neglect dwell is time AT the floor (#364)", () => {
+  beforeEach(async () => {
+    standBlankConditions(...shippedConditionPaths());
+    installV1QuantityMarshallers();
+    installCorpseMintStub();
+    WorldClockApi._resetForTesting();
+    clockS = 1_200;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    WorldClockApi._resetForTesting();
+  });
+
+  it("a body refilled and then jumped, again and again, never dies of the refill's own gaps", () => {
+    const c = makeStuff(() => new Creature());
+    c.getReserve("endurance"); // seed the stamp
+    // Six rounds of: fill both tanks to the brim with no read between the
+    // fill and the jump, then jump fourteen game hours in ONE read. Each
+    // round the tank runs dry a few hours before the read, so the body
+    // spends a few hours at the floor per round — about a third of the
+    // 61-hour lethal dwell across all six. The bug charged each round's
+    // WHOLE gap (84 hours) and never saw the refill, so the dwell crossed
+    // the lethal line and the body began dying of thirst.
+    for (let round = 0; round < 6; round++) {
+      c.adjustReserve("satiation", Q(100));
+      c.adjustReserve("hydration", Q(100));
+      advance(c, 14 * 3600, 14 * 3600);
+      expect(c.isDying()).toBe(false);
+    }
+    expect(c.getConditionBand()).not.toBe("dead");
+    // The last round did end at the floor, so the condition is honestly there.
+    expect(has(c, TemplatePaths.metabolismDehydration)).toBe(true);
   });
 });

@@ -1,0 +1,16 @@
+# Feces — what a body's bowel leaves where it lands. ⚠ The row seeds no
+# pathogen: a healthy gut's waste is dirt, and what an infected one carries
+# rides the deposit from the body it left (sanitation D19), never the kind —
+# so a cook who washes after the toilet is not a poisoner by default.
+key: feces
+adjective: fouled
+form: film
+answersTo:
+- surfactant
+- alkali-mild
+- alkali-strong
+waterLifts: 0.6
+brushLifts: 0.2
+odor:
+  aroma: /base-library/aromas/living/dung/a-sewer
+  ouPerLoad: 1000
