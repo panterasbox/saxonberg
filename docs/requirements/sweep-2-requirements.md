@@ -87,6 +87,27 @@ No player-facing feature is new. What a person perceives changes only where a bu
   - `object-verbs` exempts per method, each with a reason, and counts any addition to an exempt class.
   - `thin-forwarder` follows one hop into the logic.
   - `world-scan`'s allowlist shrinks by every site fixed here.
+- **Guards against the same sins (owner: all ten, 2026-12-24).** The audit's finding is that agents mostly met the
+  gates on paper and went around them, and ceilings rose with a paragraph of prose. So each guard is shaped so the
+  dodge cannot pass:
+  - **G1 kept collections:** a new walk over a whole source (online players, the registry, a mixin bucket, a
+    catalogue's full list, a whole table, a document subtree) is refused unless it is inside a registered keeper or on
+    a named list of real broadcasts. A per-site allowlist with a reason each, not a count.
+  - **G2 queries hit an index:** every record query's filter fields are served by an index its schema doc declares.
+  - **G3 cohesion everywhere:** the cluster census widens from mixins to every class. A class may not gain a
+    disconnected group of methods; the baseline is per class.
+  - **G4 no host-kind branches in general mixins:** asking what a host is inside a `lib/` mixin is refused (an
+    override hook instead). The baseline is per file.
+  - **G5 no content in the kernel:** material tags and trade names as literals in kernel `lib/` are counted, then
+    ratcheted.
+  - **G6 `@internal` counted:** tagged statics count toward the ceiling, and a new tag needs a reason the gate reads.
+  - **G7 teardown chains:** every hook override calls through to `super`, and the probe-based hook caller is replaced.
+  - **G8 no state on a logic singleton:** keeper state lives in the kept-collection layer.
+  - **G9 every payload field folds:** a field declared onto the bulk payload registers its blend rule.
+  - **G10 a ceiling rise is its own commit:** a gate's ceiling never rises inside a wave commit. A rise lands alone,
+    quoting the owner's approval, and the hook refuses it otherwise.
+  - The wave-agent doctrine and review questions P13/B1 carry the three patterns: code put where the clock is, trade
+    physics in the kernel, host-kind branches. They also carry the owner's shape test.
 - **#264 and #247 are closed**, after `handsTitle`'s sibling guard is fixed.
 
 ## Non-goals
