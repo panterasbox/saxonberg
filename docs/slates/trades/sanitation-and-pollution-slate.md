@@ -2,7 +2,8 @@
 
 > **Maturity:** §§ 1–1c designed (the build's seed, 2026-12-21) · §§ 2–6 sketched
 
-> **Status: UNBUILT** — designed at high level 2026-10-20 with the owner, out of the gap
+> **Status: PARTIAL** — §§ 1–1c SHIPPED in the sanitation build (!918, 2026-12-23): the body's output for every body, `relieve`, the water closet and its sinks (sewer, reclaimer, midden), the commons and its tropes → [sanitation.md](../../subsystems/sanitation.md). Left: §§ 2–6 below (privy and cesspit, night soil, air pollution, the externality economics).
+> *(was: UNBUILT —* designed at high level 2026-10-20 with the owner, out of the gap
 > walk (*"connected to our plumbing stuff and also stewardship stuff"*). A **gathering
 > slate**: much is designed elsewhere, mapped in § 0, and this slate owns what nobody
 > does. ⚠ **No excretion model exists** — metabolism has no output — so the sanitation

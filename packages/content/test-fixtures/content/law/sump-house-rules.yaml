@@ -18,7 +18,7 @@ enactment:
   body: the Terminus municipality
   when: ""
   deliberation:
-    - docs/plans/sanitation-plan.md § Review wave R1 (D143)
+    - docs/subsystems/sanitation.md § the commons (house-rule norms)
 articles:
   - id: "1"
     title: The restroom
