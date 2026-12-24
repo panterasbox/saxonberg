@@ -76,6 +76,8 @@ export interface MoreMenuProps {
 
 export function MoreMenu({ items, up = false, onOpenChange }: MoreMenuProps): React.ReactElement | null {
   const [open, setOpenState] = React.useState(false);
+  // Opens upward when ⋯ sits low in the window (a line by the composer).
+  const [flip, setFlip] = React.useState(false);
   const wrap = React.useRef<HTMLSpanElement | null>(null);
   const button = React.useRef<HTMLButtonElement | null>(null);
   const told = React.useRef(onOpenChange);
@@ -126,13 +128,17 @@ export function MoreMenu({ items, up = false, onOpenChange }: MoreMenuProps): Re
           aria-label="More"
           aria-haspopup="menu"
           aria-expanded={open}
-          onClick={() => setOpen(!open)}
+          onClick={() => {
+            const r = button.current?.getBoundingClientRect();
+            setFlip(r !== undefined && r.bottom > window.innerHeight * 0.6);
+            setOpen(!open);
+          }}
         >
           <Icon name="post.more" label="More" size={18} decorative />
         </MoreButton>
       </Tip>
       {open ? (
-        <Panel role="menu" aria-label="More" $up={up} onClick={() => setOpen(false)}>
+        <Panel role="menu" aria-label="More" $up={up || flip} onClick={() => setOpen(false)}>
           {items.map((item, i) => (
             <React.Fragment key={i}>{withMenuRole(item)}</React.Fragment>
           ))}
