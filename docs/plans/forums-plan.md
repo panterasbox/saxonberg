@@ -1286,8 +1286,8 @@ W1 and can be ordered by which gaps are answered first.
   named) and channel speakers (`bare`/`handle`) are unchanged — no conflict. test:near then surfaced two branch reds,
   fixed in fcf4da0e15: W12b's raw `cockpit.mode` read in `CardRegistry` → `SaxonbergClient.stageIsPage()`, and the
   recognition capture's `bare` is the name in full (W12) · drive: re-run on a fresh world **56/56** (531 s) · walk:
-  untouched by master (no client, wiki, forum, chat or presentation code); the card fix touches station 1's arrival in
-  Chat/Post (no room card unasked) — same behavior, now through `getCockpitMode()`.
+  untouched by master (no client, wiki, forum, chat or presentation code); the card fix touches stations 1, 6 and 8b (an
+  arrival or reload in Post/Chat opens no room card unasked) — same behavior, now through `getCockpitMode()`; walk not re-run.
 
 ## Drive record
 
