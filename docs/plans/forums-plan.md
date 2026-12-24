@@ -1278,6 +1278,16 @@ W1 and can be ordered by which gaps are answered first.
   fresh world **53/53** (386 s) · walk: touched — stations 2, 9, 10, 11 render through `MmlRenderer` (one `WebLink`
   now, master's), station 10's opener moved into `usePostModeOpener`; stations 1, 3–8 read no changed code.
 - master ..da9035234e (2026-12-23): !921, gate message text and docs only · drive/walk: untouched · cost: 0.
+- master da9035234e..b69ba52e2a (merge c36cfa91b2, 2026-12-24, in review): brings sanitation !918 (norms as house-rule
+  provisions, amenities on the parcel claim, `Vacating`/`showOut`/`isSupplied` gone, `SecurityPolicies.ActorSubject`,
+  tellings lensed per chronicle owner) and the soak batch !924. One conflict: `UNROWED_CODES_CEILING` (both sides −1 off
+  958 → 956, measured). No branch site used a removed name. Naming check: master's lensing is the TROPE TELLING in a
+  chronicle (`NarrativeLogic.roleAsKnownTo`); no forum or chat surface records a beat or tells one, so bylines (W3,
+  named) and channel speakers (`bare`/`handle`) are unchanged — no conflict. test:near then surfaced two branch reds,
+  fixed in fcf4da0e15: W12b's raw `cockpit.mode` read in `CardRegistry` → `SaxonbergClient.stageIsPage()`, and the
+  recognition capture's `bare` is the name in full (W12) · drive: re-run on a fresh world **56/56** (531 s) · walk:
+  untouched by master (no client, wiki, forum, chat or presentation code); the card fix touches station 1's arrival in
+  Chat/Post (no room card unasked) — same behavior, now through `getCockpitMode()`.
 
 ## Drive record
 
