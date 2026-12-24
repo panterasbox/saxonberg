@@ -33,7 +33,7 @@ Seeds: the slate's §§ 2–4 and the four audits in `docs/audits/` (2026-12-24)
   singleton; and nothing listens for an object's creation.
 - **The player body** holds the session's whole life (~1,190 lines), body state an NPC also has (~175), and shell
   members (~135). Its teardown never chains, so a player's contact and employment teardown never run (#265; the
-  sign-out wage).
+  settle for a body retired while on shift — the drop's own settle already runs).
 - **Gates were met on paper:** whole-table sees only an immediate narrowing; world-scan's allowlist is re-entered;
   object-verbs exempts 56 whole Apis; thin-forwarder stops at one hop; lib-statics never counts `@internal` (185
   statics); mixin-clusters is a global count whose rises were approved in prose.
@@ -73,7 +73,7 @@ What a person perceives changes only where a bug is fixed (*The transcript*).
   - the CMS and `ls` read one folder level;
   - parcels by grantee.
 - **The five never-refreshed caches refresh** on the events that change them.
-- **One answer to "who is online"**, kept by connect, a second connection, drop, reconnect, grace expiry, sign-out and
+- **One answer to "who is online"**, kept by connect, drop, reconnect, grace expiry, sign-out and
   the holodeck's park. A broadcast to everyone online still reaches everyone online.
 - **The player body sheds the session, in two pieces** (owner: *"ask yourself what else HasInteractive could
   theoretically be applied to"*):
@@ -84,8 +84,9 @@ What a person perceives changes only where a bug is fixed (*The transcript*).
     primary avatar, the shade and the holodeck body, never on Login.
   - Body state an NPC also has goes to the person. Shell members go to the shell mixins.
 - **A teardown runs whole:** every hook override chains, and the probe-based hook caller is replaced.
-- **Mobile:** its duck-typed hook probes become a protocol with refusing defaults, and the arrival look and introduce
-  move to the focused shell.
+- **Mobile:** its duck-typed hook probes become a protocol with **allowing** defaults (the shipped `canExit`/`beforeTraverse` recipe; a destination that does
+  not speak the protocol is a typed error, never a silent skip), and the arrival look and introduce move to the
+  focused shell.
 - **Character select puts you in your place in under 5 s after a restart** (#303). You wait for your own place only
   (owner: yes).
 - **The `@internal` escape closes:** lib-statics counts tagged statics. The seven largest classes' statics move home
@@ -119,7 +120,8 @@ What a person perceives changes only where a bug is fixed (*The transcript*).
   - #373, a content fault turns sign-in into a 500;
   - #264's sibling guard.
 - **The red drives this build runs are green:** #371 organism-sleep, #379 floor and sleep step 17, #376
-  field-population steps 7 and 10, #161 pets.
+  field-population steps 7 and 10, #161 pets. #376's cause sits in Growing/Soil (sweep-4 ground): fixed at its cause
+  with no code moved; if the fix needs the split, the build stops and says so.
 
 ## Non-goals
 
@@ -157,8 +159,6 @@ the layer, presence, the session, the guards. A second venue needs no code.
 - **How a person gets the verb:** none.
 - **The transcript.** Every line is as it ships, except where a bug is fixed:
   - **Character select after a restart:** you are in your place in seconds, with the shipped arrival look and welcome.
-  - **Signing out mid-shift:** your wage posts to the moment you left (the shipped wage line, which never ran for
-    players).
   - **A guest's gear on logout (#48)** is kept, as a player's is, instead of spilling on the floor.
   - **The first command after entering (#131)** runs instead of being dropped.
   - **Re-login on the same boot (#158)** enters the game instead of erroring.
@@ -173,7 +173,7 @@ the layer, presence, the session, the guards. A second venue needs no code.
 
   | kept answer | kept by |
   |---|---|
-  | who is online · character → live body | connect · second connection · drop · reconnect · grace expiry · sign-out · park/unpark |
+  | who is online · character → live body | connect · drop · reconnect · grace expiry · sign-out · park/unpark |
   | occupied rooms | a body's move in or out · connect · disconnect |
   | schedules by deadline / host / tag / scope | schedule · cancel · fire · host rebased |
   | recipes by capability and input | the recipe catalogue's load and change |
@@ -184,7 +184,6 @@ the layer, presence, the session, the guards. A second venue needs no code.
   | live bills · open cases · waiting hires · open claims | the record's state written |
   | a bank's branch | the bank's arrival in the world · its removal |
   | parties by member | membership |
-  | pet names | naming · renaming |
   | on-air hosts · leased points | stream phase · lease taken or dropped |
   | expiring cards and reactions | opened · touched · expired |
   | the modality caches · grid · drainage | the rows they read, written |
@@ -210,13 +209,16 @@ the layer, presence, the session, the guards. A second venue needs no code.
 1. **Behavior is preserved, bugs aside.** Where a refactor would change what a person sees beyond the lines above, the
    plan keeps the shipped behavior and raises it as a product gap.
 2. **"Online" means a live connection, as shipped.** A linkdead body is not online; a parked holodeck body is. A second
-   window fires an event and is still counted once.
+   window is counted once and fires no new event (owner: strike it; no listener needs it — P17).
 3. **Character select waits for your own place only** (owner). Neighbouring rooms and other decks finish after; the
    first `go` may wait. The target is under 5 s.
 4. **Mobile's scope here:** the hook probes and the arrival presentation only (owner). Its verbs stay.
 5. **History is not pruned.** Spent receipts, lapsed bills and closed cases are the record, and the court's reversal
    rates read them. "Current X" gets kept state instead. *(Lens 7.)*
-6. **`recall`'s fallback stays, with a limit.** Dropping it would change what `recall` finds. *(Lens 3a.)*
+6. **`recall`'s fallback stays, capped at 50 results** (owner). Dropping it would change what `recall` finds. *(Lens 3a.)*
+7. **Pet names keep the shipped rule** (owner): `name` refuses a connected player's name, read from the online set.
+   No pet-name keeper; refusing another pet's name is the naming slate's.
+8. **The soak's recount is a test-harness route**, not a verb (owner). The command sheet stays empty.
 
 ## Lens pass
 
@@ -228,7 +230,7 @@ the layer, presence, the session, the guards. A second venue needs no code.
    *Invariant.* **(b) Participation:** none.
 4. **Values:** none.
 5. **Continuity:** none.
-6. **Economy:** the sign-out wage settle (a faucet correction to the shipped rule). *Grain.*
+6. **Economy:** none. The wage settle already runs at the drop; the destroy-path settle is a regression guard.
 7. **Governance:** #319 counts a late vote by the roll at its close, which is the law's own reading. History kept
    (decision 5). *Invariant.*
 
@@ -250,7 +252,7 @@ the layer, presence, the session, the guards. A second venue needs no code.
 8. *(P)* A guest signs out holding gear; on return the gear is kept (#48).
 9. *(S)* A player with a contact group signs out, then the group changes. Nothing errors (#265).
 10. *(short, P)* A hand on shift signs out. On return they are off shift, and their wage is posted to the moment they
-    left.
+    left — as today, now also when the body is retired while on shift.
 11. *(S)* Ten players online: `who` answers at once (no quadratic).
 
 **Hiring, the court, the floor, gigs**
@@ -271,7 +273,7 @@ the layer, presence, the session, the guards. A second venue needs no code.
 22. *(P)* `pay` a person, `bank` and `buy`. The balances are as shipped.
 23. *(S)* A bank opened after boot routes `pay` through its branch, with no restart.
 24. *(P)* `mill` grain at stones picks the shipped plan; an unnamed build matches its recipe.
-25. *(P)* `name <animal> <name>`: a name another pet holds is refused; a free name is taken.
+25. *(P)* `name <animal> <name>`: a connected player's name is refused as shipped; a free name is taken.
 26. *(P)* `party muster <name>` lists the members.
 27. *(S)* A failed identify names a decoy kind. The same item twice names the same decoy.
 28. *(P)* A titled good is destroyed, and its title clears.
@@ -308,7 +310,7 @@ field-population (steps 7, 10), organism-sleep (8, 11, 17) and sleep (17).
 - No player-visible line changes, except those in *The transcript*.
 - Character select after a restart: under 5 s, for a keyed room and for a ship.
 - `who` is right across a drop, a reconnect, a second window, a park and a sign-out, and stays instant with ten online.
-- A hand signing out mid-shift is paid to the moment they left.
+- A hand signing out mid-shift is paid to the moment they left, by the drop and by the destroy path.
 - A disguise updates what watchers see.
 - Each listed bug is closed. #383's sites and the census's hot sites are gone, or named with their sweep.
 - Each guard refuses a new instance of its sin. A commit that raises a ceiling alongside other changes is refused.

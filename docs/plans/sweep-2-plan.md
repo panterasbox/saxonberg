@@ -10,22 +10,24 @@ from sweeps 3–5 is pulled in.
 Paths are relative to `packages/server/src/mud/` unless they start `packages/` or `docs/`. Line numbers are master
 `b69ba52e2a`.
 
-## Product gaps and requirements conflicts (for the owner, before `/build`)
+## Owner rulings (2026-12-24, before `/build`) — every open item closed
 
-Listed here and decided nowhere in this plan. Each has the smallest engineering default the build uses **only** if
-the owner has not answered; none is a product choice the plan makes.
+The owner answered *"yes to all"* to these. The requirements doc carries the product half.
 
-| # | what | where it comes from | what the plan does meanwhile |
-|---|---|---|---|
-| PG1 | **`recall`'s fallback limit has no number.** Surface decision 6 says the fallback stays "with a limit". Capping the rows read changes which old pages and posts `recall` can find. | `RecordLogic.ts:569,607` read the whole wiki and every forum entry on a `$text` miss | W10 leaves both sites on the allowlist as `sweep-2: awaiting PG1` and changes nothing until the owner gives the cap |
-| PG2 | **Pet names.** The kept table lists "pet names" and step 25 says "a name another pet holds is refused". Shipped code refuses only a **connected player's** name (`lib/husbandry/Bonded.ts:748–754`; its comment says the pet half belongs to the naming slate). Refusing another pet's name is a behavior change the transcript does not list. | requirements table vs step 25 vs *"no player-visible line changes"* | W7 keeps the shipped rule on the online-name key; the pet-name keeper (K10) is built only on the owner's yes |
-| PG3 | **"A second window fires an event"** (surface decision 2). No shipped listener needs it: the six session listeners all act on the first connection. Review question P17 asks who listens to every new global event. | reuse ledger row *session events* | W7 keeps `who` right by the direct report in `addInteractive` (D4) and emits `Events.PlayerConnectionJoined` as the requirements say; the owner may strike the event |
-| PG4 | **The soak's recount needs a door.** "Every keeper matches a recount" needs something a wire drive can call. A `testharness` subcommand would be a new command; the command sheet says none. | soak drive | the plan uses a route in `packages/server/src/backend/TestHooks.ts` (test worlds only, no verb). If the owner wants a verb, that is a sheet change |
-| RQ1 | **#376 (field-population 7, 10) sits on sweep-4's ground.** The triage placed it "in husbandry/soil (Growing, Soil move this build)"; the requirements then moved Growing and Soil to sweep-4 but kept the drive green as a goal. | bug triage vs Non-goals | W12 fixes the bug at its cause and moves no code; if the cause needs the Growing/Soil split, the build stops and says so |
-| RQ2 | **"Signing out mid-shift … never ran for players" is half true.** `Avatar.onLinkdead` already settles the shift (`Avatar.ts:2071–2075`). What never ran is the *destruct* settle (`Employed.onDestruct`), which covers a body retired while on shift. Step 10 passes today on the first path. | transcript line 2 | W6 fixes the chain; step 10 is asserted on both paths |
-| RQ3 | **"A protocol with refusing defaults"** (Mobile). The shipped recipe (`Exitable.canExit` answers yes, `Mobile.beforeTraverse` says nothing) is an **allowing** default. A refusing default on `canEnter` would refuse entry to every place that never declared it. | requirements Goals vs class-cleanup-slate § 2 | D12 reads it as: the hooks get allowing defaults on the protocol's host, and a destination that does not speak the protocol is a typed throw (code asked the impossible), not a silent skip |
-
-P2 host flags that need the owner's ruling are in *Host placement*.
+| # | ruling | what the build does |
+|---|---|---|
+| PG1 | `recall`'s fallback is **capped at 50 results** | W10 caps both `RecordLogic` fallback reads (`:569,607`) at 50 and drops them from the allowlist |
+| PG2 | pet names keep the **shipped rule** (a connected player's name is refused) | W7 reads the online set (K1); **K10 is not built**; requirements step 25 now says so |
+| PG3 | **strike** the second-window event | **N6 `PlayerConnectionJoined` is not built**; `who` stays right by the direct report in `addInteractive` (D4) |
+| PG4 | the soak's recount is a **`TestHooks.ts` route**, no verb | as planned |
+| RQ1 | #376: fix at its cause, no code moved; stop if it needs the Growing/Soil split | as planned (W12) |
+| RQ2 | the sign-out wage already settles at the drop; the destroy-path settle is the regression guard | step 10 asserted on both paths; the transcript line is struck |
+| RQ3 | Mobile's hooks get **allowing** defaults; a destination that does not speak the protocol is a typed throw | D12 as written |
+| H1 | autosave stays on the **primary avatar** (the body of record), not `PlayerMixin` | the autosave members land on `PrimaryAvatar`; the shade/holodeck no-op overrides are deleted |
+| H2 | `parked` goes on the **primary avatar** too (only the body left behind in the holodeck is parked) | the parked members and their `isConnected`/`canEvict` overrides land on `PrimaryAvatar` |
+| H3 | routing rules on `HasInteractive`; Login answers empty | as planned |
+| H4 | `isHeldAbsent()` on `Character`, NPC `false` | as planned |
+| H5 | entry-hook defaults on `Exitable` | as planned |
 
 ## Grounding
 
@@ -129,7 +131,7 @@ new file and every schema doc but `users.yaml` are untouched by all three.**
 | N3 | `KeptApi` → `KeptLogic` → `KeptRegistry` | Api · logic singleton (`/platform/idea/api/kept`) · registry Idea (`platform/idea/registry/KeptRegistry.ts`) | genuinely new (the requirements name it so). Shape copied from `AccessApi` → `AccessLogic` → `AccessRegistry`; P19 holds: state must outlive a logic reload |
 | N4 | `KeptDeclaration` | a type exported by `api/kept.ts`; each instance a `static readonly` on the class that answers the read | genuinely new. Precedent for a declared static the framework reads: `static fieldMeta`, `static cleanupOnDestruct`, `static subscribableFields` |
 | N5 | `PlayerMixin` | mixin · `lib/connection/Player.ts`, `Mixins.Player` | ledger row *the session's life*, as the owner split it (12-24) |
-| N6 | `Events.PlayerConnectionJoined` | an entry in `lib/events.ts` | ledger row *session events* (PG3) |
+| ~~N6~~ | ~~`Events.PlayerConnectionJoined`~~ — struck by the owner (PG3) | — | — |
 | N7 | protocol defaults: `Exitable.canEnter` / `onEntered` / `onExited`, `Mobile.onTraversed`, `Stuff.canDestruct` terminal | `@hook` methods on existing hosts | reuse: the `canExit` / `beforeTraverse` / `onDestruct` recipe. Each has 2+ implementers |
 | N8 | gates: `lint:set-scans` (G1+G2), `lint:logic-state` (G8), `lint:host-branches` (G4), `lint:kernel-content` (G5), `lint:hook-chains` (G7), `lint:payload-folds` (G9), `lint:ceiling-rises` (G10) | `packages/server/scripts/` | new scripts where no gate reads the shape; G3 and G6 extend `check-mixin-clusters` and `check-lib-statics` |
 
@@ -215,7 +217,7 @@ line in the scan census.
 | K7 | `banking.accounts` (id → row) and `banking.accountsByOwner` (`o:<owner>`, `ob:<owner>\|<bank>`) | values + index · written | `BankingLogic` | the account row's save and removal; the warm | `indexedAccounts` (HOT `:238`); `AccountBalance`'s 9 statics | W9 |
 | K8 | `employment.businesses` — `loc:<place>`, `prop:<proprietor>` | index · derived from `Business` · live; reads `operatingLocations`, `proprietor` | `EmploymentLogic` | a business created, destroyed or re-pointed | `allBusinessesImpl` (HOT `:1028`), the three cache fields, `getOperatingRevision` | W9 |
 | K9 | `employment.roster` — `org`, `org#position` → identities | index · derived from `Employed` · **relation**; reads `EmployedMixin.employments` | `EmploymentLogic` | the `employments` setter (hire, fire, quit); entries leave when the record does | `employeeRosters` + `noteEmployments`; `tellAuthorities` (#383-3); `findOrganizationImpl`'s sibling pair | W9 |
-| K10 | `husbandry.petNames` | index · derived from `Bonded` · live | `BondedMixin` | naming, renaming | **PG2 — built only on the owner's yes** | W7 |
+| K10 | ~~`husbandry.petNames`~~ — not built (PG2: shipped rule kept) | — | — | — | — | — |
 | K11 | `recipes.byCapability`, `recipes.byInput` | index · rows (the recipe folders) | `RecipeCatalogue` | the catalogue's load and any recipe row written | `recipeTaking` (#383-14), `matchBuild`'s whole-roster argument, `Billet.ts:157` | W9 |
 | K12 | `schedules.byDeadline`; `byHost`, `byTag`, `byScope` | deadlines + index · written | `WorldClockRegistry` | schedule · cancel · fire · host rebased | `:917`, `:988` (HOT); `:347,359,375,1098` | W10 |
 | K13 | `cards.expiry`, `reactions.expiry` | deadlines · written | `CardRegistry`, `ReactionRegistry` | opened · touched · expired | their expiry sweeps (census "every row" table) | W10 |
@@ -246,7 +248,7 @@ line in the scan census.
 | Q10 | the identifiable-kind rows, seeded by the item's signature | no world walk; the same item names the same decoy | `MagicLogic:1986` (#383-7) | W3 |
 | Q11 | `countDocuments` on the indexed `writtenAt` range | count, do not fetch | `PlayerLogic:306` | W7 |
 
-**Not here, and named:** `ChannelCatalogue.audienceFor` (build/forums, !916); `RecordLogic:569,607` (PG1). Every
+**Not here, and named:** `ChannelCatalogue.audienceFor` (build/forums, !916); `RecordLogic:569,607` is capped at 50 in W10 (PG1, owner). Every
 other WARM row stays on the allowlist as `sweep-5` with its census line as the reason.
 
 **#383's four object verbs** (16–19): `Organization.label()`, `combatant.moraleBand()`, `material.servingKgOf()` /
@@ -277,8 +279,8 @@ other WARM row stays on the allowlist as `sweep-5` with its census line as the r
 | `commandsInFlight` + the `executeCommand` override | **`PlayerMixin`** | |
 | `lastSeen`, `getLastSeen`, `markSeen` | **`PlayerMixin`** | persisted field; stays public for the applier |
 | `leftAtS` (+ accessor, `getLeftAtS`), `wakeFromAbsence`, `_nightLine`, the `isLinkdead` in-night override | **`PlayerMixin`** | the trigger only; the night is `Character.sleepThroughAbsence` |
-| autosave: `periodicSaveHandle`, `startAutoSave`, `stopAutoSave`, the `world.autosave.interval` setting | **`PlayerMixin`** | P2 flag H1 |
-| `parked`, `isParked`, `setParked`, the `isConnected` and `canEvict` overrides | **`PlayerMixin`** | P2 flag H2 |
+| autosave: `periodicSaveHandle`, `startAutoSave`, `stopAutoSave`, the `world.autosave.interval` setting | **`PrimaryAvatar`** | H1 (owner) |
+| `parked`, `isParked`, `setParked`, the `isConnected` and `canEvict` overrides | **`PrimaryAvatar`** | H2 (owner) |
 | `onDestruct` | split: the session half (`stopAutoSave`, `clearSignOutRecheck`, detach interactives) to `PlayerMixin`; belief flush, guest map and `unregisterAvatar` stay on `Avatar`; **both chain `super`** | #265 |
 | `onRestored`'s ambient refresh | `Character.onRestored` | every person |
 | `reconcileSleep`'s freeze | `Character.reconcileSleep`, asking a `Character` hook `isHeldAbsent()` (default `false`: an NPC never); `PlayerMixin` answers `isLinkdead()` | P2 flag H4 |
@@ -412,8 +414,8 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 | thing | host | what composing it claims | hosts that answer yes |
 |---|---|---|---|
 | `PlayerMixin` | `Avatar` (abstract root) | every body a player wears has a session's life | 3 of 3 (primary, shade, holodeck) |
-| **H1** autosave on `PlayerMixin` | same | every played body saves on a timer | **1 of 3** — `ShadeAvatar` and `SandboxAvatar` override `startAutoSave` to a no-op. The requirements place it here by name; the alternative is `PrimaryAvatar` |
-| **H2** `parked` on `PlayerMixin` | same | every played body can be parked | **1 of 3 certain** (the field body); a vessel is never parked; a shade only if a shade may enter a circle |
+| **H1** autosave on `PlayerMixin` — **ruled: `PrimaryAvatar`** | same | every played body saves on a timer | **1 of 3** — `ShadeAvatar` and `SandboxAvatar` override `startAutoSave` to a no-op. The requirements place it here by name; the alternative is `PrimaryAvatar` |
+| **H2** `parked` on `PlayerMixin` — **ruled: `PrimaryAvatar`** | same | every played body can be parked | **1 of 3 certain** (the field body); a vessel is never parked; a shade only if a shade may enter a circle |
 | **H3** `getRoutingRules` on `HasInteractive` | `Avatar` family + `Login` | anything with a socket routes messages to feeds | **3 of 4 classes** — `Login` has no rules and would answer empty. The alternative is `PlayerMixin` |
 | **H4** `isHeldAbsent()` on `Character` | every person | a person can be held absent | players only; every NPC answers `false`. The requirements rule this ("an NPC's linkdead freeze: never"); listed so the owner sees the share |
 | **H5** `canEnter` / `onEntered` / `onExited` defaults on `Exitable` | every place and exitable vessel | a place may refuse or witness an entry | 2 / 6 / 4 implementing files of all exitable classes; same shape as the shipped `canExit` default |
@@ -444,7 +446,7 @@ owner at the once-over, and `/build` does not start on an unanswered one.**
   `drop` name acts nothing else does; moved members keep their names. **P13** — the member table; `Avatar` gains
   nothing.
 - **P16** — the gaps table at the top.
-- **P17** — one new event, `PlayerConnectionJoined`, required by surface decision 2; no listener exists (PG3). The
+- **P17** — no new event (the owner struck `PlayerConnectionJoined`, PG3). The
   layer itself adds none: it is called directly, and the shadow fix fires an event that already exists, keyed to its
   host.
 - **P18, P20** — no value moves off a row. **P19** — the Access three-tier shape is copied for its reason (D1).
@@ -540,9 +542,9 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   dormancy rule a player's is, at `Avatar.onLinkdead`'s guest reap and `Container.ts:917`), #373 (a content fault at
   arrival is that room's shipped refusal plus a diagnostic), #190 (`Session.signOut()` in
   `packages/wire/src/harness/session.ts`). *Drive:* 6, 7, 8.
-- **W7 — who is online.** K1, K2, K3, K4, Q6, Q7, Q11, `PlayerConnectionJoined`; every consumer in the census
+- **W7 — who is online.** K1, K2, K3, K4, Q6, Q7, Q11; every consumer in the census
   moved; `PresenceLogic`'s and `StandingApi`'s subscription handles off the singletons (held by `PresenceRelay`,
-  which already arms them, and by a standings Idea); K10 only on PG2. *Drive:* 1–5, 11, 31, 4, 39.
+  which already arms them, and by a standings Idea); (K10 not built — PG2.) *Drive:* 1–5, 11, 31, 4, 39.
 - **W8 — character select (#303, #68).** D13, in the order the probe ranks. *Acceptance:* under 5 s for both
   places on the wire box; step 40's light. *Drive:* 38, 40.
 - **W9 — work and money.** K6, K7, K8, K9, K11, I4, Q2 (hires, claims), Q3; #392 (`issueHouseCardImpl` moves below
@@ -623,7 +625,7 @@ and at `/finalize` only.
    `FloorLogic.ts` and `Mobile.ts` will conflict. W6a moves ~1,190 lines out of `Avatar.ts`; build/forums' edits to
    that file must be re-applied by hand to `Player.ts` if it lands after. Land W6a soon after forums merges, or ask
    the owner for the order.
-3. **`PlayerMixin` under the cohesion gate.** A 1,190-line mixin may read as two groups (the park, autosave). That
+3. **`PlayerMixin` under the cohesion gate.** The owner's H1/H2 rulings take the park and autosave to `PrimaryAvatar`, which removes the two likeliest outlier groups. That
    is evidence for H1 and H2, not a ceiling to raise.
 4. **K9 changes what an unloaded hand reads as.** Today the roster is additive; after, a hand with no record that
    stands leaves it when it unloads and returns when its place re-creates it. This matches a logic reload today.
