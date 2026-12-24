@@ -222,6 +222,52 @@ export default class AccessRegistry extends AccessRegistryBase {
   }
 
   /**
+   * ⭐ {@link canAtPath} for MANY paths at once (forums W12c): the same
+   * legs per path — the agent's extent, the self-home root, the covering
+   * owner, the venue-records carve-out — but each DISTINCT owner is asked
+   * once, as `ParcelRegistry.extentsHeldBy` asks it. Chat's and Post's
+   * subject list asked the owner question per subject; most subjects share
+   * a handful of owners, and an organization's or an office's answer is a
+   * read, so 29 subjects cost ~1.7 s warm (4.7 s at load 9). Returns the
+   * paths the subject holds the pen at.
+   */
+  @CallSecurity(AccessApiCallers)
+  public async canAtPaths(
+    subject: Stuff | null,
+    _action: TreeAction,
+    paths: readonly string[],
+  ): Promise<Set<string>> {
+    const out = new Set<string>();
+    if (subject === null) return out;
+    const memberKey = this.memberKeyOf(subject);
+    if (memberKey === null) return out;
+    const home = ParcelApi.homePathFor(memberKey);
+    const byOwner = new Map<string, Promise<boolean>>();
+    for (const path of paths) {
+      if (this.outsideAgentExtent(path)) continue;
+      if (path === home) {
+        out.add(path);
+        continue;
+      }
+      const owner = await ParcelApi.ownerOf(path);
+      if (owner !== null) {
+        const key = JSON.stringify(owner);
+        let holds = byOwner.get(key);
+        if (holds === undefined) {
+          holds = this.subjectIsOwnerMember(subject, memberKey, owner);
+          byOwner.set(key, holds);
+        }
+        if (await holds) {
+          out.add(path);
+          continue;
+        }
+      }
+      if (await this.canWriteVenueRecord(subject, path)) out.add(path);
+    }
+    return out;
+  }
+
+  /**
    * ⭐ The readers setting that governs `path` — the nearest folder at or
    * above it that has its own (privacy-holes D2), or null when none does
    * and the default applies. Loads the settings on first use.

@@ -37,4 +37,14 @@ describe("mergeHistory", () => {
     const held = [frame("a", 10)];
     expect(mergeHistory(held, [{ id: "a", topic: "speech.channel", body: "x", at: 10 }])).toBe(held);
   });
+
+  it("⭐ a held line with no gutter number takes the one the history gave it (W12b)", () => {
+    const held = [frame("bf", 10, { commandId: "cmd-9" })];
+    const out = mergeHistory(held, [
+      { id: "ring-9", topic: "speech.channel", body: "x", at: 10, commandId: "cmd-9", frameId: 41 },
+    ]);
+    expect(out).toHaveLength(1);
+    expect(out[0]!.frameId).toBe(41);
+    expect(out[0]!.id).toBe("bf");
+  });
 });

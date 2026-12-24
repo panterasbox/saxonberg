@@ -310,6 +310,8 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     scope: ForumSubscriptionScope,
     viewer: Stuff & Sensor,
   ): Promise<ProjectedSet | null> {
+    const tW12c = performance.now(); // W12C-PROFILE (temporary)
+    try {
     if (scope.kind === 'subjects') {
       return { of: 'subject', records: await this.projectSubjects(viewer) };
     }
@@ -319,6 +321,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     }
     const entries = await this.projectEntryScope(scope, viewer);
     return entries === null ? null : { of: 'entry', records: entries };
+    } finally { console.info(`W12C-PROFILE ${scope.kind} ${scope.id} ${(performance.now() - tW12c).toFixed(0)}ms`); }
   }
 
   /** An index, board or thread scope: entry records. */
@@ -385,6 +388,10 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     const chatMarks = MixinApi.isSubjectSubscriber(viewer)
       ? viewer.readMarksOf(subjects.filter((s) => s.hasChat()).map((s) => chatPlace(s.getPath())))
       : new Map<string, number>();
+    // ⭐ Which of them the reader holds the pen at — ONE pass, each title
+    // owner asked once (W12c: asked per subject it was ~95 % of the
+    // snapshot, 1.7 s of 1.7 s for 29 subjects warm).
+    const held = await AccessApi.mayWriteAllAs(viewer, [...paths]);
     const out: ForumSubjectRecord[] = [];
     for (const s of subjects) {
       let openObjections = 0;
@@ -409,7 +416,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
         // they never chose (followed by default, which keeps a channel among
         // Chat's channels until it is left). Your boards: where they hold the pen.
         ...(MixinApi.isSubjectSubscriber(viewer) ? followedOf(viewer.getSubjectSubscription(s.getPath())) : {}),
-        ...((await this.holdsPath(viewer, s.getPath())) ? { held: true as const } : {}),
+        ...(held.has(s.getPath()) ? { held: true as const } : {}),
         ...(flairs.length > 0 ? { flairs: [...flairs] } : {}),
         ...(chatMarks.has(chatPlace(s.getPath())) ? { chatReadAt: chatMarks.get(chatPlace(s.getPath()))! } : {}),
       });

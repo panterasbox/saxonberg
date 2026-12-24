@@ -206,8 +206,23 @@ const LINE_CONTROL_ICONS: Readonly<Record<string, string>> = {
 /** Lines closer than this from one speaker read as one group. */
 const GROUP_GAP_MS = 7 * 60_000;
 
-/** Who a line is from, for grouping: the body it names, else its words. */
-function speakerKey(l: ChatLine): string {
+/**
+ * ⭐ Is this line YOURS (W12b)? Your own copy says so (`audience:actor`);
+ * a line from the channel's history is a reader's copy, so it is yours when
+ * the body it names is yours — or, after a restart, when it is signed with
+ * your name in full.
+ */
+function isMine(l: ChatLine, selfStuff: string | null, selfName: string): boolean {
+  if (isOwn(l.frame)) return true;
+  const actor = l.sender[0];
+  if (actor?.kind !== "tag") return false;
+  const id = actor.attrs["stuff-id"];
+  return (selfStuff !== null && id === selfStuff) || (selfName !== "" && l.senderName === selfName);
+}
+
+/** Who a line is from, for grouping: you by identity (your copy or history's), else the body it names, else its words. */
+function speakerKey(l: ChatLine, mine: boolean): string {
+  if (mine) return "self";
   const actor = l.sender[0];
   if (actor?.kind === "tag") return `#${actor.attrs["stuff-id"] ?? ""}:${l.senderName ?? ""}`;
   return l.sender.map((n) => (n.kind === "text" ? n.text : "")).join("");
@@ -258,14 +273,14 @@ export function Stream({ lines, mayPin, onReply, onSend, onPreview }: StreamProp
     const prev = idx > 0 ? parsed[idx - 1] : undefined;
     // A line that names no speaker (one taken back) carries no disc or name.
     const nameless = speakerWords(l) === "?";
+    const own = isMine(l, selfStuff, selfName);
     const start =
       !nameless &&
       (prev === undefined ||
-        speakerKey(prev) !== speakerKey(l) ||
+        speakerKey(prev, isMine(prev, selfStuff, selfName)) !== speakerKey(l, own) ||
         l.frame.timestamp - prev.frame.timestamp > GROUP_GAP_MS);
     const f = l.frame;
     const n = f.frameId;
-    const own = isOwn(f);
     const control = (label: string, run: () => void, cmd?: string): React.ReactElement => (
       <Tip tip={controlDoc(label, cmd, LINE_CONTROL_WORDS[label])}>
         <Control

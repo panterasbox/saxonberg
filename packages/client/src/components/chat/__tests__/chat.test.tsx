@@ -206,6 +206,21 @@ describe("the stream's hover menu: every control is a command from the sheet", (
     expect(onSend).toHaveBeenLastCalledWith(`react --msg ${theirs.frameId} wave`);
   });
 
+  it("⭐ a history line naming YOUR body is yours: it groups with your own copy and offers Edit (W12b)", () => {
+    useStore.setState({ selfAvatarId: "s-remy" });
+    const mine = line(floor, "first", { body: `[floor] You: <msg>first</msg>`, tags: [`channel:${floor}`, "audience:actor"] });
+    const fromHistory = line(floor, "second");
+    render(<Stream lines={[mine, fromHistory]} mayPin={false} onReply={() => undefined} onSend={() => undefined} onPreview={() => undefined} />);
+    const [a, b] = screen.getAllByTestId("chat-line");
+    expect(a!.getAttribute("data-group-start")).toBe("true");
+    expect(b!.getAttribute("data-group-start")).toBe("false");
+    expect(b!.getAttribute("data-own")).toBe("true");
+    const more = b!.querySelector('[data-control="more"]');
+    if (more) fireEvent.click(more);
+    expect(b!.querySelector('[data-control="Edit"]')).not.toBeNull();
+    useStore.setState({ selfAvatarId: null });
+  });
+
   it("a pinned line shows its mark and offers Unpin; a reader who may not pin sees neither", () => {
     const pinned = line(floor, "x", { body: `[floor] <player stuff-id="s-remy">Remy</player>: <msg pinned="true">x</msg>` });
     const { unmount } = render(<Stream lines={[pinned]} mayPin onReply={() => undefined} onSend={() => undefined} onPreview={() => undefined} />);

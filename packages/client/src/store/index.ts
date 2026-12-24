@@ -1225,6 +1225,19 @@ function appendMissing(
  * Returns the buffer itself when nothing is missing.
  */
 export function mergeHistory(buffer: readonly Frame[], lines: readonly ChatHistoryLine[]): Frame[] {
+  // ⭐ A held line with no gutter number this session (a backfilled one)
+  // takes the number the history gave it — so its controls work (W12b).
+  const numberOf = new Map(
+    lines.filter((l) => l.commandId !== undefined && l.frameId !== undefined).map((l) => [l.commandId!, l.frameId!]),
+  );
+  let numbered = false;
+  const held = buffer.map((f) => {
+    const n = f.commandId !== undefined && f.frameId === undefined ? numberOf.get(f.commandId) : undefined;
+    if (n === undefined) return f;
+    numbered = true;
+    return { ...f, frameId: n };
+  });
+  buffer = numbered ? held : buffer;
   const acts = new Set(buffer.map((f) => f.commandId).filter((c): c is string => c !== undefined));
   const ids = new Set(buffer.map((f) => f.id));
   const missing: Frame[] = lines
@@ -1236,6 +1249,7 @@ export function mergeHistory(buffer: readonly Frame[], lines: readonly ChatHisto
       timestamp: l.at,
       ...(l.tags !== undefined ? { tags: l.tags } : {}),
       ...(l.commandId !== undefined ? { commandId: l.commandId } : {}),
+      ...(l.frameId !== undefined ? { frameId: l.frameId } : {}),
     }));
   if (missing.length === 0) return buffer as Frame[];
   const out = [...buffer];

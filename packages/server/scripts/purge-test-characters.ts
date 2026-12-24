@@ -227,21 +227,47 @@ async function main(): Promise<void> {
     }
     const avatarPaths = [...playerIds].map((pid) => `/platform/agent/Avatar/${pid}`);
 
+    // ⭐ The boards they started (forums W12b): `subject make /forum/<name>`
+    // subdivides a parcel to its maker and files the subject — a walk left
+    // one behind per run, cluttering every reader's lists. A board under
+    // `/forum` whose subject document a purged character owns goes with them:
+    // its documents, its entries and their votes, its parcel. (Its chat ring
+    // is runtime state; the append-only `forum_events` / `parcel_events` stay
+    // — see the header.) ⚠ A running server keeps its own copy of the board
+    // until it restarts.
+    const boards = (
+      await db
+        .collection(Collections.Documents)
+        .find({ kind: 'subject', owner: { $in: avatarPaths }, path: { $regex: '^/forum/[^/]+$' } })
+        .project({ path: 1 })
+        .toArray()
+    ).map((d) => String(d.path));
+    const under = boards.length > 0
+      ? { $regex: `^(${boards.map((b) => b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(/|$)` }
+      : null;
+    const boardEntries = under
+      ? (await db.collection(Collections.ForumEntries).find({ subject: under }).project({ _id: 1 }).toArray()).map((e) => String(e._id))
+      : [];
+
     const doomed = {
+      boards: boards.length,
+      boardEntries: boardEntries.length,
       profiles: selected.length,
       users: users.length,
-      avatarRows: await db
-        .collection(Collections.Domain)
-        .countDocuments({ path: { $in: avatarPaths } }),
+      // ⚠ A character has no per-player template row any more (identity is
+      // snapshot-backed) — `Collections.Domain` is gone, and naming it made
+      // this whole purge throw and "skip" every run (W12b found 22 e2e
+      // accounts left behind). A body's record is its snapshots, keyed by scope.
       snapshots: await db
         .collection(Collections.HolderSnapshots)
-        .countDocuments({ owner: { $in: avatarPaths } }),
+        .countDocuments({ $or: [{ owner: { $in: avatarPaths } }, { scope: { $in: avatarPaths } }] }),
     };
 
     console.log(
       `purge-test-characters: ${doomed.profiles} Google link(s), ` +
-        `${doomed.users} user(s), ${doomed.avatarRows} avatar row(s), ` +
-        `${doomed.snapshots} snapshot(s)`,
+        `${doomed.users} user(s), ` +
+        `${doomed.snapshots} snapshot(s), ${doomed.boards} board(s) ` +
+        `with ${doomed.boardEntries} entr(ies)`,
     );
 
     if (args.dryRun) {
@@ -249,12 +275,15 @@ async function main(): Promise<void> {
       return;
     }
 
-    await db
-      .collection(Collections.Domain)
-      .deleteMany({ path: { $in: avatarPaths } });
+    if (under) {
+      await db.collection(Collections.ForumVotes).deleteMany({ entry: { $in: boardEntries } });
+      await db.collection(Collections.ForumEntries).deleteMany({ subject: under });
+      await db.collection(Collections.Documents).deleteMany({ path: under });
+      await db.collection(Collections.Parcels).deleteMany({ extent: under });
+    }
     await db
       .collection(Collections.HolderSnapshots)
-      .deleteMany({ owner: { $in: avatarPaths } });
+      .deleteMany({ $or: [{ owner: { $in: avatarPaths } }, { scope: { $in: avatarPaths } }] });
     await db
       .collection(Collections.Users)
       .deleteMany({ _id: { $in: users.map((u) => u._id) } });

@@ -342,6 +342,25 @@ export class AccessApi {
   }
 
   /**
+   * ⭐ {@link mayWriteAs} for MANY paths (forums W12c): the paths among
+   * `paths` where `person` holds the pen, each distinct title owner asked
+   * once — the subject list's `held` for every subject in one pass. Asked
+   * as `person`, gated to the forum source like its one-path sibling.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry'))
+  public static async mayWriteAllAs(person: Stuff, paths: readonly string[]): Promise<Set<string>> {
+    return ExecutionContextApi.runRoot(
+      AccessApi,
+      'access.query',
+      async () => {
+        AccessApi.requireActor(person);
+        return logic().canAtPaths(person, 'write-document', paths);
+      },
+      { acting: { actor: person }, circleScope: OMNI_SCOPE },
+    );
+  }
+
+  /**
    * ⭐ **Set the readers of a subject the code has just made** (floor S20,
    * P24) — the same change {@link setReaders} makes, by the code that made
    * the subject rather than its holder: a party's chat (private, its party

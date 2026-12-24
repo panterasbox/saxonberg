@@ -10,12 +10,14 @@
  * this is a keyed read of one ring, never a scan; a line taken back reads
  * as taken back (the ring is amended in place).
  *
- * ⚠ A read, not a dispatch: nothing runs, nothing is learned or written.
+ * ⚠ A read, not a dispatch: nothing runs, nothing is learned or written —
+ * beyond the gutter numbers this socket now shows (below).
  */
 
 import { ExecutionContextApi } from '../../mud/api/execution-context';
 import { MixinApi } from '../../mud/api/mixin';
 import { ChatApi } from '../../mud/api/chat';
+import { ReactionApi } from '../../mud/api/reaction';
 import type { Stuff } from '../../mud/lib/stuff/Stuff';
 import type { Sensor } from '../../mud/lib/message/Sensor';
 import type { ChatHistoryLine, ChatHistoryMessage, ChatHistoryResultEnvelope } from '@saxonberg/types';
@@ -36,14 +38,30 @@ export const handleChatHistory: InboundHandler = async (ctx, message) => {
         ExecutionContextApi.tagActingAuthor(reader);
         const res = await ChatApi.historyFor(reader, channel);
         if (!res.ok) return null;
-        return res.frames.map((f): ChatHistoryLine => ({
-          id: f.id,
-          topic: f.topic,
-          body: f.body,
-          ...(f.tags !== undefined ? { tags: [...f.tags] } : {}),
-          at: f.meta?.timestamp ?? 0,
-          ...(f.meta?.commandId !== undefined ? { commandId: f.meta.commandId } : {}),
-        }));
+        return res.frames.map((f): ChatHistoryLine => {
+          const commandId = f.meta?.commandId;
+          // ⭐ A line this screen now holds gets a gutter number on THIS
+          // socket (forums W12b), exactly as a delivered line does — so
+          // Edit, Delete, React and Pin work on it through the commands that
+          // already exist (`chat edit <#>`, …), and the server still decides
+          // who may (the line's author, the channel's holder).
+          const numbered =
+            commandId !== undefined && ReactionApi.isReactableTopic(f.topic) && ReactionApi.isReactableAct(commandId);
+          const frameId = numbered ? ctx.interactive.nextFrameId() : undefined;
+          if (frameId !== undefined && commandId !== undefined) {
+            ctx.interactive.registerReactions();
+            ctx.interactive.noteDeliveredFrame(frameId, commandId);
+          }
+          return {
+            id: f.id,
+            topic: f.topic,
+            body: f.body,
+            ...(f.tags !== undefined ? { tags: [...f.tags] } : {}),
+            at: f.meta?.timestamp ?? 0,
+            ...(commandId !== undefined ? { commandId } : {}),
+            ...(frameId !== undefined ? { frameId } : {}),
+          };
+        });
       }, { acting: { actor: reader } })
     : null;
   const template: Omit<ChatHistoryResultEnvelope, 'frameId'> = {

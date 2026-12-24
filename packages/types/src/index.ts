@@ -2609,6 +2609,8 @@ export interface ChatHistoryLine {
   at: number;
   /** The command that composed the line — the key an edit or a retraction finds it by. */
   commandId?: string;
+  /** The gutter number THIS screen now shows the line by — what `chat edit <#>` and the rest name it with. */
+  frameId?: number;
 }
 
 /** The answer: `lines: null` for a channel the asker may not read. */
