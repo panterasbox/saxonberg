@@ -661,9 +661,12 @@ export class VoteLogic extends ApiLogic {
     return [...ranking];
   }
 
-  /** The game clock, in whole-or-fractional game seconds (floor D12: never the wall clock). */
+  /**
+   * REAL seconds since the epoch (front-page D1): a timed vote's `closesAtS`
+   * and a ballot's `sinceS` are wall instants, so a game jump ends nothing.
+   */
   private nowS(): number {
-    return WorldClockApi.getNow().value;
+    return WorldClockApi.wallNowMs() / 1000;
   }
 
   /* ─────────────────────────── the record ───────────────────────────── */

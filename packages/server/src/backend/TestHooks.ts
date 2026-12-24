@@ -108,6 +108,7 @@ import { SecurityApi } from '../mud/api/security';
 import {
   TestHarnessApi,
   type ClockJump,
+  type WallJump,
   type StageReport,
   type WeatherPinReport,
   type TireReport,
@@ -645,6 +646,25 @@ export class TestHooks {
     return ExecutionContextApi.runRoot(TestHooks, 'advanceClock', () =>
       TestHarnessApi.advanceClock(duration, opts), { acting: { system: 'test-harness' } }
     );
+  }
+
+  /**
+   * TEST-ONLY: move the WALL clock forward by `seconds` (front-page D7) —
+   * what a real deadline reads. Same three gates as {@link advanceClock};
+   * no cap (nothing fires, nothing is replayed). Returns the real instant
+   * either side, epoch ms.
+   */
+  public static advanceWallClock(seconds: number): WallJump {
+    TestHooks.#assertTestMode('advanceWallClock');
+    return ExecutionContextApi.runRoot(TestHooks, 'advanceWallClock', () =>
+      TestHarnessApi.advanceWallClock(seconds), { acting: { system: 'test-harness' } }
+    );
+  }
+
+  /** TEST-ONLY: the real instant now, epoch ms — the read half of {@link advanceWallClock}. */
+  public static wallNow(): number {
+    TestHooks.#assertTestMode('wallNow');
+    return WorldClockApi.wallNowMs();
   }
 
   /**

@@ -34,7 +34,8 @@ import { Tip } from './tooltip/Tip';
 import type { TipSpec } from './tooltip/useTip';
 import { thingTip, termTip } from '../services/tooltipSource';
 import { commandDoc, detailDoc, wayDoc } from './doc/docs';
-import type { TooltipDoc } from '@saxonberg/types';
+import type { TooltipDoc, WhenForm } from '@saxonberg/types';
+import { formatWhen } from '../lib/stream/showTime';
 import { Illustration } from './doc/Illustration';
 
 /**
@@ -598,6 +599,20 @@ function renderNode(
           {children}
         </HighlightSpan>
       );
+    case 'when': {
+      // ⭐ A real instant (front-page D4): the server's words are the
+      // children (its fallback zone); the reader's own zone is ours, so the
+      // instant is re-worded here in the same form. A bad `at` keeps the
+      // server's words.
+      const at = Number(node.attrs.at);
+      const form: WhenForm = node.attrs.form === 'entry' ? 'entry' : 'civic';
+      if (!Number.isFinite(at)) return <React.Fragment key={key}>{children}</React.Fragment>;
+      return (
+        <time key={key} dateTime={new Date(at).toISOString()}>
+          {formatWhen(at, form)}
+        </time>
+      );
+    }
     case 'color':
       // Explicit literal-color tag — tint content by the palette
       // (friendly names resolved in paletteFor). When it wraps a

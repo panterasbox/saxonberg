@@ -78,7 +78,7 @@ const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 5));
 
 const docket = (n: number): FloorDocket => ({
   executive: 'Prime Minister',
-  seeking: [{ n, title: 'Consumer standing from tips', author: 'Ash', filed: '2 Teliminus', seconder: null, houses: null, pmUntil: null }],
+  seeking: [{ n, title: 'Consumer standing from tips', author: 'Ash', filed: { at: 1_800_000_000_000, words: 'Fri Jan 15, 12:00 AM' }, seconder: null, houses: null, pmUntil: null }],
   floor: [],
   awaiting: [],
   recently: [],

@@ -3459,15 +3459,34 @@ export interface HouseFigures extends HouseNames {
 }
 
 /**
+ * ⭐ How an MML `<when>` renders its instant (front-page D4): `civic` —
+ * *Tue Jan 12, 6:00 PM*, the floor's deadlines; `entry` — *Tue 2027-01-12
+ * 18:00 America/Los_Angeles*, a calendar line. The server words it in the
+ * fallback zone (Pacific); a client re-renders it in the reader's own.
+ */
+export type WhenForm = 'civic' | 'entry';
+
+/**
+ * ⭐ A floor time as it leaves the server (front-page D5): the real instant
+ * (`at`, epoch ms) and the server's words for it (`words`, the `civic` form
+ * in the fallback zone). A screen formats `at` in its reader's zone; a line
+ * of text carries `words`.
+ */
+export interface FloorWhen {
+  at: number;
+  words: string;
+}
+
+/**
  * A house's certification of the version on the floor, in the floor's date
  * words: still counting · carried and waiting (when it crossed, when it
  * certifies itself) · held by its Speaker · certified.
  */
 export type HouseCertificationView =
   | { kind: 'counting' }
-  | { kind: 'waiting'; crossed: string; deadline: string }
-  | { kind: 'held'; reason: string; since: string }
-  | { kind: 'certified'; at: string; bySpeaker: boolean };
+  | { kind: 'waiting'; crossed: FloorWhen; deadline: FloorWhen }
+  | { kind: 'held'; reason: string; since: FloorWhen }
+  | { kind: 'certified'; at: FloorWhen; bySpeaker: boolean };
 
 /**
  * The executive's part in a passed bill: the window open, or what they did
@@ -3475,16 +3494,16 @@ export type HouseCertificationView =
  * the day of its last certification (`passed`, with the body's name).
  */
 export type PrimeMinisterView =
-  | { kind: 'window'; until: string }
-  | { kind: 'signed'; at: string }
-  | { kind: 'vetoed'; at: string; reason: string }
-  | { kind: 'silence'; at: string }
-  | { kind: 'passed'; at: string; body: string };
+  | { kind: 'window'; until: FloorWhen }
+  | { kind: 'signed'; at: FloorWhen }
+  | { kind: 'vetoed'; at: FloorWhen; reason: string }
+  | { kind: 'silence'; at: FloorWhen }
+  | { kind: 'passed'; at: FloorWhen; body: string };
 
 /** One house as `chamber` shows it. */
 export interface ChamberView extends HouseNames {
   /** Its Speaker by name (and since when, where the record says), or null while the seat is vacant. */
-  speaker: { name: string; since: string | null } | null;
+  speaker: { name: string; since: FloorWhen | null } | null;
   /** How many members carry weight in it — its roll. */
   members: number;
   /** The weight a quorum needs, and the house's whole weight, whole. */
@@ -3493,9 +3512,9 @@ export interface ChamberView extends HouseNames {
   /** Its room, where one is kept, and whether everyone reads it. */
   room: { path: string; readers: 'public' | 'private' } | null;
   /** The counts carried and waiting certification: when each crossed, and when it certifies itself. */
-  waiting: Array<{ n: number; carried: string; deadline: string }>;
+  waiting: Array<{ n: number; carried: FloorWhen; deadline: FloorWhen }>;
   /** The counts its Speaker holds, with the public reason. */
-  held: Array<{ n: number; reason: string; since: string }>;
+  held: Array<{ n: number; reason: string; since: FloorWhen }>;
 }
 
 /**
@@ -3523,14 +3542,14 @@ export interface DocketBill {
   title: string;
   /** The name of who filed the version in question. */
   author: string;
-  /** When that version was filed, in the floor's date words. */
-  filed: string;
+  /** When that version was filed. */
+  filed: FloorWhen;
   /** Who seconded the version on the floor, by name; null while it seeks a second. */
   seconder: string | null;
   /** Each house's count, on the floor; null while it seeks a second. */
   houses: HouseFigures[] | null;
-  /** For a bill awaiting the Prime Minister: until when, in the floor's date words. */
-  pmUntil: string | null;
+  /** For a bill awaiting the Prime Minister: until when. */
+  pmUntil: FloorWhen | null;
 }
 
 /** A bill that left the floor lately (or was vetoed), and how. */
@@ -3562,7 +3581,7 @@ export interface BillPosition {
 /** A version by its number and filing date words. */
 export interface BillVersionLine {
   version: number;
-  filed: string;
+  filed: FloorWhen;
 }
 
 /** One bill in full (`bill <n>`). */
@@ -3612,8 +3631,8 @@ export interface ClosingFigures {
   keep: number;
   quorumMet: boolean;
   carries: boolean;
-  /** When a crossing certifies itself, in the floor's date words; null while it does not carry. */
-  certifies: string | null;
+  /** When a crossing certifies itself; null while it does not carry. */
+  certifies: FloorWhen | null;
 }
 
 /** One round of a ranked count, published without names of voters or weights (G5): each candidate's share, and who was dropped. */
@@ -3645,14 +3664,13 @@ export type ElectionView = HouseNames & {
   seatName: string;
 } & (
   | { kind: 'nominations'; candidates: ElectionCandidateView[]; closing: ClosingFigures | null; reopened: ElectionReopenedView | null }
-  | { kind: 'voting'; runoff: boolean; closed: string; until: string; candidates: ElectionCandidateView[] }
+  | { kind: 'voting'; runoff: boolean; closed: FloorWhen; until: FloorWhen; candidates: ElectionCandidateView[] }
   | {
       kind: 'seated';
       name: string;
-      /** When the winner was seated: the full time words, and the day alone. */
-      seated: string;
-      seatedDay: string;
-      attested: { by: string; at: string } | null;
+      /** When the winner was seated. */
+      seated: FloorWhen;
+      attested: { by: string; at: FloorWhen } | null;
       rounds: ElectionRoundView[];
       /** Every ballot's ranking, by candidate name — no voter, no weight. */
       rankings: string[][];

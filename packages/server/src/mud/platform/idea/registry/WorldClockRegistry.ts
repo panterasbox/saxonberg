@@ -174,6 +174,12 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
   private paused = false;
   /** Injectable real clock — every real-clock read goes through this. */
   private nowMs: () => number = Date.now;
+  /**
+   * ⭐ A test world's jump of the WALL clock (front-page D1/D7): added to
+   * {@link wallNowMs} only, never to the game clock's anchor, and held in
+   * memory only — a restart drops it, as it drops every test seam.
+   */
+  private wallOffsetMs = 0;
   /** Suppress live heartbeat; tests drive `onHeartbeat` manually. */
   private testMode = false;
 
@@ -230,6 +236,28 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
   @CallSecurity(WorldClockApiCallers)
   public isPaused(): boolean {
     return this.paused;
+  }
+
+  /** The real instant now, epoch ms — the injected real clock plus a test world's wall jump. */
+  @CallSecurity(WorldClockApiCallers)
+  public wallNowMs(): number {
+    return this.nowMs() + this.wallOffsetMs;
+  }
+
+  /**
+   * Move the wall clock forward by `ms` (front-page D7). Nothing fires and
+   * nothing is replayed: a wall deadline acts at the first read after it,
+   * and the game clock does not move.
+   */
+  @CallSecurity(WorldClockApiCallers)
+  public advanceWall(ms: number): void {
+    SecurityApi.assertNotFromEval('advanceWall', 'testharness wall-advance <dur>');
+    this.assertNotQuarantined('advanceWall');
+    if (!Number.isFinite(ms) || ms < 0) {
+      throw new Error(`WorldClockApi.advanceWall: real time only runs forward (got ${ms} ms)`);
+    }
+    this.wallOffsetMs += ms;
+    console.info(`WorldClockApi: the wall clock jumped ${Math.round(ms / 1000)} s (offset ${Math.round(this.wallOffsetMs / 1000)} s)`);
   }
 
   /* ─── persistence (own-thing model) ─── */
@@ -471,6 +499,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     }
     this.testMode = true;
     this.nowMs = () => 0;
+    this.wallOffsetMs = 0;
     this.anchorGameTimeS = 0;
     this.anchorRealMs = 0;
     this.scale = WorldClockApi.DEFAULT_SCALE;

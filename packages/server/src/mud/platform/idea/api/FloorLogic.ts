@@ -21,8 +21,7 @@ import { AppApi } from '../../../api/app';
 import { GrammarApi } from '../../../api/grammar';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { TemplatePathPrefixes } from '../../../lib/paths';
-import { DefaultCalendar } from '../../../lib/time/DefaultCalendar';
-import { Quantity } from '../../../lib/quantity';
+import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
 import { CompactApi } from '../../../api/compact';
 import { ParcelApi } from '../../../api/parcel';
 import { MixinApi } from '../../../api/mixin';
@@ -32,7 +31,7 @@ import { MessageApi } from '../../../api/message';
 import { StreamApi } from '../../../api/stream';
 import { Mml } from '../../../api/mml';
 import { SubscriptionApi } from '../../../api/subscription';
-import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
+import { SUBSCRIPTION_SOURCES, type FloorWhen } from '@saxonberg/types';
 import { HouseCount, type HouseBallot, type HouseRule } from '../../../lib/vote/HouseCount';
 import { Delegations, type DelegationEvent, type DelegationRecord, type CarriedDelegations } from '../../../lib/governance/Delegations';
 import { law, LawClause } from '../../../lib/governance/LawBinding';
@@ -133,8 +132,8 @@ const DRAFTS = 'bills';
 /** A house of the body: its key, its names, its roll, its seat (the body's declaration). */
 type House = BodyHouse;
 
-/** Each body's one wake (D11, D134): `floor-wake:<body path>`, replaced on every arm. */
-const WAKE_TAG = 'floor-wake';
+/** The system a body's wake runs as (front-page D3; one wake per body, replaced on every arm). */
+const WAKE_SYSTEM = 'floor';
 
 /**
  * ⭐ One body's floor (D2, D11, D74, D101, D102; bodies D134, D135): its
@@ -148,7 +147,7 @@ interface FloorState {
   /** The one write turn (D11's chain, per body — its writes are few). */
   turn: Promise<unknown>;
   /**
-   * ⭐ D74: the game second of this process's last reconcile — no crossing
+   * ⭐ D74: the real second (front-page D1) of this process's last reconcile — no crossing
    * is stamped before it (`HouseCount.walk`). Kept in the process only:
    * after a restart a record's own newest event is the floor (every event
    * was appended at a reading), which is never later than the truth.
@@ -162,7 +161,7 @@ interface FloorState {
    * ⭐⭐ D101: the floor as the last walk left it — the earliest moment
    * anything falls due (null: nothing does), the write count, the standing
    * revision, the settings it was walked at, and (D135) the holder rolls'
-   * fingerprint. While the game clock is short of that moment and none of
+   * fingerprint. While the wall clock is short of that moment and none of
    * them moved, a read does not walk the floor again: nothing can be due.
    * ⚠ Decay moves no revision — a fading figure reaches the floor at its
    * next walk. Null: walk.
@@ -182,6 +181,12 @@ interface FloorState {
   methods: Map<string, StampedMethod>;
   /** The body's delegations as read since the last write (D40) — a write forgets them. */
   delegations: Promise<Delegations> | null;
+  /**
+   * ⭐ The body's one wake (front-page D3) — a Node timer at the next real
+   * deadline, replaced on every arm. A hint only: the read is the truth, and
+   * a restart loses it (the first read re-arms).
+   */
+  wake: ScheduleHandle | null;
 }
 
 /**
@@ -234,7 +239,7 @@ interface Member {
  * plus one, taken inside the folder's own turn — after a wipe it starts
  * again at 1).
  *
- * ⭐⭐ Reconcile on read (D11): every call first appends what the game clock
+ * ⭐⭐ Reconcile on read (D11): every call first appends what the wall clock (front-page D1)
  * has made due — crossings, certifications, enactment by silence, the
  * override, lapses — each stamped with its true time ({@link BillLedger}),
  * then arms one wake at the next deadline, which reconciles again. Nothing
@@ -275,7 +280,7 @@ export class FloorLogic extends ApiLogic {
           n: bill.n,
           title: bill.title,
           author: await this.nameOf(state.pending.author),
-          filed: this.dateWords(state.pending.filedAtS, false),
+          filed: this.when(state.pending.filedAtS),
           seconder: null,
           houses: null,
           pmUntil: null,
@@ -285,13 +290,13 @@ export class FloorLogic extends ApiLogic {
           n: bill.n,
           title: bill.title,
           author: await this.nameOf(state.onFloor.version.author),
-          filed: this.dateWords(state.onFloor.version.filedAtS, false),
+          filed: this.when(state.onFloor.version.filedAtS),
           seconder: await this.nameOf(state.onFloor.second.by),
           houses: await this.housesOf(body, state.onFloor.second, ledger, windows, null),
-          pmUntil: null as string | null,
+          pmUntil: null as FloorWhen | null,
         };
         if (state.stage === 'passed' && state.passedAtS !== null) {
-          out.awaiting.push({ ...row, pmUntil: this.dateWords(state.passedAtS + windows.vetoWindowS, true) });
+          out.awaiting.push({ ...row, pmUntil: this.when(state.passedAtS + windows.vetoWindowS) });
         } else out.floor.push(row);
         if (state.veto !== null) {
           recent.push({ at: state.veto.atS, row: { n: bill.n, how: 'vetoed', reason: state.veto.reason } });
@@ -343,9 +348,9 @@ export class FloorLogic extends ApiLogic {
       const earlier: BillVersionLine[] = bill.versions
         .filter((v) => v.version < current.version)
         .sort((a, b) => b.version - a.version)
-        .map((v) => ({ version: v.version, filed: this.dateWords(v.filedAtS, false) }));
+        .map((v) => ({ version: v.version, filed: this.when(v.filedAtS) }));
       if (earlier.length > 0) {
-        versions = { current: { version: current.version, filed: this.dateWords(current.filedAtS, false) }, earlier };
+        versions = { current: { version: current.version, filed: this.when(current.filedAtS) }, earlier };
       }
     }
     const houses = state.onFloor !== null ? await this.housesOf(body, state.onFloor.second, ledger, windows, bill) : null;
@@ -1345,7 +1350,7 @@ export class FloorLogic extends ApiLogic {
       // ⭐ The voter's own screen reads their ballot back (D114): poked for
       // THEIR body alone — a secret ballot changes no public read.
       SubscriptionApi.poke(SUBSCRIPTION_SOURCES.floor, member.body);
-      return this.yes('floor-election-ballot', { names: ranked, until: this.dateWords(phase.closesAtS, true) });
+      return this.yes('floor-election-ballot', { names: ranked, until: this.whenFact(phase.closesAtS) });
     });
   }
 
@@ -1527,10 +1532,9 @@ export class FloorLogic extends ApiLogic {
         ...names,
         kind: 'seated',
         name,
-        seated: this.dateWords(phase.atS, true),
-        seatedDay: this.dateWords(phase.atS, false),
+        seated: this.when(phase.atS),
         attested:
-          phase.attested !== null ? { by: await this.nameOf(phase.attested.by), at: this.dateWords(phase.attested.atS, false) } : null,
+          phase.attested !== null ? { by: await this.nameOf(phase.attested.by), at: this.when(phase.attested.atS) } : null,
         rounds,
         rankings: (result?.rankings ?? []).map((ranking) => ranking.map(nameOfAnswer)),
         candidates: await this.candidateViews(phase.candidates),
@@ -1545,8 +1549,8 @@ export class FloorLogic extends ApiLogic {
         ...names,
         kind: 'voting',
         runoff: phase.runoff,
-        closed: this.dateWords(phase.closedAtS, false),
-        until: this.dateWords(phase.closesAtS, true),
+        closed: this.when(phase.closedAtS),
+        until: this.when(phase.closesAtS),
         candidates: await this.candidateViews(phase.candidates),
       };
     }
@@ -1560,7 +1564,7 @@ export class FloorLogic extends ApiLogic {
         keep: share(count.oppose),
         quorumMet: count.quorumMet(),
         carries: phase.closing.crossing !== null,
-        certifies: phase.closing.crossing !== null ? this.dateWords(phase.closing.crossing.deadlineS, true) : null,
+        certifies: phase.closing.crossing !== null ? this.when(phase.closing.crossing.deadlineS) : null,
       };
     }
     return {
@@ -1987,18 +1991,26 @@ export class FloorLogic extends ApiLogic {
     return kept;
   }
 
-  /** Arm the body's one wake (replacing its last) — game time (D12); it reconciles that body. */
+  /**
+   * Arm the body's one wake (replacing its last) at the next REAL deadline
+   * (front-page D3); it reconciles that body. A hint, never the truth: the
+   * first read at or after a deadline acts whether or not the wake fired
+   * (a restart, a test world's wall jump). Not the game clock — a paused or
+   * jumped world clock must neither delay nor hasten a real deadline.
+   */
   private arm(body: Body, nextS: number | null): void {
-    const tag = `${WAKE_TAG}:${body.getPath()}`;
-    WorldClockApi.cancelByTag(tag);
+    const floor = this.floorOf(body);
+    if (floor.wake !== null) ScheduleApi.cancel(floor.wake);
+    floor.wake = null;
     if (nextS === null) return;
-    WorldClockApi.at(
-      Quantity.of(nextS, 's'),
+    floor.wake = ScheduleApi.schedule(
+      Math.max(0, nextS * 1000 - WorldClockApi.wallNowMs()),
       () => {
+        floor.wake = null;
         // A wake that fails is a defect said aloud; the next read reconciles again.
         this.reconcile(body).catch((err: unknown) => console.error(`FloorLogic: ${body.getPath()}'s wake could not reconcile`, err));
       },
-      { tag },
+      { system: WAKE_SYSTEM },
     );
   }
 
@@ -2207,12 +2219,12 @@ export class FloorLogic extends ApiLogic {
     if (state.stage === 'passed' && state.onFloor !== null) {
       const closesAtS = state.passedAtS !== null ? state.passedAtS + windows.vetoWindowS : null;
       if (closesAtS !== null && now >= closesAtS) {
-        return { ok: false, reason: 'floor-window-closed', facts: { n: bill.n, date: this.dateWords(closesAtS, true) } };
+        return { ok: false, reason: 'floor-window-closed', facts: { n: bill.n, date: this.whenFact(closesAtS) } };
       }
       return { ok: true, version: state.onFloor.version.version };
     }
     if (state.stage === 'enacted-by-silence' && state.enacted !== null) {
-      return { ok: false, reason: 'floor-window-closed', facts: { n: bill.n, date: this.dateWords(state.enacted.atS, true) } };
+      return { ok: false, reason: 'floor-window-closed', facts: { n: bill.n, date: this.whenFact(state.enacted.atS) } };
     }
     return { ok: false, reason: 'floor-nothing-awaits', facts: { executive } };
   }
@@ -2326,6 +2338,7 @@ export class FloorLogic extends ApiLogic {
         refs: new Map(),
         methods: new Map(),
         delegations: null,
+        wake: null,
       };
       this.floors.set(path, floor);
     }
@@ -2451,11 +2464,11 @@ export class FloorLogic extends ApiLogic {
       case 'counting':
         return { kind: 'counting' };
       case 'waiting':
-        return { kind: 'waiting', crossed: this.dateWords(c.crossedAtS, true), deadline: this.dateWords(c.deadlineS, true) };
+        return { kind: 'waiting', crossed: this.when(c.crossedAtS), deadline: this.when(c.deadlineS) };
       case 'held':
-        return { kind: 'held', reason: c.reason, since: this.dateWords(c.sinceS, false) };
+        return { kind: 'held', reason: c.reason, since: this.when(c.sinceS) };
       case 'certified':
-        return { kind: 'certified', at: this.dateWords(c.atS, true), bySpeaker: c.by !== 'itself' };
+        return { kind: 'certified', at: this.when(c.atS), bySpeaker: c.by !== 'itself' };
     }
   }
 
@@ -2465,12 +2478,12 @@ export class FloorLogic extends ApiLogic {
    * on the day of its last certification, in the executive's place.
    */
   private primeMinisterOf(body: Body, state: BillState, windows: FloorWindows): PrimeMinisterView | null {
-    if (state.enacted?.how === 'passed') return { kind: 'passed', at: this.dateWords(state.enacted.atS, false), body: body.getName() };
-    if (state.enacted?.how === 'signed') return { kind: 'signed', at: this.dateWords(state.enacted.atS, false) };
-    if (state.enacted?.how === 'silence') return { kind: 'silence', at: this.dateWords(state.enacted.atS, false) };
-    if (state.veto !== null) return { kind: 'vetoed', at: this.dateWords(state.veto.atS, false), reason: state.veto.reason };
+    if (state.enacted?.how === 'passed') return { kind: 'passed', at: this.when(state.enacted.atS), body: body.getName() };
+    if (state.enacted?.how === 'signed') return { kind: 'signed', at: this.when(state.enacted.atS) };
+    if (state.enacted?.how === 'silence') return { kind: 'silence', at: this.when(state.enacted.atS) };
+    if (state.veto !== null) return { kind: 'vetoed', at: this.when(state.veto.atS), reason: state.veto.reason };
     if (state.stage === 'passed' && state.passedAtS !== null) {
-      return { kind: 'window', until: this.dateWords(state.passedAtS + windows.vetoWindowS, true) };
+      return { kind: 'window', until: this.when(state.passedAtS + windows.vetoWindowS) };
     }
     return null;
   }
@@ -2490,7 +2503,7 @@ export class FloorLogic extends ApiLogic {
         .at(-1);
       speaker = {
         name: (await PlayerApi.storedNameOf(holderPlayerId)) ?? 'somebody no longer on the rolls',
-        since: seated !== undefined && seated.subject.endsWith(`/${holderPlayerId}`) ? this.dateWords(seated.atS, false) : null,
+        since: seated !== undefined && seated.subject.endsWith(`/${holderPlayerId}`) ? this.when(seated.atS) : null,
       };
     }
     const roll = await this.rollFor(body, house);
@@ -2512,8 +2525,8 @@ export class FloorLogic extends ApiLogic {
       if (!this.isOnFloor(state)) continue;
       const c = ledger.houseAt(house.key, windows.certifyWindowS);
       if (c.kind === 'waiting') {
-        waiting.push({ n: bill.n, carried: this.dateWords(c.crossedAtS, true), deadline: this.dateWords(c.deadlineS, true) });
-      } else if (c.kind === 'held') held.push({ n: bill.n, reason: c.reason, since: this.dateWords(c.sinceS, false) });
+        waiting.push({ n: bill.n, carried: this.when(c.crossedAtS), deadline: this.when(c.deadlineS) });
+      } else if (c.kind === 'held') held.push({ n: bill.n, reason: c.reason, since: this.when(c.sinceS) });
     }
     return {
       ...this.namesOf(house),
@@ -3092,21 +3105,28 @@ export class FloorLogic extends ApiLogic {
   }
 
   /**
-   * ⭐ The floor's one date formatter (D12, G14): the game calendar's short
-   * form — day, month and hour (`17 Teliminus 20:00`), the year only when it
-   * is not this year; a date alone drops the hour (`2 Teliminus`).
+   * ⭐ The floor's one date formatter (front-page D4, D5): a real instant,
+   * its words the `civic` form in the fallback zone (*Tue Jan 12, 6:00 PM*).
+   * A view carries both; a line carries `Mml.when` built from it.
    */
-  private dateWords(atS: number, withHour: boolean): string {
-    const calendar = DefaultCalendar.singleton();
-    const at = Quantity.of(atS, 's');
-    const sameYear = calendar.decompose(at).year === calendar.decompose(WorldClockApi.getNow()).year;
-    const format = `{day} {month}${sameYear ? '' : ' {year}'}${withHour ? ' {hh}:{mm}' : ''}`;
-    return calendar.formatDate(at, format);
+  private when(atS: number): FloorWhen {
+    const at = Math.round(atS * 1000);
+    return { at, words: Mml.whenWords(at, 'civic') };
   }
 
-  /** The game clock in game seconds (D12: never the wall clock). */
+  /** A floor time as a line's fact — the `<when>` the client re-renders. */
+  private whenFact(atS: number): Mml {
+    const w = this.when(atS);
+    return Mml.when(w.at, 'civic', w.words);
+  }
+
+  /**
+   * The floor's clock in REAL seconds since the epoch (front-page D1): every
+   * window, vote and deadline is a real span. Never the game clock — a game
+   * jump ends nothing.
+   */
   private nowS(): number {
-    return WorldClockApi.getNow().value;
+    return WorldClockApi.wallNowMs() / 1000;
   }
 
   private yes(reason: string, facts: Record<string, unknown>): FloorAnswer {

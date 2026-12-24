@@ -198,6 +198,36 @@ export class WorldClockApi {
   }
 
   /**
+   * ⭐ **The real instant now, in epoch milliseconds** — the one wall-clock
+   * read for anything that keeps a REAL deadline (front-page D1: the
+   * floor's windows, its votes). `Date.now()` plus a test world's wall
+   * jump ({@link WorldClockApi.advanceWall}); the game clock
+   * ({@link WorldClockApi.getNow}) is a different clock and never moves
+   * with it.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static wallNowMs(): number {
+    return logic().wallNowMs();
+  }
+
+  /**
+   * Move the WALL clock forward by `ms`, in a test world only (front-page
+   * D7). Nothing fires and nothing is replayed — a real deadline acts at
+   * the first read at or after its instant — so there is no cap. The game
+   * clock does not move. Memory only: a restart drops the jump.
+   *
+   * @internal A test seam: not callable outside a test world, so not visible.
+   */
+  @TestOnly(
+    'In a test world, move the wall clock with `testharness wall-advance ' +
+      '<dur>` (or the wire harness\u2019s advanceWallClock). Nothing in the ' +
+      'game moves real time.',
+  )
+  public static advanceWall(ms: number): void {
+    logic().advanceWall(ms);
+  }
+
+  /**
    * ⛔ **A TEST SEAM. In a normal runtime this method does not exist.**
    *
    * Move world-time forward by `by`, firing every schedule the skipped

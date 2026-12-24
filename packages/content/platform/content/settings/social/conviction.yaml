@@ -4,7 +4,8 @@
 settings:
   # Conviction — a position on a bill weighs its holder's standing, ramped
   # linearly to full over one build period of unbroken hold (a changed answer
-  # restarts it). 7 days of game time (Standing Act S.4), so conviction
+  # restarts it). 7 real days (Standing Act S.4; the floor's clock is the wall
+  # clock — front-page D6), so conviction
   # rewards sustained commitment over a snap vote.
   - key: conviction.buildPeriodSeconds
     value: "604800"

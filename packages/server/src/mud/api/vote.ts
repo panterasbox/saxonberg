@@ -136,20 +136,20 @@ export interface OwnedVoteSpec {
   method?: VoteMethod;
   /** Whose roll the vote counts and how a member weighs (bodies D125) — a ranked vote's, read at the close. */
   weighs?: RollRef;
-  /** The game second it ends on its own. */
+  /** The real second (epoch, front-page D1) it ends on its own. */
   closesAtS?: number;
   /** It dies with the accounts at the nightly reset (D32). */
   wipedWithAccounts?: boolean;
 }
 
-/** A house's rule, as the count takes it — its two shares and its ramp in game seconds (floor D10). */
+/** A house's rule, as the count takes it — its two shares and its ramp in real seconds (floor D10, front-page D1). */
 export interface HouseRuleShares {
   carryShare: number;
   quorumShare: number;
   buildPeriodS: number;
 }
 
-/** One held position on a public vote: whose (an identity path), which answer, since which game second. */
+/** One held position on a public vote: whose (an identity path), which answer, since which real second (front-page D1). */
 export interface VotePosition {
   subject: string;
   answer: number;
@@ -304,7 +304,7 @@ export class VoteApi {
     return logic().closeOwned(n);
   }
 
-  /** One house's count of a standing-counted vote, against `roll`, by `rule`, at game second `atS` (now by default). */
+  /** One house's count of a standing-counted vote, against `roll`, by `rule`, at real second `atS` (front-page D1) (now by default). */
   @CallSecurity(FromFloor)
   public static houseCount(n: string, roll: RollRef, rule: HouseRuleShares, atS?: number): Promise<HouseCount> {
     return logic().houseCount(n, roll, rule, atS);

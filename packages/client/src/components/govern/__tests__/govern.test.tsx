@@ -17,7 +17,13 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
-import type { BillView, ChamberView, ElectionView, FloorDocket, FloorMine, FloorSnapshot, ForumSubjectRecord, HouseFigures } from "@saxonberg/types";
+import type { BillView, ChamberView, ElectionView, FloorDocket, FloorMine, FloorSnapshot, FloorWhen, ForumSubjectRecord, HouseFigures } from "@saxonberg/types";
+import { formatWhen } from "../../../lib/stream/showTime";
+
+/** A floor time on day `d` of January 2027 at `h`:00 UTC (front-page D5) — the screen words `at` in the reader's zone. */
+const on = (d: number, h = 2): FloorWhen => ({ at: Date.UTC(2027, 0, d, h), words: "server words" });
+/** What the screen says for it. */
+const said = (w: FloorWhen): string => formatWhen(w.at, "civic");
 
 const handlers = new Map<string, Array<(env: unknown) => void>>();
 const subscribed: Array<{ id: string; source: string; params: unknown }> = [];
@@ -102,13 +108,13 @@ const capital = house({
 
 const docket: FloorDocket = {
   executive: "Prime Minister",
-  seeking: [{ n: 14, title: "Capture labor standing from shifts worked", author: "Wren", filed: "2 Teliminus", seconder: null, houses: null, pmUntil: null }],
+  seeking: [{ n: 14, title: "Capture labor standing from shifts worked", author: "Wren", filed: on(2), seconder: null, houses: null, pmUntil: null }],
   floor: [
     {
       n: 12,
       title: "Consumer standing from tips",
       author: "Ash",
-      filed: "1 Teliminus",
+      filed: on(1),
       seconder: "Wren",
       houses: [capital, house({ house: "Labor" }), house({ house: "Consumer", present: 2 })],
       pmUntil: null,
@@ -186,7 +192,7 @@ describe("the words", () => {
   it("a house on the docket: quorum, no quorum, held", () => {
     expect(docketHouseLine(capital)).toBe("Capital: support 61% (1,840) · oppose 22% (660) of 3,000 · quorum met");
     expect(docketHouseLine(house({ house: "Labor" }))).toBe("Labor: no quorum (0 of 6)");
-    expect(docketHouseLine(house({ house: "Labor", certification: { kind: "held", reason: "not yet", since: "x" } }))).toBe(
+    expect(docketHouseLine(house({ house: "Labor", certification: { kind: "held", reason: "not yet", since: on(3) } }))).toBe(
       'Labor: held by its Speaker — "not yet"',
     );
   });
@@ -318,8 +324,8 @@ describe("a bill's card", () => {
 
   it("⭐ the Prime Minister's buttons show to the seated Prime Minister alone (owner, 2026-12-11)", () => {
     render(<BillPanel n={12} subjects={[]} onSend={() => {}} onPreview={() => {}} />);
-    answer("bill", { scope: "bill", bill: { ...bill, pm: { kind: "window", until: "24 Teliminus 20:00" } } });
-    expect(screen.getByText("The Prime Minister: until 24 Teliminus 20:00; silence enacts.")).toBeTruthy();
+    answer("bill", { scope: "bill", bill: { ...bill, pm: { kind: "window", until: on(24) } } });
+    expect(screen.getByText(`The Prime Minister: until ${said(on(24))}; silence enacts.`)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "sign" })).toBeNull();
     answer("mine", mine({ seats: ["capital"] }));
     expect(screen.queryByRole("button", { name: "sign" })).toBeNull();
@@ -329,9 +335,9 @@ describe("a bill's card", () => {
   it("awaiting the Prime Minister: sign, and a veto with its reason quoted", () => {
     const send = vi.fn();
     render(<BillPanel n={12} subjects={[]} onSend={send} onPreview={() => {}} />);
-    answer("bill", { scope: "bill", bill: { ...bill, pm: { kind: "window", until: "24 Teliminus 20:00" } } });
+    answer("bill", { scope: "bill", bill: { ...bill, pm: { kind: "window", until: on(24) } } });
     answer("mine", mine({ executive: true }));
-    expect(screen.getByText("The Prime Minister: until 24 Teliminus 20:00; silence enacts.")).toBeTruthy();
+    expect(screen.getByText(`The Prime Minister: until ${said(on(24))}; silence enacts.`)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "sign" }));
     expect(send).toHaveBeenCalledWith("bill sign 12");
     fireEvent.change(screen.getByLabelText("reason"), { target: { value: "not yet" } });
@@ -352,8 +358,8 @@ describe("the elections", () => {
         seatName: "Speaker of the Labor House",
         kind: "voting",
         runoff: false,
-        closed: "10 Teliminus",
-        until: "17 Teliminus 20:00",
+        closed: on(10),
+        until: on(17),
         candidates: [
           { name: "Wren", statement: "a" },
           { name: "Ash", statement: "b" },
@@ -385,13 +391,13 @@ describe("the elections", () => {
 describe("a house", () => {
   const chamber: ChamberView = {
     ...names("Capital"),
-    speaker: { name: "Wren", since: "17 Teliminus" },
+    speaker: { name: "Wren", since: on(17, 5) },
     members: 14,
     quorum: 1000,
     total: 3000,
     room: null,
-    waiting: [{ n: 12, carried: "14:02", deadline: "16 Teliminus" }],
-    held: [{ n: 13, reason: "not yet", since: "15 Teliminus" }],
+    waiting: [{ n: 12, carried: on(14), deadline: on(16) }],
+    held: [{ n: 13, reason: "not yet", since: on(15) }],
   };
 
   it("⭐ the Speaker's buttons show to that house's seated Speaker alone (owner, 2026-12-11)", () => {
@@ -399,7 +405,7 @@ describe("a house", () => {
     const send = vi.fn();
     render(<GovernPage subjects={[]} onSend={send} onPreview={() => {}} />);
     answer("chamber", { scope: "chamber", chambers: [chamber] });
-    expect(screen.getByText("bill 12 (carried at 14:02, deadline 16 Teliminus)")).toBeTruthy();
+    expect(screen.getByText(`bill 12 (carried at ${said(on(14))}, deadline ${said(on(16))})`)).toBeTruthy();
     for (const word of ["certify", "hold", "release"]) expect(screen.queryByRole("button", { name: word })).toBeNull();
     // Another house's Speaker, or the Prime Minister: still none.
     answer("mine", mine({ seats: ["labor"], executive: true }));
@@ -516,7 +522,7 @@ describe("⭐ the rail lists your bodies (bodies D157, G-B7, R3)", () => {
 
     answer("election", {
       scope: "election",
-      elections: [{ ...guildElection, kind: "voting", runoff: false, closed: "10 Teliminus", until: "17 Teliminus 20:00", candidates: [{ name: "Wren", statement: "a" }, { name: "Ash", statement: "b" }] }],
+      elections: [{ ...guildElection, kind: "voting", runoff: false, closed: on(10), until: on(17), candidates: [{ name: "Wren", statement: "a" }, { name: "Ash", statement: "b" }] }],
     });
     const ballot = screen.getByTestId("ballot-Moderators' Guild");
     fireEvent.click(ballot.querySelector('[data-candidate="Ash"]')!);
@@ -554,9 +560,9 @@ describe("⭐ the rail lists your bodies (bodies D157, G-B7, R3)", () => {
     expect(send).toHaveBeenCalledWith("bill support 1 --in /guild/moderators");
     answer("bill", {
       scope: "bill",
-      bill: { ...bill, n: 1, executive: null, pm: { kind: "passed", body: "Moderators' Guild", at: "19 Teliminus" }, houses: [house({ ...guildNames, house: "Moderators' Guild" })] },
+      bill: { ...bill, n: 1, executive: null, pm: { kind: "passed", body: "Moderators' Guild", at: on(19) }, houses: [house({ ...guildNames, house: "Moderators' Guild" })] },
     });
-    expect(screen.getByText("Passed by the Moderators' Guild, 19 Teliminus; enacted.")).toBeTruthy();
+    expect(screen.getByText(`Passed by the Moderators' Guild, ${said(on(19))}; enacted.`)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "support" })).toBeNull();
   });
 });

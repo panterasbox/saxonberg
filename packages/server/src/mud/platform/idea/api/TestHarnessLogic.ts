@@ -169,6 +169,12 @@ export interface ClockJump {
   readonly quiet: boolean;
 }
 
+/** What a wall-clock jump reports (front-page D7): the real instant either side, epoch ms. */
+export interface WallJump {
+  readonly before: number;
+  readonly after: number;
+}
+
 /** What a weather pin (or its release) reports. */
 export interface WeatherPinReport {
   /** The Locality pinned — the one covering the scope asked for. */
@@ -517,6 +523,22 @@ export class TestHarnessLogic extends ApiLogic {
   public clockNow(): number {
     return WorldClockApi.getNow().rawValue();
   }
+
+  /**
+   * See {@link TestHarnessApi.advanceWallClock}. ⭐ No cap (front-page D7):
+   * a wall jump fires nothing and replays nothing — the game clock stays
+   * where it is, and a real deadline acts at the first read after it.
+   */
+  @CallSecurity(TestHarnessApiCallers)
+  public advanceWallClock(seconds: number): WallJump {
+    if (!Number.isFinite(seconds) || seconds <= 0) {
+      throw new Error(`test wall clock: a jump is a positive number of seconds (got ${seconds})`);
+    }
+    const before = WorldClockApi.wallNowMs();
+    WorldClockApi.advanceWall(seconds * 1000);
+    return { before, after: WorldClockApi.wallNowMs() };
+  }
+
 
   /** See {@link TestHarnessApi.pinWeather}. */
   @CallSecurity(TestHarnessApiCallers)

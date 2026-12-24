@@ -15,6 +15,10 @@ help: |
   moves it — one token, a number and a unit: 30m, 2h, 1d. A day at most:
   a longer jump is a span step and is refused (it belongs in a .soak.
   wire file — docs/workflow.md § No merge waits on the clock).
+  `testharness wall-advance <dur>` moves the WALL clock instead — what a
+  real deadline (the floor's windows and votes) reads. It fires and
+  replays nothing and the game clock stays put, so it has no cap (7d is
+  fine); the first read after it acts. A restart drops it.
 
   `testharness weather` reads the pin and the weather here.
   `testharness weather-pin <kind>` holds the weather of the Locality you
@@ -127,6 +131,8 @@ help: |
 examples:
   - cmd: testharness clock-advance 2h
     note: Move world-time two hours (a day at most)
+  - cmd: testharness wall-advance 7d
+    note: Move the wall clock a week (the floor's deadlines read it)
   - cmd: testharness weather-pin rain
     note: Hold rain over the Locality you stand in
   - cmd: testharness air-pin 268
@@ -177,6 +183,13 @@ subcommands:
   clock-advance:
     controller: /platform/idea/cmd/system/testharness/TestHarnessClockAdvanceController
     description: "Move the clock: one token, a number and a unit (30m, 2h, 1d), a day at most"
+    args:
+      - name: value
+        type: string
+        required: false
+  wall-advance:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessWallAdvanceController
+    description: "Move the wall clock (30m, 2h, 7d), no cap — real deadlines read it; the game clock stays"
     args:
       - name: value
         type: string

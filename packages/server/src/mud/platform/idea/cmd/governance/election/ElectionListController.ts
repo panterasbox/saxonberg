@@ -53,12 +53,12 @@ export default class ElectionListController extends CommandController<ElectionLi
       case 'voting':
         return {
           reason: e.runoff ? 'floor-election-line-runoff' : 'floor-election-line-vote',
-          facts: { houseName: e.houseName, until: e.until, names: e.candidates.map((c) => c.name).join(', ') },
+          facts: { houseName: e.houseName, until: Mml.when(e.until.at, 'civic', e.until.words), names: e.candidates.map((c) => c.name).join(', ') },
         };
       case 'seated':
         return {
           reason: 'floor-election-line-held',
-          facts: { houseName: e.houseName, name: e.name, seated: e.seatedDay, ...(e.attested !== null ? { attested: 'yes' } : {}) },
+          facts: { houseName: e.houseName, name: e.name, seated: Mml.when(e.seated.at, 'civic', e.seated.words), ...(e.attested !== null ? { attested: 'yes' } : {}) },
         };
       case 'held':
         return { reason: 'floor-election-line-held', facts: { houseName: e.houseName, name: e.name } };
@@ -71,7 +71,7 @@ export default class ElectionListController extends CommandController<ElectionLi
       e.closing !== null
         ? await this.part('floor-election-closing-short', {
             support: e.closing.support,
-            ...(e.closing.certifies !== null ? { certifies: e.closing.certifies } : {}),
+            ...(e.closing.certifies !== null ? { certifies: Mml.when(e.closing.certifies.at, 'civic', e.closing.certifies.words) } : {}),
           })
         : null;
     return {
@@ -110,7 +110,7 @@ export default class ElectionListController extends CommandController<ElectionLi
               support: e.closing.support,
               keep: e.closing.keep,
               ...(e.closing.quorumMet ? { quorum: 'met' } : {}),
-              ...(e.closing.certifies !== null ? { certifies: e.closing.certifies } : {}),
+              ...(e.closing.certifies !== null ? { certifies: Mml.when(e.closing.certifies.at, 'civic', e.closing.certifies.words) } : {}),
             },
           });
         }
@@ -121,9 +121,9 @@ export default class ElectionListController extends CommandController<ElectionLi
           e.runoff
             ? {
                 reason: 'floor-election-line-runoff',
-                facts: { houseName: e.houseName, until: e.until, names: e.candidates.map((c) => c.name).join(', '), full: 'yes' },
+                facts: { houseName: e.houseName, until: Mml.when(e.until.at, 'civic', e.until.words), names: e.candidates.map((c) => c.name).join(', '), full: 'yes' },
               }
-            : { reason: 'floor-election-head-voting', facts: { seatName: e.seatName, closed: e.closed, until: e.until } },
+            : { reason: 'floor-election-head-voting', facts: { seatName: e.seatName, closed: Mml.when(e.closed.at, 'civic', e.closed.words), until: Mml.when(e.until.at, 'civic', e.until.words) } },
         ];
         for (const c of e.candidates) lines.push({ reason: 'floor-election-statement', facts: { ...c } });
         return lines;
@@ -132,10 +132,10 @@ export default class ElectionListController extends CommandController<ElectionLi
         const lines: ReasonLine[] = [
           {
             reason: 'floor-election-head-seated',
-            facts: { seatName: e.seatName, name: e.name, seated: e.seated, ...(e.attested !== null ? { attested: 'yes' } : {}) },
+            facts: { seatName: e.seatName, name: e.name, seated: Mml.when(e.seated.at, 'civic', e.seated.words), ...(e.attested !== null ? { attested: 'yes' } : {}) },
           },
         ];
-        if (e.attested !== null) lines.push({ reason: 'floor-election-attested-by', facts: { clerk: e.attested.by, at: e.attested.at } });
+        if (e.attested !== null) lines.push({ reason: 'floor-election-attested-by', facts: { clerk: e.attested.by, at: Mml.when(e.attested.at.at, 'civic', e.attested.at.words) } });
         const rounds: Mml[] = [];
         for (let i = 0; i < e.rounds.length; i++) {
           const r = e.rounds[i]!;

@@ -7,7 +7,7 @@
  * ⭐ Pure: built from the bill's own record (its versions and events), the
  * floor's windows and — for what is due — each house's {@link HouseCount}
  * of the version on the floor, never reading the store or the clock. The
- * times are game seconds (D12). `FloorLogic` reads it, appends what it
+ * times are real seconds since the epoch (front-page D1). `FloorLogic` reads it, appends what it
  * says is due, and does what an event entails (the law written, the crawl,
  * the author told); nothing here writes.
  *
@@ -257,7 +257,7 @@ export interface BillState {
   enacted: EnactedEvent | null;
 }
 
-/** The floor's windows, in game seconds — the settings, read on use by the caller. */
+/** The floor's windows, in real seconds (front-page D1) — the settings, read on use by the caller. */
 export interface FloorWindows {
   secondLapseS: number;
   floorLapseS: number;
@@ -268,7 +268,7 @@ export interface FloorWindows {
 /** What the clock has made due: the events to append, in time order, and the next moment anything falls due. */
 export interface BillDue {
   events: BillEvent[];
-  /** The earliest game second after `now` at which something will fall due, or null. */
+  /** The earliest real second after `now` at which something will fall due, or null. */
   nextS: number | null;
 }
 

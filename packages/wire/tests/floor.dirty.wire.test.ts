@@ -83,6 +83,7 @@ import {
   plain,
   expectOk,
   stageStanding,
+  advanceWallClock,
   advanceWorldClock,
   storedBallotsForTest,
   restartWorld,
@@ -314,7 +315,7 @@ suite('the floor — the blocking drive', () => {
     bill = n![1]!;
     filedBills.push(bill);
     const seeking = await say(bystanders[0]!, 'bill');
-    expect(seeking.text, seeking.text).toMatch(new RegExp(`Seeking a second: ${bill} ${title} — \\S+, filed \\d+ [A-Z][a-z]+`));
+    expect(seeking.text, seeking.text).toMatch(new RegExp(`Seeking a second: ${bill} ${title} — \\S+, filed [A-Z][a-z]{2} [A-Z][a-z]{2} \\d{1,2}, \\d{1,2}:\\d\\d [AP]M ?`));
     expect(seeking.text, seeking.text).toContain('On the floor: none.');
     const own = await say(w, `bill second ${bill}`);
     expect(own.text, own.text).toContain('A bill needs a second from another member.');
@@ -366,10 +367,10 @@ suite('the floor — the blocking drive', () => {
   }, 180_000);
 
   it('step 4 [staged] — conviction builds: the Capital House\'s count crosses; `chamber capital` shows it waiting certification', async () => {
-    // ⭐ A blocking drive's clock moves a game day at most (workflow.md § No
-    // merge waits on the clock): the Prime Minister shortens the floor's
-    // windows with `config` — they are settings, theirs until the Rules of
-    // the Floor are law — so an hour of game time stands for each.
+    // ⭐ The floor's windows are REAL time (front-page D1) and the drive moves
+    // the WALL clock (`advanceWallClock`, no cap); the windows are still
+    // shortened — they are settings, the Prime Minister's until the Rules of
+    // the Floor are law — so an hour of real time stands for each.
     // Law-set dials (Standing Act S.4, the legislature's windows): `config`
     // refuses them as set by law, so the drive stages them with the test seam.
     for (const [key, value] of SHORT) expectOk(await p.cmd(`testharness setting ${key} ${value}`));
@@ -385,19 +386,19 @@ suite('the floor — the blocking drive', () => {
     expect((await say(p, `bill support ${carried}`)).text).toContain(`You support bill ${carried}.`);
     // Support 1,840 against 660 of 2,500: it carries once its ramp reaches
     // a third of the house — about 27 minutes of the hour's build.
-    await advanceWorldClock('40 minutes');
+    await advanceWallClock('40 minutes');
     const house = await say(bystanders[4]!, 'chamber capital');
-    expect(house.text, house.text).toMatch(new RegExp(`Waiting certification: .*bill ${carried} \\(carried at \\d+ [A-Z][a-z]+ \\d\\d:\\d\\d, deadline \\d+ [A-Z][a-z]+ \\d\\d:\\d\\d\\)`));
+    expect(house.text, house.text).toMatch(new RegExp(`Waiting certification: .*bill ${carried} \\(carried at [A-Z][a-z]{2} [A-Z][a-z]{2} \\d{1,2}, \\d{1,2}:\\d\\d [AP]M ?, deadline [A-Z][a-z]{2} [A-Z][a-z]{2} \\d{1,2}, \\d{1,2}:\\d\\d [AP]M ?\\)`));
     const one4 = await say(bystanders[4]!, `bill ${carried}`);
-    expect(one4.text, one4.text).toMatch(/Capital House: carried — certifies itself \d+ [A-Z][a-z]+ \d\d:\d\d unless its Speaker acts/);
+    expect(one4.text, one4.text).toMatch(/Capital House: carried — certifies itself [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ? unless its Speaker acts/);
     record.push(`4 green: bills ${carried} and ${vetoed} crossed in the Capital House; waiting certification with a deadline`);
   }, 300_000);
 
   it('step 5 [staged] — the window ends: the count certifies itself; one house is not passage', async () => {
-    await advanceWorldClock('1 hour');
+    await advanceWallClock('1 hour');
     // The author reads it: the reconcile on their read tells them at once.
     const one = await say(w, `bill ${carried}`, 1500);
-    expect(one.text, one.text).toMatch(/Capital House: carried — certified \d+ [A-Z][a-z]+ \d\d:\d\d/);
+    expect(one.text, one.text).toMatch(/Capital House: carried — certified [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?/);
     expect(one.text, one.text).not.toContain('by its Speaker');
     expect(one.text, one.text).not.toContain('The Prime Minister: until');
     const docket = await say(bystanders[4]!, 'bill');
@@ -411,14 +412,14 @@ suite('the floor — the blocking drive', () => {
     for (const s of bystanders) {
       for (const n of [carried, vetoed]) expect((await say(s, `bill support ${n}`)).text).toContain(`You support bill ${n}.`);
     }
-    await advanceWorldClock('2 hours');
+    await advanceWallClock('2 hours');
     const docket = await say(bystanders[5]!, 'bill');
     expect(docket.text, docket.text).toMatch(
-      new RegExp(`Awaiting the Prime Minister: ${carried} Consumer standing from tips — the Prime Minister has until \\d+ [A-Z][a-z]+ \\d\\d:\\d\\d`),
+      new RegExp(`Awaiting the Prime Minister: ${carried} Consumer standing from tips — the Prime Minister has until [A-Z][a-z]{2} [A-Z][a-z]{2} \\d{1,2}, \\d{1,2}:\\d\\d [AP]M ?`),
     );
     const one = await say(bystanders[5]!, `bill ${carried}`);
-    expect(one.text, one.text).toMatch(/Consumer House: carried — certified \d+ [A-Z][a-z]+ \d\d:\d\d/);
-    expect(one.text, one.text).toMatch(/The Prime Minister: until \d+ [A-Z][a-z]+ \d\d:\d\d; silence enacts\./);
+    expect(one.text, one.text).toMatch(/Consumer House: carried — certified [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?/);
+    expect(one.text, one.text).toMatch(/The Prime Minister: until [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?; silence enacts\./);
     record.push(`6 green: the Consumer House certified bill ${carried}; passed, awaiting the Prime Minister`);
   }, 600_000);
 
@@ -439,7 +440,7 @@ suite('the floor — the blocking drive', () => {
     expect(docket.text, docket.text).toMatch(new RegExp(`On the floor: .*${vetoed} Labor standing from shifts`));
     expect(docket.text, docket.text).toContain(`${vetoed} vetoed: "not yet".`);
     const one = await say(bystanders[6]!, `bill ${vetoed}`);
-    expect(one.text, one.text).toMatch(/Vetoed by the Prime Minister, \d+ [A-Z][a-z]+: "not yet"\./);
+    expect(one.text, one.text).toMatch(/Vetoed by the Prime Minister, [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?: "not yet"\./);
     record.push(`7 green: P's veto of bill ${carried} refused (a position); P vetoed bill ${vetoed}; it stays on the floor`);
   }, 300_000);
 
@@ -448,19 +449,35 @@ suite('the floor — the blocking drive', () => {
     // and they take a position now, so the third house crosses after the veto.
     await stageStanding(handles.sp, 'labor', 100);
     expect((await say(sp, `bill support ${vetoed}`)).text).toContain(`You support bill ${vetoed}.`);
-    await advanceWorldClock('2 hours');
+    // ⭐ A wall jump fires no wake (front-page D3): the world's own wakes
+    // reconcile at each deadline in turn — the third house crossing (~20 min),
+    // bill ${carried}'s silence (~70 min), the third house's certification
+    // (~80 min). The drive reads every ten minutes where a wake would have, so
+    // the deadlines meet the floor in the order they fall. ⚠ And the silence
+    // ENACTS a law, which projects the Standing Act's 7-day build period back
+    // (`AppApi.projectLaw`): the drive restages its short one after every read,
+    // or the third house's count would be measured on a week at its
+    // certification and voided.
+    for (let minutes = 0; minutes < 120; minutes += 10) {
+      await advanceWallClock('10 minutes');
+      await say(bystanders[7]!, `bill ${vetoed}`);
+      for (const [key, value] of SHORT) expectOk(await p.cmd(`testharness setting ${key} ${value}`));
+    }
     const docket = await say(w, 'bill', 1500);
     expect(docket.text, docket.text).toContain(`${carried} enacted by silence.`);
     expect(docket.text, docket.text).toContain(`${vetoed} overridden — enacted.`);
     const one = await say(bystanders[7]!, `bill ${carried}`);
-    expect(one.text, one.text).toMatch(/Enacted by silence, \d+ [A-Z][a-z]+\./);
+    expect(one.text, one.text).toMatch(/Enacted by silence, [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?\./);
     // The law document's new version is in force.
     const law = await readDocument(w, `/compact/law/consumer-standing-from-tips`);
     expect(law.status, JSON.stringify(law)).toBe('in-force');
     expect(law.version).toBe('v1');
     expect((law.enactment as { deliberation?: string[] }).deliberation).toEqual([`/compact/legislature/bills/${carried}`]);
     const late = await say(p, `bill sign ${carried}`);
-    expect(late.text, late.text).toMatch(new RegExp(`The window to act on bill ${carried} closed \\d+ [A-Z][a-z]+ \\d\\d:\\d\\d\\.`));
+    expect(late.text, late.text).toMatch(new RegExp(`The window to act on bill ${carried} closed [A-Z][a-z]{2} [A-Z][a-z]{2} \\d{1,2}, \\d{1,2}:\\d\\d [AP]M ?\\.`));
+    // An enactment projects the law's numbers back (`AppApi.projectLaw`): the
+    // Standing Act's 7-day build period is live again. Restage the short ones.
+    for (const [key, value] of SHORT) expectOk(await p.cmd(`testharness setting ${key} ${value}`));
     record.push(`8 green: bill ${carried} enacted by silence (the law in force, v1); bill ${vetoed} overridden by the third house`);
   }, 600_000);
 
@@ -475,7 +492,7 @@ suite('the floor — the blocking drive', () => {
     w.close();
     // Let the socket's close land, so W's body is signed out when the lapse is read.
     await new Promise((r) => setTimeout(r, 3000));
-    await advanceWorldClock('3 hours');
+    await advanceWallClock('3 hours');
     const docket = await say(bystanders[8]!, 'bill');
     // The lapse shortened to two hours: the docket's days are whole, rounded.
     expect(docket.text, docket.text).toMatch(new RegExp(`${n} lapsed \\(no second in \\d+ days\\)\\.`));
@@ -511,7 +528,7 @@ suite('the floor — the blocking drive', () => {
     expect(seconded.text, seconded.text).toContain(`Seconded bill ${bill}. It is on the floor.`);
     const after = await say(bystanders[3]!, `bill ${bill}`);
     expect(after.text, after.text).toMatch(new RegExp(`${bill} Capture labor standing from shifts worked — version 2, filed by \\S+, seconded by \\S+`));
-    expect(after.text, after.text).toMatch(/On the floor: version 2 \(filed \d+ [A-Z][a-z]+\)\. Earlier: version 1 \(filed \d+ [A-Z][a-z]+\)\./);
+    expect(after.text, after.text).toMatch(/On the floor: version 2 \(filed [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?\)\. Earlier: version 1 \(filed [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?\)\./);
     expect(after.text, after.text).toContain('A shift worked, and witnessed, is labor standing.');
     expect(after.text, after.text).not.toContain('Supporting:');
     expect(after.text, after.text).not.toContain('Opposing:');
@@ -569,16 +586,16 @@ suite('the floor — the blocking drive', () => {
     await stageStanding(bystanderHandles[2]!, 'consumer', 5);
     await stageStanding(bystanderHandles[3]!, 'consumer', 5);
     for (const s of bystanders) expect((await say(s, 'election close consumer')).text).toContain('You support closing nominations for Speaker of the Consumer House.');
-    await advanceWorldClock('40 minutes');
+    await advanceWallClock('40 minutes');
     const waiting = await say(bystanders[1]!, 'election capital');
-    expect(waiting.text, waiting.text).toMatch(/Closing nominations: support \d+% · keep \d+% · quorum met · certifies itself \d+ [A-Z][a-z]+ \d\d:\d\d/);
-    await advanceWorldClock('1 hour');
+    expect(waiting.text, waiting.text).toMatch(/Closing nominations: support \d+% · keep \d+% · quorum met · certifies itself [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?/);
+    await advanceWallClock('1 hour');
     const open = await say(bystanders[1]!, 'election capital');
-    expect(open.text, open.text).toMatch(/Speaker of the Capital House — nominations closed \d+ [A-Z][a-z]+\. The vote is open until \d+ [A-Z][a-z]+ \d\d:\d\d\./);
+    expect(open.text, open.text).toMatch(/Speaker of the Capital House — nominations closed [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?\. The vote is open until [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?\./);
     const late = await say(c, 'election stand capital "late"');
     expect(late.text, late.text).toContain('Nominations are closed.');
     const list2 = await say(bystanders[1]!, 'election');
-    expect(list2.text, list2.text).toMatch(/Capital House — vote open until \d+ [A-Z][a-z]+ \d\d:\d\d: \S+, \S+\./);
+    expect(list2.text, list2.text).toMatch(/Capital House — vote open until [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?: \S+, \S+\./);
     expect(list2.text, list2.text).toMatch(/Consumer House — vote open until/);
     record.push('14 green: the closing count carried, certified itself and closed nominations; the vote opened; a late stand refused');
   }, 600_000);
@@ -586,7 +603,7 @@ suite('the floor — the blocking drive', () => {
   it('step 15 [instant · player] — ranked ballots; one changed', async () => {
     const first = await say(a, `election vote capital ${handles.a} ${handles.w}`);
     expect(first.text, first.text).toMatch(
-      /Your ballot: 1\. \S+, 2\. \S+\. You can change it until \d+ [A-Z][a-z]+ \d\d:\d\d\. It is secret; the count will publish every ranking without names or weights\./,
+      /Your ballot: 1\. \S+, 2\. \S+\. You can change it until [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?\. It is secret; the count will publish every ranking without names or weights\./,
     );
     expect((await say(c, `election vote capital ${handles.w} ${handles.a}`)).text).toContain('Your ballot: 1.');
     expect((await say(w, `election vote capital ${handles.w}`)).text).toContain('Your ballot: 1.');
@@ -605,12 +622,18 @@ suite('the floor — the blocking drive', () => {
 
   it('step 16 [staged] — the close: W seated; the rounds and rankings published with no names or weights; unattested; the twins', async () => {
     const before = await readDocument(bystanders[0]!, '/compact/legislature/elections/capital/1');
-    const vote = ((before.events as Array<{ kind: string; vote?: number }>).find((e) => e.kind === 'vote-opened') ?? {}).vote;
-    expect(vote, JSON.stringify(before)).toBeTypeOf('number');
-    await advanceWorldClock('70 minutes');
+    // A vote is named by its path since paths !905.
+    const vote = ((before.events as Array<{ kind: string; vote?: string }>).find((e) => e.kind === 'vote-opened') ?? {}).vote;
+    expect(vote, JSON.stringify(before)).toBeTypeOf('string');
+    // ⭐ front-page D1 (B2): a GAME-clock jump ends nothing — a game day on, the
+    // vote is still open; only the wall clock closes it.
+    await advanceWorldClock('1 day');
+    const still = await say(bystanders[4]!, 'election capital');
+    expect(still.text, still.text).toMatch(/The vote is open until /);
+    await advanceWallClock('70 minutes');
     const one = await say(bystanders[4]!, 'election capital');
     expect(one.text.toLowerCase(), one.text).toMatch(
-      new RegExp(`speaker of the capital house — ${handles.w.toLowerCase()}, seated \\d+ [a-z]+ \\d\\d:\\d\\d\\. unattested\\.`),
+      new RegExp(`speaker of the capital house — ${handles.w.toLowerCase()}, seated [a-z]{3} [a-z]{3} \\d{1,2}, \\d{1,2}:\\d\\d [ap]m ?\\. unattested\\.`),
     );
     expect(one.text, one.text).toMatch(/Round 1: \S+ \d+% · \S+ \d+% of the weight cast\./);
     expect(one.text, one.text).toMatch(/Rankings \(no names, no weights\): 1\. \S+/);
@@ -619,12 +642,12 @@ suite('the floor — the blocking drive', () => {
     const office = await say(bystanders[4]!, 'office');
     expect(office.text.toLowerCase(), office.text).toMatch(new RegExp(`speaker of the capital house[^.]*${handles.w.toLowerCase()}`));
     const list = await say(bystanders[4]!, 'election');
-    expect(list.text.toLowerCase(), list.text).toMatch(new RegExp(`capital house — ${handles.w.toLowerCase()}, seated \\d+ [a-z]+\\. unattested\\.`));
+    expect(list.text.toLowerCase(), list.text).toMatch(new RegExp(`capital house — ${handles.w.toLowerCase()}, seated [a-z]{3} [a-z]{3} \\d{1,2}, \\d{1,2}:\\d\\d [ap]m ?\\. unattested\\.`));
     // The twins: the Consumer House tied, and runs off between the tied …
     const runoff = await say(bystanders[4]!, 'election consumer');
-    expect(runoff.text, runoff.text).toMatch(/Consumer House — runoff until \d+ [A-Z][a-z]+ \d\d:\d\d: \S+, \S+ \(tied\)\./);
+    expect(runoff.text, runoff.text).toMatch(/Consumer House — runoff until [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?: \S+, \S+ \(tied\)\./);
     // … and a runoff nobody votes in reopens nominations.
-    await advanceWorldClock('70 minutes');
+    await advanceWallClock('70 minutes');
     const reopened = await say(bystanders[4]!, 'election consumer');
     expect(reopened.text, reopened.text).toContain('Nobody voted in the runoff. Nominations are open again.');
     expect(reopened.text, reopened.text).toMatch(/Consumer House — vacant\. Nominations open: \S+, \S+\./);
@@ -650,15 +673,15 @@ suite('the floor — the blocking drive', () => {
     expect(attested.text.toLowerCase(), attested.text).toContain(`you attest the capital house's election of ${handles.w.toLowerCase()}. on the record.`);
     expect((await say(k, 'election attest capital')).text).toContain('Already attested.');
     const one = await say(bystanders[5]!, 'election capital');
-    expect(one.text, one.text).toMatch(/seated \d+ [A-Z][a-z]+ \d\d:\d\d\. Attested\./);
-    expect(one.text.toLowerCase(), one.text).toMatch(new RegExp(`attested by ${handles.k.toLowerCase()}, \\d+ [a-z]+\\.`));
+    expect(one.text, one.text).toMatch(/seated [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?\. Attested\./);
+    expect(one.text.toLowerCase(), one.text).toMatch(new RegExp(`attested by ${handles.k.toLowerCase()}, [a-z]{3} [a-z]{3} \\d{1,2}, \\d{1,2}:\\d\\d [ap]m ?\\.`));
     // The pen: the Speaker makes a subject in the house's namespace; the Prime Minister cannot.
     const made = await say(w, 'subject make /compact/legislature/capital/agenda');
     expect(made.text, made.text).toContain('Made /compact/legislature/capital/agenda');
     const refused = await say(p, 'subject make /compact/legislature/capital/minutes');
     expect(refused.text, refused.text).toContain('You do not hold the pen at /compact/legislature/capital/minutes.');
     const house = await say(bystanders[5]!, 'chamber capital');
-    expect(house.text.toLowerCase(), house.text).toMatch(new RegExp(`the capital house — speaker: ${handles.w.toLowerCase()} \\(since \\d+ [a-z]+\\)`));
+    expect(house.text.toLowerCase(), house.text).toMatch(new RegExp(`the capital house — speaker: ${handles.w.toLowerCase()} \\(since [a-z]{3} [a-z]{3} \\d{1,2}, \\d{1,2}:\\d\\d [ap]m ?\\)`));
     record.push('17 green: the PM\'s attest refused; K attested; W made a subject in the room\'s namespace and the PM was refused');
   }, 180_000);
 
@@ -670,7 +693,7 @@ suite('the floor — the blocking drive', () => {
     for (const n of [early.n, heldBill.n]) {
       for (const s of [a, b, c]) expect((await say(s, `bill support ${n}`)).text).toContain(`You support bill ${n}.`);
     }
-    await advanceWorldClock('40 minutes');
+    await advanceWallClock('40 minutes');
     const notSpeaker = await say(a, `chamber certify ${early.n}`);
     expect(notSpeaker.text, notSpeaker.text).toContain("Only the house's Speaker certifies its count early.");
     const pm = await say(p, `chamber hold ${heldBill.n} "mine"`);
@@ -680,7 +703,7 @@ suite('the floor — the blocking drive', () => {
     const again = await say(w, `chamber certify ${early.n}`);
     expect(again.text, again.text).toContain('Already certified.');
     const one = await say(bystanders[8]!, `bill ${early.n}`);
-    expect(one.text, one.text).toMatch(/Capital House: carried — certified by its Speaker, \d+ [A-Z][a-z]+ \d\d:\d\d/);
+    expect(one.text, one.text).toMatch(/Capital House: carried — certified by its Speaker, [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?/);
     const noReason = await say(w, `chamber hold ${heldBill.n}`);
     expect(noReason.text, noReason.text).toContain('A hold needs a reason.');
     const held = await say(w, `chamber hold ${heldBill.n} "a recusal is owed"`);
@@ -690,9 +713,9 @@ suite('the floor — the blocking drive', () => {
     const docket = await say(bystanders[8]!, 'bill');
     expect(docket.text, docket.text).toContain('Capital: held by its Speaker — "a recusal is owed"');
     const house = await say(bystanders[8]!, 'chamber capital');
-    expect(house.text, house.text).toMatch(new RegExp(`Held: bill ${heldBill.n} — "a recusal is owed" \\(since \\d+ [A-Z][a-z]+\\)`));
+    expect(house.text, house.text).toMatch(new RegExp(`Held: bill ${heldBill.n} — "a recusal is owed" \\(since [A-Z][a-z]{2} [A-Z][a-z]{2} \\d{1,2}, \\d{1,2}:\\d\\d [AP]M ?\\)`));
     // Held past its window, it does not certify itself.
-    await advanceWorldClock('3 hours');
+    await advanceWallClock('3 hours');
     expect((await say(bystanders[8]!, `bill ${heldBill.n}`)).text).toContain('Capital: held by its Speaker');
     const released = await say(w, `chamber release ${heldBill.n}`);
     expect(released.text, released.text).toContain(`You release the Capital House's count on bill ${heldBill.n}.`);
@@ -700,7 +723,7 @@ suite('the floor — the blocking drive', () => {
     expect(notHeld.text, notHeld.text).toContain('Not held.');
     // Released past its window's end: decided at the release — it still carries.
     const after = await say(bystanders[8]!, `bill ${heldBill.n}`);
-    expect(after.text, after.text).toMatch(/Capital House: carried — certified \d+ [A-Z][a-z]+ \d\d:\d\d/);
+    expect(after.text, after.text).toMatch(/Capital House: carried — certified [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?/);
     record.push(`9 green: the Speaker certified bill ${early.n} early, held bill ${heldBill.n} with a reason, released it and it certified`);
   }, 600_000);
 
@@ -719,6 +742,10 @@ suite('the floor — the blocking drive', () => {
       'election capital',
       'election consumer',
     ];
+    // ⭐ Real time keeps running (front-page D1): a count still ramping when the
+    // reads are taken would read a little higher a minute later, so the drive
+    // first lets every ramp reach its full weight — two hours on the wall clock.
+    await advanceWallClock('2 hours');
     const before = new Map<string, string>();
     for (const line of reads) before.set(line, await reply(bystanders[0]!, line));
     const lawBefore = await readDocument(w, '/compact/law/consumer-standing-from-tips');
@@ -747,6 +774,9 @@ suite('the floor — the blocking drive', () => {
     await stageStanding(handles.sp, 'labor', 100);
     await stageStanding(bystanderHandles[2]!, 'consumer', 5);
     await stageStanding(bystanderHandles[3]!, 'consumer', 5);
+    // The boot's install projects the law's numbers back (the Standing Act's
+    // 7-day build period): the drive's short windows are restaged, as standing is.
+    for (const [key, value] of SHORT) expectOk(await w.cmd(`testharness setting ${key} ${value}`));
     // Nobody's offices are re-seated: the Prime Minister, the Clerk and the
     // elected Speaker hold their seats from the store.
     p = await Session.open(handles.p, { startLocation: PLAZA });

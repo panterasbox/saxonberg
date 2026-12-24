@@ -9,7 +9,7 @@
  *
  * - a ballot weighs `scalar × clamp01((atS − sinceS) / buildPeriodS)` — its
  *   holder's standing in the house's stock, ramped over the build period
- *   from the game second it took its answer (a changed answer restarts
+ *   from the real second it took its answer (a changed answer restarts
  *   `sinceS`; the same answer cast again keeps it);
  * - `present` is the scalars of everyone holding support or oppose, with
  *   no ramp — there is no abstention;
@@ -36,7 +36,7 @@
  * head is a head whatever its share (the delegator's own standing).
  *
  * ⭐ Pure: built from the rows, the roll and the rule's numbers, never
- * reading the store or the clock. The times are game seconds (D12).
+ * reading the store or the clock. The times are real seconds since the epoch (front-page D1).
  *
  * Module category: a named value object (`lib/vote/` — the vote's counting
  * rules). Built (`new HouseCount(ballots, roll, rule)`) by
@@ -51,7 +51,7 @@ export interface HouseBallot {
   readonly subject: string;
   /** 1 is support (the vote's first answer), 2 is oppose (its second). */
   readonly answer: number;
-  /** The game second the holder took this answer. */
+  /** The real second the holder took this answer. */
   readonly sinceS: number;
   /** The part of it that counts, 0 to 1 — a delegation scaled by the cap (art. 5.3); absent, all of it. */
   readonly share?: number;
@@ -83,7 +83,7 @@ export interface HouseRule {
   readonly quorumShare: number;
   /** Game seconds for a position to reach its full weight. */
   readonly buildPeriodS: number;
-  /** The game second counted. */
+  /** The real second counted. */
   readonly atS: number;
   /** How the house counts; absent, by standing alone. */
   readonly method?: HouseMethod;
@@ -235,7 +235,7 @@ export class HouseCount {
   }
 
   /**
-   * ⭐ The earliest game second, at or after the moment counted, at which
+   * ⭐ The earliest real second, at or after the moment counted, at which
    * the vote carries with the ballots as they stand — or null if it never
    * will. Quorum does not move with time (presence has no ramp), so a vote
    * short of one never carries; otherwise support and oppose are piecewise

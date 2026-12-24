@@ -13,7 +13,7 @@
  * by standing, its electorate the Compact characters); its discussion is a
  * subject (`bill-<n>`, under the law it amends or the floor). Nothing about
  * a bill is held in memory: its stage — seeking a second, on the floor,
- * lapsed, … — is derived from its versions, its events and the game clock
+ * lapsed, … — is derived from its versions, its events and the wall clock (front-page D1)
  * (D3, D12).
  *
  * Every act reads its actor from the execution context, never a parameter

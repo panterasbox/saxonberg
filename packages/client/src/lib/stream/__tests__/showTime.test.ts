@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { formatShowTime, formatCivilDate, formatNoticeDate } from "../showTime";
+import { formatShowTime, formatCivilDate, formatNoticeDate, formatWhen } from "../showTime";
 
 describe("formatShowTime", () => {
   const show = Date.UTC(2026, 11, 5, 18, 0); // Sat 10:00 PST
@@ -33,5 +33,20 @@ describe("formatNoticeDate (D14b)", () => {
 
   it("names the year only when it is not this one", () => {
     expect(formatNoticeDate(Date.UTC(2025, 2, 4, 12), "UTC", now)).toBe("Mar 4, 2025");
+  });
+});
+
+describe("formatWhen — a <when>'s instant in the reader's zone (front-page D4)", () => {
+  const close = Date.UTC(2027, 0, 13, 2, 0); // Tue 2027-01-12 18:00 PST
+
+  it("civic: the floor's form, the same words the server writes for Pacific", () => {
+    expect(formatWhen(close, "civic", "America/Los_Angeles")).toBe("Tue Jan 12, 6:00 PM");
+    expect(formatWhen(close, "civic", "America/New_York")).toBe("Tue Jan 12, 9:00 PM");
+    expect(formatWhen(close, "civic", "Europe/Berlin")).toBe("Wed Jan 13, 3:00 AM");
+  });
+
+  it("entry: the calendar's form, the reader's zone named", () => {
+    expect(formatWhen(close, "entry", "America/Los_Angeles")).toBe("Tue 2027-01-12 18:00 America/Los_Angeles");
+    expect(formatWhen(close, "entry", "UTC")).toBe("Wed 2027-01-13 02:00 UTC");
   });
 });

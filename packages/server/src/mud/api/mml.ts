@@ -52,7 +52,8 @@
  */
 
 import { Stuff as StuffBase, type Stuff } from '../lib/stuff/Stuff';
-import type { ProseSegment, SegmentSource } from '@saxonberg/types';
+import type { ProseSegment, SegmentSource, WhenForm } from '@saxonberg/types';
+import { PACIFIC_ZONE } from '../lib/update/BuildVersion';
 import type { PresentationForm } from '../lib/description/NounPhrase';
 import type { Sensor } from '../lib/message/Sensor';
 import type Exit from '../lib/boundary/Exit';
@@ -643,6 +644,47 @@ export class Mml {
    */
   static text(value: string): Mml {
     return Mml.fromMarkup(escapeText(value));
+  }
+
+  /**
+   * ⭐ A real instant (front-page D4): `<when at="<epoch ms>" form="…">words</when>`.
+   * `words` are the server's own rendering — {@link Mml.whenWords} in the
+   * fallback zone unless given — so flatten, the record, MCP and a wire
+   * drive read plain text, while a client re-renders `at` in its reader's
+   * own zone. Not an inert tag: a player may not write one.
+   */
+  static when(atMs: number, form: WhenForm, words?: string): Mml {
+    if (!Number.isFinite(atMs)) throw new Error(`Mml.when: not an instant (${atMs})`);
+    const said = words ?? Mml.whenWords(atMs, form);
+    return Mml.fromMarkup(
+      `<when at="${Math.round(atMs)}" form="${form}">${escapeText(said)}</when>`,
+    );
+  }
+
+  /**
+   * ⭐ The server's words for a real instant — the one wall formatter a
+   * `<when>` carries (front-page D4). `civic`: *Tue Jan 12, 6:00 PM*;
+   * `entry`: *Tue 2027-01-12 18:00 America/Los_Angeles*. The zone is the
+   * fallback (Pacific, the version's and the reboot's) — the server never
+   * learns a reader's zone. The client's twin is `formatWhen`
+   * (`client/src/lib/stream/showTime.ts`); the two must agree.
+   */
+  static whenWords(atMs: number, form: WhenForm, timeZone: string = PACIFIC_ZONE): string {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      weekday: 'short',
+      year: 'numeric',
+      month: form === 'civic' ? 'short' : '2-digit',
+      day: form === 'civic' ? 'numeric' : '2-digit',
+      hour: form === 'civic' ? 'numeric' : '2-digit',
+      minute: '2-digit',
+      ...(form === 'civic' ? { hour12: true } : { hourCycle: 'h23' as const }),
+    }).formatToParts(new Date(atMs));
+    const part = (type: Intl.DateTimeFormatPartTypes): string => parts.find((p) => p.type === type)?.value ?? '';
+    if (form === 'civic') {
+      return `${part('weekday')} ${part('month')} ${part('day')}, ${part('hour')}:${part('minute')} ${part('dayPeriod').toUpperCase()}`;
+    }
+    return `${part('weekday')} ${part('year')}-${part('month')}-${part('day')} ${part('hour')}:${part('minute')} ${timeZone}`;
   }
 
   /**

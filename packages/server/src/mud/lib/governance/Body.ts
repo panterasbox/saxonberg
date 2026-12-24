@@ -80,7 +80,7 @@ export interface BodyAttester {
 }
 
 /**
- * The rule a body may state (`rule:`): any of these, in game seconds or
+ * The rule a body may state (`rule:`): any of these, in real seconds (front-page D6) or
  * shares; an absent one is the platform's (D123).
  */
 export interface BodyRuleData {

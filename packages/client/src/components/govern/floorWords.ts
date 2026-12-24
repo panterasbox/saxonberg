@@ -26,10 +26,20 @@ import type {
   ElectionReopenedView,
   ElectionView,
   FloorMine,
+  FloorWhen,
   HouseFigures,
   PrimeMinisterView,
   RecentBill,
 } from "@saxonberg/types";
+import { formatWhen } from "../../lib/stream/showTime";
+
+/**
+ * ⭐ A floor time in the reader's own zone (front-page D4/D5): the screen
+ * formats the instant itself, in the `civic` form the server's lines use.
+ */
+export function floorTime(w: FloorWhen): string {
+  return formatWhen(w.at, "civic");
+}
 
 /** The default body — the Compact's legislature, which every command reads when no `--in` names another (bodies D120). */
 export const DEFAULT_BODY = "/compact/legislature";
@@ -131,7 +141,7 @@ export function capitalHouseLine(capital: number, members: number): string {
 
 /** `14  Capture labor standing … — Wren, filed 2 Dec` (the transcript's column spaces are one on a screen) */
 export function seekingLine(b: DocketBill): string {
-  return `${b.title} — ${b.author}, filed ${b.filed}`;
+  return `${b.title} — ${b.author}, filed ${floorTime(b.filed)}`;
 }
 
 /** `12  Consumer standing from tips  — Ash · seconded by Wren` */
@@ -141,7 +151,7 @@ export function floorLine(b: DocketBill): string {
 
 /** `12  Consumer standing from tips — the Prime Minister has until 24 Teliminus 20:00` (the executive by its office's name) */
 export function awaitingLine(b: DocketBill, executive: string): string {
-  return `${b.title} — the ${executive} has until ${b.pmUntil ?? ""}`;
+  return `${b.title} — the ${executive} has until ${b.pmUntil !== null ? floorTime(b.pmUntil) : ""}`;
 }
 
 /**
@@ -207,16 +217,16 @@ export function discussionName(path: string, readable: readonly string[]): strin
 /** `On the floor: version 2 (filed 9 Teliminus). Earlier: version 1 (filed 2 Teliminus).` */
 export function versionsLine(b: BillView): string | null {
   if (b.versions === null) return null;
-  const v = (x: { version: number; filed: string }) => `version ${x.version} (filed ${x.filed})`;
+  const v = (x: { version: number; filed: FloorWhen }) => `version ${x.version} (filed ${floorTime(x.filed)})`;
   return `On the floor: ${v(b.versions.current)}. Earlier: ${b.versions.earlier.map(v).join(", ")}.`;
 }
 
 /** One house's line on a bill — counting, waiting, certified, held, or no quorum. */
 export function billHouseLine(h: HouseFigures): string {
   const c = h.certification;
-  if (c.kind === "waiting") return `${h.houseName}: carried — certifies itself ${c.deadline} unless its ${h.seat} acts`;
+  if (c.kind === "waiting") return `${h.houseName}: carried — certifies itself ${floorTime(c.deadline)} unless its ${h.seat} acts`;
   if (c.kind === "certified") {
-    return `${h.houseName}: carried — certified${c.bySpeaker ? ` by its ${h.seat},` : ""} ${c.at}`;
+    return `${h.houseName}: carried — certified${c.bySpeaker ? ` by its ${h.seat},` : ""} ${floorTime(c.at)}`;
   }
   if (c.kind === "held") return `${h.house}: held by its ${h.seat} — "${c.reason}"`;
   if (!h.quorumMet) return `${h.houseName}: no quorum`;
@@ -266,15 +276,15 @@ export function countLines(h: HouseFigures): string[] {
 export function primeMinisterLine(pm: PrimeMinisterView, executive: string): string {
   switch (pm.kind) {
     case "window":
-      return `The ${executive}: until ${pm.until}; silence enacts.`;
+      return `The ${executive}: until ${floorTime(pm.until)}; silence enacts.`;
     case "signed":
-      return `Signed by the ${executive}, ${pm.at}.`;
+      return `Signed by the ${executive}, ${floorTime(pm.at)}.`;
     case "vetoed":
-      return `Vetoed by the ${executive}, ${pm.at}: "${pm.reason}".`;
+      return `Vetoed by the ${executive}, ${floorTime(pm.at)}: "${pm.reason}".`;
     case "silence":
-      return `Enacted by silence, ${pm.at}.`;
+      return `Enacted by silence, ${floorTime(pm.at)}.`;
     case "passed":
-      return `Passed by the ${pm.body}, ${pm.at}; enacted.`;
+      return `Passed by the ${pm.body}, ${floorTime(pm.at)}; enacted.`;
   }
 }
 
@@ -324,7 +334,7 @@ export function chamberHead(c: ChamberView): string {
   const speaker =
     c.speaker === null
       ? "vacant (counts certify themselves)"
-      : `${c.speaker.name}${c.speaker.since !== null ? ` (since ${c.speaker.since})` : ""}`;
+      : `${c.speaker.name}${c.speaker.since !== null ? ` (since ${floorTime(c.speaker.since)})` : ""}`;
   return `The ${c.houseName} — ${c.seat}: ${speaker}`;
 }
 
@@ -335,12 +345,12 @@ export function membersLine(c: ChamberView): string {
 
 /** `bill 12 (carried at 14:02, deadline 16 Dec)` */
 export function waitingItem(w: ChamberView["waiting"][number]): string {
-  return `bill ${w.n} (carried at ${w.carried}, deadline ${w.deadline})`;
+  return `bill ${w.n} (carried at ${floorTime(w.carried)}, deadline ${floorTime(w.deadline)})`;
 }
 
 /** `Held: bill 12 — "reason" (since 15 Teliminus)` */
 export function heldItem(h: ChamberView["held"][number]): string {
-  return `Held: bill ${h.n} — "${h.reason}" (since ${h.since})`;
+  return `Held: bill ${h.n} — "${h.reason}" (since ${floorTime(h.since)})`;
 }
 
 /* ───────────────────────── the elections ───────────────────────── */
@@ -349,7 +359,7 @@ export function heldItem(h: ChamberView["held"][number]): string {
 export function closingLine(c: ClosingFigures): string {
   return (
     `Closing nominations: support ${c.support}% · keep ${c.keep}% · ${c.quorumMet ? "quorum met" : "no quorum"}` +
-    (c.certifies !== null ? ` · certifies itself ${c.certifies}` : "")
+    (c.certifies !== null ? ` · certifies itself ${floorTime(c.certifies)}` : "")
   );
 }
 
@@ -381,17 +391,17 @@ export function speakerLine(e: ElectionView, bySeat = false): string {
         e.closing === null
           ? ""
           : ` Closing them: support ${e.closing.support}%` +
-            (e.closing.certifies !== null ? ` · certifies itself ${e.closing.certifies}.` : " · not carried.");
+            (e.closing.certifies !== null ? ` · certifies itself ${floorTime(e.closing.certifies)}.` : " · not carried.");
       return `${e.houseName} — vacant. Nominations open: ${names === "" ? "nobody standing" : names}.${closing}`;
     }
     case "voting": {
       const names = e.candidates.map((c) => c.name).join(", ");
       return e.runoff
-        ? `${e.houseName} — runoff until ${e.until}: ${names} (tied).`
-        : `${e.houseName} — vote open until ${e.until}: ${names}.`;
+        ? `${e.houseName} — runoff until ${floorTime(e.until)}: ${names} (tied).`
+        : `${e.houseName} — vote open until ${floorTime(e.until)}: ${names}.`;
     }
     case "seated":
-      return `${e.houseName} — ${e.name}, seated ${e.seatedDay}. ${e.attested !== null ? "Attested." : "Unattested."}`;
+      return `${e.houseName} — ${e.name}, seated ${floorTime(e.seated)}. ${e.attested !== null ? "Attested." : "Unattested."}`;
     case "held":
       return `${e.houseName} — ${e.name}.`;
   }
@@ -404,10 +414,10 @@ export function electionHead(e: ElectionView, bySeat = false): string {
       return speakerLine(e, bySeat);
     case "voting":
       return e.runoff
-        ? `${e.houseName} — runoff until ${e.until}: ${e.candidates.map((c) => c.name).join(", ")} (tied).`
-        : `${e.seatName} — nominations closed ${e.closed}. The vote is open until ${e.until}.`;
+        ? `${e.houseName} — runoff until ${floorTime(e.until)}: ${e.candidates.map((c) => c.name).join(", ")} (tied).`
+        : `${e.seatName} — nominations closed ${floorTime(e.closed)}. The vote is open until ${floorTime(e.until)}.`;
     case "seated":
-      return `${e.seatName} — ${e.name}, seated ${e.seated}. ${e.attested !== null ? "Attested." : "Unattested."}`;
+      return `${e.seatName} — ${e.name}, seated ${floorTime(e.seated)}. ${e.attested !== null ? "Attested." : "Unattested."}`;
     case "held":
       return `${e.houseName} — ${e.name}.`;
   }

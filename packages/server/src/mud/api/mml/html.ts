@@ -70,6 +70,7 @@ export const HTML_TAGS: Readonly<Record<string, HtmlRule>> = {
   detail: { kind: 'children' },
   sense: { kind: 'children' },
   quantity: { kind: 'children' },
+  when: { kind: 'children' },
   // Long-form. The page's own title is the frame's `<h1>`, so an
   // article's headings sit one rung below it.
   h1: { kind: 'heading', name: 'h2' },

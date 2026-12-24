@@ -61,7 +61,7 @@ export default class BillListController extends CommandController<BillListModel>
   private async docketLines(docket: FloorDocket): Promise<ReasonLine[]> {
     const lines: ReasonLine[] = [{ reason: 'floor-docket-seeking-head', facts: { count: docket.seeking.length } }];
     for (const b of docket.seeking) {
-      lines.push({ reason: 'floor-docket-seeking', facts: { n: b.n, title: b.title, author: b.author, filed: b.filed } });
+      lines.push({ reason: 'floor-docket-seeking', facts: { n: b.n, title: b.title, author: b.author, filed: Mml.when(b.filed.at, 'civic', b.filed.words) } });
     }
     lines.push({ reason: 'floor-docket-floor-head', facts: { count: docket.floor.length } });
     for (const b of docket.floor) {
@@ -100,7 +100,8 @@ export default class BillListController extends CommandController<BillListModel>
       const executive = { executive: docket.executive };
       lines.push({ reason: 'floor-docket-awaiting-head', facts: { count: docket.awaiting.length, ...executive } });
       for (const b of docket.awaiting) {
-        lines.push({ reason: 'floor-docket-awaiting', facts: { n: b.n, title: b.title, until: b.pmUntil ?? '', ...executive } });
+        if (b.pmUntil === null) throw new Error(`BillListController: bill ${b.n} awaits the executive with no window`);
+        lines.push({ reason: 'floor-docket-awaiting', facts: { n: b.n, title: b.title, until: Mml.when(b.pmUntil.at, 'civic', b.pmUntil.words), ...executive } });
       }
     }
     if (docket.recently.length > 0) {
@@ -133,8 +134,9 @@ export default class BillListController extends CommandController<BillListModel>
       },
     ];
     if (bill.versions !== null) {
-      const current = await this.part('floor-bill-version', { ...bill.versions.current });
-      const earlier = await Promise.all(bill.versions.earlier.map((v) => this.part('floor-bill-version', { ...v })));
+      const v0 = bill.versions.current;
+      const current = await this.part('floor-bill-version', { version: v0.version, filed: Mml.when(v0.filed.at, 'civic', v0.filed.words) });
+      const earlier = await Promise.all(bill.versions.earlier.map((v) => this.part('floor-bill-version', { version: v.version, filed: Mml.when(v.filed.at, 'civic', v.filed.words) })));
       lines.push({ reason: 'floor-bill-versions', facts: { current, earlier: this.joined(earlier, ', ') } });
     }
     for (const line of bill.text) lines.push({ reason: 'floor-bill-line', facts: { line } });
@@ -176,11 +178,11 @@ export default class BillListController extends CommandController<BillListModel>
 
   private houseLine(h: HouseFigures): ReasonLine {
     const c = h.certification;
-    if (c.kind === 'waiting') return { reason: 'floor-bill-house-waiting', facts: { houseName: h.houseName, seat: h.seat, at: c.deadline } };
+    if (c.kind === 'waiting') return { reason: 'floor-bill-house-waiting', facts: { houseName: h.houseName, seat: h.seat, at: Mml.when(c.deadline.at, 'civic', c.deadline.words) } };
     if (c.kind === 'certified') {
       return {
         reason: 'floor-bill-house-certified',
-        facts: { houseName: h.houseName, seat: h.seat, at: c.at, ...(c.bySpeaker ? { speaker: 1 } : {}) },
+        facts: { houseName: h.houseName, seat: h.seat, at: Mml.when(c.at.at, 'civic', c.at.words), ...(c.bySpeaker ? { speaker: 1 } : {}) },
       };
     }
     if (c.kind === 'held') return { reason: 'floor-bill-held', facts: { house: h.house, seat: h.seat, reason: c.reason } };
@@ -245,15 +247,15 @@ export default class BillListController extends CommandController<BillListModel>
     const executive = name !== null ? { executive: name } : {};
     switch (pm.kind) {
       case 'window':
-        return { reason: 'floor-bill-pm-window', facts: { until: pm.until, ...executive } };
+        return { reason: 'floor-bill-pm-window', facts: { until: Mml.when(pm.until.at, 'civic', pm.until.words), ...executive } };
       case 'signed':
-        return { reason: 'floor-bill-pm-signed', facts: { at: pm.at, ...executive } };
+        return { reason: 'floor-bill-pm-signed', facts: { at: Mml.when(pm.at.at, 'civic', pm.at.words), ...executive } };
       case 'vetoed':
-        return { reason: 'floor-bill-pm-vetoed', facts: { at: pm.at, reason: pm.reason, ...executive } };
+        return { reason: 'floor-bill-pm-vetoed', facts: { at: Mml.when(pm.at.at, 'civic', pm.at.words), reason: pm.reason, ...executive } };
       case 'silence':
-        return { reason: 'floor-bill-pm-silence', facts: { at: pm.at } };
+        return { reason: 'floor-bill-pm-silence', facts: { at: Mml.when(pm.at.at, 'civic', pm.at.words) } };
       case 'passed':
-        return { reason: 'floor-bill-passed-by', facts: { body: pm.body, date: pm.at } };
+        return { reason: 'floor-bill-passed-by', facts: { body: pm.body, date: Mml.when(pm.at.at, 'civic', pm.at.words) } };
     }
   }
 

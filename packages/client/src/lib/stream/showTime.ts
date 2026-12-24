@@ -9,6 +9,8 @@
  * can never disagree. `timeZone` is for tests; the page passes none.
  */
 
+import type { WhenForm } from "@saxonberg/types";
+
 /** An instant as `Sat, Jan 2 · 10 a.m. PST` in the reader's zone. */
 export function formatShowTime(ms: number, timeZone?: string): string {
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -27,6 +29,33 @@ export function formatShowTime(ms: number, timeZone?: string): string {
   const clock = minute === "00" ? part("hour") : `${part("hour")}:${minute}`;
   const period = part("dayPeriod").toLowerCase() === "pm" ? "p.m." : "a.m.";
   return `${part("weekday")}, ${part("month")} ${part("day")} · ${clock} ${period} ${part("timeZoneName")}`;
+}
+
+/**
+ * ⭐ A real instant in an MML `<when>`'s form (front-page D4), in the reader's
+ * own zone: `civic` — `Tue Jan 12, 6:00 PM` (the floor's deadlines);
+ * `entry` — `Tue 2027-01-12 18:00 America/Los_Angeles` (a calendar line).
+ * The server's twin is `Mml.whenWords`; the two must agree word for word
+ * when given the same zone. `timeZone` is for tests; the page passes none.
+ */
+export function formatWhen(ms: number, form: WhenForm, timeZone?: string): string {
+  const zone = timeZone ?? new Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: zone,
+    weekday: "short",
+    year: "numeric",
+    month: form === "civic" ? "short" : "2-digit",
+    day: form === "civic" ? "numeric" : "2-digit",
+    hour: form === "civic" ? "numeric" : "2-digit",
+    minute: "2-digit",
+    ...(form === "civic" ? { hour12: true } : { hourCycle: "h23" as const }),
+  }).formatToParts(new Date(ms));
+  const part = (type: Intl.DateTimeFormatPartTypes): string =>
+    parts.find((p) => p.type === type)?.value ?? "";
+  if (form === "civic") {
+    return `${part("weekday")} ${part("month")} ${part("day")}, ${part("hour")}:${part("minute")} ${part("dayPeriod").toUpperCase()}`;
+  }
+  return `${part("weekday")} ${part("year")}-${part("month")}-${part("day")} ${part("hour")}:${part("minute")} ${zone}`;
 }
 
 /** A civil date (`YYYY-MM-DD`) as `Sat, Jan 2` — the same date for every reader, unshifted. */

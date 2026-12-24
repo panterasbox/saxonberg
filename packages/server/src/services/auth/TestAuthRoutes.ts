@@ -408,15 +408,31 @@ export class TestAuthRoutes {
         return;
       }
       const body = req.body as
-        | { advance?: unknown; soak?: unknown }
+        | { advance?: unknown; soak?: unknown; wall?: unknown }
         | undefined;
       const advance = body?.advance;
+      // ⭐ `wall` moves the WALL clock (front-page D7) — seconds, no cap:
+      // nothing fires, the game clock stays. Never with `advance`.
+      if (body?.wall !== undefined) {
+        const wall = body.wall;
+        if (typeof wall !== 'number' || !Number.isFinite(wall) || wall <= 0 || advance !== undefined) {
+          res.status(400).json({ error: 'wall must be a positive number of seconds, alone' });
+          return;
+        }
+        try {
+          res.json(TestHooks.advanceWallClock(wall));
+        } catch (err) {
+          console.error('TestAuthRoutes: test-clock wall failed:', err);
+          res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+        }
+        return;
+      }
       // No `advance` is a pure READ, which is what a drive uses to
       // assert the jump landed — and, with `scale`, to turn a game span
-      // into the real wait it takes.
+      // into the real wait it takes; `wallNow` is the wall clock's read.
       if (advance === undefined) {
         try {
-          res.json({ now: TestHooks.clockNow(), scale: TestHooks.clockScale() });
+          res.json({ now: TestHooks.clockNow(), scale: TestHooks.clockScale(), wallNow: TestHooks.wallNow() });
         } catch (err) {
           console.error('TestAuthRoutes: test-clock read failed:', err);
           res.status(500).json({ error: String(err) });

@@ -135,7 +135,8 @@ function flattenNode(n: MmlNode): string {
     // the reading ("1240 °C"), so children-verbatim is exactly the
     // required failsafe — a bare telnet client reads the same prose it
     // always did. Pinned by a test so a case added above cannot
-    // silently change it.
+    // silently change it. `when` rides it for the same reason: its children
+    // are the server's words for the instant (front-page D4).
     default:
       return inner;
   }

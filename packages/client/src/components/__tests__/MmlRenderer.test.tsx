@@ -4,6 +4,7 @@ import { MmlRenderer, COLOR_ALIASES } from "../MmlRenderer";
 import { DYE_COLOR_TAGS } from "@saxonberg/types";
 import { tokens } from "../ui";
 import { useStore } from "../../store";
+import { formatWhen } from "../../lib/stream/showTime";
 
 function renderRenderer(text: string) {
   const onCommandClick = vi.fn();
@@ -431,5 +432,28 @@ describe("MmlRenderer — web links", () => {
     expect(container.querySelector("a")).toBeNull();
     fireEvent.click(screen.getByText("not live"));
     expect(onCommandClick).not.toHaveBeenCalled();
+  });
+});
+
+describe("<when> — a real instant re-worded in the reader's zone (front-page D4)", () => {
+  const at = Date.UTC(2027, 0, 13, 2, 0); // Tue 2027-01-12 18:00 PST
+
+  it("renders a <time> with the instant, in the reader's own zone and the tag's form", () => {
+    const { container } = renderRenderer(`until <when at="${at}" form="civic">Tue Jan 12, 6:00 PM</when>.`);
+    const time = container.querySelector("time");
+    expect(time).not.toBeNull();
+    expect(time!.getAttribute("datetime")).toBe(new Date(at).toISOString());
+    expect(time!.textContent).toBe(formatWhen(at, "civic"));
+  });
+
+  it("an entry renders the calendar's form", () => {
+    const { container } = renderRenderer(`<when at="${at}" form="entry">Tue 2027-01-12 18:00 America/Los_Angeles</when>`);
+    expect(container.querySelector("time")!.textContent).toBe(formatWhen(at, "entry"));
+  });
+
+  it("a bad instant keeps the server's words", () => {
+    const { container } = renderRenderer(`<when at="soon" form="civic">Tue Jan 12, 6:00 PM</when>`);
+    expect(container.querySelector("time")).toBeNull();
+    expect(container.textContent).toBe("Tue Jan 12, 6:00 PM");
   });
 });

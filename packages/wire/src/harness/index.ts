@@ -40,6 +40,8 @@ export {
   storedRows,
   isOwnedTestWorld,
   advanceWorldClock,
+  advanceWallClock,
+  wallClockNow,
   advanceLiving,
   toWarmSeason,
   toSeasonDay,

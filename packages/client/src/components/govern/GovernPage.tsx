@@ -52,6 +52,7 @@ import {
   speakerLine,
   waitingItem,
   yourBallotLine,
+  floorTime,
 } from "./floorWords";
 
 /** What the stage shows. */
@@ -346,7 +347,7 @@ function ElectionSection({
           {e.rankings.length > 0 ? <Line>{rankingsLine(e.rankings)}</Line> : null}
           {e.attested !== null ? (
             <Line>
-              Attested by {e.attested.by}, {e.attested.at}.
+              Attested by {e.attested.by}, {floorTime(e.attested.at)}.
             </Line>
           ) : (
             <Row>

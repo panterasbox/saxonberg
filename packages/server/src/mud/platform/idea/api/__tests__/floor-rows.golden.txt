@@ -113,13 +113,13 @@ all:   Capital: held by its Speaker — "a recusal"
 required:   Capital: held by its Speaker — "a recusal"
 zero:   Capital: held by its Speaker — "a recusal"
 ## floor-bill-house-certified [system]
-all:   Capital House: carried — certified by its Speaker, 17 Teliminus 20:00
-required:   Capital House: carried — certified 17 Teliminus 20:00
-zero:   Capital House: carried — certified by its Speaker, 17 Teliminus 20:00
+all:   Capital House: carried — certified by its Speaker, Thu Jan 7, 6:00 PM
+required:   Capital House: carried — certified Thu Jan 7, 6:00 PM
+zero:   Capital House: carried — certified by its Speaker, Thu Jan 7, 6:00 PM
 ## floor-bill-house-waiting [system]
-all:   Capital House: carried — certifies itself 17 Teliminus 20:00 unless its Speaker acts
-required:   Capital House: carried — certifies itself 17 Teliminus 20:00 unless its Speaker acts
-zero:   Capital House: carried — certifies itself 17 Teliminus 20:00 unless its Speaker acts
+all:   Capital House: carried — certifies itself Thu Jan 7, 6:00 PM unless its Speaker acts
+required:   Capital House: carried — certifies itself Thu Jan 7, 6:00 PM unless its Speaker acts
+zero:   Capital House: carried — certifies itself Thu Jan 7, 6:00 PM unless its Speaker acts
 ## floor-certified-early [system]
 all: You certify the Capital House's count on bill 12: carried.
 required: You certify the Capital House's count on bill 12: carried.
@@ -133,13 +133,13 @@ all: bill 12
 required: bill 12
 zero: bill 0
 ## floor-chamber-head [system]
-all: The Capital House — Speaker: Wren (since 3 Teliminus)
+all: The Capital House — Speaker: Wren (since Sun Jan 3, 11:40 AM)
 required: The Capital House — Speaker: vacant (counts certify themselves)
-zero: The Capital House — Speaker: Wren (since 3 Teliminus)
+zero: The Capital House — Speaker: Wren (since Sun Jan 3, 11:40 AM)
 ## floor-chamber-held [system]
-all:   Held: bill 12 — "a recusal" (since 3 Teliminus)
-required:   Held: bill 12 — "a recusal" (since 3 Teliminus)
-zero:   Held: bill 0 — "a recusal" (since 3 Teliminus)
+all:   Held: bill 12 — "a recusal" (since Sun Jan 3, 11:40 AM)
+required:   Held: bill 12 — "a recusal" (since Sun Jan 3, 11:40 AM)
+zero:   Held: bill 0 — "a recusal" (since Sun Jan 3, 11:40 AM)
 ## floor-chamber-line [system]
 all: The Capital House — Speaker: Wren · members 9 · quorum 1,000 of 3,000 · waiting certification: bill 3
 required: The Capital House — Speaker: vacant · members 9 · quorum 1,000 of 3,000
@@ -153,9 +153,9 @@ all:   Room: /home/wren-1/bills/publish-every-tally (public)
 required:   Room: /home/wren-1/bills/publish-every-tally (public)
 zero:   Room: /home/wren-1/bills/publish-every-tally (public)
 ## floor-chamber-waiting-item [system]
-all: bill 12 (carried at 17 Teliminus 20:00, deadline 20 Teliminus 08:00)
-required: bill 12 (carried at 17 Teliminus 20:00, deadline 20 Teliminus 08:00)
-zero: bill 0 (carried at 17 Teliminus 20:00, deadline 20 Teliminus 08:00)
+all: bill 12 (carried at Thu Jan 7, 6:00 PM, deadline Sun Jan 10, 6:00 PM)
+required: bill 12 (carried at Thu Jan 7, 6:00 PM, deadline Sun Jan 10, 6:00 PM)
+zero: bill 0 (carried at Thu Jan 7, 6:00 PM, deadline Sun Jan 10, 6:00 PM)
 ## floor-chamber-waiting [system]
 all:   Waiting certification: bill 3, bill 4
 required:   Waiting certification: none.
@@ -309,13 +309,13 @@ all:   Labor House · Consumer House
 required:   Labor House · Consumer House
 zero:   Labor House · Consumer House
 ## floor-bill-version [system]
-all: version 2 (filed 2 Teliminus)
-required: version 2 (filed 2 Teliminus)
-zero: version 0 (filed 2 Teliminus)
+all: version 2 (filed Sat Jan 2, 9:15 AM)
+required: version 2 (filed Sat Jan 2, 9:15 AM)
+zero: version 0 (filed Sat Jan 2, 9:15 AM)
 ## floor-bill-versions [system]
-all:   On the floor: version 2, filed 4 Teliminus. Earlier: version 1, filed 2 Teliminus.
-required:   On the floor: version 2, filed 4 Teliminus. Earlier: version 1, filed 2 Teliminus.
-zero:   On the floor: version 2, filed 4 Teliminus. Earlier: version 1, filed 2 Teliminus.
+all:   On the floor: version 2, filed Mon Jan 4, 8:00 AM. Earlier: version 1, filed Sat Jan 2, 9:15 AM.
+required:   On the floor: version 2, filed Mon Jan 4, 8:00 AM. Earlier: version 1, filed Sat Jan 2, 9:15 AM.
+zero:   On the floor: version 2, filed Mon Jan 4, 8:00 AM. Earlier: version 1, filed Sat Jan 2, 9:15 AM.
 ## floor-docket-awaiting-head [system]
 all: Awaiting the Prime Minister:
 required: Awaiting the Prime Minister:
@@ -357,9 +357,9 @@ all: Seeking a second:
 required: Seeking a second:
 zero: Seeking a second: none.
 ## floor-docket-seeking [system]
-all:   12  Publish every tally  — Wren, filed 2 Teliminus
-required:   12  Publish every tally  — Wren, filed 2 Teliminus
-zero:   0  Publish every tally  — Wren, filed 2 Teliminus
+all:   12  Publish every tally  — Wren, filed Sat Jan 2, 9:15 AM
+required:   12  Publish every tally  — Wren, filed Sat Jan 2, 9:15 AM
+zero:   0  Publish every tally  — Wren, filed Sat Jan 2, 9:15 AM
 ## floor-house-weight [system]
 all: Capital 40
 required: Capital 40
@@ -393,9 +393,9 @@ all: You attest the Capital House's election of Wren. On the record.
 required: You attest the Capital House's election of Wren. On the record.
 zero: You attest the Capital House's election of Wren. On the record.
 ## floor-election-ballot [system]
-all: Your ballot: Wren, Ash. You can change it until 19 Teliminus 20:00. It is secret; the count will publish every ranking without names or weights.
-required: Your ballot: Wren, Ash. You can change it until 19 Teliminus 20:00. It is secret; the count will publish every ranking without names or weights.
-zero: Your ballot: Wren, Ash. You can change it until 19 Teliminus 20:00. It is secret; the count will publish every ranking without names or weights.
+all: Your ballot: Wren, Ash. You can change it until Tue Jan 12, 6:00 PM. It is secret; the count will publish every ranking without names or weights.
+required: Your ballot: Wren, Ash. You can change it until Tue Jan 12, 6:00 PM. It is secret; the count will publish every ranking without names or weights.
+zero: Your ballot: Wren, Ash. You can change it until Tue Jan 12, 6:00 PM. It is secret; the count will publish every ranking without names or weights.
 ## floor-election-close [system]
 all: You support closing nominations for Speaker of the Capital House. Your support grows the longer you hold it.
 required: You support closing nominations for Speaker of the Capital House. Your support grows the longer you hold it.
@@ -453,41 +453,41 @@ all: You no longer stand for Speaker of the Capital House.
 required: You no longer stand for Speaker of the Capital House.
 zero: You no longer stand for Speaker of the Capital House.
 ## floor-election-attested-by [system]
-all:   Attested by Rowan, 17 Teliminus 20:00.
-required:   Attested by Rowan, 17 Teliminus 20:00.
-zero:   Attested by Rowan, 17 Teliminus 20:00.
+all:   Attested by Rowan, Thu Jan 7, 6:00 PM.
+required:   Attested by Rowan, Thu Jan 7, 6:00 PM.
+zero:   Attested by Rowan, Thu Jan 7, 6:00 PM.
 ## floor-election-closing-short [system]
-all: support 60% · certifies itself 20 Teliminus 08:00
+all: support 60% · certifies itself Sun Jan 10, 6:00 PM
 required: support 60% · not carried
-zero: support 0% · certifies itself 20 Teliminus 08:00
+zero: support 0% · certifies itself Sun Jan 10, 6:00 PM
 ## floor-election-closing [system]
-all:   Closing nominations: support 60% · keep 30% · quorum met · certifies itself 20 Teliminus 08:00
+all:   Closing nominations: support 60% · keep 30% · quorum met · certifies itself Sun Jan 10, 6:00 PM
 required:   Closing nominations: support 60% · keep 30% · no quorum
-zero:   Closing nominations: support 0% · keep 0% · quorum met · certifies itself 20 Teliminus 08:00
+zero:   Closing nominations: support 0% · keep 0% · quorum met · certifies itself Sun Jan 10, 6:00 PM
 ## floor-election-head-seated [system]
-all: Speaker of the Capital House — Wren, seated 18 Teliminus 20:00. Attested.
-required: Speaker of the Capital House — Wren, seated 18 Teliminus 20:00. Unattested.
-zero: Speaker of the Capital House — Wren, seated 18 Teliminus 20:00. Attested.
+all: Speaker of the Capital House — Wren, seated Fri Jan 8, 6:00 PM. Attested.
+required: Speaker of the Capital House — Wren, seated Fri Jan 8, 6:00 PM. Unattested.
+zero: Speaker of the Capital House — Wren, seated Fri Jan 8, 6:00 PM. Attested.
 ## floor-election-head-voting [system]
-all: Speaker of the Capital House — nominations closed 11 Teliminus. The vote is open until 19 Teliminus 20:00.
-required: Speaker of the Capital House — nominations closed 11 Teliminus. The vote is open until 19 Teliminus 20:00.
-zero: Speaker of the Capital House — nominations closed 11 Teliminus. The vote is open until 19 Teliminus 20:00.
+all: Speaker of the Capital House — nominations closed Mon Jan 5, 6:00 PM. The vote is open until Tue Jan 12, 6:00 PM.
+required: Speaker of the Capital House — nominations closed Mon Jan 5, 6:00 PM. The vote is open until Tue Jan 12, 6:00 PM.
+zero: Speaker of the Capital House — nominations closed Mon Jan 5, 6:00 PM. The vote is open until Tue Jan 12, 6:00 PM.
 ## floor-election-line-held [system]
-all:   Capital House — Wren, seated 18 Teliminus 20:00. Attested.
+all:   Capital House — Wren, seated Fri Jan 8, 6:00 PM. Attested.
 required:   Capital House — Wren.
-zero:   Capital House — Wren, seated 18 Teliminus 20:00. Attested.
+zero:   Capital House — Wren, seated Fri Jan 8, 6:00 PM. Attested.
 ## floor-election-line-open [system]
 all: Capital House — vacant. Nominations open: Wren, Ash. Closing them: support 60% · not carried.
 required:   Capital House — vacant. Nominations open: nobody standing.
 zero: Capital House — vacant. Nominations open: Wren, Ash. Closing them: support 60% · not carried.
 ## floor-election-line-runoff [system]
-all: Capital House — runoff until 19 Teliminus 20:00: Wren, Ash (tied).
-required:   Capital House — runoff until 19 Teliminus 20:00: Wren, Ash (tied).
-zero: Capital House — runoff until 19 Teliminus 20:00: Wren, Ash (tied).
+all: Capital House — runoff until Tue Jan 12, 6:00 PM: Wren, Ash (tied).
+required:   Capital House — runoff until Tue Jan 12, 6:00 PM: Wren, Ash (tied).
+zero: Capital House — runoff until Tue Jan 12, 6:00 PM: Wren, Ash (tied).
 ## floor-election-line-vote [system]
-all:   Capital House — vote open until 19 Teliminus 20:00: Wren, Ash.
-required:   Capital House — vote open until 19 Teliminus 20:00: Wren, Ash.
-zero:   Capital House — vote open until 19 Teliminus 20:00: Wren, Ash.
+all:   Capital House — vote open until Tue Jan 12, 6:00 PM: Wren, Ash.
+required:   Capital House — vote open until Tue Jan 12, 6:00 PM: Wren, Ash.
+zero:   Capital House — vote open until Tue Jan 12, 6:00 PM: Wren, Ash.
 ## floor-election-ranked [system]
 all: 1. Wren
 required: 1. Wren
@@ -557,29 +557,29 @@ all: The vote is not open.
 required: The vote is not open.
 zero: The vote is not open.
 ## floor-bill-passed-by [system]
-all:   Passed by the legislature, 19 Teliminus; enacted.
-required:   Passed by the legislature, 19 Teliminus; enacted.
-zero:   Passed by the legislature, 19 Teliminus; enacted.
+all:   Passed by the legislature, Tue Jan 12, 6:00 PM; enacted.
+required:   Passed by the legislature, Tue Jan 12, 6:00 PM; enacted.
+zero:   Passed by the legislature, Tue Jan 12, 6:00 PM; enacted.
 ## floor-bill-pm-signed [system]
-all:   Signed by the Prime Minister, 17 Teliminus 20:00.
-required:   Signed by the Prime Minister, 17 Teliminus 20:00.
-zero:   Signed by the Prime Minister, 17 Teliminus 20:00.
+all:   Signed by the Prime Minister, Thu Jan 7, 6:00 PM.
+required:   Signed by the Prime Minister, Thu Jan 7, 6:00 PM.
+zero:   Signed by the Prime Minister, Thu Jan 7, 6:00 PM.
 ## floor-bill-pm-silence [system]
-all:   Enacted by silence, 17 Teliminus 20:00.
-required:   Enacted by silence, 17 Teliminus 20:00.
-zero:   Enacted by silence, 17 Teliminus 20:00.
+all:   Enacted by silence, Thu Jan 7, 6:00 PM.
+required:   Enacted by silence, Thu Jan 7, 6:00 PM.
+zero:   Enacted by silence, Thu Jan 7, 6:00 PM.
 ## floor-bill-pm-vetoed [system]
-all:   Vetoed by the Prime Minister, 17 Teliminus 20:00: "a recusal".
-required:   Vetoed by the Prime Minister, 17 Teliminus 20:00: "a recusal".
-zero:   Vetoed by the Prime Minister, 17 Teliminus 20:00: "a recusal".
+all:   Vetoed by the Prime Minister, Thu Jan 7, 6:00 PM: "a recusal".
+required:   Vetoed by the Prime Minister, Thu Jan 7, 6:00 PM: "a recusal".
+zero:   Vetoed by the Prime Minister, Thu Jan 7, 6:00 PM: "a recusal".
 ## floor-bill-pm-window [system]
-all:   The Prime Minister: until 19 Teliminus 20:00; silence enacts.
-required:   The Prime Minister: until 19 Teliminus 20:00; silence enacts.
-zero:   The Prime Minister: until 19 Teliminus 20:00; silence enacts.
+all:   The Prime Minister: until Tue Jan 12, 6:00 PM; silence enacts.
+required:   The Prime Minister: until Tue Jan 12, 6:00 PM; silence enacts.
+zero:   The Prime Minister: until Tue Jan 12, 6:00 PM; silence enacts.
 ## floor-docket-awaiting [system]
-all:   12  Publish every tally — the Prime Minister has until 19 Teliminus 20:00
-required:   12  Publish every tally — the Prime Minister has until 19 Teliminus 20:00
-zero:   0  Publish every tally — the Prime Minister has until 19 Teliminus 20:00
+all:   12  Publish every tally — the Prime Minister has until Tue Jan 12, 6:00 PM
+required:   12  Publish every tally — the Prime Minister has until Tue Jan 12, 6:00 PM
+zero:   0  Publish every tally — the Prime Minister has until Tue Jan 12, 6:00 PM
 ## floor-docket-enacted-by-silence [system]
 all: 12 enacted by silence.
 required: 12 enacted by silence.
@@ -633,9 +633,9 @@ all: You veto bill 12. It stays on the floor; all three houses can override.
 required: You veto bill 12. It stays on the floor; all three houses can override.
 zero: You veto bill 0. It stays on the floor; all three houses can override.
 ## floor-window-closed [shell.error]
-all: The window to act on bill 12 closed 19 Teliminus.
-required: The window to act on bill 12 closed 19 Teliminus.
-zero: The window to act on bill 0 closed 19 Teliminus.
+all: The window to act on bill 12 closed Tue Jan 12, 6:00 PM.
+required: The window to act on bill 12 closed Tue Jan 12, 6:00 PM.
+zero: The window to act on bill 0 closed Tue Jan 12, 6:00 PM.
 ## floor-crawl-certified-itself [system]
 all: The Capital House's count on bill 12 certified itself: carried (support 60% · oppose 20% · quorum met).
 required: The Capital House's count on bill 12 certified itself: carried (support 60% · oppose 20% · quorum met).

@@ -67,6 +67,11 @@ export const KNOWN_TAGS: ReadonlySet<string> = new Set([
   // Measured values. `quantity` is emitted by `Quantity.buildMarkup`
   // and carries the canonical numeric — see the non-inert note below.
   'quantity',
+  // A real instant (front-page D4): `<when at="<epoch ms>" form="civic|entry">`,
+  // its children the server's words in the fallback zone, which the client
+  // re-renders in the reader's own. Not inert, for `quantity`'s reason: it is
+  // a claim on the server's authority about when a deadline falls.
+  'when',
   // Long-form (the wiki build).
   'h1',
   'h2',
