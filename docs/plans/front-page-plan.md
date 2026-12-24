@@ -529,7 +529,9 @@ commits; tests that build those paths from pieces are read through the row, not 
   for the stock keys on: no snapshot for the shelf.** It is seeded when the room first loads — the first person to
   walk in finds it stocked; nothing needs it sooner. Every other bar on the hospitality bundle is untouched.
   Rejected: `Bar extends PersistentHall` (it would keep the cast, the stools and every dropped thing, and let the
-  room evict).
+  room evict). **W0 — the handle:** the record is scope `/world/lounge/thing/back-bar`, key
+  `/world/lounge/place/bar/back-bar` (`<room>/<as>`; the `bar.yaml` entry must carry `as: back-bar`, else the key is
+  the row path appended), the same shape as the testbed lockers that `persistence-model.dirty` restarts.
 - **D30 — the opening stock is that row's `props:`.** Every par line at its level except the lines
   `openingOrders` names, each short by exactly what its order asks (ale one keg, gin two bottles, limes two bags —
   the design's three), with ice in the bin. What the room's `props:` used to place on the back-bar (the dressings,
@@ -552,6 +554,15 @@ commits; tests that build those paths from pieces are read through the row, not 
     roster pass over a house that authors `openingOrders` reads its operating account, which is what lends the
     advance today. W0 confirms whether a fresh boot already opens the account; if not, that one read is added to the
     house's first pass. No new schedule, no new boot entry.
+    **W0 answer:** a fresh boot **does** open the account (the first pass reads it) — but the advance is refused
+    `treasury-short`, because a fresh or reset world's treasury is empty until its first active member (the
+    perpetual rule mints per active member; nobody has signed in). It is asked again at every later touch and lent
+    at the first touch after somebody has signed in. So the install, hooked after the advance, posts the orders at
+    **the first roster pass after the first sign-in since the reset**, not at boot. ⚠ **Product gap for the owner
+    (reported, not decided):** *"on the board from the first minute"* / W5's *"boot, nobody inside, any game hour →
+    the three orders are on the board at once"* cannot hold on a world nobody has entered since its reset — the
+    house has nothing to escrow the orders with. (Escrow from the advance was the plan's; posting them unfunded,
+    or a treasury that holds money before anybody signs in, are product changes.)
   - **Pricing reads the supplier's live counter**, loaded on use by the authored reference the par line holds (the
     keeper's `counterOf`, moved to `Business.supplyCounter()`): two Market Street rooms load once per reset and
     evict when cold. A line whose supplier sells nothing of it is skipped and logged.
@@ -567,6 +578,9 @@ commits; tests that build those paths from pieces are read through the row, not 
   board's path. Gigs key on the path, so the staged orders need no board instance to exist.
 - **D35 — the package-count defect** (W0 confirms first): a count line bought by the package posts **pieces**;
   the fix lives in the moved pricing, so the staged limes order and the keeper's agree.
+  **W0 answer: confirmed by reading** (`restocks.order`, bare rail → `byKind` true for the non-stackable bag →
+  `supply 48 <produce-bag/limes row>` with a reward for 5 bags). The live post could not be staged: a fresh house's
+  first beat spends 163 of its 170 on gin, vodka and soda-water (batch 3), so limes are never reached.
 
 **The broadcast (G4)**
 
@@ -576,6 +590,13 @@ commits; tests that build those paths from pieces are read through the row, not 
   are proven at runtime by its pen as today; W0 reads content-packs' document policy and picks the one under which
   a reinstall does not overwrite runtime-proven feeds (else the calendar entry alone is the pack's and the build
   says so). So Coming up's broadcast row and the default follow are true on a fresh world.
+  **W0 answer:** the three-way reconcile already is that policy — a shipped document the runtime changed (feeds,
+  runner) and the file did not is **kept** on every reinstall, and both changed is a conflict, never an overwrite;
+  a runtime save reuses the stored row and keeps its `sourcePack`. So **the whole program document is the pack's**.
+  One kernel change it needs: the `program` kind is runtime-only today (no `shipped` trait), so W2 adds
+  `shipped: { dir: programs }` (landing at `/platform/programs/<name>`). ⚠ A box that already holds a runtime
+  `/platform/programs/weekly-broadcast` would fail the pack at reconcile (*a row this pack did not stamp*);
+  `documents` resets wipe-except programs, so the deploy checks the name is free.
 
 ## ⭐⭐ Host placement
 
@@ -631,6 +652,39 @@ D35 by posting from a bare rail and reading the limes gig. (3) Confirm a `props:
 restores (the `Locker` precedent) and what its handle is. (4) `git fetch`; merge master if !916 or !918 landed.
 (5) Check the box's checkout carries `docs/policies` and `books/`. (6) Record each result in this plan.
 *Commit:* `plan(front-page): W0 probes`.
+
+  ✅ **W0 results (2026-12-23, fresh world: `reset:db`, boot on 2093 in 7 min 16 s, nobody signed in).**
+  - **(1)** The bar's house account **is opened at boot** (`bank_accounts` row for `/world/lounge/idea/business`,
+    balance 0, created at boot) — the booted Business's first roster pass already calls `operatingAccountOf`. But
+    the **advance is not lent**: the log reads *"/world/lounge/idea/business opened with no advance — treasury-short
+    170 zorkmids (asked again at the next touch)"*, and `bank_ledger` is empty. The treasury on a fresh world holds
+    **nothing**: its only alpha funding at that moment is the perpetual rule (`reserve.moneyPerActiveMember × active
+    members`), and with nobody signed in since the reset there are **zero active members** (`holder_snapshots` and
+    `users` both wipe nightly). The first sign-in made it lend at the next touch (the loan contract, 17000 minor,
+    `rung: opening`). ⚠ **So D31's "any game hour, nobody inside" cannot hold as written** — see D31.
+  - **(1a)** Documents reconcile three-way (content-packs.md § The three-way reconcile): a shipped document whose DB
+    copy changed (feeds proven, a runner) and whose file did not is **kept**; both changed is a conflict, never an
+    overwrite. A runtime save reuses the stored row (`writeDocument` keeps `sourcePack`). ⚠ But the `program` kind
+    ships **no `shipped` trait** (`content/kinds/stream/program.yaml`: runtime-only) — see D33.
+  - **(2)** D35 confirmed **by reading, not by a post**: on a bare rail `exemplarFor` is null, the limes bag row is a
+    non-stackable container, so `byKind` is true and the phrase is `supply 48 /world/eternal-city/greengrocer/thing/
+    produce-bag/limes` (a kind-bound gig counting 48 **bags**) while the reward prices ⌈48 ÷ 10⌉ = 5 bags. The run
+    could not reach the limes line: with one player signed in, Mara on shift and `fireBeat('/lib/behavior/restocks')`
+    twice, the first beat posted three gigs (the default batch) — gin 6 L for 83, vodka 5.25 L for 73 (cut to what the
+    house could fund), soda-water 2 L for 7 — leaving 7 of the 170, so the limes line is never funded on a fresh
+    house; and `forceCommand` is not reachable from `eval` (*"Nobody can make Mara do that"*). Category lines post as
+    `{ kind: 'category', category, unit }` with a fractional `count` (5.25 L).
+  - **(3)** A kept container as a `props:` entry in a plain room restores by the shipped rule: record `scope` = the
+    prop row's own path, key (`owner` field) = `<room's template path>/<as>` — e.g. the testbed lockers
+    `/world/testbed/thing/lockers` @ `/world/testbed/building/place/hall/lockers`; with no `as:` the part name is the
+    row path (`…/place/greengrocer/world/eternal-city/greengrocer/thing/greengrocer-counter`). Restart restore is
+    driven by `persistence-model.dirty` (lockers). So the bar's back-bar is `/world/lounge/thing/back-bar` @
+    `/world/lounge/place/bar/back-bar` given `as: back-bar`.
+  - **(4)** `git fetch`: master has not moved (0 behind); !916 and !918 have not landed.
+  - **(5)** The alpha box runs a **full writable git checkout** (`/srv/saxonberg`, deployment.md; no sparse checkout
+    in `deploy/`), so `docs/policies/` (tracked today: terms, privacy, running-your-own) and `books/` (once
+    committed) are on it. Prod's image excludes `docs` (`.dockerignore`), hence D27's `!docs/policies`. `books/**`
+    at the root reads **restart** in `DeployNeed` (anything else → fail closed), as D22 says.
 
 **W1 — the floor on wall time** (D1–D7). `api/worldclock.ts` (+ logic), `api/mml.ts` + `mml/tags.ts` +
 flatten test, `FloorLogic` (`nowS`, `arm`, `dateWords` → `when`), `VoteLogic.nowS`, `types` (`FloorWhen`),
