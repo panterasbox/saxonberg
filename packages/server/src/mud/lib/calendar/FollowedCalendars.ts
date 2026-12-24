@@ -6,8 +6,8 @@
  * holder is asked at the read — an organization's or a program's
  * {@link Agenda}, a body's elections (`FloorApi.calendarOf`) — and what it
  * answers is gathered here. This decides the merged view's one rule: every
- * coming entry, soonest first, marked by whose it is unless its label
- * already names its holder (*The weekly broadcast from the Acting PM* is not
+ * coming entry, soonest first, marked by whose it is unless it is its
+ * holder's own airing (its label is the holder's authored title) (*The weekly broadcast from the Acting PM* is not
  * told *— the weekly broadcast from the Acting PM* twice).
  *
  * A value object: immutable, built per read.
@@ -29,6 +29,12 @@ export interface FollowedCalendar {
   path: string;
   /** `the Compact`, `the Office of the Prime Minister`. */
   name: string;
+  /**
+   * The holder's own title as authored, when it has one (a program's): an
+   * entry whose label IS this title is the holder's own airing and is not
+   * told whose. Identity, never a name match — no player's words here.
+   */
+  title?: string;
   entries: FollowedEntry[];
 }
 
@@ -61,8 +67,8 @@ export class FollowedCalendars {
     for (const calendar of this.calendars) {
       for (const e of calendar.entries) {
         if (e.startMs <= nowMs) continue;
-        const named = e.label.toLowerCase() === calendar.name.toLowerCase();
-        out.push({ when: e.when, label: e.label, whose: named ? null : calendar.name, inS: (e.startMs - nowMs) / 1000 });
+        const own = calendar.title !== undefined && e.label === calendar.title;
+        out.push({ when: e.when, label: e.label, whose: own ? null : calendar.name, inS: (e.startMs - nowMs) / 1000 });
       }
     }
     return out.sort((a, b) => a.inS - b.inS);

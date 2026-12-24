@@ -199,6 +199,9 @@ You already follow the Moderators' Guild's calendar.
 > calendar follow /world/lounge
 That keeps no calendar you can follow.
 
+> calendar follow
+Follow what? calendar follow <program, body or organization> — e.g. calendar follow the Compact.
+
 > calendar unfollow /compact/legislature
 You no longer follow the Compact's calendar.
 
@@ -220,7 +223,7 @@ The Compact's calendar:
   Speaker of the Labor House — nominations open
 
 > calendar add 2027-02-01 Founding day --as /compact/legislature
-The Compact's calendar is kept by its elections; nothing can be added to it.
+The Compact's calendar is kept by its elections; nobody writes on it.
 ```
 
 (⚠ The exact `calendar` entry layout is quoted from the shipped day ahead; only the followed rows' *— whose* suffix and
@@ -297,8 +300,9 @@ the channels, for the Saxonberg Post* · *keeps order on the floor, for the Serg
 
 ### Who carries it
 
-The age answer: accounts only. Follows: every played person; an NPC follows nothing. A shade or wire body reads its
-body's follows.
+The age answer: accounts only. Follows: every played person; an NPC follows nothing. A wire body reads its body's follows. A shade keeps its body's
+follows but cannot read the calendar — the calendar is an app on a carried tuner, so a shade gets the shipped refusal;
+its follows return with a body (owner ruling 2026-12-23).
 
 ### The author's surface
 

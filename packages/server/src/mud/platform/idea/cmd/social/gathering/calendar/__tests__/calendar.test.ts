@@ -256,7 +256,7 @@ describe('the calendar controllers', () => {
     await run({ subcommand: 'follow', path: '/test/no-calendar' });
     expect(refusedWith()).toBe('calendar-not-followable');
     await run({ subcommand: 'follow' });
-    expect(refusedWith()).toBe('calendar-not-followable');
+    expect(refusedWith()).toBe('calendar-follow-what');
     await run({ subcommand: 'unfollow', path: '/test/no-calendar' });
     expect(refusedWith()).toBe('calendar-not-followable');
     vi.spyOn(StreamApi, 'programListing').mockResolvedValue(null);

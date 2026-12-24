@@ -166,7 +166,7 @@ suite('the public calendar — follow, unfollow, a body\'s elections, the broadc
     expect(day.at(-1)).toBe(FOLLOW_ALL);
 
     const add = await lines(reader, `calendar add 2027-02-01 Founding day --as ${COMPACT}`);
-    expect(add).toEqual(["The Compact's calendar is kept by its elections; nothing can be added to it."]);
+    expect(add).toEqual(["The Compact's calendar is kept by its elections; nobody writes on it."]);
     record.push(`2 green: ${vote!.trim()} · the follower's row closes ${closes}`);
   }, 300_000);
 

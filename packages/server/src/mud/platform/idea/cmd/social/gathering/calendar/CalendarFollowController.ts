@@ -19,7 +19,9 @@ export default class CalendarFollowController extends CalendarControllerBase {
       const giver = context.commandGiver;
       if (!MixinApi.isCalendarKeeping(giver)) throw new Refusal('no-calendar', {});
       const path = this.pathOf(model.path);
-      const calendar = path.length > 0 ? await this.followable(path, this.nowMs()) : null;
+      // Bare `calendar follow` names nothing: the usage line, not a refusal of a path.
+      if (path.length === 0) throw new Refusal('calendar-follow-what', {});
+      const calendar = await this.followable(path, this.nowMs());
       if (calendar === null) throw new Refusal('calendar-not-followable', {});
       const took = giver.followCalendar(calendar.path, await this.defaultFollows());
       return this.sayRows(context, [

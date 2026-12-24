@@ -792,6 +792,18 @@ them.
   carries nothing — so the drive reads the shade's follows by eval; `lint:controller-decisions` refused the merged
   view's ordering in the controller (→ `FollowedCalendars`, D43); `lint:mixin-clusters` reads the follows and the
   entries as two clusters on `CalendarMixin` (43 > 42) — not raised, the owner's call.
+  ✅ *W2b — the owner's rulings on W2's gaps (2026-12-23).* (1) **Shade: accepted** — the calendar is a tuner app, so
+  a shade gets the shipped refusal; its follows are kept and return with a body (the requirements' *Who carries it*
+  line narrowed; drive step 5 already asserts the follows at the data level). (2) **Bare `calendar follow`** is a
+  usage line, row `calendar-follow-what`: *Follow what? calendar follow <program, body or organization> — e.g.
+  calendar follow the Compact.* (3) **`calendar add|delete --as <body>`** — one neutral line for both, the body's
+  calendar name substituted: *The Compact's calendar is kept by its elections; nobody writes on it.* (the
+  requirements' transcript and `public-calendar.dirty` step 2 carry the new words). (4) **`lint:mixin-clusters`
+  42 → 43, owner-approved** — `CalendarMixin`'s follows and entries; every host carries both, so a split would be two
+  mixins on identical hosts. Also: `lint:hand-matchers` (W2's red at `FollowedCalendars.ts:59`) — the merged view
+  decided *its label already names its holder* by a lower-cased compare of the label with the holder's sentence
+  name; now a program's calendar carries its authored `title` and an entry is the holder's own airing when its label
+  IS that title (identity, no name match).
 
 **W3 — the books** ✅ (D22–D25). `books/`, `gen-books.ts`, `check-books.ts`, `package.json` scripts,
 `BooksProjection`, `AppApi.books`, the two skills, `docs/releases/README.md`. The first journal: the chart from

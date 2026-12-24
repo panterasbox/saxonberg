@@ -137,12 +137,14 @@ export abstract class CalendarControllerBase extends CommandController<CalendarM
     }
     let agenda: Agenda;
     let name: string;
+    let title: string | undefined;
     if (holder.kind === 'program') {
       const listing = await StreamApi.programListing(holder.name);
       const read = listing !== null ? await StreamApi.programCalendar(holder.name) : null;
       if (listing === null || read === null) return null;
       agenda = read;
       // A title is said mid-sentence: *the weekly broadcast from the Acting PM*.
+      title = listing.title;
       name = listing.title.replace(/^The /, 'the ');
     } else {
       try {
@@ -160,7 +162,7 @@ export abstract class CalendarControllerBase extends CommandController<CalendarM
         when: o.atMs !== undefined ? Mml.when(o.atMs, 'entry', Mml.whenWords(o.atMs, 'entry', zone)) : Mml.text(o.on),
       };
     });
-    return { path, name, entries };
+    return title === undefined ? { path, name, entries } : { path, name, title, entries };
   }
 
   /** The holder's calendar as it stands; throws its refusal. */
