@@ -1,0 +1,17 @@
+key: didnt-wash-your-hands
+title: Didn't Wash Your Hands
+reference: ours
+# Leaving a restroom with your own dirt on your hands, and somebody at the
+# basins saw you go.
+cast:
+  person: { is: person }
+  witness: {}
+plot:
+  - beat: soil
+    roles: { soiler: person, affected: witness }
+    where: { what: hands, staff: false }
+writes:
+  - { to: person, trait: diligence, valence: -1 }
+  - { to: witnesses, regard: -3, of: person }
+telling:
+  text: "{{ person }} left {{ place }} without washing their hands, and {{ witness }} saw."

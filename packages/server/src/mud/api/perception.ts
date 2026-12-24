@@ -39,6 +39,8 @@ import type { Percept } from '../lib/perception/Modality';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { PerceptionLogic } from '../platform/idea/api/PerceptionLogic';
 import { fileURLToPath } from 'url';
 import AromaCatalogue from '../platform/idea/catalogue/AromaCatalogue';
@@ -723,6 +725,23 @@ export class PerceptionApi {
    */
   public static isAnotherPerson(viewer: Stuff, target: Stuff): boolean {
     return logic().isAnotherPerson(viewer, target);
+  }
+
+  /**
+   * ⭐ **Who saw it** — the identity paths of every sensor in `place` (the
+   * actor's own place unless named: a body that just stepped out was seen
+   * by the room it left) who perceives `actor` ({@link perceives} — light
+   * and concealment decide, the rule every surface uses), minus the actor
+   * and anybody in `exclude` (the act's own parties). `[]` when there is
+   * no place. The harm ledger's read, moved here so every beat seat
+   * shares it (sanitation D17).
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static witnessesOf(
+    actor: Stuff,
+    opts: { place?: Stuff | null; exclude?: readonly string[] } = {},
+  ): string[] {
+    return logic().witnessesOf(actor, opts);
   }
 
   /**

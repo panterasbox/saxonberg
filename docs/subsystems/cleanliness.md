@@ -462,6 +462,26 @@ towel (B56); `analyze cleanliness`, `domestic-services`, dirt that smells
 (B57); the browser walk's fixes — the lit bathhouse, the bath paid at the
 desk, the honest unlinked-implant refusal (B58).
 
+## Sanitation — who left it, and what it carries (2026-12)
+
+The sanitation build ([sanitation.md](./sanitation.md)) gave dirt a memory and a cargo:
+
+- **`leftBy`** beside `deposits` (`site|kind` → the identity path of the last body whose `soil(…, by)` put it
+  there, and an `accident` mark), persisted with the deposits; a deposit made with no `by` (ordinary wear) leaves it
+  as it was, and a wash, sweep or flush that takes the deposit takes the name. ⚠ The shipped `by` had been the blood
+  sample's DONOR everywhere; every `by`-passing caller was censused (D75). The cleaners (`washSite`, `removeSoil`,
+  `sweepUp`) take the cleaner as `by` and raise the `tidy` beat when the dirt was somebody else's.
+- **`carried`** — a deposit may carry live pathogen loads with whose they were (`CarriedLoads`); a hand passes them on
+  through `HygieneMixin.handInoculum()`. Hands that come up clean carry nothing.
+- **Norms** — what a place is expected to be left in is a clause of its holder's house rules (`norm: { upkeep,
+  staffWash, at }` on an `enforcement: norm` provision; `LawCatalogue.normAt`), read through `new Commons(place)`
+  (`lib/cleanliness/Commons.ts`; *marked* by default where a toilet stands); `noteFoundBy(finder)` and
+  `noteLeftUnwashed(placeLeft)` raise the commons beats only past it. See [sanitation.md](./sanitation.md).
+- **Soap in reach** — a bare `wash` uses the nearest soap in reach (*, with soap* on the shipped line); a `Basin`
+  (`platform/thing/Basin.ts`) gets a film from a hand wash, and somebody else's dirt on it is found by the next one
+  who washes there; dirt kinds `urine` and `feces`, and the wash's done line
+  names a dirt by its word.
+
 ## History — dirt became documents (2026-11-09)
 
 Documents path identity: `DirtKind` moved from Idea rows at

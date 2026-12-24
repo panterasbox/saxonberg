@@ -1,0 +1,40 @@
+# The lounge's restroom (sanitation D23; requirements § the lounge restroom)
+# — down the stairs from the lounge room where a newcomer arrives, and Dave's
+# Bar shares it. Three stalls, each with its toilet and a roll in its holder;
+# two basins, a soap dish by each; and the reclaimer, the arcane drain the
+# lounge's toilets empty into, which gives the water back to the cistern in
+# Dave's office and unmakes the rest on the lounge's mana line. The lounge is
+# outside every world and has no river: this is how it closes its loop.
+#
+# ⭐ A KEPT place (`PersistentHall`, one row = one place): its dirt, an
+# unflushed bowl, the paper and the soap stay as they were left across a
+# restart — the restroom is a commons, and somebody keeps it (Stew, W9).
+# The stairs are wired by the lounge's warren onto whichever room is its
+# host (`down` / `up`), like the doorway to the bar: no `exits:` here.
+#
+# The lounge expects it CLEAN — a house rule (`law/house-rules.yaml` 3.1;
+# sanitation D143) — and leaving it worse than that is what the commons
+# tropes judge.
+extends: /world/lounge/place/kind/pocket-room
+class: /platform/place/PersistentHall
+data:
+  # One cell below the lounge's host room, which stands at the grid's origin.
+  coords:
+    x: 0
+    y: 0
+    z: -1
+  shortDescription: restroom
+  keywords: [restroom, lavatory, wc]
+  register: definite
+  longDescription: The restroom. Three stalls along one wall, two basins under a long mirror, and at the end a squat brass reclaimer humming to itself.
+  # Tiled, so it is mopped (sanitation W9: an earth floor is strewn and
+  # swept, and water on it only makes mud — the restroom's would never wash).
+  floor: { material: /stuff/idea/material/ceramic/terracotta, worked: true }
+  props:
+    - { template: /stuff/thing/fixture/stall, count: 3 }
+    - { template: /stuff/thing/fixture/water-fixture/basin, count: 2 }
+    - { template: /world/lounge/thing/soap-dish, count: 2 }
+    - /world/lounge/thing/reclaimer
+  # Its light, always on: the lounge keeps its lamps lit.
+  adornments:
+    - { template: /world/lounge/thing/restroom-lamp, slot: lamp:wall }

@@ -25,10 +25,15 @@ import { WeatherApi } from '@saxonberg/server/mud/api/weather';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import Biome from '@saxonberg/server/mud/lib/biome/Biome';
 import {
+  asModule,
   makeStuff,
   makeStuffAtPath,
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { SUPPLY_STATES } from '@saxonberg/server/mud/lib/supply/SupplyState';
+import { WasteLoad } from '@saxonberg/server/mud/lib/supply/WasteSink';
+import { CarriedLoads } from '@saxonberg/server/mud/lib/cleanliness/CarriedLoads';
+import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
+import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import Conduit from '../thing/Conduit';
 import WatercourseCatalogue, {
   WATERCOURSE_CATALOGUE_PATH,
@@ -270,6 +275,49 @@ describe('⭐ a sewer is the same object reversed', () => {
     await sewer.resolveHead(catalogue());
     const r = await sewer.readingFor(catalogue(), YEAR, 1);
     expect(r.state).not.toBe('dry');
+  });
+});
+
+describe('⭐ a sewer takes a drain (sanitation D10)', () => {
+  it('a flush joins what is in transit and leaves the outfall over its transit, pathogens with it', async () => {
+    let nowS = 10_000;
+    vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => ({ rawValue: () => nowS }) as never);
+    const sewer = makeConduit({ extent: '/world/lowtown', direction: 'disposal' });
+    sewer.setDischargeLoadPerSecond(0.6);
+    expect(MixinApi.isWasteSink(sewer)).toBe(true);
+    expect(sewer.sinkState()).toBeNull();
+    expect(sewer.serves('/world/lowtown/house/wc')).toBe(true);
+    expect(sewer.dischargeLoad().load).toBeCloseTo(0.6, 9);
+    // ⭐ Only a toilet's flush hands a sink its load (finalize audit).
+    await asModule('/platform/thing/Toilet', () =>
+      sewer.takeWaste(
+        new WasteLoad({
+          urineL: 0.4,
+          solidsKg: 0.25,
+          waterL: 9,
+          carrying: new CarriedLoads({ salmonella: { load: 1, from: '/p/mara', actId: null } }),
+        }),
+      ),
+    );
+    const peak = sewer.dischargeLoad().load;
+    expect(peak).toBeGreaterThan(0.6 + 0.2);
+    // The organism rides the water; whose it was does not (P31).
+    expect(sewer.receivedCarrying().organisms()).toEqual(['salmonella']);
+    expect(sewer.receivedCarrying().get('salmonella')?.from).toBe('');
+    nowS += 3600;
+    const later = sewer.dischargeLoad().load;
+    expect(later - 0.6).toBeCloseTo((peak - 0.6) / Math.E, 6);
+    nowS += 24 * 3600;
+    expect(sewer.dischargeLoad().load).toBeCloseTo(0.6, 6);
+    expect(sewer.receivedCarrying().isEmpty()).toBe(true);
+  });
+
+  it('a supply main takes no drain, and a shut sewer takes nothing', () => {
+    const main = makeConduit({ direction: 'supply' });
+    expect(main.sinkState()).toBe('unplumbed');
+    const sewer = makeConduit({ direction: 'disposal' });
+    sewer.switchOff();
+    expect(sewer.sinkState()).toBe('off');
   });
 });
 

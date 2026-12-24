@@ -1,5 +1,7 @@
 # Bathroom slate — presence without function
 
+> **Maturity:** partial · the restroom guideline designed; the archetype set, mirror and bathhouse sketched (2026-12-21)
+
 > **Status: PARTIAL** — the bathroom ROOM shipped as one of furnishing's
 > four archetypes (`/stuff/place/room/bathroom` + the `bathroom`
 > capability archetype: toilet prose · basin real water · tub a real
@@ -104,6 +106,44 @@ themselves; a city that does not gets *customers only* signs, alleys used as toi
 
 Who may use which restroom stays **the localities' to legislate** (§ *The bathroom debate*, below) — the kernel ships no
 access rule.
+
+## ⭐⭐ The drop-in room — a door that mints its own room (2026-12-21) **[DECIDED — the owner]**
+
+The owner: *"I dont really like moving players to null deliberately … why not just mint them a restroom … it needs to be
+generic enough to fit anywhere and we probably have to reject multi-occupancy for now. … we'll want to repeat this
+pattern again with other archetypes. … every restroom its own zone because we can't derive directionality … if you want
+a restroom built into your zone with directionality then make your own, this is just supposed to be some general
+purpose drop in."*
+
+A **drop-in room** is a door with no room authored behind it; the door mints one generic room of its archetype, per door,
+in its own zone with no direction (`out` is the only way back), one occupant at a time, keeping nothing. The restroom is
+the first (the sanitation build). ⭐ **The pattern repeats** — a changing room, a supply closet — each archetype its own
+decision.
+
+## ⭐⭐ Occupied stalls — the premises deal with it (2026-12-23) **[DECIDED — the owner]**
+
+The sanitation build shipped a `Vacating` protocol: a dropped connection inside a stall or a drop-in walked its body
+out. The owner deleted it in review (MR !918, plan D140): *"feels like a hack but it's the worst kind of hack because its
+dressed up as a real pattern we should follow and it's totally not, it's an antipattern if anything … in real life
+whoever manages the premises unlocks the door and either uses force or calls the authorities."*
+
+A dropped body stays where it stands — in a stall or a drop-in as anywhere else. An occupied stall is a problem for
+people, not for code:
+
+- **(a) The house's key opens its own stalls.** A premises keyholder — the staff — can unlock a stall's latch from
+  outside. Keys and locks already ship ([boundary.md § Locks & keys](../../subsystems/boundary.md)); what is left is the
+  stall latch honoring the house's key (today it opens only from the inside face, sanitation D58).
+- **(b) Removing a person is the constabulary's** — `mod eject`
+  ([moderation.md](../../subsystems/moderation.md)), a seat acting under law with its record and its reversal rate;
+  never code moving a body.
+- **(c) A player may choose what their body does on a drop** — stay, step out, go home. That is the long-term answer,
+  and it is a player setting, not a place's rule (→ [absent-body-slate](../engine/absent-body-slate.md)).
+
+Lenses that decided it: **3b participation** — the premises keeper is a role, and the economy has a keeper-shaped
+hole a rule would have filled; **7 governance** — the keeper acts on their own premises, and removing a person is an
+office with a named criterion and an appeal; **2 creative expression** — the player chooses what their own body does.
+⭐ The same three answers serve a **connected camper**: someone awake in a stall all night is unlocked by the house or
+ejected by the constabulary, and no drop-only rule could ever have reached them.
 
 ## The LOD ladder [DECIDED]
 

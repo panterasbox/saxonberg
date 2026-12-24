@@ -23,6 +23,7 @@ import type { VetoResult, Refusal } from '../errors';
 import type { Boundary } from './Boundary';
 import type { Mobile } from '../spatial/Mobile';
 import Exit from './Exit';
+import DeferredDestinationExit from './DeferredDestinationExit';
 import type { ConcealmentLevel } from '../concealment/ConcealmentLevel';
 import type { ExitOptions } from './Exit';
 import { NavigationApi } from '../../api/navigation';
@@ -62,6 +63,13 @@ export interface ObviousNeighbourOptions {
    * doorway).
    */
   through?: 'clear' | 'open' | 'all';
+  /**
+   * ⭐ The channel a propagation walk carries (sanitation W10), when it is
+   * one — so a shut vessel that passes it anyway keeps its way (a stall's
+   * partitions stop short of the ceiling: its light and air are the room's).
+   * Absent, a shut vessel drops its way for every walk.
+   */
+  channel?: 'light' | 'sound' | 'smell';
 }
 import { BoundaryApi } from '../../api/boundary';
 import { DiagnosticApi } from '../../api/diagnostics';
@@ -303,7 +311,12 @@ export interface BidirectionalExitOptions {
  * Per declarative-content-slate § exits on ExitableMixin.
  */
 export interface ExitInstruction {
-  destination: string;
+  /**
+   * ⭐ Absent only when `kind` names a way whose far side its own row
+   * knows — a deferred kind (sanitation D13: the drop-in restroom door
+   * mints its room on the first traverse).
+   */
+  destination?: string;
   /**
    * Exit-KIND template path (`/stuff/idea/exits/<kind>` — e.g. `archway`,
    * `stair`). When present, the exit is **cloned from the kind**
@@ -767,6 +780,11 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
       direction: string,
       spec: ExitInstruction
     ): Promise<void> {
+      if (spec.destination === undefined) {
+        await this._applyDeferredSpec(direction, spec);
+        return;
+      }
+      const destination = spec.destination;
       const existing = this.exits.get(direction);
 
       /*
@@ -806,10 +824,10 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
       let destStuff: Stuff & Container & Exitable;
       try {
         destStuff = await StuffApi.singleton<Stuff & Container & Exitable>(
-          spec.destination,
+          destination,
         );
       } catch (err) {
-        if (!isTemplateNotFound(err, spec.destination)) throw err;
+        if (!isTemplateNotFound(err, destination)) throw err;
         await this._installUnbuiltExit(direction, spec);
         return;
       }
@@ -858,7 +876,7 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
             `already wired to a different exit; refusing to overwrite. ` +
             `(existing destination: ${
               existing.getDestination().getTemplatePath() ?? '<no-path>'
-            }, incoming destination: ${spec.destination})`
+            }, incoming destination: ${destination})`
         );
       }
       // Exits are authored explicitly on BOTH sides — an exit creates only
@@ -915,6 +933,60 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
       if (boundary) BoundaryApi.attach(boundary, exit);
       if (await this._refuseIfUntrue(direction, spec, boundary ?? null)) return;
       await this._reconcileBoundaryPair(exit);
+    }
+
+    /**
+     * ⭐ An entry with NO `destination` (sanitation D13): its kind is a
+     * deferred way whose row knows its far side — the drop-in restroom door,
+     * which mints its room on the first traverse. Cloned from the kind,
+     * bound with the path the kind answers, installed one way (the far
+     * side's way back is its minter's). A kind that is not deferred, or one
+     * that knows no far side, is an authoring error, told to the author as
+     * a missing destination is (the room still stands).
+     */
+    private async _applyDeferredSpec(direction: string, spec: ExitInstruction): Promise<void> {
+      const here = this as unknown as Stuff & Container;
+      const tag = here.getTemplatePath() ?? here.stuffId;
+      const existing = this.exits.get(direction);
+      if (existing && existing.getTemplatePath() === spec.kind) return;
+      const refuse = async (why: string): Promise<void> => {
+        await DiagnosticApi.record({
+          path: tag,
+          severity: 'error',
+          message: `exit ${direction} on ${tag} names no destination, and ${why}`,
+          channel: 'location-graph',
+        });
+      };
+      if (spec.kind === undefined) return refuse('no kind whose row knows its far side');
+      const exit = await StuffApi.clone<Exit>(spec.kind);
+      const path = exit instanceof DeferredDestinationExit ? await exit.destinationRow() : null;
+      if (path === null) {
+        await StuffApi.destruct(exit as unknown as Stuff);
+        return refuse(`its kind '${spec.kind}' does not know its far side`);
+      }
+      if (existing) {
+        throw new Error(
+          `Exitable.applyExits: direction '${direction}' on ${tag} already wired to a ` +
+            `different exit; refusing to overwrite with a '${spec.kind}'.`,
+        );
+      }
+      exit.bind({
+        direction,
+        source: here,
+        destinationPath: path,
+        hidden: spec.hidden,
+        concealment: spec.concealment,
+        concealmentHint: spec.hint,
+        blocked: spec.blocked,
+        muffled: spec.muffled,
+        noFollow: spec.noFollow,
+        oneWay: true,
+        messageIn: spec.messageIn,
+        messageOut: spec.messageOut,
+        media: spec.media,
+        opening: spec.opening,
+      });
+      await this.addExit(exit);
     }
 
     /**

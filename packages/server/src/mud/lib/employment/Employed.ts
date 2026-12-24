@@ -87,6 +87,11 @@ import { BankingApi, Money } from '../../api/banking';
 import { MessageApi } from '../../api/message';
 import { Mml } from '../../api/mml';
 import { PlayerApi } from '../../api/player';
+import { NarrativeApi } from '../../api/narrative';
+import { ExecutionContextApi } from '../../api/execution-context';
+import { WorldClockApi } from '../../api/worldclock';
+import { SOIL_BANDS, type SoilBand } from '../cleanliness/Soilable';
+import { Commons } from '../cleanliness/Commons';
 
 /** One game day in game seconds — the unit the unpaid stand is dialled in. */
 const ONE_GAME_DAY_S = 86_400;
@@ -342,6 +347,24 @@ export interface Employed {
   getEmployment(organizationPath: string): Employment | undefined;
   /** On shift for this one organization (any shift elsewhere does not count). */
   isOnShiftFor(organizationPath: string): boolean;
+  /**
+   * ⭐ Where this hand is on shift now (sanitation D17): the locations every
+   * house it is on shift for operates (template paths), `[]` off shift.
+   * Read by the commons — whether a wash was the job, whether staff wash.
+   */
+  onShiftLocations(): string[];
+  /**
+   * ⭐ The places this hand KEEPS now (sanitation D21): every place a seat
+   * it is on shift in `keeps` (template paths), `[]` off shift or in a seat
+   * that keeps nothing. Whether a cleaning was the job.
+   */
+  keepsOnShift(): string[];
+  /** Begin the shift's tally for the seat held at `organizationPath` (D17) — the employment engine, at the shift's start. */
+  openShiftTally(organizationPath: string): Promise<void>;
+  /** This hand cleaned in `placePath`, which read `band` before it (D17) — the dirt, as it is taken. */
+  noteShiftCleaning(placePath: string, band: SoilBand): void;
+  /** ⭐ Judge the shift just ended at `organizationPath` (D21) — the employment engine, at its end. */
+  judgeShift(organizationPath: string, positionKey: string): Promise<void>;
   /** ⭐ Where this hand goes when its shift ends (cast-in-winter D17). */
   offShiftPlacement(): OffShiftPlacement;
   /** ⭐ A shift has just begun for this hand (cast-in-winter D17). */
@@ -411,6 +434,15 @@ function Employed_shiftEffort(): number {
     return 1;
   }
 }
+
+/** One kept place as a shift has seen it (sanitation D17): the worst band, and whether this hand cleaned there. */
+interface KeptSeen {
+  worst: SoilBand;
+  cleaned: boolean;
+}
+
+/** The employment engine — the one caller of the shift's start and end. */
+const EmploymentEngine = SecurityPolicies.FromTemplate('/platform/idea/api/employment');
 
 /** Where a hand goes off shift (cast-in-winter D17). */
 export type OffShiftPlacement = { kind: 'stays' } | { kind: 'out' } | { kind: 'home'; path: string };
@@ -533,6 +565,136 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
      */
     public isOnShiftFor(organizationPath: string): boolean {
       return this.getEmployment(organizationPath)?.isOnShift() ?? false;
+    }
+
+    public onShiftLocations(): string[] {
+      const out = new Set<string>();
+      for (const e of this.employments ?? []) {
+        if (e.status !== 'on-shift') continue;
+        const organization = StuffApi.findByTemplatePath(recordKey(e));
+        if (!organization || !MixinApi.isBusiness(organization)) continue;
+        for (const where of organization.getOperatingLocations()) out.add(where);
+      }
+      return [...out];
+    }
+
+    /**
+     * ⭐ **The shift's tally** (sanitation D17, D21; decision 27) — per house
+     * on shift, each kept place's worst band seen and whether this hand
+     * cleaned in it. RUNTIME ONLY: not in `fieldMeta`, never saved. A
+     * restart mid-shift loses it, and the shift is judged on what its places
+     * read at clock off.
+     */
+    private shiftTallies = new Map<string, Map<string, KeptSeen>>();
+
+    public keepsOnShift(): string[] {
+      const out = new Set<string>();
+      for (const e of this.employments ?? []) {
+        if (e.status !== 'on-shift') continue;
+        for (const path of this.keptAt(recordKey(e), e.positionKey)) out.add(path);
+      }
+      return [...out];
+    }
+
+    /** The places the seat `positionKey` at `organizationPath` keeps — `[]` when the house is not standing. */
+    private keptAt(organizationPath: string, positionKey: string): readonly string[] {
+      const organization = StuffApi.findByTemplatePath(organizationPath);
+      if (!organization || !MixinApi.isOrganization(organization)) return [];
+      return organization.getPosition(positionKey)?.keeps ?? [];
+    }
+
+    @CallSecurity(EmploymentEngine)
+    public async openShiftTally(organizationPath: string): Promise<void> {
+      this.shiftTallies.delete(organizationPath);
+      const positionKey = this.getEmployment(organizationPath)?.positionKey;
+      const kept = positionKey ? this.keptAt(organizationPath, positionKey) : [];
+      if (kept.length === 0) return;
+      // ⚠ Imported on use: the place sits above the body in the import graph.
+      const { default: Location } = await import('../place/Location');
+      const tally = new Map<string, KeptSeen>();
+      for (const path of kept) {
+        // What the hand finds as it starts: a place nobody has stood up is
+        // as it was made. Read, never loaded (P7).
+        const place = StuffApi.findByTemplatePath(path);
+        const worst = place instanceof Location ? await new Commons(place).band() : 'clean';
+        tally.set(path, { worst, cleaned: false });
+      }
+      this.shiftTallies.set(organizationPath, tally);
+    }
+
+    @CallSecurity(SecurityPolicies.FromMixin('SoilableMixin'))
+    public noteShiftCleaning(placePath: string, band: SoilBand): void {
+      for (const tally of this.shiftTallies.values()) {
+        const seen = tally.get(placePath);
+        if (!seen) continue;
+        if (SOIL_BANDS.indexOf(band) > SOIL_BANDS.indexOf(seen.worst)) seen.worst = band;
+        seen.cleaned = true;
+      }
+    }
+
+    /**
+     * ⭐⭐ **The shift is judged at its end** (sanitation D17, D21): each place
+     * the seat keeps is read against what it expects. A place past its norm
+     * now — or seen past it during the shift and never cleaned by this hand
+     * — was let go (`soil`); otherwise the hand kept it (`tidy`). ONE beat,
+     * `duty: shift`, the employer (the house's proprietor, else the house) in
+     * the other role. A place that expects nothing is not judged; a seat
+     * that keeps nothing raises nothing. Nothing is written but the beat.
+     */
+    @CallSecurity(EmploymentEngine)
+    public async judgeShift(organizationPath: string, positionKey: string): Promise<void> {
+      const tally = this.shiftTallies.get(organizationPath) ?? null;
+      this.shiftTallies.delete(organizationPath);
+      const self = this as unknown as Stuff;
+      const me = self.getIdentityPath();
+      const organization = StuffApi.findByTemplatePath(organizationPath);
+      if (!me || !organization || !MixinApi.isOrganization(organization)) return;
+      const kept = organization.getPosition(positionKey)?.keeps ?? [];
+      if (kept.length === 0) return;
+      const { default: Location } = await import('../place/Location');
+      const rank = (b: SoilBand): number => SOIL_BANDS.indexOf(b);
+      let letGo: { place: Stuff; where: string | null; norm: SoilBand; band: SoilBand } | null = null;
+      let keptWell: { place: Stuff; where: string | null; norm: SoilBand } | null = null;
+      for (const path of kept) {
+        const place = StuffApi.findByTemplatePath(path);
+        if (!(place instanceof Location)) continue;
+        const commons = new Commons(place);
+        const norm = await commons.upkeep();
+        if (norm === null) continue;
+        const now = await commons.band();
+        const seen = tally?.get(path);
+        const leftPast = seen !== undefined && !seen.cleaned && rank(seen.worst) > rank(norm);
+        if (rank(now) > rank(norm) || leftPast) {
+          const band = seen && rank(seen.worst) > rank(now) ? seen.worst : now;
+          if (letGo === null || rank(band) > rank(letGo.band)) letGo = { place, where: place.premisesPath(), norm, band };
+        } else if (keptWell === null) {
+          keptWell = { place, where: place.premisesPath(), norm };
+        }
+      }
+      const judged = letGo ?? keptWell;
+      if (judged === null) return;
+      const employer = organization.getProprietor() ?? organizationPath;
+      const act = ExecutionContextApi.getCurrentAct();
+      await NarrativeApi.occurred(
+        Object.freeze({
+          beat: letGo ? 'soil' : 'tidy',
+          roles: Object.freeze<Record<string, string>>(
+            letGo ? { soiler: me, affected: employer } : { tidier: me, for: employer },
+          ),
+          params: Object.freeze({
+            duty: 'shift',
+            norm: judged.norm,
+            ...(letGo ? { band: letGo.band } : {}),
+            place: judged.place.getPresentation(),
+          }),
+          witnesses: Object.freeze([] as string[]),
+          actId: act?.actId ?? '',
+          causeId: act?.causeId ?? null,
+          at: WorldClockApi.getNow().rawValue(),
+          where: judged.where,
+          durable: false,
+        }),
+      );
     }
 
     public isFulfilling(discipline?: string): boolean {

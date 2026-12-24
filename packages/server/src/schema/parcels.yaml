@@ -37,6 +37,26 @@ purpose: |
   gated field data, interpreted by the energy pack, which stands the source
   up on use.
 
+  ⭐ `wasteSink` (sanitation D9) — the `waterSource` reversed: the
+  template path of where this premises' waste goes (a sewer's disposal
+  conduit, a reclaimer, a midden), `none` for a premises that drains
+  nowhere, or `''` to inherit the covering parcel's. A toilet asks it at
+  the flush and loads the sink on use. Title-gated field data; empty on
+  every row but the ones a pack's claim cites. Wiped with the rest of the
+  collection, and re-granted from the claims at the next install.
+
+  ⭐ `amenities` and `amenitiesAt` (sanitation review R1d) — where a
+  body's need is met on this premises: `amenities` the premises' own word
+  (`{ restroom: none | { elsewhere, at? } }`, said for every place under the
+  extent that does not say for itself, and named as the nearest by every
+  `none` below it), `amenitiesAt` one place's, keyed by its template path
+  (`{ via: <its way's name> }` for a restroom door, `none`, or an
+  elsewhere). `ParcelApi.amenityOf` reads them up the `parentParcel` walk;
+  `relieve` words the answer. Title-gated field data, written only by a
+  pack's claim; `null` on every row but the few a claim names. Wiped with
+  the rest of the collection, and re-granted from the claims at the next
+  install.
+
   ⭐ `powerPayer` (alpha-places, the owner 2026-12-12) — who pays the
   power bill of a premises on this ground: an account owner's identity
   path (`/compact/executive/organization/treasury`, a house's path), or `''` to inherit the

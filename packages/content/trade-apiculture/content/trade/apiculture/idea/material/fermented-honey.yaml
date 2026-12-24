@@ -20,6 +20,7 @@ data:
   tastes: [{ type: sweet, amount: 500 }, { type: sour, amount: 4 }]
   nutrients: ["sugar", "alcohol"]
   nutrientAmounts:
-    sugar: 9000
-    alcohol: 2000
+    water: 200000
+    sugar: 650000
+    alcohol: 50000
   tags: ["liquid", "food", "fermented-honey"]

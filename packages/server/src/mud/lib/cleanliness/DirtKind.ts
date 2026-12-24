@@ -69,6 +69,7 @@ export const DirtKinds = {
   ASH: '/platform/dirt/ash',
   BLOOD: '/platform/dirt/blood',
   CRUMBS: '/platform/dirt/crumbs',
+  FECES: '/platform/dirt/feces',
   FLOUR: '/platform/dirt/flour',
   GREASE: '/platform/dirt/grease',
   MANURE: '/platform/dirt/manure',
@@ -76,6 +77,7 @@ export const DirtKinds = {
   MUD: '/platform/dirt/mud',
   SOOT: '/platform/dirt/soot',
   SWEAT: '/platform/dirt/sweat',
+  URINE: '/platform/dirt/urine',
 } as const;
 
 /** Where the kernel's dirt documents live — one prefix read loads them all. */

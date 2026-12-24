@@ -20,5 +20,7 @@ data:
   waterActivity: 0.97
   nutrients: [protein]
   nutrientAmounts:
-    protein: 15000
+    water: 800000
+    protein: 150000
+    fat: 30000
   tags: [food, casing, offal, organic, edible, raw, once-living]

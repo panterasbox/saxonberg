@@ -48,6 +48,7 @@
  */
 
 import { FeltLadder } from '../creature/FeltLadder';
+import { URGE_BANDS, type UrgeBand } from '../metabolism/Elimination';
 import { SLEEP_RESERVE_KEY } from '../reserve/Reserved';
 import type { MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
@@ -151,6 +152,11 @@ export interface Exerting {
    * Called after every exertion and after every metabolism reconcile.
    */
   noteBodyState(): void;
+  /** The urge's cue for `band` was said by the act that knew it (the waking,
+   * sanitation): note it on the ladder without saying it again. */
+  noteUrgeSaid(band: UrgeBand): void;
+  /** A session begins: the urge is told afresh, as it stands (sanitation W10). */
+  retellUrge(): void;
 }
 
 /** The breath bands, fresh to spent — a closed, ordinal vocabulary. */
@@ -189,6 +195,26 @@ const SLEEPINESS_CUE: Readonly<Partial<Record<SleepinessBand, string>>> = {
 };
 const SLEEPINESS_BACK = 'You feel rested.';
 
+/**
+ * ⭐ The urge's cue (sanitation, the transcript) — once each on the way
+ * down. There is no recovery line: going is its own (*That's better.*).
+ */
+const URGE_CUE: Readonly<Partial<Record<UrgeBand, string>>> = {
+  could: 'You could use a restroom.',
+  need: 'You really need to go.',
+  now: 'You need to go now.',
+};
+
+/** The urge at its deepest when it is a gut infection's (sanitation D8). */
+const URGE_CRAMP = 'Your stomach cramps. You need to go now.';
+
+/** A fresh urge ladder, its seed already `none` (see `_urgeLadder`). */
+function seededUrgeLadder(): FeltLadder<UrgeBand> {
+  const ladder = new FeltLadder(URGE_BANDS, 'could');
+  ladder.note('none');
+  return ladder;
+}
+
 /** The reserve bands as words — the shelf's BODY row. */
 export interface BodyState {
   breath: BreathBand;
@@ -199,6 +225,9 @@ export interface BodyState {
   sleepiness?: Exclude<SleepinessBand, 'none'>;
   /** How steady the mind is (mind D16) — present only below steady, and only for a person. */
   mind?: 'unsettled' | 'frayed' | 'ragged';
+  /** ⭐ The urge (sanitation) — present only at *could use a restroom* or
+   * deeper, and only on a body that makes waste. */
+  relief?: Exclude<UrgeBand, 'none'>;
 }
 
 /**
@@ -232,6 +261,7 @@ function dial(key: string, fallback: number): number {
 type ExertingHost = Stuff & Reserved;
 
 // mixin-order: outside MetabolicMixin -- onMetabolismReconciled: this layer wraps the inner one's
+// mixin-order: outside EliminationMixin -- onMetabolismReconciled: this layer wraps the inner one's
 export function ExertingMixin<TBase extends MixinConstructor>(Base: TBase) {
   return class ExertingMixin extends Base implements Exerting {
     // ⚠ Widened to `string`: a pinned literal here collapses the mixin
@@ -417,6 +447,13 @@ export function ExertingMixin<TBase extends MixinConstructor>(Base: TBase) {
     private _breathLadder = new FeltLadder(BREATH_BANDS, 'winded');
     /** The sleepiness cue's crossings (sleep D8) — runtime only. */
     private _sleepinessLadder = new FeltLadder(SLEEPINESS_BANDS, 'drowsy');
+    /**
+     * The urge's crossings (sanitation) — runtime only, and ⭐ seeded at
+     * `none` rather than by the first read: a need is news at a session's
+     * first beat (*"After a night's logout, on the first beat: You could use
+     * a restroom."*), where breath and sleepiness stay quiet.
+     */
+    private _urgeLadder = seededUrgeLadder();
     private _notedBodyState: string | null = null;
 
     public breathBand(): BreathBand {
@@ -465,7 +502,55 @@ export function ExertingMixin<TBase extends MixinConstructor>(Base: TBase) {
       const thirst: ThirstBand =
         hyd === null || hyd >= 30 ? 'fine' : hyd > 0 ? 'thirsty' : 'parched';
       const sleepiness = this.sleepinessBand();
-      return { breath: this.breathBand(), hunger, thirst, ...(sleepiness !== 'none' ? { sleepiness } : {}) };
+      const relief = this.urgeBandOf();
+      return {
+        breath: this.breathBand(),
+        hunger,
+        thirst,
+        ...(sleepiness !== 'none' ? { sleepiness } : {}),
+        ...(relief !== 'none' ? { relief } : {}),
+      };
+    }
+
+    /**
+     * ⭐ The urge's cue for `band` was said by the act that knew it — the
+     * waking (*You wake. You need to go now.*) — so the ladder notes it
+     * without saying it again (sanitation).
+     */
+    public noteUrgeSaid(band: UrgeBand): void {
+      this._urgeLadder.note(band);
+    }
+
+    /**
+     * ⭐ A session begins (sanitation W10): the night a logout bills is
+     * reconciled before anybody is listening, so its *You could use a
+     * restroom.* was said to nobody. The ladder starts again from nothing and
+     * says the urge as it stands — the first beat's line.
+     */
+    public retellUrge(): void {
+      this._urgeLadder = seededUrgeLadder();
+      const urge = this.urgeBandOf();
+      if (this._urgeLadder.note(urge) !== 'worse' || !URGE_CUE[urge]) return;
+      try {
+        MessageApi.scene(this as unknown as Stuff)
+          .topic('self.body')
+          .toSelf(Mml.compose`${urge === 'now' && this.isCrampingBody() ? URGE_CRAMP : URGE_CUE[urge]!}`)
+          .send();
+      } catch {
+        // @quiet a bare body (no Sensor) has no cue surface
+      }
+    }
+
+    /** Is the urge a cramp — a gut infection's water in the bowel (sanitation D8)? */
+    private isCrampingBody(): boolean {
+      const me = this as unknown as Stuff;
+      return MixinApi.isElimination(me) && me.isCramping();
+    }
+
+    /** The urge, on a body that makes waste; `none` on any other (sanitation). */
+    private urgeBandOf(): UrgeBand {
+      const me = this as unknown as Stuff;
+      return MixinApi.isElimination(me) && me.producesWaste() ? me.urgeBand() : 'none';
     }
 
     public noteBodyState(): void {
@@ -489,6 +574,12 @@ export function ExertingMixin<TBase extends MixinConstructor>(Base: TBase) {
       const z = this._sleepinessLadder.note(sleepiness);
       if (z === 'worse' && SLEEPINESS_CUE[sleepiness]) lines.push(SLEEPINESS_CUE[sleepiness]!);
       if (z === 'recovered') lines.push(SLEEPINESS_BACK);
+      const urge = this.urgeBandOf();
+      if (this._urgeLadder.note(urge) === 'worse' && URGE_CUE[urge]) {
+        // ⭐ A gut infection's urge is a cramp (sanitation D8), said each time
+        // it comes back after going.
+        lines.push(urge === 'now' && this.isCrampingBody() ? URGE_CRAMP : URGE_CUE[urge]!);
+      }
       for (const line of lines) {
         try {
           MessageApi.scene(self)

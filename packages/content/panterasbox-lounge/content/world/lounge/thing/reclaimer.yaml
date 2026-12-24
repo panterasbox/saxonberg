@@ -1,0 +1,20 @@
+# The reclaimer (sanitation N13, D24) — where the lounge's toilets drain (the
+# pack's title claim cites it as the `wasteSink`). A squat brass drum at the
+# end of the restroom, on the lounge's mana line: it gives the water back to
+# the cistern in Dave's office and unmakes only the dry solids, a few grams a
+# visit, at a price arcane science derives (`Reclaimer`). With the line shut,
+# it takes nothing, and the toilets won't flush.
+class: /system/arcana/thing/Reclaimer
+data:
+  shortDescription: reclaimer
+  keywords: [reclaimer, drum, brass]
+  longDescription: |
+    A squat brass drum the height of a stool, riveted at the seams and warm to the touch, with the restroom's drains running into its foot and a thin pipe running up out of its top and through the ceiling. It hums to itself, steadily, and now and then a faint blue light shows through the sight-glass in its lid and is gone.
+  _materialPath: /stuff/idea/material/alloy/brass
+  mainsRef: /world/lounge/thing/mana-main
+  returnsTo: /world/lounge/thing/cistern
+  # What waits to be unmade between visits, litres.
+  interiorCapacity: 5
+  # What it holds to work with, τ — a visit's solids at most.
+  capacityTau: 200
+  mass: 120

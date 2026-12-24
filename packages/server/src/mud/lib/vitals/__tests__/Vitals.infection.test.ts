@@ -31,12 +31,16 @@ import { standBlankConditions } from './conditions';
 
 // load-on-use W6: the rows these bodies' cascades cite, there and blank.
 // A day and more of living empties the hunger and thirst bars on the one
-// clock's rates (one-clock W3), so their conditions stand too.
+// clock's rates (one-clock W3), so their conditions stand too. And a read
+// of the food brings the heat budget current (#317): a thirsty body in the
+// unit world's 310 K air cannot sweat, so the heat's conditions stand too.
 beforeEach(() =>
   standBlankConditions(
     '/platform/idea/Condition/circulation/hypovolemic-shock',
     '/platform/idea/Condition/metabolism/starvation',
     '/platform/idea/Condition/metabolism/dehydration',
+    '/platform/idea/Condition/thermal/hyperthermia',
+    '/platform/idea/Condition/thermal/hypothermia',
   ),
 );
 

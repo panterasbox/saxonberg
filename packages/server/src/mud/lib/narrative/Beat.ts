@@ -24,7 +24,7 @@
  */
 
 /** ⭐ The vocabulary's version — bump it with any change to {@link DETECTED_BEATS}. */
-export const BEAT_VOCABULARY_VERSION = 2;
+export const BEAT_VOCABULARY_VERSION = 3;
 
 /** A detected beat's shape: the roles it binds, and whether a ledger keeps it. */
 export interface BeatShape {
@@ -113,6 +113,28 @@ export const DETECTED_BEATS = Object.freeze({
     durable: false,
     description: 'someone told another who they are',
   },
+  soil: {
+    roles: ['soiler', 'affected'],
+    durable: false,
+    description:
+      'someone left a place or their own hands past what the place expects, avoidably — found by the next ' +
+      'to come, seen by another, or judged at the end of a shift (v3). Read off the dirt, which remembers ' +
+      'who left it; params `what` (place | hands), `norm`, `band`, `place`, and `duty`/`staff` where they apply',
+  },
+  tidy: {
+    roles: ['tidier', 'for'],
+    durable: false,
+    description:
+      "someone cleaned dirt they did not leave — whose it was, or the employer at a shift's end (v3); " +
+      'params `accident`, `onShift`, `place`, and `duty` where it applies',
+  },
+  trace: {
+    roles: ['carrier', 'sick'],
+    durable: false,
+    description:
+      "an illness was traced, as its symptoms began, to the hands that carried it into what the sick ate (v3); " +
+      'param `organism`',
+  },
 } satisfies Record<string, BeatShape>);
 
 /** A detected beat's name. */
@@ -140,6 +162,14 @@ export interface BeatOccurrence {
   readonly params: Readonly<Record<string, BeatParam>>;
   /** Who saw it — identity paths, from the row (the harm ledger) or `[]`. */
   readonly witnesses: readonly string[];
+  /**
+   * ⭐ Whom each party perceived in the incident — identity → the parties'
+   * identities it saw (sanitation, finalize audit): a telling names another
+   * party to a chronicle's owner only as the owner saw or knows them. A
+   * producer that knows states it; absent, the parties were present to one
+   * another (a fight, a gift).
+   */
+  readonly perceived?: Readonly<Record<string, readonly string[]>>;
   /** The act it was (tropes D1); `''` for system work. */
   readonly actId: string;
   readonly causeId: string | null;

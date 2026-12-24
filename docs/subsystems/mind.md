@@ -144,6 +144,12 @@ exertion is the act's own. Declared work: `ManualBuildStep`, `CastActivity`, `St
 reserve) and `testharness trait <body> <axis> <valence>` (a lean, as a `claim`); `testharness body` reports `mind`
 (level, word, edge, mana factor, stretch, fainted) and the body's `id`.
 
+## The urge (sanitation, 2026-12)
+
+`mindThrottle()` takes one more branch: a body at *need to go* recovers ×0.9 (`mind.urgeNeedRecovery`), at *need to go
+now* ×0.75 (`mind.urgeNowRecovery`); going lifts it. A shade is untouched (it produces nothing). See
+[sanitation.md](./sanitation.md).
+
 ## Deferred and open
 
 Emotes as evidence and the baseline read (*mind-is-read*); morale reading the meter; constructs' feeds; how a frightened

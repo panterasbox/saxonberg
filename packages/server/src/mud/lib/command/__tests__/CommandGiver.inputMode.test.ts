@@ -197,5 +197,8 @@ describe('executeCommand per-bar input mode', () => {
       barId: 'world',
     }));
     expect(echoedText(giver)).toContain('chat hello');
-  });
+    // ⚠ `preloadAll` reads every command view in the tree, cold; alone it
+    // costs ~1–3 s, and under the full suite's load it passed 5 s
+    // (sanitation finalize: 6.2 s at load 13). The budget names that cost.
+  }, 30_000);
 });

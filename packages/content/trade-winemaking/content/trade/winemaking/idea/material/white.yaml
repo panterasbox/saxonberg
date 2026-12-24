@@ -12,6 +12,7 @@ data:
   # into the sparkle (fermentation P5).
   nutrientAmounts:
     sugar: 20
+    water: 860000
   toxicity:
     - { type: alcohol, amount: 13 }
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.

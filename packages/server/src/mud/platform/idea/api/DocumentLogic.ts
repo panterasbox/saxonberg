@@ -44,7 +44,7 @@ import {
   type EditionRequest,
   type EditionTeaching,
 } from '../../../lib/document/Edition';
-import type { ServesDocuments } from '../../../lib/document/DocumentCatalogue';
+import { DocumentCatalogue, type ServesDocuments } from '../../../lib/document/DocumentCatalogue';
 import { StuffApi } from '../../../api/stuff';
 import { PROGRAM_NAME_RE, PROGRAMS_BRANCH, type ProgramData } from '../../../lib/livestream/Program';
 import { SerialQueue } from "../../../lib/SerialQueue";
@@ -158,6 +158,23 @@ async function listOfKindImpl(kind: string): Promise<StoredDocument[]> {
 
 /** The kind an edition is filed as — read by its exact path whatever its branch's readers. */
 const EDITION_KIND = 'edition';
+
+/**
+ * ⭐ The `law` kind and its one reader (sanitation R1, risk 2). The kind is
+ * deliberately NOT `catalogued` (a member's private draft is a law document
+ * too, and a catalogued kind is served whatever its branch's readers), so the
+ * funnel's per-kind forget never reached it: a holder's house rules saved at
+ * runtime kept their old norms. A law write tells the reader, if it stands.
+ */
+const LAW_KIND = 'law';
+const LAW_CATALOGUE = '/platform/idea/catalogue/LawCatalogue';
+
+/** The one reader of law, when something has stood it up — it alone holds what a law write stales. */
+async function forgetLaw(kind: string, path: string): Promise<void> {
+  if (kind !== LAW_KIND) return;
+  const reader = StuffApi.findByTemplatePath(LAW_CATALOGUE);
+  if (reader instanceof DocumentCatalogue) reader.forget([path]);
+}
 
 /** A path without its trailing slash (the root stays `/`). */
 function barePath(path: string): string {
@@ -563,6 +580,7 @@ async function writeDocument(req: {
   doc.keys = kind.cardOf(path, data);
   await doc.save();
   await residentService(kind)?.forget([path]);
+  await forgetLaw(kind.getName(), path);
   // A declaration is read back at once — every later write asks it.
   if (kind.getName() === DocumentKind.BOOTSTRAP_NAME) await kinds().ensure(path);
   // ⭐ Screening (D13): a person's own save into a home, after it landed.
@@ -1699,6 +1717,7 @@ async function deleteImpl(path: string): Promise<boolean> {
   if (kind === DocumentKind.BOOTSTRAP_NAME) await vetDeclarationDelete(path);
   await doc.delete();
   await catalogueForImpl(kind)?.forget([path]);
+  await forgetLaw(kind, path);
   return true;
 }
 

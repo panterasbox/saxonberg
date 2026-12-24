@@ -1,0 +1,5 @@
+# What the room sees of `relieve here` (sanitation, what others see).
+facts:
+  actor: thing
+says: "{{ actor | item | cap }} relieves {{ actor | pronoun: 'reflex' | default: 'itself' }}."
+topic: act.deed

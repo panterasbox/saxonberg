@@ -1,14 +1,15 @@
 # The BATHROOM — PRESENCE (D13). A third kind of answer: not function
 # (bedroom), not bundle (kitchen). A residence without one reads broken and
-# every player will look for it, so it exists; what it is FOR is not
-# modelled, and that is deliberate.
+# every player will look for it, so it exists.
 #
 # Its fixtures sit at different rungs of the LOD ladder — a fixture is
 # modelled to the depth at which the world actually reads it, and no
 # deeper:
 #
-#   toilet   -> prose only        (its function is not worth modelling)
-#   basin    -> real water        (filling and pouring are shipped acts)
+#   toilet   -> a water closet    (sanitation: it flushes to the drain its
+#                                  premises cite, from their supply)
+#   basin    -> real water        (filling and pouring are shipped acts;
+#                                  it gets dirty — sanitation)
 #   tub      -> a real affordance (it holds water; `bathe` reads it)
 #   bath tap -> real cold water   (`fill tub from bath tap`; hot water is
 #                                  a copper's — a house that has one says so)

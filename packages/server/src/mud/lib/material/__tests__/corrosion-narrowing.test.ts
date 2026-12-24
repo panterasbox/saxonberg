@@ -63,6 +63,14 @@ const ELASTOMERS = new Set([
   '/stuff/idea/material/organic/compounded-rubber.yaml',
 ]);
 
+/**
+ * ⭐ Once-living rows that are not food and that `once-living` now names —
+ * honestly, and like the foods with no corrosion outcome moved: nobody
+ * wears them. Urine (sanitation) is what a body passes, and lime on a privy
+ * is the oldest sanitation there is.
+ */
+const NON_FOOD_GAINS = new Set(['/stuff/idea/material/bulk/urine.yaml']);
+
 /** The two lists as they shipped before the rubber build. */
 const BEFORE: Record<string, string[]> = {
   '/stuff/idea/material/bulk/vitriol.yaml': ['metal', 'organic', 'tissue', 'leather', 'textile'],
@@ -86,7 +94,9 @@ describe('the caustics name what they attack', () => {
       // `organic` (sap, milk, eggs, fat) — honestly: acid does eat them. No
       // corrosion outcome moves, because corrosion folds only through a
       // worn COVERING and nothing anybody wears is made of milk.
-      expect(gained.filter((p) => !all.get(p)!.tags.includes('food'))).toEqual([]);
+      expect(
+        gained.filter((p) => !all.get(p)!.tags.includes('food') && !NON_FOOD_GAINS.has(p)),
+      ).toEqual([]);
       expect(new Set(lost)).toEqual(new Set([...ELASTOMERS].filter((p) => was.has(p))));
       expect(lost.length).toBeGreaterThan(0);
     });

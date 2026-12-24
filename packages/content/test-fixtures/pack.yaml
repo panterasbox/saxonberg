@@ -104,34 +104,62 @@ requires:
     # inherited by every locality under the realm — HD, Hinkley, Rejection —
     # which do NOT draw from the Terminus main. Each city district cites its own.
     - { extent: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, powerBand: commercial, waterSource: none }
-    # The Terminus municipality's ground.
-    - { extent: /world/terminus/city/terminal,        parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, feeder: terminus-main:crossing, waterSource: /world/terminus/city/wharfside/thing/city-intake }
-    - { extent: /world/terminus/city/counting-houses, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
-    - { extent: /world/terminus/city/general-store,   parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    # The Terminus municipality's ground. ⭐ Every district on the city
+    # intake drains to the Wharfside outfall (sanitation D9): a toilet's
+    # flush goes down its premises' `wasteSink`, the intake reversed.
+    - { extent: /world/terminus/city/terminal,        parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, feeder: terminus-main:crossing, waterSource: /world/terminus/city/wharfside/thing/city-intake, wasteSink: /world/terminus/city/wharfside/thing/city-outfall }
+    - { extent: /world/terminus/city/counting-houses, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake, wasteSink: /world/terminus/city/wharfside/thing/city-outfall }
+    # ⭐ Where you go from the general store (sanitation D14; review R1d): a
+    # shop you pass through has no restroom for the public, and the market's
+    # public convenience is the nearest (the shop floor says `none`, and
+    # names this).
+    - extent: /world/terminus/city/general-store
+      parentParcel: /world/terminus
+      holder: { group: /world/terminus/groups/terminus }
+      landUse: commercial
+      feeder: terminus-main:avenue
+      waterSource: /world/terminus/city/wharfside/thing/city-intake
+      wasteSink: /world/terminus/city/wharfside/thing/city-outfall
+      amenities:
+        restroom:
+          elsewhere: The nearest is the public convenience on the market square.
+      amenitiesAt:
+        /world/terminus/city/general-store/shop-floor: { restroom: none }
     # The farmers market — the produce square off the counting-houses.
-    - { extent: /world/terminus/city/market,          parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:square, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    # ⭐ Where you go is the café's and the Sump's bar's to say (review R1d):
+    # through each one's restroom door, by its way's name.
+    - extent: /world/terminus/city/market
+      parentParcel: /world/terminus
+      holder: { group: /world/terminus/groups/terminus }
+      landUse: commercial
+      feeder: terminus-main:square
+      waterSource: /world/terminus/city/wharfside/thing/city-intake
+      wasteSink: /world/terminus/city/wharfside/thing/city-outfall
+      amenitiesAt:
+        /world/terminus/city/market/cafe: { restroom: { via: restroom } }
+        /world/terminus/city/market/dive-bar/bar: { restroom: { via: east } }
     # ⭐ The bathhouse (cleanliness D28) — off the square, north.
     - { extent: /world/terminus/city/market/bathhouse, parentParcel: /world/terminus/city/market, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:square }
-    - { extent: /world/terminus/city/registry,        parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/registry,        parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake, wasteSink: /world/terminus/city/wharfside/thing/city-outfall }
     # University Avenue — the city street the campus gate fronts. Civic
     # like every other public street the municipality keeps.
-    - { extent: /world/terminus/city/university-avenue, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, feeder: terminus-main:crossing, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/university-avenue, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, feeder: terminus-main:crossing, waterSource: /world/terminus/city/wharfside/thing/city-intake, wasteSink: /world/terminus/city/wharfside/thing/city-outfall }
     # Mayfield Row (residences D9): the municipality holds the street, and
     # (power-utility D21) the building the units subdivide under — one pen
     # with Terminus Power, so its power posts nothing. The land agency's
     # committee authority follows the title.
-    - { extent: /world/terminus/city/mayfield-row, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: residential, powerBand: domestic, feeder: terminus-mayfield:mayfield, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/mayfield-row, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: residential, powerBand: domestic, feeder: terminus-mayfield:mayfield, waterSource: /world/terminus/city/wharfside/thing/city-intake, wasteSink: /world/terminus/city/wharfside/thing/city-outfall }
     - { extent: /world/terminus/city/mayfield-row/seznick-house, parentParcel: /world/terminus/city/mayfield-row, holder: { group: /world/terminus/groups/terminus }, landUse: residential, powerBand: domestic, feeder: terminus-mayfield:mayfield }
     # The land agents' shopfront (residences D14). Commercial, and the
     # municipality's like the rest of the built city — the office SELLS
     # ground, it does not own the ground it sells.
-    - { extent: /world/terminus/city/realty, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/realty, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake, wasteSink: /world/terminus/city/wharfside/thing/city-outfall }
     # ⭐ Hallett's front-window booth (stream arrival D20), off the avenue
     # crossing. The municipality's ground for now; the lease from the
     # Halletts is the Hallett's content build's.
-    - { extent: /world/terminus/city/halletts, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/halletts, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake, wasteSink: /world/terminus/city/wharfside/thing/city-outfall }
     # ⭐ The Gazette's house (paper W5): its print shop on Mayfield Row.
-    - { extent: /world/terminus/city/gazette, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/gazette, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake, wasteSink: /world/terminus/city/wharfside/thing/city-outfall }
     # ⭐ The two corridors (logistics D18/D20): a road corridor is
     # SUBDIVIDED AS ITS OWN PARCEL, so the road across somebody's flats
     # is the road's ground and not theirs — which is what makes
@@ -159,8 +187,8 @@ requires:
     # workshop district (the mill and the dyehouse); the goods yards hold
     # the producers' floors; the infirmary and the necropolis are the
     # city's civic ground.
-    - { extent: /world/terminus/city/wharfside,   parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: industrial, powerBand: industrial, feeder: terminus-main:bank, waterSource: /world/terminus/city/wharfside/thing/city-intake }
-    - { extent: /world/terminus/city/goods-yards, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: industrial, powerBand: industrial, feeder: terminus-main:bank, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/wharfside,   parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: industrial, powerBand: industrial, feeder: terminus-main:bank, waterSource: /world/terminus/city/wharfside/thing/city-intake, wasteSink: /world/terminus/city/wharfside/thing/city-outfall }
+    - { extent: /world/terminus/city/goods-yards, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: industrial, powerBand: industrial, feeder: terminus-main:bank, waterSource: /world/terminus/city/wharfside/thing/city-intake, wasteSink: /world/terminus/city/wharfside/thing/city-outfall }
     # ⭐⭐ **The three noxious trades, each titled as its own parcel inside
     # the industrial district.** `landUse: industrial` is the honest word
     # — `settlement-model`'s own test is *what LEAVES* — and the three of
@@ -185,7 +213,7 @@ requires:
     - { extent: /world/terminus/city/wharfside/lavoir, parentParcel: /world/terminus/city/wharfside, holder: { group: /world/terminus/groups/terminus }, landUse: commercial, powerBand: off-grid }
     # ⭐ The ropewalk (cordage D17) — a long shed off the towpath, lit by day.
     - { extent: /world/terminus/city/wharfside/ropewalk, parentParcel: /world/terminus/city/wharfside, holder: { group: /world/terminus/groups/terminus }, landUse: industrial, powerBand: off-grid }
-    - { extent: /world/terminus/city/infirmary,   parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/city/infirmary,   parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, feeder: terminus-main:avenue, waterSource: /world/terminus/city/wharfside/thing/city-intake, wasteSink: /world/terminus/city/wharfside/thing/city-outfall }
     - { extent: /world/terminus/city/necropolis,  parentParcel: /world/terminus, holder: { group: /world/terminus/groups/terminus }, landUse: civic, powerBand: off-grid, waterSource: none }
     # Folded from eternal-university (launch-world-fold W2).
     # Duncan Hall: the building (so Katie's row is under the pack's own
@@ -205,7 +233,7 @@ requires:
     # ⭐ The dorms are on the grid (aether-devices, the owner's ruling): the
     # University Avenue node, domestic band — a phone charger in every room.
     # The mana lamp stays.
-    - { extent: /world/terminus/eternal/duncan-hall/dorms, parentParcel: /world/terminus/eternal/duncan-hall, holder: { group: /world/terminus/groups/terminus }, landUse: residential, powerBand: domestic, feeder: terminus-main:crossing, waterSource: /world/terminus/city/wharfside/thing/city-intake }
+    - { extent: /world/terminus/eternal/duncan-hall/dorms, parentParcel: /world/terminus/eternal/duncan-hall, holder: { group: /world/terminus/groups/terminus }, landUse: residential, powerBand: domestic, feeder: terminus-main:crossing, waterSource: /world/terminus/city/wharfside/thing/city-intake, wasteSink: /world/terminus/city/wharfside/thing/city-outfall }
     # The campus farm and the home field (economic bootstrap, retrofit
     # step 3): the University's ground, held by its one group today — a
     # `campus` group is a rename the Compact can make.
@@ -319,8 +347,10 @@ requires:
 # Until the sweep the books and four species rows were boot entries, and a
 # species nothing had stood up made `isSentient` fail OPEN; it now fails
 # closed as well.
-    # Folded from hinkley-hills (launch-world-fold W2).
-    - { extent: /world/terminus/hills/hinkley-hills, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/hinkley-hills }, landUse: residential, areaM2: 240000, powerBand: off-grid, waterSource: /world/terminus/hills/hinkley-hills/thing/district-tank }
+    # Folded from hinkley-hills (launch-world-fold W2). ⭐ The suburb is
+    # sewered to the city outfall (sanitation D9) — the outfall's own extent
+    # is the realm root; a cesspit is the frontier's.
+    - { extent: /world/terminus/hills/hinkley-hills, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/hinkley-hills }, landUse: residential, areaM2: 240000, powerBand: off-grid, waterSource: /world/terminus/hills/hinkley-hills/thing/district-tank, wasteSink: /world/terminus/city/wharfside/thing/city-outfall }
     - { extent: /world/terminus/hills/hinkley-hills/lots/lot-1, parentParcel: /world/terminus/hills/hinkley-hills, holder: { group: /world/terminus/groups/hinkley-hills }, landUse: residential, areaM2: 1000, powerBand: off-grid, waterSource: none }
     # Folded from hollow-mere (launch-world-fold W2).
     - { extent: /world/terminus/hills/hollow-mere, parentParcel: /world/terminus, holder: { group: /world/terminus/groups/hollow-mere } }

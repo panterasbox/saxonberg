@@ -19,16 +19,27 @@
  */
 
 import type { NestingConstructor, FieldMeta } from '../mixin';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies, type SecurityPolicy } from '../security/SecurityPolicies';
 import type { Stuff } from '../stuff/Stuff';
 import type { Slotted } from '../slot/Slotted';
 import type { Attired } from '../slot/Attired';
 import { SOIL_BANDS } from './Soilable';
-import type { Soilable, WashSpec } from './Soilable';
+import type { Soilable, SoilBand, WashSpec } from './Soilable';
 import type { SoilSpec } from './SoilSpec';
 import { CleanserUse } from './CleanserUse';
+import { CarriedLoads } from './CarriedLoads';
+import { Commons } from './Commons';
 import { type Washable, type WashPlan, type WashRefusal, type WashRequest } from './Washable';
 import { MixinApi } from '../../api/mixin';
 import { AppApi } from '../../api/app';
+import { NarrativeApi } from '../../api/narrative';
+import { PerceptionApi } from '../../api/perception';
+import { StuffApi } from '../../api/stuff';
+import { WorldClockApi } from '../../api/worldclock';
+import { ExecutionContextApi } from '../../api/execution-context';
+import type Location from '../place/Location';
+import type LawCatalogue from '../../platform/idea/catalogue/LawCatalogue';
 import { AppSettingKeys } from '../config/AppSettings';
 
 /** What a body that is kept clean can be asked. */
@@ -71,8 +82,37 @@ export interface Hygiene {
    * are off. Taken off `careful`ly, nothing.
    */
   doff(garment: Stuff, opts?: { careful?: boolean }): void;
-  /** Soil both hands on the layer the act reaches (a glove, else skin). */
-  soilHands(kind: string, amount: number, by?: Stuff | null): void;
+  /** Soil both hands on the layer the act reaches (a glove, else skin);
+   * `carrying` — a live load the dirt carries, with its source (D19). */
+  soilHands(kind: string, amount: number, by?: Stuff | null, carrying?: CarriedLoads | null): void;
+  /**
+   * ⭐ Do these hands carry dirt this body left on them itself, not by
+   * accident and not yet told (sanitation D17)? Sync and cheap — a place
+   * asks it of everybody who leaves.
+   */
+  carriesOwnDirtOnHands(): boolean;
+  /**
+   * Does this body's work say it washes — on shift for a house that operates
+   * a place whose norm says staff wash (the bar)? (sanitation W10: the one
+   * rule the hands beat and an NPC's wash-up both read.)
+   */
+  washesForWork(): Promise<boolean>;
+  /**
+   * ⭐⭐ This body left `place` carrying its own dirt on its hands, unwashed
+   * (sanitation D17, D147): the `soil` beat (what: hands), when a basin
+   * stands there, the place expects something (its house rules, or the
+   * restroom default) and somebody there saw them go — `staff` when the
+   * body is on shift for a house whose rules say staff wash. Told once per
+   * dirt. Asked by the crossing of a body {@link carriesOwnDirtOnHands}.
+   */
+  noteLeftUnwashed(place: Stuff): Promise<void>;
+  /**
+   * ⭐ What these hands would pass on, with whose it was (sanitation D19):
+   * the carried loads on the layer at each hand — a glove when worn, else
+   * the skin — together. Empty on clean hands and on hands only ordinary
+   * dirt has touched.
+   */
+  handInoculum(): CarriedLoads;
   /**
    * Soil one body part on the layer an act reaches: the outermost
    * covering (`outer`, the default — the apron over the shirt), the
@@ -85,6 +125,8 @@ export interface Hygiene {
     amount: number,
     by?: Stuff | null,
     layer?: 'outer' | 'inner',
+    carrying?: CarriedLoads | null,
+    accident?: boolean,
   ): void;
 }
 
@@ -104,7 +146,7 @@ function dial(key: string, fallback: number): number {
 export function HygieneMixin<
   TBase extends NestingConstructor<Stuff & Slotted & Attired & Washable>,
 >(Base: TBase) {
-  return class HygieneMixin extends Base {
+  class HygieneMixin extends Base {
     /**
      * @hook ⭐ `wash` asked of a body BY ITS OWNER washes its hands
      * (`WashableMixin`, controller-liquidity W7c): the layer at each hand —
@@ -180,15 +222,37 @@ export function HygieneMixin<
       return 1 - Math.min(1, worst);
     }
 
+    public handInoculum(this: Stuff & Slotted & Attired & Hygiene): CarriedLoads {
+      const self = this as unknown as Stuff;
+      const hands = this.handSites();
+      if (hands.length === 0) return MixinApi.isSoilable(self) ? self.carriedLoadsAt('') : new CarriedLoads();
+      let out = new CarriedLoads();
+      const seen = new Set<Stuff>();
+      for (const hand of hands) {
+        const layer = this.outermostAt(hand);
+        if (layer && MixinApi.isSoilable(layer)) {
+          if (seen.has(layer)) continue;
+          seen.add(layer);
+          out = out.merge(layer.carriedLoadsAt(''));
+        } else if (MixinApi.isSoilable(self)) {
+          out = out.merge(self.carriedLoadsAt(hand));
+        }
+      }
+      return out;
+    }
+
     public washHands(this: Stuff & Slotted & Attired & Hygiene, spec?: WashSpec): void {
       const self = this as unknown as Stuff;
+      // ⭐ Washed BY this body (D17): what its own hands carried goes with
+      // the dirt, name and all — so a washed hand is not "unwashed" for the
+      // last trace a wash leaves.
       const wash = (target: Stuff, site: string): void => {
         if (!MixinApi.isSoilable(target)) return;
         if (spec) {
-          target.washSite(spec, site);
+          target.washSite({ ...spec, by: self }, site);
           return;
         }
-        for (const kind of target.soilKinds(site)) target.removeSoil(kind, 1, site);
+        for (const kind of target.soilKinds(site)) target.removeSoil(kind, 1, site, self);
       };
       if (this.handSites().length === 0) {
         wash(self, '');
@@ -210,6 +274,12 @@ export function HygieneMixin<
       if (spec) new CleanserUse(spec.cleansers).spend(1);
     }
 
+    /**
+     * ⭐ `by` names whose dirt it is (finalize audit — forged attribution):
+     * nobody, this body's own code, the caller itself (a bleeder, a carcass,
+     * a patient), the person acting, or the fight (a struck body bleeds).
+     */
+    @CallSecurity(namesItsSource(1))
     public soilFrom(
       this: Stuff & Slotted & Attired & Hygiene,
       specs: readonly SoilSpec[],
@@ -280,17 +350,20 @@ export function HygieneMixin<
       }
     }
 
+    /** ⭐ `by` names whose dirt it is — see {@link namesItsSource} (finalize audit). */
+    @CallSecurity(namesItsSource(2))
     public soilHands(
       this: Stuff & Slotted & Attired & Hygiene,
       kind: string,
       amount: number,
       by: Stuff | null = null,
+      carrying: CarriedLoads | null = null,
     ): void {
       const hands = this.handSites();
       if (hands.length === 0) {
         // A body with no hands (or none resolved) takes it on the whole.
         const self = this as unknown as Stuff;
-        if (MixinApi.isSoilable(self)) self.soil(kind, amount, by, '');
+        if (MixinApi.isSoilable(self)) self.soil(kind, amount, by, '', carrying);
         return;
       }
       // ⭐ One deposit per LAYER reached: a pair of gloves covers both
@@ -302,10 +375,12 @@ export function HygieneMixin<
           if (reached.has(layer)) continue;
           reached.add(layer);
         }
-        this.soilBodyPart(hand, kind, amount, by);
+        this.soilBodyPart(hand, kind, amount, by, 'outer', carrying);
       }
     }
 
+    /** ⭐ `by` names whose dirt it is — see {@link namesItsSource} (finalize audit). */
+    @CallSecurity(namesItsSource(3))
     public soilBodyPart(
       this: Stuff & Slotted & Attired & Hygiene,
       partKey: string,
@@ -313,15 +388,126 @@ export function HygieneMixin<
       amount: number,
       by: Stuff | null = null,
       layer: 'outer' | 'inner' = 'outer',
+      carrying: CarriedLoads | null = null,
+      accident: boolean = false,
     ): void {
       const stack = this.coveringAt(partKey);
       const reached = layer === 'outer' ? stack[0] : stack[stack.length - 1];
       if (reached && MixinApi.isSoilable(reached)) {
-        reached.soil(kind, amount, by, '');
+        reached.soil(kind, amount, by, '', carrying, accident);
         return;
       }
       const self = this as unknown as Stuff;
-      if (MixinApi.isSoilable(self)) self.soil(kind, amount, by, partKey);
+      if (MixinApi.isSoilable(self)) self.soil(kind, amount, by, partKey, carrying, accident);
+    }
+
+    /** The layer at each hand and its site — a glove (whole) or the bare hand — once each. */
+    private handLayers(): { thing: Stuff & Soilable; site: string }[] {
+      const self = this as unknown as Stuff;
+      const out: { thing: Stuff & Soilable; site: string }[] = [];
+      const seen = new Set<Stuff>();
+      for (const hand of this.handSites()) {
+        const layer = this.outermostAt(hand);
+        if (layer && MixinApi.isSoilable(layer)) {
+          if (seen.has(layer)) continue;
+          seen.add(layer);
+          out.push({ thing: layer, site: '' });
+        } else if (MixinApi.isSoilable(self)) {
+          out.push({ thing: self, site: hand });
+        }
+      }
+      return out;
+    }
+
+    /** This body's own untold, unaccidental dirt on its hands, layer by layer. */
+    private ownHandDirt(): { thing: Stuff & Soilable; site: string; kind: string }[] {
+      const me = (this as unknown as Stuff).getIdentityPath();
+      if (!me) return [];
+      const out: { thing: Stuff & Soilable; site: string; kind: string }[] = [];
+      for (const { thing, site } of this.handLayers()) {
+        for (const e of thing.leftByAt(site)) {
+          if (e.by === me && !e.accident && !e.told) out.push({ thing, site, kind: e.kind });
+        }
+      }
+      return out;
+    }
+
+    public carriesOwnDirtOnHands(): boolean {
+      return this.ownHandDirt().length > 0;
+    }
+
+    public async noteLeftUnwashed(left: Stuff): Promise<void> {
+      const self = this as unknown as Stuff;
+      const me = self.getIdentityPath();
+      const dirt = this.ownHandDirt();
+      if (!me || dirt.length === 0) return;
+      // ⚠ Imported on use: the place sits above the body in the import graph.
+      const { default: Place } = await import('../place/Location');
+      if (!(left instanceof Place)) return;
+      const place: Location = left;
+      const commons = new Commons(place);
+      if (!(await commons.holdsBasin())) return;
+      const norm = await commons.upkeep();
+      if (norm === null) return;
+      // Seen by the room it left, as it went.
+      const witnesses = PerceptionApi.witnessesOf(self, { place });
+      const first = witnesses[0];
+      if (first === undefined) return;
+      for (const d of dirt) d.thing.markLeftByTold(d.site, d.kind);
+      const staff = await this.onShiftWhereStaffWash();
+      const band = dirt
+        .map((d) => d.thing.soilBand(d.site))
+        .reduce<SoilBand>((a, b) => (SOIL_BANDS.indexOf(b) > SOIL_BANDS.indexOf(a) ? b : a), 'clean');
+      const act = ExecutionContextApi.getCurrentAct();
+      await NarrativeApi.occurred(
+        Object.freeze({
+          beat: 'soil',
+          roles: Object.freeze({ soiler: me, affected: first }),
+          params: Object.freeze({ what: 'hands', staff, norm, band, place: place.getPresentation() }),
+          witnesses: Object.freeze([...witnesses]),
+          // ⭐ The witnesses saw the soiler go; the soiler saw only those it
+          // perceives (finalize audit) — a concealed watcher stays unnamed.
+          perceived: Object.freeze({
+            ...Object.fromEntries(witnesses.map((w) => [w, Object.freeze([me])])),
+            [me]: Object.freeze(
+              witnesses.filter((w) => {
+                const body = StuffApi.findByIdentityPath(w)[0];
+                return body !== undefined && PerceptionApi.perceives(self, body);
+              }),
+            ),
+          }),
+          actId: act?.actId ?? '',
+          causeId: act?.causeId ?? null,
+          at: WorldClockApi.getNow().rawValue(),
+          where: place.premisesPath(),
+          durable: false,
+        }),
+      );
+    }
+
+    /**
+     * Is this body on shift for a house that operates a place whose house
+     * rules say staff wash (the bar)? Read by the place's path, standing or
+     * not.
+     */
+    public washesForWork(): Promise<boolean> {
+      return this.onShiftWhereStaffWash();
+    }
+
+    private async onShiftWhereStaffWash(): Promise<boolean> {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isEmployed(self)) return false;
+      const paths = self.onShiftLocations();
+      if (paths.length === 0) return false;
+      // ⭐ The house rules by PATH (sanitation D144, D146): a post nobody has
+      // stood up is still read. ⚠ Imported on use: the reader of law sits
+      // above the body in the import graph.
+      const { default: Catalogue } = await import('../../platform/idea/catalogue/LawCatalogue');
+      const laws = StuffApi.singletonSync<LawCatalogue>('/platform/idea/catalogue/LawCatalogue', () => new Catalogue());
+      for (const path of paths) {
+        if ((await laws.normAt([path])).staffWash) return true;
+      }
+      return false;
     }
 
     /**
@@ -346,5 +532,17 @@ export function HygieneMixin<
         if (!parts || parts(key)) self.washSite(rinse, key);
       }
     }
-  };
+  }
+  return HygieneMixin;
+}
+
+/** Who may name the source at `args[i]` (see `soilFrom`). */
+function namesItsSource(i: number): SecurityPolicy {
+  return SecurityPolicies.AnyOf(
+    SecurityPolicies.Custom((_c, _t, _m, args) => (args ?? [])[i] == null, `NamesNobody(${i})`),
+    SecurityPolicies.SelfOnly,
+    SecurityPolicies.SelfSubject(i),
+    SecurityPolicies.ActorSubject(i),
+    SecurityPolicies.FromModule('/platform/idea/api/CombatLogic#CombatLogic'),
+  );
 }

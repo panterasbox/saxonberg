@@ -30,7 +30,11 @@ import Biome from '../../../platform/idea/Biome';
 import {
   makeStuff,
   makeStuffAtPath,
+  withRootContext,
 } from '../../security/__tests__/test-setup';
+
+/** ⭐ Run `fn` as `who` — a write naming its doer is made by the doer (finalize audit). */
+const as = <T,>(who: unknown, fn: () => T): T => withRootContext(who, 'test', fn);
 
 let seq = 0;
 
@@ -404,5 +408,16 @@ describe('onGrade — the sky-exposure half, which the drive caught', () => {
     const f = bareFloor();
     room.addFixture(f, 'floor');
     expect(f.isOnGrade()).toBe(false);
+  });
+});
+
+describe('soil on a floor keeps whose it was, and whether it was an accident (sanitation W10)', () => {
+  it('⭐ the accident mark rides through the floor’s own soil (the limit soils the floor by accident)', async () => {
+    const { installDirtKinds } = await import('../../cleanliness/__tests__/soil-fixtures');
+    installDirtKinds([{ key: 'urine', adjective: 'urine-stained', form: 'film', answersTo: ['surfactant'], waterLifts: 0.8 }]);
+    const f = bareFloor();
+    const who = makeStuffAtPath(() => new Location(), '/test/floor/who');
+    as(who, () => f.soil('/platform/dirt/urine', 0.5, who, '', null, true));
+    expect(f.leftByAt('')).toEqual([expect.objectContaining({ by: '/test/floor/who', accident: true })]);
   });
 });

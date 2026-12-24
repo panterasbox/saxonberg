@@ -1,0 +1,5 @@
+# Bare `relieve` in a restroom whose toilets are in its stalls, standing
+# outside them (sanitation D6, the transcript): go into one.
+facts: {}
+says: "Use a stall."
+topic: act.deed

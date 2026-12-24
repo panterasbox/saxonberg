@@ -51,8 +51,22 @@ class ParcelRecord extends Document {
   powerOrder: string[];         // seed: the posted order a new meter starts with
   demandResponse: boolean;      // seed: whether a new meter starts enrolled
   powerPayer: string;           // who pays the premises' power bill (an identity path); '' = inherit → the holder
+  amenities: AmenityRecord | null;                     // where a body's need is met, premises-wide; null = walk on
+  amenitiesAt: Record<string, AmenityRecord> | null;   // …at one place of it, keyed by its path (a door by `via`)
 }
 ```
+
+⭐ **`amenities` + `amenitiesAt` are the premises' amenity citation**
+(sanitation review R1d) — beside its water (`waterSource`) and its drain
+(`wasteSink`), because *where do you go here* is specific to certain
+premises, not a field of every place. A claim authors them
+(`amenities: { restroom: none | { elsewhere, at? } }`; `amenitiesAt: {
+<place path under the extent>: { restroom: { via: <its way's name> } | none |
+{ elsewhere } } }`); `PackLogic` checks them and `grant` writes a new row or
+fills one that says nothing of them, never overwriting.
+`ParcelApi.amenityOf(premises, need, place?)` → `{ via, answer }` is the
+`wasteOf` walk (covering row, then each `parentParcel`). See
+[sanitation.md](./sanitation.md).
 
 ⭐ **`feeder` + `powerBand` are the ENERGY meter** (energy build) — the same
 citation shape as `reach`, for the same reason. `ParcelApi.powerOf(path)` →

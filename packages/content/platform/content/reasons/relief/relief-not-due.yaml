@@ -1,0 +1,5 @@
+# `relieve` with nothing due (sanitation D6) — or not of the one asked for
+# (`--bladder`, `--bowel`).
+facts: {}
+says: "You don't need to go."
+topic: act.deed

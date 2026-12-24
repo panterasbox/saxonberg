@@ -327,6 +327,9 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
       { name: 'up', body: 'go up' },
       { name: 'd', body: 'go d' },
       { name: 'down', body: 'go down' },
+      // ⭐ `out` — the way out of anything you are inside: a booth, a stall,
+      // a coach, a drop-in room (sanitation D63; the transcript's `> out`).
+      { name: 'out', body: 'go out' },
       // ⭐ A query alias (naming overhaul D-B7): `here` typed into a slot
       // is `~here`, the place you stand in. Removable: `alias unset --query here`.
       { name: 'here', body: '~here', at: 'query', description: 'The place you stand in' },
@@ -818,6 +821,23 @@ async function crossExit(
   if (fromFloor && MixinApi.isFloor(fromFloor)) fromFloor.soilFeetOf(mover);
   const toFloor = (MixinApi.isAdornable(destination) ? destination.getFloor() : null) as Stuff | null;
   if (toFloor && MixinApi.isFloor(toFloor)) toFloor.receiveTraffic(mover);
+
+  // ⭐ (sanitation D147) The commons, asked at the crossing with what is
+  // already in hand — never a contents scan, never a place's method. The
+  // floor arrived on: somebody's dirt left on it is FOUND by whoever walks
+  // in (`noteFoundBy`, which reads the place's house rules only then).
+  // Outside `receiveTraffic`, whose early returns are about tracking dirt
+  // in, not finding it. A stall finds its own (`Booth.onEntered`); an open
+  // toilet is found by its next user (`Toilet.take`, Q3).
+  if (toFloor && MixinApi.isSoilable(toFloor) && toFloor.hasLeftBy()) {
+    void toFloor.noteFoundBy(mover).catch((err: unknown) => console.error('commons: an arrival was not read', err));
+  }
+  // …and the body leaving: its own restroom dirt walked out on its hands,
+  // unwashed, past a basin (D157 — asked here, beside the feet, rather than
+  // on the mover's `onTraversed` chain).
+  if (MixinApi.isHygienic(mover) && mover.carriesOwnDirtOnHands()) {
+    void mover.noteLeftUnwashed(source).catch((err: unknown) => console.error('commons: a departure was not read', err));
+  }
 
   // Hazard trigger — the generalization of the lounge glass alley's
   // `onEntered` (that class is retired; this is what replaced it). A trap is

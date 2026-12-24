@@ -386,6 +386,20 @@ describe('once — never re-decayed', () => {
       expect(back.isBroken()).toBe(false);
     });
 
+    it('⭐ a worn part comes back worn: the whole\'s own gauge is not written back over its lines (sanitation W10)', async () => {
+      const room = makeStuffAtPath(() => new Room(), '/w/dc-room');
+      const p = await mintPick({});
+      p.wearLine('haft', 0.6);
+      const worn = p.getLine('haft')!.condition;
+      expect(worn).toBeLessThan(0.5);
+      ContainmentApi.move(p, room);
+      await PersistableApi.capture(room);
+
+      const again = await restart();
+      const back = again.getContents().find((c): c is Tool => c instanceof Tool)!;
+      expect(back.getLine('haft')!.condition).toBeCloseTo(worn, 9);
+    });
+
     it('an unrepaired one comes back as it was — marks, ceiling and lost metal', async () => {
       const room = makeStuffAtPath(() => new Room(), '/w/dc-room');
       const a = await mintAnchor({ stock: { corrosion: 'pitted' }, whole: { corrosion: 'bloom' } });

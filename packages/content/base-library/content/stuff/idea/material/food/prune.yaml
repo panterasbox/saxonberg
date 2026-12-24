@@ -1,0 +1,21 @@
+# Prune — a dried plum, and ⭐ the row the body's fiber is read from
+# (sanitation D3): what its amounts do not account for as water, sugar,
+# carb, fat or protein is the residue a gut passes on — about a tenth of
+# it, against milk's nothing. Bread and prunes fill a bowel; milk does not.
+class: /platform/idea/material/SolidFood
+data:
+  smells: [{ aroma: /base-library/aromas/food/fruit, strength: 100 }]
+  name: prune
+  keywords: [prune, prunes]
+  appearance: wrinkled, sticky and nearly black
+  density: 1100
+  specificHeat: 2700
+  thermalConductivity: 0.33
+  tastes: [{ type: sweet, amount: 70 }, { type: sour, amount: 5 }]
+  spoilActivationEnergy: 62000
+  waterActivity: 0.6
+  # Its acid (malic, quinic) — what draws lead from a glaze (ceramics M7).
+  ph: 3.8
+  nutrients: [water, sugar, carb, protein]
+  nutrientAmounts: { water: 300000, sugar: 380000, carb: 190000, protein: 22000, fat: 4000 }
+  tags: [food, fruit, preserved]

@@ -18,5 +18,5 @@ data:
   thermalConductivity: 0.5
   electricalConductivity: 0.02
   waterActivity: 0.97
-  nutrientAmounts: { carb: 320000, protein: 60000 }
+  nutrientAmounts: { carb: 320000, protein: 60000, water: 500000 }
   tags: ["food", "levain", "culture", "baking"]

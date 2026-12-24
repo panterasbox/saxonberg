@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { AccountabilityApi } from '../../../../api/accountability';
 import { StuffApi } from '../../../../api/stuff';
 import { MessageApi } from '../../../../api/message';
-import { PerceptionApi } from '../../../../api/perception';
+import { PerceptionLogic } from '../PerceptionLogic';
 import { ExecutionContextApi, FrameKind } from '../../../../api/execution-context';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
 import { ContainerMixin } from '../../../../lib/spatial/Container';
@@ -56,7 +56,9 @@ describe('the harm ledger records who saw it (tropes D8)', () => {
       ((p: string) => Object.values(bodies).filter((b) => b.getIdentityPath() === p)) as never,
     );
     vi.spyOn(MessageApi, 'getSensors').mockReturnValue(Object.values(bodies) as never);
-    vi.spyOn(PerceptionApi, 'perceives').mockImplementation(
+    // The read moved to perception (sanitation W6): `PerceptionApi.witnessesOf`
+    // asks the logic's own gated `perceives` for each sensor.
+    vi.spyOn(PerceptionLogic.prototype, 'perceives').mockImplementation(
       (viewer: Stuff) => viewer.getIdentityPath() !== P('blind'),
     );
     ExecutionContextApi.runRoot(null, 'r', () =>

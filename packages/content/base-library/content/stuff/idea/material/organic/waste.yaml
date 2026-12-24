@@ -1,0 +1,13 @@
+# Waste — a body's bowel, in a vessel or a bowl (sanitation): the brown
+# slurry a chamber pot holds and a toilet flushes. Its pathogens ride the
+# load from the body it left, never this row. It smells of a sewer.
+class: /platform/idea/material/Residue
+data:
+  smells: [{ aroma: /base-library/aromas/living/dung/a-sewer, strength: 1000 }]
+  name: waste
+  keywords: [waste, sewage, excrement]
+  appearance: brown, stinking waste
+  density: 1050
+  specificHeat: 3550
+  thermalConductivity: 0.54
+  tags: [organic, once-living, refuse, waste]

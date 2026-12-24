@@ -12,6 +12,7 @@
 #
 # A plain, zone-less Location (a social pocket, not a grid cell) — no
 # coordinates, no SingletonMixin (repeated clones are the whole point).
+extends: /world/lounge/place/kind/pocket-room
 class: /world/lounge/place/Lounge
 data:
   warren: /world/lounge/idea/warren
@@ -21,4 +22,4 @@ data:
   longDescription: |
     A low-ceilinged room that has clearly been furnished by whoever passed through and left something behind. Mismatched armchairs and a sagging couch cluster around a rug worn pale down the middle. A coffee machine ticks to itself on a side table; someone has taped a hand-lettered sign above it that just reads BE NICE.
 
-    A doorway north opens onto the warm light of Dave's Bar.
+    A doorway north opens onto the warm light of Dave's Bar. Stairs lead down to the restroom.

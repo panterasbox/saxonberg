@@ -1,0 +1,6 @@
+# `relieve` at a toilet that won't flush — no water, a worn toilet, a drain
+# that takes nothing (the reclaimer with no mana): the bowl keeps it
+# (sanitation D9).
+facts: {}
+says: "The toilet won't flush."
+topic: act.deed

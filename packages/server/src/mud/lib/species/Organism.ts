@@ -167,6 +167,9 @@ const NEUTERING_PART = 'gonads';
 
 const SECONDS_PER_GAME_DAY = 86_400;
 
+/** A machine's lifecycle — the states that make a body a made one (`isMadeBody`). */
+const MADE_LIFECYCLE_STATES: readonly string[] = ['powered', 'unpowered', 'destroyed'];
+
 export interface Organism {
   getSpecies(): Species | null;
   /**
@@ -246,6 +249,8 @@ export interface Organism {
   isPowered(): boolean;
   /** Runs living processes? Neither `!isDead()` nor `isAlive()` — see impl. */
   isLivingBody(): boolean;
+  /** A made body — its lifecycle a machine's (powered · unpowered · destroyed)? */
+  isMadeBody(): boolean;
   getSex(): string | null;
   setSex(value: string | null): void;
   getValidSexSet(): readonly string[];
@@ -723,6 +728,20 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
       return { recordFailed: null };
     }
     public isPowered(): boolean { return this.lifecycleState === 'powered'; }
+
+    /**
+     * ⭐ A made body (sanitation W10b): one whose lifecycle is a machine's —
+     * `powered`, `unpowered` or `destroyed`, the states a kind like the
+     * constructed people declares in its `lifecycleStates` (its row:
+     * *power-state-shaped rather than alive/dead*). Such a body eats and
+     * drinks nothing and keeps no heat of its own: metabolism spends no food
+     * or water on it, and thermal regulation lets its core drift to the air
+     * with no shiver, no sweat and no thermal harm. It is still a living
+     * body in every other sense — it tires, recovers, acts and can be harmed.
+     */
+    public isMadeBody(): boolean {
+      return MADE_LIFECYCLE_STATES.includes(this.lifecycleState);
+    }
 
     /** The host's biological sex, or `null` when it has none. */
     public sex: string | null = null;

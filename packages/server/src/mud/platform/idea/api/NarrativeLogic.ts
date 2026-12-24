@@ -28,6 +28,7 @@ import { StuffApi } from '../../../api/stuff';
 import { MixinApi } from '../../../api/mixin';
 import { MessageApi } from '../../../api/message';
 import { ProseApi } from '../../../api/prose';
+import type { Mml } from '../../../api/mml';
 import { RenownApi } from '../../../api/renown';
 import { ScheduleApi } from '../../../api/schedule';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -204,13 +205,59 @@ async function repetitionFactor(trope: Trope, binding: Binding, now: number): Pr
   return repeat.falloff ** firings;
 }
 
-/** The telling's variables — the cast's role names, never a number (D19 rule 1). */
-function tellingVars(binding: Binding): Record<string, string> {
+/**
+ * The telling's variables — the cast's role names, never a number (D19
+ * rule 1). ⭐ And the incident's own WORDS (sanitation D22): a string param
+ * the seat passed — `place` (the place's name), `organism` — so a telling
+ * says *the restroom* or *the café's restroom* from the incident, never a
+ * row's hard-coded noun. A role of the same name wins.
+ *
+ * ⭐⭐ Lensed to the chronicle's OWNER (sanitation, finalize audit — the
+ * earned-only disclosure): the owner's own role reads them; another party
+ * reads the name the owner KNOWS them by, else — if the owner saw them in
+ * the incident — the handle they were seen as, else *someone*. A true name
+ * is never told to a reader who never learned it.
+ */
+function tellingVars(binding: Binding, close: BeatOccurrence, owner: Stuff): Record<string, string> {
   const vars: Record<string, string> = {};
+  for (const [key, value] of Object.entries(close.params)) {
+    if (typeof value === 'string') vars[key] = value;
+  }
+  const ownerId = owner.getIdentityPath() ?? '';
   for (const [role, id] of Object.entries(binding)) {
-    vars[role] = bodyOf(id)?.getPresentation() ?? 'someone';
+    vars[role] = roleAsKnownTo(id, close, owner, ownerId);
   }
   return vars;
+}
+
+/** One party as the chronicle's owner may name them (see {@link tellingVars}). */
+function roleAsKnownTo(id: string, close: BeatOccurrence, owner: Stuff, ownerId: string): string {
+  if (id === ownerId) return owner.getPresentation();
+  const known = MixinApi.isBeliefStore(owner) ? owner.knownNameOf(id) : null;
+  if (known) return known;
+  const saw = close.perceived === undefined || (close.perceived[ownerId] ?? []).includes(id);
+  const body = bodyOf(id);
+  if (saw && body) return body.handlePhrase().render();
+  return 'someone';
+}
+
+/**
+ * ⭐ Does this body's ledger key name it ALONE (species F1)? A generic
+ * clone — a herd's head, an Extra — shares its row's identity, so whatever
+ * is written about it would pool across every copy, and a role is a mask:
+ * an Extra is never characterized — no trait, no regard held or about it,
+ * no telling in a chronicle (sanitation decision 26, over every trope).
+ */
+function ownsItsIdentity(body: Stuff): boolean {
+  const id = body.getIdentityPath();
+  if (!id) return false;
+  // A minted identity is its own (a player, a named animal) — whatever key
+  // the persistence spine files its snapshot under (a player's durable
+  // handle is `<row>#<key>`, never its identity: sanitation D91).
+  if (id !== body.getTemplatePath()) return true;
+  // Sharing its row's path, it is its own only as a singleton (a Cast
+  // member); an Extra — a generic clone — has no durable handle.
+  return body.getDurableHandle() === id;
 }
 
 /** The three kinds of write, told apart by their own fields (no member probe). */
@@ -243,11 +290,8 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
       const w = trait;
       const body = bodyOf(binding[w.to] ?? '');
       if (!body || !MixinApi.isDispositioned(body)) continue;
-      // ⭐ Only a body whose ledger key names it ALONE (species F1): a
-      // generic clone — a herd's head, an Extra — shares its row's
-      // identity, so its evidence would pool across every copy. Skipped.
-      const own = body.getDurableHandle();
-      if (own === null || own !== body.getIdentityPath()) continue;
+      // ⭐ Only a body whose ledger key names it ALONE: an Extra is skipped.
+      if (!ownsItsIdentity(body)) continue;
       const valence = w.valence * factor;
       const position = await body.traitPosition(w.trait);
       if (position.band !== TraitBand.FLOOR && Math.sign(position.position) === -Math.sign(valence)) {
@@ -264,11 +308,13 @@ async function fire(trope: Trope, close: BeatOccurrence): Promise<void> {
     } else if (regard) {
       const w = regard;
       const subject = bodyOf(binding[w.of] ?? '');
-      if (!subject) continue;
+      // ⭐ Never regard ABOUT an Extra, nor held BY one (decision 26).
+      if (!subject || !ownsItsIdentity(subject)) continue;
       const holders = w.to === WITNESSES_ROLE ? close.witnesses : [binding[w.to] ?? ''];
       for (const id of holders) {
         const holder = bodyOf(id);
-        if (holder && holder !== subject && MixinApi.isBeliefStore(holder)) holder.adjustRegard(subject, w.regard * factor);
+        if (!holder || holder === subject || !ownsItsIdentity(holder)) continue;
+        if (MixinApi.isBeliefStore(holder)) holder.adjustRegard(subject, w.regard * factor);
       }
     } else if (renown) {
       const w = renown;
@@ -320,20 +366,34 @@ async function tell(
   againstGrain: Stuff | null,
 ): Promise<void> {
   if (!trope.telling) return;
-  const vars = tellingVars(binding);
   for (const [role, id] of Object.entries(binding)) {
     const body = bodyOf(id);
     if (!body || !MixinApi.isPersona(body) || MixinApi.isBonded(body)) continue;
+    // ⭐ No telling in an Extra's chronicle (decision 26).
+    if (!ownsItsIdentity(body)) continue;
+    // ⭐ Told as THIS owner knows the others (finalize audit).
+    const text = told(trope.telling.text, tellingVars(binding, close, body)).toString();
     const who = Object.entries(binding).filter(([r]) => r !== role).map(([, other]) => other);
-    const fields = { template: trope.telling.text, vars, who, where: close.where, tags: [`trope:${trope.key}`] };
+    const fields = { text, who, where: close.where, tags: [`trope:${trope.key}`] };
     if (trope.telling.keep === 'every') await body.recordDeed(fields);
     else if (trope.telling.keep === 'once') await body.recordChronicleOnce(`trope:${trope.key}`, fields);
     else await body.recordChronicleOnce(`trope:${trope.key}:${perOther || who.join(',')}`, fields);
   }
   // ⭐ Said aloud only when surprising (D19 rule 2): against the grain.
   if (againstGrain && MixinApi.isSensor(againstGrain)) {
-    MessageApi.scene(againstGrain).topic('self.standing').toSelf(ProseApi.format(trope.telling.text, vars)).send();
+    const line = told(trope.telling.text, tellingVars(binding, close, againstGrain));
+    MessageApi.scene(againstGrain).topic('self.standing').toSelf(line).send();
   }
+}
+
+/**
+ * A telling rendered for one reader — a sentence, so its first letter is
+ * raised AFTER the cast is substituted: a party seen but not known reads as
+ * a lowercase handle (*a tall woman*), and a telling may open on one. The
+ * handle itself stays lowercase mid-sentence.
+ */
+function told(text: string, vars: Record<string, string>): Mml {
+  return ProseApi.format(text, vars).capitalized();
 }
 
 @Unshadowable

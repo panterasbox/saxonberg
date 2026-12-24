@@ -1,8 +1,8 @@
-# The glass-wash basin — a WaterFixture: inexhaustible water, and the
+# The glass-wash basin — a Basin (a WaterFixture that gets dirty): water, and the
 # fixture that affords `wash` to everyone in the room with it (the
 # class's `peers` contributions). Bussed glasses are washed here and
 # racked.
-class: /platform/thing/WaterFixture
+class: /platform/thing/Basin
 data:
   shortDescription: wash basin
   keywords: [basin, sink, wash-basin, water, wash]

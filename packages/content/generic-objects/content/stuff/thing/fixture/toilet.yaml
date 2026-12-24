@@ -1,19 +1,24 @@
-# The toilet — PROSE, and that is the finished design, not a stub.
+# The toilet — a water closet: a bowl on a drain (sanitation N4, D9, D11).
 #
-# The toilet paradox, both halves at once: a residence WITHOUT one reads
-# broken and every player will look for it, while modelling what a toilet is
-# FOR would be the worst return on effort in the corpus. So this satisfies
-# the first and refuses the second, on purpose and in writing (D13).
-#
-# It composes NO capability mixin — no slot, no surface, no container, no
-# bulk. A test asserts that, so the decision is enforced rather than
-# remembered. If you are here to "finish" it: don't.
+# Its premises' title claim says where it drains (`wasteSink:`) and where
+# its cistern fills from (`waterSource:`); the row names neither, so one row
+# serves every house, café and restroom. `relieve` at it flushes when it is
+# sound, has water and has a drain; otherwise the bowl keeps it, and smells.
+# It wears a little every flush — in its valve, the leather flap the cistern
+# lifts (the bill's wear part) — and a plumber repairs it.
 #
 # A fixture by encumbrance, like the pantry chest (the anvil rule).
-class: /platform/thing/Thing
+class: /platform/thing/Toilet
 data:
   shortDescription: toilet
   keywords: [toilet, lavatory, wc]
   longDescription: |
     A plain porcelain toilet with a wooden seat and a cistern mounted high on the wall, its chain hanging within easy reach.
   mass: 70
+  interiorCapacity: 3
+  # ⭐ What wears is the valve (sanitation W9): mending it is a few ounces of
+  # leather and a mending kit, never the porcelain.
+  bill:
+    parts:
+      - { part: bowl, template: /stuff/thing/toilet-bowl, count: 1, role: structural, material: /stuff/idea/material/ceramic/porcelain }
+      - { part: valve, template: /stuff/thing/flush-valve, count: 1, role: wear, material: /stuff/idea/material/organic/leather }

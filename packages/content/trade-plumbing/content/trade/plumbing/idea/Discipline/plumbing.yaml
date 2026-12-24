@@ -1,4 +1,5 @@
-# Plumbing — the trade of bringing water into a building (water-supply D10).
+# Plumbing — the trade of bringing water into a building (water-supply D10),
+# and of the drains that take it away again (sanitation D26).
 # Wiping a lead joint so it holds under a winter's frost, caulking an iron
 # hub, laying a run to fall so it drains. Improves by laying; it changes
 # how well a joint is made, never what the water is.
@@ -11,6 +12,8 @@ data:
     Laying the pipe that brings water into a house and keeping it there:
     the lengths, the falls, and above all the joints — a wiped lead joint
     that holds through a hard frost is the whole of a plumber's
-    reputation. A hand starts at the yard, casting lead sheet on the sand
+    reputation. And the other end of it: the water closet and its drain,
+    whose cistern valve wears with every flush and wants a plumber to cut
+    it a new one. A hand starts at the yard, casting lead sheet on the sand
     bed and pipe in the mould; the joints come once that hand is a
     novice's. Improves by casting, laying and mending.

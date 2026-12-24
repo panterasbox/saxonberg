@@ -1,0 +1,13 @@
+# The drop-in restroom's zone — a zone that is COPIED (sanitation D13): every
+# restroom door with no room behind it mints a copy, named by the door, so
+# each restroom is a zone of its own (there is no direction to derive from a
+# door into a place nobody laid out) that inherits from where its door
+# stands. Its one room is `drop-in-restroom/room`, at the origin of its own grid.
+# Nothing stands in this row's own instance: a room joins a copy.
+#
+# `cellSize`: 2 m — a closet off a room, not a room of its own.
+class: /platform/idea/zone/MintedZone
+data:
+  name: a restroom
+  cellSize: 2.0
+  mintedBy: /stuff/idea/drop-in-warren/restroom

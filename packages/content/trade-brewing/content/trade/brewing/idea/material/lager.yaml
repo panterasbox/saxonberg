@@ -21,3 +21,4 @@ data:
   tags: ["liquid", "beverage", "drinkable", "alcoholic", "beer", "lager", "light-sensitive"]
   nutrientAmounts:
     carb: 11000
+    water: 925000

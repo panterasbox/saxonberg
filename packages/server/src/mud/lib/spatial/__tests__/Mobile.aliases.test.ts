@@ -35,8 +35,10 @@ describe('MobileMixin default aliases', () => {
 
   it('declares one entry per canonical cardinal (long + short)', () => {
     // 10 cardinals × 2 forms = 20 entries.
-    // 20 direction verbs, and the `here` query alias (naming overhaul D-B7).
-    expect(defaults.filter((d) => (d as { at?: string }).at !== 'query')).toHaveLength(20);
+    // 20 direction verbs, `out` (sanitation D63), and the `here` query
+    // alias (naming overhaul D-B7).
+    expect(defaults.filter((d) => (d as { at?: string }).at !== 'query')).toHaveLength(21);
+    expect(aliasByName.get('out')).toBe('go out');
   });
 
   it.each(NavigationApi.cardinalDirections())(

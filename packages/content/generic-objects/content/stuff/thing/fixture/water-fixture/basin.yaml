@@ -1,16 +1,13 @@
 # The washbasin — REAL WATER, because filling and pouring are shipped acts
 # and a basin that is not a water source is a worse lie than one that is
-# (D13's LOD ladder, middle rung).
-#
-# The dorm tap's exact part: an `UnboundedReceptacle` whose interior is
-# water. ∞ is the honest v1 — the finite, regenerating source that would
-# make a frontier pump mechanically different is already named as deferred
-# in `lib/bulk/UnboundedSource.ts`.
+# (D13's LOD ladder, middle rung). Its water is its premises' supply; and
+# ⭐ it gets dirty (a `Basin`, sanitation N6): every wash at it leaves a
+# little film, so `wash basin` has something to take off.
 #
 # ⚠ TIER-AGNOSTIC ON PURPOSE: nothing here says "Terminus" or assumes
 # municipal plumbing, so the tier can pick the fixture later without
 # touching an archetype row. Keep it that way.
-class: /platform/thing/WaterFixture
+class: /platform/thing/Basin
 data:
   shortDescription: washbasin
   keywords: [basin, sink, washbasin, tap, water]

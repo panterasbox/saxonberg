@@ -16,6 +16,7 @@ import { DetailedMixin } from "../../../../../lib/description/Detailed";
 import { PersistableMixin } from "../../../../../lib/persistence/Persistable";
 import { FixtureMixin } from "../../../../../lib/stuff/Fixture";
 import { HeldGoodsMixin, type HoldRefusal } from "../../../../../lib/retail/HeldGoods";
+import Locker from "../../../../thing/Locker";
 import Ticket from "../../../../thing/Ticket";
 import Weapon from "../../../../thing/equipment/Weapon";
 import Shield from "../../../../thing/equipment/Shield";
@@ -32,6 +33,8 @@ import { ContainerMixin } from "../../../../../lib/spatial/Container";
 import { ContainableMixin } from "../../../../../lib/spatial/Containable";
 import { NamedMixin } from "../../../../../lib/description/Named";
 import { Idea } from "../../../../../lib/stuff/Idea";
+import { Agent } from "../../../../../lib/stuff/Agent";
+import { ContainmentError } from "../../../../../api/containment";
 import Place from "../../../../../lib/stuff/Place";
 import { CommandDefinition } from "../../../../../lib/command/CommandDefinition";
 import { CommandApi, type CommandContext } from "../../../../../api/command";
@@ -70,6 +73,13 @@ class CheckRack extends PersistableMixin(
 
 
 const RACK = "/test/lounge/thing/check-rack";
+
+/** A body — what takes a thing out of a box with its own hands. */
+class TestBody extends SensorMixin(
+  CommandGiverMixin(ContainerMixin(ContainableMixin(NamedMixin(Agent)))),
+) {
+  static _mixinName = "TestBody";
+}
 
 class TestGiver extends SensorMixin(
   CommandGiverMixin(ContainerMixin(ContainableMixin(NamedMixin(Idea)))),
@@ -291,6 +301,37 @@ describe("CheckRack — custody-not-title over the consignment substrate", () =>
     expect(note).toHaveBeenCalledWith(
       expect.objectContaining({ reason: "not-a-weapon" }),
     );
+  });
+
+  it("⭐ a good a LOCKER holds for somebody leaves only with them (sanitation W8 F7, W9): a stranger's plain `get` is refused, *That isn't yours.*; the owner's takes it, and the book follows", async () => {
+    const loc = makeStuff(() => new Place());
+    const rack = makeStuffAtPath(() => new Locker(), RACK);
+    ContainmentApi.move(rack as never, loc as never);
+    const owner = makeStuffAtPath(() => new TestBody(), "/platform/agent/Avatar/owner");
+    const stranger = makeStuffAtPath(() => new TestBody(), "/platform/agent/Avatar/stranger");
+    ContainmentApi.move(owner as never, loc as never);
+    ContainmentApi.move(stranger as never, loc as never);
+    const knife = weapon(owner);
+    await asOwner(owner, () => rack.checkIn(knife as never, owner as never, { ticket: false }));
+    expect(knife.getContainer()).toBe(rack);
+    let said = "";
+    try {
+      ContainmentApi.move(knife as never, stranger as never);
+    } catch (err) {
+      said = err instanceof ContainmentError ? String((err.facts as { said?: string } | undefined)?.said ?? "") : "";
+    }
+    // The `not-yours` reason row words it: *That isn't yours.*
+    expect(said).toBe("not-yours");
+    expect(knife.getContainer()).toBe(rack);
+    // Nobody taking it — a move to a place — is not a taking.
+    expect(rack.canRemoveContainable(knife as never, loc as never)).toEqual({ ok: true });
+    // The owner takes it, and it is held here no longer.
+    ContainmentApi.move(knife as never, owner as never);
+    expect(knife.getContainer()).toBe(owner);
+    expect(rack.holdingFor(knife.getChattelId())).toBeNull();
+    // Not held: anyone may move it (a shop's stock, a good nobody checked).
+    ContainmentApi.move(knife as never, rack as never);
+    expect(rack.canRemoveContainable(knife as never, stranger as never)).toEqual({ ok: true });
   });
 
   it("the rack refuses a direct check-in with no controller in the way", async () => {

@@ -1,0 +1,7 @@
+# What the room sees of `relieve` at a toilet in the open (sanitation, what
+# others see): the use, and the flush when it flushed. Never the output.
+facts:
+  actor: thing
+  flushed: text?
+says: "{{ actor | item | cap }} uses the toilet.{% if flushed %}\nThe toilet flushes.{% endif %}"
+topic: act.deed
