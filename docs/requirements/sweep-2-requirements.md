@@ -65,8 +65,14 @@ No player-facing feature is new. What a person perceives changes only where a bu
 - **One answer to "who is online"**, kept by connect, drop, reconnect, sign-out and the holodeck's park. Every reader
   of presence asks it, and a broadcast to everyone online still reaches everyone online.
 - **A second connection joining a live body is an event**, so presence stays right when you play from two windows.
-- **The player body sheds the session.** Arrival, the drop and its grace, sign-out, autosave and the routing all live
-  with the connection, for anything that can be connected to. Body state an NPC also has goes to the person. What is
+- **The player body sheds the session — in two pieces, neither bloated** (owner, 2026-12-24: *"ask yourself what else
+  HasInteractive could theoretically be applied to and if that thing would carry everything our existing avatars
+  have"*). **The connection** (HasInteractive) keeps only what anything a socket attaches to has: the attached
+  connections, sending and handling messages, the routing, connected/linkdead, the prompt — Login's duplicate message
+  handling folds into it. **A new `PlayerMixin`** (owner's name) carries the life of a body someone plays: arrival,
+  presence announcements, the drop and its grace, reconnect, the sign-out hold and retire, last seen, the wake trigger,
+  autosave and the holodeck park — on the primary avatar, the shade and the holodeck body, never on Login (no body,
+  no place, no record), and never on anything a socket might attach to that is not played. Body state an NPC also has goes to the person. What is
   left is the body of record: who it is, its account, its record.
 - **A body's teardown runs whole.** Contacts and employment teardown run when a player body goes, and the
   duck-typed hook call that let it skip them is replaced.
@@ -165,13 +171,12 @@ logic tier. A second venue needs no code.
 2. **"Online" means a live connection, as shipped.** Linkdead bodies are not online for `who`, the jury or the active
    count, and a parked holodeck body is. Only the second-window case changes: today it is silent, and now it fires an
    event so presence stays right.
-3. **Character select (#303): you wait for your own place, and only that.** The default start room is not stood up
-   when you have a saved place. Rooms beyond yours (a warren's neighbors, a ship's other decks) finish after you are
-   in. The target is under 5 s on a restarted box. ⚠ Owner check: a room's neighbors arriving a moment late is
-   unseen, because the arrival look describes your own room. The cost is that the first `go` might wait.
+3. **Character select (#303): you wait for your own place, and only that** (owner: yes). The default start room is not
+   stood up when you have a saved place. Rooms beyond yours (a warren's neighbors, a ship's other decks) finish after
+   you are in; the first `go` may wait for them. The target is under 5 s on a restarted box.
 4. **Mobile is in scope only for its duck-typed hook probes and its arrival presentation.** The probes become a
    protocol with refusing defaults. The arrival look and introduce move to the focused shell. Its verbs and settings
-   stay where they are: moving `open`/`close`/`lock` changes who has them, which is a product change. ⚠ Owner check.
+   stay where they are: moving `open`/`close`/`lock` changes who has them, which is a product change (owner: yes).
 
 ## Lens pass
 
