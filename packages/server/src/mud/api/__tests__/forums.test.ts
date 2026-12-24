@@ -149,6 +149,34 @@ describe('ForumsApi threads + replies', () => {
     expect(stored()).toBe(2);
   });
 
+  it('⭐ an edit racing a removal never un-removes the post; a reply count survives a stale seal (the /finalize audit)', async () => {
+    const creator = makeActor();
+    kit.hold('/test', creator);
+    const board = await kit.board('/test/gossip');
+    const a = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'A', 'a'));
+    const stale = await TestHarnessApi.actAs(creator, () => creator.replyToEntry(a, 'first words'));
+    const row = (): Record<string, unknown> | undefined => kit.col('forum_entries').get(stale._id!);
+    // At once: both land in the entry's turn, so the removal holds whichever goes first.
+    const [, removed] = await Promise.allSettled([
+      TestHarnessApi.actAs(creator, () => creator.editEntryBody(stale, 'second words')),
+      TestHarnessApi.actAs(creator, () => creator.removeEntry(stale, 'off topic')),
+    ]);
+    expect(removed.status).toBe('fulfilled');
+    expect(row()?.removed).toMatchObject({ reason: 'off topic' });
+    expect(row()?.body).toBe('');
+    // An edit from the copy read before the removal is refused, and writes nothing.
+    await expect(
+      TestHarnessApi.actAs(creator, () => creator.editEntryBody(stale, 'third words')),
+    ).rejects.toMatchObject({ reason: 'entry-removed' });
+    expect(row()?.removed).toMatchObject({ reason: 'off topic' });
+    expect(row()?.body).toBe('');
+    // A seal from a root copy read before a reply keeps the reply count.
+    const staleRoot = a;
+    await TestHarnessApi.actAs(creator, () => creator.replyToEntry(a, 'second reply'));
+    await TestHarnessApi.actAs(creator, () => creator.retractEntry(staleRoot));
+    expect(kit.col('forum_entries').get(a._id!)?.replies).toBe(2);
+  });
+
   it('⭐ fresh counts read only the replies after each read mark', async () => {
     const creator = makeActor();
     const board = await kit.board('/test/gossip');

@@ -336,25 +336,32 @@ export class ForumsLogic extends ApiLogic {
     // Edit-in-place on the Entry; the prior body AND source are captured
     // into the append-only `'entry-edited'` event so the trail is lossless
     // (D5).
-    const priorBody = entry.getBody();
-    const priorSource = entry.getSource();
     const stamped = await stampPost(body);
-    // The quote a reply opened with is not in its source: it stays.
-    entry.body = `${leadingQuote(priorBody)}${stamped.body}`;
-    entry.source = body;
-    entry.editedAt = new Date();
-    await entry.save();
+    let priorBody = '';
+    let priorSource = '';
+    // ⭐ Written in the entry's turn on the entry as it stands NOW: a removal,
+    // a retraction or a reply count that landed since is kept, never undone.
+    const saved = await writeEntry(entry, (fresh) => {
+      if (fresh.isRetracted()) throw new Refusal('entry-already-retracted');
+      if (fresh.getRemoval() !== null) throw new Refusal('entry-removed');
+      priorBody = fresh.getBody();
+      priorSource = fresh.getSource();
+      // The quote a reply opened with is not in its source: it stays.
+      fresh.body = `${leadingQuote(priorBody)}${stamped.body}`;
+      fresh.source = body;
+      fresh.editedAt = new Date();
+    });
     await recordEvent({
       kind: 'entry-edited',
-      subject: entry.getSubject(),
-      thread: threadOf(entry),
-      entry: entry._id!,
+      subject: saved.getSubject(),
+      thread: threadOf(saved),
+      entry: saved._id!,
       actor: authorIdOf(actor),
       data: { priorBody, priorSource },
     });
     // An edit tells only the people it newly names; a name it drops is not recalled.
-    await noticeWrite(actor, entry, stamped, { parent: null, alreadyNamed: mentionedIn(priorBody) });
-    return entry;
+    await noticeWrite(actor, saved, stamped, { parent: null, alreadyNamed: mentionedIn(priorBody) });
+    return saved;
   }
 
   /**
@@ -430,7 +437,6 @@ export class ForumsLogic extends ApiLogic {
       });
       if (acted instanceof Refusal) throw acted;
     }
-    entry.removed = { reason: why, at: Date.now() };
     await seal(actor, entry, 'entry-removed', { reason: why });
     return { ok: true, reason: 'forum-removed', facts: { reason: why } };
   }
@@ -461,8 +467,9 @@ export class ForumsLogic extends ApiLogic {
   public async pinThread(actor: Stuff, entry: Entry, on: boolean): Promise<ForumAnswer> {
     const root = await rootOf(entry);
     await refuseUnlessHolds(actor, root.getSubject());
-    root.pinnedAt = on ? (root.pinnedAt ?? new Date()) : null;
-    await root.save();
+    await writeEntry(root, (fresh) => {
+      fresh.pinnedAt = on ? (fresh.pinnedAt ?? new Date()) : null;
+    });
     await recordEvent({
       kind: 'thread-pinned',
       subject: root.getSubject(),
@@ -480,8 +487,9 @@ export class ForumsLogic extends ApiLogic {
   public async lockThread(actor: Stuff, entry: Entry, on: boolean): Promise<ForumAnswer> {
     const root = await rootOf(entry);
     await refuseUnlessHolds(actor, root.getSubject());
-    root.state = on ? 'locked' : 'active';
-    await root.save();
+    await writeEntry(root, (fresh) => {
+      fresh.state = on ? 'locked' : 'active';
+    });
     await recordEvent({
       kind: 'thread-locked',
       subject: root.getSubject(),
@@ -511,8 +519,9 @@ export class ForumsLogic extends ApiLogic {
     const fromWords = await SubjectApi.nameFor(actor, from);
     if (to !== from) {
       for (const e of await Entry.find({ thread: root._id! })) {
-        e.subject = to;
-        await e.save();
+        await writeEntry(e, (fresh) => {
+          fresh.subject = to;
+        });
       }
       for (const subject of [from, to]) {
         await recordEvent({
@@ -683,11 +692,14 @@ export class ForumsLogic extends ApiLogic {
       nextState = direction;
     }
 
-    // Recompute the denormalized aggregate from the vote store.
-    const all = await Vote.find({ entry: entry._id });
-    entry.up = all.filter((v) => v.value === 'up').length;
-    entry.down = all.filter((v) => v.value === 'down').length;
-    await entry.save();
+    // Recompute the denormalized aggregate from the vote store, in the entry's turn.
+    const counted = await writeEntry(entry, async (fresh) => {
+      const all = await Vote.find({ entry: fresh._id });
+      fresh.up = all.filter((v) => v.value === 'up').length;
+      fresh.down = all.filter((v) => v.value === 'down').length;
+    });
+    entry.up = counted.up;
+    entry.down = counted.down;
 
     await recordEvent({
       kind: 'vote-cast',
@@ -859,8 +871,10 @@ export class ForumsLogic extends ApiLogic {
     }
     const answer = await SubjectApi.fork(actor, thread.getSubject(), threadName);
     if (!answer.ok) return answer;
+    await writeEntry(thread, (fresh) => {
+      fresh.promotedTo = answer.path;
+    });
     thread.promotedTo = answer.path;
-    await thread.save();
     await recordEvent({
       kind: 'thread-promoted',
       subject: thread.getSubject(),
@@ -924,9 +938,28 @@ const FREE_FORM = 'free-form';
 /** What a free-form reaction's chip shows — it has no emote of its own. */
 const FREE_FORM_GLYPH = '💬';
 
-/** One entry's reactions change one at a time (D15): each re-reads the entry inside its turn. */
-/** One entry's read-modify-writes at a time — its reactions, a root's reply count. */
+/**
+ * ⭐ One entry's read-modify-writes at a time (D15; the /finalize audit) —
+ * its reactions, a root's reply count, an edit, a seal, a pin, a lock, a
+ * move, a vote tally. EVERY write of an existing entry goes through
+ * {@link writeEntry}: a save of a copy read earlier would write back
+ * whatever another turn changed since.
+ */
 const entryWrites = new SerialQueue();
+
+/**
+ * Change `entry` in its own turn: read fresh, `change` it, save it. A
+ * refusal thrown by `change` writes nothing. ⚠ `change` must not queue on
+ * the same entry (it would wait on itself).
+ */
+async function writeEntry(entry: Entry, change: (fresh: Entry) => void | Promise<void>): Promise<Entry> {
+  return entryWrites.run(entry._id!, async () => {
+    const fresh = (await Entry.findById<Entry>(entry._id!)) ?? entry;
+    await change(fresh);
+    await fresh.save();
+    return fresh;
+  });
+}
 
 /** A board's flairs as a line reads them: `proposal · question · news`. */
 function flairWords(flairs: readonly string[]): string {
@@ -966,12 +999,19 @@ async function seal(
   kind: 'entry-retracted' | 'entry-removed',
   data: Record<string, unknown>,
 ): Promise<void> {
-  const priorBody = entry.getBody();
-  const priorSource = entry.getSource();
-  if (kind === 'entry-retracted') entry.retractedAt = new Date();
-  entry.body = '';
-  entry.source = '';
-  await entry.save();
+  let priorBody = '';
+  let priorSource = '';
+  // ⭐ In the entry's turn, on the entry as it stands now (the /finalize
+  // audit): an edit or a reply count racing the seal is never lost.
+  await writeEntry(entry, (fresh) => {
+    if (kind === 'entry-retracted' && fresh.isRetracted()) throw new Refusal('entry-already-retracted');
+    priorBody = fresh.getBody();
+    priorSource = fresh.getSource();
+    if (kind === 'entry-retracted') fresh.retractedAt = new Date();
+    else fresh.removed = { reason: String(data.reason ?? ''), at: Date.now() };
+    fresh.body = '';
+    fresh.source = '';
+  });
   await recordEvent({
     kind,
     subject: entry.getSubject(),
