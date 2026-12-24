@@ -323,31 +323,14 @@ export class AccessApi {
   }
 
   /**
-   * ⭐ **Does `person` hold the pen at `path`?** — the title check
+   * ⭐ **Where among `paths` does `person` hold the pen?** — the title check
    * (`write-document`), asked AS them while they are not acting: a forum
    * push decides from it whether a body's raw `source` reaches its viewer
    * (forums D4/D5, the audit fix wave), so the answer is never taken about
-   * somebody merely named. Runs with `person` acting and checks the claim
-   * like any act. Gated to the forum source.
-   */
-  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry'))
-  public static async mayWriteAs(person: Stuff, path: string): Promise<boolean> {
-    return ExecutionContextApi.runRoot(
-      AccessApi,
-      'access.query',
-      async () => {
-        AccessApi.requireActor(person);
-        return logic().canAtPath(person, 'write-document', path);
-      },
-      { acting: { actor: person }, circleScope: OMNI_SCOPE },
-    );
-  }
-
-  /**
-   * ⭐ {@link mayWriteAs} for MANY paths (forums W12c): the paths among
-   * `paths` where `person` holds the pen, each distinct title owner asked
-   * once — the subject list's `held` for every subject in one pass. Asked
-   * as `person`, gated to the forum source like its one-path sibling.
+   * somebody merely named, and the subject list's `held` for every subject
+   * in one pass (W12c) — each distinct title owner asked once. Runs with
+   * `person` acting and checks the claim like any act. Gated to the forum
+   * source.
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry'))
   public static async mayWriteAllAs(person: Stuff, paths: readonly string[]): Promise<Set<string>> {

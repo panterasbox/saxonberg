@@ -1075,6 +1075,12 @@ async function noticeImpl(recipient: string, spec: NoticeSpec): Promise<void> {
                 n: "next",
               });
               filed = new Notice({ ...record, n: n ?? 0 });
+              // ⭐ An absent recipient's inbox is not listed, so it is kept to
+              // its bound by number (the /finalize audit): the numbered notice
+              // that falls out of the newest INBOX_KEEPS goes, by its own key.
+              if (!listening && n !== null && n > INBOX_KEEPS) {
+                await DocumentApi.deleteKept(NOTICE_KIND, `${home}/${INBOX_FOLDER}/${n - INBOX_KEEPS}`);
+              }
             }
           }
           return { filed, kept: listening ? await pruneInbox(home, await noticesIn(home), now) : null };

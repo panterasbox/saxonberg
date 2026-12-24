@@ -203,7 +203,11 @@ describe('⭐ the listing, the marks, the bounds (G8, G10)', () => {
     // An absent person's inbox is kept to its bounds when it is read.
     await logic.inboxOf(holder(AVA));
     expect(filed().map((n) => n.fromWords)).toEqual(['Fresh']);
+    vi.mocked(DocumentApi.listKept).mockClear();
     for (let i = 0; i < 505; i++) await logic.notice(AVA, mention({ fromWords: `P${i}` }));
+    // ⭐ Kept to its bound as it files, by number — never listed while she is away.
+    expect(filed()).toHaveLength(500);
+    expect(vi.mocked(DocumentApi.listKept)).not.toHaveBeenCalled();
     await logic.inboxOf(holder(AVA));
     expect(filed()).toHaveLength(500);
     expect(filed().map((n) => n.fromWords)).not.toContain('Fresh');

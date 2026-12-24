@@ -527,12 +527,12 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
    * ⭐ Does the subscriber hold the pen at `path` (forums D4/D5) — the
    * `held` badge, and whether a body's `source` (the raw markdown, before
    * any reader's spoiler gate) reaches them. That DISCLOSES, so it is asked
-   * AS the viewer (`AccessApi.mayWriteAs` runs the title check with them
+   * AS the viewer (`AccessApi.mayWriteAllAs` runs the title check with them
    * acting, and checks the claim): the push runs in whoever's write woke
    * it, and the viewer is the session's own holder (`viewerOf`).
    */
   private async holdsPath(viewer: Stuff & Sensor, path: string | null): Promise<boolean> {
-    return path !== null && (await AccessApi.mayWriteAs(viewer, path));
+    return path !== null && (await AccessApi.mayWriteAllAs(viewer, [path])).has(path);
   }
 
   /* ─── private: dependency index + listener ─── */

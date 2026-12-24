@@ -346,7 +346,9 @@ describe('ForumSubscriptionRegistry — argument organizer', () => {
     const holder = makeActor();
     // The renderer's ceiling asks the title check; the source asks it AS the viewer.
     vi.spyOn(AccessApi, 'canAtPath').mockImplementation((async (who: unknown) => who === holder) as never);
-    vi.spyOn(AccessApi, 'mayWriteAs').mockImplementation((async (who: unknown) => who === holder) as never);
+    vi.spyOn(AccessApi, 'mayWriteAllAs').mockImplementation(
+      (async (who: unknown, paths: readonly string[]) => new Set(who === holder ? paths : [])) as never,
+    );
     const held = fakeInteractive(holder);
     await held.subscribe('h', SUBSCRIPTION_SOURCES.forum, { scope: { kind: 'board', id: '/test/gossip' } });
 
