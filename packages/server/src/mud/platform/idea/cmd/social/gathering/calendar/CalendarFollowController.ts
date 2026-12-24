@@ -1,0 +1,33 @@
+/**
+ * CalendarFollowController — `calendar follow <path>`: follow a public
+ * calendar — an organization's, a program's or a body's — by the path
+ * `--as` takes (front-page D9).
+ *
+ * IO only: the base's one resolver names the holder (or finds none — the
+ * path keeps no calendar anyone may follow), and the body's
+ * `CalendarMixin` decides whether it is followed already.
+ */
+
+import type { CommandContext } from '../../../../../../api/command';
+import { MixinApi } from '../../../../../../api/mixin';
+import { Refusal } from '../../../../../../lib/errors';
+import { CalendarControllerBase, type CalendarModel } from './CalendarControllerBase';
+
+export default class CalendarFollowController extends CalendarControllerBase {
+  async execute(model: CalendarModel, context: CommandContext): Promise<void> {
+    try {
+      const giver = context.commandGiver;
+      if (!MixinApi.isCalendarKeeping(giver)) throw new Refusal('no-calendar', {});
+      const path = this.pathOf(model.path);
+      const calendar = path.length > 0 ? await this.followable(path, this.nowMs()) : null;
+      if (calendar === null) throw new Refusal('calendar-not-followable', {});
+      const took = giver.followCalendar(calendar.path, await this.defaultFollows());
+      return this.sayRows(context, [
+        { reason: took ? 'calendar-followed' : 'calendar-already-followed', facts: { holder: calendar.name } },
+      ]);
+    } catch (err) {
+      if (err instanceof Refusal) return this.refuse(context, err);
+      throw err;
+    }
+  }
+}

@@ -13,7 +13,9 @@
 # (`passes`), its `executive` (an office that signs or vetoes) and who
 # `attests` its elections (an office), where its `laws` live, its `rule`
 # (any value it states; the rest are the platform's settings) and whether
-# its lines go to the livestream `crawl`.
+# its lines go to the livestream `crawl`. `calendarName` is what its
+# calendar is called when that is not *the <name>* (`the Compact`;
+# front-page G3) — the floor's own lines keep `name`.
 #
 # Packs ship theirs from `content/bodies/<leaf>.yaml`, each naming its
 # `path:` — the file is named for the path's leaf.
@@ -25,6 +27,7 @@ traits:
   catalogued: { by: /platform/idea/catalogue/BodyCatalogue, load: per-path }
 fields:
   name: { type: string, required: true }
+  calendarName: { type: string }
   houses: { type: list, required: true }
   passes: { type: number, required: true }
   rule: { type: map }

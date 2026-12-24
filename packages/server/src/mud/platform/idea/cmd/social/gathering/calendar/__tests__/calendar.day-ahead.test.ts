@@ -26,6 +26,13 @@ import { MessageApi } from '../../../../../../../api/message';
 import { Mml } from '../../../../../../../api/mml';
 import { TestHarnessApi } from '../../../../../../../api/test-harness';
 import { WorldClockApi } from '../../../../../../../api/worldclock';
+import { FloorApi } from '../../../../../../../api/floor';
+import { AppApi } from '../../../../../../../api/app';
+import { PressApi } from '../../../../../../../api/press';
+import { StreamApi } from '../../../../../../../api/stream';
+import { AppSettingKeys } from '../../../../../../../lib/config/AppSettings';
+import { Agenda } from '../../../../../../../lib/calendar/Agenda';
+import { Refusal } from '../../../../../../../lib/errors';
 import { makeStuff } from '../../../../../../../lib/security/__tests__/test-setup';
 import { CalendarMixin } from '../../../../../../../lib/calendar/Calendar';
 import Good from '../../../../../../../lib/stuff/Good';
@@ -101,6 +108,9 @@ describe('bare `calendar` — the day ahead, in real time (one-clock W6)', () =>
     vi.spyOn(EmploymentApi, 'businessAt').mockImplementation(() => house);
     vi.spyOn(CelestialApi, 'currentSeason').mockResolvedValue('summer');
     sky({ day: true, nextInS: WorldClockApi.toGameSeconds(85 * 60) });
+    // Nothing followed unless a case stocks the defaults.
+    vi.spyOn(FloorApi, 'calendarOf').mockResolvedValue(new Refusal('floor-no-such-body', { word: 'x' }));
+    vi.spyOn(AppApi, 'setting').mockReturnValue('');
   });
 
   afterEach(() => {
@@ -201,5 +211,65 @@ describe('bare `calendar` — the day ahead, in real time (one-clock W6)', () =>
     const lines = await calendar();
     const line = lines.find((l) => l.includes('stitches out'))!;
     expect(line).toMatch(/stitches out — overdue \[\w+\]$/);
+  });
+
+  it("⭐ the followed calendars lead your entries, marked by whose; one closing line names them (front-page D9, D11)", async () => {
+    const OFFICE = '/compact/executive/organization/prime-minister';
+    // The Capital House's vote closes Tue 2027-01-05 18:00 Pacific.
+    const closes = Date.UTC(2027, 0, 6, 2, 0);
+    vi.spyOn(FloorApi, 'calendarOf').mockImplementation(async (path?: string) =>
+      path === undefined || path === '/compact/legislature'
+        ? {
+            path: '/compact/legislature',
+            name: 'the Compact',
+            rows: [
+              { house: 'capital', label: 'Speaker of the Capital House', phase: 'vote' as const, openedAtMs: NOW_MS - 86_400_000, closesAtMs: closes },
+              { house: 'labor', label: 'Speaker of the Labor House', phase: 'nominations' as const },
+            ],
+          }
+        : new Refusal('floor-no-such-body', { word: path }),
+    );
+    vi.spyOn(AppApi, 'setting').mockImplementation((key: string) =>
+      key === AppSettingKeys.pressFrontPage ? OFFICE : key === AppSettingKeys.streamFeaturedProgram ? 'weekly-broadcast' : '',
+    );
+    vi.spyOn(PressApi, 'calendarOf').mockResolvedValue({ name: 'the Office of the Prime Minister', agenda: new Agenda([]) });
+    vi.spyOn(StreamApi, 'programListing').mockResolvedValue({
+      name: 'weekly-broadcast',
+      title: 'The weekly broadcast from the Acting PM',
+      live: false,
+      feeds: {},
+    });
+    vi.spyOn(StreamApi, 'programCalendar').mockResolvedValue(
+      new Agenda([
+        {
+          id: 'Wk8bRdcs',
+          label: 'The weekly broadcast from the Acting PM',
+          source: 'saxonberg',
+          addedAtS: 0,
+          clock: 'wall',
+          on: '2026-12-26',
+          at: '10:00',
+          zone: 'America/Los_Angeles',
+          every: 'week',
+        },
+      ]),
+    );
+    const entry = keeper.addCalendarEntry({ label: 'stitches out', whenGameS: NOW_S + 9 * HOUR, source: 'treat' });
+    const lines = await calendar(null);
+    // NOW_MS is Fri 2027-01-01 16:00 Pacific: the show is 18 hours off.
+    expect(lines).toEqual([
+      'Now: 14:20, Fourday the 4th of Arienle.',
+      '  Your entries:',
+      `    Sat 2027-01-02 10:00 America/Los_Angeles: The weekly broadcast from the Acting PM  (in ${GrammarApi.aboutSpan(18 * HOUR)})`,
+      `    Tue 2027-01-05 18:00 America/Los_Angeles: Speaker of the Capital House — the vote closes — the Compact  (in ${GrammarApi.aboutSpan((closes - NOW_MS) / 1000)})`,
+      expect.stringMatching(new RegExp(`^ {4}.*: stitches out \\[${entry.id}\\]  \\(in ${realSpan(9 * HOUR)}\\)$`)),
+      '  You follow: the Compact, the Office of the Prime Minister, the weekly broadcast from the Acting PM.',
+    ]);
+    // Unfollowed, a default leaves the list and its entries go with it.
+    keeper.unfollowCalendar('/compact/legislature', ['/compact/legislature', OFFICE, '/platform/programs/weekly-broadcast']);
+    said = [];
+    const after = await calendar(null);
+    expect(after.some((l) => l.includes('Speaker'))).toBe(false);
+    expect(after.at(-1)).toBe('  You follow: the Office of the Prime Minister, the weekly broadcast from the Acting PM.');
   });
 });

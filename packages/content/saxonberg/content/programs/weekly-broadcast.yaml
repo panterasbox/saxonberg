@@ -1,0 +1,32 @@
+# ⭐ The weekly broadcast (front-page G4, the owner): the Office of the Prime
+# Minister's program — the Acting PM on air every Saturday at 10 a.m.
+# Pacific (America/Los_Angeles, so 10 a.m. across daylight saving). It is
+# the program the front page features (`stream.featuredProgram`, this
+# pack's settings) and one of the calendars everyone follows by default, so
+# Coming up's broadcast row is true on a fresh world.
+#
+# Its feeds are proven at runtime by the pen, as any program's are; the
+# three-way reconcile keeps them (and its runner) on every reinstall. The
+# Office holds the pen: `program` and `calendar … --as
+# /platform/programs/weekly-broadcast` change it.
+#
+# ⚠ A world that already holds a runtime program at this path fails this
+# pack at install (a row the pack did not stamp) — programs survive the
+# nightly reset, so the deploy checks the name is free (no shim).
+path: /platform/programs/weekly-broadcast
+title: The weekly broadcast from the Acting PM
+owner: /compact/executive/organization/prime-minister
+# The runtime's own caption for an institution's program: its last word.
+ownerName: prime-minister
+calendar:
+  - id: Wk8bRdcs
+    label: The weekly broadcast from the Acting PM
+    source: saxonberg
+    addedAtS: 0
+    clock: wall
+    on: "2026-12-26"
+    at: "10:00"
+    zone: America/Los_Angeles
+    every: week
+feeds: {}
+runner: null

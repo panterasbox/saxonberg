@@ -38,6 +38,7 @@ import type {
   ReleasePatch,
   ArchiveQuery,
   PublicArchiveQuery,
+  PublisherCalendar,
 } from '../../../api/press';
 import type { ReleaseFeedFrame, PublicReleaseRow, FrontEvent } from '@saxonberg/types';
 import { Agenda, type CalendarChange, type CalendarOccurrence } from '../../../lib/calendar/Agenda';
@@ -599,8 +600,9 @@ async function calendarHolderImpl(path: string): Promise<Stuff & Publisher> {
   return publisher;
 }
 
-async function calendarOfImpl(path: string): Promise<Agenda> {
-  return publisherCalendarImpl(await calendarHolderImpl(path));
+async function calendarOfImpl(path: string): Promise<PublisherCalendar> {
+  const publisher = await calendarHolderImpl(path);
+  return { name: publisher.getLabel(), agenda: await publisherCalendarImpl(publisher) };
 }
 
 /**
@@ -718,7 +720,7 @@ export class PressLogic extends ApiLogic {
 
   /** See {@link PressApi.calendarOf}. */
   @CallSecurity(PressApiCallers)
-  public calendarOf(publisherPath: string): Promise<Agenda> {
+  public calendarOf(publisherPath: string): Promise<PublisherCalendar> {
     return calendarOfImpl(publisherPath);
   }
 

@@ -89,6 +89,33 @@ export interface FloorDelegations {
   following: Array<{ house: string; names: string[] }>;
 }
 
+/**
+ * ⭐ One row of a body's calendar (front-page D8) — derived from its
+ * elections on every read, never stored: a vacant seat whose nominations
+ * are open is an undated row; a seat whose vote is open is a dated one
+ * (when the vote opened and when it closes, epoch ms). A held seat is no
+ * row. Seat names and instants only — never a candidate, a count or a
+ * member (B6).
+ */
+export interface BodyCalendarRow {
+  /** The house's key (`capital`). */
+  house: string;
+  /** The seat's full name — `Speaker of the Capital House`. */
+  label: string;
+  phase: 'nominations' | 'vote';
+  /** When the vote opened (nominations closed) — present on a `vote` row. */
+  openedAtMs?: number;
+  /** When the vote closes — present on a `vote` row. */
+  closesAtMs?: number;
+}
+
+/** A body's calendar: the body's path, its name as a calendar (`the Compact`) and its rows, in the houses' order. */
+export interface BodyCalendar {
+  path: string;
+  name: string;
+  rows: BodyCalendarRow[];
+}
+
 /** The legislature's reads, as the client and the Govern screen read them too (`@saxonberg/types`). */
 export type {
   HouseNames,
@@ -294,6 +321,20 @@ export class FloorApi {
   /** Every Speaker seat: held or vacant; for a vacant one, who stands, the closing count, or the vote. Public. */
   public static elections(inBody?: string): Promise<ElectionView[] | Refusal> {
     return logic().elections(inBody);
+  }
+
+  /**
+   * ⭐ A body's calendar (front-page D8): its elections' dates, derived on
+   * read — the verb's `--as`, a follower's `calendar` and the front page's
+   * *Coming up* read this one projection. Public, and answered for ANY
+   * reader (anyone may follow any body's calendar): it carries seat names,
+   * a phase and instants only. `floor-no-such-body` for a path that keeps no
+   * body. With no path, the default body's (the Compact's) — the floor's
+   * every-static rule.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static calendarOf(bodyPath?: string): Promise<BodyCalendar | Refusal> {
+    return logic().calendarOf(bodyPath);
   }
 
   /**

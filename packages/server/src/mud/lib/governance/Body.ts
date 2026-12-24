@@ -122,6 +122,12 @@ export interface BodyRule {
 export interface BodyData {
   /** Without the article: `legislature`, `Moderators' Guild`. */
   name: string;
+  /**
+   * What its calendar is called, article and all (`the Compact` — the owner's
+   * G3), when that is not *the <name>*; null for *the <name>*. Only the
+   * calendar reads it: every floor line keeps {@link Body.getName}.
+   */
+  calendarName: string | null;
   houses: readonly BodyHouse[];
   passes: number;
   rule: BodyRuleData;
@@ -159,6 +165,15 @@ export class Body {
   /** Its name, without the article (`legislature`). */
   public getName(): string {
     return this.data.name;
+  }
+
+  /**
+   * ⭐ What its calendar is called (front-page D8, G3): the authored
+   * `calendarName` (`the Compact`), else *the <name>* (`the Moderators'
+   * Guild`). The floor's own lines keep {@link getName}.
+   */
+  public getCalendarName(): string {
+    return this.data.calendarName ?? `the ${this.data.name}`;
   }
 
   /** Its houses, in the order every line prints them. */

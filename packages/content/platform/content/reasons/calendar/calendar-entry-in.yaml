@@ -1,10 +1,14 @@
 # One of your entries in the day ahead (one-clock W6): the calendar's own
 # entry line — its date, its label and the [id] `calendar delete` names —
 # and, while it is still ahead, how long until it in REAL time. An overdue
-# or past entry has no span. The transcript:
+# or past entry has no span. A followed calendar's entry (front-page D11)
+# has no id and names whose it is (`whose`) — unless its label already
+# names the holder. The transcript:
 # "    Saturday 09:00 · stitches out  (in about 9 hours)"
+# "    Tue 2027-01-12 18:00 America/Los_Angeles: Speaker of the Capital House — the vote closes — the Compact  (in about 5 days)"
 facts:
   line: text
+  whose: text?
   span: text?
-says: "    {{ line }}{% if span %}  (in {{ span }}){% endif %}"
+says: "    {{ line }}{% if whose %} — {{ whose }}{% endif %}{% if span %}  (in {{ span }}){% endif %}"
 topic: shell.result

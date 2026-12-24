@@ -1,7 +1,7 @@
 verbs: [calendar]
 category: social
 controller: /platform/idea/cmd/social/gathering/calendar/CalendarController
-description: "Read a calendar — your own, an organization's or a program's — and add to it or take from it"
+description: "Read a calendar — your own, an organization's, a program's or a body's — add to it or take from it, and follow the public ones"
 help: |
   `calendar` shows the dated entries on your calendar: the red-letter
   dates a clinician (or a competent self-treater) wrote when they treated
@@ -23,6 +23,19 @@ help: |
   /platform/programs/cafe-hour`. The front page's *Coming up* reads the
   calendars of the organizations it lists and of the program it
   features.
+
+  A body keeps a calendar too: `calendar --as /compact/legislature` lists
+  its Speakers' elections — when a vote opened and when it closes, or
+  that nominations are open. It is kept by the elections, so nobody adds
+  to it.
+
+  `calendar follow <path>` follows a public calendar — an organization's,
+  a program's or a body's, by the same path `--as` takes — and
+  `calendar unfollow <path>` stops. Everyone follows the Compact's, the
+  Office of the Prime Minister's and the featured broadcast's from the
+  start; unfollow one and it stays unfollowed. Bare `calendar` lists the
+  calendars you follow first, each entry marked by whose it is, and ends
+  with the ones you follow. Following is private, and free.
 
   `calendar add <date> [<time>] <what>` adds an entry on the real-world
   clock: the date as year-month-day (`2027-01-02`), a time of day on the
@@ -48,6 +61,10 @@ examples:
     note: The program airs every Saturday at 10 a.m. Eastern, from January 2nd
   - cmd: calendar --as /compact/executive/organization/prime-minister
     note: Read the Office of the Prime Minister's calendar
+  - cmd: calendar --as /compact/legislature
+    note: The Compact's elections, by seat
+  - cmd: calendar follow /guild/moderators
+    note: Follow the Moderators' Guild's calendar
 validators:
   - /lib/command/validators/requiresAnimate
 options:
@@ -55,7 +72,7 @@ options:
   as:
     type: string
     field: as
-    description: "Whose calendar, by path: an organization (/compact/executive/organization/prime-minister) or a program (/platform/programs/<name>)"
+    description: "Whose calendar, by path: an organization (/compact/executive/organization/prime-minister), a program (/platform/programs/<name>) or a body (/compact/legislature)"
 subcommands:
   add:
     controller: /platform/idea/cmd/social/gathering/calendar/CalendarAddController
@@ -92,5 +109,26 @@ subcommands:
     description: "Take an entry off a calendar by its id (`calendar delete 3f9a2c1b`)"
     args:
       - name: id
+        type: string
+        required: false
+  follow:
+    controller: /platform/idea/cmd/social/gathering/calendar/CalendarFollowController
+    description: "Follow a public calendar by its path (`calendar follow /guild/moderators`)"
+    help: |
+      The path is the one `--as` takes: an organization that publishes, a
+      program (`/platform/programs/<name>`) or a body
+      (`/compact/legislature`). Its coming entries join bare `calendar`,
+      marked by whose they are.
+    args:
+      # `required: false`: a required arg with no default fails closed and
+      # silent; a missing path is refused by its own row.
+      - name: path
+        type: string
+        required: false
+  unfollow:
+    controller: /platform/idea/cmd/social/gathering/calendar/CalendarUnfollowController
+    description: "Stop following a calendar, a default included (`calendar unfollow /compact/legislature`)"
+    args:
+      - name: path
         type: string
         required: false

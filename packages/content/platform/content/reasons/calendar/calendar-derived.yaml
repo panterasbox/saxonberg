@@ -1,0 +1,8 @@
+# `calendar add` / `calendar delete` with `--as <body>` (front-page D8): a
+# body's calendar is derived from its elections, so nobody writes it. The
+# holder's name comes capitalized. The transcript:
+# "The Compact's calendar is kept by its elections; nothing can be added to it."
+facts:
+  holder: text
+says: "{{ holder }}'s calendar is kept by its elections; nothing can be added to it."
+topic: act.deed

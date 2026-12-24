@@ -1,0 +1,7 @@
+# `calendar unfollow <path>` took — a default included, which then stays
+# unfollowed (front-page D9). The transcript:
+# "You no longer follow the Compact's calendar."
+facts:
+  holder: text
+says: "You no longer follow {{ holder }}'s calendar."
+topic: act.deed

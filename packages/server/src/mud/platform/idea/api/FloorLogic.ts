@@ -62,6 +62,8 @@ import type {
   BillPosition,
   BillVersionLine,
   BillView,
+  BodyCalendar,
+  BodyCalendarRow,
   ChamberCounts,
   ChamberCountView,
   ChamberView,
@@ -1180,6 +1182,38 @@ export class FloorLogic extends ApiLogic {
     if (house === null) return new Refusal('floor-no-such-house', this.noSuchHouse(body, word));
     await this.reconcile(body);
     return this.electionOf(body, house);
+  }
+
+  /** See {@link FloorApi.calendarOf}. */
+  @CallSecurity(FloorApiCallers)
+  public async calendarOf(bodyPath?: string): Promise<BodyCalendar | Refusal> {
+    const path = String(bodyPath ?? '').trim() || DEFAULT_BODY;
+    // A calendar is named by its path (the `--as` rule): a bare word is no body's.
+    if (!path.startsWith('/')) return new Refusal('floor-no-such-body', { word: path });
+    let body: Body;
+    try {
+      body = await this.body(path);
+    } catch (err) {
+      if (err instanceof Refusal) return err;
+      throw err;
+    }
+    // ⭐ No `readRefusal`: a body's calendar is public (requirements: anyone
+    // may follow any body's calendar) — what leaves is seat names and dates.
+    await this.reconcile(body);
+    const windows = this.windows(body);
+    const rows: BodyCalendarRow[] = [];
+    for (const house of body.getHouses()) {
+      if (await this.seatHeld(body, house)) continue;
+      const label = await this.seatNameOf(house);
+      const record = await this.openElection(body, house);
+      const phase: ElectionPhase | null = record !== null ? new ElectionLedger(record).phase(windows.certifyWindowS) : null;
+      if (phase !== null && phase.kind === 'voting') {
+        rows.push({ house: house.key, label, phase: 'vote', openedAtMs: phase.closedAtS * 1000, closesAtMs: phase.closesAtS * 1000 });
+      } else if (phase === null || phase.kind === 'nominations') {
+        rows.push({ house: house.key, label, phase: 'nominations' });
+      }
+    }
+    return { path: body.getPath(), name: body.getCalendarName(), rows };
   }
 
   /** See {@link FloorApi.stand}. */

@@ -7,9 +7,12 @@
  * Whose calendar it is comes from `--as`, by path:
  *   - none — your own (`CalendarMixin` on the body);
  *   - `/platform/programs/<name>` — a program's (`StreamApi`; the pen);
+ *   - a body's path — its elections' dates (`FloorApi.calendarOf`; derived,
+ *     so nobody writes it — front-page D8);
  *   - any other path — a publishing organization's (`PressApi`; a
  *     publishing position, the `press post --as` rule).
  * The path names the holder; the holder's own logic decides who may write.
+ * The same resolver names what `calendar follow` follows (front-page D9).
  */
 
 import { CommandController } from '../../../../../../lib/command/CommandController';
@@ -19,14 +22,20 @@ import { MixinApi } from '../../../../../../api/mixin';
 import { Mml } from '../../../../../../api/mml';
 import { PressApi } from '../../../../../../api/press';
 import { StreamApi } from '../../../../../../api/stream';
+import { AppApi } from '../../../../../../api/app';
+import { FloorApi, type BodyCalendar } from '../../../../../../api/floor';
+import { GrammarApi } from '../../../../../../api/grammar';
 import { WorldClockApi } from '../../../../../../api/worldclock';
 import { Refusal } from '../../../../../../lib/errors';
+import { AppSettingKeys } from '../../../../../../lib/config/AppSettings';
+import { PACIFIC_ZONE } from '../../../../../../lib/update/BuildVersion';
 import { Quantity } from '../../../../../../lib/quantity';
 import { DefaultCalendar } from '../../../../../../lib/time/DefaultCalendar';
 import { PROGRAMS_BRANCH } from '../../../../../../lib/livestream/Program';
 import type { Agenda, CalendarChange } from '../../../../../../lib/calendar/Agenda';
 import type { CalendarEntry, CalendarRepeat } from '../../../../../../lib/calendar/CalendarEntry';
 import type { CalendarKeeping } from '../../../../../../lib/calendar/Calendar';
+import type { FollowedCalendar, FollowedEntry } from '../../../../../../lib/calendar/FollowedCalendars';
 import type { Stuff } from '../../../../../../lib/stuff/Stuff';
 
 export interface CalendarModel extends CommandModel {
@@ -40,13 +49,16 @@ export interface CalendarModel extends CommandModel {
   every?: CalendarRepeat;
   /** `calendar delete`'s entry id. */
   id?: string;
+  /** `calendar follow` / `unfollow`'s holder, by path. */
+  path?: string;
 }
 
 /** Whose calendar a line names. */
 export type CalendarHolder =
   | { kind: 'own'; body: Stuff & CalendarKeeping }
   | { kind: 'program'; name: string; path: string }
-  | { kind: 'organization'; path: string };
+  | { kind: 'organization'; path: string }
+  | { kind: 'body'; path: string; calendar: BodyCalendar };
 
 const TOPIC = 'act.deed';
 
@@ -55,23 +67,106 @@ export abstract class CalendarControllerBase extends CommandController<CalendarM
    * The holder `--as` names, or your own calendar; throws `no-calendar`
    * when you name none and keep none.
    */
-  protected holderOf(model: CalendarModel, context: CommandContext): CalendarHolder {
-    const as = (model.as ?? '').trim().replace(/\/+$/, '');
-    if (as.length > 0) {
-      if (as.startsWith(`${PROGRAMS_BRANCH}/`)) {
-        return { kind: 'program', name: as.slice(PROGRAMS_BRANCH.length + 1), path: as };
-      }
-      return { kind: 'organization', path: as };
-    }
+  protected async holderOf(model: CalendarModel, context: CommandContext): Promise<CalendarHolder> {
+    const as = this.pathOf(model.as);
+    if (as.length > 0) return this.holderAt(as);
     const giver = context.commandGiver;
     if (!MixinApi.isCalendarKeeping(giver)) throw new Refusal('no-calendar', {});
     return { kind: 'own', body: giver };
   }
 
+  /** A typed path, without its trailing slashes. */
+  protected pathOf(typed: string | undefined): string {
+    return (typed ?? '').trim().replace(/\/+$/, '');
+  }
+
+  /**
+   * ⭐ The public calendar at `path`: a program's by its branch, a body's
+   * when the floor keeps one there, else an organization's (whose own read
+   * refuses a path that publishes nothing).
+   */
+  protected async holderAt(path: string): Promise<CalendarHolder> {
+    if (path.startsWith(`${PROGRAMS_BRANCH}/`)) {
+      return { kind: 'program', name: path.slice(PROGRAMS_BRANCH.length + 1), path };
+    }
+    const body = await FloorApi.calendarOf(path);
+    if (!(body instanceof Refusal)) return { kind: 'body', path, calendar: body };
+    return { kind: 'organization', path };
+  }
+
+  /**
+   * ⭐ The calendars everyone follows unless they unfollow one (front-page
+   * D9) — the ones *Coming up* reads: the default body's (the Compact's),
+   * the front page's publishers' (`press.frontPage`) and the featured
+   * broadcast's (`stream.featuredProgram`), in that order. Read at every
+   * read, so a newly stocked one is followed at once.
+   */
+  protected async defaultFollows(): Promise<string[]> {
+    const out: string[] = [];
+    const body = await FloorApi.calendarOf();
+    if (!(body instanceof Refusal)) out.push(body.path);
+    for (const entry of AppApi.setting(AppSettingKeys.pressFrontPage).split(',')) {
+      const path = this.pathOf(entry);
+      if (path.length > 0) out.push(path);
+    }
+    const featured = AppApi.setting(AppSettingKeys.streamFeaturedProgram).trim().toLowerCase();
+    if (featured.length > 0) out.push(`${PROGRAMS_BRANCH}/${featured}`);
+    return out;
+  }
+
+  /**
+   * ⭐ A followable calendar, read now (front-page D11): its holder's name
+   * and its coming dated entries — or null when nothing at `path` keeps a
+   * calendar anyone may follow. Nothing is copied: each read asks the
+   * holder. A body's open vote is one entry, *<seat> — the vote closes*.
+   */
+  protected async followable(path: string, nowMs: number): Promise<FollowedCalendar | null> {
+    const holder = await this.holderAt(path);
+    if (holder.kind === 'own') return null;
+    if (holder.kind === 'body') {
+      const entries: FollowedEntry[] = [];
+      for (const row of holder.calendar.rows) {
+        if (row.closesAtMs === undefined) continue;
+        entries.push({
+          label: `${row.label} — the vote closes`,
+          startMs: row.closesAtMs,
+          when: Mml.when(row.closesAtMs, 'entry'),
+        });
+      }
+      return { path, name: holder.calendar.name, entries };
+    }
+    let agenda: Agenda;
+    let name: string;
+    if (holder.kind === 'program') {
+      const listing = await StreamApi.programListing(holder.name);
+      const read = listing !== null ? await StreamApi.programCalendar(holder.name) : null;
+      if (listing === null || read === null) return null;
+      agenda = read;
+      // A title is said mid-sentence: *the weekly broadcast from the Acting PM*.
+      name = listing.title.replace(/^The /, 'the ');
+    } else {
+      try {
+        ({ agenda, name } = await PressApi.calendarOf(holder.path));
+      } catch (err) {
+        if (err instanceof Refusal) return null;
+        throw err;
+      }
+    }
+    const entries = agenda.upcoming(nowMs).map((o): FollowedEntry => {
+      const zone = agenda.find(o.id)?.getWallTime()?.zone || PACIFIC_ZONE;
+      return {
+        label: o.label,
+        startMs: o.startMs,
+        when: o.atMs !== undefined ? Mml.when(o.atMs, 'entry', Mml.whenWords(o.atMs, 'entry', zone)) : Mml.text(o.on),
+      };
+    });
+    return { path, name, entries };
+  }
+
   /** The holder's calendar as it stands; throws its refusal. */
-  protected async calendarOf(holder: CalendarHolder): Promise<Agenda> {
+  protected async calendarOf(holder: Exclude<CalendarHolder, { kind: 'body' }>): Promise<Agenda> {
     if (holder.kind === 'own') return holder.body.getCalendar();
-    if (holder.kind === 'organization') return PressApi.calendarOf(holder.path);
+    if (holder.kind === 'organization') return (await PressApi.calendarOf(holder.path)).agenda;
     const agenda = await StreamApi.programCalendar(holder.name);
     if (!agenda) throw new Refusal('no-such-program', { name: holder.name });
     return agenda;
@@ -85,6 +180,8 @@ export abstract class CalendarControllerBase extends CommandController<CalendarM
    */
   protected async amend(holder: CalendarHolder, change: CalendarChange): Promise<Agenda> {
     if (holder.kind === 'own') return holder.body.amendCalendar(change);
+    // ⭐ A body's calendar is its elections' (front-page D8): nobody writes it.
+    if (holder.kind === 'body') throw new Refusal('calendar-derived', { holder: GrammarApi.cap(holder.calendar.name) });
     if (holder.kind === 'organization') return PressApi.amendCalendar(holder.path, change);
     const answer = await StreamApi.amendProgram(holder.name, { calendar: change });
     if (!answer.ok) throw new Refusal(answer.reason, answer.facts);
@@ -93,7 +190,9 @@ export abstract class CalendarControllerBase extends CommandController<CalendarM
 
   /** Whose calendar, in words. */
   protected whose(holder: CalendarHolder): string {
-    return holder.kind === 'own' ? 'your calendar' : `${holder.path}'s calendar`;
+    if (holder.kind === 'own') return 'your calendar';
+    if (holder.kind === 'body') return `${holder.calendar.name}'s calendar`;
+    return `${holder.path}'s calendar`;
   }
 
   /**
@@ -113,8 +212,9 @@ export abstract class CalendarControllerBase extends CommandController<CalendarM
     return `${Mml.escape(entry.wallInWords())}: ${label}${gone} [${id}]`;
   }
 
+  /** The wall clock's now — the staged one in a test world (front-page D1). */
   protected nowMs(): number {
-    return Date.now();
+    return WorldClockApi.wallNowMs();
   }
 
   protected nowS(): number {

@@ -1,0 +1,8 @@
+# `calendar follow <path>` took (front-page D9): the holder's calendar by
+# its name — a body's (`the Compact`, `the Moderators' Guild`), an
+# organization's, a program's. The transcript:
+# "You follow the Moderators' Guild's calendar."
+facts:
+  holder: text
+says: "You follow {{ holder }}'s calendar."
+topic: act.deed

@@ -1,0 +1,7 @@
+# A body's calendar row for a vacant seat whose nominations are open
+# (front-page D8) — undated: it has a date only once its vote opens. The
+# transcript: "  Speaker of the Labor House — nominations open"
+facts:
+  seat: text
+says: "  {{ seat }} — nominations open"
+topic: shell.result

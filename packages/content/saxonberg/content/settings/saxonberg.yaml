@@ -1,0 +1,10 @@
+settings:
+  # ⭐ The program the front page features (stream arrival D14): a program's
+  # short name — this pack's weekly broadcast (front-page G4, D33), so the
+  # page's show band, Coming up's broadcast row and the default follow are
+  # true on a fresh world. The Prime Minister moves it:
+  # `config stream.featuredProgram <name>` (`""` features nothing).
+  # ⚠ Merge-missing: a world whose settings already hold the key keeps its
+  # value — the deploy sets it with `config`.
+  - key: stream.featuredProgram
+    value: "weekly-broadcast"

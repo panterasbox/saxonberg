@@ -1,0 +1,7 @@
+# `calendar follow <path>` for a calendar already followed — by default or
+# by an earlier follow (front-page D9). The transcript:
+# "You already follow the Moderators' Guild's calendar."
+facts:
+  holder: text
+says: "You already follow {{ holder }}'s calendar."
+topic: act.deed

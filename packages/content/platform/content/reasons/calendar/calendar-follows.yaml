@@ -1,0 +1,8 @@
+# Bare `calendar`'s closing line (front-page D9): the calendars you follow,
+# by name, defaults first. Said only when you follow any. The transcript:
+# "  You follow: the Compact, the Office of the Prime Minister, the weekly
+# broadcast from the Acting PM."
+facts:
+  names: text
+says: "  You follow: {{ names }}."
+topic: shell.result

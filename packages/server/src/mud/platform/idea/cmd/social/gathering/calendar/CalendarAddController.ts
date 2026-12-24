@@ -17,7 +17,7 @@ import { CalendarControllerBase, type CalendarModel } from './CalendarController
 export default class CalendarAddController extends CalendarControllerBase {
   async execute(model: CalendarModel, context: CommandContext): Promise<void> {
     try {
-      const holder = this.holderOf(model, context);
+      const holder = await this.holderOf(model, context);
       const agenda = await this.amend(holder, {
         kind: 'add',
         words: {

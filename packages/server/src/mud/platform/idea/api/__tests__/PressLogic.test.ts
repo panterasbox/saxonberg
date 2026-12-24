@@ -327,7 +327,7 @@ describe('a publisher\'s calendar (front-page-sources W8 C1a, C3)', () => {
     const entries = (doc?.data as { entries: Array<Record<string, unknown>> }).entries;
     expect(entries[0]).toMatchObject({ label: 'Town hall', clock: 'wall', on: '2026-12-08', at: '18:00', zone: 'UTC' });
     // ⭐ It restores: a fresh read is the document's, not a memory.
-    const back = await PressApi.calendarOf(PUBLISHER);
+    const { agenda: back } = await PressApi.calendarOf(PUBLISHER);
     expect(back.getEntries().map((e) => e.getLabel())).toEqual(['Town hall']);
   });
 
@@ -341,7 +341,7 @@ describe('a publisher\'s calendar (front-page-sources W8 C1a, C3)', () => {
     );
     expect((err as Refusal).reason).toBe('calendar-no-such-entry');
     await publishAs(author(), () => PressApi.amendCalendar(PUBLISHER, { kind: 'remove', id }));
-    expect((await PressApi.calendarOf(PUBLISHER)).getEntries()).toEqual([]);
+    expect((await PressApi.calendarOf(PUBLISHER)).agenda.getEntries()).toEqual([]);
   });
 
   it('⭐ the press rule: no publishing position, no write; nothing is stored', async () => {
@@ -379,7 +379,7 @@ describe('a publisher\'s calendar (front-page-sources W8 C1a, C3)', () => {
     const good = (doc.data as { entries: unknown[] }).entries[0];
     doc.data = { entries: [good, 'junk', { id: 7, label: 'x' }, { ...(good as object), every: 'fortnight' }] };
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const back = await PressApi.calendarOf(PUBLISHER);
+    const { agenda: back } = await PressApi.calendarOf(PUBLISHER);
     expect(back.getEntries().map((e) => e.getId())).toEqual([agenda.getEntries()[0]!.getId()]);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('skipped 3 malformed'));
   });

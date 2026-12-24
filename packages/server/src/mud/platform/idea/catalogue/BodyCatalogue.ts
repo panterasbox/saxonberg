@@ -33,7 +33,7 @@ const HOUSE_KEY = /^[a-z]+$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** The keys a declaration may hold. */
-const BODY_KEYS: ReadonlySet<string> = new Set(['name', 'houses', 'passes', 'rule', 'executive', 'attests', 'laws', 'crawl']);
+const BODY_KEYS: ReadonlySet<string> = new Set(['name', 'calendarName', 'houses', 'passes', 'rule', 'executive', 'attests', 'laws', 'crawl']);
 
 /** The keys a house may hold. */
 const HOUSE_KEYS: ReadonlySet<string> = new Set(['key', 'name', 'short', 'roll', 'counts', 'seat']);
@@ -78,8 +78,11 @@ export default class BodyCatalogue extends DocumentCatalogue<Body> {
     const laws = typeof data.laws === 'string' ? data.laws.trim().replace(/\/+$/, '') : '';
     if (!laws.startsWith('/') || laws === '') bad('laws must name the absolute path its laws live under');
     if (data.crawl !== undefined && typeof data.crawl !== 'boolean') bad('crawl is true or false');
+    const calendarName = data.calendarName === undefined ? null : typeof data.calendarName === 'string' ? data.calendarName.trim() : '';
+    if (calendarName === '') bad('calendarName, when given, is the words its calendar is called by (the Compact)');
     const body = new Body(path, {
       name,
+      calendarName,
       houses,
       passes: passes as number,
       rule: this.rule(data.rule, bad),

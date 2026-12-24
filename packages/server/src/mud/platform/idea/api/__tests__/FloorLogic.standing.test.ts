@@ -48,6 +48,7 @@ const stockHouse = (key: 'capital' | 'labor' | 'consumer', counts: string) => ({
 
 const COMPACT = new Body('/compact/legislature', {
   name: 'legislature',
+  calendarName: 'the Compact',
   houses: [stockHouse('capital', 'votes-act/4.4'), stockHouse('labor', 'votes-act/4.1'), stockHouse('consumer', 'votes-act/4.4')],
   passes: 2,
   rule: {},

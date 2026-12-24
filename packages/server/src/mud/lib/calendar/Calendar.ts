@@ -21,6 +21,15 @@
  * controller (medicine now; contract/employment/banking later); who may
  * write is the calendar slate's open question, deferred.
  *
+ * ⭐ **Follows** (front-page D9–D11): a body also follows public calendars —
+ * an organization's, a program's, a body's — by path. Only the DEVIATIONS
+ * are kept (`calendarFollowed`, `calendarUnfollowed`); the effective follows
+ * are the defaults the reader passes in, less what was unfollowed, plus what
+ * was followed — computed at the read, so a default applies at the first
+ * read and a newly stocked default is followed unless unfollowed before.
+ * Nothing a followed calendar holds is copied here. The two lists travel to
+ * a shade or a wire body by the fork slice (never merged back).
+ *
  * The ping is TIMELINESS, never VALIDITY: `calendar` lists overdue entries
  * regardless of whether the one-shot fired, so correctness never depends on
  * it. A world calendar (`lib/time`) is a different thing — that is the
@@ -64,6 +73,26 @@ export interface CalendarKeeping {
   dueCalendarEntries(nowS: number): CalendarEntryStored[];
   /** (Re)book the one-shot ping at the next unfired game entry. Idempotent. */
   rescheduleCalendarPing(): void;
+  /**
+   * ⭐ Follow the public calendar at `path` (front-page D9). `defaults` are
+   * the calendars everyone follows unless they unfollow one. Answers false
+   * when it is followed already, and changes nothing.
+   */
+  followCalendar(path: string, defaults: readonly string[]): boolean;
+  /** Stop following `path` — a default included. Answers false when it is not followed, and changes nothing. */
+  unfollowCalendar(path: string, defaults: readonly string[]): boolean;
+  /** The calendars followed: the defaults less the unfollowed, then the followed, in that order. */
+  calendarFollows(defaults: readonly string[]): string[];
+  /** The follows as a fork carries them (a shade, a wire body — read, never merged back). */
+  forkSlice_Calendar(): unknown;
+  /** Take a forked body's follows. */
+  mergeSlice_Calendar(slice: unknown): void;
+}
+
+/** The follows a fork carries. */
+interface CalendarFollowSlice {
+  followed: string[];
+  unfollowed: string[];
 }
 
 const TOPIC = 'session.notice';
@@ -76,10 +105,60 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
 
     static fieldMeta: FieldMeta = {
       calendarEntries: { persistent: true, runtimeState: true },
+      calendarFollowed: { persistent: true, runtimeState: true },
+      calendarUnfollowed: { persistent: true, runtimeState: true },
     };
 
     /** The dated entries. Persisted; rides the Avatar snapshot. */
     public calendarEntries: CalendarEntryStored[] = [];
+
+    /** Calendars followed beyond the defaults, by path. Persisted. */
+    public calendarFollowed: string[] = [];
+
+    /** Default calendars unfollowed, by path. Persisted. */
+    public calendarUnfollowed: string[] = [];
+
+    @Final
+    @Unshadowable
+    public followCalendar(path: string, defaults: readonly string[]): boolean {
+      if (this.calendarFollows(defaults).includes(path)) return false;
+      this.calendarUnfollowed = this.calendarUnfollowed.filter((p) => p !== path);
+      if (!defaults.includes(path)) this.calendarFollowed = [...this.calendarFollowed, path];
+      return true;
+    }
+
+    @Final
+    @Unshadowable
+    public unfollowCalendar(path: string, defaults: readonly string[]): boolean {
+      if (!this.calendarFollows(defaults).includes(path)) return false;
+      this.calendarFollowed = this.calendarFollowed.filter((p) => p !== path);
+      if (defaults.includes(path)) this.calendarUnfollowed = [...this.calendarUnfollowed, path];
+      return true;
+    }
+
+    public calendarFollows(defaults: readonly string[]): string[] {
+      const out: string[] = [];
+      for (const p of defaults) if (!this.calendarUnfollowed.includes(p) && !out.includes(p)) out.push(p);
+      for (const p of this.calendarFollowed) if (!out.includes(p)) out.push(p);
+      return out;
+    }
+
+    public forkSlice_Calendar(): unknown {
+      const slice: CalendarFollowSlice = {
+        followed: [...this.calendarFollowed],
+        unfollowed: [...this.calendarUnfollowed],
+      };
+      return slice;
+    }
+
+    public mergeSlice_Calendar(slice: unknown): void {
+      const s = slice as Partial<CalendarFollowSlice> | null;
+      if (s === null || typeof s !== 'object') throw new TypeError('mergeSlice_Calendar: not a follow slice');
+      const paths = (v: unknown): string[] =>
+        Array.isArray(v) ? v.filter((p): p is string => typeof p === 'string') : [];
+      this.calendarFollowed = paths(s.followed);
+      this.calendarUnfollowed = paths(s.unfollowed);
+    }
 
     /** The live one-shot ping handle — transient, re-armed in onCreate. */
     private calendarPingHandle: ClockHandle | null = null;

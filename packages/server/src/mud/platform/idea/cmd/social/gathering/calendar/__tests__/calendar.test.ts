@@ -1,6 +1,7 @@
 /**
  * The `calendar` controllers (front-page-sources W8 C3): your own calendar,
- * and `--as` an organization's or a program's. The controllers are IO —
+ * and `--as` an organization's, a program's or a body's (front-page D8);
+ * `follow` and `unfollow` (front-page D9). The controllers are IO —
  * the holder's seam is stubbed where it is another Api (`PressApi`,
  * `StreamApi`) and real where it is the body's own (`CalendarMixin`).
  * Output is captured by spying `Mml.fromMarkup`; refusals by `context.refuse`.
@@ -13,6 +14,10 @@ import CalendarAddController from '../CalendarAddController';
 import CalendarDeleteController from '../CalendarDeleteController';
 import type { CalendarModel, CalendarControllerBase } from '../CalendarControllerBase';
 import { PressApi } from '../../../../../../../api/press';
+import { FloorApi } from '../../../../../../../api/floor';
+import { AppApi } from '../../../../../../../api/app';
+import CalendarFollowController from '../CalendarFollowController';
+import CalendarUnfollowController from '../CalendarUnfollowController';
 import { StreamApi } from '../../../../../../../api/stream';
 import { MessageApi } from '../../../../../../../api/message';
 import { Mml } from '../../../../../../../api/mml';
@@ -30,6 +35,8 @@ class Keeper extends CalendarMixin(Good) {}
 
 const ORG = '/compact/executive/organization/prime-minister';
 const PROGRAM = '/platform/programs/cafe-hour';
+const COMPACT = '/compact/legislature';
+const GUILD = '/guild/moderators';
 
 describe('the calendar controllers', () => {
   let output: string[];
@@ -53,6 +60,9 @@ describe('the calendar controllers', () => {
       return b as never;
     });
     refuse = vi.fn();
+    // No body anywhere unless a case stands one up; nothing on the page.
+    vi.spyOn(FloorApi, 'calendarOf').mockResolvedValue(new Refusal('floor-no-such-body', { word: 'x' }));
+    vi.spyOn(AppApi, 'setting').mockReturnValue('');
     keeper = makeStuff(() => new Keeper());
     ctx = { commandGiver: keeper, note: vi.fn(), refuse } as unknown as CommandContext;
   });
@@ -67,7 +77,11 @@ describe('the calendar controllers', () => {
         ? makeStuff(() => new CalendarAddController())
         : model.subcommand === 'delete'
           ? makeStuff(() => new CalendarDeleteController())
-          : makeStuff(() => new CalendarController());
+          : model.subcommand === 'follow'
+            ? makeStuff(() => new CalendarFollowController())
+            : model.subcommand === 'unfollow'
+              ? makeStuff(() => new CalendarUnfollowController())
+              : makeStuff(() => new CalendarController());
     const context = { ...ctx, commandGiver: giver } as unknown as CommandContext;
     return TestHarnessApi.actAs(giver as never, () => ctrl.execute(model as never, context)) as Promise<void>;
   }
@@ -131,7 +145,7 @@ describe('the calendar controllers', () => {
     amend.mockRejectedValueOnce(new Refusal('calendar-not-yours', { holder: ORG }));
     await run({ subcommand: 'add', as: ORG, date: '2027-01-05', words: 'Cabinet' });
     expect(refusedWith()).toBe('calendar-not-yours');
-    vi.spyOn(PressApi, 'calendarOf').mockResolvedValue(after);
+    vi.spyOn(PressApi, 'calendarOf').mockResolvedValue({ name: 'the Office of the Prime Minister', agenda: after });
     await run({ as: ORG });
     expect(output.at(-1)).toContain(`${ORG}'s calendar:`);
     expect(keeper.getCalendarEntries()).toHaveLength(0);
@@ -160,5 +174,112 @@ describe('the calendar controllers', () => {
     vi.spyOn(StreamApi, 'programCalendar').mockResolvedValue(null);
     await run({ as: PROGRAM });
     expect(refusedWith()).toBe('no-such-program');
+  });
+
+  /** The Compact's calendar: Capital's vote open (from `openedMs` to `closesMs`), Labor's nominations. */
+  function compact(openedMs: number, closesMs: number) {
+    return vi.spyOn(FloorApi, 'calendarOf').mockImplementation(async (path?: string) =>
+      path === undefined || path === COMPACT
+        ? {
+            path: COMPACT,
+            name: 'the Compact',
+            rows: [
+              { house: 'capital', label: 'Speaker of the Capital House', phase: 'vote' as const, openedAtMs: openedMs, closesAtMs: closesMs },
+              { house: 'labor', label: 'Speaker of the Labor House', phase: 'nominations' as const },
+            ],
+          }
+        : new Refusal('floor-no-such-body', { word: path }),
+    );
+  }
+
+  it("⭐ --as a body: its elections' dates, the zone named once; add and delete refused as derived", async () => {
+    // Mon 2027-01-04 18:00 and Tue 2027-01-12 18:00, Pacific.
+    compact(Date.UTC(2027, 0, 5, 2, 0), Date.UTC(2027, 0, 13, 2, 0));
+    vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code, facts) => ({
+      line: Mml.text(`${code} ${JSON.stringify(facts)}`),
+      topic: 'shell.result',
+    }));
+    const said: string[] = [];
+    vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
+      const b: Record<string, unknown> = {};
+      b.topic = () => b;
+      b.meta = () => b;
+      b.toSelf = (m: unknown) => (said.push(Mml.flatten(String(m))), b);
+      b.send = () => {};
+      return b as never;
+    });
+    await run({ as: COMPACT });
+    expect(refuse).not.toHaveBeenCalled();
+    const text = said.join('\n');
+    expect(text).toContain('calendar-holder-head {"holder":"The Compact"}');
+    expect(text).toContain(
+      'calendar-body-vote {"seat":"Speaker of the Capital House","opened":"Mon 2027-01-04 18:00","closes":"Tue 2027-01-12 18:00","zone":"America/Los_Angeles"}',
+    );
+    expect(text).toContain('calendar-body-nominations {"seat":"Speaker of the Labor House"}');
+    await run({ subcommand: 'add', as: COMPACT, date: '2027-02-01', words: 'Founding day' });
+    expect(refusedWith()).toBe('calendar-derived');
+    expect((refuse.mock.calls.at(-1)?.[0] as Refusal).facts).toEqual({ holder: 'The Compact' });
+    await run({ subcommand: 'delete', as: COMPACT, id: 'x' });
+    expect(refusedWith()).toBe('calendar-derived');
+  });
+
+  it('⭐ follow and unfollow: a body by its calendar name, a default already followed, unfollowed for good', async () => {
+    vi.spyOn(FloorApi, 'calendarOf').mockImplementation(async (path?: string) =>
+      path === undefined || path === COMPACT
+        ? { path: COMPACT, name: 'the Compact', rows: [] }
+        : path === GUILD
+          ? { path: GUILD, name: "the Moderators' Guild", rows: [] }
+          : new Refusal('floor-no-such-body', { word: path }),
+    );
+    const worded: Array<[string, unknown]> = [];
+    vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code, facts) => {
+      worded.push([code, facts]);
+      return { line: Mml.text(code), topic: 'act.deed' };
+    });
+    await run({ subcommand: 'follow', path: GUILD });
+    await run({ subcommand: 'follow', path: `${GUILD}/` });
+    await run({ subcommand: 'follow', path: COMPACT });
+    await run({ subcommand: 'unfollow', path: COMPACT });
+    await run({ subcommand: 'unfollow', path: COMPACT });
+    expect(worded).toEqual([
+      ['calendar-followed', { holder: "the Moderators' Guild" }],
+      ['calendar-already-followed', { holder: "the Moderators' Guild" }],
+      ['calendar-already-followed', { holder: 'the Compact' }],
+      ['calendar-unfollowed', { holder: 'the Compact' }],
+      ['calendar-not-following', { holder: 'the Compact' }],
+    ]);
+    expect(keeper.calendarFollows([COMPACT])).toEqual([GUILD]);
+  });
+
+  it('follow: a path that keeps no public calendar — or none at all — is refused by its row', async () => {
+    vi.spyOn(PressApi, 'calendarOf').mockRejectedValue(new Refusal('calendar-no-holder', { holder: '/test/no-calendar' }));
+    await run({ subcommand: 'follow', path: '/test/no-calendar' });
+    expect(refusedWith()).toBe('calendar-not-followable');
+    await run({ subcommand: 'follow' });
+    expect(refusedWith()).toBe('calendar-not-followable');
+    await run({ subcommand: 'unfollow', path: '/test/no-calendar' });
+    expect(refusedWith()).toBe('calendar-not-followable');
+    vi.spyOn(StreamApi, 'programListing').mockResolvedValue(null);
+    await run({ subcommand: 'follow', path: PROGRAM });
+    expect(refusedWith()).toBe('calendar-not-followable');
+    await run({ subcommand: 'follow', path: GUILD }, makeStuff(() => new Good()));
+    expect(refusedWith()).toBe('no-calendar');
+  });
+
+  it("follow an organization by its label, a program by its title said mid-sentence", async () => {
+    vi.spyOn(PressApi, 'calendarOf').mockResolvedValue({ name: 'the Office of the Prime Minister', agenda: new Agenda([]) });
+    vi.spyOn(StreamApi, 'programListing').mockResolvedValue({ name: 'cafe-hour', title: 'The Cafe Hour', live: false, feeds: {} });
+    vi.spyOn(StreamApi, 'programCalendar').mockResolvedValue(new Agenda([]));
+    const worded: Array<[string, unknown]> = [];
+    vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code, facts) => {
+      worded.push([code, facts]);
+      return { line: Mml.text(code), topic: 'act.deed' };
+    });
+    await run({ subcommand: 'follow', path: ORG });
+    await run({ subcommand: 'follow', path: PROGRAM });
+    expect(worded).toEqual([
+      ['calendar-followed', { holder: 'the Office of the Prime Minister' }],
+      ['calendar-followed', { holder: 'the Cafe Hour' }],
+    ]);
   });
 });

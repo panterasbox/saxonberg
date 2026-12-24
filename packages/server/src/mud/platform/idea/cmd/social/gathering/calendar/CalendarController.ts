@@ -7,8 +7,11 @@
  * sunrise or sunset where you stand, the hours of the business you stand
  * in, then your entries — every span in REAL time, the one place the game
  * speaks it. Game entries are a clinician's dated reminders, wall entries
- * the ones you added; overdue first. With `--as`, an organization's or a
- * program's calendar, as it always was.
+ * the ones you added; overdue first. ⭐ The calendars you follow lead your
+ * entries (front-page D11) — each one's coming entries, read from its
+ * holder now and marked by whose — and one closing line names them. With
+ * `--as`, an organization's or a program's calendar, as it always was, or a
+ * body's: its elections' dates (front-page D8).
  *
  * IO only: the sky (`CelestialApi`), the house (`openingChangeAfter`) and
  * the entry (`realSecondsUntil`) decide; this picks the rows and words
@@ -26,15 +29,19 @@ import { Quantity } from '../../../../../../lib/quantity';
 import { DefaultCalendar } from '../../../../../../lib/time/DefaultCalendar';
 import type { ReasonLine } from '../../../../../../lib/command/CommandController';
 import type { CalendarKeeping } from '../../../../../../lib/calendar/Calendar';
+import type { BodyCalendar } from '../../../../../../api/floor';
+import { PACIFIC_ZONE } from '../../../../../../lib/update/BuildVersion';
 import type { Container } from '../../../../../../lib/spatial/Container';
 import type { Stuff } from '../../../../../../lib/stuff/Stuff';
 import { CalendarControllerBase, type CalendarModel } from './CalendarControllerBase';
+import { FollowedCalendars, type FollowedCalendar } from '../../../../../../lib/calendar/FollowedCalendars';
 
 export default class CalendarController extends CalendarControllerBase {
   async execute(model: CalendarModel, context: CommandContext): Promise<void> {
     try {
-      const holder = this.holderOf(model, context);
+      const holder = await this.holderOf(model, context);
       if (holder.kind === 'own') return await this.dayAhead(holder.body, context);
+      if (holder.kind === 'body') return await this.bodyCalendar(holder.calendar, context);
       const agenda = await this.calendarOf(holder);
       const nowMs = this.nowMs();
       const nowS = this.nowS();
@@ -71,10 +78,22 @@ export default class CalendarController extends CalendarControllerBase {
       if (place) lines.push(place);
     }
     const entries = body.getCalendar().inReadingOrder(nowMs, nowS);
-    if (entries.length === 0) {
+    const followed = new FollowedCalendars(await this.followedCalendars(body, nowMs));
+    const coming = followed.coming(nowMs);
+    if (entries.length === 0 && coming.length === 0) {
       lines.push({ reason: 'calendar-empty', facts: {} });
     } else {
       lines.push({ reason: 'calendar-entries', facts: {} });
+      for (const line of coming) {
+        lines.push({
+          reason: 'calendar-entry-in',
+          facts: {
+            line: Mml.compose`${line.when}: ${line.label}`,
+            ...(line.whose !== null ? { whose: line.whose } : {}),
+            span: GrammarApi.aboutSpan(line.inS),
+          },
+        });
+      }
       for (const entry of entries) {
         const real = entry.realSecondsUntil(nowMs, nowS);
         lines.push({
@@ -86,7 +105,51 @@ export default class CalendarController extends CalendarControllerBase {
         });
       }
     }
+    if (!followed.isEmpty()) lines.push({ reason: 'calendar-follows', facts: { names: followed.names().join(', ') } });
     return this.sayRows(context, lines);
+  }
+
+  /**
+   * ⭐ The calendars this body follows (front-page D9), each read from its
+   * holder now — a follow whose holder keeps no calendar any more is
+   * skipped, never named.
+   */
+  private async followedCalendars(body: Stuff & CalendarKeeping, nowMs: number): Promise<FollowedCalendar[]> {
+    const out: FollowedCalendar[] = [];
+    for (const path of body.calendarFollows(await this.defaultFollows())) {
+      const calendar = await this.followable(path, nowMs);
+      if (calendar !== null) out.push(calendar);
+    }
+    return out;
+  }
+
+  /**
+   * ⭐ A body's calendar (front-page D8): its seats' elections — a dated
+   * row while a vote is open, an undated one while nominations are — told
+   * in the fallback zone, the zone named once.
+   */
+  private async bodyCalendar(calendar: BodyCalendar, context: CommandContext): Promise<void> {
+    if (calendar.rows.length === 0) return this.tell(context, `Nothing on ${Mml.escape(calendar.name)}'s calendar.`);
+    const lines: ReasonLine[] = [{ reason: 'calendar-holder-head', facts: { holder: GrammarApi.cap(calendar.name) } }];
+    for (const row of calendar.rows) {
+      if (row.phase === 'vote' && row.openedAtMs !== undefined && row.closesAtMs !== undefined) {
+        lines.push({
+          reason: 'calendar-body-vote',
+          facts: { seat: row.label, opened: this.dayAndTime(row.openedAtMs), closes: this.dayAndTime(row.closesAtMs), zone: PACIFIC_ZONE },
+        });
+      } else {
+        lines.push({ reason: 'calendar-body-nominations', facts: { seat: row.label } });
+      }
+    }
+    return this.sayRows(context, lines);
+  }
+
+  /** *Tue 2027-01-12 18:00* — the entry form without its zone, which the row names once. */
+  private dayAndTime(atMs: number): string {
+    const words = Mml.whenWords(atMs, 'entry', PACIFIC_ZONE);
+    const zone = ` ${PACIFIC_ZONE}`;
+    if (!words.endsWith(zone)) throw new Error(`CalendarController: the entry form no longer ends in its zone (${words})`);
+    return words.slice(0, -zone.length);
   }
 
   /**
