@@ -1500,14 +1500,18 @@ async function frontOrdersImpl(boardPath: string, limit: number): Promise<FrontP
 async function orderWords(house: Stuff & BusinessShape, category: string, unit: string, count: number): Promise<string | null> {
   const line = house.getParLines().find((l) => l.category === category && l.unit === unit);
   if (!line || line.exemplar === "") return null;
-  const { holds, packs } = await exemplarHolds(line);
+  const { holds, packs, stacked } = await exemplarHolds(line);
   const pieces = line.piecesFor(count, holds);
   const name = await TemplateApi.presentationOf(line.exemplar);
   if (pieces <= 0 || name === null) return null;
   const [noun = "", ...measured] = name.bare().split(" of ");
   if (noun.trim() === "") return null;
   const piece = noun.trim();
-  const many = pieces === 1 ? `${GrammarApi.articleFor(piece)} ${piece}` : `${GrammarApi.inWords(pieces)} ${GrammarApi.pluralWord(piece)}`;
+  // ⭐ A stack is said as the game says one, in its units (*two hundred
+  // sheets of toilet paper*): the order is whole stacks, worded as the
+  // units they hold — a stack row has no name of its own (the ream's rule).
+  const units = stacked ? pieces * holds : pieces;
+  const many = units === 1 ? `${GrammarApi.articleFor(piece)} ${piece}` : `${GrammarApi.inWords(units)} ${GrammarApi.pluralWord(piece)}`;
   const words = category.replace(/-/g, " ");
   const countable = line.unit === "count" && (packs || measured.length === 0);
   const what = countable ? words.replace(/(\S+)$/, (last) => GrammarApi.pluralWord(last)) : words;
@@ -1520,22 +1524,28 @@ async function orderWords(house: Stuff & BusinessShape, category: string, unit: 
  * packing them (`packs`: a bag's authored props) — nothing is stood up for a page
  * read: litres are its authored interior, kilos those litres at its interior
  * material's density, a count the things it is authored to hold (a bag of
- * ten limes is ten) or itself. The keeper reads the same figure off the
+ * ten limes is ten), the stack it is authored as (`quantity:` — a roll of
+ * 200 sheets is 200, `stacked`), or itself. The keeper reads the same figure off the
  * piece on the counter (`CategoryMeasure`); this is the kind as authored.
  */
-async function exemplarHolds(line: ParLine): Promise<{ holds: number; packs: boolean }> {
+async function exemplarHolds(line: ParLine): Promise<{ holds: number; packs: boolean; stacked: boolean }> {
   const row = await Template.findByPath(line.exemplar);
   const data = (row?.data ?? {}) as Record<string, unknown>;
   if (line.unit === "count") {
     const props = Array.isArray(data.props) ? (data.props as Array<Record<string, unknown>>) : [];
     const held = props.reduce((n, p) => n + (typeof p.count === "number" && p.count > 0 ? p.count : 1), 0);
-    return held > 0 ? { holds: held, packs: true } : { holds: 1, packs: false };
+    if (held > 0) return { holds: held, packs: true, stacked: false };
+    // ⭐ A stack row (`quantity:` — a 200-sheet roll of toilet paper) is one
+    // piece of that many: the keeper's counter counts a stack's whole
+    // quantity (`CategoryMeasure`), so the page orders whole stacks too.
+    const quantity = typeof data.quantity === "number" && data.quantity > 1 ? data.quantity : 1;
+    return { holds: quantity, packs: false, stacked: quantity > 1 };
   }
   const litres = typeof data.interiorAmount === "number" ? data.interiorAmount : 0;
-  if (line.unit === "L") return { holds: litres, packs: false };
+  if (line.unit === "L") return { holds: litres, packs: false, stacked: false };
   const material = typeof data.interiorMaterial === "string" ? await Template.findByPath(data.interiorMaterial) : null;
   const density = Number((material?.data as Record<string, unknown> | undefined)?.density ?? 0);
-  return { holds: density > 0 ? Math.round(((litres / 1000) * density) * 1000) / 1000 : 0, packs: false };
+  return { holds: density > 0 ? Math.round(((litres / 1000) * density) * 1000) / 1000 : 0, packs: false, stacked: false };
 }
 
 /**

@@ -29,6 +29,7 @@ const BOTTLE = '/test/thing/gin-bottle';
 const BAG = '/test/thing/limes';
 const ICE = '/test/thing/ice';
 const ICE_MATERIAL = '/test/idea/material/ice';
+const PAPER = '/test/thing/toilet-paper';
 
 /** The rows the read follows: the board, the exemplars, a material. */
 const ROWS: Record<string, Record<string, unknown>> = {
@@ -38,6 +39,8 @@ const ROWS: Record<string, Record<string, unknown>> = {
   [BAG]: { shortDescription: 'bag of limes', props: [{ template: '/test/thing/lime', count: 10 }] },
   [ICE]: { shortDescription: 'bag of ice', interiorAmount: 5.45, interiorMaterial: ICE_MATERIAL },
   [ICE_MATERIAL]: { density: 917 },
+  // A roll: the sheet row as a 200-sheet stack (the commons toilet paper).
+  [PAPER]: { shortDescription: 'sheet of toilet paper', quantity: 200 },
 };
 
 let rows: Record<string, Record<string, unknown>>;
@@ -65,6 +68,7 @@ function house(): BusinessEntity {
     { category: 'lime', unit: 'count', level: 48, exemplar: BAG },
     { category: 'ice', unit: 'kg', level: 10, exemplar: ICE },
     { category: 'soda-water', unit: 'L', level: 6 },
+    { category: 'toilet-paper', unit: 'count', level: 600, exemplar: PAPER },
   ] as never;
   bar.positions = [
     { key: 'bartender', label: '', wageRate: 0 },
@@ -142,6 +146,15 @@ describe('ContractApi.frontOrders — Play (front-page D18)', () => {
       { words: 'Soap, two bars', pay: 7 },
       { words: 'Gin, two bottles', pay: 6 },
     ]);
+  });
+
+  it('⭐ a stack row is one piece of its quantity: whole rolls, said in sheets (W6b)', async () => {
+    // 450 sheets short is three 200-sheet rolls, as the keeper's counter
+    // counts a stack — never "four hundred fifty sheets", never "a sheet".
+    live = [gig('g1', 'toilet-paper', 'count', 450, 2)];
+    expect((await ContractApi.frontOrders(BOARD, 3))?.orders).toEqual([{ words: 'Toilet paper, six hundred sheets', pay: 2 }]);
+    live = [gig('g1', 'toilet-paper', 'count', 200, 2)];
+    expect((await ContractApi.frontOrders(BOARD, 3))?.orders).toEqual([{ words: 'Toilet paper, two hundred sheets', pay: 2 }]);
   });
 
   it('kilos are the exemplar\'s interior at its material\'s density (a five-kilo bag of ice)', async () => {
