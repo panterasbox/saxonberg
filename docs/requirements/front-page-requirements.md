@@ -4,7 +4,7 @@
 **Leads from:** client — the accepted design leads; the books, the reads behind the page and the floor's move to wall time
 are the server half (their first consumer is this page).
 **Scope estimate:** about 8 waves · about 32 blocking-drive steps · packs: platform, panterasbox-lounge (the bar's
-restocking at boot), saxonberg (the roles' words and pay), compact-law only if a window's law text names game days ·
+opening stock), saxonberg (the roles' words and pay), compact-law only if a window's law text names game days ·
 ⚠ **a shared mechanism changes**: the floor's deadlines move from game seconds to wall time, so every bill and election
 drive is in the census; and the sign-in route gains a popup form.
 
