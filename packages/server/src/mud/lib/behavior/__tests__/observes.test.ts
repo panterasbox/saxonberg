@@ -44,7 +44,7 @@ class Hand extends EmployedMixin(ContainerMixin(ContainableMixin(Idea))) {
 }
 
 const CULTURE = '/culture/ninefold-hold/cultures/ninefold-hold';
-const LAMP = '/world/lounge/thing/tallow-lamp';
+const LAMP = '/world/testbed/thing/tallow-lamp';
 const BACK_BAR = '/trade/hospitality/thing/back-bar';
 
 const CONFIG = {

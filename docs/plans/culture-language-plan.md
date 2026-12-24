@@ -936,6 +936,20 @@ chosen; `chronicle`; the bar's `look`; `talk to tolla`; `read board`; `calendar`
   `calendar` from a fresh session or charges the phone (a 209-day jump drains it); the world saw the *Next holiday*
   line, never yet the *Today is* line.
 
+#### W7 — done (2026-12-23) `a247a77c89`
+
+- The office and organization rows; the soul group's holder is the Minister's office; `/culture` held by the Ministry
+  organization (stood up by the installer, no `boot:`); S.12 built, 2.7's note names the soul committee the Ministry's
+  deputy. Four `help-concept` documents in the cultures pack; `help`'s topic is greedy and the concept lookup maps
+  spaces to hyphens (`help hold tongue`). The office golden is `OfficeRegistry.test.ts`. Live: `office` lists
+  *Minister of Culture [executive/established] — vacant · duties with the Prime Minister*; the PM writes `/culture`.
+- ⚠ Put to the owner: the PM does NOT write `/expression` directly (before or after — a group-held path admits only
+  members; the holder's pen adds members), so drive step 15's "the PM can still `soul make`" needs the PM to join the
+  committee first; the `soul` view's help names the PM as appointer; the four help bodies are joined requirement
+  sentences.
+- Fix after W7: W6's two kernel tests named `/world/lounge` and `/world/terminus` (`lint:test-content`); re-pointed
+  to `/world/testbed`.
+
 ## Drive record
 
 *(appended at build time)*

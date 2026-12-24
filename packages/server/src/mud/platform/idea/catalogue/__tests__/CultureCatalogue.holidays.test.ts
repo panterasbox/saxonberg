@@ -16,7 +16,7 @@ const at = (text: string): number => cal.parseDate(text).rawValue();
 
 const HOLD = '/culture/ninefold-hold/cultures/ninefold-hold';
 const HOME = '/home/iris/cultures/iris-folk';
-const TOWN = '/world/terminus/gullwater/cultures/gullwater';
+const TOWN = '/world/testbed/gullwater/cultures/gullwater';
 
 const ROWS: Record<string, Record<string, unknown>> = {
   [HOLD]: { name: 'Ninefold Hold', holidays: [{ name: 'First Cut', month: 'Ingot', day: 1 }] },
