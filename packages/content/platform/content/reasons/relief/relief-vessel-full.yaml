@@ -1,0 +1,6 @@
+# `relieve in <vessel>` into a pot already full (sanitation D6).
+facts:
+  vessel: text
+  article: text?
+says: "The {{ vessel }} is full."
+topic: act.deed

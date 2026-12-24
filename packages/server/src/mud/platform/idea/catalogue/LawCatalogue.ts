@@ -33,6 +33,7 @@ import {
   LAW_LOCALS,
   Law,
   LawParameter,
+  NormClause,
   ScheduleEntry,
   TROPE_PAYS,
   type ClauseWeight,
@@ -43,6 +44,7 @@ import {
   type ProvisionRef,
   type TropePays,
 } from '../../../lib/governance/Law';
+import { SOIL_BANDS, type SoilBand } from '../../../lib/cleanliness/Soilable';
 
 /** The Compact's laws root — the legislature body's `laws:`. */
 const COMPACT_LAWS = '/compact/law';
@@ -66,6 +68,17 @@ const QUANTITY = /^(-?\d+(?:\.\d+)?(?:e[-+]?\d+)?)(?:\s+\S.*|[^\w\s.].*)$/u;
 /** The chambers an award may pay in. */
 const AWARD_CHAMBERS: ReadonlySet<string> = new Set(['play', 'make']);
 
+/** The keys a provision's `norm:` block may hold (sanitation D143). */
+const NORM_KEYS: ReadonlySet<string> = new Set(['upkeep', 'staffWash', 'at']);
+
+/** What a place's house rules expect, on each dimension (sanitation D144). */
+export interface NormAnswer {
+  /** The worst band a user may leave it in, or null where no house rule says. */
+  upkeep: SoilBand | null;
+  /** Whether staff wash there — false where no house rule says. */
+  staffWash: boolean;
+}
+
 /** What the index holds — the Compact's law, read once. */
 interface LawIndex {
   parameters: Map<string, LawParameter>;
@@ -84,6 +97,13 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
 
   /** The Compact's index, built on first use; null once forgotten. */
   private built: Promise<LawIndex> | null = null;
+
+  /**
+   * Each parcel extent's house-rule norms, read on first ask (sanitation
+   * D144) — `<extent>/law/`'s proprietary instruments; dropped by
+   * {@link forget}.
+   */
+  private houseNorms = new Map<string, Promise<NormClause[]>>();
 
   /** The Compact's laws root (P29) — the only root this catalogue indexes. */
   public getCompactRoot(): string {
@@ -141,16 +161,140 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
     return (await this.index()).laws;
   }
 
-  /** Forget what was read — and the index with it (the go-live of a law's write). */
+  /**
+   * ⭐⭐ **What the house rules over a place expect** (sanitation D144) —
+   * the one norm read. `paths` name one place (its premises path first,
+   * then its template path): from the parcel covering the first, and each
+   * `parentParcel` above it, the norms its holder's house rules state at
+   * `<extent>/law/`. A clause applies when its `at` covers any of `paths`;
+   * on each dimension the longest `at` wins and the nearer parcel stands
+   * before the farther. Two clauses tied on one dimension are said once in
+   * `errors`, and the first in path order stands. Nothing anywhere: no
+   * upkeep expected, no staff wash — the restroom default is the
+   * commons', never the law's.
+   *
+   * P29 holds: a norm sets no setting, pays nothing and schedules nothing.
+   */
+  public async normAt(paths: readonly string[]): Promise<NormAnswer> {
+    const answer: NormAnswer = { upkeep: null, staffWash: false };
+    const first = paths[0];
+    if (first === undefined) return answer;
+    const { ParcelApi } = await import('../../../api/parcel');
+    const covers = (at: string): boolean => paths.some((p) => p === at || p.startsWith(`${at}/`));
+    let upkeep: NormClause | null = null;
+    let staffWash: NormClause | null = null;
+    let record = ParcelApi.coveringParcelOfSync(first);
+    const seen = new Set<string>();
+    while (record !== null && !seen.has(record.getExtent())) {
+      const extent = record.getExtent();
+      seen.add(extent);
+      // This parcel's clauses decide a dimension a nearer one left open.
+      let nearUpkeep: NormClause | null = null;
+      let nearWash: NormClause | null = null;
+      for (const clause of await this.normsOf(extent)) {
+        if (!covers(clause.getAt())) continue;
+        if (upkeep === null && clause.getUpkeep() !== null) nearUpkeep = this.nearer(nearUpkeep, clause);
+        if (staffWash === null && clause.getStaffWash() !== null) nearWash = this.nearer(nearWash, clause);
+      }
+      upkeep ??= nearUpkeep;
+      staffWash ??= nearWash;
+      if (upkeep !== null && staffWash !== null) break;
+      const parent = record.getParentParcel();
+      record = parent === null ? null : ParcelApi.coveringParcelOfSync(parent);
+    }
+    answer.upkeep = upkeep?.getUpkeep() ?? null;
+    answer.staffWash = staffWash?.getStaffWash() ?? false;
+    return answer;
+  }
+
+  /** The clause with the longer `at` (an extent's ties were settled when it was read). */
+  private nearer(held: NormClause | null, next: NormClause): NormClause {
+    return held === null || next.getAt().length > held.getAt().length ? next : held;
+  }
+
+  /** The norms an extent's house rules state, in path order — read once, kept until forgotten. */
+  private normsOf(extent: string): Promise<NormClause[]> {
+    let read = this.houseNorms.get(extent);
+    if (read === undefined) {
+      read = this.readNorms(extent);
+      this.houseNorms.set(extent, read);
+      // A failed read is not kept: the next ask tries again.
+      read.catch(() => {
+        // @quiet the asker awaiting `read` sees the failure; this only forgets it.
+        if (this.houseNorms.get(extent) === read) this.houseNorms.delete(extent);
+      });
+    }
+    return read;
+  }
+
+  private async readNorms(extent: string): Promise<NormClause[]> {
+    const { DocumentApi } = await import('../../../api/document');
+    const root = `${extent}/law`;
+    // A range over the holder's laws root, as the Compact's index reads its own.
+    const docs = (await DocumentApi.list(root))
+      .filter((d) => d.getKind() === this.kind && d.getPath().startsWith(`${root}/`))
+      .sort((a, b) => a.getPath().localeCompare(b.getPath()));
+    const out: NormClause[] = [];
+    // Two clauses at one place on one dimension: said once, the first stands.
+    const stated = new Map<string, NormClause>();
+    for (const doc of docs) {
+      let norms: readonly NormClause[];
+      try {
+        norms = this.remember(doc.getPath(), this.parse(doc.getData(), doc.getPath())).getNorms();
+      } catch (err) {
+        // A malformed house rule is said where its author reads (`errors`), and skipped.
+        const { DiagnosticApi } = await import('../../../api/diagnostics');
+        await DiagnosticApi.record({
+          path: doc.getPath(),
+          severity: 'error',
+          message: `LawCatalogue: ${(err as Error).message} — its house rules expect nothing until it is fixed`,
+        });
+        continue;
+      }
+      for (const clause of norms) {
+        let upkeep = clause.getUpkeep();
+        let staffWash = clause.getStaffWash();
+        for (const [dimension, set] of [['upkeep', upkeep !== null], ['staffWash', staffWash !== null]] as const) {
+          if (!set) continue;
+          const first = stated.get(`${dimension} ${clause.getAt()}`);
+          if (first === undefined) {
+            stated.set(`${dimension} ${clause.getAt()}`, clause);
+            continue;
+          }
+          await this.diagnose(
+            doc.getPath(),
+            `${dimension} at ${clause.getAt()} is stated by ${first.getCitation()} and again by ${clause.getCitation()}; ${first.getCitation()} stands`,
+          );
+          if (dimension === 'upkeep') upkeep = null;
+          else staffWash = null;
+        }
+        if (upkeep === null && staffWash === null) continue;
+        out.push(
+          upkeep === clause.getUpkeep() && staffWash === clause.getStaffWash()
+            ? clause
+            : new NormClause(clause.getRef(), upkeep, staffWash, clause.getAt()),
+        );
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Forget what was read (the go-live of a law's write): the house rules'
+   * norms always, and the Compact's index unless every path named lies
+   * outside its root — a holder's house rules never move it (P29), and the
+   * Compact's own writes go live through `AppApi.projectLaw`.
+   */
   public override forget(paths?: readonly string[]): void {
-    this.built = null;
+    if (paths === undefined || paths.some((p) => p.startsWith(`${COMPACT_LAWS}/`))) this.built = null;
+    this.houseNorms = new Map();
     super.forget(paths);
   }
 
   /**
    * Read a law document into a {@link Law}, refusing a malformed provision
    * by its citation. Every typed block is checked here: `parameter`,
-   * `award`, `trope`, `counting`, `weight`.
+   * `award`, `trope`, `counting`, `weight`, `norm`.
    */
   public parse(data: Record<string, unknown>, path: string): Law {
     const leaf = path.slice(path.lastIndexOf('/') + 1);
@@ -164,6 +308,7 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
     const schedule: ScheduleEntry[] = [];
     const methods: CountingMethod[] = [];
     const weights: ClauseWeight[] = [];
+    const norms: NormClause[] = [];
     const articles = Array.isArray(data.articles) ? (data.articles as unknown[]) : [];
     for (const article of articles) {
       const provisions = (article as { provisions?: unknown })?.provisions;
@@ -202,9 +347,13 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
           if (typeof p.weight !== 'number' || !(p.weight > 0)) bad('weight must be a number above 0');
           if (live) weights.push({ citation: ref.citation, weight: p.weight as number });
         }
+        if (p.norm !== undefined) {
+          const clause = this.normOf(p.norm, p.enforcement, data.enactment, path, ref, bad);
+          if (live) norms.push(clause);
+        }
       }
     }
-    return new Law(path, title, status, version, parameters, awards, schedule, methods, weights, this.linesOf(articles));
+    return new Law(path, title, status, version, parameters, awards, schedule, methods, weights, this.linesOf(articles), norms);
   }
 
   /**
@@ -376,6 +525,41 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
       (c.headFloor as string | undefined) ?? null,
       (c.delegationCap as string | undefined) ?? null,
     );
+  }
+
+  /**
+   * `norm: { upkeep?, staffWash?, at? }` (sanitation D143) — only on a
+   * provision whose `enforcement` is `norm` (an expectation, never a wall),
+   * of a proprietary instrument (house rules), and never reaching past the
+   * holder's extent (house-rules-act/1.2): the path before `/law/`. `at`
+   * omitted is the whole extent.
+   */
+  private normOf(
+    raw: unknown,
+    enforcement: unknown,
+    enactment: unknown,
+    path: string,
+    ref: ProvisionRef,
+    bad: (why: string) => never,
+  ): NormClause {
+    if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) bad('norm must be a map');
+    const n = raw as Record<string, unknown>;
+    for (const key of Object.keys(n)) {
+      if (!NORM_KEYS.has(key)) bad(`norm: '${key}' is not a dimension a house rule sets (upkeep, staffWash, at)`);
+    }
+    if (enforcement !== 'norm') bad('a norm is stated with enforcement: norm');
+    if ((enactment as { process?: unknown } | null)?.process !== 'proprietary') bad('a norm is a house rule: enactment.process must be proprietary');
+    const cut = path.indexOf('/law/');
+    if (cut <= 0) bad('a norm stands in house rules at <extent>/law/');
+    const extent = path.slice(0, cut);
+    const upkeep = n.upkeep === undefined ? null : (SOIL_BANDS.find((b) => b === n.upkeep) ?? null);
+    if (n.upkeep !== undefined && upkeep === null) bad(`norm upkeep is one of ${SOIL_BANDS.join(' · ')}`);
+    if (n.staffWash !== undefined && typeof n.staffWash !== 'boolean') bad('norm staffWash is true or false');
+    if (upkeep === null && n.staffWash === undefined) bad('norm states neither upkeep nor staffWash');
+    if (n.at !== undefined && (typeof n.at !== 'string' || !n.at.startsWith('/'))) bad('norm at must be an absolute path');
+    const at = (n.at as string | undefined) ?? extent;
+    if (at !== extent && !at.startsWith(`${extent}/`)) bad(`norm at ${at} reaches past the holder's extent ${extent}`);
+    return new NormClause(ref, upkeep, (n.staffWash as boolean | undefined) ?? null, at);
   }
 
   /** A non-negative number, or null when absent. */

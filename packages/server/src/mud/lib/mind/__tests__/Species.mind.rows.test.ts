@@ -1,7 +1,7 @@
 /**
  * ⭐ The shipped species rows say which kinds have a mind (mind D2; species
  * W1): a mind is the `Mind` capability, composed by the animal classes —
- * every animal's mind is fed by the six (the `Animal` class's own), a
+ * every animal's mind is fed by the seven (the `Animal` class's own), a
  * person adds filth (its kind row, content review 8) — and by the shade and
  * the tutor-bot, minds with no body to feed them (the `Mind` default). A
  * plant, a fungus, an insect composes none. Every feed word is in the
@@ -13,12 +13,12 @@ import { MIND_FEEDS } from '../MindFeed';
 
 const C = '/platform/idea/species/';
 const SPECIES = new Set(['Insect', 'Animal', 'Domesticate', 'AquaticAnimal', 'Person', 'ConstructedPerson', 'Spirit', 'Plant', 'Fungus'].map((c) => C + c));
-/** The classes whose default feeds are the animal six. */
+/** The classes whose default feeds are the animal seven. */
 const ANIMAL_CLASSES = new Set(['Animal', 'Domesticate', 'AquaticAnimal', 'Person'].map((c) => C + c));
 /** The classes with a mind and no body feeds by default. */
 const NO_BODY_CLASSES = new Set(['ConstructedPerson', 'Spirit'].map((c) => C + c));
 const HOMINID = '/stuff/idea/species/kind/hominid';
-const ANIMAL_FEEDS = ['hunger', 'thirst', 'tiredness', 'pain', 'cold', 'heat'];
+const ANIMAL_FEEDS = ['hunger', 'thirst', 'tiredness', 'pain', 'cold', 'heat', 'relief'];
 const NO_BODY = new Set([
   '/stuff/idea/species/shade',
   '/stuff/idea/species/constructa/constructa/sapiens',

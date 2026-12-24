@@ -459,6 +459,15 @@ suite('⭐ 12 — reline it', () => {
     // By daylight: the store is dark at night, a buyer reads "You buy
     // something", and a read of the hands sees nothing (run 38).
     await toHour(9, 15);
+    // ⚠ (soak lane, 12-24) The phone ran flat over the drive's jumps and the
+    // wallet pays through it ("no means of payment"): charged first on the
+    // general store's charger, the one powered pad the realm has.
+    // `from charger` — a bare `get phone` takes the counter's stock.
+    await goTo(STORE);
+    await run('put phone on charger');
+    await advance('2 hours');
+    await run('get phone from charger');
+    await run('put phone in "breast pocket"');
     // Firebrick off the Rejection store: the brickfield's first, an import
     // (dearer, no maker) when the brick stack is bare or the valley unloaded.
     await goTo(PROVISIONING);

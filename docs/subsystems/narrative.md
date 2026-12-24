@@ -66,8 +66,9 @@ it (`preconditions-changed`, inside the walker's act). See
 ## Beats
 
 `lib/narrative/Beat.ts` — **public contract, versioned**
-(`BEAT_VOCABULARY_VERSION` — **2** since `resolve` joined, pinned by a test; the Standard Model's
-measurement surface). The detected beats:
+(`BEAT_VOCABULARY_VERSION` — **3** since the commons' `soil` · `tidy` · `trace` joined (sanitation
+W6; **2** was `resolve`), pinned by a test; the Standard Model's measurement surface). The detected
+beats:
 
 | beat | roles | from |
 |---|---|---|
@@ -77,6 +78,9 @@ measurement surface). The detected beats:
 | `promise` · `keep` · `break` | promiser · promisee | the contract ledger (a claim that **lapses** without fault is no `break` — [contract.md](./contract.md)) |
 | `resolve` (v2) | resolver | the moderation record: a `resolve` row, or an `act` row answering a report (`refers` set), made from a seat at an organization — params `entry`, `seat`, `node`; ⛔ never the reporter or the subject; automod and the court are no beat |
 | `provide` · `tell` | provider · provided / teller · told | non-durable (a kept animal; a listener's memory) |
+| `soil` (v3) | soiler · affected | non-durable: the dirt remembers who left it (`SoilableMixin.leftBy`). Found past the place's norm — its holder's house rule (`norm:`), else *marked* where a toilet stands — by the next one in (`noteFoundBy`, what `place`; affected = the finder), or one's own restroom dirt walked out on unwashed hands, seen (`HygieneMixin.noteLeftUnwashed`, what `hands`; affected = the first witness; `staff` where the house rules say staff wash there). Params `what`, `norm`, `band`, `place` (the place's name, for the telling), `staff` |
+| `tidy` (v3) | tidier · for | non-durable: somebody cleaned dirt somebody else left — a wash, a sweep, a flush that takes a remembered deposit (`SoilableMixin`). Params `accident` (the dirt's own mark — the limit, a body's blood), `onShift` (the cleaner is on shift for a house operating the place), `norm`, `place` |
+| `trace` (v3) | carrier · sick | non-durable: an infection that remembers whose hands put it into the food (`carriedFrom`, stamped at exposure from the payload's `handCarried`) is traced to them as its symptoms begin (`VitalsMixin`), once. Param `organism` |
 
 **Asserted** beats are `beat` documents (`confess`, `slight`, `honor`) a
 dialogue choice names: `{ verb: assert, beat: honor, degree: plain }`.
@@ -90,9 +94,15 @@ ledger has its own chokepoint. A new ledger joins by implementing
 `BeatSource`. ⭐ **Six sources** since the standing build: the five ledgers
 above plus the moderation record (`ModerationEvent`), whose beat is read on
 save only — nothing looks back at a `resolve`. ⚠ The non-durable beats (`provide`, `tell`, asserted, the
-blood gift — whose shortage only the bank knows) enter by
-`NarrativeApi.occurred`, gated to their three seats and counted by
-`lint:characterization`; build 2's incident memory gives them a ledger.
+blood gift — whose shortage only the bank knows — and the commons' `soil` · `tidy` · `trace`) enter by
+`NarrativeApi.occurred`, gated to their six seats (`BondedMixin`, `BeliefStoreMixin`,
+`DonationBankMixin`, `SoilableMixin`, `HygieneMixin`, `VitalsMixin` — each the one object whose own
+state holds both people at that moment) and counted by `lint:characterization`; build 2's incident
+memory gives them a ledger. ⭐ **The commons write nothing per use** (the owner, sanitation): who left
+a deposit lives as long as the dirt and is saved with whatever holds it; a beat fires only against a
+place's norm — a clause of its holder's house rules (`LawCatalogue.normAt`, read through `Commons`), by
+default *marked* where a toilet stands and nothing anywhere else — so the same unflushed bowl is a trope
+in the lounge and nothing in a dive bar.
 
 ## Tropes
 
@@ -101,7 +111,8 @@ institution`, `strangerTo: <role>`), a `plot` of steps (the last non-`never`
 step closes it; `where:` with `+` — *this or above* — and `|` alternatives;
 `same:` / `within:` link steps from either side), `writes` (a trait to one
 role; regard to a role or `witnesses`, `of` another; renown `from` a role),
-a `telling` (Liquid over role names, never a number; `keep: every | once |
+a `telling` (Liquid over role names and the beat's string params — `{{ place }}`,
+`{{ organism }}`, the incident's own words, never a row's noun — never a number; `keep: every | once |
 once-per-other`) and `repeat` (diminishing by the trope's own trait rows).
 `TropeCatalogue.parse` refuses an earlier step on a beat no ledger keeps.
 A trope's word (its leaf) is NOT unique at install (paths W4): two packs may
@@ -111,7 +122,9 @@ beat); the ledgers cite the authored `key:`, which every shipped trope states.
 
 The matcher (`NarrativeLogic`): closing step → bind → **look back by
 asking the ledgers** (nothing cached; a restart loses nothing) → cast →
-repetition → writes through the three existing doors citing trope and act
+repetition → writes through the three existing doors citing trope and act — ⭐ **never onto an
+Extra** (a role is a mask): no trait, no regard held by or about one, no telling in its chronicle, a
+guard over every trope (sanitation decision 26) —
 (`DispositionedMixin.imprintFromTrope`, the only door into the trait
 ledger; `adjustRegard`, which cannot yet cite; `RenownApi.append`) → the
 telling in each person's chronicle, said aloud only when it runs against

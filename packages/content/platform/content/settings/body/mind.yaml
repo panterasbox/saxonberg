@@ -102,6 +102,13 @@ settings:
   - key: mind.filthRecovery
     value: "0.9"
 
+  # The mind's recovery factor while you really need to go, and while you
+  # need to go now (sanitation, the `relief` feed): a drag, never a spend.
+  - key: mind.urgeNeedRecovery
+    value: "0.9"
+  - key: mind.urgeNowRecovery
+    value: "0.75"
+
   # Fight sharpness and magic composure while *unsettled*.
   - key: mind.edgeUnsettled
     value: "0.95"

@@ -1,0 +1,32 @@
+# A stall — the restroom's one-person enclosure (sanitation N8, D12;
+# requirements pattern 3): you `go stall` into it, `lock stall` from inside,
+# and `out` draws the latch. It holds one: a second body is told it is
+# occupied (`Stall` on the kernel `Booth`). A dropped occupant stays put: an
+# occupied stall is the premises' to deal with (sanitation D140).
+#
+# The restroom outside reads who steps in and out, and the flush — never
+# what happens inside. Its toilet and its paper holder (a roll in it) are its
+# own `props:`, so every stall a room places comes plumbed and stocked (W8).
+class: /generic-objects/thing/Stall
+data:
+  shortDescription: stall
+  # The one you are at or in — *You lock the stall.* (the transcript).
+  register: definite
+  keywords: [stall, cubicle]
+  longDescription: |
+    A narrow stall of painted pine partitions that stop a foot short of the ceiling, its door swinging in on brass hinges, with a sliding brass bolt on its inside face. A toilet fills the back of it.
+  _materialPath: /stuff/idea/material/wood/pine
+  # ⭐ No `interiorVolume`: partitions short of the ceiling are no cabin — the
+  # stall shares the restroom's air and light (a TPA booth states one).
+  props:
+    - /stuff/thing/fixture/toilet
+    - /stuff/thing/fixture/paper-holder
+  # What the restroom reads (the requirements' *what others see*), and what
+  # the occupant reads stepping in and stepping out of a latched stall.
+  doorWords:
+    in:
+      messageOut: "{{ mover }} steps into a <thing>stall</thing>."
+    out:
+      messageIn: "{{ mover }} steps out of a <thing>stall</thing>."
+  enteredWords: You step into the stall and close the door.
+  unlatchedWords: You unlock the stall and step out.

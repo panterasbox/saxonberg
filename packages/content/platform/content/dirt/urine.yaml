@@ -1,0 +1,14 @@
+# Urine — what a body's bladder leaves where it lands: the floor under a
+# missed bowl, a soiled underlayer, a hand. Water takes most of it; it
+# carries no gut's flora, and it smells of what the bacteria make of it.
+key: urine
+adjective: urine-stained
+form: film
+answersTo:
+- surfactant
+- alkali-mild
+- alkali-strong
+waterLifts: 0.8
+odor:
+  aroma: /base-library/aromas/living/rot/stale-urine
+  ouPerLoad: 600

@@ -1,0 +1,34 @@
+# The drop-in restroom (sanitation D13; requirements § Where you go) — one
+# generic WC, plain enough to stand behind any door: a toilet, a basin, a
+# paper holder, a light and the way out. Minted per door by its warren; it
+# answers its host's premises, so its basin draws on the host's supply and
+# its toilet drains where the host drains. One body at a time; empty, it
+# goes, and the next one in finds it clean.
+extends: /stuff/place/brick-and-slate
+class: /generic-objects/place/DropInRoom
+data:
+  # Its cell on its copy's grid — every copy is a zone of its own.
+  coords:
+    x: 0
+    y: 0
+    z: 0
+  shortDescription: restroom
+  register: definite
+  keywords: [restroom, wc, lavatory, room]
+  longDescription: "A small, clean restroom: a toilet, a basin under a mirror, a light. The only way is out."
+  # Tiled, so it is mopped: behind a door anywhere — over a farm's earth
+  # too — a restroom's floor is never the ground's (sanitation D113).
+  floor: { material: /stuff/idea/material/ceramic/terracotta, worked: true }
+  occupiedReason: /generic-objects/reasons/occupied-restroom
+  # What the occupant reads going in and coming out (the transcript).
+  enteredWords: You go into the restroom.
+  leftWords: You come out of the restroom.
+  props:
+    - /stuff/thing/fixture/toilet
+    - /stuff/thing/fixture/water-fixture/basin
+    # A roll in it (sanitation W8: a small container, born stocked).
+    - /stuff/thing/fixture/paper-holder
+  # ⭐ Its own light, on, HUNG on the wall: a minted room is seen in its
+  # own light, at night too — nobody is staffed to it to light anything.
+  adornments:
+    - { template: /stuff/thing/fixture/wall-light, slot: lamp:wall }

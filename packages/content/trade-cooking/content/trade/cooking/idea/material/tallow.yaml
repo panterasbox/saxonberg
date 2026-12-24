@@ -37,7 +37,8 @@ data:
   spoilActivationEnergy: 45000
   waterActivity: 0.2
   nutrientAmounts:
-    fat: 90000
+    fat: 990000
+    water: 5000
   # ⭐ `candle-stock` beside `cooking-fat`: rendered tallow is BOTH, and
   # that is the interesting thing about it. A crock of it can be fried in
   # or dipped into, so the chandler and the cook compete for the same

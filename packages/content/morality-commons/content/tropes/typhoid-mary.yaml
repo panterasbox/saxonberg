@@ -1,0 +1,17 @@
+key: typhoid-mary
+title: Typhoid Mary
+reference: ours
+# An illness traced, as its symptoms began, to the unwashed hands that
+# carried it into what the sick ate. A recognition, revealed late.
+cast:
+  carrier: { is: person }
+  sick: {}
+plot:
+  - beat: trace
+    roles: { carrier: carrier, sick: sick }
+writes:
+  - { to: carrier, trait: compassion, valence: -2 }
+  - { to: carrier, renown: frown, from: sick }
+  - { to: sick, regard: -20, of: carrier }
+telling:
+  text: "The {{ organism }} that laid {{ sick }} low came from {{ carrier }}'s hands."

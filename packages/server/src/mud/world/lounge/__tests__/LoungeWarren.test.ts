@@ -55,6 +55,8 @@ function installLoungeStore(): Doc[] {
       class: '/world/lounge/place/Bar',
       data: { shortDescription: "Dave's Bar" },
     },
+    // The restroom the host's stairs lead down to (sanitation D23).
+    { path: LoungeWarren.RESTROOM_PATH, class: '/platform/place/Hall', data: { shortDescription: 'restroom' } },
     // The two modes the bar's way is asked about: a foot pace and a cart's.
     { path: '/platform/idea/LocomotionMode/walk', class: '/platform/idea/LocomotionMode', data: { name: 'walk', medium: 'ground' } },
     { path: '/platform/idea/LocomotionMode/wheeled', class: '/platform/idea/LocomotionMode', data: { name: 'wheeled', medium: 'ground' } },
@@ -147,8 +149,14 @@ describe('LoungeWarren policy', () => {
     const backFromBar = (bar as unknown as Lounge).getExit('south');
     expect(backFromBar!.getDestination()).toBe(host);
 
+    // ⭐ The stairs: down to the restroom, up back to the host (sanitation D23).
+    const down = (host as unknown as Lounge).getExit('down');
+    const restroom = await StuffApi.singleton<Lounge>(LoungeWarren.RESTROOM_PATH);
+    expect(down!.getDestination()).toBe(restroom);
+    expect((restroom as unknown as Lounge).getExit('up')!.getDestination()).toBe(host);
+
     // Nothing else is wired off the host (no campus exit).
-    expect((host as unknown as Lounge).getExits().size).toBe(1);
+    expect((host as unknown as Lounge).getExits().size).toBe(2);
   });
 
   it('the bar\'s way takes wheels: a hitched hand truck crosses it both ways, and feet still do (eternal-city fix round)', async () => {
@@ -207,6 +215,31 @@ describe('LoungeWarren policy', () => {
       .map((e) => e.getDestination())
       .filter((d) => d === host);
     expect(satToHost.length).toBe(1);
+  });
+
+  it("⭐ every lounge room answers under the lounge's claim — the bar, the kept restroom, a budded room (sanitation R1, risk 3)", async () => {
+    // The restroom is kept (`PersistentHall`) in the shipped row: a keyed
+    // room answers by its persistence key, which must stay under the claim.
+    const store = installLoungeStore();
+    const row = store.find((d) => d.path === LoungeWarren.RESTROOM_PATH)!;
+    row.class = '/platform/place/PersistentHall';
+    const warren = await StuffApi.singleton<LoungeWarren>(LoungeWarren.WARREN_PATH);
+    warren.setThresholds({ budThreshold: 1, mergeWatermark: 0, reapGraceMs: 5 });
+    const host = await warren.getHost();
+    ContainmentApi.move(arrival() as never, host);
+    ContainmentApi.move(arrival() as never, host); // over N → a budded room
+    await flush();
+    const budded = warren.getMembers().find((m) => m !== host)!;
+    const bar = await StuffApi.singleton<Lounge>(LoungeWarren.BAR_PATH);
+    const restroom = await StuffApi.singleton<Lounge>(LoungeWarren.RESTROOM_PATH);
+    const under = (p: string | null): boolean => p !== null && p.startsWith('/world/lounge/');
+    for (const room of [host, budded, bar, restroom] as unknown as Lounge[]) {
+      expect(under(room.premisesPath()), String(room.premisesPath())).toBe(true);
+      expect(under(room.getTemplatePath()), String(room.getTemplatePath())).toBe(true);
+    }
+    // The two house-rule clauses cover the rooms they name (house-rules/2.4, 3.1).
+    expect((bar as unknown as Lounge).premisesPath()).toBe('/world/lounge/place/bar');
+    expect([(restroom as unknown as Lounge).premisesPath(), restroom.getTemplatePath()]).toContain('/world/lounge/place/restroom');
   });
 
   it('least-full routing: admitArrival seats into the emptier eligible satellite (AC 2)', async () => {

@@ -28,7 +28,10 @@ data:
   waterActivity: 0.95
   nutrients: [carb]
   nutrientAmounts:
-    carb: 30000
+    water: 120000
+    carb: 480000
+    protein: 150000
+    fat: 200000
   toxicity:
     - { type: ptomaine, amount: 700 }
   tags: [food, spoiled]

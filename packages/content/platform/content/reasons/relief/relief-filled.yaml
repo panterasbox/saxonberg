@@ -1,0 +1,6 @@
+# `relieve in <vessel>` into one smaller than a pot — a cup (sanitation):
+# the bladder fills it; the bowel, if due, stays due.
+facts:
+  vessel: text
+says: "You fill the {{ vessel }}."
+topic: act.deed

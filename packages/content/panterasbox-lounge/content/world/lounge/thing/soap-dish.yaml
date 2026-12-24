@@ -1,0 +1,6 @@
+# The lounge restroom's soap dish — the generic dish, kept with a bar of
+# soap in it. The bar's par restocks it (`put soap in dish`).
+extends: /stuff/thing/fixture/soap-dish
+data:
+  props:
+    - /trade/chandlery/thing/soap-bar

@@ -1475,6 +1475,13 @@ and `sufferThermalShock(stepK, rateKPerS)` (past the tolerance a dunt,
 twice past a crack). It was two private Thermal methods until the
 ceramics review.
 
+## A made body keeps no heat (sanitation W10b, 2026-12)
+
+`Organism.isMadeBody()` — a body on a machine's lifecycle (`powered` / `unpowered` / `destroyed`, the constructed
+people's row): thermal regulation (`regulatesHeat`) lets its core drift to the air with no shiver, sweat, work heat or
+thermal harm, and metabolism (`runsOnFood`) runs no digestion or basal drain for it. ⚠ Not keyed on the absent
+`Physiology` capability — 121 test files build a living body on the bare `Species` base. Stew is the one row.
+
 ## History — matter-model overlaps (MR !644, 2026-11-20)
 
 Sugar crystallizes by solubility: a supersaturated liquor HOLDS until

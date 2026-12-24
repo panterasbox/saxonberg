@@ -19,7 +19,9 @@ data:
   spoilActivationEnergy: 90000
   waterActivity: 0.6
   nutrientAmounts:
-    fat: 90000
+    fat: 920000
+    water: 50000
+    protein: 20000
   # ⭐ `cooking-fat` and NOT `tallow`: the chandler's dip asks for tallow,
   # so a pig's fat is refused there by tag arithmetic and nothing has to
   # check for a pig.

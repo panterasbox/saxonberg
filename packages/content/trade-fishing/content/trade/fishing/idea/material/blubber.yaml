@@ -21,5 +21,7 @@ data:
   waterActivity: 0.6
   nutrients: [fat]
   nutrientAmounts:
-    fat: 70000
+    water: 250000
+    protein: 40000
+    fat: 700000
   tags: [solid, fat, blubber, animal, organic, once-living]

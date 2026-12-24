@@ -305,7 +305,7 @@ Four archetypes ship, and they are four *different kinds of answer*:
 |---|---|---|
 | **bedroom** | **function** | sleep is the logout state; the bed is the substrate's first real rest surface |
 | **kitchen** | **bundle** | cooking is conferred by heat + pot; the room collapses an errand |
-| **bathroom** | **presence** | a residence without one reads broken; what it is *for* is not modelled — **and no waste, as a standing decision**: characters do not excrete; omitting it costs nothing, simulating it costs dignity (the uncanny is asymmetric); the door is closed but labelled — if pedagogy ever wants the excretory system, metabolism already teaches intake honestly (graduated from the bathroom slate, 2026-09) |
+| **bathroom** | **presence** | a residence without one reads broken. ⭐ Its toilet WORKS since the sanitation build (2026-12), which reversed the standing *no waste* decision: every body produces waste, and a toilet is a bowl on a drain — it flushes from its premises' supply into the sink its premises cites (`wasteSink:` on the title claim), or the bowl keeps it. The archetype still asks only that a toilet be there (`presence`); what it does is the toilet's |
 | **living** | **audience** | the room you bring a visitor into — and it ships **empty**, because filling it is the point |
 
 They add **zero new classes, mixins or verbs** — a test enumerates the six
@@ -360,7 +360,8 @@ Warren wires) and lists the bundle's fixtures by reference.
 > spine behaviour, not a defect — but the consequence is sharper than
 > "Wave 6 is deferred": **the four archetypes are content that nothing in
 > the world currently instantiates.** The fixtures work individually (a
-> cloned tub accepts `lie`, a cloned toilet exposes nothing), and the
+> cloned tub accepts `lie`, a cloned toilet flushes where its premises
+> cites a drain — the sanitation build), and the
 > assembly waits on the unit Warren.
 
 Three of the four *conditions* will never earn a
@@ -370,8 +371,10 @@ food, cleanliness to items and bodies — none of them to the room.
 ### The LOD ladder
 
 A fixture is modelled to the depth at which the world actually reads it,
-and no deeper. The bathroom carries all three rungs at once — toilet
-(prose), basin (real water), tub (a real affordance) — and the living
+and no deeper. The bathroom carried all three rungs at once — toilet
+(prose), basin (real water), tub (a real affordance) — until the sanitation
+build read the toilet: a body that needs to go reads it, so it became a
+`Toilet` (a bowl on a drain) and the basin a `Basin` that gets dirty. The living
 room's television closes it from the far end: `watch` names a streamer and
 fills the cockpit embed from anywhere, so a TV object would model nothing.
 

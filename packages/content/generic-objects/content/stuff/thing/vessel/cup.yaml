@@ -1,0 +1,12 @@
+# A tin cup — the plainest thing you drink from, and a vessel too small for
+# anything but the bladder (`relieve in cup`, sanitation). A plain
+# `Receptacle`: an open bulk holder.
+class: /platform/thing/Receptacle
+data:
+  shortDescription: tin cup
+  keywords: [cup, "tin cup", mug]
+  longDescription: |
+    A tin cup with a rolled lip and a wire handle, dented here and there and dulled to the gray of an old spoon.
+  _materialPath: /stuff/idea/material/element/tin
+  interiorCapacity: 0.3
+  mass: 0.15

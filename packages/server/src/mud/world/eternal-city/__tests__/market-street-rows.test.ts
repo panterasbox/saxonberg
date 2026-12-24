@@ -15,6 +15,8 @@ const CITY = '../../../../../../content/eternal-city/content/world/eternal-city/
 const KIND = '/world/eternal-city/thing/kind/trade-counter';
 /** A shop's own things — each shop is a venue folder (alpha-places, at the !861 merge). */
 const root = (shop: string): string => `/world/eternal-city/${shop}/thing/`;
+/** A list entry's template path: under its shop's `thing/`, or absolute (another pack's good). */
+const pathOf = (shop: string, good: string): string => (good.startsWith('/') ? good : `${root(shop)}${good}`);
 
 interface Row {
   extends?: string;
@@ -32,8 +34,11 @@ function row(rel: string): Row {
 }
 
 /**
- * § 6d, one entry per good (its path under its shop's `thing/`, by family folder), in
- * whole zorkmids.
+ * § 6d, one entry per good (its path under its shop's `thing/`, by family folder,
+ * or an absolute path for a good another pack makes), in zorkmids. Restaurant
+ * Supply's restroom sundries are sanitation's (plan D25/D98), not § 6d's: paper
+ * by the SHEET (a stack is priced per piece, so a 200-sheet roll comes to 2z)
+ * and the chandlery's soap by the bar.
  */
 const PRICE_LIST: Record<string, Record<string, number>> = {
   merchant: {
@@ -60,6 +65,7 @@ const PRICE_LIST: Record<string, Record<string, number>> = {
     'serving-vessel/rocks': 2, 'serving-vessel/highball': 2, 'serving-vessel/pint': 2, 'serving-vessel/collins': 2,
     'serving-vessel/coupe': 3, 'serving-vessel/wine': 3, 'serving-vessel/flute': 3,
     'serving-vessel/copper-mug': 3, 'serving-vessel/mug': 3,
+    'toilet-paper': 0.01, '/trade/chandlery/thing/soap-bar': 3,
   },
 };
 
@@ -81,10 +87,10 @@ describe('Market Street sells § 6d at § 6d prices, to the trade only', () => {
 
       it('stocks every line of the list at its price, and nothing unpriced', () => {
         const stocked = (counter.data?.stockLines ?? []).map((l) => l.itemTemplatePath).sort();
-        const expected = Object.keys(list).map((g) => `${root(shop)}${g}`).sort();
+        const expected = Object.keys(list).map((g) => pathOf(shop, g)).sort();
         expect(stocked).toEqual(expected);
         for (const [good, price] of Object.entries(list)) {
-          expect(counter.data?.prices?.[`${root(shop)}${good}`], good).toBe(price);
+          expect(counter.data?.prices?.[pathOf(shop, good)], good).toBe(price);
         }
       });
     });

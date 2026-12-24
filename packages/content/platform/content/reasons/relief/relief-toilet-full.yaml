@@ -1,0 +1,5 @@
+# `relieve` at an unflushed bowl with no room left in it (sanitation D9):
+# nothing went.
+facts: {}
+says: "The toilet is full."
+topic: act.deed

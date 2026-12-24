@@ -200,7 +200,7 @@ describe('Species — a mind (mind D2)', () => {
     expect(MixinApi.hasMind(makeStuff(() => new Insect()))).toBe(false);
     const s = makeStuff(() => new Animal());
     expect(MixinApi.hasMind(s)).toBe(true);
-    expect(s.getMindFeeds()).toEqual(['hunger', 'thirst', 'tiredness', 'pain', 'cold', 'heat']);
+    expect(s.getMindFeeds()).toEqual(['hunger', 'thirst', 'tiredness', 'pain', 'cold', 'heat', 'relief']);
     s.setMind(['hunger', 'pain']);
     expect(s.getMindFeeds()).toEqual(['hunger', 'pain']);
     s.setMind([]);

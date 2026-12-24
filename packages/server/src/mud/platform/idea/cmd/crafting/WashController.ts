@@ -29,6 +29,7 @@ import type { ActWords } from "../../../../lib/command/EngagedActController";
 import type { WaterDrawRefusal } from "../../../../lib/bulk/WaterDrawable";
 import type { WashBegin, WashFacts, WashRefusal } from "../../../../lib/cleanliness/Washable";
 import { MixinApi } from "../../../../api/mixin";
+import { MaterialApi } from "../../../../api/material";
 import { Mml } from "../../../../api/mml";
 import { BulkableApi } from "../../../../api/bulk";
 import type {
@@ -64,7 +65,15 @@ export default class WashController extends ManualBuildController<WashModel> {
     const giver = context.commandGiver;
     // ⭐ No catalogue (B50): a cleanser is what its MATERIAL names, loaded
     // with it; a dirt kind's row loaded when the dirt was made.
-    const found = this.findCleansers(model.cleanser);
+    // ⭐ A bare `wash` uses soap in reach (sanitation ruling 22, W8): the
+    // slot's default binds every soap in reach and the nearest is used; a
+    // wash of named things uses only what is named, as it always has.
+    const named = (model.target?.stuff ?? []).some((t) => t !== giver);
+    const defaulted = model.cleanser?.defaulted === true;
+    const cleanser = defaulted && model.cleanser
+      ? (named ? undefined : { ...model.cleanser, stuff: model.cleanser.stuff.slice(0, 1) })
+      : model.cleanser;
+    const found = this.findCleansers(cleanser);
     if ("refusal" in found) {
       this.declineStep(context, Mml.compose`${found.refusal}`, "not-a-cleanser");
       return;
@@ -119,12 +128,14 @@ export default class WashController extends ManualBuildController<WashModel> {
     return {
       beginSelf: (b) => {
         if (b.kind === "hands") {
+          // ⭐ *, with soap* on the shipped line (sanitation D56).
+          const handSoap = cleansers.length > 0 ? `,${soap}` : "";
           const what = b.gloved ? "gloves" : "hands";
           // ⭐ In the water already (a swimmer, a diver): it is round you, not
           // somewhere to take things to (found by the underwater browser walk).
           return inIt
-            ? Mml.compose`You wash your ${what} in the water round you${soap}.`
-            : Mml.compose`You step to ${Mml.thing(water.source)} to wash your ${what}${soap}.`;
+            ? Mml.compose`You wash your ${what} in the water round you${handSoap}.`
+            : Mml.compose`You step to ${Mml.thing(water.source)} to wash your ${what}${handSoap}.`;
         }
         const names = b.items.map((t) => t.getPresentation()).join(", ");
         const warn = WashController.fibreWarning(b.items, water);
@@ -284,14 +295,16 @@ function withWords(cleansers: readonly WashCleanser[]): string {
 /** The outcome, in words — the only thing the verb decides. */
 function describeOutcome(name: string, o: WashOutcome, verb: string): string {
   const parts: string[] = [];
-  const out = Object.keys(o.removed);
+  // ⭐ A dirt is named by its word, never its path (sanitation W7, D85).
+  const word = (kind: string): string => MaterialApi.dirtKinds().wordOf(kind);
+  const out = Object.keys(o.removed).map(word);
   parts.push(
     out.length > 0
       ? `You ${verb} ${name}; the ${out.join(" and ")} come${out.length === 1 ? "s" : ""} out.`
       : `You ${verb} ${name}.`,
   );
   if (o.setNow.length > 0) {
-    parts.push(`The hot water sets the ${o.setNow.join(" and ")} into it.`);
+    parts.push(`The hot water sets the ${o.setNow.map(word).join(" and ")} into it.`);
   }
   const d = new Set(o.damage);
   if (d.has("felted")) parts.push("It comes out of the boil felted and shrunk — thick, hard and small.");

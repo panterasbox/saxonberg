@@ -261,6 +261,31 @@ describe('GetController — bareword path (no quantity)', () => {
     expect(JSON.stringify(refused)).toContain('The till is secured — withdraw through the teller.');
   });
 
+  // ⭐ sanitation W9: a refused get said its reason AND "Nothing picked up.",
+  // and two refused matches said the reason twice. Once, and nothing else.
+  it('says a container\'s refusal once, and nothing after it, however many matches it refuses', async () => {
+    const loc = makeStuff(() => new Place());
+    const giver = makeStuff(() => new TestGiver());
+    ContainmentApi.move(giver, loc);
+    const till = makeStuff(() => new SecuredRack());
+    ContainmentApi.move(till, loc);
+    const swords = [1, 2].map(() => {
+      const s = makeStuff(() => {
+        const x = new Sword();
+        x.setName('sword');
+        return x;
+      });
+      ContainmentApi.move(s, till);
+      return s;
+    });
+    const controller = makeStuff(() => new GetController());
+    const ctx = makeContext(giver, loc);
+    await TestHarnessApi.actAs(ctx.commandGiver, () => controller.execute(makeModel(makeResult(swords, 'sword')), ctx));
+    const reasons = ctx.getNotes().map((n) => (n as { reason?: string }).reason);
+    expect(reasons.filter((r) => r === 'refused-by-container')).toHaveLength(1);
+    expect(reasons).not.toContain('nothing-picked-up');
+  });
+
   // ⭐ `get crock from kiln`: only what is in the named source is taken.
   // Before `from` was an argument, "from kiln" was two more words for the
   // targets to match — the ceramics drives lifted at the kiln every time,

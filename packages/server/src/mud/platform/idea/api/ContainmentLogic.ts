@@ -649,7 +649,7 @@ function moveCore(
   // matches the polished path's side effects.
   const moveVeto = callHook<VetoResult>(item, 'canMove', [to]);
   const removeVeto = from
-    ? callHook<VetoResult>(from, 'canRemoveContainable', [item])
+    ? callHook<VetoResult>(from, 'canRemoveContainable', [item, to])
     : undefined;
   const addVeto = to
     ? callHook<VetoResult>(to, 'canAddContainable', [

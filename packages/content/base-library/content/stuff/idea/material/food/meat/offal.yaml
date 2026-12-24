@@ -21,5 +21,7 @@ data:
   waterActivity: 0.99
   nutrients: [protein]
   nutrientAmounts:
-    protein: 21000
+    water: 730000
+    protein: 210000
+    fat: 40000
   tags: [food, meat, offal, raw]

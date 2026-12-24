@@ -1,0 +1,12 @@
+# A soap dish (sanitation D25, W8) — a shallow dish on a basin's shelf that a
+# bar of soap sits in (`put soap in dish`). A bare `wash` at the basin finds
+# the soap in it and uses it. Born empty: the house that places one says
+# what soap it keeps.
+extends: /stuff/thing/kind/fitted-holder
+data:
+  shortDescription: soap dish
+  keywords: [dish, "soap dish"]
+  longDescription: |
+    A shallow white porcelain dish with a ridged floor, so that the soap in it can drain.
+  _materialPath: /stuff/idea/material/ceramic/porcelain
+  mass: 0.3

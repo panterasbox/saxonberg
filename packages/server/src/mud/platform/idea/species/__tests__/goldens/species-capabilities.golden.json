@@ -243,7 +243,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -364,7 +365,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -571,7 +573,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -719,7 +722,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -967,7 +971,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -1200,7 +1205,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -1454,7 +1460,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -1665,7 +1672,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -1849,7 +1857,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -2086,6 +2095,7 @@
       "pain",
       "cold",
       "heat",
+      "relief",
       "filth"
     ],
     "temperament": [
@@ -2224,7 +2234,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -2359,7 +2370,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -2522,7 +2534,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -2700,6 +2713,7 @@
       "pain",
       "cold",
       "heat",
+      "relief",
       "filth"
     ],
     "temperament": [
@@ -2902,6 +2916,7 @@
       "pain",
       "cold",
       "heat",
+      "relief",
       "filth"
     ],
     "temperament": [
@@ -3058,6 +3073,7 @@
       "pain",
       "cold",
       "heat",
+      "relief",
       "filth"
     ],
     "temperament": [],
@@ -3209,6 +3225,7 @@
       "pain",
       "cold",
       "heat",
+      "relief",
       "filth"
     ],
     "temperament": [
@@ -3387,6 +3404,7 @@
       "pain",
       "cold",
       "heat",
+      "relief",
       "filth"
     ],
     "temperament": [],
@@ -3584,6 +3602,7 @@
       "pain",
       "cold",
       "heat",
+      "relief",
       "filth"
     ],
     "temperament": [
@@ -3744,6 +3763,7 @@
       "pain",
       "cold",
       "heat",
+      "relief",
       "filth"
     ],
     "temperament": [
@@ -3905,6 +3925,7 @@
       "pain",
       "cold",
       "heat",
+      "relief",
       "filth"
     ],
     "temperament": [
@@ -4064,6 +4085,7 @@
       "pain",
       "cold",
       "heat",
+      "relief",
       "filth"
     ],
     "temperament": [
@@ -4225,6 +4247,7 @@
       "pain",
       "cold",
       "heat",
+      "relief",
       "filth"
     ],
     "temperament": [
@@ -4380,6 +4403,7 @@
       "pain",
       "cold",
       "heat",
+      "relief",
       "filth"
     ],
     "temperament": [
@@ -4541,6 +4565,7 @@
       "pain",
       "cold",
       "heat",
+      "relief",
       "filth"
     ],
     "temperament": [],
@@ -4728,6 +4753,7 @@
       "pain",
       "cold",
       "heat",
+      "relief",
       "filth"
     ],
     "temperament": [],
@@ -4882,6 +4908,7 @@
       "pain",
       "cold",
       "heat",
+      "relief",
       "filth"
     ],
     "temperament": [
@@ -5032,6 +5059,7 @@
       "pain",
       "cold",
       "heat",
+      "relief",
       "filth"
     ],
     "temperament": [
@@ -5177,7 +5205,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -5312,7 +5341,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -5512,6 +5542,7 @@
       "pain",
       "cold",
       "heat",
+      "relief",
       "filth"
     ],
     "temperament": [
@@ -5655,7 +5686,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -5827,7 +5859,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -6003,7 +6036,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -6233,7 +6267,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -6593,7 +6628,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -6785,7 +6821,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -9522,7 +9559,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -9762,7 +9800,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -9957,7 +9996,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -10093,7 +10133,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {
@@ -10268,7 +10309,8 @@
       "tiredness",
       "pain",
       "cold",
-      "heat"
+      "heat",
+      "relief"
     ],
     "temperament": [
       {

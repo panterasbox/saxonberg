@@ -49,6 +49,7 @@ import type Condition from "../../platform/idea/Condition";
 import type Material from "../material/Material";
 import type { Acidity } from "../material/Acidity";
 import type { BulkPayload } from "../bulk/Bulkable";
+import type { PathogenLoads } from "../material/Contaminable";
 import { MixinApi } from "../../api/mixin";
 import { ExecutionContextApi } from '../../api/execution-context';
 import { BiomeApi } from "../../api/biome";
@@ -357,6 +358,17 @@ export const METABOLIC_DEFAULTS = {
 } as const;
 
 /**
+ * One floored reserve's watch across a reconcile (#364): the condition it
+ * names, the seconds its slices spent at zero since it last stood at or
+ * above its clear line, and whether any slice did.
+ */
+export interface FloorDwell {
+  effect: string;
+  floorSec: number;
+  cleared: boolean;
+}
+
+/**
  * Floor-effect string → the authored `Condition` Idea templatePath
  * (sourced from the central `TemplatePaths` index — paths are data, not
  * per-file literals).
@@ -394,6 +406,11 @@ const NUTRIENT_ROUTING: Record<string, NutrientRoute> = {
   // ⭐ The years clock. One orange portion (0.4 L) restores ~30 %, which
   // clears scurvy at the cascade's shipped 15 % hysteresis.
   "vitamin-c": { reserve: "vitamin-c", absorbPerMin: 2.0, yieldPerLitre: 75 },
+  // ⭐ Caffeine is tracked and inert (sanitation): it fills no reserve, and
+  // what is absorbed of it is a diuretic the bladder reads
+  // (`EliminationMixin.absorbDigestion`). Coffee and tea tag it; before this
+  // route the tag was dropped at intake. A cup (0.25 L) pools 25 points.
+  caffeine: { reserve: null, absorbPerMin: 1.0, yieldPerLitre: 100 },
 };
 
 /** Numeric AppSetting read, falling back to the seeded literal (the
@@ -513,6 +530,12 @@ export interface Metabolic {
   getLastMealLabel(): string | null;
   /** Flush the un-absorbed digestion pools (vomit) — absorbed state stays. */
   vomit(): void;
+  /**
+   * A pathogen population handed to this body (a meal's, a dirty hand's in
+   * treatment): each `infect` organism at or past its infectious dose
+   * starts or worsens an infection (sanitation D19).
+   */
+  takeInPathogens(loads: PathogenLoads, payload?: BulkPayload | null): void;
   /** Accelerated clearance — crash a toxin burden (the antidote seam). */
   applyAntidote(toxinType: string): void;
   /**
@@ -808,19 +831,33 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       const holding = vitals !== null && !vitals.isRestHeld();
       if (holding) vitals.holdRest(vitals.restRead());
       try {
+        // ⭐⭐ The shiver and the sweat spend THESE reserves (#317, sanitation
+        // D30): bring the heat budget current first, so a read of the food
+        // a body has left includes what the cold cost it. Before this, only
+        // the body's own wake landed the shiver spend, and a satiation read
+        // between wakes billed the cold body basal alone — at a Q10 cut
+        // read off its projected cold core — so it read better fed than a
+        // warm one. It also stores the core, so the slices below read it
+        // rather than re-solving the regulation once per slice.
+        if (MixinApi.isThermalRegulation(self)) self.reconcileThermalRegulation();
         let remaining = elapsed;
         let steps = 0;
+        const dwell = this.floorDwellWatch();
         while (remaining > 0 && steps < D.MAX_STEPS) {
           const slice = Math.min(D.STEP_SEC, remaining);
           this.integrateSlice(slice);
+          this.noteFloorDwell(dwell, slice);
           remaining -= slice;
           steps++;
         }
         // Beyond the step cap, collapse the remainder into one step —
         // long gaps are steady-state-dominated so the error is bounded
         // and conservative.
-        if (remaining > 0) this.integrateSlice(remaining);
-        this.reconcileCascade(elapsed);
+        if (remaining > 0) {
+          this.integrateSlice(remaining);
+          this.noteFloorDwell(dwell, remaining);
+        }
+        this.reconcileCascade(dwell);
         this.metabolicClockStamp = nowS;
       } finally {
         this._reconciling = false;
@@ -851,6 +888,16 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
      */
     protected integrateSlice(sliceSec: number): void {
       const stepMin = sliceSec / 60;
+      // ⭐ A body that runs on no food (`runsOnFood`) still tires and gets its
+      // breath back; nothing it eats, burns or lays down moves.
+      if (!this.runsOnFood()) {
+        this.coupledRecovery(stepMin);
+        this.clearBurdens(stepMin);
+        this.decayWind(stepMin);
+        this.decayTolerance(stepMin);
+        this.countSleptSlice(sliceSec);
+        return;
+      }
       this.absorbDigestion(stepMin);
       this.basalDrain(stepMin);
       this.coupledRecovery(stepMin);
@@ -1244,7 +1291,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
      * (no recovery, no slow stock). One caller: `Character.sleepThroughAbsence`.
      */
     public drainFallow(sec: number, floorPct: number): void {
-      if (!(sec > 0)) return;
+      if (!(sec > 0) || !this.runsOnFood()) return;
       const self = this as unknown as MetabolicHost;
       const D = METABOLIC_DEFAULTS;
       const stepMin = sec / 60;
@@ -1256,6 +1303,19 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
         const take = Math.min(want, cur - floorPct);
         if (take > 0) self.adjustReserve(key, Quantity.of(-take, '%'));
       }
+    }
+
+    /**
+     * ⭐ Does this body run on food? Every body but a made one
+     * (`Organism.isMadeBody` — a machine's lifecycle, the constructed
+     * people's). A made body eats and drinks nothing: no basal drain, no
+     * digestion, no flesh or lean laid down, no micronutrient clock, and its
+     * recovery costs no fuel, so it neither starves nor thirsts however long
+     * it works (sanitation W10b; Stew kept the lounge round the clock and read
+     * *the body of Steward 6* in two game days).
+     */
+    protected runsOnFood(): boolean {
+      return !(this as unknown as MetabolicHost).isMadeBody();
     }
 
     /**
@@ -1395,14 +1455,15 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       // slice, not just slice-to-slice.
       let satiation = this.reserveCurrent("satiation");
       let hydration = this.reserveCurrent("hydration");
+      // A body that runs on no food recovers at no cost in it.
+      const fueled = this.runsOnFood();
 
       for (const consumer of this.coupledConsumers()) {
         // The throttle re-reads the running hydration, so a consumer
         // that drank the tank dry throttles the next one too.
-        const throttle = Math.max(
-          0,
-          Math.min(1, hydration / D.RECOVERY_HYDRATION_THROTTLE_PCT),
-        );
+        const throttle = fueled
+          ? Math.max(0, Math.min(1, hydration / D.RECOVERY_HYDRATION_THROTTLE_PCT))
+          : 1;
         const own = Math.max(0, Math.min(1, consumer.throttle ?? 1));
         let gain =
           consumer.maxPerMin * stepMin * base * restQuality * throttle * spo2 * sleep * own;
@@ -1420,18 +1481,18 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
 
         // Fuel-limit to what both tanks can still pay for.
         const maxBySat =
-          consumer.satiationCost > 0
+          fueled && consumer.satiationCost > 0
             ? satiation / consumer.satiationCost
             : Infinity;
         const maxByHyd =
-          consumer.hydrationCost > 0
+          fueled && consumer.hydrationCost > 0
             ? hydration / consumer.hydrationCost
             : Infinity;
         gain = Math.min(gain, maxBySat, maxByHyd);
         if (gain <= 0) continue;
 
-        const satCost = gain * consumer.satiationCost;
-        const hydCost = gain * consumer.hydrationCost;
+        const satCost = fueled ? gain * consumer.satiationCost : 0;
+        const hydCost = fueled ? gain * consumer.hydrationCost : 0;
         self.adjustReserve(consumer.key, Quantity.of(gain, consumer.unit));
         self.adjustReserve("satiation", Quantity.of(-satCost, "%"));
         self.adjustReserve("hydration", Quantity.of(-hydCost, "%"));
@@ -1441,25 +1502,78 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
     }
 
     /**
-     * The cascade — metabolism is the first condition-driver. After the
-     * sub-stepped integration, ensure each floored biological reserve's
-     * `floorEffect`-named condition exists, clear it on recovery
-     * (hysteresis), and progress the lethal ones toward the death seam.
+     * The floored-reserve watch for one reconcile: one entry per biological
+     * reserve whose `floorEffect` names a condition, each starting with no
+     * time at the floor and no pass over its clear line.
      */
-    protected reconcileCascade(elapsedSec: number): void {
-      const self = this as unknown as MetabolicHost;
-      const D = METABOLIC_DEFAULTS;
+    private floorDwellWatch(): Map<string, FloorDwell> {
+      const watch = new Map<string, FloorDwell>();
       for (const [key, stored] of Object.entries(
         (this as unknown as Reserved).reserves,
       )) {
         if (stored.theme !== "biological") continue;
         const effect = stored.floorEffect;
-        if (!effect) continue;
+        if (!effect || !CONDITION_PATHS[effect]) continue;
+        watch.set(key, { effect, floorSec: 0, cleared: false });
+      }
+      return watch;
+    }
+
+    /**
+     * ⭐ **The dwell is time AT the floor, slice by slice** (#364, sanitation
+     * D29). After each slice: a reserve at zero adds the slice to its dwell;
+     * one at or above its clear line marks the condition relieved and
+     * starts the dwell over. Between the two (the hysteresis band) neither.
+     */
+    private noteFloorDwell(watch: Map<string, FloorDwell>, sliceSec: number): void {
+      const D = METABOLIC_DEFAULTS;
+      const reserves = (this as unknown as Reserved).reserves;
+      for (const [key, w] of watch) {
+        const current = reserves[key]?.currentValue ?? 0;
+        if (current <= 0) {
+          w.floorSec += sliceSec;
+          continue;
+        }
+        const clearAt =
+          w.effect === "collapse" ? D.COLLAPSE_CLEAR_PCT : D.CONDITION_CLEAR_PCT;
+        if (current >= clearAt) {
+          w.cleared = true;
+          w.floorSec = 0;
+        }
+      }
+    }
+
+    /**
+     * The cascade — metabolism is the first condition-driver. After the
+     * sub-stepped integration, ensure each floored biological reserve's
+     * `floorEffect`-named condition exists, clear it on recovery
+     * (hysteresis), and progress the lethal ones toward the death seam.
+     *
+     * ⭐⭐ The dwell a lethal condition accrues is only the time the slices
+     * spent AT the floor (`noteFloorDwell`), never the whole gap (#364): a
+     * body refilled and then jumped hours ahead used to be charged the
+     * whole jump each time it ended dry, and since no reconcile ever saw
+     * the refill, nothing cleared it — six such jumps killed a body that
+     * had been at the floor for a few hours.
+     */
+    protected reconcileCascade(watch: Map<string, FloorDwell>): void {
+      const self = this as unknown as MetabolicHost;
+      const D = METABOLIC_DEFAULTS;
+      const reserves = (this as unknown as Reserved).reserves;
+      for (const [key, w] of watch) {
+        const effect = w.effect;
         const path = CONDITION_PATHS[effect];
         if (!path) continue;
-        void key;
-        const current = stored.currentValue;
-        const existing = this.findAffliction(path);
+        const current = reserves[key]?.currentValue ?? 0;
+        let existing = this.findAffliction(path);
+        const clearAt =
+          effect === "collapse" ? D.COLLAPSE_CLEAR_PCT : D.CONDITION_CLEAR_PCT;
+        // Relieved if any slice (or the end) stood at or above the clear
+        // line; a body that then ran dry again starts a fresh dwell below.
+        if (existing && (w.cleared || current >= clearAt)) {
+          self.relieve(existing);
+          existing = null;
+        }
 
         if (current <= 0) {
           let record = existing;
@@ -1473,7 +1587,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
             self.afflict(record);
           }
           // Accrue dwell-time; progress the lethal ones to the death seam.
-          record.elapsed += elapsedSec;
+          record.elapsed += w.floorSec;
           const lethal = LETHAL_SEC[effect];
           // ⭐ Hunger and thirst kill anybody (cast-in-winter W9: the rule
           // that spared the world's cast is gone). A post that cannot feed
@@ -1486,11 +1600,9 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
             return;
           }
         } else {
-          const clearAt =
-            effect === "collapse" ? D.COLLAPSE_CLEAR_PCT : D.CONDITION_CLEAR_PCT;
-          if (existing && current >= clearAt) {
-            self.relieve(existing);
-          }
+          // A body that touched the floor and climbed only into the
+          // hysteresis band still spent that time at the floor.
+          if (existing) existing.elapsed += w.floorSec;
           // ⭐ Fed or watered, a body dying of THIS hunger is out of the
           // window (one-clock D2) — drinking stops a thirst clock with no
           // verb involved, whoever poured it.
@@ -1843,6 +1955,16 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
     protected exposeToPathogens(payload: BulkPayload | null): void {
       const loads = payload?.pathogens;
       if (!loads) return;
+      this.takeInPathogens(loads, payload);
+    }
+
+    /**
+     * ⭐ A population handed to this body by any route (sanitation D19): the
+     * meal's (`exposeToPathogens`, with its payload for the record), and a
+     * dirty hand's in treatment (none). Each `infect` organism at or past its
+     * infectious dose starts (or worsens) an infection.
+     */
+    public takeInPathogens(loads: PathogenLoads, payload: BulkPayload | null = null): void {
       const self = this as unknown as MetabolicHost;
       const nowS = StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)
         ? WorldClockApi.getNow().rawValue()
@@ -1862,6 +1984,10 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
           );
           continue;
         }
+        // ⭐ Whose hands carried it into the meal, when somebody's did (D19):
+        // never yourself — your own hands in your own food is your own gamble.
+        const carrier = payload?.handCarried?.[key]?.from;
+        const carriedFrom = carrier && carrier !== self.getIdentityPath() ? carrier : undefined;
         self.afflict({
           kind: 'affliction',
           templatePath: path,
@@ -1869,6 +1995,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
           elapsed: 0,
           pathogenLoad: Math.min(1, load),
           symptomsAt: nowS + (behavior.incubationSec ?? 0),
+          ...(carriedFrom ? { carriedFrom } : {}),
         });
         this.noteMealAccountability(payload);
       }
@@ -2123,21 +2250,32 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
      * Q10 temperature coefficient on basal metabolic rate. Reads the
      * driven `coreTemperature` (the thermal build's `getVitalSign`
      * override drives it) and scales basal drain by
-     * `Q10 ^ ((core − reference) / 10)`. For an endotherm pinned at its
-     * setpoint this is ≈ 1 (the core sits at the reference); for an
-     * ectotherm whose core floats to the weather, basal drain swings —
-     * a cold reptile burns far less fuel. The strategy difference falls
-     * out of where the core sits, so no branch is needed here. The dials
+     * `Q10 ^ ((core − reference) / 10)` for an ectotherm, whose core
+     * floats to the weather — a cold reptile burns far less fuel. An
+     * endotherm reads 1 down to its hypothermic line and Q10 below it
+     * (#317: the strategy no longer falls out of where the core sits — a
+     * cold mammal's core sits low BECAUSE it is losing heat). The dials
      * live in `METABOLIC_DEFAULTS` (metabolism owns its rates).
      */
     protected thermalMultiplier(): number {
       const self = this as unknown as MetabolicHost;
       const D = METABOLIC_DEFAULTS;
       const coreK = self.getVitalSign("coreTemperature").rawValue();
-      return Math.pow(
-        D.Q10_COEFFICIENT,
-        (coreK - D.Q10_REFERENCE_TEMP_K) / 10,
-      );
+      // ⭐⭐ Q10 slows a body whose chemistry runs at the weather's
+      // temperature (#317, sanitation D30). An ectotherm's core IS the
+      // weather's; an endotherm defends its own, and a cold one spends
+      // MORE (the shiver) — its metabolism slows only once the defense has
+      // failed, below its band's hypothermic line, and from that line, so
+      // the rate does not step where the line is crossed.
+      const species = self.getSpecies();
+      const ectotherm =
+        MixinApi.hasPhysiology(species) && species.getThermalStrategy() === "ectotherm";
+      if (ectotherm) {
+        return Math.pow(D.Q10_COEFFICIENT, (coreK - D.Q10_REFERENCE_TEMP_K) / 10);
+      }
+      const line = self.getVitalBand("coreTemperature").survivableMin;
+      if (coreK >= line) return 1;
+      return Math.pow(D.Q10_COEFFICIENT, (coreK - line) / 10);
     }
 
     // ---------- internal reads ----------

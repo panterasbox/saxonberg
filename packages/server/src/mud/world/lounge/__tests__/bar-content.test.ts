@@ -234,14 +234,15 @@ describe("the Treasury's opening advance — Dave's Bar alone (money-sweep W10)"
     }
     expect(naming).toEqual(["panterasbox-lounge/content/world/lounge/idea/business.yaml"]);
     const bar = loadLounge("idea/business.yaml");
-    // The row's comment derives it: 46 lines × the duty's 3z carriage = 138,
-    // + 26 of weekday wages → 164, rounded up to 170. ⚠ The goods a hauler
+    // The row's comment derives it: 48 lines × the duty's 3z carriage = 144
+    // (sanitation W8's paper and soap made it 48), + 26 of weekday wages →
+    // 170. ⚠ The goods a hauler
     // fronts are reimbursed on top (owner, 2026-12-17), so a full restock
     // from an empty rail is far more than the advance — the keeper orders
     // only what the till funds; the owner kept 170.
     const lines = (bar.data?.parLines ?? []) as { level: number }[];
     const carriage = lines.length * 3;
-    expect(carriage).toBe(138);
+    expect(carriage).toBe(144);
     expect(bar.data?.openingAdvance).toBe(170);
     expect(bar.data?.openingAdvance).toBeGreaterThanOrEqual(carriage + 26);
   });

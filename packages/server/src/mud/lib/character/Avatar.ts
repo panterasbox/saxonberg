@@ -1629,13 +1629,16 @@ export default abstract class Avatar extends AvatarBase {
     // (underwater D11). You are treading water again.
     if (MixinApi.isRespiration(this)) this.releaseHold();
     this.announceSessionPresence(reconnect, interactive);
-    // ⭐ How the night went (sleep D11), after the arrival's own text.
-    if (!reconnect && this._nightLine !== null) {
+    // ⭐ How the night went (sleep D11), after the arrival's own text — and
+    // the urge as it stands, told to the one now listening (sanitation W10:
+    // the night's own cue was said before anybody was).
+    if (!reconnect) {
       const line = this._nightLine;
       this._nightLine = null;
       ScheduleApi.schedule(0, () => {
         if (this.isDestroyed()) return;
-        MessageApi.scene(this).topic('self.body').toSelf(Mml.compose`${line}`).send();
+        if (line !== null) MessageApi.scene(this).topic('self.body').toSelf(Mml.compose`${line}`).send();
+        if (MixinApi.isExerting(this)) this.retellUrge();
       });
     }
   }

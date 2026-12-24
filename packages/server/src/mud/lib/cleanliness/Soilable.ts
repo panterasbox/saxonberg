@@ -24,7 +24,18 @@
  * ⭐ **Blood is a sample.** A `blood` deposit made by a bleeding body keeps
  * a {@link StainRecord} — the bleeder's TRUE type and system, the way a
  * drawn `BloodUnit` does — so `analyze blood <shirt>` can read whose it
- * was. It is the one place `by` is kept; every other kind is anonymous.
+ * was.
+ *
+ * ⭐⭐ **The dirt remembers who left it** (sanitation D17, requirements
+ * pattern 1): every deposit made `by` somebody keeps their name beside it
+ * (`leftBy`, per site and kind — the last to leave it there, and whether
+ * it was an accident: a body's blood always is, the limit is), saved with
+ * the deposits, gone with the dirt. Ordinary wear (no `by`) names nobody.
+ * Two beats are read off it, by this mixin and nobody else — `soil` when
+ * the next body in finds somebody else's dirt past what the place expects
+ * ({@link Soilable.noteFoundBy}), `tidy` when somebody cleans dirt that was
+ * not theirs (any removal `by` a cleaner that takes it). Nothing is written
+ * per use; only a trope that fires writes anything lasting.
  *
  * What WASHING does (`wash(spec)`, the chemistry) and the clean TIERS the
  * kitchen and the clinic read are on this mixin too — the mixin is the
@@ -36,8 +47,11 @@
 
 import { Aroma } from '../perception/Aroma';
 import type { SmellNote } from '../perception/Smell';
-import type { NestingConstructor, FieldMeta } from '../mixin';
+import { Mixins, type NestingConstructor, type FieldMeta } from '../mixin';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies, type SecurityPolicy } from '../security/SecurityPolicies';
 import type { Stuff } from '../stuff/Stuff';
+import type { Employed } from '../employment/Employed';
 import type { AugmentOpts, MarkupAugmenter } from '../../api/mml';
 import { AppApi } from '../../api/app';
 import { MixinApi } from '../../api/mixin';
@@ -49,9 +63,15 @@ import { Contamination } from '../material/Contaminable';
 import { BrushableMixin, type BrushRefusal, type BrushResult } from './Brushable';
 import type { BrushOffer } from '../material/DecayMark';
 import { WashableMixin } from './Washable';
+import { CarriedLoads, type CarriedRecord } from './CarriedLoads';
+import { Commons } from './Commons';
 import { DirtKinds, type DirtKindDescriptor } from './DirtKind';
 import type { CleanserAction, CleanserDescriptor } from './Cleanser';
 import { MaterialApi } from '../../api/material';
+import { NarrativeApi } from '../../api/narrative';
+import { PerceptionApi } from '../../api/perception';
+import { ExecutionContextApi } from '../../api/execution-context';
+import type { BeatParam } from '../narrative/Beat';
 
 /** The four soil bands, cleanest first — words, ordinal. */
 export const SOIL_BANDS = ['clean', 'marked', 'soiled', 'filthy'] as const;
@@ -168,6 +188,33 @@ export interface WashSpec {
   effort: number;
   /** Other things in the same water (the bleed of an unfast dye). */
   coWashed?: readonly Stuff[];
+  /**
+   * ⭐ Who is washing (sanitation D17) — the dirt a wash takes was theirs
+   * or somebody else's; `null`/absent is a wash by nobody in particular.
+   */
+  by?: Stuff | null;
+}
+
+/**
+ * ⭐ Who left a deposit (sanitation D17): an identity path, whether it was
+ * an accident (fortune, not choice), and whether it has been found and told
+ * (P32, finalize audit — saved with the dirt, so a restart never tells it
+ * twice). Plain, so it rides the snapshot.
+ */
+export interface LeftBy {
+  by: string;
+  accident?: true;
+  told?: true;
+}
+
+/** One remembered deposit, as a reader sees it. */
+export interface LeftByEntry {
+  site: string;
+  kind: string;
+  by: string;
+  accident: boolean;
+  /** Already found and told — saved with the dirt, so ten arrivals (or a restart) tell it once. */
+  told: boolean;
 }
 
 /** What lifts one dirt kind at one site (`Soilable.liftedBy`). */
@@ -197,8 +244,37 @@ export interface Soilable {
    * ⭐ THE writer. Deposit `amount` of dirt `kind` at `site` (`''` = the
    * whole thing). `by` is the source — kept only for blood (the sample).
    * Clears the heat stamp: a sterile thing touched is no longer sterile.
+   * ⭐ `carrying` — a live pathogen load the deposit carries and whose it
+   * was (sanitation D19): an infected body's waste, a hand that touched it.
    */
-  soil(kind: string, amount: number, by?: Stuff | null, site?: string): void;
+  soil(
+    kind: string,
+    amount: number,
+    by?: Stuff | null,
+    site?: string,
+    carrying?: CarriedLoads | null,
+    accident?: boolean,
+  ): void;
+  /** ⭐ Does any deposit here remember who left it (cheap; the commons' first ask)? */
+  hasLeftBy(): boolean;
+  /** Who left the dirt at `site` (`''` the whole thing), kind by kind. */
+  leftByAt(site?: string): LeftByEntry[];
+  /** Mark one remembered deposit found and told (the runtime mark). */
+  markLeftByTold(site: string, kind: string): void;
+  /**
+   * ⭐⭐ `finder` came in and found this (sanitation D17): the `soil` beat
+   * (what: place), when this thing's band is past what the place it is
+   * found in expects (its house rules, D146), the dirt at fault was left by
+   * somebody other than the finder, not by accident, and nobody has been
+   * told of it yet. Asked by the crossing (the floor) or the stall the
+   * finder entered; the place's rules are read only when such dirt is here.
+   */
+  noteFoundBy(finder: Stuff): Promise<void>;
+  /**
+   * ⭐ What the dirt at `site` carries, with its source (sanitation F4) —
+   * empty where no infected waste or hand has touched it.
+   */
+  carriedLoadsAt(site?: string): CarriedLoads;
   /** Total load at `site`; with no site, the worst site. */
   soilAt(site?: string): number;
   /** One kind's load at `site`. */
@@ -209,8 +285,13 @@ export interface Soilable {
   soilKinds(site?: string): string[];
   /** Every site carrying anything. */
   soilSites(): string[];
-  /** Remove `fraction` of one kind at `site`; returns the amount removed. */
-  removeSoil(kind: string, fraction: number, site?: string): number;
+  /**
+   * Remove `fraction` of one kind at `site`; returns the amount removed.
+   * ⭐ `by` — who cleaned it (sanitation D17): a removal by somebody that
+   * takes the deposit (all of it, or at least half) takes its name with
+   * it, and when the name was somebody else's it is a `tidy`.
+   */
+  removeSoil(kind: string, fraction: number, site?: string, by?: Stuff | null): number;
   /** Whether `kind` at `site` has SET (a hot-washed blood stain). */
   isSoilSet(kind: string, site?: string): boolean;
   /** Mark `kind` at `site` set (or not). */
@@ -323,6 +404,7 @@ export interface Soilable {
 
   // Public so the applier and the persistence spine can reflect into them.
   deposits: Record<string, number>;
+  leftBy: Record<string, LeftBy>;
   fixedDeposits: string[];
   stains: StainRecord[];
   washes: Record<string, WashStamp>;
@@ -338,7 +420,7 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
   // ⭐ A soilable thing is washed (`WashableMixin`, controller-liquidity W7c):
   // `wash` asks it the plan, and the default washes the load by `washSite`.
   // …and brushed (`BrushableMixin`, decomposition D9): the loose dirt out.
-  return class SoilableMixin extends WashableMixin(BrushableMixin(Base)) implements Soilable {
+  class SoilableMixin extends WashableMixin(BrushableMixin(Base)) implements Soilable {
     static _mixinName: string = 'SoilableMixin';
 
     static fieldMeta: FieldMeta = {
@@ -350,6 +432,14 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       washes: { persistent: true, runtimeState: true },
       heat: { persistent: true, runtimeState: true },
       bath: { persistent: true, runtimeState: true },
+      // ⭐ Site → what its dirt carries and whose it was (sanitation F4):
+      // saved with the deposits, in whatever keeps this thing; empty on every
+      // thing no infected waste or hand has touched.
+      carried: { persistent: true, runtimeState: true, spoiler: 2 },
+      // ⭐ `site|kind` → who left it (sanitation D17): saved with the
+      // deposits in whatever keeps this thing; empty wherever only wear
+      // (no `by`) has touched it, which is nearly everywhere.
+      leftBy: { persistent: true, runtimeState: true },
     };
 
     static markupAugmenters: MarkupAugmenter[] = [soilAugmenter];
@@ -359,6 +449,16 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
     /** Deposit keys whose dirt has SET (a hot-washed blood stain). */
     public fixedDeposits: string[] = [];
     public stains: StainRecord[] = [];
+    /** Site → the live load its dirt carries, with its source (F4). `{}` = none. */
+    public carried: Record<string, CarriedRecord> = {};
+    /** `${site}|${kind}` → who left it (D17). `{}` = nobody's. */
+    public leftBy: Record<string, LeftBy> = {};
+    /**
+     * The tidies one cleaning is taking, by leaver, until it ends — a wash
+     * takes urine and feces in one go, and that is one `tidy`, not two.
+     * Runtime only; emptied as the beats are handed over.
+     */
+    private pendingTidy: Map<string, { cleaner: Stuff; cleanerId: string; accident: boolean }> | null = null;
     /** Site → the last wash there. */
     /** ⭐ The wash, heat and bath stamps move by the time away (cast-in-winter D7). */
     public rebaseClocks(deltaS: number): void {
@@ -390,15 +490,126 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       this.stains = stains.map((s) => ({ ...s }));
     }
 
+    /** The restore door for what the dirt carries: plain records, re-checked. */
+    public setCarried(value: Record<string, CarriedRecord>): void {
+      const out: Record<string, CarriedRecord> = {};
+      for (const [site, rec] of Object.entries(value ?? {})) {
+        const c = new CarriedLoads(rec);
+        if (!c.isEmpty()) out[site] = c.record();
+      }
+      this.carried = out;
+    }
+
+    public carriedLoadsAt(site: string = WHOLE_SITE): CarriedLoads {
+      return new CarriedLoads(this.carried[site]);
+    }
+
+    /** The restore door for who left the dirt: plain records, re-checked. */
+    public setLeftBy(value: Record<string, LeftBy>): void {
+      const out: Record<string, LeftBy> = {};
+      for (const [key, rec] of Object.entries(value ?? {})) {
+        if (!rec || typeof rec.by !== 'string' || rec.by === '') continue;
+        out[key] = {
+          by: rec.by,
+          ...(rec.accident === true ? { accident: true as const } : {}),
+          ...(rec.told === true ? { told: true as const } : {}),
+        };
+      }
+      this.leftBy = out;
+    }
+
+    public hasLeftBy(): boolean {
+      return Object.keys(this.leftBy).length > 0;
+    }
+
+    public leftByAt(site: string = WHOLE_SITE): LeftByEntry[] {
+      const out: LeftByEntry[] = [];
+      for (const [key, rec] of Object.entries(this.leftBy)) {
+        const [s, kind] = splitKey(key);
+        if (s !== site || !((this.deposits[key] ?? 0) > 0)) continue;
+        out.push({ site: s, kind, by: rec.by, accident: rec.accident === true, told: rec.told === true });
+      }
+      return out;
+    }
+
+    /**
+     * ⭐ Only the leaver's own body marks its dirt told (finalize audit): the
+     * hands walked out unwashed are the ones the beat names.
+     */
+    @CallSecurity(
+      SecurityPolicies.FromMixin(Mixins.Hygiene, {
+        where: (caller, target, _m, args) => {
+          const me = (caller as Stuff).getIdentityPath();
+          const [site, kind] = args as [string, string];
+          return !!me && (target as Stuff & Soilable).leftByAt(site).some((e) => e.kind === kind && e.by === me);
+        },
+      }),
+    )
+    public markLeftByTold(site: string, kind: string): void {
+      const key = depositKey(site, kind);
+      const rec = this.leftBy[key];
+      if (rec && rec.told !== true) this.leftBy = { ...this.leftBy, [key]: { ...rec, told: true } };
+    }
+
+    public async noteFoundBy(finder: Stuff): Promise<void> {
+      const finderId = finder.getIdentityPath();
+      if (!finderId) return;
+      // Somebody else's untold dirt first — a place's rules are read only for it.
+      const untold = (): Array<[string, LeftBy]> =>
+        Object.entries(this.leftBy).filter(
+          ([key, rec]) =>
+            rec.accident !== true && rec.by !== finderId && rec.told !== true && (this.deposits[key] ?? 0) > 0,
+        );
+      if (untold().length === 0) return;
+      // ⚠ Imported on use: the place sits above the dirt in the import graph.
+      const { default: Location } = await import('../place/Location');
+      const place = this.commonsPlace();
+      if (!(place instanceof Location)) return;
+      const norm = await new Commons(place).upkeep();
+      if (norm === null) return;
+      let worst: { site: string; rec: LeftBy; load: number } | null = null;
+      for (const [key, rec] of untold()) {
+        const load = this.deposits[key] ?? 0;
+        const [site] = splitKey(key);
+        if (SOIL_BANDS.indexOf(this.soilBand(site)) <= SOIL_BANDS.indexOf(norm)) continue;
+        if (worst === null || load > worst.load) worst = { site, rec, load };
+      }
+      if (worst === null) return;
+      // Told once: every deposit of theirs here is found with it.
+      const leaver = worst.rec.by;
+      this.leftBy = Object.fromEntries(
+        Object.entries(this.leftBy).map(([key, rec]) => [key, rec.by === leaver ? { ...rec, told: true as const } : rec]),
+      );
+      this.raiseCommonsBeat({
+        beat: 'soil',
+        roles: { soiler: leaver, affected: finderId },
+        params: { what: 'place', norm, band: this.soilBand(worst.site), place: place.getPresentation() },
+        witnesses: PerceptionApi.witnessesOf(finder, { exclude: [leaver] }),
+        where: placePathOf(place),
+      });
+    }
+
     // ---------- the writer ----------
 
+    /**
+     * ⭐ `by` names who LEFT it (finalize audit — forged attribution): nobody,
+     * the thing's own code (a toilet's bowl, named for its user), the caller
+     * itself, the person acting, or a body's own deposits on what it wears
+     * and stands on (Hygiene's doors, gated alike).
+     */
+    @CallSecurity(SecurityPolicies.AnyOf(namesItsDoer(2), SecurityPolicies.FromMixin(Mixins.Hygiene)))
     public soil(
       kind: string,
       amount: number,
       by: Stuff | null = null,
       site: string = WHOLE_SITE,
+      carrying: CarriedLoads | null = null,
+      accident: boolean = false,
     ): void {
       if (!kind || !(amount > 0)) return;
+      if (carrying && !carrying.isEmpty()) {
+        this.carried = { ...this.carried, [site]: this.carriedLoadsAt(site).merge(carrying).record() };
+      }
       // ⭐ The act that makes a deposit loads its kind's row (by path),
       // so every later read of it is resident.
       this.dirtKind(kind);
@@ -408,11 +619,24 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       this.deposits = { ...this.deposits, [key]: round(next) };
       this.heat = null;
       if (by && kind === DirtKinds.BLOOD) this.keepSample(site, kind, by);
+      // ⭐ Who left it (D17): the last to leave dirt of this kind here. A
+      // body's blood is never left by choice — a bleed, a kill, a carcass —
+      // so it is always an accident; the limit says so itself.
+      const leaver = by ? (by.getIdentityPath() ?? '') : '';
+      if (leaver !== '') {
+        const accidental = accident || kind === DirtKinds.BLOOD;
+        // Fresh dirt is untold, whoever's it was before.
+        this.leftBy = { ...this.leftBy, [key]: accidental ? { by: leaver, accident: true } : { by: leaver } };
+      }
       const self = this as unknown as Stuff;
       if (MixinApi.isContaminable(self)) {
         const row = this.dirtKind(kind);
         for (const [pathogen, severity] of Object.entries(row?.contaminates ?? {})) {
           self.contaminate(pathogen, Math.min(1, severity * amount));
+        }
+        // …and what the deposit carried, on a surface that keeps a load (D19).
+        for (const [pathogen, load] of Object.entries(carrying?.loads() ?? {})) {
+          self.contaminate(pathogen, Math.min(1, load));
         }
       }
     }
@@ -476,16 +700,24 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       }
     }
 
+    /** ⭐ `by` names who CLEANED it — the same contract as {@link soil}'s leaver (finalize audit). */
+    @CallSecurity(namesItsDoer(3))
     public removeSoil(
       kind: string,
       fraction: number,
       site: string = WHOLE_SITE,
+      by: Stuff | null = null,
     ): number {
       const key = depositKey(site, kind);
       const prior = this.deposits[key] ?? 0;
       if (!(prior > 0) || !(fraction > 0)) return 0;
+      // ⭐ A hand on shift cleaning a place: what it read as they took it
+      // goes on their shift's tally (sanitation D17).
+      const keeper = by && MixinApi.isEmployed(by) && by.isOnShift() ? by : null;
+      const bandBefore = keeper ? this.soilBand(site) : null;
       const f = Math.min(1, fraction);
       const left = round(prior * (1 - f));
+      const siteBefore = this.siteTotal(site);
       const next = { ...this.deposits };
       if (left < 0.005) {
         delete next[key];
@@ -498,7 +730,149 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
         next[key] = left;
       }
       this.deposits = next;
-      return prior - (next[key] ?? 0);
+      // ⭐ What the site's dirt carried goes with it, by the share taken (F4).
+      if (this.carried[site]) {
+        const siteAfter = this.siteTotal(site);
+        const kept = siteBefore > 0 ? siteAfter / siteBefore : 0;
+        const c = this.carriedLoadsAt(site).scaled(kept);
+        const rest = { ...this.carried };
+        // ⭐ A site that comes up clean carries nothing (sanitation W10): the
+        // film a soap wash leaves kept a share of the organism riding it, so
+        // hands scrubbed clean still put salmonella in the drink.
+        if (siteAfter < 0.005 || c.isEmpty() || this.soilBand(site) === 'clean') delete rest[site];
+        else rest[site] = c.record();
+        this.carried = rest;
+      }
+      const removed = prior - (next[key] ?? 0);
+      this.takeLeftBy(key, prior, removed, by);
+      if (keeper && bandBefore !== null && removed > 0) this.noteKeeperCleaned(keeper, bandBefore);
+      return removed;
+    }
+
+    /** The place's own surfaces only — a floor, a fixture — never a body or what it wears. */
+    private noteKeeperCleaned(keeper: Stuff & Employed, band: SoilBand): void {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isAdornment(self) && !(MixinApi.isContainable(self) && self.isFixedInPlace())) return;
+      const path = this.commonsPlace()?.getTemplatePath();
+      if (path) keeper.noteShiftCleaning(path, band);
+    }
+
+    /**
+     * ⭐ A removal took (some of) a remembered deposit (D17): gone, or at
+     * least half of it taken by somebody, and its name goes with it — and
+     * when the name was somebody else's, the cleaner tidied up after them.
+     */
+    private takeLeftBy(key: string, prior: number, removed: number, by: Stuff | null): void {
+      const rec = this.leftBy[key];
+      if (!rec) return;
+      const gone = !((this.deposits[key] ?? 0) > 0);
+      const cleaner = by ? (by.getIdentityPath() ?? '') : '';
+      if (!gone && !(cleaner !== '' && removed >= prior / 2)) return;
+      const rest = { ...this.leftBy };
+      delete rest[key];
+      this.leftBy = rest;
+      if (by && cleaner !== '' && cleaner !== rec.by) this.noteTidiedBy(by, cleaner, rec);
+    }
+
+    /**
+     * ⭐ `tidy` (D17): `cleaner` took dirt somebody else left. Everything one
+     * cleaning takes (every kind, every site) is gathered and handed over as
+     * one beat per leaver once the cleaning is done — the gathering ends at
+     * the first await. Raised only where the place expects something
+     * (decision 28): a norm resolves for it. `onShift` is whether the cleaner
+     * is on shift in a seat that `keeps` this place (W7); `accident` the
+     * dirt's own mark (any of it, for that leaver).
+     */
+    private noteTidiedBy(cleaner: Stuff, cleanerId: string, rec: LeftBy): void {
+      const accident = rec.accident === true;
+      if (this.pendingTidy !== null) {
+        const had = this.pendingTidy.get(rec.by);
+        this.pendingTidy.set(rec.by, { cleaner, cleanerId, accident: accident || (had?.accident ?? false) });
+        return;
+      }
+      const pending = new Map([[rec.by, { cleaner, cleanerId, accident }]]);
+      this.pendingTidy = pending;
+      const act = ExecutionContextApi.getCurrentAct();
+      void (async () => {
+        // ⚠ Imported on use: the place sits above the dirt in the import graph.
+        const { default: Location } = await import('../place/Location');
+        this.pendingTidy = null;
+        const place = this.commonsPlace();
+        if (!(place instanceof Location)) return;
+        const norm = await new Commons(place).upkeep();
+        if (norm === null) return;
+        const where = placePathOf(place);
+        const here = [place.getTemplatePath(), place.premisesPath(), where];
+        for (const [leaver, t] of pending) {
+          const onShift =
+            MixinApi.isEmployed(t.cleaner) && t.cleaner.keepsOnShift().some((p) => here.includes(p));
+          this.raiseCommonsBeat(
+            {
+              beat: 'tidy',
+              roles: { tidier: t.cleanerId, for: leaver },
+              params: { accident: t.accident, onShift, norm, place: place.getPresentation() },
+              witnesses: PerceptionApi.witnessesOf(t.cleaner, { exclude: [leaver] }),
+              where,
+            },
+            act,
+          );
+        }
+      })().catch((err: unknown) => {
+        this.pendingTidy = null;
+        console.error('commons: a tidy was not read', err);
+      });
+    }
+
+    /** The place this thing is found in: a floor's room, else where it stands (a stall's toilet: the restroom). */
+    private commonsPlace(): Stuff | null {
+      const self = this as unknown as Stuff;
+      if (MixinApi.isAdornment(self)) return self.getAdornedTo();
+      return MixinApi.isContainable(self) ? self.getEnclosingPlace() : null;
+    }
+
+    /**
+     * Whom each party saw as the beat was raised (finalize audit): a leaver
+     * long gone is seen by nobody, so the finder's telling reads *someone*.
+     */
+    private perceivedAmong(ids: readonly string[]): Readonly<Record<string, readonly string[]>> {
+      const out: Record<string, readonly string[]> = {};
+      for (const viewer of ids) {
+        const body = StuffApi.findByIdentityPath(viewer)[0];
+        out[viewer] = Object.freeze(
+          ids.filter((id) => {
+            const other = id === viewer ? undefined : StuffApi.findByIdentityPath(id)[0];
+            return body !== undefined && other !== undefined && PerceptionApi.perceives(body, other);
+          }),
+        );
+      }
+      return Object.freeze(out);
+    }
+
+    /** Hand the matcher one commons beat — non-durable (D18): a trope may only close on it. */
+    private raiseCommonsBeat(
+      b: {
+        beat: 'soil' | 'tidy';
+        roles: Record<string, string>;
+        params: Record<string, BeatParam>;
+        witnesses: readonly string[];
+        where: string | null;
+      },
+      act = ExecutionContextApi.getCurrentAct(),
+    ): void {
+      NarrativeApi.occurred(
+        Object.freeze({
+          beat: b.beat,
+          roles: Object.freeze({ ...b.roles }),
+          params: Object.freeze({ ...b.params }),
+          witnesses: Object.freeze([...b.witnesses]),
+          perceived: this.perceivedAmong(Object.values(b.roles)),
+          actId: act?.actId ?? '',
+          causeId: act?.causeId ?? null,
+          at: nowS(),
+          where: b.where,
+          durable: false,
+        }),
+      ).catch((err: unknown) => console.error(`narrative: a ${b.beat} was not read`, err));
     }
 
     public describeSoil(site?: string): string {
@@ -784,7 +1158,7 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
         const fraction = clamp01(
           (base * fT * fEffort * (helped ? fHard : 1)) / (resist * soaked),
         );
-        const got = this.removeSoil(kind, fraction, site);
+        const got = this.removeSoil(kind, fraction, site, spec.by ?? null);
         if (got > 0) removed[kind] = got;
       }
       // ⭐ Washing REMOVES microbes from a surface (the shipped rule): a
@@ -867,10 +1241,29 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
         },
       ];
     }
-  };
+  }
+  return SoilableMixin;
 }
 
 // ---------- module-private helpers ----------
+
+/** A place's path for a beat's `where`. */
+/**
+ * ⭐ Who may name the doer at `args[i]` (finalize audit): nobody named, the
+ * thing's own code, the caller naming itself, or the person acting.
+ */
+function namesItsDoer(i: number): SecurityPolicy {
+  return SecurityPolicies.AnyOf(
+    SecurityPolicies.Custom((_c, _t, _m, args) => (args ?? [])[i] == null, `NamesNobody(${i})`),
+    SecurityPolicies.SelfOnly,
+    SecurityPolicies.SelfSubject(i),
+    SecurityPolicies.ActorSubject(i),
+  );
+}
+
+function placePathOf(place: Stuff): string | null {
+  return place.getIdentityPath() ?? place.getTemplatePath();
+}
 
 function depositKey(site: string, kind: string): string {
   return `${site}|${kind}`;

@@ -55,6 +55,19 @@ async function logic(): Promise<NarrativeLogic> {
  * saved ledger row, because no ledger keeps them yet: a kept animal's care
  * (`provide`), a listener's memory (`tell`, an asserted beat), the blood
  * bank's gift (the shortage is a fact only the bank holds at that moment).
+ * ⭐ And the commons (sanitation D17, beat vocabulary v3), each the one
+ * object whose own state holds both people at that moment: dirt that
+ * remembers who left it (`soil` found, `tidy` cleaned — `SoilableMixin`),
+ * hands that leave a restroom unwashed (`soil` — `HygieneMixin`), an
+ * illness that remembers whose hands carried it (`trace` — `VitalsMixin`),
+ * and a shift judged at its end against the places its seat keeps (`soil`
+ * or `tidy` with `duty: shift` — `EmployedMixin`).
+ * The BEAT is persisted nowhere (the owner, 2026-12-21); what the seats
+ * read it off is, with the state it rides on: the dirt's `leftBy` (who left
+ * it, an accident, whether it was found and told — on the soilable thing,
+ * so a restart tells nothing twice), an infection's `carriedFrom` (whose
+ * hands it came from) and a payload's `handCarried` (the maker's hands in
+ * the food).
  * A residual list, counted by `lint:characterization`, that tropes build 2
  * retires: its incident memory gives each a ledger, and then they arrive by
  * {@link NarrativeApi.recorded} like every other beat.
@@ -63,6 +76,10 @@ const NON_DURABLE_SEATS = SecurityPolicies.AnyOf(
   SecurityPolicies.FromMixin('BondedMixin'),
   SecurityPolicies.FromMixin('BeliefStoreMixin'),
   SecurityPolicies.FromMixin('DonationBankMixin'),
+  SecurityPolicies.FromMixin('SoilableMixin'),
+  SecurityPolicies.FromMixin('HygieneMixin'),
+  SecurityPolicies.FromMixin('VitalsMixin'),
+  SecurityPolicies.FromMixin('EmployedMixin'),
 );
 
 export class NarrativeApi {
@@ -85,7 +102,8 @@ export class NarrativeApi {
 
   /**
    * ⚠ A NON-DURABLE beat happened (D14) — `provide`, `tell`, an asserted
-   * beat, the blood gift: admitted only from their seats (see
+   * beat, the blood gift, and the commons' `soil` · `tidy` · `trace`:
+   * admitted only from their seats (see
    * `NON_DURABLE_SEATS`). A trope may only close on one.
    */
   @CallSecurity(NON_DURABLE_SEATS)

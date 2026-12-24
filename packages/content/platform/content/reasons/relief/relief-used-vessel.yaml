@@ -1,0 +1,5 @@
+# `relieve in <vessel>` into a pot-sized one — a chamber pot (sanitation).
+facts:
+  vessel: text
+says: "You use the {{ vessel }}."
+topic: act.deed

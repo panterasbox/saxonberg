@@ -1,0 +1,26 @@
+# Urine — what a bladder holds and a vessel takes (sanitation): water
+# carrying urea and salt. A chamber pot, a cup, the bowl of a toilet that
+# will not flush. ⚠ It carries the identity tag `urine`, never `water`: it
+# is not what a basin rinses with, and it lists no nutrient: what water it
+# carries is no drink. It goes stale, and smells it. Its heat and how it
+# carries heat are water's, from the kind.
+extends: /stuff/idea/material/kind/water
+data:
+  nutrients: []
+  smells: [{ aroma: /base-library/aromas/living/rot/stale-urine, strength: 300 }]
+  name: urine
+  keywords: [urine]
+  appearance: pale yellow urine
+  density: 1020
+  electricalConductivity: 2
+  # Its phases are its water's, a little lowered and raised by what is
+  # dissolved in it; boiled, what leaves is steam.
+  meltingPoint: 271
+  latentHeatOfFusion: 334000
+  boilingPoint: 374
+  latentHeatOfVaporization: 2260000
+  vapourMaterial: /stuff/idea/material/gas/water-vapor
+  # Beer–Lambert α (1/m): faintly yellow, it dims light a little more than water.
+  lightAbsorption: 2
+  ph: 6
+  tags: [liquid, urine, once-living, conductive]

@@ -1,0 +1,40 @@
+# The café — ⭐ a place you STAY (sanitation, requirements § Where you go):
+# people sit over a cup here for an hour, so it has a restroom, and it is
+# the first drop-in. Its restroom door is ONE `exits:` entry naming the
+# restroom-door kind with no room behind it: the door mints a small restroom
+# the first time somebody goes through, standing where the door does — on
+# the market's parcel, draining where the market drains (the Wharfside
+# outfall) and drawing the market's water.
+#
+# Southeast off the square, which was a free way. No ambient of its own: lit
+# by spill from the square's open doorway, like the bakery.
+extends: /stuff/place/thick-brick-and-slate
+class: /platform/place/Hall
+data:
+  shortDescription: café
+  keywords: [cafe, café, coffee, "coffee room"]
+  register: definite
+  alternateNames: [coffee-house]
+  _address: terminus/city/market/cafe
+  longDescription: |
+    A narrow room with a window onto the square and the smell of roasting coffee worked into the plaster. Little marble tables stand down one side with bentwood chairs pushed under them, and a zinc counter runs along the other, a brass urn on it ticking as it cools.
+
+    Somebody has left a newspaper folded open at the racing results. A door marked RESTROOM stands at the back.
+  coords: { x: 1, y: -1, z: 0 }
+  exits:
+    northwest:
+      destination: /world/terminus/city/market/square
+      media: [ground]
+      edgeMinutes: 1
+    # ⭐ The drop-in (sanitation D13): a kind, and no destination.
+    restroom:
+      kind: /stuff/idea/exits/restroom-door
+  details:
+    urn:
+      keywords: [urn, brass, counter, zinc]
+      description: |
+        A tall brass urn with a spigot and a gauge glass, polished where hands go and dull everywhere else.
+    sign:
+      keywords: [sign, door, restroom, "restroom door"]
+      description: |
+        A painted board over the back door, RESTROOM in tidy capitals, and under it in smaller letters a request to leave it as you would wish to find it.

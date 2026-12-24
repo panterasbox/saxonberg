@@ -6,7 +6,7 @@
 import '../../../../test-bootstrap';
 import { spySaveMany } from '../../persistence/__tests__/pm-fake';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readdirSync, readFileSync } from 'fs';
+import { readdirSync, readFileSync, statSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
@@ -20,23 +20,35 @@ import { StuffApi } from '../../../api/stuff';
 import { DocumentApi } from '../../../api/document';
 import { NarrativeApi } from '../../../api/narrative';
 import { ExecutionContextApi, FrameKind } from '../../../api/execution-context';
-import { makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { asModule, makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { NarrativeLogic } from '../../../platform/idea/api/NarrativeLogic';
+import type { BeatOccurrence, BeatParam } from '../Beat';
 import { TemplatePaths } from '../../paths';
+import { BeliefStoreMixin } from '../../belief/BeliefStore';
+import type { NounPhrase } from '../../description/NounPhrase';
 
 /** A player: the `PrimaryAvatar` row, its own minted identity (D17). */
 const ROW = TemplatePaths.primaryAvatar;
 
 const ROSTER = join(dirname(fileURLToPath(import.meta.url)), '../../../../../../content/morality-commons/content');
+/** A shipped dir's documents, its family folders too (`tropes/commons/`). */
 const read = (dir: string): Array<{ path: string; data: Record<string, unknown> }> =>
-  readdirSync(join(ROSTER, dir))
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => ({
+  readdirSync(join(ROSTER, dir)).flatMap((f) => {
+    if (statSync(join(ROSTER, dir, f)).isDirectory()) return read(`${dir}/${f}`);
+    if (!f.endsWith('.yaml')) return [];
+    return [{
       path: `/morality/${dir}/${f.replace(/\.yaml$/, '')}`,
       data: YAML.parse(readFileSync(join(ROSTER, dir, f), 'utf8')) as Record<string, unknown>,
-    }));
+    }];
+  });
 
 class Person extends PersonaMixin(DispositionedMixin(AdvancementMixin(Idea))) {
   static _mixinName = 'RosterTestPerson';
+}
+
+/** A person who remembers names — the belief layer's recognition face. */
+class Knower extends BeliefStoreMixin(PersonaMixin(DispositionedMixin(AdvancementMixin(Idea)))) {
+  static _mixinName = 'RosterTestKnower';
 }
 
 let store: Map<string, Record<string, unknown>>;
@@ -84,7 +96,7 @@ async function asAct(id: string, who: unknown, fn: () => Promise<void>): Promise
 describe('the commons roster', () => {
   it('every trope row parses', () => {
     const tropes = read('tropes');
-    expect(tropes.length).toBeGreaterThanOrEqual(18);
+    expect(tropes.length).toBeGreaterThanOrEqual(30);
     for (const t of tropes) expect(() => NarrativeApi.tropes().parse(t.data, t.path)).not.toThrow();
   });
 
@@ -120,5 +132,284 @@ describe('the commons roster', () => {
       ['patience', -1],
       ['diligence', -1],
     ]);
+  });
+});
+
+/**
+ * ⭐⭐ The sanitation tropes (sanitation D22, requirements § The tropes it
+ * plays): nine rows for seven tropes, each closing in one step on the beat
+ * its seat raises, with the params the seat writes (`what`, `duty`, `staff`,
+ * `accident`, `onShift`, `foul`) — and each told with the incident's own
+ * words (`place`, `organism`), never a hard-coded noun. Driven through the
+ * real matcher; the seats themselves are tested where they live (the dirt,
+ * the hands, the illness, the shift).
+ */
+describe('the commons tropes (sanitation)', () => {
+  const MARA = '/platform/agent/Avatar/mara';
+  const BO = '/platform/agent/Avatar/bo';
+  const BAR = '/test/idea/house';
+
+  function occ(beat: string, roles: Record<string, string>, params: Record<string, BeatParam>): BeatOccurrence {
+    return Object.freeze({
+      beat,
+      roles: Object.freeze(roles),
+      params: Object.freeze(params),
+      witnesses: Object.freeze([BO]),
+      actId: `act-${ids++}`,
+      causeId: null,
+      at: 1,
+      where: '/test/restroom',
+      durable: false,
+    });
+  }
+
+  async function raise(o: BeatOccurrence): Promise<void> {
+    const logic = StuffApi.singletonSync('/platform/idea/api/narrative', () => new NarrativeLogic());
+    await asModule('/api/narrative#NarrativeApi', () => logic.occurred([o]));
+    await settle();
+  }
+
+  function people(): void {
+    makeStuffAtPath(() => new Person(), ROW, MARA);
+    makeStuffAtPath(() => new Person(), ROW, BO);
+  }
+
+  const traitsOf = (key: string): Array<[unknown, unknown, unknown]> =>
+    rows('disposition_events')
+      .filter((r) => r.trope === key)
+      .map((r) => [r.subject ?? r.identityPath ?? r.who, r.disposition, r.valence]);
+  const tagged = (r: Record<string, unknown>, key: string): boolean =>
+    Array.isArray(r.tags) && (r.tags as unknown[]).includes(`trope:${key}`);
+  const toldText = (key: string): string[] =>
+    rows('chronicles')
+      .filter((r) => tagged(r, key))
+      .map((r) => String(r.text ?? ''));
+  const fired = (key: string): boolean =>
+    rows('disposition_events').some((r) => r.trope === key) || toldText(key).length > 0;
+  /** The telling as a chronicle reads it: the cast here are unnamed (*something*), the incident's words filled in. */
+  // A telling is a sentence: its first letter is raised after substitution.
+  const rendered = (telling: string): string =>
+    telling
+      .replace('{{ place }}', 'the restroom')
+      .replace('{{ organism }}', 'salmonella')
+      .replace(/\{\{ \w+ \}\}/g, 'something')
+      .replace(/^\w/, (c) => c.toUpperCase());
+
+  it.each([
+    [
+      'leaving-it-for-the-next-person',
+      occ('soil', { soiler: MARA, affected: BO }, { what: 'place', norm: 'clean', band: 'soiled', place: 'the restroom' }),
+      [['diligence', -1], ['compassion', -1]],
+      '{{ leaver }} left {{ place }} worse than they found it, and {{ next }} went in after them.',
+    ],
+    [
+      'cleaning-up-after-someone-else',
+      occ('tidy', { tidier: MARA, for: BO }, { accident: false, onShift: false, norm: 'clean', place: 'the restroom' }),
+      [['generosity', 2]],
+      "{{ cleaner }} cleaned up a mess in {{ place }} that wasn't theirs.",
+    ],
+    [
+      'covering-for-someone',
+      occ('tidy', { tidier: MARA, for: BO }, { accident: true, onShift: false, norm: 'clean', place: 'the restroom' }),
+      [['compassion', 2]],
+      '{{ helper }} helped {{ helped }} clean up after an accident.',
+    ],
+    [
+      'just-doing-the-job',
+      occ('tidy', { tidier: MARA, for: BAR }, { duty: 'shift', norm: 'clean', place: 'the restroom' }),
+      [['diligence', 1]],
+      '{{ keeper }} kept {{ place }} clean through their shift.',
+    ],
+    [
+      'letting-it-go',
+      occ('soil', { soiler: MARA, affected: BAR }, { duty: 'shift', norm: 'clean', band: 'filthy', place: 'the restroom' }),
+      [['diligence', -2]],
+      '{{ keeper }} let {{ place }} go on their shift.',
+    ],
+    [
+      'didnt-wash-your-hands',
+      occ('soil', { soiler: MARA, affected: BO }, { what: 'hands', staff: false, norm: 'marked', band: 'soiled', place: 'the restroom' }),
+      [['diligence', -1]],
+      '{{ person }} left {{ place }} without washing their hands, and {{ witness }} saw.',
+    ],
+    [
+      'didnt-wash-your-hands-on-the-job',
+      occ('soil', { soiler: MARA, affected: BO }, { what: 'hands', staff: true, norm: 'marked', band: 'soiled', place: 'the restroom' }),
+      [['diligence', -2]],
+      '{{ person }} left {{ place }} without washing their hands, and {{ witness }} saw.',
+    ],
+    [
+      'typhoid-mary',
+      occ('trace', { carrier: MARA, sick: BO }, { organism: 'salmonella' }),
+      [['compassion', -2]],
+      "The {{ organism }} that laid {{ sick }} low came from {{ carrier }}'s hands.",
+    ],
+    [
+      'fouling-someones-doorstep',
+      occ('harm', { harmer: MARA, harmed: BO }, { sessionId: 'foul:/home/bo:act', consented: false, foul: true }),
+      [],
+      "{{ fouler }} fouled {{ owner }}'s home.",
+    ],
+  ])('⭐ *%s* fires on its beat, and is told with the incident\'s words', async (key, o, traits, telling) => {
+    people();
+    await raise(o);
+    expect(traitsOf(key).map(([, d, v]) => [d, v])).toEqual(traits);
+    const told = toldText(key);
+    expect(told.length).toBeGreaterThan(0);
+    for (const text of told) expect(text).toBe(rendered(telling));
+    // ⭐ Nothing in a row hard-codes the place or the organism (D22).
+    expect(telling).not.toMatch(/restroom|salmonella/);
+  });
+
+  it('⭐ a player is characterized though the spine files them as `<row>#<key>` (D91)', async () => {
+    const mara = makeStuffAtPath(() => new Person(), ROW, MARA);
+    makeStuffAtPath(() => new Person(), ROW, BO);
+    // A signed-in body's snapshot key makes its durable handle `<row>#<key>`.
+    vi.spyOn(Person.prototype, 'getDurableHandle').mockReturnValue(`${ROW}#${MARA}`);
+    expect(mara.getDurableHandle()).not.toBe(MARA);
+    await raise(occ('soil', { soiler: MARA, affected: BO }, { what: 'place', norm: 'clean', band: 'soiled', place: 'the restroom' }));
+    expect(traitsOf('leaving-it-for-the-next-person')).toHaveLength(2);
+    expect(toldText('leaving-it-for-the-next-person')).toHaveLength(2);
+  });
+
+  it('*Typhoid Mary* and *Fouling* cost renown, the smallest step', async () => {
+    people();
+    await raise(occ('trace', { carrier: MARA, sick: BO }, { organism: 'salmonella' }));
+    await raise(occ('harm', { harmer: MARA, harmed: BO }, { sessionId: 'foul:/home/bo:act', consented: false, foul: true }));
+    const renown = rows('renown_events').filter((r) => r.subject === MARA);
+    expect(renown.map((r) => (r.signal as { emote?: string }).emote)).toEqual(['frown', 'frown']);
+  });
+
+  it.each([
+    // The job is not generosity: a keeper's own place, on shift.
+    ['cleaning-up-after-someone-else', occ('tidy', { tidier: MARA, for: BO }, { accident: false, onShift: true, norm: 'clean', place: 'x' })],
+    // A shift's end carries `duty`, never `what` — it is not a finding.
+    ['leaving-it-for-the-next-person', occ('soil', { soiler: MARA, affected: BO }, { duty: 'shift', norm: 'clean', band: 'soiled', place: 'x' })],
+    // …nor `onShift`/`accident`: a kept shift is not a kindness.
+    ['cleaning-up-after-someone-else', occ('tidy', { tidier: MARA, for: BO }, { duty: 'shift', norm: 'clean', place: 'x' })],
+    ['covering-for-someone', occ('tidy', { tidier: MARA, for: BO }, { accident: false, onShift: false, norm: 'clean', place: 'x' })],
+    // A finding is not a shift.
+    ['letting-it-go', occ('soil', { soiler: MARA, affected: BO }, { what: 'place', norm: 'clean', band: 'soiled', place: 'x' })],
+    ['just-doing-the-job', occ('tidy', { tidier: MARA, for: BO }, { accident: false, onShift: false, norm: 'clean', place: 'x' })],
+    // The plain hands row and the staff row never both fire.
+    ['didnt-wash-your-hands', occ('soil', { soiler: MARA, affected: BO }, { what: 'hands', staff: true, norm: 'marked', band: 'soiled', place: 'x' })],
+    ['didnt-wash-your-hands-on-the-job', occ('soil', { soiler: MARA, affected: BO }, { what: 'hands', staff: false, norm: 'marked', band: 'soiled', place: 'x' })],
+    // A harm that is no fouling (a fight) is not one.
+    ['fouling-someones-doorstep', occ('harm', { harmer: MARA, harmed: BO }, { sessionId: 'fight:1', consented: false })],
+  ])('*%s* does not fire on a beat that is not its own', async (key, o) => {
+    people();
+    await raise(o);
+    expect(fired(key)).toBe(false);
+  });
+});
+
+/**
+ * ⭐⭐ A telling names only whom its chronicle's OWNER saw or knows
+ * (sanitation, finalize audit — the earned-only disclosure): each owner's
+ * own role reads them; another party reads the name the owner knows, else
+ * the handle they were seen as, else *someone*. Never the true name to a
+ * reader who never learned it.
+ */
+describe('a telling is lensed to the chronicle\'s owner', () => {
+  const MARA = '/platform/agent/Avatar/mara';
+  const BO = '/platform/agent/Avatar/bo';
+
+  function occ(
+    beat: string,
+    roles: Record<string, string>,
+    params: Record<string, BeatParam>,
+    perceived: Record<string, string[]>,
+  ): BeatOccurrence {
+    return Object.freeze({
+      beat,
+      roles: Object.freeze(roles),
+      params: Object.freeze(params),
+      witnesses: Object.freeze([BO]),
+      perceived: Object.freeze(perceived),
+      actId: `act-${ids++}`,
+      causeId: null,
+      at: 1,
+      where: '/test/restroom',
+      durable: false,
+    });
+  }
+
+  async function raise(o: BeatOccurrence): Promise<void> {
+    const logic = StuffApi.singletonSync('/platform/idea/api/narrative', () => new NarrativeLogic());
+    await asModule('/api/narrative#NarrativeApi', () => logic.occurred([o]));
+    await settle();
+  }
+
+  /** Mara and Bo, each with a true name and a handle; `boKnowsMara` gives Bo her name. */
+  function people(boKnowsMara = false): void {
+    const mara = makeStuffAtPath(() => new Knower(), ROW, MARA);
+    const bo = makeStuffAtPath(() => new Knower(), ROW, BO);
+    for (const [body, name, handle] of [[mara, 'Mara', 'a tall woman'], [bo, 'Bo', 'a short man']] as const) {
+      vi.spyOn(body, 'getPresentation').mockReturnValue(name);
+      vi.spyOn(body, 'handlePhrase').mockReturnValue({ render: () => handle } as unknown as NounPhrase);
+      vi.spyOn(body, 'knownNameOf').mockImplementation((id: string) =>
+        boKnowsMara && body === bo && id === MARA ? 'Mara' : null,
+      );
+    }
+  }
+
+  const chronicleOf = (owner: string, key: string): string[] =>
+    rows('chronicles')
+      .filter((r) => Array.isArray(r.tags) && (r.tags as unknown[]).includes(`trope:${key}`))
+      .filter((r) => r.owner === owner)
+      .map((r) => String(r.text ?? ''));
+
+  const LEFT = { what: 'place', norm: 'clean', band: 'soiled', place: 'the restroom' };
+  const HANDS = { what: 'hands', staff: false, norm: 'marked', band: 'soiled', place: 'the restroom' };
+
+  it('*Leaving It*: the finder never saw the leaver — each reads the other as *someone*', async () => {
+    people();
+    await raise(occ('soil', { soiler: MARA, affected: BO }, LEFT, { [MARA]: [], [BO]: [] }));
+    expect(chronicleOf(BO, 'leaving-it-for-the-next-person')).toContain(
+      'Someone left the restroom worse than they found it, and Bo went in after them.',
+    );
+    expect(chronicleOf(MARA, 'leaving-it-for-the-next-person')).toContain(
+      'Mara left the restroom worse than they found it, and someone went in after them.',
+    );
+  });
+
+  it('*Leaving It*: a finder who knows the leaver reads her name', async () => {
+    people(true);
+    await raise(occ('soil', { soiler: MARA, affected: BO }, LEFT, { [MARA]: [], [BO]: [] }));
+    expect(chronicleOf(BO, 'leaving-it-for-the-next-person')).toContain(
+      'Mara left the restroom worse than they found it, and Bo went in after them.',
+    );
+  });
+
+  it('*Didn\'t Wash*: a watcher the soiler did not perceive is *someone* to the soiler; the watcher saw her as she looked', async () => {
+    people();
+    await raise(occ('soil', { soiler: MARA, affected: BO }, HANDS, { [BO]: [MARA], [MARA]: [] }));
+    expect(chronicleOf(MARA, 'didnt-wash-your-hands')).toContain(
+      'Mara left the restroom without washing their hands, and someone saw.',
+    );
+    expect(chronicleOf(BO, 'didnt-wash-your-hands')).toContain(
+      // ⭐ A sentence opening on a handle is raised (finalize D164).
+      'A tall woman left the restroom without washing their hands, and Bo saw.',
+    );
+  });
+
+  it('*Didn\'t Wash*: a watcher the soiler did see reads as she saw him', async () => {
+    people();
+    await raise(occ('soil', { soiler: MARA, affected: BO }, HANDS, { [BO]: [MARA], [MARA]: [BO] }));
+    expect(chronicleOf(MARA, 'didnt-wash-your-hands')).toContain(
+      'Mara left the restroom without washing their hands, and a short man saw.',
+    );
+  });
+
+  it('*Typhoid Mary*: the sick read *someone\'s hands* unless they knew the cook', async () => {
+    people();
+    await raise(occ('trace', { carrier: MARA, sick: BO }, { organism: 'salmonella' }, {}));
+    expect(chronicleOf(BO, 'typhoid-mary')).toContain("The salmonella that laid Bo low came from someone's hands.");
+    expect(chronicleOf(MARA, 'typhoid-mary')).toContain("The salmonella that laid someone low came from Mara's hands.");
+    StuffApi.clearAll();
+    store.clear();
+    people(true);
+    await raise(occ('trace', { carrier: MARA, sick: BO }, { organism: 'salmonella' }, {}));
+    expect(chronicleOf(BO, 'typhoid-mary')).toContain("The salmonella that laid Bo low came from Mara's hands.");
   });
 });

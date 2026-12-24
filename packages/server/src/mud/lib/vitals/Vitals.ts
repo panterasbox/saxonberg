@@ -38,6 +38,7 @@ import { QuantityMarshaller } from '../../platform/idea/persistence/QuantityMars
 import { MixinApi } from '../../api/mixin';
 import type { CommandContributions } from '../../api/command';
 import { ExecutionContextApi } from '../../api/execution-context';
+import { NarrativeApi } from '../../api/narrative';
 import { CallSecurity, Final, Unshadowable } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import type { VitalBand, VitalProfile } from '../species/Physiology';
@@ -54,6 +55,7 @@ import type {
 import { HARM_DEFAULTS, TRAUMA_BEHAVIOR, BLEED_FAMILY, WOUND_SEPSIS_KEY, SCARRING_TYPES } from '../../platform/idea/Condition';
 import type { ScarRecord } from '../../platform/idea/Condition';
 import type { VitalEffect, ProgressionLaw } from '../../platform/idea/Condition';
+import { Contamination, type PathogenLoads } from '../material/Contaminable';
 import type Condition from '../../platform/idea/Condition';
 import { StuffApi } from '../../api/stuff';
 import { WorldClockApi } from '../../api/worldclock';
@@ -331,7 +333,7 @@ export interface RestRead {
  * the end of a sleep a person chose the length of (`sleep --for`): the
  * nap's own row tells the sleeper (the sleep layer words it), so `wake`
  * tells only the room. */
-export type WakeCause = 'self' | 'shaken' | 'name' | 'harm' | 'return' | 'disturbed' | 'nap';
+export type WakeCause = 'self' | 'shaken' | 'name' | 'harm' | 'return' | 'disturbed' | 'nap' | 'need';
 
 /** The answer to `fallAsleep` / `wake` (sleep D3): a refusal names its
  * reason row (`reasons/<reason>.yaml`). */
@@ -866,6 +868,15 @@ async function tendInfection(
   infection.pathogenLoad = Math.min(1, Math.max(0, next));
   const cleared = infection.pathogenLoad <= 0.01;
   if (cleared) target.relieve(infection);
+  // ⭐ …and a hand that carries somebody's gut passes it on as it tends
+  // (sanitation D19): the medic who did not wash after the toilet.
+  if (MixinApi.isHygienic(by) && MixinApi.isMetabolic(target)) {
+    let carried: PathogenLoads = {};
+    for (const [organism, load] of Object.entries(by.handInoculum().loads())) {
+      carried = Contamination.contaminate(carried, organism, load);
+    }
+    if (Object.keys(carried).length > 0) target.takeInPathogens(carried);
+  }
   if (MixinApi.isAdvancing(by)) {
     await by.creditDeed({ discipline: 'nursing', difficulty: 'standard', outcome });
   }
@@ -1023,6 +1034,12 @@ export interface Vitals {
   /** Wake — yourself, shaken by `by`, by your name, by harm, or at a
    * return. Relieves every affliction declaring `sleep`, and narrates. */
   wake(cause: WakeCause, by?: Stuff): SleepAnswer;
+  /**
+   * @hook ⭐ Where a condition's `reserve` effect lands (sanitation D8): the
+   * reserve moves by `pct` points. Called by the effect channel only; a body
+   * with somewhere for the water to GO overrides it (`EliminationMixin`).
+   */
+  drainReserveByEffect(effect: Extract<VitalEffect, { kind: 'reserve' }>, pct: number): void;
   /** ⭐ What wakes this sleeper (organism-sleep D9): the sensor delivers a
    * stimulus — a sound's level and words, or an arrival's pace — and the
    * body's kind decides. Wakes it (and answers true) when the stimulus does. */
@@ -2543,7 +2560,11 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
               ? Mml.compose`Someone says your name, and you wake.`
               : cause === 'harm'
                 ? Mml.compose`You wake, hurt.`
-                : Mml.compose`You wake.`;
+                : cause === 'need'
+                  ? // ⭐ The first need that wakes one (sanitation): the urge at
+                    // its deepest, said with the waking.
+                    Mml.compose`You wake. You need to go now.`
+                  : Mml.compose`You wake.`;
         MessageApi.scene(self)
           .topic('self.body')
           .toSelf(line)
@@ -4008,6 +4029,22 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
      * The two read-only kinds (`capability`, `expression`) are no-ops
      * here: they are consulted at the surface that cares, not integrated.
      */
+    /**
+     * @hook ⭐ Where a condition's `reserve` effect lands (sanitation D8): the
+     * reserve moves by `pct` points. The one place a condition's drain
+     * lands, so a body with somewhere for the water to GO can say where
+     * (`EliminationMixin`: a gut infection's water leaves by the bowel).
+     * Compose via `super`.
+     */
+    public drainReserveByEffect(
+      effect: Extract<VitalEffect, { kind: 'reserve' }>,
+      pct: number,
+    ): void {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isReserved(self)) return;
+      self.adjustReserve(effect.reserve, Quantity.of(pct, '%'));
+    }
+
     private applyEffects(
       effects: readonly VitalEffect[] | undefined,
       intensity: number,
@@ -4038,10 +4075,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
           case 'reserve': {
             if (!MixinApi.isReserved(self)) break;
             if (!self.hasReserve(e.reserve)) break;
-            self.adjustReserve(
-              e.reserve,
-              Quantity.of(e.pctPerHour * intensity * hours, '%'),
-            );
+            this.drainReserveByEffect(e, e.pctPerHour * intensity * hours);
             break;
           }
           // `function`, `expression` and `convalescence` are DERIVED READS
@@ -4270,6 +4304,34 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
+     * ⭐ `trace` (sanitation D19): this body's illness began, and it came
+     * from `carrier`'s hands — the one third-person telling lands in both
+     * chronicles. Non-durable: handed to the matcher once, at symptom onset.
+     * `organism` is the pathogen's own word (the condition row's leaf).
+     */
+    private traceIllness(carrier: string, conditionPath: string): void {
+      const sick = (this as unknown as Stuff).getIdentityPath();
+      if (!sick || carrier === sick) return;
+      const organism = conditionPath.split('/').pop() ?? '';
+      const act = ExecutionContextApi.getCurrentAct();
+      NarrativeApi.occurred(
+        Object.freeze({
+          beat: 'trace',
+          roles: Object.freeze({ carrier, sick }),
+          params: Object.freeze({ organism }),
+          witnesses: [],
+          // Hands found by the illness, not by an eye: neither saw the other.
+          perceived: Object.freeze({}),
+          actId: act?.actId ?? '',
+          causeId: act?.causeId ?? null,
+          at: WorldClockApi.getNow().rawValue(),
+          where: null,
+          durable: false,
+        }),
+      ).catch((err: unknown) => console.error('narrative: a trace was not read', err));
+    }
+
+    /**
      * ⭐⭐ **Grow (or clear) one infection over `elapsedSec`, and derive
      * what it is doing to the body.**
      *
@@ -4345,6 +4407,13 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (record.symptomsAt !== undefined && nowS < record.symptomsAt) {
         record.stage = 0;
         return;
+      }
+      // ⭐ The symptoms have begun: an illness that remembers whose hands
+      // carried it is traced to them now, once (sanitation D19).
+      if (record.carriedFrom !== undefined) {
+        const carrier = record.carriedFrom;
+        delete record.carriedFrom;
+        this.traceIllness(carrier, record.templatePath);
       }
       record.elapsed += elapsedSec * 1000;
       record.stage = Math.min(

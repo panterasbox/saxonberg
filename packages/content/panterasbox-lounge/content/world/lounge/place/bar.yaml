@@ -20,6 +20,9 @@
 class: /world/lounge/place/Bar
 extends: /trade/hospitality/place/bar
 data:
+  # The pocket's air (W10b; `place/kind/pocket-room`) — the lounge stands
+  # in no weather.
+  _biomePath: /world/lounge/idea/biome
   # ⚠ `coords:` is the MEMBERSHIP operation — `setCoords` is the only way
   # an authored row joins a zone. The bar is one cell north of the lounge
   # grid's origin: the lounge room a newcomer arrives in sits at 0,0,0 (the
@@ -29,6 +32,8 @@ data:
     x: 0
     y: 1
     z: 0
+  # ⭐ Food and drink are served here, so the staff wash — a house rule of
+  # the lounge's (`law/house-rules.yaml` 2.4; sanitation D23, D143).
   shortDescription: Dave's Bar
   # ⭐ Not bare `bar` (presentation drive, #268): in a bar, `look bar` is the
   # bar — the counter — and the room answers to its own name.
@@ -178,6 +183,9 @@ data:
     # storefront-attention substrate (scrum / zero-wait: the feel is
     # unchanged, the lease is earned). `order` consults it before serving.
     - /world/lounge/thing/bar-counter
+    # ⭐ The lost-and-found box (sanitation D27): what turns up on a lounge
+    # floor waits here for its owner, and only its owner takes it back.
+    - /world/lounge/thing/lost-and-found
     # Propped behind the bar — on the back-bar, not loose in the room.
     - { template: /world/lounge/thing/bar-menu, on: /trade/hospitality/thing/back-bar }
     # ⭐ THREE MUGS on the back-bar (size and carrying D29): the first thing
@@ -197,3 +205,5 @@ data:
     # out front for an hour of an evening and parks him out back the rest
     # of the time ("Dave keeps to the back these days").
     - /world/lounge/agent/dave
+    # Stew keeps the restroom on his round (sanitation D27).
+    - /world/lounge/agent/stew

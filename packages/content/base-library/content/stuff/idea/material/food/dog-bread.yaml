@@ -67,7 +67,8 @@ data:
   # material TAG on bran; it is not a thing a body banks.
   nutrients: [protein, fat, carb]
   nutrientAmounts:
-    protein: 90000
+    water: 100000
+    carb: 600000
+    protein: 150000
     fat: 60000
-    carb: 110000
   tags: ["food", "bread", "feed", "dog-bread"]

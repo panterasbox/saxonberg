@@ -9,4 +9,5 @@ data:
   density: 1050
   nutrientAmounts:
     sugar: 120
+    water: 880000
   tags: ["liquid", "dark-rum-wort"]
