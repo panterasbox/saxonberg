@@ -199,6 +199,17 @@ export class ForumsApi {
     return logic().readArgumentLens(board);
   }
 
+  /**
+   * ⭐ How many open objections each ordered board among `subjects` holds
+   * (forums W12c) — the subject list's badge for every board in ONE read of
+   * the entries, counted by the same rule {@link readArgumentLens} flags.
+   * Keyed by subject path; a subject with no ordered board is absent.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry'))
+  static async openObjectionsOf(subjects: readonly Subject[]): Promise<Map<string, number>> {
+    return logic().openObjectionsOf(subjects);
+  }
+
   /** The neutral default lens over a subtree rooted at `root`. */
   static async readArgumentThread(root: Entry): Promise<ArgumentLensNode[]> {
     return logic().readArgumentThread(root);

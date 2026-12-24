@@ -228,8 +228,9 @@ export default class AccessRegistry extends AccessRegistryBase {
    * once, as `ParcelRegistry.extentsHeldBy` asks it. Chat's and Post's
    * subject list asked the owner question per subject; most subjects share
    * a handful of owners, and an organization's or an office's answer is a
-   * read, so 29 subjects cost ~1.7 s warm (4.7 s at load 9). Returns the
-   * paths the subject holds the pen at.
+   * read, so 29 subjects cost ~1.7 s warm (4.7 s at load 9). The distinct
+   * owners are asked concurrently. Returns the paths the subject holds the
+   * pen at.
    */
   @CallSecurity(AccessApiCallers)
   public async canAtPaths(
@@ -242,7 +243,11 @@ export default class AccessRegistry extends AccessRegistryBase {
     const memberKey = this.memberKeyOf(subject);
     if (memberKey === null) return out;
     const home = ParcelApi.homePathFor(memberKey);
-    const byOwner = new Map<string, Promise<boolean>>();
+    // Each path's covering owner (an in-memory read), then every DISTINCT
+    // owner asked once — and at once: the questions are independent reads
+    // (a group's roll, an office's holder, an organization's chart).
+    const asked: Array<{ path: string; key: string | null }> = [];
+    const owners = new Map<string, ParcelOwner>();
     for (const path of paths) {
       if (this.outsideAgentExtent(path)) continue;
       if (path === home) {
@@ -250,19 +255,17 @@ export default class AccessRegistry extends AccessRegistryBase {
         continue;
       }
       const owner = await ParcelApi.ownerOf(path);
-      if (owner !== null) {
-        const key = JSON.stringify(owner);
-        let holds = byOwner.get(key);
-        if (holds === undefined) {
-          holds = this.subjectIsOwnerMember(subject, memberKey, owner);
-          byOwner.set(key, holds);
-        }
-        if (await holds) {
-          out.add(path);
-          continue;
-        }
-      }
-      if (await this.canWriteVenueRecord(subject, path)) out.add(path);
+      const key = owner === null ? null : JSON.stringify(owner);
+      if (owner !== null && key !== null) owners.set(key, owner);
+      asked.push({ path, key });
+    }
+    const holds = new Map<string, boolean>();
+    await Promise.all(
+      [...owners].map(async ([key, owner]) => holds.set(key, await this.subjectIsOwnerMember(subject, memberKey, owner))),
+    );
+    for (const { path, key } of asked) {
+      if (key !== null && holds.get(key) === true) out.add(path);
+      else if (await this.canWriteVenueRecord(subject, path)) out.add(path);
     }
     return out;
   }

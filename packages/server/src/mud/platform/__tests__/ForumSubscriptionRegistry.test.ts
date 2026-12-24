@@ -552,7 +552,10 @@ describe('ForumSubscriptionRegistry — Post mode (forums W7)', () => {
     kit.subject('/test/gossip', ['open-forum'], { flairs: ['proposal', 'news'] });
     kit.subject('/test/other', ['open-forum']);
     kit.subject('/test/left', ['open-forum']);
-    vi.spyOn(AccessApi, 'mayWriteAs').mockImplementation(async (_who, path) => path === '/test/gossip');
+    // The list asks the pen for every subject in one pass (W12c).
+    vi.spyOn(AccessApi, 'mayWriteAllAs').mockImplementation(
+      async (_who, paths) => new Set(paths.filter((p) => p === '/test/gossip')),
+    );
     const reader = makeActor();
     reader.setSubjectSubscription('/test/gossip', { followed: true, mutedSurfaces: [] });
     reader.setSubjectSubscription('/test/left', { followed: false, mutedSurfaces: [] });

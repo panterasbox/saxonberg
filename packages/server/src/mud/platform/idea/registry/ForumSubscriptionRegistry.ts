@@ -310,8 +310,6 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     scope: ForumSubscriptionScope,
     viewer: Stuff & Sensor,
   ): Promise<ProjectedSet | null> {
-    const tW12c = performance.now(); // W12C-PROFILE (temporary)
-    try {
     if (scope.kind === 'subjects') {
       return { of: 'subject', records: await this.projectSubjects(viewer) };
     }
@@ -321,7 +319,6 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     }
     const entries = await this.projectEntryScope(scope, viewer);
     return entries === null ? null : { of: 'entry', records: entries };
-    } finally { console.info(`W12C-PROFILE ${scope.kind} ${scope.id} ${(performance.now() - tW12c).toFixed(0)}ms`); }
   }
 
   /** An index, board or thread scope: entry records. */
@@ -392,13 +389,11 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     // owner asked once (W12c: asked per subject it was ~95 % of the
     // snapshot, 1.7 s of 1.7 s for 29 subjects warm).
     const held = await AccessApi.mayWriteAllAs(viewer, [...paths]);
+    // ⭐ Every ordered board's open objections in ONE read (W12c).
+    const objections = await ForumsApi.openObjectionsOf(subjects);
     const out: ForumSubjectRecord[] = [];
     for (const s of subjects) {
-      let openObjections = 0;
-      if (s.hasSurface('ordered-forum')) {
-        const nodes = await ForumsApi.readArgumentLens({ subject: s, organizer: 'ordered' });
-        openObjections = nodes.filter((n) => n.openObjection).length;
-      }
+      const openObjections = objections.get(s.getPath()) ?? 0;
       const readers = await AccessApi.readersOf(s.getPath());
       const continuesAt = s.continuesAt();
       const flairs = s.flairs();

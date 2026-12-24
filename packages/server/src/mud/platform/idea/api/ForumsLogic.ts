@@ -818,6 +818,25 @@ export class ForumsLogic extends ApiLogic {
     return buildArgumentLens(all, null);
   }
 
+  /** See {@link ForumsApi.openObjectionsOf}: one query over every ordered board, grouped by subject. */
+  @CallSecurity(ForumsApiCallers)
+  public async openObjectionsOf(subjects: readonly Subject[]): Promise<Map<string, number>> {
+    const paths = subjects.filter((s) => s.hasSurface('ordered-forum')).map((s) => s.getPath());
+    const out = new Map<string, number>();
+    if (paths.length === 0) return out;
+    const all = await Entry.find({ subject: { $in: paths }, organizer: 'ordered' });
+    const bySubject = new Map<string, Entry[]>();
+    for (const e of all) {
+      const list = bySubject.get(e.getSubject()) ?? [];
+      list.push(e);
+      bySubject.set(e.getSubject(), list);
+    }
+    for (const path of paths) {
+      out.set(path, buildArgumentLens(bySubject.get(path) ?? [], null).filter((n) => n.openObjection).length);
+    }
+    return out;
+  }
+
   /** See {@link ForumsApi.readArgumentThread}. The subtree rooted at `root`. */
   @CallSecurity(ForumsApiCallers)
   public async readArgumentThread(root: Entry): Promise<ArgumentLensNode[]> {
