@@ -829,14 +829,20 @@ export const AppSettingKeys = {
 
   /**
    * ⭐ The front page's footer links (front-page-sources D29) — an
-   * operator's Discord invite, the public record, the privacy page. Each
+   * operator's Discord invite, the public record. Each
    * is an `https:` URL or empty; shipped EMPTY, and an empty key is no
    * link at all (never a placeholder). A set value that is not an
    * `https:` URL is logged by `/api/front` and left off the page.
    */
   frontDiscordUrl: "front.discordUrl",
   frontPublicRecordUrl: "front.publicRecordUrl",
-  frontPrivacyUrl: "front.privacyUrl",
+  /**
+   * ⭐ The works board the front page's Play reads (front-page D18, D34) —
+   * a board's template path; its open supply orders are Play's lines. Empty
+   * (or a board kept for a group) → Play shows its heading only. Shipped by
+   * the deployment's world pack (the bar's own board).
+   */
+  frontPlayBoard: "front.playBoard",
 
   /**
    * ⭐ The game's own name — Saxonberg is the PLATFORM, and a deployment
@@ -3201,7 +3207,7 @@ export const AppSettingTiers: Readonly<
   streamFeaturedProgram: "B",
   frontDiscordUrl: "B",
   frontPublicRecordUrl: "B",
-  frontPrivacyUrl: "B",
+  frontPlayBoard: "B",
   gameName: "B",
   kickReplayWindowSec: "B",
   kickDedupTtlSec: "B",

@@ -20,3 +20,8 @@ settings:
   # The deployment's world pack ships it, as it ships the landing.
   - key: game.name
     value: Pantera's Box
+  # ⭐ The board the front page's Play reads (front-page D18, D34): Dave's
+  # Bar's own works board, so the page lists the bar's open supply orders
+  # and nobody else's. The deployment's world pack names its own board.
+  - key: front.playBoard
+    value: /world/lounge/thing/works-board

@@ -11,6 +11,8 @@
  *
  *   GET /api/press/public?before=&beforeId=&limit=        (⭐ ANONYMOUS)
  *     → PressApi.publicArchive({...}) → PublicReleaseRow[]
+ *   GET /api/press/release/:id                            (⭐ ANONYMOUS)
+ *     → PressApi.publicRelease(id) → PublicReleaseRow | 404  (front-page D26)
  *
  * ⭐ The anonymous ARCHIVE (front-page-sources D15) is a third route, not
  * paging bolted onto the press room and not a flag on the signed-in
@@ -141,6 +143,23 @@ export class PressRoutes {
           : undefined;
       const rows: PublicReleaseRow[] = await PressApi.pressRoom(limit);
       res.json(rows);
+    });
+
+    // ⭐ One notice's own page (front-page D26). NO `requireAuth`, no
+    // session, no cookie, no `req.user`: the public archive's rule decides,
+    // in `PressLogic`, and a release the public may not read is the same
+    // 404 as one that does not exist. No query keys at all.
+    app.get("/api/press/release/:id", async (req, res) => {
+      if (Object.keys(req.query).length > 0) {
+        sendError(res, 400, "a release takes no query");
+        return;
+      }
+      const row: PublicReleaseRow | null = await PressApi.publicRelease(String(req.params.id ?? ""));
+      if (row === null) {
+        res.status(404).json({ error: "not-found", message: "no such notice" });
+        return;
+      }
+      res.json(row);
     });
 
     // ⭐ The anonymous archive (D15). NO `requireAuth`, no session, no

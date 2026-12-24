@@ -39,3 +39,11 @@ describe('Position.payPhrase', () => {
     expect(Position.of({ key: 'x', label: 'x', wageRate: 0 }).payPhrase()).toBe('');
   });
 });
+
+describe('Position.isPaid — the front page says a seat pays (front-page D19)', () => {
+  it('a wage, or any compensation term (a rate agreed on hire), is pay; neither is not', () => {
+    expect(Position.fromData({ key: 'a', label: '', wageRate: 4 }).isPaid()).toBe(true);
+    expect(Position.fromData({ key: 'b', label: '', wageRate: 0, compensation: { basis: 'per-settlement' } }).isPaid()).toBe(true);
+    expect(Position.fromData({ key: 'c', label: '', wageRate: 0 }).isPaid()).toBe(false);
+  });
+});

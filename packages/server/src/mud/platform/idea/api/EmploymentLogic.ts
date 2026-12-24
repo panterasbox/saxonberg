@@ -4610,7 +4610,7 @@ export class EmploymentLogic extends ApiLogic {
         filled: (await this.membersOf(employer, hires)).length,
         ...(hires.headcount !== undefined ? { of: hires.headcount } : {}),
         ...(hires.label !== '' ? { line: hires.label } : {}),
-        paid: hires.wageRate > 0,
+        paid: hires.isPaid(),
       });
     }
     const description = guild.getDescription();
@@ -4618,7 +4618,7 @@ export class EmploymentLogic extends ApiLogic {
       name: EmploymentApi.organizationLabel(guild),
       ...(description !== '' ? { description } : {}),
       members: (await this.membersOf(guild, seat)).length,
-      paid: seat.wageRate > 0,
+      paid: seat.isPaid(),
       ad: adPath,
       employers,
     };

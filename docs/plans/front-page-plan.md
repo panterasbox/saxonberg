@@ -673,6 +673,30 @@ commits; tests that build those paths from pieces are read through the row, not 
   directive (`option`, `balance`, `custom "proposal"` …). Support's counter-posting is `Equity:Founder` (the
   founder holds the payout); the chart has no asset account and the skill does not invent one. A month the export
   names with costs but neither an estimate nor a booking answers null (absent), not its loose costs.
+- **D47 — Coming up's body rows are the floor's words (W4).** A `vote` row carries its `entry` (*Speaker of the
+  Capital House — the vote closes*) and the `BodyCalendar` its one `undated` sentence (G5), both composed in
+  `FloorLogic` — so the follower's `calendar` and the page print one string, and `FrontRoutes` stays a projection.
+  The page gets `FrontEvent { date: '', undated: true }` after every dated row; a dated body row's `date` is its
+  Pacific civil date (D4's fallback). ⭐ `/api/front` sends up to **six** events: the page shows five and a sixth only
+  proves *The full calendar* (D26's notices trick, applied to the calendar — the requirements give the link, no
+  count).
+- **D48 — Play's words (W4).** Only open `supply` gigs a **house** posted for a category are Play's. *What one piece
+  holds* is read off the exemplar's **row** (`extends:` resolved; nothing is stood up for a page read): litres = its
+  `interiorAmount`, kilos = those litres at its `interiorMaterial`'s `density`, a count = its `props:` counts (a bag
+  of ten limes) else 1. The piece's noun is the head of the exemplar's name (*keg* of *keg of ale*); the category is
+  said with its hyphens as spaces, capitalized (*Soda water*). An order this cannot word is left off and logged,
+  and `total` counts the worded orders. The carriage is the `reward` of the purchasing seat's duty whose `board` is
+  the page's board.
+- **D49 — the policy route's shape (W4).** `FrontPolicy { name, body }` (MML) is the wire type; the plan's
+  `FrontNotice` was not added — a notice's page reads the shipped `PublicReleaseRow`. The name is one of two words
+  (any other is a 404, never a path); the checkout root is four levels above the route's file, so `src` and
+  `dist` both reach `docs/policies/` — ⚠ not `$SAXONBERG_ROOT`, which names the runtime's state root (a test world
+  puts it outside the checkout; the boot check found it).
+- **D50 — the unclaimed rule (W4).** A holder is claimable when it is `<platform>:<id>` and not Prime, the founder's
+  match or a git author (`git:` is Make's); `unclaimedFund` floors the weighted Fund units to whole units (G9).
+- **D51 — `front.playBoard` ships in the lounge pack's settings (W4)** — a settings key is claimed by one pack
+  (D44) and the board is the deployment's (`/world/lounge/thing/works-board`, D34). The row is W5's, so until W5
+  the slice is absent. `AuthStatusResponse.online` is left for W7: the client still reads it.
 
 ## ⭐⭐ Host placement
 
@@ -818,12 +842,23 @@ export (step 17).
   repo-root export was unreadable (D45). `test:near` (611 files): the only reds are W2's (`lint:hand-matchers` at
   `FollowedCalendars.ts:59`, `lint:mixin-clusters` 43 > 42) and W8's still-unwritten `front-page.soak` drive.
 
-**W4 — the page's reads** (D18–D21, D26, D27). `ContractApi.frontOrders` + `ParLine.piecesFor`;
+**W4 — the page's reads** ✅ (D18–D21, D26, D27). `ContractApi.frontOrders` + `ParLine.piecesFor`;
 `LedgerFold.setAnswer` + `StandingApi.unclaimedFund`; `frontHiring`'s `paid`; `PressApi.publicRelease` and both
 routes; `FrontRoutes` slices `inside`, `play`, `fund`, `events` (5, with the body's rows and the undated row),
 retiring `capitalHouse` and `links.privacy`; the types; `front.playBoard`; `.dockerignore`. *Acceptance:*
 `FrontRoutes.test.ts` per slice — present, absent alone, frozen projection; B6 table re-checked for each new
 anonymous read.
+  ✅ *Done (W4 commit).* `ContractApi.frontOrders` (+ `ParLine.piecesFor`, which `restocks` now calls),
+  `LedgerFold.setAnswer`/`unclaimed` (all six `answers.set` sites) + `StandingApi.unclaimedFund`, `Position.isPaid`
+  behind `frontHiring`'s `paid`, `PressApi.publicRelease` + `GET /api/press/release/:id`, `GET /api/front/policy/:name`,
+  `FrontRoutes` slices `inside` · `play` · `fund` · `events` (the body's rows, the undated row last, six sent),
+  `capitalHouse` and `links.privacy` / `front.privacyUrl` retired (the client's two readers removed), the wire types,
+  `front.playBoard`, `.dockerignore`'s `!docs/policies`, the terms' alpha sentence. **B6, each new anonymous read:**
+  `frontOrders` — words and whole numbers, null for an audience board (no claimant, id, path or poster);
+  `unclaimedFund` — one number, no holder; `publicRelease` — the public archive's rule in `PressLogic`, one 404 for
+  absent and not-public alike; the policy route — two files by word; `inside` — a count; `fund` — dollars, never who.
+  Decided in the wave: D47–D51. Surprise: W2b's new row pushed `/platform/reasons/calendar` to 26 files
+  (`lint:folders`) — the follow rows moved to `reasons/calendar/follow/`.
 
 **W5 — the bar, staged, and the roles** (D28–D32, D34, D35, D19).
 1. *Kernel:* `ConsignmentShelf.pieceFor(line)` and `Business.supplyCounter()` (moved from `restocks.ts`, which now

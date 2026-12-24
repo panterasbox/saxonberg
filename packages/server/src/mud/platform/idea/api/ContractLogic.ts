@@ -78,6 +78,8 @@ import type {
 } from "../../../lib/employment/CreditTerms";
 import type { RemittanceSplit } from "../../../lib/banking/Charge";
 import type JobBoard from "../../thing/JobBoard";
+import type { FrontPlay, FrontPlayOrder } from "@saxonberg/types";
+import type { ParLine } from "../../../lib/employment/ParLine";
 
 const ContractApiCallers = SecurityPolicies.FromModule(
   "/api/contract#ContractApi",
@@ -1409,6 +1411,120 @@ async function openGigsOnImpl(boardPath: string): Promise<ContractRecord[]> {
   // #4): a board kept for one group lists nothing to anybody else.
   if (!(await mayUseBoard(await boardRulesAt(boardPath), actor()))) return [];
   return liveAfterExpiry(await ContractRecord.findLiveByBoard(boardPath));
+}
+
+/**
+ * ⭐ Play's block (front-page D18): the open supply orders on `boardPath`,
+ * highest pay first, each in the page's words (*Ale, a keg · 33z*), the top
+ * `limit` with how many there are, the buyer when one house posted every
+ * order shown, and that house's carriage a run.
+ *
+ * B6 — what an anonymous reader may see: a board kept for a group answers
+ * null (members-only gigs never leave); an order is a category, a count of
+ * pieces and a whole-zorkmid reward — never a claimant, a poster's person,
+ * a path or an id. Only a house's orders are worded (a house has a par line
+ * that names what one piece is); anything this cannot word is skipped and
+ * logged, never guessed. P36: the board's live gigs plus a few row reads.
+ */
+async function frontOrdersImpl(boardPath: string, limit: number): Promise<FrontPlay | null> {
+  if (!active() || boardPath === "") return null;
+  const rules = await boardRulesAt(boardPath);
+  if (rules === null || rules.audience !== null) return null;
+  const live = await liveAfterExpiry(await ContractRecord.findLiveByBoard(boardPath));
+  const supply = live.filter(
+    (r) => r.state === "open" && r.issuer.kind === "business" && r.clause?.condition.template === "supply",
+  );
+  supply.sort((a, b) => b.rewardMinor - a.rewardMinor || a.postedAt - b.postedAt);
+  const unitMinor = BankingApi.money(1).minor;
+  const houses = new Map<string, (Stuff & BusinessShape) | null>();
+  const worded: Array<{ order: FrontPlayOrder; issuer: string }> = [];
+  for (const record of supply) {
+    const condition = record.clause?.condition;
+    if (!condition || condition.item.kind !== "category") continue;
+    const issuer = record.issuer.templatePath;
+    if (!houses.has(issuer)) {
+      const found = await StuffApi.singleton(issuer).catch(() => null);
+      houses.set(issuer, found !== null && MixinApi.isBusiness(found) ? found : null);
+    }
+    const house = houses.get(issuer) ?? null;
+    const words = house ? await orderWords(house, condition.item.category, condition.item.unit, condition.count ?? 1) : null;
+    if (words === null) {
+      console.warn(`ContractLogic: the front page cannot word gig ${record.contractId} on ${boardPath}; it is left off`);
+      continue;
+    }
+    worded.push({ order: { words, pay: Math.round(record.rewardMinor / unitMinor) }, issuer });
+  }
+  if (worded.length === 0) return null;
+  const shown = worded.slice(0, Math.max(0, limit));
+  const out: FrontPlay = { orders: shown.map((w) => w.order), total: worded.length };
+  const only = shown[0]?.issuer;
+  const house = only !== undefined && shown.every((w) => w.issuer === only) ? houses.get(only) ?? null : null;
+  if (house) {
+    out.buyer = EmploymentApi.organizationLabel(house);
+    const carriage = carriageOf(house, boardPath);
+    if (carriage !== null) out.carriage = carriage;
+  }
+  return out;
+}
+
+/**
+ * *Ale, a keg* (front-page D18): the category in words, capitalized, then
+ * the pieces of the house's par line's exemplar that cover `count` — the
+ * piece's noun the head of the exemplar row's name (*keg* of *keg of ale*).
+ * Null when the house buys no such line, or its exemplar names nothing.
+ */
+async function orderWords(house: Stuff & BusinessShape, category: string, unit: string, count: number): Promise<string | null> {
+  const line = house.getParLines().find((l) => l.category === category && l.unit === unit);
+  if (!line || line.exemplar === "") return null;
+  const holds = await exemplarHolds(line);
+  const pieces = line.piecesFor(count, holds);
+  const name = await TemplateApi.presentationOf(line.exemplar);
+  if (pieces <= 0 || name === null) return null;
+  const noun = name.bare().split(" of ")[0]!.trim();
+  if (noun === "") return null;
+  const many = pieces === 1 ? `${GrammarApi.articleFor(noun)} ${noun}` : `${GrammarApi.inWords(pieces)} ${GrammarApi.pluralWord(noun)}`;
+  return `${GrammarApi.cap(category.replace(/-/g, " "))}, ${many}`;
+}
+
+/**
+ * What one piece of `line`'s exemplar holds of the line, read off the
+ * exemplar's ROW (`extends:` resolved) — nothing is stood up for a page
+ * read: litres are its authored interior, kilos those litres at its interior
+ * material's density, a count the things it is authored to hold (a bag of
+ * ten limes is ten) or itself. The keeper reads the same figure off the
+ * piece on the counter (`CategoryMeasure`); this is the kind as authored.
+ */
+async function exemplarHolds(line: ParLine): Promise<number> {
+  const row = await Template.findByPath(line.exemplar);
+  const data = (row?.data ?? {}) as Record<string, unknown>;
+  if (line.unit === "count") {
+    const props = Array.isArray(data.props) ? (data.props as Array<Record<string, unknown>>) : [];
+    const held = props.reduce((n, p) => n + (typeof p.count === "number" && p.count > 0 ? p.count : 1), 0);
+    return held > 0 ? held : 1;
+  }
+  const litres = typeof data.interiorAmount === "number" ? data.interiorAmount : 0;
+  if (line.unit === "L") return litres;
+  const material = typeof data.interiorMaterial === "string" ? await Template.findByPath(data.interiorMaterial) : null;
+  const density = Number((material?.data as Record<string, unknown> | undefined)?.density ?? 0);
+  return density > 0 ? Math.round(((litres / 1000) * density) * 1000) / 1000 : 0;
+}
+
+/**
+ * The carriage a run the house pays on `boardPath` (front-page D18): the
+ * `reward` of the purchasing seat's duty that posts to that board — the
+ * house's own figure, never a literal. Null when no such duty names one.
+ */
+function carriageOf(house: Stuff & BusinessShape, boardPath: string): number | null {
+  for (const position of house.getPositions()) {
+    if (!position.purchases) continue;
+    for (const duty of position.duties) {
+      const config = duty.config ?? {};
+      if (config.board !== boardPath) continue;
+      const reward = Number(config.reward);
+      if (Number.isFinite(reward) && reward > 0) return reward;
+    }
+  }
+  return null;
 }
 
 async function openGigsFromImpl(
@@ -2760,6 +2876,12 @@ export class ContractLogic extends ApiLogic {
   @CallSecurity(ContractApiCallers)
   public async openGigsOn(boardPath: string): Promise<ContractRecord[]> {
     return openGigsOnImpl(boardPath);
+  }
+
+  /** See {@link ContractApi.frontOrders}. */
+  @CallSecurity(ContractApiCallers)
+  public async frontOrders(boardPath: string, limit: number): Promise<FrontPlay | null> {
+    return frontOrdersImpl(boardPath, limit);
   }
 
   /** See {@link ContractApi.activeClaims}. */

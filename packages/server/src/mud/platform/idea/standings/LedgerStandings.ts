@@ -23,6 +23,7 @@
 
 import { Idea } from '../../../lib/stuff/Idea';
 import type { Stock } from '../../../lib/standing/InfluenceStanding';
+import { CHARTER_MATCH_HOLDER, PRIME_HOLDER } from '../../../lib/standing/StandingLine';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { VetoResult } from '../../../lib/errors';
@@ -77,8 +78,19 @@ export class LedgerFold {
   readonly debts = new Map<string, FadingSum>();
   /** The origin every fading sum is kept against (real ms). */
   origin = Date.now();
-  /** Holder → the Compact subject it answers to (null: nobody). */
+  /**
+   * Holder → the Compact subject it answers to (null: nobody). ⚠ Written only
+   * through {@link setAnswer}, which keeps {@link unclaimed} beside it.
+   */
   readonly answers = new Map<string, string | null>();
+  /**
+   * ⭐ The holders nobody answers for yet that a person could claim by
+   * linking them (front-page D20): a broadcast platform's identity
+   * (`twitch:…`, `kick:…`, `youtube:…`) answered null. Never Prime (no
+   * account can link Twitch itself), the founder's match, or a git author
+   * (Make's, not Fund's).
+   */
+  readonly unclaimed = new Set<string>();
   /** Era → weight (absent → 1 until a row says otherwise). */
   readonly eraWeight = new Map<string, number>();
   /** A minted gift's line → its match's line. */
@@ -109,6 +121,20 @@ export class LedgerFold {
   /** The zone the last broadcast dated its lines in (D15). */
   zone: string | null = null;
 
+  /** Record who `holder` answers to now — and whether it waits to be claimed. */
+  setAnswer(holder: string, answer: string | null): void {
+    this.answers.set(holder, answer);
+    if (answer === null && LedgerFold.claimable(holder)) this.unclaimed.add(holder);
+    else this.unclaimed.delete(holder);
+  }
+
+  /** A holder a person can claim by linking it: `<platform>:<id>`, not Prime, the match or a git author. */
+  private static claimable(holder: string): boolean {
+    if (holder === PRIME_HOLDER || holder === CHARTER_MATCH_HOLDER) return false;
+    const at = holder.indexOf(':');
+    return at > 0 && at < holder.length - 1 && holder.slice(0, at) !== 'git';
+  }
+
   /** Forget everything (a recompute starts here). */
   clear(): void {
     this.units.clear();
@@ -116,6 +142,7 @@ export class LedgerFold {
     this.debts.clear();
     this.origin = Date.now();
     this.answers.clear();
+    this.unclaimed.clear();
     this.eraWeight.clear();
     this.matchOf.clear();
     this.reversedBy.clear();

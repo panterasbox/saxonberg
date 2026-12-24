@@ -184,7 +184,7 @@ describe('the calendar controllers', () => {
             path: COMPACT,
             name: 'the Compact',
             rows: [
-              { house: 'capital', label: 'Speaker of the Capital House', phase: 'vote' as const, openedAtMs: openedMs, closesAtMs: closesMs },
+              { house: 'capital', label: 'Speaker of the Capital House', phase: 'vote' as const, openedAtMs: openedMs, closesAtMs: closesMs, entry: 'Speaker of the Capital House — the vote closes' },
               { house: 'labor', label: 'Speaker of the Labor House', phase: 'nominations' as const },
             ],
           }

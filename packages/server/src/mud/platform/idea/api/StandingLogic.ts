@@ -157,6 +157,21 @@ function unitsOf(centi: number): number {
   return centi / 100;
 }
 
+/**
+ * ⭐ Fund standing nobody has claimed (front-page D20): the weighted Fund
+ * units of every holder the fold has seen answered by nobody that a person
+ * could claim by linking — whole units, rounded down. One number, no holder.
+ */
+function unclaimedFundImpl(): number {
+  const fold = foldOrNull();
+  if (!fold) return 0;
+  const now = Date.now();
+  const h = halfLifeS();
+  let centi = 0;
+  for (const holder of fold.unclaimed) centi += fold.weighted('capital', holder, now, h);
+  return Math.max(0, Math.floor(unitsOf(centi)));
+}
+
 /** A subject's figure in `stock`, from the fold, now. */
 function standingOfImpl(subject: string, stock: Stock): InfluenceStanding {
   const fold = foldOrNull();
@@ -334,9 +349,9 @@ async function writeLine(fold: LedgerFold, fields: Omit<StandingLineFields, 'n' 
   foldLine(fold, line, halfLifeS());
   if (zone) fold.zone = zone;
   if (line.holder !== undefined && !fold.answers.has(line.holder)) {
-    fold.answers.set(line.holder, await answerOf(line.holder));
+    fold.setAnswer(line.holder, await answerOf(line.holder));
   } else if (line.holder !== undefined && fold.answers.get(line.holder) === null && line.units) {
-    fold.answers.set(line.holder, await answerOf(line.holder));
+    fold.setAnswer(line.holder, await answerOf(line.holder));
   }
   const subject = line.holder !== undefined ? fold.answers.get(line.holder) : null;
   if (subject) SubscriptionApi.poke(SUBSCRIPTION_SOURCES.mql, null, { durableSubject: subject });
@@ -2584,7 +2599,7 @@ async function stakesImpl(citations: readonly string[], subjects: readonly strin
     const units = l.units ?? 0;
     total += units;
     if (l.holder === undefined) continue;
-    if (!fold.answers.has(l.holder)) fold.answers.set(l.holder, await answerOf(l.holder));
+    if (!fold.answers.has(l.holder)) fold.setAnswer(l.holder, await answerOf(l.holder));
     const subject = fold.answers.get(l.holder);
     if (subject) by.set(subject, (by.get(subject) ?? 0) + units);
   }
@@ -2746,7 +2761,7 @@ function foldLine(fold: LedgerFold, line: StandingLine, h: number): void {
     }
     fold.holderOf.set(line.n, line.holder);
   }
-  if (line.holder !== undefined && !fold.answers.has(line.holder)) fold.answers.set(line.holder, null);
+  if (line.holder !== undefined && !fold.answers.has(line.holder)) fold.setAnswer(line.holder, null);
 }
 
 async function recomputeImpl(): Promise<void> {
@@ -2772,7 +2787,7 @@ async function recomputeImpl(): Promise<void> {
     fold.clear();
     for (const line of lines) foldLine(fold, line, h);
     for (const [era, weight] of scratch.eraWeight) fold.eraWeight.set(era, weight);
-    for (const [holder, answer] of answers) fold.answers.set(holder, answer);
+    for (const [holder, answer] of answers) fold.setAnswer(holder, answer);
     fold.warmed = true;
   });
 }
@@ -2794,7 +2809,7 @@ async function accountChangedImpl(userId: string): Promise<void> {
     if (!fold.answers.has(holder)) continue;
     const before = fold.answers.get(holder) ?? null;
     const after = await answerOf(holder);
-    fold.answers.set(holder, after);
+    fold.setAnswer(holder, after);
     if (before) pokes.add(before);
     if (after) pokes.add(after);
   }
@@ -2829,6 +2844,12 @@ export class StandingLogic extends ApiLogic {
   @CallSecurity(StandingApiCallers)
   public async answerLogin(p: { playerId: string; userId: string }): Promise<void> {
     return onLoginImpl(p);
+  }
+
+  /** See {@link StandingApi.unclaimedFund}. */
+  @CallSecurity(StandingApiCallers)
+  public unclaimedFund(): number {
+    return unclaimedFundImpl();
   }
 
   /** See {@link StandingApi.standingOf}. */

@@ -93,7 +93,6 @@ test.describe('front-page sources, in a browser', () => {
       for (const line of [
         `config stream.featuredProgram ${program}`,
         'config front.discordUrl https://discord.gg/panterasbox',
-        'config front.privacyUrl https://example.org/privacy',
         'config front.publicRecordUrl ""',
         `house appoint me to communications-director at ${EXECUTIVE}`,
         // Quoted on purpose: the quotes are syntax, never the headline (review 11-28).
@@ -179,7 +178,6 @@ test.describe('front-page sources, in a browser', () => {
       expect(await cal.getByTestId('coming-up-row').count()).toBeGreaterThanOrEqual(2);
 
       await expect(v.getByTestId('footer-discord')).toHaveAttribute('href', 'https://discord.gg/panterasbox');
-      await expect(v.getByTestId('footer-privacy')).toHaveAttribute('href', 'https://example.org/privacy');
       await expect(v.getByTestId('footer-public-record')).toHaveCount(0);
       if (SHOTS) await v.screenshot({ path: `${SHOTS}/front-desktop.png`, fullPage: true });
 
@@ -239,7 +237,7 @@ test.describe('front-page sources, in a browser', () => {
       const again = await visitor(browser);
       expect(await hostLine(again)).toBe(`${hostHandle} Second`);
     } finally {
-      for (const line of ['config stream.featuredProgram ""', 'config front.discordUrl ""', 'config front.privacyUrl ""']) {
+      for (const line of ['config stream.featuredProgram ""', 'config front.discordUrl ""']) {
         await send(pen.page, line).catch(() => undefined);
       }
       await pen.close();

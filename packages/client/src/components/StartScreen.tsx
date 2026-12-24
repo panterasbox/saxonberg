@@ -88,7 +88,6 @@ import {
   ChamberBody,
   ChamberText,
   FRONT_CHAMBERS,
-  CapitalHouseLine,
   SignInPanel,
   SmallNote,
   MuteNote,
@@ -109,7 +108,6 @@ import { ModerationLog } from "./front/ModerationLog";
 import { Seal } from "./frame/Seal";
 import { Tip } from "./tooltip/Tip";
 import { hoverDoc } from "./doc/docs";
-import { capitalHouseLine } from "./govern/floorWords";
 import { versionLine } from "../services/reboot";
 
 const Glyph = styled.svg`
@@ -373,7 +371,6 @@ export const StartScreen: React.FC = () => {
   const show = useStore((s) => s.front?.show ?? null);
   const masthead = useStore((s) => s.front?.masthead ?? null);
   const links = useStore((s) => s.front?.links);
-  const capitalHouse = useStore((s) => s.front?.capitalHouse ?? null);
   // ⭐ `?archive` shows every notice in place of the bands (D31) — read
   // once, at mount: the archive and its back link are full navigations.
   const [archive] = useState(() => new URLSearchParams(window.location.search).has("archive"));
@@ -506,13 +503,6 @@ export const StartScreen: React.FC = () => {
                               Play's demand has no source
                               yet and stays absent — real or absent. */}
                           {c.name === "Make" ? <Hiring /> : null}
-                          {/* ⭐ Fund's row (floor G20): the Capital House's
-                              total capital and its members, real or absent. */}
-                          {c.name === "Fund" && capitalHouse ? (
-                            <CapitalHouseLine data-testid="capital-house">
-                              {capitalHouseLine(capitalHouse.capital, capitalHouse.members)}
-                            </CapitalHouseLine>
-                          ) : null}
                         </ChamberBody>
                       </ChamberRow>
                     ))}
@@ -635,11 +625,6 @@ export const StartScreen: React.FC = () => {
           {links?.publicRecord ? (
             <a href={links.publicRecord} target="_blank" rel="noreferrer" data-testid="footer-public-record">
               The public record
-            </a>
-          ) : null}
-          {links?.privacy ? (
-            <a href={links.privacy} target="_blank" rel="noreferrer" data-testid="footer-privacy">
-              Privacy
             </a>
           ) : null}
         </FrontInner>

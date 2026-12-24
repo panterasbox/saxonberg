@@ -126,9 +126,9 @@ export abstract class CalendarControllerBase extends CommandController<CalendarM
     if (holder.kind === 'body') {
       const entries: FollowedEntry[] = [];
       for (const row of holder.calendar.rows) {
-        if (row.closesAtMs === undefined) continue;
+        if (row.closesAtMs === undefined || row.entry === undefined) continue;
         entries.push({
-          label: `${row.label} — the vote closes`,
+          label: row.entry,
           startMs: row.closesAtMs,
           when: Mml.when(row.closesAtMs, 'entry'),
         });

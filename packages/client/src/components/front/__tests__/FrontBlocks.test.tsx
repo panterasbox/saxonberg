@@ -224,10 +224,9 @@ describe("the page (W6)", () => {
 
   it("the footer's operator links appear exactly when set", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
-    setFront({ links: { discord: "https://discord.gg/abc", privacy: "https://example.org/privacy" } });
+    setFront({ links: { discord: "https://discord.gg/abc" } });
     render(<StartScreen />);
     expect(screen.getByTestId("footer-discord").getAttribute("href")).toBe("https://discord.gg/abc");
-    expect(screen.getByTestId("footer-privacy").getAttribute("href")).toBe("https://example.org/privacy");
     expect(screen.queryByTestId("footer-public-record")).toBeNull();
     cleanup();
     setFront({});

@@ -223,7 +223,7 @@ describe('bare `calendar` — the day ahead, in real time (one-clock W6)', () =>
             path: '/compact/legislature',
             name: 'the Compact',
             rows: [
-              { house: 'capital', label: 'Speaker of the Capital House', phase: 'vote' as const, openedAtMs: NOW_MS - 86_400_000, closesAtMs: closes },
+              { house: 'capital', label: 'Speaker of the Capital House', phase: 'vote' as const, openedAtMs: NOW_MS - 86_400_000, closesAtMs: closes, entry: 'Speaker of the Capital House — the vote closes' },
               { house: 'labor', label: 'Speaker of the Labor House', phase: 'nominations' as const },
             ],
           }

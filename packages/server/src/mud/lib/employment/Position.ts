@@ -869,6 +869,15 @@ export class Position {
     }
   }
 
+  /**
+   * ⭐ Does the seat pay (front-page D19)? A wage, or any compensation term
+   * at all — a rate agreed when you're hired is pay, though no figure is
+   * authored. The front page says so and never shows how much.
+   */
+  public isPaid(): boolean {
+    return this.wageRate > 0 || this.compensation !== undefined;
+  }
+
   /** The plain-data round-trip form. */
   public serialize(): PositionData {
     return {

@@ -34,6 +34,8 @@ import type { ReleaseRow, PublicReleaseRow, FrontEvent } from '@saxonberg/types'
 import type { Agenda, CalendarChange } from '../lib/calendar/Agenda';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 export { Release };
 export type { ReleaseRealm, ReleaseKind, ReleaseVisibility };
@@ -225,6 +227,18 @@ export class PressApi {
    */
   public static publicArchive(query: PublicArchiveQuery = {}): Promise<PublicReleaseRow[]> {
     return logic().publicArchive(query);
+  }
+
+  /**
+   * ⭐ One **anonymous** release by its id (front-page D26 — a notice's own
+   * page, readable signed out): the {@link PublicReleaseRow} when the public
+   * archive would list it — a front-page publisher's, `public`, not
+   * retracted — else null. The same null for a release that does not exist
+   * and one the public may not read.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static publicRelease(releaseId: string): Promise<PublicReleaseRow | null> {
+    return logic().publicRelease(releaseId);
   }
 
   /**

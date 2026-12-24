@@ -73,7 +73,7 @@ interface Front {
   masthead?: Host;
   show?: { name: string; schedule?: string; nextShowAt?: number; host?: Host };
   events?: Array<{ headline: string; date: string; atMs?: number }>;
-  links?: { discord?: string; publicRecord?: string; privacy?: string };
+  links?: { discord?: string; publicRecord?: string };
 }
 
 /**
@@ -213,7 +213,7 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     // the seats default — set by whichever founder character holds them
     // now — and then the first character the Compact one again.
     for (const s of [founder0, founder1]) {
-      for (const k of ['stream.featuredProgram', 'front.discordUrl', 'front.privacyUrl', 'front.publicRecordUrl']) {
+      for (const k of ['stream.featuredProgram', 'front.discordUrl', 'front.publicRecordUrl']) {
         await s?.cmd(`config ${k} ""`).catch(() => undefined);
       }
     }
@@ -463,15 +463,14 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     note(`9 green: event gone at +1 s; show rolled to ${new Date(next).toISOString()}`);
   }, 120_000);
 
-  it('step 13 [instant · staged] — Discord and Privacy set appear in the footer; the public record unset does not', async () => {
+  it('step 13 [instant · staged] — Discord set appears in the footer; the public record unset does not (front.privacyUrl retired, front-page W4)', async () => {
     // The founder's Compact character (the second, since step 3) holds the
     // default seats now — the first holds none, and a setting is the
     // Prime Minister's (offices seat characters, never accounts).
     founder0 = await Session.open('founder', { startLocation: PLAZA, characters: 2, character: 1 });
     expectOk(await founder0.cmd('config front.discordUrl https://discord.gg/panterasbox'));
-    expectOk(await founder0.cmd('config front.privacyUrl https://example.org/privacy'));
     const links = (await front()).links;
-    expect(links).toEqual({ discord: 'https://discord.gg/panterasbox', privacy: 'https://example.org/privacy' });
+    expect(links).toEqual({ discord: 'https://discord.gg/panterasbox' });
     note(`13 green: ${JSON.stringify(links)}`);
   }, 120_000);
 

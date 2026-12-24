@@ -1208,12 +1208,43 @@ export class FloorLogic extends ApiLogic {
       const record = await this.openElection(body, house);
       const phase: ElectionPhase | null = record !== null ? new ElectionLedger(record).phase(windows.certifyWindowS) : null;
       if (phase !== null && phase.kind === 'voting') {
-        rows.push({ house: house.key, label, phase: 'vote', openedAtMs: phase.closedAtS * 1000, closesAtMs: phase.closesAtS * 1000 });
+        rows.push({
+          house: house.key,
+          label,
+          phase: 'vote',
+          openedAtMs: phase.closedAtS * 1000,
+          closesAtMs: phase.closesAtS * 1000,
+          entry: `${label} — the vote closes`,
+        });
       } else if (phase === null || phase.kind === 'nominations') {
         rows.push({ house: house.key, label, phase: 'nominations' });
       }
     }
-    return { path: body.getPath(), name: body.getCalendarName(), rows };
+    const undated = this.undatedWords(body, rows);
+    return { path: body.getPath(), name: body.getCalendarName(), rows, ...(undated !== null ? { undated } : {}) };
+  }
+
+  /**
+   * ⭐ The one undated sentence for a body's seats whose nominations are
+   * open (front-page G5, the owner's words): every house vacant and undated
+   * → *Elections for the Speakers of all three houses. Every seat is
+   * vacant.*; two or more → *Elections for the Speakers of the Labor and
+   * Consumer Houses.*; one → *Election for the Speaker of the Consumer
+   * House.*; none → null. A house is named by its `short`, its seat by its
+   * title.
+   */
+  private undatedWords(body: Body, rows: readonly BodyCalendarRow[]): string | null {
+    const houses = body.getHouses();
+    const open = houses.filter((h) => rows.some((r) => r.house === h.key && r.phase === 'nominations'));
+    const first = open[0];
+    if (first === undefined) return null;
+    const title = first.seat.title;
+    if (open.length === 1) return `Election for the ${title} of the ${first.short} House.`;
+    const titles = GrammarApi.pluralWord(title);
+    if (open.length === houses.length) {
+      return `Elections for the ${titles} of all ${GrammarApi.inWords(houses.length)} houses. Every seat is vacant.`;
+    }
+    return `Elections for the ${titles} of the ${GrammarApi.joinList(open.map((h) => h.short))} Houses.`;
   }
 
   /** See {@link FloorApi.stand}. */

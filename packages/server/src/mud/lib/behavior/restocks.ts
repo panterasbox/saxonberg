@@ -516,7 +516,7 @@ async function order(
         await EmploymentApi.operatingAccountOf(business),
       ).minor;
       // Pieces to front, to the thousandth (a 0.75 L bottle's 6 L is 8, never 9).
-      const wanted = Math.ceil(Math.round((shortfall / piece.holds) * 1000) / 1000);
+      const wanted = line.line.piecesFor(shortfall, piece.holds);
       const affordable = Math.floor((funds - carriageMinor) / piece.priceMinor);
       const pieces = Math.min(wanted, affordable);
       if (pieces <= 0) continue;

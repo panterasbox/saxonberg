@@ -743,9 +743,3 @@ export const FrontFooter = styled.footer`
   }
 `;
 
-/** ⭐ Fund's row (floor G20): the Capital House's total capital and its member count. */
-export const CapitalHouseLine = styled.div`
-  margin-top: 8px;
-  font-size: 13px;
-  color: ${tokens.color.fgMuted};
-`;

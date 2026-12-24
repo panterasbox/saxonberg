@@ -80,6 +80,17 @@ export class ParLine {
     );
   }
 
+  /**
+   * ⭐ How many pieces cover `shortfall` of this line when one piece holds
+   * `holds` of it (front-page D18) — to the thousandth, so a 0.75 L bottle's
+   * 6 L is 8, never 9. The keeper's order and the front page's words read
+   * this one rule. `0` when a piece holds nothing.
+   */
+  public piecesFor(shortfall: number, holds: number): number {
+    if (!(holds > 0) || !(shortfall > 0)) return 0;
+    return Math.ceil(Math.round((shortfall / holds) * 1000) / 1000);
+  }
+
   /** The plain-data round-trip form. */
   public serialize(): ParLineData {
     return {

@@ -26,7 +26,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import express, { type Express } from "express";
 import request from "supertest";
 import { PressRoutes } from "../PressRoutes";
-import { PressApi } from "../../mud/api/press";
+import { PressApi, Release } from "../../mud/api/press";
 import { AppApi } from "../../mud/api/app";
 import { StuffApi } from "../../mud/api/stuff";
 import { ExecutionContextApi } from "../../mud/api/execution-context";
@@ -314,5 +314,43 @@ describe("GET /api/press/public — the anonymous archive (front-page-sources D1
       expect(res.status).toBe(400);
     }
     expect(spy).not.toHaveBeenCalled();
+  });
+});
+
+describe("GET /api/press/release/:id — one notice's own page (front-page D26, B6)", () => {
+  it("⭐ answers a listed publisher's public release by id, anonymously, as the frozen row", async () => {
+    publisher(PRESS, PRESS_FEED, "ooc", "public", "the Compact");
+    const id = await publish(PRESS, "The week's notes");
+    const res = await request(makeApp()).get(`/api/press/release/${id}`);
+    expect(res.status).toBe(200);
+    expect(res.headers["set-cookie"]).toBeUndefined();
+    expect(res.body.headline).toBe("The week's notes");
+    expect(Object.keys(res.body).sort()).toEqual(FROZEN_KEYS);
+    expect(res.body.author).toBeUndefined();
+  });
+
+  it("⚠ a members-only release, an unlisted publisher's and a retracted one are the same 404 as no release", async () => {
+    publisher(PRESS, PRESS_FEED, "ooc", "public", "the Compact");
+    publisher(EXEC, EXEC_FEED, "world", "public", "the PMO");
+    const internal = await publish(PRESS, "internal", { visibility: "members" });
+    const unlisted = await publish(EXEC, "unlisted");
+    const gone = await publish(PRESS, "gone");
+    vi.spyOn(Release.prototype, "isRetracted").mockImplementation(function (this: Release) {
+      return this.getReleaseId() === gone;
+    });
+    const app = makeApp();
+    const nothing = await request(app).get("/api/press/release/no-such-id");
+    expect(nothing.status).toBe(404);
+    for (const id of [internal, unlisted, gone]) {
+      const res = await request(app).get(`/api/press/release/${id}`);
+      expect(res.status).toBe(404);
+      expect(res.body).toEqual(nothing.body);
+    }
+  });
+
+  it("⚠ 400s any query rather than ignoring it", async () => {
+    publisher(PRESS, PRESS_FEED, "ooc", "public", "the Compact");
+    const id = await publish(PRESS, "x");
+    expect((await request(makeApp()).get(`/api/press/release/${id}?realm=world`)).status).toBe(400);
   });
 });

@@ -77,9 +77,17 @@ describe("FloorLogic.calendarOf — a body's calendar (front-page D8)", () => {
       path: '/compact/legislature',
       name: 'the Compact',
       rows: [
-        { house: 'capital', label: 'Speaker of the Capital House', phase: 'vote', openedAtMs: 1_000_000, closesAtMs: 605_800_000 },
+        {
+          house: 'capital',
+          label: 'Speaker of the Capital House',
+          phase: 'vote',
+          openedAtMs: 1_000_000,
+          closesAtMs: 605_800_000,
+          entry: 'Speaker of the Capital House — the vote closes',
+        },
         { house: 'labor', label: 'Speaker of the Labor House', phase: 'nominations' },
       ],
+      undated: 'Election for the Speaker of the Labor House.',
     });
     expect(reconcile).toHaveBeenCalled();
     // Public: anyone may follow any body's calendar.
@@ -94,6 +102,19 @@ describe("FloorLogic.calendarOf — a body's calendar (front-page D8)", () => {
       ['labor', 'nominations'],
       ['consumer', 'nominations'],
     ]);
+    expect(cal instanceof Refusal ? null : cal.undated).toBe(
+      'Elections for the Speakers of all three houses. Every seat is vacant.',
+    );
+  });
+
+  it("⭐ the undated row's words (G5): the houses still undated by name; none → no row", async () => {
+    // Capital's vote is open, Labor's and Consumer's nominations: the other two houses.
+    const two = await rig({ held: [], filed: ['capital'] }).raw.calendarOf('/compact/legislature');
+    expect(two instanceof Refusal ? null : two.undated).toBe('Elections for the Speakers of the Labor and Consumer Houses.');
+    vi.restoreAllMocks();
+    // Only the vote is open; every other seat held: no undated row at all.
+    const none = await rig({ held: ['labor', 'consumer'], filed: ['capital'] }).raw.calendarOf('/compact/legislature');
+    expect(none instanceof Refusal ? 'refused' : none.undated).toBeUndefined();
   });
 
   it('no path reads the default body; a body with no calendar name is called the <name>', async () => {

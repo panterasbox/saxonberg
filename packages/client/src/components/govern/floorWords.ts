@@ -129,14 +129,6 @@ export const cmd = {
   chat: (path: string) => `cockpit terminal #${path}`,
 } as const;
 
-/**
- * Fund's row (floor G20): `The Capital House — 3,000 capital · 14 members` —
- * `1 member` when there is one (owner, 2026-12-11); the front page prints it.
- */
-export function capitalHouseLine(capital: number, members: number): string {
-  return `The Capital House — ${weight(capital)} capital · ${weight(members)} ${members === 1 ? "member" : "members"}`;
-}
-
 /* ───────────────────────── the docket ───────────────────────── */
 
 /** `14  Capture labor standing … — Wren, filed 2 Dec` (the transcript's column spaces are one on a screen) */

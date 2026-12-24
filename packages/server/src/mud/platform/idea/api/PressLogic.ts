@@ -442,6 +442,25 @@ async function pressRoomImpl(limit?: number): Promise<PublicReleaseRow[]> {
   return out;
 }
 
+/**
+ * ⭐ One release as an anonymous reader may see it (front-page D26, a
+ * notice's own page) — decided exactly as the public archive decides it:
+ * published by its owner, not retracted, a front-page publisher's
+ * (placement), `public` after the clamp (permission). Anything else — no
+ * such id included — is null, the same null, so the answer says nothing
+ * about a release the public may not read.
+ */
+async function publicReleaseImpl(releaseId: string): Promise<PublicReleaseRow | null> {
+  const id = String(releaseId ?? '').trim();
+  if (id.length === 0) return null;
+  const release = await loadImpl(id);
+  if (!release || !Release.publishedByOwner(release) || release.isRetracted()) return null;
+  const publisher = (await listedPublishersImpl()).get(release.getPublisher());
+  if (!publisher) return null; // placement
+  if (release.getVisibility() !== 'public') return null; // permission
+  return publicRowOf(release, publisher);
+}
+
 /** The front page's publishers, keyed by identity path (the placement filter). */
 async function listedPublishersImpl(): Promise<Map<string, Stuff & Publisher>> {
   return new Map(
@@ -704,6 +723,12 @@ export class PressLogic extends ApiLogic {
   @CallSecurity(PressApiCallers)
   public pressRoom(limit?: number): Promise<PublicReleaseRow[]> {
     return pressRoomImpl(limit);
+  }
+
+  /** See {@link PressApi.publicRelease}. */
+  @CallSecurity(PressApiCallers)
+  public publicRelease(releaseId: string): Promise<PublicReleaseRow | null> {
+    return publicReleaseImpl(releaseId);
   }
 
   /** See {@link PressApi.archive}. */

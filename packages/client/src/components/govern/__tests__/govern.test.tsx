@@ -52,7 +52,7 @@ import { useStore } from "../../../store/index";
 import { GovernPage } from "../GovernPage";
 import { BillPanel } from "../BillPanel";
 import { GovernRail, isLawSubject } from "../GovernRail";
-import { capitalHouseLine, cmd, discussionName, docketHouseLine, billHouseLine, recentLine, reopenedLine, yourBallotLine } from "../floorWords";
+import { cmd, discussionName, docketHouseLine, billHouseLine, recentLine, reopenedLine, yourBallotLine } from "../floorWords";
 
 /** Answer the subscription to `scope` with `snapshot` (the source's `subscription-result`). */
 function answer(scope: string, snapshot: FloorSnapshot, type: "subscription-result" | "subscription-delta" = "subscription-result"): void {
@@ -209,10 +209,7 @@ describe("the words", () => {
     expect(recentLine({ n: 11, how: "lapsed-unseconded", days: 14 })).toBe("11 lapsed (no second in 14 days).");
   });
 
-  it("Fund's row: `1 member`, else `members` (owner, 2026-12-11); the viewer's ballot read back", () => {
-    expect(capitalHouseLine(3000, 14)).toBe("The Capital House — 3,000 capital · 14 members");
-    expect(capitalHouseLine(900, 1)).toBe("The Capital House — 900 capital · 1 member");
-    expect(capitalHouseLine(0, 0)).toBe("The Capital House — 0 capital · 0 members");
+  it("the viewer's ballot read back", () => {
     expect(yourBallotLine(["Wren", "Ash"])).toBe("Your ballot: 1. Wren, 2. Ash");
   });
 

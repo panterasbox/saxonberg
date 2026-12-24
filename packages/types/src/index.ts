@@ -439,10 +439,18 @@ export interface PublicConductCode {
 export interface FrontEvent {
   /** The entry's label. */
   headline: string;
-  /** The occurrence's civil date, `YYYY-MM-DD` — printed unshifted when there is no time. */
+  /**
+   * The occurrence's civil date, `YYYY-MM-DD` — printed unshifted when there
+   * is no time; `''` on an undated row.
+   */
   date: string;
   /** The instant, epoch ms, when the occurrence has a time of day. */
   atMs?: number;
+  /**
+   * ⭐ A row with no date yet (front-page D26) — the Speakers' elections while
+   * a seat's nominations are open: *To be set*. Always after every dated row.
+   */
+  undated?: true;
 }
 
 /**
@@ -4233,7 +4241,6 @@ export interface FrontShow extends ProgramListing {
 export interface FrontLinks {
   discord?: string;
   publicRecord?: string;
-  privacy?: string;
 }
 
 /**
@@ -4251,7 +4258,7 @@ export interface FrontEmployer {
   of?: number;
   /** The seat's authored one-line `label`; absent when it has none. */
   line?: string;
-  /** *paid by the hour* (true) or *unpaid*. */
+  /** Whether the seat pays — a wage, or any compensation basis (a rate agreed on hire). */
   paid: boolean;
 }
 
@@ -4302,7 +4309,9 @@ export interface FrontHiring {
  * renders a block only from rows it was given.
  *
  * - `show` — the featured (or linked) program, with its host line.
- * - `events` — dated `event` releases still ahead, soonest first, ≤ 4.
+ * - `events` — *Coming up* (front-page D26): the calendars' rows still ahead,
+ *   soonest first, then the undated row; at most six — the page shows five,
+ *   and a sixth only proves *The full calendar*.
  * - `links` — the footer's set links.
  */
 export interface FrontResponse {
@@ -4313,14 +4322,57 @@ export interface FrontResponse {
   links?: FrontLinks;
   /** Make's hiring block (hiring D15) — absent when no ad is open. */
   hiring?: FrontHiring;
-  /** Fund's row (floor G20): the Capital House's total capital and its member count — absent when unread. */
-  capitalHouse?: FrontCapitalHouse;
+  /**
+   * ⭐ People inside right now (front-page D21): every live connection —
+   * never memoized. Absent when unread (neither line is shown); `0` → the page
+   * names the next broadcast instead.
+   */
+  inside?: number;
+  /** Play's orders (front-page D18) — absent when the board has none open. */
+  play?: FrontPlay;
+  /** Fund's figures (front-page D20, D24) — absent when unread. */
+  fund?: FrontFund;
 }
 
-/** The Capital House's figures on the front page (floor G20): its total capital, its member count. */
-export interface FrontCapitalHouse {
-  capital: number;
-  members: number;
+/** One open order on Play (front-page D18): *Ale, a keg · 33z*. */
+export interface FrontPlayOrder {
+  /** The category, then the pieces in words: `Ale, a keg`. */
+  words: string;
+  /** What it pays, whole zorkmids. */
+  pay: number;
+}
+
+/**
+ * ⭐ Play's block (front-page D18): the top open supply orders on the
+ * front page's board (`front.playBoard`), highest pay first. Words and
+ * numbers only — no poster, no claimant, no path.
+ */
+export interface FrontPlay {
+  /** The buyer's name when every order shown is theirs: `Dave's Bar`. */
+  buyer?: string;
+  /** The carriage a run on top of the goods, whole zorkmids — the buyer's own figure. */
+  carriage?: number;
+  orders: FrontPlayOrder[];
+  /** How many supply orders are open on the board (`orders` is at most three of them). */
+  total: number;
+}
+
+/**
+ * ⭐ Fund's figures (front-page D20, D24): the last complete month's running
+ * costs against support from others (absent until the books hold that month),
+ * and the Fund standing no account has claimed yet — a bare number, whole
+ * units, `0` when nothing is unclaimed (the owner wants people to see it rise).
+ */
+export interface FrontFund {
+  costs?: FrontFundCosts;
+  unclaimed: number;
+}
+
+/** A policy page (front-page D27): `docs/policies/<file>.md`, as MML. */
+export interface FrontPolicy {
+  name: "terms" | "privacy";
+  /** The page, as MML (long-form markdown converted on the server). */
+  body: string;
 }
 
 /**

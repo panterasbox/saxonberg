@@ -107,13 +107,28 @@ export interface BodyCalendarRow {
   openedAtMs?: number;
   /** When the vote closes — present on a `vote` row. */
   closesAtMs?: number;
+  /**
+   * The dated entry a `vote` row is on a calendar (front-page G5):
+   * *Speaker of the Capital House — the vote closes* — what a follower's
+   * `calendar` and the front page's *Coming up* both print.
+   */
+  entry?: string;
 }
 
-/** A body's calendar: the body's path, its name as a calendar (`the Compact`) and its rows, in the houses' order. */
+/**
+ * A body's calendar: the body's path, its name as a calendar (`the
+ * Compact`), its rows in the houses' order, and — while any seat's
+ * nominations are open — the one undated sentence that stands for them
+ * (front-page G5): *Elections for the Speakers of all three houses. Every
+ * seat is vacant.* while every house is vacant and undated; else the
+ * houses still undated (*… of the Labor and Consumer Houses.*, *Election
+ * for the Speaker of the Consumer House.*).
+ */
 export interface BodyCalendar {
   path: string;
   name: string;
   rows: BodyCalendarRow[];
+  undated?: string;
 }
 
 /** The legislature's reads, as the client and the Govern screen read them too (`@saxonberg/types`). */
