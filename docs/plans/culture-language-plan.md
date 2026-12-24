@@ -961,6 +961,27 @@ chosen; `chronicle`; the bar's `look`; `talk to tolla`; `read board`; `calendar`
   names it); `testharness.yaml` examples, `behavior.md` and `trait.md` still name Mara/Remy (census 3).
 - master 2bfc…..6ce74c1d1c: brings `docs/slates/platform/go-live-slate.md` only · drive/walk untouched · suite n/a.
 
+#### W8 — done (2026-12-23) `2c459f6c4e` · `f3acc6c113` (sanitation !918 still unmerged — built ahead of it)
+
+- Five Cast rows (Tolla full; Jory, Ambrose, Wren, Bev minimal, on a new abstract `agent/kind/bartender` row);
+  Tolla's things and clothes; `business.yaml` headcount 6 + the requirements' roster; head-bartender headcount 2.
+  `hasAbsentHolder` gates `coveredBy`; **rail cover (D8d) by option (i)**: the test written first and failing, then
+  `beginCover`/`endCover` keep and restore the proprietor's record; the cover runs at any hour. The tick treats a hand
+  as on shift while any of her slots is (Bev's Friday double). `isSeatManned` kept (sanitation's `tidies` reads it).
+- **The lamp's end:** new seam `Employed.endsShift()` → `Behaved.runShiftEnd()` → a brain's optional `endsShift(ctx)`;
+  `observes` says G7's line and destroys the lamp while she is still at the bar. `GuardFacts` (the one guard
+  evaluator, moved out of `DialogueConversation`); `greets` lines may be `{ line, in?, guard? }`.
+  `lint:reachability` counts an `observes` prop.
+- Census 2 (`coveredBy:`): one hit, the head-bartender seat. Census 3: no whole-word hit outside `docs/slates` but Mara
+  the demon of the Feed and the retired docs. Ceilings fell: floating-promises 177→176, row-repeats agent 68→65.
+- Live: Wren on the Monday close, Tolla at 07:02, `talk to tolla` offers G10's six choices, `chronicle tolla` reads
+  *Raised in Ninefold Hold.*
+- Sanitation reconcile hunks are listed in the W8 report; expected conflicts: `NPC.ts` (`endsShift` beside the
+  `refreshBody` doc) and `EmploymentLogic.tickBusiness`'s off branch (keep `judgeShift` and `endsShift`).
+- Put to the owner: no bar NPC `reacts` to emotes now (Remy's row carried it; `aether-devices` step 5 skipped); only
+  Tolla's tree offers *Looking for work?*; Ambrose's Sat 19–22 and Bev's Fri 19–22 visits fall in their own shifts;
+  the tree's menu re-offer wording.
+
 ## Drive record
 
 *(appended at build time)*
