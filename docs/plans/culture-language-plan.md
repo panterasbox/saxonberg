@@ -982,6 +982,16 @@ chosen; `chronicle`; the bar's `look`; `talk to tolla`; `read board`; `calendar`
   Tolla's tree offers *Looking for work?*; Ambrose's Sat 19–22 and Bev's Fri 19–22 visits fall in their own shifts;
   the tree's menu re-offer wording.
 
+#### Master merge 2026-12-24 `9e8517da5a` — sanitation !918 + soak !924
+
+- master ..7d7e0513a4/ba00a7a88e: brings sanitation (Stew, the cleaner seat, par lines, the restroom; `judgeShift`;
+  norms as provisions, amenities on the parcel claim; `Vacating`/`showOut`, `isSupplied` gone) · drive/walk:
+  **touched** — steps 3, 13, 14 read the bar's roster and roll call, and the off-shift chain now runs `judgeShift` →
+  `endsShift` → the move; re-driven at `/finalize` · suite: at `/finalize`.
+- Nine conflicts kept both sides; ceilings re-measured on the merged tree (characterization regard 13, non-durable
+  seat 7; reason-rows 956; row-repeats thing 842, idea 1742; wire-content 143 = both sides' two drives each from base
+  139 — put to the owner). `sanitation.soak.dirty` named Mara; re-pointed to Tolla, Bev, Dave.
+
 ## Drive record
 
 **Run of 2026-12-24** (`culture-language.dirty.wire.test.ts` on the live pack set, fresh `reset:db`, 623 s):

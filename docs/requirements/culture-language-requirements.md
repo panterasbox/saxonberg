@@ -578,6 +578,13 @@ leather apron and hold boots). The other four keep a plain work outfit each and 
     and Bev's Friday visits, which fell inside their own shifts, are dropped; no bar NPC reacts to emotes until a full
     profile gives one a pool (G9); Tolla's menu re-offers itself after an answer, as built. Bartenders coming on shift
     exhausted is filed as its own issue, and drive step 14's inventory clause is waived for this build.
+36. **Language belongs to presence (owner, 2026-12-24):** the aether always arrives in the common tongue — `dm`,
+    `tell` and chat channels never take `--in`. `whisper` and `shout` take `--in` just like `say`, with the same two
+    refusals and the same set-phrase rule. Their lines follow `say`'s: *"Tolla Ninthall whispers to you in the hold
+    tongue, "…""* / *"Tolla Ninthall whispers something to you in the hold tongue."*; *"X shouts in the hold tongue,
+    "…""* / *"X shouts something in the hold tongue."*; self *"You whisper to Bev in the hold tongue, "…""* / *"You
+    shout in the hold tongue, "…""*; a bystander to a whisper sees what a whisper shows them today, with *in the hold
+    tongue* added.
 
 ## Cross-references
 
