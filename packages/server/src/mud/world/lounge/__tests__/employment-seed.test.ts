@@ -18,6 +18,7 @@ import { ContainableMixin } from '../../../lib/spatial/Containable';
 import { ContainerMixin } from '../../../lib/spatial/Container';
 import { ContainmentApi } from '../../../api/containment';
 import { EmployedMixin } from '../../../lib/employment/Employed';
+import { StatusMixin } from '../../../lib/status/Status';
 import { MixinApi } from '../../../api/mixin';
 import { Idea } from '../../../lib/stuff/Idea';
 import { StuffApi } from '../../../api/stuff';
@@ -48,7 +49,7 @@ function loadSeed(): BizDoc {
 // staff are plain `Cast`, and what lets the one on shift serve an `order`
 // is the house's `fulfills` SEAT, read off the shift, in a room the house
 // operates. A player in the same seat gets exactly the same answer.
-class Staff extends EmployedMixin(ContainableMixin(Idea)) {
+class Staff extends EmployedMixin(StatusMixin(ContainableMixin(Idea))) {
   static _mixinName = 'Staff';
 }
 class BarRoom extends ContainerMixin(Idea) {
@@ -233,6 +234,8 @@ describe("Dave's Bar — Business seed drives the engine", () => {
 
     expect(dave.isFulfilling()).toBe(false); // not covering yet
     dave.beginCovering(biz);
+    // ⭐ He shows the covered seat's line (drive step 14 read him "in the office").
+    expect(dave.getStatus()).toBe('behind the bar');
     // ⭐ The cover lands on the house's FULFILLING seat, not on
     // `positions[0]` — a proprietor steps behind the bar to serve, not
     // into the bookkeeping.
@@ -242,6 +245,7 @@ describe("Dave's Bar — Business seed drives the engine", () => {
 
     dave.endCovering(biz);
     expect(dave.isFulfilling()).toBe(false); // stood down
+    expect(dave.getStatus()).toBe('');
     expect(dave.getEmployment(BUSINESS)).toBeUndefined();
   });
 });

@@ -635,7 +635,19 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
       actor: Stuff & Employed,
       status: 'fired' | 'quit' | 'vacated',
     ): void {
+      const emp = actor.getEmployment(this.getOrganizationPath());
       actor._setEmploymentStatus(this.getOrganizationPath(), status);
+      // ⭐ The seat's line goes with the seat (culture-language drive step
+      // 14): a dismissed head bartender read "behind the bar" in the roll
+      // call for as long as she stood there. Only if it still says what the
+      // seat set — a status the holder chose is theirs to keep.
+      this.clearSeatLine(actor, emp?.positionKey);
+    }
+
+    /** Clear `positionKey`'s on-shift line from `actor`, if it is what they show. */
+    private clearSeatLine(actor: Stuff & Employed, positionKey: string | undefined): void {
+      const line = positionKey ? this.getPosition(positionKey)?.onShiftStatus : undefined;
+      if (line && MixinApi.isStatus(actor) && actor.getStatus() === line) actor.setStatus('');
     }
 
     @CallSecurity(OrganizationSurface)
@@ -692,8 +704,7 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
       actor._setEmploymentStatus(this.getOrganizationPath(), 'off-shift');
       // Clear the seat's line — only if it still says what the seat set,
       // so a status the holder chose since is theirs to keep.
-      const line = emp ? this.getPosition(emp.positionKey)?.onShiftStatus : undefined;
-      if (line && MixinApi.isStatus(actor) && actor.getStatus() === line) actor.setStatus('');
+      this.clearSeatLine(actor, emp?.positionKey);
     }
 
     @CallSecurity(OrganizationSurface)
@@ -725,6 +736,11 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
         onShiftSince: nowRaw,
       };
       actor._upsertEmployment(record);
+      // ⭐ He says what he is doing: the covered seat's line, not his own
+      // seat's (drive step 14 read Dave behind the bar as "in the office").
+      const ownLine = own ? this.getPosition(own.positionKey)?.onShiftStatus : undefined;
+      if (ownLine && MixinApi.isStatus(actor) && actor.getStatus() === ownLine) actor.setStatus('');
+      this.showShiftStatus(actor);
       return Employment.of(record);
     }
 
@@ -732,9 +748,12 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
     public endCover(actor: Stuff & Employed): Employment | null {
       const who = actor.getIdentityPath() ?? '';
       const kept = this._keptForCover.get(who);
+      const covered = actor.getEmployment(this.getOrganizationPath())?.positionKey;
+      this.clearSeatLine(actor, covered);
       if (kept) {
         this._keptForCover.delete(who);
         actor._upsertEmployment(kept);
+        if (kept.status === 'on-shift') this.showShiftStatus(actor);
         return Employment.of(kept);
       }
       actor._removeEmployment(this.getOrganizationPath());
