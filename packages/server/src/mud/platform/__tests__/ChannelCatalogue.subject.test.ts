@@ -162,6 +162,23 @@ describe('ChannelCatalogue.postToChannel — a subject’s chat on the wire', ()
     expect(heard?.body).toContain('<spoiler>s</spoiler>');
   });
 
+  it('⭐ the ring keeps a line as another reader sees it — never the speaker’s "You:" (W12b)', async () => {
+    const channels = await world.catalogue();
+    const speaker = makeAvatar('p1');
+    const listener = makeAvatar('p2');
+    await seen(speaker, listener);
+    readers = new Set([speaker.getIdentityPath()!, listener.getIdentityPath()!]);
+    await channels.postToChannel(speaker, GOSSIP, 'ring line');
+    vi.spyOn(SubjectApi, 'resolve').mockResolvedValue({ ok: true, subject: GOSSIP });
+    const ring = await TestHarnessApi.actAs(listener, () => channels.historyFor(listener, '/home/p1/gossip'));
+    expect(ring.ok).toBe(true);
+    const line = ring.ok ? ring.frames[0] : undefined;
+    expect(line?.body).toContain('[gossip]');
+    expect(line?.body).toContain('ring line');
+    expect(line?.body).not.toContain('You:');
+    expect(line?.tags).toContain('channel:/home/p1/gossip');
+  });
+
   it('refuses a post the subject refuses (a closed subject, a non-reader) before any line goes out', async () => {
     const channels = await world.catalogue();
     const speaker = makeAvatar('p1');

@@ -127,6 +127,23 @@ export function ChatPage({
   // Any pinned line in the channel's ring — the pins strip shows only then.
   const hasPins = React.useMemo(() => lines.some((f) => chatLineOf(f).pinned), [lines]);
 
+  // ⭐ A channel opens on its recent lines (forums W12b): its history ring
+  // as you may read it, merged under what this session already holds — and
+  // asked again once the world is entered, so a reload is not an empty room.
+  const channelPath = place?.kind === "channel" ? place.path : null;
+  const inWorld = useStore((s) => s.connectionPhase === "in-world");
+  const mergeHistory = useStore((s) => s.mergeChannelHistory);
+  React.useEffect(() => {
+    if (channelPath === null || !inWorld) return;
+    let live = true;
+    void websocketClient.chatHistory(channelPath).then((lines) => {
+      if (live && lines !== null) mergeHistory(lines);
+    });
+    return () => {
+      live = false;
+    };
+  }, [channelPath, inWorld, mergeHistory]);
+
   // A direct conversation on screen is read, this session.
   const dmKey = place?.kind === "dm" ? place.key : null;
   React.useEffect(() => {

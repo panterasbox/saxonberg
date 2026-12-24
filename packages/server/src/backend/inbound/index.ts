@@ -49,6 +49,7 @@ import { handleReactionExpand } from './reaction';
 import { handleAffordanceResolve } from './affordance';
 import { handleWikiExcerpt } from './wiki';
 import { handlePersonTip } from './person';
+import { handleChatHistory } from './chat';
 import { handleLocalityFacts } from './locality';
 import { handleComposeSuggest, handleDraftRead, handleDraftWrite, handlePreviewRender } from './compose';
 
@@ -67,6 +68,7 @@ export const inboundHandlers: Record<string, InboundHandler> = {
   'affordance-resolve': handleAffordanceResolve,
   'wiki-excerpt': handleWikiExcerpt,
   'person-tip': handlePersonTip,
+  'chat-history': handleChatHistory,
   'locality-facts': handleLocalityFacts,
   'draft-write': handleDraftWrite,
   'draft-read': handleDraftRead,

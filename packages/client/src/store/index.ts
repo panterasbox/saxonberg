@@ -16,6 +16,7 @@
 
 import { create } from "zustand";
 import type {
+  ChatHistoryLine,
   AccountLinkSummary,
   AuthState,
   BuildState,
@@ -812,6 +813,13 @@ interface StoreState
    * its place.
    */
   retractLine: (key: { commandId?: string; relayId?: string }, body: string) => void;
+  /**
+   * ⭐ A channel's recent lines (forums W12b — Chat mode opening a channel,
+   * and after a reload): each line the buffer does not already hold — by
+   * its act (`commandId`), else its id — is placed among the held frames
+   * by its time. A line already held keeps the copy you were sent.
+   */
+  mergeChannelHistory: (lines: readonly ChatHistoryLine[]) => void;
   /** Empty the buffer; called on disconnect. */
   clearFrames: () => void;
 
@@ -1211,6 +1219,35 @@ function appendMissing(
 }
 
 /**
+ * ⭐ Place a channel's ring lines among the held frames by their time
+ * (forums W12b). A line already held — the same act (`commandId`) or the
+ * same id — is skipped: the copy you were sent is the one rendered for you.
+ * Returns the buffer itself when nothing is missing.
+ */
+export function mergeHistory(buffer: readonly Frame[], lines: readonly ChatHistoryLine[]): Frame[] {
+  const acts = new Set(buffer.map((f) => f.commandId).filter((c): c is string => c !== undefined));
+  const ids = new Set(buffer.map((f) => f.id));
+  const missing: Frame[] = lines
+    .filter((l) => !ids.has(l.id) && (l.commandId === undefined || !acts.has(l.commandId)))
+    .map((l) => ({
+      id: l.id,
+      topic: l.topic,
+      body: l.body,
+      timestamp: l.at,
+      ...(l.tags !== undefined ? { tags: l.tags } : {}),
+      ...(l.commandId !== undefined ? { commandId: l.commandId } : {}),
+    }));
+  if (missing.length === 0) return buffer as Frame[];
+  const out = [...buffer];
+  for (const m of missing) {
+    let at = out.findIndex((f) => f.timestamp > m.timestamp);
+    if (at < 0) at = out.length;
+    out.splice(at, 0, m);
+  }
+  return out;
+}
+
+/**
  * A frame as it reads once retracted: the new body, and none of the
  * structured fields a template would render the old words from.
  */
@@ -1600,6 +1637,10 @@ export const useStore = create<StoreState>((set, get) => ({
       topic: f.topic,
       body: f.body,
       timestamp: f.at,
+      // ⭐ The tags, as the record keeps them (W12b): a chat line finds its
+      // channel by its `channel:<path>` tag, and a backfilled line had none —
+      // so Chat mode lost every line on a reload.
+      ...(f.tags !== undefined ? { tags: f.tags } : {}),
       // The line's key, so a later retraction finds a backfilled line.
       ...(f.commandId !== undefined ? { commandId: f.commandId } : {}),
       ...(f.relayId !== undefined ? { relayId: f.relayId } : {}),
@@ -1990,6 +2031,12 @@ export const useStore = create<StoreState>((set, get) => ({
       return {
         frames: state.frames.map((f) => (hit(f) ? retracted(f, body) : f)),
       };
+    }),
+
+  mergeChannelHistory: (lines) =>
+    set((state) => {
+      const merged = mergeHistory(state.frames, lines);
+      return merged === state.frames ? {} : { frames: merged };
     }),
 
   clearFrames: () =>

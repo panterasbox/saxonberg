@@ -53,6 +53,8 @@ import type {
   WikiExcerptResultEnvelope,
   PersonTip,
   PersonTipResultEnvelope,
+  ChatHistoryLine,
+  ChatHistoryResultEnvelope,
   LocalityFacts,
   LocalityFactsResultEnvelope,
   ComposeSuggestResultEnvelope,
@@ -1103,6 +1105,18 @@ class WebSocketClient {
   }
 
   /**
+   * ⭐ A channel's recent lines (forums W12b): its history ring as you may
+   * read it — what Chat mode shows when a channel opens and after a reload.
+   * `null`: a channel you may not read, or no answer in time.
+   */
+  public chatHistory(channel: string): Promise<ChatHistoryLine[] | null> {
+    const requestId = nanoid();
+    return this.oneShot(requestId, { type: "chat-history", payload: { requestId, channel } }).then((env) =>
+      env && env.type === "chat-history-result" ? (env as ChatHistoryResultEnvelope).lines : null,
+    );
+  }
+
+  /**
    * ⭐ Send a command and learn ITS outcome (forums D20): the command
    * carries a `ref` the server echoes on its dispatch-response, so a
    * composer reads its own answer, never "the next one". `null`: no answer
@@ -1210,6 +1224,7 @@ class WebSocketClient {
         ? (envelope as { queryId: string }).queryId
         : envelope.type === "wiki-excerpt-result" ||
             envelope.type === "person-tip-result" ||
+            envelope.type === "chat-history-result" ||
             envelope.type === "locality-facts-result" ||
             envelope.type === "draft-result" ||
             envelope.type === "preview-result" ||

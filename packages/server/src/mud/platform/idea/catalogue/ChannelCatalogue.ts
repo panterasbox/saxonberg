@@ -691,11 +691,20 @@ export default class ChannelCatalogue extends ChannelCatalogueBase {
       });
     }
 
+    // ⭐ The ring is READ BY OTHERS (Chat mode opens a channel on it — forums
+    // W12b), so it keeps a line as a reader who is not its speaker sees it,
+    // rendered for no viewer: a plain line by the name in full (`bare`), and
+    // a line on a channel that permits anonymity by its handle — the ring
+    // never names someone a reader may not know (`acquainted` resolves per
+    // reader, and a ring has no reader). It held the speaker's own "You:"
+    // copy, so `chat history` called every line "You".
+    const ringForm: PresentationForm = form === 'bare' ? 'bare' : 'handle';
+    const ringBody = Mml.compose`[${channelName}] ${Mml.actor(speaker, { form: ringForm }).capitalized()}: ${safeBody}`;
     this.appendToHistory(channelId, {
       id: SecurityApi.uuid(),
       topic: 'speech.channel',
       tags: ['audience:witness', channelTag, ...privacyTags],
-      body: selfBody.toString(speaker),
+      body: ringBody.toString(),
       meta: { ...baseMeta },
       payload: basePayload,
     });

@@ -165,7 +165,24 @@ audience-fanout chokepoint for persistent channels. The shape:
    client-side. With it, a chat post is a reactable act (scope
    `channel:<path>`); see
    [reactions.md](./reactions.md).
-4. Append the rendered self-frame to the per-channel history ring.
+4. Append the line to the per-channel history ring **as a reader who is
+   not its speaker sees it**, rendered for no viewer (forums W12b): a plain
+   line by the name in full (`bare`), a line on a channel that permits
+   anonymity by its handle — the ring never names someone a reader may not
+   know. (It held the speaker's own *You:* copy until W12b, so `chat
+   history` called every line "You".)
+
+⭐ **Chat mode opens a channel on its ring** (W12b): the inbound
+`chat-history { requestId, channel }` (`backend/inbound/chat.ts`) answers
+`chat-history-result { lines }` through `ChatApi.historyFor` — the read
+`chat history` makes, so a non-reader gets `null` — and the client merges
+the lines under what the session holds (`mergeHistory`: a line already
+held by its act keeps your copy; the rest take their place by time). Asked
+when a channel opens and again once the world is entered, so a reload is
+not an empty room. A bounded read of one ring, never a scan; a line taken
+back reads as taken back (the ring is amended in place). The record
+layer's backfill now keeps its `tags` on the client too — a backfilled
+chat line had lost its `channel:` tag and so its channel.
 
 The reason for the split between Scene (self) and direct sends
 (audience) is that `Scene` is built around the actor/target/peers

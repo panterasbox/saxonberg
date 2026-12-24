@@ -2586,6 +2586,41 @@ export interface PersonTipResultEnvelope {
 }
 
 /**
+ * ⭐ Ask for a channel's recent lines (forums W12b) — what Chat mode shows
+ * when a channel opens, and after a reload. The channel's history ring as
+ * the asker may read it (`ChatApi.historyFor`: a subject's readers, an
+ * ad-hoc handle's members); a line taken back reads as taken back.
+ */
+export interface ChatHistoryMessage {
+  type: 'chat-history';
+  requestId: string;
+  /** A subject's path, or an ad-hoc handle. */
+  channel: string;
+}
+
+/** One line of a channel's ring, as the client stores a frame. */
+export interface ChatHistoryLine {
+  id: string;
+  topic: string;
+  /** The MML body, as a reader who is not its speaker sees it. */
+  body: string;
+  tags?: string[];
+  /** `meta.timestamp` of the line. */
+  at: number;
+  /** The command that composed the line — the key an edit or a retraction finds it by. */
+  commandId?: string;
+}
+
+/** The answer: `lines: null` for a channel the asker may not read. */
+export interface ChatHistoryResultEnvelope {
+  type: 'chat-history-result';
+  frameId: number;
+  requestId: string;
+  channel: string;
+  lines: ChatHistoryLine[] | null;
+}
+
+/**
  * ⭐ Ask for a Locality's civic facts — a crumb's tooltip (navigation card
  * W8). Answered only for a Locality the asker's own map holds a claim for:
  * a place you have not been gets the same `null` as no such place.
@@ -4875,6 +4910,7 @@ export type Envelope =
   | AffordanceErrorEnvelope
   | WikiExcerptResultEnvelope
   | PersonTipResultEnvelope
+  | ChatHistoryResultEnvelope
   | LocalityFactsResultEnvelope
   | DraftResultEnvelope
   | PreviewResultEnvelope
@@ -4909,6 +4945,7 @@ export type EnvelopeTemplate =
   | Omit<AffordanceErrorEnvelope, 'frameId'>
   | Omit<WikiExcerptResultEnvelope, 'frameId'>
   | Omit<PersonTipResultEnvelope, 'frameId'>
+  | Omit<ChatHistoryResultEnvelope, 'frameId'>
   | Omit<LocalityFactsResultEnvelope, 'frameId'>
   | Omit<DraftResultEnvelope, 'frameId'>
   | Omit<PreviewResultEnvelope, 'frameId'>
@@ -5614,9 +5651,10 @@ const STREAM_CHAT_TERMINAL: ArrangementCard = {
 export const SHIPPED_ARRANGEMENT_CARDS: Readonly<
   Record<CockpitMode, Readonly<Record<string, readonly (CardId | ArrangementCard)[]>>>
 > = {
-  chat: { default: ['who'] },
-  // ⭐ Post mode's stage IS its page (the board list, the feed, the
-  // thread); it opens no card.
+  // ⭐ Chat and Post: the stage IS the page — Chat's member list is the
+  // `who` card's answer, live beside the stream (forums W12b: the card
+  // opened beside the dock unasked, a second copy of the list).
+  chat: { default: [] },
   post: { default: [] },
   /*
    * ⭐ Explore opens the NAVIGATOR (`map`, the map slate's zone navigation
