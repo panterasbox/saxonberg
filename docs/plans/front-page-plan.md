@@ -812,6 +812,22 @@ commits; tests that build those paths from pieces are read through the row, not 
   the toilet paper (the sheet row as a 200-sheet stack, `quantity:`) read one sheet a piece. A stack is now one piece
   of its quantity — whole rolls, as the keeper's counter counts a stack — and is said as the game says a stack, in
   its units (*Toilet paper, six hundred sheets*): no row names a stack (the ream's rule).
+- **D73 — what rests on the drop delivers what it holds (W8, found by the drive).** A count line orders the fruit
+  (D35/D55: *Limes, two bags* is `supply 20 lime`), and the fruit comes in the bag it is sold in; the turn-in counted
+  only what was ON the bench and what was in its contents, never inside a thing resting on it, so the bar's opening
+  lime order could not be met by the bags Market Street sells (*the delivery isn't done*). `Condition.holdsFor`'s
+  ancestor walk now accepts an ancestor whose placement host is the destination, and `countDeliveredItemsAt` counts
+  inside what is placed on it — one walk, the chest-in-the-bar rule extended to the bag-on-the-bench (unit test made
+  red by reverting it). Not new substrate: the same two functions.
+- **D74 — the masthead after a reset (W8).** Accounts wipe with the reset, the founder's included, so a fresh world's
+  `/api/front` has no masthead until the founder's account exists again — the requirements' *no holder: absent*. The
+  drive asserts both states; the walk mints the founder's account first.
+- **D75 — a bounty is turned in at the board alone (W8, G2).** `job fulfill` refuses an open bounty (*You hold no claim*);
+  the carrier sets the goods on the bench and `job complete` checks the bench then. The drive hands the carrier the
+  goods by their Market Street rows (`hand`): buying them is the economy's, not the page's.
+- **D76 — `lint:wire-content` 141 → 143 (W8; the owner's to confirm).** Both front-page drives name Dave's Bar and
+  Market Street's goods — the bar's restocking IS Play (steps 10–12, S2), and the scaffold has no house that buys. The
+  sanitation precedent (140, 141); a ceiling rise, so on the MR for the owner's eye.
 
 ## ⭐⭐ Host placement
 
@@ -1053,6 +1069,20 @@ from a fixture `FrontResponse` in a unit test; the e2e front specs re-run.
 step that has no browser), `e2e/tests/front-page-walk.spec.ts` (the browser steps and the Govern screen's dates),
 `floor.soak.dirty` and a `front-page.soak` file named for the lane. `lint:family`. Push, open the MR **ready**,
 report its number; then the blocking drive once and the record below. `pnpm test` runs at `/finalize`, not here.
+  ✅ *W8a done (753b8b8725) — the files; the MR, `lint:family` and the drive record are the parent's.*
+  `front-page.dirty` (steps A–I, 9/9 on a fresh world, 789 s with its boot and one restart) maps every requirements
+  step to a test, a sibling drive (`public-calendar`, `floor`, `hiring`, `aether-devices`) or the walk, in its header;
+  `front-page.soak.dirty` is S2 (S1 stays `floor.soak.dirty`) and clears `check-soak-drives`; `front-page-walk.spec`
+  is the browser steps and the Govern screen's dates in two zones. `hiring-walk` keeps only its application steps and
+  `front-page-sources-walk` only its character-select step (the page they read is gone); `hiring.dirty` and
+  `front-page-sources.dirty` read paid seats and the *Acting* masthead (not re-run). D73–D76. Surprises: the drive
+  found the lime order undeliverable (D73); the masthead is absent on a reset world until the founder signs in (D74);
+  Stew carried a delivered keg from the receiving bench to the lost-and-found (reported, not fixed).
+  The walk: all seven tests green in one pass on a fresh world (5.0 min, three walks together), the Govern screen's
+  vote read in New York and Tokyo; `hiring-walk` green after its founder vacates the Prime Minister's seat a sibling
+  walk takes (order-safe now, as `front-page-sources-walk` puts the Compact character back), and `enterWorld` picks the
+  first card when an account opens on the list. `arrival.spec`'s two reds (the *since you left* copy, the human
+  species button) are not this branch's: neither the spec's tests nor `CharacterSelect`/`CharGenStage` changed here.
 
 ## Reachability wiring
 

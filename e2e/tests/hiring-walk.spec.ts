@@ -77,7 +77,8 @@ test.describe('hiring — the walk', () => {
     await expect.poll(() => transcript(iffy), { timeout: 15_000 }).toContain("to the Moderators' Guild is filed");
 
     // ── 6: the founder decides; the roster names her ──
-    const founderSession = await mintSession({ handle: 'founder', withCharacter: true, startLocation: MARKET });
+    // ⚠ Another walk may have seated a test character as Prime Minister: back to the founder by rule.
+    const founderSession = await mintSession({ handle: 'founder', withCharacter: true, startLocation: MARKET, vacate: ['prime-minister'] });
     const founder = await enterWorld(browser, founderSession.state);
     try {
       // A person is named once you know them (the shipped reach, kept by the

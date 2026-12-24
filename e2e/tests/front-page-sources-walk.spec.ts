@@ -27,7 +27,8 @@ test.describe('front-page sources, in a browser', () => {
     test.setTimeout(300_000);
     // The founder holds the Prime Minister's seat by default: the masthead is
     // their Compact character's — the first, until they choose.
-    const sel = await mintSession({ handle: 'founder', withCharacter: true, characters: 2 });
+    // ⚠ An earlier walk may have seated a test character as Prime Minister: back to the founder by rule.
+    const sel = await mintSession({ handle: 'founder', withCharacter: true, characters: 2, vacate: ['prime-minister'] });
     const selCtx = await browser.newContext({ storageState: sel.state, viewport: { width: 1440, height: 1000 } });
     try {
       const s = await selCtx.newPage();
@@ -53,11 +54,22 @@ test.describe('front-page sources, in a browser', () => {
       const vctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
       try {
         const v = await vctx.newPage();
-        await v.goto(`${CLIENT_URL}/`);
-        await expect(v.getByTestId('masthead-name')).toHaveText((await mastheadName())!, { timeout: 30_000 });
+        const now = (await mastheadName())!;
+        // The page's read is memoized for 15 s: reload until it names the new one.
+        await expect(async () => {
+          await v.goto(`${CLIENT_URL}/`);
+          await expect(v.getByTestId('masthead-name')).toHaveText(now, { timeout: 5_000 });
+        }).toPass({ timeout: 60_000 });
       } finally {
         await vctx.close();
       }
+      // Put it back: the founder's Compact character is the one it was (other walks act as it).
+      await s.goto(`${CLIENT_URL}/`);
+      await expect(s.getByTestId('roster-screen')).toBeVisible({ timeout: 30_000 });
+      await cards.nth(other === 1 ? 0 : 1).click();
+      await s.getByTestId(`roster-compact-${compactNow}`).click();
+      await expect(commandInput(s)).toBeVisible({ timeout: 30_000 });
+      await expect.poll(mastheadName, { timeout: 30_000 }).toBe(before);
     } finally {
       await selCtx.close();
     }

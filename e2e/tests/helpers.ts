@@ -99,6 +99,8 @@ export async function mintSession(
     characters?: number;
     /** How old the account is, in seconds — the jury pool is account tenure (archive D14). */
     accountAgeS?: number;
+    /** Offices to empty at sign-in, before `offices:` (archive D36) — a seat back to its holder by rule. */
+    vacate?: string[];
   } = {}
 ): Promise<{ state: SessionState; handle: string }> {
   const handle = opts.handle ?? uniqueHandle('user');
@@ -120,6 +122,7 @@ export async function mintSession(
           ...(opts.linked ? { linked: opts.linked } : {}),
           ...(opts.characters ? { characters: opts.characters } : {}),
           ...(opts.accountAgeS !== undefined ? { accountAgeS: opts.accountAgeS } : {}),
+          ...(opts.vacate?.length ? { vacate: opts.vacate } : {}),
         },
         headers: TEST_AUTH_TOKEN ? { 'x-test-auth': TEST_AUTH_TOKEN } : {},
       });
@@ -213,6 +216,9 @@ export async function enterWorld(
     const play = page.getByRole('button', { name: /^Enter as / }).first();
     if (await play.isVisible().catch(() => false)) {
       await play.click().catch(() => {});
+    } else {
+      // An account with several characters opens on the list: pick the first.
+      await page.locator('[data-testid^="roster-card-"]').first().click({ timeout: 1_000 }).catch(() => {});
     }
     await expect(input).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 25_000 });

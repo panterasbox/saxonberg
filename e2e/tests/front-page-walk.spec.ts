@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
-import { answerAge, commandInput, mintSession, openWorldAs, routeSignIn, runCommand, uniqueHandle } from './helpers';
+import { answerAge, commandInput, enterWorld, mintSession, openWorldAs, routeSignIn, runCommand, uniqueHandle } from './helpers';
 
 /**
  * ⭐⭐ The front-page walk — the requirements' browser steps (front-page plan
@@ -290,13 +290,20 @@ test.describe('the front page — the walk', () => {
     test.setTimeout(300_000);
     const headline = `Walk notes ${tag}`;
     const body = 'What changed this week, in full.';
-    const pen = await openWorldAs(browser, 'fp-walk-pen', { offices: ['prime-minister'] });
+    // An established account: automod slows a first-hour account's posts.
+    const penSession = await mintSession({ handle: uniqueHandle('fp-walk-pen'), withCharacter: true, offices: ['prime-minister'], accountAgeS: 30 * 86_400 });
+    const pen = await enterWorld(browser, penSession.state);
     try {
       await runCommand(pen.page, `house appoint me to communications-director at ${EXECUTIVE}`);
       await runCommand(pen.page, `press post "${headline}" --body "${body}" --kind changelog --as ${EXECUTIVE}`);
-      await expect(pen.page.getByTestId('terminal')).toContainText(headline, { timeout: 30_000 });
+      await expect
+        .poll(async () => ((await (await fetch(`${SERVER_URL}/api/press/releases?limit=6`)).json()) as Array<{ headline: string }>).map((r) => r.headline), {
+          timeout: 30_000,
+          message: 'the notice reached the press room',
+        })
+        .toContain(headline);
     } finally {
-      await pen.close();
+      await pen.context.close();
     }
     const { ctx, page } = await visitor(browser);
     try {
@@ -320,32 +327,42 @@ test.describe('the front page — the walk', () => {
     const pm = await openWorldAs(browser, 'fp-walk-pm', { offices: ['prime-minister'] });
     const voters: Array<{ page: Page; close: () => Promise<void>; handle: string }> = [];
     try {
-      for (const line of ['testharness setting conviction.buildPeriodSeconds 3600', 'testharness setting legislature.certifyWindowSeconds 3600']) {
-        await runCommand(pm.page, line);
+      // A world an earlier run of this walk left with the vote open is staged already.
+      await expect(async () => {
+        await runCommand(pm.page, 'election capital');
+        await expect(pm.page.getByTestId('terminal')).toContainText('Capital House', { timeout: 5_000 });
+      }).toPass({ timeout: 60_000 });
+      if (!(await pm.page.getByTestId('terminal').innerText()).includes('The vote is open until')) {
+        for (const line of ['testharness setting conviction.buildPeriodSeconds 3600', 'testharness setting legislature.certifyWindowSeconds 3600']) {
+          await runCommand(pm.page, line);
+        }
+        for (const [prefix, weight] of [['fp-walk-w', 660], ['fp-walk-a', 900], ['fp-walk-b', 300], ['fp-walk-c', 640]] as const) {
+          const handle = uniqueHandle(prefix);
+          const v = await openWorldAs(browser, prefix, { handle });
+          voters.push(v);
+          await post('/auth/test-standing', { handle, stock: 'capital', scalar: weight });
+        }
+        const [w, a, b, c] = voters as [typeof voters[0], typeof voters[0], typeof voters[0], typeof voters[0]];
+        const said = async (p: Page, line: string, reply: string): Promise<void> => {
+          await runCommand(p, line);
+          await expect(p.getByTestId('terminal')).toContainText(reply, { timeout: 30_000 });
+        };
+        await said(w.page, 'election stand capital "Every count."', 'You stand for Speaker');
+        await said(a.page, 'election stand capital "Steady."', 'You stand for Speaker');
+        for (const v of [a, b, c]) await said(v.page, 'election close capital', 'You support closing nominations');
+        await post('/auth/test-clock', { wall: 40 * 60 });
+        await runCommand(pm.page, 'election capital');
+        await post('/auth/test-clock', { wall: 60 * 60 });
+        await runCommand(pm.page, 'election capital');
+        await expect(pm.page.getByTestId('terminal')).toContainText('The vote is open until', { timeout: 30_000 });
       }
-      for (const [prefix, weight] of [['fp-walk-w', 660], ['fp-walk-a', 900], ['fp-walk-b', 300], ['fp-walk-c', 640]] as const) {
-        const handle = uniqueHandle(prefix);
-        const v = await openWorldAs(browser, prefix, { handle });
-        voters.push(v);
-        await post('/auth/test-standing', { handle, stock: 'capital', scalar: weight });
-      }
-      const [w, a, b, c] = voters as [typeof voters[0], typeof voters[0], typeof voters[0], typeof voters[0]];
-      await runCommand(w.page, 'election stand capital "Every count."');
-      await runCommand(a.page, 'election stand capital "Steady."');
-      for (const v of [a, b, c]) await runCommand(v.page, 'election close capital');
-      await post('/auth/test-clock', { wall: 40 * 60 });
-      await runCommand(pm.page, 'election capital');
-      await post('/auth/test-clock', { wall: 60 * 60 });
-      await runCommand(pm.page, 'election capital');
-      await expect(pm.page.getByTestId('terminal')).toContainText('The vote is open until', { timeout: 30_000 });
-
       const read = async (timezoneId: string): Promise<string> => {
         const r = await openWorldAs(browser, `fp-walk-${timezoneId.split('/')[1]!.toLowerCase()}`, { contextOptions: { timezoneId } });
         try {
           await runCommand(r.page, 'cockpit mode govern');
           const head = r.page.getByTestId('docket-speakers');
-          await expect(head).toContainText('The vote is open until', { timeout: 90_000 });
-          return /The vote is open until ([^.]+?(AM|PM))/.exec(await head.innerText())?.[1] ?? '';
+          await expect(head).toContainText('vote open until', { timeout: 90_000 });
+          return /vote open until ([^:]+?\d{1,2}:\d\d (AM|PM))/.exec(await head.innerText())?.[1] ?? '';
         } finally {
           await r.close();
         }
