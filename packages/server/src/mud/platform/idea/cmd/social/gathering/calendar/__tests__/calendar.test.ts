@@ -282,4 +282,57 @@ describe('the calendar controllers', () => {
       ['calendar-followed', { holder: 'the Cafe Hour' }],
     ]);
   });
+  it("⭐ follow and unfollow by NAME (owner, W5b): the Compact, a program's title, a masthead — one rule, the path read as ever", async () => {
+    vi.spyOn(FloorApi, 'calendarOf').mockImplementation(async (path?: string) =>
+      path === undefined || path === COMPACT
+        ? { path: COMPACT, name: 'the Compact', rows: [] }
+        : new Refusal('floor-no-such-body', { word: path }),
+    );
+    // The front page lists the Office; the featured broadcast is the Cafe Hour.
+    vi.spyOn(AppApi, 'setting').mockImplementation((key: string) =>
+      key === 'press.frontPage' ? ORG : key === 'stream.featuredProgram' ? 'cafe-hour' : '',
+    );
+    vi.spyOn(PressApi, 'calendarOf').mockImplementation(async (path: string) => {
+      if (path === ORG) return { name: 'the Office of the Prime Minister', agenda: new Agenda([]) };
+      throw new Refusal('calendar-no-holder', { holder: path });
+    });
+    vi.spyOn(StreamApi, 'programListing').mockResolvedValue({ name: 'cafe-hour', title: 'The Cafe Hour', live: false, feeds: {} });
+    vi.spyOn(StreamApi, 'programCalendar').mockResolvedValue(new Agenda([]));
+    const worded: Array<[string, unknown]> = [];
+    vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code, facts) => {
+      worded.push([code, facts]);
+      return { line: Mml.text(code), topic: 'act.deed' };
+    });
+    await run({ subcommand: 'unfollow', path: 'the Compact' });
+    await run({ subcommand: 'follow', path: 'the Compact' });
+    await run({ subcommand: 'unfollow', path: 'The Cafe Hour' });
+    await run({ subcommand: 'follow', path: 'cafe hour' });
+    await run({ subcommand: 'follow', path: 'the office of the prime minister' });
+    // A path still works beside a name.
+    await run({ subcommand: 'unfollow', path: ORG });
+    await run({ subcommand: 'follow', path: 'Office of the Prime Minister' });
+    expect(worded).toEqual([
+      ['calendar-unfollowed', { holder: 'the Compact' }],
+      ['calendar-followed', { holder: 'the Compact' }],
+      ['calendar-unfollowed', { holder: 'the Cafe Hour' }],
+      ['calendar-followed', { holder: 'the Cafe Hour' }],
+      ['calendar-already-followed', { holder: 'the Office of the Prime Minister' }],
+      ['calendar-unfollowed', { holder: 'the Office of the Prime Minister' }],
+      ['calendar-followed', { holder: 'the Office of the Prime Minister' }],
+    ]);
+    expect(keeper.calendarFollows([COMPACT, ORG, PROGRAM])).toEqual([COMPACT, ORG, PROGRAM]);
+  });
+
+  it('a name that matches no calendar you can see keeps the shipped refusal', async () => {
+    vi.spyOn(FloorApi, 'calendarOf').mockImplementation(async (path?: string) =>
+      path === undefined || path === COMPACT
+        ? { path: COMPACT, name: 'the Compact', rows: [] }
+        : new Refusal('floor-no-such-body', { word: path }),
+    );
+    await run({ subcommand: 'follow', path: 'the Moderators' });
+    expect(refusedWith()).toBe('calendar-not-followable');
+    await run({ subcommand: 'unfollow', path: 'the Lounge' });
+    expect(refusedWith()).toBe('calendar-not-followable');
+    expect(keeper.calendarFollows([COMPACT])).toEqual([COMPACT]);
+  });
 });

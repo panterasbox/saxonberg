@@ -113,22 +113,27 @@ subcommands:
         required: false
   follow:
     controller: /platform/idea/cmd/social/gathering/calendar/CalendarFollowController
-    description: "Follow a public calendar by its path (`calendar follow /guild/moderators`)"
+    description: "Follow a public calendar by its path or its name (`calendar follow /guild/moderators`, `calendar follow the Compact`)"
     help: |
       The path is the one `--as` takes: an organization that publishes, a
       program (`/platform/programs/<name>`) or a body
-      (`/compact/legislature`). Its coming entries join bare `calendar`,
-      marked by whose they are.
+      (`/compact/legislature`). A calendar you already see by name — the
+      Compact, a program's title, an organization's name — can be named
+      instead. Its coming entries join bare `calendar`, marked by whose
+      they are.
     args:
       # `required: false`: a required arg with no default fails closed and
-      # silent; a missing path is refused by its own row.
+      # silent; a missing path is refused by its own row. `greedy`: a name
+      # is several words (`the Compact`).
       - name: path
         type: string
         required: false
+        greedy: true
   unfollow:
     controller: /platform/idea/cmd/social/gathering/calendar/CalendarUnfollowController
-    description: "Stop following a calendar, a default included (`calendar unfollow /compact/legislature`)"
+    description: "Stop following a calendar, a default included, by its path or its name (`calendar unfollow /compact/legislature`)"
     args:
       - name: path
         type: string
         required: false
+        greedy: true

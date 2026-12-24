@@ -24,7 +24,7 @@ import { PressApi } from '../../../../../../api/press';
 import { StreamApi } from '../../../../../../api/stream';
 import { AppApi } from '../../../../../../api/app';
 import { FloorApi, type BodyCalendar } from '../../../../../../api/floor';
-import { GrammarApi } from '../../../../../../api/grammar';
+import { GrammarApi, type NameEntry } from '../../../../../../api/grammar';
 import { WorldClockApi } from '../../../../../../api/worldclock';
 import { Refusal } from '../../../../../../lib/errors';
 import { AppSettingKeys } from '../../../../../../lib/config/AppSettings';
@@ -49,7 +49,7 @@ export interface CalendarModel extends CommandModel {
   every?: CalendarRepeat;
   /** `calendar delete`'s entry id. */
   id?: string;
-  /** `calendar follow` / `unfollow`'s holder, by path. */
+  /** `calendar follow` / `unfollow`'s holder, by path or by name. */
   path?: string;
 }
 
@@ -163,6 +163,44 @@ export abstract class CalendarControllerBase extends CommandController<CalendarM
       };
     });
     return title === undefined ? { path, name, entries } : { path, name, title, entries };
+  }
+
+  /**
+   * ⭐ What `calendar follow` / `unfollow` names (owner, front-page W5b): a
+   * path, as `--as` takes it, or a calendar's NAME — *the Compact* (a body's
+   * `calendarName`), a program's title, an organization's masthead. One
+   * rule, not two: a name only picks a PATH, by the platform's naming rule
+   * (`GrammarApi.nameAmong` — a leading article dropped, case ignored, every
+   * word answered), and the path's holder is read by {@link followable}
+   * exactly as a typed path is. A name is matched among the calendars the
+   * reader already sees named — the defaults and what they follow
+   * (`candidates`) — so the read costs one keyed read per follow, never a
+   * search of every publisher. Null when nothing matches (the caller's
+   * shipped refusal); a tie is asked through {@link named}, and `undefined`
+   * means the line is already answered (the prompt was cancelled).
+   */
+  protected async followableNamed(
+    context: CommandContext,
+    typed: string,
+    candidates: readonly string[],
+    nowMs: number,
+  ): Promise<FollowedCalendar | null | undefined> {
+    const words = typed.trim();
+    if (words.startsWith('/')) return this.followable(this.pathOf(words), nowMs);
+    const entries: Array<NameEntry<FollowedCalendar>> = [];
+    for (const path of new Set(candidates)) {
+      const calendar = await this.followable(path, nowMs);
+      if (calendar === null) continue;
+      const names = [calendar.name, ...(calendar.title !== undefined ? [calendar.title] : [])];
+      entries.push({
+        value: calendar,
+        keywords: names.map((n) => GrammarApi.withoutArticle(n).toLowerCase()),
+        title: calendar.name,
+      });
+    }
+    const answer = GrammarApi.nameAmong(words, entries);
+    if (answer.kind === 'none') return null;
+    return (await this.named(context, answer, 'calendar', words)) ?? undefined;
   }
 
   /** The holder's calendar as it stands; throws its refusal. */

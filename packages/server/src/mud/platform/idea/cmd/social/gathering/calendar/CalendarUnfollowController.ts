@@ -18,10 +18,14 @@ export default class CalendarUnfollowController extends CalendarControllerBase {
     try {
       const giver = context.commandGiver;
       if (!MixinApi.isCalendarKeeping(giver)) throw new Refusal('no-calendar', {});
-      const path = this.pathOf(model.path);
+      const typed = (model.path ?? '').trim();
       const defaults = await this.defaultFollows();
-      const calendar = path.length > 0 ? await this.followable(path, this.nowMs()) : null;
-      if (calendar === null && !giver.calendarFollows(defaults).includes(path)) {
+      const follows = giver.calendarFollows(defaults);
+      const calendar = typed.length > 0 ? await this.followableNamed(context, typed, [...defaults, ...follows], this.nowMs()) : null;
+      if (calendar === undefined) return;
+      // A path you follow whose holder keeps no calendar now is still yours to drop.
+      const path = calendar?.path ?? (typed.startsWith('/') ? this.pathOf(typed) : '');
+      if (calendar === null && !follows.includes(path)) {
         throw new Refusal('calendar-not-followable', {});
       }
       const holder = calendar?.name ?? path;

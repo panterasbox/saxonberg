@@ -1487,42 +1487,55 @@ async function frontOrdersImpl(boardPath: string, limit: number): Promise<FrontP
  * *Ale, a keg* (front-page D18): the category in words, capitalized, then
  * the pieces of the house's par line's exemplar that cover `count` — the
  * piece's noun the head of the exemplar row's name (*keg* of *keg of ale*).
- * Null when the house buys no such line, or its exemplar names nothing.
+ * ⭐ A COUNTABLE good's category is said in the plural (owner, W5b:
+ * *Limes, two bags*, never *Lime, two bags*) by the grammar's own plural:
+ * a good is countable when the house counts it (`unit: count`) and the
+ * category names the things counted — the exemplar holds them (a bag of
+ * limes) or is one (a coupe). A good measured by volume or weight is mass
+ * (*Ale*, *Gin*, *Soda water*), and so is one counted by a measure of it
+ * (*bar of soap*, *sheet of toilet paper* — an exemplar named *X of Y* that
+ * holds nothing). Null when the house buys no such line, or its exemplar
+ * names nothing.
  */
 async function orderWords(house: Stuff & BusinessShape, category: string, unit: string, count: number): Promise<string | null> {
   const line = house.getParLines().find((l) => l.category === category && l.unit === unit);
   if (!line || line.exemplar === "") return null;
-  const holds = await exemplarHolds(line);
+  const { holds, packs } = await exemplarHolds(line);
   const pieces = line.piecesFor(count, holds);
   const name = await TemplateApi.presentationOf(line.exemplar);
   if (pieces <= 0 || name === null) return null;
-  const noun = name.bare().split(" of ")[0]!.trim();
-  if (noun === "") return null;
-  const many = pieces === 1 ? `${GrammarApi.articleFor(noun)} ${noun}` : `${GrammarApi.inWords(pieces)} ${GrammarApi.pluralWord(noun)}`;
-  return `${GrammarApi.cap(category.replace(/-/g, " "))}, ${many}`;
+  const [noun = "", ...measured] = name.bare().split(" of ");
+  if (noun.trim() === "") return null;
+  const piece = noun.trim();
+  const many = pieces === 1 ? `${GrammarApi.articleFor(piece)} ${piece}` : `${GrammarApi.inWords(pieces)} ${GrammarApi.pluralWord(piece)}`;
+  const words = category.replace(/-/g, " ");
+  const countable = line.unit === "count" && (packs || measured.length === 0);
+  const what = countable ? words.replace(/(\S+)$/, (last) => GrammarApi.pluralWord(last)) : words;
+  return `${GrammarApi.cap(what)}, ${many}`;
 }
 
 /**
  * What one piece of `line`'s exemplar holds of the line, read off the
- * exemplar's ROW (`extends:` resolved) — nothing is stood up for a page
+ * exemplar's ROW (`extends:` resolved), and whether it holds them by
+ * packing them (`packs`: a bag's authored props) — nothing is stood up for a page
  * read: litres are its authored interior, kilos those litres at its interior
  * material's density, a count the things it is authored to hold (a bag of
  * ten limes is ten) or itself. The keeper reads the same figure off the
  * piece on the counter (`CategoryMeasure`); this is the kind as authored.
  */
-async function exemplarHolds(line: ParLine): Promise<number> {
+async function exemplarHolds(line: ParLine): Promise<{ holds: number; packs: boolean }> {
   const row = await Template.findByPath(line.exemplar);
   const data = (row?.data ?? {}) as Record<string, unknown>;
   if (line.unit === "count") {
     const props = Array.isArray(data.props) ? (data.props as Array<Record<string, unknown>>) : [];
     const held = props.reduce((n, p) => n + (typeof p.count === "number" && p.count > 0 ? p.count : 1), 0);
-    return held > 0 ? held : 1;
+    return held > 0 ? { holds: held, packs: true } : { holds: 1, packs: false };
   }
   const litres = typeof data.interiorAmount === "number" ? data.interiorAmount : 0;
-  if (line.unit === "L") return litres;
+  if (line.unit === "L") return { holds: litres, packs: false };
   const material = typeof data.interiorMaterial === "string" ? await Template.findByPath(data.interiorMaterial) : null;
   const density = Number((material?.data as Record<string, unknown> | undefined)?.density ?? 0);
-  return density > 0 ? Math.round(((litres / 1000) * density) * 1000) / 1000 : 0;
+  return { holds: density > 0 ? Math.round(((litres / 1000) * density) * 1000) / 1000 : 0, packs: false };
 }
 
 /**

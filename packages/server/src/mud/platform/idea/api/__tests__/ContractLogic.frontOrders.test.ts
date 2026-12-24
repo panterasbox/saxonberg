@@ -114,10 +114,34 @@ describe('ContractApi.frontOrders — Play (front-page D18)', () => {
       orders: [
         { words: 'Ale, a keg', pay: 33 },
         { words: 'Gin, eight bottles', pay: 23 },
-        { words: 'Lime, five bags', pay: 9 },
+        { words: 'Limes, five bags', pay: 9 },
       ],
       total: 4,
     });
+  });
+
+  it("⭐ a countable good is said in the plural, a mass good keeps its form (owner, W5b)", async () => {
+    // A coupe is one itself; a bar of soap is a measure of a mass good.
+    rows['/test/thing/coupe'] = { shortDescription: 'coupe' };
+    rows['/test/thing/soap'] = { shortDescription: 'bar of soap' };
+    const bar = StuffApi.findByTemplatePath(HOUSE) as unknown as BusinessEntity;
+    bar.parLines = [
+      ...(bar.parLines as never[]),
+      { category: 'copper-mug', unit: 'count', level: 4, exemplar: '/test/thing/coupe' },
+      { category: 'soap', unit: 'count', level: 4, exemplar: '/test/thing/soap' },
+    ] as never;
+    live = [
+      gig('g1', 'lime', 'count', 10, 9),
+      gig('g2', 'copper-mug', 'count', 2, 8),
+      gig('g3', 'soap', 'count', 2, 7),
+      gig('g4', 'gin', 'L', 1.5, 6),
+    ];
+    expect((await ContractApi.frontOrders(BOARD, 5))?.orders).toEqual([
+      { words: 'Limes, a bag', pay: 9 },
+      { words: 'Copper mugs, two coupes', pay: 8 },
+      { words: 'Soap, two bars', pay: 7 },
+      { words: 'Gin, two bottles', pay: 6 },
+    ]);
   });
 
   it('kilos are the exemplar\'s interior at its material\'s density (a five-kilo bag of ice)', async () => {
