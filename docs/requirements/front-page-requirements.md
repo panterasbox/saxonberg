@@ -209,10 +209,10 @@ You don't follow the Compact's calendar.
 Now: 14:20, Fourday the 4th of Arienle.
   Sunset in about 1 hour 25 minutes.
   Your entries:
-    Sat 2027-01-09 10:00 America/Los_Angeles: The weekly broadcast from the Acting PM — the broadcast  (in about 2 days)
+    Sat 2027-01-09 10:00 America/Los_Angeles: The weekly broadcast from the Acting PM  (in about 2 days)
     Tue 2027-01-12 18:00 America/Los_Angeles: Speaker of the Capital House — the vote closes — the Compact  (in about 5 days)
     Fiveday, 4 Arienle 1 23:20: stitches out [7Hk2pQ9x]  (in about 2 hours)
-  You follow: the Compact, the Office of the Prime Minister, the weekly broadcast.
+  You follow: the Compact, the Office of the Prime Minister, the weekly broadcast from the Acting PM.
 
 > calendar --as /compact/legislature
 The Compact's calendar:
@@ -377,7 +377,7 @@ body's follows.
 | 20 | instant | player | The Office posts the week's notes (`press post … --kind changelog`): a dated headline heads *From the Office of the Prime Minister*; clicking it, signed out, opens its page with the full notes. Six notices: five shown and *Every notice*. No notices: the block absent, Coming up full width. |
 | 21 | instant | player | Coming up: *Sat, … · The weekly broadcast from the Acting PM, 10 a.m. PST* and *To be set · Elections for the Speakers of all three houses. Every seat is vacant.* |
 | 22 | instant | staged | The broadcast goes live: the player top left, *Live now*; Coming up's broadcast row reads the following Saturday; *Continue watching inside* → after sign-in in the popup the broadcast is still playing and plays inside. |
-| 23 | instant | player | Fresh character: `calendar` lists the broadcast's and the Office's entries and *You follow: the Compact, the Office of the Prime Minister, the weekly broadcast.* |
+| 23 | instant | player | Fresh character: `calendar` lists the broadcast's and the Office's entries and *You follow: the Compact, the Office of the Prime Minister, the weekly broadcast from the Acting PM.* |
 | 24 | instant | player | `calendar follow /guild/moderators` → *You follow…*; again → *You already follow…*; `calendar follow /world/lounge` → refused. `calendar unfollow /compact/legislature` → its entries leave; again → *You don't follow…*. |
 | 25 | instant | player | A Capital House member stands for Speaker: `calendar --as /compact/legislature` shows *nominations open*; the page's undated row is unchanged. |
 | 26 | instant | player | The house's closing count certifies (staged standing): the vote opens with a closing 7 **real** days out — on the body's calendar, in followers' `calendar`, on Coming up as its own dated row (the undated row now names the other two houses), and in `election capital`'s *until*. `election vote capital <name>`: the same date. |
