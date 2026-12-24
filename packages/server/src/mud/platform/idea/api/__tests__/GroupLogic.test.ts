@@ -216,6 +216,19 @@ describe('the `group` verb — the pen at the path is the owner', () => {
     expect(await asEngine(() => GroupApi.rollOf(ROLL))).toEqual([ALICE, BOB]);
   });
 
+  it('⭐ a Compact committee names by its leaf to whoever holds its pen — `group add soul …` (culture-language ruling 34)', async () => {
+    const SOUL = '/compact/committees/soul';
+    await rawLogic().ensureGroup(SOUL, { title: 'the soul committee' });
+    const pm = person('/platform/agent/Avatar/pm');
+    as(pm);
+    expect((await GroupApi.named('soul')).ok).toBe(false);
+    holds('/platform/agent/Avatar/pm', SOUL);
+    expect(await GroupApi.named('soul')).toEqual({ ok: true, facts: { path: SOUL } });
+    // Someone who holds no pen still finds no committee by its leaf.
+    as(person(BOB));
+    expect((await GroupApi.named('soul')).ok).toBe(false);
+  });
+
   it('a roster shows to the path\'s readers and the group\'s own people — not to a stranger', async () => {
     await rawLogic().ensureGroup(ROLL, {});
     await asInstaller(() => GroupApi.ensureMember(ROLL, ALICE, 'member'));
