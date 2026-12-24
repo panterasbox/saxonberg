@@ -196,6 +196,9 @@ describe("the stream's hover menu: every control is a command from the sheet", (
     expect(onReply).toHaveBeenCalledWith("Remy");
     fireEvent.click(within(a!).getByText("Pin"));
     expect(onSend).toHaveBeenLastCalledWith(`chat pin ${theirs.frameId}`);
+    // Five controls: the rarer ones fold behind ⋯ (W12b).
+    fireEvent.click(b!.querySelector('[data-control="more"]')!);
+    expect(b!.querySelector('[role="menu"]')).toBeTruthy();
     fireEvent.click(within(b!).getByText("Delete"));
     expect(onSend).toHaveBeenLastCalledWith(`chat delete ${mine.frameId}`);
     fireEvent.click(within(a!).getByText("React"));
@@ -218,6 +221,8 @@ describe("the stream's hover menu: every control is a command from the sheet", (
     const mine = line(floor, "agred", { body: `[floor] You: <msg>agred</msg>`, tags: [`channel:${floor}`, "audience:actor"] });
     const sent = vi.spyOn(websocketClient, "sendCommandForOutcome").mockResolvedValue({ status: "ok", notes: [] } as never);
     render(<Stream lines={[mine]} mayPin={false} onReply={() => undefined} onSend={() => undefined} onPreview={() => undefined} />);
+    const more = screen.getByTestId("chat-line").querySelector('[data-control="more"]');
+    if (more) fireEvent.click(more);
     fireEvent.click(screen.getByText("Edit"));
     const box = (await screen.findByTestId("chat-line")).querySelector(".ProseMirror") as HTMLElement & {
       editor?: { commands: { setContent: (s: string) => void; keyboardShortcut: (k: string) => boolean } };

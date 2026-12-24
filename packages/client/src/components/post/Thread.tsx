@@ -30,6 +30,7 @@ import { sortRecords } from "./sort";
 import { Action, Author, Card, Column, FlairChip, Head, Meta, VoteControls, sealedTitle } from "./Feed";
 import { Icon } from "../ui/icons/Icon";
 import { PersonDisc } from "../social/PersonName";
+import { MoreMenu } from "../social/MoreMenu";
 import { Tip } from "../tooltip/Tip";
 import { controlDoc } from "../doc/docs";
 import { ageOf, boardName, quoteWord, shortOf, type PostSort } from "./postView";
@@ -139,12 +140,6 @@ const Controls = styled.div`
   margin-left: -${tokens.space.sm};
 `;
 
-const GroupRule = styled.span`
-  width: 1px;
-  height: 18px;
-  margin: 0 ${tokens.space.xs};
-  background: ${tokens.color.border};
-`;
 
 const Control = styled.button`
   appearance: none;
@@ -515,15 +510,6 @@ function EntryView({ entry, ctx, root }: { entry: ForumEntryRecord; ctx: Ctx; ro
       : []),
     ctx.mayRemove ? control("remove", () => toggle("remove"), `forum remove ${id}`) : null,
   ].filter((c): c is React.ReactElement => c !== null);
-  const group = (items: React.ReactElement[], key: string): React.ReactNode =>
-    items.length > 0 ? (
-      <React.Fragment key={key}>
-        <GroupRule aria-hidden="true" />
-        {items.map((c, i) => (
-          <React.Fragment key={i}>{c}</React.Fragment>
-        ))}
-      </React.Fragment>
-    ) : null;
   const actions =
     sealed === null ? (
       <Controls role="toolbar" aria-label="post actions">
@@ -531,8 +517,8 @@ function EntryView({ entry, ctx, root }: { entry: ForumEntryRecord; ctx: Ctx; ro
         {control("reply", () => toggle("reply"), `forum reply ${id}`)}
         {control("quote", () => toggle("quote"), `forum reply ${id} --quote ${id}`)}
         {control("react", () => toggle("react"), `react … --post ${id}`)}
-        {group(ownGroup, "own")}
-        {group(modGroup, "mod")}
+        {/* ⭐ The rarer controls fold behind ⋯ (W12b, Reddit style). */}
+        <MoreMenu items={[...ownGroup, ...modGroup]} />
       </Controls>
     ) : root ? null : (
       <Controls>

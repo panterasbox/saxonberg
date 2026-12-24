@@ -30,6 +30,7 @@ import { Tip } from "../tooltip/Tip";
 import { controlDoc } from "../doc/docs";
 import { PersonDisc, PersonName } from "../social/PersonName";
 import { Icon } from "../ui/icons/Icon";
+import { MoreMenu } from "../social/MoreMenu";
 
 /**
  * What each line control does, in plain words (W11) — the tooltip's name
@@ -49,12 +50,16 @@ const LINE_CONTROL_WORDS: Readonly<Record<string, string>> = {
  * their body (`<player stuff-id>`). Your own line, an anonymous line (its
  * speaker is words, not a body) and anyone not a player render as before.
  */
-function Speaker({ line, ctx, onSend, onPreview }: {
+function Speaker({ line, ctx, onSend, onPreview, selfName }: {
   line: ChatLine;
   ctx: Parameters<typeof renderTree>[1];
   onSend: Send;
   onPreview: Preview;
+  /** Your own name in full — what your own lines are signed with (W12b, as Discord does). */
+  selfName: string;
 }): React.ReactElement {
+  // ⭐ Your own line shows your name, not "You" (owner, W12b); the terminal's "You:" is untouched.
+  if (isOwn(line.frame) && selfName !== "") return <>{selfName}</>;
   const actor = line.sender[0];
   const id = actor?.kind === "tag" && actor.tag === "player" ? actor.attrs["stuff-id"] : undefined;
   if (id === undefined || line.senderName === null || isOwn(line.frame)) return <>{renderTree(line.sender, ctx)}</>;
@@ -91,7 +96,8 @@ const LineRow = styled.div<{ $start: boolean; $mention: boolean; $pinned: boolea
     background: ${tokens.color.surfaceAlt};
   }
   &:hover > [data-line-menu],
-  &:focus-within > [data-line-menu] {
+  &:focus-within > [data-line-menu],
+  &[data-more-open="true"] > [data-line-menu] {
     visibility: visible;
   }
   &:hover [data-gutter-time] {
@@ -233,6 +239,8 @@ type Open = { frameId: number; kind: "react" | "edit" } | null;
 
 export function Stream({ lines, mayPin, onReply, onSend, onPreview }: StreamProps): React.ReactElement {
   const [open, setOpen] = React.useState<Open>(null);
+  // The line whose ⋯ menu is open — its hover menu stays up while it is.
+  const [moreOpen, setMoreOpen] = React.useState<number | null>(null);
   const reactable = useStore((s) => s.reactableTopics);
   const selfStuff = useStore((s) => s.selfAvatarId);
   const selfIdentity = useStore((s) => s.selfIdentityPath);
@@ -288,6 +296,7 @@ export function Stream({ lines, mayPin, onReply, onSend, onPreview }: StreamProp
         data-frame={n ?? ""}
         data-own={own ? "true" : "false"}
         data-group-start={start ? "true" : "false"}
+        data-more-open={moreOpen !== null && moreOpen === n ? "true" : undefined}
         $start={start}
         $mention={!own && mentions(f, selfIdentity)}
         $pinned={l.pinned}
@@ -303,7 +312,7 @@ export function Stream({ lines, mayPin, onReply, onSend, onPreview }: StreamProp
           {start ? (
             <LineHead>
               <Who>
-                <Speaker line={l} ctx={ctx} onSend={onSend} onPreview={onPreview} />
+                <Speaker line={l} ctx={ctx} onSend={onSend} onPreview={onPreview} selfName={selfName} />
               </Who>
               <When>{timeOf(f.timestamp)}</When>
             </LineHead>
@@ -313,17 +322,36 @@ export function Stream({ lines, mayPin, onReply, onSend, onPreview }: StreamProp
             {renderTree(l.message, ctx)}
           </Body>
         </LineMain>
-        <Menu data-line-menu role="toolbar">
-          {n !== undefined && reactable.has(f.topic) ? control("React", () => toggle("react"), `react --msg ${n} …`) : null}
-          {control("Reply", () => onReply(own ? null : l.senderName))}
-          {own && n !== undefined ? control("Edit", () => toggle("edit"), editCmd) : null}
-          {own && n !== undefined ? control("Delete", () => onSend(`chat delete ${n}`), `chat delete ${n}`) : null}
-          {mayPin && n !== undefined
-            ? l.pinned
-              ? control("Unpin", () => onSend(`chat unpin ${n}`), `chat unpin ${n}`)
-              : control("Pin", () => onSend(`chat pin ${n}`), `chat pin ${n}`)
-            : null}
-        </Menu>
+        {(() => {
+          const common = [
+            n !== undefined && reactable.has(f.topic) ? control("React", () => toggle("react"), `react --msg ${n} …`) : null,
+            control("Reply", () => onReply(own ? null : l.senderName)),
+          ].filter((c): c is React.ReactElement => c !== null);
+          const rare = [
+            own && n !== undefined ? control("Edit", () => toggle("edit"), editCmd) : null,
+            own && n !== undefined ? control("Delete", () => onSend(`chat delete ${n}`), `chat delete ${n}`) : null,
+            mayPin && n !== undefined
+              ? l.pinned
+                ? control("Unpin", () => onSend(`chat unpin ${n}`), `chat unpin ${n}`)
+                : control("Pin", () => onSend(`chat pin ${n}`), `chat pin ${n}`)
+              : null,
+          ].filter((c): c is React.ReactElement => c !== null);
+          // ⭐ More than three controls fold the rarer ones behind ⋯ (W12b).
+          const fold = common.length + rare.length > 3;
+          return (
+            <Menu data-line-menu role="toolbar" aria-label="line actions">
+              {[...common, ...(fold ? [] : rare)].map((c, i) => (
+                <React.Fragment key={i}>{c}</React.Fragment>
+              ))}
+              {fold ? (
+                <MoreMenu
+                  items={rare}
+                  onOpenChange={(isOpen) => setMoreOpen(isOpen && n !== undefined ? n : null)}
+                />
+              ) : null}
+            </Menu>
+          );
+        })()}
         {open !== null && open.frameId === n ? (
           <Under>
             {open.kind === "react" ? (

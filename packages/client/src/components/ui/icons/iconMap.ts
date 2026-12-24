@@ -16,6 +16,7 @@
  */
 
 import {
+  Ellipsis,
   AtSign,
   Bold,
   Code,
@@ -239,6 +240,7 @@ export const ICONS = {
   "post.remove": Trash2,
   "post.home": House,
   "post.browse": Compass,
+  "post.more": Ellipsis,
   // ── the editor's tools ────────────────────────────────────────
   "edit.bold": Bold,
   "edit.italic": Italic,

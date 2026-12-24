@@ -144,6 +144,9 @@ describe("every control says what it does (W11)", () => {
     expect(words("reply")).toEqual({ text: "Reply", command: "forum reply t1" });
     expect(words("quote")).toEqual({ text: "Quote", command: "forum reply t1 --quote t1" });
     expect(words("react")?.text).toBe("React");
+    // The rarer controls sit behind ⋯ — "More" (W12b).
+    expect(words("more")?.text).toBe("More");
+    fireEvent.click(document.querySelector('[data-control="more"]')!);
     expect(words("pin")).toEqual({ text: "Pin", command: "forum pin t1" });
     expect(words("lock")).toEqual({ text: "Lock", command: "forum lock t1" });
     expect(words("history")).toEqual({ text: "History", command: "forum history t1" });

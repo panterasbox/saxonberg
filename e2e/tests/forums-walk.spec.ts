@@ -1,6 +1,6 @@
 import { test, expect as baseExpect } from '@playwright/test';
 import type { Browser, Locator, Page } from '@playwright/test';
-import { mintSession, enterWorld, runCommand, uniqueHandle } from './helpers';
+import { mintSession, enterWorld, reenterWorld, runCommand, uniqueHandle } from './helpers';
 
 /**
  * ⭐⭐ The forums walk — Chat (Discord) and Post (Reddit), what a person SEES
@@ -239,7 +239,8 @@ test.describe('forums — Chat and Post', () => {
       await runCommand(bo.page, `chat ${BOARD} hello from bo fw${tag}`);
       for (const who of [ava, bo]) await toMode(who.page, 'chat');
       await expect(bo.page.getByTestId('chat-pick')).toBeVisible();
-      await ava.page.getByTestId('channel-list').locator(`[data-place="${PATH}"]`).click();
+      // ⚠ The subjects list can take ~20 s on a loaded box (measured at load 19, W12b).
+      await ava.page.getByTestId('channel-list').locator(`[data-place="${PATH}"]`).click({ timeout: 90_000 });
       const avaChat = ava.page.getByTestId('chat-page');
       await expect(avaChat).toHaveAttribute('data-place', PATH);
       await expect(avaChat.getByTestId('chat-line').filter({ hasText: `hello from bo fw${tag}` })).toBeVisible();
@@ -259,7 +260,9 @@ test.describe('forums — Chat and Post', () => {
       await waitFor(bo.page, new RegExp(`1 ● .* mentioned you in #?${BOARD}`, 'i'));
 
       // ── 7 · edit and delete her own line from the hover menu ──
+      // Five controls on her own line: the rarer ones sit behind ⋯ (W12b).
       await mine.hover();
+      await mine.locator('[data-control="more"]').click();
       await mine.locator('[data-control="Edit"]').click();
       const editing = mine.locator('.ProseMirror');
       await editing.click();
@@ -269,6 +272,7 @@ test.describe('forums — Chat and Post', () => {
       await expect(mine).toContainText('(edited)');
       await expect(bo.page.getByText(`agreed, edited fw1${tag}`).first()).toBeVisible();
       await mine.hover();
+      await mine.locator('[data-control="more"]').click();
       await mine.locator('[data-control="Delete"]').click();
       await expect(avaChat.getByTestId('chat-line').filter({ hasText: 'retracted by its author' })).toBeVisible();
 
@@ -277,16 +281,27 @@ test.describe('forums — Chat and Post', () => {
       await ava.page.keyboard.press('Enter');
       const pinnable = avaChat.getByTestId('chat-line').filter({ hasText: `fw2${tag}` });
       await pinnable.hover();
+      await pinnable.locator('[data-control="more"]').click();
       await pinnable.locator('[data-control="Pin"]').click();
       await expect(pinnable).toContainText('📌');
       await expect(avaChat.getByTestId('pins-strip')).toBeVisible();
+
+      // ── 8b · a reload is not an empty room: the channel opens on its recent lines (W12b) ──
+      await ava.page.reload();
+      await reenterWorld(ava.page);
+      await toMode(ava.page, 'chat');
+      await ava.page.getByTestId('channel-list').locator(`[data-place="${PATH}"]`).click({ timeout: 90_000 });
+      await expect(avaChat.getByTestId('chat-line').filter({ hasText: `hello from bo fw${tag}` })).toBeVisible();
+      await expect(avaChat.getByTestId('chat-line').filter({ hasText: `fw2${tag}` })).toBeVisible();
+      // …and the dock under it leaves that channel's lines out — the stream shows them.
+      await expect(ava.page.getByTestId('terminal-column').getByText(`hello from bo fw${tag}`)).toHaveCount(0);
 
       // ── 9 · a first-hour account's link: refused, kept in the composer ──
       const cy = await enterAs(browser, 'fw-cy');
       try {
         await runCommand(cy.page, `chat join ${BOARD}`);
         await toMode(cy.page, 'chat');
-        await cy.page.getByTestId('channel-list').locator(`[data-place="${PATH}"]`).click();
+        await cy.page.getByTestId('channel-list').locator(`[data-place="${PATH}"]`).click({ timeout: 90_000 });
         const cyChat = cy.page.getByTestId('chat-page');
         await typeInto(cy.page, cyChat, `source https://example.com fw3${tag}`);
         await cy.page.keyboard.press('Enter');

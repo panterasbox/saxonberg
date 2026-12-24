@@ -74,6 +74,9 @@ afterEach(() => {
 
 /** An entry's control by its key (the button shows its word and an icon). */
 function ctl(el: HTMLElement, key: string): HTMLElement {
+  // A rarer control sits behind ⋯ (W12b): open it when the bar does not show it.
+  const more = el.querySelector('[data-control="more"]');
+  if (el.querySelector(`[data-control="${key}"]`) === null && more !== null) fireEvent.click(more);
   const found = el.querySelector(`[data-control="${key}"]`);
   if (found === null) throw new Error(`no control ${key}`);
   return found as HTMLElement;
@@ -385,7 +388,10 @@ describe("a thread: every control is a command from the sheet", () => {
     const reply = document.querySelector(`[data-entry="${MINE}"]`) as HTMLElement;
     const controls = (el: HTMLElement) => Array.from(el.querySelectorAll("[data-control]")).map((b) => b.getAttribute("data-control"));
     expect(controls(root)).toEqual(["reply", "quote", "react"]);
-    expect(controls(reply)).toEqual(["(edited)", "reply", "quote", "react", "edit", "history", "retract"]);
+    expect(controls(reply)).toEqual(["(edited)", "reply", "quote", "react", "more"]);
+    // ⋯ holds yours: edit · history · retract (W12b).
+    fireEvent.click(ctl(reply, "more"));
+    expect(controls(reply)).toEqual(["(edited)", "reply", "quote", "react", "more", "edit", "history", "retract"]);
     expect(root.textContent).toContain("Locked — no new replies.");
     expect(root.textContent).toContain("📌 Weekly sittings?");
     fireEvent.click(ctl(reply, "retract"));
@@ -447,10 +453,12 @@ describe("a thread: every control is a command from the sheet", () => {
 
   it("a reader who neither holds the board nor moderates sees no remove; a moderator does", () => {
     renderThread(false);
+    document.querySelectorAll('[data-control="more"]').forEach((m) => fireEvent.click(m));
     expect(document.querySelector('[data-control="remove"]')).toBeNull();
     cleanup();
     useStore.setState({ clientState: { moderates: true } });
     renderThread(false);
+    document.querySelectorAll('[data-control="more"]').forEach((m) => fireEvent.click(m));
     expect(document.querySelectorAll('[data-control="remove"]').length).toBe(2);
     useStore.setState({ clientState: {} });
   });
