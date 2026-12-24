@@ -208,7 +208,8 @@ function commandForLink(href: string): string | null {
  * renders as inert text. `web` is not here: it opens a tab, never a command.
  */
 const REF_OPENERS: Readonly<Record<string, (to: string) => string>> = {
-  wiki: (to) => `wiki ${to}`,
+  // `wiki read`, never bare `wiki <page>`: a page named `history` is a page.
+  wiki: (to) => `wiki read ${to}`,
   help: (to) => `help ${to}`,
   board: (to) => `forum read ${to}`,
   law: (to) => `forum read ${to}`,
@@ -223,14 +224,30 @@ const REF_OPENERS: Readonly<Record<string, (to: string) => string>> = {
  * A target the open verb may carry: one word of names, paths and handles.
  * The wiki's `all` policy lets an author TYPE a `<ref>`, so the client
  * re-checks what the server would have stamped — no space, no quote, no
- * second command smuggled into the line.
+ * second command smuggled into the line, and ⭐ no leading `-`: a target is
+ * never read as an option (the forums /finalize audit).
  */
-const REF_TARGET = /^[A-Za-z0-9_./:-]+$/;
+const REF_TARGET = /^[A-Za-z0-9_./:][A-Za-z0-9_./:-]*$/;
+
+/**
+ * ⚠ The words an opener's verb takes as a SUBCOMMAND (its view's
+ * `subcommands:`) — a target that is one would run that act, not open a
+ * page, so it is inert. Only for an opener whose verb reads its bare
+ * argument (`help <topic>`, `bill <which>`); the others name their read.
+ */
+const REF_RESERVED: Readonly<Record<string, ReadonlySet<string>>> = {
+  help: new Set(['verb', 'api', 'search']),
+  bill: new Set([
+    'draft', 'file', 'second', 'support', 'oppose', 'drop', 'recuse',
+    'delegate', 'delegates', 'amend', 'sign', 'veto',
+  ]),
+};
 
 /** The command a reference's click sends, or `null` (inert): an unknown kind, or a target that is not one word. */
 export function commandForRef(kind: string, to: string): string | null {
   const open = REF_OPENERS[kind];
   if (open === undefined || !REF_TARGET.test(to)) return null;
+  if (REF_RESERVED[kind]?.has(to.toLowerCase())) return null;
   return open(to);
 }
 
