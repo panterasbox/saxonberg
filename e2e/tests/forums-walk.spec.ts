@@ -30,6 +30,10 @@ import { mintSession, enterWorld, runCommand, uniqueHandle } from './helpers';
  *  11  Govern: a bill whose provision carries `[[law:votes-act]]` and `@Bo`
  *      renders the law link and the mention on its page (drive 24)
  *
+ * W11 (the screen pass) adds: the dock under the page (1), Browse and its
+ * search (1), Follow from Browse putting a board on the list (4), the
+ * tooltip on an unlabeled control (▲) and the person tooltip on a byline (4).
+ *
  * Run: a test-world server and vite pointed at it (as the floor walk).
  *
  *   PORT=2112 CLIENT_URL=http://localhost:<vite> AUTH_MODE=test SAXONBERG_TEST_WORLD=1 \
@@ -126,25 +130,27 @@ test.describe('forums — Chat and Post', () => {
       await runCommand(ava.page, `forum flairs ${BOARD} add proposal`);
       await waitFor(ava.page, /You add the flair "proposal"/);
 
-      // ── 1 · Post mode; the board under Your boards (Ava) and /forum (Bo) ──
+      // ── 1 · Post mode; the lists show only what you follow, Browse finds the rest (W11) ──
       for (const who of [ava, bo]) {
         await toMode(who.page, 'post');
         await expect(who.page.getByTestId('post-stage')).toBeVisible();
+        // ⭐ The page takes the window; the terminal is a slim dock under it.
+        await expect(who.page.getByTestId('terminal-column')).toHaveAttribute('data-dock', 'true');
       }
       // Bo follows nothing yet: Home says so (owner, after the walk).
       await expect(bo.page.getByTestId('feed-empty')).toHaveText('You follow no boards yet.');
-      // ⭐ Every commons board is listed under /forum, posts or none — Bo opens
-      // /forum/general, which has none, and could follow it (drive 3).
+      // ⭐ Browse lists every board you may read, by group, with a search box (W11).
       for (const who of [ava, bo]) {
-        await expect(who.page.getByTestId('board-list').locator(`[data-board="${PATH}"]`)).toBeVisible();
+        await who.page.getByTestId('board-list').locator('[data-place="browse"]').click();
+        await expect(who.page.getByTestId('browse').locator(`[data-browse="${PATH}"]`)).toBeVisible();
       }
-      await bo.page.getByTestId('board-list').locator('[data-board="/forum/general"]').click();
+      await bo.page.getByTestId('browse-search').fill('general');
+      await expect(bo.page.getByTestId('browse').locator('[data-browse]')).toHaveCount(1);
+      await bo.page.getByTestId('browse').locator('[data-browse="/forum/general"]').getByRole('button', { name: 'general' }).click();
       await expect(bo.page.getByTestId('post-page')).toHaveAttribute('data-place', '/forum/general');
       await expect(bo.page.getByTestId('feed-empty')).toContainText('No posts yet.');
       await expect(bo.page.getByTestId('follow-board')).toHaveText('Follow');
-      await bo.page.getByTestId('board-list').locator('[data-place="all"]').click();
-      await expect(bo.page.getByTestId('post-page')).toHaveAttribute('data-place', 'all');
-      await ava.page.getByTestId('board-list').locator(`[data-board="${PATH}"]`).click();
+      await ava.page.getByTestId('browse').locator(`[data-browse="${PATH}"]`).getByRole('button', { name: BOARD }).click();
       await expect(ava.page.getByTestId('feed-empty')).toContainText('No posts yet.');
 
       // ── 2 · Create post: title, flair, a heading and a law link; the preview; Post ──
@@ -175,19 +181,30 @@ test.describe('forums — Chat and Post', () => {
       await ava.page.getByTestId('thread-board').click();
       await expect(row).toBeVisible();
 
-      // ── 4 · Bo: Follow; Home; the thread; reply with quote; react ──
-      const commonsRow = bo.page.getByTestId('post-feed').locator('[data-thread]').filter({ hasText: title });
-      await commonsRow.getByRole('button', { name: BOARD, exact: true }).click();
-      await expect(bo.page.getByTestId('post-page')).toHaveAttribute('data-place', PATH);
-      const follow = bo.page.getByTestId('follow-board');
-      await expect(follow).toHaveText('Follow');
-      await follow.click();
-      await expect(follow).toHaveAttribute('data-followed', 'true');
+      // ── 4 · Bo: Follow from Browse puts the board on his list; Home; the thread; reply with quote; react ──
+      await bo.page.getByTestId('board-list').locator('[data-place="browse"]').click();
+      const browseRow = bo.page.getByTestId('browse').locator(`[data-browse="${PATH}"]`);
+      await expect(browseRow.getByTestId('browse-follow')).toHaveText('Follow');
+      await browseRow.getByTestId('browse-follow').click();
+      await expect(browseRow.getByTestId('browse-follow')).toHaveAttribute('data-followed', 'true');
+      await expect(bo.page.getByTestId('board-list').locator(`[data-board="${PATH}"]`)).toBeVisible();
       await bo.page.getByTestId('board-list').locator('[data-place="home"]').click();
       const boRow = bo.page.getByTestId('post-feed').locator('[data-thread]').filter({ hasText: title });
       await expect(boRow).toBeVisible();
       await boRow.getByRole('button', { name: title }).click();
       const thread = bo.page.getByTestId('post-thread');
+      // ⭐ W11: an unlabeled control says what it does — ▲ is "Upvote" and its command.
+      await thread.locator('[data-vote="up"]').first().hover();
+      const tip = bo.page.locator('[data-tip-panel]');
+      await expect(tip).toContainText('Upvote');
+      await expect(tip).toContainText('forum vote');
+      await bo.page.mouse.move(0, 0);
+      await expect(tip).toHaveCount(0, { timeout: 5_000 });
+      // ⭐ W11: a name says who it is — Ava's byline, a stranger to Bo.
+      await thread.locator('[data-person]').first().hover();
+      await expect(tip).toContainText(/A stranger|Introduced|In your contacts as/);
+      await bo.page.mouse.move(0, 0);
+      await expect(tip).toHaveCount(0, { timeout: 5_000 });
       await thread.locator('[data-control="quote"]').first().click();
       const quoting = thread.locator('[data-entry]').first();
       await typeInto(bo.page, quoting, `Yes — agreed fw${tag}`);
