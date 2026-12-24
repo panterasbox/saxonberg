@@ -15,7 +15,8 @@ import { BoardList } from "../BoardList";
 import { Feed } from "../Feed";
 import { Thread } from "../Thread";
 import { CreatePost, postCommand } from "../CreatePost";
-import { feedPaths, groupBoards, ageOf, postViewForRef, threadRootOf } from "../postView";
+import { feedPaths, followedBoards, unreadByBoard, ageOf, postViewForRef, threadRootOf } from "../postView";
+import { Browse, browseGroups, followCommand } from "../../social/Browse";
 import { MmlRenderer, RefOpenerContext } from "../../MmlRenderer";
 import { sortFeed } from "../sort";
 import { keptLineFor } from "../../editor/kept";
@@ -80,13 +81,27 @@ describe("the board list (requirements § The screen)", () => {
     subject("/test/help", { surfaces: ["open-chat"] }),
   ];
 
-  it("groups by who holds the path: the Compact's under /compact, yours where you hold the pen; a chat is no board", () => {
-    const { commons, yours, compact, shared } = groupBoards([...subjects, subject("/home/bo/subjects/club")]);
-    // Every commons board, posts or none, held or not (owner, after the walk).
-    expect(commons.map((s) => s.path)).toEqual(["/forum/general", "/forum/tavern-talk"]);
-    expect(yours.map((s) => s.path)).toEqual(["/home/ava/subjects/notes"]);
-    expect(compact.map((s) => s.path)).toEqual(["/compact/legislature/capital", "/compact/legislature/floor"]);
-    expect(shared.map((s) => s.path)).toEqual(["/home/bo/subjects/club"]);
+  it("lists only the boards you CHOSE to follow — never a statute, never one you only may read (W11)", () => {
+    const chosen = [
+      ...subjects.map((x) => (x.path === "/forum/general" ? { ...x, followed: false } : x)),
+      subject("/forum/never", { followed: undefined }),
+      subject("/compact/legislature/floor/votes-act", { surfaces: ["ordered-forum"] }),
+    ];
+    expect(followedBoards(chosen).map((x) => x.path)).toEqual([
+      "/compact/legislature/capital",
+      "/compact/legislature/floor",
+      "/forum/tavern-talk",
+      "/home/ava/subjects/notes",
+    ]);
+  });
+
+  it("a board's unread is the new replies its held feed rows say, once per thread", () => {
+    const a = entry("t1", { subject: "/forum/tavern-talk", newCount: 2 });
+    const b = entry("t2", { subject: "/forum/tavern-talk", newCount: 1 });
+    const reply = entry("r1", { subject: "/forum/tavern-talk", parent: "t1", newCount: 5 });
+    const unread = unreadByBoard([a, b, a, reply, entry("t3", { subject: "/forum/general" })]);
+    expect(unread.get("/forum/tavern-talk")).toBe(3);
+    expect(unread.has("/forum/general")).toBe(false);
   });
 
   it("Home reads the open boards you CHOSE to follow, /forum the commons' — an argument board stands in neither", () => {
@@ -99,16 +114,81 @@ describe("the board list (requirements § The screen)", () => {
     expect(feedPaths({ kind: "board", path: "/forum/x" }, subjects)).toEqual(["/forum/x"]);
   });
 
-  it("renders Home, /forum, Your boards and Compact, and picks a place", () => {
+  it("renders Browse, Home and the boards you follow (with their unread), and picks a place", () => {
     const onPlace = vi.fn();
-    render(<BoardList subjects={subjects} place={{ kind: "home" }} onPlace={onPlace} />);
+    const onBrowse = vi.fn();
+    act(() => {
+      useStore.setState({ forumRecords: { s1: [entry("t1", { subject: "/forum/tavern-talk", newCount: 2 })] } });
+    });
+    const followed = subjects.map((x) => (x.path === "/forum/general" ? { ...x, followed: false } : x));
+    render(<BoardList subjects={followed} place={{ kind: "home" }} browsing={false} onPlace={onPlace} onBrowse={onBrowse} />);
     const list = screen.getByTestId("board-list");
-    expect(list.textContent).toBe("Home/forumgeneraltavern-talkYour boardsnotesCompactcapitalfloor");
+    expect(list.textContent).toBe("BrowseHomecapitalfloortavern-talk2notes");
+    expect(within(list).getByTestId("board-unread").textContent).toBe("2");
     fireEvent.click(within(list).getByText("tavern-talk"));
     expect(onPlace).toHaveBeenCalledWith({ kind: "board", path: "/forum/tavern-talk" });
-    // A commons board with no posts, not yours, opens like any other.
-    fireEvent.click(within(list).getByText("general"));
-    expect(onPlace).toHaveBeenCalledWith({ kind: "board", path: "/forum/general" });
+    fireEvent.click(within(list).getByText("Browse"));
+    expect(onBrowse).toHaveBeenCalled();
+    act(() => {
+      useStore.setState({ forumRecords: {} });
+    });
+    cleanup();
+  });
+});
+
+describe("Browse and Search (W11 — discovery apart from the lists)", () => {
+  const all = [
+    subject("/forum/general", { followed: false }),
+    subject("/forum/tavern-talk"),
+    subject("/compact/legislature/capital", { followed: undefined }),
+    subject("/compact/legislature/floor/votes-act", { surfaces: ["ordered-forum", "open-chat"], followed: undefined }),
+    subject("/home/ava/subjects/notes", { held: true }),
+    subject("/home/bo/subjects/club", { followed: undefined }),
+    subject("/test/help", { surfaces: ["open-chat"] }),
+  ];
+
+  it("groups every board you may read by where it is — /forum, Compact, Laws, yours, Shared with you", () => {
+    const groups = browseGroups(all, "board", "");
+    expect(groups.map((g) => [g.label, g.rows.map((r) => r.path)])).toEqual([
+      ["/forum", ["/forum/general", "/forum/tavern-talk"]],
+      ["Compact", ["/compact/legislature/capital"]],
+      ["Laws", ["/compact/legislature/floor/votes-act"]],
+      ["Your boards", ["/home/ava/subjects/notes"]],
+      ["Shared with you", ["/home/bo/subjects/club"]],
+    ]);
+  });
+
+  it("Search filters by name over what the client holds; a channel Browse lists channels", () => {
+    expect(browseGroups(all, "board", "TAV").flatMap((g) => g.rows.map((r) => r.path))).toEqual(["/forum/tavern-talk"]);
+    expect(browseGroups(all, "board", "zzz")).toEqual([]);
+    expect(browseGroups(all, "channel", "").flatMap((g) => g.rows.map((r) => r.path))).toEqual([
+      "/compact/legislature/floor/votes-act",
+      "/test/help",
+    ]);
+  });
+
+  it("Follow is the real command: `forum follow|unfollow` for a board, `chat join|leave` for a channel", () => {
+    expect(followCommand(all[0]!, "board")).toBe("forum follow /forum/general");
+    expect(followCommand(all[1]!, "board")).toBe("forum unfollow /forum/tavern-talk");
+    expect(followCommand(all[6]!, "channel")).toBe("chat leave /test/help");
+    expect(followCommand({ ...all[6]!, followed: false }, "channel")).toBe("chat join /test/help");
+  });
+
+  it("renders the groups and the box; a row's Follow sends, its name opens", () => {
+    const onSend = vi.fn();
+    const onOpen = vi.fn();
+    render(<Browse kind="board" subjects={all} onOpen={onOpen} onSend={onSend} onPreview={() => undefined} />);
+    const page = screen.getByTestId("browse");
+    const general = page.querySelector('[data-browse="/forum/general"]') as HTMLElement;
+    fireEvent.click(within(general).getByTestId("browse-follow"));
+    expect(onSend).toHaveBeenCalledWith("forum follow /forum/general");
+    fireEvent.click(within(general).getByText("general"));
+    expect(onOpen).toHaveBeenCalledWith("/forum/general");
+    fireEvent.change(screen.getByTestId("browse-search"), { target: { value: "club" } });
+    expect(page.querySelectorAll("[data-browse]").length).toBe(1);
+    fireEvent.change(screen.getByTestId("browse-search"), { target: { value: "nothing-here" } });
+    expect(screen.getByTestId("browse-empty").textContent).toBe("Nothing by that name.");
+    cleanup();
   });
 });
 
@@ -426,10 +506,11 @@ describe("a reference clicked in Chat opens in Post mode (owner, after the walk)
       place: { kind: "board", path: "/compact/legislature/floor/votes-act" },
       thread: null,
       creating: false,
+      browsing: false,
     });
     expect(postViewForRef("board", "/forum/general")).toMatchObject({ place: { kind: "board", path: "/forum/general" } });
-    expect(postViewForRef("thread", "6b29")).toEqual({ thread: "6b29", creating: false });
-    expect(postViewForRef("post", "6b2a")).toEqual({ thread: "6b2a", creating: false });
+    expect(postViewForRef("thread", "6b29")).toEqual({ thread: "6b29", creating: false, browsing: false });
+    expect(postViewForRef("post", "6b2a")).toEqual({ thread: "6b2a", creating: false, browsing: false });
     for (const kind of ["wiki", "help", "bill"]) expect(postViewForRef(kind, "x")).toBeNull();
   });
 

@@ -555,6 +555,9 @@ interface StoreState
    * costs two-thirds of a unit, so it collapses first.
    */
   modePanelOpen: boolean;
+  /** ⭐ The terminal dock's height in Chat and Post (W11), in px — `null` until the player drags it. */
+  dockHeight: number | null;
+  setDockHeight: (px: number) => void;
   setModePanelOpen: (open: boolean) => void;
   /**
    * ⭐ What the Govern screen shows (floor S19): the stage's page — the
@@ -1388,12 +1391,14 @@ export const useStore = create<StoreState>((set, get) => ({
   // "Social / Notifications" settings-card modal toggle (account menu).
   socialPanelOpen: false,
   modePanelOpen: true,
+  dockHeight: null,
+  setDockHeight: (px) => set(() => ({ dockHeight: px })),
   setModePanelOpen: (open) => set(() => ({ modePanelOpen: open })),
   governView: { page: { kind: "docket" }, bill: null },
   setGovernView: (next) => set((s) => ({ governView: { ...s.governView, ...next } })),
-  postView: { place: { kind: "home" }, thread: null, sort: "hot", creating: false },
+  postView: { place: { kind: "home" }, thread: null, sort: "hot", creating: false, browsing: false },
   setPostView: (next) => set((s) => ({ postView: { ...s.postView, ...next } })),
-  chatView: { place: null, dmReadAt: {}, since: Date.now() },
+  chatView: { place: null, dmReadAt: {}, since: Date.now(), browsing: false },
   setChatView: (next) => set((s) => ({ chatView: { ...s.chatView, ...next } })),
   setSocialPanelOpen: (open) => set(() => ({ socialPanelOpen: open })),
 

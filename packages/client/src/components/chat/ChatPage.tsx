@@ -21,6 +21,7 @@ import { websocketClient } from "../../services/websocket";
 import { InlineComposer, sendOutcomeOf, type ComposedSend, type SendOutcome } from "../editor/InlineComposer";
 import { keptLineFor } from "../editor/kept";
 import { Stream } from "./Stream";
+import { Browse } from "../social/Browse";
 import { channelName, chatLineOf, lastReadChannel, placeFrames, sendCommandFor, type ChatPlace } from "./chatView";
 
 type Send = (command: string) => void;
@@ -98,6 +99,7 @@ export function ChatPage({
   const selfStuff = useStore((s) => s.selfAvatarId);
   const moderates = useStore((s) => s.clientState["moderates"] === true);
   const [insert, setInsert] = React.useState<{ text: string; nonce: number } | undefined>();
+  const browsing = useStore((s) => s.chatView.browsing === true);
 
   // ⭐ Chat opens on the last channel you read (requirements § Defaults).
   React.useEffect(() => {
@@ -121,6 +123,19 @@ export function ChatPage({
     const view = useStore.getState().chatView;
     setView({ dmReadAt: { ...view.dmReadAt, [dmKey]: Date.now() } });
   }, [dmKey, lines.length, setView]);
+
+  // ⭐ Browse (W11): discovery in the stage; a name opens that channel.
+  if (browsing) {
+    return (
+      <Browse
+        kind="channel"
+        subjects={subjects}
+        onOpen={(path) => setView({ place: { kind: "channel", path }, browsing: false })}
+        onSend={onSend}
+        onPreview={onPreview}
+      />
+    );
+  }
 
   // Provisional words (owner, after W8/W9).
   if (place === null) {

@@ -14,6 +14,7 @@ import { useStore } from "../../store";
 import { asEntries, subscribeForumScope, unsubscribeForumScope } from "../../store/forumActions";
 import type { ForumSort } from "./sort";
 import type { RefOpener } from "../MmlRenderer";
+import { isLawSubject } from "../govern/floorWords";
 
 /** Where in the board list: Home (followed), the `/forum` commons, or one board. */
 export type PostPlace = { kind: "home" } | { kind: "all" } | { kind: "board"; path: string };
@@ -34,14 +35,14 @@ export interface PostView {
   sort: PostSort;
   /** Create post is open (on a board). */
   creating: boolean;
+  /** **Browse** is open in the stage (W11): every board you may read, to find and follow. */
+  browsing?: boolean;
 }
 
 export const DEFAULT_POST_VIEW: PostView = { place: { kind: "home" }, thread: null, sort: "hot", creating: false };
 
 /** The commons' root: its boards are the `/forum (all)` feed. */
 export const COMMONS = "/forum";
-/** The Compact's root: its boards are the **Compact** group. */
-export const COMPACT = "/compact";
 
 /** A subject with a board on it — what Post mode lists. */
 export function hasBoard(s: ForumSubjectRecord): boolean {
@@ -59,30 +60,31 @@ export function under(path: string, root: string): boolean {
 }
 
 /**
- * ⭐ The board list's groups, by where the board's path is, then who holds
- * it (requirements § The screen): the `/forum` commons — EVERY readable
- * board under it, posts or none (owner, after the walk: drive 3, a board
- * "lists in Post mode under /forum", so `/forum/general` and a brand-new
- * board can be opened and followed by anyone) — the Compact's boards under
- * `/compact`, the boards the reader holds elsewhere, and (owner, after W7)
- * **Shared with you** — a board the reader may read that is none of those.
- * As a Compact board you hold is listed under Compact, a commons board you
- * hold is listed under `/forum`. Home and `/forum` are also feeds.
+ * ⭐ The board list (W11, owner: *"You only wanna show your active subs"*):
+ * the boards you CHOSE to follow, by path — never a statute (a law's board
+ * is in Browse › Laws and in Govern). Discovery is Browse's.
  */
-export function groupBoards(subjects: readonly ForumSubjectRecord[]): {
-  commons: ForumSubjectRecord[];
-  yours: ForumSubjectRecord[];
-  compact: ForumSubjectRecord[];
-  shared: ForumSubjectRecord[];
-} {
-  const boards = subjects.filter(hasBoard).sort((a, b) => a.path.localeCompare(b.path));
-  const elsewhere = boards.filter((s) => !under(s.path, COMPACT) && !under(s.path, COMMONS));
-  return {
-    commons: boards.filter((s) => under(s.path, COMMONS)),
-    compact: boards.filter((s) => under(s.path, COMPACT)),
-    yours: elsewhere.filter((s) => s.held === true),
-    shared: elsewhere.filter((s) => s.held !== true),
-  };
+export function followedBoards(subjects: readonly ForumSubjectRecord[]): ForumSubjectRecord[] {
+  return subjects
+    .filter((s) => hasBoard(s) && s.followed === true && !isLawSubject(s))
+    .sort((a, b) => a.path.localeCompare(b.path));
+}
+
+/**
+ * A board's unread on the list (W11): the *new* replies the feed rows held
+ * for it say — the client's arithmetic over what it already holds (D11),
+ * never a read of its own. A board whose feed is not open counts nothing.
+ */
+export function unreadByBoard(roots: readonly ForumEntryRecord[]): Map<string, number> {
+  const out = new Map<string, number>();
+  const seen = new Set<string>();
+  for (const r of roots) {
+    if (r.parent !== null || seen.has(r.id)) continue;
+    seen.add(r.id);
+    const n = r.newCount ?? 0;
+    if (n > 0) out.set(r.subject, (out.get(r.subject) ?? 0) + n);
+  }
+  return out;
 }
 
 /** A board's name as a list or a feed row says it: the last word of its path (`tavern-talk`). */
@@ -156,8 +158,8 @@ export function useThreadRecords(threadId: string | null): ForumEntryRecord[] | 
  * id with its thread). `null` — not Post mode's to open (wiki, help, bill).
  */
 export function postViewForRef(kind: string, to: string): Partial<PostView> | null {
-  if (kind === "board" || kind === "law") return { place: { kind: "board", path: to }, thread: null, creating: false };
-  if (kind === "thread" || kind === "post") return { thread: to, creating: false };
+  if (kind === "board" || kind === "law") return { place: { kind: "board", path: to }, thread: null, creating: false, browsing: false };
+  if (kind === "thread" || kind === "post") return { thread: to, creating: false, browsing: false };
   return null;
 }
 

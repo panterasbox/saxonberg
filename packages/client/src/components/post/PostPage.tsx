@@ -16,6 +16,7 @@ import { BoardList } from "./BoardList";
 import { CreatePost } from "./CreatePost";
 import { Feed } from "./Feed";
 import { Thread } from "./Thread";
+import { Browse } from "../social/Browse";
 import {
   COMMONS,
   feedPaths,
@@ -31,7 +32,8 @@ type Send = (command: string) => void;
 type Preview = (command: string | null) => void;
 
 /** What a place is called at the top of its feed (the requirements' **Home** and `/forum`). */
-export function placeName(place: PostPlace): string {
+export function placeName(place: PostPlace, browsing = false): string {
+  if (browsing) return "Browse";
   return place.kind === "home" ? "Home" : place.kind === "all" ? COMMONS : place.path;
 }
 
@@ -44,13 +46,19 @@ export function PostBoardList({
   onPicked?: () => void;
 }): React.ReactElement {
   const place = useStore((s) => s.postView.place);
+  const browsing = useStore((s) => s.postView.browsing === true);
   const setView = useStore((s) => s.setPostView);
   return (
     <BoardList
       subjects={subjects}
       place={place}
+      browsing={browsing}
       onPlace={(p) => {
-        setView({ place: p, thread: null, creating: false });
+        setView({ place: p, thread: null, creating: false, browsing: false });
+        onPicked?.();
+      }}
+      onBrowse={() => {
+        setView({ browsing: true, thread: null, creating: false });
         onPicked?.();
       }}
     />
@@ -69,6 +77,7 @@ export function PostPage({
   const view = useStore((s) => s.postView);
   const setView = useStore((s) => s.setPostView);
   const { place, thread, sort, creating } = view;
+  const browsing = view.browsing === true;
   const subjectAt = (path: string): ForumSubjectRecord | null => subjects.find((s) => s.path === path) ?? null;
   const board = place.kind === "board" ? subjectAt(place.path) : null;
   const ordered = board !== null && !hasOpenBoard(board) && board.surfaces.includes("ordered-forum");
@@ -79,13 +88,16 @@ export function PostPage({
   }, [ordered, board]);
 
   const paths = React.useMemo(() => (ordered ? [] : feedPaths(place, subjects)), [ordered, place, subjects]);
-  const roots = useBoardFeeds(thread === null ? paths : []);
+  const roots = useBoardFeeds(thread === null && !browsing ? paths : []);
   const threadRecords = useThreadRecords(thread);
-  const openBoard = (path: string): void => setView({ place: { kind: "board", path }, thread: null, creating: false });
+  const openBoard = (path: string): void =>
+    setView({ place: { kind: "board", path }, thread: null, creating: false, browsing: false });
   const held = React.useMemo(() => subjects.filter((s) => s.held === true && hasBoard(s)), [subjects]);
 
   let body: React.ReactElement;
-  if (thread !== null) {
+  if (browsing) {
+    body = <Browse kind="board" subjects={subjects} onOpen={openBoard} onSend={onSend} onPreview={onPreview} />;
+  } else if (thread !== null) {
     // Opened by a post's reference, `thread` is that post: show its thread from the root.
     const rootId = threadRootOf(threadRecords, thread);
     const root = threadRecords?.find((r) => r.id === rootId) ?? null;
@@ -123,9 +135,9 @@ export function PostPage({
     );
   }
   return (
-    <div data-testid="post-page" data-place={place.kind === "board" ? place.path : place.kind}>
+    <div data-testid="post-page" data-place={browsing ? "browse" : place.kind === "board" ? place.path : place.kind}>
       {body}
-      {creating && board !== null && hasOpenBoard(board) ? (
+      {creating && !browsing && board !== null && hasOpenBoard(board) ? (
         <CreatePost board={board.path} flairs={board.flairs ?? []} onClose={() => setView({ creating: false })} />
       ) : null}
     </div>

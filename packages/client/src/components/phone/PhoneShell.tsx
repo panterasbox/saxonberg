@@ -45,6 +45,7 @@ import { useTerminalFrames } from "../cards/TerminalCardBody";
 import { EmoteSheet } from "../social/EmoteSheet";
 import { useSubjectRail } from "../social/SubjectRail";
 import { ChannelList } from "../chat/ChannelList";
+import { Browse } from "../social/Browse";
 import { StreamEmbed } from "../embed/StreamEmbed";
 import { ModeTabs } from "./ModeTabs";
 import { PhoneDrawer } from "./PhoneDrawer";
@@ -173,6 +174,8 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
   const channelSubjects = useSubjectRail();
   const chatPlace = useStore((s) => s.chatView.place);
   const setChatView = useStore((s) => s.setChatView);
+  /** Browse is open in the channels drawer (W11) — the phone has no stage page for Chat. */
+  const [browsingChannels, setBrowsingChannels] = React.useState(false);
   // ⭐ As on desktop: a board, law, thread or post clicked in the phone's
   // chat opens in Post mode (owner, after the walk).
   const openRef = usePostModeOpener(onCommandClick);
@@ -374,23 +377,39 @@ export function PhoneShell(props: PhoneShellProps): React.ReactElement {
         {!typing ? <ModeTabs mode={mode} onCommandClick={onCommandClick} /> : null}
 
         {drawer === "left" ? (
-          <PhoneDrawer side="left" label="channels" onClose={() => setDrawer(null)}>
+          <PhoneDrawer side="left" label="channels" onClose={() => { setDrawer(null); setBrowsingChannels(false); }}>
             {/*
               ⭐ Chat's channel list (forums W8): your channels and direct
               messages, with their unread and mention badges. A channel
               points the terminal at it; a direct conversation starts a line
               to that person in the bar.
             */}
-            <ChannelList
-              subjects={channelSubjects}
-              place={chatPlace}
-              onPlace={(p) => {
-                setDrawer(null);
-                setChatView({ place: p });
-                if (p.kind === "channel") onCommandClick(`cockpit terminal #${p.path}`);
-                else setSeed({ text: `${p.send} `, nonce: Date.now() });
-              }}
-            />
+            {browsingChannels ? (
+              <Browse
+                kind="channel"
+                subjects={channelSubjects}
+                onOpen={(path) => {
+                  setBrowsingChannels(false);
+                  setDrawer(null);
+                  setChatView({ place: { kind: "channel", path } });
+                  onCommandClick(`cockpit terminal #${path}`);
+                }}
+                onSend={onCommandClick}
+                onPreview={() => undefined}
+              />
+            ) : (
+              <ChannelList
+                subjects={channelSubjects}
+                place={chatPlace}
+                onBrowse={() => setBrowsingChannels(true)}
+                onPlace={(p) => {
+                  setDrawer(null);
+                  setChatView({ place: p });
+                  if (p.kind === "channel") onCommandClick(`cockpit terminal #${p.path}`);
+                  else setSeed({ text: `${p.send} `, nonce: Date.now() });
+                }}
+              />
+            )}
             {tray.length > 0 ? (
               <>
                 <DrawerLabel>Tray</DrawerLabel>

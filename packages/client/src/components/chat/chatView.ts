@@ -21,6 +21,7 @@ import { useStore } from "../../store";
 import { asMembers, subscribeForumScope, unsubscribeForumScope } from "../../store/forumActions";
 import { parseMml, type MmlNode } from "../../lib/mml/parseMml";
 import { findFirstTag, findFirstTagAny } from "../../lib/templates/renderHelpers";
+import { isLawSubject } from "../govern/floorWords";
 
 /** A channel (a subject's chat, by its path) or a direct conversation. */
 export type ChatPlace =
@@ -43,6 +44,8 @@ export interface ChatView {
   dmReadAt: Record<string, number>;
   /** When this session began (epoch ms). */
   since: number;
+  /** **Browse** is open in the stage (W11): every channel you may read, to find and follow. */
+  browsing?: boolean;
 }
 
 /** The Compact's root: its channels are the **Compact** group. */
@@ -84,7 +87,10 @@ export function groupChannels(subjects: readonly ForumSubjectRecord[]): {
   yours: ForumSubjectRecord[];
   shared: ForumSubjectRecord[];
 } {
-  const mine = subjects.filter((s) => hasChat(s) && s.followed !== false).sort((a, b) => a.path.localeCompare(b.path));
+  // ⭐ A statute's chat is never listed (W11): laws are Browse › Laws and Govern's.
+  const mine = subjects
+    .filter((s) => hasChat(s) && s.followed !== false && !isLawSubject(s))
+    .sort((a, b) => a.path.localeCompare(b.path));
   const out = {
     compact: [] as ForumSubjectRecord[],
     post: [] as ForumSubjectRecord[],

@@ -37,11 +37,12 @@ const MenuButton = styled.button`
 export function PostPhone({ onSend, onPreview }: { onSend: Send; onPreview: Preview }): React.ReactElement {
   const subjects = useSubjectRail();
   const place = useStore((s) => s.postView.place);
+  const browsing = useStore((s) => s.postView.browsing === true);
   const [menu, setMenu] = React.useState(false);
   return (
     <>
       <MenuButton type="button" data-testid="post-menu" onClick={() => setMenu(true)}>
-        ‹ {placeName(place)}
+        ‹ {placeName(place, browsing)}
       </MenuButton>
       <Region data-testid="post-stage">
         <PostPage subjects={subjects} onSend={onSend} onPreview={onPreview} />

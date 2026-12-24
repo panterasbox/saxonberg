@@ -1,6 +1,7 @@
 /**
  * ChannelList — Chat mode's left column (forums W8; requirements § The
- * screen): your channels grouped by who holds the channel's path —
+ * screen; W11): **Browse** first (discovery, in the stage), then the
+ * channels you follow — never a statute's — grouped by who holds the path —
  * **Compact**, **Saxonberg Post**, **`/forum`**, **Your boards**, **Shared
  * with you** — then **Direct messages**, each with its
  * unread count and a mention badge.
@@ -16,6 +17,8 @@ import styled from "styled-components";
 import type { ForumSubjectRecord } from "@saxonberg/types";
 import { useStore } from "../../store";
 import { tokens } from "../ui";
+import { Tip } from "../tooltip/Tip";
+import { controlDoc } from "../doc/docs";
 import {
   channelFrames,
   channelName,
@@ -95,13 +98,36 @@ const Mention = styled.span`
   padding: 0 0.4em;
 `;
 
+const BrowseRow = styled.button<{ $on: boolean }>`
+  appearance: none;
+  text-align: left;
+  background: ${(p) => (p.$on ? tokens.color.surfaceAlt : "transparent")};
+  border: none;
+  border-left: 2px solid ${(p) => (p.$on ? tokens.color.accent : "transparent")};
+  font: inherit;
+  font-family: ${tokens.font.engraved};
+  font-size: ${tokens.font.label};
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: ${tokens.color.sectionLabel};
+  cursor: pointer;
+  padding: ${tokens.space.xs} ${tokens.space.md};
+  &:hover {
+    background: ${tokens.color.actionBgHover};
+  }
+`;
+
 export interface ChannelListProps {
   subjects: readonly ForumSubjectRecord[];
   place: ChatPlace | null;
   onPlace: (place: ChatPlace) => void;
+  /** **Browse** (W11): open discovery — every channel you may read. Absent, no Browse row. */
+  onBrowse?: () => void;
+  /** Browse is open. */
+  browsing?: boolean;
 }
 
-export function ChannelList({ subjects, place, onPlace }: ChannelListProps): React.ReactElement {
+export function ChannelList({ subjects, place, onPlace, onBrowse, browsing = false }: ChannelListProps): React.ReactElement {
   const frames = useStore((s) => s.frames);
   const self = useStore((s) => s.selfIdentityPath);
   const selfStuff = useStore((s) => s.selfAvatarId);
@@ -114,7 +140,7 @@ export function ChannelList({ subjects, place, onPlace }: ChannelListProps): Rea
     <Row
       key={key}
       type="button"
-      $on={samePlace(p, place)}
+      $on={!browsing && samePlace(p, place)}
       $unread={unread > 0}
       data-place={key}
       data-unread={unread}
@@ -138,6 +164,13 @@ export function ChannelList({ subjects, place, onPlace }: ChannelListProps): Rea
   const none = compact.length + post.length + commons.length + yours.length + shared.length + dms.length === 0;
   return (
     <Column data-testid="channel-list" aria-label="Channels">
+      {onBrowse !== undefined ? (
+        <Tip tip={controlDoc("Browse", undefined, "Find channels to join, by name.")}>
+          <BrowseRow type="button" $on={browsing} data-place="browse" onClick={onBrowse}>
+            Browse
+          </BrowseRow>
+        </Tip>
+      ) : null}
       {none ? <Empty data-testid="channels-empty">No channels yet.</Empty> : null}
       {compact.length > 0 ? (
         <>

@@ -1,35 +1,32 @@
 /**
- * BoardList — Post mode's left column (forums W7; requirements § The
- * screen): **Home** (the boards you follow) and the `/forum` commons are
- * feeds; under `/forum` every commons board is listed (posts or none), and
- * **Your boards**, the **Compact**'s and **Shared with you** are the boards
- * themselves, grouped by who holds the board's path.
+ * BoardList — Post mode's left column (forums W7; W11): **Browse** first
+ * (discovery — every board you may read, in the stage), then **Home** (the
+ * feed of the boards you follow), then those boards themselves, each with
+ * its unread count. The owner, after seeing it: *"You only wanna show your
+ * active subs and then have search and browse separate for discovery."*
+ * A statute never stands here — it is in Browse › Laws and in Govern.
  *
  * ⭐ It reads the `subjects` scope AS THE READER: a private board reaches
  * this list only for someone who reads its path, so nothing here can name
- * a board the reader may not open.
+ * a board the reader may not open. The unread counts are the client's
+ * arithmetic over the feed rows it holds (D11) — no read of their own.
  */
 
 import React from "react";
 import styled from "styled-components";
 import type { ForumSubjectRecord } from "@saxonberg/types";
 import { tokens } from "../ui";
-import { boardName, COMMONS, groupBoards, type PostPlace } from "./postView";
+import { useStore } from "../../store";
+import { asEntries } from "../../store/forumActions";
+import { Tip } from "../tooltip/Tip";
+import { controlDoc } from "../doc/docs";
+import { boardName, followedBoards, unreadByBoard, type PostPlace } from "./postView";
 
 const Column = styled.nav`
   display: flex;
   flex-direction: column;
   gap: 2px;
   padding: ${tokens.space.sm} 0;
-`;
-
-const Group = styled.div`
-  font-family: ${tokens.font.engraved};
-  font-size: ${tokens.font.label};
-  letter-spacing: 0.19em;
-  text-transform: uppercase;
-  color: ${tokens.color.sectionLabel};
-  padding: ${tokens.space.sm} ${tokens.space.md} ${tokens.space.xs};
 `;
 
 const Row = styled.button<{ $on: boolean; $indent?: boolean }>`
@@ -57,52 +54,53 @@ const FeedRow = styled(Row)`
   color: ${tokens.color.sectionLabel};
 `;
 
+const Count = styled.span`
+  float: right;
+  font-family: ${tokens.font.mono};
+  font-size: ${tokens.font.small};
+  color: ${tokens.color.accent};
+`;
+
 export interface BoardListProps {
   subjects: readonly ForumSubjectRecord[];
   place: PostPlace;
+  /** Browse is open in the stage. */
+  browsing: boolean;
   onPlace: (place: PostPlace) => void;
+  onBrowse: () => void;
 }
 
-export function BoardList({ subjects, place, onPlace }: BoardListProps): React.ReactElement {
-  const { commons, yours, compact, shared } = React.useMemo(() => groupBoards(subjects), [subjects]);
+export function BoardList({ subjects, place, browsing, onPlace, onBrowse }: BoardListProps): React.ReactElement {
+  const boards = React.useMemo(() => followedBoards(subjects), [subjects]);
+  const records = useStore((s) => s.forumRecords);
+  const unread = React.useMemo(
+    () => unreadByBoard(Object.values(records).flatMap((r) => asEntries(r))),
+    [records],
+  );
   const on = (p: PostPlace): boolean =>
-    p.kind === place.kind && (p.kind !== "board" || (place.kind === "board" && place.path === p.path));
-  const board = (s: ForumSubjectRecord): React.ReactElement => {
-    const p: PostPlace = { kind: "board", path: s.path };
-    return (
-      <Row key={s.path} type="button" $on={on(p)} $indent data-board={s.path} onClick={() => onPlace(p)}>
-        {boardName(s.path)}
-      </Row>
-    );
-  };
+    !browsing && p.kind === place.kind && (p.kind !== "board" || (place.kind === "board" && place.path === p.path));
   return (
     <Column data-testid="board-list" aria-label="Boards">
-      <FeedRow type="button" $on={on({ kind: "home" })} data-place="home" onClick={() => onPlace({ kind: "home" })}>
-        Home
-      </FeedRow>
-      <FeedRow type="button" $on={on({ kind: "all" })} data-place="all" onClick={() => onPlace({ kind: "all" })}>
-        {COMMONS}
-      </FeedRow>
-      {commons.map(board)}
-      {yours.length > 0 ? (
-        <>
-          <Group>Your boards</Group>
-          {yours.map(board)}
-        </>
-      ) : null}
-      {compact.length > 0 ? (
-        <>
-          <Group>Compact</Group>
-          {compact.map(board)}
-        </>
-      ) : null}
-      {shared.length > 0 ? (
-        <>
-          <Group>Shared with you</Group>
-          {shared.map(board)}
-        </>
-      ) : null}
+      <Tip tip={controlDoc("Browse", undefined, "Find boards to read and follow, by name.")}>
+        <FeedRow type="button" $on={browsing} data-place="browse" onClick={onBrowse}>
+          Browse
+        </FeedRow>
+      </Tip>
+      <Tip tip={controlDoc("Home", undefined, "The posts of every board you follow.")}>
+        <FeedRow type="button" $on={on({ kind: "home" })} data-place="home" onClick={() => onPlace({ kind: "home" })}>
+          Home
+        </FeedRow>
+      </Tip>
+      {boards.map((s) => {
+        const p: PostPlace = { kind: "board", path: s.path };
+        const n = unread.get(s.path) ?? 0;
+        return (
+          <Row key={s.path} type="button" $on={on(p)} $indent data-board={s.path} data-unread={n} onClick={() => onPlace(p)}>
+            {boardName(s.path)}
+            {n > 0 ? <Count data-testid="board-unread">{n}</Count> : null}
+          </Row>
+        );
+      })}
     </Column>
   );
 }
-
