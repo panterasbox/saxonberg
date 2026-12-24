@@ -1042,6 +1042,35 @@ readers … allow` joins a channel's record at their next sign-in/join; a stale 
 > lib-statics 327/327, stuff-surface 26/26, object-verbs, person-keys. **Walk** `forums-walk` on its own ports (server
 > :2114, vite :5194; no reset — the seeded world kept, :2014 stopped while it ran) **1/1 green (1.6 m)**, no selector
 > changes needed. The 2014/5182 world is left seeded for the owner.
+### W12b — the visual pass, round 2 (2026-12-23, owner: *"looking good keep going"*) — ✅ `59051b937f` · `9706b78d80` · `d850322190` · `c2fec964ed` · `ca9d4d79f8` · `a888615827`
+> ① **Your own chat lines** show your name in full and its disc (Discord); the terminal's *You:* is untouched.
+> ② **History on open.** `chat-history { requestId, channel }` → `chat-history-result { lines }`
+> (`backend/inbound/chat.ts`) through `ChatApi.historyFor` — a non-reader gets `null`; one bounded ring. The ring held
+> the SPEAKER's copy (*You:*), so it now keeps a line as another reader sees it, rendered for no viewer (`bare` → the
+> name in full; a channel that permits anonymity → the handle, so the ring never names someone a reader may not know).
+> The client asks on open and on entering the world; `mergeHistory` places what it lacks by time (a held act keeps your
+> copy). Found on the way: the record layer's backfill dropped `tags` on the client, so every backfilled chat line had
+> lost its channel — kept now.
+> ③ **The dock in Chat** leaves the open channel's lines out (`DockOmitsChannel`); everything else stays, typed input too.
+> ④ **Unasked cards.** The plaza card was the runtime's arrival look (a FORCED `look` opening the `here` card); the empty
+> *who's online* was Chat's shipped arrangement. `CardRegistry.open` declines a new `here` card for a forced command in
+> Chat/Post (the look still answers in the terminal; a typed look opens it), and Chat ships no `who` card. ⚠ A card
+> already up when you switch INTO Chat/Post (the Explore room card) stays — it was asked for there.
+> ⑤ **⋯ menus** (owner-approved): a post's and a comment's bar keeps Reply · Quote · React; Edit · History · Retract ·
+> Pin · Lock · Move · Remove fold into `MoreMenu` (tooltip *More*; Enter/Space opens and focuses the first item, arrows
+> move, Escape closes to ⋯, Tab leaves); chat's hover menu folds the same way past three items. Same `data-control`s.
+> **Verified:** client + server tsc; eslint (no errors); client vitest 50 files / 489 + `channelHistory` 3; server
+> vitest ChannelCatalogue (+ring test), card-identity (+forced-look test), card-arrangements, moderation, chat (105 +
+> 14); gates silent-catch 960/960, duck-typing, imports, module-scope, gates, api-gates 1530/1530, schema. **Walk:** the
+> spec opens ⋯ before Edit/Delete/Pin and gains station 8b (reload, the channel still shows its lines, the dock leaves
+> them out) **— 1/1 green (1.2 m)** on :2114/:5194, after it caught a real defect: a menu item's tooltip, opened by the
+> auto-focus, covered the items beneath it (Delete was unreachable) — menu items drop their tooltips (they say their
+> word) and a click leaves focus on ⋯ (the keyboard still moves in). Four earlier runs at load 19–25 (other lanes'
+> suites) timed out on slow server answers; the channel list and Home's first word now wait up to 90 s.
+> **Gaps:** the subjects scope takes ~17 s warm at load 19 (Chat's channel list says *No channels yet.* meanwhile);
+> grouping does not join your live line ("You" copy) with your ring line (signed in full) into one group; *More things
+> you can do with this.* is a provisional tooltip line.
+
 ---
 
 ## Reachability wiring
