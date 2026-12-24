@@ -37,7 +37,7 @@ import { Card } from "../components/cards/Card";
 import { CardBody } from "../components/cards/CardBodies";
 import { RadialOverlay } from "../components/cards/RadialOverlay";
 import { CARD_LABEL } from "../components/cards/useCardFeed";
-import { TerminalCardBody } from "../components/cards/TerminalCardBody";
+import { DockOmitsChannel, TerminalCardBody } from "../components/cards/TerminalCardBody";
 import type { CardState } from "../store/cardFeedSlice";
 import type { ConsoleTab, WatchTarget } from "@saxonberg/types";
 import { ALL_VIEW } from "@saxonberg/types";
@@ -1011,7 +1011,9 @@ function ChatBody({
         <PageWide>
           <ChatPage subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />
         </PageWide>
-        <TerminalDock cards={cards}>{terminal}</TerminalDock>
+        <DockOmitsChannel.Provider value={!browsing && place?.kind === "channel" ? place.path : null}>
+          <TerminalDock cards={cards}>{terminal}</TerminalDock>
+        </DockOmitsChannel.Provider>
       </PageCenter>
       {members !== null ? (
         <MembersRegion data-testid="members-panel">
