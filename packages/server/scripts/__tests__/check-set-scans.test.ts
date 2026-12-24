@@ -7,7 +7,7 @@
 
 import { readFileSync } from 'fs';
 import { describe, it, expect } from 'vitest';
-import { buildProject, classify, parseAllowlist, scanFile, RULES, type Hit } from '../check-set-scans';
+import { buildProject, classify, parseAllowlist, scanFile, touchMisses, RULES, type Hit } from '../check-set-scans';
 
 const FIXTURE = 'scripts/__fixtures__/set-scan-shapes.ts.txt';
 const text = readFileSync(new URL('../__fixtures__/set-scan-shapes.ts.txt', import.meta.url), 'utf8');
@@ -93,5 +93,28 @@ describe('check-set-scans — the list only shrinks', () => {
   it('parses a reason that itself contains the separator', () => {
     const [a] = parseAllowlist('M1 | f.ts | A.f | connectedAvatars | LEGIT | one | two');
     expect(a?.reason).toBe('one | two');
+  });
+});
+
+describe('check-set-scans — D5, every writer of a declared field reports', () => {
+  const TOUCH = 'scripts/__fixtures__/set-scan-touch.ts.txt';
+  const touchText = readFileSync(new URL('../__fixtures__/set-scan-touch.ts.txt', import.meta.url), 'utf8');
+  const misses = touchMisses([{ path: TOUCH, text: touchText }]);
+  const lines = touchText.split('\n');
+  const marked = lines.flatMap((l, i) => (/^\s*\/\/ MISS$/.test(l) ? [i + 2] : []));
+
+  it('refuses each writer that skips KeptApi.touch(this), and only those', () => {
+    const writers = misses.filter((m) => m.field === 'employments').map((m) => m.line).sort((a, b) => a - b);
+    expect(marked.length).toBeGreaterThan(0);
+    expect(writers).toEqual(marked);
+  });
+
+  it('names the method and the declaration that reads the field', () => {
+    const quit = misses.find((m) => m.where === 'EmployedMixin.quit');
+    expect(quit?.why).toMatch(/test\.roster/);
+  });
+
+  it('refuses a read that names no class', () => {
+    expect(misses.some((m) => m.field === 'NoSuchMixin.field' && /no class/.test(m.why))).toBe(true);
   });
 });

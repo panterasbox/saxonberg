@@ -1,0 +1,66 @@
+// Fixture for check-set-scans.test.ts's D5 half — a derived declaration and
+// the class whose field it reads. Stored as .ts.txt so the build never
+// compiles it. `// MISS` marks a writer the gate must refuse; every other
+// writer reports, or is not a writer.
+
+export class RosterLogic {
+  static readonly ROSTER = {
+    name: 'test.roster',
+    storage: 'index',
+    feed: {
+      kind: 'derived',
+      from: 'EmployedMixin',
+      reads: ['EmployedMixin.employments'],
+      keysOf: (m: any) => m.getEmployments(),
+    },
+    lifetime: 'relation',
+    rebuild: () => [],
+    readers: SecurityPolicies.Public,
+  };
+}
+
+export function EmployedMixin(Base: any) {
+  return class EmployedMixin extends Base {
+    employments: string[] = [];
+
+    constructor() {
+      super();
+      this.employments = [];
+    }
+
+    hire(org: string): void {
+      this.employments.push(org);
+      KeptApi.touch(this);
+    }
+
+    fire(org: string): void {
+      this.employments = this.employments.filter((e) => e !== org);
+      KeptApi.touch(this as unknown as Stuff);
+    }
+
+    // MISS
+    quit(org: string): void {
+      this.employments.splice(this.employments.indexOf(org), 1);
+    }
+
+    // MISS
+    setEmployments(next: string[]): void {
+      this.employments = next;
+    }
+
+    getEmployments(): string[] {
+      return this.employments;
+    }
+  };
+}
+
+export class Undeclared {
+  static readonly BAD = {
+    name: 'test.bad',
+    storage: 'index',
+    feed: { kind: 'derived', from: 'X', reads: ['NoSuchMixin.field'], keysOf: () => [] },
+    lifetime: 'live',
+    rebuild: () => [],
+    readers: SecurityPolicies.Public,
+  };
+}

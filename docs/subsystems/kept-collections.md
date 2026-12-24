@@ -1,0 +1,205 @@
+# Kept collections
+
+⭐ **A narrow answer about the world is KEPT as the world changes, never rebuilt
+by walking the world when somebody asks.** The owner, 2026-12-24: *"if there's
+collections of stuff or data structures we iterate over … whenever they're
+needed, we should just be tracking such collections as objects are created and
+destroyed or mutated and everything needs to report to some caching layer that's
+maintaining these collections."*
+
+This is that layer: `KeptApi` (`packages/server/src/mud/api/kept.ts`). It was
+built by sweep-2 (W1); the keepers that move the census's hot scans onto it land
+in the waves after.
+
+⚠ **Not `DocumentApi.fileKept` / `listKept` / `findKept`.** Those mean *a
+document a kind's keeper files* (a hire, a bill). A **keeper** here is a
+collection this layer maintains, declared by the class that answers the read.
+
+## The rule a keeper tells
+
+Every keeper is one story: **the object whose state changes holds the answer,
+and the event that changes it keeps it current** (review questions P34–P36).
+`lint:set-scans` refuses a new whole-set read; this layer is where the answer
+goes instead.
+
+## A declaration
+
+A class that answers a narrow read declares it once, as a `static readonly`
+`KeptDeclaration` on itself (the precedent: `static fieldMeta`,
+`static subscribableFields` — a declared static the framework reads), and reads
+it through `KeptApi`:
+
+```ts
+static readonly ONLINE: KeptDeclaration<Stuff> = {
+  name: 'player.online',                // unique, dotted by owner
+  storage: 'index',                     // 'index' | 'deadlines' | 'values'
+  feed: {
+    kind: 'derived',                    // 'derived' | 'written' | 'rows'
+    from: Mixins.Player,                // every member composes it
+    reads: ['HasInteractiveMixin.interactives', 'NamedMixin.name'],
+    keysOf: (body) => …,                // sync, the member's own state only
+  },
+  lifetime: 'live',                     // 'live' | 'relation'
+  rebuild: () => …,                     // the one sanctioned full walk
+  readers: SecurityPolicies.…,          // who may read (a sync policy)
+  writers: SecurityPolicies.…,          // who may set/drop (written only)
+};
+```
+
+### Storage — three shapes, value classes, no world knowledge
+
+| storage | class | answers |
+|---|---|---|
+| `index` | `lib/collections/KeptIndex` | members under keys, with the reverse map (a set is one key, `''`; a count is a bucket's size) |
+| `deadlines` | `lib/collections/KeptDeadlines` | a min-heap by deadline with removal: `earliest`, `due(nowS)` (walks only what is due) |
+| `values` | `lib/persistence/WarmedIndex` (reused) | one value per key, replaced atomically |
+
+### Feed — how a keeper hears a change
+
+- **`derived`** — members are live `Stuff` composing `from`. The layer asks
+  `keysOf(member)` again whenever it is told the member changed (an empty list:
+  not a member). `keysOf` is synchronous, reads only the member's own state (or
+  another keeper), and runs across the circle boundary
+  (`SecurityApi.projectAcross`, D7), so a wire body in a circle still counts.
+  Only an `index` can be derived.
+- **`written`** — the act that changes the relation writes the entry
+  (`KeptApi.set` / `drop`). For relations between identities, and registries
+  that own non-`Stuff` entries. ⚠ **The act changes its source of truth
+  first**: a keeper that has not been built yet ignores the write, because its
+  first read rebuilds from that source.
+- **`rows`** — derived from content: `under` names path prefixes, and a template
+  row or stored document written or deleted under one marks the keeper cold; its
+  next read rebuilds.
+
+### Lifetime — eviction is not death (D6)
+
+- **`live`** — members are loaded objects; a member that unregisters leaves.
+  That is what such a keeper means: *loaded* things.
+- **`relation`** — members are identity paths (`getIdentityPath()`), and an
+  unregister of a **dormant** member is not a change. Dormant is
+  `PersistableMixin.hasStandingRecord()`: persistable, and its record stands (it
+  persists, or it has been keyed to a record — an evicted body reverting to its
+  record still has one). A container's teardown asks the same predicate to
+  decide whether its contents go with it (`Container.ts`). A guest — never keyed,
+  not persisting — is not dormant: its unload is its end.
+
+## Reads, writes and reports
+
+| `KeptApi` | gate | what |
+|---|---|---|
+| `members(decl, key = '')`, `countOf`, `has` | `decl.readers` | an index's bucket — a live, read-only view |
+| `value(decl, key)` | `decl.readers` | a values keeper |
+| `earliest(decl)`, `due(decl, nowS)` | `decl.readers` | a deadlines keeper |
+| `ready(decl)` | `decl.readers` | settle an asynchronous rebuild |
+| `set(decl, member, keys \| atS \| value)`, `drop(decl, member)` | `decl.writers` (absent → nobody) | a written keeper |
+| `touch(member)` | the member itself, `StuffApi`, `TemplateLogic` | ⭐ re-evaluate this member |
+| `forget(member, dormant)` | `StuffApi` | this member unregistered |
+| `rowWritten(path)` | `DomainHook`, `DocumentLogic` | a row under `path` changed |
+| `audit(decl)` | `TestHarnessApi` | recount one keeper against a fresh rebuild |
+
+The readers and writers gates are the declaration's own policies, evaluated at
+the Api's gate (a `Custom` policy that reads the presented declaration) — the
+moment the caller is the top frame, so any policy kind works.
+
+⭐ **A cold read rebuilds; it never answers empty** (P3). A keeper whose
+`rebuild` is asynchronous cannot stand for a synchronous read: that read throws
+until `await KeptApi.ready(decl)` has settled it. Writes and reports heard while
+an asynchronous rebuild runs are held and replayed once it lands.
+
+### The funnels — the closed list of callers
+
+| change | funnel | call |
+|---|---|---|
+| created | the tail of every create path in `api/stuff.ts` (`#registerAndInit` for `clone`/`create`/`singleton`, `createSync`, `singletonSync` once its path is stamped) — after `onCreate`, never at `register` (fields are still defaults there) | `touch` |
+| restored | `PersistableLogic.restoreRecordOnce` after `onRestored` (the host reports as itself — a nested restore runs under its enclosing record's principal); `TemplateLogic.restoreFromTemplate` (go-live) — the applier bypasses setters | `touch` |
+| unregistered | `StuffApi.unregister` (destroy, and a failed create's rollback) | `forget(obj, dormant)` |
+| moved | `ContainableMixin.setContainer` — `move` and `placeDirect` both end in it | `touch(this)` |
+| a declared field changed | **every method that writes a field some `derived` declaration `reads`** | `touch(this)` — **enforced by `lint:set-scans`' D5 half** |
+| a relation changed | the act | `set` / `drop` |
+| content changed | `DomainHook` (every template row save and delete — the real chokepoint, including the pack installer) and `DocumentLogic`'s save and the two deletes, beside each `catalogue.forget` | `rowWritten(path)` |
+
+⚠ **Called directly, never through `EventApi`** (D4): an event lands on a
+microtask, and a read later in the same turn would be stale.
+
+⚠ `KeptLogic`'s method is `report`, not `touch`: `Stuff.touch()` is residency's
+recency mark, which every proxied dispatch calls on its target — a logic method
+named `touch` overrode it and was called with no member on every call into the
+logic (found at W1).
+
+## The tiers (the `AccessApi` shape, P19)
+
+`KeptApi` (non-HMR, the gates) → `KeptLogic` at `/platform/idea/api/kept`
+(stateless: decides which keepers a change reaches, a member's keys, when a cold
+keeper rebuilds) → `KeptRegistry` at `/platform/idea/registry/KeptRegistry` (every
+keeper's storage and state, and three lookups, each read by its key and never
+enumerated: mixin name → the derived keepers drawing from it, cached per class;
+a live member → the written keepers holding it; a path prefix → the rows keepers
+under it).
+
+- **Hot reload (D3).** `dest` on the logic keeps every keeper (the state is on
+  the registry); the owner of a declaration presents a fresh declaration object
+  after its own reload and the registry re-points the keeper at it, storage
+  kept. A reload of the registry starts empty; each keeper rebuilds on its next
+  read, and the funnels feed the new registry from then on.
+- **Lazy enrollment (P7).** A keeper enrolls on its first presentation (a read
+  or a write) — no boot entry. A derived keeper is not fed until it is enrolled;
+  its first read rebuilds anyway.
+- **The rebuild runs as `KeptLogic.rebuild`** (which works the entries into fresh
+  storage), so a rebuild that walks the registry can be admitted by name — the
+  `RegistryWideReaders` pair `('/platform/idea/api/kept', 'rebuild')` lands with
+  the first shipped declaration that needs it — and `lint:set-scans` passes a
+  walk that sits inside a declaration's `rebuild`.
+- **`StuffApi` reaches the layer through a wiring seam.** `api/stuff` loads
+  inside `lib/stuff/Stuff`'s own definition, so it cannot import `KeptApi`
+  (which reaches `Idea`); `BootstrapManager.installFrameworkWiring()` hands it
+  over (`StuffApi._registerKeptFunnel`, first wins), as it hands `Stuff` its
+  recognition face.
+
+## Audit
+
+`KeptApi.audit(decl)` (a test world's harness only) rebuilds one keeper fresh
+and compares: `{ kept, recounted, missing (≤ 20, named), extra (a count), reads }`.
+Per keeper, not "every keeper": a list of every keeper would be the registry
+enumerating itself. The soak names the shipped declarations (sweep-2 W12).
+
+## The cost — and the mark that keeps it to one lookup
+
+The funnel is on every create, every restore, every unregister and every move,
+and for nearly every object the answer is "nothing to do". Asked through the
+tiers, that answer cost a gated static and two proxied dispatches — measured at
+W1, interleaved in one process: **+10.7 µs per `ContainmentApi.move` (+12 %),
++30.7 µs per sync create-and-destroy (+37 %)**, with nothing declared at all.
+
+So whether a class's members feed anything is memoized **on the class**
+(`lib/collections/KeptMark`): `KeptRegistry` writes a `KeptMark` under the
+`KEPT_MARK` symbol the first time it works a class out (`drawsOn`, and `hold` for
+a written keeper's member), and the hot call sites read it **before any gate**:
+
+```ts
+const ctor = obj.constructor;
+if (!(ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor, false)) KeptApi.touch(obj);
+```
+
+- **Own property only.** Statics inherit through the class chain; `quietFor(ctor)`
+  answers only for the class the mark was written on.
+- **Valid by epoch, never by search.** The registry holds a draw epoch (flipped
+  when a `derived` declaration enrolls or is replaced: a class may now feed it)
+  and a hold epoch (`held` survives a draw flip — a written keeper's members do
+  not depend on the derived set); both flip when the registry is destructed. A
+  stale or absent mark is never a "no": the report goes the full way and a fresh
+  mark is written.
+- `KeptApi.touch` / `forget` ask the same mark themselves, for the rarer funnels
+  that call them directly (the restore, the go-live, a member reporting itself).
+
+With the mark, the same bench reads within the box's noise floor (±6 %; nothing
+under 10 % is real): move +3.4 % / +4.1 %, create −4.2 % / +6.1 %, sync create
+−2.1 % / +7.1 % over two runs. The numbers and method are in the sweep-2 plan's
+*Drive record § W1 cost*.
+
+## Guards
+
+- `lint:set-scans` — a whole-set read passes only inside a declaration's
+  `rebuild` or with an allowlist line; and (D5) every writer of a field a derived
+  declaration reads calls `KeptApi.touch(this)`. No allowlist for the D5 half.
+- `lint:logic-state` (G8) — no state on a logic singleton or an Api: the
+  storage is on `KeptRegistry` because of it.

@@ -32,6 +32,7 @@ import {
 } from '../mud/api/execution-context';
 import { PersistenceManager } from './PersistenceManager';
 import { ShadowApi } from '../mud/api/shadow';
+import { KeptApi } from '../mud/api/kept';
 import { CommandApi } from '../mud/api/command';
 import { StackableApi } from '../mud/api/stackable';
 import { registerSchedulerRegistryClass } from '../mud/api/scheduler';
@@ -118,6 +119,9 @@ export class BootstrapManager {
       )
     );
     SecurityApi._registerShadowApi(ShadowApi);
+    // The kept-collection layer's create and unregister funnels (sweep-2
+    // W1): StuffApi cannot import KeptApi without a load-order cycle.
+    StuffApi._registerKeptFunnel(KeptApi);
     // An Api's declared `needs` load through the one readiness door (W5c).
     SecurityApi._registerNeedsLoader((needs) => StuffApi.ready(...needs));
     CommandApi.installShadowBridge();

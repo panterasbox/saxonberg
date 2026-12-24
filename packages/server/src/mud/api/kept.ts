@@ -1,0 +1,330 @@
+/**
+ * KeptApi — ⭐⭐ **the kept-collection layer**: a narrow answer about the
+ * world is KEPT as the world changes, never rebuilt by walking it when
+ * somebody asks (sweep-2; `docs/subsystems/kept-collections.md`).
+ *
+ * The owner, 2026-12-24: *"if there's collections of stuff or data
+ * structures we iterate over … whenever they're needed, we should just be
+ * tracking such collections as objects are created and destroyed or mutated
+ * and everything needs to report to some caching layer that's maintaining
+ * these collections."*
+ *
+ * ⚠ Not `DocumentApi.fileKept` / `listKept` / `findKept`: those mean *a
+ * document a kind's keeper files*. A **keeper** here is a collection the
+ * layer maintains, declared by the class that answers the read.
+ *
+ * ## The shape
+ *
+ * A class that answers a narrow read declares it once, as a
+ * `static readonly` {@link KeptDeclaration}, and reads it through this
+ * Api. The declaration names its **storage** (`index` — members under keys;
+ * `deadlines` — a heap by deadline; `values` — one value per key), its
+ * **feed** (how it hears a change) and its **lifetime**:
+ *
+ * - `derived` — members are live Stuff composing `from`; the layer asks
+ *   `keysOf(member)` again whenever the member is created, restored, moved
+ *   or reports a change of a field the rule `reads` (`touch`).
+ * - `written` — the act that changes the relation writes the entry
+ *   (`set` / `drop`).
+ * - `rows` — derived from content under `under`; a row written there marks
+ *   the keeper stale and its next read rebuilds.
+ * - `live` members leave when they unload; `relation` members are identity
+ *   paths, and an unload whose body is dormant (its record stands) is not a
+ *   change: eviction is not death (D6).
+ *
+ * Every declaration carries `rebuild()` — the one sanctioned full walk, run
+ * at the first read, after the registry reloads, after a `rows` write, and
+ * by `audit`.
+ *
+ * ## The tiers (the `AccessApi` shape, P19)
+ *
+ * `KeptApi` (this, non-HMR) → `KeptLogic` at `/platform/idea/api/kept`
+ * (stateless, hot-reloadable) → `KeptRegistry` at
+ * `/platform/idea/registry/KeptRegistry` (every keeper's storage, so a logic
+ * reload keeps it; a registry reload starts empty and each keeper rebuilds
+ * on its next read). Enrollment is lazy, on first read: no boot entry.
+ *
+ * ## The funnels (the closed list of callers of `touch` / `forget` / `rowWritten`)
+ *
+ * The tail of every create path in `StuffApi`, `PersistableLogic` after
+ * `onRestored`, `TemplateLogic.restoreFromTemplate`,
+ * `ContainableMixin.setContainer`, `StuffApi.unregister`, `DomainHook`
+ * (every template row write) and `DocumentLogic`'s save and delete. A
+ * method that writes a field a `derived` declaration `reads` calls
+ * `touch(this)` — `lint:set-scans` fails the method that does not (D5).
+ *
+ * ⚠ The layer is called directly, never through `EventApi` (D4): an event
+ * is delivered on a microtask and would leave a stale read in the same turn.
+ */
+
+import { StuffApi } from './stuff';
+import { HotReloadApi } from './hot-reload';
+import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import {
+  SecurityPolicies,
+  type SecurityPolicy,
+} from '../lib/security/SecurityPolicies';
+import type { Stuff } from '../lib/stuff/Stuff';
+import { KeptLogic } from '../platform/idea/api/KeptLogic';
+import { KEPT_MARK, type KeptMarked } from '../lib/collections/KeptMark';
+import { fileURLToPath } from 'url';
+
+/** How a keeper hears that its answer changed. */
+export type KeptFeed =
+  | {
+      readonly kind: 'derived';
+      /** The mixin name (`Mixins.X`) every member composes. */
+      readonly from: string;
+      /**
+       * The `MixinClass.field` names the rule reads — each writer of one
+       * calls `KeptApi.touch(this)`, held by `lint:set-scans` (D5).
+       */
+      readonly reads: readonly string[];
+      /**
+       * The keys `member` sits under — synchronous, and reading only the
+       * member's own state (or another keeper). An empty list: not a
+       * member. Evaluated across the circle boundary (D7).
+       */
+      keysOf(member: Stuff): readonly string[];
+    }
+  | { readonly kind: 'written' }
+  | {
+      readonly kind: 'rows';
+      /** Template-path or document-path prefixes whose writes stale it. */
+      readonly under: readonly string[];
+    };
+
+/**
+ * One entry a `rebuild` answers. `index`: a member and its keys (a
+ * `derived` keeper answers the member alone; the layer asks `keysOf`).
+ * `deadlines`: a member and its deadline in game seconds. `values`: a key
+ * and its value.
+ */
+export type KeptEntry<M = unknown, V = unknown> =
+  | { readonly member: M; readonly keys?: readonly string[] }
+  | { readonly member: M; readonly atS: number }
+  | { readonly key: string; readonly value: V };
+
+/** What a `rebuild` answers: every entry the keeper should hold. */
+export type KeptEntries<M = unknown, V = unknown> = Iterable<KeptEntry<M, V>>;
+
+/**
+ * ⭐ A kept collection, declared by the class that answers the read — a
+ * `static readonly` on it (`static fieldMeta`'s precedent: a declared
+ * static the framework reads).
+ */
+export interface KeptDeclaration<M = unknown, V = unknown> {
+  /** Unique across the layer, dotted by owner: `'player.online'`. */
+  readonly name: string;
+  readonly storage: 'index' | 'deadlines' | 'values';
+  readonly feed: KeptFeed;
+  readonly lifetime: 'live' | 'relation';
+  /** The one sanctioned full walk — every entry, from the source of truth. */
+  rebuild(): KeptEntries<M, V> | Promise<KeptEntries<M, V>>;
+  /** Who may read it (a synchronous policy, checked at the Api's gate). */
+  readonly readers: SecurityPolicy;
+  /** Who may `set` / `drop` (a `written` keeper; absent → nobody). */
+  readonly writers?: SecurityPolicy;
+}
+
+/** A recount of one keeper against its source (`audit`). */
+export interface KeptAudit {
+  readonly name: string;
+  /** Entries the keeper holds. */
+  readonly kept: number;
+  /** Entries a fresh rebuild finds. */
+  readonly recounted: number;
+  /** Up to twenty entries the rebuild finds that the keeper lacks or holds differently. */
+  readonly missing: readonly string[];
+  /**
+   * How many entries the keeper holds that the rebuild does not find —
+   * a count, not a list: naming them would enumerate the keeper.
+   */
+  readonly extra: number;
+  /** Reads answered since the keeper was enrolled, and the largest answer. */
+  readonly reads: { readonly calls: number; readonly maxReturned: number };
+}
+
+const LOGIC_PATH = '/platform/idea/api/kept';
+const LOGIC_CLASS_FILE = fileURLToPath(
+  new URL('../platform/idea/api/KeptLogic', import.meta.url)
+);
+
+/** Resolve the HMR-able KeptLogic singleton (sync). */
+function logic(): KeptLogic {
+  return StuffApi.singletonSync(
+    LOGIC_PATH,
+    () =>
+      new ((HotReloadApi.getCurrentExport(LOGIC_CLASS_FILE, 'KeptLogic') as typeof KeptLogic | null) ??
+        KeptLogic)()
+  );
+}
+
+/**
+ * ⭐ The funnels' fast path: may this report be skipped? Only when the
+ * member's class carries a mark the registry still vouches for, saying it
+ * feeds nothing (`KeptMark`). One property read on the class.
+ */
+function quiet(member: Stuff, dropping: boolean): boolean {
+  const ctor = (member as object).constructor;
+  return (ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor, dropping) === true;
+}
+
+/** The declaration a read or write presents (its first argument). */
+function declOf(args: readonly unknown[] | undefined): KeptDeclaration | null {
+  return ((args ?? [])[0] as KeptDeclaration | undefined) ?? null;
+}
+
+/** ⭐ A read is admitted by the declaration's own `readers` (D2). */
+const DeclaredReaders = SecurityPolicies.Custom(
+  (caller, target, method, args) => {
+    const d = declOf(args);
+    return d !== null && d.readers.allows(caller, target, method, args);
+  },
+  'KeptDeclaration.readers'
+);
+
+/** A write is admitted by the declaration's own `writers`; none declared, nobody. */
+const DeclaredWriters = SecurityPolicies.Custom(
+  (caller, target, method, args) => {
+    const d = declOf(args);
+    return d?.writers !== undefined && d.writers.allows(caller, target, method, args);
+  },
+  'KeptDeclaration.writers'
+);
+
+/**
+ * `touch` is a member reporting itself (the move funnel, a declared field's
+ * writer, the restore — which reports the host as itself), or a lifecycle
+ * funnel reporting it: the create tails (`StuffApi`) and the go-live re-apply
+ * (`TemplateLogic`).
+ */
+const TouchCallers = SecurityPolicies.AnyOf(
+  SecurityPolicies.Custom((caller, _t, _m, args) => caller !== null && caller === (args ?? [])[0], 'Self'),
+  SecurityPolicies.SelfSubject(0),
+  SecurityPolicies.FromModule('/api/stuff#StuffApi'),
+  SecurityPolicies.FromTemplate('/platform/idea/api/template'),
+);
+
+/**
+ * The two content write funnels: every template row, every stored document —
+ * by their classes' code (a hook is cloned at its row's path, and a test stands
+ * one up bare).
+ */
+const RowWriters = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/hooks/DomainHook'),
+  SecurityPolicies.FromModule('/platform/idea/api/DocumentLogic#DocumentLogic'),
+);
+
+export class KeptApi {
+  /**
+   * The members under `key` (default `''`, the whole set) — a live,
+   * read-only view. A keeper read before its first rebuild rebuilds; one
+   * whose rebuild is asynchronous throws until `ready` has settled it.
+   */
+  @CallSecurity(DeclaredReaders)
+  public static members<M>(decl: KeptDeclaration<M>, key = ''): ReadonlySet<M> {
+    return logic().members(decl, key) as ReadonlySet<M>;
+  }
+
+  /** How many members sit under `key` (default `''`). */
+  @CallSecurity(DeclaredReaders)
+  public static countOf(decl: KeptDeclaration, key = ''): number {
+    return logic().countOf(decl, key);
+  }
+
+  /** Is `member` under `key`? (A `relation` keeper's member is an identity path.) */
+  @CallSecurity(DeclaredReaders)
+  public static has<M>(decl: KeptDeclaration<M>, key: string, member: M): boolean {
+    return logic().has(decl, key, member);
+  }
+
+  /** A `values` keeper's value for `key`, or `undefined`. */
+  @CallSecurity(DeclaredReaders)
+  public static value<V>(decl: KeptDeclaration<unknown, V>, key: string): V | undefined {
+    return logic().value(decl, key) as V | undefined;
+  }
+
+  /** A `deadlines` keeper's first member and its deadline, or null. */
+  @CallSecurity(DeclaredReaders)
+  public static earliest<M>(decl: KeptDeclaration<M>): { member: M; atS: number } | null {
+    return logic().earliest(decl) as { member: M; atS: number } | null;
+  }
+
+  /** Every member of a `deadlines` keeper due at or before `nowS`, earliest first. */
+  @CallSecurity(DeclaredReaders)
+  public static due<M>(decl: KeptDeclaration<M>, nowS: number): M[] {
+    return logic().due(decl, nowS) as M[];
+  }
+
+  /**
+   * Settle a keeper whose rebuild is asynchronous, so its synchronous reads
+   * answer. Resolves at once when it already stands.
+   */
+  @CallSecurity(DeclaredReaders)
+  public static ready(decl: KeptDeclaration): Promise<void> {
+    return logic().ready(decl);
+  }
+
+  /**
+   * A `written` keeper's entry, written by the act that changed it: an
+   * `index` member's keys (an empty list drops it), a `deadlines` member's
+   * deadline, or a `values` key's value. ⚠ The act changes its source of
+   * truth FIRST: a keeper not yet built ignores the write, because its
+   * first read rebuilds from that source.
+   */
+  @CallSecurity(DeclaredWriters)
+  public static set<M, V>(
+    decl: KeptDeclaration<M, V>,
+    member: M,
+    to: readonly string[] | number | V
+  ): void {
+    logic().set(decl, member, to);
+  }
+
+  /** Take `member` (a `values` keeper: the key) out of a `written` keeper. */
+  @CallSecurity(DeclaredWriters)
+  public static drop<M>(decl: KeptDeclaration<M>, member: M): void {
+    logic().drop(decl, member);
+  }
+
+  /**
+   * ⭐ **Re-evaluate this member** — the one world-facing report. Called by
+   * the lifecycle funnels and by every writer of a field a `derived`
+   * declaration reads, with the member itself. A class no declaration draws
+   * from costs one lookup.
+   */
+  @CallSecurity(TouchCallers)
+  public static touch(member: Stuff): void {
+    if (quiet(member, false)) return;
+    logic().report(member);
+  }
+
+  /**
+   * ⭐ **This member unregistered.** `dormant`: it was persistable with a
+   * record that stands, so a `relation` keeper keeps its identity (D6).
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/api/stuff#StuffApi'))
+  public static forget(member: Stuff, dormant: boolean): void {
+    if (quiet(member, true)) return;
+    logic().forget(member, dormant);
+  }
+
+  /** A template row or stored document at `path` was written or deleted. */
+  @CallSecurity(RowWriters)
+  public static rowWritten(path: string): void {
+    logic().rowWritten(path);
+  }
+
+  /**
+   * Recount one keeper against a fresh rebuild — the soak's check that
+   * every keeper is fed (a test world's harness only).
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/api/test-harness#TestHarnessApi'))
+  public static audit(decl: KeptDeclaration): Promise<KeptAudit> {
+    return logic().audit(decl);
+  }
+}
+
+SecurityApi.decorateApiClass(KeptApi);

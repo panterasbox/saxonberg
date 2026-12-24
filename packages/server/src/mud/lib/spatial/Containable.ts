@@ -52,6 +52,8 @@ import { MixinApi } from '../../api/mixin';
 import { Mixins } from '../mixin';
 import { ContainmentApi } from '../../api/containment';
 import { StuffApi } from '../../api/stuff';
+import { KeptApi } from '../../api/kept';
+import { KEPT_MARK, type KeptMarked } from '../collections/KeptMark';
 import {
   SubscriptionApi,
   type SubscribableFieldDescriptor,
@@ -505,6 +507,11 @@ export function ContainableMixin<TBase extends MixinConstructor>(Base: TBase) {
         container.addContainable(this as unknown as Stuff & Containable);
       }
       this.environment = container;
+      // ⭐ The move funnel (kept-collection layer): every containment write
+      // ends here, so a keeper whose rule reads where a thing is hears it. A
+      // class nothing draws from is told by its own mark, with no gate.
+      const ctor = this.constructor;
+      if (!(ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor, false)) KeptApi.touch(this as unknown as Stuff);
       // Fire a `FieldChangedEvent { field: 'container' }` so MQL
       // subscriptions wake on movement (the holder entry, crowded-rooms D1)
       // (the inspection card's breadcrumb-root subscription is the

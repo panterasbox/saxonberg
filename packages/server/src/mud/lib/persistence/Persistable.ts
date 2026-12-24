@@ -112,6 +112,19 @@ export interface Persistable {
   getPersistenceKey(): string | null;
 
   /**
+   * ⭐ **Does this host's record stand?** — the dormancy predicate (sweep-2
+   * D6: eviction is not death). True when the host persists, or has been
+   * keyed to a record (a host reverting to its record — a retire, an evicted
+   * body — still has one). An unload of such a host is DORMANCY: its record
+   * holds it and its contents, and it comes back. False for a guest or any
+   * host that never established a record: its unload is its end.
+   *
+   * Asked by a container's teardown (do its contents go with it?) and by the
+   * kept-collection layer's unload funnel (does a relation keeper keep it?).
+   */
+  hasStandingRecord(): boolean;
+
+  /**
    * Does this host want a capture as the process ends?
    *
    * ⭐ The knowledge belongs here, not to the bootstrapper. A host with
@@ -304,6 +317,10 @@ export function PersistableMixin<
 
     getPersistenceKey(): string | null {
       return this._persistenceKey;
+    }
+
+    hasStandingRecord(): boolean {
+      return this.shouldPersist() || this._persistenceKey !== null;
     }
 
     setPersistenceKey(key: string, explicit = true): void {

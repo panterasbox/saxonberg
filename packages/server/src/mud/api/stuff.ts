@@ -39,6 +39,8 @@ import { ShadowApi } from './shadow';
 import { EventApi } from './event';
 import { Events } from '../lib/events';
 import { HotReloadApi } from './hot-reload';
+import type { KeptApi } from './kept';
+import { KEPT_MARK, type KeptMarked } from '../lib/collections/KeptMark';
 import { DestructError, Refusal, type VetoResult } from '../lib/errors';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
@@ -1219,6 +1221,60 @@ export class StuffApi {
     factory: () => T,
     opts?: { deferOnCreate?: boolean }
   ): T {
+    const proxy = this.#createSyncCore(factory, opts);
+    // The create funnel (see `#registerAndInit`): a sync create has no
+    // `onCreate`, so its fields are final here.
+    StuffApi.#reportKept(proxy);
+    return proxy;
+  }
+
+  /**
+   * ⭐ The kept-collection layer's two funnel calls, handed over by
+   * `BootstrapManager.installFrameworkWiring()` (and the vitest setup, which
+   * runs it before every suite). Not a static import: `KeptApi` reaches
+   * `KeptLogic` → `ApiLogic` → `Idea`, and this module loads inside
+   * `lib/stuff/Stuff`'s own definition — a static edge asked for `Stuff` while
+   * it was still being defined (*Class extends value undefined*; the
+   * registry-class-handoff rationale `Stuff._registerRecognitionFace` follows).
+   * Unset — a bare harness, or a create during module load — nothing can be
+   * kept yet, so there is nothing to report.
+   */
+  static #kept: Pick<typeof KeptApi, 'touch' | 'forget'> | null = null;
+
+  /**
+   * Framework wiring seam — see {@link StuffApi.#kept}. First wins: the wiring
+   * runs on every boot and suite with the same Api, and nothing may swap the
+   * funnel for another afterwards.
+   * @internal
+   */
+  public static _registerKeptFunnel(kept: Pick<typeof KeptApi, 'touch' | 'forget'>): void {
+    if (StuffApi.#kept === null) StuffApi.#kept = kept;
+  }
+
+  /**
+   * The create funnel's one call: tell the kept-collection layer about a
+   * newborn — unless its class's own mark says nothing draws from it, which
+   * costs one property read and no gate (sweep-2 risk 1: the funnel is on
+   * every create).
+   */
+  static #reportKept(obj: Stuff): void {
+    const ctor = obj.constructor;
+    const kept = StuffApi.#kept;
+    if (kept !== null && !(ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor, false)) kept.touch(obj);
+  }
+
+  /**
+   * {@link createSync}'s construction, register and guardrail, without the
+   * create funnel — so {@link singletonSync} reports its singleton only once
+   * it carries its path. ⚠ Load-bearing: the kept-collection layer's own
+   * logic singleton is made here, and reporting it before its path is
+   * stamped would make the report's own `singletonSync` miss it and build
+   * another, forever.
+   */
+  static #createSyncCore<T extends Stuff>(
+    factory: () => T,
+    opts?: { deferOnCreate?: boolean }
+  ): T {
     const prevSentinel = Stuff._beginConstruction();
     let raw: T;
     try {
@@ -1303,9 +1359,10 @@ export class StuffApi {
     // a path). Stamp the path on the raw slot, then insert into
     // byTemplatePath so the instance is MQL-addressable and a `dest`
     // empties the bucket for re-creation.
-    const raw = this.createSync(factory);
+    const raw = this.#createSyncCore(factory);
     Stuff._stampTemplatePath(raw, path);
     this._reindexTemplatePath(raw, null, path);
+    StuffApi.#reportKept(raw);
     return raw;
   }
 
@@ -1367,6 +1424,13 @@ export class StuffApi {
       this.unregister(proxy);
       throw error;
     }
+
+    // ⭐ The create funnel (kept-collection layer, D3/D4): membership is
+    // evaluated HERE, after `onCreate` — at `register` every field still
+    // holds its default. Called directly, never through an event: an event
+    // lands on a microtask, and a read in this turn would be stale. A class
+    // nothing draws from is told by its own mark, with no gate (`KeptMark`).
+    StuffApi.#reportKept(proxy);
 
     // Lifecycle event. EventApi silently drops the emit during early
     // boot (e.g. when the EventRegistry itself is being created),
@@ -1769,6 +1833,17 @@ export class StuffApi {
     }
 
     this.#updateIndexes(object, 'remove');
+
+    // ⭐ The unload funnel (kept-collection layer, D6). Eviction is not
+    // death: a persistable whose record stands is DORMANT, and a keeper of
+    // relations keeps it. Read on the raw target — `destroy()` has already
+    // marked the object, so a proxied call would be inert.
+    const ctor = object.constructor;
+    const kept = StuffApi.#kept;
+    if (kept !== null && !(ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor, true)) {
+      const raw = ProxyApi.unwrap(object);
+      kept.forget(object, MixinApi.isPersistable(raw) && raw.hasStandingRecord());
+    }
 
     // Track for debugging
     this.#destroyedObjects.set(object, {

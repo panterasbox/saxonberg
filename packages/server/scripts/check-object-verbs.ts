@@ -166,6 +166,22 @@ const EXEMPT_APIS = new Set<string>([
 ]);
 
 /**
+ * ⭐ Per-METHOD exemptions (`Api.method` → its mandate), narrower than a whole
+ * Api: a method whose subject-first shape IS the mandate, on an Api whose other
+ * statics are not subject-first at all. Each line names its mandate. (The
+ * sweep-2 plan moves the whole-Api list above onto this shape in W11; the
+ * kept-collection layer's two funnel calls are its first lines, W1.)
+ */
+const EXEMPT_METHODS = new Map<string, string>([
+  // (b) framework lifecycle: an object REPORTING ITSELF to the kept-collection
+  // layer (or a lifecycle funnel reporting it) — the call names no verb on the
+  // object, it says "re-evaluate this member" (sweep-2 plan § The layer).
+  ["KeptApi.touch", "(b) a member reporting itself to the kept-collection layer"],
+  // (b) framework lifecycle: StuffApi.unregister telling the layer a member left.
+  ["KeptApi.forget", "(b) the unregister funnel telling the kept-collection layer a member left"],
+]);
+
+/**
  * First-parameter types that are context plumbing, not world objects.
  * A method whose subject is the RUNNING COMMAND or an execution frame
  * is not a verb on a thing.
@@ -319,6 +335,7 @@ export function scanSource(file: string, source: string): Census[] {
             ? member.name.text
             : null;
         if (!name || name.startsWith("_")) continue; // test seams
+        if (EXEMPT_METHODS.has(`${api}.${name}`)) continue;
         const first = member.parameters[0];
         if (!first || !first.type) continue;
         const typeText = first.type.getText(sf);
@@ -408,7 +425,7 @@ function main(): void {
   console.log(
     `check-object-verbs: ${census.length} subject-first Api static(s) ` +
       `outside the four mandates across ${byApi.size} Api(s) ` +
-      `(${files.length} api/ files scanned; exemptions: ${EXEMPT_APIS.size}).`
+      `(${files.length} api/ files scanned; exemptions: ${EXEMPT_APIS.size} Apis, ${EXEMPT_METHODS.size} methods).`
   );
   if (gate && census.length > 0) {
     console.error(

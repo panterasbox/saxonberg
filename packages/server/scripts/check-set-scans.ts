@@ -72,6 +72,13 @@
  * `warm*`, no `*ForTest`): a method name is a reshape away, a line in the
  * list is a review.
  *
+ * ## And the other half: every writer reports (D5)
+ *
+ * A `derived` keeper is kept by its members telling the layer they changed.
+ * So every method that writes a field some declaration's `feed.reads` names
+ * must call `KeptApi.touch(this)` ({@link touchMisses}). No allowlist: a
+ * writer that skips the report fails.
+ *
  * ⛔ Never meet this gate by moving the walk behind a new name, a wrapper,
  * a boolean or an `@internal`. The census's own § Step 3 lists the shapes
  * no AST rule sees (wrapper indirection, a parameter carrying a whole set,
@@ -578,6 +585,198 @@ export function scanFile(p: Project, path: string, text: string): Hit[] {
   return hits;
 }
 
+/* ─────────────── D5: every writer of a declared field reports ─────────────── */
+
+/**
+ * ⭐ A `derived` keeper is kept by the members reporting their own changes:
+ * the layer re-evaluates a member when it is TOLD that member changed. So
+ * every method that writes a field a declaration `reads` must call
+ * `KeptApi.touch(this)` (sweep-2 D5) — a writer that does not is a keeper
+ * that silently goes stale, the exact failure the layer exists to end.
+ *
+ * Read from the declarations themselves: an object literal carrying
+ * `storage` and `feed` whose `feed` is `kind: 'derived'` names `reads` as
+ * `'Class.field'` literals. For each, the class is found by name (a mixin's
+ * class expression counts) and every method, accessor or arrow-property
+ * that assigns, increments, deletes from or calls a mutator on `this.field`
+ * must also call `KeptApi.touch(this…)`. The constructor and field
+ * initializers are exempt: the create funnel reports the newborn after
+ * `onCreate`. No allowlist — a writer that skips the report fails.
+ */
+export interface TouchMiss {
+  file: string;
+  line: number;
+  /** `Class.method` (or the declaration's name, for a `reads` that names nothing). */
+  where: string;
+  field: string;
+  why: string;
+}
+
+const FIELD_MUTATORS = new Set([
+  "set", "add", "delete", "clear", "push", "pop", "shift", "unshift", "splice", "sort", "reverse", "fill",
+]);
+
+interface DeclaredRead {
+  decl: string;
+  file: string;
+  line: number;
+  cls: string;
+  field: string;
+}
+
+function propNamed(obj: ts.ObjectLiteralExpression, name: string, sf: ts.SourceFile): ts.Expression | null {
+  for (const pr of obj.properties) {
+    if (ts.isPropertyAssignment(pr) && pr.name.getText(sf).replace(/['"]/g, "") === name) return strip(pr.initializer);
+  }
+  return null;
+}
+
+/** Every `derived` declaration's `reads`, across the files. */
+function declaredReads(files: ReadonlyArray<{ path: string; text: string }>): { reads: DeclaredRead[]; misses: TouchMiss[] } {
+  const reads: DeclaredRead[] = [];
+  const misses: TouchMiss[] = [];
+  for (const { path, text } of files) {
+    if (!text.includes("derived")) continue;
+    const sf = ts.createSourceFile(path, text, ts.ScriptTarget.ES2022, true);
+    const visit = (n: ts.Node): void => {
+      if (ts.isObjectLiteralExpression(n) && propNamed(n, "storage", sf) && propNamed(n, "feed", sf)) {
+        const feed = propNamed(n, "feed", sf);
+        const kind = feed && ts.isObjectLiteralExpression(feed) ? propNamed(feed, "kind", sf) : null;
+        if (feed && ts.isObjectLiteralExpression(feed) && kind && ts.isStringLiteralLike(kind) && kind.text === "derived") {
+          const nameExpr = propNamed(n, "name", sf);
+          const decl = nameExpr && ts.isStringLiteralLike(nameExpr) ? nameExpr.text : "<declaration>";
+          const line = sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1;
+          const r = propNamed(feed, "reads", sf);
+          if (!r || !ts.isArrayLiteralExpression(r)) {
+            misses.push({ file: path, line, where: decl, field: "?", why: "a derived declaration names its `reads` as a literal list" });
+          } else {
+            for (const el of r.elements) {
+              const lit = strip(el);
+              const m = ts.isStringLiteralLike(lit) ? /^(\w+)\.#?(\w+)$/.exec(lit.text) : null;
+              if (!m) {
+                misses.push({ file: path, line, where: decl, field: el.getText(sf), why: "each read is a `'Class.field'` literal" });
+              } else reads.push({ decl, file: path, line, cls: m[1]!, field: m[2]! });
+            }
+          }
+        }
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  }
+  return { reads, misses };
+}
+
+/** Is `e` `this.<field>` (or `this.#<field>`, `this['<field>']`)? */
+function isThisField(e: ts.Expression, field: string, sf: ts.SourceFile): boolean {
+  const q = strip(e);
+  if (ts.isPropertyAccessExpression(q)) {
+    return q.expression.kind === ts.SyntaxKind.ThisKeyword && q.name.getText(sf).replace(/^#/, "") === field;
+  }
+  if (ts.isElementAccessExpression(q) && q.expression.kind === ts.SyntaxKind.ThisKeyword) {
+    const a = q.argumentExpression;
+    return ts.isStringLiteralLike(a) && a.text === field;
+  }
+  return false;
+}
+
+/** Does `body` write `this.<field>` — assign, increment, delete from, or call a mutator on it? */
+function writesField(body: ts.Node, field: string, sf: ts.SourceFile): boolean {
+  let found = false;
+  const under = (e: ts.Expression): boolean => {
+    // `this.f`, or something reached through it: `this.f.x`, `this.f[k]`
+    let q: ts.Expression = strip(e);
+    for (;;) {
+      if (isThisField(q, field, sf)) return true;
+      if (ts.isPropertyAccessExpression(q) || ts.isElementAccessExpression(q)) q = strip(q.expression);
+      else return false;
+    }
+  };
+  const visit = (n: ts.Node): void => {
+    if (found) return;
+    if (ts.isBinaryExpression(n) && n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && n.operatorToken.kind <= ts.SyntaxKind.LastAssignment) {
+      if (under(n.left)) found = true;
+    } else if ((ts.isPrefixUnaryExpression(n) || ts.isPostfixUnaryExpression(n)) &&
+      (n.operator === ts.SyntaxKind.PlusPlusToken || n.operator === ts.SyntaxKind.MinusMinusToken)) {
+      if (under(n.operand)) found = true;
+    } else if (ts.isDeleteExpression(n)) {
+      if (under(n.expression)) found = true;
+    } else if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && FIELD_MUTATORS.has(n.expression.name.text)) {
+      if (under(n.expression.expression)) found = true;
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(body);
+  return found;
+}
+
+/** Does `body` report the member — `KeptApi.touch(this…)`? */
+function reportsTouch(body: ts.Node, sf: ts.SourceFile): boolean {
+  let found = false;
+  const visit = (n: ts.Node): void => {
+    if (found) return;
+    if (ts.isCallExpression(n) && n.expression.getText(sf) === "KeptApi.touch") {
+      const a0 = n.arguments[0] ? strip(n.arguments[0]) : null;
+      let q = a0;
+      while (q && ts.isAsExpression(q)) q = strip(q.expression);
+      if (q && q.kind === ts.SyntaxKind.ThisKeyword) found = true;
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(body);
+  return found;
+}
+
+/** Every writer of a declared field that does not report (D5). */
+export function touchMisses(files: ReadonlyArray<{ path: string; text: string }>): TouchMiss[] {
+  const { reads, misses } = declaredReads(files);
+  if (reads.length === 0) return misses;
+  const wanted = new Set(reads.map((r) => r.cls));
+  const classes = new Map<string, Array<{ path: string; sf: ts.SourceFile; c: ts.ClassLikeDeclaration }>>();
+  for (const { path, text } of files) {
+    if (![...wanted].some((w) => text.includes(w))) continue;
+    const sf = ts.createSourceFile(path, text, ts.ScriptTarget.ES2022, true);
+    const visit = (n: ts.Node): void => {
+      if ((ts.isClassDeclaration(n) || ts.isClassExpression(n)) && n.name && wanted.has(n.name.text)) {
+        if (!classes.has(n.name.text)) classes.set(n.name.text, []);
+        classes.get(n.name.text)!.push({ path, sf, c: n });
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  }
+  for (const r of reads) {
+    const found = classes.get(r.cls) ?? [];
+    if (found.length === 0) {
+      misses.push({ file: r.file, line: r.line, where: r.decl, field: `${r.cls}.${r.field}`, why: `no class ${r.cls} declares it` });
+      continue;
+    }
+    for (const { path, sf, c } of found) {
+      const declares = c.members.some((m) => ts.isPropertyDeclaration(m) && m.name?.getText(sf).replace(/^#/, "") === r.field)
+        || c.members.some((m) => ts.isGetAccessor(m) && m.name.getText(sf) === r.field);
+      if (!declares) {
+        misses.push({ file: r.file, line: r.line, where: r.decl, field: `${r.cls}.${r.field}`, why: `${r.cls} declares no field '${r.field}'` });
+        continue;
+      }
+      for (const m of c.members) {
+        let body: ts.Node | undefined;
+        let name = "";
+        if ((ts.isMethodDeclaration(m) || ts.isSetAccessor(m) || ts.isGetAccessor(m)) && m.body) {
+          body = m.body;
+          name = m.name.getText(sf);
+        } else if (ts.isPropertyDeclaration(m) && m.initializer && (ts.isArrowFunction(m.initializer) || ts.isFunctionExpression(m.initializer))) {
+          body = m.initializer.body;
+          name = m.name.getText(sf);
+        }
+        if (!body || !writesField(body, r.field, sf) || reportsTouch(body, sf)) continue;
+        const line = sf.getLineAndCharacterOfPosition(m.getStart(sf)).line + 1;
+        misses.push({ file: path, line, where: `${r.cls}.${name}`, field: r.field, why: `writes it and never calls KeptApi.touch(this) — '${r.decl}' reads it` });
+      }
+    }
+  }
+  return misses;
+}
+
 /* ───────────────────────── the decision ───────────────────────── */
 
 export const keyOf = (h: { rule: string; file: string; enclosing: string; source: string }): string =>
@@ -668,6 +867,7 @@ export function scanAll(): Hit[] {
 function main(): void {
   const report = process.argv.includes("--report");
   const hits = scanAll();
+  const misses = touchMisses(sourceFiles());
   const allow = existsSync(ALLOWLIST_FILE) ? parseAllowlist(readFileSync(ALLOWLIST_FILE, "utf8")) : [];
   const r = classify(hits, allow);
   const byRule = new Map<string, number>();
@@ -704,6 +904,15 @@ function main(): void {
     failed = true;
     console.error(`\ncheck-set-scans: lines need a rule (${RULES.join(" ")}), a verdict (${VERDICTS.join(" · ")}) and a reason:`);
     for (const a of r.bad) console.error(`  ✗ ${keyOf(a)} | ${a.verdict}`);
+  }
+  if (misses.length > 0) {
+    failed = true;
+    console.error(
+      `\ncheck-set-scans: ${misses.length} writer(s) of a field a derived keeper reads never report it (D5). ` +
+        `The layer re-evaluates a member only when the member says it changed — a writer that does not ` +
+        `call KeptApi.touch(this) leaves every such keeper stale, silently:`,
+    );
+    for (const m of misses) console.error(`  ✗ ${m.file}:${m.line}  ${m.where} — ${m.field}: ${m.why}`);
   }
   if (r.refused.length > 0) {
     failed = true;

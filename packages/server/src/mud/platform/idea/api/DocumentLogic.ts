@@ -46,6 +46,7 @@ import {
 } from '../../../lib/document/Edition';
 import { DocumentCatalogue, type ServesDocuments } from '../../../lib/document/DocumentCatalogue';
 import { StuffApi } from '../../../api/stuff';
+import { KeptApi } from '../../../api/kept';
 import { PROGRAM_NAME_RE, PROGRAMS_BRANCH, type ProgramData } from '../../../lib/livestream/Program';
 import { SerialQueue } from "../../../lib/SerialQueue";
 import { ContentVersion } from "../../../lib/persistence/ContentVersion";
@@ -581,6 +582,7 @@ async function writeDocument(req: {
   await doc.save();
   await residentService(kind)?.forget([path]);
   await forgetLaw(kind.getName(), path);
+  KeptApi.rowWritten(path);
   // A declaration is read back at once — every later write asks it.
   if (kind.getName() === DocumentKind.BOOTSTRAP_NAME) await kinds().ensure(path);
   // ⭐ Screening (D13): a person's own save into a home, after it landed.
@@ -1461,6 +1463,7 @@ async function deleteKeptImpl(kind: string, path: string): Promise<boolean> {
   if (doc === null || doc.getKind() !== kind) return false;
   await keptFolders.run(at, () => doc.delete());
   await catalogueForImpl(kind)?.forget([at]);
+  KeptApi.rowWritten(at);
   return true;
 }
 
@@ -1718,6 +1721,7 @@ async function deleteImpl(path: string): Promise<boolean> {
   await doc.delete();
   await catalogueForImpl(kind)?.forget([path]);
   await forgetLaw(kind, path);
+  KeptApi.rowWritten(path);
   return true;
 }
 
