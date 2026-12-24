@@ -627,6 +627,35 @@ commits; tests that build those paths from pieces are read through the row, not 
   the law too), and lets every ramp reach full weight before its restart's before/after compare (real time runs).
   Production is unaffected: its wakes fire at each deadline in turn.
 
+- **D40 — the merged `calendar` (W2).** The followed calendars' coming entries lead *Your entries:*, soonest first,
+  then your own in their shipped reading order — the transcript's order (the broadcast and the vote, then *stitches
+  out*). A followed row carries no `[id]`, and its *— whose* is dropped when its label already names its holder (the
+  broadcast's row reads *The weekly broadcast from the Acting PM*, not *… — the weekly broadcast from the Acting PM*).
+  *You follow:* is said only when something is followed. A follow whose holder keeps no calendar any more is skipped,
+  never named; `calendar unfollow` still drops it (named by its path).
+- **D41 — who names a holder (W2).** `PressApi.calendarOf` answers `{ name, agenda }` (the publisher's masthead —
+  *the Office of the Prime Minister*): the follow lines name the holder and a controller may not resolve a Stuff
+  (`lint:controller-resolution`). `FloorApi.calendarOf(bodyPath?)` follows the floor's every-static rule (no path =
+  the Compact) and answers `{ path, name, rows }`, so the default follow is read off the floor, never a path literal
+  in a controller. A program is named by its title said mid-sentence (*The* → *the*). `followCalendar` /
+  `unfollowCalendar` take `(path, defaults)` (the plan's `(path)` cannot answer *already* for a default).
+- **D42 — a body's `--as` rows are plain words (W2).** *the vote opened Mon 2027-01-04 18:00; closes Tue 2027-01-12
+  18:00 (America/Los_Angeles)* names the zone once, which a client re-render of a `<when>` would contradict; so the
+  body's listing is told in the fallback zone, as an organization's entries are told in their own. The follower's
+  dated row is a `<when form="entry">` (re-rendered in the reader's zone).
+- **D43 — `FollowedCalendars` (W2, B1: genuinely new).** A value object in `lib/calendar/` holding D40's one rule
+  (merge, order, *whose*, the real span): `lint:controller-decisions` refused it in the controller. Searched: `Agenda`
+  (one holder's entries), `CalendarOccurrence` (one occurrence), `PressLogic.comingUpImpl`'s private merge (one
+  consumer). W4's Coming up merges the same calendars and may read it.
+- **D44 — the shipped program (W2, D33).** The `program` kind ships `{ dir: programs, at: path }` — `at: path`
+  because a dir-shipped document otherwise lands under the shipping pack's root (`/world/saxonberg/programs/…`); the
+  file names `/platform/programs/weekly-broadcast`. `stream.featuredProgram` moved from the platform pack's settings to
+  the saxonberg pack's (a settings key is claimed by one pack; a missing key reads `''`, so a world without the
+  saxonberg pack features nothing, as before). **Deploy** (`deploy/needs/build-front-page.yaml`): programs survive the
+  nightly reset, so a box holding a runtime `/platform/programs/weekly-broadcast` deletes it before boot (the pack
+  would fail at install — no shim), and `config stream.featuredProgram weekly-broadcast` (merge-missing keeps the
+  box's empty value).
+
 ## ⭐⭐ Host placement
 
 | item | host | what composing it claims | share that means it |
@@ -734,11 +763,17 @@ settings comments, `deploy/needs/build-front-page.yaml`. Convert `floor.dirty`, 
   the browser and the record read the words exactly). The 17 reason rows needed no edit — their date facts are
   `text` and a `<when>` is `Mml`.
 
-**W2 — the public calendar** (D8–D11, D33). `FloorApi.calendarOf` + logic; `CalendarMixin` (methods,
+**W2 — the public calendar** ✅ (D8–D11, D33). `FloorApi.calendarOf` + logic; `CalendarMixin` (methods,
 fields, fork slice, `Mixins` unchanged); the two controllers, the base's resolver, the view, the rows; the merged
 `calendar` view; `Body.calendarName` + the legislature's row; the saxonberg pack's program document and the
 `stream.featuredProgram` row. *Acceptance:* the transcript, line for line, in a wire test; restart keeps follows; a shade reads
 them.
+  ✅ *Done (44417f11d2).* `public-calendar.dirty` 5/5 on a fresh world (1057 s, the world up in 541 s): every transcript
+  line word for word with the world's dates, a restart keeps the follows, a shade holds them. Decided in the wave:
+  D40–D44. Surprises: a shade cannot run `calendar` at all — the calendar is an app on a carried tuner and a shade
+  carries nothing — so the drive reads the shade's follows by eval; `lint:controller-decisions` refused the merged
+  view's ordering in the controller (→ `FollowedCalendars`, D43); `lint:mixin-clusters` reads the follows and the
+  entries as two clusters on `CalendarMixin` (43 > 42) — not raised, the owner's call.
 
 **W3 — the books** (D22–D25). `books/`, `gen-books.ts`, `check-books.ts`, `package.json` scripts,
 `BooksProjection`, `AppApi.books`, the two skills, `docs/releases/README.md`. The first journal: the chart from
