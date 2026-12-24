@@ -123,9 +123,15 @@ export const brain = class {
     'for every short line, lands the bench onto the rail, and busses glasses.';
   static consumes: readonly string[] = ['stock'];
   /**
-   * ⭐ A short line is `pressing` and a clean rail is `wanted`. Both are
-   * real work, and the difference is what a keeper would actually feel:
-   * running out of gin beats collecting an empty glass.
+   * ⭐ A short line she can still ORDER is `pressing`, and a bench to clear
+   * or a glass to bus is `wanted`: running out of gin beats collecting an
+   * empty glass. ⭐⭐ And a rail with nothing left to do is `idle` — every
+   * short line already on the board, or more than the house can fund, is
+   * waiting on the road, not on her (culture-language drive step 6). Short
+   * meant `pressing` forever until then, so on an unstocked rail — every
+   * fresh world — the keeper never idled, muttered or kept a holiday on
+   * shift; and a clean rail was `wanted` with nothing to do, which beat
+   * every filler too. The read is the beat's own: `order`, dry.
    *
    * The sheet is read from the rail, perception-scoped — the same read
    * `house stock` shows a player, so she counts what she can see.
@@ -140,16 +146,24 @@ export const brain = class {
     if (!home || !MixinApi.isContainer(home)) return new Urgency("idle");
     const business = await businessHere(host as unknown as Stuff, home);
     if (!business) return new Urgency("idle");
-    const short = business
-      .stockSheetFor(host as unknown as Stuff)
-      .filter((l) => l.shortfall > 0 && l.line.supplier);
-    if (short.length) {
-      return new Urgency(
-        'pressing',
-        'runs an eye down the rail and reaches for the order book',
-      );
+    const keeper = host as unknown as Keeper;
+    const boardPath = ctx.config.board;
+    const benchPath = ctx.config.bench;
+    const reward = positiveInt(ctx.config.reward, 0);
+    if (typeof boardPath === 'string' && typeof benchPath === 'string' && reward > 0) {
+      const bySupplier = shortBySupplier(business, keeper);
+      const batch = positiveInt(ctx.config.batch, DEFAULT_BATCH);
+      if (bySupplier.size > 0 && (await order(keeper, business, bySupplier, { boardPath, benchPath, reward, batch, dryRun: true }))) {
+        return new Urgency(
+          'pressing',
+          'runs an eye down the rail and reaches for the order book',
+        );
+      }
     }
-    return new Urgency('wanted', 'starts gathering the empties');
+    if (benchHolds(home, benchPath) || (home.getContents() as Stuff[]).some((t) => isGlass(t) && isSoiledEmpty(t))) {
+      return new Urgency('wanted', 'starts gathering the empties');
+    }
+    return new Urgency('idle');
   }
   static presenceGated = false;
   // Functional poller (moves stock), not ambient chatter — exempt from
@@ -180,15 +194,7 @@ export const brain = class {
     const batch = positiveInt(ctx.config.batch, DEFAULT_BATCH);
 
     // The sheet, read from the rail — what she can see is what is on hand.
-    const short = business.stockSheetFor(keeper).filter(
-      (l) => l.shortfall > 0 && l.line.supplier,
-    );
-    const bySupplier = new Map<string, StockSheetLine[]>();
-    for (const l of short) {
-      const bucket = bySupplier.get(l.line.supplier);
-      if (bucket) bucket.push(l);
-      else bySupplier.set(l.line.supplier, [l]);
-    }
+    const bySupplier = shortBySupplier(business, keeper);
 
     // ⭐⭐ **Order the shortfall; do not go and get it.** One posting per
     // short line, bounded by `batch`, funded by the house, landing on
@@ -257,6 +263,27 @@ export const brain = class {
     }
   }
 } satisfies BrainStatics;
+
+/** The short lines of the sheet, read from the rail, grouped by supplier. */
+function shortBySupplier(business: Stuff & Business, keeper: Keeper): Map<string, StockSheetLine[]> {
+  const bySupplier = new Map<string, StockSheetLine[]>();
+  for (const l of business.stockSheetFor(keeper)) {
+    if (!(l.shortfall > 0 && l.line.supplier)) continue;
+    const bucket = bySupplier.get(l.line.supplier);
+    if (bucket) bucket.push(l);
+    else bySupplier.set(l.line.supplier, [l]);
+  }
+  return bySupplier;
+}
+
+/** Whether anything a hauler left waits on the receiving bench. */
+function benchHolds(home: Stuff & Container, benchPath: unknown): boolean {
+  if (typeof benchPath !== 'string' || benchPath === '') return false;
+  const bench = (home.getContents() as Stuff[]).find((c) => c.getTemplatePath() === benchPath);
+  if (!bench) return false;
+  if (MixinApi.isPlacing(bench)) return [...bench.getPlaced()].length > 0;
+  return MixinApi.isContainer(bench) && bench.getContents().length > 0;
+}
 
 /** The business the keeper buys for that operates in `room`, else her only one. */
 async function businessHere(
@@ -444,8 +471,8 @@ async function order(
   keeper: Keeper,
   business: Stuff & Business,
   bySupplier: Map<string, StockSheetLine[]>,
-  opts: { boardPath: string; benchPath: string; reward: number; batch: number },
-): Promise<void> {
+  opts: { boardPath: string; benchPath: string; reward: number; batch: number; dryRun?: boolean },
+): Promise<boolean> {
   let budget = opts.batch;
   let traded = false;
   const pending = await pendingKinds(opts.boardPath, opts.benchPath);
@@ -484,7 +511,7 @@ async function order(
       // its path when there is nothing to point at.
       const naming = onHand ? keywordOf(onHand) : kind;
       if (!naming) continue;
-      if (!traded) {
+      if (!traded && !opts.dryRun) {
         // Every beat, not once: a forced command reports no outcome, and
         // a keeper dealt her card after a failed first attempt must still
         // trade as the house.
@@ -526,6 +553,8 @@ async function order(
         if (line.line.unit === 'count') shortfall = Math.floor(shortfall);
         if (shortfall <= 0) continue;
       }
+      // ⭐ Dry (the urgency's read): there is a line she can order now.
+      if (opts.dryRun) return true;
       // Whole zorkmids, in minor so a fractional price multiplies exactly.
       const reward = Math.ceil((pieces * piece.priceMinor + carriageMinor) / unitMinor);
       const phrase =
@@ -541,6 +570,7 @@ async function order(
       budget -= 1;
     }
   }
+  return traded;
 }
 
 /** Whether the good a count line names is a merging stack. */

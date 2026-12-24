@@ -67,8 +67,17 @@ export const brain = class {
     'prop and says the observance; takes the prop down after the shift.';
   static claims: readonly EngagementSlot[] = ['hands'];
 
+  /**
+   * ⭐ `critical` while there is an observance to keep: the day comes once a
+   * year and its moment is the shift's first beat, so it must beat the
+   * day's work — at `wanted` a keeper with a short rail (`restocks`,
+   * `pressing` while any par line is short — every fresh world) never kept
+   * it (culture-language drive step 12). The brain's own gate (the day, on
+   * shift, the prop not standing) makes it fire once. No `because`: the
+   * observance's own lines are what the room sees.
+   */
   static async urgency(ctx: BrainContext): Promise<Urgency> {
-    return (await observance(ctx)) ? new Urgency('wanted') : new Urgency('idle');
+    return (await observance(ctx)) ? new Urgency('critical') : new Urgency('idle');
   }
 
   /** The shift is over: the prop comes down while its host still stands there. */

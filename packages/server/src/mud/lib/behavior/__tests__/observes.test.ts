@@ -28,6 +28,7 @@ import { DefaultCalendar } from '../../time/DefaultCalendar';
 import { Quantity } from '../../quantity';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { BrainMoves } from '../BrainMoves';
+import { Urgency } from '../Urgency';
 import type { StoredDocument } from '../../document/StoredDocument';
 
 class Room extends ContainerMixin(Idea) {
@@ -137,6 +138,11 @@ describe('observes', () => {
       'reads a count aloud in the hold tongue.',
       'raises her glass and says in the hold tongue, "Gromm tarn."',
     ]);
+  });
+
+  it('⭐ the day outranks the day’s work: a keeper pressing to restock still keeps it (drive step 12)', async () => {
+    const wants = await observes.urgency(ctx());
+    expect(wants.outranks(new Urgency('pressing', 'reaches for the order book'), 'social', 'work')).toBe(true);
   });
 
   it('runs once per shift-day: the lamp standing is the memory', async () => {

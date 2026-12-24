@@ -671,6 +671,21 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
     expect(await gigs()).toHaveLength(0);
   });
 
+  it('⭐⭐ she is `pressing` only while there is a line she can ORDER — posted, unfundable or clean, the rail is idle (culture-language drive step 6)', async () => {
+    barBiz.setParLine({ category: 'gin', level: 1.5, unit: 'L', supplier: DISTRIBUTION, exemplar: GIN_BOTTLE });
+    ginOnCounter();
+    // Short, and nothing in the till: nothing she can order.
+    expect((await restocks.urgency(brainCtx())).band).toBe('idle');
+    // Funded: the line is hers to order.
+    await BankingApi.mint(barAccount, BankingApi.money(200), "harness");
+    expect((await restocks.urgency(brainCtx())).band).toBe('pressing');
+    // Ordered: it waits on the road, not on her.
+    installDispatcher();
+    await restocks.act(brainCtx());
+    expect(await gigs()).toHaveLength(1);
+    expect((await restocks.urgency(brainCtx())).band).toBe('idle');
+  });
+
   it('⭐⭐ a FUNGIBLE count line is ordered by its tag, never its row (sugar W6 — the lime)', async () => {
     // A stack has no identity a kind-bound gig can count, so the board
     // refuses "supply 6 <row>" — the sugar house's lime was never ordered.
