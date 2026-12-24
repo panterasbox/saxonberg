@@ -558,12 +558,17 @@ const ArticleBox = styled.div`
   && > [data-heading]:first-child {
     margin-top: 0;
   }
-  && > blockquote {
+  && blockquote {
     margin-left: 0;
     margin-right: 0;
     padding: 2px 0 2px 12px;
     border-left: 3px solid ${tokens.color.borderEmphasis};
     color: ${tokens.color.fgDim};
+  }
+  && blockquote > * + * {
+    margin-top: 0.6em;
+  }
+  && blockquote > p {
     white-space: pre-wrap;
   }
   && > pre {
@@ -651,6 +656,17 @@ function articleBlocks(nodes: readonly MmlNode[]): Array<{ block: MmlNode } | { 
   }
   flush();
   return out;
+}
+
+/** An article's nodes rendered as its blocks — paragraphs and block tags. */
+function renderArticleBlocks(nodes: readonly MmlNode[], ctx: RenderCtx): React.ReactNode[] {
+  return articleBlocks(nodes).map((b, i) =>
+    'block' in b ? (
+      <React.Fragment key={i}>{renderNode(b.block, i, ctx)}</React.Fragment>
+    ) : (
+      <ArticleP key={i}>{renderNodes(b.para, ctx)}</ArticleP>
+    ),
+  );
 }
 
 /* ── Long-form article treatments (the wiki build) ───────────────── */
@@ -825,8 +841,21 @@ function renderNode(
     case 'code':
       return <CodeSpan key={key}>{children}</CodeSpan>;
     case 'pre':
+      if (ctx.article) {
+        // A fenced block's own line breaks after ``` and before the closing
+        // fence are not part of the code (W12 — the block opened on a blank line).
+        const inner = node.children.map((c, i, all) =>
+          c.kind !== 'text'
+            ? c
+            : { kind: 'text' as const, text: c.text.replace(i === 0 ? /^\n/ : /$^/, '').replace(i === all.length - 1 ? /\n$/ : /$^/, '') },
+        );
+        return <PreBlock key={key}>{renderNodes(inner, ctx)}</PreBlock>;
+      }
       return <PreBlock key={key}>{children}</PreBlock>;
     case 'blockquote':
+      // In an article a quote holds blocks of its own (a `--quote` reply
+      // quotes a whole post): its paragraphs, lists and tables, spaced.
+      if (ctx.article) return <Blockquote key={key} data-article-quote="">{renderArticleBlocks(node.children, ctx)}</Blockquote>;
       return <Blockquote key={key}>{children}</Blockquote>;
     case 'strike':
       return <StrikeSpan key={key}>{children}</StrikeSpan>;
@@ -1134,18 +1163,6 @@ export function MmlRenderer({
     ...(inDoc ? { inDoc } : {}),
     ...(article ? { article } : {}),
   };
-  if (article) {
-    return (
-      <ArticleBox data-article="">
-        {articleBlocks(tree).map((b, i) =>
-          'block' in b ? (
-            <React.Fragment key={i}>{renderNode(b.block, i, ctx)}</React.Fragment>
-          ) : (
-            <ArticleP key={i}>{renderNodes(b.para, ctx)}</ArticleP>
-          ),
-        )}
-      </ArticleBox>
-    );
-  }
+  if (article) return <ArticleBox data-article="">{renderArticleBlocks(tree, ctx)}</ArticleBox>;
   return <>{renderNodes(tree, ctx)}</>;
 }

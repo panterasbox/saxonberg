@@ -28,33 +28,43 @@ import { isLawSubject } from "../govern/floorWords";
 type Send = (command: string) => void;
 type Preview = (command: string | null) => void;
 
+/** Browse reads at the page's reading column (W12), so a name and its Follow sit close. */
 const Page = styled.section`
   display: flex;
   flex-direction: column;
+  max-width: 50rem;
+  margin: 0 auto;
+  padding: ${tokens.space.lg} ${tokens.space.xl} ${tokens.space.xxl};
 `;
 
 const Head = styled.div`
   display: flex;
   align-items: center;
-  gap: ${tokens.space.sm};
-  padding: ${tokens.space.sm} ${tokens.space.md};
-  border-bottom: 1px solid ${tokens.color.borderMuted};
+  gap: ${tokens.space.md};
+  padding: 0 0 ${tokens.space.md};
 `;
 
 const Title = styled.span`
+  font-size: 20px;
   font-weight: 600;
-  color: ${tokens.color.fgEmphasis};
+  color: ${tokens.color.fg};
 `;
 
 const SearchBox = styled.input`
   flex: 1;
   min-width: 0;
+  min-height: 36px;
   font: inherit;
-  padding: 0.15rem ${tokens.space.sm};
-  border: 1px solid ${tokens.color.border};
+  font-size: 15px;
+  padding: 0 ${tokens.space.md};
+  border: 1px solid ${tokens.color.borderEmphasis};
   border-radius: ${tokens.radius.sm};
   background: ${tokens.color.surface};
   color: ${tokens.color.fg};
+  &:focus {
+    outline: none;
+    border-color: ${tokens.color.accent};
+  }
 `;
 
 const Group = styled.div`
@@ -63,15 +73,20 @@ const Group = styled.div`
   letter-spacing: 0.19em;
   text-transform: uppercase;
   color: ${tokens.color.sectionLabel};
-  padding: ${tokens.space.md} ${tokens.space.md} ${tokens.space.xs};
+  padding: ${tokens.space.xl} 0 ${tokens.space.sm};
 `;
 
 const Row = styled.div`
   display: flex;
   align-items: center;
-  gap: ${tokens.space.sm};
+  gap: ${tokens.space.md};
+  min-height: 48px;
   padding: ${tokens.space.xs} ${tokens.space.md};
-  border-bottom: 1px solid ${tokens.color.borderMuted};
+  background: ${tokens.color.surface};
+  border: 1px solid ${tokens.color.border};
+  & + & {
+    margin-top: -1px;
+  }
 `;
 
 const Name = styled.button`
@@ -80,10 +95,13 @@ const Name = styled.button`
   border: none;
   padding: 0;
   font: inherit;
+  font-size: 15px;
+  font-weight: 600;
   text-align: left;
-  color: ${tokens.color.fgEmphasis};
+  color: ${tokens.color.fg};
   cursor: pointer;
   &:hover {
+    color: ${tokens.color.fgEmphasis};
     text-decoration: underline;
   }
 `;
@@ -100,14 +118,20 @@ const Path = styled.span`
 const FollowButton = styled.button`
   font: inherit;
   font-size: ${tokens.font.small};
-  padding: 0.05rem ${tokens.space.sm};
-  border: 1px solid ${tokens.color.border};
-  border-radius: ${tokens.radius.sm};
+  font-weight: 600;
+  min-height: 30px;
+  min-width: 5.5rem;
+  padding: 0 ${tokens.space.md};
+  border: 1px solid ${tokens.color.borderEmphasis};
+  border-radius: 999px;
   background: ${tokens.color.actionBg};
   color: ${tokens.color.fg};
   cursor: pointer;
   &:hover {
     background: ${tokens.color.actionBgHover};
+  }
+  &:focus-visible {
+    outline: 2px solid ${tokens.color.accent};
   }
 `;
 

@@ -236,6 +236,8 @@ export function Stream({ lines, mayPin, onReply, onSend, onPreview }: StreamProp
   const reactable = useStore((s) => s.reactableTopics);
   const selfStuff = useStore((s) => s.selfAvatarId);
   const selfIdentity = useStore((s) => s.selfIdentityPath);
+  // Your own lines read "You"; your disc is still yours — your name's letter and color.
+  const selfName = useStore((s) => [s.auth.player?.name, s.auth.player?.surname].filter(Boolean).join(" "));
   const end = React.useRef<HTMLDivElement | null>(null);
   const parsed = React.useMemo(() => lines.map(chatLineOf), [lines]);
   React.useEffect(() => {
@@ -246,10 +248,13 @@ export function Stream({ lines, mayPin, onReply, onSend, onPreview }: StreamProp
 
   const line = (l: ChatLine, idx: number): React.ReactElement => {
     const prev = idx > 0 ? parsed[idx - 1] : undefined;
+    // A line that names no speaker (one taken back) carries no disc or name.
+    const nameless = speakerWords(l) === "?";
     const start =
-      prev === undefined ||
-      speakerKey(prev) !== speakerKey(l) ||
-      l.frame.timestamp - prev.frame.timestamp > GROUP_GAP_MS;
+      !nameless &&
+      (prev === undefined ||
+        speakerKey(prev) !== speakerKey(l) ||
+        l.frame.timestamp - prev.frame.timestamp > GROUP_GAP_MS);
     const f = l.frame;
     const n = f.frameId;
     const own = isOwn(f);
@@ -289,7 +294,7 @@ export function Stream({ lines, mayPin, onReply, onSend, onPreview }: StreamProp
       >
         <Gutter>
           {start ? (
-            <PersonDisc name={speakerWords(l)} size={36} />
+            <PersonDisc name={own && selfName !== "" ? selfName : speakerWords(l)} size={36} />
           ) : (
             <GutterTime data-gutter-time="">{timeOf(f.timestamp)}</GutterTime>
           )}

@@ -825,7 +825,8 @@ const DockTerminal = styled.div`
 `;
 
 const DockCards = styled.aside`
-  flex: 1 1 0;
+  /* A card keeps its unit: the terminal gives way first (to 18rem). */
+  flex: 1 0 ${tokens.width.unit.min}rem;
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
