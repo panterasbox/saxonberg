@@ -740,6 +740,50 @@ commits; tests that build those paths from pieces are read through the row, not 
   lines, and the `job ads` addition, are the wave's rendering of G6.
 - **D58 — the opening rail's ice is three bags (W5).** Two of Market Street's ice bags hold 10.9 L = 9.995 kg, a
   hair under the 10 kg par, and the keeper's first beat ordered the 5 g. The rail stages three (15 kg).
+- **D59 — follow by name (W5b; owner, 2026-12-24).** `calendar follow` / `unfollow` take a calendar's NAME as well
+  as its path — *the Compact* (`calendarName`), a program's title, an organization's masthead — so the usage line's
+  *calendar follow the Compact* works as written. One rule: a name only picks a path, by the platform's naming rule
+  (`GrammarApi.nameAmong` — article dropped, case ignored, every word answered; a tie is asked through
+  `CommandController.named`), among the calendars the reader already sees named (the defaults and what they follow —
+  a keyed read per follow, never a search); the path is then read by `followable` as a typed one is. A name matching
+  none keeps `calendar-not-followable`. The `path` arg is `greedy`; the two subcommands' descriptions and `follow`'s
+  help say *by its path or its name*.
+- **D60 — Play's countable goods are plural (W5b; owner).** *Limes, two bags*, never *Lime, two bags*: a good is
+  countable when its par line counts it (`unit: count`) and the category names the things counted — the exemplar
+  holds them (a bag of limes) or is one (a coupe); its category's last word takes `GrammarApi.pluralWord`. Volume and
+  weight lines are mass (*Ale*, *Gin*, *Soda water*), and so is a count of a measure of a mass good (an exemplar named
+  *X of Y* holding nothing: *bar of soap*, *sheet of toilet paper*). ⚠ Found, not fixed: the toilet paper line's
+  piece reads *sheet* and holds 1 (its exemplar is a 200-sheet stack, `quantity:` not `props:`), so an order for it
+  would say *Toilet paper, six hundred sheets* — the piece rule's, not the plural's.
+- **D61 — accepted as shipped (W5b; owner).** The bar room is kept and `look` says so (D52); the pay clause on the
+  guild ad, both hiring notices, `job ads` and `clock on` (D57).
+- **D62 — `lint:laws` was stale from W1, not pre-existing (W5b).** The gate's check 5 fails a binding whose clause
+  test changed since `gen:laws` last ran it; W1 (664e68e369) edited `votes-act.law.test.ts` (the floor on wall time),
+  the only commit on this branch to touch it, and the binding digests were unchanged. `pnpm gen:laws` re-ran the five
+  clause tests (10/10) and rewrote the two test digests.
+- **D63 — no door mints an unmarked account (W6).** `findOrCreateUserFromProvider(provider, profile, ip, over13)`
+  returns `null` and writes nothing for a new identity with no answer; with one, `User.markOver13()` runs before the
+  first save; an existing account signs in either way and is marked when the answer comes with it. The start routes
+  keep `?over13=1&popup=1` on the session (`AuthRoutes.beginSignIn`), the verify reads it (`PassportConfig.over13Of`),
+  and one `AuthRoutes.callback(provider)` (passport's custom callback) answers `?auth=age` for `Backend.AGE_UNASKED`,
+  `?auth=failure` otherwise, success through `finishSignIn(res, provider, popup)` — the popup's `&popup=1` rides every
+  answer. `findOrCreateUserFromGoogle` (a test-only delegate) is deleted. The guest door mints no account and is
+  unchanged (its answer is the browser's, W7). `test-login` answers 13+; `{ over13: false }` mints then unmarks.
+- **D64 — closing an account (W6, D15).** `PlayerApi.closeAccounts(userIds, memo)` (gate: `NetworkBoundary` or
+  `TestHarnessLogic`) holds the purge's phases; the purge keeps its selection, the connected skip, the scaffold's
+  own title rule (a scaffold title back to its claim, before the close) and the scaffold sweep. Titles otherwise pass
+  UP THE TREE by the escheat's own rule, now one private `passTitles` both share (the purge used to skip a title
+  outside the scaffold). Compact seats go through a new `CompactApi.vacateSeatsOf(playerIds)` (gate: `PlayerLogic`) —
+  `vacateOfficeForTest` is `@TestOnly`, so it could not serve a production close. A connected session is closed with
+  no notice (`Application.closeInteractive`). Gates moved, not widened in kind: `GroupApi`'s roll writers swap
+  `TestHarnessLogic` for `PlayerLogic`, its readers add `PlayerLogic` and drop `TestHarnessLogic`; `BankingApi.retire`
+  adds `PlayerLogic`. ⭐ **Privacy (B6, P33):** the under-13 close retires balances with the memo *account closed*
+  (the fact, never why); the only log line is *closed N account(s)*; no row records the answer.
+- **D65 — the older account (W6, D14).** `/auth/status`'s `ageAsked` (never for a guest); `POST /auth/age`
+  (`requireAuthApi`; a guest is 400) marks, or closes and ends the session (`{ closed: true }`). `Login.enter` refuses
+  an unmarked account BEFORE the token branch too (a token is no way around the question): the notice and the close,
+  worded by the new row `account-age-unasked`. **Product gap:** that row's words — *"Answer the age question on the
+  front page before you come in."* — are not on the requirements' surface; the owner's to set.
 
 ## ⭐⭐ Host placement
 
@@ -931,11 +975,33 @@ orders, nothing restaged; `lint:boot-entries` still 67.
   invariant 15 (D52); W0's *"a fresh boot opens the account"* did not hold (D54); every produce bag and jar on
   Market Street shipped EMPTY (D55).
 
-**W6 — the age mark, closing an account, the popup's server half** (D13–D16). `User`, `users.yaml`,
+**W5b — owner rulings: follow by name, plural order words, laws** ✅ (D59–D62).
+  ✅ *Done.* **Master merge 3443373b96** (7d7e0513a4, sanitation !918): *impact* — its removals (`Vacating`/`showOut`,
+  `Exit.amenity`, `Location.amenities/norms/amenityAnswer/onEntered/onExited`, `lib/place/Norm.ts`,
+  `MixinApi.isSupplied`) are named nowhere on this branch (`PersistentHall`, `Bar.ts` and W5's rows grepped clean);
+  `business.yaml` and `bar.yaml` merged clean beside the cleaner seat, Stew, the lost-and-found box and the pocket's
+  biome; ⚠ the restroom's two new par lines (toilet paper 600, soap 4) would have made the keeper's first beat post two
+  more orders, so the opening rail now stages three rolls and four bars and stays short of exactly the three opening
+  orders; `lint:row-repeats`' thing ceiling met at 845 (master's 846 − this branch's 1). `ActorSubject` touches no
+  call here. Then D59 (follow/unfollow by name), D60 (plural countable goods), D61 (accepted as shipped), D62
+  (`gen:laws`).
+
+**W6 — the age mark, closing an account, the popup's server half** ✅ (D13–D16, D63–D65). `User`, `users.yaml`,
 `Application.findOrCreateUserFromProvider`, `AuthRoutes` (flags, `?auth=age`, `POST /auth/age`, `ageAsked`),
 `TestAuthRoutes`/`TestHooks` (`over13`), `PlayerApi`/`PlayerLogic.closeAccounts`, `TestHarnessLogic` (calls it),
 `Login.enter`. *Acceptance:* no path mints an unmarked account (a test per door); closing leaves no `users`,
 `account_links` or per-player row and touches no ledger line.
+
+  ✅ *Done.* As D63–D65. A test per door: each provider (no answer → `null`, nothing written; with one, every save of
+  the new account carries the mark), the older account (signs in unmarked, marked when the answer comes), the
+  callback (`?auth=age` / `failure` / `success`, `&popup=1` riding each), `test-login` (`over13: false` stages the
+  older account; the bench refuses the key), and the guest door (mints no account — unchanged). The boot (`reset:db`,
+  test auth): a marked login's `ageAsked` true; `{ over13: false }` false, its socket given the notice and closed,
+  `POST /auth/age {}` → `{ ageAsked: true }`, then `play` + `look` in the lounge; `{ under: true }` → `{ closed: true }`,
+  signed out, no link, user or snapshot left, the log saying only *closed 1 account(s)*, the boot audit in balance.
+  Surprise: `vacateOfficeForTest` is `@TestOnly`, so the purge's office phase could not move as written (D64).
+  Checks: server `tsc` green; `test:near` 706/709 files (the reds: `check-soak-drives`, W8's unwritten drive, and
+  `User.test`'s field list, fixed for `over13`); the named gates green at their ceilings.
 
 **W7 — the page** (the design; D12, D16, D17). Rebuild `StartScreen` to `Home.dc.html` and the panel to
 `SignIn.dc.html` — the inline styles are the spec (container-query grid at 960 px, the sticky panel, the phone
