@@ -2456,3 +2456,29 @@ once after the whole wave (D163 for the set).
   stairs, BODY, *The restroom is downstairs.*, the stall, the flush, the wash), the café's drop-in door, the store's
   *There's no restroom here. The nearest is the public convenience on the market square.* and its backticked way.
   Nothing listens on 2019 or 5179 after (the two listeners stopped by PID).
+
+**F1 — the finalize record run (2026-12-23, `reset:db` before each world, `WIRE_BOOT=1 WIRE_PORT=2019`; the tree after
+the finalize audit batch `4a5cbf3500`, the master merge `fb5af45b44` and the telling fix `009fb91871`):** the record is
+48 steps (step 32 retired). One full run, every step green; nothing found, nothing fixed between runs.
+
+- *First attempt (19:48–20:03):* no step ran — the world did not answer `/healthz` inside the 900 s boot budget (the box
+  at load 26–36: two sibling builds' suite and typecheck). Not a sanitation defect; the DB was reset and the run
+  repeated with `WIRE_BOOT_TIMEOUT=2400000`.
+- **The record run (20:04–20:47, 2595 s wall; boot ≈ 570 s, tests 1852 s): 48/48 ✓.** 1 ✓ (4s) · 2 ✓ (17s) ·
+  3 ✓ (3s) · 4 ✓ (8s) · 5 ✓ (1s) · 6 ✓ (5s) · 7 ✓ (1s) · 8 ✓ (14s) · 9 ✓ (6s) · 10 ✓ (4s) · 11 ✓ (6s) · 12 ✓ (13s) ·
+  13 ✓ (78s) · 14 ✓ (33s) · 15 ✓ (16s) · 16 ✓ (5s) · 17 ✓ (10s) · 18 ✓ (19s) · 19 ✓ (6s) · 20 ✓ (13s) · 21 ✓ (19s) ·
+  22 ✓ (12s) · 23 ✓ (34s) · 24 ✓ (10s) · 25 ✓ (4s) · 26 ✓ (0s) · 27 ✓ (13s) · 28 ✓ (9s) · 29 ✓ (30s) · 30 ✓ (13s) ·
+  31 ✓ (58s) · 33 ✓ (9s) · 34 ✓ (2s) · 35 ✓ (143s) · 36 ✓ (29s) · 37 ✓ (7s) · 38 ✓ (10s) · 39 ✓ (125s) · 40 ✓ (90s) ·
+  41 ✓ (148s) · 42 ✓ (37s) · 43 ✓ (12s) · 44 ✓ (130s) · 45 ✓ (39s) · 46 ✓ (143s) · 47 ✓ (9s) · 48 ✓ (13s) ·
+  49 ✓ (435s).
+- *Over a minute, and why:* 13 (Stew's round), 35 (Dave's beats), 39/40 (the requirements' ten- and eight-hour spans),
+  41 and 44 (clock jumps), 46 (incubation then the drink), 49 (the restart, a second boot on a busy box). All clock
+  jumps or a restart, as in W10a; the box's load stretched 41 and 49 most.
+- *The telling fix* (`NarrativeLogic.ts` `told()`, D164's follow-up): a telling is rendered once per reader and its
+  first letter raised after substitution (*A tall woman left the restroom …*); unit-tested red first
+  (`NarrativeLogic.test.ts`, *a telling is a sentence*) and `roster.test.ts`'s expectations raised; the drive's telling
+  regexes are case-insensitive, so 19, 20, 22, 46 and 48 read the new lines unchanged.
+- **The walk** (`e2e/tests/sanitation-walk.spec.ts`, 20:51–21:00, `reset:db`, a server on 2019 with
+  `AUTH_MODE=test SAXONBERG_TEST_WORLD=1`, vite on 5179; boot ≈ 400 s): 3/3 ✓ in 31 s (no retries) — the lounge
+  restroom (20 s), the café's drop-in door (17 s), the store's answer (15 s). Nothing listens on 2019 or 5179 after
+  (server and vite stopped by PID).
