@@ -657,6 +657,16 @@ shape) · `packages/server/scripts/check-lib-statics.ts`, `check-mixin-clusters.
 `check-whole-table.ts` · `.githooks/pre-commit` · `docs/audits/2026-12-24-scan-census.md` (HOT, WARM, § Step 3) ·
 `docs/audits/2026-12-24-bug-triage.md` · `docs/lint-family.md` § *census, then ratchet*.
 
+## Time to merge (updated 2026-12-24, build start)
+
+| remaining step | depends on | est. | basis |
+|---|---|---|---|
+| W0–W5 (Stage A) | — | ~9 h | ~90 min/wave, sanitation's wave times |
+| W6a–W11 (Stage B) | sibling merges (forums, front-page) | ~10 h | same; W6a/W7 larger |
+| W12 drive + walk | code-complete | ~1.5 h | sanitation W10a after the fix-fix-fix rule |
+| lint:family at code-complete | — | 10 min | the gate table |
+→ ≈ 20 h of agent time to an open MR · risks: sibling merges re-applied by hand into Player.ts (+1 h); the funnel's cost (W1) if it regresses.
+
 ## Drive record
 
 *(appended at build time)*
