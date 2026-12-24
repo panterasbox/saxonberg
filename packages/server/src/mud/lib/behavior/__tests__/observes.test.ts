@@ -4,7 +4,7 @@
  * said; after the shift it is taken down with the end line. The memory is
  * the prop itself, so the observance runs once per shift-day.
  *
- * A staged NPC (not Tolla — her wiring is W8's): a room, a back bar that
+ * A staged NPC (Tolla's own wiring is her row's — W8): a room, a back bar that
  * things sit on, a hand whose shift the test sets. The culture row is the
  * store's (stubbed read); the clock is pinned; the clone hands back a thing
  * stamped with the prop's path.
@@ -157,6 +157,18 @@ describe('observes', () => {
     expect(lampsOnTheBar()).toHaveLength(0);
     expect(await beat()).toBe(false);
     expect(clones).toBe(1);
+  });
+
+  it('⭐⭐ at the shift’s end, before the roster moves her off: the lamp comes down where it stands (G7, W8)', async () => {
+    await beat();
+    lines = [];
+    // The roster tick runs `endsShift` after the record turns and before the move.
+    await observes.endsShift(ctx());
+    expect(lines).toEqual(['puts out the lamp and takes it down.']);
+    expect(lampsOnTheBar()).toHaveLength(0);
+    // Nothing standing: the shift's end says nothing.
+    await observes.endsShift(ctx());
+    expect(lines).toHaveLength(1);
   });
 
   it('the day over, still on shift: the lamp comes down too', async () => {

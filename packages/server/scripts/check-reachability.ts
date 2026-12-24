@@ -541,6 +541,7 @@ const FAUCETS: Record<string, string> = {
   brandsTemplate: "the brands a char leaves",
   ashTemplate: "the ash a char leaves",
   materializesOnto: "an archetype's vehicle — materialized on provisioning",
+  prop: "an `observes` brain's prop — cloned onto its fixture on the holiday (culture-language D6: Tolla's First Cut lamp)",
 };
 
 /**

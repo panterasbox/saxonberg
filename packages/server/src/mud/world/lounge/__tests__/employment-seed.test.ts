@@ -92,19 +92,25 @@ describe("Dave's Bar — Business seed integrity", () => {
     expect(doc.data.operatingLocations).toContain(BAR);
   });
 
-  it('rosters the four staff and Dave (Sloane keeps the midnight-wrap window; Mara is also head bartender; Dave holds the unpaid owner seat)', () => {
+  it('rosters the five bartenders and Dave (Tolla and Bev hold the clipboard; Dave holds the unpaid owner seat)', () => {
     const doc = loadSeed();
     const assignees = [...new Set(doc.data.rosterSlots.map((s) => s.assignee))].sort();
     expect(assignees).toEqual([
-      '/world/lounge/agent/augie',
+      '/world/lounge/agent/ambrose',
+      '/world/lounge/agent/bev',
       '/world/lounge/agent/dave',
-      '/world/lounge/agent/mara',
-      '/world/lounge/agent/remy',
-      '/world/lounge/agent/sloane',
+      '/world/lounge/agent/jory',
+      '/world/lounge/agent/tolla',
+      '/world/lounge/agent/wren',
     ]);
+    // ⭐ Six bartender seats against five holders: the sixth is the open one
+    // the help-wanted sign reads (culture-language D8).
+    const bartender = doc.data.positions.find((p) => p.key === 'bartender') as { headcount?: number } | undefined;
+    expect(bartender?.headcount).toBe(6);
     // ⭐ The head-bartender seat — the one that BUYS for the house
-    // (`purchases`) and does the inventory — is Mara's on her tending
-    // window, unpaid, and Dave covers it (owner, 2026-11-28).
+    // (`purchases`) and does the inventory — is the open shift's: Tolla's on
+    // the weekdays, Bev's on her weekend opens, unpaid; Dave covers it only
+    // when a rostered holder is absent (owner, 2026-11-28; D8).
     const head = doc.data.positions.find((p) => p.key === 'head-bartender') as
       | { purchases?: boolean; wageRate: number; coveredBy?: string; duties?: { brain: string }[] }
       | undefined;
@@ -114,7 +120,7 @@ describe("Dave's Bar — Business seed integrity", () => {
     expect(head?.duties?.map((d) => d.brain)).toEqual(['/lib/behavior/restocks']);
     expect(
       doc.data.rosterSlots.filter((s) => s.positionKey === 'head-bartender').map((s) => s.assignee),
-    ).toEqual(['/world/lounge/agent/mara']);
+    ).toEqual(['/world/lounge/agent/tolla', '/world/lounge/agent/bev']);
     expect(doc.data.positions.some((p) => p.key === 'keeper')).toBe(false);
     // ⭐ The owner seat: in the office is on shift, and keeping order is its work.
     const owner = doc.data.positions.find((p) => p.key === 'owner') as
@@ -127,15 +133,6 @@ describe("Dave's Bar — Business seed integrity", () => {
       | undefined;
     expect(dave?.station).toBe('/world/lounge/place/office');
     expect(dave?.schedule).toHaveLength(4);
-    const sloane = doc.data.rosterSlots.find((s) =>
-      s.assignee.endsWith('sloane'),
-    );
-    // ⭐ THREE windows now: the weekday midnight wrap (22–24 + 0–6) plus the
-    // weekend graveyard (0–6 on days 5,6) the agent-coordination build
-    // added. Weekend 00:00–10:00 was on nobody's roster, so for ten hours of
-    // every Saturday and Sunday the only person who could serve anybody was
-    // Dave, covering his own bar unpaid.
-    expect(sloane!.schedule).toHaveLength(3);
     expect(doc.data.operatingLocations).toContain('/world/lounge/place/bar');
   });
 });
@@ -164,19 +161,70 @@ describe("Dave's Bar — Business seed drives the engine", () => {
   }
 
   it('materializes an Employment per assignee and selects the on-shift maker', () => {
-    const mara = behindBar('/world/lounge/agent/mara');
-    const remy = behindBar('/world/lounge/agent/remy');
+    const tolla = behindBar('/world/lounge/agent/tolla');
+    const ambrose = behindBar('/world/lounge/agent/ambrose');
 
-    atClock(2, 10); // Wednesday 10:00 — Mara's window, not Remy's
+    atClock(2, 10); // Wednesday 10:00 — Tolla's window, not Ambrose's
     EmploymentApi.tickRoster();
 
-    expect(mara.getEmployment(BUSINESS)?.status).toBe('on-shift');
-    expect(remy.getEmployment(BUSINESS)?.status).toBe(
+    expect(tolla.getEmployment(BUSINESS)?.status).toBe('on-shift');
+    expect(ambrose.getEmployment(BUSINESS)?.status).toBe(
       'off-shift',
     );
     // The order-fulfilment selection: only the on-shift bartender serves.
-    expect(mara.isFulfilling()).toBe(true);
-    expect(remy.isFulfilling()).toBe(false);
+    expect(tolla.isFulfilling()).toBe(true);
+    expect(ambrose.isFulfilling()).toBe(false);
+  });
+
+  it('⭐ the Friday double: Bev’s clipboard seat, off on a Friday, does not take her off her swing', () => {
+    const bev = behindBar('/world/lounge/agent/bev');
+    const ambrose = behindBar('/world/lounge/agent/ambrose');
+    atClock(4, 15); // Friday 15:00
+    EmploymentApi.tickRoster();
+    EmploymentApi.tickRoster();
+    // ⚠ One record per person per house: before W8 the round of the seat
+    // whose slot was off ended the shift the other round had just begun.
+    expect(bev.getEmployment(BUSINESS)?.status).toBe('on-shift');
+    expect(bev.getEmployment(BUSINESS)?.positionKey).toBe('bartender');
+    expect(ambrose.getEmployment(BUSINESS)?.status).toBe('on-shift');
+  });
+
+  /**
+   * ⭐⭐ Dave's inventory duty is lent only while a head-bartender slot is on
+   * the clock and its holder is not on shift (culture-language D8:
+   * `coveredBy` reads `hasAbsentHolder`). On the head bartender's days off
+   * the inventory waits.
+   */
+  it('⭐⭐ a head-bartender holder is absent only inside her own slot', () => {
+    atClock(2, 10); // Wednesday 10:00, Tolla's slot — and Tolla is nowhere
+    expect(biz.hasAbsentHolder('head-bartender')).toBe(true);
+    const tolla = behindBar('/world/lounge/agent/tolla');
+    EmploymentApi.tickRoster();
+    expect(tolla.getEmployment(BUSINESS)?.status).toBe('on-shift');
+    expect(biz.hasAbsentHolder('head-bartender')).toBe(false);
+    atClock(2, 20); // the evening: nobody's slot, nobody absent
+    expect(biz.hasAbsentHolder('head-bartender')).toBe(false);
+    atClock(5, 15); // Saturday 15:00 — Bev's open is over: the inventory waits
+    expect(biz.hasAbsentHolder('head-bartender')).toBe(false);
+    atClock(5, 8); // Saturday 08:00 — Bev's open, and Bev is nowhere
+    expect(biz.hasAbsentHolder('head-bartender')).toBe(true);
+  });
+
+  it('⭐⭐ Tolla absent on a weekday open: Dave covers the rail, and his own seat comes back when she is in', async () => {
+    const dave = behindBar(DAVE);
+    atClock(0, 7); // Monday 07:00 — Tolla's open, Tolla nowhere, Dave off
+    EmploymentApi.tickRoster();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(dave.getEmployment(BUSINESS)?.positionKey).toBe('bartender');
+    expect(dave.isFulfilling()).toBe(true);
+
+    const tolla = behindBar('/world/lounge/agent/tolla');
+    atClock(0, 11); // Monday 11:00 — Tolla in, Dave's own hours
+    EmploymentApi.tickRoster();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(tolla.getEmployment(BUSINESS)?.status).toBe('on-shift');
+    expect(dave.getEmployment(BUSINESS)?.positionKey).toBe('owner');
+    expect(dave.isFulfilling()).toBe(false);
   });
 
   it('lets the proprietor cover — a valid fulfiller, unpaid — then stand down', () => {

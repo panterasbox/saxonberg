@@ -105,7 +105,7 @@ describe("Dave's Bar — the rail is bought, never populated (libations D14)", (
   });
 
   it("the head-bartender seat runs the restocks brain, and its config names only fixtures in the bar", () => {
-    // ⭐ The inventory is the SEAT's work now (agent-taxonomy W5): Mara does
+    // ⭐ The inventory is the SEAT's work now (agent-taxonomy W5): Tolla does
     // it because she holds the seat, and Dave when he covers it.
     const positions = loadLounge("idea/business.yaml").data?.positions as
       | { key: string; duties?: { brain: string; config?: Record<string, unknown> }[] }[]

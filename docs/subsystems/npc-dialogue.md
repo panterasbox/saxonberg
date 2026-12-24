@@ -60,7 +60,7 @@ implementing the same `open` shape, no contract change.
 - **The verb** (`cmd/social/talk.yaml` + `platform/idea/cmd/social/Talk
   Controller.ts` + seed): `verbs:[talk, converse]`, one positional
   `target` (`type: object`, `scope:['$focus','reachable']`,
-  `prepositions:[to]` so both `talk to mara` and `talk mara` parse),
+  `prepositions:[to]` so both `talk to tolla` and `talk tolla` parse),
   `requiresAnimate`. Emits **no player line** on open (the NPC leads).
 
 ## The tree format (`lib/npc/tree.ts`)
@@ -94,6 +94,20 @@ interface DialogueGuard { fact: GuardFact; op: GuardOp; value: string|number|boo
   runners), `shift:<agent path>` (whether that person is standing up and on
   shift now — the bartenders fetch Dave only when he is in). Operators:
   `eq/ne/gt/gte/lt/lte`.
+- ⭐ **The one guard evaluator: `GuardFacts`** (`tree.ts`, culture-language
+  W8) — `new GuardFacts(npc, player, scratch?).passes(guards)` reads a
+  guard's fact of `npc` about `player` and fails closed on an unknown fact.
+  The conversation asks it with its own scratch; the **`greets`** brain asks
+  it of an arriver with none, so a greeting line may carry the same
+  `guard:` a tree choice does — `{ line, in?, guard? }`, `in` naming a
+  language row (Tolla greets a regular, regard ≥ 20, with *"Dakk brund."*
+  in the hold tongue; a stranger with a trade-tongue line).
+- **Regard sets the depth, not a key** (Tolla Ninthall, W8): one choice
+  line, several guarded copies — *"What happened to your hand?"* answers
+  at four depths (stranger < 20 · regular ≥ 20 · trusted ≥ 50 · inner
+  circle ≥ 80), and a choice's `say` effects carry the lines a deeper
+  answer needs before the node's beat. Asking her for a free one is the
+  tree's one regard effect (−2); nothing in a tree raises it.
 - **Intrinsic effect verbs** (conversation primitives, hardcoded — they touch
   the conversation's own machinery): `set-state`, `regard` (delta NPC→player,
   persists), `say`, `emote`, `goto`, `end`, **`dispatch`** (the "NPCs do their
@@ -294,8 +308,8 @@ recognition via auto-introduce**, not a name bypass:
   re-introduce to someone who already knows you).
 - **NPC (intrinsic):** the **`introduces` brain** (arrival witness) — on
   a newcomer arriving, if they don't already know the host, the host
-  introduces itself. Wired into the warm bartenders; a secretive NPC
-  (Sloane) simply omits it. NPCs have no settings store, so their intent
+  introduces itself. Wired into every bartender; a secretive NPC simply
+  omits it. NPCs have no settings store, so their intent
   rides behavior data — this is the only intrinsic seam.
 - **Player (opt-in):** the **`social.autoIntroduce`** setting (AcquaintanceMixin,
   default off; PCs compose `EnvironmentMixin`) + **`Mobile.autoIntroduce
@@ -304,7 +318,7 @@ recognition via auto-introduce**, not a name bypass:
   doesn't know them, and opted-in occupants introduce to a newcomer. It
   reads the setting, so NPCs (default off) are untouched.
 - The **pinned dialogue prompt** names the speaker recognition-aware:
-  `Mara: What'll it be.`
+  `Tolla: What'll it be.`
 
 See [belief.md](./belief.md) (recognition / `learnIdentity`) and
 [emotes.md](./emotes.md) (SoulMixin).
@@ -357,7 +371,7 @@ follow-on relocation, not done here.
 Built on `feature/npc-dialogue-build` (commits `830c43b2..baafab84`): Wave
 0 NPC relocation, Wave 1 tree format, Wave 2 conversation engine + talk
 verb + the `InstanceContributor` affordance seam, Wave 3 CMS save-gate +
-seed cast (Mara). Post-build UX iteration added the pinned prompt
+seed cast (the bar's first head bartender). Post-build UX iteration added the pinned prompt
 (named, left-truncated pill), numbered choices with hover-preview, the
 speech-brain `requiresFree` fix (quiet while engaged), and auto-introduce.
 

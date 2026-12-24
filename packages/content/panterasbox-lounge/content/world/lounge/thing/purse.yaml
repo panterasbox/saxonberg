@@ -1,0 +1,13 @@
+# Tolla's purse (daves-bar-slate § 8: "a purse of coin"). ⚠ It ships empty:
+# coin is never authored (the conservation chokepoint) — what is in it is
+# her wages, paid in coin.
+class: /platform/thing/equipment/Pack
+data:
+  shortDescription: drawstring purse
+  keywords: [purse, drawstring, "coin purse", leather]
+  longDescription: >-
+    A plain leather purse gathered at the neck by a thong and worn soft at
+    the corners.
+  _materialPath: /stuff/idea/material/organic/leather
+  mass: 0.05
+  dimensions: { width: 0.1, depth: 0.03, height: 0.12 }

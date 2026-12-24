@@ -10,8 +10,10 @@
  * lines, in order: a `free` step is a described act, the same to everyone
  * (*reads a count aloud in the hold tongue.* — G6); a `say` step is speech,
  * in the language it names when it names one (`BrainContext.say`'s third
- * argument). On a later beat, its host off shift or the day over, it says
- * `endLine` and takes the prop down.
+ * argument). When its host's shift ends (`endsShift`, before the roster
+ * moves it off) it says `endLine` and takes the prop down — G7's *puts out
+ * the lamp and takes it down.*; a beat that finds the prop standing with its
+ * host off shift or the day over does the same.
  *
  * ⭐⭐ **The memory is the prop itself.** Nothing records that the day was
  * kept: the lamp standing on the back bar IS the record. A restart mid-shift
@@ -69,13 +71,17 @@ export const brain = class {
     return (await observance(ctx)) ? new Urgency('wanted') : new Urgency('idle');
   }
 
+  /** The shift is over: the prop comes down while its host still stands there. */
+  static endsShift(ctx: BrainContext): void {
+    const standing = setOut(ctx)?.standing;
+    if (standing) takeDown(ctx, standing);
+  }
+
   static async act(ctx: BrainContext): Promise<void> {
     const now = await observance(ctx);
     if (!now) return;
     if (now.kind === 'clear') {
-      const endLine = typeof ctx.config.endLine === 'string' ? ctx.config.endLine : '';
-      if (endLine) ctx.emoteFree(endLine);
-      StuffApi.destruct(now.prop);
+      takeDown(ctx, now.prop);
       return;
     }
     const prop = await StuffApi.clone(String(ctx.config.prop));
@@ -106,17 +112,10 @@ async function observance(ctx: BrainContext): Promise<Observance> {
   const { host, config } = ctx;
   const culturePath = typeof config.culture === 'string' ? config.culture : null;
   const name = typeof config.holiday === 'string' ? config.holiday : null;
-  const propPath = typeof config.prop === 'string' ? config.prop : null;
-  const onPath = typeof config.on === 'string' ? config.on : null;
-  if (!culturePath || !name || !propPath || !onPath) return null;
-  if (!MixinApi.isContainable(host)) return null;
-  const room = host.getContainer();
-  if (!room || !MixinApi.isContainer(room)) return null;
-  const fixture = room
-    .getContents()
-    .find((t): t is Stuff & Containable & Placing => t.getTemplatePath() === onPath && MixinApi.isPlacing(t));
-  if (!fixture) return null;
-  const standing = fixture.getPlaced().find((t) => t.getTemplatePath() === propPath) ?? null;
+  if (!culturePath || !name) return null;
+  const here = setOut(ctx);
+  if (!here) return null;
+  const { fixture, standing } = here;
 
   // An authored citation: a culture that is not there, or that keeps no such
   // day, is a broken row and throws (P3).
@@ -129,4 +128,32 @@ async function observance(ctx: BrainContext): Promise<Observance> {
   if (today && onShift && !standing) return { kind: 'keep', fixture };
   if (standing && (!today || !onShift)) return { kind: 'clear', prop: standing };
   return null;
+}
+
+/**
+ * The fixture the config names, in the room its host stands in, and the
+ * prop standing on it (or null) — or null when the host is not by it.
+ */
+function setOut(
+  ctx: BrainContext,
+): { fixture: Stuff & Containable & Placing; standing: (Stuff & Containable) | null } | null {
+  const { host, config } = ctx;
+  const propPath = typeof config.prop === 'string' ? config.prop : null;
+  const onPath = typeof config.on === 'string' ? config.on : null;
+  if (!propPath || !onPath || !MixinApi.isContainable(host)) return null;
+  const room = host.getContainer();
+  if (!room || !MixinApi.isContainer(room)) return null;
+  const fixture = room
+    .getContents()
+    .find((t): t is Stuff & Containable & Placing => t.getTemplatePath() === onPath && MixinApi.isPlacing(t));
+  if (!fixture) return null;
+  const standing = fixture.getPlaced().find((t) => t.getTemplatePath() === propPath) ?? null;
+  return { fixture, standing };
+}
+
+/** Say the end line and take the prop down. */
+function takeDown(ctx: BrainContext, prop: Stuff): void {
+  const endLine = typeof ctx.config.endLine === 'string' ? ctx.config.endLine : '';
+  if (endLine) ctx.emoteFree(endLine);
+  StuffApi.destruct(prop);
 }

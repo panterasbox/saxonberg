@@ -67,7 +67,10 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // 68 (agent-rows W4, a test-only rise): the drive's kind-only person says
   // where it is off shift (`presence: { offShift: here }`, a sixth row);
   // without it a seatless person is out of the story.
-  agent: 68,
+  // 65 (culture-language W8: −3): the bar's four retired rows took their
+  // pasted lines with them; the four new short-profile bartenders extend
+  // the lounge's `bartender` kind for their one work outfit.
+  agent: 65,
   // 847 (row-folders W8: −77): six kinds, each in its family's `kind/`
   // folder — the farm plants, the forestry standards and the physic herbs
   // (`plant`, `standard`, `herb`: the living tissue, `lifecycleState:

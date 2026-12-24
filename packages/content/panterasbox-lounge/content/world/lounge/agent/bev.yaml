@@ -1,0 +1,66 @@
+# Bev Castellane — the weekend opener, and the Friday double swing
+# (daves-bar-slate § The bartenders, detailed; culture-language W8). The
+# weekend pro with a weekday life elsewhere; she holds the clipboard on her
+# weekend opens. City-raised, like every player: Terminus. A minimal
+# profile (culture-language ruling 20).
+class: /platform/agent/Cast
+extends: /world/lounge/agent/kind/bartender
+data:
+  name: Bev Castellane
+  keywords: [bev, castellane, human, bartender]
+  pronouns: she
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  shortDescription: brisk, warm human bartender
+  longDescription: |
+    A human woman of forty-one, twenty years behind one bar or another,
+    with reading glasses pushed up into graying hair and a pen behind one
+    ear. She knows every weekend regular by name and what they drink, and
+    she works the rail like she owns the morning.
+  # Where she was raised (culture-language D3): the city, like every player.
+  upbringing:
+    culture: /culture/terminus/cultures/terminus
+    locality: /address/terminus
+  # Their own traits, over the species seed (culture-language ruling 20).
+  dispositions:
+    - { disposition: diligence, valence: 70 }
+    - { disposition: sociability, valence: 70 }
+  archetype: barkeep
+  prologue:
+    - "Twenty years behind bars; the weekends are hers."
+  competence:
+    - { discipline: bartending, asserting: competent }
+    - { discipline: mixology, asserting: competent }
+  behaviors:
+    # ⭐ Off shift, a regular here of a weekday evening.
+    - brain: /lib/behavior/frequents
+      trigger: candidate
+      config:
+        place: /world/lounge/place/bar
+        sit: stool
+        visits:
+          - { days: [1, 4], hours: [19, 22] }
+    # Intrinsic auto-introduce: name themselves to newcomers so patrons
+    # learn who they are (the NPC half of the auto-introduce feature).
+    - brain: /lib/behavior/introduces
+      trigger: arrival
+    # The short tree — `talk to bev`: an opening, an order, a goodbye
+    # (culture-language G10). Idle, chatter and greeting lines wait for a
+    # full profile (G9).
+    - brain: /lib/behavior/tree-dialogue
+      trigger: engage
+      config:
+        entry:
+          - node: open
+        nodes:
+          open:
+            beat: "Morning, love. What'll it be?"
+            choices:
+              - { line: "A drink, please.", to: order }
+              - { line: "That's all.", to: done }
+          order:
+            beat: "Coming up."
+            choices:
+              - { line: "That's all.", to: done }
+          done:
+            beat: "See you next weekend."
+            terminal: true

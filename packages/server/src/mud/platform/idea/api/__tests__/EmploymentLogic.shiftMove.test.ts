@@ -44,7 +44,7 @@ import type { Stuff } from '../../../../lib/stuff/Stuff';
 import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 
 const BUSINESS = '/test/idea/house';
-const MARA = '/test/agent/rostered';
+const TOLLA = '/test/agent/rostered';
 const DAVE = '/test/agent/proprietor';
 const BAR = '/test/place/floor';
 const CELLAR = '/test/place/back';
@@ -97,7 +97,7 @@ function seed(
   b.rosterSlots = [
     {
       positionKey: 'bartender',
-      assignee: MARA,
+      assignee: TOLLA,
       schedule: [{ days: [0, 1, 2, 3, 4], hours: [6, 14] }],
       ...(opts.station ? { station: opts.station } : {}),
     },
@@ -137,48 +137,48 @@ describe('the shift move', () => {
 
   it('⭐ off→on puts the assignee at the house’s first operating location', async () => {
     const { rooms } = seed({ out: true });
-    const mara = makeStuffAtPath(() => new Worker(), MARA);
-    ContainmentApi.move(mara as never, rooms.get(OFFSTAGE) as never);
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
+    ContainmentApi.move(tolla as never, rooms.get(OFFSTAGE) as never);
 
     atClock(2, 10); // Wednesday 10:00 — on shift
     EmploymentApi.tickRoster();
     await settle();
 
-    expect(mara.getContainer()?.stuffId).toBe(rooms.get(BAR)!.stuffId);
+    expect(tolla.getContainer()?.stuffId).toBe(rooms.get(BAR)!.stuffId);
   });
 
   it('⭐ a seat with a `station` overrides it — a shift is SOMEWHERE, and the seat says where', async () => {
     const { rooms } = seed({ out: true, station: CELLAR });
-    const mara = makeStuffAtPath(() => new Worker(), MARA);
-    ContainmentApi.move(mara as never, rooms.get(OFFSTAGE) as never);
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
+    ContainmentApi.move(tolla as never, rooms.get(OFFSTAGE) as never);
 
     atClock(2, 10);
     EmploymentApi.tickRoster();
     await settle();
 
-    expect(mara.getContainer()?.stuffId).toBe(rooms.get(CELLAR)!.stuffId);
+    expect(tolla.getContainer()?.stuffId).toBe(rooms.get(CELLAR)!.stuffId);
   });
 
   it('⭐ on→off takes them OUT OF THE NARRATIVE — null, never a room (persistence-model D15)', async () => {
     const { rooms } = seed({ out: true });
-    const mara = makeStuffAtPath(() => new Worker(), MARA);
-    ContainmentApi.move(mara as never, rooms.get(BAR) as never);
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
+    ContainmentApi.move(tolla as never, rooms.get(BAR) as never);
 
     atClock(2, 10); // on
     EmploymentApi.tickRoster();
     await settle();
-    expect(mara.getContainer()?.stuffId).toBe(rooms.get(BAR)!.stuffId);
+    expect(tolla.getContainer()?.stuffId).toBe(rooms.get(BAR)!.stuffId);
 
     atClock(2, 20); // off
     EmploymentApi.tickRoster();
     await settle();
-    expect(mara.getContainer()).toBeNull();
+    expect(tolla.getContainer()).toBeNull();
   });
 
   it('⚠ a house that says no `offShift` moves nobody off — as every house without the old brain did', async () => {
     const { rooms } = seed({});
-    const mara = makeStuffAtPath(() => new Worker(), MARA);
-    ContainmentApi.move(mara as never, rooms.get(BAR) as never);
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
+    ContainmentApi.move(tolla as never, rooms.get(BAR) as never);
 
     atClock(2, 10);
     EmploymentApi.tickRoster();
@@ -188,7 +188,7 @@ describe('the shift move', () => {
     await settle();
 
     // Still standing where the world put her. No invented room, no throw.
-    expect(mara.getContainer()?.stuffId).toBe(rooms.get(BAR)!.stuffId);
+    expect(tolla.getContainer()?.stuffId).toBe(rooms.get(BAR)!.stuffId);
   });
 });
 
@@ -198,28 +198,28 @@ describe('⭐⭐ a visit enters the narrative the way a shift does (persistence-
 
   it('off shift, a hand whose own hours call it to the bar is brought in by the tick — and out when they end', async () => {
     const { rooms } = seed({ out: true });
-    const mara = makeStuffAtPath(() => new Worker(), MARA);
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
     // A behaved hand: its brains declare where its hours call it.
     let calledTo: string | null = null;
-    vi.spyOn(MixinApi, 'isBehaved').mockImplementation(((x: unknown) => x === mara) as never);
-    (mara as unknown as { calledToAt(n: number): string | null }).calledToAt = () => calledTo;
+    vi.spyOn(MixinApi, 'isBehaved').mockImplementation(((x: unknown) => x === tolla) as never);
+    (tolla as unknown as { calledToAt(n: number): string | null }).calledToAt = () => calledTo;
 
     atClock(2, 20); // off shift, out of the narrative
     EmploymentApi.tickRoster();
     await settle();
-    expect(mara.getContainer()).toBeNull();
+    expect(tolla.getContainer()).toBeNull();
 
     calledTo = BAR; // a visit window opens on the hour
     atClock(2, 21);
     EmploymentApi.tickRoster();
     await settle();
-    expect(mara.getContainer()?.stuffId).toBe(rooms.get(BAR)!.stuffId);
+    expect(tolla.getContainer()?.stuffId).toBe(rooms.get(BAR)!.stuffId);
 
     calledTo = null; // and closes
     atClock(2, 22);
     EmploymentApi.tickRoster();
     await settle();
-    expect(mara.getContainer()).toBeNull();
+    expect(tolla.getContainer()).toBeNull();
   });
 });
 
@@ -230,7 +230,7 @@ describe('⭐⭐ a ROUND is roster slots — one shift, a station per hour (repa
   function round(world: World, stops: { hours: [number, number]; station?: string }[]): void {
     world.business.rosterSlots = stops.map((s) => ({
       positionKey: 'bartender',
-      assignee: MARA,
+      assignee: TOLLA,
       schedule: [{ days: [0, 1, 2, 3, 4], hours: s.hours }],
       ...(s.station ? { station: s.station } : {}),
     }));
@@ -245,9 +245,9 @@ describe('⭐⭐ a ROUND is roster slots — one shift, a station per hour (repa
     ]);
     const begin = vi.spyOn(world.business, 'beginShift');
     const end = vi.spyOn(world.business, 'endShift');
-    const mara = makeStuffAtPath(() => new Worker(), MARA);
-    ContainmentApi.move(mara as never, world.rooms.get(OFFSTAGE) as never);
-    const at = (): string | undefined => mara.getContainer()?.stuffId;
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
+    ContainmentApi.move(tolla as never, world.rooms.get(OFFSTAGE) as never);
+    const at = (): string | undefined => tolla.getContainer()?.stuffId;
 
     atClock(2, 7);
     EmploymentApi.tickRoster();
@@ -267,7 +267,7 @@ describe('⭐⭐ a ROUND is roster slots — one shift, a station per hour (repa
     atClock(2, 13);
     EmploymentApi.tickRoster();
     await settle();
-    expect(mara.getContainer()).toBeNull();
+    expect(tolla.getContainer()).toBeNull();
     // ⭐ One shift: a later slot's "off" never ended an earlier slot's "on".
     expect(begin).toHaveBeenCalledTimes(1);
     expect(end).toHaveBeenCalledTimes(1);
@@ -277,8 +277,8 @@ describe('⭐⭐ a ROUND is roster slots — one shift, a station per hour (repa
     const world = seed({ out: true });
     const YARD = '/test/place/yard';
     round(world, [{ hours: [6, 8] }, { hours: [8, 12], station: YARD }]);
-    const mara = makeStuffAtPath(() => new Worker(), MARA);
-    ContainmentApi.move(mara as never, world.rooms.get(OFFSTAGE) as never);
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
+    ContainmentApi.move(tolla as never, world.rooms.get(OFFSTAGE) as never);
 
     atClock(2, 7);
     EmploymentApi.tickRoster();
@@ -287,12 +287,12 @@ describe('⭐⭐ a ROUND is roster slots — one shift, a station per hour (repa
     EmploymentApi.tickRoster();
     await settle();
     // The yard is not standing: she stays where she was, still on shift.
-    expect(mara.getContainer()?.stuffId).toBe(world.rooms.get(BAR)!.stuffId);
+    expect(tolla.getContainer()?.stuffId).toBe(world.rooms.get(BAR)!.stuffId);
     // Somebody arrives at the yard; it stands; the next pass takes her there.
     const yard = makeStuffAtPath(() => new Room(), YARD) as unknown as Stuff;
     EmploymentApi.tickRoster();
     await settle();
-    expect(mara.getContainer()?.stuffId).toBe(yard.stuffId);
+    expect(tolla.getContainer()?.stuffId).toBe(yard.stuffId);
   });
 
   it('⭐ a hand who is not resident is fetched to a stop somebody stands in — and to no other (potash drive)', async () => {
@@ -303,12 +303,12 @@ describe('⭐⭐ a ROUND is roster slots — one shift, a station per hour (repa
     const real = StuffApi.singleton.bind(StuffApi);
     let fetched = 0;
     vi.spyOn(StuffApi, 'singleton').mockImplementation((async (path: string) => {
-      if (path !== MARA) return real(path);
+      if (path !== TOLLA) return real(path);
       // The singleton door hands out the resident one; only a miss mints.
-      const resident = StuffApi.findByTemplatePath(MARA);
+      const resident = StuffApi.findByTemplatePath(TOLLA);
       if (resident) return resident;
       fetched += 1;
-      return makeStuffAtPath(() => new Worker(), MARA) as unknown as Stuff;
+      return makeStuffAtPath(() => new Worker(), TOLLA) as unknown as Stuff;
     }) as never);
     // 07:00 — her stop is the yard, and nobody has stood it up: no load.
     atClock(2, 7);
@@ -320,8 +320,8 @@ describe('⭐⭐ a ROUND is roster slots — one shift, a station per hour (repa
     EmploymentApi.tickRoster();
     await settle();
     expect(fetched).toBe(1);
-    const mara = StuffApi.findByTemplatePath(MARA) as unknown as { getContainer(): Stuff | null };
-    expect(mara.getContainer()?.stuffId).toBe(world.rooms.get(CELLAR)!.stuffId);
+    const tolla = StuffApi.findByTemplatePath(TOLLA) as unknown as { getContainer(): Stuff | null };
+    expect(tolla.getContainer()?.stuffId).toBe(world.rooms.get(CELLAR)!.stuffId);
   });
 
   it('⚠ a stop still standing up is waited for — its cast brings her, and no second of her is fetched beside it (#313)', async () => {
@@ -334,22 +334,22 @@ describe('⭐⭐ a ROUND is roster slots — one shift, a station per hour (repa
         // The cellar is registered but still establishing: its `cast:`
         // line stands her up before the singleton door hands it out.
         await Promise.resolve();
-        if (!StuffApi.findByTemplatePath(MARA)) makeStuffAtPath(() => new Worker(), MARA);
+        if (!StuffApi.findByTemplatePath(TOLLA)) makeStuffAtPath(() => new Worker(), TOLLA);
         return world.rooms.get(CELLAR);
       }
-      if (path !== MARA) return real(path);
+      if (path !== TOLLA) return real(path);
       // The singleton door hands out the resident one; only a miss mints.
-      const resident = StuffApi.findByTemplatePath(MARA);
+      const resident = StuffApi.findByTemplatePath(TOLLA);
       if (resident) return resident;
       fetched += 1;
-      return makeStuffAtPath(() => new Worker(), MARA) as unknown as Stuff;
+      return makeStuffAtPath(() => new Worker(), TOLLA) as unknown as Stuff;
     }) as never);
     atClock(2, 9);
     EmploymentApi.tickRoster();
     await settle();
     expect(fetched).toBe(0);
-    const mara = StuffApi.findByTemplatePath(MARA) as unknown as { getContainer(): Stuff | null };
-    expect(mara.getContainer()?.stuffId).toBe(world.rooms.get(CELLAR)!.stuffId);
+    const tolla = StuffApi.findByTemplatePath(TOLLA) as unknown as { getContainer(): Stuff | null };
+    expect(tolla.getContainer()?.stuffId).toBe(world.rooms.get(CELLAR)!.stuffId);
   });
 });
 
@@ -359,11 +359,11 @@ describe('cover, on demand', () => {
 
   it('⭐⭐ nobody rostered is tending, so the proprietor covers — and stands where the work is', async () => {
     const { rooms } = seed({ out: true, proprietor: true });
-    makeStuffAtPath(() => new Worker(), MARA);
+    makeStuffAtPath(() => new Worker(), TOLLA);
     const dave = makeStuffAtPath(() => new Worker(), DAVE);
     ContainmentApi.move(dave as never, rooms.get(CELLAR) as never);
 
-    atClock(2, 20); // Wednesday 20:00 — Mara is off
+    atClock(2, 20); // Wednesday 20:00 — Tolla is off
     EmploymentApi.tickRoster();
     await settle();
 
@@ -379,9 +379,9 @@ describe('cover, on demand', () => {
 
   it('a rostered bartender comes on shift and the cover ends', async () => {
     const { rooms } = seed({ out: true, proprietor: true });
-    const mara = makeStuffAtPath(() => new Worker(), MARA);
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
     const dave = makeStuffAtPath(() => new Worker(), DAVE);
-    ContainmentApi.move(mara as never, rooms.get(OFFSTAGE) as never);
+    ContainmentApi.move(tolla as never, rooms.get(OFFSTAGE) as never);
     ContainmentApi.move(dave as never, rooms.get(BAR) as never);
 
     atClock(2, 20);
@@ -389,17 +389,17 @@ describe('cover, on demand', () => {
     await settle();
     expect(dave.getEmployment(BUSINESS)?.status).toBe('on-shift');
 
-    atClock(2, 10); // Mara's window
+    atClock(2, 10); // Tolla's window
     EmploymentApi.tickRoster();
     await settle();
 
-    expect(mara.getEmployment(BUSINESS)?.status).toBe('on-shift');
+    expect(tolla.getEmployment(BUSINESS)?.status).toBe('on-shift');
     expect(dave.getEmployment(BUSINESS)?.status).not.toBe('on-shift');
   });
 
   it('⭐⭐ a proprietor who holds a roster seat is never "stood down" — their shift is not a cover (storage-and-ice drive)', async () => {
     const { business, rooms } = seed({ out: true, proprietor: true });
-    // Dave keeps the book on a seat of his own; Mara tends the bar.
+    // Dave keeps the book on a seat of his own; Tolla tends the bar.
     business.positions = [
       ...business.positions,
       { key: 'keeper', label: 'keeping the book', wageRate: 4, fulfills: ['appraisal'] },
@@ -408,9 +408,9 @@ describe('cover, on demand', () => {
       ...business.rosterSlots,
       { positionKey: 'keeper', assignee: DAVE, schedule: [{ days: [0, 1, 2, 3, 4], hours: [6, 20] }] },
     ];
-    const mara = makeStuffAtPath(() => new Worker(), MARA);
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
     const dave = makeStuffAtPath(() => new Worker(), DAVE);
-    ContainmentApi.move(mara as never, rooms.get(BAR) as never);
+    ContainmentApi.move(tolla as never, rooms.get(BAR) as never);
     ContainmentApi.move(dave as never, rooms.get(BAR) as never);
 
     atClock(2, 10); // both windows open
@@ -419,11 +419,59 @@ describe('cover, on demand', () => {
     EmploymentApi.tickRoster();
     await settle();
 
-    expect(mara.getEmployment(BUSINESS)?.status).toBe('on-shift');
-    // ⚠ Before the fix the second pass saw Mara on shift and Dave "covering",
+    expect(tolla.getEmployment(BUSINESS)?.status).toBe('on-shift');
+    // ⚠ Before the fix the second pass saw Tolla on shift and Dave "covering",
     // and `endCover` deleted Dave's employment outright.
     expect(dave.getEmployment(BUSINESS)?.positionKey).toBe('keeper');
     expect(dave.getEmployment(BUSINESS)?.status).toBe('on-shift');
+  });
+
+  /**
+   * ⭐⭐ The rail cover for a proprietor rostered on a seat that serves
+   * nothing (culture-language D8d): Dave holds the bar's `owner` seat on his
+   * own roster, and the bar still gets him when nobody rostered on a
+   * fulfilling seat is on shift. His own record is kept while he covers and
+   * is his again when the cover ends — he goes back to his station.
+   */
+  it('⭐⭐ a proprietor rostered on a non-fulfilling seat covers the rail, and gets his own seat back', async () => {
+    const { business, rooms } = seed({ out: true, proprietor: true });
+    business.positions = [
+      ...business.positions,
+      { key: 'owner', label: 'in the office', wageRate: 0 },
+    ];
+    business.rosterSlots = [
+      ...business.rosterSlots,
+      { positionKey: 'owner', assignee: DAVE, station: CELLAR, schedule: [{ days: [0, 1, 2, 3, 4], hours: [10, 24] }] },
+    ];
+    const hand = makeStuffAtPath(() => new Worker(), TOLLA);
+    const dave = makeStuffAtPath(() => new Worker(), DAVE);
+    ContainmentApi.move(hand as never, rooms.get(OFFSTAGE) as never);
+    ContainmentApi.move(dave as never, rooms.get(CELLAR) as never);
+
+    atClock(2, 20); // Wednesday 20:00 — the hand is off, Dave is in the office
+    EmploymentApi.tickRoster();
+    await settle();
+    EmploymentApi.tickRoster();
+    await settle();
+
+    // Nobody rostered on the rail is on shift: he covers it, and serves.
+    expect(dave.getEmployment(BUSINESS)?.positionKey).toBe('bartender');
+    expect(dave.getEmployment(BUSINESS)?.status).toBe('on-shift');
+    expect(dave.getContainer()?.stuffId).toBe(rooms.get(BAR)!.stuffId);
+    expect(dave.isFulfilling('bartending')).toBe(true);
+
+    atClock(3, 10); // Thursday 10:00 — the hand's window, and Dave's
+    EmploymentApi.tickRoster();
+    await settle();
+    EmploymentApi.tickRoster();
+    await settle();
+
+    expect(hand.getEmployment(BUSINESS)?.status).toBe('on-shift');
+    // ⚠ Before D8d the early return skipped every rostered proprietor, so
+    // Dave never covered; and a cover that ended DELETED his only record.
+    expect(dave.getEmployment(BUSINESS)?.positionKey).toBe('owner');
+    expect(dave.getEmployment(BUSINESS)?.status).toBe('on-shift');
+    expect(dave.getContainer()?.stuffId).toBe(rooms.get(CELLAR)!.stuffId);
   });
 
   it('⚠ a house with no fulfilling seat is never covered — there is nothing to cover', async () => {
@@ -434,11 +482,11 @@ describe('cover, on demand', () => {
     business.rosterSlots = [
       {
         positionKey: 'keeper',
-        assignee: MARA,
+        assignee: TOLLA,
         schedule: [{ days: [0, 1, 2, 3, 4], hours: [6, 14] }],
       },
     ];
-    makeStuffAtPath(() => new Worker(), MARA);
+    makeStuffAtPath(() => new Worker(), TOLLA);
     const dave = makeStuffAtPath(() => new Worker(), DAVE);
     ContainmentApi.move(dave as never, rooms.get(CELLAR) as never);
 
@@ -491,15 +539,15 @@ describe('⚠⚠ a FIXTURE in operatingLocations is not a place to stand', () =>
     // what made a bare `isContainer` test insufficient.
     const counter = makeStuffAtPath(() => new Fixture(), COUNTER);
 
-    const mara = makeStuffAtPath(() => new Worker(), MARA);
-    ContainmentApi.move(mara as never, rooms.get(OFFSTAGE) as never);
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
+    ContainmentApi.move(tolla as never, rooms.get(OFFSTAGE) as never);
 
     atClock(2, 10); // Wednesday 10:00 — on shift
     EmploymentApi.tickRoster();
     await settle();
 
     expect(
-      mara.getContainer()?.stuffId,
+      tolla.getContainer()?.stuffId,
       'the worker stands in the ROOM, never inside the counter',
     ).toBe(rooms.get(BAR)!.stuffId);
     // ⭐ The assertion that would have caught the shipped bug: one
@@ -516,38 +564,38 @@ describe('⚠⚠ a FIXTURE in operatingLocations is not a place to stand', () =>
       static _mixinName = 'StatusWorker';
     }
     const { rooms } = seed({ out: true, onShiftStatus: 'behind the bar' });
-    const mara = makeStuffAtPath(() => new StatusWorker(), MARA);
-    ContainmentApi.move(mara as never, rooms.get(OFFSTAGE) as never);
+    const tolla = makeStuffAtPath(() => new StatusWorker(), TOLLA);
+    ContainmentApi.move(tolla as never, rooms.get(OFFSTAGE) as never);
 
     atClock(2, 10); // on shift
     EmploymentApi.tickRoster();
     await settle();
-    expect(mara.getStatus()).toBe('behind the bar');
+    expect(tolla.getStatus()).toBe('behind the bar');
 
     atClock(2, 15); // off shift
     EmploymentApi.tickRoster();
     await settle();
-    expect(mara.getStatus()).toBe('');
+    expect(tolla.getStatus()).toBe('');
   });
 
   it('⭐ a hand already off shift, standing in the bar after a restart, leaves the narrative — every tick, unless its hours call it (D15)', async () => {
     const { rooms } = seed({ out: true });
-    const mara = makeStuffAtPath(() => new Worker(), MARA);
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
     // Where the room's `cast:` spawned her at boot — in the bar, off shift.
-    ContainmentApi.move(mara as never, rooms.get(BAR) as never);
+    ContainmentApi.move(tolla as never, rooms.get(BAR) as never);
 
     atClock(2, 18); // Wednesday 18:00 — off shift; nothing transitions
     EmploymentApi.tickRoster();
     await settle();
-    expect(mara.getContainer()).toBeNull();
+    expect(tolla.getContainer()).toBeNull();
 
     // Put back in by hand with nothing calling her: the next tick takes her
     // out again — off shift and called nowhere is out of the narrative.
-    ContainmentApi.move(mara as never, rooms.get(BAR) as never);
+    ContainmentApi.move(tolla as never, rooms.get(BAR) as never);
     atClock(2, 19);
     EmploymentApi.tickRoster();
     await settle();
-    expect(mara.getContainer()).toBeNull();
+    expect(tolla.getContainer()).toBeNull();
   });
 });
 

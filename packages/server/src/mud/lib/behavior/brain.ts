@@ -251,6 +251,16 @@ export interface BrainStatics {
   /** The entry point the framework invokes when a wired trigger fires. */
   act(ctx: BrainContext): void | Promise<void>;
   /**
+   * ⭐ **The host's last act of a shift** (culture-language W8) — the
+   * roster tick runs it as the shift ends, BEFORE it moves the host off, so
+   * what the shift set out is taken down where it stands: Tolla puts out
+   * the First Cut lamp before she leaves the bar. Brains with nothing to
+   * finish leave it unset.
+   *
+   * @hook
+   */
+  endsShift?(ctx: BrainContext): void | Promise<void>;
+  /**
    * The **responder-open seam** — implemented only by dialogue brains
    * (`tree-dialogue`, and the later `intent-dialogue`). The `talk`
    * controller resolves the host's dialogue spec by path and calls this

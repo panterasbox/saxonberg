@@ -1956,7 +1956,7 @@ async function placeOffShift(_business: BusinessStuff, actor: Stuff): Promise<st
   if (here === null) return '';
   // ⭐ The house's pieces back on the peg first (cast-in-winter D14).
   if (MixinApi.isEmployed(actor)) await actor.leavingShift();
-  // ⭐ Out of the narrative: the errand's departure line (*Mara leaves.*),
+  // ⭐ Out of the narrative: the errand's departure line (*Tolla leaves.*),
   // then null — there is no arrival to say.
   LocomotionApi.announceDeparture(new Move({ mover: actor, from: here, to: null, errand: true }));
   ContainmentApi.move(actor as Stuff & Containable, null);
@@ -1989,13 +1989,16 @@ async function reconcileCover(
   if (!proprietorKey) return;
   const proprietor = StuffApi.findByTemplatePath(proprietorKey);
   if (!proprietor || !MixinApi.isEmployed(proprietor)) return;
-  // ⭐ A proprietor who holds a seat on this house's OWN roster is the
-  // roster's: their employment is a shift, not a cover, and standing a
-  // "cover" down deletes the house's employment outright (`endCover`). The
-  // storage-and-ice drive found it — the ice company's keeper is also its
-  // proprietor, and every pass that found the house hand on shift erased
-  // her, so nobody was ever keeping the book.
-  if (business.getRoster().getAssignments().some((a) => a.assignee === proprietorKey)) return;
+  // ⭐ A proprietor rostered on a FULFILLING seat of this house is the
+  // roster's: their employment is a shift, not a cover. The storage-and-ice
+  // drive found it — the ice company's keeper is also its proprietor, and
+  // every pass that found the house hand on shift erased her, so nobody was
+  // ever keeping the book. ⭐⭐ Narrowed by culture-language D8d: a
+  // proprietor rostered only on a seat that serves nothing (Dave in the
+  // office) still covers the rail, and `beginCover` keeps his own record
+  // while he does — `endCover` gives it back.
+  const ownSlots = business.getRoster().getAssignments().filter((a) => a.assignee === proprietorKey);
+  if (ownSlots.some((a) => fulfillingSeats.some((p) => p.key === a.positionKey))) return;
 
   let rosteredOnShift = false;
   for (const assignment of business.getRoster().getAssignments()) {
@@ -2011,8 +2014,11 @@ async function reconcileCover(
     }
   }
 
+  // Covering = on shift in a seat that serves (his own seat here serves
+  // nothing, or he holds none).
+  const own = proprietor.getEmployment(businessPath);
   const covering =
-    proprietor.getEmployment(businessPath)?.status === 'on-shift';
+    own?.status === 'on-shift' && fulfillingSeats.some((p) => p.key === own.positionKey);
   if (!rosteredOnShift && !covering) {
     business.beginCover(proprietor as EmployedActor, nowRaw);
     // A cover is a shift: stand where the work is.
@@ -2027,7 +2033,10 @@ async function reconcileCover(
       true,
     );
   } else if (rosteredOnShift && covering) {
-    business.endCover(proprietor as EmployedActor);
+    const restored = business.endCover(proprietor as EmployedActor);
+    // ⭐ His own seat back: to its station on shift, out of the story off it.
+    const slot = restored ? ownSlots.find((a) => a.positionKey === restored.positionKey) : undefined;
+    if (restored && slot) await moveForShift(business, slot, proprietor, restored.status === 'on-shift');
   }
 }
 
@@ -2855,6 +2864,20 @@ export class EmploymentLogic extends ApiLogic {
       if (slots) slots.push(assignment);
       else rounds.set(key, [assignment]);
     }
+    // ⭐ One person, one record per house (culture-language W8): a hand who
+    // holds two seats here — Bev tends the Friday swing and keeps the
+    // weekend's stock — is on shift while ANY of her slots is, so the round
+    // of a seat whose slot is not on leaves her alone. And a record in a seat
+    // she is not rostered for is the proprietor's cover (`reconcileCover`
+    // owns it), never a round's.
+    const onNow = new Set<string>();
+    const rosteredSeats = new Map<string, Set<string>>();
+    for (const a of roster.getAssignments()) {
+      if (roster.evaluate(a, clock) === 'on-shift') onNow.add(a.assignee);
+      const seats = rosteredSeats.get(a.assignee) ?? new Set<string>();
+      seats.add(a.positionKey);
+      rosteredSeats.set(a.assignee, seats);
+    }
     for (const [roundKey, slots] of rounds) {
       const assignment = slots[0]!;
       const actor = StuffApi.findByTemplatePath(assignment.assignee);
@@ -2910,11 +2933,14 @@ export class EmploymentLogic extends ApiLogic {
         );
       }
       if (TERMINAL.includes(emp.status)) continue;
+      if (!rosteredSeats.get(assignment.assignee)?.has(emp.positionKey)) continue;
 
       // The slot the clock is in now — the first in file order (the
       // overlap is refused by `lint:openings`). `Roster.evaluate` per slot
       // stays the ONE on-test (repair P4: a season-aware clock rides it).
       const onSlot = slots.find((a) => roster.evaluate(a, clock) === 'on-shift') ?? null;
+      // Another of her seats has her now: that round moves her.
+      if (!onSlot && onNow.has(assignment.assignee)) continue;
       const slotIndex = onSlot ? slots.indexOf(onSlot) : -1;
       const desired = onSlot ? 'on-shift' : 'off-shift';
       const currentlyOn = emp.status === 'on-shift';
@@ -2975,7 +3001,12 @@ export class EmploymentLogic extends ApiLogic {
         ).catch((err) =>
           console.error('EmploymentLogic: shift-wage settle failed', err),
         );
-        void moveForShift(business, assignment, actor, false);
+        // ⭐ The shift's last act, where it stands, then the move off
+        // (culture-language W8): Tolla takes the First Cut lamp down
+        // before she leaves the bar.
+        void (MixinApi.isEmployed(actor) ? actor.endsShift() : Promise.resolve())
+          .then(() => moveForShift(business, assignment, actor, false))
+          .catch((err: unknown) => CommandApi.reportFailure(err));
       }
     }
     // ⭐ Cover is evaluated here rather than on a brain's own 30 s poll,
@@ -3072,6 +3103,28 @@ export class EmploymentLogic extends ApiLogic {
     actor: Stuff & Employed,
   ): Promise<readonly Position[]> {
     return seatsOfImpl(organization, actor);
+  }
+
+  /**
+   * See {@link Organization.hasAbsentHolder}: a roster slot for the seat is
+   * on at the house's clock (its season included, as the tick reads it) and
+   * its assignee — standing or not — is not on shift there.
+   */
+  @CallSecurity(OrgCallers)
+  public hasAbsentHolder(organization: OrganizationStuff, positionKey: string): boolean {
+    const here = organization.getOrganizationPath();
+    const now = WorldClockApi.getNow();
+    const date = DefaultCalendar.singleton().decompose(now);
+    const clock = MixinApi.isBusiness(organization)
+      ? { ...date, season: this.seasonOf(organization, now.rawValue()) }
+      : date;
+    const roster = organization.getRoster();
+    for (const a of roster.getAssignments()) {
+      if (a.positionKey !== positionKey || roster.evaluate(a, clock) !== 'on-shift') continue;
+      const holder = StuffApi.findByTemplatePath(a.assignee);
+      if (!holder || !MixinApi.isEmployed(holder) || !holder.isOnShiftFor(here)) return true;
+    }
+    return false;
   }
 
   /** See {@link EmploymentApi.holdersOf}. */

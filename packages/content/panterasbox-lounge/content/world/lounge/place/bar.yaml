@@ -41,7 +41,7 @@ data:
   # Examine-on-demand (the barfly look-closely layer). The room `look`
   # names these; the stories are latent until pulled (`look at the
   # photos`, `look at the signs`). The corpo legibility surface ties the
-  # branded bottles + Remy's gossip to the wall; the photo wall + the
+  # branded bottles + the bartenders' gossip to the wall; the photo wall + the
   # mug + the bills carry the bar's attributed, un-fakeable history.
   details:
     signs:
@@ -58,7 +58,7 @@ data:
     photos:
       keywords: [photo, photos, photograph, photographs, wall, picture, pictures, frame, frames]
       description: |
-        Decades of regulars, going yellow in their frames. A younger Dave mid-impression, caught with one arm flung wide and the whole room laughing. A broad orc — Augie, unmistakably — behind the bar with a clipboard under one arm and a grin like he owns the place, though he never did. Empty stools photographed on purpose, the way you photograph people who aren't coming back.
+        Decades of regulars, going yellow in their frames. A younger Dave mid-impression, caught with one arm flung wide and the whole room laughing. A square-built dwarf — Tolla, unmistakably, and not a day younger — behind the bar with a clipboard under one arm, not smiling for anybody. Empty stools photographed on purpose, the way you photograph people who aren't coming back.
     mug:
       # ⚠ NOT `shelf` — the back-bar owns it, and that is the shelf anyone
       # in here actually reaches for. This one is scenery.
@@ -80,7 +80,7 @@ data:
     stools:
       # ⚠ NOT `rail`. The back-bar claims it (`back-bar.yaml` keywords),
       # and the whole build calls that shelf the rail — `house stock`
-      # reports it, Mara's beat shelves onto it, the room text says "the
+      # reports it, the head bartender's beat shelves onto it, the room text says "the
       # rail is stocked by BUYING". With `rail` on both, the room card's
       # own "the back-bar" button sent `look rail` and showed you the
       # STOOLS: what you can name, see and touch had diverged.
@@ -109,7 +109,7 @@ data:
   # portable wall fixtures (AdornableMixin.applyAdornments): each carries
   # a corpo mark and emits light, so rival Veshko (amber) and Aevex
   # (cool blue) literally glow against each other over the back-bar —
-  # the fault line the `signs` detail + Remy's gossip describe.
+  # the fault line the `signs` detail describes.
   adornments:
     - { template: /world/lounge/thing/neon-veshko, slot: sign:veshko }
     - { template: /world/lounge/thing/neon-aevex, slot: sign:aevex }
@@ -128,7 +128,7 @@ data:
     # (`/trade/hospitality/place/bar`). This row says only what makes
     # this bar THIS bar.
     #
-    # The WORKS BOARD: Mara posts what the rail is short of without
+    # The WORKS BOARD: the head bartender posts what the rail is short of without
     # leaving her own bar — the keeper stopped travelling, she did not
     # start walking, and *"Saxonberg and the Lounge joining the map"* is
     # a stated non-goal so she could not have walked anywhere.
@@ -190,10 +190,13 @@ data:
     - { template: /trade/hospitality/thing/serving-vessel/mug, as: mug-2, on: /trade/hospitality/thing/back-bar }
     - { template: /trade/hospitality/thing/serving-vessel/mug, as: mug-3, on: /trade/hospitality/thing/back-bar }
   cast:
-    - /world/lounge/agent/mara
-    - /world/lounge/agent/remy
-    - /world/lounge/agent/sloane
-    - /world/lounge/agent/augie
+    # ⭐ The five bartenders (culture-language D8) — the roster puts each
+    # behind the bar on their shift and takes them off it.
+    - /world/lounge/agent/tolla
+    - /world/lounge/agent/ambrose
+    - /world/lounge/agent/wren
+    - /world/lounge/agent/bev
+    - /world/lounge/agent/jory
     # Dave is cast here but rarely HERE: the roster's `owner` seat puts him
     # out front for an hour of an evening and parks him out back the rest
     # of the time ("Dave keeps to the back these days").

@@ -1,0 +1,64 @@
+# Wren Harrowtide — the close, Sunday to Thursday nights (daves-bar-slate
+# § The bartenders, detailed; culture-language W8). Raised in a lowland
+# farming country where the field is quiet; she works the nights because
+# that is when the city goes quiet. Her culture is not built yet, so her
+# row names no upbringing. A minimal profile (culture-language ruling 20).
+class: /platform/agent/Cast
+extends: /world/lounge/agent/kind/bartender
+data:
+  name: Wren Harrowtide
+  keywords: [wren, harrowtide, attuned-born, bartender]
+  pronouns: she
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
+  shortDescription: quiet attuned-born bartender
+  longDescription: |
+    An attuned-born woman of thirty-one, young enough for the night
+    shift and old enough to be trusted with its problems. She keeps to the
+    quieter end of the bar and listens more than she talks, and now and
+    then she tilts her head at nothing, as if the room had said something
+    only she could hear.
+  # Their own traits, over the species seed (culture-language ruling 20).
+  dispositions:
+    - { disposition: sociability, valence: -70 }
+    - { disposition: compassion, valence: 70 }
+  archetype: barkeep
+  prologue:
+    - "Works the nights, when the city goes quiet."
+  competence:
+    - { discipline: bartending, asserting: competent }
+    - { discipline: mixology, asserting: competent }
+  behaviors:
+    # ⭐ Off shift, a regular here of an evening before the close.
+    - brain: /lib/behavior/frequents
+      trigger: candidate
+      config:
+        place: /world/lounge/place/bar
+        sit: stool
+        visits:
+          - { days: [2, 6], hours: [19, 22] }
+          - { days: [4], hours: [20, 22] }
+    # Intrinsic auto-introduce: name themselves to newcomers so patrons
+    # learn who they are (the NPC half of the auto-introduce feature).
+    - brain: /lib/behavior/introduces
+      trigger: arrival
+    # The short tree — `talk to wren`: an opening, an order, a goodbye
+    # (culture-language G10). Idle, chatter and greeting lines wait for a
+    # full profile (G9).
+    - brain: /lib/behavior/tree-dialogue
+      trigger: engage
+      config:
+        entry:
+          - node: open
+        nodes:
+          open:
+            beat: "Hey. What can I get you?"
+            choices:
+              - { line: "A drink, please.", to: order }
+              - { line: "That's all.", to: done }
+          order:
+            beat: "There you go."
+            choices:
+              - { line: "That's all.", to: done }
+          done:
+            beat: "Get home safe."
+            terminal: true

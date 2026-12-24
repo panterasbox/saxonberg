@@ -207,6 +207,12 @@ export class NPC extends NPCBase {
     if (this.getPresence().isRole()) this.refreshBody();
   }
 
+  /** ⭐ A shift's last act, before the roster moves the hand off (culture-language W8). */
+  public override async endsShift(): Promise<void> {
+    await super.endsShift();
+    await this.runShiftEnd();
+  }
+
   /**
    * ⭐ **A fresh body for a role** (D17, the Extra rung's body half): its
    * reserves full, its core at its setpoint, the conditions neglect gives
@@ -335,7 +341,9 @@ export class NPC extends NPCBase {
    *    already states (the person does the job their own way) or an
    *    earlier seat already lent. `while: shift` is gated on being on
    *    shift there; `while: held` is not. A covered seat lends only its
-   *    shift duties, gated also on nobody holding it being on shift.
+   *    shift duties, gated also on a rostered holder being absent — a slot
+   *    for the seat is on the clock and its assignee is not on shift
+   *    (`hasAbsentHolder`, culture-language D8): no slot, no cover.
    *    A source lent before and not held now is taken back.
    * 3. **Kit.** A held seat with kit and no record puts it on
    *    (`wearGarments`), titles each piece to the house and records the
@@ -388,7 +396,7 @@ export class NPC extends NPCBase {
           ? (): boolean => {
               if (!onShift()) return false;
               const h = StuffApi.findByTemplatePath(housePath);
-              return !(h && MixinApi.isOrganization(h) && h.isSeatManned(position.key));
+              return !!h && MixinApi.isOrganization(h) && h.hasAbsentHolder(position.key);
             }
           : when === 'held'
             ? undefined

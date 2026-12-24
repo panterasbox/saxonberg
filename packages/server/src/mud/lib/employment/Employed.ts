@@ -346,6 +346,11 @@ export interface Employed {
   offShiftPlacement(): OffShiftPlacement;
   /** ⭐ A shift has just begun for this hand (cast-in-winter D17). */
   beginsShift(): void;
+  /**
+   * ⭐ This hand's shift has just ended and it has not been moved off yet
+   * (culture-language W8) — its last act there.
+   */
+  endsShift(): Promise<void>;
   /** ⭐ The hand is about to leave the story at shift's end (cast-in-winter D14). */
   leavingShift(): Promise<void>;
   /** The first still-active (not quit/fired) employment, or undefined. */
@@ -599,6 +604,15 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * @hook `NPC` overrides it: a role gets a fresh body.
      */
     public beginsShift(): void {}
+
+    /**
+     * This hand's shift has just ended — the roster tick, after the record
+     * turns and before the move off. No-op terminal.
+     *
+     * @hook `NPC` overrides it: each brain's last act of the shift
+     *   (`Behaved.runShiftEnd`).
+     */
+    public async endsShift(): Promise<void> {}
 
     /**
      * The hand is about to leave the story at its shift's end — the house's

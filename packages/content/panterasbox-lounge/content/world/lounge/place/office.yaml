@@ -28,13 +28,13 @@ data:
 
     The bar is back through the door to the south.
   # Examine-on-demand. The clipboards plant the leadership-by-continuity
-  # lineage (Augie's dialogue made physical); the playbill is Dave's
+  # lineage (the head bartender's clipboard made physical); the playbill is Dave's
   # acting past; the desk carries the deficit ledger the bar runs on.
   details:
     clipboards:
       keywords: [clipboard, clipboards, nail, nails]
       description: |
-        A row of clipboards on nails, oldest to newest, each with a name inked on the backing board gone soft with handling: DAVE, then AUGIE, then MARA. The last nail is empty — Mara's is downstairs, in use, because the one that matters is never on the wall. Whoever picks up the next one earns the next nail. Nobody hands it over; you just start counting, and one day it's yours.
+        A row of clipboards on nails, oldest to newest, each with a name inked on the backing board gone soft with handling: DAVE, then TOLLA. The last nail is empty — Tolla's is downstairs, in use, because the one that matters is never on the wall. Whoever picks up the next one earns the next nail. Nobody hands it over; you just start counting, and one day it's yours.
     playbill:
       keywords: [playbill, poster, headshot, photo, frame]
       description: |

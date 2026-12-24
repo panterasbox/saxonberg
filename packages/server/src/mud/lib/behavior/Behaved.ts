@@ -149,6 +149,12 @@ export interface Behaved {
    */
   calledToAt(nowS: number): string | null;
   /**
+   * ⭐ Run each wired brain's last act of a shift (`BrainStatics.endsShift`)
+   * as this host, in declaration order — the shift is ending and the roster
+   * has not moved it yet (culture-language W8).
+   */
+  runShiftEnd(): Promise<void>;
+  /**
    * ⭐ Open a conversation with `player` — the NPC's OWN act (call-security
    * pass D10). Picks this host's `engage` spec whose brain exposes `open`
    * and opens it as this NPC (`runAsSelf`), so the conversation's loop and
@@ -331,6 +337,21 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
         if (at) return at;
       }
       return null;
+    }
+
+    /** See {@link Behaved.runShiftEnd}. */
+    public async runShiftEnd(): Promise<void> {
+      if (!AppApi.isWorldOpen()) return;
+      for (const wiring of this._wiring) {
+        if (!wiring.live) continue;
+        // `endsShift` is a DECLARED optional member of the brain protocol.
+        const brain = this._resolveBrain(wiring.spec.brain);
+        const ends = brain?.endsShift;
+        if (brain === null || ends === undefined) continue;
+        const ctx = this._context(wiring, undefined, 'candidate');
+        // A throw propagates: the roster tick reports it (`reportFailure`).
+        await ExecutionContextApi.runAsSelf(() => ends.call(brain, ctx), { act: true });
+      }
     }
 
     /**

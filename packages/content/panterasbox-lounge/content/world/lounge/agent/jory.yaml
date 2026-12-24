@@ -1,0 +1,62 @@
+# Jory Merrow — the floater: the swing on Sunday and Monday, the close
+# on Friday and Saturday nights (daves-bar-slate § The bartenders, detailed;
+# culture-language W8). Grew up on the boats at Gullwater; his culture is
+# not built yet, so his row names no upbringing. A minimal profile
+# (culture-language ruling 20): name, traits, prologue, a short tree.
+class: /platform/agent/Cast
+extends: /world/lounge/agent/kind/bartender
+data:
+  name: Jory Merrow
+  keywords: [jory, merrow, catfolk, bartender]
+  pronouns: he
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/carnivora/felidae/felis/nyctops
+  shortDescription: lean, quick-eyed catfolk bartender
+  longDescription: |
+    A catfolk of twenty-two, lean and loose-limbed, the youngest behind
+    the bar and still deciding what he will be. His ears turn toward every
+    conversation in the room at once, and his tail keeps time with whatever
+    deal he is half-way through making. He pours fast and talks faster.
+  # Their own traits, over the species seed (culture-language ruling 20).
+  dispositions:
+    - { disposition: constancy, valence: -70 }
+    - { disposition: sociability, valence: 70 }
+  archetype: barkeep
+  prologue:
+    - "Grew up on the boats at Gullwater, where everyone has a deal going."
+  competence:
+    - { discipline: bartending, asserting: competent }
+    - { discipline: mixology, asserting: competent }
+  behaviors:
+    # ⭐ Off shift, a regular here on Friday evenings before his close.
+    - brain: /lib/behavior/frequents
+      trigger: candidate
+      config:
+        place: /world/lounge/place/bar
+        sit: stool
+        visits:
+          - { days: [4], hours: [19, 22] }
+    # Intrinsic auto-introduce: name themselves to newcomers so patrons
+    # learn who they are (the NPC half of the auto-introduce feature).
+    - brain: /lib/behavior/introduces
+      trigger: arrival
+    # The short tree — `talk to jory`: an opening, an order, a goodbye
+    # (culture-language G10). Idle, chatter and greeting lines wait for a
+    # full profile (G9).
+    - brain: /lib/behavior/tree-dialogue
+      trigger: engage
+      config:
+        entry:
+          - node: open
+        nodes:
+          open:
+            beat: "What're we having?"
+            choices:
+              - { line: "A drink, please.", to: order }
+              - { line: "That's all.", to: done }
+          order:
+            beat: "On its way."
+            choices:
+              - { line: "That's all.", to: done }
+          done:
+            beat: "Don't be a stranger."
+            terminal: true

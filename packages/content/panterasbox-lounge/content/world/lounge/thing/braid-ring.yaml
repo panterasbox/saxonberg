@@ -1,0 +1,10 @@
+# Her grandmother's ring (daves-bar-slate § 8) — iron, braided, from the hold.
+class: /platform/thing/Thing
+data:
+  shortDescription: iron braid ring
+  keywords: [ring, "braid ring", iron]
+  longDescription: >-
+    A ring of three strands of dark iron braided together, smoothed by two
+    lifetimes of wearing.
+  _materialPath: /stuff/idea/material/element/iron
+  mass: 0.01

@@ -75,7 +75,7 @@ describe("Dave's Bar cast seeds", () => {
     const names = castFiles()
       .map((f) => load(f).data.name)
       .sort();
-    expect(names).toEqual(['Augie', 'Dave', 'Mara', 'Remy', 'Sloane']);
+    expect(names).toEqual(['Ambrose Ennick', 'Bev Castellane', 'Dave', 'Jory Merrow', 'Tolla Ninthall', 'Wren Harrowtide']);
   });
 
   it('every place-cast row exists in the agent folder', () => {
@@ -131,7 +131,7 @@ describe("Dave's Bar cast seeds", () => {
         expect(DialogueTreeSchema.validate(spec.config), f).toEqual([]);
       }
     }
-    // At least one cast member is conversational (Mara).
+    // Every bartender is conversational (Tolla's tree and four short ones).
     expect(trees).toBeGreaterThan(0);
   });
 
@@ -180,7 +180,7 @@ describe("Dave's Bar cast seeds", () => {
     }
   });
 
-  it('the bar casts the five cast templates (its `cast:` list)', () => {
+  it('the bar casts the six cast templates (its `cast:` list)', () => {
     const bar = YAML.parse(readFileSync(BAR_YAML, 'utf8')) as {
       data: { cast?: string[] };
     };
@@ -188,11 +188,12 @@ describe("Dave's Bar cast seeds", () => {
     // menu) ride `props:`; the troupe is declared under `cast:`.
     const paths = bar.data.cast ?? [];
     for (const npc of [
-      '/world/lounge/agent/augie',
+      '/world/lounge/agent/ambrose',
+      '/world/lounge/agent/bev',
       '/world/lounge/agent/dave',
-      '/world/lounge/agent/mara',
-      '/world/lounge/agent/remy',
-      '/world/lounge/agent/sloane',
+      '/world/lounge/agent/jory',
+      '/world/lounge/agent/tolla',
+      '/world/lounge/agent/wren',
     ]) {
       expect(paths, npc).toContain(npc);
     }

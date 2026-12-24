@@ -1,0 +1,10 @@
+# The bar's key ring (daves-bar-slate § 8) — the head bartender holds the keys.
+class: /platform/thing/Thing
+data:
+  shortDescription: heavy key ring
+  keywords: [keys, "key ring", ring]
+  longDescription: >-
+    An iron ring crowded with keys — the front door, the cellar, the office,
+    the till — worn bright where a thumb has sorted them every morning.
+  _materialPath: /stuff/idea/material/element/iron
+  mass: 0.3
