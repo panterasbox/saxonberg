@@ -935,6 +935,55 @@ kept by the event where the relation changes:
 Residuals, recorded: an offline follower of a PRIVATE subject is not told (person handle); a reader admitted by `title
 readers … allow` joins a channel's record at their next sign-in/join; a stale whole-document save of a root can clobber
 `replies` (the same hazard `up`/`down` already have). Master's remaining sites → #383; gate texts → !921 (merged).
+
+### W11 — the screen pass (2026-12-23, owner after seeing it) — ✅ DONE `0985f125bb` · `4ef08a80a3` · `d7cbf39e4b` · `1ce3944ead` + the fixes below
+> **Every control says what it does.** `Tip` + `controlDoc` (name, a plain line, the command a click sends) on ▲ ▼ and
+> the score, Sort, Follow/Unfollow, Create post, every entry control and react chip, the chat line's hover menu, the
+> composer toolbar and the mode rail (`cockpit mode`'s own help words). The score shows `displayScore ?? score` — a
+> number while the anti-snowball display gate holds it (so the gate no longer hides the number on screen).
+> ⭐ A click on an anchor closes its tooltip and cancels one waiting to open (`useTip`) — the walk found the rail's
+> locked tooltip sitting over the board list it had just opened.
+> **Who's who.** A fourth tooltip source, a person: `person-tip { who }` (`backend/inbound/person.ts`; an identity path
+> or `#<stuffId>` of a line's body) → `NotifyPolicy.composePersonTip` → `ProfileLogic.personTip` (gated
+> `ProfileViewerCallers`, `AccessApi.requireActor(viewer)`). Reads, each its cost: the body — `findAvatarByPlayerId` /
+> `StuffApi.findById`, one map get; the relationship — the asker's OWN `allContacts()` (bounded by their list) and
+> `knownNameOf` (one keyed recall); card facts — the live body's fields as `score` shows a stranger (species, sex,
+> pronouns, age stage, country, a notable status), in memory; account age — `getUser().createdAt` on the live body, in
+> memory, shown only in the first week (`NEW_ARRIVAL_WINDOW_MS`, the card's own window); standing — `RenownApi.renownOf`
+> (the cached aggregate) and `competenceDigestCached()` (the digest cache, never a fold), each by the subject's setting.
+> **Dropped for cost:** card facts and account age for someone not in the world (no live privacy/disguise seam on a
+> stored record; offline people are the person handle's) — they get the asker's memory alone (*Not in the world now.*).
+> A masked disguise is never tied to the identity. Client: asked only on open, kept per person 2 min, one request in
+> flight per person, a null answer not kept. `PersonName` anchors bylines and chat speakers; `<mention>` uses it too.
+> Never for an anonymous author (no `author`, or a line whose speaker is words).
+> **Lists show what you follow.** Post: Browse · Home · the boards you chose (`followedBoards`), each with its unread
+> (`unreadByBoard` — the held feed rows' `newCount`, no read of its own). Chat: Browse · the channels you hear (W9's
+> rule kept: not left — so a newcomer still finds Help) · Direct messages. Statutes (`isLawSubject`, moved to
+> `floorWords`) leave both. **Browse** opens in the stage (`postView.browsing` / `chatView.browsing`; the phone's
+> channel drawer opens it in place): groups /forum · Compact · Laws · (Saxonberg Post) · Your boards · Shared with
+> you, each row's Follow = `forum follow|unfollow` or `chat join|leave`; **Search** filters the `subjects` scope the
+> client already holds (no server read per keystroke). `groupBoards` deleted.
+> **The dock.** Chat and Post: the page at the full width; the terminal a dock under it (176 px default, dragged by its
+> top edge between 120 px and 80 % of the window, kept in the store across modes; `data-dock`); the card column at the
+> right only while a card is open (one render site — `affordanceRouting` 2 → 3). Other modes untouched.
+> Decided: a chat speaker's click sends `score #<stuffId>` (the line names a body, not an identity); the person
+> tooltip's line rows have no labels (the words are the row); *Laws* holds the Compact's statutes only.
+> **⛔ Product gaps (P16) — provisional words, for the screen design session:** every control's tooltip line (e.g.
+> *Raise this post's score. Click again to take your vote back.*); *This is you.* (your own name); *Not in the world
+> now.*; *Nothing to tell about them.* (no answer); *joined today*; Browse's *Search* placeholder and *Nothing by that
+> name.*; Browse's Follow line *Put this board on your list and your Home.* / *Take this board off your list.*; the
+> dock handle's *Resize* tooltip. Open questions: should Chat's list also be chosen-only (today a newcomer hears every
+> readable channel, so /forum boards with chat lit all list — the screenshot shows it); Browse has no entry for the
+> `/forum` feed (the `all` place is unreachable from the lists now); the age stage word *alive* reads oddly on a card.
+> **Verified:** types build; server tsc (7:23) + client tsc; eslint on every touched file (no errors); client vitest
+> 42 files / 460 (tooltip, social incl. `screenPass` 13, post, chat, cards, frame, phone) + layouts/govern/editor/doc;
+> server vitest social · ProfileLogic (+`personTip` 7) · score · inbound (161); gates by name — whole-table, world-scan,
+> object-verbs, thin-forwarder, lib-statics 327/327, silent-catch 960/960, actor-claims 0, duck-typing 424/424,
+> api-gates 1530/1530, stuff-surface 26/26, mixin-order, host-escapes, schema, imports, module-scope, gates,
+> person-keys, envelope, record-reads, world-reads, mixin-clusters 43/43; the client's `noNativeTitle` gate. **Walk**
+> `forums-walk` on a fresh world (`reset:db`, server :2114, vite :5194): run 1 red at station 1 (the rail tooltip over
+> the list — fixed above), run 2 **1/1 green (41.9 s)** with the new stations (the dock, Browse + Search, Follow from
+> Browse adds the board to the list, ▲'s tooltip, a byline's person tooltip).
 ---
 
 ## Reachability wiring
