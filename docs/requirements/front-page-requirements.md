@@ -39,8 +39,8 @@ Seeds: [go-live-slate](../slates/platform/go-live-slate.md) § *The build list* 
   Kick* / *Link YouTube*). Nothing totals what no account has linked. **The books do not exist.**
 - **Play's data**: Dave's Bar's works board. The head bartender posts one order per short line of the bar's par sheet,
   at the Market Street price plus 3z carriage. ⚠ **The rail starts empty** on a fresh world (it is stocked only by
-  buying), and the restocking runs only once the bar is loaded and she is on shift — a fresh local boot posted no order
-  in eight minutes with nobody inside.
+  buying), so the bar cannot serve until someone restocks it; and the restocking runs only once the bar is loaded and
+  she is on shift — a fresh local boot posted no order in eight minutes with nobody inside.
 - **Account links**, **the starter phone** (bound, in a pocket, on, with Messages), **the calendar** (a person's, a
   publisher's, a program's; `calendar`, `add`, `delete`, `--as`), **the floor** (two bodies; every deadline in game
   seconds), **the press** (the anonymous room, the archive), **the weekly-notes draft tool** (no week posted yet),
@@ -48,7 +48,7 @@ Seeds: [go-live-slate](../slates/platform/go-live-slate.md) § *The build list* 
 
 **Therefore what is genuinely new here is:** the page as designed; the age question; the policies served; a public page
 per notice and the weekly notes posted; the books and Fund's running-costs bar; the unclaimed-standing total; Play's
-order lines; the bar restocking from boot; the roles paid; elections on calendars and Coming up; `calendar follow`; the
+order lines; the bar's staged opening stock; the roles paid; elections on calendars and Coming up; `calendar follow`; the
 floor's deadlines in real time; sign-in in a popup while the broadcast plays.
 
 The reuse ledger for the plan is [front-page-slate § Reuse ledger](../slates/client/front-page-slate.md), plus the rows
@@ -62,7 +62,7 @@ this build adds there.
 - **Make shows the Moderators' Guild taking applications and its roles' open seats**; the roles are paid.
 - **Fund shows what the game costs to run against what others have raised**, from the Compact's books, and the Capital
   standing waiting to be claimed.
-- **Play shows Dave's Bar's open orders from the first minute after a deploy.**
+- **Dave's Bar opens able to serve, a few lines short of par**, so Play shows its open orders from the first minute.
 - **Every weekly refresh has public notes**: a dated headline on the page, the full notes on their own page.
 - **A visitor sees the next broadcast and the Speakers' elections**; a member can plan to vote, in real time.
 - **Every player follows the Compact's, the Office's and the broadcast's calendars without doing anything**, and can
@@ -94,7 +94,7 @@ this build adds there.
   collection.
 - **Play's read**: one board's open orders — kernel (any board has orders); which board the page reads is this
   instance's setting.
-- **The bar restocking from boot**: the lounge pack's bar.
+- **The bar's opening stock**: the lounge pack's bar (an authored opening stock — a second venue authors its own).
 - **The roles' words and pay**: the Saxonberg pack's rows.
 - **The public calendar, follow, the floor in wall time**: kernel.
 
@@ -103,7 +103,7 @@ this build adds there.
 - **Forums and chat (!916, open)**: release bodies render per reader — the notice page renders a release the way the
   public archive already does, with nobody acting. `forum follow` sets the grammar `calendar follow` matches.
 - **Sanitation (!918, open)**: two more par lines at the bar (more possible orders); a cleaner opening (not shown).
-- **Dave's Bar**: every Play line at launch is its order; its restocking now starts at boot.
+- **Dave's Bar**: every Play line at launch is its order; it gains an opening stock.
 - **The Moderators' Guild and its three employers** (the Constabulary, the Saxonberg Post, the Sergeant at Arms): their
   seat rows gain pay and the design's words.
 - **The capital terms page (`?terms`)** keeps its name; the new pages are *Terms of use* and *Privacy*.
@@ -276,8 +276,11 @@ the channels, for the Saxonberg Post* · *keeps order on the floor, for the Serg
 
 ### What happens on its own
 
-- **The bar restocks from boot**: the head bartender's ordering runs without waiting for a visitor, so a deploy's first
-  minute already has orders on the board.
+- ⭐ **The bar is staged** (the owner): when it has no stock — a fresh or reset world — it is stocked so it can serve
+  drinks, but **some lines start below par**, so it needs a few things from Market Street to be fully stocked. Its
+  ordering runs without waiting for a visitor, so those orders are on the board from the first minute. **From there it
+  follows whatever the economy does** — drinks poured, orders taken and delivered — and a restart keeps the stock it
+  had (the bar's goods are kept); it is staged again only when it starts with nothing.
 - A body's calendar changes **when its elections do**; nothing is copied, so nothing drifts.
 - **The default follows** apply at a player's first `calendar` read, and when the page's publishers or broadcast change.
 - The floor's deadlines fire at **real** times: the first read at or after the instant acts. ⚠ One that passes while the
@@ -319,8 +322,9 @@ body's follows.
 3. **Post the policy drafts as they stand**, with the alpha sentence added to the terms.
 4. **Fund: running costs against support, and unclaimed Capital standing as a bare number** (the owner) — showing 0.
 5. **Play reads Dave's Bar's board**: up to three orders, highest pay first.
-6. **The bar restocks from boot**, so Play is real from a deploy's first minute (the design's ask, corrected: the rail
-   starts empty, not full).
+6. **The bar is staged** (the owner): it opens able to serve with a few lines below par, so its orders are on the board
+   from the first minute; after that the economy runs it. Staged again only when it starts with nothing (a fresh or
+   reset world); a restart keeps its stock.
 7. **The roles are paid, rate negotiable** (the owner).
 8. **People inside from one person** (the owner); zero shows the next broadcast.
 9. **Sign-in in a popup** while the broadcast plays.
@@ -359,7 +363,8 @@ body's follows.
 | 7 | instant | player | Fresh browser, *Continue with Google* (dev login), 13+: sign-in proceeds in a popup; the new account is marked 13+. Sign out and in again: no question. |
 | 8 | instant | staged | An account from before the build signs in: asked once before character select; under 13 there: the account is closed and its characters gone. |
 | 9 | instant | player | A new character arrives: the bound phone in a pocket; `chat` posts from it. |
-| 10 | instant | staged | **Fresh deploy (reset), nobody visits**: within a few minutes Play shows *Dave's Bar is buying supplies* and three orders, highest pay first, each with its pay. |
+| 10 | instant | staged | **Fresh deploy (reset), nobody visits**: within a few minutes Play shows *Dave's Bar is buying supplies* and three orders, highest pay first, each with its pay. A player walks into the bar and orders a drink: it is served (the bar can serve). |
+| 10a | instant | staged | Restart: the bar's stock and its open orders read back as they were — not restaged. |
 | 11 | instant | player | A player takes the top order (`job claim`): it leaves Play; the next one moves up. |
 | 12 | instant | staged | No open orders on the bar's board: Play shows its heading and line only, and does not mention the bar. |
 | 13 | instant | player | Make: *The Moderators' Guild is taking applications*, the three roles with their open counts. A role filled by appointment: its count falls by one. The guild's ad closed: heading and line only. |
@@ -398,8 +403,8 @@ body's follows.
   refusal again; someone born this month 13 years ago is refused until the month ends.
 - Every account made after the build is marked 13 or older; every older account is asked once.
 - Terms of use and Privacy are readable from the page by anyone; the terms carry the alpha sentence.
-- Within minutes of a fresh deploy, with nobody visiting, Play shows up to three of Dave's Bar's open orders, highest pay
-  first.
+- After a fresh deploy Dave's Bar can serve drinks at once, and within minutes, with nobody visiting, Play shows up to
+  three of its open orders, highest pay first; a restart keeps its stock and orders.
 - Make shows the guild taking applications and each role's open seats; the roles are paid, rate agreed on hire.
 - Fund shows last month's running costs (estimated until booked) against support from others, and the unclaimed
   Capital standing total, 0 included; claiming by linking moves a gift's standing out of the total.
