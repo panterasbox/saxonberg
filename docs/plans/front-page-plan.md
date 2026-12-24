@@ -568,6 +568,10 @@ commits; tests that build those paths from pieces are read through the row, not 
     evict when cold. A line whose supplier sells nothing of it is skipped and logged.
   - The keeper's first beat must not double a staged order: `pendingKinds` already skips a line on the board for
     that bench — the staged gigs are ordinary gigs on that board (census 3a).
+  - ✅ **Owner ruling 2026-12-23 on the W0 gap: "Seed the treasury."** A reset world's treasury starts with a staged
+    float — enough to lend the bar's 170z opening advance — written into the alpha faucets beside the per-member rule
+    (a law-bound, logged mint at staging, not a new door), so the advance and the three orders exist from the first
+    minute with nobody signed in. W5 builds it; the alpha-faucets law text names it.
 - **D32 — ⛔ no boot entry for the bar room; the boot list stays at 67.** Nothing needs the room loaded at boot:
   the orders exist as contracts (the page reads them by the board's path), the stock is seeded when the room first
   loads, and with nobody inside nothing is drunk, so nothing changes. After the first visit the room stays resident
