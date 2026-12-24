@@ -889,6 +889,10 @@ function loadedAvatar(identityPath: string): Stuff | null {
  * rule the follower record already keeps (`SubjectLogic` `readsNow`).
  */
 async function readsPlace(who: string, place: string): Promise<boolean> {
+  // A direct message is no path: its producer (`CommsMixin`) files a notice
+  // only for a person the line REACHED, so its recipient reads it by
+  // construction — and `readersOf` would refuse the key as a path.
+  if (place.startsWith("dm:")) return true;
   if ((await AccessApi.readersOf(place)).mode === "public") return true;
   const body = loadedAvatar(who);
   return body !== null && (await AccessApi.mayReadAs(body, place));

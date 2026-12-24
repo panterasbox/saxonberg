@@ -164,6 +164,15 @@ describe('⭐ a private place tells only its readers (forums /finalize audit)', 
     expect(filed()).toHaveLength(0);
   });
 
+  it('a direct message is no path: its recipient is told, never asked of readersOf (the drive, W5)', async () => {
+    const readers = vi.mocked(AccessApi.readersOf);
+    readers.mockClear();
+    await logic.notice(AVA, mention({ place: `dm:${BO}`, placeWords: 'a direct message' }));
+    expect(readers).not.toHaveBeenCalled();
+    expect(filed()).toHaveLength(1);
+    expect(filed()[0]).toMatchObject({ kind: 'mention', place: `dm:${BO}` });
+  });
+
   it('a reader of the board is still told', async () => {
     vi.mocked(PlayerApi.findAvatarByPlayerId).mockReturnValue(holder(AVA) as never);
     vi.spyOn(AccessApi, 'mayReadAs').mockResolvedValue(true);
