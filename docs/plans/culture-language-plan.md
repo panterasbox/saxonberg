@@ -907,6 +907,21 @@ chosen; `chronicle`; the bar's `look`; `talk to tolla`; `read board`; `calendar`
 - Census 5: only the sleeper reads `text` (tolerates it; tested); the speech witness tested; record layer, renown and
   the overlay never carry speech text.
 
+#### W5 — done (2026-12-23) `2bfccb2dd9`
+
+- `markScript` is a script path (`''` = common letters); `MarkedMixin.scriptRefusalFor(reader)` is the one decode,
+  shared by `read` and arcana's `recite` (which imported `COMMON_SCRIPT` — the census missed it). Reason rows
+  `script-named`/`script-unknown`; `ReadController`'s switch arm gone; the read line's subject is now capitalized
+  (*The tally board reads: …*). New `lint:cultures` arm: a row's `markScript` names a shipped script.
+- The tally board (`world/lounge/thing/tally-board.yaml`, a Signboard) and its `props:` line; the lounge pack depends
+  on the cultures pack. Live: the non-knower's line in light and dark, the dotted slate's shipped line, a staged
+  knower reads *The count is true.*
+- Ceilings: reason-rows unrowed 958→957; row-repeats thing arm 847→843 by adding `markForm`/`markScript` to
+  `INDIVIDUAL_FIELDS` (⚠ a change to the gate's definition — put to the owner); `closed-vocabularies` did not move
+  (the gate counts arrays; `MARK_SCRIPTS` was an object — the plan's −1 was wrong).
+- ⚠ Product gaps put to the owner: `look board`/`read board` prompt among three boards in the bar (works board, chalk
+  menu, tally board); a knower reading in the dark gets *Something reads: …* (shipped behavior).
+
 ## Drive record
 
 *(appended at build time)*
