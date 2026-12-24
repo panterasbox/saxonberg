@@ -450,18 +450,16 @@ export class SubjectLogic extends ApiLogic {
     path: string,
     next: Partial<SubjectSubscription>,
   ): Promise<SubjectSubscription> {
-    const before = storedFollow(avatar, path);
     const merged = (await requireCatalogue()).setSubscription(avatar, path, next);
-    await keepFollowRecord(avatar, path, before);
+    await keepFollowRecord(avatar, path);
     return merged;
   }
 
   /** Follow / unfollow `path` (see {@link setSubscription}). */
   @CallSecurity(SubjectActorCallers)
   public async follow(avatar: Avatar, path: string, followed: boolean): Promise<SubjectSubscription> {
-    const before = storedFollow(avatar, path);
     const merged = (await requireCatalogue()).follow(avatar, path, followed);
-    await keepFollowRecord(avatar, path, before);
+    await keepFollowRecord(avatar, path);
     return merged;
   }
 
@@ -473,9 +471,8 @@ export class SubjectLogic extends ApiLogic {
     surface: SubjectSurface,
     muted: boolean,
   ): Promise<SubjectSubscription> {
-    const before = storedFollow(avatar, path);
     const merged = (await requireCatalogue()).mute(avatar, path, surface, muted);
-    await keepFollowRecord(avatar, path, before);
+    await keepFollowRecord(avatar, path);
     return merged;
   }
 
@@ -532,26 +529,31 @@ async function pruneDrafts(home: string): Promise<void> {
  * the follower's own home at `/home/<key>/follows/<leaf>` with the subject
  * path on its card, so a subject's followers are one indexed read
  * ({@link SubjectLogic.followersOf}) and an offline follower is told.
- * Written or struck only when the stored bit moved (`before`); a guest has
- * no home and keeps no record.
+ * ⭐ DERIVED from the stored bit AFTER the write, in the home's turn (the
+ * /finalize audit): filed when it is followed, struck when it is not — so
+ * two follows and unfollows at once leave the record saying what the bit
+ * says, whichever wrote last. A guest has no home and keeps no record.
  */
-async function keepFollowRecord(avatar: Avatar, path: string, before: boolean): Promise<void> {
-  const after = storedFollow(avatar, path);
-  if (after === before) return;
+async function keepFollowRecord(avatar: Avatar, path: string): Promise<void> {
   const who = avatar.getIdentityPath();
   const home = ParcelApi.homePathFor(who);
   if (home === null || who === null) return;
   const leaf = draftLeaf(path);
-  if (!after) {
-    await DocumentApi.deleteKept(FOLLOW_KIND, `${home}/${FOLLOWS_FOLDER}/${leaf}`);
-    return;
-  }
-  await DocumentApi.fileKept(
-    FOLLOW_KIND,
-    `${home}/${FOLLOWS_FOLDER}`,
-    { place: path, follower: who, at: Date.now(), wipedWithAccounts: true },
-    { leaf },
-  );
+  await homeWrites.run(home, async () => {
+    const at = `${home}/${FOLLOWS_FOLDER}/${leaf}`;
+    // Read inside the turn: the bit as it stands after every earlier write.
+    if (!storedFollow(avatar, path)) {
+      await DocumentApi.deleteKept(FOLLOW_KIND, at);
+      return;
+    }
+    if ((await DocumentApi.readKept(FOLLOW_KIND, at)) !== null) return;
+    await DocumentApi.fileKept(
+      FOLLOW_KIND,
+      `${home}/${FOLLOWS_FOLDER}`,
+      { place: path, follower: who, at: Date.now(), wipedWithAccounts: true },
+      { leaf },
+    );
+  });
 }
 
 /**

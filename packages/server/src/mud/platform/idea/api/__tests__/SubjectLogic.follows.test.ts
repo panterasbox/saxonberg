@@ -104,6 +104,18 @@ describe('a follow is a record, written where it is chosen', () => {
     expect(follows().size).toBe(0);
   });
 
+  it('⭐ a follow and an unfollow at once leave the record saying what the stored bit says (the /finalize audit)', async () => {
+    const ava = person(AVA);
+    await Promise.all([logic.follow(ava, BOARD, true), logic.follow(ava, BOARD, false)]);
+    expect(follows().size).toBe(0);
+    await Promise.all([logic.follow(ava, BOARD, false), logic.follow(ava, BOARD, true)]);
+    expect(follows().size).toBe(1);
+    // A record that went missing is filed again by the next write that leaves the bit set.
+    kept.docs.clear();
+    await logic.mute(ava, BOARD, 'open-chat', true);
+    expect(follows().size).toBe(1);
+  });
+
   it('a guest has no home and keeps no record', async () => {
     await logic.follow(person('/platform/agent/Guest/g1'), BOARD, true);
     expect(follows().size).toBe(0);
