@@ -37,9 +37,9 @@ const HIRING: FrontResponse["hiring"] = {
       paid: false,
       ad: "/guild/moderators/ads/join",
       employers: [
-        { name: "the Constabulary", seat: "constable", filled: 0, of: 5, line: "keeping the peace as a constable", paid: true },
-        { name: "the Saxonberg Post", seat: "moderator", filled: 0, of: 2, line: "keeping the Post's channels", paid: true },
-        { name: "the Sergeant at Arms", seat: "floor-deputy", filled: 0, of: 3, line: "keeping order on the floor", paid: true },
+        { name: "the Constabulary", seat: "constable", filled: 0, of: 5, line: "keeps the peace", paid: true },
+        { name: "the Saxonberg Post", seat: "moderator", filled: 0, of: 2, line: "keeps the channels", paid: true },
+        { name: "the Sergeant at Arms", seat: "floor-deputy", filled: 0, of: 3, line: "keeps order on the floor", paid: true },
       ],
     },
   ],

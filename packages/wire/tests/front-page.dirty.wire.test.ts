@@ -17,7 +17,7 @@
  * | 9 | `aether-devices.dirty` (a new player arrives with a bound phone; `chat` from it) |
  * | 10 | here, step A (nobody visits: Play's three staged orders) and step D (walk in, a drink served) |
  * | 10a | here, step I (a restart: the rail by a poured bottle's level, the orders by count) |
- * | 11 | here, step E — a player DELIVERS the top order (G2: a bounty is never claimed) |
+ * | 11 | here, step E — a player DELIVERS the top order (G2: a bounty is never claimed); it stays on the bench, the house's, through the cleaner's beats (W8b) |
  * | 12 | here, step E — every order delivered: Play is absent |
  * | 13 | `hiring.dirty` steps 1, 5, 7, 18, 19 (the guild, an appointment's filled count, a closed ad's box absent); the open counts' shape here, step A |
  * | 14 | walk (*Apply inside* → sign-in → the guild's ad) |
@@ -84,6 +84,7 @@ import {
   stageStanding,
   advanceWallClock,
   advanceToHour,
+  advanceWorldClock,
   wallClockNow,
   arrive,
   hand,
@@ -112,6 +113,10 @@ declareFile({
 /* ─────────────────────────── the world's names ─────────────────────────── */
 
 const BAR = '/world/lounge/place/bar';
+const STEW = '/world/lounge/agent/stew';
+const BENCH = '/world/lounge/thing/receiving-bench';
+const LOST_AND_FOUND = '/world/lounge/thing/lost-and-found';
+const HOUSE = '/world/lounge/idea/business';
 const LOUNGE = '/world/lounge';
 const GUILD = '/guild/moderators';
 const EXECUTIVE = '/compact/executive/organization/prime-minister';
@@ -149,7 +154,9 @@ const EXPORT = join(REPO, 'packages', 'server', 'books.json');
  * December reads the same: January estimated with a Twitch support line;
  * February the same plus a founder line (an expense the founder paid —
  * never support, so it changes nothing while the month is estimated);
- * March booked (its booked expenses ARE its running costs).
+ * March booked (its booked expenses ARE its running costs), and April
+ * estimated — which Fund does NOT show: once a month is booked, the latest
+ * booked month is the one shown (the owner, 2026-12-24).
  */
 const FIXTURE = `
 ; ── the drive's fixture months (front-page.dirty step 16; restored after) ──
@@ -169,6 +176,7 @@ const FIXTURE = `
   Expenses:Infrastructure:Hosting   250.00 USD
   Equity:Founder                   -250.00 USD
 2027-04-01 custom "booked" "2027-03"
+2027-04-01 custom "estimate" "2027-04" 244.00 USD
 `;
 let journalShipped = '';
 let exportShipped = '';
@@ -345,6 +353,51 @@ async function carrierAtBar(): Promise<Session> {
   return Session.open(h, { startLocation: BAR });
 }
 
+/** The founder's `eval` in the lounge, its value JSON-shaped (a promise is awaited). */
+async function ev<T = unknown>(expr: string): Promise<T> {
+  const f = await theFounder();
+  const r = await f.cmd(`eval --parcel ${LOUNGE} Promise.resolve(${expr}).then((v) => JSON.stringify(v ?? null))`);
+  let said = (await r.said()).trim();
+  const VALUE = /^\S+: ("(?:[^"\\]|\\.)*")\s*$/m;
+  for (let i = 0; i < 10 && !VALUE.test(said) && !/\berror:|sandbox boundary denied/i.test(said); i++) {
+    said += `\n${await f.listen(1_000)}`;
+  }
+  expect(said, `eval threw: ${expr}`).not.toMatch(/\berror:|sandbox boundary denied/i);
+  const m = VALUE.exec(said);
+  expect(m, `eval answered no value: ${said.slice(-400)}`).toBeTruthy();
+  return JSON.parse(JSON.parse(m![1]!) as string) as T;
+}
+
+/** What rests on the bar's receiving bench and is in its lost-and-found box: template paths, and each good's titled owner kind. */
+async function benchAndBox(): Promise<{ bench: Array<{ path: string; owner: string }>; box: string[] }> {
+  return ev(
+    `(() => { const one = (p) => StuffApi.findByTemplatePath(p);` +
+      ` const titled = (t) => { const o = MixinApi.isChattel(t) ? t.stampedOwner() : null; return { path: String(t.getTemplatePath()), owner: o ? o.kind + ':' + (o.templatePath ?? o.path ?? o.office ?? '') : 'none' }; };` +
+      ` return { bench: one('${BENCH}').getPlaced().map(titled), box: one('${LOST_AND_FOUND}').getContents().map((t) => String(t.getTemplatePath())) }; })()`,
+  );
+}
+
+/**
+ * ⭐ Stew's beat in the bar (the cleaner's round, sanitation's shipped seam
+ * `fireBeat`): his round is driven until he stands in the bar — a beat, and
+ * past his ten-minute dwell when a beat moved nothing — then `beats` more
+ * there. Answers how many beats he took in the bar.
+ */
+async function stewBeatsInBar(beats: number): Promise<number> {
+  const where = (): Promise<string> => ev<string>(`StuffApi.findByTemplatePath('${STEW}')?.getEnclosingPlace()?.getTemplatePath() ?? ''`);
+  for (let i = 0; i < 20 && (await where()) !== BAR; i++) {
+    await ev(`StuffApi.findByTemplatePath('${STEW}')?.fireBeat('/lib/behavior/tidies')`);
+    if ((await where()) !== BAR) await advanceWorldClock('11 minutes');
+  }
+  expect(await where(), 'Stew reaches the bar on his round').toBe(BAR);
+  let inBar = 0;
+  for (let i = 0; i < beats; i++) {
+    expect(await ev<boolean>(`StuffApi.findByTemplatePath('${STEW}')?.fireBeat('/lib/behavior/tidies')`)).toBe(true);
+    if ((await where()) === BAR) inBar++;
+  }
+  return inBar;
+}
+
 /** The founder, open (a step run alone has none yet). */
 async function theFounder(): Promise<Session> {
   if (!founder?.isOpen()) founder = await Session.open('founder', { startLocation: PLAZA, wizard: true, committees: [LOUNGE] });
@@ -382,13 +435,16 @@ suite('the front page — the drive', () => {
     // 1 — no account holds the Prime Minister's seat yet (accounts wipe with
     // the reset, the founder's included): the masthead's right side is absent.
     expect(page.masthead).toBeUndefined();
-    // 19 — no gifts: unclaimed 0, shown. 16 — today the last complete month is
-    // before the books begin: no costs row (G11).
+    // 19 — no gifts: unclaimed 0, shown.
     expect(page.fund?.unclaimed).toBe(0);
-    expect(page.fund?.costs).toBeUndefined();
-    // 16 — in January, December's shipped estimate: estimated, nothing from others.
-    const january = await front(Date.UTC(2027, 0, 10, 20));
-    expect(january.fund?.costs).toEqual({ month: '2026-12', costsCents: 24_400, supportCents: 0, estimated: true });
+    // 16 — nothing booked: the CURRENT month's estimate (the owner,
+    // 2026-12-24). In December, the shipped estimate: estimated, nothing from
+    // others; before the books begin, and in a month with no estimate, no
+    // costs row (G11).
+    const december = await front(Date.UTC(2026, 11, 24, 20));
+    expect(december.fund?.costs).toEqual({ month: '2026-12', costsCents: 24_400, supportCents: 0, estimated: true });
+    expect((await front(Date.UTC(2026, 10, 10, 20))).fund?.costs).toBeUndefined();
+    expect((await front(Date.UTC(2027, 0, 10, 20))).fund?.costs).toBeUndefined();
     // 21 — the broadcast's row: a Saturday, 10 a.m. Pacific; the Speakers'
     // undated row last, every seat vacant.
     const events = page.events ?? [];
@@ -409,9 +465,10 @@ suite('the front page — the drive', () => {
     const guild = page.hiring?.guilds.find((g) => g.name === "the Moderators' Guild");
     expect(guild, JSON.stringify(page.hiring)).toBeDefined();
     const seats = Object.fromEntries(guild!.employers.map((e) => [e.seat, e]));
-    expect(seats.constable).toMatchObject({ name: 'the Constabulary', of: 5, filled: 0, paid: true });
-    expect(seats.moderator).toMatchObject({ name: 'the Saxonberg Post', of: 2, paid: true });
-    expect(seats['floor-deputy']).toMatchObject({ name: 'the Sergeant at Arms', of: 3, paid: true });
+    // Each role's duty is the seat's authored summary (the owner, 2026-12-24).
+    expect(seats.constable).toMatchObject({ name: 'the Constabulary', of: 5, filled: 0, paid: true, line: 'keeps the peace' });
+    expect(seats.moderator).toMatchObject({ name: 'the Saxonberg Post', of: 2, paid: true, line: 'keeps the channels' });
+    expect(seats['floor-deputy']).toMatchObject({ name: 'the Sergeant at Arms', of: 3, paid: true, line: 'keeps order on the floor' });
     record.push(
       `A green (${Math.round((Date.now() - t0) / 1000)} s after the first read): ${page.play!.orders.map((o) => `${o.words} · ${o.pay}z`).join(' · ')}; ` +
         `inside 0; unclaimed 0; ${show!.date} 10:00 PT broadcast; "${ALL_VACANT}"`,
@@ -548,7 +605,7 @@ suite('the front page — the drive', () => {
     }
   }, 300_000);
 
-  it('step E [player] — 11, 12: a player delivers the top order; it leaves Play and the next moves up; all delivered, Play is absent', async () => {
+  it('step E [player] — 11, 12: a player delivers the top order; it leaves Play and the next moves up; it stays on the bench through the cleaner\'s beat; all delivered, Play is absent', async () => {
     const carrier = await carrierAtBar();
     try {
       const before = (await front()).play;
@@ -561,6 +618,25 @@ suite('the front page — the drive', () => {
       expect(after?.orders[0], JSON.stringify(after)).toEqual(before!.orders[1]);
       expect(after?.total).toBe(before!.total - 1);
       record.push(`E 11 green: delivered ${done}`);
+      // ⭐ The W8 defect: Stew carried a delivered keg from the bench to the
+      // lost-and-found. A settled order is the house's (W8b: the sale passes
+      // the title), so it stays on the bench until the keeper takes it in —
+      // the carrier gone, the cleaner's beats in the bar change nothing.
+      // (Step D left the clock in the afternoon: Mara, the bench's keeper, is
+      // off until 06:00, and Dave's cover orders from his office.)
+      const piece = PIECE[top.words.split(',')[0]!]!;
+      expectOk(await carrier.cmd('south'));
+      const landed = await benchAndBox();
+      const delivered = landed.bench.filter((t) => t.path === piece.template);
+      expect(delivered.length, JSON.stringify(landed)).toBeGreaterThan(0);
+      expect(delivered.every((t) => t.owner === `organization:${HOUSE}`), JSON.stringify(delivered)).toBe(true);
+      const beats = await stewBeatsInBar(3);
+      expect(beats, 'Stew beat in the bar').toBeGreaterThan(0);
+      const kept = await benchAndBox();
+      expect(kept.bench.filter((t) => t.path === piece.template).length, JSON.stringify(kept)).toBe(delivered.length);
+      expect(kept.box, JSON.stringify(kept)).not.toContain(piece.template);
+      expectOk(await carrier.cmd('north'));
+      record.push(`E green: ${delivered.length} delivered ${piece.word}(s) on the bench, the house's, through ${beats} cleaner beat(s) in the bar`);
       // 12 — every other order delivered: Play has nothing, and says nothing of the bar.
       for (let left = (await front()).play; left && left.orders.length > 0; left = (await front()).play) {
         record.push(`E 12: delivered ${await deliver(carrier, left.orders[0]!.words.split(',')[0]!)}`);
@@ -714,15 +790,19 @@ suite('the front page — the drive', () => {
     const older = await signIn(olderHandle);
     expect((await status(older)).ageAsked).toBe(true);
     // 16 — the fixture's months, read by the restarted world.
-    expect((await front(Date.UTC(2027, 0, 10, 20))).fund?.costs).toEqual({ month: '2026-12', costsCents: 24_400, supportCents: 0, estimated: true });
+    expect((await front(Date.UTC(2026, 11, 24, 20))).fund?.costs).toEqual({ month: '2026-12', costsCents: 24_400, supportCents: 0, estimated: true });
     // January: a Twitch support line — the bar fills by that share.
-    expect((await front(Date.UTC(2027, 1, 10, 20))).fund?.costs).toEqual({ month: '2027-01', costsCents: 24_400, supportCents: 3_000, estimated: true });
+    expect((await front(Date.UTC(2027, 0, 20, 20))).fund?.costs).toEqual({ month: '2027-01', costsCents: 24_400, supportCents: 3_000, estimated: true });
     // February: the same plus a founder line — nothing changes.
-    expect((await front(Date.UTC(2027, 2, 10, 20))).fund?.costs).toEqual({ month: '2027-02', costsCents: 24_400, supportCents: 3_000, estimated: true });
-    // March booked: *estimated* goes; the booked expenses are the costs.
-    expect((await front(Date.UTC(2027, 3, 10, 20))).fund?.costs).toEqual({ month: '2027-03', costsCents: 25_000, supportCents: 0, estimated: false });
+    expect((await front(Date.UTC(2027, 1, 20, 20))).fund?.costs).toEqual({ month: '2027-02', costsCents: 24_400, supportCents: 3_000, estimated: true });
+    // April: March is booked — *estimated* goes, the booked expenses are the
+    // costs, and April's own estimate is not shown.
+    const booked = { month: '2027-03', costsCents: 25_000, supportCents: 0, estimated: false };
+    expect((await front(Date.UTC(2027, 3, 10, 20))).fund?.costs).toEqual(booked);
+    // May, nothing new booked: still the booked March.
+    expect((await front(Date.UTC(2027, 4, 10, 20))).fund?.costs).toEqual(booked);
     restoreBooks();
     expect(books('lint:books').status, 'the shipped books are back').toBe(0);
-    record.push(`I green: ${followsBefore}; the vote, orders, unclaimed, gin ${JSON.stringify(gin)} and the mark read back; four fixture months`);
+    record.push(`I green: ${followsBefore}; the vote, orders, unclaimed, gin ${JSON.stringify(gin)} and the mark read back; five fixture months`);
   }, 1_800_000);
 });

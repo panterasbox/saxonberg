@@ -47,6 +47,7 @@ data:
     - key: constable
       noun: constable
       label: keeping the peace as a constable
+      summary: keeps the peace
       wageRate: 0
       # ⭐ Paid, at a rate agreed when you're hired (front-page D19; the
       # owner: "the roles are paid; the rate is negotiable").

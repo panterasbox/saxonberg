@@ -148,7 +148,15 @@ describe('ContractApi.frontOrders — Play (front-page D18)', () => {
     ]);
   });
 
-  it('⭐ a stack row is one piece of its quantity: whole rolls, said in sheets (W6b)', async () => {
+  it('⭐ a stack row that names itself is ordered in those: *Toilet paper, three rolls* (the owner, 2026-12-24)', async () => {
+    rows[PAPER] = { ...rows[PAPER], stackNoun: 'roll' };
+    live = [gig('g1', 'toilet-paper', 'count', 450, 2)];
+    expect((await ContractApi.frontOrders(BOARD, 3))?.orders).toEqual([{ words: 'Toilet paper, three rolls', pay: 2 }]);
+    live = [gig('g1', 'toilet-paper', 'count', 200, 2)];
+    expect((await ContractApi.frontOrders(BOARD, 3))?.orders).toEqual([{ words: 'Toilet paper, a roll', pay: 2 }]);
+  });
+
+  it('a stack row that names nothing is one piece of its quantity: whole stacks, said in its units (W6b)', async () => {
     // 450 sheets short is three 200-sheet rolls, as the keeper's counter
     // counts a stack — never "four hundred fifty sheets", never "a sheet".
     live = [gig('g1', 'toilet-paper', 'count', 450, 2)];

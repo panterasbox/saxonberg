@@ -77,9 +77,9 @@ describe("the launch state (Home, PhoneLaunch)", () => {
       "The guild is how you qualify. Once you're in, you can be assigned to one or more of these roles.",
     );
     expect(screen.getAllByTestId("make-role").map((r) => r.textContent)).toEqual([
-      "Constable keeping the peace as a constable, for the Constabulary5 open",
-      "Moderator keeping the Post's channels, for the Saxonberg Post2 open",
-      "Floor deputy keeping order on the floor, for the Sergeant at Arms3 open",
+      "Constable keeps the peace, for the Constabulary5 open",
+      "Moderator keeps the channels, for the Saxonberg Post2 open",
+      "Floor deputy keeps order on the floor, for the Sergeant at Arms3 open",
     ]);
     expect(text("apply-inside")).toBe("Apply inside");
     // Fund: estimated, $0 of about $244, an empty bar; unclaimed 0.

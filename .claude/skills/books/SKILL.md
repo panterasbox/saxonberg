@@ -16,11 +16,11 @@ front page's use is front-page-plan D22–D24.
 
 ## What the front page shows from it
 
-Fund reads the **last complete calendar month (UTC)**:
+Fund reads one month (UTC; the owner, 2026-12-24):
 
-- the month is **booked** → its running costs are the sum of its `Expenses:*` postings;
-- else it has an **estimate** → the estimate, and the page says *estimated*;
-- else → no costs row at all.
+- once **any** month is **booked** → the latest booked month; its running costs are the sum of its `Expenses:*` postings;
+- until then, the **current** month's **estimate** → the estimate, and the page says *estimated*;
+- neither → no costs row at all.
 
 Against that: the month's **support** — money from other people, the `Income:Support:*` postings only.
 The founder's own money is `Equity:Founder` and is **never** support. Fund never names who paid.

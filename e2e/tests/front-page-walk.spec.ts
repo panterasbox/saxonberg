@@ -113,6 +113,22 @@ test.describe('the front page — the walk', () => {
       await expect(page.getByTestId('house-make')).toContainText('The Labor House');
       await expect(page.getByTestId('house-fund')).toContainText('The Capital House');
       await expect(page.getByTestId('house-play')).toContainText('The Consumer House');
+      // 13 — each role's duty, the seat's own authored phrase (the owner, 2026-12-24).
+      const roles = page.getByTestId('make-role');
+      await expect(roles).toHaveCount(3);
+      await expect(roles.nth(0)).toContainText('Constable keeps the peace, for the Constabulary');
+      await expect(roles.nth(1)).toContainText('Moderator keeps the channels, for the Saxonberg Post');
+      await expect(roles.nth(2)).toContainText('Floor deputy keeps order on the floor, for the Sergeant at Arms');
+      // 16 — nothing booked: the current month's estimate. The shipped journal
+      // estimates December 2026 alone, so another month shows no costs row.
+      const now = new Date();
+      if (now.getUTCFullYear() === 2026 && now.getUTCMonth() === 11) {
+        await expect(page.getByTestId('fund-costs')).toContainText("December's running costs");
+        await expect(page.getByTestId('fund-costs')).toContainText('estimated');
+        await expect(page.getByTestId('fund-costs')).toContainText('$0 of about $244');
+      } else {
+        await expect(page.getByTestId('fund-costs')).toHaveCount(0);
+      }
       await expect(page.getByTestId('coming-up')).toBeVisible();
       await expect(page.getByTestId('footer-terms')).toHaveText('Terms of use');
       await expect(page.getByTestId('footer-privacy')).toHaveText('Privacy');

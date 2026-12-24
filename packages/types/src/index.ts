@@ -4256,7 +4256,7 @@ export interface FrontEmployer {
   filled: number;
   /** The seat's `headcount`; absent when it authors none. */
   of?: number;
-  /** The seat's authored one-line `label`; absent when it has none. */
+  /** The seat's authored `summary` — what it does, *keeps the peace*; absent when it has none. */
   line?: string;
   /** Whether the seat pays — a wage, or any compensation basis (a rate agreed on hire). */
   paid: boolean;
@@ -4358,8 +4358,8 @@ export interface FrontPlay {
 }
 
 /**
- * ⭐ Fund's figures (front-page D20, D24): the last complete month's running
- * costs against support from others (absent until the books hold that month),
+ * ⭐ Fund's figures (front-page D20, D24): the shown month's running costs
+ * against support from others (absent until the books hold one),
  * and the Fund standing no account has claimed yet — a bare number, whole
  * units, `0` when nothing is unclaimed (the owner wants people to see it rise).
  */
@@ -4376,11 +4376,11 @@ export interface FrontPolicy {
 }
 
 /**
- * ⭐ Fund's running costs (front-page D24): the Compact's books for the last
- * complete calendar month — its booked expenses, or its estimate until it
- * is booked — against the support from other people that month. Dollars
- * in cents; never who paid. Absent (null at the read) when the books hold
- * neither an estimate nor a booking for that month.
+ * ⭐ Fund's running costs (front-page D24): the Compact's books — once any
+ * month is booked, the latest booked month's expenses; until then, the
+ * current month's estimate — against the support from other people that
+ * month. Dollars in cents; never who paid. Absent (null at the read) when
+ * the books hold neither.
  */
 export interface FrontFundCosts {
   /** The month, `YYYY-MM` (UTC). */

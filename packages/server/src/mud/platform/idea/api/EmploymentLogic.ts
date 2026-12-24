@@ -4674,7 +4674,7 @@ export class EmploymentLogic extends ApiLogic {
         seat: nounOf(hires),
         filled: (await this.membersOf(employer, hires)).length,
         ...(hires.headcount !== undefined ? { of: hires.headcount } : {}),
-        ...(hires.label !== '' ? { line: hires.label } : {}),
+        ...(hires.summary ? { line: hires.summary } : {}),
         paid: hires.isPaid(),
       });
     }

@@ -7,9 +7,9 @@
  *
  * - **Make** — the guild's ad (`hiring.guilds`): *<The guild> is taking
  *   applications*, the fixed line, each role that hires from it — its noun
- *   (hyphens as spaces), its seat's own line and employer, *N open*
+ *   (hyphens as spaces), its seat's authored duty and employer, *N open*
  *   (headcount − holders) — and *Apply inside*. No ad open: nothing.
- * - **Fund** — the books' last complete month (`fund.costs`): *<Month>'s
+ * - **Fund** — the books' shown month (`fund.costs`): *<Month>'s
  *   running costs*, *estimated* until booked, *$raised of about $costs* and a
  *   real progress bar; then *Unclaimed Capital standing*, a bare number (0
  *   shows). No `fund` slice (unread): nothing — never a claimed zero.

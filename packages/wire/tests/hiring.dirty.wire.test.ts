@@ -910,17 +910,17 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(guild!.paid).toBe(false);
       expect(guild!.ad).toBe('/world/saxonberg/ads/moderators-guild');
       const constabulary = guild!.employers.find((e) => e.name === 'the Constabulary');
-      expect(constabulary, text).toMatchObject({ seat: 'constable', of: 5, paid: true, line: 'keeping the peace as a constable' });
+      expect(constabulary, text).toMatchObject({ seat: 'constable', of: 5, paid: true, line: 'keeps the peace' });
       expect(constabulary!.filled).toBeGreaterThanOrEqual(1);
       // ⭐ The Post's moderators and the Sergeant's floor deputies hire from
       // it too (standing W4, D42); the show's company no longer does.
-      expect(guild!.employers.find((e) => e.name === 'the Saxonberg Post'), text).toMatchObject({ seat: 'moderator', of: 2, paid: true });
+      expect(guild!.employers.find((e) => e.name === 'the Saxonberg Post'), text).toMatchObject({ seat: 'moderator', of: 2, paid: true, line: 'keeps the channels' });
       expect(guild!.employers.find((e) => e.name === 'the Sergeant at Arms'), text).toMatchObject({
         seat: 'floor-deputy',
         of: 3,
         // A negotiated seat pays (front-page D19/D57): the rate is agreed on hire.
         paid: true,
-        line: 'keeping order on the floor',
+        line: 'keeps order on the floor',
       });
       expect(guild!.employers.some((e) => e.name === "Pantera's Box Studios"), text).toBe(false);
       expect(hiring!.also.length).toBeLessThanOrEqual(3);

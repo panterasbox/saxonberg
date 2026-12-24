@@ -571,6 +571,48 @@ describe("contract lifecycle", () => {
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
   });
 
+  it("⭐ a settled supply order is a sale: the delivered goods pass to the house, and only what the seller held (front-page W8b)", async () => {
+    const BUSINESS = "/world/test/business";
+    const DAVE = "/world/test/npc/dave";
+    const { default: BusinessEntity } = await import("../../../platform/idea/Business");
+    const biz = makeStuffAtPath(() => new BusinessEntity(), BUSINESS);
+    biz.proprietorPath = DAVE;
+    biz.banksAt = BankingApi.defaultCustodianBank();
+    const dave = makeStuffAtPath(() => new TestIssuer(), DAVE);
+    const bizAcct = await BankingApi.ensureVenueAccount(biz.getAccountPath(), BankingApi.defaultCustodianBank(), "", BankingApi.compactCurrency());
+    await BankingApi.mint(bizAcct, Money.of(100, BankingApi.compactCurrency()));
+    // Two crates ordered; three lie in the bar: two the courier bought, one a stranger's.
+    const ours = [crate, makeStuffAtPath(() => new TestCrate(), CRATE)];
+    const theirs = makeStuffAtPath(() => new TestCrate(), CRATE);
+    const titled = new Map<Stuff, string>([[ours[0]!, COURIER], [ours[1]!, COURIER], [theirs, RIVAL]]);
+    const passed: Array<{ good: Stuff; to: string; basis: unknown }> = [];
+    for (const [good, owner] of titled) {
+      vi.spyOn(good as TestCrate, "stampedOwner").mockReturnValue({ kind: "player", templatePath: owner });
+      vi.spyOn(good as TestCrate, "isTitleBound").mockReturnValue(false);
+      vi.spyOn(good as TestCrate, "transferChattel").mockImplementation(async (to: Stuff, basis: unknown) => {
+        passed.push({ good, to: to.getIdentityPath() ?? "", basis });
+        return { ok: true, chattelId: "c" };
+      });
+    }
+    const posted = await as(dave, () =>
+      ContractApi.post(spec({
+        asBusiness: true,
+        claimMode: "open-bounty",
+        condition: { template: "supply", item: { kind: "template", path: CRATE }, destinationPath: BAR, count: 2 },
+      })),
+    );
+    expect(posted.ok).toBe(true);
+    const id = posted.ok ? posted.contractId : "";
+    ContainmentApi.move(theirs, bar);
+    for (const c of ours) ContainmentApi.move(c, bar);
+    expect(await as(courier, () => ContractApi.complete(id))).toEqual({ ok: true, paidMinor: REWARD });
+    const settled = (await asSystem(() => ContractApi.eventsFor(id))).find((e) => e.event === "settled");
+    // The house bought the courier's two; the stranger's crate stays theirs.
+    expect(passed.map((p) => p.good)).toEqual(ours);
+    expect(passed.every((p) => p.to === BUSINESS)).toBe(true);
+    expect(passed[0]?.basis).toEqual({ kind: "sale", txId: settled?.txId });
+  });
+
   it("⭐ Q3: nobody claims, fulfills or completes a bounty their own house posted", async () => {
     const BUSINESS = "/world/test/business";
     const DAVE = "/world/test/npc/dave";

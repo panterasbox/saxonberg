@@ -489,6 +489,7 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
         key: "constable",
         noun: "constable",
         label: "keeping the peace as a constable",
+        summary: "keeps the peace",
         wageRate: 0,
         headcount: 5,
         hiring: "members",
@@ -562,7 +563,7 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
           paid: false,
           ad: GUILD_AD,
           employers: [
-            { name: "the Constabulary", seat: "constable", filled: 1, of: 5, line: "keeping the peace as a constable", paid: false },
+            { name: "the Constabulary", seat: "constable", filled: 1, of: 5, line: "keeps the peace", paid: false },
             { name: "the testbed newsroom", seat: "crier", filled: 0, of: 3, paid: true },
           ],
         },

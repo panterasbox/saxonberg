@@ -11,3 +11,6 @@ data:
   mass: 0.001
   sized: false
   quantity: 200
+  # A whole stack is a roll: an order for it reads *Toilet paper, three
+  # rolls* (front-page, the owner's ruling of 2026-12-24).
+  stackNoun: roll

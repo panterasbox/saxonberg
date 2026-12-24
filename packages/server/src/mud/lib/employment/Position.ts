@@ -125,6 +125,17 @@ export interface PositionData {
    * leaves a sacked weaver reading *"a weaver"*.
    */
   noun?: string;
+  /**
+   * ⭐ **What the seat does, in a few words, as a public listing says it**
+   * — *keeps the peace*, *keeps order on the floor* — read by the front
+   * page's roles after the seat's noun (*Constable keeps the peace, for the
+   * Constabulary*; front-page, the owner's ruling of 2026-12-24). A third
+   * word beside `label` and `noun` because neither can say it: `label` is
+   * the gerund the job lines read (*keeping the peace as a constable*) and
+   * `noun` is what a holder is called. Optional; absent = the listing
+   * names the seat and its employer only.
+   */
+  summary?: string;
   /** Wage in whole zorkmids per game-hour on shift (authored; readers convert). */
   wageRate: number;
   /**
@@ -428,6 +439,8 @@ export class Position {
     public readonly roll?: string,
     /** The places the seat keeps. See {@link PositionData.keeps}. */
     public readonly keeps: readonly string[] = [],
+    /** What the seat does, as a listing says it. See {@link PositionData.summary}. */
+    public readonly summary?: string,
   ) {
     // ⭐ The cross-field rules of D3, here so both factories hold them.
     if (hiring === 'members' && !requires?.member) {
@@ -480,6 +493,7 @@ export class Position {
       Position.coerceIssuedBy(data.issuedBy),
       typeof data.roll === 'string' && data.roll.trim() !== '' ? data.roll.trim() : undefined,
       Position.coerceKeeps(data.keeps),
+      typeof data.summary === 'string' && data.summary.trim() !== '' ? data.summary.trim() : undefined,
     );
   }
 
@@ -535,6 +549,7 @@ export class Position {
       Position.coerceIssuedBy(data.issuedBy),
       typeof data.roll === 'string' && data.roll.trim() !== '' ? data.roll.trim() : undefined,
       Position.coerceKeeps(data.keeps),
+      typeof data.summary === 'string' && data.summary.trim() !== '' ? data.summary.trim() : undefined,
     );
   }
 
@@ -944,6 +959,7 @@ export class Position {
       ...(this.issuedBy.length > 0 ? { issuedBy: [...this.issuedBy] } : {}),
       ...(this.roll !== undefined ? { roll: this.roll } : {}),
       ...(this.keeps.length > 0 ? { keeps: [...this.keeps] } : {}),
+      ...(this.summary ? { summary: this.summary } : {}),
     };
   }
 }

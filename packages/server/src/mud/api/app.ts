@@ -375,11 +375,11 @@ export class AppApi {
   }
 
   /**
-   * ⭐ **The Compact's books** (front-page D22–D24): Fund's running costs for
-   * the last complete calendar month (UTC) before `nowMs` — its booked
-   * expenses, or its estimate marked `estimated` until it is booked —
-   * against that month's support from other people. Null when the books
-   * hold neither for that month (the row is absent). Read from the
+   * ⭐ **The Compact's books** (front-page D22–D24): Fund's running costs —
+   * once any month is booked, the latest booked month (UTC) up to `nowMs`,
+   * its booked expenses; until then, the current month's estimate, marked
+   * `estimated` — against that month's support from other people. Null when
+   * the books hold neither (the row is absent). Read from the
    * generated `packages/server/books.json` once; a merged journal arrives with the
    * restart. Dollars only — never who paid. A read, the same for a guest.
    */

@@ -1389,6 +1389,22 @@ async function completeImpl(contractId: string): Promise<CompleteResult> {
   });
   await BankingApi.escrowClose(contractId);
 
+  // The stored `issuer.templatePath` is a durable identity string, so the
+  // identity read is the honest one — not a row enumeration.
+  const issuerStuff = StuffApi.findByIdentityPath(fresh.issuer.templatePath)[0];
+
+  // ⭐ A settled `supply` order is a SALE: the goods pass to the issuer.
+  if (condition.template === "supply") {
+    const at = dest ?? (await resolveDestination(condition.destinationPath));
+    if (at && issuerStuff) {
+      await passSuppliedTitle(at, condition, key, issuerStuff, txId);
+    } else {
+      console.warn(
+        `ContractLogic: gig ${contractId} settled, but its ${at ? "issuer" : "destination"} is not loaded — the delivered goods keep their title`,
+      );
+    }
+  }
+
   /*
    * ⭐⭐ Tell the ISSUER, and nobody else.
    *
@@ -1409,19 +1425,70 @@ async function completeImpl(contractId: string): Promise<CompleteResult> {
    * ⚠ Fire-and-forget, and it must stay that way: the money has already
    * moved. A throwing override must not unwind a completed contract.
    */
-  // The stored `issuer.templatePath` is a durable identity string, so the
-  // identity read is the honest one — not a row enumeration.
-  const issuerBusiness = StuffApi.findByIdentityPath(
-    fresh.issuer.templatePath,
-  )[0];
-  if (issuerBusiness && MixinApi.isBusiness(issuerBusiness)) {
-    void issuerBusiness
+  if (issuerStuff && MixinApi.isBusiness(issuerStuff)) {
+    void issuerStuff
       .onContractSettled(fresh)
       .catch((err) =>
         console.error('ContractLogic: onContractSettled failed', err),
       );
   }
   return { ok: true, paidMinor: record.rewardMinor };
+}
+
+/**
+ * ⭐ A settled `supply` order is a SALE (front-page W8b): the issuer paid the
+ * goods' price and the carriage (`restocks`' reward is both), so the title
+ * of what was delivered passes to it — the house's goods from the moment it
+ * paid, never the hauler's left on its bench (a cleaner took a delivered keg
+ * to the lost-and-found as somebody's left thing: the house had paid for a
+ * keg it held no title to).
+ *
+ * Walks the pieces resting at the destination (placed on it, or in it) in
+ * the order they lie, and passes each piece that delivers to the order and
+ * was the SELLER's — with whatever of the seller's it holds (a bag of limes
+ * and its limes) — until the order's count is met. A piece somebody else
+ * holds title to (the house's own stock, a stranger's coat) is not sold by
+ * this hauler and stays as it is; a bound title never moves (the
+ * chokepoint's rule). Answers how many pieces passed.
+ */
+async function passSuppliedTitle(
+  dest: Stuff,
+  condition: ConditionData,
+  seller: string,
+  buyer: Stuff,
+  txId: string,
+): Promise<number> {
+  const clause = new Condition(condition);
+  const need = clause.countOf();
+  const pieces: Stuff[] = [
+    ...(MixinApi.isPlacing(dest) ? dest.getPlaced() : []),
+    ...(MixinApi.isContainer(dest) ? dest.getContents() : []),
+  ].filter((t) => !(t instanceof Creature));
+  const sellers = (t: Stuff): boolean => {
+    if (!MixinApi.isChattel(t) || t.isTitleBound()) return false;
+    const owner = t.stampedOwner();
+    return owner !== null && (owner.kind === "player" || owner.kind === "organization") && owner.templatePath === seller;
+  };
+  const pass = async (t: Stuff, depth: number): Promise<void> => {
+    if (sellers(t) && MixinApi.isChattel(t)) {
+      const moved = await t.transferChattel(buyer, { kind: "sale", txId });
+      if (!moved.ok) console.warn(`ContractLogic: a supplied good's title did not pass (${moved.reason})`);
+    }
+    if (depth >= MAX_SEARCH_DEPTH || !MixinApi.isContainer(t)) return;
+    for (const inner of t.getContents()) await pass(inner, depth + 1);
+  };
+  let met = 0;
+  let passed = 0;
+  for (const piece of pieces) {
+    if (met >= need) break;
+    const own = clause.matchesItem(piece) && clause.holdsFor(piece) ? contributionOf(condition, piece) : 0;
+    const delivers = own + countDeliveredItemsAt(piece, condition, 1);
+    if (delivers <= 0 || !sellers(piece)) continue;
+    await pass(piece, 0);
+    met += delivers;
+    passed += 1;
+  }
+  return passed;
 }
 
 async function openGigsOnImpl(boardPath: string): Promise<ContractRecord[]> {
@@ -1503,17 +1570,19 @@ async function frontOrdersImpl(boardPath: string, limit: number): Promise<FrontP
 async function orderWords(house: Stuff & BusinessShape, category: string, unit: string, count: number): Promise<string | null> {
   const line = house.getParLines().find((l) => l.category === category && l.unit === unit);
   if (!line || line.exemplar === "") return null;
-  const { holds, packs, stacked } = await exemplarHolds(line);
+  const { holds, packs, stacked, stackNoun } = await exemplarHolds(line);
   const pieces = line.piecesFor(count, holds);
   const name = await TemplateApi.presentationOf(line.exemplar);
   if (pieces <= 0 || name === null) return null;
   const [noun = "", ...measured] = name.bare().split(" of ");
   if (noun.trim() === "") return null;
-  const piece = noun.trim();
-  // ⭐ A stack is said as the game says one, in its units (*two hundred
-  // sheets of toilet paper*): the order is whole stacks, worded as the
-  // units they hold — a stack row has no name of its own (the ream's rule).
-  const units = stacked ? pieces * holds : pieces;
+  // ⭐ A stack is ordered whole. A stack row that names itself (`stackNoun`
+  // — a roll) is said in those (*Toilet paper, three rolls*; the owner,
+  // 2026-12-24); one that does not is said as the game says a stack, in its
+  // units (*six hundred sheets*).
+  const named = stacked && stackNoun !== "";
+  const piece = named ? stackNoun : noun.trim();
+  const units = stacked && !named ? pieces * holds : pieces;
   const many = units === 1 ? `${GrammarApi.articleFor(piece)} ${piece}` : `${GrammarApi.inWords(units)} ${GrammarApi.pluralWord(piece)}`;
   const words = category.replace(/-/g, " ");
   const countable = line.unit === "count" && (packs || measured.length === 0);
@@ -1528,27 +1597,29 @@ async function orderWords(house: Stuff & BusinessShape, category: string, unit: 
  * read: litres are its authored interior, kilos those litres at its interior
  * material's density, a count the things it is authored to hold (a bag of
  * ten limes is ten), the stack it is authored as (`quantity:` — a roll of
- * 200 sheets is 200, `stacked`), or itself. The keeper reads the same figure off the
+ * 200 sheets is 200, `stacked`, with the stack's own name when the row
+ * authors one — `stackNoun`, a roll), or itself. The keeper reads the same figure off the
  * piece on the counter (`CategoryMeasure`); this is the kind as authored.
  */
-async function exemplarHolds(line: ParLine): Promise<{ holds: number; packs: boolean; stacked: boolean }> {
+async function exemplarHolds(line: ParLine): Promise<{ holds: number; packs: boolean; stacked: boolean; stackNoun: string }> {
   const row = await Template.findByPath(line.exemplar);
   const data = (row?.data ?? {}) as Record<string, unknown>;
   if (line.unit === "count") {
     const props = Array.isArray(data.props) ? (data.props as Array<Record<string, unknown>>) : [];
     const held = props.reduce((n, p) => n + (typeof p.count === "number" && p.count > 0 ? p.count : 1), 0);
-    if (held > 0) return { holds: held, packs: true, stacked: false };
+    if (held > 0) return { holds: held, packs: true, stacked: false, stackNoun: "" };
     // ⭐ A stack row (`quantity:` — a 200-sheet roll of toilet paper) is one
     // piece of that many: the keeper's counter counts a stack's whole
     // quantity (`CategoryMeasure`), so the page orders whole stacks too.
     const quantity = typeof data.quantity === "number" && data.quantity > 1 ? data.quantity : 1;
-    return { holds: quantity, packs: false, stacked: quantity > 1 };
+    const stackNoun = typeof data.stackNoun === "string" ? data.stackNoun.trim() : "";
+    return { holds: quantity, packs: false, stacked: quantity > 1, stackNoun };
   }
   const litres = typeof data.interiorAmount === "number" ? data.interiorAmount : 0;
-  if (line.unit === "L") return { holds: litres, packs: false, stacked: false };
+  if (line.unit === "L") return { holds: litres, packs: false, stacked: false, stackNoun: "" };
   const material = typeof data.interiorMaterial === "string" ? await Template.findByPath(data.interiorMaterial) : null;
   const density = Number((material?.data as Record<string, unknown> | undefined)?.density ?? 0);
-  return { holds: density > 0 ? Math.round(((litres / 1000) * density) * 1000) / 1000 : 0, packs: false, stacked: false };
+  return { holds: density > 0 ? Math.round(((litres / 1000) * density) * 1000) / 1000 : 0, packs: false, stacked: false, stackNoun: "" };
 }
 
 /**

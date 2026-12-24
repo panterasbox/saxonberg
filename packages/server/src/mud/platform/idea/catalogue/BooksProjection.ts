@@ -55,20 +55,28 @@ export default class BooksProjection extends Idea {
   private months: Map<string, BooksMonth> | null = null;
 
   /**
-   * ⭐ Fund's running costs at `nowMs` (D24): the last complete calendar
-   * month (UTC) — booked → its booked expenses; else estimated → the
-   * estimate, marked `estimated`; else null (the row is absent). Support is
-   * that month's `Income:Support:*`, booked or not.
+   * ⭐ Fund's running costs at `nowMs` (D24, the owner's ruling of
+   * 2026-12-24): once any month is booked, the LATEST booked month up to
+   * now (UTC) — its booked expenses; until one is, the CURRENT month's
+   * estimate, marked `estimated`; neither → null (the row is absent).
+   * Support is the shown month's `Income:Support:*`, booked or not.
    */
   public costsAt(nowMs: number): FrontFundCosts | null {
     const now = new Date(nowMs);
-    const last = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
-    const month = `${last.getUTCFullYear()}-${String(last.getUTCMonth() + 1).padStart(2, '0')}`;
-    const m = (this.months ?? this.load()).get(month);
-    if (!m) return null;
-    if (m.booked) return { month, costsCents: m.costsCents, supportCents: m.supportCents, estimated: false };
-    if (m.estimateCents !== null) {
-      return { month, costsCents: m.estimateCents, supportCents: m.supportCents, estimated: true };
+    const current = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
+    const months = this.months ?? this.load();
+    // `YYYY-MM` keys order as strings do; a month after now is not read.
+    let booked: [string, BooksMonth] | null = null;
+    for (const [key, m] of months) {
+      if (m.booked && key <= current && (booked === null || key > booked[0])) booked = [key, m];
+    }
+    if (booked !== null) {
+      const [month, m] = booked;
+      return { month, costsCents: m.costsCents, supportCents: m.supportCents, estimated: false };
+    }
+    const m = months.get(current);
+    if (m && m.estimateCents !== null) {
+      return { month: current, costsCents: m.estimateCents, supportCents: m.supportCents, estimated: true };
     }
     return null;
   }
