@@ -1,7 +1,7 @@
 # The class cleanup — logic back on the class it belongs to (slate)
 
-> **Status: SEED** — two classes named by the owner; no survey yet.
-> **Maturity:** seed · 2026-12-22
+> **Status: IN BUILD** — sweep-2 (build-4) takes Avatar's session half and Mobile's hook probes + arrival presentation.
+> **Maturity:** sketched · 2026-12-24 (survey below)
 > **Size:** a build per class, or one sweep once the survey says how much moves
 
 The owner's own pass, done later: classes and mixins that collected logic that isn't theirs, and the move of that
@@ -57,6 +57,42 @@ exit'."*
 - **The hook probes** `crossExit` still makes (`callTraverseHook` for `canEnter`, `onExited`, `onEntered`,
   `onTraversed` — a `typeof fn` probe the duck-typing gate does not see). The `canExit`/`beforeTraverse` defaults
   are the recipe for the rest.
+
+## Survey (2026-12-24, sweep-2)
+
+### Avatar — members by where they belong
+
+| destination | ≈ lines | members |
+|---|---|---|
+| **the connection** (`HasInteractive`) | 1,190 | `enter` and its ten steps, `announceSessionPresence`, `onLinkdead`, the drop grace (`bookDropGrace`/`dropGrace`/`clearDropGrace`), `sessionActive`/`hasLiveSession`, `leaveIntent`, the sign-out hold and retire, `claimForLogin`, `retireIfSessionless`, `commandsInFlight` + its `executeCommand` override, `lastSeen`/`markSeen`, `leftAtS`/`wakeFromAbsence` (the trigger only — the night is `Character.sleepThroughAbsence`), autosave, `sendMessage`/`handleMessage`/`handleEnvelope` (**duplicated** in `Login`), `getRoutingRules`, parked + its `isConnected`/`canEvict` overrides |
+| **the shell** (author / workspace / focused) | 135 | the reference verbs in `commandContributions`, the reader settings (`hints.*`, `spoiler.appetite`), `teachOnce` |
+| **the person** (Character / Respiration / Contacts / Comms) | 175 | `onRestored`'s ambient refresh, `reconcileSleep`'s linkdead freeze, `settleToLeaving`, `holdIfInWater`, `filterMessage` + `ignoresSpeakerOf`, `applyStartLocation`, the body verbs (`analyze` `measure` `readings` `sample` `fit`) |
+| **stays** — the body of record | 620 | composition, identity (`playerId`, `getIdentityPath`, template prefix), the account (`user`, `getAccountSubjects`, `isGuest`), `onCreate`/`save`, `recordFirstArrival`, `mortalArc`, fork/merge slices, maps |
+| unclear | 130 | `setClientState` (AetherHost's only), `installDefaultLoadout` (guest = identity, line = `HasLine`), `subscribableFields` (a Standing mixin only if a second host needs it) |
+
+⚠ **Found:** `Avatar.onDestruct` never chains `super`, and `callDestructHook` (`api/stuff.ts`) calls only the outermost
+override by a `typeof` probe — so `ContactsMixin` and `EmployedMixin` teardown never ran on a player (#265's cause; the
+sign-out wage settle). Fixed in sweep-2.
+
+### Mobile — the "left" items
+
+- **Engaged mode** (47 lines, `isEngagedIn` dead) → a locomotion mixin. Not in sweep-2.
+- **Arrival presentation** (`autoLookOnArrival`, `autoIntroduceOnArrival`, `movement.arrivalCommand`, ~105 lines) →
+  the focused shell. In sweep-2.
+- **Verbs** — `open`/`close`/`lock`/`unlock` (boundary), `goto` (authoring). Moving them changes who has them: a
+  product question. Not in sweep-2.
+- **Hook probes** (`callTraverseHook`, four uses) → protocol defaults that refuse. In sweep-2.
+
+## Reuse ledger for the plan (sweep-2)
+
+| concept | already doing it | reuse / generalize |
+|---|---|---|
+| who is online | `PlayerLogic.avatarsByPlayerId` filtered on `isConnected()`; `PresenceLogic.online`; `ConnectionLogic`'s socket map; `Avatar.isConnected` (+ parked) | **generalize** one kept set inside the existing presence/player logic — no new Api, no new collection |
+| session events | `PlayerLoggedIn` / `Reconnected` / `Disconnected` / `LoggedOut` and their six listeners | **reuse**; add the second-connection edge to the same vocabulary |
+| a roster kept by events | `EmploymentLogic.employeesOf` + `noteEmployments` | **reuse** the shape; make it remove stale entries |
+| the session's life | `HasInteractive` (connection state, `onLinkdead?`, `canEvict`) | **generalize** — the Avatar session half moves here |
+| destruct hooks | `callDestructHook` (`typeof` probe) | **replace** with a chain every override joins |
+| `@internal` statics' homes | `CombatLogic`, `ContractLogic`, `BankingLogic`, `ArchiveLogic`, `CraftingLogic`, `MaterialCatalogue`, `BulkableLogic`, trade-ranching's `HerdRegistry` | **reuse**; ThermalDose and Freshness have no logic home — the plan decides between an existing logic (`CraftingLogic`/`MaterialLogic`) and a new one, and says which |
 
 ## Open
 
