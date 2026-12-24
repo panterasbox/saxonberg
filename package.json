@@ -90,6 +90,8 @@
     "test:near": "pnpm --filter @saxonberg/server run test:near",
     "gen:authorship": "pnpm --filter @saxonberg/server run gen:authorship",
     "gen:laws": "pnpm --filter @saxonberg/server run gen:laws",
+    "gen:books": "pnpm --filter @saxonberg/server run gen:books",
+    "lint:books": "pnpm --filter @saxonberg/server run lint:books",
     "test:watch": "pnpm --filter='!@saxonberg/e2e' -r test:watch",
     "e2e": "pnpm --filter @saxonberg/e2e test",
     "wire": "pnpm --filter @saxonberg/wire run wire",

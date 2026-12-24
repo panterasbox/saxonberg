@@ -4324,6 +4324,24 @@ export interface FrontCapitalHouse {
 }
 
 /**
+ * ⭐ Fund's running costs (front-page D24): the Compact's books for the last
+ * complete calendar month — its booked expenses, or its estimate until it
+ * is booked — against the support from other people that month. Dollars
+ * in cents; never who paid. Absent (null at the read) when the books hold
+ * neither an estimate nor a booking for that month.
+ */
+export interface FrontFundCosts {
+  /** The month, `YYYY-MM` (UTC). */
+  month: string;
+  /** The month's running costs: booked expenses, or the estimate. */
+  costsCents: number;
+  /** Support from other people that month (`Income:Support:*`). */
+  supportCents: number;
+  /** True while the costs are the estimate (the month is not booked). */
+  estimated: boolean;
+}
+
+/**
  * The running build's identity — null when there is no build
  * to name (no checkout, no image stamp). Rides the overlay's show and the
  * front door's `/auth/status`.

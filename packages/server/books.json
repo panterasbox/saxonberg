@@ -1,0 +1,11 @@
+{
+  "_generated": "GENERATED FILE — DO NOT EDIT. `pnpm gen:books` writes it from books/saxonberg.beancount; `pnpm lint:books` fails when they disagree.",
+  "months": {
+    "2026-12": {
+      "costsCents": 0,
+      "supportCents": 0,
+      "estimateCents": 24400,
+      "booked": false
+    }
+  }
+}
