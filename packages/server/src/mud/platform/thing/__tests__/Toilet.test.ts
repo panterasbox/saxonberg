@@ -27,6 +27,7 @@ import { CarriedLoads } from '../../../lib/cleanliness/CarriedLoads';
 import type { SupplyReport, SupplyState } from '../../../lib/supply/SupplyState';
 import { installDirtKinds } from '../../../lib/cleanliness/__tests__/soil-fixtures';
 import { Commons } from '../../../lib/cleanliness/Commons';
+import { DirtKinds } from '../../../lib/cleanliness/DirtKind';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 import { NarrativeLogic } from '../../idea/api/NarrativeLogic';
 import type { BeatOccurrence } from '../../../lib/narrative/Beat';
@@ -318,6 +319,44 @@ describe('the basin gets dirty (N6)', () => {
     expect((await b.drawWaterFor(b)).ok).toBe(true);
     // The film is load: a basin is marked after enough washes.
     expect(b.soilAt("")).toBeGreaterThan(0);
+  });
+
+  it('⭐ somebody else\'s dirt on it is found by the next one who washes there (D158, basins too)', async () => {
+    const MARA = '/platform/agent/Avatar/mara';
+    const BO = '/platform/agent/Avatar/bo';
+    const water = '/stuff/idea/material/bulk/water';
+    material(water);
+    StuffApi.findByTemplatePath<Material>(water)!.setTags(['water', 'liquid']);
+    const beats: BeatOccurrence[] = [];
+    vi.spyOn(NarrativeLogic.prototype, 'occurred').mockImplementation(async (occ: readonly BeatOccurrence[]) => {
+      beats.push(...occ);
+    });
+    // A restroom: the toilet makes its upkeep `marked` (D145).
+    const room = toilet().getContainer() as Room;
+    const b = makeStuff(() => {
+      const x = new Basin();
+      x.interiorBulk = true;
+      x.setNatural(true);
+      x.setBulkMaterial('interior', StuffApi.findByTemplatePath<Material>(water)!);
+      return x;
+    });
+    ContainmentApi.move(b, room);
+    const mara = makeStuffAtPath(() => new Good(), MARA);
+    const bo = makeStuffAtPath(() => new Good(), BO);
+    b.soil(DirtKinds.GREASE, 5, mara);
+    // Mara washing at her own mess finds nothing of hers.
+    expect((await b.drawWaterFor(mara)).ok).toBe(true);
+    for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));
+    expect(beats).toEqual([]);
+    // Bo's wash finds it, once.
+    expect((await b.drawWaterFor(bo)).ok).toBe(true);
+    for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));
+    expect(beats.map((x) => [x.beat, x.roles.soiler, x.roles.affected, x.params.what])).toEqual([
+      ['soil', MARA, BO, 'place'],
+    ]);
+    expect((await b.drawWaterFor(bo)).ok).toBe(true);
+    for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));
+    expect(beats).toHaveLength(1);
   });
 });
 

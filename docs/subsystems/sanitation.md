@@ -136,7 +136,8 @@ title claim, read by `ParcelApi.wasteOf` (the twin of `waterOf` /
   (trade-plumbing's `water-closet` recipe) with a mending kit and leather
   stock mends the valve, never the porcelain. Wear survives a restart.
 - **`Basin`** (`platform/thing/Basin.ts`) = `Soilable(WaterFixture)`: a hand
-  wash leaves a film. A bare `wash` uses the nearest soap in reach and says
+  wash leaves a film. Somebody else's untold dirt on it is found by the next
+  one who washes there (`noteFoundBy`, as a toilet's bowl by its next user). A bare `wash` uses the nearest soap in reach and says
   *, with soap*; soap is spent by mass (`consumesPerWash`), about thirty
   washes a bar.
 
@@ -242,8 +243,8 @@ above declares `amenities.restroom`, or when it is born with a toilet.
 - **Beats v3** (`lib/narrative/Beat.ts`): `soil`, `tidy`, `trace`, all
   non-durable, raised by the one object whose state holds both people —
   `SoilableMixin.noteFoundBy(finder)` (asked by the crossing of the arrival
-  floor that remembers somebody, by a booth on entry, and by a toilet at its
-  next use — R1c; it reads its own place's rules only when somebody else's
+  floor that remembers somebody, by a booth on entry, and by a toilet or a
+  basin at its next use — R1c, basins 2026-12-23; it reads its own place's rules only when somebody else's
   untold dirt is on it), its cleaners (`tidy`),
   `HygieneMixin.noteLeftUnwashed(placeLeft)` (asked by the crossing for a
   body leaving with its own dirt on its hands; a place with a basin, then its

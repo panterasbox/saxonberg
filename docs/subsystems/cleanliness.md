@@ -478,7 +478,8 @@ The sanitation build ([sanitation.md](./sanitation.md)) gave dirt a memory and a
   (`lib/cleanliness/Commons.ts`; *marked* by default where a toilet stands); `noteFoundBy(finder)` and
   `noteLeftUnwashed(placeLeft)` raise the commons beats only past it. See [sanitation.md](./sanitation.md).
 - **Soap in reach** — a bare `wash` uses the nearest soap in reach (*, with soap* on the shipped line); a `Basin`
-  (`platform/thing/Basin.ts`) gets a film from a hand wash; dirt kinds `urine` and `feces`, and the wash's done line
+  (`platform/thing/Basin.ts`) gets a film from a hand wash, and somebody else's dirt on it is found by the next one
+  who washes there; dirt kinds `urine` and `feces`, and the wash's done line
   names a dirt by its word.
 
 ## History — dirt became documents (2026-11-09)

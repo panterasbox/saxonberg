@@ -1905,7 +1905,9 @@ Comments only: `…/market/convenience.yaml`, `…/dive-bar/restroom.yaml`,
   by)` asks `noteFoundBy(by)` first, when the bowl remembers anybody, and awaits it before the flush can take the dirt
   — so the beat order is *soil* then *tidy*, as it was when the arrival scan found it. A stall's toilet was found on
   stepping in and is told once; the user's own dirt is never theirs to find. A basin standing open is not found on
-  arrival any more (the owner's Q3 named the toilet only).
+  arrival any more (the owner's Q3 named the toilet only). ⭐ **Basins too (the owner, 2026-12-23):** `Basin.drawWaterFor` asks
+  `noteFoundBy(actor)` the same way before the wash, so a dirty basin is found by the next one who washes at it — the
+  same call, the same beat, the same norm gate; still never on arrival. Tested in `Toilet.test.ts` (red without it).
 
 - **D159 — the citation carries the way's name; the answer has no door** (build R1d). `ParcelApi.amenityOf` returns
   `AmenityCitation { via, answer }` and `AmenityAnswer` is `elsewhere | none | unanswered` — D148's *"`door` carries the
