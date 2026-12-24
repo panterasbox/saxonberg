@@ -27,7 +27,9 @@ import { useStore } from "../../store";
 import { EmotePicker } from "../social/EmotePicker";
 import { ensureEmoteCatalogue } from "../../store/emoteCatalogue";
 import { sortRecords } from "./sort";
-import { Action, FlairChip, Head, Meta, VoteControls, Where, sealedTitle } from "./Feed";
+import { Action, Author, FlairChip, Head, Meta, VoteControls, Where, sealedTitle } from "./Feed";
+import { Tip } from "../tooltip/Tip";
+import { controlDoc } from "../doc/docs";
 import { ageOf, quoteWord, shortOf, type PostSort } from "./postView";
 
 type Send = (command: string) => void;
@@ -140,6 +142,28 @@ const Locked = styled.div`
   color: ${tokens.color.fgMuted};
 `;
 
+/**
+ * What each entry control does, in plain words (owner, after seeing it:
+ * *"it's not clear what any of this stuff does unless you look at the
+ * cli"*) — the tooltip's name and line; the command rides beside them.
+ * *(Provisional words until the screen design session.)*
+ */
+const ENTRY_CONTROL_WORDS: Readonly<Record<string, readonly [string, string]>> = {
+  reply: ["Reply", "Write a reply under this."],
+  quote: ["Quote", "Reply, quoting this."],
+  react: ["React", "Add a reaction to this."],
+  edit: ["Edit", "Change what you wrote."],
+  retract: ["Retract", "Take back what you wrote; it then reads retracted by its author."],
+  history: ["History", "Every version of this, oldest first."],
+  "(edited)": ["Edited", "Every version of this, oldest first."],
+  pin: ["Pin", "Keep this thread at the top of the board."],
+  unpin: ["Unpin", "Let this thread sort with the rest."],
+  lock: ["Lock", "Stop new replies and edits."],
+  unlock: ["Unlock", "Allow replies again."],
+  move: ["Move", "Move this thread to another board you hold."],
+  remove: ["Remove", "Remove this, with a reason everyone sees."],
+};
+
 /** Which composer is open under an entry, if any. */
 type Open = { kind: "reply" | "quote" | "edit" | "react" | "move" | "remove" } | null;
 
@@ -180,17 +204,21 @@ function EntryView({ entry, ctx, root }: { entry: ForumEntryRecord; ctx: Ctx; ro
     if (kind === "react") void ensureEmoteCatalogue();
     setOpen((o) => (o?.kind === kind ? null : { kind }));
   };
-  const control = (label: string, run: () => void, cmd?: string): React.ReactElement => (
-    <Control
-      type="button"
-      data-control={label}
-      onClick={run}
-      onMouseEnter={() => ctx.onPreview(cmd ?? null)}
-      onMouseLeave={() => ctx.onPreview(null)}
-    >
-      {label}
-    </Control>
-  );
+  const control = (label: string, run: () => void, cmd?: string): React.ReactElement => {
+    const what = ENTRY_CONTROL_WORDS[label];
+    const button = (
+      <Control
+        type="button"
+        data-control={label}
+        onClick={run}
+        onMouseEnter={() => ctx.onPreview(cmd ?? null)}
+        onMouseLeave={() => ctx.onPreview(null)}
+      >
+        {label}
+      </Control>
+    );
+    return what !== undefined ? <Tip tip={controlDoc(what[0], cmd, what[1])}>{button}</Tip> : button;
+  };
   const sendNow = (cmd: string) => () => ctx.onSend(cmd);
   const id = entry.id;
   const reactCommand = (verb: string, remove: boolean): string =>
@@ -279,7 +307,7 @@ function EntryView({ entry, ctx, root }: { entry: ForumEntryRecord; ctx: Ctx; ro
             </PostTitle>
           ) : null}
           <Meta>
-            by {entry.authorName || "someone"} · {ageOf(entry.createdAt)} · #{shortOf(entry)}
+            by <Author r={entry} onSend={ctx.onSend} onPreview={ctx.onPreview} /> · {ageOf(entry.createdAt)} · #{shortOf(entry)}
             {entry.editedAt != null && sealed === null ? (
               <>
                 {" · "}
@@ -294,7 +322,13 @@ function EntryView({ entry, ctx, root }: { entry: ForumEntryRecord; ctx: Ctx; ro
               {(entry.reactions ?? []).map((c) => {
                 const verb = verbOfGlyph(c.glyph);
                 const cmd = verb === null ? null : reactCommand(verb, c.mine);
+                const tip = controlDoc(
+                  `${c.glyph} ${c.count}`,
+                  cmd ?? undefined,
+                  c.mine ? "Your reaction. Click to take it back." : "Click to react the same way.",
+                );
                 return (
+                  <Tip key={c.glyph} tip={tip}>
                   <Chip
                     key={c.glyph}
                     type="button"
@@ -307,6 +341,7 @@ function EntryView({ entry, ctx, root }: { entry: ForumEntryRecord; ctx: Ctx; ro
                   >
                     {c.glyph} {c.count}
                   </Chip>
+                  </Tip>
                 );
               })}
             </Controls>
@@ -315,7 +350,7 @@ function EntryView({ entry, ctx, root }: { entry: ForumEntryRecord; ctx: Ctx; ro
             <Controls>
               {control("reply", () => toggle("reply"), `forum reply ${id}`)}
               {control("quote", () => toggle("quote"), `forum reply ${id} --quote ${id}`)}
-              {control("react", () => toggle("react"))}
+              {control("react", () => toggle("react"), `react … --post ${id}`)}
               {editable ? control("edit", () => toggle("edit"), `forum edit ${id}`) : null}
               {mine ? control("retract", sendNow(`forum retract ${id}`), `forum retract ${id}`) : null}
               {mine ? control("history", sendNow(`forum history ${id}`), `forum history ${id}`) : null}

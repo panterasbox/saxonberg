@@ -17,6 +17,9 @@ import React from "react";
 import styled from "styled-components";
 import type { ForumEntryRecord } from "@saxonberg/types";
 import { tokens } from "../ui";
+import { Tip } from "../tooltip/Tip";
+import { controlDoc } from "../doc/docs";
+import { PersonName } from "../social/PersonName";
 import { sortFeed, sortRecords } from "./sort";
 import { ageOf, boardName, POST_SORTS, quoteWord, type PostSort } from "./postView";
 
@@ -174,7 +177,12 @@ export function VoteControls({
 }): React.ReactElement {
   const vote = (direction: "up" | "down"): React.ReactElement => {
     const cmd = `forum vote ${entry.id} ${direction}`;
+    const tip =
+      direction === "up"
+        ? controlDoc("Upvote", cmd, "Raise this post's score. Click again to take your vote back.")
+        : controlDoc("Downvote", cmd, "Lower this post's score. Click again to take your vote back.");
     return (
+      <Tip tip={tip}>
       <VoteButton
         type="button"
         aria-label={direction === "up" ? "upvote" : "downvote"}
@@ -185,12 +193,15 @@ export function VoteControls({
       >
         {direction === "up" ? "▲" : "▼"}
       </VoteButton>
+      </Tip>
     );
   };
   return (
     <Votes>
       {vote("up")}
-      <Score data-testid="score">{entry.displayScore === null ? "···" : entry.displayScore}</Score>
+      <Tip tip={controlDoc("Score", undefined, "Upvotes minus downvotes.")}>
+        <Score data-testid="score">{entry.displayScore ?? entry.score}</Score>
+      </Tip>
       {vote("down")}
     </Votes>
   );
@@ -207,7 +218,11 @@ function FollowButton({
   onPreview: Preview;
 }): React.ReactElement {
   const cmd = `forum ${follow.followed ? "unfollow" : "follow"} ${quoteWord(follow.path)}`;
+  const tip = follow.followed
+    ? controlDoc("Unfollow", cmd, "Take this board off your Home and your list.")
+    : controlDoc("Follow", cmd, "Put this board on your Home and in your list.");
   return (
+    <Tip tip={tip}>
     <Action
       type="button"
       data-testid="follow-board"
@@ -218,6 +233,7 @@ function FollowButton({
     >
       {follow.followed ? "Unfollow" : "Follow"}
     </Action>
+    </Tip>
   );
 }
 
@@ -228,12 +244,22 @@ export function sealedTitle(r: ForumEntryRecord): string | null {
   return null;
 }
 
+/**
+ * The author's name, hoverable for who they are (W11) — a player's posts
+ * only: an anonymous author has no `author` and stays plain words.
+ */
+export function Author({ r, onSend, onPreview }: { r: ForumEntryRecord; onSend: Send; onPreview: Preview }): React.ReactElement {
+  const name = r.authorName || "someone";
+  if (r.author === "") return <>{name}</>;
+  return <PersonName who={`/platform/agent/Avatar/${r.author}`} name={name} onSend={onSend} onPreview={onPreview} />;
+}
+
 /** The byline: by Remy · 3h · 12 comments · ● 2 new. */
-function byline(r: ForumEntryRecord): React.ReactNode {
+function byline(r: ForumEntryRecord, onSend: Send, onPreview: Preview): React.ReactNode {
   const comments = r.commentCount ?? 0;
   return (
     <>
-      by {r.authorName || "someone"} · {ageOf(r.createdAt)} · {comments} {comments === 1 ? "comment" : "comments"}
+      by <Author r={r} onSend={onSend} onPreview={onPreview} /> · {ageOf(r.createdAt)} · {comments} {comments === 1 ? "comment" : "comments"}
       {(r.newCount ?? 0) > 0 ? (
         <>
           {" · "}
@@ -292,20 +318,24 @@ export function Feed({
     <section data-testid="post-feed" data-sort={sort}>
       <Head>
         <Where>{heading}</Where>
-        <select aria-label="sort" data-testid="feed-sort" value={sort} onChange={(e) => onSort(e.target.value as PostSort)}>
-          {POST_SORTS.map((o) => (
-            <option key={o.sort} value={o.sort}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        <Tip tip={controlDoc("Sort", undefined, "Hot: busy and recent first. New: newest first. Top: highest score first.")}>
+          <select aria-label="sort" data-testid="feed-sort" value={sort} onChange={(e) => onSort(e.target.value as PostSort)}>
+            {POST_SORTS.map((o) => (
+              <option key={o.sort} value={o.sort}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </Tip>
         {follow !== null ? (
           <FollowButton follow={follow} onSend={onSend} onPreview={onPreview} />
         ) : null}
         {onCreate !== null ? (
-          <Action type="button" data-testid="create-post" onClick={onCreate}>
-            + Create post
-          </Action>
+          <Tip tip={controlDoc("Create post", board !== null ? `forum post ${quoteWord(board)}` : undefined, "Write a new post on this board.")}>
+            <Action type="button" data-testid="create-post" onClick={onCreate}>
+              + Create post
+            </Action>
+          </Tip>
         ) : null}
       </Head>
       {rows.length === 0 ? (
@@ -350,7 +380,7 @@ export function Feed({
                       {" · "}
                     </>
                   ) : null}
-                  {byline(r)}
+                  {byline(r, onSend, onPreview)}
                 </Meta>
                 {r.snippet !== undefined && sealed === null ? <Snippet>&ldquo;{r.snippet}&rdquo;</Snippet> : null}
               </Main>

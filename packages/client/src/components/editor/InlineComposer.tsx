@@ -27,7 +27,7 @@ import { parseMarkdown, picksOf, serializeMarkdown } from './markdown';
 import { suggestionFor, type SuggestState } from './SuggestionList';
 import { useDraft } from './useDraft';
 import { Tip } from '../tooltip/Tip';
-import { hoverDoc } from '../doc/docs';
+import { controlDoc } from '../doc/docs';
 import { EmotePicker } from '../social/EmotePicker';
 import { ensureEmoteCatalogue } from '../../store/emoteCatalogue';
 
@@ -308,7 +308,7 @@ export function InlineComposer({
           <EditorContent editor={editor} />
         </Field>
         <Tools>
-          <Tip tip={hoverDoc('Bold')}>
+          <Tip tip={controlDoc('Bold', undefined, 'Make the selected words bold.')}>
             <ToolButton
               type="button"
               aria-label="Bold"
@@ -321,7 +321,7 @@ export function InlineComposer({
               B
             </ToolButton>
           </Tip>
-          <Tip tip={hoverDoc('Italic')}>
+          <Tip tip={controlDoc('Italic', undefined, 'Make the selected words italic.')}>
             <ToolButton
               type="button"
               aria-label="Italic"
@@ -334,7 +334,7 @@ export function InlineComposer({
               <i>I</i>
             </ToolButton>
           </Tip>
-          <Tip tip={hoverDoc('Mention')}>
+          <Tip tip={controlDoc('Mention', undefined, 'Name someone: type @ and pick them. They are told.')}>
             <ToolButton
               type="button"
               aria-label="Mention"
@@ -347,6 +347,7 @@ export function InlineComposer({
             </ToolButton>
           </Tip>
           {emotes ? (
+            <Tip tip={controlDoc('Emotes', undefined, 'Pick an emote to put in your line.')}>
             <ToolButton
               type="button"
               aria-label="Emotes"
@@ -360,8 +361,10 @@ export function InlineComposer({
             >
               ☺
             </ToolButton>
+            </Tip>
           ) : null}
           {allowEditor ? (
+            <Tip tip={controlDoc('Open in editor', undefined, 'Write at full size, with headings, quotes and tables.')}>
             <ToolButton
               type="button"
               onMouseDown={(e) => {
@@ -371,6 +374,7 @@ export function InlineComposer({
             >
               open in editor
             </ToolButton>
+            </Tip>
           ) : null}
           {submitLabel !== undefined ? (
             <Send type="button" disabled={disabled || busy} onClick={() => sendRef.current()}>

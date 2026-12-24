@@ -26,6 +26,39 @@ import { keptLineFor } from "../editor/kept";
 import { websocketClient } from "../../services/websocket";
 import type { MmlNode } from "../../lib/mml/parseMml";
 import { chatLineOf, isOwn, timeOf, type ChatLine } from "./chatView";
+import { Tip } from "../tooltip/Tip";
+import { controlDoc } from "../doc/docs";
+import { PersonName } from "../social/PersonName";
+
+/**
+ * What each line control does, in plain words (W11) — the tooltip's name
+ * and line; the command rides beside them. *(Provisional words.)*
+ */
+const LINE_CONTROL_WORDS: Readonly<Record<string, string>> = {
+  React: "Add a reaction to this line.",
+  Reply: "Start a reply to them: their name goes in the box below.",
+  Edit: "Change your line.",
+  Delete: "Delete your line.",
+  Pin: "Pin this line to the channel.",
+  Unpin: "Take this line's pin off.",
+};
+
+/**
+ * The speaker, hoverable for who they are (W11): a player a line names by
+ * their body (`<player stuff-id>`). Your own line, an anonymous line (its
+ * speaker is words, not a body) and anyone not a player render as before.
+ */
+function Speaker({ line, ctx, onSend, onPreview }: {
+  line: ChatLine;
+  ctx: Parameters<typeof renderTree>[1];
+  onSend: Send;
+  onPreview: Preview;
+}): React.ReactElement {
+  const actor = line.sender[0];
+  const id = actor?.kind === "tag" && actor.tag === "player" ? actor.attrs["stuff-id"] : undefined;
+  if (id === undefined || line.senderName === null || isOwn(line.frame)) return <>{renderTree(line.sender, ctx)}</>;
+  return <PersonName who={`#${id}`} name={line.senderName} onSend={onSend} onPreview={onPreview} />;
+}
 
 type Send = (command: string) => void;
 type Preview = (command: string | null) => void;
@@ -134,15 +167,17 @@ export function Stream({ lines, mayPin, onReply, onSend, onPreview }: StreamProp
     const n = f.frameId;
     const own = isOwn(f);
     const control = (label: string, run: () => void, cmd?: string): React.ReactElement => (
-      <Control
-        type="button"
-        data-control={label}
-        onClick={run}
-        onMouseEnter={() => onPreview(cmd ?? null)}
-        onMouseLeave={() => onPreview(null)}
-      >
-        {label}
-      </Control>
+      <Tip tip={controlDoc(label, cmd, LINE_CONTROL_WORDS[label])}>
+        <Control
+          type="button"
+          data-control={label}
+          onClick={run}
+          onMouseEnter={() => onPreview(cmd ?? null)}
+          onMouseLeave={() => onPreview(null)}
+        >
+          {label}
+        </Control>
+      </Tip>
     );
     const toggle = (kind: "react" | "edit"): void => {
       if (n === undefined) return;
@@ -152,7 +187,9 @@ export function Stream({ lines, mayPin, onReply, onSend, onPreview }: StreamProp
     const editCmd = n !== undefined ? `chat edit ${n}` : "";
     return (
       <LineRow key={f.id} data-testid="chat-line" data-frame={n ?? ""} data-own={own ? "true" : "false"}>
-        <Who>{renderTree(l.sender, ctx)}</Who>
+        <Who>
+          <Speaker line={l} ctx={ctx} onSend={onSend} onPreview={onPreview} />
+        </Who>
         <When>{timeOf(f.timestamp)}</When>
         <Body>
           {l.pinned ? PIN_MARK : null}
