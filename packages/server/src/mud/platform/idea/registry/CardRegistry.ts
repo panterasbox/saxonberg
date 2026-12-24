@@ -906,9 +906,7 @@ export default class CardRegistry extends CardRegistryBase {
   private unaskedInPageMode(holder: Stuff): boolean {
     const stack = ExecutionContextApi.getCommandStack();
     if (stack[stack.length - 1]?.forced !== true) return false;
-    if (!MixinApi.isClientState(holder)) return false;
-    const mode = holder.getClientState<string>('cockpit.mode');
-    return mode === 'chat' || mode === 'post';
+    return MixinApi.isSaxonbergClient(holder) && holder.stageIsPage();
   }
 
   /** Restore a terminal's input mode into the session's per-bar map. */
