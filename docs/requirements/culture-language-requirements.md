@@ -586,6 +586,9 @@ leather apron and hold boots). The other four keep a plain work outfit each and 
     "…""* / *"X shouts something in the hold tongue."*; self *"You whisper to Bev in the hold tongue, "…""* / *"You
     shout in the hold tongue, "…""*; a bystander to a whisper sees what a whisper shows them today, with *in the hold
     tongue* added.
+37. **Help matches the game (owner, 2026-12-24):** `shout`'s help says it reaches your own room (loud enough to wake
+    a sleeper), `whisper`'s that bystanders see what you said; the behaviors the old help promised are filed as issues.
+    `lint:wire-content` 143 accepted (both branches' two drives each from base 139).
 
 ## Cross-references
 

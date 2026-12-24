@@ -2,13 +2,12 @@ verbs: [shout]
 category: social
 agents: refused
 controller: /platform/idea/cmd/social/speech/ShoutController
-description: "Shout — loud, multi-room acoustic reach"
+description: "Shout — loud speech to everyone in your room"
 help: |
-  Raise your voice so it carries past your own room. A shout is
-  still acoustic — it reaches nearby rooms within earshot, not the
-  whole world — so reach for it to get the attention of people one
-  or two rooms over. For room-only speech use `say`; for anywhere
-  use `dm` or a channel.
+  Raise your voice. A shout reaches everyone in your room, loud
+  enough to wake a sleeper; it does not carry into the next room.
+  For ordinary speech use `say`; for anywhere use `dm` or a
+  channel.
 
   Add `--to <someone>` to mark the shout as aimed at a person.
   Everyone in range still hears it; the line just notes who it's
