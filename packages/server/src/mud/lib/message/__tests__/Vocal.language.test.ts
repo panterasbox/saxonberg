@@ -15,7 +15,11 @@
  * `whisper` and `shout` take a language just like `say` (ruling 36): the
  * same refusal, the same set-phrase rule, their lines following `say`'s —
  * a whisper's bystander sees what a whisper shows them, with *in the hold
- * tongue* added.
+ * tongue* added — and never the words (ruling 37).
+ *
+ * A shout carries to the rooms within earshot (ruling 37): *"From the north,
+ * someone shouts, "…""* while the words carry, *"From the north, a distant
+ * shout."* past them, and the unheard line to a non-knower.
  *
  * The hold tongue is the SHIPPED cultures-pack row.
  */
@@ -32,12 +36,14 @@ import { VocalMixin } from '../Vocal';
 import { NamedMixin } from '../../description/Named';
 import { LinguistMixin } from '../../culture/Linguist';
 import Place from '../../stuff/Place';
+import Location from '../../place/Location';
+import CartesianZone from '../../../platform/idea/zone/CartesianZone';
 import { Idea } from '../../stuff/Idea';
 import { ContainmentApi } from '../../../api/containment';
 import { CultureApi } from '../../../api/culture';
 import { StuffApi } from '../../../api/stuff';
 import type { Language } from '../../culture/Language';
-import { makeStuff, withRootContext } from '../../security/__tests__/test-setup';
+import { makeStuff, withRootContext, seedKernelContentStore } from '../../security/__tests__/test-setup';
 import type { MessageFrame } from '@saxonberg/types';
 
 const CULTURES = join(dirname(fileURLToPath(import.meta.url)), '../../../../../../content/cultures/content');
@@ -164,12 +170,12 @@ describe('whisper in a language (ruling 36)', () => {
     );
     expect(bev.received[0]!.body).toBe(`${actor(tolla)} whispers something to you in the hold tongue.`);
     expect(text(bev.received[0])).toBeUndefined();
-    expect(ash.received[0]!.body).toBe(
-      `${actor(tolla)} whispers to ${actor(bev)} in the hold tongue, <speech>"Dakkir ul brund."</speech>`,
-    );
-    expect(text(ash.received[0])).toBe('Dakkir ul brund.');
-    expect(dog.received[0]!.body).toBe(`${actor(tolla)} whispers something to ${actor(bev)} in the hold tongue.`);
-    expect(JSON.stringify(dog.received[0])).not.toContain('Dakkir');
+    // ⭐ A bystander never gets the words, knower or not (ruling 37).
+    for (const by of [ash, dog]) {
+      expect(by.received[0]!.body).toBe(`${actor(tolla)} whispers something to ${actor(bev)} in the hold tongue.`);
+      expect(text(by.received[0])).toBeUndefined();
+      expect(JSON.stringify(by.received[0])).not.toContain('Dakkir');
+    }
     for (const p of [tolla, ash, bev, dog]) {
       expect(p.received[0]!.meta.language).toBe(HOLD);
       expect(p.received[0]!.meta.acousticDb).toBe(30);
@@ -180,14 +186,13 @@ describe('whisper in a language (ruling 36)', () => {
     expect(ash.received[0]!.body).toBe(`${actor(tolla)} whispers to you in the hold tongue, <speech>"Dakkir ul brund."</speech>`);
   });
 
-  it('a set phrase reaches everyone as words', () => {
-    tolla.whisper('Dakk brund.', ash, hold);
-    expect(ash.received[0]!.body).toBe(`${actor(tolla)} whispers to you in the hold tongue, <speech>"Dakk brund."</speech>`);
-    for (const p of [bev, dog]) {
-      expect(p.received[0]!.body).toBe(
-        `${actor(tolla)} whispers to ${actor(ash)} in the hold tongue, <speech>"Dakk brund."</speech>`,
-      );
-      expect(text(p.received[0])).toBe('Dakk brund.');
+  it('a set phrase reaches the target as words, and still no bystander', () => {
+    tolla.whisper('Dakk brund.', bev, hold);
+    expect(bev.received[0]!.body).toBe(`${actor(tolla)} whispers to you in the hold tongue, <speech>"Dakk brund."</speech>`);
+    expect(text(bev.received[0])).toBe('Dakk brund.');
+    for (const p of [ash, dog]) {
+      expect(p.received[0]!.body).toBe(`${actor(tolla)} whispers something to ${actor(bev)} in the hold tongue.`);
+      expect(text(p.received[0])).toBeUndefined();
     }
   });
 
@@ -205,7 +210,12 @@ describe('whisper in a language (ruling 36)', () => {
     expect(bev.received[0]!.body).toBe(`You whisper to ${actor(tolla)}, <speech>"Hello"</speech>`);
     expect(tolla.received[0]!.body).toBe(`${actor(bev)} whispers to you, <speech>"Hello"</speech>`);
     expect(tolla.received[0]!.meta.language).toBeUndefined();
-    expect(text(dog.received[0])).toBe('Hello');
+    // A bystander sees that Bev whispered, and nothing she said (ruling 37).
+    for (const by of [ash, dog]) {
+      expect(by.received[0]!.body).toBe(`${actor(bev)} whispers something to ${actor(tolla)}.`);
+      expect(text(by.received[0])).toBeUndefined();
+      expect(JSON.stringify(by.received[0])).not.toContain('Hello');
+    }
   });
 });
 
@@ -257,5 +267,68 @@ describe('shout in a language (ruling 36)', () => {
     expect(bev.received[0]!.body).toBe('You shout, <speech>"Hello"</speech>');
     expect(tolla.received[0]!.body).toBe(`${actor(bev)} shouts, <speech>"Hello"</speech>`);
     expect(tolla.received[0]!.meta.language).toBeUndefined();
+  });
+});
+
+describe('a shout carries to the rooms within earshot (ruling 37)', () => {
+  // A line of three rooms: the bar, the hall one room north (a 20 dB hop —
+  // the words carry), the yard two rooms north (40 dB — a distant shout).
+  let bar: Location;
+  let hall: Location;
+  let yard: Location;
+  beforeEach(async () => {
+    seedKernelContentStore();
+    const zone = makeStuff(() => new CartesianZone());
+    zone.setCellSize(1);
+    bar = makeStuff(() => new Location());
+    hall = makeStuff(() => new Location());
+    yard = makeStuff(() => new Location());
+    zone.addLocation(bar, 0, 0, 0);
+    zone.addLocation(hall, 0, 1, 0);
+    zone.addLocation(yard, 0, 2, 0);
+    await bar.addBidirectionalExit(hall, 'north');
+    await hall.addBidirectionalExit(yard, 'north');
+    for (const p of [tolla, bev, ash, dog]) ContainmentApi.move(p, bar);
+  });
+
+  it('the room hears it as ever; the next room the words, from someone, with the direction; farther a distant shout', async () => {
+    const near = await person('Nell', hall, false);
+    const far = await person('Fenn', yard, false);
+    tolla.shout('Last orders!');
+    expect(tolla.received.map((f) => f.body)).toEqual(['You shout, <speech>"Last orders!"</speech>']);
+    expect(bev.received.map((f) => f.body)).toEqual([`${actor(tolla)} shouts, <speech>"Last orders!"</speech>`]);
+    expect(near.received.map((f) => f.body)).toEqual(['From the north, someone shouts, <speech>"Last orders!"</speech>']);
+    expect(text(near.received[0])).toBe('Last orders!');
+    expect(near.received[0]!.meta.acousticDb).toBe(70);
+    expect(far.received.map((f) => f.body)).toEqual(['From the north, a distant shout.']);
+    expect(text(far.received[0])).toBeUndefined();
+    expect(JSON.stringify(far.received[0])).not.toContain('Last orders');
+    expect(far.received[0]!.meta.acousticDb).toBe(50);
+  });
+
+  it('in a language: a non-knower next door hears someone shout something in it, and no words', async () => {
+    const knower = await person('Kell', hall, true);
+    const deaf = await person('Nell', hall, false);
+    tolla.shout('Dakkir ul brund.', undefined, hold);
+    expect(knower.received[0]!.body).toBe('From the north, someone shouts in the hold tongue, <speech>"Dakkir ul brund."</speech>');
+    expect(text(knower.received[0])).toBe('Dakkir ul brund.');
+    expect(deaf.received[0]!.body).toBe('From the north, someone shouts something in the hold tongue.');
+    expect(text(deaf.received[0])).toBeUndefined();
+    expect(JSON.stringify(deaf.received[0])).not.toContain('Dakkir');
+    for (const p of [knower, deaf]) expect(p.received[0]!.meta.language).toBe(HOLD);
+  });
+
+  it('a set phrase carries as words to everyone next door', async () => {
+    const deaf = await person('Nell', hall, false);
+    tolla.shout('Dakk brund.', undefined, hold);
+    expect(deaf.received[0]!.body).toBe('From the north, someone shouts in the hold tongue, <speech>"Dakk brund."</speech>');
+    expect(text(deaf.received[0])).toBe('Dakk brund.');
+  });
+
+  it('a whisper and a say stay in the room', async () => {
+    const near = await person('Nell', hall, true);
+    tolla.whisper('psst', bev);
+    tolla.say('hello');
+    expect(near.received).toHaveLength(0);
   });
 });

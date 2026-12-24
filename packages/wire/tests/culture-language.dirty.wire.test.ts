@@ -85,6 +85,12 @@ const CONTENT = join(REPO, 'packages', 'content');
  * to the line passes it anyway.
  */
 const B2M = process.env.CL_B2 === '1' ? ' ⟂B2' : '';
+/**
+ * The direction word the audible walk names for a shout in the bar heard in
+ * the lounge: the walk's first hop out of the SOURCE room (the bar's way
+ * south), as `Scene.toAudible` has always named it.
+ */
+const NEXT_DOOR = 'south';
 
 const DAY = 86_400;
 /** 1 Ingot: the year's day index 210 (seven months of thirty) — a Monday in year 1. */
@@ -426,12 +432,15 @@ suite.skipIf(!isOwnedTestWorld())('culture-language — the blocking drive', () 
     for (const s of [k1, k2, k3]) s.close();
   }, 300_000);
 
-  it('9b · whisper and shout --in hold (ruling 36): the speaker and a knower see the words, a player "… whispers/shouts something in the hold tongue." [staged]', async () => {
-    // Its own three, so the step runs alone: two staged knowers and a player who knows only the trade tongue.
+  it('9b · whisper and shout --in hold (rulings 36, 37): the speaker and a knower see the words, a player "… whispers/shouts something in the hold tongue."; a whisper\'s bystander never the words; a shout carries next door [staged]', async () => {
+    // Its own four, so the step runs alone: two staged knowers, a player who knows only the trade tongue,
+    // and a player next door (the bar's way south) for the shout that carries.
     const k1 = await walkIn('cl-w1');
     const k2 = await walkIn('cl-w2');
     const p = await walkIn('cl-wp');
-    opened.push(k1, k2, p);
+    const l = await walkIn('cl-wl');
+    opened.push(k1, k2, p, l);
+    expect((await l.cmd('south')).status, 'cl-wl: south out of the bar').toBe('ok');
     for (const k of [k1, k2]) {
       const id = (await k.queryOne('me', 'ref'))?.stuffId;
       expect(id).toBeTruthy();
@@ -440,17 +449,27 @@ suite.skipIf(!isOwnedTestWorld())('culture-language — the blocking drive', () 
     for (const s of [k1, k2, p]) expect((await s.cmd('introduce')).status).toBe('ok');
     const [n1, n2, np] = [k1.handle, k2.handle, p.handle];
     const drain = async (): Promise<void> => {
-      for (const s of [k1, k2, p]) await s.drainProse();
+      for (const s of [k1, k2, p, l]) await s.drainProse();
     };
 
-    // A whisper to the player: the knower beside them overhears the words.
+    // A whisper to the player: the knower beside them sees only that it was whispered (ruling 37).
     await drain();
     const toP = await read(k1, `whisper --in hold ${np} Dakkir ul brund.`);
     expect(toP).toContain(`You whisper to ${np} in the hold tongue, "Dakkir ul brund."${B2M}`);
     const pHeard = await heard(p, 2_000);
     expect(pHeard).toContain(`${n1} whispers something to you in the hold tongue.`);
     expect(pHeard).not.toContain('Dakkir');
-    expect(await heard(k2, 500)).toContain(`${n1} whispers to ${np} in the hold tongue, "Dakkir ul brund."`);
+    const k2Beside = await heard(k2, 500);
+    expect(k2Beside).toContain(`${n1} whispers something to ${np} in the hold tongue.`);
+    expect(k2Beside).not.toContain('Dakkir');
+
+    // A plain whisper: a bystander sees "… whispers something to …", never the words.
+    await drain();
+    await read(k1, `whisper ${n2} meet me outside`);
+    expect(await heard(k2, 2_000)).toContain(`${n1} whispers to you, "meet me outside"`);
+    const pPlain = await heard(p, 500);
+    expect(pPlain).toContain(`${n1} whispers something to ${n2}.`);
+    expect(pPlain).not.toContain('meet me');
 
     // A whisper to the other knower: the player beside them hears only that it was said.
     await drain();
@@ -468,8 +487,17 @@ suite.skipIf(!isOwnedTestWorld())('culture-language — the blocking drive', () 
     const pShout = await heard(p, 500);
     expect(pShout).toContain(`${n1} shouts something in the hold tongue.`);
     expect(pShout).not.toContain('Dakkir');
-    note('9b: whisper (to the player, to a knower) and shout — words for knowers, "… something in the hold tongue." for the player');
-    for (const s of [k1, k2, p]) s.close();
+    // Next door, the shout carries from someone unseen — in a tongue the player does not know, no words.
+    const lShout = await heard(l, 500);
+    expect(lShout).toContain(`From the ${NEXT_DOOR}, someone shouts something in the hold tongue.`);
+    expect(lShout).not.toContain('Dakkir');
+
+    // A plain shout carries its words next door (ruling 37).
+    await drain();
+    await read(k1, 'shout Last orders!');
+    expect(await heard(l, 2_000)).toContain(`From the ${NEXT_DOOR}, someone shouts, "Last orders!"`);
+    note('9b: whisper (to the player, to a knower, plain) and shout — words for knowers, "… something …" for the player and every whisper bystander; the shout carries next door');
+    for (const s of [k1, k2, p, l]) s.close();
   }, 300_000);
 
   it('10 · the tally board: `look tally`, `read tally`; dark, the same line by touch; the room’s look in the dark [player; staged light]', async () => {

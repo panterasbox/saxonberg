@@ -133,8 +133,22 @@ sleeper's rouse reads it, and it tolerates a missing one
 the third argument to the host's `say`; a language the host does not know
 says nothing ([behavior.md](./behavior.md)).
 
-Only `say` takes a language. `--in` on `whisper`, `shout`, `dm` and
-channels is a deferred seam on `Scene.inLanguage`.
+`whisper` and `shout` take `--in` just as `say` does (ruling 36) — the
+same two refusals (`no-such-language`, `language-not-spoken`, asked once in
+`Vocal`'s shared emit) and the same set-phrase rule. ⭐ The aether — `dm`,
+`tell`, chat channels — always arrives in the common tongue and never
+takes `--in`: language belongs to presence.
+
+⭐ **A shout carries; a whisper is private (ruling 37).** A shout reaches
+the rooms within earshot by the audible walk: one open room away the
+words still carry (*From the north, someone shouts, "Last orders!"*), past
+the faint line's fade they do not (*From the north, a distant shout.*), and
+a non-knower next door hears *From the north, someone shouts something in
+the hold tongue.* with no `text` in the frame — the same per-recipient
+render as the room. A whisper's bystanders never get the words, knower
+or not, set phrase or not: *Tolla Ninthall whispers something to Bev in
+the hold tongue.*; the target hears by what it knows. See
+[messaging.md § VocalMixin acoustic family](./messaging.md).
 
 ## Scripts — marks you can or cannot read
 
@@ -196,7 +210,6 @@ concept resolves to its leaf ([help.md](./help.md)).
 | deferred | attach point |
 |---|---|
 | learning a language; translation as work | `LinguistMixin.addLanguage`; a shadow on `knowsLanguage` |
-| `--in` on `whisper`, `shout`, `dm`, channels | `Scene.inLanguage` |
 | a script serving two languages | a `markLanguage` field beside `markScript` |
 | secrets only some can follow | language-slate § What languages are for, 5 |
 

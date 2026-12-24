@@ -16,6 +16,13 @@
  * `shout(text, target?)` is the loud cousin — `speech.vocal` topic,
  * high `meta.acousticDb` so the sound walk can propagate across rooms.
  *
+ * ⭐ A shout carries; a whisper is private (ruling 37). A shout's room
+ * hears it as ever, and the rooms within earshot hear it by the audible
+ * walk (`Scene.toAudible` with `carried`): *"From the north, someone
+ * shouts, "…""* while the words carry, *"From the north, a distant
+ * shout."* past them. A whisper's bystanders get *"X whispers something
+ * to Y."* and a payload with no `text` — never the words.
+ *
  * All three stamp `meta.modality = 'hearing'` for sensorium gating.
  *
  * ⭐ `say`, `whisper` and `shout` each take a language (culture-language
@@ -225,23 +232,23 @@ function vocalEmit(
   let selfBody: Mml;
   let peersBody: Mml;
   let targetBody: Mml | undefined;
-  // What a listener who does not know the language hears instead.
-  let peersUnheard: Mml | undefined;
+  // What is heard of it with no words in it: a listener who does not know
+  // the language, and every bystander to a whisper (ruling 37).
+  let peersSomething: Mml;
   let targetUnheard: Mml | undefined;
   if (target) {
     const targetName = Mml.actor(target);
     selfBody = Mml.compose`You ${verbSelf} to ${targetName}${tongue}, ${speechFragment}`;
     peersBody = Mml.compose`${Mml.actor(speaker)} ${verbThird} to ${targetName}${tongue}, ${speechFragment}`;
     targetBody = Mml.compose`${Mml.actor(speaker)} ${verbThird} to you${tongue}, ${speechFragment}`;
-    if (language) {
-      peersUnheard = Mml.compose`${Mml.actor(speaker)} ${verbThird} something to ${targetName}${tongue}.`;
-      targetUnheard = Mml.compose`${Mml.actor(speaker)} ${verbThird} something to you${tongue}.`;
-    }
+    peersSomething = Mml.compose`${Mml.actor(speaker)} ${verbThird} something to ${targetName}${tongue}.`;
+    if (language) targetUnheard = Mml.compose`${Mml.actor(speaker)} ${verbThird} something to you${tongue}.`;
   } else {
     selfBody = Mml.compose`You ${verbSelf}${tongue}, ${speechFragment}`;
     peersBody = Mml.compose`${Mml.actor(speaker)} ${verbThird}${tongue}, ${speechFragment}`;
-    if (language) peersUnheard = Mml.compose`${Mml.actor(speaker)} ${verbThird} something${tongue}.`;
+    peersSomething = Mml.compose`${Mml.actor(speaker)} ${verbThird} something${tongue}.`;
   }
+  const peersUnheard = language ? peersSomething : undefined;
 
   const scene = MessageApi.scene(speaker)
     .topic(opts.topic)
@@ -260,12 +267,43 @@ function vocalEmit(
 
   // ⭐ In a language, each listener hears the words or the unheard line
   // (D4). A set phrase is known by sound to everyone: words for all.
+  const setPhrase = language !== undefined && language.isSetPhrase(text);
   if (language) {
-    if (language.isSetPhrase(text)) scene.inLanguage(language);
-    else scene.inLanguage(language, { target: targetUnheard, peers: peersUnheard, contents: peersUnheard });
+    if (setPhrase) scene.inLanguage(language);
+    else {
+      scene.inLanguage(language, {
+        target: targetUnheard,
+        peers: peersUnheard,
+        contents: peersUnheard,
+        audible: peersUnheard,
+      });
+    }
   }
 
-  if (MixinApi.isContainable(speaker)) {
+  if (opts.verb === 'whisper') {
+    // ⭐ A whisper is private (ruling 37): the bystanders see that you
+    // whispered, and never the words — not in the line, not in the frame.
+    const unworded = {
+      speaker: MessageApi.refOf(speaker),
+      ...(target ? { target: MessageApi.refOf(target) } : {}),
+    };
+    if (MixinApi.isContainable(speaker)) scene.toPeers(peersSomething, unworded);
+    else if (MixinApi.isContainer(speaker)) scene.toContents(peersSomething, unworded);
+    else throw new Error('VocalMixin requires composition with Container or Containable');
+  } else if (opts.verb === 'shout' && MixinApi.isContainable(speaker)) {
+    // ⭐ A shout carries (ruling 37): the room hears it as it always has
+    // (the peers frame), and the rooms within earshot by the audible walk — the words while
+    // they still carry, from someone they cannot see; past that, a distant
+    // shout.
+    const someone = (direction: string): Mml =>
+      Mml.compose`From the ${direction}, someone ${verbThird}${tongue}, ${speechFragment}`;
+    const someoneUnheard = (direction: string): Mml =>
+      Mml.compose`From the ${direction}, someone ${verbThird} something${tongue}.`;
+    scene.toPeers(peersBody).toAudible(peersBody, {
+      descriptor: opts.verb,
+      carried: { words: someone, ...(language && !setPhrase ? { unheard: someoneUnheard } : {}) },
+    });
+  } else if (MixinApi.isContainable(speaker)) {
     scene.toPeers(peersBody);
   } else if (MixinApi.isContainer(speaker)) {
     scene.toContents(peersBody);

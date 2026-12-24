@@ -686,7 +686,7 @@ Surface:
   someone who cannot follow them** — this is not a `filterMessage` job.
   An audience with no unheard body (the speaker's own line; a set phrase,
   which passes none) hears the words. `meta.language` — the language's
-  path — is stamped on every frame of the scene. Only `say` produces one
+  path — is stamped on every frame of the scene. `say`, `whisper` and `shout` produce one
   today. See [language.md](./language.md).
 - `.tags(tags[])` — optional shared tags merged with per-audience auto-tags.
 - `.payload(p)` — optional shared payload, used for any audience that
@@ -702,9 +702,18 @@ Surface:
   excludes the actor. Auto-tags `audience:witness`. Throws if the actor
   isn't a Container. Used when the actor IS the container — a haunted
   location speaking to its occupants.
-- `.toAudible(body, { descriptor })` — discrete-event cross-room sound
+- `.toAudible(body, { descriptor, carried? })` — discrete-event cross-room sound
   push (attenuated + directional, closed doors block; reads
-  `meta.acousticDb`). See
+  `meta.acousticDb`). ⭐ `carried` is a sound with WORDS in it (a shout,
+  culture-language ruling 37): a farther room hears `carried.words(direction)`
+  while the words still carry — while the level has lost less than
+  `FAINT_LOSS_DB` (35 dB), the same fade that turns the faint line distant,
+  so one open hop (−20 dB) carries the words and two (−40 dB) do not — and
+  the descriptor's *distant* line past that; in a language a non-knower
+  gets `carried.unheard(direction)`. A farther frame whose body has no
+  words carries none in its payload either. Beside a `.toPeers` frame the
+  actor's own container keeps the peers line and the walk reaches the
+  rest. See
   [perception.md § Discrete-event sound push](./perception.md#discrete-event-sound-push--audible--scenetoaudible).
 - `.send()` — dispatches all configured frames.
 
@@ -801,13 +810,15 @@ per-class when content requires it. See
 ### VocalMixin acoustic family — say / whisper / shout / `--to`
 
 `VocalMixin` extends to three acoustic verbs sharing one composition
-backbone: `say(text, target?, language?)`, `whisper(text, target?)`,
-`shout(text, target?)`. ⭐ `say`'s `language` (`say --in`,
-culture-language D4) is refused `language-not-spoken` unless the speaker
-knows it, names the language in the lines (*You say in the hold tongue,
-"…"*) and composes the scene `.inLanguage(…)` with the *says something in
-the hold tongue* bodies — a set phrase with none; a common language (the
-trade tongue) is plain speech, unstamped. Its result type is `SayResult`. Each stamps `meta.modality = 'hearing'` and
+backbone: `say(text, target?, language?)`, `whisper(text, target?,
+language?)`, `shout(text, target?, language?)`. ⭐ The `language` (`--in`,
+culture-language D4, ruling 36 for whisper and shout) is refused
+`language-not-spoken` unless the speaker knows it, names the language in
+the lines (*You say in the hold tongue, "…"*) and composes the scene
+`.inLanguage(…)` with the *says something in the hold tongue* bodies — a
+set phrase with none; a common language (the trade tongue) is plain
+speech, unstamped. The aether (`dm`, `tell`, a channel) always arrives in
+the common tongue and takes none. Their result type is `SpeechResult`. Each stamps `meta.modality = 'hearing'` and
 a per-verb `meta.acousticDb` source amplitude (30 / 60 / 90 dB
 respectively, exported as `VOCAL_DB` from `lib/message/Vocal.ts`) for the
 sound-propagation walk's reach computation. ⭐ `acousticDb` is a SOURCE
@@ -816,11 +827,29 @@ re-stamps each hearer's frame with the level that ARRIVED there
 (organism-sleep finalize), so a per-recipient reader — a sleeper deciding
 whether a shout wakes it ([sleep.md § Asleep](./sleep.md)) — reads what
 reached it, not what was shouted.
+
+⭐⭐ **A shout carries; a whisper is private (ruling 37).**
+
+- **shout** — the room hears it as it always has (the peers frame), and
+  the rooms within earshot by the audible walk (`toAudible` with
+  `carried`), from someone they cannot see: *From the north, someone
+  shouts, "Last orders!"* one open room away; *From the north, a distant
+  shout.* past the words' reach; *From the north, someone shouts something
+  in the hold tongue.* to a non-knower (a set phrase carries as words). The
+  direction word is the walk's — its first hop out of the SOURCE room. A
+  sleeper next door reads the level that arrived (70 dB through one open
+  way), and its name in the words (the frame keeps `text` where the words
+  carry).
+- **whisper** — the target and the speaker keep their lines; every
+  bystander, knower or not, gets *Tolla Ninthall whispers something to
+  Bev.* (*… in the hold tongue.* in a language), and the peers frame's
+  payload carries no `text` at all — so the record layer, a witness
+  brain's frame and the sleeper's rouse never see the words.
+
 With `--to <target>` (a flag on `say.yaml` / `shout.yaml`), the
 room still hears, but the target gets a marked target-frame
 ("Bobalu says to you, …"); whisper is implicitly directed so its
-`target` is a required positional. Topics: `speech.vocal`,
-`speech.quiet`, `speech.vocal`.
+`target` is a required positional. Topic: `speech.vocal` for all three.
 
 ### SoulMixin — expressive (emote) on every Character
 

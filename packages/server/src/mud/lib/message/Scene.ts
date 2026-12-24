@@ -47,6 +47,21 @@ interface AudienceFrame {
   // faint directional line delivered to reached-but-not-same-room
   // sensors ("From the north, a faint whistle.").
   descriptor?: string;
+  // 'audible' only: the words a reached farther room hears while they
+  // still carry (see {@link Scene.toAudible}).
+  carried?: CarriedWords;
+}
+
+/**
+ * What a farther room hears of a sound that carries WORDS (a shout,
+ * culture-language ruling 37): the line while the words still carry, given
+ * the direction they came from, and the line a listener who does not
+ * follow the scene's language hears instead (none: everyone gets the words,
+ * as a set phrase does).
+ */
+interface CarriedWords {
+  words: (direction: string) => Body;
+  unheard?: (direction: string) => Body;
 }
 
 /**
@@ -243,8 +258,19 @@ export class Scene {
    * `.modality('hearing')` so no-hearing sensors are dropped by the
    * existing sensorium gate. Requires the actor to be Containable (it
    * must sit somewhere in the world).
+   *
+   * ⭐ `opts.carried` — a sound with words in it (a shout, ruling 37). A
+   * farther room hears the words while they still carry — while the level
+   * has faded no further than the faint line's own fade
+   * (`FAINT_LOSS_DB`): *"From the north, someone shouts, "Last orders!""*.
+   * Past that it hears the descriptor's line (*"From the north, a distant
+   * shout."*). In a language ({@link Scene.inLanguage}) a listener who does
+   * not follow it gets `carried.unheard` instead of the words. Beside a
+   * `.toPeers` frame, the actor's own container keeps the peers line and
+   * this walk reaches everyone else. ⚠ A farther
+   * frame with no words in its body carries none in its payload either.
    */
-  toAudible(body: Body, opts?: { descriptor?: string }): this {
+  toAudible(body: Body, opts?: { descriptor?: string; carried?: CarriedWords }): this {
     if (!MixinApi.isContainable(this.#actor)) {
       throw new Error('Scene.toAudible requires the actor to be Containable');
     }
@@ -254,6 +280,7 @@ export class Scene {
       audience: 'witness',
       body,
       descriptor: opts?.descriptor,
+      carried: opts?.carried,
     });
     return this;
   }
@@ -416,6 +443,12 @@ export class Scene {
           // taps a mug" (the ceramics browser walk).
           const skip = new Set<Stuff>([this.#actor]);
           if (explicitTarget) skip.add(explicitTarget);
+          // ⭐ With a peers frame beside it (a shout), the room the actor
+          // stands in keeps its own line and the walk reaches the rest.
+          const env = actorAsContainable?.getContainer();
+          if (env && this.#frames.some((f) => f.recipientKind === 'peers')) {
+            for (const sensor of MessageApi.getSensors(env)) skip.add(sensor as Stuff);
+          }
           for (const arrival of AudienceGather.gather(sourceLoc, sourceDb)) {
             if (skip.has(arrival.sensor as unknown as Stuff)) continue;
             // ⭐ Each hearer's own threshold — its kind's hearing (species
@@ -432,12 +465,24 @@ export class Scene {
             // what wakes it reads this (organism-sleep finalize).
             frame.meta!.acousticDb = arrival.db;
             if (arrival.direction !== null) {
-              frame.body = composeFaint(
-                af.descriptor,
-                arrival.direction,
-                sourceDb,
-                arrival.db,
-              ).toString(arrival.sensor);
+              const carried = af.carried && !fadesPastWords(sourceDb, arrival.db) ? af.carried : null;
+              if (carried) {
+                // The words still carry: the frame keeps them unless this
+                // hearer does not follow the language (buildFrame took them
+                // out already when it gave the unheard body).
+                const deaf = carried.unheard !== undefined && !this.#follows(arrival.sensor);
+                const line = deaf ? carried.unheard!(arrival.direction) : carried.words(arrival.direction);
+                frame.body = line instanceof Mml ? line.toString(arrival.sensor) : line;
+                if (deaf && frame.payload !== undefined) frame.payload = withoutWords(frame.payload);
+              } else {
+                frame.body = composeFaint(
+                  af.descriptor,
+                  arrival.direction,
+                  sourceDb,
+                  arrival.db,
+                ).toString(arrival.sensor);
+                if (frame.payload !== undefined) frame.payload = withoutWords(frame.payload);
+              }
             }
             deliveries.push({ recipient: arrival.sensor, frame });
           }
@@ -457,8 +502,14 @@ export class Scene {
     if (language === null) return null;
     const unheard = this.#unheard[kind];
     if (unheard === undefined) return null;
-    if (MixinApi.isLinguist(recipient) && recipient.knowsLanguage(language)) return null;
-    return unheard;
+    return this.#follows(recipient) ? null : unheard;
+  }
+
+  /** Does `recipient` follow this scene's language? Always, in none. */
+  #follows(recipient: Stuff & Sensor): boolean {
+    const language = this.#language;
+    if (language === null) return true;
+    return MixinApi.isLinguist(recipient) && recipient.knowsLanguage(language);
   }
 
   #assertNoDuplicate(kind: AudienceFrame['recipientKind']): void {
@@ -498,10 +549,24 @@ function enclosingLocation(start: Stuff): (Stuff & Container) | null {
 }
 
 /**
+ * The level a sound may lose before a farther room hears it as
+ * *distant* rather than *faint* — one room's open-air hop loses 20 dB, two
+ * lose 40. ⭐ It is also where words stop carrying (ruling 37): a shout's
+ * words reach the rooms that would hear it faint, never the ones that hear
+ * it distant.
+ */
+const FAINT_LOSS_DB = 35;
+
+/** Has a sound lost so much on its way that it arrives distant (and wordless)? */
+function fadesPastWords(sourceDb: number, deliveredDb: number): boolean {
+  return sourceDb - deliveredDb >= FAINT_LOSS_DB;
+}
+
+/**
  * The faint directional line for a sound reaching a room past its
  * source ("From the north, a faint whistle."). Fades the adjective by
- * how much level was lost: within ~35 dB of source → "faint", beyond →
- * "distant".
+ * how much level was lost: within `FAINT_LOSS_DB` of source → "faint",
+ * beyond → "distant".
  */
 function composeFaint(
   descriptor: string | undefined,
@@ -510,7 +575,7 @@ function composeFaint(
   deliveredDb: number,
 ): Mml {
   const noun = descriptor && descriptor.length > 0 ? descriptor : 'sound';
-  const adjective = sourceDb - deliveredDb >= 35 ? 'distant' : 'faint';
+  const adjective = fadesPastWords(sourceDb, deliveredDb) ? 'distant' : 'faint';
   return Mml.compose`From the ${direction}, a ${adjective} ${noun}.`;
 }
 
