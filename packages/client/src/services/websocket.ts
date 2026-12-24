@@ -51,6 +51,8 @@ import type {
   MqlQueryResultEnvelope,
   TooltipDoc,
   WikiExcerptResultEnvelope,
+  PersonTip,
+  PersonTipResultEnvelope,
   LocalityFacts,
   LocalityFactsResultEnvelope,
   ComposeSuggestResultEnvelope,
@@ -1089,6 +1091,18 @@ class WebSocketClient {
   }
 
   /**
+   * ⭐ Who someone is, at tooltip size (forums W11): `who` is a player's
+   * identity path or `#<stuffId>`. `null`: nobody you may be told of, or no
+   * answer in time.
+   */
+  public personTip(who: string): Promise<PersonTip | null> {
+    const requestId = nanoid();
+    return this.oneShot(requestId, { type: "person-tip", payload: { requestId, who } }).then((env) =>
+      env && env.type === "person-tip-result" ? (env as PersonTipResultEnvelope).tip : null,
+    );
+  }
+
+  /**
    * ⭐ Send a command and learn ITS outcome (forums D20): the command
    * carries a `ref` the server echoes on its dispatch-response, so a
    * composer reads its own answer, never "the next one". `null`: no answer
@@ -1195,6 +1209,7 @@ class WebSocketClient {
       envelope.type === "mql-query-result" || envelope.type === "mql-query-error"
         ? (envelope as { queryId: string }).queryId
         : envelope.type === "wiki-excerpt-result" ||
+            envelope.type === "person-tip-result" ||
             envelope.type === "locality-facts-result" ||
             envelope.type === "draft-result" ||
             envelope.type === "preview-result" ||

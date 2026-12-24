@@ -2544,6 +2544,48 @@ export interface WikiExcerptResultEnvelope {
 }
 
 /**
+ * ⭐ Who someone is, at tooltip size (forums W11 — a name's tooltip). What
+ * the asker may know and nothing else: their OWN relationship to the person
+ * (their contacts' label, whether they were introduced) and the facts
+ * `score` shows a stranger. Read from what is already kept — the live body
+ * when it is in the world, the asker's own memory when it is not; never a
+ * scan, never a ledger walk.
+ */
+export interface PersonTip {
+  /** The name the asker knows them by, else how they look to the asker; `null` → the anchor's own words. */
+  name: string | null;
+  /** The asker's relationship to them. */
+  relation: { kind: 'self' } | { kind: 'contact'; label: string } | { kind: 'introduced' } | { kind: 'stranger' };
+  /** Their body is in the world now. Absent facts below mean *not shown*, never *none*. */
+  here: boolean;
+  /** What anyone can see — species, sex, pronouns, age stage (as `score` words them). */
+  physical?: string[];
+  /** `From <country>` and a notable presence status (as `score` words them). */
+  facts?: string[];
+  /** When their account began (epoch ms) — only while it is young (the first week). */
+  joinedAt?: number;
+  /** Public standing, each by its subject's own setting: `renown: <band>`, `skilled: …`. */
+  standing?: string[];
+}
+
+/** Ask who someone is — see {@link PersonTipResultEnvelope}. */
+export interface PersonTipMessage {
+  type: 'person-tip';
+  requestId: string;
+  /** A player's identity path (`/platform/agent/Avatar/<id>`), or `#<stuffId>` for a body a line names. */
+  who: string;
+}
+
+/** The answer: `tip: null` for nobody the asker may be told of. */
+export interface PersonTipResultEnvelope {
+  type: 'person-tip-result';
+  frameId: number;
+  requestId: string;
+  who: string;
+  tip: PersonTip | null;
+}
+
+/**
  * ⭐ Ask for a Locality's civic facts — a crumb's tooltip (navigation card
  * W8). Answered only for a Locality the asker's own map holds a claim for:
  * a place you have not been gets the same `null` as no such place.
@@ -4832,6 +4874,7 @@ export type Envelope =
   | AffordanceResultEnvelope
   | AffordanceErrorEnvelope
   | WikiExcerptResultEnvelope
+  | PersonTipResultEnvelope
   | LocalityFactsResultEnvelope
   | DraftResultEnvelope
   | PreviewResultEnvelope
@@ -4865,6 +4908,7 @@ export type EnvelopeTemplate =
   | Omit<AffordanceResultEnvelope, 'frameId'>
   | Omit<AffordanceErrorEnvelope, 'frameId'>
   | Omit<WikiExcerptResultEnvelope, 'frameId'>
+  | Omit<PersonTipResultEnvelope, 'frameId'>
   | Omit<LocalityFactsResultEnvelope, 'frameId'>
   | Omit<DraftResultEnvelope, 'frameId'>
   | Omit<PreviewResultEnvelope, 'frameId'>

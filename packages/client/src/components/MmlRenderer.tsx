@@ -32,7 +32,7 @@ import { tokens } from './ui';
 import { useSpoilerOpen } from './doc/blocks';
 import { Tip } from './tooltip/Tip';
 import type { TipSpec } from './tooltip/useTip';
-import { thingTip, termTip } from '../services/tooltipSource';
+import { personTip, thingTip, termTip } from '../services/tooltipSource';
 import { commandDoc, detailDoc, wayDoc } from './doc/docs';
 import type { TooltipDoc } from '@saxonberg/types';
 import { Illustration } from './doc/Illustration';
@@ -248,6 +248,12 @@ const PLAYER_IDENTITY = /^\/platform\/agent\/Avatar\/([A-Za-z0-9_-]+)$/;
 export function commandForMention(who: string): string | null {
   const m = PLAYER_IDENTITY.exec(who);
   return m === null ? null : `score @${m[1]}`;
+}
+
+/** A mention's own words, without its `@` — the person tooltip's heading when you know no other name. */
+function mentionWords(nodes: readonly MmlNode[]): string {
+  const flat = (ns: readonly MmlNode[]): string => ns.map((n) => (n.kind === 'text' ? n.text : flat(n.children))).join('');
+  return flat(nodes).replace(/^@/, '');
 }
 
 /** A `web` reference's address and domain — `http:`/`https:` only, re-checked here; else `null`. */
@@ -720,8 +726,9 @@ function renderNode(
       // click sends `score @<id>`, MQL's anchor for one player anywhere.
       const cmd = commandForMention(node.attrs.who ?? '');
       if (cmd === null) return mention;
+      // ⭐ Hover says who it is (W11): your relationship, their public card.
       return (
-        <Tip key={key} tip={commandDoc(cmd)}>
+        <Tip key={key} tip={personTip(node.attrs.who ?? '', mentionWords(node.children), cmd)}>
           <ClickableSpan
             data-mention
             onClick={(e) => handleAffordanceClick(e, cmd, ctx.onCommandClick)}

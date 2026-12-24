@@ -48,6 +48,7 @@ import { handleClientStateWrite } from './clientState';
 import { handleReactionExpand } from './reaction';
 import { handleAffordanceResolve } from './affordance';
 import { handleWikiExcerpt } from './wiki';
+import { handlePersonTip } from './person';
 import { handleLocalityFacts } from './locality';
 import { handleComposeSuggest, handleDraftRead, handleDraftWrite, handlePreviewRender } from './compose';
 
@@ -65,6 +66,7 @@ export const inboundHandlers: Record<string, InboundHandler> = {
   'reaction-expand': handleReactionExpand,
   'affordance-resolve': handleAffordanceResolve,
   'wiki-excerpt': handleWikiExcerpt,
+  'person-tip': handlePersonTip,
   'locality-facts': handleLocalityFacts,
   'draft-write': handleDraftWrite,
   'draft-read': handleDraftRead,

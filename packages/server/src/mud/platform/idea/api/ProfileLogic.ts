@@ -16,7 +16,8 @@ import { AccessApi } from '../../../api/access';
 import { CompactApi } from '../../../api/compact';
 import { ShellApi } from '../../../api/shell';
 import { SocialApi } from '../../../api/social';
-import type { PresenceStatus } from '@saxonberg/types';
+import type { PersonTip, PresenceStatus } from '@saxonberg/types';
+import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
 import { Band } from '../../../lib/standing/Band';
 import type { PrivacyKind } from '../../../lib/social/Privacy';
 import { SecurityApi } from '../../../api/security';
@@ -286,6 +287,111 @@ export class ProfileLogic extends ApiLogic {
       if (word) card.yourRegard = word;
     }
     return card;
+  }
+
+  /**
+   * See {@link NotifyPolicy.composePersonTip} — who someone is, at tooltip
+   * size (forums W11). `who` is a player's identity path or `#<stuffId>` of
+   * a body a line names; `null` for anyone else.
+   *
+   * ⭐⭐ Every read is keyed and already kept (P34–P36) — the cost is the
+   * answer's, never the world's:
+   *  - the body: `PlayerApi.findAvatarByPlayerId` / `StuffApi.findById`
+   *    (one map get each); absent → the asker's own memory alone;
+   *  - the relationship: the asker's OWN contacts (their list) and their
+   *    acquaintance belief (`knownNameOf`, one keyed recall);
+   *  - the card facts `score` shows a stranger, off the live body's fields;
+   *  - the account's age: the body's own user record, held in memory;
+   *  - standing: the renown aggregate's cached read and the competence
+   *    digest's cache — never a fold, never a ledger walk.
+   * ⚠ Dropped for cost: card facts and account age for someone NOT in the
+   * world (a stored record has no privacy or disguise seam to ask, and
+   * offline people are the person handle's).
+   */
+  @CallSecurity(ProfileViewerCallers)
+  public personTip(viewer: Stuff, who: string): PersonTip | null {
+    // The relationship is the asker's own: only the asker may ask it.
+    AccessApi.requireActor(viewer);
+    const byLine = who.startsWith('#');
+    let body: Stuff | null = null;
+    if (byLine) {
+      const found = StuffApi.findById(who.slice(1));
+      body = found && PlayerApi.isAvatarStuff(found) ? found : null;
+      if (body === null) return null;
+    } else if (PlayerApi.isAvatarIdentityPath(who)) {
+      body = PlayerApi.findAvatarByPlayerId(who.slice(AVATAR_IDENTITY_PREFIX.length)) ?? null;
+    } else {
+      return null;
+    }
+    const identity = body?.getIdentityPath() ?? who;
+    const self = body !== null ? viewer.stuffId === body.stuffId : viewer.getIdentityPath() === identity;
+    const masked =
+      !self && body !== null && MixinApi.isDisguisable(body) && !!body.getDisguise()?.masksIdentity;
+    if (masked) {
+      // ⚠ A disguise that hides who they are: a line's speaker is told only
+      // as they look; a name (a mention) must not tie the disguise to them.
+      return byLine && body !== null
+        ? { name: body.describeFor(viewer), relation: { kind: 'stranger' }, here: true }
+        : { name: null, relation: this.relationTo(viewer, identity), here: false };
+    }
+    const relation: PersonTip['relation'] = self ? { kind: 'self' } : this.relationTo(viewer, identity);
+    if (body === null) {
+      const known = MixinApi.isBeliefStore(viewer) ? viewer.knownNameOf(identity) : null;
+      return { name: known, relation, here: false };
+    }
+    const tip: PersonTip = {
+      name: self ? body.getPresentation() : body.describeFor(viewer),
+      relation,
+      here: true,
+    };
+    const physical: string[] = [];
+    if (MixinApi.isOrganism(body)) {
+      const common = body.getSpecies()?.getCommonNames()[0];
+      if (common) physical.push(common);
+      const sex = body.getSex();
+      if (sex) physical.push(sex);
+    }
+    if (MixinApi.isGendered(body)) physical.push(String(body.getPronouns()));
+    if (MixinApi.isOrganism(body)) {
+      const stage = body.getLifecycleState();
+      if (stage) physical.push(stage);
+    }
+    if (physical.length) tip.physical = physical;
+    const facts: string[] = [];
+    if (PlayerApi.isAvatarStuff(body)) {
+      const country = ConnectionApi.originOf(body.getPlayerId()).country;
+      if (country) facts.push(`From ${country}`);
+      const createdAt = body.getUser()?.createdAt;
+      if (createdAt && Date.now() - createdAt.getTime() < NEW_ARRIVAL_WINDOW_MS) tip.joinedAt = createdAt.getTime();
+    }
+    const status = this.statusForViewer(viewer, body);
+    if (status && status !== 'active') facts.push(status);
+    if (facts.length) tip.facts = facts;
+    const standing: string[] = [];
+    if (shows(body, 'renown')) standing.push(`renown: ${Band.fromScalar(RenownApi.renownOf(subjectIdOf(body))).name}`);
+    const bands = MixinApi.isAdvancing(body) && shows(body, 'competence') ? (body.competenceDigestCached() ?? []) : [];
+    if (bands.length) standing.push(`skilled: ${bands.map((b) => `${b.discipline} (${b.band})`).join(', ')}`);
+    if (standing.length) tip.standing = standing;
+    return tip;
+  }
+
+  /**
+   * The asker's relationship to the person at `identity` — off the asker's
+   * OWN records: the first of their lists that keeps that character, else
+   * whether they know a name for them. Bounded by the asker's list.
+   */
+  private relationTo(viewer: Stuff, identity: string): PersonTip['relation'] {
+    if (MixinApi.isContacts(viewer) && identity.startsWith(AVATAR_IDENTITY_PREFIX)) {
+      const playerId = identity.slice(AVATAR_IDENTITY_PREFIX.length);
+      const labels = viewer
+        .allContacts()
+        .filter((e) => e.kind === 'avatar' && e.playerId === playerId)
+        .map((e) => e.label)
+        .sort();
+      if (labels[0] !== undefined) return { kind: 'contact', label: labels[0] };
+    }
+    if (MixinApi.isBeliefStore(viewer) && viewer.knownNameOf(identity) !== null) return { kind: 'introduced' };
+    return { kind: 'stranger' };
   }
 
   /**

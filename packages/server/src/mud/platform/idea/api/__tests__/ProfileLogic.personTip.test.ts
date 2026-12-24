@@ -1,0 +1,158 @@
+/**
+ * ProfileLogic.personTip — who someone is, at tooltip size (forums W11).
+ *
+ * ⭐ What it may say is the asker's own relationship plus what `score`
+ * shows a stranger, read from what is already kept:
+ *  - a stranger's tip carries no contacts label, no name they were never
+ *    told, nothing a privacy setting keeps;
+ *  - someone not in the world gets the asker's memory alone (no card);
+ *  - a disguise that hides who they are is never tied to them;
+ *  - the asker must be who is acting; anyone not a player gets nothing.
+ *
+ * The substrate Apis are stubbed (the `ProfileLogic.test.ts` precedent):
+ * a pure logic test — no DB, no perception, no real mixins.
+ */
+
+import "../../../../../test-bootstrap";
+
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { MixinApi } from '../../../../api/mixin';
+import { PlayerApi } from '../../../../api/player';
+import { RenownApi } from '../../../../api/renown';
+import { ConnectionApi } from '../../../../api/connection';
+import { ShellApi } from '../../../../api/shell';
+import { StuffApi } from '../../../../api/stuff';
+import { ProxyApi } from '../../../../api/proxy';
+import { AccessApi } from '../../../../api/access';
+import type { Stuff } from '../../../../lib/stuff/Stuff';
+import { ProfileLogic } from '../ProfileLogic';
+
+function logicRaw(): ProfileLogic {
+  const proxy = StuffApi.createSync(() => new ProfileLogic());
+  return (proxy as never as Record<symbol, ProfileLogic>)[ProxyApi.RAW_TARGET]!;
+}
+
+const REMY = '/platform/agent/Avatar/p-remy';
+const DAY = 86_400_000;
+
+/** A player body: Remy, who shows nothing by her settings unless `shown`. */
+function makeRemy(opts: { shown?: boolean; masked?: boolean; joined?: number } = {}): Stuff {
+  return {
+    stuffId: 's-remy',
+    getIdentityPath: () => REMY,
+    getTemplatePath: () => '/platform/agent/Avatar',
+    getPlayerId: () => 'p-remy',
+    getPresentation: () => 'Remy',
+    describeFor: () => 'a short dwarf',
+    getSpecies: () => ({ getCommonNames: () => ['dwarf'] }),
+    getLifecycleState: () => 'adult',
+    getSex: () => 'female',
+    getPronouns: () => 'she/her',
+    getDisguise: () => (opts.masked ? { masksIdentity: true } : null),
+    getUser: () => ({ createdAt: new Date(opts.joined ?? Date.now() - 2 * DAY) }),
+    presenceStatus: () => 'active',
+    showsTo: () => opts.shown === true,
+    competenceDigestCached: () => [{ discipline: 'smithing', band: 'novice' }],
+  } as unknown as Stuff;
+}
+
+function makeViewer(opts: { contacts?: { kind: 'avatar'; playerId: string; label: string }[]; known?: string | null } = {}): Stuff {
+  return {
+    stuffId: 's-ava',
+    getIdentityPath: () => '/platform/agent/Avatar/p-ava',
+    allContacts: () => opts.contacts ?? [],
+    knownNameOf: () => opts.known ?? null,
+  } as unknown as Stuff;
+}
+
+function stub(live: Stuff | undefined): void {
+  vi.spyOn(AccessApi, 'requireActor').mockImplementation(() => {});
+  vi.spyOn(AccessApi, 'isReader').mockReturnValue(false);
+  vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(live as never);
+  vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation((s: Stuff) => s.stuffId === 's-remy');
+  vi.spyOn(StuffApi, 'findById').mockImplementation((id: string) => (live && id === live.stuffId ? live : undefined));
+  vi.spyOn(MixinApi, 'isOrganism').mockReturnValue(true);
+  vi.spyOn(MixinApi, 'isGendered').mockReturnValue(true);
+  vi.spyOn(MixinApi, 'isDisguisable').mockReturnValue(true);
+  vi.spyOn(MixinApi, 'isContacts').mockReturnValue(true);
+  vi.spyOn(MixinApi, 'isBeliefStore').mockReturnValue(true);
+  vi.spyOn(MixinApi, 'isPrivacy').mockReturnValue(true);
+  vi.spyOn(MixinApi, 'isAdvancing').mockReturnValue(true);
+  vi.spyOn(ConnectionApi, 'originOf').mockReturnValue({ country: 'Canada' } as never);
+  vi.spyOn(ShellApi, 'resolveSetting').mockReturnValue('anyone' as never);
+  vi.spyOn(RenownApi, 'renownOf').mockReturnValue(0);
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  StuffApi.clearAll();
+});
+
+describe('ProfileLogic.personTip', () => {
+  it('a stranger in the world: how they look, the card facts, New here — nothing private', () => {
+    const remy = makeRemy();
+    stub(remy);
+    const viewer = makeViewer();
+    const tip = logicRaw().personTip(viewer, REMY)!;
+    expect(AccessApi.requireActor).toHaveBeenCalledWith(viewer);
+    expect(tip.name).toBe('a short dwarf');
+    expect(tip.relation).toEqual({ kind: 'stranger' });
+    expect(tip.here).toBe(true);
+    expect(tip.physical).toEqual(['dwarf', 'female', 'she/her', 'adult']);
+    expect(tip.facts).toEqual(['From Canada']);
+    expect(tip.joinedAt).toBeGreaterThan(Date.now() - 3 * DAY);
+    // ⭐ Her settings keep her renown and skills: neither is shown.
+    expect(tip.standing).toBeUndefined();
+    expect(JSON.stringify(tip)).not.toContain('Remy');
+  });
+
+  it('standing shows only by the subject\'s own setting, from the cached reads', () => {
+    stub(makeRemy({ shown: true, joined: Date.now() - 30 * DAY }));
+    const tip = logicRaw().personTip(makeViewer(), '#s-remy')!;
+    expect(tip.standing).toEqual(['renown: dormant', 'skilled: smithing (novice)']);
+    // An old account is not new.
+    expect(tip.joinedAt).toBeUndefined();
+  });
+
+  it('your relationship is your own: the first of your lists that keeps them, else introduced', () => {
+    stub(makeRemy());
+    const contact = logicRaw().personTip(
+      makeViewer({ contacts: [{ kind: 'avatar', playerId: 'p-remy', label: 'smiths' }, { kind: 'avatar', playerId: 'p-remy', label: 'friends' }] }),
+      REMY,
+    )!;
+    expect(contact.relation).toEqual({ kind: 'contact', label: 'friends' });
+    const met = logicRaw().personTip(makeViewer({ known: 'Remy' }), REMY)!;
+    expect(met.relation).toEqual({ kind: 'introduced' });
+  });
+
+  it('not in the world: your memory alone — the name you know, your relationship, no card read', () => {
+    stub(undefined);
+    const tip = logicRaw().personTip(
+      makeViewer({ known: 'Remy', contacts: [{ kind: 'avatar', playerId: 'p-remy', label: 'friends' }] }),
+      REMY,
+    )!;
+    expect(tip).toEqual({ name: 'Remy', relation: { kind: 'contact', label: 'friends' }, here: false });
+    expect(ConnectionApi.originOf).not.toHaveBeenCalled();
+  });
+
+  it('a disguise that hides who they are is never tied to them', () => {
+    stub(makeRemy({ masked: true }));
+    const viewer = makeViewer({ contacts: [{ kind: 'avatar', playerId: 'p-remy', label: 'friends' }] });
+    // Hovered on a line's body: only how they look.
+    expect(logicRaw().personTip(viewer, '#s-remy')).toEqual({ name: 'a short dwarf', relation: { kind: 'stranger' }, here: true });
+    // Hovered on a name: nothing ties the name to the body in the room.
+    expect(logicRaw().personTip(viewer, REMY)).toEqual({ name: null, relation: { kind: 'contact', label: 'friends' }, here: false });
+  });
+
+  it('anyone not a player gets nothing', () => {
+    stub(undefined);
+    expect(logicRaw().personTip(makeViewer(), '#s-gus')).toBeNull();
+    expect(logicRaw().personTip(makeViewer(), '/world/terminus/agent/gus')).toBeNull();
+  });
+
+  it('your own name: This is you', () => {
+    const remy = makeRemy();
+    stub(remy);
+    expect(logicRaw().personTip(remy, REMY)?.relation).toEqual({ kind: 'self' });
+  });
+});

@@ -25,6 +25,7 @@ import type { GroupRef } from "./GroupProvider";
 import { PRESENCE_FORMAT_DEFAULT, type NotifyRule } from "./NotifyRule";
 import type { Stuff } from "../stuff/Stuff";
 import type { Mml } from "../../api/mml";
+import type { PersonTip } from "@saxonberg/types";
 import type {
   ResolvedRule,
   RuleForOptions,
@@ -112,6 +113,13 @@ export interface NotifyPolicy {
   composeOccupants(occupants: Stuff[], roomSize: number): Promise<Mml>;
   /** The full inspection card for `target`, viewer-redacted. */
   composeProfileCard(target: Stuff): Promise<ProfileCard>;
+  /**
+   * ⭐ Who someone is, at tooltip size (forums W11): this viewer's own
+   * relationship to them and what `score` shows a stranger, from what is
+   * already kept. `who` is an identity path or `#<stuffId>`; `null` for
+   * nobody this viewer may be told of. Asked only as the viewer acting.
+   */
+  composePersonTip(who: string): PersonTip | null;
   /** The one viewer-lensed roster row for `target` (`who` / live card). */
   composeRosterRow(target: Stuff): RosterRow;
   /** Push a full viewer-lensed roster snapshot to this viewer's session. */
@@ -287,6 +295,10 @@ export function NotifyPolicyMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     public composeProfileCard(target: Stuff): Promise<ProfileCard> {
       return profileLogic().composeCard(this as unknown as Stuff, target);
+    }
+
+    public composePersonTip(who: string): PersonTip | null {
+      return profileLogic().personTip(this as unknown as Stuff, who);
     }
 
     public composeRosterRow(target: Stuff): RosterRow {
