@@ -145,6 +145,15 @@ describe('observes', () => {
     expect(wants.outranks(new Urgency('pressing', 'reaches for the order book'), 'social', 'work')).toBe(true);
   });
 
+  it('⭐ two beats at once keep the day once — the second asks before the first lamp has landed (drive step 12)', async () => {
+    const shared: Record<string, unknown> = {};
+    const a = { ...ctx(), state: shared };
+    const b = { ...ctx(), state: shared };
+    await Promise.all([observes.act(a), observes.act(b)]);
+    expect(lampsOnTheBar()).toHaveLength(1);
+    expect(lines.filter((l) => l.startsWith('lights a lamp'))).toHaveLength(1);
+  });
+
   it('runs once per shift-day: the lamp standing is the memory', async () => {
     await beat();
     expect(await beat()).toBe(false);

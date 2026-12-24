@@ -77,6 +77,7 @@ export const brain = class {
    * observance's own lines are what the room sees.
    */
   static async urgency(ctx: BrainContext): Promise<Urgency> {
+    if (ctx.state.keeping === true) return new Urgency('idle');
     return (await observance(ctx)) ? new Urgency('critical') : new Urgency('idle');
   }
 
@@ -87,30 +88,45 @@ export const brain = class {
   }
 
   static async act(ctx: BrainContext): Promise<void> {
-    const now = await observance(ctx);
-    if (!now) return;
-    if (now.kind === 'clear') {
-      takeDown(ctx, now.prop);
-      return;
-    }
-    const prop = await StuffApi.clone(String(ctx.config.prop));
-    if (!MixinApi.isContainable(prop)) {
-      throw new Error(`observes: prop '${String(ctx.config.prop)}' is not a thing that can be set down`);
-    }
-    ContainmentApi.move(prop, now.fixture, 'on');
-    const steps = Array.isArray(ctx.config.steps) ? (ctx.config.steps as ObservanceStep[]) : [];
-    for (const step of steps) {
-      if (typeof step.free === 'string') {
-        ctx.emoteFree(step.free);
-      } else if (typeof step.say === 'string') {
-        const language = typeof step.language === 'string'
-          ? await CultureApi.languages().ensure(step.language)
-          : undefined;
-        ctx.say(step.say, undefined, language);
-      }
+    // ⭐ One observance at a time (culture-language drive step 12): the prop
+    // is the memory, but it stands only once the clone has landed, and a
+    // second beat — a `critical` rebeat, a staged one — that asks in between
+    // finds no lamp and keeps the day again. Claimed before the first await.
+    if (ctx.state.keeping === true) return;
+    ctx.state.keeping = true;
+    try {
+      await keep(ctx);
+    } finally {
+      ctx.state.keeping = false;
     }
   }
 } satisfies BrainStatics;
+
+/** One beat's observance: keep the day, or take it down. */
+async function keep(ctx: BrainContext): Promise<void> {
+  const now = await observance(ctx);
+  if (!now) return;
+  if (now.kind === 'clear') {
+    takeDown(ctx, now.prop);
+    return;
+  }
+  const prop = await StuffApi.clone(String(ctx.config.prop));
+  if (!MixinApi.isContainable(prop)) {
+    throw new Error(`observes: prop '${String(ctx.config.prop)}' is not a thing that can be set down`);
+  }
+  ContainmentApi.move(prop, now.fixture, 'on');
+  const steps = Array.isArray(ctx.config.steps) ? (ctx.config.steps as ObservanceStep[]) : [];
+  for (const step of steps) {
+    if (typeof step.free === 'string') {
+      ctx.emoteFree(step.free);
+    } else if (typeof step.say === 'string') {
+      const language = typeof step.language === 'string'
+        ? await CultureApi.languages().ensure(step.language)
+        : undefined;
+      ctx.say(step.say, undefined, language);
+    }
+  }
+}
 
 /**
  * Keep the day (today is the holiday, the host is on shift, the fixture is
