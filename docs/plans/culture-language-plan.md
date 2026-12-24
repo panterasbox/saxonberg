@@ -984,4 +984,22 @@ chosen; `chronicle`; the bar's `look`; `talk to tolla`; `read board`; `calendar`
 
 ## Drive record
 
-*(appended at build time)*
+**Run of 2026-12-24** (`culture-language.dirty.wire.test.ts` on the live pack set, fresh `reset:db`, 623 s):
+**drive 16/18 walk 6/6** (walk 26 s in browser). Steps 6 (the mutter) and 14 (Dave lent the inventory) red, both on
+body state: Tolla `fends` (she shivers — the bar is cold, and her costume removes the kind's jumper) and Dave's
+intention is *goes to bed* (critical) — bartenders come on shift exhausted. B2: every other step failed on its own
+mark. Staging aid `stageClockAt` (harness) rewrites the world-down clock row + restart, so 1 Ingot needs no 210-day walk;
+steps 13–14 run before the date warp.
+
+Defects the drive found, fixed: a regular stepping out and back was not greeted again (departure announced before
+the body moved — kernel, pre-existing) `a89b3fba8f`; *Dakk brund.* was said to one listener, approved to the room
+(`aloud: true`) `99d07f1e83`; `restocks` pressed whenever any par line was short (always, in a fresh world) so Tolla
+never idled or kept First Cut — now pressing only while a line can still be ordered, and `observes` critical on the day
+`b4b27d6ee3`; the PM could not name the soul committee by its leaf `b4bf5b3fe9`; First Cut kept twice on two
+simultaneous beats `7d5ba2c8cb`; the roll call's status for a covering proprietor and a dismissed hand `f4f521f544`.
+`lint:wire-content` 139 → 141 (the drive names the bar's cast; test-only).
+
+Found, not fixed (to the owner): exhausted bartenders (organism sleep × off-stage roster time); the cold bar; *"Your
+chronicle is just beginning."* only shows with no deeds; automod counts dialogue-wheel choices as speech; a dismissed
+hand still stands at the station and her house card re-deals every tick; a focused `look` in the dark shows the board;
+sunset time at 07:25. Soak drive written, not run.
