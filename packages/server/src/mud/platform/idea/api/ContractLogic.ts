@@ -981,11 +981,27 @@ async function postImpl(spec: GigSpec): Promise<PostGigResult> {
   // postings from its members only, and a posting fee goes to its holder.
   const board = await boardRulesAt(spec.boardPath);
   if (board !== null && !(await mayUseBoard(board, poster))) throw await membersOnlyRefusal(board);
-  const fee = board?.fee ?? BankingApi.money(0);
 
   const issuer = await resolveIssuer(poster, spec.asBusiness === true);
   if (!issuer.ok) return { ok: false, reason: issuer.reason };
+  return writeGig(spec, issuer, board, spec.originPath ?? originOfPoster(poster));
+}
 
+/**
+ * ⭐ The gig's write, after every gate of the poster's (front-page D31): the
+ * record, the bounty's stake held, the board's fee, the row, the event and
+ * the paper — shared by a poster's `job post` ({@link postImpl}) and a
+ * house's opening orders ({@link postOpeningOrdersImpl}), which posts as
+ * the house with nobody acting. One write, two callers who differ only in
+ * who answers for the post.
+ */
+async function writeGig(
+  spec: GigSpec,
+  issuer: { party: ContractParty; accountId: string },
+  board: BoardRules | null,
+  origin: string,
+): Promise<PostGigResult> {
+  const fee = board?.fee ?? BankingApi.money(0);
   let feePayee: string | null = null;
   if (board !== null && fee.minor > 0) {
     feePayee = await feePayeeOf(board, issuer.accountId);
@@ -1001,7 +1017,7 @@ async function postImpl(spec: GigSpec): Promise<PostGigResult> {
   // Where the work starts. An explicit `--from` wins; otherwise the
   // poster's own environment, which is the right answer for an NPC
   // posting from its floor and costs the caller nothing.
-  record.origin = spec.originPath ?? originOfPoster(poster);
+  record.origin = origin;
   record.issuer = issuer.party;
   record.issuerAccountId = issuer.accountId;
   record.claimMode = spec.claimMode;
@@ -2144,7 +2160,104 @@ async function openingAdvanceImpl(businessKey: string): Promise<IssueLoanResult>
   const txId = await BankingApi.advance(treasury, borrowerAccount, Money.of(principalMinor, currency), `opening advance ${record.contractId}`);
   await appendEvent(record.contractId, "advanced", { counterparty: borrowerKey, txId, memo: "opening advance" });
   await fileInstrument(record);
+  // ⭐ The house's opening orders go up with the money that funds them
+  // (front-page D31) — on the advance's own once-test, so a restart, which
+  // finds the advance already lent, posts nothing.
+  await postOpeningOrdersImpl(business, borrowerAccount);
   return { ok: true, contractId: record.contractId, advanced: principalMinor };
+}
+
+/**
+ * ⭐⭐ **The house's opening orders** (front-page D31; owner, 2026-12-23 G1:
+ * *"its all just staged content"*): each `openingOrders` entry on the
+ * Business row posted once, as the house, right after the Treasury lends
+ * its opening advance — the same gig its keeper's `job post supply …
+ * --bounty --business --from <supplier>` makes. The par line's category,
+ * unit and supplier; count = pieces × what one piece holds; reward = the
+ * pieces at the supplier counter's posted price + the carriage
+ * (`counter.pieceFor`, the keeper's own arithmetic); destination, board and
+ * carriage from the purchasing seat's duty. Each bounty escrows its reward
+ * from the house's account, which the advance has just funded — a loan and
+ * escrows, no new money door. An order the house cannot word, price or fund
+ * is not posted, and is said (P3).
+ */
+async function postOpeningOrdersImpl(business: Stuff & BusinessShape, accountId: string): Promise<void> {
+  const orders = business.getOpeningOrders();
+  if (orders.length === 0) return;
+  const where = business.getIdentityPath() ?? "";
+  const duty = purchasingDutyOf(business);
+  if (duty === null) {
+    console.warn(`ContractLogic: ${where} names opening orders but no purchasing duty names a board, a bench and a carriage — none posted`);
+    return;
+  }
+  const board = await boardRulesAt(duty.board);
+  const unitMinor = BankingApi.money(1).minor;
+  const carriageMinor = BankingApi.money(duty.carriage).minor;
+  for (const order of orders) {
+    const skip = (why: string): void =>
+      console.warn(`ContractLogic: ${where}'s opening order for ${order.pieces} of ${order.category} is not posted — ${why}`);
+    const line = business.getParLines().find((l) => l.category === order.category);
+    if (!line || line.supplier === "") {
+      skip("the house has no par line for it with a supplier");
+      continue;
+    }
+    const supplier = await StuffApi.singleton(line.supplier).catch(() => null);
+    const at = supplier !== null && MixinApi.isBusiness(supplier) ? await supplier.supplyCounter() : null;
+    const fromPath = at?.room.getTemplatePath() ?? "";
+    if (at === null || fromPath === "") {
+      skip(`its supplier ${line.supplier} sells from no counter`);
+      continue;
+    }
+    const piece = at.counter.pieceFor(line);
+    if (piece === null) {
+      skip(`${fromPath}'s counter sells nothing of it`);
+      continue;
+    }
+    // Whole zorkmids, in minor so a fractional price multiplies exactly.
+    const rewardMinor = Math.ceil((order.pieces * piece.priceMinor + carriageMinor) / unitMinor) * unitMinor;
+    if (BankingApi.balanceOf(accountId).minor < rewardMinor) {
+      skip(`the house cannot fund ${Money.of(rewardMinor, BankingApi.compactCurrency()).render()}`);
+      continue;
+    }
+    const condition: ConditionData = {
+      template: "supply",
+      item: { kind: "category", category: line.category, unit: line.unit },
+      destinationPath: duty.bench,
+      count: Math.round(order.pieces * piece.holds * 1000) / 1000,
+    };
+    const invalid = Condition.validate(condition);
+    if (invalid) {
+      skip(invalid);
+      continue;
+    }
+    const posted = await writeGig(
+      { boardPath: duty.board, condition, rewardMinor, claimMode: "open-bounty", asBusiness: true },
+      { party: party("business", where), accountId },
+      board,
+      fromPath,
+    );
+    if (!posted.ok) skip(posted.reason);
+  }
+}
+
+/**
+ * The purchasing seat's duty that orders for the house (front-page D31): the
+ * first duty of a `purchases` seat whose config names a board, a bench and
+ * a carriage — the keeper's own config, read for the house's opening
+ * orders. Null when no seat's duty names all three.
+ */
+function purchasingDutyOf(house: Stuff & BusinessShape): { board: string; bench: string; carriage: number } | null {
+  for (const position of house.getPositions()) {
+    if (!position.purchases) continue;
+    for (const duty of position.duties) {
+      const config = duty.config ?? {};
+      const carriage = Number(config.reward);
+      if (typeof config.board === "string" && typeof config.bench === "string" && Number.isFinite(carriage) && carriage > 0) {
+        return { board: config.board, bench: config.bench, carriage };
+      }
+    }
+  }
+  return null;
 }
 
 export type IssueNoteResult = { ok: true; contractId: string; principal: number; paperPath: string } | LoanRefusal;

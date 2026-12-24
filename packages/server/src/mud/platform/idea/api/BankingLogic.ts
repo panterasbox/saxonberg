@@ -874,20 +874,30 @@ export interface PerpetualReconcile {
  * ⭐ **The perpetual rule** — lane two, permanent money for the state
  * (economic bootstrap D9). The treasury issues a perpetual — a claim the
  * state pays on forever and never redeems — and the reserve buys it by
- * rule: `reserve.moneyPerActiveMember × active members`. If what it has
- * bought so far is short of that, it buys the difference: one `mint`
- * leg, ISSUANCE → the treasury, category `perpetual`, memo the member
- * count it was computed from. It never redeems. Runs on every treasury
- * touch — observe-first, no scheduler — and a member can read the
- * Schedule and predict it, which is the test for a rule versus an act.
+ * rule: `reserve.stagedFloat + reserve.moneyPerActiveMember × active
+ * members`. If what it has bought so far is short of that, it buys the
+ * difference: one `mint` leg, ISSUANCE → the treasury, category
+ * `perpetual`, memo the float and the member count it was computed from.
+ * It never redeems. Runs on every treasury touch — observe-first, no
+ * scheduler — and a member can read the Schedule and predict it, which is
+ * the test for a rule versus an act.
+ *
+ * ⭐ The STAGED FLOAT (front-page D31; owner, 2026-12-23: *"Seed the
+ * treasury."*) is the term that holds with nobody active: a reset world's
+ * first treasury touch — the bar's stand-up asking for its opening advance
+ * — buys it, so the advance is lent at boot. Bought once per world, by the
+ * same rule and through the same door: the lane's outstanding is the
+ * ledger's running sum, so a restart finds the target already met and buys
+ * nothing, and a reset (the ledger wiped) buys it again. Money Act 3.1.
  */
 async function reconcilePerpetualImpl(
   currency: string,
 ): Promise<PerpetualReconcile> {
   const perMember = Math.floor(dialNumber(AppSettingKeys.reserveMoneyPerActiveMember));
+  const float = Math.floor(dialNumber(AppSettingKeys.reserveStagedFloat));
   const activeMembers = await PlayerApi.activeMemberCount();
-  // The dial is whole zorkmids a member; the target is minor (D14).
-  const target = BankingApi.money(perMember).minor * activeMembers;
+  // The dials are whole zorkmids; the target is minor (D14).
+  const target = BankingApi.money(float).minor + BankingApi.money(perMember).minor * activeMembers;
   // ⚠ Check-then-mint is one section of the ledger's order (D1): two
   // treasury touches at once must not both read the same shortfall and
   // both buy it.
@@ -903,10 +913,14 @@ async function reconcilePerpetualImpl(
           from: Account.ISSUANCE,
           to: treasury,
           amount: minted,
-          memo: `perpetual: ${activeMembers} active member(s) at ${perMember}`,
+          memo: `perpetual: the staged float ${float} + ${activeMembers} active member(s) at ${perMember} (Money Act 3.1)`,
           category: "perpetual",
         },
       ]);
+      console.info(
+        `BankingLogic: the perpetual rule bought ${minted} ${currency} (minor) for the treasury — ` +
+          `the staged float ${float} + ${activeMembers} active member(s) at ${perMember} (Money Act 3.1)`,
+      );
     }
     return { currency, activeMembers, target, outstanding: outstanding + minted, minted };
   });

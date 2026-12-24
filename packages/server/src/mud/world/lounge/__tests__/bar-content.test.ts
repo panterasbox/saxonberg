@@ -47,7 +47,7 @@ function brandKeys(): Set<string> {
   );
 }
 
-describe("Dave's Bar — the rail is bought, never populated (libations D14)", () => {
+describe("Dave's Bar — the rail is staged once, then bought (libations D14, front-page D28)", () => {
   // ⭐ The EFFECTIVE props. Dave's Bar `extends`
   // `/trade/hospitality/place/bar`, so the stations, the tools and
   // the stools come from the parent and this row states five lines.
@@ -60,11 +60,32 @@ describe("Dave's Bar — the rail is bought, never populated (libations D14)", (
     );
   };
 
-  it("no bottle rides `props` — the keeper's restocks beat stocks the rail by ORDERING", () => {
-    for (const t of populates()) expect(t, t).not.toMatch(/bottle|keg|crate/);
-    for (const f of ["gin-bottle", "vermouth-bottle", "rum-bottle", "lime-bottle"]) {
-      expect(existsSync(`${LOUNGE_DIR}thing/${f}.yaml`), f).toBe(false);
+  it("⭐ the opening rail is STAGED on the back-bar of a kept room, short by exactly the house's opening orders (front-page D28–D31)", () => {
+    const eff = effectiveRow('/world/lounge/place/bar', INHERIT.rows, INHERIT.rules);
+    const props = (eff.data.props ?? []) as (string | { template: string; count?: number; on?: string })[];
+    const business = loadLounge("idea/business.yaml").data ?? {};
+    const lines = business.parLines as { category: string; exemplar?: string }[];
+    const staged = (path: string): { count: number; on?: string } | null => {
+      const e = props.find((p) => typeof p === "object" && p.template === path) as { count?: number; on?: string } | undefined;
+      return e ? { count: e.count ?? 1, on: e.on } : null;
+    };
+    // Every bought line's piece stands on the back-bar.
+    for (const l of lines) {
+      if (!l.exemplar || ["coupe", "rocks", "highball", "collins", "pint", "wine", "flute", "mug", "copper-mug"].includes(l.category)) continue;
+      expect(staged(l.exemplar)?.on, l.category).toBe("/trade/hospitality/thing/back-bar");
     }
+    // The three opening orders, and the rail short by exactly them.
+    expect(business.openingOrders).toEqual([
+      { category: "ale", pieces: 1 },
+      { category: "gin", pieces: 2 },
+      { category: "lime", pieces: 2 },
+    ]);
+    expect(staged("/world/eternal-city/merchant/thing/keg/ale-keg")?.count).toBe(2); // 40 of 60 L
+    expect(staged("/world/eternal-city/merchant/thing/spirit-bottle/gin")?.count).toBe(6); // 4.5 of 6 L
+    expect(staged("/world/eternal-city/greengrocer/thing/produce-bag/limes")?.count).toBe(2); // + 8 loose = 28 of 48
+    expect(staged("/trade/farming/thing/provision/lime")?.count).toBe(8);
+    // The bar is a KEPT room: the rail is laid once, then kept by its record.
+    expect(loadLounge("place/bar.yaml").class).toBe("/world/lounge/place/Bar");
   });
 
   it("the bar bundle's stations are present: the glass rack (the pool), the basin + water tap (wash), the ice bin, the tap", () => {
@@ -122,8 +143,8 @@ describe("Dave's Bar — the rail is bought, never populated (libations D14)", (
       shelf: "/trade/hospitality/thing/back-bar",
       rack: "/trade/hospitality/thing/glass-rack",
       bin: "/trade/hospitality/thing/ice-bin",
-      board: "/trade/haulage/thing/works-board",
-      bench: "/trade/haulage/thing/receiving-bench",
+      board: "/world/lounge/thing/works-board",
+      bench: "/world/lounge/thing/receiving-bench",
       reward: 3,
     });
   });

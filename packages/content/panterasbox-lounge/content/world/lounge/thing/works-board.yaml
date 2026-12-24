@@ -1,0 +1,7 @@
+# ⭐ Dave's Bar's own works board (front-page D34): where the head bartender
+# posts what the rail is short of, and where the house's opening orders go
+# up at its first stand-up. Its OWN path, not the haulage kind's — a gig keys
+# on the board's path, and every working floor's board shared the kind's,
+# so "the bar's orders" could not be told from anybody else's. The front
+# page's Play reads this board (`front.playBoard`).
+extends: /trade/haulage/thing/works-board

@@ -12,7 +12,7 @@
  * via `StuffApi.singleton`).
  */
 
-import Hall from '../../../platform/place/Hall';
+import PersistentHall from '../../../platform/place/PersistentHall';
 import type { FieldMeta } from '../../../lib/mixin';
 
 // `StagedMixin` lets the bar stock itself declaratively from the seed's
@@ -59,6 +59,21 @@ import type { FieldMeta } from '../../../lib/mixin';
 // outright (the `Bench` precedent) is the further step and is FILED,
 // not taken: four lounge test files import it, and a locality class
 // with a name is not the same smell as a duplicated base.
-export default class Bar extends Hall {
+/*
+ * ⭐⭐ **KEPT** (front-page D29, re-planned in W5): the bar is a
+ * `PersistentHall`, so what is left in it — the rail on the back-bar, a
+ * poured bottle at its level, the ice in the bin — stays as it was left
+ * across a restart. Its record is keyed by its template path; a reset world
+ * (no record — `holder_snapshots` wipes) lays the row's `props:` down once,
+ * the opening rail among them, and every restart after restores the record
+ * instead. The cast is never captured (a `Behaved` body is cast, not
+ * content) and is re-seeded from `cast:`.
+ *
+ * ⚠ The plan kept a back-bar and an ice bin instead (`KeptBarStation`,
+ * `KeptIceBin`); `lint:instanceable` invariant 15 refuses that — *only
+ * containers and bodies keep* (persistence-model N19): a thing is kept by
+ * its container, and the rail's container is this room.
+ */
+export default class Bar extends PersistentHall {
   static fieldMeta: FieldMeta = {};
 }

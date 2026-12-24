@@ -32,6 +32,9 @@ data:
       noun: moderator
       label: keeping the Post's channels
       wageRate: 0
+      # ⭐ Paid, at a rate agreed when you're hired (front-page D19; the
+      # owner: "the roles are paid; the rate is negotiable").
+      compensation: { basis: negotiated }
       headcount: 2
       hiring: members
       requires:

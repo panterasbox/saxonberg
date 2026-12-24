@@ -23,6 +23,17 @@ settings:
   - key: reserve.moneyPerActiveMember
     value: "10000"
 
+  # ⭐ The staged float (whole zorkmids): what the perpetual rule buys
+  # BEFORE anybody is active, beside the per-member rule above — so a reset
+  # world's treasury can lend Dave's Bar its opening advance (its row's
+  # `openingAdvance`, 170) at the house's first stand-up, with nobody
+  # signed in, and the bar's opening orders are on the board from the first
+  # minute (front-page D31; owner, 2026-12-23: "Seed the treasury."). Sized
+  # to that one advance. Bought once per world: the lane's outstanding is the
+  # ledger's, so a restart buys nothing and a reset buys it again.
+  - key: reserve.stagedFloat
+    value: "170"
+
   # Lane one — the window rate per game-year (a fraction). The bank rate
   # plus three: a penalty, so the window is used in need, not for profit.
   - key: reserve.windowRatePerYear

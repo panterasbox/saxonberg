@@ -688,6 +688,9 @@ importers:
       '@saxonberg/content-tpa':
         specifier: workspace:*
         version: link:../tpa
+      '@saxonberg/content-trade-haulage':
+        specifier: workspace:*
+        version: link:../trade-haulage
       '@saxonberg/content-trade-hospitality':
         specifier: workspace:*
         version: link:../trade-hospitality

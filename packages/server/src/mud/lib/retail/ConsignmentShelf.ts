@@ -43,6 +43,8 @@ import { ContractApi } from "../../api/contract";
 import { ContentError, Refusal } from "../errors";
 import { DiagnosticApi } from "../../api/diagnostics";
 import type { BusinessStuff } from "../../api/employment";
+import { CategoryMeasure } from "../employment/CategoryMeasure";
+import type { ParLine } from "../employment/ParLine";
 
 /** {@link ConsignmentShelfMixin}'s supplier-terms payer: the house operating the counter, and its account. */
 interface TermsPayer {
@@ -117,6 +119,23 @@ export interface ConsignmentShelf extends HeldGoodsShelf, ForSale {
   consignBy(actor: Stuff, item: Stuff & Containable, askMinor: number): Promise<ConsignAnswer>;
   /** What an ask means here — the consignor's own price, or the supplier's terms. @hook */
   listingBasis(): ListingBasis;
+  /**
+   * ⭐ One piece of a par `line` as this counter sells it now (front-page
+   * D31, D35): its posted price (minor) and how much of the line one piece
+   * holds — the line's exemplar first (the buying house's choice of *which*
+   * gin), else the piece of the category cheapest by what it holds. Null
+   * when the counter sells nothing of the line: nobody could buy it here.
+   * The keeper's order and the house's opening orders price through this.
+   */
+  pieceFor(line: ParLine): CounterPiece | null;
+}
+
+/** What {@link ConsignmentShelf.pieceFor} answers: a piece's price and what it holds of the line. */
+export interface CounterPiece {
+  /** The posted price of one piece, minor units. */
+  priceMinor: number;
+  /** How much of the line one piece holds, in the line's unit (a bag of ten limes holds ten). */
+  holds: number;
 }
 
 /** Any fixture that brokers listings — a `ConsignmentShelf`, or a `Stock` counter. */
@@ -306,6 +325,48 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
 
     public listingFor(itemChattelId: string): ConsignmentListing | null {
       return this.holdingFor(itemChattelId) as ConsignmentListing | null;
+    }
+
+    /** See {@link ConsignmentShelf.pieceFor}. */
+    public pieceFor(line: ParLine): CounterPiece | null {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isContainer(self)) return null;
+      let best: (CounterPiece & { exemplar: boolean }) | null = null;
+      for (const item of self.getContents() as Stuff[]) {
+        const holds = ConsignmentShelfMixin.holdsOf(item, line);
+        if (holds <= 0) continue;
+        const priceMinor = this.postedPriceOf(item);
+        if (priceMinor === null || priceMinor <= 0) continue;
+        const exemplar = line.exemplar !== "" && item.getTemplatePath() === line.exemplar;
+        const better =
+          best === null ||
+          (exemplar && !best.exemplar) ||
+          (exemplar === best.exemplar && priceMinor / holds < best.priceMinor / best.holds);
+        if (better) best = { priceMinor, holds, exemplar };
+      }
+      return best === null ? null : { priceMinor: best.priceMinor, holds: best.holds };
+    }
+
+    /**
+     * How much of `line` one piece holds — itself, and what is in it (a bag
+     * of ten limes is ten limes; the bag is paper), by the measure the
+     * stock sheet sums.
+     */
+    private static holdsOf(item: Stuff, line: ParLine): number {
+      let holds = CategoryMeasure.contribution(item, line.category, line.unit);
+      if (MixinApi.isContainer(item)) {
+        for (const inner of item.getContents() as Stuff[]) holds += ConsignmentShelfMixin.holdsOf(inner, line);
+      }
+      return Math.round(holds * 1000) / 1000;
+    }
+
+    /** What this counter asks for a piece on it: its posted price for the kind, else a consignor's ask. */
+    private postedPriceOf(item: Stuff): number | null {
+      const self = this as unknown as Stuff;
+      const posted = MixinApi.isPricedOffer(self) ? self.priceFor(item.getTemplatePath() ?? "") : null;
+      if (posted !== null) return posted;
+      if (!MixinApi.isChattel(item)) return null;
+      return this.listingFor(item.getChattelId())?.askMinor ?? null;
     }
 
     public listingsOf(consignorKey: string): ConsignmentListing[] {

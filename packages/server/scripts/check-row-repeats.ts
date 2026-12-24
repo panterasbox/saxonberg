@@ -131,7 +131,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // gate kind and a cold store's default `open` — and this branch's 848
   // counted apart; the union, with the TPA's `kind/terminal` retired for
   // !861's `kind/city-gate` and Market Street's lamps now `lighting:`).
-  thing: 847,
+  // 846 (front-page W5: −1, the produce bag's `open: true` — a staged
+  // Vessel now, not a bulk Package; the bag stages the fruit it holds).
+  thing: 846,
   // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
   // list became a default (W1, −149 with the thing branch's); the material
   // and species classes took their true rows; kinds took the families

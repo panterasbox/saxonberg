@@ -1,7 +1,10 @@
 # Told to a person appointed to a seat by someone else (hiring D5) — at once
 # when signed in, else at the next sign-in, once. The transcript's words.
+# ⭐ `negotiated` (front-page D19, G6): the seat pays at a rate agreed when
+# you're hired — the clause rides the line only then.
 facts:
   position: text
   organization: text
-says: "You've been appointed {{ position }} at {{ organization }}."
+  negotiated: text?
+says: "You've been appointed {{ position }} at {{ organization }}{% if negotiated %}; the rate is agreed when you're hired{% endif %}."
 topic: system

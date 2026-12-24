@@ -62,7 +62,7 @@ export type {
   RosterAssignment,
   ShiftEntry,
 } from '../lib/employment/Roster';
-export type { Business } from '../platform/idea/Business';
+export type { Business, OpeningOrder, SupplyCounter } from '../platform/idea/Business';
 export type { ParLine, ParLineData, ParUnit } from '../lib/employment/ParLine';
 export { PAR_UNITS } from '../lib/employment/ParLine';
 export type {

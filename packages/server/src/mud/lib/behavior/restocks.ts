@@ -82,8 +82,7 @@
 
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
-import { NavigationApi } from '../../api/navigation';
-import { EmploymentApi, type Business, type StockSheetLine } from '../../api/employment';
+import { EmploymentApi, type Business, type StockSheetLine, type SupplyCounter } from '../../api/employment';
 import { ContractApi } from '../../api/contract';
 import { BankingApi } from '../../api/banking';
 import type { ConditionData } from '../employment/Condition';
@@ -92,8 +91,6 @@ import type { Stuff } from '../stuff/Stuff';
 import type { Mobile } from '../spatial/Mobile';
 import type { Container } from '../spatial/Container';
 import type { Containable } from '../spatial/Containable';
-import { CategoryMeasure } from '../employment/CategoryMeasure';
-import type { ParLine } from '../employment/ParLine';
 import type { BrainContext, BrainStatics } from './brain';
 import type { EngagementSlot } from '../activity/Engaged';
 import type { TaskKind } from './Urgency';
@@ -274,74 +271,16 @@ async function businessHere(
 }
 
 /**
- * The room of a supplier's counter — the first operating location holding a
- * Stock. ⭐ LOADED ON USE (sugar W6): the supplier is an authored reference
- * (the par line names it), so it is followed, never only looked up — a
- * supplier across the sea that nobody has visited is not loaded, and a
- * registry read alone would never order from it at all.
+ * The supplier's selling counter and its room — `Business.supplyCounter`,
+ * on the supplier the par line names. ⭐ LOADED ON USE (sugar W6): the
+ * supplier is an authored reference, so it is followed, never only looked
+ * up — a supplier across the sea that nobody has visited is not loaded, and
+ * a registry read alone would never order from it at all.
  */
-async function counterOf(supplierPath: string): Promise<{ room: Stuff & Container; counter: Stuff & Container } | null> {
+async function counterOf(supplierPath: string): Promise<SupplyCounter | null> {
   const supplier = await StuffApi.singleton(supplierPath).catch(() => null);
   if (!supplier || !MixinApi.isBusiness(supplier)) return null;
-  for (const locPath of supplier.getOperatingLocations()) {
-    // ⚠ Only a PLACE is loaded by its path — the location graph says which
-    // paths are places. An operating location may name the counter itself
-    // (`…/thing/stock`), and a singleton read of a thing whose room is not
-    // loaded would mint a stray counter; the room loads its own as a prop.
-    // `singleton` IS the get-or-create: its first act is the index read.
-    const loc = (await NavigationApi.node(locPath).catch(() => null))
-      ? await StuffApi.singleton(locPath).catch(() => null)
-      : StuffApi.findByTemplatePath(locPath);
-    if (!loc || !MixinApi.isContainer(loc)) continue;
-    const counter = (loc.getContents() as Stuff[]).find((c) =>
-      MixinApi.isConsignmentShelf(c),
-    );
-    if (counter && MixinApi.isContainer(counter)) return { room: loc as Stuff & Container, counter };
-  }
-  return null;
-}
-
-/**
- * ⭐ One piece of a line as the supplier's counter sells it now: its posted
- * price (minor) and how much of the line one piece holds — the exemplar's
- * piece first (the proprietor's choice of *which* gin), else the piece of
- * the category that is cheapest by what it holds. Null when the counter
- * sells nothing of the line: nobody could buy it there.
- */
-function pieceAt(counter: Stuff & Container, line: ParLine): { priceMinor: number; holds: number } | null {
-  let best: { priceMinor: number; holds: number; exemplar: boolean } | null = null;
-  for (const item of counter.getContents() as Stuff[]) {
-    const holds = pieceHolds(item, line);
-    if (holds <= 0) continue;
-    const priceMinor = postedPrice(counter, item);
-    if (priceMinor === null || priceMinor <= 0) continue;
-    const exemplar = line.exemplar !== '' && item.getTemplatePath() === line.exemplar;
-    const better =
-      best === null ||
-      (exemplar && !best.exemplar) ||
-      (exemplar === best.exemplar && priceMinor / holds < best.priceMinor / best.holds);
-    if (better) best = { priceMinor, holds, exemplar };
-  }
-  return best === null ? null : { priceMinor: best.priceMinor, holds: best.holds };
-}
-
-/**
- * How much of the line one piece on the counter holds — itself, and what is
- * in it (a bag of ten limes is ten limes; the bag is paper), by the same
- * measure the sheet sums.
- */
-function pieceHolds(item: Stuff, line: ParLine): number {
-  let holds = CategoryMeasure.contribution(item, line.category, line.unit);
-  if (MixinApi.isContainer(item)) for (const inner of item.getContents() as Stuff[]) holds += pieceHolds(inner, line);
-  return Math.round(holds * 1000) / 1000;
-}
-
-/** What the counter asks for a piece on it: its posted price for the kind, else a consignor's ask. */
-function postedPrice(counter: Stuff & Container, item: Stuff): number | null {
-  const posted = MixinApi.isPricedOffer(counter) ? counter.priceFor(item.getTemplatePath() ?? '') : null;
-  if (posted !== null) return posted;
-  if (!MixinApi.isConsignmentShelf(counter) || !MixinApi.isChattel(item)) return null;
-  return counter.listingFor(item.getChattelId())?.askMinor ?? null;
+  return supplier.supplyCounter();
 }
 
 /** The primary keyword of the live instance of `templatePath` in `room`. */
@@ -477,7 +416,17 @@ async function order(
       // stack has no identity a kind-bound gig can count, so the board
       // refuses it ("fungible goods can't be contracted") and the line
       // was never ordered — the sugar house's lime, found by its drive.
-      const byKind = line.line.unit === 'count' && !isFungible(onHand, kind);
+      // ⭐⭐ The piece the supplier sells it in, priced at its counter (the
+      // owner, 2026-12-17) — read FIRST, because it also decides how the
+      // order names the line (front-page D35).
+      const piece = at.counter.pieceFor(line.line);
+      if (piece === null) continue;
+      // ⚠⚠ A count line bought by the PACKAGE is ordered by its category
+      // (front-page D35): a bag of ten limes is one piece holding ten, so a
+      // kind-bound gig for the bag row counted BAGS — `supply 48 <bag>` —
+      // while its reward priced five. Only a line whose piece IS one unit (a
+      // glass, a coupe) is ordered by its kind.
+      const byKind = line.line.unit === 'count' && piece.holds <= 1 && !isFungible(onHand, kind);
       const key = byKind ? kind : `cat:${line.line.category}`;
       if (pending.has(key)) continue;
       // What she names: the unit on the rail by keyword, or the kind by
@@ -510,8 +459,6 @@ async function order(
       if (line.line.unit === 'count') shortfall = Math.ceil(shortfall);
       // ⭐⭐ The reward: the pieces that cover the shortfall at the
       // supplier's posted price, plus the carriage (owner, 2026-12-17).
-      const piece = pieceAt(at.counter, line.line);
-      if (piece === null) continue;
       funds ??= BankingApi.balanceOf(
         await EmploymentApi.operatingAccountOf(business),
       ).minor;

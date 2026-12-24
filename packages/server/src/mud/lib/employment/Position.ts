@@ -864,6 +864,10 @@ export class Position {
         const share = this.compensation?.share ?? 0;
         return share > 0 ? `a ${String(Math.round(share * 100))}% share` : '';
       }
+      // ⭐ Paid, at a rate agreed when you're hired (front-page D19) — the
+      // owner's words, the same clause the ad and the notices carry.
+      case 'negotiated':
+        return "the rate is agreed when you're hired";
       default:
         return this.wageRate > 0 ? `${money(this.wageRate)} a game-hour` : '';
     }

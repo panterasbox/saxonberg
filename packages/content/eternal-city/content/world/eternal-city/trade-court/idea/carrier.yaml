@@ -30,6 +30,8 @@ data:
           config:
             boards:
               - /trade/haulage/thing/works-board
+              # Dave's Bar posts on its own board (front-page D34).
+              - /world/lounge/thing/works-board
             batch: 1
             # ⭐ No road joins the street and the lounge: the TPA does. Out
             # by the free-standing freight console on the dock, home by

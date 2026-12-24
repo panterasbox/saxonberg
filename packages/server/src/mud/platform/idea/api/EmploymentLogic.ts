@@ -306,6 +306,15 @@ function actingIdentity(): string {
 }
 
 /**
+ * ⭐ The `negotiated` fact a hiring line carries (front-page D19, G6): `yes`
+ * when the seat pays at a rate agreed when you're hired, and nothing
+ * otherwise — so the clause rides only those seats' lines.
+ */
+function negotiatedFact(seat: Position | undefined): { negotiated?: string } {
+  return seat?.basis() === 'negotiated' ? { negotiated: 'yes' } : {};
+}
+
+/**
  * The person's signed-in body, or `null` (D5: a notice is told at once
  * only to a body that is there to read it).
  *
@@ -2790,6 +2799,7 @@ export class EmploymentLogic extends ApiLogic {
     const nowRaw = now.rawValue();
     for (const business of this.allBusinesses()) {
       this.tickBusiness(business, date, nowRaw);
+      this.standUpHouse(business);
       // The closed sign — an async read of the snapshot clocks, written
       // back onto the house for the sync reads (counters, the book).
       void closedSignImpl(business).catch((err) =>
@@ -2825,6 +2835,26 @@ export class EmploymentLogic extends ApiLogic {
   private shiftStations = new Map<string, { slot: number; at: string }>();
   /** Off-shift rounds parked since this process started (the restart re-park). */
   private parkedOff = new Set<string>();
+
+  /** The houses whose stand-up asked for their opening advance this process. */
+  private stoodUp = new Set<string>();
+
+  /**
+   * ⭐ A house that is lent an opening advance opens its account at its first
+   * roster pass (front-page D31): the read that asks for the advance, and so
+   * posts the house's opening orders — at boot, with nobody inside, rather
+   * than at whatever first touches the account. Once per process; the
+   * advance's own once-test makes every later stand-up (a restart) a no-op,
+   * and a treasury that cannot lend it yet is asked again at the next touch.
+   */
+  private standUpHouse(business: BusinessStuff): void {
+    const path = business.getOrganizationPath();
+    if (!path || this.stoodUp.has(path) || business.getOpeningAdvance() <= 0) return;
+    this.stoodUp.add(path);
+    void operatingAccountOfImpl(business).catch((err) =>
+      console.error(`EmploymentLogic: ${path} could not open its account at its stand-up`, err),
+    );
+  }
 
   /** Rounds whose hand is being fetched to a stop — one load at a time. */
   private fetching = new Set<string>();
@@ -3152,7 +3182,11 @@ export class EmploymentLogic extends ApiLogic {
         words.membership ? 'hiring-admitted-notice' : 'hiring-appointed-notice',
         words.membership
           ? { organization: words.organizationLabel }
-          : { position: words.noun, organization: words.organizationLabel },
+          : {
+              position: words.noun,
+              organization: words.organizationLabel,
+              ...negotiatedFact(organization.getPosition(positionKey)),
+            },
       );
       if (worded !== null) MessageApi.scene(body).topic(worded.topic).toSelf(worded.line).send();
     }
@@ -3554,7 +3588,7 @@ export class EmploymentLogic extends ApiLogic {
         ok: false,
         kind: 'members',
         reason: 'hiring-through-guild',
-        facts: { ...facts, guild: via.guild, ...(ad !== null ? { ad } : {}) },
+        facts: { ...facts, guild: via.guild, ...(ad !== null ? { ad } : {}), ...negotiatedFact(position) },
       };
     }
     const ads = via?.kind === 'ads' ? via.ads : [];
@@ -4333,7 +4367,7 @@ export class EmploymentLogic extends ApiLogic {
           seat?.membership ? 'hiring-admitted-notice' : 'hiring-appointed-notice',
           seat?.membership
             ? { organization: words.organizationLabel }
-            : { position: words.noun, organization: words.organizationLabel },
+            : { position: words.noun, organization: words.organizationLabel, ...negotiatedFact(seat) },
         );
       }
     }

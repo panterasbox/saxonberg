@@ -522,7 +522,7 @@ suite('hiring — an ad, an application (W2)', () => {
         "Moderators keep conversations usable; they report, they don't punish — a constable acts on reports.",
       );
       expect(ad.text, ad.text).toContain(
-        "Members are hired from the guild's roster by the bodies that need moderators. The guild itself pays nothing.",
+        "Members are hired from the guild's roster by the bodies that need moderators. The roles you're assigned to pay; the rate is agreed when you're hired.",
       );
       expect(ad.text, ad.text).toContain('Job: member — reviewed by the Guild Master.');
       expect(ad.text, ad.text).toContain('Questions: 6, plus 1 optional.');
@@ -582,7 +582,7 @@ suite('hiring — an ad, an application (W2)', () => {
       const seat = await say(iffy!, `job apply for constable at ${CONSTABULARY}`);
       expect(reasonOf(seat.r)).toBe('hiring-through-guild');
       expect(seat.text, seat.text).toContain(
-        "Constable at the Constabulary hires members of the Moderators' Guild — apply to join: Moderators' Guild (`job ads` shows its number).",
+        "Constable at the Constabulary hires members of the Moderators' Guild; the rate is agreed when you're hired — apply to join: Moderators' Guild (`job ads` shows its number).",
       );
       note("step 4: a second application refused; the constable seat points to the guild");
     }, 120_000);
@@ -632,7 +632,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expectOk(appointed.r);
       expect(appointed.text, appointed.text).toMatch(new RegExp(`${named(iffy!)} is now constable at the Constabulary\\.`, 'i'));
       const told = await iffy!.listen(800, { sinceDrain: true });
-      expect(told, told).toContain("You've been appointed constable at the Constabulary.");
+      expect(told, told).toContain("You've been appointed constable at the Constabulary; the rate is agreed when you're hired.");
 
       // The seat's grant: a constable mutes in the realm (then lifts it).
       const mute = await say(iffy!, `mod mute ${cal.handle} --realm --for 10m`);

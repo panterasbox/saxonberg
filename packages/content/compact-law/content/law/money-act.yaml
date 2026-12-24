@@ -131,8 +131,8 @@ articles:
       - id: "3.1"
         text: >-
           No number anyone writes becomes money. Money is created only: by the
-          Central Bank buying the treasury's perpetual, up to the money per
-          active member times the active members; by advancing a chartered
+          Central Bank buying the treasury's perpetual, up to the staged float
+          plus the money per active member times the active members; by advancing a chartered
           bank, against goods it has lent upon, the principal less the
           haircut, drained back as the loan is repaid; by the Governor, into a
           named account, with a reason on the record; or by issuing coin.
@@ -177,7 +177,7 @@ articles:
   - id: S
     title: Schedule
     provisions:
-      - { id: S.1, text: "The money per active member: {reserve.moneyPerActiveMember} zorkmids.", parameter: { key: reserve.moneyPerActiveMember, value: 10000, setBy: the Governor } }
+      - { id: S.1, text: "The money per active member: {reserve.moneyPerActiveMember} zorkmids; the staged float, bought once before any member is active: {reserve.stagedFloat} zorkmids.", parameter: { key: [reserve.moneyPerActiveMember, reserve.stagedFloat], value: [10000, 170], setBy: the Governor } }
       - { id: S.2, text: "The haircut on an advance: {reserve.haircut}; the rate on it: {reserve.windowRatePerYear} a year.", parameter: { key: [reserve.haircut, reserve.windowRatePerYear], value: [0.20, 0.08], setBy: the Governor } }
       - { id: S.3, text: "The daily coin limit: {banking.withdrawalDailyCap}; for the bank's circle: {banking.withdrawalDailyCapCircle}.", parameter: { key: [banking.withdrawalDailyCap, banking.withdrawalDailyCapCircle], value: [500, 2000], setBy: the Governor } }
       - { id: S.4, text: "The corporations' share of a bank's fees: {banking.corpoRoyaltyRate}.", parameter: { key: banking.corpoRoyaltyRate, value: 0.1, setBy: the Minister of Finance } }

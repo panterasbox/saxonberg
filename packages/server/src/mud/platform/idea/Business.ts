@@ -48,6 +48,8 @@ import { SEASONS, type ShiftEntry } from '../../lib/employment/Roster';
 import { ShiftSchedule } from '../../lib/employment/ShiftSchedule';
 import { DefaultCalendar } from '../../lib/time/DefaultCalendar';
 import type { Season } from '../../lib/time/CelestialProfile';
+import type { Container } from '../../lib/spatial/Container';
+import type { ConsignmentShelf } from '../../lib/retail/ConsignmentShelf';
 
 /**
  * The trading half of the surface — what a Business adds to the chart
@@ -128,6 +130,21 @@ export interface BusinessTrade {
    * row names none, and then it opens on nothing.
    */
   getOpeningAdvance(): number;
+  /**
+   * ⭐ The supply orders this house opens with (front-page D31), as its own
+   * row states them — posted once, as the house, right after the Treasury
+   * lends its opening advance; empty when the row names none.
+   */
+  getOpeningOrders(): readonly OpeningOrder[];
+  /** The applier's setter: a malformed order is refused loudly. */
+  setOpeningOrders(value: unknown): void;
+  /**
+   * ⭐ The counter this house SELLS from, and its room (front-page D31) —
+   * the first operating location holding a consignment shelf, loaded on use
+   * (a supplier across the sea nobody has visited is followed, never only
+   * looked up). Null when it operates none.
+   */
+  supplyCounter(): Promise<SupplyCounter | null>;
   /** The wages it owes and could not pay (economic bootstrap D18), oldest first. */
   getPayrollArrears(): readonly PayrollArrear[];
   /** Record a wage it could not pay. */
@@ -167,6 +184,21 @@ export interface BusinessTrade {
    * not unwind a completed contract, so the caller swallows and logs.
    */
   onContractSettled(record: ContractRecord): Promise<void>;
+}
+
+/**
+ * One opening order (front-page D31): a par line's `category` and how many
+ * `pieces` of what its supplier sells it in — *ale, one keg*.
+ */
+export interface OpeningOrder {
+  category: string;
+  pieces: number;
+}
+
+/** {@link BusinessTrade.supplyCounter}'s answer: a selling counter and the room it stands in. */
+export interface SupplyCounter {
+  room: Stuff & Container;
+  counter: Stuff & Container & ConsignmentShelf;
 }
 
 /**
@@ -217,6 +249,7 @@ export function BusinessMixin<
       parLines: { persistent: true, authorable: true },
       charter: { persistent: true, authorable: true },
       openingAdvance: { persistent: true, authorable: true, clock: false }, // not a time — whole zorkmids
+      openingOrders: { persistent: true, authorable: true },
       payrollArrears: { persistent: true },
       openingHours: { persistent: true, authorable: true },
     };
@@ -358,6 +391,60 @@ export function BusinessMixin<
         throw new Error(`Business.openingAdvance: '${String(value)}' is not a whole number of zorkmids`);
       }
       this.openingAdvance = n;
+    }
+
+    /**
+     * ⭐ The orders this house opens with (front-page D31; owner, 2026-12-23
+     * G1: *"its all just staged content"*): beside `openingAdvance`, and
+     * posted with it — once, when the Treasury lends the advance, as the
+     * house, each one a supply bounty for `pieces` of its par line's
+     * category at the supplier's posted price plus the carriage. The house's
+     * opening stock is short by exactly these, so its keeper's first beat
+     * finds them already on the board. Empty (the default) = none.
+     */
+    public openingOrders: OpeningOrder[] = [];
+
+    public getOpeningOrders(): readonly OpeningOrder[] {
+      return this.openingOrders.map((o) => ({ ...o }));
+    }
+
+    public setOpeningOrders(value: unknown): void {
+      const list = Array.isArray(value) ? value : [];
+      this.openingOrders = list.map((raw, i) => {
+        const o = (raw ?? {}) as Partial<Record<keyof OpeningOrder, unknown>>;
+        const category = typeof o.category === 'string' ? o.category.trim() : '';
+        const pieces = Number(o.pieces);
+        if (category === '' || !Number.isInteger(pieces) || pieces < 1) {
+          throw new Error(
+            `Business.openingOrders[${i}]: expected { category, pieces ≥ 1 }, got ${JSON.stringify(raw)}`,
+          );
+        }
+        return { category, pieces };
+      });
+    }
+
+    public async supplyCounter(): Promise<SupplyCounter | null> {
+      const { MixinApi } = await import('../../api/mixin');
+      const { StuffApi } = await import('../../api/stuff');
+      const { NavigationApi } = await import('../../api/navigation');
+      for (const locPath of this.operatingLocations) {
+        // ⚠ Only a PLACE is loaded by its path — the location graph says
+        // which paths are places. An operating location may name the counter
+        // itself (`…/thing/stock`), and a singleton read of a thing whose room
+        // is not loaded would mint a stray counter; the room loads its own as
+        // a prop. `singleton` IS the get-or-create: its first act is the index
+        // read.
+        const loc = (await NavigationApi.node(locPath).catch(() => null))
+          ? await StuffApi.singleton(locPath).catch(() => null)
+          : StuffApi.findByTemplatePath(locPath);
+        if (!loc || !MixinApi.isContainer(loc)) continue;
+        for (const c of loc.getContents() as Stuff[]) {
+          if (MixinApi.isConsignmentShelf(c) && MixinApi.isContainer(c)) {
+            return { room: loc, counter: c as Stuff & Container & ConsignmentShelf };
+          }
+        }
+      }
+      return null;
     }
 
     public isChartered(charter: Charter): boolean {

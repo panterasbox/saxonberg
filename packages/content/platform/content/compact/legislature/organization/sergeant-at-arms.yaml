@@ -24,6 +24,9 @@ data:
       noun: floor-deputy
       label: keeping order on the floor
       wageRate: 0
+      # ⭐ Paid, at a rate agreed when you're hired (front-page D19; the
+      # owner: "the roles are paid; the rate is negotiable").
+      compensation: { basis: negotiated }
       headcount: 3
       hiring: members
       requires:

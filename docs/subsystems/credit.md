@@ -23,7 +23,7 @@ was lent, earned, sold for, or advanced against something.
 | lane | what moves | the rule | who can see it |
 |---|---|---|---|
 | **one · the window** | `mint` legs, category `window`, ISSUANCE → a chartered bank; `drain` legs back as the bank repays | a bank presents inventory paper (a rung-1 loan) at the window and is advanced its face, at `reserve.windowRatePerYear`, less `reserve.haircut`; every repayment split flows back and the window is repaid pro rata | `reserve` — *window advances outstanding* |
-| **two · the perpetual** | one `mint` leg, category `perpetual`, ISSUANCE → the treasury | `reserve.moneyPerActiveMember × PlayerApi.activeMemberCount()`; the reserve buys the state's perpetual up to that and **never redeems**; runs on every treasury touch | `reserve` — *the perpetual, held* |
+| **two · the perpetual** | one `mint` leg, category `perpetual`, ISSUANCE → the treasury | `reserve.stagedFloat + reserve.moneyPerActiveMember × PlayerApi.activeMemberCount()` (⭐ the staged float holds with nobody active, so a reset world's treasury lends the bar's opening advance at boot — front-page D31; bought once per world, the lane's outstanding being the ledger's); the reserve buys the state's perpetual up to that and **never redeems**; runs on every treasury touch | `reserve` — *the perpetual, held* |
 
 A third hand-typed number exists — `reserve override <n> to <who>
 "<why>"` — and it is **recorded**: category `override`, the memo on the
@@ -397,7 +397,7 @@ refuse), the stamp cleared, and a scene that says the treasury paid.
 
 ## The Schedule (the rows this subsystem reads)
 
-`reserve.*` — `moneyPerActiveMember`, `windowRatePerYear`, `haircut`,
+`reserve.*` — `moneyPerActiveMember`, `stagedFloat`, `windowRatePerYear`, `haircut`,
 `ladder.termsRequired`, `ladder.loansRequired`, `ladder.workingCapitalCap`,
 `repaymentShareMin/Max`, `defaultHorizonGameDays`, `indexBasket`,
 `windowOpen` (the Governor's, via `reserve set` — and only these).

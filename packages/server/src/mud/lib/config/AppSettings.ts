@@ -388,6 +388,16 @@ export const AppSettingKeys = {
    */
   reserveMoneyPerActiveMember: "reserve.moneyPerActiveMember",
   /**
+   * Reserve — the perpetual rule's **staged float** (whole zorkmids; the
+   * reader converts to minor): what the reserve buys of the state's
+   * perpetual BEFORE any member is active, beside the per-member rule, so a
+   * reset world's treasury can lend the opening advance with nobody signed
+   * in (front-page D31; owner, 2026-12-23: *"Seed the treasury."*). Bought
+   * once per world — the lane's outstanding is the ledger's, so a restart
+   * buys nothing. Money Act 3.1 · Schedule S.1.
+   */
+  reserveStagedFloat: "reserve.stagedFloat",
+  /**
    * Reserve — the **window rate** per game-year (a fraction): what a
    * chartered bank pays on a window advance. Set ABOVE the bank rate so the
    * window is used in need rather than for profit.
@@ -3121,6 +3131,7 @@ export const AppSettingTiers: Readonly<
   bankingDefaultCustodianBank: "B",
   bankingIndemnityOpen: "C:minister-of-finance",
   reserveMoneyPerActiveMember: "B",
+  reserveStagedFloat: "B",
   reserveWindowRatePerYear: "B",
   reserveHaircut: "B",
   reserveWindowOpen: "C:central-bank-governor",
