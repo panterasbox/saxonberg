@@ -903,7 +903,7 @@ chosen; `chronicle`; the bar's `look`; `talk to tolla`; `read board`; `calendar`
   `byWord` + a compare (`lint:hand-matchers` 0) — so a handle prefix (`ho`) also names; roster order common first then
   by name (`LanguageCatalogue.roster()`, out of the controller for `controller-decisions`); `unheard` keyed by
   audience; the language check precedes the mute check.
-- ⚠ Product gap raised to the owner: the `say` help paragraph and the `--in` option description are new words.
+- Owner (2026-12-23): the `say` help paragraph and the `--in` option description stand as built.
 - Census 5: only the sleeper reads `text` (tolerates it; tested); the speech witness tested; record layer, renown and
   the overlay never carry speech text.
 

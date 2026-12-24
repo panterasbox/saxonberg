@@ -567,6 +567,8 @@ leather apron and hold boots). The other four keep a plain work outfit each and 
     answer to *board*: the works board, the chalk menu and the tally board); `lint:row-repeats` counts how a thing's
     marks were made (`markForm`) and their script (`markScript`) as the thing's own, like its text; the shell's kind
     is titled *Msh script* (the `script` kind took the word).
+33. **`say --in` help (owner, 2026-12-23):** the option reads *"Speak in a language you know, by its short name (trade,
+    hold)"* and the help paragraph stands as built; a handle prefix (`--in ho`) names the language by the shared rule.
 
 ## Cross-references
 
