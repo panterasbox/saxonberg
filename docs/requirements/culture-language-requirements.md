@@ -251,12 +251,12 @@ those who don't know it, *"Tolla Ninthall says something to Bev in the hold tong
 
 **The tally board, behind the bar:**
 ```
-> look board
+> look tally
 A board of dark slate hung behind the bar, cut with rows of short notches and strokes.
-> read board
+> read tally
 The marks on the tally board are carved tally script, which you can't read.
 ```
-The board is embossed, so in the dark `read board` gives the same line (read by touch). A reader of tally script and the
+The board is embossed, so in the dark `read tally` gives the same line (read by touch). A reader of tally script and the
 hold tongue sees: *"The tally board reads: The count is true."* (no player at alpha).
 A script the reader cannot even name keeps the shipped line: *"The marks on … are writing of some kind, but not in any
 script you know."* Tally script is named because the city knows of it, as it knows the hold tongue by sound.
@@ -499,7 +499,7 @@ leather apron and hold boots). The other four keep a plain work outfit each and 
 | 7 | Tolla greets a regular: everyone sees *"Dakk brund."* as words | instant | staged regard |
 | 8 | `say --in hold …` is refused (*"You don't speak the hold tongue."*); `say --in klingon …` lists the languages; `say --in trade Hello` is plain speech | instant | player |
 | 9 | A staged knower and a player in one room: the knower says `--in hold`; the knower sees the words, the player *"… says something in the hold tongue."*; again with `--to` | instant | staged (a wizard grants the language) |
-| 10 | `look board` and `read board`: the tally-script line; with the lights out, `read board` gives the same line by touch; the room's `look` in the dark still works (light) | instant | player |
+| 10 | `look tally` and `read tally`: the tally-script line; with the lights out, `read tally` gives the same line by touch; the room's `look` in the dark still works (light) | instant | player |
 | 11 | `calendar` shows *"Next holiday: First Cut (Ninefold Hold), 1 Ingot, in … days."* | instant | player |
 | 12 | The clock is staged to 1 Ingot, 07:00, Tolla on shift: the room sees the lamp lit, the count read and *"Gromm tarn."*; `calendar` reads *"Today is First Cut (Ninefold Hold)."*; `look lamp` | short | staged (clock) |
 | 13 | The roster across a staged week: Mon 07:00 Tolla · Mon 15:00 Jory · Tue 15:00 Ambrose · Wed 23:00 Wren · Fri 15:00 Ambrose and Bev · Sat 07:00 Bev · Sat 23:00 Jory | short | staged (clock) |
@@ -562,6 +562,11 @@ leather apron and hold boots). The other four keep a plain work outfit each and 
     Every player and Bev are raised in Terminus (*"Raised in Terminus."*); the culture, its bank and the upbringing's
     locality are Terminus's, its map not yet built. *Eternal City* stays only as Market Street's placeholder zone and
     goes away with it.
+
+32. **At /build (owner, 2026-12-23):** the board is read as `look tally` / `read tally` (three things in the bar
+    answer to *board*: the works board, the chalk menu and the tally board); `lint:row-repeats` counts how a thing's
+    marks were made (`markForm`) and their script (`markScript`) as the thing's own, like its text; the shell's kind
+    is titled *Msh script* (the `script` kind took the word).
 
 ## Cross-references
 

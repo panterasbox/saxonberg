@@ -917,10 +917,10 @@ chosen; `chronicle`; the bar's `look`; `talk to tolla`; `read board`; `calendar`
   on the cultures pack. Live: the non-knower's line in light and dark, the dotted slate's shipped line, a staged
   knower reads *The count is true.*
 - Ceilings: reason-rows unrowed 958→957; row-repeats thing arm 847→843 by adding `markForm`/`markScript` to
-  `INDIVIDUAL_FIELDS` (⚠ a change to the gate's definition — put to the owner); `closed-vocabularies` did not move
+  `INDIVIDUAL_FIELDS` (owner: keep it, 2026-12-23); `closed-vocabularies` did not move
   (the gate counts arrays; `MARK_SCRIPTS` was an object — the plan's −1 was wrong).
-- ⚠ Product gaps put to the owner: `look board`/`read board` prompt among three boards in the bar (works board, chalk
-  menu, tally board); a knower reading in the dark gets *Something reads: …* (shipped behavior).
+- Owner (2026-12-23): the transcript reads `look tally`/`read tally` (three boards in the bar); *Msh script* stands;
+  a knower reading in the dark gets *Something reads: …* (shipped behavior, left).
 
 ## Drive record
 
