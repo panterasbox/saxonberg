@@ -598,6 +598,35 @@ commits; tests that build those paths from pieces are read through the row, not 
   `/platform/programs/weekly-broadcast` would fail the pack at reconcile (*a row this pack did not stamp*);
   `documents` resets wipe-except programs, so the deploy checks the name is free.
 
+**Decided in the build**
+
+- **D36 — one civic form, with the hour, everywhere on the floor (W1).** Every floor time — `filed`, `since`,
+  `seated`, `closed`, `at`, the deadlines — is the `civic` form *Tue Jan 12, 6:00 PM*; the game calendar's
+  date-only form (`2 Teliminus`) has no wall twin, and the transcript's *nominations closed Mon Jan 5, 6:00 PM*
+  (formerly a date alone) carries the hour. So `ElectionView.seatedDay` retired (P22: no shim). No year is printed
+  (the approved form has none). The rows' words are unchanged — a date fact is a `<when>` now
+  (`FloorRows.golden` re-recorded; only the sample dates moved).
+- **D37 — a restart carries a staged wall jump (W1).** The wall offset is memory only (D7), but real time never
+  runs backwards across a restart, so the harness's `restartWorld` reads the wall clock before the stop and jumps
+  again after the boot. Without it every drive that restarts mid-floor (`floor.dirty` 18, `floor-bodies.dirty` 12,
+  the soak's S1, front-page step 30) would read its records from the past.
+- **D38 — "no `WorldClockApi` import but span conversion" read as "no game-clock read" (W1).** D1 puts
+  `wallNowMs` on `WorldClockApi`, so `FloorLogic` and `VoteLogic` keep the import for that one read; neither reads
+  `getNow`, `at` or `cancelByTag` any more (the wake is `ScheduleApi`, D3).
+- **Fault lines found (C6, for the sweep):** moderation's `testharness sanction-clock` is a second, *persisted*
+  wall offset (`AppSettings`) beside `advanceWall` — left as it is; the three private wall formatters cannot move
+  onto `Mml.whenWords` without rewording approved lines (`AppLogic.clockWords` *3:00 p.m.* and `momentWords`
+  *Sat 19 Dec 18:02* — the reboot's and the version's; `CalendarEntry.wallInWords` renders a civil time in the
+  entry's own zone, not an instant).
+- **D39 — a drive that jumps the wall clock reads where a wake would have (W1).** A wall jump fires no wake (D3),
+  so one jump across several deadlines lets the next read walk them all at one instant, with the settings of that
+  instant. That bit `floor.dirty` step 8: bill 2's silence ENACTS a law, `AppApi.projectLaw` puts the Standing
+  Act's 7-day build period back over the drive's staged hour, and the third house's certification ten minutes
+  later was measured on a week and voided. The drive now walks that step in ten-minute jumps with a read and a
+  restage between, restages the short windows after the step and after its restart (the boot's install projects
+  the law too), and lets every ramp reach full weight before its restart's before/after compare (real time runs).
+  Production is unaffected: its wakes fire at each deadline in turn.
+
 ## ⭐⭐ Host placement
 
 | item | host | what composing it claims | share that means it |
@@ -645,7 +674,7 @@ word); P10–P13, P16, P34–P36 and B1–B7 as questions; the P4 recipe (never 
 per worktree, wait on a PID; stage files by name, never `add -A`. **Fix, fix, fix — then verify:** batch fixes
 before any check over ten minutes.
 
-**W0 — probes, no product code.** (1) Fresh world, nobody inside: read `bank_accounts` / `bank_ledger` /
+**W0 — probes, no product code.** ✅ (1) Fresh world, nobody inside: read `bank_accounts` / `bank_ledger` /
 `contracts` — is the bar's account opened and the advance lent at boot, or only on first use (decides D31's
 trigger)? (1a) Read content-packs' document policies for a shipped `program` (D33). (2) Confirm
 D35 by posting from a bare rail and reading the limes gig. (3) Confirm a `props:` Persistable in a plain `Hall`
@@ -686,7 +715,7 @@ restores (the `Locker` precedent) and what its handle is. (4) `git fetch`; merge
     committed) are on it. Prod's image excludes `docs` (`.dockerignore`), hence D27's `!docs/policies`. `books/**`
     at the root reads **restart** in `DeployNeed` (anything else → fail closed), as D22 says.
 
-**W1 — the floor on wall time** (D1–D7). `api/worldclock.ts` (+ logic), `api/mml.ts` + `mml/tags.ts` +
+**W1 — the floor on wall time** ✅ (D1–D7). `api/worldclock.ts` (+ logic), `api/mml.ts` + `mml/tags.ts` +
 flatten test, `FloorLogic` (`nowS`, `arm`, `dateWords` → `when`), `VoteLogic.nowS`, `types` (`FloorWhen`),
 `FloorSource` unchanged, the 17 reason rows (facts become `when`), `client/components/govern/floorWords.ts` +
 `MmlRenderer` + the client formatter, `TestHarnessApi`/`testharness.yaml`/`TestAuthRoutes` (`wall-advance`), the
@@ -695,6 +724,15 @@ settings comments, `deploy/needs/build-front-page.yaml`. Convert `floor.dirty`, 
 *Acceptance:* a vote opened with a 7-day window survives a 30-game-day jump and closes on the first read after a
 7-day wall jump; every floor wire file green on a fresh world; no `WorldClockApi` import left in `FloorLogic` or
 `VoteLogic` except span conversion, if any.
+  ✅ *Done (664e68e369).* The acceptance unit test is `vote.owned.test.ts` (*a 7-day vote survives a 30-game-day jump
+  and closes on the first read after a 7-day WALL jump*); `floor.dirty` 18/18 (979 s) and `floor-bodies.dirty` 13/13
+  (780 s) green on fresh worlds; `floor.dirty` step 16 also asserts a game-day jump leaves the vote open (B2).
+  Decided in the wave: D36–D39. Surprises: the census missed `paths.dirty` (a Speaker election on game jumps —
+  converted); `standing-make-play.dirty`'s two game jumps are not floor counts (a TPA ticket's hour, a claim's lapse)
+  and were left; `floor.dirty` had drifted from paths !905 (a vote is named by its path) and from the law projection
+  (D39); MCP's `plain()` turns `</when>` into a space, so a plain-text reader sees *6:00 PM .* (the drives allow it;
+  the browser and the record read the words exactly). The 17 reason rows needed no edit — their date facts are
+  `text` and a `<when>` is `Mml`.
 
 **W2 — the public calendar** (D8–D11, D33). `FloorApi.calendarOf` + logic; `CalendarMixin` (methods,
 fields, fork slice, `Mixins` unchanged); the two controllers, the base's resolver, the view, the rows; the merged
