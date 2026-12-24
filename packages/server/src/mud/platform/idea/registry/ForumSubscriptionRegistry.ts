@@ -371,10 +371,12 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
    * (`kind: 'index'`), and a board is one surface of a subject; no
    * arrangement of that list can express a subject with two.
    *
-   * ⚠ `openObjections` is counted from `readArgumentLens`, the SAME read
-   * whose `openObjection` flags the per-row projection uses. The rail
-   * badge and the rows it summarises therefore cannot disagree — a
-   * second count computed some other way is exactly how they would.
+   * ⚠ `openObjections` is the sum of each thread root's kept count, which
+   * the write that attaches a claim recounts by the SAME rule
+   * (`buildArgumentLens`) whose `openObjection` flags the per-row projection
+   * uses. The rail badge and the rows it summarises therefore cannot
+   * disagree — a second rule computed some other way is exactly how they
+   * would.
    */
   private async projectSubjects(
     viewer: Stuff & Sensor,
@@ -389,7 +391,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     // owner asked once (W12c: asked per subject it was ~95 % of the
     // snapshot, 1.7 s of 1.7 s for 29 subjects warm).
     const held = await AccessApi.mayWriteAllAs(viewer, [...paths]);
-    // ⭐ Every ordered board's open objections in ONE read (W12c).
+    // ⭐ Every ordered board's open objections in ONE read of its roots' kept counts (W12c; P36).
     const objections = await ForumsApi.openObjectionsOf(subjects);
     const out: ForumSubjectRecord[] = [];
     for (const s of subjects) {

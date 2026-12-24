@@ -437,6 +437,13 @@ describe('ForumSubscriptionRegistry — argument organizer', () => {
     ));
     const objector = makeActor();
     await TestHarnessApi.actAs(objector, () => objector.attachClaim(thesis, 'objects-to', 'the six quiet days are not idle'));
+    // ⭐ A second objection, then answered: open again closed by the write that answers it.
+    const second = await TestHarnessApi.actAs(objector, () => objector.attachClaim(thesis, 'objects-to', 'nobody asked the weavers'));
+    await TestHarnessApi.actAs(creator, () => creator.attachClaim(second, 'responds-to', 'they were asked at the guild'));
+    // The root keeps the count; the rail reads no argument (P36).
+    expect(kit.col('forum_entries').get(thesis._id!)?.openObjections).toBe(1);
+    const rows = await ForumsApi.readArgumentLens(board);
+    expect(rows.filter((n) => n.openObjection)).toHaveLength(1);
 
     const interactive = fakeInteractive();
     await interactive.subscribe('s2', SUBSCRIPTION_SOURCES.forum, {
@@ -451,8 +458,8 @@ describe('ForumSubscriptionRegistry — argument organizer', () => {
     ).snapshot.records;
     const measure = records.find((r) => r.path === '/test/measure')!;
     expect(measure.surfaces).toContain('ordered-forum');
-    // An `objects-to` with nothing answering it. The badge and the rows
-    // read ONE `readArgumentLens`, so they cannot disagree.
+    // An `objects-to` with nothing answering it. The badge is the roots'
+    // kept counts, counted by the rule the rows flag, so they cannot disagree.
     expect(measure.openObjections).toBe(1);
   });
 

@@ -307,7 +307,7 @@ export class ForumsLogic extends ApiLogic {
     await entry.save();
     entry.short = await shortFor(entry._id!);
     await entry.save();
-    await countReply(entry.thread);
+    await countReply(entry.thread, { objections: organizer === 'ordered' });
     await recordEvent({
       kind: 'argument-attached',
       subject: entry.subject,
@@ -830,21 +830,20 @@ export class ForumsLogic extends ApiLogic {
     return buildArgumentLens(all, null);
   }
 
-  /** See {@link ForumsApi.openObjectionsOf}: one query over every ordered board, grouped by subject. */
+  /**
+   * See {@link ForumsApi.openObjectionsOf}: each ordered board's open
+   * objections, summed over its thread ROOTS — the count each root keeps
+   * (`Entry.openObjections`, written where a claim is attached), never a
+   * read of every argument (P36). One query over the boards' roots.
+   */
   @CallSecurity(ForumsApiCallers)
   public async openObjectionsOf(subjects: readonly Subject[]): Promise<Map<string, number>> {
     const paths = subjects.filter((s) => s.hasSurface('ordered-forum')).map((s) => s.getPath());
     const out = new Map<string, number>();
     if (paths.length === 0) return out;
-    const all = await Entry.find({ subject: { $in: paths }, organizer: 'ordered' });
-    const bySubject = new Map<string, Entry[]>();
-    for (const e of all) {
-      const list = bySubject.get(e.getSubject()) ?? [];
-      list.push(e);
-      bySubject.set(e.getSubject(), list);
-    }
-    for (const path of paths) {
-      out.set(path, buildArgumentLens(bySubject.get(path) ?? [], null).filter((n) => n.openObjection).length);
+    for (const path of paths) out.set(path, 0);
+    for (const root of await Entry.find({ subject: { $in: paths }, organizer: 'ordered', parent: null })) {
+      out.set(root.getSubject(), (out.get(root.getSubject()) ?? 0) + root.getOpenObjections());
     }
     return out;
   }
@@ -1152,13 +1151,20 @@ async function noticeWrite(
 /**
  * ⭐ A reply was written under the thread `rootId`: its root's reply count
  * moves (the audit fix wave) — the root read fresh and written in the
- * root's turn, so two replies at once both count.
+ * root's turn, so two replies at once both count. On an argument board
+ * (`objections`) the root's open objections are counted again in the same
+ * turn, from the thread, by the rule the lens rows flag — so two claims at
+ * once on one objection never both decide it was open.
  */
-async function countReply(rootId: string): Promise<void> {
+async function countReply(rootId: string, opts: { objections?: boolean } = {}): Promise<void> {
   await entryWrites.run(rootId, async () => {
     const root = await Entry.findById<Entry>(rootId);
     if (root === null) return;
     root.replies += 1;
+    if (opts.objections) {
+      const thread = await Entry.find<Entry>({ thread: rootId });
+      root.openObjections = buildArgumentLens(thread, rootId).filter((n) => n.openObjection).length;
+    }
     await root.save();
   });
 }

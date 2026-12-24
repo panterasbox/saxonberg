@@ -27,6 +27,10 @@ invariants:
     `body` is stamped MML, `source` the markdown as typed; `source` is
     projected only to the author and the board's holder.
   - >-
+    `replies` and `openObjections` are a thread root's own counts, kept in
+    the root's turn by the write that changes them (a reply; a claim on an
+    argument board) — never derived by a reader walking the thread.
+  - >-
     REFUSE under the sandbox.
 sandbox: refuse
 reset: wipe

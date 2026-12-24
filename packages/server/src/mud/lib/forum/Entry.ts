@@ -94,6 +94,7 @@ export default class Entry extends Document {
     removed: { persistent: true },
     reactions: { persistent: true },
     replies: { persistent: true },
+    openObjections: { persistent: true },
   };
 
   /** The path of the subject whose board this entry is on. */
@@ -192,6 +193,17 @@ export default class Entry extends Document {
    */
   replies = 0;
 
+  /**
+   * ⭐ A thread root's open objections on an argument board (the forums
+   * /finalize audit, P35) — kept by the write that changes it (a claim
+   * attached to the thread), counted by the SAME rule the lens rows flag
+   * (`objects-to` with no answering child), so a subject's rail badge is a
+   * sum over its roots and never a read of every argument. A seal leaves it
+   * (a sealed entry still stands in the tree); a move carries it with the
+   * root. 0 on a post, and on a popularity board.
+   */
+  openObjections = 0;
+
   /** Whether it still stands — what a quote of it shows: removed, retracted, or standing. */
   standing(): 'stands' | 'retracted' | 'removed' {
     if (this.getRemoval() !== null) return 'removed';
@@ -201,6 +213,11 @@ export default class Entry extends Document {
   /** How many replies a thread root has, every depth. */
   getReplies(): number {
     return this.replies;
+  }
+
+  /** A thread root's open objections on an argument board. */
+  getOpenObjections(): number {
+    return this.openObjections;
   }
 
   /** Its short id as commands print and take it (`6b29`). */

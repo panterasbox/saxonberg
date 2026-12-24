@@ -202,7 +202,8 @@ export class ForumsApi {
   /**
    * ⭐ How many open objections each ordered board among `subjects` holds
    * (forums W12c) — the subject list's badge for every board in ONE read of
-   * the entries, counted by the same rule {@link readArgumentLens} flags.
+   * its thread roots' kept counts, each recounted where a claim is attached
+   * by the same rule {@link readArgumentLens} flags (the /finalize audit, P36).
    * Keyed by subject path; a subject with no ordered board is absent.
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry'))
