@@ -25,6 +25,7 @@ import { WeatherApi } from '@saxonberg/server/mud/api/weather';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import Biome from '@saxonberg/server/mud/lib/biome/Biome';
 import {
+  asModule,
   makeStuff,
   makeStuffAtPath,
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
@@ -287,17 +288,22 @@ describe('⭐ a sewer takes a drain (sanitation D10)', () => {
     expect(sewer.sinkState()).toBeNull();
     expect(sewer.serves('/world/lowtown/house/wc')).toBe(true);
     expect(sewer.dischargeLoad().load).toBeCloseTo(0.6, 9);
-    await sewer.takeWaste(
-      new WasteLoad({
-        urineL: 0.4,
-        solidsKg: 0.25,
-        waterL: 9,
-        carrying: new CarriedLoads({ salmonella: { load: 1, from: '/p/mara', actId: null } }),
-      }),
+    // ⭐ Only a toilet's flush hands a sink its load (finalize audit).
+    await asModule('/platform/thing/Toilet', () =>
+      sewer.takeWaste(
+        new WasteLoad({
+          urineL: 0.4,
+          solidsKg: 0.25,
+          waterL: 9,
+          carrying: new CarriedLoads({ salmonella: { load: 1, from: '/p/mara', actId: null } }),
+        }),
+      ),
     );
     const peak = sewer.dischargeLoad().load;
     expect(peak).toBeGreaterThan(0.6 + 0.2);
-    expect(sewer.receivedCarrying().get('salmonella')?.from).toBe('/p/mara');
+    // The organism rides the water; whose it was does not (P31).
+    expect(sewer.receivedCarrying().organisms()).toEqual(['salmonella']);
+    expect(sewer.receivedCarrying().get('salmonella')?.from).toBe('');
     nowS += 3600;
     const later = sewer.dischargeLoad().load;
     expect(later - 0.6).toBeCloseTo((peak - 0.6) / Math.E, 6);

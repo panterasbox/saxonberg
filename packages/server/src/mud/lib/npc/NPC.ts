@@ -582,9 +582,12 @@ export class NPC extends NPCBase {
    * outside its stalls, `go <stall>`, `relieve`, `go out`; beside a restroom
    * door, through it; elsewhere, to the place the answer points at (an
    * errand the post sees as *steps away*). Then it washes where its post
-   * says staff wash (a house rule's `norm: { staffWash: true }`). One act a beat: a hand
-   * that went this beat relieves itself the next. Nowhere to go, the need
-   * stands — it does not go on the floor by choice; the limit decides that.
+   * says staff wash (a house rule's `norm: { staffWash: true }`). ⭐ One act
+   * a beat (finalize audit): the errand advances across beats like `tidies`'
+   * round — into the stall, `relieve`, then `go out` and the wash as the way
+   * back ({@link returnFromFending}), so `relieve` is never cut short by a
+   * `go out` typed behind it. Nowhere to go, the need stands — it does not
+   * go on the floor by choice; the limit decides that.
    */
   private async seeToRelief(): Promise<boolean> {
     const self = this as unknown as Stuff;
@@ -593,7 +596,8 @@ export class NPC extends NPCBase {
     const plan = await self.excretionPlanFor({ where: null });
     if (plan.ok) {
       await self.forceCommand('relieve');
-      await this.washUpForPost();
+      // The rest of the errand is the way back, a beat at a time.
+      this._reliefRound = this._reliefRound === 'stall' ? 'out' : 'wash';
       return true;
     }
     const facts = plan.facts as Readonly<Record<string, string>>;
@@ -602,10 +606,7 @@ export class NPC extends NPCBase {
         const stall = facts['stall'] ? CommandLineApi.word(facts['stall']) : null;
         if (!stall) return false;
         await self.forceCommand(`go ${stall}`);
-        await self.forceCommand('relieve');
-        // `go out`: bare `out` is a player's alias (D63), and a hand types no alias.
-        await self.forceCommand('go out');
-        await this.washUpForPost();
+        this._reliefRound = 'stall';
         return true;
       }
       case 'relief-through-door': {
@@ -634,10 +635,10 @@ export class NPC extends NPCBase {
     }
   }
 
-  /** Wash, when the post it went from says its staff wash (the bar's house rule). */
-  private async washUpForPost(): Promise<void> {
+  /** Wash, when the post it went from says its staff wash (the bar's house rule); true when it did. */
+  private async washUpForPost(): Promise<boolean> {
     const self = this as unknown as Stuff;
-    if (!MixinApi.isCommandGiver(self)) return;
+    if (!MixinApi.isCommandGiver(self)) return false;
     const from = this._fendingFrom ? StuffApi.findByTemplatePath(this._fendingFrom) : null;
     const post = from ?? (MixinApi.isContainable(self) ? self.getEnclosingPlace() : null);
     // ⚠ Imported on use: the place sits above the body in the import graph.
@@ -647,7 +648,9 @@ export class NPC extends NPCBase {
     const washes =
       (post instanceof Location && (await new Commons(post).staffWash())) ||
       (MixinApi.isHygienic(self) && (await self.washesForWork()));
-    if (washes) await self.forceCommand('wash');
+    if (!washes) return false;
+    await self.forceCommand('wash');
+    return true;
   }
 
   /** Go where `target` stands, remembering where it was called from (D12). */
@@ -745,6 +748,19 @@ export class NPC extends NPCBase {
    */
   public async returnFromFending(): Promise<boolean> {
     const self = this as unknown as Stuff;
+    // ⭐ The relief errand's way back, one act a beat (finalize audit): out
+    // of the stall, then the wash its work asks for, then the post.
+    if (this._reliefRound === 'out' && MixinApi.isCommandGiver(self)) {
+      this._reliefRound = 'wash';
+      // `go out`: bare `out` is a player's alias (D63), and a hand types no alias.
+      await self.forceCommand('go out');
+      return true;
+    }
+    if (this._reliefRound === 'wash') {
+      this._reliefRound = null;
+      if (await this.washUpForPost()) return true;
+    }
+    this._reliefRound = null;
     const rose = await this.riseFromBed();
     const from = this._fendingFrom;
     if (!from) return rose;
@@ -780,6 +796,8 @@ export class NPC extends NPCBase {
 
   /** Away from its post on a restroom errand (sanitation D28): it goes back when it has gone. */
   public isAwayForRelief(): boolean {
+    // Out of the stall and the wash still to come: the errand is not done.
+    if (this._reliefRound === 'out' || this._reliefRound === 'wash') return true;
     if (!this._fendingForRelief || this._fendingFrom === null) return false;
     // Back at the post already (the roster tick may have brought it): not away.
     const self = this as unknown as Stuff;
@@ -788,6 +806,11 @@ export class NPC extends NPCBase {
   }
   /** Gone to the restroom (transient): it comes back as *comes back* (D28). */
   private _fendingForRelief = false;
+  /**
+   * Where the relief errand stands (transient): gone into a stall, relieved
+   * in one (`out` next), or relieved and the wash next — `null` between.
+   */
+  private _reliefRound: 'stall' | 'out' | 'wash' | null = null;
   /** It lay down to the sleep it went to, and has not got up since (transient). */
   private _wentToBed = false;
 

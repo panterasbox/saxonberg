@@ -23,7 +23,7 @@ import { DirtKinds } from '../DirtKind';
 import type { BeatOccurrence } from '../../narrative/Beat';
 import type { Creature } from '../../creature/Creature';
 import { Actor } from '../../creature/Actor';
-import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath, stampTemplatePathForTest, withRootContext } from '../../security/__tests__/test-setup';
 import { installDirtKinds, soilBody } from './soil-fixtures';
 import { DocumentApi } from '../../../api/document';
 import { ExecutionContextApi } from '../../../api/execution-context';
@@ -40,6 +40,9 @@ import { ParcelApi } from '../../../api/parcel';
 import LawCatalogue from '../../../platform/idea/catalogue/LawCatalogue';
 import type { StoredDocument } from '../../document/StoredDocument';
 import type { ParcelRecord } from '../../parcel/ParcelRecord';
+
+/** ⭐ Run `fn` as `who` — a write naming its doer is made by the doer (finalize audit). */
+const as = <T,>(who: unknown, fn: () => T): T => withRootContext(who, 'test', fn);
 
 const DIRT = [
   { key: 'urine', adjective: 'urine-stained', form: 'film', answersTo: ['surfactant'], waterLifts: 0.8 },
@@ -136,7 +139,7 @@ describe('leftBy — the dirt remembers who left it (D17)', () => {
     const mara = person('mara');
     const bo = person('bo');
     const m = makeStuff(() => new Furniture());
-    m.soil(DirtKinds.URINE, 0.3, mara);
+    as(mara, () => m.soil(DirtKinds.URINE, 0.3, mara));
     expect(m.leftByAt('')).toEqual([
       { site: '', kind: DirtKinds.URINE, by: '/platform/agent/Avatar/mara', accident: false, told: false },
     ]);
@@ -144,7 +147,7 @@ describe('leftBy — the dirt remembers who left it (D17)', () => {
     m.soil(DirtKinds.URINE, 0.1);
     expect(m.leftByAt('')[0]?.by).toBe('/platform/agent/Avatar/mara');
     // The last to leave it there is who it remembers.
-    m.soil(DirtKinds.URINE, 0.1, bo);
+    as(bo, () => m.soil(DirtKinds.URINE, 0.1, bo));
     expect(m.leftByAt('')[0]?.by).toBe('/platform/agent/Avatar/bo');
     // The restore door (the snapshot's record).
     const copy = makeStuff(() => new Furniture());
@@ -153,21 +156,40 @@ describe('leftBy — the dirt remembers who left it (D17)', () => {
     expect(copy.leftByAt('').map((e) => e.by)).toEqual(['/platform/agent/Avatar/bo']);
   });
 
+  it('⭐ nobody names another the doer (finalize audit — forged attribution)', () => {
+    const mara = person('mara');
+    const bo = person('bo');
+    const m = makeStuff(() => new Furniture());
+    // Nobody else's code leaves dirt in Mara's name (a thing that is not her,
+    // nor a body depositing its own) — nor cleans it in hers.
+    const other = makeStuff(() => new Furniture());
+    expect(() => as(other, () => m.soil(DirtKinds.URINE, 0.3, mara))).toThrow(/denied/);
+    expect(() => m.soil(DirtKinds.URINE, 0.3, mara)).toThrow(/denied/);
+    as(mara, () => m.soil(DirtKinds.URINE, 0.3, mara));
+    expect(() => as(bo, () => m.removeSoil(DirtKinds.URINE, 1, '', mara))).toThrow(/denied/);
+    // …nor mark it found and told: only the leaver's own body does (Hygiene).
+    expect(() => as(bo, () => m.markLeftByTold('', DirtKinds.URINE))).toThrow(/denied/);
+    expect(() => m.markLeftByTold('', DirtKinds.URINE)).toThrow(/denied/);
+    // Wear names nobody, and anyone may leave it.
+    as(bo, () => m.soil(DirtKinds.URINE, 0.1));
+    expect(m.leftByAt('')[0]?.by).toBe('/platform/agent/Avatar/mara');
+  });
+
   it('an accident is marked: the limit says so, and a body\'s blood always is', () => {
     const mara = person('mara');
     const m = makeStuff(() => new Furniture());
-    m.soil(DirtKinds.URINE, 0.3, mara, '', null, true);
-    m.soil(DirtKinds.BLOOD, 0.3, mara);
+    as(mara, () => m.soil(DirtKinds.URINE, 0.3, mara, '', null, true));
+    as(mara, () => m.soil(DirtKinds.BLOOD, 0.3, mara));
     expect(m.leftByAt('').every((e) => e.accident)).toBe(true);
   });
 
   it('a removal that takes it takes the name: gone, or half of it by somebody; a rinse by nobody does not', () => {
     const mara = person('mara');
     const m = makeStuff(() => new Furniture());
-    m.soil(DirtKinds.URINE, 0.4, mara);
+    as(mara, () => m.soil(DirtKinds.URINE, 0.4, mara));
     m.removeSoil(DirtKinds.URINE, 0.6);
     expect(m.hasLeftBy()).toBe(true);
-    m.removeSoil(DirtKinds.URINE, 0.6, '', mara);
+    as(mara, () => m.removeSoil(DirtKinds.URINE, 0.6, '', mara));
     expect(m.hasLeftBy()).toBe(false);
   });
 });
@@ -214,7 +236,7 @@ describe('soil — the next one in finds it (D17, D147: asked at the crossing)',
     const cy = walker('cy');
     ContainmentApi.move(bo as never, hall as never);
     ContainmentApi.move(cy as never, hall as never);
-    floor.soil(DirtKinds.URINE, 0.5, mara);
+    as(mara, () => floor.soil(DirtKinds.URINE, 0.5, mara));
     await cross(bo, way(hall, r));
     expect(beats).toHaveLength(1);
     expect(beats[0]).toMatchObject({
@@ -224,6 +246,27 @@ describe('soil — the next one in finds it (D17, D147: asked at the crossing)',
       durable: false,
     });
     // Ten people walking in tell it once.
+    await cross(cy, way(hall, r));
+    expect(beats).toHaveLength(1);
+  });
+
+  it('⭐ told is saved with the dirt: a restart (the restore door) never tells it twice (P32)', async () => {
+    const hall = room(null);
+    const r = room();
+    const floor = floored(r);
+    const mara = person('mara');
+    const bo = walker('bo');
+    const cy = walker('cy');
+    ContainmentApi.move(bo as never, hall as never);
+    ContainmentApi.move(cy as never, hall as never);
+    as(mara, () => floor.soil(DirtKinds.URINE, 0.5, mara));
+    await cross(bo, way(hall, r));
+    expect(beats).toHaveLength(1);
+    // Captured and restored, as the snapshot round-trips it.
+    const saved = JSON.parse(JSON.stringify(floor.leftBy)) as typeof floor.leftBy;
+    floor.setLeftBy({});
+    floor.setLeftBy(saved);
+    expect(floor.leftByAt('').map((e) => e.told)).toEqual([true]);
     await cross(cy, way(hall, r));
     expect(beats).toHaveLength(1);
   });
@@ -239,7 +282,8 @@ describe('soil — the next one in finds it (D17, D147: asked at the crossing)',
     const floor = floored(r);
     const who = walker(finder);
     ContainmentApi.move(who as never, hall as never);
-    floor.soil(DirtKinds.URINE, 0.5, finder === 'mara' ? who : person('mara'), '', null, accident);
+    const leaver = finder === 'mara' ? who : person('mara');
+    as(leaver, () => floor.soil(DirtKinds.URINE, 0.5, leaver, '', null, accident));
     await cross(who, way(hall, r));
     expect(beats).toHaveLength(0);
   });
@@ -252,7 +296,8 @@ describe('soil — the next one in finds it (D17, D147: asked at the crossing)',
     ContainmentApi.move(bowl as never, stall as never);
     const bo = walker('bo');
     ContainmentApi.move(bo as never, r as never);
-    bowl.soil(DirtKinds.FECES, 0.5, person('mara'));
+    const mara = person('mara');
+    as(mara, () => bowl.soil(DirtKinds.FECES, 0.5, mara));
     await cross(bo, way(r, stall));
     expect(beats.map((b) => [b.beat, b.roles.soiler, b.roles.affected, b.params.what])).toEqual([
       ['soil', '/platform/agent/Avatar/mara', '/platform/agent/Avatar/bo', 'place'],
@@ -289,8 +334,8 @@ describe('tidy — somebody cleans what they did not leave (D17)', () => {
     const mara = person('mara');
     const bo = person('bo');
     into(bo, r);
-    m.soil(DirtKinds.URINE, 0.5, mara);
-    m.soil(DirtKinds.FECES, 0.5, mara);
+    as(mara, () => m.soil(DirtKinds.URINE, 0.5, mara));
+    as(mara, () => m.soil(DirtKinds.FECES, 0.5, mara));
     m.washSite({ waterK: 310, hardnessDgh: 4, cleansers: [], effort: 3, by: bo }, '');
     await settle();
     expect(beats.map((b) => [b.beat, b.roles, b.params.accident, b.params.onShift])).toEqual([
@@ -299,14 +344,14 @@ describe('tidy — somebody cleans what they did not leave (D17)', () => {
     expect(m.hasLeftBy()).toBe(false);
 
     beats = [];
-    m.soil(DirtKinds.URINE, 0.5, mara, '', null, true);
-    m.removeSoil(DirtKinds.URINE, 1, '', bo);
+    as(mara, () => m.soil(DirtKinds.URINE, 0.5, mara, '', null, true));
+    as(bo, () => m.removeSoil(DirtKinds.URINE, 1, '', bo));
     await settle();
     expect(beats[0]?.params.accident).toBe(true);
 
     beats = [];
-    m.soil(DirtKinds.URINE, 0.5, mara);
-    m.removeSoil(DirtKinds.URINE, 1, '', mara);
+    as(mara, () => m.soil(DirtKinds.URINE, 0.5, mara));
+    as(mara, () => m.removeSoil(DirtKinds.URINE, 1, '', mara));
     await settle();
     expect(beats).toHaveLength(0);
   });
@@ -314,8 +359,10 @@ describe('tidy — somebody cleans what they did not leave (D17)', () => {
   it('where nothing is expected, nothing is told', async () => {
     const r = room(null);
     const m = mat(r);
-    m.soil(DirtKinds.CRUMBS, 0.5, person('mara'));
-    m.removeSoil(DirtKinds.CRUMBS, 1, '', person('bo'));
+    const mara = person('mara');
+    as(mara, () => m.soil(DirtKinds.CRUMBS, 0.5, mara));
+    const bo = person('bo');
+    as(bo, () => m.removeSoil(DirtKinds.CRUMBS, 1, '', bo));
     await settle();
     expect(beats).toHaveLength(0);
   });
@@ -338,7 +385,7 @@ describe('soil (hands) — walking your own dirt out unwashed, seen (D17, D147: 
     const bo = watcher('bo');
     ContainmentApi.move(mara as never, r as never);
     ContainmentApi.move(bo as never, r as never);
-    mara.soilHands(DirtKinds.URINE, 0.1, mara);
+    as(mara, () => mara.soilHands(DirtKinds.URINE, 0.1, mara));
     expect(mara.carriesOwnDirtOnHands()).toBe(true);
     await cross(mara, way(r, hall));
     expect(beats).toHaveLength(1);
@@ -353,7 +400,7 @@ describe('soil (hands) — walking your own dirt out unwashed, seen (D17, D147: 
 
     // Washed: the name goes with the dirt, residue and all.
     beats = [];
-    mara.soilHands(DirtKinds.URINE, 0.1, mara);
+    as(mara, () => mara.soilHands(DirtKinds.URINE, 0.1, mara));
     mara.washHands({ waterK: 300, hardnessDgh: 4, cleansers: [], effort: 1 });
     expect(mara.carriesOwnDirtOnHands()).toBe(false);
   });
@@ -368,7 +415,7 @@ describe('soil (hands) — walking your own dirt out unwashed, seen (D17, D147: 
     const mara = walker('mara');
     ContainmentApi.move(mara as never, r as never);
     if (!alone) ContainmentApi.move(watcher('bo') as never, r as never);
-    mara.soilHands(DirtKinds.URINE, 0.1, mara);
+    as(mara, () => mara.soilHands(DirtKinds.URINE, 0.1, mara));
     await cross(mara, way(r, hall));
     expect(beats).toHaveLength(0);
     // Not told, so it is still carried.

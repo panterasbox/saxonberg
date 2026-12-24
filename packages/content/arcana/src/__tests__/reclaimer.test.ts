@@ -17,6 +17,7 @@ import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { WasteLoad } from '@saxonberg/server/mud/lib/supply/WasteSink';
 import type { ParcelRecord } from '@saxonberg/server/mud/lib/parcel/ParcelRecord';
 import {
+  asModule,
   makeStuff,
   makeStuffAtPath,
   stampTemplatePathForTest,
@@ -25,6 +26,9 @@ import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persiste
 import { standSolvent } from '@saxonberg/server/mud/lib/material/__tests__/materials';
 import ManaMain from '../thing/ManaMain';
 import Reclaimer from '../thing/Reclaimer';
+
+/** ⭐ Only a toilet's flush hands a sink its load (finalize audit). */
+const TOILET = '/platform/thing/Toilet';
 
 const MAIN = '/world/test/thing/mana-main';
 const CISTERN = '/world/test/thing/cistern';
@@ -90,7 +94,7 @@ describe('the reclaimer (sanitation W8)', () => {
   it('⭐ the water goes back to the store; the dry solids are unmade on the line', async () => {
     const { reclaimer, cistern } = world();
     const load = new WasteLoad({ urineL: 0.4, solidsKg: 0.16, waterL: 9 });
-    await reclaimer.takeWaste(load);
+    await asModule(TOILET, () => reclaimer.takeWaste(load));
     // The flush, the urine and the bowel's three-quarters water: 9 + 0.4 + 0.12.
     expect(cistern.getBulkAmount('interior').rawValue()).toBeCloseTo(9.52, 6);
     expect(cistern.getBulkMaterialPath('interior')).toBe('/stuff/idea/material/bulk/water');
@@ -106,10 +110,10 @@ describe('the reclaimer (sanitation W8)', () => {
   it('what it cannot pay to unmake waits in the backlog, and goes with the next load it can', async () => {
     const { reclaimer, main } = world();
     main.setClosed(true);
-    await reclaimer.takeWaste(new WasteLoad({ solidsKg: 0.16 }));
+    await asModule(TOILET, () => reclaimer.takeWaste(new WasteLoad({ solidsKg: 0.16 })));
     expect(reclaimer.backlogKg()).toBeCloseTo(0.04, 9);
     main.setClosed(false);
-    await reclaimer.takeWaste(new WasteLoad({ urineL: 0.3 }));
+    await asModule(TOILET, () => reclaimer.takeWaste(new WasteLoad({ urineL: 0.3 })));
     expect(reclaimer.backlogKg()).toBe(0);
   });
 

@@ -210,16 +210,34 @@ async function repetitionFactor(trope: Trope, binding: Binding, now: number): Pr
  * the seat passed — `place` (the place's name), `organism` — so a telling
  * says *the restroom* or *the café's restroom* from the incident, never a
  * row's hard-coded noun. A role of the same name wins.
+ *
+ * ⭐⭐ Lensed to the chronicle's OWNER (sanitation, finalize audit — the
+ * earned-only disclosure): the owner's own role reads them; another party
+ * reads the name the owner KNOWS them by, else — if the owner saw them in
+ * the incident — the handle they were seen as, else *someone*. A true name
+ * is never told to a reader who never learned it.
  */
-function tellingVars(binding: Binding, params: BeatOccurrence['params']): Record<string, string> {
+function tellingVars(binding: Binding, close: BeatOccurrence, owner: Stuff): Record<string, string> {
   const vars: Record<string, string> = {};
-  for (const [key, value] of Object.entries(params)) {
+  for (const [key, value] of Object.entries(close.params)) {
     if (typeof value === 'string') vars[key] = value;
   }
+  const ownerId = owner.getIdentityPath() ?? '';
   for (const [role, id] of Object.entries(binding)) {
-    vars[role] = bodyOf(id)?.getPresentation() ?? 'someone';
+    vars[role] = roleAsKnownTo(id, close, owner, ownerId);
   }
   return vars;
+}
+
+/** One party as the chronicle's owner may name them (see {@link tellingVars}). */
+function roleAsKnownTo(id: string, close: BeatOccurrence, owner: Stuff, ownerId: string): string {
+  if (id === ownerId) return owner.getPresentation();
+  const known = MixinApi.isBeliefStore(owner) ? owner.knownNameOf(id) : null;
+  if (known) return known;
+  const saw = close.perceived === undefined || (close.perceived[ownerId] ?? []).includes(id);
+  const body = bodyOf(id);
+  if (saw && body) return body.handlePhrase().render();
+  return 'someone';
 }
 
 /**
@@ -347,12 +365,13 @@ async function tell(
   againstGrain: Stuff | null,
 ): Promise<void> {
   if (!trope.telling) return;
-  const vars = tellingVars(binding, close.params);
   for (const [role, id] of Object.entries(binding)) {
     const body = bodyOf(id);
     if (!body || !MixinApi.isPersona(body) || MixinApi.isBonded(body)) continue;
     // ⭐ No telling in an Extra's chronicle (decision 26).
     if (!ownsItsIdentity(body)) continue;
+    // ⭐ Told as THIS owner knows the others (finalize audit).
+    const vars = tellingVars(binding, close, body);
     const who = Object.entries(binding).filter(([r]) => r !== role).map(([, other]) => other);
     const fields = { template: trope.telling.text, vars, who, where: close.where, tags: [`trope:${trope.key}`] };
     if (trope.telling.keep === 'every') await body.recordDeed(fields);
@@ -361,6 +380,7 @@ async function tell(
   }
   // ⭐ Said aloud only when surprising (D19 rule 2): against the grain.
   if (againstGrain && MixinApi.isSensor(againstGrain)) {
+    const vars = tellingVars(binding, close, againstGrain);
     MessageApi.scene(againstGrain).topic('self.standing').toSelf(ProseApi.format(trope.telling.text, vars)).send();
   }
 }

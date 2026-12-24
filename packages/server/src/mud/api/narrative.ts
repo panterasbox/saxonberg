@@ -62,7 +62,12 @@ async function logic(): Promise<NarrativeLogic> {
  * illness that remembers whose hands carried it (`trace` — `VitalsMixin`),
  * and a shift judged at its end against the places its seat keeps (`soil`
  * or `tidy` with `duty: shift` — `EmployedMixin`).
- * Nothing about them is persisted per use (the owner, 2026-12-21).
+ * The BEAT is persisted nowhere (the owner, 2026-12-21); what the seats
+ * read it off is, with the state it rides on: the dirt's `leftBy` (who left
+ * it, an accident, whether it was found and told — on the soilable thing,
+ * so a restart tells nothing twice), an infection's `carriedFrom` (whose
+ * hands it came from) and a payload's `handCarried` (the maker's hands in
+ * the food).
  * A residual list, counted by `lint:characterization`, that tropes build 2
  * retires: its incident memory gives each a ledger, and then they arrive by
  * {@link NarrativeApi.recorded} like every other beat.

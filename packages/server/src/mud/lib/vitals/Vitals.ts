@@ -4320,6 +4320,8 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
           roles: Object.freeze({ carrier, sick }),
           params: Object.freeze({ organism }),
           witnesses: [],
+          // Hands found by the illness, not by an eye: neither saw the other.
+          perceived: Object.freeze({}),
           actId: act?.actId ?? '',
           causeId: act?.causeId ?? null,
           at: WorldClockApi.getNow().rawValue(),

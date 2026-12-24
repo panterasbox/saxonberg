@@ -47,7 +47,9 @@
 
 import { Aroma } from '../perception/Aroma';
 import type { SmellNote } from '../perception/Smell';
-import type { NestingConstructor, FieldMeta } from '../mixin';
+import { Mixins, type NestingConstructor, type FieldMeta } from '../mixin';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies, type SecurityPolicy } from '../security/SecurityPolicies';
 import type { Stuff } from '../stuff/Stuff';
 import type { Employed } from '../employment/Employed';
 import type { AugmentOpts, MarkupAugmenter } from '../../api/mml';
@@ -194,12 +196,15 @@ export interface WashSpec {
 }
 
 /**
- * ⭐ Who left a deposit (sanitation D17): an identity path, and whether it
- * was an accident (fortune, not choice). Plain, so it rides the snapshot.
+ * ⭐ Who left a deposit (sanitation D17): an identity path, whether it was
+ * an accident (fortune, not choice), and whether it has been found and told
+ * (P32, finalize audit — saved with the dirt, so a restart never tells it
+ * twice). Plain, so it rides the snapshot.
  */
 export interface LeftBy {
   by: string;
   accident?: true;
+  told?: true;
 }
 
 /** One remembered deposit, as a reader sees it. */
@@ -208,7 +213,7 @@ export interface LeftByEntry {
   kind: string;
   by: string;
   accident: boolean;
-  /** Already found and told — a runtime mark, so ten arrivals tell it once. */
+  /** Already found and told — saved with the dirt, so ten arrivals (or a restart) tell it once. */
   told: boolean;
 }
 
@@ -415,7 +420,7 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
   // ⭐ A soilable thing is washed (`WashableMixin`, controller-liquidity W7c):
   // `wash` asks it the plan, and the default washes the load by `washSite`.
   // …and brushed (`BrushableMixin`, decomposition D9): the loose dirt out.
-  return class SoilableMixin extends WashableMixin(BrushableMixin(Base)) implements Soilable {
+  class SoilableMixin extends WashableMixin(BrushableMixin(Base)) implements Soilable {
     static _mixinName: string = 'SoilableMixin';
 
     static fieldMeta: FieldMeta = {
@@ -448,8 +453,6 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
     public carried: Record<string, CarriedRecord> = {};
     /** `${site}|${kind}` → who left it (D17). `{}` = nobody's. */
     public leftBy: Record<string, LeftBy> = {};
-    /** Remembered deposits already found and told — runtime only (P32). */
-    private leftByTold = new Set<string>();
     /**
      * The tidies one cleaning is taking, by leaver, until it ends — a wash
      * takes urine and feces in one go, and that is one `tidy`, not two.
@@ -506,10 +509,13 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       const out: Record<string, LeftBy> = {};
       for (const [key, rec] of Object.entries(value ?? {})) {
         if (!rec || typeof rec.by !== 'string' || rec.by === '') continue;
-        out[key] = rec.accident === true ? { by: rec.by, accident: true } : { by: rec.by };
+        out[key] = {
+          by: rec.by,
+          ...(rec.accident === true ? { accident: true as const } : {}),
+          ...(rec.told === true ? { told: true as const } : {}),
+        };
       }
       this.leftBy = out;
-      this.leftByTold.clear();
     }
 
     public hasLeftBy(): boolean {
@@ -521,14 +527,28 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       for (const [key, rec] of Object.entries(this.leftBy)) {
         const [s, kind] = splitKey(key);
         if (s !== site || !((this.deposits[key] ?? 0) > 0)) continue;
-        out.push({ site: s, kind, by: rec.by, accident: rec.accident === true, told: this.leftByTold.has(key) });
+        out.push({ site: s, kind, by: rec.by, accident: rec.accident === true, told: rec.told === true });
       }
       return out;
     }
 
+    /**
+     * ⭐ Only the leaver's own body marks its dirt told (finalize audit): the
+     * hands walked out unwashed are the ones the beat names.
+     */
+    @CallSecurity(
+      SecurityPolicies.FromMixin(Mixins.Hygiene, {
+        where: (caller, target, _m, args) => {
+          const me = (caller as Stuff).getIdentityPath();
+          const [site, kind] = args as [string, string];
+          return !!me && (target as Stuff & Soilable).leftByAt(site).some((e) => e.kind === kind && e.by === me);
+        },
+      }),
+    )
     public markLeftByTold(site: string, kind: string): void {
       const key = depositKey(site, kind);
-      if (this.leftBy[key]) this.leftByTold.add(key);
+      const rec = this.leftBy[key];
+      if (rec && rec.told !== true) this.leftBy = { ...this.leftBy, [key]: { ...rec, told: true } };
     }
 
     public async noteFoundBy(finder: Stuff): Promise<void> {
@@ -538,7 +558,7 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       const untold = (): Array<[string, LeftBy]> =>
         Object.entries(this.leftBy).filter(
           ([key, rec]) =>
-            rec.accident !== true && rec.by !== finderId && !this.leftByTold.has(key) && (this.deposits[key] ?? 0) > 0,
+            rec.accident !== true && rec.by !== finderId && rec.told !== true && (this.deposits[key] ?? 0) > 0,
         );
       if (untold().length === 0) return;
       // ⚠ Imported on use: the place sits above the dirt in the import graph.
@@ -557,7 +577,9 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       if (worst === null) return;
       // Told once: every deposit of theirs here is found with it.
       const leaver = worst.rec.by;
-      for (const [key, rec] of Object.entries(this.leftBy)) if (rec.by === leaver) this.leftByTold.add(key);
+      this.leftBy = Object.fromEntries(
+        Object.entries(this.leftBy).map(([key, rec]) => [key, rec.by === leaver ? { ...rec, told: true as const } : rec]),
+      );
       this.raiseCommonsBeat({
         beat: 'soil',
         roles: { soiler: leaver, affected: finderId },
@@ -569,6 +591,13 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
 
     // ---------- the writer ----------
 
+    /**
+     * ⭐ `by` names who LEFT it (finalize audit — forged attribution): nobody,
+     * the thing's own code (a toilet's bowl, named for its user), the caller
+     * itself, the person acting, or a body's own deposits on what it wears
+     * and stands on (Hygiene's doors, gated alike).
+     */
+    @CallSecurity(SecurityPolicies.AnyOf(namesItsDoer(2), SecurityPolicies.FromMixin(Mixins.Hygiene)))
     public soil(
       kind: string,
       amount: number,
@@ -596,8 +625,8 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       const leaver = by ? (by.getIdentityPath() ?? '') : '';
       if (leaver !== '') {
         const accidental = accident || kind === DirtKinds.BLOOD;
+        // Fresh dirt is untold, whoever's it was before.
         this.leftBy = { ...this.leftBy, [key]: accidental ? { by: leaver, accident: true } : { by: leaver } };
-        this.leftByTold.delete(key);
       }
       const self = this as unknown as Stuff;
       if (MixinApi.isContaminable(self)) {
@@ -671,6 +700,8 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       }
     }
 
+    /** ⭐ `by` names who CLEANED it — the same contract as {@link soil}'s leaver (finalize audit). */
+    @CallSecurity(namesItsDoer(3))
     public removeSoil(
       kind: string,
       fraction: number,
@@ -740,7 +771,6 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       const rest = { ...this.leftBy };
       delete rest[key];
       this.leftBy = rest;
-      this.leftByTold.delete(key);
       if (by && cleaner !== '' && cleaner !== rec.by) this.noteTidiedBy(by, cleaner, rec);
     }
 
@@ -800,6 +830,24 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
       return MixinApi.isContainable(self) ? self.getEnclosingPlace() : null;
     }
 
+    /**
+     * Whom each party saw as the beat was raised (finalize audit): a leaver
+     * long gone is seen by nobody, so the finder's telling reads *someone*.
+     */
+    private perceivedAmong(ids: readonly string[]): Readonly<Record<string, readonly string[]>> {
+      const out: Record<string, readonly string[]> = {};
+      for (const viewer of ids) {
+        const body = StuffApi.findByIdentityPath(viewer)[0];
+        out[viewer] = Object.freeze(
+          ids.filter((id) => {
+            const other = id === viewer ? undefined : StuffApi.findByIdentityPath(id)[0];
+            return body !== undefined && other !== undefined && PerceptionApi.perceives(body, other);
+          }),
+        );
+      }
+      return Object.freeze(out);
+    }
+
     /** Hand the matcher one commons beat — non-durable (D18): a trope may only close on it. */
     private raiseCommonsBeat(
       b: {
@@ -817,6 +865,7 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
           roles: Object.freeze({ ...b.roles }),
           params: Object.freeze({ ...b.params }),
           witnesses: Object.freeze([...b.witnesses]),
+          perceived: this.perceivedAmong(Object.values(b.roles)),
           actId: act?.actId ?? '',
           causeId: act?.causeId ?? null,
           at: nowS(),
@@ -1192,12 +1241,26 @@ export function SoilableMixin<TBase extends NestingConstructor<Stuff>>(
         },
       ];
     }
-  };
+  }
+  return SoilableMixin;
 }
 
 // ---------- module-private helpers ----------
 
 /** A place's path for a beat's `where`. */
+/**
+ * ⭐ Who may name the doer at `args[i]` (finalize audit): nobody named, the
+ * thing's own code, the caller naming itself, or the person acting.
+ */
+function namesItsDoer(i: number): SecurityPolicy {
+  return SecurityPolicies.AnyOf(
+    SecurityPolicies.Custom((_c, _t, _m, args) => (args ?? [])[i] == null, `NamesNobody(${i})`),
+    SecurityPolicies.SelfOnly,
+    SecurityPolicies.SelfSubject(i),
+    SecurityPolicies.ActorSubject(i),
+  );
+}
+
 function placePathOf(place: Stuff): string | null {
   return place.getIdentityPath() ?? place.getTemplatePath();
 }

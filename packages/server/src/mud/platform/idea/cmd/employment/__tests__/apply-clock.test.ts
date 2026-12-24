@@ -62,6 +62,9 @@ import LawCatalogue from '../../../catalogue/LawCatalogue';
 import type { StoredDocument } from '../../../../../lib/document/StoredDocument';
 import type { ParcelRecord } from '../../../../../lib/parcel/ParcelRecord';
 
+/** ⭐ Run `fn` as `who` — a write naming its doer is made by the doer (finalize audit). */
+const as = <T,>(who: unknown, fn: () => T): T => withRootContext(who, 'test', fn);
+
 const SHOP = '/stuff/test/apply/place/shop';
 const YARD = '/stuff/test/apply/place/yard';
 const BIZ = '/stuff/test/apply/idea/business';
@@ -627,7 +630,7 @@ describe('⭐ clock off — a seat that keeps a place is judged on it (sanitatio
   it('found past it and cleaned by the keeper: kept', async () => {
     floor.soil(DirtKinds.URINE, 0.5);
     await clock('on');
-    floor.removeSoil(DirtKinds.URINE, 1, '', alice as never);
+    as(alice, () => floor.removeSoil(DirtKinds.URINE, 1, '', alice as never));
     await clock('off');
     expect(beats.map((b) => b.beat)).toEqual(['tidy']);
   });
@@ -635,7 +638,8 @@ describe('⭐ clock off — a seat that keeps a place is judged on it (sanitatio
   it('found past it and cleaned by somebody else: let go, at the band it was seen at', async () => {
     floor.soil(DirtKinds.URINE, 0.5);
     await clock('on');
-    floor.removeSoil(DirtKinds.URINE, 1, '', bo() as never);
+    const cleaner = bo();
+    as(cleaner, () => floor.removeSoil(DirtKinds.URINE, 1, '', cleaner as never));
     await clock('off');
     expect(judged()).toEqual([
       ['soil', { soiler: ALICE, affected: BIZ }, { duty: 'shift', norm: 'clean', band: 'soiled', place: restroom.getPresentation() }],
@@ -648,7 +652,8 @@ describe('⭐ clock off — a seat that keeps a place is judged on it (sanitatio
     biz.positions = [seat()] as never;
     await clock('on');
     biz.positions = [seat({ keeps: [RESTROOM] })] as never;
-    floor.removeSoil(DirtKinds.URINE, 1, '', bo() as never);
+    const cleaner = bo();
+    as(cleaner, () => floor.removeSoil(DirtKinds.URINE, 1, '', cleaner as never));
     await clock('off');
     expect(beats.map((b) => b.beat)).toEqual(['tidy']);
   });
@@ -680,10 +685,11 @@ describe('⭐ clock off — a seat that keeps a place is judged on it (sanitatio
   });
 
   it('⭐ the keeper on shift in their own place is doing the job (`onShift`); off it, or not keeping it, they are not', async () => {
-    floor.soil(DirtKinds.URINE, 0.5, bo() as never);
+    const leaver = bo();
+    as(leaver, () => floor.soil(DirtKinds.URINE, 0.5, leaver as never));
     await clock('on');
     expect(alice.keepsOnShift()).toEqual([RESTROOM]);
-    floor.removeSoil(DirtKinds.URINE, 1, '', alice as never);
+    as(alice, () => floor.removeSoil(DirtKinds.URINE, 1, '', alice as never));
     for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));
     expect(beats.find((b) => b.beat === 'tidy')?.params.onShift).toBe(true);
     await clock('off');

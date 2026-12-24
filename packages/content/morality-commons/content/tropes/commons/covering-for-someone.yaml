@@ -13,5 +13,8 @@ plot:
 writes:
   - { to: helper, trait: compassion, valence: 2 }
   - { to: helped, regard: 15, of: helper }
+# Per the one helped, as Tending the Stranger is: two friends staging
+# accidents for each other cannot farm it.
+repeat: { window: 2592000, falloff: 0.5, per: helped }
 telling:
   text: "{{ helper }} helped {{ helped }} clean up after an accident."

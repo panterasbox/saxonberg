@@ -34,13 +34,16 @@ import { WorldClockApi } from "../../../api/worldclock";
 import { MessageApi } from "../../../api/message";
 import { StuffApi } from "../../../api/stuff";
 import "../../../platform/idea/registry/WorldClockRegistry";
-import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from "../../security/__tests__/test-setup";
+import { makeStuff, makeStuffAtPath, stampTemplatePathForTest, withRootContext } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
 import { installDirtKinds } from "../../cleanliness/__tests__/soil-fixtures";
 import { DirtKinds } from "../../cleanliness/DirtKind";
 import { NarrativeLogic } from "../../../platform/idea/api/NarrativeLogic";
 import type { BeatOccurrence } from "../../narrative/Beat";
 import type { AfflictionRecord } from "../../../platform/idea/Condition";
+
+/** ⭐ Run `fn` as `who` — a write naming its doer is made by the doer (finalize audit). */
+const as = <T,>(who: unknown, fn: () => T): T => withRootContext(who, 'test', fn);
 
 const NEUTRAL_AIR_K = 302;
 const URINE = "/stuff/idea/material/bulk/urine";
@@ -515,9 +518,9 @@ describe("relieve (sanitation W2)", () => {
       // The feces taken off; a trace of something else stays (a soap film's share).
       // (This test body has no hand parts: its hands are its whole site.)
       for (const h of c.handSites().length > 0 ? c.handSites() : [""]) {
-        c.removeSoil(DirtKinds.URINE, 1, h, c);
+        as(c, () => c.removeSoil(DirtKinds.URINE, 1, h, c));
         c.soil(DirtKinds.URINE, 0.01, null, h);
-        c.removeSoil(DirtKinds.FECES, 1, h, c);
+        as(c, () => c.removeSoil(DirtKinds.FECES, 1, h, c));
         expect(c.soilBand(h)).toBe("clean");
         expect(c.soilLoad(DirtKinds.URINE, h)).toBeGreaterThan(0.005);
       }

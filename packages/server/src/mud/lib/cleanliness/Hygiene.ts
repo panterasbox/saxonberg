@@ -19,6 +19,8 @@
  */
 
 import type { NestingConstructor, FieldMeta } from '../mixin';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies, type SecurityPolicy } from '../security/SecurityPolicies';
 import type { Stuff } from '../stuff/Stuff';
 import type { Slotted } from '../slot/Slotted';
 import type { Attired } from '../slot/Attired';
@@ -144,7 +146,7 @@ function dial(key: string, fallback: number): number {
 export function HygieneMixin<
   TBase extends NestingConstructor<Stuff & Slotted & Attired & Washable>,
 >(Base: TBase) {
-  return class HygieneMixin extends Base {
+  class HygieneMixin extends Base {
     /**
      * @hook ⭐ `wash` asked of a body BY ITS OWNER washes its hands
      * (`WashableMixin`, controller-liquidity W7c): the layer at each hand —
@@ -272,6 +274,12 @@ export function HygieneMixin<
       if (spec) new CleanserUse(spec.cleansers).spend(1);
     }
 
+    /**
+     * ⭐ `by` names whose dirt it is (finalize audit — forged attribution):
+     * nobody, this body's own code, the caller itself (a bleeder, a carcass,
+     * a patient), the person acting, or the fight (a struck body bleeds).
+     */
+    @CallSecurity(namesItsSource(1))
     public soilFrom(
       this: Stuff & Slotted & Attired & Hygiene,
       specs: readonly SoilSpec[],
@@ -342,6 +350,8 @@ export function HygieneMixin<
       }
     }
 
+    /** ⭐ `by` names whose dirt it is — see {@link namesItsSource} (finalize audit). */
+    @CallSecurity(namesItsSource(2))
     public soilHands(
       this: Stuff & Slotted & Attired & Hygiene,
       kind: string,
@@ -369,6 +379,8 @@ export function HygieneMixin<
       }
     }
 
+    /** ⭐ `by` names whose dirt it is — see {@link namesItsSource} (finalize audit). */
+    @CallSecurity(namesItsSource(3))
     public soilBodyPart(
       this: Stuff & Slotted & Attired & Hygiene,
       partKey: string,
@@ -453,6 +465,17 @@ export function HygieneMixin<
           roles: Object.freeze({ soiler: me, affected: first }),
           params: Object.freeze({ what: 'hands', staff, norm, band, place: place.getPresentation() }),
           witnesses: Object.freeze([...witnesses]),
+          // ⭐ The witnesses saw the soiler go; the soiler saw only those it
+          // perceives (finalize audit) — a concealed watcher stays unnamed.
+          perceived: Object.freeze({
+            ...Object.fromEntries(witnesses.map((w) => [w, Object.freeze([me])])),
+            [me]: Object.freeze(
+              witnesses.filter((w) => {
+                const body = StuffApi.findByIdentityPath(w)[0];
+                return body !== undefined && PerceptionApi.perceives(self, body);
+              }),
+            ),
+          }),
           actId: act?.actId ?? '',
           causeId: act?.causeId ?? null,
           at: WorldClockApi.getNow().rawValue(),
@@ -509,5 +532,17 @@ export function HygieneMixin<
         if (!parts || parts(key)) self.washSite(rinse, key);
       }
     }
-  };
+  }
+  return HygieneMixin;
+}
+
+/** Who may name the source at `args[i]` (see `soilFrom`). */
+function namesItsSource(i: number): SecurityPolicy {
+  return SecurityPolicies.AnyOf(
+    SecurityPolicies.Custom((_c, _t, _m, args) => (args ?? [])[i] == null, `NamesNobody(${i})`),
+    SecurityPolicies.SelfOnly,
+    SecurityPolicies.SelfSubject(i),
+    SecurityPolicies.ActorSubject(i),
+    SecurityPolicies.FromModule('/platform/idea/api/CombatLogic#CombatLogic'),
+  );
 }

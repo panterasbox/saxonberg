@@ -162,6 +162,14 @@ export interface BeatOccurrence {
   readonly params: Readonly<Record<string, BeatParam>>;
   /** Who saw it — identity paths, from the row (the harm ledger) or `[]`. */
   readonly witnesses: readonly string[];
+  /**
+   * ⭐ Whom each party perceived in the incident — identity → the parties'
+   * identities it saw (sanitation, finalize audit): a telling names another
+   * party to a chronicle's owner only as the owner saw or knows them. A
+   * producer that knows states it; absent, the parties were present to one
+   * another (a fight, a gift).
+   */
+  readonly perceived?: Readonly<Record<string, readonly string[]>>;
   /** The act it was (tropes D1); `''` for system work. */
   readonly actId: string;
   readonly causeId: string | null;

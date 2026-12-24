@@ -27,6 +27,8 @@ import type { MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { SupplyState } from './SupplyState';
 import { CarriedLoads, type CarriedRecord } from '../cleanliness/CarriedLoads';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 
 /** The plain shape of a {@link WasteLoad} — what a holder's payload keeps. */
 export interface WasteLoadRecord {
@@ -148,7 +150,7 @@ export interface WasteSink {
 }
 
 export function WasteSinkMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
-  return class WasteSinkMixin extends Base implements WasteSink {
+  class WasteSinkMixin extends Base implements WasteSink {
     static _mixinName: string = 'WasteSinkMixin';
 
     /** @hook The default serves nobody. */
@@ -164,11 +166,17 @@ export function WasteSinkMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
     /**
      * @hook Every sink says what it does with a load. The default throws: a
      * sink that silently swallowed waste would read as working.
+     *
+     * ⭐ Only a toilet's flush hands a sink its load (finalize audit) — the one
+     * shipped caller; a pour or a relief reaches a sink through the toilet it
+     * was emptied into. Every override answers to the same gate.
      */
+    @CallSecurity(SecurityPolicies.FromModule('/platform/thing/Toilet', { includeSubclasses: true }))
     public async takeWaste(_load: WasteLoad): Promise<void> {
       throw new Error(
         `WasteSink '${(this as unknown as Stuff).getTemplatePath() ?? '?'}' does not say what it does with waste`,
       );
     }
-  };
+  }
+  return WasteSinkMixin;
 }

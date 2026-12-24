@@ -28,9 +28,12 @@ import type { SupplyReport, SupplyState } from '../../../lib/supply/SupplyState'
 import { installDirtKinds } from '../../../lib/cleanliness/__tests__/soil-fixtures';
 import { Commons } from '../../../lib/cleanliness/Commons';
 import { DirtKinds } from '../../../lib/cleanliness/DirtKind';
-import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
+import { asModule, makeStuff, makeStuffAtPath, withRootContext } from '../../../lib/security/__tests__/test-setup';
 import { NarrativeLogic } from '../../idea/api/NarrativeLogic';
 import type { BeatOccurrence } from '../../../lib/narrative/Beat';
+
+/** ⭐ Run `fn` as `who` — a write naming its doer is made by the doer (finalize audit). */
+const as = <T,>(who: unknown, fn: () => T): T => withRootContext(who, 'test', fn);
 
 const MAIN = '/test/thing/main';
 const SINK = '/test/thing/sewer';
@@ -270,7 +273,7 @@ describe('what the bowl keeps is somebody\'s (sanitation D17)', () => {
     const mara = makeStuffAtPath(() => new Good(), MARA);
     const bo = makeStuffAtPath(() => new Good(), BO);
     sink.state = 'off';
-    expect(await t.take(use(0.4, 0.2), mara)).toBe('kept');
+    expect(await as(mara, () => t.take(use(0.4, 0.2), mara))).toBe('kept');
     expect(t.leftByAt('bowl').map((e) => [e.kind, e.by])).toEqual([
       ['/platform/dirt/feces', MARA],
       ['/platform/dirt/urine', MARA],
@@ -285,7 +288,7 @@ describe('what the bowl keeps is somebody\'s (sanitation D17)', () => {
     expect(beats).toEqual([]);
     // Bo's use finds it — and then flushes it all away, Mara's with it.
     sink.state = null;
-    expect(await t.take(use(0.3), bo)).toBe('flushed');
+    expect(await as(bo, () => t.take(use(0.3), bo))).toBe('flushed');
     for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));
     expect(beats[0] && [beats[0].beat, beats[0].roles.soiler, beats[0].roles.affected, beats[0].params.what]).toEqual([
       'soil', MARA, BO, 'place',
@@ -295,8 +298,8 @@ describe('what the bowl keeps is somebody\'s (sanitation D17)', () => {
     // Mara using her own unflushed bowl finds nothing of hers.
     beats.length = 0;
     sink.state = 'off';
-    expect(await t.take(use(0.4, 0.2), mara)).toBe('kept');
-    expect(await t.take(use(0.1), mara)).toBe('kept');
+    expect(await as(mara, () => t.take(use(0.4, 0.2), mara))).toBe('kept');
+    expect(await as(mara, () => t.take(use(0.1), mara))).toBe('kept');
     for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));
     expect(beats).toEqual([]);
   });
@@ -343,7 +346,7 @@ describe('the basin gets dirty (N6)', () => {
     ContainmentApi.move(b, room);
     const mara = makeStuffAtPath(() => new Good(), MARA);
     const bo = makeStuffAtPath(() => new Good(), BO);
-    b.soil(DirtKinds.GREASE, 5, mara);
+    as(mara, () => b.soil(DirtKinds.GREASE, 5, mara));
     // Mara washing at her own mess finds nothing of hers.
     expect((await b.drawWaterFor(mara)).ok).toBe(true);
     for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));
@@ -376,7 +379,9 @@ describe('the midden is a sink (D10)', () => {
     expect(heap.serves('/test/place/farm/house/wc')).toBe(true);
     expect(heap.serves('/test/place/town/wc')).toBe(false);
     expect(heap.sinkState()).toBeNull();
-    await heap.takeWaste(new WasteLoad({ urineL: 0.4, solidsKg: 0.21, waterL: 9 }));
+    // ⭐ Only a toilet's flush hands a sink its load (finalize audit).
+    await expect(Promise.resolve().then(() => heap.takeWaste(new WasteLoad({ urineL: 0.4 })))).rejects.toThrow(/denied/);
+    await asModule('/platform/thing/Toilet', () => heap.takeWaste(new WasteLoad({ urineL: 0.4, solidsKg: 0.21, waterL: 9 })));
     expect(heap.getBulkAmount('interior').rawValue()).toBeCloseTo(0.6, 6);
   });
 });

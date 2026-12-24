@@ -59,9 +59,8 @@ export default class RelieveController extends CommandController<RelieveModel> {
       if (f.toilet === 'full') {
         return { self: await word('relief-toilet-full', {}), peers: null };
       }
+      // Who hears the flush is the toilet's to decide (finalize audit).
       const flushed = f.toilet === 'flushed';
-      // In a stall, the restroom hears the flush and nothing else.
-      if (flushed && f.enclosure) f.enclosure.overheard(await word('relief-peer-flush', {}));
       return {
         self: flushed
           ? await word('relief-used-toilet', {

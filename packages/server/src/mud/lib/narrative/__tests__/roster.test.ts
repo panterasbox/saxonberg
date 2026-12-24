@@ -24,6 +24,8 @@ import { asModule, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { NarrativeLogic } from '../../../platform/idea/api/NarrativeLogic';
 import type { BeatOccurrence, BeatParam } from '../Beat';
 import { TemplatePaths } from '../../paths';
+import { BeliefStoreMixin } from '../../belief/BeliefStore';
+import type { NounPhrase } from '../../description/NounPhrase';
 
 /** A player: the `PrimaryAvatar` row, its own minted identity (D17). */
 const ROW = TemplatePaths.primaryAvatar;
@@ -42,6 +44,11 @@ const read = (dir: string): Array<{ path: string; data: Record<string, unknown> 
 
 class Person extends PersonaMixin(DispositionedMixin(AdvancementMixin(Idea))) {
   static _mixinName = 'RosterTestPerson';
+}
+
+/** A person who remembers names — the belief layer's recognition face. */
+class Knower extends BeliefStoreMixin(PersonaMixin(DispositionedMixin(AdvancementMixin(Idea)))) {
+  static _mixinName = 'RosterTestKnower';
 }
 
 let store: Map<string, Record<string, unknown>>;
@@ -291,5 +298,115 @@ describe('the commons tropes (sanitation)', () => {
     people();
     await raise(o);
     expect(fired(key)).toBe(false);
+  });
+});
+
+/**
+ * ⭐⭐ A telling names only whom its chronicle's OWNER saw or knows
+ * (sanitation, finalize audit — the earned-only disclosure): each owner's
+ * own role reads them; another party reads the name the owner knows, else
+ * the handle they were seen as, else *someone*. Never the true name to a
+ * reader who never learned it.
+ */
+describe('a telling is lensed to the chronicle\'s owner', () => {
+  const MARA = '/platform/agent/Avatar/mara';
+  const BO = '/platform/agent/Avatar/bo';
+
+  function occ(
+    beat: string,
+    roles: Record<string, string>,
+    params: Record<string, BeatParam>,
+    perceived: Record<string, string[]>,
+  ): BeatOccurrence {
+    return Object.freeze({
+      beat,
+      roles: Object.freeze(roles),
+      params: Object.freeze(params),
+      witnesses: Object.freeze([BO]),
+      perceived: Object.freeze(perceived),
+      actId: `act-${ids++}`,
+      causeId: null,
+      at: 1,
+      where: '/test/restroom',
+      durable: false,
+    });
+  }
+
+  async function raise(o: BeatOccurrence): Promise<void> {
+    const logic = StuffApi.singletonSync('/platform/idea/api/narrative', () => new NarrativeLogic());
+    await asModule('/api/narrative#NarrativeApi', () => logic.occurred([o]));
+    await settle();
+  }
+
+  /** Mara and Bo, each with a true name and a handle; `boKnowsMara` gives Bo her name. */
+  function people(boKnowsMara = false): void {
+    const mara = makeStuffAtPath(() => new Knower(), ROW, MARA);
+    const bo = makeStuffAtPath(() => new Knower(), ROW, BO);
+    for (const [body, name, handle] of [[mara, 'Mara', 'a tall woman'], [bo, 'Bo', 'a short man']] as const) {
+      vi.spyOn(body, 'getPresentation').mockReturnValue(name);
+      vi.spyOn(body, 'handlePhrase').mockReturnValue({ render: () => handle } as unknown as NounPhrase);
+      vi.spyOn(body, 'knownNameOf').mockImplementation((id: string) =>
+        boKnowsMara && body === bo && id === MARA ? 'Mara' : null,
+      );
+    }
+  }
+
+  const chronicleOf = (owner: string, key: string): string[] =>
+    rows('chronicles')
+      .filter((r) => Array.isArray(r.tags) && (r.tags as unknown[]).includes(`trope:${key}`))
+      .filter((r) => r.owner === owner)
+      .map((r) => String(r.text ?? ''));
+
+  const LEFT = { what: 'place', norm: 'clean', band: 'soiled', place: 'the restroom' };
+  const HANDS = { what: 'hands', staff: false, norm: 'marked', band: 'soiled', place: 'the restroom' };
+
+  it('*Leaving It*: the finder never saw the leaver — each reads the other as *someone*', async () => {
+    people();
+    await raise(occ('soil', { soiler: MARA, affected: BO }, LEFT, { [MARA]: [], [BO]: [] }));
+    expect(chronicleOf(BO, 'leaving-it-for-the-next-person')).toContain(
+      'someone left the restroom worse than they found it, and Bo went in after them.',
+    );
+    expect(chronicleOf(MARA, 'leaving-it-for-the-next-person')).toContain(
+      'Mara left the restroom worse than they found it, and someone went in after them.',
+    );
+  });
+
+  it('*Leaving It*: a finder who knows the leaver reads her name', async () => {
+    people(true);
+    await raise(occ('soil', { soiler: MARA, affected: BO }, LEFT, { [MARA]: [], [BO]: [] }));
+    expect(chronicleOf(BO, 'leaving-it-for-the-next-person')).toContain(
+      'Mara left the restroom worse than they found it, and Bo went in after them.',
+    );
+  });
+
+  it('*Didn\'t Wash*: a watcher the soiler did not perceive is *someone* to the soiler; the watcher saw her as she looked', async () => {
+    people();
+    await raise(occ('soil', { soiler: MARA, affected: BO }, HANDS, { [BO]: [MARA], [MARA]: [] }));
+    expect(chronicleOf(MARA, 'didnt-wash-your-hands')).toContain(
+      'Mara left the restroom without washing their hands, and someone saw.',
+    );
+    expect(chronicleOf(BO, 'didnt-wash-your-hands')).toContain(
+      'a tall woman left the restroom without washing their hands, and Bo saw.',
+    );
+  });
+
+  it('*Didn\'t Wash*: a watcher the soiler did see reads as she saw him', async () => {
+    people();
+    await raise(occ('soil', { soiler: MARA, affected: BO }, HANDS, { [BO]: [MARA], [MARA]: [BO] }));
+    expect(chronicleOf(MARA, 'didnt-wash-your-hands')).toContain(
+      'Mara left the restroom without washing their hands, and a short man saw.',
+    );
+  });
+
+  it('*Typhoid Mary*: the sick read *someone\'s hands* unless they knew the cook', async () => {
+    people();
+    await raise(occ('trace', { carrier: MARA, sick: BO }, { organism: 'salmonella' }, {}));
+    expect(chronicleOf(BO, 'typhoid-mary')).toContain("The salmonella that laid Bo low came from someone's hands.");
+    expect(chronicleOf(MARA, 'typhoid-mary')).toContain("The salmonella that laid someone low came from Mara's hands.");
+    StuffApi.clearAll();
+    store.clear();
+    people(true);
+    await raise(occ('trace', { carrier: MARA, sick: BO }, { organism: 'salmonella' }, {}));
+    expect(chronicleOf(BO, 'typhoid-mary')).toContain("The salmonella that laid Bo low came from Mara's hands.");
   });
 });

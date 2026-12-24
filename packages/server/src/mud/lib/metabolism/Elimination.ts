@@ -171,11 +171,6 @@ export interface ExcretionDone {
   paper: boolean | null;
   /** Set only when the bladder emptied — the body's own water read. */
   urine: UrineRead | null;
-  /**
-   * At a toilet in a shut enclosure (a stall): the enclosure, whose place
-   * hears the flush and never the use (sanitation, what others see).
-   */
-  enclosure?: Booth;
 }
 
 /** The plan `relieve` engages. */
@@ -825,11 +820,7 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       const paper = bowel ? await this.wipe(carrying) : null;
       if (!bowel && bladder) this.soilOwnHands(URINE_DIRT, HAND_URINE, null);
       this.emptied(bladder, bowel);
-      const at = toilet.getContainer();
-      return {
-        sink: 'toilet', toilet: use, vessel: null, filled: false, bladder, bowel, paper, urine,
-        ...(at instanceof Booth ? { enclosure: at } : {}),
-      };
+      return { sink: 'toilet', toilet: use, vessel: null, filled: false, bladder, bowel, paper, urine };
     }
 
     /**

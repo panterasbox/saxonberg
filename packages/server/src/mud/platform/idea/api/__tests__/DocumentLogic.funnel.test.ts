@@ -139,11 +139,11 @@ describe('a house rule goes live (sanitation R1, risk 2)', () => {
     const { default: LawCatalogue } = await import('../../catalogue/LawCatalogue');
     const laws = StuffApi.singletonSync('/platform/idea/catalogue/LawCatalogue', () => new LawCatalogue());
     const forget = vi.spyOn(laws, 'forget');
-    await runAs(() => DocumentApi.save('/world/x/law/house-rules', 'law', RULES));
-    expect(forget).toHaveBeenCalledWith(['/world/x/law/house-rules']);
+    await runAs(() => DocumentApi.save('/test/x/law/house-rules', 'law', RULES));
+    expect(forget).toHaveBeenCalledWith(['/test/x/law/house-rules']);
     forget.mockClear();
-    await runAs(() => DocumentApi.delete('/world/x/law/house-rules'));
-    expect(forget).toHaveBeenCalledWith(['/world/x/law/house-rules']);
+    await runAs(() => DocumentApi.delete('/test/x/law/house-rules'));
+    expect(forget).toHaveBeenCalledWith(['/test/x/law/house-rules']);
   });
 });
 

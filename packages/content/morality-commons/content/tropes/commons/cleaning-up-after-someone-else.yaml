@@ -13,5 +13,8 @@ plot:
 writes:
   - { to: cleaner, trait: generosity, valence: 2 }
   - { to: witnesses, regard: 5, of: cleaner }
+# Two people trading messes cannot farm it: the generosity diminishes
+# within a month, as Just Doing the Job's does.
+repeat: { window: 2592000, falloff: 0.5 }
 telling:
   text: "{{ cleaner }} cleaned up a mess in {{ place }} that wasn't theirs."

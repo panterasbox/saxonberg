@@ -30,7 +30,11 @@ import Biome from '../../../platform/idea/Biome';
 import {
   makeStuff,
   makeStuffAtPath,
+  withRootContext,
 } from '../../security/__tests__/test-setup';
+
+/** ⭐ Run `fn` as `who` — a write naming its doer is made by the doer (finalize audit). */
+const as = <T,>(who: unknown, fn: () => T): T => withRootContext(who, 'test', fn);
 
 let seq = 0;
 
@@ -413,7 +417,7 @@ describe('soil on a floor keeps whose it was, and whether it was an accident (sa
     installDirtKinds([{ key: 'urine', adjective: 'urine-stained', form: 'film', answersTo: ['surfactant'], waterLifts: 0.8 }]);
     const f = bareFloor();
     const who = makeStuffAtPath(() => new Location(), '/test/floor/who');
-    f.soil('/platform/dirt/urine', 0.5, who, '', null, true);
+    as(who, () => f.soil('/platform/dirt/urine', 0.5, who, '', null, true));
     expect(f.leftByAt('')).toEqual([expect.objectContaining({ by: '/test/floor/who', accident: true })]);
   });
 });

@@ -20,7 +20,7 @@ import type { PathogenLoads } from '../material/Contaminable';
 export interface CarriedLoad {
   /** The load, `[0, 1]`, on the scale `PathogenLoads` uses. */
   load: number;
-  /** Identity path of the body it left. */
+  /** Identity path of the body it left; `''` once forgotten ({@link CarriedLoads.anonymous}). */
   from: string;
   /** The act it left in, when one was running. */
   actId: string | null;
@@ -109,6 +109,17 @@ export class CarriedLoads {
         actId: c.load > have.load ? c.actId : have.actId,
       };
     }
+    return new CarriedLoads(out);
+  }
+
+  /**
+   * ⭐ The same organisms and loads, whose they were forgotten (`from` `''`,
+   * no act) — what a holder keeps that has no business knowing whose (the
+   * sewer's water in transit, P31).
+   */
+  anonymous(): CarriedLoads {
+    const out: Record<string, CarriedLoad> = {};
+    for (const [k, c] of Object.entries(this.held)) out[k] = { load: c.load, from: '', actId: null };
     return new CarriedLoads(out);
   }
 

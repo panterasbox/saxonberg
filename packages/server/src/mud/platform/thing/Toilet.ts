@@ -43,6 +43,8 @@ import { SuppliedMixin } from '../../lib/supply/Supplied';
 import { WasteLoad } from '../../lib/supply/WasteSink';
 import { DirtKinds } from '../../lib/cleanliness/DirtKind';
 import type { Stuff } from '../../lib/stuff/Stuff';
+import { CallSecurity } from '../../lib/security/decorators';
+import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 import type { FieldMeta } from '../../lib/mixin';
 import type { PourAnswer, PourRequest } from '../../lib/bulk/PourTarget';
 import { MixinApi } from '../../api/mixin';
@@ -51,7 +53,8 @@ import { ParcelApi } from '../../api/parcel';
 import { MaterialApi } from '../../api/material';
 import { BulkableApi } from '../../api/bulk';
 import { MessageApi } from '../../api/message';
-import { Mml } from '../../api/mml';
+import { CommandApi } from '../../api/command';
+import Booth from './Booth';
 import { Quantity } from '../../lib/quantity';
 
 /** What the bowl holds, by its material (the rows W1 shipped, D37). */
@@ -170,10 +173,21 @@ export default class Toilet extends ToiletBase {
    * Q3) — before their own use takes it down. A toilet in a stall was found
    * already, stepping in, and is told once.
    */
+  // ⭐ `by` is who used it — nobody named, the user themself, or the person
+  // acting (finalize audit — forged attribution).
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.Custom((_c, _t, _m, args) => (args ?? [])[1] == null, 'NamesNobody(1)'),
+      SecurityPolicies.SelfSubject(1),
+      SecurityPolicies.ActorSubject(1),
+    ),
+  )
   public async take(load: WasteLoad, by: Stuff | null = null): Promise<ToiletUse> {
     if (by !== null && this.hasLeftBy()) await this.noteFoundBy(by);
     if ((await this.flushWith(load, by)) === null) {
       this.leaveUseFilm();
+      // The use's own line tells those beside it; the stall hides the rest.
+      await this.heardFlushing(false);
       return 'flushed';
     }
     if (!this.canTake(load)) return 'full';
@@ -206,6 +220,9 @@ export default class Toilet extends ToiletBase {
    * ⭐ Flush what the bowl holds, plus `extra` — or say why not (D9).
    * `null` = it went. Any failure leaves everything where it was.
    */
+  // ⭐ Its own use (`take`) or the act of the person named (a pot emptied in,
+  // finalize audit): never somebody's flush in somebody else's name.
+  @CallSecurity(SecurityPolicies.AnyOf(SecurityPolicies.SelfOnly, SecurityPolicies.ActorSubject(1)))
   public async flushWith(extra: WasteLoad = new WasteLoad(), by: Stuff | null = null): Promise<FlushFailure | null> {
     if (this.isBroken()) return 'broken';
     const premises = this.resolvePremisesPath();
@@ -232,6 +249,22 @@ export default class Toilet extends ToiletBase {
     this.clearBowl(by);
     this.wear();
     return null;
+  }
+
+  /**
+   * ⭐ Who hears a flush — ONE place for every way a toilet goes down (P5,
+   * P17, finalize audit): the place outside a shut stall hears it and never
+   * who; those beside it hear it too unless the act's own line already told
+   * them (`beside`). The row's words (`relief-peer-flush`).
+   */
+  private async heardFlushing(beside: boolean): Promise<void> {
+    const self = this as unknown as Stuff;
+    const at = MixinApi.isContainable(self) ? self.getContainer() : null;
+    if (!(at instanceof Booth) && !beside) return;
+    const worded = await CommandApi.wordReason('relief-peer-flush', {});
+    if (worded === null) return;
+    if (at instanceof Booth) at.overheard(worded.line);
+    if (beside) MessageApi.scene(self).topic('act.deed').toPeers(worded.line).send();
   }
 
   /** The film one use leaves on the toilet and its floor — nobody's (D11). */
@@ -275,12 +308,8 @@ export default class Toilet extends ToiletBase {
           this.soilBowl(load, req.by);
         }
         fromSlot.debit(litres);
-        if (flushed) {
-          MessageApi.scene(target)
-            .topic('act.deed')
-            .toPeers(Mml.compose`The toilet flushes.`)
-            .send();
-        }
+        // A pour's own line says nothing of the flush: beside it too.
+        if (flushed) await this.heardFlushing(true);
         return { ok: true, facts: { kind: 'poured', source, target, notes: [] } };
       },
     };

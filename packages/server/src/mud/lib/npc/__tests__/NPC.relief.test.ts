@@ -71,16 +71,30 @@ describe('a person on stage answers needing to go', () => {
     expect(lines).toEqual(['relieve']);
   });
 
-  it('⭐ in a restroom outside the stalls it goes into one, relieves itself and comes out', async () => {
+  it('⭐ in a restroom outside the stalls it goes into one, relieves itself and comes out — one act a beat (finalize audit)', async () => {
     const { p, lines } = person();
     p.setBladderL(0.48);
-    vi.spyOn(p, 'excretionPlanFor').mockResolvedValue({
+    const plan = vi.spyOn(p, 'excretionPlanFor').mockResolvedValue({
       ok: false,
       reason: 'relief-use-stall',
       facts: { stall: 'stall' },
     } as ExcretionRefusal);
+    // Beat 1: into the stall, and nothing typed behind it.
     expect(await p.seeTo('relief')).toBe(true);
+    expect(lines).toEqual(['go stall']);
+    // Beat 2: at the toilet now — `relieve`, never cut short by a `go out`.
+    plan.mockResolvedValue({ ok: true } as unknown as ExcretionPlan);
+    expect(await p.seeTo('relief')).toBe(true);
+    expect(lines).toEqual(['go stall', 'relieve']);
+    // The errand is not done until it is out: the way back presses.
+    expect(p.isAwayForRelief()).toBe(true);
+    // Beat 3: out of the stall.
+    expect(await p.returnFromFending()).toBe(true);
     expect(lines).toEqual(['go stall', 'relieve', 'go out']);
+    // Beat 4: no wash asked for here, and nowhere it came from — done.
+    await p.returnFromFending();
+    expect(lines).toEqual(['go stall', 'relieve', 'go out']);
+    expect(p.isAwayForRelief()).toBe(false);
   });
 
   it('an elsewhere with no place to point at leaves the need standing', async () => {
@@ -132,6 +146,9 @@ describe('a person on stage answers needing to go', () => {
     vi.spyOn(p, 'excretionPlanFor').mockResolvedValue({ ok: true } as unknown as ExcretionPlan);
     vi.spyOn(p, 'washesForWork').mockResolvedValue(true);
     expect(await p.seeTo('relief')).toBe(true);
+    expect(lines).toEqual(['relieve']);
+    // The wash is the next beat's (one act a beat, finalize audit).
+    expect(await p.returnFromFending()).toBe(true);
     expect(lines).toEqual(['relieve', 'wash']);
   });
 });

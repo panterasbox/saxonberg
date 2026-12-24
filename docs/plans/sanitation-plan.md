@@ -1937,6 +1937,55 @@ Comments only: `…/market/convenience.yaml`, `…/dive-bar/restroom.yaml`,
   restroom inside 18's ten minutes and mopped Liz's accident — and its name — before Max's wash (the drive heard
   *Steward 6 mops the restroom floor.*). In record order (1–19) 19 is green; no code changed. A narrowed drive
   through Stew's restroom keeps every step between the ones it names.
+- **D164 — a telling names only whom its chronicle's owner saw or knows** (finalize audit). `tellingVars` is per owner
+  now: the owner's own role reads them; another party reads the name the owner KNOWS (`knownNameOf`), else — seen in
+  the incident — the handle they were seen as, else *someone*. "Seen" is a new optional `BeatOccurrence.perceived`
+  (identity → identities), stated by the producer that knows: the hands beat (the witnesses saw the soiler; the
+  soiler saw only those it perceives), the commons beats (perceived among the parties as raised), the trace (`{}`: an
+  illness has no eye). Absent (every durable ledger beat — a fight, a gift), the parties were present to one another,
+  so a stranger reads as their handle, never their true name. The rows' words are unchanged.
+- **D165 — a `by` names its doer: the participant contract** (finalize audit). `soil` / `removeSoil` /
+  `Toilet.take` / `Toilet.flushWith` and Hygiene's `soilFrom` / `soilHands` / `soilBodyPart` admit a `by` only when it
+  names nobody, the call is the thing's own code (`SelfOnly`), the caller names itself (`SelfSubject`), or the person
+  acting is named (new `SecurityPolicies.ActorSubject(i)` — a controller completing its giver's pour). `soil` also
+  admits a Hygiene body (its own deposits on what it wears and stands on, its doors gated alike); the Hygiene trio
+  also admits `CombatLogic` (a struck body bleeds: `by` the target). `markLeftByTold` admits only a Hygiene body that
+  is the deposit's leaver. Census: every production caller passed one of these with no change; 30 test sites now
+  call as their doer (`withRootContext`). Residual, recorded not fixed: `washSite(spec.by)` and `Washable.wash`'s
+  `req.actor` still carry a cleaner unchecked (possession is capability).
+- **D166 — only a toilet's flush hands a sink its load** (finalize audit). `WasteSink.takeWaste` is
+  `FromModule('/platform/thing/Toilet', includeSubclasses)`; the overrides (`Reclaimer`, `Conduit`, `Midden`) answer
+  to it. The census found one production caller (`Toilet.flushWith`); a pour and a relief reach a sink only through
+  the toilet they went into.
+- **D167 — the sewer forgets whose** (finalize audit, P31). `Conduit` keeps `load.carrying.anonymous()` (new
+  `CarriedLoads.anonymous()`: the same organisms and loads, `from` `''`, no act); `receivedCarrying().organisms()`
+  reads as before.
+- **D168 — "told" is saved with the dirt** (finalize audit, P32). `LeftBy` is `{ by, accident?, told? }` again (W6's
+  shape); the runtime `leftByTold` Set is gone, `setLeftBy` restores `told`, and fresh dirt is untold. It rides the
+  same field (`leftBy`, in whatever keeps the thing; empty on nearly every row). NarrativeApi's header now says what
+  IS persisted: `leftBy`, `carriedFrom`, `handCarried`.
+- **D169 — one place decides who hears a flush** (finalize audit, P5/P17). `Toilet.heardFlushing(beside)`: a shut
+  stall's place hears the row's words (`relief-peer-flush`, unchanged); those beside the toilet hear them too only
+  when the act's own line did not tell them (a pour does, a relieve's `relief-peer-toilet` already says it). Both
+  `take` and the pour go through it; the controller no longer emits, and `ExcretionDone.enclosure` is gone. A pour
+  in a stall is now overheard outside, as a use is.
+- **D170 — the two kindness tropes diminish** (finalize audit). *Cleaning Up After Someone Else* takes Just Doing
+  the Job's window (`{ window: 2592000, falloff: 0.5 }`, no counterparty in its cast); *Covering for Someone* takes
+  Tending the Stranger's (`{ window: 2592000, falloff: 0.5, per: helped }`, per the one helped). Nothing pins their
+  digests.
+- **D171 — NPC relief is one act a beat** (finalize audit). `seeToRelief` types one command: `go <stall>` (marks the
+  round `stall`), or `relieve` (round → `out` in a stall, else `wash`). `returnFromFending` walks the rest a beat at a
+  time: `go out`, then the post's or the work's wash (D124/D129), then the post. `isAwayForRelief` is true while the
+  round is `out`/`wash`, so the way back presses (D128) and other discomforts wait (D124).
+- **D172 — `test-fixtures` depends on `compact-law`** (finalize audit, `lint:document-kinds`). The Sump's house rules
+  are a `law` document, and the kind is compact-law's; declaring it again would be a second owner. package.json +
+  lockfile, as W10b did for the lounge and base-library.
+- **D173 — the norm suite runs on synthetic rules; the shipped rows are parsed beside them** (finalize audit,
+  `lint:test-content`). `LawCatalogue.norms.test.ts` and `DocumentLogic.funnel.test.ts` use `/test/**` (rules shaped
+  as the lounge's and the Sump's); the parse of the shipped lounge and Sump rows moved to
+  `test-fixtures/src/city/market/__tests__/house-rules.test.ts`.
+- **D174 — the layering finding is filed, not fixed** (finalize audit): lib/ substrate's on-use `instanceof` of
+  platform classes (Commons→Booth/Toilet/Basin; Soilable/Hygiene/Employed/NPC→Location) — #384.
 
 ### New and retired substrate (P1, P10–P13, P17)
 

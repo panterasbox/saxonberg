@@ -461,10 +461,13 @@ export default class Conduit
     const kg = load.solidsKg + load.urineL * URINE_KG_EQUIVALENT_PER_L;
     this._receivedStock = now + kg * LOAD_S_PER_KG;
     this._receivedStampS = nowS;
-    this._receivedCarrying = now < STOCK_GONE_BELOW ? load.carrying : this._receivedCarrying.merge(load.carrying);
+    // ⭐ The organisms only — never whose they were (P31, finalize audit):
+    // the water in a sewer has no business knowing who flushed it.
+    const carrying = load.carrying.anonymous();
+    this._receivedCarrying = now < STOCK_GONE_BELOW ? carrying : this._receivedCarrying.merge(carrying);
   }
 
-  /** The live pathogens in what it carries now, with whose they were; empty once it has passed. */
+  /** The live pathogens in what it carries now, nobody's; empty once it has passed. */
   public receivedCarrying(): CarriedLoads {
     return this.receivedStockAt(WorldClockApi.getNow().rawValue()) < STOCK_GONE_BELOW
       ? new CarriedLoads()
