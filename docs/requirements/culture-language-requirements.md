@@ -573,6 +573,11 @@ leather apron and hold boots). The other four keep a plain work outfit each and 
     (a group's holder adds members; only members write); drive step 15 says so. The `soul` view's help names the
     Minister of Culture as appointer (the PM while the seat is vacant). The four help topics read as built, colons
     smoothed.
+35. **The cast, after the drive (owner, 2026-12-24):** Tolla keeps the kind's jumper under her waistcoat (the bar
+    runs cold); every bartender's short tree offers *"Looking for work?"* with the shipped lines; Ambrose's Saturday
+    and Bev's Friday visits, which fell inside their own shifts, are dropped; no bar NPC reacts to emotes until a full
+    profile gives one a pool (G9); Tolla's menu re-offers itself after an answer, as built. Bartenders coming on shift
+    exhausted is filed as its own issue, and drive step 14's inventory clause is waived for this build.
 
 ## Cross-references
 

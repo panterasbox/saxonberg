@@ -57,7 +57,6 @@ data:
     - { template: /world/lounge/thing/garment/hold-boots, as: shoes }
     - { template: /world/lounge/thing/garment/wool-waistcoat, as: waistcoat }
     - { template: /world/lounge/thing/garment/leather-apron, as: apron }
-    - { remove: jumper, why: "a waistcoat over her shirt behind the bar, not a jumper" }
   # What she carries (daves-bar-slate § 8): the clipboard is the one
   # telling object a regular learns to read. ⚠ The purse ships empty —
   # coin is never authored (the conservation chokepoint); hers comes from
