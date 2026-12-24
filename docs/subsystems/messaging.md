@@ -1346,6 +1346,11 @@ the speaker from the act registry (`ReactionApi.actInfo`). See
 
 ## History
 
+**2026-12 — the forums build (`55e8cf644b..e8969598d3`).** #263: the chat dialect copied every
+second word verbatim, so a tag typed mid-line reached other players as
+markup; both dialects now parse every word. `INERT_TAGS` became
+`PRESENTATION_TAGS` with `inert` → `rich` ([wiki.md](./wiki.md)).
+
 **2026-09-11 — a reference states its FORM, and `Mml.list` went lazy.**
 `MmlPayload.ref` gained `form` + `attrs`; the five faces take `RefOpts`.
 ⚠ `Mml.list` was **eager** — every branch called `toString()` with no

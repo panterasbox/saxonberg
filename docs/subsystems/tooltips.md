@@ -95,7 +95,11 @@ keeps its own link style.
   asker's own list and belief, the cached renown and competence reads).
   Someone not in the world gets the asker's memory alone; a disguise that
   hides who they are is never tied to them; an anonymous author has no
-  anchor. Asked only when the tooltip opens, kept per person two minutes,
+  anchor. ⭐ A tip by `#<stuffId>` answers only someone the asker could
+  have seen named — the asker themself, someone they perceive, or someone
+  on a channel's live record they are on too (`ChannelCatalogue.
+  sharesChannel`; the forums /finalize audit) — never any body in the
+  world. Asked only when the tooltip opens, kept per person two minutes,
   one request in flight per person; a click sends `score @<id>`
   (`score #<stuffId>` for a line's body). The anchor is
   `components/social/PersonName.tsx`.
@@ -200,4 +204,8 @@ ceiling never withholds a path; it is only ever collapsed.
   - The boundary walk's *hut window* step fails because the glazier's hut
     stays pitch dark after `toDaylight`. That step, its content and its
     light were all untouched by this build.
-
+- 2026-12 — the forums build (`55e8cf644b..e8969598d3`, W11): the **person** source —
+  `person-tip` → `ProfileLogic.personTip` on every name a chat line, a Post
+  byline or a mention shows; a control's tooltip says what it does; a click
+  closes the tooltip it previewed. The /finalize audit narrowed a tip by
+  `#<stuffId>` to someone the asker could have seen named.

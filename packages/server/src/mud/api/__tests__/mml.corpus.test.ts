@@ -14,7 +14,7 @@
  * construct typed after a space skipped the parser — and a `<tag>`
  * typed mid-line reached other players as markup (#263). The forums
  * build fixed that and re-recorded deliberately. Every row that changed
- * is explained by one of two sentences (D3 of the forums plan):
+ * is explained by one of two sentences (forums D3 — see docs/subsystems/forums.md § History):
  *
  *   - **mid-line** — a word after a space is now parsed and escaped
  *     like a word at the start of a line;

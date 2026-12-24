@@ -481,8 +481,12 @@ DMs, press releases and bill provisions — through three entry points on
   post · board · wiki · help · person · law · bill · web`
   (`lib/wiki/Reference.ts` — an engine vocabulary, not rows: each kind
   needs an open path in the client). The client turns the kind into a
-  fixed read-only verb from its own table (`wiki <to>`, `help <to>`,
+  fixed read-only verb from its own table (`wiki read <to>` — never bare
+  `wiki <to>`, so a page named like a subcommand is a page — `help <to>`,
   `forum read <to>` for a board, a law, a thread or a post, `bill <n>`);
+  a target starts with a name character (never `-`, so it cannot open as
+  an option), and for `help`/`bill`, whose verb reads a bare word, a target
+  that is one of their subcommands is inert;
   a `web` ref opens a new tab and shows its domain beside the label. The
   author picks the target, never the command. `[[title]]` matches across
   wiki pages, laws, boards and help topics; a prefix pins the kind
@@ -522,6 +526,10 @@ DMs, press releases and bill provisions — through three entry points on
   reader who is not the actor and the body holds an embed. A target the
   reader may not read renders *not available to you* — identical for *no
   such target*, and nothing of it reaches the wire.
+- ⚠ **A failure is a defect, never a quiet inline line.** Only a bound
+  (`RenderBudgetExceeded`) renders the inline error node, as `render`
+  does; anything else `renderStamped` meets is recorded by
+  `DiagnosticApi.record` at the body's path and rethrown.
 
 `none` stamps too, for one surface: a bill's provision lines (references
 and mentions only, the text escaped whole — see floor.md). `say`,
@@ -1289,7 +1297,7 @@ gazetteer would only have papered over it.
 
 ## History
 
-### The forums build — the pipeline's write half (2026-12, `5d2cfc333f..a16104467e`)
+### The forums build — the pipeline's write half (2026-12, `5d2cfc333f..e8969598d3`)
 
 `WikiRenderer` gained `stamp` and `renderStamped`, and with them four
 more surfaces (posts, chat and DMs, releases, bill lines); `inert` was

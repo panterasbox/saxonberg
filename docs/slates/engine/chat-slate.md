@@ -9,7 +9,8 @@
 > per-channel `retention` · `postPermission` · default notification level ·
 > topic) · notification levels + the sane projection default ·
 > ~~mentions + the permission + the offline inbox~~ ✅ (forums build,
-> 2026-12-22 — but offline `@channel` members wait on the person handle,
+> 2026-12-22; an away member who chose the channel is reached through the
+> follower record — the rest of offline reach waits on the person handle,
 > [person-targeting-slate § 3](person-targeting-slate.md)) ·
 > guild/zone projection + the moderation override layer + the cached
 > derived set · ~~edit/delete + the "(edited)" marker~~ ✅ (forums; the

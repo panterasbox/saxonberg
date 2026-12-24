@@ -512,7 +512,8 @@ phone renders `PhoneShell` instead. Geometry, chrome and the phone are
   sit at the right (`body: "chat"`); `post` (forums build) — the panel is
   the board list, the feed or the thread is a page over the terminal
   column (`body: "post"`, Govern's shape). In both the terminal stays the
-  game, a strip under the page. (Until the forums build `chat`'s panel
+  game, a resizable dock under the full-width page with the open cards
+  beside it ([client-shell.md § Chat and Post](./client-shell.md)). (Until the forums build `chat`'s panel
   was the subject rail and a pick sent `cockpit terminal #<handle>`; the
   rail left Chat and stays Govern's.); `watch` — the panel holds the tuned rail, the
   video (viewer) or the streamer deck (streamer) is the focal region over
@@ -757,9 +758,10 @@ the shortest path back.
 
 ## History
 
-- **The forums build (2026-12, `5d2cfc333f..a16104467e`)** — the `post`
-  mode; Chat and Post as stage bodies over the terminal; the order Chat ·
-  Post · Explore · Watch · Build · Govern.
+- **The forums build (2026-12, `5d2cfc333f..e8969598d3`)** — the `post`
+  mode; Chat and Post as stage bodies over the terminal (from W11 a
+  resizable dock under the page); the order Chat · Post · Explore · Watch ·
+  Build · Govern.
 Built in five phases (`84f79f63`→`7ca1573f`): layout axis → livestream-
 viewer + embed → streamer/builder → per-bar input mode → summoned-panel
 tier. A visual-review pass (`0146b7b2`) then evolved the chrome and a few

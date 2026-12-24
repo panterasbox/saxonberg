@@ -6,7 +6,9 @@ import { mintSession, enterWorld, reenterWorld, runCommand, uniqueHandle } from 
  * ⭐⭐ The forums walk — Chat (Discord) and Post (Reddit), what a person SEES
  * of what the wire drive (`packages/wire/tests/forums.wire.test.ts`) proves:
  * a real Chromium on the real client. The requirements' blocking drive
- * (forums-requirements § The drive) names these screen halves:
+ * (the forums requirements' § The drive, retired at the sweep — read it with
+ * `git show e8969598d3:docs/requirements/forums-requirements.md`; what ships is
+ * docs/subsystems/forums.md) names these screen halves:
  *
  *   1  Post mode from the rail; Bo's empty Home; every commons board under
  *      /forum — Bo opens /forum/general, which has no posts (drive 3)

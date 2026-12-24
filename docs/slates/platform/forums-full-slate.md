@@ -11,9 +11,10 @@
 > [chat.md](../../subsystems/chat.md), [social-graph.md](../../subsystems/social-graph.md) § The inbox. §§ 3 and 5 unbuilt.
 >
 > **Open items the forums build leaves** (beyond each section's *Left*):
-> - **Offline fan-out waits on the person handle** ([person-targeting-slate § 3](../engine/person-targeting-slate.md)):
->   followed-thread activity and `@channel` reach loaded people only (no snapshot scan, no reverse index — owner); a
->   mention of an offline person opens nothing until then.
+> - **Offline fan-out, the rest waits on the person handle** ([person-targeting-slate § 3](../engine/person-targeting-slate.md)):
+>   followers are a record now (the audit fix wave), so an offline follower of a followed thread and an away member
+>   `@channel` names file their notice; an offline follower of a PRIVATE subject (no body to ask the read rule) and a
+>   mention of an offline person still open nothing until then.
 > - **The Chat and Post screen words are provisional** until the owner's screen design session (empty states,
 >   placeholders, [☺], Back, the hover labels, Follow/Unfollow, the Remove box, the `@2` badge).
 > - **No press editor** — `press post` has no compose prompt (the body is `--body`); deferred.

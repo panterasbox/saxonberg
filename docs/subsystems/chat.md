@@ -129,12 +129,19 @@ person on each live channel record they are tuned in to and read,
 until it signs out), and `setSubscription` (a join, a leave, a mute)
 moves one record. The taps are armed in `onCreate` (the catalogue is
 warmed at boot, before anyone signs in). A record is built once, at its
-channel's first read, from `present`; a promoted conversation's is
-dropped when its readers change. `audienceFor`, `membersFor` (Chat
-mode's list) and `@here`/`@channel` read the record — the read rule asked
-of its members only, never `PlayerApi.getAllAvatars()`. ⚠ A reader a
-holder admits later (`title readers … allow`) joins the record at their
-next sign-in or `chat join`. A line's rings are indexed beside its author
+channel's first read, from `present`, and DROPPED by two events (the
+/finalize audit, P35): `ReadersChanged` — from the one writer of a readers
+setting — drops every record at or under the path, and `SubjectChanged` —
+from `SubjectCatalogue.forget`, which every subject write and delete reaches
+— drops the subject's own; the next read builds it again. So a reader a
+holder admits later (`title readers … allow`, at the subject or a folder
+above) is on the record at its next read, and a retitled, closed or deleted
+subject keeps no stale one. `audienceFor`, `membersFor` (Chat mode's list)
+and `@here`/`@channel` read the record — the read rule asked of its members
+only, never `PlayerApi.getAllAvatars()`. `sharesChannel(a, b)` asks whether
+two persons are on one live record (both persons' own listings, the
+smaller walked) — the person tooltip's third rung
+([tooltips.md](./tooltips.md)). A line's rings are indexed beside its author
 (`lineRings`), so naming, editing or retracting one line reads its own
 ring.
 

@@ -441,3 +441,10 @@ place."* (source label `Broadcast`) — when anyone in it is on air. A
 thing's state lives in its status or a line reading its own state, never
 a second voice bolted onto the description. A statement, not a gate.
 
+## History
+
+- **The forums build (`55e8cf644b..e8969598d3`, 2026-12, W12).** `bare` became the name in
+  full (`Named.getNameInFull()`), and a person known by their own given
+  name is named in full under `acquainted` — bylines, chat, the member
+  list, mentions and the person tooltip (`PlayerApi.nameInFullOf` off the
+  record). Owner: *"it should give full names."*

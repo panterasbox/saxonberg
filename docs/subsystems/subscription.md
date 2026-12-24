@@ -192,8 +192,11 @@ ask kept. Shape: `WhereaboutsSource`'s.
 
 ## History
 
-- **The forums build (2026-12)** — `InboxSource`; the forum registry's
-  `channel` scope and its read marks; per-subscriber release rows.
+- **The forums build (2026-12, `55e8cf644b..e8969598d3`)** — `InboxSource`;
+  the forum registry's `channel` scope and its read marks; per-subscriber
+  release rows; a subjects snapshot sums its boards' thread roots' kept
+  `openObjections` and asks the pen for every subject at once
+  (`AccessApi.mayWriteAllAs`) — never a read per argument entry.
 - **navigation-server (2026-11)** — the protocol replaced
   `mql-subscribe`/`-result`/`-delta`/`-error` and their five forum twins,
   `client-state-update` (and its boot-time DI seam), the press ticker's

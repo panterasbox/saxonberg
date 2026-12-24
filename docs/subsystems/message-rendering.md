@@ -416,9 +416,11 @@ recursively. Each tag type has a styled-component or a click handler:
   `score @<playerId>` (their public card — G5); an NPC's opens nothing.
 - **`<ref kind to>`** (forums build) is clickable but never carries a
   command: `kind` picks a fixed read-only verb from the client's own
-  table (`REF_OPENERS` — `wiki <to>`, `help <to>`, `forum read <to>` for
-  a board, law, thread or post, `bill <to>`), the target re-checked as
-  one word; a `web` ref opens a new tab (`noopener`) after the client
+  table (`REF_OPENERS` — `wiki read <to>`, `help <to>`, `forum read <to>`
+  for a board, law, thread or post, `bill <to>`), the target re-checked as
+  one word that starts with a name character (never an option), and a
+  `help`/`bill` target that is one of that verb's subcommands is inert
+  (`REF_RESERVED`); a `web` ref opens a new tab (`noopener`) after the client
   re-validates its scheme, and shows its domain beside the label. A ref
   never reaches `commandForLink`.
 - **`<msg>`'s `pinned="true"`** draws the 📌 mark; an edited line

@@ -813,8 +813,9 @@ inspects; movement decides nothing about cards.
 ⭐ **Chat and Post open no room card unasked** (forums W12b): their stage
 is a page, and the dock beside it held the plaza card on every arrival.
 `CardRegistry.open` declines a NEW `here` card when the innermost command
-is FORCED (the arrival look) and the session's `cockpit.mode` is `chat` or
-`post`; the look still answers in the terminal, and a look the player types
+is FORCED (the arrival look) and the session's stage is a page
+(`SaxonbergClient.stageIsPage()` — `cockpit.mode` `chat` or `post`, read
+through the client mixin, never raw); the look still answers in the terminal, and a look the player types
 opens it as anywhere. Chat's shipped arrangement opens no `who` card either
 — its member list is the page's.
 
@@ -1899,6 +1900,11 @@ optimization candidate.
 Several substrate shapes shifted during MR iteration. Recording
 them here so future debugging knows the substrate's choices
 weren't always the obvious ones:
+
+- **The forums build (`55e8cf644b..e8969598d3`, 2026-12)** — Chat and Post open no room card
+  unasked: `CardRegistry.open` declines a forced arrival's `here` card when
+  the stage is a page (W12b; the page question moved onto
+  `SaxonbergClient.stageIsPage()` at the last master merge).
 
 - **Canonical-kind registry retired.** The build initially
   shipped a server-side `SubscriptionApi.registerKind` /

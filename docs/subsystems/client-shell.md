@@ -747,6 +747,23 @@ The mode list is **Chat · Post · Explore · Watch · Build · Govern**
 are a page over the terminal column (Govern's shape) and **the terminal
 stays the game**, a strip under the page.
 
+⭐ **The dock** (W11–W12, owner: *"Slim dock under the page."*, then
+*"the terminal needs to be a lot taller … cap the width and use the
+leftover room for one or two possible cards"*). In Chat and Post the page
+takes the stage's whole width and the terminal is a **dock** under it
+(`TerminalDock` in `layouts/ModeStage.tsx`): it opens at 36 % of the
+window (never under 300 px), its top edge drags it between 120 px and
+80 % of the window (the height is kept across modes, `dockHeight`), the
+terminal holds its reading measure, and the width beside it holds one or
+two card columns — the same card area every mode lands cards in, standing
+only while a card is open (`dockCardUnits`). The list panel is a 16 rem
+navigation column and the member list a Discord-width column that folds
+away on a narrow window. ⭐ Chat's dock leaves out the open channel's own
+lines (`DockOmitsChannel` — the stream above shows them; every other frame
+stays, and what you typed still answers there). Chat and Post open no
+room card unasked ([card-surface.md](./card-surface.md)). Other modes are
+unchanged.
+
 ```
 ┌ channels ─────────┬ #floor ───────────────────────────────┬ members ─────┐
 │ COMPACT           │ Remy    10:02  we should sit weekly    │ ● Remy       │
@@ -1898,9 +1915,10 @@ can run chromeless under a display capture.
 
 ## History
 
-- **The forums build (2026-12, `5d2cfc333f..a16104467e`)** — Chat and
+- **The forums build (2026-12, `5d2cfc333f..e8969598d3`)** — Chat and
   Post screens, the editor engine and its two chromes, drafts on the
-  account, the toast's return for notices, the phone's Post tab.
+  account, the toast's return for notices, the phone's Post tab; W11–W12c
+  the terminal dock, Browse and Search, the visual pass.
 - **Guest build homed on `Login`** (MR !54 review): the randomized
   guest-avatar build started life as `EmbodyController.mintRandomGuestAvatar`
   (next to the char-gen `commit` it mirrors) but moved onto `Login` — the

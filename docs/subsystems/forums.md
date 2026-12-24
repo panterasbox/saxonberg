@@ -240,9 +240,13 @@ person forwarding to `ForumsLogic`):
 | `react <expression> --post <entry> [--remove]` | anyone who reads it | *"You react ;thank to #6b29."* / *"You take back your ;thank on #6b29."*; refused on an argument board (*"Reactions are not available on an argument board."*); the projection ships counts and whether you are among them, never the ids; not wired to renown |
 
 The replies and refusals are the requirements' G7 lines, word for word
-(reason rows under `content/reasons/`). Reactions and saves go through a
-per-entry serial queue in `ForumsLogic` that re-reads the entry inside
-the turn.
+(reason rows under `content/reasons/`). ⭐ **Every write of an existing
+entry runs in the entry's turn** — reactions, saves, `editBody`, the seal
+(retract, remove), pin, lock, move, the vote tally and promotion all go
+through one per-entry serial queue in `ForumsLogic` (`writeEntry`: read
+fresh in the turn, change, save), so a reply count, a reaction or a removal
+that landed since is never written back over. An edit of a removed post is
+refused (reason row `forum/entry-removed`).
 
 **The projection** (`ForumEntryRecord`) gained `source` (to the author
 and the holder only — the edit box), `short`, `flair`, `pinned`,
@@ -289,7 +293,11 @@ A composer's text is kept per place as a `draft` document
 (`/home/<key>/drafts/<sha256(place)[:24]>`, `wipedWithAccounts`) by the
 inbound `draft-write { place, body | null, title?, flair? }` (debounced
 2 s on the client, and on blur/unload) and read by `draft-read { place }`
-when a composer opens — so a draft comes back on another device. Place ≤
+when a composer opens — so a draft comes back on another device. ⭐ Only
+the place keys a composer makes are kept or read (`compose:<verb words>`,
+`chat:<path>`, `dm:<key>`), and filing a NEW place prunes the home's drafts
+to the newest **50** in the home's turn — so a client cannot file unbounded
+drafts, and keeping an existing place never lists. Place ≤
 200 characters, body ≤ 40 000; an empty body drops it, and a send clears
 it **only when the dispatch response is not a refusal**. Guests have no
 home: their composer keeps its text in memory. `preview-render` stamps
@@ -304,9 +312,13 @@ refuse. The four requests live in `backend/inbound/compose.ts`.
   have connection events exactly to maintain these kinds of records"*): a
   stored follow (`subject`/`forum follow`, `chat join`, a mute that stores
   the bit) files a `follow` kept record under the follower's home, the
-  subject's path on its card, in the SAME write as the person's stored
+  subject's path on its card, kept by the SAME write as the person's stored
   bit (`SubjectLogic.setSubscription`/`follow`/`mute` — the one write
-  point; `chat join`/`leave`/`mute` go through it too). `SubjectApi.
+  point; `chat join`/`leave`/`mute` go through it too). ⭐ The record is
+  DERIVED from the bit as stored AFTER the write, serialized per home —
+  filed when followed (once), struck when not — never from a comparison
+  with a bit read before it, so a follow and an unfollow at once cannot
+  leave a record that contradicts the stored choice. `SubjectApi.
   followersOf(path)` is one indexed read, so an offline follower of a
   followed thread and an away member `@channel` names file their notice.
   Only the stored choice is a record (Home is what you chose): a channel
@@ -940,10 +952,15 @@ nearest subject above it that the viewer may read), audience (`public` ·
 `private` — the path's readers), lit surfaces, `closed` and
 `openObjections`. Two things about it are load-bearing:
 
-- ⭐ **`openObjections` is counted from the SAME `readArgumentLens` read**
-  whose `openObjection` flags the per-row projection uses. The rail badge
-  and the rows it summarises therefore cannot disagree; a second count
-  computed another way is exactly how they would.
+- ⭐ **`openObjections` is counted by the SAME rule** the per-row
+  `openObjection` flag uses (an `objects-to` with no answering child). Each
+  thread root KEEPS its own count (`Entry.openObjections`), recounted in the
+  root's turn when a claim is attached to its thread; the rail sums its
+  boards' roots, so a subjects snapshot never reads every argument entry
+  (the /finalize audit, P36). A seal leaves the count (a sealed entry still
+  stands in the tree); a move carries it with the root. The rail badge and
+  the rows it summarises cannot disagree; a count by another rule is
+  exactly how they would.
 - ⭐ **The audience is the path's readers** (`AccessApi.readersOf`), the
   same answer `title readers` gives — never a second record of who reads.
 
@@ -1248,4 +1265,21 @@ per reader); `Entry` gained `source`, `thread`, `short`, `flair`,
 retract · history · pin · lock · move · flairs · remove · follow; `react
 --post`; the `/forum` commons and `~/subjects`; read marks and drafts on
 the person; the `channel` scope; Post and Chat modes. Requirements and
-plan: forums-requirements / forums-plan (retired at the sweep).
+plan: forums-requirements / forums-plan (retired at the sweep). ⭐ Code
+comments cite the plan's decisions and waves as `forums Dn` / `forums Wn`;
+read them with `git show e8969598d3:docs/plans/forums-plan.md` (the
+requirements' drive steps: `…:docs/requirements/forums-requirements.md`).
+
+The second half (`a16104467e..e8969598d3`): followers and channel members
+became records kept by their events (the audit fix wave); W11–W12c the
+screen pass — Chat and Post take the window over a docked terminal, Browse
+and Search, a person tooltip on every name, persons named in full, the
+Reddit/Discord visual pass, a channel opening on its recent lines; then the
+/finalize audit fixes — a notice tells only a reader of its place, every
+entry write in the entry's turn, composer-only draft keys capped at 50, the
+follower record derived from the stored bit, open objections kept on thread
+roots, a channel's member record dropped on a readers or subject change,
+and a person tip by `#id` only for someone the asker could have seen named.
+The deferred seams the plan held moved to
+[forums-full-slate](../slates/platform/forums-full-slate.md) and
+[chat-slate](../slates/engine/chat-slate.md).

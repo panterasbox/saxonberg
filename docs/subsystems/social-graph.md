@@ -419,18 +419,26 @@ is an **identity path**, so a notice files while its recipient is offline.
 1. skip an NPC recipient, the sender themself, and a recipient who
    blocks the sender (their `blocked` list — live if loaded, else the
    stored contacts);
-2. a `followed` notice coalesces: one unread entry per thread (its `at`
+2. ⭐ skip a recipient who may not read the notice's place (the forums
+   /finalize audit) — the one read rule: a public place tells anyone, a
+   private one asks the recipient's body, and an absent person fails
+   closed (the follower record's rule) — so no excerpt, place or place
+   words reach somebody who could not read them;
+3. a `followed` notice coalesces: one unread entry per thread (its `at`
    restamped);
-3. file a `notice` document under the recipient's home
+4. file a `notice` document under the recipient's home
    (`/home/<key>/inbox/<n>`, kind `notice`, `filed: kept`, keeper
    `SocialLogic`) — private as a home is, `wipedWithAccounts`. Fields:
    `kind` (`mention · reply · followed · mass`), `from` (absent for an
    `--anon` line), `place`, `placeWords`, `excerpt`, `at`, `readAt`;
-4. if the recipient is loaded, send the frame (a mention or reply: with
+5. if the recipient is loaded, send the frame (a mention or reply: with
    the toast tag) and poke `InboxSource` with the new counts.
 
 **Mute is never asked** — a mention always notifies. The inbox keeps the
 last **500** entries and drops a read entry older than **30 days** (G10).
+⭐ The bound holds for an absent recipient too: filing a numbered notice
+past the cap deletes the one that fell out of the newest 500 by its own key
+(no listing), so an inbox nobody reads is not pruned only when read.
 
 **The verbs** (`social/people/inbox.yaml`, contributed by
 `SubjectSubscriberMixin` — innate):

@@ -1,6 +1,7 @@
 /**
- * Forums and chat — the blocking drive (forums requirements § The drive;
- * the plan, docs/plans/forums-plan.md). It began as W0's #263 file
+ * Forums and chat — the blocking drive (the forums requirements' § The drive,
+ * retired at the sweep — `git show e8969598d3:docs/requirements/forums-requirements.md`;
+ * what ships is docs/subsystems/forums.md + chat.md). It began as W0's #263 file
  * (`forums-markup`) and grew a suite per wave; W10 renamed it for the
  * feature and mapped every step.
  *
