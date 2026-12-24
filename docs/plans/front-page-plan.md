@@ -848,7 +848,7 @@ routes; `FrontRoutes` slices `inside`, `play`, `fund`, `events` (5, with the bod
 retiring `capitalHouse` and `links.privacy`; the types; `front.playBoard`; `.dockerignore`. *Acceptance:*
 `FrontRoutes.test.ts` per slice — present, absent alone, frozen projection; B6 table re-checked for each new
 anonymous read.
-  ✅ *Done (W4 commit).* `ContractApi.frontOrders` (+ `ParLine.piecesFor`, which `restocks` now calls),
+  ✅ *Done (cabecaabb1).* `ContractApi.frontOrders` (+ `ParLine.piecesFor`, which `restocks` now calls),
   `LedgerFold.setAnswer`/`unclaimed` (all six `answers.set` sites) + `StandingApi.unclaimedFund`, `Position.isPaid`
   behind `frontHiring`'s `paid`, `PressApi.publicRelease` + `GET /api/press/release/:id`, `GET /api/front/policy/:name`,
   `FrontRoutes` slices `inside` · `play` · `fund` · `events` (the body's rows, the undated row last, six sent),
@@ -859,6 +859,8 @@ anonymous read.
   absent and not-public alike; the policy route — two files by word; `inside` — a count; `fund` — dollars, never who.
   Decided in the wave: D47–D51. Surprise: W2b's new row pushed `/platform/reasons/calendar` to 26 files
   (`lint:folders`) — the follow rows moved to `reasons/calendar/follow/`.
+  Checks: `test:near` 666/668 files green (the one red is `check-soak-drives`, W8's unwritten soak drive, as at W3);
+  one world booted (front read, sign-in, `look`) — it found the policy route reading `$SAXONBERG_ROOT` (D49).
 
 **W5 — the bar, staged, and the roles** (D28–D32, D34, D35, D19).
 1. *Kernel:* `ConsignmentShelf.pieceFor(line)` and `Business.supplyCounter()` (moved from `restocks.ts`, which now
