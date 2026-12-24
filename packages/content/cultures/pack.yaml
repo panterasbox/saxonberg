@@ -13,7 +13,7 @@ description: >-
 requires:
   title:
     # ⭐ The canonical cultures are the Ministry of Culture's (Offices Act
-    # S.12). Until the Ministry's organization stands, the Prime Minister
-    # holds the pen directly — the seat acting for a vacant ministry, as the
-    # requirements' "the PM while it is vacant".
-    - { extent: /culture, holder: { office: prime-minister } }
+    # S.12): the platform's organization row, stood up resident at install.
+    # Its authority is the Minister's office; vacant, the Prime Minister
+    # holds the pen (the vacant-office rule).
+    - { extent: /culture, holder: { organization: /compact/executive/organization/culture } }
