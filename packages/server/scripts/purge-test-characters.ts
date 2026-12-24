@@ -231,9 +231,9 @@ async function main(): Promise<void> {
     // subdivides a parcel to its maker and files the subject — a walk left
     // one behind per run, cluttering every reader's lists. A board under
     // `/forum` whose subject document a purged character owns goes with them:
-    // its documents, its entries and their votes, its parcel. (Its chat ring
-    // is runtime state; the append-only `forum_events` / `parcel_events` stay
-    // — see the header.) ⚠ A running server keeps its own copy of the board
+    // its documents (its readers setting included), its entries and their
+    // votes, its parcel, its renown rows. (Its chat ring is runtime state;
+    // the append-only `forum_events` / `parcel_events` stay — see the header.) ⚠ A running server keeps its own copy of the board
     // until it restarts.
     const boards = (
       await db
@@ -278,12 +278,20 @@ async function main(): Promise<void> {
     if (under) {
       await db.collection(Collections.ForumVotes).deleteMany({ entry: { $in: boardEntries } });
       await db.collection(Collections.ForumEntries).deleteMany({ subject: under });
-      await db.collection(Collections.Documents).deleteMany({ path: under });
+      // Its documents — and the ones it owns elsewhere (its readers setting
+      // at `/platform/readers/forum/<name>`, which a path match misses).
+      await db.collection(Collections.Documents).deleteMany({ $or: [{ path: under }, { owner: under }] });
       await db.collection(Collections.Parcels).deleteMany({ extent: under });
+      // The standing kept per board (a derived row, recomputed from events).
+      await db.collection(Collections.Renown).deleteMany({ scope: under });
     }
     await db
       .collection(Collections.HolderSnapshots)
       .deleteMany({ $or: [{ owner: { $in: avatarPaths } }, { scope: { $in: avatarPaths } }] });
+    // What the server remembered for them (the record layer's frames).
+    await db
+      .collection(Collections.PlayerFrames)
+      .deleteMany({ owner: { $in: [...playerIds] } });
     await db
       .collection(Collections.Users)
       .deleteMany({ _id: { $in: users.map((u) => u._id) } });
