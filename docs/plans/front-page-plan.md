@@ -1,0 +1,732 @@
+# The front door, the front page and the public calendar — implementation plan
+
+Executes [front-page-requirements](../requirements/front-page-requirements.md) (agreed; the owner ran `/plan`).
+**Kind:** feature (client + server). **Lead end:** client — the accepted design
+(`docs/design/front-page/accepted/*.dc.html`, `BuildNotes.dc.html` winning over the brief) is the screen; every
+server piece below names the page (or the `calendar` verb) as its first consumer. Staged **A** (server: W1–W6) then
+**B** (client: W7), W0 probes first, W8 the drive.
+
+> ⛔ **Read § Product gaps first.** Eleven things the requirements' surface does not decide. The build does not
+> start on G1–G6 unanswered (each changes what a wave builds); G7–G11 have a literal reading the build may ship
+> and the owner may overrule at review.
+
+## Product gaps (P16) — for the owner, not decided here
+
+| # | gap | what was found | what the plan does until ruled |
+|---|---|---|---|
+| **G1** | ⛔ **The bar orders only while its purchasing seat is on shift.** | `restocks` returns unless the host is `on-shift` (`lib/behavior/restocks.ts:134,168`). The head-bartender seat is Mara, weekdays 06–14; Dave covers while he is on (weekdays 10–24/22, Sat 10–24, Sun 14–20) (`lounge/idea/business.yaml` `rosterSlots`). `world_state` is `reset: keep`, so a reset lands on whatever game hour it is. Uncovered: weekdays 00/01–06, Sat 01–10, Sun 01–14 — up to 13 game hours ≈ 3 real hours with no order posted. *"On the board from the first minute"* cannot hold at those hours. The owner's 11-28 ruling (*one person doing inventory, the head bartender, or dave*) is what a fix would change. | W5 ships the load fix and the stock; drive step 10 is **staged at a covered hour** (`testharness clock-advance` to a weekday 07:00). The options are the owner's: (a) the on-shift bartender covers the seat when both are off, (b) roster the seat around the clock, (c) accept the gap. |
+| **G2** | ⛔ **Drive step 11 cannot happen as written.** | The orders are posted `--bounty`; `job claim` on a bounty is refused (*a bounty needs no claim — just deliver*, `ContractLogic.claimImpl` :1088). An order leaves the board when it is **delivered**. | Step 11 is driven as *a player delivers the top order; it leaves Play; the next moves up* unless ruled otherwise. |
+| **G3** | ⛔ **Nothing produces "the Compact".** | The body row is `name: legislature` (`platform/content/bodies/legislature.yaml`); every floor line says *the legislature*. The transcript says *the Compact's calendar* / *You follow: the Compact*. Renaming the body rewords every floor line; a calendar name of its own is a new authored word. | Blocks W2's rows. Recommended: an optional authored name on the body row used only where a calendar is named; the owner picks. |
+| **G4** | ⛔ **The broadcast's name, and who makes its program.** | A program is a runtime document (`/platform/programs/<name>`), no content row ships one, and `stream.featuredProgram` ships empty. The transcript names the same holder two ways (*— the broadcast* on a row, *the weekly broadcast* in *You follow:*). *"The broadcast always fills one row"* is false on a fresh world until somebody creates the program and its weekly entry. | The plan words a holder by **one** name (the program's title). The drive stages the program. Whether launch ships the program as content, or the owner creates it by hand at deploy, is the owner's. |
+| **G5** | ⛔ **Coming up's election words past the first state.** | Given: the all-vacant undated row, and that a dated vote gets *its own dated row* while the undated row *names the other two houses*. Not given: the dated row's words; the undated row's words for two houses or one; whether *Every seat is vacant.* stays once a Speaker sits. | Blocks W4's slice. Recommended: dated = the calendar entry's label (*Speaker of the Capital House — the vote closes*); undated = *Elections for the Speakers of the Labor and Consumer Houses.*, the *vacant* sentence only while all are. |
+| **G6** | ⛔ **Where and how the roles say they pay.** | `job ad` prints only the ad's authored lines (the shipped ad says *"The guild itself pays nothing."*); `job apply for constable` is refused through the guild (`hiring-through-guild`); no line anywhere prints pay for an appointed seat. Given: the phrase *the rate is agreed when you're hired*. Not given: the sentences, which lines carry them, what replaces the ad's *pays nothing* line. | Blocks W5's rows. Recommended: one authored ad line and one clause on `hiring-through-guild` and `hiring-appointed-notice`. |
+| G7 | **The conviction build period becomes 7 real days.** | A count's ramp (`sinceS`, `conviction.buildPeriodSeconds`, Standing Act S.4 — *"seconds"*, unqualified) shares one time axis with the windows; a count cannot ramp on one clock and certify on another. Moving the floor to wall time moves the ramp: full weight after 7 real days, was 7 game days (≈ 40 real hours). | Ships at the same value, by the requirements' own rule (*the settings keep their values and now mean real seconds*). |
+| G8 | **Three things on the shipped sign-in panel the design does not draw.** | The reset-policy sentence (rendered when `world.resetPolicy` is armed; `RecordApi.boot` refuses to arm without it), the came-from line (*You came from Twitch.*), and the greyed provider's tip. | Kept as shipped (*"the shipped buttons and their behavior stay"*): the reset sentence under the alpha line, the came-from line above the buttons. |
+| G9 | **Unclaimed standing: format, and Prime.** | The ledger prints Fund to the cent; the design draws `0`. Twitch Prime subs sit on `twitch:prime`, an identity nobody can ever link. | Whole units, no decimals; `twitch:prime` **excluded** (it is not *"until the person who gave signs in"*). |
+| G10 | **The policy drafts contradict the box in two places.** | Terms: *"Your sign-in account is not cleared by a reset"* — `users` and `account_links` are `reset: wipe`. Privacy: *"We sign you in with Google"* — Twitch and Kick sign-in ship. Both carry *"Draft — 2026-12-11. Takes effect when posted"*. | Posted as they stand plus the alpha sentence (surface decision 3); the contradictions and the Draft banner are the owner's words to change. |
+| G11 | **Fund's row at the edges.** | *"$0 of about $244"* is drawn with *estimated*; step 16 says only *estimated goes* when booked. The month is *"the last complete month"*, and the books start December 2026. | Booked reads the same sentence without *estimated* (the *about* stays, whole dollars). Before the journal has an estimate or a booking for the last complete month, the costs row is absent. |
+
+Also for the owner's eye, engineering but visible: the **fallback zone** for a real date where the reader's zone is
+unknown (a wire test, an MCP agent, the record) is Pacific, from the shipped `PACIFIC_ZONE` constant the version and
+the reboot lines already use (D4); and the weekly notes are capped at `press.bodyMaxLength` = 4000 characters.
+
+## Grounding
+
+Verified 2026-12-23 on `build/front-page` (merge base `da9035234e`). Paths under `packages/` unless rooted.
+
+**The page today.** `client/src/components/StartScreen.tsx` (671 lines, no props, the `unauthenticated` phase in
+`App.tsx:732`) renders host bar · identity + masthead · fold (chambers, `SignInPanel`, `ShowTile`) · news band · footer;
+it routes `?archive|?conduct|?moderation|?terms` itself (lines 379–386, 474–478). `components/front/`: `Archive`,
+`Bands` (styled parts + `FRONT_CHAMBERS` :583 and a dead `CHAMBERS` :201), `ComingUp`, `Conduct`, `Hiring`, `Latest`
+(`NOTICE_LIMIT=3`), `ModerationLog`, `ShowTile`, `Terms`. `useFrontAnswer()` polls `GET /api/front` every 60 s with
+`credentials: "omit"`. `/auth/status` is read **once** on mount (`App.tsx:512`); its `online` is
+`ConnectionApi.getConnectionCount()` = `interactivesBySocketId.size` (every live socket, guests and character select
+included). `PresenceLine` (StartScreen :307) prints it. The client has **no markdown renderer**; rich text is
+`components/MmlRenderer.tsx`. The seal is inlined in `components/frame/Seal.tsx` from
+`docs/design/brand/saxonberg-seal.svg`. Fonts are self-hosted (`public/fonts/`: Spectral 500/600, Public Sans, Plex
+Mono) through `styles/GlobalFonts.ts`; no runtime font request may be added (`globalFonts.test.tsx`).
+
+**The front read.** `server/src/backend/FrontRoutes.ts`: `GET /api/front` fans out to `masthead`
+(`CompactApi.publicFaceOfOffice`, carries `acting`), `show`, `events` (`PressApi.comingUp` + `StreamApi.comingUp`,
+`EVENTS_LIMIT = 4`), `links`, `hiring` (`EmploymentApi.frontHiring`), `capitalHouse` (`FloorApi.houseFigures('capital')`,
+which scans every `User`). Each slice has a 4000 ms budget and a 15 s memo and is absent alone; every row is projected
+onto a frozen wire type (`types/src/index.ts:4195–4303`). `FrontRoutes.answer(query, { nowMs, memo })` takes its
+instant; `GET /auth/test-front?now=<ms>` stages it. `GET /api/front/terms` serves the capital terms.
+
+**Sign-in.** Providers are `<a href={SERVER_URL + p.href}>` — a full navigation (StartScreen :527–543).
+`services/auth/AuthRoutes.ts`: `/auth/{google,twitch,kick}` and callbacks; `finishSignIn` (:89) redirects to
+`${CLIENT_URL}/?auth=success&via=<provider>`. `backend/Application.ts:468 findOrCreateUserFromProvider` mints the
+account at :490 (`new User(); await user.save()`). `mud/lib/identity/User.ts` persists `playerIds` and
+`compactPlayerId` only. The guest door is `POST /auth/guest` (`GuestAuthRoutes.ts:40`) — an `anon:<id>` session, **no
+`User` row**. `Login.enter` (`mud/platform/idea/Login.ts:207`) branches ban → char-gen → roster after :261.
+`client/src/services/arrival.ts` keeps `?ad=` in `sessionStorage` through the round trip and sends `job ad <path>` on
+first entry; `?watch=` already rides `play … --watch` / `embody confirm --watch`. One carrier iframe
+(`embed/StreamPlayer.tsx`) is mounted above the phase switch, so it survives a phase change but not a navigation.
+Test sign-in: `POST /auth/test-login` (`TestAuthRoutes.ts:97` → `TestHooks.authenticate` → the same
+`findOrCreateUserFromProvider`).
+
+**No account-deletion path ships.** The only code that removes an account is
+`TestHarnessLogic.purgeTestLitter` (`mud/platform/idea/api/TestHarnessLogic.ts:1605–1692`), test-scoped: vacate
+offices and group seats, return titles, `EmploymentApi.vacate`, destruct each body and what it carries, retire every
+balance to the reserve, `PersistApi.whenQuiet`, delete `PER_PLAYER_ROWS`, the `User`, its `account_links`. The
+append-only ledgers are never touched.
+
+**The floor's clock.** One private `FloorLogic.nowS()` (`platform/idea/api/FloorLogic.ts:3108`,
+`WorldClockApi.getNow().value`), one `VoteLogic.nowS()` (:665, used at :397 `sinceS`, :458 the count's `atS`, :622
+`isDue`), one wake `FloorLogic.arm()` (:1991, `WorldClockApi.at`, tag `floor-wake:<body>`), one formatter
+`dateWords(atS, withHour)` (:3099, the game calendar) with 22 callers. `BillLedger`, `ElectionLedger`, `HouseCount`
+and `Delegations` are pure over a caller's `nowS`. Only `FloorLogic` asks `VoteApi` for a timed or standing-counted
+vote (the court and the show's polls end by an act). Every floor time leaves the server as **words**: the view types
+(`DocketBill.filed/pmUntil`, `BillVersionLine.filed`, `HouseCertificationView`, `PrimeMinisterView`,
+`ChamberView`, `ClosingFigures.certifies`, `ElectionView` `closed/until/seated/seatedDay/attested.at`) are `string`,
+pushed unchanged to the Govern screen (`platform/idea/source/FloorSource.ts`) and interpolated into 17 reason rows
+under `content/platform/content/reasons/floor/{chamber,election,pm}/`. The `told` notices and the crawl rows carry no
+date. `packages/mcp` has no floor read. Windows: `content/platform/content/settings/social/legislature.yaml`
+(second lapse 14 d, floor lapse 60 d, veto 7 d, certify 3 d, speaker vote 7 d) and per-body `rule:` overrides
+(`lib/governance/Body.ts` `BodyRuleData`). No `compact-law` text names a floor window in game days; Interpretation
+Act 4.1 already reads *"a day, unqualified, is a day of the real world"*. Tests that stage the floor by the game
+clock: `wire/tests/floor.dirty.wire.test.ts` (12 jumps), `floor-bodies.dirty` (6), `floor.soak.dirty` (4),
+`standing-make-play.dirty` (2); four unit files spy on `nowS`.
+
+**No wall-clock seam exists** (no `wallNow`, no wrapper). `ScheduleApi.schedule(delayMs, fn, opts)` is the
+sanctioned Node timer (chains past 24.8 days); `AppLogic.ts:863` (the reboot) already fires at a wall instant
+through it. `WorldClockApi.toRealSeconds` / `toGameSeconds` convert spans. The only wall formatters are private
+(`AppLogic.clockWords/momentWords`, Pacific via `lib/update/BuildVersion.PACIFIC_ZONE`;
+`CalendarEntry.wallInWords`). The client never sends its time zone; it formats instants itself
+(`lib/stream/showTime.ts`). MML has a closed tag set (`mud/api/mml/tags.ts`); `quantity` is the tag whose children
+are the server's own words (flatten emits children verbatim) and whose attribute the client may re-render.
+
+**Calendar.** `lib/calendar/{Agenda,Calendar,CalendarEntry}.ts`; `CalendarMixin` composes on `Avatar` only, persists
+`calendarEntries` on the body's snapshot, and has **no fork slice**. `--as` resolves in
+`cmd/social/gathering/calendar/CalendarControllerBase.ts:58`: under `/platform/programs/` → a program
+(`StreamApi.programCalendar`), else an organization (`PressApi.calendarOf`, `calendar-no-holder`). Rows:
+`content/platform/content/reasons/calendar/`. `FloorApi.elections(inBody?)` is Public and answers every seat's
+`ElectionView`; reads pass `AccessApi.mayRead(body path)`. Bodies: `/compact/legislature` (three houses) and
+`/guild/moderators` (one). `forum follow` on this branch stores a bit on `SubjectSubscriberMixin`; on
+`origin/build/forums` (!916, unmerged) it files a `follow` document per follower and prints *"You follow {{ board }}."*.
+
+**Fund.** A minted gift is a `standing_ledger` line keyed on the platform identity
+(`StandingLogic.recordImpl` :529); minting never asks whether the identity is linked. Ownership is
+`LedgerFold.answers: Map<holder, subject | null>` (`platform/idea/standings/LedgerStandings.ts:72–110`), set at four
+sites (`writeLine` :336, `recomputeImpl` :2775, `accountChangedImpl` :2797, `stakesImpl` :2587); a link or unlink
+calls `StandingApi.accountChanged` (`Application.ts:636`). **Nothing totals the null-answered holders.** A held gift
+carries no units. Staging: `POST /auth/test-twitch {op:'support'}` and `test-login`'s `linked:`.
+
+**Books.** Nothing exists. The precedent for a generated file the game reads once is
+`platform/idea/catalogue/AuthorshipProjection.ts` (`SourceTreeApi.readJsonResource(import.meta.url, …)`, a
+diagnostic when absent); for authored-source → generated → lint, `gen:schema` / `lint:schema`
+(`server/scripts/gen-schema.ts`, `check-schema-docs.ts`). `.dockerignore` excludes `docs`. `DeployNeed` reads any
+path outside its table as **restart**.
+
+**Play.** `ContractApi.openGigsOn(boardPath)` → `ContractRecord.findLiveByBoard` (two indexed `{boardPath}` finds,
+open + claimed). A category supply gig stores `clause.condition = { item: { kind: 'category', category, unit }, count,
+destinationPath }`, `rewardMinor`, `origin` (the supplier's room), the issuer business — **no exemplar, no piece
+count**. ⚠ **A board's identity is its template path, and the bar's board is the haulage kind's own row**
+(`/trade/haulage/thing/works-board`), shared with the Eternal City carrier and every test-fixture yard; the receiving
+bench likewise. `restocks.order()` (:470–545) prices `pieces × price + carriage`; `pieceAt` is private to the brain.
+⚠ **Suspected defect (read, not run):** a count line whose exemplar is a non-stackable package (limes by the bag)
+posts `supply <shortfall-in-limes> <bag row>` — 48 bags asked, 5 paid for.
+
+**The bar.** `class: /world/lounge/place/Bar` (`server/src/mud/world/lounge/place/Bar.ts`, `extends Hall` — not
+persistable), `extends: /trade/hospitality/place/bar`. The back-bar is `BarStation extends Station`
+(`trade-hospitality/src/thing/BarStation.ts`), the ice bin a `Flask`; neither is persistable. ⚠ **So the rail is NOT
+kept across a restart** — `Container.isKept()` needs a Persistable host in the chain; the row's header comment
+(*"persists as chattel of the business across a reboot"*) is false. The pack boots only the Business
+(`panterasbox-lounge/pack.yaml:21`); the bar room loads only when the lounge Warren designates a host or somebody
+walks in, so with nobody inside the head bartender is not live and the roster tick logs *"is not live"*
+(`EmploymentLogic.tickBusiness` :2880 fetches a hand only when its station is already standing). That, with G1, is
+why a fresh boot posted nothing. `lint:boot-entries` allows 68 entries; **67 are used**. `restoreOrSeed`
+(`PersistableLogic.ts:1949`) is the shipped *seed once when there is no record* shape, applied automatically to a
+`props:` entry that is Persistable + Container and not a singleton (`Template.ts:809`). A prop cannot state its
+contents inline; a stocked shelf is a row with `props:` of its own. A drink needs every input on the rail
+(`CraftingLogic` :3477: `insufficient-input`, `no-glass`); the glass rack reseeds 64 glasses each boot.
+
+**Make.** `EmploymentLogic.frontHiring` (:4540) — `paid: wageRate > 0`. The three seats (`constable`,
+`moderator`, `floor-deputy`) are `wageRate: 0`, `hiring: members`, in
+`platform/content/compact/executive/organization/constabulary.yaml`,
+`saxonberg/content/world/saxonberg/post/idea/saxonberg-post.yaml`,
+`platform/content/compact/legislature/organization/sergeant-at-arms.yaml`. `Position` has `wageRate` (absent = 0)
+and `compensation?: { basis: time | per-settlement | share-of-flow, rate?, share? }`
+(`lib/employment/Compensation.ts:27`); `payPhrase()` is `''` for an unpaid seat. No per-holder rate exists anywhere;
+`settleShiftWageImpl` pays only a `time` basis on a `Business`.
+
+**Press.** `backend/PressRoutes.ts`: anonymous `GET /api/press/releases?limit=` (`PressApi.pressRoom`, max 50) and
+`/api/press/public`. **No single-release read**; `releaseId` is a stable uuid. `press post --kind changelog --as
+<org>` ships; `tools/release-notes <week>` drafts; `docs/releases/` does not exist. Programs and declared documents
+survive the nightly reset.
+
+**Resets (P6).** `holder_snapshots`, `contracts`, `users`, `account_links`, `office_holders`: wipe.
+`standing_ledger`, `world_state`, `app_settings`: keep. `documents`: wipe-except rows without `wipedWithAccounts`.
+
+**In flight.** build-1 forums !916 (press row rendering, `forum follow`, `Avatar.enter`); build-4 sanitation !918
+(two par lines and a seat in the bar's `business.yaml`, `Avatar.enter`). Merge master before W5 and W7 if either has
+landed.
+
+## ⭐⭐ New substrate
+
+Every entry: its ledger row or *genuinely new* · P10 metadata-is-a-document · P11 no caller branches on the
+destination · P12 no synonym · P13 on the host whose sentence it fits.
+
+| # | item | ledger / search | P10 | P11 | P12 | P13 |
+|---|---|---|---|---|---|---|
+| S1 | `WorldClockApi.wallNowMs()` + test-only `advanceWall(ms)` | *genuinely new* — grepped `wallNow\|WallClock\|setWallNow`, none; 40+ bare `Date.now()` | n/a | n/a | not `getNow` (game) | the Api that already converts game ↔ real spans; logged C6 |
+| S2 | MML tag `when` + `Mml.when(atMs, form, words)` | generalizes `quantity` (a server fact the client re-renders; children are the failsafe) | n/a | the client decides, inside the renderer | no time tag exists | `api/mml` |
+| S3 | wire type `FloorWhen { at: number; words: string }` | replaces `string` on the floor views' time fields | n/a | n/a | n/a | `@saxonberg/types`, beside the views |
+| S4 | `FloorApi.calendarOf(bodyPath)` | slate row *an event's date*; derived from the shipped election record | derived, nothing stored | n/a | not `elections()` — dated rows for calendars, no candidates | the floor owns elections (P34) |
+| S5 | `CalendarMixin`: `followCalendar` · `unfollowCalendar` · `calendarFollows(defaults)`; fields `calendarFollowed`, `calendarUnfollowed`; a fork slice | personal-calendar-slate § *The public calendar* 3 | fields on the body's record | n/a | n/a | *"how a body holds its calendar"* |
+| S6 | `ContractApi.frontOrders(boardPath, limit)` | slate row *open gigs world-wide* → narrowed to one board | n/a | n/a | not `openGigsOn` (records, any reader) — a ranked, worded, public projection | the contract logic owns the board's gigs |
+| S7 | `StandingApi.unclaimedFund()` + `LedgerFold.setAnswer()` / `unclaimed` | *genuinely new* (grounding) | derived in the fold | n/a | n/a | the fold owns ownership |
+| S8 | `BooksProjection` (catalogue singleton) + `AppApi.books(nowMs)` | budget-slate architecture; `AuthorshipProjection` shape | generated data read by path, not an Idea with rows | n/a | n/a | `AppApi` already answers the instance's own facts (`version`) |
+| S9 | `books/` journal + `gen:books` / `lint:books` scripts; skills `books`, `notes`; `docs/releases/` | budget-slate; `gen:schema` precedent | n/a | n/a | n/a | scripts + skills |
+| S10 | `User.over13`; `PlayerApi.closeAccounts(…)` (the purge's per-account core, moved) | slate row *which character speaks for an account* (a field on the account's record) | a field on the account's own row | n/a | the purge calls it — one closing sequence | accounts are `User`'s; closing is `PlayerLogic`'s |
+| S11 | `PressApi.publicRelease(id)`; routes `GET /api/press/release/:id`, `GET /api/front/policy/:name`, `POST /auth/age` | slate rows *the archive*, *the anonymous front read* | n/a | n/a | not `pressRoom` (a list) | press / front / auth routes |
+| S12 | `Compensation` basis `negotiated` | reuses `Position.compensation` | authored data | n/a | n/a | the seat's own pay field |
+| S13 | `KeptBarStation`, `KeptIceBin` (trade-hospitality); lounge rows: its own board, bench, stocked back-bar, ice bin; one boot entry | `Kept<Base>` naming (`KeptGardenBed`); `restoreOrSeed` | rows | n/a | n/a | the pack whose stations they are |
+| S14 | front wire types `FrontPlay`, `FrontFund`, `FrontNotice`; `FrontResponse.inside/play/fund`; `FrontEvent.undated` | slate row *the anonymous front read* | n/a | n/a | n/a | `@saxonberg/types` |
+| S15 | setting `front.playBoard` | requirements § Defaults | settings row | n/a | n/a | `front.*` |
+
+No new Api class, logic singleton, mixin, hook, registry, document kind, collection, module category or event (P17:
+none added — the page polls, the Govern screen's existing poke carries the floor).
+
+**Reuse ledger rows this build adds** (to be appended to front-page-slate § Reuse ledger at the sweep):
+
+| concept | what already does it | reuse / generalize |
+|---|---|---|
+| a real instant a reader sees in their own zone | the client's `formatShowTime`; MML `quantity` | generalize: the `when` tag |
+| the floor's "now" | `FloorLogic.nowS` / `VoteLogic.nowS` on the game clock | replace the source; ledgers untouched |
+| a body's dated events | the floor's election record | derive on read (`calendarOf`) |
+| following something | `forum follow` (`SubjectSubscriberMixin`; a `follow` kind on !916) | deliberate divergence (C5) |
+| one board's open orders | `ContractApi.openGigsOn`; the crawl's `ticker-work` | new projection beside it |
+| Fund standing nobody owns | `LedgerFold.answers` null entries | new total in the fold |
+| removing an account | `TestHarnessLogic.purgeTestLitter` | move the per-account core to `PlayerLogic` |
+| goods a place keeps | `restoreOrSeed`, `Kept<Base>` | reuse: a kept shelf row |
+| a generated file the game reads | `AuthorshipProjection`, `gen:schema`/`lint:schema` | reuse both shapes |
+| a seat's pay | `Position.compensation` | one more basis |
+
+## ⭐⭐⭐ The surface, by kind
+
+### Api statics
+
+| static | gate | P34 whose state | P35 what keeps it current | P36 cost |
+|---|---|---|---|---|
+| `WorldClockApi.wallNowMs(): number` | Public (a clock) | the process clock | n/a | O(1) |
+| `WorldClockApi.advanceWall(ms)` | `@TestOnly` as `advance` is; reached by `TestHarnessApi.advanceWallClock` | — | — | — |
+| `FloorApi.calendarOf(bodyPath): Promise<BodyCalendarRow[] \| Refusal>` | Public. ⚠ B6: returns seat names, a phase word and instants only — never a candidate, a count or a member; answered for any reader **without** `mayRead` (requirements: anyone may follow any body's calendar), `no-such-body` for a path that is not a body | the body's elections — the floor's | the floor's own reconcile (every `FloorApi` call reconciles first); an election event is the write | one body's open elections (≤ its houses) |
+| `ContractApi.frontOrders(boardPath, limit): Promise<FrontPlay \| null>` | Public; `null` for a board with an `audience` (B6: members-only gigs never leave) | the board's gigs — contract logic | the gig's own state write (post, settle, expire); read through the indexed `{boardPath}` finds | the board's live gigs, not the world |
+| `StandingApi.unclaimedFund(): number` | Public: one number, no holder | the fold's ownership map | `LedgerFold.setAnswer` — a minted line folding, a link/unlink re-answering, a refold | the unclaimed holders only |
+| `AppApi.books(nowMs): FrontFundCosts \| null` | Public | the journal's export | a merged journal → restart (DeployNeed's fail-closed row) | O(months), read once |
+| `PressApi.publicRelease(releaseId): Promise<PublicReleaseRow \| null>` | Public; **public-reach releases only**, decided in `PressLogic` exactly as `publicArchive` decides it (B6) | the release's feed | the release document | one document read by id |
+| `PlayerApi.closeAccounts(accounts, reason)` | `AnyOf(FromModule TestHarnessLogic, NetworkBoundary)` — never authored code | — (a write) | — | per account |
+| `EmploymentApi.frontHiring()` | unchanged | — | — | — (its `paid` rule changes, D19) |
+
+P24 (narrowest write): `User.over13` is set by one setter on the account in hand, saved with the account; the age
+route writes one field of the **session's own** account. `closeAccounts` is callable only from the boundary and
+the test harness.
+
+### Mixin methods — `CalendarMixin` (hosts: `Avatar` and its family; every one means it)
+
+`followCalendar(path)`, `unfollowCalendar(path)` (each `@Final`, the body's own act, returning whether anything
+changed), `calendarFollows(defaults: readonly string[]): string[]` (defaults − unfollowed ∪ followed, in that
+order), `forkSlice_Calendar()` / `mergeSlice_Calendar()` carrying the two follow lists only (not entries — the
+slate's open question stays open). Six members and two fields for one concern on a mixin that already owns it: no
+new mixin (P21 not reached).
+
+### Protocols / interfaces
+
+None new. `CalendarKeeping` gains the three methods.
+
+### Value classes
+
+`BodyCalendarRow` (call-shape type on `FloorApi`): `{ label, phase: 'nominations' | 'vote', openedAtMs?, closesAtMs?
+}`. `FloorWhen` (wire). `Compensation` gains a basis. No new class.
+
+### Documents, kinds and catalogues
+
+None. `BooksProjection` is a catalogue-folder singleton over one generated file (the `AuthorshipProjection`
+precedent — generated data read by path, P10).
+
+### Fields
+
+| field | host | collection · reset | empty on |
+|---|---|---|---|
+| `over13: boolean` | `User` | `users` · wipe | no row made after the build |
+| `calendarFollowed: string[]`, `calendarUnfollowed: string[]` | `CalendarMixin` (the body) | `holder_snapshots` · wipe (a reset returns everyone to the defaults — the same night their account goes) | most bodies (deviations only) — authored-by-the-player data, not a capability |
+| `compensation.basis: negotiated` | three seat rows | content | every other seat (authored data, P2's carve-out) |
+| `closesAtS`, `sinceS`, every event `atS` | votes, ballots, floor events | `documents`, `ballots` | unchanged names, **new meaning: wall seconds** (D2) |
+
+No field depends on a collection with a different reset rule: follows name paths, not records; `over13` dies with
+its account.
+
+### Retired
+
+`FrontCapitalHouse`, `FrontResponse.capitalHouse`, the `capitalHouse` slice, `capitalHouseLine` (+ its test);
+`FrontLinks.privacy`, `AppSettingKeys.frontPrivacyUrl`, the `front.privacyUrl` row; `AuthStatusResponse.online`
+(the count moves to the anonymous read — one door, D21); `FRONT_CHAMBERS`, the dead `CHAMBERS`, `front/Hiring.tsx`,
+`front/ShowTile.tsx`'s offline tile, `PresenceLine`'s zero and "kept" copy; `FloorLogic.dateWords`' game-calendar
+body; `EVENTS_LIMIT = 4`; the bar row's false header sentence. `FloorApi.houseFigures` stays (the Govern screen).
+
+### The command layer
+
+| sheet row | view | controller | notes |
+|---|---|---|---|
+| `calendar follow <path>` | `calendar.yaml` + subcommand `follow` (arg `path`) | `CalendarFollowController` | resolves the holder through the base's one resolver; the mixin decides *already* |
+| `calendar unfollow <path>` | subcommand `unfollow` | `CalendarUnfollowController` | the mixin decides *don't follow* |
+| `calendar` | unchanged view | `CalendarController` | merges followed holders' next occurrences; rows pick the words |
+| `calendar --as <body>` | unchanged option | `CalendarControllerBase.holderOf` gains the body kind; `CalendarAddController` / `Delete` refuse it with the body's own reason | |
+
+New rows under `reasons/calendar/`: `calendar-followed`, `calendar-already-followed`, `calendar-not-followable`,
+`calendar-unfollowed`, `calendar-not-following`, `calendar-follows`, `calendar-holder-head`, `calendar-body-vote`,
+`calendar-body-nominations`, `calendar-derived` — each the transcript's line **word for word** (B5), the holder's
+name a fact. `calendar-entry-in` gains the `— whose` suffix fact. The help text in `calendar.yaml` gains the two
+subcommands (`lint:view-keys`, `lint:command-views`, `lint:one-word` apply).
+
+`testharness wall-advance <dur>` — a test-world tool (the `clock-advance` precedent), not on the command sheet
+because it exists only in a test world; it is the staged tool steps 26–28 owe.
+
+### Names
+
+`when` (no MML tag, no verb of that name) · `wall-advance` (beside `clock-advance`) · `calendarOf` (matches
+`PressApi.calendarOf`) · `frontOrders` (beside `frontHiring`, `frontListing`) · `unclaimedFund` (the banking
+"unclaimed property" is `EstateState`, no collision in `StandingApi`) · `books` (no `books` verb, Api or kind;
+`house`'s "books" is prose) · `negotiated` · `KeptBarStation` / `KeptIceBin` (`Kept<Base>`) · American spelling
+throughout.
+
+## ⭐⭐ A shared mechanism changed — the census
+
+**1. The floor's clock (game → wall).** Every reader, each with a drive step:
+
+| consumer | reads | step |
+|---|---|---|
+| `election`, `election vote` lines | `until`, `closed` | 26 |
+| `bill`, `docket` — the PM's window, lapses, `filed` | `pmUntil`, `filed`, `days` | 28 |
+| `chamber` — carried, deadline, held since, Speaker since | `ChamberView` | 28 (the certify window on the way) |
+| the count's ramp (`sinceS`, the build period) | `HouseCount` | 26 (a staged position certifies after a wall jump, not a game jump) |
+| the Govern screen | `FloorSnapshot` strings → `FloorWhen` | the walk (W8) |
+| the crawl's elected / certified lines, the `told` notices | dateless — fire at the wall instant | 27 (the seating's crawl line) |
+| the body's calendar, followers' `calendar`, Coming up | `calendarOf` | 25, 26, 29 |
+| the Moderators' Guild (second body, own `rule:`) | same code | 29 |
+| `standing-make-play.dirty` (2 game jumps for a floor count) | the ramp | its own file, converted in W1 |
+| the soak file `floor.soak.dirty` | real windows | S1 (rewritten to wall days) |
+| the court, the show's polls | **do not read it** (no `closesAtS`, no standing count) | none — stated, not driven |
+
+**2. Sign-in** (popup + the age flag): every door that mints or resumes a session — Google, Twitch, Kick, the link
+routes (unchanged), the guest door, `test-login`, `test-return`, an access token's socket (no account minted) —
+steps 4–8, 14, 22; `e2e/tests/{auth,guest,arrival,stream-arrival-walk}.spec.ts` are re-run in W7.
+
+**3. The bar's back-bar changes where things live** (a kept row replacing the hospitality kind's prop): the walks
+over the old home — `restocks` (`fixtureKeyword(home, shelfPath)` matches by template path → the duty's `shelf:`
+names the lounge row), `Business.stockSheetFor` (perception over the room: unchanged), `CommerceMenu.orderPlanFor`
+(reachable inputs: unchanged), the room's `props:` that place things **on** the back-bar every boot (the dressings,
+the tablet, the menu, the mugs → they move into the kept row's own `props:`, or each restart duplicates them),
+`lint:shopfronts`, `lint:counters`. Steps 10, 10a.
+
+**4. The bar's own board and bench** (identity change): `restocks` config, the crawl (`gatherCrawl` walks Warren
+members and never saw this board — unchanged), `job` verbs bound to the board in reach. Steps 10–12.
+
+**5. `FrontResponse`**: `StartScreen`, `front/*`, `FrontRoutes.test.ts`, `front-page-sources.dirty.wire.test.ts`,
+`capital-faucet.dirty`, `stream-arrival.wire`, five e2e specs. All rewritten or re-run in W4/W7.
+
+**P20** (a value moved off a row): none. **P26** (moved files): the lounge's board/bench/back-bar paths — grep
+`works-board`, `receiving-bench`, `back-bar` across `packages/content`, `packages/wire/tests`, `e2e/` before W5
+commits; tests that build those paths from pieces are read through the row, not the literal.
+
+**P28** (producers of a state): *an account exists unmarked* — producers are `findOrCreateUserFromProvider`
+(every provider and `test-login`) and nothing else; each is covered by D13.
+
+## ⭐⭐⭐ Convergence and divergence
+
+- **C1 — what already does this.** Wall instants: the client's `formatShowTime`, `WallTime`, three private server
+  formatters. Follows: forum follow. A projection of one board: the crawl's work line. A generated table: schema,
+  authorship, laws. Account removal: the test purge. Kept goods: the persistence spine.
+- **C2 — unifying or adding a head.** *Replaces*, deleted in this build: `capitalHouse` slice, `front.privacyUrl`,
+  `/auth/status.online`, the game-calendar `dateWords`, `FRONT_CHAMBERS`, `Hiring.tsx`. Survivors: the three private
+  wall formatters in `AppLogic` / `ProgramControllerBase` — W1 routes all through the one formatter the `when` tag
+  uses, or lists the one that cannot move. The purge's own closing code is **moved**, not copied. The `gen:*` family
+  gains a fourth member (`gen:books`): the family is one pattern with different sources, not four heads of one
+  concept — no fold.
+- **C3 — generic names.** `books` is the owner's word (budget-slate). Nothing named *state / record / data*.
+- **C4 — look-alikes.** (a) `ContractApi.frontOrders` and the crawl's `ticker-work` both word a gig — different
+  approved sentences; logged C6. (b) `calendar follow` and `forum follow`. (c) `BooksProjection` beside
+  `AuthorshipProjection` — intended twins.
+- **C5 — deliberate divergence.** Calendar follows are two lists on the follower, not !916's `follow` document:
+  nothing ever asks *who follows this calendar* (no ping, no push), a default must be un-followable (a negative the
+  document does not model), and depending on an unmerged kind is a collision.
+- **C6 — fault lines** (api-normalization-slate Part 8, appended at the sweep): one follow substrate once !916
+  lands; a public *calendar by path* resolver (three holders, resolved in a controller base today); `wallNowMs` on
+  `WorldClockApi` (a real-time read on the game clock's Api); one gig-wording function; `/trade/haulage/thing/
+  works-board` shared as an identity by every other venue.
+
+## Plan-level decisions
+
+**The floor in wall time**
+
+- **D1 — one wall-now door.** `WorldClockApi.wallNowMs()` = `Date.now()` + a test-only offset, memory only.
+  `FloorLogic.nowS()` and `VoteLogic.nowS()` return `wallNowMs() / 1000`. Nothing else in those files changes its
+  arithmetic: the ledgers were always clock-agnostic. *Why here:* the Api already owns game ↔ real conversion and
+  the test-only jump; a new Api for one read fails P1.
+- **D2 — field names stay, meaning changes, no shim (P22).** `closesAtS`, `sinceS`, `atS` now hold wall seconds.
+  Stored floor documents and ballots written in game seconds would read as 1970 and lapse at once: the deploy
+  **clears the bodies' `bills/`, `elections/` and their votes** (`deploy/needs/build-front-page.yaml`, `need: reset`,
+  and a line on the MR). Vote `openedAt`/`closedAt` were already wall.
+- **D3 — the wake is a hint; the read is the truth.** `arm()` replaces `WorldClockApi.at` with
+  `ScheduleApi.schedule((nextS × 1000) − wallNowMs(), reconcile, { system: 'floor' })`, one handle per body, replaced
+  on each arm, lost at a restart (the first read re-arms, as today — P32: nothing else is in memory). This is not the
+  wall-clock scheduler calendar.md forbids: nothing is persisted, nothing pings, and a deadline that passes with the
+  server down acts at the first read (the requirements' own words). Precedent: the reboot (`AppLogic.ts:863`). The
+  game-clock alternative (`WorldClockApi.at` at a converted instant) was rejected: it fires late whenever the world
+  clock is paused and early on any jump. ⚠ A staged wall jump does not move a Node timer — the drive reads after it.
+- **D4 — one formatter, the reader's zone by tag.** `Mml.when(atMs, form, words)` emits
+  `<when at="…" form="civic|entry">words</when>`; `words` are the server's rendering in the fallback zone
+  (`PACIFIC_ZONE`), so flatten, the record, MCP and wire read plain text. `MmlRenderer` re-renders `at` in the
+  browser's zone. Forms: `civic` — *Tue Jan 12, 6:00 PM* (the floor); `entry` — *Tue 2027-01-12 18:00
+  America/Los_Angeles* (calendar lines). The server never learns a reader's zone. `when` is **not** an inert tag (a
+  player may not write one — it is a claim on the server's authority, as `quantity` is). The server-side formatter
+  is a static on `Mml` beside the builder; the client's is `lib/stream/showTime.ts`'s neighbor.
+- **D5 — views carry `FloorWhen`.** Each floor view's time `string` becomes `{ at, words }`; rows receive
+  `Mml.when(...)` built from it; `floorWords.ts` formats `at`. The compiler finds every site. `days` (relative)
+  stays a number of **real** days.
+- **D6 — the windows' rows.** `legislature.yaml`'s comments (*"14 days of game time"*) and `conviction.yaml`'s say
+  real time; values unchanged. No law text changes (grounding). Standing Act S.4 is the owner's (G7).
+- **D7 — the staged tool.** `TestHarnessApi.advanceWallClock(seconds)` (+ `testharness wall-advance <dur>`, and
+  `POST /auth/test-clock { wall }`), refused outside a test world exactly as `advanceClock` is; **no day cap** — a
+  wall jump replays nothing. `advanceWorldClock` stays for step 27's first half.
+
+**The public calendar**
+
+- **D8 — a body's calendar is `FloorApi.calendarOf`,** built from the same election phases `elections()` reads:
+  `nominations` → an undated row; `voting` → a row with `openedAtMs`/`closesAtMs`; `seated`/`held` → nothing. Three
+  consumers (the verb's `--as`, a follower's merged view, Coming up) read the one projection.
+- **D9 — follows are deviations.** Effective follows = defaults − `calendarUnfollowed` ∪ `calendarFollowed`,
+  computed at the read; the defaults are `press.frontPage`'s publishers, `/compact/legislature` (`DEFAULT_BODY`) and
+  `stream.featuredProgram` — the same three reads Coming up makes. So *applied at the first read* and *a newly
+  stocked publisher is followed unless unfollowed before* need no event and no migration.
+- **D10 — P13.** `CalendarMixin` is Avatar-only by shipped design; the requirements' *Who carries it* rules that an
+  NPC follows nothing. A shade and a wire body read the body's follows through the new fork slice (not merged back).
+- **D11 — a followed row is never copied.** The merged view asks each followed holder for its next occurrences at
+  read time (≤ the follow count, each a keyed read); the body's dated rows become entries with label
+  *<seat> — the vote closes*.
+
+**The age question, the account, the popup**
+
+- **D12 — the client gate is local.** `services/age.ts` (pure): months = (y_now − y) × 12 + m_now − m; **13 or
+  older iff months > 156** (the design's arithmetic — born this month 13 years ago is 156, refused). Under 13 writes
+  `localStorage` `saxonberg.age = "under"` and nothing is sent; 13+ writes `"ok"` so a return is not asked again
+  (step 7). The refusal state has no control that leaves it.
+- **D13 — no account is minted unmarked.** The provider start route accepts `?over13=1[&popup=1]` and keeps both on
+  the session; the callback passes `over13` to `findOrCreateUserFromProvider`, which sets `user.over13 = true`
+  before the first `save()`. With no flag and no existing link it mints **nothing** and returns
+  `?auth=age` — the page asks, then starts the provider again. An existing unmarked account signing in with the flag
+  is marked then. `test-login` marks by default; `{ over13: false }` stages step 8's older account.
+- **D14 — the older account.** `/auth/status` gains `ageAsked: boolean` for a signed-in session. The client shows
+  the age panel before connecting the socket when it is false. 13+ → `POST /auth/age` (marks the session's own
+  account). Under 13 → `POST /auth/age { under: true }` → `PlayerApi.closeAccounts([account], 'under-13')`, the
+  session destroyed, the browser's refusal set. `Login.enter` also refuses to present a roster for an unmarked
+  account (the server-side half; a typed `Refusal`, P3).
+- **D15 — closing an account is the purge's own sequence, moved.** `PlayerLogic.closeAccounts` takes the phases
+  verbatim (offices, group seats, titles, bodies and what they carry, balances retired, per-player rows, the `User`,
+  its links; ledgers untouched); `purgeTestLitter` keeps only its selection and its scaffold sweep and calls it. A
+  connected body is disconnected first rather than skipped.
+- **D16 — popup.** `window.open(start URL + popup=1, "sx-signin", …)`; `finishSignIn` keeps the same redirect plus
+  `&popup=1`; the client, loaded in the popup with that flag and an `opener`, posts `{ type: "sx-auth", result, via }`
+  to the opener (same origin, origin checked) and closes. The opener re-reads `/auth/status` on the message or on
+  the popup closing, and moves phase without a navigation — the one mounted player keeps playing. `window.open`
+  returning `null` falls back to today's redirect.
+- **D17 — follow-ups.** `arrival.ts` gains one intent slot beside the ad: *Apply inside* stores the guild ad's path
+  (shipped), *Continue watching inside* sets the arrival's `watch` to the playing program (the shipped `--watch`
+  path then plays it inside). *Claim yours* and *Take an order* land normally.
+
+**The reads behind the page**
+
+- **D18 — Play.** `front.playBoard` names a board path. `frontOrders` reads its live gigs, keeps open supply
+  orders, ranks by `rewardMinor` descending, returns the top `limit` with `total`, and `buyer` (the issuer's name
+  when every shown order shares one). **The words** (*Ale, a keg*): the category capitalized, then the count of
+  pieces in words — pieces = ⌈count ÷ what one piece of the issuer's par line's exemplar holds⌉, the piece's noun
+  from the exemplar row's presentation. The piece arithmetic moves out of the brain onto `ParLine`
+  (`piecesFor(shortfall, holds)`), so the brain and the page compute it once the same way. The carriage figure in
+  Play's sentence (*3z a run*) is the issuer's purchasing duty's `reward`, read from the Business — never a literal.
+  P36: cost is the board's live gigs plus three row reads.
+- **D19 — Make.** `paid` = `wageRate > 0 ∨ compensation` set. The three seats gain
+  `compensation: { basis: negotiated }`; `payPhrase()` answers the negotiated words from a reason row. `negotiated`
+  settles nothing automatically (`settleShiftWageImpl` already returns for any basis but `time`). The page shows
+  open = `of − filled` and no pay. Sentences: G6.
+- **D20 — Fund.** `unclaimedFund()` sums the weighted Fund units of `fold.unclaimed` — the holders `setAnswer` saw
+  answered `null` whose service is a platform a person can link (not `twitch:prime`, `charter:match`, `git:`). All
+  four `answers.set` sites go through `setAnswer`. Costs: D22–D24.
+- **D21 — people inside** rides `/api/front` as `inside` (unmemoized; `ConnectionApi.getConnectionCount()`), read
+  by the page's existing 60 s poll — no push, no anonymous socket. Absent slice → neither line; 0 → the next
+  broadcast line from `show.nextShowAt`; ≥ 1 → the count.
+- **D22 — the books' files.** `books/saxonberg.beancount` (authored, valid beancount, Fava-readable) and
+  `books/books.json` (generated, do-not-edit banner key), both at the repo root; the runtime reads the JSON by
+  relative path as `AuthorshipProjection` reads its file. A journal merge is a **restart** by `DeployNeed`'s
+  fail-closed row — that is how Fund follows a merged journal; no table change.
+- **D23 — the exporter is TypeScript.** `server/scripts/gen-books.ts` parses the subset the journal uses (`open`,
+  transactions with explicit amounts, `custom`), refuses anything else by line number, and writes per month:
+  `costsCents` (Σ `Expenses:*`), `supportCents` (−Σ `Income:Support:*`; `Equity:Founder` never), `estimateCents`,
+  `booked`. `lint:books` (`check-books.ts`) regenerates in memory and fails on any difference — no Python in CI or
+  on the box. `bean-check` is the owner's local tool; the skill runs it when installed.
+- **D24 — the estimate and the booking are journal lines.** `2026-12-01 custom "estimate" "2026-12" 244.00 USD`
+  and `2026-12-31 custom "booked" "2026-12"`. `AppApi.books(nowMs)` answers the last complete calendar month (UTC):
+  booked → its costs; else estimated → the estimate with `estimated: true`; else `null` (the row is absent).
+- **D25 — skills.** `.claude/skills/books/SKILL.md` (the chart, the three directives, *book an invoice*, *set an
+  estimate*, *close a month*, then `pnpm gen:books` and `lint:books`) and `.claude/skills/notes/SKILL.md` (draft
+  with `tools/release-notes` → the owner edits → `press post … --kind changelog --as
+  /compact/executive/organization/prime-minister` → commit `docs/releases/<week>.md`).
+- **D26 — notices.** Latest takes five (`limit=6`, the sixth only proves *Every notice*). A notice's page is
+  `?notice=<releaseId>` → `GET /api/press/release/:id`. Coming up: five rows — the calendars merged soonest first,
+  the body's dated rows among them, the undated row last; `EVENTS_LIMIT = 5`.
+- **D27 — policies.** `GET /api/front/policy/{terms|privacy}` reads `docs/policies/<file>.md`, converts with the
+  shipped long-form `Mml.markdownToMml`, memoizes 60 s; `.dockerignore` gains `!docs/policies`. The client renders
+  with `MmlRenderer`. The terms file gains the alpha sentence.
+
+**The bar**
+
+- **D28 — why nothing was posted, and the narrowest fix (P7).** The room was never loaded, so the keeper never
+  ran. One `boot:` entry for `/world/lounge/place/bar` (`role: producer`, citing `unobserved-economy-slate`; entry
+  68 of 68) — the sanctioned class for *keepers that run with nobody online* (residency.md), the same entry the
+  tailor's shop and the general store's floor have, beside this pack's already-booted Business. Rejected: teaching
+  the roster tick to load any station for a duty that is not presence-gated — that is a boot of every such house by
+  another name, and eager-residency-slate's admission policy is unbuilt. The bar then stays resident by the shipped
+  contents veto; a parked hand is fetched because the station stands (#280).
+- **D29 — the rail is kept, by a kept shelf (P6).** The lounge bar's back-bar and ice bin become lounge rows
+  (`/world/lounge/thing/back-bar`, `…/ice-bin`) of class `KeptBarStation` / `KeptIceBin`
+  (`PersistableMixin(BarStation | IceBin)`, trade-hospitality), replacing the kind's props by `as:`. Purpose, named:
+  *the bar's stock survives a restart*. `restoreOrSeed` gives the rule for free: a record → restored; no record (a
+  fresh or reset world) → the row's own `props:` laid down once. Every other bar on the hospitality bundle is
+  untouched. Rejected: `Bar extends PersistentHall` — it would keep the cast, the stools and every dropped thing, and
+  let the room evict.
+- **D30 — the opening stock is that row's `props:`.** Every par line at its level except a few authored short
+  (ale, gin, limes — so the launch orders are the design's three), with ice in the bin. What the room's `props:` used
+  to place on the back-bar moves into the row.
+- **D31 — the bar's own board and bench.** `/world/lounge/thing/works-board` and `…/receiving-bench` (rows
+  extending the haulage kinds), named in `bar.yaml`'s `props:` and the duty's config. `front.playBoard` ships as that
+  path.
+- **D32 — the package-count defect** (W0 confirms first): a count line bought by the package posts **pieces**.
+
+## ⭐⭐ Host placement
+
+| item | host | what composing it claims | share that means it |
+|---|---|---|---|
+| follows (2 fields, 3 methods) | `CalendarMixin` | every played person may follow | 100 % of hosts (Avatar family); NPCs excluded by the requirements |
+| `over13` | `User` | every account answers the age question | 100 % of rows made after the build |
+| `compensation.basis: negotiated` | the seat row | authored data | 3 seats — data, not a capability |
+| kept rail | two lounge rows of two `Kept*` classes | this bar keeps its rail | 1 bar of 1 that names them |
+| the boot entry | the lounge pack | this room runs unobserved | 1 |
+| `calendarOf` | the floor | every body with an elected seat has a calendar | 2 of 2 shipped bodies (+ the test assembly) |
+| `unclaimed` | `LedgerFold` | one fold | 1 |
+
+No guard re-narrows a host; no default answers *no* on most hosts. **No P2 flag blocks the build.** P13: nothing is
+added to `Avatar`, `Stuff` or `Creature`; the age mark is the account's, not a body's.
+
+## Convention conformance
+
+- **P3** — every new failure is a typed refusal with a row (`calendar-*`, `no-such-body`, the unmarked-account
+  door) or an absent slice with a logged reason; the exporter throws by line. No `catch` that swallows.
+- **P4** — `MixinApi.isCalendarKeeping`, `isBusiness`, `isPersistable`; no `?.()`, no structural cast. Packs import
+  the kernel by package specifier; `KeptBarStation` imports only its own pack and the kernel.
+- **P5** — controllers resolve the holder and pick rows; the mixin decides *already / not following*, the floor
+  decides *derived*, `PressLogic` decides *public*.
+- **P6** — above (D29, the fields table).
+- **P7** — one boot entry, justified (D28); every other read follows an authored reference (the setting's board,
+  the par line's exemplar, the follow's path).
+- `props:` / `cast:`; no `container:`; rows state only their own (`lint:row-repeats`); folders ≤ 25
+  (`lint:folders`); American English; module scope declares; no new exported helper; `ScheduleApi`, never a bare
+  timer.
+- **Gates this build must pass:** `lint:family` whole, and by name — `lint:books` (new), `lint:schema` (if `users`'
+  doc gains the field), `lint:boot-entries` (68/68), `lint:instanceable`, `lint:view-keys`, `lint:command-views`,
+  `lint:one-word`, `lint:openings`, `lint:presentation`, `lint:row-repeats`, `lint:folders`, `lint:imports`,
+  `lint:module-scope`, `lint:object-verbs`, `lint:lib-statics`, `lint:whole-table`, `lint:duck-typing`,
+  `lint:mixin-order`, `lint:host-escapes`, `lint:deploy-needs`, `lint:test-bootstrap`, `lint:shopfronts`. ⛔ No
+  ceiling rises; a red gate is the wave's own work.
+
+## Waves
+
+Every wave ends at one commit `build(front-page W<n>): …`, with `pnpm test:near`, the touched packs' vitest and the
+named gates green. **A delegated wave's brief carries, inline:** the surface rows and transcript lines it touches
+verbatim; the boundary (anything perceivable not listed is a gap — stop and report; approved lines ship word for
+word); P10–P13, P16, P34–P36 and B1–B7 as questions; the P4 recipe (never `typeof x.m`, `x.m?.()`, `"m" in x`; use
+`MixinApi.isX`, a protocol mixin or an interface); *a falling count is not the deliverable, the reason is*; one agent
+per worktree, wait on a PID; stage files by name, never `add -A`. **Fix, fix, fix — then verify:** batch fixes
+before any check over ten minutes.
+
+**W0 — probes, no product code.** (1) Fresh world, nobody inside, clock at a covered hour: confirm *"is not
+live"* in the log and zero contracts; then load the bar by hand and confirm orders post (proves D28). (2) Confirm
+D32 by posting from a bare rail and reading the limes gig. (3) Confirm a `props:` Persistable in a plain `Hall`
+restores (the `Locker` precedent) and what its handle is. (4) `git fetch`; merge master if !916 or !918 landed.
+(5) Check the box's checkout carries `docs/policies` and `books/`. (6) Record each result in this plan.
+*Commit:* `plan(front-page): W0 probes`.
+
+**W1 — the floor on wall time** (D1–D7). `api/worldclock.ts` (+ logic), `api/mml.ts` + `mml/tags.ts` +
+flatten test, `FloorLogic` (`nowS`, `arm`, `dateWords` → `when`), `VoteLogic.nowS`, `types` (`FloorWhen`),
+`FloorSource` unchanged, the 17 reason rows (facts become `when`), `client/components/govern/floorWords.ts` +
+`MmlRenderer` + the client formatter, `TestHarnessApi`/`testharness.yaml`/`TestAuthRoutes` (`wall-advance`), the
+settings comments, `deploy/needs/build-front-page.yaml`. Convert `floor.dirty`, `floor-bodies.dirty`,
+`standing-make-play.dirty` and the four unit files to wall jumps; rewrite `floor.soak.dirty` to real days.
+*Acceptance:* a vote opened with a 7-day window survives a 30-game-day jump and closes on the first read after a
+7-day wall jump; every floor wire file green on a fresh world; no `WorldClockApi` import left in `FloorLogic` or
+`VoteLogic` except span conversion, if any.
+
+**W2 — the public calendar** (D8–D11; needs G3, G4). `FloorApi.calendarOf` + logic; `CalendarMixin` (methods,
+fields, fork slice, `Mixins` unchanged); the two controllers, the base's resolver, the view, the rows; the merged
+`calendar` view. *Acceptance:* the transcript, line for line, in a wire test; restart keeps follows; a shade reads
+them.
+
+**W3 — the books** (D22–D25). `books/`, `gen-books.ts`, `check-books.ts`, `package.json` scripts,
+`BooksProjection`, `AppApi.books`, the two skills, `docs/releases/README.md`. The first journal: the chart from
+budget-slate § *The first books*, December's estimate, no bookings (the owner books real invoices through the
+skill). *Acceptance:* unit tests for the parser's refusals and the month rule; `lint:books` fails on a hand-edited
+export (step 17).
+
+**W4 — the page's reads** (D18–D21, D26, D27; needs G5). `ContractApi.frontOrders` + `ParLine.piecesFor`;
+`LedgerFold.setAnswer` + `StandingApi.unclaimedFund`; `frontHiring`'s `paid`; `PressApi.publicRelease` and both
+routes; `FrontRoutes` slices `inside`, `play`, `fund`, `events` (5, with the body's rows and the undated row),
+retiring `capitalHouse` and `links.privacy`; the types; `front.playBoard`; `.dockerignore`. *Acceptance:*
+`FrontRoutes.test.ts` per slice — present, absent alone, frozen projection; B6 table re-checked for each new
+anonymous read.
+
+**W5 — the bar and the roles** (D28–D32, D19; needs G1, G6). trade-hospitality: the two `Kept*` classes + tests.
+Lounge pack: the four rows, `bar.yaml`, `business.yaml` (config paths; merge with !918's lines), `pack.yaml` boot
+entry, the false header fixed. `restocks.ts` (D32, `piecesFor`). The three seat rows, `Compensation`, the pay row,
+the guild ad's lines. *Acceptance:* fresh world at a covered hour → three orders within minutes and a drink served;
+restart → same rail, same orders; `lint:boot-entries` 68/68.
+
+**W6 — the age mark, closing an account, the popup's server half** (D13–D16). `User`, `users.yaml`,
+`Application.findOrCreateUserFromProvider`, `AuthRoutes` (flags, `?auth=age`, `POST /auth/age`, `ageAsked`),
+`TestAuthRoutes`/`TestHooks` (`over13`), `PlayerApi`/`PlayerLogic.closeAccounts`, `TestHarnessLogic` (calls it),
+`Login.enter`. *Acceptance:* no path mints an unmarked account (a test per door); closing leaves no `users`,
+`account_links` or per-player row and touches no ledger line.
+
+**W7 — the page** (the design; D12, D16, D17). Rebuild `StartScreen` to `Home.dc.html` and the panel to
+`SignIn.dc.html` — the inline styles are the spec (container-query grid at 960 px, the sticky panel, the phone
+order by source order, the live section first when live); `services/age.ts`, `services/popup.ts`, `arrival.ts`;
+new `front/{Houses,SignInPanel,AgeQuestion,Policy,Notice}.tsx`; `Latest` (5), `ComingUp` (5, undated last); the
+footer's links; the real `Seal`; no `@` glow; the copy word for word. Remove the retired components and tests;
+rewrite `StartScreen.front.test.tsx`, `FrontBlocks.test.tsx`. *Acceptance:* each of the six drawn states rendered
+from a fixture `FrontResponse` in a unit test; the e2e front specs re-run.
+
+**W8 — the drive, the walk, code-complete.** `packages/wire/tests/front-page.dirty.wire.test.ts` (every blocking
+step that has no browser), `e2e/tests/front-page-walk.spec.ts` (the browser steps and the Govern screen's dates),
+`floor.soak.dirty` and a `front-page.soak` file named for the lane. `lint:family`. Push, open the MR **ready**,
+report its number; then the blocking drive once and the record below. `pnpm test` runs at `/finalize`, not here.
+
+## Reachability wiring
+
+| capability | verb | affordance | data | load | arg gate |
+|---|---|---|---|---|---|
+| `calendar follow/unfollow` | subcommands of `calendar` | `CalendarApp` on every person (shipped loadout) | the two lists on the body | the holder is read by the typed path | `path` required — the view gives the bare form a usage line, never a silent miss |
+| `calendar --as <body>` | shipped option | same | the body document + its elections | `FloorApi` loads the body by path | `no-such-body` falls through to the organization resolver |
+| floor dates | unchanged verbs | unchanged | wall seconds on votes/events | reconcile on read | — |
+| `testharness wall-advance` | subcommand | test world only (`testharness`' own gate) | the offset | — | `<dur>` required |
+| Play's orders | none (the page) | — | `front.playBoard` → the bar's own board row | the **boot entry** loads the room; the gigs are a keyed read | an unset or audience-bound board → slice absent |
+| the bar's stock | none | — | the kept row's `props:` | the room's `props:` → `restoreOrSeed` | — |
+| the roles' pay words | `job ad`, `job apply` (shipped) | shipped | the seat's `compensation` | shipped | — |
+| Fund | none | — | `books/books.json`; the fold | first read loads the projection; the fold is warmed at boot (shipped) | no export → row absent + one diagnostic |
+| the age mark | none | — | `User.over13` | the session's account | a missing flag mints nothing |
+| a notice's page | none | `?notice=<id>` | the release | one keyed read | an unknown or non-public id → 404, the page says so |
+
+## Acceptance-criteria coverage
+
+| criterion | waves |
+|---|---|
+| the page matches every drawn state, real or absent | W4, W7 |
+| under 13: one line, nothing created, remembered; this month refused | W7 (D12), W6 |
+| every new account marked; every older one asked once | W6, W7 |
+| Terms and Privacy readable; the alpha sentence | W4, W7 |
+| the bar serves at once; orders within minutes unvisited; a restart keeps both | W0, W5 — ⚠ *within minutes* holds only at a covered hour until G1 is ruled |
+| Make: applications, open seats; paid, rate agreed | W4, W5 |
+| Fund: costs (estimated until booked), unclaimed incl. 0, claiming moves it | W3, W4 |
+| every notice has a page; the weekly notes posted by the Office | W4, W7, W3 (the skill) |
+| Coming up: the next broadcast; Speakers undated then dated; no other office | W2, W4 — ⚠ the broadcast row needs a program (G4) |
+| every floor deadline real; none ends on a game jump | W1 |
+| default follows; follow/unfollow; survive a restart | W2 |
+| popup sign-in; the broadcast keeps playing | W6, W7 |
+
+Nothing is unmapped. Two rows carry a gap, named.
+
+## Test & gate strategy
+
+**Unit:** the MML tag (parse, flatten, not inert); the server formatter at DST edges; `FloorLogic` reconcile on a
+stubbed `wallNowMs`; `calendarOf` per phase; the follow arithmetic (defaults, unfollow a default, a new default);
+the books parser and month rule; `piecesFor`; `setAnswer`/`unclaimed` through gift → link → unlink → refold;
+`services/age.ts` at 155/156/157 months and across a year end; `closeAccounts`; each `FrontRoutes` slice. **Only the
+drive proves:** the bar from a fresh boot, a restart, the popup, the page's states.
+
+**Blocking drive** (the exit criterion) — the requirements' 32 steps, paces as written there (all `instant`; none
+is a span). The staged ones and their tools:
+
+| steps | staged with |
+|---|---|
+| 8 | `test-login { over13: false }` |
+| 10, 10a, 12 | `reset:db` + a fresh boot; `testharness clock-advance` to a covered hour (G1); restart by PID; settle the orders to empty the board |
+| 16, 17 | a fixture journal through `gen:books`; a hand-edited export |
+| 18 | `POST /auth/test-twitch {op:'support'}` with an unlinked chatter; `test-login linked:` |
+| 22 | a staged program gone live (`/auth/test-platform`), `GET /auth/test-front?now=` |
+| 26–28 | `POST /auth/test-standing` for the count; **`testharness wall-advance`** (new, W1); `testharness setting` only where a window must be shortened |
+| 30 | restart by PID |
+| 2, 21, 31, 32 | the walk (a browser); `test-front?now=` for dates |
+
+Step 11 is driven as a delivery (G2). **B2:** each checkpoint is made to fail once before it is trusted — in
+particular 5 (assert the guest count did not move *and* no request left the page), 10a (a restaged rail would also
+pass a naive *has stock* check: compare a poured-from bottle's level), 27 (assert the vote is still open after the
+game jump before the wall jump).
+
+**Soak drive** (the lane, after merge, never blocking): S1 `floor.soak.dirty.wire.test.ts` — a Speaker election on
+real days across a nightly restart; its staged twin is steps 26–27. S2 `front-page.soak.wire.test.ts` — a week of
+restocking; its staged twin is steps 10–12.
+
+`pnpm test` runs once, at `/finalize`. Between: `test:near`, the packs' vitest, the gates.
+
+## Risks & opens
+
+1. **G1–G6 block waves** (W2 needs G3/G4; W4 needs G5; W5 needs G1/G6; the drive needs G2).
+2. **Stored floor records in game seconds** (D2) — if the live box holds any bill or election, the deploy's clear
+   is mandatory; the MR says so in its first line.
+3. **Boot entries at the ceiling** (68/68). A sibling build adding one collides; the ceiling is not this build's to
+   raise.
+4. **`business.yaml` and `Avatar.enter` are touched by !916 and !918.** Merge master before W5/W7; never resolve by
+   `checkout origin/master -- <file>` (worktree rule 7).
+5. **The kept shelf** is the build's one persistence change: duplicated props on restart (the things the room
+   placed on the old back-bar) and a poured bottle's restore are the two failure shapes; step 10a checks both.
+6. **The popup** depends on the session cookie set in the popup being sent on the opener's next fetch (same site in
+   production and in dev); a browser that partitions it falls back to the redirect only if the client notices — the
+   client treats *popup closed and still unauthenticated* as *retry by redirect*.
+7. **`docs/policies` in the image** — `.dockerignore` un-ignores it; W0 confirms the box.
+8. **The weekly notes** may exceed `press.bodyMaxLength` (4000); it is a setting the Prime Minister may raise.
+9. **`inside` counts sockets**, so one person in two tabs is two — shipped behavior, now more visible.
+10. **Stop and ask** rather than guess: any transcript line that cannot ship word for word; any gate that only a
+    ceiling rise or an `@internal` would satisfy; any wave that wants a second boot entry.
+
+## Deferred seams
+
+| seam | attach point | leaves as |
+|---|---|---|
+| a per-instance civic zone | the one fallback-zone read behind `Mml.when` | personal-calendar-slate (a setting) |
+| the calendar's entries crossing to other bodies | `forkSlice_Calendar` (follows only today) | personal-calendar-slate § *does not cross* |
+| one follow substrate | `calendarFollowed` / !916's `follow` kind | api-normalization-slate Part 8 |
+| the bar's demand trace, a runners' list | `ContractApi.frontOrders` | demand-slate § 6 (build list #4) |
+| the crawl never sees the bar's board | `StreamLogic.arrivalPlace` walks Warren members | a `deferred` issue, named in the MR |
+| a negotiated rate recorded per holder | the `hire` document | livelihood / agreements slate |
+| a player-facing account deletion | `PlayerApi.closeAccounts` | front-page-slate § Compliance |
+| the books by office, accrual, the inference write path | the journal's chart | budget-slate opens |
+| who may keep a place loaded | the lounge's two boot entries | eager-residency-slate / unobserved-economy-slate |
+| the haulage board's shared identity elsewhere | every other venue's `works-board` prop | a `deferred` issue |
+
+## Critical files
+
+Read first, in this order: the requirements; `docs/design/front-page/accepted/{BuildNotes,Home,SignIn}.dc.html`;
+`packages/server/src/backend/FrontRoutes.ts`; `packages/client/src/components/StartScreen.tsx` and `front/`;
+`packages/server/src/mud/platform/idea/api/FloorLogic.ts` (`nowS` :3108, `arm` :1991, `dateWords` :3099) and
+`VoteLogic.ts` :665; `packages/server/src/mud/api/worldclock.ts`, `api/mml.ts`, `api/mml/tags.ts`;
+`packages/server/src/mud/lib/calendar/Calendar.ts` and `platform/idea/cmd/social/gathering/calendar/`;
+`platform/idea/standings/LedgerStandings.ts`; `platform/idea/catalogue/AuthorshipProjection.ts`;
+`packages/server/src/mud/lib/behavior/restocks.ts`; `packages/content/panterasbox-lounge/{pack.yaml,
+content/world/lounge/place/bar.yaml, content/world/lounge/idea/business.yaml}`;
+`packages/content/trade-hospitality/src/thing/BarStation.ts`; `packages/server/src/services/auth/AuthRoutes.ts`,
+`backend/Application.ts` :468, `mud/platform/idea/Login.ts` :207,
+`mud/platform/idea/api/TestHarnessLogic.ts` :1605; `packages/client/src/services/arrival.ts`;
+docs: `client-shell.md § The front door`, `floor.md § Reconcile on read`, `calendar.md`, `standing-ledger.md`,
+`residency.md § Keepers that run with nobody online`, `persistence.md`, `budget-slate`, `docs/testing.md § The soak
+lane`.
+
+## Drive record
+
+*(appended at build time)*
