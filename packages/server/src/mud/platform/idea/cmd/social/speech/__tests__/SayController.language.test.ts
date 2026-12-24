@@ -1,5 +1,6 @@
 /**
- * `say --in <language>` (culture-language W4, D4): the controller binds the
+ * `say --in <language>` (culture-language W4, D4) — and `whisper`/`shout
+ * --in`, which take it the same way (ruling 36): the controller binds the
  * handle to a `language` row and passes the speaker's answer on.
  *
  * - a word no language answers to is refused `no-such-language` with the
@@ -8,7 +9,7 @@
  *   SHIPPED row;
  * - a language the speaker does not know: *"You don't speak the hold
  *   tongue."*;
- * - `--in trade` is plain `say`.
+ * - `--in trade` is plain `say` (`whisper`, `shout`).
  */
 
 import '../../../../../../../test-bootstrap';
@@ -18,6 +19,9 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { parse as parseYaml } from 'yaml';
 import SayController from '../SayController';
+import WhisperController from '../WhisperController';
+import ShoutController from '../ShoutController';
+import { Refusal } from '../../../../../../lib/errors';
 import LanguageCatalogue from '../../../../catalogue/LanguageCatalogue';
 import { CommandApi, type CommandContext } from '../../../../../../api/command';
 import { CultureApi } from '../../../../../../api/culture';
@@ -51,6 +55,7 @@ class Speaker extends VocalMixin(LinguistMixin(SensorMixin(ContainableMixin(Name
 }
 
 let bev: Speaker;
+let tolla: Speaker;
 let refuse: ReturnType<typeof vi.fn>;
 let languages: Language[];
 
@@ -71,16 +76,31 @@ beforeEach(() => {
   bev = makeStuff(() => new Speaker());
   bev.setName('Bev');
   ContainmentApi.move(bev, room);
+  tolla = makeStuff(() => new Speaker());
+  tolla.setName('Tolla');
+  ContainmentApi.move(tolla, room);
   refuse = vi.fn();
 });
 
 afterEach(() => vi.restoreAllMocks());
 
-async function say(message: string, language?: string): Promise<void> {
-  const ctrl = makeStuff(() => new SayController());
+type Verb = 'say' | 'whisper' | 'shout';
+const CONTROLLERS = { say: SayController, whisper: WhisperController, shout: ShoutController };
+
+/** Run `verb` as Bev; a thrown refusal is met as the command's root meets it (worded by its row). */
+async function speak(verb: Verb, message: string, language?: string, target?: Speaker): Promise<void> {
+  const ctrl = makeStuff(() => new CONTROLLERS[verb]());
   const context = { commandGiver: bev, note: vi.fn(), refuse } as unknown as CommandContext;
-  await TestHarnessApi.actAs(bev as never, () => ctrl.execute({ message, language } as never, context));
+  const model = { message, language, ...(target ? { target: { stuff: target } } : {}) };
+  try {
+    await TestHarnessApi.actAs(bev as never, () => ctrl.execute(model as never, context));
+  } catch (e) {
+    if (!(e instanceof Refusal)) throw e;
+    refuse(e);
+  }
 }
+
+const say = (message: string, language?: string) => speak('say', message, language);
 
 /** The refusal's line, worded by its shipped row. */
 async function refusedLine(): Promise<string> {
@@ -109,5 +129,38 @@ describe('say --in', () => {
     expect(refuse).not.toHaveBeenCalled();
     expect(bev.received[0]!.body).toBe('You say, <speech>"Hello"</speech>');
     expect(bev.received[0]!.meta.language).toBeUndefined();
+  });
+});
+
+describe.each([
+  ['whisper', 'whispers'],
+  ['shout', 'shouts'],
+] as const)('%s --in (ruling 36)', (verb, third) => {
+  const target = () => (verb === 'whisper' ? tolla : undefined);
+
+  it('a language nobody has a row for is refused with the roster', async () => {
+    await speak(verb, 'Hello', 'klingon', target());
+    expect(await refusedLine()).toBe(
+      'There\'s no language called "klingon". Languages: the trade tongue (trade), the hold tongue (hold).',
+    );
+    expect(bev.received).toHaveLength(0);
+    expect(tolla.received).toHaveLength(0);
+  });
+
+  it('a language you do not speak is refused', async () => {
+    await speak(verb, 'Where is the ale?', 'hold', target());
+    expect(await refusedLine()).toBe("You don't speak the hold tongue.");
+    expect(bev.received).toHaveLength(0);
+    expect(tolla.received).toHaveLength(0);
+  });
+
+  it(`--in trade is plain ${verb}`, async () => {
+    await speak(verb, 'Hello', 'trade', target());
+    expect(refuse).not.toHaveBeenCalled();
+    const to = verb === 'whisper' ? ` to <thing stuff-id="${tolla.stuffId}">Tolla</thing>` : '';
+    expect(bev.received[0]!.body).toBe(`You ${verb}${to}, <speech>"Hello"</speech>`);
+    expect(bev.received[0]!.meta.language).toBeUndefined();
+    expect(tolla.received[0]!.body).toContain(`${third}`);
+    expect(tolla.received[0]!.body).toContain('<speech>"Hello"</speech>');
   });
 });

@@ -1,4 +1,4 @@
-# `say --in <language>` in a language the speaker does not know
+# `say`/`whisper`/`shout --in <language>` in a language the speaker does not know
 # (culture-language D4): knowing one is yes or no, and the trade tongue is
 # everyone's.
 facts:

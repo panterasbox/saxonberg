@@ -12,6 +12,11 @@
  *   `language-not-spoken`, and nobody hears anything;
  * - a common language is plain `say`, with no `meta.language`.
  *
+ * `whisper` and `shout` take a language just like `say` (ruling 36): the
+ * same refusal, the same set-phrase rule, their lines following `say`'s —
+ * a whisper's bystander sees what a whisper shows them, with *in the hold
+ * tongue* added.
+ *
  * The hold tongue is the SHIPPED cultures-pack row.
  */
 
@@ -148,5 +153,109 @@ describe('say in a language', () => {
     expect(tolla.received[0]!.body).toBe(`${actor(bev)} says, <speech>"Hello"</speech>`);
     expect(tolla.received[0]!.meta.language).toBeUndefined();
     expect(text(dog.received[0])).toBe('Hello');
+  });
+});
+
+describe('whisper in a language (ruling 36)', () => {
+  it('the target and each bystander hear by what they know', () => {
+    expect(tolla.whisper('Dakkir ul brund.', bev, hold)).toEqual({ ok: true });
+    expect(tolla.received[0]!.body).toBe(
+      `You whisper to ${actor(bev)} in the hold tongue, <speech>"Dakkir ul brund."</speech>`,
+    );
+    expect(bev.received[0]!.body).toBe(`${actor(tolla)} whispers something to you in the hold tongue.`);
+    expect(text(bev.received[0])).toBeUndefined();
+    expect(ash.received[0]!.body).toBe(
+      `${actor(tolla)} whispers to ${actor(bev)} in the hold tongue, <speech>"Dakkir ul brund."</speech>`,
+    );
+    expect(text(ash.received[0])).toBe('Dakkir ul brund.');
+    expect(dog.received[0]!.body).toBe(`${actor(tolla)} whispers something to ${actor(bev)} in the hold tongue.`);
+    expect(JSON.stringify(dog.received[0])).not.toContain('Dakkir');
+    for (const p of [tolla, ash, bev, dog]) {
+      expect(p.received[0]!.meta.language).toBe(HOLD);
+      expect(p.received[0]!.meta.acousticDb).toBe(30);
+    }
+
+    ash.received = [];
+    tolla.whisper('Dakkir ul brund.', ash, hold);
+    expect(ash.received[0]!.body).toBe(`${actor(tolla)} whispers to you in the hold tongue, <speech>"Dakkir ul brund."</speech>`);
+  });
+
+  it('a set phrase reaches everyone as words', () => {
+    tolla.whisper('Dakk brund.', ash, hold);
+    expect(ash.received[0]!.body).toBe(`${actor(tolla)} whispers to you in the hold tongue, <speech>"Dakk brund."</speech>`);
+    for (const p of [bev, dog]) {
+      expect(p.received[0]!.body).toBe(
+        `${actor(tolla)} whispers to ${actor(ash)} in the hold tongue, <speech>"Dakk brund."</speech>`,
+      );
+      expect(text(p.received[0])).toBe('Dakk brund.');
+    }
+  });
+
+  it('a speaker who does not know it is refused, and nobody hears a thing', () => {
+    expect(bev.whisper('Where is the ale?', tolla, hold)).toEqual({
+      ok: false,
+      reason: 'language-not-spoken',
+      facts: { language: 'the hold tongue' },
+    });
+    for (const p of [tolla, bev, ash, dog]) expect(p.received).toHaveLength(0);
+  });
+
+  it('a common language is plain whisper, with no language stamp', () => {
+    bev.whisper('Hello', tolla, trade);
+    expect(bev.received[0]!.body).toBe(`You whisper to ${actor(tolla)}, <speech>"Hello"</speech>`);
+    expect(tolla.received[0]!.body).toBe(`${actor(bev)} whispers to you, <speech>"Hello"</speech>`);
+    expect(tolla.received[0]!.meta.language).toBeUndefined();
+    expect(text(dog.received[0])).toBe('Hello');
+  });
+});
+
+describe('shout in a language (ruling 36)', () => {
+  it('a knower hears the words; a non-knower and an animal the unheard line, with no text', () => {
+    expect(tolla.shout('Dakkir ul brund.', undefined, hold)).toEqual({ ok: true });
+    expect(tolla.received[0]!.body).toBe('You shout in the hold tongue, <speech>"Dakkir ul brund."</speech>');
+    expect(ash.received[0]!.body).toBe(`${actor(tolla)} shouts in the hold tongue, <speech>"Dakkir ul brund."</speech>`);
+    expect(text(ash.received[0])).toBe('Dakkir ul brund.');
+    for (const deaf of [bev, dog]) {
+      const f = deaf.received[0]!;
+      expect(f.body).toBe(`${actor(tolla)} shouts something in the hold tongue.`);
+      expect(text(f)).toBeUndefined();
+      expect(JSON.stringify(f)).not.toContain('Dakkir');
+    }
+    for (const p of [tolla, ash, bev, dog]) {
+      expect(p.received[0]!.meta.language).toBe(HOLD);
+      expect(p.received[0]!.meta.acousticDb).toBe(90);
+    }
+  });
+
+  it('to a target: the target hears by what it knows', () => {
+    tolla.shout('Dakkir ul brund.', bev, hold);
+    expect(bev.received[0]!.body).toBe(`${actor(tolla)} shouts something to you in the hold tongue.`);
+    expect(ash.received[0]!.body).toBe(
+      `${actor(tolla)} shouts to ${actor(bev)} in the hold tongue, <speech>"Dakkir ul brund."</speech>`,
+    );
+  });
+
+  it('a set phrase reaches everyone as words', () => {
+    tolla.shout('Dakk brund.', undefined, hold);
+    for (const p of [ash, bev, dog]) {
+      expect(p.received[0]!.body).toBe(`${actor(tolla)} shouts in the hold tongue, <speech>"Dakk brund."</speech>`);
+      expect(text(p.received[0])).toBe('Dakk brund.');
+    }
+  });
+
+  it('a speaker who does not know it is refused, and nobody hears a thing', () => {
+    expect(bev.shout('Where is the ale?', undefined, hold)).toEqual({
+      ok: false,
+      reason: 'language-not-spoken',
+      facts: { language: 'the hold tongue' },
+    });
+    for (const p of [tolla, bev, ash, dog]) expect(p.received).toHaveLength(0);
+  });
+
+  it('a common language is plain shout, with no language stamp', () => {
+    bev.shout('Hello', undefined, trade);
+    expect(bev.received[0]!.body).toBe('You shout, <speech>"Hello"</speech>');
+    expect(tolla.received[0]!.body).toBe(`${actor(bev)} shouts, <speech>"Hello"</speech>`);
+    expect(tolla.received[0]!.meta.language).toBeUndefined();
   });
 });

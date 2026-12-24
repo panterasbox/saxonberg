@@ -5,8 +5,8 @@
  * `CultureApi.languages()`. What a language IS: `lib/culture/Language.ts`.
  *
  * ⭐ A language is named by its path, or by its `handle` — the word
- * `say --in` takes, unique across the install set (the kind is keyworded
- * on it), so `byWord('hold')` finds the hold tongue.
+ * `say`/`whisper`/`shout --in` take, unique across the install set (the
+ * kind is keyworded on it), so `byWord('hold')` finds the hold tongue.
  *
  * ⭐ The parse is the lexicon's gate at install and at every save: a core
  * word or set phrase that breaks the language's own sounds, unless marked
@@ -17,6 +17,7 @@ import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
 import { Language } from '../../../lib/culture/Language';
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 import { GrammarApi, type NameAnswer } from '../../../api/grammar';
+import { Refusal } from '../../../lib/errors';
 
 export default class LanguageCatalogue extends DocumentCatalogue<Language> {
   /** A reference catalogue everyone reads (the commons). */
@@ -45,15 +46,21 @@ export default class LanguageCatalogue extends DocumentCatalogue<Language> {
   }
 
   /**
-   * ⭐ The language a player's word names (`say --in hold`) — by its
-   * handle, through the one naming rule. Each entry's title is how the
-   * roster offers it (*the hold tongue (hold)*), so a word no language
-   * answers to comes back with the roster in order.
+   * ⭐ The language a player's word names (`say`/`whisper`/`shout --in
+   * hold`) — by its handle, through the one naming rule. Each entry's
+   * title is how the roster offers it (*the hold tongue (hold)*): a word
+   * no language answers to is refused `no-such-language` with the roster
+   * in order — never a silent fall to plain speech. One place for the
+   * three speech verbs (ruling 36).
    */
   public async languageNamed(text: string): Promise<NameAnswer<Language>> {
-    return GrammarApi.nameAmong(
+    const answer = GrammarApi.nameAmong(
       text,
       (await this.roster()).map((l) => ({ value: l, keywords: [l.handle], title: `${l.inWords()} (${l.handle})` })),
     );
+    if (answer.kind === 'none') {
+      throw new Refusal('no-such-language', { word: text.trim(), roster: answer.offered.join(', ') });
+    }
+    return answer;
   }
 }

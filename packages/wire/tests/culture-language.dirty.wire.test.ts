@@ -426,6 +426,52 @@ suite.skipIf(!isOwnedTestWorld())('culture-language — the blocking drive', () 
     for (const s of [k1, k2, k3]) s.close();
   }, 300_000);
 
+  it('9b · whisper and shout --in hold (ruling 36): the speaker and a knower see the words, a player "… whispers/shouts something in the hold tongue." [staged]', async () => {
+    // Its own three, so the step runs alone: two staged knowers and a player who knows only the trade tongue.
+    const k1 = await walkIn('cl-w1');
+    const k2 = await walkIn('cl-w2');
+    const p = await walkIn('cl-wp');
+    opened.push(k1, k2, p);
+    for (const k of [k1, k2]) {
+      const id = (await k.queryOne('me', 'ref'))?.stuffId;
+      expect(id).toBeTruthy();
+      await stage(`#${String(id)}`, 'addLanguage', HOLD);
+    }
+    for (const s of [k1, k2, p]) expect((await s.cmd('introduce')).status).toBe('ok');
+    const [n1, n2, np] = [k1.handle, k2.handle, p.handle];
+    const drain = async (): Promise<void> => {
+      for (const s of [k1, k2, p]) await s.drainProse();
+    };
+
+    // A whisper to the player: the knower beside them overhears the words.
+    await drain();
+    const toP = await read(k1, `whisper --in hold ${np} Dakkir ul brund.`);
+    expect(toP).toContain(`You whisper to ${np} in the hold tongue, "Dakkir ul brund."${B2M}`);
+    const pHeard = await heard(p, 2_000);
+    expect(pHeard).toContain(`${n1} whispers something to you in the hold tongue.`);
+    expect(pHeard).not.toContain('Dakkir');
+    expect(await heard(k2, 500)).toContain(`${n1} whispers to ${np} in the hold tongue, "Dakkir ul brund."`);
+
+    // A whisper to the other knower: the player beside them hears only that it was said.
+    await drain();
+    await read(k1, `whisper --in hold ${n2} Dakkir ul brund.`);
+    expect(await heard(k2, 2_000)).toContain(`${n1} whispers to you in the hold tongue, "Dakkir ul brund."`);
+    const pBeside = await heard(p, 500);
+    expect(pBeside).toContain(`${n1} whispers something to ${n2} in the hold tongue.`);
+    expect(pBeside).not.toContain('Dakkir');
+
+    // A shout.
+    await drain();
+    const shout = await read(k1, 'shout --in hold Dakkir ul brund.');
+    expect(shout).toContain('You shout in the hold tongue, "Dakkir ul brund."');
+    expect(await heard(k2, 2_000)).toContain(`${n1} shouts in the hold tongue, "Dakkir ul brund."`);
+    const pShout = await heard(p, 500);
+    expect(pShout).toContain(`${n1} shouts something in the hold tongue.`);
+    expect(pShout).not.toContain('Dakkir');
+    note('9b: whisper (to the player, to a knower) and shout — words for knowers, "… something in the hold tongue." for the player');
+    for (const s of [k1, k2, p]) s.close();
+  }, 300_000);
+
   it('10 · the tally board: `look tally`, `read tally`; dark, the same line by touch; the room’s look in the dark [player; staged light]', async () => {
     const look = await read(player, 'look tally');
     expect(look).toContain('A board of dark slate hung behind the bar, cut with rows of short notches and strokes.');

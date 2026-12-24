@@ -1,6 +1,6 @@
 # `help languages` — every sentence is the requirements' own
 # (culture-language requirements: the opening, Goals, the command sheet,
-# How a person gets it, Defaults, What others see).
+# How a person gets it, Defaults, What others see; ruling 36).
 title: Languages
 summary: A language here is texture.
 keywords:
@@ -10,6 +10,8 @@ keywords:
 - trade
 - speak
 - say
+- whisper
+- shout
 seeAlso:
 - /culture/concepts/culture
 - /culture/ninefold-hold/concepts/hold-tongue
@@ -33,6 +35,10 @@ body: |
   the trade tongue is refused. `<language>` is a language's handle,
   `trade` (the trade tongue) or `hold` (the hold tongue) at alpha.
   `say --in trade` is the same as plain `say`.
+
+  `whisper` and `shout` take `--in` just like `say`. The aether always
+  arrives in the common tongue — `dm`, `tell` and chat channels never
+  take `--in`.
 
   The room sees "X says something in the hold tongue." or the words, by
   whether each listener knows it.

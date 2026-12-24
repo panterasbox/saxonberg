@@ -13,6 +13,11 @@ help: |
   Add `--to <someone>` to mark the shout as aimed at a person.
   Everyone in range still hears it; the line just notes who it's
   for.
+
+  Add `--in <language>` to shout in a language you know, by its short
+  name: `trade` (the trade tongue, which everyone speaks — the same as
+  plain `shout`) or `hold` (the hold tongue). Those who know it hear
+  your words; everyone else hears that you shouted something in it.
 validators:
   - /lib/command/validators/requiresAnimate
   # Out cold, you say nothing (found by the underwater browser walk).
@@ -26,6 +31,11 @@ options:
     description: "Address an explicit target. The shout still reaches all hearers in range; the target is marked."
     requires: class:Agent
     onExcess: prompt
+  in:
+    short: i
+    type: string
+    field: language
+    description: "Shout in a language you know, by its short name (trade, hold)"
 args:
   - name: message
     type: string

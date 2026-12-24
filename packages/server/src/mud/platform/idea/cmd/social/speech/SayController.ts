@@ -9,9 +9,9 @@
  *
  * ⭐ `--in <language>` (culture-language D4) names a language by its
  * handle (`hold`): this controller binds the word to the `language` row
- * through the one naming rule (`languageNamed`), refusing a word no row
- * answers to with the roster, and `say` decides whether the speaker
- * speaks it.
+ * through the one naming rule (`languageNamed`, which refuses a word no
+ * row answers to with the roster), and `say` decides whether the speaker
+ * speaks it. `whisper` and `shout` take it the same way (ruling 36).
  *
  * Composition-narrowing + outcome reporting; prose lives in the mixin sugar.
  */
@@ -26,8 +26,6 @@ import { MessageApi } from '../../../../../api/message';
 import { MixinApi } from '../../../../../api/mixin';
 import type { MqlOneResult } from '../../../../../api/mql';
 import { Mml } from '../../../../../api/mml';
-import { Refusal } from '../../../../../lib/errors';
-import type { Language } from '../../../../../lib/culture/Language';
 
 interface SayModel extends CommandModel {
   message: string;
@@ -48,19 +46,10 @@ export default class SayController extends CommandController<SayModel> {
       context.note({ kind: 'mixin-missing', mixin: 'VocalMixin' });
       return;
     }
-    let language: Language | undefined;
-    if (model.language !== undefined) {
-      const answer = await CultureApi.languages().languageNamed(model.language);
-      if (answer.kind === 'none') {
-        return this.refuse(context, new Refusal('no-such-language', {
-          word: model.language.trim(),
-          roster: answer.offered.join(', '),
-        }));
-      }
-      const named = await this.named(context, answer, 'language', model.language);
-      if (named === null) return;
-      language = named;
-    }
+    const language = model.language === undefined
+      ? undefined
+      : await this.named(context, await CultureApi.languages().languageNamed(model.language), 'language', model.language);
+    if (language === null) return;
     const target = model.target?.stuff ?? undefined;
     const out = speaker.say(model.message, target, language);
     if (out.ok) return;

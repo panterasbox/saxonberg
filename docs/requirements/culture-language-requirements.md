@@ -499,6 +499,7 @@ leather apron and hold boots). The other four keep a plain work outfit each and 
 | 7 | Tolla greets a regular: everyone sees *"Dakk brund."* as words | instant | staged regard |
 | 8 | `say --in hold …` is refused (*"You don't speak the hold tongue."*); `say --in klingon …` lists the languages; `say --in trade Hello` is plain speech | instant | player |
 | 9 | A staged knower and a player in one room: the knower says `--in hold`; the knower sees the words, the player *"… says something in the hold tongue."*; again with `--to` | instant | staged (a wizard grants the language) |
+| 9b | The same knower `whisper`s and `shout`s `--in hold` (ruling 36): the knower sees *"You whisper to … in the hold tongue, "…""* and *"You shout in the hold tongue, "…""*; a second knower the words; the player *"… whispers something to you in the hold tongue."* and *"… shouts something in the hold tongue."* | instant | staged (a wizard grants the language) |
 | 10 | `look tally` and `read tally`: the tally-script line; with the lights out, `read tally` gives the same line by touch; the room's `look` in the dark still works (light) | instant | player |
 | 11 | `calendar` shows *"Next holiday: First Cut (Ninefold Hold), 1 Ingot, in … days."* | instant | player |
 | 12 | The clock is staged to 1 Ingot, 07:00, Tolla on shift: the room sees the lamp lit, the count read and *"Gromm tarn."*; `calendar` reads *"Today is First Cut (Ninefold Hold)."*; `look lamp` | short | staged (clock) |

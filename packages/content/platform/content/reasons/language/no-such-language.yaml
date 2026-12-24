@@ -1,4 +1,4 @@
-# `say --in <word>` where no language answers to the word: never a silent
+# `say`/`whisper`/`shout --in <word>` where no language answers to the word: never a silent
 # fall to plain speech — the roster of languages, each by its short name.
 facts:
   word: text
