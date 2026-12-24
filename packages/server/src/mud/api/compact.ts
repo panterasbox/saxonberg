@@ -381,6 +381,18 @@ export class CompactApi {
   }
 
   /**
+   * ⭐ Empty every Compact seat a closed account's characters held
+   * (front-page D15): the one seat write `vacateOffice` makes, for each seat
+   * whose holder is one of `playerIds` — read off the roster, so a seat held
+   * by rule (no row) is left alone. Only the account closing calls it.
+   * Returns how many seats went vacant.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic'))
+  public static async vacateSeatsOf(playerIds: readonly string[]): Promise<number> {
+    return logic().vacateSeatsOf(playerIds);
+  }
+
+  /**
    * TEST-ONLY: empty an office — the same write `vacateOffice` makes, for
    * the wire purge (test-world-lifecycle D4), which returns the seats a
    * run's characters were given with `offices:`. The mirror of

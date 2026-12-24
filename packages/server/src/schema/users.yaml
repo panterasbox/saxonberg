@@ -16,8 +16,9 @@ purpose: |
 invariants:
   - >-
     Created only by `Application.findOrCreateUserFromProvider` (a first
-    sign-in whose outside identity no link holds) — nothing else mints a
-    User.
+    sign-in whose outside identity no link holds, from a person who said
+    they are 13 or older) — nothing else mints a User. Deleted only by
+    `PlayerApi.closeAccounts` (an under-13 answer, the test purge).
   - >-
     `playerIds` is the authoritative list of characters this account may
     select; the WebSocket upgrade validates against it.
@@ -29,6 +30,14 @@ invariants:
     stored id while it is still in `playerIds`, else the first character —
     so an account that never chose needs no row change, and a stale id
     strands nobody. Unindexed: it is read off an account already in hand.
+  - >-
+    `over13` is true on every account minted since the front door's age
+    question (front-page D13): each door that mints a `User` sets it before
+    the first save, and a sign-in with no affirmed age and no existing link
+    mints nothing. It is the only thing kept about the question — never a
+    year or a month. An older row without it is asked once before character
+    select; an under-13 answer closes the account (`PlayerApi.closeAccounts`)
+    and keeps nothing. Unindexed: read off an account already in hand.
   - >-
     REFUSE under the sandbox: identity is field-real, and an account
     minted inside a circle would be an account.

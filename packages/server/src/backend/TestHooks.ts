@@ -35,6 +35,13 @@ export interface TestCast {
    * one: the Prime Minister's returns to its holder by rule).
    */
   vacate?: readonly string[];
+  /**
+   * ⭐ The age mark (front-page D13): a test sign-in answers the age
+   * question 13 or older unless this is `false`, which stages an account
+   * made before the question existed — minted, then left unmarked, so the
+   * page asks it once (step 8). Absent: marked.
+   */
+  over13?: boolean;
 }
 
 /**
@@ -205,7 +212,11 @@ export class TestHooks {
           // through the same provider-parameterized creation path.
           // The address rides through as an OAuth callback's would
           // (moderation D7): a network ban refuses a new account from it.
-          const id = await app.findOrCreateUserFromProvider('google', profile, clientIp);
+          // ⭐ A test sign-in answered the age question (D13); a refused
+          // sign-up (a network ban) still throws before anything is minted.
+          const id = await app.findOrCreateUserFromProvider('google', profile, clientIp, true);
+          if (id === null) throw new Error('TestHooks: the sign-in minted no account');
+          if (cast.over13 === false) await TestHooks.#unmarkAccount(id);
           // ⭐ Synthetic linked accounts (stream arrival A-12): the fields a
           // program's feed proof reads, on THIS user — a state nothing else
           // can stage, since a real Twitch / Kick / YouTube grant is a
@@ -238,6 +249,17 @@ export class TestHooks {
       console.error('TestHooks: error in authenticate:', error);
       done(error);
     }
+  }
+
+  /**
+   * TEST-ONLY: stage an account made before the age question (front-page
+   * D13, step 8) — the mark taken off, so the page asks it once.
+   */
+  static async #unmarkAccount(userId: string): Promise<void> {
+    const user = await User.findById<User>(userId);
+    if (!user) return;
+    user.over13 = false;
+    await user.save();
   }
 
   /**
@@ -903,8 +925,8 @@ export class TestHooks {
       async () => {
         const each: Record<string, number> = {};
         for (const handle of handles) {
-          const userId = await app.findOrCreateUserFromProvider('google', TestHooks.syntheticProfile(handle));
-          const playerId = (await User.findById(userId))?.compactCharacterId();
+          const userId = await app.findOrCreateUserFromProvider('google', TestHooks.syntheticProfile(handle), undefined, true);
+          const playerId = userId === null ? null : (await User.findById(userId))?.compactCharacterId();
           if (!playerId) throw new Error(`capitalCount: ${handle} has no Compact character`);
           const subject = `/platform/agent/Avatar/${playerId}`;
           each[handle] = AccessApi.asWorld('roll', () => StandingApi.standingOf(subject, 'capital').scalar);

@@ -2,8 +2,9 @@
  * `TestHarnessApi.purgeTestLitter` — the wire purge (test-world-lifecycle
  * D4). Test litter is a `wire-` handle AND an `@e2e.local` email, never a
  * named survivor; a connected character is left and said; each owner
- * removes its own (offices, group seats, scaffold titles, business seats,
- * balances retired to the reserve), then the per-player rows, the account
+ * is closed by `PlayerApi.closeAccounts` (front-page D15: offices, group
+ * seats, business seats, balances retired to the reserve, titles — a
+ * scaffold title back to its claim), then the per-player rows, the account
  * and every link it held go. Every store and owner is stubbed: this proves the selection
  * and the order; the drive proves it against a world.
  */
@@ -14,6 +15,7 @@ import { TestHarnessApi } from '../../../../api/test-harness';
 import { PersistApi } from '../../../../api/persist';
 import { PlayerApi } from '../../../../api/player';
 import { CompactApi } from '../../../../api/compact';
+import { ConnectionApi } from '../../../../api/connection';
 import { GroupApi } from '../../../../api/group';
 import { ParcelApi } from '../../../../api/parcel';
 import { BankingApi } from '../../../../api/banking';
@@ -46,16 +48,9 @@ beforeEach(() => {
   vi.spyOn(PlayerApi, 'connectedAvatars').mockReturnValue([]);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(undefined);
   vi.spyOn(PlayerApi, 'loadAvatarForUser').mockResolvedValue(null);
-  vi.spyOn(CompactApi, 'officeRoster').mockResolvedValue({
-    path: '/compact',
-    name: 'Compact',
-    seats: [],
-    offices: [
-      { key: 'minister-of-trade', path: '/compact/offices/minister-of-trade', holderPlayerId: 'p1' },
-      { key: 'central-bank-governor', path: '/compact/offices/central-bank-governor', holderPlayerId: null },
-    ],
-  } as never);
-  vi.spyOn(CompactApi, 'vacateOfficeForTest').mockResolvedValue(true);
+  vi.spyOn(CompactApi, 'vacateSeatsOf').mockImplementation(async (pids) => (pids.includes('p1') ? 1 : 0));
+  vi.spyOn(ConnectionApi, 'getAllInteractives').mockReturnValue([]);
+  vi.spyOn(ParcelApi, 'coveringParcelOf').mockResolvedValue(null);
   vi.spyOn(GroupApi, 'groupsOf').mockImplementation(async (keys) =>
     keys.includes('/platform/agent/Avatar/p1')
       ? [{ path: '/test/groups/testbed', name: 'testbed', members: ['/platform/agent/Avatar/p1'] }]
@@ -88,7 +83,7 @@ describe('testharness purge', () => {
     const r = await TestHarnessApi.purgeTestLitter();
     expect(r.characters).toBe(1);
     expect(r.offices).toBe(1);
-    expect(CompactApi.vacateOfficeForTest).toHaveBeenCalledWith('/compact/offices/minister-of-trade');
+    expect(CompactApi.vacateSeatsOf).toHaveBeenCalledWith(['p1']);
     expect(r.seats).toBe(1);
     expect(r.titles).toBe(1);
     expect(ParcelApi.transfer).toHaveBeenCalledWith('/world/testbed/annex', { kind: 'group', path: expect.stringMatching(/\/groups\/testbed-annex$/) });

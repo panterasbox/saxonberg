@@ -41,6 +41,8 @@ import { AccountLink } from '../mud/lib/identity/AccountLink';
 import type { LinkProvider } from '../mud/lib/identity/LinkProvider';
 import type { ConnectOptions } from './Application';
 import { ImageClient } from './ImageClient';
+import { User } from '../mud/lib/identity/User';
+import { PlayerApi } from '../mud/api/player';
 
 /**
  * A stop on its way: whether it was planned (a countdown ran
@@ -57,10 +59,20 @@ export interface PlannedStop {
 /** How long the stop waits for the follower's look in flight to finish its merge. */
 const FOLLOWER_STOP_BOUND_MS = 60_000;
 
+/** The reserve's memo for what a closed account held: the fact, never why (front-page D15). */
+const ACCOUNT_CLOSED_MEMO = 'account closed';
+
 /**
  * Backend - Singleton for I/O operations.
  */
 export class Backend implements IBackend {
+  /**
+   * The failure a sign-in ends in when it would mint an account and the age
+   * question was not answered (front-page D13) — the callback sends the
+   * page `?auth=age` for it, and `?auth=failure` for anything else.
+   */
+  public static readonly AGE_UNASKED = 'age';
+
   private static instance: Backend;
 
   /**
@@ -450,9 +462,11 @@ export class Backend implements IBackend {
     profile: ProviderProfile,
     done: (
       error: unknown,
-      user?: { id: string; authProvider: AuthProvider } | false
+      user?: { id: string; authProvider: AuthProvider } | false,
+      info?: { message: string }
     ) => void,
-    clientIp?: string
+    clientIp?: string,
+    over13 = false
   ): Promise<void> {
     try {
       if (!this.application) {
@@ -462,8 +476,14 @@ export class Backend implements IBackend {
       const userId = await ExecutionContextApi.runRoot(
         Backend,
         'findOrCreateUserFromProvider',
-        () => app.findOrCreateUserFromProvider(provider, profile, clientIp), { acting: { system: 'auth' } }
+        () => app.findOrCreateUserFromProvider(provider, profile, clientIp, over13), { acting: { system: 'auth' } }
       );
+      // ⭐ No account and no answer to the age question (front-page D13):
+      // nothing was minted, and the page asks before signing in again.
+      if (userId === null) {
+        done(null, false, { message: Backend.AGE_UNASKED });
+        return;
+      }
       // Session principal carries authProvider for downstream
       // name-refraction (reserved this build).
       done(null, { id: userId, authProvider: provider });
@@ -547,6 +567,47 @@ export class Backend implements IBackend {
       Backend,
       'accountLinksOf',
       async () => (await AccountLink.forUser(userId)).map((l) => ({ provider: l.provider, handle: shown(l) })),
+      { acting: { system: 'auth' } },
+    );
+  }
+
+  /**
+   * ⭐ Has this account answered the age question (front-page D14)? The
+   * mark alone — `/auth/status`'s `ageAsked`, for the session's own
+   * account. False for an account that is gone.
+   */
+  public async ageAskedOf(userId: string): Promise<boolean> {
+    return ExecutionContextApi.runRoot(
+      Backend,
+      'ageAskedOf',
+      async () => (await User.findById<User>(userId))?.isOver13() === true,
+      { acting: { system: 'auth' } },
+    );
+  }
+
+  /**
+   * ⭐ The session's own account answers the age question (front-page D14):
+   * 13 or older marks it; under 13 closes it (`PlayerApi.closeAccounts`) and
+   * keeps nothing — no record of the answer, and nothing in the log beyond
+   * the fact of closing. `'gone'` when the account no longer exists.
+   */
+  public async answerAge(userId: string, under: boolean): Promise<'marked' | 'closed' | 'gone'> {
+    return ExecutionContextApi.runRoot(
+      Backend,
+      'answerAge',
+      async () => {
+        const user = await User.findById<User>(userId);
+        if (!user) return 'gone';
+        if (under) {
+          await PlayerApi.closeAccounts([userId], ACCOUNT_CLOSED_MEMO);
+          return 'closed';
+        }
+        if (!user.isOver13()) {
+          user.markOver13();
+          await user.save();
+        }
+        return 'marked';
+      },
       { acting: { system: 'auth' } },
     );
   }

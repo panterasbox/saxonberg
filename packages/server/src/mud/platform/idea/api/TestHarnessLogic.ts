@@ -37,9 +37,6 @@ import { PlayerApi } from '../../../api/player';
 import { RenownApi } from '../../../api/renown';
 import { Quantity } from '../../../lib/quantity';
 import { BankingApi } from '../../../api/banking';
-import { CompactApi } from '../../../api/compact';
-import { EmploymentApi } from '../../../api/employment';
-import { GroupApi } from '../../../api/group';
 import { ParcelApi } from '../../../api/parcel';
 import { ParcelRecord, type ParcelOwner } from '../../../lib/parcel/ParcelRecord';
 import { ParcelEvent } from '../../../lib/parcel/ParcelEvent';
@@ -125,14 +122,6 @@ const SCAFFOLD_ROOT = '/world/testbed';
 const SCAFFOLD_CLAIMS: ReadonlyArray<{ extent: string; group: string }> = [
   { extent: '/world/testbed/annex', group: '/world/terminus/groups/testbed-annex' },
   { extent: '/world/testbed', group: '/world/terminus/groups/testbed' },
-];
-/** Per-player rows, by the key each is filed under. */
-const PER_PLAYER_ROWS: ReadonlyArray<{ collection: string; key: string }> = [
-  { collection: Collections.HolderSnapshots, key: 'owner' },
-  { collection: Collections.PlayerFrames, key: 'owner' },
-  { collection: Collections.Transcripts, key: 'owner' },
-  { collection: Collections.Beliefs, key: 'viewerId' },
-  { collection: Collections.DispositionEvents, key: 'owner' },
 ];
 
 const TestHarnessApiCallers = SecurityPolicies.FromModule(
@@ -1653,11 +1642,11 @@ export class TestHarnessLogic extends ApiLogic {
    * See {@link TestHarnessApi.purgeTestLitter}: remove what wire runs left
    * in this world (test-world-lifecycle D4). Test litter is a Google link whose
    * name starts `wire-` AND whose email ends `@e2e.local` — never a named
-   * survivor. Each owner removes its own: the seats, offices and business
-   * appointments are vacated, every balance is retired to the reserve (D10),
-   * a scaffold title goes back to its claim, the body and what it carries are
-   * destructed, then the per-player rows, the account and its links go. The append-only
-   * ledgers are never touched. Then the scaffold: strays in its places
+   * survivor. Each is closed by `PlayerApi.closeAccounts` (front-page D15 —
+   * the sequence that lived here): seats, offices and business appointments
+   * vacated, every balance retired to the reserve (D10), titles up the tree,
+   * the body and what it carries destructed, then the per-player rows, the
+   * account and its links. The append-only ledgers are never touched. Then the scaffold: strays in its places
    * (anything not an authored prop, cast member or connected body) are
    * destructed, and the balances its rows hold are retired.
    */
@@ -1671,81 +1660,44 @@ export class TestHarnessLogic extends ApiLogic {
       (p) => !NEVER_PURGE.has(p.displayName) && WIRE_HANDLE.test(p.displayName) && TEST_EMAIL.test(p.handle),
     );
     const connected = new Set(PlayerApi.connectedAvatars().map((a) => a.getIdentityPath()));
-    const roster = (await CompactApi.officeRoster()).offices;
 
-    // ⭐ In PHASES, never per character: one wire run leaves ~300 of them,
-    // and a per-character quiet wait, group query and title walk took the
-    // end-of-run purge past the harness's 300 s request (the indifference
-    // drive's first pass). Select · seats · titles · bodies · one quiet
-    // wait · keyed deletes.
-    const doomed: Array<{ profile: AccountLink; users: User[]; ids: Array<{ user: User; pid: string; key: string }> }> = [];
+    // ⭐ The selection is the purge's; the closing is the account's own
+    // sequence (`PlayerApi.closeAccounts`, front-page D15). A test account
+    // still connected is skipped here, never closed under a live drive.
+    const doomed: string[] = [];
+    const doomedKeys = new Set<string>();
     for (const profile of profiles) {
       const owner = profile.userId ? await User.findById<User>(profile.userId) : null;
-      const users = owner ? [owner] : [];
-      const ids = users.flatMap((u) => u.playerIds.map((pid) => ({ user: u, pid, key: `/platform/agent/Avatar/${pid}` })));
-      if (ids.some((i) => connected.has(i.key))) {
+      const keys = (owner?.playerIds ?? []).map((pid) => `/platform/agent/Avatar/${pid}`);
+      if (keys.some((k) => connected.has(k))) {
         report.skipped.push(`${profile.displayName} (connected)`);
         continue;
       }
-      doomed.push({ profile, users, ids });
+      if (profile.userId) doomed.push(profile.userId);
+      for (const k of keys) doomedKeys.add(k);
     }
-    const all = doomed.flatMap((d) => d.ids);
-    const keys = new Set(all.map((i) => i.key));
-    const pids = new Set(all.map((i) => i.pid));
-
-    // Offices: the seats a run's characters held go vacant (a seat held by
-    // rule has no row, so the write leaves it alone).
-    for (const row of roster) {
-      if (row.holderPlayerId && pids.has(row.holderPlayerId) && (await CompactApi.vacateOfficeForTest(row.path))) {
-        report.offices++;
-      }
-    }
-    // Group member rows (committee seats), one query for every identity.
-    if (keys.size > 0) {
-      for (const group of await GroupApi.groupsOf([...keys])) {
-        for (const key of group.members) {
-          if (keys.has(key) && (await GroupApi.dropMember(group.path, key))) report.seats++;
-        }
-      }
-    }
-    // Titles under the scaffold, back to the pack's claim — one walk.
-    const held = keys.size > 0 ? await ParcelApi.extentsHeldBy(async (o) => o.kind === 'player' && keys.has(o.templatePath)) : [];
+    // Scaffold titles go back to the pack's claim (the scaffold's own rule,
+    // kept here); any other title passes up the tree in the closing.
+    const held = doomedKeys.size > 0
+      ? await ParcelApi.extentsHeldBy(async (o) => o.kind === 'player' && doomedKeys.has(o.templatePath))
+      : [];
     for (const extent of held) {
       const claim = SCAFFOLD_CLAIMS.find((c) => extent === c.extent || extent.startsWith(`${c.extent}/`));
-      if (!claim) {
-        report.skipped.push(`a test character holds ${extent}, outside the scaffold`);
-        continue;
-      }
+      if (!claim) continue;
       await ParcelApi.transfer(extent, { kind: 'group', path: claim.group });
       report.titles++;
     }
-    // The bodies: loaded so each owner can act on them, then destructed.
-    for (const { user, pid, key } of all) {
-      const body = PlayerApi.findAvatarByPlayerId(pid) ?? (await PlayerApi.loadAvatarForUser(user, pid));
-      if (body) {
-        report.appointments += (await EmploymentApi.vacate(body)).length;
-        if (MixinApi.isContainer(body)) {
-          for (const thing of [...body.getContents()]) {
-            if (thing.isDestroyed()) continue;
-            await StuffApi.destruct(thing);
-            report.things++;
-          }
-        }
-        await StuffApi.destruct(body);
-      }
-      await this.retireAccountsOf(key, report);
-    }
-    // A body's onDestruct saves once more; let them land before the rows go.
-    if (all.length > 0) await PersistApi.whenQuiet();
-    if (keys.size > 0) {
-      for (const r of PER_PLAYER_ROWS) report.documents += await PersistApi.deleteMany(r.collection, { [r.key]: { $in: [...keys] } });
-    }
-    for (const { profile, users } of doomed) {
-      for (const u of users) if (u._id) await PersistApi.delete(Collections.Users, String(u._id));
-      // Every outside account the test account linked goes with it.
-      await PersistApi.deleteMany(Collections.AccountLinks, { userId: profile.userId });
-      report.characters++;
-    }
+    const closed = await PlayerApi.closeAccounts(doomed, 'wire purge');
+    report.characters += closed.accounts;
+    report.things += closed.things;
+    report.seats += closed.seats;
+    report.offices += closed.offices;
+    report.appointments += closed.appointments;
+    report.accounts += closed.balances;
+    report.sunkMinor += closed.sunkMinor;
+    report.titles += closed.titles;
+    report.documents += closed.documents;
+    report.skipped.push(...closed.skipped);
     await this.resetKeptCompactCharacters(connected);
 
     await this.sweepScaffold(report, connected);

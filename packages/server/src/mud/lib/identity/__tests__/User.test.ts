@@ -24,10 +24,11 @@ describe('User', () => {
       expect(MixinApi.getAllPersistentFields(User)).toContain('playerIds');
     });
 
-    it('should be exactly playerIds + the Compact character — no provider keys (account links D31)', () => {
+    it('should be exactly playerIds + the Compact character + the age mark — no provider keys (account links D31, front-page D13)', () => {
       expect(MixinApi.getAllPersistentFields(User)).toEqual([
         'playerIds',
         'compactPlayerId',
+        'over13',
       ]);
     });
   });

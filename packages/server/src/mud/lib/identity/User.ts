@@ -42,6 +42,7 @@ export class User extends Document implements IUser {
   static fieldMeta: FieldMeta = {
     playerIds: { persistent: true },
     compactPlayerId: { persistent: true },
+    over13: { persistent: true },
   };
 
   /**
@@ -92,6 +93,26 @@ export class User extends Document implements IUser {
    * answer (front-page-sources D1).
    */
   compactPlayerId?: string;
+
+  /**
+   * ⭐ The age mark (front-page D13): the person said they are 13 or
+   * older. The ONLY thing kept about the age question — never the year or
+   * the month, never an under-13 answer (that closes the account and
+   * keeps nothing). Set before the account's first save on every door that
+   * mints one; an account made before the question existed has none, and
+   * is asked once before character select (D14).
+   */
+  over13: boolean = false;
+
+  /** Has this account said it is 13 or older (front-page D13)? */
+  public isOver13(): boolean {
+    return this.over13 === true;
+  }
+
+  /** Mark the account 13 or older (front-page D13). Does not save. */
+  public markOver13(): void {
+    this.over13 = true;
+  }
 
   /**
    * ⭐ The subject keys the account's standing roll-up reads: the account,

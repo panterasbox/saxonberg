@@ -37,6 +37,14 @@ import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Container } from '../../../lib/spatial/Container';
 import type { Containable } from '../../../lib/spatial/Containable';
 import { AccessApi } from '../../../api/access';
+import { CompactApi } from '../../../api/compact';
+import { GroupApi } from '../../../api/group';
+import { PersistApi } from '../../../api/persist';
+import { ConnectionApi } from '../../../api/connection';
+import { Collections } from '../../../lib/persistence/Collections';
+import { Refusal } from '../../../lib/errors';
+import { Application } from '../../../../backend/Application';
+import { PlayerApi } from '../../../api/player';
 
 /** The state's own organization — where an estate passes with nobody to pass it to. */
 const TREASURY_PATH = '/compact/executive/organization/treasury';
@@ -76,6 +84,44 @@ export interface EstateTouch {
   /** The balance that passed on an escheat run by this touch (minor units). */
   escheatedMinor: number;
 }
+
+/**
+ * What closing accounts did (front-page D15) — counts and skips only, the
+ * caller's record; never who, and never why.
+ */
+export interface AccountsClosed {
+  /** Accounts closed (each with its links). */
+  accounts: number;
+  /** Characters whose bodies, rows and balances went. */
+  characters: number;
+  /** Things the bodies carried, destructed with them. */
+  things: number;
+  /** Group seats (committee rolls) dropped. */
+  seats: number;
+  /** Compact seats left vacant. */
+  offices: number;
+  /** Business appointments vacated. */
+  appointments: number;
+  /** Bank accounts whose balance was retired to the reserve. */
+  balances: number;
+  /** What was retired (minor units). */
+  sunkMinor: number;
+  /** Titles passed up the tree. */
+  titles: number;
+  /** Per-player rows deleted. */
+  documents: number;
+  /** What could not be done, in words for the operator's log. */
+  skipped: string[];
+}
+
+/** Per-player rows, by the key each is filed under — what closing an account deletes. */
+const PER_PLAYER_ROWS: ReadonlyArray<{ collection: string; key: string }> = [
+  { collection: Collections.HolderSnapshots, key: 'owner' },
+  { collection: Collections.PlayerFrames, key: 'owner' },
+  { collection: Collections.Transcripts, key: 'owner' },
+  { collection: Collections.Beliefs, key: 'viewerId' },
+  { collection: Collections.DispositionEvents, key: 'owner' },
+];
 
 const DAY_MS = 86_400_000;
 
@@ -461,20 +507,7 @@ export class PlayerLogic extends ApiLogic {
       const heir = named && (await this.estateStateOf(named)) === 'active' ? named : '';
       const heirPrimary = heir ? await BankingApi.primaryAccountIdOf(heir) : null;
       // (3) Titles: up to the parent parcel's owner, or across to the heir.
-      const held = await ParcelApi.extentsHeldBy(
-        async (owner) => owner.kind === 'player' && owner.templatePath === identityPath,
-      );
-      for (const extent of held) {
-        let to: ParcelOwner = heir ? { kind: 'player', templatePath: heir } : { kind: 'organization', templatePath: TREASURY_PATH };
-        if (!heir) {
-          const record = await ParcelApi.coveringParcelOf(extent);
-          const parent = record?.getParentParcel() ?? null;
-          const above = parent ? await ParcelApi.coveringParcelOf(parent) : null;
-          const owner = above?.getOwner() ?? null;
-          if (owner && !(owner.kind === 'player' && owner.templatePath === identityPath)) to = owner;
-        }
-        await ParcelApi.transfer(extent, to).catch(() => null);
-      }
+      await this.passTitles(new Set([identityPath]), heir);
       // (4) Use-grants: the dorm, a let unit — back to the institution.
       for (const unit of await ParcelApi.heldUnitsOf(identityPath)) {
         const extent = unit.getExtent();
@@ -582,6 +615,127 @@ export class PlayerLogic extends ApiLogic {
     } catch (err) {
       console.warn(`PlayerLogic.escheat: could not stand ${identityPath} up — ${String(err)}`);
       return null;
+    }
+  }
+
+  /**
+   * ⭐ The titles `holders` hold pass on (economic bootstrap D17, front-page
+   * D15): across to `heir` when there is one, else up the tree to the
+   * parent parcel's owner — or the treasury when the parent is theirs too
+   * or there is none. Returns how many passed.
+   */
+  private async passTitles(holders: ReadonlySet<string>, heir = ''): Promise<number> {
+    if (holders.size === 0) return 0;
+    const held = await ParcelApi.extentsHeldBy(async (o) => o.kind === 'player' && holders.has(o.templatePath));
+    let passed = 0;
+    for (const extent of held) {
+      let to: ParcelOwner = heir ? { kind: 'player', templatePath: heir } : { kind: 'organization', templatePath: TREASURY_PATH };
+      if (!heir) {
+        const record = await ParcelApi.coveringParcelOf(extent);
+        const parent = record?.getParentParcel() ?? null;
+        const above = parent ? await ParcelApi.coveringParcelOf(parent) : null;
+        const owner = above?.getOwner() ?? null;
+        if (owner && !(owner.kind === 'player' && holders.has(owner.templatePath))) to = owner;
+      }
+      if ((await ParcelApi.transfer(extent, to).catch(() => null)) !== null) passed++;
+    }
+    return passed;
+  }
+
+  /**
+   * See {@link PlayerApi.closeAccounts} — the test purge's own sequence,
+   * moved here whole (front-page D15), in PHASES and never per character
+   * (one wire run leaves ~300 of them): sessions closed · Compact seats ·
+   * group seats · titles · bodies and what they carry (and their business
+   * seats and balances) · one quiet wait · keyed deletes of the per-player
+   * rows, the account and its links. The append-only ledgers are never
+   * touched: a balance is retired to the reserve by a new line, so the
+   * money stays balanced. `memo` is that line's memo — the fact of
+   * closing, never why.
+   */
+  @CallSecurity(PlayerApiCallers)
+  public async closeAccounts(userIds: readonly string[], memo: string): Promise<AccountsClosed> {
+    const report: AccountsClosed = {
+      accounts: 0, characters: 0, things: 0, seats: 0, offices: 0, appointments: 0,
+      balances: 0, sunkMinor: 0, titles: 0, documents: 0, skipped: [],
+    };
+    const ids = [...new Set(userIds.filter((id) => id.length > 0 && !id.startsWith(User.ANONYMOUS_PREFIX)))];
+    if (ids.length === 0) return report;
+    const users: User[] = [];
+    for (const id of ids) {
+      const user = await User.findById<User>(id);
+      if (user) users.push(user);
+    }
+    const all = users.flatMap((u) => u.playerIds.map((pid) => ({ user: u, pid, key: `${AVATAR_IDENTITY_PREFIX}${pid}` })));
+    const keys = new Set(all.map((i) => i.key));
+
+    // ⭐ A connected body is disconnected first, never skipped (D15): its
+    // sessions close (no notice — the asker was answered), then it goes
+    // with the rest.
+    const closing = new Set(ids);
+    for (const interactive of ConnectionApi.getAllInteractives()) {
+      if (closing.has(String(interactive.getUser()._id ?? ''))) Application.get().closeInteractive(interactive);
+    }
+
+    // Offices: the seats its characters held go vacant (a seat held by rule
+    // has no row, so the write leaves it alone).
+    report.offices += await CompactApi.vacateSeatsOf(all.map((i) => i.pid));
+    // Group member rows (committee seats), one query for every identity.
+    if (keys.size > 0) {
+      for (const group of await GroupApi.groupsOf([...keys])) {
+        for (const key of group.members) {
+          if (keys.has(key) && (await GroupApi.dropMember(group.path, key))) report.seats++;
+        }
+      }
+    }
+    // Titles, up the tree — one walk for every identity.
+    report.titles += await this.passTitles(keys);
+    // The bodies: loaded so each owner can act on them, then destructed.
+    for (const { user, pid, key } of all) {
+      // Through the Api, as any caller stands a body up (the registry is this singleton's).
+      const body = PlayerApi.findAvatarByPlayerId(pid) ?? (await PlayerApi.loadAvatarForUser(user, pid));
+      if (body && !body.isDestroyed()) {
+        report.appointments += (await EmploymentApi.vacate(body)).length;
+        if (MixinApi.isContainer(body)) {
+          for (const thing of [...body.getContents()]) {
+            if (thing.isDestroyed()) continue;
+            await StuffApi.destruct(thing);
+            report.things++;
+          }
+        }
+        await StuffApi.destruct(body);
+      }
+      await this.retireBalancesOf(key, memo, report);
+      report.characters++;
+    }
+    // A body's onDestruct saves once more; let them land before the rows go.
+    if (all.length > 0) await PersistApi.whenQuiet();
+    if (keys.size > 0) {
+      for (const r of PER_PLAYER_ROWS) report.documents += await PersistApi.deleteMany(r.collection, { [r.key]: { $in: [...keys] } });
+    }
+    for (const id of ids) {
+      if (users.some((u) => String(u._id) === id)) await PersistApi.delete(Collections.Users, id);
+      // Every outside account it linked goes with it.
+      await PersistApi.deleteMany(Collections.AccountLinks, { userId: id });
+      report.accounts++;
+    }
+    console.info(`PlayerLogic: closed ${report.accounts} account(s)`);
+    return report;
+  }
+
+  /** Retire every balance an owner holds to the reserve (D10) — a new ledger line, never an edit. */
+  private async retireBalancesOf(ownerKey: string, memo: string, report: AccountsClosed): Promise<void> {
+    for (const accountId of await BankingApi.accountIdsOf(ownerKey)) {
+      const minor = BankingApi.balanceOf(accountId).minor;
+      if (minor <= 0) continue;
+      try {
+        await BankingApi.retire(accountId, Money.of(minor, BankingApi.balanceOf(accountId).currency), memo);
+        report.balances++;
+        report.sunkMinor += minor;
+      } catch (err) {
+        if (!(err instanceof Refusal)) throw err;
+        report.skipped.push(`${accountId}: ${err.reason}`);
+      }
     }
   }
 

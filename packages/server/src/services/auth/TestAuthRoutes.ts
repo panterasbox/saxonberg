@@ -71,7 +71,7 @@ const BENCH_MAX_AHEAD_MS = 3 * 60 * 60 * 1000;
 /** What a bench sign-in may not ask for: a grant, a spawn, a stream, a linked account, an age. */
 const BENCH_REFUSED = [
   'wizard', 'offices', 'committees', 'parcels', 'vacate',
-  'streamer', 'linked', 'accountAgeS', 'startLocation',
+  'streamer', 'linked', 'accountAgeS', 'startLocation', 'over13',
 ] as const;
 
 export class TestAuthRoutes {
@@ -206,6 +206,7 @@ export class TestAuthRoutes {
           character?: unknown;
           accountAgeS?: unknown;
           vacate?: unknown;
+          over13?: unknown;
         }
       | undefined;
     const handle = String(body?.handle ?? 'default');
@@ -300,6 +301,9 @@ export class TestAuthRoutes {
       ...(index(body?.character) ? { character: body.character } : {}),
       ...(ageOk(body?.accountAgeS) ? { accountAgeS: body.accountAgeS } : {}),
       ...(Array.isArray(vacate) ? { vacate: vacate as string[] } : {}),
+      // ⭐ `over13: false` stages an account made before the age question
+      // (front-page D13); anything else answers 13 or older.
+      ...(body?.over13 === false ? { over13: false } : {}),
     };
 
     void TestHooks.authenticate(

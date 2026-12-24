@@ -930,6 +930,20 @@ export class CompactLogic extends ApiLogic {
     return vacateOfficeImpl(officeRef);
   }
 
+  /** See {@link CompactApi.vacateSeatsOf}. */
+  @CallSecurity(CompactApiCallers)
+  public async vacateSeatsOf(playerIds: readonly string[]): Promise<number> {
+    const reg = lookupOfficeRegistry();
+    if (!reg || playerIds.length === 0) return 0;
+    const pids = new Set(playerIds);
+    let vacated = 0;
+    const roll = await rollNamed(undefined);
+    for (const row of (await reg.bodyRoster(roll.path, roll.name)).offices) {
+      if (row.holderPlayerId && pids.has(row.holderPlayerId) && (await reg.vacate(row.path)) !== null) vacated++;
+    }
+    return vacated;
+  }
+
   /** See {@link CompactApi.vacateOfficeForTest}: the write alone. */
   @CallSecurity(CompactApiCallers)
   public async vacateOfficeForTest(officeRef: string): Promise<boolean> {

@@ -115,6 +115,8 @@ const OverrideCallers = SecurityPolicies.FromModule("/platform/idea/cmd/banking/
 const RetireCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule("/platform/idea/cmd/banking/reserve/ReserveRetireController"),
   SecurityPolicies.FromModule("/platform/idea/api/TestHarnessLogic#TestHarnessLogic"),
+  // Closing an account retires what its characters held (front-page D15).
+  SecurityPolicies.FromModule("/platform/idea/api/PlayerLogic#PlayerLogic"),
 );
 const PayTermsCallers = SecurityPolicies.AnyOf(
   // A shop's counter or a consignment shelf paying its supplier (a `Stock`

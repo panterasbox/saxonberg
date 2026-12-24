@@ -34,6 +34,15 @@
 
 import passport from 'passport';
 import type { Request } from 'express';
+
+// The sign-in's start, kept on the session across the provider's round
+// trip (front-page D13, D16). Co-located with its reader; AuthRoutes writes it.
+declare module 'express-session' {
+  interface SessionData {
+    /** `?over13=1` and `?popup=1` from the start route. */
+    signIn?: { over13: boolean; popup: boolean };
+  }
+}
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import { Strategy as OAuth2Strategy } from 'passport-oauth2';
 import type { Backend } from '../../backend/Backend';
@@ -147,6 +156,16 @@ export class PassportConfig {
     const xff = req.headers['x-forwarded-for'];
     const forwarded = typeof xff === 'string' ? xff.split(',')[0]?.trim() : undefined;
     return forwarded || req.socket?.remoteAddress || undefined;
+  }
+
+  /**
+   * ⭐ Did this sign-in start with the age question answered (front-page
+   * D13)? The start route keeps `?over13=1` on the session
+   * (`AuthRoutes.beginSignIn`) across the provider's round trip; the verify
+   * hands it to the account's creation, which mints nothing without it.
+   */
+  public static over13Of(req: Request): boolean {
+    return req.session?.signIn?.over13 === true;
   }
 
   /**
@@ -311,9 +330,9 @@ export class PassportConfig {
           _accessToken: string,
           _refreshToken: string,
           profile: PassportGoogleProfile,
-          done: (error: unknown, user?: { id: string } | false) => void
+          done: (error: unknown, user?: { id: string } | false, info?: { message: string }) => void
         ) => {
-          await this.backend.handleProviderAuth('google', profile, done, PassportConfig.clientIpOf(req));
+          await this.backend.handleProviderAuth('google', profile, done, PassportConfig.clientIpOf(req), PassportConfig.over13Of(req));
         }
       )
     );
@@ -408,7 +427,8 @@ export class PassportConfig {
           _profile: unknown,
           done: (
             error: unknown,
-            user?: { id: string; authProvider: AuthProvider } | false
+            user?: { id: string; authProvider: AuthProvider } | false,
+            info?: { message: string }
           ) => void
         ) => {
           try {
@@ -422,7 +442,8 @@ export class PassportConfig {
               'twitch',
               withTokens,
               done,
-              PassportConfig.clientIpOf(req)
+              PassportConfig.clientIpOf(req),
+              PassportConfig.over13Of(req)
             );
           } catch (error) {
             done(error);
@@ -567,7 +588,8 @@ export class PassportConfig {
           _profile: unknown,
           done: (
             error: unknown,
-            user?: { id: string; authProvider: AuthProvider } | false
+            user?: { id: string; authProvider: AuthProvider } | false,
+            info?: { message: string }
           ) => void
         ) => {
           try {
@@ -576,7 +598,7 @@ export class PassportConfig {
               refreshToken,
               params
             );
-            await this.backend.handleProviderAuth('kick', withTokens, done, PassportConfig.clientIpOf(req));
+            await this.backend.handleProviderAuth('kick', withTokens, done, PassportConfig.clientIpOf(req), PassportConfig.over13Of(req));
           } catch (error) {
             done(error);
           }

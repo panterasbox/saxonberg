@@ -7,7 +7,8 @@
  * - /auth/{provider}/link, /link/callback - authenticated linking (the
  *   three sign-in sites, and every generic `provider` row — GitLab)
  * - /auth/{provider}/unlink - authenticated unlinking (POST)
- * - /auth/status - check auth status
+ * - /auth/status - check auth status (and `ageAsked`, front-page D14)
+ * - /auth/age - answer the age question for an older account (POST)
  * - /auth/logout - logout user
  */
 
@@ -34,6 +35,7 @@ import {
   KICK_IDENTITY_SCOPE,
 } from './PassportConfig';
 import { AccountLink } from '../../mud/lib/identity/AccountLink';
+import { User } from '../../mud/lib/identity/User';
 import {
   TWITCH_SCOPE_READ_CHAT,
   TWITCH_SCOPE_WRITE_CHAT,
@@ -86,8 +88,57 @@ export class AuthRoutes {
    * about it rides the redirect, so there is no return-to to open.
    * `TestAuthRoutes`' `test-return` calls this same method.
    */
-  public static finishSignIn(res: Response, provider: 'google' | 'twitch' | 'kick'): void {
-    res.redirect(`${process.env.CLIENT_URL ?? ''}/?auth=success&via=${provider}`);
+  public static finishSignIn(res: Response, provider: 'google' | 'twitch' | 'kick', popup = false): void {
+    res.redirect(`${process.env.CLIENT_URL ?? ''}/?auth=success&via=${provider}${popup ? '&popup=1' : ''}`);
+  }
+
+  /**
+   * ⭐ The start of a sign-in (front-page D13, D16): keep `?over13=1` (the
+   * page asked the age question and the answer was 13 or older) and
+   * `?popup=1` (the provider opened in a popup) on the session, so the
+   * callback can mint a marked account and answer the popup. Only the
+   * mark is kept — never a year or a month, never an under-13 answer
+   * (that answer never leaves the browser).
+   */
+  private static beginSignIn(req: Request, _res: Response, next: () => void): void {
+    req.session.signIn = { over13: req.query.over13 === '1', popup: req.query.popup === '1' };
+    next();
+  }
+
+  /**
+   * ⭐ The callback of a sign-in, one for the three sites: the strategy's
+   * verify mints (or finds) the account; a sign-in that would mint one with
+   * no answer to the age question comes back `?auth=age` (nothing was
+   * kept), any other failure `?auth=failure`, a success the shared
+   * {@link finishSignIn}. A popup's flag rides every answer.
+   */
+  private static callback(provider: 'google' | 'twitch' | 'kick') {
+    return (req: Request, res: Response, next: (err?: unknown) => void): void => {
+      // Read before the log-in: passport regenerates the session on it.
+      const popup = req.session.signIn?.popup === true;
+      const tail = popup ? '&popup=1' : '';
+      passport.authenticate(provider, (err: unknown, user: Express.User | false, info?: { message?: string }) => {
+        // The verify has read the mark; the start is spent either way.
+        delete req.session.signIn;
+        if (err) {
+          next(err);
+          return;
+        }
+        if (!user) {
+          const why = info?.message === Backend.AGE_UNASKED ? 'age' : 'failure';
+          res.redirect(`${process.env.CLIENT_URL ?? ''}/?auth=${why}${tail}`);
+          return;
+        }
+        req.logIn(user, (loginErr) => {
+          if (loginErr) {
+            next(loginErr);
+            return;
+          }
+          console.info(`AuthRoutes: ${provider} sign-in callback success`);
+          AuthRoutes.finishSignIn(res, provider, popup);
+        });
+      })(req, res, next);
+    };
   }
 
   /**
@@ -100,6 +151,7 @@ export class AuthRoutes {
     app.get(
       '/auth/google',
       AuthRoutes.requireConfigured('google', 'auth'),
+      AuthRoutes.beginSignIn,
       passport.authenticate('google', {
         scope: ['profile', 'email'],
       })
@@ -109,19 +161,14 @@ export class AuthRoutes {
     app.get(
       '/auth/google/callback',
       AuthRoutes.requireConfigured('google', 'auth'),
-      passport.authenticate('google', {
-        failureRedirect: `${process.env.CLIENT_URL}/?auth=failure`,
-      }),
-      (req: Request, res: Response) => {
-        console.info('AuthRoutes: Google OAuth callback success');
-        AuthRoutes.finishSignIn(res, 'google');
-      }
+      AuthRoutes.callback('google')
     );
 
     // Initiate Twitch OAuth flow (minimal identity scope; no chat scopes)
     app.get(
       '/auth/twitch',
       AuthRoutes.requireConfigured('twitch', 'auth'),
+      AuthRoutes.beginSignIn,
       passport.authenticate('twitch', {
         scope: TWITCH_IDENTITY_SCOPE,
       })
@@ -131,13 +178,7 @@ export class AuthRoutes {
     app.get(
       '/auth/twitch/callback',
       AuthRoutes.requireConfigured('twitch', 'auth'),
-      passport.authenticate('twitch', {
-        failureRedirect: `${process.env.CLIENT_URL}/?auth=failure`,
-      }),
-      (req: Request, res: Response) => {
-        console.info('AuthRoutes: Twitch OAuth callback success');
-        AuthRoutes.finishSignIn(res, 'twitch');
-      }
+      AuthRoutes.callback('twitch')
     );
 
     // Initiate Kick OAuth flow (minimal identity scope; PKCE via the
@@ -147,6 +188,7 @@ export class AuthRoutes {
     app.get(
       '/auth/kick',
       AuthRoutes.requireConfigured('kick', 'auth'),
+      AuthRoutes.beginSignIn,
       passport.authenticate('kick', {
         scope: KICK_IDENTITY_SCOPE,
       })
@@ -156,13 +198,7 @@ export class AuthRoutes {
     app.get(
       '/auth/kick/callback',
       AuthRoutes.requireConfigured('kick', 'auth'),
-      passport.authenticate('kick', {
-        failureRedirect: `${process.env.CLIENT_URL}/?auth=failure`,
-      }),
-      (req: Request, res: Response) => {
-        console.info('AuthRoutes: Kick OAuth callback success');
-        AuthRoutes.finishSignIn(res, 'kick');
-      }
+      AuthRoutes.callback('kick')
     );
 
     // ---- Linking (authenticated OAuth round-trips) ------------------
@@ -255,6 +291,16 @@ export class AuthRoutes {
           response.isWizard = false;
         }
 
+        // ⭐ The age mark (front-page D14): an account made before the
+        // question is asked once before character select. Never a guest's.
+        if (!user.id.startsWith(User.ANONYMOUS_PREFIX)) {
+          try {
+            response.ageAsked = await Backend.get().ageAskedOf(user.id);
+          } catch (err) {
+            console.error('AuthRoutes: the age mark could not be read:', err);
+          }
+        }
+
         // ⭐ The account's own links, one list for the account page (D33).
         try {
           response.links = await Backend.get().accountLinksOf(user.id);
@@ -264,6 +310,34 @@ export class AuthRoutes {
       }
 
       res.json(response);
+    });
+
+    // ⭐ The age question, answered by a signed-in account made before it
+    // existed (front-page D14). `{}` marks the account 13 or older; `{ under:
+    // true }` closes it, keeps nothing and ends the session. A guest has no
+    // account — its answer stays in the browser.
+    app.post('/auth/age', AuthMiddleware.requireAuthApi, async (req: Request, res: Response) => {
+      const user = req.user as { id: string };
+      if (user.id.startsWith(User.ANONYMOUS_PREFIX)) {
+        res.status(400).json({ error: 'a guest has no account to mark' });
+        return;
+      }
+      const under = (req.body as { under?: unknown } | undefined)?.under === true;
+      try {
+        const answer = await Backend.get().answerAge(user.id, under);
+        if (answer === 'marked') {
+          res.json({ ageAsked: true });
+          return;
+        }
+        // Closed (or already gone): the session ends with the account.
+        req.logout((logoutErr) => {
+          if (logoutErr) console.error('AuthRoutes: logout after closing failed:', logoutErr);
+          req.session.destroy(() => res.json({ closed: true }));
+        });
+      } catch (err) {
+        console.error('AuthRoutes: the age answer could not be recorded:', err);
+        res.status(500).json({ error: 'the answer could not be recorded' });
+      }
     });
 
     // Logout

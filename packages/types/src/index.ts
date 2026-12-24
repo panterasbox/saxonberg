@@ -6235,6 +6235,14 @@ export interface AuthStatusResponse {
    */
   isWizard?: boolean;
   /**
+   * ⭐ Has the signed-in account answered the age question (front-page
+   * D14)? Sent for a signed-in account, never a guest: `false` for an
+   * account made before the question existed, which the page asks once
+   * before connecting (`POST /auth/age`). Only the mark is kept — this is
+   * whether the account is marked 13 or older.
+   */
+  ageAsked?: boolean;
+  /**
    * ⭐ The signed-in account's own outside accounts, one list (account
    * links, standing plan D33) — the account page shows each beside its
    * *Link* action. Absent when signed out; only ever the asker's own.

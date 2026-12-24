@@ -224,6 +224,18 @@ export default class Login extends LoginBase {
       return;
     }
 
+    // ⭐ The age mark (front-page D14): an account made before the age
+    // question is asked it once on the page, before the page connects. A
+    // connection that arrives unmarked anyway — a stale tab, a token — is
+    // given no roster, no character and no body: the notice, and the close.
+    if (!interactive.getUser().isOver13()) {
+      await ConnectionApi.endSessions(
+        String(interactive.getUser()._id ?? ""),
+        await this.words(new Refusal("account-age-unasked", {})),
+      );
+      return;
+    }
+
     // ⭐ A token connection plays the token's one character (the MCP build,
     // D6): no roster, no char-gen, straight in — a resident body gains a
     // second connection, an absent one is stood up and arrives. A ban that

@@ -24,7 +24,7 @@ import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import type { Stuff } from '../lib/stuff/Stuff';
 import { PlayerLogic } from '../platform/idea/api/PlayerLogic';
-import type { EstateTouch, StoredRosterBody } from '../platform/idea/api/PlayerLogic';
+import type { AccountsClosed, EstateTouch, StoredRosterBody } from '../platform/idea/api/PlayerLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
 
@@ -50,7 +50,7 @@ function logic(): PlayerLogic {
  */
 export type { EstateState } from '../lib/character/Estate';
 export { ESTATE_STATES } from '../lib/character/Estate';
-export type { EstateTouch, StoredRosterBody } from '../platform/idea/api/PlayerLogic';
+export type { AccountsClosed, EstateTouch, StoredRosterBody } from '../platform/idea/api/PlayerLogic';
 
 export class PlayerApi {
   /**
@@ -230,6 +230,26 @@ export class PlayerApi {
    */
   public static escheat(identityPath: string): Promise<number> {
     return logic().escheat(identityPath);
+  }
+
+  /**
+   * ⭐ Close accounts (front-page D15): every character's body and what it
+   * carries, its Compact and group seats, its business appointments, its
+   * titles (up the tree) and its balances (retired to the reserve — a new
+   * ledger line; no line is ever edited or deleted), then its per-player
+   * rows, the account and its links. A connected one is disconnected
+   * first. `memo` is the retirement's memo: the fact of closing, never why.
+   * Two callers: the front door's under-13 answer (the network boundary,
+   * on the session's own account) and the wire purge.
+   */
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.NetworkBoundary,
+      SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'),
+    ),
+  )
+  public static closeAccounts(userIds: readonly string[], memo: string): Promise<AccountsClosed> {
+    return logic().closeAccounts(userIds, memo);
   }
 
   /**

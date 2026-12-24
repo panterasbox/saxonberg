@@ -303,10 +303,20 @@ describe('Backend', () => {
         '203.0.113.9',
       );
       // The client's address rides through to the sign-up (moderation D7).
-      expect(spy).toHaveBeenCalledWith('google', expect.anything(), '203.0.113.9');
+      expect(spy).toHaveBeenCalledWith('google', expect.anything(), '203.0.113.9', false);
       expect(result).not.toBeNull();
       expect(result!.err).toBeNull();
       expect(result!.user).toEqual({ id: 'user-123', authProvider: 'google' });
+    });
+
+    it('⭐ no account and no answer to the age question: done(null, false, { message: age }) — nothing minted (front-page D13)', async () => {
+      const spy = vi.spyOn(app, 'findOrCreateUserFromProvider').mockResolvedValue(null);
+      const calls: unknown[][] = [];
+      await backend.handleProviderAuth('google', fakeProfile(), (...a: unknown[]) => calls.push(a), '203.0.113.9');
+      expect(spy).toHaveBeenCalledWith('google', expect.anything(), '203.0.113.9', false);
+      expect(calls).toEqual([[null, false, { message: Backend.AGE_UNASKED }]]);
+      await backend.handleProviderAuth('google', fakeProfile(), () => undefined, '203.0.113.9', true);
+      expect(spy).toHaveBeenLastCalledWith('google', expect.anything(), '203.0.113.9', true);
     });
 
     it('calls done(error) when Application throws', async () => {
