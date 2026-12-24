@@ -295,7 +295,7 @@ describe('⭐ a sewer takes a drain (sanitation D10)', () => {
           urineL: 0.4,
           solidsKg: 0.25,
           waterL: 9,
-          carrying: new CarriedLoads({ salmonella: { load: 1, from: '/p/mara', actId: null } }),
+          carrying: new CarriedLoads({ salmonella: { load: 1, from: '/p/ann', actId: null } }),
         }),
       ),
     );
