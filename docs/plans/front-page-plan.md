@@ -660,6 +660,20 @@ commits; tests that build those paths from pieces are read through the row, not 
   would fail at install — no shim), and `config stream.featuredProgram weekly-broadcast` (merge-missing keeps the
   box's empty value).
 
+- **D45 — the export lives at `packages/server/books.json` (W3, B1: a re-placement).** `SourceTreeApi`'s resource
+  reads refuse anything outside `packages/` (the sandbox root), so D22's repo-root `books/books.json` could not be
+  read by the game. The journal stays at the root (`books/saxonberg.beancount` — the owner's file, Fava-readable);
+  the export sits beside `src/` and `dist/` so one relative path reaches it from both (the `AuthorshipProjection`
+  depth). `DeployNeed` reads both paths as restart (its fail-closed row), so D22's *a merged journal is a restart*
+  holds unchanged.
+- **D46 — the journal subset, exactly (W3).** `gen-books` reads `open … USD`, `*` transactions (optional payee,
+  narration, every amount explicit, USD, ≤ 2 decimals, balancing), and the two customs; it refuses by line: `!`,
+  tags/links, posting metadata, elided amounts, another currency, an unopened or not-yet-open account, a second
+  estimate or booking for a month, an estimate of nothing, a booking dated before its month begins, any other
+  directive (`option`, `balance`, `custom "proposal"` …). Support's counter-posting is `Equity:Founder` (the
+  founder holds the payout); the chart has no asset account and the skill does not invent one. A month the export
+  names with costs but neither an estimate nor a booking answers null (absent), not its loose costs.
+
 ## ⭐⭐ Host placement
 
 | item | host | what composing it claims | share that means it |
@@ -779,11 +793,18 @@ them.
   view's ordering in the controller (→ `FollowedCalendars`, D43); `lint:mixin-clusters` reads the follows and the
   entries as two clusters on `CalendarMixin` (43 > 42) — not raised, the owner's call.
 
-**W3 — the books** (D22–D25). `books/`, `gen-books.ts`, `check-books.ts`, `package.json` scripts,
+**W3 — the books** ✅ (D22–D25). `books/`, `gen-books.ts`, `check-books.ts`, `package.json` scripts,
 `BooksProjection`, `AppApi.books`, the two skills, `docs/releases/README.md`. The first journal: the chart from
 budget-slate § *The first books*, December's estimate, no bookings (the owner books real invoices through the
 skill). *Acceptance:* unit tests for the parser's refusals and the month rule; `lint:books` fails on a hand-edited
 export (step 17).
+  ✅ *Done (e114c3f8db).* The journal (`books/saxonberg.beancount`: the chart, December's 244.00 estimate, no bookings), the export
+  (`packages/server/books.json`, D45), `gen:books` / `lint:books` (server + root scripts), `BooksProjection.costsAt`
+  behind `AppApi.books` (Public), `FrontFundCosts` in `@saxonberg/types`, the `books` and `notes` skills,
+  `docs/releases/README.md`. `lint:books` was made red once on a hand-edited export (exit 1) and green again.
+  Decided in the wave: D45–D46. Surprise: the game's resource reader is sandboxed to `packages/`, so the plan's
+  repo-root export was unreadable (D45). `test:near` (611 files): the only reds are W2's (`lint:hand-matchers` at
+  `FollowedCalendars.ts:59`, `lint:mixin-clusters` 43 > 42) and W8's still-unwritten `front-page.soak` drive.
 
 **W4 — the page's reads** (D18–D21, D26, D27). `ContractApi.frontOrders` + `ParLine.piecesFor`;
 `LedgerFold.setAnswer` + `StandingApi.unclaimedFund`; `frontHiring`'s `paid`; `PressApi.publicRelease` and both
