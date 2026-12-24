@@ -15,7 +15,6 @@ import { CommandController } from '@saxonberg/server/mud/lib/command/CommandCont
 import type { CommandContext, CommandModel } from '@saxonberg/server/mud/api/command';
 import type { MqlOneResult } from '@saxonberg/server/mud/api/mql';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
-import { COMMON_SCRIPT } from '@saxonberg/server/mud/lib/description/Marked';
 import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { PerceptionApi } from '@saxonberg/server/mud/api/perception';
@@ -54,14 +53,8 @@ export default class ReciteController extends CommandController<ReciteModel> {
       );
       return;
     }
-    if (scroll.getMarkScript() !== COMMON_SCRIPT) {
-      this.turnDown(
-        context,
-        Mml.compose`The marks on ${Mml.thing(scroll)} are writing of some kind, but not in any script you know.`,
-        'script-unknown',
-      );
-      return;
-    }
+    const undecoded = await scroll.scriptRefusalFor(giver);
+    if (undecoded !== null) return this.refuse(context, undecoded);
     // A spent scroll still affords the verb (D34: the affordance reflects the
     // kind, never the state). Failing audibly is the requirement.
     if (MixinApi.isConsumable(scroll) && scroll.isSpent()) {

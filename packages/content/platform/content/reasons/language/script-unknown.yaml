@@ -1,0 +1,8 @@
+# `read` of marks in a script the reader cannot even name (culture-language
+# D5): its row has no `described` (braille, a cipher). The shipped line,
+# moved here from `read`'s wording switch.
+facts:
+  it: thing
+  script: text
+says: "The marks on {{ it | item }} are writing of some kind, but not in any script you know."
+topic: sense.survey

@@ -131,7 +131,8 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // gate kind and a cold store's default `open` — and this branch's 848
   // counted apart; the union, with the TPA's `kind/terminal` retired for
   // !861's `kind/city-gate` and Market Street's lamps now `lighting:`).
-  thing: 847,
+  // 843 (culture-language W5: −4, `markForm`/`markScript` are the writing's own — the four embossed rows).
+  thing: 843,
   // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
   // list became a default (W1, −149 with the thing branch's); the material
   // and species classes took their true rows; kinds took the families
@@ -314,6 +315,12 @@ export const INDIVIDUAL_FIELDS: ReadonlySet<string> = new Set([
   "bellowsMultiplier",
   "fuelCapacityKg",
   "prices",
+  // how THIS one's marks were made and what script they are in
+  // (culture-language W5): a carved board, a braille slate and an embossed
+  // scroll agree on `embossed` by how each was made, not because they share
+  // a parent — the form is the writing's own, like its text
+  "markForm",
+  "markScript",
   // how well THIS one rests you (organism-sleep × thing-rows): the bed kind
   // states no rest on purpose (a dorm single 1.5, a bed you bought 2.0),
   // and a bedroll, a tub and a heap of straw at 1.4 agree by measurement

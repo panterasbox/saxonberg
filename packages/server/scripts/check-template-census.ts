@@ -988,6 +988,10 @@ const IGNORED_PATH_FIELDS: readonly string[] = [
   // A ledger's PREFIX — a document-tree prefix read by
   // `DocumentApi.list`, not a row: a business's feed, a register's branch.
   'registerPrefix',
+  // A mark's SCRIPT (culture-language D5) — a `script` document's path,
+  // not a row: the setter loads it at clone and a path with no row throws
+  // (an authored citation).
+  'markScript',
   // A printed book's EDITION — a document path (`DocumentApi.pagesOf`),
   // the frozen pages its leaves are bound to; not a row.
   'edition',

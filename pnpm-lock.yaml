@@ -688,6 +688,9 @@ importers:
       '@saxonberg/content-corpo-vionne':
         specifier: workspace:*
         version: link:../corpo-vionne
+      '@saxonberg/content-cultures':
+        specifier: workspace:*
+        version: link:../cultures
       '@saxonberg/content-distribution':
         specifier: workspace:*
         version: link:../distribution

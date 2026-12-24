@@ -427,11 +427,11 @@ describe("⭐ idea armed (idea-rows W8)", () => {
     );
   }, 120_000);
 
-  it("the idea fields move no other branch: agent 68, place 419, thing 847", () => {
+  it("the idea fields move no other branch: agent 68, place 419, thing 843", () => {
     const counts = pastedLines(inheritanceIndex());
     expect(counts.get("agent")).toBe(68);
     expect(counts.get("place")).toBe(419);
-    expect(counts.get("thing")).toBe(847); // first-hour W5: +4, the testbed's TPA terminals (test-only); alpha-places: −2 net; W10: −1, the electric-light rows retired; the !861 merge: −1 (measured)
+    expect(counts.get("thing")).toBe(843); // culture-language W5: −4 (markForm/markScript individual); first-hour W5: +4, the testbed's TPA terminals (test-only); alpha-places: −2 net; W10: −1, the electric-light rows retired; the !861 merge: −1 (measured)
     expect(counts.get("idea")).toBeLessThanOrEqual(PASTED_CEILINGS.idea!);
   }, 120_000);
 });

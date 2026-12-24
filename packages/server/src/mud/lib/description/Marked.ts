@@ -27,11 +27,11 @@
  * and `senses.md` already owns the vocabulary, so this composes with
  * shipped machinery rather than adding any.
  *
- * **Literacy is out of scope for v1** — everyone reads the common
- * script. The decomposition leaves the seam in place: a literacy gate
- * would slot into `decode` without disturbing `perceive`, and the
- * spellbook comprehension floor is already a decoding gate in all but
- * name.
+ * **Decode asks the reader** (culture-language D5): the marks cite a
+ * `script` row by path (`''` = the common letters, which everyone reads),
+ * and a person reads a script when a language they know names it
+ * (`LinguistMixin.readsScript`). There is no literacy otherwise — knowing
+ * is yes or no, never a skill.
  *
  * Lives in `lib/description/` because bearing marks is not magic — a
  * signpost bears marks, and so does a shipping label.
@@ -48,7 +48,8 @@ import { PerceptionApi } from '../../api/perception';
 import type { MarkupAugmenter } from '../../api/mml';
 import { RecipeKnowledge } from '../craft/RecipeKnowledge';
 import type { EditionTeaching } from '../document/Edition';
-import { ReadableMixin, type Readable, type ReadDone, type ReadRefusal } from './Readable';
+import { ReadableMixin, type Readable, type ReadDone, type ReadRefusal, type ScriptRefusal } from './Readable';
+import { CultureApi } from '../../api/culture';
 
 /** Litres of ink a written character takes (a dip pen's charge writes ~100). */
 const INK_LITRES_PER_CHAR = 0.00001;
@@ -77,49 +78,27 @@ export const MARK_FORMS = {
 export type MarkForm = keyof typeof MARK_FORMS;
 
 /**
- * **The second axis: what symbol system the marks are in.**
+ * **The second axis: what symbol system the marks are in** — a `script`
+ * row's path (`/platform/scripts/braille`,
+ * `/culture/ninefold-hold/scripts/tally`), `''` for the common letters.
  *
  * `form` and `script` are independent, and collapsing them is the thing
  * this field exists to undo:
  *
  * | | how it is MADE (form) | what system it is IN (script) | gates |
  * |---|---|---|---|
- * | raised common lettering | embossed | common | perceive: touch **and** vision |
+ * | raised common lettering | embossed | `''` | perceive: touch **and** vision |
  * | braille | embossed | braille | perceive: touch · decode: braille |
  * | a ciphered dispatch | inked | cipher | perceive: vision · decode: cipher |
+ * | the tally board | embossed | tally | perceive: touch · decode: tally |
  *
- * Braille is the case that proves they are two axes: it is touch-only
- * **and** its own system, while raised common letters are touch-*and*-
- * vision in the ordinary system. Under one field both are just
- * "embossed".
- *
- * The pleasing symmetry, and the reason to ship this before any literacy
- * content: **braille and cipher are the same field pointed in opposite
- * directions** — one includes a reader through a different channel, the
- * other excludes one through a different system. Same machinery.
- *
- * ⚠ **v1 has exactly one script and no literacy.** Everything is
- * `common` and everyone reads it; anything else is *withheld*, never
- * mangled (scrambled text in a text game is indistinguishable from a
- * bug). The reader-side lookup — "which systems does this character
- * know?" — is the one seam a literacy build adds, and it lands in
- * `decode` without disturbing `perceive`.
+ * Braille and cipher are the same field pointed in opposite directions —
+ * one includes a reader through a different channel, the other excludes
+ * one through a different system. A script the reader cannot read is
+ * *withheld*, never mangled (scrambled text in a text game is
+ * indistinguishable from a bug): named when its row says how a non-reader
+ * names it (`described`), else the shipped *"not in any script you know"*.
  */
-export const MARK_SCRIPTS = {
-  /** The common script. Everyone reads it; the overwhelming default. */
-  common: 'common',
-  /** Raised dots. Touch-native, and its own system. */
-  braille: 'braille',
-  /** Deliberately obscured. The exclusion case. */
-  cipher: 'cipher',
-} as const;
-
-/** An authored script — one of the {@link MARK_SCRIPTS} keys. */
-export type MarkScript = keyof typeof MARK_SCRIPTS;
-
-/** The script every character can read in v1. */
-export const COMMON_SCRIPT: MarkScript = 'common';
-
 export interface Marked extends Readable {
   /** The text the marks carry. Empty = blank. */
   getMarkText(): string;
@@ -138,9 +117,20 @@ export interface Marked extends Readable {
    * is the whole mechanical payoff of the decomposition.
    */
   requiresLightToRead(): boolean;
-  /** The symbol system the marks are in. See {@link MARK_SCRIPTS}. */
-  getMarkScript(): MarkScript;
-  setMarkScript(script: string): void;
+  /** The `script` row the marks are in; `''` = the common letters. */
+  getMarkScript(): string;
+  /**
+   * Cite the script by path, and load its row (the setter returns its load;
+   * a path with no row throws — an authored citation). `''` = the common
+   * letters.
+   */
+  setMarkScript(path: string): Promise<void>;
+  /**
+   * ⭐ Decode: can `reader` read the script these marks are in? `null` when
+   * they can (the common letters, a script a language they know names);
+   * else the refusal that words it. `read` and `recite` both ask it.
+   */
+  scriptRefusalFor(reader: Stuff): Promise<ScriptRefusal | null>;
   /**
    * ⭐ How many more characters this surface takes (underwater review): 0
    * for a thing that takes no writing (a printed book, a carved stone).
@@ -296,8 +286,8 @@ export function MarkedMixin<TBase extends MixinConstructor>(Base: TBase) {
     /** Ink is the ordinary case, so it is the default. */
     public markForm: string = 'inked';
 
-    /** The common script is the ordinary case, so it is the default. */
-    public markScript: string = COMMON_SCRIPT;
+    /** The common letters are the ordinary case, so they are the default (`''`). */
+    public markScript: string = '';
 
     /** Characters this surface still takes; 0 takes no writing (the default). */
     public writingRoom: number = 0;
@@ -347,9 +337,8 @@ export function MarkedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * **Perceive.** `canMakeOutMarks` owns the whole intersection — the
      * reader's channels against the marks' modalities, light gating only
      * the vision branch; a device is relief (B106), felt where the writing
-     * cannot be read. **Decode.** One script, and everyone reads it — the
-     * literacy seam: when known-scripts land on the reader, the script test
-     * becomes that lookup and nothing else moves. Withheld, never mangled.
+     * cannot be read. **Decode.** {@link scriptRefusalFor} — the reader is
+     * asked whether they read the script. Withheld, never mangled.
      * Then what reading writes into the reader (`teach`), after the text.
      *
      * A page is a book's; a sheet has none (`Book` overrides).
@@ -371,10 +360,8 @@ export function MarkedMixin<TBase extends MixinConstructor>(Base: TBase) {
           ? { ok: false, reason: 'too-dark-to-read' }
           : { ok: false, reason: 'no-channel-for-marks' };
       }
-      const script = this.getMarkScript();
-      if (script !== COMMON_SCRIPT) {
-        return { ok: false, reason: 'script-unknown', facts: { script } };
-      }
+      const undecoded = await this.scriptRefusalFor(viewer);
+      if (undecoded !== null) return undecoded;
       const text = this.textFor(viewer);
       const taught = await this.teach(viewer);
       return { ok: true, facts: { kind: 'marks', text, device, taught } };
@@ -582,21 +569,29 @@ export function MarkedMixin<TBase extends MixinConstructor>(Base: TBase) {
       return { ok: true, line: `You letter "${text}" on ${self.getPresentation()}${color}, the paint wet on the brush.` };
     }
 
-    public getMarkScript(): MarkScript {
-      return (
-        this.markScript in MARK_SCRIPTS ? this.markScript : COMMON_SCRIPT
-      ) as MarkScript;
+    public getMarkScript(): string {
+      return this.markScript;
     }
 
-    public setMarkScript(script: string): void {
-      if (!(script in MARK_SCRIPTS)) {
-        throw new RangeError(
-          `markScript: unknown script '${script}' (expected ${Object.keys(
-            MARK_SCRIPTS,
-          ).join(' | ')})`,
-        );
-      }
-      this.markScript = script;
+    public setMarkScript(path: string): Promise<void> {
+      this.markScript = typeof path === 'string' ? path.trim() : '';
+      if (this.markScript === '') return Promise.resolve();
+      return CultureApi.scripts().ensure(this.markScript).then(() => undefined);
+    }
+
+    public async scriptRefusalFor(reader: Stuff): Promise<ScriptRefusal | null> {
+      const path = this.getMarkScript();
+      if (path === '') return null;
+      // Resident by construction (the setter returned the load); awaited
+      // all the same, as an act awaits its row.
+      const script = await CultureApi.scripts().ensure(path);
+      if (script.common) return null;
+      // A non-Linguist (an animal) reads only the common letters.
+      if (MixinApi.isLinguist(reader) && reader.readsScript(path)) return null;
+      const it = this as unknown as Stuff;
+      return script.described !== null
+        ? { ok: false, reason: 'script-named', facts: { it, described: script.described } }
+        : { ok: false, reason: 'script-unknown', facts: { it, script: path } };
     }
   };
 }

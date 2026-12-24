@@ -38,6 +38,8 @@
  *   a list — a Ninefold surname is one of its `halls` — is one of that
  *   list); and every other name fits the culture's language's sounds,
  *   unless marked. ⛔ No bank anywhere holds a {@link RETIRED_NAMES} name.
+ * - **Marks** (culture-language D5). Every row's `markScript` names a shipped
+ *   script (`''`, the common letters, is the default and never written).
  *
  * ⭐ The gate carries its own lists (a linter carries its own knowledge —
  * no kernel declaration whose only reader is a gate): the nineteen needs
@@ -286,6 +288,18 @@ export function checkCultures(contentDir: string = CONTENT, vocab: Vocabulary = 
   }
   // ── name banks ──
   for (const { value: b, where } of banks) findings.push(...bankFindings(b, where, cultures, languageOf, shipped));
+  // ── marks (D5): a marked row's `markScript` names a shipped script ──
+  // The setter throws on a path with no row, but only when the row is
+  // cloned — an exemplar nobody clones (the dotted slate) would carry a
+  // typo forever.
+  for (const row of templateRows(SERVER_SRC, contentDir).values()) {
+    const data = row.raw.data as Record<string, unknown> | undefined;
+    const script = data?.markScript;
+    if (script === undefined || script === "") continue;
+    if (typeof script !== "string" || !scripts.some((x) => x.value.path === script)) {
+      findings.push(`${relative(contentDir, row.file)}: markScript '${String(script)}' is not a shipped script`);
+    }
+  }
   return findings.sort();
 }
 

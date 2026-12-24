@@ -28,7 +28,7 @@ describe('a signboard', () => {
     const notice = makeStuff(() => new Signboard());
     notice.setShortDescription("tinker's notice");
     notice.setMarkText('MENDING — Abel Thorne, tinker. Here at eight.');
-    expect(notice.getMarkScript()).toBe('common');
+    expect(notice.getMarkScript()).toBe('');
     expect(notice.textFor(notice)).toBe('MENDING — Abel Thorne, tinker. Here at eight.');
   });
 
