@@ -1,0 +1,139 @@
+// Fixture for check-set-scans.test.ts — every shape the gate must FIRE on
+// (a `// FIRE: <rule>` marker on the line above it) and the shapes it must
+// NOT flag (`// QUIET`). Stored as .ts.txt so the build never compiles it.
+// The test's project declares: collection `ballots` with indexes
+// { vote, voter } and { vote, slip }; `Ballot.collectionName = ballots`.
+
+const watchers = new Map<string, string>();
+
+export class Ballot {
+  static collectionName = 'ballots';
+}
+
+export class FixtureLogic {
+  private byId = new Map<string, number>();
+  private recent: string[] = [];
+
+  public everyone(): unknown[] {
+    // FIRE: M1
+    return PlayerApi.connectedAvatars();
+  }
+
+  public whoIsOn(): unknown[] {
+    // FIRE: M1
+    return SocialApi.online();
+  }
+
+  /** A same-named forwarder is the accessor's own tier. */
+  public connectedAvatars(): unknown[] {
+    // QUIET
+    return logic().connectedAvatars();
+  }
+
+  public livestock(row: string): unknown[] {
+    // FIRE: M1b
+    return StuffApi.findAllByTemplatePath(row);
+  }
+
+  public species(): unknown[] {
+    // FIRE: M1b
+    return StuffApi.findByPathGlob('/stuff/idea/species/**');
+  }
+
+  public oneRow(): unknown[] {
+    // QUIET
+    return StuffApi.findAllByTemplatePath('/platform/idea/registry/EventRegistry');
+  }
+
+  public anyIds(): number {
+    let n = 0;
+    // FIRE: M2
+    for (const v of this.byId.values()) n += v;
+    return n;
+  }
+
+  public anyWatcher(): boolean {
+    // FIRE: M2
+    for (const w of watchers) if (w) return true;
+    return false;
+  }
+
+  public sockets(host: { interactives: Set<unknown> }): number {
+    let n = 0;
+    // FIRE: M2c
+    for (const i of host.interactives) n += i ? 1 : 0;
+    return n;
+  }
+
+  public recipes(): unknown[] {
+    // FIRE: M3
+    return RecipeCatalogue.allRecipesOf();
+  }
+
+  public vocabulary(): boolean {
+    // QUIET — `allows` is not `all*`
+    return ApiOnlyPolicy.allows();
+  }
+
+  public latest(): string | undefined {
+    // FIRE: M4
+    return this.recent.find((r) => r.length > 0);
+  }
+
+  public async everyBallot(): Promise<unknown[]> {
+    // FIRE: D1
+    return Ballot.find({});
+  }
+
+  public async byVoter(voter: string): Promise<unknown[]> {
+    // FIRE: D2
+    return Ballot.find({ voter });
+  }
+
+  public async byVote(vote: string): Promise<unknown[]> {
+    // QUIET — `vote` starts an index
+    return Ballot.find({ vote });
+  }
+
+  public async halfServed(vote: string, voter: string): Promise<unknown[]> {
+    // FIRE: D2
+    return Ballot.find({ $or: [{ vote }, { voter }] });
+  }
+
+  public async dynamic(filter: object): Promise<unknown[]> {
+    // FIRE: D3
+    return Ballot.find(filter);
+  }
+
+  public async tree(): Promise<unknown[]> {
+    // FIRE: D4
+    return DocumentApi.listKept('case');
+  }
+
+  public async loose(word: string): Promise<unknown[]> {
+    // FIRE: D5
+    return Ballot.find({ vote: { $regex: word, $options: 'i' } });
+  }
+
+  public async anchored(word: string): Promise<unknown[]> {
+    // QUIET — an anchored regex on an indexed key
+    return Ballot.find({ vote: { $regex: `^${word}` } });
+  }
+
+  public async notMine(voter: string): Promise<unknown[]> {
+    // FIRE: D5
+    return Ballot.find({ voter: { $ne: voter } });
+  }
+
+  /** The one sanctioned full walk: a kept declaration's `rebuild`. */
+  static readonly online = {
+    name: 'player.online',
+    storage: 'index',
+    feed: { kind: 'written' },
+    lifetime: 'live',
+    rebuild() {
+      // QUIET
+      return PlayerApi.connectedAvatars();
+    },
+  };
+}

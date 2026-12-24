@@ -1,0 +1,716 @@
+/**
+ * check-set-scans — **a read costs in proportion to its answer, not to the
+ * world** (G1 + G2, sweep-2).
+ *
+ * ## Why
+ *
+ * The owner, 2026-12-24: *"if there's collections of stuff or data
+ * structures we iterate over … whenever they're needed, we should just be
+ * tracking such collections as objects are created and destroyed or mutated
+ * and everything needs to report to some caching layer that's maintaining
+ * these collections."* A whole-set walk that answers a narrow question —
+ * who is online, which business operates here, which parcels does this
+ * person hold — costs every caller the size of the world, and the cost
+ * grows with every player. The 2026-12-24 scan census
+ * (`docs/audits/2026-12-24-scan-census.md`) found 145 such reads, 34 of
+ * them on a per-command or per-tick path.
+ *
+ * The fix is never a new name over the same walk. **The owner of a read is
+ * the object whose state changes when the answer changes; name the event
+ * that keeps the read current** — a keeper on the kept-collection layer
+ * (`KeptApi`, fed by the create / destroy / move funnels or by the act that
+ * changes the relation), or, for rows, an index the schema doc declares.
+ *
+ * ## The rules
+ *
+ * In memory (G1):
+ *   M1   world sweep — `findByMixin`, `getAllObjects`, `findTemplatesByPath`,
+ *        `connectedAvatars`, `getAllAvatars`, `getAllInteractives`,
+ *        `getSocketIds`, `getDeepContents`, `allRecipes`, `SocialApi.online`
+ *        (a same-named forwarder is the accessor's own tier, not a caller)
+ *   M1b  path-index population — `findAllByTemplatePath` / `findByPathGlob`
+ *        whose argument is not a literal concrete path
+ *   M2   enumeration of a kept map or set (a static field, a module-level
+ *        `new Map/Set`, or a field of a `*Catalogue/*Registry/*Index/*Logic/
+ *        *Manager/*Store/*Api` class)
+ *   M2c  enumeration of connections / sockets / sessions
+ *   M3   `all*()` / `list*()` on an Api, catalogue, registry, index or class
+ *   M4   iteration over an array field of a singleton-shaped class
+ *
+ * Against the database (G2), read against `src/schema/<collection>.yaml`'s
+ * declared indexes (the gate carries that knowledge itself):
+ *   D1   no filter — `find({})`, `findAll()`, `all()`, `distinct`, an
+ *        unfiltered count, an aggregate with no leading `$match`
+ *   D2   a filter none of whose keys starts a declared index (`$or`/`$and`
+ *        descend; a compound index serves only its PREFIX)
+ *   D3   a filter the gate cannot read (a variable, a call, an unknown
+ *        collection)
+ *   D4   a document-tree read — `DocumentApi.list`, `listOfKind`, `listKept`,
+ *        `findKept`, `foldersUnder`, `listMatching`, `shippedOfKind`, …
+ *   D5   an index-defeating predicate — `$regex` not anchored `^`, or with
+ *        `$options` `i`; a filter whose only predicates are
+ *        `$exists` / `$nin` / `$ne`
+ *
+ * ## How a hit passes
+ *
+ * Only two ways:
+ *   1. it sits inside a kept-collection declaration's `rebuild` (an object
+ *      literal carrying `storage` and `feed` — the one sanctioned full walk);
+ *   2. it has a line in `scripts/set-scans-allowlist.txt`:
+ *        `rule | file | enclosing function | source | verdict | reason`
+ *      keyed WITHOUT line numbers; two hits of one key need two lines.
+ *
+ * Verdicts are a closed set: `LEGIT` (a broadcast, a boot warm, an admin or
+ * audit read, a reset sweep, a test harness, a pack install — the whole set
+ * IS the answer), `FP` (the classifier is wrong about this site; say why),
+ * `sweep-5` (a real scan the later sweep removes), `sweep-2` (a scan this
+ * build removes — refused once {@link SWEEP_2_REFUSED} is flipped in W11).
+ *
+ * ⚠ **The list only shrinks.** An unlisted hit fails. A listed key with
+ * more hits than lines fails. A line with no hit left is STALE and fails —
+ * delete it, which records the fall. There is no name-based exemption (no
+ * `warm*`, no `*ForTest`): a method name is a reshape away, a line in the
+ * list is a review.
+ *
+ * ⛔ Never meet this gate by moving the walk behind a new name, a wrapper,
+ * a boolean or an `@internal`. The census's own § Step 3 lists the shapes
+ * no AST rule sees (wrapper indirection, a parameter carrying a whole set,
+ * per-item awaits, quadratic composition); review question P36 asks them.
+ *
+ * ## Usage
+ *
+ *   pnpm lint:set-scans                     # CI gate
+ *   tsx scripts/check-set-scans.ts --report # every hit, by rule
+ */
+
+import { existsSync, readdirSync, readFileSync, statSync } from "fs";
+import { dirname, join, relative } from "path";
+import { fileURLToPath } from "url";
+import ts from "typescript";
+import YAML from "yaml";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const SERVER_DIR = join(HERE, "..");
+const REPO_ROOT = join(SERVER_DIR, "..", "..");
+const CONTENT_DIR = join(REPO_ROOT, "packages", "content");
+const SCHEMA_DIR = join(SERVER_DIR, "src", "schema");
+const COLLECTIONS_FILE = join(SERVER_DIR, "src", "mud", "lib", "persistence", "Collections.ts");
+export const ALLOWLIST_FILE = join(HERE, "set-scans-allowlist.txt");
+
+/** W11 flips this: from then on a `sweep-2` verdict is a failure. */
+export const SWEEP_2_REFUSED = false;
+
+export const RULES = ["M1", "M1b", "M2", "M2c", "M3", "M4", "D1", "D2", "D3", "D4", "D5"] as const;
+export type Rule = (typeof RULES)[number];
+export const VERDICTS = ["LEGIT", "FP", "sweep-5", "sweep-2"] as const;
+
+export interface Hit {
+  rule: Rule;
+  file: string;
+  line: number;
+  enclosing: string;
+  source: string;
+}
+
+export interface AllowEntry {
+  rule: string;
+  file: string;
+  enclosing: string;
+  source: string;
+  verdict: string;
+  reason: string;
+}
+
+/** What the gate knows about the whole codebase before it reads one file. */
+export interface Project {
+  /** collection → the first key of every declared index (and `_id`, `$text`, `x.$**`). */
+  indexFirsts: Map<string, Set<string>>;
+  /** Document class → its collection (`static collectionName`). */
+  docCollection: Map<string, string>;
+  /** class → the class it extends. */
+  parentOf: Map<string, string>;
+  /** class → its `new Map/Set` fields that count as kept (static, or on a singleton-shaped class). */
+  classMaps: Map<string, Set<string>>;
+  /** file → its module-level `new Map/Set` bindings. */
+  fileMaps: Map<string, Set<string>>;
+  /** class → its array-valued fields (`= []`, `T[]`, `Array<T>`). */
+  classArrays: Map<string, Set<string>>;
+  /** `Collections.<Member>` → the collection name. */
+  collections: Map<string, string>;
+}
+
+const WORLD_SWEEPS = new Set([
+  "findByMixin",
+  "getAllObjects",
+  "findTemplatesByPath",
+  "connectedAvatars",
+  "getAllAvatars",
+  "getAllInteractives",
+  "getSocketIds",
+  "getDeepContents",
+  "allRecipes",
+]);
+const PATH_INDEX = new Set(["findAllByTemplatePath", "findByPathGlob"]);
+const DOCUMENT_TREE = new Set([
+  "list",
+  "listMatching",
+  "foldersUnder",
+  "listOfKind",
+  "shippedOfKind",
+  "listKept",
+  "findKept",
+  "readMaps",
+  "berthRollOf",
+  "accessTokensOf",
+]);
+const SINGLETON_CLASS = /(Catalogue|Registry|Index|Logic|Api|Manager|Store)$/;
+const SINGLETON_RECEIVER = /(Catalogue|Registry|Index|catalogue|registry|index)\b|Catalogue\(\)|Registry\(\)/;
+const CONNECTIONS = /interactive|connection|socket|clients|sessions/i;
+/** Generic local names too common to treat as a kept map. */
+const GENERIC = new Set(["map", "set", "seen", "out", "result", "cache"]);
+/** Index-defeating operators when they are a field's only predicate. */
+const DEFEATING = new Set(["$exists", "$nin", "$ne"]);
+
+/* ───────────────────────── the project pass ───────────────────────── */
+
+/** Read the declared indexes: `collection → first keys`. */
+export function readIndexes(schemaDir: string = SCHEMA_DIR): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>();
+  for (const f of readdirSync(schemaDir)) {
+    if (!f.endsWith(".yaml")) continue;
+    const doc = YAML.parse(readFileSync(join(schemaDir, f), "utf8")) as {
+      indexes?: Array<{ keys?: Record<string, unknown> }>;
+    };
+    const firsts = new Set<string>(["_id"]);
+    for (const idx of doc.indexes ?? []) {
+      const keys = Object.keys(idx.keys ?? {});
+      if (keys[0]) firsts.add(keys[0]);
+      if (Object.values(idx.keys ?? {}).includes("text")) firsts.add("$text");
+    }
+    out.set(f.replace(/\.yaml$/, ""), firsts);
+  }
+  return out;
+}
+
+/** `Collections.X` → the collection name. */
+function readCollectionsEnum(): Map<string, string> {
+  const out = new Map<string, string>();
+  if (!existsSync(COLLECTIONS_FILE)) return out;
+  for (const m of readFileSync(COLLECTIONS_FILE, "utf8").matchAll(/^\s*(\w+) = '(\w+)'/gm)) {
+    out.set(m[1]!, m[2]!);
+  }
+  return out;
+}
+
+function hasModifier(node: ts.Node, kind: ts.SyntaxKind): boolean {
+  return (ts.canHaveModifiers(node) ? ts.getModifiers(node) ?? [] : []).some((m) => m.kind === kind);
+}
+
+/** Build the project's knowledge from every file's text. */
+export function buildProject(
+  files: ReadonlyArray<{ path: string; text: string }>,
+  indexFirsts: Map<string, Set<string>>,
+  collectionsEnum: Map<string, string> = new Map(),
+): Project {
+  const p: Project = {
+    indexFirsts,
+    docCollection: new Map(),
+    parentOf: new Map(),
+    classMaps: new Map(),
+    fileMaps: new Map(),
+    classArrays: new Map(),
+    collections: collectionsEnum,
+  };
+  for (const { path, text } of files) {
+    const sf = ts.createSourceFile(path, text, ts.ScriptTarget.ES2022, true);
+    const visit = (n: ts.Node): void => {
+      if (ts.isClassDeclaration(n) && n.name) {
+        const cn = n.name.text;
+        for (const h of n.heritageClauses ?? []) {
+          if (h.token === ts.SyntaxKind.ExtendsKeyword && h.types[0]) {
+            p.parentOf.set(cn, h.types[0].expression.getText(sf).replace(/\(.*$/s, ""));
+          }
+        }
+        for (const m of n.members) {
+          if (!ts.isPropertyDeclaration(m) || !m.name) continue;
+          const name = m.name.getText(sf).replace(/^#/, "");
+          const init = m.initializer?.getText(sf) ?? "";
+          if (name === "collectionName" && init) {
+            const e = /Collections\.(\w+)/.exec(init);
+            p.docCollection.set(cn, e ? collectionsEnum.get(e[1]!) ?? e[1]! : init.replace(/['"]/g, ""));
+          }
+          if (/^new (Map|Set|WeakMap)\b/.test(init)) {
+            if (hasModifier(m, ts.SyntaxKind.StaticKeyword) || SINGLETON_CLASS.test(cn)) {
+              if (!p.classMaps.has(cn)) p.classMaps.set(cn, new Set());
+              p.classMaps.get(cn)!.add(name);
+            }
+          }
+          const type = m.type?.getText(sf) ?? "";
+          if (init.startsWith("[") || /\[\]$|^(readonly )?Array<|^ReadonlyArray</.test(type)) {
+            if (!p.classArrays.has(cn)) p.classArrays.set(cn, new Set());
+            p.classArrays.get(cn)!.add(name);
+          }
+        }
+      }
+      if (ts.isVariableStatement(n) && n.parent === sf) {
+        for (const d of n.declarationList.declarations) {
+          const name = d.name.getText(sf);
+          if (d.initializer && /^new (Map|Set)\b/.test(d.initializer.getText(sf)) && !GENERIC.has(name)) {
+            if (!p.fileMaps.has(path)) p.fileMaps.set(path, new Set());
+            p.fileMaps.get(path)!.add(name);
+          }
+        }
+      }
+      ts.forEachChild(n, visit);
+    };
+    visit(sf);
+  }
+  return p;
+}
+
+/* ───────────────────────── the per-file pass ───────────────────────── */
+
+function chainHas(p: Project, cn: string, field: string, depth = 0): boolean {
+  if (p.classMaps.get(cn)?.has(field)) return true;
+  const parent = p.parentOf.get(cn);
+  return parent !== undefined && depth < 20 && chainHas(p, parent, field, depth + 1);
+}
+
+function collectionOf(p: Project, cn: string, depth = 0): string | null {
+  const own = p.docCollection.get(cn);
+  if (own) return own;
+  const parent = p.parentOf.get(cn);
+  return parent !== undefined && depth < 20 ? collectionOf(p, parent, depth + 1) : null;
+}
+
+function classOf(node: ts.Node): ts.ClassLikeDeclaration | null {
+  for (let q = node.parent; q; q = q.parent) {
+    if (ts.isClassDeclaration(q) || ts.isClassExpression(q)) return q;
+  }
+  return null;
+}
+
+function inStaticMethod(node: ts.Node): boolean {
+  for (let q = node.parent; q; q = q.parent) {
+    if (ts.isMethodDeclaration(q)) return hasModifier(q, ts.SyntaxKind.StaticKeyword);
+  }
+  return false;
+}
+
+/** `Class.method`, or the function's own name, or `<module>`. */
+function enclosingOf(node: ts.Node, sf: ts.SourceFile): string {
+  let fn: string | null = null;
+  let cls: string | null = null;
+  for (let q = node.parent; q; q = q.parent) {
+    if (!fn) {
+      if ((ts.isMethodDeclaration(q) || ts.isFunctionDeclaration(q) || ts.isGetAccessor(q)) && q.name) {
+        fn = q.name.getText(sf);
+      } else if (ts.isConstructorDeclaration(q)) {
+        fn = "constructor";
+      } else if (ts.isArrowFunction(q) || ts.isFunctionExpression(q)) {
+        const r = q.parent;
+        if (r && (ts.isVariableDeclaration(r) || ts.isPropertyDeclaration(r) || ts.isPropertyAssignment(r)) && r.name) {
+          fn = r.name.getText(sf);
+        }
+      }
+    }
+    if (!cls && (ts.isClassDeclaration(q) || ts.isClassExpression(q))) {
+      cls = q.name ? q.name.text : q.parent && ts.isVariableDeclaration(q.parent) ? q.parent.name.getText(sf) : "<anon>";
+    }
+  }
+  return cls ? `${cls}.${fn ?? "<module>"}` : fn ?? "<module>";
+}
+
+/** The innermost function's own name (for the forwarder test). */
+function innermostName(node: ts.Node, sf: ts.SourceFile): string | null {
+  for (let q = node.parent; q; q = q.parent) {
+    if ((ts.isMethodDeclaration(q) || ts.isFunctionDeclaration(q) || ts.isGetAccessor(q)) && q.name) {
+      return q.name.getText(sf);
+    }
+    if (ts.isArrowFunction(q) || ts.isFunctionExpression(q)) {
+      const r = q.parent;
+      if (r && (ts.isPropertyAssignment(r) || ts.isVariableDeclaration(r) || ts.isPropertyDeclaration(r)) && r.name) {
+        return r.name.getText(sf);
+      }
+      if (!r || !ts.isCallExpression(r)) return null;
+    }
+  }
+  return null;
+}
+
+/**
+ * Inside a kept-collection declaration's `rebuild` — an object literal that
+ * carries `storage` and `feed` (the `KeptDeclaration` shape) — the one
+ * sanctioned full walk.
+ */
+function inDeclarationRebuild(node: ts.Node, sf: ts.SourceFile): boolean {
+  for (let q = node.parent; q; q = q.parent) {
+    const owner =
+      ts.isMethodDeclaration(q) && q.name.getText(sf) === "rebuild"
+        ? q.parent
+        : (ts.isArrowFunction(q) || ts.isFunctionExpression(q)) &&
+            q.parent &&
+            ts.isPropertyAssignment(q.parent) &&
+            q.parent.name.getText(sf) === "rebuild"
+          ? q.parent.parent
+          : null;
+    if (owner && ts.isObjectLiteralExpression(owner)) {
+      const names = new Set(owner.properties.map((pr) => pr.name?.getText(sf) ?? ""));
+      if (names.has("storage") && names.has("feed")) return true;
+    }
+  }
+  return false;
+}
+
+function isKeptMap(p: Project, e: ts.Expression, sf: ts.SourceFile, path: string): boolean {
+  if (ts.isIdentifier(e)) return p.fileMaps.get(path)?.has(e.text) ?? false;
+  if (ts.isPropertyAccessExpression(e)) {
+    const base = e.expression.getText(sf);
+    const tail = e.name.getText(sf).replace(/^#/, "");
+    if (base === "this") {
+      const c = classOf(e);
+      return !!(c && c.name && chainHas(p, c.name.text, tail));
+    }
+    if (/^[A-Z]\w*$/.test(base)) return chainHas(p, base, tail);
+  }
+  return false;
+}
+
+function strip(e: ts.Expression): ts.Expression {
+  let q = e;
+  while (ts.isAsExpression(q) || ts.isParenthesizedExpression(q) || ts.isTypeAssertionExpression(q) || ts.isNonNullExpression(q)) {
+    q = q.expression;
+  }
+  return q;
+}
+
+/** A filter's top-level keys, `$or`/`$and` branches flattened. */
+function filterKeys(obj: ts.ObjectLiteralExpression, sf: ts.SourceFile): string[] {
+  const keys: string[] = [];
+  for (const pr of obj.properties) {
+    if (!pr.name) {
+      keys.push("...");
+      continue;
+    }
+    const k = pr.name.getText(sf).replace(/['"]/g, "");
+    if ((k === "$or" || k === "$and") && ts.isPropertyAssignment(pr) && ts.isArrayLiteralExpression(pr.initializer)) {
+      for (const el of pr.initializer.elements) {
+        if (ts.isObjectLiteralExpression(el)) keys.push(...filterKeys(el, sf));
+      }
+    } else keys.push(k);
+  }
+  return keys;
+}
+
+/** Is every branch of an `$or` (and the top level) served by an index? */
+function served(p: Project, coll: string, obj: ts.ObjectLiteralExpression, sf: ts.SourceFile): boolean {
+  const firsts = p.indexFirsts.get(coll) ?? new Set(["_id"]);
+  const hit = (k: string): boolean =>
+    firsts.has(k) || [...firsts].some((f) => f.endsWith("$**") && k.startsWith(f.slice(0, -3)));
+  const top: string[] = [];
+  for (const pr of obj.properties) {
+    const k = pr.name?.getText(sf).replace(/['"]/g, "") ?? "...";
+    if (k === "$or" && ts.isPropertyAssignment(pr) && ts.isArrayLiteralExpression(pr.initializer)) {
+      // Mongo serves an `$or` from indexes only when EVERY branch is served.
+      const all = pr.initializer.elements.every((el) => ts.isObjectLiteralExpression(el) && served(p, coll, el, sf));
+      if (all) return true;
+    } else if (k === "$and" && ts.isPropertyAssignment(pr) && ts.isArrayLiteralExpression(pr.initializer)) {
+      if (pr.initializer.elements.some((el) => ts.isObjectLiteralExpression(el) && served(p, coll, el, sf))) return true;
+    } else top.push(k);
+  }
+  return top.some(hit);
+}
+
+/** D5: an index-defeating predicate anywhere in a filter literal. */
+function defeats(obj: ts.ObjectLiteralExpression, sf: ts.SourceFile): boolean {
+  let found = false;
+  const fieldValues: ts.ObjectLiteralExpression[] = [];
+  for (const pr of obj.properties) {
+    if (!ts.isPropertyAssignment(pr)) continue;
+    const v = strip(pr.initializer);
+    if (ts.isObjectLiteralExpression(v)) fieldValues.push(v);
+    if (ts.isArrayLiteralExpression(v)) {
+      for (const el of v.elements) if (ts.isObjectLiteralExpression(el) && defeats(el, sf)) found = true;
+    }
+  }
+  for (const v of fieldValues) {
+    const regex = v.properties.find((pr) => pr.name?.getText(sf).replace(/['"]/g, "") === "$regex");
+    if (regex && ts.isPropertyAssignment(regex)) {
+      const r = strip(regex.initializer);
+      const lit = ts.isStringLiteralLike(r) ? r.text : ts.isRegularExpressionLiteral(r) ? r.text.replace(/^\//, "") : null;
+      const anchored = (lit ?? "").startsWith("^") || /^`\^/.test(r.getText(sf));
+      const opts = v.properties.find((pr) => pr.name?.getText(sf).replace(/['"]/g, "") === "$options");
+      const insensitive = !!opts && /i/.test(opts.getText(sf).split(":").slice(1).join(":"));
+      if (!anchored || insensitive) found = true;
+    }
+  }
+  const allFields = obj.properties.filter((pr) => !(pr.name?.getText(sf) ?? "").startsWith("$"));
+  if (allFields.length > 0 && allFields.length === fieldValues.length) {
+    const onlyDefeating = fieldValues.every((v) => {
+      const ops = v.properties.map((pr) => pr.name?.getText(sf).replace(/['"]/g, "") ?? "");
+      return ops.length > 0 && ops.every((o) => DEFEATING.has(o));
+    });
+    if (onlyDefeating) found = true;
+  }
+  return found;
+}
+
+/** Judge one filter argument against its collection: a rule, or null (served). */
+function judgeFilter(p: Project, coll: string | null, arg: ts.Expression | undefined, sf: ts.SourceFile): Rule | null {
+  if (!arg) return "D1";
+  const q = strip(arg);
+  if (ts.isConditionalExpression(q)) {
+    const a = judgeFilter(p, coll, q.whenTrue, sf);
+    const b = judgeFilter(p, coll, q.whenFalse, sf);
+    for (const r of ["D1", "D2", "D5", "D3"] as const) if (a === r || b === r) return r;
+    return null;
+  }
+  if (!ts.isObjectLiteralExpression(q)) return "D3";
+  if (filterKeys(q, sf).length === 0) return "D1";
+  if (!coll) return "D3";
+  if (defeats(q, sf)) return "D5";
+  return served(p, coll, q, sf) ? null : "D2";
+}
+
+/** Every hit in one file. */
+export function scanFile(p: Project, path: string, text: string): Hit[] {
+  const sf = ts.createSourceFile(path, text, ts.ScriptTarget.ES2022, true);
+  const hits: Hit[] = [];
+  const add = (node: ts.Node, rule: Rule, source: string): void => {
+    if (inDeclarationRebuild(node, sf)) return;
+    const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
+    hits.push({ rule, file: path, line: line + 1, enclosing: enclosingOf(node, sf), source });
+  };
+  const collectionArg = (n: ts.CallExpression): string | null => {
+    const a0 = n.arguments[0]?.getText(sf) ?? "";
+    const e = /^Collections\.(\w+)$/.exec(a0);
+    if (e) return p.collections.get(e[1]!) ?? null;
+    const c = /^(\w+)\.collectionName$/.exec(a0);
+    if (!c) return null;
+    if (c[1] === "this") {
+      const k = classOf(n);
+      return k?.name ? collectionOf(p, k.name.text) : null;
+    }
+    return collectionOf(p, c[1]!);
+  };
+
+  const visit = (n: ts.Node): void => {
+    if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression)) {
+      const name = n.expression.name.getText(sf);
+      const recvNode = n.expression.expression;
+      const recv = recvNode.getText(sf);
+      const recvTail = (recv.split(".").pop() ?? "").replace(/\(\)$/, "").replace(/^#/, "");
+
+      // ── in memory ──
+      if (WORLD_SWEEPS.has(name)) {
+        if (innermostName(n, sf) !== name) add(n, "M1", name);
+      } else if (name === "online" && /SocialApi/.test(recv)) {
+        if (innermostName(n, sf) !== name) add(n, "M1", "SocialApi.online");
+      } else if (PATH_INDEX.has(name)) {
+        const a0 = n.arguments[0] ? strip(n.arguments[0]) : undefined;
+        const literal = a0 && ts.isStringLiteralLike(a0) ? a0.text : null;
+        if (literal === null || literal.includes("*")) add(n, "M1b", name);
+      } else if (["values", "entries", "keys", "forEach"].includes(name) && n.arguments.length === (name === "forEach" ? 1 : 0)) {
+        if (recv === "Object") {
+          /* a plain object's own keys */
+        } else if (SINGLETON_RECEIVER.test(recv) || isKeptMap(p, recvNode, sf, path)) {
+          add(n, "M2", `${recvTail}.${name}()`);
+        } else if (CONNECTIONS.test(recvTail)) {
+          add(n, "M2c", `${recvTail}.${name}()`);
+        }
+      } else if (/^(all|list)([A-Z]\w*)?$/.test(name) && (SINGLETON_RECEIVER.test(recv) || /Api$/.test(recv) || /^[A-Z]\w*$/.test(recv))) {
+        if (recv === "DocumentApi" && DOCUMENT_TREE.has(name)) add(n, "D4", `DocumentApi.${name}`);
+        else if (name === "all" && collectionOf(p, recv)) add(n, "D1", `${recv}.all`);
+        else if (!/^(Promise|Array|Object)$/.test(recv)) add(n, "M3", `${recv.length > 40 ? recvTail : recv}.${name}()`);
+      }
+      if (recv === "DocumentApi" && DOCUMENT_TREE.has(name) && !/^(all|list)/.test(name)) add(n, "D4", `DocumentApi.${name}`);
+
+      // ── the database ──
+      if (name === "find" && /(PersistApi|PersistenceManager\.get\(\)|PersistenceManager)$/.test(recv)) {
+        const coll = collectionArg(n);
+        const rule = judgeFilter(p, coll, n.arguments[1], sf);
+        if (rule) add(n, rule, `PersistApi.find(${coll ?? "?"})`);
+      } else if (name === "find" && (collectionOf(p, recv) || (recv === "this" && inStaticMethod(n) && classOf(n)?.name && collectionOf(p, classOf(n)!.name!.text)))) {
+        const coll = recv === "this" ? collectionOf(p, classOf(n)!.name!.text) : collectionOf(p, recv);
+        const rule = judgeFilter(p, coll, n.arguments[0], sf);
+        if (rule) add(n, rule, `${recv}.find`);
+      } else if (name === "distinct" && /Persist/.test(recv)) {
+        add(n, "D1", "PersistApi.distinct");
+      } else if (name === "findAll") {
+        add(n, "D1", `${recv}.findAll`);
+      } else if (name === "countDocuments" && n.arguments.length === 0) {
+        add(n, "D1", "countDocuments");
+      } else if (name === "aggregate") {
+        const a0 = n.arguments[0]?.getText(sf) ?? "";
+        if (!/^\[\s*\{\s*\$match/.test(a0)) add(n, "D1", "aggregate");
+      } else if (name === "find" && /\.collection\(/.test(recv)) {
+        add(n, "D3", "collection.find");
+      }
+
+      // ── M4: an array field of a singleton-shaped class ──
+      if (["filter", "map", "find", "some", "every", "forEach", "reduce"].includes(name) && /^this\.#?\w+$/.test(recv)) {
+        const c = classOf(n);
+        const field = recv.replace(/^this\.#?/, "");
+        if (c?.name && SINGLETON_CLASS.test(c.name.text) && p.classArrays.get(c.name.text)?.has(field)) {
+          add(n, "M4", `${field}.${name}()`);
+        }
+      }
+    }
+
+    if (ts.isForOfStatement(n)) {
+      const e = strip(n.expression);
+      const t = e.getText(sf);
+      if (ts.isPropertyAccessExpression(e) || ts.isIdentifier(e)) {
+        const tail = (t.split(".").pop() ?? "").replace(/^#/, "");
+        if (isKeptMap(p, e, sf, path) || SINGLETON_RECEIVER.test(t)) add(n, "M2", `for-of ${tail}`);
+        else if (CONNECTIONS.test(tail) && !/Of$|^args/.test(tail)) add(n, "M2c", `for-of ${tail}`);
+        else if (/^this\.#?\w+$/.test(t)) {
+          const c = classOf(n);
+          if (c?.name && SINGLETON_CLASS.test(c.name.text) && p.classArrays.get(c.name.text)?.has(tail)) {
+            add(n, "M4", `for-of ${tail}`);
+          }
+        }
+      }
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  return hits;
+}
+
+/* ───────────────────────── the decision ───────────────────────── */
+
+export const keyOf = (h: { rule: string; file: string; enclosing: string; source: string }): string =>
+  [h.rule, h.file, h.enclosing, h.source].join(" | ");
+
+export interface Classified {
+  ok: Hit[];
+  /** Hits with no line, or more hits of a key than it has lines. */
+  unlisted: Hit[];
+  /** Lines with no hit left: delete them. */
+  stale: AllowEntry[];
+  /** Lines whose verdict is outside the closed set, or have no reason. */
+  bad: AllowEntry[];
+  /** `sweep-2` lines once the sweep has closed (W11). */
+  refused: AllowEntry[];
+}
+
+export function classify(hits: readonly Hit[], allow: readonly AllowEntry[], sweep2Refused = SWEEP_2_REFUSED): Classified {
+  const out: Classified = { ok: [], unlisted: [], stale: [], bad: [], refused: [] };
+  const lines = new Map<string, AllowEntry[]>();
+  for (const a of allow) {
+    if (!(VERDICTS as readonly string[]).includes(a.verdict) || !(RULES as readonly string[]).includes(a.rule) || a.reason.trim() === "") {
+      out.bad.push(a);
+    }
+    if (sweep2Refused && a.verdict === "sweep-2") out.refused.push(a);
+    const k = keyOf(a);
+    if (!lines.has(k)) lines.set(k, []);
+    lines.get(k)!.push(a);
+  }
+  const sorted = [...hits].sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
+  for (const h of sorted) {
+    const pool = lines.get(keyOf(h));
+    if (pool && pool.length > 0) {
+      pool.shift();
+      out.ok.push(h);
+    } else out.unlisted.push(h);
+  }
+  for (const pool of lines.values()) out.stale.push(...pool);
+  return out;
+}
+
+/** `rule | file | enclosing | source | verdict | reason` per line; `#` comments. */
+export function parseAllowlist(text: string): AllowEntry[] {
+  const out: AllowEntry[] = [];
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const [rule = "", file = "", enclosing = "", source = "", verdict = "", ...rest] = line.split(" | ").map((s) => s.trim());
+    out.push({ rule, file, enclosing, source, verdict, reason: rest.join(" | ") });
+  }
+  return out;
+}
+
+/* ───────────────────────── the walk ───────────────────────── */
+
+function walk(dir: string, out: string[] = []): string[] {
+  if (!existsSync(dir)) return out;
+  for (const entry of readdirSync(dir)) {
+    if (entry === "node_modules" || entry === "__tests__" || entry === "migrations") continue;
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) walk(full, out);
+    else if (entry.endsWith(".ts") && !entry.endsWith(".d.ts") && !entry.endsWith(".test.ts")) out.push(full);
+  }
+  return out;
+}
+
+/** Every production `.ts` of the server and of every pack's `src/`, repo-relative. */
+export function sourceFiles(): Array<{ path: string; text: string }> {
+  const roots = [join(SERVER_DIR, "src")];
+  if (existsSync(CONTENT_DIR)) {
+    for (const pack of readdirSync(CONTENT_DIR).sort()) roots.push(join(CONTENT_DIR, pack, "src"));
+  }
+  const out: Array<{ path: string; text: string }> = [];
+  for (const root of roots) {
+    for (const full of walk(root)) {
+      out.push({ path: relative(REPO_ROOT, full).split("\\").join("/"), text: readFileSync(full, "utf8") });
+    }
+  }
+  return out;
+}
+
+export function scanAll(): Hit[] {
+  const files = sourceFiles();
+  const project = buildProject(files, readIndexes(), readCollectionsEnum());
+  return files.flatMap((f) => scanFile(project, f.path, f.text));
+}
+
+function main(): void {
+  const report = process.argv.includes("--report");
+  const hits = scanAll();
+  const allow = existsSync(ALLOWLIST_FILE) ? parseAllowlist(readFileSync(ALLOWLIST_FILE, "utf8")) : [];
+  const r = classify(hits, allow);
+  const byRule = new Map<string, number>();
+  const byVerdict = new Map<string, number>();
+  for (const a of allow) {
+    byVerdict.set(a.verdict, (byVerdict.get(a.verdict) ?? 0) + 1);
+    if (a.verdict !== "FP") byRule.set(a.rule, (byRule.get(a.rule) ?? 0) + 1);
+  }
+  console.log(
+    `check-set-scans: ${hits.length} whole-set read(s), ${r.ok.length} listed. ` +
+      `Not FP, by rule: ${RULES.map((x) => `${x} ${byRule.get(x) ?? 0}`).join(" · ")}. ` +
+      `By verdict: ${VERDICTS.map((v) => `${v} ${byVerdict.get(v) ?? 0}`).join(" · ")}.`,
+  );
+  if (report) for (const h of hits) console.log(`  ${h.rule}\t${h.file}:${h.line}\t${h.enclosing}\t${h.source}`);
+  let failed = false;
+  if (r.unlisted.length > 0) {
+    failed = true;
+    console.error(
+      `\ncheck-set-scans: ${r.unlisted.length} NEW whole-set read(s). The owner of a read is the object whose ` +
+        `state changes when the answer changes: keep the answer there (a keeper on KeptApi, fed by the event ` +
+        `that changes it — a create, a destroy, a move, the act that writes the relation), or query by a ` +
+        `declared index (src/schema/<collection>.yaml). Name the event that keeps the read current. A new ` +
+        `name, wrapper or boolean over the same walk is the same scan. A broadcast or a boot warm whose ` +
+        `answer IS the whole set gets an allowlist line with a reason, in review:`,
+    );
+    for (const h of r.unlisted) console.error(`  ✗ ${h.file}:${h.line}  ${keyOf(h)}`);
+  }
+  if (r.stale.length > 0) {
+    failed = true;
+    console.error(`\ncheck-set-scans: ${r.stale.length} allowlist line(s) match no read any more — delete them (the list only shrinks):`);
+    for (const a of r.stale) console.error(`  − ${keyOf(a)}`);
+  }
+  if (r.bad.length > 0) {
+    failed = true;
+    console.error(`\ncheck-set-scans: lines need a rule (${RULES.join(" ")}), a verdict (${VERDICTS.join(" · ")}) and a reason:`);
+    for (const a of r.bad) console.error(`  ✗ ${keyOf(a)} | ${a.verdict}`);
+  }
+  if (r.refused.length > 0) {
+    failed = true;
+    console.error(`\ncheck-set-scans: sweep-2 has closed; these reads were its to remove:`);
+    for (const a of r.refused) console.error(`  ✗ ${keyOf(a)}`);
+  }
+  process.exit(failed ? 1 : 0);
+}
+
+if (process.argv[1]?.includes("check-set-scans")) main();

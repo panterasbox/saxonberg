@@ -1,0 +1,447 @@
+# check-set-scans allowlist (G1 + G2, sweep-2) — every whole-set read in the
+# server and the packs' src/, keyed WITHOUT line numbers:
+#
+#   rule | file | enclosing function | source | verdict | reason
+#
+# Two reads of one key need two lines. THE LIST ONLY SHRINKS: an unlisted read
+# fails, a line with no read left is stale and fails (delete it), and a line
+# ADDED is a ceiling rise — its own commit, quoting the owner (G10,
+# scripts/ceiling-rises.mjs).
+#
+# Verdicts: LEGIT (a broadcast, a boot warm, an admin or audit read, a reset,
+# a test harness, a pack install — the whole set IS the answer) · FP (the
+# classifier misreads this site; the reason says why) · sweep-5 (a real scan
+# the later sweep removes; "bounded" = the census rated it FINE, a small set)
+# · sweep-2 (this build removes it; refused from W11 on).
+#
+# Seeded at W0 from docs/audits/2026-12-24-scan-census.md (origin/master
+# 4b039af951): each row carries the census's verdict and note. See
+# scripts/check-set-scans.ts for the rules.
+
+M2 | packages/content/energy/src/idea/GridCatalogue.ts | GridCatalogue.carryingW | dispatches.values() | sweep-5 | bounded (census FINE): sums one source over all trunk plans; trunks few
+M2 | packages/content/energy/src/idea/GridCatalogue.ts | GridCatalogue.energizedAtSync | for-of cuts | sweep-5 | bounded (census FINE): scan of current cuts per energization read; cuts usually 0-few
+M2 | packages/content/energy/src/idea/GridCatalogue.ts | GridCatalogue.isCutAt | for-of cuts | sweep-5 | bounded (census FINE): is node under any cut; cuts set tiny (usually empty)
+M2 | packages/content/energy/src/idea/GridCatalogue.ts | GridCatalogue.poweredTrajectory | for-of cuts | sweep-5 | bounded (census FINE): cut scan; tiny set
+M2 | packages/content/energy/src/idea/GridCatalogue.ts | GridCatalogue.refreshSources | for-of ownSources | LEGIT | hourly tick re-reads every own source (all are needed); bounded
+M2 | packages/content/energy/src/idea/GridCatalogue.ts | GridCatalogue.supplyStateAt | for-of cuts | sweep-5 | bounded (census FINE): same cut scan as energizedAtSync
+M4 | packages/content/energy/src/idea/GridCatalogue.ts | GridCatalogue.poweredTrajectory | for-of outages | sweep-5 | bounded (census FINE, gap g6): the outages list is tiny
+M1b | packages/content/trade-ceramics/src/behavior/relines.ts | furnaceOf | findAllByTemplatePath | FP | trie keyed lookup of one row's instances
+M1b | packages/content/trade-diving/src/behavior/surveys.ts | brain.lyingUnderWater | findAllByTemplatePath | FP | trie keyed lookup by row path, takes [0]
+D4 | packages/content/trade-drilling/src/idea/BoreRegistry.ts | BoreRegistry.bookOf | DocumentApi.list | FP | indexed path-prefix read of one address's book
+M1 | packages/content/trade-forestry/src/thing/Billet.ts | Billet.rivableRecipes | allRecipes | sweep-2 | census WARM; plan K/Q table; keep: recipes-by-capability index built at RecipeCatalogue warm
+M1b | packages/content/trade-haulage/src/behavior/hauls.ts | destinationOf | findAllByTemplatePath | FP | trie keyed lookup by path, takes [0]
+D4 | packages/content/trade-haulage/src/idea/RateCardRegistry.ts | RateCardRegistry.cardsOf | DocumentApi.list | FP | indexed prefix read of one carrier's cards; answer is the whole list
+D4 | packages/content/trade-haulage/src/idea/WaybillRegistry.ts | WaybillRegistry.freightOf | DocumentApi.list | sweep-5 | census WARM; keep: index bills by (from,to,filedAt) or keep per-carrier leg counts on bill file
+D4 | packages/content/trade-haulage/src/idea/WaybillRegistry.ts | WaybillRegistry.receiptsOf | DocumentApi.list | FP | indexed prefix read; answer is every receipt of the bailee
+D2 | packages/content/trade-medicine/src/idea/reading/BankReading.ts | BankReading.custodyTrail | ChronicleEntry.find | sweep-2 | census HOT (per-command:analyze (blood bank reading)); keep: add an index {where:1} (or {where:1,tags:1}) on chronicles
+M1b | packages/content/trade-medicine/src/idea/reading/BloodReading.ts | BloodReading.systemMates | findByPathGlob | sweep-5 | bounded (census FINE): glob over species rows (content-bounded) to filter by blood system
+D4 | packages/content/trade-ranching/src/idea/HerdRegistry.ts | HerdRegistry.all | DocumentApi.list | sweep-5 | census WARM; keep: name/keyword index over herds kept on file/update
+M1b | packages/content/trade-ranching/src/idea/HerdRegistry.ts | HerdRegistry.reapStrays | findAllByTemplatePath | sweep-5 | census WARM; keep: index live Livestock by herdId on mint/destruct
+M2 | packages/content/trade-tailoring/src/thing/CutPieces.ts | CutPieces.sewPlan | PATTERNS.keys() | FP | fixed static pattern vocabulary
+M2 | packages/content/transport/src/idea/LaneCatalogue.ts | LaneCatalogue.allLanes | lanes.values() | FP | private allLanes has no callers (dead)
+M2 | packages/content/transport/src/idea/LaneCatalogue.ts | LaneCatalogue.laneLabelFor | lanes.entries() | sweep-5 | census WARM; keep: node→lanes index at compile (lanesAt)
+D4 | packages/content/water/src/idea/WaterRightRegistry.ts | WaterRightRegistry.filedRightsOn | DocumentApi.list | FP | indexed prefix read of one reach's rights
+M2 | packages/content/water/src/idea/WatercourseCatalogue.ts | WatercourseCatalogue.allReaches | reaches.values() | FP | public allReaches has no callers
+M2 | packages/content/water/src/idea/WatercourseCatalogue.ts | WatercourseCatalogue.readWater | sharedReads.keys() | FP | LRU eviction takes first key only
+M2 | packages/content/water/src/idea/WatercourseCatalogue.ts | WatercourseCatalogue.riverStateAt | riverCache.keys() | FP | LRU eviction takes first key only
+M2 | packages/content/water/src/idea/WatercourseCatalogue.ts | WatercourseCatalogue.tributariesOfSync | descriptors.values() | sweep-5 | bounded (census FINE): scans all river descriptors for mouths into one course; content-bounded
+M2 | packages/content/water/src/idea/WatercourseCatalogue.ts | WatercourseCatalogue.works | reaches.values() | sweep-5 | bounded (census FINE): rebuilds union of every reach's works each call; content-bounded
+D1 | packages/server/src/backend/AppBootstrap.ts | AppBootstrap.run | UpdateEvent.find | FP | boot; sort at -1 limit 1 (at index exists)
+D3 | packages/server/src/backend/ArchiveStore.ts | ArchiveStore.readAll | collection.find | LEGIT | archive full read
+M2c | packages/server/src/backend/Backend.ts | Backend.closeAllConnections | socketsBySocketId.entries() | LEGIT | shutdown closes every socket
+M1b | packages/server/src/backend/BootstrapManager.ts | BootstrapManager.run | findAllByTemplatePath | LEGIT | boot keyed lookups
+M1 | packages/server/src/backend/BroadcastFeed.ts | BroadcastFeed.pushShowTo | SocialApi.online | sweep-2 | census WARM; plan K/Q table; keep: online count kept on connect/disconnect
+M2c | packages/server/src/backend/BroadcastFeed.ts | BroadcastFeed.ensureSubscribed | connections.keys() | LEGIT | reaction delta broadcast to every overlay
+M2c | packages/server/src/backend/BroadcastFeed.ts | BroadcastFeed.ensureSubscribed | for-of connections | sweep-5 | bounded (census FINE): scans overlay connections for one streamer; small set
+M2c | packages/server/src/backend/BroadcastFeed.ts | BroadcastFeed.hasSocketsFor | connections.values() | sweep-5 | bounded (census FINE): any socket for player; small set
+M2c | packages/server/src/backend/BroadcastFeed.ts | BroadcastFeed.ownChannelSockets | connections.values() | sweep-5 | bounded (census FINE): per chat line scans overlay players + channelsFor; bounded by streamers
+M2c | packages/server/src/backend/BroadcastFeed.ts | BroadcastFeed.ownChannelSockets | for-of connections | sweep-5 | bounded (census FINE): inner per-player socket scan
+M2c | packages/server/src/backend/BroadcastFeed.ts | BroadcastFeed.pushRelayRetracted | for-of sockets | FP | iterates a local result list
+M2c | packages/server/src/backend/BroadcastFeed.ts | BroadcastFeed.pushShowToPlayer | for-of connections | sweep-5 | bounded (census FINE): scan overlay connections for one player
+M3 | packages/server/src/backend/CmsRoutes.ts | CmsRoutes.setup | CmsApi.listTree() | LEGIT | CMS tree listing
+M3 | packages/server/src/backend/CmsRoutes.ts | CmsRoutes.setup | DiagnosticApi.list() | LEGIT | admin diagnostics listing
+M2 | packages/server/src/backend/ConnectionManager.ts | ConnectionManager.clearAll | interactivesBySocketId.values() | LEGIT | clear-all sweep
+M2 | packages/server/src/backend/ConnectionManager.ts | ConnectionManager.getAllInteractives | interactivesBySocketId.values() | FP | ACCESSOR of the kept interactive index
+M2 | packages/server/src/backend/ConnectionManager.ts | ConnectionManager.getSocketIds | interactivesBySocketId.keys() | FP | ACCESSOR of the kept interactive index
+M3 | packages/server/src/backend/HelpRoutes.ts | HelpRoutes.setup | HelpApi.listKind() | LEGIT | help listing by kind
+M2 | packages/server/src/backend/PersistenceManager.ts | PersistenceManager.allSchemaDocs | schemaDocs.values() | FP | ACCESSOR of schemaDocs
+M2 | packages/server/src/backend/PersistenceManager.ts | PersistenceManager.dropUndeclaredIndexes | schemaDocs.values() | LEGIT | boot index maintenance
+M2 | packages/server/src/backend/PersistenceManager.ts | PersistenceManager.plannedIndexes | for-of STAMP_COLLECTIONS | LEGIT | boot index planning over fixed stamp collections
+M2 | packages/server/src/backend/PersistenceManager.ts | PersistenceManager.plannedIndexes | schemaDocs.values() | LEGIT | boot index planning
+M2 | packages/server/src/backend/PersistenceManager.ts | PersistenceManager.stats | _qstats.entries() | LEGIT | stats report (admin)
+M2 | packages/server/src/backend/PersistenceManager.ts | PersistenceManager.stats | for-of _ostats | LEGIT | stats report (admin)
+M2 | packages/server/src/backend/PersistenceManager.ts | _qdump | _qstats.entries() | LEGIT | query stats dump (admin)
+M3 | packages/server/src/backend/StudioRoutes.ts | StudioRoutes.setup | StudioApi.listBlueprints() | LEGIT | studio blueprint listing
+M3 | packages/server/src/backend/StudioRoutes.ts | StudioRoutes.setup | StudioApi.listMixins() | LEGIT | studio mixin listing
+M3 | packages/server/src/backend/TestHooks.ts | TestHooks.handCharacter | Currency.all() | FP | fixed currency vocabulary
+M2c | packages/server/src/backend/TwitchStaging.ts | TwitchStaging.notify | for-of sockets | LEGIT | broadcast to staging sockets
+M3 | packages/server/src/mud/api/banking.ts | BankingApi.compactCurrency | Currency.all() | FP | fixed currency vocabulary
+M2 | packages/server/src/mud/api/hot-reload.ts | HotReloadApi.getRegisteredPaths | registry.keys() | FP | ACCESSOR of the hot-reload registry
+M1 | packages/server/src/mud/api/mql/resolver.ts | resolveChain | findByMixin | FP | mixin bucket index read
+M1 | packages/server/src/mud/api/mql/resolver.ts | resolveSeed | findTemplatesByPath | sweep-5 | census WARM; keep: index Template records by path on create/destroy
+M1 | packages/server/src/mud/api/mql/resolver.ts | visibleInsideDeep | getDeepContents | FP | per-object subtree the :I query asked for
+M1 | packages/server/src/mud/api/mql/resolver.ts | wholeRegistry | getAllObjects | LEGIT | gated explicit world-scope MQL; records scan cost
+M1b | packages/server/src/mud/api/mql/resolver.ts | candidatesForScopePart | findAllByTemplatePath | FP | trie keyed lookup
+M1b | packages/server/src/mud/api/mql/resolver.ts | candidatesForScopePart | findByPathGlob | FP | trie glob by user pattern
+M1b | packages/server/src/mud/api/mql/resolver.ts | resolveSeed | findAllByTemplatePath | FP | trie keyed lookup
+M1b | packages/server/src/mud/api/mql/resolver.ts | resolveSeed | findByPathGlob | FP | trie glob by user pattern
+D1 | packages/server/src/mud/api/persist.ts | PersistApi.distinct | PersistApi.distinct | FP | generic distinct forwarder
+D3 | packages/server/src/mud/api/persist.ts | PersistApi.find | PersistApi.find(?) | FP | generic find forwarder
+D1 | packages/server/src/mud/api/standing.ts | StandingApi.rollOf | User.find | sweep-2 | census HOT (per-command:floor counts/govern/vote (VoteLogic.readRoll)); keep: per-stock roll kept on standing posting + user create/delete
+M2 | packages/server/src/mud/api/stuff.ts | StuffApi.registryReadStats | registryReads.values() | LEGIT | registry read stats (admin)
+D3 | packages/server/src/mud/lib/advancement/Advancement.ts | AdvancementMixin.transcriptEntries | TranscriptEntry.find | FP | query is {owner[,discipline]}, indexed
+M1 | packages/server/src/mud/lib/archetype/Archetype.ts | Archetype.effectiveRows | allRecipes | sweep-5 | bounded (census FINE): scans every recipe for one industry; content-bounded
+D1 | packages/server/src/mud/lib/archive/ArchiveEvent.ts | ArchiveEvent.newest | ArchiveEvent.find | FP | {at:-1} indexed sort+limit (archive log)
+D1 | packages/server/src/mud/lib/banking/AccountBalance.ts | AccountBalance.warm | AccountBalance.find | LEGIT | boot warm builds the kept balance index
+M2 | packages/server/src/mud/lib/banking/AccountBalance.ts | AccountBalance.cached | index.entries() | FP | ACCESSOR of the warmed index
+M2 | packages/server/src/mud/lib/banking/AccountBalance.ts | AccountBalance.cachedOverdraftByCurrency | entries.values() | LEGIT | conservation audit overdraft
+M2 | packages/server/src/mud/lib/banking/AccountBalance.ts | AccountBalance.cachedOverdraftByCurrency | index.entries() | LEGIT | conservation audit overdraft
+M2 | packages/server/src/mud/lib/banking/AccountBalance.ts | AccountBalance.cachedTotalsByCurrency | entries.values() | LEGIT | conservation audit totals (could be running sums)
+M2 | packages/server/src/mud/lib/banking/AccountBalance.ts | AccountBalance.cachedTotalsByCurrency | index.entries() | LEGIT | conservation audit totals (could be running sums)
+M2 | packages/server/src/mud/lib/banking/Currency.ts | Currency.all | _records.values() | FP | fixed currency vocabulary
+M2 | packages/server/src/mud/lib/banking/Currency.ts | Currency.bySign | _records.values() | FP | fixed currency vocabulary
+M2 | packages/server/src/mud/lib/banking/Currency.ts | Currency.of | _records.keys() | FP | fixed currency vocabulary
+D1 | packages/server/src/mud/lib/banking/SupplyAggregate.ts | SupplyAggregate.warm | SupplyAggregate.find | LEGIT | boot warm builds supply index
+M2 | packages/server/src/mud/lib/banking/SupplyAggregate.ts | SupplyAggregate.allCached | index.entries() | FP | ACCESSOR of the warmed index
+M1b | packages/server/src/mud/lib/behavior/restocks.ts | isFungible | findAllByTemplatePath | FP | trie keyed lookup, takes [0]
+M1b | packages/server/src/mud/lib/boundary/Exitable.ts | ExitableMixin.getObviousNeighbours | findAllByTemplatePath | FP | trie keyed lookup per exit
+M2c | packages/server/src/mud/lib/character/Avatar.ts | Avatar.sendMessage | for-of interactives | FP | per-object own interactives
+D2 | packages/server/src/mud/lib/chattel/ChattelEvent.ts | ChattelEvent.findByChattelId | ChattelEvent.find | sweep-5 | bounded (census FINE): UNINDEXED find by chattelId; unused today
+D1 | packages/server/src/mud/lib/chattel/ChattelRecord.ts | ChattelRecord.findAll | ChattelRecord.find | LEGIT | boot index rebuild source
+D2 | packages/server/src/mud/lib/chattel/ChattelRecord.ts | ChattelRecord.findByChattelId | ChattelRecord.find | sweep-2 | census HOT (per-event:destruct of every titled good (ChattelApi.release)); keep: add an index {chattelId:1} (unique) on chattel
+M1 | packages/server/src/mud/lib/command/CommandController.ts | CommandController.resolveScreen | findByMixin | sweep-5 | census WARM; keep: index displays by paired driver on pair/unpair
+D1 | packages/server/src/mud/lib/config/AppSettings.ts | AppSettings.warm | AppSettings.find | LEGIT | boot warm
+M2c | packages/server/src/mud/lib/connection/HasInteractive.ts | HasInteractiveMixin.getPortraitUrl | for-of interactives | FP | per-object own interactives
+D4 | packages/server/src/mud/lib/document/DocumentCatalogue.ts | DocumentCatalogue.named | DocumentApi.listOfKind | sweep-5 | census WARM; keep: keyword index per kind kept on document save/delete
+M3 | packages/server/src/mud/lib/document/DocumentCatalogue.ts | DocumentCatalogue.all | DocumentApi.listOfKind() | LEGIT | whole-kind read used to build catalogue indexes/snapshots
+M3 | packages/server/src/mud/lib/document/DocumentCatalogue.ts | DocumentCatalogue.under | DocumentApi.list() | FP | indexed prefix read
+D4 | packages/server/src/mud/lib/expanse/FrameSited.ts | FrameSitedMixin.lyingHere | DocumentApi.berthRollOf | FP | indexed exact-path read of one berth roll
+M1 | packages/server/src/mud/lib/ground/Floor.ts | FloorMixin.supportLoadKgOf | getDeepContents | FP | per-object subtree mass of one occupant
+M1 | packages/server/src/mud/lib/husbandry/Bonded.ts | BondedMixin.takeName | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: name index over connected avatars kept on connect/rename
+D1 | packages/server/src/mud/lib/parcel/ParcelRecord.ts | ParcelRecord.findAll | ParcelRecord.find | sweep-2 | census HOT (per-command:let/evict (heldUnitOf), ascent gate, estate); keep: grant-holder index in ParcelRegistry kept on grant/revoke (or db index on grants.holder)
+D3 | packages/server/src/mud/lib/persistence/Document.ts | Document.find | PersistApi.find(?) | FP | generic find forwarder
+M3 | packages/server/src/mud/lib/persistence/KeyedHosts.ts | KeyedHosts.find | KeyedHosts.all() | FP | keyed pair index lookup
+M1b | packages/server/src/mud/lib/persistence/Persistable.ts | PersistableMixin.reseedCast | findAllByTemplatePath | FP | StuffApi.findAllByTemplatePath is a PathTrie keyed lookup (exact + own subtree), not a world scan
+M2 | packages/server/src/mud/lib/quantity.ts | Quantity._registeredScales | for-of tagTableRegistry | LEGIT | tag-table reload diff over the small registered-scale registry (admin/reload)
+M1 | packages/server/src/mud/lib/residency/Census.ts | Census.takeCensus | findByMixin | LEGIT | census of circulating stock once per spawn sweep (24 game-h); counts per region/key could be kept on circulate/destroy
+M3 | packages/server/src/mud/lib/species/Mind.ts | MindMixin.setTemperament | Disposition.all() | FP | fixed vocabulary in an error message
+M2 | packages/server/src/mud/lib/standing/DerivedStandingCache.ts | DerivedStandingCache._clearAllForTesting | for-of instances | LEGIT | test/HMR seam clearing every cache
+D1 | packages/server/src/mud/lib/standing/RenownStanding.ts | RenownStanding.warm | RenownStanding.find | LEGIT | boot/post-recompute warm that BUILDS the kept renown index
+M2 | packages/server/src/mud/lib/standing/RenownStanding.ts | RenownStanding.cached | index.entries() | FP | ACCESSOR: returns the kept index itself
+D1 | packages/server/src/mud/lib/standing/StandingLine.ts | StandingLine.all | StandingLine.find | LEGIT | full-ledger fold rebuild (recompute) inside the one writer
+D1 | packages/server/src/mud/lib/standing/StandingLine.ts | StandingLine.lastNumber | StandingLine.find | FP | sort {n:-1} limit 1 on indexed n — one row (runs per standing write but cheap)
+D4 | packages/server/src/mud/lib/storage/Store.ts | StoreMixin.allClaims | DocumentApi.list | sweep-2 | census WARM; plan K/Q table; keep: keep claims by depositor/poolKey (card keys) on receipt file/settle; _claimsCache exists
+M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.landingsNow | findAllByTemplatePath | FP | trie read of the structure's own extent
+M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.landingsNow | findByPathGlob | FP | trie read of the structure's own extent
+M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.membersOf | findAllByTemplatePath | FP | trie read of the storey's own extent subtree (keyed by path)
+M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.membersOf | findByPathGlob | FP | trie subtree glob under the storey's extent
+M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.residentMembers | findAllByTemplatePath | FP | trie read of the structure's own extent
+M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.residentMembers | findByPathGlob | FP | trie read of the structure's own extent
+D2 | packages/server/src/mud/lib/stuff/Template.ts | Template.findByClass | PersistApi.find(content) | LEGIT | catalogue boot warm by class (Brand/Discipline/Spell); unindexed {class} but boot-only
+D5 | packages/server/src/mud/lib/stuff/Template.ts | Template.findWhereDataHas | PersistApi.find(content) | sweep-5 | bounded (census FINE): unindexed {data.censusKey:$exists} content scan, but once a game day
+D1 | packages/server/src/mud/lib/time/WorldClockState.ts | WorldClockState.loadOrSeed | WorldClockState.find | LEGIT | boot load/seed of the single world-clock row
+D3 | packages/server/src/mud/lib/trait/Dispositioned.ts | DispositionedMixin.dispositionEntries | DispositionEntry.find | FP | owner / owner+disposition — indexed
+M1b | packages/server/src/mud/lib/vitals/Vitals.ts | VitalsMixin.recordRevival | findAllByTemplatePath | FP | trie keyed lookup by identity path
+M1b | packages/server/src/mud/lib/vitals/Vitals.ts | VitalsMixin.renewSustained | findAllByTemplatePath | FP | trie keyed lookup by identity path
+M1b | packages/server/src/mud/lib/vitals/Vitals.ts | VitalsMixin.shockCircuitLive | findAllByTemplatePath | FP | trie keyed lookup by identity path
+M3 | packages/server/src/mud/lib/wiki/Section.ts | Sections.find | Sections.list() | FP | parses one wiki body's sections
+M3 | packages/server/src/mud/lib/wiki/components/materials.ts | WikiMaterials.render | MaterialApi.all() | sweep-5 | bounded (census FINE): filters every authored material by capability/kind; bounded content set, frozen output
+M2c | packages/server/src/mud/platform/idea/Login.ts | Login.handleEnvelope | for-of interactives | FP | a Login's own sockets (tiny per-object set)
+M2c | packages/server/src/mud/platform/idea/Login.ts | Login.handleMessage | for-of interactives | FP | a Login's own sockets (tiny per-object set)
+D4 | packages/server/src/mud/platform/idea/ShipRegister.ts | ShipRegister.entries | DocumentApi.list | LEGIT | whole-register listing over an indexed path prefix (caller not found; entryNamed is keyed)
+D4 | packages/server/src/mud/platform/idea/api/AccessTokenLogic.ts | AccessTokenLogic.held | DocumentApi.accessTokensOf | FP | card-key indexed read (playerId)
+M2 | packages/server/src/mud/platform/idea/api/AccessTokenLogic.ts | AccessTokenLogic.stampUse | for-of lastStamped | FP | prunes a tiny last-minute throttle map
+D2 | packages/server/src/mud/platform/idea/api/AccountabilityLogic.ts | institutionRecordImpl | AccountabilityEvent.find | sweep-2 | census HOT (per-command:chronicle (institution record)); keep: add indexes {victimFor:1} and {killerFor:1} on accountability_events
+M1 | packages/server/src/mud/platform/idea/api/AddressLogic.ts | AddressLogic.settleStreetLighting | findByMixin | LEGIT | nightly settlement of every lit street (whole-set by design)
+M1 | packages/server/src/mud/platform/idea/api/AppLogic.ts | AppLogic.tellEveryone | getAllInteractives | LEGIT | broadcast to every connection
+M1 | packages/server/src/mud/platform/idea/api/AttendantLogic.ts | AttendantLogic.allPoints | findByMixin | sweep-2 | census HOT (per-tick:15s lease sweep + per-event:player disconnect); keep: keep a set of points with live leases/queue (add on lease/enqueue, drop when empty) + customer→points map
+D1 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | auditCurrency | LedgerEntry.find | LEGIT | boot conservation audit over the full ledger
+D1 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | recomputeSupplyImpl | LedgerEntry.find | LEGIT | audit/repair full ledger scan
+D1 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | recomputeSupplyImpl | SupplyAggregate.find | LEGIT | audit/repair, one-row collection
+D1 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | restampCustodiansImpl | AccountBalance.find | LEGIT | repair/restamp of every account
+D2 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | bumpSupply | SupplyAggregate.find | FP | bank_supply holds ~one row (schema: no index needed)
+D2 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | repairCopies | AccountBalance.find | LEGIT | repair of copies (unindexed currency, repair-only)
+D2 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | repairCopies | SupplyAggregate.find | LEGIT | repair; bank_supply is one row per currency
+M1 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | branchOfImpl | findByMixin | sweep-5 | bounded (census FINE): scans the BankMixin bucket for one bank key; handful of banks
+M1b | packages/server/src/mud/platform/idea/api/BankingLogic.ts | liveCoinOf | findAllByTemplatePath | FP | trie keyed lookup of the coin row
+M2 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | indexedAccounts | for-of index | sweep-2 | census HOT (per-command:pay/bank/buy/payroll (every account-by-owner/id lookup)); keep: secondary maps owner→ids and owner+bank→id kept by AccountBalance.save; use index.get(id) for byId
+M3 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | bootAuditImpl | Currency.all() | FP | fixed currency vocabulary
+M3 | packages/server/src/mud/platform/idea/api/CardLogic.ts | CardLogic.list | resolveRegistry().list() | FP | per-interactive card list (keyed)
+D4 | packages/server/src/mud/platform/idea/api/CmsLogic.ts | CmsLogic.holdsReadably | DocumentApi.foldersUnder | FP | skip-scan over path index
+D4 | packages/server/src/mud/platform/idea/api/CmsLogic.ts | CmsLogic.holdsReadably | DocumentApi.list | sweep-2 | census WARM; plan K/Q table; keep: existence query (limit 1 under prefix) instead of listing the subtree
+D4 | packages/server/src/mud/platform/idea/api/CmsLogic.ts | CmsLogic.listTreeImpl | DocumentApi.foldersUnder | FP | skip-scan over path index
+D4 | packages/server/src/mud/platform/idea/api/CmsLogic.ts | CmsLogic.listTreeImpl | DocumentApi.list | sweep-2 | census WARM; plan K/Q table; keep: depth/parent field indexed on documents, or a depth+1 regex query; foldersUnder already skip-scans
+D4 | packages/server/src/mud/platform/idea/api/CmsLogic.ts | CmsLogic.searchDocuments | DocumentApi.listMatching | LEGIT | CMS document search (regex match in store)
+M3 | packages/server/src/mud/platform/idea/api/CmsLogic.ts | CmsLogic.listTreeImpl | SourceTreeApi.list() | FP | one directory listing
+M3 | packages/server/src/mud/platform/idea/api/CmsLogic.ts | listSourceDir | SourceTreeApi.list() | LEGIT | CMS search walks source folders
+M2 | packages/server/src/mud/platform/idea/api/CombatLogic.ts | orderCoupImpl | for-of pendingCoups | FP | tiny transient map of held coups
+D4 | packages/server/src/mud/platform/idea/api/CommandLogic.ts | CommandLogic.preloadAll | DocumentApi.listOfKind | LEGIT | boot preload of every command-view
+M2 | packages/server/src/mud/platform/idea/api/CommandLogic.ts | CommandLogic.allDefinitions | commands.values() | FP | ACCESSOR: CommandApi.allDefinitions over the kept command map
+M2 | packages/server/src/mud/platform/idea/api/CommandLogic.ts | verbsRequiringImpl | commands.values() | sweep-5 | bounded (census FINE): bounded command set
+M2 | packages/server/src/mud/platform/idea/api/CommandLogic.ts | whichImpl | commands.values() | sweep-5 | bounded (census FINE): bounded command set, only on a miss
+D1 | packages/server/src/mud/platform/idea/api/CompactLogic.ts | inJuryPoolImpl | User.find | FP | sort by indexed createdAt, limit 1
+D2 | packages/server/src/mud/platform/idea/api/CompactLogic.ts | accountOfPlayer | User.find | sweep-2 | census HOT (per-command:office seat (seatRefusal), standing/front-page host line (publicFaceOf), compact account reads for offline players); keep: add index {playerIds:1} on users
+M1 | packages/server/src/mud/platform/idea/api/CompactLogic.ts | CompactLogic.committeeMembersOf | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: org roster of connected members kept on login/logout + hire/appoint
+M1 | packages/server/src/mud/platform/idea/api/ConnectionLogic.ts | ConnectionLogic.endSessions | getAllInteractives | sweep-5 | bounded (census FINE): rare event
+M1 | packages/server/src/mud/platform/idea/api/ConnectionLogic.ts | ConnectionLogic.endTokenSessions | getAllInteractives | sweep-5 | bounded (census FINE): rare event
+M1 | packages/server/src/mud/platform/idea/api/ConnectionLogic.ts | ConnectionLogic.originOf | getAllInteractives | sweep-2 | census HOT (per-command:who / roster rows (composeRow per target) + profile); keep: playerId→interactive map in ConnectionManager, or read the avatar's own interactives
+M3 | packages/server/src/mud/platform/idea/api/ConnectionLogic.ts | ConnectionLogic.providers | providerCatalogue().all() | FP | small fixed provider catalogue
+M1 | packages/server/src/mud/platform/idea/api/ContainmentLogic.ts | carriesCoin | getDeepContents | sweep-5 | bounded (census FINE): deep-walks the moved item's own contents; per-object subtree, usually small
+D2 | packages/server/src/mud/platform/idea/api/ContractLogic.ts | owedNoticesImpl | ContractRecord.find | sweep-2 | census HOT (per-event:login (Avatar owed notices)); keep: add index {lapsesOwed:1} on contracts
+M1 | packages/server/src/mud/platform/idea/api/ContractLogic.ts | claimantStuff | connectedAvatars | sweep-2 | census HOT (per-tick:30s contract watch sweep, per claimed watch); keep: identity→avatar map (PlayerApi has avatarsByPlayerId) + isConnected
+M1b | packages/server/src/mud/platform/idea/api/ContractLogic.ts | boardRulesAt | findAllByTemplatePath | FP | trie keyed lookup
+M1b | packages/server/src/mud/platform/idea/api/ContractLogic.ts | postImpl | findAllByTemplatePath | FP | trie keyed lookup
+M1b | packages/server/src/mud/platform/idea/api/ContractLogic.ts | resolveDestination | findAllByTemplatePath | FP | trie keyed lookup
+M3 | packages/server/src/mud/platform/idea/api/CorpoLogic.ts | CorpoLogic.listBrands | catalogue().allBrands() | FP | ACCESSOR: CorpoApi.listBrands returns the catalogue
+M3 | packages/server/src/mud/platform/idea/api/CorpoLogic.ts | CorpoLogic.listCorpos | catalogue().allCorpos() | FP | ACCESSOR: CorpoApi.listCorpos returns the catalogue
+D4 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.casesKeyed | DocumentApi.findKept | FP | card-key indexed read
+D4 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.casesOf | DocumentApi.listKept | sweep-2 | census WARM; plan K/Q table; keep: read by the existing 'state' card key (open states) instead of every case
+D4 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.courts | DocumentApi.listOfKind | sweep-5 | bounded (census FINE): handful of court documents; courtWords finds one by path
+M1 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.accusedBodies | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: ask avatar.isConnected() instead of building the connected set
+M1 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.contestCase | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: jury-pool roster of connected eligible accounts kept on login/logout
+M1 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.courtDayMoved | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: set of live broadcasting hosts kept on Rodney app start/stop
+M1 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.moderatorBodies | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: avatar.isConnected()
+M1 | packages/server/src/mud/platform/idea/api/CraftingLogic.ts | CraftingLogic.recipeTaking | allRecipes | sweep-5 | bounded (census FINE): bounded recipe set
+M1 | packages/server/src/mud/platform/idea/api/CraftingLogic.ts | mintFromBuildImpl | allRecipes | sweep-5 | bounded (census FINE): matches against every recipe; bounded content set
+M3 | packages/server/src/mud/platform/idea/api/CraftingLogic.ts | resolveBrandPath | CorpoApi.listBrands() | sweep-5 | bounded (census FINE): handful of brands
+D3 | packages/server/src/mud/platform/idea/api/DiagnosticLogic.ts | DiagnosticLogic.list | PersistApi.find(diagnostics) | LEGIT | errors listing with limit; empty filter sorts ts with no {ts} index (TTL-bounded)
+D3 | packages/server/src/mud/platform/idea/api/DocumentLogic.ts | findByKeyImpl | StoredDocument.find | FP | card-key indexed read
+D5 | packages/server/src/mud/platform/idea/api/DocumentLogic.ts | foldersUnderImpl | StoredDocument.find | FP | indexed skip-scan
+D5 | packages/server/src/mud/platform/idea/api/DocumentLogic.ts | listMatchingGated | StoredDocument.find | FP | indexed path prefix + match
+D4 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | EmploymentLogic.applicationRowsFor | DocumentApi.findKept | FP | card-key indexed read
+D4 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | EmploymentLogic.frontHiring | DocumentApi.listOfKind | LEGIT | front-page listing of every open ad (memoized by route)
+D4 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | EmploymentLogic.waitingFor | DocumentApi.findKept | sweep-5 | bounded (census FINE): indexed 'awaiting' read of open hires realm-wide, filtered by the reader's authority
+D4 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | hiresOfApplicant | DocumentApi.findKept | FP | card-key indexed read
+D4 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | hiresOfOrganization | DocumentApi.listKept | sweep-2 | census WARM; plan K/Q table; keep: query the 'awaiting' / state card key scoped to the org
+M1 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | EmploymentLogic.tellAuthorities | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: authority→holders index, intersect with connected
+M1 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | allBusinessesImpl | findByMixin | sweep-2 | census HOT (per-tick:roster tick + per-command:every keyed business lookup (businessByKey, buysFor)); keep: invalidate the business cache on Business create/destroy/operating change instead of re-enumerating to validate 
+M1 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | fillRosters | findByMixin | LEGIT | one enumeration that BUILDS the kept roster map
+M1 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | findOrganizationImpl | findByMixin | sweep-2 | census WARM; plan K/Q table; keep: name/key→organization map kept on Organization create/destroy
+M1 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | liveBodyOf | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: identity→avatar map + isConnected (PlayerApi.findAvatarByPlayerId)
+M1 | packages/server/src/mud/platform/idea/api/FireLogic.ts | onFireTickImpl | getAllInteractives | sweep-2 | census HOT (per-tick:fire interval); keep: kept set of burning objects (on ignite/extinguish), intersected with occupied rooms
+D4 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.allBills | DocumentApi.list | sweep-2 | census WARM; plan K/Q table; keep: bill-state card key so reconcile/mine read open bills only
+D4 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.electionsFiled | DocumentApi.list | sweep-2 | census WARM; plan K/Q table; keep: keep the open/latest election pointer on the house, or sort n desc limit 1
+D4 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.lawNamed | DocumentApi.list | sweep-5 | bounded (census FINE): ~130 laws, occasional verb
+D4 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.myBodies | DocumentApi.listOfKind | sweep-5 | census WARM; keep: member→bodies index on roll admission
+M1 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.tellAuthor | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: author.isConnected()
+D3 | packages/server/src/mud/platform/idea/api/ForumsLogic.ts | ForumsLogic.readArgumentLens | Entry.find | sweep-2 | census HOT (per-event:forum subscription re-resolve (subject rail per viewer, per ordered subject)); keep: keep an open-objection count per subject on entry post/resolve
+M3 | packages/server/src/mud/platform/idea/api/GovernmentLogic.ts | GovernmentLogic.listGovernments | catalogue().allGovernments() | FP | ACCESSOR: catalogue's own list; no callers outside the Api
+D4 | packages/server/src/mud/platform/idea/api/GroupLogic.ts | GroupLogic.groupsOf | DocumentApi.findKept | FP | indexed read: kind + keys.members wildcard index, per key
+D4 | packages/server/src/mud/platform/idea/api/GroupLogic.ts | GroupLogic.heldBy | DocumentApi.findKept | FP | indexed read: kind + keys.<field> wildcard index
+D4 | packages/server/src/mud/platform/idea/api/GroupLogic.ts | GroupLogic.heldBy | DocumentApi.listKept | FP | indexed path-prefix read of the actor's own home groups
+M1b | packages/server/src/mud/platform/idea/api/IllustrationLogic.ts | IllustrationLogic.exhibitedAt | findAllByTemplatePath | FP | byTemplatePath index lookup
+M1b | packages/server/src/mud/platform/idea/api/IllustrationLogic.ts | IllustrationLogic.hung | findAllByTemplatePath | FP | byTemplatePath index lookup (exact + glob bucket)
+M1b | packages/server/src/mud/platform/idea/api/IllustrationLogic.ts | IllustrationLogic.liveAt | findAllByTemplatePath | FP | byTemplatePath index lookup
+D1 | packages/server/src/mud/platform/idea/api/LaborLogic.ts | LaborLogic.earliestBucket | LaborEvent.find | FP | empty filter but sort on indexed bucket + limit 1 = index min
+M1b | packages/server/src/mud/platform/idea/api/LocomotionLogic.ts | LocomotionLogic.allModes | findByPathGlob | FP | path-glob index over eleven LocomotionMode rows
+M1 | packages/server/src/mud/platform/idea/api/MagicLogic.ts | decoyNameForImpl | findByMixin | sweep-2 | census WARM; plan K/Q table; keep: keep a small decoy pool (e.g. one name per identifiable class) on register/unregister
+M3 | packages/server/src/mud/platform/idea/api/MagicLogic.ts | spellsViewImpl | catalogue().allSpells() | LEGIT | `spells` view renders the whole spell grid
+D1 | packages/server/src/mud/platform/idea/api/ModerationLogic.ts | seedEntries | ModerationEvent.find | FP | empty filter, sort on indexed n + limit 1 = index max
+D2 | packages/server/src/mud/platform/idea/api/ModerationLogic.ts | homeSubject | User.find | sweep-2 | census HOT (per-command:mod/conduct (home inspect/flag of an offline member)); keep: add an index {playerIds:1} on users
+D2 | packages/server/src/mud/platform/idea/api/ModerationLogic.ts | storedSubjectNamed | User.find | sweep-2 | census HOT (per-command:mod/report by name (offline subject)); keep: add an index {playerIds:1} on users
+D5 | packages/server/src/mud/platform/idea/api/ModerationLogic.ts | storedSubjectNamed | PersistedRecord.find | FP | indexed scope prefix; name compare over avatar rows (one name)
+D3 | packages/server/src/mud/platform/idea/api/NarrativeLogic.ts | lookBackRows | TranscriptEntry.find | FP | owner-indexed transcript read (one owner)
+D4 | packages/server/src/mud/platform/idea/api/NavigationLogic.ts | NavigationLogic.readMapRows | DocumentApi.readMaps | FP | path-prefix read of one owner's map docs
+M2 | packages/server/src/mud/platform/idea/api/NavigationLogic.ts | NavigationLogic.saveMapRow | sessionMaps.keys() | FP | keys().next() = LRU eviction, O(1)
+D1 | packages/server/src/mud/platform/idea/api/PackLogic.ts | PackLogic.orphans | PersistApi.find(content) | LEGIT | admin orphans census
+D1 | packages/server/src/mud/platform/idea/api/PackLogic.ts | PackLogic.reprovision | PersistApi.find(pack_installs) | LEGIT | admin reprovision
+D1 | packages/server/src/mud/platform/idea/api/PackLogic.ts | PackLogic.status | PersistApi.find(pack_installs) | LEGIT | admin `pack status`
+D1 | packages/server/src/mud/platform/idea/api/PackLogic.ts | bootManifestImpl | PersistApi.find(pack_installs) | LEGIT | boot manifest: every install
+D1 | packages/server/src/mud/platform/idea/api/PackLogic.ts | loadSettingsSingleton | PersistApi.find(app_settings) | FP | app_settings singleton row
+D2 | packages/server/src/mud/platform/idea/api/PackLogic.ts | reportTestOnlyRefusals | PersistApi.find(content) | LEGIT | pack install/report: rows stamped by one pack
+D3 | packages/server/src/mud/platform/idea/api/PackLogic.ts | computeKindPlan | PersistApi.find(?) | LEGIT | pack install plan
+D3 | packages/server/src/mud/platform/idea/api/PackLogic.ts | dbRowForKey | PersistApi.find(?) | LEGIT | pack install: one key's row
+D3 | packages/server/src/mud/platform/idea/api/PackLogic.ts | stampedRowsOf | PersistApi.find(?) | LEGIT | pack install plan
+D3 | packages/server/src/mud/platform/idea/api/PackLogic.ts | stampedRowsOf | PersistApi.find(?) | LEGIT | pack install: rows stamped by the pack
+M1b | packages/server/src/mud/platform/idea/api/PackLogic.ts | ensureOrganizationsResident | findAllByTemplatePath | FP | byTemplatePath index lookup
+D1 | packages/server/src/mud/platform/idea/api/ParcelLogic.ts | ParcelLogic.parcelsOnFeeder | ParcelRecord.findAll | sweep-5 | bounded (census FINE): cold-box fallback scan of all parcels
+D1 | packages/server/src/mud/platform/idea/api/ParcelLogic.ts | ParcelLogic.parcelsOnReach | ParcelRecord.findAll | sweep-5 | bounded (census FINE): cold-box fallback scan of all parcels
+D1 | packages/server/src/mud/platform/idea/api/ParcelLogic.ts | ParcelLogic.parcelsOnWaterSource | ParcelRecord.findAll | sweep-5 | bounded (census FINE): cold-box fallback scan of all parcels
+M1b | packages/server/src/mud/platform/idea/api/ParcelLogic.ts | ParcelLogic.offlineExtent | findAllByTemplatePath | FP | byTemplatePath index lookup per node
+D1 | packages/server/src/mud/platform/idea/api/PartyLogic.ts | bootImpl | PartyRecord.find | LEGIT | boot: re-materialize every durable party
+D1 | packages/server/src/mud/platform/idea/api/PartyLogic.ts | musterImpl | PartyRecord.find | sweep-2 | census WARM; plan K/Q table; keep: query {memberIds: memberId} (index already exists)
+M1b | packages/server/src/mud/platform/idea/api/PerceptionLogic.ts | loadCaches | findByPathGlob | FP | path-glob over the fixed modality vocabulary (boot cache)
+D1 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | recordsCitingImpl | PersistedRecord.find | LEGIT | pack install: one cursor pass when a plan drops rows
+D1 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | snapshotCensusImpl | PersistApi.distinct | LEGIT | admin snapshot census
+D1 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | snapshotCensusImpl | PersistedRecord.find | LEGIT | admin snapshot census
+M1 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | captureAtShutdownImpl | findByMixin | LEGIT | shutdown capture of every persistable
+M1 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | preloadTreeMarshallers | getDeepContents | LEGIT | persistence hook: one host's own deep contents before capture
+M3 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | assertUniqueKey | KeyedHosts.all() | FP | KeyedHosts pair index (row,key)
+M1 | packages/server/src/mud/platform/idea/api/PlayerLogic.ts | PlayerLogic.activeMemberCount | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: keep an active-member set/count updated on connect + avatar save
+M2 | packages/server/src/mud/platform/idea/api/PlayerLogic.ts | PlayerLogic.connectedAvatars | avatarsByPlayerId.values() | sweep-2 | census HOT (per-command:look (anyoneOnAir), who, broadcast, court, stream); keep: keep a connected-avatar set on connect/disconnect/destroy
+M2 | packages/server/src/mud/platform/idea/api/PlayerLogic.ts | PlayerLogic.findAvatarByName | avatarsByPlayerId.values() | sweep-5 | census WARM; keep: keep a name→avatar index on register/unregister/rename
+M2 | packages/server/src/mud/platform/idea/api/PlayerLogic.ts | PlayerLogic.getAllAvatars | avatarsByPlayerId.values() | FP | ACCESSOR: getAllAvatars over the kept avatarsByPlayerId map
+M1 | packages/server/src/mud/platform/idea/api/PresenceLogic.ts | fanImpl | getAllAvatars | LEGIT | presence fan-out to every connected viewer
+M1 | packages/server/src/mud/platform/idea/api/PresenceLogic.ts | fanImpl | getAllAvatars | LEGIT | presence fan-out: compose a roster row for every connected viewer
+M1 | packages/server/src/mud/platform/idea/api/PresenceLogic.ts | onlineImpl | connectedAvatars | FP | forwarder to PlayerApi.connectedAvatars (see PlayerLogic:592)
+M1 | packages/server/src/mud/platform/idea/api/PressLogic.ts | holdsAnyPublishingPositionImpl | findByMixin | sweep-2 | census WARM; plan K/Q table; keep: index publishing positions by holder on appoint/dismiss
+D1 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.recallForums | PersistApi.find(forum_entries) | sweep-2 | census HOT (per-command:recall (whenever $text finds nothing)); keep: drop the fallback or use an indexed read with limit
+D1 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.recallWiki | PersistApi.find(wiki) | sweep-2 | census HOT (per-command:recall (whenever $text finds nothing)); keep: drop the fallback or use an indexed title/regex read with limit
+D3 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.wipe | PersistApi.find(?) | LEGIT | nightly record wipe sweep
+M4 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.recent | buffer.filter() | sweep-5 | bounded (census FINE, gap g5): the same write-behind buffer
+M4 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.retract | for-of buffer | sweep-5 | bounded (census FINE, gap g4): write-behind buffer, flushed, small
+D1 | packages/server/src/mud/platform/idea/api/RenownLogic.ts | recomputeImpl | RenownEvent.find | LEGIT | full recompute (boot/full) rebuilds the kept standings
+D2 | packages/server/src/mud/platform/idea/api/RenownLogic.ts | RenownLogic.warmReceptionWindow | RenownEvent.find | LEGIT | boot warm of the reception window (unindexed by choice, once per boot)
+M3 | packages/server/src/mud/platform/idea/api/RenownLogic.ts | loadEmoteValences | SoulApi.all() | FP | emote catalogue (bounded vocabulary) once per recompute
+M1 | packages/server/src/mud/platform/idea/api/ResidencyLogic.ts | presenceWalkImpl | getAllInteractives | LEGIT | residency sweep keep-alive over connected interactives
+M1 | packages/server/src/mud/platform/idea/api/ResidencyLogic.ts | presenceWalkImpl | getDeepContents | LEGIT | residency sweep: touch occupied rooms' contents
+M1 | packages/server/src/mud/platform/idea/api/ResidencyLogic.ts | runEvictionSweep | getAllObjects | LEGIT | eviction sweep over every object
+M1 | packages/server/src/mud/platform/idea/api/ResidencyLogic.ts | runResetSweep | getAllObjects | LEGIT | reset sweep over every object
+D3 | packages/server/src/mud/platform/idea/api/SandboxLogic.ts | sweepOrphansImpl | PersistApi.find(?) | LEGIT | sandbox orphan sweep
+M1 | packages/server/src/mud/platform/idea/api/SocialLogic.ts | relayPresenceImpl | getAllAvatars | LEGIT | presence relay to every viewer
+M3 | packages/server/src/mud/platform/idea/api/SocialLogic.ts | composeOccupantsImpl | Mml.list() | FP | Mml.list markup builder
+M3 | packages/server/src/mud/platform/idea/api/SoulLogic.ts | SoulLogic.all | (await requireCatalogue()).all() | FP | ACCESSOR: the emote catalogue's own list
+D1 | packages/server/src/mud/platform/idea/api/StandingLogic.ts | recomputeImpl | StandingLine.all | LEGIT | recompute folds the whole ledger into the kept fold
+D2 | packages/server/src/mud/platform/idea/api/StandingLogic.ts | accountOfCharacter | User.find | sweep-2 | census HOT (per-event:standing awards/matches/trope lines (offline character)); keep: add an index {playerIds:1} on users
+M1b | packages/server/src/mud/platform/idea/api/StandingLogic.ts | pathName | findAllByTemplatePath | FP | byTemplatePath index lookup
+D4 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | StreamLogic.alertPresets | DocumentApi.list | FP | path-prefix list of a small preset folder
+D4 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | StreamLogic.lowerThirdPanels | DocumentApi.list | FP | path-prefix list of a small preset folder
+D4 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | StreamLogic.standbyReasons | DocumentApi.list | FP | path-prefix list of a small preset folder
+D4 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | StreamLogic.tickerPresets | DocumentApi.list | FP | path-prefix list of a small preset folder
+M1 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | gatherCrawl | SocialApi.online | sweep-2 | census HOT (per-tick:crawl pass/ticker per streamer (overlay poll)); keep: keep per-locality/room occupancy counts on move/connect
+M1 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | onAirHosts | SocialApi.online | sweep-2 | census WARM; plan K/Q table; keep: keep an on-air host set on broadcast phase change
+M1 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | programHosts | SocialApi.online | sweep-2 | census WARM; plan K/Q table; keep: keep a set of program hosts on program set/clear
+M1 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | pushNumbers | SocialApi.online | LEGIT | stats poll shows the whole online roster
+M2 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | dropGoalCounts | for-of goalCounts | FP | trim of a tiny goal-count cache
+M2 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | nameAdmitted | for-of nameVerdicts | FP | expiry sweep of a tiny burst-window cache
+M2 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | noteReactions | for-of signalWatches | LEGIT | fan a reaction rise to each streamer's signal watch
+M2 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | noteReactions | reactionCounts.keys() | FP | keys().next() LRU trim
+M2 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | noteRelayLine | numberPolls.keys() | sweep-5 | bounded (census FINE): iterates polling streamers (a handful) per relayed line
+M3 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | gatherCrawl | VoteApi.list() | sweep-5 | bounded (census FINE): open polls only, few
+M1b | packages/server/src/mud/platform/idea/api/StudioLogic.ts | StudioLogic.describeClass | findAllByTemplatePath | FP | byTemplatePath index lookup ([0])
+M3 | packages/server/src/mud/platform/idea/api/StudioLogic.ts | StudioLogic.listBlueprints | catalogue.allBlueprints() | LEGIT | studio blueprint listing
+D4 | packages/server/src/mud/platform/idea/api/SubjectLogic.ts | readableImpl | DocumentApi.listOfKind | sweep-2 | census HOT (per-event:forum subscription project + per-command:subject list/chat channels); keep: keep a per-reader (or per-audience) subject index updated on subject save/delete + readers change
+D1 | packages/server/src/mud/platform/idea/api/TemplateLogic.ts | TemplateLogic.distinctClasses | PersistApi.distinct | LEGIT | studio: distinct classes
+D2 | packages/server/src/mud/platform/idea/api/TestHarnessLogic.ts | TestHarnessLogic.sweepScaffold | PersistApi.find(content) | LEGIT | test harness scaffold sweep
+M1 | packages/server/src/mud/platform/idea/api/TestHarnessLogic.ts | TestHarnessLogic.pinDaylight | findByMixin | LEGIT | test harness
+M1 | packages/server/src/mud/platform/idea/api/TestHarnessLogic.ts | TestHarnessLogic.purgeTestLitter | connectedAvatars | LEGIT | test harness purge
+D2 | packages/server/src/mud/platform/idea/api/VoteLogic.ts | VoteLogic.everCast | Ballot.find | sweep-2 | census HOT (per-command:floor veto (PM only)); keep: add an index {voter:1} on ballots
+D2 | packages/server/src/mud/platform/idea/api/VoteLogic.ts | VoteLogic.holdsOpenPosition | Ballot.find | sweep-2 | census HOT (per-command:compact character change (compactLockOf)); keep: add an index {voter:1} on ballots (compound {vote,voter} can't serve voter alone)
+D2 | packages/server/src/mud/platform/idea/api/VoteLogic.ts | VoteLogic.readRoll | User.find | sweep-2 | census HOT (per-command:floor (house roll/count, bills, govern screen) + ranked close); keep: add an index {playerIds:1} on users
+D4 | packages/server/src/mud/platform/idea/api/VoteLogic.ts | VoteLogic.openVotes | DocumentApi.findKept | FP | findKept card key open=true (indexed); open votes are few
+D4 | packages/server/src/mud/platform/idea/api/VoteLogic.ts | VoteLogic.pollsUnder | DocumentApi.findKept | FP | findKept on card key parent=eq (indexed kind+keys)
+D4 | packages/server/src/mud/platform/idea/api/VoteLogic.ts | VoteLogic.voteTyped | DocumentApi.findKept | sweep-5 | census WARM; keep: keep the set of distinct poll parents (on vote create/delete)
+M1 | packages/server/src/mud/platform/idea/api/WeatherLogic.ts | runBoundaryFanout | getAllInteractives | LEGIT | per weather segment: touches every occupied room (deduped via players); broadcast-shaped
+M1 | packages/server/src/mud/platform/idea/api/WeatherLogic.ts | runStormFanout | getAllInteractives | LEGIT | per storm tick: every occupied open-sky room; walks players to find occupied rooms (broadcast-shaped)
+D4 | packages/server/src/mud/platform/idea/catalogue/ArchetypeCatalogue.ts | ArchetypeCatalogue.warm | DocumentApi.listOfKind | LEGIT | catalogue warm builds kept index
+M2 | packages/server/src/mud/platform/idea/catalogue/AromaCatalogue.ts | AromaCatalogue.settling | loading.values() | FP | pending-load promises; tiny transient set
+D4 | packages/server/src/mud/platform/idea/catalogue/BlueprintCatalogue.ts | BlueprintCatalogue.warm | DocumentApi.listOfKind | LEGIT | catalogue warm builds kept index
+M1 | packages/server/src/mud/platform/idea/catalogue/ChannelCatalogue.ts | ChannelCatalogue.audienceFor | getAllAvatars | sweep-5 | census HOT; build/forums (!916) replaces it — every chat message filters ALL avatars through audienceOf; grows with players
+M2 | packages/server/src/mud/platform/idea/catalogue/ChannelCatalogue.ts | ChannelCatalogue.retractLine | for-of history | sweep-5 | bounded (census FINE): scans all history rings for one commandId; rare moderation act
+M2 | packages/server/src/mud/platform/idea/catalogue/ChannelCatalogue.ts | ChannelCatalogue.visibleChannels | byHandle.values() | sweep-5 | census WARM; keep: index ad-hoc channels by member (on join/leave/create)
+M1b | packages/server/src/mud/platform/idea/catalogue/ConditionCatalogue.ts | ConditionCatalogue.roster | findByPathGlob | sweep-5 | census WARM; keep: keep condition roster list on condition register/unregister
+M3 | packages/server/src/mud/platform/idea/catalogue/DirtCatalogue.ts | DirtCatalogue.ensureKernel | DocumentApi.list() | LEGIT | one prefix read once per process (ensureKernel)
+M2 | packages/server/src/mud/platform/idea/catalogue/DocumentKindCatalogue.ts | DocumentKindCatalogue.forget | for-of paths | FP | tiny kind-name map, on forget
+D4 | packages/server/src/mud/platform/idea/catalogue/HelpCatalogue.ts | loadConceptTopics | DocumentApi.listOfKind | LEGIT | help warm loads concept topics
+M2 | packages/server/src/mud/platform/idea/catalogue/HelpCatalogue.ts | HelpCatalogue.commandCategories | commandCategory.values() | LEGIT | help landing lists all categories; bounded
+M3 | packages/server/src/mud/platform/idea/catalogue/HelpCatalogue.ts | HelpCatalogue.warm | CommandApi.allDefinitions() | LEGIT | help warm builds kept index
+M3 | packages/server/src/mud/platform/idea/catalogue/HelpCatalogue.ts | loadSchemaDocsFromDisk | SourceTreeApi.listResource() | LEGIT | boot: schema docs from disk
+M4 | packages/server/src/mud/platform/idea/catalogue/HelpCatalogue.ts | HelpCatalogue.rebuild | for-of concepts | LEGIT | census gap g1: builds the help topic map at warm
+D4 | packages/server/src/mud/platform/idea/catalogue/LawCatalogue.ts | LawCatalogue.build | DocumentApi.list | LEGIT | law index build (once, kept)
+D4 | packages/server/src/mud/platform/idea/catalogue/LawCatalogue.ts | LawCatalogue.readNorms | DocumentApi.list | LEGIT | memoized per-extent norms read (builds kept cache)
+M2 | packages/server/src/mud/platform/idea/catalogue/LawCatalogue.ts | LawCatalogue.parameters | parameters.values() | FP | ACCESSOR over kept law index
+M1b | packages/server/src/mud/platform/idea/catalogue/MaterialCatalogue.ts | MaterialCatalogue.roster | findByPathGlob | sweep-5 | bounded (census FINE): /** glob walks whole template-path trie; only wiki render reaches it
+D4 | packages/server/src/mud/platform/idea/catalogue/PenCatalogue.ts | PenCatalogue.all | DocumentApi.shippedOfKind | LEGIT | memoized via ensureAll; warm of every pen
+M3 | packages/server/src/mud/platform/idea/catalogue/PlacementCatalogue.ts | PlacementCatalogue.ensureKernel | DocumentApi.list() | LEGIT | one prefix read once per process (ensureKernel)
+M2 | packages/server/src/mud/platform/idea/catalogue/ReadingCatalogue.ts | ReadingCatalogue.allWarmed | byChannel.values() | FP | ACCESSOR over kept byChannel
+D4 | packages/server/src/mud/platform/idea/catalogue/RecipeCatalogue.ts | RecipeCatalogue.warm | DocumentApi.listOfKind | LEGIT | recipe warm
+M1 | packages/server/src/mud/platform/idea/catalogue/RecipeCatalogue.ts | RecipeCatalogue.carvingNames | allRecipes | sweep-5 | bounded (census FINE): bounded catalogue, refusal path only
+M1 | packages/server/src/mud/platform/idea/catalogue/RecipeCatalogue.ts | RecipeCatalogue.curingRecipeFor | allRecipes | sweep-5 | bounded (census FINE): bounded recipe catalogue
+M3 | packages/server/src/mud/platform/idea/catalogue/ShapeCatalogue.ts | ShapeCatalogue.ensureKernel | DocumentApi.list() | LEGIT | one prefix read once per process (ensureKernel)
+D4 | packages/server/src/mud/platform/idea/catalogue/SoulCatalogue.ts | SoulCatalogue.warmCache | DocumentApi.listOfKind | LEGIT | emote catalogue warm
+M3 | packages/server/src/mud/platform/idea/catalogue/TopicCatalogue.ts | TopicCatalogue.warm | DocumentApi.listOfKind() | LEGIT | topic catalogue warm
+M3 | packages/server/src/mud/platform/idea/cmd/banking/reserve/ReserveDashboardController.ts | ReserveDashboardController.execute | Currency.all() | FP | Currency.all fixed vocabulary
+M3 | packages/server/src/mud/platform/idea/cmd/banking/reserve/ReserveSupplyController.ts | ReserveSupplyController.execute | Currency.all() | FP | Currency.all fixed vocabulary
+M3 | packages/server/src/mud/platform/idea/cmd/banking/treasury/TreasuryBookController.ts | TreasuryBookController.execute | Currency.all() | FP | Currency.all fixed vocabulary
+M1 | packages/server/src/mud/platform/idea/cmd/inventory/GetController.ts | GetController.execute | getDeepContents | FP | one body's deep contents; tiny per-object
+M1 | packages/server/src/mud/platform/idea/cmd/perception/LookController.ts | LookController.anyoneOnAir | SocialApi.online | sweep-2 | census HOT (per-command:look (every room look)); keep: read the room's own occupants, or keep an on-air set on Rodney phase change
+M3 | packages/server/src/mud/platform/idea/cmd/perception/LookController.ts | LookController.formatExits | Mml.list() | FP | Mml.list markup builder
+M3 | packages/server/src/mud/platform/idea/cmd/perception/LookController.ts | LookController.group | Mml.list() | FP | Mml.list markup builder
+M3 | packages/server/src/mud/platform/idea/cmd/perception/LookController.ts | LookController.lookAtLocation | Mml.list() | FP | Mml.list markup builder
+M3 | packages/server/src/mud/platform/idea/cmd/perception/LookController.ts | LookController.lookAtLocation | Mml.list() | FP | Mml.list markup builder
+M3 | packages/server/src/mud/platform/idea/cmd/perception/LookController.ts | LookController.lookAtTarget | Mml.list() | FP | Mml.list markup builder
+M3 | packages/server/src/mud/platform/idea/cmd/perception/LookController.ts | LookController.lookAtTarget | Mml.list() | FP | Mml.list markup builder
+M3 | packages/server/src/mud/platform/idea/cmd/perception/LookController.ts | LookController.lookAtTarget | Mml.list() | FP | Mml.list markup builder
+M3 | packages/server/src/mud/platform/idea/cmd/perception/QueryController.ts | QueryController.flat | QueryController.listOf() | FP | listOf formatter
+M3 | packages/server/src/mud/platform/idea/cmd/perception/QueryController.ts | QueryController.groupByHolder | QueryController.listOf() | FP | listOf formatter
+M3 | packages/server/src/mud/platform/idea/cmd/perception/QueryController.ts | QueryController.list | Mml.list() | FP | Mml.list markup builder
+M3 | packages/server/src/mud/platform/idea/cmd/perception/QueryController.ts | QueryController.list | QueryController.listOf() | FP | listOf formatter
+M3 | packages/server/src/mud/platform/idea/cmd/perception/QueryController.ts | QueryController.list | QueryController.listOf() | FP | listOf formatter
+M3 | packages/server/src/mud/platform/idea/cmd/perception/QueryController.ts | QueryController.listOf | Mml.list() | FP | Mml.list markup builder
+M3 | packages/server/src/mud/platform/idea/cmd/perception/QueryController.ts | QueryController.regionLines | QueryController.listOf() | FP | listOf formatter
+M3 | packages/server/src/mud/platform/idea/cmd/perception/ReadingsController.ts | ReadingsController.execute | (await this.catalogue()).allWarmed() | LEGIT | readings verb lists every channel
+M3 | packages/server/src/mud/platform/idea/cmd/perception/SearchController.ts | SearchController.resolveAndRender | Mml.list() | FP | Mml.list markup builder
+M3 | packages/server/src/mud/platform/idea/cmd/perception/SenseController.ts | SenseController.formatExits | Mml.list() | FP | Mml.list markup builder
+M3 | packages/server/src/mud/platform/idea/cmd/perception/SenseController.ts | SenseController.senseLocation | Mml.list() | FP | Mml.list markup builder
+M3 | packages/server/src/mud/platform/idea/cmd/perception/SenseController.ts | SenseController.senseTarget | Mml.list() | FP | Mml.list markup builder
+D4 | packages/server/src/mud/platform/idea/cmd/shell/CdController.ts | CdController.execute | DocumentApi.foldersUnder | sweep-2 | census WARM; plan K/Q table; keep: one indexed existence query (path prefix `${target}/`, limit 1)
+D4 | packages/server/src/mud/platform/idea/cmd/shell/LsController.ts | LsController.listTemplateTree | DocumentApi.foldersUnder | LEGIT | ls listing
+D4 | packages/server/src/mud/platform/idea/cmd/shell/LsController.ts | LsController.listTemplateTree | DocumentApi.list | LEGIT | ls listing
+M3 | packages/server/src/mud/platform/idea/cmd/shell/LsController.ts | LsController.listCodeTree | SourceTreeApi.list() | LEGIT | ls listing of code tree
+M3 | packages/server/src/mud/platform/idea/cmd/social/gathering/poll/PollListController.ts | PollListController.execute | VoteApi.list() | LEGIT | poll list = every open poll
+M1 | packages/server/src/mud/platform/idea/cmd/social/people/WhoController.ts | WhoController.execute | SocialApi.online | LEGIT | who = everyone online
+M1 | packages/server/src/mud/platform/idea/cmd/social/speech/BroadcastController.ts | BroadcastController.execute | connectedAvatars | LEGIT | broadcast to everyone
+M3 | packages/server/src/mud/platform/idea/cmd/social/speech/soul/SoulListController.ts | SoulListController.execute | SoulApi.all() | LEGIT | soul list = whole emote catalogue
+M3 | packages/server/src/mud/platform/idea/cmd/system/errors/ErrorsListController.ts | ErrorsListController.execute | DiagnosticApi.list() | LEGIT | errors list (admin report)
+M3 | packages/server/src/mud/platform/idea/cmd/system/help/HelpApiController.ts | HelpApiController.execute | HelpApi.listKind() | LEGIT | help api listing
+M2 | packages/server/src/mud/platform/idea/cmd/system/help/HelpControllerBase.ts | HelpControllerBase.showLanding | for-of categories | LEGIT | help landing over its categories
+M3 | packages/server/src/mud/platform/idea/cmd/system/wiki/WikiEditController.ts | WikiEditController.describeSections | Sections.list() | FP | Sections.list parses one body
+M1b | packages/server/src/mud/platform/idea/reading/RoomsReading.ts | RoomsReading.waysideOf | findAllByTemplatePath | FP | findAllByTemplatePath keyed lookup
+M3 | packages/server/src/mud/platform/idea/reading/RoomsReading.ts | RoomsReading.roomArchetypes | catalogue.allArchetypes() | sweep-5 | bounded (census FINE): bounded archetype catalogue filtered per read
+D4 | packages/server/src/mud/platform/idea/registry/AccessRegistry.ts | AccessRegistry.loadReaders | DocumentApi.listOfKind | LEGIT | readers settings load (warm)
+M2 | packages/server/src/mud/platform/idea/registry/CardRegistry.ts | CardRegistry._clearAll | cards.values() | LEGIT | test clear
+M2 | packages/server/src/mud/platform/idea/registry/CardRegistry.ts | CardRegistry._getSize | cards.values() | LEGIT | test size
+M2 | packages/server/src/mud/platform/idea/registry/CardRegistry.ts | CardRegistry.sweep | cards.entries() | LEGIT | eviction sweep over every card
+D1 | packages/server/src/mud/platform/idea/registry/ChattelRegistry.ts | ChattelRegistry.rebuildIndex | ChattelRecord.findAll | LEGIT | boot rebuild of chattel index
+M2 | packages/server/src/mud/platform/idea/registry/ForumSubscriptionRegistry.ts | ForumSubscriptionRegistry.routeFire | for-of indexSubs | LEGIT | fires to the kept set of index subscribers (all are the audience)
+D1 | packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts | LocationGraphRegistry.allNodes | PlaceNode.find | sweep-2 | census HOT (per-event:content row save (checkGraph via DomainHook.keepGraph) + nodesInExtent/reprojectExtent); keep: range query on identity prefix (identity indexed); scope checkGraph to the row's neighborhood
+D2 | packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts | LocationGraphRegistry.removeRowImpl | PlaceNode.find | sweep-2 | census HOT (per-event:content row save/delete (projectRow via DomainHook.keepGraph)); keep: add an index {template:1} on location_graph
+M2 | packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts | LocationGraphRegistry.deriveMarks | for-of liveMarks | LEGIT | part of mark re-derivation (rebuild)
+M2 | packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts | LocationGraphRegistry.skylineNow | liveMarks.values() | sweep-5 | census WARM; keep: spatial index of marks by region; cache already per vantage
+M2 | packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts | LocationGraphRegistry.skylineNow | marks.values() | sweep-5 | census WARM; keep: spatial index of marks by region; cache already per vantage
+M2 | packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts | LocationGraphRegistry.withinAt | for-of attachments | sweep-5 | bounded (census FINE): scans all anchors for a prefix; no live caller
+M2 | packages/server/src/mud/platform/idea/registry/ModerationRegistry.ts | ModerationRegistry.noteChatter | chatters.keys() | FP | bounded LRU eviction of oldest key
+M2 | packages/server/src/mud/platform/idea/registry/MqlSubscriptionRegistry.ts | MqlSubscriptionRegistry._clearAll | listeners.values() | LEGIT | test clear
+M2 | packages/server/src/mud/platform/idea/registry/MqlSubscriptionRegistry.ts | MqlSubscriptionRegistry._getDependencyIndexEntryCount | index.values() | LEGIT | test count
+M2 | packages/server/src/mud/platform/idea/registry/MqlSubscriptionRegistry.ts | MqlSubscriptionRegistry._getRegistrySize | registry.values() | LEGIT | test size
+M2 | packages/server/src/mud/platform/idea/registry/MqlSubscriptionRegistry.ts | MqlSubscriptionRegistry.cancelAllForScope | registry.entries() | sweep-5 | census WARM; keep: index subscriptions by birthScope
+M2 | packages/server/src/mud/platform/idea/registry/MqlSubscriptionRegistry.ts | MqlSubscriptionRegistry.drainDirty | for-of dirty | FP | drains the kept dirty queue (the queue is the answer)
+M2 | packages/server/src/mud/platform/idea/registry/MqlSubscriptionRegistry.ts | MqlSubscriptionRegistry.pokeSubscriptions | for-of registry | sweep-5 | census WARM; keep: bucket the registry by holder
+M3 | packages/server/src/mud/platform/idea/registry/OfficeRegistry.ts | everyOffice | catalogue().all() | sweep-5 | bounded (census FINE): bounded office catalogue filtered by body
+M4 | packages/server/src/mud/platform/idea/registry/OfficeRegistry.ts | OfficeRegistry.founderAccount | for-of founderPlayerIds | FP | census gap g2: the founder's few player ids
+D1 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.heldUnitOf | ParcelRecord.findAll | sweep-2 | census HOT (per-command:let/evict a unit (LettingWarren) + remodel); keep: add a holder index (grant holder) or registry map holder->unit
+D1 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.heldUnitsOf | ParcelRecord.findAll | sweep-2 | census HOT (per-event:escheat + residence Ascent gate (on let)); keep: add a holder index on parcel grants / registry map holder->units
+D1 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.rebuildIndex | ParcelRecord.findAll | LEGIT | boot rebuild of parcel index
+M2 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.deindexExtent | for-of byFeeder | sweep-2 | census WARM; plan K/Q table; keep: reverse map extent -> feeder
+M2 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.deindexExtent | for-of byOwner | sweep-2 | census WARM; plan K/Q table; keep: reverse map extent -> owner key
+M2 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.deindexExtent | for-of byReach | sweep-2 | census WARM; plan K/Q table; keep: reverse map extent -> reach
+M2 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.deindexExtent | for-of byWaterSource | sweep-2 | census WARM; plan K/Q table; keep: reverse map extent -> water source
+M2 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.extentsHeldBy | for-of byOwner | sweep-2 | census HOT (per-command:teleport/broadcast/CMS tree/lens (AccessApi.heldExtents) + escheat); keep: index extents by member key (player; group/position membership change)
+M2 | packages/server/src/mud/platform/idea/registry/ReactionRegistry.ts | ReactionRegistry.cancelSink | for-of scopeSinks | sweep-5 | bounded (census FINE): scope set small
+M2 | packages/server/src/mud/platform/idea/registry/ReactionRegistry.ts | ReactionRegistry.flush | interactiveSinks.values() | sweep-5 | census WARM; keep: index sinks by scope they see
+M2 | packages/server/src/mud/platform/idea/registry/ReactionRegistry.ts | ReactionRegistry.flush | scopeSinks.values() | sweep-5 | census WARM; keep: index sinks by scope
+M2 | packages/server/src/mud/platform/idea/registry/ReactionRegistry.ts | ReactionRegistry.gc | for-of acts | LEGIT | TTL gc sweep
+M2 | packages/server/src/mud/platform/idea/registry/SchedulerRegistry.ts | SchedulerRegistry._clearAllForTesting | completionTimers.values() | LEGIT | test clear
+M2 | packages/server/src/mud/platform/idea/registry/SchedulerRegistry.ts | SchedulerRegistry._clearAllForTesting | emissionTimers.values() | LEGIT | test clear
+M2 | packages/server/src/mud/platform/idea/registry/SchedulerRegistry.ts | SchedulerRegistry._clearAllForTesting | hostSubscriptions.values() | LEGIT | test clear
+M2 | packages/server/src/mud/platform/idea/registry/SchedulerRegistry.ts | SchedulerRegistry.cancelForRestart | engagementsById.values() | LEGIT | shutdown: every engagement
+M2 | packages/server/src/mud/platform/idea/registry/SubscriptionRegistry.ts | SubscriptionRegistry.count | table.values() | LEGIT | test count
+D1 | packages/server/src/mud/platform/idea/registry/WikiRegistry.ts | WikiRegistry.pages | WikiPage.find | LEGIT | corpus for maintenance reports + wiki list; listingAt root derives namespaces from all pages (could be distinct)
+D2 | packages/server/src/mud/platform/idea/registry/WikiRegistry.ts | WikiRegistry.articleFor | WikiPage.find | sweep-5 | census WARM; keep: add index {subject.kind:1, subject.refs:1} (subject.ref already indexed)
+D2 | packages/server/src/mud/platform/idea/registry/WikiRegistry.ts | WikiRegistry.warmSubjectIndex | WikiPage.find | LEGIT | warm of kept subject index (once)
+D2 | packages/server/src/mud/platform/idea/registry/WikiRegistry.ts | WikiRegistry.warmSubjectIndex | WikiPage.find | LEGIT | warm of kept subject index (once)
+M2 | packages/server/src/mud/platform/idea/registry/WikiRegistry.ts | WikiRegistry.composersOf | rowsOf.keys() | sweep-5 | bounded (census FINE): bounded by class count
+M2 | packages/server/src/mud/platform/idea/registry/WikiRegistry.ts | WikiRegistry.reindexSubject | for-of index | sweep-5 | census WARM; keep: reverse map page id -> path
+M3 | packages/server/src/mud/platform/idea/registry/WikiRegistry.ts | WikiRegistry.leadOf | Sections.list() | FP | Sections.list parses one body
+M3 | packages/server/src/mud/platform/idea/registry/WikiRegistry.ts | WikiRegistry.pageFrame | Sections.list() | FP | Sections.list parses one body
+M4 | packages/server/src/mud/platform/idea/registry/WikiRegistry.ts | WikiRegistry.onDestruct | for-of composersWatch | LEGIT | census gap g3: teardown
+M2 | packages/server/src/mud/platform/idea/registry/WorldClockRegistry.ts | WorldClockRegistry._resetForTesting | schedules.values() | LEGIT | test reset
+M2 | packages/server/src/mud/platform/idea/registry/WorldClockRegistry.ts | WorldClockRegistry.cancelAllForScope | schedules.values() | sweep-2 | census WARM; plan K/Q table; keep: index schedules by birthScope
+M2 | packages/server/src/mud/platform/idea/registry/WorldClockRegistry.ts | WorldClockRegistry.cancelByHost | schedules.values() | sweep-2 | census WARM; plan K/Q table; keep: index schedules by host
+M2 | packages/server/src/mud/platform/idea/registry/WorldClockRegistry.ts | WorldClockRegistry.cancelByTag | schedules.values() | sweep-2 | census WARM; plan K/Q table; keep: index schedules by (tag, host)
+M2 | packages/server/src/mud/platform/idea/registry/WorldClockRegistry.ts | WorldClockRegistry.drainDue | schedules.values() | sweep-5 | bounded (census FINE): admin-only; rescans per drained step
+M2 | packages/server/src/mud/platform/idea/registry/WorldClockRegistry.ts | WorldClockRegistry.earliestDeadline | schedules.values() | sweep-2 | census HOT (per-event:every schedule register/cancel/fire (rearmHeartbeat)); keep: min-heap keyed by nextFireAtS
+M2 | packages/server/src/mud/platform/idea/registry/WorldClockRegistry.ts | WorldClockRegistry.onHeartbeat | schedules.values() | sweep-2 | census HOT (per-tick:world-clock heartbeat); keep: priority queue by nextFireAtS
+M2 | packages/server/src/mud/platform/idea/registry/WorldClockRegistry.ts | WorldClockRegistry.rebaseHost | schedules.values() | sweep-2 | census WARM; plan K/Q table; keep: index schedules by host
+M1b | packages/server/src/mud/platform/thing/HireBook.ts | HireBook.hiresOut | findAllByTemplatePath | sweep-5 | bounded (census FINE): scans live boats of its kinds; few boats
+D4 | packages/server/src/mud/platform/thing/RegisterBook.ts | RegisterBook.currentPage | DocumentApi.list | sweep-5 | census WARM; keep: sorted ranged query with limit LINES_PER_PAGE
