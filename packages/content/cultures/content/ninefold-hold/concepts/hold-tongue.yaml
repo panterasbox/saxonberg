@@ -2,7 +2,7 @@
 # (culture-language requirements: Goals, the command sheet, Collisions,
 # The examples it ships).
 title: The hold tongue
-summary: "The hold tongue (handle `hold`): a language as texture."
+summary: "The hold tongue (handle `hold`), Ninefold Hold's language, a language as texture."
 keywords:
 - hold
 - tongue
@@ -12,7 +12,7 @@ seeAlso:
 - /culture/concepts/languages
 - /culture/ninefold-hold/concepts/tally-script
 body: |
-  The hold tongue (handle `hold`) is Ninefold Hold's language: a language
-  as texture: sounds, a few hundred core words for names and loanwords,
-  two set phrases. The city knows the tongue by sound and a few set
+  The hold tongue (handle `hold`) is Ninefold Hold's language, a language
+  as texture — its sounds, a few hundred core words for names and
+  loanwords, and two set phrases. The city knows the tongue by sound and a few set
   phrases, and nobody learns it at alpha.

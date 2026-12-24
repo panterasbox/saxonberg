@@ -504,7 +504,7 @@ leather apron and hold boots). The other four keep a plain work outfit each and 
 | 12 | The clock is staged to 1 Ingot, 07:00, Tolla on shift: the room sees the lamp lit, the count read and *"Gromm tarn."*; `calendar` reads *"Today is First Cut (Ninefold Hold)."*; `look lamp` | short | staged (clock) |
 | 13 | The roster across a staged week: Mon 07:00 Tolla · Mon 15:00 Jory · Tue 15:00 Ambrose · Wed 23:00 Wren · Fri 15:00 Ambrose and Bev · Sat 07:00 Bev · Sat 23:00 Jory | short | staged (clock) |
 | 14 | Tolla absent on a weekday open (staged): Dave covers the rail; on Saturday at 15:00 Dave is not doing the inventory | short | staged |
-| 15 | `office` lists *"Minister of Culture … vacant · duties with the Prime Minister"*; the PM can still `soul make` an emote | instant | player (PM) |
+| 15 | `office` lists *"Minister of Culture … vacant · duties with the Prime Minister"*; the PM adds a player to the soul committee (`group add soul <player>`) and that player can `soul make` an emote; a player outside it cannot | instant | player (PM) |
 | 16 | An author adds a Ninefold bank name with an *e* in it: validation refuses it, naming the entry; marked `homage` at the rare tier it passes. An author adds a free-word condition (`scarce: [quiet]`): refused, naming it | instant | staged (author) |
 | 17 | No species-named bank exists; a guest's surname comes from Terminus's bank; the Market Street cast keep their authored names; an Extra still takes the article | instant | staged |
 | 18 | **Restart** the world: the player's and Tolla's upbringing lines, the roster, and the lamp-free back bar after First Cut read back as before | short | player |
@@ -569,6 +569,10 @@ leather apron and hold boots). The other four keep a plain work outfit each and 
     is titled *Msh script* (the `script` kind took the word).
 33. **`say --in` help (owner, 2026-12-23):** the option reads *"Speak in a language you know, by its short name (trade,
     hold)"* and the help paragraph stands as built; a handle prefix (`--in ho`) names the language by the shared rule.
+34. **The soul committee (owner, 2026-12-23):** the PM writes `/expression` through the committee, never directly
+    (a group's holder adds members; only members write); drive step 15 says so. The `soul` view's help names the
+    Minister of Culture as appointer (the PM while the seat is vacant). The four help topics read as built, colons
+    smoothed.
 
 ## Cross-references
 

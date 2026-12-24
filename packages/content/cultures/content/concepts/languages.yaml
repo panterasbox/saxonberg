@@ -15,7 +15,7 @@ seeAlso:
 - /culture/ninefold-hold/concepts/hold-tongue
 - /culture/ninefold-hold/concepts/tally-script
 body: |
-  A language here is texture: a people's sound, loanwords in the shared
+  A language here is texture — a people's sound, loanwords in the shared
   trade tongue, the sense of being outside a conversation, and marks you
   can or cannot read. Knowing one is yes or no, and nothing teaches one at
   alpha.
@@ -25,13 +25,13 @@ body: |
   script stay marks.
 
   Every person knows the trade tongue; speech is in it unless `--in` says
-  otherwise. Knowing a language: from your upbringing, plus the trade
-  tongue for everyone. Nothing adds one at alpha.
+  otherwise. You know a language from your upbringing, and everyone
+  knows the trade tongue. Nothing adds one at alpha.
 
   Anyone may speak a language they know with `say --in`. It works anywhere
   `say` works, for any language the speaker knows. Someone who knows only
-  the trade tongue is refused. `<language>` is a language's handle:
-  `trade` (the trade tongue) and `hold` (the hold tongue) at alpha.
+  the trade tongue is refused. `<language>` is a language's handle,
+  `trade` (the trade tongue) or `hold` (the hold tongue) at alpha.
   `say --in trade` is the same as plain `say`.
 
   The room sees "X says something in the hold tongue." or the words, by
