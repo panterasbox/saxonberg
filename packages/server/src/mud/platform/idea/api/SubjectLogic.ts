@@ -16,6 +16,7 @@ import { ModerationApi } from '../../../api/moderation';
 import { ParcelApi } from '../../../api/parcel';
 import { PlayerApi } from '../../../api/player';
 import { TemplatePaths } from '../../../lib/paths';
+import { SerialQueue } from '../../../lib/SerialQueue';
 import { Refusal } from '../../../lib/errors';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import Subject, {
@@ -55,6 +56,20 @@ const DRAFT_KIND = 'draft';
 const DRAFTS_FOLDER = 'drafts';
 /** The longest place key a composer may name. */
 const DRAFT_PLACE_MAX = 200;
+/**
+ * ⭐ The place keys a composer makes (the client's `useDraft` callers): a
+ * command being composed (`compose:<verb words>`), a channel's line
+ * (`chat:<path>`), a direct conversation (`dm:<key>`). Anything else is no
+ * composer's, and is neither kept nor read.
+ */
+const DRAFT_PLACE_SHAPE = /^(compose|chat|dm):\S/;
+/**
+ * ⭐ How many drafts a home keeps — the newest, by when each was last kept.
+ * 50 covers every channel, conversation and open reply a person plausibly
+ * leaves half-written, and bounds a home's drafts at 50 × the body cap
+ * (about 2 MB) whatever a client sends.
+ */
+const DRAFTS_KEPT = 50;
 /** The longest body a draft keeps — a draft past it is not kept, the composer still holds it. */
 const DRAFT_BODY_MAX = 40_000;
 /** The longest title or flair a draft keeps. */
@@ -69,6 +84,18 @@ const FOLLOWS_FOLDER = 'follows';
 function draftLeaf(place: string): string {
   return createHash('sha256').update(place).digest('hex').slice(0, 24);
 }
+
+/** Is `place` a key a composer makes (see {@link DRAFT_PLACE_SHAPE})? */
+function isDraftPlace(place: string): boolean {
+  return place.length <= DRAFT_PLACE_MAX && DRAFT_PLACE_SHAPE.test(place);
+}
+
+/**
+ * One home's kept records (its drafts, its follows) change one at a time:
+ * a draft filing prunes the folder, and a follow record is derived from the
+ * stored bit, each inside the home's turn.
+ */
+const homeWrites = new SerialQueue();
 
 /** Where `holder`'s draft for `place` is kept, or null for someone with no home (a guest). */
 function draftPathOf(holder: Stuff, place: string): { home: string; path: string } | null {
@@ -105,7 +132,7 @@ export class SubjectLogic extends ApiLogic {
    */
   @CallSecurity(DraftOwnerCallers)
   public async draftAt(holder: Stuff, place: string): Promise<DraftRecord | null> {
-    if (place === '' || place.length > DRAFT_PLACE_MAX) return null;
+    if (!isDraftPlace(place)) return null;
     const where = draftPathOf(holder, place);
     if (where === null) return null;
     const doc = await DocumentApi.readKept(DRAFT_KIND, where.path);
@@ -133,7 +160,7 @@ export class SubjectLogic extends ApiLogic {
     place: string,
     draft: { body: string; title?: string; flair?: string } | null,
   ): Promise<void> {
-    if (place === '' || place.length > DRAFT_PLACE_MAX) return;
+    if (!isDraftPlace(place)) return;
     const where = draftPathOf(holder, place);
     if (where === null) return;
     if (draft === null || (draft.body.trim() === '' && !draft.title?.trim())) {
@@ -145,19 +172,25 @@ export class SubjectLogic extends ApiLogic {
       v !== undefined && v.trim() !== '' ? v.slice(0, DRAFT_LINE_MAX) : undefined;
     const title = line(draft.title);
     const flair = line(draft.flair);
-    await DocumentApi.fileKept(
-      DRAFT_KIND,
-      `${where.home}/${DRAFTS_FOLDER}`,
-      {
-        place,
-        body: draft.body,
-        ...(title !== undefined ? { title } : {}),
-        ...(flair !== undefined ? { flair } : {}),
-        at: Date.now(),
-        wipedWithAccounts: true,
-      },
-      { leaf: draftLeaf(place) },
-    );
+    await homeWrites.run(where.home, async () => {
+      const fresh = (await DocumentApi.readKept(DRAFT_KIND, where.path)) === null;
+      await DocumentApi.fileKept(
+        DRAFT_KIND,
+        `${where.home}/${DRAFTS_FOLDER}`,
+        {
+          place,
+          body: draft.body,
+          ...(title !== undefined ? { title } : {}),
+          ...(flair !== undefined ? { flair } : {}),
+          at: Date.now(),
+          wipedWithAccounts: true,
+        },
+        { leaf: draftLeaf(place) },
+      );
+      // ⭐ Only a NEW place can carry the folder past its bound, so only it
+      // lists the folder — at most DRAFTS_KEPT + 1 records, never more.
+      if (fresh) await pruneDrafts(where.home);
+    });
   }
 
   /** See {@link SubjectApi.subjectAt}. */
@@ -475,6 +508,20 @@ export class SubjectLogic extends ApiLogic {
 /** Is `path` followed by `avatar`'s STORED choice (Home's bit, forums W9) — never the default? */
 function storedFollow(avatar: Avatar, path: string): boolean {
   return avatar.getSubjectSubscription(path)?.followed === true;
+}
+
+/** Keep a home's newest {@link DRAFTS_KEPT} drafts; the oldest go. Run in the home's turn. */
+async function pruneDrafts(home: string): Promise<void> {
+  const drafts = await DocumentApi.listKept(DRAFT_KIND, `${home}/${DRAFTS_FOLDER}`);
+  if (drafts.length <= DRAFTS_KEPT) return;
+  const at = (d: { getData(): Record<string, unknown> }): number => {
+    const v = d.getData().at;
+    return typeof v === 'number' ? v : 0;
+  };
+  const oldestFirst = [...drafts].sort((a, b) => at(a) - at(b));
+  for (const d of oldestFirst.slice(0, drafts.length - DRAFTS_KEPT)) {
+    await DocumentApi.deleteKept(DRAFT_KIND, d.getPath());
+  }
 }
 
 /**

@@ -8,6 +8,8 @@
  *   - keeping again replaces it; `null` (or an empty body) drops it;
  *   - a guest has no home: nothing is kept and nothing is read;
  *   - a body past the cap is not kept;
+ *   - ⭐ only a place key a composer makes is kept or read, and a home
+ *     keeps its newest 50 drafts (the /finalize audit);
  *   - ⭐ the keeper's door admits only the person, of themselves — another
  *     body cannot read someone's draft.
  */
@@ -23,6 +25,8 @@ import type { Stuff } from '../../../../lib/stuff/Stuff';
 
 const AVA = '/platform/agent/Avatar/ava';
 const GUEST = '/platform/agent/Guest/g1';
+/** A channel's line — a place key the composer makes. */
+const P = 'chat:/p';
 
 let logic: SubjectLogic;
 let kept: KeptFake;
@@ -57,8 +61,8 @@ describe('a draft per place, on the account', () => {
   });
 
   it('keeps a title and a flair beside the body (a new post)', async () => {
-    await logic.keepDraft(holder(AVA), 'post:/forum/tavern-talk', { body: 'b', title: 'Sundays?', flair: 'proposal' });
-    expect(await logic.draftAt(holder(AVA), 'post:/forum/tavern-talk')).toMatchObject({
+    await logic.keepDraft(holder(AVA), 'compose:forum post /forum/tavern-talk', { body: 'b', title: 'Sundays?', flair: 'proposal' });
+    expect(await logic.draftAt(holder(AVA), 'compose:forum post /forum/tavern-talk')).toMatchObject({
       body: 'b',
       title: 'Sundays?',
       flair: 'proposal',
@@ -66,41 +70,67 @@ describe('a draft per place, on the account', () => {
   });
 
   it('keeping again replaces; null or an empty body drops it', async () => {
-    await logic.keepDraft(holder(AVA), 'p', { body: 'one' });
-    await logic.keepDraft(holder(AVA), 'p', { body: 'two' });
+    await logic.keepDraft(holder(AVA), P, { body: 'one' });
+    await logic.keepDraft(holder(AVA), P, { body: 'two' });
     expect(kept.docs.size).toBe(1);
-    expect((await logic.draftAt(holder(AVA), 'p'))?.body).toBe('two');
-    await logic.keepDraft(holder(AVA), 'p', null);
-    expect(await logic.draftAt(holder(AVA), 'p')).toBeNull();
-    await logic.keepDraft(holder(AVA), 'p', { body: 'three' });
-    await logic.keepDraft(holder(AVA), 'p', { body: '   ' });
-    expect(await logic.draftAt(holder(AVA), 'p')).toBeNull();
+    expect((await logic.draftAt(holder(AVA), P))?.body).toBe('two');
+    await logic.keepDraft(holder(AVA), P, null);
+    expect(await logic.draftAt(holder(AVA), P)).toBeNull();
+    await logic.keepDraft(holder(AVA), P, { body: 'three' });
+    await logic.keepDraft(holder(AVA), P, { body: '   ' });
+    expect(await logic.draftAt(holder(AVA), P)).toBeNull();
   });
 
   it('a record at the leaf for another place is no draft of this one', async () => {
-    await logic.keepDraft(holder(AVA), 'p', { body: 'x' });
+    await logic.keepDraft(holder(AVA), P, { body: 'x' });
     const [path] = [...kept.docs.keys()];
-    kept.docs.get(path!)!.data.place = 'q';
-    expect(await logic.draftAt(holder(AVA), 'p')).toBeNull();
+    kept.docs.get(path!)!.data.place = 'chat:/q';
+    expect(await logic.draftAt(holder(AVA), P)).toBeNull();
   });
 
   it('a guest has no home: nothing kept, nothing read', async () => {
-    await logic.keepDraft(holder(GUEST), 'p', { body: 'x' });
+    await logic.keepDraft(holder(GUEST), P, { body: 'x' });
     expect(kept.docs.size).toBe(0);
-    expect(await logic.draftAt(holder(GUEST), 'p')).toBeNull();
+    expect(await logic.draftAt(holder(GUEST), P)).toBeNull();
   });
 
   it('a body past the cap, or a place past its cap, is not kept', async () => {
-    await logic.keepDraft(holder(AVA), 'p', { body: 'x'.repeat(40_001) });
-    await logic.keepDraft(holder(AVA), 'p'.repeat(201), { body: 'x' });
+    await logic.keepDraft(holder(AVA), P, { body: 'x'.repeat(40_001) });
+    await logic.keepDraft(holder(AVA), `chat:/${'p'.repeat(200)}`, { body: 'x' });
     expect(kept.docs.size).toBe(0);
+  });
+});
+
+describe('⭐ a bounded drafts folder (the /finalize audit)', () => {
+  it('a place no composer makes is neither kept nor read', async () => {
+    for (const place of ['p', 'post:/forum/x', 'compose:', 'chat: x', '/home/bo/drafts']) {
+      await logic.keepDraft(holder(AVA), place, { body: 'x' });
+      expect(await logic.draftAt(holder(AVA), place)).toBeNull();
+    }
+    expect(kept.docs.size).toBe(0);
+  });
+
+  it('a home keeps its newest 50 drafts; filing the 51st drops the oldest', async () => {
+    const now = vi.spyOn(Date, 'now');
+    for (let i = 0; i < 51; i++) {
+      now.mockReturnValue(1_000 + i);
+      await logic.keepDraft(holder(AVA), `dm:${i}`, { body: `draft ${i}` });
+    }
+    expect(kept.docs.size).toBe(50);
+    expect(await logic.draftAt(holder(AVA), 'dm:0')).toBeNull();
+    expect((await logic.draftAt(holder(AVA), 'dm:1'))?.body).toBe('draft 1');
+    expect((await logic.draftAt(holder(AVA), 'dm:50'))?.body).toBe('draft 50');
+    // Keeping an existing place again never lists or prunes.
+    now.mockReturnValue(5_000);
+    await logic.keepDraft(holder(AVA), 'dm:1', { body: 'kept again' });
+    expect(kept.docs.size).toBe(50);
   });
 });
 
 describe('⭐ the keeper door: the person, of themselves (D12)', () => {
   it('the gated logic refuses a caller that is not the person asking of themselves', async () => {
     const gated = makeStuff(() => new SubjectLogic()) as unknown as SubjectLogic;
-    await expect(Promise.resolve().then(() => gated.draftAt(holder(AVA), 'p'))).rejects.toThrow(/denied/);
-    await expect(Promise.resolve().then(() => gated.keepDraft(holder(AVA), 'p', { body: 'x' }))).rejects.toThrow(/denied/);
+    await expect(Promise.resolve().then(() => gated.draftAt(holder(AVA), P))).rejects.toThrow(/denied/);
+    await expect(Promise.resolve().then(() => gated.keepDraft(holder(AVA), P, { body: 'x' }))).rejects.toThrow(/denied/);
   });
 });
