@@ -42,7 +42,7 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, uniqueHandle, plain, expectOk, advanceWorldClock, restartWorld, SERVER_URL } from '../src/harness';
+import { Session, declareFile, uniqueHandle, plain, expectOk, advanceWorldClock, restartWorld, SERVER_URL, HALL } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 import type { FrontHiring as FrontHiringBody } from '@saxonberg/types';
 
@@ -105,7 +105,6 @@ const FOUNDING_HEADLINE = 'Founding appropriation to the testbed newsroom';
 const FOUNDING_BODY =
   "500 zorkmids from the treasury to the testbed newsroom, founding capital for its criers' wages; " +
   'enacted by the founder; open to the first legislature\'s review.';
-const BAR = '/world/lounge/place/bar';
 const TESTBED = '/world/testbed';
 
 /**
@@ -241,7 +240,7 @@ let founder: Session;
 let shopkeeper: Session;
 let bea: Session;
 let cal: Session;
-let bartender: Session | undefined;
+let host: Session | undefined;
 let iffy: Session | undefined;
 /** W5's step 17: an applicant whose application is still waiting at the restart. */
 let dee: Session | undefined;
@@ -277,8 +276,8 @@ suite('hiring — an ad, an application (W2)', () => {
     // Whatever is still waiting from this run is withdrawn, so a rerun's
     // one-application-per-ad check starts clean.
     for (const s of [bea, cal, dee]) await s?.cmd('job withdraw').catch(() => undefined);
-    await bartender?.cmd('job quit').catch(() => undefined);
-    for (const s of [founder, shopkeeper, bea, cal, bartender, iffy, dee]) if (s?.isOpen()) s.close();
+    await host?.cmd('job quit').catch(() => undefined);
+    for (const s of [founder, shopkeeper, bea, cal, host, iffy, dee]) if (s?.isOpen()) s.close();
     console.log(`\n── hiring drive record ──\n${record.join('\n')}\n`);
   }, 120_000);
 
@@ -456,12 +455,12 @@ suite('hiring — an ad, an application (W2)', () => {
     note(`step 12: Bea appointed hand and declined porter on application ${shopHandsApp}, told both, no note; the title tie names both posters`);
   }, 180_000);
 
-  it('step 13 [instant · player] — at the bar (NPC-run), `job apply` hires on the spot, as today', async () => {
-    bartender = await Session.open(uniqueHandle('hire-bar'), { startLocation: BAR });
-    const r = await say(bartender, 'job apply for bartender');
+  it('step 13 [instant · player] — at the testbed hall (NPC-run), `job apply` hires on the spot, as today', async () => {
+    host = await Session.open(uniqueHandle('hire-host'), { startLocation: HALL });
+    const r = await say(host, 'job apply for host');
     expectOk(r.r);
-    expect(r.text, r.text).toMatch(/You are taken on as bartender at .+\. `clock on` when you're ready to start/);
-    note('step 13: hired on the spot at the bar');
+    expect(r.text, r.text).toMatch(/You are taken on as host at .+\. `clock on` when you're ready to start/);
+    note('step 13: hired on the spot at the testbed hall');
   }, 120_000);
 
   it('step 16 [instant · player] — `help job` and the `job apply` help describe ads, reviewed hiring and guild-hired seats', async () => {
@@ -825,7 +824,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expectOk(declined.r);
 
       const iffyHandle = iffy!.handle;
-      for (const s of [shopkeeper, cal, dee, iffy, bartender]) if (s?.isOpen()) s.close();
+      for (const s of [shopkeeper, cal, dee, iffy, host]) if (s?.isOpen()) s.close();
       const stop = await restartWorld();
       expect(stop?.killed ?? false, 'the shutdown save was not cut short').toBe(false);
 
