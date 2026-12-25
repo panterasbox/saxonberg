@@ -569,6 +569,55 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D38 — ceiling falls (build W3), their own commit:** `lint:api-gates` 1529 → 1528 (`MagicApi.decoyNameFor` was
   ungated), `logic-state` `PerceptionLogic` 3 → 1 (the two modality maps), `RegistryWideReaders` high water
   13 → 12.
+- **D39 — `ArchiveEvent.newest` stays, one static of five (build W4).** `of` became the constructor (a Document's
+  `new this()` passes nothing, so the fields are optional); `newestOf`, `newestReSplitOf` and `newestLandedCopy` are
+  module functions in `ArchiveLogic`. `newest(limit)` is `find({}, {sort: {at: -1}, limit})` over the `{at: -1}`
+  index — a `lint:set-scans` D1 site allowlisted `FP`. Moving it re-keys that line (file and function are the key),
+  and `lint:ceiling-rises` counts a re-keyed line as an added one, which needs the owner's words. Reshaping the filter
+  to slip D1 (`{kind: {$in: every kind}}`) would be the dodge. **For the owner:** approve the re-key (one line out,
+  one in, same verdict) and the static moves in a gate-files-only commit.
+- **D40 — `CombatNarration` is NOT moved in W4 (build W4).** Its twelve statics are called from `CombatLogic`'s
+  module functions while a beat runs under the combatant's frame (scheduler engagements, the coup's scheduled
+  closure), so a gated method on the logic has no caller its gate could honestly name, and a
+  `FromModule('/platform/idea/api/CombatLogic')` self-gate would throw in combat paths no unit test drives. As module
+  functions (the logic file's own shape, and `MaterialLogic`'s *off-class so no intra-singleton self-call trips the
+  gate*) they lose the seam `CombatNarration.test.ts` (18 direct calls) and `CombatLogic.hooks.test.ts` (four
+  spies) stand on. Both tests would be rewritten to observe `MessageApi.scene` / `ProseApi.format` through a driven
+  beat. Weighed and left: `CombatSession` as the narrator (the fight is the thing told; a large move, not W4's).
+  Carried to W9 beside `ThermalDose`, which moves the same way into `CraftingLogic`.
+- **D41 — the spoilage model's names on `MaterialApi` (build W4).** On a facade with forty statics across
+  subsystems, `MaterialApi.advance` and `bandFor` say nothing, so the moved statics carry their subject:
+  `spoilageGrowthRate`, `advanceSpoilage`, `spoilageInoculum`, `freshnessBandFor`, `spoilageDoseFor`,
+  `withSpoilageDose`, `blendSpoilageLoads`; `killTemperatureK`, `killOver`, `isPerishable`, `hostTemperatureK`
+  (now `Stuff | null`: no host reads the ambient) keep theirs. Each is `@CallSecurity(SecurityPolicies.Public)` (a
+  pure reading of the material and the numbers handed in). The model is module functions in `MaterialLogic` with thin
+  gated methods; `materialShadow` is gone (it returned `{}`). `waterActivityOf` became the material's own read
+  (`material.waterActivityOf(water)`, `Material.getWaterActivity()` answering `0` and `PerishabilityMixin` its row),
+  as the serving did (D42). No caller passed the kill tuning, band edges or dose dials, so the Api takes none.
+- **D44 — `Freshness.nowSeconds` stays, and `Contaminable` imports nothing new (build W4).** Measured: any new eager
+  import in `lib/material/Contaminable.ts` (`api/material` or `api/worldclock`, in any order, with or without its
+  old `./Freshness` edge) breaks module load for every test that boots through `test-bootstrap` (*ContainerMixin is
+  not a function* at `Holder.ts`; 40 `lib/material` suites and the combat brain), while the shipped `./Freshness`
+  edge is a no-op back-edge into a module already loading. So `Contaminable` reaches water activity through the
+  material (D41) and the clock through `Freshness.nowSeconds()`, the one static left on `Freshness` (`@internal`,
+  saying why). Its home is `WorldClockApi` (a `nowOrNull` beside `getNow`, read by ten such guards across `lib/`);
+  that move needs the load-order cycle through `Contaminable` untangled first — sweep-5, with the cycle named.
+- **D42 — the serving is the material's (build W4).** `Material.getServingKg()` answers `0` (nothing authored) and
+  `EdibilityMixin` overrides it with its row's field, so `material.servingKgOf()` / `servingsOf(kg)` need no branch on
+  whether the material is food. `MaterialApi.servingKgOf` / `servingsOf` and `CombatApi.moraleBand` are deleted
+  (`combatant.moraleBand()` already existed and forwarded to the same logic method).
+- **D43 — the three census gates as measured (build W4).** **G4 `lint:host-branches`** follows the plan's rule over
+  the kernel's and every pack's `lib/`, plus the brief's `kind` example as a third shape (a `===` / `!==` between a
+  string literal and a `.kind` / `getKind()` read rooted at `this`): **882 sites on 156 files**, the large majority
+  `MixinApi.is<X>(this)` capability narrowing (a mixin reaching a peer mixin it needs) — counted, because the host
+  composing the peer is the host's decision too; 7 are `Burner`'s `kind === 'worked'`, 30-odd are `instanceof` a
+  `platform/` class. A branch on ANOTHER object is P11's and is not counted. **G5 `lint:kernel-content`** counts a
+  material tag only in a TAG READ (an argument of a call named for tags, an array handed to one, `.includes` /
+  `.has` on something named for tags): the first cut counted every literal equal to any of 476 tags and found 582,
+  dominated by `'water'` the channel and `'active'` the state — a ratchet that refuses an unrelated `'light'` is
+  noise. **80 sites on 33 files** (51 tags, 29 content paths, no trade name). **G9 `lint:payload-folds`** counts a
+  field as folded when the pour (`blendPayloads`, `transfer`) names it OR names a class its declaring module exports
+  (`new Moisture(to).stampState(…)` folds `water`): **24 of 38 fields** unfolded; prints, exits 0.
 
 ## Host placement
 
@@ -710,6 +759,12 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
 - **W4 — `@internal`, the uncontended four, and three census gates.** `Freshness`, `CombatNarration`,
   `ArchiveEvent` (D14); `combatant.moraleBand()` and `material.servingKgOf()`; G4, G5, G9. *Acceptance:* each moved
   static's callers compile against the Api; the three packs that call `Freshness` pass their own vitest.
+  ✅ **Done (build W4), with `CombatNarration` carried to W9 (D40).** `Freshness`'s model is on `MaterialApi` →
+  `MaterialLogic` (D41; `nowSeconds` stays, D44), the serving and the water activity are the material's own reads
+  (D42), `ArchiveEvent` keeps only `newest` (D39, an owner call on a re-keyed allowlist line), `CombatApi.moraleBand`
+  is gone for `combatant.moraleBand()`. G4 (882 / 156 files), G5 (80 / 33) and G9 (24 of 38, count only) landed with
+  their baselines and fixtures (D43); `lint:lib-statics` 327 → 321, `lint:api-gates` 1528 → 1525. Surprise: a new
+  import in `Contaminable.ts` broke module load for every bootstrapped suite (D44), found only by running them.
 - **W5 — the socket half and teardown.** `sendMessage` / `handleMessage` / `handleEnvelope` / `getRoutingRules`
   onto `HasInteractive` with `Avatar` and `Login` still overriding (deleted in W6a); D10's direct calls in
   `#destructCore` and the `canDestruct` terminal; the arrival pair onto `Focused` with `Mobile` forwarding until
