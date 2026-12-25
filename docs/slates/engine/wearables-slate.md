@@ -1,10 +1,10 @@
 # Wearables slate — sizes, footing, bare feet, the watch on your wrist
 
-> **Maturity:** designed · 2026-12-25 (lens pass ruled; the reuse ledger is left)
+> **Maturity:** designed · 2026-12-25 (lens pass ruled; reuse ledger written)
 
 > **Status: UNBUILT** — opened 2026-12-25 as the companion build to food & drink (which goes to build-2 after the
 > culture build merges).
-> **Left:** where watches are sold at alpha · the reuse ledger
+> **Left:** nothing for design — ready for requirements
 > **Size:** a build
 
 ## The package (owner, 2026-12-25: *"all five"*)
@@ -272,7 +272,41 @@ From [horology-slate](./horology-slate.md), what the watches need:
 > The owner, on R8: *"I rolled my ankle 3 weeks ago … it's all just from having a bunch of shit on my floor to trip
 > over in the middle of the night. I could have learned a lesson from this game."*
 
+- **R10 — No watches at alpha** (owner, 2026-12-25: *"no watches for alpha just put them in the test fixtures for
+  now all of this is future stuff"*) — the wristwatch, the smartwatch and a stopwatch ship as rows and are placed in
+  the test fixtures, not the launch world. The phone's clock tools (W11) ride the phone, which every player has.
+
+## Reuse ledger for the plan
+
+What already does each job this build needs — every row one the plan must account for (reuse, generalize, or say
+why genuinely new).
+
+| the build needs | already does it | the plan |
+|---|---|---|
+| inherited body loci (stature, foot) | `Physiology.bloodGroups` (a species locus, seeded on identity — `BloodType`); the palate's born offsets and its `heritage()` seam (`Palate`, `Olfactory`) | generalize: the first quantitative loci, on the lineage slate's blend; implicit parents behind `heritage()`'s shape |
+| fit and the stamp | `WearableMixin`'s `cutTo…` stamp, `fitOn` → `FitReading`, stretch, the costs (textiles.md, embodiment.md § *Fit*) | reuse — a size is a stamp at a band's centre; stature now per body |
+| size chart | — | genuinely new (a row per body plan); check the document kinds and `BodyPlan` rows first |
+| a shop's size run | retail's `PricedOffer` / stock lines | reuse — the band rides the stock line |
+| footing hazards | ⭐ `HazardMixin` (armed → sprung, traverse trigger, concealment, delivery by the weapon grammar); weather's seeded field and puddles | generalize: a hazard that is a standing condition of the ground rather than one-shot, triggered by the step's margin; seeded over time like weather |
+| ground kinds | ground.md's derived kinds, wet, snow, frost | reuse |
+| grip | — (no friction model anywhere; `friction` in combat is a different idea) | genuinely new: a friction term per material pair, on the material rows (R2) |
+| the trip's outcome | posture (prone), carrying (what you hold flies), `ConditionApi.inflict` (a turned ankle, a bruise), the mind's fear sized by surprise, the room's lines | reuse |
+| piercing, abrasion | materials-response's channels and resist grids; covering layers on the `feet` slot | reuse — a sole is a covering that intercepts |
+| cold and heat through the foot | thermal (conduction), clo on coverings | reuse |
+| soiled feet, waste | cleanliness's `SoilableMixin` by site, `leftBy`; spoilage's contamination | reuse |
+| negligence (R8) | the accountability ledger; `leftBy` (cleanliness, sanitation) | reuse — a dropped hazard carries who left it |
+| calluses | exertion's slow stocks (`Exerting`) | reuse — one more stock |
+| natural soles | species capability rows (`Physiology`) | reuse — one field |
+| shoes off, shoes required | culture's practice rows (culture build); sanitation's house rules | reuse |
+| shoemaking (R3) | trade-tanning (leather), trade-tailoring (`cut` → `sew` → `alter`), the `leatherwork` Discipline, the Mayfield Row cobbler (repair) | reuse the chain; a last-and-foot cut is the new step |
+| wrist slots | the biped body plan's slot list | reuse — two rows |
+| timepieces | `TimekeepingMixin` (`currentReading`), `MechanicalMovementMixin` (drift, mainspring), University Avenue's `wind` / `adjust` | generalize: drift from the mechanism; the verbs to the platform |
+| smartwatch | aether-devices (the kind decides manifestation), `AetherHostMixin` apps, the battery and charger (`ChargedMixin`) | reuse — a new device kind |
+| body readings | instrumentation's `Reading` rows; medicine's `patient` and `blood` readings | reuse — new rows on the body |
+| stopwatch, timer | `WorldClockApi.after` / `every`, `ScheduleApi`; the phone's apps | reuse |
+| alarm | sleep's `SleepStimulus` → `Vitals.rouse` | generalize: a felt stimulus row |
+| reminders, snooze | `CalendarMixin` entries (game and wall clocks, weekly repeat) | extend |
+
 ## Open, in order
 
-1. **Where watches are sold at alpha** — the cobbler (R9) is the shoemaker; a watch seller is not yet placed.
-2. **The reuse ledger for the plan.**
+Nothing for the design. Next is the owner's call: `/requirements` from this slate.
