@@ -119,11 +119,11 @@ of your body.
 | `measure figure` | `measure figure [<someone>]` | changed: writes the foot too, and names the size each would take |
 | `cut` | `cut <leather> --for <someone> [with <tools>]` | unchanged syntax; leather cut to a foot |
 | `sew` | `sew <pieces> [kit] --pattern shoes\|boots\|…` | changed: two footwear patterns |
-| `buy` | `buy <thing> [<size>]` | changed: a size word picks the band — `buy canvas-shoes m` |
+| `buy` | `buy <thing> [<count>] [--size <size>]` | changed: `--size` picks the band; bare picks the in-stock size nearest your foot or body, and the line names it. The shipped count is untouched |
 | `measure` / `analyze` | `measure pulse`, `measure calm`, `measure body` · `analyze pulse <someone>` | new reading channels |
 | `wind` | `wind <watch>` | moved to the platform: every mechanical timepiece |
 | `adjust` | `adjust <watch> <HH:MM>` | moved to the platform |
-| `timer` | `timer <span> [<label>]` · `timer` · `timer cancel [<label>]` | new |
+| `timer` | `timer <span> [<label>] [with <timekeeper>]` · `timer` · `timer cancel [<label>]` | new; bare picks the most exact timekeeper in reach, `with` picks yours (`timer 4m with hourglass`) — likewise `stopwatch` and `alarm` |
 | `stopwatch` | `stopwatch` · `stopwatch start` · `stopwatch stop` · `stopwatch lap` | new |
 | `alarm` | `alarm <HH:MM> [<label>] [--every day]` · `alarm` · `alarm cancel <HH:MM\|label>` | new |
 | `calendar add` | `calendar add <date> [<time>] <words…> [--remind <span>]` | changed: `--remind` |
@@ -136,10 +136,11 @@ No verb takes a device option (aether-devices doctrine). There is no `trip` verb
 
 | verb | given by | without it |
 |---|---|---|
-| `wear`, `look`, `wind`, `adjust`, `analyze pulse` | innate | — |
+| `wear`, `look`, `analyze pulse` | innate | — |
+| `wind`, `adjust` | a mechanical timepiece you hold, wear or can reach | you do not have the verb |
 | `measure figure` | a measure book (tailoring) | *"There is no book here to write it in…"* (shipped) |
 | `cut`/`sew` footwear | leather, a cutting tool, a cobbler's kit; the pattern is in the kit | the shipped refusals |
-| `buy … <size>` | a counter that sells it | the shipped refusals |
+| `buy … --size` | a counter that sells it | the shipped refusals |
 | `timer`, `stopwatch`, `alarm` | the **Clock** app, on every line (free, like Calendar), shown by any device that reaches the line; a mechanical stopwatch, an hourglass or a bell alarm clock in reach answers its own one | `timer` with nothing → you count in your head (below); `alarm`/`stopwatch` → *"You have nothing to keep time with."* |
 | `measure pulse`/`calm`/`body` | a smartwatch you wear (the instrument) | the shipped instrument refusal: *"…It wants a watch that reads the body."* |
 | `calendar --remind`, `snooze` | the Calendar app (shipped) | *"You have no calendar."* (shipped) |
@@ -160,13 +161,18 @@ They are a size 2. They would pinch you.
 You put on canvas shoes. They pinch.
 > wear leather boots
 You put on leather boots. They are loose on you.
+(boots off, socks first — a sock never goes on over a boot)
 > wear wool socks
-You put on wool socks. The boots sit snug now.
-> buy canvas-shoes 4
+You put on wool socks.
+> wear leather boots
+You put on leather boots. They sit snug over the socks.
+> buy canvas-shoes --size 4
 You buy canvas shoes (4) for 3z.
-> buy canvas-shoes 9
+> buy canvas-shoes
+You buy canvas shoes (4) for 3z.                                        (the size nearest your foot)
+> buy canvas-shoes --size 9
 There is no size 9 in canvas shoes. They come in 1 to 5.
-> buy canvas-shoes 5
+> buy canvas-shoes --size 5
 The shelf is bare of "canvas-shoes" in a 5. It is sold here — there is just none of it today.
 > look me
 … You are tall for a human, and lean.
@@ -204,6 +210,8 @@ You put on leather boots.                                               (fit is 
 > order resole for boots
 …
 ```
+Whoever is on shift hands a finished order over, and the shop keeps it until you come: it is paid for.
+
 `order` is the shipped verb for a menu or a tariff (*"something made or sold … or a service"*); a made-to-measure
 order takes a day, and the maker hands it over the next time you are in the shop.
 
@@ -298,7 +306,8 @@ No alarms set.
 > alarm cancel 08:00
 You have no alarm at 08:00.
 ```
-Every span is a **real** span (the clock app's existing rule — nobody converts 4.25× in their head).
+An **alarm** is read on the **game clock** the phone shows, and `--every day` is every game day (about 5.6 real hours);
+a real-world time is `calendar add … --remind`. Every other span is a **real** span (the clock app's existing rule — nobody converts 4.25× in their head).
 
 **Watches**
 ```
@@ -332,6 +341,27 @@ Iffy's pulse is quick — somewhere over a hundred.
 Its readings are its wearer's.
 ```
 
+**The remaining lines** (approved by the owner, 2026-12-25: *"this is all fine"*)
+
+| when | line |
+|---|---|
+| `look <person>`, height | *very short · short · tall · very tall for a human*; an average body says nothing |
+| `look <garment>`, size | *It is a size M.* |
+| `measure figure`, outside every band | *Nothing off the shelf will fit you; have it made.* |
+| raw soles | *The soles of your feet are rubbed raw.* |
+| a person slips | *Your feet go out from under you on the wet stone.* |
+| a trip with empty hands | the trip line without its last sentence |
+| hooves | *Your near shoe is loose.* · *You throw a shoe, and the hoof bruises.* · *Your hooves are worn short.* |
+| `timer` / `timer cancel` | *tea: 2 minutes left.* · *Timer cancelled: tea.* |
+| `alarm cancel` | *Alarm cancelled: 07:00.* |
+| `stopwatch` | *Running: 1 minute 12 seconds.* · *The stopwatch is stopped at zero.* |
+| `look` hourglass / alarm clock | *The sand is running.* · *It is set for 07:00.* |
+| `look` smartwatch / dead | *Its screen shows 14:07.* · *Its screen is dark.* |
+| `wear <thing> --left` with no side | *That doesn't go on one side.* |
+| `measure pulse`/`calm`/`body` on another | *Its readings are its wearer's.* |
+| `analyze pulse <someone>` | *slow · steady · quick · racing* |
+| a commission not ready | *"Not yet. Tomorrow."* |
+
 ### What others see
 
 - **A trip:** *"Iffy catches a foot on a loose cobble and goes sprawling. Her coffee goes flying."* — to the room.
@@ -356,7 +386,9 @@ Garment sizes **S, M, L**; shoe sizes **1–5**; **the Clock** app; **timer, sto
 - Stock garments without a size are **M** / **3** (today's stock = the average body).
 - `wear` a watch: left wrist.
 - `calendar snooze`: 10 minutes. `timer`'s label: none. `alarm`'s repeat: once.
-- A phone's alarm and timer manifest by its mode (screen · speaker · earbuds · vibrate), as messages do.
+- A phone's alarm and timer manifest by the setting **`phone.alerts`**: `aloud` (default) · `vibrate` · `silent`
+  (`settings set phone.alerts vibrate`). `vibrate` is felt by whoever carries it; `silent` shows on the screen only.
+  Earbuds → aether-devices-slate.
 - Size charts: the default chart per body plan, changeable by a row.
 
 ### Costs and who may
@@ -442,7 +474,7 @@ None new — the terminal and the shipped cards. (The smartwatch's readout is te
 
 1. **No cobbler in the launch world** (owner) — the cobbler is the testbed's (Ottilie Marrow, moved from Terminus);
    bespoke is `order` at a menu, a made item taking a day and handed over on your next visit.
-2. **Sizes are words a shop and a buyer use**: S/M/L for garments, 1–5 for shoes; `buy` takes the size; the shelf
+2. **Sizes are words a shop and a buyer use**: S/M/L for garments, 1–5 for shoes; `buy` takes `--size`; the shelf
    line lists the run. Bespoke has no size — it is cut to you.
 3. **Fit words grow from `wear` to `look`** and to shoes (*pinch*, *loose on you*, *snug*).
 4. **`timer` with nothing to time** counts in your head — a reckoned span, closer with the awareness Discipline,
@@ -474,7 +506,7 @@ and the cultural side of shoes off is a **place's** rule at alpha, since no kern
 | 1 | Two fresh players enroll; `look` at each other — different heights shown; `measure figure` with a measure book names each one's sizes | instant | player |
 | 2 | A Cast row's stated height (Tolla) reads as stated; two copies of one Extra differ | instant | staged |
 | 3 | At the testbed's cobbler: `look` (lit, by day and by night) — the shop, Ottilie, the shelf listing sizes; `menu` | instant | player |
-| 4 | `buy canvas-shoes <your size>`; `buy` an absent size and an unknown size — the refusals | instant | player |
+| 4 | `buy canvas-shoes --size <yours>`; bare `buy canvas-shoes` — your nearest size, named; an absent and an unknown size — the refusals; `buy canvas-shoes 2` — still two pairs | instant | player |
 | 5 | `look` the shoes — size and fit line; `wear` — no fit words; a size too small — *They pinch.* | instant | player |
 | 6 | Wear wool socks under boots a size too big — *snug* | instant | player |
 | 7 | Walk a set distance in tight shoes — the blister line; `look me` | short | player |
@@ -494,7 +526,7 @@ and the cultural side of shoes off is a **place's** rule at alpha, since no kern
 | 18 | A house rule *shoes off*: enter shod and unshod — the trope's beats; nothing refuses | instant | staged |
 | 19 | `timer 4m tea` — fires after 4 real minutes; `timer` lists; `timer cancel`; with no device — *You start counting.* | short | player |
 | 20 | `stopwatch start/lap/stop` | short | player |
-| 21 | `alarm` set; sleep; phone on speaker wakes you and a sleeper beside you; smartwatch tap wakes only you | short | staged |
+| 21 | `alarm` set; sleep; the phone aloud wakes you and a sleeper beside you; `settings set phone.alerts vibrate` — only you; a smartwatch's tap — only you | short | staged |
 | 22 | `calendar add … --remind 1m` — the reminder; `calendar snooze` — again | short | player |
 | 23 | Test world: wear a wristwatch (left wrist), `look`, `wind`, `adjust`; warm it and wait a game day — it has drifted; unwound — stopped | short | staged |
 | 24 | Smartwatch: `measure body`, `measure pulse` after a run; `analyze pulse` someone; `measure calm <other>` refused | instant | staged |

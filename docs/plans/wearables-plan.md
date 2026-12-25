@@ -11,25 +11,26 @@ is its mechanism's; every line gains a Clock app; a smartwatch reads its wearer'
 Abbreviations: `S/` = `packages/server/src/mud/`, `C/` = `packages/content/`, `PC/` =
 `packages/content/platform/content/platform/`, `TF/` = `packages/content/test-fixtures/`.
 
-## Product gaps for the owner
+## Product gaps — all ruled (owner, 2026-12-25: *"this is all fine"*)
 
-Perceivable things the build needs that the requirements' surface does not decide (P16). **None is decided here.** The
-waves that depend on each are named; everything else can start.
+The rulings are in the requirements' surface; every ⚑G below reads as ruled here. The words for ⚑G7 are the
+requirements' table *The remaining lines*, shipped as written.
 
-| # | gap | why it is a gap | blocks |
-|---|---|---|---|
-| G1 | **`buy <thing> <size>` collides with the shipped `buy <thing> <count>`.** `PC/cmd/retail/buy.yaml` already has a second positional, `count` (a number), and shoe sizes are `1`–`5`. `buy canvas-shoes 4` is four pairs today. | The sheet lists `buy <thing> [<size>]` as "changed" and does not say what becomes of the count. | W2 (the `buy` half only) |
-| G2 | **A phone has no mode.** The surface says an alarm and a timer "manifest by its mode (screen · speaker · earbuds · vibrate), as messages do", and drive step 21 says "phone on speaker". No mode exists in code (`S/lib/augmentation/LineCarrier.ts:32` — `manifestsAs: known \| read \| none` is the whole axis), and no command on the sheet sets one. | A mode is a setting, a default and a command. | W9 (the alarm's manifestation). The plan's engineering floor (D31) rings every phone aloud and taps every smartwatch; it adds no mode. |
-| G3 | **Which timekeeper answers** `timer` / `stopwatch` / `alarm` when more than one is in reach (the Clock app and a mechanical stopwatch in the hand). "No verb takes a device option." | R8: selection among things that differ is the player's to make; the sheet gives no way to make it. | W9 |
-| G4 | **`alarm <HH:MM>` is read on which clock?** The plan assumes the game clock the Clock shows (`Now: 14:05, Fourday…`), and `--every day` a game day; the surface says only that it "fires at its real moment". | A default the player perceives. | W9 (assumption stated in D30; confirm) |
-| G5 | **Boots, then socks.** The transcript puts on boots and then socks (*"The boots sit snug now."*). The shipped covering ladder refuses a light layer over a heavy one, so socks cannot go on while boots are worn. Drive step 6 words it order-free. | An approved line (B5) that the shipped ladder cannot produce. | W2 (which `wear` says *snug*) |
-| G6 | **A finished order when the maker is not there.** The surface: "handed over on your next visit". Nothing says what happens when the cobbler is off shift, or how long the shop keeps it (the slate on her wall says a month). | A behavior on its own and, if collectable, a command. | W3 |
-| G7 | **Lines the transcript does not give** (each must be written by the owner, not the build): the stature words other than *tall* (and whether an average body says nothing); a garment's size line (the transcript shows only shoes: *"They are a size 2."*); a raw sole from walking barefoot on gravel; a person slipping (only the mare's line exists); a trip with empty hands; a hooved person's thrown shoe and loose shoe; a worn unshod hoof; `timer` listing running timers, `timer cancel` and `alarm cancel` succeeding, bare `stopwatch`; the hourglass, alarm clock, stopwatch and smartwatch `look` lines and a dead smartwatch; `wear <thing> --left` on a thing with no side; the wearer-only refusal for `measure pulse <other>` and `measure body <other>` (only `calm` is shown); `analyze pulse`'s other bands; a commission not yet ready; the size words `measure figure` uses for a body outside every band. | B5: a line is shipped as written or returned. | the wave that says each (marked ⚑G7 below) |
-| G8 | **`wind` and `adjust` are "innate"** on the sheet. The plan keeps them afforded by the timepiece (in hand, worn or in reach), as they are today — a person with no timepiece does not have the verbs. | "Innate" could mean the person's. | W8 (assumption stated in D26; confirm) |
-| G9 | **Tolla's boots cut to her** needs the culture build merged (her row and `hold-boots` exist only on `origin/build/culture-language`). | Sequencing, not design. | W2's last step; skipped and recorded if that branch has not merged. |
+| # | ruling |
+|---|---|
+| G1 | `buy <thing> [<count>] [--size <size>]`. The count is untouched. Bare picks the in-stock size nearest the buyer's own foot or body, and the line names it. |
+| G2 | A setting, `phone.alerts`: `aloud` (default) · `vibrate` · `silent`. It chooses how the phone's `alerts` manifests (D31). Earbuds stay deferred. |
+| G3 | Bare picks the most exact timekeeper in reach; `with <timekeeper>` picks another, on `timer`, `stopwatch` and `alarm`. |
+| G4 | An alarm is on the game clock; `--every day` is every game day. |
+| G5 | Socks go on first; the snug line is said by `wear boots` (*"They sit snug over the socks."*). The ladder is unchanged. |
+| G6 | Anyone on shift at the shop hands a finished order over; it is kept with no expiry. |
+| G7 | Approved lines in the requirements. A line in neither the transcript nor that table is still a product gap. |
+| G8 | `wind`/`adjust` are the timepiece's, not innate (D26). |
+| G9 | Tolla's boots follow the culture build's merge. |
 
-`testharness` subcommands (D39) are test-world scaffolding withheld everywhere else; the plan treats their names as
-engineering, as earlier builds did.
+**The four P2 host flags are accepted** (owner, same message): born size on `OrganismMixin`; `FootingMixin` on
+`Creature`; the distance walked on `FootingMixin`; `cutToFoot` and `tread` on `WearableMixin`. The conditional one
+(hoof slots on the biped plan) was not put to the owner: if module slots cannot be built, stop and ask.
 
 ## Grounding
 
@@ -437,7 +438,7 @@ is code, not a row field.
 - **D10 — The words.** `Wearable.fitPhrase(wearer, 'worn' | 'would')` owns them; `wear`, `equip` and the `look`
   augmenter all call it.
 - **D11 — Stock.** `StockLine.sizes` names a run; a sized line mints its instances with `cutToBand`; the line's key
-  is `(path, size)`; the shelf line prints the run. The `buy` grammar waits on G1; the object side
+  is `(path, size)`; the shelf line prints the run. The `buy` grammar is `--size` (G1); the object side
   (`Stock.resolveBuy(word, size?)`, reasons `no-such-size`, `sold-out-in-size`) is built regardless.
 
 **Shoemaking and the cobbler (W3)**
@@ -452,7 +453,7 @@ is code, not a row field.
   customer's measure at order time, the customer is charged and stamped as owner, and the piece goes into the shop's
   custody (`HeldGoodsMixin`) with a ready time one game day on. P19: custody is `HeldGoods`' own reason — *held here
   for Y, owned by Y* — and holds. Hand-over is the maker's act when the owner is next in the shop and it is ready
-  (a witness-triggered brain, `S/lib/behavior/handsover.ts`). ⚑G6 for the unstaffed case.
+  (a witness-triggered brain, `S/lib/behavior/handsover.ts`). Anyone on shift hands it over; it is kept with no expiry (G6).
 - **D15 — Resoling** is the shipped `repair` kind under a new word (`services: { resole: repair }`); the sole is
   already the boots' wear part.
 
@@ -537,7 +538,8 @@ is code, not a row field.
   Clock app, as good as its drift on an alarm clock (re-armed on `wind`/`adjust`). ⚑G4.
 - **D31 — Manifestation.** `LineCarrier.alerts`: `sound` (an acoustic scene at the carrier's loudness — the shipped
   hearing then wakes sleepers), `felt` (`wearer.rouse({ felt: true })`, cause `shaken`, nobody else), `known`.
-  ⚑G2 — this is the floor without modes.
+  The phone's is chosen by the `phone.alerts` setting: `aloud` → `sound`, `vibrate` → `felt`, `silent` →
+  the screen only (G2).
 - **D32 — Sequencing with front-page.** W9 starts only after `origin/build/front-page` is on master and merged in:
   it edits the same calendar files, and the drive's staged timer needs its `advanceWall`. If front-page has not
   merged when W8 lands, W10's reading rows go first and W9 waits; nothing is stubbed.
@@ -686,7 +688,7 @@ height and a foot`.
 **W2 — Sizes.** D6–D11. `size-chart` kind and `SizeChart`; the biped chart; `cutToBand`, `sizeLabel`, `cutToFoot`,
 foot fit, sock take-up, `fitPhrase`, the `look` augmenter; `StockLine.sizes` and the shelf line; `Stock`'s size
 resolution and reasons; `measure figure` names sizes; the testbed shop's run; `garment` staging; hold boots and
-Tolla (G9). `buy`'s grammar ⚑G1; *snug* ⚑G5. *Acceptance:* drive 3–6 (less the gapped words). *Commit:*
+Tolla (G9). `buy --size` (G1); *snug* is `wear boots` over socks (G5). *Acceptance:* drive 3–6 (less the gapped words). *Commit:*
 `feat(wearables): sizes on stock, shoes fitted by the foot`.
 
 **W3 — A shoe made to a foot.** D12–D15. Patterns to recipes on the kit; two footwear recipes; the foot through
@@ -769,7 +771,7 @@ ground, exertion, sleep, time, calendar, retail, instrumentation, aether-devices
 | a wristwatch worn, read, wound, set, drifting; a smartwatch shows its wearer only | W8, W10 |
 | all of it survives a restart | every wave's persisted fields; W11 step 25 |
 
-Nothing is unmapped. Three criteria are complete only when G1 and G2 are ruled.
+Nothing is unmapped. G1 and G2 are ruled.
 
 ## Test & gate strategy
 
@@ -817,8 +819,7 @@ The full suite runs once, at `/finalize` (`tools/suite`), never at code-complete
 
 ## Risks & opens
 
-1. **The four blocking gaps.** G1, G2, G3 and G5 each stop part of a wave. The build records the gap and builds the
-   object side; it does not pick.
+1. **The gaps are ruled** (above). A new one found mid-build is returned to the owner, not picked.
 2. **Every crossing now does more.** `tread` and the step run on every own-power crossing of every body, NPCs
    included. Bound: O(layers at the feet + hazards in the place). Measure a crowded-room crossing before and after
    in W4 (the crowded-rooms bench); a regression over the noise floor is a stop.
@@ -843,7 +844,7 @@ The full suite runs once, at `/finalize` (`tools/suite`), never at code-complete
 - Real parents → [lineage-slate](../slates/society/lineage-slate.md): `Organism.bodyHeritage()` and
   `Palate.heritage()`, to be filled from one parent record.
 - A size chart per species; relative charts → [textiles-slate](../slates/trades/textiles-slate.md).
-- Phone modes (screen · speaker · earbuds · vibrate) → [aether-devices-slate](../slates/engine/aether-devices-slate.md):
+- Earbuds as an alert mode, and modes for messages → [aether-devices-slate](../slates/engine/aether-devices-slate.md):
   `LineCarrier.alerts` is the attach point.
 - The reference chain, local time, the clockmaker's trade and its Discipline → [horology-slate](../slates/engine/horology-slate.md):
   the movement kind rows and `rateNow`'s terms are what a regulator corrects.
