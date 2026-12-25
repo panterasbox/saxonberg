@@ -20,13 +20,15 @@
  *   - in a gate's list file (`packages/server/scripts/*-allowlist.txt`,
  *     `*-baseline.txt`): a line added, or a line whose number grew. A line
  *     with ` | ` fields (the set-scans shape: rule · file · function ·
- *     source · verdict · reason) is counted by its RULE and VERDICT, not by
- *     its site: the total of `M2 | sweep-5` lines rising is a rise, and a
- *     commit that deletes one such line and adds another (a read that moved
- *     file or function — the same scan, re-keyed) is a move, not a rise. A
- *     real new scan still raises its total. Any other line is keyed by its
- *     text with the numbers taken out (owner, 2026-12-25: *"yes to all four
- *     recommendations"*).
+ *     source · verdict · reason) is a SITE (its first four fields) with a
+ *     verdict. A site whose verdict changed is not a rise (D18). The sites
+ *     added and the sites deleted are then counted per RULE and VERDICT: a
+ *     commit that deletes one `M2c | FP` line and adds another (a read that
+ *     moved file or function — the same scan, re-keyed) is a move, not a
+ *     rise; more added than deleted in one (rule, verdict) is a rise, so a
+ *     real new scan still needs the owner (owner, 2026-12-25: *"yes to all
+ *     four recommendations"*). Any other line is keyed by its text with the
+ *     numbers taken out.
  *
  * A file or a constant that did not exist before is not a rise: a new
  * gate's first baseline is its census. In a merge a value rises only if it
@@ -77,26 +79,56 @@ export function ceilingsOf(text) {
   return out;
 }
 
-/** `key → { count, max }` for a list file's lines. */
+/** `key → { count, max }` for a list file's lines that are not ` | ` sites. */
 export function linesOf(text) {
   const out = new Map();
   for (const raw of text.split("\n")) {
     const line = raw.trim();
-    if (!line || line.startsWith("#")) continue;
-    let key;
-    let nums = [];
-    if (line.includes(" | ")) {
-      // Counted per (rule, verdict): a re-keyed read is a move (owner, 2026-12-25).
-      const fields = line.split(" | ").map((s) => s.trim());
-      key = `${fields[0] ?? ""} | ${fields[4] ?? ""}`;
-    } else {
-      key = line.replace(/\d+(\.\d+)?/g, "#").replace(/\s+/g, " ");
-      nums = (line.match(/\d+(\.\d+)?/g) ?? []).map(Number);
-    }
+    if (!line || line.startsWith("#") || line.includes(" | ")) continue;
+    const key = line.replace(/\d+(\.\d+)?/g, "#").replace(/\s+/g, " ");
+    const nums = (line.match(/\d+(\.\d+)?/g) ?? []).map(Number);
     const prev = out.get(key) ?? { count: 0, max: -Infinity };
     out.set(key, { count: prev.count + 1, max: Math.max(prev.max, ...nums, -Infinity) });
   }
   return out;
+}
+
+/** `site → [{ rule, verdict }]` for a list file's ` | ` lines (one entry per line). */
+export function sitesOf(text) {
+  const out = new Map();
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#") || !line.includes(" | ")) continue;
+    const fields = line.split(" | ").map((f) => f.trim());
+    const site = fields.slice(0, 4).join(" | ");
+    const list = out.get(site) ?? [];
+    list.push({ rule: fields[0] ?? "", verdict: fields[4] ?? "" });
+    out.set(site, list);
+  }
+  return out;
+}
+
+/**
+ * `group → lines added beyond lines deleted` between two site maps, where a
+ * group is `rule | verdict`. A site present in both keeps its lines (a
+ * changed verdict is not a rise, D18); only the surplus of a site's lines
+ * counts as added, and only its deficit as deleted.
+ */
+function siteSurplus(then, now) {
+  const net = new Map();
+  const bump = (e, by) => {
+    const g = `${e.rule} | ${e.verdict}`;
+    net.set(g, (net.get(g) ?? 0) + by);
+  };
+  for (const [site, list] of now) {
+    const was = then.get(site)?.length ?? 0;
+    for (const e of list.slice(was)) bump(e, 1);
+  }
+  for (const [site, list] of then) {
+    const is = now.get(site)?.length ?? 0;
+    for (const e of list.slice(is)) bump(e, -1);
+  }
+  return net;
 }
 
 /**
@@ -122,10 +154,18 @@ export function risesIn(path, befores, after) {
     const thens = present.map(linesOf);
     for (const [key, { count, max }] of now) {
       if (thens.every((t) => count > (t.get(key)?.count ?? 0))) {
-        const was = Math.max(...thens.map((t) => t.get(key)?.count ?? 0));
-        rises.push(`${path}: + ${key} (${was} → ${count} line(s))`);
+        rises.push(`${path}: + ${key}`);
       } else if (thens.every((t) => t.has(key) && max > t.get(key).max)) {
         rises.push(`${path}: ${key} rose to ${max}`);
+      }
+    }
+    // ` | ` sites: added beyond deleted, per (rule, verdict) — against every parent.
+    const nowSites = sitesOf(after);
+    const nets = present.map((b) => siteSurplus(sitesOf(b), nowSites));
+    const groups = new Set(nets.flatMap((n) => [...n.keys()]));
+    for (const g of groups) {
+      if (nets.every((n) => (n.get(g) ?? 0) > 0)) {
+        rises.push(`${path}: + ${Math.min(...nets.map((n) => n.get(g) ?? 0))} \`${g}\` line(s) beyond those deleted`);
       }
     }
   }

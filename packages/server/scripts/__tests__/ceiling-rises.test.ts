@@ -32,16 +32,21 @@ describe('ceiling-rises — what a rise is', () => {
     // a second line of the same rule and verdict is a rise; a re-worded reason is not
     expect(risesIn(LIST, [a], a + 'M1 | g.ts | B.h | src | sweep-5 | why\n')).toHaveLength(1);
     expect(risesIn(LIST, [a], 'M1 | f.ts | A.f | src | sweep-5 | other words\n')).toEqual([]);
-    // a verdict changed is a rise of the new verdict's total
-    expect(risesIn(LIST, [a], 'M1 | f.ts | A.f | src | LEGIT | why\n')).toHaveLength(1);
+    // a verdict changed on the same site is not a rise (D18)
+    expect(risesIn(LIST, [a], 'M1 | f.ts | A.f | src | LEGIT | why\n')).toEqual([]);
+    // a second line of an existing site is a rise
+    expect(risesIn(LIST, [a], a + a)).toHaveLength(1);
   });
 
   it('a read re-keyed (same rule and verdict, another site) is a move, not a rise (owner, 2026-12-25)', () => {
     const before = 'M2 | a.ts | A.f | src | sweep-5 | why\nM2 | a.ts | A.g | src | LEGIT | why\n';
     const moved = 'M2 | b.ts | B.f | src | sweep-5 | why\nM2 | a.ts | A.g | src | LEGIT | why\n';
     expect(risesIn(LIST, [before], moved)).toEqual([]);
-    // a move under another RULE is a fall of one total and a rise of another
+    // a move under another RULE, or into another VERDICT, is a rise of that group
     expect(risesIn(LIST, [before], 'M4 | b.ts | B.f | src | sweep-5 | why\nM2 | a.ts | A.g | src | LEGIT | why\n')).toHaveLength(1);
+    expect(risesIn(LIST, [before], 'M2 | b.ts | B.f | src | FP | why\nM2 | a.ts | A.g | src | LEGIT | why\n')).toHaveLength(1);
+    // in a merge, a move is judged against each parent
+    expect(risesIn(LIST, [before, moved], moved)).toEqual([]);
   });
 
   it('a grown number on a counted line, never a fall', () => {
