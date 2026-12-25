@@ -1106,6 +1106,13 @@ water, in brine and in sand); and nearly everything reads *delicious*, so the li
 It runs under vitest (`FLAVOR_CENSUS=<stage> pnpm -C packages/server flavor-census`, about two minutes), not as D9's bare script: only a test or the
 framework may name a craft's author.
 
+**Decided by the lead, 2026-12-25 (owner away): `lint:material-classes` does not rise (stays ≤ 6987).** The gate counts a field no row
+in the `extends:` chain states, so a figure stated once on a shared food kind fills it for every food under it, shipped and new. W4 and
+W10a state the honest shared figures on the food kinds *first* (what a fruit, a leaf, a grain, a meat is like: solidity, porosity,
+conductivity, spoilage, and so on), which lowers the count on the 186 shipped foods and makes room for the larder. A figure nobody
+can state honestly stays blank; a blank is never filled with an invented number or a zero to pass. If W10–W13 still cannot fit, the
+wave parks the rows that do not and says so: the rise is the owner's to grant. (Lens 1: derivable physics, once, where it is true.)
+
 **W1 — the broken chains and the producer gate as a census.** D38, D39. `steep-barley` (`kind: item`),
 `simple-syrup` (`outputMaterial: /trade/cooking/idea/material/simple-syrup`); loose salt, sand and crushed ice
 (`pound-salt` on the `pound-sugar` pattern; `sand-roasted-roots`' slot to the shape sand is won in; an ice-crush
