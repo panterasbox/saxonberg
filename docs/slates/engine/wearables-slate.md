@@ -4,7 +4,7 @@
 
 > **Status: UNBUILT** — opened 2026-12-25 as the companion build to food & drink (which goes to build-2 after the
 > culture build merges).
-> **Left:** equanimity on the watch · the watch, the smartwatch, the phone's clock tools,
+> **Left:** the watch, the smartwatch, the phone's clock tools,
 > the horology core (not yet discussed) · the lens pass · the reuse ledger
 > **Size:** a build
 
@@ -14,9 +14,9 @@
 2. **Wristwatch** — the first worn timepiece; reuses the clothing work (wear, fit, a wrist slot).
 3. **Smartwatch** — a worn tuner, the rung between the held phone and the implant
    ([aether-devices-slate](./aether-devices-slate.md)).
-3. **The phone's clock tools** — stopwatch, timer, alarm, and the calendar's reminders and snooze
+2. **The phone's clock tools** — stopwatch, timer, alarm, and the calendar's reminders and snooze
    ([personal-calendar-slate](./personal-calendar-slate.md)).
-4. **The horology core** — the watch re-derived as [horology-slate](./horology-slate.md) asks (drift from the
+3. **The horology core** — the watch re-derived as [horology-slate](./horology-slate.md) asks (drift from the
    mechanism; the clock/timer split). The rest of horology (the reference chain, longitude, sundials, the trade and
    its Discipline) stays on that slate.
 
@@ -145,13 +145,15 @@ instrumentation ladder (*competence resolves DETAIL and never ACCESS*; the instr
 - ⭐ **Lens 5, continuity: the same command in every epoch.** Two fingers on the wrist read a pulse in a band, a
   nurse's watch reads it closer, the smartwatch reads it exactly. One verb, each epoch's instrument answering it.
 - ⚠ **Not dispositions.** Measurement.md's third rule — *a declared standard is never a gauge* — keeps traits, virtue
-  and standing off it. Equanimity is open (below).
+  and standing off it.
+- ⭐ **Equanimity shows as a number on the watch** (owner, 2026-12-25: *"show the number on the watch, it's their own
+  body"*). Equanimity is a state of the body, not a declared standard, so the mirror shows it. This narrows mind.md's
+  *nothing shows a number*: the felt word stays everywhere else, and the number is the watch's reading, read by its
+  wearer only.
 
 ## Open, in order
 
-1. **Equanimity on the watch** — mind.md says *nothing shows a number*; Aletheia says a measurement of you is one
-   you can read. A real smartwatch shows a stress score. Word only, or a number on the watch?
-2. **The watch and the wrist** — wrist slots (left and right), the wristwatch, the smartwatch's place on the device
+1. **The watch and the wrist** — wrist slots (left and right), the wristwatch, the smartwatch's place on the device
    ladder.
-3. **The phone's clock tools** — what a stopwatch, timer and alarm do, and who is told when they go off.
-4. **The horology core** — how much of the slate's re-derivation lands here.
+2. **The phone's clock tools** — what a stopwatch, timer and alarm do, and who is told when they go off.
+3. **The horology core** — how much of the slate's re-derivation lands here.
