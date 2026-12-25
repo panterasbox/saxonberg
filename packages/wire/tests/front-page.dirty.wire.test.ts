@@ -124,11 +124,11 @@ const SHOW = 'The weekly broadcast from the Acting PM';
 const ALL_VACANT = 'Elections for the Speakers of all three houses. Every seat is vacant.';
 const TWO_VACANT = 'Elections for the Speakers of the Labor and Consumer Houses.';
 const CAPITAL_ROW = 'Speaker of the Capital House — the vote closes';
-/** What the bar's three opening orders read on Play (business.yaml `openingOrders`; D48, D60). */
+/** What the bar's three opening orders read on Play's Goods (business.yaml `openingOrders`; D48, D60, D81). */
 const OPENING = [
-  { words: 'Ale, a keg', pay: 33 },
-  { words: 'Gin, two bottles', pay: 23 },
-  { words: 'Limes, two bags', pay: 7 },
+  { words: 'Ale, a keg', buyer: "Dave's Bar", pay: 33 },
+  { words: 'Gin, two bottles', buyer: "Dave's Bar", pay: 23 },
+  { words: 'Limes, two bags', buyer: "Dave's Bar", pay: 7 },
 ];
 /** Each order's good, by its first word: what one piece of it is (business.yaml's exemplars). */
 const PIECE: Record<string, { template: string; word: string; category: string }> = {
@@ -423,7 +423,7 @@ suite('the front page — the drive', () => {
     // first pass) has lent the advance and posted the staged orders.
     let page = await front();
     const t0 = Date.now();
-    while (!page.play && Date.now() - t0 < 300_000) {
+    while (!page.play?.goods.length && Date.now() - t0 < 300_000) {
       await sleep(5_000);
       page = await front();
     }
@@ -431,7 +431,18 @@ suite('the front page — the drive', () => {
     // 10 — the three staged orders, highest pay first, at once. ⭐ B2: EXACTLY
     // these words and pays — the keeper's own beat orders other amounts (the
     // W0 probe: gin 6 L, vodka, soda water), so a lucky shift cannot pass it.
-    expect(page.play, JSON.stringify(page)).toEqual({ buyer: "Dave's Bar", carriage: 3, orders: OPENING, total: 3 });
+    expect(page.play?.goods, JSON.stringify(page)).toEqual(OPENING);
+    // ⭐ R1 (D81): goods and gigs, any house — no one-house framing; each gig
+    // is a seat in words, the house hiring and the seat's own pay phrase,
+    // and none is a seat a guild fills (Make lists those).
+    const gigs = page.play?.gigs ?? [];
+    expect(Object.keys(page.play ?? {}).sort()).toEqual(['gigs', 'goods', 'total']);
+    for (const g of gigs) {
+      expect(Object.keys(g).sort(), JSON.stringify(g)).toEqual(['house', 'pay', 'words']);
+      expect(g.pay, JSON.stringify(g)).toMatch(/a game-hour|a piece|share|agreed when you're hired/);
+      expect(g.words, JSON.stringify(g)).not.toMatch(/Constable|Moderator|Floor deputy/);
+    }
+    expect(page.play?.total).toBeGreaterThanOrEqual(OPENING.length + gigs.length);
     // 1 — no account holds the Prime Minister's seat yet (accounts wipe with
     // the reset, the founder's included): the masthead's right side is absent.
     expect(page.masthead).toBeUndefined();
@@ -470,7 +481,7 @@ suite('the front page — the drive', () => {
     expect(seats.moderator).toMatchObject({ name: 'the Saxonberg Post', of: 2, paid: true, line: 'keeps the channels' });
     expect(seats['floor-deputy']).toMatchObject({ name: 'the Sergeant at Arms', of: 3, paid: true, line: 'keeps order on the floor' });
     record.push(
-      `A green (${Math.round((Date.now() - t0) / 1000)} s after the first read): ${page.play!.orders.map((o) => `${o.words} · ${o.pay}z`).join(' · ')}; ` +
+      `A green (${Math.round((Date.now() - t0) / 1000)} s after the first read): ${page.play!.goods.map((o) => `${o.words} · ${o.buyer} · ${o.pay}z`).join(' · ')}; gigs: ${(page.play!.gigs.map((g) => `${g.words} · ${g.house} · ${g.pay}`).join(' · ') || 'none')}; ` +
         `inside 0; unclaimed 0; ${show!.date} 10:00 PT broadcast; "${ALL_VACANT}"`,
     );
   }, 420_000);
@@ -605,17 +616,17 @@ suite('the front page — the drive', () => {
     }
   }, 300_000);
 
-  it('step E [player] — 11, 12: a player delivers the top order; it leaves Play and the next moves up; it stays on the bench through the cleaner\'s beat; all delivered, Play is absent', async () => {
+  it('step E [player] — 11, 12: a player delivers the top order; it leaves Play and the next moves up; it stays on the bench through the cleaner\'s beat; all delivered, Play\'s Goods are absent', async () => {
     const carrier = await carrierAtBar();
     try {
       const before = (await front()).play;
-      expect(before, 'Play has orders').toBeDefined();
-      const top = before!.orders[0]!;
+      expect(before?.goods.length, 'Play has goods').toBeGreaterThan(0);
+      const top = before!.goods[0]!;
       const done = await deliver(carrier, top.words.split(',')[0]!);
       const after = (await front()).play;
       // 11 — the top order left; the next moved up.
-      expect(after?.orders.map((o) => o.words) ?? []).not.toContain(top.words);
-      expect(after?.orders[0], JSON.stringify(after)).toEqual(before!.orders[1]);
+      expect(after?.goods.map((o) => o.words) ?? []).not.toContain(top.words);
+      expect(after?.goods[0], JSON.stringify(after)).toEqual(before!.goods[1]);
       expect(after?.total).toBe(before!.total - 1);
       record.push(`E 11 green: delivered ${done}`);
       // ⭐ The W8 defect: Stew carried a delivered keg from the bench to the
@@ -637,13 +648,15 @@ suite('the front page — the drive', () => {
       expect(kept.box, JSON.stringify(kept)).not.toContain(piece.template);
       expectOk(await carrier.cmd('north'));
       record.push(`E green: ${delivered.length} delivered ${piece.word}(s) on the bench, the house's, through ${beats} cleaner beat(s) in the bar`);
-      // 12 — every other order delivered: Play has nothing, and says nothing of the bar.
-      for (let left = (await front()).play; left && left.orders.length > 0; left = (await front()).play) {
-        record.push(`E 12: delivered ${await deliver(carrier, left.orders[0]!.words.split(',')[0]!)}`);
+      // 12 — every other order delivered: Play's Goods list is gone (R1, D81);
+      // with no paid seat open anywhere either, the whole slice is absent.
+      for (let left = (await front()).play; left && left.goods.length > 0; left = (await front()).play) {
+        record.push(`E 12: delivered ${await deliver(carrier, left.goods[0]!.words.split(',')[0]!)}`);
       }
       const empty = await front();
-      expect(empty.play, JSON.stringify(empty.play)).toBeUndefined();
-      record.push('E 12 green: no open orders — the Play slice is absent');
+      expect(empty.play?.goods ?? [], JSON.stringify(empty.play)).toEqual([]);
+      if ((empty.play?.gigs ?? []).length === 0) expect(empty.play, JSON.stringify(empty.play)).toBeUndefined();
+      record.push(`E 12 green: no open orders — no Goods; gigs ${JSON.stringify(empty.play?.gigs ?? [])}`);
     } finally {
       carrier.close();
     }

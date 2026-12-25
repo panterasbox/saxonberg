@@ -4328,32 +4328,51 @@ export interface FrontResponse {
    * names the next broadcast instead.
    */
   inside?: number;
-  /** Play's orders (front-page D18) — absent when the board has none open. */
+  /** Play's goods and gigs (front-page D81) — absent when neither has anything open. */
   play?: FrontPlay;
   /** Fund's figures (front-page D20, D24) — absent when unread. */
   fund?: FrontFund;
 }
 
-/** One open order on Play (front-page D18): *Ale, a keg · 33z*. */
-export interface FrontPlayOrder {
+/** One open order on Play (front-page D18, D81): *Ale, a keg · Dave's Bar · 33z*. */
+export interface FrontPlayGood {
   /** The category, then the pieces in words: `Ale, a keg`. */
   words: string;
+  /** The house buying it — a house's public name only: `Dave's Bar`. */
+  buyer: string;
   /** What it pays, whole zorkmids. */
   pay: number;
 }
 
+/** One open paid seat on Play (front-page D81): *Bartender · Dave's Bar · 1 zorkmid a game-hour*. */
+export interface FrontPlayGig {
+  /** The seat, in words: `Bartender`. */
+  words: string;
+  /** The house hiring — a house's public name only. */
+  house: string;
+  /** The seat's own pay phrase: `1 zorkmid a game-hour`, `the rate is agreed when you're hired`. */
+  pay: string;
+}
+
+/** One of Play's two lists, as a read answers it: the top few rows and how many there are. */
+export interface FrontPlayList<T> {
+  rows: T[];
+  total: number;
+}
+
 /**
- * ⭐ Play's block (front-page D18): the top open supply orders on the
- * front page's board (`front.playBoard`), highest pay first. Words and
- * numbers only — no poster, no claimant, no path.
+ * ⭐ Play's block (front-page D81 — *goods and gigs, any house*): the open
+ * supply orders every house has posted and the open paid seats every house
+ * is hiring for, each highest pay first. Words, a house's public name and
+ * pay only — no claimant, no person, no path, no id. Absent when both are
+ * empty.
  */
 export interface FrontPlay {
-  /** The buyer's name when every order shown is theirs: `Dave's Bar`. */
-  buyer?: string;
-  /** The carriage a run on top of the goods, whole zorkmids — the buyer's own figure. */
-  carriage?: number;
-  orders: FrontPlayOrder[];
-  /** How many supply orders are open on the board (`orders` is at most three of them). */
+  /** At most three open orders; empty when none. */
+  goods: FrontPlayGood[];
+  /** At most three open paid seats; empty when none. */
+  gigs: FrontPlayGig[];
+  /** How many goods and gigs are open in all (`goods` and `gigs` show at most three each). */
   total: number;
 }
 

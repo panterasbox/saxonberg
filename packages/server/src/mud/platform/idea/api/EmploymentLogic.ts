@@ -58,7 +58,7 @@ import type {
   SettlementReceipt,
 } from '../../../api/banking';
 import { WorldClockApi } from '../../../api/worldclock';
-import type { FrontAd, FrontEmployer, FrontGuild, FrontHiring, RuntimeDiagnostic } from '@saxonberg/types';
+import type { FrontAd, FrontEmployer, FrontGuild, FrontHiring, FrontPlayGig, FrontPlayList, RuntimeDiagnostic } from '@saxonberg/types';
 import { ContractApi } from '../../../api/contract';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
@@ -4653,6 +4653,42 @@ export class EmploymentLogic extends ApiLogic {
       also.push({ title: ad.title, ...(out ? {} : { where }), path });
     }
     return guilds.length === 0 && also.length === 0 ? null : { guilds, also };
+  }
+
+  /** See {@link EmploymentApi.frontGigs}. */
+  @CallSecurity(EmploymentApiCallers)
+  public async frontGigs(limit: number): Promise<FrontPlayList<FrontPlayGig>> {
+    // ⭐ Play's gigs (front-page D81 — *goods and gigs, any house*): every
+    // live house's open PAID seats, read off the same `openings()` the
+    // help-wanted sign derives (headcount − holders) — nothing stored,
+    // nothing new. A seat hired from a guild is Make's (the Labor House
+    // lists it), and a reviewed seat no ad names has no way in, so neither
+    // is Play's. P36: the live houses (the mixin index the roster tick
+    // reads) and their seats — never the world.
+    const found: { gig: FrontPlayGig; figure: number }[] = [];
+    for (const house of this.allBusinesses()) {
+      if (house.isClosed()) continue;
+      for (const opening of house.openings()) {
+        const seat = opening.position;
+        if (!seat.isPaid()) continue;
+        const via = await viaOf(house, seat, house.hiringModeOf(seat.key));
+        if (via?.kind === 'guild' || (via?.kind === 'ads' && via.ads.length === 0)) continue;
+        const basis = seat.basis();
+        // Highest pay first: the seat's own figure (a wage, a piece rate);
+        // a rate agreed at hire or a share has none, so it sorts after.
+        const figure = basis === 'time' ? seat.wageRate : basis === 'per-settlement' ? (seat.compensation?.rate ?? 0) : 0;
+        found.push({
+          gig: {
+            words: GrammarApi.cap(nounOf(seat).replace(/-/g, ' ')),
+            house: opening.houseLabel || EmploymentApi.organizationLabel(house),
+            pay: seat.payPhrase(),
+          },
+          figure,
+        });
+      }
+    }
+    found.sort((a, b) => b.figure - a.figure || a.gig.house.localeCompare(b.gig.house) || a.gig.words.localeCompare(b.gig.words));
+    return { rows: found.slice(0, Math.max(0, limit)).map((f) => f.gig), total: found.length };
   }
 
   /**

@@ -88,7 +88,7 @@ async function playTracks(pays: number[]): Promise<FrontResponse> {
   const deadline = Date.now() + STALE_MS;
   for (;;) {
     const page = await front();
-    const shown = page.play?.orders.map((o) => o.pay) ?? [];
+    const shown = page.play?.goods.map((o) => o.pay) ?? [];
     if (JSON.stringify(shown) === JSON.stringify(pays.slice(0, 3))) return page;
     if (Date.now() > deadline) {
       throw new Error(`Play read ${JSON.stringify(shown)} ${STALE_MS / 1000} s after the board read ${JSON.stringify(pays)}`);

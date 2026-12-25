@@ -16,7 +16,7 @@ import type { FrontResponse } from "@saxonberg/types";
 import { StartScreen } from "../../StartScreen";
 import { useStore } from "../../../store";
 import { formatShowTime, showTimeParts } from "../../../lib/stream/showTime";
-import { BUSY, FULL, LAUNCH, NEXT_SHOW, FOLLOWING_SHOW, QUIET, release, serve } from "./fixtures";
+import { BUSY, FULL, GIGS_ONLY, GOODS_ONLY, LAUNCH, NEXT_SHOW, FOLLOWING_SHOW, QUIET, release, serve } from "./fixtures";
 
 function load(front: FrontResponse, notices = [release()], search = ""): void {
   window.history.replaceState({}, "", `/${search}`);
@@ -92,16 +92,21 @@ describe("the launch state (Home, PhoneLaunch)", () => {
     expect(text("fund-block")).toContain(
       "Donations from Twitch, YouTube and Kick land here until the person who gave signs in.",
     );
-    // Play: the bar's three orders, highest pay first, and the run's line.
-    expect(text("play-block")).toContain("Dave's Bar is buying supplies");
-    expect(text("play-block")).toContain(
-      "Pick them up on Market Street and bring them back. You make 3z a run on top of what the goods cost. (z is zorkmids, the game's money.)",
-    );
-    expect(screen.getAllByTestId("play-order").map((r) => r.textContent)).toEqual([
-      "Ale, a keg33z",
-      "Gin, two bottles23z",
-      "Limes, two bags7z",
+    // Play (D81): goods and gigs from any house, each naming its house and pay; the gloss once.
+    expect(text("play-goods")).toContain("Goods");
+    expect(screen.getAllByTestId("play-good").map((r) => r.textContent)).toEqual([
+      "Ale, a keg Dave's Bar33z",
+      "Gin, two bottles Dave's Bar23z",
+      "Limes, two bags Dave's Bar7z",
     ]);
+    expect(text("play-gigs")).toContain("Gigs");
+    expect(screen.getAllByTestId("play-gig").map((r) => r.textContent)).toEqual([
+      "Runner the testbed chandlery3 zorkmids a game-hour",
+      "Bartender Dave's Bar1 zorkmid a game-hour",
+    ]);
+    expect(text("play-block").split("(z is zorkmids, the game's money.)")).toHaveLength(2);
+    expect(text("play-block")).not.toMatch(/is buying supplies|Market Street|a run/);
+    expect(text("order-inside")).toBe("Take an order inside");
     expect(screen.queryByTestId("play-more")).toBeNull();
     // No live section; nobody inside → the next broadcast in its place.
     expect(screen.queryByTestId("live-section")).toBeNull();
@@ -220,28 +225,50 @@ describe("the full state (HomeFull)", () => {
     expect(rows).toHaveLength(5);
     expect(rows.map((r) => r.textContent).join("|")).not.toContain("To be set");
     expect(text("full-calendar")).toBe("The full calendar");
-    expect(text("play-more")).toBe("All 7 goods and jobs");
+    expect(text("play-more")).toBe("All 9 goods and jobs");
     expect(screen.getByTestId("play-more").getAttribute("href")).toBe("#signin");
     expect(text("people-inside")).toBe("1 person inside right now");
   });
 });
 
 describe("the quiet state (HomeQuiet)", () => {
-  it("the bar stocked, no notices, no ad: each house its heading and line only; Coming up full width", async () => {
+  it("nothing bought or hiring, no notices, no ad: each house its heading and line, Play its link; Coming up full width", async () => {
     load(QUIET, []);
     render(<StartScreen />);
     expect(screen.queryByTestId("make-block")).toBeNull();
-    expect(screen.queryByTestId("play-block")).toBeNull();
-    // ⭐ No orders: the bar is not mentioned.
-    expect(text("house-play")).not.toMatch(/Dave|bar|Market Street/);
+    // ⭐ Nothing bought or hiring anywhere: Play shows only its link (D81).
+    expect(screen.queryByTestId("play-goods")).toBeNull();
+    expect(screen.queryByTestId("play-gigs")).toBeNull();
+    expect(text("play-block")).toBe("Take an order inside");
     expect(text("house-play")).toBe(
-      "PlayThe Consumer HouseYou get this one just by showing up. You start with some money, a few places to spend it, and a few ways to earn more.",
+      "PlayThe Consumer HouseYou get this one just by showing up. You start with some money, a few places to spend it, and a few ways to earn more.Take an order inside",
     );
     // Fund always shows, 0 included.
     expect(text("fund-unclaimed")).toBe("0");
     await new Promise((r) => setTimeout(r, 10));
     expect(screen.queryByTestId("latest")).toBeNull();
     expect(screen.getByTestId("coming-up")).toBeTruthy();
+  });
+
+  it("Play with goods only: the Goods list and the gloss, no Gigs list (D81)", () => {
+    load({ ...QUIET, play: GOODS_ONLY });
+    render(<StartScreen />);
+    expect(screen.getAllByTestId("play-good")).toHaveLength(3);
+    expect(screen.queryByTestId("play-gigs")).toBeNull();
+    expect(text("play-block")).toContain("(z is zorkmids, the game's money.)");
+    expect(screen.queryByTestId("play-more")).toBeNull();
+  });
+
+  it("Play with gigs only: the Gigs list, no Goods list and no gloss (D81)", () => {
+    load({ ...QUIET, play: GIGS_ONLY });
+    render(<StartScreen />);
+    expect(screen.getAllByTestId("play-gig").map((r) => r.textContent)).toEqual([
+      "Runner the testbed chandlery3 zorkmids a game-hour",
+      "Bartender Dave's Bar1 zorkmid a game-hour",
+    ]);
+    expect(screen.queryByTestId("play-goods")).toBeNull();
+    expect(text("play-block")).not.toContain("z is zorkmids");
+    expect(text("order-inside")).toBe("Take an order inside");
   });
 
   it("real or absent: no inside slice → neither line; no fund slice → no figures; no masthead → no holder", () => {

@@ -72,7 +72,17 @@ async function visitor(browser: Browser, opts: Parameters<Browser['newContext']>
   return { ctx, page };
 }
 
-async function front(): Promise<{ inside?: number; events?: Array<{ headline: string }> }> {
+type FrontPage = {
+  inside?: number;
+  events?: Array<{ headline: string }>;
+  play?: {
+    goods: Array<{ words: string; buyer: string; pay: number }>;
+    gigs: Array<{ words: string; house: string; pay: string }>;
+    total: number;
+  };
+};
+
+async function front(): Promise<FrontPage> {
   return (await (await fetch(`${SERVER_URL}/auth/test-front?now=${Date.now()}`)).json()) as { inside?: number };
 }
 
@@ -113,6 +123,22 @@ test.describe('the front page — the walk', () => {
       await expect(page.getByTestId('house-make')).toContainText('The Labor House');
       await expect(page.getByTestId('house-fund')).toContainText('The Capital House');
       await expect(page.getByTestId('house-play')).toContainText('The Consumer House');
+      // R1 (D81) — Play is goods and gigs, any house: two plain lists, each
+      // row naming its house, no one-house heading and no run's line; the
+      // link always.
+      const play = await front();
+      await expect(page.getByTestId('order-inside')).toHaveText('Take an order inside');
+      await expect(page.getByTestId('house-play')).not.toContainText('is buying supplies');
+      await expect(page.getByTestId('house-play')).not.toContainText('Pick them up on Market Street');
+      await expect(page.getByTestId('play-good')).toHaveCount(play.play?.goods.length ?? 0);
+      for (const [i, g] of (play.play?.goods ?? []).entries()) {
+        await expect(page.getByTestId('play-good').nth(i)).toHaveText(`${g.words} ${g.buyer}${g.pay}z`);
+      }
+      await expect(page.getByTestId('play-gig')).toHaveCount(play.play?.gigs.length ?? 0);
+      for (const [i, g] of (play.play?.gigs ?? []).entries()) {
+        await expect(page.getByTestId('play-gig').nth(i)).toHaveText(`${g.words} ${g.house}${g.pay}`);
+      }
+      if ((play.play?.goods.length ?? 0) > 0) await expect(page.getByTestId('play-goods')).toContainText("(z is zorkmids, the game's money.)");
       // 13 — each role's duty, the seat's own authored phrase (the owner, 2026-12-24).
       const roles = page.getByTestId('make-role');
       await expect(roles).toHaveCount(3);

@@ -193,7 +193,7 @@ destination · P12 no synonym · P13 on the host whose sentence it fits.
 | S3 | wire type `FloorWhen { at: number; words: string }` | replaces `string` on the floor views' time fields | n/a | n/a | n/a | `@saxonberg/types`, beside the views |
 | S4 | `FloorApi.calendarOf(bodyPath)` | slate row *an event's date*; derived from the shipped election record | derived, nothing stored | n/a | not `elections()` — dated rows for calendars, no candidates | the floor owns elections (P34) |
 | S5 | `CalendarMixin`: `followCalendar` · `unfollowCalendar` · `calendarFollows(defaults)`; fields `calendarFollowed`, `calendarUnfollowed`; a fork slice | personal-calendar-slate § *The public calendar* 3 | fields on the body's record | n/a | n/a | *"how a body holds its calendar"* |
-| S6 | `ContractApi.frontOrders(boardPath, limit)` | slate row *open gigs world-wide* → narrowed to one board | n/a | n/a | not `openGigsOn` (records, any reader) — a ranked, worded, public projection | the contract logic owns the board's gigs |
+| S6 | `ContractApi.frontOrders(boardPath, limit)` → **D81**: `ContractApi.frontGoods(limit)` (every house) + `EmploymentApi.frontGigs(limit)` | slate row *open gigs world-wide* → narrowed to one board | n/a | n/a | not `openGigsOn` (records, any reader) — a ranked, worded, public projection | the contract logic owns the board's gigs |
 | S7 | `StandingApi.unclaimedFund()` + `LedgerFold.setAnswer()` / `unclaimed` | *genuinely new* (grounding) | derived in the fold | n/a | n/a | the fold owns ownership |
 | S8 | `BooksProjection` (catalogue singleton) + `AppApi.books(nowMs)` | budget-slate architecture; `AuthorshipProjection` shape | generated data read by path, not an Idea with rows | n/a | n/a | `AppApi` already answers the instance's own facts (`version`) |
 | S9 | `books/` journal + `gen:books` / `lint:books` scripts; skills `books`, `notes`; `docs/releases/` | budget-slate; `gen:schema` precedent | n/a | n/a | n/a | scripts + skills |
@@ -205,7 +205,7 @@ destination · P12 no synonym · P13 on the host whose sentence it fits.
 | S17 | `Body` `calendarName` (authored, optional) | G3 ruling | a field on the body document | n/a | n/a | the body row |
 | S18 | the broadcast's `program` document shipped by the saxonberg pack; `stream.featuredProgram` set | G4 ruling; content-packs' document contribution | a document | n/a | n/a | the instance's pack |
 | S14 | front wire types `FrontPlay`, `FrontFund`, `FrontNotice`; `FrontResponse.inside/play/fund`; `FrontEvent.undated` | slate row *the anonymous front read* | n/a | n/a | n/a | `@saxonberg/types` |
-| S15 | setting `front.playBoard` (= the bar's own board path, D34) | requirements § Defaults | settings row | n/a | n/a | `front.*` |
+| S15 | ~~setting `front.playBoard`~~ (retired, D81) | requirements § Defaults | settings row | n/a | n/a | `front.*` |
 
 No new Api class, logic singleton, mixin, hook, registry, document kind, collection, module category or event (P17:
 none added — the page polls, the Govern screen's existing poke carries the floor).
@@ -849,6 +849,27 @@ commits; tests that build those paths from pieces are read through the row, not 
   txId }`, up to the order's count; another's goods on the bench stay theirs. The cleaner is unchanged: it never
   takes a house's good. Unit test (`contract-lifecycle`) red with the pass removed. Not new substrate: the
   chokepoint's `transferChattel`, the same walk as `countDeliveredItemsAt`.
+- **D81 — Play is goods and gigs from any house (R1; the owner's review, 2026-12-24).** *"Dave's bar — it's getting
+  real special treatment here … I'm expecting to see a list of goods and gigs."* Ruling: *goods and gigs, any house*.
+  Supersedes D18's one board, D34's `front.playBoard`, D51 and the carriage sentence. **Goods** —
+  `ContractApi.frontGoods(limit)`: every open supply order a house posted, on ANY board, read by
+  `ContractRecord.findOpenHouseSupply()` (the `{ kind, state }` index, narrowed in the query by `issuer.kind` and the
+  clause's template — P36: cost is the open orders, not the world); a board kept for a group is checked once per
+  board and its orders left off (B6); each row `{ words, buyer, pay }` — D48/D60/D72/D79's words unchanged, the buyer
+  the house's public name (`organizationLabel`). **Gigs** — `EmploymentApi.frontGigs(limit)`: every LIVE house's
+  open paid seats, read off the help-wanted sign's own `openings()` (B1: no new derivation); a seat hired from a guild
+  is Make's and one reviewed with no ad naming it has no way in, so neither is Play's; each row `{ words, house, pay }`
+  with `pay` the seat's own `payPhrase()` verbatim (*1 zorkmid a game-hour*, *the rate is agreed when you're hired*) —
+  the game's words, not a new short form; highest figure first (a wage or a piece rate), a rate agreed at hire after.
+  `FrontPlay` is `{ goods, gigs, total }`; the route reads both (three each) and sends no slice when both are empty;
+  the client draws two labeled lists, *Goods* and *Gigs*, in the Make rows' typography, the gloss *(z is zorkmids, the
+  game's money.)* once under Goods, *All N goods and jobs* when more are open, and *Take an order inside* always (both
+  empty: the link alone). Retired and deleted: `front.playBoard` (the key, its tier, the lounge pack's row, the
+  app-settings row), `carriageOf`, `buyer`/`carriage`/`orders` on the wire, the *is buying supplies* heading and the
+  Market Street sentence. ⚠ For the owner's eye: (1) live houses only — a house nobody has stood up (no boot entry,
+  nobody arrived) is not listed until it is (P7: load on use, never search); (2) the bar's own bartender and cleaner
+  openings now show as gigs while open — the requirements' non-goal *Openings at the bar → nowhere* is marked
+  superseded by this ruling; (3) Goods say *7z* and Gigs say *1 zorkmid a game-hour* (the seat's phrase).
 
 ## ⭐⭐ Host placement
 

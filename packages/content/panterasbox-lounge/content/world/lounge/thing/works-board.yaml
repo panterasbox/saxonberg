@@ -3,5 +3,5 @@
 # up at its first stand-up. Its OWN path, not the haulage kind's — a gig keys
 # on the board's path, and every working floor's board shared the kind's,
 # so "the bar's orders" could not be told from anybody else's. The front
-# page's Play reads this board (`front.playBoard`).
+# page's Play lists its open orders with every other house's (D81).
 extends: /trade/haulage/thing/works-board

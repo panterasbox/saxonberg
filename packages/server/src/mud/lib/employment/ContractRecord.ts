@@ -353,6 +353,21 @@ export class ContractRecord extends Document {
     });
   }
 
+  /**
+   * ⭐ Every OPEN supply order a house posted, on any board (front-page
+   * D81, Play's goods) — the `{ kind, state }` index, narrowed in the query
+   * by who posted and what the clause asks, so the read costs the open
+   * orders, never every row.
+   */
+  static async findOpenHouseSupply(): Promise<ContractRecord[]> {
+    return ContractRecord.find<ContractRecord>({
+      kind: "gig",
+      state: "open",
+      "issuer.kind": "business",
+      "clause.condition.template": "supply",
+    });
+  }
+
   /** Every row of `kind` in `state`. */
   static async findByKind(kind: ContractKind, state: ContractState): Promise<ContractRecord[]> {
     return ContractRecord.find<ContractRecord>({ kind, state });

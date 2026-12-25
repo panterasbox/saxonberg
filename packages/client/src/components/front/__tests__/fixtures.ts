@@ -46,16 +46,22 @@ const HIRING: FrontResponse["hiring"] = {
   also: [],
 };
 
-const PLAY: FrontResponse["play"] = {
-  buyer: "Dave's Bar",
-  carriage: 3,
-  orders: [
-    { words: "Ale, a keg", pay: 33 },
-    { words: "Gin, two bottles", pay: 23 },
-    { words: "Limes, two bags", pay: 7 },
-  ],
-  total: 3,
-};
+/** Play (D81): goods and gigs from any house. */
+const GOODS: NonNullable<FrontResponse["play"]>["goods"] = [
+  { words: "Ale, a keg", buyer: "Dave's Bar", pay: 33 },
+  { words: "Gin, two bottles", buyer: "Dave's Bar", pay: 23 },
+  { words: "Limes, two bags", buyer: "Dave's Bar", pay: 7 },
+];
+const GIGS: NonNullable<FrontResponse["play"]>["gigs"] = [
+  { words: "Runner", house: "the testbed chandlery", pay: "3 zorkmids a game-hour" },
+  { words: "Bartender", house: "Dave's Bar", pay: "1 zorkmid a game-hour" },
+];
+const PLAY: FrontResponse["play"] = { goods: GOODS, gigs: GIGS, total: 5 };
+
+/** Play with goods only (no house hiring). */
+export const GOODS_ONLY: FrontResponse["play"] = { goods: GOODS, gigs: [], total: 3 };
+/** Play with gigs only (no house buying). */
+export const GIGS_ONLY: FrontResponse["play"] = { goods: [], gigs: GIGS, total: 2 };
 
 const FUND: FrontResponse["fund"] = {
   costs: { month: "2026-12", costsCents: 24_400, supportCents: 0, estimated: true },
@@ -85,11 +91,7 @@ export const BUSY: FrontResponse = {
 export const FULL: FrontResponse = {
   ...LAUNCH,
   inside: 1,
-  play: {
-    ...PLAY,
-    orders: PLAY!.orders,
-    total: 7,
-  },
+  play: { ...PLAY!, total: 9 },
   events: [
     { headline: BROADCAST, date: "2027-01-02", atMs: NEXT_SHOW },
     { headline: "A community night at Dave's Bar", date: "2027-01-03" },
@@ -100,7 +102,7 @@ export const FULL: FrontResponse = {
   ],
 };
 
-/** Quiet: the bar stocked (no orders), no notices, no ad open. */
+/** Quiet: nothing bought or hiring anywhere, no notices, no ad open. */
 export const QUIET: FrontResponse = {
   masthead: LAUNCH.masthead,
   show: SHOW,

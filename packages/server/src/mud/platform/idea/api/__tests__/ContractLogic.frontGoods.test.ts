@@ -1,12 +1,13 @@
 /**
- * ⭐ Play's block (front-page D18) — `ContractApi.frontOrders`: the open
- * supply orders a house posted on one board, highest pay first, in the
- * page's words (*Ale, a keg · 33z*), the top `limit` with how many there are,
- * the buyer when one house posted every order shown, its carriage a run.
+ * ⭐ Play's goods (front-page D81 — *goods and gigs, any house*) —
+ * `ContractApi.frontGoods`: the open supply orders every house posted, on
+ * any board, highest pay first, in the page's words (*Ale, a keg*), each
+ * with its buyer's public name and its pay, the top `limit` with how many
+ * there are.
  *
- * B6: a board kept for a group answers null; nothing in the answer names a
- * claimant, a path or an id; an order this cannot word is left off (logged),
- * never guessed.
+ * B6: an order on a board kept for a group is left off; nothing in the
+ * answer names a claimant, a path or an id; an order this cannot word is
+ * left off (logged), never guessed.
  */
 
 import '../../../../../test-bootstrap';
@@ -88,7 +89,7 @@ beforeEach(() => {
   rows = { ...ROWS };
   live = [];
   vi.spyOn(PersistApi, 'isConnected').mockReturnValue(true);
-  vi.spyOn(ContractRecord, 'findLiveByBoard').mockImplementation(async () => live);
+  vi.spyOn(ContractRecord, 'findOpenHouseSupply').mockImplementation(async () => live);
   vi.spyOn(Template, 'findByPath').mockImplementation(async (path: string) =>
     rows[path] ? ({ path, data: rows[path] } as never) : null,
   );
@@ -104,21 +105,24 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
-describe('ContractApi.frontOrders — Play (front-page D18)', () => {
-  it('⭐ highest pay first, the top `limit`, in the words of the house\'s par line\'s exemplar', async () => {
+/** The rows' words alone. */
+function words(answer: { rows: { words: string }[] }): string[] {
+  return answer.rows.map((r) => r.words);
+}
+
+describe('ContractApi.frontGoods — Play\'s goods (front-page D81)', () => {
+  it('⭐ highest pay first, the top `limit`, in the words of the house\'s par line\'s exemplar, each naming its buyer', async () => {
     live = [
       gig('g1', 'gin', 'L', 6, 23),
       gig('g2', 'ale', 'L', 18, 33),
       gig('g3', 'lime', 'count', 48, 9),
       gig('g4', 'ice', 'kg', 9, 7),
     ];
-    expect(await ContractApi.frontOrders(BOARD, 3)).toEqual({
-      buyer: "Dave's Bar",
-      carriage: 3,
-      orders: [
-        { words: 'Ale, a keg', pay: 33 },
-        { words: 'Gin, eight bottles', pay: 23 },
-        { words: 'Limes, five bags', pay: 9 },
+    expect(await ContractApi.frontGoods(3)).toEqual({
+      rows: [
+        { words: 'Ale, a keg', buyer: "Dave's Bar", pay: 33 },
+        { words: 'Gin, eight bottles', buyer: "Dave's Bar", pay: 23 },
+        { words: 'Limes, five bags', buyer: "Dave's Bar", pay: 9 },
       ],
       total: 4,
     });
@@ -140,44 +144,46 @@ describe('ContractApi.frontOrders — Play (front-page D18)', () => {
       gig('g3', 'soap', 'count', 2, 7),
       gig('g4', 'gin', 'L', 1.5, 6),
     ];
-    expect((await ContractApi.frontOrders(BOARD, 5))?.orders).toEqual([
-      { words: 'Limes, a bag', pay: 9 },
-      { words: 'Copper mugs, two coupes', pay: 8 },
-      { words: 'Soap, two bars', pay: 7 },
-      { words: 'Gin, two bottles', pay: 6 },
+    expect(words(await ContractApi.frontGoods(5))).toEqual([
+      'Limes, a bag',
+      'Copper mugs, two coupes',
+      'Soap, two bars',
+      'Gin, two bottles',
     ]);
   });
 
   it('⭐ a stack row that names itself is ordered in those: *Toilet paper, three rolls* (the owner, 2026-12-24)', async () => {
     rows[PAPER] = { ...rows[PAPER], stackNoun: 'roll' };
     live = [gig('g1', 'toilet-paper', 'count', 450, 2)];
-    expect((await ContractApi.frontOrders(BOARD, 3))?.orders).toEqual([{ words: 'Toilet paper, three rolls', pay: 2 }]);
+    expect(words(await ContractApi.frontGoods(3))).toEqual(['Toilet paper, three rolls']);
     live = [gig('g1', 'toilet-paper', 'count', 200, 2)];
-    expect((await ContractApi.frontOrders(BOARD, 3))?.orders).toEqual([{ words: 'Toilet paper, a roll', pay: 2 }]);
+    expect(words(await ContractApi.frontGoods(3))).toEqual(['Toilet paper, a roll']);
   });
 
   it('a stack row that names nothing is one piece of its quantity: whole stacks, said in its units (W6b)', async () => {
     // 450 sheets short is three 200-sheet rolls, as the keeper's counter
     // counts a stack — never "four hundred fifty sheets", never "a sheet".
     live = [gig('g1', 'toilet-paper', 'count', 450, 2)];
-    expect((await ContractApi.frontOrders(BOARD, 3))?.orders).toEqual([{ words: 'Toilet paper, six hundred sheets', pay: 2 }]);
+    expect(words(await ContractApi.frontGoods(3))).toEqual(['Toilet paper, six hundred sheets']);
     live = [gig('g1', 'toilet-paper', 'count', 200, 2)];
-    expect((await ContractApi.frontOrders(BOARD, 3))?.orders).toEqual([{ words: 'Toilet paper, two hundred sheets', pay: 2 }]);
+    expect(words(await ContractApi.frontGoods(3))).toEqual(['Toilet paper, two hundred sheets']);
   });
 
   it('kilos are the exemplar\'s interior at its material\'s density (a five-kilo bag of ice)', async () => {
     live = [gig('g1', 'ice', 'kg', 9, 7)];
-    expect((await ContractApi.frontOrders(BOARD, 3))?.orders).toEqual([{ words: 'Ice, two bags', pay: 7 }]);
+    expect(words(await ContractApi.frontGoods(3))).toEqual(['Ice, two bags']);
   });
 
-  it('B6: a board kept for a group answers null — members-only gigs never leave', async () => {
-    rows[BOARD] = { audience: '/guild/test' };
-    live = [gig('g1', 'ale', 'L', 18, 33)];
-    expect(await ContractApi.frontOrders(BOARD, 3)).toBeNull();
+  it('B6: an order on a board kept for a group is left off — members-only gigs never leave', async () => {
+    rows['/test/thing/guild-board'] = { audience: '/guild/test' };
+    const kept = gig('g1', 'ale', 'L', 18, 40);
+    kept.boardPath = '/test/thing/guild-board';
+    live = [kept, gig('g2', 'gin', 'L', 6, 23)];
+    expect(await ContractApi.frontGoods(3)).toEqual({ rows: [{ words: 'Gin, eight bottles', buyer: "Dave's Bar", pay: 23 }], total: 1 });
   });
 
-  it('no open supply order → null; a claimed one, a player\'s and a delivery are not Play\'s', async () => {
-    expect(await ContractApi.frontOrders(BOARD, 3)).toBeNull();
+  it('nothing open → no rows; a claimed one, a player\'s and a delivery are not Play\'s', async () => {
+    expect(await ContractApi.frontGoods(3)).toEqual({ rows: [], total: 0 });
     const claimed = gig('g1', 'ale', 'L', 18, 33);
     claimed.state = 'claimed';
     const players = gig('g2', 'ale', 'L', 18, 40);
@@ -185,35 +191,36 @@ describe('ContractApi.frontOrders — Play (front-page D18)', () => {
     const delivery = gig('g3', 'ale', 'L', 18, 50);
     delivery.clause = { condition: { template: 'delivery', item: { kind: 'template', path: KEG }, destinationPath: BENCH } } as never;
     live = [claimed, players, delivery];
-    expect(await ContractApi.frontOrders(BOARD, 3)).toBeNull();
+    expect(await ContractApi.frontGoods(3)).toEqual({ rows: [], total: 0 });
   });
 
   it('P3: an order it cannot word (no par line, no exemplar) is left off and logged, never guessed', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     live = [gig('g1', 'soda-water', 'L', 2, 7), gig('g2', 'tonic', 'L', 2, 6), gig('g3', 'ale', 'L', 18, 33)];
-    expect(await ContractApi.frontOrders(BOARD, 3)).toEqual({
-      buyer: "Dave's Bar",
-      carriage: 3,
-      orders: [{ words: 'Ale, a keg', pay: 33 }],
-      total: 1,
-    });
+    expect(await ContractApi.frontGoods(3)).toEqual({ rows: [{ words: 'Ale, a keg', buyer: "Dave's Bar", pay: 33 }], total: 1 });
     expect(warn).toHaveBeenCalledTimes(2);
   });
 
-  it('the buyer is named only when one house posted every order shown', async () => {
+  it('⭐ any house: each order names its own buyer, on whatever board it hangs', async () => {
     const other = makeStuffAtPath(() => new BusinessEntity(), '/stuff/idea/Business/test-cafe');
     other.setName('the Cafe');
     other.parLines = [{ category: 'ale', unit: 'L', level: 20, exemplar: KEG }] as never;
-    live = [gig('g1', 'ale', 'L', 18, 33), gig('g2', 'ale', 'L', 18, 30, '/stuff/idea/Business/test-cafe')];
-    const both = await ContractApi.frontOrders(BOARD, 3);
-    expect(both?.buyer).toBeUndefined();
-    expect(both?.carriage).toBeUndefined();
-    expect((await ContractApi.frontOrders(BOARD, 1))?.buyer).toBe("Dave's Bar");
+    rows['/test/thing/cafe-board'] = {};
+    const cafes = gig('g2', 'ale', 'L', 18, 30, '/stuff/idea/Business/test-cafe');
+    cafes.boardPath = '/test/thing/cafe-board';
+    live = [gig('g1', 'ale', 'L', 18, 33), cafes];
+    expect(await ContractApi.frontGoods(3)).toEqual({
+      rows: [
+        { words: 'Ale, a keg', buyer: "Dave's Bar", pay: 33 },
+        { words: 'Ale, a keg', buyer: 'the Cafe', pay: 30 },
+      ],
+      total: 2,
+    });
   });
 
-  it('B6: the answer carries words and numbers only — no id, claimant, path or poster', async () => {
+  it('B6: the answer carries words, a house\'s name and numbers only — no id, claimant, path or person', async () => {
     live = [gig('g1', 'ale', 'L', 18, 33)];
-    const text = JSON.stringify(await ContractApi.frontOrders(BOARD, 3));
+    const text = JSON.stringify(await ContractApi.frontGoods(3));
     expect(text).not.toMatch(/g1|Avatar|\/test\/|\/stuff\//);
   });
 });

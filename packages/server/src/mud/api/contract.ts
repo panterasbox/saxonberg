@@ -40,7 +40,7 @@ import type {
 } from "../lib/employment/ContractRecord";
 import type { ContractEvent } from "../lib/employment/ContractEvent";
 import type { Mml } from "./mml";
-import type { FrontPlay } from "@saxonberg/types";
+import type { FrontPlayGood, FrontPlayList } from "@saxonberg/types";
 import { Mixins } from "../lib/mixin";
 import { MixinApi } from "./mixin";
 import { fileURLToPath } from "url";
@@ -229,15 +229,16 @@ export class ContractApi {
   }
 
   /**
-   * ⭐ Play's block on the front page (front-page D18): the open supply
-   * orders a house posted on `boardPath`, highest pay first, the top
-   * `limit` in the page's words with how many are open, the buyer and its
-   * carriage a run. Public and anonymous (B6): null for a board kept for a
-   * group, and nothing in it names a person, a path or an id.
+   * ⭐ Play's goods on the front page (front-page D81): the open supply
+   * orders every house has posted, on any board, highest pay first — the
+   * top `limit` in the page's words with each buyer's public name and its
+   * pay, and how many are open in all. Public and anonymous (B6): an order
+   * on a board kept for a group is left off, and nothing in it names a
+   * person, a path or an id.
    */
   @CallSecurity(SecurityPolicies.Public)
-  public static async frontOrders(boardPath: string, limit: number): Promise<FrontPlay | null> {
-    return logic().frontOrders(boardPath, limit);
+  public static async frontGoods(limit: number): Promise<FrontPlayList<FrontPlayGood>> {
+    return logic().frontGoods(limit);
   }
 
   /**

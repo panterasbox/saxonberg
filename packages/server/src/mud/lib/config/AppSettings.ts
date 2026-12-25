@@ -847,14 +847,6 @@ export const AppSettingKeys = {
   frontDiscordUrl: "front.discordUrl",
   frontPublicRecordUrl: "front.publicRecordUrl",
   /**
-   * ⭐ The works board the front page's Play reads (front-page D18, D34) —
-   * a board's template path; its open supply orders are Play's lines. Empty
-   * (or a board kept for a group) → Play shows its heading only. Shipped by
-   * the deployment's world pack (the bar's own board).
-   */
-  frontPlayBoard: "front.playBoard",
-
-  /**
    * ⭐ The game's own name — Saxonberg is the PLATFORM, and a deployment
    * runs a game that needs a name of its own ("Pantera's Box"). Shipped by
    * the deployment's world pack (here `panterasbox-lounge`), read where the
@@ -3253,7 +3245,6 @@ export const AppSettingTiers: Readonly<
   streamFeaturedProgram: "B",
   frontDiscordUrl: "B",
   frontPublicRecordUrl: "B",
-  frontPlayBoard: "B",
   gameName: "B",
   kickReplayWindowSec: "B",
   kickDedupTtlSec: "B",

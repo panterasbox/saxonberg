@@ -90,7 +90,7 @@ const MEMO_MS = 15_000;
  * sent — a sixth only proves *The full calendar*.
  */
 const EVENTS_LIMIT = 6;
-/** Play's orders shown (front-page D18): up to three, highest pay first. */
+/** Play's goods and gigs shown (front-page D81): up to three of each, highest pay first. */
 const PLAY_LIMIT = 3;
 /** How long a policy page's conversion is reused (front-page D27). */
 const POLICY_MEMO_MS = 60_000;
@@ -272,10 +272,15 @@ export class FrontRoutes {
     return out;
   }
 
-  /** Play's read: the setting's board, else nothing (an unset board is no block). */
+  /**
+   * Play's read (front-page D81 — *goods and gigs, any house*): every
+   * house's open orders and every house's open paid seats; nothing when
+   * both are empty.
+   */
   private static async readPlay(): Promise<FrontPlay | null> {
-    const board = AppApi.setting(AppSettingKeys.frontPlayBoard).trim();
-    return board === "" ? null : ContractApi.frontOrders(board, PLAY_LIMIT);
+    const [goods, gigs] = await Promise.all([ContractApi.frontGoods(PLAY_LIMIT), EmploymentApi.frontGigs(PLAY_LIMIT)]);
+    if (goods.rows.length === 0 && gigs.rows.length === 0) return null;
+    return { goods: goods.rows, gigs: gigs.rows, total: goods.total + gigs.total };
   }
 
   /** Fund's read: the books' month (absent until the books hold it) and the unclaimed total (0 shows). */
@@ -316,15 +321,13 @@ export class FrontRoutes {
     return new Intl.DateTimeFormat("en-CA", { timeZone: PACIFIC_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(atMs);
   }
 
-  /** Play, projected onto its frozen wire shape: words and whole numbers only. */
+  /** Play, projected onto its frozen wire shape: words, a house's public name and pay only. */
   private static playRow(play: FrontPlay): FrontPlay {
-    const out: FrontPlay = {
-      orders: play.orders.map((o) => ({ words: o.words, pay: o.pay })),
+    return {
+      goods: play.goods.map((g) => ({ words: g.words, buyer: g.buyer, pay: g.pay })),
+      gigs: play.gigs.map((g) => ({ words: g.words, house: g.house, pay: g.pay })),
       total: play.total,
     };
-    if (play.buyer) out.buyer = play.buyer;
-    if (play.carriage !== undefined) out.carriage = play.carriage;
-    return out;
   }
 
   /** Fund, projected onto its frozen wire shape: dollars in cents and one number — never who paid. */

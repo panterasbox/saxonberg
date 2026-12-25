@@ -13,10 +13,12 @@
  *   running costs*, *estimated* until booked, *$raised of about $costs* and a
  *   real progress bar; then *Unclaimed Capital standing*, a bare number (0
  *   shows). No `fund` slice (unread): nothing — never a claimed zero.
- * - **Play** — the goods the bar is buying (`play`): *<buyer> is buying
- *   supplies*, the run's line with its carriage, up to three orders, *All N
- *   goods and jobs* when the board holds more. No orders: nothing, and the
- *   bar is not mentioned.
+ * - **Play** — goods and gigs, any house (`play`, D81): *Goods*, up to
+ *   three open orders from every house, each naming its buyer and its pay
+ *   (*Limes, two bags · Dave's Bar · 7z*), with the zorkmid gloss once;
+ *   *Gigs*, up to three open paid seats, each naming who is hiring and the
+ *   seat's own pay phrase; *All N goods and jobs* when more are open. A list
+ *   with nothing in it is absent; both empty: only *Take an order inside*.
  *
  * Every *… inside* link goes to the sign-in panel, never to a form;
  * *Apply inside* also keeps the guild's ad for after sign-in (D17).
@@ -289,27 +291,45 @@ function FundBlock({ fund }: { fund: NonNullable<FrontResponse["fund"]> }): JSX.
   );
 }
 
-/** Play's block: the goods the bar is buying. */
-function PlayBlock({ play }: { play: NonNullable<FrontResponse["play"]> }): JSX.Element {
+/** Play's block (D81): goods and gigs from any house, then its link. */
+function PlayBlock({ play }: { play: FrontResponse["play"] | null }): JSX.Element {
+  const goods = play?.goods ?? [];
+  const gigs = play?.gigs ?? [];
+  const shown = goods.length + gigs.length;
   return (
     <Block data-testid="play-block">
-      {play.buyer ? <Lead>{play.buyer} is buying supplies</Lead> : null}
-      <Line>
-        Pick them up on Market Street and bring them back.
-        {play.carriage !== undefined ? ` You make ${play.carriage}z a run on top of what the goods cost.` : ""} (z is
-        zorkmids, the game&apos;s money.)
-      </Line>
-      {play.orders.map((o, i) => (
-        <Row key={`${i}-${o.words}`} data-testid="play-order">
-          <div>
-            <span style={{ minWidth: 0 }}>
-              <What>{o.words}</What>
-            </span>
-            <Value>{o.pay}z</Value>
-          </div>
-        </Row>
-      ))}
-      {play.total > play.orders.length ? (
+      {goods.length > 0 ? (
+        <div data-testid="play-goods" style={{ display: "flex", flexDirection: "column" }}>
+          <Lead>Goods</Lead>
+          {goods.map((g, i) => (
+            <Row key={`${i}-${g.words}`} data-testid="play-good">
+              <div>
+                <span style={{ minWidth: 0 }}>
+                  <What>{g.words}</What> <By>{g.buyer}</By>
+                </span>
+                <Value>{g.pay}z</Value>
+              </div>
+            </Row>
+          ))}
+          <Line>(z is zorkmids, the game&apos;s money.)</Line>
+        </div>
+      ) : null}
+      {gigs.length > 0 ? (
+        <div data-testid="play-gigs" style={{ display: "flex", flexDirection: "column" }}>
+          <Lead>Gigs</Lead>
+          {gigs.map((g, i) => (
+            <Row key={`${i}-${g.house}-${g.words}`} data-testid="play-gig">
+              <div>
+                <span style={{ minWidth: 0 }}>
+                  <What>{g.words}</What> <By>{g.house}</By>
+                </span>
+                <Value style={{ whiteSpace: "normal", textAlign: "right" }}>{g.pay}</Value>
+              </div>
+            </Row>
+          ))}
+        </div>
+      ) : null}
+      {play && play.total > shown ? (
         <GoldLink href="#signin" data-testid="play-more">
           All {play.total} goods and jobs
         </GoldLink>
@@ -324,7 +344,7 @@ function PlayBlock({ play }: { play: NonNullable<FrontResponse["play"]> }): JSX.
 /** The three houses, from the page's answer. */
 export function Houses({ front }: { front: FrontResponse | null }): JSX.Element {
   const guilds = front?.hiring?.guilds ?? [];
-  const play = front?.play && front.play.orders.length > 0 ? front.play : null;
+  const play = front?.play ?? null;
   return (
     <>
       <House data-testid="house-make">
@@ -354,7 +374,7 @@ export function Houses({ front }: { front: FrontResponse | null }): JSX.Element 
           chamber="The Consumer House"
           line="You get this one just by showing up. You start with some money, a few places to spend it, and a few ways to earn more."
         />
-        {play ? <PlayBlock play={play} /> : null}
+        <PlayBlock play={play} />
       </House>
     </>
   );

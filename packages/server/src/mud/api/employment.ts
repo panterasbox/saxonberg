@@ -110,7 +110,7 @@ import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { Mixins } from '../lib/mixin';
 import type { Mml } from './mml';
 import type { CompetenceBandName } from '../lib/advancement/CompetenceBand';
-import type { FrontHiring } from '@saxonberg/types';
+import type { FrontHiring, FrontPlayGig, FrontPlayList } from '@saxonberg/types';
 
 const LOGIC_PATH = '/platform/idea/api/employment';
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -436,6 +436,20 @@ export class EmploymentApi {
    */
   public static frontHiring(): Promise<FrontHiring | null> {
     return logic().frontHiring();
+  }
+
+  /**
+   * ⭐ Play's gigs on the front page (front-page D81): every live house's
+   * open paid seats — the help-wanted sign's openings — highest pay first,
+   * the top `limit` with how many are open in all. Each is the seat in
+   * words, the house's public name and the seat's own pay phrase (*1
+   * zorkmid a game-hour*, *the rate is agreed when you're hired*). A seat
+   * hired from a guild is Make's, and one no ad lets you apply for is left
+   * off. Anonymous (B6): no person, holder, path or id.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static frontGigs(limit: number): Promise<FrontPlayList<FrontPlayGig>> {
+    return logic().frontGigs(limit);
   }
 
   /**

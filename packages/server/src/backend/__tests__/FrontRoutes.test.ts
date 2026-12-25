@@ -16,7 +16,7 @@ import "../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import express, { type Express } from "express";
 import request from "supertest";
-import type { FrontEvent, FrontPlay, FrontShow } from "@saxonberg/types";
+import type { FrontEvent, FrontShow } from "@saxonberg/types";
 import { FrontRoutes } from "../FrontRoutes";
 import { StreamApi } from "../../mud/api/stream";
 import { PressApi } from "../../mud/api/press";
@@ -83,7 +83,8 @@ beforeEach(() => {
   // its 0 (the owner wants it seen), and nobody inside is a 0, not an absence.
   vi.spyOn(FloorApi, "calendarOf").mockResolvedValue({ path: "/compact/legislature", name: "the Compact", rows: [] });
   vi.spyOn(ConnectionApi, "getConnectionCount").mockReturnValue(0);
-  vi.spyOn(ContractApi, "frontOrders").mockResolvedValue(null);
+  vi.spyOn(ContractApi, "frontGoods").mockResolvedValue({ rows: [], total: 0 });
+  vi.spyOn(EmploymentApi, "frontGigs").mockResolvedValue({ rows: [], total: 0 });
   vi.spyOn(AppApi, "books").mockReturnValue(null);
   vi.spyOn(StandingApi, "unclaimedFund").mockReturnValue(0);
   app = express();
@@ -156,7 +157,8 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
       [StreamApi, "comingUp"],
       [EmploymentApi, "frontHiring"],
       [FloorApi, "calendarOf"],
-      [ContractApi, "frontOrders"],
+      [ContractApi, "frontGoods"],
+      [EmploymentApi, "frontGigs"],
     ] as const) {
       vi.spyOn(api[0] as never, api[1] as never).mockRejectedValue(new Error("down") as never);
     }
@@ -169,7 +171,6 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
         throw new Error("down");
       }) as never);
     }
-    settings["front.playBoard"] = "/test/board";
     const res = await request(app).get("/api/front");
     expect(res.status).toBe(200);
     expect(res.body).toEqual({});
@@ -626,16 +627,12 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
 
 /* ─────────── front-page W4 — the page's reads (D18–D21, D26, D27) ─────────── */
 
-const PLAY: FrontPlay = {
-  buyer: "Dave's Bar",
-  carriage: 3,
-  orders: [
-    { words: "Ale, a keg", pay: 33 },
-    { words: "Gin, eight bottles", pay: 23 },
-    { words: "Soda water, two bottles", pay: 7 },
-  ],
-  total: 4,
-};
+const GOODS = [
+  { words: "Ale, a keg", buyer: "Dave's Bar", pay: 33 },
+  { words: "Gin, eight bottles", buyer: "Dave's Bar", pay: 23 },
+  { words: "Soda water, two bottles", buyer: "the Cafe", pay: 7 },
+];
+const GIGS = [{ words: "Bartender", house: "Dave's Bar", pay: "1 zorkmid a game-hour" }];
 
 describe("GET /api/front — people inside (D21)", () => {
   it("present: the live count, read every time (never memoized)", async () => {
@@ -658,32 +655,40 @@ describe("GET /api/front — people inside (D21)", () => {
   });
 });
 
-describe("GET /api/front — Play (D18)", () => {
-  it("present: the setting's board, three orders asked for, projected onto its frozen keys", async () => {
-    settings["front.playBoard"] = "/test/board";
-    const read = vi.spyOn(ContractApi, "frontOrders").mockResolvedValue({
-      ...PLAY,
-      orders: PLAY.orders.map((o) => ({ ...o, contractId: "c-1", claimant: "Quillon" }) as never),
-      poster: "/platform/agent/Avatar/p1",
-    } as never);
+describe("GET /api/front — Play (D81: goods and gigs, any house)", () => {
+  it("present: every house's goods and gigs, three of each asked for, projected onto its frozen keys", async () => {
+    const goods = vi.spyOn(ContractApi, "frontGoods").mockResolvedValue({
+      rows: GOODS.map((g) => ({ ...g, contractId: "c-1", claimant: "Quillon", boardPath: "/test/board" }) as never),
+      total: 4,
+    });
+    const gigs = vi.spyOn(EmploymentApi, "frontGigs").mockResolvedValue({
+      rows: GIGS.map((g) => ({ ...g, holder: "/platform/agent/Avatar/p1" }) as never),
+      total: 1,
+    });
     const body = (await request(app).get("/api/front")).body;
-    expect(read).toHaveBeenCalledWith("/test/board", 3);
-    expect(body.play).toEqual(PLAY);
-    expect(Object.keys(body.play).sort()).toEqual(["buyer", "carriage", "orders", "total"]);
-    expect(Object.keys(body.play.orders[0]).sort()).toEqual(["pay", "words"]);
-    expect(JSON.stringify(body)).not.toMatch(/Quillon|c-1|Avatar/);
+    expect(goods).toHaveBeenCalledWith(3);
+    expect(gigs).toHaveBeenCalledWith(3);
+    expect(body.play).toEqual({ goods: GOODS, gigs: GIGS, total: 5 });
+    expect(Object.keys(body.play).sort()).toEqual(["gigs", "goods", "total"]);
+    expect(Object.keys(body.play.goods[0]).sort()).toEqual(["buyer", "pay", "words"]);
+    expect(Object.keys(body.play.gigs[0]).sort()).toEqual(["house", "pay", "words"]);
+    expect(JSON.stringify(body)).not.toMatch(/Quillon|c-1|Avatar|\/test\//);
   });
 
-  it("absent alone: no board set, no orders, or a failed read", async () => {
-    const read = vi.spyOn(ContractApi, "frontOrders");
-    expect((await request(app).get("/api/front")).body.play).toBeUndefined();
-    expect(read).not.toHaveBeenCalled();
+  it("one list alone: goods only, or gigs only, sends the other empty", async () => {
+    vi.spyOn(ContractApi, "frontGoods").mockResolvedValue({ rows: GOODS, total: 3 });
+    expect((await request(app).get("/api/front")).body.play).toEqual({ goods: GOODS, gigs: [], total: 3 });
     vi.setSystemTime((clock += 60_000));
-    settings["front.playBoard"] = "/test/board";
+    vi.spyOn(ContractApi, "frontGoods").mockResolvedValue({ rows: [], total: 0 });
+    vi.spyOn(EmploymentApi, "frontGigs").mockResolvedValue({ rows: GIGS, total: 1 });
+    expect((await request(app).get("/api/front")).body.play).toEqual({ goods: [], gigs: GIGS, total: 1 });
+  });
+
+  it("absent alone: nothing open anywhere, or a failed read", async () => {
     expect((await request(app).get("/api/front")).body.play).toBeUndefined();
     vi.setSystemTime((clock += 60_000));
     quiet();
-    read.mockRejectedValue(new Error("down"));
+    vi.spyOn(ContractApi, "frontGoods").mockRejectedValue(new Error("down"));
     const body = (await request(app).get("/api/front")).body;
     expect(body.play).toBeUndefined();
     expect(body).toEqual({ ...BASE, show: SHOW, events: [EVENT] });
