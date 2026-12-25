@@ -1039,6 +1039,14 @@ red on forums' own code: `lint:host-branches` (`Acquaintance.ts` 6 / 4) and `lin
 `RecordLogic`, `WikiRegistry`; 2 stale `ChannelCatalogue` lines) — each a ceiling move or verdict needing its caller
 audit, not W6a's; left red for the orchestrator.
 
+2026-12-25, W6b — build/culture-language (!923, `6d5a61d88e`) + docs, true ceilings from both falls (`api-gates` 1523,
+`lib-statics` 320), eleven files read on both sides, no line in a wrong home (+25 min incl. a tsc and 99 suites). ⚠ It
+brought three of this branch's gates in red on !923's OWN code, left red, not raised: `lint:host-branches`
+(`Behaved.ts` 14 / 13, `Persona.ts` 2 / 0, `Cast.ts` 3 / 2), `lint:set-scans` (one unlisted read,
+`GroupLogic.named` → `DocumentApi.listKept`, D4), `lint:logic-state` (`PackLogic.ts` 5 / 4). Culture's removed names
+(`SpeciesApi.nameBanks`, `nameBanks:`, `MARK_SCRIPTS`, Mara, Sloane, Augie) are in no code of ours; every `Remy` left is
+forums' example name on master too.
+
 ## Drive record
 
 *(appended at build time)*
