@@ -42,7 +42,7 @@ import ts from "typescript";
 import { MUD, parseTs, ratchet } from "./pack-roots";
 
 /** The ratchet. Lower it when the census falls; never raise it. */
-export const UNGATED_API_STATICS_CEILING = 1528;
+export const UNGATED_API_STATICS_CEILING = 1525; // sweep-2 W4: MaterialApi.servingKgOf/servingsOf and CombatApi.moraleBand deleted (ungated); the moved spoilage statics are gated
 
 /** Never bound by eval — they never call `decorateApiClass`. */
 const BOOTSTRAP_SPECIAL = new Set(["ExecutionContextApi", "ModuleApi", "SecurityApi", "ProxyApi"]);
