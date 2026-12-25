@@ -9,8 +9,9 @@ inputSlots:
 - slot: sand
   category: sand
   minGrade: poor
-  kind: bulk
-  measureL: 0.4
+  # Sand is won by the load, never poured.
+  kind: item
+  count: 1
 - slot: roots
   category: vegetable
   minGrade: poor

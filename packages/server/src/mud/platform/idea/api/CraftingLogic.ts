@@ -614,16 +614,26 @@ async function becomeProduct(vessel: Stuff, productPath: string): Promise<void> 
   }
 }
 
+/** Litres a vessel still has room for; unsized ⇒ no limit. */
+function roomL(vessel: Stuff): number {
+  const slot = BulkableApi.slotFor(vessel, undefined);
+  if (!slot) return 0;
+  const cap = slot.getCapacity();
+  return cap === null ? Infinity : cap.rawValue() - slot.getAmount().rawValue();
+}
+
 function claimGlass(
   gathered: GatheredMatter,
   recipe: Recipe,
   wantKind: string,
+  needL = 0,
 ): Stuff | null {
   const want = recipe.getOutputTemplate();
   const kindOf = (g: Stuff): string =>
     MixinApi.isVesselKind(g) ? g.getCategory() : '';
   const matches = (g: Stuff): boolean =>
-    wantKind ? kindOf(g) === wantKind : g.getTemplatePath() === want;
+    (wantKind ? kindOf(g) === wantKind : g.getTemplatePath() === want) &&
+    (needL <= 0 || roomL(g) >= needL - EPS);
   // A house-made intermediate (an authored `outputMaterial`: pressed
   // juice, the syrup) TOPS UP a reachable bottle of the same template
   // already holding that material — the day's lime juice is one bottle,
@@ -1721,6 +1731,27 @@ function fireImpartsFor(maker: Stuff): AromaTag[] {
   return out;
 }
 
+/**
+ * The litres an item-fed bulk output gets from its items: the recipe's
+ * authored portion, or — when it states a `massYield` — that share of what
+ * the items weigh. A crust of salt is whatever its pan set and a block of ice
+ * whatever the saw cut, so a fixed portion would lose most of a big one and
+ * conjure the rest of a small one.
+ */
+async function itemYieldL(
+  recipe: Recipe,
+  matchedItems: readonly MatchedItemInput[],
+): Promise<number> {
+  if (matchedItems.length === 0) return 0;
+  const share = recipe.getMassYield();
+  const authored = recipe.getOutputMaterial();
+  if (!(share > 0) || !authored) return recipe.getOutputPortionL();
+  const material = await StuffApi.singleton<Material>(authored);
+  const density = material.getDensity().rawValue();
+  const kg = matchedItems.reduce((sum, m) => sum + matchedItemKg(m), 0) * share;
+  return kg / ((density > 0 ? density : 1000) / 1000);
+}
+
 async function applyBulkOutput(
   output: Stuff,
   recipe: Recipe,
@@ -1737,12 +1768,12 @@ async function applyBulkOutput(
       `CraftingLogic: output '${recipe.getOutputTemplate()}' is not Bulkable`,
     );
   }
+  const authored = recipe.getOutputMaterial();
   // Σ bulk draws; an item-fed bulk output (a pressed lime → juice) yields
   // its authored portion on top (the item's own volume is not the juice).
   const totalL =
     matched.reduce((sum, m) => sum + m.measureL, 0) +
-    (matchedItems.length > 0 ? recipe.getOutputPortionL() : 0);
-  const authored = recipe.getOutputMaterial();
+    (await itemYieldL(recipe, matchedItems));
   if (authored) {
     // The authored-substance override (a recipe may still name its
     // blend; the shipped roster derives).
@@ -2203,7 +2234,7 @@ async function applyEdibleOutput(
       recipe.getRecipeId(),
       recipe.getOutputAppearance(),
       recipe.getKeywords(),
-      matchedItems.map((m) => ({
+      matchedItems.filter((m) => joinsDish(m.material, recipe)).map((m) => ({
         material: m.material,
         kg: matchedItemKg(m),
         makeup: MixinApi.isComposition(m.stuff) ? m.stuff.effectiveMakeup() : undefined,
@@ -2218,6 +2249,16 @@ async function applyEdibleOutput(
     outputMicrobialLoad(effectiveHeatK, recipe.getHoldS(), matched, matchedItems),
   );
   applyDoneness(outSlot, recipe, deliveredHeatK);
+}
+
+/**
+ * Whether a matched input ends up IN the dish. A medium that is not food only
+ * carried the heat: the sand a root roasts in is shaken off, and a plate that
+ * counted it would be four kilos of sand with two roots in it.
+ */
+function joinsDish(material: Material, recipe: Recipe): boolean {
+  const medium = recipe.getMedium();
+  return medium === null || !material.hasTag(medium) || MixinApi.hasEdibility(material);
 }
 
 /**
@@ -3630,7 +3671,9 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
   let output: Stuff;
   if (application === 'bulk' || application === 'edible') {
     const pool = { bottles, tools, items, glasses, parts, behind };
-    const glass = claimGlass(pool, recipe, await outputVesselKind(recipe));
+    // A yield measured off the items' weight can be more than a vessel holds.
+    const needL = recipe.getMassYield() > 0 ? await itemYieldL(recipe, matchedItems) : 0;
+    const glass = claimGlass(pool, recipe, await outputVesselKind(recipe), needL);
     if (glass) {
       output = glass;
     } else if (application === 'bulk') {

@@ -15,6 +15,7 @@ discipline: malting
 difficulty: easy
 inputSlots:
 - slot: barley
+  kind: item
   category: barley
   minGrade: poor
   count: 1

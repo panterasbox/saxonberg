@@ -94,6 +94,9 @@ export type OutputApplication = 'bulk' | 'tangible' | 'edible';
  */
 const MEDIUM_SHAPE = /^[a-z][a-z0-9-]*$/;
 
+/** Every key a slot may state. */
+const SLOT_KEYS: readonly string[] = ['slot', 'category', 'minGrade', 'kind', 'measureL', 'count'];
+
 /** Serving words: lowercase first, one space between words, no stop at the end. */
 const SERVED_SHAPE = /^[a-z][^\s]*(?: [^\s]+)*(?<![.!?])$/;
 
@@ -281,6 +284,10 @@ export class Recipe {
   /**
    * ⭐⭐ **What fraction of the charge's summed mass comes out** — the
    * conservation knob for a firing that MELTS rather than transforms.
+   *
+   * An item-fed BULK output reads it too (pounded salt, crushed ice): what
+   * lands in the vessel weighs this share of what the items weighed, so the
+   * portion field is not a guess at how big the crust was.
    *
    * `0` (the stored default) = unauthored, and the firing mints the
    * output at its template's own authored mass, byte-identical to every
@@ -470,6 +477,11 @@ export class Recipe {
     if (recipeId.length === 0) {
       throw new Error(`Recipe: document at '${path}' has no leaf to be its word`);
     }
+    for (const key of Object.keys(data)) {
+      if (!(key in Recipe.fieldMeta)) {
+        throw new ContentError(path, key, `a recipe has no '${key}' key (${Object.keys(Recipe.fieldMeta).join(', ')})`);
+      }
+    }
     if (!Array.isArray(data.inputSlots) || data.inputSlots.length === 0) {
       throw new Error(`Recipe '${recipeId}' needs a non-empty 'inputSlots'`);
     }
@@ -485,7 +497,7 @@ export class Recipe {
     r.recipeId = recipeId;
     r.name = str(data.name, recipeId);
     r.keywords = list(data.keywords).map((k) => k.toLowerCase());
-    r.inputSlots = data.inputSlots as RecipeInputSlot[];
+    r.inputSlots = Recipe.slotsFrom(data.inputSlots, path);
     r.toolCapabilities = list(data.toolCapabilities);
     r.outputTemplate = data.outputTemplate;
     r.outputMaterial = str(data.outputMaterial);
@@ -550,6 +562,41 @@ export class Recipe {
     r.volatiles = Recipe.volatilesFrom(data.volatiles, r.recipeId);
     r.soils = [...new SoilSpecs(data.soils, `Recipe '${r.recipeId}'`).entries];
     return r;
+  }
+
+  /**
+   * The slots, each on the closed key list. ⭐ An amount in the other shape's
+   * key is refused too: `count: 1` on a slot with no `kind:` is a bulk slot
+   * that wants zero litres of a thing nobody holds as bulk, which is how
+   * `steep-barley` shipped a chain that could never start.
+   */
+  private static slotsFrom(value: readonly unknown[], path: string): RecipeInputSlot[] {
+    return value.map((raw, i) => {
+      const at = `inputSlots[${i}]`;
+      if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+        throw new ContentError(path, at, 'is not a mapping');
+      }
+      const slot = raw as unknown as RecipeInputSlot;
+      for (const key of Object.keys(raw)) {
+        if (!SLOT_KEYS.includes(key)) {
+          throw new ContentError(path, `${at}.${key}`, `a slot has no '${key}' key (${SLOT_KEYS.join(', ')})`);
+        }
+      }
+      if (slot.kind !== undefined && slot.kind !== 'bulk' && slot.kind !== 'item') {
+        throw new ContentError(path, `${at}.kind`, `'${String(slot.kind)}' is not bulk or item`);
+      }
+      const wrong = Recipe.isItemSlot(slot) ? 'measureL' : 'count';
+      if (slot[wrong] !== undefined) {
+        throw new ContentError(
+          path,
+          `${at}.${wrong}`,
+          wrong === 'count'
+            ? 'counts things on a bulk slot — say `kind: item`, or give a `measureL`'
+            : 'measures litres on an item slot — give a `count`',
+        );
+      }
+      return slot;
+    });
   }
 
   /** What making this dirties, and where. */

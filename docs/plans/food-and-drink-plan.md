@@ -1124,6 +1124,63 @@ arm S fail; ceilings equal the census; `Recipe.schema.test` green with every shi
 a shipped row is fixed in the row). *Independent of:* everything. *Commit:* `feat(food): barley malts, syrup is
 syrup; lint:producers at its census`.
 
+**W1 done (2026-12-25).** Barley malts, syrup is stock, and the gate stands at **A 32 · S 0 · T 1 · N 47 · C 0**
+(29 seeds, 200 recipes). Taking either fix back out fails it: barley as S 1 and A 55 (every beer and whiskey behind it),
+syrup as A 33.
+
+*Plan premises that were wrong, re-planned here:*
+- **Reverting syrup cannot fail arm S.** Maple and cane syrup carry `syrup` and are really made, so the slot stays filled. Arm A
+  gained the read that sees the actual defect: a recipe that goes by the word a slot asks for and pours a blend with no
+  substance named.
+- **Loose salt was already made** (the rock-salt face wins it by the vessel). `pound-salt` is the pan's and the hearth's way in.
+- **A load of sand in an item slot would have been eaten**: a dish derives from its items, four kilos of sand included. A medium
+  that is not food no longer joins the dish (`joinsDish` in `CraftingLogic`). ⚠ W2 counts the bulk inputs too: keep that test.
+- **Suet keeps no `fat` tag.** Its row says why (carcass-chain D3: `fat` is what a frying medium matches, and rendering is what
+  confers it). Sausage and black pudding take suet through W6's `oneOf: [fat, suet]`, written in W13a.
+- **`massYield` was read by nothing.** An item-fed pour now reads it (`itemYieldL`): a crust of salt fills by what it weighs, and a
+  yield bigger than the vessel is refused with nothing spent. The gate reads `ice:` and `garnish:` as slots too.
+
+*Two more chains found broken and fixed:* a scraped casing was made of `gut` and a knot of bristle of `rawhide` (a thing with no
+`outputMaterial` is made of what went in), so no sausage and no brush could be made from one's own hands. ⚠ A sausage and a black
+pudding are still made of their first item, not of `sausage` and `black-pudding`: W2's record decides that. ⚠ And naming a substance
+moves syrup onto the branch that skips spoilage and doneness (W0 probe 5), so an overheated syrup does not scorch until W2 lands.
+
+*The closed-key check* also refuses an amount in the other shape's key (`count` on a bulk slot), which is the check that would have
+caught barley. No shipped row had an unknown key. W6 adds its keys to `SLOT_KEYS` and `Recipe.fieldMeta`.
+
+*Seen in a world* (clean boot, every recipe loaded): a crust of salt milled into a salt sack; a block of ice crushed into an emptied ice
+bag. ⚠ **Not seen: the steep itself.** The slot is right (unit test, gate), but `cook steep-barley` answers *the hands have to learn
+it* and the malting floor takes no by-hand build, so a player has no way to learn it; only a rostered maltster makes it, through
+`order`, and Crowsfoot's was off shift. The other production recipes with a discipline and a
+`Vat` read the same way; they were not tried. Drive step 2 (*from bare ground*) needs an answer: W6 has R14's by-hand work, and this belongs beside it.
+
+*What the gate says is still missing* (`pnpm -C packages/server lint:producers --list`), by the wave that closes it:
+
+| wave | recipe · slot | wants |
+|---|---|---|
+| **W11** (2) | black pudding · blood; black pudding · *(medium)* | blood caught at the cut; a water slot, since it simmers in water and holds none |
+| **W12** (26) | aperol spritz, mojito, tom collins, vodka soda · mixer | soda water |
+| | dark and stormy, moscow mule, whiskey ginger · mixer | ginger beer |
+| | cuba libre · gin tonic · paloma · soft drink — mixer | cola · tonic · grapefruit soda ◆ · any of them |
+| | cosmopolitan · juice | cranberry juice ◆ (a press like the lime's) |
+| | cosmopolitan, moscow mule, screwdriver, vodka soda · base | vodka |
+| | margarita, paloma · base | tequila |
+| | cosmopolitan, margarita · modifier | orange liqueur |
+| | manhattan, old fashioned · dash; negroni · bitter; aperol spritz · bitter | bitters; bitter liqueur; aperitivo |
+| | coffee · tea | the drink, brewed (W11 grows the plants) |
+| **no wave** (4) | toasted ration · ration | something `preserved`: W13a, or the recipe is cut |
+| | hunting bow · nock | horn: one `comesOffAs` line on the horn module, W11's file |
+| | yellow ochre · stock | ochre clay, sold and never dug: a band on a deposit, W11 |
+| | lead white · stock | a lead-white cake, sold and never made: the stack process has no recipe. Not food. **Parked** |
+| **W13b** (T 1) | dog loaf · meal | bone meal is a soil material: give it an edible class, or change the loaf |
+| **W3–W13** (N 47) | 47 food materials | an amount for each nutrient they list |
+
+◆ W12's list did not name these two; its acceptance (*every one of the 26 bar lines' slots*) already covers them. The arm A total:
+2 + 26 + 4 = 32.
+
+*For the owner, both plain and neither in the requirements:* two recipe names, **Pounded salt** (`mill salt` at any stones, into a
+sack) and **Crushed ice** (`mix crushed ice` with a muddler, into an ice bag).
+
 **W2 — food remembers.** D1–D6, D9 (second run). `stampBatch`; `ingestPayload` made whole; `flavorOf` /
 `emissionOf` read the record for solids; `BlendLabel` to instance methods; the maker cases; the negative
 dish-as-ingredient test deleted (its replacement lands in W6). *Files:* `S/platform/idea/api/CraftingLogic.ts`,
@@ -1272,7 +1329,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | remaining step | depends on | est. | basis |
 |---|---|---|---|
 | ~~W0~~ | done | 50 min | measured: one agent, one boot (10 min 48 s at load 15–19), the 28 ratchet gates 11 min in sequence |
-| W1–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | none until W1–W2 are timed |
+| ~~W1~~ | done | 80 min | measured: about 25 of it waiting for a free `tsc` and a loaded box. Server `tsc` 7 min and it needs an 8 GB heap (4 GB dies); one boot 9 min; `test:near` with a gate script touched runs every gate test, about 14 min |
+| W2–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | none until W2 is timed |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 

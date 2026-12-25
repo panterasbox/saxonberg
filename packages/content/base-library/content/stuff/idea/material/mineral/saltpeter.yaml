@@ -23,4 +23,4 @@ data:
   hardness: 2
   toughness: 1
   electricalConductivity: 1.0e-10
-  tags: ["mineral", "salt", "nitrate", "oxidizer", "crystalline"]
+  tags: ["mineral", "nitrate", "oxidizer", "crystalline"]

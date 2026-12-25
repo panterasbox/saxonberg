@@ -359,24 +359,14 @@ describe('libations annexes — the serving recipes and the zone', () => {
       // assertion about the annexes' own serving recipes, which is what
       // it is for — a name list here means every cooking recipe added
       // anywhere breaks a libations test for no reason.
-      // ⚠⚠ …and the name list below is the PRODUCTION roster, which has
-      // now grown for the second time: apiculture's `honey-must` is a
-      // winemaking production recipe (honey diluted three-to-one, the
-      // preservation hurdle run backwards) and pours into a must bucket
-      // rather than a glass. The comment above says a name list is the
-      // wrong shape and it is right — *any* trade adding a production
-      // recipe to an annex breaks a libations test for no reason. The
-      // honest fix is to ask the recipe what it IS; it is left as a
-      // finding rather than taken here, because narrowing this
-      // assertion is libations' call and not apiculture's.
     }).filter(
       (f) =>
         !f.includes(`${sep}trade-cooking${sep}`) &&
-        !/(crush|white-crush|mash|dry-vermouth|sweet-vermouth|honey-must)\.yaml$/.test(
-          f,
-        ) &&
-        // ⭐ Asked what it IS, not named (the finding above, taken for one
-        // case): a thing raised from parts is a TANGIBLE output, never a
+        // ⭐ Asked what it IS, not named: a recipe that names the substance it
+        // makes is production (a mash, a must, crushed ice); a serve pours a
+        // blend with none.
+        !(parse(readFileSync(f, 'utf8')) as { outputMaterial?: string }).outputMaterial &&
+        // ⭐ …and a thing raised from parts is a TANGIBLE output, never a
         // pour — farming's plough (assembly) lives in an annex pack and is
         // not a serving recipe.
         // …and nor is a dish: a wine poach is cooking done in a winery's pack.

@@ -2916,6 +2916,27 @@ argument's TYPE, i.e. a type-checked program, which is a build of its own.
   count all fail (the census only shrinks, by lowering its line). The rule
   has no law text; this gate is its enforcement.
 
+## The producer gate (2026-12-25)
+
+- **`lint:producers`** (`scripts/check-producers.ts`) — ⭐⭐ **everything a
+  recipe asks for can be made from the ground**, and a shelf is not a
+  producer. `steep-barley` asked for barley as a pour when barley is a sack
+  you carry, so nobody ever malted any and every beer and whiskey came off a
+  counter; `simple-syrup` named no substance, so every daiquiri used the
+  shop's bottle. `lint:reachability` passed both, because a stock line is a
+  faucet there. This gate works out what the world can make starting from
+  nothing (a plant, a tap, a cut, a working, a water, then each process whose
+  own inputs are in hand), so a cycle with no outside entry fails by itself.
+  Five arms, each a ceiling that only falls: **A** a slot nothing makes (a
+  medium no slot holds and a maker that pours a nameless blend count here
+  too), **S** made only in the other shape, **T** a food slot a non-food
+  fills, **N** a nutrient with no amount, **C** a seed nobody sells and no
+  plant drops. There is **no allowlist and no opt-out key**: make it, or cut
+  the recipe. ⚠ An act whose charge and yield are both TypeScript is visible
+  only through the gate's `CODE_ACTS`, and each line there throws when its
+  module stops naming the material. The food build takes all five to 0 and
+  deletes the constants. Opened at A 32 · S 0 · T 1 · N 47 · C 0.
+
 ## History
 
 - **2026-11-11 — load-on-use round two (MR !575).** Census clause (h)

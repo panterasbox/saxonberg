@@ -144,6 +144,10 @@ describe('⭐⭐ the chain JOINS — every slot matches a tag something carries'
       'content/stuff/idea/material/food/cereal/barley-grain.yaml',
     );
     expect(barley.tags as string[]).toContain('barley');
+    // ⭐ …and in the shape barley comes in: a sack you carry. Asked for as a
+    // pour, the slot could never fill, and nobody in the world malted any.
+    const slot = steep.getInputSlots().find((s2) => s2.category === 'barley')!;
+    expect(Recipe.isItemSlot(slot)).toBe(true);
   });
 
   it('kiln-malt consumes what the floor produces, and produces what the mill wants', () => {

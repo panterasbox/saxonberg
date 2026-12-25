@@ -182,10 +182,10 @@ describe('Recipe schema round-trip', () => {
   });
 
   it('⭐ refuses a band that is not a band as a CONTENT error, naming the row and field (failure-model D6)', () => {
-    const base = { inputSlots: [{ type: 'x', minGrade: 'poor' }], outputTemplate: '/t' };
+    const base = { inputSlots: [{ slot: 'x', minGrade: 'poor' }], outputTemplate: '/t' };
     expect(() => Recipe.fromData({ ...base, baseGradeBand: 'shoddy' }, '/test/recipes/bad')).toThrow(ContentError);
     try {
-      Recipe.fromData({ inputSlots: [{ type: 'x', minGrade: 'legendary' }], outputTemplate: '/t' }, '/test/recipes/bad');
+      Recipe.fromData({ inputSlots: [{ slot: 'x', minGrade: 'legendary' }], outputTemplate: '/t' }, '/test/recipes/bad');
       expect.unreachable();
     } catch (err) {
       expect(err).toBeInstanceOf(ContentError);
@@ -194,6 +194,27 @@ describe('Recipe schema round-trip', () => {
       expect((err as ContentError).what).toBe('the bad recipe');
     }
     expect(() => Recipe.fromData({ ...base, baseGradeBand: 'fine' }, '/test/recipes/good')).not.toThrow();
+  });
+
+  it('refuses a key it does not know, and an amount in the other shape, naming the field', () => {
+    const base = { inputSlots: [{ slot: 's', category: 'barley', minGrade: 'poor', kind: 'item', count: 1 }], outputTemplate: '/t' };
+    const at = (data: Record<string, unknown>): string | null => {
+      try {
+        Recipe.fromData(data, '/test/recipes/steep');
+        return null;
+      } catch (err) {
+        expect(err).toBeInstanceOf(ContentError);
+        return (err as ContentError).field;
+      }
+    };
+    const slot = (over: Record<string, unknown>) => ({ ...base, inputSlots: [{ slot: 's', category: 'barley', minGrade: 'poor', ...over }] });
+    expect(at(base)).toBeNull();
+    expect(at({ ...base, outputMaterail: '/m' })).toBe('outputMaterail');
+    expect(at(slot({ kind: 'item', cuont: 1 }))).toBe('inputSlots[0].cuont');
+    expect(at(slot({ kind: 'glob' }))).toBe('inputSlots[0].kind');
+    // The barley that shipped: counted, and never said to be a thing you count.
+    expect(at(slot({ count: 1 }))).toBe('inputSlots[0].count');
+    expect(at(slot({ kind: 'item', measureL: 2 }))).toBe('inputSlots[0].measureL');
   });
 
   it('massYield parses in [0,1], round-trips, and refuses out of range (D6)', () => {

@@ -6,7 +6,8 @@ inputSlots:
   - { slot: hide, category: rawhide, minGrade: poor, kind: item, count: 1 }
 toolCapabilities: [cutting]
 outputTemplate: /trade/painting/thing/bristle
-outputMaterial: ''
+# Said, or the knot is made of the hide it came from and no brush takes it.
+outputMaterial: /trade/painting/idea/material/hog-bristle
 outputApplication: tangible
 difficulty: standard
 discipline: painting

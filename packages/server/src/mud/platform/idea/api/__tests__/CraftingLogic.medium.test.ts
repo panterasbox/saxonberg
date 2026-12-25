@@ -271,6 +271,16 @@ beforeEach(async () => {
     recipeRow('brine-boil', 'brine', 374),
     recipeRow('brine-too-hot', 'brine', 380),
     recipeRow('sand-roast', 'sand', 700),
+    // Sand as it is won: a load you carry, not a pour.
+    { ...recipeRow('load-roast', 'sand', 700),
+      inputSlots: [
+        { slot: 'sand', category: 'sand', minGrade: 'fair', kind: 'item', count: 1 },
+        { slot: 'meat', category: 'meat', minGrade: 'fair', kind: 'item', count: 1 },
+      ] },
+    // A crust put through the stones: what lands is what the crust weighed.
+    { ...recipeRow('pound-crust', '', 0),
+      inputSlots: [{ slot: 'crust', category: 'sand', minGrade: 'fair', kind: 'item', count: 1 }],
+      outputApplication: 'bulk', outputMaterial: SAND, massYield: 0.5, outputPortionL: 0 },
     recipeRow('both-under', 'both', 360),
     recipeRow('both-over', 'both', 380),
     recipeRow('wet-browned', 'water', 450), // impossible: water stops at 373
@@ -315,6 +325,39 @@ afterEach(() => {
   vi.restoreAllMocks();
   WorldClockApi._resetForTesting();
   StuffApi.clearAll();
+});
+
+describe('an item that is not the food', () => {
+  function sandLoad(kg: number): Good {
+    const t = makeStuff(() => new Good());
+    t.setMass(Quantity.of(kg, 'kg'));
+    t.setMaterial(StuffApi.findByTemplatePath<Hydrocarbon>(SAND)!);
+    return t;
+  }
+  const dish = () => StuffApi.findByTemplatePath(DISH_T) as unknown as CraftVessel;
+
+  it('sand carries the heat and is shaken off: the dish is made of the meat alone', async () => {
+    ContainmentApi.move(sandLoad(4), room);
+    const out = await craftAs(cook, { recipeRef: 'load-roast', makerMode: 'self' });
+    expect(out.ok, JSON.stringify(out)).toBe(true);
+    expect(dish().getBulkPayload('interior')?.makeup?.map((m) => m.materialPath)).toEqual([MEAT]);
+  });
+
+  it('a massYield fills the vessel by what the item weighed, not by a fixed portion', async () => {
+    const density = StuffApi.findByTemplatePath<Hydrocarbon>(SAND)!.getDensity().rawValue() || 1000;
+    ContainmentApi.move(sandLoad(0.8), room);
+    const out = await craftAs(cook, { recipeRef: 'pound-crust', makerMode: 'self' });
+    expect(out.ok, JSON.stringify(out)).toBe(true);
+    expect(dish().getBulkAmount('interior').rawValue()).toBeCloseTo(0.4 / (density / 1000), 6);
+  });
+
+  it('…and a crust bigger than the vessel is refused with nothing spent', async () => {
+    const load = sandLoad(40);
+    ContainmentApi.move(load, room);
+    const out = await craftAs(cook, { recipeRef: 'pound-crust', makerMode: 'self' });
+    expect(out).toMatchObject({ ok: false, reason: 'no-glass' });
+    expect(load.isDestroyed()).toBe(false);
+  });
 });
 
 describe('⭐⭐⭐ what the FIRE puts into the work (the fire build, W5)', () => {
