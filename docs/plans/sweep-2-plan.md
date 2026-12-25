@@ -30,6 +30,8 @@ The owner answered *"yes to all"* to these. The requirements doc carries the pro
 | H5 | entry-hook defaults on `Exitable` | as planned |
 | H2′ | 2026-12-25, *"yes to all four recommendations"*: **D50 — parking stays on the whole `Avatar` family** (H2 superseded; a shade can cross into a circle) | `parked`, `isParked`, `setParked` and the `isConnected` / `canEvict` overrides stay on `Avatar`; `PlayerMixin` asks `isParked()` |
 | H1′ | 2026-12-25, same words: **D51 — `world.autosave.interval` stays declared on `Avatar`** | the autosave members are `PrimaryAvatar`'s (H1); the setting's declaration and `settings list` heading do not move |
+| G10′ | 2026-12-25, same words: **`lint:ceiling-rises` counts set-scans lines per (rule, verdict), not by key** — a re-keyed read is a move | D57 |
+| SS′ | 2026-12-25, same words: **forums' 17 unlisted reads listed `sweep-5`**, the 2 stale `ChannelCatalogue` lines deleted, `Acquaintance.ts` takes forums' count (6) | one gate-files-only commit carrying the `Owner:` line (`cc7e8b3938`) |
 
 ## Grounding
 
@@ -571,7 +573,7 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D38 — ceiling falls (build W3), their own commit:** `lint:api-gates` 1529 → 1528 (`MagicApi.decoyNameFor` was
   ungated), `logic-state` `PerceptionLogic` 3 → 1 (the two modality maps), `RegistryWideReaders` high water
   13 → 12.
-- **D39 — `ArchiveEvent.newest` stays, one static of five (build W4).** `of` became the constructor (a Document's
+- **D39 — `ArchiveEvent.newest` stays, one static of five (build W4).** *(Closed: moved in W6a under G10′ — D57.)* `of` became the constructor (a Document's
   `new this()` passes nothing, so the fields are optional); `newestOf`, `newestReSplitOf` and `newestLandedCopy` are
   module functions in `ArchiveLogic`. `newest(limit)` is `find({}, {sort: {at: -1}, limit})` over the `{at: -1}`
   index — a `lint:set-scans` D1 site allowlisted `FP`. Moving it re-keys that line (file and function are the key),
@@ -620,7 +622,7 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   noise. **80 sites on 33 files** (51 tags, 29 content paths, no trade name). **G9 `lint:payload-folds`** counts a
   field as folded when the pour (`blendPayloads`, `transfer`) names it OR names a class its declaring module exports
   (`new Moisture(to).stampState(…)` folds `water`): **24 of 38 fields** unfolded; prints, exits 0.
-- **D45 — the delivery trio waits for the owner; the routing rules landed (build W5).** `HasInteractive` gained
+- **D45 — the delivery trio waits for the owner; the routing rules landed (build W5).** *(Closed: the owner's G10′ made the re-key a move; the trio moved in W6a — D56.)* `HasInteractive` gained
   `getRoutingRules()` answering empty (H3: `Login` keeps none; `Avatar` still reads `console.routing`).
   `sendMessage` / `handleMessage` / `handleEnvelope` did NOT move: each is a `for … of this.interactives`, which
   `lint:set-scans` flags M2c and the allowlist already holds as `FP` (*a holder's own sockets*) on
@@ -697,6 +699,25 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D55 — `PlayerMixin` sits INSIDE `WardrobeMixin` (build W6a).** D8 said outermost; `lint:mixin-order`'s canonical
   order puts Wardrobe outside Player (the two share no member), and the pair with `HasInteractiveMixin`
   (`isLinkdead`, `hasLiveSession`) is declared on the factory (`// mixin-order: outside HasInteractiveMixin`).
+- **D56 — the delivery trio on `HasInteractive`; Sensor's two delivery methods are `@hook`s (build W6a, D45 closed).**
+  `sendMessage`, `handleMessage`, `handleEnvelope` are `HasInteractive`'s: each sends to the holder's own connections
+  as it is — no feed stamped, so a `Login`'s frames carry none, as before. `Login`'s two handlers and `Avatar.sendMessage`
+  are deleted; `Avatar.handleMessage` / `handleEnvelope` stay overrides (record, feeds, the parked redirect through
+  `forwardingTargets`, which stays in `Avatar.ts` with parking, D50 — not `PrimaryAvatar`). ⚠ D45 had the order
+  backwards: `lint:mixin-order`'s canonical order put Sensor OUTSIDE HasInteractive, so Sensor's no-op would have won on
+  `Login`; the pair's direction is now declared on the factory (`// mixin-order: outside SensorMixin`) and `Login`
+  composes Sensor inside, as `Actor` does. `HasInteractive`'s two delivery methods REPLACE Sensor's no-ops, which
+  `lint:mixin-shadows` counted as two new shadows (50 → 52). Sensor's own header already calls `handleMessage` *the
+  subclass-override extension point* its `onMessage` template method calls — a framework hook — so both declarations
+  carry `@hook` (the gate's own exemption for a framework hook), and the count stays 50. ⚠ **For review:** if the owner
+  reads that as an exemption reshape, the alternative is a ceiling rise of 2 quoting him. The three `set-scans` lines
+  re-keyed to `HasInteractiveMixin.*` (M2c `FP`, a move under G10′).
+- **D57 — G10′'s counting keeps D18 (build W6a).** A ` | ` line is a SITE (its first four fields) with a verdict. A site
+  present before and after is never a rise (a changed verdict, D18 — the first cut of G10′ counted W2's two
+  `sweep-2 → LEGIT` re-verdicts in `c484ca5ffa` as rises and the replay refused it). The sites added and deleted are
+  balanced per (rule, verdict): a re-keyed read is a move; a surplus is a rise. D39's `ArchiveEvent.newest` moved the
+  same way: its read is inline in `ArchiveLogic.log` (its one caller), the D1 `FP` line re-keyed; `ArchiveEvent` keeps
+  no static of its five.
 
 ## Host placement
 
@@ -867,8 +888,15 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   `reachability` / `self-contributions` unchanged. World (`reset:db`, 2019): `platform-smoke` 9/10 (the stale
   `/platform/help` step), `identity-kernel` green, `avatar-family` 5/6 (step 4, #378), `stream-arrival` 8/9 (step 7's
   `apps install … on phone` is stale since the Exchange, f9354d7b6f), `sleep` 16/20 — 15 and 16 load timeouts that pass
-  alone, 19 red at the merge point too (proven: the merge point's sources, the same world), 10 reads `cold` (the drive's
-  own step 11 comment). `forums.test.ts`'s fresh-counts case is a same-millisecond flake (passes 3/3 on re-run).
+  alone, 19 red at the merge point too (proven: the merge point's sources, the same world; it then PASSED in the D56
+  run, so it is timing — a restart under load against the one-hour blip), 10 **UNPROVEN** (red in both runs, never
+  run at the merge point; it reads `cold`, which the drive's own step 11 comment names) — owed to W12 with sleep 17.
+  `forums.test.ts`'s fresh-counts case is a same-millisecond flake (passes 3/3 on re-run).
+  **Then the trio (D56, `c0dc17fa45`) and D39 (D57):** tsc clean; 41 suites (connection, character, message, Avatar,
+  Login, archive, sandbox) green; `mixin-shadows` 50/50, `mixin-order`, `set-scans`, `hook-chains` 72 green. One world
+  (`reset:db`, 2019): `avatar-family` 5/6 (#378), `identity-kernel` green, `stream-arrival` 8/9 (step 7), `sleep` 18/20
+  — 10 (as above) and 12, a 30 s `look` timeout at load ~17 that passes alone (81 s). Owner rulings G10′ and SS′:
+  `38e2be758e` + `6a79c5cc72` (D57), `cc7e8b3938`.
 - **W6b — the person, the shell, Mobile.** Body state to `Character` / `Respiration` / `Contacts` / `Comms`; shell
   members; `callTraverseHook` deleted and the arrival pair off `Mobile`; `super.onDestruct()` in `Avatar`,
   `Employed`, `Behaved`; G7's `onDestruct` to zero. *Drive:* 9, 10, 30.
