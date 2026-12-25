@@ -9,7 +9,6 @@ comeIntoView 2
 onCreate 38
 onDefeated 1
 onDefeatedFoe 1
-onDestruct 3
 onEntered 6
 onExited 4
 onLinkdead 2
