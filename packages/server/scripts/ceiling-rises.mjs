@@ -19,9 +19,14 @@
  *     (`packages/server/scripts/check-*.ts`) whose number grew;
  *   - in a gate's list file (`packages/server/scripts/*-allowlist.txt`,
  *     `*-baseline.txt`): a line added, or a line whose number grew. A line
- *     with ` | ` fields is keyed by its first four (rule · file · function ·
- *     source, the set-scans shape); any other line by its text with the
- *     numbers taken out.
+ *     with ` | ` fields (the set-scans shape: rule · file · function ·
+ *     source · verdict · reason) is counted by its RULE and VERDICT, not by
+ *     its site: the total of `M2 | sweep-5` lines rising is a rise, and a
+ *     commit that deletes one such line and adds another (a read that moved
+ *     file or function — the same scan, re-keyed) is a move, not a rise. A
+ *     real new scan still raises its total. Any other line is keyed by its
+ *     text with the numbers taken out (owner, 2026-12-25: *"yes to all four
+ *     recommendations"*).
  *
  * A file or a constant that did not exist before is not a rise: a new
  * gate's first baseline is its census. In a merge a value rises only if it
@@ -81,7 +86,9 @@ export function linesOf(text) {
     let key;
     let nums = [];
     if (line.includes(" | ")) {
-      key = line.split(" | ").slice(0, 4).map((s) => s.trim()).join(" | ");
+      // Counted per (rule, verdict): a re-keyed read is a move (owner, 2026-12-25).
+      const fields = line.split(" | ").map((s) => s.trim());
+      key = `${fields[0] ?? ""} | ${fields[4] ?? ""}`;
     } else {
       key = line.replace(/\d+(\.\d+)?/g, "#").replace(/\s+/g, " ");
       nums = (line.match(/\d+(\.\d+)?/g) ?? []).map(Number);
@@ -115,7 +122,8 @@ export function risesIn(path, befores, after) {
     const thens = present.map(linesOf);
     for (const [key, { count, max }] of now) {
       if (thens.every((t) => count > (t.get(key)?.count ?? 0))) {
-        rises.push(`${path}: + ${key}`);
+        const was = Math.max(...thens.map((t) => t.get(key)?.count ?? 0));
+        rises.push(`${path}: + ${key} (${was} → ${count} line(s))`);
       } else if (thens.every((t) => t.has(key) && max > t.get(key).max)) {
         rises.push(`${path}: ${key} rose to ${max}`);
       }
