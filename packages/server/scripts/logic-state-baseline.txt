@@ -51,7 +51,7 @@ src/mud/platform/idea/api/NavigationLogic.ts 3
 src/mud/platform/idea/api/PackLogic.ts 4
 src/mud/platform/idea/api/ParcelLogic.ts 1
 src/mud/platform/idea/api/PartyLogic.ts 1
-src/mud/platform/idea/api/PerceptionLogic.ts 3
+src/mud/platform/idea/api/PerceptionLogic.ts 1
 src/mud/platform/idea/api/PersistableLogic.ts 10
 src/mud/platform/idea/api/PlayerLogic.ts 3
 src/mud/platform/idea/api/PresenceLogic.ts 4

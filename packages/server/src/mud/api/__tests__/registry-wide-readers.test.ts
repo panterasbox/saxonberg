@@ -24,8 +24,13 @@ import { dirname, join } from 'path';
  * is a `@TestOnly` staging verb in a test world, never production; the
  * population (every living body) is genuinely global; and the alternative
  * was the bespoke `getAllObjects()` scan `lint:world-scan` forbids.
+ *
+ * Lowered 13 → 12 (sweep-2 W3): the kept-collection layer's rebuild came in
+ * (`/platform/idea/api/kept#rebuild`, the one sanctioned full walk) and
+ * two went — the attendant's lease sweep (a kept index of the busy points)
+ * and magic's decoy (the identifiable kinds, kept from the rows).
  */
-const HIGH_WATER = 13;
+const HIGH_WATER = 12;
 
 function pairs(): string[] {
   const src = readFileSync(
