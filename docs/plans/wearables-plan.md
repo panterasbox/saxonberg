@@ -662,8 +662,9 @@ No ceiling rises; a gate that asks for one stops the wave for a caller audit.
 
 ## Waves
 
-Each ends at a commit and is landable alone. `pnpm test:near`, the touched packs' vitest and `lint:family` gate
-every wave.
+Each ends at a commit and is landable alone. `pnpm test:near`, the touched packs' vitest and the lint gates the wave
+touches, **each run by name**, gate every wave; `lint:family` runs once, at code-complete (the phase hook refuses it
+before then).
 
 **W0 — Moves, no behavior change.** D26 (the move half), D36, D37. Move `wind`/`adjust` to the platform (views,
 controllers, controller rows; `MechanicalMovementMixin` confers); delete the locality subclass; move the cobbler,
@@ -812,7 +813,7 @@ sole walked through. Each outcome is also proved by arithmetic in a unit test ab
 
 **Walk:** `e2e/tests/wearables-walk.spec.ts`, once, at code-complete.
 
-`pnpm test` runs at code-complete and at `/finalize` only.
+The full suite runs once, at `/finalize` (`tools/suite`), never at code-complete.
 
 ## Risks & opens
 
