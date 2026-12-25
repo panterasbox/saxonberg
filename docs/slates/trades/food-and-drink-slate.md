@@ -314,6 +314,8 @@ The design is daves-bar-slate § *The kitchen and Steward 6*; what this build se
   shelves and the bar's par list. ⚠ A real pizza oven runs at 650–700 K; the shipped ovens reach 500 K, so the mana oven must be
   hotter or the pizza is a slow pan pie.
 - **One round pie, eight slices**, set on the lounge room's low brass table. It cools, it goes stale, it gets cleared.
+- ⚠ **Nobody orders pizza** (the owner, 2026-12-25; what a pie means and how anyone would choose one is lounge-slate § *The room as
+  an arrangement*). The sentence below about ordering is superseded.
 - **Stew bakes and walks his rounds** to occupied rooms with no pie. `order pizza` from any lounge room brings him. He shipped
   as the cleaner, so he has two jobs: pizza must not leave the restroom unkept.
 - **Free, always.** It is consumption at a price of zero.

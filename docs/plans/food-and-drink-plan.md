@@ -11,8 +11,10 @@ builds the lounge's kitchen, cushioned floor and free pizza. Seeding slate:
 Paths: `S` = `packages/server/src/mud`, `C` = `packages/content`, `P` = `C/platform/content/platform`. Line numbers
 are this branch (`72f863cec3`, master `1baae2c87f` + 3 docs commits) and approximate.
 
-> ⛔ **`/build` does not start until the owner has ruled on *Product gaps* (G2–G16) and *Host flags* (H2–H5) below.**
-> Each has a recommendation; none is decided here.
+> ✅ **Ruled by the owner, 2026-12-25** (*"sure this is all fine"*): every recommendation in *Product gaps* and *Host flags* stands,
+> **except**: **G2, G3** are dissolved, because nobody orders pizza (Stew brings it; requirements R17); **G6** is reversed, a portion can
+> be carried (`get slice from pizza`, D69); **G12** is kept, *tasting flight*, four small pours, 3 zorkmids (D70). Added: food eaten in
+> company is remembered fondly (R18, D71). `/build` may start.
 
 ## Product gaps (for the owner) — P16
 
@@ -240,20 +242,21 @@ it reuses or generalizes.
 | N8 | culture field `foodways`; step 4 of `Persona.raiseIn`; `Palate.seedChildhood` | one field, one step, one method | *raised taste* | the ledger's own answer |
 | N9 | `DietaryMixin` (`S/lib/metabolism/Dietary.ts`) on `Character`: `declines` + `declare` · `withdraw` · `declaredTo`; view `diet` | mixin (one field, 3 methods) + view | *declaring what you don't eat* | *genuinely new* (the slate searched code, content, slates) |
 | N10 | `place-setting` document kind + `PlaceSetting` value (`S/lib/spatial/PlaceSetting.ts`); view `arrange` | document kind + value + view | none (requirements) | *genuinely new.* Searched `Placement` documents (where one thing sits), `C/platform/content/kinds`, furnishing.md: nothing names a pattern of pieces. P10: a vocabulary nothing writes → a document. |
-| N11 | class `S/platform/place/Kitchen.ts`; brain `S/lib/behavior/caters.ts`; a `kitchen` amenity on the parcel claim; the menu is the shipped `Menu` | class + brain + claim key | *ordering across rooms* | the call rule cannot leave the room and the attendant's queue is held by presence (attendant.md), so neither does the job; this is the smallest thing that does |
+| N11 | brain `S/lib/behavior/caters.ts`; seat `cook` in `business.yaml` | brain + seat row | *ordering across rooms* | dropped with ordering. *Genuinely new* as a brain: `tidies` cleans, `restocks` buys; none carries a made dish to a room (read `S/lib/behavior`) |
 | N12 | `salt` reserve; nutrient route `sodium`; sweat's salt cost | reserve + route | none (slate Part 7, *Water* 4) | two more entries on shipped tables (`Reserved.ts:79`, `NUTRIENT_ROUTING`); the `vitamin-c` precedent |
 | N13 | freezing-point depression in the phase read; the `f_pH` term in the growth rate | two terms | *acidity* | physics on the record, each one read |
 | N14 | `lint:producers` (`packages/server/scripts/check-producers.ts`) | gate | Part 4, *the gate* | new gate, shipped pattern (census → ratchet) |
 | N15 | detected beats `share-meal`, `finish-plate`, `leave-place`; `provide` gains a second seat; four trope rows | vocabulary + rows | *house customs* / tropes table | vocabulary growth by its own rule; tropes are roster rows |
 | N16 | `Palate.expectedLiking`; `NPC.chooseFare` (replaces `chooseFood`); `pinch` on `EdibilityMixin`; `sensations` on `EdibilityMixin` | methods + authored fields | *liking* | each on the object whose state answers |
 | N17 | `CraftingApi.season(request)` | one Api static | *seasoning to taste* | `craft`/`mintFromBuild` are the precedent: a request object, the maker from the act |
+| N20 | `Portioned.takeAway` (D69); recipe key `pours` (D70) | method + schema key | *slices* | `get … from` and the menu line are shipped |
 | N18 | `testharness palate-stage` · `testharness body-need`; `scripts/flavor-census.ts` | test tools | — | tools the drive owes (see *Test & gate strategy*) |
 | N19 | setting `sleep.fairNight`; settings `eating.*` | settings rows | — | dials beside the shipped `sleep.goodNight` |
 
 **No new Api class, no logic singleton, no registry, no global event, no new module category.** Not built, though the
 ledger or the nearest precedent offered it: a `DishRecord` value class (the record is the payload — D1); a
 `MealApi`; a `SensationCatalogue` if `AromaCatalogue` can hold a second kind (W0 probe 3); a
-`Table` class holding "laid" state (derived — D62); a queue object for orders (a kitchen holds its own — D41); a
+`Table` class holding "laid" state (derived — D62); a `Kitchen` class, tickets or an order queue (D41); a
 `chooseDrink` beside `chooseFood`.
 
 **Retired** (deleted in this build, no shim): `Palate.heritage()` · `NPC.chooseFood` and `SPEND_FRACTION`'s loaf rule
@@ -278,7 +281,7 @@ of `SplitController` and its reasons `wheel-spent`/`no-edge` · the discrete arm
 | N8 `foodways` | ✔ a field of a document | n/a | — | `Persona.raiseIn`: *the upbringing* |
 | N9 `declines` | n/a (per-person state; authored on a row for an NPC) | n/a | not an aversion (a body's reaction) | **H1** |
 | N10 `place-setting` | ✔ | `arrange` moves pieces with `ContainmentApi.move(piece, table, 'on')` only | not a `Placement` (one thing, one relation) | — |
-| N11 `Kitchen` | n/a (it holds live tickets, so a class) | `Menu.orderPlanFor` asks the menu's own `kitchen`; the controller is unchanged | not `callFor` (who answers in this room) | *a kitchen that sends food out* |
+| N11 `caters` | n/a (its config is the seat's row) | the brain asks the rooms; nobody branches | not `tidies`, not `callFor` | *carries what a kitchen makes to the rooms it serves* |
 | N12 `salt` | ✔ species row | n/a | — | `MetabolicMixin`: *the slow stocks* |
 | N14 gate | the gate carries its own lists (memory: *a linter carries its own knowledge*) | n/a | not `lint:reachability` (rows reached) nor `lint:bills` (parts made) | — |
 | N15 beats | vocabulary in `Beat.ts` (the engine's own, versioned) | n/a | `provide` is reused, not renamed | P17 below |
@@ -287,7 +290,7 @@ of `SplitController` and its reasons `wheel-spent`/`no-edge` · the discrete arm
 **P17 — events.** No `EventApi.emit` is added. The new beats are non-durable and enter by `NarrativeApi.occurred` from
 the one object that holds both people at that moment (`EatingMixin`: the eater's body holds the dish's maker, who is
 sitting with it, and who offered it). The doze and wake lines are room scenes (`MessageApi.scene(body).toPeers`),
-not events. The kitchen's tickets are a call on the kitchen. Liking, diet and tickets push nothing to a client.
+not events. Liking and diet push nothing to a client.
 
 ## ⭐⭐⭐ The surface, by kind
 
@@ -315,7 +318,7 @@ No new read is added to any Api. The reads below are methods.
 | `Palate.seedChildhood(foods)` (write, once) | same (**H2**) | — | — | O(foods × notes), once per person |
 | `Palate.recordExposure(notes, foodKey?)` (changed) | same | — | — | O(notes); eviction at the 64 cap is the only pass over the map |
 | `Metabolic.routeIntake` (changed: amounts) | `MetabolicMixin` | — | — | O(parts) |
-| `Kitchen.take(ticket)` · `nextTicket()` · `done(ticket)` | `Kitchen` (class) | the kitchen's | the order and the delivery | O(tickets), capped at one per room |
+| `Portioned.takeAway(taker)` (write) | `PortionedMixin` | the whole's | — | O(parts), one mint |
 | `Posed.setPosture` (changed: tells opted-in engagements) | `PosedMixin` | — | — | O(engagements ≤ 4) (**H4**) |
 
 `declaredTo(asker)` is the privacy-bearing read (item 8 of the brief; B6, B9, P33):
@@ -369,8 +372,6 @@ crafting's item gather as a countable source (D31) through the shipped `ItemCand
 | `exposures` (key widened), `aversions`, `childhood`, `favorites` | `PalateMixin` | `childhood`: **H2**; `favorites`: all but authored NPC rows |
 | `declines` | `DietaryMixin` (persons) | whoever has declared nothing: a real answer (*hasn't said*) |
 | `foodways: [{ food, expresses }]` | `culture` document | Terminus states a broad list; future cultures as built |
-| `kitchen?: path` | `Location` row data read by `Menu`'s resolver — ⚠ P37: this is *what a premises cites*, so it is an **amenity on the parcel claim** (`amenities: { kitchen: … }`, `ParcelApi.amenityOf`), not a `Location` field | every claim but the lounge's |
-| `serves`, `dish`, `setsOn`, `bakeAt` | `Kitchen` row | — |
 | `restQuality`, `shedsSoil` on the lounge's floor row | the lounge's own floor row (class per W0 probe 8) | — |
 | `salt` reserve seed | hominid species kind | **H5** |
 
@@ -383,7 +384,8 @@ crafting's item gather as a countable source (D31) through the shipped `ItemCand
 | `cook <dish> [with <ingredient>, …]` | `C/trade-cooking/content/trade/cooking/cmd/…/cook.yaml`: `with` becomes `type: objects`, scope `~reachable` | cooking's `CookController` passes `chosen: Stuff[]` in `CraftRequest` | `brand` stays for `order … with` |
 | `cut <food> [with <tool>]` | `P/cmd/crafting/cut.yaml` unchanged (target `requires: any`, tools optional) | `CutController`: one new begin/done/refusal arm for `kind: 'portions'` | the wheel leaves `split.yaml`'s help text |
 | `offer <food> to <someone>` | `P/cmd/inventory/offer.yaml`: recipient `requires: [BondedMixin, EatingMixin]` any-of → probe 10 for any-of syntax; else `requires: OrganismMixin` with the model refusing | `OfferController`: asks the recipient; an animal's arm is byte-identical | |
-| `order pizza` | unchanged | unchanged | G2 / D40 |
+| `get slice from pizza` | the shipped `get` view (probe 16) | the shipped controller, new words | D69 |
+| `order tasting flight` | unchanged | unchanged | a recipe row and a menu line (D70) |
 | `season <food> with <seasoning>` | **new** `P/cmd/crafting/season.yaml` | **new** `S/platform/idea/cmd/crafting/SeasonController.ts` | `with` optional so the model can say *Season it with what?* (antipattern: a required arg with no default fails silent) |
 | `arrange <table> [for <n>] [as <setting>]` | **new** `P/cmd/inventory/arrange.yaml` | **new** `S/platform/idea/cmd/inventory/ArrangeController.ts` | `for` integer, `as` string resolved by the catalogue |
 | `diet` · `diet <person>` · `diet add <food>` · `diet remove <food>` | **new** `P/cmd/social/diet.yaml`, subcommands `add`, `remove`; bare form takes an optional `person` object arg, scope `~peers` | **new** `S/platform/idea/cmd/social/Diet{,Add,Remove}Controller.ts` (a verb folder: three controllers) | `add`/`remove` are subcommand words (`lint:subcommand-words`); a person named `add` is the known cost |
@@ -396,8 +398,7 @@ controllers return `void` and call `this.refuse(context, answer)`. Crafting's de
 
 `season` (verb) vs. `lib/material/Seasoning.ts` (timber): the material field is `pinch`, the mixin predicate
 `isSeasoning` keeps its timber meaning, and nothing new is called *Seasoning*. `arrange`, `diet`: no view, alias or
-subcommand uses them (grep over `C`, `defaultAliases`). `Kitchen`: a row `trade-cooking/…/place/kitchen.yaml` exists
-as a `PersistentRoom` bundle — a row, not a class; `S/platform/place/Kitchen.ts` is free. `caters`: no brain of that
+subcommand uses them (grep over `C`, `defaultAliases`). `caters`: no brain of that
 name. `PortionedFood`, `Portioned`: free; `Portion` is used loosely in prose only. `sensation`: no kind, no class.
 `place-setting` avoids `setting` (the settings keyspace). `palates`: no collection. Beat words `share-meal`,
 `finish-plate`, `leave-place`: free in `DETECTED_BEATS`. `cook` (the seat) collides with nothing in the lounge's
@@ -493,11 +494,10 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
 - **C3 — generic names.** None of `Record`, `State`, `Manager`, `Data`. `PalateRecord` names a persisted document in
   the family's own style (`BeliefDocument`); `MealEngagement`, `PlaceSetting`, `Sensation` each name one thing.
 - **C4 — look-alikes after this build.** `OfferEngagement` (an animal decides) and the person offer (a prompt): two
-  shapes, intended — an animal cannot be asked. `Kitchen` tickets and the attendant queue: one is held by presence,
-  the other by a room; intended. `exposures` (per note) and `childhood` (per note): two maps with one reader;
-  intended (one fades toward the other). `Menu` in a room and `Menu` in a kitchen: one class.
+  shapes, intended — an animal cannot be asked. `exposures` (per note) and `childhood` (per note): two maps with one reader;
+  intended (one fades toward the other).
 - **C5 — deliberate divergence.** Portions are counted in place, not minted as objects (the inspection card *shows
-  its slices*; four people eat from one pie; G6 records the cost). A meal holds `hands`, not `attention` or `voice`,
+  its slices*; four people eat from one pie) until somebody takes one away (D69). A meal holds `hands`, not `attention` or `voice`,
   so you talk and look freely. NPC palates do not ride the spine: making `Cast` persistable would capture a body's
   whole runtime state and replace the cast's re-mint, a different build.
 - **C6 — fault lines for the Api pass** (api-normalization-slate Part 8, to be added at `/finalize`): tastes as rows;
@@ -661,6 +661,22 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
   `ItemCandidate` with `quantity = portionsLeft` and a unit mass of one portion; `consumeItemInputs` calls
   `takePortion()` per unit. `toasted-cheese` and `salt-wheel` keep their slots.
 
+- **D69 — A portion as a thing.** `Portioned.takeAway(taker)` takes one portion off the whole and mints a one-portion `PortionedFood`
+  (noun *slice*, *wedge*…) carrying the whole's record entire: makeup with extents, dose, water, freshness, pathogens,
+  aromatics, maker, grade and craft time (D6). It goes through `ContainmentApi.move` to the hands. An uncut whole turns *ragged*
+  first. Asked by the shipped `get … from …` path: a `from` source that `isPortioned` answers when the asked word is its
+  `portionNoun` (probe 16: where `get`'s binder resolves `from`; the model answers, the controller only words it). This replaces
+  the wheel's loose wedge, so nothing a player can do today is lost.
+
+### The tasting flight (W12)
+
+- **D70 — One line, four small pours.** A menu line that crafts several recipes at a stated measure and hands them over on one
+  board. Recipe `tasting-flight` (hospitality): `pours: [{ recipe, measureL: 0.03 }]` × 4 (dark ale, dry red wine, daiquiri, gin and
+  tonic), each minted by the ordinary craft path into a small taster glass on a board (`Fitting` with a placing surface), so each
+  keeps its own record and maker. Price 3. `pours` joins the closed key list (D20). If the craft path cannot mint four outputs
+  without a second mint tail, `orderPlanFor` runs the four crafts itself and places them: still no second tail. Taster
+  glasses and the board join restaurant supply and the bar's par (W18, with the other front-page rows).
+
 ### Seasoning (W8)
 
 - **D32 — A seasoning is a material that states its `pinch`** (`{ word: pinch | spoonful | splash, grams }`). `season`
@@ -711,47 +727,40 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
   The gate carries its own faucet-field list (copied from `check-reachability.ts`'s `FAUCETS` minus the shelf
   fields) and reads rows through `effectiveRows`.
 
-### The lounge's kitchen and the order (W18)
+### The lounge's kitchen and Stew's pies (W18)
 
-- **D40 — `order` in a room resolves the menu the premises cites.** The lounge's parcel claim gains
-  `amenities: { kitchen: /world/lounge/place/kitchen }` (sanitation's shipped `amenities:` on the claim, read by
-  `ParcelApi.amenityOf`; P37). `order.yaml` and `menu.yaml`'s `menu` default gains a second source after the
-  reachable one: the menu kept by the kitchen the place's claim cites. The binder does the lookup (a new MQL seed
-  or the shipped named-relation form — probe 2); `OrderController` is unchanged.
-- **D41 — `Kitchen` holds tickets.** `Kitchen extends PersistentHall`-or-`Hall` per the bar's own class after
-  front-page (probe 1): fields `dish` (recipe path), `serves` (a warren path, or a list of places), `setsOn`
-  (a keyword of the surface in the served room, `table`), `staleAfterS`. Runtime `tickets: Map<roomStuffId, Ticket>`
-  — at most one per room, never persisted. `Menu.orderPlanFor` asks `menu.getKitchen()`: when set, the plan files a
-  ticket (`kitchen.take({ room, by })`) instead of crafting, and answers with what the kitchen says:
-  `already-served` (a dish with portions left is on that room's surface), `coming` (a ticket stands), `short`
-  (`CraftingApi.canMake` refuses for want of an input; the detail names it), or `taken`.
-- **D42 — The cook's seat and `caters`.** `business.yaml` gains position `cook` (headcount 1, `fulfills: [cooking,
-  baking]`, `wageRate: 1`, `station: /world/lounge/place/kitchen`, duty `/lib/behavior/caters` with
-  `config: { kitchen }`), held by Stew beside `cleaner`. `caters` (kernel brain, `kind: 'work'`, claims
-  `hands · body`): each beat, in order — carry a finished dish to its ticket's room and set it on the surface
-  (the approved line), else bake for the oldest ticket (`CraftingApi.craft` at the kitchen: it is his station, so
-  the lone-hand rule makes him the maker), else walk the round. It moves by `ctx.goTo` (one visible step a beat).
-- **D43 — The round.** `serves` names the warren; `caters` asks it for its member rooms and visits those that are
-  occupied by a person and have no dish with portions left, filing a ticket for each as it sees them (he *looks*;
-  nothing scans rooms from afar — P36). It also clears a dish that is empty or older than `staleAfterS` into the
-  kitchen's bin. `Warren.getMembers()` is the shipped read (probe 1 confirms its name).
-- **D44 — Two seats, one body, and the restroom.** `Urgency` already ranks a body's lent duties. `caters` answers
-  `pressing` while a ticket made by `order` stands or a baked dish waits, `wanted` for a round's ticket, `idle`
-  otherwise. `tidies` answers `wanted` (shipped). So an ordered pizza goes ahead of a clean restroom and a round
-  waits for it (R12) with no new arbitration. `tidies`' round is unchanged; the kitchen is added to it
-  (`[north-kitchen …]` per the row's exits) so the kitchen's own floor is kept. The cleaner seat does not starve
-  because a round never out-ranks it and an order is one bake and one walk; soak S1 measures a month.
+- **D40 — *Withdrawn.*** Nobody orders pizza: no menu line, no claim amenity, no change to `order.yaml`, `menu.yaml` or `Menu`.
+- **D41 — The kitchen is an ordinary place row**, of the bar's own class after front-page (probe 1). There is no `Kitchen` class and
+  there are no tickets: with nobody ordering, the rooms themselves say what is owed.
+- **D42 — The cook's seat and `caters`.** `business.yaml` gains position `cook` (headcount 1, `fulfills: [cooking, baking]`,
+  `wageRate: 1`, `station: /world/lounge/place/kitchen`, duty `/lib/behavior/caters`), held by Stew beside `cleaner`. Seat config:
+  `kitchen`, `serves` (the warren), `setsOn: table`, `staleAfterS`, `dishes: [{ recipe, with? }]` = red, red with olives, white.
+  `caters` (kernel brain, `kind: 'work'`, claims `hands · body`) takes the first that applies each beat: holding a dish → walk to the
+  nearest room owed one and set it on the surface (the approved line), or back to the kitchen counter if none is owed; standing
+  beside an empty or stale dish → carry it to the bin; a room is owed one → bake at the kitchen (`CraftingApi.craft`; the
+  lone-hand rule makes him the maker). It moves by `ctx.goTo`, one visible step a beat. A craft refused for want of an input
+  is a quiet no-op until the shelf is restocked.
+- **D43 — What a room is owed.** A member room of the warren with a person in it and no dish with portions left on its surface.
+  `caters` reads the warren's own member list (`Warren.getMembers()`, probe 1), so the cost is the live rooms, a handful (P36), and
+  only on his deliberation beat.
+- **D43a — Which pie: one method, no meaning.** `nextDish(dishes, room)` in `caters` returns the next in turn, counted by dishes this
+  seat has set down (runtime; a restart begins again at red). It takes the room so the lounge's own build can answer by
+  room later (lounge-slate § *The room as an arrangement*). No palate, culture or person is read (R11, R17). White pizza is W13's
+  recipe; olives are already on Market Street.
+- **D44 — Two seats, one body.** `tidies` keeps its band. `caters` answers `wanted` too, but `idle` while the restroom's band is below
+  what the house keeps (one `Commons.past()` read), so a restroom that needs him comes first, then pizza (R12). A dish already in
+  his hands is delivered before anything else. Soak S1 measures a month of both.
 - **D45 — The oven and the supply.** `/world/lounge/thing/kitchen-oven`: class `Oven`, `burnTemperatureK: 700`,
   powered by the lounge's `mana-main` (the shipped `ManaPowered` consumer — it is arcana's pack mixin, so the row's
   class is arcana's powered oven if one exists, else a `Powered` implementer in the kernel; probe 4). Red pizza:
   `C/trade-baking/content/recipes/red-pizza.yaml` — dough, tomato sauce (a dish as an ingredient), cheese, olive oil,
-  basil; `upTo: 3` toppings; `requiresHeatK: 650`; `portions: 8`, *slice*. Bare, it is what Stew bakes: he chooses
-  nothing and tastes nothing (R11) — his `chosen` is always empty and `caters` never calls the palate. Par lines
+  basil; `upTo: 3` toppings; `requiresHeatK: 650`; `portions: 8`, *slice*. Stew bakes what his seat's `dishes` list says and
+  tastes nothing (R11). Par lines
   for flour, yeast, olive oil, cheese, tomatoes and basil join `business.yaml`; Market Street's grocer and
   greengrocer gain the six lines. **Prices** (the requirements leave them to the plan; from their making, against
   the shipped sugar 1 / syrup 3 / coffee 6): flour 2, yeast 1, olive oil 3, cheese 3, tomatoes 1, basil 1; the
-  waterskin 3 as the requirements state. The menu line `red-pizza` is **unpriced**, which is the shipped
-  free-of-charge path (`priceFor` → `null`); a price of 0 is not used.
+  waterskin 3 as the requirements state. Pizza is on no menu, so it has no price
+  to state.
 
 ### The meal (W16)
 
@@ -790,7 +799,7 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
 
   Peers see only the two approved lines (sitting down to it; finishing or leaving); never a bite.
 - **D50 — A restart loses (P32):** the meal in progress (the food stays as eaten so far wherever its place keeps
-  it; the eater is sitting, not eating), a kitchen's tickets (the round finds the rooms again), a pending person
+  it; the eater is sitting, not eating), whose turn it is among Stew's pies, a pending person
   offer's prompt, the scheduled bite timers, an NPC's seat on a stool mid-drink. **Kept:** portions left, bite marks,
   makeup and extents, dose, pickle age, seasoning, palates (D56), diets, pieces on a table in a kept place, a sore
   tongue (a shipped affliction on the body's record).
@@ -811,6 +820,8 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
   by one **at most once per key per game hour** (so a ten-bite meal is one exposure) and is read as
   `n × 0.5^((now − at) / exposure.halfLifeS)` (28 game days): tastes fade. The familiarity bonus is
   `min(0.3, 0.03 × decayed n)` as shipped. The cap of 64 keys evicts the stalest, as shipped.
+- **D71 — Fond memories.** When a meal finishes and `share-meal` is raised (D64), the dish's familiarity gains `n += 2` instead of 1, so
+  food eaten in company grows on you faster and fades by the same half-life. No new field and no line.
 - **D54 — Palling.** `run` counts consecutive servings of one `dish:` key within `palling.windowS` (one game day);
   liking for that dish loses `0.15 × max(0, run − 2)`, floored at −0.45, and `run` resets once the window passes
   with the dish uneaten. Five in a row is plainly worse; the next game day it is good again (drive 22).
@@ -921,12 +932,9 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
 | `exposures` (widened), `childhood`, `favorites`, `expectedLiking`, `hydrationSource` | `PalateMixin` on `Creature` | animals keep learning as shipped; `childhood` **H2** |
 | `posture-changed` call | `PosedMixin` (**H4**) | every posture change of every body |
 | `salt` reserve | species rows; routed in `MetabolicMixin` | **H5**; a host lacking the reserve is a no-op, the shipped rule for every slow stock |
-| tickets, `dish`, `serves` | class `Kitchen` | only a kitchen that sends food out is a `Kitchen`; the cookhouse and the Hinkley kitchen stay ordinary rooms |
-| `getKitchen()` | `CommerceMenu` reading its row's `kitchen:` | every menu; a field an author writes, empty on all but the lounge's (authored data, not a capability) |
 | the cook seat, par lines | the lounge's `business.yaml` | — |
 | `chooseFare` | `lib/npc/NPC.ts` | every NPC with a purse; replaces a member that was already there |
 | `setting` norm | a provision of the holder's `law` document | P37: not a field on `Location` or the table |
-| kitchen citation | the parcel claim's `amenities` | P37: not a field on `Location` |
 | doze/wake words | the lounge place row | every other place states none and says nothing, as today |
 
 **P21 check.** `EatingMixin` goes from 3 members to about 14 with one persisted field. It is one concern (the act of
@@ -957,10 +965,9 @@ is about ten. `Eating.acceptOffer` asks `MixinApi.isDietary(self)` for what an N
   (`expectedLiking` → 0, `declaredTo` → `null`), or a throw (a recipe with an unknown key; an output row that is not
   `Portioned` for a recipe stating `portions`). `routeIntake` no longer defaults silently on missing amounts.
 - **P4** — no `?.()` on a name a pack defines; `caters` reaches the warren and the kitchen by kernel classes.
-- **P5** — the four new controllers read arguments and word outcomes; `OrderController` and `CutController` gain
+- **P5** — the four new controllers read arguments and word outcomes; `GetController` and `CutController` gain
   words only.
-- **P7** — nothing boots. Sensation and setting rows load by path or with their small catalogue on first use; the
-  kitchen is found by the claim's citation; `caters` reads its seat's config.
+- **P7** — nothing boots. Sensation and setting rows load by path or with their small catalogue on first use; `caters` reads its seat's config.
 - **P18 / P20** — no row line is deleted for equalling a default. **P22** — no shim: renamed `wedgesPerWheel`,
   widened `exposures` keys and the deleted `heritage()` are cleared by the content reset the deploy already takes
   and the nightly `holder_snapshots` wipe; the MR says so. **P23** — n/a (no protected subtree). **P25** — the diet
@@ -972,7 +979,7 @@ is about ten. `Eating.acceptOffer` asks `MixinApi.isDietary(self)` for what an N
   reaches an office, the crawl, law, standing or money (a recipe's free line is free only where a house lists it
   unpriced, which is the house's own pen). **P30** — the offer prompt goes to the recipient's connections, which is
   what a prompt is; `diet` answers go to the asker. **P31** — `maker` is attribution by identity path, read by the
-  harm ledger; nothing new stores a name. **P37** — D40, D62.
+  harm ledger; nothing new stores a name. **P37** — D62.
 - **Gates this build must pass, by name:** `lint:producers` (new), `lint:reachability`, `lint:content-refs`,
   `lint:bills`, `lint:menu-staff`, `lint:doneness`, `lint:perishable`, `lint:pathogens`, `lint:acidity`,
   `lint:aromas`, `lint:mass`, `lint:material-classes`, `lint:capabilities`, `lint:closed-vocabularies`,
@@ -1004,9 +1011,7 @@ waves run in sequence; *independent of* says which could be reordered or handed 
 
 **W0 — probes, baselines, no product code.** Merge master; run `./tools/wt-status`; record which siblings have
 landed. Probes (each answered in this plan, in place, before W1): (1) the bar's class, `Warren`'s member read and
-the lounge host's free neighbour cell for the kitchen; (2) whether a view arg `default:` can follow a named relation
-from the place (the `~here:~buildings` form) to reach a cited kitchen's menu, and what the binder needs if not;
-(3) whether one catalogue Idea can be `catalogued.by` for two kinds; (4) the class a mana-powered oven row names
+the lounge host's free neighbour cell for the kitchen; (2) *withdrawn with ordering*; (3) whether one catalogue Idea can be `catalogued.by` for two kinds; (4) the class a mana-powered oven row names
 (`C/arcana/src` for a powered firebox; the lounge's `mana-main` row); (5) where `RUINED_BAND` is applied on the
 plated routes; (6) what `eat` tells Stew today, in a world; (7) `CraftingApi.craft`'s gate; (8) the floor kind's
 class and whether a floor can shed soil by a row value; (9) whether `lint:view-keys` pins option names; (10) how a
@@ -1014,7 +1019,7 @@ view states *requires either mixin*; (11) whether `replaceableBy` admits a wildc
 is completed (`SchedulerApi`'s *end on its own terms* static); (12) R14 — try the by-hand loaf in a world (knead
 dough, proof, bake without `cook`) and record where it stops; (13) the testbed's dirty reach and a waterskin filled
 from it; (14) `BulkableLogic.transfer`'s maker rule at a top-up; (15) `look`'s listing of a table with six things on
-it. Baselines: every ratchet this build can move, read with `--list`-style output and written here;
+it; (16) where `get`'s binder resolves `from`, and how a `Portioned` source can answer for its portion noun (D69). Baselines: every ratchet this build can move, read with `--list`-style output and written here;
 `scripts/flavor-census.ts` (D9) written and run → `docs/plans/food-and-drink/flavor-census-before.md`.
 *Acceptance:* every probe has an answer or a re-planned wave; the *before* census is committed.
 *Commit:* `plan(food): W0 — probes answered, baselines, the flavor census before`.
@@ -1072,7 +1077,7 @@ many), `cooking-manual.test` (toppings by hand match; two stages by hand match),
 back. *Depends on:* W2, W4 (stages). *Commit:* `feat(crafting): choices, counts, stages, a dish as an ingredient,
 cookware by what it does`.
 
-**W7 — dividing.** D28–D31. *Files:* `S/lib/craft/{Portioned,Cuttable}.ts`, `S/platform/thing/PortionedFood.ts`,
+**W7 — dividing.** D28–D31. *Also D69* (`get` a portion). *Files:* `S/lib/craft/{Portioned,Cuttable}.ts`, `S/platform/thing/PortionedFood.ts`,
 `S/lib/mixin.ts` (`Mixins.Portioned`), `CutController`, `SplitController`, `P/cmd/ground/split.yaml` (help),
 `C/trade-dairying/src/thing/Wheel.ts` + `wheel.yaml`, `C/trade-baking/src/thing/Loaf.ts` + loaf rows,
 `CraftingLogic.collectCandidate`/`consumeItemInputs`, `Eating.ts` (the portion read, D8). *Tests:* `Portioned.test`,
@@ -1111,7 +1116,7 @@ material; no verb). *Files:* `C/trade-ranching`, `-fishing`, `-farming`, `-cooki
 module), test-fixtures. *Depends on:* W1, W4. *Independent of:* W10, W12. *Commit:* `content(food): pigs, crab,
 blood for the pudding; coffee, tea, hops, agave, gentian`.
 
-**W12 — the bar's missing makers.** One infusion shape (a maturation profile: spirit + plant + time) for bitters,
+**W12 — the bar's missing makers, and the tasting flight (D70).** One infusion shape (a maturation profile: spirit + plant + time) for bitters,
 orange liqueur, bitter liqueur and aperitivo; one carbonation recipe (water + the gas off a brewer's vat, in a
 pressure bottle) for soda water, tonic, cola and ginger beer; vodka as cut and filtered neutral spirit; tequila from
 agave; coffee and tea brewed hot from the made thing rather than a sack of liquid. *Files:* `C/trade-distilling`,
@@ -1156,13 +1161,12 @@ controller and row, `S/lib/metabolism/Dietary.ts` (+ `Mixins.Dietary`, `Characte
 frame search of B9; nothing told to anyone), `PlaceSetting.test`, `ArrangeController.test` (every line of the
 table). *Depends on:* W16 (the Empty Chair). *Independent of:* W14, W15. *Commit:* `feat(food): diet and arrange`.
 
-**W18 — the lounge.** D40–D45, D65–D67, G1–G3 and G13 as ruled. *Files:* `S/platform/place/Kitchen.ts`,
-`S/lib/behavior/caters.ts`, `S/lib/commerce/Menu.ts`, `order.yaml`/`menu.yaml` (the default), `OrderController`
-(words for the four kitchen answers, as reason rows), `S/lib/character/Character.ts` (D66),
+**W18 — the lounge.** D41–D45, D65–D67, G1 and G13 as ruled. *Files:*
+`S/lib/behavior/caters.ts`, `S/lib/character/Character.ts` (D66),
 the session sites (D67), `C/panterasbox-lounge/content/world/lounge/{place/lounge.yaml,place/kitchen.yaml,place/bar.yaml,idea/business.yaml,thing/*}`,
-`pack.yaml` (the claim's amenity), `C/trade-baking/content/recipes/red-pizza.yaml`, `C/eternal-city` grocer and
-greengrocer lines, settings rows. *Tests:* `Kitchen.test`, `caters.test` (order out-ranks a round; a round waits for
-`tidies`; out of flour), `lint:roster-stations`, `lint:menu-staff`, `lint:restrooms`, `lint:shopfronts`,
+the flight's glasses and par, `C/trade-baking/content/recipes/red-pizza.yaml`, `C/eternal-city` grocer and
+greengrocer lines, settings rows. *Tests:* `caters.test` (an occupied room without a pie; never an empty one; three
+in turn; the restroom first; out of flour), `lint:roster-stations`, `lint:menu-staff`, `lint:restrooms`, `lint:shopfronts`,
 `lint:counters`, `lint:authored-prose`. *Depends on:* W6, W7, W13, W16; front-page merged; sweep-2 for D67.
 *Commit:* `feat(lounge): the kitchen, Stew's second seat, free pizza; the cushioned floor and the brass table`.
 
@@ -1184,8 +1188,9 @@ code-complete`.
 | arranging | `arrange` | `Character.commandContributions.self` (every person, anywhere; it is not an act of eating) | `place-setting` rows; a `norm: { setting }` clause | the catalogue on first use | `table`: object, scope `~here`/`~peers`, `requires: any` — the model refuses a non-surface with the approved *You can't lay places on a lantern.*, which a `requires: PlacingMixin` gate would swallow |
 | diet | `diet` | `DietaryMixin.commandContributions.self`: `diet.yaml` | `declines` | — | bare form's `person` optional, `~peers`, falls to a handle so *Iffy isn't here.* can be said |
 | offering to a person | `offer` | shipped (`inventory`) | — | — | recipient no longer `BondedMixin`-only (probe 10) |
-| ordering pizza | `order` | the kitchen's `Menu` reached through the claim (D40) | `kitchen` amenity on the lounge's claim; `red-pizza` in `offeredRecipes`, unpriced | the kitchen place loads when first cited (the claim names its path; `ParcelApi.amenityOf` → `StuffApi.singleton`) | `menu` default's second source |
-| Stew bakes | — (a duty) | seat `cook` → `duties: [caters]` lent by `reconcileSeats` | `config.kitchen`; the roster's `station` | the roster tick stands him at his station | — |
+| carrying a portion | `get` (shipped) | shipped | `portions:` on the whole | — | probe 16 |
+| the tasting flight | `order` (shipped) | the bar's `Menu` (shipped) | the recipe with `pours`; its menu line and price | `RecipeCatalogue` | — |
+| Stew bakes | — (a duty) | seat `cook` → `duties: [caters]` lent by `reconcileSeats` | the seat's config (D42); the roster's `station` | the roster tick stands him at his station | — |
 | a sensation | `taste` (shipped) | shipped | `sensations:` on the material → `sensation` rows | per path on first taste (`PerceptionApi` resolve + `settling()`, as aromas) | — |
 | raised taste | — (at `embody` and a Cast's mint) | — | `foodways:` on the culture row | the culture is ensured by `raiseIn` already; each food's material by `ensure` inside `seedChildhood` | — |
 | an NPC's kept tastes | — | — | a `palates` document | `hydrateFromSource` at mint | — |
@@ -1213,7 +1218,7 @@ whose `station` is not an operating location (`lint:roster-stations`); `season`'
 
 Drive steps to waves: 1 → W2 · 2, 3 → W1 · 4 → W2, W6 · 5 → W2 · 6, 7, 8 → W4 · 9 → W6 · 10 → W7 · 11 → W8 · 12, 13 →
 W6 · 14, 15, 16 → W9 · 17 → W5, W14 · 18 → W6 · 19–22 → W14 · 23 → W15 · 24–26 → W16 · 27 → W17 · 28, 29 → W16 · 30 →
-W17 · 31 → W16 · 32–35 → W18 · 36 → all. **Unmapped: none.** G12 leaves step 19's *flight* to the owner.
+W17 · 31 → W16 · 32–35 → W18 · 36 → all. 19's flight → W12. **Unmapped: none.**
 
 ## Test & gate strategy
 
@@ -1238,7 +1243,7 @@ W17 · 31 → W16 · 32–35 → W18 · 36 → all. **Unmapped: none.** G12 leav
   All 36 are the **blocking drive** (the exit criterion). **Soak drive:** S1–S5, named
   `food-and-drink.soak.wire.test.ts`, run by the soak lane after merge.
 - **The walk** (`e2e/tests/food-and-drink-walk.spec.ts`) runs once at code-complete: order at the bar and taste;
-  sit on the lounge floor, order pizza, watch Stew bring it, eat a slice as a meal with the stop control; `look` in
+  sit on the lounge floor, watch Stew bring a pizza, eat a slice as a meal with the stop control; `look` in
   the kitchen; sign out and in beside a second window.
 - **Gates:** the list under *Convention conformance*; ceilings this build is allowed to move — `lint:producers`
   (down to 0), `lint:lib-statics` (down), `lint:characterization`'s seat list (+1, with D64's audit; the owner
@@ -1259,7 +1264,7 @@ W17 · 31 → W16 · 32–35 → W18 · 36 → all. **Unmapped: none.** G12 leav
    across the shipped foods, the reference dish is the stew and outliers are row errors to fix, listed in the wave.
 5. **`lint:mixin-clusters` may split `EatingMixin`** — then cut `MealingMixin` onto `Character` (see *Host
    placement*); it moves members, not behavior.
-6. **Probe-dependent designs:** D40 (the view default), D45 (the oven's class), D47 (`replaceableBy`), D65 (a floor
+6. **Probe-dependent designs:** D69 (`get … from` a whole), D45 (the oven's class), D47 (`replaceableBy`), D65 (a floor
    that sheds soil), N2's catalogue. Each has a stated fallback; a probe that finds neither works stops W0 and
    re-plans the wave.
 7. **Stew and two seats.** `reconcileSeats` lends both duties; if the deliberation beat cannot rank two `work`
@@ -1272,7 +1277,7 @@ W17 · 31 → W16 · 32–35 → W18 · 36 → all. **Unmapped: none.** G12 leav
    a second kind; the arcana oven; the survey's shape table (a shallow fold — W1 re-derives through
    `effectiveRows`); whether `settleSale` accepts a zero charge (avoided by leaving pizza unpriced).
 10. **Stop and ask, do not guess:** any transcript line that cannot ship word for word; any ceiling that would rise
-    other than the two named; anything in G2–G16 or H2–H5 the owner has not ruled.
+    other than the two named.
 
 ## Deferred seams
 
@@ -1280,9 +1285,8 @@ W17 · 31 → W16 · 32–35 → W18 · 36 → all. **Unmapped: none.** G12 leav
 |---|---|---|
 | real parents' taste loci | `Organism.bodyHeritage()` (one seam after D52) | lineage-slate § *The demo* |
 | an allergy that harms; lactase, alcohol flush | `declines` (declared) and a locus on the palate's `Inheritance` | apiculture-slate § *The allergy seam* |
-| food remembered fondly in good company | `exposures[dish].liked` beside `run` | food-and-drink-slate Part 6, *Lived* 3 (stays in the slate) |
 | a cook reading a regular's plate | `finish-plate`'s params | the slate, Part 6 *NPCs* |
-| carrying a single portion (G6) | `Portioned.takePortion()` | the slate, Part 4 |
+| what a pie means, ordering one, rooms composed by pie, screen and game | `caters`' `nextDish(dishes, room)` | lounge-slate § *The room as an arrangement* |
 | tastes as rows; `SugarLoaf` on `PortionedMixin`; a cooking logic singleton | C6 | api-normalization-slate Part 8 |
 | the pie that shifts with the room; Stew's battery and wear; the TV; the first-waking line | — | lounge-slate; mind-slate § M6; screens-and-channels-slate |
 | foraging the wild rows | the biome rows W10 writes | hunting-slate |

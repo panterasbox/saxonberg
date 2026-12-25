@@ -479,6 +479,23 @@ brass table, the description, and the logout and login lines
 What it needs built: the cushioned floor as a middling rest surface, the low table, the logout and login lines; the first-waking line; the regulars' greeting moved
 to the first waking. Small — the launch-world or launch-walk build.
 
+## ⭐⭐ The room as an arrangement (2026-12-25) **[OPEN — the owner's direction, no mechanism yet]**
+
+The owner, while the food build was planned: *"I want the pizza to … act as a sort of weighting mechanism on how different rooms
+compose and what players go where when it gets crowded and we have to thin people out, or vice versa. like I want the lounge to
+be this orchestration of putting different players together in different settings and we can actually have quite a bit of variety
+between rooms. the pizza that's served in a room is one thing but also whats on the screen, or any other minigames we want to
+put in a given room."*
+
+- **What varies between rooms**: the pie on the table · what is on the screen · a small game some rooms get. The owner has an *"old
+  variant on Connect 4"* for that, playable in a card.
+- **What it is for**: deciding who sits with whom when a crowd is thinned or rooms merge.
+- **Not settled**: what a topping means and by what mechanism (*"culture maybe?"*), and whether and how anyone orders: *"I dont really
+  understand the decision matrix there."* ⚠ § *The toppings* below calls its answer resolved (2026-08-01); **this reopens it.**
+- **What may unlock it** (the owner): the food build's tastes. Once people have palates, *who likes what* is a pattern a room can use.
+  ⛔ It must not become a reading of anyone's culture (`lint:no-degree`) nor a list of a person's tastes shown to others.
+- **Where it plugs in**: the food build ships Stew bringing three pies in turn, chosen in one place that carries no meaning.
+
 ## The restroom (2026-12-12) **[DECIDED — the owner]**
 
 Every body produces waste before the alpha ([sanitation-and-pollution-slate](../trades/sanitation-and-pollution-slate.md)

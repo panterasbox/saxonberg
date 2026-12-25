@@ -1,7 +1,7 @@
 # Food and drink — requirements
 
-> **Draft for the owner's read**, 2026-12-25. Agreed in conversation: the command table, the sample lines, the five calls
-> (R1–R5), the venue table. Everything marked **⟡** was written after that and has not been read yet.
+> **Agreed** with the owner, 2026-12-25 (*"sure this is all fine"*), with one change: **nobody orders pizza**. Stew brings it. Lines
+> marked **⟡** were written after the first agreement; lines marked **◆** after the last, and are read at review.
 
 **Kind:** feature
 **Leads from:** kernel — first consumers: Dave's Bar's menu, the lounge's pizza, and the testbed's cookhouse, café and house
@@ -72,6 +72,7 @@ from upbringing, choices in a recipe, the larder, the kitchen, and the check tha
 | the pie that shifts with who is in the room | [lounge-slate](../slates/world/lounge-slate.md) |
 | Stew's battery, wear and spare parts | [mind-slate](../slates/engine/mind-slate.md) § M6 |
 | the first-ever waking's own line, and the regulars greeting only the newly woken | lounge-slate § *The alpha: you live here* items 2–3; the bartenders' lines wait for their full profiles |
+| ordering pizza from a room; toppings, screens or games that decide who sits where | lounge-slate § *The room as an arrangement* |
 | the wall TV and its remote | [screens-and-channels-slate](../slates/client/screens-and-channels-slate.md) § 7 |
 | food foraged in the wild as an activity | the slate, Part 5 (the wild plants' rows ship; nothing gathers them) |
 | other cultures' foods | [culture-slate](../slates/world/culture-slate.md), as each culture is built |
@@ -116,7 +117,8 @@ from upbringing, choices in a recipe, the larder, the kitchen, and the check tha
 | `cook <dish> [with <ingredient>, <ingredient>…]` | chooses the optional parts and toppings | changed |
 | `cut <food> [with <tool>]` | into portions: a pizza, loaf, pie, roast, cheese wheel | changed |
 | `offer <food> to <someone>` | a person may accept or refuse; animals as today | changed |
-| `order pizza` | from any lounge room; Stew brings it | as shipped, new line |
+| `get slice from pizza` | one portion as a thing you can carry; a wedge, a slice of bread or pie the same way | changed |
+| `order tasting flight` | four small pours, at the bar | as shipped, new menu line |
 | `season <food> with <seasoning>` | adds a pinch, a spoonful or a splash | **new** |
 | `arrange <table> [for <n>] [as <setting>]` | lays places from what is on hand | **new** ⟡ |
 | `diet` · `diet <person>` · `diet add <food>` · `diet remove <food>` | what you don't eat, or what someone here has said | **new** |
@@ -133,7 +135,7 @@ from upbringing, choices in a recipe, the larder, the kitchen, and the check tha
 | `eat`, `season`, `arrange`, `offer`, `diet` | every person has them, anywhere | animals, and Stew for `eat`: *You can't eat.* (shipped) |
 | `cook` | the hearth or stove, as today | as today |
 | `cut` | as today; food needs no tool | — |
-| `order pizza` | any lounge room | elsewhere: *There's nowhere to order from here.* (shipped) |
+| `order tasting flight` | the bar's menu | elsewhere: *There's nowhere to order from here.* (shipped) |
 
 ### The transcript
 
@@ -255,21 +257,32 @@ You eat meat again.
 
 You may name a kind (*meat, fish, milk, eggs, nuts, wheat, alcohol*) or any one ingredient. Eating it anyway says nothing.
 
-**Pizza**
+**Taking a portion** ◆
 ```
-> order pizza
-"One pizza," Stew says. "It will be a few minutes."
-  …
-Stew sets a red pizza down on the low brass table. "Mind. It is hot."
+> get slice from pizza
+You take a slice of red pizza.
 ```
 
 | when | line |
 |---|---|
-| a pie is here with slices left | *"There is pizza on the table," Stew says.* |
-| one is coming | *"It is in the oven," Stew says.* |
-| the kitchen is short | *"We are out of flour," Stew says. "It is on the list."* |
+| it hasn't been cut | *You pull off a ragged slice of red pizza.* |
+| none left | *There's no pizza left.* |
+| hands full | the shipped line |
 
-⚠ `order pizza` answers wherever Stew is, by the bar's shipped call rule.
+**The tasting flight** ◆ (3 zorkmids)
+```
+> order tasting flight
+  …the bar's shipped ordering lines…
+> look flight
+Four small glasses on a board: a dark ale, a dry red wine, a daiquiri and a gin and tonic.
+```
+
+**Pizza.** Nobody orders it (the owner: *"I'm not really sure how I want ordering to work from the lounge"*). Stew brings one to a room
+with people in it and no pie:
+```
+Stew sets a red pizza down on the low brass table. "Mind. It is hot."
+```
+If the kitchen runs short, no pie comes until the bar's next delivery, and nothing announces it.
 
 **The lounge** (owner: the floor is in) ⟡
 ```
@@ -301,6 +314,7 @@ A doorway north opens onto the warm light of Dave's Bar. Stairs lead down to the
 | leaving it | *Iffy leaves the rest.* |
 | a quick bite | the shipped line |
 | seasoning | *Iffy adds salt to the stew.* |
+| taking a portion | *Iffy takes a slice of red pizza.* ◆ |
 | cutting | *Iffy cuts the pizza into slices.* |
 | arranging | *Iffy lays the table.* |
 | offering · taking it · refusing | *Wren holds out the soup to Iffy.* · *Iffy takes a mouthful.* · *Iffy shakes their head.* |
@@ -313,7 +327,7 @@ A doorway north opens onto the warm light of Dave's Bar. Stairs lead down to the
 
 ### Names
 
-`season` · `arrange` · `diet` · `--quick` · **the settings** *plain · bar · shared · hold* · **the dish** *red pizza*, a *slice* ·
+`season` · `arrange` · `diet` · `--quick` · **the settings** *plain · bar · shared · hold* · **the dish** *red pizza*, *red pizza with olives*, *white pizza*, a *slice* · *tasting flight* ·
 **the place** *the kitchen* · **Stew's seat** *cook*. · **the lounge's** *cushions* and *low brass table*. ⚠ *Meal*, *palate* and *upbringing* are never printed. ⟡ *tea* above is an
 example an author adds; it ships in the testbed so `as` has something to choose.
 
@@ -349,10 +363,11 @@ example an author adds; it ships in the testbed so `as` has something to choose.
 | a meal ends | finished · full · `cancel` · you stand, walk, sleep or log out · you are attacked · the food is taken · a restart |
 | a dish cools, goes stale, spoils | continuously, as shipped, on a table as anywhere |
 | a taste is acquired, fades or palls | on eating; with time; when one dish is eaten over and over |
+| a dish is remembered fondly | when you finish it sitting with other people who ate; fades like any other taste |
 | you turn against a food | when it sickens you, as shipped |
 | tolerance to chili grows | on eating it |
 | an NPC eats or drinks | hungry or thirsty, or off shift with company: it picks what it expects to like among what it can afford |
-| Stew bakes and walks his rounds | when an occupied lounge room has no pie; on `order pizza` |
+| Stew bakes and walks his rounds | when a lounge room with people in it has no pie |
 | someone dozes off or wakes in the lounge | on signing out, and on signing in to a lounge room; a dropped connection says it only when its hold runs out |
 | Stew clears | an empty or stale pie, on his rounds |
 
@@ -460,11 +475,10 @@ and whether it is hot, in words.
   Dirty hands or a shared spoon can pass on illness. *(lens 1)*
 - **R9 · Upbringing is remembered as eating, not as a label.** A culture's foods become what you ate as a child, once. Nothing
   afterward reads the culture, anyone can grow into or out of it, and no line says what a food makes someone. *(lens 4)*
-- **R10 · What you like is found by eating it.** There is no list of your tastes anywhere. The bar's tasting flight is where a
+- **R10 · What you like is found by eating it.** There is no list of your tastes anywhere. The bar's tasting flight, four small pours for 3 zorkmids, is where a
   newcomer finds out. *(lens 3a)*
-- **R11 · Stew cannot taste.** He cooks by thermometer: his pizza never varies, and he cannot say if it is good. *(lens 3a)*
-- ⟡ **R12 · Stew holds a second seat, cook, beside cleaner.** An ordered pizza goes ahead of a clean restroom; a round without an
-  order waits for it. *(lens 6: two real jobs)* The seat is his alone: no seat at the bar has a player
+- **R11 · Stew cannot taste.** He cooks by thermometer: each of his pies is made the same way every time, and he cannot say if it is good. *(lens 3a)*
+- ⟡ **R12 · Stew holds a second seat, cook, beside cleaner.** A restroom that needs him comes first, then pizza. *(lens 6: two real jobs)* The seat is his alone: no seat at the bar has a player
   opening (the owner, front-page D82, 2026-12-25).
 - ⟡ **R13 · The kitchen's oven is hot enough for pizza** (about 700 K) and runs on the lounge's own mana. *(lens 1)*
 - ⟡ **R14 · Every dish has a first time.** Anything that can be cooked in one act can first be worked out by hand, bread included.
@@ -473,6 +487,17 @@ and whether it is hot, in words.
 - **R15 · The lounge's cushioned floor is in this build.** *(owner)* People eat the pizza on it. No beds, no armchairs.
 - ⟡ **R16 · A middling night has its own words**, *You slept all right.* Without them every morning in the lounge would say you slept
   badly, a nag already ruled out for that floor. *(lens 3a)*
+
+- **R17 · Pizza is not ordered, and what is on it means nothing yet.** *(owner: "I'm hoping we don't need any of that for this
+  build")* Stew takes three pies in turn: red, red with olives, white. Which pie goes to which room is decided in one place, so the
+  lounge's own build can give it meaning ([lounge-slate](../slates/world/lounge-slate.md) § *The room as an arrangement*).
+- **R18 · Food eaten in good company is remembered fondly.** *(owner)* It is how comfort food happens; nothing says so. *(lens 4)*
+- **R19 · One portion can be carried away.** *(owner)* A slice taken from a pie is the pie: same ingredients, same cook.
+- **R20 · The gaps the plan found**, all agreed: loaf 8 slices, flatbread 4 pieces, pie 6, cakes 8, roast 4, cookies 12; an uncut whole
+  still eats a portion at a time; other work with your hands ends a meal; an offer lapses after 30 seconds and an NPC answers at
+  once; a burnt tongue lasts about 7 real minutes; *You slept all right* covers bedrolls, straw and a tub; short of salt, water helps
+  less and nothing says so; lounge pizza does not survive a restart; no water in the lounge room itself; no milk or alcohol
+  intolerance; the kitchen's description is read at review.
 
 ## Lens pass
 
@@ -505,7 +530,7 @@ and whether it is hot, in words.
 | 7 | Burn a dish and plate it: `look` and `taste` both say so | instant | player |
 | 8 | Cook onions briefly, and for an hour: sharp, then sweet | short | player |
 | 9 | `cook pizza with olives, mushrooms`; bare; with a wrong thing, a missing thing and four toppings: each line | instant | player |
-| 10 | `cut` a pizza with a knife, a loaf without, a cheese wheel; cut again: *It's already in slices.* | instant | player |
+| 10 | `cut` a pizza with a knife, a loaf without, a cheese wheel; cut again: *It's already in slices.*; `get` a slice and a wedge, and a slice from an uncut pie; the slice tastes as the pie did | instant | player |
 | 11 | `season` a stew until it is too salty: `taste` at each step; every refusal line | instant | player |
 | 12 | Use tomato sauce made earlier in a new dish; the dish tastes of what was in the sauce | instant | player |
 | 13 | Deep-fry potatoes: the oil is still there afterward | instant | player |
@@ -514,9 +539,9 @@ and whether it is hot, in words.
 | 16 | Freeze cream in salted ice; with plain ice it will not set; left out, it melts | short | player |
 | 17 | Eat a chili dish: the heat word; stage a month of it: milder | instant | staged |
 | 18 | A new cook works out a first loaf by hand, then `cook`s it | short | player |
-| 19 | Two fresh players taste the same flight and like different things; no page lists it | instant | player |
+| 19 | Two fresh players each `order tasting flight` and taste all four: they like different things; no page lists it | instant | player |
 | 20 | Tolla likes hold cheese more than a Terminus-raised player; nothing shown to anyone says why | instant | staged |
-| 21 | Stage a month of hold food for the player: now they like it | instant | staged |
+| 21 | Stage a month of hold food for the player: now they like it. Finish a dish alone and with friends: only the second grows on you faster | instant | staged |
 | 22 | Eat one dish five times running: it palls; next game day it is good again | short | staged |
 | 23 | An off-shift NPC orders a drink from the menu that suits its taste and budget, and passes over a dearer one | short | staged |
 | 24 | Sit at the café and `eat` soup: 3–5 real minutes, talking throughout; the room sees two lines. Stand, `--quick`, `cancel`: each as written | short | player |
@@ -527,7 +552,7 @@ and whether it is hot, in words.
 | 29 | `offer soup` to a player (yes, no, silence), a full person, a sleeper, Stew and a cat: each line, the cat's unchanged | instant | player |
 | 30 | `diet add`, list, read another's, remove; read someone in another room: refused; eat it anyway: nothing is said | instant | player |
 | 31 | Buy the waterskin on Market Street, fill it from the testbed's dirty river, drink: ill later; boiled: not. Hard work in heat, then salted broth: recovers better than on water | short | staged |
-| 32 | The lounge: `order pizza` in a side room; Stew bakes it, walks it over and sets it down; four people eat from it; the restroom is still clean. Out of flour: his line | short | player |
+| 32 | Two lounge rooms with people and no pie, one empty room: Stew bakes, walks one to each occupied room and none to the empty one, and the pies differ; four people eat from one, and one takes a slice next door; the restroom is still clean. Out of flour: no pie comes; restocked: it does | short | staged |
 | 33 | `look` in the kitchen by its own light, day and night; the back door stays barred | instant | player |
 | 34 | The lounge, day and night, in the first room and one that opened later: `look`, `look cushions`, `look table`; sit on the floor and eat a slice as a meal | instant | player |
 | 35 | A second player watches you sign out and in again: dozing off, then waking. After a staged night away: *You slept all right.*; in a clean bed, *You slept well.* | short | staged |
@@ -566,4 +591,4 @@ staged pig's shoulder.
   [spoilage](../subsystems/spoilage.md) · [maturation](../subsystems/maturation.md) · [culture](../subsystems/culture.md) ·
   [sanitation](../subsystems/sanitation.md) · [cleanliness](../subsystems/cleanliness.md) · [narrative](../subsystems/narrative.md) ·
   [employment](../subsystems/employment.md) · [butchery](../subsystems/butchery.md) · [watershed](../subsystems/watershed.md)
-- In flight: wearables (implicit parents, house norms) · sweep-2 (kept NPC state) · front-page (the bar's stock, Market Street)
+- In flight: wearables (implicit parents, house norms) · sweep-2 (the sign-in and sign-out code) · front-page (the bar's stock, Market Street)
