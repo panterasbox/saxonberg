@@ -326,7 +326,7 @@ describe("who's who — the person tooltip (W11)", () => {
   it("a click opens their card: `score @<id>` for a player, `score #<id>` for a line's body", () => {
     expect(scoreCommandFor("/platform/agent/Avatar/p-remy")).toBe("score @p-remy");
     expect(scoreCommandFor("#s-remy")).toBe("score #s-remy");
-    expect(scoreCommandFor("/world/x/agent/gus")).toBeNull();
+    expect(scoreCommandFor("/test/agent/gus")).toBeNull();
   });
 });
 

@@ -153,7 +153,7 @@ describe('ProfileLogic.personTip', () => {
   it('anyone not a player gets nothing', () => {
     stub(undefined);
     expect(logicRaw().personTip(makeViewer(), '#s-gus')).toBeNull();
-    expect(logicRaw().personTip(makeViewer(), '/world/terminus/agent/gus')).toBeNull();
+    expect(logicRaw().personTip(makeViewer(), '/test/agent/gus')).toBeNull();
   });
 
   it('⭐ a body by its id answers only someone in your sight or on a channel you share (the /finalize audit)', () => {
