@@ -4,7 +4,7 @@
 
 > **Status: UNBUILT** — opened 2026-12-25 as the companion build to food & drink (which goes to build-2 after the
 > culture build merges).
-> **Left:** born size (derived or chosen) · how many sizes · the watch, the smartwatch, the phone's clock tools,
+> **Left:** equanimity on the watch · the watch, the smartwatch, the phone's clock tools,
 > the horology core (not yet discussed) · the lens pass · the reuse ledger
 > **Size:** a build
 
@@ -14,9 +14,9 @@
 2. **Wristwatch** — the first worn timepiece; reuses the clothing work (wear, fit, a wrist slot).
 3. **Smartwatch** — a worn tuner, the rung between the held phone and the implant
    ([aether-devices-slate](./aether-devices-slate.md)).
-4. **The phone's clock tools** — stopwatch, timer, alarm, and the calendar's reminders and snooze
+3. **The phone's clock tools** — stopwatch, timer, alarm, and the calendar's reminders and snooze
    ([personal-calendar-slate](./personal-calendar-slate.md)).
-5. **The horology core** — the watch re-derived as [horology-slate](./horology-slate.md) asks (drift from the
+4. **The horology core** — the watch re-derived as [horology-slate](./horology-slate.md) asks (drift from the
    mechanism; the clock/timer split). The rest of horology (the reference chain, longitude, sundials, the trade and
    its Discipline) stays on that slate.
 
@@ -90,12 +90,68 @@ Going barefoot is a trade, not a penalty. Footing (W2) reads the same grip and h
 - Cultural garments: rows citing the culture and the condition that explains them (the hold's wool and ochre), after
   the culture build merges.
 
+### W6 — Born size: derived by default, chosen at character creation, authored on a row (decided by the lenses, 2026-12-25)
+
+- **Every body has a stature and a foot length of its own**, derived from its identity off the species row's mean and
+  spread, stored nowhere (the palate's born-offset pattern). Foot length follows stature plus a small derived offset
+  of its own, so two people the same height can take different shoes.
+- **A player may move it within the species' range at character creation** (lens 2, expression: a tall halfling is a
+  character). The chosen value is the one fact stored.
+- ⭐ **An author states it on a row** — a Cast row may say its person's height and foot (*a row states only what is its
+  own*: these are per-individual fields); an Extra row leaves them, so each copy derives its own.
+- **Staged by a wizard tool** — set a body's measurements, read them back (`testharness`), so a drive can stand a
+  barefoot giant in a cobbler's shop without waiting on a seed to land there.
+- *Deciding limb:* lens 2 (expression and authorability) over the cheaper derived-only answer; lens 1 is indifferent.
+
+### W7 — Sizes are an authored size chart, not a kernel constant (decided by the lenses, 2026-12-25)
+
+- **A size chart is content**: a row per body plan (or per species where it differs) naming its bands and where each
+  sits on the fit. A garment's stock instance carries its band (*canvas shoes (M)*); a shop's stock lines name the
+  sizes it carries.
+- **The shipped default** is the grain, not the law: **S · M · L for garments** (cloth forgives — stretch, layers, a
+  belt — and fewer bands make the tailor's alteration worth paying for) and **five for shoes** (a foot does not
+  forgive, and blisters and the trip are the content). An author changes it with a row; a bespoke cobbler ignores it
+  and cuts to the foot.
+- **Staged** by the same tool: give a body a size, mint a garment in a band, read the fit.
+- *Deciding limb:* lens 2 — the number of sizes is a venue's and a culture's to choose, so it must be a row.
+
+### W8 — Authorable and stageable, every piece (owner, 2026-12-25)
+
+> *"we wanna make sure the stuff is authorable and stagable for content developers"*
+
+Every mechanic this build adds is reachable from a row and from a wizard tool, or it is not done:
+
+| mechanic | an author writes | a drive stages |
+|---|---|---|
+| body size | a Cast row's height and foot; a species row's mean and spread | set a body's measurements |
+| sizes | a size chart row; a stock line's band | mint a garment in a band |
+| footing hazards | a place's footing (a loose cobble, a root, a curb); a dropped thing that is a hazard | put a hazard at a spot; set the ground wet or frozen |
+| the ground on the foot | the floor's material (already authored) | as above |
+| calluses | — (earned) | set a body's calluses |
+| natural soles | a species row's sole | — |
+| shoes off, shoes required | a culture's practice row; a venue's house rule | — |
+| cultural garments | rows citing the culture | — |
+
+### W9 — The smartwatch is a mirror for the body (owner, 2026-12-25)
+
+> *"we could use them as a way to introspect on some of the vitals we don't normally show to the player"*
+
+The platform's commitment (measurement.md, Aletheia): **any measurement the platform makes of you is one you can
+read.** The body keeps numbers no player sees today; the smartwatch is the instrument that shows them, on the
+instrumentation ladder (*competence resolves DETAIL and never ACCESS*; the instrument has a ceiling):
+
+- **Readings** — pulse, body temperature, blood alcohol, sleep and sleep debt, distance walked and the day's
+  exertion, the exertion stocks (wind, lean), calluses — each a reading row any pack can add to.
+- ⭐ **Lens 5, continuity: the same command in every epoch.** Two fingers on the wrist read a pulse in a band, a
+  nurse's watch reads it closer, the smartwatch reads it exactly. One verb, each epoch's instrument answering it.
+- ⚠ **Not dispositions.** Measurement.md's third rule — *a declared standard is never a gauge* — keeps traits, virtue
+  and standing off it. Equanimity is open (below).
+
 ## Open, in order
 
-1. **Born size** — derived from identity (like the palate's born offsets), chosen at character creation, or chosen
-   within the species' range with a derived default. NPCs must vary too.
-2. **How many sizes** — four garment bands and five for shoes, or S/M/L throughout.
-3. **The watch and the wrist** — wrist slots (left and right), the wristwatch, the smartwatch's place on the device
+1. **Equanimity on the watch** — mind.md says *nothing shows a number*; Aletheia says a measurement of you is one
+   you can read. A real smartwatch shows a stress score. Word only, or a number on the watch?
+2. **The watch and the wrist** — wrist slots (left and right), the wristwatch, the smartwatch's place on the device
    ladder.
-4. **The phone's clock tools** — what a stopwatch, timer and alarm do, and who is told when they go off.
-5. **The horology core** — how much of the slate's re-derivation lands here.
+3. **The phone's clock tools** — what a stopwatch, timer and alarm do, and who is told when they go off.
+4. **The horology core** — how much of the slate's re-derivation lands here.
