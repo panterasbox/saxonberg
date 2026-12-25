@@ -4,8 +4,7 @@
 
 > **Status: UNBUILT** — opened 2026-12-25 as the companion build to food & drink (which goes to build-2 after the
 > culture build merges).
-> **Left:** the watch, the smartwatch, the phone's clock tools,
-> the horology core (not yet discussed) · the lens pass · the reuse ledger
+> **Left:** the lens pass · the reuse ledger
 > **Size:** a build
 
 ## The package (owner, 2026-12-25: *"all five"*)
@@ -151,9 +150,61 @@ instrumentation ladder (*competence resolves DETAIL and never ACCESS*; the instr
   *nothing shows a number*: the felt word stays everywhere else, and the number is the watch's reading, read by its
   wearer only.
 
+### W10 — The wrist, and the two watches (decided by the lenses and the device doctrine, 2026-12-25)
+
+- **Wrist slots** — `wrist:left` and `wrist:right` on the biped plan: carry slots, not coverings, each holding a watch
+  and a bracelet or two. A long sleeve hides what is on the wrist; it does not stop it being worn.
+- **The wristwatch is a mechanical timepiece you wear** — the pocket watch's read seam, on the wrist. You read it with
+  a glance (no hand), wind it, set it; it drifts as its mechanism decides (W12). Epoch: the Engine rung onward; the
+  pocket watch stays the earlier rung.
+- **The smartwatch is a device kind on the aether-devices table** (*the mold decides how a message manifests; the
+  aether never cares what device you use*):
+
+  | device | shows | takes in |
+  |---|---|---|
+  | smartwatch | a small screen read at a glance; a tap on the wrist (felt, not heard); a chime | touch, voice |
+
+  - **Same commands as a phone** — no verb takes a device option. What differs is manifestation: a glance needs no
+    hand; a tap on the wrist is private and wakes only its wearer; the small screen **degrades honestly** (a picture
+    or a wide card says it cannot show it, never disappears).
+  - **Writing:** touch with the other hand, or voice — dictation the room hears, as with a phone.
+  - **Power:** a battery and the shipped charger; a dead watch is a bare wrist.
+  - **The body's mirror** (W9) is its own: the smartwatch is the instrument that reads the wearer's body.
+  - *Deciding limb:* the device doctrine already decided it (aether-devices-slate § *A phone does everything*); lens 3a
+    for the glance and the tap.
+
+### W11 — The clock tools: stopwatch, timer, alarm, reminders (decided by the lenses, 2026-12-25)
+
+- **Every timepiece answers the same commands at its own ceiling** (lens 5; horology-slate § 2, *elapsed time is a
+  reading*): counting in your head is a bracketed estimate that narrows with competence; an hourglass is exact for its
+  one interval; a watch is as good as its drift; a phone or smartwatch is exact.
+- **Stopwatch and timer** — the phone's and the smartwatch's tools, and a mechanical stopwatch as a thing. The cook's
+  hold, the forge's heat, the steep, a race.
+- **Alarm** — what wakes a sleeper is already the body's decision (sleep.md): **an alarm is a stimulus, and how it
+  manifests decides who wakes.** A bell alarm clock is a sound at a shout's level and wakes the room; a phone on speaker
+  likewise; a smartwatch's tap is felt and wakes only its wearer; the implant's is known. New: a *felt* stimulus row on
+  the sleeper's table.
+- **Reminders and snooze** — the personal calendar's open work: an entry can remind you before it, and a reminder can
+  be snoozed. Delivered by the attention rules like any notice.
+- All of it authorable (an hourglass's interval, an alarm clock's loudness are rows) and stageable (set a timer to
+  run out now; stand a sleeper beside a ringing clock).
+
+### W12 — The horology core, in this build (decided by the lenses, 2026-12-25)
+
+From [horology-slate](./horology-slate.md), what the watches need:
+
+- **The clock/timer split and elapsed time as a reading** (its § 2) — W11.
+- **Drift derived from the mechanism** (its § 3): the escapement's epoch rung, the maker's grade, temperature, wear and
+  oil, motion — each a term on the timepiece's row or state, re-derived at 4.25×. The shipped constant `rate` goes.
+- **`wind` and `adjust` become the platform's** — today they are University Avenue's locality verbs on one watch; every
+  mechanical timepiece answers them.
+- **Stays on the horology slate:** the reference chain (observatory, regulator, time ball, noon gun, bells), longitude
+  by chronometer, ship's time, the sundial and the equation of time, local and standard time, the clockmaker's trade
+  and its Discipline.
+- *Deciding limb:* lens 5 — a wristwatch built on the prototype the owner told us not to trust would be rebuilt the
+  moment the trade lands; the mechanism is the part the watches need, the chain is the trade's.
+
 ## Open, in order
 
-1. **The watch and the wrist** — wrist slots (left and right), the wristwatch, the smartwatch's place on the device
-   ladder.
-2. **The phone's clock tools** — what a stopwatch, timer and alarm do, and who is told when they go off.
-3. **The horology core** — how much of the slate's re-derivation lands here.
+1. **The lens pass** over the whole package (the lens-pass skill), then the reuse ledger for the plan.
+2. Anything the owner changes in W6–W12.
