@@ -1,0 +1,36 @@
+# lint:kernel-content (G5, sweep-2 W4) — content named in the kernel's lib/ (a material tag in a tag read, a trade pack, a /trade/ /world/ /stuff/ path), per file: `file count`.
+# Measured when the gate landed (2026-12-24). A line may fall (lower it with the file), never rise:
+# a rise is its own commit quoting the owner (G10). A file not listed holds none.
+packages/server/src/mud/lib/banking/Currency.ts 1
+packages/server/src/mud/lib/behavior/restocks.ts 2
+packages/server/src/mud/lib/behavior/stokes.ts 1
+packages/server/src/mud/lib/bulk/Bulkable.ts 3
+packages/server/src/mud/lib/cleanliness/LyeStrength.ts 1
+packages/server/src/mud/lib/combat/Combatant.ts 1
+packages/server/src/mud/lib/craft/Butcherable.ts 2
+packages/server/src/mud/lib/craft/Comminuting.ts 1
+packages/server/src/mud/lib/description/Marked.ts 1
+packages/server/src/mud/lib/fire/Burner.ts 3
+packages/server/src/mud/lib/fire/Flued.ts 1
+packages/server/src/mud/lib/ground/Floor.ts 5
+packages/server/src/mud/lib/material/Compounding.ts 4
+packages/server/src/mud/lib/material/Faced.ts 7
+packages/server/src/mud/lib/material/Freshness.ts 1
+packages/server/src/mud/lib/material/Fusion.ts 3
+packages/server/src/mud/lib/material/Greenware.ts 2
+packages/server/src/mud/lib/material/Integrity.ts 8
+packages/server/src/mud/lib/material/Mixture.ts 2
+packages/server/src/mud/lib/material/Percolating.ts 1
+packages/server/src/mud/lib/material/Solution.ts 1
+packages/server/src/mud/lib/maturation/MaturationProfile.ts 1
+packages/server/src/mud/lib/metabolism/Elimination.ts 3
+packages/server/src/mud/lib/mould/Mould.ts 3
+packages/server/src/mud/lib/npc/NPC.ts 2
+packages/server/src/mud/lib/paths.ts 12
+packages/server/src/mud/lib/slot/Carrying.ts 1
+packages/server/src/mud/lib/slot/Haulable.ts 1
+packages/server/src/mud/lib/spatial/Sealable.ts 1
+packages/server/src/mud/lib/stuff/Place.ts 2
+packages/server/src/mud/lib/stuff/Staged.ts 1
+packages/server/src/mud/lib/supply/Plumbed.ts 1
+packages/server/src/mud/lib/thermal/Thermal.ts 1

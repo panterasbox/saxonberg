@@ -1,0 +1,181 @@
+/**
+ * ⭐ `lint:kernel-content` (G5, sweep-2 W4) — **the kernel's substrate does
+ * not name content.**
+ *
+ * ## The defect
+ *
+ * `lib/` is substrate: it holds what every pack composes on, and a pack
+ * adds a trade, a material or a place with rows and no kernel file
+ * changed. A string literal in `lib/` that IS a piece of content — a
+ * material tag some row states (`'wax'`, `'light-sensitive'`), a trade
+ * pack's name, a path under `/trade/`, `/world/` or `/stuff/` — is the
+ * kernel knowing one pack's content by name, so a second pack that wants
+ * the same behavior needs a kernel edit. The capability belongs on the
+ * material (a mixin named for the physics), the row, or a protocol the
+ * pack answers.
+ *
+ * ## What it counts (the TypeScript AST)
+ *
+ * Every string literal (and the head of a template literal) in the
+ * kernel's `src/mud/lib/**`, tests excluded, whose text is:
+ *
+ *   - a tag some shipped material row states (`data.tags` of any row whose
+ *     path has `/idea/material/`), in a TAG READ (`hasTag('wax')`,
+ *     `findByTag(…)`, `tags.includes(…)`) — the vocabulary is READ from the
+ *     rows at lint time, so a tag a pack adds tomorrow is counted the day it
+ *     lands; the same word in any other position (`'water'` the channel) is
+ *     not the material's tag;
+ *   - a `trade-*` pack's name (a directory under `packages/content/`);
+ *   - a path under `/trade/`, `/world/` or `/stuff/` (a literal starting so).
+ *
+ * Import specifiers are module paths, not content, and are skipped.
+ *
+ * ⭐ Census, then ratchet (docs/lint-family.md): per FILE, in
+ * `kernel-content-baseline.txt`. A line may fall, never rise; a rise is its
+ * own commit quoting the owner (G10).
+ *
+ * Usage:
+ *   tsx scripts/check-kernel-content.ts            # the gate
+ *   tsx scripts/check-kernel-content.ts --report   # every site
+ *   tsx scripts/check-kernel-content.ts --census   # `file count` lines
+ */
+
+import { existsSync, readdirSync, readFileSync } from "fs";
+import { dirname, join, relative } from "path";
+import { fileURLToPath } from "url";
+import ts from "typescript";
+import { CONTENT, MUD, packSrcFiles, templateRows } from "./pack-roots";
+import { judge, parseBaseline } from "./check-logic-state";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const REPO = join(HERE, "..", "..", "..");
+export const BASELINE_FILE = join(HERE, "kernel-content-baseline.txt");
+
+/** One literal the gate found. */
+export interface ContentSite {
+  file: string;
+  line: number;
+  what: string;
+}
+
+/** What the content names: material tags and trade pack names. */
+export interface ContentVocabulary {
+  tags: ReadonlySet<string>;
+  trades: ReadonlySet<string>;
+}
+
+const CONTENT_PATH = /^\/(trade|world|stuff)\//;
+
+/** The vocabulary, read from the shipped rows and pack directories. */
+export function readVocabulary(contentDir: string = CONTENT): ContentVocabulary {
+  const tags = new Set<string>();
+  for (const row of templateRows(undefined, contentDir).values()) {
+    if (!row.path.includes("/idea/material/")) continue;
+    const data = row.raw["data"];
+    const rowTags = data && typeof data === "object" ? (data as Record<string, unknown>)["tags"] : undefined;
+    if (Array.isArray(rowTags)) for (const t of rowTags) if (typeof t === "string" && t) tags.add(t);
+  }
+  const trades = new Set<string>();
+  if (existsSync(contentDir)) for (const d of readdirSync(contentDir)) if (d.startsWith("trade-")) trades.add(d);
+  return { tags, trades };
+}
+
+/**
+ * Is this literal in a TAG READ — an argument of a call whose name says tag
+ * (`hasTag`, `findByTag`, `hasAnyTag`), an element of an array handed to
+ * one, or the argument of `.includes`/`.has` on something named for tags?
+ * A tag word anywhere else (`'water'` the sense channel, `'active'` a
+ * state) is not the material's tag, so it is not counted.
+ */
+function inTagRead(node: ts.Node): boolean {
+  let n: ts.Node = node;
+  if (ts.isArrayLiteralExpression(n.parent)) n = n.parent;
+  const call = n.parent;
+  if (!call || !ts.isCallExpression(call) || !call.arguments.some((a) => a === n)) return false;
+  const callee = call.expression;
+  const name = ts.isPropertyAccessExpression(callee) ? callee.name.text : ts.isIdentifier(callee) ? callee.text : "";
+  if (/tag/i.test(name)) return true;
+  if ((name === "includes" || name === "has") && ts.isPropertyAccessExpression(callee)) {
+    return /tag/i.test(callee.expression.getText());
+  }
+  return false;
+}
+
+/** Every content literal in one file's source. */
+export function scanFile(file: string, text: string, vocab: ContentVocabulary): ContentSite[] {
+  const sf = ts.createSourceFile(file, text, ts.ScriptTarget.ES2022, true);
+  const out: ContentSite[] = [];
+  const check = (node: ts.Node, value: string): void => {
+    let what: string | null = null;
+    if (CONTENT_PATH.test(value)) what = `'${value}' — a content path`;
+    else if (vocab.trades.has(value)) what = `'${value}' — a trade pack's name`;
+    else if (vocab.tags.has(value) && inTagRead(node)) what = `'${value}' — a material tag a row states`;
+    if (what === null) return;
+    const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
+    out.push({ file, line: line + 1, what });
+  };
+  const visit = (n: ts.Node): void => {
+    if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n) || ts.isImportTypeNode(n)) return;
+    if (ts.isExternalModuleReference(n)) return;
+    if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword) return;
+    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) check(n, n.text);
+    else if (ts.isTemplateExpression(n)) check(n, n.head.text);
+    // A `declare module '…'` name is a module path.
+    if (ts.isModuleDeclaration(n)) {
+      if (n.body) visit(n.body);
+      return;
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  return out;
+}
+
+/** Every site in the kernel's `lib/`, files repo-relative. */
+export function scanAll(vocab: ContentVocabulary = readVocabulary()): ContentSite[] {
+  const out: ContentSite[] = [];
+  for (const full of packSrcFiles(join(MUD, "lib"))) {
+    if (full.endsWith(".test.ts")) continue;
+    out.push(...scanFile(relative(REPO, full).split("\\").join("/"), readFileSync(full, "utf8"), vocab));
+  }
+  return out;
+}
+
+function main(): void {
+  const vocab = readVocabulary();
+  const sites = scanAll(vocab);
+  if (process.argv.includes("--report")) for (const s of sites) console.log(`  ${s.file}:${s.line}\t${s.what}`);
+  if (process.argv.includes("--census")) {
+    const counts = new Map<string, number>();
+    for (const s of sites) counts.set(s.file, (counts.get(s.file) ?? 0) + 1);
+    for (const [f, n] of [...counts].sort()) console.log(`${f} ${n}`);
+    return;
+  }
+  const baseline = existsSync(BASELINE_FILE) ? parseBaseline(readFileSync(BASELINE_FILE, "utf8")) : new Map();
+  const { over, fallen } = judge(sites, baseline);
+  console.log(
+    `check-kernel-content: ${sites.length} content literal(s) on ${new Set(sites.map((s) => s.file)).size} kernel lib file(s) ` +
+      `(vocabulary: ${vocab.tags.size} material tags, ${vocab.trades.size} trades).`,
+  );
+  let failed = false;
+  if (over.length > 0) {
+    failed = true;
+    console.error(
+      `\ncheck-kernel-content: the kernel's substrate named more content. A second pack wanting the same ` +
+        `behavior would need a kernel edit: put the capability on the material (a mixin named for the physics), ` +
+        `the row, or a protocol the pack answers — never a tag, a trade or a content path in lib/:`,
+    );
+    for (const o of over) {
+      console.error(`  ✗ ${o.file}: ${o.count} (allowed ${o.allowed})`);
+      for (const s of sites.filter((x) => x.file === o.file)) console.error(`      :${s.line} ${s.what}`);
+    }
+  }
+  if (fallen.length > 0) {
+    failed = true;
+    console.error(`\ncheck-kernel-content: literals fell — lower these lines in kernel-content-baseline.txt (the baseline only falls):`);
+    for (const f of fallen) console.error(`  − ${f.file} ${f.allowed} → ${f.count}`);
+  }
+  process.exit(failed ? 1 : 0);
+}
+
+if (process.argv[1]?.includes("check-kernel-content")) main();
