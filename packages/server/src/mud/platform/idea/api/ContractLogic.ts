@@ -1460,7 +1460,7 @@ async function settleGig(
         );
       }
     } catch (error) {
-      recordAfterPay(fresh.issuer.templatePath, `order ${contractId} was paid, but its goods' title or its courier run was not settled`, error);
+      void DiagnosticApi.record(besideTheOrder(fresh.issuer.templatePath, `order ${contractId} was paid, but its goods' title or its courier run was not settled`, error)).catch(() => undefined);
     }
   }
 
@@ -1497,19 +1497,19 @@ async function settleGig(
     try {
       await reconcileCourierRunWithin(fresh.issuer.templatePath, fresh.issuerAccountId);
     } catch (error) {
-      recordAfterPay(fresh.issuer.templatePath, `order ${contractId} was paid, but the courier run beside it was not kept`, error);
+      void DiagnosticApi.record(besideTheOrder(fresh.issuer.templatePath, `order ${contractId} was paid, but the courier run beside it was not kept`, error)).catch(() => undefined);
     }
   }
   return { ok: true, paidMinor: fresh.rewardMinor + carriageMinor };
 }
 
-/** Record a failure in what follows a paid or posted order; the order itself stands. */
-function recordAfterPay(houseKey: string, what: string, error: unknown): void {
-  void DiagnosticApi.record({
+/** The diagnostic for a failure in what follows a paid or posted order; the order itself stands. */
+function besideTheOrder(houseKey: string, what: string, error: unknown): Parameters<typeof DiagnosticApi.record>[0] {
+  return {
     path: houseKey,
     message: `${what}: ${error instanceof Error ? error.message : String(error)}`,
     stack: error instanceof Error ? (error.stack ?? null) : null,
-  }).catch(() => undefined);
+  };
 }
 
 /** The pieces resting at `dest` — placed on it, or in it — bodies aside, in the order they lie. */
@@ -2449,7 +2449,7 @@ async function postOpeningOrdersImpl(business: Stuff & BusinessShape, accountId:
     } catch (error) {
       // The advance is lent once, so these are never tried again: one order
       // that cannot be written must not cost the house the rest.
-      recordAfterPay(where, `the opening order for ${order.pieces} of ${order.category} was not posted`, error);
+      void DiagnosticApi.record(besideTheOrder(where, `the opening order for ${order.pieces} of ${order.category} was not posted`, error)).catch(() => undefined);
     }
   }
   await keepCourierRun(where, accountId);
@@ -2526,7 +2526,7 @@ async function keepCourierRun(houseKey: string, accountId: string): Promise<void
   try {
     await reconcileCourierRunOf(houseKey, accountId);
   } catch (error) {
-    recordAfterPay(houseKey, "an order is posted, but the courier run beside it is not", error);
+    void DiagnosticApi.record(besideTheOrder(houseKey, "an order is posted, but the courier run beside it is not", error)).catch(() => undefined);
   }
 }
 
