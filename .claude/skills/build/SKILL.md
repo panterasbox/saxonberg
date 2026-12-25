@@ -431,6 +431,17 @@ Recipe: the server on the worktree's own port with `AUTH_MODE=test` and
 `VITE_WS_URL`; Playwright logs in with `/auth/test-login` and types into
 the command input. See `e2e/README.md` and `docs/testing.md`.
 
+### 5¾. The visual pass — for client work, before the MR opens (review question B8)
+
+⭐⭐ The walk proves a person **can** use it; the visual pass proves a person **wants to**. Seed realistic content
+(several people with full names, long and short bodies, every state the build adds — edited, removed, pinned, empty),
+click through every state, screenshot it at a wide window, a laptop and a phone, and **judge each screenshot in
+writing as a first-time player** before fixing anything: where does one item end and the next begin · who is who ·
+are the controls big enough, grouped, and does each unlabeled one say what it does · is the type in proportion ·
+what draws the eye first · does it read like the product the requirements named as its model. Fix, re-screenshot,
+repeat until it reads. Load the `frontend-design` skill first. Put the before/after screenshots in the MR.
+*Evidence:* forums !916 — the owner had to find all of it by eye; three rounds followed.
+
 ### 6. Report, and stay for review
 
 `echo review > .build-phase` as you report the MR. From here the guard
