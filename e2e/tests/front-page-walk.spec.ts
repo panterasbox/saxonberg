@@ -135,6 +135,8 @@ test.describe('the front page — the walk', () => {
         await expect(page.getByTestId('play-good').nth(i)).toHaveText(`${g.words} ${g.buyer}${g.pay}z`);
       }
       await expect(page.getByTestId('play-gig')).toHaveCount(play.play?.gigs.length ?? 0);
+      // D82: the bar's seats are all held — no bartender or cleaner gig.
+      await expect(page.getByTestId('play-gig').filter({ hasText: /Bartender.*Dave's Bar|Cleaner.*Dave's Bar/ })).toHaveCount(0);
       for (const [i, g] of (play.play?.gigs ?? []).entries()) {
         await expect(page.getByTestId('play-gig').nth(i)).toHaveText(`${g.words} ${g.house}${g.pay}`);
       }

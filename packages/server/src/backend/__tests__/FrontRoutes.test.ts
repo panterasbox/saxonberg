@@ -632,7 +632,7 @@ const GOODS = [
   { words: "Gin, eight bottles", buyer: "Dave's Bar", pay: 23 },
   { words: "Soda water, two bottles", buyer: "the Cafe", pay: 7 },
 ];
-const GIGS = [{ words: "Bartender", house: "Dave's Bar", pay: "1 zorkmid a game-hour" }];
+const GIGS = [{ words: "Rope hand", house: "the Wharfside ropewalk", pay: "1 zorkmid a game-hour" }];
 
 describe("GET /api/front — people inside (D21)", () => {
   it("present: the live count, read every time (never memoized)", async () => {

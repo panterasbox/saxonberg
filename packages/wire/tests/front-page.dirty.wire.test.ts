@@ -443,6 +443,9 @@ suite('the front page — the drive', () => {
       expect(g.words, JSON.stringify(g)).not.toMatch(/Constable|Moderator|Floor deputy/);
     }
     expect(page.play?.total).toBeGreaterThanOrEqual(OPENING.length + gigs.length);
+    // ⭐ D82 (the owner, 2026-12-25): the bar's seats are all held — no
+    // bartender or cleaner opening is a gig.
+    expect(gigs.filter((g) => g.house === "Dave's Bar" && /bartender|cleaner/i.test(g.words)), JSON.stringify(gigs)).toEqual([]);
     // 1 — no account holds the Prime Minister's seat yet (accounts wipe with
     // the reset, the founder's included): the masthead's right side is absent.
     expect(page.masthead).toBeUndefined();
@@ -655,6 +658,7 @@ suite('the front page — the drive', () => {
       }
       const empty = await front();
       expect(empty.play?.goods ?? [], JSON.stringify(empty.play)).toEqual([]);
+      expect((empty.play?.gigs ?? []).filter((g) => g.house === "Dave's Bar" && /bartender|cleaner/i.test(g.words)), JSON.stringify(empty.play)).toEqual([]);
       if ((empty.play?.gigs ?? []).length === 0) expect(empty.play, JSON.stringify(empty.play)).toBeUndefined();
       record.push(`E 12 green: no open orders — no Goods; gigs ${JSON.stringify(empty.play?.gigs ?? [])}`);
     } finally {

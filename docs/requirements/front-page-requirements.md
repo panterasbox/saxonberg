@@ -78,7 +78,8 @@ this build adds there.
   shows them only in the "full" state. ⚠ Nothing at launch mentions them.
 - **Spending proposals** → nowhere, deliberately (the owner).
 - ~~**Openings at the bar** (a bartender seat, sanitation's cleaner) → nowhere until hiring opens.~~ Superseded by R1
-  (*goods and gigs, any house*): any house's open paid seat is one of Play's gigs, the bar's included.
+  (*goods and gigs, any house*): any house's open paid seat is one of Play's gigs. ⚠ The bar has none: every bar seat is
+  held by its NPC staff (D82, the owner, 2026-12-25).
 - **More news on the page** → nowhere (the owner).
 - **The stream's still and viewer count** → front-page-slate open 2 (Twitch's terms).
 - **Wall-time reminders** → nowhere: calendar.md forbids a wall-clock scheduler.
@@ -104,7 +105,8 @@ this build adds there.
 
 - **Forums and chat (!916, open)**: release bodies render per reader — the notice page renders a release the way the
   public archive already does, with nobody acting. `forum follow` sets the grammar `calendar follow` matches.
-- **Sanitation (!918, open)**: two more par lines at the bar (more possible orders); a cleaner opening (a Play gig while it is open).
+- **Sanitation (!918, merged)**: two more par lines at the bar (more possible orders). Its cleaner opening is closed —
+  Stew holds the one place (D82).
 - **Dave's Bar**: every Goods line at launch is its order; it gains an opening stock.
 - **The Moderators' Guild and its three employers** (the Constabulary, the Saxonberg Post, the Sergeant at Arms): their
   seat rows gain pay and the design's words.
@@ -128,7 +130,7 @@ notes' table, with the owner's rulings):
 | **What is Saxonberg?** | the design's two paragraphs, then *Three ways to contribute* and its line | fixed copy | always |
 | **Make · The Labor House** | *Help run the community as it grows. The work earns you a say.* · *The Moderators' Guild is taking applications* · *The guild is how you qualify. Once you're in, you can be assigned to one or more of these roles.* · each role: *Constable* · *keeps the peace, for the Constabulary* · *5 open* · *Apply inside* | the guild's ad; each seat that hires from it; open = headcount − holders | ad closed: the house's heading and line only |
 | **Fund · The Capital House** | *Help cover what the game costs to run. It earns you a say and buys nothing else.* · *December's running costs* · *estimated* (until booked) · *$0 of about $244* · a bar · **Unclaimed Capital standing** · a bare number · *Donations from Twitch, YouTube and Kick land here until the person who gave signs in.* · *Claim yours inside* | the books: until a month is booked, the current month's estimated running costs; once one is booked, the latest booked month's — against support from other people that month (owner, 2026-12-24). Unclaimed: Fund standing on identities no account has linked | no books: the costs row is absent. Unclaimed **shows 0** (the owner wants people to see it go up) |
-| **Play · The Consumer House** | *You get this one just by showing up. You start with some money, a few places to spend it, and a few ways to earn more.* · **Goods**: up to three open orders from any house, highest pay first, each naming its buyer and its pay: *Limes, two bags · Dave's Bar · 7z* · *(z is zorkmids, the game's money.)* · **Gigs**: up to three open paid seats at any house, highest pay first, each naming who is hiring and the seat's pay: *Runner · the testbed chandlery · 3 zorkmids a game-hour* (a rate agreed at hire: *the rate is agreed when you're hired*) · *All N goods and jobs* when more are open · *Take an order inside* | every house's open supply orders; every house's open paid seats (the help-wanted sign's openings; a seat hired from a guild is Make's) | a list with nothing in it is absent; both empty: *Take an order inside* only; no house is singled out |
+| **Play · The Consumer House** | *You get this one just by showing up. You start with some money, a few places to spend it, and a few ways to earn more.* · **Goods**: up to three open orders from any house, highest pay first, each naming its buyer and its pay: *Limes, two bags · Dave's Bar · 7z* · *(z is zorkmids, the game's money.)* · **Gigs**: up to three open paid seats at any house, highest pay first, each naming who is hiring and the seat's pay: *Shop hand · the testbed chandlery · 3 zorkmids a game-hour* (a rate agreed at hire: *the rate is agreed when you're hired*) · *All N goods and jobs* when more are open · *Take an order inside* | every house's open supply orders; every house's open paid seats (the help-wanted sign's openings; a seat hired from a guild is Make's) | a list with nothing in it is absent; both empty: *Take an order inside* only; no house is singled out |
 | **From the Office of the Prime Minister** | date and headline, newest first, at most five, each opening its own page; *Every notice* when there are more | the Office's notices, the weekly notes among them | none: absent, Coming up takes the full width |
 | **Coming up** | date and event, at most five, undated rows last; *The full calendar* when there are more | the calendars, plus the weekly broadcast (*Saturdays, 10 a.m. Pacific*); while live, the following Saturday | the broadcast always fills one row |
 | **Footer** | *Saxonberg is open source, and your community can run its own. Pantera's Box is the game studio that is its main contributor.* · panterasbox.com · Twitch · YouTube · Kick · Source (AGPL) · Conduct code · Moderation log · Capital terms · **Terms of use** · **Privacy** · *Saxonberg 2026.52 · alpha* | static; the version | always |
@@ -412,7 +414,7 @@ its follows return with a body (owner ruling 2026-12-23).
 - Terms of use and Privacy are readable from the page by anyone; the terms carry the alpha sentence.
 - After a fresh deploy Dave's Bar can serve drinks at once, and within minutes, with nobody visiting, Play's Goods shows up
   to three of its open orders, highest pay first, each naming the bar; a restart keeps its stock and orders. Play's
-  Gigs shows any house's open paid seats; neither list singles out a house (R1).
+  Gigs shows any house's open paid seats; neither list singles out a house (R1). No bar seat is open to a player (D82).
 - Make shows the guild taking applications and each role's open seats; the roles are paid, rate agreed on hire.
 - Fund shows the current month's estimated running costs until a month is booked, then the latest booked month's, against support from others, and the unclaimed
   Capital standing total, 0 included; claiming by linking moves a gift's standing out of the total.

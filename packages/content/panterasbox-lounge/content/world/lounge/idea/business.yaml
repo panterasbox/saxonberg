@@ -34,8 +34,8 @@ data:
   # ⭐⭐ Who comes over when somebody orders. `regulars`: capability first,
   # then YOUR REGULAR (the barkeep who knows you and thinks well of you),
   # then whoever is freest, then rotation. The relational leg is why a
-  # patron can predict who serves them — and the rotation leg is why a
-  # newly hired player gets some orders instead of all of them or none.
+  # patron can predict who serves them — and the rotation leg is why no
+  # one barkeep gets every order or none.
   # ⚠ It replaced sorting candidates by identity path, which handed every
   # tie to the player forever (`/platform/…` sorts before `/world/…`) and,
   # between two NPCs, handed one of them every order of the bar's life.
@@ -49,20 +49,11 @@ data:
       # ⭐ What the room's roll-call says of whoever is on: "Remy, behind
       # the bar" — set when the shift begins, cleared when it ends.
       onShiftStatus: behind the bar
-      # ⚠⚠ **Found by driving.** This seat had NO `headcount`, so
-      # `openingsFor('bartender')` was 0 and `job apply for bartender` answered
-      # *"There's no work going here."* — in the venue whose whole story is
-      # that a player can join the crew. The requirements for this build
-      # said "a player can join the crew via the shipped bartender opening",
-      # and **there was no opening**: the premise was false and nothing
-      # anywhere said so, because a seat that advertises nothing looks
-      # exactly like a seat that is full.
-      #
-      # ⭐ Five, against four rostered holders: the bar has room for one more
-      # barkeep, which is a decision and not a number — it is what makes the
-      # call rule's rotation leg observable from a player's side, and what
-      # the help-wanted sign derives from.
-      headcount: 5
+      # ⭐ Four, one for each rostered barkeep: the NPC staff hold every
+      # place, and there is no player opening (owner, 2026-12-25: *"no
+      # bartender gig either. just the runner — that's the only
+      # player-filled job we're launching with"*).
+      headcount: 4
     # ⭐⭐ The owner (owner, 2026-11-28): *"if dave's in the office then he's
     # on shift. that's his job is to sit in the office and make sure
     # everything is in order."* No wage, serves nothing. On shift he is in
@@ -159,18 +150,16 @@ data:
     # ⭐⭐ The cleaner (sanitation D27; requirements § the commons and its
     # keepers): an hourly seat that keeps the lounge's restroom, paid from
     # the bar's account like every seat here — the restroom's upkeep is the
-    # bar's work (its glasses, its stock). TWO places: Stew holds one by
-    # the roster below, and the other is the opening a player takes on the
-    # spot (`job apply`, `clock on`). Its duty stands down while a colleague
-    # is on shift, so a player on shift does the work and Stew resumes when
-    # they clock off. `keeps` is what the shift is judged by (the commons
+    # bar's work (its glasses, its stock). ONE place, and Stew holds it by
+    # the roster below (owner, 2026-12-25: *"I don't think we need a
+    # cleaner for the bar, Stew will take care of that"*) — there is no
+    # player opening. `keeps` is what the shift is judged by (the commons
     # tropes, D21). Nobody keeping it, it visibly runs down.
     - key: cleaner
       noun: cleaner
       label: cleaner
       wageRate: 1
-      hiring: on-the-spot
-      headcount: 2
+      headcount: 1
       keeps: [/world/lounge/place/restroom]
       duties:
         - brain: /lib/behavior/tidies
@@ -260,8 +249,8 @@ data:
         - { days: [1, 3, 5, 6], hours: [0, 1] }
         - { days: [6], hours: [14, 20] }
     # ⭐ Stew keeps the restroom round the clock (daves-bar-slate § Steward
-    # 6: *24/7 less charging* — the charge is a later build's). The second
-    # cleaner place is open.
+    # 6: *24/7 less charging* — the charge is a later build's). He holds
+    # the one cleaner place.
     - positionKey: cleaner
       assignee: /world/lounge/agent/stew
       station: /world/lounge/place/bar

@@ -1,14 +1,14 @@
 /**
  * ⭐⭐ **Sanitation — the blocking drive** (sanitation requirements § The drive,
- * 48 blocking steps — step 32 retired by the owner, 2026-12-23), against the
- * real socket. One `it` per step, named
+ * 48 blocking steps — step 32 retired by the owner, 2026-12-23, and step 14,
+ * the player cleaner seat, with the bar's player seats, front-page D82),
+ * against the real socket. One `it` per step, named
  * `step N [pace · tag] — …`, so the record counts steps.
  *
  * The body fills and says so; `relieve` empties it at a toilet in reach, into
  * a vessel, or where you stand; the lounge's restroom (three stalls, two
- * basins, the reclaimer on the mana line) is kept by Stew and a cleaner seat
- * a player can take; the commons tropes read who left a place worse than they
- * found it; a Terminus café mints a restroom of one behind its door; a gut
+ * basins, the reclaimer on the mana line) is kept by Stew; the commons
+ * tropes read who left a place worse than they found it; a Terminus café mints a restroom of one behind its door; a gut
  * infection rides unwashed hands into a drink and is traced.
  *
  * Tags: `player` steps assert through player verbs only; `staged` steps may
@@ -23,7 +23,7 @@
  * ⚠ Every checkpoint asserts the SENTENCE an approved transcript line gives,
  * word for word (B5), never only "not refused".
  * ⚠ `.dirty.`: tropes are told once per incident, Stew's round and the
- * restroom's floor are kept, and a cleaner seat is taken — `reset:db` before
+ * restroom's floor are kept — `reset:db` before
  * every full run.
  *
  * ⚠ Deviations from the requirements' wording, recorded:
@@ -62,7 +62,7 @@ import type { CommandResult } from '../src/harness';
 
 export const DIRTY_REASON =
   'fills and empties bodies, soils the lounge restroom and the Sump, tells commons tropes once per incident, ' +
-  "takes the lounge's cleaner seat, wears and mends a toilet, infects a character and traces it, fouls a player's " +
+  "wears and mends a toilet, infects a character and traces it, fouls a player's " +
   'cottage, moves the clock and restarts the world';
 
 declareFile({
@@ -422,12 +422,6 @@ async function stewTo(place: string, maxBeats = 20): Promise<void> {
   throw new Error(`Stew never reached ${place}`);
 }
 
-/** On shift (already on shift is fine: an earlier step may have left it so). */
-async function clockOn(s: Session): Promise<void> {
-  const { r, text } = await say(s, 'clock on');
-  if (r.status !== 'ok') expect(text).toBe("You're already on shift.");
-}
-
 /** Wipe the restroom's floor clean (staging: a step starts on a floor it reads). */
 async function cleanRestroomFloor(): Promise<void> {
   founder = await founderAt(RESTROOM);
@@ -472,8 +466,6 @@ let ana: Session;
 let bo: Session;
 /** Ana's two empty pint glasses — the house's glassware Stew busses (step 13). */
 const anaGlasses: string[] = [];
-/** Pat — the player who takes the cleaner seat (steps 14, 21, 23). */
-let pat: Session;
 
 suite('sanitation — the blocking drive', () => {
   it('step 1 [instant · player] — a fresh character in the lounge: nothing to go', async () => {
@@ -690,57 +682,6 @@ suite('sanitation — the blocking drive', () => {
     eve.close();
   });
 
-  it('step 14 [instant · player] — a player takes the cleaner seat: Stew stands down, the player cleans and restocks, Dave’s Bar pays', async () => {
-    pat = await fresh('pat', BAR);
-    const applied = await say(pat, 'job apply for cleaner');
-    expectOk(applied.r);
-    expect(applied.text).toMatch(/You are taken on as cleaner at Dave's Bar\./);
-    const on = await say(pat, 'clock on');
-    expectOk(on.r);
-    expect(on.text).toMatch(/^You clock on at Dave's Bar\./m);
-    // Stew stands down while somebody else holds his seat.
-    const manned = await ev<boolean>(
-      `StuffApi.findByTemplatePath('/world/lounge/idea/business').isSeatManned('cleaner', StuffApi.findByTemplatePath('${STEW}'))`,
-    );
-    expect(manned).toBe(true);
-    // A fouled floor, and the player cleans it with the verbs everyone has.
-    const hob = await fresh('hob', RESTROOM);
-    await holds(hob, { bowelKg: 0.2 });
-    expectLine((await say(hob, 'relieve here')).text, LINES.here);
-    hob.close();
-    expectOk((await say(pat, 'south')).r);
-    expectOk((await say(pat, 'down')).r);
-    expect((await say(pat, 'look floor')).text).toMatch(/fouled/);
-    // A soap-less wash leaves a film (D76): the keeper goes over it until it is clean.
-    let floor = '';
-    for (let i = 0; i < 4; i++) {
-      const washed = await pat.cmd('wash floor --hard');
-      note(`step 14 wash → ${squash(await washed.said())}`);
-      expectOk(washed);
-      await engaged(pat, washed);
-      floor = (await say(pat, 'look floor')).text;
-      if (!/fouled/.test(floor)) break;
-    }
-    expect(floor).not.toMatch(/fouled/);
-    // …and restocks with `put`.
-    const paper = await hand(pat, ROLL);
-    expectLine((await say(pat, 'go stall')).text, LINES.intoStall);
-    const put = await say(pat, `put #${paper} in holder`);
-    expectOk(put.r);
-    expect(put.text).toMatch(/^You put .*toilet paper.* in .*paper holder/);
-    expectOk((await say(pat, 'out')).r);
-    // An hour on shift, then off — in the place the seat keeps (D111) — and paid.
-    await advanceWorldClock('1 hour');
-    const off = await say(pat, 'clock off');
-    expectOk(off.r);
-    expect(off.text).toMatch(/^You clock off at Dave's Bar\. (Your wage, .+, is paid to you in coin\.|The wage settles to your account)/m);
-    // Stew resumes.
-    const resumed = await ev<boolean>(
-      `StuffApi.findByTemplatePath('/world/lounge/idea/business').isSeatManned('cleaner', StuffApi.findByTemplatePath('${STEW}'))`,
-    );
-    expect(resumed).toBe(false);
-  });
-
   it('step 15 [instant · staged] — a worn toilet won’t flush; Stew tells Dave; `repair toilet` with the plumbing skill mends it', async () => {
     const ray = await fresh('ray', RESTROOM);
     expectLine((await say(ray, 'go stall')).text, LINES.intoStall);
@@ -892,7 +833,7 @@ suite('sanitation — the blocking drive', () => {
     expect(await regard(ola, ned)).toBeLessThan(before);
   });
 
-  it('step 21 [instant · player] — Cleaning Up After Someone Else: off shift it is told; the cleaner on shift is doing the job', async () => {
+  it('step 21 [instant · player] — Cleaning Up After Someone Else: off shift it is told', async () => {
     expectOk((await say(ola, 'out')).r);
     // Ned leaves a floor too: Quin, off any shift, washes it.
     await cleanRestroomFloor();
@@ -905,16 +846,6 @@ suite('sanitation — the blocking drive', () => {
     await engaged(quin, r);
     expect(await chronicle(quin, /cleaned up a mess/)).toMatch(new RegExp(`${quin.handle} cleaned up a mess in the restroom that wasn't theirs\\.`, 'i'));
     quin.close();
-    // The same act by the keeper on shift is the job.
-    await holds(ned, { bladderL: 0.2, bowelKg: 0.15 });
-    expectLine((await say(ned, 'relieve here')).text, LINES.here);
-    pat = await at(pat.handle, RESTROOM);
-    await clockOn(pat);
-    const w = await pat.cmd('wash floor');
-    expectOk(w);
-    await engaged(pat, w);
-    expectOk((await say(pat, 'clock off')).r);
-    expect(await chronicle(pat)).not.toMatch(/cleaned up a mess/);
   });
 
   it('step 22 [instant · staged] — the venue’s norm decides: the same unflushed stall at the Sump plays nothing', async () => {
@@ -932,41 +863,32 @@ suite('sanitation — the blocking drive', () => {
     oto.close();
   });
 
-  it('step 23 [instant · player] — Didn’t Wash Your Hands: Dave’s staff leaving unwashed, seen at the basins — heavier for staff', async () => {
-    // Pat on shift for Dave's Bar (whose bar says staff wash); Una off any
-    // shift. One witness at the basins each time, so the telling names them:
-    // everybody else leaves the restroom (the founder to the bar).
-    for (const s of open.values()) if (s.isOpen() && s !== pat && s !== founder) s.close();
-    if (pat.isOpen()) await say(pat, 'clock off');
+  it('step 23 [instant · player] — Didn’t Wash Your Hands: leaving unwashed, seen at the basins', async () => {
+    // Una, off any shift. One witness at the basins, so the telling names
+    // them: everybody else leaves the restroom (the founder to the bar).
+    // ⚠ The staff half (*heavier for staff*) left the drive with the bar's
+    // player seats (front-page D82): no player can be on shift at Dave's.
+    for (const s of open.values()) if (s.isOpen() && s !== founder) s.close();
     await stewTo(BAR);
     founder = await founderAt(BAR);
-    pat = await at(pat.handle, RESTROOM);
-    await clockOn(pat);
-    const regards: number[] = [];
-    for (const who of [pat, null]) {
-      const by = await fresh(who ? 'wes' : 'vic', RESTROOM);
-      const doer = who ?? (await fresh('una', RESTROOM));
-      expectOk(await by.cmd('introduce'));
-      expectOk(await doer.cmd('introduce'));
-      const base = await regard(by, doer);
-      await holds(doer, { bladderL: 0.3, bowelKg: 0 });
-      expectLine((await say(doer, 'go stall')).text, LINES.intoStall);
-      expectOk((await say(doer, 'relieve')).r);
-      expectOk((await say(doer, 'out')).r);
-      expectOk((await say(doer, 'up')).r);
-      const told = new RegExp(`${doer.handle} left the restroom without washing their hands, and ${by.handle} saw\\.`, 'i');
-      expect(await chronicle(doer, told)).toMatch(told);
-      expect(await chronicle(by, told)).toMatch(told);
-      regards.push((await regard(by, doer)) - base);
-      if (doer !== pat) doer.close();
-      by.close();
-    }
-    // Heavier for staff: the witness thinks less of Pat than of Una.
-    note(`step 23: regard fell ${regards[0]} (staff) vs ${regards[1]}`);
-    expect(regards[0]!).toBeLessThan(regards[1]!);
-    expect(regards[1]!).toBeLessThan(0);
-    expectOk((await say(pat, 'down')).r);
-    expectOk((await say(pat, 'clock off')).r);
+    const by = await fresh('vic', RESTROOM);
+    const doer = await fresh('una', RESTROOM);
+    expectOk(await by.cmd('introduce'));
+    expectOk(await doer.cmd('introduce'));
+    const base = await regard(by, doer);
+    await holds(doer, { bladderL: 0.3, bowelKg: 0 });
+    expectLine((await say(doer, 'go stall')).text, LINES.intoStall);
+    expectOk((await say(doer, 'relieve')).r);
+    expectOk((await say(doer, 'out')).r);
+    expectOk((await say(doer, 'up')).r);
+    const told = new RegExp(`${doer.handle} left the restroom without washing their hands, and ${by.handle} saw\\.`, 'i');
+    expect(await chronicle(doer, told)).toMatch(told);
+    expect(await chronicle(by, told)).toMatch(told);
+    const fell = (await regard(by, doer)) - base;
+    note(`step 23: regard fell ${fell}`);
+    expect(fell).toBeLessThan(0);
+    doer.close();
+    by.close();
   });
 
   /** Ike — in the café's restroom (24–28); Jo — waits outside (25). */
@@ -1105,8 +1027,7 @@ suite('sanitation — the blocking drive', () => {
     tom.close();
     ana = await at(ana.handle, LOUNGE);
     bo = await at(bo.handle, RESTROOM);
-    pat = await at(pat.handle, RESTROOM);
-    for (const s of [ana, bo, pat]) await nourish(s);
+    for (const s of [ana, bo]) await nourish(s);
   });
 
   /** Wyn — a Terminus room with a toilet in it (33, 34). */

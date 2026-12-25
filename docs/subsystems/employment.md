@@ -1782,8 +1782,9 @@ mid-shift is judged on what the places are at `clock off`, which is the same rea
 off` or an NPC's shift end reads each kept place's band (`Commons.band()`) against its norm and raises one beat — *Just Doing the Job*
 or *Letting It Go*. `clock on` / `clock off` for such a seat count in the places it keeps (D111). A duty may stand
 down while another holder of its seat is on shift (`tidies`; `Business.isSeatManned`). The cleaner seat on Dave's
-Bar is `hiring: on-the-spot`, two places (Stew holds one round the clock; a player takes the other), `wageRate: 1`
-(24 a day for Stew; the house's advance was not re-sized). See [sanitation.md](./sanitation.md).
+Bar is one place, Stew's round the clock, with no player opening (front-page D82), `wageRate: 1` (24 a day; the
+house's advance was not re-sized). ⭐ **No seat at Dave's Bar has a player opening** (the owner, 2026-12-25): every
+`headcount` equals its rostered hands. See [sanitation.md](./sanitation.md).
 
 ## History — off shift is null; the company files its table (2026-11-24)
 

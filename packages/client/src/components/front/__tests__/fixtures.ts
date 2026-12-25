@@ -46,15 +46,15 @@ const HIRING: FrontResponse["hiring"] = {
   also: [],
 };
 
-/** Play (D81): goods and gigs from any house. */
+/** Play (D81): goods and gigs from any house. ⚠ No seat gig is the bar's: every bar seat is held (D82). */
 const GOODS: NonNullable<FrontResponse["play"]>["goods"] = [
   { words: "Ale, a keg", buyer: "Dave's Bar", pay: 33 },
   { words: "Gin, two bottles", buyer: "Dave's Bar", pay: 23 },
   { words: "Limes, two bags", buyer: "Dave's Bar", pay: 7 },
 ];
 const GIGS: NonNullable<FrontResponse["play"]>["gigs"] = [
-  { words: "Runner", house: "the testbed chandlery", pay: "3 zorkmids a game-hour" },
-  { words: "Bartender", house: "Dave's Bar", pay: "1 zorkmid a game-hour" },
+  { words: "Shop hand", house: "the testbed chandlery", pay: "3 zorkmids a game-hour" },
+  { words: "Rope hand", house: "the Wharfside ropewalk", pay: "2 zorkmids a game-hour" },
 ];
 const PLAY: FrontResponse["play"] = { goods: GOODS, gigs: GIGS, total: 5 };
 

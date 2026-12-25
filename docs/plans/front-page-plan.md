@@ -870,6 +870,23 @@ commits; tests that build those paths from pieces are read through the row, not 
   nobody arrived) is not listed until it is (P7: load on use, never search); (2) the bar's own bartender and cleaner
   openings now show as gigs while open — the requirements' non-goal *Openings at the bar → nowhere* is marked
   superseded by this ruling; (3) Goods say *7z* and Gigs say *1 zorkmid a game-hour* (the seat's phrase).
+- **D82 — No player seats at the bar; Gigs and the courier wait for a separate round (R2; the owner's review, 2026-12-25).**
+  The owner: *"I don't think we need a cleaner for the bar, Stew will take care of that. I just don't want any of the
+  NPCs leaving the lounge area, so that's why we made a job for the runner"* — then *"no bartender gig either. just
+  the runner — that's the only player-filled job we're launching with, and it doesn't pay by the hour, it pays by the
+  run."* Ruling: **every seat at Dave's Bar is held by its NPC staff; no seat has a player opening.** The cleaner's
+  `headcount` 2 → 1 (Stew alone; `hiring: on-the-spot` dropped — with no opening it states nothing, and the
+  bar's other seats state none); the bartender's 5 → 4 (Mara, Remy, Sloane, Augie); the head bartender (1, Mara) and the
+  owner (no headcount, Dave) already had none. Retired and deleted: sanitation's drive step 14 (a player takes the
+  cleaner seat) and the player-keeper halves of steps 21 and 23 (*the cleaner on shift is doing the job*, *heavier for
+  staff* — no player can be on shift at the bar; the beats' `onShift` reading stays unit-tested in `Commons.test`);
+  agent-coordination's checkpoint 8 (*a player can apply for the bar's place*). The client fixtures' seat gigs name fixture houses, never the bar; the
+  drive (steps A, E) and the walk (step 1) assert that no bartender or cleaner gig is Dave's Bar's. ⏸ **Gigs and the
+  courier — a separate round.** *"The runner is the labor market, not goods"*; the job is a **Courier** (*"courier is
+  fine"*); *"we need a courier as soon as there's goods that need to be stocked … those goods have to come from
+  somewhere."* A derived *Courier · Dave's Bar · 3z a run* line was proposed and withdrawn before it shipped (*"'3z a
+  run' is assuming a lot"*); the model is being settled with the owner, and this round leaves Play's Gigs code as it
+  stood.
 
 ## ⭐⭐ Host placement
 

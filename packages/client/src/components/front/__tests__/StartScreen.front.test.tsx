@@ -101,8 +101,8 @@ describe("the launch state (Home, PhoneLaunch)", () => {
     ]);
     expect(text("play-gigs")).toContain("Gigs");
     expect(screen.getAllByTestId("play-gig").map((r) => r.textContent)).toEqual([
-      "Runner the testbed chandlery3 zorkmids a game-hour",
-      "Bartender Dave's Bar1 zorkmid a game-hour",
+      "Shop hand the testbed chandlery3 zorkmids a game-hour",
+      "Rope hand the Wharfside ropewalk2 zorkmids a game-hour",
     ]);
     expect(text("play-block").split("(z is zorkmids, the game's money.)")).toHaveLength(2);
     expect(text("play-block")).not.toMatch(/is buying supplies|Market Street|a run/);
@@ -263,8 +263,8 @@ describe("the quiet state (HomeQuiet)", () => {
     load({ ...QUIET, play: GIGS_ONLY });
     render(<StartScreen />);
     expect(screen.getAllByTestId("play-gig").map((r) => r.textContent)).toEqual([
-      "Runner the testbed chandlery3 zorkmids a game-hour",
-      "Bartender Dave's Bar1 zorkmid a game-hour",
+      "Shop hand the testbed chandlery3 zorkmids a game-hour",
+      "Rope hand the Wharfside ropewalk2 zorkmids a game-hour",
     ]);
     expect(screen.queryByTestId("play-goods")).toBeNull();
     expect(text("play-block")).not.toContain("z is zorkmids");

@@ -28,11 +28,11 @@ import type { CommandResult } from '../src/harness';
 /**
  * ⚠ Why this file cannot run twice.
  *
- * It APPOINTS a newcomer into the bar's `bartender` seat and clocks them on,
- * and it EARNS them a chronicle deed by building a drink by hand. Neither
- * reverts: the seat has no headcount cap so the appointment is harmless on a
- * second run, but the deed is permanent and the later "cannot mix what you
- * have not learned" checkpoint would pass for the wrong reason.
+ * It EARNS a newcomer a chronicle deed by building a drink by hand. That
+ * does not revert: the deed is permanent and the later "cannot mix what you
+ * have not learned" checkpoint would pass for the wrong reason. (Checkpoint
+ * 8, a player taking the bar's fifth bartender place, left with the bar's
+ * player seats — front-page D82.)
  *
  * ⭐ The dirty reason is a question for the owning trade, and this one is
  * the same one `trades-and-labor` already asked from the other side:
@@ -42,8 +42,7 @@ import type { CommandResult } from '../src/harness';
  * reboots. A finding for `livelihood-slate` §5.4 and `crafting.md`.
  */
 export const DIRTY_REASON =
-  "appoints a newcomer into the bar's `bartender` seat and leaves them on " +
-  'the chart, and earns them a permanent chronicle deed for one cocktail — ' +
+  'earns a newcomer a permanent chronicle deed for one cocktail — ' +
   'nothing fires anybody and nothing un-learns a recipe, so the ' +
   'knowledge-ladder checkpoints only hold on a fresh realm';
 
@@ -75,7 +74,7 @@ let patron: Session;
 let regular: Session;
 let hearth: Session;
 let market: Session;
-/** The newcomer who takes the bar's second seat. */
+/** The newcomer at the rail (the knowledge ladder, 10–13). */
 let hire: Session;
 /** The founder: evals the beats (a wizard) and stocks the rail (cloning a
  * `/trade/*` kind is the Minister of Trade's, a seat the founder holds). */
@@ -345,43 +344,6 @@ suite('7 — two on the rail share the work', () => {
       expect(servers.size, 'the realm says who served').toBeGreaterThan(0);
     }
   }, 180_000);
-});
-
-suite('8 — a hired player gets SOME orders', () => {
-  it('⭐⭐ a player can apply for the bar\'s place and clock on to it', async () => {
-    // ⚠⚠ **What this does NOT prove, said plainly.** The requirement is
-    // *"a newly hired player gets SOME orders and not all of them"*, and
-    // this checkpoint stops at the hiring. Observing the share needs two
-    // candidates on shift in the same hour, which the drive cannot choose
-    // (see checkpoint 7's note); asserting it conditionally would be a
-    // vacuous assertion that reads like a passing one. The share itself is
-    // proved in `CallPolicy.test.ts`, where a player-shaped candidate takes
-    // its tenth of thirty calls like any other. ⭐ The gap is the drive's,
-    // not the mechanism's, and it is recorded in the plan's acceptance map.
-    const applied = await act(hire, 'job apply for bartender');
-    if (applied.result.status === 'ok') {
-      const clocked = await act(hire, 'clock on');
-      expectOk(clocked.result);
-      const state = await hire.prose('clock');
-      expect(state.toLowerCase()).toMatch(/on shift|on-shift|shift/);
-    } else {
-      // ⚠⚠ **The first run of this drive answered "There's no work going
-      // here."** — because the bar's `bartender` seat carried NO `headcount`,
-      // so `openingsFor` was 0 and there was no opening to apply for, in the
-      // venue whose whole story is that a player can join the crew. The
-      // requirements asserted "the shipped bartender opening" and there was
-      // none. `headcount: 5` against four holders fixed it; this branch is
-      // the guard against it coming back.
-      expect(
-        applied.said,
-        'the bar advertises its one place — a seat with no headcount advertises nothing',
-      ).not.toMatch(/no work going/i);
-      expect(
-        /opening|criteri|band|gigs|already|full/i.test(applied.said),
-        `an application refusal names a criterion (got: ${applied.said.slice(0, 200)})`,
-      ).toBe(true);
-    }
-  }, 120_000);
 });
 
 suite('10–13 — the ladder, at a rail', () => {
