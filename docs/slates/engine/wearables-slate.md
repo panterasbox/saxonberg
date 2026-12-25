@@ -1,10 +1,10 @@
 # Wearables slate — sizes, footing, bare feet, the watch on your wrist
 
-> **Maturity:** sketched · 2026-12-25 (design conversation in progress with the owner)
+> **Maturity:** designed · 2026-12-25 (lens pass ruled; the reuse ledger is left)
 
 > **Status: UNBUILT** — opened 2026-12-25 as the companion build to food & drink (which goes to build-2 after the
 > culture build merges).
-> **Left:** the lens pass · the reuse ledger
+> **Left:** where watches are sold at alpha · the reuse ledger
 > **Size:** a build
 
 ## The package (owner, 2026-12-25: *"all five"*)
@@ -218,7 +218,61 @@ From [horology-slate](./horology-slate.md), what the watches need:
 - *Deciding limb:* lens 5 — a wristwatch built on the prototype the owner told us not to trust would be rebuilt the
   moment the trade lands; the mechanism is the part the watches need, the chain is the trade's.
 
+## Lens pass (2026-12-25, shown to and ruled on by the owner)
+
+1. **Pedagogy** — footing teaches real physics (friction is a pair of materials, wet, speed and load; a bare foot
+   loses heat by conduction); the dominant Discipline is **awareness** — reading the ground (concealment ships it).
+   Fit exercises leatherwork and tailoring. ⚠ Gaps: horology has no Discipline yet (winding and setting train nothing
+   until the clockmaker's trade); reading your own body has none either — the smartwatch shows physiology honestly and
+   trains no skill.
+2. **Expression** — named works: *Cinderella* passes (a shoe cut to one foot; a glass sole does not stretch); *Oliver
+   Twist*'s barefoot urchins pass (calluses, frost, filth); *The Gift of the Magi* passes (a pocket watch you sell);
+   *The Elves and the Shoemaker* **failed** (the cobbler only repairs — nobody makes a shoe to a foot) → ruling R3;
+   *Around the World in 80 Days* is partial (local time stays on the horology slate). The engine keeps friction,
+   conduction and drift; the author gets the hazards, size charts, house rules and cultural dress.
+3a. **Immersion** — a trip never comes from nothing: the hazard is readable, and hazards vary over time like the
+   weather so one corner does not trip everyone forever. The equanimity number shows only on its wearer's watch; a
+   size label is a real tag.
+3b. **Participation** — roles open: shoemaker and cobbler, the tailor's alterations, sock knitting, watch repair, the
+   venue owner's house rule. A culture or a venue authors its own size chart and its door.
+4. **Values** — tropes: *the careless host* (glass left on a bar floor trips a customer — cast: host, customer; venue:
+   the bar; norm: the floor is kept; the weight lands on the avoidable part, the glass someone left) and *the honored
+   custom* (shoes off at a host's door; writes regard). The trip itself, the watch and sizes are neutral.
+5. **Continuity** — footing is the same in every epoch; soles go bare and sandal → leather and hobnail → rubber;
+   every timepiece answers the same commands at its own ceiling (fingers on a pulse → a nurse's watch → the
+   smartwatch). The mechanical watch is Wheel–Engine, the smartwatch Signal.
+6. **Economy** — produces demand for shoes, socks, the shoemaker, the mender, watches, and the medic (blisters, a
+   turned ankle); calluses lower shoe demand, honestly; a shop's size run is real inventory, so which sizes it
+   carries is the shopkeeper's call. The smartwatch is a maker's device; the demand was there (the time, the body);
+   it feeds the consumer chamber.
+7. **Governance** — one rule judges a person: a venue's *no shoes, no service*, on the house rule's own criterion,
+   readable, on the mechanism sanitation shipped. Negligence (R8) writes to the accountability ledger, whose blame is
+   derived and readable.
+
+### Rulings from the pass
+
+- **R1 — Hazards are readable, vary over time, and remember who left them** — seeded like the weather, readable by
+  `look`; a dropped thing that is a hazard records who dropped it. *(lens 3a)*
+- **R2 — Grip and hazard are material physics, on the material rows** — a new material brings its own grip with no
+  kernel change. *(lenses 1, 2)*
+- **R3 — Shoemaking to a foot is in this build**, on the existing leatherwork: cut to the measured foot, sew, and it
+  fits that one person. *(lens 2 — the Elves and the Shoemaker)*
+- **R4 — The same commands in every epoch** — `measure pulse`, elapsed time and the timers each answer at the
+  instrument's ceiling. *(lens 5)*
+- **R5 — A smartwatch's body readings are its wearer's** — anyone else looking at it sees the time. *(lens 7,
+  measurement.md)*
+- **R6 — Which sizes a shop stocks is the shopkeeper's**, a stock-row choice — grain, not law. *(lens 6)*
+- **R7 — The horology Discipline gap is recorded**, left to the clockmaker's trade on the horology slate. *(lens 1)*
+- **R8 — A trip over a hazard someone left is negligence** (owner, 2026-12-25: *"yes negligence"*) — written to the
+  accountability ledger as harm by whoever left it; the careless-host trope reads it.
+- **R9 — A cobbler on Market Street** (owner, 2026-12-25) — the shoemaker and mender in the alpha launch world, so
+  sizes, bespoke fit and the trip's cure are playable at alpha. The test-fixtures cobbler on Mayfield Row stays as it
+  is.
+
+> The owner, on R8: *"I rolled my ankle 3 weeks ago … it's all just from having a bunch of shit on my floor to trip
+> over in the middle of the night. I could have learned a lesson from this game."*
+
 ## Open, in order
 
-1. **The lens pass** over the whole package (the lens-pass skill), then the reuse ledger for the plan.
-2. Anything the owner changes in W6–W12.
+1. **Where watches are sold at alpha** — the cobbler (R9) is the shoemaker; a watch seller is not yet placed.
+2. **The reuse ledger for the plan.**
