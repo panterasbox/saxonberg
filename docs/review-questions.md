@@ -653,3 +653,13 @@ say what it does. Fix, re-screenshot, repeat. *Evidence:* forums !916 — the ow
 explained nothing, unlabeled buttons, a wall of statutes in the list, dead space and posts that ran together; three
 visual-pass rounds followed (*"you need to be running more posts with different bodies and click around … I dont
 want to have to ditch back into claude design for this"*).
+
+### B9. Does the data sent with a line say more than the line does?
+
+For every line that withholds something — *someone*, *something in the hold tongue*, a redacted or distant form — read
+the whole frame that carries it, not only its text: the payload's `speaker`, `target` and `text`, and `meta`. A client
+shows it, `recall` keeps it and an NPC's witness reads it, so whatever the line hides must be absent from the frame.
+Test it by searching the delivered frame's JSON for the hidden id, name and words. *Evidence:* culture and language
+!923 — a shout heard from the next room read *"someone shouts"* while its payload named the shouter; the words had
+been stripped for language and the identity had not. The unit tests and the drive read the line and passed; the
+finalize audit found it.
