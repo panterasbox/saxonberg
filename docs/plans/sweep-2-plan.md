@@ -618,6 +618,48 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   noise. **80 sites on 33 files** (51 tags, 29 content paths, no trade name). **G9 `lint:payload-folds`** counts a
   field as folded when the pour (`blendPayloads`, `transfer`) names it OR names a class its declaring module exports
   (`new Moisture(to).stampState(…)` folds `water`): **24 of 38 fields** unfolded; prints, exits 0.
+- **D45 — the delivery trio waits for the owner; the routing rules landed (build W5).** `HasInteractive` gained
+  `getRoutingRules()` answering empty (H3: `Login` keeps none; `Avatar` still reads `console.routing`).
+  `sendMessage` / `handleMessage` / `handleEnvelope` did NOT move: each is a `for … of this.interactives`, which
+  `lint:set-scans` flags M2c and the allowlist already holds as `FP` (*a holder's own sockets*) on
+  `Avatar.sendMessage`, `Login.handleMessage`, `Login.handleEnvelope`. Moving them re-keys those three lines to
+  `HasInteractiveMixin.*`, and `lint:ceiling-rises` counts a re-keyed line as an added one (D18, the D39 precedent).
+  Reshaping the loop to slip the classifier would be the dodge. **For the owner:** approve the three-line re-key (same
+  rule, same verdict, three out and three in); W6a then moves the trio in a gate-files commit quoting it. ⚠ **W6a
+  must also reorder `Login`**: it composes `SensorMixin` OUTSIDE `HasInteractiveMixin`, so Sensor's no-op
+  `handleMessage` would shadow the default the moment Login's override goes; compose Sensor inside (as `Actor` does
+  for the avatar family). And a default that stamps `meta.feeds` gives Login's frames the catch-all feed, which they
+  lack today: check the front door's client reads it the same before deleting Login's handlers.
+- **D46 — the arrival look moved to `FocusedMixin` outright; its callers narrow now (build W5).** Keeping a no-op
+  `autoLookOnArrival` on `MobileMixin` "until W6b" put one name on two mixins of every avatar, and
+  `lint:mixin-shadows` went 51 / 50. So `MobileMixin`'s member and its interface line are deleted in W5 and the eight
+  callers ask `MixinApi.isFocused` first (`Mobile.teleport`, `crossExit` ×2, `Line`, `Rope`, `GotoController`, the
+  water pack's `ReachWarren`, the transport pack's `Boat` ×2; `Avatar.enter` is focused by construction) — W6b's
+  narrowing, pulled forward. `FocusedMixin` composes over an ABSTRACT giver base (`GiverBase`, the `HasLineMixin`
+  precedent), so the look calls `forceCommand` without asking whether its host gives commands (no G4 site);
+  `lint:host-branches` `Mobile.ts` 8 → 7 (the two narrowings in the old look went; `teleport`'s `isFocused` is a real
+  branch and is counted). Two concealment tests composed Focused UNDER `CommandGiverMixin` (never production's
+  order) and were turned round. The `movement.arrivalCommand` setting is still declared in `MobileMixin`'s schema
+  (W6b moves it with the schema).
+- **D47 — `autoIntroduceOnArrival` stays on `MobileMixin` (build W5).** Its second half is the ROOM answering an
+  arrival: an occupant who opted in (`social.autoIntroduce`) introduces themselves to whatever walks in, an NPC
+  included. Moving it to `FocusedMixin` drops that for every NPC arrival, which a player would see. Requirements
+  decision 1 (behavior preserved) chose; W6b must not narrow its callers.
+- **D48 — `callTraverseHook` is deleted in W5, not W6b (build W5).** With D12's defaults on `ExitableMixin`
+  (`canEnter` ok, `onEntered` / `onExited` nothing) and `MobileMixin.onTraversed` (nothing), the crossing asks them
+  directly inside its `isExitable` branches; a destination that does not compose `Exitable` still skips them, exactly
+  as today. The typed throw for such a destination waits for W6b's destination census, D12's own order.
+- **D49 — G7 `lint:hook-chains` as measured (build W5).** A witness is READ from its declaration: `@hook`, a doc
+  telling overrides to chain `super.<its own name>(`, and a `void` / `Promise<void>` return — so a veto
+  (`canEvict`'s 88 unconditional answers, `canDestruct`, `canEnter`) is not one; a root-class declaration and an
+  inert canonical default are terminals; a `Base.prototype` probe is not a chain. A hook caller binds
+  `x = obj[param]`, probes `typeof x === 'function'` and calls `x` (a reflective `get${Cap}` read is not counted).
+  **Baseline: 25 witnesses, 72 sites** — `onCreate` 38, `onEntered` 6, `onRestored` 5, `onExited` 4,
+  `rebaseClocks` 4, `onDestruct` 3 (`Avatar`, `Employed`, `Behaved`: W6b takes it to 0), `announceSessionPresence`
+  2, `comeIntoView` 2, `onLinkdead` 2, `onTraversed` 2, `onDefeated` 1, `onDefeatedFoe` 1; callers
+  `ContainmentLogic` 1, `TestHarnessLogic` 1 (`stage`, the test world's by-name mutator). `callDestructHook` is gone:
+  `Stuff` gained a `@hook` terminal `canDestruct()` (ok) and `#destructCore` calls both hooks directly, through the
+  proxy so a shadow still answers first (D10).
 
 ## Host placement
 
@@ -769,6 +811,14 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   onto `HasInteractive` with `Avatar` and `Login` still overriding (deleted in W6a); D10's direct calls in
   `#destructCore` and the `canDestruct` terminal; the arrival pair onto `Focused` with `Mobile` forwarding until
   W6b; D12's defaults on `Exitable`; G7 pinned at census.
+  ✅ **Done (build W5), with the delivery trio held for the owner (D45).** `Stuff.canDestruct` terminal and direct
+  destruct hooks (D10); the arrival look on `FocusedMixin` with every caller narrowed now (D46; the introduce stays,
+  D47); D12's defaults on `Exitable` + `Mobile.onTraversed`, and `callTraverseHook` deleted (D48); `getRoutingRules`
+  on `HasInteractive`; G7 at 72 sites (D49). Surprise: a same-name default on Mobile is a mixin shadow, so a
+  "forwarding" seam was not available. World boot (`reset:db`, 2019, 10.5 min): `platform-smoke` 9/10 (the stale
+  `/platform/help` step); `identity-kernel` green; `avatar-family` 6/7 — step 4 (the circle door's `cockpit` says
+  *went-wrong*: `LaborLogic.played` → `accountOfBody` → `getUser()` denied across the sandbox boundary) is red on
+  master in a fresh world, issue #378, and no file on that path is touched by this branch.
 
 ### Stage B — shared files
 
