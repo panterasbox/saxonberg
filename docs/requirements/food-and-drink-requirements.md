@@ -100,7 +100,8 @@ from upbringing, choices in a recipe, the larder, the kitchen, and the check tha
 - **How you slept** is told in two ways today, well or badly. A middling night gets its own words, so bedrolls and straw, which
   rate the same as the cushions, read differently too.
 - **The bar's stock, par sheet and Market Street** are being edited by the front-page build now; this build merges after it.
-- **Wearables** owns *implicit parents* and new house norms; **sweep-2** changes how NPC state is kept. This build reuses both.
+- **Wearables** owns *implicit parents* and new house norms; **sweep-2** moves
+  the sign-in and sign-out code the lounge's lines attach to.
 - **The Hinkley kitchen, the cookhouse and the café** gain the wider cookware and must still cook what they cook today.
 - **Rations, dog loaf and animal feed** pass through the same change; a kept animal must still eat.
 
@@ -463,7 +464,8 @@ and whether it is hot, in words.
   newcomer finds out. *(lens 3a)*
 - **R11 · Stew cannot taste.** He cooks by thermometer: his pizza never varies, and he cannot say if it is good. *(lens 3a)*
 - ⟡ **R12 · Stew holds a second seat, cook, beside cleaner.** An ordered pizza goes ahead of a clean restroom; a round without an
-  order waits for it. *(lens 6: two real jobs, and each has a place a player can take)*
+  order waits for it. *(lens 6: two real jobs)* The seat is his alone: no seat at the bar has a player
+  opening (the owner, front-page D82, 2026-12-25).
 - ⟡ **R13 · The kitchen's oven is hot enough for pizza** (about 700 K) and runs on the lounge's own mana. *(lens 1)*
 - ⟡ **R14 · Every dish has a first time.** Anything that can be cooked in one act can first be worked out by hand, bread included.
   *(lens 1)*
@@ -478,7 +480,7 @@ and whether it is hot, in words.
    373 K explains by itself why boiled meat never browns. *Invariant.*
 2. **Expression** — the eight named dishes are the audit; none can be made today. *Grain.*
 3. **3a Immersion** — hot food is hot, a burnt dish reads burnt, and what is in the pot is what you taste. *Invariant.*
-   **3b Participation** — cook, host, server and guest are places somebody fills; Stew's seat has an opening beside it. *Grain.*
+   **3b Participation** — cook, host, server and guest are places somebody fills, though at launch the bar's own seats are its staff's. *Grain.*
 4. **Values** — hospitality, sharing, restraint. Choosing to feed someone, and respecting what they won't eat, have no right answer
    the game computes. *Grain.* ⚠ **Gap:** gratitude is thin; only the cook who is present ever learns the plate was finished.
 5. **Continuity** — hands, a horn spoon, silver and a takeout box all answer `eat`. Who held the obsolete half: the household cook,
