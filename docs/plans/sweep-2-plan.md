@@ -528,6 +528,48 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   doc's old caution (*a unique index that fails takes the boot down*) is no longer true — `createIndexes` builds each
   index in isolation — and was replaced. I3 also narrows `everCast` to `{ voter, vote: $in }`.
 
+- **D31 — a new `KeptRegistry` retires the marks of the one before it (build W3).** K5's unit test failed only in
+  the full file: `StuffApi.clearAll` drops the registry without `onDestruct`, so its epochs never went stale and a
+  class it had marked quiet (`feeds = false`) skipped every later report — every later registry's derived keeper
+  went unfed by that class. The registry's constructor stales the epochs of the one standing before it (a private
+  static holding only the epoch pair, never the registry; `redraw` keeps it on the current draw epoch). Production
+  replaces the registry only by destruct, so this is test-world hygiene that also closes a real seam.
+- **D32 — the `rows` feed gains `within` (build W3).** The grid's rows are found by branch under any root
+  (`findByPathInfix('/idea/grid/')`), which a prefix cannot name; `'/'` would recompile the grid on every row save.
+  `within: ['/idea/grid']` is looked up by each run of the written path's segments (keyed, O(segments²), a handful).
+  Not new substrate: the same index the `under` lookup uses, one more key shape. The decoy kinds use `under: ['/']`
+  (an identifiable kind may sit under any root; writes are rare and the rebuild is one `findWhereDataHas`).
+- **D33 — the grid and drainage keepers hold the ROWS, not the compiled form (build W3).** The compiled grid carries
+  live runtime state (source handles, readings refreshed on the hour tick, mutated in place), which is no keeper's
+  business. So `ROWS` is a `values` keeper whose value is the rows as read; `index()` awaits it and recompiles when
+  the value is a new one (identity), while the sync reads keep serving the old compile until the new lands — no dark
+  window, unlike `invalidateCache`. A row change is therefore heard at the next ASYNC read (the hour tick's dispatch
+  at the latest, any `trace`/`look`/cut sooner). `invalidateCache` (HMR, staging) now recompiles the same kept rows;
+  the water test that changed rows behind the funnel's back and called it was rewritten to the funnel.
+- **D34 — the shadow event also carries an imposed disguise (build W3).** No production `Shadow` subclass exists, so
+  firing from `ShadowApi` alone changes nothing a player sees; requirements step 32 is a disguise, which is
+  `DisguisableMixin`, not a shadow. `setDisguise` fires `ShadowChangedEvent` (cause `mutate`, shadow `'disguise'`)
+  keyed to the body, only when the disguise really changes (a held veil re-imposes it every reconcile). ⚠ A WORN
+  hood changes the disguise through the slot substrate, which fires only the `occupants` field change — a card
+  whose field filter lacks `occupants` may not re-read the name. W12's step 32 should stage the imposed (veil) path
+  and check the worn one; if it is stale, that is a follow-up, recorded here, not hidden.
+- **D35 — the decoy is seeded, so it changed (build W3).** Q10 picks `kinds[FNV(signature) % n]` over the
+  identifiable-kind rows sorted by path (abstract rows excluded, the item's own kind stepped past). The shipped
+  rule named the FIRST loaded identifiable instance's name; which decoy a given item names therefore differs from
+  master — step 27 asks for exactly this (a decoy kind, the same one twice). `MagicApi.decoyNameFor` is deleted.
+- **D36 — #156 makes strays evictable (build W3).** `Bonded.canEvict` answered a boolean; the sweep reads `.ok`, so
+  `undefined` vetoed EVERY bonded animal, kept or stray, and the layers beneath were never asked. It answers the
+  contract and chains `super`; a stray idle past the threshold is now reclaimed, as its own docstring always said.
+- **D37 — `HeadSeed` → `HerdRegistry`: five public methods, two private (build W3).** `headSample`, `headFrame`,
+  `fleshRatePerMin(herdFed, frame)` (the tail folded in, so the body and the tally call one rule),
+  `conditionAfter`, `replayCondition`; `tailFactor` and `satiationFor` are private. The hash is the kernel's
+  `Seeded.ofString` (identical FNV-1a; the pack's copy is gone). `Livestock.partitionFlesh` finds the register by
+  path, keyed, and falls back to the body's own rule if it is not resident. `lint:lib-statics`' `@internal` tally
+  210 → 203; the ceiling is untouched (the class was tagged).
+- **D38 — ceiling falls (build W3), their own commit:** `lint:api-gates` 1529 → 1528 (`MagicApi.decoyNameFor` was
+  ungated), `logic-state` `PerceptionLogic` 3 → 1 (the two modality maps), `RegistryWideReaders` high water
+  13 → 12.
+
 ## Host placement
 
 | thing | host | what composing it claims | hosts that answer yes |
@@ -659,6 +701,12 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   `/platform/help` step only).
 - **W3 — caches and small keepers.** The five-cache table but the online maps; K5; Q10; #156 (`Bonded.canEvict`
   returns a `VetoResult`); `HeadSeed` → `HerdRegistry`. *Drive:* 27, 32, 25's pet half, pets.
+  ✅ **Done (build W3).** K5 (`attendant.leased`, derived, the point reports its own queue/lease writes) and Q10
+  (`magic.decoyKinds`, rows under `/`, seeded by the item) landed, swapping the attendant and magic
+  `RegistryWideReaders` pairs for the layer's `rebuild` (13 → 12); shadows and an imposed disguise fire
+  `ShadowChangedEvent`; the modality maps are gone; the grid and drainage keep their ROWS (D33, a new `within` feed,
+  D32); `HasLine` re-finds the works; #156; `HeadSeed` → `HerdRegistry` (D37). Surprise: a registry dropped by
+  `clearAll` left classes marked quiet forever (D31).
 - **W4 — `@internal`, the uncontended four, and three census gates.** `Freshness`, `CombatNarration`,
   `ArchiveEvent` (D14); `combatant.moraleBand()` and `material.servingKgOf()`; G4, G5, G9. *Acceptance:* each moved
   static's callers compile against the Api; the three packs that call `Freshness` pass their own vitest.
