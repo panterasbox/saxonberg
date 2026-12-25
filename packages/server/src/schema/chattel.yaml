@@ -28,8 +28,16 @@ reset: wipe
 # ⭐ No `place` and no `pin` index (persistence-model D9, N8): a good is kept
 # by its container, never placed by its owner, and the residency pin rides
 # the `holder_snapshots` record (its `pinned` index).
-# ⚠ A unique index on `chattelId` would enforce the invariant above rather
-# than merely stating it — but a unique index that fails to build takes the
-# BOOT down, and that is a decision about existing data rather than a fix
-# for this build's regression. Left for its own call.
-indexes: []
+indexes:
+  - keys: { chattelId: 1 }
+    unique: true
+    partialFilterExpression: { chattelId: { $gt: '' } }
+    why: |
+      The row for one good (`ChattelRecord.findByChattelId`) — read on the
+      release of every titled good when it is destroyed, and on every
+      transfer. Unique because the invariant above says one row per
+      `_chattelId`; partial on a non-empty id, so an unstamped row is never
+      a duplicate. ⚠ `$gt: ''`, not `$type: string`: the planner cannot see
+      that an equality on a string implies its type, so a `$type` partial is
+      never chosen for `{ chattelId: x }` (explained, sweep-2 W2). (Each index is built on its own at boot, so a row
+      the index refuses fails that index alone, loudly — not the boot.)

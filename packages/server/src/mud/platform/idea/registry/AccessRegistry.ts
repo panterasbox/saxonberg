@@ -356,15 +356,24 @@ export default class AccessRegistry extends AccessRegistryBase {
     if (subject === null) return [];
     const memberKey = this.memberKeyOf(subject);
     if (memberKey === null) return [];
-    // ⭐ Asked of the OWNERS. `subjectIsOwnerMember` is the expensive
-    // half (it resolves groups, positions and offices), and it used to
-    // run once per parcel ROW on every access check; the registry now
-    // asks each distinct holder once and unions its extents.
-    const out = new Set<string>(
-      await ParcelApi.extentsHeldBy((owner) =>
-        this.subjectIsOwnerMember(subject, memberKey, owner),
-      ),
-    );
+    // ⭐ A person's own titles are a KEY — the identity, or its self-home
+    // form (`subjectOwnsAsPlayer`'s two stored forms) — one bucket each
+    // (sweep-2 K14). An institution's membership (staff, an appointing
+    // authority, a seat with its vacancy rule) is not a key the subject
+    // carries, so each institution holding title is asked once.
+    const out = new Set<string>();
+    const identity = subject.getIdentityPath();
+    if (identity) {
+      for (const templatePath of [identity, ParcelApi.homePathFor(identity)]) {
+        if (!templatePath) continue;
+        for (const extent of await ParcelApi.extentsOwnedBy({ kind: 'player', templatePath })) out.add(extent);
+      }
+    }
+    for (const extent of await ParcelApi.institutionExtentsHeldBy((owner) =>
+      this.subjectIsOwnerMember(subject, memberKey, owner),
+    )) {
+      out.add(extent);
+    }
     const home = ParcelApi.homePathFor(memberKey);
     if (home !== null && PlayerApi.isAvatarStuff(subject)) out.add(home);
     return this.withinAgentExtent([...out]).sort();

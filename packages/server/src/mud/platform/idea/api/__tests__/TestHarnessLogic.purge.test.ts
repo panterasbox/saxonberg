@@ -61,8 +61,8 @@ beforeEach(() => {
       ? [{ path: '/test/groups/testbed', name: 'testbed', members: ['/platform/agent/Avatar/p1'] }]
       : []);
   vi.spyOn(GroupApi, 'dropMember').mockResolvedValue(true);
-  vi.spyOn(ParcelApi, 'extentsHeldBy').mockImplementation(async (admits) =>
-    (await admits({ kind: 'player', templatePath: '/platform/agent/Avatar/p1' })) ? ['/world/testbed/annex'] : []);
+  vi.spyOn(ParcelApi, 'extentsOwnedBy').mockImplementation(async (owner) =>
+    owner.kind === 'player' && owner.templatePath === '/platform/agent/Avatar/p1' ? ['/world/testbed/annex'] : []);
   vi.spyOn(ParcelApi, 'transfer').mockResolvedValue(null);
   vi.spyOn(BankingApi, 'accountIdsOf').mockImplementation(async (owner) =>
     owner === '/platform/agent/Avatar/p1' ? ['acct-p1'] : []);

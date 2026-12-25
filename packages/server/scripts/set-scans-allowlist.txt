@@ -33,7 +33,6 @@ M1b | packages/content/trade-haulage/src/behavior/hauls.ts | destinationOf | fin
 D4 | packages/content/trade-haulage/src/idea/RateCardRegistry.ts | RateCardRegistry.cardsOf | DocumentApi.list | FP | indexed prefix read of one carrier's cards; answer is the whole list
 D4 | packages/content/trade-haulage/src/idea/WaybillRegistry.ts | WaybillRegistry.freightOf | DocumentApi.list | sweep-5 | census WARM; keep: index bills by (from,to,filedAt) or keep per-carrier leg counts on bill file
 D4 | packages/content/trade-haulage/src/idea/WaybillRegistry.ts | WaybillRegistry.receiptsOf | DocumentApi.list | FP | indexed prefix read; answer is every receipt of the bailee
-D2 | packages/content/trade-medicine/src/idea/reading/BankReading.ts | BankReading.custodyTrail | ChronicleEntry.find | sweep-2 | census HOT (per-command:analyze (blood bank reading)); keep: add an index {where:1} (or {where:1,tags:1}) on chronicles
 M1b | packages/content/trade-medicine/src/idea/reading/BloodReading.ts | BloodReading.systemMates | findByPathGlob | sweep-5 | bounded (census FINE): glob over species rows (content-bounded) to filter by blood system
 D4 | packages/content/trade-ranching/src/idea/HerdRegistry.ts | HerdRegistry.all | DocumentApi.list | sweep-5 | census WARM; keep: name/keyword index over herds kept on file/update
 M1b | packages/content/trade-ranching/src/idea/HerdRegistry.ts | HerdRegistry.reapStrays | findAllByTemplatePath | sweep-5 | census WARM; keep: index live Livestock by herdId on mint/destruct
@@ -106,9 +105,7 @@ M2 | packages/server/src/mud/lib/banking/SupplyAggregate.ts | SupplyAggregate.al
 M1b | packages/server/src/mud/lib/behavior/restocks.ts | isFungible | findAllByTemplatePath | FP | trie keyed lookup, takes [0]
 M1b | packages/server/src/mud/lib/boundary/Exitable.ts | ExitableMixin.getObviousNeighbours | findAllByTemplatePath | FP | trie keyed lookup per exit
 M2c | packages/server/src/mud/lib/character/Avatar.ts | Avatar.sendMessage | for-of interactives | FP | per-object own interactives
-D2 | packages/server/src/mud/lib/chattel/ChattelEvent.ts | ChattelEvent.findByChattelId | ChattelEvent.find | sweep-5 | bounded (census FINE): UNINDEXED find by chattelId; unused today
 D1 | packages/server/src/mud/lib/chattel/ChattelRecord.ts | ChattelRecord.findAll | ChattelRecord.find | LEGIT | boot index rebuild source
-D2 | packages/server/src/mud/lib/chattel/ChattelRecord.ts | ChattelRecord.findByChattelId | ChattelRecord.find | sweep-2 | census HOT (per-event:destruct of every titled good (ChattelApi.release)); keep: add an index {chattelId:1} (unique) on chattel
 M1 | packages/server/src/mud/lib/command/CommandController.ts | CommandController.resolveScreen | findByMixin | sweep-5 | census WARM; keep: index displays by paired driver on pair/unpair
 D1 | packages/server/src/mud/lib/config/AppSettings.ts | AppSettings.warm | AppSettings.find | LEGIT | boot warm
 M2c | packages/server/src/mud/lib/connection/HasInteractive.ts | HasInteractiveMixin.getPortraitUrl | for-of interactives | FP | per-object own interactives
@@ -118,7 +115,7 @@ M3 | packages/server/src/mud/lib/document/DocumentCatalogue.ts | DocumentCatalog
 D4 | packages/server/src/mud/lib/expanse/FrameSited.ts | FrameSitedMixin.lyingHere | DocumentApi.berthRollOf | FP | indexed exact-path read of one berth roll
 M1 | packages/server/src/mud/lib/ground/Floor.ts | FloorMixin.supportLoadKgOf | getDeepContents | FP | per-object subtree mass of one occupant
 M1 | packages/server/src/mud/lib/husbandry/Bonded.ts | BondedMixin.takeName | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: name index over connected avatars kept on connect/rename
-D1 | packages/server/src/mud/lib/parcel/ParcelRecord.ts | ParcelRecord.findAll | ParcelRecord.find | sweep-2 | census HOT (per-command:let/evict (heldUnitOf), ascent gate, estate); keep: grant-holder index in ParcelRegistry kept on grant/revoke (or db index on grants.holder)
+D1 | packages/server/src/mud/lib/parcel/ParcelRecord.ts | ParcelRecord.findAll | ParcelRecord.find | LEGIT | the rebuild source only: ParcelRegistry.rebuildIndex (boot) and the kept extents' rebuild; every per-act read is a kept bucket (sweep-2 W2, K14)
 D3 | packages/server/src/mud/lib/persistence/Document.ts | Document.find | PersistApi.find(?) | FP | generic find forwarder
 M3 | packages/server/src/mud/lib/persistence/KeyedHosts.ts | KeyedHosts.find | KeyedHosts.all() | FP | keyed pair index lookup
 M1b | packages/server/src/mud/lib/persistence/Persistable.ts | PersistableMixin.reseedCast | findAllByTemplatePath | FP | StuffApi.findAllByTemplatePath is a PathTrie keyed lookup (exact + own subtree), not a world scan
@@ -151,7 +148,6 @@ M2c | packages/server/src/mud/platform/idea/Login.ts | Login.handleMessage | for
 D4 | packages/server/src/mud/platform/idea/ShipRegister.ts | ShipRegister.entries | DocumentApi.list | LEGIT | whole-register listing over an indexed path prefix (caller not found; entryNamed is keyed)
 D4 | packages/server/src/mud/platform/idea/api/AccessTokenLogic.ts | AccessTokenLogic.held | DocumentApi.accessTokensOf | FP | card-key indexed read (playerId)
 M2 | packages/server/src/mud/platform/idea/api/AccessTokenLogic.ts | AccessTokenLogic.stampUse | for-of lastStamped | FP | prunes a tiny last-minute throttle map
-D2 | packages/server/src/mud/platform/idea/api/AccountabilityLogic.ts | institutionRecordImpl | AccountabilityEvent.find | sweep-2 | census HOT (per-command:chronicle (institution record)); keep: add indexes {victimFor:1} and {killerFor:1} on accountability_events
 M1 | packages/server/src/mud/platform/idea/api/AddressLogic.ts | AddressLogic.settleStreetLighting | findByMixin | LEGIT | nightly settlement of every lit street (whole-set by design)
 M1 | packages/server/src/mud/platform/idea/api/AppLogic.ts | AppLogic.tellEveryone | getAllInteractives | LEGIT | broadcast to every connection
 M1 | packages/server/src/mud/platform/idea/api/AttendantLogic.ts | AttendantLogic.allPoints | findByMixin | sweep-2 | census HOT (per-tick:15s lease sweep + per-event:player disconnect); keep: keep a set of points with live leases/queue (add on lease/enqueue, drop when empty) + customer→points map
@@ -254,12 +250,8 @@ D3 | packages/server/src/mud/platform/idea/api/PackLogic.ts | dbRowForKey | Pers
 D3 | packages/server/src/mud/platform/idea/api/PackLogic.ts | stampedRowsOf | PersistApi.find(?) | LEGIT | pack install plan
 D3 | packages/server/src/mud/platform/idea/api/PackLogic.ts | stampedRowsOf | PersistApi.find(?) | LEGIT | pack install: rows stamped by the pack
 M1b | packages/server/src/mud/platform/idea/api/PackLogic.ts | ensureOrganizationsResident | findAllByTemplatePath | FP | byTemplatePath index lookup
-D1 | packages/server/src/mud/platform/idea/api/ParcelLogic.ts | ParcelLogic.parcelsOnFeeder | ParcelRecord.findAll | sweep-5 | bounded (census FINE): cold-box fallback scan of all parcels
-D1 | packages/server/src/mud/platform/idea/api/ParcelLogic.ts | ParcelLogic.parcelsOnReach | ParcelRecord.findAll | sweep-5 | bounded (census FINE): cold-box fallback scan of all parcels
-D1 | packages/server/src/mud/platform/idea/api/ParcelLogic.ts | ParcelLogic.parcelsOnWaterSource | ParcelRecord.findAll | sweep-5 | bounded (census FINE): cold-box fallback scan of all parcels
 M1b | packages/server/src/mud/platform/idea/api/ParcelLogic.ts | ParcelLogic.offlineExtent | findAllByTemplatePath | FP | byTemplatePath index lookup per node
 D1 | packages/server/src/mud/platform/idea/api/PartyLogic.ts | bootImpl | PartyRecord.find | LEGIT | boot: re-materialize every durable party
-D1 | packages/server/src/mud/platform/idea/api/PartyLogic.ts | musterImpl | PartyRecord.find | sweep-2 | census WARM; plan K/Q table; keep: query {memberIds: memberId} (index already exists)
 M1b | packages/server/src/mud/platform/idea/api/PerceptionLogic.ts | loadCaches | findByPathGlob | FP | path-glob over the fixed modality vocabulary (boot cache)
 D1 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | recordsCitingImpl | PersistedRecord.find | LEGIT | pack install: one cursor pass when a plan drops rows
 D1 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | snapshotCensusImpl | PersistApi.distinct | LEGIT | admin snapshot census
@@ -315,8 +307,6 @@ D1 | packages/server/src/mud/platform/idea/api/TemplateLogic.ts | TemplateLogic.
 D2 | packages/server/src/mud/platform/idea/api/TestHarnessLogic.ts | TestHarnessLogic.sweepScaffold | PersistApi.find(content) | LEGIT | test harness scaffold sweep
 M1 | packages/server/src/mud/platform/idea/api/TestHarnessLogic.ts | TestHarnessLogic.pinDaylight | findByMixin | LEGIT | test harness
 M1 | packages/server/src/mud/platform/idea/api/TestHarnessLogic.ts | TestHarnessLogic.purgeTestLitter | connectedAvatars | LEGIT | test harness purge
-D2 | packages/server/src/mud/platform/idea/api/VoteLogic.ts | VoteLogic.everCast | Ballot.find | sweep-2 | census HOT (per-command:floor veto (PM only)); keep: add an index {voter:1} on ballots
-D2 | packages/server/src/mud/platform/idea/api/VoteLogic.ts | VoteLogic.holdsOpenPosition | Ballot.find | sweep-2 | census HOT (per-command:compact character change (compactLockOf)); keep: add an index {voter:1} on ballots (compound {vote,voter} can't serve voter alone)
 D2 | packages/server/src/mud/platform/idea/api/VoteLogic.ts | VoteLogic.readRoll | User.find | sweep-2 | census HOT (per-command:floor (house roll/count, bills, govern screen) + ranked close); keep: add an index {playerIds:1} on users
 D4 | packages/server/src/mud/platform/idea/api/VoteLogic.ts | VoteLogic.openVotes | DocumentApi.findKept | FP | findKept card key open=true (indexed); open votes are few
 D4 | packages/server/src/mud/platform/idea/api/VoteLogic.ts | VoteLogic.pollsUnder | DocumentApi.findKept | FP | findKept on card key parent=eq (indexed kind+keys)
@@ -394,8 +384,7 @@ M2 | packages/server/src/mud/platform/idea/registry/CardRegistry.ts | CardRegist
 M2 | packages/server/src/mud/platform/idea/registry/CardRegistry.ts | CardRegistry.sweep | cards.entries() | LEGIT | eviction sweep over every card
 D1 | packages/server/src/mud/platform/idea/registry/ChattelRegistry.ts | ChattelRegistry.rebuildIndex | ChattelRecord.findAll | LEGIT | boot rebuild of chattel index
 M2 | packages/server/src/mud/platform/idea/registry/ForumSubscriptionRegistry.ts | ForumSubscriptionRegistry.routeFire | for-of indexSubs | LEGIT | fires to the kept set of index subscribers (all are the audience)
-D1 | packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts | LocationGraphRegistry.allNodes | PlaceNode.find | sweep-2 | census HOT (per-event:content row save (checkGraph via DomainHook.keepGraph) + nodesInExtent/reprojectExtent); keep: range query on identity prefix (identity indexed); scope checkGraph to the row's neighborhood
-D2 | packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts | LocationGraphRegistry.removeRowImpl | PlaceNode.find | sweep-2 | census HOT (per-event:content row save/delete (projectRow via DomainHook.keepGraph)); keep: add an index {template:1} on location_graph
+D1 | packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts | LocationGraphRegistry.allNodes | PlaceNode.find | LEGIT | the whole graph IS the answer: the rebuild's generation sweep, the per-generation materialized view (graphView), the unscoped check and the publish audit; the per-save check reads the row's neighborhood and the extent reads an identity range (sweep-2 W2, Q1)
 M2 | packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts | LocationGraphRegistry.deriveMarks | for-of liveMarks | LEGIT | part of mark re-derivation (rebuild)
 M2 | packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts | LocationGraphRegistry.skylineNow | liveMarks.values() | sweep-5 | census WARM; keep: spatial index of marks by region; cache already per vantage
 M2 | packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts | LocationGraphRegistry.skylineNow | marks.values() | sweep-5 | census WARM; keep: spatial index of marks by region; cache already per vantage
@@ -409,14 +398,7 @@ M2 | packages/server/src/mud/platform/idea/registry/MqlSubscriptionRegistry.ts |
 M2 | packages/server/src/mud/platform/idea/registry/MqlSubscriptionRegistry.ts | MqlSubscriptionRegistry.pokeSubscriptions | for-of registry | sweep-5 | census WARM; keep: bucket the registry by holder
 M3 | packages/server/src/mud/platform/idea/registry/OfficeRegistry.ts | everyOffice | catalogue().all() | sweep-5 | bounded (census FINE): bounded office catalogue filtered by body
 M4 | packages/server/src/mud/platform/idea/registry/OfficeRegistry.ts | OfficeRegistry.founderAccount | for-of founderPlayerIds | FP | census gap g2: the founder's few player ids
-D1 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.heldUnitOf | ParcelRecord.findAll | sweep-2 | census HOT (per-command:let/evict a unit (LettingWarren) + remodel); keep: add a holder index (grant holder) or registry map holder->unit
-D1 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.heldUnitsOf | ParcelRecord.findAll | sweep-2 | census HOT (per-event:escheat + residence Ascent gate (on let)); keep: add a holder index on parcel grants / registry map holder->units
 D1 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.rebuildIndex | ParcelRecord.findAll | LEGIT | boot rebuild of parcel index
-M2 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.deindexExtent | for-of byFeeder | sweep-2 | census WARM; plan K/Q table; keep: reverse map extent -> feeder
-M2 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.deindexExtent | for-of byOwner | sweep-2 | census WARM; plan K/Q table; keep: reverse map extent -> owner key
-M2 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.deindexExtent | for-of byReach | sweep-2 | census WARM; plan K/Q table; keep: reverse map extent -> reach
-M2 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.deindexExtent | for-of byWaterSource | sweep-2 | census WARM; plan K/Q table; keep: reverse map extent -> water source
-M2 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRegistry.extentsHeldBy | for-of byOwner | sweep-2 | census HOT (per-command:teleport/broadcast/CMS tree/lens (AccessApi.heldExtents) + escheat); keep: index extents by member key (player; group/position membership change)
 M2 | packages/server/src/mud/platform/idea/registry/ReactionRegistry.ts | ReactionRegistry.cancelSink | for-of scopeSinks | sweep-5 | bounded (census FINE): scope set small
 M2 | packages/server/src/mud/platform/idea/registry/ReactionRegistry.ts | ReactionRegistry.flush | interactiveSinks.values() | sweep-5 | census WARM; keep: index sinks by scope they see
 M2 | packages/server/src/mud/platform/idea/registry/ReactionRegistry.ts | ReactionRegistry.flush | scopeSinks.values() | sweep-5 | census WARM; keep: index sinks by scope

@@ -29,4 +29,8 @@ invariants:
     or a restamp.
 sandbox: refuse
 reset: wipe
-indexes: []
+indexes:
+  - keys: { chattelId: 1 }
+    why: |
+      One good's chain of title (`ChattelEvent.findByChattelId`), oldest
+      first — the history a transfer dispute or an audit reads.

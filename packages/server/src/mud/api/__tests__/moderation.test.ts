@@ -207,8 +207,8 @@ function standUpPost(): Person {
   post.positions = [
     { key: 'moderator', label: 'keeping the channels', noun: 'moderator', wageRate: 0, moderates: { acts: ['delete', 'mute', 'eject'], levels: ['character'] } as never },
   ];
-  vi.spyOn(ParcelApi, 'extentsHeldBy').mockImplementation((async (admits: (o: { kind: string; templatePath: string }) => Promise<boolean>) =>
-    (await admits({ kind: 'organization', templatePath: POST_ORG })) ? ['/test/post/channels'] : []) as never);
+  vi.spyOn(ParcelApi, 'extentsOwnedBy').mockImplementation((async (o: { kind: string; templatePath?: string }) =>
+    o.kind === 'organization' && o.templatePath === POST_ORG ? ['/test/post/channels'] : []) as never);
   vi.spyOn(SubjectApi, 'subjectAt').mockResolvedValue(null);
   const mod = makeStuffAtPath(() => new Person(), '/test/agent/post-mod');
   (mod as unknown as { employments: unknown[] }).employments = [

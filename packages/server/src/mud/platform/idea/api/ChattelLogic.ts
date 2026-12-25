@@ -318,10 +318,10 @@ export class ChattelLogic extends ApiLogic {
       // ⭐ Who is ACTING — a forced NPC's make is the NPC's (tropes D4).
       const acting = ExecutionContextApi.getActor();
       const actor = acting instanceof Stuff ? acting : null;
-      if (actor && to !== null && isWhere(actor, to)) return ownerKeyOf(actor);
+      if (actor && to != null && isWhere(actor, to)) return ownerKeyOf(actor);
     } else {
       const author = ExecutionContextApi.getCausingAuthor() as Stuff | null;
-      if (author && to !== null) return ownerKeyOf(author);
+      if (author && to != null) return ownerKeyOf(author);
     }
     if (MixinApi.isCrafted(item)) {
       const maker = item.getMaker();
@@ -332,7 +332,8 @@ export class ChattelLogic extends ApiLogic {
 
   /** Rung 2 of {@link derivedTitle}: a person's hands (an estate, an organization) title what lands in them. */
   private handsTitle(to: Stuff | null): ChattelOwner | null {
-    return to !== null && to.isAgent() && (MixinApi.isEstate(to) || MixinApi.isOrganization(to)) ? ownerKeyOf(to) : null;
+    // (`!= null`: a destroyed good's container answers `undefined` — #264's sibling.)
+    return to != null && to.isAgent() && (MixinApi.isEstate(to) || MixinApi.isOrganization(to)) ? ownerKeyOf(to) : null;
   }
 
   /**

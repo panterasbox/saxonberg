@@ -366,9 +366,7 @@ async function moderatesImpl(bodyId: string): Promise<boolean> {
 async function reachOf(grant: ModerationGrant): Promise<ModerationNode[]> {
   const realm = settingOr(AppSettingKeys.moderationRealmOrganization, FALLBACK.realmOrganization);
   if (grant.organization === realm) return [new ModerationNode('realm')];
-  const extents = await ParcelApi.extentsHeldBy(async (owner) =>
-    owner.kind === 'organization' && owner.templatePath === grant.organization,
-  );
+  const extents = await ParcelApi.extentsOwnedBy({ kind: 'organization', templatePath: grant.organization });
   return extents.flatMap((e) => [new ModerationNode(`place:${e}`), new ModerationNode(`channels:${e}`)]);
 }
 

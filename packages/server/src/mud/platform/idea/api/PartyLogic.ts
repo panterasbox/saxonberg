@@ -634,7 +634,8 @@ async function musterImpl(
   const memberId = memberIdOf(member);
   // ⭐ One of YOUR crews, by its chosen name through the one rule (naming
   // overhaul D-C5 rule 6).
-  const records = (await PartyRecord.find<PartyRecord>({})).filter((r) => r.memberIds.includes(memberId));
+  // Your crews by the indexed roster (`parties {memberIds}`), never every crew.
+  const records = await PartyRecord.find<PartyRecord>({ memberIds: memberId });
   const named = GrammarApi.nameAmong(name, records.map((r) => ({ value: r, keywords: [r.name.toLowerCase()], title: r.name })));
   const rec = named.kind === 'one' ? named.one : named.kind === 'tie' ? named.tie[0]! : undefined;
   if (!rec) return { ok: false, reason: "no-such-crew" };

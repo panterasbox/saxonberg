@@ -597,7 +597,7 @@ export class VoteLogic extends ApiLogic {
     this.requireRecord('everCast');
     if (ns.length === 0) return false;
     const wanted = new Set(ns);
-    return (await Ballot.find<Ballot>({ voter: accountKey })).some((b) => wanted.has(b.vote));
+    return (await Ballot.find<Ballot>({ voter: accountKey, vote: { $in: [...wanted] } })).length > 0;
   }
 
   /** The held positions of a public vote — every ballot with an answer, as the count reads it. */

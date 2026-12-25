@@ -461,9 +461,7 @@ export class PlayerLogic extends ApiLogic {
       const heir = named && (await this.estateStateOf(named)) === 'active' ? named : '';
       const heirPrimary = heir ? await BankingApi.primaryAccountIdOf(heir) : null;
       // (3) Titles: up to the parent parcel's owner, or across to the heir.
-      const held = await ParcelApi.extentsHeldBy(
-        async (owner) => owner.kind === 'player' && owner.templatePath === identityPath,
-      );
+      const held = await ParcelApi.extentsOwnedBy({ kind: 'player', templatePath: identityPath });
       for (const extent of held) {
         let to: ParcelOwner = heir ? { kind: 'player', templatePath: heir } : { kind: 'organization', templatePath: TREASURY_PATH };
         if (!heir) {

@@ -193,7 +193,7 @@ describe('the estate reads the absent member\'s balance as the world (privacy-ho
     vi.spyOn(ContractApi, 'reconcileLoans').mockResolvedValue(undefined as never);
     vi.spyOn(ContractApi, 'recoverNote').mockResolvedValue(0);
     vi.spyOn(ContractApi, 'writeUnclaimed').mockResolvedValue(undefined as never);
-    vi.spyOn(ParcelApi, 'extentsHeldBy').mockResolvedValue([]);
+    vi.spyOn(ParcelApi, 'extentsOwnedBy').mockResolvedValue([]);
     vi.spyOn(ParcelApi, 'heldUnitsOf').mockResolvedValue([]);
     vi.spyOn(EmploymentApi, 'businessOfProprietor').mockReturnValue(null as never);
     const escheat = vi.spyOn(BankingApi, 'escheat').mockResolvedValue('tx');

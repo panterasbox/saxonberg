@@ -9,7 +9,7 @@
  * the parcel subsystem. This Api is the only legitimate path — the
  * narrow-entry pattern (one state home, one calling surface).
  *
- * `AccessApi` consults `ownerOf`/`extentsHeldBy` for
+ * `AccessApi` consults `ownerOf`/`extentsOwnedBy` for
  * ownership resolution (access-*decision* logic stays in the access
  * layer); the `subdivide`/`transfer` verbs mint titles; `DocumentLogic`
  * consumes the pure {@link ParcelApi.selfHomeOwnerOf} (the shared
@@ -142,17 +142,28 @@ export class ParcelApi {
   }
 
   /**
-   * ⭐ Every extent whose holder admits `subject`, under the caller's own
-   * `admits` test — the same holder dispatch `can` uses.
-   *
-   * Asked of the **owners**, not of the parcels: each distinct holder is
-   * tested once and its extents unioned, so the cost is bounded by how
-   * many holders there are rather than by how much land exists.
+   * ⭐ Every extent `owner` holds title to — one kept bucket, whatever
+   * else exists (sweep-2 K14). A person's titles: `{ kind: 'player',
+   * templatePath: <identity path> }`. The title register is public record.
    */
-  public static async extentsHeldBy(
+  @CallSecurity(SecurityPolicies.Public)
+  public static async extentsOwnedBy(owner: ParcelOwner): Promise<string[]> {
+    return logic().extentsOwnedBy(owner);
+  }
+
+  /**
+   * Every extent an INSTITUTION holds — a group, an office or an
+   * organization — whose holder passes the caller's `admits` test (the
+   * holder dispatch `can` uses). Each institution is asked once and its
+   * extents unioned. A person's own titles are not here: ask
+   * {@link extentsOwnedBy}. The access layer's question
+   * (`AccessApi.heldExtents`), and only its.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/AccessRegistry'))
+  public static async institutionExtentsHeldBy(
     admits: (owner: ParcelOwner) => Promise<boolean>,
   ): Promise<string[]> {
-    return logic().extentsHeldBy(admits);
+    return logic().institutionExtentsHeldBy(admits);
   }
 
   /**

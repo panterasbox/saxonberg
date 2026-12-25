@@ -273,7 +273,7 @@ beforeEach(async () => {
     org.getTemplatePath() === REALM_ORG ? 'the Constabulary' : 'the venue',
   );
   // The venue holds a hall — nowhere near a home.
-  vi.spyOn(ParcelApi, 'extentsHeldBy').mockResolvedValue(['/test/place/hall']);
+  vi.spyOn(ParcelApi, 'extentsOwnedBy').mockResolvedValue(['/test/place/hall']);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation(((id: string) =>
     signedIn && id === 'wren-1' ? member : undefined) as never);
   vi.spyOn(PlayerApi, 'avatarsOfUser').mockImplementation(((id: string) => (signedIn && id === 'wren' ? [member] : [])) as never);

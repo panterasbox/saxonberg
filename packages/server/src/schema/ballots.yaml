@@ -118,3 +118,10 @@ indexes:
       update of this row, and two racing first votes resolve to one row.
       Partial on `slip` being present. Its `vote` prefix is also the read
       that counts a vote's ballots.
+  - keys: { voter: 1 }
+    why: |
+      One account's ballots across every vote — the Compact-character
+      lock (`holdsOpenPosition`: does it hold an answer on an open
+      standing-counted vote) and the veto's `everCast`. The compound
+      `{vote, voter}` cannot serve `voter` alone: an index serves only its
+      prefix.

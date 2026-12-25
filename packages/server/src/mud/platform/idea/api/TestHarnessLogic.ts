@@ -1687,7 +1687,8 @@ export class TestHarnessLogic extends ApiLogic {
       }
     }
     // Titles under the scaffold, back to the pack's claim — one walk.
-    const held = keys.size > 0 ? await ParcelApi.extentsHeldBy(async (o) => o.kind === 'player' && keys.has(o.templatePath)) : [];
+    const held: string[] = [];
+    for (const templatePath of keys) held.push(...(await ParcelApi.extentsOwnedBy({ kind: 'player', templatePath })));
     for (const extent of held) {
       const claim = SCAFFOLD_CLAIMS.find((c) => extent === c.extent || extent.startsWith(`${c.extent}/`));
       if (!claim) {

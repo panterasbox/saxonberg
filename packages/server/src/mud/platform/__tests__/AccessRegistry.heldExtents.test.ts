@@ -77,6 +77,26 @@ afterEach(() => {
   StuffApi.clearAll();
 });
 
+/**
+ * The title register, stood in by its two reads (sweep-2 K14): a person's
+ * titles by key, an institution's by asking it.
+ */
+function stubRegister(rows: Array<{ getOwner(): ParcelOwner; getExtent(): string }>): void {
+  vi.spyOn(ParcelApi, "extentsOwnedBy").mockImplementation((async (owner: ParcelOwner) =>
+    rows
+      .filter((r) => JSON.stringify(r.getOwner()) === JSON.stringify(owner))
+      .map((r) => r.getExtent())) as never);
+  vi.spyOn(ParcelApi, "institutionExtentsHeldBy").mockImplementation((async (
+    admits: (owner: ParcelOwner) => Promise<boolean>,
+  ) => {
+    const out: string[] = [];
+    for (const r of rows) {
+      if (r.getOwner().kind !== "player" && (await admits(r.getOwner()))) out.push(r.getExtent());
+    }
+    return out;
+  }) as never);
+}
+
 describe("AccessApi.heldExtents", () => {
   it("a group member, an organization staffer, the organization's head, a player title, and everyone's own home", async () => {
     await boot();
@@ -92,15 +112,7 @@ describe("AccessApi.heldExtents", () => {
       record("/obj", { kind: "organization", templatePath: "/compact/executive/organization/prime-minister" }),
       record("/plot/17", { kind: "player", templatePath: "/platform/agent/Avatar/alice" }),
     ];
-    vi.spyOn(ParcelApi, "extentsHeldBy").mockImplementation((async (
-      admits: (owner: ParcelOwner) => Promise<boolean>,
-    ) => {
-      const out: string[] = [];
-      for (const r of rows) {
-        if (await admits(r.getOwner())) out.push(r.getExtent());
-      }
-      return out;
-    }) as never);
+    stubRegister(rows);
     vi.spyOn(GroupApi, "isMember").mockImplementation(
       async (key: string, ref: string) => ref === "/test/groups/lounge" && key === "/platform/agent/Avatar/alice",
     );
@@ -127,15 +139,7 @@ describe("AccessApi.heldExtents", () => {
       record("/studio", { kind: "player", templatePath: "/platform/agent/Avatar/alice" }),
       record("/plot/17", { kind: "player", templatePath: "/platform/agent/Avatar/alice" }),
     ];
-    vi.spyOn(ParcelApi, "extentsHeldBy").mockImplementation((async (
-      admits: (owner: ParcelOwner) => Promise<boolean>,
-    ) => {
-      const out: string[] = [];
-      for (const r of rows) {
-        if (await admits(r.getOwner())) out.push(r.getExtent());
-      }
-      return out;
-    }) as never);
+    stubRegister(rows);
     const alice = makeAvatar("alice");
     expect(await AccessApi.heldExtents(alice)).toEqual(["/home/alice", "/plot/17", "/studio"]);
     const agent = new AccessToken("f".repeat(64), {

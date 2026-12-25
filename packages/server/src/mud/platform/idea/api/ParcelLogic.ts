@@ -131,48 +131,40 @@ export class ParcelLogic extends ApiLogic {
   /** See {@link ParcelApi.parcelsOnWaterSource}. */
   @CallSecurity(ParcelApiCallers)
   public async parcelsOnWaterSource(sourcePath: string): Promise<ParcelRecord[]> {
+    // No registry, no parcels — the same degrade as `ownerOf` (#383-15:
+    // a cold box walked every row here). The registry stands at install.
     const reg = lookupRegistry();
-    if (!reg) {
-      return (await ParcelRecord.findAll()).filter(
-        (r) => r.getWaterSource() === sourcePath,
-      );
-    }
-    return reg.parcelsOnWaterSource(sourcePath);
+    return reg ? reg.parcelsOnWaterSource(sourcePath) : [];
   }
 
-  /** See {@link ParcelApi.extentsHeldBy}. */
+  /** See {@link ParcelApi.extentsOwnedBy}. */
   @CallSecurity(ParcelApiCallers)
-  public async extentsHeldBy(
+  public async extentsOwnedBy(owner: ParcelOwner): Promise<string[]> {
+    const reg = lookupRegistry();
+    return reg ? reg.extentsOwnedBy(owner) : [];
+  }
+
+  /** See {@link ParcelApi.institutionExtentsHeldBy}. */
+  @CallSecurity(ParcelApiCallers)
+  public async institutionExtentsHeldBy(
     admits: (owner: ParcelOwner) => Promise<boolean>,
   ): Promise<string[]> {
     const reg = lookupRegistry();
-    return reg ? reg.extentsHeldBy(admits) : [];
+    return reg ? reg.institutionExtentsHeldBy(admits) : [];
   }
 
   /** See {@link ParcelApi.parcelsOnReach}. */
   @CallSecurity(ParcelApiCallers)
   public async parcelsOnReach(reachRef: string): Promise<ParcelRecord[]> {
     const reg = lookupRegistry();
-    // No registry (a cold box): the rows are the only source, and the
-    // reach citation is on the row.
-    if (!reg) {
-      return (await ParcelRecord.findAll()).filter(
-        (r) => r.getReach() === reachRef,
-      );
-    }
-    return reg.parcelsOnReach(reachRef);
+    return reg ? reg.parcelsOnReach(reachRef) : [];
   }
 
   /** See {@link ParcelApi.parcelsOnFeeder}. */
   @CallSecurity(ParcelApiCallers)
   public async parcelsOnFeeder(feederRef: string): Promise<ParcelRecord[]> {
     const reg = lookupRegistry();
-    if (!reg) {
-      return (await ParcelRecord.findAll()).filter(
-        (r) => r.getFeeder() === feederRef,
-      );
-    }
-    return reg.parcelsOnFeeder(feederRef);
+    return reg ? reg.parcelsOnFeeder(feederRef) : [];
   }
 
   /** See {@link ParcelApi.subdivide}. */

@@ -894,7 +894,12 @@ export default class LocationGraphRegistry extends Idea {
     await this.ensureWarm();
     // ⭐ The invariants judge AUTHORED content; a copy's soundness is its
     // plan's, checked from the rows by `lint:locations` (D7).
-    const all = (await this.allNodes()).filter((n) => n.origin !== 'copy');
+    // ⭐ A scoped check (every content row save) reads the row's
+    // NEIGHBORHOOD — its own nodes and the nodes its edges name — which is
+    // everything a scoped finding consults (reachability, the one rule
+    // that needs the whole graph, runs only unscoped). sweep-2 Q1.
+    const source = scope ? await this.neighborhoodOf(scope) : await this.allNodes();
+    const all = source.filter((n) => n.origin !== 'copy');
     const nodes: GraphNode[] = all.map((n) => n.toGraphNode());
     this.markEntrances(nodes);
     return new GraphInvariants(nodes).findings(scope);
@@ -993,12 +998,40 @@ export default class LocationGraphRegistry extends Idea {
     return PlaceNode.find<PlaceNode>({});
   }
 
-  /** Every node whose identity sits at or under `extent`. */
+  /**
+   * Every node whose identity sits at or under `extent` — a range on the
+   * indexed `identity` (`'0'` is the character after `/`), never the whole
+   * table.
+   */
   private async nodesUnderExtent(extent: string): Promise<PlaceNode[]> {
-    const all = await this.allNodes();
-    return all.filter(
-      (n) => n.identity === extent || n.identity.startsWith(extent + '/'),
-    );
+    return PlaceNode.find<PlaceNode>({
+      $or: [
+        { identity: extent },
+        { identity: { $gte: `${extent}/`, $lt: `${extent}0` } },
+      ],
+    });
+  }
+
+  /**
+   * The nodes a scoped check of `scope` consults: the nodes it is (by
+   * identity or by row) and the nodes their edges name. Two indexed reads.
+   */
+  private async neighborhoodOf(scope: string): Promise<PlaceNode[]> {
+    const subject = await PlaceNode.find<PlaceNode>({
+      $or: [{ identity: scope }, { template: scope }],
+    });
+    const have = new Set(subject.map((n) => n.identity));
+    const named = new Set<string>();
+    for (const node of subject) {
+      for (const edge of node.edges) {
+        if (edge.slot) continue;
+        const target = edge.to || edge.toPath || null;
+        if (target && !have.has(target)) named.add(target);
+      }
+    }
+    if (named.size === 0) return subject;
+    const far = await PlaceNode.find<PlaceNode>({ identity: { $in: [...named] } });
+    return [...subject, ...far];
   }
 
   /** Drop every node NOT stamped with `generation` — the rebuild sweep. */

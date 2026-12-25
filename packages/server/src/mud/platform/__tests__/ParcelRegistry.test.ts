@@ -35,6 +35,7 @@ import { PersistenceManager } from "../../../backend/PersistenceManager";
 import { Document } from "../../lib/persistence/Document";
 import { installKeptFake } from "../../lib/document/__tests__/kept-fake";
 import {
+  asModule,
   makeStuffAtPath,
   withRootContext,
 } from "../../lib/security/__tests__/test-setup";
@@ -1302,5 +1303,134 @@ describe("ParcelApi.subdivide — zoning constrains the lot", () => {
 
     const after = (await ParcelApi.coveringParcelOf("/world/hills"))!;
     expect(after.getArea()).toBe(1_200);
+  });
+});
+
+/**
+ * ⭐ sweep-2 K14 — the titled extents are KEPT by the title acts, never
+ * walked at the read. Each read is checked against a recount over the
+ * rows themselves (the store is the source of truth), after every kind of
+ * act that moves a key.
+ */
+describe("ParcelRegistry — the kept extents (sweep-2 K14)", () => {
+  beforeEach(() => {
+    reset();
+    installStore();
+  });
+  afterEach(reset);
+
+  const IRIS = "/platform/agent/Avatar/iris";
+  const BOB = "/platform/agent/Avatar/bob";
+  const DUNCAN: ParcelOwner = { kind: "group", path: "/test/groups/duncan" };
+
+  /** The recount: rows whose stored grants name `holder` and are active now. */
+  function recountHeld(holder: string): string[] {
+    const now = Date.now();
+    return col("parcels")
+      .filter((d) =>
+        ((d.grants as Array<{ holder: string; expiresAt: number | null }>) ?? []).some(
+          (g) => g.holder === holder && (g.expiresAt === null || g.expiresAt > now),
+        ),
+      )
+      .map((d) => d.extent as string)
+      .sort();
+  }
+
+  /** The recount: rows whose stored owner is `owner`. */
+  function recountOwned(owner: ParcelOwner): string[] {
+    return col("parcels")
+      .filter((d) => JSON.stringify(d.owner) === JSON.stringify(owner))
+      .map((d) => d.extent as string)
+      .sort();
+  }
+
+  it("a holder's units follow grantUse, revokeUse and retire — and never walk the rows", async () => {
+    for (const r of ["r1", "r2", "r3"]) {
+      seedParcel({ extent: `/dorms/f1-${r}`, owner: DUNCAN, parentParcel: "/dorms" });
+    }
+    await boot();
+    await ParcelApi.grantUse("/dorms/f1-r1", IRIS, null);
+    await ParcelApi.grantUse("/dorms/f1-r2", IRIS, null);
+    await ParcelApi.grantUse("/dorms/f1-r3", BOB, null);
+    await ParcelApi.grantUse("/dorms/f1-r3", IRIS, Date.now() - 1000); // lapsed
+
+    const findAll = vi.spyOn(ParcelRecord, "findAll");
+    const held = async (h: string): Promise<string[]> =>
+      (await ParcelApi.heldUnitsOf(h)).map((r) => r.getExtent()).sort();
+    expect(await held(IRIS)).toEqual(recountHeld(IRIS));
+    expect(await held(IRIS)).toEqual(["/dorms/f1-r1", "/dorms/f1-r2"]);
+    expect(await held(BOB)).toEqual(recountHeld(BOB));
+
+    await ParcelApi.revokeUse("/dorms/f1-r1", IRIS);
+    expect(await held(IRIS)).toEqual(recountHeld(IRIS));
+    expect((await ParcelApi.heldUnitOf(IRIS, "/dorms"))?.getExtent()).toBe("/dorms/f1-r2");
+
+    await ParcelApi.retire("/dorms/f1-r2");
+    expect(await held(IRIS)).toEqual([]);
+    expect(await ParcelApi.heldUnitOf(IRIS)).toBeNull();
+    // ⭐ The read is a bucket: no read above reached for every row.
+    expect(findAll).not.toHaveBeenCalled();
+  });
+
+  it("an owner's extents follow subdivide and transfer; the seller's bucket empties", async () => {
+    seedParcel({ extent: "/hills", owner: DUNCAN });
+    await boot();
+    await ParcelApi.subdivide("/hills/lot-1", "/hills", DUNCAN);
+    await ParcelApi.subdivide("/hills/lot-2", "/hills", DUNCAN);
+    const iris: ParcelOwner = { kind: "player", templatePath: IRIS };
+
+    await ParcelApi.transfer("/hills/lot-1", iris);
+    expect((await ParcelApi.extentsOwnedBy(iris)).sort()).toEqual(recountOwned(iris));
+    expect((await ParcelApi.extentsOwnedBy(iris)).sort()).toEqual(["/hills/lot-1"]);
+    expect((await ParcelApi.extentsOwnedBy(DUNCAN)).sort()).toEqual(recountOwned(DUNCAN));
+    expect((await ParcelApi.extentsOwnedBy(DUNCAN)).sort()).toEqual(["/hills", "/hills/lot-2"]);
+  });
+
+  it("asks each INSTITUTION once and never a person; an emptied institution is no longer asked", async () => {
+    const guild: ParcelOwner = { kind: "organization", templatePath: "/guild/masons" };
+    seedParcel({ extent: "/yard", owner: guild });
+    seedParcel({ extent: "/yard/shed", owner: guild });
+    seedParcel({ extent: "/plot", owner: { kind: "player", templatePath: IRIS } });
+    seedParcel({ extent: "/hall", owner: DUNCAN });
+    await boot();
+
+    const ACCESS = "/platform/idea/registry/AccessRegistry";
+    const asked: string[] = [];
+    const held = await asModule(ACCESS, () => ParcelApi.institutionExtentsHeldBy(async (owner) => {
+      asked.push(owner.kind === "group" ? owner.path : owner.kind === "office" ? owner.office : owner.templatePath);
+      return owner.kind === "organization";
+    }));
+    expect(held.sort()).toEqual(["/yard", "/yard/shed"]);
+    expect(asked.sort()).toEqual(["/guild/masons", "/test/groups/duncan"]);
+
+    // The guild sells both: it holds nothing, so it is not asked again.
+    await ParcelApi.transfer("/yard", { kind: "player", templatePath: BOB });
+    await ParcelApi.transfer("/yard/shed", { kind: "player", templatePath: BOB });
+    asked.length = 0;
+    expect(await asModule(ACCESS, () => ParcelApi.institutionExtentsHeldBy(async (o) => (asked.push(o.kind), true)))).toEqual(["/hall"]);
+    // …and it is the access layer's question alone.
+    expect(() => ParcelApi.institutionExtentsHeldBy(async () => true)).toThrow(/denied/);
+    expect(asked).toEqual(["group"]);
+  });
+
+  it("a re-cited reach moves its key (it went stale on an already-covered row)", async () => {
+    seedParcel({ extent: "/bank/lot", owner: DUNCAN });
+    await boot();
+    await ParcelApi.citeReach("/bank/lot", "/stuff/idea/Watercourse/kestrel/upper");
+    expect((await ParcelApi.parcelsOnReach("/stuff/idea/Watercourse/kestrel/upper")).map((r) => r.getExtent())).toEqual(["/bank/lot"]);
+    await ParcelApi.citeReach("/bank/lot", "/stuff/idea/Watercourse/kestrel/lower");
+    expect(await ParcelApi.parcelsOnReach("/stuff/idea/Watercourse/kestrel/upper")).toEqual([]);
+    expect((await ParcelApi.parcelsOnReach("/stuff/idea/Watercourse/kestrel/lower")).map((r) => r.getExtent())).toEqual(["/bank/lot"]);
+  });
+
+  it("a rebuilt coverage index brings the kept extents to the rows (a reset store)", async () => {
+    seedParcel({ extent: "/a", owner: DUNCAN });
+    seedParcel({ extent: "/b", owner: DUNCAN });
+    await boot();
+    expect((await ParcelApi.extentsOwnedBy(DUNCAN)).sort()).toEqual(["/a", "/b"]);
+    store.set("parcels", col("parcels").filter((d) => d.extent !== "/a"));
+    await ParcelApi.rebuildCoverageIndex();
+    expect((await ParcelApi.extentsOwnedBy(DUNCAN)).sort()).toEqual(recountOwned(DUNCAN));
+    expect(await ParcelApi.extentsOwnedBy(DUNCAN)).toEqual(["/b"]);
   });
 });
