@@ -649,7 +649,7 @@ suite('the front page — the drive', () => {
       // lost-and-found. A settled order is the house's (W8b: the sale passes
       // the title), so it stays on the bench until the keeper takes it in —
       // the carrier gone, the cleaner's beats in the bar change nothing.
-      // (Step D left the clock in the afternoon: Mara, the bench's keeper, is
+      // (Step D left the clock in the afternoon: Tolla, the bench's keeper, is
       // off until 06:00, and Dave's cover orders from his office.)
       const piece = PIECE[top.words.split(',')[0]!]!;
       expectOk(await carrier.cmd('south'));

@@ -200,6 +200,7 @@ describe('OfficeRegistry', () => {
       'central-bank-governor',
       'clerk-of-the-courts',
       'high-constable',
+      'minister-of-culture',
       'minister-of-engineering',
       'minister-of-finance',
       'minister-of-trade',
@@ -215,6 +216,8 @@ describe('OfficeRegistry', () => {
     // The Receiver-General speaks for real dollars until incorporation (capital-faucet ruling 13).
     expect(office('receiver-general').getCreatedBy()).toBe('offices-act/S.8');
     expect(office('surveyor-general').getCreatedBy()).toBe('offices-act/S.11');
+    // ⭐ The Minister of Culture (Offices Act S.12; culture-language D9).
+    expect(office('minister-of-culture').getCreatedBy()).toBe('offices-act/S.12');
     for (const key of [
       'central-bank-governor',
       'minister-of-finance',
@@ -223,6 +226,7 @@ describe('OfficeRegistry', () => {
       'high-constable',
       'receiver-general',
       'minister-of-engineering',
+      'minister-of-culture',
       // ⭐ The Surveyor General (Offices Act S.11; paths W11): the PM's to seat.
       'surveyor-general',
     ]) {

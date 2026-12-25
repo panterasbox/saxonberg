@@ -100,32 +100,32 @@ function model(subject?: Person): CommandModel {
 describe('IntroduceController', () => {
   it('self-introduce upgrades in-earshot listeners; they then see the name', () => {
     const room = makeStuff(() => new Room());
-    const mara = makePerson('Mara', 'tall stranger');
+    const tolla = makePerson('Tolla', 'tall stranger');
     const listener = makePerson('Pat', 'a short person');
-    ContainmentApi.move(mara, room);
+    ContainmentApi.move(tolla, room);
     ContainmentApi.move(listener, room);
 
     const controller = makeStuff(() => new IntroduceController());
-    ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => controller.execute(model(), ctx$)))(context(mara, room));
+    ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => controller.execute(model(), ctx$)))(context(tolla, room));
 
-    const rec = listener.recall(RECOGNITION, mara.getTemplatePath()!);
-    expect(rec?.knownAs).toBe('Mara');
-    expect(mara.describeFor(listener)).toBe('Mara');
+    const rec = listener.recall(RECOGNITION, tolla.getTemplatePath()!);
+    expect(rec?.knownAs).toBe('Tolla');
+    expect(tolla.describeFor(listener)).toBe('Tolla');
   });
 
   it('a listener who never heard the intro still sees salient features', () => {
     const room = makeStuff(() => new Room());
     const elsewhere = makeStuff(() => new Room());
-    const mara = makePerson('Mara', 'tall stranger');
+    const tolla = makePerson('Tolla', 'tall stranger');
     const absent = makePerson('Gus', 'a stout person');
-    ContainmentApi.move(mara, room);
+    ContainmentApi.move(tolla, room);
     ContainmentApi.move(absent, elsewhere); // out of earshot
 
     const controller = makeStuff(() => new IntroduceController());
-    ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => controller.execute(model(), ctx$)))(context(mara, room));
+    ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => controller.execute(model(), ctx$)))(context(tolla, room));
 
-    expect(absent.recall(RECOGNITION, mara.getTemplatePath()!)).toBeNull();
-    expect(mara.describeFor(absent)).toBe('a tall stranger');
+    expect(absent.recall(RECOGNITION, tolla.getTemplatePath()!)).toBeNull();
+    expect(tolla.describeFor(absent)).toBe('a tall stranger');
   });
 
   it('third-party introduce by someone who knows the subject upgrades listeners', () => {
@@ -184,38 +184,38 @@ describe('IntroduceController', () => {
 
   it('a self-introduce is a `tell` each listener hears — no regard in code (tropes W4)', async () => {
     const room = makeStuff(() => new Room());
-    const mara = makePerson('Mara', 'tall stranger');
+    const tolla = makePerson('Tolla', 'tall stranger');
     const listener = makePerson('Pat', 'a short person');
-    ContainmentApi.move(mara, room);
+    ContainmentApi.move(tolla, room);
     ContainmentApi.move(listener, room);
 
     const controller = makeStuff(() => new IntroduceController());
-    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => controller.execute(model(), ctx$)))(context(mara, room));
+    await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => controller.execute(model(), ctx$)))(context(tolla, room));
 
     // What being told means is *Making an Acquaintance*'s reading — a roster's.
-    expect(listener.regardFor(mara)).toBe(0);
+    expect(listener.regardFor(tolla)).toBe(0);
     // The introducee holds no self-regard (skipped in the loop).
-    expect(mara.recall(REGARD, mara.getTemplatePath()!)).toBeNull();
+    expect(tolla.recall(REGARD, tolla.getTemplatePath()!)).toBeNull();
   });
 
   it('an introduce after repeat-perception upgrades the same record', () => {
     const room = makeStuff(() => new Room());
-    const mara = makePerson('Mara', 'tall stranger');
+    const tolla = makePerson('Tolla', 'tall stranger');
     const listener = makePerson('Pat', 'a short person');
-    ContainmentApi.move(mara, room);
+    ContainmentApi.move(tolla, room);
     ContainmentApi.move(listener, room);
 
-    // Listener has seen Mara around (stranger record) before the intro.
-    asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => listener.learnIdentityOf(mara, null));
-    expect(listener.recall(RECOGNITION, mara.getTemplatePath()!)?.knownAs).toBeNull();
+    // Listener has seen Tolla around (stranger record) before the intro.
+    asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => listener.learnIdentityOf(tolla, null));
+    expect(listener.recall(RECOGNITION, tolla.getTemplatePath()!)?.knownAs).toBeNull();
 
     const controller = makeStuff(() => new IntroduceController());
-    ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => controller.execute(model(), ctx$)))(context(mara, room));
+    ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => controller.execute(model(), ctx$)))(context(tolla, room));
 
     // Same single record, now named.
     expect(listener.recallRealm(RECOGNITION).size).toBe(1);
-    expect(listener.recall(RECOGNITION, mara.getTemplatePath()!)?.knownAs).toBe(
-      'Mara',
+    expect(listener.recall(RECOGNITION, tolla.getTemplatePath()!)?.knownAs).toBe(
+      'Tolla',
     );
   });
 });

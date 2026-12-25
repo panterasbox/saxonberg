@@ -106,7 +106,8 @@ about animals living in a class about people.
 | is | somebody — Odile, Dave, *the* collier | a role — *a* sentry, *a* sellsword |
 | singleton | ✅ `SingletonMixin`; a second live clone **throws** | ❌ two sentries are the point |
 | dossier | ✅ | ⛔ a build error (`lint:identity`) |
-| proper name | ✅ `CastMixin` composes `NamedMixin` | ⛔ **structural** — the field is not there to fill in |
+| proper name | ✅ `CastMixin` composes `NamedMixin` — authored on the row | ⛔ **structural** — the field is not there to fill in |
+| upbringing | ✅ an authored `upbringing: { culture, locality }` → `raiseIn` at every mint (culture-language) | ⛔ never — `raiseIn` is on every person, and nobody calls it for a role |
 | register | ⚠ see below — **`register` is about the `shortDescription`, not the rung** | `indefinite` |
 | harm attributes to | the person **and** the institution | the institution only |
 | personality | ✅ | ✅ — a role is a mask, not a life, so it never changes |
@@ -119,17 +120,25 @@ article that short description takes, nothing more:
 |---|---|---|---|
 | Dave | `Dave the Barkeep` | `proper` | *Dave the Barkeep* |
 | the collier | `collier, black to the elbow` | `definite` | *the collier…* |
-| ⭐ **Mara** | `steady, watchful dwarf tending bar` | **`indefinite`** | *a steady, watchful dwarf tending bar* |
+| ⭐ **Tolla Ninthall** | `square-built, watchful dwarf` | **`indefinite`** | *a square-built, watchful dwarf* |
 
 ⭐ **A named `Cast` with `register: indefinite` is CORRECT and is the normal
-case** — 22 rows do it, including the whole bar. Mara *has* a name; the
-name is what you **learn**, and until you do she is *a dwarf tending bar*.
+case** — 22 rows do it, including the whole bar. Tolla *has* a name; the
+name is what you **learn**, and until you do she is *a square-built, watchful dwarf*.
 Recognition is [belief.md](./belief.md)'s job, not `register`'s.
 
 ⭐ **Which is why `lint:identity` rule 2 guards on `!name`:** a **nameless**
 Cast cannot present indefinitely, because there is nothing to learn — *"a
 hewer on tutwork"* really is just a role. A **named** one can. That guard is
 the point, not a hole.
+
+⭐ **No name comes from a bank.** A `Cast`'s name is authored on its row;
+an `Extra` has none. Nothing mints an NPC name from a name bank — there
+are no species banks since culture-language (2026-12-23), and the only
+bank readers are a new player's suggested name and the guest login's
+surname, both from the Terminus culture's bank
+([culture.md § Names](./culture.md)). The Market Street and Saxonberg
+cast keep their authored names.
 
 ⚠ **An `Extra` keeps its OWN identity.** It is not anonymous and it does
 not project onto its institution: two dead sentries must not collapse
@@ -226,6 +235,8 @@ renown:                        # → seeded reception events + a fold
   - { asserting: familiar }
 dispositions:                  # (stays on BehavedMixin — both rungs have one)
   - { disposition: boldness, valence: 70 }
+upbringing:                    # → raiseIn: the language, the deed, the culture's seed
+  { culture: /culture/ninefold-hold/cultures/ninefold-hold, locality: /address/ninefold-hold }
 ```
 
 ⚠ **No `participation`, ever.** That zero is what keeps an authored
@@ -561,13 +572,13 @@ it has a third reader, and it is the one with teeth:
 make without ever having been watched making it.
 
 So a dossier line is no longer only a *description*. `mixology: proficient`
-on Mara's row is what lets her mix a Manhattan the first time anybody orders
+on Tolla's row is what lets her mix a Manhattan the first time anybody orders
 one — and `competent` on Nev's row is what makes her and Odo differ in what
 they can cook, with no second menu authored anywhere.
 
 ⚠⚠ **Which means a dossier may not be tuned to make a number go green.** The
 build found that nobody at Dave's Bar can make the menu's one `hard`
-cocktail, and the answer was to leave it: promoting Mara to `expert` would be
+cocktail, and the answer was to leave it: promoting Tolla to `expert` would be
 rewriting a history to fix an outcome, and the outcome *is the finding* — a
 standing vacancy for a mixologist. `lint:menu-staff` reports it; it does not
 demand it be closed.

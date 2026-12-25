@@ -4,30 +4,30 @@ import { ShiftSchedule } from '../ShiftSchedule';
 import { DefaultCalendar } from '../../time/DefaultCalendar';
 import { Quantity } from '../../quantity';
 
-// Mara's day-shift window, lifted from the seed: weekdays 0–4, hours [6,14).
-const MARA: RosterAssignment = {
+// Tolla's day-shift window, lifted from the seed: weekdays 0–4, hours [6,14).
+const TOLLA: RosterAssignment = {
   positionKey: 'bartender',
-  assignee: '/world/lounge/agent/mara',
+  assignee: '/world/lounge/agent/tolla',
   schedule: [{ days: [0, 1, 2, 3, 4], hours: [6, 14] }],
 };
 
 describe('Roster', () => {
   it('exposes its assignments in order', () => {
-    const r = Roster.of([MARA]);
+    const r = Roster.of([TOLLA]);
     expect(r.getAssignments()).toHaveLength(1);
-    expect(r.getAssignments()[0]?.assignee).toBe('/world/lounge/agent/mara');
+    expect(r.getAssignments()[0]?.assignee).toBe('/world/lounge/agent/tolla');
   });
 
   it('is on-shift inside the window (day + hour)', () => {
-    const r = Roster.of([MARA]);
-    expect(r.evaluate(MARA, { weekday: 2, hour: 6 })).toBe('on-shift'); // start
-    expect(r.evaluate(MARA, { weekday: 2, hour: 13 })).toBe('on-shift'); // mid
+    const r = Roster.of([TOLLA]);
+    expect(r.evaluate(TOLLA, { weekday: 2, hour: 6 })).toBe('on-shift'); // start
+    expect(r.evaluate(TOLLA, { weekday: 2, hour: 13 })).toBe('on-shift'); // mid
   });
 
   it('is off-shift outside the hour window (half-open end)', () => {
-    const r = Roster.of([MARA]);
-    expect(r.evaluate(MARA, { weekday: 2, hour: 5 })).toBe('off-shift'); // pre
-    expect(r.evaluate(MARA, { weekday: 2, hour: 14 })).toBe('off-shift'); // end excluded
+    const r = Roster.of([TOLLA]);
+    expect(r.evaluate(TOLLA, { weekday: 2, hour: 5 })).toBe('off-shift'); // pre
+    expect(r.evaluate(TOLLA, { weekday: 2, hour: 14 })).toBe('off-shift'); // end excluded
   });
 
   it('⭐⭐⭐ NOBODY IS ON SHIFT AT BOOT — a fresh realm starts at midnight', () => {
@@ -49,18 +49,18 @@ describe('Roster', () => {
     const boot = DefaultCalendar.singleton().decompose(Quantity.of(0, 's'));
     expect(boot.hour).toBe(0);
     expect(boot.weekday).toBe(0);
-    const r = Roster.of([MARA]);
-    expect(r.evaluate(MARA, boot)).toBe('off-shift');
+    const r = Roster.of([TOLLA]);
+    expect(r.evaluate(TOLLA, boot)).toBe('off-shift');
     // …and she opens the bar six game-hours later.
     expect(
-      r.evaluate(MARA, DefaultCalendar.singleton().decompose(Quantity.of(6 * 3600, 's'))),
+      r.evaluate(TOLLA, DefaultCalendar.singleton().decompose(Quantity.of(6 * 3600, 's'))),
     ).toBe('on-shift');
   });
 
   it('is off-shift on a non-scheduled weekday', () => {
-    const r = Roster.of([MARA]);
-    expect(r.evaluate(MARA, { weekday: 5, hour: 10 })).toBe('off-shift');
-    expect(r.evaluate(MARA, { weekday: 6, hour: 10 })).toBe('off-shift');
+    const r = Roster.of([TOLLA]);
+    expect(r.evaluate(TOLLA, { weekday: 5, hour: 10 })).toBe('off-shift');
+    expect(r.evaluate(TOLLA, { weekday: 6, hour: 10 })).toBe('off-shift');
   });
 
   it('coerces a loosely-typed seed blob (fromData)', () => {

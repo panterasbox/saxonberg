@@ -34,20 +34,20 @@ afterEach(() => {
 describe('BeliefStoreMixin', () => {
   it('know/recall roundtrip in the recognition realm', () => {
     const viewer = makeStuff(() => new Knower());
-    referentAt('/obj/npc/mara');
-    viewer.know(RECOGNITION, '/obj/npc/mara', { knownAs: 'Mara' });
+    referentAt('/obj/npc/tolla');
+    viewer.know(RECOGNITION, '/obj/npc/tolla', { knownAs: 'Tolla' });
 
-    const record = viewer.recall(RECOGNITION, '/obj/npc/mara');
+    const record = viewer.recall(RECOGNITION, '/obj/npc/tolla');
     expect(record).not.toBeNull();
-    expect(record!.knownAs).toBe('Mara');
+    expect(record!.knownAs).toBe('Tolla');
     expect(record!.realm).toBe(RECOGNITION);
-    expect(record!.referent).toBe('/obj/npc/mara');
+    expect(record!.referent).toBe('/obj/npc/tolla');
   });
 
   it('recall returns null for an unknown referent', () => {
     const viewer = makeStuff(() => new Knower());
-    referentAt('/obj/npc/mara');
-    expect(viewer.recall(RECOGNITION, '/obj/npc/mara')).toBeNull();
+    referentAt('/obj/npc/tolla');
+    expect(viewer.recall(RECOGNITION, '/obj/npc/tolla')).toBeNull();
   });
 
   it('coalesces repeat sightings into one record, advancing lastSeen', () => {
@@ -73,40 +73,40 @@ describe('BeliefStoreMixin', () => {
 
   it('know never downgrades a learned name to null', () => {
     const viewer = makeStuff(() => new Knower());
-    referentAt('/obj/npc/mara');
-    viewer.know(RECOGNITION, '/obj/npc/mara', { knownAs: 'Mara' });
+    referentAt('/obj/npc/tolla');
+    viewer.know(RECOGNITION, '/obj/npc/tolla', { knownAs: 'Tolla' });
     // A later bare sighting (knownAs:null) must not wipe the name.
-    viewer.know(RECOGNITION, '/obj/npc/mara', { knownAs: null });
-    expect(viewer.recall(RECOGNITION, '/obj/npc/mara')!.knownAs).toBe('Mara');
+    viewer.know(RECOGNITION, '/obj/npc/tolla', { knownAs: null });
+    expect(viewer.recall(RECOGNITION, '/obj/npc/tolla')!.knownAs).toBe('Tolla');
   });
 
   it('forget drops the record; forgetField(knownAs) keeps it nameless', () => {
     const viewer = makeStuff(() => new Knower());
-    referentAt('/obj/npc/mara');
-    viewer.know(RECOGNITION, '/obj/npc/mara', { knownAs: 'Mara' });
+    referentAt('/obj/npc/tolla');
+    viewer.know(RECOGNITION, '/obj/npc/tolla', { knownAs: 'Tolla' });
 
     // Partial: familiar-face-lost-name — record survives, name gone.
-    viewer.forgetField(RECOGNITION, '/obj/npc/mara', 'knownAs');
-    const lost = viewer.recall(RECOGNITION, '/obj/npc/mara');
+    viewer.forgetField(RECOGNITION, '/obj/npc/tolla', 'knownAs');
+    const lost = viewer.recall(RECOGNITION, '/obj/npc/tolla');
     expect(lost).not.toBeNull();
     expect(lost!.knownAs).toBeNull();
 
     // Total.
-    viewer.forget(RECOGNITION, '/obj/npc/mara');
-    expect(viewer.recall(RECOGNITION, '/obj/npc/mara')).toBeNull();
+    viewer.forget(RECOGNITION, '/obj/npc/tolla');
+    expect(viewer.recall(RECOGNITION, '/obj/npc/tolla')).toBeNull();
   });
 
   it('holds instance and type records together, discriminated by realm', () => {
     const viewer = makeStuff(() => new Knower());
-    referentAt('/obj/npc/mara');
+    referentAt('/obj/npc/tolla');
     referentAt('/obj/item/blue-potion');
 
-    viewer.know(RECOGNITION, '/obj/npc/mara', { knownAs: 'Mara' });
+    viewer.know(RECOGNITION, '/obj/npc/tolla', { knownAs: 'Tolla' });
     viewer.know(IDENTIFICATION, '/obj/item/blue-potion', { typeKnown: true });
 
     // Same referent string would collide across realms only if the key
     // didn't namespace by realm — here they're distinct keys.
-    expect(viewer.recall(RECOGNITION, '/obj/npc/mara')!.knownAs).toBe('Mara');
+    expect(viewer.recall(RECOGNITION, '/obj/npc/tolla')!.knownAs).toBe('Tolla');
     expect(
       viewer.recall(IDENTIFICATION, '/obj/item/blue-potion')!.payload.typeKnown,
     ).toBe(true);
@@ -222,17 +222,17 @@ describe('BeliefStoreMixin', () => {
 
   it('loadBelief installs a hydrated record verbatim', () => {
     const viewer = makeStuff(() => new Knower());
-    referentAt('/obj/npc/mara');
+    referentAt('/obj/npc/tolla');
     viewer.loadBelief({
       realm: RECOGNITION,
-      referent: '/obj/npc/mara',
-      knownAs: 'Mara',
+      referent: '/obj/npc/tolla',
+      knownAs: 'Tolla',
       firstSeen: 100,
       lastSeen: 200,
       payload: {},
     });
-    const rec = viewer.recall(RECOGNITION, '/obj/npc/mara')!;
-    expect(rec.knownAs).toBe('Mara');
+    const rec = viewer.recall(RECOGNITION, '/obj/npc/tolla')!;
+    expect(rec.knownAs).toBe('Tolla');
     expect(rec.firstSeen).toBe(100);
   });
 });

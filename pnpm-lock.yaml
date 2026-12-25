@@ -35,6 +35,9 @@ importers:
       '@saxonberg/content-corpo-vionne':
         specifier: workspace:*
         version: link:packages/content/corpo-vionne
+      '@saxonberg/content-cultures':
+        specifier: workspace:*
+        version: link:packages/content/cultures
       '@saxonberg/content-distribution':
         specifier: workspace:*
         version: link:packages/content/distribution
@@ -478,6 +481,18 @@ importers:
         specifier: workspace:*
         version: link:../../types
 
+  packages/content/cultures:
+    dependencies:
+      '@saxonberg/content-platform':
+        specifier: workspace:*
+        version: link:../platform
+      '@saxonberg/server':
+        specifier: workspace:*
+        version: link:../../server
+      '@saxonberg/types':
+        specifier: workspace:*
+        version: link:../../types
+
   packages/content/distribution:
     dependencies:
       '@saxonberg/content-base-library':
@@ -700,6 +715,9 @@ importers:
       '@saxonberg/content-corpo-vionne':
         specifier: workspace:*
         version: link:../corpo-vionne
+      '@saxonberg/content-cultures':
+        specifier: workspace:*
+        version: link:../cultures
       '@saxonberg/content-distribution':
         specifier: workspace:*
         version: link:../distribution
@@ -846,6 +864,9 @@ importers:
       '@saxonberg/content-corpo-vionne':
         specifier: workspace:*
         version: link:../corpo-vionne
+      '@saxonberg/content-cultures':
+        specifier: workspace:*
+        version: link:../cultures
       '@saxonberg/content-distribution':
         specifier: workspace:*
         version: link:../distribution

@@ -1,0 +1,15 @@
+# A script — a symbol system marks are written in (culture-language D1, D5).
+# A person reads it when a language they know names it, or when it is
+# `common`. `described` is how a reader who cannot read it names it; absent,
+# it cannot be named.
+title: Script
+traits:
+  shipped: { dir: scripts }
+  catalogued: { by: /platform/idea/catalogue/ScriptCatalogue, load: per-path }
+  titled: { field: name }
+fields:
+  name: { type: string, required: true }
+  described: { type: string }
+  common: { type: boolean }
+  culture: { type: string }
+  expresses: { type: string }

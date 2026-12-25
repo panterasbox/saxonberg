@@ -25,4 +25,4 @@ data:
   # the carve cost that makes a slate heading the cheap one.
   hardness: 90
   toughness: 25
-  tags: ["rock", "metamorphic", "mixture", "foliated", "cleavage"]
+  tags: ["rock", "stone", "metamorphic", "mixture", "foliated", "cleavage"]

@@ -33,6 +33,10 @@ import { StreamApi } from '../../../../../../../api/stream';
 import { AppSettingKeys } from '../../../../../../../lib/config/AppSettings';
 import { Agenda } from '../../../../../../../lib/calendar/Agenda';
 import { Refusal } from '../../../../../../../lib/errors';
+import { CultureApi } from '../../../../../../../api/culture';
+import { DocumentApi } from '../../../../../../../api/document';
+import { DefaultCalendar } from '../../../../../../../lib/time/DefaultCalendar';
+import type { StoredDocument } from '../../../../../../../lib/document/StoredDocument';
 import { makeStuff } from '../../../../../../../lib/security/__tests__/test-setup';
 import { CalendarMixin } from '../../../../../../../lib/calendar/Calendar';
 import Good from '../../../../../../../lib/stuff/Good';
@@ -50,9 +54,12 @@ const NOW_S = 3 * DAY + 14 * HOUR + 20 * 60;
 /** Saturday 2027-01-02, 00:00 UTC — the wall clock the test stands at. */
 const NOW_MS = Date.UTC(2027, 0, 2, 0, 0, 0);
 
+/** The world clock the controller reads — the transcript's hour unless a test moves it. */
+let pinnedS = NOW_S;
+
 class PinnedCalendar extends CalendarController {
   protected override nowS(): number {
-    return NOW_S;
+    return pinnedS;
   }
   protected override nowMs(): number {
     return NOW_MS;
@@ -89,8 +96,19 @@ describe('bare `calendar` — the day ahead, in real time (one-clock W6)', () =>
   let place: Good;
   let house: BusinessStuff | null;
 
+  /** The culture rows the store holds (none keeps a holiday unless a test says so). */
+  let cultures: Array<{ path: string; data: Record<string, unknown> }>;
+
   beforeEach(() => {
     said = [];
+    pinnedS = NOW_S;
+    cultures = [];
+    CultureApi.cultures().forget();
+    vi.spyOn(DocumentApi, 'listOfKind').mockImplementation(async () =>
+      cultures.map(
+        (c) => ({ getPath: () => c.path, getKind: () => 'culture', getData: () => c.data }) as unknown as StoredDocument,
+      ),
+    );
     const chain = {
       topic: () => chain,
       meta: () => chain,
@@ -271,5 +289,50 @@ describe('bare `calendar` — the day ahead, in real time (one-clock W6)', () =>
     const after = await calendar(null);
     expect(after.some((l) => l.includes('Speaker'))).toBe(false);
     expect(after.at(-1)).toBe('  You follow: the Office of the Prime Minister, the weekly broadcast from the Acting PM.');
+  });
+
+  describe('⭐ the holiday lines (culture-language D6, G13)', () => {
+    const at = (text: string): number => DefaultCalendar.singleton().parseDate(text).rawValue();
+    const hold = (holidays: unknown[]): void => {
+      cultures = [{ path: '/culture/ninefold-hold/cultures/ninefold-hold', data: { name: 'Ninefold Hold', holidays } }];
+    };
+
+    it("the transcript: the next holiday after the place line, in game days", async () => {
+      hold([{ name: 'First Cut', month: 'Ingot', day: 1 }]);
+      house = business("Dave's Bar", [{ days: [0, 1, 2, 3, 4, 5, 6], hours: [0, 24] }]);
+      pinnedS = at('14 Brendarn 5 09:12');
+      const lines = await calendar();
+      expect(lines[0]).toBe('Now: 09:12, Threeday the 14th of Brendarn.');
+      expect(lines[2]).toBe("  Dave's Bar is open around the clock.");
+      expect(lines[3]).toBe('  Next holiday: First Cut (Ninefold Hold), 1 Ingot, in 17 days.');
+      expect(lines[4]).toBe('  Nothing on your calendar.');
+    });
+
+    it('on the day itself', async () => {
+      hold([{ name: 'First Cut', month: 'Ingot', day: 1 }]);
+      pinnedS = at('1 Ingot 3 07:00');
+      const lines = await calendar();
+      expect(lines).toContain('  Today is First Cut (Ninefold Hold).');
+      expect(lines.some((l) => l.includes('Next holiday'))).toBe(false);
+    });
+
+    it('the day before reads "in 1 day"', async () => {
+      hold([{ name: 'First Cut', month: 'Ingot', day: 1 }]);
+      pinnedS = at('30 Brendarn 3 22:00');
+      expect(await calendar()).toContain('  Next holiday: First Cut (Ninefold Hold), 1 Ingot, in 1 day.');
+    });
+
+    it('two holidays on one day print a line each', async () => {
+      hold([{ name: 'First Cut', month: 'Ingot', day: 1 }, { name: 'Lamp Night', month: 'Ingot', day: 1 }]);
+      pinnedS = at('1 Ingot 3 07:00');
+      const lines = await calendar();
+      expect(lines).toContain('  Today is First Cut (Ninefold Hold).');
+      expect(lines).toContain('  Today is Lamp Night (Ninefold Hold).');
+    });
+
+    it('no culture keeps a holiday: no line', async () => {
+      const lines = await calendar(null);
+      expect(lines).toEqual(['Now: 14:20, Fourday the 4th of Arienle.', '  Nothing on your calendar.']);
+    });
   });
 });

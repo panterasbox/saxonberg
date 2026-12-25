@@ -57,8 +57,8 @@ function makeTarget(): Stuff {
     stuffId: 't1',
     getTemplatePath: () => '/platform/agent/Avatar/t1',
     getIdentityPath: () => '/platform/agent/Avatar/t1',
-    getPresentation: () => 'Mara',
-    getName: () => 'Mara',
+    getPresentation: () => 'Tolla',
+    getName: () => 'Tolla',
     getHonorific: () => undefined,
     getSurname: () => 'Voss',
     getNameSuffix: () => undefined,
@@ -71,7 +71,7 @@ function makeTarget(): Stuff {
     getBio: () => 'A wandering healer.',
     // The viewer-aware naming face (base Stuff methods) — the fakes
     // mirror the registered face.
-    describeFor: () => (recognizedNow ? 'Mara' : 'a tall human woman'),
+    describeFor: () => (recognizedNow ? 'Tolla' : 'a tall human woman'),
     kindFor: () => 'npc',
     // The chronicle owner face (the OO sweep): the composer reads the
     // ledger off the target itself.
@@ -117,8 +117,8 @@ function stubSubstrate(recognized: boolean): void {
   vi.spyOn(MixinApi, 'isBeliefStore').mockReturnValue(true);
   recognizedNow = recognized;
   Stuff._registerRecognitionFace(() => ({
-    describe: () => (recognizedNow ? 'Mara' : 'a tall human woman'),
-    describeWithStatus: () => (recognizedNow ? 'Mara' : 'a tall human woman'),
+    describe: () => (recognizedNow ? 'Tolla' : 'a tall human woman'),
+    describeWithStatus: () => (recognizedNow ? 'Tolla' : 'a tall human woman'),
     salientFeaturesOf: () => 'a tall human woman',
     perceivedKeywords: () => [],
     kindOf: () => 'npc' as const,
@@ -181,7 +181,7 @@ describe('ProfileLogic.composeCard redaction', () => {
     const card = await composer.composeCard(makeViewer(), makeTarget());
 
     expect(card.recognized).toBe(true);
-    expect(card.nameSurface?.name).toBe('Mara');
+    expect(card.nameSurface?.name).toBe('Tolla');
     expect(card.nameSurface?.surname).toBe('Voss');
     expect(card.bio).toBe('A wandering healer.');
   });
@@ -192,7 +192,7 @@ describe('ProfileLogic.composeCard redaction', () => {
     const card = await composer.composeCard(me, me);
 
     expect(card.isSelf).toBe(true);
-    expect(card.nameSurface?.name).toBe('Mara');
+    expect(card.nameSurface?.name).toBe('Tolla');
     expect(card.digest).toBeDefined();
     expect(card.digest?.influence?.play).toBe('dormant');
     expect(card.digest?.influence?.make).toBe('dormant');
@@ -242,7 +242,7 @@ describe('ProfileLogic.composeCard — the glance and the author', () => {
   it('a player is never read whole, whatever ground the viewer holds', async () => {
     stubSubstrate(false);
     vi.mocked(AccessApi.canAtPath).mockResolvedValue(true);
-    const player = { ...makeTarget(), getPlayerId: () => 'p-mara' } as unknown as Stuff;
+    const player = { ...makeTarget(), getPlayerId: () => 'p-tolla' } as unknown as Stuff;
     const card = await composer.composeCard(makeViewer(), player);
     expect(card.glance).toBeUndefined();
     expect(card.authored).toBeUndefined();
@@ -256,10 +256,10 @@ describe('ProfileLogic.composeRow — country always, status gated', () => {
       stuffId: 't1',
       getTemplatePath: () => '/platform/agent/Avatar/t1',
       getIdentityPath: () => '/platform/agent/Avatar/t1',
-      getPresentation: () => 'Mara',
-      describeFor: () => 'Mara',
+      getPresentation: () => 'Tolla',
+      describeFor: () => 'Tolla',
       kindFor: () => 'player',
-      getPlayerId: () => 'p-mara',
+      getPlayerId: () => 'p-tolla',
       presenceStatus: () => statusNow,
       keepsContact: () => false, // viewer is not a contact of the target
     } as unknown as Stuff;
@@ -299,7 +299,7 @@ describe('ProfileLogic.composeRow — country always, status gated', () => {
   it('⭐ carries the @<id> a viewer may type (naming overhaul D-B6)', async () => {
     stubRow('active', 'anyone');
     const row = await composer.composeRow(viewer(), makeAvatarTarget());
-    expect(row.address).toBe('@p-mara');
+    expect(row.address).toBe('@p-tolla');
   });
 
   it('⭐ withholds the @<id> when a disguise masks who they are', async () => {
@@ -360,7 +360,7 @@ describe('ProfileLogic.composeCard — each section by the subject\'s privacy (p
     expect(hidden.competenceBands).toBeUndefined();
     expect(hidden.renownBand).toBeUndefined();
     // Recognition still opens the name and the bio.
-    expect(hidden.nameSurface?.name).toBe('Mara');
+    expect(hidden.nameSurface?.name).toBe('Tolla');
     expect(hidden.bio).toBe('A wandering healer.');
 
     const shown = await composer.composeCard(

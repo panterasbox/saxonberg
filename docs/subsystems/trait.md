@@ -149,8 +149,10 @@ its speech — a Gregarious host holds court (warm `chatty` pool); a Shy host
 mostly stays quiet, speaking tersely on the rare turn. This is the first
 brain to read the trait layer, establishing the allowed **behavior → trait**
 read edge (brains may read traits; the trait layer never reads behavior).
-Wired onto the cast: Remy (gregarious, loud) contrasted with Mara / Sloane
-(reserved, near-silent). Broad trait-awareness across the brain set is left
+Wired onto the cast when it shipped (the bar's first crew): a gregarious,
+loud bartender contrasted with reserved, near-silent ones. The 2026-12 cast
+(culture-language W8) carries no `converses` pool yet: Tolla's idle and
+chatter lines are her own, and the other four wait for their profiles. Broad trait-awareness across the brain set is left
 to the dialogue / follow-on builds (light touch by design).
 
 ## Cast personality at spawn — seeded `claim` evidence
@@ -162,7 +164,7 @@ derive-don't-track means a fresh ledger is near-neutral. The resolution
 `dispositions: ClaimSeed[]` field; at `onCreate` it seeds those as
 `claim`-kind rows via the host's own `seedTraitClaims` — **once** (idempotent across
 re-clone / CMS go-live: it skips if any `claim` row already exists). So
-Mara derives reserved & temperate, Remy gregarious, etc. — personality that
+Tolla Ninthall derives shy, honest & temperate, Bev Castellane gregarious, etc. — personality that
 came from a seeded history, not a slider. (This is the deliberate
 behavior → trait edge the demonstrator brain also establishes.)
 
@@ -198,9 +200,23 @@ decided by the species' other capability, never a flag
   the six temperament axes — patience from lifespan, boldness from size and
   predation, sociability from social ecology, curiosity from the senses,
   temperance from metabolism, composure from physiology; every other axis is
-  learned, and is culture's to seed (in design). The human (the baseline)
+  learned, and is culture's to seed (below). The human (the baseline)
   and the tiefling (a human body) seed nothing, nor do ghoul, satyr and the
   shade. The table is species-slate § *The kit's seeds*.
+
+## ⭐ A culture's seed (culture-language, 2026-12)
+
+A culture row's `seed:` (`[{ disposition, valence, expresses }]`, every line
+citing the culture claim it comes from) is laid by the person's
+`PersonaMixin.raiseIn` — once, when no claim stamped **`archetype:
+'culture'`** exists — through the same `seedTraitClaims` door, beside the
+species seed. It fades like any claim as the person acts. Callers are
+`embody`'s commit (every player, raised in Terminus, whose row seeds
+nothing) and a `Cast` row's `upbringing:`. Ninefold Hold seeds `constancy`
++30 (*stone keeps*) and `candor` +30 (*a trading people lives by the stated
+word*), the valences as authored on the row. ⛔ The seed is the only trait
+effect a culture has: nothing reads a person's culture afterward
+(`lint:no-degree`). See [culture.md § The upbringing](./culture.md).
 
 ⚠ Trope evidence now reaches an animal that acts in a trope, but only when the
 ledger key names that body alone (`getDurableHandle() === getIdentityPath()`):

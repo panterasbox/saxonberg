@@ -876,7 +876,7 @@ commits; tests that build those paths from pieces are read through the row, not 
   the runner — that's the only player-filled job we're launching with, and it doesn't pay by the hour, it pays by the
   run."* Ruling: **every seat at Dave's Bar is held by its NPC staff; no seat has a player opening.** The cleaner's
   `headcount` 2 → 1 (Stew alone; `hiring: on-the-spot` dropped — with no opening it states nothing, and the
-  bar's other seats state none); the bartender's 5 → 4 (Mara, Remy, Sloane, Augie); the head bartender (1, Mara) and the
+  bar's other seats state none); the bartender's to one place per rostered barkeep (five since the !923 merge: Tolla, Ambrose, Wren, Bev, Jory; master's sixth, open seat is closed by this ruling, so the bar shows no HELP WANTED sign); the head bartender (2, Tolla and Bev) and the
   owner (no headcount, Dave) already had none. Retired and deleted: sanitation's drive step 14 (a player takes the
   cleaner seat) and the player-keeper halves of steps 21 and 23 (*the cleaner on shift is doing the job*, *heavier for
   staff* — no player can be on shift at the bar; the beats' `onShift` reading stays unit-tested in `Commons.test`);

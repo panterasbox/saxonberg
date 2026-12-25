@@ -42,6 +42,7 @@ import {
   type LightPinReport,
   type ReserveReport,
   type TraitReport,
+  type BeatReport,
   type DyingReport,
   type SoilMoistureReport,
 } from '../platform/idea/api/TestHarnessLogic';
@@ -72,6 +73,7 @@ export type {
   LightPinReport,
   ReserveReport,
   TraitReport,
+  BeatReport,
   DyingReport,
   SoilMoistureReport,
 };
@@ -347,6 +349,20 @@ export class TestHarnessApi {
   public static seedTrait(body: string, axis: string, valence: number): Promise<TraitReport> {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'seedTrait', () =>
       logic().seedTrait(body, axis, valence), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * ⭐ Fire one beat of an NPC's named behavior now (culture-language W9a)
+   * — the staged twin of waiting for a cadence beat, when a pool of lines
+   * cannot be waited on. `behavior` is the entry's `as`, its brain's path,
+   * or the brain's last segment (`idles`). `npc` as {@link bodyReport}'s.
+   * Resolves when the beat is done.
+   */
+  @TestOnly('In a test world, fire a behavior with `testharness beat <npc> <behavior>`.')
+  public static fireBehavior(npc: string, behavior: string): Promise<BeatReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'fireBehavior', () =>
+      logic().fireBehavior(npc, behavior), { acting: { system: 'test-harness' } },
     );
   }
 

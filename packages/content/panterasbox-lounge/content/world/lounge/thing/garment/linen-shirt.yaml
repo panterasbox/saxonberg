@@ -1,0 +1,9 @@
+# Tolla's shirt (daves-bar-slate § 8, her work clothes) — the plain linen
+# shirt, worn with the sleeves rolled.
+extends: /stuff/thing/clothes/student-shirt
+data:
+  shortDescription: rolled-sleeve linen shirt
+  keywords: [shirt, linen]
+  longDescription: >-
+    A plain linen shirt with its sleeves rolled to the elbow and pinned
+    there out of the way of the work.

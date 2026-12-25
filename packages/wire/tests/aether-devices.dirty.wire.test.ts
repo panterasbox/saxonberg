@@ -38,7 +38,6 @@ import {
   advanceWorldClock,
   hand,
   stage,
-  nourish,
   restartWorld,
 } from '../src/harness';
 
@@ -259,16 +258,13 @@ suite('aether devices', () => {
     expect(await heard(B, /wave/i)).toMatch(new RegExp(`${nameA}.*wave`, 'i'));
   });
 
-  it('5 · the room carries emotes to NPCs: Remy reacts', async () => {
+  // ⚠ Step 5 (the room carries an emote to an NPC who reacts) has no subject
+  // since the cast restart (culture-language W8): the swing bartender who
+  // reacted to a wave was retired, and the five bartenders carry no `reacts`
+  // pool until their profiles are written (G9). Skipped, not weakened — it
+  // returns when a bar NPC reacts again.
+  it.skip('5 · the room carries emotes to NPCs: the swing bartender reacts', async () => {
     expect(await say(A, 'north')).toMatch(/Dave/i);
-    // Remy works the swing shift on weekdays: an evening he is behind the bar.
-    await awayFor(() => toHour(18, 22));
-    for (let d = 0; d < 7 && !/tiefling|Remy/i.test(await say(A, 'look')); d++) {
-      await nourish({ handle: nameA } as unknown as Session).catch(() => undefined);
-      await awayFor(() => advanceWorldClock('24 hours'));
-    }
-    expect(await say(A, 'look'), 'Remy is at the bar').toMatch(/tiefling|Remy/i);
-    // Remy's greeting takes his attention as A walks in; let it pass.
     await hears(A, 5_000);
     await say(A, 'wave');
     expect(await heard(A, /the spirit|you're talking/i, 8_000)).toMatch(/the spirit|you're talking/i);

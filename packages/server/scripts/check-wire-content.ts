@@ -162,6 +162,11 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 139 (master merge, images !903, 2026-12-19; test-only, auto-approved on both sides):
 // this branch's 138 plus images.dirty, the one drive master's 137 counted that this
 // branch did not have — measured.
+// → 140 (culture-language soak drive, 2026-12-23; test-only): S1–S3 read the bar's
+// five bartenders, their roster and Tolla's First Cut, which are the build's subject
+// and have no copy in the scaffold.
+// → 141 (culture-language blocking drive, 2026-12-23; test-only): the same subject —
+// the bar's roster, Tolla's tree, the tally board — and the step-12 restart.
 // → 140 (sanitation W10, 2026-12-22; test-only): `sanitation.dirty` drives the
 // lounge's restroom, the Terminus café's drop-in, the public convenience, the
 // Sump and a newbie-wilds cottage — the restrooms the build shipped ARE its
@@ -170,13 +175,16 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // `sanitation.soak.dirty` runs the requirements' span steps over the lounge
 // restroom and Stew, the bar's par and Market Street's restaurant supply, and
 // the Wharfside outfall — the soak's subjects, none of which the scaffold has.
-// → 143 (front-page W8, 2026-12-24; test-only, the sanitation precedent):
+// → 143 (master merge, sanitation !918, 2026-12-24; test-only): both sides' two drives
+// rose from the same 139, so the union counts all four — culture-language.dirty,
+// culture-language.soak, sanitation.dirty, sanitation.soak.dirty — measured; no other file.
+// → 145 (front-page W8, 2026-12-24; test-only, the sanitation precedent):
 // `front-page.dirty` and `front-page.soak.dirty` drive Dave's Bar — its staged
 // rail, its opening orders on its own board, a delivery to its bench — and
 // hand the carrier Market Street's goods by their rows: the bar's restocking
 // IS the front page's Play block (requirements steps 10–12, S2), and the
-// scaffold has no house that buys. ⚠ A ceiling rise: the owner's to confirm.
-export const WIRE_CONTENT_CEILING = 143;
+// scaffold has no house that buys. The owner approved the +2 (2026-12-24).
+export const WIRE_CONTENT_CEILING = 145;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

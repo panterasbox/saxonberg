@@ -20,7 +20,7 @@ export default class TestHarnessSpeciesController extends TestHarnessControllerB
         return this.refuse(
           context,
           TOPIC,
-          'testharness species <name> <species path> — e.g. `testharness species Mara /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/gnomus`.',
+          'testharness species <name> <species path> — e.g. `testharness species Tolla /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/gnomus`.',
           'test-usage',
         );
       }

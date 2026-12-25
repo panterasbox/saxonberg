@@ -4,7 +4,7 @@
 # owns the proprietor, the positions, the roster, its account, and the list
 # of operating locations. This is what lets the job span locations, the
 # proprietor be absent, and the business outlive its proprietor (the
-# Dave->Augie->Mara succession the cast implies). The Bar stays a dumb
+# clipboard passes down the head bartenders the cast implies). The Bar stays a dumb
 # Location with zero employment data; the employment engine finds this
 # Business by the BusinessMixin marker, never a field on the room.
 #
@@ -46,14 +46,14 @@ data:
       label: tending bar
       wageRate: 1
       fulfills: [bartending]
-      # ⭐ What the room's roll-call says of whoever is on: "Remy, behind
-      # the bar" — set when the shift begins, cleared when it ends.
+      # ⭐ What the room's roll-call says of whoever is on: "Jory Merrow,
+      # behind the bar" — set when the shift begins, cleared when it ends.
       onShiftStatus: behind the bar
-      # ⭐ Four, one for each rostered barkeep: the NPC staff hold every
+      # ⭐ Five, one for each rostered barkeep: the NPC staff hold every
       # place, and there is no player opening (owner, 2026-12-25: *"no
       # bartender gig either. just the runner — that's the only
       # player-filled job we're launching with"*).
-      headcount: 4
+      headcount: 5
     # ⭐⭐ The owner (owner, 2026-11-28): *"if dave's in the office then he's
     # on shift. that's his job is to sit in the office and make sure
     # everything is in order."* No wage, serves nothing. On shift he is in
@@ -98,22 +98,27 @@ data:
     # doing inventory, the head bartender, or dave if they're not around."*
     # The seat that BUYS for the house: `purchases: true` is what lets its
     # holder `wallet use house` and run `house stock` / `house par`.
-    # Unpaid — Mara is already paid as a bartender. Its work is the
-    # inventory, on shift; when nobody holding it is on shift, Dave covers
-    # it while HE is on shift (`coveredBy: proprietor`), and when both are
-    # off, inventory waits. There is no player path into it: no player
-    # staff until the NPCs work (owner, 2026-11-28).
+    # Unpaid — its holders are already paid as bartenders. Its work is the
+    # inventory, on shift. ⭐ Dave covers it only when a ROSTERED holder is
+    # absent (`coveredBy: proprietor`, read as `hasAbsentHolder` —
+    # culture-language D8; the owner: *"dave only does inventory when the
+    # normal person is out"*) and only while HE is on shift; on the head
+    # bartender's days off nobody does the inventory — it waits. There is
+    # no player path into it: no player staff until the NPCs work (owner,
+    # 2026-11-28).
     - key: head-bartender
       # One word for one holder (lint:presentation): she is a bartender;
       # the seat's key and label say which.
       noun: bartender
       label: keeping the bar's stock
       wageRate: 0
-      headcount: 1
+      # Two holders, one clipboard: Tolla on the weekday opens, Bev on the
+      # weekend's (daves-bar-slate § 1).
+      headcount: 2
       purchases: true
       coveredBy: proprietor
       duties:
-        # The back loop — moved from Mara's row, config unchanged.
+        # The back loop — moved from the head bartender's row, config unchanged.
         # The head bartender's back loop: on shift, read the par sheet from the rail,
         # `wallet use house` and `job post` a goods order for each short
         # line that isn't already on the board, clear the receiving bench onto
@@ -196,48 +201,71 @@ data:
   # who isn't loaded only when the on-shift slot names one, so a bartender
   # parked off shift and evicted would otherwise never come back to serve.
   rosterSlots:
+    # ⭐⭐ The six-seat roster (culture-language D8; daves-bar-slate § 1, the
+    # new names). Three 8-hour shifts — open 6–14, swing 14–22, close 22–6 —
+    # and every hour of the week has its rostered bartender; the Friday swing
+    # has two (19–22 is the regulars' hour). Each holds a home shift and two
+    # days off in a row; the five hold every place.
+    #
+    #   Tolla Ninthall   open Mon–Fri                      off Sat–Sun
+    #   Ambrose Ennick   swing Tue–Sat                     off Sun–Mon
+    #   Wren Harrowtide  close, Sun–Thu nights             off Fri–Sat nights
+    #   Bev Castellane   open Sat–Sun + the Friday swing   off Mon–Thu
+    #   Jory Merrow      swing Sun–Mon, close Fri–Sat      off Tue–Thu
+    #
+    # A close crosses midnight, so it is two windows: the night's start
+    # (22–24) on the day it begins, its small hours (0–6) on the next.
+    # ⚠ A hand's `bartender` slots come before her `head-bartender` slot:
+    # one person holds one record per house, minted for the first seat the
+    # tick meets — the seat that pays.
     - positionKey: bartender
-      assignee: /world/lounge/agent/mara
+      assignee: /world/lounge/agent/tolla
       station: /world/lounge/place/bar
       schedule:
         - { days: [0, 1, 2, 3, 4], hours: [6, 14] }
-    # Mara is head bartender on the same window she tends it — the par
-    # sheet is hers to read; off her shift Dave covers it while he is on,
-    # and the wage line stays honest (0).
+    # The clipboard is Tolla's on the window she tends — the par sheet is hers
+    # to read; when she is missing, Dave covers it while he is on.
     - positionKey: head-bartender
-      assignee: /world/lounge/agent/mara
+      assignee: /world/lounge/agent/tolla
       station: /world/lounge/place/bar
       schedule:
         - { days: [0, 1, 2, 3, 4], hours: [6, 14] }
     - positionKey: bartender
-      assignee: /world/lounge/agent/remy
+      assignee: /world/lounge/agent/ambrose
       station: /world/lounge/place/bar
       schedule:
-        # ⭐ 12, not 14: a two-hour overlap with Mara is the LUNCH RUSH, and
-        # it is the only window in the week where two people are on the rail
-        # at once with no player involved. Without it "the crew shares the
-        # work" has nowhere to happen.
-        - { days: [0, 1, 2, 3, 4], hours: [12, 22] }
+        - { days: [1, 2, 3, 4, 5], hours: [14, 22] }
     - positionKey: bartender
-      assignee: /world/lounge/agent/sloane
+      assignee: /world/lounge/agent/wren
       station: /world/lounge/place/bar
       schedule:
-        # The after-hours close — two windows cover the midnight wrap.
-        - { days: [0, 1, 2, 3, 4], hours: [22, 24] }
+        # Sunday to Thursday nights.
+        - { days: [6, 0, 1, 2, 3], hours: [22, 24] }
         - { days: [0, 1, 2, 3, 4], hours: [0, 6] }
-        # ⚠⚠ THE HOLE. Weekend 00:00–10:00 was on nobody's roster, so for ten
-        # hours of every Saturday and Sunday the only person who could serve
-        # anybody was Dave — covering his own bar, for free, on the graveyard
-        # shift, because the cover reconcile has no idea it is being
-        # imposed on. A bar that never closes has to be staffed when it is
-        # open.
-        - { days: [5, 6], hours: [0, 6] }
     - positionKey: bartender
-      assignee: /world/lounge/agent/augie
+      assignee: /world/lounge/agent/bev
       station: /world/lounge/place/bar
       schedule:
-        # 6, not 10 — the other end of the weekend hole.
-        - { days: [5, 6], hours: [6, 24] }
+        - { days: [5, 6], hours: [6, 14] }
+        # ⭐ The Friday double: the second pair of hands on the swing. ⚠ The
+        # requirements drafted it as hers; if her weekday job rules out a
+        # Friday afternoon, it moves to Jory.
+        - { days: [4], hours: [14, 22] }
+    # The weekend's clipboard is Bev's, on her opens.
+    - positionKey: head-bartender
+      assignee: /world/lounge/agent/bev
+      station: /world/lounge/place/bar
+      schedule:
+        - { days: [5, 6], hours: [6, 14] }
+    - positionKey: bartender
+      assignee: /world/lounge/agent/jory
+      station: /world/lounge/place/bar
+      schedule:
+        # The swing on Sunday and Monday…
+        - { days: [6, 0], hours: [14, 22] }
+        # …and the close on Friday and Saturday nights.
+        - { days: [4, 5], hours: [22, 24] }
+        - { days: [5, 6], hours: [0, 6] }
     # ⭐ Dave's hours (owner, 2026-11-28): a workaholic who micromanages,
     # and aging, so decreasingly present. In the office (his station) is on
     # shift. Long days Mon/Wed/Fri/Sat 10–24 with the past-midnight tail;
@@ -279,7 +307,7 @@ data:
   #
   # Sized from the bar's own books, below: ONE FULL RESTOCK'S CARRIAGE from
   # an empty rail plus a day's wages.
-  #  - the carriage: Mara's `restocks` beat posts one bounty per short par
+  #  - the carriage: the head bartender's `restocks` beat posts one bounty per short par
   #    line — 48 lines at the duty's `reward: 3` = 144 (46 until the
   #    restroom's paper and soap, sanitation W8);
   #  - the margin: a weekday's bartender wages, 26 rostered hours × 1 =
@@ -327,7 +355,7 @@ data:
   # liqueurs, vermouths, wine, mixers and syrup in litres; kegs in litres;
   # produce, glassware in count; ice in kilos. A category is a material TAG
   # (a bottle of gin carries `gin`) or a glass row's own `category`. What
-  # is ON HAND is never stored — `house stock` and Mara's `restocks` beat
+  # is ON HAND is never stored — `house stock` and the `restocks` beat
   # derive it from what the reader can see from the rail.
   # ⚠⚠ **Retuned by the logistics build (D11), as part of the decision
   # rather than left to discovery.**

@@ -225,7 +225,7 @@ export interface PositionData {
    * ⭐ What the holder is doing, while on shift — their STATUS line
    * (`StatusMixin`): *"behind the bar"*, *"at the stove"*, *"at the
    * window"*. Set when the shift begins and cleared when it ends, so the
-   * room's roll-call reads *"Remy, behind the bar"* for exactly as long as
+   * room's roll-call reads *"Jory, behind the bar"* for exactly as long as
    * it is true (owner, 2026-11-01: a status, not a special case for one
    * venue). Absent = the seat says nothing about its holder.
    */

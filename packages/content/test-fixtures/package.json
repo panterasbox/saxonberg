@@ -16,6 +16,7 @@
     "@saxonberg/content-compact-law": "workspace:*",
     "@saxonberg/content-corpo-goodkin": "workspace:*",
     "@saxonberg/content-corpo-vionne": "workspace:*",
+    "@saxonberg/content-cultures": "workspace:*",
     "@saxonberg/content-distribution": "workspace:*",
     "@saxonberg/content-energy": "workspace:*",
     "@saxonberg/content-generic-objects": "workspace:*",

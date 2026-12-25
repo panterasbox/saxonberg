@@ -38,7 +38,6 @@ data:
     A small, wiry figure barely waist-high, bright-eyed and quick-fingered,
     with the restless, tinkering attention of someone forever halfway
     through taking something apart to see how it works.
-  nameBanks: [/species-and-names/name-banks/gnomish]
   facultyProfile: { depth: low, serenity: high, composure: mid }
   temperament:
     - { disposition: curiosity, valence: 3 }

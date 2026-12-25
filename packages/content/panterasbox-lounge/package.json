@@ -12,6 +12,7 @@
     "@saxonberg/content-corpo-goodkin": "workspace:*",
     "@saxonberg/content-corpo-veshko": "workspace:*",
     "@saxonberg/content-corpo-vionne": "workspace:*",
+    "@saxonberg/content-cultures": "workspace:*",
     "@saxonberg/content-distribution": "workspace:*",
     "@saxonberg/content-eternal-city": "workspace:*",
     "@saxonberg/content-generic-objects": "workspace:*",

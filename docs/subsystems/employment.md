@@ -47,7 +47,7 @@ and the operating locations is a dedicated **`Business` `Idea`** — *not* a
 mixin on the venue `Location`. The Bar stays a dumb `Location` with **zero**
 employment data. This is what lets a job span locations, a proprietor be
 absent, and (the clincher) the business **outlive its proprietor** — the
-Dave→Augie→Mara succession the cast implies needs the business standalone
+clipboard passed down the head bartenders, as the cast implies, needs the business standalone
 with the proprietor as a replaceable edge.
 
 Routing falls out cleanly: order/tip resolution finds the **present agent
@@ -655,11 +655,20 @@ positions:
   recorded by chattel id on the holder (`NPC.seatKit`, so a restart
   neither doubles nor loses it), and taken off exactly at exit. Worn
   while the seat is held, not only on shift.
-- **`coveredBy: proprietor`** — when nobody holding the seat is on
-  shift, the house's proprietor does its `while: shift` duties while
-  THEY are on shift here (Dave's Bar: Mara is head bartender and does
-  the inventory; on her days off Dave does it, and when both are off it
-  waits). Declared per seat, never implied: a default would put every
+- **`coveredBy: proprietor`** — when a **rostered holder is absent**
+  (`Organization.hasAbsentHolder(key)`: a roster slot for the seat covers
+  the clock now and its assignee is not on shift here — culture-language
+  D8), the house's proprietor does its `while: shift` duties while THEY
+  are on shift here. Dave's Bar: Tolla holds the clipboard on her weekday
+  opens and Bev on her weekend ones; Dave does the inventory only when the
+  holder on the roster for that hour is missing, and **on their days off
+  nobody does it — it waits** (the owner: *"dave only does inventory when
+  the normal person is out"*). ⚠ The rule before D8 was *nobody holding
+  the seat is on shift*, which made Dave the clipboard's holder 14–6 every
+  day. A seat nobody is rostered for at this hour is not covered. Producers
+  of *absent* (R3): a slot whose assignee is not standing (not loaded, or
+  dead between ticks), an ended employment, a record the tick has not
+  turned on yet. Declared per seat, never implied: a default would put every
   rostered proprietor to every job in their house. A covered seat's kit
   is not put on.
 - ⭐ **One join**: `NPC.reconcileSeats` — the one class that is both
@@ -1053,7 +1062,7 @@ Business. The persisted field is still `call`.
 ### Being called breaks off what you were doing
 
 The chosen maker's `preemptFor('called')` cuts whatever yields to being
-called, the break-off is narrated as **one act** (*"Mara sets aside what she
+called, the break-off is narrated as **one act** (*"Tolla Ninthall sets aside what she
 was doing and comes over."*) and `requestBeat()` wakes them to re-decide the
 moment the drink is served. ⚠ Importance flows one way: a call preempts a
 task, and a task never defers a call. A `critical` body need that should
@@ -1166,18 +1175,37 @@ retired.
   governs the proprietor). `endCover` drops it when a rostered bartender is
   back on. A house with **no** fulfilling seat is never covered — there is
   nothing to cover.
-  ⚠⚠ **A proprietor who holds a seat on her OWN roster never covers**
-  (owner's ruling, 2026-10-17). Two builds found the same defect the
+  ⚠⚠ **A proprietor rostered on a FULFILLING seat of her own house never
+  covers** (owner's ruling, 2026-10-17; narrowed by culture-language D8d). Two builds found the same defect the
   same week — the Hearthworks (Berta owns the smithy and is its smith)
   and storage-and-ice's ice company (its keeper is its proprietor): a
   cover record and a rostered one are the same shape, so the reconcile
   read her own shift as a cover and, whenever another hand was on, ended
   it — and `endCover` drops the house's whole record, so she stood at
-  her own forge employed by nobody. `reconcileCover` now returns early
-  when the proprietor is an assignee on the house's roster: she is the
-  roster's, works her shift and goes home, and a house whose owner is its
-  only smith SHUTS outside her hours. Cover is for the proprietor who is
-  not on the roster (the bar's owner stepping behind an empty bar).
+  her own forge employed by nobody. `reconcileCover` returns early when
+  the proprietor is rostered on a **fulfilling** seat: she is the roster's,
+  works her shift and goes home, and a house whose owner is its only smith
+  SHUTS outside her hours.
+  ⭐⭐ **The rail cover for a proprietor rostered on a seat that serves
+  nothing** (culture-language D8d, option (i)). Dave holds the bar's
+  `owner` seat (in the office) on his own roster, and the bar still gets
+  him when nobody rostered on a fulfilling seat is on shift — any hour,
+  his own or not: it is an emergency (*"Tolla absent on a weekday open:
+  Dave covers the rail"*). One actor holds one record per house, so
+  `beginCover` **keeps** his own record (transient, on the house) and
+  `endCover` **gives it back**; the reconcile then moves him to that
+  seat's station on shift, or out of the story off it. *Covering* is read
+  as *on shift in a fulfilling seat*, so his own shift is never mistaken
+  for a cover. While a record sits in a seat the assignee is not rostered
+  for (the cover), the tick leaves that assignee's rounds alone. ⚠ P32: a
+  restart mid-cover keeps nothing; the cover's record is dropped at its
+  end and the roster re-mints his seat on its next pass.
+  ⭐ **One record, every seat** (W8). A hand rostered on two seats of one
+  house (Bev: the Friday swing as a bartender, the weekend open's
+  clipboard as head bartender) is on shift while ANY of her slots is, so
+  the round of the seat whose slot is off leaves her alone; her
+  `bartender` slots come first in the file, so the record the tick mints
+  is the seat that pays.
   Tests: `platform/idea/api/__tests__/EmploymentLogic.shiftMove.test.ts`
   (the move, the station, off shift, cover both ways), plus one content
   test per venue (`world/<venue>/__tests__/offstage.test.ts` — the file
@@ -1336,7 +1364,7 @@ locations include a room something props a counter into.
 
 **No player path to the seat — for now** (owner, 2026-11-28: *"I dont
 care about player staff at all until we figure out how to make NPCs
-work"*). The keeper seat became the **head-bartender** seat (Mara's; its
+work"*). The keeper seat became the **head-bartender** seat (Tolla's and Bev's; its
 `restocks` is the seat's duty, Dave covers it — § A seat's duties and
 kit), and Dave's *"Looking for work?"* branch, which ran `house appoint
 $player to keeper` as Dave, was removed by the agents pass. The
@@ -1406,10 +1434,13 @@ the actor stands in), not a scan.
 ## Cast (`domain/lounge/`)
 
 Dave → pure **proprietor** (the `proprietorPath` edge on the Business seed;
-no roster slot — the tick's cover reconcile is what puts him behind the
-bar when nobody rostered is tending). The four staff (Mara/Remy/Sloane/
-Augie) → roster **assignees** (schedules lifted verbatim from the old NPC
-seeds, incl. Sloane's midnight-wrap two-window shift); each keeps
+no roster slot then — the `owner` seat came later, and the tick's cover
+reconcile is still what puts him behind the bar when nobody rostered is
+tending, § Cover). The staff → roster **assignees** (since
+culture-language W8 the five bartenders — Tolla Ninthall, Ambrose Ennick,
+Wren Harrowtide, Bev Castellane, Jory Merrow — on the six-seat roster:
+three 8-hour shifts, every hour rostered, two on the Friday swing, the
+sixth seat open; a close is two windows across midnight); each keeps
 `class: /platform/agent/Cast` — ⭐ plain `Cast` since the maker marker
 retired; what lets the one on shift serve is the house's `fulfills` SEAT —
 drops its

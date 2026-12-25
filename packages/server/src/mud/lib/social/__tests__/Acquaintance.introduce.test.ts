@@ -59,18 +59,18 @@ function person(name: string, appearance: string): Person {
 describe("AcquaintanceMixin.introduceSelf + recognizes", () => {
   it("teaches in-range perceivers the introducer's name", () => {
     const room = makeStuff(() => new Room());
-    const mara = person("Mara", "a steady, watchful dwarf");
+    const tolla = person("Tolla", "a steady, watchful dwarf");
     const pat = person("Pat", "tall stranger");
-    ContainmentApi.move(mara, room);
+    ContainmentApi.move(tolla, room);
     ContainmentApi.move(pat, room);
 
-    expect(pat.recognizes(mara)).toBe(false);
-    expect(mara.describeFor(pat)).not.toBe("Mara");
+    expect(pat.recognizes(tolla)).toBe(false);
+    expect(tolla.describeFor(pat)).not.toBe("Tolla");
 
-    expect(mara.introduceSelf()).toBe(true);
+    expect(tolla.introduceSelf()).toBe(true);
 
-    expect(pat.recognizes(mara)).toBe(true);
-    expect(mara.describeFor(pat)).toBe("Mara");
+    expect(pat.recognizes(tolla)).toBe(true);
+    expect(tolla.describeFor(pat)).toBe("Tolla");
   });
 
   it("returns false when the introducer has no name to give", () => {

@@ -184,24 +184,24 @@ describe('ConditionApi.die — one transition', () => {
     const c = makeStuff(() => new NamedStoriedCreature());
     Stuff._stampTemplatePath(c, `/stuff/agent/test-named/${++bodySeq}`);
     c.setLifecycleState('alive');
-    c.setName('Mara');
-    c.setKeywords(['mara', 'woman']);
+    c.setName('Tolla');
+    c.setKeywords(['tolla', 'woman']);
     const identity = c.getIdentityPath();
 
     await ConditionApi.die(c, 'hypothermia');
 
     const corpse = minted[0]!;
     const kw = corpse.getKeywords();
-    expect(kw).not.toContain('mara');
+    expect(kw).not.toContain('tolla');
     expect(kw).toContain('woman');
     expect(kw).toContain('body');
     expect(corpse.getOfIdentityPath()).toBe(identity);
-    expect(corpse.getPresentation()).not.toMatch(/Mara/);
+    expect(corpse.getPresentation()).not.toMatch(/Tolla/);
 
-    const knewHer = { stuffId: 'v1', knownNameOf: (p: string) => (p === corpse.getOfIdentityPath() ? 'Mara' : null) } as unknown as Stuff;
+    const knewHer = { stuffId: 'v1', knownNameOf: (p: string) => (p === corpse.getOfIdentityPath() ? 'Tolla' : null) } as unknown as Stuff;
     const stranger = { stuffId: 'v2', knownNameOf: () => null } as unknown as Stuff;
     vi.spyOn(MixinApi, 'isBeliefStore').mockImplementation(((x: unknown) => x === knewHer || x === stranger) as never);
-    expect(corpse.describeFor(knewHer)).toBe('the body of Mara');
+    expect(corpse.describeFor(knewHer)).toBe('the body of Tolla');
     expect(corpse.describeFor(stranger)).toBe(corpse.getPresentation());
   });
 
@@ -337,10 +337,10 @@ describe('ConditionApi.die — one transition', () => {
     const supplied: AccountabilityFields = {
       kind: 'death',
       sessionId: 'fight-1',
-      initiator: '/platform/agent/Avatar/mara',
-      opponent: '/platform/agent/Avatar/mara',
+      initiator: '/platform/agent/Avatar/tolla',
+      opponent: '/platform/agent/Avatar/tolla',
       victim: '/platform/agent/Avatar/vic',
-      killer: '/platform/agent/Avatar/mara',
+      killer: '/platform/agent/Avatar/tolla',
       lethality: 'lethal',
       consented: false,
       person: true,

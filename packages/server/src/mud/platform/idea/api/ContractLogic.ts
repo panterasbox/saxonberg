@@ -76,6 +76,7 @@ import type {
   CreditSecurity,
   CreditTermsData,
 } from "../../../lib/employment/CreditTerms";
+import { DiagnosticApi } from "../../../api/diagnostics";
 import type { RemittanceSplit } from "../../../lib/banking/Charge";
 import type JobBoard from "../../thing/JobBoard";
 import type { FrontPlayGig, FrontPlayGood, FrontPlayList } from "@saxonberg/types";
@@ -2467,10 +2468,14 @@ async function reconcileCourierRunOf(houseKey: string): Promise<void> {
     let accountId: string;
     try {
       accountId = await EmploymentApi.operatingAccountOf(house);
-    } catch {
-      // @quiet said on the line below, not thrown: the house's order is
-      // already posted, and a house that banks nowhere simply posts no run (P3).
-      console.warn(`ContractLogic: ${houseKey} banks nowhere — no courier run posted`);
+    } catch (error) {
+      // Recorded, not thrown: the house's goods order is already posted, and
+      // failing it here would lose that order over the run beside it.
+      void DiagnosticApi.record({
+        path: houseKey,
+        message: `no courier run posted — no operating account: ${error instanceof Error ? error.message : String(error)}`,
+        stack: error instanceof Error ? (error.stack ?? null) : null,
+      }).catch(() => undefined);
       return;
     }
     const condition: ConditionData = {

@@ -341,8 +341,8 @@ describe("composeOccupants — a sleeper says where it sleeps ONCE", () => {
 
   it("an awake body resting on a seat still names the seat in the roll-call", async () => {
     const v = makeViewer();
-    const out = (await v.composeOccupants([resting("Mara", false)], 1)).toString();
-    expect(out).toContain("Mara");
+    const out = (await v.composeOccupants([resting("Tolla", false)], 1)).toString();
+    expect(out).toContain("Tolla");
     expect(out).toContain("seated on");
     expect(out.match(/seated on/g)?.length ?? 0).toBe(1);
   });

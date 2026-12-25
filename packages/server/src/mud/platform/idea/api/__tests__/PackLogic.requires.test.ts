@@ -217,7 +217,7 @@ describe('the requires phase — titles', () => {
     const platform = writePack('platform', [ROW('stuff/thing/x.yaml')], {
       manifest: { requires: { groups: [{ path: '/stuff/committees/soul', purpose: 'the soul committee' }], title: [{ extent: '/stuff' }] } },
     });
-    const expression = writePack('expression', [ROW('expression/emotes/wave.yaml')], {
+    const expression = writePack('expression', [ROW('expression/thing/wave.yaml')], {
       dependsOn: ['platform'],
       manifest: { maintainers: '/stuff/committees/soul', requires: { title: [{ extent: '/expression', holder: { group: '/stuff/committees/soul' } }] } },
     });

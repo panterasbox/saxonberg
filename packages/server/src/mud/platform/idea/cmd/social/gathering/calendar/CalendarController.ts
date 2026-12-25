@@ -15,11 +15,14 @@
  *
  * IO only: the sky (`CelestialApi`), the house (`openingChangeAfter`) and
  * the entry (`realSecondsUntil`) decide; this picks the rows and words
- * each span through `GrammarApi.aboutSpan`.
+ * each span through `GrammarApi.aboutSpan`. The holidays (culture-language
+ * D6) are the culture catalogue's answer, counted in GAME days (G13) — the
+ * one span on the card that is not real time.
  */
 
 import type { CommandContext } from '../../../../../../api/command';
 import { CelestialApi } from '../../../../../../api/celestial';
+import { CultureApi } from '../../../../../../api/culture';
 import { EmploymentApi } from '../../../../../../api/employment';
 import { GrammarApi } from '../../../../../../api/grammar';
 import { Mml } from '../../../../../../api/mml';
@@ -77,6 +80,7 @@ export default class CalendarController extends CalendarControllerBase {
       const place = await this.placeLine(here, now);
       if (place) lines.push(place);
     }
+    lines.push(...(await this.holidayLines(nowS)));
     const entries = body.getCalendar().inReadingOrder(nowMs, nowS);
     const followed = new FollowedCalendars(await this.followedCalendars(body, nowMs));
     const coming = followed.coming(nowMs);
@@ -161,6 +165,21 @@ export default class CalendarController extends CalendarControllerBase {
     if (!next) return null;
     const span = GrammarApi.aboutSpan(WorldClockApi.toRealSeconds(next.inS));
     return { reason: next.which === 'sunset' ? 'calendar-sunset' : 'calendar-sunrise', facts: { span } };
+  }
+
+  /**
+   * ⭐ Today's holidays, a line each; else the next day that has any, a
+   * line each — or nothing when no culture keeps one (D6, G13).
+   */
+  private async holidayLines(nowS: number): Promise<ReasonLine[]> {
+    const { today, next, inDays } = await CultureApi.cultures().nextHoliday(nowS);
+    if (today.length > 0) {
+      return today.map((h) => ({ reason: 'calendar-holiday-today', facts: { holiday: h.label() } }));
+    }
+    return next.map((h) => ({
+      reason: 'calendar-holiday-next',
+      facts: { holiday: h.label(), day: h.day, month: h.month, days: inDays },
+    }));
   }
 
   /**

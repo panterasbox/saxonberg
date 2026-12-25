@@ -75,6 +75,8 @@
     "lint:clock-scale": "tsx scripts/check-clock-scale.ts",
     "lint:field-meta": "tsx scripts/check-field-meta.ts --lint",
     "lint:folders": "tsx scripts/check-folders.ts",
+    "lint:cultures": "tsx scripts/check-cultures.ts",
+    "lint:no-degree": "tsx scripts/check-no-degree.ts",
     "lint:row-repeats": "tsx scripts/check-row-repeats.ts",
     "lint:fraction-schedules": "tsx scripts/check-fraction-schedules.ts",
     "lint:gates": "tsx scripts/check-gate-strings.ts",

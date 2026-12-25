@@ -1,5 +1,5 @@
 # `bill delegates` — whom you follow, each with the houses (owner,
-# 2026-12-17: *You follow: Mara (Labor House).*).
+# 2026-12-17: *You follow: Ash (Labor House).*).
 facts:
   names: text
 says: "You follow: {{ names }}."

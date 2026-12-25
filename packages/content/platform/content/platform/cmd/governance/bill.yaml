@@ -68,8 +68,8 @@ examples:
     note: Draft a bill from the Standing Act's text
   - cmd: bill recuse 12 labor
     note: Recuse yourself from bill 12 in the Labor House
-  - cmd: bill delegate mara labor
-    note: In the Labor House, bills where you hold no position follow Mara's
+  - cmd: bill delegate ash labor
+    note: In the Labor House, bills where you hold no position follow Ash's
   - cmd: bill delegate --clear labor
     note: Follow nobody in the Labor House
 options:

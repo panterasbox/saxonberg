@@ -495,7 +495,7 @@ Stamped by the shared mint (`mintCorpseFrom`), through the clone's
 | `mass` | ⚠⚠ `Creature.getMass()` falls back to `species.massAt(getAgeDays())`, and a fresh clone's `bornAt` is 0 — an unstamped corpse of a full-grown ewe would dress out as a **newborn lamb** |
 | `bornAt` | so the body's age is the age it **died at** |
 | `conditionAtDeath` | the `flesh` reserve at the kill — a **stamped number, never a reserve**, because a dead animal's condition cannot change. The butcher is reading what the stockman achieved. |
-| `keywords` | the row's `[body, corpse, carcass]` ∪ the dead thing's own **minus a person's name words**, so `butcher ewe` and `look clerk` both find the body and `look mara` does not (client-surface) |
+| `keywords` | the row's `[body, corpse, carcass]` ∪ the dead thing's own **minus a person's name words**, so `butcher ewe` and `look clerk` both find the body and `look tolla` does not (client-surface) |
 | `shortDescription` | `body of <stem>` — for a person the **stranger's** stem (`body of a woman`, `body of a sentry`), never their name; an animal keeps its public presentation |
 | `ofIdentityPath` | a person's identity path (`''` for an animal) — whose body it was, carried as an identity rather than a name; persistent |
 
@@ -1083,7 +1083,7 @@ all. The append is hoisted above the circle branch — see
 
 A person's name is **per viewer** — it lives in the belief store, not on
 the body — so a corpse minted with the name in its short description and
-its keywords told every passer-by who had died, and `look mara` found
+its keywords told every passer-by who had died, and `look tolla` found
 the body of a woman they had never met (#105).
 
 `mintCorpseFrom` now stamps three things instead:
@@ -1098,7 +1098,7 @@ the body of a woman they had never met (#105).
 
 `Corpse.describeFor(viewer, form)` tells the name to whoever knew them:
 when the viewer is a `BeliefStore` with `knownNameOf(ofIdentityPath)`,
-the body reads *the body of Mara*. ⚠ Only where the base answer is the
+the body reads *the body of Tolla*. ⚠ Only where the base answer is the
 plain stranger presentation — every gate the base applies (sight, a
 label someone wrote) still wins, so a body you cannot see is still
 *something* and a labeled one still reads its label.

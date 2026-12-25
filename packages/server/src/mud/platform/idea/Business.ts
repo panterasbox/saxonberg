@@ -7,7 +7,7 @@
  * `Location`. The Bar stays a dumb `Location` with zero employment data.
  * This is what lets a job span locations, a proprietor be absent, and (the
  * clincher) the business **outlive its proprietor** — the shipped
- * Dave→Augie→Mara succession lineage needs the business to be a standalone
+ * clipboard-passing succession lineage needs the business to be a standalone
  * entity with the proprietor as a replaceable edge.
  *
  * **The chart lives on {@link OrganizationMixin}**, which this composes:

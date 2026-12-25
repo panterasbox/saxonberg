@@ -23,7 +23,7 @@ import { join, dirname, relative, basename } from "path";
 import { fileURLToPath } from "url";
 import YAML from "yaml";
 import { NON_TEMPLATE_DIRS as LIB_NON_TEMPLATE_DIRS } from "../src/mud/lib/paths";
-import { inTreeDirNames, shippedKindDirs } from "./pack-roots";
+import { inTreeDirNames, kindDocumentFiles, shippedDirNames, shippedKindDirs } from "./pack-roots";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CONTENT = join(HERE, "..", "..", "content");
@@ -72,7 +72,7 @@ export function classify(
     .sort((a, b) => a.path.localeCompare(b.path));
 }
 
-function* walk(dir: string, skipCmd: boolean): Generator<string> {
+function* walk(dir: string, skipCmd: boolean, depth = 0): Generator<string> {
   if (!existsSync(dir)) return;
   for (const entry of readdirSync(dir)) {
     if (entry.startsWith(".")) continue;
@@ -80,7 +80,9 @@ function* walk(dir: string, skipCmd: boolean): Generator<string> {
     if (statSync(full).isDirectory()) {
       // An in-tree kind's dir (`cmd`, `ops`, `offices`) holds documents — unless it sits under `idea`.
       if (skipCmd && inTreeDirNames().has(entry) && basename(dir) !== "idea") continue;
-      yield* walk(full, skipCmd);
+      // A shipped kind's dir one folder down holds documents (one folder per culture).
+      if (skipCmd && depth === 0 && shippedDirNames().has(entry)) continue;
+      yield* walk(full, skipCmd, depth + 1);
     } else yield full;
   }
 }
@@ -126,6 +128,11 @@ export function shippedPathsOf(packRoot: string, root: string): Array<[string, b
     } else if (entry.endsWith(".yaml")) {
       out.push(["/" + basename(entry, ".yaml"), true]);
     }
+  }
+  // Documents in a kind's dir below the content root: `<root>/<content-relative path>`.
+  for (const d of kindDocumentFiles(content)) {
+    if (d.rel.split("/")[0] === d.dir || !d.file.endsWith(".yaml")) continue;
+    out.push([`${root}/${d.rel}`, false]);
   }
   return out;
 }

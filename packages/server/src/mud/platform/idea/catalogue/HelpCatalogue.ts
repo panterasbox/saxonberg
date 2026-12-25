@@ -467,7 +467,9 @@ export default class HelpCatalogue extends HelpCatalogueBase {
    */
   public findConceptTopic(key: string): HelpTopic | null {
     this.ensureWarm();
-    const lower = key.trim().toLowerCase();
+    // A concept's word is its path's leaf, which has no spaces: a word typed
+    // as two (`help hold tongue`) names the leaf `hold-tongue`.
+    const lower = key.trim().toLowerCase().replace(/\s+/g, "-");
     return this.topics!.get(`concept.${lower}`) ?? null;
   }
 

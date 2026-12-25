@@ -1,5 +1,7 @@
 # Language (working slate)
 
+> **Maturity:** designed · 2026-12-23 (the 12-17 redesign and the hold tongue decided; the layers below them are the August design, superseded where they disagree)
+
 > **Status: PARTIAL** — the written half shipped 2026-08 as `MarkedMixin`
 > + `read` + `markScript` (no owning subsystem doc)
 > **Left:** the `Language` Idea + catalogue (today `MARK_SCRIPTS` is a
@@ -45,6 +47,31 @@
 > was cut as a vertical on 2026-08-07 — a text-only English world cannot
 > serve speaking/listening or low-proficiency entrants. The substrate stands on its own diegetic merits; that argument does
 > not.
+
+## ⭐⭐⭐ What languages are for: texture, and knowing is yes or no (2026-12-23) **[DECIDED — the owner; supersedes the 12-17 points 2–5 below]**
+
+The owner: *"this is why we never did languages because I just hate all this business about trying to maintain a fake
+tongue with all the learning curve of a real tongue only its nonsense. and if we could make it that easy, why even use
+fake tongues. if the game could teach people spanish, it would."* And on measuring: *"trying to measure how competent
+someone is in language here would be like measuring someone's creative writing skill."*
+
+1. **A language does four jobs, all texture:**
+   - **a people's sound** — the source of a culture's names, place names and words;
+   - **loanwords** — a culture's words in the trade tongue through its goods (*brakk* is what that beer is called);
+   - **being outside a conversation** — you know someone is speaking a language you don't have;
+   - **markings you can or cannot read** — a sign reads as the trade tongue or as marks you cannot decode, with no
+     alphabet to learn (the shipped perceive/decode split).
+2. **Knowing a language is yes or no.** No fluency, no competence band, no score — the culture slate's no-degree rule
+   applies to language too.
+3. **No learning at alpha.** A person knows the languages of their upbringing and the trade tongue, and nothing raises
+   it. The owner: *"I dont think we really need the ability to increase fluency in the game to make languages
+   interesting. and if we figure out a way to do it later that makes sense we can always change things."*
+4. **Struck with it:** comprehension by word frequency, learning by exposure, code-switching learners, and the
+   generated lexicon (it existed only to garble words a learner did not know).
+5. **Not now, not never:** secrets that only some can follow and translation as work need a way to come to know a
+   language. They wait for a design of that.
+
+---
 
 ## ⭐⭐ The language system, redesigned (2026-12-17) **[DECIDED — the owner, except where marked]**
 

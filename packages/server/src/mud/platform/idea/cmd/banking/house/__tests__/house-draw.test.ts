@@ -29,7 +29,7 @@ import { TestHarnessApi } from "../../../../../../api/test-harness";
 
 const BUSINESS = "/world/test/business";
 const DAVE = "/world/test/npc/dave";
-const MARA = "/world/test/npc/mara";
+const TOLLA = "/world/test/npc/tolla";
 
 class Person extends Idea {
   static _mixinName = "Person";
@@ -62,7 +62,7 @@ async function asGiver<T>(giver: Stuff, fn: () => Promise<T>): Promise<T> {
 describe("house draw", () => {
   let biz: BusinessEntity;
   let dave: Person;
-  let mara: Person;
+  let tolla: Person;
   let bizAcct: string;
   let daveAcct: string;
 
@@ -73,7 +73,7 @@ describe("house draw", () => {
     biz.proprietorPath = DAVE;
     biz.banksAt = BankingApi.defaultCustodianBank();
     dave = makeStuffAtPath(() => new Person(), DAVE);
-    mara = makeStuffAtPath(() => new Person(), MARA);
+    tolla = makeStuffAtPath(() => new Person(), TOLLA);
     bizAcct = await BankingApi.ensureVenueAccount(
       biz.getAccountPath(),
       BankingApi.defaultCustodianBank(),
@@ -106,8 +106,8 @@ describe("house draw", () => {
   });
 
   it("a non-proprietor is refused by the participant gate", async () => {
-    const c = ctx(mara);
-    await asGiver(mara, () => TestHarnessApi.actAs(c.commandGiver, () => draw().execute({ amount: 10 } as never, c)));
+    const c = ctx(tolla);
+    await asGiver(tolla, () => TestHarnessApi.actAs(c.commandGiver, () => draw().execute({ amount: 10 } as never, c)));
     expect(c.note).toHaveBeenCalledWith(
       expect.objectContaining({ reason: "not-proprietor" }),
     );

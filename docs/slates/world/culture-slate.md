@@ -1,5 +1,7 @@
 # Culture slate: how people were raised, apart from what body they have
 
+> **Maturity:** designed · 2026-12-23 (model, toolkit, claims and Ninefold decided; the surface and four cultures' content open)
+
 > **Status: IN DESIGN (2026-12-17)**, with the owner, topic by topic.
 > **Left:**
 > - **languages**, designed first ([language-slate](../engine/language-slate.md));
@@ -304,13 +306,14 @@ collective values. An insular hold can be full of gregarious people.
 
 *One hold among many, not the dwarves' culture.*
 
-Underground and long-lived. **Scarce:** daylight and lamp oil, farmland, space (every room is cut), timber and fuel.
-**Abundant:** stone, ore, metal, a constant temperature, safety, and time (about 400-year lives).
+Underground. **Scarce:** daylight and lamp oil, farmland, space (every room is cut), timber and fuel.
+**Abundant:** stone, ore, metal, and a constant temperature (the biome). *(Safety and time were struck 2026-12-23,
+ruling 25: time was the dwarf body's long life, which a culture never draws on, and safety is the biome's.)*
 - **They work by touch.** Light is dear.
 - **Their script is carved and read by touch.** Stone is plentiful and paper is not; the shipped embossed form reads in
   the dark.
 - **A trading people, so a contract culture.** That is where the seed *Candid* comes from: the stated word.
-- **Things are built to outlast you.** That is where *Stubborn* comes from.
+- **Things are built to last, because stone lasts.** That is where *Stubborn* comes from (`conditions.abundant.stone`).
 - **Dress:** wool and leather in earth tones; wealth worn as metal (clasps, braid rings, heirloom buckles).
 - **Food:** preserved and traded for: cheese, cured meat, dark-grown mushrooms, beer from bought grain.
 - **Language:** hard consonants that carry in tunnels. It is alpha's one language.
@@ -367,7 +370,7 @@ What other games offer, as summarized in the conversation:
 - *"Sound the face."* Check before you trust. [the sounding]
 - *"A count you didn't make is a story."* [seed `Candid`]
 - *"Light the lamp."* Welcome; be generous with what is scarce. [`conditions.scarce.light`]
-- *"Stone keeps."* Patience; things that last. [`conditions.abundant.stone`, `time`]
+- *"Stone keeps."* Patience; things that last. [`conditions.abundant.stone`]
 - *"Hollow rings."* A liar gives themselves away. [the sounding]
 
 ### Ninefold's material culture **[DECIDED for now — the owner, 2026-12-21]**
@@ -526,7 +529,7 @@ This is the content-declaration doctrine ([content-declaration-slate](../platfor
 the declaration.* Applied to cultures:
 
 1. **The culture row is a set of keyed claims.** For example: `conditions.scarce: [light, farmland, space, timber,
-   fuel]`, `conditions.abundant: [stone, ore, metal, safety, time]`, `ethos`, `seed`, `language.phonology`,
+   fuel]`, `conditions.abundant: [stone, ore, metal]`, `ethos`, `seed`, `language.phonology`,
    `naming.pattern`, `naming.halls`.
 2. **Everything a culture shapes cites the culture and the key it expresses.** A garment, a food, a practice, a saying,
    a core word, a bank name: each carries `culture:` and `expresses:` (for example, the greeting expresses
@@ -560,3 +563,131 @@ Tolla's culture, modeled in full. Order of work:
 4. ✅ **History** — decided 2026-12-21 (below).
 5. ✅ **Beyond the bar** — decided 2026-12-21 (below).
 6. ✅ **The wiki page** — written 2026-12-21.
+
+## Rulings at requirements (2026-12-23) **[the owner]**
+
+1. **Every alpha player is raised in the Eternal City.** A player has no upbringing choice at alpha: names from
+   everywhere, native in the trade tongue only. The other cultures are NPC upbringings until beta.
+2. **Tolla speaks the hold tongue in her own words only.** Her greetings, oaths, toasts and mutterings are in the hold
+   tongue; everything a customer needs (prices, orders, refusals) is in the trade tongue, so nobody is stranded. A
+   carved board in tally script hangs at the bar.
+3. **The Ministry of Culture is built in this build**: its office and organization rows, title over the canonical
+   cultures and `/expression`, and the soul committee as its deputy (Offices Act S.12).
+4. **How a person learns a language is central and is designed in conversation**, not picked from a menu (the owner:
+   *"this is like central to the design I can't just pick from a multiple choice"*). See
+   [language-slate](../engine/language-slate.md) § Learning.
+5. **Overhearing a language you don't know:** a description (*"Tolla mutters something in the hold tongue."*), with no
+   words — except a handful of set phrases the whole city knows by sound (her toast, her greeting), shown as words.
+6. **`say --in <language>` ships now.** A person may speak any language they know; an alpha player knows only the
+   trade tongue, so for them it refuses.
+7. **The bar staff are replaced in this build**: Tolla, Jory, Ambrose, Wren and Bev, with names from their cultures,
+   their upbringings and dossiers, replace the shipped Mara, Remy, Sloane and Augie. The build merges after
+   sanitation, which edits the same lounge rows.
+8. **The ethos only describes at alpha**: shown on the culture's wiki page and readable by authors; nothing reads it to
+   change anything. Suggested defaults wait for a culture with places of its own.
+9. **Names at enroll follow culture, never species.** A city-raised player's suggestion draws from the city's names,
+   which come from everywhere; the species-named banks are retired.
+10. **Practices at alpha:** holidays are real, on the game calendar (First Cut first); every other practice is
+    described on the culture's wiki page only.
+11. **A person's upbringing shows in their `chronicle`.** An alpha player's reads *"Raised in the city."*, never naming
+    it.
+12. **Only Ninefold Hold is built at alpha** (the owner: *"dont worry about anyone else for now"*). Gullwater, the
+    Fellmarch and Harrowdown stay in the slates and the story bible; their staff's names are authored as they stand.
+13. **The city has a name bank of its own.** Today's species banks fold into one tiered Eternal City bank (the names
+    from everywhere), with the Tolkien names dropped. Ninefold names appear in it only at the rare tier, as a hold
+    family settled in the city would.
+14. **On First Cut, Tolla observes it.** The hold's new year shows on the calendar as *First Cut (Ninefold Hold)*; at the
+    bar Tolla lights a lamp and reads a count aloud in the hold tongue (a set phrase), and the regulars see it.
+15. **Everyone sees every culture's holidays.** The city keeps every people's holidays; knowing one confers and measures
+    nothing.
+16. **The bar's cast restart is in this build, roster included**: the five bartenders (names, species, ages,
+    upbringings, traits, dossiers, Tolla's regard-gated story) and the six-seat roster from
+    [daves-bar-slate](./daves-bar-slate.md) § 1 (three shifts, the Friday double, the open sixth seat, Dave covering
+    only a rostered slot whose holder is absent).
+17. **First Cut is 1 Ingot.** The hold keeps no sky calendar; its new year is the anniversary of the oldest hall's
+    first stone, which falls in the city's month of Ingot.
+18. **The Minister of Culture's seat is vacant at alpha**; the PM holds its pen until someone is seated.
+19. **Routines are not in this build.** The bar slate's § 6, § 9, § 10 and § 11 (the house noticing help, the bar's
+    practice, Tolla's routine, Dave on call) go to the routines build ([npc-behavior-slate](../engine/npc-behavior-slate.md)
+    § Routines). The new bartenders work with today's shipped behavior. Tolla's First Cut lamp is in.
+20. **Jory, Ambrose, Wren and Bev get minimal profiles for now**: their species seed and a few traits each, full
+    profiles later.
+21. **Only Tolla and Bev record an upbringing.** Jory, Ambrose and Wren's chronicles carry none until Gullwater, the
+    Fellmarch and Harrowdown are built; their dossiers say where they grew up.
+
+## Reuse ledger for the plan (culture and language, 2026-12-23)
+
+From the culture-language requirements (retired at MR !923's merge). Every row is one the plan
+must account for: reuse, generalize, or say why genuinely new.
+
+| concept | already doing it | this build |
+|---|---|---|
+| a name pool | `NameBank` (`lib/species/NameBank.ts`, `name-bank` document kind, `NameBankCatalogue`) | generalize: tiers + weights, owned by a culture; species-named banks deleted |
+| suggesting a name | `Personhood.suggestName` / `SpeciesApi.resolveNamePools`, `EmbodyController.refreshSuggestion` | re-point at the upbringing's culture; drop the species dependency |
+| a fading starting seed | species `temperament: ClaimSeed[]` → `seedSpeciesTemperament` (claims at ±3) | reuse the same seeding for the culture's seed |
+| an upbringing | chronicle deeds (`PersonaMixin.recordDeed`, `recordChronicleOnce`) | reuse: one deed at creation |
+| knowing a script | `MarkedMixin` perceive/decode, `MARK_SCRIPTS`, embossed reads by touch | generalize: scripts as rows; a reader's known scripts |
+| speech in a language | `Vocal` (`speech.vocal`), the shadowable `filterMessage` (a garbler is its named intended shadow) | the language on the utterance + a per-listener render |
+| `--in` on say | `say.yaml` `--to` option | add an option |
+| a holiday | personal/organization `calendar` entries; `registerSystemSchedules` (empty) | genuinely new: a game-calendar holiday declared by content |
+| a culture row | (none) — nearest: the `Corpo` ethos field, `Discipline` rows, document kinds | genuinely new: a document kind with keyed claims |
+| claim validation | `lint:dossiers`, `lint:dispositions`, `lint:content-refs` (author asserts vs derived) | the same pattern for `expresses:` and phonology |
+| the no-degree gate | census-then-ratchet gates (`lint-family.md`) | a new gate in that pattern |
+| an office + ministry | office rows in `platform/content/compact/offices/` (Minister of Engineering precedent), organizations, group holders | reuse: one office row, one organization, the soul group's holder moved |
+| the roster and cover | `Business` positions, `rosterSlots`, `coveredBy: proprietor` (`Position.ts`, `NPC.ts`) | change the cover rule's meaning to *an absent rostered holder* |
+| a talk tree by regard | Mara's tree-dialogue (`mara.yaml`) | reuse for Tolla and the short trees |
+| an NPC's idle lines | `idles`/`random-chatter` behaviors | reuse for Tolla's mutters |
+22. **A culture's conditions use the world's own vocabulary** (the owner, after the strategy-games survey: *"yes to 1
+    and 2"*). Every scarce, abundant or above claim names one of the settlement model's nineteen needs, a material, a
+    biome or an anthrome — never a free word — so a culture can be checked against its homeland now and derived from
+    it later. Validation refuses a condition outside that vocabulary.
+23. **An upbringing names a place as well as a culture**: the locality a person was raised in. Ninefold Hold's homeland
+    is a locality on the map with nothing built in it (a bounty); the city's is the Eternal City.
+24. **A place's prevailing culture stays authored** at alpha. Nothing derives it from the people who live there; if that
+    is ever built, the rule that guards it (a census of where a people lives is what the Nazi test exists for) is
+    written first.
+
+### The strategy layer, for the record (2026-12-23)
+
+The owner: *"sometimes I fantasize about taking the topology of an MMO like this one and building a 4x metagame on top
+of it, where fights are resolved with real combat but there's also a metalayer on everything and that's where broad
+ideas like cultures can live on the 'map'."* The survey (CK3, EU4, Victoria 3, Stellaris, Civilization VII,
+Humankind, Old World, Dwarf Fortress; EVE Online, Ashes of Creation's nodes, realm-versus-realm) found that our
+topology already is a Paradox map: locality = province, biome and anthrome = terrain, parcel title and its body =
+owner, settlement type = development, the six networks = trade nodes, prevailing cultures = province culture, people =
+pops. What to keep from it: culture from conditions (Stellaris's drift, CK3's terrain traditions), divergence and
+blending (our relations), and cultures named by people, never by the engine (EVE): the engine may show that a group
+has lived under shared conditions; naming it a culture is a person's act. ⚠ Not borrowed: Victoria 3's citizenship
+laws. Whether a polity may treat people differently by culture is a constitution question (measurement.md's
+unamendable tier), to decide before a legislature tries it. Whether to design toward the strategy layer now or only
+not rule it out is not yet ruled.
+25. **Ninefold drops "abundant time" and "abundant safety"** (the owner: *"yes drop both and re-cite to stone"*). Time was
+    the dwarf body's ~400-year life, and a culture never draws on a species; safety is the underground biome's. The seed
+    *Stubborn* and the saying *"Stone keeps."* now cite `conditions.abundant.stone`: a people with endless stone builds
+    to last because stone lasts. Ninefold's conditions, in the world's vocabulary: scarce — the needs light, fuel,
+    food (raw) and housing, and the material wood; abundant — the materials stone, ore and metal; above — alpine
+    pasture; the biome underground.
+29. **The ethos has rules, checked by the culture gate** (the owner: *"record those five"*). Its budget exists for
+    **legibility**, not balance: the ethos confers nothing, so nothing needs balancing, but a fingerprint that claims
+    every pole says nothing.
+    1. **One pole per axis at most.** An axis left empty means the people sit in the middle, or don't care.
+    2. **Three points at most; a fierce pole counts two.** Ninefold: fiercely Traditional (2) + Proprietary (1) = 3.
+    3. **Zero is allowed.** A people with no strong collective values is a real thing to describe.
+    4. **Nothing is conserved across cultures.** No world total, and no rule that cultures must differ.
+    5. **It is the toolkit's rule, not the world's**: local cultures follow it too. If the ethos ever gains mechanical
+       weight (suggested defaults), the budget is revisited then.
+30. **A folder is a pen; every relationship is a field** (the owner: *"yes, a folder per culture"*). Under `/culture`
+    each canonical culture has one folder holding everything that is its own: the culture row, its language, its
+    script, its name bank (`/culture/ninefold-hold/…`). A local culture does the same inside its own content
+    (`/world/<town>/culture/<people>/…`). A folder's position means only who may edit it — it never shadows the
+    locality tree and never means kinship. The map link is the `homeland:` field; kinship is `relations:` (a graph:
+    *blended from* has two parents); a language or script shared with another culture lives with the culture it came
+    from and is cited. The trade tongue is the platform's. Why one folder: the Minister may give a deputy one culture,
+    which is then a single title over one extent.
+31. **The alpha culture is Terminus, not the Eternal City** (the owner: *"I dont really think we need an eternal city
+    culture, we can just make it the terminus culture even if terminus doesn't technically exist yet … Terminus is the
+    long term content and we can start creating its culture even without its map"*). Every alpha player is raised in
+    Terminus, and their chronicle says so: *"Raised in Terminus."* (the owner chose naming it). *Eternal City* is only
+    the placeholder zone Market Street sits in until the real map is built in Terminus, and it goes away then; nothing
+    implies Market Street is part of Terminus. Supersedes the "never named" part of § For alpha and rulings 1, 9, 11,
+    13 and 23 where they say *the city* or *Eternal City*.

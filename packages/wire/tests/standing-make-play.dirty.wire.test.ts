@@ -1003,10 +1003,11 @@ suite('standing — Make and Play: the blocking drive', () => {
     expect(mine, mine).toMatch(/Dave's Bar found +\+2/);
   }, 120_000);
 
-  it('step 21 [short · player] — prices: a pint at the bar is 3z, a coffee 1z; the bartender\'s shift pays 1z a game-hour', async () => {
+  it('step 21 [short · player] — prices: a pint at the bar is 3z, a coffee 1z; the bar offers a player no seat', async () => {
     b = await at(bHandle, BAR, { characters: 2, character: 0 });
     const look = (await say(b, 'look')).text;
-    expect(look, look).toContain('HELP WANTED — bartender, 1 zorkmid a game-hour');
+    // No player seats at the bar (front-page D82; owner, 2026-12-25).
+    expect(look, look).not.toContain('HELP WANTED — bartender');
     const pint = await say(b, 'order pint', 1_200);
     note(`21 pint: ${flat(pint.text)}`);
     expectOk(pint.r);
@@ -1016,7 +1017,7 @@ suite('standing — Make and Play: the blocking drive', () => {
     expectOk(coffee.r);
     expect(coffee.text, coffee.text).toMatch(/That's 1 zorkmid\.|\(1 zorkmid\)/);
     const ads = (await say(b, 'job ads')).text;
-    expect(ads, ads).toMatch(/bartender — Dave's Bar: hires on the spot · 1 zorkmid a game-hour/);
+    expect(ads, ads).not.toMatch(/bartender — Dave's Bar/);
   }, 180_000);
 
   /** What a command answered, and nothing the room said meanwhile (an NPC's chatter). */

@@ -288,13 +288,21 @@ sequence of `<li>` items; handed bare bodies it emits one run-together
 blob, which nobody noticed while a prologue was a single line and which
 the live drive made obvious the moment a character had three.
 
-## Three demo minters
+## The shipped minters
 
-To prove the seam and guarantee every character has a timeline, three
+To prove the seam and guarantee every character has a timeline, these
 minters ride moments that already fire:
 
 - **embody founding deed** (`EmbodyController.commit`) — `recordDeed`,
   **event-singular** (embody fires once per character; no `key`).
+- **the upbringing deed** (`PersonaMixin.raiseIn`, culture-language D3)
+  — `recordChronicleOnce('upbringing', …)`, **category-first**: *"Raised
+  in Terminus."* / *"Raised in Ninefold Hold."* (always the culture's
+  name; the place is in `where`), tagged `upbringing` and
+  `culture:<path>`, and dated **`when: 0`** so it sorts before every other
+  deed. Called by `embody`'s commit for every player and by a `Cast`
+  row's `upbringing:` at every mint (the key makes the re-mint a no-op).
+  See [culture.md § The upbringing](./culture.md).
 - **first-arrival deed** (`Avatar.enter`) — `recordOnce` keyed
   `'first-arrival'`, called **unconditionally** (not gated on the
   `firstArrival` greeting flag): the `recordOnce` key is the dedup

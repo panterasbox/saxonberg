@@ -46,7 +46,7 @@ export const RENOWN_WRITE_CEILING = 0;
  *     handling; mechanics, not a reading) → stays.
  */
 export const REGARD_WRITE_CEILING = 2;
-export const REGARD_EFFECT_ROW_CEILING = 15;
+export const REGARD_EFFECT_ROW_CEILING = 13; // master merge (sanitation !918, 2026-12-24): 13, measured — culture-language W8's cast restart took 15 → 13 (the old four rows went; Tolla carries one regard effect); sanitation left the count at master's 15 and added none.
 /**
  * The non-durable beat seats → tropes build 2. ⚠ Raised 3 → 6 by sanitation
  * W6 (D17), by this caller audit — every file that calls

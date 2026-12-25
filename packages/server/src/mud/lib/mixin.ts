@@ -335,6 +335,8 @@ export const Mixins = {
   Named: 'NamedMixin',
   Gendered: 'GenderedMixin',
   Persona: 'PersonaMixin',
+  /** ⭐ The languages a person knows (culture-language D3). */
+  Linguist: 'LinguistMixin',
   /** ⭐ Keeps a map of the places it perceives (location-graph B3). */
   Cartographer: 'CartographerMixin',
   Dispositioned: 'DispositionedMixin',

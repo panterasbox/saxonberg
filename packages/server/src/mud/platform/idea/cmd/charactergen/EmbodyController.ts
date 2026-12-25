@@ -16,7 +16,9 @@
  *
  * The rosters (species / pronouns) and the one plain outfit are CONTENT
  * (`config/char-gen.yaml`), loaded + cached here — not a switch. The
- * name suggester lives on `Species` (reads the `NameBank` Documents).
+ * name is suggested from the bank of the culture the config raises every
+ * new player in (`upbringing.culture` → its `naming.bank`, a `NameBank`
+ * document) — names follow culture, never species.
  * No new Api: this is a controller calling the security-threaded Apis.
  */
 
@@ -64,6 +66,7 @@ import { Pronouns, PRONOUN_LABELS } from "@saxonberg/types";
  */
 type CharGenField = "species" | "sex" | "name" | "pronouns";
 import { SpeciesApi } from "../../../../api/species";
+import { CultureApi } from "../../../../api/culture";
 import { SourceTreeApi } from "../../../../api/source-tree";
 import { WorldClockApi } from "../../../../api/worldclock";
 
@@ -116,8 +119,17 @@ interface SpeciesRosterEntry {
   /** Optional illustration URL; absent until image assets ship. */
   image?: string;
 }
+/** Where every new player is raised (culture-language ruling 31): Terminus. */
+interface CharGenUpbringing {
+  /** The culture row — its name bank suggests the name. */
+  culture: string;
+  /** The locality the upbringing records. */
+  locality: string;
+}
 interface CharGenConfig {
   species: SpeciesRosterEntry[];
+  /** The upbringing every new player is given (no choice at alpha). */
+  upbringing?: CharGenUpbringing;
   /** What every new character (and every guest) wears — garment paths. */
   startingOutfit?: string[];
   /** What every new character is handed after dressing (aether-devices D11). */
@@ -266,7 +278,7 @@ export const FIELDS: Record<CharGenField, FieldHandler> = {
       cfg.species.some((s) => s.key === v.toLowerCase())
         ? undefined
         : `Unknown species '${v}'. Pick one of the offered options.`,
-    apply: async (v, d, cfg, ctrl) => {
+    apply: async (v, d, cfg) => {
       const entry = cfg.species.find((s) => s.key === v.toLowerCase())!;
       // Idempotent: re-submitting the same species must NOT wipe the
       // downstream picks (only a genuine change cascades).
@@ -280,14 +292,9 @@ export const FIELDS: Record<CharGenField, FieldHandler> = {
       d.speciesCommonName =
         species.getCommonNames()[0] ?? entry.label.toLowerCase();
       d.sexSystem = species.getSexDeterminationSystem();
-      if (changed) {
-        // New species → its sex set / name themes differ; clear and
-        // re-suggest. (Unchanged → keep what the player already chose.)
-        d.name = undefined;
-        d.surname = undefined;
-        d.sex = undefined;
-        await ctrl.refreshSuggestion(d);
-      }
+      // New species → its sex set differs; clear the sex. (Unchanged → keep
+      // what the player already chose.) The name stays: it is the culture's.
+      if (changed) d.sex = undefined;
     },
   },
   sex: {
@@ -321,18 +328,10 @@ export const FIELDS: Record<CharGenField, FieldHandler> = {
     kind: "text",
     label: "name",
     /**
-     * ⭐ A REAL dependency, not a sequencing preference. The suggester
-     * draws from the species' own name banks — `refreshSuggestion`
-     * returns early without a `speciesPath` — and changing species
-     * deliberately wipes the name. Offering the field first would hand
-     * the player an empty box whose contents a later pick discards.
-     *
-     * ⚠ Sex is deliberately NOT part of this. `Species.suggestName`
-     * takes only the account name; gating on sex would encode a
-     * dependency the model does not have, and the server is the wrong
-     * place to invent one.
+     * ⭐ Always open: a name is suggested from the start, from the
+     * upbringing's culture — no species needed (names follow culture).
      */
-    applicable: (d) => !!d.speciesPath,
+    applicable: () => true,
     isSet: (d) => !!d.name,
     // The joined display name. ⚠ The client does NOT parse this back
     // apart — it composes `embody name <given> <surname>` from its own
@@ -340,16 +339,16 @@ export const FIELDS: Record<CharGenField, FieldHandler> = {
     display: (d) =>
       [d.name, d.surname].filter(Boolean).join(" ") || undefined,
     /**
-     * Doubles as the INAPPLICABLE reason. A field that cannot be filled
-     * yet says why, in the server's words — the client renders the hint
-     * either way and never composes a reason of its own.
+     * Where the suggestion came from, in the server's words (the client
+     * never composes one): the account name and the culture's names —
+     * *Suggested from your account name and Terminus's names.*
      */
-    hint: (d) =>
-      !d.speciesPath
-        ? "Pick a species first — names come from its name banks."
-        : d.suggestion
-          ? "Suggested from your account name and the species' name banks."
-          : undefined,
+    hint: (d, cfg) => {
+      const culture = cfg.upbringing ? CultureApi.cultures().peek(cfg.upbringing.culture) : null;
+      return d.suggestion && culture
+        ? `Suggested from your account name and ${culture.name}'s names.`
+        : undefined;
+    },
     // No card options — the client renders editable given/surname fields
     // + a reroll button. `reroll` regenerates the suggestion; any other
     // value is the typed `<given> [surname]`.
@@ -372,12 +371,12 @@ export const FIELDS: Record<CharGenField, FieldHandler> = {
       }
       return undefined;
     },
-    apply: async (v, d, _cfg, ctrl) => {
+    apply: async (v, d, cfg, ctrl) => {
       const trimmed = v.trim();
       if (trimmed.toLowerCase() === "reroll") {
-        // Regenerate the themed suggestion and drop the prior pick, so the
+        // Regenerate the suggestion and drop the prior pick, so the
         // client refills the boxes from the fresh suggestion.
-        await ctrl.refreshSuggestion(d, true);
+        await ctrl.refreshSuggestion(d, cfg, true);
         d.name = undefined;
         d.surname = undefined;
         return;
@@ -574,6 +573,8 @@ export default class EmbodyController extends CommandController<EmbodyModel> {
     // Pre-warm the species presentation cache so the sync `options()`
     // builder can read it. Cheap after the first call.
     await EmbodyController.ensureSpeciesCards(cfg);
+    // A name is suggested from the start (names follow culture, not species).
+    if (!draft.suggestion) await this.refreshSuggestion(draft, cfg);
     return { login, draft, cfg };
   }
 
@@ -582,19 +583,22 @@ export default class EmbodyController extends CommandController<EmbodyModel> {
     return computeMissing(draft, cfg);
   }
 
-  /** (Re)generate the species-themed name suggestion onto the draft. */
+  /**
+   * (Re)generate the name suggestion onto the draft: from the bank of the
+   * culture the config raises every new player in (`upbringing.culture` →
+   * its `naming.bank`), whatever the species. A config with no upbringing,
+   * or a culture with no bank, suggests nothing.
+   */
   public async refreshSuggestion(
     draft: CharacterDraft,
+    cfg: CharGenConfig,
     reroll = false,
   ): Promise<void> {
-    if (!draft.speciesPath) return;
-    const species = await StuffApi.singleton<Species>(draft.speciesPath);
-    // A name is drawn from a people's name banks (Personhood); a kind with
-    // none suggests nothing.
-    if (!MixinApi.hasPersonhood(species)) return;
-    draft.suggestion = reroll
-      ? await species.rerollName()
-      : await species.suggestName(draft.realName);
+    if (!cfg.upbringing) return;
+    const culture = await CultureApi.cultures().ensure(cfg.upbringing.culture);
+    if (culture.nameBank === null) return;
+    const bank = await CultureApi.nameBanks().ensure(culture.nameBank);
+    draft.suggestion = reroll ? bank.reroll() : bank.suggest(draft.realName);
   }
 
   /** Emit the full char-gen draft state (the whole picture, every time). */
@@ -748,6 +752,13 @@ export default class EmbodyController extends CommandController<EmbodyModel> {
     // 5b'. ⭐ The people's temperament (species D10) — a light seed, written
     //      once beside the founding deed; it fades as the person acts.
     await avatar.seedSpeciesTemperament();
+    // 5b''. ⭐ The upbringing (culture-language D3): every new player is
+    //       raised where the config says (Terminus at alpha, no choice) —
+    //       the native language, *"Raised in Terminus."* and the culture's
+    //       seed, beside the species seed.
+    if (cfg.upbringing) {
+      await avatar.raiseIn(cfg.upbringing.culture, cfg.upbringing.locality);
+    }
 
     // 5c. ⭐ The Arrival Note (economic bootstrap D10). A committed
     //     non-guest ISSUES a note to the Treasury and receives the
@@ -803,6 +814,7 @@ export default class EmbodyController extends CommandController<EmbodyModel> {
     );
     EmbodyController.#config = {
       species: parsed.species ?? [],
+      ...(parsed.upbringing ? { upbringing: parsed.upbringing } : {}),
       startingOutfit: parsed.startingOutfit ?? [],
       // ⚠ Copied by name like the rosters: a key left out here is dropped
       // silently (the drive's first run — every new player arrived with

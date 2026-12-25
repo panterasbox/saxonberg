@@ -31,7 +31,6 @@ data:
   longDescription: >-
     A person of ordinary build, neither tall nor short, with the alert,
     restless look of someone still deciding what to make of themselves.
-  nameBanks: [/species-and-names/name-banks/common]
   facultyProfile: { depth: mid, serenity: mid, composure: mid }
   # ── No temperament: the human body is the baseline the other peoples'
   # body-derived seeds lean from (species-slate § Species temperament; what a

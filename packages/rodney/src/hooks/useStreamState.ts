@@ -163,7 +163,7 @@ const RECONNECT_MS = 2000;
 
 const MOCK_LINES: Array<Omit<ChatLine, 'id'>> = [
   { service: 'twitch', author: 'ironmonger', inGame: false, text: 'is the river still drowning people' },
-  { service: 'youtube', author: 'Mara K.', inGame: false, text: 'first time here, what is this game?' },
+  { service: 'youtube', author: 'Ash K.', inGame: false, text: 'first time here, what is this game?' },
   { service: 'twitch', author: 'Iffy', inGame: true, text: 'log in, the clinic is open' },
   { service: 'youtube', author: 'quietgeologist', inGame: false, text: 'the ore grades are real?' },
   { service: 'twitch', author: 'pelt_and_tallow', inGame: false, text: 'brb making a sandwich, same as you' },

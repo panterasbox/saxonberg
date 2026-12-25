@@ -46,7 +46,6 @@ data:
     horns, and the shaggy, cloven-hoofed legs of a goat below the waist,
     carrying an easy, appetite-forward warmth that pulls a room toward the
     nearest cup.
-  nameBanks: [/species-and-names/name-banks/sylvan]
   facultyProfile: { depth: mid, serenity: high, composure: low }
   # ⭐ Its field mark (species W5, D16): what tells one in any light you can
   # see a figure by — so a stranger knows the people as everyone does.

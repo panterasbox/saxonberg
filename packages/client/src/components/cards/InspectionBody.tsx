@@ -360,8 +360,8 @@ function ItemChips({
           </React.Fragment>
         ) : item.status || item.seat ? (
           /*
-           * ⭐ A person reads as one phrase: "Remy, behind the bar" (their
-           * status) · "Mara, seated on a bar stool" (their posture) — and
+           * ⭐ A person reads as one phrase: "Jory, behind the bar" (their
+           * status) · "Tolla, seated on a bar stool" (their posture) — and
            * the seat is its own chip, so both stay clickable.
            */
           <Person key={item.stuffId} data-testid="segment-person">

@@ -211,9 +211,9 @@ zero:      Wren (yea) carries 0 delegations: Wren, Ash
 side=support:      Wren (yea) carries 2 delegations: Wren, Ash
 side=oppose:      Wren (nay) carries 2 delegations: Wren, Ash
 ## floor-bill-delegator [system]
-all: Wren (through Mara)
+all: Wren (through Tolla)
 required: Wren
-zero: Wren (through Mara)
+zero: Wren (through Tolla)
 ## floor-bill-method [system]
 all:   Capital House (standing-act 4.1 — by standing and by head)
 required:   Capital House (standing-act 4.1 — by standing and by head)
