@@ -490,6 +490,44 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   restore funnel reports the host AS ITSELF (`ExecutionContextApi.run(host, host, …)`): a nested restore runs
   under its enclosing record's principal, so a module gate on `PersistableLogic` was the wrong question.
 
+- **D27 — K14 is one written index over EXTENTS, plus the institutions that hold title (build W2).** The plan named
+  `parcel.byHolder` and `parcel.byOwnerKey` and the reverse maps; they are one `index` keeper, `parcel.extents`
+  (member = an extent; keys `''`, `owner:<key>`, `holder:<lessee>`, `reach:`, `feeder:`, `water:`), because every
+  title act rewrites all of an extent's keys at once and the index's reverse map drops it from every bucket in one
+  call — two keepers would be two rebuilds and two writes per act. Members are extents, not `ParcelRecord`s: the
+  coverage trie keeps the live handle and the read resolves it there, so an in-memory grant change reads consistently.
+  The keeper is written after each act's `save` (`transfer` wrote its owner index BEFORE the save; moved). The four
+  hand maps, `deindexExtent`'s four walks and the `findAll` walks in `heldUnitOf`/`heldUnitsOf` are gone; the three
+  cold-box fallback scans in `ParcelLogic.parcelsOn*` (#383-15) degrade to `[]` like `ownerOf`'s (the registry stands
+  at install; `parcelsOnFeeder`/`parcelsOnWaterSource` have no production caller). `citeReach` on an
+  already-covered row never re-keyed its reach (a latent gap the old comment named); it does now.
+- **D28 — `extentsHeldBy` split: a person's titles by KEY, an institution's by ASKING (build W2).** Every caller but
+  one asked for one owner (a player's estate, the title book, the moderation reach of one organization, the test
+  purge): they read `ParcelApi.extentsOwnedBy(owner)`, one bucket (`Public` — the title register is public record).
+  `AccessApi.heldExtents` reads the subject's two `player` keys (identity and self-home, `subjectOwnsAsPlayer`'s two
+  stored forms) and calls `ParcelApi.institutionExtentsHeldBy(admits)` (gated to `AccessRegistry`), which asks each
+  INSTITUTION holding title — group, office, organization — once, from a second written keeper,
+  `parcel.institutions` (an owner whose last extent went is dropped when next read). ⚠ **Residual, named, not
+  hidden:** the institution half still costs one `admits` per titled institution, not per answer. An institution's
+  membership is not a key the subject carries — organization staff and an appointing authority (`entity`, `office`
+  with its vacancy rule, `committee`, `owners` cap table, `account`, caretaker) resolve at the act — so a keyed answer
+  needs an authority → organization index over organizations that are not loaded. The population that grows with
+  players (player-held titles) is off the walk; institutions grow with law, charters and companies. `lint:set-scans`
+  does not see this loop (it iterates a keeper), so it is recorded here for sweep-5, not as an allowlist line (adding
+  one is a rise). `lint:api-gates`' ceiling fell 1530 → 1529 (the two new statics are gated; the old one was not).
+- **D29 — Q1 is a neighborhood, not a range alone (build W2).** `checkGraph(scope)` (every content-row save, via
+  `DomainHook.keepGraph`) reads the row's own nodes (`identity` or `template` equal to the path) and the nodes their
+  edges name (`identity $in`) — exactly what every scoped rule consults; reachability, the one whole-graph rule, runs
+  only unscoped. `nodesUnderExtent` is an `identity` range (`$gte extent/`, `$lt extent0`). `allNodes` keeps its
+  callers that ARE whole-graph answers (the rebuild's generation sweep, the per-generation `graphView`, the unscoped
+  check, the publish audit) and its allowlist verdict became `LEGIT` (a verdict change, not a rise, D18).
+- **D30 — I2 is unique and partial (build W2).** `chattel {chattelId}` is `unique` with
+  `partialFilterExpression: { chattelId: { $gt: '' } }`, so an unstamped row is never a duplicate. ⚠ The first cut
+  was `$type: string`, and `explain` showed a COLLSCAN: the planner cannot see that an equality on a string implies
+  its type, so that partial is never chosen for `{ chattelId: x }`. `$gt: ''` is implied by any non-empty equality. The schema
+  doc's old caution (*a unique index that fails takes the boot down*) is no longer true — `createIndexes` builds each
+  index in isolation — and was replaced. I3 also narrows `everCast` to `{ voter, vote: $in }`.
+
 ## Host placement
 
 | thing | host | what composing it claims | hosts that answer yes |
@@ -613,6 +651,12 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   `/finalize` sweep:** the CLAUDE.md map line for `kept-collections.md`.
 - **W2 — the database half.** I2, I3, I5, I6, I7, Q1, Q4, K14; `pnpm gen:schema`; the sibling guard of #264
   (`ChattelLogic.handsTitle`, `:334`, admits `undefined`). *Drive:* 28, 29, 26, 33, 36.
+  ✅ **Done (build W2).** Seven indexes (108 built at boot, was 101), every W2 query `explain`ed IXSCAN on the booted
+  world; Q1 is the saved row's neighborhood (D29); K14 is one written index over extents plus the title-holding
+  institutions (D27), and `extentsHeldBy` split into a keyed `extentsOwnedBy` and an institution walk whose residual
+  is named, not hidden (D28). Surprise: a `$type` partial unique index is never chosen for an equality (D30). 18
+  allowlist lines deleted, 2 re-verdicted `LEGIT`; `lint:api-gates` 1530 → 1529. World boot: 9/10 (the stale
+  `/platform/help` step only).
 - **W3 — caches and small keepers.** The five-cache table but the online maps; K5; Q10; #156 (`Bonded.canEvict`
   returns a `VetoResult`); `HeadSeed` → `HerdRegistry`. *Drive:* 27, 32, 25's pet half, pets.
 - **W4 — `@internal`, the uncontended four, and three census gates.** `Freshness`, `CombatNarration`,
