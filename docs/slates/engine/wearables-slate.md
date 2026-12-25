@@ -265,13 +265,15 @@ From [horology-slate](./horology-slate.md), what the watches need:
 - **R7 — The horology Discipline gap is recorded**, left to the clockmaker's trade on the horology slate. *(lens 1)*
 - **R8 — A trip over a hazard someone left is negligence** (owner, 2026-12-25: *"yes negligence"*) — written to the
   accountability ledger as harm by whoever left it; the careless-host trope reads it.
-- **R9 — A cobbler on Market Street** (owner, 2026-12-25) — the shoemaker and mender in the alpha launch world, so
-  sizes, bespoke fit and the trip's cure are playable at alpha. The test-fixtures cobbler on Mayfield Row stays as it
-  is.
-
-> The owner, on R8: *"I rolled my ankle 3 weeks ago … it's all just from having a bunch of shit on my floor to trip
-> over in the middle of the night. I could have learned a lesson from this game."*
-
+- **R9 — ~~A cobbler on Market Street~~ → the testbed's cobbler** (owner, 2026-12-25, at requirements: *"no cobbler"*
+  in the launch world). Every reference example goes to the testbed, and this build's Terminus content moves there
+  (*"the testbed is what I meant"*): Mayfield Row's cobbler, University Avenue's watch, the general store's watch and
+  boots.
+- **R11 — Hazards are authored** (lens 2): a place opts in; none by default. Dave's Bar and Market Street author
+  theirs.
+- **R12 — Horseshoes are in** (owner, 2026-12-25: *"yeah horseshoes in"*): the hoof as a natural sole, the horseshoe
+  as an iron sole that wears, is thrown and slips on wet stone; the farrier (a vocations gap) at the testbed's forge.
+  The rest of horsemanship stays on its slate.
 - **R10 — No watches at alpha** (owner, 2026-12-25: *"no watches for alpha just put them in the test fixtures for
   now all of this is future stuff"*) — the wristwatch, the smartwatch and a stopwatch ship as rows and are placed in
   the test fixtures, not the launch world. The phone's clock tools (W11) ride the phone, which every player has.
