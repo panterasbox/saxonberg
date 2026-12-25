@@ -122,12 +122,13 @@ object anywhere could plausibly afford the verb, it's a general
 capability and belongs in `cmd/<category>/` (that's why `fold`, `unfold`,
 and `switch` stay in the global `device` category — many gadgets fold or
 switch). If the verb is meaningful only on one locality's fixture, it's
-domain-local. The exemplars are **`blow`** (the Whistle), **`tally`**
-(the CrossingLog), and **`wind`**/**`adjust`** (the mechanical Watch) in
-the University Avenue crossing bundle — each inseparable from its one
-object, so spec, controller, and seed all live under
-`world/terminus/city/university-avenue/` (`cmd/` + `idea/cmd/`) beside
-`Whistle.ts`, `CrossingLog.ts`, and `Watch.ts`.
+domain-local. The exemplars are **`blow`** (the Whistle) and **`tally`**
+(the CrossingLog) in the University Avenue crossing bundle — each
+inseparable from its one object, so spec, controller, and seed all live
+under `world/terminus/city/university-avenue/` (`cmd/` + `idea/cmd/`)
+beside `Whistle.ts` and `CrossingLog.ts`. (`wind` and `adjust` began there
+and moved to the platform's `device` category when a second kind of
+timepiece wanted them.)
 
 **Who affords a verb is a separate question from where its spec
 lives — and the answer is the *thing that performs the act***, declared
@@ -431,8 +432,8 @@ radial slots by it.
 
 A **domain-local** view (`world/<sphere>/<locality>/cmd/<verb>.yaml`) sits in no
 category directory; it names **the category the verb would have in the platform
-taxonomy**, which must be a directory some view sits in. Today: `adjust` `blow`
-`tally` `wind` → `device` (operating a built mechanism); `stall` → `retail`;
+taxonomy**, which must be a directory some view sits in. Today: `blow`
+`tally` → `device` (operating a built mechanism); `stall` → `retail`;
 `remodel` → `crafting` (`paint`'s); `lease` `unlease` `provision` `unprovision`
 → `civics` (tenure over titled property, beside `title`).
 
@@ -775,15 +776,13 @@ failure. One of the two is a lie.
 ⭐ **The gate and the conferrer are two decisions, and the second is the
 one that gets forgotten.** Of the fifteen dead views the reachability
 sweep opened on (2026-10-07), the timepiece verbs — `wind` and `adjust`,
-half of the domain-local exemplar bundle — had never run: `Watch.ts`
-reasoned correctly that the capability gate belongs on
-`MechanicalMovementMixin` and concluded *"so Watch contributes none"*,
-picking the gate and no conferrer, while its two siblings in the same
-directory (`Whistle`, `CrossingLog`) got it right, which is what made
-the omission invisible. The rule, carried in both docstrings: **the
-mixin is the gate; the concrete class in the pack that owns the verbs is
-the conferrer** — a kernel mixin may never name a locality's view, so a
-view a pack ships is conferred by a class in that pack.
+then one locality's views — had never run: the watch's class reasoned
+correctly that the capability gate belongs on `MechanicalMovementMixin`
+and concluded that it need contribute none, picking the gate and no
+conferrer. The rule: **a mixin confers the platform's views itself**
+(`MechanicalMovementMixin` offers `wind` and `adjust`, now the
+platform's), **and a view a pack ships is conferred by a class or mixin in
+that pack** — the kernel may never name a pack's view.
 
 The key is inert at runtime: same verbs, same controller, same bound
 model, and it is neither an arg nor an option

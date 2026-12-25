@@ -13,11 +13,9 @@
  * reading on the open lid, and `getLong()` renders the live dial (or the
  * shut case).
  *
- * ⭐ It confers NO verbs. `wind` and `adjust` are the terminus locality's
- * views, so the class that names them is the locality's
- * (`/world/terminus/city/university-avenue/thing/Watch`, a subclass of this
- * one — the `Whistle` shape); a kernel class names no pack's vocabulary.
- * A future accurate/aether timepiece composes plain `Timekeeping`.
+ * `wind` and `adjust` are the movement's (`MechanicalMovementMixin`), so
+ * this class names no verb of its own. An accurate/aether timepiece
+ * composes plain `Timekeeping`.
  */
 
 import Good from '../../lib/stuff/Good';

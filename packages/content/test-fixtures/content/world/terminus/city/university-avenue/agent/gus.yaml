@@ -8,7 +8,7 @@
 #
 # Class is `/world/terminus/city/university-avenue/agent/Gus`, a thin NPC subclass whose ONLY divergence is that it
 # boots already wearing the vest + whistle, wielding the paddle, and carrying
-# the watch/log/thermos — because there is no declarative seed path to equip
+# the log/thermos — because there is no declarative seed path to equip
 # gear on a creature (see obj/Gus.ts). Everything else here is plain content.
 #
 # STATELESS RECOGNITION (load-bearing, the feature not a bug): every meeting
@@ -56,7 +56,7 @@ data:
   shortDescription: crossing guard
   authoredStatus: watching the empty road
   longDescription: |
-    An older man in a high-vis orange vest gone soft at the seams, with a weathered, kindly face and sensible shoes. His gear rides on him and means business — the watch on its chain, the whistle on its cord, the STOP paddle held ready in one hand — and a laminated CROSSING AUTHORITY badge is clipped square to his chest. Even while his eyes are on you they flick both ways down the empty avenue, out of a habit older than the quiet.
+    An older man in a high-vis orange vest gone soft at the seams, with a weathered, kindly face and sensible shoes. His gear rides on him and means business — the whistle on its cord, the STOP paddle held ready in one hand — and a laminated CROSSING AUTHORITY badge is clipped square to his chest. Even while his eyes are on you they flick both ways down the empty avenue, out of a habit older than the quiet.
   # NOTE: dispositions (ambition→Content, diligence→Diligent, constancy→
   # Stubborn, composure→Calm, sociability→Gregarious, curiosity→Incurious) are
   # authored *targets* per the sheet, not load-bearing for Phase 4 — and
@@ -123,8 +123,9 @@ data:
     #       tallies.
     # The whistle blast is a real cross-room Audible emit (heard from the
     # adjacent arrival-gate); the calls/emotes ride the standard helpers
-    # and are reactable. The brain reads his own drifting Watch for the
-    # mark's time and appends to his CrossingLog — when, never who.
+    # and are reactable. The brain reads any timepiece he carries for the
+    # mark's time (he carries none, so his ticks are untimed) and appends
+    # to his CrossingLog — when, never who.
     - brain: /lib/behavior/crossing-ritual
       trigger: arrival
       config:
@@ -156,4 +157,4 @@ data:
       description: A weathered, kindly face, deep crow's-feet fanned from a lifetime of squinting down a bright and empty road. The eyes are warm, and they never quite stop checking both ways.
     hands:
       keywords: [hands, thumb, grip]
-      description: Worn, capable hands, the right thumb smoothed pale where it flips the watch open — the same worn grip that works the whistle's mouthpiece and the paddle's stick.
+      description: Worn, capable hands, the right thumb smoothed pale by the same worn grip that works the whistle's mouthpiece and the paddle's stick.

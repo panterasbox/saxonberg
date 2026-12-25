@@ -1,38 +1,37 @@
 /**
  * AdjustController — sets a reachable mechanical timepiece to an explicit
  * HH:MM; rejects a non-mechanical / missing target and an unparseable
- * time. A content verb gated on the MechanicalMovement mixin
- * (no `instanceof Watch`).
+ * time.
  */
 
-import "@saxonberg/server/test-bootstrap";
+import "../../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import AdjustController from '../AdjustController';
-import Watch from '../../../thing/Watch';
-import Place from '@saxonberg/server/mud/lib/stuff/Place';
-import Good from '@saxonberg/server/mud/lib/stuff/Good';
-import { CommandGiverMixin } from '@saxonberg/server/mud/lib/command/CommandGiver';
-import { SensorMixin } from '@saxonberg/server/mud/lib/message/Sensor';
-import { ContainableMixin } from '@saxonberg/server/mud/lib/spatial/Containable';
-import { ContainerMixin } from '@saxonberg/server/mud/lib/spatial/Container';
-import { NamedMixin } from '@saxonberg/server/mud/lib/description/Named';
-import { VisibleMixin } from '@saxonberg/server/mud/lib/description/Visible';
-import { MobileMixin } from '@saxonberg/server/mud/lib/spatial/Mobile';
-import { CommandDefinition } from '@saxonberg/server/mud/lib/command/CommandDefinition';
-import { Idea } from '@saxonberg/server/mud/lib/stuff/Idea';
-import { StuffApi } from '@saxonberg/server/mud/api/stuff';
-import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
-import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
-import '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
-import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
-import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
+import Watch from '../../../../thing/Watch';
+import Place from '../../../../../lib/stuff/Place';
+import Good from '../../../../../lib/stuff/Good';
+import { CommandGiverMixin } from '../../../../../lib/command/CommandGiver';
+import { SensorMixin } from '../../../../../lib/message/Sensor';
+import { ContainableMixin } from '../../../../../lib/spatial/Containable';
+import { ContainerMixin } from '../../../../../lib/spatial/Container';
+import { NamedMixin } from '../../../../../lib/description/Named';
+import { VisibleMixin } from '../../../../../lib/description/Visible';
+import { MobileMixin } from '../../../../../lib/spatial/Mobile';
+import { CommandDefinition } from '../../../../../lib/command/CommandDefinition';
+import { Idea } from '../../../../../lib/stuff/Idea';
+import { StuffApi } from '../../../../../api/stuff';
+import { ContainmentApi } from '../../../../../api/containment';
+import { WorldClockApi } from '../../../../../api/worldclock';
+import '../../../registry/WorldClockRegistry';
+import { makeStuff } from '../../../../../lib/security/__tests__/test-setup';
+import { installV1QuantityMarshallers } from '../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import {
   CommandApi,
   type CommandContext,
   type CommandModel,
-} from '@saxonberg/server/mud/api/command';
-import type { MqlOneResult } from '@saxonberg/server/mud/api/mql';
-import { TestHarnessApi } from '@saxonberg/server/mud/api/test-harness';
+} from '../../../../../api/command';
+import type { MqlOneResult } from '../../../../../api/mql';
+import { TestHarnessApi } from '../../../../../api/test-harness';
 
 const FakeAvatarBase = CommandGiverMixin(
   NamedMixin(MobileMixin(ContainerMixin(SensorMixin(ContainableMixin(Idea))))),

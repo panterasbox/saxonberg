@@ -29,7 +29,7 @@ import { openWorldAs, runCommand } from './helpers';
 const SQUARE = '/world/terminus/city/market/square';
 const TERMINUS = '/world/terminus';
 const LOUNGE = '/world/lounge';
-const WATCH = '/world/terminus/city/general-store/thing/pocket-watch';
+const WATCH = '/world/testbed/thing/pocket-watch';
 const DIP_POT = '/trade/chandlery/thing/dip-pot';
 const TABLE = '/stuff/thing/fixture/fitting/table';
 const SMALL_POT = '/trade/farming/thing/pot/small';
@@ -42,7 +42,7 @@ const SHOTS = 'test-results/controllers-are-io-walk';
 const SEATED = {
   startLocation: SQUARE,
   wizard: true,
-  committees: [TERMINUS, LOUNGE],
+  committees: [TERMINUS, LOUNGE, '/world/testbed'],
 };
 
 /** Words a person should never have to read. */

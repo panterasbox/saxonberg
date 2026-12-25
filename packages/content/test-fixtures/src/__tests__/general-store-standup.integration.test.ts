@@ -252,7 +252,6 @@ const ARMS_LINES = [
   "/stuff/thing/armor/hide-jerkin",
   "/stuff/thing/armor/mail-hauberk",
   "/stuff/thing/armor/breastplate",
-  "/stuff/thing/armor/leather-boots",
   "/stuff/thing/arms/hunting-bow",
   "/stuff/thing/arms/arrow",
   "/stuff/thing/arms/flintlock-musket",

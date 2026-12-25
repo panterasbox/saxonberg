@@ -53,6 +53,7 @@ declareFile({
     'trade-tanning',
     'trade-tailoring',
     'trade-shopkeeping',
+    'trade-rubber',
     'generic-objects',
     'base-library',
     'test-fixtures',
@@ -65,7 +66,9 @@ const STORE = '/world/terminus/city/general-store/shop-floor';
 const SHED = '/world/terminus/hills/rejection/place/provisioning';
 const SMELTER = '/world/terminus/hills/rejection/place/smelter';
 const CROSSROADS = '/world/terminus/country/delight-road/crossroads';
-const COBBLER = '/world/terminus/city/mayfield-row/cobbler/place/shop';
+const COBBLER = '/world/testbed/cobbler/place/shop';
+/** The testbed shop, which sells the boots. */
+const BOOT_SHOP = '/world/testbed/building/place/shop';
 const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 const GLOWCAP = '/world/terminus/hills/rejection/thing/glowcap-jar';
 
@@ -107,15 +110,16 @@ async function examine(s: Session, keyword: string): Promise<string> {
 
 /**
  * ⭐ The founder holds every office but sits on NO committee (wizard-axis
- * D13): seated on the three whose ground this drive stages on — its
- * `eval --parcel /world/terminus` reaches into the smithy (Hearthworks),
- * the smelter (Rejection) and the cobbler (Terminus), and `clone` asks
+ * D13): seated on the four whose ground this drive stages on — its
+ * `eval --parcel` reaches into the smithy (Hearthworks),
+ * the smelter (Rejection) and the cobbler (the testbed), and `clone` asks
  * title over the glowcap row's path (Rejection's).
  */
 const FOUNDER_SEATS = [
   '/world/terminus',
   '/world/terminus/city/hearthworks',
   '/world/terminus/hills/rejection',
+  '/world/testbed',
 ];
 
 /** Into the ROOM, by the founder, who holds the title. */
@@ -130,7 +134,7 @@ async function cloneHere(where: string, path: string, count = 1): Promise<void> 
 
 /**
  * Setup by a wizard: run `code` against the thing called `keyword` lying in
- * `where`, governed by the realm's parcel (writes are real). The thing
+ * `where`, governed by the parcel it lies in (writes are real). The thing
  * must be on the FLOOR — `--on` reaches what the founder can.
  */
 async function evalOn(where: string, keyword: string, code: string): Promise<string> {
@@ -138,7 +142,8 @@ async function evalOn(where: string, keyword: string, code: string): Promise<str
   // hides the smith (the dark-room binding trap).
   const f = await goTo('founder', where);
   try {
-    const r = await f.cmd(`eval --parcel /world/terminus --on ${keyword} return ${code}`);
+    const extent = where.startsWith('/world/testbed/') ? '/world/testbed' : '/world/terminus';
+    const r = await f.cmd(`eval --parcel ${extent} --on ${keyword} return ${code}`);
     return `${(await r.said()).trim()} ${JSON.stringify(r.notes ?? [])}`;
   } finally {
     f.close();
@@ -192,7 +197,7 @@ async function practise(s: Session, discipline: string, n: number): Promise<void
  * ⚠ A jump of most of a day makes the world catch up every house's
  * roster ticks and every counter's restock at once, and the next command
  * can outlast the wire's 30 s — drive 7's `buy boots`, the first act at
- * the general store after drive 6's 21-hour jump, timed out in runs 16
+ * the shop after drive 6's 21-hour jump, timed out in runs 16
  * and 18 and passed in 17 by timing alone. A live world never jumps a
  * day; this is the harness's settling, not a retry of a checkpoint.
  */
@@ -457,7 +462,7 @@ suite('⭐⭐ drive 6 — the tinker on his round (AC 8, 9)', () => {
     } finally {
       at.close();
       await toHour(12);
-      await settle(STORE); // a 21-hour jump; drive 7 starts at the store
+      await settle(BOOT_SHOP); // a 21-hour jump; drive 7 starts at the shop
       // In the finally: a failure here must not leave the later drives a
       // closed session (run 16's drive 9 cascaded from exactly that).
       mender = await goTo(pickHandle, SMITHY);
@@ -469,7 +474,7 @@ let wearer = '';
 
 suite('⭐⭐ drives 7–8 — the cobbler, and her second seat (AC 10)', () => {
   it('drive 7 — a worn sole, re-soled sound', async () => {
-    const s = await newPlayer('wearer', STORE);
+    const s = await newPlayer('wearer', BOOT_SHOP);
     wearer = s.handle;
     await buy(s, 'boots');
     s.close();

@@ -1,0 +1,11 @@
+# The Cobbler's — a trade's premises off the testbed market: the mending of
+# boots and shoes. The MECHANISM — the mend, the band table, the paid
+# service — is the kernel's; this is rows. A second cobbler is a copy of
+# this directory. ⚠ TEST-ONLY.
+class: /platform/idea/zone/CartesianZone
+data:
+  name: The Cobbler's
+  # Covered by the testbed's Locality, so a walk here files claims on your
+  # map (a zone with no address writes nothing).
+  _address: testbed
+  cellSize: 3.0

@@ -61,10 +61,6 @@ data:
     # answer differs at each end of it.
     tailor:
       destination: /world/terminus/city/mayfield-row/tailor/place/shop
-    # ⭐ The cobbler's, beside the tailor (repair D16) — mending boots is a
-    # city trade with a door; the shop declares `row` back.
-    cobbler:
-      destination: /world/terminus/city/mayfield-row/cobbler/place/shop
   props:
     # ⭐ The Mayfield spur's manhole (energy build) — the residential turning's
     # access to its BURIED branch of the main (storm-safe; the overhead/buried

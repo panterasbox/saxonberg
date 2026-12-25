@@ -682,8 +682,7 @@ is a file move and an import rewrite: the server's `exports` map is a
 wildcard over `platform/thing/*`, and `classFileOf` resolves the new path
 by longest root, so no table changes. A pack whose only use of another
 pack was the moved class drops the dependency (`trade-painting` no
-longer needs `trade-quarrying`). ⚠ `Watch` in the kernel names University
-Avenue's `wind`/`adjust` views, as `Caster` names arcana's.
+longer needs `trade-quarrying`).
 
 
 A pack's `src/` has the kernel's taxonomy and nothing else: instanceable

@@ -11,7 +11,7 @@ data:
   keywords: [market, street, testbed]
   register: definite
   longDescription: |
-    A short market street with a chandler's shopfront along one side and a tanner's stall on the other. The hut is to the east and a lane runs west.
+    A short market street with a chandler's shopfront along one side and a tanner's stall on the other. Beside the chandler's a door stands open on a cobbler's shop. The hut is to the east and a lane runs west.
   coords: { x: -2, y: -1, z: 0 }
   exits:
     east:
@@ -19,6 +19,9 @@ data:
     # ⭐ The lane the testbed line runs down (power-utility W5).
     west:
       destination: /world/testbed/place/lane
+    # The cobbler's, a zone of its own; the shop declares `market` back.
+    cobbler:
+      destination: /world/testbed/cobbler/place/shop
   props:
     - /world/testbed/thing/market-stall
     - /world/testbed/thing/lamp

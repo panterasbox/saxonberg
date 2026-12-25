@@ -1,0 +1,14 @@
+# A pocket watch — a brass hunter case over the kernel's drifting, windable
+# movement, sold at the testbed shop's counter. It is unset and it runs a
+# touch slow, so there is something to `adjust` and a reason to read a true
+# clock. ⚠ TEST-ONLY.
+class: /platform/thing/Watch
+data:
+  shortDescription: plain brass pocket-watch
+  keywords: [watch, pocketwatch, "pocket watch", brass, hunter, pocket-watch]
+  longDescription: |
+    A plain brass hunter-cased watch, new enough that the lid still takes a thumbnail to open. The dial is honest about what it is: a clean face, no maker's name, and a hand that will not keep the hour unless somebody tells it what the hour is.
+  # 11:12 — not the civic time, and nobody on the shelf has set it.
+  setTo: 672
+  rate: 0.997
+  mass: 0.12

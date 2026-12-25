@@ -4,24 +4,21 @@
  * Sets a reachable mechanical timepiece's hands to an explicit time
  * (24-hour `HH:MM`). There is no clock to sync to — the player reads the
  * tower and dials it in by hand, which is exactly why the movement
- * drifts. Gated by the `MechanicalMovementMixin` (lib/time) the same way
- * `wind` is: the controller narrows the target with a local mixin-presence
- * guard (`MixinApi.hasMixin(s, Mixins.MechanicalMovement)`) and rejects
- * anything else. `MechanicalMovement` is `lib/time` substrate, so this gate
- * lives in the bundle, not as a global `MixinApi.is*` predicate. Rejects a
- * missing target and an unparseable time.
+ * drifts. `MechanicalMovementMixin` (lib/time) offers the verb, and the
+ * controller narrows its target on the same mixin. Rejects a missing target
+ * and an unparseable time.
  */
 
-import { CommandController } from '@saxonberg/server/mud/lib/command/CommandController';
-import type { CommandContext, CommandModel } from '@saxonberg/server/mud/api/command';
-import { MqlApi, type MqlOneResult } from '@saxonberg/server/mud/api/mql';
-import { MixinApi } from '@saxonberg/server/mud/api/mixin';
-import { Mixins } from '@saxonberg/server/mud/lib/mixin';
-import { MessageApi } from '@saxonberg/server/mud/api/message';
-import { Mml } from '@saxonberg/server/mud/api/mml';
-import { Time } from '@saxonberg/server/mud/lib/time/Time';
-import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
-import type { MechanicalMovement } from '@saxonberg/server/mud/lib/time/MechanicalMovement';
+import { CommandController } from '../../../../lib/command/CommandController';
+import type { CommandContext, CommandModel } from '../../../../api/command';
+import { MqlApi, type MqlOneResult } from '../../../../api/mql';
+import { MixinApi } from '../../../../api/mixin';
+import { Mixins } from '../../../../lib/mixin';
+import { MessageApi } from '../../../../api/message';
+import { Mml } from '../../../../api/mml';
+import { Time } from '../../../../lib/time/Time';
+import type { Stuff } from '../../../../lib/stuff/Stuff';
+import type { MechanicalMovement } from '../../../../lib/time/MechanicalMovement';
 
 interface AdjustModel extends CommandModel {
   target?: MqlOneResult;
@@ -99,10 +96,10 @@ export default class AdjustController extends CommandController<AdjustModel> {
     MessageApi.scene(commandGiver)
       .topic('act.deed')
       .toSelf(
-        Mml.compose`You thumb the crown and set ${Mml.thing(movement as unknown as Stuff)} to ${time.format()}.`,
+        Mml.compose`You thumb the crown and set ${Mml.thing(movement)} to ${time.format()}.`,
       )
       .toPeers(
-        Mml.compose`${Mml.actor(commandGiver)} sets ${Mml.thing(movement as unknown as Stuff)}.`,
+        Mml.compose`${Mml.actor(commandGiver)} sets ${Mml.thing(movement)}.`,
       )
       .send();
   }

@@ -76,6 +76,8 @@ declareFile({
 
 const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
 const STORE = '/world/terminus/city/general-store/shop-floor';
+/** The testbed shop, which sells the watch. */
+const WATCH_SHOP = '/world/testbed/building/place/shop';
 const BAKERY = '/world/terminus/city/market/bakery';
 const CROSSING = '/world/terminus/city/university-avenue/place/crossing';
 const REACH = '/world/terminus/coast/estuary/reach';
@@ -440,13 +442,11 @@ suite('1–8. the verbs that shipped and could not be said', () => {
   }, 300_000);
 
   it('⭐⭐ 4. a watch you can BUY, and `wind`/`adjust` reach it', async () => {
-    // ⚠ The verbs are afforded by `Watch` now — `Watch.ts` used to reason
-    // that the capability gate belongs on the mixin and conclude "so
-    // Watch contributes none", which picks the right GATE and forgets to
-    // pick a CONFERRER. And even conferred, the only `Watch` in the realm
-    // was in Gus's pocket: a verb whose one instrument belongs to an NPC
-    // is reachable in theory and unreachable in fact.
-    expectOk(await act(k, `goto ${STORE}`));
+    // The verbs are afforded by the movement itself
+    // (`MechanicalMovementMixin`), and a watch is on the shop's counter: a
+    // verb whose one instrument belonged to an NPC would be reachable in
+    // theory and not in fact.
+    expectOk(await act(k, `goto ${WATCH_SHOP}`));
     await k.drainProse();
     const before = await held(k);
     const bought = await act(k, 'buy "pocket watch"');
@@ -471,6 +471,9 @@ suite('1–8. the verbs that shipped and could not be said', () => {
     // re-point the focus and re-open the ambiguity this comment is about.
     const dial = await k.query('me:i:watch', { fields: ['displayName'] });
     expect(dial.length, 'the watch is in hand and addressable').toBeGreaterThan(0);
+    // The steps after this one stand in the general store.
+    expectOk(await act(k, `goto ${STORE}`));
+    await k.drainProse();
   }, 300_000);
 
   it('⭐ 5. `prompt cancel` is understood — the verb for when you are stuck', async () => {

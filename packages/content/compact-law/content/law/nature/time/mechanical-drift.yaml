@@ -1,6 +1,6 @@
 # Mechanical clocks drift — a law of nature, received from the code that
 # implements it (platform lib/time/MechanicalMovement, composed by
-# platform/thing/Watch; the wind and adjust verbs in the terminus pack).
+# platform/thing/Watch; the platform's wind and adjust verbs).
 # Census: docs/slates/society/principle-census.md § Life, the "Mechanical
 # clocks drift" entry (the census has no Time section).
 title: Mechanical Clocks Drift
@@ -27,7 +27,7 @@ articles:
           it has run since × its rate. The rate is 0.995 unless the
           timepiece's make states another.
         enforcement: wall
-        deliberation: [MechanicalMovementMixin — displayed = setTo + runSeconds × rate; MOVEMENT.DEFAULT_RATE = 0.995; the general store's pocket watch states 0.997]
+        deliberation: [MechanicalMovementMixin — displayed = setTo + runSeconds × rate; MOVEMENT.DEFAULT_RATE = 0.995; the testbed's pocket watch states 0.997]
       - id: "1.2"
         text: >-
           A full mainspring runs 172800 game seconds (two game days) and runs
@@ -43,4 +43,4 @@ articles:
           drift from the time set. Nothing sets a mechanical timepiece to true
           time on its own.
         enforcement: wall
-        deliberation: [terminus WindController, AdjustController]
+        deliberation: [WindController, AdjustController]

@@ -1,6 +1,6 @@
 verbs: [adjust]
 category: device
-controller: ../idea/cmd/AdjustController
+controller: /platform/idea/cmd/device/AdjustController
 description: "Adjust a mechanical timepiece to a time"
 help: |
   Adjust the hands of a mechanical timepiece you're carrying to a time
@@ -16,8 +16,8 @@ args:
     type: object
     required: true
     scope: ["~here", "~here:exits", "~here:~buildings", "~peers", "~person"]
-    # ⭐ The thing that offers this verb, by what it IS (controllers-are-io
-    # D8d, `requires: affords`) — not a bare `any` the controller narrows.
+    # The thing that offers this verb: `MechanicalMovementMixin` contributes
+    # this view, so every windable timepiece binds and nothing else does.
     requires: [affords]
   - name: time
     type: string

@@ -1,6 +1,6 @@
 verbs: [wind]
 category: device
-controller: ../idea/cmd/WindController
+controller: /platform/idea/cmd/device/WindController
 description: "Wind a mechanical timepiece's mainspring back to full"
 help: |
   Wind the mainspring of a mechanical timepiece within reach, so it keeps
@@ -16,6 +16,6 @@ args:
     type: object
     required: true
     scope: ["~here", "~here:exits", "~here:~buildings", "~peers", "~person"]
-    # ⭐ The thing that offers this verb, by what it IS (controllers-are-io
-    # D8d, `requires: affords`) — not a bare `any` the controller narrows.
+    # The thing that offers this verb: `MechanicalMovementMixin` contributes
+    # this view, so every windable timepiece binds and nothing else does.
     requires: [affords]

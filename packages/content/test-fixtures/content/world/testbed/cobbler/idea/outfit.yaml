@@ -5,7 +5,7 @@
 # mend is paid for (`compensation: per-settlement`, `order repair` pays
 # the hand one piece out of the house). Two places; the second is open,
 # and it asks for a novice's hand at leatherwork — practise, and apply.
-extends: /world/terminus/idea/crown-outfit
+extends: /platform/idea/kind/office-appointed
 data:
   name: "the cobbler's"
   # Several hands may be on shift; the house takes turns.
@@ -28,9 +28,9 @@ data:
         band: novice
   rosterSlots:
     - positionKey: cobbler
-      assignee: /world/terminus/city/mayfield-row/cobbler/agent/cobbler
+      assignee: /world/testbed/cobbler/agent/cobbler
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [8, 18] }
   operatingLocations:
-    - /world/terminus/city/mayfield-row/cobbler/place/shop
-    - /world/terminus/city/mayfield-row/cobbler/thing/slate
+    - /world/testbed/cobbler/place/shop
+    - /world/testbed/cobbler/thing/slate

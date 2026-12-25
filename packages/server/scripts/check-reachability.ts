@@ -122,12 +122,11 @@
  * kernel's `src/mud` and every pack's `src/`, collecting every string
  * literal that ends `.yaml` and contains `/cmd/`. A view is conferred
  * iff its **pack-relative** path (`platform/cmd/movement/walk.yaml`,
- * `world/terminus/city/university-avenue/cmd/wind.yaml`,
+ * `world/terminus/city/university-avenue/cmd/blow.yaml`,
  * `trade/chandlery/cmd/chandlery/dip.yaml`) is in that set.
  *
  * Comments are not literals, so a docstring quoting a view path confers
- * nothing — which is the point: `Watch.ts` argued in prose that it
- * should contribute none, and prose is not the record.
+ * nothing — which is the point: prose is not the record.
  *
  * ⚠ **The file-wide literal scan is deliberate, not laziness.**
  * `test-fixtures/src/city/market/thing/MarketStalls.ts` builds its list by

@@ -162,6 +162,7 @@ afterAll(() => {
 /* ───────────────────────── staging ───────────────────────── */
 
 const TERMINUS = '/world/terminus';
+const TESTBED = '/world/testbed';
 const LOUNGE = '/world/lounge';
 const SQUARE = '/world/terminus/city/market/square';
 const BANK_HALL = '/world/terminus/city/counting-houses/banking-hall';
@@ -170,7 +171,7 @@ const WARD = '/world/terminus/city/infirmary/ward';
 const LAVOIR = '/world/terminus/city/wharfside/lavoir/place/lavoir';
 const BATHS = '/world/terminus/city/market/bathhouse/place/baths';
 // ⚠ Not the tinker: he walks a round, so whether he is in his yard is the hour's.
-const COBBLER = '/world/terminus/city/mayfield-row/cobbler/place/shop';
+const COBBLER = '/world/testbed/cobbler/place/shop';
 const NECROPOLIS = '/world/terminus/city/necropolis/ground';
 const GAZETTE = '/world/terminus/city/gazette/office';
 const TREELINE = '/world/newbie-wilds/crossroads/treeline';
@@ -196,12 +197,12 @@ async function parkAll(): Promise<void> {
   for (const s of [...open]) await park(s);
 }
 
-/** A staging character: seated on both extents, so its `eval` reaches. */
+/** A staging character: seated on the three extents, so its `eval` reaches. */
 async function stager(handle: string, where: string): Promise<Session> {
   const s = await Session.open(handle, {
     startLocation: where,
     wizard: true,
-    committees: [TERMINUS, LOUNGE],
+    committees: [TERMINUS, LOUNGE, TESTBED],
   });
   open.push(s);
   await s.drainProse();
@@ -325,7 +326,7 @@ afterAll(async () => {
 
 /* ───────────────── steps 1–5: `source::verb` ───────────────── */
 
-const WATCH = '/world/terminus/city/general-store/thing/pocket-watch';
+const WATCH = '/world/testbed/thing/pocket-watch';
 /** The mainspring of a watch, in seconds; `null` until it is first wound. */
 const spring = (s: Session, id: string): Promise<number | null> =>
   ev<number | null>(s, `((w) => { const r = w.getReserve('mainspring'); return r ? r.current.rawValue() : null; })(${byId(id)})`);
@@ -861,7 +862,7 @@ suite('12. order a drink, then each of the six services', () => {
     await order('12e.order-repair', COBBLER, async (p) => {
       const knife = await hand(p, '/stuff/thing/arms/belt-knife');
       return `order repair for #${knife}`;
-    });
+    }, undefined, TESTBED);
   }, 300_000);
 
   it('12f. burial — the undertaker', async () => {
@@ -1058,7 +1059,7 @@ suite('16. an alternate `harvest` controller: same world, other words', () => {
     gov = await Session.open(uniqueHandle('caio-keeper'), {
       startLocation: SQUARE,
       wizard: true,
-      committees: [TERMINUS, LOUNGE],
+      committees: [TERMINUS, LOUNGE, TESTBED],
       parcels: ['/platform'],
     });
     open.push(gov);
@@ -1345,7 +1346,7 @@ suite.skipIf(!isOwnedTestWorld())('17–18. what survives a restart', () => {
   const body = uniqueHandle('caio-keeper');
   const fresh = uniqueHandle('caio-newcomer');
   const BUSINESS = '/world/lounge/idea/business';
-  const opts = { wizard: true, committees: [TERMINUS, LOUNGE] };
+  const opts = { wizard: true, committees: [TERMINUS, LOUNGE, TESTBED] };
   const readBusiness = `((b) => ({ call: b.getCall(), roster: b.getRosterSlots ? b.getRosterSlots().length : null }))(StuffApi.findByTemplatePath('${BUSINESS}'))`;
   const readBody = `({ meal: self.getLastMealLabel(), full: self.getLastMealLabel() !== null && self.digestionPools !== undefined, buoyancy: Math.round(self.getNetBuoyancyN(1000)) })`;
   let before: { business: unknown; good: unknown; body: { meal: string | null; buoyancy: number } };

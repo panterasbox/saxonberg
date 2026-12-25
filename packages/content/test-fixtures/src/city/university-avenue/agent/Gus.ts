@@ -2,8 +2,7 @@
  * Gus — the Crossing Authority. A bespoke NPC whose only divergence from
  * the plain `/lib/npc/NPC` archetype is that he boots **already equipped**:
  * wearing his faded hi-vis vest and referee's whistle, wielding the STOP
- * paddle, and carrying his drifting pocket-watch, the crossing-log, and the
- * thermos he never opens.
+ * paddle, and carrying the crossing-log and the thermos he never opens.
  *
  * ⭐ **It `extends Cast` now** (the base-class narrowing, 2026-09-30). It
  * re-composed `CastMixin(NPC)` by hand beside `platform/agent/Cast`,
@@ -40,7 +39,7 @@
  *
  * The loadout PATHS are content (templates under his own zone); this class
  * only carries the equip *mechanism*. He never *uses* the gear as intended
- * (never sits, never opens the thermos, never sets the watch) — that is
+ * (never sits, never opens the thermos) — that is
  * behaviour authored on the seed, not code here.
  */
 
@@ -55,7 +54,7 @@ import { ContainmentApi } from "@saxonberg/server/mud/api/containment";
 import { SpeciesApi } from "@saxonberg/server/mud/api/species";
 import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 
-/** The branch Gus's gear templates live under — all six are Things. */
+/** The branch Gus's gear templates live under — all of them Things. */
 const ROOT = '/world/terminus/city/university-avenue/thing';
 
 /**
@@ -66,7 +65,6 @@ const ROOT = '/world/terminus/city/university-avenue/thing';
  */
 const WORN_OR_WIELDED = [`${ROOT}/vest`, `${ROOT}/whistle`, `${ROOT}/paddle`];
 const CARRIED = [
-  `${ROOT}/pocket-watch`,
   `${ROOT}/crossing-log`,
   `${ROOT}/thermos`,
 ];

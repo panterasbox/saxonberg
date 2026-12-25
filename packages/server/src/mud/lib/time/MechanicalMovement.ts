@@ -1,8 +1,8 @@
 /**
  * MechanicalMovementMixin — the *movement* of a mechanical timepiece: a
  * windable mainspring, a hand-set point, and honest drift. It is the
- * clockwork that sits inside a `Timekeeping` face, and it is where the
- * `wind`/`adjust` verbs get their capability gate.
+ * clockwork that sits inside a `Timekeeping` face, and it is what offers
+ * the `wind` and `adjust` verbs.
  *
  * The taxonomy: `Timekeeping` is the base capability (a thing you can
  * look at to read a clock face). The *movement* varies. A mechanical
@@ -11,25 +11,15 @@
  * movement would be plain `Timekeeping` reading true time straight — no
  * mainspring, no set-point — so it composes NO `MechanicalMovementMixin`
  * and therefore affords neither `wind` nor `adjust`. That fall-out is the
- * whole point: the mechanical verbs gate on the presence of this mixin
- * (a local `MixinApi.hasMixin(s, Mixins.MechanicalMovement)` guard in the
- * bundle's controllers), not on any concrete class. Substrate beside
- * `Timekeeping` in `lib/time` (content packs wave 4b graduated it out of
- * University Avenue): any pack's clockwork composes it; the concrete
- * timepiece (`platform/thing/Watch`) is the kernel's; the class that
- * names its verbs is the locality's subclass of it.
+ * whole point: the mechanical verbs belong to the movement, not to any
+ * concrete class.
  *
- * ⭐⭐ **This mixin is the GATE. The CONFERRER is the concrete timepiece
- * class, in the pack that owns the verbs.** Say both halves, because
- * saying only the first is what shipped the bug: `Watch.ts` reasoned
- * correctly that the capability gate belongs here, concluded that it
- * should therefore contribute nothing, and left `wind` and `adjust`
- * afforded by **nobody** for the life of the locality. This mixin cannot
- * fix that for it — it is kernel substrate and those views are the
- * terminus locality's, and a kernel class may never name a trade's or a
- * locality's view (`command-routing.md:418-424`). A second mechanical
- * timepiece in another pack composes this mixin for the gate and carries
- * its own static naming its own pack's views.
+ * ⭐ **This mixin is both the GATE and the CONFERRER.** The two views are the
+ * platform's, so the kernel may name them, and every composer — a pocket
+ * watch, a wristwatch, a clock in any pack — is windable and settable with
+ * nothing more to say. ⚠ A composing class that declares its own
+ * `commandContributions` adds to these (each class in the chain contributes
+ * its own static); it never has to repeat them.
  *
  * Composition: the mixin folds in `TimekeepingMixin` (the read contract it
  * re-defines with its drift physics) over `ReservedMixin` (the mainspring,
@@ -50,6 +40,7 @@
  */
 
 import type { MixinConstructor, FieldMeta } from '../mixin';
+import type { CommandContributions } from '../../api/command';
 import { TimekeepingMixin } from './Timekeeping';
 import { ReservedMixin, Reserve, type Reserved } from '../reserve/Reserved';
 import { Time } from './Time';
@@ -72,6 +63,12 @@ const MOVEMENT = {
 } as const;
 
 const MAINSPRING = 'mainspring';
+
+/** The two verbs a movement offers, named once. */
+const TIMEPIECE = [
+  'platform/cmd/device/wind.yaml',
+  'platform/cmd/device/adjust.yaml',
+];
 
 /**
  * Public shape added by MechanicalMovementMixin. The inter-Stuff contract
@@ -96,6 +93,18 @@ export function MechanicalMovementMixin<TBase extends MixinConstructor>(
     ReservedMixin(Base),
   ) {
     static _mixinName = 'MechanicalMovementMixin';
+
+    /**
+     * `inventory` because a watch is carried and wound in the hand;
+     * `environment` because one lying on a table still winds. Not `peers`:
+     * a timepiece is not something you stand beside.
+     */
+    static commandContributions: CommandContributions = {
+      self: [],
+      inventory: TIMEPIECE,
+      environment: TIMEPIECE,
+      peers: [],
+    };
 
     /**
      * Clock-face minute-of-day the movement was last set to.

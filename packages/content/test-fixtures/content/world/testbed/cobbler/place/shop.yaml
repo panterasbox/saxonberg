@@ -4,7 +4,7 @@
 # cobbler does here what the tinker does on the road, for one kind of
 # thing, better. `order repair for boots` at the slate; `sew sole` at the
 # bench to make what a re-soling wants.
-# A brick shopfront with a slate roof, like the row it stands in
+# A brick shopfront with a slate roof
 # (rubber build: a place says what bounds it).
 extends: /stuff/place/brick-and-slate
 class: /platform/place/Hall
@@ -20,16 +20,16 @@ data:
     A low room that smells of leather and wax and feet. A bench under the window with an iron last bolted to it, a rack of boots waiting with paper tickets in their mouths, and a box of soles cut and stacked like slices of bread.
 
     Everything here has been walked a long way in by somebody, and is going to be walked a long way again.
-  # No ambient of its own: lit by spill from the row through the open
-  # door, like the tailor's two doors down.
   exits:
-    row:
-      destination: /world/terminus/city/mayfield-row/street
+    market:
+      destination: /world/testbed/place/market
   props:
-    - /world/terminus/city/mayfield-row/cobbler/thing/slate
+    # Lit at night too, so a customer can see the slate and the cobbler.
+    - /world/testbed/thing/lamp
+    - /world/testbed/cobbler/thing/slate
     # ⭐ The last-and-awl paces a mend (`mending`); the needle-case is
     # what makes `sew` sayable here, so the cobbler can MAKE a sole.
-    - /world/terminus/city/mayfield-row/cobbler/thing/last-and-awl
+    - /world/testbed/cobbler/thing/last-and-awl
     - /trade/tailoring/thing/needle-case
     # Leather to mend with, and soles and uppers cut ready — a re-soling
     # draws a sole, a patch draws hide.
@@ -39,4 +39,4 @@ data:
     - { template: /trade/tanning/thing/sole, count: 4 }
     - { template: /trade/tailoring/thing/boot-upper, count: 2 }
   cast:
-    - /world/terminus/city/mayfield-row/cobbler/agent/cobbler
+    - /world/testbed/cobbler/agent/cobbler

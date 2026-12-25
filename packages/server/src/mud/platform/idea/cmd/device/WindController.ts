@@ -2,22 +2,19 @@
  * WindController — `wind <timepiece>`.
  *
  * Winds a reachable mechanical timepiece's mainspring back to full so it
- * resumes ticking. Gated by the `MechanicalMovementMixin` (lib/time) the same
- * way `adjust` is: the controller narrows the target with a local
- * mixin-presence guard (`MixinApi.hasMixin(s, Mixins.MechanicalMovement)`)
- * and rejects anything else. `MechanicalMovement` is `lib/time` substrate, so
- * this gate lives in the bundle, not as a global `MixinApi.is*` predicate.
+ * resumes ticking. `MechanicalMovementMixin` (lib/time) offers the verb, and
+ * the controller narrows its target on the same mixin.
  */
 
-import { CommandController } from '@saxonberg/server/mud/lib/command/CommandController';
-import type { CommandContext, CommandModel } from '@saxonberg/server/mud/api/command';
-import { MqlApi, type MqlOneResult } from '@saxonberg/server/mud/api/mql';
-import { MixinApi } from '@saxonberg/server/mud/api/mixin';
-import { Mixins } from '@saxonberg/server/mud/lib/mixin';
-import { MessageApi } from '@saxonberg/server/mud/api/message';
-import { Mml } from '@saxonberg/server/mud/api/mml';
-import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
-import type { MechanicalMovement } from '@saxonberg/server/mud/lib/time/MechanicalMovement';
+import { CommandController } from '../../../../lib/command/CommandController';
+import type { CommandContext, CommandModel } from '../../../../api/command';
+import { MqlApi, type MqlOneResult } from '../../../../api/mql';
+import { MixinApi } from '../../../../api/mixin';
+import { Mixins } from '../../../../lib/mixin';
+import { MessageApi } from '../../../../api/message';
+import { Mml } from '../../../../api/mml';
+import type { Stuff } from '../../../../lib/stuff/Stuff';
+import type { MechanicalMovement } from '../../../../lib/time/MechanicalMovement';
 
 interface WindModel extends CommandModel {
   target?: MqlOneResult;
@@ -75,10 +72,10 @@ export default class WindController extends CommandController<WindModel> {
     MessageApi.scene(commandGiver)
       .topic('act.deed')
       .toSelf(
-        Mml.compose`You wind ${Mml.thing(movement as unknown as Stuff)}; the mainspring tightens with a soft ratchet.`,
+        Mml.compose`You wind ${Mml.thing(movement)}; the mainspring tightens with a soft ratchet.`,
       )
       .toPeers(
-        Mml.compose`${Mml.actor(commandGiver)} winds ${Mml.thing(movement as unknown as Stuff)}.`,
+        Mml.compose`${Mml.actor(commandGiver)} winds ${Mml.thing(movement)}.`,
       )
       .send();
   }
