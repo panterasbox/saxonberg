@@ -1531,7 +1531,7 @@ function deliveredCount(dest: Stuff, condition: ConditionData, issuer: ContractP
   const clause = new Condition(condition);
   const issuers = (t: Stuff): boolean => {
     const owner = MixinApi.isChattel(t) ? t.stampedOwner() : null;
-    return owner !== null && owner.kind !== "group" && owner.templatePath === issuer.templatePath;
+    return owner !== null && (owner.kind === "player" || owner.kind === "organization") && owner.templatePath === issuer.templatePath;
   };
   return piecesAt(dest).reduce((sum, piece) => (issuers(piece) ? sum : sum + deliveredBy(piece, condition, clause)), 0);
 }
