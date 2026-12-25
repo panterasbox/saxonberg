@@ -675,6 +675,12 @@ export interface RefusedNote {
   facts: Record<string, RefusalFactWire>;
   /** The script line that was refused, when a script stopped here. */
   at?: string;
+  /**
+   * The refusal as its reason's row words it for the giver (MML) — the
+   * same line the terminal shows, so a composer can show it under itself
+   * and keep the text (forums D20).
+   */
+  line?: string;
 }
 
 export interface MixinMissingNote {
@@ -951,6 +957,12 @@ export interface PromptProvenance {
   askedByDescription?: string;
   /** Epoch ms the prompt was pushed — the elapsed clock's origin. */
   askedAt?: number;
+  /**
+   * The waiting command's dispatch id — its `dispatch-response` carries the
+   * same id, so a composer that answered knows whether the command took
+   * the text or refused it (forums D20).
+   */
+  askedById?: string;
 }
 
 export interface ChoicePromptNote extends PromptProvenance {
@@ -1155,6 +1167,12 @@ export interface DispatchResponseEnvelope {
   frameId: number;
   dispatchId: string;
   outcome: DispatchOutcome;
+  /**
+   * The `ref` the command was sent with, echoed (forums D20): a composer
+   * that sent a command reads ITS outcome by this, never by "the next
+   * dispatch-response". Absent when the command carried none.
+   */
+  ref?: string;
   /**
    * ⭐ Set when the command was FORCED on the giver by the runtime (the
    * auto-`sense` on arrival, a brain, a dialogue effect) rather than
@@ -2407,6 +2425,111 @@ export interface ReactionExpandMessage {
   commandId: string;
 }
 
+/**
+ * ⭐ A draft — what a person was writing in one place (forums D12): a
+ * channel, a reply, a new post. Kept on their account, read by them alone.
+ */
+export interface DraftRecord {
+  /** The place it is written in — the composer's own key. */
+  place: string;
+  /** The body as typed (markdown). */
+  body: string;
+  title?: string;
+  flair?: string;
+  /** Epoch ms of the last keep. */
+  at: number;
+}
+
+/** Keep (or, with `body: null`, drop) the draft for one place. No answer. */
+export interface DraftWriteMessage {
+  type: 'draft-write';
+  place: string;
+  body: string | null;
+  title?: string;
+  flair?: string;
+}
+
+/** Ask for the draft kept for one place — see {@link DraftResultEnvelope}. */
+export interface DraftReadMessage {
+  type: 'draft-read';
+  requestId: string;
+  place: string;
+}
+
+export interface DraftResultEnvelope {
+  type: 'draft-result';
+  frameId: number;
+  requestId: string;
+  place: string;
+  draft: DraftRecord | null;
+}
+
+/**
+ * ⭐ Preview a body as a reader will see it (forums D23): stamped and
+ * rendered by the same two functions a post takes, nothing stored, nobody
+ * told — see {@link PreviewResultEnvelope}.
+ */
+export interface PreviewRenderMessage {
+  type: 'preview-render';
+  requestId: string;
+  source: string;
+  policy: 'rich' | 'spoiler';
+  /** The mentions picked from the `@` list, as the send will carry them. */
+  picks?: { word: string; who: string }[];
+}
+
+export interface PreviewResultEnvelope {
+  type: 'preview-result';
+  frameId: number;
+  requestId: string;
+  /** The rendered body (MML), or null when the stamp refused it. */
+  body: string | null;
+  /** The stamp's refusal as its row words it (MML) — `Which Re? …`. */
+  refusal?: string;
+}
+
+/** One person the writer can name, as the `@` list offers them. */
+export interface MentionCandidate {
+  /** Identity path — what the stamp writes as `who`; sent back as a pick. */
+  who: string;
+  /** The word written after `@`. */
+  word: string;
+  /** How the list shows them (a shared channel beside a shared name). */
+  words: string;
+}
+
+/** One thing a `[[…]]` can open, as the list offers it. */
+export interface ReferenceCandidate {
+  /** What goes between the brackets — resolves to exactly this one target. */
+  write: string;
+  /** Its title. */
+  label: string;
+  /** Its kind, in the stamp's own words (`the law`, `the board`, …). */
+  words: string;
+}
+
+/**
+ * ⭐ The composer's `@` and `[[` lists (forums W6): candidates from the SAME
+ * resolvers the stamp uses, so the list cannot offer what the server would
+ * refuse — see {@link ComposeSuggestResultEnvelope}.
+ */
+export interface ComposeSuggestMessage {
+  type: 'compose-suggest';
+  requestId: string;
+  kind: 'mention' | 'reference';
+  /** What is typed after the trigger. */
+  word: string;
+}
+
+export interface ComposeSuggestResultEnvelope {
+  type: 'compose-suggest-result';
+  frameId: number;
+  requestId: string;
+  kind: 'mention' | 'reference';
+  mentions: MentionCandidate[];
+  references: ReferenceCandidate[];
+}
+
 /** Ask for a wiki page's opening section — see {@link WikiExcerptResultEnvelope}. */
 export interface WikiExcerptMessage {
   type: 'wiki-excerpt';
@@ -2428,6 +2551,85 @@ export interface WikiExcerptResultEnvelope {
   requestId: string;
   ref: string;
   doc: TooltipDoc | null;
+}
+
+/**
+ * ⭐ Who someone is, at tooltip size (forums W11 — a name's tooltip). What
+ * the asker may know and nothing else: their OWN relationship to the person
+ * (their contacts' label, whether they were introduced) and the facts
+ * `score` shows a stranger. Read from what is already kept — the live body
+ * when it is in the world, the asker's own memory when it is not; never a
+ * scan, never a ledger walk.
+ */
+export interface PersonTip {
+  /** The name the asker knows them by, else how they look to the asker; `null` → the anchor's own words. */
+  name: string | null;
+  /** The asker's relationship to them. */
+  relation: { kind: 'self' } | { kind: 'contact'; label: string } | { kind: 'introduced' } | { kind: 'stranger' };
+  /** Their body is in the world now. Absent facts below mean *not shown*, never *none*. */
+  here: boolean;
+  /** What anyone can see — species, sex, pronouns, age stage (as `score` words them). */
+  physical?: string[];
+  /** `From <country>` and a notable presence status (as `score` words them). */
+  facts?: string[];
+  /** When their account began (epoch ms) — only while it is young (the first week). */
+  joinedAt?: number;
+  /** Public standing, each by its subject's own setting: `renown: <band>`, `skilled: …`. */
+  standing?: string[];
+}
+
+/** Ask who someone is — see {@link PersonTipResultEnvelope}. */
+export interface PersonTipMessage {
+  type: 'person-tip';
+  requestId: string;
+  /** A player's identity path (`/platform/agent/Avatar/<id>`), or `#<stuffId>` for a body a line names. */
+  who: string;
+}
+
+/** The answer: `tip: null` for nobody the asker may be told of. */
+export interface PersonTipResultEnvelope {
+  type: 'person-tip-result';
+  frameId: number;
+  requestId: string;
+  who: string;
+  tip: PersonTip | null;
+}
+
+/**
+ * ⭐ Ask for a channel's recent lines (forums W12b) — what Chat mode shows
+ * when a channel opens, and after a reload. The channel's history ring as
+ * the asker may read it (`ChatApi.historyFor`: a subject's readers, an
+ * ad-hoc handle's members); a line taken back reads as taken back.
+ */
+export interface ChatHistoryMessage {
+  type: 'chat-history';
+  requestId: string;
+  /** A subject's path, or an ad-hoc handle. */
+  channel: string;
+}
+
+/** One line of a channel's ring, as the client stores a frame. */
+export interface ChatHistoryLine {
+  id: string;
+  topic: string;
+  /** The MML body, as a reader who is not its speaker sees it. */
+  body: string;
+  tags?: string[];
+  /** `meta.timestamp` of the line. */
+  at: number;
+  /** The command that composed the line — the key an edit or a retraction finds it by. */
+  commandId?: string;
+  /** The gutter number THIS screen now shows the line by — what `chat edit <#>` and the rest name it with. */
+  frameId?: number;
+}
+
+/** The answer: `lines: null` for a channel the asker may not read. */
+export interface ChatHistoryResultEnvelope {
+  type: 'chat-history-result';
+  frameId: number;
+  requestId: string;
+  channel: string;
+  lines: ChatHistoryLine[] | null;
 }
 
 /**
@@ -3026,6 +3228,10 @@ export interface MqlQueryErrorEnvelope {
  *     build, D21), `organizer` which of its two boards (absent: its open
  *     forum when lit, else its ordered one).
  *   - `thread` — a thread's post-tree; `id` is the thread-root entry `_id`.
+ *   - `channel` — a subject's chat as Chat mode shows it (forums W8): `id`
+ *     is the subject's PATH; the records are its members
+ *     ({@link ForumChannelMemberRecord}), live with presence. While it is
+ *     open and on screen the channel counts as read (D11).
  *
  * ⭐ `subjects` and `index` are not the same question. A board is one
  * SURFACE of a subject; the rail is a list of subjects, and a subject may
@@ -3051,6 +3257,7 @@ export const FORUM_SCOPE_KINDS = [
   'index',
   'board',
   'thread',
+  'channel',
 ] as const;
 
 export type ForumScopeKind = (typeof FORUM_SCOPE_KINDS)[number];
@@ -3096,6 +3303,28 @@ export interface ForumSubjectRecord {
    * never be able to disagree.
    */
   openObjections: number;
+
+  // ── Post mode's board list (forums W7) — per reader. ──
+  /**
+   * The reader's CHOSEN follow (owner, after W7): `true` when they followed
+   * it by an act (`forum follow`, `chat join`), `false` when they left it
+   * (`forum unfollow`, `chat leave`), absent when they never chose. Post
+   * mode's **Home** is the `true` ones; Chat's channels are every one not
+   * `false` (a channel is heard by default until it is left).
+   */
+  followed?: boolean;
+  /** The reader holds its path — the pen (Post mode's **Your boards**). */
+  held?: true;
+  /** Its board's flairs, when its holder set any (Create post's flair). */
+  flairs?: string[];
+
+  // ── Chat mode's channel list (forums W8) — per reader. ──
+  /**
+   * When the reader last read its chat (epoch ms, D11) — absent when they
+   * never have. A channel's unread is the client's arithmetic over the
+   * lines it holds against this; the server pushes nothing per line.
+   */
+  chatReadAt?: number;
 }
 
 /**
@@ -3115,6 +3344,8 @@ export type SubjectSurfaceName =
 /** One forum entry projected for the client (thread root or post). */
 export interface ForumEntryRecord {
   id: string;
+  /** Its short id as commands print and take it (`6b29` — the end of `id`, forums after W5). */
+  short?: string;
   /** Parent entry id, or null for a thread root. */
   parent: string | null;
   /** The path of the subject whose board this entry is on. */
@@ -3124,8 +3355,16 @@ export interface ForumEntryRecord {
   /** Author display name captured at post time (the byline). */
   authorName: string;
   title: string;
-  /** Body as MML markup (the client `parseMml`/`MmlRenderer` displays it). */
+  /**
+   * Body as MML markup (the client `parseMml`/`MmlRenderer` displays it) —
+   * rendered for THIS viewer: a spoiler over their ceiling is absent.
+   */
   body: string;
+  /**
+   * The markdown as the author typed it — what the edit box opens on.
+   * Present only for the entry's author and the board's holder.
+   */
+  source?: string;
   up: number;
   down: number;
   /** True net score; the client may prefer `displayScore` for the gate. */
@@ -3139,6 +3378,26 @@ export interface ForumEntryRecord {
   createdAt: number;
   /** Last-edit time (ms since epoch), or null — drives the "edited" marker. */
   editedAt?: number | null;
+
+  // ── The Reddit basics (forums W4) — optional, absent when not set. ──
+  /** A thread root's flair. */
+  flair?: string;
+  /** A thread root pinned by its board's holder (the pin mark; sorts first). */
+  pinned?: boolean;
+  /** The thread is locked — no new replies (*Locked — no new replies.*). */
+  locked?: boolean;
+  /** Its author retracted it: `body` reads *retracted by its author*, `source` is absent. */
+  retracted?: boolean;
+  /** Removed by its board's holder or a moderator — the reason shown (*removed by a moderator — <reason>*). */
+  removed?: string;
+  /** A thread root's replies, every depth. */
+  commentCount?: number;
+  /** A thread root's replies since this reader last read it (read marks — forums D11, W7). */
+  newCount?: number;
+  /** A thread root's first line, flattened and cut server-side — the row's preview. */
+  snippet?: string;
+  /** The reactions saved on it, one chip per glyph: how many, and whether the reader is among them — never who. */
+  reactions?: ForumReactionChip[];
 
   // ── Argument organizer (cycle 2) — all optional, so a popularity
   // projection is byte-identical when they are absent. ──
@@ -3163,6 +3422,13 @@ export interface ForumEntryRecord {
   inCircle?: boolean;
 }
 
+/** One reaction chip on a post (forums D15): a glyph, its count, and whether the reader reacted so. */
+export interface ForumReactionChip {
+  glyph: string;
+  count: number;
+  mine: boolean;
+}
+
 /** The forum source's `params` on a `subscribe`. */
 export interface ForumSubscriptionParams {
   scope: ForumSubscriptionScope;
@@ -3170,21 +3436,40 @@ export interface ForumSubscriptionParams {
 
 /**
  * ⚠ `records` is discriminated by `scope.kind`, not by a second tag: a
- * `subjects` subscription carries {@link ForumSubjectRecord}s, every
- * other scope carries {@link ForumEntryRecord}s. The client already knows
+ * `subjects` subscription carries {@link ForumSubjectRecord}s, a `channel`
+ * one {@link ForumChannelMemberRecord}s, every other scope
+ * {@link ForumEntryRecord}s. The client already knows
  * its own scope — it asked for it — so a tag here would be a second copy
  * of a fact that cannot get out of step.
  */
 export interface ForumSubscriptionSnapshot {
   scope: ForumSubscriptionScope;
-  records: (ForumEntryRecord | ForumSubjectRecord)[];
+  records: ForumProjectedRecord[];
 }
+
+/**
+ * ⭐ One member of a channel, as Chat mode's member list shows it (forums
+ * W8) — the `chat who` read, live. A member is someone loaded in the world
+ * who reads the channel's path and is tuned in (muted or not); `present`
+ * marks the ones connected now. ⚠ Offline people are the person handle's
+ * build: nobody is found by scanning stored characters.
+ */
+export interface ForumChannelMemberRecord {
+  /** The member's identity path — the record's key. */
+  id: string;
+  /** How they are named, as `chat who` names them. */
+  name: string;
+  present: boolean;
+}
+
+/** Any record a forum subscription carries. */
+export type ForumProjectedRecord = ForumEntryRecord | ForumSubjectRecord | ForumChannelMemberRecord;
 
 export interface ForumChange {
   op: 'add' | 'replace' | 'remove';
   key: string;
   /** Same discrimination as the result envelope's `records`. */
-  fields?: ForumEntryRecord | ForumSubjectRecord;
+  fields?: ForumProjectedRecord;
 }
 
 export type ForumSubscriptionErrorReason = 'parse' | 'resolve' | 'closed';
@@ -3215,6 +3500,8 @@ export const SUBSCRIPTION_SOURCES = {
   floor: '/platform/idea/source/FloorSource',
   /** ⭐ The running build and the scheduled reboot — one change (key `build`), the same for everyone. */
   build: '/platform/idea/source/BuildSource',
+  /** ⭐ Your inbox's counts — one change (key `inbox`) whenever a notice is filed or read. */
+  inbox: '/platform/idea/source/InboxSource',
 } as const;
 
 /**
@@ -3228,7 +3515,18 @@ export const SESSION_SUBSCRIPTIONS = {
   clientState: 'session:client-state',
   pressFeed: 'session:press-feed',
   build: 'session:build',
+  inbox: 'session:inbox',
 } as const;
+
+/**
+ * ⭐ What your inbox subscription shows (forums W3): how many notices are
+ * unread, and how many of those name you (a mention, a reply, `@channel`)
+ * — the mention badge. The notices themselves are read with `inbox`.
+ */
+export interface InboxState {
+  unread: number;
+  mentions: number;
+}
 
 /**
  * Client → server: keep `source`'s answer for `params` current under
@@ -3585,11 +3883,19 @@ export interface BillView {
   seconder: string | null;
   /** The version on the floor and the earlier ones — null for a bill of one version. */
   versions: { current: BillVersionLine; earlier: BillVersionLine[] } | null;
-  /** The version's text, line by line. */
+  /** The version's text, line by line — as its author wrote it (the diff compares these). */
   text: string[];
+  /**
+   * The same lines as display MML, one for one (owner, after W8/W9): a
+   * provision's `[[…]]` links and `@mentions` as stamped at filing, nothing
+   * else — every other character escaped.
+   */
+  textMml: string[];
   /** The law it amends, by title — null for a new law (no diff). */
   against: string | null;
   diff: FloorDiffLine[];
+  /** The diff's lines as display MML, one for one with `diff` (a removed line as the law wrote it). */
+  diffMml: string[];
   /** Each house's count, on the floor; null while it seeks a second. */
   houses: HouseFigures[] | null;
   /** The Prime Minister's part, once the bill has passed; null before. */
@@ -4578,8 +4884,10 @@ export interface RelayChatEnvelope {
 }
 
 /**
- * ⭐ A line was **retracted** (moderation-go-live D13, D24): a moderator's
- * `delete`, or the platform's own delete of a relayed line. A game line's
+ * ⭐ A line's **body changed** (moderation-go-live D13, D24; forums D18):
+ * a moderator's `delete`, its author's `chat delete` or `chat edit`, a
+ * `chat pin` marking it — or the platform's own delete of a relayed line.
+ * (The name is narrower than the job: forums C6.) A game line's
  * retraction (`commandId`) goes only to the screens of the players who hold
  * it; a relayed line's (`relayId`) to the screens tuned to its channel and
  * that channel's own overlays. A surface replaces each line it holds whose
@@ -4595,7 +4903,7 @@ export interface LineRetractedEnvelope {
   commandId?: string;
   /** The platform's id for a relayed line. */
   relayId?: string;
-  /** What the line now reads: *removed by a moderator*. MML. */
+  /** What the line now reads — *removed by a moderator*, *retracted by its author*, or this holder's copy edited. MML. */
   body: string;
 }
 
@@ -4613,7 +4921,12 @@ export type Envelope =
   | AffordanceResultEnvelope
   | AffordanceErrorEnvelope
   | WikiExcerptResultEnvelope
+  | PersonTipResultEnvelope
+  | ChatHistoryResultEnvelope
   | LocalityFactsResultEnvelope
+  | DraftResultEnvelope
+  | PreviewResultEnvelope
+  | ComposeSuggestResultEnvelope
   | StreamStateEnvelope
   | StreamEventEnvelope
   | ControlResultEnvelope
@@ -4643,7 +4956,12 @@ export type EnvelopeTemplate =
   | Omit<AffordanceResultEnvelope, 'frameId'>
   | Omit<AffordanceErrorEnvelope, 'frameId'>
   | Omit<WikiExcerptResultEnvelope, 'frameId'>
+  | Omit<PersonTipResultEnvelope, 'frameId'>
+  | Omit<ChatHistoryResultEnvelope, 'frameId'>
   | Omit<LocalityFactsResultEnvelope, 'frameId'>
+  | Omit<DraftResultEnvelope, 'frameId'>
+  | Omit<PreviewResultEnvelope, 'frameId'>
+  | Omit<ComposeSuggestResultEnvelope, 'frameId'>
   | Omit<StreamStateEnvelope, 'frameId'>
   | Omit<StreamCrawlEnvelope, 'frameId'>
   | Omit<StreamAlertEnvelope, 'frameId'>
@@ -5272,6 +5590,8 @@ export const LAYOUT_NAMES: readonly LayoutName[] = [
 export type CockpitMode =
   /** Talking to people — channels, boards, the social surface. */
   | "chat"
+  /** Posting — the boards, Reddit-shaped (forums D24). */
+  | "post"
   /** Living in the world — exploring it. The default. */
   | "explore"
   /** Watching a stream, as viewer or broadcaster. */
@@ -5281,10 +5601,13 @@ export type CockpitMode =
   /** The offices and the polity. */
   | "govern";
 
-/** Every {@link CockpitMode}, in menu order. The `cockpit mode`
- *  validator and the client's mode registry both read this one list. */
+/** Every {@link CockpitMode}, in menu order — the requirements' order
+ *  (forums D24: Chat · Post · Explore · Watch · Build · Govern). The
+ *  `cockpit mode` validator and the client's mode registry both read
+ *  this one list. */
 export const COCKPIT_MODES: readonly CockpitMode[] = [
   "chat",
+  "post",
   "explore",
   "watch",
   "build",
@@ -5309,6 +5632,7 @@ export const COCKPIT_ARRANGEMENTS: Readonly<
   Record<CockpitMode, readonly string[]>
 > = {
   chat: ["default"],
+  post: ["default"],
   explore: ["default"],
   watch: ["viewer", "streamer"],
   build: ["default"],
@@ -5339,7 +5663,11 @@ const STREAM_CHAT_TERMINAL: ArrangementCard = {
 export const SHIPPED_ARRANGEMENT_CARDS: Readonly<
   Record<CockpitMode, Readonly<Record<string, readonly (CardId | ArrangementCard)[]>>>
 > = {
-  chat: { default: ['who'] },
+  // ⭐ Chat and Post: the stage IS the page — Chat's member list is the
+  // `who` card's answer, live beside the stream (forums W12b: the card
+  // opened beside the dock unasked, a second copy of the list).
+  chat: { default: [] },
+  post: { default: [] },
   /*
    * ⭐ Explore opens the NAVIGATOR (`map`, the map slate's zone navigation
    * card) — where you are. ⚠ It does not name the room card: an
@@ -5375,6 +5703,7 @@ export const SHIPPED_ARRANGEMENT_CARDS: Readonly<
  */
 export const MODE_PRIMARY_FILTER: Readonly<Record<CockpitMode, TerminalFilter>> = {
   chat: { view: 'Chat' },
+  post: {},
   explore: {},
   watch: {},
   build: {},
@@ -5424,6 +5753,8 @@ export const LEGACY_LAYOUT_FOR: Readonly<
   Record<CockpitMode, Readonly<Record<string, LayoutName>>>
 > = {
   chat: { default: "forum" },
+  // The boards were the legacy forum layout's; Chat keeps the migration's row.
+  post: { default: "forum" },
   explore: { default: "world" },
   watch: { viewer: "livestream-viewer", streamer: "streamer" },
   // No legacy layout ever meant "govern" — the builder frame is the
@@ -5545,6 +5876,10 @@ export interface ConnectionEstablishedPayload {
    *  self-mention / own-name highlight comparisons (mention
    *  `stuff-id="X"` matches this → self-match treatment). */
   avatarStuffId: string;
+  /** ⭐ The connected character's identity path — a stamped `<mention who="…">` naming it is the own-name highlight (forums W3). */
+  avatarIdentityPath?: string;
+  /** ⭐ Your inbox's counts — the inbox subscription's snapshot (forums W3); absent for a guest. */
+  inbox?: InboxState;
   player: {
     _id: string;
     honorific?: string;

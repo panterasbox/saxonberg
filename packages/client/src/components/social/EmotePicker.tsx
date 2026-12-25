@@ -169,6 +169,8 @@ const SendBtn = styled.button`
 export interface EmotePickerProps {
   /** The act being reacted to — its gutter number. */
   frameId: number;
+  /** ⭐ A forum post being reacted to instead (forums W7): its id, and its short id for the header. */
+  post?: { id: string; short: string };
   /** Verbs the viewer has already reacted with, which makes a second
    *  click on one an un-react. */
   mine: readonly string[];
@@ -176,14 +178,22 @@ export interface EmotePickerProps {
   onCommandPreview: (command: string | null) => void;
   /** Rendered top-right; the sheet passes its close control here. */
   trailing?: React.ReactNode;
+  /**
+   * ⭐ Pick an emote rather than react with it (forums W8, the owner's
+   * ruling): Chat's composer [☺] inserts the catalog word as `;word` into
+   * the message. A cell click hands over the verb; nothing is sent.
+   */
+  onPick?: (verb: string) => void;
 }
 
 export function EmotePicker({
   frameId,
+  post,
   mine,
   onCommandClick,
   onCommandPreview,
   trailing,
+  onPick,
 }: EmotePickerProps): React.ReactElement {
   const catalogue = useStore((s) => s.emoteCatalogue);
   const entries = React.useMemo(() => paletteEntries(catalogue), [catalogue]);
@@ -206,6 +216,7 @@ export function EmotePicker({
   const command = entry
     ? composeReactCommand({
         frameId,
+        ...(post !== undefined ? { postId: post.id } : {}),
         verb: entry.verb,
         slots: entry.slots,
         values,
@@ -222,10 +233,15 @@ export function EmotePicker({
    * and the send control commits.
    */
   const clickCell = (e: EmoteCatalogueEntry) => {
+    if (onPick !== undefined) {
+      onPick(e.verb);
+      return;
+    }
     if (e.slots.length === 0) {
       onCommandClick(
         composeReactCommand({
           frameId,
+          ...(post !== undefined ? { postId: post.id } : {}),
           verb: e.verb,
           remove: mine.includes(e.verb),
         }),
@@ -236,11 +252,13 @@ export function EmotePicker({
   };
 
   const previewCell = (e: EmoteCatalogueEntry | null) =>
+    onPick === undefined &&
     onCommandPreview(
       e === null
         ? null
         : composeReactCommand({
             frameId,
+            ...(post !== undefined ? { postId: post.id } : {}),
             verb: e.verb,
             slots: e.slots,
             values: e.verb === selected ? values : {},
@@ -252,7 +270,7 @@ export function EmotePicker({
     <Panel data-testid="emote-picker">
       <Header>
         <span>Emotes</span>
-        {trailing ?? <span>reacting to {frameId}</span>}
+        {trailing ?? (onPick === undefined ? <span>reacting to {post !== undefined ? `#${post.short}` : frameId}</span> : null)}
       </Header>
 
       <Grid>

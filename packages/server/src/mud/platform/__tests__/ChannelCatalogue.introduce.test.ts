@@ -17,7 +17,6 @@
 
 import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import ChannelCatalogue from '../idea/catalogue/ChannelCatalogue';
 import { Idea } from '../../lib/stuff/Idea';
 import { PropertiedMixin } from '../../lib/stuff/Propertied';
 import { SensorMixin } from '../../lib/message/Sensor';
@@ -34,6 +33,9 @@ import { makeStuff, asModule } from '../../lib/security/__tests__/test-setup';
 import { StuffApi } from '../../api/stuff';
 import { PlayerApi } from '../../api/player';
 import { SubjectApi } from '../../api/subject';
+import { EventApi } from '../../api/event';
+import { Events } from '../../lib/events';
+import { installChannelWorld, type ChannelWorld } from './channel-world';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type Avatar from '../../lib/character/Avatar';
 import type { MessageFrame } from '@saxonberg/types';
@@ -70,6 +72,7 @@ const LOUNGE = new Subject('/home/p1/lounge', { title: 'lounge', surfaces: { 'op
 const HALL = new Subject('/home/p1/hall', { title: 'hall', surfaces: { 'open-chat': { anonymity: 'forbidden' } } });
 
 let everyone: Avatar[];
+let world: ChannelWorld;
 let readers: Set<string>;
 
 function person(playerId: string, name: string): Avatar & Person {
@@ -77,6 +80,8 @@ function person(playerId: string, name: string): Avatar & Person {
   p.setName(name);
   everyone.push(p);
   readers.add(p.getIdentityPath()!);
+  // In the world: the session's sign-in (the channel's live members are kept from it).
+  EventApi.emit(Events.PlayerLoggedIn, { playerId, userId: '' });
   return p;
 }
 
@@ -85,12 +90,12 @@ function lastLine(p: Person): string {
   return String(f?.body ?? '').replace(/<[^>]+>/g, '');
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   StuffApi.clearAll();
   everyone = [];
   readers = new Set();
   vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation((s: unknown): s is Avatar => s instanceof Person);
-  vi.spyOn(PlayerApi, 'getAllAvatars').mockImplementation(() => [...everyone]);
+  world = await installChannelWorld(() => everyone);
   vi.spyOn(SubjectApi, 'audienceOf').mockImplementation(async (_s: Subject, candidates: readonly Stuff[]) =>
     candidates.filter((c) => readers.has(c.getIdentityPath() ?? '')),
   );
@@ -99,13 +104,14 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  world.close();
   vi.restoreAllMocks();
   StuffApi.clearAll();
 });
 
 describe('a plain post introduces its speaker (the default on)', () => {
   it('⭐ the first line already names the speaker, and the reader knows them after — sourced `channel`', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     await channels.postToChannel(bobalu, LOUNGE, 'Is the bar open?');
@@ -115,7 +121,7 @@ describe('a plain post introduces its speaker (the default on)', () => {
   });
 
   it('with the setting off, a stranger reads *someone* and learns nothing', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     bobalu.setSetting('social.autoIntroduceChannels', false, bobalu);
@@ -125,7 +131,7 @@ describe('a plain post introduces its speaker (the default on)', () => {
   });
 
   it('⭐ G11 — a reader who knows the speaker reads the name, with the setting off too', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     bobalu.setSetting('social.autoIntroduceChannels', false, bobalu);
@@ -135,7 +141,7 @@ describe('a plain post introduces its speaker (the default on)', () => {
   });
 
   it('⭐ `--anon` never introduces, and reads *someone*', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     await channels.postToChannel(bobalu, LOUNGE, 'Anyone know when the TPA reopens?', { anonymous: true });
@@ -144,7 +150,7 @@ describe('a plain post introduces its speaker (the default on)', () => {
   });
 
   it('⭐ an NPC posting `--anon` is signed by her handle — *A smith*, never her name or a species', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const hedda = makeStuff(() => new Smith('npc-hedda')) as unknown as Avatar & Smith;
     hedda.setName('Hedda');
     hedda.setKeywords(['smith', 'hedda', 'person']);
@@ -156,7 +162,7 @@ describe('a plain post introduces its speaker (the default on)', () => {
   });
 
   it('⭐ a muted reader learns nothing', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     await channels.setSubscription(iffy, LOUNGE, { muted: true });
@@ -165,7 +171,7 @@ describe('a plain post introduces its speaker (the default on)', () => {
   });
 
   it('⭐ an ignoring reader learns nothing', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     vi.spyOn(iffy, 'ignores').mockImplementation((s: Stuff) => s === bobalu);
@@ -174,7 +180,7 @@ describe('a plain post introduces its speaker (the default on)', () => {
   });
 
   it('⭐ a blocking reader learns nothing — and still receives the line', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     vi.spyOn(iffy, 'blocks').mockImplementation((s: Stuff) => s === bobalu);
@@ -184,7 +190,7 @@ describe('a plain post introduces its speaker (the default on)', () => {
   });
 
   it('⭐ a blocking reader of an anonymous line receives it as everyone does', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     vi.spyOn(iffy, 'blocks').mockImplementation((s: Stuff) => s === bobalu);
@@ -194,7 +200,7 @@ describe('a plain post introduces its speaker (the default on)', () => {
   });
 
   it('a channel learning never overwrites a meeting', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => iffy.learnIdentityOf(bobalu, 'Bobalu'));
@@ -206,7 +212,7 @@ describe('a plain post introduces its speaker (the default on)', () => {
 
 describe('⭐ a channel-only name is still a stranger to `notify` (metInPerson)', () => {
   it('until the reader introduces themself back', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     await channels.postToChannel(bobalu, LOUNGE, 'hello');
@@ -218,7 +224,7 @@ describe('⭐ a channel-only name is still a stranger to `notify` (metInPerson)'
   });
 
   it('or meets them in person, or keeps them as a contact', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     const tolla = person('p3', 'Tolla');
@@ -239,7 +245,7 @@ describe('⭐ a channel-only name is still a stranger to `notify` (metInPerson)'
  */
 describe('⭐ joining a channel introduces, both ways', () => {
   it('the joiner learns the members and the members learn the joiner — sourced `channel`', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     await channels.setSubscription(iffy, HALL, { tunedIn: true });
@@ -250,7 +256,7 @@ describe('⭐ joining a channel introduces, both ways', () => {
   });
 
   it('each side by its OWN setting', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     iffy.setSetting('social.autoIntroduceChannels', false, iffy);
@@ -260,7 +266,7 @@ describe('⭐ joining a channel introduces, both ways', () => {
   });
 
   it('⭐⭐ a member who ignores or blocks the joiner learns nothing from them — and is not pushed to the joiner either', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const tolla = person('p3', 'Tolla');
     const quill = person('p4', 'Quill');
@@ -278,7 +284,7 @@ describe('⭐ joining a channel introduces, both ways', () => {
   });
 
   it('⭐⭐ a joiner who ignores or blocks a member learns nothing from them — and is not pushed to them', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const tolla = person('p3', 'Tolla');
     const iffy = person('p2', 'Iffy');
@@ -292,7 +298,7 @@ describe('⭐ joining a channel introduces, both ways', () => {
   });
 
   it('⭐ coming online crosses no block either way', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     vi.spyOn(SubjectApi, 'subjectAt').mockImplementation(async (p: string) => (p === HALL.getPath() ? HALL : null));
@@ -304,7 +310,7 @@ describe('⭐ joining a channel introduces, both ways', () => {
   });
 
   it('a post still reaches a blocking reader — the post path is unchanged', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     vi.spyOn(bobalu, 'blocks').mockImplementation((s: Stuff) => s === iffy);
@@ -313,7 +319,7 @@ describe('⭐ joining a channel introduces, both ways', () => {
   });
 
   it('a muted member learns nothing, and is learned by nobody; a muted joiner exchanges nothing', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const tolla = person('p3', 'Tolla');
     const iffy = person('p2', 'Iffy');
@@ -329,7 +335,7 @@ describe('⭐ joining a channel introduces, both ways', () => {
   });
 
   it('a channel learning never overwrites a meeting', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => bobalu.learnIdentityOf(iffy, 'Iffy'));
@@ -338,7 +344,7 @@ describe('⭐ joining a channel introduces, both ways', () => {
   });
 
   it('only a MISSING introduction is written', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     asModule('/platform/idea/api/RecognitionLogic#RecognitionLogic', () => bobalu.learnIdentityOf(iffy, 'Iffy'));
@@ -352,7 +358,7 @@ describe('⭐ joining a channel introduces, both ways', () => {
   });
 
   it('leaving does nothing — no name is unlearned, none learned', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     await channels.setSubscription(iffy, HALL, { tunedIn: true });
@@ -365,7 +371,7 @@ describe('⭐ joining a channel introduces, both ways', () => {
   });
 
   it('⭐ coming online joins again every channel you joined', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     vi.spyOn(SubjectApi, 'subjectAt').mockImplementation(async (p: string) => (p === HALL.getPath() ? HALL : null));
@@ -376,7 +382,7 @@ describe('⭐ joining a channel introduces, both ways', () => {
   });
 
   it('coming online skips a channel followed only by default, one you left, and one you muted', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     vi.spyOn(SubjectApi, 'subjectAt').mockImplementation(async (p: string) => (p === HALL.getPath() ? HALL : null));
@@ -401,7 +407,7 @@ describe('⭐ joining a channel introduces, both ways', () => {
  */
 describe('⭐ an anonymous-permitting channel introduces on a join only who has posted plainly', () => {
   it('an anon-only participant is never named on a join, and a silent joiner is named to nobody', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     await channels.postToChannel(bobalu, LOUNGE, 'psst', { anonymous: true });
@@ -411,7 +417,7 @@ describe('⭐ an anonymous-permitting channel introduces on a join only who has 
   });
 
   it('⭐ after one plain post, a join names them — both ways once each has posted plainly', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     await channels.postToChannel(bobalu, LOUNGE, 'evening');
     const iffy = person('p2', 'Iffy');
@@ -425,7 +431,7 @@ describe('⭐ an anonymous-permitting channel introduces on a join only who has 
   });
 
   it('⭐ coming online names only who has posted plainly there', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const tolla = person('p3', 'Tolla');
     const iffy = person('p2', 'Iffy');
@@ -439,7 +445,7 @@ describe('⭐ an anonymous-permitting channel introduces on a join only who has 
   });
 
   it('a forbidding channel introduces on a join as built — no plain post needed', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     const iffy = person('p2', 'Iffy');
     await channels.setSubscription(iffy, HALL, { tunedIn: true });
@@ -448,7 +454,7 @@ describe('⭐ an anonymous-permitting channel introduces on a join only who has 
   });
 
   it('a plain post is remembered on the speaker, an `--anon` one is not', async () => {
-    const channels = makeStuff(() => new ChannelCatalogue());
+    const channels = await world.catalogue();
     const bobalu = person('p1', 'Bobalu');
     await channels.postToChannel(bobalu, LOUNGE, 'psst', { anonymous: true });
     expect(bobalu.hasPostedPlainly(LOUNGE.getPath())).toBe(false);

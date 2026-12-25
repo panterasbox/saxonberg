@@ -7,7 +7,7 @@ description: >
   aimed at a specific prior act — it is PUBLIC and ATTRIBUTED, counted
   against that act, and (eventually) folded into the actor's standing.
 
-  Grammar:  react [--to <person>] [--msg <#>] <emote-expression>
+  Grammar:  react [--to <person>] [--msg <#>] [--post <entry>] <emote-expression>
 
   With no selector you react to the most recent act in view; --to picks
   a person's most-recent act; --msg picks a specific message by its
@@ -29,6 +29,10 @@ help: |
   emote part is an emote's name, bare, and can carry its own target, so
   `react --msg 113 wave bob` waves at bob in response to message 113.
   Start it with `:` to react in your own words: `react :grins`.
+
+  `--post <entry>` reacts to a forum post: the reaction is saved on the
+  post, with the whole emote, and shows there as a chip. `--remove`
+  takes it back.
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresAwake
@@ -45,6 +49,10 @@ options:
     type: string
     field: msgNum
     description: "React to a specific message by its gutter number."
+  post:
+    type: string
+    field: postId
+    description: "React to a forum post by its entry id; the reaction is saved on the post."
   remove:
     type: boolean
     description: >

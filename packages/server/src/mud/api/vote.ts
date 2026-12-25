@@ -83,6 +83,17 @@ export interface PollRow {
   numbered: string | null;
 }
 
+/** A poll as its embed reads it (forums, owner after W8/W9) — see {@link VoteApi.embed}. */
+export interface PollEmbed {
+  row: PollRow;
+  /** The parent's path — `poll vote <poll> <answer> --in <parent>`. */
+  parent: string;
+  /** The answers, in order — each a vote button's label. */
+  answers: string[];
+  /** Whether whoever is acting may vote in it now (an account, the poll open). */
+  votable: boolean;
+}
+
 /** A poll's totals once it has ended. */
 export interface PollTotals {
   poll: number;
@@ -216,6 +227,28 @@ export class VoteApi {
    */
   public static one(which: string, under?: string): Promise<PollRow | Refusal> {
     return logic().one(which, under);
+  }
+
+  /**
+   * ⭐ A poll placed in a post or a release by `{{poll:<path>}}` (forums,
+   * owner after W8/W9), for whoever is acting: its row (the tally everyone
+   * reads, or null while hidden), its parent's path (what `poll vote … --in`
+   * names), and whether they may vote in it now — the same two checks
+   * {@link vote} makes (an account, an open poll). Null when there is no
+   * poll at `path` or they may not read it — one answer for both, so the
+   * embed says *not available to you* and never whether it exists. Gated to
+   * the stamp (the wiki registry) and the `poll` component (seen as the renderer that runs it).
+   */
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/registry/WikiRegistry'),
+      SecurityPolicies.FromModule('/lib/wiki/components/poll#component'),
+      // The renderer runs a component under its time budget, which is the frame a gate sees (as `ForumsApi.entryStanding`).
+      SecurityPolicies.FromModule('/platform/idea/WikiRenderer'),
+    ),
+  )
+  public static embed(path: string): Promise<PollEmbed | null> {
+    return logic().embed(path);
   }
 
   /**

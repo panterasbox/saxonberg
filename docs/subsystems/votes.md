@@ -358,6 +358,30 @@ row shows at most three polls (D25); *vote in game: `poll vote <#>
 game (voting from Twitch chat is the broadcast build's, if wanted). See
 [livestream.md](./livestream.md).
 
+## ⭐ A poll embedded in a post (forums build, W9b)
+
+An author places an existing poll in a post or a release with
+`{{poll:<path>}}` on a line of its own (`{{poll:/compact/executive/show/polls/3}}`)
+— the stamp checks the writer may read it and writes `<poll path>`
+([wiki.md § Two more entries](./wiki.md)). At read the `poll` component
+renders, **per reader**: the question and the tally to everyone (the
+choices alone while a jury's tally is hidden), and — only to a reader who
+may vote now — one link per answer whose click sends the ordinary
+command, `poll vote <n> <i> --in <parent>` (bus primacy: the button IS the
+verb; its label is the poll's own answer). An ended poll shows the tally
+alone. A poll the reader may not read renders *not available to you*,
+the same words as no poll at all.
+
+**`VoteApi.embed(path)`** answers the component: null for an absent or
+unreadable poll (one answer, so the embed never says which), else the
+question, the tally (or null while hidden), the parent path and
+`votable` — **the substrate's own two checks `vote` makes**
+(`voterOfActor()` · `isOpen()`), never re-derived. Gated to the wiki
+registry, the `poll` component and the renderer (a component runs under
+the renderer's time budget, so that is the frame its gate sees).
+Asking a poll under any subject is still the host's only (§ 7 *Left*;
+the votes slate).
+
 ## The conviction store, folded in (floor W1)
 
 `ConvictionApi`'s `positions` were the realm's second vote store — a
@@ -382,6 +406,8 @@ house by `HouseCount`. The Compact-character lock asks
 
 ## History
 
+- **The forums build (2026-12, `9ed67226ab`)** — `VoteApi.embed` and the
+  poll embed (§ A poll embedded in a post).
 - **The court build (2026-12)** — `683f52be4a` (W1: the record, the five
   acts, the secret ballot) and `b5b5623187` (W4: `onAir`, the overlay's poke —
   since made local, the panel row), as *polls* (`Poll`, `polls`,

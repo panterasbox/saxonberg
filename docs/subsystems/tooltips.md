@@ -55,7 +55,7 @@ dotted (hover it for a nested tooltip), a **thing** is underlined (hover for
 its tooltip, click for its card), and a **command** is boxed. The scrollback
 keeps its own link style.
 
-## Three sources, one honesty rule
+## Four sources, one honesty rule
 
 `services/tooltipSource.ts`:
 
@@ -82,6 +82,27 @@ keeps its own link style.
   There is no second reader of the wiki. A missing page and a page you may
   not read get the same answer (`doc: null`). Cached per page and appetite
   for 5 minutes.
+
+- **A person** (forums W11) — `personTip(who, name, command)`: a name a
+  chat line, a Post byline or a `<mention>` shows. `person-tip { who }`
+  (`backend/inbound/person.ts`, an identity path or `#<stuffId>` of a
+  line's body) → `NotifyPolicy.composePersonTip` → `ProfileLogic.personTip`,
+  answered for the socket's holder acting (`requireActor`). It says the
+  asker's OWN relationship (their contacts' label · introduced · a
+  stranger), what `score` shows a stranger, *New here · joined N days ago*
+  for an account in its first week, and renown/skills by the subject's own
+  setting — every read keyed and already kept (a map get for the body, the
+  asker's own list and belief, the cached renown and competence reads).
+  Someone not in the world gets the asker's memory alone; a disguise that
+  hides who they are is never tied to them; an anonymous author has no
+  anchor. ⭐ A tip by `#<stuffId>` answers only someone the asker could
+  have seen named — the asker themself, someone they perceive, or someone
+  on a channel's live record they are on too (`ChannelCatalogue.
+  sharesChannel`; the forums /finalize audit) — never any body in the
+  world. Asked only when the tooltip opens, kept per person two minutes,
+  one request in flight per person; a click sends `score @<id>`
+  (`score #<stuffId>` for a line's body). The anchor is
+  `components/social/PersonName.tsx`.
 
 What counts as a **term** is decided in one place (`termOf`): a link whose
 command is `help …` or `wiki …`. So a new help topic or wiki page gets a
@@ -183,4 +204,8 @@ ceiling never withholds a path; it is only ever collapsed.
   - The boundary walk's *hut window* step fails because the glazier's hut
     stays pitch dark after `toDaylight`. That step, its content and its
     light were all untouched by this build.
-
+- 2026-12 — the forums build (`55e8cf644b..e8969598d3`, W11): the **person** source —
+  `person-tip` → `ProfileLogic.personTip` on every name a chat line, a Post
+  byline or a mention shows; a control's tooltip says what it does; a click
+  closes the tooltip it previewed. The /finalize audit narrowed a tip by
+  `#<stuffId>` to someone the asker could have seen named.

@@ -15,7 +15,7 @@ import styled from "styled-components";
 import { COCKPIT_MODES, type CockpitMode } from "@saxonberg/types";
 import { tokens } from "../ui";
 import { Tip } from "../tooltip/Tip";
-import { hoverDoc } from "../doc/docs";
+import { controlDoc, hoverDoc } from "../doc/docs";
 
 const Column = styled.nav`
   flex: none;
@@ -77,10 +77,21 @@ const PanelIcon = styled.button`
 
 const LABEL: Readonly<Record<CockpitMode, string>> = {
   chat: "Chat",
+  post: "Post",
   explore: "Explore",
   watch: "Watch",
   build: "Build",
   govern: "Govern",
+};
+
+/** What each mode is for — `cockpit mode`'s own help words (W11: a tooltip on the rail). */
+const WHAT: Readonly<Record<CockpitMode, string>> = {
+  chat: "Talking to people: channels and direct messages.",
+  post: "The boards: posts and threads.",
+  explore: "Living in the world.",
+  watch: "A stream, as viewer or broadcaster.",
+  build: "Making things.",
+  govern: "The offices and the polity.",
 };
 
 export interface RailPanelCard {
@@ -118,8 +129,8 @@ export function Rail({
       {COCKPIT_MODES.map((m) => {
         const cmd = `cockpit mode ${m}`;
         return (
+          <Tip key={m} tip={controlDoc(LABEL[m], cmd, WHAT[m])}>
           <ModeButton
-            key={m}
             type="button"
             $active={m === mode}
             aria-current={m === mode ? "page" : undefined}
@@ -130,6 +141,7 @@ export function Rail({
           >
             {LABEL[m]}
           </ModeButton>
+          </Tip>
         );
       })}
       {panelCards.length > 0 ? (

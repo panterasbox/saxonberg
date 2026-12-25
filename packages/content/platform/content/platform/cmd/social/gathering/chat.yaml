@@ -4,7 +4,7 @@ agents: refused
 # ⭐ One controller per subcommand (controllers-are-io D9); the fallthrough
 # bare post (`chat <channel> <message>`) is the verb-level controller.
 controller: /platform/idea/cmd/social/gathering/chat/ChatPostController
-description: "Post to a chat channel, or manage channel membership (list / join / leave / mute / unmute / who / on / history / promote / anonymity)"
+description: "Post to a chat channel, edit, retract or pin a line, or manage channel membership (list / join / leave / mute / unmute / who / on / history / edit / delete / pin / unpin / pins / promote / anonymity)"
 help: |
   Talk on a named channel that reaches everyone tuned in, wherever
   they are. The bare form posts: `chat gossip hello` sends "hello"
@@ -26,6 +26,16 @@ help: |
 validators:
   - /lib/command/validators/requiresAnimate
 fallthrough: true
+payload:
+  # ⭐ Chat mode's composer (forums W8): the picked mentions, as forum's —
+  # `{ "<word>": "<identity path>" }`, structured-form-only; the stamp
+  # validates every pick. The command line never needs it.
+  picks:
+    type: struct
+    description: "Mentions picked in the composer: each word to the person picked (GUI; structured-form-only)"
+    schema:
+      type: object
+      additionalProperties: { type: string }
 subcommands:
   list:
     agents: allowed
@@ -147,6 +157,95 @@ subcommands:
         type: enum
         values: [permit, forbid]
         required: true
+  edit:
+    agents: allowed
+    controller: /platform/idea/cmd/social/gathering/chat/ChatEditController
+    description: "Edit your own line"
+    help: |
+      `chat edit <#> <message>` replaces your line beside gutter number
+      `<#>` with the new message. Everyone who holds the line sees the new
+      words, marked *(edited)*; a reconnect brings the edited line back.
+      Someone you newly mention is told; someone you took out is not
+      untold.
+
+      Only your own line, and only while it is in its channel's recent
+      history (its last 200 lines since the last restart). A line you
+      posted `--anon` is yours to edit too — the channel still shows only
+      your handle.
+    examples:
+      - cmd: chat edit 4 agreed, weekly
+        note: Replace line 4 (yours) with "agreed, weekly"
+    args:
+      - name: line
+        type: string
+        required: true
+      # Optional in the text: Chat mode's edit box sends it on `fields`.
+      - name: message
+        type: string
+        required: false
+        greedy: true
+  delete:
+    agents: allowed
+    controller: /platform/idea/cmd/social/gathering/chat/ChatDeleteController
+    description: "Retract your own line"
+    help: |
+      `chat delete <#>` retracts your line beside gutter number `<#>`.
+      Everyone who holds it now reads *retracted by its author* where it
+      was — replaced, never hidden — as a moderator's `mod delete` reads
+      *removed by a moderator*. A pin of it is taken down.
+
+      Only your own line, and only while it is in its channel's recent
+      history.
+    examples:
+      - cmd: chat delete 4
+        note: Take back line 4 (yours)
+    args:
+      - name: line
+        type: string
+        required: true
+  pin:
+    agents: allowed
+    controller: /platform/idea/cmd/social/gathering/chat/ChatPinController
+    description: "Pin a line in a channel you hold or moderate"
+    help: |
+      `chat pin <#>` pins the line beside gutter number `<#>` in its
+      channel: it carries a pin mark for everyone who holds it, and
+      `chat pins <channel>` lists it. The channel's holder may pin, and so
+      may a moderator whose seat reaches the channel. A line must still be
+      in the channel's recent history to be pinned.
+    examples:
+      - cmd: chat pin 7
+        note: Pin line 7 in its channel
+    args:
+      - name: line
+        type: string
+        required: true
+  unpin:
+    agents: allowed
+    controller: /platform/idea/cmd/social/gathering/chat/ChatUnpinController
+    description: "Unpin a line in a channel you hold or moderate"
+    help: |
+      `chat unpin <#>` takes the pin off the line beside gutter number
+      `<#>`. The channel's holder or its moderators.
+    args:
+      - name: line
+        type: string
+        required: true
+  pins:
+    agents: allowed
+    controller: /platform/idea/cmd/social/gathering/chat/ChatPinsController
+    description: "List a channel's pinned lines"
+    help: |
+      `chat pins <channel>` lists the lines pinned in a channel you can
+      read, newest pin first: the line's number on your screen, who wrote
+      it and what it says, who pinned it and how long ago.
+    examples:
+      - cmd: chat pins floor
+        note: The Floor's pinned lines
+    args:
+      - name: name
+        type: string
+        required: true
   promote:
     agents: allowed
     controller: /platform/idea/cmd/social/gathering/chat/ChatPromoteController
@@ -176,7 +275,11 @@ args:
   - name: channel
     type: string
     required: true
+  # ⭐ Optional for the dual-source reason `forum post`'s body is: Chat
+  # mode's composer sends the message on the `fields` side-channel (a line
+  # may hold a newline or a `;word`); the controller still refuses an empty
+  # one.
   - name: message
     type: string
-    required: true
+    required: false
     greedy: true

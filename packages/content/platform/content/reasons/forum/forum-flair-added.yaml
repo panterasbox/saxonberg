@@ -1,0 +1,5 @@
+# `forum flairs <board> add <f>` done (G7).
+facts:
+  flair: text
+  board: text
+says: "You add the flair \"{{ flair }}\" to {{ board }}."

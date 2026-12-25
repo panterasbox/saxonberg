@@ -23,8 +23,11 @@
 import { AETHER_MODALITIES, AETHER_MESSAGE_TOPICS } from "../message/Aether";
 import type { MixinConstructor } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
+import { Refusal } from "../errors";
 import { MessageApi } from "../../api/message";
 import { Mml } from "../../api/mml";
+import { WikiApi } from "../../api/wiki";
+import { SocialApi } from "../../api/social";
 import { ScheduleApi } from "../../api/schedule";
 import { WorldClockApi } from "../../api/worldclock";
 import { SubscriptionApi, type SubscribableFieldDescriptor } from "../../api/subscription";
@@ -37,7 +40,8 @@ import type { LineReach } from "../augmentation/LineReach";
 import { ModerationNode } from "../moderation/ModerationNode";
 
 /**
- * ⭐ `<spoiler>` is the one piece of markup a conversation admits.
+ * ⭐ `<spoiler>` is the one piece of markup a conversation admits — a dm
+ * is stamped under the `spoiler` policy (forums D4).
  *
  * Chat is where a spoiler gets blurted — "the boss is a mimic" lands
  * in a channel long before anybody writes the article — so a
@@ -46,7 +50,7 @@ import { ModerationNode } from "../moderation/ModerationNode";
  * applies: a chat line carries no authored capability level, so there
  * is nothing to gate, only something to fold.
  *
- * ⚠ `'spoiler'` and not `'inert'`, let alone `'all'`. A chat line has
+ * ⚠ `'spoiler'` and not `'rich'`, let alone `'all'`. A chat line has
  * no render pipeline behind it, and the tags a player must never be
  * able to write are the ones that ACT or CLAIM: `<link>`/`<mention>`
  * become clickables that issue commands, and `<speech>`/`<name>` are
@@ -54,7 +58,7 @@ import { ModerationNode } from "../moderation/ModerationNode";
  * tables are merely absurd in a spoken line; those are the ones that
  * would be a hole.
  */
-const CHAT_SPOILERS = { tags: 'spoiler' } as const;
+const CHAT_SPOILERS = { policy: 'spoiler' } as const;
 
 export interface Comms {
   /**
@@ -68,7 +72,7 @@ export interface Comms {
     target: Stuff | readonly Stuff[],
     text: string,
     opts?: { channelId?: string },
-  ): void;
+  ): Promise<void>;
 
   /**
    * Most-recent cohort this update's operator addressed. Read by the
@@ -280,11 +284,11 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
       return targets.filter((t) => t !== me && MixinApi.isContacts(t) && t.blocks(me));
     }
 
-    tell(
+    async tell(
       target: Stuff | readonly Stuff[],
       text: string,
       opts?: { channelId?: string },
-    ): void {
+    ): Promise<void> {
       // The person sends as themselves. Transport, not decision: the
       // controllers asked `sendOrHold` first, so an untuned sender here is
       // a caller bug — throw (P3), never send unheard.
@@ -317,11 +321,12 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         if (refused) throw refused;
       }
 
-      const parsed = Mml.markdownToMml(
-        text,
-        Mml.perceiverMentionResolver(operator),
-        CHAT_SPOILERS,
-      );
+      const stamped = await WikiApi.stamp(text, CHAT_SPOILERS);
+      // A `[[…]]` naming two kinds asks which (G1): nothing is sent. Thrown; the command's root words it.
+      if (!stamped.ok) throw new Refusal(stamped.reason, stamped.facts);
+      // ⭐ The message is a `<msg>` span (forums D18): the chat template
+      // reads the region, and the line reads the same on every surface.
+      const parsed = Mml.msg(Mml.fromMarkup(stamped.body));
       const isMulti = targets.length > 1;
       const channelMeta = opts?.channelId ? { channelId: opts.channelId } : {};
       const recipientRefs = targets.map((t) => MessageApi.refOf(t));
@@ -406,6 +411,30 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
 
       this._lastOutboundDmCohort = [...targets];
       this.spendOnHost();
+
+      // ⭐ A mention in a DM files a notice (forums, owner after W3): "Remy
+      // mentioned you in a direct message." — told to the people the line
+      // REACHED, never a third party it named: a notice carries an excerpt,
+      // and a DM's words are its recipients' alone.
+      const sender = operator.getIdentityPath();
+      if (sender !== null && stamped.mentions.length > 0) {
+        const text = Mml.flatten(stamped.body);
+        for (const t of targets) {
+          const who = t.getIdentityPath();
+          if (who === null || !stamped.mentions.includes(who)) continue;
+          await SocialApi.notice(who, {
+            kind: "mention",
+            sender,
+            anonymous: false,
+            fromWords: Mml.flatten(
+              Mml.actor(operator).capitalized().toString(MixinApi.isSensor(t) ? t : undefined),
+            ),
+            place: `dm:${sender}`,
+            placeWords: "a direct message",
+            text,
+          });
+        }
+      }
     }
 
     aetherWord(): string {

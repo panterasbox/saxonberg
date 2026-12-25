@@ -356,10 +356,7 @@ export abstract class Stuff {
 
   /** The describe ladder with no recognition engine registered. */
   private fallbackForm(form: PresentationForm): string {
-    if (form === 'bare' && MixinApi.isNamed(this)) {
-      const name = this.getName();
-      if (name) return name;
-    }
+    if (form === 'bare' && MixinApi.isNamed(this) && this.getName()) return this.getNameInFull();
     if (form === 'formal' && MixinApi.isNamed(this)) {
       const full = this.getFullName();
       if (full) return full;

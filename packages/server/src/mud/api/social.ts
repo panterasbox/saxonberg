@@ -31,13 +31,36 @@ import { StuffApi } from "./stuff";
 import { HotReloadApi } from "./hot-reload";
 import type Avatar from "../lib/character/Avatar";
 import type { PresenceStatus, RosterRow } from "@saxonberg/types";
-import { SocialLogic } from "../platform/idea/api/SocialLogic";
+import { SocialLogic, type NoticeSpec } from "../platform/idea/api/SocialLogic";
+import { CallSecurity } from "../lib/security/decorators";
+import { SecurityPolicies } from "../lib/security/SecurityPolicies";
 import { PresenceLogic } from "../platform/idea/api/PresenceLogic";
 import { ProfileLogic } from "../platform/idea/api/ProfileLogic";
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
 
-export type { NotifyRule, ResolvedRule, RuleForOptions, SetResult };
+export type { NotifyRule, ResolvedRule, RuleForOptions, SetResult, NoticeSpec };
+
+/**
+ * ⭐ Who files a notice (forums D8): the surfaces that own a write a person
+ * can be named in — a post or a reply (`ForumsLogic`), a channel line
+ * (`ChannelCatalogue`). Each calls after its own gates have passed.
+ */
+const NoticeCallers = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule("/platform/idea/api/ForumsLogic#ForumsLogic"),
+  SecurityPolicies.FromModule("/platform/idea/catalogue/ChannelCatalogue"),
+  // ⭐ A DM's sender, for a mention in their own DM (forums, after W3): only
+  // as themselves, and only a mention — a person cannot file a notice in
+  // somebody else's name.
+  SecurityPolicies.FromMixin("CommsMixin", {
+    where: (caller, _target, _method, args) => {
+      const spec = args[1] as { kind?: unknown; sender?: unknown } | undefined;
+      // FromMixin admitted it: the caller composes CommsMixin, so it is a Stuff.
+      const self = (caller as Stuff).getIdentityPath();
+      return spec?.kind === "mention" && self !== null && spec.sender === self;
+    },
+  }),
+);
 
 // Wire types crossing to the client live in @saxonberg/types (single
 // source of truth); re-exported from this — the social-graph read face —
@@ -198,6 +221,23 @@ export class SocialApi {
    */
   public static online(): Avatar[] {
     return presenceLogic().online();
+  }
+
+  // --- The inbox (forums W3) ---
+
+  /**
+   * ⭐ Tell the person at `recipient` (an identity path) about a line that
+   * named them, answered them, or moved a thread they follow (forums D8).
+   * Called by the surface that owns the write, AFTER its own gates pass —
+   * a refused line notices nobody. Skips an NPC, the sender themself, and a
+   * recipient who blocks the sender; files the notice under the recipient's
+   * home (private, online or not; `spec.keep: false` files nothing); tells
+   * an online recipient at once with a toast, unless it is a followed
+   * thread. An anonymous line's notice carries no `from`.
+   */
+  @CallSecurity(NoticeCallers)
+  public static notice(recipient: string, spec: NoticeSpec): Promise<void> {
+    return logic().notice(recipient, spec);
   }
 
 }

@@ -22,6 +22,17 @@ import type { Sensor } from "../../../lib/message/Sensor";
 import { AppApi } from "../../../api/app";
 import { AppSettingKeys } from "../../../lib/config/AppSettings";
 import type { SocialNotificationPayload } from "@saxonberg/types";
+import { SUBSCRIPTION_SOURCES, type InboxState } from "@saxonberg/types";
+import { DocumentApi } from "../../../api/document";
+import { ParcelApi } from "../../../api/parcel";
+import { AccessApi } from "../../../api/access";
+import { PersistableApi } from "../../../api/persistable";
+import { StuffApi } from "../../../api/stuff";
+import { SubscriptionApi } from "../../../api/subscription";
+import { SerialQueue } from "../../../lib/SerialQueue";
+import { Mixins } from "../../../lib/mixin";
+import { BLOCKED_LIST, type ContactEntry } from "../../../lib/social/Contacts";
+import { Notice, NOTICE_KINDS, type NoticeKind, type NoticeRecord } from "../../../lib/social/Notice";
 import type { GroupRef } from "../../../lib/social/GroupProvider";
 import type { NotifyPolicy } from "../../../lib/social/NotifyPolicy";
 import {
@@ -805,6 +816,351 @@ async function styleMessageForImpl(
   );
 }
 
+
+/* ────────── the inbox (forums W3, D8, D13) ────────── */
+
+/**
+ * What a surface tells `SocialApi.notice` about one line, for one reader
+ * (forums D8). The surface owns the write and has passed its own gates;
+ * this decides whether the reader is told, and files the notice.
+ */
+export interface NoticeSpec {
+  kind: NoticeKind;
+  /** Who wrote the line — an identity path. ⚠ Never stored when `anonymous`. */
+  sender: string;
+  /** The line was signed anonymously (`--anon`): the notice carries no `from`. */
+  anonymous: boolean;
+  /** How the line signed the sender to this reader: `Remy`, `A weaver`. */
+  fromWords: string;
+  /** The subject path. */
+  place: string;
+  /** How a line names the place: `#floor`, `tavern-talk`. */
+  placeWords: string;
+  /** The thread a followed notice is about (its root entry id). */
+  thread?: string;
+  /** That thread's title. */
+  threadTitle?: string;
+  /** The line's text, flattened — a mention's excerpt is cut from it. */
+  text?: string;
+  /** `false`: told at once only, no inbox entry (`@here`, G6). */
+  keep?: boolean;
+}
+
+/** The person's own inbox and read marks — asked by the person, of themselves (P2-a). */
+const InboxOwnerCallers = SecurityPolicies.AllOf(
+  SecurityPolicies.FromMixin("SubjectSubscriberMixin"),
+  SecurityPolicies.SelfSubject(0),
+);
+
+/** The topic a notice is told under — the person's own inbox, never a broadcast. */
+const INBOX_TOPIC = "session.inbox";
+/** Where in a home the inbox is filed (`/home/<key>/inbox/<n>`). */
+const INBOX_FOLDER = "inbox";
+/** The kind a notice is filed as. */
+const NOTICE_KIND = "notice";
+/** How many notices an inbox keeps (forums G10). */
+const INBOX_KEEPS = 500;
+/** A read notice older than this drops (forums G10). */
+const READ_DROPS_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
+/** The longest excerpt a notice keeps, in characters before the ellipsis. */
+const EXCERPT_CHARS = 40;
+
+/** One home's inbox writes at a time: a coalesce and a prune read what the last wrote. */
+const inboxWrites = new SerialQueue();
+
+/** The player id an avatar identity path names, or null. */
+function playerIdOfIdentity(identityPath: string): string | null {
+  if (!PlayerApi.isAvatarIdentityPath(identityPath)) return null;
+  const id = identityPath.slice(identityPath.lastIndexOf("/") + 1);
+  return id || null;
+}
+
+/** The loaded body of the person at `identityPath`, if any. */
+function loadedAvatar(identityPath: string): Stuff | null {
+  const id = playerIdOfIdentity(identityPath);
+  return id === null ? null : ((PlayerApi.findAvatarByPlayerId(id) as Stuff | undefined) ?? null);
+}
+
+/**
+ * ⭐ May the person at `who` read `place` now? A public place, anyone; a
+ * private one, asked of their body in the world by the one read rule. ⚠ An
+ * absent person fails closed: whether an identity reads a private path with
+ * nobody to ask is the person handle's (person-targeting-slate § 3), the
+ * rule the follower record already keeps (`SubjectLogic` `readsNow`).
+ */
+async function readsPlace(who: string, place: string): Promise<boolean> {
+  // A direct message is no path: its producer (`CommsMixin`) files a notice
+  // only for a person the line REACHED, so its recipient reads it by
+  // construction — and `readersOf` would refuse the key as a path.
+  if (place.startsWith("dm:")) return true;
+  if ((await AccessApi.readersOf(place)).mode === "public") return true;
+  const body = loadedAvatar(who);
+  return body !== null && (await AccessApi.mayReadAs(body, place));
+}
+
+/**
+ * ⭐ Does the person at `recipient` block the sender (D8 (1), moderation
+ * D9)? Asked of their live body when it is loaded; else of their stored
+ * contacts, matched the way `ContactsMixin.blocks` matches — by any
+ * character of the sender's account.
+ */
+async function blocksSender(recipient: string, sender: Stuff | null, senderPath: string): Promise<boolean> {
+  const live = loadedAvatar(recipient);
+  if (live !== null && sender !== null && MixinApi.isContacts(live)) return live.blocks(sender);
+  const stored = await PersistableApi.storedField(recipient, Mixins.Contacts, "_contacts");
+  if (!Array.isArray(stored)) return false;
+  const ids = new Set<string>();
+  const own = playerIdOfIdentity(senderPath);
+  if (own !== null) ids.add(own);
+  if (sender !== null && PlayerApi.isAvatarStuff(sender)) {
+    for (const id of sender.getUser()?.playerIds ?? []) ids.add(id);
+  }
+  return (stored as ContactEntry[]).some(
+    (e) => e?.label === BLOCKED_LIST && e.kind === "avatar" && ids.has(e.playerId),
+  );
+}
+
+/** A stored notice document's data as a notice, or null when it is not one. */
+function noticeOf(data: Record<string, unknown>): Notice | null {
+  const kind = data.kind;
+  if (typeof kind !== "string" || !(NOTICE_KINDS as readonly string[]).includes(kind)) return null;
+  if (typeof data.n !== "number" || typeof data.at !== "number") return null;
+  if (typeof data.place !== "string" || typeof data.placeWords !== "string") return null;
+  const record: NoticeRecord = {
+    n: data.n,
+    kind: kind as NoticeKind,
+    place: data.place,
+    placeWords: data.placeWords,
+    at: data.at,
+  };
+  for (const k of ["from", "fromWords", "thread", "threadTitle", "excerpt"] as const) {
+    const v = data[k];
+    if (typeof v === "string") record[k] = v;
+  }
+  if (typeof data.readAt === "number") record.readAt = data.readAt;
+  return new Notice(record);
+}
+
+/** The first words of a line: whitespace folded, cut at a word with an ellipsis. */
+function excerptOf(text: string): string {
+  const flat = text.replace(/\s+/g, " ").trim();
+  if (flat.length <= EXCERPT_CHARS) return flat;
+  const cut = flat.slice(0, EXCERPT_CHARS);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > EXCERPT_CHARS / 2 ? cut.slice(0, space) : cut).trimEnd()}…`;
+}
+
+/** Newest first: by `at`, then by number. */
+function newestFirst(a: Notice, b: Notice): number {
+  return b.getAt() - a.getAt() || b.getN() - a.getN();
+}
+
+/** A home's notices, newest first. */
+async function noticesIn(home: string): Promise<Notice[]> {
+  const docs = await DocumentApi.listKept(NOTICE_KIND, `${home}/${INBOX_FOLDER}`);
+  const out: Notice[] = [];
+  for (const d of docs) {
+    const n = noticeOf(d.getData());
+    if (n !== null) out.push(n);
+  }
+  return out.sort(newestFirst);
+}
+
+/**
+ * ⭐ A followed thread's notice is kept at its OWN key (forums D8 (3), the
+ * audit fix wave): `inbox/thread-<root id>`, one per thread — so a post in a
+ * followed thread reads that one record, never the inbox. Every other
+ * notice is numbered by the one sequencer.
+ */
+function threadLeaf(notice: { kind: NoticeKind; thread?: string }): string | null {
+  return notice.kind === "followed" && notice.thread !== undefined ? `thread-${notice.thread}` : null;
+}
+
+/** Where one notice is kept under `home`. */
+function noticePath(home: string, notice: Notice): string {
+  const record = notice.toRecord();
+  return `${home}/${INBOX_FOLDER}/${threadLeaf(record) ?? notice.getN()}`;
+}
+
+/** Re-file one notice with a changed record — its own key, its own path. */
+async function refile(home: string, notice: Notice, change: Partial<NoticeRecord>): Promise<void> {
+  const record = { ...notice.toRecord(), ...change };
+  const leaf = threadLeaf(record);
+  await DocumentApi.fileKept(
+    NOTICE_KIND,
+    leaf === null ? home : `${home}/${INBOX_FOLDER}`,
+    { ...record, wipedWithAccounts: true },
+    leaf === null ? { folder: INBOX_FOLDER, n: notice.getN() } : { leaf },
+  );
+}
+
+/**
+ * ⭐ Keep an inbox to its bounds (forums G10): its newest 500, and no read
+ * notice older than 30 days. Inside the home's turn.
+ */
+async function pruneInbox(home: string, notices: readonly Notice[], now: number): Promise<Notice[]> {
+  const kept: Notice[] = [];
+  for (const n of notices) {
+    const stale = !n.isUnread() && now - n.getAt() > READ_DROPS_AFTER_MS;
+    if (stale || kept.length >= INBOX_KEEPS) {
+      await DocumentApi.deleteKept(NOTICE_KIND, noticePath(home, n));
+      continue;
+    }
+    kept.push(n);
+  }
+  return kept;
+}
+
+/** What the inbox subscription shows: unread notices, and how many name you. */
+function inboxStateOf(notices: readonly Notice[]): InboxState {
+  let unread = 0;
+  let mentions = 0;
+  for (const n of notices) {
+    if (!n.isUnread()) continue;
+    unread += 1;
+    if (n.getKind() !== "followed") mentions += 1;
+  }
+  return { unread, mentions };
+}
+
+/** Tell the person's inbox subscription its new state, when they are loaded. */
+function pokeInbox(recipient: string, notices: readonly Notice[]): void {
+  const holder = loadedAvatar(recipient);
+  if (holder !== null) SubscriptionApi.poke(SUBSCRIPTION_SOURCES.inbox, holder, inboxStateOf(notices));
+}
+
+/** See {@link SocialLogic.notice}. */
+async function noticeImpl(recipient: string, spec: NoticeSpec): Promise<void> {
+  // An NPC reads no inbox: a mention of one renders and tells nobody.
+  if (!PlayerApi.isAvatarIdentityPath(recipient)) return;
+  if (recipient === spec.sender) return;
+  const sender = StuffApi.findByIdentityPath(spec.sender)[0] ?? null;
+  if (await blocksSender(recipient, sender, spec.sender)) return;
+  // ⭐ A notice carries the place, its name and an excerpt: only a reader
+  // of the place is told (the forums /finalize audit — a mention in a
+  // private board or channel told someone who could not read it).
+  if (!(await readsPlace(recipient, spec.place))) return;
+  const home = ParcelApi.homePathFor(recipient);
+  if (home === null) return;
+  const now = Date.now();
+  // The inbox is listed only for a person in the world, whose inbox count
+  // moves on screen now; an absent one's is kept to its bounds at its read.
+  const listening = loadedAvatar(recipient) !== null;
+  const filing =
+    spec.keep === false
+      ? null
+      : await inboxWrites.run(home, async (): Promise<{ filed: Notice | null; kept: Notice[] | null }> => {
+          // ⭐ One unread notice per followed thread (D8 (3)), read by its
+          // own key: stamped while unread, opened again once read.
+          const leaf = threadLeaf(spec);
+          const prior = leaf === null ? null : await DocumentApi.readKept(NOTICE_KIND, `${home}/${INBOX_FOLDER}/${leaf}`);
+          const open = prior === null ? null : noticeOf(prior.getData());
+          let filed: Notice | null = null;
+          if (open !== null && open.isUnread()) {
+            await refile(home, open, { at: now });
+          } else {
+            const record: Omit<NoticeRecord, "n"> = {
+              kind: spec.kind,
+              ...(spec.anonymous ? {} : { from: spec.sender }),
+              fromWords: spec.fromWords,
+              place: spec.place,
+              placeWords: spec.placeWords,
+              ...(spec.thread !== undefined ? { thread: spec.thread } : {}),
+              ...(spec.threadTitle !== undefined ? { threadTitle: spec.threadTitle } : {}),
+              ...(spec.text !== undefined && spec.kind !== "followed" ? { excerpt: excerptOf(spec.text) } : {}),
+              at: now,
+            };
+            if (leaf !== null) {
+              await DocumentApi.fileKept(NOTICE_KIND, `${home}/${INBOX_FOLDER}`, { ...record, n: 0, wipedWithAccounts: true }, { leaf });
+              filed = new Notice({ ...record, n: 0 });
+            } else {
+              const { n } = await DocumentApi.fileKept(NOTICE_KIND, home, { ...record, wipedWithAccounts: true }, {
+                folder: INBOX_FOLDER,
+                n: "next",
+              });
+              filed = new Notice({ ...record, n: n ?? 0 });
+              // ⭐ An absent recipient's inbox is not listed, so it is kept to
+              // its bound by number (the /finalize audit): the numbered notice
+              // that falls out of the newest INBOX_KEEPS goes, by its own key.
+              if (!listening && n !== null && n > INBOX_KEEPS) {
+                await DocumentApi.deleteKept(NOTICE_KIND, `${home}/${INBOX_FOLDER}/${n - INBOX_KEEPS}`);
+              }
+            }
+          }
+          return { filed, kept: listening ? await pruneInbox(home, await noticesIn(home), now) : null };
+        });
+  const line =
+    filing?.filed ??
+    new Notice({ kind: spec.kind, place: spec.place, placeWords: spec.placeWords, fromWords: spec.fromWords, n: 0, at: now });
+  // A followed thread waits in the inbox; a mention, a reply and a mass
+  // mention are told at once too, with the toast (D8 (5), D9).
+  const body = loadedAvatar(recipient);
+  if (body !== null && line.toasts() && PlayerApi.isAvatarStuff(body)) {
+    const delivery = SandboxApi.activeBodyFor(body.getPlayerId()) ?? body;
+    if (delivery.isConnected()) {
+      MessageApi.scene(delivery)
+        .topic(INBOX_TOPIC)
+        .tags([MessageApi.Tags.Attention.Toast, MessageApi.Tags.Privacy.Private])
+        .toSelf(Mml.compose`${line.line()}.`)
+        .send();
+    }
+  }
+  if (filing?.kept) pokeInbox(recipient, filing.kept);
+}
+
+/** See {@link SocialLogic.inboxOf}. */
+async function inboxOfImpl(holder: Stuff): Promise<Notice[]> {
+  const home = ParcelApi.homePathFor(holder.getIdentityPath());
+  if (home === null) return [];
+  const kept = await inboxWrites.run(home, async () => pruneInbox(home, await noticesIn(home), Date.now()));
+  // ⭐ Named as the owner knows the sender NOW: a notice filed while they
+  // were away was signed as a stranger would see it, and a line signed
+  // with a name (`from` present) names whoever knows them by it.
+  if (!MixinApi.isBeliefStore(holder)) return kept;
+  return kept.map((n) => {
+    const record = n.toRecord();
+    const known = record.from !== undefined ? holder.knownNameOf(record.from) : null;
+    return known ? new Notice({ ...record, fromWords: `${known.charAt(0).toUpperCase()}${known.slice(1)}` }) : n;
+  });
+}
+
+/** See {@link SocialLogic.markInboxRead}. */
+async function markInboxReadImpl(holder: Stuff, which: number | "all"): Promise<number> {
+  const self = holder.getIdentityPath();
+  const home = ParcelApi.homePathFor(self);
+  if (home === null || self === null) return 0;
+  let marked = 0;
+  let state: Notice[] = [];
+  await inboxWrites.run(home, async () => {
+    const notices = await noticesIn(home);
+    const now = Date.now();
+    // `<#>` is the listing's number — newest first, from 1 (G8).
+    const targets = which === "all" ? notices.filter((n) => n.isUnread()) : notices.slice(which - 1, which);
+    for (const n of targets) {
+      if (n.isUnread()) await refile(home, n, { readAt: now });
+      marked += 1;
+    }
+    state = await noticesIn(home);
+  });
+  pokeInbox(self, state);
+  return marked;
+}
+
+/** See {@link SocialLogic.inboxDigest}. */
+async function inboxDigestImpl(holder: Stuff): Promise<Mml | null> {
+  const notices = (await inboxOfImpl(holder)).filter((n) => n.isUnread());
+  if (notices.length === 0) return null;
+  const count = (k: (n: Notice) => boolean): number => notices.filter(k).length;
+  const mentions = count((n) => n.getKind() === "mention" || n.getKind() === "mass");
+  const replies = count((n) => n.getKind() === "reply");
+  const threads = count((n) => n.getKind() === "followed");
+  const parts: string[] = [];
+  if (mentions > 0) parts.push(`${mentions} ${mentions === 1 ? "mention" : "mentions"}`);
+  if (replies > 0) parts.push(`${replies} ${replies === 1 ? "reply" : "replies"}`);
+  if (threads > 0) parts.push(`${threads} followed ${threads === 1 ? "thread" : "threads"} with new posts`);
+  return Mml.compose`While you were away: ${parts.join(", ")} — ${Mml.link("mudcmd:inbox", "inbox")}.`;
+}
+
 /**
  * SocialLogic — the hot-reloadable logic singleton behind
  * {@link SocialApi}.
@@ -958,5 +1314,50 @@ export class SocialLogic extends ApiLogic {
     where: "above" | "below",
   ): boolean {
     return reorderRuleImpl(viewer, ref, anchor, where);
+  }
+
+  // ── The inbox (forums W3) ──
+
+  /**
+   * See {@link SocialApi.notice}. ⭐ After a write's own gates pass (D8): an
+   * NPC, the sender themself and a recipient who blocks the sender are
+   * skipped; a followed thread coalesces to one unread notice; the notice
+   * is filed private under the recipient's home (online or not); an
+   * online recipient is told at once, with the toast, unless it is a
+   * followed thread. Mute is not asked: a mention always notifies.
+   */
+  @CallSecurity(SocialApiCallers)
+  public notice(recipient: string, spec: NoticeSpec): Promise<void> {
+    return noticeImpl(recipient, spec);
+  }
+
+  /** The person's own notices, newest first — kept to the inbox's bounds (G10). */
+  @CallSecurity(InboxOwnerCallers)
+  public inboxOf(holder: Stuff): Promise<Notice[]> {
+    return inboxOfImpl(holder);
+  }
+
+  /**
+   * Mark the person's own notices read: the `which`th of the listing
+   * (newest first, from 1), or every unread one. How many were named.
+   */
+  @CallSecurity(InboxOwnerCallers)
+  public markInboxRead(holder: Stuff, which: number | "all"): Promise<number> {
+    return markInboxReadImpl(holder, which);
+  }
+
+  /**
+   * The login digest (D10): one line counting the unread notices by kind,
+   * or null when nothing is unread.
+   */
+  @CallSecurity(InboxOwnerCallers)
+  public inboxDigest(holder: Stuff): Promise<Mml | null> {
+    return inboxDigestImpl(holder);
+  }
+
+  /** What the inbox subscription shows for the person (`InboxSource`). */
+  @CallSecurity(InboxOwnerCallers)
+  public async inboxState(holder: Stuff): Promise<InboxState> {
+    return inboxStateOf(await inboxOfImpl(holder));
   }
 }

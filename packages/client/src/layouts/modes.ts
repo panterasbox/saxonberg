@@ -33,6 +33,7 @@ import type { LayoutProps } from "./types";
 import {
   ExploreStage,
   ChatStage,
+  PostStage,
   WatchViewerStage,
   WatchStreamerStage,
   BuildStage,
@@ -58,6 +59,8 @@ export const MODE_REGISTRY: Partial<
   // keeps its shipped layout for the phone until the phone's own design.
   explore: { default: { label: "Explore", Component: ExploreStage } },
   chat: { default: { label: "Chat", Component: ChatStage } },
+  // ⭐ The boards, Reddit-shaped (forums D24).
+  post: { default: { label: "Post", Component: PostStage } },
   watch: {
     viewer: { label: "Viewer", Component: WatchViewerStage },
     streamer: { label: "Streamer", Component: WatchStreamerStage },

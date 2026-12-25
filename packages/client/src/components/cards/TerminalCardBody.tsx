@@ -61,6 +61,14 @@ export interface TerminalCardBodyProps {
   strip?: boolean;
 }
 
+/**
+ * ⭐ A channel the page above already shows (forums W12b): Chat mode's dock
+ * leaves the open channel's lines out — the stream is right above it, and
+ * the owner saw every line twice. Every other frame stays; what you typed
+ * still answers here.
+ */
+export const DockOmitsChannel = React.createContext<string | null>(null);
+
 /** The frames a terminal card's filter selects — the same rule everywhere. */
 export function useTerminalFrames(
   payload: TerminalPayload | undefined,
@@ -77,20 +85,21 @@ export function useTerminalFrames(
       (s.clientState["social.react.alwaysAggregate"] as boolean | undefined) === true,
   );
   const kinds = activeCardKinds();
-  return React.useMemo(
-    () =>
-      payload
-        ? framesFor(frames, payload.filter, {
-            tabs,
-            describe,
-            resultDisplay,
-            cards,
-            kinds,
-            alwaysAggregate,
-          })
-        : [],
-    [payload, frames, tabs, describe, resultDisplay, cards, kinds, alwaysAggregate],
-  );
+  const omit = React.useContext(DockOmitsChannel);
+  return React.useMemo(() => {
+    if (!payload) return [];
+    const shown = framesFor(frames, payload.filter, {
+      tabs,
+      describe,
+      resultDisplay,
+      cards,
+      kinds,
+      alwaysAggregate,
+    });
+    if (omit === null) return shown;
+    const tag = `channel:${omit}`;
+    return shown.filter((f) => f.typed === true || !(f.tags?.includes(tag) || f.channelId === omit));
+  }, [payload, frames, tabs, describe, resultDisplay, cards, kinds, alwaysAggregate, omit]);
 }
 
 export function TerminalCardBody({

@@ -17,11 +17,16 @@
  */
 
 import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
+import { SubscriptionApi } from '../../../api/subscription';
+import { EventApi } from '../../../api/event';
+import { Events } from '../../../lib/events';
+import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import Subject, {
   SUBJECT_SURFACES,
   type SubjectData,
   type SubjectSurface,
   type SubjectSurfaceSettings,
+  type ChatPin,
 } from '../../../lib/forum/Subject';
 import type { SubjectSubscription } from '../../../lib/forum/SubjectSubscriber';
 import type Avatar from '../../../lib/character/Avatar';
@@ -51,20 +56,28 @@ const RESERVED_NAMES: ReadonlySet<string> = new Set([
   'children',
   'close',
   'edit',
+  'flairs',
   'follow',
   'history',
   'join',
   'leave',
   'list',
+  'lock',
   'make',
   'mature',
+  'move',
   'mute',
   'on',
+  'pin',
   'post',
   'promote',
   'read',
+  'remove',
   'reply',
+  'retract',
+  'unlock',
   'unmute',
+  'unpin',
   'vote',
   'who',
 ]);
@@ -77,6 +90,17 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
   static boundaryRole: BoundaryRole = 'commons';
 
   protected readonly kind = 'subject';
+
+  /**
+   * Forget `paths` (every subject when omitted) — the go-live of a subject
+   * write or delete — and say so: a live record built from the old subject
+   * (a channel's members, its title, whether it is closed) is stale now
+   * (the forums /finalize audit, P35).
+   */
+  public override forget(paths?: readonly string[]): void {
+    super.forget(paths);
+    EventApi.emit(Events.SubjectChanged, paths === undefined ? {} : { paths: [...paths] });
+  }
 
   /** Read a subject document's data into a {@link Subject} — and refuse a malformed one. */
   public parse(data: Record<string, unknown>, path: string): Subject {
@@ -100,11 +124,23 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
           }
           settings.anonymity = anonymity;
         }
+        const pins = (raw as { pins?: unknown }).pins;
+        if (pins !== undefined) {
+          if (key !== 'open-chat') throw new Error(`subject ${path}: only the open chat has pins`);
+          settings.pins = parsePins(pins, path);
+        }
       }
       surfaces[key as SubjectSurface] = settings;
     }
-    if (data.children !== undefined && data.children !== 'holder') {
-      throw new Error(`subject ${path}: children is holder, or absent`);
+    if (data.children !== undefined && data.children !== 'holder' && data.children !== 'grant') {
+      throw new Error(`subject ${path}: children is holder, grant, or absent`);
+    }
+    let flairs: string[] | undefined;
+    if (data.flairs !== undefined) {
+      if (!Array.isArray(data.flairs) || data.flairs.some((f) => typeof f !== 'string' || f.trim() === '')) {
+        throw new Error(`subject ${path}: flairs is a list of words`);
+      }
+      flairs = [...new Set((data.flairs as string[]).map((f) => f.trim()))];
     }
     let closed: SubjectData['closed'];
     if (data.closed !== undefined) {
@@ -120,7 +156,8 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
         ? { description: data.description }
         : {}),
       surfaces,
-      ...(data.children === 'holder' ? { children: 'holder' as const } : {}),
+      ...(data.children === 'holder' || data.children === 'grant' ? { children: data.children } : {}),
+      ...(flairs !== undefined && flairs.length > 0 ? { flairs } : {}),
       ...(closed !== undefined ? { closed } : {}),
       ...(data.wipedWithAccounts === true ? { wipedWithAccounts: true as const } : {}),
     });
@@ -153,6 +190,9 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
       mutedSurfaces: next.mutedSurfaces ?? current.mutedSurfaces,
     };
     avatar.setSubjectSubscription(path, merged);
+    // The person's own subject list carries `followed` (Post mode's Home
+    // and Follow button): it re-reads now — a follow is on no ledger.
+    SubscriptionApi.poke(SUBSCRIPTION_SOURCES.forum, avatar);
     return merged;
   }
 
@@ -173,4 +213,25 @@ export default class SubjectCatalogue extends DocumentCatalogue<Subject> {
     else set.delete(surface);
     return this.setSubscription(avatar, path, { mutedSurfaces: [...set] });
   }
+}
+
+/** A chat's stored pins, refused when malformed (forums D19). */
+function parsePins(raw: unknown, path: string): ChatPin[] {
+  if (!Array.isArray(raw)) throw new Error(`subject ${path}: pins is a list`);
+  return raw.map((p): ChatPin => {
+    const pin = (p ?? {}) as Record<string, unknown>;
+    const word = (k: string): string => (typeof pin[k] === 'string' ? (pin[k] as string) : '');
+    if (!word('commandId') || typeof pin.at !== 'number' || !word('pinnedBy')) {
+      throw new Error(`subject ${path}: a pin names its line, when, and who pinned it`);
+    }
+    return {
+      commandId: word('commandId'),
+      text: word('text'),
+      ...(word('by') !== '' ? { by: word('by') } : {}),
+      handle: word('handle'),
+      at: pin.at,
+      pinnedBy: word('pinnedBy'),
+      pinnedByName: word('pinnedByName'),
+    };
+  });
 }

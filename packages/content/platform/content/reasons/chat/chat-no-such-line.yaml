@@ -1,0 +1,7 @@
+# `chat edit` / `delete` / `pin` / `unpin` with a gutter number that names no
+# chat line on this screen, and no channel to name (forums D17). ⚠ Words not
+# in the transcript — reported to the owner with W5.
+topic: shell.error
+facts:
+  line: number
+says: "There is no line {{ line }} on your screen."

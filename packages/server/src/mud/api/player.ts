@@ -166,6 +166,18 @@ export class PlayerApi {
   }
 
   /**
+   * ⭐ The name a character goes by IN FULL — given name and surname
+   * (`Named.getNameInFull()`), from the body while it is here, else off its
+   * last record; `null` for no record. What a byline, a member list or a
+   * roster names a person by (forums W12: *"it should give full names"*).
+   * Anyone's to ask: a person's name in full is what every byline shows.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static nameInFullOf(playerId: string): Promise<string | null> {
+    return logic().nameInFullOf(playerId);
+  }
+
+  /**
    * The name a character goes by when they are not here, off their last record;
    * `null` for no record, or a record with no name. A signed-out body is gone
    * from the world (controllers-are-io D30), so a roster or a byline naming them

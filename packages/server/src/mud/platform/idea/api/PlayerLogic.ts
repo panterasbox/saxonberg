@@ -83,6 +83,16 @@ const DAY_MS = 86_400_000;
  * The wall clock the estate reads run against — one module-private seam,
  * so a test can stub absence without waiting a month.
  */
+/**
+ * ⚠ The same layout as `Named.fullName`, off a record:
+ * `[honorific] [name] [surname][, nameSuffix]`.
+ */
+function fullNameLayout(honorific: unknown, name: unknown, surname: unknown, nameSuffix: unknown): string {
+  const head = [honorific, name, surname].filter((p) => typeof p === 'string' && p !== '').join(' ').trim();
+  const suffix = typeof nameSuffix === 'string' ? nameSuffix : '';
+  return !suffix ? head : !head ? suffix : `${head}, ${suffix}`;
+}
+
 function nowMs(): number {
   return Date.now();
 }
@@ -334,6 +344,20 @@ export class PlayerLogic extends ApiLogic {
       if (user) return user;
     }
     return null;
+  }
+
+  /** See {@link PlayerApi.nameInFullOf}. */
+  @CallSecurity(PlayerApiCallers)
+  public async nameInFullOf(playerId: string): Promise<string | null> {
+    const live = this.findAvatarByPlayerId(playerId);
+    if (live) return live.getNameInFull() || null;
+    const view = await PersistableApi.storedViewOf(`${AVATAR_IDENTITY_PREFIX}${playerId}`, [
+      [Mixins.Named, 'name'],
+      [Mixins.Named, 'surname'],
+    ]);
+    if (!view) return null;
+    const words = view.fields.filter((v): v is string => typeof v === 'string' && v !== '');
+    return words.join(' ') || null;
   }
 
   /** See {@link PlayerApi.storedNameOf}. */
@@ -633,11 +657,7 @@ export class PlayerLogic extends ApiLogic {
     if (!view) return null;
     const [honorific, name, surname, nameSuffix, speciesPath, shortDescription, lastSeen] =
       view.fields.map((v) => (typeof v === 'string' || typeof v === 'number' ? v : undefined));
-    // ⚠ The same layout as `Named.fullName`:
-    // `[honorific] [name] [surname][, nameSuffix]`.
-    const head = [honorific, name, surname].filter((p) => typeof p === 'string' && p !== '').join(' ').trim();
-    const suffix = typeof nameSuffix === 'string' ? nameSuffix : '';
-    const fullName = !suffix ? head : !head ? suffix : `${head}, ${suffix}`;
+    const fullName = fullNameLayout(honorific, name, surname, nameSuffix);
     return {
       playerId,
       fullName,

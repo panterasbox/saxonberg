@@ -380,8 +380,11 @@ const AUTOMOD_DIALS: ReadonlyArray<[string, string, string]> = [
   ['moderation.automod.breaker.newAccountsPerMinute', '10000', '20'],
 ];
 
-/** Raise automod's dials for a crowd run; resolves to the call that puts them back. */
-async function raiseAutomodDials(): Promise<() => Promise<void>> {
+/**
+ * Raise automod's dials for a crowd run — or a staged step that measures something
+ * else than automod — and resolve to the call that puts them back.
+ */
+export async function raiseAutomodDials(): Promise<() => Promise<void>> {
   const founder = await Session.open('founder', { startLocation: STAGING });
   for (const [key, high] of AUTOMOD_DIALS) await founder.cmd(`config ${key} ${high}`);
   return async () => {

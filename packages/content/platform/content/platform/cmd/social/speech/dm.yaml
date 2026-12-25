@@ -36,7 +36,10 @@ args:
     onShortage: error
     onExcess: error
     requires: class:Agent
+  # ⭐ Optional for the dual-source reason `forum post`'s body is: Chat
+  # mode's composer sends the message on the `fields` side-channel (forums
+  # W8); the controller still refuses an empty one.
   - name: message
     type: string
-    required: true
+    required: false
     greedy: true

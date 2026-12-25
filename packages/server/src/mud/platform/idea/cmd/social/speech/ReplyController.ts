@@ -71,11 +71,11 @@ export default class ReplyController extends CommandController<ReplyModel> {
     }
 
     if (targets.length === 1) {
-      comms.tell(targets[0]!, model.message);
+      await comms.tell(targets[0]!, model.message);
       return;
     }
     const ad = await speaker.openAdHocChat([speaker, ...targets]);
-    comms.tell(targets, model.message, { channelId: ad.handle });
+    await comms.tell(targets, model.message, { channelId: ad.handle });
   }
 
   /** Resolve the operator's hosted comms update (commandSource, else the

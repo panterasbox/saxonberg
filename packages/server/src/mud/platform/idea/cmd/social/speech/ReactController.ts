@@ -26,6 +26,9 @@ import { ReactionApi } from '../../../../../api/reaction';
 import { SoulApi } from '../../../../../api/soul';
 import { EmoteGrammarRunner } from '../../../../../lib/social/EmoteGrammar';
 import type { MqlOneResult } from '../../../../../api/mql';
+import { ForumsApi, type EntryReactionSpec } from '../../../../../api/forums';
+import { Refusal } from '../../../../../lib/errors';
+import type { Soul } from '../../../../../lib/social/Soul';
 
 interface ReactModel extends CommandModel {
   /** The greedy emote-expression, e.g. `wave bob` / `nod` / `:grins wide`. */
@@ -36,6 +39,8 @@ interface ReactModel extends CommandModel {
   msgNum?: string;
   /** From `--remove`: un-react instead of add. */
   remove?: boolean;
+  /** From `--post <entry>`: react to a forum post, saved on it (ruling G3). */
+  postId?: string;
 }
 
 export default class ReactController extends CommandController<ReactModel> {
@@ -45,6 +50,10 @@ export default class ReactController extends CommandController<ReactModel> {
       context.note({ kind: 'mixin-missing', mixin: 'SoulMixin' });
       return;
     }
+
+    // 0. `--post <entry>`: a forum post, not an act in view — the reaction
+    //    is SAVED on the post with the full emote (forums D15, ruling G3).
+    if (model.postId !== undefined) return this.reactToPost(model, context, reactor);
 
     // 1. Resolve the act → commandId from the parser-typed selectors.
     const interactive = context.interactive;
@@ -91,19 +100,9 @@ export default class ReactController extends CommandController<ReactModel> {
     //    verb goes in BARE (reactions.md); `;` names the catalog emote as it
     //    does on a line of its own, and ⭐ `:` is FREE-FORM, as everywhere
     //    since the sigil reversal (emotes.md) — never a catalog sigil.
-    let expr = model.expression.trim();
-    const freeForm = expr.startsWith(':');
-    if (freeForm || expr.startsWith(';')) expr = expr.slice(1).trim();
-    const words = expr.split(/\s+/).filter(Boolean);
-    const verb = words[0] ?? '';
-    if (!verb) {
-      context.note({
-        kind: 'controller-rejected',
-        reason: 'empty-expression',
-        detail: 'React with what? Add an emote, e.g. `react smile`.',
-      });
-      return;
-    }
+    const parsed = this.expressionOf(model, context);
+    if (parsed === null) return;
+    const { expr, freeForm, words, verb } = parsed;
 
     // 4a. `--remove`: un-react. This is a pure tally op — NOT an emote
     //     dispatch (no diegetic "You applaud" line when you're removing
@@ -135,6 +134,76 @@ export default class ReactController extends CommandController<ReactModel> {
     } else {
       reactor.emoteFree(expr, undefined, commandId);
     }
+  }
+
+  /**
+   * ⭐ React to a forum post (ruling G3): the emote is resolved as any
+   * reaction's is — catalog word bare, `:` free-form, its own target bound
+   * by the emote's grammar — and saved on the post by the reactor's forum
+   * face, which asks whether they may. No line goes to the room: a post is
+   * not in it.
+   */
+  private async reactToPost(model: ReactModel, context: CommandContext, reactor: Stuff & Soul): Promise<void> {
+    const id = (model.postId ?? '').trim();
+    // A full id or a unique prefix of 4+, among the posts the reactor reads (forums, after W4).
+    const found = id ? await ForumsApi.findEntry(id) : null;
+    if (found !== null && !found.ok) return this.refuse(context, found);
+    const entry = found?.ok ? found.entry : null;
+    if (entry === null || !MixinApi.isSubjectSubscriber(reactor)) {
+      return this.refuse(context, new Refusal('forum-no-such-entry', { entry: id }));
+    }
+    const parsed = this.expressionOf(model, context);
+    if (parsed === null) return;
+    const { expr, freeForm, words, verb } = parsed;
+    const emote = freeForm ? null : await SoulApi.resolve(verb);
+    let spec: EntryReactionSpec;
+    if (emote === null) {
+      spec = { emote: 'free-form', text: expr };
+    } else {
+      const bound = new EmoteGrammarRunner(emote).bind(words.slice(1), reactor);
+      const target = bound.target?.getIdentityPath() ?? null;
+      spec = { emote: emote.verb, ...(target !== null ? { target } : {}) };
+    }
+    try {
+      await reactor.reactToEntry(entry, spec, model.remove === true);
+    } catch (err) {
+      if (err instanceof Refusal) return this.refuse(context, err);
+      throw err;
+    }
+    // The owner's lines (after W4): the emote as typed with its sigil, the post by its short id.
+    const said = emote === null ? `:${expr}` : `;${emote.verb}`;
+    return this.sayRows(context, [
+      {
+        reason: model.remove === true ? 'forum-reaction-removed' : 'forum-reacted',
+        facts: { emote: said, entry: entry.getShort() },
+      },
+    ]);
+  }
+
+  /**
+   * The emote-expression, parsed: the verb goes in BARE (reactions.md); `;`
+   * names the catalog emote as it does on a line of its own, and ⭐ `:` is
+   * FREE-FORM, as everywhere since the sigil reversal (emotes.md). Null
+   * after noting an empty one.
+   */
+  private expressionOf(
+    model: ReactModel,
+    context: CommandContext,
+  ): { expr: string; freeForm: boolean; words: string[]; verb: string } | null {
+    let expr = model.expression.trim();
+    const freeForm = expr.startsWith(':');
+    if (freeForm || expr.startsWith(';')) expr = expr.slice(1).trim();
+    const words = expr.split(/\s+/).filter(Boolean);
+    const verb = words[0] ?? '';
+    if (!verb) {
+      context.note({
+        kind: 'controller-rejected',
+        reason: 'empty-expression',
+        detail: 'React with what? Add an emote, e.g. `react smile`.',
+      });
+      return null;
+    }
+    return { expr, freeForm, words, verb };
   }
 
   /** Audience-membership gate: the reactor must witness the act's scope. */

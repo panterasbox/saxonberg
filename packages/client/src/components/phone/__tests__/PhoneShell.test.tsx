@@ -144,4 +144,57 @@ describe("PhoneShell", () => {
     fireEvent.focus(screen.getByPlaceholderText("Enter command..."));
     expect(screen.queryByTestId("mode-tabs")).toBeNull();
   });
+
+  // Owner, after the walk: the phone's chat opens a board, law, thread or post in Post mode, as desktop Chat does.
+  describe("⭐ a reference clicked in the phone's chat", () => {
+    const refLine = (body: string) => ({
+      id: "r",
+      topic: "speech.channel",
+      body,
+      timestamp: 3,
+      channelId: "/test/help",
+      channelName: "Help",
+      tags: ["channel:/test/help"],
+      frameId: 9,
+      speaker: { stuffId: "ada-1", displayName: "Ada Vask" },
+    });
+
+    it("a board opens in Post mode: the view is set and the mode switches", () => {
+      useStore.setState({ postView: { place: { kind: "home" }, thread: null, sort: "hot", creating: false } });
+      const frames = [refLine('see <ref kind="board" to="/forum/general">General</ref>')];
+      const onCommandClick = vi.fn();
+      render(<PhoneShell {...base} frames={frames} onCommandClick={onCommandClick} storedMode="chat" />);
+      fireEvent.click(screen.getByText("General"));
+      expect(onCommandClick).toHaveBeenCalledWith("cockpit mode post");
+      expect(onCommandClick).not.toHaveBeenCalledWith("forum read /forum/general");
+      expect(useStore.getState().postView.place).toEqual({ kind: "board", path: "/forum/general" });
+    });
+
+    it("a post opens the thread it is in", () => {
+      const frames = [refLine('<ref kind="post" to="6b2a">Yes — Dave</ref>')];
+      const onCommandClick = vi.fn();
+      render(<PhoneShell {...base} frames={frames} onCommandClick={onCommandClick} storedMode="chat" />);
+      fireEvent.click(screen.getByText("Yes — Dave"));
+      expect(onCommandClick).toHaveBeenCalledWith("cockpit mode post");
+      expect(useStore.getState().postView.thread).toBe("6b2a");
+    });
+
+    it("a help reference still sends its command", () => {
+      const frames = [refLine('<ref kind="help" to="command.chat">chat help</ref>')];
+      const onCommandClick = vi.fn();
+      render(<PhoneShell {...base} frames={frames} onCommandClick={onCommandClick} storedMode="chat" />);
+      fireEvent.click(screen.getByText("chat help"));
+      expect(onCommandClick).toHaveBeenCalledWith("help command.chat");
+      expect(onCommandClick).not.toHaveBeenCalledWith("cockpit mode post");
+    });
+
+    it("outside chat a board sends `forum read`, as everywhere", () => {
+      const frames = [refLine('<ref kind="board" to="/forum/general">General</ref>')];
+      const onCommandClick = vi.fn();
+      render(<PhoneShell {...base} frames={frames} onCommandClick={onCommandClick} storedMode="explore" />);
+      fireEvent.click(screen.getByText("General"));
+      expect(onCommandClick).toHaveBeenCalledWith("forum read /forum/general");
+      expect(onCommandClick).not.toHaveBeenCalledWith("cockpit mode post");
+    });
+  });
 });

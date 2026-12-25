@@ -220,6 +220,7 @@ function answerableFrom(record: ResolverRecord, interactive: Interactive): boole
 function currentAsker(): {
   askedBy?: string;
   askedByDescription?: string;
+  askedById?: string;
   askedAt: number;
 } {
   const stack = ExecutionContextApi.getCommandStack();
@@ -231,6 +232,8 @@ function currentAsker(): {
   return {
     ...(text ? { askedBy: text } : {}),
     ...(description ? { askedByDescription: description } : {}),
+    // Its dispatch-response carries the same id (forums D20).
+    ...(ctx.commandId ? { askedById: ctx.commandId } : {}),
     askedAt: Date.now(),
   };
 }

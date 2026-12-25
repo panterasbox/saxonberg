@@ -89,9 +89,24 @@ describe('SubjectCatalogue.parse refuses a malformed subject', () => {
     ['surfaces not a map', { title: 't', surfaces: [] }],
     ['an unknown surface', { title: 't', surfaces: { 'free-chat': {} } }],
     ['a bad anonymity', { title: 't', surfaces: { 'open-chat': { anonymity: 'sometimes' } } }],
-    ['children other than holder', { title: 't', surfaces: {}, children: 'anyone' }],
+    ['children other than holder or grant', { title: 't', surfaces: {}, children: 'anyone' }],
+    ['flairs not a list of words', { title: 't', surfaces: {}, flairs: ['ok', ''] }],
     ['closed not a map', { title: 't', surfaces: {}, closed: true }],
   ])('%s', (_why, data) => {
     expect(() => parse(data as Record<string, unknown>)).toThrow(/subject \/home\/wren\/stargazers/);
+  });
+});
+
+describe('a commons and its flairs (forums W4)', () => {
+  it('reads `children: grant` and a flair list, deduped, round-tripping', () => {
+    const s = parse({ title: 'forum', surfaces: {}, children: 'grant', flairs: ['proposal', 'news', 'proposal'] });
+    expect(s.getChildren()).toBe('grant');
+    expect(s.flairs()).toEqual(['proposal', 'news']);
+    expect(s.hasFlair('news')).toBe(true);
+    expect(s.hasFlair('rumor')).toBe(false);
+    const fewer = s.withFlairs(['proposal']);
+    expect(parse(fewer.toData(), fewer.getPath()).flairs()).toEqual(['proposal']);
+    expect(s.withFlairs([]).toData().flairs).toBeUndefined();
+    expect(s.withChildren('anyone').getChildren()).toBe('anyone');
   });
 });

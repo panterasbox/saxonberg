@@ -26,7 +26,8 @@
  *   - `releaseId` — the canonical id; `edit` / `retract` address by it.
  *   - `realm` — `ooc` (operator) vs `world` (in-fiction).
  *   - `kind` — the editorial classification.
- *   - `headline` / `body` — MML.
+ *   - `headline` / `body` — MML; the body as the `rich` stamp wrote it
+ *     (forums W9 — mentions and references the author cannot forge).
  *   - `author` — the acting author's durable `templatePath` (a stored
  *     identity string, NOT an `AuthoringEvent`: orthogonal to the
  *     provenance ledger, which the write transport appends separately).

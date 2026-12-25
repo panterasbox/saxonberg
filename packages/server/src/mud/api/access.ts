@@ -304,13 +304,15 @@ export class AccessApi {
    * ⭐ Gated to its callers (D219, floor audit #8): asked of anyone, it
    * would tell who is in a private body or a guild's membership — the
    * subject logic (a chat line's audience), the forum source (a viewer's
-   * rail) and the floor's logic (who is told of a bill).
+   * rail), the floor's logic (who is told of a bill) and the social logic
+   * (who a notice may tell).
    */
   @CallSecurity(
     SecurityPolicies.AnyOf(
       SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic'),
       SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry'),
       SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic'),
+      SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic'),
     ),
   )
   public static async mayReadAs(person: Stuff, path: string): Promise<boolean> {
@@ -318,6 +320,29 @@ export class AccessApi {
       acting: { actor: person },
       circleScope: OMNI_SCOPE,
     });
+  }
+
+  /**
+   * ⭐ **Where among `paths` does `person` hold the pen?** — the title check
+   * (`write-document`), asked AS them while they are not acting: a forum
+   * push decides from it whether a body's raw `source` reaches its viewer
+   * (forums D4/D5, the audit fix wave), so the answer is never taken about
+   * somebody merely named, and the subject list's `held` for every subject
+   * in one pass (W12c) — each distinct title owner asked once. Runs with
+   * `person` acting and checks the claim like any act. Gated to the forum
+   * source.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/registry/ForumSubscriptionRegistry'))
+  public static async mayWriteAllAs(person: Stuff, paths: readonly string[]): Promise<Set<string>> {
+    return ExecutionContextApi.runRoot(
+      AccessApi,
+      'access.query',
+      async () => {
+        AccessApi.requireActor(person);
+        return logic().canAtPaths(person, 'write-document', paths);
+      },
+      { acting: { actor: person }, circleScope: OMNI_SCOPE },
+    );
   }
 
   /**

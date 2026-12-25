@@ -1,0 +1,8 @@
+# The commons' first board (forums requirements § The examples it ships), so
+# Post mode is not empty on day one. Its description is the house rules line.
+# Held with /forum — the Prime Minister's office.
+path: /forum/general
+name: general
+description: Anything goes that the Conduct Code allows.
+board: true
+channel: true

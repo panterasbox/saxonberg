@@ -1,0 +1,4 @@
+# `forum remove` done (ruling G4, G7).
+facts:
+  reason: text
+says: "You remove the post. It now reads \"removed by a moderator — {{ reason }}\"."

@@ -55,6 +55,7 @@ export const handleCommand: InboundHandler = async (ctx, message) => {
     text: string;
     fields?: Record<string, unknown>;
     barId?: string;
+    ref?: unknown;
   };
   const commandText = rawPayload.text?.trim();
   const bodyFields =
@@ -67,6 +68,10 @@ export const handleCommand: InboundHandler = async (ctx, message) => {
   // equals send), distinct from a real bar like `'main'`.
   const barId =
     typeof rawPayload.barId === 'string' ? rawPayload.barId : undefined;
+  // ⭐ The sender's own correlation token, echoed on this command's
+  // dispatch-response (forums D20): a composer reads ITS outcome by it.
+  const clientRef =
+    typeof rawPayload.ref === 'string' && /^[\w-]{1,64}$/.test(rawPayload.ref) ? rawPayload.ref : undefined;
   if (!commandText) {
     // Empty line: Avatar gets a bare prompt-refresh envelope (MUD-style
     // "press Enter"). For a Login (char-gen/roster) there's nothing to
@@ -142,6 +147,7 @@ export const handleCommand: InboundHandler = async (ctx, message) => {
         interactive,
         bodyFields,
         barId,
+        ...(clientRef !== undefined ? { clientRef } : {}),
       });
     },
     'absorb', { acting: agent !== null ? { actor: giver, agent } : { actor: giver } }
@@ -195,7 +201,12 @@ async function refuseOnConnection(ctx: HandlerContext, refusal: Refusal): Promis
   ctx.application.sendEnvelopeToInteractive(ctx.interactive, {
     type: 'dispatch-response',
     dispatchId: SecurityApi.uuid(),
-    outcome: { status: 'declined', notes: [{ kind: 'refused', reason: refusal.reason, facts }] },
+    outcome: {
+      status: 'declined',
+      notes: [
+        { kind: 'refused', reason: refusal.reason, facts, ...(worded !== null ? { line: worded.line.toString() } : {}) },
+      ],
+    },
   });
 }
 

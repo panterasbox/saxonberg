@@ -188,6 +188,8 @@ beforeEach(async () => {
   CompactApi._resetOfficeRegistryRefForReload();
   StuffApi.clearAll();
   vi.spyOn(PlayerApi, 'storedNameOf').mockImplementation(async (id: string) => NAMES[id] ?? null);
+  // A Compact character is named in full off the record (forums W12).
+  vi.spyOn(PlayerApi, 'nameInFullOf').mockImplementation(async (id: string) => NAMES[id] ?? null);
   // The scene builder is the wire; capture what the controller hands it.
   const realScene = MessageApi.scene.bind(MessageApi);
   payloadSpy = vi.fn();

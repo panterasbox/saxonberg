@@ -333,7 +333,8 @@ the `press.frontPage` publishers (plus the featured program's).
    `PlayerApi.getAllAvatars()` (skip destroyed/linkdead, per-viewer
    `try/catch`). The fan is **inline** inside the mutators, and the
    payload is composed **once** — OOC-public, identical for every viewer,
-   no per-viewer lensing. The current window is also delivered at
+   no per-viewer lensing — except a body carrying an embed, rendered per
+   subscriber (§ A release writes rich). The current window is also delivered at
    session-establish: `Avatar.enter()` folds
    `PressApi.recent().map(PressApi.toRow)` into
    `ConnectionEstablishedPayload.releaseWindow`.
@@ -352,6 +353,28 @@ the `press.frontPage` publishers (plus the featured program's).
    store is exhausted, and reads a second whole (`eq`) wherever a batch
    cuts one — the front page's *Older* is offered exactly on a full page. Its own route for the press room's own reason below: the
    signed-in archive is untouched, and an anonymous contract is not a flag.
+
+### ⭐ A release writes rich (forums build, W9 · W9b)
+
+A release body is written in the **article dialect** and **stamped
+`rich`** at publish and at edit (`PressLogic.stampBody` → `WikiApi.stamp`,
+which admits `PressLogic`): headings, lists, `@name` mentions, `[[…]]`
+references, a bare web address as a web reference, and the `{{law:…}}` ·
+`{{help:…}}` · `{{poll:…}}` embeds ([wiki.md § Two more
+entries](./wiki.md)); a typed `<mention>` or `<link>` is text; an ambiguous
+`@name` refuses the publish and nothing is written. A mention in a release
+**notifies nobody** (no ruling makes a release a notifying surface).
+
+**Per reader only when it must be.** A body with no embed is its stamp —
+one row for every reader, as before. A body WITH an embed is rendered per
+reader, because an embed's target answers to its own read rule (*not
+available to you*): `PressApi.rowFor(release, reader?)` (gated to
+`PressFeedSource`, `PressReadController` and the network boundary) —
+`PressFeedSource` renders an embed-bearing upsert per subscriber; `press
+read`, the signed-in archive route and the anonymous press room / public
+archive render too, the last two with nobody acting (so a poll embed
+there shows no vote buttons). ⚠ There is **no press editor** this build
+(`press post` has no compose prompt; the body is `--body`) — deferred.
 
 ### ⭐ The anonymous press room
 
@@ -601,6 +624,9 @@ the shipped `press` verb. See `employment.md`, `blood.md`.
 
 ## History
 
+- 2026-12 — the forums build (`458ffa75b6`, `9ed67226ab`): release bodies
+  stamped `rich`; `PressApi.rowFor` renders an embed-bearing release per
+  reader.
 - 2026-11-09 — documents path identity: the press reads releases by key
   (`date` newest first, `pinned`, `releaseId`) over the one
   wildcard index; no `listOfKind('release')` remains. See git log for the

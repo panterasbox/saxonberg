@@ -1,0 +1,9 @@
+family: "session"
+label: "Inbox"
+description: "Somebody named you, or replied to your post — the line that also waits in your inbox."
+address: personal
+actor: system
+weight: consequence
+audience: player
+durable: false
+affordance: decays

@@ -451,4 +451,10 @@ describe('the retraction key (moderation-go-live D13)', () => {
       (async () => RecordApi.retract({ commandId: 'cmd-7' }, 'gone'))(),
     ).rejects.toThrow(/denied/);
   });
+
+  it('⚠ an amendment (a chat edit or pin, forums D18) is the chat catalogue\'s alone', async () => {
+    await expect(
+      (async () => RecordApi.amend({ commandId: 'cmd-7' }, '<msg>changed</msg>'))(),
+    ).rejects.toThrow(/denied/);
+  });
 });

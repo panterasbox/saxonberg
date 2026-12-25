@@ -18,7 +18,7 @@ import "../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ForumsApi } from '../forums';
 import { Idea } from '../../lib/stuff/Idea';
-import { makeStuff } from '../../lib/security/__tests__/test-setup';
+import { makeStuff, asModule } from '../../lib/security/__tests__/test-setup';
 import { StuffApi } from '../stuff';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import {
@@ -129,6 +129,69 @@ describe('ForumsApi threads + replies', () => {
     expect(c1.getParent()).toBe(a._id);
   });
 
+  it('⭐ a root keeps its own reply count — every depth; a retraction and a move leave it (the audit fix wave)', async () => {
+    const creator = makeActor();
+    kit.hold('/test', creator);
+    const board = await kit.board('/test/gossip');
+    await kit.board('/test/other');
+    const a = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'A', 'a'));
+    const c1 = await TestHarnessApi.actAs(creator, () => creator.replyToEntry(a, 'comment on A'));
+    await TestHarnessApi.actAs(creator, () => creator.replyToEntry(c1, 'nested reply'));
+    const stored = (): unknown => kit.col('forum_entries').get(a._id!)?.replies;
+    expect(stored()).toBe(2);
+    // A post counts nothing of its own.
+    expect(c1.getReplies()).toBe(0);
+    // A retracted reply still stands in the thread, as *retracted*.
+    await TestHarnessApi.actAs(creator, () => creator.retractEntry(c1));
+    expect(stored()).toBe(2);
+    // A move changes the board, not the thread.
+    await TestHarnessApi.actAs(creator, () => creator.moveThread(a, '/test/other'));
+    expect(stored()).toBe(2);
+  });
+
+  it('⭐ an edit racing a removal never un-removes the post; a reply count survives a stale seal (the /finalize audit)', async () => {
+    const creator = makeActor();
+    kit.hold('/test', creator);
+    const board = await kit.board('/test/gossip');
+    const a = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'A', 'a'));
+    const stale = await TestHarnessApi.actAs(creator, () => creator.replyToEntry(a, 'first words'));
+    const row = (): Record<string, unknown> | undefined => kit.col('forum_entries').get(stale._id!);
+    // At once: both land in the entry's turn, so the removal holds whichever goes first.
+    const [, removed] = await Promise.allSettled([
+      TestHarnessApi.actAs(creator, () => creator.editEntryBody(stale, 'second words')),
+      TestHarnessApi.actAs(creator, () => creator.removeEntry(stale, 'off topic')),
+    ]);
+    expect(removed.status).toBe('fulfilled');
+    expect(row()?.removed).toMatchObject({ reason: 'off topic' });
+    expect(row()?.body).toBe('');
+    // An edit from the copy read before the removal is refused, and writes nothing.
+    await expect(
+      TestHarnessApi.actAs(creator, () => creator.editEntryBody(stale, 'third words')),
+    ).rejects.toMatchObject({ reason: 'entry-removed' });
+    expect(row()?.removed).toMatchObject({ reason: 'off topic' });
+    expect(row()?.body).toBe('');
+    // A seal from a root copy read before a reply keeps the reply count.
+    const staleRoot = a;
+    await TestHarnessApi.actAs(creator, () => creator.replyToEntry(a, 'second reply'));
+    await TestHarnessApi.actAs(creator, () => creator.retractEntry(staleRoot));
+    expect(kit.col('forum_entries').get(a._id!)?.replies).toBe(2);
+  });
+
+  it('⭐ fresh counts read only the replies after each read mark', async () => {
+    const creator = makeActor();
+    const board = await kit.board('/test/gossip');
+    const a = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'A', 'a'));
+    const b = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'B', 'b'));
+    const old = await TestHarnessApi.actAs(creator, () => creator.replyToEntry(a, 'before'));
+    await TestHarnessApi.actAs(creator, () => creator.replyToEntry(a, 'after'));
+    await TestHarnessApi.actAs(creator, () => creator.replyToEntry(b, 'on b'));
+    const fresh = await asModule('/platform/idea/registry/ForumSubscriptionRegistry', () =>
+      ForumsApi.freshCounts(new Map([[a._id!, old.createdAt.getTime()]])),
+    );
+    // Only thread A was read; only its reply after the mark is fresh (b is not asked).
+    expect([...fresh]).toEqual([[a._id, 1]]);
+  });
+
   it("a subject's two boards keep their threads apart", async () => {
     const creator = makeActor();
     kit.subject('/test/charter', ['open-forum', 'ordered-forum']);
@@ -184,5 +247,51 @@ describe('ForumsApi.promoteThread — a fork is a child path (D23)', () => {
       facts: { path: '/test/gossip/soup' },
     });
     expect((await ForumsApi.getEntry(thread._id!))!.getPromotedTo()).toBeNull();
+  });
+});
+
+describe('ForumsApi short ids — from the random end (forums, after W5)', () => {
+  /** A row standing in the store with a given short id, on `subject`. */
+  function standing(id: string, short: string, subject: string): void {
+    kit.col('forum_entries').set(id, { _id: id, short, subject, organizer: 'open', parent: null, thread: id, title: short });
+  }
+
+  it('an entry is written with the last 4 characters of its id, longer only when those are taken', async () => {
+    const creator = makeActor();
+    const board = await kit.board('/test/gossip');
+    const first = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'One', 'one'));
+    expect(first.getShort()).toBe(first._id!.slice(-4));
+    // Every 4-character end the next few ids could have is already some entry's short id.
+    for (let n = 0; n < 0x200; n++) standing(`taken-${n}`, n.toString(16).padStart(4, '0'), '/test/gossip');
+    const reply = await TestHarnessApi.actAs(creator, () => creator.replyToEntry(first, 'two'));
+    expect(reply.getShort()).toBe(reply._id!.slice(-5));
+  });
+
+  it('a short id, a full id and the start of one short id each name the entry; a start two share asks which', async () => {
+    const creator = makeActor();
+    const board = await kit.board('/test/gossip');
+    const thread = await TestHarnessApi.actAs(creator, () => creator.postThread(board, 'One', 'one'));
+    const find = (word: string) => asModule('/platform/idea/registry/WikiRegistry', () => ForumsApi.findEntry(word));
+    expect(await find(`#${thread.getShort()}…`)).toMatchObject({ ok: true, entry: { _id: thread._id } });
+    expect(await find(thread._id!)).toMatchObject({ ok: true, entry: { _id: thread._id } });
+
+    standing('e-a1', '6b29a1', '/test/tavern-talk');
+    standing('e-c4', '6b29c4', '/test/general');
+    expect(await find('6b29a')).toMatchObject({ ok: true, entry: { _id: 'e-a1' } });
+    expect(await find('6b29')).toEqual({
+      ok: false,
+      reason: 'entry-ambiguous',
+      facts: { prefix: '6b29', choices: '#6b29a1 (tavern-talk), #6b29c4 (general)', writes: '#6b29a1 or #6b29c4' },
+    });
+  });
+
+  it('only entries the reader may read are named — a private board\'s entry is no entry to anyone else', async () => {
+    kit.makePrivate('/test/secret', makeActor());
+    standing('e-s', '7c31f0', '/test/secret');
+    standing('e-o', '7c31aa', '/test/open');
+    // Asked with nobody acting: a reader of nothing private.
+    const find = (word: string) => asModule('/platform/idea/registry/WikiRegistry', () => ForumsApi.findEntry(word));
+    expect(await find('7c31')).toMatchObject({ ok: true, entry: { _id: 'e-o' } });
+    expect(await find('7c31f0')).toMatchObject({ ok: false, reason: 'forum-no-such-entry' });
   });
 });

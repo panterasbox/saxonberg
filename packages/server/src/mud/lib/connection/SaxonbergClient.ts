@@ -153,6 +153,12 @@ export interface SaxonbergClient extends ClientState {
    */
   getCockpitMode(): CockpitMode;
 
+  /**
+   * Is this client's stage a PAGE (Chat, Post — forums W12b)? A view
+   * question: the card column asks it before opening a card nobody asked for.
+   */
+  stageIsPage(): boolean;
+
   /** Put a stream on the viewer's own screen (`cockpit.watch`) — the one writer. */
   showPersonalStream(target: WatchTarget | null): void;
 
@@ -837,6 +843,12 @@ export function SaxonbergClientMixin<
       const explicit = self.getClientState<CockpitMode | null>('cockpit.mode');
       if (explicit !== null && explicit !== undefined) return explicit;
       return self.migratedLegacyLayout()?.mode ?? DEFAULT_COCKPIT_MODE;
+    }
+
+    /** See {@link SaxonbergClient.stageIsPage}. */
+    public stageIsPage(): boolean {
+      const mode = this.getCockpitMode();
+      return mode === 'chat' || mode === 'post';
     }
 
     /**

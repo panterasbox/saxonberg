@@ -288,6 +288,8 @@ describe('office (assign / vacate / list controllers)', () => {
 
   it('⭐ an appointment and a vacancy each announce one line on the bus (D6); a refusal and a no-change announce none', async () => {
     vi.spyOn(PlayerApi, 'storedNameOf').mockImplementation(async (id: string) => (id === 'alice' ? 'Wren' : null));
+    // The holder is named in full off the record (forums W12).
+    vi.spyOn(PlayerApi, 'nameInFullOf').mockImplementation(async (id: string) => (id === 'alice' ? 'Wren' : null));
     await assign(founderGiver(), makeAvatar('alice'), 'archivist');
     expect(announced).toEqual([
       expect.objectContaining({ office: '/compact/offices/archivist', holderPlayerId: 'alice', line: 'The Prime Minister appointed Wren as Archivist.' }),

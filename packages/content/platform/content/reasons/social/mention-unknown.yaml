@@ -1,0 +1,6 @@
+# A mention the composer picked that names nobody the writer can name
+# (forums D7, P3) — refused rather than dropped, so the author learns it.
+topic: shell.error
+facts:
+  word: text
+says: "No one here goes by @{{ word }}."
