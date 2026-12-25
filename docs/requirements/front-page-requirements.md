@@ -164,7 +164,7 @@ yours to wander*, *Your characters and what they own are kept*, *Ratification*, 
 - **13 or older** → the sign-in runs again and makes the account (or the guest enters). **Someone born in this month 13 years ago counts as under
   13 until the month ends.**
 - **Under 13** → *Sorry — you need to be 13 or older to play Saxonberg.* and no way back to the question; the browser
-  remembers it, so a return shows the same line. The answer is not sent to the server, and no account is made.
+  remembers it, so a return shows the same line. The answer is not sent to the server, and no account is made. The sign-in buttons stay under it (a computer people share): an existing account signs in as anywhere, and anyone new there is refused without being asked; the guest button is gone.
 - **Only *13 or older* is stored** — on the account when it is created; an account made before this build is asked once
   before character select (under 13 there: the account is closed and its data deleted, as the terms say).
 - **The provider opens in a popup**, so a playing broadcast keeps playing through sign-in; the page continues when the

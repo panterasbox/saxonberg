@@ -962,8 +962,11 @@ commits; tests that build those paths from pieces are read through the row, not 
   Now a provider's button starts the sign-in with no answer; an account signs in; a new identity comes back `?auth=age`
   (D13's rule already mints nothing and writes nothing), answers in place, and the sign-in runs again with `over13=1`.
   Nothing is held between the two, in the session or anywhere, at the cost of the provider's window opening twice for a
-  new person. A browser that answered before still carries it (`over13=1`), and an `under` browser still shows only the
-  refusal. A guest is still asked first. `/auth/test-return` follows the same rule, so a walk cannot skip the question.
+  new person. A browser that answered before still carries it (`over13=1`), and an `under` browser is D86's.
+  A guest is still asked first. `/auth/test-return` follows the same rule, so a walk cannot skip the question.
+- **D86 — a refused browser still signs accounts in (R6, owner 2026-12-25).** A child refused on a shared computer locked
+  a parent's account out of it. The refusal stays (and stays remembered), with the providers' buttons under it and no
+  guest button: an account signs in; a new identity comes back `age` and meets the refusal, never the question.
 
 ## ⭐⭐ Host placement
 

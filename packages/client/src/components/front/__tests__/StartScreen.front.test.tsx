@@ -352,7 +352,8 @@ describe("the sign-in panel in place (SignIn, AgeQuestion, AgeUnder)", () => {
     const calls = fetchSpy.mock.calls.length;
     fireEvent.click(screen.getByTestId("age-continue"));
     expect(text("age-refusal")).toBe("Sorry — you need to be 13 or older to play Saxonberg.");
-    expect(screen.getByTestId("sign-in-panel").querySelectorAll("button, a, select")).toHaveLength(0);
+    expect(screen.queryByTestId("age-question")).toBeNull();
+    expect(screen.queryByTestId("guest-button")).toBeNull();
     expect(fetchSpy.mock.calls.length).toBe(calls);
     expect(window.localStorage.getItem("saxonberg.age")).toBe("under");
     // A return: the refusal again.
@@ -433,6 +434,25 @@ describe("the sign-in panel in place (SignIn, AgeQuestion, AgeUnder)", () => {
     expect(screen.getByTestId("age-refusal")).toBeTruthy();
     expect(open).toHaveBeenCalledTimes(1);
     expect(window.localStorage.getItem("saxonberg.age")).toBe("under");
+  });
+
+  it("⭐ a shared computer: refused once, an account still signs in and a new person is refused unasked (D86)", () => {
+    load(LAUNCH);
+    window.localStorage.setItem("saxonberg.age", "under");
+    const onAuthChanged = vi.fn();
+    const open = vi.spyOn(window, "open").mockReturnValue({ closed: false } as Window);
+    render(<StartScreen onAuthChanged={onAuthChanged} />);
+    expect(screen.getByTestId("age-refusal")).toBeTruthy();
+    // New here: the refusal, and never the question.
+    fireEvent.click(screen.getByTestId("provider-google"));
+    act(() => popupAnswers("age"));
+    expect(screen.getByTestId("age-refusal")).toBeTruthy();
+    expect(screen.queryByTestId("age-question")).toBeNull();
+    // An account that has answered: in.
+    fireEvent.click(screen.getByTestId("provider-google"));
+    expect(open.mock.calls[1]![0]).toMatch(/\/auth\/google\?popup=1$/);
+    act(() => popupAnswers("success"));
+    expect(onAuthChanged).toHaveBeenCalledTimes(1);
   });
 
   it("⭐ a browser that already answered carries the answer in the popup's start (D16)", () => {

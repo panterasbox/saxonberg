@@ -16,8 +16,10 @@
  *   remember for them, so the guest's button asks first, once per browser. An
  *   account made before the question (`/auth/status` `ageAsked: false`) comes
  *   here straight away, and its answer goes to `POST /auth/age`.
- * - **under** — the one-line refusal, and no way back. This browser remembers
- *   it; nothing is sent for a visitor (an older account is closed).
+ * - **under** — the one-line refusal, and no way back to the question. This
+ *   browser remembers it; nothing is sent for a visitor (an older account is
+ *   closed). The providers' buttons stay under it, for a computer people share
+ *   (D86): an account still signs in; a new person meets the refusal again.
  *
  * ⭐ A provider opens in a popup (D16), so a playing broadcast keeps playing;
  * the page re-reads `/auth/status` when it is done (`onAuthChanged`).
@@ -250,7 +252,7 @@ export function SignInPanel({
   React.useEffect(() => {
     if (!ageAsk) return;
     setPending({ kind: "account" });
-    setStep((s) => (s === "under" ? s : "age"));
+    setStep("age");
   }, [ageAsk]);
 
   const serverEnabled = (key: Provider): boolean => configured === null || configured.includes(key);
@@ -270,11 +272,16 @@ export function SignInPanel({
         return;
       }
       if (answer?.result === "age") {
+        // A browser that was refused is not asked again, whoever is new on it.
+        if (rememberedAge() === "under") {
+          setStep("under");
+          return;
+        }
         setPending({ kind: "provider", provider });
         setStep("age");
         return;
       }
-      setStep("start");
+      setStep((s) => (s === "under" ? s : "start"));
     });
   };
 
@@ -340,13 +347,6 @@ export function SignInPanel({
     setPending(null);
   };
 
-  if (step === "under") {
-    return (
-      <Box data-testid="sign-in-panel">
-        <AgeRefusal />
-      </Box>
-    );
-  }
   if (step === "age") {
     return (
       <Box data-testid="sign-in-panel">
@@ -358,6 +358,38 @@ export function SignInPanel({
   const inside = insideLine(front);
   const cameFrom = cameFromLine();
   const order = providerOrder(arrival().carrier, lastProvider());
+  const providers = order.map((p) =>
+    serverEnabled(p) ? (
+      <ProviderButton
+        key={p}
+        type="button"
+        onClick={() => signIn(p, rememberedAge() === "ok")}
+        data-testid={`provider-${p}`}
+      >
+        <ProviderMark provider={p} />
+        <span>{LABEL[p]}</span>
+      </ProviderButton>
+    ) : (
+      <Tip key={p} tip={hoverDoc("Not configured on this server")}>
+        <ProviderButton type="button" disabled data-testid={`provider-${p}`}>
+          <ProviderMark provider={p} />
+          <span>{LABEL[p]}</span>
+        </ProviderButton>
+      </Tip>
+    ),
+  );
+  if (step === "under") {
+    // ⭐ A shared computer (D86): an account signs in here as anywhere; a new
+    // person comes back `age` and stays on the refusal, never asked again.
+    return (
+      <Box data-testid="sign-in-panel">
+        <Start>
+          <AgeRefusal />
+          {providers}
+        </Start>
+      </Box>
+    );
+  }
   return (
     <Box data-testid="sign-in-panel">
       <Start>
@@ -372,26 +404,7 @@ export function SignInPanel({
           ) : null}
         </Heading>
         {cameFrom ? <Note data-testid="came-from">{cameFrom}</Note> : null}
-        {order.map((p) =>
-          serverEnabled(p) ? (
-            <ProviderButton
-              key={p}
-              type="button"
-              onClick={() => signIn(p, rememberedAge() === "ok")}
-              data-testid={`provider-${p}`}
-            >
-              <ProviderMark provider={p} />
-              <span>{LABEL[p]}</span>
-            </ProviderButton>
-          ) : (
-            <Tip key={p} tip={hoverDoc("Not configured on this server")}>
-              <ProviderButton type="button" disabled data-testid={`provider-${p}`}>
-                <ProviderMark provider={p} />
-                <span>{LABEL[p]}</span>
-              </ProviderButton>
-            </Tip>
-          ),
-        )}
+        {providers}
         <GuestButton type="button" onClick={pressGuest} disabled={busy} data-testid="guest-button">
           {busy ? "Connecting…" : "Look around as a guest"}
         </GuestButton>

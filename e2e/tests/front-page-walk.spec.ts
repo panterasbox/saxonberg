@@ -259,6 +259,23 @@ test.describe('the front page — the walk', () => {
       await page.reload();
       await expect(page.getByTestId('age-refusal')).toBeVisible({ timeout: 30_000 });
       await expect(page.getByTestId('guest-button')).toHaveCount(0);
+      // ⭐ A shared computer (D86): the sign-in stays under the refusal. A new
+      // person is refused unasked; an account that has answered goes in.
+      const parent = uniqueHandle('fp-walk-parent');
+      await mintSession({ handle: parent });
+      await routeSignIn(ctx, 'google', uniqueHandle('fp-walk-child'), SERVER_URL);
+      const refused = page.waitForEvent('popup');
+      await page.getByTestId('provider-google').click();
+      await (await refused).waitForEvent('close', { timeout: 60_000 });
+      await page.waitForTimeout(1_000);
+      await expect(page.getByTestId('age-refusal')).toBeVisible();
+      await expect(page.getByTestId('age-question')).toHaveCount(0);
+      await ctx.unrouteAll();
+      await routeSignIn(ctx, 'google', parent, SERVER_URL);
+      const enters = page.waitForEvent('popup');
+      await page.getByTestId('provider-google').click();
+      await (await enters).waitForEvent('close', { timeout: 60_000 });
+      await expect(page.getByTestId('chargen-stage').or(page.getByTestId('roster-screen')).first()).toBeVisible({ timeout: 60_000 });
     } finally {
       await ctx.close();
     }
