@@ -91,6 +91,7 @@ export class ContractRecord extends Document {
     lapsesOwed: { persistent: true },
     n: { persistent: true },
     path: { persistent: true },
+    title: { persistent: true },
   };
 
   /**
@@ -174,6 +175,14 @@ export class ContractRecord extends Document {
    * NPC posting from its floor gets the right answer for free.
    */
   origin = "";
+  /**
+   * ⭐ The posting's own title, worded once where it is posted (front-page
+   * D83) — *Courier: whatever Dave's Bar needs stocked, from Market Street*.
+   * A courier run names no good, so its clause has no phrase of its own to
+   * say; the board's line and the front page say this. `""` on every
+   * posting that names its work by its clause.
+   */
+  title = "";
   /** Who posted (and funds) the gig. */
   issuer: ContractParty = { kind: "player", templatePath: "" };
   /** The issuer-side funding account (where a revert returns the stake). */
@@ -220,7 +229,9 @@ export class ContractRecord extends Document {
   actPhrase(): string {
     const condition = this.clause?.condition;
     const where = leafOf(condition?.destinationPath ?? "");
+    if (this.title !== "") return this.title;
     if (condition?.template === "watch") return `watch ${where}`;
+    if (condition?.template === "courier") return `fetch for ${leafOf(this.issuer.templatePath)} to ${where}`;
     const what =
       condition?.item.kind === "chattel"
         ? `a marked item (${condition.item.chattelId.slice(0, 6)}…)`
@@ -252,8 +263,11 @@ export class ContractRecord extends Document {
    * caller decides — the `job` board falls back to {@link actPhrase}.
    */
   async namedActPhrase(): Promise<string | null> {
+    // ⭐ A posting that carries its own title says it (D83).
+    if (this.title !== "") return this.title;
     const condition = this.clause?.condition;
     if (!condition) return null;
+    if (condition.template === "courier") return null;
     const where = await TemplateApi.presentationOf(condition.destinationPath);
     if (!where) return null;
     const place = where.definite();
@@ -357,14 +371,46 @@ export class ContractRecord extends Document {
    * ⭐ Every OPEN supply order a house posted, on any board (front-page
    * D81, Play's goods) — the `{ kind, state }` index, narrowed in the query
    * by who posted and what the clause asks, so the read costs the open
-   * orders, never every row.
+   * orders, never every row; `houseKey` narrows it to one house's.
    */
-  static async findOpenHouseSupply(): Promise<ContractRecord[]> {
+  static async findOpenHouseSupply(houseKey?: string): Promise<ContractRecord[]> {
     return ContractRecord.find<ContractRecord>({
       kind: "gig",
       state: "open",
       "issuer.kind": "business",
       "clause.condition.template": "supply",
+      // ⭐ One house's orders (its courier run's needs, D83), when asked.
+      ...(houseKey !== undefined ? { "issuer.templatePath": houseKey } : {}),
+    });
+  }
+
+  /**
+   * ⭐ The live (open or claimed) courier runs `houseKey` has posted
+   * (front-page D83) — at most one by construction; a house's own runs, by
+   * the `{ kind, state }` index narrowed in the query.
+   */
+  static async findLiveCouriersOf(houseKey: string): Promise<ContractRecord[]> {
+    if (!houseKey) return [];
+    const of = (state: ContractState): Promise<ContractRecord[]> =>
+      ContractRecord.find<ContractRecord>({
+        kind: "gig",
+        state,
+        "issuer.templatePath": houseKey,
+        "clause.condition.template": "courier",
+      });
+    return [...(await of("open")), ...(await of("claimed"))];
+  }
+
+  /**
+   * ⭐ Every OPEN courier run any house has posted (front-page D83, Play's
+   * gigs) — the open runs, never every row.
+   */
+  static async findOpenCouriers(): Promise<ContractRecord[]> {
+    return ContractRecord.find<ContractRecord>({
+      kind: "gig",
+      state: "open",
+      "issuer.kind": "business",
+      "clause.condition.template": "courier",
     });
   }
 

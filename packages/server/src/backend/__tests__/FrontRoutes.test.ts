@@ -85,6 +85,7 @@ beforeEach(() => {
   vi.spyOn(ConnectionApi, "getConnectionCount").mockReturnValue(0);
   vi.spyOn(ContractApi, "frontGoods").mockResolvedValue({ rows: [], total: 0 });
   vi.spyOn(EmploymentApi, "frontGigs").mockResolvedValue({ rows: [], total: 0 });
+  vi.spyOn(ContractApi, "frontCouriers").mockResolvedValue({ rows: [], total: 0 });
   vi.spyOn(AppApi, "books").mockReturnValue(null);
   vi.spyOn(StandingApi, "unclaimedFund").mockReturnValue(0);
   app = express();
@@ -158,6 +159,7 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
       [EmploymentApi, "frontHiring"],
       [FloorApi, "calendarOf"],
       [ContractApi, "frontGoods"],
+      [ContractApi, "frontCouriers"],
       [EmploymentApi, "frontGigs"],
     ] as const) {
       vi.spyOn(api[0] as never, api[1] as never).mockRejectedValue(new Error("down") as never);
@@ -682,6 +684,17 @@ describe("GET /api/front — Play (D81: goods and gigs, any house)", () => {
     vi.spyOn(ContractApi, "frontGoods").mockResolvedValue({ rows: [], total: 0 });
     vi.spyOn(EmploymentApi, "frontGigs").mockResolvedValue({ rows: GIGS, total: 1 });
     expect((await request(app).get("/api/front")).body.play).toEqual({ goods: [], gigs: GIGS, total: 1 });
+  });
+
+  it("⭐ D83: the courier runs lead the gigs, as posted, then the seats — three in all; total counts every one", async () => {
+    const RUN = { words: "Courier: whatever Dave's Bar needs stocked, from Market Street", house: "Dave's Bar", pay: "3z" };
+    const runs = vi.spyOn(ContractApi, "frontCouriers").mockResolvedValue({ rows: [{ ...RUN, contractId: "r-1" } as never], total: 1 });
+    const seats = [GIGS[0]!, { ...GIGS[0]!, words: "Net hand" }, { ...GIGS[0]!, words: "Tar hand" }];
+    vi.spyOn(EmploymentApi, "frontGigs").mockResolvedValue({ rows: seats, total: 4 });
+    const body = (await request(app).get("/api/front")).body;
+    expect(runs).toHaveBeenCalledWith(3);
+    expect(body.play).toEqual({ goods: [], gigs: [RUN, seats[0], seats[1]], total: 5 });
+    expect(JSON.stringify(body)).not.toMatch(/r-1/);
   });
 
   it("absent alone: nothing open anywhere, or a failed read", async () => {

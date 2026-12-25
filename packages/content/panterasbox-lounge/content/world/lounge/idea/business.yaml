@@ -115,7 +115,7 @@ data:
       duties:
         # The back loop — moved from Mara's row, config unchanged.
         # The head bartender's back loop: on shift, read the par sheet from the rail,
-        # `wallet use house` and `job post` a carriage bounty for each short
+        # `wallet use house` and `job post` a goods order for each short
         # line that isn't already on the board, clear the receiving bench onto
         # the rail, then bus the soiled glasses (`get`, `wash`, `put … in
         # rack`). Every act is a literal verb a player could type; the seat is
@@ -139,13 +139,16 @@ data:
             # opening orders read them here too.
             board: /world/lounge/thing/works-board
             bench: /world/lounge/thing/receiving-bench
-            # ⭐ The carriage, 3 a run. The reward is the goods at the
-            # supplier's posted prices PLUS this (owner, 2026-12-17): the
-            # hauler buys at the supplier and is reimbursed on delivery, so
-            # the supplier is still paid and the consignors still see their
-            # resale. That makes this the labor market's SECOND rung — the
-            # producer leg needs no capital at all, and this one needs
-            # enough to front a load.
+            # ⭐ The carriage, 3 a run — the house's courier run's reward
+            # (front-page D83; the owner, 2026-12-25: "the goods demand
+            # create the demand for the courier"). An order pays the goods
+            # at the supplier's posted prices (owner, 2026-12-17); while any
+            # order needs fetching from a supplier, the house keeps ONE
+            # courier run open beside them, and whoever brings the goods
+            # from the supplier is paid this as well. The courier buys at
+            # the supplier and is reimbursed on delivery, so the supplier is
+            # still paid — the labor market's SECOND rung, needing enough to
+            # front a load; goods grown or made fill the order alone.
             reward: 3
     # ⭐⭐ The cleaner (sanitation D27; requirements § the commons and its
     # keepers): an hourly seat that keeps the lounge's restroom, paid from
@@ -283,10 +286,13 @@ data:
   #    26 (Dave and the head-bartender seat draw none).
   # 144 + 26 = 170 (it was 138 + 26 = 164, rounded up; the standing build's zorkmid
   # rebalance re-derived it; it was 1700 at 30 a line and 4 an hour).
-  # ⚠ Each bounty also reimburses the goods at Market Street's posted
-  # prices (owner, 2026-12-17) — about 1,150 escrowed for a full restock
-  # from an empty rail (a keg run 93, a gin run 83) — so the keeper orders
-  # only what the till funds, and the rail fills as the bar sells. The
+  # ⚠ Each order pays the goods at Market Street's posted prices (owner,
+  # 2026-12-17) — about 1,150 escrowed for a full restock from an empty
+  # rail — and the house's one courier run pays the carriage per run
+  # (front-page D83), so the keeper orders only what the till funds, and
+  # the rail fills as the bar sells. The carriage figure above was sized
+  # per line; with one run for every line it overstates what a restock's
+  # carriage costs — the owner's number stands. The
   # owner kept 170. When it runs out, and the law behind it, are a later
   # MR's (money-integrity-slate).
   # ⚠ Stew's cleaner seat (sanitation W9) draws 24 a day more, round the
@@ -295,9 +301,10 @@ data:
   # ⭐⭐ The orders this house OPENS with (front-page D31; owner, 2026-12-23
   # G1: "its all just staged content"): posted once, as the house, right
   # after the Treasury lends the advance above — the same supply bounty the
-  # head bartender's beat posts, at Market Street's posted price plus the
-  # carriage (ale 30 + 3, gin 2 × 10 + 3, limes 2 × 2 + 3: 33 · 23 · 7, 63
-  # escrowed of the 170). The opening rail (place/bar.yaml, laid once and
+  # head bartender's beat posts, at Market Street's posted price (ale 30,
+  # gin 2 × 10, limes 2 × 2: 30 · 20 · 4), and beside them the house's one
+  # courier run for the carriage, 3 (front-page D83) — 57 escrowed of the
+  # 170. The opening rail (place/bar.yaml, laid once and
   # kept by the room) is short by exactly these, so her first beat finds them already on the board. A
   # reset world's treasury holds the staged float (reserve.stagedFloat), so
   # they are on the board from the first minute with nobody signed in.

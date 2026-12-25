@@ -124,12 +124,16 @@ const SHOW = 'The weekly broadcast from the Acting PM';
 const ALL_VACANT = 'Elections for the Speakers of all three houses. Every seat is vacant.';
 const TWO_VACANT = 'Elections for the Speakers of the Labor and Consumer Houses.';
 const CAPITAL_ROW = 'Speaker of the Capital House — the vote closes';
-/** What the bar's three opening orders read on Play's Goods (business.yaml `openingOrders`; D48, D60, D81). */
+/** What the bar's three opening orders read on Play's Goods — the goods alone (business.yaml `openingOrders`; D48, D60, D81, D83). */
 const OPENING = [
-  { words: 'Ale, a keg', buyer: "Dave's Bar", pay: 33 },
-  { words: 'Gin, two bottles', buyer: "Dave's Bar", pay: 23 },
-  { words: 'Limes, two bags', buyer: "Dave's Bar", pay: 7 },
+  { words: 'Ale, a keg', buyer: "Dave's Bar", pay: 30 },
+  { words: 'Gin, two bottles', buyer: "Dave's Bar", pay: 20 },
+  { words: 'Limes, two bags', buyer: "Dave's Bar", pay: 4 },
 ];
+/** ⭐ The bar's ONE courier run while it has goods to fetch, as posted (D83): its title, the house, the carriage. */
+const RUN = { words: "Courier: whatever Dave's Bar needs stocked, from Market Street", house: "Dave's Bar", pay: '3z' };
+/** The run's carriage, whole zorkmids (the head bartender's `restocks` duty's `reward`). */
+const CARRIAGE = 3;
 /** Each order's good, by its first word: what one piece of it is (business.yaml's exemplars). */
 const PIECE: Record<string, { template: string; word: string; category: string }> = {
   Ale: { template: '/world/eternal-city/merchant/thing/keg/ale-keg', word: 'keg', category: 'ale' },
@@ -432,12 +436,15 @@ suite('the front page — the drive', () => {
     // these words and pays — the keeper's own beat orders other amounts (the
     // W0 probe: gin 6 L, vodka, soda water), so a lucky shift cannot pass it.
     expect(page.play?.goods, JSON.stringify(page)).toEqual(OPENING);
-    // ⭐ R1 (D81): goods and gigs, any house — no one-house framing; each gig
-    // is a seat in words, the house hiring and the seat's own pay phrase,
-    // and none is a seat a guild fills (Make lists those).
+    // ⭐ R1 (D81): goods and gigs, any house — no one-house framing. ⭐ D83:
+    // the bar's ONE courier run leads the gigs, as posted (never a line per
+    // good); every other gig is a seat in words, the house hiring and the
+    // seat's own pay phrase, and none is a seat a guild fills (Make lists those).
     const gigs = page.play?.gigs ?? [];
     expect(Object.keys(page.play ?? {}).sort()).toEqual(['gigs', 'goods', 'total']);
-    for (const g of gigs) {
+    expect(gigs[0], JSON.stringify(gigs)).toEqual(RUN);
+    expect(gigs.filter((g) => g.words.startsWith('Courier:')), JSON.stringify(gigs)).toHaveLength(1);
+    for (const g of gigs.slice(1)) {
       expect(Object.keys(g).sort(), JSON.stringify(g)).toEqual(['house', 'pay', 'words']);
       expect(g.pay, JSON.stringify(g)).toMatch(/a game-hour|a piece|share|agreed when you're hired/);
       expect(g.words, JSON.stringify(g)).not.toMatch(/Constable|Moderator|Floor deputy/);
@@ -627,9 +634,15 @@ suite('the front page — the drive', () => {
       const top = before!.goods[0]!;
       const done = await deliver(carrier, top.words.split(',')[0]!);
       const after = (await front()).play;
-      // 11 — the top order left; the next moved up.
+      // ⭐ D83: the goods came from the supplier (Market Street's own rows),
+      // so the order paid the goods and the bar's run paid the carriage —
+      // one turn-in, one sum.
+      expect(done, done).toContain(`pays out — ${top.pay + CARRIAGE} zorkmids`);
+      // 11 — the top order left; the next moved up; the run goes on while
+      // something still needs stocking.
       expect(after?.goods.map((o) => o.words) ?? []).not.toContain(top.words);
       expect(after?.goods[0], JSON.stringify(after)).toEqual(before!.goods[1]);
+      expect(after?.gigs[0], JSON.stringify(after)).toEqual(RUN);
       expect(after?.total).toBe(before!.total - 1);
       record.push(`E 11 green: delivered ${done}`);
       // ⭐ The W8 defect: Stew carried a delivered keg from the bench to the
@@ -658,6 +671,8 @@ suite('the front page — the drive', () => {
       }
       const empty = await front();
       expect(empty.play?.goods ?? [], JSON.stringify(empty.play)).toEqual([]);
+      // ⭐ D83: nothing to stock — the bar's run is gone until something is.
+      expect((empty.play?.gigs ?? []).filter((g) => g.words.startsWith('Courier:')), JSON.stringify(empty.play)).toEqual([]);
       expect((empty.play?.gigs ?? []).filter((g) => g.house === "Dave's Bar" && /bartender|cleaner/i.test(g.words)), JSON.stringify(empty.play)).toEqual([]);
       if ((empty.play?.gigs ?? []).length === 0) expect(empty.play, JSON.stringify(empty.play)).toBeUndefined();
       record.push(`E 12 green: no open orders — no Goods; gigs ${JSON.stringify(empty.play?.gigs ?? [])}`);

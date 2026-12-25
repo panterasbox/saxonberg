@@ -224,3 +224,51 @@ describe('ContractApi.frontGoods — Play\'s goods (front-page D81)', () => {
     expect(text).not.toMatch(/g1|Avatar|\/test\/|\/stuff\//);
   });
 });
+
+describe("ContractApi.frontCouriers — Play's courier runs, as posted (front-page D83)", () => {
+  const TITLE = "Courier: whatever Dave's Bar needs stocked, from Market Street";
+  let runs: ContractRecord[];
+
+  function run(id: string, reward: number, title = TITLE): ContractRecord {
+    const r = gig(id, 'ale', 'L', 1, reward);
+    r.title = title;
+    r.clause = { condition: { template: 'courier', item: { kind: 'identity', identityPath: HOUSE }, destinationPath: BENCH } } as never;
+    return r;
+  }
+
+  beforeEach(() => {
+    runs = [];
+    // The house still needs something it buys from a supplier, so each run
+    // stays open at the read.
+    const bar = StuffApi.findByTemplatePath(HOUSE) as unknown as BusinessEntity;
+    bar.parLines = bar.parLines.map((l) => ({ ...l, supplier: '/test/idea/supplier' })) as never;
+    live = [gig('g0', 'ale', 'L', 18, 30)];
+    vi.spyOn(ContractRecord, 'findOpenCouriers').mockImplementation(async () => runs);
+    vi.spyOn(ContractRecord, 'findLiveCouriersOf').mockImplementation(async () => runs);
+    vi.spyOn(ContractRecord, 'findByContractId').mockImplementation(async (id: string) => runs.find((r) => r.contractId === id) ?? null);
+  });
+
+  it("⭐ each open run as posted — its title, the house's public name, its reward as a fixed sum — highest first", async () => {
+    runs = [run('r1', 3), run('r2', 5, "Courier: whatever the Hearthworks needs stocked, from Rejection")];
+    expect(await ContractApi.frontCouriers(3)).toEqual({
+      rows: [
+        { words: "Courier: whatever the Hearthworks needs stocked, from Rejection", house: "Dave's Bar", pay: '5z' },
+        { words: TITLE, house: "Dave's Bar", pay: '3z' },
+      ],
+      total: 2,
+    });
+    expect((await ContractApi.frontCouriers(1)).rows).toHaveLength(1);
+  });
+
+  it('B6: a run on a board kept for a group is left off; one with no title is left off and said', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    rows['/test/thing/guild-board'] = { audience: '/guild/test' };
+    const kept = run('r1', 9);
+    kept.boardPath = '/test/thing/guild-board';
+    runs = [kept, run('r2', 4, ''), run('r3', 3)];
+    expect(await ContractApi.frontCouriers(3)).toEqual({ rows: [{ words: TITLE, house: "Dave's Bar", pay: '3z' }], total: 1 });
+    expect(warn.mock.calls.some((c) => /cannot word courier run r2/.test(String(c[0])))).toBe(true);
+    const text = JSON.stringify(await ContractApi.frontCouriers(3));
+    expect(text).not.toMatch(/\/test\/|\/stuff\/|r3/);
+  });
+});

@@ -274,13 +274,21 @@ export class FrontRoutes {
 
   /**
    * Play's read (front-page D81 — *goods and gigs, any house*): every
-   * house's open orders and every house's open paid seats; nothing when
-   * both are empty.
+   * house's open orders, and as gigs every house's open courier run (D83)
+   * and open paid seats; nothing when both are empty.
    */
   private static async readPlay(): Promise<FrontPlay | null> {
-    const [goods, gigs] = await Promise.all([ContractApi.frontGoods(PLAY_LIMIT), EmploymentApi.frontGigs(PLAY_LIMIT)]);
-    if (goods.rows.length === 0 && gigs.rows.length === 0) return null;
-    return { goods: goods.rows, gigs: gigs.rows, total: goods.total + gigs.total };
+    const [goods, runs, seats] = await Promise.all([
+      ContractApi.frontGoods(PLAY_LIMIT),
+      ContractApi.frontCouriers(PLAY_LIMIT),
+      EmploymentApi.frontGigs(PLAY_LIMIT),
+    ]);
+    // ⭐ Gigs (D83): the courier runs first — a fixed sum for work open now —
+    // then the seats, each list in its own order; a run's sum and a seat's
+    // rate are not one figure, so they are never interleaved.
+    const gigs = [...runs.rows, ...seats.rows].slice(0, PLAY_LIMIT);
+    if (goods.rows.length === 0 && gigs.length === 0) return null;
+    return { goods: goods.rows, gigs, total: goods.total + runs.total + seats.total };
   }
 
   /** Fund's read: the books' month (absent until the books hold it) and the unclaimed total (0 shows). */

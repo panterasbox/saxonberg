@@ -137,6 +137,14 @@ test.describe('the front page — the walk', () => {
       await expect(page.getByTestId('play-gig')).toHaveCount(play.play?.gigs.length ?? 0);
       // D82: the bar's seats are all held — no bartender or cleaner gig.
       await expect(page.getByTestId('play-gig').filter({ hasText: /Bartender.*Dave's Bar|Cleaner.*Dave's Bar/ })).toHaveCount(0);
+      // ⭐ D83: while the bar has goods to fetch, its ONE courier run leads the
+      // gigs, as posted — never one line per good.
+      if ((play.play?.goods ?? []).some((g) => g.buyer === "Dave's Bar")) {
+        await expect(page.getByTestId('play-gig').first()).toHaveText(
+          "Courier: whatever Dave's Bar needs stocked, from Market Street Dave's Bar3z",
+        );
+        await expect(page.getByTestId('play-gig').filter({ hasText: /^Courier:/ })).toHaveCount(1);
+      }
       for (const [i, g] of (play.play?.gigs ?? []).entries()) {
         await expect(page.getByTestId('play-gig').nth(i)).toHaveText(`${g.words} ${g.house}${g.pay}`);
       }

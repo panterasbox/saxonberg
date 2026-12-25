@@ -204,8 +204,8 @@ describe('the content the switchover needed', () => {
     const bar = yamlAt('panterasbox-lounge/content/world/lounge/place/bar.yaml');
     const data = (bar.data ?? {}) as Record<string, unknown>;
     expect(data.exits ?? {}).not.toHaveProperty('goods-yards');
-    expect(data.props).toContain('/trade/haulage/thing/works-board');
-    expect(data.props).toContain('/trade/haulage/thing/receiving-bench');
+    expect(data.props).toContain('/world/lounge/thing/works-board');
+    expect(data.props).toContain('/world/lounge/thing/receiving-bench');
 
     // ⚠⚠ There is no lane into the Lounge, and there never really was.
     // A `tpa` lane row listed the leg and **nothing read it**: the

@@ -39,7 +39,10 @@ Seeds: [go-live-slate](../slates/platform/go-live-slate.md) § *The build list* 
   Kick* / *Link YouTube*). Nothing totals what no account has linked. **The books do not exist.**
 - **Play's data**: every house's open supply orders and every house's open paid seats (R1, the owner: *goods and gigs,
   any house*). Today's orders are Dave's Bar's, on its works board. The head bartender posts one order per short line of the bar's par sheet,
-  at the Market Street price plus 3z carriage. ⚠ **The rail starts empty** on a fresh world (it is stocked only by
+  at the Market Street price — the goods alone; and while any of a house's orders needs fetching from a supplier, the
+  house keeps **one courier gig** open beside them, its reward the seat's carriage (3z for the bar), paid to whoever
+  brings the goods from the supplier (D83, the owner, 2026-12-25: *"it's all one thing. the goods demand create the
+  demand for the courier"*). ⚠ **The rail starts empty** on a fresh world (it is stocked only by
   buying), so the bar cannot serve until someone restocks it; and the restocking runs only once the bar is loaded and
   she is on shift — a fresh local boot posted no order in eight minutes with nobody inside.
 - **Account links**, **the starter phone** (bound, in a pocket, on, with Messages), **the calendar** (a person's, a
@@ -95,8 +98,8 @@ this build adds there.
   and the "What is Saxonberg?" copy are this instance's.
 - **The books**: outside the fiction (budget-slate guardrails): dollars never touch the game's ledger, no theming, no new
   collection.
-- **Play's read**: every house's open orders and open paid seats — kernel (any house posts orders and hires); no
-  setting names a house or a board.
+- **Play's read**: every house's open orders, open courier gigs and open paid seats — kernel (any house posts orders,
+  its courier gig and hires); no setting names a house or a board.
 - **The bar's opening stock**: the lounge pack's bar (an authored opening stock — a second venue authors its own).
 - **The roles' words and pay**: the Saxonberg pack's rows.
 - **The public calendar, follow, the floor in wall time**: kernel.
@@ -130,7 +133,7 @@ notes' table, with the owner's rulings):
 | **What is Saxonberg?** | the design's two paragraphs, then *Three ways to contribute* and its line | fixed copy | always |
 | **Make · The Labor House** | *Help run the community as it grows. The work earns you a say.* · *The Moderators' Guild is taking applications* · *The guild is how you qualify. Once you're in, you can be assigned to one or more of these roles.* · each role: *Constable* · *keeps the peace, for the Constabulary* · *5 open* · *Apply inside* | the guild's ad; each seat that hires from it; open = headcount − holders | ad closed: the house's heading and line only |
 | **Fund · The Capital House** | *Help cover what the game costs to run. It earns you a say and buys nothing else.* · *December's running costs* · *estimated* (until booked) · *$0 of about $244* · a bar · **Unclaimed Capital standing** · a bare number · *Donations from Twitch, YouTube and Kick land here until the person who gave signs in.* · *Claim yours inside* | the books: until a month is booked, the current month's estimated running costs; once one is booked, the latest booked month's — against support from other people that month (owner, 2026-12-24). Unclaimed: Fund standing on identities no account has linked | no books: the costs row is absent. Unclaimed **shows 0** (the owner wants people to see it go up) |
-| **Play · The Consumer House** | *You get this one just by showing up. You start with some money, a few places to spend it, and a few ways to earn more.* · **Goods**: up to three open orders from any house, highest pay first, each naming its buyer and its pay: *Limes, two bags · Dave's Bar · 7z* · *(z is zorkmids, the game's money.)* · **Gigs**: up to three open paid seats at any house, highest pay first, each naming who is hiring and the seat's pay: *Shop hand · the testbed chandlery · 3 zorkmids a game-hour* (a rate agreed at hire: *the rate is agreed when you're hired*) · *All N goods and jobs* when more are open · *Take an order inside* | every house's open supply orders; every house's open paid seats (the help-wanted sign's openings; a seat hired from a guild is Make's) | a list with nothing in it is absent; both empty: *Take an order inside* only; no house is singled out |
+| **Play · The Consumer House** | *You get this one just by showing up. You start with some money, a few places to spend it, and a few ways to earn more.* · **Goods**: up to three open orders from any house, highest pay first, each naming its buyer and its pay: *Limes, two bags · Dave's Bar · 4z* (what the goods pay) · *(z is zorkmids, the game's money.)* · **Gigs**: up to three — first each house's open courier gig as posted, one per house, never one per good: *Courier: whatever Dave's Bar needs stocked, from Market Street · Dave's Bar · 3z*; then open paid seats at any house, highest pay first, each naming who is hiring and the seat's pay: *Shop hand · the testbed chandlery · 3 zorkmids a game-hour* (a rate agreed at hire: *the rate is agreed when you're hired*) · *All N goods and jobs* when more are open · *Take an order inside* | every house's open supply orders; every house's open courier gig (open while any of its orders needs fetching from a supplier); every house's open paid seats (the help-wanted sign's openings; a seat hired from a guild is Make's) | a list with nothing in it is absent; both empty: *Take an order inside* only; no house is singled out |
 | **From the Office of the Prime Minister** | date and headline, newest first, at most five, each opening its own page; *Every notice* when there are more | the Office's notices, the weekly notes among them | none: absent, Coming up takes the full width |
 | **Coming up** | date and event, at most five, undated rows last; *The full calendar* when there are more | the calendars, plus the weekly broadcast (*Saturdays, 10 a.m. Pacific*); while live, the following Saturday | the broadcast always fills one row |
 | **Footer** | *Saxonberg is open source, and your community can run its own. Pantera's Box is the game studio that is its main contributor.* · panterasbox.com · Twitch · YouTube · Kick · Source (AGPL) · Conduct code · Moderation log · Capital terms · **Terms of use** · **Privacy** · *Saxonberg 2026.52 · alpha* | static; the version | always |
@@ -330,7 +333,10 @@ its follows return with a body (owner ruling 2026-12-23).
 3. **Post the policy drafts as they stand**, with the alpha sentence added to the terms.
 4. **Fund: running costs against support, and unclaimed Capital standing as a bare number** (the owner) — showing 0.
 5. **Play is goods and gigs, any house** (the owner, R1, superseding *Play reads Dave's Bar's board*): up to three
-   orders and up to three paid seats, each highest pay first, each naming its house.
+   orders and up to three gigs, each naming its house. ⭐ **Two postings** (D83, the owner, 2026-12-25): a goods
+   order pays the goods; the house's one courier gig — *whatever it needs stocked*, open while anything needs
+   fetching — pays whoever brings the goods from the supplier. Every line is a posting's own terms; nothing is
+   derived.
 6. **The bar is staged** (the owner): it opens able to serve with a few lines below par, so its orders are on the board
    from the first minute; after that the economy runs it. Staged again only when it starts with nothing (a fresh or
    reset world); a restart keeps its stock.
@@ -372,10 +378,10 @@ its follows return with a body (owner ruling 2026-12-23).
 | 7 | instant | player | Fresh browser, *Continue with Google* (dev login), 13+: sign-in proceeds in a popup; the new account is marked 13+. Sign out and in again: no question. |
 | 8 | instant | staged | An account from before the build signs in: asked once before character select; under 13 there: the account is closed and its characters gone. |
 | 9 | instant | player | A new character arrives: the bound phone in a pocket; `chat` posts from it. |
-| 10 | instant | staged | **Fresh deploy (reset), nobody visits**: within a few minutes Play's *Goods* shows three orders, highest pay first, each naming *Dave's Bar* and its pay. A player walks into the bar and orders a drink: it is served (the bar can serve). |
+| 10 | instant | staged | **Fresh deploy (reset), nobody visits**: within a few minutes Play's *Goods* shows three orders, highest pay first, each naming *Dave's Bar* and what the goods pay (30z · 20z · 4z); *Gigs* leads with the bar's one courier gig, *Courier: whatever Dave's Bar needs stocked, from Market Street · Dave's Bar · 3z*. A player walks into the bar and orders a drink: it is served (the bar can serve). |
 | 10a | instant | staged | Restart: the bar's stock and its open orders read back as they were — not restaged. |
-| 11 | instant | player | A player takes the top order (`job claim`): it leaves Play; the next one moves up. |
-| 12 | instant | staged | No open orders at any house: Play's *Goods* list is absent; with no open paid seat either, Play shows its heading, line and *Take an order inside* only. |
+| 11 | instant | player | A player brings the top order's goods from Market Street and turns it in (`job complete`): paid the goods and the courier gig's 3z in one; the order leaves Play, the next one moves up, and the courier gig stays while anything is still to fetch. |
+| 12 | instant | staged | No open orders at any house: Play's *Goods* list is absent and no courier gig is open; with no open paid seat either, Play shows its heading, line and *Take an order inside* only. |
 | 13 | instant | player | Make: *The Moderators' Guild is taking applications*, the three roles with their open counts. A role filled by appointment: its count falls by one. The guild's ad closed: heading and line only. |
 | 14 | instant | player | *Apply inside*, signed out: the panel; after sign-in and arrival, the guild's ad opens. |
 | 15 | instant | player | Inside: the guild's ad and a role's application say the role is paid and the rate is agreed on hire. |
@@ -413,8 +419,11 @@ its follows return with a body (owner ruling 2026-12-23).
 - Every account made after the build is marked 13 or older; every older account is asked once.
 - Terms of use and Privacy are readable from the page by anyone; the terms carry the alpha sentence.
 - After a fresh deploy Dave's Bar can serve drinks at once, and within minutes, with nobody visiting, Play's Goods shows up
-  to three of its open orders, highest pay first, each naming the bar; a restart keeps its stock and orders. Play's
-  Gigs shows any house's open paid seats; neither list singles out a house (R1). No bar seat is open to a player (D82).
+  to three of its open orders, highest pay first, each naming the bar and what the goods pay; a restart keeps its stock
+  and orders. Play's Gigs shows each house's one open courier gig as posted, then any house's open paid seats; neither
+  list singles out a house (R1). Goods from the supplier pay the order and the courier gig; goods that came another
+  way pay the order alone, and with nothing left to stock the courier gig closes (D83). No bar seat is open to a
+  player (D82).
 - Make shows the guild taking applications and each role's open seats; the roles are paid, rate agreed on hire.
 - Fund shows the current month's estimated running costs until a month is booked, then the latest booked month's, against support from others, and the unclaimed
   Capital standing total, 0 included; claiming by linking moves a gift's standing out of the total.

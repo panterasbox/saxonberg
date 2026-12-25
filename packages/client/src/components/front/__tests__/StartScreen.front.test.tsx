@@ -95,17 +95,20 @@ describe("the launch state (Home, PhoneLaunch)", () => {
     // Play (D81): goods and gigs from any house, each naming its house and pay; the gloss once.
     expect(text("play-goods")).toContain("Goods");
     expect(screen.getAllByTestId("play-good").map((r) => r.textContent)).toEqual([
-      "Ale, a keg Dave's Bar33z",
-      "Gin, two bottles Dave's Bar23z",
-      "Limes, two bags Dave's Bar7z",
+      "Ale, a keg Dave's Bar30z",
+      "Gin, two bottles Dave's Bar20z",
+      "Limes, two bags Dave's Bar4z",
     ]);
     expect(text("play-gigs")).toContain("Gigs");
     expect(screen.getAllByTestId("play-gig").map((r) => r.textContent)).toEqual([
+      "Courier: whatever Dave's Bar needs stocked, from Market Street Dave's Bar3z",
       "Shop hand the testbed chandlery3 zorkmids a game-hour",
       "Rope hand the Wharfside ropewalk2 zorkmids a game-hour",
     ]);
     expect(text("play-block").split("(z is zorkmids, the game's money.)")).toHaveLength(2);
-    expect(text("play-block")).not.toMatch(/is buying supplies|Market Street|a run/);
+    // ⭐ D83: the run's posted title is the only place the street is named.
+    expect(text("play-block")).not.toMatch(/is buying supplies|a run/);
+    expect(text("play-block").split("Market Street")).toHaveLength(2);
     expect(text("order-inside")).toBe("Take an order inside");
     expect(screen.queryByTestId("play-more")).toBeNull();
     // No live section; nobody inside → the next broadcast in its place.
@@ -263,6 +266,7 @@ describe("the quiet state (HomeQuiet)", () => {
     load({ ...QUIET, play: GIGS_ONLY });
     render(<StartScreen />);
     expect(screen.getAllByTestId("play-gig").map((r) => r.textContent)).toEqual([
+      "Courier: whatever Dave's Bar needs stocked, from Market Street Dave's Bar3z",
       "Shop hand the testbed chandlery3 zorkmids a game-hour",
       "Rope hand the Wharfside ropewalk2 zorkmids a game-hour",
     ]);

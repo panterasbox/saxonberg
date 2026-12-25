@@ -887,6 +887,70 @@ commits; tests that build those paths from pieces are read through the row, not 
   somewhere."* A derived *Courier · Dave's Bar · 3z a run* line was proposed and withdrawn before it shipped (*"'3z a
   run' is assuming a lot"*); the model is being settled with the owner, and this round leaves Play's Gigs code as it
   stood.
+- **D83 — A goods order and a courier gig: two postings, both on the page as posted (R3; the owner, 2026-12-25).**
+  *"it's all one thing. the goods demand create the demand for the courier … before players can provide the goods
+  themselves, they have to come from the market and that requires a courier"*; *"we need a courier as soon as there's
+  goods that need to be stocked … those goods have to come from somewhere"*; asked, **two postings**; then, correcting
+  the per-order courier before it was built: *"you dont need to list twice that the bar needs limes … there's a
+  standing need for any amount of needed goods to hire a runner to go to market street and get them, if they dont come
+  in any other way. that's a gig, and it's not for limes, it's for 'whatever needs to be stocked' and if that is nothing
+  then the gig goes away until something needs stocking."* Ruling, built:
+  - **The goods order** pays the goods alone: the keeper's `restocks` order and the opening orders post `pieces × the
+    supplier counter's posted price` (the carriage left out — the opening orders now escrow 30 · 20 · 4). Anyone fills
+    it; the shipped `supply` clause and turn-in are unchanged. The keeper's beat still keeps the carriage in the till
+    (`affordable = (funds − carriage) ÷ price`), so the run beside the orders can be funded; an opening order is posted
+    only while the carriage stays funded beside it (P3: skipped and said otherwise).
+  - **The courier run — ONE per house.** A new member of the closed clause vocabulary, `courier` (the vocabulary is the
+    documented extension seam — B1: genuinely new as a template; no new collection, kind or Api pair): `item` is the
+    house's identity, `destinationPath` its purchasing seat's bench, no good named. `ContractLogic.reconcileCourierRunOf`
+    keeps it: a house with any open goods order whose par line names a supplier has exactly one open run on its
+    purchasing seat's board — an open bounty, reward the seat's duty's `reward` (the carriage, 3z for the bar),
+    escrowed from the house at post (`writeGig`, reused); a house with none has no run, and an open one is closed
+    `expired` with its stake reverted (`reverted`, *nothing left to fetch*). Asked after every goods order a house posts
+    (`postImpl`, the opening orders) or settles, and lazily of an open run at every touch (`expireStale`) — so an order
+    that closes any other way closes the run. Serialized per house (`courierRuns`, outer to the contract's section and
+    the board's). P3: no duty naming a board, a bench and a carriage, an unbanked house, an unfundable run — not posted,
+    said.
+  - **Filled — precisely.** A run never holds at a bench (`conditionHoldsAt` answers no; `job complete <run>` gets the
+    shipped *the delivery isn't done*). It is paid when one of its house's goods orders settles and the pieces that
+    settled it (the pieces whose title passed to the house — D80's walk, which now answers them) include a **kind the
+    order's supplier posts a price for on its counter** (`priceFor`, the supplier loaded on use by the par line's
+    authored reference) — the goods came from the supplier. Then the run settles to the same completer, its stake
+    released to the same payee (`claimRecord` CAS + `escrowRelease`, as `completeImpl`), and a new run goes up while
+    anything still needs stocking. So each delivery made as the courier pays the carriage once; goods that came some
+    other way (a farmer's own limes — another row) settle the order alone, and with nothing left to fetch the run
+    closes and its escrow returns to the house. ⚠ A good bought from the supplier earlier and kept is still the
+    supplier's kind and earns the fee (how you sourced it is your business — contract.md); a consigned good on a
+    supplier's shelf is not a priced kind and earns none.
+  - **Settlement and the turn-in.** `job complete` on the goods order pays the goods and, when it was a run, the
+    carriage — one `paidMinor`, the shipped line unchanged (*pays out — 33 zorkmids, released from escrow to your
+    account*). Money moves only through the chokepoint (`escrowHold`/`escrowRelease`/`escrowRevert`); unit tests
+    (`contract-lifecycle` — the courier path pays 500 + 300 and the house plus the courier hold exactly what was minted;
+    the other path pays 500 and the run's 300 returns; reconcile balanced in both).
+  - **The words — worded once, where posted.** The run carries its title on the record (`ContractRecord.title`, B1:
+    genuinely new field — searched `origin`, `actPhrase`, `namedActPhrase`, the gig paper: a run names no good, so its
+    clause has no phrase): *Courier: whatever Dave's Bar needs stocked, from Market Street* — the house's public name,
+    and each supplier counter's locality by name (else the supplier's public name), joined. The board's line and the
+    gig paper say it (`namedActPhrase`/`actPhrase` answer the title when set).
+  - **The page.** `ContractApi.frontCouriers(limit)` (Public; B6: a run on a group's board is left off; a title, a
+    house's public name and a whole-zorkmid sum only; a run with no title or no house is left off and said; P36: the
+    open runs, `ContractRecord.findOpenCouriers`) → `{ words: title, house, pay: "3z" }` — the Goods rows' money style
+    for a fixed sum. **Gigs order (decided):** the runs first, highest sum first, then the seats in their own order —
+    a run's sum and a seat's hourly rate are not one figure, so the two are never interleaved; three in all, `total`
+    counts every run, seat and order. Goods are unchanged in shape (*Limes, two bags · Dave's Bar · 4z*).
+  - **Also fixed.** The banking test harness's `find` now reads Mongo's dotted paths (`"issuer.kind"`), which the
+    contract finders have always used; `logistics-forcing-function`'s Lounge assertion still named the haulage board
+    and bench the bar left at D34 (it failed on the branch before this round).
+  - ⚠ **Product gaps for the owner (B5/P16 — listed, not decided):** (1) the board's line for the run, *[4] Courier:
+    whatever Dave's Bar needs stocked, from Market Street — 3 zorkmids (open bounty — reward held in escrow)*; (2) the
+    page row's words, *Courier: whatever Dave's Bar needs stocked, from Market Street · Dave's Bar · 3z*; (3) the
+    turn-in names one sum for goods and run together (*pays out — 33 zorkmids …*) — no line names the run; (4) turning
+    the run in on its own answers *Nothing pays out: the delivery isn't done.*; (5) with Gigs alone on the page, *3z*
+    has no *(z is zorkmids …)* gloss (it sits under Goods); (6) one run per house however many places its suppliers
+    are — a house buying from two streets has one run *from Market Street and Rejection*; (7) a run's title is fixed
+    when it is posted. Dave's *"Looking for work?"* still fits: it hands a ticket to Market Street and says *"You're on
+    the list. The board's by the door."* — the run is on that board; the list's record is named *runners*, the gig
+    *Courier*.
 
 ## ⭐⭐ Host placement
 

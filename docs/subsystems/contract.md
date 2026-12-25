@@ -150,6 +150,33 @@ still-carried is not delivered — plus the **placement** leg
 (`place` puts an item in the *room* with a placement pair naming the host;
 without this leg "deliver to the counter" could never hold).
 
+## ⭐ The courier run — one per house (front-page D83)
+
+A house's goods orders create the demand for somebody to fetch them (the
+owner, 2026-12-25: *"it's all one thing. the goods demand create the
+demand for the courier"*), so there are **two postings**: the goods order
+(`supply`, reward = the goods at the supplier's posted prices — anyone
+fills it, a farmer included) and the house's **one** courier run — the
+fifth clause template, `courier`: `item` the house's identity,
+`destinationPath` its purchasing seat's bench, no good named; reward the
+seat's duty's carriage; an open bounty escrowed at post; its words on the
+record (`title`, *Courier: whatever Dave's Bar needs stocked, from Market
+Street*), worded once where it is posted.
+
+- **Kept by `ContractLogic.reconcileCourierRunOf`**, per house, in order: a
+  house with an open goods order whose par line names a supplier has
+  exactly one open run; with none, an open run is closed `expired` and its
+  stake reverted. Asked after a house posts or settles an order, and
+  lazily of an open run at every touch (`expireStale`).
+- **Filled** when one of the house's orders settles and the pieces whose
+  title passed to the house include a kind the order's supplier posts a
+  price for on its counter — the goods came from the supplier. The run
+  settles to that completer in the same turn-in (one `paidMinor`), and a
+  new run goes up while anything still needs stocking. It never holds at a
+  bench on its own (`job complete <run>` → *the delivery isn't done*).
+- **On the page** as posted: `ContractApi.frontCouriers` (Public, B6 as
+  `frontGoods`) → *Courier: … · Dave's Bar · 3z*, ahead of the paid seats.
+
 ## The lifecycle + storage
 
 States: `open → claimed → settled | expired` (`breached` stays in the

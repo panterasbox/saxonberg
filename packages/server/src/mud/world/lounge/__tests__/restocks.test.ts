@@ -5,9 +5,10 @@
  * works board and a receiving bench.
  *
  * ⭐⭐ She does not shop any more. A beat now (1) reads the sheet, (2)
- * `wallet use house`, (3) `job post`s a carriage bounty per short line
+ * `wallet use house`, (3) `job post`s a goods order per short line
  * — funded by the house, escrowed at post, collected FROM the
- * supplier's counter and delivered TO the bench — and (4) empties the
+ * supplier's counter and delivered TO the bench, with the house's one
+ * courier run beside it for the carriage (front-page D83) — and (4) empties the
  * bench onto the rail. Somebody else carries the goods; that is the
  * whole of the logistics build's forcing function.
  *
@@ -133,8 +134,8 @@ const REWARD = 30;
 /** The kind the distributor's counter sells, and its posted price. */
 const GIN_BOTTLE = '/trade/distilling/thing/spirit-bottle/gin';
 const GIN_PRICE = 10;
-/** One bottle's order: the goods plus the carriage. */
-const ORDER = GIN_PRICE + REWARD;
+/** One bottle's order: the goods alone — the carriage is the house's courier run's (front-page D83). */
+const ORDER = GIN_PRICE;
 
 class Hand extends EmployedMixin(
   MobileMixin(SensorMixin(CommandGiverMixin(ContainerMixin(ContainableMixin(NamedMixin(Idea)))))),
@@ -309,7 +310,15 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
       BAR_BIZ,
       [
         { key: 'bartender', label: 'tending bar', wageRate: 4 },
-        { key: 'keeper', label: 'keeping the bar', wageRate: 0, purchases: true },
+        {
+          key: 'keeper',
+          label: 'keeping the bar',
+          wageRate: 0,
+          purchases: true,
+          // The seat's duty, as the lounge row authors it: its carriage is
+          // what the house's courier run pays (front-page D83).
+          duties: [{ brain: '/lib/behavior/restocks', trigger: 'candidate', config: { shelf: SHELF, rack: RACK, board: BOARD, bench: BENCH, reward: REWARD } }],
+        },
       ],
       [BAR],
     );
@@ -454,9 +463,14 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     } as unknown as BrainContext;
   }
 
-  /** The one gig the keeper posted this beat. */
+  /** The goods orders the keeper posted — every open gig on the board but the house's courier run. */
   async function gigs() {
-    return ContractApi.openGigsOn(BOARD);
+    return (await ContractApi.openGigsOn(BOARD)).filter((g) => g.clause?.condition.template !== 'courier');
+  }
+
+  /** The house's courier run(s) on the board (front-page D83). */
+  async function runs() {
+    return (await ContractApi.openGigsOn(BOARD)).filter((g) => g.clause?.condition.template === 'courier');
   }
 
   it('⭐⭐ one beat with a funded house: the short line is POSTED as a kind-bound carriage bounty, collected at the supplier and dropped on the bench; the house escrows it', async () => {
@@ -472,7 +486,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
 
     await restocks.act(brainCtx());
 
-    // ⭐ One bottle at the counter's price plus the carriage.
+    // ⭐ One bottle at the counter's price — the goods alone (D83).
     expect(lines).toEqual([
       'wallet use house',
       `job post supply 0.75 litres of gin to ${BENCH} for ${ORDER} ` +
@@ -498,7 +512,14 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     expect(open[0]!.origin).toBe(CASH_AND_CARRY);
     // A bounty escrows at post, out of the HOUSE's account.
     expect(BankingApi.escrowBalanceOf(open[0]!.contractId).minor).toBe(ORDER * 100);
-    expect(asSystem(() => BankingApi.balanceOf(barAccount)).minor).toBe((200 - ORDER) * 100);
+    // ⭐⭐ D83: and the house's ONE courier run beside it — the carriage, its
+    // own escrow, worded where it is posted.
+    const run = await runs();
+    expect(run).toHaveLength(1);
+    expect(run[0]!.rewardMinor).toBe(REWARD * 100);
+    expect(run[0]!.title).toMatch(/^Courier: whatever .+ needs stocked, from .+$/);
+    expect(BankingApi.escrowBalanceOf(run[0]!.contractId).minor).toBe(REWARD * 100);
+    expect(asSystem(() => BankingApi.balanceOf(barAccount)).minor).toBe((200 - ORDER - REWARD) * 100);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
 
     // ⚠⚠ The second beat posts NOTHING. The line is still short (nobody
@@ -509,7 +530,8 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     await restocks.act(brainCtx());
     expect(lines).toEqual([]);
     expect(await gigs()).toHaveLength(1);
-    expect(asSystem(() => BankingApi.balanceOf(barAccount)).minor).toBe((200 - ORDER) * 100);
+    expect(await runs()).toHaveLength(1);
+    expect(asSystem(() => BankingApi.balanceOf(barAccount)).minor).toBe((200 - ORDER - REWARD) * 100);
   });
 
   it('⭐ a supplier nobody has loaded is FOLLOWED, not skipped (sugar W6 — load on use)', async () => {
@@ -564,11 +586,11 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
 
     await restocks.act(brainCtx());
 
-    // Two bottles cover 1.5 L: 2 × 10 + the carriage.
+    // Two bottles cover 1.5 L: 2 × 10, the goods alone.
     expect(lines).toEqual([
       'wallet use house',
       `job post supply 1.5 litres of gin to ${BENCH} ` +
-        `for ${2 * GIN_PRICE + REWARD} --bounty --business --from ${CASH_AND_CARRY}`,
+        `for ${2 * GIN_PRICE} --bounty --business --from ${CASH_AND_CARRY}`,
     ]);
     expect(posted).toEqual([]);
     const open = await gigs();
@@ -578,7 +600,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
       category: 'gin',
       unit: 'L',
     });
-    expect(BankingApi.escrowBalanceOf(open[0]!.contractId).minor).toBe((2 * GIN_PRICE + REWARD) * 100);
+    expect(BankingApi.escrowBalanceOf(open[0]!.contractId).minor).toBe(2 * GIN_PRICE * 100);
   });
 
   it('⭐⭐⭐ a NONSENSE exemplar does not matter — the order names the CATEGORY', async () => {
@@ -622,8 +644,8 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     expect(lines[1]).toContain('supply 1.5 litres of gin');
   });
 
-  it('⭐ a line orders only what the house can fund — the goods plus the carriage (sugar W6)', async () => {
-    // 42 in the till: one bottle and its carriage (40), not the two 1.5 L wants (50).
+  it('⭐ a line orders only what the house can fund — the goods, with the carriage kept for the run (sugar W6, D83)', async () => {
+    // 42 in the till: one bottle (10) with the run's carriage (30) beside it, not the two 1.5 L wants (20 + 30).
     await BankingApi.mint(barAccount, BankingApi.money(42), "harness");
     barBiz.setParLine({ category: 'gin', level: 1.5, unit: 'L', supplier: DISTRIBUTION, exemplar: GIN_BOTTLE });
     ginOnCounter();
@@ -637,7 +659,8 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
         `--bounty --business --from ${CASH_AND_CARRY}`,
     );
     expect(await gigs()).toHaveLength(1);
-    expect(asSystem(() => BankingApi.balanceOf(barAccount)).minor).toBe((42 - ORDER) * 100);
+    expect(await runs()).toHaveLength(1);
+    expect(asSystem(() => BankingApi.balanceOf(barAccount)).minor).toBe((42 - ORDER - REWARD) * 100);
   });
 
   it('⭐ the reward prices the EXEMPLAR the counter sells — the proprietor\'s gin, not the cheapest (owner, 2026-12-17)', async () => {
@@ -647,7 +670,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     ginOnCounter(6, '/trade/distilling/thing/spirit-bottle/cheap-gin');
     const lines = installDispatcher();
     await restocks.act(brainCtx());
-    expect(lines.find((l) => l.startsWith('job post'))).toContain(` for ${2 * GIN_PRICE + REWARD} --bounty`);
+    expect(lines.find((l) => l.startsWith('job post'))).toContain(` for ${2 * GIN_PRICE} --bounty`);
   });
 
   it('⭐ a line the supplier sells nothing of is not posted — nobody could buy it there', async () => {
@@ -661,7 +684,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
   });
 
   it('⭐ a house that cannot fund ONE piece and its carriage posts nothing rather than a refused order', async () => {
-    await BankingApi.mint(barAccount, BankingApi.money(ORDER - 1), "harness");
+    await BankingApi.mint(barAccount, BankingApi.money(ORDER + REWARD - 1), "harness");
     barBiz.setParLine({ category: 'gin', level: 1.5, unit: 'L', supplier: DISTRIBUTION, exemplar: GIN_BOTTLE });
     ginOnCounter();
     const lines = installDispatcher();
@@ -706,7 +729,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     await restocks.act(brainCtx());
 
     expect(lines).toContain(
-      `job post supply 3 pieces of liming to ${BENCH} for ${3 * 2 + REWARD} ` +
+      `job post supply 3 pieces of liming to ${BENCH} for ${3 * 2} ` +
         `--bounty --business --from ${CASH_AND_CARRY}`,
     );
     const open = await gigs();

@@ -1183,8 +1183,11 @@ retired.
   test per venue (`world/<venue>/__tests__/offstage.test.ts` — the file
   name is historical; it asserts `offShift: out` and no parking room).
 - **`restocks`** (libations) — the keeper reads the par sheet and posts
-  the shortfall as carriage orders; the reward is the goods at the
-  supplier's posted prices plus the carriage (the duty's `reward`, 3z;
+  the shortfall as goods orders; an order's reward is the goods at the
+  supplier's posted prices, and the duty's `reward` (3z) is the carriage
+  the house's ONE courier run pays, kept open beside the orders while
+  anything needs fetching from a supplier (front-page D83;
+  [contract.md § The courier run](./contract.md#-the-courier-run--one-per-house-front-page-d83),
   [logistics.md](./logistics.md)); **`consigns`** — a producer's floor hand carries stock
   to a distributor's counter and consigns it as the business. A floor that
   also holds the house's own INPUTS names what it makes in `carries:`

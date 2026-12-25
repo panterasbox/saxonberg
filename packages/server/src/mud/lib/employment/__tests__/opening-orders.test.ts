@@ -2,8 +2,9 @@
  * ⭐⭐ The house's opening orders (front-page D31; owner, 2026-12-23 G1):
  * posted once, as the house, right after the Treasury lends its opening
  * advance — each a supply bounty for its par line's category, `pieces` ×
- * what one piece holds, at the supplier counter's price + the carriage,
- * escrowed from the advance. Not on a second stand-up; skipped and said
+ * what one piece holds, at the supplier counter's price (the goods alone,
+ * D83), escrowed from the advance; and beside them the house's ONE courier
+ * run, reward the carriage. Not on a second stand-up; skipped and said
  * when the house cannot fund one or the supplier sells nothing of it.
  */
 
@@ -120,7 +121,7 @@ describe("⭐⭐ the house's opening orders (front-page D31)", () => {
     teardownBankingHarness();
   });
 
-  it("⭐ posts each order once with the advance — 33 · 23 · 7, escrowed from it — and nothing on a second stand-up", async () => {
+  it("⭐ posts each order once with the advance — 30 · 20 · 4, the goods alone — and one courier run of 3, escrowed from it; nothing on a second stand-up", async () => {
     const house = standUp({
       advance: 170,
       orders: [
@@ -130,7 +131,11 @@ describe("⭐⭐ the house's opening orders (front-page D31)", () => {
       ],
     });
     const account = await EmploymentApi.operatingAccountOf(house);
-    const posted = gigs();
+    const all = gigs();
+    expect(all).toHaveLength(4);
+    const isRun = (g: Record<string, unknown>): boolean =>
+      (g.clause as { condition: { template: string } }).condition.template === "courier";
+    const posted = all.filter((g) => !isRun(g));
     expect(posted).toHaveLength(3);
     const byCategory = new Map(
       posted.map((g) => {
@@ -138,20 +143,30 @@ describe("⭐⭐ the house's opening orders (front-page D31)", () => {
         return [condition.item.category, { reward: g.rewardMinor, count: condition.count, to: condition.destinationPath, g }];
       }),
     );
-    expect(byCategory.get("ale")).toMatchObject({ reward: 3300, count: 20, to: BENCH });
-    expect(byCategory.get("gin")).toMatchObject({ reward: 2300, count: 1.5, to: BENCH });
-    expect(byCategory.get("lime")).toMatchObject({ reward: 700, count: 20, to: BENCH });
-    for (const g of posted) {
+    expect(byCategory.get("ale")).toMatchObject({ reward: 3000, count: 20, to: BENCH });
+    expect(byCategory.get("gin")).toMatchObject({ reward: 2000, count: 1.5, to: BENCH });
+    expect(byCategory.get("lime")).toMatchObject({ reward: 400, count: 20, to: BENCH });
+    for (const g of all) {
       expect(g).toMatchObject({ state: "open", claimMode: "open-bounty", origin: SUPPLIER_ROOM });
       expect((g.issuer as { kind: string; templatePath: string })).toEqual({ kind: "business", templatePath: HOUSE });
     }
-    // Escrowed from the advance: 170 lent, 63 held.
-    expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(17000 - 6300);
+    // ⭐ D83: ONE run beside the three orders — the house's, for whatever
+    // it needs stocked, reward the duty's carriage, its title worded where
+    // it is posted (no street in this test world: the supplier's own name).
+    const run = all.find(isRun)!;
+    expect(run).toMatchObject({ rewardMinor: 300, title: expect.stringMatching(/^Courier: whatever .+ needs stocked, from .+$/) });
+    expect((run.clause as { condition: unknown }).condition).toEqual({
+      template: "courier",
+      item: { kind: "identity", identityPath: HOUSE },
+      destinationPath: BENCH,
+    });
+    // Escrowed from the advance: 170 lent, 54 held for the goods and 3 for the run.
+    expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(17000 - 5400 - 300);
 
     // A second stand-up (a restart) finds the advance lent and posts nothing.
     await EmploymentApi.operatingAccountOf(house);
     expect(await ContractApi.openingAdvance(HOUSE)).toMatchObject({ ok: false, reason: "already-advanced" });
-    expect(gigs()).toHaveLength(3);
+    expect(gigs()).toHaveLength(4);
   });
 
   it("skips and SAYS an order the house cannot fund, and one its supplier sells nothing of", async () => {
@@ -159,13 +174,14 @@ describe("⭐⭐ the house's opening orders (front-page D31)", () => {
       advance: 30,
       orders: [
         { category: "olive", pieces: 1 }, // unpriced: the counter sells none
-        { category: "gin", pieces: 2 }, // 23 — funded
-        { category: "ale", pieces: 1 }, // 33 — the 7 left cannot fund it
+        { category: "gin", pieces: 2 }, // 20 + the run's 3 — funded
+        { category: "ale", pieces: 1 }, // 30 + 3 — the 10 left cannot fund it
       ],
     });
     await EmploymentApi.operatingAccountOf(house);
     const posted = gigs();
-    expect(posted).toHaveLength(1);
+    // The gin order and the run beside it.
+    expect(posted.map((g) => (g.clause as { condition: { template: string } }).condition.template).sort()).toEqual(["courier", "supply"]);
     const said = warn.mock.calls.map((c) => String(c[0]));
     expect(said.some((l) => /opening order for 1 of olive is not posted — .*sells nothing of it/.test(l))).toBe(true);
     expect(said.some((l) => /opening order for 1 of ale is not posted — the house cannot fund/.test(l))).toBe(true);

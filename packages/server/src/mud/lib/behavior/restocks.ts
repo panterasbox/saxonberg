@@ -8,7 +8,7 @@
  * on shift, the keeper reads `EmploymentApi.stockSheetFor` — the SAME
  * sheet `house stock` shows a player, perception-scoped, so she counts
  * what she can see from where she stands — groups the short lines by
- * supplier, and posts a carriage bounty for each one that is short and
+ * supplier, and posts a goods order for each one that is short and
  * not already on the board. Then she empties the receiving bench onto
  * the rail. Then the bussing beat: any soiled, empty glass in the room
  * is collected, washed and racked.
@@ -53,16 +53,25 @@
  * producer leg needs no capital at all, and this one needs enough to
  * front a load.
  *
- * ⭐⭐ **The reward is the goods at the supplier's posted prices plus the
- * carriage** (owner, 2026-12-17), computed at posting time from the par
- * sheet and the supplier's counter — nothing authored per line. The goods
- * are the pieces of the line's exemplar on the counter (else its cheapest
- * piece of the category, by what one piece holds) that cover the
- * shortfall, at the counter's price; the carriage is `reward`. A line the
- * counter sells nothing of has no price and is not posted: nobody could
- * buy it there. ⚠ Paying the supplier directly (a purchase credential on
- * the house's account, the reward carriage only) is the agreement slate's,
- * deferred from standing !890.
+ * ⭐⭐ **An order's reward is the goods at the supplier's posted prices**
+ * (owner, 2026-12-17), computed at posting time from the par sheet and the
+ * supplier's counter — nothing authored per line. The goods are the pieces
+ * of the line's exemplar on the counter (else its cheapest piece of the
+ * category, by what one piece holds) that cover the shortfall, at the
+ * counter's price. A line the counter sells nothing of has no price and is
+ * not posted: nobody could buy it there.
+ *
+ * ⭐⭐ **The carriage is the house's courier run's, not the order's**
+ * (front-page D83; the owner, 2026-12-25: *"it's all one thing. the goods
+ * demand create the demand for the courier"*). Posting an order the
+ * house's suppliers sell puts up the house's one run beside it — reward
+ * `reward`, the row's figure — and the contract logic keeps it open while
+ * anything needs stocking. Somebody who grows the limes fills the order
+ * and is paid the goods; somebody who fetches them from the supplier is
+ * paid the run as well. Each beat leaves the carriage in the till, so the
+ * run can always be funded beside the orders. ⚠ Paying the supplier
+ * directly (a purchase credential on the house's account) is the agreement
+ * slate's, deferred from standing !890.
  *
  * Not presence-gated and not ambient: the back loop runs unwatched, on
  * the authored cadence.
@@ -75,9 +84,10 @@
  * `batch` caps
  * the orders per beat (default 12); `board` the works board she posts
  * to, `bench` the receiving bench orders land on, and `reward` the
- * carriage the house pays for one delivered line, on top of the goods the
- * hauler fronts — the row's own figure; with none she posts nothing. The supplier is never config: it comes from each par
- * line, and every line is ordered only as far as the house can fund it.
+ * carriage the house's courier run pays for a run (D83) — the row's own
+ * figure; with none the orders still go up and no run does. The supplier is
+ * never config: it comes from each par line, and every line is ordered only
+ * as far as the house can fund it.
  */
 
 import { MixinApi } from '../../api/mixin';
@@ -116,7 +126,7 @@ export const brain = class {
   static kind: TaskKind = 'work';
   static claims: readonly EngagementSlot[] = ['hands', 'body'];
   static summary =
-    'Reads the par sheet from where she stands, posts a carriage bounty ' +
+    'Reads the par sheet from where she stands, posts a goods order ' +
     'for every short line, lands the bench onto the rail, and busses glasses.';
   static consumes: readonly string[] = ['stock'];
   /**
@@ -190,12 +200,12 @@ export const brain = class {
     // ⭐⭐ **Order the shortfall; do not go and get it.** One posting per
     // short line, bounded by `batch`, funded by the house, landing on
     // the receiving bench.
-    // ⭐ The carriage is the row's (`reward`): the code has no figure of its
-    // own, so a duty that names none posts nothing, as one with no board.
+    // ⭐ The carriage is the row's (`reward`), and the courier run's (D83):
+    // the orders keep it in the till so the run beside them can be funded.
     const boardPath = ctx.config.board;
     const benchPath = ctx.config.bench;
     const reward = positiveInt(ctx.config.reward, 0);
-    if (typeof boardPath === 'string' && typeof benchPath === 'string' && reward > 0) {
+    if (typeof boardPath === 'string' && typeof benchPath === 'string') {
       await order(keeper, business, bySupplier, { boardPath, benchPath, reward, batch });
     }
 
@@ -458,7 +468,8 @@ async function order(
       let shortfall = Math.round(line.shortfall * 1000) / 1000;
       if (line.line.unit === 'count') shortfall = Math.ceil(shortfall);
       // ⭐⭐ The reward: the pieces that cover the shortfall at the
-      // supplier's posted price, plus the carriage (owner, 2026-12-17).
+      // supplier's posted price (owner, 2026-12-17) — the goods alone; the
+      // carriage stays in the till for the house's run (D83).
       funds ??= BankingApi.balanceOf(
         await EmploymentApi.operatingAccountOf(business),
       ).minor;
@@ -474,7 +485,7 @@ async function order(
         if (shortfall <= 0) continue;
       }
       // Whole zorkmids, in minor so a fractional price multiplies exactly.
-      const reward = Math.ceil((pieces * piece.priceMinor + carriageMinor) / unitMinor);
+      const reward = Math.ceil((pieces * piece.priceMinor) / unitMinor);
       const phrase =
         byKind
           ? `supply ${shortfall} ${naming}`

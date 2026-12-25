@@ -46,22 +46,27 @@ const HIRING: FrontResponse["hiring"] = {
   also: [],
 };
 
-/** Play (D81): goods and gigs from any house. ⚠ No seat gig is the bar's: every bar seat is held (D82). */
+/**
+ * Play (D81): goods and gigs from any house. Goods pay the goods alone; the
+ * bar's courier run leads the gigs as posted (D83). ⚠ No seat gig is the
+ * bar's: every bar seat is held (D82).
+ */
 const GOODS: NonNullable<FrontResponse["play"]>["goods"] = [
-  { words: "Ale, a keg", buyer: "Dave's Bar", pay: 33 },
-  { words: "Gin, two bottles", buyer: "Dave's Bar", pay: 23 },
-  { words: "Limes, two bags", buyer: "Dave's Bar", pay: 7 },
+  { words: "Ale, a keg", buyer: "Dave's Bar", pay: 30 },
+  { words: "Gin, two bottles", buyer: "Dave's Bar", pay: 20 },
+  { words: "Limes, two bags", buyer: "Dave's Bar", pay: 4 },
 ];
 const GIGS: NonNullable<FrontResponse["play"]>["gigs"] = [
+  { words: "Courier: whatever Dave's Bar needs stocked, from Market Street", house: "Dave's Bar", pay: "3z" },
   { words: "Shop hand", house: "the testbed chandlery", pay: "3 zorkmids a game-hour" },
   { words: "Rope hand", house: "the Wharfside ropewalk", pay: "2 zorkmids a game-hour" },
 ];
-const PLAY: FrontResponse["play"] = { goods: GOODS, gigs: GIGS, total: 5 };
+const PLAY: FrontResponse["play"] = { goods: GOODS, gigs: GIGS, total: 6 };
 
 /** Play with goods only (no house hiring). */
 export const GOODS_ONLY: FrontResponse["play"] = { goods: GOODS, gigs: [], total: 3 };
 /** Play with gigs only (no house buying). */
-export const GIGS_ONLY: FrontResponse["play"] = { goods: [], gigs: GIGS, total: 2 };
+export const GIGS_ONLY: FrontResponse["play"] = { goods: [], gigs: GIGS, total: 3 };
 
 const FUND: FrontResponse["fund"] = {
   costs: { month: "2026-12", costsCents: 24_400, supportCents: 0, estimated: true },

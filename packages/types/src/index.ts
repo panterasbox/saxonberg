@@ -4650,13 +4650,18 @@ export interface FrontPlayGood {
   pay: number;
 }
 
-/** One open paid seat on Play (front-page D81): *Bartender · Dave's Bar · 1 zorkmid a game-hour*. */
+/**
+ * One gig on Play: a house's open courier run as posted (front-page D83) —
+ * *Courier: whatever Dave's Bar needs stocked, from Market Street · Dave's Bar
+ * · 3z* — or an open paid seat (D81): *Shop hand · the testbed chandlery · 3
+ * zorkmids a game-hour*.
+ */
 export interface FrontPlayGig {
-  /** The seat, in words: `Bartender`. */
+  /** The run's posted title, or the seat in words: `Shop hand`. */
   words: string;
-  /** The house hiring — a house's public name only. */
+  /** The house posting it or hiring — a house's public name only. */
   house: string;
-  /** The seat's own pay phrase: `1 zorkmid a game-hour`, `the rate is agreed when you're hired`. */
+  /** A run's reward as a fixed sum (`3z`), or the seat's own pay phrase: `1 zorkmid a game-hour`, `the rate is agreed when you're hired`. */
   pay: string;
 }
 
@@ -4676,7 +4681,7 @@ export interface FrontPlayList<T> {
 export interface FrontPlay {
   /** At most three open orders; empty when none. */
   goods: FrontPlayGood[];
-  /** At most three open paid seats; empty when none. */
+  /** At most three gigs — the open courier runs, then the open paid seats; empty when none. */
   gigs: FrontPlayGig[];
   /** How many goods and gigs are open in all (`goods` and `gigs` show at most three each). */
   total: number;
