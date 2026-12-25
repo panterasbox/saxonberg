@@ -20,9 +20,10 @@
  * ⛔ **P29's fence.** A `culture` document anyone may write under their
  * own extent would otherwise put a line on everyone's calendar. Only a
  * culture under `/culture` (the canonical ones) or under a PUBLISHED
- * locality's extent (`/world/…`) is indexed — never `/home` or `/studio` —
- * and the fence is asked again at the read, so a place taken offline drops
- * its people's holidays from the next `calendar` without a rebuild.
+ * locality's extent (`/world/…`) is shown — never `/home` or `/studio`,
+ * which the index never holds. Publication is asked at the READ, never the
+ * build: a place taken offline drops its people's holidays from the next
+ * `calendar`, and one published later adds them, without a rebuild.
  */
 
 import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
@@ -81,7 +82,10 @@ export default class CultureCatalogue extends DocumentCatalogue<Culture> {
     const build = (async (): Promise<HolidayIndex> => {
       const byDay = new Map<number, Holiday[]>();
       for (const culture of await this.all()) {
-        if (!this.fenced(culture.path)) continue;
+        // ⚠ Not the publish fence: a locality published after the build
+        // would never add its holidays. A home or a studio never enters;
+        // publication is asked at the read.
+        if (culture.path.startsWith('/home/') || culture.path.startsWith('/studio/')) continue;
         for (const h of culture.holidays()) {
           const day = h.dayOfYear(cal);
           if (day === null) continue;

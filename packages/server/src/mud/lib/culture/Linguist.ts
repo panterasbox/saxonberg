@@ -32,6 +32,8 @@
 import type { FieldMeta, MixinConstructor } from '../mixin';
 import type { Language } from './Language';
 import { CultureApi } from '../../api/culture';
+import { SecurityApi } from '../../api/security';
+import type { Stuff } from '../stuff/Stuff';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 
@@ -60,6 +62,9 @@ export interface Linguist {
  * Who may replace the whole list: the person, the clone pipeline and the
  * restore that stand it up from a row or a record, and the system root.
  */
+/** The spine's restore: a record replayed onto a person. */
+const RESTORER = '/platform/idea/api/PersistableLogic#PersistableLogic';
+
 const LanguageListWriters = SecurityPolicies.AnyOf(
   SecurityPolicies.SelfOnly,
   SecurityPolicies.SystemRoot,
@@ -93,12 +98,31 @@ export function LinguistMixin<TBase extends MixinConstructor>(Base: TBase) {
       return this.languages;
     }
 
+    /**
+     * Replace the whole list. Each path is loaded (an authored row citing
+     * a language that is not there throws, P3). ⭐ A RESTORE is a record of
+     * what this person knew, not an authored citation: a language whose
+     * row has since been deleted is dropped from it and said in the
+     * diagnostics, and the rest of the record restores (the applier's
+     * stale-reference rule, per entry).
+     */
     @CallSecurity(LanguageListWriters)
     public async setLanguages(paths: readonly string[]): Promise<void> {
       if (!Array.isArray(paths)) throw new Error('languages: must be a list of language paths');
+      const restoring = SecurityApi.isWithin([RESTORER]);
       const out: string[] = [];
       for (const raw of paths) {
         const path = languagePath(raw);
+        if (restoring && !CultureApi.languages().has(path) && (await (await import('../../api/document')).DocumentApi.read(path)) === null) {
+          const { DiagnosticApi } = await import('../../api/diagnostics');
+          await DiagnosticApi.record({
+            path: (this as unknown as Stuff).getIdentityPath() ?? (this as unknown as Stuff).stuffId,
+            severity: 'warning',
+            channel: 'persistence',
+            message: `restored without the language '${path}' — no row holds it any more (a stale reference; the rest restores)`,
+          });
+          continue;
+        }
         await CultureApi.languages().ensure(path);
         if (!out.includes(path)) out.push(path);
       }

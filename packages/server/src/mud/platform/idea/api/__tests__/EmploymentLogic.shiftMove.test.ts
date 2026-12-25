@@ -40,8 +40,9 @@ import Thing from '../../../../lib/stuff/Thing';
 import { StuffApi } from '../../../../api/stuff';
 import { MixinApi } from '../../../../api/mixin';
 import { ContainmentApi } from '../../../../api/containment';
+import { CommandApi } from '../../../../api/command';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
-import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import { makeStuffAtPath, withRootContext } from '../../../../lib/security/__tests__/test-setup';
 
 const BUSINESS = '/test/idea/house';
 const TOLLA = '/test/agent/rostered';
@@ -173,6 +174,24 @@ describe('the shift move', () => {
     EmploymentApi.tickRoster();
     await settle();
     expect(tolla.getContainer()).toBeNull();
+  });
+
+  it('⚠ a last act that throws never strands the hand: the move off still runs', async () => {
+    const { rooms } = seed({ out: true });
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
+    ContainmentApi.move(tolla as never, rooms.get(BAR) as never);
+    const report = vi.spyOn(CommandApi, 'reportFailure').mockImplementation(() => undefined as never);
+
+    atClock(2, 10); // on
+    EmploymentApi.tickRoster();
+    await settle();
+    vi.spyOn(Worker.prototype, 'endsShift').mockRejectedValue(new Error('the lamp would not go out'));
+
+    atClock(2, 20); // off
+    EmploymentApi.tickRoster();
+    await settle();
+    expect(tolla.getContainer()).toBeNull();
+    expect(report).toHaveBeenCalledWith(expect.objectContaining({ message: 'the lamp would not go out' }));
   });
 
   it('⚠ a house that says no `offShift` moves nobody off — as every house without the old brain did', async () => {
@@ -472,6 +491,31 @@ describe('cover, on demand', () => {
     expect(dave.getEmployment(BUSINESS)?.positionKey).toBe('owner');
     expect(dave.getEmployment(BUSINESS)?.status).toBe('on-shift');
     expect(dave.getContainer()?.stuffId).toBe(rooms.get(CELLAR)!.stuffId);
+  });
+
+  it('⚠ a proprietor whose employment ended while he covered is not handed his old seat back', async () => {
+    const { business, rooms } = seed({ out: true, proprietor: true });
+    business.positions = [...business.positions, { key: 'owner', label: 'in the office', wageRate: 0 }];
+    business.rosterSlots = [
+      ...business.rosterSlots,
+      { positionKey: 'owner', assignee: DAVE, station: CELLAR, schedule: [{ days: [0, 1, 2, 3, 4], hours: [10, 24] }] },
+    ];
+    const hand = makeStuffAtPath(() => new Worker(), TOLLA);
+    const dave = makeStuffAtPath(() => new Worker(), DAVE);
+    ContainmentApi.move(hand as never, rooms.get(OFFSTAGE) as never);
+    ContainmentApi.move(dave as never, rooms.get(CELLAR) as never);
+
+    atClock(2, 20);
+    EmploymentApi.tickRoster();
+    await settle();
+    expect(dave.getEmployment(BUSINESS)?.positionKey).toBe('bartender');
+
+    // He quits mid-cover: the house's one record of him says so.
+    await withRootContext(business, 'quit', () => dave._setEmploymentStatus(BUSINESS, 'quit'));
+    await withRootContext(business, 'endCover', () => business.endCover(dave as never));
+
+    expect(dave.getEmployment(BUSINESS)?.status).toBe('quit');
+    expect(dave.getEmployment(BUSINESS)?.positionKey).not.toBe('owner');
   });
 
   it('⚠ a house with no fulfilling seat is never covered — there is nothing to cover', async () => {

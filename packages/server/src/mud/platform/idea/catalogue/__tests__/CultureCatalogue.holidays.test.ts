@@ -1,7 +1,8 @@
 /**
  * CultureCatalogue's holiday index (culture-language D6, D-P36, P29): built
- * once from one read of the kind, dropped only by a go-live, fenced to the
- * canonical tree and published localities — and fenced again at the read.
+ * once from one read of the kind, dropped only by a go-live, never holding a
+ * home or a studio — and fenced to the canonical tree and published
+ * localities at the read, so publication moves it either way.
  */
 import '../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -73,6 +74,15 @@ describe('CultureCatalogue holidays', () => {
     expect((await CultureApi.cultures().holidays()).map((h) => h.name)).toContain('Tide Fair');
     published.clear();
     expect((await CultureApi.cultures().holidays()).map((h) => h.name)).toEqual(['First Cut']);
+    expect(list).toHaveBeenCalledTimes(1);
+  });
+
+  it('a locality published after the index was built adds its days with no rebuild', async () => {
+    const list = vi.spyOn(DocumentApi, 'listOfKind').mockResolvedValue(docs());
+    published.clear();
+    expect((await CultureApi.cultures().holidays()).map((h) => h.name)).toEqual(['First Cut']);
+    published.add(TOWN);
+    expect((await CultureApi.cultures().holidays()).map((h) => h.name)).toContain('Tide Fair');
     expect(list).toHaveBeenCalledTimes(1);
   });
 

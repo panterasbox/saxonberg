@@ -1,8 +1,8 @@
 /**
  * `observes` — a person keeps a holiday of their people (culture-language
  * D6): on the day, on shift, the prop is set on the fixture and the steps
- * said; after the shift it is taken down with the end line. The memory is
- * the prop itself, so the observance runs once per shift-day.
+ * said; after the shift it is taken down with the end line. The host
+ * remembers the year it kept the day, so the observance runs once.
  *
  * A staged NPC (Tolla's own wiring is her row's — W8): a room, a back bar that
  * things sit on, a hand whose shift the test sets. The culture row is the
@@ -86,9 +86,9 @@ function ctx(): BrainContext {
   };
 }
 
-/** One beat: asked, and run if it wants it. */
-async function beat(): Promise<boolean> {
-  const c = ctx();
+/** One beat: asked, and run if it wants it — with the host's own scratch when given. */
+async function beat(state?: Record<string, unknown>): Promise<boolean> {
+  const c = state ? { ...ctx(), state } : ctx();
   if ((await observes.urgency(c)).band === 'idle') return false;
   await observes.act(c);
   return true;
@@ -200,6 +200,32 @@ describe('observes', () => {
     expect(await beat()).toBe(true);
     expect(lampsOnTheBar()).toHaveLength(1);
     expect(lines[0]).toBe('lights a lamp and sets it on the back bar.');
+  });
+
+  it('⛔ a lamp a guest walks off with is not set out again: the day is kept once (no lamp faucet)', async () => {
+    const state: Record<string, unknown> = {};
+    await beat(state);
+    const guest = makeStuff(() => new Hand());
+    ContainmentApi.move(guest, room);
+    ContainmentApi.move(lampsOnTheBar()[0]! as never, guest);
+    expect(await beat(state)).toBe(false);
+    now = at('1 Ingot 3 13:00');
+    expect(await beat(state)).toBe(false);
+    expect(clones).toBe(1);
+    // Her shift ends: the lamp the guest carries is left with the guest.
+    await observes.endsShift({ ...ctx(), state });
+    expect(guest.getContents()).toHaveLength(1);
+  });
+
+  it('⭐ her lamp comes down at the shift’s end even when she has stepped away — unseen, with no line', async () => {
+    const state: Record<string, unknown> = {};
+    await beat(state);
+    lines = [];
+    const yard = makeStuff(() => new Room());
+    ContainmentApi.move(hand, yard);
+    await observes.endsShift({ ...ctx(), state });
+    expect(lampsOnTheBar()).toHaveLength(0);
+    expect(lines).toEqual([]);
   });
 
   it('wants nothing off the day, or off shift, or away from the back bar', async () => {

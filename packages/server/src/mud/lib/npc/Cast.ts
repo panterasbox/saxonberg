@@ -50,6 +50,8 @@ import type { FieldMeta, MixinConstructor } from '../mixin';
 import { SingletonMixin } from '../stuff/Singleton';
 import { NamedMixin, type Named } from '../description/Named';
 import { MixinApi } from '../../api/mixin';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 import { Competence } from '../advancement/Competence';
 import type { CompetenceBandName } from '../advancement/CompetenceBand';
 import type { Stuff } from '../stuff/Stuff';
@@ -124,6 +126,23 @@ export interface Cast extends Named {
   seedUpbringing(value: Upbringing): Promise<void>;
 }
 
+/**
+ * ⛔ The dossier's phase-3 appliers write ledgers (the chronicle, renown,
+ * the transcript, a person's languages): only the template applier, at a
+ * mint, may run them — never an author's script on somebody's NPC.
+ */
+const FromTheApplier = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/idea/TemplateApplier', { includeSubclasses: true }),
+  SecurityPolicies.FromTemplate('/platform/idea/TemplateApplier'),
+);
+
+/** Who may set the authored upbringing: the applier, the person's own seed, and the system root. */
+const UpbringingWriters = SecurityPolicies.AnyOf(
+  FromTheApplier,
+  SecurityPolicies.SelfOnly,
+  SecurityPolicies.SystemRoot,
+);
+
 export function CastMixin<TBase extends MixinConstructor<EquanimityHost>>(Base: TBase) {
   // ⭐⭐ **NamedMixin is composed HERE, on the rung that means somebody.**
   // A proper name belongs to a person, not to every body: it was on the
@@ -140,7 +159,8 @@ export function CastMixin<TBase extends MixinConstructor<EquanimityHost>>(Base: 
   // clause cannot see through a generic `Base`. `MixinApi.isCast` is
   // what threads the contract (`obj is Stuff & Cast`), and it is the
   // surface every caller actually narrows through.
-  return class CastMixin extends SingletonMixin(NamedMixin(EquanimityMixin(Base))) {
+  // Declared-then-returned so method decorators are legal.
+  class CastMixin extends SingletonMixin(NamedMixin(EquanimityMixin(Base))) {
     static _mixinName = 'CastMixin';
 
     static fieldMeta: FieldMeta = {
@@ -203,6 +223,7 @@ export function CastMixin<TBase extends MixinConstructor<EquanimityHost>>(Base: 
     // creation-time defaults (the no-degree rule, `lint:no-degree`).
 
     /** Set the authored upbringing; throws unless both halves are absolute paths. */
+    @CallSecurity(UpbringingWriters)
     public setUpbringing(value: Upbringing | null): void {
       if (value === null || value === undefined) {
         this.upbringing = null;
@@ -250,6 +271,7 @@ export function CastMixin<TBase extends MixinConstructor<EquanimityHost>>(Base: 
      * applied twice must not count twice; that is an acceptance criterion,
      * not a nicety.
      */
+    @CallSecurity(FromTheApplier)
     public async seedPrologue(lines: readonly string[]): Promise<void> {
       if (!lines.length) return;
       const self = this as unknown as Stuff;
@@ -271,6 +293,7 @@ export function CastMixin<TBase extends MixinConstructor<EquanimityHost>>(Base: 
      * `raiseIn` (the native language) runs again; the deed and the seed are
      * guarded by their own ledgers, as {@link seedPrologue}'s history is.
      */
+    @CallSecurity(FromTheApplier)
     public async seedUpbringing(value: Upbringing): Promise<void> {
       this.setUpbringing(value);
       const self = this as unknown as Stuff;
@@ -288,6 +311,7 @@ export function CastMixin<TBase extends MixinConstructor<EquanimityHost>>(Base: 
      * other two channels use, and it is available here because renown's
      * evidence is quantitative.
      */
+    @CallSecurity(FromTheApplier)
     public async seedRenown(claims: readonly RenownClaim[]): Promise<void> {
       if (!claims.length) return;
       const self = this as unknown as Stuff;
@@ -305,6 +329,7 @@ export function CastMixin<TBase extends MixinConstructor<EquanimityHost>>(Base: 
      *
      * ⚠ Same ledger-owned idempotence as {@link seedPrologue}.
      */
+    @CallSecurity(FromTheApplier)
     public async seedCompetence(
       claims: readonly CompetenceClaim[],
     ): Promise<void> {
@@ -333,5 +358,6 @@ export function CastMixin<TBase extends MixinConstructor<EquanimityHost>>(Base: 
         }
       }
     }
-  };
+  }
+  return CastMixin;
 }

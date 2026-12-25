@@ -751,12 +751,25 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
       const kept = this._keptForCover.get(who);
       const covered = actor.getEmployment(this.getOrganizationPath())?.positionKey;
       this.clearSeatLine(actor, covered);
+      const current = actor.getEmployment(this.getOrganizationPath());
       if (kept) {
         this._keptForCover.delete(who);
-        actor._upsertEmployment(kept);
-        if (kept.status === 'on-shift') this.showShiftStatus(actor);
-        return Employment.of(kept);
+        // ⚠ Never write back a record the house ended while he covered:
+        // one actor has one record per house, so a quit, a firing or a
+        // vacated seat lands on the cover's record — and a seat the house
+        // no longer has is gone with it. The kept record is stale then.
+        const ended =
+          current === undefined ||
+          EXITED_STATUSES.includes(current.status) ||
+          this.getPosition(kept.positionKey) === undefined;
+        if (!ended) {
+          actor._upsertEmployment(kept);
+          if (kept.status === 'on-shift') this.showShiftStatus(actor);
+          return Employment.of(kept);
+        }
       }
+      // The exit itself is the record of it, and stays.
+      if (current && EXITED_STATUSES.includes(current.status)) return null;
       actor._removeEmployment(this.getOrganizationPath());
       return null;
     }

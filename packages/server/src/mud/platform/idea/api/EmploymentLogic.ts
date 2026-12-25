@@ -3016,8 +3016,12 @@ export class EmploymentLogic extends ApiLogic {
               .judgeShift(business.getOrganizationPath(), emp.positionKey)
               .catch((err: unknown) => console.error('EmploymentLogic: the shift was not judged', err))
           : Promise.resolve();
+        // ⚠ The move runs whatever the last act did: `parkedOff` is set
+        // already, so a hand whose `endsShift` threw would otherwise stand
+        // at the station until a restart.
         void judged
           .then(() => (MixinApi.isEmployed(actor) ? actor.endsShift() : undefined))
+          .catch((err: unknown) => CommandApi.reportFailure(err))
           .then(() => moveForShift(business, assignment, actor, false))
           .catch((err: unknown) => CommandApi.reportFailure(err));
       }

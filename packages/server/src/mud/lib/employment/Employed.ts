@@ -772,8 +772,9 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * turns and before the move off. No-op terminal.
      *
      * @hook `NPC` overrides it: each brain's last act of the shift
-     *   (`Behaved.runShiftEnd`).
+     *   (`Behaved.runShiftEnd`). The employment engine's alone to call.
      */
+    @CallSecurity(EmploymentEngine)
     public async endsShift(): Promise<void> {}
 
     /**

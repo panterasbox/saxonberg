@@ -15,10 +15,16 @@
  * the lamp and takes it down.*; a beat that finds the prop standing with its
  * host off shift or the day over does the same.
  *
- * ⭐⭐ **The memory is the prop itself.** Nothing records that the day was
- * kept: the lamp standing on the back bar IS the record. A restart mid-shift
- * on the day that loses the lamp re-runs the observance, which restores it
- * (P32); one that keeps it finds it standing and does nothing.
+ * ⭐⭐ **The day is kept once.** The host remembers the year it last kept
+ * the day (`ctx.state`, the per-host scratch): a lamp a guest walks off with
+ * is not set out again, or the back bar would be a lamp faucet. The memory
+ * is process memory (P32): a restart on the day re-lights it at most once,
+ * and one that finds the lamp standing does nothing.
+ *
+ * ⭐ **The lamp is hers.** The host remembers the lamp it set out, and
+ * takes it down at the shift's end wherever she is — saying the end line
+ * only when she stands by it; a lamp no longer on the fixture (a guest took
+ * it) is left where it is.
  *
  * ⚠ It reads a culture only by the path its row names — the holiday's own
  * culture, never the host's (the no-degree rule: `lint:no-degree` lists
@@ -43,6 +49,7 @@ import { ContainmentApi } from '../../api/containment';
 import { CultureApi } from '../../api/culture';
 import { WorldClockApi } from '../../api/worldclock';
 import { DefaultCalendar } from '../time/DefaultCalendar';
+import { Quantity } from '../quantity';
 import type { TaskKind } from './Urgency';
 import { Urgency } from './Urgency';
 
@@ -55,7 +62,7 @@ interface ObservanceStep {
 
 /** What the observance should do this beat — keep the day, take it down, or nothing. */
 type Observance =
-  | { kind: 'keep'; fixture: Stuff & Containable & Placing }
+  | { kind: 'keep'; fixture: Stuff & Containable & Placing; year: number }
   | { kind: 'clear'; prop: Stuff & Containable }
   | null;
 
@@ -81,10 +88,23 @@ export const brain = class {
     return (await observance(ctx)) ? new Urgency('critical') : new Urgency('idle');
   }
 
-  /** The shift is over: the prop comes down while its host still stands there. */
+  /**
+   * The shift is over: her lamp comes down, wherever she is (the line is
+   * said only where she stands by it; otherwise it goes out unseen).
+   */
   static endsShift(ctx: BrainContext): void {
+    const set = ctx.state[LAMP] as (Stuff & Containable) | undefined;
+    delete ctx.state[LAMP];
+    if (set && !set.isDestroyed()) {
+      const on = set.getPlacement()?.host;
+      if (on && on.getTemplatePath() === ctx.config.on) {
+        takeDown(ctx, set, MixinApi.isContainable(ctx.host) && sameRoom(ctx.host, on));
+      }
+      return;
+    }
+    // A lamp set out before a restart: the one she stands by.
     const standing = setOut(ctx)?.standing;
-    if (standing) takeDown(ctx, standing);
+    if (standing) takeDown(ctx, standing, true);
   }
 
   static async act(ctx: BrainContext): Promise<void> {
@@ -107,7 +127,7 @@ async function keep(ctx: BrainContext): Promise<void> {
   const now = await observance(ctx);
   if (!now) return;
   if (now.kind === 'clear') {
-    takeDown(ctx, now.prop);
+    takeDown(ctx, now.prop, true);
     return;
   }
   const prop = await StuffApi.clone(String(ctx.config.prop));
@@ -115,6 +135,8 @@ async function keep(ctx: BrainContext): Promise<void> {
     throw new Error(`observes: prop '${String(ctx.config.prop)}' is not a thing that can be set down`);
   }
   ContainmentApi.move(prop, now.fixture, 'on');
+  ctx.state[KEPT_YEAR] = now.year;
+  ctx.state[LAMP] = prop;
   const steps = Array.isArray(ctx.config.steps) ? (ctx.config.steps as ObservanceStep[]) : [];
   for (const step of steps) {
     if (typeof step.free === 'string') {
@@ -147,10 +169,13 @@ async function observance(ctx: BrainContext): Promise<Observance> {
   const culture = await CultureApi.cultures().ensure(culturePath);
   const holiday = culture.holidays().find((h) => h.name === name);
   if (!holiday) throw new Error(`observes: culture '${culturePath}' keeps no holiday '${name}'`);
-  const today = holiday.isOn(WorldClockApi.getNow().rawValue(), DefaultCalendar.singleton());
+  const nowS = WorldClockApi.getNow().rawValue();
+  const cal = DefaultCalendar.singleton();
+  const today = holiday.isOn(nowS, cal);
   const onShift = MixinApi.isEmployed(host) && host.isOnShift();
+  const year = cal.decompose(Quantity.of(nowS, 's')).year;
 
-  if (today && onShift && !standing) return { kind: 'keep', fixture };
+  if (today && onShift && !standing && ctx.state[KEPT_YEAR] !== year) return { kind: 'keep', fixture, year };
   if (standing && (!today || !onShift)) return { kind: 'clear', prop: standing };
   return null;
 }
@@ -176,9 +201,20 @@ function setOut(
   return { fixture, standing };
 }
 
-/** Say the end line and take the prop down. */
-function takeDown(ctx: BrainContext, prop: Stuff): void {
+/** Take the prop down — saying the end line when its host stands by it. */
+function takeDown(ctx: BrainContext, prop: Stuff, seen: boolean): void {
   const endLine = typeof ctx.config.endLine === 'string' ? ctx.config.endLine : '';
-  if (endLine) ctx.emoteFree(endLine);
+  if (endLine && seen) ctx.emoteFree(endLine);
   StuffApi.destruct(prop);
 }
+
+/** Does `host` stand in the room `thing` is in? */
+function sameRoom(host: Stuff & Containable, thing: Stuff): boolean {
+  const here = host.getEnclosingPlace();
+  return here !== null && MixinApi.isContainable(thing) && here === thing.getEnclosingPlace();
+}
+
+/** `ctx.state` key: the year the day was last kept (process memory, P32). */
+const KEPT_YEAR = 'keptYear';
+/** `ctx.state` key: the lamp she set out this shift. */
+const LAMP = 'lamp';

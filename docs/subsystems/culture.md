@@ -227,9 +227,10 @@ Hold)*).
   next, inDays }` are one lookup, never a walk over cultures. `next` is a
   list: two holidays on one day print a line each.
 - ⛔ **P29's fence**: only a culture under `/culture/` or under a
-  **published** `/world/…` extent is indexed — never `/home` or `/studio`
-  — and the fence is asked again at the read, so a place taken offline
-  drops its people's holidays without a rebuild.
+  **published** `/world/…` extent is shown — never `/home` or `/studio`,
+  which the index never holds. Publication is asked at the READ, never at
+  the build, so a place taken offline drops its people's holidays and one
+  published later adds them, without a rebuild.
 
 **Readers:** `calendar` prints *Today is First Cut (Ninefold Hold).* or
 *Next holiday: First Cut (Ninefold Hold), 1 Ingot, in 17 days.*
@@ -237,9 +238,12 @@ Hold)*).
 ([behavior.md](./behavior.md)): on the day, its host on shift, its prop
 not standing on its fixture, it clones the prop onto the fixture and runs
 its steps (`{ free }` a described act; `{ say, language? }` speech in a
-language). After the shift or the day it says `endLine` and takes the
-prop down. ⭐ The memory is the prop itself: a restart that loses it on the
-day re-runs the observance. It reads the culture only by the path its
+language). After the shift or the day it takes the prop down — her lamp,
+wherever she is, saying `endLine` only where she stands by it (a lamp a
+guest has carried off is left with the guest). ⭐ The day is kept ONCE: the
+host remembers the year it kept it (process memory), so a lamp walked off
+with is not set out again — a restart on the day re-lights it at most
+once. It reads the culture only by the path its
 config names (the holiday's culture, never the host's).
 
 A polity's own holidays are a deferred second source beside

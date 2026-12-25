@@ -215,8 +215,14 @@ export class NPC extends NPCBase {
     if (this.getPresence().isRole()) this.refreshBody();
   }
 
-  /** ⭐ A shift's last act, before the roster moves the hand off (culture-language W8). */
+  /**
+   * ⭐ A shift's last act, before the roster moves the hand off
+   * (culture-language W8). The employment engine's alone to call; a body
+   * destroyed since the record turned has no last act.
+   */
+  @CallSecurity(SecurityPolicies.FromTemplate('/platform/idea/api/employment'))
   public override async endsShift(): Promise<void> {
+    if (this.isDestroyed()) return;
     await super.endsShift();
     await this.runShiftEnd();
   }

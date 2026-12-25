@@ -32,6 +32,9 @@ import { CultureApi } from '../../../api/culture';
 import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
 import { WorldClockApi } from '../../../api/worldclock';
+import { DocumentApi } from '../../../api/document';
+import { DiagnosticApi } from '../../../api/diagnostics';
+import { SecurityApi } from '../../../api/security';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { makeStuff, makeStuffAtPath, withRootContext } from '../../security/__tests__/test-setup';
 import { CULTURE_SEED_ARCHETYPE } from '../../character/Persona';
@@ -186,6 +189,20 @@ describe('raiseIn — the upbringing', () => {
     await applier().apply(again, data, { mode: 'mint' });
     expect(again.knowsLanguage(hold)).toBe(true);
     expect(rows('chronicles').filter((d) => d.owner === path && d.key === 'upbringing')).toHaveLength(1);
+  });
+
+  it('⭐ a restore drops a language whose row is gone, and says so; an authored row still throws (P3)', async () => {
+    const GONE = '/culture/ninefold-hold/languages/gone-tongue';
+    vi.spyOn(DocumentApi, 'read').mockResolvedValue(null);
+    const record = vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined);
+    const c = cast(`/world/_test/agent/x-${seq++}`);
+    // Authored (the applier minting a row): the missing language throws.
+    await expect(applier().apply(c, { languages: [HOLD, GONE] }, { mode: 'mint' })).rejects.toThrow(/gone-tongue/);
+    // Restored (inside the spine): it is dropped, the rest restores.
+    vi.spyOn(SecurityApi, 'isWithin').mockReturnValue(true);
+    await applier().apply(c, { languages: [HOLD, GONE] }, { mode: 'restore' });
+    expect(c.getLanguages()).toEqual([HOLD]);
+    expect(record).toHaveBeenCalledWith(expect.objectContaining({ channel: 'persistence', message: expect.stringContaining(GONE) }));
   });
 
   it('a non-path upbringing throws at the setter', () => {
