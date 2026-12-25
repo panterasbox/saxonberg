@@ -692,6 +692,17 @@ the watch rows and the stock lines to the testbed; rewrite every citer. *Accepta
 `controllers-are-io.dirty.wire`, `reachability.dirty.wire` green fresh-to-fresh; `lint:wire-content`,
 `lint:content-refs`, `lint:reachability`. *Commit:* `refactor(wearables): wind and adjust to the platform; the
 cobbler and the watches to the testbed`.
+✅ **Done 2026-12-25.** `MechanicalMovementMixin` confers both views; a composer's own static adds to them (a unit
+test holds it). Decided on the way:
+- **One pocket watch, not two.** Both rows were bound for the testbed; the plain one the store sold is
+  `/world/testbed/thing/pocket-watch`, on the shop's counter. Gus's engraved twin went with his watch — an AUGUSTUS
+  engraving means nothing away from him — and his prose no longer names a watch; his crossing ticks are untimed.
+- **The cobbler is a named way off the testbed's market** (`cobbler` / `market` back), lit by a lamp at night, a
+  zone of its own under the testbed's address. Its house extends the platform's `office-appointed` kind (what
+  Terminus's crown outfit is), so nothing in the testbed leans on Terminus.
+- `/world/testbed/thing` holds 25 rows now, the folder ceiling: the next timepiece opens a `timepiece/` folder.
+- The repair plan documents already named older paths; they are a finished build's record and were left alone.
+- `rubber.dirty` and the walk spec bought or named the moved goods too; both follow them.
 
 **W1 — A body of its own size.** D1–D5, D39 (`body measure`). `Inheritance`; `bodyLoci`; `bornKey`/`bornLine`
 (staging stamp); `bornMeasure`; `getStature` per body; `getFootLength`; mass scale; the species-direct readers

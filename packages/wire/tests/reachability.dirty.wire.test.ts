@@ -328,11 +328,12 @@ beforeAll(async () => {
     gov.close();
   }
   s.close();
-  // `goto` asks title over the destination (Terminus's rooms), and the
+  // `goto` asks title over the destination (Terminus's rooms, the testbed's
+  // shop), and the
   // glowcap clone asks it over Rejection's row — seated, not a credential.
   k = await Session.open(handle, {
     startLocation: STORE,
-    committees: ['/world/terminus', '/world/terminus/hills/rejection'],
+    committees: ['/world/terminus', '/world/terminus/hills/rejection', '/world/testbed'],
   });
   open.push(k);
 

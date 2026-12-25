@@ -342,7 +342,7 @@ suite('1–5. `source::verb`', () => {
     s = await stager(uniqueHandle('caio-winder'), SQUARE);
   }, 300_000);
 
-  it('1. `me:i:watch::wind` winds the carried watch and not the one beside it; `wind` alone as ever', async () => {
+  it('1. `me:i:watch::wind` winds the carried watch and not the one beside it; `wind` alone asks', async () => {
     const mine = await hand(s, WATCH);
     const beside = await hand(s, WATCH);
     expectOk(await s.cmd(`drop #${beside}`));
@@ -352,9 +352,11 @@ suite('1–5. `source::verb`', () => {
     expectOk(r);
     expect(await spring(s, mine), 'the carried watch is wound').toBeGreaterThan(0);
     expect(await spring(s, beside), 'the one beside it is not').toBeNull();
-    // `wind` has a required target, before this build and after it.
-    const bare = await s.cmd('wind');
-    expect(reasonOf(bare)).toBe('shape-fall-through');
+    // `wind` has a required target: the bare word asks what.
+    const bare = await act(s, 'wind', () => beside);
+    expect(bare.prompts, 'bare `wind` asks').toBe(1);
+    expectOk(bare.r);
+    expect(await spring(s, beside), 'the one named to the question is wound').toBeGreaterThan(0);
     // Tidy: neither watch rides into step 2's "two carried".
     expectOk(await s.cmd(`put #${mine} in #${await hand(s, '/trade/farming/thing/crate/crate')}`));
     await s.drainProse();

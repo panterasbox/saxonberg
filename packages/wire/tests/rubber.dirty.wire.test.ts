@@ -643,7 +643,7 @@ suite('⭐⭐ 18 — wade the Drowned Substation (AC 8)', () => {
       await dress(w, 'remove shoes');
       await dress(w, 'wear boots');
       const worn = await say(w, 'inventory');
-      expect(worn, 'the boots are on').toMatch(/wearing:[^.]*boots/i);
+      expect(worn, 'the boots are on').toMatch(/worn:[^.]*boots/i);
     }
     const rh = seller.handle;
     buyer.close();

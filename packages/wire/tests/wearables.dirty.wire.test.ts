@@ -21,7 +21,8 @@ declareFile({
 const MARKET = '/world/testbed/place/market';
 const WATCH = '/world/testbed/thing/pocket-watch';
 
-const squash = (s: string): string => plain(s).replace(/\s+/g, ' ').trim();
+/** One line, with the space a stripped name tag leaves before punctuation closed. */
+const squash = (s: string): string => plain(s).replace(/\s+/g, ' ').replace(/ ([;,.])/g, '$1').trim();
 const open: Session[] = [];
 
 async function player(tag: string, where: string): Promise<Session> {
