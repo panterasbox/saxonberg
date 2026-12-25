@@ -1181,6 +1181,15 @@ it* and the malting floor takes no by-hand build, so a player has no way to lear
 *For the owner, both plain and neither in the requirements:* two recipe names, **Pounded salt** (`mill salt` at any stones, into a
 sack) and **Crushed ice** (`mix crushed ice` with a muddler, into an ice bag).
 
+**Assigned by the lead after W1 (2026-12-25, owner away).** The four arm-A slots no wave owned: `preserved` for toasted ration → W13a (a
+dried or cured food states the tag, or the recipe is cut); horn for the bow → W11 (a butchery yield); ochre clay → W11 (a digging's
+yield); lead-white cake → W11, by the painting trade's own process if one can be a row, else the recipe is cut (D39: cut, never exempted;
+the cut is listed for the owner). Grapefruit soda and cranberry juice → W12 by name, their plants with W11's.
+**Learning a trade's first step → W6, beside R14:** nobody can steep barley without already knowing how, the malting floor takes no barley by
+hand, and the only teacher is a rostered maltster's `order`. W6 gives malting (and any other recipe the producer closure passes through)
+a by-hand route by the shipped rule, *your hands learn it by doing it*, and drives it once. No new verb; if one is needed, park it.
+**Plain names for the owner to read at review:** *Pounded salt*, *Crushed ice*.
+
 **W2 — food remembers.** D1–D6, D9 (second run). `stampBatch`; `ingestPayload` made whole; `flavorOf` /
 `emissionOf` read the record for solids; `BlendLabel` to instance methods; the maker cases; the negative
 dish-as-ingredient test deleted (its replacement lands in W6). *Files:* `S/platform/idea/api/CraftingLogic.ts`,
