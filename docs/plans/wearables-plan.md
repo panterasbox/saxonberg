@@ -1,0 +1,880 @@
+# Wearables — implementation plan
+
+Executes [wearables-requirements](../requirements/wearables-requirements.md) (agreed 2026-12-25). **Kind:** feature.
+**Leads from:** kernel — first consumers are the testbed's cobbler and farrier, the shipped canvas shoes, leather boots
+and wool socks, the culture build's hold boots, and the launch world's two authored floors. Bodies gain an inherited
+height and foot length; stock goods gain sizes and a shoe can be made to one foot; a step can trip over a readable
+hazard, decided by the step; the ground acts on a bare foot; hooves wear and are shod; a wrist takes a watch whose drift
+is its mechanism's; every line gains a Clock app; a smartwatch reads its wearer's body. Seeding slate and reuse ledger:
+[wearables-slate](../slates/engine/wearables-slate.md).
+
+Abbreviations: `S/` = `packages/server/src/mud/`, `C/` = `packages/content/`, `PC/` =
+`packages/content/platform/content/platform/`, `TF/` = `packages/content/test-fixtures/`.
+
+## Product gaps for the owner
+
+Perceivable things the build needs that the requirements' surface does not decide (P16). **None is decided here.** The
+waves that depend on each are named; everything else can start.
+
+| # | gap | why it is a gap | blocks |
+|---|---|---|---|
+| G1 | **`buy <thing> <size>` collides with the shipped `buy <thing> <count>`.** `PC/cmd/retail/buy.yaml` already has a second positional, `count` (a number), and shoe sizes are `1`–`5`. `buy canvas-shoes 4` is four pairs today. | The sheet lists `buy <thing> [<size>]` as "changed" and does not say what becomes of the count. | W2 (the `buy` half only) |
+| G2 | **A phone has no mode.** The surface says an alarm and a timer "manifest by its mode (screen · speaker · earbuds · vibrate), as messages do", and drive step 21 says "phone on speaker". No mode exists in code (`S/lib/augmentation/LineCarrier.ts:32` — `manifestsAs: known \| read \| none` is the whole axis), and no command on the sheet sets one. | A mode is a setting, a default and a command. | W9 (the alarm's manifestation). The plan's engineering floor (D31) rings every phone aloud and taps every smartwatch; it adds no mode. |
+| G3 | **Which timekeeper answers** `timer` / `stopwatch` / `alarm` when more than one is in reach (the Clock app and a mechanical stopwatch in the hand). "No verb takes a device option." | R8: selection among things that differ is the player's to make; the sheet gives no way to make it. | W9 |
+| G4 | **`alarm <HH:MM>` is read on which clock?** The plan assumes the game clock the Clock shows (`Now: 14:05, Fourday…`), and `--every day` a game day; the surface says only that it "fires at its real moment". | A default the player perceives. | W9 (assumption stated in D30; confirm) |
+| G5 | **Boots, then socks.** The transcript puts on boots and then socks (*"The boots sit snug now."*). The shipped covering ladder refuses a light layer over a heavy one, so socks cannot go on while boots are worn. Drive step 6 words it order-free. | An approved line (B5) that the shipped ladder cannot produce. | W2 (which `wear` says *snug*) |
+| G6 | **A finished order when the maker is not there.** The surface: "handed over on your next visit". Nothing says what happens when the cobbler is off shift, or how long the shop keeps it (the slate on her wall says a month). | A behavior on its own and, if collectable, a command. | W3 |
+| G7 | **Lines the transcript does not give** (each must be written by the owner, not the build): the stature words other than *tall* (and whether an average body says nothing); a garment's size line (the transcript shows only shoes: *"They are a size 2."*); a raw sole from walking barefoot on gravel; a person slipping (only the mare's line exists); a trip with empty hands; a hooved person's thrown shoe and loose shoe; a worn unshod hoof; `timer` listing running timers, `timer cancel` and `alarm cancel` succeeding, bare `stopwatch`; the hourglass, alarm clock, stopwatch and smartwatch `look` lines and a dead smartwatch; `wear <thing> --left` on a thing with no side; the wearer-only refusal for `measure pulse <other>` and `measure body <other>` (only `calm` is shown); `analyze pulse`'s other bands; a commission not yet ready; the size words `measure figure` uses for a body outside every band. | B5: a line is shipped as written or returned. | the wave that says each (marked ⚑G7 below) |
+| G8 | **`wind` and `adjust` are "innate"** on the sheet. The plan keeps them afforded by the timepiece (in hand, worn or in reach), as they are today — a person with no timepiece does not have the verbs. | "Innate" could mean the person's. | W8 (assumption stated in D26; confirm) |
+| G9 | **Tolla's boots cut to her** needs the culture build merged (her row and `hold-boots` exist only on `origin/build/culture-language`). | Sequencing, not design. | W2's last step; skipped and recorded if that branch has not merged. |
+
+`testharness` subcommands (D39) are test-world scaffolding withheld everywhere else; the plan treats their names as
+engineering, as earlier builds did.
+
+## Grounding
+
+Verified 2026-12-25 on `build/wearables` at `e30ff84cc4`. `origin/master` is **2 commits ahead, docs only**
+(`runtime-slate.md`); nothing to rebase for.
+
+### Bodies and fit
+
+- Stature is the species': `Species.getStature()` (`S/lib/species/Species.ts:683`, own `stature` else the plan's
+  `baseStature`); `Creature.getStature()` (`S/lib/creature/Creature.ts:785`) forwards it. Readers of the **body's**
+  stature: `Creature.poseRefusal` :799, the rider read :937/:971, `LocomotionLogic.ts:419`, `WaterSurface.ts:187`,
+  `Carrying.ts:381`, `Perceiver.ts:540`, `LoadBearing.ts:297`, `WaterPlace.ts:510`. Readers that go to the
+  **species** past the body: `Wearable.fitOn` (`S/lib/slot/Wearable.ts:403`), `Creature.bodyMassIndex` :732,
+  `C/trade-tailoring/src/thing/CuttingTool.ts:121`, `C/transport/src/idea/FordExit.ts:178`,
+  `C/trade-fishing/src/agent/Fish.ts:84`.
+- Fit: `Wearable.fitOn(wearer): FitReading` (:396–455) — two numbers (stature, girth index `√(mass/stature)`), the
+  `cutTo…` stamp, absent stamp = the plan's average body, `refused` past `textiles.fitRefuseAbove` or on a wrong plan.
+  The fit **words** are in a controller: `EquipControllerBase.fitWords`
+  (`S/platform/idea/cmd/inventory/wearing/EquipControllerBase.ts:233`).
+- The mirror: `Creature.bodyBuildPhrase()` (:722) and `Character`'s class-static `bodyAugmenter`
+  (`S/lib/character/Character.ts:164`) append one sentence to `look <person>`; it reaches every person and no animal.
+- Seeded birth facts: blood type (`Vitals.resolvedBloodGenotype`, `S/lib/vitals/Vitals.ts:2127`) and the palate
+  (`Palate.bornDraw`, `S/lib/metabolism/Palate.ts:381`) both seed on `getIdentityPath()`. `Palate.heritage()` (:141)
+  returns `null` — the parents seam.
+- ⚠ `getIdentityPath()` falls back to the template path (`S/lib/stuff/Stuff.ts:638`), so **every copy of one `Extra`
+  row shares one seed** today. `Template._stageEntries` (`S/lib/stuff/Template.ts:830`) computes a per-line
+  `castLine` (`<host handle>/<part name>`) and stamps it only on `Persistable` cast.
+- Species physiology: `PhysiologyMixin` (`S/lib/species/Physiology.ts`) carries `bloodGroups`; composed by `Fauna`
+  only (so a construct has none).
+- Anatomy: the biped plan (`C/species-and-names/content/stuff/idea/species/BodyPlan/biped.yaml`) has one `feet`
+  covering slot (capacity 4, covers both foot parts) and no wrist slot; slots are plan-level
+  (`Body.getSlotsAt` filters the plan's list by `bodyPart`; a body module declares none —
+  `S/lib/species/BodyModule.ts`). The foot's integument is the leg module's `skin`
+  (`C/species-and-names/content/body-modules/leg/leg-biped.yaml`); an integument layer carries `material` and
+  `form` (`BodyModule.ts:212`). The hoof is a module (`body-modules/hoof.yaml`, keratin) added by the centaur
+  (`…/equidae/hippanthropus.yaml`) and the satyr (`…/homo/satyrus.yaml`) at `body.leg.<side>.foot.hoof`. Horses
+  (`C/transport/…/equus/caballus-major.yaml`, the mule, `C/trade-mining/…/caballus-pumilus.yaml`) are on the quadruped
+  plan, whose legs are one part each with **no hoof**. `Attired.footSites()` (`S/lib/slot/Attired.ts:879`) answers a
+  body's standing parts.
+
+### Ground, crossings, hazards
+
+- The floor is a fixture minted at `Place.onCreate` → `ensureFloor()`; `Adornable.getFloor()` is the one read.
+  `FloorMixin` (`S/lib/ground/Floor.ts`): `getGroundKind()`, `getMaterial()`, `hasStandingWater()`, `isFrozenOver()`,
+  `getSnowBand()`; `Thing`'s `WetMixin` gives `getWetness()`. A place authors `floor: { material, worked }`. No
+  launch-world place or testbed place authors one (indoor default oak, outdoor loam — `S/lib/stuff/Place.ts:849`).
+- The bare crossing already asks the floor directly: `crossExit` (`S/lib/spatial/Mobile.ts:652`) calls
+  `fromFloor.soilFeetOf(mover)` and `toFloor.receiveTraffic(mover)` (:821–823) — **mud on feet from mire and wet
+  earth already ships** — then walks `destination.getContents()` for `HazardMixin` hosts and calls
+  `resolveTraversal(mover, mode)` (:850–864).
+- The act: `LocomotionLogic.go` (`S/platform/idea/api/LocomotionLogic.ts:751`) → `engageAround` (:628), which after a
+  successful crossing calls `actor.exertTraverse(mode)` and `actor.drainForLimp()` (:648–658). A rider goes through its
+  mount's act; a led animal through its own `go`. `exertTraverse` takes a mode and a nominal 60 s, **no distance**. A
+  place has `getLinearExtent()` (`S/lib/place/Location.ts:267`).
+- `HazardMixin` (`S/lib/hazard/Hazard.ts`): `armed → sprung` one-shot (`spring()` :299); avoidance is deterministic —
+  discovered, or `PerceptionApi.perceives(mover, self, modeAttention(mode))`, or cleared by the medium (:433);
+  `traverseConsequence: trip` exists and only sets `Postures.Lie` (:552); `placedBy` set → an `accountability_events`
+  `harm` row, unconsented (:487). Delivery is `HazardDelivery` → `ConditionApi.inflict`, which resolves the covering
+  stack at the site. One composer: `platform/thing/Hazard` (`HazardMixin(Good)`, `fixedInPlace`), plus the water
+  pack's `RiverHazard`.
+- Breaking: `IntegrityMixin.sufferImpact` (`S/lib/material/Integrity.ts:382`) clones the material's
+  `brokenTemplate` (fired clay → `/stuff/thing/sherds`, a `Scrap`) where the thing stood. `ImpactSpec` (:70) carries
+  `cause` and no actor. `drop` is a cause.
+- **No friction anywhere**: no material field, no surface term (`BelayEngagement`'s rope constant is the only μ).
+  Mechanical response is `SolidityMixin` (`S/lib/material/Solidity.ts:32` — hardness, toughness, elasticity).
+- The trip's parts: `Posed.setPosture`; `Carrying.releaseHeld()` (`S/lib/slot/Carrying.ts:1153`, says *"Your grip
+  fails, and X falls from your hands."*); `ConditionApi.inflict(target, spec)`; `Equanimity.jolt(size, cause)` with
+  cause `'trap'`. Trauma types are a closed code union (`S/platform/idea/Condition.ts:116`) with no sprain or
+  blister; lameness is the locomotion capacity (`Vitals.drainForLimp`, :3571).
+- Reads the step needs: `PerceptionApi.lightBandFor`, `Metabolic.getBAC()`, `LoadBearing.burdenBand()`, the mode
+  string and `LocomotionMode.getSpeed()`.
+- House rules: `NORM_KEYS = ['upkeep','staffWash','at']` (`S/platform/idea/catalogue/LawCatalogue.ts:72`),
+  `NormClause` (`S/lib/governance/Law.ts:369`), read through `Commons` (`S/lib/cleanliness/Commons.ts`); a norm
+  decides whether a beat is raised (`Soilable.noteFoundBy` :554 → `raiseCommonsBeat` → `NarrativeApi.occurred`).
+  Beats: `S/lib/narrative/Beat.ts` (`BEAT_VOCABULARY_VERSION = 3`); tropes are rows in `C/morality-commons`.
+
+### Retail, tailoring, smithing
+
+- `Stock` (`S/lib/retail/Stock.ts`): `StockLine { itemTemplatePath, par, … }` (:80), a `prices:` map; the shelf line
+  is `Stock.getLong()` (:958); `sellUnvoiced` words the refusals (:496–561). `buy.yaml` args: `thing`, `count`,
+  `counter`.
+- `order` / `menu`: a `Tariff` (`S/platform/thing/Tariff.ts`) or a `Menu` in the room, never the NPC.
+  `SERVICE_KINDS` (:111) is a closed code list (`repair · treatment · burial · transfusion · wash · bath`), one plan
+  method each; every plan completes on the spot. **Nothing holds an order for later.** Custody without a sale is
+  `HeldGoodsMixin` (`S/lib/retail/HeldGoods.ts`; `Locker`, the consignment shelf).
+- Tailoring (`C/trade-tailoring/src/`): `PATTERNS` is a code map of four words (`thing/CutPieces.ts:43`) mirrored by
+  the view's enum; `measurementsOf` (`thing/CuttingTool.ts:115`) reads the live subject, not the book;
+  `MeasureBook.BookEntry` holds stature and girth; `FigureReading` writes it. A boots recipe exists
+  (`content/recipes/leather-boots.yaml`) and the boots row's `bill` names `upper` and `sole` parts.
+- Smithing: `forge <item>` resolves a recipe row by name (`ForgeController.ts:64`); recipes are rows
+  (`C/trade-smithing/content/recipes/…`).
+
+### Time, apps, devices, readings
+
+- `MechanicalMovementMixin` (`S/lib/time/MechanicalMovement.ts`): `rate` is a flat field (`DEFAULT_RATE 0.995`, :64);
+  `currentReading()` = `setTo + runSeconds × rate`; `wind()`, `setTime()`, a `mainspring` reserve. It confers no
+  verbs. One composer: `platform/thing/Watch` (lidded). `wind`/`adjust` are views, controllers and a conferring
+  subclass in `TF/src/city/university-avenue/` and `TF/content/world/terminus/city/university-avenue/`.
+- `CalendarMixin` (`S/lib/calendar/Calendar.ts`, on `Avatar`): only game entries ping (:139); the ping is a plain
+  `session.notice`; re-armed in `Avatar.onCreate`. Bare `calendar` is `CalendarController.dayAhead()`.
+- Apps: an installed app is a per-person instance that may keep persistent state on the person's snapshot
+  (aether-devices.md § Apps); hooks `onRestored`, `onPersonActed`. Calendar is "free on every line" by being in
+  `PC/agent/PrimaryAvatar.yaml`'s `installedApps`, having a listing at `PC/apps/calendar.yaml`, and not being a
+  floor app.
+- Nothing scheduled survives a restart (`WorldClockRegistry.ts:254`); `ScheduleApi.schedule` is real milliseconds in
+  memory. There is no generic offline notice queue. This branch has no wall-clock read on `WorldClockApi`;
+  `origin/build/front-page` adds `wallNowMs()` and a test-world `advanceWall`.
+- Sleep: `SleepStimulus` is `{ db?, text?, pace? }` (`S/lib/sleep/SleepHabit.ts:27`); `wakesTo` (:175);
+  `Vitals.rouse(stimulus)`; the only caller is `Sensor.filterMessage` on an acoustic frame.
+- Readings: `Reading` rows (`S/lib/instrument/Reading.ts`) with `scope`, `instrument` (a Tool capability),
+  `instrumentNoun`; a pack subclasses `Reading` to override `measure()` / `analyze()` (`FigureReading`,
+  `TimeReading`). `noInstrumentLine()` already says *"…It wants <instrumentNoun>."*
+- Body reads that exist: `getVitalSign('heartRate' | 'coreTemperature')`, `getBAC()`, `sleepLevelPct()`,
+  `equanimityLevelPct()`. **No distance walked and no hours slept exist anywhere.**
+- Batteries: `BatteryMixin` (`S/lib/supply/Battery.ts`), the charger `C/energy/src/thing/Charger.ts`. (`ChargedMixin`
+  is the magic store, not this.)
+
+### Siblings in flight
+
+- `origin/build/front-page` changes `Calendar.ts` (+79), `CalendarControllerBase.ts`, `CalendarController.ts`,
+  `calendar.yaml` (+47), `calendar-entry-in.yaml`, and adds `WorldClockApi.wallNowMs` / `advanceWall`. **W9 is written
+  after it merges** (D32).
+- `origin/build/culture-language` adds `C/cultures`, `lounge/thing/garment/hold-boots.yaml` (extends
+  `leather-boots`), Tolla's row, edits `Cast.ts` and `Personhood.ts`, and sets the no-degree gate (no kernel code
+  reads a person's culture). W1 touches `Organism`/`Creature`, not `Cast`; W2's hold-boots step waits on it (G9).
+
+## ⭐⭐ New substrate
+
+| new | kind | ledger row | P1 |
+|---|---|---|---|
+| `Inheritance` (`S/lib/species/Inheritance.ts`) | value class | *inherited body loci* — generalize | The lineage slate's blend for one quantitative locus. Searched: `Seeded`, `BloodType`, `Palate.bornDraw` — each is a single draw with no parents. |
+| `FootingMixin` (`S/lib/ground/Footing.ts`) on `Creature` | mixin | *the trip's outcome*, *calluses*, *piercing/abrasion*, *cold* — reuse, gathered | P21: the step, the fall, what the ground does to a foot, and two persisted fields are one concern; on `Creature` they would be a hidden subsystem. |
+| `Shards` (`S/platform/thing/Shards.ts`) = `HazardMixin(Scrap)` | class | *footing hazards*, *negligence* — reuse | A composition of two shipped things; no new behavior. |
+| `SizeChart` (`S/lib/slot/SizeChart.ts`) + document kind `size-chart` | value class + kind | *size chart* — genuinely new | Searched `DocumentKinds`, `BodyPlan` rows, textiles.md: nothing names a band. A vocabulary nothing writes, read by path → a document (P10). |
+| `TimerMixin`, `StopwatchMixin`, `AlarmMixin` (`S/lib/time/`) | 3 mixins | *stopwatch, timer*, *alarm* — genuinely new state over reused scheduling | Three, not one, because a single mixin would need a guard saying which of the three its host offers (D28). |
+| `CountingActivity` (`S/lib/time/CountingActivity.ts`) | activity | *stopwatch, timer* — reuse (`SchedulerApi`, `Engaged`) | Counting in your head is something a person is doing. |
+| `ClockApp` (`S/platform/idea/ClockApp.ts`) + row + listing | class | *the phone's apps* — reuse | One more app. |
+| `Wristwatch`, `Stopwatch`, `Hourglass`, `AlarmClock`, `Smartwatch` (`S/platform/thing/`) | 5 classes | *timepieces*, *smartwatch* — reuse | Each is a stack of shipped mixins plus one of the three above. |
+| `Horseshoe` (`C/trade-smithing/src/thing/Horseshoe.ts`) | class | *natural soles* ("horseshoes plug in here") | A worn iron sole with a seat that loosens. |
+| `BodyReading` (`S/platform/idea/reading/BodyReading.ts`) | class | *body readings* — reuse | The `TimeReading` shape: a `Reading` subclass for the three rows. |
+| Service kinds `commission`, `shoeing` on `Tariff` | 2 entries | *shoemaking*, R12 | See P25 below — the list is the engine's fulfilment vocabulary. |
+| Trauma types `sprain`, `blister` | 2 entries | *the trip's outcome* (a turned ankle), blisters | The union's own rule: *grow additively*. |
+| Reserves `callus`, `horn` | 2 reserves | *calluses* — reuse (exertion's stocks) | Two more stocks on the shipped installer. |
+| Detected beats `hazard-left`, `tripped`, `entered-shod`, `entered-unshod` | 4 beats | — | New, versioned (vocabulary → 4). |
+| Norm key `footwear` | 1 key | *shoes off, shoes required* — reuse | One clause key on the shipped norm. |
+| Body-module `slots:` | generalization | *wrist slots* — generalize | A module brings its own slot, so only a hooved body has a hoof slot (D22). |
+
+**No new Api, no logic singleton, no new hook, no registry, no catalogue, no new event.** Not built, though the
+ledger offered them: a friction *Api* (grip is two fields and one method on `SolidityMixin`); a size-chart
+*catalogue* (a body plan cites its chart; load on use); a natural-sole field on `Physiology` (the sole is the
+integument the body module already declares — D19); a `Timer` protocol (three mixins the controller narrows on).
+
+**Retired:** `MechanicalMovementMixin.rate` and `MOVEMENT.DEFAULT_RATE`; `TF/src/city/university-avenue/thing/Watch.ts`,
+its two controllers, their two views and two controller rows; `PATTERNS` in `CutPieces.ts` and the view's enum;
+`EquipControllerBase.fitWords` and `FIT_WORDS_ABOVE` (moved onto `Wearable`); `Hazard.applyTrip`'s bare
+`setPosture` (replaced by the body's fall).
+
+### Per-item check — P10, P11, P12, P13 (and P17)
+
+| item | P10 metadata is a document | P11 no caller branches on the destination | P12 not a synonym | P13 fits its host's sentence |
+|---|---|---|---|---|
+| `Inheritance` | n/a — computed, not a vocabulary | n/a | not `Seeded.unit`: it composes several | a value class of its own |
+| loci fields on `PhysiologyMixin` | authored on the species row beside `bloodGroups` | n/a | — | *"a living body that runs … its blood"* — the kind's inherited measures |
+| `bornMeasure` / `bornKey` / `bodyHeritage` on `OrganismMixin` | n/a | n/a | `bornKey` is not `getIdentityPath` — it differs exactly for un-minted copies | *a living body of a species* |
+| `FootingMixin` | n/a | the hazard asks the mover (`stepClears`); no caller picks a path by floor type | `takeFall` is not `setPosture` (it releases, wounds, frightens, says) | *a body that stands on the ground* |
+| `HazardMixin` additions | authored fields on the hazard row | resolved inside `resolveTraversal` | — | *a hazard and its own resolution* |
+| `Shards` | n/a | n/a | — | named for what it is |
+| grip on `SolidityMixin` | on the material row | `gripAgainst(other, wet)` — one call for any pair | — | *how a solid answers a mechanical insult*; friction is the surface half |
+| `size-chart` + `SizeChart` | ✔ a document with a value class over it | n/a | — | — |
+| size/foot on `WearableMixin` | stamp fields | `cutToBand` and `setCutTo` are both stamps; `fitOn` decides which measure applies | `fitPhrase` replaces the controller's words, adds none | *worn, and fitted to a body* |
+| `StockLine.sizes` | authored on the line | n/a | — | the stock line is the shopkeeper's choice |
+| `commission`, `shoeing` | P25 below | `orderPlanFor` switches inside the tariff | — | *a priced service a seat fulfils* |
+| three timing mixins | n/a | the controller asks one interface per verb | — | each is its one noun |
+| `CountingActivity` | n/a | n/a | — | an engagement |
+| `ClockApp` | row + listing | n/a | — | an app |
+| five timepiece classes | rows | n/a | — | nouns |
+| drift terms on `MechanicalMovementMixin` | authored on the movement kind rows by `extends:` (no escapement table) | n/a | replaces `rate` | *a movement that runs down and drifts* |
+| `Horseshoe` | row | `fit` asks the whole for its plan (D23) | — | a noun |
+| `BodyReading` + 3 rows | rows | n/a | — | a reading |
+| `felt` on `SleepStimulus` | n/a | `wakesTo` decides | not a new wake cause (`shaken`) | *what reaches a sleeper* |
+| `remind` on calendar entries | entry fields | n/a | — | the calendar's own |
+| `footwear` norm | a law provision (P37) | n/a | — | a house rule |
+| body-module `slots:` | in the module document | n/a | — | a module is a subtree and what hangs on it |
+
+**P17:** no `EventApi.emit`, no send to every connection. An alarm's ring is an acoustic scene from the carrier to its
+room; a tap is one `rouse` on one wearer; a timer's chime goes to the person; beats go through `NarrativeApi.occurred`.
+
+**P25:** `SERVICE_KINDS` gains two entries. A service *kind* is the engine's fulfilment path (each is one plan
+method); the thing an author creates is the tariff **row**. The second-instance test: a second cobbler, a saddler
+taking commissions and a second farrier are rows only (`services: { boots: commission }` with a `makes:` recipe;
+`services: { shoeing: shoeing }`). `PATTERNS` fails the same test today (a sandal pattern would need code) and is
+retired to recipe rows in W3.
+
+## ⭐⭐⭐ The surface, by kind
+
+### Api statics
+
+**None new.** Staging goes through `testharness` controllers calling object methods; reads live on the objects below.
+
+### Mixin methods — new reads carry P34 · P35 · P36
+
+| method | on | host set | P34 whose state | P35 kept current by | P36 cost | not P1 / P12 / P13 |
+|---|---|---|---|---|---|---|
+| `bornKey(): string` | `OrganismMixin` | every organism | the body's own identity | minted once; the cast line stamped at staging | O(1) | the one seed for every born fact; blood and palate move onto it |
+| `bodyHeritage(): Heritage \| null` | `OrganismMixin` | — | the body's parents (none yet) | lineage will write it | O(1) | the same seam as `Palate.heritage()`, for measures |
+| `bornMeasure(locus): number \| null` | `OrganismMixin` | — | the body (authored value, else derived) | derived on read, never stored | O(1) — four seeded draws | not `species.getStature()`: that is the kind's mean |
+| `getFootLength(): number \| null` | `Creature` | every creature | as above | as above | O(1) | sits beside `getStature()` |
+| `fitPhrase(wearer, when): string` | `WearableMixin` | every garment | the garment's stamp and the wearer's body | derived on read | O(layers at the slot) | moves the words off the controller (P5) |
+| `sizeLabel(): string \| null` | `WearableMixin` | — | the garment's stamp | the stamp | O(bands) | derived from the stamp; no label field |
+| `gripAgainst(other, wet): number` | `SolidityMixin` | every solid material | the two material rows | authored | O(1) | one pair rule |
+| `stepClears(hazard, mode): boolean` | `FootingMixin` | every creature | the mover's body at this step | derived at the crossing | O(layers at the feet) | folds the shipped perception read; replaces nothing |
+| `soleAt(foot): Sole` | `FootingMixin` | — | the outermost foot layer, else the integument | worn state | O(layers at the feet) | reads `Attired.outermostAt` and `Body.integumentAt` |
+| `walkedTodayM(): number` | `FootingMixin` | — | the body | every own-power crossing | O(1) | no distance existed |
+| `presentAt(nowS): boolean` | `HazardMixin` | every hazard | the hazard's authored schedule, the floor it lies on | seeded from address and period; weather read through the floor | O(1) | — |
+| `timers()` / `laps()` / `alarms()` | the three timing mixins | their hosts | the host's own list | the set/cancel writes | O(own entries) | — |
+| `rateNow(): number` | `MechanicalMovementMixin` | every movement | the movement's own row and state | reconcile-on-read | O(1) | replaces the constant |
+| `sleptLastDayS()` | `SleepRegulationMixin` | every sleeping body | the body's sleep | the shipped wake/sleep transitions | O(bouts in a day) | no such read existed |
+
+Non-read methods: `Organism.setBornLine(line)`; `Wearable.cutToBand(chart, label)`; `Footing.tread(floor, distanceM,
+mode)`, `Footing.takeFall(over, by)`; `Hazard.setStanding`, `setPresence`, `setDifficulty`; `Timer.startTimer` /
+`cancelTimer`; `Stopwatch.startStopwatch` / `lapStopwatch` / `stopStopwatch`; `Alarm.setAlarm` / `cancelAlarm`;
+`Character.countOff(span, label)`; `Horseshoe.loosen(distanceM, floor)`; `Tariff.commissionPlan` / `shoeingPlan`
+(private, the two new switch arms).
+
+### Protocols
+
+None new. `fit` asks its whole for a plan; `Creature` joins the wholes that answer it (D23).
+
+### Value classes
+
+- `Inheritance` — one locus for one body: built from `(locus spec, born key, heritage | null)`, answers `value()`.
+- `SizeChart` — a chart document's bands: `bandFor(measure)`, `centreOf(label)`, `labels()`, `stockLabel()`. Built by
+  `BodyPlan.sizeChart()` from the cited document.
+
+### Documents and kinds
+
+- `size-chart` — `<root>/size-charts/<plan>.yaml`: `garments: [{ label, statureM, girthIndex }]`,
+  `shoes: [{ label, footM }]`, `stock: { garments: M, shoes: '3' }`. A document because nothing writes it and it is
+  read by a path a body plan row cites. Shipped: `C/species-and-names/content/size-charts/biped.yaml`.
+- No `escapement` kind: a movement's numbers are on abstract kind rows a timepiece `extends:` (D25).
+
+### Fields, per host
+
+| field | host | empty on |
+|---|---|---|
+| `bodyLoci: { stature: { spread, heritability }, foot: { mean?, spread, heritability, withStature } }` | `PhysiologyMixin` (species) | no row needs it — class defaults serve; the hominid kind row states it once |
+| `bornStature`, `bornFoot` (authored; also what staging writes) | `OrganismMixin` | every row but the Cast an author measures; never written for an unstaged player |
+| `bornLine` (transient stamp) | `OrganismMixin` | every minted identity (players, Cast) |
+| `sizeChart` (a path) | `BodyPlan` | every plan but the biped |
+| `cutToFoot` | `WearableMixin` | every garment that is not footwear and every stock shoe (stock = the chart's stock band) |
+| `tread` (a grip multiplier) | `WearableMixin` | all but hobnailed and studded rows |
+| `sizes: string[]` | `StockLine` | every unsized line |
+| `grip: { dry, wet }` | `SolidityMixin` | none — a class default; the rows that differ state it |
+| `standing`, `presence: { every, share } \| { when: wet \| frozen }`, `difficulty`, `underfoot` | `HazardMixin` | every one-shot trap |
+| `walkedM`, `walkedDay`, `rub: Record<site, number>` | `FootingMixin` | bodies with no standing parts never write them |
+| reserves `callus`, `horn` | `Creature`'s installer | `callus` only where the standing integument's form is `skin`; `horn` only where it is `hoof` |
+| `seat` | `Horseshoe` | — |
+| `beatError`, `tempCoeff`, `motionError` (replacing `rate`) | `MechanicalMovementMixin` | — (kind rows) |
+| `timers`, `stopwatch`, `alarms` | the three timing mixins | — |
+| `interval` | `Hourglass`; `loudnessDb` on `AlarmClock` | — |
+| `alerts: sound \| felt \| known` | `LineCarrierMixin` | — (three carrier rows state it) |
+| `remindS`, `remindedAtMs`, `snoozedUntilMs` | `CalendarEntryStored` | entries with no reminder (omitted, not `''`) |
+| `felt?: true` | `SleepStimulus` | — |
+| `slots:` | body-module documents | every module but `hoof` |
+| `footwear: off \| required` | `NormClause` | every norm but the testbed's |
+| `by?: Stuff \| null` | `ImpactSpec` | a blow with no dropper |
+
+### The command layer
+
+| sheet command | view | controller | notes |
+|---|---|---|---|
+| `wear <thing> [--left\|--right]` | `PC/cmd/inventory/wearing/wear.yaml` + option | `WearController` (unchanged class) | passes the side to `Wearable.claimsFor(plan, side)`; words from `fitPhrase` |
+| `look <garment>` | — | — | a `markupAugmenter` on `WearableMixin` (viewer-aware), the `Floor` augmenter's shape |
+| `measure figure` | — | `FigureReading.measure` | book entry gains `footM`; names sizes through `SizeChart` |
+| `cut … --for` | unchanged | unchanged | `measurementsOf` reads the body's stature and foot |
+| `sew … --pattern` | `C/trade-tailoring/…/sew.yaml` (enum removed) | `SewController` | the word resolves a recipe row the kit offers (D12) |
+| `buy <thing> [<size>]` | `PC/cmd/retail/buy.yaml` | `BuyController` | ⚑G1 |
+| `measure` / `analyze` | unchanged | unchanged | three `Reading` rows |
+| `wind`, `adjust` | `PC/cmd/device/wind.yaml`, `adjust.yaml` | `S/platform/idea/cmd/device/{Wind,Adjust}Controller.ts` | moved, not rewritten; afforded by `MechanicalMovementMixin` |
+| `timer` | `PC/cmd/device/timer.yaml` (bare, `<span> [<label>]`, sub `cancel`) | `S/platform/idea/cmd/device/timer/{Timer,TimerCancel}Controller.ts` | controller asks the person for a `Timer`; none → `countOff` |
+| `stopwatch` | `PC/cmd/device/stopwatch.yaml` (subs `start`, `stop`, `lap`) | `…/device/stopwatch/*` (4 controllers → a verb folder) | none → reason `no-timekeeper` |
+| `alarm` | `PC/cmd/device/alarm.yaml` (bare, `<HH:MM> [<label>] [--every day]`, sub `cancel`) | `…/device/alarm/*` | as above |
+| `calendar add … --remind` | `calendar.yaml` + option | `CalendarAddController` | after front-page |
+| `calendar snooze [<span>]` | `calendar.yaml` + subcommand | `CalendarSnoozeController` | after front-page |
+| `order boots` / `order resole for boots` / `order shoeing for <x>` | unchanged | unchanged | new tariff rows; two service kinds |
+| `forge horseshoe` | unchanged | unchanged | a recipe row |
+| `fit horseshoe to <x>` | `PC/cmd/crafting/fit.yaml` (`whole` also admits `FootingMixin`) | `FitController` | D23 |
+
+Every controller stays IO: each picks the object, calls one method, and renders the answer or `refuse`s with the
+object's reason row. Category `device` for the three new verbs (*operating a built object or mechanism*).
+
+### Names — collisions checked
+
+- `Footing` vs combat's "footing" in poise prose (`S/lib/combat/Poise.ts`): no class, field or reading is named
+  that; the requirements keep *footing* docs-only. No collision.
+- `Stopwatch` the class vs `stopwatch` the verb: the `Watch` / `watch` precedent (`watch` is the stream verb; the
+  class is the pocket watch). `look watch` resolves a thing; the verb is unaffected. ⚠ A wristwatch's keyword `watch`
+  shares the stream verb's word only as an object keyword.
+- `Timer` vs `HazardMixin`'s reserved `timer` trigger and `ScheduleApi`: different namespaces; the mixin is
+  `TimerMixin`.
+- `calm` vs equanimity's felt word list (mind.md): `calm` is the reading channel's name; check the felt ladder does
+  not already print *calm* as a band word and, if it does, record it (the channel still reads the number).
+- `Shards` vs the `sherds` row: the row keeps its name and keyword `shards`; the class is new.
+- `Alarm` vs sleep's internal bout alarm (`sleepNextAtS`): no shared symbol.
+- `clock`: aether-devices.md already says two packs may each ship a `clock` listing; ours is `PC/apps/clock.yaml`.
+
+## ⭐⭐ A shared mechanism changed — census its consumers
+
+**Headline: five shared mechanisms change — a body's stature, the own-power crossing, `HazardMixin`, the sleeper's
+wake, and the calendar — and the consumers below read them (17 rows, by grep). Each gets a drive step or a named unit test below.**
+
+| mechanism | consumers (found by grep, 2026-12-25) | touched by |
+|---|---|---|
+| `getStature()` now per body | `poseRefusal` (low ceilings), rider clearance (:937/:971), `LocomotionLogic:419`, `WaterSurface:187`, `WaterPlace:510` (wading depth), `Carrying:381`, `LoadBearing:297`, `Perceiver:540`, `FordExit:178`, tailoring's `measurementsOf`, `FigureReading`, `bodyMassIndex` → `assess` | unit tests per reader with a short and a tall body; drive 1, 9; the existing `species.dirty.wire` |
+| mass follows stature (D4) | everything reading `getMass()` on a body: encumbrance capacity, density/float, fit girth, the largeBody line, door clearance | `Exerting.felt-cost.test.ts` must hold on an average body; `species.dirty.wire`; a new unit test that an average body's mass is unchanged |
+| `bornKey` replaces `getIdentityPath` as the birth seed | blood type, palate, `Olfactory` | a unit test that a player's and a Cast's blood type and palate are byte-identical before and after; only un-minted copies change |
+| the own-power crossing gains `tread` + the step | every `LocomotionApi.go` caller: the movement controllers, led animals (`Mobile.ts:797`), NPC `roams`/routines, the mount's act, hauling, climbing, the river and water packs | drive 10, 11, 17, 17a; `test:near` over `lib/spatial`, `lib/behavior`; the wire files that walk far: `geography`, `ground`, `location-graph-content` |
+| `HazardMixin` avoidance and `trip` | the five trap rows in `C/generic-objects/…/traps/`, the testbed `trap.yaml`, `TrapKit`, `RiverHazard` (`resolveProximity`, untouched), `injury.wire.test.ts`, `stealth` | the trap wire drive must pass unchanged for a one-shot trap; a unit test that a non-standing hazard's avoidance is the old three-way read exactly |
+| `Hazard.trip` now a fall (releases the hands) | `pressure-blade`, the testbed trap | unit test; `injury.wire` |
+| `sufferImpact` gains `by` | `drop`, `ThrownLanding.ts:78`, `Bulkable.sufferImpact` :1395 | drive 13; ceramics' drop tests |
+| `sherds` row re-classed to `Shards` | the potter's grog mill (reads `Scrap`), `CraftingLogic:4698`, `check-template-census.ts:251`, salvage | `Shards extends Scrap`, so every `Scrap` reader holds; ceramics unit tests; ⭐ **a class gaining `HazardMixin` changes a walk**: `crossExit`'s contents loop now resolves sherds — census the places sherds lie (the pottery, the clamp) and confirm a potter walking her own floor in boots is not cut (the sole stops it) |
+| `feet` covering reads | `Floor.receiveTraffic`, `Hygiene:301`, `Creature:555`, thermal's per-part insulation | drive 14; cleanliness unit tests |
+| body-module `slots:` | every plan expansion (`BodyPlanSlots`), `lint:anatomy`, the species goldens | `lint:anatomy`; the goldens regenerate with no diff for a hoofless body |
+| quadruped horses gain hoof modules | butchery yields (`Body.yieldLines`, tissue shares), `lint:anatomy`, `lint:mass` | the hoof module's weight is 0.002; butchery tests for the horse rows; ranching's stockman read |
+| `SleepStimulus.felt` | `Sensor.filterMessage`, `SleepHabit.wakesTo`, every species' habit | drive 21; `SleepHabit` unit tests |
+| `MechanicalMovement.rate` retired | the two pocket-watch rows, `law/nature/time/mechanical-drift.yaml`, `crossing.integration.test.ts`, the Wind/Adjust controller tests, `controllers-are-io.dirty.wire:328–381`, `e2e/controllers-are-io-walk.spec.ts` | P20: grep `rate:` under `timepiece`/`pocket-watch` rows and any row query of it (`Template.findWhereDataHas('rate')` — expected none); drive 23 |
+| calendar entries gain reminders; wall entries now ping | `CalendarController.dayAhead`, `Avatar.onCreate` re-arm, `PrimaryAvatar.onCreate`, medicine's `addCalendarEntry`, front-page's follows and public calendars | drive 22; `calendar.test.ts`; `public-calendar.dirty.wire` (front-page's) |
+| `Stock` lines keyed by size | `shelf consign`, `house par` / `house stock`, restock and import (`distribution`), `lint:counters`, `lint:shopfronts`, ~60 wire files that buy at the general store | an unsized line's key is unchanged; `reachability.dirty.wire`; drive 3, 4 |
+| `Tariff` gains two kinds | `lint:menu-staff`, `OrderController`, `repair.dirty.wire` | drive 8, 17a, 17c |
+| `fitWords` moves to `Wearable` | `wear`, `equip`, `outfit wear` | drive 5; the equip controller tests |
+
+**Row queries of moved values (P20):** `rate` (above); `stature` stays on species rows (nothing moves); `PATTERNS`
+is code, not a row field.
+
+## ⭐⭐⭐ Convergence and divergence
+
+- **C1 — what already does this.** Born facts: blood type and palate (joined on `bornKey`). Hazards: `HazardMixin`,
+  kept whole. Soiled feet: `Floor.soilFeetOf` (shipped; extended to filth). Stocks: `Reserved` + `Metabolic`'s
+  sinks. A sole: a covering layer through `ConditionApi.inflict`. The natural sole: the integument. Negligence:
+  `Hazard.placedBy` → `AccountabilityApi.record`. Custody of a finished order: `HeldGoodsMixin`. A timepiece's read:
+  `Timekeeping.currentReading`. Apps with state: `RodneyApp`. The reading ladder: `Reading`.
+- **C2 — unifying or adding a head.** `wind`/`adjust`: the locality copies are **deleted** in W0. `rate`: deleted in
+  W8. `PATTERNS`: deleted in W3. Fit words: the controller's copy deleted in W2. The trip: one fall
+  (`Footing.takeFall`) for traps and cobbles; `applyTrip`'s body deleted in W4. **Survivors:** none. **The family
+  question:** the three timing mixins join `Timekeeping`/`MechanicalMovement` in `lib/time` — reading the hour and
+  measuring a span are two jobs (horology § 2, the clock/timer split), so they are not folded into `Timekeeping`. The
+  five timepiece classes are a family of nouns over shared mixins, not five mechanisms.
+- **C3 — generic names.** None: no `State`, `Record`, `Manager`. `Inheritance` is the one abstract word; it is the
+  lineage slate's own.
+- **C4 — look-alikes after this build.** (a) `Palate.heritage()` and `Organism.bodyHeritage()` — two parent seams.
+  Intended for now; lineage fills both from one parent record and should fold them (C6). (b) `BatteryMixin` on
+  `Phone` and `Smartwatch` — the same mixin, intended. (c) `CalendarMixin`'s game-clock ping and the timing mixins'
+  real-time arming — two re-arm-on-restore paths; intended (C5). (d) `Hazard` props a place authors and `Shards` a
+  person leaves — one mixin, two origins; intended.
+- **C5 — deliberate divergence.** Footing is **not** on the floor: every floor would answer "no hazard" (P2), so a
+  place's footing is hazard props it lists and the floor only answers what it is made of and whether it is wet. The
+  Clock's entries are **not** calendar entries: a timer is not a date, and the calendar is the person's while the
+  Clock's state is the app's (P2: an app's state lives on the app). Sizes are absolute per body plan, not relative
+  per species (D6).
+- **C6 — fault lines for the Api pass** (api-normalization-slate Part 8): the two parent seams; `SERVICE_KINDS` as a
+  code switch (a service a pack could bring needs a protocol); `LineCarrier.manifestsAs` vs the new `alerts` (two
+  manifestation axes until phone modes are designed — G2); `Stock`'s line key now a pair.
+
+## Plan-level decisions
+
+**Bodies (W1)**
+
+- **D1 — Where the loci live.** The mean stays where it is (`Species.stature`; foot mean defaults to
+  `0.152 × stature`). Spread, heritability and the foot's correlation with stature are `bodyLoci` on
+  `PhysiologyMixin`, beside `bloodGroups`. Class defaults: spread 0.04 (a coefficient of variation), heritability
+  0.8, `withStature` 0.7. A species without `Physiology` (a construct) has no spread, so it is its plan's size — the
+  requirements' *made to its plan* with no guard.
+- **D2 — The derivation** (`Inheritance.value()`): each parent's standard score is a seeded draw from the born key
+  (`Seeded.unit` pairs through an inverse-normal, clamped at ±3); `z = h² · (z₁ + z₂)/2 + √(1 − h⁴/2) · zₑ` (unit
+  variance kept); value = `mean × (1 + spread × z)`. The foot's score is `r · z_stature + √(1 − r²) · z_foot`. With
+  `bodyHeritage()` non-null the parents' real values replace the two draws and nothing else changes. ⚠ Instance
+  methods only — `lint:lib-statics` has no headroom.
+- **D3 — The born key.** `Organism.bornKey()`: the identity path when it is minted (differs from the row) or the
+  class is a singleton; else `<row>|<bornLine>`, where `Template._stageEntries` stamps `bornLine` on **every**
+  non-singleton cast clone that is an organism (today it stamps `castLine` only on `Persistable`). An animal minted
+  some other way (a spawn sweep, a herd) keeps the row as its key until its minter stamps a line — recorded as a
+  deferred seam, and it reads as today (one size). Blood type, palate and olfactory move to `bornKey()`.
+- **D4 — Mass follows height.** The body's seed mass is the species' adult mass × `(stature / mean)²`, at the one
+  site that adopts it (`Creature.ts:~1051`), so an average body is unchanged and a short one is not read as obese.
+- **D5 — Authored and staged.** `bornStature` / `bornFoot` on `OrganismMixin` (authorable; `persistent` and
+  `runtimeState` so a staged value survives the drive's restart; omitted when unset). `bornMeasure` returns the
+  field when set. `Creature.getStature()` becomes `bornMeasure('stature') ?? species`. The species-direct readers
+  in the census move to the body. The mirror: `bodyAugmenter` composes the stature word with the build phrase
+  (⚑G7 for the words).
+
+**Sizes and fit (W2)**
+
+- **D6 — The chart.** A `size-chart` document per body plan with **absolute** band centres; the plan row cites it
+  (`sizeChart:`), so it loads on use. The biped chart's stock band (M / 3) is the plan's reference body, so "unsized
+  stock reads as M / 3" is true by arithmetic and a unit test holds the chart to the plan. A species that differs
+  takes its own chart later (deferred seam); a halfling in a human shop finds S too big, honestly.
+- **D7 — A size is a stamp.** `Wearable.cutToBand(chart, label)` stamps the band's centre through the shipped
+  `cutTo…` fields; `sizeLabel()` reads the stamp back to the nearest band within half a band, else `null` (bespoke).
+  No label is stored.
+- **D8 — Shoes fit by the foot.** A garment whose every claimed slot covers only standing parts is measured by foot
+  length against `cutToFoot`; girth is dropped; everything else in `fitOn` (stretch, refusal, the reading's shape) is
+  unchanged. Derived from the claims — no "is footwear" flag.
+- **D9 — Socks.** Inner layers at the feet take up looseness and add tightness: each contributes its mass ×
+  `textiles.sockTakeUpPerKg` to the foot the shoe is measured against.
+- **D10 — The words.** `Wearable.fitPhrase(wearer, 'worn' | 'would')` owns them; `wear`, `equip` and the `look`
+  augmenter all call it.
+- **D11 — Stock.** `StockLine.sizes` names a run; a sized line mints its instances with `cutToBand`; the line's key
+  is `(path, size)`; the shelf line prints the run. The `buy` grammar waits on G1; the object side
+  (`Stock.resolveBuy(word, size?)`, reasons `no-such-size`, `sold-out-in-size`) is built regardless.
+
+**Shoemaking and the cobbler (W3)**
+
+- **D12 — Patterns are recipes the kit offers.** `SewingTool` and `MendingTool` rows gain `patterns:` (recipe
+  paths); a kit that authors none offers the four cloth recipes (today's behavior, as a class default). `sew
+  --pattern <word>` resolves among the kit's. Two new recipe rows (`shoes`, `boots`) in `C/trade-tailoring`; the
+  cobbler's last and awl offers them. `PATTERNS` and the view's enum go.
+- **D13 — Cut to a foot.** `measurementsOf` returns the body's stature, girth and foot; `CutPieces` carries the foot
+  to the sewn garment's `cutToFoot`. `MeasureBook.BookEntry` gains `footM`.
+- **D14 — A commission** is a tariff service kind: the seat's hand crafts the recipe the row names (`makes:`) to the
+  customer's measure at order time, the customer is charged and stamped as owner, and the piece goes into the shop's
+  custody (`HeldGoodsMixin`) with a ready time one game day on. P19: custody is `HeldGoods`' own reason — *held here
+  for Y, owned by Y* — and holds. Hand-over is the maker's act when the owner is next in the shop and it is ready
+  (a witness-triggered brain, `S/lib/behavior/handsover.ts`). ⚑G6 for the unstaffed case.
+- **D15 — Resoling** is the shipped `repair` kind under a new word (`services: { resole: repair }`); the sole is
+  already the boots' wear part.
+
+**Footing (W4)**
+
+- **D16 — A place's footing is hazards it lists.** A loose cobble, a root, a curb, wet stone and a spill are
+  `Hazard` rows (`C/generic-objects/content/stuff/thing/footing/`) a place puts in `props:`. `HazardMixin` gains
+  `standing` (springing does not spend it), `presence` (a seeded schedule by address and period, or `when: wet |
+  frozen` read off the floor it lies on) and `difficulty`. Absent, a hazard is neither armed nor perceptible. **The
+  ledger's "generalize HazardMixin" is done on the mixin itself; no sibling.** The default is none because a place
+  that lists none has none.
+- **D17 — The step.** For a `trip` hazard, `moverAvoids` asks the mover: `Footing.stepClears(hazard, mode)`. Care
+  starts at 1 and loses, by dials under `footing.*`: looseness of the outermost foot layer after socks; pace
+  (`LocomotionMode.speed` above 1); darkness; blood alcohol; the burden band. It gains for `sneak` and `crawl`, and
+  a fixed bonus when the hazard is discovered or perceived (the shipped read). The step clears iff `care ≥
+  difficulty`. For a slick hazard, `difficulty = 1 − gripAgainst(sole, floor, wet)`. No draw anywhere. A mover with
+  no `Footing` reads as before. Cost: the hazards in the place (the loop `crossExit` already runs).
+- **D18 — Grip.** `SolidityMixin.grip: { dry, wet }` with a class default; `gripAgainst` is the geometric mean of
+  the two materials' values for the state, times the sole's `tread`. Rows state leather, rubber, iron, skin,
+  keratin, the paving stones, oak, ice.
+- **D19 — The sole.** `Footing.soleAt(foot)`: the outermost layer at the feet slot (its material, its `tread`), else
+  the integument at the standing part (its material and `form`). The requirements' five sole words are the
+  integument's `form` on the species' body rows — the dragonborn's and the cat's rows state theirs. No new species
+  field.
+- **D20 — The fall.** `Footing.takeFall(over, by)`: `releaseHeld()`, `setPosture(Lie)`, a blunt `inflict` at a
+  standing part that resolves to `sprain` or `contusion` by energy, a jolt sized by whether the hazard was known,
+  the lines, and — when `by` is set — the shipped accountability row and the two beats. A loose outer shoe is
+  released to the floor past a looseness dial. `Hazard`'s `trip` consequence calls it.
+- **D21 — Who left it.** `ImpactSpec.by`; `sufferImpact` sets `placedBy` on pieces that are a hazard. Glass's broken
+  row and `sherds` are `Shards`, `standing`, with an edge delivery at the standing parts — so a sole stops it by the
+  shipped resist fold and a bare foot is cut.
+
+**The ground on the foot, hooves (W5, W6)**
+
+- **D22 — `Footing.tread(floor, distanceM, mode)`**, called beside `exertTraverse` in `engageAround`; distance is the
+  place's linear extent, else pace × the nominal traverse time. Per standing part: abrasion by ground kind wears the
+  sole part of a shoe (`Durable`, the bill's wear role) or, bare, accrues `rub` → a `blister` wound, slowed by the
+  `callus` reserve and by a hard integument; tightness × distance accrues `rub` in a shoe; snow or ice under a part
+  with too little insulation is a cold `inflict` (frostbite is shipped); the floor's waste and filth soil the feet
+  through the shipped `soilFrom`. `callus` rises with bare distance on abrasive ground and decays by half-life in
+  `Metabolic.integrateSlice`. A footfall term joins `gearNoise` where it is read.
+- **D23 — Hooves.** The hoof module declares its own slot (`slots: [{ name: hoof, accepts: WearableMixin }]`,
+  expanded per instance as `hoof:<instance>`), so a body has hoof slots iff it has hooves. A `hoof-cloven` module
+  for the satyr (and the ox). Horse rows gain hoof modules at each leg. `horn` is the hoof's stock: worn by unshod
+  distance on hard ground, regrown by half-life; low horn bruises the hoof, which lowers locomotion capacity — that
+  is *lame*. A `Horseshoe` is a `Wearable` on one hoof slot with a `seat` that loosens by distance on hard ground
+  and is thrown at zero (it falls to the floor; the hoof is bruised). `fit horseshoe to <x>`: `Creature` answers the
+  plan `fit` asks its whole for; ⚠ if `FitController` branches by mixin today, that branch moves onto the wholes
+  (P11) rather than gaining a third arm. `shoeing` is the tariff kind that trims (restores `horn`) and fits four.
+  A two-piece row claims a cloven hoof only.
+
+**Launch world and the door (W7)**
+
+- **D24 — Authored floors.** Market Street's kind row gets a sett floor and two footing props; Dave's Bar gets a
+  spill and a broken-glass prop on seeded presence. The lounge and Saxonberg get nothing. The `footwear` norm joins
+  `NORM_KEYS`; `Commons` reads it at arrival and raises `entered-shod` / `entered-unshod`. Beats are raised through
+  `Commons` so the producer census (`lint:characterization`) does not rise; if it must, that is a ceiling question
+  for the owner, not the build.
+
+**Timepieces (W8)**
+
+- **D25 — Drift.** `rateNow() = 1 + (beatError × gradeFactor × sign + tempCoeff × (T − 293 K) + wearError × (1 −
+  condition) + motionError × worn) / 86 400`, the sign seeded on the instance; reconcile-on-read integrates each
+  elapsed span at the rate then (the watch's own temperature — the body's when worn). Numbers per escapement live on
+  abstract kind rows (`C/generic-objects/content/stuff/thing/timepiece/kind/{verge,lever}.yaml`) a timepiece
+  `extends:`. The law row's prose is rewritten to match.
+- **D26 — The verbs.** `wind` and `adjust` move to `PC/cmd/device/` and `S/platform/idea/cmd/device/`;
+  `MechanicalMovementMixin` contributes them (`inventory`, `environment`) — the mixin's header (*the conferrer is
+  the concrete class*) is rewritten.
+- **D27 — The wrist.** `wrist:left` / `wrist:right` on the biped plan (carry slots: no `covers`, capacity 3).
+  `Wearable.claimsFor(plan, side?)` mirrors a `:left` claim. A worn timepiece is read with no hand.
+
+**The Clock, the calendar, the smartwatch (W9, W10)**
+
+- **D28 — Three mixins.** `ClockApp` composes all three; `Stopwatch` one; `Hourglass` `Timer` (one fixed
+  `interval`); `AlarmClock` `Alarm`. The controllers ask the person for the one that answers the verb.
+- **D29 — Persistence and offline.** Each entry stores an absolute deadline (wall milliseconds for a timer, a
+  stopwatch and a reminder; a game time for an alarm). Arming is `ScheduleApi.schedule` / `WorldClockApi.at`,
+  redone in the app's `onRestored` and a thing's `onCreate`; a deadline already past fires at that moment — which
+  for an offline player is their next login. Nothing new is queued anywhere.
+- **D30 — The alarm's clock.** An alarm fires when its host's own `currentReading()` reaches the time: exact on the
+  Clock app, as good as its drift on an alarm clock (re-armed on `wind`/`adjust`). ⚑G4.
+- **D31 — Manifestation.** `LineCarrier.alerts`: `sound` (an acoustic scene at the carrier's loudness — the shipped
+  hearing then wakes sleepers), `felt` (`wearer.rouse({ felt: true })`, cause `shaken`, nobody else), `known`.
+  ⚑G2 — this is the floor without modes.
+- **D32 — Sequencing with front-page.** W9 starts only after `origin/build/front-page` is on master and merged in:
+  it edits the same calendar files, and the drive's staged timer needs its `advanceWall`. If front-page has not
+  merged when W8 lands, W10's reading rows go first and W9 waits; nothing is stubbed.
+- **D33 — Counting.** `Character.countOff` starts a `CountingActivity`; it reports at the true span × (1 + e), `e`
+  seeded from the born key and the start, bounded by the awareness band.
+- **D34 — The smartwatch.** `Wearable(Battery(Reserved(LineCarrier(Augment(Tool-capable Good)))))`, `manifestsAs:
+  read`, `alerts: felt`, capability `vitals`. `BodyReading.measure` requires the instrument **worn by the subject**
+  and the subject to be the actor; `analyze pulse <someone>` is the eye rung, banded by competence.
+- **D35 — New body reads.** `Footing.walkedTodayM()`; `SleepRegulation.sleptLastDayS()` (from the bouts the mixin
+  already integrates — if it keeps no bout record, a day-ring of bouts is added there and listed in P6); the
+  shortfall derives from the sleep reserve.
+
+**Moves and staging (W0, throughout)**
+
+- **D36 — Terminus → testbed.** `TF/content/world/terminus/city/mayfield-row/cobbler/**` moves to
+  `TF/content/world/testbed/cobbler/**` (paths `/world/testbed/cobbler/…`); Mayfield Row's `cobbler` exit goes; the
+  general store's pocket-watch row and its leather-boots and rubber-boots stock lines and prices move to the
+  testbed shop's counter; Gus's watch row moves to `/world/testbed/thing/pocket-watch` and Gus stops equipping one.
+- **D37 — Citers** (P26). Literal: `repair.dirty.wire.test.ts:68` (+ drives 7–8), `controllers-are-io.dirty.wire
+  .test.ts:173, :328–381, :860`, `reachability.dirty.wire.test.ts:452`, `e2e/tests/controllers-are-io-walk.spec.ts:32`,
+  `TF/src/__tests__/{repair-venues,crossing.integration,general-store-content,general-store-standup.integration}
+  .test.ts`, `TF/src/city/university-avenue/agent/Gus.ts:69`, `editions/terminus-directory.yaml`,
+  `docs/subsystems/time.md`, `docs/plans/repair-*.md`. Composed paths: grep the **segments** `mayfield-row`,
+  `cobbler`, `pocket-watch`, `university-avenue/cmd`, `university-avenue/idea/cmd` under `packages/wire`, `e2e`,
+  `TF/src` — each hit is rewritten in W0. `lint:wire-content` and `lint:content-refs` are the gates.
+- **D38 — The testbed's new content.** Marrow's (a place off the testbed street), Jory at the works with a tariff,
+  the yard's horse made the shod mare, the yard floored in setts with a loose cobble and wet stone, a glass-strewn
+  floor in the hall, the shop's size run, the five timepieces, a centaur and a satyr Extra.
+- **D39 — Staging tools** (`testharness`, test world only): `body measure <who> [<stature> <foot>]` (set / read);
+  `body callus` rides the shipped `testharness reserve`; `hazard <row> here [by <who>]`; wet, frost and dark ride
+  the shipped weather and light pins; `garment <row> <size>`; timers ride front-page's `wall-advance`.
+
+## ⭐⭐ Host placement
+
+| item | host | what composing it claims of the rest | share that answers yes |
+|---|---|---|---|
+| `bodyLoci` | `PhysiologyMixin` (species) | every animal and person kind has heritable size | all — a default serves |
+| `bornMeasure`, `bornKey`, `bornLine`, `bornStature`/`bornFoot` | `OrganismMixin` | every living body has a born size | all organisms; plants read a mean with no spread authored — ⚑ **P2 flag 1** |
+| **`FootingMixin`** | `Creature` | every creature steps, falls and wears its soles | every body with a locomotion limb (all persons, all land animals). No: fish, a shade, anything sessile — ⚑ **P2 flag 2** |
+| `callus` reserve | `Creature`'s installer, gated on the integument's form | — | skin-soled bodies only (the ten peoples less the dragonborn, satyr, centaur); **installed only there**, so nobody answers "no" |
+| `horn` reserve | same | — | hooved bodies only; installed only there |
+| `walkedM` / `walkedDay` | `FootingMixin` | every creature counts its distance | written by all; **read** only by blister/horn accrual and a smartwatch — ⚑ **P2 flag 3** |
+| `cutToFoot`, `tread` | `WearableMixin` | every garment could be cut to a foot | footwear only (3 shipped rows + hold boots + horseshoes); a stamp, empty elsewhere — ⚑ **P2 flag 4** (authored/stamped data, not a capability) |
+| `standing`, `presence`, `difficulty`, `underfoot` | `HazardMixin` | every hazard could stand | authored data; the five traps leave them unset |
+| `grip` | `SolidityMixin` | every solid has friction | all |
+| hoof slots | the hoof module | — | exactly the hooved; the fallback (slots on the plans) would be 2 of ~12 biped species and is **not** taken without the owner |
+| wrist slots | biped plan | every biped has wrists | all bipeds |
+| `sizeChart` | `BodyPlan` | every plan could have sizes | 1 of 11 plans — authored data |
+| timing state | `ClockApp` and the three things | — | each host means it. ⭐ The broadcast rule holds: a person who uninstalls Clock holds no field of it |
+| `countOff` | `Character` | every person can count | persons, PC and NPC (an NPC never calls it); not `Avatar` (P13) |
+| `alerts` | `LineCarrierMixin` | every carrier manifests an alert somehow | all three carriers |
+| reminders | `CalendarEntryStored` | — | entries that ask |
+| `sleptLastDayS` | `SleepRegulationMixin` | every sleeping body | all |
+| `commission` custody | the shop's `HeldGoods` fixture | — | the cobbler's shop only (a row) |
+
+**No guard re-narrows a host.** The two places a narrowing was tempting and is refused: footing on `Floor` (D16) and
+the Clock's state on the person (D28). **P13:** nothing lands on `Avatar`.
+
+## Convention conformance
+
+- `props:` / `cast:` — the footing hazards, the cobbler's shop and the farrier are `props:`/`cast:`; no `container:`.
+- Locations, not rooms — new places are `Hall` / `Locale` rows extending shipped kinds.
+- Paths — kernel classes at `S/platform/<branch>/`, mixins and value classes in `S/lib/<subsystem>/`; generic rows
+  under `/stuff/…` in `generic-objects`; the app at `/platform/idea/app/clock`; test content under `/world/testbed`.
+- Module scope declares — the dials are `AppSettings` keys read at use.
+- Import boundary — `C/trade-smithing` and `C/trade-tailoring` import the kernel by package specifier only.
+- Verbs on objects — every act is a method on the garment, the body, the hazard, the timepiece or the tariff.
+- **P3** — every refusal is an `ActRefusal` with a reason row under `PC/reasons/` (`no-such-size`,
+  `sold-out-in-size`, `no-timekeeper`, `no-such-timer`, `no-such-alarm`, `readings-are-the-wearers`, `not-sided`,
+  `commission-not-ready`); a chart a plan cites that does not load **throws**; a body with no standing parts skips
+  `tread`.
+- **P4** — no `?.()` on an undeclared name; smithing's `Horseshoe` is reached through `Wearable` and the kernel
+  `fit` plan.
+- **P5** — fit words leave the controller; the three timing controllers decide nothing.
+- **P6** — below.
+- **P7** — the chart by the plan's cited path; the Clock app by `installedApps`; reading rows by the catalogue's
+  shipped self-warm; no boot entry.
+- **P22** — `rate` and the moved rows keep no alias; `holder_snapshots` wipes nightly; ⚠ `content` is `keep`, so the
+  MR notes **a content reset at deploy** (moved test rows are test-only, but `rate:` leaves two rows and footwear
+  and species rows change).
+- **P23** — nothing exempts a subtree.
+- **P24** — the new writes are each one entry on the writer's own host (`setAlarm` on the app the person hosts;
+  `bornStature` only through the test-gated staging controller); no general door.
+- **P27** — no outside input.
+- **P28** — *lame* narrows nothing: the limp already reads the locomotion capacity, and the new wounds are two more
+  producers of a shortfall, alongside fracture, loss and paralysis (listed in vitals.md by the build).
+- **P29** — nothing becomes authorable that reaches the Compact's: a `footwear` norm is a norm (never refuses), and
+  a hazard row's `placedBy` is set only by `sufferImpact` and the trap kit, never authored (⚠ the applier must
+  refuse an authored `placedBy` on a row a player can write — check `fieldMeta` marks it non-authorable outside the
+  kit).
+- **P30** — a timer's chime and a reading go to the person; neither is a secret, so the body is right.
+- **P31** — `placedBy` is attribution and is an identity path, the shipped rule.
+- **P32** — a restart loses every armed handle; D29 re-arms from stored deadlines. The counting activity is lost on
+  restart, as any engagement is.
+- **P33** — no private record is created (a book entry is the shop's asset, as shipped).
+- **P37** — the footwear expectation is a house rule; nothing is added to `Location`, `SpatialZone` or `Exit`
+  (footing is `props:`, the floor's material is the shipped `floor:`).
+
+**P6 — every persisted field**
+
+| field | collection | reset | depends on another rule? | empty on |
+|---|---|---|---|---|
+| `bornStature`, `bornFoot` | `holder_snapshots` | wiped nightly | no | all but staged bodies (omitted) |
+| `walkedM`, `walkedDay`, `rub` | `holder_snapshots` | wiped | no | — |
+| reserves `callus`, `horn` | `holder_snapshots` (with `reserves`) | wiped | no | per D-gate |
+| `cutToFoot`, sizes (the stamp) | wherever the garment persists (worn: the wearer's snapshot) | wiped | no | non-footwear |
+| `Horseshoe.seat` | the wearer's snapshot | wiped | no | — |
+| `placedBy`, `hazardState` on `Shards` | the place's record where the place keeps its inside | per place | no | — |
+| `timers`, `stopwatch`, `alarms` | `holder_snapshots` under `apps` | wiped | no — deadlines are absolute | — |
+| reminder fields | `holder_snapshots` (calendar entries) | wiped | no | entries without one |
+| movement state (`shown`, stamps) | with the watch | wiped | no | — |
+| held commissions | the shop fixture's kept record | per the row's keeping | owner's chattel title (`chattel` — check its `reset:` at build; if it differs, the holding is dropped with the title) | — |
+
+Lint gates this build must pass: `lint:family` whole; the ones it is most likely to trip — `anatomy`, `mass`,
+`species-classes`, `material-classes`, `mixin-names`, `mixin-order`, `mixin-clusters`, `field-meta`, `clock-fields`,
+`clock-scale`, `document-kinds`, `closed-vocabularies`, `conditions`, `condition-arms`, `tropes`,
+`characterization`, `command-views`, `view-keys`, `one-word`, `subcommand-words`, `verb-collisions`,
+`controller-decisions`, `controller-rows`, `reason-rows`, `row-repeats`, `folders`, `instanceable`,
+`reachability`, `wire-content`, `content-refs`, `counters`, `shopfronts`, `menu-staff`, `lib-statics`,
+`world-scan`, `whole-table`, `identity`, `test-content`, `ground`, `capabilities`, `drive-scripts`, `soak-drives`.
+No ceiling rises; a gate that asks for one stops the wave for a caller audit.
+
+## Waves
+
+Each ends at a commit and is landable alone. `pnpm test:near`, the touched packs' vitest and `lint:family` gate
+every wave.
+
+**W0 — Moves, no behavior change.** D26 (the move half), D36, D37. Move `wind`/`adjust` to the platform (views,
+controllers, controller rows; `MechanicalMovementMixin` confers); delete the locality subclass; move the cobbler,
+the watch rows and the stock lines to the testbed; rewrite every citer. *Acceptance:* `repair.dirty.wire`,
+`controllers-are-io.dirty.wire`, `reachability.dirty.wire` green fresh-to-fresh; `lint:wire-content`,
+`lint:content-refs`, `lint:reachability`. *Commit:* `refactor(wearables): wind and adjust to the platform; the
+cobbler and the watches to the testbed`.
+
+**W1 — A body of its own size.** D1–D5, D39 (`body measure`). `Inheritance`; `bodyLoci`; `bornKey`/`bornLine`
+(staging stamp); `bornMeasure`; `getStature` per body; `getFootLength`; mass scale; the species-direct readers
+moved; the mirror ⚑G7; the hominid kind row's loci. *Files:* `S/lib/species/{Inheritance,Physiology,Organism}.ts`,
+`S/lib/creature/Creature.ts`, `S/lib/character/Character.ts`, `S/lib/stuff/Template.ts`, `S/lib/vitals/Vitals.ts`,
+`S/lib/metabolism/Palate.ts`, `S/lib/perception/Olfactory.ts`, `S/lib/slot/Wearable.ts` (the stature read only),
+`C/trade-tailoring/src/thing/CuttingTool.ts`, `C/transport/src/idea/FordExit.ts`, the testharness controller and
+view. *Acceptance:* two fresh players differ; two copies of one Extra differ; a Cast's stated height reads as
+stated; a player's blood type is unchanged; restart keeps all four. *Commit:* `feat(wearables): bodies inherit a
+height and a foot`.
+
+**W2 — Sizes.** D6–D11. `size-chart` kind and `SizeChart`; the biped chart; `cutToBand`, `sizeLabel`, `cutToFoot`,
+foot fit, sock take-up, `fitPhrase`, the `look` augmenter; `StockLine.sizes` and the shelf line; `Stock`'s size
+resolution and reasons; `measure figure` names sizes; the testbed shop's run; `garment` staging; hold boots and
+Tolla (G9). `buy`'s grammar ⚑G1; *snug* ⚑G5. *Acceptance:* drive 3–6 (less the gapped words). *Commit:*
+`feat(wearables): sizes on stock, shoes fitted by the foot`.
+
+**W3 — A shoe made to a foot.** D12–D15. Patterns to recipes on the kit; two footwear recipes; the foot through
+`cut` → `sew`; `commission` kind, custody and the hand-over brain; Marrow's menu and resoling. *Acceptance:* drive
+8, 9. *Commit:* `feat(wearables): shoemaking to a foot; the cobbler takes commissions`.
+
+**W4 — Footing.** D16–D21, D39 (`hazard`). Grip on `SolidityMixin` and the material rows; `HazardMixin`'s three
+fields and presence; `FootingMixin` (`stepClears`, `soleAt`, `takeFall`) on `Creature`; `sprain`; `Shards` and the
+two broken rows; `ImpactSpec.by`; the footing hazard rows; the testbed yard and glass floor; beats `hazard-left`,
+`tripped` and the careless-host trope row. *Acceptance:* drive 10–13; the trap wire unchanged. *Commit:*
+`feat(wearables): the step, the fall and who left it`.
+
+**W5 — The ground on the foot.** D22. `tread`; `blister`; `callus`; filth onto feet; cold underfoot; footfall; the
+dragonborn's and the cat's sole forms; the barefoot Cast derivation. *Acceptance:* drive 7, 14–16. *Commit:*
+`feat(wearables): bare feet, blisters and calluses`.
+
+**W6 — Hooves and horseshoes.** D23. Module `slots:`; `hoof-cloven`; hoof modules on the horse rows; `horn`;
+`Horseshoe`, its recipe and rows (plain, studded, two-piece); `fit` on a body; `shoeing`; Jory and his tariff; the
+shod mare; the centaur and satyr Extras. *Acceptance:* drive 17a–17c. *Commit:* `feat(wearables): hooves wear;
+the farrier shoes horses and hooved people`.
+
+**W7 — The launch world and the door.** D24. Market Street's and Dave's floors and props; `footwear` norm; the two
+arrival beats; the honored-custom trope; a testbed house rule. *Acceptance:* drive 12, 17, 18. *Commit:*
+`feat(wearables): footing on Market Street and at Dave's; the footwear house rule`.
+
+**W8 — The wrist and the mechanism.** D25, D27, the rest of D26. Wrist slots and `wear --left|--right`; drift and
+the kind rows; `rate` retired; `Wristwatch`, `Stopwatch`, `Hourglass`, `AlarmClock` classes and testbed rows; the
+`StopwatchMixin`/`TimerMixin`/`AlarmMixin` state on the three things (their verbs arrive in W9). *Acceptance:* drive
+23 (wear, look, wind, adjust, drift, stopped). *Commit:* `feat(wearables): the wristwatch; drift from the
+mechanism`.
+
+**W9 — The Clock and the calendar.** D28–D33. *Precondition: front-page merged (D32).* `ClockApp`, row, listing,
+default install; the three verbs; `countOff`; `alerts` and `felt`; `--remind` and `snooze`; wall entries ping.
+⚑G2, G3, G4. *Acceptance:* drive 19–22. *Commit:* `feat(wearables): timer, stopwatch, alarm; reminders and
+snooze`.
+
+**W10 — The smartwatch.** D34, D35. `Smartwatch` and its testbed row; `BodyReading` and three rows; the two new
+body reads. *Acceptance:* drive 24. *Commit:* `feat(wearables): the smartwatch reads its wearer`.
+
+**W11 — Drive, walk, docs.** The blocking drive end to end with step 25's restart; `e2e/tests/wearables-walk.spec.ts`
+once; subsystem docs (new `docs/subsystems/footing.md` and `timepieces.md`; updates to textiles, embodiment, hazard,
+ground, exertion, sleep, time, calendar, retail, instrumentation, aether-devices, race, slot); the soak drive file.
+*Commit:* `docs(wearables): the drive record; footing and timepieces`.
+
+## Reachability wiring
+
+| capability | verb | affordance | data | load | arg gate |
+|---|---|---|---|---|---|
+| sizes | `buy`, `wear`, `look` | shipped | chart document; `sizes:` on the testbed counter | the plan row's `sizeChart` path, on first fit read | `buy`'s size arg ⚑G1 |
+| foot measure | `measure figure` | the measure book (shipped) | `footM` in the book | shipped | shipped |
+| shoemaking | `cut`, `sew` | cutting tool; the last and awl's `patterns:` | two recipe rows | recipes by the kit's cited paths | `--pattern` is a string resolved by the kit — an unknown word is `unknown-pattern` (shipped reason) |
+| commission | `order`, `menu` | Marrow's tariff in her room | `services: { boots: commission, shoes: commission }`, `makes:` | the tariff row; recipe by cited path | `order`'s shipped args |
+| footing | — (on its own) | — | hazard rows in a place's `props:` | staged with the place | — |
+| glass | `drop` | shipped | glass's and terracotta's `brokenTemplate` → `Shards` rows | at the break | — |
+| shoeing | `order`, `forge`, `fit` | Jory's tariff; forge and anvil; the horseshoe in hand | tariff row, recipe row, horseshoe rows | cited paths | `fit`'s `whole` must admit `FootingMixin` — ⚠ the fail-closed link |
+| `wind`, `adjust` | the two views | `MechanicalMovementMixin.commandContributions` — ⚠ a subclass with its own static shadows a base class's (the `SewingTool` note); mixins union, so the contribution must stay on the **mixin** | timepiece rows | shipped | `requires: [affords]` (shipped) |
+| wrist | `wear --left` | shipped | slots on the plan; `slotClaims` on watch rows | plan | `wear`'s `requires: WearableMixin` — a watch class must compose it |
+| Clock | `timer`, `stopwatch`, `alarm` | ⚠ the three views must reach a person with **no** Clock (to count, and to be told they have nothing) — contributed `self` by `Character`; the app adds nothing but its state | app row, listing, `installedApps` in `PrimaryAvatar.yaml` | restore re-hosts | `<span>` parsed by `WorldClockApi.durationSeconds`' grammar; a required arg with no default fails closed and silent — bare forms are separate rules |
+| things that time | same verbs | found by the controller among what the person holds, wears or reaches | testbed rows | staged | — |
+| reminders | `calendar add --remind`, `calendar snooze` | Calendar app (shipped) | entry fields | `Avatar.onCreate` re-arm | option value is a span |
+| body readings | `measure pulse|calm|body`, `analyze pulse` | innate verbs; the instrument is the worn smartwatch (capability `vitals`) | three rows under `PC/idea/reading/self/` | the catalogue's self-warm | `scope: [self]` for `calm`/`body`; `[subject, self]` for `pulse` |
+| footwear norm | — | — | a provision in a `law` document | `LawCatalogue.normAt` | — |
+| staging | `testharness …` | test world only | — | — | each new subcommand's args have defaults or are required with a reason |
+
+## Acceptance-criteria coverage
+
+| criterion | waves |
+|---|---|
+| two players, different heights, different shoe sizes | W1, W2 |
+| a shop lists sizes; buy your own; a wrong size said in words | W2 (⚑G1) |
+| a shoe made to a foot, by the cobbler or by hand | W3 |
+| a horse throws a shoe, goes lame, is shod; iron slips on wet stone | W4 (grip), W6 |
+| a centaur or satyr shod by the farrier | W6 |
+| tight shoes blister; socks take up a loose shoe | W2, W5 |
+| running in loose boots over a wet cobble at night can trip; careful by day does not | W4 |
+| glass left by one cuts another; the record names the leaver | W4 |
+| bare feet feel ice, collect filth, grip boards; calluses and scales take gravel | W4, W5 |
+| the lounge never trips anyone | W4 (default none), W7 |
+| timer, stopwatch, alarm, reminders; speaker wakes the room, the tap its wearer | W9 (⚑G2) |
+| a wristwatch worn, read, wound, set, drifting; a smartwatch shows its wearer only | W8, W10 |
+| all of it survives a restart | every wave's persisted fields; W11 step 25 |
+
+Nothing is unmapped. Three criteria are complete only when G1 and G2 are ruled.
+
+## Test & gate strategy
+
+**Unit tests** (colocated; anything touching the wired runtime imports `test-bootstrap`): `Inheritance` (mean,
+variance, heritability by arithmetic over 10 000 seeded keys; determinism); the chart-equals-plan invariant; `fitOn`
+by foot with and without socks; `gripAgainst` pairs; `stepClears` across each input, holding the others fixed — the
+proof that no draw exists is that the same inputs give the same answer 1 000 times; `presentAt` over a season;
+`tread` accrual and the callus half-life by arithmetic; `Horseshoe.loosen` to the throw; `rateNow` per term and a
+month's drift by arithmetic; timer/alarm re-arm from stored deadlines with a past deadline; `wakesTo` with `felt`;
+reminder arming; the one-shot trap's avoidance unchanged.
+
+**Blocking drive** (`packages/wire/tests/wearables.dirty.wire.test.ts`) — the exit criterion:
+
+| step | pace | staged twin / tool |
+|---|---|---|
+| 1, 3, 4, 5, 6, 9, 12, 13 | instant | — (players; step 3 uses the shipped light pin for night) |
+| 2 | instant | `testharness body measure` reads; two Extra copies in the testbed |
+| 7 | short | twin: `testharness body measure` small foot + a walked loop; the blister by distance, not time |
+| 8 | short | twin: `testharness clock advance 1d` between order and return |
+| 10, 11 | instant | weather pin (wet), light pin (dark), `testharness garment … <size>` |
+| 14 | instant | weather pin (frost), the testbed's mire and boards |
+| 15 | instant | `testharness reserve callus` |
+| 16 | instant | `testharness species` (shipped) to a dragonborn |
+| 17 | short | `testharness afflict`/BAC staging (shipped), light pin; the lounge and Market Street |
+| 17a | short | `testharness` sets the mare's shoe seat low (via `eval` on the testbed, the wire harness's shipped seam); weather pin |
+| 17b, 17c | instant | staged stock at the forge; `testharness species` for the hooved bodies |
+| 18 | instant | the testbed house rule |
+| 19, 20, 22 | short | twin: front-page's `testharness wall-advance` instead of four real minutes |
+| 21 | short | `testharness clock advance` to the alarm; a second sleeper |
+| 23 | short | `testharness clock advance 1d`; the air pin for warmth |
+| 24 | instant | a run on the testbed lane |
+| 25 | short | the harness restart |
+
+Every checkpoint is made to fail once on purpose before it is trusted (B2). **A state nothing could stage, and the
+tool this build owes for it:** a body's measurements (`body measure`), a hazard at a spot (`hazard`), a garment in
+a band (`garment`). Everything else rides shipped pins.
+
+**Soak drive** (`packages/wire/tests/wearables.soak.wire.test.ts`, the soak lane, after merge): S1 calluses over a
+month, S2 a season of hazards on the yard, S5 hoof and shoe wear over a month, S3 a watch's month of drift, S4 a
+sole walked through. Each outcome is also proved by arithmetic in a unit test above; none is in the blocking drive.
+
+**Walk:** `e2e/tests/wearables-walk.spec.ts`, once, at code-complete.
+
+`pnpm test` runs at code-complete and at `/finalize` only.
+
+## Risks & opens
+
+1. **The four blocking gaps.** G1, G2, G3 and G5 each stop part of a wave. The build records the gap and builds the
+   object side; it does not pick.
+2. **Every crossing now does more.** `tread` and the step run on every own-power crossing of every body, NPCs
+   included. Bound: O(layers at the feet + hazards in the place). Measure a crowded-room crossing before and after
+   in W4 (the crowded-rooms bench); a regression over the noise floor is a stop.
+3. **Mass follows stature (D4)** touches every mass reader. If the felt-cost pins or `species.dirty.wire` move for
+   an average body, the scale is wrong and is cut back to the fit read alone, recorded.
+4. **`sherds` becoming a hazard** changes potteries: a barefoot potter is cut on her own floor. Intended; the
+   census step confirms shod NPCs are untouched.
+5. **Module slots (D23)** is a change to the body-plan expander. If it cannot be done without a `lint:anatomy`
+   rise, the fallback (hoof slots on the plans) is a P2 question for the owner — stop and ask.
+6. **`fit` on a body** depends on how `FitController` dispatches today (not read in full at plan time).
+7. **`lint:characterization`'s producer ceiling** (D24). Routing through `Commons` is the plan; a rise is the
+   owner's.
+8. **Front-page.** W9 is sequenced behind it; a long delay leaves the build at W8 + W10 with W9 open. Not stubbed.
+9. **Culture-language** edits `Cast.ts`; W1 stays out of it. Its no-degree gate holds: nothing here reads a
+   person's culture.
+10. **`chattel`'s reset rule vs the shop's kept commissions** (P6) — checked at W3.
+11. **Extras spawned outside a place's `cast:`** share one size until their minter stamps a line (D3).
+12. **The `content` reset at deploy** must be on the MR.
+
+## Deferred seams
+
+- Real parents → [lineage-slate](../slates/society/lineage-slate.md): `Organism.bodyHeritage()` and
+  `Palate.heritage()`, to be filled from one parent record.
+- A size chart per species; relative charts → [textiles-slate](../slates/trades/textiles-slate.md).
+- Phone modes (screen · speaker · earbuds · vibrate) → [aether-devices-slate](../slates/engine/aether-devices-slate.md):
+  `LineCarrier.alerts` is the attach point.
+- The reference chain, local time, the clockmaker's trade and its Discipline → [horology-slate](../slates/engine/horology-slate.md):
+  the movement kind rows and `rateNow`'s terms are what a regulator corrects.
+- Hoof trimming as its own act, tack, the horse trade → horsemanship-slate: `horn` and the hoof slot.
+- A culture's barefoot practice read from the person → culture-slate: the `footwear` norm is the place's half.
+- Sock and foot washing → laundry-slate.
+- A born line for spawned animals (D3) → the spawn sweep's owner; one stamp.
+- A service a pack brings without a kernel switch arm → api-normalization-slate Part 8.
+
+## Critical files
+
+Read first, in this order:
+
+1. `docs/requirements/wearables-requirements.md`, `docs/slates/engine/wearables-slate.md`
+2. `S/lib/slot/Wearable.ts` (fit), `S/platform/idea/cmd/inventory/wearing/EquipControllerBase.ts`
+3. `S/lib/species/{Organism,Physiology,Species,BodyModule,Body}.ts`, `S/lib/creature/Creature.ts`,
+   `S/lib/stuff/Template.ts` (`_stageEntries`)
+4. `S/lib/hazard/{Hazard,HazardDelivery}.ts`, `S/lib/spatial/Mobile.ts` (`crossExit`),
+   `S/platform/idea/api/LocomotionLogic.ts` (`go`, `engageAround`), `S/lib/ground/Floor.ts`
+5. `S/lib/material/{Solidity,Integrity}.ts`, `S/lib/exertion/Exerting.ts`, `S/lib/metabolism/Metabolic.ts`
+6. `S/lib/retail/{Stock,HeldGoods}.ts`, `S/platform/thing/Tariff.ts`, `C/trade-tailoring/src/thing/*.ts`,
+   `C/trade-smithing/src/idea/cmd/crafting/ForgeController.ts`
+7. `S/lib/time/{Timekeeping,MechanicalMovement}.ts`, `S/platform/thing/Watch.ts`,
+   `TF/src/city/university-avenue/`
+8. `S/lib/calendar/*.ts`, `S/lib/augmentation/{AetherHost,AetherHosted,HasLine,LineCarrier}.ts`,
+   `S/platform/idea/{App,CalendarApp}.ts`, `S/platform/thing/Phone.ts`, `S/lib/supply/Battery.ts`
+9. `S/lib/sleep/SleepHabit.ts`, `S/lib/message/Sensor.ts`, `S/lib/instrument/Reading.ts`,
+   `S/platform/idea/reading/TimeReading.ts`
+10. `S/platform/idea/catalogue/LawCatalogue.ts`, `S/lib/cleanliness/Commons.ts`, `S/lib/narrative/Beat.ts`
+11. `TF/content/world/testbed/` and `TF/content/world/terminus/city/{mayfield-row/cobbler,general-store,university-avenue}/`
+12. The subsystem docs named in the requirements' cross-references, and `docs/review-questions.md`
+
+## Drive record
+
+*(appended at build time)*
