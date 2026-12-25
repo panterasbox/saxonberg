@@ -79,7 +79,11 @@ export class ArchiveLogic extends ApiLogic {
   @CallSecurity(ArchiveApiCallers)
   public async log(limit: number = LOG_ACTS): Promise<ArchiveAct[]> {
     const now = Date.now();
-    const rows = await ArchiveEvent.newest(Math.max(1, Math.min(limit, 500)));
+    // The newest rows, newest first, over the `{at: -1}` index (sweep-2 D39).
+    const rows = await ArchiveEvent.find<ArchiveEvent>(
+      {},
+      { sort: { at: -1 }, limit: Math.max(1, Math.min(limit, 500)) },
+    );
     return Promise.all(rows.map((r) => actOf(r.toFields(), now)));
   }
 

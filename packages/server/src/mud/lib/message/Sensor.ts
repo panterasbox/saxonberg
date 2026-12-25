@@ -138,9 +138,11 @@ export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
-     * Subclass-override delivery hook. Avatar overrides to multiplex
-     * to its connected Interactives; NPCs override for AI processing;
-     * default is a no-op.
+     * @hook The delivery extension point `onMessage` calls once the filter
+     * has had its say. An implementation REPLACES this no-op rather than
+     * extending it: `HasInteractiveMixin` sends the frame to the holder's
+     * connections, a played body also records it and stamps its feeds, an
+     * NPC hands it to its brain (sweep-2 D56).
      */
     protected handleMessage(_frame: MessageFrame): void {
       // Default: no-op.
@@ -169,9 +171,10 @@ export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     /**
-     * Subclass-override delivery hook for envelope frames. Avatar
-     * overrides to multiplex to its connected Interactives; NPCs and
-     * other Sensors default to no-op.
+     * @hook The envelope delivery extension point `onEnvelope` calls once
+     * the filter has had its say. An implementation REPLACES this no-op:
+     * `HasInteractiveMixin` sends the envelope to the holder's connections
+     * (sweep-2 D56); other Sensors keep the no-op.
      */
     protected handleEnvelope(_envelope: EnvelopeTemplate): void {
       // Default: no-op.

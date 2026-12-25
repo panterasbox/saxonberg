@@ -49,8 +49,6 @@ import type { ArrivalWatching } from "../../lib/connection/Player";
 import { Refusal } from "../../lib/errors";
 import type { CommandContributions } from "../../api/command";
 import type {
-  MessageFrame,
-  EnvelopeTemplate,
   CharGenRosterEntry,
   AccountStandingPayload,
   CharGenRosterPayload,
@@ -120,10 +118,13 @@ export interface CharacterDraft {
  * mixin's `commandContributions` now, so composing it is also what
  * keeps Login's verb set identical (pinned by Login.verbs.test.ts).
  */
-const LoginBase = SensorMixin(
-  SaxonbergClientMixin(
-    ClientStateMixin(
-      HasInteractiveMixin(
+// The sensor sits INSIDE the socket (sweep-2 D45, D56): its delivery hooks are
+// no-ops that `HasInteractiveMixin`'s replace — the avatar family composes
+// them the same way round (`Actor`).
+const LoginBase = SaxonbergClientMixin(
+  ClientStateMixin(
+    HasInteractiveMixin(
+      SensorMixin(
         CommandGiverMixin(Idea),
       ),
     ),
@@ -822,16 +823,4 @@ export default class Login extends LoginBase {
     }
   }
 
-  /** SensorMixin delivery — multiplex frames to the connected Interactive(s). */
-  protected override handleMessage(frame: MessageFrame): void {
-    for (const interactive of this.interactives) {
-      interactive.sendMessage(frame);
-    }
-  }
-
-  protected override handleEnvelope(envelope: EnvelopeTemplate): void {
-    for (const interactive of this.interactives) {
-      interactive.sendEnvelope(envelope);
-    }
-  }
 }

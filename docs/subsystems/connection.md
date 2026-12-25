@@ -418,17 +418,22 @@ proper `transfer` happens inside `enter()` (next phase).
 ### ⭐ The socket and the session are two mixins (sweep-2 W6a)
 
 `HasInteractiveMixin` is **the socket** — the connection set, the routing
-table, the `prompt` verb, the residency veto, the portrait and the derived
-presence status — and anything a human can be behind composes it (`Login`
-too). `PlayerMixin` (`lib/connection/Player.ts`, `Mixins.Player`) is **the
+table, delivery (`sendMessage` to every connection; the sensor's
+`handleMessage` / `handleEnvelope`, which send a frame to the holder's own
+connections as it is), the `prompt` verb, the residency veto, the portrait
+and the derived presence status — and anything a human can be behind
+composes it (`Login` too, with `SensorMixin` inside it, as the avatar family
+has). A played body's `Avatar.handleMessage` replaces the delivery: it also
+records the frame, stamps its feeds, and reaches the live body while parked. `PlayerMixin` (`lib/connection/Player.ts`, `Mixins.Player`) is **the
 session's life on a played body**: `enter` and its steps, the presence
 announcements, `onLinkdead`, the drop and its grace, the sign-out holds and
 retirement, `claimForLogin` / `retireIfSessionless`, `lastSeen` and
-`leftAtS`, and the trigger that bills a return as a night. It composes
-outermost on the `Avatar` family's base, so all three bodies carry it, and
-**never** on `Login`. The periodic save is the body of record's alone
-(`PrimaryAvatar`, owner ruling H1); parking stays on `Avatar` (H2 open —
-a shade can cross into a circle).
+`leftAtS`, and the trigger that bills a return as a night. It composes on
+the `Avatar` family's base just inside `WardrobeMixin`, so all three bodies
+carry it, and **never** on `Login`. The periodic save is the body of
+record's alone (`PrimaryAvatar`, owner ruling H1); parking stays on the
+whole `Avatar` family (the owner, 2026-12-25 — a shade can cross into a
+circle).
 
 Below, `Avatar.enter` / `Avatar.onLinkdead` name the member as every body
 answers it; the code is `PlayerMixin`'s.

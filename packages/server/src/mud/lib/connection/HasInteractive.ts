@@ -37,7 +37,7 @@ import type { EvictionContext } from '../stuff/Stuff';
 import type Interactive from '../../platform/idea/Interactive';
 import { ShellApi } from '../../api/shell';
 import { StuffApi } from '../../api/stuff';
-import type { PresenceStatus, RoutingRule } from '@saxonberg/types';
+import type { EnvelopeTemplate, MessageFrame, PresenceStatus, RoutingRule } from '@saxonberg/types';
 // eslint-disable-next-line no-restricted-imports -- the F2 object face: a session holder's presenceStatus() forwards into the presence logic singleton exactly as the api/social facade does (the Combustible/Energized precedent)
 import { PresenceLogic } from '../../platform/idea/api/PresenceLogic';
 import { AccountLink } from '../identity/AccountLink';
@@ -89,6 +89,9 @@ export interface HasInteractive {
   /** Fired when the connection count drops to zero. */
   onLinkdead?(): void;
 
+  /** Send a message to every connection this holder has (P30). */
+  sendMessage(message: unknown): void;
+
   /**
    * This holder's feed-routing table: where each frame it is told lands
    * on the client. Empty unless the holder keeps one (H3: `Login` keeps
@@ -115,6 +118,7 @@ export interface HasInteractive {
   presenceStatus(): PresenceStatus;
 }
 
+// mixin-order: outside SensorMixin -- handleMessage, handleEnvelope: the socket's delivery replaces the sensor's no-op hooks (sweep-2 D56)
 export function HasInteractiveMixin<TBase extends MixinConstructor>(Base: TBase) {
   return class HasInteractiveMixin extends Base {
     static _mixinName: string = 'HasInteractiveMixin';
@@ -196,6 +200,35 @@ export function HasInteractiveMixin<TBase extends MixinConstructor>(Base: TBase)
 
     public hasLiveSession(): boolean {
       return this.isConnected();
+    }
+
+    /**
+     * Send a message to every connected Interactive (broadcast) — every
+     * connection, as it always was (P30).
+     */
+    public sendMessage(message: unknown): void {
+      for (const interactive of this.interactives) {
+        interactive.send(message);
+      }
+    }
+
+    /**
+     * The sensor's delivery, for a holder with a human behind it: every
+     * frame it is told goes to each of its connections, as it is — no feed
+     * is stamped here (a played body stamps its own routing; a `Login`'s
+     * frames carry none, as they never did).
+     */
+    protected handleMessage(frame: MessageFrame): void {
+      for (const interactive of this.interactives) {
+        interactive.sendMessage(frame);
+      }
+    }
+
+    /** The sensor's envelope delivery: each connection gets the envelope. */
+    protected handleEnvelope(envelope: EnvelopeTemplate): void {
+      for (const interactive of this.interactives) {
+        interactive.sendEnvelope(envelope);
+      }
     }
 
     /**

@@ -153,17 +153,6 @@ export default class ArchiveEvent extends Document {
     if (fields.reason !== undefined) this.reason = fields.reason;
   }
 
-  /**
-   * The newest `limit` rows, newest first (the `{at: -1}` index).
-   *
-   * ⚠ The one static left of the class's five (sweep-2 D39): its read is an
-   * allowlisted `lint:set-scans` line, and moving the read re-keys that line,
-   * which `lint:ceiling-rises` counts as an added line — the owner's call.
-   */
-  static async newest(limit: number): Promise<ArchiveEvent[]> {
-    return ArchiveEvent.find<ArchiveEvent>({}, { sort: { at: -1 }, limit });
-  }
-
   /** The row's fields, plain. */
   toFields(): ArchiveEventFields {
     return {

@@ -1081,15 +1081,6 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /**
-   * Send a message to all connected Interactives (broadcast).
-   */
-  public sendMessage(message: unknown): void {
-    for (const interactive of this.interactives) {
-      interactive.send(message);
-    }
-  }
-
-  /**
    * ⭐ Held, never silent (aether-devices D8). A frame that came over the
    * aether and cannot be taken now — no tuner, Messages missing, a screen
    * you cannot see — is HELD by the person's comms before the sense gate
@@ -1135,9 +1126,11 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /**
-   * SensorMixin.handleMessage override — deliver to every connected
-   * Interactive (multiplexing). Reached after `filterMessage` (the
-   * shadowable extension point on SensorMixin) has had its say.
+   * The played body's delivery — `HasInteractiveMixin`'s sends a frame to
+   * the holder's own connections as it is; a person's also records it,
+   * stamps its feeds, and reaches the live body while this one is parked.
+   * Reached after `filterMessage` (the shadowable extension point on
+   * SensorMixin) has had its say.
    */
   protected override handleMessage(frame: MessageFrame): void {
     /*
@@ -1210,8 +1203,9 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /**
-   * SensorMixin.handleEnvelope override — multiplex the envelope to
-   * every connected Interactive. Reached after `filterEnvelope` (the
+   * The played body's envelope delivery — `HasInteractiveMixin`'s, but
+   * reaching the live body while this one is parked. Reached after
+   * `filterEnvelope` (the
    * shadowable extension point on SensorMixin). When `interactives`
    * is empty (netdead Avatar) the for-each is a no-op but the
    * `handleEnvelope` body itself runs, so server-side reactions

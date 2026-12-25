@@ -90,7 +90,6 @@ D1 | packages/server/src/mud/api/standing.ts | StandingApi.rollOf | User.find | 
 M2 | packages/server/src/mud/api/stuff.ts | StuffApi.registryReadStats | registryReads.values() | LEGIT | registry read stats (admin)
 D3 | packages/server/src/mud/lib/advancement/Advancement.ts | AdvancementMixin.transcriptEntries | TranscriptEntry.find | FP | query is {owner[,discipline]}, indexed
 M1 | packages/server/src/mud/lib/archetype/Archetype.ts | Archetype.effectiveRows | allRecipes | sweep-5 | bounded (census FINE): scans every recipe for one industry; content-bounded
-D1 | packages/server/src/mud/lib/archive/ArchiveEvent.ts | ArchiveEvent.newest | ArchiveEvent.find | FP | {at:-1} indexed sort+limit (archive log)
 D1 | packages/server/src/mud/lib/banking/AccountBalance.ts | AccountBalance.warm | AccountBalance.find | LEGIT | boot warm builds the kept balance index
 M2 | packages/server/src/mud/lib/banking/AccountBalance.ts | AccountBalance.cached | index.entries() | FP | ACCESSOR of the warmed index
 M2 | packages/server/src/mud/lib/banking/AccountBalance.ts | AccountBalance.cachedOverdraftByCurrency | entries.values() | LEGIT | conservation audit overdraft
@@ -104,10 +103,12 @@ D1 | packages/server/src/mud/lib/banking/SupplyAggregate.ts | SupplyAggregate.wa
 M2 | packages/server/src/mud/lib/banking/SupplyAggregate.ts | SupplyAggregate.allCached | index.entries() | FP | ACCESSOR of the warmed index
 M1b | packages/server/src/mud/lib/behavior/restocks.ts | isFungible | findAllByTemplatePath | FP | trie keyed lookup, takes [0]
 M1b | packages/server/src/mud/lib/boundary/Exitable.ts | ExitableMixin.getObviousNeighbours | findAllByTemplatePath | FP | trie keyed lookup per exit
-M2c | packages/server/src/mud/lib/character/Avatar.ts | Avatar.sendMessage | for-of interactives | FP | per-object own interactives
 D1 | packages/server/src/mud/lib/chattel/ChattelRecord.ts | ChattelRecord.findAll | ChattelRecord.find | LEGIT | boot index rebuild source
 M1 | packages/server/src/mud/lib/command/CommandController.ts | CommandController.resolveScreen | findByMixin | sweep-5 | census WARM; keep: index displays by paired driver on pair/unpair
 D1 | packages/server/src/mud/lib/config/AppSettings.ts | AppSettings.warm | AppSettings.find | LEGIT | boot warm
+M2c | packages/server/src/mud/lib/connection/HasInteractive.ts | HasInteractiveMixin.handleEnvelope | for-of interactives | FP | a holder's own sockets (tiny per-object set; was Login.handleEnvelope, sweep-2 D45)
+M2c | packages/server/src/mud/lib/connection/HasInteractive.ts | HasInteractiveMixin.handleMessage | for-of interactives | FP | a holder's own sockets (tiny per-object set; was Login.handleMessage, sweep-2 D45)
+M2c | packages/server/src/mud/lib/connection/HasInteractive.ts | HasInteractiveMixin.sendMessage | for-of interactives | FP | per-object own interactives (was Avatar.sendMessage, sweep-2 D45)
 M2c | packages/server/src/mud/lib/connection/HasInteractive.ts | HasInteractiveMixin.getPortraitUrl | for-of interactives | FP | per-object own interactives
 D4 | packages/server/src/mud/lib/document/DocumentCatalogue.ts | DocumentCatalogue.named | DocumentApi.listOfKind | sweep-5 | census WARM; keep: keyword index per kind kept on document save/delete
 M3 | packages/server/src/mud/lib/document/DocumentCatalogue.ts | DocumentCatalogue.all | DocumentApi.listOfKind() | LEGIT | whole-kind read used to build catalogue indexes/snapshots
@@ -143,9 +144,8 @@ M1b | packages/server/src/mud/lib/vitals/Vitals.ts | VitalsMixin.renewSustained 
 M1b | packages/server/src/mud/lib/vitals/Vitals.ts | VitalsMixin.shockCircuitLive | findAllByTemplatePath | FP | trie keyed lookup by identity path
 M3 | packages/server/src/mud/lib/wiki/Section.ts | Sections.find | Sections.list() | FP | parses one wiki body's sections
 M3 | packages/server/src/mud/lib/wiki/components/materials.ts | WikiMaterials.render | MaterialApi.all() | sweep-5 | bounded (census FINE): filters every authored material by capability/kind; bounded content set, frozen output
-M2c | packages/server/src/mud/platform/idea/Login.ts | Login.handleEnvelope | for-of interactives | FP | a Login's own sockets (tiny per-object set)
-M2c | packages/server/src/mud/platform/idea/Login.ts | Login.handleMessage | for-of interactives | FP | a Login's own sockets (tiny per-object set)
 D4 | packages/server/src/mud/platform/idea/ShipRegister.ts | ShipRegister.entries | DocumentApi.list | LEGIT | whole-register listing over an indexed path prefix (caller not found; entryNamed is keyed)
+D1 | packages/server/src/mud/platform/idea/api/ArchiveLogic.ts | ArchiveLogic.log | ArchiveEvent.find | FP | {at:-1} indexed sort+limit (archive log; was ArchiveEvent.newest, sweep-2 D39)
 D4 | packages/server/src/mud/platform/idea/api/AccessTokenLogic.ts | AccessTokenLogic.held | DocumentApi.accessTokensOf | FP | card-key indexed read (playerId)
 M2 | packages/server/src/mud/platform/idea/api/AccessTokenLogic.ts | AccessTokenLogic.stampUse | for-of lastStamped | FP | prunes a tiny last-minute throttle map
 M1 | packages/server/src/mud/platform/idea/api/AddressLogic.ts | AddressLogic.settleStreetLighting | findByMixin | LEGIT | nightly settlement of every lit street (whole-set by design)
