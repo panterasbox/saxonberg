@@ -81,7 +81,7 @@ export interface HouseRule {
   readonly carryShare: number;
   /** This share of the house's total weight must hold support or oppose. */
   readonly quorumShare: number;
-  /** Game seconds for a position to reach its full weight. */
+  /** Real seconds for a position to reach its full weight. */
   readonly buildPeriodS: number;
   /** The real second counted. */
   readonly atS: number;

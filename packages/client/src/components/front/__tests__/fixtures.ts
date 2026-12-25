@@ -43,7 +43,6 @@ const HIRING: FrontResponse["hiring"] = {
       ],
     },
   ],
-  also: [],
 };
 
 /**

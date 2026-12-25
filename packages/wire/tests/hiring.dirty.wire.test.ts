@@ -882,7 +882,7 @@ suite('hiring — an ad, an application (W2)', () => {
    * staged anonymous route (`/auth/test-front` — the real route's own
    * fan-out, no memo) signed out: the guild's box with its member count and
    * *membership is unpaid*, every employer with *filled of total* and pay,
-   * *Shop hands* under ALSO HIRING, and no participant's name, answer or
+   * and no participant's name, answer or
    * note anywhere in it. Step 19 is the session half of the link — `job ad
    * <path>` signed in, from anywhere — and the staged Lamplighters' Guild
    * (full, its ad closed) has no box. The round trip through sign-in is the
@@ -899,7 +899,7 @@ suite('hiring — an ad, an application (W2)', () => {
       return { text: JSON.stringify(hiring ?? null), hiring };
     }
 
-    it("step 18 [instant · player] — signed out, Make's block: the guild, its members, every employer with filled of total and pay, *Shop hands* under ALSO HIRING; no participant's name", async () => {
+    it("step 18 [instant · player] — signed out, Make's block: the guild, its members, every employer with filled of total and pay; no participant's name", async () => {
       const { text, hiring } = await frontHiring();
       expect(hiring, text).toBeDefined();
       const guild = hiring!.guilds.find((g) => g.name === "the Moderators' Guild");
@@ -923,12 +923,6 @@ suite('hiring — an ad, an application (W2)', () => {
         line: 'keeps order on the floor',
       });
       expect(guild!.employers.some((e) => e.name === "Pantera's Box Studios"), text).toBe(false);
-      expect(hiring!.also.length).toBeLessThanOrEqual(3);
-      expect(hiring!.also, text).toContainEqual({
-        title: 'Shop hands',
-        where: 'the testbed chandlery',
-        path: '/world/terminus/ads/testbed/shop-hands',
-      });
       // ⭐ The anonymous read carries no participant: no handle, no answer, no note.
       for (const word of [
         founder.handle,

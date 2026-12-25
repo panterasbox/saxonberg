@@ -434,15 +434,6 @@ export class FloorApi {
   }
 
   /**
-   * One house's roll by its key — its whole weight and how many are on it —
-   * and nothing more (the front page's Fund row is the capital house's,
-   * G20). ⭐ Public whoever holds the body (R2): a count, never a name.
-   */
-  public static houseFigures(houseKey: string, inBody?: string): Promise<{ total: number; members: number }> {
-    return logic().houseFigures(houseKey, inBody);
-  }
-
-  /**
    * ⭐ Who holds a body's seat now (bodies D150, D151) — an identity path,
    * or `null` while it is vacant: the read a `body-seat` authority resolves
    * through (its caretaker acts while the seat is vacant — the authority's

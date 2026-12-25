@@ -446,9 +446,10 @@ export class StandingApi {
    * somebody who has not signed in yet — in whole units. One number and no
    * holder, so it is Public: the front page shows it to anyone (B6). Prime
    * subs are not in it (nobody can ever claim them), nor the founder's match.
+   * `null` while the ledger is not read yet: never a claimed zero.
    */
   @CallSecurity(SecurityPolicies.Public)
-  public static unclaimedFund(): number {
+  public static unclaimedFund(): number | null {
     return ledgerLogic().unclaimedFund();
   }
 

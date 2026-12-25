@@ -278,11 +278,15 @@ function FundBlock({ fund }: { fund: NonNullable<FrontResponse["fund"]> }): JSX.
         </Row>
       ) : null}
       <div style={{ display: "flex", flexDirection: "column", paddingTop: 10 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 20 }}>
-          <What>Unclaimed Capital standing</What>
-          <What data-testid="fund-unclaimed">{fund.unclaimed.toLocaleString("en-US")}</What>
-        </div>
-        <Line>Donations from Twitch, YouTube and Kick land here until the person who gave signs in.</Line>
+        {fund.unclaimed !== undefined ? (
+          <>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 20 }}>
+              <What>Unclaimed Capital standing</What>
+              <What data-testid="fund-unclaimed">{fund.unclaimed.toLocaleString("en-US")}</What>
+            </div>
+            <Line>Donations from Twitch, YouTube and Kick land here until the person who gave signs in.</Line>
+          </>
+        ) : null}
         <GoldLink $strong href="#signin" data-testid="claim-inside">
           Claim yours inside
         </GoldLink>

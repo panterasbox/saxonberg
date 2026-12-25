@@ -47,6 +47,8 @@ describe("answerOpener", () => {
 
   it("no opener: not a popup — the flag is dropped and the page carries on", () => {
     Object.defineProperty(window, "opener", { configurable: true, value: null });
+    // A tab the person opened themselves: the browser will not let it close.
+    vi.spyOn(window, "close").mockImplementation(() => undefined);
     window.history.replaceState({}, "", "/?auth=success&via=twitch&popup=1");
     expect(answerOpener()).toBe(false);
     expect(window.location.search).toBe("?auth=success&via=twitch");
@@ -54,6 +56,44 @@ describe("answerOpener", () => {
 
   it("an ordinary load is not a popup", () => {
     expect(answerOpener()).toBe(false);
+  });
+});
+
+/** One same-origin channel, as every page and popup of the origin shares it. */
+class FakeChannel {
+  static open = new Set<FakeChannel>();
+  onmessage: ((e: { data: unknown }) => void) | null = null;
+  constructor(readonly name: string) {
+    FakeChannel.open.add(this);
+  }
+  postMessage(data: unknown): void {
+    for (const c of FakeChannel.open) if (c !== this && c.name === this.name) c.onmessage?.({ data });
+  }
+  close(): void {
+    FakeChannel.open.delete(this);
+  }
+}
+
+describe("a popup cut off from its opener (finalize audit 10)", () => {
+  it("⭐ reads as closed, so the page re-reads who is signed in; its answer still arrives, once", () => {
+    vi.stubGlobal("BroadcastChannel", FakeChannel);
+    vi.useFakeTimers();
+    const popup = { closed: true };
+    vi.spyOn(window, "open").mockReturnValue(popup as Window);
+    const done = vi.fn();
+    startSignIn("http://x/auth/google", false, done);
+    vi.advanceTimersByTime(2_000);
+    expect(done.mock.calls).toEqual([[null]]);
+    // The popup comes home with no opener: the channel carries its answer.
+    Object.defineProperty(window, "opener", { configurable: true, value: null });
+    vi.spyOn(window, "close").mockImplementation(() => undefined);
+    window.history.replaceState({}, "", "/?auth=age&popup=1");
+    answerOpener();
+    window.history.replaceState({}, "", "/?auth=age&popup=1");
+    answerOpener();
+    expect(done.mock.calls).toEqual([[null], [{ type: "sx-auth", result: "age", via: null }]]);
+    expect(FakeChannel.open.size).toBe(0);
+    vi.unstubAllGlobals();
   });
 });
 

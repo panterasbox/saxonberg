@@ -44,7 +44,6 @@ import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import path from "path";
 import type {
-  FrontAd,
   FrontEmployer,
   FrontEvent,
   FrontFund,
@@ -83,6 +82,8 @@ const CARRIERS: ReadonlySet<string> = new Set(PROGRAM_CARRIERS);
  * slice thirteen times in one session, so blocks blinked out.
  */
 const SLICE_BUDGET_MS = 4000;
+/** A running read older than this is given up on, and the next visitor starts another. */
+const JOIN_MS = 60_000;
 /** How long a non-show read's answer is reused across visitors (D28). */
 const MEMO_MS = 15_000;
 /**
@@ -144,6 +145,8 @@ class SliceOverBudget extends Error {}
 
 export class FrontRoutes {
   /** Non-show reads, reused for {@link MEMO_MS} (success only: a failure is retried). */
+  /** The memoized reads running now, by slice — joined, never repeated. */
+  static #pending = new Map<keyof MemoSlices, { at: number; read: Promise<unknown> }>();
   static #memo: { [K in keyof MemoSlices]?: MemoEntry<MemoSlices[K]> } = {};
   /** A policy page's conversion, reused for {@link POLICY_MEMO_MS}. */
   static #policies = new Map<FrontPolicy["name"], MemoEntry<FrontPolicy>>();
@@ -228,7 +231,7 @@ export class FrontRoutes {
   }
 
   /**
-   * ⭐ The body (D28): three concurrent reads, each absent alone. Never
+   * ⭐ The body (D28): the slices, read at once and each absent alone. Never
    * throws — every read is caught in its own slice.
    */
   public static async answer(
@@ -251,9 +254,9 @@ export class FrontRoutes {
       FrontRoutes.memoSlice("body", memo, () => FloorApi.calendarOf()),
       // ⭐ People inside (D21): every live connection, read every time.
       FrontRoutes.slice("inside", async () => ConnectionApi.getConnectionCount()),
-      // ⭐ Play (D18): the front page's board's open supply orders.
+      // ⭐ Play (D81): what every house has posted, goods and gigs.
       FrontRoutes.memoSlice("play", memo, () => FrontRoutes.readPlay()),
-      // ⭐ Fund (D20, D24): the books' last complete month and the unclaimed total.
+      // ⭐ Fund (D20, D24): the books' month and the unclaimed total.
       FrontRoutes.memoSlice("fund", memo, async () => FrontRoutes.readFund(nowMs)),
     ]);
     const out: FrontResponse = {};
@@ -264,7 +267,7 @@ export class FrontRoutes {
     if (links && Object.keys(links).length > 0) out.links = links;
     if (hiring) {
       const row = FrontRoutes.hiringRow(hiring);
-      if (row.guilds.length > 0 || row.also.length > 0) out.hiring = row;
+      if (row.guilds.length > 0) out.hiring = row;
     }
     if (typeof inside === "number") out.inside = inside;
     if (play) out.play = FrontRoutes.playRow(play);
@@ -291,10 +294,11 @@ export class FrontRoutes {
     return { goods: goods.rows, gigs, total: goods.total + runs.total + seats.total };
   }
 
-  /** Fund's read: the books' month (absent until the books hold it) and the unclaimed total (0 shows). */
+  /** Fund's read: the books' month (absent until the books hold it) and the unclaimed total (0 shows; absent while the ledger is not read). */
   private static readFund(nowMs: number): FrontFund {
     const costs = AppApi.books(nowMs);
-    return { ...(costs ? { costs } : {}), unclaimed: StandingApi.unclaimedFund() };
+    const unclaimed = StandingApi.unclaimedFund();
+    return { ...(costs ? { costs } : {}), ...(unclaimed !== null ? { unclaimed } : {}) };
   }
 
   /** A policy page as MML, converted once a minute at most (D27). */
@@ -340,7 +344,8 @@ export class FrontRoutes {
 
   /** Fund, projected onto its frozen wire shape: dollars in cents and one number — never who paid. */
   private static fundRow(fund: FrontFund): FrontFund {
-    const out: FrontFund = { unclaimed: fund.unclaimed };
+    const out: FrontFund = {};
+    if (fund.unclaimed !== undefined) out.unclaimed = fund.unclaimed;
     if (fund.costs) {
       const c = fund.costs;
       out.costs = { month: c.month, costsCents: c.costsCents, supportCents: c.supportCents, estimated: c.estimated };
@@ -373,11 +378,25 @@ export class FrontRoutes {
     const now = Date.now();
     const held = FrontRoutes.#memo[name] as MemoEntry<MemoSlices[K]> | undefined;
     if (memo && held && now - held.at < MEMO_MS) return held.value;
-    const value = await FrontRoutes.slice(name, read);
-    if (memo && value !== undefined) {
-      (FrontRoutes.#memo as Record<K, MemoEntry<MemoSlices[K]>>)[name] = { at: now, value };
+    if (!memo) return FrontRoutes.slice(name, read);
+    // ⭐ One read in flight for however many visitors ask (P36): a read that
+    // overruns its budget is still running, and is joined, never repeated.
+    const running = FrontRoutes.#pending.get(name);
+    let pending = running && now - running.at < JOIN_MS ? (running.read as Promise<MemoSlices[K]>) : undefined;
+    if (pending === undefined) {
+      const mine = read()
+        .then((value) => {
+          (FrontRoutes.#memo as Record<K, MemoEntry<MemoSlices[K]>>)[name] = { at: Date.now(), value };
+          return value;
+        })
+        .finally(() => {
+          if (FrontRoutes.#pending.get(name)?.read === mine) FrontRoutes.#pending.delete(name);
+        });
+      FrontRoutes.#pending.set(name, { at: now, read: mine });
+      pending = mine;
     }
-    return value;
+    const joined = pending;
+    return FrontRoutes.slice(name, () => joined);
   }
 
   /**
@@ -452,12 +471,7 @@ export class FrontRoutes {
       if (g.description) out.description = g.description;
       return out;
     };
-    const ad = (a: FrontAd): FrontAd => {
-      const out: FrontAd = { title: a.title, path: a.path };
-      if (a.where) out.where = a.where;
-      return out;
-    };
-    return { guilds: hiring.guilds.map(guild), also: hiring.also.slice(0, 3).map(ad) };
+    return { guilds: hiring.guilds.map(guild) };
   }
 
   /** One calendar row, projected onto its frozen wire shape. */

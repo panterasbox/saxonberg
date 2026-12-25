@@ -234,7 +234,7 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
   /**
    * ⭐ A bottle of gin for sale on the supplier's counter at its posted
    * price: what the reward reimburses (owner, 2026-12-17 — the goods at
-   * the supplier's posted prices plus the carriage).
+   * the supplier's posted prices).
    */
   function ginOnCounter(price = GIN_PRICE, path = GIN_BOTTLE): Package {
     const b = ginBottle(path);

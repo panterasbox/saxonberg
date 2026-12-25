@@ -306,7 +306,7 @@ roll), two basins with soap dishes, the reclaimer; its floor a worked one.
 The lounge rooms stand in their pocket's air (`/world/lounge/idea/biome`,
 299 K). Supplies are on the bar's par sheet (`parLines` `toilet-paper`, 600
 sheets, and `soap`, 4 bars, from Market Street's restaurant supply): the
-head bartender's `restocks` posts the carriage bounty, a runner buys and
+head bartender's `restocks` posts the order, a runner buys and
 sets it on the receiving bench, and the rail fills. A paper roll is a stack
 of 200 sheets, sold by the sheet.
 

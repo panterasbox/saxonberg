@@ -68,11 +68,6 @@ import type { FieldMeta } from '../../../lib/mixin';
  * the opening rail among them, and every restart after restores the record
  * instead. The cast is never captured (a `Behaved` body is cast, not
  * content) and is re-seeded from `cast:`.
- *
- * ⚠ The plan kept a back-bar and an ice bin instead (`KeptBarStation`,
- * `KeptIceBin`); `lint:instanceable` invariant 15 refuses that — *only
- * containers and bodies keep* (persistence-model N19): a thing is kept by
- * its container, and the rail's container is this room.
  */
 export default class Bar extends PersistentHall {
   static fieldMeta: FieldMeta = {};

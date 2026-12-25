@@ -14,6 +14,8 @@ import { PersistApi } from '../../../../api/persist';
 import { CompactApi } from '../../../../api/compact';
 import { ConnectionApi } from '../../../../api/connection';
 import { GroupApi } from '../../../../api/group';
+import { ZoneApi } from '../../../../api/zone';
+import { ContractApi } from '../../../../api/contract';
 import { ParcelApi } from '../../../../api/parcel';
 import { BankingApi } from '../../../../api/banking';
 import { ExecutionContextApi } from '../../../../api/execution-context';
@@ -66,6 +68,11 @@ beforeEach(() => {
   vi.spyOn(BankingApi, 'retire').mockImplementation(async (account, amount, reason) => {
     retired.push({ account, minor: amount.minor, reason });
   });
+  vi.spyOn(ParcelApi, 'heldUnitsOf').mockImplementation(async (who) =>
+    (who === '/platform/agent/Avatar/p2' ? [{ getExtent: () => '/test/dorm/room' }] : []) as never);
+  vi.spyOn(ParcelApi, 'revokeUse').mockResolvedValue(true as never);
+  vi.spyOn(ZoneApi, 'resolveEnclosingZoneForPath').mockResolvedValue(null as never);
+  vi.spyOn(ContractApi, 'closePostingsOf').mockResolvedValue(1);
   vi.spyOn(PersistApi, 'whenQuiet').mockResolvedValue(true);
   vi.spyOn(PersistApi, 'deleteMany').mockImplementation(async (collection, filter) => {
     deleted.push({ collection, filter });
@@ -91,6 +98,20 @@ describe('PlayerApi.closeAccounts (front-page D15)', () => {
     for (const c of [Collections.HolderSnapshots, Collections.PlayerFrames, Collections.Transcripts, Collections.Beliefs, Collections.DispositionEvents]) {
       expect(JSON.stringify(deleted.find((d) => d.collection === c)?.filter)).toContain('/platform/agent/Avatar/p1');
     }
+  });
+
+  it('⭐ keeps no address it signed in from; a ban\'s own rows stay (finalize audit 3)', async () => {
+    await atTheDoor(() => PlayerApi.closeAccounts(['u1'], 'account closed'));
+    expect(deleted).toContainEqual({ collection: Collections.AccountAddresses, filter: { userId: 'u1', kind: { $in: ['signup', 'signin'] } } });
+  });
+
+  it('⭐ what it let goes back, and what it posted closes before its balance is retired (finalize audit 9)', async () => {
+    await atTheDoor(() => PlayerApi.closeAccounts(['u1'], 'account closed'));
+    expect(ParcelApi.revokeUse).toHaveBeenCalledWith('/test/dorm/room', '/platform/agent/Avatar/p2');
+    expect(ContractApi.closePostingsOf).toHaveBeenCalledWith('/platform/agent/Avatar/p1', 'account closed');
+    expect(vi.mocked(ContractApi.closePostingsOf).mock.invocationCallOrder[0]!).toBeLessThan(
+      vi.mocked(BankingApi.retire).mock.invocationCallOrder[0]!,
+    );
   });
 
   it('⭐ touches no ledger line: nothing deleted from an append-only ledger; the reserve memo is the fact, never why', async () => {

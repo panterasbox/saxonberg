@@ -864,7 +864,7 @@ async function expireStale(record: ContractRecord): Promise<ContractRecord> {
   // (D83): asked lazily at every touch, so a run whose orders closed some
   // other way (one lapsed, one withdrawn) closes too.
   if (current.state === "open" && current.clause?.condition.template === "courier") {
-    await reconcileCourierRunOf(current.issuer.templatePath);
+    await reconcileCourierRunOf(current.issuer.templatePath, current.issuerAccountId);
     current = (await ContractRecord.findByContractId(current.contractId)) ?? current;
   }
   return current;
@@ -1003,7 +1003,7 @@ async function postImpl(spec: GigSpec): Promise<PostGigResult> {
   // ⭐ A house's goods order is demand for a courier run (D83): the house's
   // one run goes up with its first order its suppliers sell.
   if (posted.ok && issuer.party.kind === "business" && spec.condition.template === "supply") {
-    await reconcileCourierRunOf(issuer.party.templatePath);
+    await keepCourierRun(issuer.party.templatePath, issuer.accountId);
   }
   return posted;
 }
@@ -1332,6 +1332,11 @@ async function completeImpl(contractId: string): Promise<CompleteResult> {
   if (dest && conditionHoldsAt(dest, condition)) verified = true;
   if (!verified && (await hasValidFulfilledRow(record, key))) verified = true;
   if (!verified) return { ok: false, reason: "the delivery isn't done" };
+  // ⭐ A house pays for goods it does not already hold (front-page finalize):
+  // its own keg, lifted off its shelf and set on its bench, is no delivery.
+  if (dest && condition.template === "supply" && deliveredCount(dest, condition, record.issuer) < new Condition(condition).countOf() - 1e-6) {
+    return { ok: false, reason: "the delivery isn't done" };
+  }
 
   // An open-bounty pays from the escrow held at post; an exclusive from
   // the escrow held at claim. Either way the stake must be in flight.
@@ -1370,14 +1375,32 @@ async function completeImpl(contractId: string): Promise<CompleteResult> {
     );
   }
 
+  const settle = (): Promise<CompleteResult> => settleGig(contractId, record.claimMode === "exclusive", key, payee, condition, dest);
+  // ⭐⭐ A house's order and its courier run settle in the house's one section
+  // (D83): from the order's flip to the run's pay, nobody else's touch — a
+  // second delivery, a page's read — finds the order gone and the run idle.
+  return condition.template === "supply" && record.issuer.kind === "business"
+    ? courierRuns.run(record.issuer.templatePath, settle)
+    : settle();
+}
+
+/** {@link completeImpl}'s settle, after every refusal: the flip, the stake, the goods' title, the house's run, the issuer told. */
+async function settleGig(
+  contractId: string,
+  exclusive: boolean,
+  key: string,
+  payee: string,
+  condition: ConditionData,
+  dest: Stuff | null,
+): Promise<CompleteResult> {
   // ⭐⭐ Claimed before the stake moves (D3): re-read, check, flip terminal
   // and save in the contract's one section — a concurrent second
   // `complete` waits, finds the gig settled, and is refused with the state
   // it found. One release, never two.
-  let was: ContractRecord["state"] = record.state;
+  let was: ContractRecord["state"] = "open";
   const fresh = await claimRecord(contractId, (r) => {
     if (r.state !== "open" && r.state !== "claimed") return false;
-    if (r.claimMode === "exclusive" && r.claimant !== key) return false;
+    if (exclusive && r.claimant !== key) return false;
     was = r.state;
     r.state = "settled";
     r.settledBy = key;
@@ -1390,7 +1413,7 @@ async function completeImpl(contractId: string): Promise<CompleteResult> {
     txId = await BankingApi.escrowRelease(
       contractId,
       payee,
-      Money.of(record.rewardMinor, BankingApi.compactCurrency()),
+      Money.of(fresh.rewardMinor, BankingApi.compactCurrency()),
     );
   } catch (err) {
     // The stake did not move: the gig stands as it was.
@@ -1417,21 +1440,27 @@ async function completeImpl(contractId: string): Promise<CompleteResult> {
   // ⭐ A settled `supply` order is a SALE: the goods pass to the issuer.
   let carriageMinor = 0;
   if (condition.template === "supply") {
-    const at = dest ?? (await resolveDestination(condition.destinationPath));
-    if (at && issuerStuff) {
-      const sold = await passSuppliedTitle(at, condition, key, issuerStuff, txId);
-      // ⭐⭐ The run (D83): goods its supplier sells, brought to a house's
-      // order, are a courier's delivery — the house's open run pays its fee
-      // too. Goods that came some other way (a farmer's) pay the order alone.
-      if (fresh.issuer.kind === "business" && MixinApi.isBusiness(issuerStuff)) {
-        if (await fetchedFromSupplier(issuerStuff, condition, sold)) {
-          carriageMinor = await payCourierRun(fresh.issuer.templatePath, key, payee);
+    // The order is paid: what follows it may fail and be recorded, never
+    // told to the one who was paid as a failure of their delivery.
+    try {
+      const at = dest ?? (await resolveDestination(condition.destinationPath));
+      if (at && issuerStuff) {
+        const sold = await passSuppliedTitle(at, condition, key, issuerStuff, txId);
+        // ⭐⭐ The run (D83): goods its supplier sells, brought to a house's
+        // order, are a courier's delivery — the house's open run pays its fee
+        // too. Goods that came some other way (a farmer's) pay the order alone.
+        if (fresh.issuer.kind === "business" && MixinApi.isBusiness(issuerStuff)) {
+          if (await fetchedFromSupplier(issuerStuff, condition, sold)) {
+            carriageMinor = await payCourierRun(fresh.issuer.templatePath, key, payee);
+          }
         }
+      } else {
+        console.warn(
+          `ContractLogic: gig ${contractId} settled, but its ${at ? "issuer" : "destination"} is not loaded — the delivered goods keep their title`,
+        );
       }
-    } else {
-      console.warn(
-        `ContractLogic: gig ${contractId} settled, but its ${at ? "issuer" : "destination"} is not loaded — the delivered goods keep their title`,
-      );
+    } catch (error) {
+      recordAfterPay(fresh.issuer.templatePath, `order ${contractId} was paid, but its goods' title or its courier run was not settled`, error);
     }
   }
 
@@ -1465,9 +1494,46 @@ async function completeImpl(contractId: string): Promise<CompleteResult> {
   // ⭐ An order settled: the house's run goes on while it still needs
   // something stocked, and closes when it needs nothing (D83).
   if (condition.template === "supply" && fresh.issuer.kind === "business") {
-    await reconcileCourierRunOf(fresh.issuer.templatePath);
+    try {
+      await reconcileCourierRunWithin(fresh.issuer.templatePath, fresh.issuerAccountId);
+    } catch (error) {
+      recordAfterPay(fresh.issuer.templatePath, `order ${contractId} was paid, but the courier run beside it was not kept`, error);
+    }
   }
-  return { ok: true, paidMinor: record.rewardMinor + carriageMinor };
+  return { ok: true, paidMinor: fresh.rewardMinor + carriageMinor };
+}
+
+/** Record a failure in what follows a paid or posted order; the order itself stands. */
+function recordAfterPay(houseKey: string, what: string, error: unknown): void {
+  void DiagnosticApi.record({
+    path: houseKey,
+    message: `${what}: ${error instanceof Error ? error.message : String(error)}`,
+    stack: error instanceof Error ? (error.stack ?? null) : null,
+  }).catch(() => undefined);
+}
+
+/** The pieces resting at `dest` — placed on it, or in it — bodies aside, in the order they lie. */
+function piecesAt(dest: Stuff): Stuff[] {
+  return [
+    ...(MixinApi.isPlacing(dest) ? dest.getPlaced() : []),
+    ...(MixinApi.isContainer(dest) ? dest.getContents() : []),
+  ].filter((t) => !(t instanceof Creature));
+}
+
+/** What `piece` counts toward a supply clause: itself, and what it holds. */
+function deliveredBy(piece: Stuff, condition: ConditionData, clause: Condition): number {
+  const own = clause.matchesItem(piece) && clause.holdsFor(piece) ? contributionOf(condition, piece) : 0;
+  return own + countDeliveredItemsAt(piece, condition, 1);
+}
+
+/** How much of a supply clause rests at `dest` in pieces `issuer` does not already hold title to. */
+function deliveredCount(dest: Stuff, condition: ConditionData, issuer: ContractParty): number {
+  const clause = new Condition(condition);
+  const issuers = (t: Stuff): boolean => {
+    const owner = MixinApi.isChattel(t) ? t.stampedOwner() : null;
+    return owner !== null && owner.kind !== "group" && owner.templatePath === issuer.templatePath;
+  };
+  return piecesAt(dest).reduce((sum, piece) => (issuers(piece) ? sum : sum + deliveredBy(piece, condition, clause)), 0);
 }
 
 /**
@@ -1496,10 +1562,7 @@ async function passSuppliedTitle(
 ): Promise<Stuff[]> {
   const clause = new Condition(condition);
   const need = clause.countOf();
-  const pieces: Stuff[] = [
-    ...(MixinApi.isPlacing(dest) ? dest.getPlaced() : []),
-    ...(MixinApi.isContainer(dest) ? dest.getContents() : []),
-  ].filter((t) => !(t instanceof Creature));
+  const pieces = piecesAt(dest);
   const sellers = (t: Stuff): boolean => {
     if (!MixinApi.isChattel(t) || t.isTitleBound()) return false;
     const owner = t.stampedOwner();
@@ -1517,8 +1580,7 @@ async function passSuppliedTitle(
   const passed: Stuff[] = [];
   for (const piece of pieces) {
     if (met >= need) break;
-    const own = clause.matchesItem(piece) && clause.holdsFor(piece) ? contributionOf(condition, piece) : 0;
-    const delivers = own + countDeliveredItemsAt(piece, condition, 1);
+    const delivers = deliveredBy(piece, condition, clause);
     if (delivers <= 0 || !sellers(piece)) continue;
     await pass(piece, 0);
     met += delivers;
@@ -2376,15 +2438,21 @@ async function postOpeningOrdersImpl(business: Stuff & BusinessShape, accountId:
       skip(invalid);
       continue;
     }
-    const posted = await writeGig(
-      { boardPath: duty.board, condition, rewardMinor, claimMode: "open-bounty", asBusiness: true },
-      { party: party("business", where), accountId },
-      board,
-      fromPath,
-    );
-    if (!posted.ok) skip(posted.reason);
+    try {
+      const posted = await writeGig(
+        { boardPath: duty.board, condition, rewardMinor, claimMode: "open-bounty", asBusiness: true },
+        { party: party("business", where), accountId },
+        board,
+        fromPath,
+      );
+      if (!posted.ok) skip(posted.reason);
+    } catch (error) {
+      // The advance is lent once, so these are never tried again: one order
+      // that cannot be written must not cost the house the rest.
+      recordAfterPay(where, `the opening order for ${order.pieces} of ${order.category} was not posted`, error);
+    }
   }
-  await reconcileCourierRunOf(where);
+  await keepCourierRun(where, accountId);
 }
 
 /**
@@ -2412,8 +2480,12 @@ function purchasingDutyOf(house: Stuff & BusinessShape): { board: string; bench:
 /**
  * ⭐ **One house's run, kept in order.** Posting and closing a house's run
  * read its open orders and its live run and write one of them; two settles
- * at once must not post two runs. Outer to the contract's section and the
- * board's (SerialQueue's lock order): nothing inside those calls back here.
+ * at once must not post two runs, and a settle holds it from the order's
+ * flip to the run's pay ({@link completeImpl}). Outer to the contract's
+ * section and the board's (SerialQueue's lock order): nothing inside those
+ * calls back here. ⚠ Nothing inside it opens an account: the house's comes
+ * in with the caller, since opening one can lend the house its advance,
+ * whose opening orders ask for this section again — and it never comes.
  */
 const courierRuns = new SerialQueue();
 
@@ -2441,64 +2513,64 @@ function suppliedLineFor(house: Stuff & BusinessShape, condition: ConditionData)
  * closed with its stake returned. Asked after every order a house posts or
  * settles, and lazily of an open run by {@link expireStale}. P3: a house
  * whose seat names no carriage, or that cannot fund it, posts no run and
- * says so. P36: the house's own open orders and its one run.
+ * says so. P36: the house's own open orders and its one run. `accountId` is the
+ * house's account, off the posting that asks.
  */
-async function reconcileCourierRunOf(houseKey: string): Promise<void> {
+async function reconcileCourierRunOf(houseKey: string, accountId: string): Promise<void> {
   if (!active() || houseKey === "") return;
+  await courierRuns.run(houseKey, () => reconcileCourierRunWithin(houseKey, accountId));
+}
+
+/** {@link reconcileCourierRunOf} beside an order already posted: a failure is recorded, and the order stands. */
+async function keepCourierRun(houseKey: string, accountId: string): Promise<void> {
+  try {
+    await reconcileCourierRunOf(houseKey, accountId);
+  } catch (error) {
+    recordAfterPay(houseKey, "an order is posted, but the courier run beside it is not", error);
+  }
+}
+
+/** {@link reconcileCourierRunOf}'s body — only ever inside the house's {@link courierRuns} section. */
+async function reconcileCourierRunWithin(houseKey: string, accountId: string): Promise<void> {
   const live = StuffApi.findByIdentityPath(houseKey)[0] ?? (await StuffApi.singleton(houseKey).catch(() => null));
   if (live === null || !MixinApi.isBusiness(live)) {
     console.warn(`ContractLogic: ${houseKey} posts goods orders but is no house that stands up — its courier run is not kept`);
     return;
   }
   const house = live as Stuff & BusinessShape;
-  await courierRuns.run(houseKey, async () => {
-    const orders = await liveAfterExpiry(await ContractRecord.findOpenHouseSupply(houseKey));
-    const needs = orders.filter((r) => r.state === "open" && r.clause !== null && suppliedLineFor(house, r.clause.condition) !== null);
-    const runs = (await ContractRecord.findLiveCouriersOf(houseKey)).filter((r) => r.state === "open");
-    if (needs.length === 0) {
-      for (const run of runs) await closeCourierRun(run);
-      return;
-    }
-    if (runs.length > 0) return;
-    const duty = purchasingDutyOf(house);
-    if (duty === null) {
-      console.warn(`ContractLogic: ${houseKey} has goods to fetch, but no purchasing duty names a board, a bench and a carriage — no courier run posted`);
-      return;
-    }
-    let accountId: string;
-    try {
-      accountId = await EmploymentApi.operatingAccountOf(house);
-    } catch (error) {
-      // Recorded, not thrown: the house's goods order is already posted, and
-      // failing it here would lose that order over the run beside it.
-      void DiagnosticApi.record({
-        path: houseKey,
-        message: `no courier run posted — no operating account: ${error instanceof Error ? error.message : String(error)}`,
-        stack: error instanceof Error ? (error.stack ?? null) : null,
-      }).catch(() => undefined);
-      return;
-    }
-    const condition: ConditionData = {
-      template: "courier",
-      item: { kind: "identity", identityPath: houseKey },
-      destinationPath: duty.bench,
-    };
-    const rewardMinor = BankingApi.money(duty.carriage).minor;
-    const posted = await writeGig(
-      {
-        boardPath: duty.board,
-        condition,
-        rewardMinor,
-        claimMode: "open-bounty",
-        asBusiness: true,
-      },
-      { party: party("business", houseKey), accountId },
-      await boardRulesAt(duty.board),
-      needs[0]!.origin,
-      await courierTitle(house, needs),
-    );
-    if (!posted.ok) console.warn(`ContractLogic: ${houseKey}'s courier run is not posted — ${posted.reason}`);
-  });
+  const orders = await liveAfterExpiry(await ContractRecord.findOpenHouseSupply(houseKey));
+  const needs = orders.filter((r) => r.state === "open" && r.clause !== null && suppliedLineFor(house, r.clause.condition) !== null);
+  const runs = (await ContractRecord.findLiveCouriersOf(houseKey)).filter((r) => r.state === "open");
+  if (needs.length === 0) {
+    for (const run of runs) await closePosting(run, "nothing left to fetch");
+    return;
+  }
+  if (runs.length > 0) return;
+  const duty = purchasingDutyOf(house);
+  if (duty === null) {
+    console.warn(`ContractLogic: ${houseKey} has goods to fetch, but no purchasing duty names a board, a bench and a carriage — no courier run posted`);
+    return;
+  }
+  const condition: ConditionData = {
+    template: "courier",
+    item: { kind: "identity", identityPath: houseKey },
+    destinationPath: duty.bench,
+  };
+  const rewardMinor = BankingApi.money(duty.carriage).minor;
+  const posted = await writeGig(
+    {
+      boardPath: duty.board,
+      condition,
+      rewardMinor,
+      claimMode: "open-bounty",
+      asBusiness: true,
+    },
+    { party: party("business", houseKey), accountId },
+    await boardRulesAt(duty.board),
+    needs[0]!.origin,
+    await courierTitle(house, needs),
+  );
+  if (!posted.ok) console.warn(`ContractLogic: ${houseKey}'s courier run is not posted — ${posted.reason}`);
 }
 
 /**
@@ -2530,10 +2602,10 @@ async function courierTitle(house: Stuff & BusinessShape, needs: readonly Contra
   return `Courier: whatever needs stocking${from}`;
 }
 
-/** Close an open run nothing needs (D83): expired, its stake back to the house. */
-async function closeCourierRun(run: ContractRecord): Promise<void> {
+/** Close an open posting nobody will fill — expired, its stake back to the issuer. The stake that will not move leaves it open. */
+async function closePosting(posting: ContractRecord, memo: string): Promise<void> {
   const now = WorldClockApi.getNow().rawValue();
-  const closed = await claimRecord(run.contractId, (r) => {
+  const closed = await claimRecord(posting.contractId, (r) => {
     if (r.state !== "open") return false;
     r.state = "expired";
     r.closedAt = now;
@@ -2542,17 +2614,23 @@ async function closeCourierRun(run: ContractRecord): Promise<void> {
   if (!closed) return;
   let txId = "";
   if (BankingApi.escrowBalanceOf(closed.contractId).minor > 0) {
-    txId = await BankingApi.escrowRevert(
-      closed.contractId,
-      closed.issuerAccountId,
-      Money.of(closed.rewardMinor, BankingApi.compactCurrency()),
-    );
+    try {
+      txId = await BankingApi.escrowRevert(
+        closed.contractId,
+        closed.issuerAccountId,
+        Money.of(closed.rewardMinor, BankingApi.compactCurrency()),
+      );
+    } catch (err) {
+      await claimRecord(closed.contractId, (r) => {
+        if (r.state !== "expired") return false;
+        r.state = "open";
+        r.closedAt = 0;
+        return true;
+      });
+      throw err;
+    }
   }
-  await appendEvent(closed.contractId, "reverted", {
-    counterparty: closed.issuer.templatePath,
-    txId,
-    memo: "nothing left to fetch",
-  });
+  await appendEvent(closed.contractId, "reverted", { counterparty: closed.issuer.templatePath, txId, memo });
   await BankingApi.escrowClose(closed.contractId);
 }
 
@@ -3442,6 +3520,15 @@ export class ContractLogic extends ApiLogic {
   @CallSecurity(ContractApiCallers)
   public async reconcileNotes(issuerKey: string): Promise<string[]> {
     return reconcileNotesImpl(issuerKey);
+  }
+
+  /** See {@link ContractApi.closePostingsOf}. */
+  @CallSecurity(ContractApiCallers)
+  public async closePostingsOf(issuerKey: string, memo: string): Promise<number> {
+    if (!active()) return 0;
+    const open = await ContractRecord.findOpenByIssuer(issuerKey, "gig");
+    for (const posting of open) await closePosting(posting, memo);
+    return open.length;
   }
 
   /** See {@link ContractApi.recoverNote}. */

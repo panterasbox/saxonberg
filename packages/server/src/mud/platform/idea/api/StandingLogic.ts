@@ -162,9 +162,9 @@ function unitsOf(centi: number): number {
  * units of every holder the fold has seen answered by nobody that a person
  * could claim by linking — whole units, rounded down. One number, no holder.
  */
-function unclaimedFundImpl(): number {
+function unclaimedFundImpl(): number | null {
   const fold = foldOrNull();
-  if (!fold) return 0;
+  if (!fold) return null;
   const now = Date.now();
   const h = halfLifeS();
   let centi = 0;
@@ -2848,7 +2848,7 @@ export class StandingLogic extends ApiLogic {
 
   /** See {@link StandingApi.unclaimedFund}. */
   @CallSecurity(StandingApiCallers)
-  public unclaimedFund(): number {
+  public unclaimedFund(): number | null {
     return unclaimedFundImpl();
   }
 

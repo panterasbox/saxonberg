@@ -33,7 +33,7 @@ purpose: |
   ⭐ **The legislature's votes** (floor W1): a bill version's vote is
   public and standing-counted — `{ vote, voter, subject, answer, sinceS }`,
   `subject` the Compact character whose standing weighs it and `sinceS` the
-  game second it took that answer; a dropped position keeps an answerless
+  real second it took that answer; a dropped position keeps an answerless
   `{ vote, voter }` (it counts nothing, and says the account once held
   one). A ranked election is secret and changeable — `{ vote, slip,
   ranking }`, each ranking re-inserted alone and shuffled at the close.

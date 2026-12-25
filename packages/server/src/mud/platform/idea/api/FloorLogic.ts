@@ -529,19 +529,6 @@ export class FloorLogic extends ApiLogic {
   }
 
   /**
-   * See {@link FloorApi.houseFigures}: one house's roll — its whole weight
-   * and its size — and nothing else. ⭐ Public whoever holds the body (R2;
-   * a guild's charter 0.4: *anyone may read how many members it has*): a
-   * count, never a name, so it asks no reader.
-   */
-  @CallSecurity(FloorApiCallers)
-  public async houseFigures(houseKey: string, inBody?: string): Promise<{ total: number; members: number }> {
-    const body = await this.body(inBody);
-    const roll = await VoteApi.rollOf(this.rollRef(body, body.houseOf(houseKey)));
-    return { total: Math.round(roll.reduce((sum, m) => sum + m.scalar, 0)), members: roll.length };
-  }
-
-  /**
    * ⭐⭐ See {@link FloorApi.seatHolder} (D151): read from inside the access
    * gates — a `body-seat` authority heads an organization that holds a
    * path — so it takes no turn, walks nothing and asks no reader: the body

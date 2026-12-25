@@ -58,7 +58,7 @@ import type {
   SettlementReceipt,
 } from '../../../api/banking';
 import { WorldClockApi } from '../../../api/worldclock';
-import type { FrontAd, FrontEmployer, FrontGuild, FrontHiring, FrontPlayGig, FrontPlayList, RuntimeDiagnostic } from '@saxonberg/types';
+import type { FrontEmployer, FrontGuild, FrontHiring, FrontPlayGig, FrontPlayList, RuntimeDiagnostic } from '@saxonberg/types';
 import { ContractApi } from '../../../api/contract';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
@@ -4684,7 +4684,6 @@ export class EmploymentLogic extends ApiLogic {
     ads.sort((a, b) => a.ad.title.localeCompare(b.ad.title) || a.path.localeCompare(b.path));
 
     const guilds: FrontGuild[] = [];
-    const also: FrontAd[] = [];
     // G14: open while one of its agreed jobs has an opening (D8's jobs).
     const isOpen = async (path: string): Promise<boolean> => {
       const read = await agreedJobs(path).catch(() => null);
@@ -4697,20 +4696,9 @@ export class EmploymentLogic extends ApiLogic {
       if (posterOrg && seat && seat.ads.includes(path)) {
         // D15 step 3: a guild box for the guild's own open ad.
         if (await isOpen(path)) guilds.push(await this.guildBox(posterOrg, seat, path));
-        continue;
       }
-      // D15 step 4 / B-D2: the first three others, by title — loading
-      // stops at the third.
-      if (also.length >= 3 || !(await isOpen(path))) continue;
-      // *Where* is the poster's name, or nothing when the ad is out of the
-      // fiction (the page reads *out of the fiction*) — G16: read from
-      // anywhere, with its poster agreeing (G13, the board's own test).
-      const out =
-        ad.readFromAnywhere() && poster !== null && MixinApi.isPublisher(poster) && poster.getRealm() === 'ooc';
-      const where = posterOrg ? EmploymentApi.organizationLabel(posterOrg) : ad.postedBy;
-      also.push({ title: ad.title, ...(out ? {} : { where }), path });
     }
-    return guilds.length === 0 && also.length === 0 ? null : { guilds, also };
+    return guilds.length === 0 ? null : { guilds };
   }
 
   /** See {@link EmploymentApi.frontGigs}. */

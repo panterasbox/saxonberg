@@ -719,6 +719,75 @@ describe("contract lifecycle", () => {
       expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
     });
 
+    it("⭐ a page read between the goods and the pay cannot close the run: the courier is still paid (finalize audit 1)", async () => {
+      const { dave, carriage } = await house(true);
+      const id = await order(dave);
+      ContainmentApi.move(crate, bar);
+      // The order is settled and its title is passing: a visitor's front page
+      // reads the runs now, when the house's last order is already gone.
+      let read: Promise<unknown> = Promise.resolve();
+      vi.mocked(crate.transferChattel).mockImplementation(async () => {
+        read = asSystem(() => ContractApi.frontCouriers(3));
+        await new Promise((r) => setTimeout(r, 20));
+        return { ok: true, chattelId: "c" } as never;
+      });
+      expect(await as(courier, () => ContractApi.complete(id))).toEqual({ ok: true, paidMinor: GOODS + carriage });
+      await read;
+      expect(await balanceOfKey(COURIER)).toBe(GOODS + carriage);
+      expect(escrowed()).toBe(0);
+    });
+
+    it("⭐ two orders turned in at once: each courier is paid the carriage (finalize audit 1)", async () => {
+      const { dave, carriage } = await house(true);
+      const first = await order(dave);
+      const second = await order(dave);
+      const other = makeStuffAtPath(() => new TestCrate(), CRATE);
+      const titleOf = new Map<Stuff, string>([[crate, COURIER], [other, RIVAL]]);
+      for (const good of titleOf.keys() as IterableIterator<TestCrate>) {
+        vi.spyOn(good, "stampedOwner").mockImplementation(() => ({ kind: "player", templatePath: titleOf.get(good)! }));
+        vi.spyOn(good, "isTitleBound").mockReturnValue(false);
+        vi.spyOn(good, "transferChattel").mockImplementation(async (to: Stuff) => {
+          titleOf.set(good, to.getIdentityPath() ?? "");
+          return { ok: true, chattelId: "c" } as never;
+        });
+        ContainmentApi.move(good, bar);
+      }
+      const done = await Promise.all([
+        as(courier, () => ContractApi.complete(first)),
+        as(rival, () => ContractApi.complete(second)),
+      ]);
+      expect(done).toEqual([{ ok: true, paidMinor: GOODS + carriage }, { ok: true, paidMinor: GOODS + carriage }]);
+      expect(escrowed()).toBe(0);
+      expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
+    });
+
+    it("⭐ goods the house already holds are no delivery: its own keg cannot be sold back to it (finalize audit 2)", async () => {
+      const { bizAcct, dave } = await house(true);
+      const id = await order(dave);
+      vi.mocked(crate.stampedOwner).mockReturnValue({ kind: "organization", templatePath: BUSINESS } as never);
+      ContainmentApi.move(crate, bar);
+      const before = asSystem(() => BankingApi.balanceOf(bizAcct)).minor;
+      expect(await as(courier, () => ContractApi.complete(id))).toEqual({ ok: false, reason: "the delivery isn't done" });
+      expect(asSystem(() => BankingApi.balanceOf(bizAcct)).minor).toBe(before);
+      expect(await balanceOfKey(COURIER)).toBe(0);
+    });
+
+    it("⭐ a stake that will not go back leaves the run open, never closed with its money held (finalize audit 5)", async () => {
+      const { dave, carriage } = await house(false);
+      const id = await order(dave);
+      ContainmentApi.move(crate, bar);
+      const revert = vi.spyOn(BankingApi, "escrowRevert").mockRejectedValue(new Error("the bank is away"));
+      // The one who delivered is told they were paid: they were.
+      expect(await as(courier, () => ContractApi.complete(id))).toEqual({ ok: true, paidMinor: GOODS });
+      expect(runs()[0]).toMatchObject({ state: "open" });
+      expect(escrowed()).toBe(carriage);
+      // The next touch closes it.
+      revert.mockRestore();
+      await asSystem(() => ContractApi.frontCouriers(3));
+      expect(runs()[0]).toMatchObject({ state: "expired" });
+      expect(escrowed()).toBe(0);
+    });
+
     it("the run cannot be turned in at the bench on its own", async () => {
       const { dave } = await house(true);
       await order(dave);

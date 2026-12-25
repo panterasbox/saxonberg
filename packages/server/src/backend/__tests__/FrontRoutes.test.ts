@@ -554,7 +554,6 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
         "guilds", "guilds.name", "guilds.description", "guilds.members", "guilds.paid", "guilds.ad",
         "guilds.employers", "guilds.employers.name", "guilds.employers.seat", "guilds.employers.filled",
         "guilds.employers.of", "guilds.employers.line", "guilds.employers.paid",
-        "also", "also.title", "also.where", "also.path",
       ].sort(),
     );
     expect(hiring).toEqual({
@@ -571,7 +570,6 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
           ],
         },
       ],
-      also: [{ title: "Shop hands", where: "the testbed chandlery", path: SHOP_AD }],
     });
     const text = res.text;
     for (const word of PRIVATE) expect(text).not.toContain(word);
@@ -587,7 +585,6 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
           employers: [{ name: "e", seat: "s", filled: 0, paid: true, holders: ["Ondine"] }],
         },
       ],
-      also: [{ title: "t", path: SHOP_AD, poster: "Marisol" }],
     } as never);
     const text = (await request(app).get("/api/front")).text;
     for (const word of PRIVATE) expect(text).not.toContain(word);
@@ -601,29 +598,16 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
     expect(body.show).toEqual(SHOW);
   });
 
-  it("no guild ad → no box; the other ads still list", async () => {
+  it("no guild ad → no block, whatever else is open", async () => {
     delete ads[GUILD_AD];
-    const body = (await request(app).get("/api/front")).body;
-    expect(body.hiring).toEqual({ guilds: [], also: [{ title: "Shop hands", where: "the testbed chandlery", path: SHOP_AD }] });
+    expect((await request(app).get("/api/front")).body.hiring).toBeUndefined();
   });
 
-  it("a guild whose membership seat is full has no box (G14); ALSO HIRING stops at three, by title", async () => {
+  it("a guild whose membership seat is full has no box (G14)", async () => {
     const guild = StuffApi.findByTemplatePath(GUILD) as unknown as OrganizationRow;
     guild.positions = [{ ...(guild.positions[0] as object), headcount: 1 }] as never;
     guild.rosterSlots = [{ positionKey: "member", assignee: "/test/agent/somebody", schedule: [] }] as never;
-    for (const t of ["Zeta", "Alpha", "Mid"]) {
-      ads[`/test/ads/${t}`] = { title: t, postedBy: GUILD, realm: "ooc", jobs: [{ organization: SHOP, position: "hand" }] };
-    }
-    const shop = StuffApi.findByTemplatePath(SHOP) as unknown as BusinessEntity;
-    shop.positions = [{ ...(shop.positions[0] as object), ads: [SHOP_AD, "/test/ads/Zeta", "/test/ads/Alpha", "/test/ads/Mid"] }] as never;
-    const body = (await request(app).get("/api/front")).body;
-    expect(body.hiring.guilds).toEqual([]);
-    // Posted by a guild that is out of the fiction: no *where* (the page reads *out of the fiction*).
-    expect(body.hiring.also).toEqual([
-      { title: "Alpha", path: "/test/ads/Alpha" },
-      { title: "Mid", path: "/test/ads/Mid" },
-      { title: "Shop hands", where: "the testbed chandlery", path: SHOP_AD },
-    ]);
+    expect((await request(app).get("/api/front")).body.hiring).toBeUndefined();
   });
 });
 
@@ -635,6 +619,21 @@ const GOODS = [
   { words: "Soda water, two bottles", buyer: "the Cafe", pay: 7 },
 ];
 const GIGS = [{ words: "Rope hand", house: "the Wharfside ropewalk", pay: "1 zorkmid a game-hour" }];
+
+describe("GET /api/front — one read in flight (finalize audit 12)", () => {
+  it("⭐ visitors who ask together share one read, and a slow one is joined, never repeated", async () => {
+    let answer: (rows: typeof GOODS) => void = () => undefined;
+    const goods = vi.spyOn(ContractApi, "frontGoods").mockImplementation(
+      () => new Promise((r) => { answer = (rows) => r({ rows, total: rows.length } as never); }),
+    );
+    const asks = [1, 2, 3].map(() => request(app).get("/api/front").then((r) => r.body));
+    await vi.waitFor(() => expect(goods).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 50));
+    answer(GOODS);
+    for (const body of await Promise.all(asks)) expect(body.play.goods).toHaveLength(3);
+    expect(goods).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe("GET /api/front — people inside (D21)", () => {
   it("present: the live count, read every time (never memoized)", async () => {

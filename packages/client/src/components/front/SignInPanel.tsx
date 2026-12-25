@@ -281,6 +281,9 @@ export function SignInPanel({
         setStep("age");
         return;
       }
+      // Closed with nothing said, or refused: read who is signed in — a
+      // provider's page can cut the popup off after the sign-in worked.
+      if (answer === null) onAuthChanged();
       setStep((s) => (s === "under" ? s : "start"));
     });
   };
@@ -310,11 +313,16 @@ export function SignInPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(over ? {} : { under: true }),
       });
-      const body = (await res.json().catch(() => null)) as { ageAsked?: boolean; closed?: boolean } | null;
+      if (!res.ok) throw new Error(`/auth/age answered ${res.status}`);
+      const body = (await res.json()) as { ageAsked?: boolean; closed?: boolean };
       useStore.getState().setAgeAsk(false);
-      if (body?.ageAsked === true) onAuthChanged();
+      if (body.ageAsked === true) onAuthChanged();
     } catch (err) {
-      console.error("[SignInPanel] the age answer could not be sent:", err);
+      // Not recorded: the account still stands unanswered, so it is asked
+      // again — never shown as done.
+      console.error("[SignInPanel] the age answer was not recorded:", err);
+      setPending({ kind: "account" });
+      setStep("age");
     }
   };
 

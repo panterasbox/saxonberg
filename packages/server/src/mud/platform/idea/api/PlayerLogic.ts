@@ -2,6 +2,7 @@
 // (Doc comment lives on the class declaration below so @internal lands
 // on the reflection TypeDoc emits, not on the module.)
 
+import type { AccountAddressKind } from '../../../lib/moderation/AccountAddress';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
@@ -122,6 +123,9 @@ const PER_PLAYER_ROWS: ReadonlyArray<{ collection: string; key: string }> = [
   { collection: Collections.Beliefs, key: 'viewerId' },
   { collection: Collections.DispositionEvents, key: 'owner' },
 ];
+
+/** The address rows an account's own sign-ins wrote. A ban's rows are the ban's, and stay with it. */
+const SIGN_IN_ADDRESS_KINDS: readonly AccountAddressKind[] = ['signup', 'signin'];
 
 const DAY_MS = 86_400_000;
 
@@ -533,12 +537,7 @@ export class PlayerLogic extends ApiLogic {
       // (3) Titles: up to the parent parcel's owner, or across to the heir.
       await this.passTitles(new Set([identityPath]), heir);
       // (4) Use-grants: the dorm, a let unit — back to the institution.
-      for (const unit of await ParcelApi.heldUnitsOf(identityPath)) {
-        const extent = unit.getExtent();
-        await ParcelApi.revokeUse(extent, identityPath).catch(() => false);
-        const zone = await ZoneApi.resolveEnclosingZoneForPath(extent).catch(() => null);
-        if (zone) await zone.onUseGrantRevoked(extent, identityPath).catch(() => undefined);
-      }
+      await this.returnUnitsOf(identityPath);
       // (5) A house they are the entity of: its counters retired, goods to
       // the room's own shelf, its account passing like their own.
       const house = EmploymentApi.businessOfProprietor(avatar);
@@ -594,6 +593,16 @@ export class PlayerLogic extends ApiLogic {
       }
     }
     return passed;
+  }
+
+  /** The units `identityPath` holds the use of — a dorm room, a let — back to whoever lets them. */
+  private async returnUnitsOf(identityPath: string): Promise<void> {
+    for (const unit of await ParcelApi.heldUnitsOf(identityPath)) {
+      const extent = unit.getExtent();
+      await ParcelApi.revokeUse(extent, identityPath).catch(() => false);
+      const zone = await ZoneApi.resolveEnclosingZoneForPath(extent).catch(() => null);
+      if (zone) await zone.onUseGrantRevoked(extent, identityPath).catch(() => undefined);
+    }
   }
 
   /** The live, registered avatar at `identityPath`, or null. */
@@ -729,6 +738,10 @@ export class PlayerLogic extends ApiLogic {
         }
         await StuffApi.destruct(body);
       }
+      // What it let, and what it had posted: the stakes come back first, so
+      // the balance retired below is all of it.
+      await this.returnUnitsOf(key);
+      await ContractApi.closePostingsOf(key, memo);
       await this.retireBalancesOf(key, memo, report);
       report.characters++;
     }
@@ -741,9 +754,12 @@ export class PlayerLogic extends ApiLogic {
       if (users.some((u) => String(u._id) === id)) await PersistApi.delete(Collections.Users, id);
       // Every outside account it linked goes with it.
       await PersistApi.deleteMany(Collections.AccountLinks, { userId: id });
+      // Where it signed up and in from (a ban's own rows stay with the ban).
+      report.documents += await PersistApi.deleteMany(Collections.AccountAddresses, { userId: id, kind: { $in: [...SIGN_IN_ADDRESS_KINDS] } });
       report.accounts++;
     }
     console.info(`PlayerLogic: closed ${report.accounts} account(s)`);
+    if (report.skipped.length > 0) console.warn(`PlayerLogic: ${report.skipped.length} balance(s) of closed accounts would not retire`);
     return report;
   }
 

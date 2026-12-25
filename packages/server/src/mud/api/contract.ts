@@ -346,6 +346,17 @@ export class ContractApi {
   }
 
   /**
+   * ⭐ Close every open posting `issuerKey` made, each stake back to the
+   * account it came from (front-page D15): what an account closing for good
+   * owes the board, before its balance is retired. A claimed gig is somebody's
+   * work already and stands. Returns how many closed.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic'))
+  public static async closePostingsOf(issuerKey: string, memo: string): Promise<number> {
+    return logic().closePostingsOf(issuerKey, memo);
+  }
+
+  /**
    * ⭐ Recover an open Arrival Note from the balance that secured it
    * (economic bootstrap D17): `min(balance, owed)` primary → treasury as a
    * `recovery` leg; the row settles whatever was there — non-recourse.

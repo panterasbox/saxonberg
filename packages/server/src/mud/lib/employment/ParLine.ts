@@ -27,7 +27,8 @@
  * discrete items, `kg` sums bulk mass.
  *
  * ⭐ A line carries no price: what an order of it pays is the goods at
- * the supplier's posted prices plus the carriage, read when it is posted
+ * the supplier's posted prices, read when it is posted — the fetching is the
+ * house's courier run's to pay
  * (the `restocks` brain; owner, 2026-12-17).
  */
 

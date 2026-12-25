@@ -908,8 +908,7 @@ Speaker certifies its count early.*).
 to this session alone, floor D114): their position on the bill card
 (`support`/`oppose` pressed), and on the elections page the ballot they
 already cast, read back — *Your ballot: 1. Wren, 2. Ash* — to them and
-nobody else. Fund's row on the front page says *1 member* for one
-(`capitalHouseLine`). Labels are kept as built (*Houses*, *Positions*,
+nobody else. Labels are kept as built (*Houses*, *Positions*,
 *Text*, *Speakers*, the back button *‹ ‹page›*, *Room:* as a link) until
 the owner's Govern design session.
 

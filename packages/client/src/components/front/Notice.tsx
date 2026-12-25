@@ -82,7 +82,7 @@ export function Notice({ id }: { id: string }): JSX.Element {
             {row.publishedAtMs !== undefined ? (
               <span data-testid="notice-page-date">{formatNoticeDate(row.publishedAtMs)} · </span>
             ) : null}
-            From the Office of the Prime Minister
+            From {row.publisherLabel}
           </Meta>
           <h1 data-testid="notice-page-headline">
             <MmlRenderer text={row.headline} onCommandClick={noop} onCommandPreview={noop} />

@@ -4596,25 +4596,15 @@ export interface FrontGuild {
   employers: FrontEmployer[];
 }
 
-/** One open ad under ALSO HIRING (hiring D15): its title, where, its path. */
-export interface FrontAd {
-  title: string;
-  /** The poster's name; absent when the poster is out of the fiction. */
-  where?: string;
-  /** The ad's document path — the link's `?ad=`. */
-  path: string;
-}
-
 /**
  * ⭐ The front page's hiring block (hiring D15, front-page-slate § 4b): a
- * box per guild with an ad open to apply, and up to three other open ads.
+ * box per guild with an ad open to apply.
  * A projection, stored nowhere: counts, authored words, titles and
  * document paths — never a person's name, an answer or an application
  * number.
  */
 export interface FrontHiring {
   guilds: FrontGuild[];
-  also: FrontAd[];
 }
 
 /**
@@ -4701,11 +4691,11 @@ export interface FrontPlay {
  * ⭐ Fund's figures (front-page D20, D24): the shown month's running costs
  * against support from others (absent until the books hold one),
  * and the Fund standing no account has claimed yet — a bare number, whole
- * units, `0` when nothing is unclaimed (the owner wants people to see it rise).
+ * units, `0` when nothing is unclaimed, absent while the ledger is not read (the owner wants people to see it rise).
  */
 export interface FrontFund {
   costs?: FrontFundCosts;
-  unclaimed: number;
+  unclaimed?: number;
 }
 
 /** A policy page (front-page D27): `docs/policies/<file>.md`, as MML. */

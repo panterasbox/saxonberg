@@ -398,7 +398,7 @@ export function BusinessMixin<
      * G1: *"its all just staged content"*): beside `openingAdvance`, and
      * posted with it — once, when the Treasury lends the advance, as the
      * house, each one a supply bounty for `pieces` of its par line's
-     * category at the supplier's posted price plus the carriage. The house's
+     * category at the supplier's posted price. The house's
      * opening stock is short by exactly these, so its keeper's first beat
      * finds them already on the board. Empty (the default) = none.
      */
