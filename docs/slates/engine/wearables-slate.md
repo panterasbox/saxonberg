@@ -89,18 +89,32 @@ Going barefoot is a trade, not a penalty. Footing (W2) reads the same grip and h
 - Cultural garments: rows citing the culture and the condition that explains them (the hold's wool and ochre), after
   the culture build merges.
 
-### W6 — Born size: derived by default, chosen at character creation, authored on a row (decided by the lenses, 2026-12-25)
+### W6 — Born size is inherited; this build ships the lineage-shaped seam (owner, 2026-12-25)
 
-- **Every body has a stature and a foot length of its own**, derived from its identity off the species row's mean and
-  spread, stored nowhere (the palate's born-offset pattern). Foot length follows stature plus a small derived offset
-  of its own, so two people the same height can take different shoes.
-- **A player may move it within the species' range at character creation** (lens 2, expression: a tall halfling is a
-  character). The chosen value is the one fact stored.
-- ⭐ **An author states it on a row** — a Cast row may say its person's height and foot (*a row states only what is its
-  own*: these are per-individual fields); an Extra row leaves them, so each copy derives its own.
-- **Staged by a wizard tool** — set a body's measurements, read them back (`testharness`), so a drive can stand a
-  barefoot giant in a cobbler's shop without waiting on a seed to land there.
-- *Deciding limb:* lens 2 (expression and authorability) over the cheaper derived-only answer; lens 1 is indifferent.
+> *"you won't actually select your size in chargen … you'll roll a father and a mother and they have a size and can be
+> rerolled for a cost. then you get a character that's a synthesize of mom and dad and that's where your size will
+> come from. your culture too actually it's all hopefully designed to work with this mom/dad system I have yet to
+> build"*
+
+- **No size choice at character creation.** Size is inherited, on the model
+  [lineage-slate § *The demo*](../society/lineage-slate.md) already decided for traits: **quantitative, the blend** —
+  your parents' midpoint, pulled toward the species mean by heritability, plus seeded variation (`R = h²S`, the
+  breeder's equation sericulture ships). Two tall parents probably give a tall child; never certainly.
+- **Stature and foot length are the first two body loci** — authored on the species row (mean, spread, heritability),
+  the phenotype derived and never stored, as the slate says of every locus.
+- ⭐ **Until lineage builds parents, the parents are implicit**: each body's two parents' values are drawn from the
+  species from its identity, and the child derives from them through the same formula. When the lineage build
+  lands, real parents (shown in the gallery, rerolled at a price) replace the implicit pair **and nothing in sizing
+  changes** — the same seam the palate's `heritage()` already leaves for parents.
+- **Foot length** is its own locus, correlated with stature, so two people the same height can take different shoes.
+- **An author states it on a row** — a Cast row may say its person's height and foot (an authored person has no rolled
+  parents); an Extra row leaves them, so each copy inherits its own.
+- **Staged by a wizard tool** — set a body's measurements, read them back.
+- **Culture comes from the parents too** (the owner, same message) — a note for the culture build and the lineage
+  build, not this one: whatever the culture build ships as a person's culture should take its value through a seam
+  parents can fill later.
+- *Deciding limb:* the owner, for compatibility with lineage; lens 2's expression arrives through the parent reroll,
+  not a slider.
 
 ### W7 — Sizes are an authored size chart, not a kernel constant (decided by the lenses, 2026-12-25)
 
