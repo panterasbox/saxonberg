@@ -249,13 +249,14 @@ it reuses or generalizes.
 | N15 | detected beats `share-meal`, `finish-plate`, `leave-place`; `provide` gains a second seat; four trope rows | vocabulary + rows | *house customs* / tropes table | vocabulary growth by its own rule; tropes are roster rows |
 | N16 | `Palate.expectedLiking`; `NPC.chooseFare` (replaces `chooseFood`); `pinch` on `EdibilityMixin`; `sensations` on `EdibilityMixin` | methods + authored fields | *liking* | each on the object whose state answers |
 | N17 | `CraftingApi.season(request)` | one Api static | *seasoning to taste* | `craft`/`mintFromBuild` are the precedent: a request object, the maker from the act |
+| N21 | `ManaOven` (`C/arcana/src/thing/ManaOven.ts`); `shedsSoil` on `FloorMixin`; `replaceableBy: 'any'`; `SensationCatalogue`, `PlaceSettingCatalogue` and their two gated accessors | class · field · value · catalogues | — | W0: probes 4, 8, 11, 3 |
 | N20 | `Portioned.takeAway` (D69); recipe key `pours` (D70) | method + schema key | *slices* | `get … from` and the menu line are shipped |
 | N18 | `testharness palate-stage` · `testharness body-need`; `scripts/flavor-census.ts` | test tools | — | tools the drive owes (see *Test & gate strategy*) |
 | N19 | setting `sleep.fairNight`; settings `eating.*` | settings rows | — | dials beside the shipped `sleep.goodNight` |
 
 **No new Api class, no logic singleton, no registry, no global event, no new module category.** Not built, though the
 ledger or the nearest precedent offered it: a `DishRecord` value class (the record is the payload — D1); a
-`MealApi`; a `SensationCatalogue` if `AromaCatalogue` can hold a second kind (W0 probe 3); a
+`MealApi`; a
 `Table` class holding "laid" state (derived — D62); a `Kitchen` class, tickets or an order queue (D41); a
 `chooseDrink` beside `chooseFood`.
 
@@ -301,7 +302,7 @@ not events. Liking and diet push nothing to a client.
 | `season(request: SeasonRequest): Promise<SeasonOutcome>` — `{ food, seasoning }`, the actor from the act | `CraftingApi` → `CraftingLogic.season` | `@CallSecurity(FromModule('/platform/idea/cmd/crafting/SeasonController'))` on the Api static; the logic method `FromModule('/api/crafting#CraftingApi')` like its siblings. W0 probe 7 confirms how `craft` is gated today and matches it if stricter. | orchestration across two objects (a source holder and a food in either carrier); `lint:object-verbs` is not tripped (first parameter is a request). Not a read. |
 | `TestHarnessApi.stagePalate`, `stageNeed` | `TestHarnessApi` | `@TestOnly`, as its siblings | staging only |
 
-No new read is added to any Api. The reads below are methods.
+No new read is added to any Api but the two catalogue accessors (W0 probe 3). The reads below are methods.
 
 ### Mixin methods — every new read answers P34 · P35 · P36
 
@@ -750,7 +751,7 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
 - **D44 — Two seats, one body.** `tidies` keeps its band. `caters` answers `wanted` too, but `idle` while the restroom's band is below
   what the house keeps (one `Commons.past()` read), so a restroom that needs him comes first, then pizza (R12). A dish already in
   his hands is delivered before anything else. Soak S1 measures a month of both.
-- **D45 — The oven and the supply.** `/world/lounge/thing/kitchen-oven`: class `Oven`, `burnTemperatureK: 700`,
+- **D45 — The oven and the supply.** ⚠ *The class is re-planned: § W0 — answers.* `/world/lounge/thing/kitchen-oven`: class `Oven`, `burnTemperatureK: 700`,
   powered by the lounge's `mana-main` (the shipped `ManaPowered` consumer — it is arcana's pack mixin, so the row's
   class is arcana's powered oven if one exists, else a `Powered` implementer in the kernel; probe 4). Red pizza:
   `C/trade-baking/content/recipes/red-pizza.yaml` — dough, tomato sauce (a dish as an ingredient), cheese, olive oil,
@@ -769,7 +770,7 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
   `burnt`. It is a meal when the body's posture is `sit`, `quick` is not set, and the body is `Engaged`
   (a person). Otherwise it is a bite: the whole portion at once, as today. An animal and Stew never reach the meal
   arm (the animal eats through `Bonded.eatFood`; a made body is refused before either).
-- **D47 — `MealEngagement`.** A `SustainedEngagement`, `type: 'eating'`, slots `{hands}`, `cancelable`,
+- **D47 — `MealEngagement`.** ⚠ *Durative, not sustained: § W0 — answers.* A `SustainedEngagement`, `type: 'eating'`, slots `{hands}`, `cancelable`,
   `interruptibleBy: {posture-changed}`, `replaceableBy` every activity type that claims `hands` and the combat
   participant type (the `OperationEngagement` precedent) — read from a registry-wide list if `replaceableBy`
   accepts a wildcard, else the scheduler gains `replaceableBy: 'any'` (probe 11; G4). `getHost()` is the food, so
@@ -889,13 +890,13 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
   dish's maker is present), `leave-place` (host · absent; D62), and `provide` for a person (provider · provided;
   raised when an offered mouthful is accepted or a dish someone else made or bought is finished by a body that was
   hungry and had no means — `needy` param from the shipped discomfort band and balance). All non-durable, raised
-  by `EatingMixin`, which becomes the seventh seat of `NarrativeApi.occurred` (`lint:characterization`'s seat list
+  by `EatingMixin`, which becomes the eighth seat of `NarrativeApi.occurred` (`lint:characterization`'s seat list
   rises by one: the caller audit is this paragraph — the eater's body is the one object holding eater, cook and
   companions at that moment). `BEAT_VOCABULARY_VERSION` goes up by one from whatever wearables leaves (3 → 4, or
   4 → 5). Tropes in `C/morality-commons/content/tropes/`: `breaking-bread` (`once-per-other`, `strangerTo`),
   `the-host`, `the-cooks-thanks`, `the-empty-chair`; `the-bad-meal` gains the person cast. R5 (*a little, and less
   each time*) is each trope's `repeat`. No number is written in code.
-- **D65 — The floor and the table.** The lounge's own floor row (extending the floor kind) states
+- **D65 — The floor and the table.** ⚠ *A row is not enough: § W0 — answers.* The lounge's own floor row (extending the floor kind) states
   `restQuality: 1.4`, keywords `cushions`, and sheds soil (`shedsSoil: true` on the floor's `Soilable` — if no such
   switch ships, the row's `soils:` policy that the snow/rain floors use; probe 8) so crumbs and pie do not stay.
   `/world/lounge/thing/brass-table`: a low `Fitting` placing surface, in `place/lounge.yaml`'s `props:` so every
@@ -915,7 +916,7 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
   | `testharness body-need <body> <hunger|thirst|salt> <percent>` | a reserve level | 23, 26, 31 |
   | `testharness clock-advance` (shipped) | malt, mash, pickles, kimchi, a night away | 2, 14, 15, 22, 35 |
   | `eval` + `clone --into` (shipped) | a pig's shoulder, filthy hands (`soilFrom`), no flour in the kitchen | 6, 28, 32 |
-  | the testbed's dirty reach (shipped, watershed) | doubtful water | 31 |
+  | a waterskin handed already holding `fouled-water` (W0 probe 13: the reach runs clean in spring) | doubtful water | 31 |
 
 ## ⭐⭐ Host placement
 
@@ -1023,6 +1024,87 @@ it; (16) where `get`'s binder resolves `from`, and how a `Portioned` source can 
 `scripts/flavor-census.ts` (D9) written and run → `docs/plans/food-and-drink/flavor-census-before.md`.
 *Acceptance:* every probe has an answer or a re-planned wave; the *before* census is committed.
 *Commit:* `plan(food): W0 — probes answered, baselines, the flavor census before`.
+
+### W0 — answers (2026-12-25; probe world booted clean from `reset:db`, 10 min 48 s)
+
+| probe | answer | evidence | what it changes |
+|---|---|---|---|
+| **1** the bar's class; the warren's read; the kitchen's cell | On front-page `/world/lounge/place/Bar extends PersistentHall` (unmerged). `Warren.getMembers()` is public, prunes dead rooms, and holds **lounge rooms only** (the host too; never the bar, office or restroom). Taken cells: host 0,0,0 · bar 0,1,0 · office 0,2,0 · restroom 0,0,−1 · satellites around the host at the five `STAR_DIRECTIONS`. **Free beside the bar: east 1,1,0** (and west −1,1,0). | `origin/build/front-page:…/lounge/place/Bar.ts`; `lib/place/Warren.ts:233`; `LoungeWarren.ts:98–104, 262–320` | W18: `place/kitchen` at `{1,1,0}`, `PersistentHall`, an ordinary `east`/`west` pair on the two rows (the bar's `south` is the warren's; nothing else is taken). `caters` reads `getMembers()` as D43 says. The lounge pack's `package.json` gains the packs its new par lines and recipe name. |
+| **3** one catalogue for two kinds | **No.** Nothing forbids two kinds naming one `catalogued.by`, but none does; `AromaCatalogue.ensure` refuses a document whose kind is not `aroma`, and the service's `parse(data, path)` is never told the kind. The shipped base `DocumentCatalogue<T>` is the shape for a new one (a `kind` and a `parse`). | `AromaCatalogue.ts:87–92`; `lib/document/DocumentCatalogue.ts:38–62`; `DocumentLogic.ts:421, 1699` | W5 takes N2's fallback: `SensationCatalogue extends DocumentCatalogue<Sensation>`, reached as `PerceptionApi.sensations()`; W17's `PlaceSettingCatalogue` the same way, `ContainmentApi.placeSettings()`. ⚠ Both accessors state their gate (`Public`: vocabulary, no reader-dependent answer), because `lint:api-gates` is at its ceiling. |
+| **4** the mana oven's class | **None exists.** Arcana's consumers of `ManaPoweredMixin` are the lamp, the cell, the converter, the reclaimer and the terminals; no pack ships a fire that is not a fuel bed, and `reachableHeatSource()` answers only a `Burner`. The kernel's `PoweredMixin` is a protocol (is the supply on), not a heat source. | `C/arcana/src/thing/*`; `Thermal.ts:361, 1172`; `lib/supply/Powered.ts` | **D45 re-planned** (below). |
+| **5** `RUINED_BAND` | One site: `ThermalDoseMixin.writeDownIfRuined`, a graded **solid**, on its own reconcile. **No pool is ever written down**: `applyDoneness` stamps the dose on the payload, and `craftImpl` then sets `payload.grade` from the inputs. By hand neither happens: `mintVessel` never calls `applyDoneness`. ⚠ And the authored branch of `applyBulkOutput` returns before `applySpoilage` **and** `applyDoneness`, so dough, juice and syrup launder their inputs' spoilage. | `ThermalDose.ts:161, 689–707`; `CraftingLogic.ts:1845, 1895–1905, 3271–3415, 3735–3750` | W2: `stampBatch` runs spoilage and doneness on every branch, and applies the ruined band **after** the grade is known. |
+| **6** `eat`, for Stew | ⚠ **He can eat.** A player given his species and a powered lifecycle was told *You eat the risen and browned, hollow when you knock it with a spoon. It is delicious.*, and after three loaves *You're too full to eat a loaf of bread.* (`taste` already refuses: *You have no sense of taste.*) Stew himself was not made to eat: nobody can compel him, so this is his body's answer, not his transcript. | world; `EatController.ts:42`; `Metabolic.ts:1317` | W16: `Eating.eat` refuses a made body first, reason `not-an-eater`, worded by the shipped *You can't eat.* (D46 assumed this shipped). W15: `chooseFare` asks the same thing. |
+| **7** `craft`'s gate | The Api static states **no** gate (it is one of the 1,528); the logic method is `FromModule('/api/crafting#CraftingApi')`. | `api/crafting.ts:620`; `CraftingLogic.ts:113, 5470` | W8 as written: `season` states its gate, which is stricter than its siblings and keeps the ceiling. |
+| **8** the floor's class; shedding soil by a row | `/platform/thing/Floor`; a place names its own floor row by `floor: { template }`. **No row value sheds soil**: `takesSoil()` is `!supportIsSlotted()`, true of every floor but water. ⚠⚠ **And a floor's `restQuality` is read only by somebody holding its ground slot.** `sleepThroughAbsence` lays a standing body down holding nothing, so everyone who signs out on their feet sleeps on *the ground* at 1.0 whatever the floor row says. | `lib/ground/Floor.ts:867`; `Place.ts:78–87, 768–800`; `Character.ts:434–446`; `Vitals.ts:2408–2432` | **D65 re-planned** (below). |
+| **9** `lint:view-keys` | Pins schema **keys** (`verbs`, `requires`, `short` …), never an option's name. `--quick` moves nothing. | `check-view-keys.ts:22–46` | none |
+| **10** *either mixin* | `A\|B` inside one `requires:` entry (`feed.yaml`: `GrowingMixin\|SoilMixin`); a refusal uses the **first** member's phrase. Every bonded body composes `EatingMixin` already. | `CommandLogic.ts:4427–4475` | W16: `offer`'s recipient is `requires: EatingMixin`; no alternation needed. |
+| **11** `replaceableBy` | An exact list of types, no wildcard, and ⚠ **asked only of a `DurativeActivity`**: a `SustainedEngagement` in a slot is never replaced, so a meal as D47 wrote it would make `pour` answer *Your hands are busy with something else.* `SchedulerApi.complete(e)` ends any engagement on its own terms and calls its `onComplete`. | `SchedulerRegistry.ts:263–281, 350–376`; `api/scheduler.ts:84–100, 222` | **D47 re-planned** (below). |
+| **12** R14, the by-hand loaf | It stops in **three** places. (a) **Water**: a build banks only from a *graded* holder; a water butt poured into the trough goes in as loose water, and the knead made *a portion of plain cooked fare*. From a graded bottle the same steps made dough. (b) **The bakery**: its two flour sacks ship empty (no `interiorAmount`), and it has no water or salt. (c) **The bake**: dough cannot be `put` in an oven, `bake` answers *not-learned*, and nothing else is offered. The only way through is proofed dough poured in a cook pot, `heat`, `plate … onto a platter`: it taught **Flatbread**, not Lean Loaf, and left bread standing in the platter as a pour. `proofed-dough` also carries the tag `dough`, both recipes ask 480 K, and `matchBuild` ignores the hold. In a cold shop (spring) the dough had not begun to proof after a game day. | world; `ManualBuild.ts:281–303`; `CraftingLogic.ts:2336–2370, 3271` | **W6 gains four tasks** (below). Drive 18 is short only somewhere warm: the dough wants 288 K or more. |
+| **13** the dirty river | Clean on a new world. A waterskin filled at the Wharfside bank, and at the estuary's lower towpath, held good water; the test kit reads *traces of an outfall above here, thinned out*. The outfall is 0.6 against 17–18 m³/s of spring melt (about 0.03; `water.fouledAt` is 0.35), so the reach is dirty only in the driest months, which a blocking drive may not reach. | world; `WatercourseCatalogue.ts:1168`; `city-outfall.yaml`; ceramics-c's drive found the same | W16/W19: step 31 hands a waterskin already holding `fouled-water` (`hand(…, { interiorMaterial, interiorAmount })`, ceramics-c's staging). The tool table's *dirty reach (shipped)* row is wrong. |
+| **14** the maker at a top-up | The destination's payload stands, maker included; the source's is dropped. ⚠ So where the destination has **no** maker the food becomes nobody's: a splash of unsigned stock in the pot hides the cook. | `BulkableLogic.ts:680–697, 540–570` | W2 (D6c): an unsigned destination takes the source's maker; between two makers, the larger mass's. |
+| **15** six things on a table | Listed under *On it:*, alike things grouped (*a bowl +1 more, a table fork, a table knife, a horn spoon, a mug*). ⚠ With a table, a **table** fork and a **table** knife loose in one room, `look table` **asked which**: both cutlery rows carry the keyword `table`. (It bound the table once the table had just been looked at.) The table row is `/stuff/thing/fixture/fitting/table`, already in the cookhouse. | world; `LookController.ts:719–770`; `generic-objects/…/cutlery/table-*.yaml:8, 13` | W17: drop the bare `table` keyword from the two cutlery rows, or `arrange table` and `look table` will ask. No listing change is needed. |
+| **16** `get … from` | The view's `source` arg: `~reachable`, `requires: [VisibleMixin, ContainerMixin\|PlacingMixin]`. A loaf or a wheel is refused there, before the controller: *a loaf of bread isn't a place*. `targets` binds first and an unmatched word arrives as an empty list with its `raw`, so `slice` reaches the controller. | world; `get.yaml:66–80`; `GetController.ts:60–125` | D69 stands: `requires` gains `\|PortionedMixin`, and the controller asks the whole **before** its *You don't find any* line, with `raw` as the asked word. ⚠ Do not put `slice` among the whole's keywords: `get slice` would pick up the pizza. |
+
+**Re-planned in place by W0.**
+
+- **D45 (W18) — the oven is one new arcana class, `ManaOven`** (`C/arcana/src/thing/ManaOven.ts`): `ManaPoweredMixin` over the
+  kernel's `Oven`, with the lamp's battery bay. While the supply answers, it is lit and holds its `burnTemperatureK`; it has no fuel bed, so it
+  gives no smoke and no exhaust, and it goes dark in the supply's own six words. It must answer `Burner`, because that is what the craft and
+  `bake` ask. Not in *New substrate* until now. The alternative, a wood oven in a pocket room, contradicts the approved description.
+- **D47 (W16) — the meal is a `DurativeActivity`**, its `duration` the length D48 already computes; the bites stay emissions. Finished is its own
+  timer; *full* and *the bowl is empty* are `SchedulerApi.complete`; the rest are aborts as D49 lists. `replaceableBy` widens to
+  `readonly string[] | 'any'`, read at the one conflict check, and the meal says `'any'`. ⚠ A crossing cancels only engagements that carry an
+  `exercise` (`LocomotionLogic.ts:797`), so the meal is named there; it states no `effortW`. A rattled eater's meal is stretched, with the shipped
+  line, like any act.
+- **D65 (W18) — two kernel lines, not only a row.** (a) `Vitals.restRead`: a body lying on nothing reads the **room's floor** (`restQualityAsKept()`),
+  and the reason *ground* is given only when that is the ordinary 1.0. Every other floor ships 1.0, so no other night changes. (b) An authored `shedsSoil`
+  on `FloorMixin`, read by `takesSoil()`: false on a cushioned floor. Without (a), drive 35's *You slept all right.* cannot happen to somebody who
+  signs out standing.
+- **W6, for R14 —** (1) `ManualBuild.receivePour` banks water from an ungraded holder at the shipped *fair* default, as `CraftingLogic.collectCandidate`
+  already reads it (the cook pot takes a pour through the same method, so drive 4's stew by hand needs this too: read, not driven); (2) `matchBuild`'s tie goes to the recipe whose slot tag is the narrower one, then to the nearer hold; (3) a build that matches a
+  **tangible** recipe mints that recipe's thing at the terminal and asks for no dish; (4) the bakery's sacks are filled and it gets water and salt. The
+  verbs are the shipped `pour` · `knead` · `heat` · `plate`; no new word. The learned line says *try `cook flatbread`* for a thing you `bake`: the verb is the
+  recipe's trade's to name.
+
+**Siblings on 2026-12-25 — none has landed** (`origin/master` is `1baae2c87f`, already in this branch).
+
+| sibling | has | has not |
+|---|---|---|
+| **front-page** (!927) | `Bar extends PersistentHall`; `business.yaml`: `openingOrders`, the `restocks` duty's `shelf · rack · bin · board · bench · reward`, cleaner `headcount: 1`; the lounge's own works board and receiving bench; the opening rail as `props:`. It raises `lint:wire-content` to 145 and `lint:mixin-clusters` to 44 | touched the grocer's or greengrocer's **counters** (only the jar and produce-bag kinds and the carrier) |
+| **wearables** | its W0 (the verbs `wind`/`adjust`, moved goods) | `Inheritance.ts`, `bornKey()`, `bodyHeritage()`, any edit to `Palate.ts` or `Olfactory.ts`; `BEAT_VOCABULARY_VERSION` is still 3, `NORM_KEYS` is still `upkeep · staffWash · at` |
+| **sweep-2** (through its W6a; 84 commits behind master) | `Freshness`'s model on `MaterialApi`; `material.servingKgOf()`; `lib/connection/Player.ts` with `enter` and the sign-out; ceilings `lib-statics` 321, `api-gates` 1525, `wire-content` 141. It edits `Bulkable`, `Composition`, `BlendLabel`, `BulkableLogic` and `CraftingLogic`, all W2's files | `ThermalDose`'s statics (still 24) |
+
+**Baselines** (this branch, measured; count / ceiling). ⚠ `lint:characterization` is already at seven seats, so D64's rise is **7 → 8**.
+
+| gate | now | gate | now |
+|---|---|---|---|
+| lib-statics | 326 / 326 | api-gates | 1528 / 1528 |
+| characterization: seats · regard rows · regard writes | 7/7 · 13/13 · 2/2 | reason-rows: unrowed · legacy wordings | 955/955 · 564/564 |
+| controller-decisions: tokens · durations | 487/487 · 38/38 | controller-gates | 10 / 10 |
+| **material-classes: data gaps** | **6987 / 6987** | mass | 185 / 185 |
+| mixin-clusters | 43 / 43 | mixin-shadows | 50 / 50 |
+| mixin-order · reconcile-chains · content-refs | 0 · 0 · 0 | doneness · capabilities · one-word | 0 · 0 · 0 |
+| row-repeats: agent · thing · idea · place (dead 0) | 65 · 842 · 1742 · 419, each at its ceiling | folders: subject folders | 288 / 288 (over 25: 0) |
+| reachability: unnameable goods · phrase shapes | 68/68 · 5/5 (unconferred, unreached 0) | closed-vocabularies | 4 / 4 |
+| subcommand-words: other acts · builtins | 70/70 · 6/6 | counters | 5 / 5 |
+| menu-staff | 2 / 3 | instanceable: orphan keys | 30 / 72 |
+| restrooms | 144 / 144 | roster-stations | 11 / 11 |
+| wire-content | 143 / 143 | **soak-drives** | **2 / 1, red** |
+
+- ⚠⚠ **`lint:material-classes` will rise, and no rise is agreed.** A new food material leaves about 17 composed fields blank (a cherry 17, coffee
+  18, a herb 11), and the gate refuses a value that only means *not applicable*. W10–W13's materials are several hundred gaps. Part comes back: W4's
+  `kinetics:` on the food kinds, and `ph` and `servingKg` where they are honest, are each one field on every row beneath. The rest is a stated
+  rise, which every build that added a material has taken to the owner. **It needs the owner's yes before W10.**
+- `lint:soak-drives` is red on this branch now: the requirements name span steps and the soak file is W19's. It stays red until that file exists.
+- `lint:doneness` reports *0 edible material(s)*: it still looks for `edibility: true`, which no row states since the material decomposition, so its
+  edible arm guards nothing. W4 leans on that gate and repairs it.
+
+**The flavor census** (`flavor-census-before.md`; two runs byte-identical). 26 of 26 bar lines, 19 plated dishes, 41 other food recipes and 186
+materials. ⚠ One recipe cannot be made at all, by anybody: **black pudding** asks for the medium `water`, and no slot of it holds any (W11 owns the
+blood). Read before W2: liquids are forgotten as D1 says (a broth, a roast and a seared cut read word for word alike, and so do roots boiled in
+water, in brine and in sand); and nearly everything reads *delicious*, so the liking column will be worth reading only after W4 and W14.
+It runs under vitest (`FLAVOR_CENSUS=<stage> pnpm -C packages/server flavor-census`, about two minutes), not as D9's bare script: only a test or the
+framework may name a craft's author.
 
 **W1 — the broken chains and the producer gate as a census.** D38, D39. `steep-barley` (`kind: item`),
 `simple-syrup` (`outputMaterial: /trade/cooking/idea/material/simple-syrup`); loose salt, sand and crushed ice
@@ -1182,7 +1264,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 
 | remaining step | depends on | est. | basis |
 |---|---|---|---|
-| W0–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | none until W0–W2 are timed |
+| ~~W0~~ | done | 50 min | measured: one agent, one boot (10 min 48 s at load 15–19), the 28 ratchet gates 11 min in sequence |
+| W1–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | none until W1–W2 are timed |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 

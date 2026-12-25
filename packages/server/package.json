@@ -26,6 +26,7 @@
     "docs:clean": "rm -rf docs/api",
     "docs:project": "tsx scripts/project-author-surface.ts",
     "docs:check": "tsx scripts/check-site-pages.ts",
+    "flavor-census": "vitest run scripts/__tests__/flavor-census.run.test.ts",
     "formulae": "tsx scripts/check-formulae.ts",
     "gen:schema": "tsx scripts/gen-schema.ts",
     "gen:authorship": "tsx scripts/gen-authorship.ts",
