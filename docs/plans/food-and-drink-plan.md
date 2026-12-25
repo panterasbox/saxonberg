@@ -1176,6 +1176,16 @@ fail once), B8 (the meal's activity line, the dish's inspection card and the lou
 phone), the subsystem docs' drafts, `lint:family`, `pnpm test`, the MR. *Commit:* `test(food): the drive, the walk;
 code-complete`.
 
+## Time to merge (updated 2026-12-25, build start)
+
+No wave has a measured time yet; each finished wave adds its real cost here.
+
+| remaining step | depends on | est. | basis |
+|---|---|---|---|
+| W0–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | none until W0–W2 are timed |
+| blocking drive, 36 steps | W19 | unknown | first run sets it |
+| walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
+
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |
