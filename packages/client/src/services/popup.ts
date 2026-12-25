@@ -3,7 +3,7 @@
  * D16).
  *
  * The opener: {@link startSignIn} opens the provider's start route with
- * `popup=1` (and `over13=1` — the age question was answered first, D13) in a
+ * `popup=1` (and `over13=1` once the age question is answered, D85) in a
  * window named `sx-signin`, and hears back when it is done — a message, or the
  * popup closing — then the page re-reads `/auth/status` and moves on without a
  * navigation, so the one mounted player keeps playing. A blocked popup
@@ -19,7 +19,7 @@
 /** What the popup tells its opener. */
 export interface SignInResult {
   type: "sx-auth";
-  /** `success`, `age` (no answer to the age question reached the server), or `failure`. */
+  /** `success`, `age` (a new person: the question is still to be answered, and nothing was kept), or `failure`. */
   result: "success" | "age" | "failure";
   /** The provider that worked, on a success. */
   via: string | null;
@@ -57,22 +57,24 @@ export function answerOpener(): boolean {
   return true;
 }
 
-/** A start route with the two flags on it. Pure. */
-export function signInUrl(href: string, popup: boolean): string {
-  const sep = href.includes("?") ? "&" : "?";
-  return `${href}${sep}over13=1${popup ? "&popup=1" : ""}`;
+/** A start route with the flags that hold: the person answered 13 or older; it opens in a popup. Pure. */
+export function signInUrl(href: string, popup: boolean, over13: boolean): string {
+  const flags = [...(over13 ? ["over13=1"] : []), ...(popup ? ["popup=1"] : [])];
+  if (flags.length === 0) return href;
+  return `${href}${href.includes("?") ? "&" : "?"}${flags.join("&")}`;
 }
 
 /**
  * In the page: open `href` (a provider's start route) in the sign-in popup and
  * call `onDone` once — with the popup's answer, or `null` when it closed
  * without one. A blocked popup is a redirect instead (`onDone` never runs:
- * the page leaves).
+ * the page leaves). `over13` says the age question is already answered; without
+ * it a sign-in that has no account yet comes back `age`, nothing kept.
  */
-export function startSignIn(href: string, onDone: (answer: SignInResult | null) => void): void {
-  const popup = window.open(signInUrl(href, true), "sx-signin", "width=520,height=720");
+export function startSignIn(href: string, over13: boolean, onDone: (answer: SignInResult | null) => void): void {
+  const popup = window.open(signInUrl(href, true, over13), "sx-signin", "width=520,height=720");
   if (popup === null) {
-    window.location.assign(signInUrl(href, false));
+    window.location.assign(signInUrl(href, false, over13));
     return;
   }
   let done = false;

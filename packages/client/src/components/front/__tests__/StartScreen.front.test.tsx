@@ -30,6 +30,12 @@ function load(front: FrontResponse, notices = [release()], search = ""): void {
   });
 }
 
+/** The sign-in popup's answer, as its return posts it. */
+const popupAnswers = (result: "success" | "age"): void => {
+  const data = { type: "sx-auth", result, via: result === "success" ? "google" : null };
+  window.dispatchEvent(new MessageEvent("message", { origin: window.location.origin, data }));
+};
+
 const text = (id: string): string => screen.getByTestId(id).textContent ?? "";
 
 /** Whether `a` comes before `b` in the document. */
@@ -324,7 +330,7 @@ describe("the sign-in panel in place (SignIn, AgeQuestion, AgeUnder)", () => {
     expect(text("reset-notice")).toMatch(/^The world resets nightly\. Published news survives/);
   });
 
-  it("⭐ any button — the guest's included — swaps the panel for the age question in place", () => {
+  it("⭐ the guest's button swaps the panel for the age question in place", () => {
     load(LAUNCH);
     render(<StartScreen />);
     fireEvent.click(screen.getByTestId("guest-button"));
@@ -339,7 +345,7 @@ describe("the sign-in panel in place (SignIn, AgeQuestion, AgeUnder)", () => {
     load(LAUNCH);
     const fetchSpy = vi.mocked(globalThis.fetch);
     render(<StartScreen />);
-    fireEvent.click(screen.getByTestId("provider-google"));
+    fireEvent.click(screen.getByTestId("guest-button"));
     const now = new Date();
     fireEvent.change(screen.getByTestId("age-year"), { target: { value: String(now.getFullYear() - 12) } });
     fireEvent.change(screen.getByTestId("age-month"), { target: { value: "0" } });
@@ -381,7 +387,55 @@ describe("the sign-in panel in place (SignIn, AgeQuestion, AgeUnder)", () => {
     expect(vi.mocked(globalThis.fetch).mock.calls.some(([u]) => String(u).endsWith("/auth/guest"))).toBe(true);
   });
 
-  it("⭐ a provider opens in the popup with the flags, after the question (D16)", () => {
+  it("⭐ a provider signs in first: an account that answered goes straight in, never asked (D85)", async () => {
+    load(LAUNCH);
+    const onAuthChanged = vi.fn();
+    const open = vi.spyOn(window, "open").mockReturnValue({ closed: false } as Window);
+    render(<StartScreen onAuthChanged={onAuthChanged} />);
+    fireEvent.click(screen.getByTestId("provider-google"));
+    expect(screen.queryByTestId("age-question")).toBeNull();
+    // This browser never answered, so the start says nothing of an answer.
+    expect(open).toHaveBeenCalledWith(expect.stringMatching(/\/auth\/google\?popup=1$/), "sx-signin", expect.any(String));
+    act(() => popupAnswers("success"));
+    expect(onAuthChanged).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("age-question")).toBeNull();
+  });
+
+  it("⭐ a new person is asked after signing in, and the sign-in runs again with the answer (D85)", () => {
+    load(LAUNCH);
+    const onAuthChanged = vi.fn();
+    const open = vi.spyOn(window, "open").mockReturnValue({ closed: false } as Window);
+    // Storage blocked: the answer still rides, so the question never loops.
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
+    render(<StartScreen onAuthChanged={onAuthChanged} />);
+    fireEvent.click(screen.getByTestId("provider-google"));
+    act(() => popupAnswers("age"));
+    expect(screen.getByTestId("age-question")).toBeTruthy();
+    expect(onAuthChanged).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByTestId("age-year"), { target: { value: "1990" } });
+    fireEvent.change(screen.getByTestId("age-month"), { target: { value: "4" } });
+    fireEvent.click(screen.getByTestId("age-continue"));
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(open.mock.calls[1]![0]).toMatch(/\/auth\/google\?over13=1&popup=1$/);
+    act(() => popupAnswers("success"));
+    expect(onAuthChanged).toHaveBeenCalledTimes(1);
+  });
+
+  it("⭐ a new person under 13 is refused after signing in, and no second sign-in runs (D85)", () => {
+    load(LAUNCH);
+    const open = vi.spyOn(window, "open").mockReturnValue({ closed: false } as Window);
+    render(<StartScreen />);
+    fireEvent.click(screen.getByTestId("provider-google"));
+    act(() => popupAnswers("age"));
+    fireEvent.change(screen.getByTestId("age-year"), { target: { value: String(new Date().getFullYear() - 12) } });
+    fireEvent.change(screen.getByTestId("age-month"), { target: { value: "0" } });
+    fireEvent.click(screen.getByTestId("age-continue"));
+    expect(screen.getByTestId("age-refusal")).toBeTruthy();
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(window.localStorage.getItem("saxonberg.age")).toBe("under");
+  });
+
+  it("⭐ a browser that already answered carries the answer in the popup's start (D16)", () => {
     load(LAUNCH);
     window.localStorage.setItem("saxonberg.age", "ok");
     const open = vi.spyOn(window, "open").mockReturnValue({ closed: false } as Window);

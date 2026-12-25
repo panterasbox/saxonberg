@@ -20,7 +20,7 @@ import { answerAge, openWorldAs, routeSignIn, runCommand, uniqueHandle } from '.
  *   3  untagged: the live section plays the program's first proven feed
  *      (front-page D17), Google · Twitch · Kick
  *   4  off air: no live section, no video; Coming up names the show
- *   5  sign in: the age question, then the popup — the video keeps playing
+ *   5  sign in: the popup, then a new person's age question, then the popup — the video keeps playing
  *   6  creation: no "aspiration" anywhere; confirm shows and sends
  *      `embody confirm --watch <program> --twitch`
  *   7  the lounge: watch mode, the player in the stage's SLOT
@@ -116,8 +116,8 @@ test.describe('stream arrival, in a browser', () => {
       const newcomer = uniqueHandle('sa-walk-new');
       await routeSignIn(visitorCtx, 'twitch', newcomer, SERVER_URL);
       await v.getByTestId('provider-twitch').click();
-      // ⭐ The age question in place, then the provider in a popup: the page
-      // never leaves, so the video keeps playing (front-page D16). Wait for
+      // ⭐ The provider in a popup, a new person's age question in place, then
+      // the popup again (D85): the page never leaves, so the video keeps playing (front-page D16). Wait for
       // CREATION before reading the dock.
       await answerAge(v);
       const confirm = v.getByTestId('chargen-confirm');

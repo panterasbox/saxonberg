@@ -436,7 +436,9 @@ export async function answerAge(page: Page, over = true): Promise<void> {
  * ⭐ Route a provider's start route to the test seam `/auth/test-return`, for
  * every page of `context` — the sign-in popup included (front-page D16) — so
  * the provider round trip is a real navigation that comes back the way a
- * provider's callback does, its `popup=1` riding the return.
+ * provider's callback does, its `popup=1` riding the return. ⭐ The age answer
+ * rides too: a new handle signing in without one comes back to the page's
+ * question with no account made, as a provider's callback answers (D85).
  */
 export async function routeSignIn(
   context: BrowserContext,
@@ -445,11 +447,12 @@ export async function routeSignIn(
   serverUrl: string,
 ): Promise<void> {
   await context.route(new RegExp(`/auth/${provider}(\\?|$)`), (route) => {
-    const popup = new URL(route.request().url()).searchParams.get('popup') === '1';
+    const asked = new URL(route.request().url()).searchParams;
+    const flags = ['popup', 'over13'].filter((f) => asked.get(f) === '1').map((f) => `&${f}=1`).join('');
     route.fulfill({
       status: 302,
       headers: {
-        location: `${serverUrl}/auth/test-return?handle=${handle}&provider=${provider}${popup ? '&popup=1' : ''}`,
+        location: `${serverUrl}/auth/test-return?handle=${handle}&provider=${provider}${flags}`,
       },
     });
   });

@@ -43,6 +43,12 @@ export interface TestCast {
    */
   over13?: boolean;
   /**
+   * ⭐ This sign-in carries no answer to the age question (front-page D85), as
+   * a provider's first one does: an account that exists signs in, and a new
+   * handle mints nothing — `done` hears no user.
+   */
+  unanswered?: boolean;
+  /**
    * ⭐ The first character's given name and surname (forums W12): a demo
    * person has a full name. Absent: the handle, and no surname.
    */
@@ -220,7 +226,8 @@ export class TestHooks {
           // (moderation D7): a network ban refuses a new account from it.
           // ⭐ A test sign-in answered the age question (D13); a refused
           // sign-up (a network ban) still throws before anything is minted.
-          const id = await app.findOrCreateUserFromProvider('google', profile, clientIp, true);
+          const id = await app.findOrCreateUserFromProvider('google', profile, clientIp, cast.unanswered !== true);
+          if (id === null && cast.unanswered === true) return null;
           if (id === null) throw new Error('TestHooks: the sign-in minted no account');
           if (cast.over13 === false) await TestHooks.#unmarkAccount(id);
           // ⭐ Synthetic linked accounts (stream arrival A-12): the fields a
@@ -248,6 +255,10 @@ export class TestHooks {
           return id;
         }, { acting: { system: 'test-harness' } }
       );
+      if (userId === null) {
+        done(null);
+        return;
+      }
       const user = await User.findById(userId);
       const playerId = user?.playerIds[cast.character ?? 0] ?? user?.playerIds[0];
       done(null, playerId ? { id: userId, playerId } : { id: userId });

@@ -283,18 +283,22 @@ test.describe('the front page — the walk', () => {
     }
   });
 
-  test('7 — Continue with Google: the age question, then the provider in a popup; the account marked; signed out and in, no question', async ({ browser }) => {
+  test('7 — Continue with Google signs in first; a new person is asked once; the account marked; no question again, on any device', async ({ browser }) => {
     test.setTimeout(300_000);
     const { ctx, page } = await visitor(browser);
     try {
       const handle = uniqueHandle('fp-walk-new');
       await routeSignIn(ctx, 'google', handle, SERVER_URL);
       const leftAt = page.url();
+      // Sign in first (D85): the popup comes back with no account made…
+      const first = page.waitForEvent('popup');
       await page.getByTestId('provider-google').click();
+      await expect(page.getByTestId('age-question')).toHaveCount(0);
+      await (await first).waitForEvent('close', { timeout: 60_000 });
+      // …the question, once, and the sign-in runs again and makes it.
       const popup = page.waitForEvent('popup');
       await answerAge(page);
-      const opened = await popup;
-      await opened.waitForEvent('close', { timeout: 60_000 });
+      await (await popup).waitForEvent('close', { timeout: 60_000 });
       // The page never left: the new account creates a character in place.
       expect(page.url().split('?')[0]).toBe(leftAt.split('?')[0]);
       await expect(page.getByTestId('chargen-stage').or(page.getByTestId('roster-screen')).first()).toBeVisible({ timeout: 60_000 });
@@ -309,6 +313,18 @@ test.describe('the front page — the walk', () => {
       await expect(page.getByTestId('age-question')).toHaveCount(0);
       await (await again).waitForEvent('close', { timeout: 60_000 });
       await expect(page.getByTestId('chargen-stage').or(page.getByTestId('roster-screen')).first()).toBeVisible({ timeout: 60_000 });
+      // ⭐ Another device: this browser has never answered, and the account has.
+      const other = await visitor(browser);
+      try {
+        await routeSignIn(other.ctx, 'google', handle, SERVER_URL);
+        const there = other.page.waitForEvent('popup');
+        await other.page.getByTestId('provider-google').click();
+        await (await there).waitForEvent('close', { timeout: 60_000 });
+        await expect(other.page.getByTestId('chargen-stage').or(other.page.getByTestId('roster-screen')).first()).toBeVisible({ timeout: 60_000 });
+        await expect(other.page.getByTestId('age-question')).toHaveCount(0);
+      } finally {
+        await other.ctx.close();
+      }
     } finally {
       await ctx.close();
     }
@@ -324,8 +340,8 @@ test.describe('the front page — the walk', () => {
       await page.getByTestId('apply-inside').click();
       await expect(page.getByTestId('sign-in-panel')).toBeInViewport();
       const popup = page.waitForEvent('popup');
+      // An account that has answered: straight in, never asked (D85).
       await page.getByTestId('provider-google').click();
-      await answerAge(page);
       await (await popup).waitForEvent('close', { timeout: 60_000 });
       await expect(async () => {
         if (await commandInput(page).isVisible().catch(() => false)) return;

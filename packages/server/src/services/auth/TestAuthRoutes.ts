@@ -397,6 +397,12 @@ export class TestAuthRoutes {
         application,
         handle,
         (err, user) => {
+          // A new person who has not answered (front-page D85): back to the
+          // page's question, no account made — as a provider's callback does.
+          if (!err && !user) {
+            AuthRoutes.finishUnanswered(res, req.query.popup === '1');
+            return;
+          }
           if (err || !user) {
             console.error('TestAuthRoutes: test-return failed:', err);
             res.status(500).json({ error: 'test-return failed' });
@@ -413,7 +419,15 @@ export class TestAuthRoutes {
             AuthRoutes.finishSignIn(res, provider, req.query.popup === '1');
           });
         },
-        withCharacter
+        withCharacter,
+        undefined,
+        false,
+        [],
+        [],
+        [],
+        false,
+        {},
+        { unanswered: req.query.over13 !== '1' }
       );
     });
 

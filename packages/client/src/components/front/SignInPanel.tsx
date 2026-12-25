@@ -9,10 +9,13 @@
  *   (G8); the shipped provider buttons (a provider without keys greyed); *Look
  *   around as a guest* and its line; the alpha line, and the reset sentence
  *   when the server states a policy (G8).
- * - **age** — {@link AgeQuestion}. Pressing any button, guest included, comes
- *   here first — unless this browser already answered 13 or older. An account
- *   made before the question (`/auth/status` `ageAsked: false`) comes here
- *   straight away, and its answer goes to `POST /auth/age`.
+ * - **age** — {@link AgeQuestion}, asked once (D85). A provider's button signs
+ *   in FIRST: an account that has answered goes straight in, on any device;
+ *   a new person comes back `age` with nothing kept, answers here, and the
+ *   sign-in runs again and makes the account. A guest has no account to
+ *   remember for them, so the guest's button asks first, once per browser. An
+ *   account made before the question (`/auth/status` `ageAsked: false`) comes
+ *   here straight away, and its answer goes to `POST /auth/age`.
  * - **under** — the one-line refusal, and no way back. This browser remembers
  *   it; nothing is sent for a visitor (an older account is closed).
  *
@@ -233,7 +236,7 @@ export function SignInPanel({
 
   const [step, setStep] = React.useState<Step>(() => {
     if (rememberedAge() === "under") return "under";
-    // A redirect sign-in that reached the provider with no answer (D13).
+    // A redirect sign-in by a new person, back to answer the question (D85).
     if (new URLSearchParams(window.location.search).get("auth") === "age" && pendingProvider()) return "age";
     return "start";
   });
@@ -252,14 +255,15 @@ export function SignInPanel({
 
   const serverEnabled = (key: Provider): boolean => configured === null || configured.includes(key);
 
-  const signIn = (provider: Provider): void => {
+  /** Sign in; `over13` when the question is already answered (here, or by this browser). */
+  const signIn = (provider: Provider, over13: boolean): void => {
     const href = `${SERVER_URL}/auth/${provider}`;
     try {
       window.sessionStorage.setItem(PENDING_KEY, provider);
     } catch {
       // Storage blocked: an `?auth=age` return then shows the start step.
     }
-    startSignIn(href, (answer) => {
+    startSignIn(href, over13, (answer) => {
       if (answer?.result === "success") {
         rememberProvider(answer.via);
         onAuthChanged();
@@ -307,19 +311,20 @@ export function SignInPanel({
     }
   };
 
+  /** The question answered 13 or older: on with what waited for it. */
   const proceed = (what: Pending): void => {
-    if (what.kind === "provider") signIn(what.provider);
+    if (what.kind === "provider") signIn(what.provider, true);
     else if (what.kind === "guest") void enterAsGuest();
     else void answerForAccount(true);
   };
 
-  /** A button pressed: the question first, unless this browser already answered 13 or older. */
-  const press = (what: Pending): void => {
+  /** The guest's button: the question first, unless this browser already answered 13 or older. */
+  const pressGuest = (): void => {
     if (rememberedAge() === "ok") {
-      proceed(what);
+      void enterAsGuest();
       return;
     }
-    setPending(what);
+    setPending({ kind: "guest" });
     setStep("age");
   };
 
@@ -372,7 +377,7 @@ export function SignInPanel({
             <ProviderButton
               key={p}
               type="button"
-              onClick={() => press({ kind: "provider", provider: p })}
+              onClick={() => signIn(p, rememberedAge() === "ok")}
               data-testid={`provider-${p}`}
             >
               <ProviderMark provider={p} />
@@ -387,7 +392,7 @@ export function SignInPanel({
             </Tip>
           ),
         )}
-        <GuestButton type="button" onClick={() => press({ kind: "guest" })} disabled={busy} data-testid="guest-button">
+        <GuestButton type="button" onClick={pressGuest} disabled={busy} data-testid="guest-button">
           {busy ? "Connecting…" : "Look around as a guest"}
         </GuestButton>
         <Note data-testid="guest-warning">A guest keeps nothing, and nobody can find them.</Note>

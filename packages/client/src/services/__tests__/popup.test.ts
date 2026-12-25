@@ -26,9 +26,11 @@ describe("readPopupReturn", () => {
 });
 
 describe("signInUrl", () => {
-  it("carries the age answer, and the popup flag when it is one", () => {
-    expect(signInUrl("http://x/auth/google", true)).toBe("http://x/auth/google?over13=1&popup=1");
-    expect(signInUrl("http://x/auth/google", false)).toBe("http://x/auth/google?over13=1");
+  it("carries the age answer only when there is one, and the popup flag when it is one", () => {
+    expect(signInUrl("http://x/auth/google", true, true)).toBe("http://x/auth/google?over13=1&popup=1");
+    expect(signInUrl("http://x/auth/google", false, true)).toBe("http://x/auth/google?over13=1");
+    expect(signInUrl("http://x/auth/google", true, false)).toBe("http://x/auth/google?popup=1");
+    expect(signInUrl("http://x/auth/google", false, false)).toBe("http://x/auth/google");
   });
 });
 
@@ -59,7 +61,7 @@ describe("startSignIn", () => {
   it("hears the popup's message once, from its own origin only", () => {
     vi.spyOn(window, "open").mockReturnValue({ closed: false } as Window);
     const done = vi.fn();
-    startSignIn("http://x/auth/google", done);
+    startSignIn("http://x/auth/google", true, done);
     window.dispatchEvent(new MessageEvent("message", { origin: "http://evil.example", data: { type: "sx-auth", result: "success", via: "google" } }));
     expect(done).not.toHaveBeenCalled();
     const data = { type: "sx-auth", result: "success", via: "google" };
@@ -74,7 +76,7 @@ describe("startSignIn", () => {
     const popup = { closed: false };
     vi.spyOn(window, "open").mockReturnValue(popup as Window);
     const done = vi.fn();
-    startSignIn("http://x/auth/google", done);
+    startSignIn("http://x/auth/google", true, done);
     popup.closed = true;
     vi.advanceTimersByTime(600);
     expect(done).toHaveBeenCalledWith(null);
@@ -84,7 +86,7 @@ describe("startSignIn", () => {
     vi.spyOn(window, "open").mockReturnValue(null);
     const assign = vi.fn();
     vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, assign } as unknown as Location);
-    startSignIn("http://x/auth/google", vi.fn());
+    startSignIn("http://x/auth/google", true, vi.fn());
     expect(assign).toHaveBeenCalledWith("http://x/auth/google?over13=1");
   });
 });

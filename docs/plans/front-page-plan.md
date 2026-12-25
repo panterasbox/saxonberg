@@ -956,6 +956,14 @@ commits; tests that build those paths from pieces are read through the row, not 
   stays *3z* with no unit. *(z is zorkmids, the game's money.)* is gone — *"very heavy handed. our players are smart they
   can figure these things out"*; a small *Pays (zorkmids)* heads the figures of the first list shown. *z* stays the mark:
   it is easy to type in dialogue, so no glyph.
+- **D85 — sign in first, then ask only new accounts (R5, owner 2026-12-25; reverses D12's order for a provider).** The
+  owner: *"shouldn't we be asking age after the person signs in? How do you know not to ask again and again."* Asked
+  first, the page could remember only by browser, so an account that had answered was asked again on every new device.
+  Now a provider's button starts the sign-in with no answer; an account signs in; a new identity comes back `?auth=age`
+  (D13's rule already mints nothing and writes nothing), answers in place, and the sign-in runs again with `over13=1`.
+  Nothing is held between the two, in the session or anywhere, at the cost of the provider's window opening twice for a
+  new person. A browser that answered before still carries it (`over13=1`), and an `under` browser still shows only the
+  refusal. A guest is still asked first. `/auth/test-return` follows the same rule, so a walk cannot skip the question.
 
 ## ⭐⭐ Host placement
 

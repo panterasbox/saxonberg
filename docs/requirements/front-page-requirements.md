@@ -155,12 +155,16 @@ yours to wander*, *Your characters and what they own are kept*, *Ratification*, 
 - **The shipped buttons and their behavior stay** (*Continue with Google / Twitch / Kick*; a provider without keys stays
   greyed), then *Look around as a guest* and *A guest keeps nothing, and nobody can find them.*, then the alpha line:
   *Saxonberg is in alpha. Your characters and what they own may not carry over to beta.*
-- **Pressing any button, guest included, swaps the panel for the age question in place:** *What year were you born?*,
-  Year and Month, *Continue*, *We keep only whether you are 13 or older. Terms of use · Privacy*.
-- **13 or older** → that sign-in (or guest entry) proceeds. **Someone born in this month 13 years ago counts as under
+- **Sign in first; only a new person is asked** (owner, 2026-12-25). A provider's button signs in. An account that has
+  answered goes straight in, on any device, and is never asked again. A person with no account is asked once, in place,
+  before the account is made; until they answer, nothing about them is kept.
+- **A guest is asked first**, once per browser: there is no account to remember it.
+- **The question, in place of the panel:** *What year were you born?*, Year and Month, *Continue*, *We keep only whether
+  you are 13 or older. Terms of use · Privacy*.
+- **13 or older** → the sign-in runs again and makes the account (or the guest enters). **Someone born in this month 13 years ago counts as under
   13 until the month ends.**
 - **Under 13** → *Sorry — you need to be 13 or older to play Saxonberg.* and no way back to the question; the browser
-  remembers it, so a return shows the same line. Nothing is sent to the server.
+  remembers it, so a return shows the same line. The answer is not sent to the server, and no account is made.
 - **Only *13 or older* is stored** — on the account when it is created; an account made before this build is asked once
   before character select (under 13 there: the account is closed and its data deleted, as the terms say).
 - **The provider opens in a popup**, so a playing broadcast keeps playing through sign-in; the page continues when the
@@ -328,7 +332,7 @@ its follows return with a body (owner ruling 2026-12-23).
 ## Surface decisions
 
 1. **The accepted design is the page** (the owner, 2026-12-23); the build notes win over the brief.
-2. **The age question is neutral** (year and month), asked in the panel before any sign-in or guest entry; only *13 or
+2. **The age question is neutral** (year and month), asked in the panel once — of a new person after they sign in, of a guest before they enter; only *13 or
    older* is kept; a refusal has no way back.
 3. **Post the policy drafts as they stand**, with the alpha sentence added to the terms.
 4. **Fund: running costs against support, and unclaimed Capital standing as a bare number** (the owner) — showing 0.
@@ -375,7 +379,7 @@ its follows return with a body (owner ruling 2026-12-23).
 | 4 | instant | player | Press *Look around as a guest*: the panel becomes the age question in place. |
 | 5 | instant | player | A year and month making the visitor 12: the refusal, no way back; no guest made (the count unchanged). Reload: the refusal again. |
 | 6 | instant | player | Fresh browser; born this month 13 years ago: refused. Born last month 13 years ago: proceeds. |
-| 7 | instant | player | Fresh browser, *Continue with Google* (dev login), 13+: sign-in proceeds in a popup; the new account is marked 13+. Sign out and in again: no question. |
+| 7 | instant | player | Fresh browser, *Continue with Google*, a new person: the sign-in popup, then the age question in place; 13+: the popup again, and the new account is marked 13+. Sign out and in again, and sign in from a second fresh browser: no question. |
 | 8 | instant | staged | An account from before the build signs in: asked once before character select; under 13 there: the account is closed and its characters gone. |
 | 9 | instant | player | A new character arrives: the bound phone in a pocket; `chat` posts from it. |
 | 10 | instant | staged | **Fresh deploy (reset), nobody visits**: within a few minutes Play's *Goods* shows three orders, highest pay first, each naming *Dave's Bar* and what the goods pay (30z · 20z · 4z); *Gigs* leads with the bar's one courier gig, *Courier: whatever needs stocking, from Market Street · Dave's Bar · 3z*. A player walks into the bar and orders a drink: it is served (the bar can serve). |

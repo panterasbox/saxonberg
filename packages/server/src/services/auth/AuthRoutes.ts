@@ -92,6 +92,15 @@ export class AuthRoutes {
   }
 
   /**
+   * ⭐ The other end (front-page D85): a new person who has not answered the
+   * age question goes back to the page to answer it — no account was made and
+   * nothing was kept. `TestAuthRoutes`' `test-return` calls this same method.
+   */
+  public static finishUnanswered(res: Response, popup = false): void {
+    res.redirect(`${process.env.CLIENT_URL ?? ''}/?auth=age${popup ? '&popup=1' : ''}`);
+  }
+
+  /**
    * ⭐ The start of a sign-in (front-page D13, D16): keep `?over13=1` (the
    * page asked the age question and the answer was 13 or older) and
    * `?popup=1` (the provider opened in a popup) on the session, so the
@@ -115,7 +124,6 @@ export class AuthRoutes {
     return (req: Request, res: Response, next: (err?: unknown) => void): void => {
       // Read before the log-in: passport regenerates the session on it.
       const popup = req.session.signIn?.popup === true;
-      const tail = popup ? '&popup=1' : '';
       passport.authenticate(provider, (err: unknown, user: Express.User | false, info?: { message?: string }) => {
         // The verify has read the mark; the start is spent either way.
         delete req.session.signIn;
@@ -124,8 +132,8 @@ export class AuthRoutes {
           return;
         }
         if (!user) {
-          const why = info?.message === Backend.AGE_UNASKED ? 'age' : 'failure';
-          res.redirect(`${process.env.CLIENT_URL ?? ''}/?auth=${why}${tail}`);
+          if (info?.message === Backend.AGE_UNASKED) AuthRoutes.finishUnanswered(res, popup);
+          else res.redirect(`${process.env.CLIENT_URL ?? ''}/?auth=failure${popup ? '&popup=1' : ''}`);
           return;
         }
         req.logIn(user, (loginErr) => {
