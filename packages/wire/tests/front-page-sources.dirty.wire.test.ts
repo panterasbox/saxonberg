@@ -327,14 +327,18 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     const mainId = await idOf(holder0, holderHandle);
 
     // The Prime Minister's seat is elected (archive D5): the hand-off is to
-    // an executive seat the PM appoints.
-    const refused = await founder0.cmd(`office assign @${altId} archivist`);
+    // an executive seat the PM appoints. ⚠ The PM since step 3 is the
+    // founder's SECOND character (the seat follows the Compact character):
+    // the first holds no office, so it would be refused office-not-appointer
+    // before the target is read.
+    const pm = founder1!;
+    const refused = await pm.cmd(`office assign @${altId} archivist`);
     expect(reasonOf(refused), JSON.stringify(refused.notes)).toBe('office-needs-compact-character');
     // ⛔ The refusal never names the other account's Compact character.
     const refusal = plain(await refused.said()).split(`${holderHandle} Second`).join('');
     expect(refusal, refusal).not.toContain(holderHandle);
 
-    expectOk(await founder0.cmd(`office assign @${mainId} archivist`));
+    expectOk(await pm.cmd(`office assign @${mainId} archivist`));
     const page5 = await front();
     const host = page5.masthead;
     expect(page5.show?.host?.name).toBe(FOUNDER_SECOND);
@@ -357,7 +361,7 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     const stillThere = await altPlayer.session.cmd('look');
     expect(JSON.stringify(stillThere.notes), 'still at the roster').toContain('unknown-verb');
     altPlayer.session.close();
-    expectOk(await founder0.cmd('office vacate archivist'));
+    expectOk(await founder1!.cmd('office vacate archivist')); // the Prime Minister (step 5)
     expectOk(await holder1.cmd('player compact'));
     expect((await front()).masthead).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister', acting: true });
     holder0.close();
