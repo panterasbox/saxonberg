@@ -140,6 +140,29 @@ export interface SubjectRailProps {
 }
 
 /**
+ * ⭐ ONE `subjects` subscription for every component that reads the set
+ * (forums W12c): Chat mounted three readers (the list, the page, the dock's
+ * shell), each its own subscription, and the server built the same
+ * snapshot three times over before the list could show. Held while any
+ * reader is mounted; the last one out lets it go.
+ */
+const sharedSubjects: { id: string | null; holders: number } = { id: null, holders: 0 };
+
+function holdSubjects(): string {
+  sharedSubjects.holders += 1;
+  if (sharedSubjects.id === null) sharedSubjects.id = subscribeForumScope({ kind: "subjects", id: "" });
+  return sharedSubjects.id;
+}
+
+function releaseSubjects(): void {
+  sharedSubjects.holders = Math.max(0, sharedSubjects.holders - 1);
+  if (sharedSubjects.holders > 0 || sharedSubjects.id === null) return;
+  const id = sharedSubjects.id;
+  sharedSubjects.id = null;
+  unsubscribeForumScope(id);
+}
+
+/**
  * Subscribe to the subject set for as long as the rail is mounted.
  * Returns the live records.
  *
@@ -149,11 +172,11 @@ export interface SubjectRailProps {
  * no subject to describe.
  */
 export function useSubjectRail(): ForumSubjectRecord[] {
-  const [subId, setSubId] = React.useState<string | null>(null);
+  const [subId, setSubId] = React.useState<string | null>(() => sharedSubjects.id);
   React.useEffect(() => {
-    const id = subscribeForumScope({ kind: "subjects", id: "" });
+    const id = holdSubjects();
     setSubId(id);
-    return () => unsubscribeForumScope(id);
+    return () => releaseSubjects();
   }, []);
   const records = useStore((s) => (subId ? s.forumRecords[subId] : undefined));
   return React.useMemo(() => asSubjects(records), [records]);

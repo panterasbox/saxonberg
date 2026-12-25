@@ -50,6 +50,7 @@ import { Document } from '../../lib/persistence/Document';
 import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import { CourtLogic } from '../../platform/idea/api/CourtLogic';
 import { VoteLogic } from '../../platform/idea/api/VoteLogic';
+import { ProxyApi } from '../proxy';
 import { Stuff } from '../../lib/stuff/Stuff';
 import type { User } from '../../lib/identity/User';
 import ReasonCatalogue from '../../platform/idea/catalogue/ReasonCatalogue';
@@ -973,5 +974,32 @@ describe('⭐⭐ W6 — each secrecy mode is stored honestly (D9)', () => {
     const n = await askHarbor();
     await expect(as(dee, () => voteOn(n, '1'))).rejects.toThrow('SESSION_SECRET is not set');
     expect(ballots()).toHaveLength(0);
+  });
+});
+
+describe('⭐ a poll embed (forums, owner after W8/W9) — read and vote by the substrate’s own checks', () => {
+  /** The logic, past its gate (the gate is the Api's: the stamp and the `poll` component). */
+  const embedAs = (actor: Stuff, path: string) =>
+    as(actor, () => (ProxyApi.unwrap(makeStuff(() => new VoteLogic())) as unknown as VoteLogic).embed(path));
+
+  it('a reader with an account votes in an open poll; a guest and everyone after the end read the tally only', async () => {
+    vi.spyOn(AccessApi, 'mayRead').mockResolvedValue(true);
+    const n = await askHarbor();
+    await as(dee, () => voteOn(n, '2'));
+    const path = pathOf(n);
+    const forDee = await embedAs(dee, path);
+    expect(forDee).toMatchObject({ parent: '/compact/executive/show', answers: ['harbor', 'mill', 'bridge'], votable: true });
+    expect(forDee?.row.tally).toBe('harbor 0 · mill 1 · bridge 0');
+    expect((await embedAs(guest, path))?.votable).toBe(false);
+    await as(host, () => endOf(n));
+    expect((await embedAs(dee, path))?.votable).toBe(false);
+  });
+
+  it('⭐ one answer — null — for a poll the reader may not read and for no poll at all', async () => {
+    const n = await askHarbor();
+    vi.spyOn(AccessApi, 'mayRead').mockResolvedValue(false);
+    expect(await embedAs(dee, pathOf(n))).toBeNull();
+    vi.spyOn(AccessApi, 'mayRead').mockResolvedValue(true);
+    expect(await embedAs(dee, '/compact/executive/show/polls/999')).toBeNull();
   });
 });

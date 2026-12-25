@@ -405,11 +405,10 @@ function describeCore(
   // because somebody is LOOKING AT YOU; a channel is not looking. So a
   // hooded man on a named channel is himself, and an anonymous poster is
   // a handle no matter how plainly he is standing there.
+  // ⭐ A name on a channel is the FULL name (forums W12, *"it should give
+  // full names"*) — given name and surname (`Named.getNameInFull()`).
   if (form === 'bare') {
-    if (MixinApi.isNamed(target)) {
-      const name = target.getName();
-      if (name) return name;
-    }
+    if (MixinApi.isNamed(target) && target.getName()) return target.getNameInFull();
     return target.handlePhrase().render();
   }
   if (form === 'handle') return target.handlePhrase().render();
@@ -424,6 +423,8 @@ function describeCore(
       viewer !== undefined && MixinApi.isBeliefStore(viewer)
         ? viewer.knownNameOf(target.getIdentityPath() ?? '')
         : null;
+    // Known by their own given name is knowing who they are: the full name.
+    if (known !== null && MixinApi.isNamed(target) && known === target.getName()) return target.getNameInFull();
     return known ?? target.handlePhrase().render();
   }
 

@@ -94,22 +94,41 @@ describe('Mml.markdownToMml — round-trip through flatten (acceptance #10, #11)
 });
 
 describe('Mml.markdownToMml — link handling (#12, #13, #15, #16)', () => {
-  it('[label](mudcmd:…) compiles to a clickable <link>', () => {
-    expect(Mml.markdownToMml('[X](mudcmd:look%20sword)').toString()).toBe(
+  // A `mud*:` link is a clickable that issues a command, so only the
+  // wiki (tag policy `all`) may write one. Every speech surface keeps
+  // the label: a click never runs a command a player typed (forums D2).
+  const WIKI = { longForm: true } as const;
+
+  it('[label](mudcmd:…) compiles to a clickable <link> on the wiki', () => {
+    expect(Mml.markdownToMml('[X](mudcmd:look%20sword)', undefined, WIKI).toString()).toBe(
       '<link href="mudcmd:look%20sword">X</link>',
     );
   });
 
-  it('[label](mudref:…) compiles to a stuff-ref <link>', () => {
-    expect(Mml.markdownToMml('[the sword](mudref:s_42)').toString()).toBe(
+  it('[label](mudref:…) compiles to a stuff-ref <link> on the wiki', () => {
+    expect(Mml.markdownToMml('[the sword](mudref:s_42)', undefined, WIKI).toString()).toBe(
       '<link href="mudref:s_42">the sword</link>',
     );
   });
 
-  it('[label](mudq:…) compiles to a query <link> (renderer paints inert)', () => {
-    expect(Mml.markdownToMml('[guards](mudq:guard%20in%20here)').toString()).toBe(
-      '<link href="mudq:guard%20in%20here">guards</link>',
-    );
+  it('[label](mudq:…) compiles to a query <link> on the wiki (renderer paints inert)', () => {
+    expect(
+      Mml.markdownToMml('[guards](mudq:guard%20in%20here)', undefined, WIKI).toString(),
+    ).toBe('<link href="mudq:guard%20in%20here">guards</link>');
+  });
+
+  it.each([
+    ['none', undefined],
+    ['spoiler', { tags: 'spoiler' } as const],
+    ['rich', { longForm: true, tags: 'rich' } as const],
+  ])('a mud* link typed under policy %s keeps only its label', (_name, opts) => {
+    for (const [src, label] of [
+      ['[X](mudcmd:give%20all%20to%20bo)', 'X'],
+      ['[the sword](mudref:s_42)', 'the sword'],
+      ['[guards](mudq:guard)', 'guards'],
+    ] as const) {
+      expect(Mml.markdownToMml(src, undefined, opts).toString()).toBe(label);
+    }
   });
 
   it('[evil](https://attacker.com) strips the URI; label survives', () => {
@@ -135,7 +154,7 @@ describe('Mml.markdownToMml — link handling (#12, #13, #15, #16)', () => {
     expect(Mml.markdownToMml('[plain](http://example.com)', undefined, wiki).toString()).toBe('plain');
     expect(Mml.markdownToMml('[bogus](javascript:alert(1))', undefined, wiki).toString()).toBe('bogus');
     expect(
-      Mml.markdownToMml('[the site](https://example.com)', undefined, { longForm: true, tags: 'inert' }).toString(),
+      Mml.markdownToMml('[the site](https://example.com)', undefined, { longForm: true, tags: 'rich' }).toString(),
     ).toBe('the site');
   });
 });
@@ -186,6 +205,63 @@ describe('Mml.markdownToMml — escape safety', () => {
   it('does not double-escape inside an emphasis span', () => {
     expect(Mml.markdownToMml('**<x>**').toString()).toBe(
       '<strong>&lt;x&gt;</strong>',
+    );
+  });
+});
+
+/**
+ * #263 — a construct typed MID-LINE is parsed and escaped exactly like
+ * one at the start of a line. The chat dialect once copied every
+ * second word verbatim, so typed markup reached other players as
+ * markup.
+ */
+describe('Mml.markdownToMml — mid-line (#263)', () => {
+  it.each([
+    ['a <bold>b</bold> c', 'a &lt;bold&gt;b&lt;/bold&gt; c'],
+    ['hi *there* you', 'hi <em>there</em> you'],
+    ['x **y** z', 'x <strong>y</strong> z'],
+    ['a ~~b~~ c', 'a <strike>b</strike> c'],
+    ['a [l](mudcmd:x) b', 'a l b'],
+    ['a `x` b', 'a <code>x</code> b'],
+    [
+      'hi <bold>there</bold> and *you*',
+      'hi &lt;bold&gt;there&lt;/bold&gt; and <em>you</em>',
+    ],
+    [
+      'a <mention stuff-id="s_1">@Bo</mention> b',
+      'a &lt;mention stuff-id=&quot;s_1&quot;&gt;@Bo&lt;/mention&gt; b',
+    ],
+    [
+      'x <link href="mudcmd:look">y</link> z',
+      'x &lt;link href=&quot;mudcmd:look&quot;&gt;y&lt;/link&gt; z',
+    ],
+    // An emphasis run's delimiters hug its content, so arithmetic stays
+    // arithmetic — mid-line and at the start of a line alike.
+    ['2 * 3 * 4', '2 * 3 * 4'],
+    ['* b * c', '* b * c'],
+    ['x ** y ** z', 'x ** y ** z'],
+    ['a *`code`* b', 'a <em><code>code</code></em> b'],
+    ['a **`code`** b', 'a <strong><code>code</code></strong> b'],
+  ])('%j', (src, expected) => {
+    expect(Mml.markdownToMml(src).toString()).toBe(expected);
+  });
+
+  it('see @Name now — a mid-line mention resolves', () => {
+    const bo = makeNamed('Bo');
+    expect(
+      Mml.markdownToMml('see @Bo now', resolverOver(bo)).toString(),
+    ).toBe(`see <mention stuff-id="${bo.stuffId}">@Bo</mention> now`);
+  });
+
+  it('a typed sentinel look-alike beside a real code span stays the sender\'s own text', () => {
+    // R1: ` CS0 ` typed between spaces is substituted with the line's
+    // own first code span — the sender's text, escaped, never markup
+    // from anyone else.
+    expect(Mml.markdownToMml('a CS0 b `<x>` c').toString()).toBe(
+      'a<code>&lt;x&gt;</code>b <code>&lt;x&gt;</code> c',
+    );
+    expect(Mml.markdownToMml('a CS9 b `x` c').toString()).toBe(
+      'a CS9 b <code>x</code> c',
     );
   });
 });

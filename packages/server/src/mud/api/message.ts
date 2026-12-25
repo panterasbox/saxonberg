@@ -110,6 +110,14 @@ const TAGS = {
   Record: {
     Never: 'record:never',
   },
+  /**
+   * ⭐ **The server's word that a frame is for the person's attention**
+   * (forums D9) — a mention of you, a reply to your post. The client shows
+   * it as a toast as well as the line; it is an ordinary frame otherwise.
+   */
+  Attention: {
+    Toast: 'attention:toast',
+  },
 } as const;
 
 /**

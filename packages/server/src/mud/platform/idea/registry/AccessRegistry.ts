@@ -49,6 +49,8 @@ import { PlayerApi } from '../../../api/player';
 import { DocumentApi } from '../../../api/document';
 import { PathTrie } from '../../../lib/collections/PathTrie';
 import { ExecutionContextApi } from '../../../api/execution-context';
+import { EventApi } from '../../../api/event';
+import { Events } from '../../../lib/events';
 
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 /**
@@ -222,6 +224,55 @@ export default class AccessRegistry extends AccessRegistryBase {
   }
 
   /**
+   * ⭐ {@link canAtPath} for MANY paths at once (forums W12c): the same
+   * legs per path — the agent's extent, the self-home root, the covering
+   * owner, the venue-records carve-out — but each DISTINCT owner is asked
+   * once, as `ParcelRegistry.extentsHeldBy` asks it. Chat's and Post's
+   * subject list asked the owner question per subject; most subjects share
+   * a handful of owners, and an organization's or an office's answer is a
+   * read, so 29 subjects cost ~1.7 s warm (4.7 s at load 9). The distinct
+   * owners are asked concurrently. Returns the paths the subject holds the
+   * pen at.
+   */
+  @CallSecurity(AccessApiCallers)
+  public async canAtPaths(
+    subject: Stuff | null,
+    _action: TreeAction,
+    paths: readonly string[],
+  ): Promise<Set<string>> {
+    const out = new Set<string>();
+    if (subject === null) return out;
+    const memberKey = this.memberKeyOf(subject);
+    if (memberKey === null) return out;
+    const home = ParcelApi.homePathFor(memberKey);
+    // Each path's covering owner (an in-memory read), then every DISTINCT
+    // owner asked once — and at once: the questions are independent reads
+    // (a group's roll, an office's holder, an organization's chart).
+    const asked: Array<{ path: string; key: string | null }> = [];
+    const owners = new Map<string, ParcelOwner>();
+    for (const path of paths) {
+      if (this.outsideAgentExtent(path)) continue;
+      if (path === home) {
+        out.add(path);
+        continue;
+      }
+      const owner = await ParcelApi.ownerOf(path);
+      const key = owner === null ? null : JSON.stringify(owner);
+      if (owner !== null && key !== null) owners.set(key, owner);
+      asked.push({ path, key });
+    }
+    const holds = new Map<string, boolean>();
+    await Promise.all(
+      [...owners].map(async ([key, owner]) => holds.set(key, await this.subjectIsOwnerMember(subject, memberKey, owner))),
+    );
+    for (const { path, key } of asked) {
+      if (key !== null && holds.get(key) === true) out.add(path);
+      else if (await this.canWriteVenueRecord(subject, path)) out.add(path);
+    }
+    return out;
+  }
+
+  /**
    * ⭐ The readers setting that governs `path` — the nearest folder at or
    * above it that has its own (privacy-holes D2), or null when none does
    * and the default applies. Loads the settings on first use.
@@ -257,6 +308,8 @@ export default class AccessRegistry extends AccessRegistryBase {
     if (setting !== null) {
       this.readers.insert(path, Object.freeze({ path, ...setting, allow: Object.freeze([...setting.allow]) }));
     }
+    // ⭐ Live records of who reads under `path` are stale now (P35).
+    EventApi.emit(Events.ReadersChanged, { path });
   }
 
   /**

@@ -120,6 +120,31 @@ subject, tuned in and not muted), posts (`postToChannel`), lights a chat
 (`historyFor`) and promotes a group DM (`promoteAdHoc`). `ChatApi` is its
 thin gated facade (`ChatLogic` the HMR-able logic singleton).
 
+⭐⭐ **A channel's live members are a record** (the forums audit fix wave):
+`present` (who is in the world, by player id) and `tunedIn` (path →
+members in the world who are tuned in and read it) are kept by the
+events that change them — `PlayerLoggedIn`/`PlayerReconnected` list a
+person on each live channel record they are tuned in to and read,
+`PlayerLoggedOut` strikes them (a dropped line stays: the body stands
+until it signs out), and `setSubscription` (a join, a leave, a mute)
+moves one record. The taps are armed in `onCreate` (the catalogue is
+warmed at boot, before anyone signs in). A record is built once, at its
+channel's first read, from `present`, and DROPPED by two events (the
+/finalize audit, P35): `ReadersChanged` — from the one writer of a readers
+setting — drops every record at or under the path, and `SubjectChanged` —
+from `SubjectCatalogue.forget`, which every subject write and delete reaches
+— drops the subject's own; the next read builds it again. So a reader a
+holder admits later (`title readers … allow`, at the subject or a folder
+above) is on the record at its next read, and a retitled, closed or deleted
+subject keeps no stale one. `audienceFor`, `membersFor` (Chat mode's list)
+and `@here`/`@channel` read the record — the read rule asked of its members
+only, never `PlayerApi.getAllAvatars()`. `sharesChannel(a, b)` asks whether
+two persons are on one live record (both persons' own listings, the
+smaller walked) — the person tooltip's third rung
+([tooltips.md](./tooltips.md)). A line's rings are indexed beside its author
+(`lineRings`), so naming, editing or retracting one line reads its own
+ring.
+
 ## Posting — `postToChannel`
 
 `ChannelCatalogue.postToChannel(speaker, channel, body)` is the single
@@ -128,9 +153,12 @@ audience-fanout chokepoint for persistent channels. The shape:
 0. Ask the subject first: the speaker must be one of its readers, and a
    closed subject refuses (`subject-is-closed`, with its pointer) — then
    the moderation question at the channel's node (`channel:<path>`).
-1. Resolve audience via `audienceFor(channel)` — every online avatar the
-   subject's path admits (a public path admits all; a private one is asked
-   per person, `AccessApi.mayReadAs`), kept when `(tunedIn && !muted)`.
+1. Resolve audience via `audienceFor(channel)` — the channel's live
+   record (above): the members in the world who are tuned in, the
+   subject's read rule asked of each (a public path admits all; a private
+   one per person, `AccessApi.mayReadAs`), kept when `!muted`.
+1b. Stamp the message (`WikiApi.stamp`, `spoiler`; § Mentions) and wrap
+   it in `Mml.msg` — the span an edit later amends.
 2. Compose the speaker's self frame through `MessageApi.scene` so it
    picks up the standard `commandId` / `causingCommandId` attribution
    and the per-channel `meta.channelId` stamp.
@@ -144,7 +172,24 @@ audience-fanout chokepoint for persistent channels. The shape:
    client-side. With it, a chat post is a reactable act (scope
    `channel:<path>`); see
    [reactions.md](./reactions.md).
-4. Append the rendered self-frame to the per-channel history ring.
+4. Append the line to the per-channel history ring **as a reader who is
+   not its speaker sees it**, rendered for no viewer (forums W12b): a plain
+   line by the name in full (`bare`), a line on a channel that permits
+   anonymity by its handle — the ring never names someone a reader may not
+   know. (It held the speaker's own *You:* copy until W12b, so `chat
+   history` called every line "You".)
+
+⭐ **Chat mode opens a channel on its ring** (W12b): the inbound
+`chat-history { requestId, channel }` (`backend/inbound/chat.ts`) answers
+`chat-history-result { lines }` through `ChatApi.historyFor` — the read
+`chat history` makes, so a non-reader gets `null` — and the client merges
+the lines under what the session holds (`mergeHistory`: a line already
+held by its act keeps your copy; the rest take their place by time). Asked
+when a channel opens and again once the world is entered, so a reload is
+not an empty room. A bounded read of one ring, never a scan; a line taken
+back reads as taken back (the ring is amended in place). The record
+layer's backfill now keeps its `tags` on the client too — a backfilled
+chat line had lost its `channel:` tag and so its channel.
 
 The reason for the split between Scene (self) and direct sends
 (audience) is that `Scene` is built around the actor/target/peers
@@ -311,6 +356,86 @@ can read it. The ad-hoc ring moves to the new path, the handle is
 disbanded, and the catalogue posts the server's own line announcing the
 promotion.
 
+## Edit, delete and pins — a line by its gutter number (forums W5, D17–D19)
+
+`chat edit <#> <message>` · `chat delete <#>` · `chat pin <#>` / `chat unpin <#>`
+· `chat pins <channel>`. The controller resolves the gutter number on ITS
+screen to the line's `commandId` (`Interactive.resolveGutter`); the act is the
+catalogue's, through the person's own face (`SubjectSubscriberMixin.editChatLine`
+… → `ChatLogic`, gated `FromMixin(SubjectSubscriberMixin) + SelfSubject(0)` →
+`ChannelCatalogue`, gated to `ChatLogic`).
+
+- **Reach is the ring.** A line must still be in its channel's history ring
+  (200 lines, since the last restart): otherwise *"Line 12 is no longer in
+  Floor's history."* No time window (owner). A gutter number that names no
+  line at all reads *"There is no line 12 on your screen."*
+- **Whose line** is the catalogue's private `lineAuthors` (`commandId` →
+  identity path), filled in `fanOutPost` and `postAdHoc` and trimmed with the
+  ring — so an `--anon` line is editable by its author and nobody else, and
+  no payload ever names them. A group-DM line is a reactable act now (scope
+  `channel:<handle>`), which is what gives it a gutter number.
+- **A line is a `<msg>` span.** `fanOutPost`, `postAdHoc` and `Comms.tell` wrap
+  the message in `Mml.msg`. An edit restamps the text (admission, the stamp,
+  the `@here` question as a post), appends *(edited)* inside the span, and
+  `RecordApi.amend` replaces the span in every stored copy and the buffer —
+  each reader keeps their own `[Floor] Remy:` prefix; the ring is rewritten
+  the same way and the prior text kept (`priorTexts`) for the ring's life;
+  each owner's sessions get `line-retracted` with THEIR body. A new mention
+  notifies; one taken out is not recalled; `@here`/`@channel` in an edit
+  calls nobody.
+- **Delete** is `RecordApi.retract` (its second admitted caller) + the ring:
+  the line reads *retracted by its author*, replaced where it was delivered;
+  a pin of it goes.
+- **Pins** live on the subject (`surfaces['open-chat'].pins`: `commandId`,
+  stamped text, `by` — absent for an anonymous line — the away `handle`,
+  `at`, `pinnedBy`, `pinnedByName`), written by `SubjectApi.setChatPins` (the
+  logic's own write, so a seat without the pen can pin). Who may: the pen at
+  the channel's path, or a moderation seat whose reach covers it — the one
+  `mayCallWhole` question `@channel` asks. Every copy carries the mark as
+  `<msg pinned="true">` (the client draws 📌). A group DM has no pins.
+  `chat pins` lists newest pin first, each by its number on the reader's own
+  screen (`-` when it shows none).
+
+## Mentions, references and the stamp (forums build)
+
+A channel line and a `dm` are **stamped at write** under the `spoiler`
+policy (`WikiApi.stamp` — [wiki.md § Two more entries](./wiki.md)): an
+`@name` the writer knows becomes `<mention who="<identity path>">`, a
+`[[…]]` or a bare web address a `<ref>` that only opens, and anything
+else typed is text (#263). An `@name` two people answer to refuses the
+line — *"Which Re? Remy (the Floor), Reese (Help). Write @Remy or
+@Reese."*; a name nobody answers to stays as typed. The composer's
+autocomplete sends its picks on the command's `fields` (`picks`), checked
+against the same list. After the line's own gates pass, each person named
+gets a notice — a toast if online (*"Remy mentioned you in #floor."*) and
+an inbox entry — even in a muted channel (mute silences ambient lines, not
+your name); a blocked sender reaches nobody; an anonymous line's notice
+names no sender. A mention in a DM tells the DM's recipients (*"… mentioned
+you in a direct message."*). **`@here`** (online tuned-in members, toast
+only) and **`@channel`** (every loaded member, toast + inbox) are the
+channel's holder's and its moderators' only — *"Only Floor's holder and
+its moderators can use @channel."* The inbox itself is
+[social-graph.md § The inbox](./social-graph.md).
+
+A line that is refused (a first-hour account's link, an ambiguous name)
+reaches nobody and notifies nobody; the Chat screen keeps it in the
+composer with *"Your line is kept in the composer."*
+
+**Chat mode** (the client's Discord screen — [client-shell.md](./client-shell.md),
+[cockpit.md](./cockpit.md)) lists your channels in groups — Compact ·
+Saxonberg Post · /forum · Your boards · Shared with you · Direct messages
+(each channel in the first group it fits, *yours before the commons*) —
+with an unread count (lines after your `chatReadAt`, not yours) and a
+mention badge (`@2`); the stream shows who · time · the `<msg>`, each
+line's hover menu sending the sheet's command (react · reply · edit ·
+delete · pin/unpin); the inline composer sends `chat <path>` / `dm
+#<id>` with the message on `fields` (Enter sends, Shift+Enter a newline);
+the member list is the `channel` subscription scope
+([forums.md](./forums.md)). Opening a channel marks it read. ⚠ The
+screen words (*No channels yet.*, *Pick a channel.*, *No one here.*, the
+DM placeholder *Message Remy*, the badge) are **provisional** until the
+owner's screen design session.
+
 ## The standing channel — Help
 
 Help is the **Saxonberg Post's** — the saxonberg pack's subject at
@@ -339,10 +464,18 @@ in the design space that v1 deliberately defers:
 - **The channel config block** (`editPolicy`, `retention`,
   `postPermission`, default notification level) — sensible
   hardcoded defaults in v1; per-channel tuning waits.
-- **Edit / delete with "(edited)" markers** — out.
-- **Mentions** (`@name`, `@here`, `@channel`) and the offline
-  mention inbox — out entirely; no `@` parsing this build.
-- **Pinned messages / announcement mode** — out.
+- ~~Edit / delete with "(edited)" markers~~ — shipped (forums build, §
+  Edit, delete and pins); `editPolicy` (a time window) and a durable
+  edit trail still wait (a chat edit's prior text lives only as long as
+  the ring).
+- ~~Mentions and the inbox~~ — shipped (§ Mentions); `@channel` reaches
+  an away member who CHOSE the channel through the follower record
+  (forums.md § Known gaps); a member by default only, and an away member
+  of a private channel, wait for the person handle
+  ([person-targeting-slate § 3](../slates/engine/person-targeting-slate.md)).
+- ~~Pinned messages~~ — shipped; **announcement mode** still out.
+- **DM read marks on the account** — a DM's unread lasts the session
+  only (the client's `chatView.dmReadAt`); deferred.
 - **Notification fine-tuning** beyond mute / unmute — no
   `all / ambient / mentions-only` axis yet.
 - **Group-projected channels** — guild chat and zone chat. Party chat
@@ -368,6 +501,11 @@ into this doc as they ship.
 
 ## History
 
+- **The forums build (2026-12, `5d2cfc333f..a16104467e`).** #263 fixed
+  (a tag typed mid-line crossed as markup); lines stamp mentions and
+  references; the inbox and the toast; `chat edit|delete|pin|unpin|pins`;
+  `@here`/`@channel`; the `channel` subscription scope (members, read
+  marks); Chat mode on the client.
 - **Subject retrofit (forums cycle-1, 2026-06).** Chat was retrofitted
   onto the shared **`Subject`** layer the forums build introduced. The
   `Channel` document shed its own `owner` / `groupRef` fields; identity

@@ -1,0 +1,4 @@
+# `forum unlock` done (G7).
+facts:
+  title: text
+says: "You unlock \"{{ title }}\"."

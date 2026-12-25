@@ -1,0 +1,5 @@
+# `forum flairs <board>` — the listing (G7).
+facts:
+  board: text
+  flairs: text
+says: "Flairs in {{ board }}: {{ flairs }}"

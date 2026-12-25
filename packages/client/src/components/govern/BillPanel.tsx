@@ -14,6 +14,7 @@ import styled from "styled-components";
 import type { BillView, ForumSubjectRecord } from "@saxonberg/types";
 import { useStore } from "../../store/index";
 import { tokens } from "../ui";
+import { MmlRenderer } from "../MmlRenderer";
 import { useFloor, useFloorMine, useGovernBody, useWithin } from "./useFloor";
 import { Act, ArgAct, Line, Opener, Row, Section, TextLine, type Preview, type Send } from "./GovernParts";
 import {
@@ -100,7 +101,7 @@ function BillBody({
   const body = useGovernBody();
   const acts = billActs(bill, useFloorMine());
   const versions = versionsLine(bill);
-  const changed = bill.diff.filter((d) => d.op !== " ");
+  const changed = bill.diff.map((d, i) => ({ d, i })).filter(({ d }) => d.op !== " ");
   // Its discussion's subject, by its path, when this viewer may read it —
   // named as this viewer names it (`forum bill-12`, D155).
   const discussion = subjects.find((s) => s.path === bill.discussion) ?? null;
@@ -147,16 +148,28 @@ function BillBody({
           {bill.opposing.length > 0 ? <Line>Opposing: {bill.opposing.map(positionLine).join(", ")}</Line> : null}
         </Section>
       ) : null}
+      {/* ⭐ A provision's links and mentions as stamped at filing (owner, after W8/W9): each line is display MML. */}
       <Section head="Text" testId="bill-text">
         {bill.text.map((t, i) => (
-          <TextLine key={i}>{t}</TextLine>
+          <TextLine key={i}>
+            {bill.textMml[i] !== undefined ? (
+              <MmlRenderer text={bill.textMml[i]!} onCommandClick={onSend} onCommandPreview={onPreview} />
+            ) : (
+              t
+            )}
+          </TextLine>
         ))}
       </Section>
       {bill.against !== null ? (
         <Section head={`Diff against ${bill.against}:`} testId="bill-diff">
-          {changed.map((d, i) => (
+          {changed.map(({ d, i }) => (
             <TextLine key={i} $op={d.op}>
-              {d.op} {d.text}
+              {d.op}{" "}
+              {bill.diffMml[i] !== undefined ? (
+                <MmlRenderer text={bill.diffMml[i]!} onCommandClick={onSend} onCommandPreview={onPreview} />
+              ) : (
+                d.text
+              )}
             </TextLine>
           ))}
         </Section>

@@ -777,6 +777,21 @@ export class AccessLogic extends ApiLogic {
     return reg.canAtPath(subject, action, path);
   }
 
+  /** See {@link AccessApi.mayWriteAllAs}: {@link canAtPath} for many paths, each owner asked once. */
+  @CallSecurity(AccessApiCallers)
+  public async canAtPaths(
+    subject: Stuff | null,
+    action: TreeAction,
+    paths: readonly string[],
+  ): Promise<Set<string>> {
+    if (subject === null) return new Set();
+    const reg = lookupRegistry();
+    // ⚠⚠ FAIL CLOSED. See the note above the class.
+    if (!reg) return new Set();
+    if (!PlayerApi.isAvatarStuff(subject)) return new Set();
+    return reg.canAtPaths(subject, action, paths);
+  }
+
   /** See {@link AccessApi.canMutateZone}. */
   @CallSecurity(AccessApiCallers)
   public async canMutateZone(

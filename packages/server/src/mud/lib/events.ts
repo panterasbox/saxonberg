@@ -61,6 +61,10 @@ export const Events = {
   /** A verdict of the realm's court — the ticker's line (court D11). */
   CourtVerdict: 'court.verdict',
   OfficeChanged: 'office.changed',
+  /** A folder's readers setting was filed or cleared (forums /finalize audit). */
+  ReadersChanged: 'access.readersChanged',
+  /** Subject documents were written or deleted — `paths`, or every one when absent. */
+  SubjectChanged: 'subject.changed',
 } as const;
 
 export type EventName = (typeof Events)[keyof typeof Events];
@@ -185,6 +189,22 @@ export interface EventPayloads {
    * else is sent anything.
    */
   [Events.OfficeChanged]: OfficeChangedEvent;
+  /**
+   * ⭐ A folder's own readers setting was filed or cleared (the forums
+   * /finalize audit, P35) — emitted only by `AccessRegistry`'s one writer of
+   * the kind, after the setting is live. Who reads `path` and everything
+   * under it may have changed: a live record of a subject's readers there
+   * (the channel catalogue's members) is dropped and built again on use.
+   */
+  [Events.ReadersChanged]: { path: string };
+  /**
+   * ⭐ Subject documents were written or deleted (the forums /finalize
+   * audit, P35) — emitted by `SubjectCatalogue.forget`, the go-live every
+   * subject write and delete already reaches. `paths` absent: every subject.
+   * A title, a close or a delete stales a live record built from the old
+   * subject.
+   */
+  [Events.SubjectChanged]: { paths?: string[] };
 }
 
 /** Payload of {@link Events.OfficeChanged}. */

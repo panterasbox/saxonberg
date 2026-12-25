@@ -64,7 +64,7 @@ export default class ChatPostController extends ChatControllerBase {
       );
     }
     if (this.heldInstead(speaker, context)) return;
-    await speaker.postToChannel(channel, body, { anonymous: anon });
+    await speaker.postToChannel(channel, body, { anonymous: anon, picks: this.picksOf(model) });
   }
 
   /**

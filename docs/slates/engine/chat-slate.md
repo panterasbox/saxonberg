@@ -7,11 +7,18 @@
 > **Left:** the role overlay (projected rank + stored overlay; only
 > `owner` gates today) · the channel config block (`editPolicy` ·
 > per-channel `retention` · `postPermission` · default notification level ·
-> topic) · notification levels + the sane projection default · mentions
-> (`@name`/`@here`/`@channel` + the permission) + the offline inbox ·
+> topic) · notification levels + the sane projection default ·
+> ~~mentions + the permission + the offline inbox~~ ✅ (forums build,
+> 2026-12-22; an away member who chose the channel is reached through the
+> follower record — the rest of offline reach waits on the person handle,
+> [person-targeting-slate § 3](person-targeting-slate.md)) ·
 > guild/zone projection + the moderation override layer + the cached
-> derived set · edit/delete + the "(edited)" marker · pinned +
-> announcement mode · directory search + presence notices · the bounded
+> derived set · ~~edit/delete + the "(edited)" marker~~ ✅ (forums; the
+> durable edit trail and `editPolicy`'s window still left — a chat edit's
+> prior text lives only as long as the 200-line ring) · ~~pinned~~ ✅
+> (forums) + announcement mode · DM read marks on the account (a DM's
+> unread is session-only) · the Chat screen's words (provisional until the
+> owner's screen design session) · directory search + presence notices · the bounded
 > backlog on tune-in · succession / abandonment GC / the creation cap ·
 > per-channel spam throttles · the two anonymity seams (disguise on a
 > `permitted` channel · an authored `anonymity:` on a seeded subject) ·
@@ -21,6 +28,7 @@
 > and the `ordered` procedure's discipline (the chat-surface extensions
 > absorbed from forums, with their bounds/vocabulary questions Q7–Q8)
 > **Size:** a wave
+> **Maturity:** sketched · 2026-12-21 (v1 core shipped; the rest leaned, not ruled)
 
 Working slate for **chat channels** — guild chat, party lines, global
 bands, help, trade, ad-hoc groups, DMs-as-the-degenerate-case. It's
@@ -213,11 +221,17 @@ ride them are Q7–Q8 below.*
 
 ## Message model
 
-- **Mentions** — `@name`, `@here`, `@channel` drive notification
-  escalation + the offline inbox. `@channel`/`@here` are a *permission*
-  (not everyone can mass-ping).
+- ✅ **Mentions** — built by the forums build ([chat.md § Mentions,
+  references and the stamp](../../subsystems/chat.md)): `@here` = online
+  tuned-in members, toast only; `@channel` = every (loaded) member, toast +
+  inbox; both the holder's and its moderators' only. Notification
+  *escalation levels* are still open (below).
 - **Pins / announcements** — `postPermission: announcement` (admins post,
   members read).
+- ✅ **Pins** (the line, not announcement mode) and ✅ **edit / delete**
+  shipped with the forums build — self-only edit, no time window at
+  alpha, *(edited)*; the rest of this bullet is still the design for
+  `editPolicy`.
 - **Edit / delete** — per the `editPolicy` config; **edit is self-only**
   (mods don't rewrite words), **delete is self + moderator**; edited
   messages show an **"(edited)"** marker. Edit-trail-for-moderation
@@ -312,8 +326,8 @@ block (edit/retention/post-permission); the moderation override layer;
 player-created channels + lifecycle/GC; directory/discovery;
 presence/roster.
 
-**Wave 3 — the rich surface.** Mentions + offline inbox; announcement
-mode polish; richer notification routing. (Threads/reactions land via the
+**Wave 3 — the rich surface.** ~~Mentions + offline inbox~~ (✅ the
+forums build); announcement mode polish; richer notification routing. (Threads/reactions land via the
 reactions slate, sharing the gutter message-id.)
 
 ---

@@ -212,6 +212,14 @@ export function useTip(
         return;
       }
       own.onClick?.(e);
+      // ⭐ A click is the act the tooltip previewed (W11): the preview goes —
+      // one still waiting to open never opens, and one open over the screen
+      // does not stay locked there over what the click just changed (the
+      // rail's tooltip sat over the board list it had just opened).
+      if (!specRef.current) return;
+      clearOpen();
+      const entry = useStore.getState().tipStack.find((t) => t.depth === depth);
+      if (entry && entry.anchor === e.currentTarget) useStore.getState().closeTipsFrom(depth);
     },
   };
 }

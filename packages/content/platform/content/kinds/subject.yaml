@@ -4,7 +4,8 @@
 # its record (`forum_entries`, keyed by this path); its chat is lit or not.
 #
 # `surfaces` names what is lit — `open-forum`, `ordered-forum`, `open-chat`
-# (with its `anonymity`: permitted · forbidden), `ordered-chat`. `children`
+# (with its `anonymity`: permitted · forbidden, and its `pins` — forums
+# D19), `ordered-chat`. `children`
 # is `holder` when only the holder may open subjects under it; absent, anyone
 # who can read it may. `closed` (with an optional `continuesAt`) makes it
 # read-only. `wipedWithAccounts` marks a subject the nightly reset takes with
@@ -24,5 +25,6 @@ fields:
   description: { type: string }
   surfaces: { type: map, required: true }
   children: { type: string }
+  flairs: { type: list }
   closed: { type: map }
   wipedWithAccounts: { type: boolean }

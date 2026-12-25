@@ -27,8 +27,10 @@ help: |
   about the release, so it is taken from the organization — you
   cannot speak in character on an operator's feed by passing a flag.
 
-  `--body "..."` adds the long-form text under the headline —
-  quote it, and it may use MML.
+  `--body "..."` adds the long-form text under the headline — quote
+  it. It is written as a forum post is: headings, lists, **bold**,
+  `@name` to mention someone, `[[Votes Act]]` to link a law, a board
+  or a help topic.
 
   `--visibility` may make one release **more private** than its
   publisher normally is (`public` | `members`). It can only narrow:
@@ -70,7 +72,7 @@ options:
   body:
     type: string
     field: body
-    description: "Long-form MML body — quote it: --body \"...\""
+    description: "Long-form body, written as a forum post is (headings, @mentions, [[links]]) — quote it: --body \"...\""
   # Verb-scoped (global to `press`): in scope for the bare/`post`
   # publish form AND the edit subcommand. No YAML `default:` on kind — the
   # publish default (notice) is applied in the controller so an unpassed

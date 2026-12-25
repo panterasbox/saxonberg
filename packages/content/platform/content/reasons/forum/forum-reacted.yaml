@@ -1,0 +1,6 @@
+# `react <expression> --post <entry>` done (forums, owner after W4): the emote
+# with its sigil, the post by its short id.
+facts:
+  emote: text
+  entry: text
+says: "You react {{ emote }} to #{{ entry }}."

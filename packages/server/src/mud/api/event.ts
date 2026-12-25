@@ -452,6 +452,12 @@ export class EventApi {
       // (archive D6, P17): only `CompactLogic`'s appointment act emits it.
       // Named by module id, as the court's is, to keep the load order clear.
       [Events.OfficeChanged]: EventApi.#emittableByModule('/platform/idea/api/CompactLogic#CompactLogic'),
+      // Open emit (the forums /finalize audit): `AccessRegistry`'s readers
+      // write and `SubjectCatalogue.forget` are the emitters, and an emit
+      // from anyone else only makes a live record be built again — it
+      // grants and tells nothing.
+      [Events.ReadersChanged]: EventApi.emittableBy(),
+      [Events.SubjectChanged]: EventApi.emittableBy(),
       // Open emit — `ContractLogic`'s settle path is the only emitter,
       // and naming it here would import the logic singleton into this
       // module and form a load cycle (event → contract → ContractLogic →

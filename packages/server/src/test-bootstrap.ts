@@ -195,6 +195,7 @@ function installAddressIndexStandIn(): void {
   // Late-bound, as the production loader is: importing the Apis at this
   // module's top would reorder every suite's module evaluation.
   const REGISTRY = "/platform/idea/registry/AddressRegistry";
+  const WIKI_REGISTRY = "/platform/idea/registry/WikiRegistry";
   void import("./mud/api/security").then(({ SecurityApi }) =>
     import("./mud/api/stuff").then(({ StuffApi }) => {
       // ⚠ The REAL clone, captured before any suite spies on it: a suite
@@ -224,6 +225,13 @@ function installAddressIndexStandIn(): void {
           const { standAddressIndex } =
             await import("./mud/lib/address/__tests__/address-index");
           standAddressIndex();
+        }
+        // ⭐ The wiki's pipeline: posts and chat lines stamp through it
+        // (forums D4), so a forum or chat suite reaches it with no rows.
+        if (needs.includes(WIKI_REGISTRY)) {
+          const { standWikiPipeline } =
+            await import("./mud/lib/wiki/__tests__/wiki-pipeline");
+          standWikiPipeline();
         }
         await Promise.all(
           needs.map((n) => (typeof n === "function" ? n() : stand(n))),

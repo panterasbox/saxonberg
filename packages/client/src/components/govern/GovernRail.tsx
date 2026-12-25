@@ -28,7 +28,7 @@ import { tokens } from "../ui";
 import { COMPACT_QUERY } from "../../lib/style/useIsCompact";
 import { useFloor, useFloorBodies, useGovernBody, useWithin } from "./useFloor";
 import type { GovernStagePage } from "./GovernPage";
-import { FLOOR_SUBJECT, cmd, floorSubjectOf, seatsTitle } from "./floorWords";
+import { cmd, floorSubjectOf, isLawUnder, seatsTitle } from "./floorWords";
 import type { Preview, Send } from "./GovernParts";
 
 const Rail = styled.nav`
@@ -83,17 +83,7 @@ const Names = styled.span`
   overflow-wrap: anywhere;
 `;
 
-/** Is `s` a law's subject — directly under the Compact's floor, and not a bill's? */
-export function isLawSubject(s: ForumSubjectRecord): boolean {
-  return isLawUnder(s, FLOOR_SUBJECT);
-}
-
-/** Is `s` a law's subject of the body whose floor is `floor` — directly under it, and not a bill's? */
-function isLawUnder(s: ForumSubjectRecord, floor: string): boolean {
-  if (!s.path.startsWith(`${floor}/`)) return false;
-  const rest = s.path.slice(floor.length + 1);
-  return !rest.includes("/") && !/^bill-\d+$/.test(rest);
-}
+export { isLawSubject } from "./floorWords";
 
 function samePage(a: GovernStagePage, b: GovernStagePage): boolean {
   return JSON.stringify(a) === JSON.stringify(b);

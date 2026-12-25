@@ -20,7 +20,7 @@
  * `mixinAbout` now).
  */
 
-import type { HelpTopic, HelpTopicResult, StuffDetailRecord, TooltipDoc } from "@saxonberg/types";
+import type { HelpTopic, HelpTopicResult, PersonTip, StuffDetailRecord, TooltipDoc } from "@saxonberg/types";
 import { SERVER_URL } from "../config";
 import { useStore } from "../store/index";
 import { websocketClient } from "./websocket";
@@ -28,6 +28,7 @@ import {
   CANT_SEE,
   THING_FIELDS,
   helpDoc,
+  personDoc,
   termOf,
   thingDoc,
   type ThingRecord,
@@ -36,6 +37,8 @@ import type { TipSpec } from "../components/tooltip/useTip";
 
 const THING_TTL_MS = 5_000;
 const WIKI_TTL_MS = 5 * 60_000;
+/** A person's answer is kept this long — who someone is to you changes slowly (W11, P36). */
+const PERSON_TTL_MS = 2 * 60_000;
 
 interface Cached<T> {
   at: number;
@@ -46,6 +49,7 @@ const things = new Map<string, Cached<TooltipDoc>>();
 const helps = new Map<string, Promise<TooltipDoc>>();
 const abouts = new Map<string, Promise<{ summary: string | null; page: string | null }>>();
 const wikis = new Map<string, Cached<TooltipDoc>>();
+const people = new Map<string, Cached<PersonTip | null>>();
 
 /** Where you are and whether you can see — a change empties the thing cache. */
 let sceneKey = "";
@@ -163,6 +167,39 @@ export function wikiTip(ref: string): TipSpec {
   };
 }
 
+/**
+ * ⭐ A person's tooltip (forums W11): `who` is a player's identity path or
+ * `#<stuffId>` of a body a line names; `name` is what the anchor already
+ * says; `command` what a click on it runs (`score @<id>`).
+ *
+ * ⭐⭐ Performance is the owner's first constraint: it is asked only when
+ * the tooltip opens (after the hover delay), kept per person for two
+ * minutes, and at most ONE request per person is ever in flight — a second
+ * hover shares the first one's answer. A miss is said, never retried hot.
+ */
+export function personTip(who: string, name: string, command?: string): TipSpec {
+  return {
+    key: `person:${who}`,
+    resolve: () => {
+      const hit = people.get(who);
+      const now = Date.now();
+      let value: Promise<PersonTip | null>;
+      if (hit && now - hit.at < PERSON_TTL_MS) {
+        value = hit.value;
+      } else {
+        const asked = websocketClient.personTip(who);
+        value = asked;
+        people.set(who, { at: now, value });
+        // No answer (nobody, or none in time) is not kept: the next open asks again.
+        void asked.then((tip) => {
+          if (tip === null && people.get(who)?.value === asked) people.delete(who);
+        });
+      }
+      return value.then((tip): TooltipDoc => (tip === null ? { miss: "Nothing to tell about them." } : personDoc(tip, name, command)));
+    },
+  };
+}
+
 /** A link's tooltip when its command is a term (help or wiki), else null. */
 export function termTip(command: string): TipSpec | null {
   const term = termOf(command);
@@ -176,5 +213,6 @@ export function clearTooltipCaches(): void {
   helps.clear();
   abouts.clear();
   wikis.clear();
+  people.clear();
   sceneKey = "";
 }

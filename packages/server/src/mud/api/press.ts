@@ -34,6 +34,8 @@ import type { ReleaseRow, PublicReleaseRow, FrontEvent } from '@saxonberg/types'
 import type { Agenda, CalendarChange } from '../lib/calendar/Agenda';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 export { Release };
 export type { ReleaseRealm, ReleaseKind, ReleaseVisibility };
@@ -251,6 +253,24 @@ export class PressApi {
    */
   public static comingUp(nowMs: number = Date.now(), limit?: number): Promise<FrontEvent[]> {
     return logic().comingUp(nowMs, limit);
+  }
+
+  /**
+   * ⭐ A release's row as its reader sees it (forums, owner after W8/W9):
+   * {@link toRow}, with a body that places an embed (a law, a poll, a help
+   * topic) rendered for `reader` — absent, whoever is acting. Gated to the
+   * readers that hand a row to one person: the ticker's feed (per
+   * subscriber), `press read`, and the signed-in archive route.
+   */
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromTemplate('/platform/idea/source/PressFeedSource'),
+      SecurityPolicies.FromModule('/platform/idea/cmd/system/press/PressReadController'),
+      SecurityPolicies.NetworkBoundary,
+    ),
+  )
+  public static rowFor(release: Release, reader?: Stuff): Promise<ReleaseRow> {
+    return logic().rowFor(release, reader);
   }
 
   /**

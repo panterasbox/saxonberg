@@ -1,0 +1,4 @@
+# `forum follow` done (owner, after W7).
+facts:
+  board: text
+says: "You follow {{ board }}."

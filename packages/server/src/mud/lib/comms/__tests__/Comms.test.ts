@@ -122,7 +122,7 @@ describe('CommsMixin (on the person)', () => {
     await openLineOf(alice);
     await openLineOf(bob);
 
-    alice.tell(bob as unknown as Stuff, 'hello there');
+    await alice.tell(bob as unknown as Stuff, 'hello there');
 
     const selfFrame = (alice as unknown as AttunedActor).received.find(
       (f) => f.topic === 'speech.comms',
@@ -143,10 +143,10 @@ describe('CommsMixin (on the person)', () => {
     expect(bob.getLastInboundCohort()).toEqual([alice]);
   });
 
-  it('an untuned person cannot transmit (tell throws — controllers ask first)', () => {
+  it('an untuned person cannot transmit (tell throws — controllers ask first)', async () => {
     const alice = makeAttuned('Alice', { implant: false });
     const bob = makeAttuned('Bob');
-    expect(() => alice.tell(bob as unknown as Stuff, 'hi')).toThrow(
+    await expect(alice.tell(bob as unknown as Stuff, 'hi')).rejects.toThrow(
       InactiveCapabilityError,
     );
   });

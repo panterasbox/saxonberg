@@ -1,0 +1,4 @@
+# `forum retract` (or `forum edit`) on a post its author already retracted (G7).
+topic: shell.error
+facts: {}
+says: "That post is already retracted."

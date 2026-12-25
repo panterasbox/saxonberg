@@ -377,6 +377,12 @@ export default class ReactionRegistry extends Idea {
     if (ring.length > DEFAULTS.gutterRing) ring.shift();
   }
 
+  /**
+   * The `commandId` this Interactive's gutter number `frameId` names.
+   *
+   * @nothing a lookup, not an act: the number names no frame still in this
+   * Interactive's ring (never shown, or rolled off) — the caller words that.
+   */
   @CallSecurity(ReactionCallers)
   public resolveGutter(
     interactive: Interactive,
@@ -386,6 +392,17 @@ export default class ReactionRegistry extends Idea {
     if (!ring) return null;
     for (let i = ring.length - 1; i >= 0; i--) {
       if (ring[i]!.frameId === frameId) return ring[i]!.commandId;
+    }
+    return null;
+  }
+
+  /** The newest gutter number this Interactive shows for `commandId`, or null (forums D19's pin listing). */
+  @CallSecurity(ReactionCallers)
+  public gutterNumberOf(interactive: Interactive, commandId: string): number | null {
+    const ring = this.gutter.get(interactive);
+    if (!ring) return null;
+    for (let i = ring.length - 1; i >= 0; i--) {
+      if (ring[i]!.commandId === commandId) return ring[i]!.frameId;
     }
     return null;
   }

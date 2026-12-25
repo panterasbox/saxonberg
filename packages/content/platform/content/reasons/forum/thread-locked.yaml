@@ -1,0 +1,4 @@
+# A reply or an edit in a locked thread (G7; owner: a lock freezes edits too).
+topic: shell.error
+facts: {}
+says: "That thread is locked — no new replies or edits."

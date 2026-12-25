@@ -3,7 +3,7 @@ category: social
 # ⭐ One controller per subcommand (controllers-are-io D9); the fallthrough
 # bare `forum <board>` reads, so the verb-level controller is the read's.
 controller: /platform/idea/cmd/social/gathering/forum/ForumReadController
-description: "Read and post on forum boards (list / on / post / reply / edit / read / vote / mature / promote / follow)"
+description: "Read and post on forum boards (list / on / post / reply / edit / retract / history / read / vote / pin / lock / move / flairs / remove / mature / promote / follow / unfollow)"
 help: |
   Forums are the game's persistent, asynchronous discussion boards —
   threads that outlast the moment, unlike room chat. Each board is a
@@ -29,6 +29,17 @@ validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresVerbalESP
 fallthrough: true
+payload:
+  # ⭐ The composer's picked mentions (forums D7, D22), structured-form-only:
+  # `{ "<word>": "<identity path>" }` — the person picked from the `@` list
+  # for each word written. The stamp validates every pick (a person the
+  # writer cannot name refuses the line); the command line never needs it.
+  picks:
+    type: struct
+    description: "Mentions picked in the composer: each word to the person picked (GUI; structured-form-only)"
+    schema:
+      type: object
+      additionalProperties: { type: string }
 subcommands:
   list:
     controller: /platform/idea/cmd/social/gathering/forum/ForumListController
@@ -64,6 +75,10 @@ subcommands:
         type: string
         field: title
         description: "Thread title (otherwise derived from the body)"
+      flair:
+        type: string
+        field: flair
+        description: "One of the board's flairs (see `forum flairs <board>`)"
     args:
       - name: board
         type: string
@@ -100,6 +115,10 @@ subcommands:
         type: boolean
         field: rebut
         description: "Argument board: attach a neutral question/clarification (responds-to edge)"
+      quote:
+        type: string
+        field: quote
+        description: "Open your reply with a quote of this entry, as it stands now"
     args:
       - name: entry
         type: string
@@ -125,12 +144,119 @@ subcommands:
         type: string
         required: false
         greedy: true
+  retract:
+    controller: /platform/idea/cmd/social/gathering/forum/ForumRetractController
+    description: "Retract your own post; it reads \"retracted by its author\""
+    help: |
+      Take back a post you wrote. It stays where it was in the thread,
+      reading "retracted by its author"; its text is sealed and nobody
+      reads it again.
+    args:
+      - name: entry
+        type: string
+        required: true
+  history:
+    controller: /platform/idea/cmd/social/gathering/forum/ForumHistoryController
+    description: "An entry's edit history: each version, with its time"
+    help: |
+      Every version of a post, newest first, with the time it was
+      written and its first line. The version standing now is marked
+      (current).
+    args:
+      - name: entry
+        type: string
+        required: true
+  pin:
+    controller: /platform/idea/cmd/social/gathering/forum/ForumPinController
+    description: "Pin a thread to the top of its board (the board's holder)"
+    help: |
+      The board's holder pins a thread: it stays first, whatever the
+      sort. Naming a reply pins the thread it is in.
+    args:
+      - name: entry
+        type: string
+        required: true
+  unpin:
+    controller: /platform/idea/cmd/social/gathering/forum/ForumUnpinController
+    description: "Unpin a thread (the board's holder)"
+    help: |
+      The board's holder unpins a thread; it sorts with the rest again.
+    args:
+      - name: entry
+        type: string
+        required: true
+  lock:
+    controller: /platform/idea/cmd/social/gathering/forum/ForumLockController
+    description: "Lock a thread: no new replies, no edits (the board's holder)"
+    help: |
+      The board's holder closes a thread: nobody replies in it, and
+      nobody edits a post in it, until it is unlocked.
+    args:
+      - name: entry
+        type: string
+        required: true
+  unlock:
+    controller: /platform/idea/cmd/social/gathering/forum/ForumUnlockController
+    description: "Unlock a thread (the board's holder)"
+    help: |
+      The board's holder opens a locked thread to replies and edits again.
+    args:
+      - name: entry
+        type: string
+        required: true
+  move:
+    controller: /platform/idea/cmd/social/gathering/forum/ForumMoveController
+    description: "Move a thread to another board you hold"
+    help: |
+      The holder moves a thread, with every reply, its votes and its
+      reactions, to another board they hold.
+    args:
+      - name: entry
+        type: string
+        required: true
+      - name: board
+        type: string
+        required: true
+  flairs:
+    controller: /platform/idea/cmd/social/gathering/forum/ForumFlairsController
+    description: "List a board's flairs, or (its holder) add or remove one"
+    help: |
+      `forum flairs <board>` lists the flairs a post on that board may
+      carry (`forum post … --flair <f>`). Its holder sets the list:
+      `forum flairs <board> add <f>`, `forum flairs <board> remove <f>`.
+    args:
+      - name: board
+        type: string
+        required: true
+      - name: op
+        type: enum
+        values: [add, remove]
+        required: false
+      - name: flair
+        type: string
+        required: false
+  remove:
+    controller: /platform/idea/cmd/social/gathering/forum/ForumRemoveController
+    description: "Remove a post, with a reason (the board's holder or the Constabulary)"
+    help: |
+      The board's holder, or a moderator whose seat reaches the board,
+      removes a post. It reads "removed by a moderator — <reason>"; its
+      text is sealed. Removing a line in chat is still `mod delete`.
+    args:
+      - name: entry
+        type: string
+        required: true
+      - name: reason
+        type: string
+        required: true
+        greedy: true
   read:
     controller: /platform/idea/cmd/social/gathering/forum/ForumReadController
     description: "Read a board's thread-list, or a thread's tree"
     help: |
       With just a board, list its threads; add a thread to read the
-      whole tree. `--sort` orders the list — new, top, hot, or
+      whole tree. Naming an entry instead of a board reads the thread it
+      is in. `--sort` orders the list — new, top, hot, or
       controversial.
     options:
       sort:
@@ -190,10 +316,21 @@ subcommands:
         required: true
   follow:
     controller: /platform/idea/cmd/social/gathering/forum/ForumFollowController
-    description: "Follow a subject (tunes you into all its lit surfaces)"
+    description: "Follow a board: it stands on your Home, and its chat among your channels"
     help: |
-      Subscribe to a subject so its boards and chats light up for you —
-      one follow covers every surface the subject owns.
+      Follow a board so it stands on your Home in Post mode — one follow
+      covers every surface its subject lights, so its chat is among your
+      channels too. `forum unfollow` takes it off again.
+    args:
+      - name: name
+        type: string
+        required: true
+  unfollow:
+    controller: /platform/idea/cmd/social/gathering/forum/ForumUnfollowController
+    description: "Stop following a board: it leaves your Home, and its chat your channels"
+    help: |
+      Stop following a board. It leaves your Home, and its chat leaves
+      your channels (as `chat leave` does); you may still read it.
     args:
       - name: name
         type: string

@@ -452,6 +452,90 @@ read, for free. Keyed on a page id, preview becomes a second rendering
 path — and second paths drift until preview lies about what saving will
 do.
 
+### ⭐ Two more entries: `stamp` at write, `renderStamped` at read (forums build)
+
+The renderer serves four surfaces now — the wiki, forum posts, chat and
+DMs, press releases and bill provisions — through three entry points on
+`WikiRenderer`, faced by `WikiApi`:
+
+| entry | when | does |
+|---|---|---|
+| `render(body, opts)` | read | the wiki: stages 1–6 under `all` (unchanged) |
+| `WikiApi.stamp(source, opts)` | **write** | parse under the surface's policy, then walk the TEXT nodes stamping `@name` → `<mention who>`, `[[…]]` and a bare `http(s)` address → `<ref kind to>`, and (under `rich`) a `{{kind:target}}` line → its embed tag; serialize. Returns the body, who was mentioned, any `@here`/`@channel`, and whether it carries a link — or a refusal (`mention-ambiguous`, `reference-ambiguous`) |
+| `WikiApi.renderStamped(body, opts)` | read, per reader | stages 4–6 on an already-stamped body: resolve the policy's embeds, gate spoilers, emit |
+
+- **The writer is derived** (`ExecutionContextApi.getActingAuthor()`), as
+  the reader is. A mention resolves against who the WRITER knows
+  (`peopleKnownAs` on `AcquaintanceMixin` — the belief store; a composer
+  pick is re-checked against the same list), which is why posts and chat
+  stamp at write while the wiki converts at read (C5): who you knew when
+  you wrote is a fact about the write.
+- **`stamp` never notifies.** It reports who was mentioned; the surface
+  that owns the write notifies after its own gates pass, so a refused
+  line mentions nobody.
+- **A typed `<mention>`, `<ref>`, `<law>`, `<help>`, `<poll>` or
+  `<quote>` is text** under every policy but `all`: they sit in the
+  policy's `stamped` column, never its `literal` one, so the only way one
+  exists in a stored body is the stamp.
+- **A reference only opens.** `<ref kind to>label</ref>`, kinds `thread ·
+  post · board · wiki · help · person · law · bill · web`
+  (`lib/wiki/Reference.ts` — an engine vocabulary, not rows: each kind
+  needs an open path in the client). The client turns the kind into a
+  fixed read-only verb from its own table (`wiki read <to>` — never bare
+  `wiki <to>`, so a page named like a subcommand is a page — `help <to>`,
+  `forum read <to>` for a board, a law, a thread or a post, `bill <n>`);
+  a target starts with a name character (never `-`, so it cannot open as
+  an option), and for `help`/`bill`, whose verb reads a bare word, a target
+  that is one of their subcommands is inert;
+  a `web` ref opens a new tab and shows its domain beside the label. The
+  author picks the target, never the command. `[[title]]` matches across
+  wiki pages, laws, boards and help topics; a prefix pins the kind
+  (`[[law:votes-act]]`, `[[board:tavern-talk]]`, `[[help:chat]]`,
+  `[[bill:12]]`, `[[thread:6b29]]`, `[[post:7c31]]`); a path works; a
+  title two kinds answer to refuses the write and asks which, as `@Re`
+  does. A law opens its board (no law-reader verb). A board or law
+  resolves only when public. A name nothing answers to stays as typed.
+- **A mention** is `<mention who="<identity path>">@Name</mention>` — the
+  label frozen as typed; `who` is read by the notifier, the reader's
+  own-name highlight and the click (`score @<id>` for a player). The
+  room's `<mention stuff-id>` (`say`) is the other attribute of the same
+  tag, deliberately: a body you perceive versus a person you know.
+- **Embeds** (`rich` only) are written `{{law:<law>/<provision>}}`,
+  `{{help:<word>}}` or `{{poll:<path>}}` **on a line of their own**;
+  `[[…]]` stays a link. The stamp (`stampEmbeds`, through the registry's
+  injected `embedFor`) checks the target exists and the writer may read
+  it, and writes `<law path provision>` · `<help id>` · `<poll path>`;
+  a line naming nothing, inside a list or quote, or with other words on
+  it stays as typed. `forum reply --quote` places a `<quote>` (frozen as
+  the entry stood). The components (`lib/wiki/components/quote.ts`,
+  `law.ts`, `poll.ts`, `help.ts`) resolve at read:
+  - `quote` — whose words and which version; a retracted or removed
+    entry is not shown (`ForumsApi.entryStanding`);
+  - `law` — the provision **as it stands now**, under the law's title
+    and the provision id (a citation is live; a quote is frozen);
+  - `poll` — the question and the tally to every reader, and to a reader
+    who may vote a `poll vote …` link per answer (the poll's own words;
+    an ended poll shows the tally alone) — `VoteApi.embed` answers
+    `votable` from the substrate's own two checks;
+  - `help` — a help topic, read-only: the target resolves as `help
+    <word>` would (`HelpApi.resolveTopic`), so a verb, a concept, a
+    collection or a law all embed, stamped `<help id>`.
+- ⭐ **Per reader without a reader in the component.** A target's
+  availability is its OWN read rule asked of whoever is acting, so
+  `renderStamped` runs the render AS `opts.reader` when a push names a
+  reader who is not the actor and the body holds an embed. A target the
+  reader may not read renders *not available to you* — identical for *no
+  such target*, and nothing of it reaches the wire.
+- ⚠ **A failure is a defect, never a quiet inline line.** Only a bound
+  (`RenderBudgetExceeded`) renders the inline error node, as `render`
+  does; anything else `renderStamped` meets is recorded by
+  `DiagnosticApi.record` at the body's path and rethrown.
+
+`none` stamps too, for one surface: a bill's provision lines (references
+and mentions only, the text escaped whole — see floor.md). `say`,
+emotes and `broadcast` still call `Mml.markdownToMml` directly: they have
+nothing to stamp but the room's `@name`.
+
 ### `redactSource`
 
 The same walk, ceiling only, no tagging: source with over-ceiling
@@ -825,12 +909,23 @@ budgeted. A surface without that pipeline has to admit only what is
 safe on its own, so `MarkdownOptions.tags` names how much literal
 markup an author may write:
 
-| policy | admits | surface |
-|---|---|---|
-| `none` | nothing — everything escapes | `say`, emotes, broadcast |
-| `spoiler` | `<spoiler>` only | channels, `dm`/`tell` |
-| `inert` | presentation: emphasis, lists, headings, tables, spoiler | forum posts |
-| `all` | known markup **plus component candidates** | the wiki |
+| policy | literal tags an author may type | stamped by the server | embeds resolved at read | `mud*:` links | surface |
+|---|---|---|---|---|---|
+| `none` | nothing — everything escapes | the room's `@name`; on a bill provision, `mention`, `ref` | — | stripped | `say`, emotes, broadcast; bill provision lines |
+| `spoiler` | `<spoiler>` only | `mention`, `ref` | — | stripped | channels, `dm`/`tell` |
+| `rich` | the presentation set (`PRESENTATION_TAGS`): emphasis, lists, headings, tables, spoiler | `mention`, `ref`, `law`, `help`, `poll` | `quote`, `help`, `law`, `poll` | stripped | forum posts, press releases |
+| `all` | known markup **plus component candidates** | — | any component | kept | the wiki |
+
+⭐ The table is ONE place: `TAG_POLICIES` in `api/mml/tags.ts` (the forums
+build replaced `inert` with `rich`). `spoiler` and `rich` bodies are
+**stamped at write** (`WikiApi.stamp` → `WikiRenderer.stamp`) and stored
+as MML; a `rich` body is **rendered per reader at read**
+(`WikiApi.renderStamped` — stages 4–6 only: the policy's embeds, the
+spoiler gate, emit). The reader of a stamped body is the one the call
+names (a subscription push names its viewer) or the acting author; the
+pen at the body's path reads at level 2, the subject's analog of a
+namespace's owners. A level-less `<spoiler>` in a stamped body is a fold
+for every reader and is kept as written.
 
 Defaults preserve what every caller had before the option existed:
 `all` under `longForm`, `none` otherwise.
@@ -857,17 +952,24 @@ level, so there is nothing to gate, only something to fold. `say` stays
 at `none` on purpose: it is acoustic speech, and you cannot speak a
 table.
 
-Forum posts moved from the **chat** dialect to `longForm` + `inert`.
+Forum posts moved from the **chat** dialect to `longForm` + `inert`, and
+then (the forums build) to `rich` through the stamp; press releases
+joined them (a release with no embed is its stamp, sent as is; one with
+an embed is rendered per reader — press.md).
 They are long-form authored prose composed through the same prompt a
 wiki page uses, and until this pass a forum post could not carry a
 heading.
 
 > ⚠ **`api/__tests__/mml.corpus.test.ts` pins the chat path byte-for
-> -byte**, including its defects (a `[label](mudcmd:…)` link after a
-> space stays literal — the sentinel passthrough copies whole
-> space-delimited words). A diff there means chat output changed, which
-> is a failure regardless of whether the new output reads better. The
-> article dialect narrows the passthrough; the chat dialect does not.
+> -byte.** A diff there means chat output changed, which is a failure
+> regardless of whether the new output reads better — unless the
+> change is the point and every changed row is explained, as the forums
+> build's #263 fix did (each re-recorded row is marked with its reason).
+>
+> ⭐ **A `mud*:` link is written only under `all`.** Under every other
+> policy a typed `[label](mudcmd:…)` / `mudref:` / `mudq:` keeps its
+> label and loses its URI: a click never runs a command a player typed.
+> `Mml.link()`, which the server composes, is untouched.
 
 `<spoiler>` **flattens to its content**, not to a `[spoiler]` marker:
 flatten is a failsafe projection of an already-gated body, so what
@@ -1194,6 +1296,19 @@ gazetteer would only have papered over it.
 ---
 
 ## History
+
+### The forums build — the pipeline's write half (2026-12, `5d2cfc333f..e8969598d3`)
+
+`WikiRenderer` gained `stamp` and `renderStamped`, and with them four
+more surfaces (posts, chat and DMs, releases, bill lines); `inert` was
+deleted for `rich`; references (`<ref>`), person mentions (`<mention
+who>`) and the `{{kind:target}}` embeds (`law`, `help`, `poll`; `quote`
+by `--quote`) were added. #263 was fixed in the converter first: the chat
+dialect copied every second word verbatim, so `a <bold>b</bold> c`
+reached the hearer as markup. ⚠ The renderer is still named for the wiki
+though it serves five surfaces — a C6 item in
+[api-normalization-slate](../slates/tech-debt/api-normalization-slate.md)
+Part 8.
 
 ### ⚠⚠ The inverse panel scanned a root that has never held a row
 

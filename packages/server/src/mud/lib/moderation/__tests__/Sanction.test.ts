@@ -104,6 +104,13 @@ describe('Sanction', () => {
     expect(new Sanction(act({ rule: null })).publicLine('Help')).toContain('uncited');
   });
 
+  it('⭐ a removed forum post reads "removed a post"; a deleted chat line keeps "a line" (forums, after W5)', () => {
+    const post = act({ act: 'delete', until: null, line: { entry: 'e1' } });
+    expect(new Sanction(post).publicLine('tavern-talk')).toBe('the High Constable removed a post in tavern-talk, under rule 2');
+    const line = act({ act: 'delete', until: null, line: { commandId: 'c1' } });
+    expect(new Sanction(line).publicLine('Help')).toBe('the High Constable removed a line in Help, under rule 2');
+  });
+
   it('folding a row that is not an act is a defect', () => {
     expect(() => new Sanction({ n: 1, at: 0, kind: 'report' })).toThrow();
   });

@@ -330,13 +330,15 @@ composable fragment like everything else; `getPresentation` stays a
 plain string for non-prose consumers (logs, notes, MQL scalars).
 
 ⚠ **`markdownToMml` has two dialects**, selected by an options bag:
-**chat** (the default — every hot-path caller, byte-identical to what it
-has always emitted) and **article** (`longForm: true` — headings with
+**chat** (the default — every hot-path caller) and **article** (`longForm: true` — headings with
 sticky anchors, indent-nested lists, pipe tables). An options bag rather
 than a fork, because a forked long-form parser would drift from the chat
 one silently. `api/__tests__/mml.corpus.test.ts` pins the chat path
 byte-for-byte; a diff there is a failure regardless of whether the new
-output reads better. See [wiki.md](./wiki.md).
+output reads better. ⚠ Both dialects parse every word of a line: the chat
+dialect once copied every second word verbatim and unescaped, so a tag
+typed mid-line reached other players as markup (#263, fixed by the
+forums build). See [wiki.md](./wiki.md).
 
 ⚠ **`<spoiler>` is the APPETITE half only.** Content above a reader's
 *capability* is deleted server-side and never reaches a tag, so if one
@@ -443,10 +445,10 @@ temperature` *is* the instrument that took the reading. It returns
 it there would claim the *person* was the instrument. A new instrument
 gets provenance the moment it confers a verb.
 
-#### ⚠ It must never be inert
+#### ⚠ It must never be presentation
 
-`quantity` is in `KNOWN_TAGS` and **never** in `INERT_TAGS` or any
-passthrough policy, for the reason already written into the inert-tag
+`quantity` is in `KNOWN_TAGS` and **never** in `PRESENTATION_TAGS` or any
+passthrough policy, for the reason already written into the presentation-tag
 list: it is a **factual claim about the world on the server's
 authority**, exactly like `speech`. A player who could write it
 literally could forge instrument data — worse than misattributing words,
@@ -1343,6 +1345,11 @@ the speaker from the act registry (`ReactionApi.actInfo`). See
 ---
 
 ## History
+
+**2026-12 — the forums build (`55e8cf644b..e8969598d3`).** #263: the chat dialect copied every
+second word verbatim, so a tag typed mid-line reached other players as
+markup; both dialects now parse every word. `INERT_TAGS` became
+`PRESENTATION_TAGS` with `inert` → `rich` ([wiki.md](./wiki.md)).
 
 **2026-09-11 — a reference states its FORM, and `Mml.list` went lazy.**
 `MmlPayload.ref` gained `form` + `attrs`; the five faces take `RefOpts`.

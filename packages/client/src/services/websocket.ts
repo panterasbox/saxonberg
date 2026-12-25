@@ -51,8 +51,17 @@ import type {
   MqlQueryResultEnvelope,
   TooltipDoc,
   WikiExcerptResultEnvelope,
+  PersonTip,
+  PersonTipResultEnvelope,
+  ChatHistoryLine,
+  ChatHistoryResultEnvelope,
   LocalityFacts,
   LocalityFactsResultEnvelope,
+  ComposeSuggestResultEnvelope,
+  DispatchOutcome,
+  DraftRecord,
+  DraftResultEnvelope,
+  PreviewResultEnvelope,
 } from "@saxonberg/types";
 import {
   INTENTIONAL_LEAVE_CLOSE_CODE,
@@ -62,7 +71,7 @@ import {
 import { nanoid } from "nanoid";
 import { SERVER_URL } from "../config";
 import { useStore, type PromptEntry, type StuffMetadata } from "../store/index";
-import type { BuildState } from "@saxonberg/types";
+import type { BuildState, InboxState } from "@saxonberg/types";
 import {
   BUNDLE_BUILD,
   NEWER_CLIENT_LINE,
@@ -986,15 +995,17 @@ class WebSocketClient {
    */
   public sendCommand(
     text: string,
-    opts?: { fields?: Record<string, unknown>; barId?: string },
+    opts?: { fields?: Record<string, unknown>; barId?: string; ref?: string },
   ): void {
     const payload: {
       text: string;
       fields?: Record<string, unknown>;
       barId?: string;
+      ref?: string;
     } = { text };
     if (opts?.fields) payload.fields = opts.fields;
     if (opts?.barId !== undefined) payload.barId = opts.barId;
+    if (opts?.ref !== undefined) payload.ref = opts.ref;
     this.send({ type: "command", payload });
     /*
      * ⚠ Drop every cached affordance answer. A command is the one thing
@@ -1082,6 +1093,120 @@ class WebSocketClient {
   }
 
   /**
+   * ⭐ Who someone is, at tooltip size (forums W11): `who` is a player's
+   * identity path or `#<stuffId>`. `null`: nobody you may be told of, or no
+   * answer in time.
+   */
+  public personTip(who: string): Promise<PersonTip | null> {
+    const requestId = nanoid();
+    return this.oneShot(requestId, { type: "person-tip", payload: { requestId, who } }).then((env) =>
+      env && env.type === "person-tip-result" ? (env as PersonTipResultEnvelope).tip : null,
+    );
+  }
+
+  /**
+   * ⭐ A channel's recent lines (forums W12b): its history ring as you may
+   * read it — what Chat mode shows when a channel opens and after a reload.
+   * `null`: a channel you may not read, or no answer in time.
+   */
+  public chatHistory(channel: string): Promise<ChatHistoryLine[] | null> {
+    const requestId = nanoid();
+    return this.oneShot(requestId, { type: "chat-history", payload: { requestId, channel } }).then((env) =>
+      env && env.type === "chat-history-result" ? (env as ChatHistoryResultEnvelope).lines : null,
+    );
+  }
+
+  /**
+   * ⭐ Send a command and learn ITS outcome (forums D20): the command
+   * carries a `ref` the server echoes on its dispatch-response, so a
+   * composer reads its own answer, never "the next one". `null`: no answer
+   * in time, or no connection — the caller keeps what it holds.
+   */
+  public sendCommandForOutcome(
+    text: string,
+    opts?: { fields?: Record<string, unknown>; barId?: string },
+  ): Promise<DispatchOutcome | null> {
+    if (!this.isConnected()) return Promise.resolve(null);
+    const ref = nanoid();
+    const outcome = this.outcomeOf({ ref });
+    this.sendCommand(text, { ...opts, ref });
+    return outcome;
+  }
+
+  /**
+   * ⭐ The outcome of a command already running — by the `ref` it was sent
+   * with, or by its dispatch id (a prompt names the command waiting on its
+   * answer, `askedById`). `null` when none arrives in time.
+   */
+  public outcomeOf(key: { ref: string } | { dispatchId: string }): Promise<DispatchOutcome | null> {
+    const id = "ref" in key ? `ref:${key.ref}` : `id:${key.dispatchId}`;
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        this.outcomeWaiters.delete(id);
+        resolve(null);
+      }, WebSocketClient.OUTCOME_TIMEOUT_MS);
+      this.outcomeWaiters.set(id, (outcome) => {
+        clearTimeout(timer);
+        this.outcomeWaiters.delete(id);
+        resolve(outcome);
+      });
+    });
+  }
+
+  /** A command's outcome is waited on this long — a post that takes longer is still kept. */
+  private static readonly OUTCOME_TIMEOUT_MS = 60_000;
+  private readonly outcomeWaiters = new Map<string, (outcome: DispatchOutcome) => void>();
+
+  /** Resolve whoever waits on this dispatch-response's outcome. */
+  private applyOutcomeWaiters(env: DispatchResponseEnvelope): void {
+    if (env.forced) return;
+    if (env.ref !== undefined) this.outcomeWaiters.get(`ref:${env.ref}`)?.(env.outcome);
+    this.outcomeWaiters.get(`id:${env.dispatchId}`)?.(env.outcome);
+  }
+
+  /** The draft kept for one place on this account (forums D12) — `null` for none, or no answer in time. */
+  public draftRead(place: string): Promise<DraftRecord | null> {
+    const requestId = nanoid();
+    return this.oneShot(requestId, { type: "draft-read", payload: { requestId, place } }).then((env) =>
+      env && env.type === "draft-result" ? (env as DraftResultEnvelope).draft : null,
+    );
+  }
+
+  /** Keep (or, with `body: null`, drop) the draft for one place. Fire and forget. */
+  public draftWrite(place: string, body: string | null, extra?: { title?: string; flair?: string }): void {
+    if (!this.isConnected()) return;
+    this.send({ type: "draft-write", payload: { place, body, ...(extra ?? {}) } });
+  }
+
+  /**
+   * ⭐ A body as a reader will see it (forums D23) — stamped and rendered by
+   * the server's own two functions. `null` on no answer in time.
+   */
+  public previewRender(
+    source: string,
+    policy: "rich" | "spoiler",
+    picks: { word: string; who: string }[] = [],
+  ): Promise<PreviewResultEnvelope | null> {
+    const requestId = nanoid();
+    return this.oneShot(requestId, {
+      type: "preview-render",
+      payload: { requestId, source, policy, picks },
+    }).then((env) => (env && env.type === "preview-result" ? (env as PreviewResultEnvelope) : null));
+  }
+
+  /** The composer's `@` / `[[` list for what is typed (forums W6). Empty on no answer. */
+  public composeSuggest(
+    kind: "mention" | "reference",
+    word: string,
+  ): Promise<ComposeSuggestResultEnvelope | null> {
+    const requestId = nanoid();
+    return this.oneShot(requestId, {
+      type: "compose-suggest",
+      payload: { requestId, kind, word },
+    }).then((env) => (env && env.type === "compose-suggest-result" ? (env as ComposeSuggestResultEnvelope) : null));
+  }
+
+  /**
    * ⭐ A Locality's civic facts, for a crumb's tooltip (navigation card W8).
    * `null`: a place your map does not hold, or no answer in time — one
    * answer.
@@ -1097,8 +1222,14 @@ class WebSocketClient {
     const id =
       envelope.type === "mql-query-result" || envelope.type === "mql-query-error"
         ? (envelope as { queryId: string }).queryId
-        : envelope.type === "wiki-excerpt-result" || envelope.type === "locality-facts-result"
-          ? (envelope as WikiExcerptResultEnvelope | LocalityFactsResultEnvelope).requestId
+        : envelope.type === "wiki-excerpt-result" ||
+            envelope.type === "person-tip-result" ||
+            envelope.type === "chat-history-result" ||
+            envelope.type === "locality-facts-result" ||
+            envelope.type === "draft-result" ||
+            envelope.type === "preview-result" ||
+            envelope.type === "compose-suggest-result"
+          ? (envelope as { requestId: string }).requestId
           : null;
     if (id === null) return;
     this.oneShots.get(id)?.(envelope);
@@ -1128,6 +1259,7 @@ class WebSocketClient {
     }
     if (envelope.type === "dispatch-response") {
       const env = envelope as DispatchResponseEnvelope;
+      this.applyOutcomeWaiters(env);
       for (const note of env.outcome.notes) {
         if (note.kind === "prompt-refresh") {
           useStore.getState().setBasePrompt(note.rendered);
@@ -1207,6 +1339,9 @@ class WebSocketClient {
         : {}),
       ...((note as { askedAt?: number }).askedAt !== undefined
         ? { askedAt: (note as { askedAt?: number }).askedAt }
+        : {}),
+      ...((note as { askedById?: string }).askedById !== undefined
+        ? { askedById: (note as { askedById?: string }).askedById }
         : {}),
     };
     const entry = this.promptShapeFromNote(promptId, note);
@@ -1350,6 +1485,12 @@ class WebSocketClient {
     if (env.subscriptionId === SESSION_SUBSCRIPTIONS.clientState) {
       for (const change of env.changes) {
         store.setLocalClientState(change.key, change.fields);
+      }
+      return;
+    }
+    if (env.subscriptionId === SESSION_SUBSCRIPTIONS.inbox) {
+      for (const change of env.changes) {
+        if (change.op !== "remove") store.setInbox(change.fields as InboxState);
       }
       return;
     }

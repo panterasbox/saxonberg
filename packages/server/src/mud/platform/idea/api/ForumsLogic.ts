@@ -5,14 +5,14 @@
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
-import { Mml } from '../../../api/mml';
+import { WikiApi } from '../../../api/wiki';
 import { SubjectApi, type SubjectAnswer } from '../../../api/subject';
 import { DocumentApi } from '../../../api/document';
 import { PlayerApi } from '../../../api/player';
 import { EventApi } from '../../../api/event';
 import { AppApi } from '../../../api/app';
-import { Refusal } from '../../../lib/errors';
-import Entry, { type EntryRelation } from '../../../lib/forum/Entry';
+import { Refusal, type RefusalFacts } from '../../../lib/errors';
+import Entry, { type EntryReaction, type EntryRelation } from '../../../lib/forum/Entry';
 import Vote, { type VoteValue } from '../../../lib/forum/Vote';
 import ForumEvent, {
   ForumEventFired,
@@ -30,9 +30,22 @@ import type {
   ThreadView,
   ArgumentLensNode,
   ArgumentRelation,
+  ForumAnswer,
+  EntryHistory,
+  EntryReactionSpec,
+  EntryStanding,
+  EntryVersion,
+  EntryFound,
 } from '../../../api/forums';
 import { AccessApi } from '../../../api/access';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
+import { SocialApi } from '../../../api/social';
+import { Mml, type MmlNode } from '../../../api/mml';
+import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
+import type { MentionPick, StampDone } from '../../../lib/wiki/render';
+import { ModerationApi } from '../../../api/moderation';
+import { SoulApi } from '../../../api/soul';
+import { SerialQueue } from '../../../lib/SerialQueue';
 
 const ForumsApiCallers = SecurityPolicies.FromModule('/api/forums#ForumsApi');
 /** The F2 actor face (SubjectSubscriber hosts) forwards here as the actor. */
@@ -45,25 +58,21 @@ const ForumsActorCallers = SecurityPolicies.AnyOf(
 );
 
 /**
- * ⭐ A forum post is **long-form authored prose**, so it parses the
- * article dialect — headings, nested lists, pipe tables — exactly like
- * a wiki article. It reached this build parsing the CHAT dialect,
- * which meant a post composed through the same compose prompt as a
- * wiki page could not carry a heading.
- *
- * ⚠ `tags: 'inert'`, NOT the wiki's `'all'`. The wiki can admit every
- * tag because its pipeline resolves components against a
- * charset-restricted namespace and gates spoilers; a forum post is
- * stored as MML and rendered directly, so what it admits has to be
- * safe on its own. Inert means presentation only — no `<link>` or
- * `<mention>` (the client turns those into clickables that ISSUE
- * COMMANDS) and none of the identity tags the composer emits on the
- * server's authority.
- *
- * Existing posts are unaffected: conversion happens on the way IN, so
- * only new bodies parse this way.
+ * ⭐ A forum post is **long-form authored prose**, stamped once at write
+ * under the `rich` policy (forums D4/D5): the article dialect — headings,
+ * nested lists, pipe tables — admitting the presentation set and nothing
+ * that acts or claims. The stamped MML is `body`; the markdown as typed is
+ * `source`. Rendered per reader at read (`renderStamped`), which is where
+ * a `<spoiler level>` over the reader's ceiling is deleted.
  */
-const FORUM_DIALECT = { longForm: true, tags: 'inert' } as const;
+async function stampPost(source: string, picks: readonly MentionPick[] = []): Promise<StampDone> {
+  // The composer's picks (D7, D22): the stamp validates each.
+  const stamped = await WikiApi.stamp(source, { policy: 'rich', picks });
+  // A `[[…]]` naming two kinds or an `@name` two people asks which (G1, D7):
+  // nothing is written. Thrown; the controller words it.
+  if (!stamped.ok) throw new Refusal(stamped.reason, stamped.facts);
+  return stamped;
+}
 
 /**
  * ⭐ A forum post is durable text others read, so a mute reaches it too
@@ -130,17 +139,7 @@ export class ForumsLogic extends ApiLogic {
     word: string,
     organizer?: BoardOrganizer,
   ): Promise<BoardNamed> {
-    const named = await SubjectApi.resolve(actor, word);
-    if (!named.ok) return named;
-    const lit = named.subject.boardOrganizer(organizer);
-    if (lit === null) {
-      // Asked for the ordered board of a subject whose board is open.
-      const reason = organizer === 'ordered' && named.subject.boardOrganizer() !== null
-        ? 'forum-not-ordered'
-        : 'forum-no-board';
-      return { ok: false, reason, facts: { word } };
-    }
-    return { ok: true, board: { subject: named.subject, organizer: lit } };
+    return resolveBoardImpl(actor, word, organizer);
   }
 
   /** See {@link ForumsApi.boardOf}. */
@@ -170,10 +169,20 @@ export class ForumsLogic extends ApiLogic {
     board: BoardView,
     title: string,
     body: string,
+    opts: { flair?: string; picks?: readonly MentionPick[] } = {},
   ): Promise<Entry> {
     AccessApi.requireActor(actor);
     await refuseUnlessMayPost(actor, board.subject);
     refuseIfModerated(actor, `${title}\n${body}`);
+    // ⭐ A flair is one of the board's own (forums D16, ruling 2).
+    const flair = opts.flair?.trim() || null;
+    if (flair !== null && !board.subject.hasFlair(flair)) {
+      throw new Refusal('forum-no-flair', {
+        board: board.subject.getLeaf(),
+        flair,
+        flairs: flairWords(board.subject.flairs()),
+      });
+    }
     const author = authorIdOf(actor);
     // On an argument board a root Entry is the prose **spine** — reputation-
     // blind, so it is never vote-seeded; the popularity thread is.
@@ -185,8 +194,16 @@ export class ForumsLogic extends ApiLogic {
     entry.relation = 'reply';
     entry.author = author;
     entry.title = title;
-    entry.body = Mml.markdownToMml(body, undefined, FORUM_DIALECT).toString();
+    entry.flair = flair;
+    const stamped = await stampPost(body, opts.picks);
+    entry.body = stamped.body;
+    entry.source = body;
     entry.up = isArgument ? 0 : 1; // auto-upvote own (popularity only).
+    await entry.save();
+    // A root is its own thread, and its short id the end of its own — both
+    // known only once the row has its id.
+    entry.thread = entry._id!;
+    entry.short = await shortFor(entry._id!);
     await entry.save();
     if (!isArgument) await seedAuthorVote(entry._id!, author);
     await recordEvent({
@@ -197,6 +214,7 @@ export class ForumsLogic extends ApiLogic {
       actor: author,
       data: { title },
     });
+    await noticeWrite(actor, entry, stamped, { parent: null });
     return entry;
   }
 
@@ -206,13 +224,12 @@ export class ForumsLogic extends ApiLogic {
     actor: Stuff,
     parent: Entry,
     body: string,
+    opts: { quote?: Entry; picks?: readonly MentionPick[] } = {},
   ): Promise<Entry> {
     AccessApi.requireActor(actor);
     await refuseUnlessMayPost(actor, await subjectOfEntry(parent));
     refuseIfModerated(actor, body);
-    if (parent.getState() === 'locked') {
-      throw new Error('That thread is locked.');
-    }
+    await refuseIfLocked(parent);
     if (parent.getOrganizer() === 'ordered') {
       // Organizer-scoped vocabulary: a popularity `'reply'` is illegal on
       // an argument board — contribute with --pro/--con/--ask instead.
@@ -227,18 +244,28 @@ export class ForumsLogic extends ApiLogic {
     entry.parent = parent._id!;
     entry.relation = 'reply';
     entry.author = author;
-    entry.body = Mml.markdownToMml(body, undefined, FORUM_DIALECT).toString();
+    const stamped = await stampPost(body, opts.picks);
+    // ⭐ `--quote` (forums N5): the quoted entry as it stands NOW, frozen
+    // ahead of the reply — an edit to it later leaves the quote alone.
+    const quote = opts.quote ? await quoteOf(opts.quote, parent.getSubject()) : null;
+    entry.body = quote === null ? stamped.body : `${quote}${stamped.body}`;
+    entry.source = body;
+    entry.thread = threadOf(parent);
     entry.up = 1; // auto-upvote own.
     await entry.save();
+    entry.short = await shortFor(entry._id!);
+    await entry.save();
     await seedAuthorVote(entry._id!, author);
+    await countReply(entry.thread);
     await recordEvent({
       kind: 'reply-created',
       subject: entry.subject,
-      thread: await threadRootId(parent),
+      thread: entry.thread,
       entry: entry._id!,
       actor: author,
       data: { parent: parent._id },
     });
+    await noticeWrite(actor, entry, stamped, { parent });
     return entry;
   }
 
@@ -253,9 +280,7 @@ export class ForumsLogic extends ApiLogic {
     AccessApi.requireActor(actor);
     await refuseUnlessMayPost(actor, await subjectOfEntry(parent));
     refuseIfModerated(actor, body);
-    if (parent.getState() === 'locked') {
-      throw new Error('That claim is locked.');
-    }
+    await refuseIfLocked(parent);
     const organizer = parent.getOrganizer();
     // The single organizer-scoped vocabulary gate (contribution-time).
     if (!legalRelationsFor(organizer).includes(relation)) {
@@ -273,18 +298,25 @@ export class ForumsLogic extends ApiLogic {
     entry.parent = parent._id!;
     entry.relation = relation;
     entry.author = author;
-    entry.body = Mml.markdownToMml(body, undefined, FORUM_DIALECT).toString();
+    const stamped = await stampPost(body);
+    entry.body = stamped.body;
+    entry.source = body;
+    entry.thread = threadOf(parent);
     // No vote seeding — argument entries are reputation-blind (up/down are
     // never read under the argument organizer).
     await entry.save();
+    entry.short = await shortFor(entry._id!);
+    await entry.save();
+    await countReply(entry.thread, { objections: organizer === 'ordered' });
     await recordEvent({
       kind: 'argument-attached',
       subject: entry.subject,
-      thread: await threadRootId(parent),
+      thread: entry.thread,
       entry: entry._id!,
       actor: author,
       data: { parent: parent._id, relation },
     });
+    await noticeWrite(actor, entry, stamped, { parent });
     return entry;
   }
 
@@ -295,31 +327,329 @@ export class ForumsLogic extends ApiLogic {
     entry: Entry,
     body: string,
   ): Promise<Entry> {
-    AccessApi.requireActor(actor);
-    // The author, or whoever holds the subject's path (controller-liquidity
-    // D9: asked here, of the actor, not in the controller).
-    if (
-      entry.getAuthor() !== authorIdOf(actor) &&
-      !(await DocumentApi.mayWrite(actor, entry.getSubject()))
-    ) {
-      throw new Refusal('not-entry-author');
-    }
+    await refuseUnlessMayEdit(actor, entry);
+    // ⭐ A lock freezes edits as well as replies (owner); a retracted post's
+    // text is sealed, so there is nothing to edit.
+    await refuseIfLocked(entry);
+    if (entry.isRetracted()) throw new Refusal('entry-already-retracted');
     refuseIfModerated(actor, body);
-    // Edit-in-place on the Entry; the prior body is captured into the
-    // append-only `'entry-edited'` event so the trail is lossless.
-    const priorBody = entry.getBody();
-    entry.body = Mml.markdownToMml(body, undefined, FORUM_DIALECT).toString();
-    entry.editedAt = new Date();
-    await entry.save();
+    // Edit-in-place on the Entry; the prior body AND source are captured
+    // into the append-only `'entry-edited'` event so the trail is lossless
+    // (D5).
+    const stamped = await stampPost(body);
+    let priorBody = '';
+    let priorSource = '';
+    // ⭐ Written in the entry's turn on the entry as it stands NOW: a removal,
+    // a retraction or a reply count that landed since is kept, never undone.
+    const saved = await writeEntry(entry, (fresh) => {
+      if (fresh.isRetracted()) throw new Refusal('entry-already-retracted');
+      if (fresh.getRemoval() !== null) throw new Refusal('entry-removed');
+      priorBody = fresh.getBody();
+      priorSource = fresh.getSource();
+      // The quote a reply opened with is not in its source: it stays.
+      fresh.body = `${leadingQuote(priorBody)}${stamped.body}`;
+      fresh.source = body;
+      fresh.editedAt = new Date();
+    });
     await recordEvent({
       kind: 'entry-edited',
-      subject: entry.getSubject(),
-      thread: await threadRootId(entry),
-      entry: entry._id!,
+      subject: saved.getSubject(),
+      thread: threadOf(saved),
+      entry: saved._id!,
       actor: authorIdOf(actor),
-      data: { priorBody },
+      data: { priorBody, priorSource },
     });
-    return entry;
+    // An edit tells only the people it newly names; a name it drops is not recalled.
+    await noticeWrite(actor, saved, stamped, { parent: null, alreadyNamed: mentionedIn(priorBody) });
+    return saved;
+  }
+
+  /**
+   * ⭐ The markdown `actor` may edit `entry` from (D5) — what the edit box
+   * opens on. Asked by the same rule as the edit (the author, or the pen at
+   * the subject's path), so the source reaches nobody else; refuses
+   * `not-entry-author` otherwise.
+   */
+  @CallSecurity(ForumsActorCallers)
+  public async sourceToEdit(actor: Stuff, entry: Entry): Promise<string> {
+    await refuseUnlessMayEdit(actor, entry);
+    return entry.getSource();
+  }
+
+  /**
+   * An entry's body rendered for the ACTING reader (the CLI read, D4):
+   * spoilers over their ceiling deleted, over their appetite folded.
+   */
+  @CallSecurity(ForumsApiCallers)
+  public async renderBody(entry: Entry): Promise<string> {
+    const sealed = entry.sealedLine();
+    if (sealed !== null) return Mml.compose`<em>${sealed}</em>`.toString();
+    const rendered = await WikiApi.renderStamped(entry.getBody(), {
+      policy: 'rich',
+      path: entry.getSubject(),
+    });
+    return rendered.body;
+  }
+
+  // --- The Reddit basics (forums W4, D16) ----------------------------
+
+  /**
+   * ⭐ `forum retract` — its author takes a post back (D16): it reads
+   * *retracted by its author*, its text (body, source, a root's title)
+   * emptied and kept only in the append-only `entry-retracted` event.
+   */
+  @CallSecurity(ForumsActorCallers)
+  public async retract(actor: Stuff, entry: Entry): Promise<ForumAnswer> {
+    AccessApi.requireActor(actor);
+    if (entry.getAuthor() !== authorIdOf(actor)) throw new Refusal('not-your-post');
+    if (entry.isRetracted()) throw new Refusal('entry-already-retracted');
+    await seal(actor, entry, 'entry-retracted', {});
+    return { ok: true, reason: 'forum-retracted', facts: {} };
+  }
+
+  /**
+   * ⭐ `forum remove` — the board's holder or a moderator whose seat reaches
+   * the board removes a post (ruling G4): it reads *removed by a moderator —
+   * <reason>*, sealed as a retraction is. The remover is kept in the event
+   * only; no reader is told who.
+   */
+  @CallSecurity(ForumsActorCallers)
+  public async remove(actor: Stuff, entry: Entry, reason: string): Promise<ForumAnswer> {
+    AccessApi.requireActor(actor);
+    const path = entry.getSubject();
+    const why = reason.trim();
+    // The view requires the reason; an empty one here is a caller's defect.
+    if (!why) throw new Error('forum remove: a reason is required');
+    // ⭐ The holder removing on their own board is the board's business — a
+    // forum event only. A removal BY A SEAT is a moderation act (W5): it goes
+    // on the moderation record exactly as `mod delete` does — a `delete` at
+    // the board's node, counted in the seat's reversal rate — and the
+    // record refuses it first if no grant of the seat reaches the board.
+    if (!(await DocumentApi.mayWrite(actor, path))) {
+      if (!(await ModerationApi.reaches(`channel:${path}`))) throw new Refusal('subject-no-pen', { path });
+      const author = entry.getAuthor();
+      const body = PlayerApi.findAvatarByPlayerId(author);
+      const acted = await ModerationApi.act({
+        act: 'delete',
+        post: { entry: entry._id!, author, name: body !== undefined ? body.getName() : '' },
+        node: `channel:${path}`,
+        note: why,
+      });
+      if (acted instanceof Refusal) throw acted;
+    }
+    await seal(actor, entry, 'entry-removed', { reason: why });
+    return { ok: true, reason: 'forum-removed', facts: { reason: why } };
+  }
+
+  /**
+   * ⭐ `forum history` — every version of an entry, oldest first (D16): the
+   * first version at its writing, one more per `entry-edited` event, the
+   * last standing now. A sealed entry's versions show no text.
+   */
+  @CallSecurity(ForumsActorCallers)
+  public async history(actor: Stuff, entry: Entry): Promise<EntryHistory> {
+    await refuseUnlessMayPost(actor, await subjectOfEntry(entry));
+    const edits = (await ForumEvent.find({ entry: entry._id!, kind: 'entry-edited' })).sort((a, b) => a.at - b.at);
+    const sealed = entry.isSealed();
+    const versions: EntryVersion[] = [];
+    const total = edits.length + 1;
+    for (let i = 0; i < total; i++) {
+      const at = i === 0 ? entry.createdAt.getTime() : edits[i - 1]!.at;
+      const current = i === total - 1;
+      const typed = current ? entry.getSource() : String(edits[i]!.data.priorSource ?? '');
+      versions.push({ v: i + 1, at, firstLine: sealed ? '' : firstLineOf(typed), current });
+    }
+    return { entry: entry._id!, versions };
+  }
+
+  /** ⭐ `forum pin` / `unpin` — the board's holder pins its thread to the top (D16). */
+  @CallSecurity(ForumsActorCallers)
+  public async pinThread(actor: Stuff, entry: Entry, on: boolean): Promise<ForumAnswer> {
+    const root = await rootOf(entry);
+    await refuseUnlessHolds(actor, root.getSubject());
+    await writeEntry(root, (fresh) => {
+      fresh.pinnedAt = on ? (fresh.pinnedAt ?? new Date()) : null;
+    });
+    await recordEvent({
+      kind: 'thread-pinned',
+      subject: root.getSubject(),
+      thread: root._id!,
+      entry: root._id!,
+      actor: authorIdOf(actor),
+      data: { pinned: on },
+    });
+    const facts = { title: root.getTitle(), board: await SubjectApi.nameFor(actor, root.getSubject()) };
+    return { ok: true, reason: on ? 'forum-pinned' : 'forum-unpinned', facts };
+  }
+
+  /** ⭐ `forum lock` / `unlock` — no new replies, and no edits (D16; owner). */
+  @CallSecurity(ForumsActorCallers)
+  public async lockThread(actor: Stuff, entry: Entry, on: boolean): Promise<ForumAnswer> {
+    const root = await rootOf(entry);
+    await refuseUnlessHolds(actor, root.getSubject());
+    await writeEntry(root, (fresh) => {
+      fresh.state = on ? 'locked' : 'active';
+    });
+    await recordEvent({
+      kind: 'thread-locked',
+      subject: root.getSubject(),
+      thread: root._id!,
+      entry: root._id!,
+      actor: authorIdOf(actor),
+      data: { locked: on },
+    });
+    return { ok: true, reason: on ? 'forum-locked' : 'forum-unlocked', facts: { title: root.getTitle() } };
+  }
+
+  /**
+   * ⭐ `forum move` — the holder moves a thread to another board they hold
+   * (D16): every entry of the thread is rewritten to the new subject; votes
+   * and reactions travel, keyed on the entries. The target names a board of
+   * the thread's own organizer.
+   */
+  @CallSecurity(ForumsActorCallers)
+  public async moveThread(actor: Stuff, entry: Entry, boardWord: string): Promise<ForumAnswer> {
+    const root = await rootOf(entry);
+    const from = root.getSubject();
+    await refuseUnlessHolds(actor, from);
+    const named = await resolveBoardImpl(actor, boardWord, root.getOrganizer());
+    if (!named.ok) throw new Refusal(named.reason, named.facts as RefusalFacts);
+    const to = named.board.subject.getPath();
+    await refuseUnlessHolds(actor, to);
+    const fromWords = await SubjectApi.nameFor(actor, from);
+    if (to !== from) {
+      for (const e of await Entry.find({ thread: root._id! })) {
+        await writeEntry(e, (fresh) => {
+          fresh.subject = to;
+        });
+      }
+      for (const subject of [from, to]) {
+        await recordEvent({
+          kind: 'thread-moved',
+          subject,
+          thread: root._id!,
+          entry: root._id!,
+          actor: authorIdOf(actor),
+          data: { from, to },
+        });
+      }
+    }
+    return {
+      ok: true,
+      reason: 'forum-moved',
+      facts: { title: root.getTitle(), from: fromWords, to: await SubjectApi.nameFor(actor, to) },
+    };
+  }
+
+  /**
+   * ⭐ `forum flairs` — a board's flairs, listed for anyone who reads it;
+   * `add` / `remove` its holder's (D16, ruling 2). A flair removed from the
+   * list stays on the threads that carry it.
+   */
+  @CallSecurity(ForumsActorCallers)
+  public async flairs(
+    actor: Stuff,
+    boardWord: string,
+    change: { op: 'add' | 'remove'; flair: string } | null,
+  ): Promise<ForumAnswer> {
+    const named = await SubjectApi.resolve(actor, boardWord);
+    if (!named.ok) throw new Refusal(named.reason, named.facts as RefusalFacts);
+    const subject = named.subject;
+    const board = subject.getLeaf();
+    if (change === null) {
+      const list = subject.flairs();
+      return list.length === 0
+        ? { ok: true, reason: 'forum-flairs-none', facts: { board } }
+        : { ok: true, reason: 'forum-flairs', facts: { board, flairs: flairWords(list) } };
+    }
+    await refuseUnlessHolds(actor, subject.getPath());
+    const flair = change.flair.trim();
+    if (!flair) throw new Refusal('forum-no-flair', { board, flair, flairs: flairWords(subject.flairs()) });
+    if (change.op === 'remove' && !subject.hasFlair(flair)) {
+      throw new Refusal('forum-no-flair', { board, flair, flairs: flairWords(subject.flairs()) });
+    }
+    const next =
+      change.op === 'add'
+        ? subject.hasFlair(flair) ? [...subject.flairs()] : [...subject.flairs(), flair]
+        : subject.flairs().filter((f) => f !== flair);
+    await DocumentApi.save(subject.getPath(), 'subject', subject.withFlairs(next).toData());
+    return {
+      ok: true,
+      reason: change.op === 'add' ? 'forum-flair-added' : 'forum-flair-removed',
+      facts: { board, flair },
+    };
+  }
+
+  /**
+   * ⭐ `react <expression> --post <entry>` (D15, ruling G3): the reaction is
+   * saved on the entry as the full emote — who, which emote, whom it was
+   * aimed at, its glyph. Add is idempotent per emote; `remove` takes the
+   * reactor's reaction with that emote back. One entry's reactions are
+   * changed one at a time, each re-reading the entry inside its turn. An
+   * ordered board is reputation-blind: no reactions there, as no votes.
+   */
+  @CallSecurity(ForumsActorCallers)
+  public async react(actor: Stuff, entry: Entry, spec: EntryReactionSpec, remove: boolean): Promise<Entry> {
+    AccessApi.requireActor(actor);
+    await refuseUnlessMayPost(actor, await subjectOfEntry(entry));
+    if (entry.getOrganizer() === 'ordered') throw new Refusal('forum-no-reactions');
+    const who = actor.getIdentityPath();
+    if (who === null) throw new Refusal('board-unowned');
+    const glyph = spec.emote === FREE_FORM ? FREE_FORM_GLYPH : ((await SoulApi.resolve(spec.emote))?.emoji ?? spec.emote);
+    return entryWrites.run(entry._id!, async () => {
+      const fresh = (await Entry.findById(entry._id!)) ?? entry;
+      const others = fresh.reactions.filter((r) => !(r.who === who && r.emote === spec.emote));
+      const had = others.length !== fresh.reactions.length;
+      if (remove) {
+        if (!had) return fresh;
+        fresh.reactions = others;
+      } else {
+        if (had) return fresh;
+        const saved: EntryReaction = {
+          who,
+          emote: spec.emote,
+          ...(spec.text !== undefined && spec.text !== '' ? { text: spec.text } : {}),
+          ...(spec.target !== undefined ? { target: spec.target } : {}),
+          glyph,
+        };
+        fresh.reactions = [...fresh.reactions, saved];
+      }
+      await fresh.save();
+      await recordEvent({
+        kind: 'entry-reacted',
+        subject: fresh.getSubject(),
+        thread: threadOf(fresh),
+        entry: fresh._id!,
+        actor: authorIdOf(actor),
+        data: { glyph, removed: remove },
+      });
+      return fresh;
+    });
+  }
+
+  /** See {@link ForumsApi.freshCounts}. */
+  @CallSecurity(ForumsApiCallers)
+  public async freshCounts(readTo: ReadonlyMap<string, number>): Promise<Map<string, number>> {
+    const out = new Map<string, number>();
+    if (readTo.size === 0) return out;
+    // Only the replies after each mark are read — one query, by thread.
+    const after = [...readTo].map(([thread, at]) => ({ thread, createdAt: { $gt: new Date(at) } }));
+    for (const e of await Entry.find({ parent: { $ne: null }, $or: after })) {
+      out.set(e.getThread(), (out.get(e.getThread()) ?? 0) + 1);
+    }
+    return out;
+  }
+
+  /** See {@link ForumsApi.entryStanding}. */
+  @CallSecurity(ForumsApiCallers)
+  public async entryStanding(id: string): Promise<EntryStanding> {
+    if (!/^[0-9a-f]{24}$/i.test(id)) return 'gone';
+    const entry = await Entry.findById<Entry>(id);
+    // ⭐ Asked of the reader (the render runs as them): an entry they may
+    // not read is `gone` to them — its removal or retraction is not theirs
+    // to learn (the audit fix wave).
+    if (entry === null || !(await AccessApi.mayRead(entry.getSubject()))) return 'gone';
+    return entry.standing();
   }
 
   // --- Voting -------------------------------------------------------
@@ -362,16 +692,19 @@ export class ForumsLogic extends ApiLogic {
       nextState = direction;
     }
 
-    // Recompute the denormalized aggregate from the vote store.
-    const all = await Vote.find({ entry: entry._id });
-    entry.up = all.filter((v) => v.value === 'up').length;
-    entry.down = all.filter((v) => v.value === 'down').length;
-    await entry.save();
+    // Recompute the denormalized aggregate from the vote store, in the entry's turn.
+    const counted = await writeEntry(entry, async (fresh) => {
+      const all = await Vote.find({ entry: fresh._id });
+      fresh.up = all.filter((v) => v.value === 'up').length;
+      fresh.down = all.filter((v) => v.value === 'down').length;
+    });
+    entry.up = counted.up;
+    entry.down = counted.down;
 
     await recordEvent({
       kind: 'vote-cast',
       subject: entry.getSubject(),
-      thread: await threadRootId(entry),
+      thread: threadOf(entry),
       entry: entry._id!,
       actor: voter,
       data: { value: nextState, up: entry.up, down: entry.down },
@@ -395,11 +728,61 @@ export class ForumsLogic extends ApiLogic {
     return Entry.findById(id);
   }
 
+  /** See {@link ForumsApi.findEntry}. */
+  @CallSecurity(ForumsApiCallers)
+  public async findEntry(asTyped: string): Promise<EntryFound> {
+    const typed = asTyped.trim().replace(/^#/, '').replace(/(…|\.\.\.)$/, '').toLowerCase();
+    const none: EntryFound = { ok: false, reason: 'forum-no-such-entry', facts: { entry: asTyped.trim() } };
+    if (!/^[0-9a-f]{4,24}$/.test(typed)) return none;
+    const readable = async (e: Entry): Promise<boolean> => AccessApi.mayRead(e.getSubject());
+    if (typed.length === 24) {
+      const entry = await Entry.findById<Entry>(typed);
+      return entry !== null && (await readable(entry)) ? { ok: true, entry } : none;
+    }
+    // ⭐ A short id names the one entry written with it (forums, after W5);
+    // otherwise the typed word is the start of some short ids — the readable
+    // ones it starts are the entries it may name. Both reads ride the
+    // `short` index.
+    const exact = await Entry.find<Entry>({ short: typed }, { limit: 2 });
+    for (const e of exact) if (await readable(e)) return { ok: true, entry: e };
+    // ⭐ Readability is asked BEFORE the cap (the audit fix wave): the
+    // short ids are read in order, a page at a time, until the reader has
+    // ENTRY_PREFIX_SCAN entries they may read or there are no more — so
+    // unreadable entries sharing the start never hide a readable one.
+    const hits: Entry[] = [];
+    let after = '';
+    for (;;) {
+      const short = after === '' ? { $regex: `^${typed}` } : { $regex: `^${typed}`, $gt: after };
+      const page = await Entry.find<Entry>({ short }, { sort: { short: 1 }, limit: ENTRY_PREFIX_SCAN });
+      for (const e of page) if (hits.length < ENTRY_PREFIX_SCAN && (await readable(e))) hits.push(e);
+      if (page.length < ENTRY_PREFIX_SCAN || hits.length >= ENTRY_PREFIX_SCAN) break;
+      after = page[page.length - 1]!.getShort();
+    }
+    if (hits.length === 1) return { ok: true, entry: hits[0]! };
+    if (hits.length === 0) return none;
+    const shorts = hits.map((e) => e.getShort());
+    const choices = hits.map((e, i) => `#${shorts[i]} (${e.getSubject().slice(e.getSubject().lastIndexOf('/') + 1)})`);
+    const writes = shorts.map((sh) => `#${sh}`);
+    return {
+      ok: false,
+      reason: 'entry-ambiguous',
+      facts: {
+        prefix: typed,
+        choices: choices.join(', '),
+        writes: writes.length === 2 ? writes.join(' or ') : `${writes.slice(0, -1).join(', ')} or ${writes[writes.length - 1]}`,
+      },
+    };
+  }
+
   /** See {@link ForumsApi.readBoard}. */
   @CallSecurity(ForumsApiCallers)
   public async readBoard(board: BoardView, sort: EntrySort = 'new'): Promise<Entry[]> {
     const threads = await Entry.find({ ...boardKey(board), parent: null });
-    return sortEntries(threads, sort);
+    // ⭐ A pinned thread stays first (D16), newest pin first; then the sort.
+    const pinned = threads
+      .filter((t) => t.isPinned())
+      .sort((a, b) => b.pinnedAt!.getTime() - a.pinnedAt!.getTime());
+    return [...pinned, ...sortEntries(threads.filter((t) => !t.isPinned()), sort)];
   }
 
   /** See {@link ForumsApi.readThread}. */
@@ -412,7 +795,8 @@ export class ForumsLogic extends ApiLogic {
     // not every comment in the board. Collect descendants by walking the
     // parent edges, then sort siblings within each parent. Order is
     // parent-before-child so the client can build the nesting in one pass.
-    const all = await Entry.find({ subject: root.getSubject(), organizer: root.getOrganizer() });
+    // ⭐ One indexed read of the thread's own entries (`thread` = its root).
+    const all = await Entry.find({ thread: root._id! });
     const childrenOf = new Map<string, Entry[]>();
     for (const e of all) {
       if (e.parent === null) continue;
@@ -446,6 +830,24 @@ export class ForumsLogic extends ApiLogic {
     return buildArgumentLens(all, null);
   }
 
+  /**
+   * See {@link ForumsApi.openObjectionsOf}: each ordered board's open
+   * objections, summed over its thread ROOTS — the count each root keeps
+   * (`Entry.openObjections`, written where a claim is attached), never a
+   * read of every argument (P36). One query over the boards' roots.
+   */
+  @CallSecurity(ForumsApiCallers)
+  public async openObjectionsOf(subjects: readonly Subject[]): Promise<Map<string, number>> {
+    const paths = subjects.filter((s) => s.hasSurface('ordered-forum')).map((s) => s.getPath());
+    const out = new Map<string, number>();
+    if (paths.length === 0) return out;
+    for (const path of paths) out.set(path, 0);
+    for (const root of await Entry.find({ subject: { $in: paths }, organizer: 'ordered', parent: null })) {
+      out.set(root.getSubject(), (out.get(root.getSubject()) ?? 0) + root.getOpenObjections());
+    }
+    return out;
+  }
+
   /** See {@link ForumsApi.readArgumentThread}. The subtree rooted at `root`. */
   @CallSecurity(ForumsApiCallers)
   public async readArgumentThread(root: Entry): Promise<ArgumentLensNode[]> {
@@ -468,8 +870,10 @@ export class ForumsLogic extends ApiLogic {
     }
     const answer = await SubjectApi.fork(actor, thread.getSubject(), threadName);
     if (!answer.ok) return answer;
+    await writeEntry(thread, (fresh) => {
+      fresh.promotedTo = answer.path;
+    });
     thread.promotedTo = answer.path;
-    await thread.save();
     await recordEvent({
       kind: 'thread-promoted',
       subject: thread.getSubject(),
@@ -513,6 +917,159 @@ export class ForumsLogic extends ApiLogic {
 // Helpers (module-private, off-class).
 // ---------------------------------------------------------------------------
 
+/** The board a word names (G3) — see {@link ForumsApi.resolveBoard}. */
+async function resolveBoardImpl(actor: Stuff, word: string, organizer?: BoardOrganizer): Promise<BoardNamed> {
+  const named = await SubjectApi.resolve(actor, word);
+  if (!named.ok) return named;
+  const lit = named.subject.boardOrganizer(organizer);
+  if (lit === null) {
+    // Asked for the ordered board of a subject whose board is open.
+    const reason = organizer === 'ordered' && named.subject.boardOrganizer() !== null
+      ? 'forum-not-ordered'
+      : 'forum-no-board';
+    return { ok: false, reason, facts: { word } };
+  }
+  return { ok: true, board: { subject: named.subject, organizer: lit } };
+}
+
+/** The catalog word a free-form reaction is saved under (the reaction registry's own key). */
+const FREE_FORM = 'free-form';
+/** What a free-form reaction's chip shows — it has no emote of its own. */
+const FREE_FORM_GLYPH = '💬';
+
+/**
+ * ⭐ One entry's read-modify-writes at a time (D15; the /finalize audit) —
+ * its reactions, a root's reply count, an edit, a seal, a pin, a lock, a
+ * move, a vote tally. EVERY write of an existing entry goes through
+ * {@link writeEntry}: a save of a copy read earlier would write back
+ * whatever another turn changed since.
+ */
+const entryWrites = new SerialQueue();
+
+/**
+ * Change `entry` in its own turn: read fresh, `change` it, save it. A
+ * refusal thrown by `change` writes nothing. ⚠ `change` must not queue on
+ * the same entry (it would wait on itself).
+ */
+async function writeEntry(entry: Entry, change: (fresh: Entry) => void | Promise<void>): Promise<Entry> {
+  return entryWrites.run(entry._id!, async () => {
+    const fresh = (await Entry.findById<Entry>(entry._id!)) ?? entry;
+    await change(fresh);
+    await fresh.save();
+    return fresh;
+  });
+}
+
+/** A board's flairs as a line reads them: `proposal · question · news`. */
+function flairWords(flairs: readonly string[]): string {
+  return flairs.length === 0 ? 'none' : flairs.join(' · ');
+}
+
+/** The first non-empty line of what was typed, as `forum history` shows a version. */
+function firstLineOf(typed: string): string {
+  return typed.split('\n').map((l) => l.trim()).find((l) => l !== '') ?? '';
+}
+
+/** The root of the thread `entry` is in — itself on a root. */
+async function rootOf(entry: Entry): Promise<Entry> {
+  if (entry.isRoot()) return entry;
+  return (await Entry.findById(entry.getThread())) ?? entry;
+}
+
+/** ⭐ A locked thread takes no reply and no edit (D16; owner: a lock freezes edits too). */
+async function refuseIfLocked(entry: Entry): Promise<void> {
+  if ((await rootOf(entry)).isLocked()) throw new Refusal('thread-locked');
+}
+
+/** Only whoever holds the pen at `path` — a board's holder (D16). */
+async function refuseUnlessHolds(actor: Stuff, path: string): Promise<void> {
+  AccessApi.requireActor(actor);
+  if (!(await DocumentApi.mayWrite(actor, path))) throw new Refusal('subject-no-pen', { path });
+}
+
+/**
+ * ⭐ Seal an entry's text (D16): its body and source emptied, the sealed
+ * text kept only in the append-only event — the log courts read. A
+ * retraction and a removal are one mechanism, told apart by the event.
+ */
+async function seal(
+  actor: Stuff,
+  entry: Entry,
+  kind: 'entry-retracted' | 'entry-removed',
+  data: Record<string, unknown>,
+): Promise<void> {
+  let priorBody = '';
+  let priorSource = '';
+  // ⭐ In the entry's turn, on the entry as it stands now (the /finalize
+  // audit): an edit or a reply count racing the seal is never lost.
+  await writeEntry(entry, (fresh) => {
+    if (kind === 'entry-retracted' && fresh.isRetracted()) throw new Refusal('entry-already-retracted');
+    priorBody = fresh.getBody();
+    priorSource = fresh.getSource();
+    if (kind === 'entry-retracted') fresh.retractedAt = new Date();
+    else fresh.removed = { reason: String(data.reason ?? ''), at: Date.now() };
+    fresh.body = '';
+    fresh.source = '';
+  });
+  await recordEvent({
+    kind,
+    subject: entry.getSubject(),
+    thread: threadOf(entry),
+    entry: entry._id!,
+    actor: authorIdOf(actor),
+    data: { ...data, priorBody, priorSource },
+  });
+}
+
+/**
+ * ⭐ The `<quote>` a reply opens with (forums N5): the quoted entry's body
+ * as it stands now — its own quotes dropped, so quotes never nest — with
+ * whose words (the name as it reads now, a caption: P31) and which version
+ * (its last edit, else its writing). A quote reaches only what everyone
+ * reading the reply may read: an entry on another board is quoted only
+ * when that board is public, else it is no entry the reply can name.
+ */
+async function quoteOf(quoted: Entry, replyBoard: string): Promise<string> {
+  const board = quoted.getSubject();
+  if (board !== replyBoard && (await SubjectApi.readersWord(board)) !== 'public') {
+    throw new Refusal('forum-no-such-entry', { entry: quoted._id ?? '' });
+  }
+  const author = quoted.getAuthor();
+  const live = author ? PlayerApi.findAvatarByPlayerId(author) : undefined;
+  const name = live ? live.getNameInFull() || live.getPresentation() : author ? ((await PlayerApi.nameInFullOf(author)) ?? '') : '';
+  const at = (quoted.getEditedAt() ?? quoted.createdAt).getTime();
+  const words = Mml.parseTree(quoted.getBody()).filter((n) => !(n.kind === 'tag' && n.tag === 'quote'));
+  return Mml.serialize([
+    { kind: 'tag', tag: 'quote', attrs: { entry: quoted._id ?? '', author: name, at: String(at) }, children: words },
+  ]);
+}
+
+/** The `<quote>` a stored body opens with, serialized, or '' — what an edit keeps. */
+function leadingQuote(body: string): string {
+  const first = Mml.parseTree(body)[0];
+  return first !== undefined && first.kind === 'tag' && first.tag === 'quote' ? Mml.serialize([first]) : '';
+}
+
+/** The most readable entries a typed start of short ids names (and the page it is read in). */
+const ENTRY_PREFIX_SCAN = 25;
+/** The shortest a short id may be. */
+const ENTRY_SHORT_MIN = 4;
+
+/**
+ * ⭐ A new entry's short id (forums, after W5: *"Short from the random
+ * end"*): the fewest characters from the END of its id — the counter and
+ * random bytes, never the timestamp every neighbour shares — that no entry
+ * already carries, 4 at least. Asked of the `short` index, one read per
+ * length tried (almost always one).
+ */
+async function shortFor(id: string): Promise<string> {
+  for (let k = ENTRY_SHORT_MIN; k < id.length; k++) {
+    const code = id.slice(-k);
+    if ((await Entry.find<Entry>({ short: code }, { limit: 1 })).length === 0) return code;
+  }
+  return id;
+}
+
 function authorIdOf(actor: Stuff): string {
   return PlayerApi.isAvatarStuff(actor) ? actor.getPlayerId() : actor.stuffId;
 }
@@ -541,6 +1098,97 @@ async function recordEvent(
   EventApi.fire(new ForumEventFired(payload)); // live feed — persists nothing.
 }
 
+/**
+ * ⭐ Who a forum write tells (forums D8), after it is saved: each person the
+ * body names; on a reply, the author of the entry it answers; and the
+ * people following the board — loaded readers holding a followed
+ * subscription to its subject — that a reply moves a thread for. Each is
+ * told once per write, the writer never; `SocialApi.notice` skips an NPC
+ * and a reader who blocks the writer. A new thread moves no thread anybody
+ * follows yet; an edit (`alreadyNamed`) tells only the people it adds.
+ */
+async function noticeWrite(
+  actor: Stuff,
+  entry: Entry,
+  stamped: StampDone,
+  opts: { parent: Entry | null; alreadyNamed?: ReadonlySet<string> },
+): Promise<void> {
+  const sender = actor.getIdentityPath();
+  if (sender === null) return;
+  const subject = await subjectOfEntry(entry);
+  const place = entry.getSubject();
+  const placeWords = subject?.getLeaf() ?? place.slice(place.lastIndexOf('/') + 1);
+  // The name opens the notice's line, so it reads with its capital (as a channel line's does).
+  const name = MixinApi.isNamed(actor) && actor.getName() ? actor.getNameInFull() : actor.getPresentation();
+  const fromWords = `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+  const text = Mml.flatten(stamped.body);
+  const base = { sender, anonymous: false, fromWords, place, placeWords };
+  const told = new Set<string>([sender, ...(opts.alreadyNamed ?? [])]);
+  for (const who of stamped.mentions) {
+    if (told.has(who)) continue;
+    told.add(who);
+    await SocialApi.notice(who, { ...base, kind: 'mention', text });
+  }
+  if (opts.parent === null || opts.alreadyNamed !== undefined) return;
+  const answered = identityOfAuthor(opts.parent.getAuthor());
+  if (answered !== null && !told.has(answered)) {
+    told.add(answered);
+    await SocialApi.notice(answered, { ...base, kind: 'reply', text });
+  }
+  if (subject === null) return;
+  const root = entry.getThread() === entry._id ? entry : await Entry.findById(entry.getThread());
+  const threadTitle = root?.getTitle() ?? '';
+  // ⭐ The follower record (one indexed read, offline followers included) —
+  // those who may read the board now; the notice files for an absent one.
+  for (const who of await SubjectApi.followersOf(place)) {
+    if (told.has(who)) continue;
+    told.add(who);
+    await SocialApi.notice(who, { ...base, kind: 'followed', thread: entry.getThread(), threadTitle });
+  }
+}
+
+
+/**
+ * ⭐ A reply was written under the thread `rootId`: its root's reply count
+ * moves (the audit fix wave) — the root read fresh and written in the
+ * root's turn, so two replies at once both count. On an argument board
+ * (`objections`) the root's open objections are counted again in the same
+ * turn, from the thread, by the rule the lens rows flag — so two claims at
+ * once on one objection never both decide it was open.
+ */
+async function countReply(rootId: string, opts: { objections?: boolean } = {}): Promise<void> {
+  await entryWrites.run(rootId, async () => {
+    const root = await Entry.findById<Entry>(rootId);
+    if (root === null) return;
+    root.replies += 1;
+    if (opts.objections) {
+      const thread = await Entry.find<Entry>({ thread: rootId });
+      root.openObjections = buildArgumentLens(thread, rootId).filter((n) => n.openObjection).length;
+    }
+    await root.save();
+  });
+}
+
+/** The people a stamped body names — the `who` of each `<mention>`. */
+function mentionedIn(body: string): Set<string> {
+  const out = new Set<string>();
+  const walk = (nodes: readonly MmlNode[]): void => {
+    for (const n of nodes) {
+      if (n.kind !== 'tag') continue;
+      if (n.tag === 'mention' && n.attrs.who) out.add(n.attrs.who);
+      walk(n.children);
+    }
+  };
+  walk(Mml.parseTree(body));
+  return out;
+}
+
+/** The identity path of an entry's author — a player's; an NPC author (a stuff id) has none. */
+function identityOfAuthor(author: string): string | null {
+  const path = `${AVATAR_IDENTITY_PREFIX}${author}`;
+  return PlayerApi.isAvatarIdentityPath(path) ? path : null;
+}
+
 /** Create the author's locked auto-upvote row for a fresh entry. */
 async function seedAuthorVote(entryId: string, author: string): Promise<void> {
   const v = new Vote();
@@ -550,15 +1198,28 @@ async function seedAuthorVote(entryId: string, author: string): Promise<void> {
   await v.save();
 }
 
-/** Walk the parent chain to the thread root's `_id`. */
-async function threadRootId(entry: Entry): Promise<string> {
-  let cur = entry;
-  while (cur.parent !== null) {
-    const p = await Entry.findById(cur.parent);
-    if (!p) break;
-    cur = p;
+/**
+ * The thread an entry is in: its root's id (its own on a root), stamped at
+ * the write. ⚠ Rows written before `thread` existed have none —
+ * `forum_entries` is reset at deploy (P22), not read around.
+ */
+function threadOf(entry: Entry): string {
+  return entry.getThread();
+}
+
+/**
+ * ⭐ Who may edit an entry, and read its source (D5): the author, or
+ * whoever holds the subject's path (controller-liquidity D9: asked here,
+ * of the actor, not in the controller).
+ */
+async function refuseUnlessMayEdit(actor: Stuff, entry: Entry): Promise<void> {
+  AccessApi.requireActor(actor);
+  if (
+    entry.getAuthor() !== authorIdOf(actor) &&
+    !(await DocumentApi.mayWrite(actor, entry.getSubject()))
+  ) {
+    throw new Refusal('not-entry-author');
   }
-  return cur._id!;
 }
 
 /** The query that finds one board's entries. */
