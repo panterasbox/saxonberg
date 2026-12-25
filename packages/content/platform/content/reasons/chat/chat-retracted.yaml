@@ -1,0 +1,4 @@
+# `chat delete` done (forums transcript).
+facts:
+  channel: text
+says: "You retract your line in {{ channel }}."

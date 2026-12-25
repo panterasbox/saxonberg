@@ -11,6 +11,7 @@
  */
 
 import type {
+  ForumChannelMemberRecord,
   ForumEntryRecord,
   ForumSubjectRecord,
   ForumChange,
@@ -45,7 +46,16 @@ export function asEntries(
   records: readonly ForumProjectedRecord[] | undefined,
 ): ForumEntryRecord[] {
   return (records ?? []).filter(
-    (r): r is ForumEntryRecord => !("surfaces" in r),
+    (r): r is ForumEntryRecord => !("surfaces" in r) && !("present" in r),
+  );
+}
+
+/** A `channel` subscription's members (forums W8). */
+export function asMembers(
+  records: readonly ForumProjectedRecord[] | undefined,
+): ForumChannelMemberRecord[] {
+  return (records ?? []).filter(
+    (r): r is ForumChannelMemberRecord => "present" in r,
   );
 }
 

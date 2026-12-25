@@ -56,7 +56,8 @@ reset:
     may erase because a night went by — and every subject (Help, a law's,
     a player's). Except a document marked `data.wipedWithAccounts`: the
     legislature's papers (a bill, an election, a bill's subject) go with the
-    accounts whose standing weighed them (floor G18, D32).
+    accounts whose standing weighed them (floor G18, D32), and a person's
+    inbox notices and drafts go with the person (forums D13).
 indexes:
   - keys: { path: 1 }
     unique: true

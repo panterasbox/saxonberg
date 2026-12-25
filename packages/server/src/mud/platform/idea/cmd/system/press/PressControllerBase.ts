@@ -37,7 +37,7 @@ import {
 export interface ReleaseModel extends CommandModel {
   /** The publish form's headline (greedy inline), or the edit form's new headline. */
   headline?: string;
-  /** Long-form MML body (`--body`). */
+  /** Long-form body (`--body`), in the article dialect — stamped `rich` at publish (forums W9). */
   body?: string;
   /** Edit / retract target id. */
   id?: string;

@@ -657,7 +657,15 @@ its default.
   calls it only for the path it has just written.
 - **`mayReadAs(person, path)`** — the read rule asked for somebody who is
   not acting (a subject's chat audience, asked per person; the forum
-  source's projections). Who may read a path is not secret.
+  source's projections; a notice's recipient — `SocialLogic`). Who may
+  read a path is not secret.
+- **`mayWriteAllAs(person, paths)`** — the pen asked AS somebody not
+  acting: which of `paths` they hold `write-document` on (a forum push
+  decides from it whether a body's raw `source` reaches its viewer, and
+  the subject list's `held`). Forwards to `AccessRegistry.canAtPaths`,
+  which takes each path's covering owner in memory and asks every DISTINCT
+  owner once, at once. Gated to the forum source; the one-path
+  `mayWriteAs` folded into it (the forums /finalize audit).
 - **`mayRead(path)`** — the one rule for every document read. Public
   admits everyone (one trie lookup, no async work). Private admits, in
   order: the system; the holder (a home's member — an Avatar identity
@@ -1024,3 +1032,9 @@ the absence of the word from the source.
   its title, read and set only by the seat its organization answers to,
   and governed only by a readers setting filed within its title's
   extent. Code cites `archive Dn`.
+
+- **The forums build** (`build/forums`, `55e8cf644b..e8969598d3`, 2026-12).
+  `mayReadAs` for a notice's recipient (a notice tells only a reader of
+  its place); `mayWriteAllAs` → `canAtPaths`, the pen for a set of paths
+  with each distinct title owner asked once; a `ReadersChanged` event from
+  the one writer of a readers setting (chat.md's live member record).

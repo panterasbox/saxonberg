@@ -58,7 +58,7 @@
 import { Idea } from '../../lib/stuff/Idea';
 import { CallSecurity } from '../../lib/security/decorators';
 import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
-import { Mml, type MmlNode } from '../../api/mml';
+import { Mml, type MmlNode, type TagPolicy } from '../../api/mml';
 import { AccessApi } from '../../api/access';
 import { AppApi } from '../../api/app';
 import { PlayerApi } from '../../api/player';
@@ -67,6 +67,7 @@ import { ExecutionContextApi } from '../../api/execution-context';
 import { StuffApi } from '../../api/stuff';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { RenderBudget, RenderBudgetExceeded } from '../../lib/wiki/RenderBudget';
+import { DiagnosticApi } from '../../api/diagnostics';
 import { Snippets, type SnippetInvocation } from '../../lib/wiki/Snippet';
 import {
   SpoilerLevels,
@@ -75,7 +76,14 @@ import {
   type RenderOptions,
   type RenderResult,
   type SpoilerLevel,
+  type MentionLookup,
+  type ReferenceLookup,
+  type EmbedKind,
+  type StampAnswer,
+  type StampResolveOptions,
+  type StampedRenderOptions,
 } from '../../lib/wiki/render';
+import { Reference } from '../../lib/wiki/Reference';
 
 /**
  * The `app_settings` keys the budget reads. Operator-tunable without a
@@ -199,6 +207,247 @@ export default class WikiRenderer extends Idea {
       const detail = describe(err);
       diagnostics.push(detail);
       return { body: Mml.serialize([errorNode(detail)]), diagnostics, budget };
+    }
+    return { body: out, diagnostics, budget };
+  }
+
+  /**
+   * ⭐ **The write half** (forums build D4) — a body a person typed on a
+   * post or a chat line, converted ONCE at write under its surface's
+   * policy and stored as MML.
+   *
+   * `rich` parses the article dialect admitting the presentation set
+   * (`<spoiler>` among it — gated per reader at read); `spoiler` parses
+   * the chat dialect admitting `<spoiler>` alone. Everything else typed is
+   * escaped, a `mud*:` link keeps only its label, and — under both — a
+   * typed `<mention>` or reference is text: the only way one exists in a
+   * stored body is this stamp.
+   *
+   * The writer is derived, never passed — the registry builds the
+   * resolvers from them. ⭐ `@name` (forums W3, D7) resolves to a person
+   * the writer knows (`<mention who>`, an identity path), on both
+   * policies; two or more refuse the line (`mention-ambiguous`), none
+   * leaves the word as typed. `@here` and `@channel` are not people: they
+   * come back as `mass` for the surface to judge. Never notifies:
+   * `mentions` names who was mentioned and the surface tells them after
+   * its own gates pass.
+   */
+  @CallSecurity(RenderCallers)
+  public async stamp(source: string, opts: StampResolveOptions): Promise<StampAnswer> {
+    // ⭐ `none` (a bill's provision line, owner after W8/W9): no markup at
+    // all — the text as typed, escaped whole, so nothing typed is a tag and
+    // no line gains a heading or emphasis the diff would not see.
+    const converted =
+      opts.policy === 'none'
+        ? Mml.serialize([{ kind: 'text', text: source }])
+        : Mml.markdownToMml(
+            source,
+            undefined,
+            opts.policy === 'rich' ? ({ longForm: true, tags: 'rich' } as const) : ({ tags: 'spoiler' } as const),
+          ).toString();
+    // ⭐ Embeds (owner, after W8/W9): `{{kind:target}}` on a line of its own,
+    // in a `rich` body only.
+    const embeds = opts.policy === 'rich' && converted.includes('{{');
+    // ⭐ References (W2) and mentions (W3): `[[…]]`, a bare http(s) address
+    // and `@name` in the TEXT become `<ref>` / `<mention>` — the only way
+    // one exists in a stored body.
+    if (!embeds && !converted.includes('[[') && !converted.includes('@') && !/https?:\/\//i.test(converted)) {
+      return { ok: true, body: converted, mentions: [], mass: null, hasLink: false };
+    }
+    const found: StampFound = { web: false, mentions: [], mass: null };
+    const tree = Mml.parseTree(converted);
+    const walked = await this.stampNodes(embeds ? await this.stampEmbeds(tree, opts) : tree, opts, found);
+    if (!Array.isArray(walked)) return walked;
+    return { ok: true, body: Mml.serialize(walked), mentions: found.mentions, mass: found.mass, hasLink: found.web };
+  }
+
+  /**
+   * ⭐ The embeds of a `rich` body (owner, after W8/W9): a top-level line
+   * that is exactly `{{law:<law>/<provision>}}`, `{{help:<word>}}` or
+   * `{{poll:<path>}}` becomes the tag the registry's resolver names for the
+   * writer — resolved again per reader at read. A line the resolver names
+   * nothing for, one inside a list or a quote, or one with other words on it
+   * stays as typed.
+   */
+  private async stampEmbeds(nodes: readonly MmlNode[], opts: StampResolveOptions): Promise<MmlNode[]> {
+    const out: MmlNode[] = [];
+    for (const node of nodes) {
+      if (node.kind !== 'text' || !node.text.includes('{{') || opts.resolveEmbed === undefined) {
+        out.push(node);
+        continue;
+      }
+      let plain = '';
+      for (const line of node.text.split(/(?<=\n)/)) {
+        const m = EMBED_LINE.exec(line);
+        const placed = m === null ? null : await opts.resolveEmbed(m[1]!.toLowerCase() as EmbedKind, m[2]!.trim());
+        if (placed === null) {
+          plain += line;
+          continue;
+        }
+        if (plain !== '') out.push({ kind: 'text', text: plain });
+        out.push(placed);
+        plain = line.endsWith('\n') ? '\n' : '';
+      }
+      if (plain !== '') out.push({ kind: 'text', text: plain });
+    }
+    return out;
+  }
+
+  /**
+   * Walk the text nodes of a converted body, stamping references and
+   * mentions. Code is opaque (an author writing about the syntax must be
+   * able to show it), and so is anything already stamped — a mention, a
+   * link, a ref. Returns the refusal when one `[[…]]` named more than one
+   * kind or one `@name` more than one person.
+   */
+  private async stampNodes(
+    nodes: readonly MmlNode[],
+    opts: StampResolveOptions,
+    found: StampFound,
+  ): Promise<MmlNode[] | StampAnswer> {
+    const out: MmlNode[] = [];
+    for (const node of nodes) {
+      if (node.kind === 'text') {
+        const pieces = await this.stampText(node.text, opts, found);
+        if (!Array.isArray(pieces)) return pieces;
+        out.push(...pieces);
+        continue;
+      }
+      if (OPAQUE_TO_REFERENCES.has(node.tag)) {
+        out.push(node);
+        continue;
+      }
+      const children = await this.stampNodes(node.children, opts, found);
+      if (!Array.isArray(children)) return children;
+      out.push({ kind: 'tag', tag: node.tag, attrs: node.attrs, children });
+    }
+    return out;
+  }
+
+  /** One text run: each `[[…]]` resolved, each bare http(s) address a `web` ref, each `@name` a person. */
+  private async stampText(
+    text: string,
+    opts: StampResolveOptions,
+    found: StampFound,
+  ): Promise<MmlNode[] | StampAnswer> {
+    const out: MmlNode[] = [];
+    let cursor = 0;
+    const plain = (to: number): void => {
+      if (to > cursor) out.push({ kind: 'text', text: text.slice(cursor, to) });
+    };
+    // `[^\]]` so an unclosed `[[` cannot run to the end of the body. A
+    // mention's `@` must not follow a letter or digit (`a@b.c` is no name).
+    // `@here` / `@channel` are syntax, like `[[`: the tokenizer reads them
+    // (group 3) before a name could, and a longer word is a name.
+    const RE =
+      /\[\[([^\]]+)\]\]|https?:\/\/[^\s<>"']+|(?<![A-Za-z0-9])@(?:(here|channel)(?![A-Za-z0-9'-])|([A-Za-z][A-Za-z0-9'-]*))/gi;
+    let m: RegExpExecArray | null;
+    while ((m = RE.exec(text)) !== null) {
+      if (m[1] !== undefined) {
+        const lookup: ReferenceLookup = opts.resolveReference ? await opts.resolveReference(m[1]) : { found: 'none' };
+        if (lookup.found === 'many') {
+          const title = m[1].split('|')[0]!.trim();
+          return {
+            ok: false,
+            reason: 'reference-ambiguous',
+            facts: {
+              title,
+              choices: lookup.choices.map((c) => c.words).join(', '),
+              writes: joinOr(lookup.choices.map((c) => c.write)),
+            },
+          };
+        }
+        if (lookup.found === 'one') {
+          plain(m.index);
+          out.push(lookup.ref.toNode());
+          cursor = m.index + m[0].length;
+        }
+        continue;
+      }
+      if (m[2] !== undefined) {
+        // ⭐ Not people: the surface that owns the line judges who may (G6).
+        const mass = m[2].toLowerCase() as 'here' | 'channel';
+        if (found.mass !== 'channel') found.mass = mass;
+        continue;
+      }
+      if (m[3] !== undefined) {
+        const word = m[3];
+        const lookup: MentionLookup = opts.resolveMention ? await opts.resolveMention(word) : { found: 'none' };
+        if (lookup.found === 'unknown') return { ok: false, reason: 'mention-unknown', facts: { word } };
+        if (lookup.found === 'many') {
+          return {
+            ok: false,
+            reason: 'mention-ambiguous',
+            facts: {
+              word,
+              choices: lookup.choices.map((c) => c.words).join(', '),
+              writes: joinOr(lookup.choices.map((c) => c.write)),
+            },
+          };
+        }
+        if (lookup.found === 'one') {
+          plain(m.index);
+          // The label is a caption, frozen at the write (P31) — the person's
+          // full name as the writer knows them (forums W12), else as typed;
+          // `who` is what is read.
+          const caption = lookup.name ? `@${lookup.name}` : m[0];
+          out.push({ kind: 'tag', tag: 'mention', attrs: { who: lookup.who }, children: [{ kind: 'text', text: caption }] });
+          if (!found.mentions.includes(lookup.who)) found.mentions.push(lookup.who);
+          cursor = m.index + m[0].length;
+        }
+        continue;
+      }
+      // A bare address: the sentence's own closing punctuation is not part of it.
+      const url = m[0].replace(/[.,;:!?)\]]+$/, '');
+      const ref = new Reference('web', url, url);
+      if (!ref.isOpenable()) continue;
+      plain(m.index);
+      out.push(ref.toNode());
+      found.web = true;
+      cursor = m.index + url.length;
+      RE.lastIndex = cursor;
+    }
+    plain(text.length);
+    return out;
+  }
+
+  /**
+   * ⭐ **The read half of a stamped body** — stages 4–6 on MML the stamp
+   * already produced: resolve the policy's embeds, gate spoilers for the
+   * reader, emit. No parse from markdown, no snippets, no `[[links]]`:
+   * those are the wiki's, and a stamped body has had its write.
+   *
+   * The reader is `opts.reader` when named (a subscription push, where no
+   * command of theirs runs), else the acting author. Their ceiling is the
+   * wiki's ladder plus one rung: holding the pen at `opts.path` reads at 2
+   * (the subject's analog of a namespace's owners). Over the ceiling is
+   * DELETED — it never serializes, so it never crosses the wire.
+   */
+  @CallSecurity(RenderCallers)
+  public async renderStamped(
+    body: string,
+    opts: StampedRenderOptions,
+  ): Promise<RenderResult> {
+    const budget = this.newBudget();
+    const diagnostics: string[] = [];
+    const reader = await this.stampedReader(opts);
+    let nodes: readonly MmlNode[];
+    try {
+      budget.checkOutput(body);
+      nodes = Mml.parseTree(body);
+      // 4. the policy's embeds — only those (the tag-policy table).
+      nodes = await this.resolveComponents(nodes, {}, budget, diagnostics, opts.policy);
+    } catch (err) {
+      if (!(err instanceof RenderBudgetExceeded)) throw await recordedDefect(err, opts.path);
+      return overBudget(err, diagnostics, budget);
+    }
+    // 5. gate · 6. emit
+    const out = Mml.serialize(this.gateNodes(nodes, SpoilerLevels.OPEN, reader, false, true));
+    try {
+      budget.checkOutput(out);
+    } catch (err) {
+      if (!(err instanceof RenderBudgetExceeded)) throw await recordedDefect(err, opts.path);
+      return overBudget(err, diagnostics, budget);
     }
     return { body: out, diagnostics, budget };
   }
@@ -606,6 +855,7 @@ export default class WikiRenderer extends Idea {
     opts: RenderOptions,
     budget: RenderBudget,
     diagnostics: string[],
+    policy: TagPolicy = 'all',
   ): Promise<readonly MmlNode[]> {
     const out: MmlNode[] = [];
     for (const node of nodes) {
@@ -613,7 +863,9 @@ export default class WikiRenderer extends Idea {
         out.push(node);
         continue;
       }
-      if (!Mml.componentCandidate(node.tag)) {
+      // A component the policy does not embed is not resolved: under the
+      // wiki (`all`) every candidate is; a stamped body only its embeds.
+      if (!Mml.componentCandidate(node.tag) || !Mml.embedsUnder(policy, node.tag)) {
         // Grammar markup (or a name that could never be a module
         // basename — those stay literal, having survived the parser).
         out.push({
@@ -626,6 +878,7 @@ export default class WikiRenderer extends Idea {
               opts,
               budget,
               diagnostics,
+              policy,
             )),
           ],
         });
@@ -728,6 +981,7 @@ export default class WikiRenderer extends Idea {
     inherited: SpoilerLevel,
     reader: ReaderProfile,
     tagged: boolean,
+    keepBareFolds = false,
   ): MmlNode[] {
     const out: MmlNode[] = [];
     for (const node of nodes) {
@@ -760,12 +1014,16 @@ export default class WikiRenderer extends Idea {
         effective,
         reader,
         tagged || needsTag,
+        keepBareFolds,
       );
       // The authored `<spoiler>` is a declaration, not output: unwrap
       // it and let `needsTag` decide whether a display wrapper is
-      // emitted for THIS reader.
+      // emitted for THIS reader. ⚠ A stamped body's level-less
+      // `<spoiler>` is a fold for EVERY reader, as in chat (no level to
+      // gate, only something to fold) — it is kept as written.
+      const bareFold = keepBareFolds && node.tag === 'spoiler' && node.attrs.level === undefined;
       const kept: MmlNode[] =
-        node.tag === 'spoiler'
+        node.tag === 'spoiler' && !bareFold
           ? children
           : [{ kind: 'tag', tag: node.tag, attrs: node.attrs, children }];
       if (needsTag) {
@@ -845,6 +1103,29 @@ export default class WikiRenderer extends Idea {
     return { ceiling, appetite: declared > ceiling ? ceiling : declared };
   }
 
+  /**
+   * The reader of a stamped body (see {@link renderStamped}): named, else
+   * the acting author; the wiki's ceiling, raised to 2 by the pen at
+   * `opts.path`; appetite from their setting, clamped to the ceiling.
+   */
+  private async stampedReader(opts: StampedRenderOptions): Promise<ReaderProfile> {
+    const actor = opts.reader ?? asStuff(ExecutionContextApi.getActingAuthor());
+    let ceiling = await this.ceilingFor(actor);
+    if (
+      actor !== null &&
+      ceiling < 2 &&
+      opts.path !== undefined &&
+      (await AccessApi.canAtPath(actor, 'write-document', opts.path))
+    ) {
+      ceiling = 2;
+    }
+    const declared =
+      actor !== null
+        ? SpoilerLevels.parse(ShellApi.resolveSetting<number>(actor, APPETITE_SETTING))
+        : SpoilerLevels.OPEN;
+    return { ceiling, appetite: declared > ceiling ? ceiling : declared };
+  }
+
   /** Build a budget from `wiki.render.*`, falling back to the defaults. */
   private newBudget(): RenderBudget {
     const num = (key: string): number | undefined => {
@@ -882,6 +1163,25 @@ function errorNode(detail: string): MmlNode {
 }
 
 /** A resolved internal link — clickable, runs `wiki <handle>`. */
+/** What the stamp found on its walk: a web reference, the people named, a mass mention. */
+interface StampFound {
+  web: boolean;
+  mentions: string[];
+  mass: 'here' | 'channel' | null;
+}
+
+/** Tags whose text the reference stamp never rewrites: code, and what is already stamped. */
+const OPAQUE_TO_REFERENCES: ReadonlySet<string> = new Set(['code', 'pre', 'mention', 'link', 'ref', 'law', 'help', 'poll']);
+
+/** A line that is one embed and nothing else: `{{law:votes-act/4.2}}` (owner, after W8/W9). */
+const EMBED_LINE = /^[ \t]*\{\{(law|help|poll):([^{}\n]+)\}\}[ \t]*\n?$/i;
+
+/** `a or b`, `a, b or c` — the asking-which line's addresses. */
+function joinOr(items: readonly string[]): string {
+  if (items.length <= 1) return items.join('');
+  return `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]}`;
+}
+
 function link(href: string, label: string): MmlNode {
   return {
     kind: 'tag',
@@ -981,6 +1281,27 @@ function isNodeArray(value: unknown): value is readonly MmlNode[] {
         ((n as MmlNode).kind === 'text' || (n as MmlNode).kind === 'tag'),
     )
   );
+}
+
+/**
+ * ⭐ A stamped body's render hit a BOUND (the audit fix wave) —
+ * `RenderBudgetExceeded`, the body too large or too deep: it renders in its
+ * place as the inline error node, as `render` does. Anything else is a
+ * defect ({@link recordedDefect}), never swallowed into a body nobody reads.
+ */
+function overBudget(err: RenderBudgetExceeded, diagnostics: string[], budget: RenderBudget): RenderResult {
+  diagnostics.push(err.message);
+  return { body: Mml.serialize([errorNode(err.message)]), diagnostics, budget };
+}
+
+/** A stamped body's render failed by a defect: recorded where an author sees it (at the body's place), and handed back to throw on. */
+async function recordedDefect(err: unknown, path: string | undefined): Promise<unknown> {
+  await DiagnosticApi.record({
+    path: path ?? null,
+    message: `WikiRenderer.renderStamped: ${describe(err)}`,
+    stack: err instanceof Error ? (err.stack ?? null) : null,
+  });
+  return err;
 }
 
 /** Human-readable text for a pipeline failure. */

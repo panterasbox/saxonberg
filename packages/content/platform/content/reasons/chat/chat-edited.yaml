@@ -1,0 +1,6 @@
+# `chat edit` done (forums transcript): the editor's own line as it now
+# reads, its text flattened, marked (edited).
+facts:
+  channel: text
+  text: text
+says: "[{{ channel }}] You: {{ text }} (edited)"

@@ -50,6 +50,7 @@ import { StuffApi } from '../../../api/stuff';
 import { PlayerApi } from '../../../api/player';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi, type AnyConstructor } from '../../../api/mixin';
+import { GrammarApi } from '../../../api/grammar';
 import { EventApi, type Subscription } from '../../../api/event';
 import { Events } from '../../../lib/events';
 import { Template } from '../../../lib/stuff/Template';
@@ -69,8 +70,30 @@ import { WikiRevision, type RevisionKind } from '../../../lib/wiki/WikiRevision'
 import { Sections } from '../../../lib/wiki/Section';
 import { SourceDiff } from '../../../lib/wiki/SourceDiff';
 import type WikiRenderer from '../WikiRenderer';
-import type { TooltipDoc, WikiPageFrame } from '@saxonberg/types';
-import { type SpoilerLevel } from '../../../lib/wiki/render';
+import type {
+  MentionCandidate,
+  ReferenceCandidate,
+  TooltipDoc,
+  WikiPageFrame,
+} from '@saxonberg/types';
+import {
+  type EmbedKind,
+  type RenderResult,
+  type SpoilerLevel,
+  type MentionLookup,
+  type MentionPick,
+  type ReferenceLookup,
+  type StampAnswer,
+  type StampOptions,
+  type StampedRenderOptions,
+} from '../../../lib/wiki/render';
+import { Reference } from '../../../lib/wiki/Reference';
+import { SubjectApi } from '../../../api/subject';
+import { FloorApi } from '../../../api/floor';
+import { VoteApi } from '../../../api/vote';
+import { DocumentApi } from '../../../api/document';
+import { ForumsApi } from '../../../api/forums';
+import type Subject from '../../../lib/forum/Subject';
 import { Refusal } from '../../../lib/errors';
 import { ModerationNode } from '../../../lib/moderation/ModerationNode';
 
@@ -138,6 +161,151 @@ function installerAuthor(packId: string): string {
 
 /** The default namespace a bare `[[Oak]]` or `wiki oak` resolves in. */
 export const DEFAULT_NAMESPACE = 'main';
+
+/** The `[[kind:…]]` prefixes that pin a reference's kind (ruling G1). */
+/** The word after `@` the stamp reads as a name. */
+const MENTION_WORD = /^[A-Za-z][A-Za-z0-9'-]*$/;
+
+/** How many candidates one `@` or `[[` list shows. */
+const CHOICES_SHOWN = 8;
+
+/** A reference's kind in the stamp's own words (its ask-which line). */
+const REFERENCE_WORDS: Readonly<Partial<Record<string, string>>> = {
+  wiki: 'the wiki page',
+  law: 'the law',
+  board: 'the board',
+  help: 'the help topic',
+};
+
+const REFERENCE_PREFIXES: ReadonlySet<string> = new Set(['wiki', 'law', 'board', 'help', 'bill', 'thread', 'post']);
+
+/**
+ * A law's subject: directly under a legislature's floor, and not a bill's
+ * (the Govern screen's own rule, `isLawSubject` in the client).
+ */
+function isLawSubject(s: Subject): boolean {
+  const parent = s.getParentPath();
+  return parent.endsWith('/floor') && !/^bill-\d+$/.test(s.getLeaf());
+}
+
+/** A name's words for the one rule: lower-case, punctuation a space (`votes-act` is `votes act`). */
+function nameWords(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+/**
+ * The subjects `word` names — its last path part or its title, as a whole
+ * name (the one rule's phrase tier: `[[votes]]` is not the Votes Act); a
+ * leading *the*, case and punctuation do not matter.
+ */
+function subjectsNamed(word: string, subjects: readonly Subject[]): Subject[] {
+  const words = nameWords(GrammarApi.withoutArticle(word)).split(' ').filter((w) => w !== '');
+  const entries = subjects.map((s) => ({ value: s, keywords: [nameWords(s.getLeaf()), nameWords(s.getTitle())] }));
+  return GrammarApi.rank(entries, words)
+    .filter((r) => r.score >= GrammarApi.TIER_PHRASE)
+    .map((r) => r.value);
+}
+
+/** A board's (or a law's) reference — it opens with `forum read <path>`. */
+function boardReference(s: Subject, label: string): Reference {
+  return new Reference(isLawSubject(s) ? 'law' : 'board', s.getPath(), label);
+}
+
+/**
+ * A bill of the Compact's legislature by its number, when `bill <n>` shows
+ * it to the writer (the docket is public — every reader may open it); null
+ * otherwise. Labelled by its title.
+ */
+async function billReference(n: string, label: string | null): Promise<Reference | null> {
+  if (!/^\d+$/.test(n)) return null;
+  const bill = await FloorApi.bill(n);
+  if (bill instanceof Refusal) return null;
+  return new Reference('bill', String(bill.n), label ?? bill.title);
+}
+
+/**
+ * ⭐ A thread (a root) or a post (any entry) by its id — only when it stands
+ * on a board the writer reads AND everyone reads: the stamped body goes to
+ * readers the writer does not choose. Labelled, when its author gave no
+ * label, by its THREAD's title — never by a post's own words, which its
+ * author may later retract while the label, frozen here, would keep them.
+ * Null otherwise — a sealed entry is no reference.
+ */
+async function entryReference(kind: 'thread' | 'post', id: string, label: string | null): Promise<Reference | null> {
+  // A full id or a unique prefix of 4+ among the entries the writer reads
+  // (forums, after W4); a prefix two entries share stays as typed.
+  const found = await ForumsApi.findEntry(id);
+  const entry = found.ok ? found.entry : null;
+  if (entry === null || entry.isSealed() || (kind === 'thread' && !entry.isRoot())) return null;
+  const board = entry.getSubject();
+  if (!(await AccessApi.mayRead(board)) || (await SubjectApi.readersWord(board)) !== 'public') return null;
+  if (label !== null) return new Reference(kind, entry._id ?? id, label);
+  const root = entry.isRoot() ? entry : await ForumsApi.getEntry(entry.getThread());
+  return new Reference(kind, entry._id ?? id, root?.getTitle() || entry._id || id);
+}
+
+/** The Compact's laws root, where a bare law leaf (`votes-act`) is looked up. */
+const COMPACT_LAWS = '/compact/law';
+
+/**
+ * ⭐ The tag one `{{kind:target}}` line places (owner, after W8/W9), for the
+ * acting writer — or null, and the line stays as typed:
+ * - `law:<law>/<provision>` — a provision of a `law` document the writer may
+ *   read: a leaf under the Compact's laws (`votes-act/4.2`) or a law's path
+ *   (`/guild/x/rules/charter/1.1`). Stamped `<law path provision>`.
+ * - `help:<word>` — a help topic, by what `help <word>` would open (a verb,
+ *   a concept, a collection, the engine surface, a law). Stamped
+ *   `<help id>` (D25).
+ * - `poll:<path>` — a poll the writer may read, stamped `<poll path>`.
+ * Each is resolved again for every reader at read; this only decides that
+ * the writer named something.
+ */
+async function embedFor(kind: EmbedKind, target: string): Promise<MmlNode | null> {
+  const tag = (name: string, attrs: Record<string, string>): MmlNode => ({ kind: 'tag', tag: name, attrs, children: [] });
+  if (kind === 'help') {
+    const topic = HelpApi.resolveTopic(target);
+    return topic === null ? null : tag('help', { id: topic.id });
+  }
+  if (kind === 'poll') {
+    const path = target.replace(/\/+$/, '');
+    return path.startsWith('/') && (await VoteApi.embed(path)) !== null ? tag('poll', { path }) : null;
+  }
+  const cut = target.lastIndexOf('/');
+  if (cut <= 0 || cut === target.length - 1) return null;
+  const law = target.slice(0, cut);
+  const provision = target.slice(cut + 1);
+  let path: string | null = law.startsWith('/') ? law : null;
+  try {
+    if (path === null) {
+      if (law.includes('/')) return null;
+      // A law's leaf is unique across the Compact's laws, however deep it sits.
+      path = (await DocumentApi.list(COMPACT_LAWS)).find((d) => d.getKind() === 'law' && d.getPath().endsWith(`/${law}`))?.getPath() ?? null;
+      if (path === null) return null;
+    }
+    const doc = await DocumentApi.read(path);
+    if (doc === null || doc.getKind() !== 'law' || !hasProvision(doc.getData(), provision)) return null;
+  } catch (err) {
+    // @quiet a law the writer may not read names nothing — the line stays as typed
+    if (err instanceof Refusal) return null;
+    throw err;
+  }
+  return tag('law', { path, provision });
+}
+
+/** Whether a law document's articles carry a provision with this id. */
+function hasProvision(data: Record<string, unknown>, id: string): boolean {
+  const articles = Array.isArray(data.articles) ? (data.articles as unknown[]) : [];
+  return articles.some((a) => {
+    const provisions = (a as { provisions?: unknown } | null)?.provisions;
+    return Array.isArray(provisions) && provisions.some((p) => String((p as { id?: unknown } | null)?.id ?? '') === id);
+  });
+}
+
+/** A help topic's reference, by what `help <word>` would open; null when no topic answers. */
+function helpReference(word: string, label: string | null): Reference | null {
+  const topic = HelpApi.resolveTopic(word);
+  return topic === null ? null : new Reference('help', topic.id, label ?? topic.title);
+}
 
 /** The namespace reusable markup fragments live in (S1). */
 export const SNIPPET_NAMESPACE = 'snippet';
@@ -893,6 +1061,246 @@ export default class WikiRegistry extends WikiRegistryBase {
     if (!hit || hit.viaAlias) return null;
     const body = await (await this.renderer()).redactSource(hit.page.getBody());
     return { body, rev: hit.page.getRev(), ref: shortRefOf(hit.page) };
+  }
+
+  /**
+   * ⭐ The write-time stamp of a post or a chat line (forums D4). The
+   * registry is where the stamp's resolvers are built (mentions from the
+   * writer's acquaintances, references from each kind's catalogue — later
+   * waves) and handed to the renderer, so the renderer imports neither
+   * forums nor the social layer. References are built here (W2); the
+   * caller's options never carry a resolver of their own.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
+  public async stamp(source: string, opts: StampOptions): Promise<StampAnswer> {
+    const writer = this.actor();
+    return (await this.renderer()).stamp(source, {
+      policy: opts.policy,
+      resolveReference: (typed) => this.lookupReference(typed),
+      resolveMention: (word) => this.lookupMention(writer, word, opts.picks ?? []),
+      resolveEmbed: (kind, target) => embedFor(kind, target),
+    });
+  }
+
+  /**
+   * ⭐ Who one `@word` names (forums D7): a composer pick (validated — the
+   * writer must be able to name that person, else `unknown`), else the
+   * people the writer knows by that word (`peopleKnownAs`: an exact name,
+   * else a unique prefix). Two or more ask which, each worded with a
+   * channel the writer shares with them when there is one.
+   */
+  private async lookupMention(writer: Stuff | null, word: string, picks: readonly MentionPick[]): Promise<MentionLookup> {
+    if (writer === null || !MixinApi.isAcquaintance(writer)) return { found: 'none' };
+    const known = writer.peopleKnownAs(word);
+    // A pick is the composer's record of the very word it wrote: the same text, not a name to match.
+    const pick = picks.find((p) => p.word === word);
+    if (pick !== undefined) {
+      const picked = known.find((c) => c.who === pick.who);
+      return picked ? { found: 'one', who: pick.who, name: await fullNameKnown(picked) } : { found: 'unknown' };
+    }
+    if (known.length === 0) return { found: 'none' };
+    if (known.length === 1) return { found: 'one', who: known[0]!.who, name: await fullNameKnown(known[0]!) };
+    const choices: { words: string; write: string }[] = [];
+    for (const c of known) {
+      const where = await sharedChannelOf(writer, c.who);
+      const name = await fullNameKnown(c);
+      choices.push({ words: where === null ? name : `${name} (${where})`, write: `@${c.name.split(/\s+/)[0]}` });
+    }
+    return { found: 'many', choices };
+  }
+
+  /**
+   * ⭐ The composer's `@` and `[[` lists (forums W6) for the acting writer:
+   * candidates from the SAME resolvers the stamp runs, each checked by the
+   * very lookup the stamp will make of what the composer writes — so the
+   * list never offers what the server would refuse.
+   *
+   * Mentions are the people the writer can name (`peopleKnownAs`) — never a
+   * scan of everyone. References are what the typed words name exactly,
+   * then the public boards and laws the writer reads and the help topics
+   * that begin with them; each one written as the stamp resolves it alone.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
+  public async composeChoices(
+    kind: 'mention' | 'reference',
+    word: string,
+  ): Promise<{ mentions: MentionCandidate[]; references: ReferenceCandidate[] }> {
+    const writer = this.actor();
+    const typed = word.trim().slice(0, 120);
+    if (writer === null || typed === '') return { mentions: [], references: [] };
+    if (kind === 'mention') return { mentions: await this.mentionChoices(writer, typed), references: [] };
+    // A `[[` the writer already closed offers nothing — it is written.
+    if (typed.includes(']]')) return { mentions: [], references: [] };
+    return { mentions: [], references: await this.referenceChoices(writer, typed) };
+  }
+
+  /** See {@link composeChoices}: the people `@typed` can name, each as a pick the stamp accepts. */
+  private async mentionChoices(writer: Stuff, typed: string): Promise<MentionCandidate[]> {
+    if (!MixinApi.isAcquaintance(writer) || !MENTION_WORD.test(typed)) return [];
+    const out: MentionCandidate[] = [];
+    for (const c of writer.peopleKnownAs(typed).slice(0, CHOICES_SHOWN)) {
+      const word = c.name.split(/\s+/)[0] ?? '';
+      // The word the composer writes must name them to the stamp: its pick check, exactly.
+      if (!MENTION_WORD.test(word) || !writer.peopleKnownAs(word).some((k) => k.who === c.who)) continue;
+      const where = await sharedChannelOf(writer, c.who);
+      const name = await fullNameKnown(c);
+      out.push({ who: c.who, word, words: where === null ? name : `${name} (${where})` });
+    }
+    return out;
+  }
+
+  /** See {@link composeChoices}: what `[[typed` can open, each written so the stamp resolves it alone. */
+  private async referenceChoices(writer: Stuff, typed: string): Promise<ReferenceCandidate[]> {
+    let boards: Promise<Subject[]> | null = null;
+    const publicBoards = (): Promise<Subject[]> => (boards ??= this.publicBoardsFor(writer));
+    const writes: string[] = [];
+    const exact = await this.lookupReference(typed);
+    if (exact.found === 'one') writes.push(typed);
+    if (exact.found === 'many') writes.push(...exact.choices.map((c) => c.write.replace(/^\[\[|\]\]$/g, '')));
+    const named = GrammarApi.nameAmong(
+      typed,
+      (await publicBoards()).map((b) => ({ value: b, keywords: [nameWords(b.getLeaf()), nameWords(b.getTitle())], title: b.getTitle() })),
+    );
+    const subjects = named.kind === 'one' ? [named.one] : named.kind === 'tie' ? named.tie : [];
+    for (const b of subjects) writes.push(`${isLawSubject(b) ? 'law' : 'board'}:${b.getLeaf()}`);
+    for (const t of HelpApi.typeahead(typed).slice(0, CHOICES_SHOWN)) writes.push(`help:${t.id}`);
+    const out: ReferenceCandidate[] = [];
+    const seen = new Set<string>();
+    for (const write of writes) {
+      if (out.length >= CHOICES_SHOWN) break;
+      const lookup = await this.lookupReference(write);
+      if (lookup.found !== 'one') continue;
+      const ref = lookup.ref;
+      const key = `${ref.getKind()} ${ref.getTo()}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ write, label: await this.ownLabelOf(ref), words: REFERENCE_WORDS[ref.getKind()] ?? '' });
+    }
+    return out;
+  }
+
+  /**
+   * A candidate's own title, never the words typed so far: a bare title's
+   * lookup labels by the author's words (`votes act`), so the list asks
+   * again by the target's address, which labels by its title (`Votes Act`).
+   */
+  private async ownLabelOf(ref: Reference): Promise<string> {
+    const kind = ref.getKind();
+    const address = kind === 'law' || kind === 'board' ? ref.getTo() : `${kind}:${ref.getTo()}`;
+    const own = await this.lookupReference(address);
+    return own.found === 'one' ? own.ref.getLabel() : ref.getLabel();
+  }
+
+  /**
+   * ⭐ What one `[[…]]` names (ruling G1). `[[title]]` matches across wiki
+   * pages, laws, boards and help topics; a prefix pins the kind
+   * (`[[law:votes-act]]`, `[[board:tavern-talk]]`, `[[help:chat]]`,
+   * `[[wiki:Votes Act]]`); a path works (`[[/forum/tavern-talk]]`,
+   * `[[/wiki/guide/x]]`); `[[target|label]]` words it. One title matching
+   * two kinds asks which.
+   *
+   * ⭐ A law IS its subject here, as on the Govern screen: the open verb a
+   * law has is `forum read <its subject>` — no command shows a law's text.
+   *
+   * ⭐ Privacy: a board or a law resolves only when the writer may read it
+   * AND everyone may — a stamped body goes to readers the writer does not
+   * choose, and its `to` would otherwise name a private subject's path.
+   * Wiki pages and help topics are public by construction.
+   *
+   * The label is what the author wrote, unless they wrote an address (a
+   * prefix or a path) — then the target's own title.
+   *
+   * ⭐ A board or a law is found by its KEY — the path, or the words its
+   * card carries (leaf, title) — and its readers asked of that one subject
+   * ({@link publicBoardAt}), never by reading every board the writer reads.
+   */
+  private async lookupReference(typed: string): Promise<ReferenceLookup> {
+    const bar = typed.indexOf('|');
+    const target = (bar === -1 ? typed : typed.slice(0, bar)).trim();
+    const written = bar === -1 ? '' : typed.slice(bar + 1).trim();
+    if (!target) return { found: 'none' };
+    const one = (ref: Reference | null): ReferenceLookup =>
+      ref === null ? { found: 'none' } : { found: 'one', ref };
+
+    if (target.startsWith('/')) {
+      if (target.startsWith('/wiki/')) return one(await this.wikiReference(target, written || null));
+      const subject = await publicBoardAt(this.actor(), target);
+      return one(subject === null ? null : boardReference(subject, written || subject.getTitle()));
+    }
+
+    const colon = target.indexOf(':');
+    const prefix = colon > 0 ? target.slice(0, colon).trim().toLowerCase() : '';
+    if (REFERENCE_PREFIXES.has(prefix)) {
+      const rest = target.slice(colon + 1).trim();
+      if (!rest) return { found: 'none' };
+      switch (prefix) {
+        case 'wiki':
+          return one(await this.wikiReference(rest, written || null));
+        case 'help':
+          return one(helpReference(rest, written || null));
+        // ⭐ Owner, after W2: `[[bill:12]]` opens `bill 12` (the Compact's
+        // legislature — its docket is public); `[[thread:<id>]]` and
+        // `[[post:<id>]]` open `forum read <id>`.
+        case 'bill':
+          return one(await billReference(rest, written || null));
+        case 'thread':
+        case 'post':
+          return one(await entryReference(prefix, rest, written || null));
+        case 'law':
+        case 'board': {
+          const want = prefix === 'law';
+          const hits = subjectsNamed(rest, (await publicBoardsNamed(this.actor(), rest)).filter((b) => isLawSubject(b) === want));
+          return one(hits.length === 1 ? boardReference(hits[0]!, written || hits[0]!.getTitle()) : null);
+        }
+      }
+    }
+
+    // A bare title: every kind, the author's words as the label.
+    const label = written || target;
+    const candidates: { ref: Reference; words: string; write: string }[] = [];
+    const wiki = await this.wikiReference(target, label);
+    if (wiki !== null) candidates.push({ ref: wiki, words: 'the wiki page', write: `[[wiki:${target}]]` });
+    const subjects = subjectsNamed(target, await publicBoardsNamed(this.actor(), target));
+    for (const want of [true, false]) {
+      const hits = subjects.filter((b) => isLawSubject(b) === want);
+      // Two of one kind under one title is no single target: left as typed.
+      if (hits.length !== 1) continue;
+      const subject = hits[0]!;
+      candidates.push({
+        ref: boardReference(subject, label),
+        words: want ? 'the law' : 'the board',
+        write: `[[${want ? 'law' : 'board'}:${subject.getLeaf()}]]`,
+      });
+    }
+    const help = helpReference(target, label);
+    if (help !== null) candidates.push({ ref: help, words: 'the help topic', write: `[[help:${target}]]` });
+    if (candidates.length === 0) return { found: 'none' };
+    if (candidates.length === 1) return { found: 'one', ref: candidates[0]!.ref };
+    return { found: 'many', choices: candidates.map(({ words, write }) => ({ words, write })) };
+  }
+
+  /** A live wiki page by name, handle or path, as a reference; null when none. */
+  private async wikiReference(ref: string, label: string | null): Promise<Reference | null> {
+    const hit = await this.resolve(ref);
+    return hit === null ? null : new Reference('wiki', hit.page.getHandle(), label ?? hit.page.getTitle());
+  }
+
+  /** The subjects with a board that `writer` reads and everyone reads — the composer's `[[` list (see {@link referenceChoices}). */
+  private async publicBoardsFor(writer: Stuff | null): Promise<Subject[]> {
+    if (writer === null) return [];
+    const out: Subject[] = [];
+    for (const s of await SubjectApi.readableBy(writer)) {
+      if (s.boardOrganizer() === null) continue;
+      if ((await SubjectApi.readersWord(s.getPath())) !== 'public') continue;
+      out.push(s);
+    }
+    return out;
+  }
+
+  /** A stamped body rendered for its reader (forums D4). */
+  @CallSecurity(SecurityPolicies.FromModule('/api/wiki#WikiApi'))
+  public async renderStamped(body: string, opts: StampedRenderOptions): Promise<RenderResult> {
+    return (await this.renderer()).renderStamped(body, opts);
   }
 
   /**
@@ -1734,4 +2142,74 @@ function firstSentence(text: string): string {
   const flat = text.replace(/\s+/g, ' ').trim();
   const end = /[.!?](?=\s|$)/.exec(flat);
   return end ? flat.slice(0, end.index + 1) : flat;
+}
+
+/**
+ * ⭐ A person the writer knows, named in full (forums W12): a player known
+ * by their own given name is named by their full name (`PlayerApi
+ * .nameInFullOf`, given name and surname); anyone known by another word keeps it.
+ */
+async function fullNameKnown(c: { who: string; name: string }): Promise<string> {
+  if (!PlayerApi.isAvatarIdentityPath(c.who)) return c.name;
+  const full = await PlayerApi.nameInFullOf(c.who.slice(c.who.lastIndexOf('/') + 1));
+  return full !== null && (full === c.name || full.split(/\s+/)[0] === c.name) ? full : c.name;
+}
+
+/**
+ * A channel `writer` and the person at `who` are both tuned into, worded
+ * for a sentence (`the Floor`, `Help`) — what tells two people of one name
+ * apart in an ambiguous `@name`. Asked of the stored subscriptions of the
+ * writer and of the person if they are loaded; null when none is shared.
+ * ⭐ Each shared path is read by its key and asked once whether the writer
+ * reads it — never every subject the writer reads.
+ */
+async function sharedChannelOf(writer: Stuff, who: string): Promise<string | null> {
+  if (!MixinApi.isSubjectSubscriber(writer)) return null;
+  const them = StuffApi.findByIdentityPath(who).find((s) => MixinApi.isSubjectSubscriber(s)) ?? null;
+  if (them === null || !MixinApi.isSubjectSubscriber(them)) return null;
+  const shared = writer
+    .subscribedSubjectPaths()
+    .filter((p) => writer.getSubjectSubscription(p)?.followed === true && them.getSubjectSubscription(p)?.followed === true)
+    .sort();
+  for (const path of shared) {
+    const named = await SubjectApi.resolve(writer, path);
+    if (!named.ok || !named.subject.hasChat()) continue;
+    return named.subject.getTitle().replace(/^The /, 'the ');
+  }
+  return null;
+}
+
+/**
+ * ⭐ The board (or law) at `path` when `writer` (who is acting) reads it AND
+ * everyone does (see {@link WikiRegistry.lookupReference}'s privacy rule) —
+ * one subject read by its path, its readers asked once.
+ */
+async function publicBoardAt(writer: Stuff | null, path: string): Promise<Subject | null> {
+  if (writer === null) return null;
+  // The path names it; `resolve` asks the writer's read of that one subject.
+  const named = await SubjectApi.resolve(writer, path);
+  if (!named.ok || named.subject.boardOrganizer() === null) return null;
+  return (await SubjectApi.readersWord(path)) === 'public' ? named.subject : null;
+}
+
+/**
+ * ⭐ The public boards a typed name can name — found by the words on each
+ * subject's card (its leaf; its title, with and without *the*), each read
+ * by its path and asked its readers once. `subjectsNamed` then ranks the
+ * few it found by the one rule's phrase tier, exactly as before.
+ */
+async function publicBoardsNamed(writer: Stuff | null, typed: string): Promise<Subject[]> {
+  const bare = nameWords(GrammarApi.withoutArticle(typed));
+  const words = new Set([typed.trim().toLowerCase(), GrammarApi.withoutArticle(typed).trim().toLowerCase(), bare, bare.replace(/ /g, '-')]);
+  const paths = new Set<string>();
+  for (const word of words) {
+    if (word === '') continue;
+    for (const doc of await DocumentApi.findByKey('subject', 'word', { eq: word })) paths.add(doc.getPath());
+  }
+  const out: Subject[] = [];
+  for (const path of [...paths].sort()) {
+    const subject = await publicBoardAt(writer, path);
+    if (subject !== null) out.push(subject);
+  }
+  return out;
 }

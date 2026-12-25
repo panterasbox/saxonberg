@@ -39,6 +39,9 @@ import { MixinApi } from '../../../api/mixin';
 import { ForumsApi } from '../../../api/forums';
 import { PlayerApi } from '../../../api/player';
 import { ForumEventFired } from '../../../lib/forum/ForumEvent';
+import type Entry from '../../../lib/forum/Entry';
+import { WikiApi } from '../../../api/wiki';
+import { Mml } from '../../../api/mml';
 import type { ArgumentLensNode } from '../../../api/forums';
 import type Interactive from '../Interactive';
 import type { Subscription } from '../../../api/event';
@@ -48,12 +51,15 @@ import { SubjectApi } from '../../../api/subject';
 import { GrammarApi } from '../../../api/grammar';
 import { AccessApi } from '../../../api/access';
 import type Subject from '../../../lib/forum/Subject';
+import type { SubjectSubscription } from '../../../lib/forum/SubjectSubscriber';
 import { ORGANIZER_SURFACE, type BoardOrganizer } from '../../../lib/forum/Subject';
 import type { BoardView } from '../../../api/forums';
 import type {
   ForumSubscriptionScope,
   ForumEntryRecord,
   ForumSubjectRecord,
+  ForumChannelMemberRecord,
+  ForumProjectedRecord,
   SubjectAudience,
   SubjectSurfaceName,
   ForumChange,
@@ -62,6 +68,9 @@ import type {
   ForumSubscriptionSnapshot,
 } from '@saxonberg/types';
 import { FORUM_SCOPE_KINDS } from '@saxonberg/types';
+import { ChatApi } from '../../../api/chat';
+import { Events } from '../../../lib/events';
+import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
 import {
   SubscriptionSourceMixin,
   type Subscription as LiveSubscription,
@@ -71,13 +80,6 @@ import {
 /** The protocol's registry is the only caller of a source's three methods. */
 const SubscriptionSourceCallers = SecurityPolicies.FromModule('/platform/idea/registry/SubscriptionRegistry');
 
-/**
- * What a scope projects to. Discriminated by the scope's own `kind`, not
- * by a tag on the record — a `subjects` scope yields subject records and
- * every other scope yields entry records.
- */
-type ForumProjectedRecord = ForumEntryRecord | ForumSubjectRecord;
-
 /** A live forum subscription's server-side state. */
 interface ForumSubState {
   /** The protocol's handle — deltas go out through it. */
@@ -85,8 +87,28 @@ interface ForumSubState {
   interactive: Interactive;
   subscriptionId: string;
   scope: ForumSubscriptionScope;
-  lastResult: Map<string, ForumProjectedRecord>;
+  lastResult: ProjectedSet;
+  /** A thread scope's board — whose listings its read mark refreshes (D11). */
+  threadSubject: string | null;
 }
+
+/**
+ * ⭐ What one scope projects: ONE kind of record, told by the scope that
+ * asked for it — never by probing a record's shape. A rail projects
+ * subjects, a channel its members, everything else entries.
+ */
+type ProjectedSet =
+  | { of: 'subject'; records: ForumSubjectRecord[] }
+  | { of: 'member'; records: ForumChannelMemberRecord[] }
+  | { of: 'entry'; records: ForumEntryRecord[] };
+
+/** The four presence transitions a channel's member list moves on (forums W8, P17). */
+const PRESENCE_EVENTS = [
+  Events.PlayerLoggedIn,
+  Events.PlayerReconnected,
+  Events.PlayerLoggedOut,
+  Events.PlayerDisconnected,
+] as const;
 
 export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(Idea) {
 
@@ -101,10 +123,14 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
   /** Board subscriptions, by their subject's path. */
   private byBoard: Map<string, Set<ForumSubState>> = new Map();
   private byThread: Map<string, Set<ForumSubState>> = new Map();
+  /** ⭐ Channel subscriptions (Chat mode's member list, forums W8), by their subject's path. */
+  private byChannel: Map<string, Set<ForumSubState>> = new Map();
   /** Board-index subscriptions — re-resolved on any forum event. */
   private indexSubs: Set<ForumSubState> = new Set();
 
   private listener: Subscription<unknown> | null = null;
+  /** The presence taps — a channel's member list is live (forums W8). */
+  private presenceListeners: Subscription<unknown>[] = [];
   private listenerRefcount = 0;
 
   private dirty: Set<ForumSubState> = new Set();
@@ -137,7 +163,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       typeof scope.id === 'string' &&
       (FORUM_SCOPE_KINDS as readonly string[]).includes(scope.kind) &&
       ((scope.kind === 'index' || scope.kind === 'subjects') ||
-        ((scope.kind === 'board' || scope.kind === 'thread') && !!scope.id));
+        ((scope.kind === 'board' || scope.kind === 'thread' || scope.kind === 'channel') && !!scope.id));
     if (!validScope) return refuse('parse', 'scope required');
     const viewer = this.viewerOf(interactive);
     if (!viewer) return refuse('parse', 'subscription holder must compose Sensor');
@@ -147,23 +173,23 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     const canonical = await this.normalizeScope(scope, viewer);
     if (!canonical) return refuse('resolve', 'no such board/thread');
 
-    let records: ForumProjectedRecord[] | null;
+    let projected: ProjectedSet | null;
     try {
-      records = await this.projectScope(canonical, viewer);
+      projected = await this.projectScope(canonical, viewer);
     } catch (err) {
       return refuse('resolve', err instanceof Error ? err.message : String(err));
     }
-    if (records === null) return refuse('resolve', 'no such board/thread');
+    if (projected === null) return refuse('resolve', 'no such board/thread');
     if (!handle.isOpen()) return refuse('closed', 'unsubscribed while opening');
 
-    const lastResult = new Map<string, ForumProjectedRecord>();
-    for (const r of records) lastResult.set(r.id, r);
     const state: ForumSubState = {
       handle,
       interactive,
       subscriptionId,
       scope: canonical,
-      lastResult,
+      lastResult: projected,
+      threadSubject:
+        canonical.kind === 'thread' && projected.of === 'entry' ? (projected.records[0]?.subject ?? null) : null,
     };
 
     let bucket = this.registry.get(interactive);
@@ -175,7 +201,9 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     handle.state = state;
     this.indexAdd(state);
     this.ensureListener();
-    return { scope: canonical, records };
+    // ⭐ A thread or a channel on screen is read (forums D11): at open, on each delta, at close.
+    this.markSeen(state, viewer);
+    return { scope: canonical, records: projected.records };
   }
 
   /** The subscriber is gone: its index entries go with it. */
@@ -183,13 +211,41 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
   public override closeSubscription(handle: LiveSubscription): void {
     const state = handle.state as ForumSubState | undefined;
     if (state === undefined) return;
+    // A paused thread was marked when it went off screen.
+    if (!handle.isPaused()) {
+      const viewer = this.viewerOf(state.interactive);
+      if (viewer !== null) this.markSeen(state, viewer);
+    }
     this.forget(state);
   }
 
-  /** ⭐ The forum source wakes itself — the forum event ledger marks what changed. */
+  /** Off screen: what was on it until now was read (forums D11). */
   @CallSecurity(SubscriptionSourceCallers)
-  public override pokeSubscriptions(_holder: Stuff | null, _hint?: unknown): void {
-    // its event listener is the poke
+  public override pauseSubscription(handle: LiveSubscription): void {
+    const state = handle.state as ForumSubState | undefined;
+    const viewer = state === undefined ? null : this.viewerOf(state.interactive);
+    if (state !== undefined && viewer !== null) this.markSeen(state, viewer);
+  }
+
+  /**
+   * ⭐ The forum source wakes itself — the forum event ledger marks what
+   * changed. The pokes it takes are a person's own subscription moving: a
+   * channel's membership (a join, a leave, a mute — `{ channel: <path> }`,
+   * forums W8) re-reads only that channel's subscribers (P17), and a
+   * `holder` re-reads that person's own subject list — a follow is on no
+   * ledger, and their Follow button and Home read it.
+   */
+  @CallSecurity(SubscriptionSourceCallers)
+  public override pokeSubscriptions(holder: Stuff | null, hint?: unknown): void {
+    if (holder !== null) {
+      for (const [interactive, states] of this.registry) {
+        if (interactive.getHolder() !== holder) continue;
+        for (const s of states.values()) if (s.scope.kind === 'subjects') this.markDirty(s);
+      }
+    }
+    const channel = (hint as { channel?: unknown } | null | undefined)?.channel;
+    if (typeof channel !== 'string') return;
+    for (const s of this.byChannel.get(channel) ?? []) this.markDirty(s);
   }
 
   /**
@@ -212,9 +268,16 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       return { kind: 'index', id: '' };
     }
     if (scope.kind === 'thread') {
-      const root = await ForumsApi.getEntry(scope.id);
+      // A post's id names the thread it is in (a `post` reference opens its
+      // thread — owner, after the walk): the scope is that thread's root.
+      const entry = await ForumsApi.getEntry(scope.id);
+      const root = entry === null || entry.isRoot() ? entry : await ForumsApi.getEntry(entry.getThread());
       if (!root || !(await AccessApi.mayReadAs(viewer, root.getSubject()))) return null;
-      return scope;
+      return { kind: 'thread', id: root._id ?? scope.id };
+    }
+    if (scope.kind === 'channel') {
+      const channel = await chatAt(scope.id, viewer);
+      return channel === null ? null : { kind: 'channel', id: channel.getPath() };
     }
     const board = await boardFor(scope.id, scope.organizer, viewer);
     return board ? { kind: 'board', id: board.subject.getPath(), organizer: board.organizer } : null;
@@ -246,10 +309,23 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
   private async projectScope(
     scope: ForumSubscriptionScope,
     viewer: Stuff & Sensor,
-  ): Promise<ForumEntryRecord[] | ForumSubjectRecord[] | null> {
+  ): Promise<ProjectedSet | null> {
     if (scope.kind === 'subjects') {
-      return this.projectSubjects(viewer);
+      return { of: 'subject', records: await this.projectSubjects(viewer) };
     }
+    if (scope.kind === 'channel') {
+      const channel = await chatAt(scope.id, viewer);
+      return channel === null ? null : { of: 'member', records: await projectMembers(channel) };
+    }
+    const entries = await this.projectEntryScope(scope, viewer);
+    return entries === null ? null : { of: 'entry', records: entries };
+  }
+
+  /** An index, board or thread scope: entry records. */
+  private async projectEntryScope(
+    scope: ForumSubscriptionScope,
+    viewer: Stuff & Sensor,
+  ): Promise<ForumEntryRecord[] | null> {
     if (scope.kind === 'index') {
       // The forum landing: the boards this viewer may read, each projected
       // as a record whose `id` is the subject's path (so the client opens it
@@ -273,7 +349,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
         return this.projectArgumentNodes(nodes, viewer);
       }
       const threads = await ForumsApi.readBoard(board, 'new');
-      return this.projectEntries(threads);
+      return this.projectEntries(threads, viewer);
     }
     const root = await ForumsApi.getEntry(scope.id);
     if (!root || !(await AccessApi.mayReadAs(viewer, root.getSubject()))) return null;
@@ -282,7 +358,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       return this.projectArgumentNodes(nodes, viewer);
     }
     const { posts } = await ForumsApi.readThread(root, 'new');
-    return this.projectEntries([root, ...posts]);
+    return this.projectEntries([root, ...posts], viewer);
   }
 
   /**
@@ -295,25 +371,34 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
    * (`kind: 'index'`), and a board is one surface of a subject; no
    * arrangement of that list can express a subject with two.
    *
-   * ⚠ `openObjections` is counted from `readArgumentLens`, the SAME read
-   * whose `openObjection` flags the per-row projection uses. The rail
-   * badge and the rows it summarises therefore cannot disagree — a
-   * second count computed some other way is exactly how they would.
+   * ⚠ `openObjections` is the sum of each thread root's kept count, which
+   * the write that attaches a claim recounts by the SAME rule
+   * (`buildArgumentLens`) whose `openObjection` flags the per-row projection
+   * uses. The rail badge and the rows it summarises therefore cannot
+   * disagree — a second rule computed some other way is exactly how they
+   * would.
    */
   private async projectSubjects(
     viewer: Stuff & Sensor,
   ): Promise<ForumSubjectRecord[]> {
     const subjects = await SubjectApi.readableFor(viewer);
     const paths = new Set(subjects.map((s) => s.getPath()));
+    // ⭐ How far the reader has read each chat (forums D11, W8).
+    const chatMarks = MixinApi.isSubjectSubscriber(viewer)
+      ? viewer.readMarksOf(subjects.filter((s) => s.hasChat()).map((s) => chatPlace(s.getPath())))
+      : new Map<string, number>();
+    // ⭐ Which of them the reader holds the pen at — ONE pass, each title
+    // owner asked once (W12c: asked per subject it was ~95 % of the
+    // snapshot, 1.7 s of 1.7 s for 29 subjects warm).
+    const held = await AccessApi.mayWriteAllAs(viewer, [...paths]);
+    // ⭐ Every ordered board's open objections in ONE read of its roots' kept counts (W12c; P36).
+    const objections = await ForumsApi.openObjectionsOf(subjects);
     const out: ForumSubjectRecord[] = [];
     for (const s of subjects) {
-      let openObjections = 0;
-      if (s.hasSurface('ordered-forum')) {
-        const nodes = await ForumsApi.readArgumentLens({ subject: s, organizer: 'ordered' });
-        openObjections = nodes.filter((n) => n.openObjection).length;
-      }
+      const openObjections = objections.get(s.getPath()) ?? 0;
       const readers = await AccessApi.readersOf(s.getPath());
       const continuesAt = s.continuesAt();
+      const flairs = s.flairs();
       out.push({
         id: s.getPath(),
         path: s.getPath(),
@@ -323,6 +408,14 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
         surfaces: SURFACE_ORDER.filter((surface) => s.hasSurface(surface)),
         closed: s.isClosed() ? { continuesAt } : null,
         openObjections,
+        // ⭐ Post mode's board list (forums W7): Home is what the reader
+        // CHOSE to follow (owner, after W7) — the stored bit, absent where
+        // they never chose (followed by default, which keeps a channel among
+        // Chat's channels until it is left). Your boards: where they hold the pen.
+        ...(MixinApi.isSubjectSubscriber(viewer) ? followedOf(viewer.getSubjectSubscription(s.getPath())) : {}),
+        ...(held.has(s.getPath()) ? { held: true as const } : {}),
+        ...(flairs.length > 0 ? { flairs: [...flairs] } : {}),
+        ...(chatMarks.has(chatPlace(s.getPath())) ? { chatReadAt: chatMarks.get(chatPlace(s.getPath()))! } : {}),
       });
     }
     return out;
@@ -342,18 +435,21 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
   ): Promise<ForumEntryRecord[]> {
     const names = await resolveAuthorNames(nodes.map((n) => n.entry.getAuthor()));
     const circle = resolveCircle(viewer);
-    return nodes.map((n) => {
+    const reading = readingFor(viewer, await this.holdsPath(viewer, nodes[0]?.entry.getSubject() ?? null));
+    return Promise.all(nodes.map(async (n) => {
       const e = n.entry;
       const author = e.getAuthor();
       const edited = e.getEditedAt();
       return {
         id: e._id ?? '',
+        ...(e.getShort() !== '' ? { short: e.getShort() } : {}),
         parent: e.getParent(),
         subject: e.getSubject(),
         author,
         authorName: names.get(author) ?? '',
         title: e.getTitle(),
-        body: e.getBody(),
+        ...(await reading.bodyOf(e)),
+        ...(e.isSealed() ? reading.marksOf(e, '') : {}),
         up: 0,
         down: 0,
         score: 0,
@@ -367,7 +463,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
         openObjection: n.openObjection,
         inCircle: author !== '' && circle.has(author),
       };
-    });
+    }));
   }
 
   /**
@@ -376,25 +472,44 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
    * Avatar template) rather than per-entry.
    */
   private async projectEntries(
-    entries: import('../../../lib/forum/Entry').default[],
+    entries: Entry[],
+    viewer: Stuff & Sensor,
   ): Promise<ForumEntryRecord[]> {
     const names = await resolveAuthorNames(entries.map((e) => e.getAuthor()));
-    return Promise.all(entries.map((e) => this.projectEntry(e, names)));
+    const reading = readingFor(viewer, await this.holdsPath(viewer, entries[0]?.getSubject() ?? null));
+    const roots = entries.filter((e) => e.isRoot()).map((e) => e._id ?? '');
+    // ⭐ How far this reader has read each thread (forums D11): a row counts
+    // the replies after it — none for a thread they never opened.
+    const readTo = new Map<string, number>();
+    if (MixinApi.isSubjectSubscriber(viewer)) {
+      const marks = viewer.readMarksOf(roots.map(threadPlace));
+      for (const id of roots) {
+        const at = marks.get(threadPlace(id));
+        if (at !== undefined) readTo.set(id, at);
+      }
+    }
+    const fresh = await ForumsApi.freshCounts(readTo);
+    return Promise.all(entries.map((e) => this.projectEntry(e, names, reading, fresh, readTo)));
   }
 
   private async projectEntry(
-    entry: import('../../../lib/forum/Entry').default,
+    entry: Entry,
     names: Map<string, string>,
+    reading: Reading,
+    fresh: ReadonlyMap<string, number>,
+    readTo: ReadonlyMap<string, number>,
   ): Promise<ForumEntryRecord> {
     const displayScore = await ForumsApi.displayScoreFor(entry);
+    const read = await reading.bodyOf(entry);
     return {
       id: entry._id ?? '',
+      ...(entry.getShort() !== '' ? { short: entry.getShort() } : {}),
       parent: entry.getParent(),
       subject: entry.getSubject(),
       author: entry.getAuthor(),
       authorName: names.get(entry.getAuthor()) ?? '',
       title: entry.getTitle(),
-      body: entry.getBody(),
+      ...read,
       up: entry.up,
       down: entry.down,
       score: entry.getScore(),
@@ -403,10 +518,29 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       promotedTo: entry.getPromotedTo(),
       createdAt: entry.createdAt.getTime(),
       editedAt: entry.getEditedAt() ? entry.getEditedAt()!.getTime() : null,
+      ...reading.marksOf(entry, read.body),
+      ...(entry.isRoot() ? rowCounts(entry, fresh, readTo) : {}),
     };
   }
 
+  /**
+   * ⭐ Does the subscriber hold the pen at `path` (forums D4/D5) — the
+   * `held` badge, and whether a body's `source` (the raw markdown, before
+   * any reader's spoiler gate) reaches them. That DISCLOSES, so it is asked
+   * AS the viewer (`AccessApi.mayWriteAllAs` runs the title check with them
+   * acting, and checks the claim): the push runs in whoever's write woke
+   * it, and the viewer is the session's own holder (`viewerOf`).
+   */
+  private async holdsPath(viewer: Stuff & Sensor, path: string | null): Promise<boolean> {
+    return path !== null && (await AccessApi.mayWriteAllAs(viewer, [path])).has(path);
+  }
+
   /* ─── private: dependency index + listener ─── */
+
+  /** The dependency bucket a keyed scope sits in. */
+  private keyedIndex(kind: 'board' | 'thread' | 'channel'): Map<string, Set<ForumSubState>> {
+    return kind === 'board' ? this.byBoard : kind === 'thread' ? this.byThread : this.byChannel;
+  }
 
   private indexAdd(state: ForumSubState): void {
     // `subjects` and `index` are both whole-set watchers with no backing
@@ -415,7 +549,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       this.indexSubs.add(state);
       return;
     }
-    const map = state.scope.kind === 'board' ? this.byBoard : this.byThread;
+    const map = this.keyedIndex(state.scope.kind);
     let set = map.get(state.scope.id);
     if (!set) {
       set = new Set();
@@ -429,7 +563,7 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       this.indexSubs.delete(state);
       return;
     }
-    const map = state.scope.kind === 'board' ? this.byBoard : this.byThread;
+    const map = this.keyedIndex(state.scope.kind);
     const set = map.get(state.scope.id);
     if (!set) return;
     set.delete(state);
@@ -442,6 +576,11 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     this.listener = EventApi.on<unknown>(ForumEventFired.KIND, (payload) => {
       this.routeFire(payload);
     });
+    // ⭐ Presence moves a member list (forums W8): the four transitions
+    // the social layer already taps, routed to the channels they touch.
+    this.presenceListeners = PRESENCE_EVENTS.map((event) =>
+      EventApi.on<{ playerId?: string }>(event, (p) => this.routePresence(p?.playerId)),
+    );
   }
 
   private releaseListener(): void {
@@ -449,6 +588,8 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     if (this.listenerRefcount <= 0 && this.listener) {
       this.listener.unsubscribe();
       this.listener = null;
+      for (const l of this.presenceListeners) l.unsubscribe();
+      this.presenceListeners = [];
       this.listenerRefcount = 0;
     }
   }
@@ -466,6 +607,24 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
     }
     if (p.thread) {
       for (const s of this.byThread.get(p.thread) ?? []) this.markDirty(s);
+    }
+  }
+
+  /**
+   * ⭐ A player came or went (P17): only the channel subscriptions whose
+   * list already shows them, or whose channel they are tuned in to now,
+   * re-read — nobody else is woken.
+   */
+  private routePresence(playerId: string | undefined): void {
+    if (!playerId || this.byChannel.size === 0) return;
+    const identity = `${AVATAR_IDENTITY_PREFIX}${playerId}`;
+    const body = PlayerApi.findAvatarByPlayerId(playerId);
+    for (const [path, subs] of this.byChannel) {
+      const listed = [...subs].some((s) => s.lastResult.records.some((r) => r.id === identity));
+      // Followed by default: every subject a person may read, until they leave it.
+      const tuned = body !== undefined && body.getSubjectSubscription(path)?.followed !== false;
+      if (!listed && !tuned) continue;
+      for (const s of subs) this.markDirty(s);
     }
   }
 
@@ -498,25 +657,115 @@ export default class ForumSubscriptionRegistry extends SubscriptionSourceMixin(I
       return;
     }
 
-    let records: ForumProjectedRecord[] | null;
+    let projected: ProjectedSet | null;
     try {
-      records = await this.projectScope(state.scope, viewer);
+      projected = await this.projectScope(state.scope, viewer);
     } catch {
       return;
     }
-    if (records === null) return;
+    if (projected === null) return;
 
-    const newMap = new Map<string, ForumProjectedRecord>();
-    for (const r of records) newMap.set(r.id, r);
-    const changes = diffRecords(state.lastResult, newMap);
-    state.lastResult = newMap;
+    const changes = diffSets(state.lastResult, projected);
+    state.lastResult = projected;
     state.handle.push(changes);
+    if (changes.length > 0 && !state.handle.isPaused()) this.markSeen(state, viewer);
+  }
+
+  /**
+   * ⭐ Mark what a thread or channel subscription shows read for its viewer,
+   * now (forums D11) — and re-read that viewer's own listings of it: a
+   * thread's board, so its row's *new* clears; their subject list, so a
+   * channel's `chatReadAt` moves where they can see it. Anything else is a
+   * skip: a board or a rail is not read by being looked at.
+   */
+  private markSeen(state: ForumSubState, viewer: Stuff & Sensor): void {
+    if (!MixinApi.isSubjectSubscriber(viewer)) return;
+    if (state.scope.kind === 'thread') {
+      viewer.markRead(threadPlace(state.scope.id), Date.now());
+      for (const other of this.registry.get(state.interactive)?.values() ?? []) {
+        if (other.scope.kind === 'board' && other.scope.id === state.threadSubject) this.markDirty(other);
+      }
+      return;
+    }
+    if (state.scope.kind !== 'channel') return;
+    viewer.markRead(chatPlace(state.scope.id), Date.now());
+    for (const other of this.registry.get(state.interactive)?.values() ?? []) {
+      if (other.scope.kind === 'subjects') this.markDirty(other);
+    }
   }
 
   private teardown(state: ForumSubState): void {
     this.indexRemove(state);
     this.releaseListener();
   }
+}
+
+/** How one viewer reads one board's bodies (see {@link readingFor}). */
+interface Reading {
+  bodyOf(entry: Entry): Promise<{ body: string; source?: string }>;
+  /** The W4 marks an open board's row carries (flair, pin, lock, sealing, snippet, chips). */
+  marksOf(entry: Entry, body: string): Partial<ForumEntryRecord>;
+}
+
+/** How long a row's snippet runs, in characters, before it is cut. */
+const SNIPPET_CHARS = 140;
+
+/**
+ * ⭐ How `viewer` reads the bodies of one board (forums D4/D5): each body
+ * rendered FOR them — the push runs in whoever's write woke it, so the
+ * viewer is named, never derived — and `source` (the markdown as typed)
+ * only when they wrote the entry or hold the board's path (`holds`,
+ * asked once per projection by `holdsPath`; every entry in one projection
+ * is on one subject).
+ */
+function readingFor(viewer: Stuff & Sensor, holds: boolean): Reading {
+  // The id an entry's author is kept by (ForumsLogic's `authorIdOf`).
+  const viewerId = PlayerApi.isAvatarStuff(viewer) ? viewer.getPlayerId() : (viewer.stuffId ?? null);
+  return {
+    marksOf(entry: Entry, body: string): Partial<ForumEntryRecord> {
+      const out: Partial<ForumEntryRecord> = {};
+      const flair = entry.getFlair();
+      if (flair !== null) out.flair = flair;
+      if (entry.isPinned()) out.pinned = true;
+      if (entry.isLocked()) out.locked = true;
+      if (entry.isRetracted()) out.retracted = true;
+      const removal = entry.getRemoval();
+      if (removal !== null) out.removed = removal.reason;
+      if (entry.isRoot() && !entry.isSealed()) {
+        // The first line as a reader reads it: tags dropped, never the
+        // markdown a heading or a bold flattens back to (no typed markup
+        // reaches another screen as markup).
+        const line = Mml.stripTags(body).split('\n').map((l) => l.trim()).find((l) => l !== '') ?? '';
+        if (line) out.snippet = line.length > SNIPPET_CHARS ? `${line.slice(0, SNIPPET_CHARS - 1).trimEnd()}…` : line;
+      }
+      // ⭐ Counts per glyph and whether the reader is among them — never who (D15).
+      const chips = new Map<string, { glyph: string; count: number; mine: boolean }>();
+      const viewerPath = entry.getReactions().length > 0 ? viewer.getIdentityPath() : null;
+      for (const r of entry.getReactions()) {
+        const chip = chips.get(r.glyph) ?? { glyph: r.glyph, count: 0, mine: false };
+        chip.count += 1;
+        if (viewerPath !== null && r.who === viewerPath) chip.mine = true;
+        chips.set(r.glyph, chip);
+      }
+      if (chips.size > 0) out.reactions = [...chips.values()];
+      return out;
+    },
+    async bodyOf(entry: Entry) {
+      // ⭐ A sealed entry reads its sealed line to everyone, its author too;
+      // there is no source left to edit (D16).
+      const sealed = entry.sealedLine();
+      if (sealed !== null) return { body: Mml.compose`<em>${sealed}</em>`.toString() };
+      const rendered = await WikiApi.renderStamped(entry.getBody(), {
+        policy: 'rich',
+        path: entry.getSubject(),
+        reader: viewer,
+      });
+      const mine = viewerId !== null && viewerId !== '' && entry.getAuthor() === viewerId;
+      return mine || holds
+        ? { body: rendered.body, source: entry.getSource() }
+        : { body: rendered.body };
+    },
+  };
 }
 
 /**
@@ -538,11 +787,11 @@ async function resolveAuthorNames(
       continue;
     }
     const live = PlayerApi.findAvatarByPlayerId(id);
-    if (live) out.set(id, live.getPresentation());
+    if (live) out.set(id, live.getNameInFull() || live.getPresentation());
     else offline.push(id);
   }
   if (offline.length > 0) {
-    await Promise.all(offline.map(async (id) => out.set(id, (await PlayerApi.storedNameOf(id)) ?? '')));
+    await Promise.all(offline.map(async (id) => out.set(id, (await PlayerApi.nameInFullOf(id)) ?? '')));
   }
   return out;
 }
@@ -647,50 +896,51 @@ function resolveCircle(viewer: Stuff & Sensor): Set<string> {
  * Keyed-set diff: `(old, new) → ops`. A generic pure function — NOT
  * "MQL's diff" (it shares no code); it just falls out of keying records
  * by id. Replace fires when a record's projected fields change.
+ *
+ * ⚠⚠ **Dispatch, not a widened field list.** The comparison has to know
+ * which kind of record it is holding — an entry comparison handed two
+ * subjects compares only `undefined`s, calls them equal, and the rail
+ * freezes at whatever it showed first. The kind comes from the SET (the
+ * scope that projected it), never from probing a record's shape.
  */
-function diffRecords(
-  oldMap: Map<string, ForumProjectedRecord>,
-  newMap: Map<string, ForumProjectedRecord>,
+function diffSets(prev: ProjectedSet, next: ProjectedSet): ForumChange[] {
+  switch (next.of) {
+    case 'subject':
+      return diffRecords(prev, next.records, prev.of === 'subject' ? prev.records : [], subjectRecordsEqual);
+    case 'member':
+      return diffRecords(prev, next.records, prev.of === 'member' ? prev.records : [], memberRecordsEqual);
+    case 'entry':
+      return diffRecords(prev, next.records, prev.of === 'entry' ? prev.records : [], entryRecordsEqual);
+  }
+}
+
+function diffRecords<T extends ForumProjectedRecord>(
+  prev: ProjectedSet,
+  next: readonly T[],
+  prevSameKind: readonly T[],
+  equal: (a: T, b: T) => boolean,
 ): ForumChange[] {
   const changes: ForumChange[] = [];
-  for (const [key, rec] of newMap) {
-    const prev = oldMap.get(key);
-    if (!prev) {
-      changes.push({ op: 'add', key, fields: rec });
-    } else if (!recordsEqual(prev, rec)) {
-      changes.push({ op: 'replace', key, fields: rec });
+  const oldMap = new Map(prevSameKind.map((r) => [r.id, r] as const));
+  const newKeys = new Set<string>();
+  for (const rec of next) {
+    newKeys.add(rec.id);
+    const before = oldMap.get(rec.id);
+    if (!before) {
+      changes.push({ op: 'add', key: rec.id, fields: rec });
+    } else if (!equal(before, rec)) {
+      changes.push({ op: 'replace', key: rec.id, fields: rec });
     }
   }
-  for (const key of oldMap.keys()) {
-    if (!newMap.has(key)) changes.push({ op: 'remove', key });
+  for (const rec of prev.records) {
+    if (!newKeys.has(rec.id)) changes.push({ op: 'remove', key: rec.id });
   }
   return changes;
 }
 
-/** A subject record, told apart from an entry record by its own shape. */
-function isSubjectRecord(r: ForumProjectedRecord): r is ForumSubjectRecord {
-  return Array.isArray((r as ForumSubjectRecord).surfaces);
-}
-
-/**
- * ⚠⚠ **Dispatch, not a widened field list.**
- *
- * The obvious move — leaving this comparing entry fields and letting a
- * subject record fall through it — reads as working and never fires a
- * `replace`: every entry field is `undefined` on both sides, so two
- * different subjects compare equal and the rail freezes at whatever it
- * showed first. Nothing throws, nothing logs. The comparison has to know
- * which kind of record it is holding.
- */
-function recordsEqual(
-  a: ForumProjectedRecord,
-  b: ForumProjectedRecord,
-): boolean {
-  if (isSubjectRecord(a) || isSubjectRecord(b)) {
-    if (!isSubjectRecord(a) || !isSubjectRecord(b)) return false;
-    return subjectRecordsEqual(a, b);
-  }
-  return entryRecordsEqual(a, b);
+/** A member row moves when it is renamed or comes and goes. */
+function memberRecordsEqual(a: ForumChannelMemberRecord, b: ForumChannelMemberRecord): boolean {
+  return a.name === b.name && a.present === b.present;
 }
 
 /** The rail's fields: a surface lighting up or an objection being
@@ -705,6 +955,10 @@ function subjectRecordsEqual(
     a.audience.kind === b.audience.kind &&
     a.audience.label === b.audience.label &&
     a.openObjections === b.openObjections &&
+    a.followed === b.followed &&
+    a.held === b.held &&
+    a.chatReadAt === b.chatReadAt &&
+    (a.flairs ?? []).join('\u0000') === (b.flairs ?? []).join('\u0000') &&
     (a.closed?.continuesAt ?? null) === (b.closed?.continuesAt ?? null) &&
     (a.closed === null) === (b.closed === null) &&
     a.surfaces.length === b.surfaces.length &&
@@ -714,12 +968,14 @@ function subjectRecordsEqual(
 
 function entryRecordsEqual(a: ForumEntryRecord, b: ForumEntryRecord): boolean {
   return (
+    a.short === b.short &&
     a.up === b.up &&
     a.down === b.down &&
     a.score === b.score &&
     a.displayScore === b.displayScore &&
     a.title === b.title &&
     a.body === b.body &&
+    a.source === b.source &&
     a.state === b.state &&
     a.subject === b.subject &&
     a.promotedTo === b.promotedTo &&
@@ -730,6 +986,72 @@ function entryRecordsEqual(a: ForumEntryRecord, b: ForumEntryRecord): boolean {
     a.relation === b.relation &&
     a.openObjection === b.openObjection &&
     a.inCircle === b.inCircle &&
-    a.organizer === b.organizer
+    a.organizer === b.organizer &&
+    a.flair === b.flair &&
+    a.pinned === b.pinned &&
+    a.locked === b.locked &&
+    a.retracted === b.retracted &&
+    a.removed === b.removed &&
+    a.commentCount === b.commentCount &&
+    a.newCount === b.newCount &&
+    a.snippet === b.snippet &&
+    JSON.stringify(a.reactions ?? []) === JSON.stringify(b.reactions ?? [])
   );
+}
+
+/** The reader's stored follow, as the record carries it: absent when they never chose. */
+function followedOf(stored: SubjectSubscription | undefined): { followed?: boolean } {
+  return stored === undefined ? {} : { followed: stored.followed };
+}
+
+/** The read-mark place of a thread (forums D11). */
+function threadPlace(rootId: string): string {
+  return `thread:${rootId}`;
+}
+
+/** The read-mark place of a subject's chat (forums D11, W8) — "the newest `_readMarks` chat entry" Chat mode opens on. */
+function chatPlace(path: string): string {
+  return `chat:${path}`;
+}
+
+/**
+ * The subject whose chat a `channel` scope names for `viewer`: at the path,
+ * readable by them (D22), with its chat lit — else null. ⭐ A private
+ * channel's member list therefore reaches only its readers.
+ */
+async function chatAt(path: string, viewer: Stuff & Sensor): Promise<Subject | null> {
+  if (!path.startsWith('/')) return null;
+  const subject = await SubjectApi.subjectAt(path);
+  if (subject === null || !subject.hasChat() || !(await AccessApi.mayReadAs(viewer, path))) return null;
+  return subject;
+}
+
+/**
+ * ⭐ A channel's member list (forums W8): the `chat who` read — named as
+ * it names them — muted members included, each marked present when
+ * connected now. Loaded people only (the person handle's build finds the
+ * rest).
+ */
+async function projectMembers(channel: Subject): Promise<ForumChannelMemberRecord[]> {
+  const members = await (await ChatApi.catalogue()).membersFor(channel);
+  const out: ForumChannelMemberRecord[] = [];
+  for (const m of members) {
+    const id = m.getIdentityPath();
+    if (!id) continue;
+    out.push({ id, name: m.getNameInFull() || m.getPresentation(), present: m.isConnected() });
+  }
+  return out.sort((a, b) => Number(b.present) - Number(a.present) || a.name.localeCompare(b.name));
+}
+
+/** A thread row's counts: its replies, and — once the reader has read it — how many came since. */
+function rowCounts(
+  root: Entry,
+  fresh: ReadonlyMap<string, number>,
+  readTo: ReadonlyMap<string, number>,
+): Pick<ForumEntryRecord, 'commentCount' | 'newCount'> {
+  const id = root._id ?? '';
+  return {
+    commentCount: root.getReplies(),
+    ...(readTo.has(id) ? { newCount: fresh.get(id) ?? 0 } : {}),
+  };
 }

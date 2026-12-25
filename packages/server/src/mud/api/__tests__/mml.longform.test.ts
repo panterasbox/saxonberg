@@ -475,12 +475,12 @@ describe('tag policy per surface', () => {
     expect(parse('<h1>x</h1>', o)).toContain('&lt;h1&gt;');
   });
 
-  it("forums ('inert') admit presentation, never an affordance", () => {
-    const o = { longForm: true, tags: 'inert' } as const;
+  it("forums ('rich') admit presentation, never an affordance", () => {
+    const o = { longForm: true, tags: 'rich' } as const;
     expect(parse('<spoiler level="1">x</spoiler>', o)).toContain('<spoiler');
     expect(parse('<strong>x</strong>', o)).toBe('<strong>x</strong>');
     expect(parse('# Heading', o)).toBe('<h1>Heading</h1>');
-    // ⚠ Still excluded, and this is the whole point of `inert`.
+    // ⚠ Still excluded, and this is the whole point of `rich`.
     expect(parse('<link to="x">y</link>', o)).toContain('&lt;link');
     expect(parse('<mention stuff-id="1">@a</mention>', o)).toContain('&lt;mention');
     expect(parse('<player>Somebody</player>', o)).toContain('&lt;player&gt;');

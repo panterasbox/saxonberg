@@ -88,6 +88,13 @@ export interface ActRequest {
   note?: string | null;
   /** The line acted on, when the way in was a line. */
   line?: { commandId?: string; relayId?: string } | null;
+  /**
+   * ⭐ The way in by POST (`forum remove` by a seat, forums W5): a `delete`
+   * of a forum post — the entry, and its author (a playerId) and the name
+   * the post shows. The post is sealed by the forum, not here; the act is
+   * the record a seat's removal answers to, as `mod delete`'s is.
+   */
+  post?: { entry: string; author: string; name: string };
   /** The entry this act answers (a report), when the way in was one. */
   refers?: number | null;
   /**
@@ -669,6 +676,23 @@ export class ModerationApi {
   @CallSecurity(SecurityPolicies.AnyOf(FromLogin, FromAccessTokenLogic))
   public static entryRefusal(subjectKey: string, playerId: string | null): Promise<Refusal | null> {
     return logic().entryRefusal(subjectKey, playerId);
+  }
+
+  /**
+   * ⭐ Does the ACTING person's seat reach the node `nodeKey` (a channel's
+   * `channel:<path>`) — the reach question every act asks, asked alone
+   * (forums D19): who besides a channel's holder may pin a line in it or
+   * call it whole (`@here`, `@channel`) — and who besides a board's holder
+   * may remove a post on it (`forum remove`, ruling G4). False with no seat.
+   */
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'),
+      SecurityPolicies.FromModule('/platform/idea/api/ForumsLogic#ForumsLogic'),
+    ),
+  )
+  public static reaches(nodeKey: string): Promise<boolean> {
+    return logic().reaches(nodeKey);
   }
 
   /**

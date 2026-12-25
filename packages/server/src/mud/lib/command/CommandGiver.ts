@@ -178,6 +178,15 @@ function proseForFrameworkNote(note: Note): string | Mml | null {
  * ships says `went-wrong` and records a diagnostic.
  */
 async function sayRefusal(giver: Stuff & Sensor, ctx: CommandContext, note: RefusedNote): Promise<void> {
+  const line = await wordRefusal(ctx, note);
+  // ⭐ The worded line rides the note too (forums D20): a composer shows it
+  // under itself, the same words the terminal shows.
+  note.line = line.line.toString();
+  MessageApi.scene(giver).topic(line.topic).toSelf(line.line).send();
+}
+
+/** A refused note as its reason's row words it — the row's topic with it. */
+async function wordRefusal(ctx: CommandContext, note: RefusedNote): Promise<{ line: Mml; topic: string }> {
   let line: Mml;
   let topic = 'shell.error';
   try {
@@ -206,7 +215,7 @@ async function sayRefusal(giver: Stuff & Sensor, ctx: CommandContext, note: Refu
     console.error('[dispatch] could not word a refusal', note.reason, err);
     line = Mml.compose`That didn't work.`;
   }
-  MessageApi.scene(giver).topic(topic).toSelf(line).send();
+  return { line, topic };
 }
 
 /**
@@ -305,6 +314,14 @@ const detachedContexts = new WeakSet<CommandContext>();
 const ASKED = new WeakSet<CommandContext>();
 
 /**
+ * The correlation token each client-sent command carries (forums D20),
+ * by its command id — set when the dispatch starts, taken when its one
+ * dispatch-response is sent. The id is shared by every attempt context of
+ * one dispatch, so whichever claims it echoes the same token.
+ */
+const CLIENT_REFS = new Map<string, string>();
+
+/**
  * The `emote` view — what a catalog emote (`;grins`) asks whether an agent
  * may run it (the MCP build, D16): it has no view of its own, so it answers
  * as `emote` does. (A bare word is never an emote since the sigil reversal;
@@ -368,9 +385,12 @@ async function emitDispatchResponse(ctx: CommandContext): Promise<void> {
   // innermost Command frame at emit time is this command's.
   const stack = ExecutionContextApi.getCommandStack();
   const forced = stack[stack.length - 1]?.forced === true;
+  const ref = CLIENT_REFS.get(ctx.commandId);
+  CLIENT_REFS.delete(ctx.commandId);
   const envelopeTemplate: EnvelopeTemplate = {
     type: 'dispatch-response',
     dispatchId: ctx.commandId,
+    ...(ref !== undefined ? { ref } : {}),
     ...(forced ? { forced: true as const } : {}),
     outcome: {
       status: ctx.getStatus(),
@@ -1149,6 +1169,7 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
         bodyFields: opts.bodyFields,
         barId: opts.barId,
       });
+      if (opts.clientRef !== undefined) CLIENT_REFS.set(outer.commandId, opts.clientRef);
       ExecutionContextApi.updateCurrentFrameMetadata({
         commandContext: outer,
         causingCommandId: outer.commandId,

@@ -21,7 +21,7 @@ help: |
     client-style <sub> …          appearance: theme, colors, plain mode
 
   Two axes, and they are different questions. A MODE is the front door
-  — chat, explore, watch, build, govern. A LAYOUT is how the cards sit
+  — chat, post, explore, watch, build, govern. A LAYOUT is how the cards sit
   inside the mode you are in, and each mode remembers its own.
 
   Cockpit control is interface, not fiction — so `cockpit` and every
@@ -40,12 +40,13 @@ examples:
 subcommands:
   mode:
     controller: /platform/idea/cmd/shell/cockpit/CockpitModeController
-    description: "Switch the cockpit mode (chat | explore | watch | build | govern)."
+    description: "Switch the cockpit mode (chat | post | explore | watch | build | govern)."
     help: |
       A mode is a front door — it answers *what am I here to do*.
-      `chat` is talking to people, `explore` is living in the world,
-      `watch` is a stream (as viewer or broadcaster), `build` is
-      making things, and `govern` is the offices and the polity.
+      `chat` is talking to people, `post` is the boards, `explore` is
+      living in the world, `watch` is a stream (as viewer or
+      broadcaster), `build` is making things, and `govern` is the
+      offices and the polity.
 
       Each mode remembers the arrangement you last used in it, so
       switching to `chat` and back to `explore` puts you where you were.

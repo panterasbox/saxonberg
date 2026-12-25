@@ -206,6 +206,8 @@ export class TestAuthRoutes {
           character?: unknown;
           accountAgeS?: unknown;
           vacate?: unknown;
+          surname?: unknown;
+          name?: unknown;
         }
       | undefined;
     const handle = String(body?.handle ?? 'default');
@@ -295,7 +297,18 @@ export class TestAuthRoutes {
       res.status(400).json({ error: 'accountAgeS must be a number of seconds, 0 to ten years' });
       return;
     }
+    // A given name and a surname for the first character (forums W12): a
+    // demo person has a full name. Each a name of letters, at most 32.
+    const nameOk = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z][A-Za-z' -]{0,31}$/.test(v);
+    const given = body?.name;
+    const surname = body?.surname;
+    if ((given !== undefined && !nameOk(given)) || (surname !== undefined && !nameOk(surname))) {
+      res.status(400).json({ error: 'name and surname must each be a name of letters, at most 32' });
+      return;
+    }
     const cast: TestCast = {
+      ...(nameOk(given) ? { name: given } : {}),
+      ...(nameOk(surname) ? { surname } : {}),
       ...(count(body?.characters) ? { characters: body.characters } : {}),
       ...(index(body?.character) ? { character: body.character } : {}),
       ...(ageOk(body?.accountAgeS) ? { accountAgeS: body.accountAgeS } : {}),

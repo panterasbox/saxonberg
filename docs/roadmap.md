@@ -473,7 +473,8 @@ Ordered by leverage + dependency:
    [chat.md](./subsystems/chat.md),
    [contacts.md](./subsystems/contacts.md). Still ahead: Layer 3
    entitlements; chat Wave 2+ (role overlay,
-   config block, edit/delete, mentions, pinned, directory);
+   config block, directory — ~~edit/delete, mentions, pinned~~ shipped
+   with the forums build, 2026-12, [chat.md](./subsystems/chat.md));
    broadcast permission gate (waits on access slate); rate
    limiting; vitals-aware acoustic dB; recognition-family
    buildup over the contacts substrate.

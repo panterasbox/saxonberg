@@ -1,0 +1,18 @@
+# A draft — what a person was writing in one place (a channel, a reply, a
+# new post), saved to their account as they type so it comes back on
+# another device and survives a restart (forums D12, D13, N6). Kept under
+# the person's home at /home/<key>/drafts/<leaf>, the leaf derived from the
+# place, by the subject logic alone (`filed: kept`); a home is its member's,
+# so nobody else reads it. Written by the composer's draft request (the
+# editor wave); a send that is not refused clears it. Goes with the
+# accounts at the nightly reset.
+title: Draft
+traits:
+  filed: kept
+fields:
+  place: { type: string, required: true }
+  title: { type: string }
+  flair: { type: string }
+  body: { type: string, required: true }
+  at: { type: number, required: true }
+  wipedWithAccounts: { type: boolean }

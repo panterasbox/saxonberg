@@ -30,11 +30,12 @@ import {
   type ArgumentValence,
 } from "../store/forumActions";
 import { MmlRenderer } from "./MmlRenderer";
+import { sortRecords, type ForumSort } from "./post/sort";
 import { tokens } from "./ui";
 import { Tip } from "./tooltip/Tip";
 import { hoverDoc } from "./doc/docs";
 
-type Sort = "new" | "top" | "hot" | "controversial";
+type Sort = ForumSort;
 
 const Wrap = styled.div`
   display: flex;
@@ -239,46 +240,11 @@ function scoreText(r: ForumEntryRecord): string {
 }
 
 /**
- * Recency window (seconds, ~12.5h) for the Reddit-ish "hot" rank: an
- * entry's age contributes `createdAt_seconds / WINDOW`, so a ~12.5h
- * gap is worth ~1 unit of log10(score).
- */
-const HOT_RECENCY_WINDOW_SECONDS = 45_000;
-
-/**
  * Stable empty fallback so `boardRecords`/`threadRecords` keep a steady
  * reference when a subscription has no data yet — otherwise a fresh `[]`
  * each render would defeat the downstream `useMemo`s.
  */
 const EMPTY_RECORDS: ForumEntryRecord[] = [];
-
-/** Reddit-ish hot score: log-scaled votes + a linear recency term. */
-function hotRank(r: ForumEntryRecord): number {
-  return (
-    sign(r.score) * Math.log10(Math.max(Math.abs(r.score), 1)) +
-    r.createdAt / 1000 / HOT_RECENCY_WINDOW_SECONDS
-  );
-}
-
-function sortRecords(records: ForumEntryRecord[], mode: Sort): ForumEntryRecord[] {
-  const list = [...records];
-  switch (mode) {
-    case "top":
-      return list.sort((a, b) => b.score - a.score);
-    case "hot":
-      return list.sort((a, b) => hotRank(b) - hotRank(a));
-    case "controversial":
-      return list.sort((a, b) => controversy(b) - controversy(a));
-    case "new":
-    default:
-      return list.sort((a, b) => b.createdAt - a.createdAt);
-  }
-}
-const sign = (n: number) => (n > 0 ? 1 : n < 0 ? -1 : 0);
-const controversy = (r: ForumEntryRecord) =>
-  r.up > 0 && r.down > 0
-    ? (r.up + r.down) * (Math.min(r.up, r.down) / Math.max(r.up, r.down))
-    : 0;
 
 function VoteControls({
   entry,

@@ -16,7 +16,8 @@ import { AccessApi } from '../../../api/access';
 import { CompactApi } from '../../../api/compact';
 import { ShellApi } from '../../../api/shell';
 import { SocialApi } from '../../../api/social';
-import type { PresenceStatus } from '@saxonberg/types';
+import type { PersonTip, PresenceStatus } from '@saxonberg/types';
+import { AVATAR_IDENTITY_PREFIX } from '../../../lib/character/Estate';
 import { Band } from '../../../lib/standing/Band';
 import type { PrivacyKind } from '../../../lib/social/Privacy';
 import { SecurityApi } from '../../../api/security';
@@ -24,6 +25,8 @@ import { BankingApi } from '../../../api/banking';
 import { ParcelApi } from '../../../api/parcel';
 import { PerceptionApi } from '../../../api/perception';
 import { StuffApi } from '../../../api/stuff';
+import { TemplatePaths } from '../../../lib/paths';
+import type ChannelCatalogue from '../catalogue/ChannelCatalogue';
 import { EmploymentApi } from '../../../api/employment';
 import { CorpoApi } from '../../../api/corpo';
 import { GrammarApi } from '../../../api/grammar';
@@ -105,6 +108,24 @@ function shows(target: Stuff, kind: PrivacyKind): boolean {
   const key = target.getIdentityPath();
   if (key !== null && AccessApi.isReader([key])) return true;
   return MixinApi.isPrivacy(target) && target.showsTo(kind);
+}
+
+/**
+ * ⭐ Could `viewer` have seen `body` named on a line — the bound on a
+ * `#<id>` person tip (the forums /finalize audit)? Themself; someone they
+ * perceive; or someone on a channel's live record they are on too (both
+ * persons' own listings, never a walk of the world — P36). ⚠ A direct
+ * message's sender is none of these: its tip answers nothing until the
+ * conversation keeps who it is with (the person handle's).
+ */
+function mayHaveSeenNamed(viewer: Stuff, body: Stuff): boolean {
+  if (viewer.stuffId === body.stuffId) return true;
+  if (PerceptionApi.perceives(viewer, body)) return true;
+  const a = viewer.getPlayerId();
+  const b = body.getPlayerId();
+  if (a === null || b === null) return false;
+  const channels = StuffApi.findByTemplatePath<ChannelCatalogue>(TemplatePaths.channelCatalogue);
+  return channels?.sharesChannel(a, b) === true;
 }
 
 /**
@@ -286,6 +307,120 @@ export class ProfileLogic extends ApiLogic {
       if (word) card.yourRegard = word;
     }
     return card;
+  }
+
+  /**
+   * See {@link NotifyPolicy.composePersonTip} — who someone is, at tooltip
+   * size (forums W11). `who` is a player's identity path or `#<stuffId>` of
+   * a body a line names; `null` for anyone else.
+   *
+   * ⭐⭐ Every read is keyed and already kept (P34–P36) — the cost is the
+   * answer's, never the world's:
+   *  - the body: `PlayerApi.findAvatarByPlayerId` / `StuffApi.findById`
+   *    (one map get each); absent → the asker's own memory alone;
+   *  - the relationship: the asker's OWN contacts (their list) and their
+   *    acquaintance belief (`knownNameOf`, one keyed recall);
+   *  - the card facts `score` shows a stranger, off the live body's fields;
+   *  - the account's age: the body's own user record, held in memory;
+   *  - standing: the renown aggregate's cached read and the competence
+   *    digest's cache — never a fold, never a ledger walk.
+   * ⚠ Dropped for cost: card facts and account age for someone NOT in the
+   * world (a stored record has no privacy or disguise seam to ask, and
+   * offline people are the person handle's).
+   */
+  @CallSecurity(ProfileViewerCallers)
+  public personTip(viewer: Stuff, who: string): PersonTip | null {
+    // The relationship is the asker's own: only the asker may ask it.
+    AccessApi.requireActor(viewer);
+    const byLine = who.startsWith('#');
+    let body: Stuff | null = null;
+    if (byLine) {
+      const found = StuffApi.findById(who.slice(1));
+      body = found && PlayerApi.isAvatarStuff(found) ? found : null;
+      // ⭐ A body by its id only when the asker could have seen it named
+      // (the forums /finalize audit): in their sight, or a speaker on a
+      // channel they are both on. Anyone else is nobody to this asker.
+      if (body === null || !mayHaveSeenNamed(viewer, body)) return null;
+    } else if (PlayerApi.isAvatarIdentityPath(who)) {
+      body = PlayerApi.findAvatarByPlayerId(who.slice(AVATAR_IDENTITY_PREFIX.length)) ?? null;
+    } else {
+      return null;
+    }
+    const identity = body?.getIdentityPath() ?? who;
+    const self = body !== null ? viewer.stuffId === body.stuffId : viewer.getIdentityPath() === identity;
+    const masked =
+      !self && body !== null && MixinApi.isDisguisable(body) && !!body.getDisguise()?.masksIdentity;
+    if (masked) {
+      // ⚠ A disguise that hides who they are: a line's speaker is told only
+      // as they look; a name (a mention) must not tie the disguise to them.
+      return byLine && body !== null
+        ? { name: body.describeFor(viewer), relation: { kind: 'stranger' }, here: true }
+        : { name: null, relation: this.relationTo(viewer, identity), here: false };
+    }
+    const relation: PersonTip['relation'] = self ? { kind: 'self' } : this.relationTo(viewer, identity);
+    if (body === null) {
+      const known = MixinApi.isBeliefStore(viewer) ? viewer.knownNameOf(identity) : null;
+      return { name: known, relation, here: false };
+    }
+    // ⭐ Who you know is named in full (forums W12) — yourself, or someone
+    // whose own name you know; a stranger as they look.
+    const known = !self && MixinApi.isBeliefStore(viewer) ? viewer.knownNameOf(identity) : null;
+    const full = MixinApi.isNamed(body) && body.getName() ? body.getNameInFull() : null;
+    const tip: PersonTip = {
+      name: full !== null && (self || (known !== null && MixinApi.isNamed(body) && known === body.getName()))
+        ? full
+        : self ? body.getPresentation() : body.describeFor(viewer),
+      relation,
+      here: true,
+    };
+    const physical: string[] = [];
+    if (MixinApi.isOrganism(body)) {
+      const common = body.getSpecies()?.getCommonNames()[0];
+      if (common) physical.push(common);
+      const sex = body.getSex();
+      if (sex) physical.push(sex);
+    }
+    if (MixinApi.isGendered(body)) physical.push(String(body.getPronouns()));
+    if (MixinApi.isOrganism(body)) {
+      const stage = body.getLifecycleState();
+      if (stage) physical.push(stage);
+    }
+    if (physical.length) tip.physical = physical;
+    const facts: string[] = [];
+    if (PlayerApi.isAvatarStuff(body)) {
+      const country = ConnectionApi.originOf(body.getPlayerId()).country;
+      if (country) facts.push(`From ${country}`);
+      const createdAt = body.getUser()?.createdAt;
+      if (createdAt && Date.now() - createdAt.getTime() < NEW_ARRIVAL_WINDOW_MS) tip.joinedAt = createdAt.getTime();
+    }
+    const status = this.statusForViewer(viewer, body);
+    if (status && status !== 'active') facts.push(status);
+    if (facts.length) tip.facts = facts;
+    const standing: string[] = [];
+    if (shows(body, 'renown')) standing.push(`renown: ${Band.fromScalar(RenownApi.renownOf(subjectIdOf(body))).name}`);
+    const bands = MixinApi.isAdvancing(body) && shows(body, 'competence') ? (body.competenceDigestCached() ?? []) : [];
+    if (bands.length) standing.push(`skilled: ${bands.map((b) => `${b.discipline} (${b.band})`).join(', ')}`);
+    if (standing.length) tip.standing = standing;
+    return tip;
+  }
+
+  /**
+   * The asker's relationship to the person at `identity` — off the asker's
+   * OWN records: the first of their lists that keeps that character, else
+   * whether they know a name for them. Bounded by the asker's list.
+   */
+  private relationTo(viewer: Stuff, identity: string): PersonTip['relation'] {
+    if (MixinApi.isContacts(viewer) && identity.startsWith(AVATAR_IDENTITY_PREFIX)) {
+      const playerId = identity.slice(AVATAR_IDENTITY_PREFIX.length);
+      const labels = viewer
+        .allContacts()
+        .filter((e) => e.kind === 'avatar' && e.playerId === playerId)
+        .map((e) => e.label)
+        .sort();
+      if (labels[0] !== undefined) return { kind: 'contact', label: labels[0] };
+    }
+    if (MixinApi.isBeliefStore(viewer) && viewer.knownNameOf(identity) !== null) return { kind: 'introduced' };
+    return { kind: 'stranger' };
   }
 
   /**

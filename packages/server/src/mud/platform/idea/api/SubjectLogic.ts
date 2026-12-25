@@ -2,6 +2,8 @@
 // (Doc comment lives on the class declaration so @internal lands on the
 // reflection TypeDoc emits, not on the module.)
 
+import { createHash } from 'crypto';
+import type { DraftRecord } from '@saxonberg/types';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
@@ -11,7 +13,10 @@ import { MixinApi } from '../../../api/mixin';
 import { DocumentApi } from '../../../api/document';
 import { GrammarApi } from '../../../api/grammar';
 import { ModerationApi } from '../../../api/moderation';
+import { ParcelApi } from '../../../api/parcel';
+import { PlayerApi } from '../../../api/player';
 import { TemplatePaths } from '../../../lib/paths';
+import { SerialQueue } from '../../../lib/SerialQueue';
 import { Refusal } from '../../../lib/errors';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import Subject, {
@@ -19,6 +24,7 @@ import Subject, {
   type SubjectData,
   type SubjectSurface,
   type SubjectSurfaceSettings,
+  type ChatPin,
 } from '../../../lib/forum/Subject';
 import type SubjectCatalogue from '../catalogue/SubjectCatalogue';
 import type { SubjectSubscription } from '../catalogue/SubjectCatalogue';
@@ -37,6 +43,66 @@ const SubjectActorCallers = SecurityPolicies.AnyOf(
     SecurityPolicies.SelfSubject(0),
   ),
 );
+
+/** A person's own drafts — asked by the person, of themselves (forums D12, P2-a). */
+const DraftOwnerCallers = SecurityPolicies.AllOf(
+  SecurityPolicies.FromMixin('SubjectSubscriberMixin'),
+  SecurityPolicies.SelfSubject(0),
+);
+
+/** The kind a draft is kept as (`content/kinds/draft.yaml`). */
+const DRAFT_KIND = 'draft';
+/** Where in a home the drafts are kept (`/home/<key>/drafts/<leaf>`). */
+const DRAFTS_FOLDER = 'drafts';
+/** The longest place key a composer may name. */
+const DRAFT_PLACE_MAX = 200;
+/**
+ * ⭐ The place keys a composer makes (the client's `useDraft` callers): a
+ * command being composed (`compose:<verb words>`), a channel's line
+ * (`chat:<path>`), a direct conversation (`dm:<key>`). Anything else is no
+ * composer's, and is neither kept nor read.
+ */
+const DRAFT_PLACE_SHAPE = /^(compose|chat|dm):\S/;
+/**
+ * ⭐ How many drafts a home keeps — the newest, by when each was last kept.
+ * 50 covers every channel, conversation and open reply a person plausibly
+ * leaves half-written, and bounds a home's drafts at 50 × the body cap
+ * (about 2 MB) whatever a client sends.
+ */
+const DRAFTS_KEPT = 50;
+/** The longest body a draft keeps — a draft past it is not kept, the composer still holds it. */
+const DRAFT_BODY_MAX = 40_000;
+/** The longest title or flair a draft keeps. */
+const DRAFT_LINE_MAX = 300;
+
+/** The kind a follow is kept as (`content/kinds/follow.yaml`). */
+const FOLLOW_KIND = 'follow';
+/** Where in a home the follows are kept (`/home/<key>/follows/<leaf>`). */
+const FOLLOWS_FOLDER = 'follows';
+
+/** A place's draft (or follow) leaf: one path segment, whatever the place's key holds. */
+function draftLeaf(place: string): string {
+  return createHash('sha256').update(place).digest('hex').slice(0, 24);
+}
+
+/** Is `place` a key a composer makes (see {@link DRAFT_PLACE_SHAPE})? */
+function isDraftPlace(place: string): boolean {
+  return place.length <= DRAFT_PLACE_MAX && DRAFT_PLACE_SHAPE.test(place);
+}
+
+/**
+ * One home's kept records (its drafts, its follows) change one at a time:
+ * a draft filing prunes the folder, and a follow record is derived from the
+ * stored bit, each inside the home's turn.
+ */
+const homeWrites = new SerialQueue();
+
+/** Where `holder`'s draft for `place` is kept, or null for someone with no home (a guest). */
+function draftPathOf(holder: Stuff, place: string): { home: string; path: string } | null {
+  const home = ParcelApi.homePathFor(holder.getIdentityPath());
+  if (home === null) return null;
+  return { home, path: `${home}/${DRAFTS_FOLDER}/${draftLeaf(place)}` };
+}
 
 /**
  * SubjectLogic — the hot-reloadable logic singleton behind {@link SubjectApi}
@@ -59,6 +125,74 @@ const SubjectActorCallers = SecurityPolicies.AnyOf(
  */
 @Unshadowable
 export class SubjectLogic extends ApiLogic {
+  /**
+   * ⭐ The draft `holder` keeps for `place` (forums D12), or null — read by
+   * its owner alone (the gate), kept under their home by this logic alone
+   * (the kind's keeper).
+   */
+  @CallSecurity(DraftOwnerCallers)
+  public async draftAt(holder: Stuff, place: string): Promise<DraftRecord | null> {
+    if (!isDraftPlace(place)) return null;
+    const where = draftPathOf(holder, place);
+    if (where === null) return null;
+    const doc = await DocumentApi.readKept(DRAFT_KIND, where.path);
+    if (doc === null) return null;
+    const data = doc.getData();
+    // The leaf is a hash: a record for another place is no draft of this one.
+    if (data.place !== place || typeof data.body !== 'string' || typeof data.at !== 'number') return null;
+    return {
+      place,
+      body: data.body,
+      at: data.at,
+      ...(typeof data.title === 'string' ? { title: data.title } : {}),
+      ...(typeof data.flair === 'string' ? { flair: data.flair } : {}),
+    };
+  }
+
+  /**
+   * ⭐ Keep `holder`'s draft for `place`, or drop it (`null`) — forums D12.
+   * A guest has no home: nothing is kept, and the composer holds the text.
+   * A draft too long to keep is not kept (the composer still holds it).
+   */
+  @CallSecurity(DraftOwnerCallers)
+  public async keepDraft(
+    holder: Stuff,
+    place: string,
+    draft: { body: string; title?: string; flair?: string } | null,
+  ): Promise<void> {
+    if (!isDraftPlace(place)) return;
+    const where = draftPathOf(holder, place);
+    if (where === null) return;
+    if (draft === null || (draft.body.trim() === '' && !draft.title?.trim())) {
+      await DocumentApi.deleteKept(DRAFT_KIND, where.path);
+      return;
+    }
+    if (draft.body.length > DRAFT_BODY_MAX) return;
+    const line = (v: string | undefined): string | undefined =>
+      v !== undefined && v.trim() !== '' ? v.slice(0, DRAFT_LINE_MAX) : undefined;
+    const title = line(draft.title);
+    const flair = line(draft.flair);
+    await homeWrites.run(where.home, async () => {
+      const fresh = (await DocumentApi.readKept(DRAFT_KIND, where.path)) === null;
+      await DocumentApi.fileKept(
+        DRAFT_KIND,
+        `${where.home}/${DRAFTS_FOLDER}`,
+        {
+          place,
+          body: draft.body,
+          ...(title !== undefined ? { title } : {}),
+          ...(flair !== undefined ? { flair } : {}),
+          at: Date.now(),
+          wipedWithAccounts: true,
+        },
+        { leaf: draftLeaf(place) },
+      );
+      // ⭐ Only a NEW place can carry the folder past its bound, so only it
+      // lists the folder — at most DRAFTS_KEPT + 1 records, never more.
+      if (fresh) await pruneDrafts(where.home);
+    });
+  }
+
   /** See {@link SubjectApi.subjectAt}. */
   @CallSecurity(SubjectApiCallers)
   public async subjectAt(path: string): Promise<Subject | null> {
@@ -140,6 +274,10 @@ export class SubjectLogic extends ApiLogic {
     if ((await requireCatalogue()).reservedNames().has(leaf.toLowerCase())) {
       return refused('subject-reserved', { word: leaf });
     }
+    // ⭐ A board in a commons (forums D21): anyone may start one directly
+    // under a `children: grant` subject, and is granted its title.
+    const commons = await commonsAbove(path);
+    if (commons !== null) return makeInCommons(actor, path, leaf);
     if (!(await DocumentApi.mayWrite(actor, path))) return refused('subject-no-pen', { path });
     if ((await subjectAtImpl(path)) !== null) return refused('subject-exists', { path });
     // The name is read by everyone who reads the path: the host's filter (D12).
@@ -280,6 +418,14 @@ export class SubjectLogic extends ApiLogic {
     await DocumentApi.saveSubjectFor(path, subject.withClosed(null).toData());
   }
 
+  /** See {@link SubjectApi.setChatPins}. */
+  @CallSecurity(SubjectApiCallers)
+  public async setChatPins(path: string, pins: readonly ChatPin[]): Promise<void> {
+    const subject = await subjectAtImpl(path);
+    if (subject === null) return;
+    await DocumentApi.saveSubjectFor(path, subject.withChatPins(pins).toData());
+  }
+
   /** See {@link SubjectApi.reservedNames}. */
   @CallSecurity(SubjectApiCallers)
   public async reservedNames(): Promise<ReadonlySet<string>> {
@@ -292,23 +438,32 @@ export class SubjectLogic extends ApiLogic {
     return (await requireCatalogue()).getSubscription(avatar, path);
   }
 
-  /** The policy update of a person's subscription to `path`. */
+  /**
+   * The policy update of a person's subscription to `path` — ⭐ THE write of
+   * a follow (`subject follow`, `forum follow`, `chat join` / `leave` /
+   * `mute`): the person's stored bit and the follower record move together
+   * ({@link keepFollowRecord}).
+   */
   @CallSecurity(SubjectActorCallers)
   public async setSubscription(
     avatar: Avatar,
     path: string,
     next: Partial<SubjectSubscription>,
   ): Promise<SubjectSubscription> {
-    return (await requireCatalogue()).setSubscription(avatar, path, next);
+    const merged = (await requireCatalogue()).setSubscription(avatar, path, next);
+    await keepFollowRecord(avatar, path);
+    return merged;
   }
 
-  /** Follow / unfollow `path`. */
+  /** Follow / unfollow `path` (see {@link setSubscription}). */
   @CallSecurity(SubjectActorCallers)
   public async follow(avatar: Avatar, path: string, followed: boolean): Promise<SubjectSubscription> {
-    return (await requireCatalogue()).follow(avatar, path, followed);
+    const merged = (await requireCatalogue()).follow(avatar, path, followed);
+    await keepFollowRecord(avatar, path);
+    return merged;
   }
 
-  /** Mute / unmute one surface of `path`. */
+  /** Mute / unmute one surface of `path` (see {@link setSubscription}). */
   @CallSecurity(SubjectActorCallers)
   public async mute(
     avatar: Avatar,
@@ -316,7 +471,23 @@ export class SubjectLogic extends ApiLogic {
     surface: SubjectSurface,
     muted: boolean,
   ): Promise<SubjectSubscription> {
-    return (await requireCatalogue()).mute(avatar, path, surface, muted);
+    const merged = (await requireCatalogue()).mute(avatar, path, surface, muted);
+    await keepFollowRecord(avatar, path);
+    return merged;
+  }
+
+  /** See {@link SubjectApi.followersOf}. */
+  @CallSecurity(SubjectApiCallers)
+  public async followersOf(path: string): Promise<string[]> {
+    const everyone = (await AccessApi.readersOf(path)).mode === 'public';
+    const out: string[] = [];
+    for (const doc of await DocumentApi.findKept(FOLLOW_KIND, 'place', { eq: path })) {
+      const who = doc.getData().follower;
+      if (typeof who !== 'string' || who === '' || out.includes(who)) continue;
+      if (!everyone && !(await readsNow(who, path))) continue;
+      out.push(who);
+    }
+    return out;
   }
 
   /** See {@link SubjectApi.catalogue}. */
@@ -331,6 +502,72 @@ export class SubjectLogic extends ApiLogic {
 // ---------------------------------------------------------------------------
 
 /** No module-level memo: a memo would pin a stale catalogue across an HMR reseed. */
+/** Is `path` followed by `avatar`'s STORED choice (Home's bit, forums W9) — never the default? */
+function storedFollow(avatar: Avatar, path: string): boolean {
+  return avatar.getSubjectSubscription(path)?.followed === true;
+}
+
+/** Keep a home's newest {@link DRAFTS_KEPT} drafts; the oldest go. Run in the home's turn. */
+async function pruneDrafts(home: string): Promise<void> {
+  const drafts = await DocumentApi.listKept(DRAFT_KIND, `${home}/${DRAFTS_FOLDER}`);
+  if (drafts.length <= DRAFTS_KEPT) return;
+  const at = (d: { getData(): Record<string, unknown> }): number => {
+    const v = d.getData().at;
+    return typeof v === 'number' ? v : 0;
+  };
+  const oldestFirst = [...drafts].sort((a, b) => at(a) - at(b));
+  for (const d of oldestFirst.slice(0, drafts.length - DRAFTS_KEPT)) {
+    await DocumentApi.deleteKept(DRAFT_KIND, d.getPath());
+  }
+}
+
+/**
+ * ⭐⭐ **The follower record** (forums audit fix wave) — who follows `path`
+ * is a record written where the choice is made, never a walk of whoever is
+ * loaded. The record holds the STORED choice (Home is what you chose — the
+ * default follow of a channel you never touched is no record), kept under
+ * the follower's own home at `/home/<key>/follows/<leaf>` with the subject
+ * path on its card, so a subject's followers are one indexed read
+ * ({@link SubjectLogic.followersOf}) and an offline follower is told.
+ * ⭐ DERIVED from the stored bit AFTER the write, in the home's turn (the
+ * /finalize audit): filed when it is followed, struck when it is not — so
+ * two follows and unfollows at once leave the record saying what the bit
+ * says, whichever wrote last. A guest has no home and keeps no record.
+ */
+async function keepFollowRecord(avatar: Avatar, path: string): Promise<void> {
+  const who = avatar.getIdentityPath();
+  const home = ParcelApi.homePathFor(who);
+  if (home === null || who === null) return;
+  const leaf = draftLeaf(path);
+  await homeWrites.run(home, async () => {
+    const at = `${home}/${FOLLOWS_FOLDER}/${leaf}`;
+    // Read inside the turn: the bit as it stands after every earlier write.
+    if (!storedFollow(avatar, path)) {
+      await DocumentApi.deleteKept(FOLLOW_KIND, at);
+      return;
+    }
+    if ((await DocumentApi.readKept(FOLLOW_KIND, at)) !== null) return;
+    await DocumentApi.fileKept(
+      FOLLOW_KIND,
+      `${home}/${FOLLOWS_FOLDER}`,
+      { place: path, follower: who, at: Date.now(), wipedWithAccounts: true },
+      { leaf },
+    );
+  });
+}
+
+/**
+ * ⭐ May the follower at `who` read the private `path` NOW? Asked of their
+ * body when it is in the world. ⚠ An offline follower of a PRIVATE subject
+ * fails closed: whether an identity reads a private path with nobody to
+ * ask is the person handle's (person-targeting-slate § 3) — a notice never
+ * names a thread to somebody the holder has since shut out.
+ */
+async function readsNow(who: string, path: string): Promise<boolean> {
+  const body = StuffApi.findByIdentityPath(who).find((s) => PlayerApi.isAvatarStuff(s)) ?? null;
+  return body !== null && (await AccessApi.mayReadAs(body, path));
+}
+
 async function requireCatalogue(): Promise<SubjectCatalogue> {
   return StuffApi.singleton<SubjectCatalogue>(CATALOGUE_PATH);
 }
@@ -462,13 +699,62 @@ function closedRefusal(subject: Subject): Refusal | null {
   });
 }
 
-/** Where `subject make <name | path>` makes it: a path as typed, a bare name in the maker's home. */
+/**
+ * Where `subject make <name | path>` makes it: a path as typed; `~/…` and a
+ * bare name in the maker's home (forums D21: `~/subjects/notes`).
+ */
 function pathFor(actor: Stuff, nameOrPath: string): string | null {
   const typed = nameOrPath.trim();
   if (!typed) return null;
   if (typed.startsWith('/')) return typed.length > 1 ? typed.replace(/\/+$/, '') : null;
   const home = MixinApi.isWorkspace(actor) ? actor.getHomePath() : null;
-  return home !== null ? `${home}/${typed.replace(/\/+$/, '')}` : null;
+  if (home === null) return null;
+  const rest = (typed === '~' ? '' : typed.startsWith('~/') ? typed.slice(2) : typed).replace(/\/+$/, '');
+  return rest === '' || rest.startsWith('/') ? null : `${home}/${rest}`;
+}
+
+/**
+ * ⭐ The commons `path` is a board of, or null (forums D21, P29): its
+ * parent is a subject whose `children` is `grant` AND a parcel row sits
+ * exactly at the parent's path — read now, at `make`, never trusted from
+ * when the document was saved. Only a DIRECT child: a board's own
+ * children are its holder's business.
+ */
+async function commonsAbove(path: string): Promise<Subject | null> {
+  const at = path.lastIndexOf('/');
+  if (at <= 0) return null;
+  const parentPath = path.slice(0, at);
+  const parent = await subjectAtImpl(parentPath);
+  if (parent === null || parent.getChildren() !== 'grant') return null;
+  const parcel = await ParcelApi.coveringParcelOf(parentPath);
+  return parcel !== null && parcel.getExtent() === parentPath ? parent : null;
+}
+
+/**
+ * Start a board in a commons (forums D21): the maker is granted the title
+ * at `path` (a child parcel of the commons'), its readers are set public at
+ * its own path BEFORE anything is written there — so a readers setting on
+ * the commons never inherits into it (P23, P33) — and the subject is saved
+ * in the maker's own frame, its open forum and chat lit, wiped with the
+ * accounts each night as the maker's account is.
+ */
+async function makeInCommons(actor: Stuff, path: string, leaf: string): Promise<SubjectAnswer> {
+  const maker = actor.getIdentityPath();
+  if (maker === null || !PlayerApi.isAvatarIdentityPath(maker)) return refused('subject-no-pen', { path });
+  if ((await subjectAtImpl(path)) !== null) return refused('subject-exists', { path });
+  // The name is read by everyone who reads the path: the host's filter (D12).
+  const filtered = ModerationApi.hostFilterRefusal(leaf);
+  if (filtered !== null) return { ok: false, reason: filtered.reason, facts: filtered.facts ?? {} };
+  const parentPath = path.slice(0, path.lastIndexOf('/'));
+  await ParcelApi.subdivide(path, parentPath, { kind: 'player', templatePath: maker });
+  await AccessApi.setReadersFor(path, { mode: 'public' });
+  const data: SubjectData = {
+    title: leaf,
+    surfaces: { 'open-forum': {}, 'open-chat': {} },
+    wipedWithAccounts: true,
+  };
+  await DocumentApi.save(path, SUBJECT_KIND, data);
+  return { ok: true, reason: 'subject-made-commons', facts: { path }, path };
 }
 
 /** The reply `make` words: in your home, in a private branch, or public. */

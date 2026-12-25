@@ -175,6 +175,8 @@ describe('failure model W0 — reasons, the family, the envelope', () => {
       kind: 'refused',
       reason: 'locked',
       facts: { target: expect.objectContaining({ stuffId: door.stuffId }) },
+      // The worded line rides the note (forums D20) — the line the terminal shows.
+      line: expect.stringContaining('The lock holds on'),
     });
     expect(said(giver)).toContain('The lock holds on');
   });

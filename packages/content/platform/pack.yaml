@@ -53,6 +53,11 @@ requires:
     # (`powerPayer`, inherited down the walk — energy.md § who pays).
     - { extent: /world/saxonberg, powerPayer: /compact/executive/organization/treasury }
     - { extent: /wiki, holder: { group: /platform/groups/wiki-editors } }   # kept — the same holder as before
+    # ⭐ The commons (forums D21, ruling G9): `/forum` is the executive's —
+    # the Prime Minister's office pins and locks in /forum/general until
+    # moderators are seated — and its parcel row is what lets a `children:
+    # grant` subject there hand each board's maker the title at its path.
+    - { extent: /forum }
     # /ops — the platform's operations: every pen outside the game (an
     # account, a key, a bucket) as a titled document, held by the Prime
     # Minister's seat like every unheld claim (archive D17). Read only by

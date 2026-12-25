@@ -25,6 +25,7 @@ import { SecurityPolicies } from '../security/SecurityPolicies';
 import { Stuff as StuffBase, type Stuff } from '../stuff/Stuff';
 import { MessageApi } from '../../api/message';
 import { MixinApi } from '../../api/mixin';
+import { GrammarApi } from '../../api/grammar';
 import { Mml } from '../../api/mml';
 import type { CommandContributions } from '../../api/command';
 import {
@@ -33,6 +34,10 @@ import {
 } from '../shell/Environment';
 import type { ActOutcome, ActRefusal } from '../craft/ActPlan';
 import { ShellApi } from '../../api/shell';
+import { StuffApi } from '../../api/stuff';
+import { PlayerApi } from '../../api/player';
+import { RECOGNITION } from '../belief/BeliefStore';
+import type { MentionChoice } from '../wiki/render';
 
 export interface Acquaintance {
   /**
@@ -82,6 +87,15 @@ export interface Acquaintance {
   notePostedPlainly(channelPath: string): void;
   /** Have you posted plainly on the channel at `channelPath`? */
   hasPostedPlainly(channelPath: string): boolean;
+  /**
+   * ⭐ The people you can name by `word` (forums D7) — what an `@word` in
+   * your chat line or post resolves against. Asked of your memory of who
+   * is who (the belief store's recognition realm — no second list), and of
+   * your own name: those whose name you know IS `word` (or whose first name
+   * is), else those whose name begins with it. People only — players and
+   * the cast; an animal or a nameless extra is never a candidate.
+   */
+  peopleKnownAs(word: string): MentionChoice[];
 }
 
 /** What `introduceOther` answers. */
@@ -237,6 +251,42 @@ export function AcquaintanceMixin<TBase extends MixinConstructor>(Base: TBase) {
     hasPostedPlainly(channelPath: string): boolean {
       return this._postedPlainlyOn.includes(channelPath);
     }
+
+    peopleKnownAs(word: string): MentionChoice[] {
+      const actor = this as unknown as Stuff;
+      const known: MentionChoice[] = [];
+      const self = actor.getIdentityPath();
+      const ownName = MixinApi.isNamed(actor) ? actor.getName() : '';
+      if (self && ownName) known.push({ who: self, name: ownName });
+      if (MixinApi.isBeliefStore(actor)) {
+        for (const [referent, record] of actor.recallRealm(RECOGNITION)) {
+          if (!record.knownAs || referent === self || !isPersonAt(referent)) continue;
+          known.push({ who: referent, name: record.knownAs });
+        }
+      }
+      // ⭐ The one rule (GrammarApi): a whole name or a first name is the
+      // phrase tier and cuts every prefix; else each word begins a name.
+      const answer = GrammarApi.nameAmong(
+        word,
+        known.map((c) => ({
+          value: c,
+          keywords: [c.name.toLowerCase(), (c.name.split(/\s+/)[0] ?? '').toLowerCase()],
+          title: c.name,
+        })),
+      );
+      return answer.kind === 'one' ? [answer.one] : answer.kind === 'tie' ? answer.tie : [];
+    }
   }
   return AcquaintanceMixin;
+}
+
+/**
+ * Is the referent at `identityPath` a person a mention may name (forums
+ * D7)? A player always — their body need not be loaded; anyone else only
+ * when loaded and of the cast (an extra is a role, never a name; an animal
+ * is pointed out, never mentioned).
+ */
+function isPersonAt(identityPath: string): boolean {
+  if (PlayerApi.isAvatarIdentityPath(identityPath)) return true;
+  return StuffApi.findByIdentityPath(identityPath).some((s) => MixinApi.isCast(s));
 }

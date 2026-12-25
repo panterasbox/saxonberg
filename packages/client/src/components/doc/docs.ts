@@ -19,6 +19,7 @@ import type {
   TopicDescriptor,
   IllustrationRef,
   IllustrationShape,
+  PersonTip,
 } from "@saxonberg/types";
 
 /**
@@ -29,6 +30,50 @@ export function controlDoc(label: string, command?: string, detail?: string): To
   return {
     header: { name: label, kindWord: "control" },
     ...(detail ? { prose: detail } : {}),
+    ...(command ? { command } : {}),
+  };
+}
+
+/** A day, for an account's age. */
+const DAY_MS = 86_400_000;
+
+/** `joined today` · `joined 1 day ago` · `joined 2 days ago`. */
+export function joinedWords(joinedAt: number, now: number = Date.now()): string {
+  const days = Math.floor((now - joinedAt) / DAY_MS);
+  return days < 1 ? "joined today" : `joined ${days} ${days === 1 ? "day" : "days"} ago`;
+}
+
+/**
+ * ⭐ A person's tooltip (forums W11): who they are to YOU and what anyone
+ * can see of them — your relationship, the card facts as `score` words
+ * them, *New here* for a young account, public standing. `fallback` is the
+ * name the anchor already shows (a byline, a mention's word), for when you
+ * know no other. Each line a fact row with no label: the words are the
+ * row. *(Provisional words until the screen design session.)*
+ */
+export function personDoc(tip: PersonTip, fallback: string, command?: string): TooltipDoc {
+  const line = (value: string): TooltipFact => ({ label: "", value, source: "client" });
+  const rows: TooltipFact[] = [];
+  const r = tip.relation;
+  rows.push(
+    line(
+      r.kind === "self"
+        ? "This is you."
+        : r.kind === "contact"
+          ? `In your contacts as ${r.label}`
+          : r.kind === "introduced"
+            ? "Introduced"
+            : "A stranger",
+    ),
+  );
+  if (tip.physical?.length) rows.push(line(tip.physical.join(", ")));
+  if (tip.facts?.length) rows.push(line(tip.facts.join(" · ")));
+  if (tip.joinedAt !== undefined) rows.push(line(`New here · ${joinedWords(tip.joinedAt)}`));
+  if (tip.standing?.length) rows.push(line(tip.standing.join(" · ")));
+  if (!tip.here) rows.push(line("Not in the world now."));
+  return {
+    header: { name: tip.name ?? fallback, kindWord: "person" },
+    facts: rows,
     ...(command ? { command } : {}),
   };
 }

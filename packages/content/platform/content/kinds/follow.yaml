@@ -1,0 +1,20 @@
+# A follow — one person's stored choice to follow one subject (forums D8,
+# the audit fix wave): `subject follow`, `forum follow`, `chat join`. Kept
+# under the follower's home at /home/<key>/follows/<leaf> (the leaf a hash
+# of the subject's path), by the subject logic alone (`filed: kept`), in
+# the same turn the person's own subscription moves — so a follow and its
+# record never disagree. `place` is the subject's path, ON THE CARD: a
+# subject's followers are one indexed read, offline followers included,
+# never a walk of whoever is loaded. `follower` is the follower's identity
+# path. Only a STORED follow is a record (Home is what you chose): a
+# channel followed by default, never touched, is none. A home is its
+# member's, so nobody else reads it. Goes with the accounts at the nightly
+# reset.
+title: Follow
+traits:
+  filed: kept
+fields:
+  place: { type: string, required: true, index: place }
+  follower: { type: string, required: true }
+  at: { type: number, required: true }
+  wipedWithAccounts: { type: boolean }

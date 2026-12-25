@@ -165,6 +165,16 @@ calling module is known:
   strike somebody's hire, a bill or a group, exactly as the plain `save`
   refuses to write one.
 
+⭐ **A person's inbox and drafts are kept kinds under their home** (the
+forums build — the paths build's kept transport WAS the plan's
+"home-record" transport, N7, so no new door was added): `notice` →
+`SocialLogic`, filed at `/home/<key>/inbox/<n>` by the sequencer;
+`draft` → `SubjectLogic`, at `/home/<key>/drafts/<sha256(place)[:24]>`
+by leaf (an empty body deletes it). Both are written while their owner
+may be offline, read by that one person (a home is its member's), and
+`wipedWithAccounts`. See [social-graph.md § The inbox](./social-graph.md)
+and [forums.md § Drafts](./forums.md).
+
 ⭐ **A kept record's readers are its keeper's** (P23). A keeper that files
 private records files their readers with them (the employment logic,
 through `AccessApi.setReadersFor`): the setting starts from **nobody**,
@@ -1192,6 +1202,12 @@ pack-installed kinds, and releases ride it today.
   ledgers, secret kinds; every document a title, a game-time date and a
   page; the reset keeps the collection; the Idea-or-document limb 1
   restated in trait terms. Decisions cited in code as `D-A*`.
+
+### Notices and drafts (forums, 2026-12)
+
+`5d2cfc333f..a16104467e` on `build/forums`: the `notice` and `draft` kept
+kinds and their keepers in `KEPT_KEEPERS`; the subject kind gained
+`flairs`, `children: grant` and `surfaces['open-chat'].pins`.
 
 ### The history kinds (persistence-model, 2026-11-24)
 

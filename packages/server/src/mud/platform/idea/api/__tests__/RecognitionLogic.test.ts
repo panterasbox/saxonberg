@@ -86,12 +86,14 @@ afterEach(() => {
   for (const m of StuffApi.findAllByTemplatePath(VISION)) StuffApi.unregister(m);
 });
 
+// ⭐ `bare` is a person's name IN FULL since forums W12 (the owner: "it should
+// give full names") — the one deliberate change to this capture.
 describe('what a viewer reads is unchanged — captured from master', () => {
   it('a stranger', () => {
     const v = makeStuff(() => new Viewer());
     expect(reads(v, person('Mitch', 'city guard'))).toMatchInlineSnapshot(`
       {
-        "bare": "Mitch",
+        "bare": "Mitch Hodgemeyere",
         "concise": "a city guard",
         "distinguishing": "a city guard",
         "formal": "a city guard",
@@ -111,7 +113,7 @@ describe('what a viewer reads is unchanged — captured from master', () => {
     v.know(RECOGNITION, p.getIdentityPath()!, { knownAs: 'Mitch' });
     expect(reads(v, p)).toMatchInlineSnapshot(`
       {
-        "bare": "Mitch",
+        "bare": "Mitch Hodgemeyere",
         "concise": "Mitch",
         "distinguishing": "Mitch",
         "formal": "Mr. Mitch Hodgemeyere",
@@ -131,7 +133,7 @@ describe('what a viewer reads is unchanged — captured from master', () => {
     p.setDisguise({ appearsAs: 'hooded figure', covers: ['face'], masksIdentity: true });
     expect(reads(v, p)).toMatchInlineSnapshot(`
       {
-        "bare": "Mitch",
+        "bare": "Mitch Hodgemeyere",
         "concise": "a hooded figure",
         "distinguishing": "a hooded figure",
         "formal": "a hooded figure",
@@ -152,7 +154,7 @@ describe('what a viewer reads is unchanged — captured from master', () => {
     makeStuffAtPath(() => new Blind(), VISION);
     expect(reads(v, p)).toMatchInlineSnapshot(`
       {
-        "bare": "Mitch",
+        "bare": "Mitch Hodgemeyere",
         "concise": "something",
         "distinguishing": "something",
         "formal": "something",

@@ -1,0 +1,144 @@
+/**
+ * The follower record (forums D8, the audit fix wave) — who follows a
+ * subject is a record written where the follow is chosen, never a walk of
+ * whoever is loaded:
+ *
+ *   - a follow files `follow` under the follower's home, the subject's path
+ *     on its card; an unfollow (or a chat leave) strikes it;
+ *   - only the STORED choice is a record (Home is what you chose): a
+ *     subject never touched is none; a mute stores the bit, and so files;
+ *   - `followersOf` is the record — an offline follower of a public subject
+ *     is among them; one of a private subject is asked of their body, and
+ *     an absent one fails closed (the person handle's);
+ *   - a guest has no home and keeps no record.
+ *
+ * The logic is driven unwrapped over the kept transport's in-memory fake.
+ */
+
+import '../../../../../test-bootstrap';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { SubjectLogic } from '../SubjectLogic';
+import { ProxyApi } from '../../../../api/proxy';
+import { ParcelApi } from '../../../../api/parcel';
+import { AccessApi, type ReadersAnswer } from '../../../../api/access';
+import { StuffApi } from '../../../../api/stuff';
+import { SubscriptionApi } from '../../../../api/subscription';
+import { PlayerApi } from '../../../../api/player';
+import { Idea } from '../../../../lib/stuff/Idea';
+import { PropertiedMixin } from '../../../../lib/stuff/Propertied';
+import { SensorMixin } from '../../../../lib/message/Sensor';
+import { SubjectSubscriberMixin } from '../../../../lib/forum/SubjectSubscriber';
+import SubjectCatalogue from '../../catalogue/SubjectCatalogue';
+import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+import { installKeptFake, type KeptFake } from '../../../../lib/document/__tests__/kept-fake';
+import type { Stuff } from '../../../../lib/stuff/Stuff';
+import type Avatar from '../../../../lib/character/Avatar';
+
+class Person extends SubjectSubscriberMixin(SensorMixin(PropertiedMixin(Idea))) {
+  constructor(private readonly id: string) {
+    super();
+  }
+  override getIdentityPath(): string {
+    return this.id;
+  }
+}
+
+const AVA = '/platform/agent/Avatar/ava';
+const BO = '/platform/agent/Avatar/bo';
+const BOARD = '/forum/tavern-talk';
+
+let logic: SubjectLogic;
+let kept: KeptFake;
+let privatePaths: Set<string>;
+let loaded: Stuff[];
+
+function person(id: string): Avatar {
+  return makeStuff(() => new Person(id)) as unknown as Avatar;
+}
+
+/** The follow records, by path. */
+function follows(): Map<string, Record<string, unknown>> {
+  return new Map([...kept.docs].filter(([, d]) => d.kind === 'follow').map(([p, d]) => [p, d.data]));
+}
+
+beforeEach(() => {
+  vi.restoreAllMocks();
+  StuffApi.clearAll();
+  kept = installKeptFake();
+  privatePaths = new Set();
+  loaded = [];
+  vi.spyOn(ParcelApi, 'homePathFor').mockImplementation((p) =>
+    typeof p === 'string' && p.startsWith('/platform/agent/Avatar/') ? `/home/${p.slice(p.lastIndexOf('/') + 1)}` : null,
+  );
+  vi.spyOn(SubscriptionApi, 'poke').mockImplementation(() => undefined);
+  vi.spyOn(AccessApi, 'readersOf').mockImplementation(
+    async (path: string) => ({ mode: privatePaths.has(path) ? 'private' : 'public' }) as unknown as ReadersAnswer,
+  );
+  vi.spyOn(AccessApi, 'mayReadAs').mockResolvedValue(true);
+  vi.spyOn(StuffApi, 'findByIdentityPath').mockImplementation((p) => loaded.filter((s) => s.getIdentityPath() === p));
+  vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation((s: unknown): s is Avatar => s instanceof Person);
+  makeStuffAtPath(() => new SubjectCatalogue(), '/platform/idea/catalogue/SubjectCatalogue').forget();
+  logic = ProxyApi.unwrap(makeStuff(() => new SubjectLogic()) as unknown as Stuff) as unknown as SubjectLogic;
+});
+
+describe('a follow is a record, written where it is chosen', () => {
+  it('a follow files one record under the follower’s home, the subject’s path on its card; an unfollow strikes it', async () => {
+    const ava = person(AVA);
+    await logic.follow(ava, BOARD, true);
+    const [path, data] = [...follows()][0]!;
+    expect(path).toMatch(/^\/home\/ava\/follows\/[0-9a-f]{24}$/);
+    expect(data).toMatchObject({ place: BOARD, follower: AVA, wipedWithAccounts: true });
+    // Following again writes nothing new.
+    await logic.follow(ava, BOARD, true);
+    expect(follows().size).toBe(1);
+    await logic.follow(ava, BOARD, false);
+    expect(follows().size).toBe(0);
+  });
+
+  it('only the STORED choice is a record: an untouched subject is none; a mute stores the bit, a leave strikes it', async () => {
+    const ava = person(AVA);
+    expect(follows().size).toBe(0);
+    await logic.mute(ava, BOARD, 'open-chat', true);
+    expect([...follows().values()].map((d) => d.place)).toEqual([BOARD]);
+    await logic.setSubscription(ava, BOARD, { followed: false });
+    expect(follows().size).toBe(0);
+  });
+
+  it('⭐ a follow and an unfollow at once leave the record saying what the stored bit says (the /finalize audit)', async () => {
+    const ava = person(AVA);
+    await Promise.all([logic.follow(ava, BOARD, true), logic.follow(ava, BOARD, false)]);
+    expect(follows().size).toBe(0);
+    await Promise.all([logic.follow(ava, BOARD, false), logic.follow(ava, BOARD, true)]);
+    expect(follows().size).toBe(1);
+    // A record that went missing is filed again by the next write that leaves the bit set.
+    kept.docs.clear();
+    await logic.mute(ava, BOARD, 'open-chat', true);
+    expect(follows().size).toBe(1);
+  });
+
+  it('a guest has no home and keeps no record', async () => {
+    await logic.follow(person('/platform/agent/Guest/g1'), BOARD, true);
+    expect(follows().size).toBe(0);
+  });
+});
+
+describe('followersOf reads the record', () => {
+  it('⭐ an offline follower of a public subject is among them — no body is needed', async () => {
+    await logic.follow(person(AVA), BOARD, true);
+    await logic.follow(person(BO), BOARD, true);
+    await logic.follow(person(BO), '/forum/other', true);
+    expect((await logic.followersOf(BOARD)).sort()).toEqual([AVA, BO]);
+  });
+
+  it('a private subject’s followers are asked of their body; an absent one fails closed', async () => {
+    const ava = person(AVA);
+    const bo = person(BO);
+    await logic.follow(ava, BOARD, true);
+    await logic.follow(bo, BOARD, true);
+    privatePaths.add(BOARD);
+    loaded.push(ava);
+    expect(await logic.followersOf(BOARD)).toEqual([AVA]);
+    vi.mocked(AccessApi.mayReadAs).mockResolvedValue(false);
+    expect(await logic.followersOf(BOARD)).toEqual([]);
+  });
+});

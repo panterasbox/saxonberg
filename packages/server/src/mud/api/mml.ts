@@ -70,7 +70,7 @@ import {
 } from './mml/mention';
 import { parseMarkdown, type MarkdownOptions } from './mml/markdown';
 import { parseToTree, type MmlNode } from './mml/tree';
-import { isKnownTag, isComponentCandidate, VOID_TAGS } from './mml/tags';
+import { isKnownTag, isComponentCandidate, embedsUnder, VOID_TAGS, type TagPolicy } from './mml/tags';
 import { SecurityApi } from './security';
 
 // Re-export the MentionResolver interface so consumers can keep
@@ -91,6 +91,9 @@ export type { MmlNode };
 
 /** Per-call options for {@link Mml.markdownToMml}. */
 export type { MarkdownOptions };
+
+/** How much markup a surface admits — the rows of the tag-policy table. */
+export type { TagPolicy };
 
 /**
  * Markup augmenter — a pure text-in → text-out transformation that
@@ -805,6 +808,15 @@ export class Mml {
    */
   static componentCandidate(tag: string): boolean {
     return isComponentCandidate(tag);
+  }
+
+  /**
+   * Whether a read-time render under `policy` resolves the component
+   * `tag` — the tag-policy table's embeds column. The wiki (`all`)
+   * resolves every component; a forum post (`rich`) only its embeds.
+   */
+  static embedsUnder(policy: TagPolicy, tag: string): boolean {
+    return embedsUnder(policy, tag);
   }
 
   /**

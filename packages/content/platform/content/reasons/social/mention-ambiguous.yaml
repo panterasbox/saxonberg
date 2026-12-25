@@ -1,0 +1,9 @@
+# An `@name` in a chat line, a post or a dm that names more than one person
+# the writer knows (forums D7: names are not unique). The line is not sent;
+# the author writes the name that names one, or picks from the composer.
+topic: shell.error
+facts:
+  word: text
+  choices: text
+  writes: text
+says: "Which {{ word }}? {{ choices }}. Write {{ writes }}."

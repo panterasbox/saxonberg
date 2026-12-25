@@ -211,6 +211,11 @@ const KEPT_KEEPERS: Readonly<Record<string, string>> = {
   group: '/platform/idea/api/GroupLogic#GroupLogic',
   gig: '/platform/idea/api/ContractLogic#ContractLogic',
   'local-law': '/platform/idea/api/AppLogic#AppLogic',
+  // ⭐ A person's inbox and drafts, under their home (forums D13, D14).
+  notice: '/platform/idea/api/SocialLogic#SocialLogic',
+  draft: '/platform/idea/api/SubjectLogic#SubjectLogic',
+  // ⭐ Who follows a subject, kept under the follower's home (forums audit fix wave).
+  follow: '/platform/idea/api/SubjectLogic#SubjectLogic',
 };
 
 /**

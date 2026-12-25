@@ -1,0 +1,8 @@
+# `forum post --flair` or `forum flairs … remove` naming a flair the board does
+# not offer (G7); the board's own list follows.
+topic: shell.error
+facts:
+  board: text
+  flair: text
+  flairs: text
+says: "{{ board }} has no flair \"{{ flair }}\". Its flairs: {{ flairs }}."

@@ -59,13 +59,14 @@ import {
   RecordLogic,
   type RetractKey,
   type RetractResult,
+  type AmendResult,
   type WipeReport,
 } from '../platform/idea/api/RecordLogic';
 import type { Stuff } from '../lib/stuff/Stuff';
 import { CallSecurity } from '../lib/security/decorators';
 import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
-export type { WipeReport, WipeLine, RetractKey, RetractResult } from '../platform/idea/api/RecordLogic';
+export type { WipeReport, WipeLine, RetractKey, RetractResult, AmendResult } from '../platform/idea/api/RecordLogic';
 
 /** A day. The reset is nightly by name and by default. */
 const DEFAULT_RESET_MS = 24 * 60 * 60 * 1000;
@@ -210,10 +211,30 @@ export class RecordApi {
    * tell that something was taken out.
    */
   @CallSecurity(
-    SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic'),
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromModule('/platform/idea/api/ModerationLogic#ModerationLogic'),
+      // ⭐ Its author's own retraction (`chat delete`, forums D18): the
+      // catalogue asked that the line is theirs first.
+      SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'),
+    ),
   )
   public static async retract(key: RetractKey, body: string): Promise<RetractResult> {
     return logic().retract(key, body);
+  }
+
+  /**
+   * ⭐ **Amend a line** (forums D18, `chat edit` and `chat pin`): every
+   * owner's stored copy of the frames that command composed has its first
+   * `<msg>` region replaced by `span` — each reader keeps their own prefix
+   * (`[Floor] Remy:`) — so the next backfill already carries the edit.
+   * Returns each owner's new body, to address exactly those holders'
+   * screens. ⚠ A write across owners, like {@link retract}, and callable
+   * only by the chat catalogue, after it asked that the editor wrote the
+   * line (or, for a pin, may pin in that channel).
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/catalogue/ChannelCatalogue'))
+  public static async amend(key: { commandId: string }, span: string): Promise<AmendResult> {
+    return logic().amend(key, span);
   }
 
   /**

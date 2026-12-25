@@ -127,12 +127,7 @@ async function accountOfPlayer(playerId: string): Promise<User | null> {
  * character as *Odile* where a resident one read *Odile Marsh* (W7 drive).
  */
 async function characterName(playerId: string): Promise<string> {
-  const live = PlayerApi.findAvatarByPlayerId(playerId);
-  if (live) return live.getFullName();
-  const given = await PlayerApi.storedNameOf(playerId);
-  if (given === null) return playerId;
-  const surname = await PersistableApi.storedField(identityPathOf(playerId), Mixins.Named, "surname");
-  return typeof surname === "string" && surname ? `${given} ${surname}` : given;
+  return (await PlayerApi.nameInFullOf(playerId)) ?? playerId;
 }
 
 /** The durable subject key a character's standing is under. */
