@@ -5,7 +5,7 @@
 **Kind:** feature
 **Leads from:** kernel — first consumers: the testbed's cobbler and farrier (this build), the shipped canvas shoes, leather
 boots and wool socks, the culture build's hold boots, and every floor in the launch world.
-**Scope estimate:** ~10 waves · ~28 blocking-drive steps · packs: platform, species-and-names, generic-objects,
+**Scope estimate:** ~10 waves · 30 blocking-drive steps · packs: platform, species-and-names, generic-objects,
 trade-tanning, trade-tailoring, trade-smithing, eternal-city, panterasbox-lounge, test-fixtures · ⚠ shared mechanisms change (the
 step of every walking body, `wear`, the sleeper's wake, the calendar) — the plan owes a consumer census.
 
@@ -36,7 +36,7 @@ mirroring your own body back to you. Seeding slate: [wearables-slate](../slates/
   only a clinician's date pings. The pocket watch and `wind`/`adjust` are University Avenue's (test world), drift a
   constant. No stopwatch, timer or alarm.
 - **Readings**: `measure`/`analyze <channel>` over reading rows; medicine's `patient` and `blood`.
-- **Culture** (build-2, finalizing): every alpha player is raised in Terminus; a Cast row names its upbringing;
+- **Culture** (culture.md, merged 2026-12-25): every alpha player is raised in Terminus; a Cast row names its upbringing;
   garments carry `culture:`/`expresses:`; ⚠ *no kernel code reads a person's culture beyond the creation-time
   defaults*; practices other than holidays are wiki-only at alpha.
 
@@ -119,7 +119,7 @@ of your body.
 | `measure figure` | `measure figure [<someone>]` | changed: writes the foot too, and names the size each would take |
 | `cut` | `cut <leather> --for <someone> [with <tools>]` | unchanged syntax; leather cut to a foot |
 | `sew` | `sew <pieces> [kit] --pattern shoes\|boots\|…` | changed: two footwear patterns |
-| `buy` | `buy <thing> [<count>] [--size <size>]` | changed: `--size` picks the band; bare picks the in-stock size nearest your foot or body, and the line names it. The shipped count is untouched |
+| `buy` | `buy <thing> [<count>] [--size <size>]` | changed: `--size` picks the band; bare picks the in-stock size nearest your foot or body, among those cut for your people, and the line names it. The shipped count is untouched |
 | `measure` / `analyze` | `measure pulse`, `measure calm`, `measure body` · `analyze pulse <someone>` | new reading channels |
 | `wind` | `wind <watch>` | moved to the platform: every mechanical timepiece |
 | `adjust` | `adjust <watch> <HH:MM>` | moved to the platform |
@@ -347,6 +347,8 @@ Its readings are its wearer's.
 |---|---|
 | `look <person>`, height | *very short · short · tall · very tall for a human*; an average body says nothing |
 | `look <garment>`, size | *It is a size M.* |
+| `look <garment>`, cut for another people | *They are a halfling's size 3.* |
+| `buy` where nothing is cut for your people | *Nothing here is cut for a troll.* |
 | `measure figure`, outside every band | *Nothing off the shelf will fit you; have it made.* |
 | raw soles | *The soles of your feet are rubbed raw.* |
 | a person slips | *Your feet go out from under you on the wet stone.* |
@@ -383,13 +385,16 @@ Garment sizes **S, M, L**; shoe sizes **1–5**; **the Clock** app; **timer, sto
 ### Defaults and settings
 
 - Born size: inherited; a Cast row may state it.
-- Stock garments without a size are **M** / **3** (today's stock = the average body).
+- Stock garments without a size are a human's **M** / **3** (today's stock = the average body).
 - `wear` a watch: left wrist.
 - `calendar snooze`: 10 minutes. `timer`'s label: none. `alarm`'s repeat: once.
 - A phone's alarm and timer manifest by the setting **`phone.alerts`**: `aloud` (default) · `vibrate` · `silent`
   (`settings set phone.alerts vibrate`). `vibrate` is felt by whoever carries it; `silent` shows on the screen only.
   Earbuds → aether-devices-slate.
-- Size charts: the default chart per body plan, changeable by a row.
+- ⭐ **Sizes are relative to a people**: a 3 is the average foot of the people it was cut for, so a halfling's M is
+  not a human's. One default chart scales to every species; a row changes it.
+- **Issued clothes fit**: a starting outfit, an NPC's costume and a seat's work clothes come in the wearer's own
+  people's nearest size (a row that states its own cut keeps it — Tolla's boots).
 
 ### Costs and who may
 
@@ -431,7 +436,7 @@ Garment sizes **S, M, L**; shoe sizes **1–5**; **the Clock** app; **timer, sto
 
 - A species row: stature and foot (mean, spread, heritability); its sole (`skin` · `pad` · `hoof` · `claw` · `scale`).
 - A Cast row: its person's height and foot; *barefoot* as an outfit choice (and calluses start hard).
-- A size chart row per body plan; a stock line's sizes.
+- A size chart row; the sizes a stock line carries, and the peoples it is cut for (human when unstated).
 - A place's footing: authored hazards (a loose cobble, a root, a curb, a step down) and how slippery its floor runs.
 - A material row's grip.
 - A house rule's footwear clause.
@@ -507,6 +512,8 @@ and the cultural side of shoes off is a **place's** rule at alpha, since no kern
 | 2 | A Cast row's stated height (Tolla) reads as stated; two copies of one Extra differ | instant | staged |
 | 3 | At the testbed's cobbler: `look` (lit, by day and by night) — the shop, Ottilie, the shelf listing sizes; `menu` | instant | player |
 | 4 | `buy canvas-shoes --size <yours>`; bare `buy canvas-shoes` — your nearest size, named; an absent and an unknown size — the refusals; `buy canvas-shoes 2` — still two pairs | instant | player |
+| 4a | A halfling buys from the halfling run; a troll is told *Nothing here is cut for a troll.*; `look` a halfling's shoes as a human — *They are a halfling's size 3.* | instant | staged |
+| 4b | A fresh halfling and a fresh troll walk in the shoes they were issued — no blister, no trip a human would not take; each takes them off and puts them back on | short | player |
 | 5 | `look` the shoes — size and fit line; `wear` — no fit words; a size too small — *They pinch.* | instant | player |
 | 6 | Wear wool socks under boots a size too big — *snug* | instant | player |
 | 7 | Walk a set distance in tight shoes — the blister line; `look me` | short | player |
@@ -545,6 +552,7 @@ and the cultural side of shoes off is a **place's** rule at alpha, since no kern
 ## Acceptance criteria
 
 - Two players of one species stand at different heights, and their shoes take different sizes.
+- Every new character, whatever their people, starts in clothes that fit; so do the bar's staff.
 - A shop lists its sizes; a player can buy their own size, and a wrong size pinches or hangs loose, said in words.
 - A player can have a shoe made to their foot, by the cobbler or by their own hand, and it fits nobody else as well.
 - A horse throws a shoe and goes lame; the farrier shoes her and she is sound; shod iron slips on wet stone.
@@ -566,4 +574,4 @@ and the cultural side of shoes off is a **place's** rule at alpha, since no kern
 - [wearables-slate](../slates/engine/wearables-slate.md) — seeding slate, lens pass, reuse ledger
 - textiles.md, embodiment.md § *Fit*, ground.md, hazard.md, harm.md, cleanliness.md, sanitation.md (house rules),
   exertion.md, sleep.md, time.md, calendar.md, aether-devices-slate, instrumentation.md, mind.md, measurement.md
-- lineage-slate § *The demo*; horology-slate; culture (build-2, `docs/subsystems/culture.md` on its branch)
+- lineage-slate § *The demo*; horology-slate; culture.md

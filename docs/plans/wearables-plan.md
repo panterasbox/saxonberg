@@ -394,8 +394,8 @@ is code, not a row field.
 - **C5 — deliberate divergence.** Footing is **not** on the floor: every floor would answer "no hazard" (P2), so a
   place's footing is hazard props it lists and the floor only answers what it is made of and whether it is wet. The
   Clock's entries are **not** calendar entries: a timer is not a date, and the calendar is the person's while the
-  Clock's state is the app's (P2: an app's state lives on the app). Sizes are absolute per body plan, not relative
-  per species (D6).
+  Clock's state is the app's (P2: an app's state lives on the app). Sizes are relative to a people (D6): one ratio
+  chart serves every species of a plan, where absolute charts would need one per people.
 - **C6 — fault lines for the Api pass** (api-normalization-slate Part 8): the two parent seams; `SERVICE_KINDS` as a
   code switch (a service a pack could bring needs a protocol); `LineCarrier.manifestsAs` vs the new `alerts` (two
   manifestation axes until phone modes are designed — G2); `Stock`'s line key now a pair.
@@ -429,13 +429,24 @@ is code, not a row field.
 
 **Sizes and fit (W2)**
 
-- **D6 — The chart.** A `size-chart` document per body plan with **absolute** band centres; the plan row cites it
-  (`sizeChart:`), so it loads on use. The biped chart's stock band (M / 3) is the plan's reference body, so "unsized
-  stock reads as M / 3" is true by arithmetic and a unit test holds the chart to the plan. A species that differs
-  takes its own chart later (deferred seam); a halfling in a human shop finds S too big, honestly.
-- **D7 — A size is a stamp.** `Wearable.cutToBand(chart, label)` stamps the band's centre through the shipped
+- **D6 — The chart is relative to a people** (re-ruled 2026-12-25; the absolute chart broke slate W1, *a halfling's M is
+  not a human's*). A `size-chart` document holds bands as **ratios** of a species' mean (stature and girth for
+  garments, foot for shoes); the plan row cites the default (`sizeChart:`, loads on use) and a species row may cite
+  its own. A band's centre is ratio × the species' mean. The middle band's ratio is 1, so unsized stock — the plan's
+  reference body — reads as a human's M / 3; a unit test holds that.
+- **D6a — Issued clothes are cut to the wearer's band.** `Character.wearGarments` (the one door for `startingOutfit`,
+  `costume:` and seat kits) stamps an **unstamped** garment with the wearer's nearest band **before** seating it; a
+  garment whose row states its cut keeps it. ⚠ `wearGarments` seats by claim and never asks `fitOn`, so nothing
+  refuses today: a halfling (1.05 m) and a gnome (1.0 m) stand in shoes some 40 % long and a troll (2.2 m) in shoes
+  far too short — harmless until W4/W5 make fit act. **W2 must land this before W4 and W5.** Census its callers for
+  any dressing path that does not come through it.
+- **D6b — A stock line's peoples.** `StockLine.cutFor` (species paths; default human) beside `sizes`; the key is
+  `(path, people, size)`. `buy` picks within the buyer's species; none → a reason row, *Nothing here is cut for a
+  troll.* The testbed counter carries human and halfling runs.
+- **D7 — A size is a stamp.** `Wearable.cutToBand(chart, species, label)` stamps the band's centre through the shipped
   `cutTo…` fields; `sizeLabel()` reads the stamp back to the nearest band within half a band, else `null` (bespoke).
-  No label is stored.
+  No band label is stored; the **people** it was cut for is (`cutForSpecies`, a path, beside the `cutTo…` fields, unset =
+  human), because a band cannot be read back without it. `look` names the people only when it is not the viewer's.
 - **D8 — Shoes fit by the foot.** A garment whose every claimed slot covers only standing parts is measured by foot
   length against `cutToFoot`; girth is dropped; everything else in `fitOn` (stretch, refusal, the reading's shape) is
   unchanged. Derived from the claims — no "is footwear" flag.
@@ -444,7 +455,7 @@ is code, not a row field.
 - **D10 — The words.** `Wearable.fitPhrase(wearer, 'worn' | 'would')` owns them; `wear`, `equip` and the `look`
   augmenter all call it.
 - **D11 — Stock.** `StockLine.sizes` names a run; a sized line mints its instances with `cutToBand`; the line's key
-  is `(path, size)`; the shelf line prints the run. The `buy` grammar is `--size` (G1); the object side
+  is `(path, people, size)` (D6b); the shelf line prints the run. The `buy` grammar is `--size` (G1); the object side
   (`Stock.resolveBuy(word, size?)`, reasons `no-such-size`, `sold-out-in-size`) is built regardless.
 
 **Shoemaking and the cobbler (W3)**
@@ -594,6 +605,7 @@ is code, not a row field.
 | hoof slots | the hoof module | — | exactly the hooved; the fallback (slots on the plans) would be 2 of ~12 biped species and is **not** taken without the owner |
 | wrist slots | biped plan | every biped has wrists | all bipeds |
 | `sizeChart` | `BodyPlan` | every plan could have sizes | 1 of 11 plans — authored data |
+| `cutForSpecies` | `WearableMixin` | every garment was cut for some people | all — unset means human; `cutFor` on `StockLine` likewise |
 | timing state | `ClockApp` and the three things | — | each host means it. ⭐ The broadcast rule holds: a person who uninstalls Clock holds no field of it |
 | `countOff` | `Character` | every person can count | persons, PC and NPC (an NPC never calls it); not `Avatar` (P13) |
 | `alerts` | `LineCarrierMixin` | every carrier manifests an alert somehow | all three carriers |
@@ -691,10 +703,11 @@ view. *Acceptance:* two fresh players differ; two copies of one Extra differ; a 
 stated; a player's blood type is unchanged; restart keeps all four. *Commit:* `feat(wearables): bodies inherit a
 height and a foot`.
 
-**W2 — Sizes.** D6–D11. `size-chart` kind and `SizeChart`; the biped chart; `cutToBand`, `sizeLabel`, `cutToFoot`,
+**W2 — Sizes.** D6–D11 with D6a, D6b. `size-chart` kind and `SizeChart`; the biped chart (ratios); issued clothes cut to
+the wearer; stock runs per people; `cutToBand`, `sizeLabel`, `cutToFoot`,
 foot fit, sock take-up, `fitPhrase`, the `look` augmenter; `StockLine.sizes` and the shelf line; `Stock`'s size
 resolution and reasons; `measure figure` names sizes; the testbed shop's run; `garment` staging; hold boots and
-Tolla (G9). `buy --size` (G1); *snug* is `wear boots` over socks (G5). *Acceptance:* drive 3–6 (less the gapped words). *Commit:*
+Tolla (G9). `buy --size` (G1); *snug* is `wear boots` over socks (G5). *Acceptance:* drive 3–6, 4a, 4b's take-off-and-put-on half (its walk re-runs in W5). *Commit:*
 `feat(wearables): sizes on stock, shoes fitted by the foot`.
 
 **W3 — A shoe made to a foot.** D12–D15. Patterns to recipes on the kit; two footwear recipes; the foot through
@@ -764,6 +777,7 @@ ground, exertion, sleep, time, calendar, retail, instrumentation, aether-devices
 | criterion | waves |
 |---|---|
 | two players, different heights, different shoe sizes | W1, W2 |
+| every people starts in clothes that fit; the bar's staff too | W2 (D6a), proved again in W5 |
 | a shop lists sizes; buy your own; a wrong size said in words | W2 (⚑G1) |
 | a shoe made to a foot, by the cobbler or by hand | W3 |
 | a horse throws a shoe, goes lame, is shod; iron slips on wet stone | W4 (grip), W6 |
@@ -793,8 +807,9 @@ reminder arming; the one-shot trap's avoidance unchanged.
 
 | step | pace | staged twin / tool |
 |---|---|---|
-| 1, 3, 4, 5, 6, 9, 12, 13 | instant | — (players; step 3 uses the shipped light pin for night) |
+| 1, 3, 4, 4a, 5, 6, 9, 12, 13 | instant | — (players; step 3 uses the shipped light pin for night) |
 | 2 | instant | `testharness body measure` reads; two Extra copies in the testbed |
+| 4b | short | fresh enrolments, a halfling and a troll; a walked loop |
 | 7 | short | twin: `testharness body measure` small foot + a walked loop; the blister by distance, not time |
 | 8 | short | twin: `testharness clock advance 1d` between order and return |
 | 10, 11 | instant | weather pin (wet), light pin (dark), `testharness garment … <size>` |
@@ -849,7 +864,6 @@ The full suite runs once, at `/finalize` (`tools/suite`), never at code-complete
 
 - Real parents → [lineage-slate](../slates/society/lineage-slate.md): `Organism.bodyHeritage()` and
   `Palate.heritage()`, to be filled from one parent record.
-- A size chart per species; relative charts → [textiles-slate](../slates/trades/textiles-slate.md).
 - Earbuds as an alert mode, and modes for messages → [aether-devices-slate](../slates/engine/aether-devices-slate.md):
   `LineCarrier.alerts` is the attach point.
 - The reference chain, local time, the clockmaker's trade and its Discipline → [horology-slate](../slates/engine/horology-slate.md):
