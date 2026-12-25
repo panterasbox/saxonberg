@@ -31,9 +31,8 @@ Related: [positioning.md § Part 0a — the three names](../../positioning.md),
 [directory-slate § 3b](../society/directory-slate.md) (the wire),
 [deep-links-slate](./deep-links-slate.md), [docs/design/brand/README.md](../../design/brand/README.md).
 
-**The prototype:** [docs/design/front-page/front-page.dc.html](../../design/front-page/front-page.dc.html)
-(the published canvas's source; every `SAMPLE` tag marks placeholder data with the shape of a real
-read). **The founder's avatar:** [docs/design/brand/bobalu/](../../design/brand/bobalu/) — the
+**The design it was built to:** [docs/design/front-page/accepted/](../../design/front-page/accepted/). The prototype described here
+is superseded and gone. **The founder's avatar:** [docs/design/brand/bobalu/](../../design/brand/bobalu/) — the
 NetHack `@` (the IBM VGA 8×16 code-page-437 glyph), plain and phosphor-glow, as SVG and PNG.
 
 ---

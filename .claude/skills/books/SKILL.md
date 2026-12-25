@@ -12,7 +12,7 @@ with the journal. ⭐ **The books are written only by merging the journal** (cod
 here goes on a branch and an MR like any other change.
 
 The design is [budget-slate](../../../docs/slates/platform/budget-slate.md) § *The first books*; the
-front page's use is front-page-plan D22–D24.
+front page's use is `docs/subsystems/books.md`.
 
 ## What the front page shows from it
 
