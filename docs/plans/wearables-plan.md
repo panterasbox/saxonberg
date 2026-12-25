@@ -307,7 +307,7 @@ None new. `fit` asks its whole for a plan; `Creature` joins the wholes that answ
 | `measure figure` | — | `FigureReading.measure` | book entry gains `footM`; names sizes through `SizeChart` |
 | `cut … --for` | unchanged | unchanged | `measurementsOf` reads the body's stature and foot |
 | `sew … --pattern` | `C/trade-tailoring/…/sew.yaml` (enum removed) | `SewController` | the word resolves a recipe row the kit offers (D12) |
-| `buy <thing> [<size>]` | `PC/cmd/retail/buy.yaml` | `BuyController` | ⚑G1 |
+| `buy <thing> [<count>] [--size <size>]` | `PC/cmd/retail/buy.yaml` | `BuyController` | a new `size` option beside the shipped `count` (G1) |
 | `measure` / `analyze` | unchanged | unchanged | three `Reading` rows |
 | `wind`, `adjust` | `PC/cmd/device/wind.yaml`, `adjust.yaml` | `S/platform/idea/cmd/device/{Wind,Adjust}Controller.ts` | moved, not rewritten; afforded by `MechanicalMovementMixin` |
 | `timer` | `PC/cmd/device/timer.yaml` (bare, `<span> [<label>]`, sub `cancel`) | `S/platform/idea/cmd/device/timer/{Timer,TimerCancel}Controller.ts` | controller asks the person for a `Timer`; none → `countOff` |
