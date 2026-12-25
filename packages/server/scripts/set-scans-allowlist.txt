@@ -220,6 +220,7 @@ D4 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.lawNam
 D4 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.myBodies | DocumentApi.listOfKind | sweep-5 | census WARM; keep: member→bodies index on roll admission
 M1 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.tellAuthor | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: author.isConnected()
 D3 | packages/server/src/mud/platform/idea/api/ForumsLogic.ts | ForumsLogic.readArgumentLens | Entry.find | sweep-2 | census HOT (per-event:forum subscription re-resolve (subject rail per viewer, per ordered subject)); keep: keep an open-objection count per subject on entry post/resolve
+D5 | packages/server/src/mud/platform/idea/api/ForumsLogic.ts | ForumsLogic.freshCounts | Entry.find | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): one query of a reader's marked threads' replies
 M3 | packages/server/src/mud/platform/idea/api/GovernmentLogic.ts | GovernmentLogic.listGovernments | catalogue().allGovernments() | FP | ACCESSOR: catalogue's own list; no callers outside the Api
 D4 | packages/server/src/mud/platform/idea/api/GroupLogic.ts | GroupLogic.groupsOf | DocumentApi.findKept | FP | indexed read: kind + keys.members wildcard index, per key
 D4 | packages/server/src/mud/platform/idea/api/GroupLogic.ts | GroupLogic.heldBy | DocumentApi.findKept | FP | indexed read: kind + keys.<field> wildcard index
@@ -234,6 +235,7 @@ D1 | packages/server/src/mud/platform/idea/api/ModerationLogic.ts | seedEntries 
 D2 | packages/server/src/mud/platform/idea/api/ModerationLogic.ts | homeSubject | User.find | sweep-2 | census HOT (per-command:mod/conduct (home inspect/flag of an offline member)); keep: add an index {playerIds:1} on users
 D2 | packages/server/src/mud/platform/idea/api/ModerationLogic.ts | storedSubjectNamed | User.find | sweep-2 | census HOT (per-command:mod/report by name (offline subject)); keep: add an index {playerIds:1} on users
 D5 | packages/server/src/mud/platform/idea/api/ModerationLogic.ts | storedSubjectNamed | PersistedRecord.find | FP | indexed scope prefix; name compare over avatar rows (one name)
+D2 | packages/server/src/mud/platform/idea/api/ModerationLogic.ts | subjectOfPlayerImpl | User.find | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): a player's account by its subject key
 D3 | packages/server/src/mud/platform/idea/api/NarrativeLogic.ts | lookBackRows | TranscriptEntry.find | FP | owner-indexed transcript read (one owner)
 D4 | packages/server/src/mud/platform/idea/api/NavigationLogic.ts | NavigationLogic.readMapRows | DocumentApi.readMaps | FP | path-prefix read of one owner's map docs
 M2 | packages/server/src/mud/platform/idea/api/NavigationLogic.ts | NavigationLogic.saveMapRow | sessionMaps.keys() | FP | keys().next() = LRU eviction, O(1)
@@ -269,6 +271,7 @@ D1 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.reca
 D3 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.wipe | PersistApi.find(?) | LEGIT | nightly record wipe sweep
 M4 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.recent | buffer.filter() | sweep-5 | bounded (census FINE, gap g5): the same write-behind buffer
 M4 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.retract | for-of buffer | sweep-5 | bounded (census FINE, gap g4): write-behind buffer, flushed, small
+M4 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.amend | for-of buffer | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): one owner's pending frame buffer
 D1 | packages/server/src/mud/platform/idea/api/RenownLogic.ts | recomputeImpl | RenownEvent.find | LEGIT | full recompute (boot/full) rebuilds the kept standings
 D2 | packages/server/src/mud/platform/idea/api/RenownLogic.ts | RenownLogic.warmReceptionWindow | RenownEvent.find | LEGIT | boot warm of the reception window (unindexed by choice, once per boot)
 M3 | packages/server/src/mud/platform/idea/api/RenownLogic.ts | loadEmoteValences | SoulApi.all() | FP | emote catalogue (bounded vocabulary) once per recompute
@@ -279,6 +282,7 @@ M1 | packages/server/src/mud/platform/idea/api/ResidencyLogic.ts | runResetSweep
 D3 | packages/server/src/mud/platform/idea/api/SandboxLogic.ts | sweepOrphansImpl | PersistApi.find(?) | LEGIT | sandbox orphan sweep
 M1 | packages/server/src/mud/platform/idea/api/SocialLogic.ts | relayPresenceImpl | getAllAvatars | LEGIT | presence relay to every viewer
 M3 | packages/server/src/mud/platform/idea/api/SocialLogic.ts | composeOccupantsImpl | Mml.list() | FP | Mml.list markup builder
+D4 | packages/server/src/mud/platform/idea/api/SocialLogic.ts | noticesIn | DocumentApi.listKept | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): a person's kept inbox notices
 M3 | packages/server/src/mud/platform/idea/api/SoulLogic.ts | SoulLogic.all | (await requireCatalogue()).all() | FP | ACCESSOR: the emote catalogue's own list
 D1 | packages/server/src/mud/platform/idea/api/StandingLogic.ts | recomputeImpl | StandingLine.all | LEGIT | recompute folds the whole ledger into the kept fold
 D2 | packages/server/src/mud/platform/idea/api/StandingLogic.ts | accountOfCharacter | User.find | sweep-2 | census HOT (per-event:standing awards/matches/trope lines (offline character)); keep: add an index {playerIds:1} on users
@@ -300,6 +304,8 @@ M3 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | gatherCrawl | Vo
 M1b | packages/server/src/mud/platform/idea/api/StudioLogic.ts | StudioLogic.describeClass | findAllByTemplatePath | FP | byTemplatePath index lookup ([0])
 M3 | packages/server/src/mud/platform/idea/api/StudioLogic.ts | StudioLogic.listBlueprints | catalogue.allBlueprints() | LEGIT | studio blueprint listing
 D4 | packages/server/src/mud/platform/idea/api/SubjectLogic.ts | readableImpl | DocumentApi.listOfKind | sweep-2 | census HOT (per-event:forum subscription project + per-command:subject list/chat channels); keep: keep a per-reader (or per-audience) subject index updated on subject save/delete + readers change
+D4 | packages/server/src/mud/platform/idea/api/SubjectLogic.ts | SubjectLogic.followersOf | DocumentApi.findKept | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): a subject's followers
+D4 | packages/server/src/mud/platform/idea/api/SubjectLogic.ts | pruneDrafts | DocumentApi.listKept | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): a holder's kept drafts, pruned
 D1 | packages/server/src/mud/platform/idea/api/TemplateLogic.ts | TemplateLogic.distinctClasses | PersistApi.distinct | LEGIT | studio: distinct classes
 D2 | packages/server/src/mud/platform/idea/api/TestHarnessLogic.ts | TestHarnessLogic.sweepScaffold | PersistApi.find(content) | LEGIT | test harness scaffold sweep
 M1 | packages/server/src/mud/platform/idea/api/TestHarnessLogic.ts | TestHarnessLogic.pinDaylight | findByMixin | LEGIT | test harness
@@ -313,9 +319,12 @@ M1 | packages/server/src/mud/platform/idea/api/WeatherLogic.ts | runStormFanout 
 D4 | packages/server/src/mud/platform/idea/catalogue/ArchetypeCatalogue.ts | ArchetypeCatalogue.warm | DocumentApi.listOfKind | LEGIT | catalogue warm builds kept index
 M2 | packages/server/src/mud/platform/idea/catalogue/AromaCatalogue.ts | AromaCatalogue.settling | loading.values() | FP | pending-load promises; tiny transient set
 D4 | packages/server/src/mud/platform/idea/catalogue/BlueprintCatalogue.ts | BlueprintCatalogue.warm | DocumentApi.listOfKind | LEGIT | catalogue warm builds kept index
-M1 | packages/server/src/mud/platform/idea/catalogue/ChannelCatalogue.ts | ChannelCatalogue.audienceFor | getAllAvatars | sweep-5 | census HOT; build/forums (!916) replaces it — every chat message filters ALL avatars through audienceOf; grows with players
-M2 | packages/server/src/mud/platform/idea/catalogue/ChannelCatalogue.ts | ChannelCatalogue.retractLine | for-of history | sweep-5 | bounded (census FINE): scans all history rings for one commandId; rare moderation act
 M2 | packages/server/src/mud/platform/idea/catalogue/ChannelCatalogue.ts | ChannelCatalogue.visibleChannels | byHandle.values() | sweep-5 | census WARM; keep: index ad-hoc channels by member (on join/leave/create)
+M4 | packages/server/src/mud/platform/idea/catalogue/ChannelCatalogue.ts | ChannelCatalogue.onDestruct | for-of presenceTaps | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): teardown of its own presence taps
+M2 | packages/server/src/mud/platform/idea/catalogue/ChannelCatalogue.ts | ChannelCatalogue.armPresence | tunedIn.keys() | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): arms presence over the tuned-in channels
+M2 | packages/server/src/mud/platform/idea/catalogue/ChannelCatalogue.ts | ChannelCatalogue.comeIn | for-of tunedIn | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): a connecting person's tuned-in channels
+M2 | packages/server/src/mud/platform/idea/catalogue/ChannelCatalogue.ts | ChannelCatalogue.forgetUnder | tunedIn.keys() | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): forgets the channels under a path
+M2 | packages/server/src/mud/platform/idea/catalogue/ChannelCatalogue.ts | ChannelCatalogue.tunedInMembers | present.values() | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): one channel's present members
 M1b | packages/server/src/mud/platform/idea/catalogue/ConditionCatalogue.ts | ConditionCatalogue.roster | findByPathGlob | sweep-5 | census WARM; keep: keep condition roster list on condition register/unregister
 M3 | packages/server/src/mud/platform/idea/catalogue/DirtCatalogue.ts | DirtCatalogue.ensureKernel | DocumentApi.list() | LEGIT | one prefix read once per process (ensureKernel)
 M2 | packages/server/src/mud/platform/idea/catalogue/DocumentKindCatalogue.ts | DocumentKindCatalogue.forget | for-of paths | FP | tiny kind-name map, on forget
@@ -381,6 +390,11 @@ M2 | packages/server/src/mud/platform/idea/registry/CardRegistry.ts | CardRegist
 M2 | packages/server/src/mud/platform/idea/registry/CardRegistry.ts | CardRegistry.sweep | cards.entries() | LEGIT | eviction sweep over every card
 D1 | packages/server/src/mud/platform/idea/registry/ChattelRegistry.ts | ChattelRegistry.rebuildIndex | ChattelRecord.findAll | LEGIT | boot rebuild of chattel index
 M2 | packages/server/src/mud/platform/idea/registry/ForumSubscriptionRegistry.ts | ForumSubscriptionRegistry.routeFire | for-of indexSubs | LEGIT | fires to the kept set of index subscribers (all are the audience)
+M2 | packages/server/src/mud/platform/idea/registry/ForumSubscriptionRegistry.ts | ForumSubscriptionRegistry.pokeSubscriptions | for-of registry | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): re-pokes the live subscriptions
+M4 | packages/server/src/mud/platform/idea/registry/ForumSubscriptionRegistry.ts | ForumSubscriptionRegistry.releaseListener | for-of presenceListeners | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): releases one listener's presence taps
+M2 | packages/server/src/mud/platform/idea/registry/ForumSubscriptionRegistry.ts | ForumSubscriptionRegistry.routePresence | for-of byChannel | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): routes presence to a channel's subscribers
+M2 | packages/server/src/mud/platform/idea/registry/ForumSubscriptionRegistry.ts | ForumSubscriptionRegistry.markSeen | interactive).values() | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): one socket's subscriptions
+M2 | packages/server/src/mud/platform/idea/registry/ForumSubscriptionRegistry.ts | ForumSubscriptionRegistry.markSeen | interactive).values() | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): one socket's subscriptions
 D1 | packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts | LocationGraphRegistry.allNodes | PlaceNode.find | LEGIT | the whole graph IS the answer: the rebuild's generation sweep, the per-generation materialized view (graphView), the unscoped check and the publish audit; the per-save check reads the row's neighborhood and the extent reads an identity range (sweep-2 W2, Q1)
 M2 | packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts | LocationGraphRegistry.deriveMarks | for-of liveMarks | LEGIT | part of mark re-derivation (rebuild)
 M2 | packages/server/src/mud/platform/idea/registry/LocationGraphRegistry.ts | LocationGraphRegistry.skylineNow | liveMarks.values() | sweep-5 | census WARM; keep: spatial index of marks by region; cache already per vantage
@@ -414,6 +428,7 @@ M2 | packages/server/src/mud/platform/idea/registry/WikiRegistry.ts | WikiRegist
 M3 | packages/server/src/mud/platform/idea/registry/WikiRegistry.ts | WikiRegistry.leadOf | Sections.list() | FP | Sections.list parses one body
 M3 | packages/server/src/mud/platform/idea/registry/WikiRegistry.ts | WikiRegistry.pageFrame | Sections.list() | FP | Sections.list parses one body
 M4 | packages/server/src/mud/platform/idea/registry/WikiRegistry.ts | WikiRegistry.onDestruct | for-of composersWatch | LEGIT | census gap g3: teardown
+D4 | packages/server/src/mud/platform/idea/registry/WikiRegistry.ts | embedFor | DocumentApi.list | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): an embed's listed documents
 M2 | packages/server/src/mud/platform/idea/registry/WorldClockRegistry.ts | WorldClockRegistry._resetForTesting | schedules.values() | LEGIT | test reset
 M2 | packages/server/src/mud/platform/idea/registry/WorldClockRegistry.ts | WorldClockRegistry.cancelAllForScope | schedules.values() | sweep-2 | census WARM; plan K/Q table; keep: index schedules by birthScope
 M2 | packages/server/src/mud/platform/idea/registry/WorldClockRegistry.ts | WorldClockRegistry.cancelByHost | schedules.values() | sweep-2 | census WARM; plan K/Q table; keep: index schedules by host

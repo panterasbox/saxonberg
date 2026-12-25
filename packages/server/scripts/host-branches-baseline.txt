@@ -130,7 +130,7 @@ packages/server/src/mud/lib/slot/Hauler.ts 2
 packages/server/src/mud/lib/slot/Postured.ts 1
 packages/server/src/mud/lib/slot/Slotted.ts 7
 packages/server/src/mud/lib/slot/Wearable.ts 5
-packages/server/src/mud/lib/social/Acquaintance.ts 4
+packages/server/src/mud/lib/social/Acquaintance.ts 6
 packages/server/src/mud/lib/social/Privacy.ts 4
 packages/server/src/mud/lib/social/Soul.ts 7
 packages/server/src/mud/lib/spatial/Chambered.ts 1
