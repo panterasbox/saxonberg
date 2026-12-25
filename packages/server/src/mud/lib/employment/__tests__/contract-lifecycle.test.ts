@@ -686,7 +686,7 @@ describe("contract lifecycle", () => {
         state: "open",
         claimMode: "open-bounty",
         rewardMinor: carriage,
-        title: expect.stringMatching(/^Courier: whatever .+ needs stocked, from .+$/),
+        title: expect.stringMatching(/^Courier: whatever needs stocking, from .+$/),
       });
       expect(asSystem(() => BankingApi.balanceOf(bizAcct)).minor).toBe(START - 2 * GOODS - carriage);
       expect(escrowed()).toBe(2 * GOODS + carriage);

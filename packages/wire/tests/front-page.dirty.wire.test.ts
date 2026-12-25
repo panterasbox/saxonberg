@@ -131,7 +131,7 @@ const OPENING = [
   { words: 'Limes, two bags', buyer: "Dave's Bar", pay: 4 },
 ];
 /** ⭐ The bar's ONE courier run while it has goods to fetch, as posted (D83): its title, the house, the carriage. */
-const RUN = { words: "Courier: whatever Dave's Bar needs stocked, from Market Street", house: "Dave's Bar", pay: '3z' };
+const RUN = { words: "Courier: whatever needs stocking, from Market Street", house: "Dave's Bar", pay: '3z' };
 /** The run's carriage, whole zorkmids (the head bartender's `restocks` duty's `reward`). */
 const CARRIAGE = 3;
 /** Each order's good, by its first word: what one piece of it is (business.yaml's exemplars). */

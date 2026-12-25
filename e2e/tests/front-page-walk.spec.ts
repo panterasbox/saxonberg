@@ -141,14 +141,14 @@ test.describe('the front page — the walk', () => {
       // gigs, as posted — never one line per good.
       if ((play.play?.goods ?? []).some((g) => g.buyer === "Dave's Bar")) {
         await expect(page.getByTestId('play-gig').first()).toHaveText(
-          "Courier: whatever Dave's Bar needs stocked, from Market Street Dave's Bar3z",
+          "Courier: whatever needs stocking, from Market Street Dave's Bar3z",
         );
         await expect(page.getByTestId('play-gig').filter({ hasText: /^Courier:/ })).toHaveCount(1);
       }
       for (const [i, g] of (play.play?.gigs ?? []).entries()) {
         await expect(page.getByTestId('play-gig').nth(i)).toHaveText(`${g.words} ${g.house}${g.pay}`);
       }
-      if ((play.play?.goods.length ?? 0) > 0) await expect(page.getByTestId('play-goods')).toContainText("(z is zorkmids, the game's money.)");
+      if ((play.play?.goods.length ?? 0) > 0) await expect(page.getByTestId('play-unit')).toHaveText('Pays (zorkmids)');
       // 13 — each role's duty, the seat's own authored phrase (the owner, 2026-12-24).
       const roles = page.getByTestId('make-role');
       await expect(roles).toHaveCount(3);

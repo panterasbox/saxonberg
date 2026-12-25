@@ -4662,7 +4662,7 @@ export interface FrontPlayGood {
 
 /**
  * One gig on Play: a house's open courier run as posted (front-page D83) —
- * *Courier: whatever Dave's Bar needs stocked, from Market Street · Dave's Bar
+ * *Courier: whatever needs stocking, from Market Street · Dave's Bar
  * · 3z* — or an open paid seat (D81): *Shop hand · the testbed chandlery · 3
  * zorkmids a game-hour*.
  */

@@ -15,7 +15,7 @@
  *   shows). No `fund` slice (unread): nothing — never a claimed zero.
  * - **Play** — goods and gigs, any house (`play`, D81): *Goods*, up to
  *   three open orders from every house, each naming its buyer and its pay
- *   (*Limes, two bags · Dave's Bar · 7z*), with the zorkmid gloss once;
+ *   (*Limes, two bags · Dave's Bar · 7z*), *Pays (zorkmids)* heading the figures once;
  *   *Gigs*, up to three open paid seats, each naming who is hiring and the
  *   seat's own pay phrase; *All N goods and jobs* when more are open. A list
  *   with nothing in it is absent; both empty: only *Take an order inside*.
@@ -291,6 +291,16 @@ function FundBlock({ fund }: { fund: NonNullable<FrontResponse["fund"]> }): JSX.
   );
 }
 
+/** A list's name; the first list shown also heads the figures, once. */
+function ListHead({ name, unit }: { name: string; unit?: boolean }): JSX.Element {
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 16 }}>
+      <Lead>{name}</Lead>
+      {unit ? <By data-testid="play-unit">Pays (zorkmids)</By> : null}
+    </div>
+  );
+}
+
 /** Play's block (D81): goods and gigs from any house, then its link. */
 function PlayBlock({ play }: { play: FrontResponse["play"] | null }): JSX.Element {
   const goods = play?.goods ?? [];
@@ -300,7 +310,7 @@ function PlayBlock({ play }: { play: FrontResponse["play"] | null }): JSX.Elemen
     <Block data-testid="play-block">
       {goods.length > 0 ? (
         <div data-testid="play-goods" style={{ display: "flex", flexDirection: "column" }}>
-          <Lead>Goods</Lead>
+          <ListHead name="Goods" unit />
           {goods.map((g, i) => (
             <Row key={`${i}-${g.words}`} data-testid="play-good">
               <div>
@@ -311,12 +321,14 @@ function PlayBlock({ play }: { play: FrontResponse["play"] | null }): JSX.Elemen
               </div>
             </Row>
           ))}
-          <Line>(z is zorkmids, the game&apos;s money.)</Line>
         </div>
       ) : null}
       {gigs.length > 0 ? (
-        <div data-testid="play-gigs" style={{ display: "flex", flexDirection: "column" }}>
-          <Lead>Gigs</Lead>
+        <div
+          data-testid="play-gigs"
+          style={{ display: "flex", flexDirection: "column", marginTop: goods.length > 0 ? 18 : 0 }}
+        >
+          <ListHead name="Gigs" unit={goods.length === 0} />
           {gigs.map((g, i) => (
             <Row key={`${i}-${g.house}-${g.words}`} data-testid="play-gig">
               <div>

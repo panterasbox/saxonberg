@@ -177,7 +177,7 @@ export class ContractRecord extends Document {
   origin = "";
   /**
    * ⭐ The posting's own title, worded once where it is posted (front-page
-   * D83) — *Courier: whatever Dave's Bar needs stocked, from Market Street*.
+   * D83) — *Courier: whatever needs stocking, from Market Street*.
    * A courier run names no good, so its clause has no phrase of its own to
    * say; the board's line and the front page say this. `""` on every
    * posting that names its work by its clause.

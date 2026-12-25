@@ -154,7 +154,7 @@ describe("⭐⭐ the house's opening orders (front-page D31)", () => {
     // it needs stocked, reward the duty's carriage, its title worded where
     // it is posted (no street in this test world: the supplier's own name).
     const run = all.find(isRun)!;
-    expect(run).toMatchObject({ rewardMinor: 300, title: expect.stringMatching(/^Courier: whatever .+ needs stocked, from .+$/) });
+    expect(run).toMatchObject({ rewardMinor: 300, title: expect.stringMatching(/^Courier: whatever needs stocking, from .+$/) });
     expect((run.clause as { condition: unknown }).condition).toEqual({
       template: "courier",
       item: { kind: "identity", identityPath: HOUSE },

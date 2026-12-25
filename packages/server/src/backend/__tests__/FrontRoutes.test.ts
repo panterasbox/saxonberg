@@ -687,7 +687,7 @@ describe("GET /api/front — Play (D81: goods and gigs, any house)", () => {
   });
 
   it("⭐ D83: the courier runs lead the gigs, as posted, then the seats — three in all; total counts every one", async () => {
-    const RUN = { words: "Courier: whatever Dave's Bar needs stocked, from Market Street", house: "Dave's Bar", pay: "3z" };
+    const RUN = { words: "Courier: whatever needs stocking, from Market Street", house: "Dave's Bar", pay: "3z" };
     const runs = vi.spyOn(ContractApi, "frontCouriers").mockResolvedValue({ rows: [{ ...RUN, contractId: "r-1" } as never], total: 1 });
     const seats = [GIGS[0]!, { ...GIGS[0]!, words: "Net hand" }, { ...GIGS[0]!, words: "Tar hand" }];
     vi.spyOn(EmploymentApi, "frontGigs").mockResolvedValue({ rows: seats, total: 4 });

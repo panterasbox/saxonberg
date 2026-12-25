@@ -57,7 +57,7 @@ const GOODS: NonNullable<FrontResponse["play"]>["goods"] = [
   { words: "Limes, two bags", buyer: "Dave's Bar", pay: 4 },
 ];
 const GIGS: NonNullable<FrontResponse["play"]>["gigs"] = [
-  { words: "Courier: whatever Dave's Bar needs stocked, from Market Street", house: "Dave's Bar", pay: "3z" },
+  { words: "Courier: whatever needs stocking, from Market Street", house: "Dave's Bar", pay: "3z" },
   { words: "Shop hand", house: "the testbed chandlery", pay: "3 zorkmids a game-hour" },
   { words: "Rope hand", house: "the Wharfside ropewalk", pay: "2 zorkmids a game-hour" },
 ];

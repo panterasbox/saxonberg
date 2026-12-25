@@ -101,11 +101,11 @@ describe("the launch state (Home, PhoneLaunch)", () => {
     ]);
     expect(text("play-gigs")).toContain("Gigs");
     expect(screen.getAllByTestId("play-gig").map((r) => r.textContent)).toEqual([
-      "Courier: whatever Dave's Bar needs stocked, from Market Street Dave's Bar3z",
+      "Courier: whatever needs stocking, from Market Street Dave's Bar3z",
       "Shop hand the testbed chandlery3 zorkmids a game-hour",
       "Rope hand the Wharfside ropewalk2 zorkmids a game-hour",
     ]);
-    expect(text("play-block").split("(z is zorkmids, the game's money.)")).toHaveLength(2);
+    expect(text("play-block").split("Pays (zorkmids)")).toHaveLength(2);
     // ⭐ D83: the run's posted title is the only place the street is named.
     expect(text("play-block")).not.toMatch(/is buying supplies|a run/);
     expect(text("play-block").split("Market Street")).toHaveLength(2);
@@ -253,25 +253,25 @@ describe("the quiet state (HomeQuiet)", () => {
     expect(screen.getByTestId("coming-up")).toBeTruthy();
   });
 
-  it("Play with goods only: the Goods list and the gloss, no Gigs list (D81)", () => {
+  it("Play with goods only: the Goods list heads the figures, no Gigs list (D81)", () => {
     load({ ...QUIET, play: GOODS_ONLY });
     render(<StartScreen />);
     expect(screen.getAllByTestId("play-good")).toHaveLength(3);
     expect(screen.queryByTestId("play-gigs")).toBeNull();
-    expect(text("play-block")).toContain("(z is zorkmids, the game's money.)");
+    expect(text("play-block")).toContain("Pays (zorkmids)");
     expect(screen.queryByTestId("play-more")).toBeNull();
   });
 
-  it("Play with gigs only: the Gigs list, no Goods list and no gloss (D81)", () => {
+  it("Play with gigs only: the Gigs list, which heads the figures, no Goods list (D81)", () => {
     load({ ...QUIET, play: GIGS_ONLY });
     render(<StartScreen />);
     expect(screen.getAllByTestId("play-gig").map((r) => r.textContent)).toEqual([
-      "Courier: whatever Dave's Bar needs stocked, from Market Street Dave's Bar3z",
+      "Courier: whatever needs stocking, from Market Street Dave's Bar3z",
       "Shop hand the testbed chandlery3 zorkmids a game-hour",
       "Rope hand the Wharfside ropewalk2 zorkmids a game-hour",
     ]);
     expect(screen.queryByTestId("play-goods")).toBeNull();
-    expect(text("play-block")).not.toContain("z is zorkmids");
+    expect(text("play-block").split("Pays (zorkmids)")).toHaveLength(2);
     expect(text("order-inside")).toBe("Take an order inside");
   });
 

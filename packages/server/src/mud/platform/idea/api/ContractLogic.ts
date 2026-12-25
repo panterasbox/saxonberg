@@ -2503,8 +2503,9 @@ async function reconcileCourierRunOf(houseKey: string): Promise<void> {
 
 /**
  * ⭐ The run's title, worded once where it is posted (D83):
- * *Courier: whatever Dave's Bar needs stocked, from Market Street* — the
- * house's public name, and where its suppliers sell: each supplier
+ * *Courier: whatever needs stocking, from Market Street* —
+ * where its suppliers sell (the board and the page name the house beside
+ * it, so the title does not): each supplier
  * counter's locality by name (*Market Street*), else the supplier's own
  * public name; several, joined.
  */
@@ -2526,7 +2527,7 @@ async function courierTitle(house: Stuff & BusinessShape, needs: readonly Contra
     if (!places.includes(name)) places.push(name);
   }
   const from = places.length > 0 ? `, from ${GrammarApi.joinList(places)}` : "";
-  return `Courier: whatever ${EmploymentApi.organizationLabel(house)} needs stocked${from}`;
+  return `Courier: whatever needs stocking${from}`;
 }
 
 /** Close an open run nothing needs (D83): expired, its stake back to the house. */

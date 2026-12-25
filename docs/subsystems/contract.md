@@ -160,7 +160,7 @@ fills it, a farmer included) and the house's **one** courier run — the
 fifth clause template, `courier`: `item` the house's identity,
 `destinationPath` its purchasing seat's bench, no good named; reward the
 seat's duty's carriage; an open bounty escrowed at post; its words on the
-record (`title`, *Courier: whatever Dave's Bar needs stocked, from Market
+record (`title`, *Courier: whatever needs stocking, from Market
 Street*), worded once where it is posted.
 
 - **Kept by `ContractLogic.reconcileCourierRunOf`**, per house, in order: a

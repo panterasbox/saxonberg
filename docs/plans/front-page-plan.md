@@ -929,7 +929,7 @@ commits; tests that build those paths from pieces are read through the row, not 
     the other path pays 500 and the run's 300 returns; reconcile balanced in both).
   - **The words — worded once, where posted.** The run carries its title on the record (`ContractRecord.title`, B1:
     genuinely new field — searched `origin`, `actPhrase`, `namedActPhrase`, the gig paper: a run names no good, so its
-    clause has no phrase): *Courier: whatever Dave's Bar needs stocked, from Market Street* — the house's public name,
+    clause has no phrase): *Courier: whatever needs stocking, from Market Street* — the house's public name,
     and each supplier counter's locality by name (else the supplier's public name), joined. The board's line and the
     gig paper say it (`namedActPhrase`/`actPhrase` answer the title when set).
   - **The page.** `ContractApi.frontCouriers(limit)` (Public; B6: a run on a group's board is left off; a title, a
@@ -942,8 +942,8 @@ commits; tests that build those paths from pieces are read through the row, not 
     contract finders have always used; `logistics-forcing-function`'s Lounge assertion still named the haulage board
     and bench the bar left at D34 (it failed on the branch before this round).
   - ⚠ **Product gaps for the owner (B5/P16 — listed, not decided):** (1) the board's line for the run, *[4] Courier:
-    whatever Dave's Bar needs stocked, from Market Street — 3 zorkmids (open bounty — reward held in escrow)*; (2) the
-    page row's words, *Courier: whatever Dave's Bar needs stocked, from Market Street · Dave's Bar · 3z*; (3) the
+    whatever needs stocking, from Market Street — 3 zorkmids (open bounty — reward held in escrow)*; (2) the
+    page row's words, *Courier: whatever needs stocking, from Market Street · Dave's Bar · 3z*; (3) the
     turn-in names one sum for goods and run together (*pays out — 33 zorkmids …*) — no line names the run; (4) turning
     the run in on its own answers *Nothing pays out: the delivery isn't done.*; (5) with Gigs alone on the page, *3z*
     has no *(z is zorkmids …)* gloss (it sits under Goods); (6) one run per house however many places its suppliers
@@ -951,6 +951,11 @@ commits; tests that build those paths from pieces are read through the row, not 
     when it is posted. Dave's *"Looking for work?"* still fits: it hands a ticket to Market Street and says *"You're on
     the list. The board's by the door."* — the run is on that board; the list's record is named *runners*, the gig
     *Courier*.
+- **D84 — the courier line shortened, the money gloss dropped (R4, owner 2026-12-25).** The run's title is *Courier:
+  whatever needs stocking, from Market Street* (the house is named beside it on the page and by its board), and its pay
+  stays *3z* with no unit. *(z is zorkmids, the game's money.)* is gone — *"very heavy handed. our players are smart they
+  can figure these things out"*; a small *Pays (zorkmids)* heads the figures of the first list shown. *z* stays the mark:
+  it is easy to type in dialogue, so no glyph.
 
 ## ⭐⭐ Host placement
 

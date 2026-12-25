@@ -244,7 +244,7 @@ export class ContractApi {
   /**
    * ⭐ Play's courier runs on the front page (front-page D83): every house's
    * open courier run, on any board, as posted — its title (*Courier:
-   * whatever Dave's Bar needs stocked, from Market Street*), the house's
+   * whatever needs stocking, from Market Street*), the house's
    * public name and its reward as a fixed sum (*3z*), highest first; the top
    * `limit` and how many are open in all. Public and anonymous (B6): a run on
    * a board kept for a group is left off; nothing names a person, a path or

@@ -517,7 +517,7 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
     const run = await runs();
     expect(run).toHaveLength(1);
     expect(run[0]!.rewardMinor).toBe(REWARD * 100);
-    expect(run[0]!.title).toMatch(/^Courier: whatever .+ needs stocked, from .+$/);
+    expect(run[0]!.title).toMatch(/^Courier: whatever needs stocking, from .+$/);
     expect(BankingApi.escrowBalanceOf(run[0]!.contractId).minor).toBe(REWARD * 100);
     expect(asSystem(() => BankingApi.balanceOf(barAccount)).minor).toBe((200 - ORDER - REWARD) * 100);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);

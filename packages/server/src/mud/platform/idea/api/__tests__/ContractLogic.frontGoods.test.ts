@@ -226,7 +226,7 @@ describe('ContractApi.frontGoods — Play\'s goods (front-page D81)', () => {
 });
 
 describe("ContractApi.frontCouriers — Play's courier runs, as posted (front-page D83)", () => {
-  const TITLE = "Courier: whatever Dave's Bar needs stocked, from Market Street";
+  const TITLE = "Courier: whatever needs stocking, from Market Street";
   let runs: ContractRecord[];
 
   function run(id: string, reward: number, title = TITLE): ContractRecord {
@@ -249,10 +249,10 @@ describe("ContractApi.frontCouriers — Play's courier runs, as posted (front-pa
   });
 
   it("⭐ each open run as posted — its title, the house's public name, its reward as a fixed sum — highest first", async () => {
-    runs = [run('r1', 3), run('r2', 5, "Courier: whatever the Hearthworks needs stocked, from Rejection")];
+    runs = [run('r1', 3), run('r2', 5, "Courier: whatever needs stocking, from Rejection")];
     expect(await ContractApi.frontCouriers(3)).toEqual({
       rows: [
-        { words: "Courier: whatever the Hearthworks needs stocked, from Rejection", house: "Dave's Bar", pay: '5z' },
+        { words: "Courier: whatever needs stocking, from Rejection", house: "Dave's Bar", pay: '5z' },
         { words: TITLE, house: "Dave's Bar", pay: '3z' },
       ],
       total: 2,
