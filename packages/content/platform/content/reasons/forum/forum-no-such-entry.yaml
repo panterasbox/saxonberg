@@ -1,0 +1,7 @@
+# An entry the writer cannot name — `--quote` of a post on a board that is not
+# public, from another board: to them it is no entry (the words the forum
+# controllers already say).
+topic: shell.error
+facts:
+  entry: text
+says: "No entry '{{ entry }}'."

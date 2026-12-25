@@ -40,9 +40,11 @@
  * one careless inline tag unmasks a subtree.
  */
 
+import type { Reference } from './Reference';
 import { MixinApi, type AnyConstructor } from '../../api/mixin';
 import type { MmlNode } from '../../api/mml';
 import type { RenderBudget } from './RenderBudget';
+import type { Stuff } from '../stuff/Stuff';
 
 /**
  * A reveal level. 0 is open (the default for anything untagged — see
@@ -220,6 +222,193 @@ export interface RenderOptions {
    * the seam also lets a test drive link resolution without a database.
    */
   resolveLink?: (ref: string) => Promise<LinkTarget | null>;
+}
+
+/**
+ * The policies a body is stamped under (the tag-policy table's
+ * write-time rows): `rich` is the article dialect with the presentation
+ * set (a forum post, a press release), `spoiler` the chat dialect (a
+ * channel line, a dm), and `none` no markup at all — the text exactly as
+ * typed, only its `[[…]]` references and `@name` mentions stamped (a bill's
+ * provision line, whose line diff must stay honest: owner, after W8/W9).
+ */
+export type StampPolicy = 'spoiler' | 'rich' | 'none';
+
+/**
+ * The embeds an author places by `{{kind:target}}` on a line of its own
+ * (owner, after W8/W9): a law's provision, a help topic, a poll. A `rich`
+ * body only.
+ */
+export type EmbedKind = 'law' | 'help' | 'poll';
+
+/**
+ * ⭐ Per-call options for the **write-time** stamp
+ * (`WikiApi.stamp`). The writer is derived from the execution context,
+ * never passed. A later wave adds `quote` (the entry a reply quotes).
+ */
+export interface StampOptions {
+  policy: StampPolicy;
+  /**
+   * Mentions the composer's autocomplete already resolved (forums D7): the
+   * word as typed (no `@`) and the person picked, by identity path. A pick
+   * naming somebody the writer cannot name refuses the line
+   * (`mention-unknown`) — it is never dropped silently.
+   */
+  picks?: readonly MentionPick[];
+}
+
+/** One composer pick: the typed word and the person it names. */
+export interface MentionPick {
+  word: string;
+  /** The person's identity path. */
+  who: string;
+}
+
+/**
+ * One person a writer can name by a word (forums D7) — what
+ * `AcquaintanceMixin.peopleKnownAs` answers, and each choice of an
+ * ambiguous `@name`.
+ */
+export interface MentionChoice {
+  /** The person's identity path — what `<mention who>` stamps. */
+  who: string;
+  /** The name the writer knows them by. */
+  name: string;
+}
+
+/**
+ * What one `@word` names, for the stamp (forums D7): one person, nobody
+ * (the text stays as typed), more than one (the line is refused and the
+ * author asked which), or a composer pick the writer cannot name.
+ */
+export type MentionLookup =
+  | {
+      found: 'one';
+      who: string;
+      /** The person's full name as the writer knows them — the mention's caption (forums W12); absent: as typed. */
+      name?: string;
+    }
+  | { found: 'none' }
+  | {
+      found: 'many';
+      /** Each candidate worded for the asking line: `Remy (the Floor)`; and the address that names them alone. */
+      choices: readonly { words: string; write: string }[];
+    }
+  | { found: 'unknown' };
+
+/**
+ * What one `[[…]]` names, for the stamp (forums W2, ruling G1): one target,
+ * nothing (the text stays as typed), or more than one kind — the line is
+ * refused and the author asked which, as an ambiguous `@name` is.
+ */
+export type ReferenceLookup =
+  | { found: 'one'; ref: Reference }
+  | { found: 'none' }
+  | {
+      found: 'many';
+      /** Each candidate: its kind's words (`the law`) and the address that pins it (`[[law:votes-act]]`). */
+      choices: readonly { words: string; write: string }[];
+    };
+
+/**
+ * The stamp's options as the registry hands them to the renderer: the
+ * caller's, plus the reference resolver — injected, like `resolveLink`,
+ * so the renderer imports neither the forums nor the help catalogue.
+ */
+export interface StampResolveOptions extends StampOptions {
+  resolveReference?: (typed: string) => Promise<ReferenceLookup>;
+  /** Who one `@word` names (no `@`) — injected by the registry from the writer's acquaintances. */
+  resolveMention?: (word: string) => Promise<MentionLookup>;
+  /**
+   * The stamped tag one `{{kind:target}}` line places (`<law path provision>`,
+   * `<help id>`, `<poll path>`), or null when the writer names nothing
+   * they may read there — the line then stays as typed.
+   */
+  resolveEmbed?: (kind: EmbedKind, target: string) => Promise<MmlNode | null>;
+}
+
+/**
+ * What a stamp produced: the MML to store, and what the surface that owns
+ * the write does with it after its own gates pass. ⚠ A stamp never
+ * notifies — `mentions` is who was named (identity paths), and the
+ * surface tells them.
+ */
+export type StampAnswer = StampDone | StampRefused;
+
+/**
+ * A stamp the writer must settle first: `[[…]]` named more than one kind
+ * (`reference-ambiguous`), `@name` more than one person
+ * (`mention-ambiguous`), or a pick nobody the writer knows
+ * (`mention-unknown`). Nothing is stored and nobody is told.
+ */
+export type StampRefused =
+  | {
+      ok: false;
+      reason: 'reference-ambiguous';
+      facts: {
+        /** The title as typed (`Votes Act`). */
+        title: string;
+        /** The kinds it named, worded: `the wiki page, the law`. */
+        choices: string;
+        /** The addresses that pin each: `[[wiki:Votes Act]] or [[law:votes-act]]`. */
+        writes: string;
+      };
+    }
+  | {
+      ok: false;
+      /** `@Re` named more than one person the writer knows (D7). */
+      reason: 'mention-ambiguous';
+      facts: {
+        /** The word as typed, without its `@` (`Re`). */
+        word: string;
+        /** The people it named, worded: `Remy (the Floor), Reese (Help)`. */
+        choices: string;
+        /** The words that name each alone: `@Remy or @Reese`. */
+        writes: string;
+      };
+    }
+  | {
+      ok: false;
+      /** A composer pick naming somebody the writer cannot name (D7, P3). */
+      reason: 'mention-unknown';
+      facts: { word: string };
+    };
+
+/** A stamped body, ready to store. */
+export interface StampDone {
+  ok: true;
+  /** The stamped MML — the trust boundary: nothing typed becomes a stamp after this. */
+  body: string;
+  /** Identity paths of the people the body mentions. */
+  mentions: readonly string[];
+  /** A mass mention, if the body made one. */
+  mass: 'here' | 'channel' | null;
+  /** Whether the body carries a stamped web reference. */
+  hasLink: boolean;
+}
+
+/**
+ * Per-call options for the **read-time** render of a stamped body
+ * (`WikiApi.renderStamped`): the policy's embeds resolved, spoilers gated
+ * for the reader.
+ */
+export interface StampedRenderOptions {
+  /** The policy the body was stamped under. */
+  policy: StampPolicy;
+  /**
+   * The path the body is posted at (a forum post's subject). Whoever holds
+   * the pen there reads at level 2 — the subject's analog of a wiki
+   * namespace's owners. Absent, that rung is not offered.
+   */
+  path?: string;
+  /**
+   * ⚠ The person the render is FOR, when no command of theirs is running —
+   * a subscription push re-projecting for each viewer, where the ambient
+   * context is whoever's write woke it. Absent, the acting author (as
+   * `render`). Only the renderer's admitted callers can pass it, and each
+   * passes the holder of the session the output goes to.
+   */
+  reader?: Stuff;
 }
 
 /** Where a resolved `[[Page]]` points. */

@@ -306,6 +306,25 @@ Minister* (each *none.* when empty) and *Recently* (omitted when empty;
 every closed bill of the day, newest first, and a veto while the vetoed
 bill is still on the floor).
 
+### ⭐ Provision lines carry links and mentions (forums build, W9b)
+
+At `bill file` (a new bill or a later version) each provision's `text` is
+**stamped as its author** under the `none` policy: the line escaped whole,
+`[[…]]` stamped as a reference (`[[law:votes-act]]` → the law's board), an
+`@name` the author knows as a mention, a bare web address as a web
+reference — and **no other markup**, no headings, no emphasis (owner,
+after W8/W9: so the line diff stays honest). ⭐ **The law text stays as
+typed**: the stamped lines are kept beside it on the version
+(`BillVersion.marked`, provision id → MML), so `diffOf` compares exactly
+what was written and enactment copies a plain law. `BillView` gains
+`textMml` / `diffMml` (one-for-one with `text`/`diff`; a removed `-` line
+is the law's own, shown as written), and the Govern bill page renders
+those through `MmlRenderer` — a link opens `forum read`, a mention
+`score`. The CLI `bill <n>` still prints the source lines (`[[law:…]]`,
+`@Bo`). An ambiguous name refuses the filing with the stamp's own row. A
+mention in a bill **notifies nobody** (not ruled — as a release's).
+`WikiApi.stamp` admits `FloorLogic`.
+
 ## The houses
 
 ### How a house counts — cited from law (the standing build, D35–D37)
@@ -723,6 +742,8 @@ an open screen at the next floor write or a re-opened page.
 
 ## History
 
+- **The forums build (2026-12, `ebdfc0fd76`)** — provision lines stamp
+  links and mentions (`BillVersion.marked`, `textMml`/`diffMml`).
 - **The floor build (2026-12)** — W0 the Labor House, the faucets off, the
   consumer grant, staged standing; W1 the vote substrate's standing and
   ranked counts, the conviction store folded in; W2–W3 subjects at paths;

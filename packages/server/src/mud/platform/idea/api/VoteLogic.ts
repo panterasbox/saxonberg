@@ -33,6 +33,7 @@ import { User } from '../../../lib/identity/User';
 import type {
   HouseRuleShares,
   OwnedVoteSpec,
+  PollEmbed,
   PollAsked,
   PollDone,
   PollRow,
@@ -159,6 +160,24 @@ export class VoteLogic extends ApiLogic {
     const vote = await this.voteTyped(which, under);
     if (vote instanceof Refusal) return vote;
     return this.rowOf(vote);
+  }
+
+  /** See {@link VoteApi.embed}. */
+  @CallSecurity(VoteApiCallers)
+  public async embed(path: string): Promise<PollEmbed | null> {
+    this.requireRecord('embed');
+    // The reader's read rule first, whether or not a vote is there.
+    if (!(await AccessApi.mayRead(path))) return null;
+    const vote = await this.readVote(path);
+    // Only what the poll surfaces see: a vote of the floor is the floor's.
+    if (vote === null || VoteLogic.pollsOf([vote]).length === 0) return null;
+    return {
+      row: await this.rowOf(vote),
+      parent: vote.parent,
+      answers: [...vote.answers],
+      // ⭐ The substrate's own two checks, the ones `vote` makes — never re-derived.
+      votable: this.voterOfActor() !== null && vote.isOpen(),
+    };
   }
 
   /** See {@link VoteApi.ask}. */

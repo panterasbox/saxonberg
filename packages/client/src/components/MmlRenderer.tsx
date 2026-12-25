@@ -32,7 +32,7 @@ import { tokens } from './ui';
 import { useSpoilerOpen } from './doc/blocks';
 import { Tip } from './tooltip/Tip';
 import type { TipSpec } from './tooltip/useTip';
-import { thingTip, termTip } from '../services/tooltipSource';
+import { personTip, thingTip, termTip } from '../services/tooltipSource';
 import { commandDoc, detailDoc, wayDoc } from './doc/docs';
 import type { TooltipDoc, WhenForm } from '@saxonberg/types';
 import { formatWhen } from '../lib/stream/showTime';
@@ -118,11 +118,26 @@ interface MmlRendererProps {
    */
   viewerStuffId?: string;
   /**
+   * ⭐ Viewer's own identity path (forums W3). A stamped
+   * `<mention who="…">` (a chat line, a post) names a PERSON, not a body
+   * here — it lights as your own name when `who` is this.
+   */
+  viewerIdentityPath?: string;
+  /**
    * ⭐ Rendering inside a document (a tooltip's prose). Links draw the
    * tooltip grammar — a term dotted, a thing underlined, a command boxed —
    * which the scrollback does not (tooltips D8).
    */
   inDoc?: boolean;
+  /**
+   * ⭐ Render as an ARTICLE (forums W12 — a post, a comment): the body's
+   * paragraphs are paragraphs, a `<list>` is a real bulleted or numbered
+   * list, and quotes, code, headings and tables stand as blocks with room
+   * around them. The chat line's inline flow (lists as `- ` lines, one
+   * pre-wrapped run) is the default and stays what every log template
+   * reads.
+   */
+  article?: boolean;
 }
 
 /**
@@ -183,6 +198,101 @@ function commandForLink(href: string): string | null {
   // mudq: — inert; any other scheme — inert (renderer paints styled
   // text with no click handler).
   return null;
+}
+
+/**
+ * ⭐ **The open table** (forums D6): a `<ref kind to>` opens its target with
+ * a FIXED read-only verb chosen here, by kind — the author chose only the
+ * target, which the server stamped. No `ref` ever reaches `commandForLink`,
+ * so no reference can run a command its author wrote. A law opens as the
+ * Govern screen opens one: its subject's board. A kind not in this table
+ * renders as inert text. `web` is not here: it opens a tab, never a command.
+ */
+const REF_OPENERS: Readonly<Record<string, (to: string) => string>> = {
+  // `wiki read`, never bare `wiki <page>`: a page named `history` is a page.
+  wiki: (to) => `wiki read ${to}`,
+  help: (to) => `help ${to}`,
+  board: (to) => `forum read ${to}`,
+  law: (to) => `forum read ${to}`,
+  // Owner, after W2: a bill opens in the Compact's legislature; a thread
+  // or a post opens the thread it is in.
+  bill: (to) => `bill ${to}`,
+  thread: (to) => `forum read ${to}`,
+  post: (to) => `forum read ${to}`,
+};
+
+/**
+ * A target the open verb may carry: one word of names, paths and handles.
+ * The wiki's `all` policy lets an author TYPE a `<ref>`, so the client
+ * re-checks what the server would have stamped — no space, no quote, no
+ * second command smuggled into the line, and ⭐ no leading `-`: a target is
+ * never read as an option (the forums /finalize audit).
+ */
+const REF_TARGET = /^[A-Za-z0-9_./:][A-Za-z0-9_./:-]*$/;
+
+/**
+ * ⚠ The words an opener's verb takes as a SUBCOMMAND (its view's
+ * `subcommands:`) — a target that is one would run that act, not open a
+ * page, so it is inert. Only for an opener whose verb reads its bare
+ * argument (`help <topic>`, `bill <which>`); the others name their read.
+ */
+const REF_RESERVED: Readonly<Record<string, ReadonlySet<string>>> = {
+  help: new Set(['verb', 'api', 'search']),
+  bill: new Set([
+    'draft', 'file', 'second', 'support', 'oppose', 'drop', 'recuse',
+    'delegate', 'delegates', 'amend', 'sign', 'veto',
+  ]),
+};
+
+/** The command a reference's click sends, or `null` (inert): an unknown kind, or a target that is not one word. */
+export function commandForRef(kind: string, to: string): string | null {
+  const open = REF_OPENERS[kind];
+  if (open === undefined || !REF_TARGET.test(to)) return null;
+  if (REF_RESERVED[kind]?.has(to.toLowerCase())) return null;
+  return open(to);
+}
+
+/**
+ * Opens a reference on the screen instead of sending its command — `true`
+ * when it did. A mode provides one (Chat: a board, law, thread or post opens
+ * in Post mode); the default opens nothing and the click sends its command.
+ */
+export type RefOpener = (kind: string, to: string) => boolean;
+
+export const RefOpenerContext = React.createContext<RefOpener>(() => false);
+
+/** The mark a pinned line carries (forums D19) — the forum's own pin. */
+export const PIN_MARK = '📌 ';
+
+/** A player's identity path (`<mention who>`), its playerId captured. */
+const PLAYER_IDENTITY = /^\/platform\/agent\/Avatar\/([A-Za-z0-9_-]+)$/;
+
+/**
+ * The command a mention's click sends (forums G5): a player's public card,
+ * `score @<id>` — MQL's anchor for one player anywhere. A mention of anyone
+ * else (an NPC) is not a player's card, and renders as it always did.
+ */
+export function commandForMention(who: string): string | null {
+  const m = PLAYER_IDENTITY.exec(who);
+  return m === null ? null : `score @${m[1]}`;
+}
+
+/** A mention's own words, without its `@` — the person tooltip's heading when you know no other name. */
+function mentionWords(nodes: readonly MmlNode[]): string {
+  const flat = (ns: readonly MmlNode[]): string => ns.map((n) => (n.kind === 'text' ? n.text : flat(n.children))).join('');
+  return flat(nodes).replace(/^@/, '');
+}
+
+/** A `web` reference's address and domain — `http:`/`https:` only, re-checked here; else `null`. */
+export function webTarget(to: string): { href: string; domain: string } | null {
+  try {
+    const url = new URL(to);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    return { href: url.href, domain: url.hostname.replace(/^www\./, '') };
+  } catch {
+    // @quiet not silent: a target that is not a URL renders inert
+    return null;
+  }
 }
 
 /**
@@ -363,6 +473,11 @@ const InertLinkSpan = styled.span`
   font-style: italic;
 `;
 
+/** A `web` reference's domain, shown after its link. */
+const WebDomain = styled.span`
+  color: ${tokens.color.fgMuted};
+`;
+
 /**
  * Speech body — rendered as plain text in quotes (the body itself
  * carries the `"..."` characters, and the framing "X says," precedes
@@ -419,6 +534,158 @@ const MentionSpan = styled.span<{ $self: boolean }>`
   padding: ${(p) => (p.$self ? '0 2px' : '0')};
   border-radius: ${(p) => (p.$self ? tokens.radius.sm : '0')};
 `;
+
+/* ── A post's article body (forums W12) ─────────────────────────── */
+
+/**
+ * ⭐ A post reads like a post: paragraphs with air between them, real
+ * lists, quotes and code set apart as blocks — the space between blocks
+ * is what tells a reader where one thought ends. Sized at the prose step
+ * of the type ramp, at a reading measure.
+ */
+const ArticleBox = styled.div`
+  font-size: 15px;
+  line-height: 1.55;
+  color: ${tokens.color.fg};
+  max-width: 46rem;
+  overflow-wrap: anywhere;
+  /* Doubled (&&) so it outranks each block's own reset margin. */
+  && > * {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+  && > * + * {
+    margin-top: 0.75em;
+  }
+  && > p {
+    white-space: pre-wrap;
+  }
+  /* A post's headings step up from its body (the wiki's step down inside a message column). */
+  && > [data-heading="1"] {
+    font-size: 1.45em;
+    margin-top: 1em;
+  }
+  && > [data-heading="2"] {
+    font-size: 1.25em;
+    margin-top: 0.9em;
+  }
+  && > [data-heading="3"] {
+    font-size: 1.1em;
+    margin-top: 0.85em;
+  }
+  && > [data-heading]:first-child {
+    margin-top: 0;
+  }
+  && blockquote {
+    margin-left: 0;
+    margin-right: 0;
+    padding: 2px 0 2px 12px;
+    border-left: 3px solid ${tokens.color.borderEmphasis};
+    color: ${tokens.color.fgDim};
+  }
+  && blockquote > * + * {
+    margin-top: 0.6em;
+  }
+  && blockquote > p {
+    white-space: pre-wrap;
+  }
+  && > pre {
+    padding: 8px 10px;
+    font-size: 13px;
+    line-height: 1.45;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  & table {
+    font-size: 14px;
+  }
+  & th,
+  & td {
+    padding: 4px 10px;
+  }
+`;
+
+const ArticleP = styled.p`
+  margin: 0;
+`;
+
+const ArticleUl = styled.ul`
+  margin: 0;
+  padding-left: 1.4em;
+  & & {
+    margin-top: 0.2em;
+  }
+  & > li + li {
+    margin-top: 0.2em;
+  }
+`;
+
+const ArticleOl = styled.ol`
+  margin: 0;
+  padding-left: 1.6em;
+  & > li + li {
+    margin-top: 0.2em;
+  }
+`;
+
+/** Tags that stand as their own block in an article. */
+const ARTICLE_BLOCKS: ReadonlySet<string> = new Set([
+  'list', 'blockquote', 'pre', 'h1', 'h2', 'h3', 'table', 'image', 'law', 'help', 'poll', 'quote',
+]);
+
+/** A run of nodes without the blank lines at its two ends. */
+function trimEdges(nodes: readonly MmlNode[]): MmlNode[] {
+  const out = [...nodes];
+  const first = out[0];
+  if (first?.kind === 'text') out[0] = { kind: 'text', text: first.text.replace(/^\s+/, '') };
+  const lastIdx = out.length - 1;
+  const last = out[lastIdx];
+  if (last?.kind === 'text') out[lastIdx] = { kind: 'text', text: last.text.replace(/\s+$/, '') };
+  return out.filter((n) => n.kind !== 'text' || n.text !== '');
+}
+
+/**
+ * An article's top-level nodes as blocks: a block tag stands alone; the
+ * inline runs between them split into paragraphs at every blank line.
+ */
+function articleBlocks(nodes: readonly MmlNode[]): Array<{ block: MmlNode } | { para: MmlNode[] }> {
+  const out: Array<{ block: MmlNode } | { para: MmlNode[] }> = [];
+  let para: MmlNode[] = [];
+  const flush = (): void => {
+    const trimmed = trimEdges(para);
+    if (trimmed.length > 0) out.push({ para: trimmed });
+    para = [];
+  };
+  for (const node of nodes) {
+    if (node.kind === 'tag' && ARTICLE_BLOCKS.has(node.tag)) {
+      flush();
+      out.push({ block: node });
+      continue;
+    }
+    if (node.kind === 'text' && /\n[ \t]*\n/.test(node.text)) {
+      const parts = node.text.split(/\n[ \t]*\n+/);
+      parts.forEach((part, i) => {
+        if (i > 0) flush();
+        if (part !== '') para.push({ kind: 'text', text: part });
+      });
+      continue;
+    }
+    para.push(node);
+  }
+  flush();
+  return out;
+}
+
+/** An article's nodes rendered as its blocks — paragraphs and block tags. */
+function renderArticleBlocks(nodes: readonly MmlNode[], ctx: RenderCtx): React.ReactNode[] {
+  return articleBlocks(nodes).map((b, i) =>
+    'block' in b ? (
+      <React.Fragment key={i}>{renderNode(b.block, i, ctx)}</React.Fragment>
+    ) : (
+      <ArticleP key={i}>{renderNodes(b.para, ctx)}</ArticleP>
+    ),
+  );
+}
 
 /* ── Long-form article treatments (the wiki build) ───────────────── */
 
@@ -491,8 +758,11 @@ const TableHeaderCell = styled.th`
  * the level rides a data attribute for the stylesheet overlay.
  */
 const SpoilerSpan = styled.span<{ $revealed: boolean }>`
+  /* Hidden: a hatched bar, so it reads as something covered, not a gap. */
   background: ${(p) =>
-    p.$revealed ? 'transparent' : tokens.color.surfaceAlt};
+    p.$revealed
+      ? 'transparent'
+      : `repeating-linear-gradient(135deg, ${tokens.color.surfaceAlt} 0 6px, ${tokens.color.hatch} 6px 12px)`};
   color: ${(p) => (p.$revealed ? 'inherit' : 'transparent')};
   border-radius: ${tokens.radius.sm};
   cursor: ${(p) => (p.$revealed ? 'inherit' : 'pointer')};
@@ -551,6 +821,7 @@ interface RenderCtx {
   onCommandClick: (command: string) => void;
   onCommandPreview: (command: string | null) => void;
   viewerStuffId?: string;
+  viewerIdentityPath?: string;
   /**
    * How many `<list>` levels enclose the node being rendered. Absent
    * (or 0) at the top; each nested `<list>` renders its markers one
@@ -560,6 +831,10 @@ interface RenderCtx {
   listDepth?: number;
   /** Inside a tooltip's prose — see {@link MmlRendererProps.inDoc}. */
   inDoc?: boolean;
+  /** The screen's own opener for a reference ({@link RefOpenerContext}). */
+  openRef: RefOpener;
+  /** Rendering an article — see {@link MmlRendererProps.article}. */
+  article?: boolean;
 }
 
 function renderNode(
@@ -584,8 +859,21 @@ function renderNode(
     case 'code':
       return <CodeSpan key={key}>{children}</CodeSpan>;
     case 'pre':
+      if (ctx.article) {
+        // A fenced block's own line breaks after ``` and before the closing
+        // fence are not part of the code (W12 — the block opened on a blank line).
+        const inner = node.children.map((c, i, all) =>
+          c.kind !== 'text'
+            ? c
+            : { kind: 'text' as const, text: c.text.replace(i === 0 ? /^\n/ : /$^/, '').replace(i === all.length - 1 ? /\n$/ : /$^/, '') },
+        );
+        return <PreBlock key={key}>{renderNodes(inner, ctx)}</PreBlock>;
+      }
       return <PreBlock key={key}>{children}</PreBlock>;
     case 'blockquote':
+      // In an article a quote holds blocks of its own (a `--quote` reply
+      // quotes a whole post): its paragraphs, lists and tables, spaced.
+      if (ctx.article) return <Blockquote key={key} data-article-quote="">{renderArticleBlocks(node.children, ctx)}</Blockquote>;
       return <Blockquote key={key}>{children}</Blockquote>;
     case 'strike':
       return <StrikeSpan key={key}>{children}</StrikeSpan>;
@@ -627,20 +915,62 @@ function renderNode(
       // No wrapper styling — `<msg>` is a region marker the
       // per-message-type templates consume for layout (chat's
       // hanging-indent column). For inline rendering it passes
-      // through.
-      return <React.Fragment key={key}>{children}</React.Fragment>;
-    case 'mention': {
-      const matchesViewer =
-        ctx.viewerStuffId !== undefined &&
-        node.attrs['stuff-id'] === ctx.viewerStuffId;
+      // through, behind its pin mark when the line is pinned (forums D19).
       return (
+        <React.Fragment key={key}>
+          {node.attrs.pinned === 'true' ? PIN_MARK : null}
+          {children}
+        </React.Fragment>
+      );
+    case 'mention': {
+      // A room mention names a body you perceive (`stuff-id`); a chat or
+      // post mention names a person (`who`, an identity path).
+      const matchesViewer =
+        (ctx.viewerStuffId !== undefined && node.attrs['stuff-id'] === ctx.viewerStuffId) ||
+        (ctx.viewerIdentityPath !== undefined && node.attrs.who === ctx.viewerIdentityPath);
+      const mention = (
         <MentionSpan key={key} $self={matchesViewer}>
           {children}
         </MentionSpan>
       );
+      // ⭐ A person's mention opens their public card (forums G5): the
+      // click sends `score @<id>`, MQL's anchor for one player anywhere.
+      const cmd = commandForMention(node.attrs.who ?? '');
+      if (cmd === null) return mention;
+      // ⭐ Hover says who it is (W11): your relationship, their public card.
+      return (
+        <Tip key={key} tip={personTip(node.attrs.who ?? '', mentionWords(node.children), cmd)}>
+          <ClickableSpan
+            data-mention
+            onClick={(e) => handleAffordanceClick(e, cmd, ctx.onCommandClick)}
+            onContextMenu={(e) => {
+              e.preventDefault();
+              copyCommand(cmd);
+            }}
+            onMouseEnter={() => ctx.onCommandPreview(cmd)}
+            onMouseLeave={() => ctx.onCommandPreview(null)}
+            {...linkKeys(cmd, ctx.onCommandClick)}
+          >
+            {mention}
+          </ClickableSpan>
+        </Tip>
+      );
     }
     case 'list': {
       const ordered = node.attrs.ordered === 'true';
+      if (ctx.article) {
+        const items = node.children.filter(
+          (c): c is Extract<MmlNode, { kind: 'tag' }> => c.kind === 'tag' && c.tag === 'li',
+        );
+        const List = ordered ? ArticleOl : ArticleUl;
+        return (
+          <List key={key}>
+            {items.map((li, liIdx) => (
+              <li key={liIdx}>{renderNodes(trimEdges(li.children), ctx)}</li>
+            ))}
+          </List>
+        );
+      }
       // v1 inline rendering: emit children with a separator. The
       // Wave 2 layout-library lift turns this into proper <ol>/<ul>
       // with indent + bullets.
@@ -676,7 +1006,7 @@ function renderNode(
     case 'h3': {
       const level = Number(node.tag.slice(1)) as 1 | 2 | 3;
       return (
-        <Heading key={key} $level={level} id={node.attrs.anchor}>
+        <Heading key={key} $level={level} id={node.attrs.anchor} data-heading={level}>
           {children}
         </Heading>
       );
@@ -727,6 +1057,47 @@ function renderNode(
           {children}
         </React.Fragment>
       );
+    case 'ref': {
+      const to = node.attrs.to ?? '';
+      if (node.attrs.kind === 'web') {
+        const web = webTarget(to);
+        if (web === null) return <InertLinkSpan key={key}>{children}</InertLinkSpan>;
+        // Shown with its domain, opened in a new tab that cannot reach back.
+        return (
+          <React.Fragment key={key}>
+            <WebLink href={web.href} target="_blank" rel="noopener noreferrer nofollow">
+              {children}
+            </WebLink>{' '}
+            <WebDomain>({web.domain})</WebDomain>
+          </React.Fragment>
+        );
+      }
+      const kind = node.attrs.kind ?? '';
+      const cmd = commandForRef(kind, to);
+      if (cmd === null) return <InertLinkSpan key={key}>{children}</InertLinkSpan>;
+      // The screen may open it itself (Chat mode: in Post mode); else the click sends `cmd`.
+      const open = (c: string): void => {
+        if (!ctx.openRef(kind, to)) ctx.onCommandClick(c);
+      };
+      return (
+        <Tip key={key} tip={termTip(cmd) ?? commandDoc(cmd)}>
+          <ClickableSpan
+            data-ref-kind={node.attrs.kind}
+            $grammar={ctx.inDoc ? 'term' : undefined}
+            onClick={(e) => handleAffordanceClick(e, cmd, open)}
+            onContextMenu={(e) => {
+              e.preventDefault();
+              copyCommand(cmd);
+            }}
+            onMouseEnter={() => ctx.onCommandPreview(cmd)}
+            onMouseLeave={() => ctx.onCommandPreview(null)}
+            {...linkKeys(cmd, open)}
+          >
+            {children}
+          </ClickableSpan>
+        </Tip>
+      );
+    }
     case 'link': {
       const href = node.attrs.href ?? '';
       // ⭐ An https link is LIVE (owner, cms W4): a real anchor, a new tab,
@@ -805,18 +1176,25 @@ export function MmlRenderer({
   onCommandClick,
   onCommandPreview,
   viewerStuffId,
+  viewerIdentityPath,
   inDoc,
+  article,
 }: MmlRendererProps) {
   const tree = React.useMemo(() => parseMml(text), [text]);
+  // Your own identity path, unless the caller renders as somebody else.
+  const selfIdentityPath = useStore((s) => s.selfIdentityPath);
+  const identity = viewerIdentityPath ?? selfIdentityPath ?? undefined;
+  const openRef = React.useContext(RefOpenerContext);
 
-  return (
-    <>
-      {renderNodes(tree, {
-        onCommandClick,
-        onCommandPreview,
-        viewerStuffId,
-        ...(inDoc ? { inDoc } : {}),
-      })}
-    </>
-  );
+  const ctx: RenderCtx = {
+    onCommandClick,
+    onCommandPreview,
+    openRef,
+    viewerStuffId,
+    ...(identity !== undefined ? { viewerIdentityPath: identity } : {}),
+    ...(inDoc ? { inDoc } : {}),
+    ...(article ? { article } : {}),
+  };
+  if (article) return <ArticleBox data-article="">{renderArticleBlocks(tree, ctx)}</ArticleBox>;
+  return <>{renderNodes(tree, ctx)}</>;
 }

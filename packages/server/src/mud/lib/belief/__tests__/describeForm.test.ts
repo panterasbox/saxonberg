@@ -126,19 +126,20 @@ describe('somebody you know', () => {
 });
 
 describe('⚠⚠ a channel is not looking at you', () => {
-  it('bare is the name, with no viewer at all', () => {
+  it('bare is the name in full (given and surname, no title), with no viewer at all', () => {
     const b = being('Mitch', 'city guard');
-    expect(b.describeFor(undefined, 'bare')).toBe('Mitch');
+    expect(b.describeFor(undefined, 'bare')).toBe('Mitch Hodgemeyere');
   });
 
   it('bare is the name to a total stranger — the channel is not perceiving', () => {
     const v = makeStuff(() => new Viewer());
     const b = being('Mitch', 'city guard');
-    // The SAME viewer reads "a city guard" when looking, and "Mitch"
-    // when reading a channel that forbids anonymity. Both are correct:
-    // the two questions are not the same question.
+    // The SAME viewer reads "a city guard" when looking, and "Mitch
+    // Hodgemeyere" when reading a channel that forbids anonymity. Both are
+    // correct: the two questions are not the same question. (A channel
+    // names a person in full — forums W12.)
     expect(b.describeFor(v, 'concise')).toBe('a city guard');
-    expect(b.describeFor(v, 'bare')).toBe('Mitch');
+    expect(b.describeFor(v, 'bare')).toBe('Mitch Hodgemeyere');
   });
 
   it('⭐ handle never leaks the name, whoever is reading', () => {

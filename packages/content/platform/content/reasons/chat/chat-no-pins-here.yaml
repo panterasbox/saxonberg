@@ -1,0 +1,5 @@
+# `chat pin` / `chat unpin` on a line in a group DM: an ad-hoc DM has no
+# path, and so no pins (forums D19). Words approved by the owner after W5.
+topic: shell.error
+facts: {}
+says: "Group messages have no pins."

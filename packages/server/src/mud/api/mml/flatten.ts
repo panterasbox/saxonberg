@@ -126,6 +126,13 @@ function flattenNode(n: MmlNode): string {
     // to on exactly the surfaces that have no client to un-hide it.
     case 'spoiler':
       return inner;
+    // A reference flattens to its label; a `web` one adds its domain,
+    // `label (domain)`, so a terminal reader sees where it goes (forums D6).
+    case 'ref': {
+      if (n.attrs.kind !== 'web') return inner;
+      const domain = webDomain(n.attrs.to ?? '');
+      return domain === null ? inner : `${inner} (${domain})`;
+    }
     // Identity / role / inline tags: children verbatim. The
     // tagging layer is for rendering; flatten just emits the
     // already-escaped text.
@@ -139,5 +146,17 @@ function flattenNode(n: MmlNode): string {
     // are the server's words for the instant (front-page D4).
     default:
       return inner;
+  }
+}
+
+/** A web reference's host without `www.`, or null when `to` is not an http(s) URL. */
+function webDomain(to: string): string | null {
+  try {
+    const url = new URL(to);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    return url.hostname.replace(/^www\./, '') || null;
+  } catch {
+    // @quiet not silent: a target that is not a URL flattens to its label alone
+    return null;
   }
 }

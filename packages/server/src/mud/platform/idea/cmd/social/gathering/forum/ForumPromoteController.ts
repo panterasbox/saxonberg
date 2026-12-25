@@ -25,7 +25,8 @@ export default class ForumPromoteController extends ForumControllerBase {
     }
     const named = await ForumsApi.resolveBoard(actor, handle);
     if (!named.ok) return this.refuse(context, named);
-    const thread = await ForumsApi.getEntry(threadId);
+    const found = await ForumsApi.findEntry(threadId);
+    const thread = found.ok ? found.entry : null;
     if (!thread || thread.getSubject() !== named.board.subject.getPath()) {
       return this.fail(context, `No thread '${threadId}'.`, 'no-such-thread');
     }

@@ -396,6 +396,121 @@ describe("⭐ a wiki article's picture renders (species walk station 15)", () =>
   });
 });
 
+describe("MmlRenderer — references only open (forums D6)", () => {
+  it("a wiki ref sends the fixed open verb for its target", () => {
+    const { onCommandClick } = renderRenderer('see <ref kind="wiki" to="main:votes-act">Votes Act</ref>');
+    fireEvent.click(screen.getByText("Votes Act"));
+    expect(onCommandClick).toHaveBeenCalledWith("wiki read main:votes-act");
+  });
+
+  it("a law and a board open their subject's board; help opens help", () => {
+    const { onCommandClick } = renderRenderer(
+      '<ref kind="law" to="/compact/legislature/floor/votes-act">Votes Act</ref> ' +
+        '<ref kind="board" to="/forum/tavern-talk">Tavern</ref> <ref kind="help" to="command.chat">chat</ref>',
+    );
+    fireEvent.click(screen.getByText("Votes Act"));
+    fireEvent.click(screen.getByText("Tavern"));
+    fireEvent.click(screen.getByText("chat"));
+    expect(onCommandClick.mock.calls.map((c) => c[0])).toEqual([
+      "forum read /compact/legislature/floor/votes-act",
+      "forum read /forum/tavern-talk",
+      "help command.chat",
+    ]);
+  });
+
+  it("a bill opens `bill <n>`; a thread and a post open `forum read <id>` (owner, after W2)", () => {
+    const id = "0123456789abcdef01234567";
+    const { onCommandClick } = renderRenderer(
+      `<ref kind="bill" to="12">Votes Act amendment</ref> <ref kind="thread" to="${id}">Sundays?</ref> ` +
+        `<ref kind="post" to="${id}">Yes — Dave</ref>`,
+    );
+    fireEvent.click(screen.getByText("Votes Act amendment"));
+    fireEvent.click(screen.getByText("Sundays?"));
+    fireEvent.click(screen.getByText("Yes — Dave"));
+    expect(onCommandClick.mock.calls.map((c) => c[0])).toEqual(["bill 12", `forum read ${id}`, `forum read ${id}`]);
+  });
+
+  it("a target that is not one word, or an unknown kind, is inert — nothing a click could smuggle", () => {
+    const { onCommandClick } = renderRenderer(
+      '<ref kind="wiki" to="x; give all to bo">evil</ref> <ref kind="mudcmd" to="look">odd</ref>',
+    );
+    fireEvent.click(screen.getByText("evil"));
+    fireEvent.click(screen.getByText("odd"));
+    expect(onCommandClick).not.toHaveBeenCalled();
+  });
+
+  it("⭐ a target that starts with `-`, or is a subcommand of a verb that reads its bare word, is inert (the /finalize audit)", () => {
+    const { onCommandClick } = renderRenderer(
+      '<ref kind="wiki" to="--delete">a</ref> <ref kind="board" to="-x">b</ref> ' +
+        '<ref kind="help" to="search">c</ref> <ref kind="bill" to="Sign">d</ref> <ref kind="wiki" to="history">e</ref>',
+    );
+    for (const word of ["a", "b", "c", "d"]) fireEvent.click(screen.getByText(word));
+    expect(onCommandClick).not.toHaveBeenCalled();
+    // A wiki page named like a subcommand opens as a page: the open verb names its read.
+    fireEvent.click(screen.getByText("e"));
+    expect(onCommandClick).toHaveBeenCalledWith("wiki read history");
+  });
+
+  it("a web ref is an anchor to a new tab, shown with its domain, and sends no command", () => {
+    const { onCommandClick } = renderRenderer('source <ref kind="web" to="https://www.example.com/a">https://www.example.com/a</ref>');
+    const a = screen.getByText("https://www.example.com/a").closest("a")!;
+    expect(a.getAttribute("href")).toBe("https://www.example.com/a");
+    expect(a.getAttribute("target")).toBe("_blank");
+    expect(a.getAttribute("rel")).toContain("noopener");
+    expect(screen.getByText("(example.com)")).toBeDefined();
+    fireEvent.click(a);
+    expect(onCommandClick).not.toHaveBeenCalled();
+  });
+
+  it("a web ref with any other scheme is inert", () => {
+    renderRenderer('<ref kind="web" to="javascript:alert(1)">click</ref>');
+    expect(screen.getByText("click").closest("a")).toBeNull();
+  });
+});
+
+describe("⭐ a stamped mention names a PERSON (forums W3)", () => {
+  const ME = "/platform/agent/Avatar/me";
+  beforeEach(() => useStore.setState({ selfIdentityPath: ME }));
+
+  it("lights as your own name when `who` is your identity path, and not otherwise", () => {
+    render(
+      <MmlRenderer
+        text={`<mention who="${ME}">@Me</mention> and <mention who="/platform/agent/Avatar/other">@Other</mention>`}
+        onCommandClick={() => undefined}
+        onCommandPreview={() => undefined}
+      />,
+    );
+    const mine = screen.getByText("@Me");
+    const theirs = screen.getByText("@Other");
+    expect(getComputedStyle(mine).fontWeight).toBe("600");
+    expect(getComputedStyle(theirs).fontWeight).toBe("400");
+  });
+
+  // G5 (owner, after W3): a player's mention opens their public card — `score @<id>`.
+  it("opens the person's card: `score @<id>`", () => {
+    const onCommandClick = vi.fn();
+    render(
+      <MmlRenderer text={`<mention who="${ME}">@Me</mention>`} onCommandClick={onCommandClick} onCommandPreview={() => undefined} />,
+    );
+    fireEvent.click(screen.getByText("@Me"));
+    expect(onCommandClick).toHaveBeenCalledWith("score @me");
+  });
+
+  it("a mention of anyone but a player runs no command", () => {
+    const onCommandClick = vi.fn();
+    render(
+      <MmlRenderer text={`<mention who="/test/npc/dave">@Dave</mention>`} onCommandClick={onCommandClick} onCommandPreview={() => undefined} />,
+    );
+    fireEvent.click(screen.getByText("@Dave"));
+    expect(onCommandClick).not.toHaveBeenCalled();
+  });
+
+  it("a pinned line's <msg> carries the pin mark (forums D19)", () => {
+    render(<MmlRenderer text={`<msg pinned="true">hello</msg>`} onCommandClick={() => undefined} onCommandPreview={() => undefined} />);
+    expect(screen.getByText(/📌/)).toBeTruthy();
+  });
+});
+
 // ⭐ Owner (cms W4): an https link in a wiki page is LIVE — a real anchor
 // opening a new tab, marked ↗. Every other non-mud scheme stays inert text.
 describe("MmlRenderer — web links", () => {

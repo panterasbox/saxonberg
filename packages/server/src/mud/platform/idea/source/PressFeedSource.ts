@@ -26,6 +26,9 @@ import {
 } from '../../../lib/subscription/SubscriptionSource';
 import type { ReleaseFeedFrame, ReleaseRow } from '@saxonberg/types';
 
+/** A stamped body that places an embed whose answer depends on its reader (owner, after W8/W9). */
+const EMBED_TAG = /<(?:law|poll|help)\b/;
+
 /** The protocol's registry is the only caller of a source's three methods. */
 const SubscriptionSourceCallers = SecurityPolicies.FromModule('/platform/idea/registry/SubscriptionRegistry');
 
@@ -41,10 +44,15 @@ export default class PressFeedSource extends SubscriptionSourceMixin(Idea) {
   /** Runtime: every open subscription — the window is everyone's. */
   private subs: Set<Subscription> = new Set();
 
+  /**
+   * The window as this subscriber reads it: a release whose body places an
+   * embed (a law, a poll — owner, after W8/W9) rendered for its holder.
+   */
   @CallSecurity(SubscriptionSourceCallers)
-  public override openSubscription(sub: Subscription, _params: unknown): ReleaseRow[] {
+  public override async openSubscription(sub: Subscription, _params: unknown): Promise<ReleaseRow[]> {
     this.subs.add(sub);
-    return PressApi.recent().map((b) => PressApi.toRow(b));
+    const reader = sub.holder() ?? undefined;
+    return Promise.all(PressApi.recent().map((b) => PressApi.rowFor(b, reader)));
   }
 
   @CallSecurity(SubscriptionSourceCallers)
@@ -57,10 +65,28 @@ export default class PressFeedSource extends SubscriptionSourceMixin(Idea) {
   public override pokeSubscriptions(_holder: Stuff | null, hint?: unknown): void {
     const frame = hint as ReleaseFeedFrame | undefined;
     if (!frame || frame.kind !== 'release') return;
-    const change =
-      frame.action === 'upsert'
-        ? { op: 'replace' as const, key: frame.row.releaseId, fields: frame.row }
-        : { op: 'remove' as const, key: frame.releaseId };
-    for (const sub of this.subs) sub.push([change]);
+    if (frame.action !== 'upsert') {
+      for (const sub of this.subs) sub.push([{ op: 'remove', key: frame.releaseId }]);
+      return;
+    }
+    const release = PressApi.recent().find((r) => r.getReleaseId() === frame.row.releaseId);
+    for (const sub of this.subs) {
+      // ⭐ A body with an embed is rendered for each subscriber (owner, after W8/W9); any other row is everyone's.
+      if (release === undefined || !EMBED_TAG.test(frame.row.body)) {
+        sub.push([{ op: 'replace', key: frame.row.releaseId, fields: frame.row }]);
+        continue;
+      }
+      // The cause is in the context only now; the push comes after the render.
+      sub.noteCause();
+      void PressApi.rowFor(release, sub.holder() ?? undefined).then(
+        (row) => {
+          if (sub.isOpen()) sub.push([{ op: 'replace', key: row.releaseId, fields: row }]);
+        },
+        (err: unknown) => {
+          // @quiet not silent: a failed render ends that one subscriber's update with its reason; the others go on
+          sub.fail('resolve', err instanceof Error ? err.message : String(err));
+        },
+      );
+    }
   }
 }

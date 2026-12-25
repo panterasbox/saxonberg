@@ -1,0 +1,9 @@
+# A short entry id (a prefix of 4+) that starts more than one entry the
+# writer may read (forums, owner after W4): asked as `@Re` is — each by its
+# longer id and its board.
+topic: shell.error
+facts:
+  prefix: text
+  choices: text
+  writes: text
+says: "Which {{ prefix }}? {{ choices }}. Write {{ writes }}."

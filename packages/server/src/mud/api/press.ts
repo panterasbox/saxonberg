@@ -276,6 +276,24 @@ export class PressApi {
   }
 
   /**
+   * ⭐ A release's row as its reader sees it (forums, owner after W8/W9):
+   * {@link toRow}, with a body that places an embed (a law, a poll, a help
+   * topic) rendered for `reader` — absent, whoever is acting. Gated to the
+   * readers that hand a row to one person: the ticker's feed (per
+   * subscriber), `press read`, and the signed-in archive route.
+   */
+  @CallSecurity(
+    SecurityPolicies.AnyOf(
+      SecurityPolicies.FromTemplate('/platform/idea/source/PressFeedSource'),
+      SecurityPolicies.FromModule('/platform/idea/cmd/system/press/PressReadController'),
+      SecurityPolicies.NetworkBoundary,
+    ),
+  )
+  public static rowFor(release: Release, reader?: Stuff): Promise<ReleaseRow> {
+    return logic().rowFor(release, reader);
+  }
+
+  /**
    * Project a {@link Release} to its client-facing {@link ReleaseRow}
    * wire shape (the news-ticker row). A pure mapping — the single source of
    * the projection shared by the inline frame fan-out (PressLogic) and

@@ -27,6 +27,7 @@ import { MixinApi } from '../../../../../api/mixin';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import type { MqlManyResult } from '../../../../../api/mql';
 import { Mml } from '../../../../../api/mml';
+import { Refusal } from '../../../../../lib/errors';
 import { ChatApi } from '../../../../../api/chat';
 import type { SubjectSubscriber } from '../../../../../lib/forum/SubjectSubscriber';
 import type { CommandGiver } from '../../../../../lib/command/CommandGiver';
@@ -36,7 +37,7 @@ const DM_MAX_RECIPIENTS = 10;
 interface DmModel extends CommandModel {
   /** From `dm.yaml` (type: objects + cardinality 1..10). */
   target: MqlManyResult;
-  message: string;
+  message?: string;
 }
 
 export default class DmController extends CommandController<DmModel> {
@@ -50,6 +51,9 @@ export default class DmController extends CommandController<DmModel> {
       return;
     }
     const comms = speaker;
+    // ⭐ The message may arrive on the `fields` side-channel (Chat mode's
+    // composer, forums W8), so the view no longer requires it in the text.
+    if (!(model.message ?? '').trim()) return this.refuse(context, new Refusal('message-required', {}));
     let targets: readonly Stuff[] = model.target.stuff;
     // ⭐ Someone who blocks you reads as a stranger (moderation-go-live
     // D9): the person answers who is unreachable, and the binder's own
@@ -97,7 +101,7 @@ export default class DmController extends CommandController<DmModel> {
     }
 
     if (targets.length === 1) {
-      comms.tell(targets[0]!, model.message);
+      await comms.tell(targets[0]!, model.message!);
       return;
     }
 
@@ -105,6 +109,6 @@ export default class DmController extends CommandController<DmModel> {
     // `chat <handle>` posts route to the same cohort; stamp the
     // channelId on every DM frame.
     const ad = await speaker.openAdHocChat([speaker, ...targets]);
-    comms.tell(targets, model.message, { channelId: ad.handle });
+    await comms.tell(targets, model.message!, { channelId: ad.handle });
   }
 }

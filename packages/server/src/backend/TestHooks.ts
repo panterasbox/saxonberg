@@ -42,6 +42,12 @@ export interface TestCast {
    * page asks it once (step 8). Absent: marked.
    */
   over13?: boolean;
+  /**
+   * ⭐ The first character's given name and surname (forums W12): a demo
+   * person has a full name. Absent: the handle, and no surname.
+   */
+  name?: string;
+  surname?: string;
 }
 
 /**
@@ -229,7 +235,7 @@ export class TestHooks {
           if (withCharacter) {
             await TestHooks.provisionCharacter(
               id,
-              handle,
+              cast.name ?? handle,
               startLocation,
               wizard,
               parcels,
@@ -330,7 +336,7 @@ export class TestHooks {
       const playerId = await TestHooks.#createDefaultCharacter(
         user,
         name,
-        n === 0 ? undefined : (TestHooks.#ORDINALS[n] ?? `No${n + 1}`),
+        n === 0 ? cast.surname : (TestHooks.#ORDINALS[n] ?? `No${n + 1}`),
         n === index ? startLocation : undefined
       );
       user.playerIds.push(playerId);

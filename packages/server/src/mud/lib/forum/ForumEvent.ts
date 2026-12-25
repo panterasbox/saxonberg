@@ -30,7 +30,12 @@ export type ForumEventKind =
   | 'reply-created'
   | 'vote-cast'
   | 'thread-promoted'
-  | 'thread-locked'
+  | 'thread-locked' // locked or unlocked (data.locked)
+  | 'thread-pinned' // pinned or unpinned (data.pinned)
+  | 'thread-moved' // fired on both boards (data.from, data.to)
+  | 'entry-retracted' // by its author (data.priorBody/priorSource/priorTitle — the sealed text)
+  | 'entry-removed' // by the board's holder or a moderator (data.reason + the sealed text)
+  | 'entry-reacted' // a reaction saved or taken back (data.glyph, data.removed)
   // Argument organizer (cycle 2):
   | 'argument-attached' // a typed-edge claim attached (pro/con/question)
   | 'entry-edited' // a body edit (data.priorBody carries the lossless trail)

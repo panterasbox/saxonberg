@@ -20,6 +20,7 @@ import styled from 'styled-components';
 import type { Template } from './TemplateRegistry';
 import { findFirstTag, findFirstTagAny, renderTree } from './renderHelpers';
 import { tokens } from '../../components/ui';
+import { PIN_MARK } from '../../components/MmlRenderer';
 
 const ChatRow = styled.div`
   display: flex;
@@ -67,6 +68,7 @@ export const chatTemplate: Template = (ctx) => {
         {' '}
         {sender && renderTree([sender], ctx)}
         {sender ? ': ' : ''}
+        {msg?.attrs.pinned === 'true' ? PIN_MARK : null}
         {msg ? renderTree(msg.children, ctx) : null}
       </div>
     );
@@ -87,6 +89,7 @@ export const chatTemplate: Template = (ctx) => {
       <Content>
         <Sender>{renderTree([sender], ctx)}</Sender>
         {': '}
+        {msg.attrs.pinned === 'true' ? PIN_MARK : null}
         {renderTree(msg.children, ctx)}
       </Content>
     </ChatRow>

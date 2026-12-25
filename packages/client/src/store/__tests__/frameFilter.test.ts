@@ -64,6 +64,12 @@ describe("framesFor", () => {
     expect(framesFor([untagged], { channel: "Help" }, ctx())).toEqual([]);
   });
 
+  it("⭐ a command the player typed answers in every view — the Chat view shows `inbox`'s answer", () => {
+    const answer = frame("shell.result", { commandId: "c1", typed: true });
+    const clicked = frame("shell.result", { commandId: "c2" });
+    expect(framesFor([say, help, answer, clicked], { view: "Chat" }, ctx()).map((f) => f.id)).toEqual([help.id, answer.id]);
+  });
+
   it("extra mutes drop a topic", () => {
     expect(framesFor(all, { muted: ["speech.vocal"] }, ctx())).toHaveLength(3);
   });

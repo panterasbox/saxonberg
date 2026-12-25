@@ -105,6 +105,37 @@ salvage layer exists.
 
 ---
 
+## ⭐⭐ Reacts vs emotes — one library, two jobs (owner, 2026-12-21)
+
+> *"most people will probably react via point-and-click and that's totally fine, but if you want to really explore the
+> entire emotes have to offer the CLI is where its at … they both draw from the same content library but they serve
+> different functions in the game."* — the owner, during the forums requirements
+
+- **An emote is expression** — diegetic, decorated (target, adverb, direction), read as a line.
+- **A react is a signal** — scoped to an act, counted, read **in aggregate** by people and by the engine.
+- Both come from the one emote catalog. The more a person plays, the more of the grammar they use, and the more their
+  reacts say. That learning path has to *just happen*: clicking teaches the command, and the command shows the grammar.
+
+**Shipped toward it (forums build, go-live item 8):** a reaction saved on a post keeps the **full emote**: who reacted
+(by identity path), the catalog word, its target if aimed, and the glyph. The glyph is for display only. The aggregate
+still shows glyph chips, but nothing the grammar said is thrown away, so the designs below read off saved data with no
+migration. `react <expression> --post <entry>` reaches a post from the CLI.
+
+**Designed for later (unbuilt):**
+
+1. **Emote hygiene via a reaction palette.** A subject's holder may set the reacts that *count* there (a list of catalog
+   words). Any other emote still renders as a line, but is not tallied. Well-established and moderated subjects keep a
+   tight palette; culture enforces it, and the incentives below reward it. `react` with no argument lists the palette
+   of where you are.
+2. **Instrumented reacts.** Certain catalog words (*thank*, *agree*, …) act as micro-signals that feed standing in the
+   background of more specific, measured tasks. Open: which words; their weight; and the anti-farming rule (a ring of
+   accounts thanking each other). The weights are law (the Standing Act's schedule), not code; the instrument is the
+   saved reaction above.
+3. **Teaching the grammar.** The picker shows each click's CLI form on hover; `help react` walks the decorations (target,
+   adverb, free-form); the expanded reactor list shows each reactor's full emote, not just the glyph.
+4. **Chat reactions persist too.** Today they live only in the in-memory registry. Instrumenting them needs the same
+   saved record, which waits on the chat-slate's `logged` retention.
+
 ## What this slate does NOT cover
 
 - **Threads / sub-conversations** — explicitly out. Reactions are

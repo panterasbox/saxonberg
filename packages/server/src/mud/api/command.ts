@@ -89,6 +89,14 @@ export interface ExecuteCommandOpts {
    * scripts / NPC / forced dispatch (no bar, no prefix applied).
    */
   barId?: string;
+
+  /**
+   * The sender's correlation token from the inbound `command` message,
+   * echoed as `ref` on this command's dispatch-response (forums D20) — so a
+   * composer that sent the command reads its own outcome. Absent for
+   * anything a client did not send.
+   */
+  clientRef?: string;
 }
 
 /**

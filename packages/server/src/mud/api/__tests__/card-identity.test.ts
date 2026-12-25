@@ -16,7 +16,8 @@
  */
 
 import '../../../test-bootstrap';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { ExecutionContextApi } from '../execution-context';
 import { CardApi } from '../card';
 import { StuffApi } from '../stuff';
 import { EventApi } from '../event';
@@ -284,6 +285,31 @@ describe('the room card', () => {
     expect(cards[0]!.role).toBe('here');
     // The room card is live — it fills a role.
     expect(cards[0]!.live).toBe(true);
+  });
+
+  it('⭐ Chat and Post: the arrival look (a FORCED command) opens no room card; a typed look does (W12b)', async () => {
+    const h = await makeHarness();
+    const room = await StuffApi.create(() => new Locale());
+    room.setShortDescription("Dave's Bar");
+    ContainmentApi.move(h.avatar, room);
+    h.avatar.setClientState('cockpit.mode', 'chat');
+    const look = (): string | null =>
+      CardApi.open(
+        makeContext(h, { commandText: 'look', verbs: ['look'], opensCard: 'subject' }),
+        'subject',
+        { subjectId: room.stuffId },
+      );
+    const ctx = makeContext(h, { commandText: 'look', verbs: ['look'], opensCard: 'subject' });
+    const stack = vi.spyOn(ExecutionContextApi, 'getCommandStack').mockReturnValue([{ context: ctx, forced: true }]);
+    expect(look()).toBeNull();
+    expect(h.interactive.listCards().filter((c) => c.cardId === 'subject')).toHaveLength(0);
+    // Explore still gets its room card on arrival.
+    h.avatar.setClientState('cockpit.mode', 'explore');
+    expect(look()).not.toBeNull();
+    stack.mockRestore();
+    // And in Chat a look the player TYPES opens (or keeps) it.
+    h.avatar.setClientState('cockpit.mode', 'chat');
+    expect(look()).not.toBeNull();
   });
 
   it('⭐ walking REBINDS the room card — never a second one (AC 4)', async () => {

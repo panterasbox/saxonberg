@@ -103,7 +103,7 @@ export interface ModerationEventFields {
   refers?: number | null;
   note?: string | null;
   evidence?: ModerationEvidence[];
-  line?: { commandId?: string; relayId?: string } | null;
+  line?: { commandId?: string; relayId?: string; entry?: string } | null;
   held?: { commandText: string } | null;
   twitch?: { called: boolean; ok: boolean } | null;
   /** An amendment's or the court's change to the act it refers to. */
@@ -175,7 +175,8 @@ export default class ModerationEvent extends Document implements BeatSource {
   refers: number | null = null;
   note: string | null = null;
   evidence: ModerationEvidence[] = [];
-  line: { commandId?: string; relayId?: string } | null = null;
+  /** The line acted on — a game line's command, a relayed line's id, or a forum post's entry (`forum remove`). */
+  line: { commandId?: string; relayId?: string; entry?: string } | null = null;
   held: { commandText: string } | null = null;
   twitch: { called: boolean; ok: boolean } | null = null;
   change: ModerationChange | null = null;

@@ -134,7 +134,8 @@ export const RESET_DISPOSITIONS: Readonly<
       'and every subject (Help, a law\'s, a player\'s). Except a document ' +
       'marked `data.wipedWithAccounts`: the legislature\'s papers (a bill, ' +
       'an election, a bill\'s subject) go with the accounts whose standing ' +
-      'weighed them (floor G18, D32).',
+      'weighed them (floor G18, D32), and a person\'s inbox notices and ' +
+      'drafts go with the person (forums D13).',
   },
   [Collections.ForumEntries]: { verb: 'wipe' },
   [Collections.ForumEvents]: { verb: 'wipe' },

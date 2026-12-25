@@ -1,0 +1,2 @@
+need: reset
+why: forums gives every forum entry a thread, a source and W4's fields (flair, pin, retraction, removal, reactions) and claims /forum for the commons — reset the content so forum_entries carries no row without a thread and the /forum parcel and subject rows land

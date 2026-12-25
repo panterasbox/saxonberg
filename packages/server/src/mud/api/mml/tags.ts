@@ -61,6 +61,10 @@ export const KNOWN_TAGS: ReadonlySet<string> = new Set([
   'chan',
   'mention',
   'link',
+  // A reference that only OPENS (forums N2): `<ref kind to>label</ref>`.
+  // Not `link` — a link carries the command its click runs; a ref carries
+  // a target, and the client picks the read-only open verb by `kind`.
+  'ref',
   'color',
   'detail',
   'sense',
@@ -84,15 +88,10 @@ export const KNOWN_TAGS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * ⭐ **Inert tags** — presentation only. They style text and nothing
- * else: no click, no command, no identity claim, no module resolution.
- *
- * This is the line that decides what a *player* may write literally on
- * a surface that has no render pipeline behind it. The wiki can admit
- * every tag because its pipeline resolves components against a
- * charset-restricted namespace, gates spoilers and budgets the output.
- * A forum post and a chat line have none of that, so what they admit
- * has to be safe **on its own**.
+ * ⭐ **Presentation tags** — they style text and nothing else: no click,
+ * no command, no identity claim, no module resolution. The literal set
+ * the `rich` policy admits (a forum post; press releases and bill text
+ * later).
  *
  * ⚠ Everything outside this set is excluded for a reason worth stating
  * once: `link` and `mention` are **affordances that act** (the client
@@ -103,8 +102,9 @@ export const KNOWN_TAGS: ReadonlySet<string> = new Set([
  * the sharpest of those: it asserts a human is behind a figure, which
  * is precisely what a disguise is for hiding. `color` is
  * merely presentation and still excluded: staff and system styling are
- * recognisable by it, and forging that is impersonation by another
- * route.
+ * recognizable by it, and forging that is impersonation by another
+ * route. A `<mention>` or a reference in a stored body exists only
+ * because the server's stamp wrote it (the `stamped` column below).
  *
  * ⚠ **`quantity` is excluded by the same reasoning, and it is the
  * sharpest case.** It is a *factual claim about the world on the
@@ -115,7 +115,7 @@ export const KNOWN_TAGS: ReadonlySet<string> = new Set([
  * its numbers are real, so a forged reading discredits every honest
  * one beside it.
  */
-export const INERT_TAGS: ReadonlySet<string> = new Set([
+export const PRESENTATION_TAGS: ReadonlySet<string> = new Set([
   // Inline emphasis (chat subset).
   'strong',
   'em',
@@ -137,34 +137,68 @@ export const INERT_TAGS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * How much literal markup a parse admits — see {@link passthroughAllows}.
+ * How much markup a surface admits — one row per policy in
+ * {@link TAG_POLICIES}.
  *
- *  - `none` — everything is escaped. The chat default, and what every
- *    surface did before the wiki build.
- *  - `spoiler` — `<spoiler>` and nothing else. For conversation: chat
- *    is where a spoiler gets blurted, and a collapsible is the one
- *    piece of markup a spoken or messaged line has any use for.
- *  - `inert` — the presentation set above. For long-form authored
- *    prose with no render pipeline (forum posts).
+ *  - `none` — everything typed is escaped. `say`, `tell`, emotes,
+ *    `broadcast`.
+ *  - `spoiler` — `<spoiler>` and nothing else typed. A subject's chat,
+ *    `dm`: chat is where a spoiler gets blurted, and a collapsible is
+ *    the one piece of markup a conversation has any use for.
+ *  - `rich` — the presentation set. Forum posts and press releases:
+ *    long-form prose that stamps at write and renders per reader at read.
  *  - `all` — known markup plus component candidates. **Only for a
- *    surface that resolves and gates them**, which today means the
- *    wiki.
+ *    surface that resolves and gates them at read** — the wiki.
  */
-export type TagPolicy = 'none' | 'spoiler' | 'inert' | 'all';
+export type TagPolicy = 'none' | 'spoiler' | 'rich' | 'all';
+
+/** One policy's row: what it admits, and from whom. */
+export interface TagPolicyRow {
+  /** Literal tags an author may type and have survive; `'any'` = known markup + component candidates. */
+  literal: ReadonlySet<string> | 'any';
+  /**
+   * Tags only the server's write-time stamp puts in a stored body. Never
+   * in `literal` for the same policy — a typed one is escaped, so the only
+   * way one exists in a body is the stamp.
+   */
+  stamped: readonly string[];
+  /** Components a read-time render resolves, per reader; `'any'` = every component. */
+  embeds: ReadonlySet<string> | 'any';
+  /** Whether a player's markdown `mud*:` link survives as a clickable (D2). */
+  keepsMudLinks: boolean;
+}
+
+/**
+ * ⭐ **The tag-policy table** — the one place a surface's markup rights
+ * are written (forums build N1).
+ */
+export const TAG_POLICIES: Readonly<Record<TagPolicy, TagPolicyRow>> = {
+  // `none` stamps a bill's provision line (owner, after W8/W9): references and mentions, nothing else.
+  none: { literal: new Set(), stamped: ['mention', 'ref'], embeds: new Set(), keepsMudLinks: false },
+  spoiler: { literal: new Set(['spoiler']), stamped: ['mention', 'ref'], embeds: new Set(), keepsMudLinks: false },
+  rich: {
+    literal: PRESENTATION_TAGS,
+    // ⭐ `law` · `help` · `poll` are placed by `{{kind:target}}` on a line of
+    // its own (owner, after W8/W9) — the stamp writes them; typed, they are text.
+    stamped: ['mention', 'ref', 'law', 'help', 'poll'],
+    embeds: new Set(['quote', 'help', 'law', 'poll']),
+    keepsMudLinks: false,
+  },
+  all: { literal: 'any', stamped: [], embeds: 'any', keepsMudLinks: true },
+};
 
 /** Whether `policy` admits a literal `<tag>` written by an author. */
 export function passthroughAllows(policy: TagPolicy, tag: string): boolean {
   const lower = tag.toLowerCase();
-  switch (policy) {
-    case 'none':
-      return false;
-    case 'spoiler':
-      return lower === 'spoiler';
-    case 'inert':
-      return INERT_TAGS.has(lower);
-    case 'all':
-      return isKnownTag(lower) || isComponentCandidate(lower);
-  }
+  const literal = TAG_POLICIES[policy].literal;
+  if (literal === 'any') return isKnownTag(lower) || isComponentCandidate(lower);
+  return literal.has(lower);
+}
+
+/** Whether a read-time render under `policy` resolves the component `tag`. */
+export function embedsUnder(policy: TagPolicy, tag: string): boolean {
+  const embeds = TAG_POLICIES[policy].embeds;
+  return embeds === 'any' || embeds.has(tag.toLowerCase());
 }
 
 /**

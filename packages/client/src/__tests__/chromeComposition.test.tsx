@@ -32,6 +32,7 @@ vi.mock('../services/websocket', () => ({
     onEnvelope: () => {},
     offEnvelope: () => {},
     subscribeMql: () => 'sub-1',
+    subscribeForum: () => 'sub-forum',
     unsubscribe: () => {},
     sendCommand: (text: string) => sent.push({ text }),
     reconnectNow: () => {},

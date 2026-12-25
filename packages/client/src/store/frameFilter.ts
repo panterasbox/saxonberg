@@ -55,6 +55,8 @@ export function framesFor(
   const { facets, muted, channel } = resolveFilter(filter, ctx.tabs);
   const tag = channel ? `channel:${channel}` : null;
   return frames.filter((f) => {
+    // ⭐ What the player typed answers in every view (owner, after the forums walk).
+    if (f.typed === true) return true;
     if (tag && !(f.tags?.includes(tag) || f.channelId === channel)) return false;
     const d = ctx.describe(f.topic);
     if (

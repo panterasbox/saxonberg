@@ -1,0 +1,4 @@
+# `forum edit` on a post a moderator or the board's holder removed (the forums /finalize audit).
+topic: shell.error
+facts: {}
+says: "That post was removed; it can't be edited."

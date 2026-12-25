@@ -1,0 +1,6 @@
+# A `dm` with no message — none typed, and none on the composer's `fields`
+# (forums W8 made the view's message optional so Chat mode's composer can
+# send it there). The words `chat` already says for the same miss.
+topic: shell.error
+facts: {}
+says: "message required"

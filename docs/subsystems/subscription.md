@@ -98,9 +98,10 @@ interface SubscriptionChange { op: 'add' | 'replace' | 'update' | 'remove'; key:
 | source | params | snapshot | change key | who pokes |
 |---|---|---|---|---|
 | `MqlSubscriptionRegistry` | the query (`chrome: 'self'` for the shelf) | records | the record | wakes itself (its dependency index) |
-| `ForumSubscriptionRegistry` | `{ scope }` | `{ scope, records }` | the entry | wakes itself (the forum ledger) |
+| `ForumSubscriptionRegistry` | `{ scope }` — `subjects` · `index` · `board` · `thread` · `channel` (`FORUM_SCOPE_KINDS`) | `{ scope, records }` (a `channel` scope's records are its members — identity path, name, present) | the entry; a member's identity path | wakes itself (the forum ledger); a channel's presence by the four presence events, a join/leave/mute by `SubscriptionApi.poke({ channel })`. ⭐ A thread or channel scope also WRITES the viewer's read mark — at open, per delta while not paused, at pause and at close (forums D11) |
+| `InboxSource` | — | `{ unread, mentions }` — the counts only | `inbox` (replaced whole) | `SocialLogic` after every notice filed or read, with the new counts as the hint (one holder). Opened by the server at session entry (`SESSION_SUBSCRIPTIONS.inbox`), its snapshot on `connection-established.inbox` — see [social-graph.md § The inbox](./social-graph.md) |
 | `ClientStateSource` | — | the holder's client state | the key | `pushClientStateUpdate` |
-| `PressFeedSource` | — | the live window | the releaseId | the press's mutators (`null` holder) |
+| `PressFeedSource` | — | the live window | the releaseId | the press's mutators (`null` holder); a release whose body holds an embed is rendered per subscriber (`PressApi.rowFor`, forums W9b) |
 | `MapCopySource` | `{ locality? }` | your map, claims tagged | `<locality>\|<claim key>` | `NavigationApi.recordPlace`, by owner key (one save per document per beat) |
 | `WhereaboutsSource` | — | `{ sections }` | the section's name | wakes itself — its declared table, `WHEREABOUTS_WAKES` — plus the clock and a moving place |
 | `BuildSource` | — | `{ build }`: the running version, the client bundle the box serves, the scheduled reboot, and from zero that the world is rebooting with its measured estimate | `build` (replaced whole) | `AppLogic` on a reboot scheduled, moved, called off or reaching zero; `MasterFollower` after it advances or swaps a bundle (`null` holder — the same for everyone). The countdown is the client's arithmetic on `reboot.at`; nothing pokes per second. See [live-ops.md](./live-ops.md) |
@@ -191,6 +192,11 @@ ask kept. Shape: `WhereaboutsSource`'s.
 
 ## History
 
+- **The forums build (2026-12, `55e8cf644b..e8969598d3`)** — `InboxSource`;
+  the forum registry's `channel` scope and its read marks; per-subscriber
+  release rows; a subjects snapshot sums its boards' thread roots' kept
+  `openObjections` and asks the pen for every subject at once
+  (`AccessApi.mayWriteAllAs`) — never a read per argument entry.
 - **navigation-server (2026-11)** — the protocol replaced
   `mql-subscribe`/`-result`/`-delta`/`-error` and their five forum twins,
   `client-state-update` (and its boot-time DI seam), the press ticker's

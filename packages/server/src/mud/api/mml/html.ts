@@ -65,6 +65,9 @@ export const HTML_TAGS: Readonly<Record<string, HtmlRule>> = {
   msg: { kind: 'children' },
   chan: { kind: 'children' },
   mention: { kind: 'children' },
+  // A stamped reference (forums D6) opens a target with a game verb; a
+  // public page has no game, so it shows its label.
+  ref: { kind: 'children' },
   link: { kind: 'link' },
   color: { kind: 'children' },
   detail: { kind: 'children' },

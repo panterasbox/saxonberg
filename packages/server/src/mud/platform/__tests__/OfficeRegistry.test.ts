@@ -538,9 +538,11 @@ describe('OfficeRegistry', () => {
       installInMemoryStore();
       seedFounderWithTwo();
       await bootRegistry();
-      vi.spyOn(PlayerApi, 'storedNameOf').mockImplementation(async (id: string) =>
-        id === 'founder' ? 'Odile Marsh' : id === 'alice' ? 'Alice Fenn' : 'Alt Body',
-      );
+      const names = async (id: string): Promise<string> =>
+        id === 'founder' ? 'Odile Marsh' : id === 'alice' ? 'Alice Fenn' : 'Alt Body';
+      vi.spyOn(PlayerApi, 'storedNameOf').mockImplementation(names);
+      // A public face names its character in full (forums W12).
+      vi.spyOn(PlayerApi, 'nameInFullOf').mockImplementation(names);
       expect(await CompactApi.publicFaceOf('founder-alt')).toEqual({ name: 'Odile Marsh' });
       const face = await CompactApi.publicFaceOfOffice('prime-minister');
       // ⭐ The founder default, no hand-off: the masthead's *Acting* (front-page W7).

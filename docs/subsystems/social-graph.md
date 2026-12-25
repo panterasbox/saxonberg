@@ -400,6 +400,80 @@ social highlight in one edit). The structured `SocialNotificationPayload`
 (`{kind, event, actor, color, country?}`) rides along for any future
 structured consumer.
 
+### ⭐ The toast is back — for your name, not for presence (forums build)
+
+Presence stays an inline line (above). A **notice** — someone mentioned
+you, replied to your post — is the one thing that toasts: an ordinary
+frame on `session.inbox` carrying the `attention:toast` tag, which the
+client's `Toast` shows (top of the screen, every session of the body)
+while the terminal shows the same line. No new envelope, no new wire
+type. Followed-thread activity files an inbox entry and does NOT toast.
+
+## ⭐ The inbox — notices on your account (forums build, 2026-12)
+
+`SocialApi.notice(recipient, spec)` is the one producer (gated to the
+forum logic, the channel catalogue and `CommsMixin`); the first parameter
+is an **identity path**, so a notice files while its recipient is offline.
+`SocialLogic`, in order:
+
+1. skip an NPC recipient, the sender themself, and a recipient who
+   blocks the sender (their `blocked` list — live if loaded, else the
+   stored contacts);
+2. ⭐ skip a recipient who may not read the notice's place (the forums
+   /finalize audit) — the one read rule: a public place tells anyone, a
+   private one asks the recipient's body, and an absent person fails
+   closed (the follower record's rule) — so no excerpt, place or place
+   words reach somebody who could not read them;
+3. a `followed` notice coalesces: one unread entry per thread (its `at`
+   restamped);
+4. file a `notice` document under the recipient's home
+   (`/home/<key>/inbox/<n>`, kind `notice`, `filed: kept`, keeper
+   `SocialLogic`) — private as a home is, `wipedWithAccounts`. Fields:
+   `kind` (`mention · reply · followed · mass`), `from` (absent for an
+   `--anon` line), `place`, `placeWords`, `excerpt`, `at`, `readAt`;
+5. if the recipient is loaded, send the frame (a mention or reply: with
+   the toast tag) and poke `InboxSource` with the new counts.
+
+**Mute is never asked** — a mention always notifies. The inbox keeps the
+last **500** entries and drops a read entry older than **30 days** (G10).
+⭐ The bound holds for an absent recipient too: filing a numbered notice
+past the cap deletes the one that fell out of the newest 500 by its own key
+(no listing), so an inbox nobody reads is not pruned only when read.
+
+**The verbs** (`social/people/inbox.yaml`, contributed by
+`SubjectSubscriberMixin` — innate):
+
+```
+> inbox
+Inbox — 3 unread
+1 ● Remy mentioned you in #floor · 2m      "agreed @dev…"
+2 ● Wren replied to your post in tavern-talk · 1h
+3   New reply in "Weekly sittings?" (followed) · 3h
+> inbox read 2          You mark 1 entry read.
+> inbox read all        You mark 3 entries read.
+```
+
+Empty: *"Your inbox is empty."*
+
+**`InboxSource`** (`platform/idea/source/InboxSource.ts`) pushes only the
+counts — unread, and how many of those name you (the mention badge). The
+server opens it at session entry (`SESSION_SUBSCRIPTIONS.inbox`; its
+snapshot rides `connection-established.inbox`) and `SocialLogic` pokes it
+after every filing and read — the poke's hint IS the state.
+
+**The login digest** (`inboxDigest`, told beside the *While you were away*
+seat line in `PlayerLogic`): *"While you were away: 2 mentions, 1 reply, 4
+followed threads with new posts — `inbox`."* Silent when nothing is
+unread.
+
+⭐ **Offline fan-out reads records.** A mention or reply to an offline
+person files by identity path; the offline FOLLOWERS of a thread and the
+away members a `@channel` names are the follower record each follow
+writes (forums.md § Known gaps — never a walk of loaded bodies). An
+offline follower of a private subject waits on the person handle
+([person-targeting-slate § 3](../slates/engine/person-targeting-slate.md)).
+Email and Discord push are nowhere at alpha (ruled).
+
 ### The settings card
 
 `SocialNotificationsPanel.tsx` ("Social / Notifications", reachable from
@@ -604,6 +678,9 @@ and decides nothing.
 
 ## History
 
+- **The forums build (2026-12, `5d2cfc333f..a16104467e`).** The inbox
+  (`notice` documents, `SocialApi.notice`, `InboxSource`, `inbox` /
+  `inbox read`, the login digest) and the toast's return for notices.
 Built as social-graph Wave 3 (commits `d84b0688`..`123f5172`, merged
 2026-06). Three design→implementation shifts worth recording, since the
 plan and requirements (now retired) described the earlier shape:

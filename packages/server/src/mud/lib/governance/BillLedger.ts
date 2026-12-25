@@ -53,6 +53,14 @@ export interface BillVersion {
   /** Who filed it (an identity path). */
   author: string;
   filedAtS: number;
+  /**
+   * ⭐ Its provision lines stamped at filing (owner, after W8/W9): a
+   * provision's id → its text with `[[…]]` links and `@mentions` stamped
+   * (MML, nothing else — no heading, no emphasis), for each provision that
+   * named one. The law text in `body` stays as its author typed it, so the
+   * line diff compares what was written; only the bill's display reads this.
+   */
+  marked?: Record<string, string>;
 }
 
 /**

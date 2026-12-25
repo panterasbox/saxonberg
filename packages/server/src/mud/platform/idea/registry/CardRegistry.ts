@@ -64,6 +64,7 @@ import type { Sensor } from '../../../lib/message/Sensor';
 import type { CommandGiver } from '../../../lib/command/CommandGiver';
 import type Interactive from '../Interactive';
 import { MixinApi } from '../../../api/mixin';
+import { ExecutionContextApi } from '../../../api/execution-context';
 import { SecurityApi } from '../../../api/security';
 import { StuffApi } from '../../../api/stuff';
 import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
@@ -447,6 +448,11 @@ export default class CardRegistry extends CardRegistryBase {
           this.rebind(current, opts);
           return current.instanceId;
         }
+        // ⭐ Chat and Post are pages (forums W12b): a room card nobody asked
+        // for — the look the runtime forces on arrival — does not open
+        // beside their dock. The look still answers in the terminal; a look
+        // the player types opens the card, as anywhere.
+        if (!current && this.unaskedInPageMode(holder)) return null;
         if (current) {
           delete current.role;
           this.syncLive(current);
@@ -890,6 +896,17 @@ export default class CardRegistry extends CardRegistryBase {
   private terminalTitle(filter: TerminalFilter): string {
     if (filter.channel) return `#${filter.channel}`;
     return filter.view ?? filter.label ?? 'All';
+  }
+
+  /**
+   * Is this open one nobody asked for, in a mode whose stage is a page
+   * (Chat, Post)? Unasked: the innermost command is FORCED (the arrival
+   * look), not typed or clicked.
+   */
+  private unaskedInPageMode(holder: Stuff): boolean {
+    const stack = ExecutionContextApi.getCommandStack();
+    if (stack[stack.length - 1]?.forced !== true) return false;
+    return MixinApi.isSaxonbergClient(holder) && holder.stageIsPage();
   }
 
   /** Restore a terminal's input mode into the session's per-bar map. */

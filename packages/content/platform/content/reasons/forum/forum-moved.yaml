@@ -1,0 +1,6 @@
+# `forum move` done (G7).
+facts:
+  title: text
+  from: text
+  to: text
+says: "You move \"{{ title }}\" from {{ from }} to {{ to }}."

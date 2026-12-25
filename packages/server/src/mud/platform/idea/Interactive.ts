@@ -604,6 +604,11 @@ export default class Interactive extends Idea {
     reactionRegistry().noteDeliveredFrame(this, frameId, commandId);
   }
 
+  /** The gutter number this screen shows for `commandId`, or null when it shows none (the pin listing). */
+  public gutterNumberOf(commandId: string): number | null {
+    return reactionRegistry().gutterNumberOf(this, commandId);
+  }
+
   /** Resolve a gutter number to a `commandId`. */
   public resolveGutter(frameId: number): string | null {
     return reactionRegistry().resolveGutter(this, frameId);

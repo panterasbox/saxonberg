@@ -333,6 +333,14 @@ suite('sanitation — the spans', () => {
           const { text } = await say(s, 'relieve');
           expect(text.startsWith(FLUSHED), text).toBe(true);
           await say(s, 'out');
+          // A stall leaves a little on the hands (sanitation step 9): wash at
+          // the basin, as S4's visitors do, or the morning `look me` reads
+          // "urine-stained" — a hand left unwashed, not an accident.
+          const w = await s.cmd('wash');
+          const begun = w.notes.find((x) => (x as { kind?: string }).kind === 'engagement-started') as
+            | { engagementId?: string }
+            | undefined;
+          if (begun?.engagementId) await s.awaitActivity(begun.engagementId);
           await say(s, 'up');
           await say(s, 'north');
           n += 1;
@@ -573,7 +581,10 @@ suite('sanitation — the spans', () => {
     });
     await founder.drainProse();
     const stew = await ev<string>(`StuffApi.findByTemplatePath('${STEW}')?.stuffId ?? ''`);
-    if (stew !== '') expect((await say(founder, `testharness vanish #${stew}`, 300)).r.status).toBe('ok');
+    // ⚠ (soak lane, 12-24) `testharness vanish` refuses a person since
+    // sweep-1 (#348): "end a body with `testharness body-kill`". The seat is
+    // left empty the same way — nobody tidies the restroom.
+    if (stew !== '') expect((await say(founder, `testharness body-kill #${stew}`, 300)).r.status).toBe('ok');
     for (let day = 1; day <= 3; day++) {
       for (let quarter = 0; quarter < 4; quarter++) {
         const a = await visitor('s6', RESTROOM);

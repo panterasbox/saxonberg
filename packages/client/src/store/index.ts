@@ -16,9 +16,11 @@
 
 import { create } from "zustand";
 import type {
+  ChatHistoryLine,
   AccountLinkSummary,
   AuthState,
   BuildState,
+  InboxState,
   ReleaseRow,
   StreamBuild,
   CharGenRosterEntry,
@@ -43,6 +45,7 @@ import type {
   WikiPageFrame,
   EmoteCatalogueEntry,
   ForumSubjectRecord,
+  ForumChannelMemberRecord,
 } from "@saxonberg/types";
 
 /**
@@ -50,7 +53,7 @@ import type {
  * Kept as one union so the store holds ONE map rather than two that
  * could disagree about which subscription is which.
  */
-export type ForumProjectedRecord = ForumEntryRecord | ForumSubjectRecord;
+export type ForumProjectedRecord = ForumEntryRecord | ForumSubjectRecord | ForumChannelMemberRecord;
 import { createCmsSlice, type CmsSlice } from "./cmsSlice";
 import { createStudioSlice, type StudioSlice } from "./studioSlice";
 import { createCardFeedSlice, type CardFeedSlice } from "./cardFeedSlice";
@@ -121,6 +124,8 @@ export interface PromptAsker {
   askedBy?: string;
   askedByDescription?: string;
   askedAt?: number;
+  /** The waiting command's dispatch id — its outcome's envelope carries it (forums D20). */
+  askedById?: string;
   /**
    * ⭐ The bar whose command asked (client-surface D6, #97). A prompt is
    * that bar's; absent → the primary bar's.
@@ -203,9 +208,14 @@ export const BASE_SLOT = "base" as const;
  * string at send time, so the scrollback stays internally
  * consistent even if focus moves before the echo arrives.
  */
+/** How many typed commands' answers are still recognized as typed. */
+const TYPED_WINDOW = 50;
+
 export interface EchoSnapshot {
   slot: string;
   sigil: string;
+  /** Typed in a command bar (not a click): its answer shows whatever the view's filter. */
+  typed?: boolean;
 }
 
 /**
@@ -250,6 +260,12 @@ export interface Frame {
    * --msg <gutter#>`; gutter→commandId stays server-side).
    */
   commandId?: string;
+  /**
+   * ⭐ The echo or an answer of a command the player TYPED (owner, after
+   * the forums walk): it shows in every view, whatever the filter — the
+   * Chat view no longer hides what `inbox` answered.
+   */
+  typed?: boolean;
   /**
    * A relayed line's platform id (`meta.relayId`) — what a platform
    * delete retracts by (moderation-go-live D13).
@@ -421,6 +437,22 @@ interface StoreState
    * self-mention / own-name highlight comparisons.
    */
   selfAvatarId: string | null;
+  /**
+   * ⭐ The connected character's identity path (forums W3) — a stamped
+   * `<mention who>` naming it lights as your own name.
+   */
+  selfIdentityPath: string | null;
+  /** ⭐ Your inbox's counts (forums W3) — the inbox subscription's state; null before it arrives. */
+  inbox: InboxState | null;
+  setInbox: (inbox: InboxState | null) => void;
+  /**
+   * ⭐ The toasts showing now (forums D9): a frame the server tagged
+   * `attention:toast` — a mention of you, a reply to your post. The same
+   * line is in the terminal; a toast only draws the eye to it.
+   */
+  toasts: { id: string; body: string }[];
+  pushToast: (toast: { id: string; body: string }) => void;
+  dismissToast: (id: string) => void;
   setConnection: (connection: Partial<ConnectionState>) => void;
   setConnected: (payload: ConnectionEstablishedPayload) => void;
   /**
@@ -527,21 +559,10 @@ interface StoreState
    * costs two-thirds of a unit, so it collapses first.
    */
   modePanelOpen: boolean;
+  /** ⭐ The terminal dock's height in Chat and Post (W11), in px — `null` until the player drags it. */
+  dockHeight: number | null;
+  setDockHeight: (px: number) => void;
   setModePanelOpen: (open: boolean) => void;
-  /**
-   * The subject the chat stage's panel has selected — a board shows over
-   * the terminal column; a chat subject is what the primary shows.
-   */
-  stageSubject: {
-    subject: import("@saxonberg/types").ForumSubjectRecord;
-    surface: import("@saxonberg/types").SubjectSurfaceName | null;
-  } | null;
-  setStageSubject: (
-    next: {
-      subject: import("@saxonberg/types").ForumSubjectRecord;
-      surface: import("@saxonberg/types").SubjectSurfaceName | null;
-    } | null,
-  ) => void;
   /**
    * ⭐ What the Govern screen shows (floor S19): the stage's page — the
    * docket, a house, the elections, or a subject (a law, a room) by path —
@@ -551,6 +572,12 @@ interface StoreState
   setGovernView: (
     next: Partial<import("../components/govern/GovernPage").GovernView>,
   ) => void;
+  /** ⭐ What Post mode shows (forums W7): the place, the open thread, the sort, Create post. */
+  postView: import("../components/post/postView").PostView;
+  setPostView: (next: Partial<import("../components/post/postView").PostView>) => void;
+  /** ⭐ What Chat mode shows (forums W8): the open channel or DM, and when you last read each DM this session. */
+  chatView: import("../components/chat/chatView").ChatView;
+  setChatView: (next: Partial<import("../components/chat/chatView").ChatView>) => void;
   setSocialPanelOpen: (open: boolean) => void;
 
   /**
@@ -789,6 +816,13 @@ interface StoreState
    * its place.
    */
   retractLine: (key: { commandId?: string; relayId?: string }, body: string) => void;
+  /**
+   * ⭐ A channel's recent lines (forums W12b — Chat mode opening a channel,
+   * and after a reload): each line the buffer does not already hold — by
+   * its act (`commandId`), else its id — is placed among the held frames
+   * by its time. A line already held keeps the copy you were sent.
+   */
+  mergeChannelHistory: (lines: readonly ChatHistoryLine[]) => void;
   /** Empty the buffer; called on disconnect. */
   clearFrames: () => void;
 
@@ -983,6 +1017,10 @@ interface StoreState
    * snapshot-on-send pattern).
    */
   echoSnapshotQueue: EchoSnapshot[];
+  /** The act keys of the last commands the player typed (newest last, a short window). */
+  typedCommandIds: string[];
+  /** Note an act key as a typed command's. */
+  noteTypedCommand: (commandId: string) => void;
   /**
    * Push a fresh prompt entry. If `entry.foreground` is true (the
    * default), the active slot flips to the new entry; if false,
@@ -1184,6 +1222,49 @@ function appendMissing(
 }
 
 /**
+ * ⭐ Place a channel's ring lines among the held frames by their time
+ * (forums W12b). A line already held — the same act (`commandId`) or the
+ * same id — is skipped: the copy you were sent is the one rendered for you.
+ * Returns the buffer itself when nothing is missing.
+ */
+export function mergeHistory(buffer: readonly Frame[], lines: readonly ChatHistoryLine[]): Frame[] {
+  // ⭐ A held line with no gutter number this session (a backfilled one)
+  // takes the number the history gave it — so its controls work (W12b).
+  const numberOf = new Map(
+    lines.filter((l) => l.commandId !== undefined && l.frameId !== undefined).map((l) => [l.commandId!, l.frameId!]),
+  );
+  let numbered = false;
+  const held = buffer.map((f) => {
+    const n = f.commandId !== undefined && f.frameId === undefined ? numberOf.get(f.commandId) : undefined;
+    if (n === undefined) return f;
+    numbered = true;
+    return { ...f, frameId: n };
+  });
+  buffer = numbered ? held : buffer;
+  const acts = new Set(buffer.map((f) => f.commandId).filter((c): c is string => c !== undefined));
+  const ids = new Set(buffer.map((f) => f.id));
+  const missing: Frame[] = lines
+    .filter((l) => !ids.has(l.id) && (l.commandId === undefined || !acts.has(l.commandId)))
+    .map((l) => ({
+      id: l.id,
+      topic: l.topic,
+      body: l.body,
+      timestamp: l.at,
+      ...(l.tags !== undefined ? { tags: l.tags } : {}),
+      ...(l.commandId !== undefined ? { commandId: l.commandId } : {}),
+      ...(l.frameId !== undefined ? { frameId: l.frameId } : {}),
+    }));
+  if (missing.length === 0) return buffer as Frame[];
+  const out = [...buffer];
+  for (const m of missing) {
+    let at = out.findIndex((f) => f.timestamp > m.timestamp);
+    if (at < 0) at = out.length;
+    out.splice(at, 0, m);
+  }
+  return out;
+}
+
+/**
  * A frame as it reads once retracted: the new body, and none of the
  * structured fields a template would render the old words from.
  */
@@ -1312,6 +1393,14 @@ export const useStore = create<StoreState>((set, get) => ({
   connection: initialConnectionState,
   selfInteractiveId: null,
   selfAvatarId: null,
+  selfIdentityPath: null,
+  inbox: null,
+  setInbox: (inbox) => set({ inbox }),
+  toasts: [],
+  // Newest last; at most three at once — a fourth pushes the oldest out.
+  pushToast: (toast) =>
+    set((state) => ({ toasts: [...state.toasts.filter((t) => t.id !== toast.id), toast].slice(-3) })),
+  dismissToast: (id) => set((state) => ({ toasts: state.toasts.filter((t) => t.id !== id) })),
 
   // Connection-phase slice. Initial phase mirrors the initial auth
   // state (unauthenticated until /auth/status confirms a session);
@@ -1358,11 +1447,15 @@ export const useStore = create<StoreState>((set, get) => ({
   // "Social / Notifications" settings-card modal toggle (account menu).
   socialPanelOpen: false,
   modePanelOpen: true,
+  dockHeight: null,
+  setDockHeight: (px) => set(() => ({ dockHeight: px })),
   setModePanelOpen: (open) => set(() => ({ modePanelOpen: open })),
-  stageSubject: null,
-  setStageSubject: (next) => set(() => ({ stageSubject: next })),
   governView: { page: { kind: "docket" }, bill: null },
   setGovernView: (next) => set((s) => ({ governView: { ...s.governView, ...next } })),
+  postView: { place: { kind: "home" }, thread: null, sort: "hot", creating: false, browsing: false },
+  setPostView: (next) => set((s) => ({ postView: { ...s.postView, ...next } })),
+  chatView: { place: null, dmReadAt: {}, since: Date.now(), browsing: false },
+  setChatView: (next) => set((s) => ({ chatView: { ...s.chatView, ...next } })),
   setSocialPanelOpen: (open) => set(() => ({ socialPanelOpen: open })),
 
   // Summoned-card tier (the no-modal side panel).
@@ -1563,6 +1656,10 @@ export const useStore = create<StoreState>((set, get) => ({
       topic: f.topic,
       body: f.body,
       timestamp: f.at,
+      // ⭐ The tags, as the record keeps them (W12b): a chat line finds its
+      // channel by its `channel:<path>` tag, and a backfilled line had none —
+      // so Chat mode lost every line on a reload.
+      ...(f.tags !== undefined ? { tags: f.tags } : {}),
       // The line's key, so a later retraction finds a backfilled line.
       ...(f.commandId !== undefined ? { commandId: f.commandId } : {}),
       ...(f.relayId !== undefined ? { relayId: f.relayId } : {}),
@@ -1622,6 +1719,8 @@ export const useStore = create<StoreState>((set, get) => ({
         : {}),
       selfInteractiveId: payload.interactiveStuffId,
       selfAvatarId: payload.avatarStuffId,
+      selfIdentityPath: payload.avatarIdentityPath ?? null,
+      inbox: payload.inbox ?? null,
       topicCatalogue: topicMap,
       reactableTopics: reactable,
       feed,
@@ -1710,6 +1809,9 @@ export const useStore = create<StoreState>((set, get) => ({
         },
         selfInteractiveId: null,
         selfAvatarId: null,
+        selfIdentityPath: null,
+        inbox: null,
+        toasts: [],
         // Drop char-gen surfaces on disconnect; the next connection
         // re-issues the roster / char-gen frames.
         charGenRoster: [],
@@ -1738,6 +1840,13 @@ export const useStore = create<StoreState>((set, get) => ({
   primaryBarId: null,
   basePrompt: ">",
   echoSnapshotQueue: [],
+  typedCommandIds: [],
+  noteTypedCommand: (commandId) =>
+    set((state) =>
+      state.typedCommandIds.includes(commandId)
+        ? {}
+        : { typedCommandIds: [...state.typedCommandIds, commandId].slice(-TYPED_WINDOW) },
+    ),
 
   setPrimaryBarId: (barId) =>
     set((state) => (state.primaryBarId === barId ? {} : { primaryBarId: barId })),
@@ -1941,6 +2050,12 @@ export const useStore = create<StoreState>((set, get) => ({
       return {
         frames: state.frames.map((f) => (hit(f) ? retracted(f, body) : f)),
       };
+    }),
+
+  mergeChannelHistory: (lines) =>
+    set((state) => {
+      const merged = mergeHistory(state.frames, lines);
+      return merged === state.frames ? {} : { frames: merged };
     }),
 
   clearFrames: () =>

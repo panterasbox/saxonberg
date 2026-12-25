@@ -4,7 +4,6 @@
 
 import type { CommandContext } from '../../../../../../api/command';
 import { Mml } from '../../../../../../api/mml';
-import { ForumsApi } from '../../../../../../api/forums';
 import type { Stuff } from '../../../../../../lib/stuff/Stuff';
 import type { VoteValue } from '../../../../../../lib/forum/Vote';
 import type { SubjectSubscriber } from '../../../../../../lib/forum/SubjectSubscriber';
@@ -23,8 +22,8 @@ export default class ForumVoteController extends ForumControllerBase {
     if (dir !== 'up' && dir !== 'down') {
       return this.fail(context, 'direction must be up or down', 'bad-direction');
     }
-    const entry = await ForumsApi.getEntry(entryId);
-    if (!entry) return this.fail(context, `No entry '${entryId}'.`, 'no-such-entry');
+    const entry = await this.entryByWord(entryId, context);
+    if (!entry) return;
     if (entry.getOrganizer() === 'ordered') {
       return this.fail(
         context,

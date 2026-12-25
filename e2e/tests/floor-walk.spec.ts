@@ -93,9 +93,13 @@ async function editDraft(page: Page, path: string, edit: (data: Record<string, u
   const data = JSON.parse(body.content ?? body.body ?? '{}') as Record<string, unknown>;
   edit(data);
   const { token } = (await (await api.get(`${SERVER_URL}/api/cms/csrf`)).json()) as { token: string };
+  // A write names the version it read (paths.dirty's `write`).
+  const { version } = (await (
+    await api.get(`${SERVER_URL}/api/cms/stat?backend=document&path=${encodeURIComponent(path)}`)
+  ).json()) as { version?: string };
   const res = await api.post(`${SERVER_URL}/api/cms/write`, {
     headers: { 'X-CMS-CSRF': token },
-    data: { backend: 'document', path, body: JSON.stringify(data) },
+    data: { backend: 'document', path, body: JSON.stringify(data), version: version ?? 'new' },
   });
   expect(res.ok(), await res.text()).toBe(true);
 }

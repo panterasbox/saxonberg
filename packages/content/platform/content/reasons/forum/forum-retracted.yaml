@@ -1,0 +1,3 @@
+# `forum retract` done (forums transcript).
+facts: {}
+says: "You retract your post. It now reads \"retracted by its author\"."

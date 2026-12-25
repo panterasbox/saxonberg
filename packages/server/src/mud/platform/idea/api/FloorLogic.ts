@@ -30,6 +30,7 @@ import { CommandApi } from '../../../api/command';
 import { MessageApi } from '../../../api/message';
 import { StreamApi } from '../../../api/stream';
 import { Mml } from '../../../api/mml';
+import { WikiApi } from '../../../api/wiki';
 import { SubscriptionApi } from '../../../api/subscription';
 import { SUBSCRIPTION_SOURCES, type FloorWhen } from '@saxonberg/types';
 import { HouseCount, type HouseBallot, type HouseRule } from '../../../lib/vote/HouseCount';
@@ -40,6 +41,7 @@ import {
   type BillEvent,
   type BillRecord,
   type BillState,
+  type BillVersion,
   type EnactedEvent,
   type FloorWindows,
   type HouseCertification,
@@ -344,6 +346,10 @@ export class FloorLogic extends ApiLogic {
     const shown = state.onFloor?.version ?? state.pending ?? bill.versions.at(-1);
     if (shown === undefined) throw new Error(`FloorLogic: bill ${bill.n} has no version`);
     const diff = await this.asWorld(() => DocumentApi.diffOf(bill.amends ?? null, LAW_KIND, shown.body));
+    // ⭐ The display of a line (owner, after W8/W9): a provision's line with its
+    // links and mentions as stamped at filing; every other line as written.
+    const marks = this.markedLines(shown);
+    const markedLine = (line: string): string => marks.get(line.trim()) ?? Mml.escape(line);
     let versions: BillView['versions'] = null;
     if (state.onFloor !== null && bill.versions.length > 1) {
       const current = state.onFloor.version;
@@ -384,8 +390,11 @@ export class FloorLogic extends ApiLogic {
       seconder: state.onFloor !== null ? await this.nameOf(state.onFloor.second.by) : null,
       versions,
       text: diff.text,
+      textMml: diff.text.map(markedLine),
       against: diff.against,
       diff: diff.against === null ? [] : diff.lines,
+      // A removed line is the law's, never this version's: it is shown as written.
+      diffMml: diff.against === null ? [] : diff.lines.map((d) => (d.op === '-' ? Mml.escape(d.text) : markedLine(d.text))),
       houses,
       pm: this.primeMinisterOf(body, state, windows),
       executive: await this.executiveName(body),
@@ -625,13 +634,19 @@ export class FloorLogic extends ApiLogic {
     delete data.billTitle;
     delete data.body;
     const now = this.nowS();
-    if (typeof billOf === 'number') return this.fileVersion(body, member, billOf, data, now);
+    if (typeof billOf === 'number') {
+      const lines = await this.markProvisions(data);
+      if (!lines.ok) return lines;
+      return this.fileVersion(body, member, billOf, data, now, lines.marks);
+    }
     // ⭐⭐ D215 (floor audit #2, #3): the draft is the author's to edit, so
     // nothing on it is trusted — the law it amends is found again, and the
     // target is the body's to say.
     const target = await this.targetOf(body, marker, name);
     if (!target.ok) return target;
     const amendsPath = marker === null ? null : target.path;
+    const lines = await this.markProvisions(data);
+    if (!lines.ok) return lines;
     return this.inTurn(body, async () => {
       // ⭐ paths W2 (D3): the number is the kept transport's — the one
       // sequencer takes it under `<body>/bills` as the bill is filed.
@@ -641,7 +656,7 @@ export class FloorLogic extends ApiLogic {
         ...(amendsPath !== null ? { amends: amendsPath } : {}),
         author: member.subject,
         filedAtS: now,
-        versions: [{ version: 1, body: data, author: member.subject, filedAtS: now }],
+        versions: [{ version: 1, body: data, author: member.subject, filedAtS: now, ...lines.marks }],
         events: [],
         wipedWithAccounts: true,
       };
@@ -2228,6 +2243,59 @@ export class FloorLogic extends ApiLogic {
 
   /* ─────────────────────────── the record ─────────────────────────── */
 
+  /**
+   * A version's stamped provision lines by the line the law's paper prints
+   * for each (`<id> <text>`, as the diff reads it) → that line as display
+   * MML: the id, then the stamped text.
+   */
+  private markedLines(version: BillVersion): Map<string, string> {
+    const out = new Map<string, string>();
+    const marked = version.marked ?? {};
+    const articles = Array.isArray(version.body.articles) ? (version.body.articles as unknown[]) : [];
+    for (const article of articles) {
+      const provisions = (article as { provisions?: unknown } | null)?.provisions;
+      if (!Array.isArray(provisions)) continue;
+      for (const raw of provisions as unknown[]) {
+        const p = (raw ?? {}) as Record<string, unknown>;
+        const id = String(p.id ?? '');
+        const mml = marked[id];
+        if (mml === undefined || typeof p.text !== 'string') continue;
+        out.set(`${id} ${p.text}`.trim(), `${Mml.escape(`${id} `)}${mml}`);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * ⭐ A bill's provision lines, stamped as its author files it (owner, after
+   * W8/W9): each provision's `text` under the `none` policy — its `[[…]]`
+   * links and `@mentions` stamped, nothing else (no heading, no emphasis), so
+   * the line diff, which compares the text as typed, stays honest. Kept as
+   * `marked` on the version, only for the provisions that named something.
+   * An `@name` or `[[…]]` that names two refuses the filing, as it refuses a
+   * post. ⚠ A mention in a bill notifies nobody (not ruled — as a release's).
+   */
+  private async markProvisions(
+    data: Record<string, unknown>,
+  ): Promise<{ ok: true; marks: { marked?: Record<string, string> } } | (FloorAnswer & { ok: false })> {
+    const marked: Record<string, string> = {};
+    const articles = Array.isArray(data.articles) ? (data.articles as unknown[]) : [];
+    for (const article of articles) {
+      const provisions = (article as { provisions?: unknown } | null)?.provisions;
+      if (!Array.isArray(provisions)) continue;
+      for (const raw of provisions as unknown[]) {
+        const p = (raw ?? {}) as Record<string, unknown>;
+        const id = String(p.id ?? '');
+        const text = typeof p.text === 'string' ? p.text : '';
+        if (id === '' || text === '') continue;
+        const stamped = await WikiApi.stamp(text, { policy: 'none' });
+        if (!stamped.ok) return this.no(stamped.reason, stamped.facts);
+        if (stamped.body !== Mml.escape(text)) marked[id] = stamped.body;
+      }
+    }
+    return { ok: true, marks: Object.keys(marked).length > 0 ? { marked } : {} };
+  }
+
   /** `file` for a draft made by `amend`: the bill's next version, beside the one on the floor. */
   private async fileVersion(
     body: Body,
@@ -2235,6 +2303,7 @@ export class FloorLogic extends ApiLogic {
     n: number,
     text: Record<string, unknown>,
     now: number,
+    marks: { marked?: Record<string, string> },
   ): Promise<FloorAnswer> {
     return this.inTurn(body, async () => {
       const bill = await this.billNumbered(body, n);
@@ -2246,7 +2315,7 @@ export class FloorLogic extends ApiLogic {
       const version = bill.versions.length + 1;
       await this.refile(body, {
         ...bill,
-        versions: [...bill.versions, { version, body: text, author: member.subject, filedAtS: now }],
+        versions: [...bill.versions, { version, body: text, author: member.subject, filedAtS: now, ...marks }],
       });
       return this.yes('floor-filed-version', { n, version, onFloor: state.onFloor.version.version });
     });

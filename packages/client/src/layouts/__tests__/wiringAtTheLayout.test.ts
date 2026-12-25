@@ -79,10 +79,11 @@ const SURFACE_MOUNTS: Array<{ file: string; renders: string }> = [
   // The forum app is nothing without its rail: the rail holds the
   // `subjects` subscription, so a shell that stopped rendering it would
   // leave the header describing a subject nobody could pick.
-  // ⭐ client-surface W5/W6: the chat stage's panel and the phone's
-  // channel drawer.
-  { file: 'layouts/ModeStage.tsx', renders: 'SubjectRail' },
-  { file: 'components/phone/PhoneShell.tsx', renders: 'SubjectRail' },
+  // ⭐ forums W8: Chat's channel list replaced the rail in the chat
+  // stage's panel and the phone's channel drawer — both read the
+  // `subjects` scope through `useSubjectRail`.
+  { file: 'layouts/ModeStage.tsx', renders: 'ChannelList' },
+  { file: 'components/phone/PhoneShell.tsx', renders: 'ChannelList' },
   // The tuned rail reads `cockpit.tuned`; if the cards stop rendering
   // it, the livestream side loses its only view of what it follows.
   { file: 'layouts/ModeStage.tsx', renders: 'TunedRail' },

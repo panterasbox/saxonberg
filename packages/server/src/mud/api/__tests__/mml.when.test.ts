@@ -3,13 +3,13 @@
  * children are the server's words in the fallback zone (what flatten, the
  * record, MCP and a wire drive read), its `at` the instant a client
  * re-renders in its reader's zone. Pinned: the registration, that it is
- * never inert (a player may not write one), flatten, and the two forms —
+ * never a presentation tag a player may write (a player may not write one), flatten, and the two forms —
  * across a daylight-saving edge, where a fixed offset would be an hour off.
  */
 
 import { describe, it, expect } from 'vitest';
 import { Mml } from '../mml';
-import { KNOWN_TAGS, INERT_TAGS, passthroughAllows, isComponentCandidate, type TagPolicy } from '../mml/tags';
+import { KNOWN_TAGS, PRESENTATION_TAGS, passthroughAllows, isComponentCandidate, type TagPolicy } from '../mml/tags';
 
 /** Tue 2027-01-12 18:00 America/Los_Angeles (PST, UTC−8). */
 const JAN_12_6PM = Date.UTC(2027, 0, 13, 2, 0);
@@ -17,11 +17,11 @@ const JAN_12_6PM = Date.UTC(2027, 0, 13, 2, 0);
 const MAR_14_330AM = Date.UTC(2027, 2, 14, 10, 30);
 
 describe('<when> — registration', () => {
-  it('is a known tag, not a component candidate, and never inert', () => {
+  it('is a known tag, not a component candidate, and never a presentation tag a player may write', () => {
     expect(KNOWN_TAGS.has('when')).toBe(true);
     expect(isComponentCandidate('when')).toBe(false);
-    expect(INERT_TAGS.has('when')).toBe(false);
-    for (const policy of ['none', 'spoiler', 'inert'] as TagPolicy[]) expect(passthroughAllows(policy, 'when')).toBe(false);
+    expect(PRESENTATION_TAGS.has('when')).toBe(false);
+    for (const policy of ['none', 'spoiler', 'rich'] as TagPolicy[]) expect(passthroughAllows(policy, 'when')).toBe(false);
   });
 });
 

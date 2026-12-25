@@ -11,7 +11,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join, resolve } from "path";
-import { LEGACY_LAYOUT_MIGRATION } from "@saxonberg/types";
+import { COCKPIT_MODES, LEGACY_LAYOUT_MIGRATION } from "@saxonberg/types";
 import { resolveMode, MODE_REGISTRY } from "../modes";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -131,6 +131,14 @@ describe("resolveMode", () => {
     expect(r.fallbackFrom).toBeNull();
     expect(r.mode).toBe("govern");
     expect(r.def.label).toBe("Govern");
+  });
+
+  it("⭐ post has its own stage (forums D24) — no fallback; every mode has one", () => {
+    const r = resolveMode("post", {}, null);
+    expect(r.fallbackFrom).toBeNull();
+    expect(r.mode).toBe("post");
+    expect(r.def.label).toBe("Post");
+    for (const mode of COCKPIT_MODES) expect(resolveMode(mode, {}, null).fallbackFrom).toBeNull();
   });
 
   it("floors to explore when nothing at all is known", () => {

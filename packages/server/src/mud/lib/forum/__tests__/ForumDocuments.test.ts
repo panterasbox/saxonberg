@@ -114,4 +114,24 @@ describe('Entry', () => {
     const [f] = await Entry.find({ subject: '/test/gossip' });
     expect(f!.getPromotedTo()).toBe('/test/gossip/soup');
   });
+
+  it('a sealed entry reads its sealed line; a removal wins (forums W4)', async () => {
+    const e = new Entry();
+    e.subject = '/test/gossip';
+    e.body = 'x';
+    expect(e.sealedLine()).toBeNull();
+    e.retractedAt = new Date();
+    expect(e.sealedLine()).toBe('retracted by its author');
+    e.removed = { reason: 'off-topic', at: 1 };
+    expect(e.sealedLine()).toBe('removed by a moderator — off-topic');
+    e.reactions = [{ who: '/platform/agent/Avatar/p1', emote: 'smile', glyph: 'smile' }];
+    e.flair = 'proposal';
+    e.pinnedAt = new Date(5);
+    await e.save();
+    const [f] = await Entry.find({ subject: '/test/gossip' });
+    expect(f!.isSealed()).toBe(true);
+    expect(f!.getFlair()).toBe('proposal');
+    expect(f!.isPinned()).toBe(true);
+    expect(f!.getReactions()).toHaveLength(1);
+  });
 });

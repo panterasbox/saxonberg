@@ -15,7 +15,7 @@
  */
 
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import React from "react";
 import type { BillView, ChamberView, ElectionView, FloorDocket, FloorMine, FloorSnapshot, FloorWhen, ForumSubjectRecord, HouseFigures } from "@saxonberg/types";
 import { formatWhen } from "../../../lib/stream/showTime";
@@ -132,12 +132,14 @@ const bill: BillView = {
   seconder: "Wren",
   versions: null,
   text: ["The Standing Act", "1.1 A tip is consumer standing."],
+  textMml: ["The Standing Act", "1.1 A tip is consumer standing."],
   against: "The Standing Act",
   diff: [
     { op: " ", text: "The Standing Act" },
     { op: "-", text: "1.1 Nothing is consumer standing." },
     { op: "+", text: "1.1 A tip is consumer standing." },
   ],
+  diffMml: ["The Standing Act", "1.1 Nothing is consumer standing.", "1.1 A tip is consumer standing."],
   houses: [capital, house({ house: "Labor" }), house({ house: "Consumer" })],
   pm: null,
   executive: "Prime Minister",
@@ -296,6 +298,27 @@ describe("a bill's card", () => {
       "Mara (yea) carries 2 delegations: Wren, Juno (through Wren)",
       "Mara carries more than 10% of the house's standing, so each delegation Mara carries counts at 71%.",
     ]);
+  });
+
+  it("⭐ a provision's stamped link and mention render as such (owner, after W8/W9); the plain text stays the line", () => {
+    const send = vi.fn();
+    render(<BillPanel n={12} subjects={[]} onSend={send} onPreview={() => {}} />);
+    answer("bill", {
+      scope: "bill",
+      bill: {
+        ...bill,
+        text: ["The Standing Act", "1.1 Under [[law:votes-act]], @Ava chairs."],
+        textMml: [
+          "The Standing Act",
+          '1.1 Under <ref kind="law" to="/compact/legislature/floor/votes-act">votes-act</ref>, <mention who="/platform/agent/Avatar/ava">@Ava</mention> chairs.',
+        ],
+      },
+    });
+    const text = screen.getByTestId("bill-text");
+    expect(text.textContent).toContain("1.1 Under votes-act, @Ava chairs.");
+    expect(text.textContent).not.toContain("<ref");
+    fireEvent.click(within(text).getByText("votes-act"));
+    expect(send).toHaveBeenCalledWith("forum read /compact/legislature/floor/votes-act");
   });
 
   it("an unstamped bill shows no method lines — it counts as before", () => {

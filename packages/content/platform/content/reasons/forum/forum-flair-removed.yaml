@@ -1,0 +1,5 @@
+# `forum flairs <board> remove <f>` done (G7).
+facts:
+  flair: text
+  board: text
+says: "You remove the flair \"{{ flair }}\" from {{ board }}."

@@ -54,12 +54,36 @@ export type ChannelProcedure = 'open' | 'ordered';
  */
 export type ChannelAnonymity = 'permitted' | 'forbidden';
 
-/** Who may open child subjects under a subject — absent means anyone who can read it. */
-export type SubjectChildren = 'anyone' | 'holder';
+/**
+ * Who may open child subjects under a subject — absent means anyone who can
+ * read it. ⭐ `grant` (forums D21) makes it a **commons**: anyone may start a
+ * subject directly under it and is granted title over it — honored only
+ * where a parcel row sits exactly at the subject's path (`subject make`).
+ */
+export type SubjectChildren = 'anyone' | 'holder' | 'grant';
+
+/**
+ * ⭐ A line pinned in a subject's chat (forums D19): the line's command, its
+ * text as stamped (the `<msg>` span's inside, without *(edited)*), who
+ * wrote it — an identity path, ABSENT when the line was anonymous — and how
+ * the line signed them to someone who does not know them (`A weaver`),
+ * when, and who pinned it (an identity path, and their name as it read).
+ */
+export interface ChatPin {
+  commandId: string;
+  text: string;
+  by?: string;
+  handle: string;
+  at: number;
+  pinnedBy: string;
+  pinnedByName: string;
+}
 
 /** One lit surface's own settings (only the open chat has any today). */
 export interface SubjectSurfaceSettings {
   anonymity?: ChannelAnonymity;
+  /** The open chat's pinned lines, newest pin last (forums D19). */
+  pins?: ChatPin[];
 }
 
 /** A subject document's data, as stored. */
@@ -67,7 +91,9 @@ export interface SubjectData extends Record<string, unknown> {
   title: string;
   description?: string;
   surfaces: Partial<Record<SubjectSurface, SubjectSurfaceSettings>>;
-  children?: 'holder';
+  children?: 'holder' | 'grant';
+  /** The flairs a post on its board may pick one of (forums D16), set by its holder. */
+  flairs?: string[];
   closed?: { continuesAt?: string };
   wipedWithAccounts?: true;
 }
@@ -147,9 +173,24 @@ export default class Subject {
     return this.permitsAnonymity() ? 'permitted' : 'forbidden';
   }
 
+  /** The chat's pinned lines, newest pin last (forums D19). */
+  chatPins(): readonly ChatPin[] {
+    return this.#data.surfaces['open-chat']?.pins ?? [];
+  }
+
   /** Who may open subjects under this one. */
   getChildren(): SubjectChildren {
-    return this.#data.children === 'holder' ? 'holder' : 'anyone';
+    return this.#data.children ?? 'anyone';
+  }
+
+  /** The flairs its board offers, in the order its holder added them. */
+  flairs(): readonly string[] {
+    return this.#data.flairs ?? [];
+  }
+
+  /** Does its board offer `flair`? */
+  hasFlair(flair: string): boolean {
+    return this.flairs().includes(flair);
   }
 
   isClosed(): boolean {
@@ -178,11 +219,29 @@ export default class Subject {
     return new Subject(this.#path, data);
   }
 
+  /** This subject with its open chat's pins set (none clears them). */
+  withChatPins(pins: readonly ChatPin[]): Subject {
+    const data = this.toData();
+    const chat = { ...(data.surfaces['open-chat'] ?? {}) };
+    if (pins.length === 0) delete chat.pins;
+    else chat.pins = pins.map((p) => ({ ...p }));
+    data.surfaces['open-chat'] = chat;
+    return new Subject(this.#path, data);
+  }
+
   /** This subject with who may open children under it set. */
   withChildren(who: SubjectChildren): Subject {
     const data = this.toData();
-    if (who === 'holder') data.children = 'holder';
-    else delete data.children;
+    if (who === 'anyone') delete data.children;
+    else data.children = who;
+    return new Subject(this.#path, data);
+  }
+
+  /** This subject with its board's flairs set (none clears them). */
+  withFlairs(flairs: readonly string[]): Subject {
+    const data = this.toData();
+    if (flairs.length === 0) delete data.flairs;
+    else data.flairs = [...flairs];
     return new Subject(this.#path, data);
   }
 

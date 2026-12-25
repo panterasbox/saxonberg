@@ -47,6 +47,18 @@ export const DEFAULT_BODY = "/compact/legislature";
 /** The legislature's own subject — the floor, where each law has its subject. */
 export const FLOOR_SUBJECT = `${DEFAULT_BODY}/floor`;
 
+/** Is `s` a law's subject — directly under the Compact's floor, and not a bill's? */
+export function isLawSubject(s: { path: string }): boolean {
+  return isLawUnder(s, FLOOR_SUBJECT);
+}
+
+/** Is `s` a law's subject of the body whose floor is `floor` — directly under it, and not a bill's? */
+export function isLawUnder(s: { path: string }, floor: string): boolean {
+  if (!s.path.startsWith(`${floor}/`)) return false;
+  const rest = s.path.slice(floor.length + 1);
+  return !rest.includes("/") && !/^bill-\d+$/.test(rest);
+}
+
 /** A body's floor subject — where each of its laws has its subject (`<body>/floor`). */
 export function floorSubjectOf(body?: string): string {
   return body === undefined ? FLOOR_SUBJECT : `${body}/floor`;

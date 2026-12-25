@@ -37,17 +37,15 @@ import { Card } from "../components/cards/Card";
 import { CardBody } from "../components/cards/CardBodies";
 import { RadialOverlay } from "../components/cards/RadialOverlay";
 import { CARD_LABEL } from "../components/cards/useCardFeed";
-import { TerminalCardBody } from "../components/cards/TerminalCardBody";
+import { DockOmitsChannel, TerminalCardBody } from "../components/cards/TerminalCardBody";
 import type { CardState } from "../store/cardFeedSlice";
-import type { ConsoleTab, ForumSubjectRecord, SubjectSurfaceName, WatchTarget } from "@saxonberg/types";
+import type { ConsoleTab, WatchTarget } from "@saxonberg/types";
 import { ALL_VIEW } from "@saxonberg/types";
 import { setActiveTab } from "../store/consoleActions";
-import { SubjectRail } from "../components/social/SubjectRail";
-import { SubjectHeader } from "../components/social/SubjectHeader";
-import { defaultSurface } from "../components/social/surfaces";
-import { isForumSurface, organizerOf } from "../components/social/surfaces";
-import { ForumView } from "../components/ForumView";
-import { openForumBoard } from "../store/forumActions";
+import { ChannelList } from "../components/chat/ChannelList";
+import { ChatPage } from "../components/chat/ChatPage";
+import { MemberList } from "../components/chat/MemberList";
+import { useChannelMembers } from "../components/chat/chatView";
 import { TunedRail } from "../components/social/TunedRail";
 import { useOnAir } from "../lib/stream/onAir";
 import { StreamEmbed } from "../components/embed/StreamEmbed";
@@ -55,6 +53,11 @@ import { useSubjectRail } from "../components/social/SubjectRail";
 import { GovernRail } from "../components/govern/GovernRail";
 import { GovernPage } from "../components/govern/GovernPage";
 import { BillPanel } from "../components/govern/BillPanel";
+import { PostBoardList, PostPage } from "../components/post/PostPage";
+import { usePostModeOpener } from "../components/post/postView";
+import { RefOpenerContext } from "../components/MmlRenderer";
+import { Tip } from "../components/tooltip/Tip";
+import { controlDoc } from "../components/doc/docs";
 
 const Stage = styled.div`
   display: flex;
@@ -63,9 +66,16 @@ const Stage = styled.div`
   min-width: 0;
 `;
 
-const Panel = styled.aside`
+/**
+ * ⭐ A list panel (Chat's channels, Post's boards) is a NAVIGATION column,
+ * not a region of cards (W12): Discord's and Reddit's are about 15rem, and
+ * every rem it does not take is a rem the conversation keeps.
+ */
+const LIST_PANEL_REM = 16;
+
+const Panel = styled.aside<{ $list?: boolean }>`
   flex: none;
-  width: ${tokens.width.panel}rem;
+  width: ${(p) => (p.$list ? LIST_PANEL_REM : tokens.width.panel)}rem;
   display: flex;
   flex-direction: column;
   gap: ${tokens.space.sm};
@@ -253,19 +263,26 @@ export function usePanelOpen(): { open: boolean; units: number } {
  * does, and the shipped phone surface (its own design, W6).
  */
 export interface StageConfig {
-  panel: "navigator" | "subjects" | "tuned" | "govern" | null;
-  focal: "video" | "subject" | null;
+  panel: "navigator" | "channels" | "tuned" | "govern" | "boards" | null;
+  focal: "video" | null;
   /**
    * ⭐ What the stage's center holds (floor S19): the terminal column and
    * the card area, or — in govern — the page over the terminal, with the
-   * opened bill in a panel at the right.
+   * opened bill in a panel at the right; in post (forums D24) the feed or
+   * the thread over the terminal; in chat (forums W8) the stream and its
+   * composer over the terminal, the members at the right.
    */
-  body?: "govern";
+  body?: "govern" | "post" | "chat";
 }
 
 const CONFIG = {
   explore: { panel: "navigator", focal: null },
-  chat: { panel: "subjects", focal: "subject" },
+  // ⭐ Chat (forums W8, D24): your channels · the stream and its composer
+  // over the terminal · the members. The terminal stays the game.
+  chat: { panel: "channels", focal: null, body: "chat" },
+  // ⭐ Post (forums D24): the board list, the feed or the thread over the
+  // terminal — the terminal stays the game, a strip under the page.
+  post: { panel: "boards", focal: null, body: "post" },
   watchViewer: { panel: "tuned", focal: "video" },
   // ⭐ The streamer's controls are a CARD now (broadcast-ready D10) —
   // the arrangement opens `stream`; the dead deck scaffold is gone.
@@ -284,6 +301,7 @@ function stageFor(config: StageConfig): React.FC<LayoutProps> {
 
 export const ExploreStage = stageFor(CONFIG.explore);
 export const ChatStage = stageFor(CONFIG.chat);
+export const PostStage = stageFor(CONFIG.post);
 export const WatchViewerStage = stageFor(CONFIG.watchViewer);
 export const WatchStreamerStage = stageFor(CONFIG.watchStreamer);
 export const BuildStage = stageFor(CONFIG.build);
@@ -402,6 +420,25 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
     </Card>
   );
 
+  /**
+   * ⭐ Chat's and Post's card column (W11): the open cards at one unit, at
+   * the right — there only while a card is open.
+   */
+  const cardColumn = (units: number): React.ReactElement | null =>
+    placeable.length > 0 ? (
+      <CardStack>
+        {medium ? renderCard(medium, true) : null}
+        <CardArea
+          units={units}
+          exclude={exclude}
+          onSendCommand={onCommandClick}
+          onCommandPreview={onCommandPreview}
+          resultDisplay={resultDisplay}
+          renderBody={renderBody}
+        />
+      </CardStack>
+    ) : null;
+
   /** The view chooser — the tab strip's views are the primary's filters. */
   const viewChooser = primary ? (
     <ViewBar data-testid="view-chooser">
@@ -492,7 +529,7 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
   return (
     <Stage data-testid="mode-stage" data-panel-open={panelOpen ? "true" : "false"}>
       {panelOpen ? (
-        <Panel data-testid="mode-panel">
+        <Panel data-testid="mode-panel" $list={config.panel === "channels" || config.panel === "boards"}>
           <PanelHead>
             <PanelToggle
               type="button"
@@ -508,12 +545,11 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
               {renderBody(navigator)}
             </Card>
           ) : null}
-          {config.panel === "subjects" ? (
-            <SubjectPanel onCommandClick={onCommandClick} onCommandPreview={onCommandPreview} />
-          ) : null}
+          {config.panel === "channels" ? <ChannelsPanel /> : null}
           {config.panel === "govern" ? (
             <GovernRailPanel onCommandClick={onCommandClick} onCommandPreview={onCommandPreview} />
           ) : null}
+          {config.panel === "boards" ? <BoardsPanel /> : null}
           {config.panel === "tuned" && !onAir ? (
             <TunedRail onSendCommand={onCommandClick} onCommandPreview={onCommandPreview} />
           ) : null}
@@ -577,6 +613,20 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
             </StripChips>
           </StripRow>
         </FullStage>
+      ) : config.body === "chat" ? (
+        <ChatBody
+          terminal={terminalBits(false)}
+          cards={cardColumn}
+          onCommandClick={onCommandClick}
+          onCommandPreview={onCommandPreview}
+        />
+      ) : config.body === "post" ? (
+        <PostBody
+          terminal={terminalBits(false)}
+          cards={cardColumn}
+          onCommandClick={onCommandClick}
+          onCommandPreview={onCommandPreview}
+        />
       ) : config.body === "govern" ? (
         <GovernBody
           terminal={terminalBits(false)}
@@ -604,7 +654,7 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
               <MediumSlot data-testid="medium-slot">{renderCard(medium, true)}</MediumSlot>
             ) : config.focal ? (
               <FocalSlot data-testid="focal-slot" $video={config.focal === "video"}>
-                <Focal kind={config.focal} onCommandClick={onCommandClick} onCommandPreview={onCommandPreview} />
+                <Focal kind={config.focal} />
               </FocalSlot>
             ) : null}
             {terminalBits(false)}
@@ -624,38 +674,27 @@ const DesktopStage: React.FC<LayoutProps & { config: StageConfig }> = ({
   );
 };
 
-/**
- * ⭐ The chat panel: the subjects (channels and boards), a tree by path.
- * Picking a chat subject points the PRIMARY terminal at it (`cockpit
- * terminal #<path>`); a forum subject opens its board over the terminal
- * column.
- * The highlight is what the primary shows.
- */
-function SubjectPanel({
-  onCommandClick,
-  onCommandPreview,
-}: {
-  onCommandClick: (command: string) => void;
-  onCommandPreview: (command: string | null) => void;
-}): React.ReactElement {
-  const selected = useStore((s) => s.stageSubject);
-  const setSelected = useStore((s) => s.setStageSubject);
+/** The chat panel: your channels and direct messages (forums W8). */
+function ChannelsPanel(): React.ReactElement {
+  const subjects = useSubjectRail();
+  const place = useStore((s) => s.chatView.place);
+  const browsing = useStore((s) => s.chatView.browsing === true);
+  const setView = useStore((s) => s.setChatView);
   return (
-    <SubjectRail
-      selectedId={selected?.subject.path ?? null}
-      onSelect={(subject) => {
-        const surface = defaultSurface(subject);
-        setSelected({ subject, surface });
-        if (surface && isForumSurface(surface)) {
-          openForumBoard(subject.path, organizerOf(surface));
-          return;
-        }
-        const cmd = `cockpit terminal #${subject.path}`;
-        onCommandPreview(cmd);
-        onCommandClick(cmd);
-      }}
+    <ChannelList
+      subjects={subjects}
+      place={place}
+      browsing={browsing}
+      onPlace={(p) => setView({ place: p, browsing: false })}
+      onBrowse={() => setView({ browsing: true })}
     />
   );
+}
+
+/** The post panel: the board list (forums W7). */
+function BoardsPanel(): React.ReactElement {
+  const subjects = useSubjectRail();
+  return <PostBoardList subjects={subjects} />;
 }
 
 /** The govern panel: the rail, the tree (floor S19). */
@@ -670,7 +709,7 @@ function GovernRailPanel({
   return <GovernRail subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />;
 }
 
-const GovernCenter = styled.div`
+const PageCenter = styled.div`
   flex: 1;
   min-width: 0;
   display: flex;
@@ -678,7 +717,7 @@ const GovernCenter = styled.div`
   min-height: 0;
 `;
 
-const GovernPageRegion = styled.div`
+const PageRegion = styled.div`
   flex: 3 1 0;
   min-height: 0;
   overflow-y: auto;
@@ -686,12 +725,188 @@ const GovernPageRegion = styled.div`
 `;
 
 /** The terminal under the page — never falls off (law 1). */
-const GovernTerminal = styled.div`
+const PageTerminal = styled.div`
   flex: 2 1 0;
   min-height: 12rem;
   max-width: ${tokens.width.measure}rem;
   display: flex;
   flex-direction: column;
+`;
+
+/** Chat's and Post's page (W11): the whole width the stage has, over the dock. */
+const PageWide = styled.div`
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+`;
+
+/**
+ * ⭐ The terminal dock (W11, owner: *"Slim dock under the page."*): the
+ * terminal at the full width under Chat's and Post's page, a few lines
+ * high, dragged taller by its top edge; the command line at its foot is
+ * always in view.
+ */
+const Dock = styled.div`
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid ${tokens.color.border};
+`;
+
+const DockHandle = styled.div`
+  flex: none;
+  height: 6px;
+  cursor: ns-resize;
+  background: ${tokens.color.surfaceMuted};
+  &:hover {
+    background: ${tokens.color.borderMuted};
+  }
+`;
+
+const CardStack = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${tokens.space.sm};
+  min-height: 0;
+`;
+
+/**
+ * The dock's starting height, its floor and its ceiling (a share of the
+ * window). ⭐ W12 (owner: *"the terminal needs to be a lot taller … tall
+ * enough to fit a card"*): it opens at 36 % of the window, never under 300 px.
+ */
+export const DOCK_DEFAULT_PX = 300;
+const DOCK_DEFAULT_SHARE = 0.36;
+export const DOCK_MIN_PX = 120;
+const DOCK_MAX_SHARE = 0.8;
+
+/** The dock's opening height for a window this tall. */
+export function dockDefaultHeight(windowHeight: number): number {
+  return Math.round(Math.max(DOCK_DEFAULT_PX, windowHeight * DOCK_DEFAULT_SHARE));
+}
+
+/** px per rem — the width classes are rem (client-surface D9). */
+const REM_PX = 16;
+
+/**
+ * ⭐ How many card columns sit beside the terminal in a dock this wide (W12,
+ * owner: *"cap the width and use the leftover room for one or two possible
+ * cards"*): the terminal keeps its reading measure, each card a unit, at
+ * most two. With a card open and no room, one column still shows and the
+ * terminal gives way — a card is never hidden for want of width.
+ */
+export function dockCardUnits(dockWidthPx: number, hasCards: boolean): number {
+  if (!hasCards) return 0;
+  const measure = tokens.width.measure * REM_PX;
+  const unit = tokens.width.unit.min * REM_PX;
+  const gap = tokens.width.gap * REM_PX;
+  return Math.max(1, Math.min(2, Math.floor((dockWidthPx - measure) / (unit + gap))));
+}
+
+/** Where a drag of the dock's top edge leaves its height: taller as it rises, held between floor and ceiling. */
+export function dockHeightAfter(start: number, fromY: number, toY: number, windowHeight: number): number {
+  return Math.round(Math.min(windowHeight * DOCK_MAX_SHARE, Math.max(DOCK_MIN_PX, start + (fromY - toY))));
+}
+
+/** The dock's row: the terminal at its measure, the cards beside it. */
+const DockRow = styled.div`
+  flex: 1;
+  min-height: 0;
+  display: flex;
+`;
+
+const DockTerminal = styled.div`
+  flex: 0 1 ${tokens.width.measure}rem;
+  min-width: 18rem;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+`;
+
+const DockCards = styled.aside`
+  /* A card keeps its unit: the terminal gives way first (to 18rem). */
+  flex: 1 0 ${tokens.width.unit.min}rem;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  border-left: 1px solid ${tokens.color.borderMuted};
+  padding: ${tokens.space.sm};
+  & > * {
+    flex: 1;
+  }
+`;
+
+function TerminalDock({
+  children,
+  cards,
+}: {
+  children: React.ReactNode;
+  /** The open cards at so many columns, or null when none is open. */
+  cards: (units: number) => React.ReactElement | null;
+}): React.ReactElement {
+  const stored = useStore((s) => s.dockHeight);
+  const height = stored ?? dockDefaultHeight(typeof window === "undefined" ? 800 : window.innerHeight);
+  const setHeight = useStore((s) => s.setDockHeight);
+  const drag = React.useRef<{ y: number; h: number } | null>(null);
+  const row = React.useRef<HTMLDivElement | null>(null);
+  const [width, setWidth] = React.useState(0);
+  React.useEffect(() => {
+    const el = row.current;
+    if (el === null || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver((entries) => setWidth(entries[0]?.contentRect.width ?? 0));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const probe = cards(1);
+  const units = dockCardUnits(width, probe !== null);
+  const shown = units > 0 ? (units === 1 ? probe : cards(units)) : null;
+  return (
+    <Dock data-testid="terminal-column" data-dock="true" style={{ height }}>
+      <Tip tip={controlDoc("Resize", undefined, "Drag up to make the terminal taller, down to make it slimmer.")}>
+        <DockHandle
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label="resize the terminal"
+          data-testid="dock-handle"
+          onPointerDown={(e) => {
+            drag.current = { y: e.clientY, h: height };
+            (e.target as Element).setPointerCapture?.(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            if (drag.current === null) return;
+            setHeight(dockHeightAfter(drag.current.h, drag.current.y, e.clientY, window.innerHeight));
+          }}
+          onPointerUp={() => {
+            drag.current = null;
+          }}
+        />
+      </Tip>
+      <DockRow ref={row}>
+        <DockTerminal>{children}</DockTerminal>
+        {shown !== null ? (
+          <DockCards data-testid="card-column" data-card-units={units}>
+            {shown}
+          </DockCards>
+        ) : null}
+      </DockRow>
+    </Dock>
+  );
+}
+
+/** The channel's members (W12): a Discord-width column, folded away when the stream would be squeezed. */
+const MembersRegion = styled.div`
+  flex: none;
+  width: 15rem;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  border-left: 1px solid ${tokens.color.borderMuted};
+  background: ${tokens.color.surface};
+  @media (max-width: 68.75rem) {
+    display: none;
+  }
 `;
 
 const GovernPanelRegion = styled.div`
@@ -723,13 +938,13 @@ function GovernBody({
   const bill = useStore((s) => s.governView.bill);
   return (
     <>
-      <GovernCenter data-testid="govern-stage">
-        <GovernPageRegion>
+      <PageCenter data-testid="govern-stage">
+        <PageRegion>
           <GovernPage subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />
-        </GovernPageRegion>
-        <GovernTerminal data-testid="terminal-column">{terminal}</GovernTerminal>
+        </PageRegion>
+        <PageTerminal data-testid="terminal-column">{terminal}</PageTerminal>
         {chips.length > 0 ? <StripChips data-testid="stage-chips">{chips}</StripChips> : null}
-      </GovernCenter>
+      </PageCenter>
       {bill !== null ? (
         <GovernPanelRegion>
           <BillPanel n={bill} subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />
@@ -739,39 +954,82 @@ function GovernBody({
   );
 }
 
-/** What sits over the terminal column when no medium card does. */
-function Focal({
-  kind,
+/**
+ * ⭐ Post's center (forums D24): the feed or the thread over the terminal,
+ * the placed cards as chips beneath — the shape Govern's page takes.
+ */
+function PostBody({
+  terminal,
+  cards,
   onCommandClick,
   onCommandPreview,
 }: {
-  kind: NonNullable<StageConfig["focal"]>;
+  terminal: React.ReactElement;
+  cards: (units: number) => React.ReactElement | null;
   onCommandClick: (command: string) => void;
   onCommandPreview: (command: string | null) => void;
-}): React.ReactElement | null {
-  const target = useStore(
-    (s) => (s.clientState["cockpit.watch"] as WatchTarget | null) ?? null,
-  );
-  const selected = useStore((s) => s.stageSubject);
-  if (kind === "video") return <StreamEmbed target={target} />;
-  // A forum subject's board, over the terminal (chat).
-  if (!selected || !selected.surface || !isForumSurface(selected.surface)) return null;
+}): React.ReactElement {
+  const subjects = useSubjectRail();
   return (
     <>
-      <SubjectHeader
-        subject={selected.subject}
-        activeSurface={selected.surface}
-        onSelectSurface={() => undefined}
-        onSendCommand={onCommandClick}
-        onCommandPreview={onCommandPreview}
-      />
-      <ForumView
-        onSendCommand={onCommandClick}
-        onCommandPreview={onCommandPreview}
-        organizer={selected.surface === "ordered-forum" ? "ordered" : "open"}
-      />
+      <PageCenter data-testid="post-stage">
+        <PageWide>
+          <PostPage subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />
+        </PageWide>
+        <TerminalDock cards={cards}>{terminal}</TerminalDock>
+      </PageCenter>
     </>
   );
 }
 
-export type StageSubject = { subject: ForumSubjectRecord; surface: SubjectSurfaceName | null };
+/**
+ * ⭐ Chat's center (forums W8, D24): the stream and its composer over the
+ * terminal, the members at the right. The `channel` subscription is held
+ * here — while a channel is on screen it is read (D11), and its members
+ * are live.
+ */
+function ChatBody({
+  terminal,
+  cards,
+  onCommandClick,
+  onCommandPreview,
+}: {
+  terminal: React.ReactElement;
+  cards: (units: number) => React.ReactElement | null;
+  onCommandClick: (command: string) => void;
+  onCommandPreview: (command: string | null) => void;
+}): React.ReactElement {
+  const subjects = useSubjectRail();
+  const place = useStore((s) => s.chatView.place);
+  const browsing = useStore((s) => s.chatView.browsing === true);
+  const members = useChannelMembers(!browsing && place?.kind === "channel" ? place.path : null);
+  // ⭐ A board, law, thread or post clicked in Chat opens in Post mode (owner, after the walk).
+  const openRef = usePostModeOpener(onCommandClick);
+  return (
+    <RefOpenerContext.Provider value={openRef}>
+      <PageCenter data-testid="chat-stage">
+        <PageWide>
+          <ChatPage subjects={subjects} onSend={onCommandClick} onPreview={onCommandPreview} />
+        </PageWide>
+        <DockOmitsChannel.Provider value={!browsing && place?.kind === "channel" ? place.path : null}>
+          <TerminalDock cards={cards}>{terminal}</TerminalDock>
+        </DockOmitsChannel.Provider>
+      </PageCenter>
+      {members !== null ? (
+        <MembersRegion data-testid="members-panel">
+          <MemberList members={members} />
+        </MembersRegion>
+      ) : null}
+    </RefOpenerContext.Provider>
+  );
+}
+
+/** What sits over the terminal column when no medium card does. */
+function Focal({ kind }: { kind: NonNullable<StageConfig["focal"]> }): React.ReactElement | null {
+  const target = useStore(
+    (s) => (s.clientState["cockpit.watch"] as WatchTarget | null) ?? null,
+  );
+  return kind === "video" ? <StreamEmbed target={target} /> : null;
+}
+
+
