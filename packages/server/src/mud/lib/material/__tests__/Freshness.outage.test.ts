@@ -14,12 +14,12 @@
  * reached through the ordinary `getMicrobialLoad()` reconcile.
  */
 
+import { MaterialApi } from '../../../api/material';
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import Provision from '../../../platform/thing/Provision';
 import Material from '../Material';
 import Food from '../../../platform/idea/material/Food';
-import { Freshness } from '../Freshness';
 import { Piecewise } from '../../Trajectory';
 import { Quantity } from '../../quantity';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -131,12 +131,12 @@ describe('Freshness — the outage integral (B)', () => {
 
     // The cold-endpoint sample (what the OLD clock would have billed): the
     // whole 3 days at 277 K.
-    const coldSample = Freshness.advance(0, 3 * DAY, mat, 277, null);
+    const coldSample = MaterialApi.advanceSpoilage(0, 3 * DAY, mat, 277, null);
     // The true fold over the published curve (the mixin passes null water
     // for a non-Moist Provision — match it).
     let fold = 0;
     for (const s of unit.temperatureTrajectory(t0, end).samples(8)) {
-      fold = Freshness.advance(fold, s.durationS, mat, s.value, null);
+      fold = MaterialApi.advanceSpoilage(fold, s.durationS, mat, s.value, null);
     }
     // Integrated spoilage is well ABOVE the cold-endpoint figure (the
     // 12 warm hours counted), and matches the independent fold.

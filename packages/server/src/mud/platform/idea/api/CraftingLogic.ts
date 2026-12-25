@@ -1198,7 +1198,7 @@ function inoculateInputs(
   }
   for (const m of matched) {
     if (m.measureL <= 0) continue;
-    if (!Freshness.isPerishable(m.slot.getMaterial())) continue;
+    if (!MaterialApi.isPerishable(m.slot.getMaterial())) continue;
     const c = new Contamination(m.slot);
     c.stampLoads(withInoculum(c.loads(), added));
   }
@@ -1439,13 +1439,13 @@ function resolveSpoilage(
   // nothing under the kill changes. What changes is that every working
   // ABOVE it is integrated as a rate over a real time (`getHoldS()`
   // never returns zero — an unauthored hold reads the dial).
-  const load = Freshness.killOver(blended, holdS, effectiveHeatK);
+  const load = MaterialApi.killOver(blended, holdS, effectiveHeatK);
   // ⚠ And what the killed population already MADE stays in the dish,
   // derived from the load that was there before the heat touched it.
   // Only a working that actually reached the kill forms anything.
   const formed =
-    effectiveHeatK >= Freshness.killTemperatureK()
-      ? Freshness.doseFor(blended)
+    effectiveHeatK >= MaterialApi.killTemperatureK()
+      ? MaterialApi.spoilageDoseFor(blended)
       : null;
   return { load, formed, pathogens: survivors };
 }
@@ -1480,7 +1480,7 @@ function bulkContributionKg(c: BuildContribution): number {
   );
 }
 function itemPartKg(material: Material, count: number): number {
-  return Math.max(0, count) * MaterialApi.servingKgOf(material);
+  return Math.max(0, count) * material.servingKgOf();
 }
 /**
  * The kilograms a matched one-shot item weighs: every unit's own mass, the
@@ -2981,7 +2981,7 @@ async function buildParts(
  */
 function buildSpoilage(build: MintBuild, vessel: Stuff): SpoilageOutcome {
   const perishable = build.contributions.some((c) =>
-    Freshness.isPerishable(
+    MaterialApi.isPerishable(
       c.materialPath
         ? MaterialApi.materials().peek(c.materialPath) ?? null
         : null,

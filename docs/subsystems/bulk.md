@@ -99,8 +99,8 @@ was extensive, so a pour off a pot copied the whole pot's dose into the
 bowl, and a pour into a non-empty pot dropped the source's parts.
 
 **Nothing stores a serving.** A part's servings are
-`MaterialApi.servingsOf(part, fraction × hostKg)`, over the part
-material's `servingKg` (`MaterialApi.servingKgOf`: the row's authored
+`part.servingsOf(fraction × hostKg)` on the Material, over the part
+material's `servingKg` (`Material.servingKgOf`: the row's authored
 serving, else the `nutrition.servingLitres` dial — a quarter litre — at
 its density). So every reader that scales by servings takes the HOST's
 mass: `BlendLabel.amountsOf` / `toxicityOf`, `MaterialApi.blendToxicity`,

@@ -10,6 +10,7 @@
  * payout rides `primaryAccountIdOf`, a pure DB read.
  */
 
+import { MaterialApi } from "../../../../../api/material";
 import "../../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import BuyController from "../BuyController";
@@ -46,7 +47,6 @@ import { Idea } from "../../../../../lib/stuff/Idea";
 import Place from "../../../../../lib/stuff/Place";
 import Provision from "../../../../thing/Provision";
 import Food from "../../../material/Food";
-import { Freshness } from "../../../../../lib/material/Freshness";
 import { Creature } from "../../../../../lib/creature/Creature";
 import { KeptAnimal } from "../../../../../lib/creature/KeptAnimal";
 import { WorldClockApi } from "../../../../../api/worldclock";
@@ -333,7 +333,7 @@ describe("Consignment — sell loop over real ownership", () => {
       dead.setLifecycleState("dead");
       dead.markDeceasedAt(WorldClockApi.getNow().rawValue());
       clockS += 2 * 86_400; // two game-days
-      expect(Freshness.bandFor(dead.freshnessLoad())).not.toBe("fresh");
+      expect(MaterialApi.freshnessBandFor(dead.freshnessLoad())).not.toBe("fresh");
       const c = await consign(alice, loc, shelf, dead, "fish");
       expect(dead.getContainer()).toBe(alice);
       expect(c.getNotes().some((n) => n.kind === "controller-rejected" && (n as { reason?: string }).reason === "turned")).toBe(true);

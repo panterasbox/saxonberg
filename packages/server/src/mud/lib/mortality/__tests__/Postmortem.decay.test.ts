@@ -11,6 +11,7 @@
  * objection* rather than destroying anything.
  */
 
+import { MaterialApi } from '../../../api/material';
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Creature } from '../../creature/Creature';
@@ -22,7 +23,6 @@ import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup'
 import Flesh from '../../../platform/idea/material/Flesh';
 import { Quantity } from '../../quantity';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
-import { Freshness } from '../../material/Freshness';
 import { MixinApi } from '../../../api/mixin';
 
 let clockS = 0;
@@ -131,13 +131,13 @@ describe('PostmortemMixin — the corpse clock', () => {
     if (MixinApi.isTangible(c)) c.setMaterial(flesh);
     const material = MixinApi.isTangible(c) ? c.getMaterial() : null;
     expect(material).toBe(flesh);
-    expect(c.freshnessLoad()).toBeCloseTo(Freshness.inoculum(), 9);
+    expect(c.freshnessLoad()).toBeCloseTo(MaterialApi.spoilageInoculum(), 9);
     advance(6 * 3600);
     const load = c.freshnessLoad();
-    expect(load).toBeGreaterThan(Freshness.inoculum());
+    expect(load).toBeGreaterThan(MaterialApi.spoilageInoculum());
     // The same arithmetic butchering runs on a cut, at the same inputs.
     expect(load).toBeCloseTo(
-      Freshness.advance(Freshness.inoculum(), c.sinceDeath()!, material, Freshness.hostTemperatureK(c)),
+      MaterialApi.advanceSpoilage(MaterialApi.spoilageInoculum(), c.sinceDeath()!, material, MaterialApi.hostTemperatureK(c)),
       9,
     );
     advance(6 * 3600);

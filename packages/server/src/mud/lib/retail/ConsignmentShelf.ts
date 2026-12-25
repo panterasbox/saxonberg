@@ -19,6 +19,7 @@
  * this) adds its own shelf goods on top.
  */
 
+import { MaterialApi } from "../../api/material";
 import type { MixinConstructor, FieldMeta } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
 import type { Container } from "../spatial/Container";
@@ -432,7 +433,7 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
     private static hasTurned(item: Stuff): boolean {
       if (MixinApi.isFresh(item)) return item.getFreshnessBand() !== "fresh";
       if (MixinApi.isPostmortem(item) && item.sinceDeath() !== null) {
-        return Freshness.bandFor(item.freshnessLoad()) !== "fresh";
+        return MaterialApi.freshnessBandFor(item.freshnessLoad()) !== "fresh";
       }
       return false;
     }

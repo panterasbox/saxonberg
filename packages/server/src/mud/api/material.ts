@@ -34,12 +34,16 @@ import type { PathogenBehavior } from '../lib/material/Contaminable';
 import type { BulkPayload } from '../lib/bulk/Bulkable';
 import type { ToxinTag } from '../lib/metabolism/Metabolic';
 import type { Quantity } from '../lib/quantity';
+import type { Stuff } from '../lib/stuff/Stuff';
+import type { WaterState } from '../lib/material/Moisture';
+import type { FreshnessBand } from '../lib/material/Freshness';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { MaterialLogic } from '../platform/idea/api/MaterialLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
-import { TestOnly } from '../lib/security/decorators';
+import { CallSecurity, TestOnly } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import DirtCatalogue from '../platform/idea/catalogue/DirtCatalogue';
 import DecayEnvironmentCatalogue from '../platform/idea/catalogue/DecayEnvironmentCatalogue';
 import MaterialCatalogue from '../platform/idea/catalogue/MaterialCatalogue';
@@ -539,26 +543,129 @@ export class MaterialApi {
     return logic().blendToxicity(payload, blend, hostKg);
   }
 
-  // ---------- the serving ----------
+  // ---------- spoilage: the microbial load's model ----------
+  //
+  // ⭐ These were `Freshness`'s statics (sweep-2 D14), on an `@internal`
+  // class the generated docs never showed. Each is a pure reading of the
+  // material and the numbers handed in — no world state is written — so
+  // each states a Public gate. See docs/subsystems/spoilage.md.
 
   /**
-   * ⭐ **One serving of `material`, kg** — the unit every per-serving
-   * label amount and toxin dose on its row is per. The row's authored
-   * `servingKg` (a spirit's bar measure, flour's 100 g), else the
-   * `nutrition.servingLitres` dial (a quarter litre) at its density.
+   * The specific growth rate (per game-hour) of `material`'s spoilage flora
+   * at `tempK`: `0` for an inert material (no tabulated activation energy),
+   * a frozen one, or one below the water-activity floor; NEGATIVE above the
+   * kill temperature, where the population dies.
    */
-  public static servingKgOf(material: Material): number {
-    return logic().servingKgOf(material);
+  @CallSecurity(SecurityPolicies.Public)
+  public static spoilageGrowthRate(
+    material: Material | null,
+    tempK: number,
+    water: WaterState | null = null,
+  ): number {
+    return logic().spoilageGrowthRate(material, tempK, water);
   }
 
   /**
-   * ⭐ **How many servings `kg` of `material` is** — the ONE place a
-   * serving count exists (ceramics re-plan R1-D1). Nothing stores
-   * servings: a blend stores what went in as mass fractions, and a
-   * part's servings are `servingsOf(part, fraction × hostKg)` at the read.
+   * The temperature (K) at or above which the flora dies rather than grows —
+   * the pasteurization floor, and what a working has to reach to have killed
+   * anything.
    */
-  public static servingsOf(material: Material, kg: number): number {
-    return logic().servingsOf(material, kg);
+  @CallSecurity(SecurityPolicies.Public)
+  public static killTemperatureK(): number {
+    return logic().killTemperatureK();
+  }
+
+  /**
+   * What load survives a working that held the food at `tempK` for `holdS`
+   * game-seconds — the cook's half of the kill, the same arithmetic the
+   * passive reconcile runs. Hot enough is a RATE: a long hold lower and a
+   * brief one higher do the same work.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static killOver(load: number, holdS: number, tempK: number): number {
+    return logic().killOver(load, holdS, tempK);
+  }
+
+  /** The seed population a perishable starts from (a fraction of capacity). */
+  @CallSecurity(SecurityPolicies.Public)
+  public static spoilageInoculum(): number {
+    return logic().spoilageInoculum();
+  }
+
+  /**
+   * A microbial load integrated forward `elapsedS` game-seconds at
+   * `material`'s rate for `tempK` — closed-form, so a week's gap costs what
+   * a minute does. `extraRatePerHour` is a photochemical term (light-strike)
+   * added to a non-negative microbial rate.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static advanceSpoilage(
+    load: number,
+    elapsedS: number,
+    material: Material | null,
+    tempK: number,
+    water: WaterState | null = null,
+    extraRatePerHour: number = 0,
+  ): number {
+    return logic().advanceSpoilage(load, elapsedS, material, tempK, water, extraRatePerHour);
+  }
+
+  /** A load, banded for presentation (`fresh` · `tainted` · `spoiled` · `rotten`). */
+  @CallSecurity(SecurityPolicies.Public)
+  public static freshnessBandFor(load: number): FreshnessBand {
+    return logic().freshnessBandFor(load);
+  }
+
+  /**
+   * The ptomaine dose one serving at `load` carries — nothing below the
+   * onset, then a superlinear curve; `null` when it carries none.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static spoilageDoseFor(load: number): ToxinTag | null {
+    return logic().spoilageDoseFor(load);
+  }
+
+  /** Whether `material`'s own constants let it spoil at all (a tabulated activation energy). */
+  @CallSecurity(SecurityPolicies.Public)
+  public static isPerishable(material: Material | null): boolean {
+    return logic().isPerishable(material);
+  }
+
+  /**
+   * The payload an ingest of this matter should carry: `payload` plus the
+   * spoilage dose `load` has earned, folded in at the read and never stored.
+   * `payload` unchanged when the load has earned none.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static withSpoilageDose(
+    payload: BulkPayload | null,
+    material: Material | null,
+    load: number,
+  ): BulkPayload | null {
+    return logic().withSpoilageDose(payload, material, load);
+  }
+
+  /**
+   * Two loads blended by amount — the pour rule. Half a spoiled pot into a
+   * fresh one raises the fresh one; it does not launder the spoiled one.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static blendSpoilageLoads(
+    loadA: number,
+    amountA: number,
+    loadB: number,
+    amountB: number,
+  ): number {
+    return logic().blendSpoilageLoads(loadA, amountA, loadB, amountB);
+  }
+
+  /**
+   * The temperature (K) a spoilage gauge on `host` reads: its own Thermal
+   * temperature when it has one, else the neutral ambient (also for no host).
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static hostTemperatureK(host: Stuff | null): number {
+    return logic().hostTemperatureK(host);
   }
 
   // ---------- what a thing is made of (ceramics re-plan R1-D6) ----------

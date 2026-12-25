@@ -20,6 +20,7 @@
  *    worth being able to make.
  */
 
+import { MaterialApi } from '../../../../api/material';
 import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { CraftingApi } from '../../../../api/crafting';
@@ -227,7 +228,7 @@ describe('the hold is never zero — the kill as a rate', () => {
     const load = loadOf(out);
     expect(load).toBeGreaterThan(0);
     // The hand-computed expectation, so a drift in the kill dials is loud.
-    const expected = Freshness.killOver(0.5, ThermalDose.defaultHoldS(), 340);
+    const expected = MaterialApi.killOver(0.5, ThermalDose.defaultHoldS(), 340);
     expect(load).toBeCloseTo(expected, 8);
   });
 

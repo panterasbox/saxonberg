@@ -71,7 +71,7 @@ export default class DrinkController extends MouthfulController<DrinkModel> {
     // slot, for the ingest hand-off and the prose.
     const material = fromSlot.getMaterial();
     // ⭐ The INGEST payload, not the stored one: whatever the matter
-    // has spoiled into rides along with it (see `Freshness.withDose`).
+    // has spoiled into rides along with it (see `MaterialApi.withSpoilageDose`).
     const payload = new Freshness(fromSlot).ingestPayload();
     // The whole host BEFORE the draught — what a blend's makeup is read against.
     const hostKg = fromSlot.getMassKg();

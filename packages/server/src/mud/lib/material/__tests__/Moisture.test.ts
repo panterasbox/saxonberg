@@ -9,12 +9,12 @@
  * does. See docs/subsystems/spoilage.md.
  */
 
+import { MaterialApi } from '../../../api/material';
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import Good from '../../stuff/Good';
 import Provision from '../../../platform/thing/Provision';
 import Food from '../../../platform/idea/material/Food';
-import { Freshness } from '../Freshness';
 import { Moisture } from '../Moisture';
 import { MixinApi } from '../../../api/mixin';
 import { WorldClockApi } from '../../../api/worldclock';
@@ -83,8 +83,8 @@ describe('MoistureMixin — the water state a treatment changes', () => {
     // Bar changes behaviour on day one.
     for (const aw of [0.15, 0.6, 0.85, 0.97, 0.99]) {
       const mat = material(MEAT_EA, aw);
-      expect(Freshness.waterActivityOf(mat, null)).toBe(aw);
-      expect(Freshness.waterActivityOf(mat, Moisture.untreated())).toBe(aw);
+      expect(mat.waterActivityOf(null)).toBe(aw);
+      expect(mat.waterActivityOf(Moisture.untreated())).toBe(aw);
     }
   });
 
@@ -93,8 +93,8 @@ describe('MoistureMixin — the water state a treatment changes', () => {
     const p = food(mat);
     expect(p.getMoisture()).toBe(1);
     expect(p.getSolute()).toBe(0);
-    expect(Freshness.growthRate(mat, 293, p.getWaterState())).toBeCloseTo(
-      Freshness.growthRate(mat, 293, null),
+    expect(MaterialApi.spoilageGrowthRate(mat, 293, p.getWaterState())).toBeCloseTo(
+      MaterialApi.spoilageGrowthRate(mat, 293, null),
       12,
     );
   });
@@ -113,20 +113,20 @@ describe('MoistureMixin — the water state a treatment changes', () => {
   it('drying lowers the effective water activity', () => {
     const mat = material(MEAT_EA, 0.98);
     const dried = { moisture: 0.5, solute: 0 };
-    expect(Freshness.waterActivityOf(mat, dried)).toBeCloseTo(0.49, 10);
+    expect(mat.waterActivityOf(dried)).toBeCloseTo(0.49, 10);
   });
 
   it('salting lowers it too — the same lever seen twice', () => {
     const mat = material(MEAT_EA, 0.98);
     const salted = { moisture: 1, solute: 0.5 };
-    expect(Freshness.waterActivityOf(mat, salted)).toBeCloseTo(0.49, 10);
+    expect(mat.waterActivityOf(salted)).toBeCloseTo(0.49, 10);
   });
 
   it('⭐ doing BOTH beats doing either — the hurdles multiply', () => {
     const mat = material(MEAT_EA, 0.98);
-    const dried = Freshness.waterActivityOf(mat, { moisture: 0.5, solute: 0 });
-    const salted = Freshness.waterActivityOf(mat, { moisture: 1, solute: 0.5 });
-    const both = Freshness.waterActivityOf(mat, { moisture: 0.5, solute: 0.5 });
+    const dried = mat.waterActivityOf({ moisture: 0.5, solute: 0 });
+    const salted = mat.waterActivityOf({ moisture: 1, solute: 0.5 });
+    const both = mat.waterActivityOf({ moisture: 0.5, solute: 0.5 });
     expect(both).toBeLessThan(dried);
     expect(both).toBeLessThan(salted);
     expect(both).toBeCloseTo(0.245, 10);
@@ -134,9 +134,9 @@ describe('MoistureMixin — the water state a treatment changes', () => {
 
   it('partial treatment earns partial benefit — nothing is a step', () => {
     const mat = material(MEAT_EA, 0.98);
-    const light = Freshness.waterActivityOf(mat, { moisture: 0.9, solute: 0 });
-    const heavy = Freshness.waterActivityOf(mat, { moisture: 0.4, solute: 0 });
-    const none = Freshness.waterActivityOf(mat, null);
+    const light = mat.waterActivityOf({ moisture: 0.9, solute: 0 });
+    const heavy = mat.waterActivityOf({ moisture: 0.4, solute: 0 });
+    const none = mat.waterActivityOf(null);
     expect(light).toBeLessThan(none);
     expect(heavy).toBeLessThan(light);
   });
@@ -383,10 +383,10 @@ describe('MoistureMixin — the water state a treatment changes', () => {
     void inCellar.getWaterState();
     setNow(365 * DAY);
     expect(
-      Freshness.waterActivityOf(loftMat, inLoft.getWaterState()),
+      loftMat.waterActivityOf(inLoft.getWaterState()),
     ).toBeLessThan(FLOOR);
     expect(
-      Freshness.waterActivityOf(cellarMat, inCellar.getWaterState()),
+      cellarMat.waterActivityOf(inCellar.getWaterState()),
     ).toBeGreaterThan(FLOOR);
   });
 

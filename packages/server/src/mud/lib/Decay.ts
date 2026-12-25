@@ -14,7 +14,7 @@
  * change. Found by `pnpm formulae`, 2026-09-14.
  *
  * ⚠⚠ **Not every exponential belongs here.** `Charge.decayFor` and
- * `Freshness.killOver` are the same shape and stay where they are,
+ * `MaterialApi.killOver` are the same shape and stay where they are,
  * because their rate is a *subsystem's* quantity (a τ charge decay, an
  * Arrhenius kill rate) rather than a free parameter. What lives here is
  * the relaxation itself, with the rate handed in.

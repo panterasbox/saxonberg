@@ -5,10 +5,10 @@
  * is what lets the autarkist carry a unit into a hunt but never hoard one.
  */
 
+import { MaterialApi } from '../../../api/material';
 import '../../../../test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import Blood from '../../../platform/idea/material/Blood';
-import { Freshness } from '../Freshness';
 import { Quantity } from '../../quantity';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
 
@@ -37,7 +37,7 @@ function bloodMaterial(): Blood {
 function hoursToSpoiled(tempK: number): number {
   const mat = bloodMaterial();
   for (let h = 1; h <= 24 * 60; h++) {
-    if (Freshness.advance(0, h * HOUR, mat, tempK) >= 0.6) return h;
+    if (MaterialApi.advanceSpoilage(0, h * HOUR, mat, tempK) >= 0.6) return h;
   }
   return Infinity;
 }
@@ -45,14 +45,14 @@ function hoursToSpoiled(tempK: number): number {
 describe('blood shelf life', () => {
   it('a warm unit (293 K) is still good at 2 days and gone by 4', () => {
     const mat = bloodMaterial();
-    expect(Freshness.advance(0, 2 * DAY, mat, 293)).toBeLessThan(0.6);
-    expect(Freshness.advance(0, 4 * DAY, mat, 293)).toBeGreaterThanOrEqual(0.6);
+    expect(MaterialApi.advanceSpoilage(0, 2 * DAY, mat, 293)).toBeLessThan(0.6);
+    expect(MaterialApi.advanceSpoilage(0, 4 * DAY, mat, 293)).toBeGreaterThanOrEqual(0.6);
   });
 
   it('a cold larder (277 K) holds it for weeks', () => {
     const mat = bloodMaterial();
-    expect(Freshness.advance(0, 7 * DAY, mat, 277)).toBeLessThan(0.25); // fresh
-    expect(Freshness.advance(0, 42 * DAY, mat, 277)).toBeGreaterThanOrEqual(
+    expect(MaterialApi.advanceSpoilage(0, 7 * DAY, mat, 277)).toBeLessThan(0.25); // fresh
+    expect(MaterialApi.advanceSpoilage(0, 42 * DAY, mat, 277)).toBeGreaterThanOrEqual(
       0.6,
     );
   });

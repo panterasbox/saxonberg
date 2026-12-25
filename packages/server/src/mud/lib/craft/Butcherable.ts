@@ -31,7 +31,6 @@ import type { SoilSpec } from '../cleanliness/SoilSpec';
 import type { Difficulty } from '../advancement/ActSignature';
 import type { CompetenceBandName } from '../advancement/CompetenceBand';
 import { CompetenceBand } from '../advancement/CompetenceBand';
-import { Freshness } from '../material/Freshness';
 import { Contamination } from '../material/Contaminable';
 import { Quantity } from '../quantity';
 import { MixinApi } from '../../api/mixin';
@@ -578,7 +577,7 @@ function stemOf(exemplar: Stuff | undefined): string {
 function ageAtKill(cut: Stuff, agedS: number, carcassK: number): void {
   if (!MixinApi.isFresh(cut) || agedS <= 0) return;
   const material = MixinApi.isTangible(cut) ? cut.getMaterial() : null;
-  cut.setMicrobialLoad(Freshness.advance(Freshness.inoculum(), agedS, material, carcassK));
+  cut.setMicrobialLoad(MaterialApi.advanceSpoilage(MaterialApi.spoilageInoculum(), agedS, material, carcassK));
 }
 
 /**

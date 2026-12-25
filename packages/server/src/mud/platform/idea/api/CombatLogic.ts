@@ -303,17 +303,18 @@ export class CombatLogic extends ApiLogic {
     return bandBetweenImpl(a, b);
   }
 
-  /**
-   * The actor's live morale band, or null out of combat. Read by the
-   * `combatant` brain (which acts on it) and by `assess` (which shows it
-   * to a player, who then decides for themselves).
-   */
   /** See {@link Combatant.leavingTheFight}. */
   @CallSecurity(CombatantCallers)
   public leavingTheFight(actor: Stuff): { foes: number; breakaway: string | null } | null {
     return leavingTheFightImpl(actor);
   }
 
+  /**
+   * The actor's live morale band, or null out of combat — the
+   * {@link Combatant.moraleBand} face forwards here. Read by the
+   * `combatant` brain (which acts on it) and by `assess` (which shows it
+   * to a player, who then decides for themselves).
+   */
   @CallSecurity(CombatantCallers)
   public moraleBand(actor: Stuff): MoraleBand | null {
     const session = sessionForImpl(actor);

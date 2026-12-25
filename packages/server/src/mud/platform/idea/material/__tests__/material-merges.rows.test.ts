@@ -8,7 +8,7 @@
  *
  * - fuel: `Burner.stoke`, `Hob`, `FireLogic.flammableMediumCheck` all take
  *   `MixinApi.hasCombustion(m) && m.getHeatOfCombustion() > 0`;
- * - perishable: `Freshness.isPerishable` (`hasPerishability` and an
+ * - perishable: `MaterialApi.isPerishable` (`hasPerishability` and an
  *   activation energy above 0);
  * - leaching: `Faced` reads `hasExtraction(m)` and a non-empty `leaches`;
  * - frost: `Degradation.suffers('frost')` (a decay line on a class without
@@ -16,6 +16,7 @@
  *
  * So each case asserts the capability AND the figure the consumer reads.
  */
+import { MaterialApi } from "../../../../api/material";
 import "../../../../../test-bootstrap";
 import { describe, it, expect, beforeAll } from "vitest";
 import { existsSync, readdirSync, readFileSync } from "fs";
@@ -41,7 +42,6 @@ import TemplateApplier from "../../TemplateApplier";
 import { QuantityMarshaller } from "../../persistence/QuantityMarshaller";
 import type { Unit } from "../../../../lib/quantity";
 import { MixinApi } from "../../../../api/mixin";
-import { Freshness } from "../../../../lib/material/Freshness";
 import {
   makeStuff,
   registerMarshallerForTest,
@@ -221,13 +221,13 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
       M + "EdibleSalt",
     );
     expect(MixinApi.hasPerishability(salt)).toBe(false);
-    expect(Freshness.isPerishable(salt)).toBe(false);
+    expect(MaterialApi.isPerishable(salt)).toBe(false);
     expect(MixinApi.hasEdibility(salt)).toBe(true);
     const halite = await row(
       "base-library/content/stuff/idea/material/mineral/halite.yaml",
       M + "EdibleSalt",
     );
-    expect(Freshness.isPerishable(halite)).toBe(false);
+    expect(MaterialApi.isPerishable(halite)).toBe(false);
   });
 
   it("⭐ concrete is a Plaster and still suffers frost", async () => {
@@ -279,7 +279,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
       "trade-tanning/content/trade/tanning/idea/material/hide-scraps.yaml",
     ]) {
       expect(MixinApi.hasPerishability(await row(rel, M + "Hide"))).toBe(true);
-      // `Freshness.isPerishable` = the capability and an activation energy above 0.
+      // `MaterialApi.isPerishable` = the capability and an activation energy above 0.
       expect(parseRow(rel).data.spoilActivationEnergy).toBe(70000);
       expect(parseRow(rel).data.waterActivity).toBe(0.98);
     }
@@ -288,7 +288,7 @@ describe("idea-rows W3: rows on the class that is true of them", () => {
       M + "StructuralTissue",
     );
     expect(MixinApi.hasPerishability(leather)).toBe(false);
-    expect(Freshness.isPerishable(leather)).toBe(false);
+    expect(MaterialApi.isPerishable(leather)).toBe(false);
   });
 
   it("whale oil is a Lipid (no toxin, as before); paraffin wax a Hydrocarbon that can be hard", async () => {

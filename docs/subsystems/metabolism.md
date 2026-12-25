@@ -257,7 +257,7 @@ the felt curve at the margins; the basal end is the body's day.
 
 `Material` carries the real, inspectable profile: `nutrientAmounts`
 (tag → mg/serving, a serving being the row's `servingKg` — else a quarter
-litre at its density, `MaterialApi.servingKgOf`) and `toxicity` reshaped to **`ToxinTag[]`**
+litre at its density, `Material.servingKgOf()`) and `toxicity` reshaped to **`ToxinTag[]`**
 (`{type, amount}` — a list of flat objects, default-Hydrator round-trip
 like `composition`). The tags drive routing; the amounts are
 education-by-reference data. The **render** is `NutritionLabelMixin`
@@ -281,7 +281,7 @@ flow:
   ⭐ For a BLEND the dose is its parts' servings in the host it was
   drunk or eaten from (ceramics re-plan R1-D1): the payload's `makeup` is
   mass fractions, a part's servings are `fraction × hostKg / servingKg`
-  (`MaterialApi.servingsOf`), and `ingest(…, hostKg)` is handed the mass
+  (`Material.servingsOf(kg)`), and `ingest(…, hostKg)` is handed the mass
   of the whole glass or loaf before the draw — so a full martini gives 26
   a sip and a half-drunk one 13. No host named, the swallow is its own.
 - **Absorption** — the reconcile drains the pool into the burden at the

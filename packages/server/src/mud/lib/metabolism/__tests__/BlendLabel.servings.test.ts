@@ -104,15 +104,15 @@ beforeEach(() => {
 describe('⭐⭐ a serving is a mass, derived at the read', () => {
   it('a spirit at its measure is exactly one serving of it', () => {
     const gin = StuffApi.findByTemplatePath<Material>(GIN)!;
-    expect(MaterialApi.servingKgOf(gin)).toBeCloseTo(0.0564, 9);
-    expect(MaterialApi.servingsOf(gin, GIN_KG)).toBeCloseTo(1, 9);
+    expect(gin.servingKgOf()).toBeCloseTo(0.0564, 9);
+    expect(gin.servingsOf(GIN_KG)).toBeCloseTo(1, 9);
   });
 
   it('⭐ unauthored, a serving is a quarter litre at the material’s own density', () => {
     const stock = StuffApi.findByTemplatePath<Material>(STOCK)!;
-    expect(MaterialApi.servingKgOf(stock)).toBeCloseTo(0.25, 9);
-    expect(MaterialApi.servingsOf(stock, 0.5)).toBeCloseTo(2, 9);
-    expect(MaterialApi.servingsOf(stock, 0)).toBe(0);
+    expect(stock.servingKgOf()).toBeCloseTo(0.25, 9);
+    expect(stock.servingsOf(0.5)).toBeCloseTo(2, 9);
+    expect(stock.servingsOf(0)).toBe(0);
   });
 });
 

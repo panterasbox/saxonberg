@@ -15,6 +15,7 @@
  *   - the knife carries what the gut spilled, and `wash` clears it.
  */
 
+import { MaterialApi } from '@saxonberg/server/mud/api/material';
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import { fileURLToPath } from 'url';
@@ -44,7 +45,6 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import Provision from '@saxonberg/server/mud/platform/thing/Provision';
 import { Contamination } from '@saxonberg/server/mud/lib/material/Contaminable';
 import type { PathogenBehavior } from '@saxonberg/server/mud/lib/material/Contaminable';
-import { Freshness } from '@saxonberg/server/mud/lib/material/Freshness';
 
 const HOUR = 3600;
 const DAY = 24 * HOUR;
@@ -174,21 +174,21 @@ describe('butchery — the act, over the shipped rows', () => {
     // temperature, not zero.
     const meat = flesh();
     const carcassK = 293;
-    const prompt = Freshness.advance(
-      Freshness.inoculum(),
+    const prompt = MaterialApi.advanceSpoilage(
+      MaterialApi.spoilageInoculum(),
       HOUR,
       meat,
       carcassK,
     );
-    const stale = Freshness.advance(
-      Freshness.inoculum(),
+    const stale = MaterialApi.advanceSpoilage(
+      MaterialApi.spoilageInoculum(),
       3 * DAY,
       meat,
       carcassK,
     );
     expect(stale).toBeGreaterThan(prompt);
-    expect(Freshness.bandFor(prompt)).toBe('fresh');
-    expect(Freshness.bandFor(stale)).not.toBe('fresh');
+    expect(MaterialApi.freshnessBandFor(prompt)).toBe('fresh');
+    expect(MaterialApi.freshnessBandFor(stale)).not.toBe('fresh');
   });
 
   it('⭐ …and dragging it into the cellar within the hour keeps it prime', () => {
@@ -196,10 +196,10 @@ describe('butchery — the act, over the shipped rows', () => {
     // clock runs at the carcass's TEMPERATURE, so a cold carcass ages
     // slowly. Field dressing is time-critical; a cold store buys the time.
     const meat = flesh();
-    const inTheSun = Freshness.advance(Freshness.inoculum(), DAY, meat, 303);
-    const inTheCellar = Freshness.advance(Freshness.inoculum(), DAY, meat, 278);
+    const inTheSun = MaterialApi.advanceSpoilage(MaterialApi.spoilageInoculum(), DAY, meat, 303);
+    const inTheCellar = MaterialApi.advanceSpoilage(MaterialApi.spoilageInoculum(), DAY, meat, 278);
     expect(inTheCellar).toBeLessThan(inTheSun);
-    expect(Freshness.bandFor(inTheCellar)).toBe('fresh');
+    expect(MaterialApi.freshnessBandFor(inTheCellar)).toBe('fresh');
   });
 
   it('⭐ a carcass\'s OWN load rides onto every cut, before the gut spill (fishing D20)', () => {

@@ -1030,7 +1030,7 @@ barge-in `cancel` mid-step leaves partial matter standing.
 
 - **`pour <spirit> into <vessel>`** — debit **one
   serving** of what is poured off the chosen reachable graded bottle (the
-  material's `servingKg` at its density, `MaterialApi.servingKgOf` — gin
+  material's `servingKg` at its density, `Material.servingKgOf()` — gin
   60 ml, dry vermouth 10 ml, bitters 2 ml; `--amount 30ml` measures
   instead) to the discard sink — conservation — and bank a graded
   `BuildContribution` into the vessel's buffer. One row field is both the

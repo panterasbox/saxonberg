@@ -7,13 +7,13 @@
  * what this asserts.
  */
 
+import { MaterialApi } from '@saxonberg/server/mud/api/material';
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import YAML from 'yaml';
 import EdibleHerb from '@saxonberg/server/mud/platform/idea/material/EdibleHerb';
-import { Freshness } from '@saxonberg/server/mud/lib/material/Freshness';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
@@ -37,8 +37,8 @@ function leafMaterial(): EdibleHerb {
 function hoursToWilt(m: EdibleHerb, tempK: number): number {
   let load = 0;
   for (let h = 1; h <= 24 * 30; h++) {
-    load = Freshness.advance(load, 3600, m, tempK);
-    if (Freshness.bandFor(load) !== 'fresh') return h;
+    load = MaterialApi.advanceSpoilage(load, 3600, m, tempK);
+    if (MaterialApi.freshnessBandFor(load) !== 'fresh') return h;
   }
   return Infinity;
 }

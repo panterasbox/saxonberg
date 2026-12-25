@@ -18,7 +18,7 @@
  * pool's `litres × density`. Fractions are intensive, which is why the
  * record survives every pour, draw, split and top-up unchanged: a half
  * pot poured off is made of exactly what the whole pot was. Servings are
- * never stored; they DERIVE at the read (`MaterialApi.servingsOf`). This
+ * never stored; they DERIVE at the read (`Material.servingsOf`). This
  * absorbed `ComposedMixin`, which carried a food's parts as absolute
  * servings and so could not survive a pour; a minor constituent (carbon
  * in a bar) and a part (bran in a loaf) are the same record, and

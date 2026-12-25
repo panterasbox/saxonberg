@@ -36,8 +36,10 @@ is not. You can see that the meat is raw, that the board was used for
 gutting, that the stew has been out since morning. **Invisible to the
 senses, knowable by procedure.**
 
-Source: `lib/material/Freshness.ts` (the spoilage mixin + the shared
-arithmetic), `lib/material/Contaminable.ts` (the silent population),
+Source: `lib/material/Freshness.ts` (the spoilage mixin + the slot
+gauge), the spoilage model on `MaterialApi` → `MaterialLogic`
+(`spoilageGrowthRate`, `advanceSpoilage`, `killOver`, `freshnessBandFor`,
+`withSpoilageDose` …; sweep-2 moved it off `Freshness`'s statics), `lib/material/Contaminable.ts` (the silent population),
 `lib/material/Moisture.ts` (the water state), `lib/material/Material.ts`
 (the two tabulated constants), the `freshness.*` / `cure.*` dials in
 `lib/config/AppSettings.ts` and their seeds in the platform pack's
@@ -119,7 +121,7 @@ exponential, so a week-long gap costs exactly what a minute does.
 
 ### ⭐ Light-strike — a THIRD, photochemical driver on the same gauge (glass build D8)
 
-`Freshness.advance` takes an optional `extraRatePerHour`, **added to a
+`MaterialApi.advanceSpoilage` takes an optional `extraRatePerHour`, **added to a
 non-negative microbial `μ`** (the thermal-death curve, `μ < 0`, is
 photochemically untouched). It is what makes a `light-sensitive` material
 spoil under light — and because it is *additive*, not multiplicative, it
@@ -302,13 +304,13 @@ working's own verdict.)
 
 Bulk matter carries the same gauge on `BulkPayload.freshness`
 (`{ load, stamp }`), reconciled through its **holder** — the vessel is the
-Thermal host. Both halves call the same `Freshness` statics, so a bowl of
+Thermal host. Both halves call the same model on `MaterialApi`, so a bowl of
 stew and the roast it was made from can never age by different rules.
 
 The gauge is **seeded lazily**: a slot holding perishable matter gets one
 the first time anybody asks, and nothing else does. The shadow payload
 written at that moment mirrors the Material field for field
-(`Freshness.materialShadow`), so every `payload ?? material` reader is
+(an empty payload — every reader falls back to the material), so every `payload ?? material` reader is
 unaffected by its arrival.
 
 Each gauge declares its **own** payload field from its own module —
@@ -328,7 +330,7 @@ laundering the spoiled one.
 
 ## The ingest reach
 
-`Freshness.doseFor(load)` maps a load to a `ptomaine` dose — a **curve,
+`MaterialApi.spoilageDoseFor(load)` maps a load to a `ptomaine` dose — a **curve,
 not a step**: nothing at all below `freshness.dose.onsetLoad` (0.3), then
 rising superlinearly, so a barely-turned ration is a bad afternoon and a
 rotten one is a real poisoning.
@@ -339,7 +341,7 @@ contains a population, and the dose is what that population has produced
 by the moment you swallow it. Storing it would let a refrigerated pot
 keep a dose it no longer deserves.
 
-Two folds, one function (`Freshness.withDose`):
+Two folds, one function (`MaterialApi.withSpoilageDose`):
 
 - **bulk** — `Freshness.ingestPayloadOf(slot)`, read by `drink`, `sip`
   and `eat`'s dish arm.
@@ -377,7 +379,7 @@ whenever neither authored a number. An unauthored hold now reads
 any other.
 
 The threshold still exists — it lives in **one** place, inside
-`Freshness.killOver`, which returns the load untouched below `killK`. So
+`MaterialApi.killOver`, which returns the load untouched below `killK`. So
 nothing under the kill changed at all. Above it, the census says the
 visible change is confined to a narrow band: at 345 K and up a 20-minute
 hold leaves a survival fraction under 1e-11 (indistinguishable from the

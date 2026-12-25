@@ -21,6 +21,7 @@ import ArchiveEvent, {
   type ArchiveCopyFailure,
   type ArchiveDrillFacts,
   type ArchiveEventFields,
+  type ArchiveEventKind,
   type ArchiveHands,
   type ArchiveReKeyFacts,
   type ArchiveRestoreFacts,
@@ -56,14 +57,14 @@ export class ArchiveLogic extends ApiLogic {
     const now = Date.now();
     // ⭐ The key in force is the newest re-key's; a re-split counts only when
     // it split THAT key, after it was made (an old pair re-split says nothing).
-    const reKey = await ArchiveEvent.newestOf('re-key');
+    const reKey = await newestOf('re-key');
     const keyEvent = reKey
-      ? ((await ArchiveEvent.newestReSplitOf((reKey.facts as ArchiveReKeyFacts).key, reKey.at)) ?? reKey)
+      ? ((await newestReSplitOf((reKey.facts as ArchiveReKeyFacts).key, reKey.at)) ?? reKey)
       : null;
     const configured = await copiesConfigured();
-    const lastCopy = await ArchiveEvent.newestOf('copy');
-    const lastDrill = await ArchiveEvent.newestOf('drill');
-    const lastRestore = await ArchiveEvent.newestOf('restore');
+    const lastCopy = await newestOf('copy');
+    const lastDrill = await newestOf('drill');
+    const lastRestore = await newestOf('restore');
     return {
       keptBy: `The archive · kept by ${await CompactApi.seatWords(ARCHIVIST)}`,
       key: keyEvent ? `Key: ${await keyWords(keyEvent.facts as ArchiveHands)}` : null,
@@ -114,7 +115,7 @@ export class ArchiveLogic extends ApiLogic {
       return;
     }
     // A night whose copy landed nowhere (or was never made) is not a copy.
-    const last = await ArchiveEvent.newestLandedCopy();
+    const last = await newestLandedCopy();
     // ⭐ A night is MISSED only by a server that copied before: a fresh
     // database has missed nothing, and its first copy is the hour's.
     if (!last) return;
@@ -128,6 +129,35 @@ export class ArchiveLogic extends ApiLogic {
   public copyHour(): number {
     return copyHourImpl();
   }
+}
+
+/* ───────────────────────────── the log ───────────────────────────── */
+
+/** The newest act of any of `kinds`, or null. */
+async function newestOf(...kinds: ArchiveEventKind[]): Promise<ArchiveEvent | null> {
+  const rows = await ArchiveEvent.find<ArchiveEvent>(
+    { kind: { $in: kinds } },
+    { sort: { at: -1 }, limit: 1 },
+  );
+  return rows[0] ?? null;
+}
+
+/**
+ * The newest `re-split` of the key fingerprinted `key` taken after `after`
+ * — an older key's re-split says nothing about the key in force.
+ */
+async function newestReSplitOf(key: string, after: number): Promise<ArchiveEvent | null> {
+  const rows = await ArchiveEvent.find<ArchiveEvent>({ kind: 're-split' }, { sort: { at: -1 }, limit: 50 });
+  return rows.find((r) => r.at >= after && (r.facts as { key?: string }).key === key) ?? null;
+}
+
+/** The newest copy that landed somewhere (on the box or off it), or null. */
+async function newestLandedCopy(): Promise<ArchiveEvent | null> {
+  const rows = await ArchiveEvent.find<ArchiveEvent>({ kind: 'copy' }, { sort: { at: -1 }, limit: 50 });
+  return rows.find((r) => {
+    const f = r.facts as { box?: boolean; offBox?: boolean };
+    return f.box === true || f.offBox === true;
+  }) ?? null;
 }
 
 /* ───────────────────────────── the copy ───────────────────────────── */
@@ -158,13 +188,13 @@ function envOf(): { recipient: string; store: ArchiveStore } | null {
  * key nobody split is a copy nobody can open.
  */
 async function copiesConfigured(): Promise<boolean> {
-  return envOf() !== null && (await ArchiveEvent.newestOf('re-key')) !== null;
+  return envOf() !== null && (await newestOf('re-key')) !== null;
 }
 
 /** Make, land and record one copy taken at `at`; null when not configured. */
 async function copyNow(at: number, late: boolean): Promise<ArchiveEvent | null> {
   const env = envOf();
-  const keyed = await ArchiveEvent.newestOf('re-key');
+  const keyed = await newestOf('re-key');
   if (!env || !keyed) {
     console.warn('[archive] no copy: copies are not configured on this server');
     return null;
@@ -179,7 +209,7 @@ async function copyNow(at: number, late: boolean): Promise<ArchiveEvent | null> 
       collections: 0, bytes: 0, fingerprint: '', key, box: false, offBox: false,
       failure: 'key-mismatch', ...lateMark,
     };
-    const row = ArchiveEvent.of({ at, kind: 'copy', outcome: 'failed', facts });
+    const row = new ArchiveEvent({ at, kind: 'copy', outcome: 'failed', facts });
     await row.save();
     console.error('[archive] copy FAILED: this server\'s key is not the archive\'s newest; no copy was made');
     return row;
@@ -197,7 +227,7 @@ async function copyNow(at: number, late: boolean): Promise<ArchiveEvent | null> 
       collections: 0, bytes: 0, fingerprint: '', key, box: false, offBox: false,
       failure: 'read-failed', ...lateMark,
     };
-    const row = ArchiveEvent.of({ at, kind: 'copy', outcome: 'failed', facts });
+    const row = new ArchiveEvent({ at, kind: 'copy', outcome: 'failed', facts });
     await row.save();
     console.error('[archive] copy FAILED: the database could not be read or sealed', err);
     return row;
@@ -214,7 +244,7 @@ async function copyNow(at: number, late: boolean): Promise<ArchiveEvent | null> 
     ...(failure ? { failure } : {}),
     ...lateMark,
   };
-  const row = ArchiveEvent.of({ at, kind: 'copy', outcome: failure ? 'failed' : 'ok', facts });
+  const row = new ArchiveEvent({ at, kind: 'copy', outcome: failure ? 'failed' : 'ok', facts });
   await row.save();
   console.warn(
     `[archive] copy ${failure ? `FAILED (${failure})` : 'made'}${late ? ' (late)' : ''}: ` +

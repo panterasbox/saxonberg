@@ -33,7 +33,6 @@ import type { NestingConstructor } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
 import { MixinApi } from "../../api/mixin";
 import { BulkableApi } from "../../api/bulk";
-import { MaterialApi } from "../../api/material";
 import { StuffApi } from "../../api/stuff";
 import { Contamination } from "../material/Contaminable";
 import { Freshness } from "../material/Freshness";
@@ -318,7 +317,7 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
       // with no density measures as water). An empty bottle pours nothing.
       const density = material?.getDensity().rawValue() ?? 0;
       const servingL = material
-        ? (MaterialApi.servingKgOf(material) / (density > 0 ? density : 1000)) * 1000
+        ? (material.servingKgOf() / (density > 0 ? density : 1000)) * 1000
         : 0;
       const measure = BulkableApi.amountFromOption(req.amount, {
         kind: "measure",

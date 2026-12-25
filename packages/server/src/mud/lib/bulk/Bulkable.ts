@@ -223,7 +223,7 @@ export interface BulkPayload {
    * pour: servings were extensive, and a half pot poured off carried the
    * whole pot's dose while a top-up dropped the source's parts outright.
    * A part's mass is `fraction × litres × density`; its servings derive
-   * from that (`MaterialApi.servingsOf`). See `docs/subsystems/bulk.md` §
+   * from that (`Material.servingsOf`). See `docs/subsystems/bulk.md` §
    * `BulkPayload`.
    */
 

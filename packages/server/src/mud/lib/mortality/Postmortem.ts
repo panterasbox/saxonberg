@@ -25,6 +25,7 @@
  * `canEvict` defers to `super`.
  */
 
+import { MaterialApi } from '../../api/material';
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { Organism } from '../species/Organism';
@@ -36,7 +37,6 @@ import { ContainmentApi } from '../../api/containment';
 import type { Container } from '../spatial/Container';
 import { WorldClockApi } from '../../api/worldclock';
 import { TemplatePaths } from '../paths';
-import { Freshness } from '../material/Freshness';
 import {
   DECAY_SMELLS,
   DECAY_STAGES,
@@ -80,7 +80,7 @@ export interface Postmortem {
   /**
    * ⭐ The microbial load this body's FLESH has reached since death, on
    * the shipped spoilage law (fishing D9) — `0` while it lives. Exactly
-   * the arithmetic butchering runs on a cut (`Freshness.advance` from
+   * the arithmetic butchering runs on a cut (`MaterialApi.advanceSpoilage` from
    * the inoculum over `sinceDeath()` at the body's temperature), now
    * answered by the carcass itself, so a shelf refusing a turned body
    * and a `look` that says it has turned read one number. Reads; never
@@ -150,11 +150,11 @@ export function PostmortemMixin<TBase extends MixinConstructor<Stuff>>(
       const elapsed = this.sinceDeath();
       if (elapsed === null) return 0;
       const material = MixinApi.isTangible(self) ? self.getMaterial() : null;
-      return Freshness.advance(
-        Freshness.inoculum(),
+      return MaterialApi.advanceSpoilage(
+        MaterialApi.spoilageInoculum(),
         elapsed,
         material,
-        Freshness.hostTemperatureK(self),
+        MaterialApi.hostTemperatureK(self),
       );
     }
 

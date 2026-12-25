@@ -2,6 +2,7 @@
 // BulkableApi. (Doc comment lives on the class declaration below so
 // @internal lands on the reflection TypeDoc emits, not on the module.)
 
+import { MaterialApi } from '../../../api/material';
 import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { AppApi } from '../../../api/app';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
@@ -595,7 +596,7 @@ export class BulkableLogic extends ApiLogic {
       // to that on its own when `toAmountBefore` is 0).
       if (to.getPayload()?.freshness || fromLoad > 0) {
         new Freshness(
-          to).stampLoad(Freshness.blendLoads(fromLoad, applied, toLoadBefore, toAmountBefore),
+          to).stampLoad(MaterialApi.blendSpoilageLoads(fromLoad, applied, toLoadBefore, toAmountBefore),
         );
       }
       if (fromCure !== null || toCureBefore !== null) {

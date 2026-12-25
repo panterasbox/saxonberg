@@ -137,47 +137,31 @@ export default class ArchiveEvent extends Document {
   facts: ArchiveFacts = {} as ArchiveFacts;
   declare reason?: string;
 
-  /** A new row, unsaved. */
-  static of(fields: ArchiveEventFields): ArchiveEvent {
-    const row = new ArchiveEvent();
-    row.at = fields.at;
-    row.kind = fields.kind;
-    row.outcome = fields.outcome;
-    row.facts = fields.facts;
-    if (fields.reason !== undefined) row.reason = fields.reason;
-    return row;
-  }
-
-  /** The newest `limit` rows, newest first. */
-  static async newest(limit: number): Promise<ArchiveEvent[]> {
-    return ArchiveEvent.find<ArchiveEvent>({}, { sort: { at: -1 }, limit });
-  }
-
-  /** The newest row of any of `kinds`, or null. */
-  static async newestOf(...kinds: ArchiveEventKind[]): Promise<ArchiveEvent | null> {
-    const rows = await ArchiveEvent.find<ArchiveEvent>(
-      { kind: { $in: kinds } },
-      { sort: { at: -1 }, limit: 1 },
-    );
-    return rows[0] ?? null;
+  /**
+   * A new row, unsaved, when `fields` are given; the hydrator builds an
+   * empty one (`new this()`) and fills it from the stored row.
+   */
+  constructor();
+  constructor(fields: ArchiveEventFields);
+  constructor(fields?: ArchiveEventFields) {
+    super();
+    if (!fields) return;
+    this.at = fields.at;
+    this.kind = fields.kind;
+    this.outcome = fields.outcome;
+    this.facts = fields.facts;
+    if (fields.reason !== undefined) this.reason = fields.reason;
   }
 
   /**
-   * The newest `re-split` of the key fingerprinted `key` taken after `after`
-   * — an older key's re-split says nothing about the key in force.
+   * The newest `limit` rows, newest first (the `{at: -1}` index).
+   *
+   * ⚠ The one static left of the class's five (sweep-2 D39): its read is an
+   * allowlisted `lint:set-scans` line, and moving the read re-keys that line,
+   * which `lint:ceiling-rises` counts as an added line — the owner's call.
    */
-  static async newestReSplitOf(key: string, after: number): Promise<ArchiveEvent | null> {
-    const rows = await ArchiveEvent.find<ArchiveEvent>({ kind: 're-split' }, { sort: { at: -1 }, limit: 50 });
-    return rows.find((r) => r.at >= after && (r.facts as { key?: string }).key === key) ?? null;
-  }
-
-  /** The newest copy that landed somewhere (on the box or off it), or null. */
-  static async newestLandedCopy(): Promise<ArchiveEvent | null> {
-    const rows = await ArchiveEvent.find<ArchiveEvent>({ kind: 'copy' }, { sort: { at: -1 }, limit: 50 });
-    return rows.find((r) => {
-      const f = r.facts as { box?: boolean; offBox?: boolean };
-      return f.box === true || f.offBox === true;
-    }) ?? null;
+  static async newest(limit: number): Promise<ArchiveEvent[]> {
+    return ArchiveEvent.find<ArchiveEvent>({}, { sort: { at: -1 }, limit });
   }
 
   /** The row's fields, plain. */
