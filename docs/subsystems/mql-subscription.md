@@ -50,7 +50,7 @@ re-implemented on a second channel.
 | `packages/server/src/mud/platform/idea/registry/MqlSubscriptionRegistry.ts` | `MqlSubscriptionRegistry` (singleton `Idea`, `SUBSCRIPTION_SOURCES.mql`) — the MQL SOURCE: owns the per-Interactive subscription map, the meta-bus dependency index, the listener refcounts, and the dirty-set scheduler. State lives here so it survives an HMR reload of the Api file. Its source methods admit only the protocol's `SubscriptionRegistry`; the rest only `SubscriptionApi`'s logic singleton. |
 | `packages/server/src/mud/lib/events/FieldChangedEvent.ts` | Fact-mixin field-change event (DTO) |
 | `packages/server/src/mud/lib/events/PropertyChangedEvent.ts` | Property-bag change event |
-| `packages/server/src/mud/lib/events/ShadowChangedEvent.ts` | Shadow lifecycle event (declared; firing wires up in a later subsystem) |
+| `packages/server/src/mud/lib/events/ShadowChangedEvent.ts` | What a host presents changed under it: a shadow attached or detached, a disguise imposed or dropped (fired since sweep-2) |
 | `packages/server/src/mud/lib/events/GenericEvent.ts` | Escape-hatch class-shaped event |
 | `packages/server/src/mud/lib/description/Perceptible.ts` | `primaryKeyword` field + `getPrimaryKeyword` / `setPrimaryKeyword`; `primaryKeyword` descriptor on `PerceptibleMixin.subscribableFields` |
 | `packages/server/src/mud/lib/spatial/Container.ts` | `contents` descriptor + `FieldChangedEvent { field: 'contents' }` fires on `addContainable` / `removeContainable` |
@@ -581,7 +581,7 @@ exposing `kind: string` and `payload: P` directly:
 |---|---|---|---|
 | `FieldChangedEvent` | `'stuff.fieldChanged'` | `field` (mixin-declared field name) | Fact-mixin setters via `SubscriptionApi.fireFieldChange` or inline |
 | `PropertyChangedEvent` | `'stuff.propertyChanged'` | `property` (property-bag key) | `PropertiedMixin.setProp` |
-| `ShadowChangedEvent` | `'stuff.shadowChanged'` | `cause`, `shadow` | **Declared but unfired.** Wires up with the shadow lifecycle in a later subsystem. |
+| `ShadowChangedEvent` | `'stuff.shadowChanged'` | `target`, `cause`, `shadow` | Fired by `ShadowApi.attach` / `detach` / `_detachAllForHost` and by `DisguisableMixin.setDisguise` (cause `mutate`, shadow `'disguise'`, only on a real change) — keyed to the host (sweep-2). |
 | `GenericEvent<P>` | per-instance | — | Escape hatch when no specific class fits. Has no static `KIND`; routes via string-keyed `EventApi.on(name, …)` only. |
 
 The class-based call site is sugar over the string-keyed bus:

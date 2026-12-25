@@ -605,9 +605,11 @@ anyone else's projection of your body still reads it as banked.
 
 ## ⚠⚠ Modalities are warmed LAZILY, and the warming is a reachability link
 
-`PerceptionApi.modalityByName('vision')` reads a cache that
-`loadCaches()` fills by path-glob over live modality singletons. Those
-singletons are cloned lazily, and **the only thing that warms them is
+`PerceptionApi.modalityByName('vision')` is one keyed read of the
+singleton at `/platform/idea/modalities/vision` (sweep-2 retired the
+by-name and by-organ maps, which cached the first singletons for the
+process and were refreshed by nothing; by-organ asks the seven names, the
+organ's own name first). Those singletons are cloned lazily, and **the only thing that warms them is
 `PerceptionApi.preloadForSenseGate(actor)`** — which the verbs that
 needed it called, and nothing else did.
 
@@ -618,8 +620,8 @@ before describing a place, and on a fresh world it threw *"no modality
 at midnight**. `analyze light` failed outright for the same reason.
 
 ⚠ **No unit test could see it**: a unit fixture calls
-`buildAllModalities()` in `beforeEach`, so the cache is always warm.
-Only a live boot with a cold cache can tell, which is the **boot** link
+`buildAllModalities()` in `beforeEach`, so the singletons always stand.
+Only a live boot with none stood up yet can tell, which is the **boot** link
 of the five and the one this project has now paid for four times. Any
 new sync read of a modality must warm it first.
 

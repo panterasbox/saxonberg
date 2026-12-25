@@ -42,7 +42,8 @@ import { ExecutionContextApi } from '../../api/execution-context';
 import { NarrativeApi } from '../../api/narrative';
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import { NameTakingMixin } from '../description/NameTaking';
-import type { Stuff } from '../stuff/Stuff';
+import type { EvictionContext, Stuff } from '../stuff/Stuff';
+import type { VetoResult } from '../errors';
 import { MixinApi } from '../../api/mixin';
 import { AccessApi } from '../../api/access';
 import type { FeedingStyle } from '../species/Tractability';
@@ -919,13 +920,19 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
      * itself, and nothing yet reloads an unloaded one where it was left
      * (that is the eager-residency slate's). A name confers nothing — a
      * named stray is as evictable as any other.
+     *
+     * ⚠ (#156) This answered a bare boolean, and the residency sweep reads
+     * `.ok`: `undefined` read as a veto, so no bonded animal — kept or
+     * stray — was ever evicted, and the layers beneath (it never chained)
+     * were never asked. It answers the contract now, and chains.
      */
-    public canEvict(): boolean {
+    public canEvict(context: EvictionContext): VetoResult {
       const self = this as unknown as Stuff;
       const alive = MixinApi.isOrganism(self)
         ? self.getLifecycleState() !== 'dead'
         : true;
-      return !(this.isKept() && alive);
+      if (this.isKept() && alive) return { ok: false, reason: 'a kept animal keeps itself' };
+      return (super.canEvict as (c: EvictionContext) => VetoResult)(context);
     }
   }
   return BondedMixin;

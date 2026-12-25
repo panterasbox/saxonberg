@@ -74,7 +74,8 @@ import Field from '@saxonberg/content-trade-farming/src/thing/Field';
 // only read inside a method, never while either module evaluates.
 import Herdbook from '../thing/Herdbook';
 import type Livestock from '../agent/Livestock';
-import { HeadSeed } from '../lib/HeadSeed';
+import { Seeded } from '@saxonberg/server/mud/lib/Seeded';
+import { METABOLIC_DEFAULTS } from '@saxonberg/server/mud/lib/metabolism/Metabolic';
 import type { LostPart } from '@saxonberg/server/mud/lib/vitals/Vitals';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { Quantity } from '@saxonberg/server/mud/lib/quantity';
@@ -280,6 +281,51 @@ export interface HeadOverlay {
 /** The female share a record filed before `femaleFraction` existed reads. */
 export const DEFAULT_FEMALE_FRACTION = 0.85;
 
+/** Everything true of one unindividuated head, before anybody looked (D21). */
+export interface HeadSample {
+  /** Body condition `[0, 100]` — the `flesh` reserve's starting value. */
+  flesh: number;
+  /** Tractability `[0, 1]` — how this one takes to being worked. */
+  handling: number;
+  /** Age in game days. */
+  ageDays: number;
+  /** `'male'` or `'female'`. */
+  sex: 'male' | 'female';
+  /**
+   * A stable size deviation `[-1, 1]` around the species mean. ⭐ This is
+   * what the tail is made of: the three thin ones, the big one, the
+   * runt. A herd whose members were identical would be a glob.
+   */
+  frame: number;
+  /** ⭐ A male cut young (D8) — founding stock of a book that authors `neuteredFraction`. */
+  neutered: boolean;
+}
+
+/** How the herd was founded — the parameters every head is drawn against. */
+export interface HerdShape {
+  /** The herd's stable id. Renaming a herd would re-roll it; ids do not. */
+  herdId: string;
+  /** Mean age in game days at the moment of reading. */
+  meanAgeDays: number;
+  /** Fraction female, `[0, 1]`. A dairy herd is nearly all; a flock less. */
+  femaleFraction: number;
+  /**
+   * ⭐ Fraction of the MALES cut young, `[0, 1]` (organism-biology D8) — an
+   * ox register is all steers; a flock's wethers. Absent reads 0.
+   */
+  neuteredFraction?: number;
+}
+
+/** What the register remembers of one head, which wins over its seed. */
+export interface HeadSampleOverlay {
+  flesh?: number;
+  handling?: number;
+  ageDays?: number;
+  sex?: string;
+}
+
+const MINUTES_PER_GAME_DAY = 1440;
+
 export default class HerdRegistry extends RegistrarMixin(Idea) {
   /**
    * ⭐⭐ **The three declarations that used to be kernel constants.**
@@ -311,6 +357,138 @@ export default class HerdRegistry extends RegistrarMixin(Idea) {
    */
   public canEvict(_context: EvictionContext): VetoResult {
     return { ok: false, reason: 'the herdbook is the register itself' };
+  }
+
+  // ---------- the seeded head (D21) ----------
+  //
+  // ⭐⭐ **Head *n* is a deterministic function of the herd's identity and
+  // its index.** *Seeded, never drawn*: the answer was true before anyone
+  // asked, and head 17 drafted twice is the same animal — two boots and two
+  // processes give one answer (FNV-1a over `herdId#index`). ⚠ Not a
+  // distribution: nothing rolls (`uncertainty.md` bans rolling to decide
+  // what your action DID, and the herd was always there). ⚠ And the
+  // register's sparse overlay wins over the seed, always — authored or
+  // recorded over computed, never instead of it. (Sweep-2 moved these here
+  // from the `HeadSeed` statics, D14: the register IS the herd.)
+
+  /**
+   * What head `index` of the herd shaped `shape` is: the seed, with the
+   * register's `overlay` winning for every field it names.
+   */
+  public headSample(shape: HerdShape, index: number, overlay?: HeadSampleOverlay): HeadSample {
+    const h = Seeded.ofString(`${shape.herdId}#${index}`);
+    const seeded: HeadSample = {
+      // Around "in good flesh", with real spread: some of them are
+      // always doing better than others, which is the whole management
+      // game.
+      flesh: round1(35 + Seeded.unit(h, 0x1) * 45),
+      // Most farm animals are wary; a few are quiet and a few are not.
+      handling: round2(0.2 + Seeded.unit(h, 0x2) * 0.5),
+      ageDays: round1(Math.max(0, shape.meanAgeDays * (0.55 + Seeded.unit(h, 0x3) * 0.9))),
+      sex: Seeded.unit(h, 0x4) < shape.femaleFraction ? 'female' : 'male',
+      frame: round2(Seeded.unit(h, 0x5) * 2 - 1),
+      neutered: false,
+    };
+    seeded.neutered = seeded.sex === 'male' && Seeded.unit(h, 0x6) < (shape.neuteredFraction ?? 0);
+    if (!overlay) return seeded;
+    // ⭐ A head refiled into another book keeps its sex (D8): the overlay
+    // wins, or the ox register would redraw a steer as a cow.
+    const sex = overlay.sex === 'male' || overlay.sex === 'female' ? overlay.sex : seeded.sex;
+    return {
+      ...seeded,
+      sex,
+      neutered: sex === 'male' && seeded.neutered,
+      flesh: overlay.flesh ?? seeded.flesh,
+      handling: overlay.handling ?? seeded.handling,
+      ageDays: overlay.ageDays ?? seeded.ageDays,
+    };
+  }
+
+  /**
+   * ⭐ A head's stable size deviation `[-1, 1]` alone — what its share of
+   * the feed rides on (cover build D10c). One hash, the one
+   * {@link headSample} reads.
+   */
+  public headFrame(herdId: string, index: number): number {
+    return round2(Seeded.unit(Seeded.ofString(`${herdId}#${index}`), 0x5) * 2 - 1);
+  }
+
+  /**
+   * Percentage points of flesh a head of `frame` gains (positive) or loses
+   * a game MINUTE while its herd gets `herdFedFraction` of its want —
+   * ⭐ its own share is the herd's times its seeded tail, and the flesh
+   * moves on the two legs of the metabolism's own `partitionFlesh`, read
+   * off the same constants, so the undrafted tally and the drafted body
+   * (`Livestock.partitionFlesh`) follow ONE rule.
+   */
+  public fleshRatePerMin(herdFedFraction: number, frame: number): number {
+    const D = METABOLIC_DEFAULTS;
+    const s = this.satiationFor(herdFedFraction * this.tailFactor(frame));
+    if (s >= D.FLESH_SURPLUS_AT) {
+      return (D.FLESH_GAIN_PER_MIN * (s - D.FLESH_SURPLUS_AT)) / (100 - D.FLESH_SURPLUS_AT);
+    }
+    if (s <= D.FLESH_DEFICIT_AT) {
+      const deficit = D.FLESH_DEFICIT_AT <= 0 ? 1 : (D.FLESH_DEFICIT_AT - s) / D.FLESH_DEFICIT_AT;
+      return -D.FLESH_LOSS_PER_MIN * deficit;
+    }
+    return 0;
+  }
+
+  /**
+   * ⭐ A head's condition after `days` on `herdFedFraction` of the herd's
+   * want (cover build D10a). Clamped `[0, 100]` — ⚠ **never lethal**: a
+   * starving head is thin, not dead.
+   */
+  public conditionAfter(flesh: number, herdFedFraction: number, days: number, frame: number): number {
+    if (!(days > 0)) return flesh;
+    const next = flesh + this.fleshRatePerMin(herdFedFraction, frame) * days * MINUTES_PER_GAME_DAY;
+    return round1(Math.max(0, Math.min(100, next)));
+  }
+
+  /**
+   * ⭐ A head's condition replayed across the herd's fed windows since
+   * `fromS` (cover build D10a): only the part of each window after the
+   * head's own last known flesh counts. Windows are oldest first.
+   */
+  public replayCondition(
+    flesh: number,
+    fromS: number,
+    windows: readonly { fraction: number; days: number; end: number }[],
+    frame: number,
+  ): number {
+    let out = flesh;
+    for (const w of windows) {
+      if (w.end <= fromS) continue;
+      const after = (w.end - fromS) / 86_400;
+      out = this.conditionAfter(out, w.fraction, Math.min(w.days, after), frame);
+    }
+    return out;
+  }
+
+  /**
+   * ⭐ **The tail**: a head's own fed fraction is the herd's scaled by its
+   * frame — the shy feeders at the low end are pushed off the trough, and
+   * they are the same heads every time. `0.8` at the bottom, `1` at the top.
+   */
+  private tailFactor(frame: number): number {
+    const f = Math.max(-1, Math.min(1, frame));
+    return 0.8 + (0.2 * (1 + f)) / 2;
+  }
+
+  /**
+   * The satiation a fed fraction is equivalent to (cover build D10) — grain,
+   * a mapping a balance pass may move: fully fed reads as a comfortable
+   * surplus, half-fed as maintenance, less as a shortfall.
+   */
+  private satiationFor(fedFraction: number): number {
+    const f = Math.max(0, Math.min(1, fedFraction));
+    // ⭐ A head on all it wants puts flesh ON: a summer on good grass is
+    // where a winter's loss comes back (drive 5: at a bare surplus a
+    // starved autumn took most of a year to recover).
+    if (f >= 0.95) return 90;
+    if (f >= 0.8) return 75;
+    if (f >= 0.5) return 50;
+    return (25 * f) / 0.5;
   }
 
   // ---------- filing ----------
@@ -446,7 +624,7 @@ export default class HerdRegistry extends RegistrarMixin(Idea) {
     const counts = new Map<string, { n: number; plural: string }>();
     for (let i = 0; i < herd.tally; i++) {
       const overlay = herd.overlay[String(i)];
-      const s = HeadSeed.sample(
+      const s = this.headSample(
         {
           herdId: herd.herdId,
           meanAgeDays: this.meanAgeOf(herd, i),
@@ -890,7 +1068,7 @@ export default class HerdRegistry extends RegistrarMixin(Idea) {
       return null;
     }
     const overlay = herd.overlay[String(index)];
-    const sample = HeadSeed.sample(
+    const sample = this.headSample(
       {
         herdId: herd.herdId,
         meanAgeDays: this.meanAgeOf(herd, index),
@@ -925,7 +1103,7 @@ export default class HerdRegistry extends RegistrarMixin(Idea) {
     animal.seedLostParts(overlay?.lostParts ?? (sample.neutered ? this.foundingLosses(animal, sample.ageDays) : null));
     animal.setHandling(sample.handling);
     const since = overlay?.fleshAt ?? herd.founded;
-    const condition = HeadSeed.replay(sample.flesh, since, fed, sample.frame);
+    const condition = this.replayCondition(sample.flesh, since, fed, sample.frame);
     const flesh = animal.getReserve('flesh');
     if (flesh) animal.adjustReserve('flesh', Quantity.of(condition - flesh.current.rawValue(), '%'));
     animal.reconcileProduction();
@@ -1136,6 +1314,14 @@ export type DraftAnswer =
   | { ok: true; animal: Livestock; herd: HerdRecord }
   | { ok: false; reason: 'no-herd'; facts?: undefined }
   | { ok: false; reason: Exclude<DraftRefusalReason, 'no-herd'>; facts: { herd: HerdRecord } };
+
+function round1(v: number): number {
+  return Math.round(v * 10) / 10;
+}
+
+function round2(v: number): number {
+  return Math.round(v * 100) / 100;
+}
 
 const COUNT_WORDS = [
   'no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight',

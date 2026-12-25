@@ -262,10 +262,6 @@ describe("perception characterization — every place in the realm", () => {
     for (const name of MODALITIES) {
       await StuffApi.singleton(`/platform/idea/modalities/${name}`);
     }
-    // ⚠ The name→singleton map caches a MISS: anything in the boot
-    // union that resolved a modality before these were cloned left the
-    // cache saying there is no vision.
-    PerceptionApi._resetModalityCacheForTest();
 
     // ⚠ DERIVED, never listed: a row is a place iff its effective class
     // extends a Location root AND composes `SingletonMixin`. This is

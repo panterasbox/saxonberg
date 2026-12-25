@@ -18,10 +18,10 @@ import { AppSettingKeys } from "../../../lib/config/AppSettings";
 import { CallSecurity } from "../../../lib/security/decorators";
 import { SecurityPolicies } from "../../../lib/security/SecurityPolicies";
 import { MixinApi } from "../../../api/mixin";
-import { MqlApi } from "../../../api/mql";
 import { EventApi, type Subscription } from "../../../api/event";
+import { KeptApi, type KeptDeclaration } from "../../../api/kept";
 import { Events } from "../../../lib/events";
-import type { Attendant } from "../../../lib/attendant/Attendant";
+import { Mixins } from "../../../lib/mixin";
 import type { Stuff } from "../../../lib/stuff/Stuff";
 
 const AttendantApiCallers = SecurityPolicies.FromModule(
@@ -49,8 +49,43 @@ function readInt(key: string, fallback: number): number {
   }
 }
 
+/** The lease sweep and the disconnect drop — this logic's own reads. */
+const LeasedReaders = SecurityPolicies.FromModule(
+  "/platform/idea/api/AttendantLogic#AttendantLogic",
+);
+
 /** @internal */
 export class AttendantLogic extends ApiLogic {
+  /**
+   * ⭐ **The points somebody is waiting at or being served at** (sweep-2
+   * K5) — key `''` holds every point with a live lease or a queue, and
+   * `cust:<identity>` the points that customer holds a place at. Kept by
+   * the point itself: every write of its queue or its leases reports it
+   * (`KeptApi.touch`), so the 15 s sweep reads only the busy points and a
+   * disconnect reads only that customer's — never every counter in the
+   * world. A point with nobody at it sits under no key.
+   */
+  static readonly LEASED: KeptDeclaration<Stuff> = {
+    name: "attendant.leased",
+    storage: "index",
+    feed: {
+      kind: "derived",
+      from: Mixins.Attendant,
+      reads: ["AttendantMixin._queue", "AttendantMixin._leases"],
+      keysOf: (point) => {
+        if (!MixinApi.isAttendant(point)) return [];
+        const customers = new Set(point.getQueue());
+        for (const lease of point.getLeases()) customers.add(lease.customerKey);
+        if (customers.size === 0) return [];
+        return ["", ...[...customers].map((c) => `cust:${c}`)];
+      },
+    },
+    lifetime: "live",
+    rebuild: () =>
+      StuffApi.findByMixin(Mixins.Attendant).map((member) => ({ member })),
+    readers: LeasedReaders,
+  };
+
   private sweepHandle: ScheduleHandle | null = null;
   private disconnectSub: Subscription<{ playerId: string }> | null = null;
 
@@ -90,23 +125,17 @@ export class AttendantLogic extends ApiLogic {
       DEFAULT_IDLE_MS,
     );
     const now = Date.now();
-    for (const point of this.allPoints()) point.evictIdleLeases(now, threshold);
+    // A copy: an eviction re-keys the point under the read.
+    for (const point of [...KeptApi.members(AttendantLogic.LEASED)]) {
+      if (MixinApi.isAttendant(point)) point.evictIdleLeases(now, threshold);
+    }
   }
 
   /** A player's leases + queue places drop the instant they go linkdead. */
   private onPlayerDisconnected(playerId: string): void {
     const key = `/platform/agent/Avatar/${playerId}`;
-    for (const point of this.allPoints()) point.dropCustomer(key);
-  }
-
-  private allPoints(): (Stuff & Attendant)[] {
-    // MQL system enumeration (null giver — viewer-blind engine sweep;
-    // a concealed point must still evict its idle leases): the world
-    // seed + mixin filter is the declarative form of the old
-    // getAllObjects scan.
-    const matches = StuffApi.findByMixin('AttendantMixin');
-    return matches.filter((s): s is Stuff & Attendant =>
-      MixinApi.isAttendant(s),
-    );
+    for (const point of [...KeptApi.members(AttendantLogic.LEASED, `cust:${key}`)]) {
+      if (MixinApi.isAttendant(point)) point.dropCustomer(key);
+    }
   }
 }

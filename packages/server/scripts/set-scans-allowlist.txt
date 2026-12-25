@@ -150,7 +150,6 @@ D4 | packages/server/src/mud/platform/idea/api/AccessTokenLogic.ts | AccessToken
 M2 | packages/server/src/mud/platform/idea/api/AccessTokenLogic.ts | AccessTokenLogic.stampUse | for-of lastStamped | FP | prunes a tiny last-minute throttle map
 M1 | packages/server/src/mud/platform/idea/api/AddressLogic.ts | AddressLogic.settleStreetLighting | findByMixin | LEGIT | nightly settlement of every lit street (whole-set by design)
 M1 | packages/server/src/mud/platform/idea/api/AppLogic.ts | AppLogic.tellEveryone | getAllInteractives | LEGIT | broadcast to every connection
-M1 | packages/server/src/mud/platform/idea/api/AttendantLogic.ts | AttendantLogic.allPoints | findByMixin | sweep-2 | census HOT (per-tick:15s lease sweep + per-event:player disconnect); keep: keep a set of points with live leases/queue (add on lease/enqueue, drop when empty) + customer→points map
 D1 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | auditCurrency | LedgerEntry.find | LEGIT | boot conservation audit over the full ledger
 D1 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | recomputeSupplyImpl | LedgerEntry.find | LEGIT | audit/repair full ledger scan
 D1 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | recomputeSupplyImpl | SupplyAggregate.find | LEGIT | audit/repair, one-row collection
@@ -230,7 +229,6 @@ M1b | packages/server/src/mud/platform/idea/api/IllustrationLogic.ts | Illustrat
 M1b | packages/server/src/mud/platform/idea/api/IllustrationLogic.ts | IllustrationLogic.liveAt | findAllByTemplatePath | FP | byTemplatePath index lookup
 D1 | packages/server/src/mud/platform/idea/api/LaborLogic.ts | LaborLogic.earliestBucket | LaborEvent.find | FP | empty filter but sort on indexed bucket + limit 1 = index min
 M1b | packages/server/src/mud/platform/idea/api/LocomotionLogic.ts | LocomotionLogic.allModes | findByPathGlob | FP | path-glob index over eleven LocomotionMode rows
-M1 | packages/server/src/mud/platform/idea/api/MagicLogic.ts | decoyNameForImpl | findByMixin | sweep-2 | census WARM; plan K/Q table; keep: keep a small decoy pool (e.g. one name per identifiable class) on register/unregister
 M3 | packages/server/src/mud/platform/idea/api/MagicLogic.ts | spellsViewImpl | catalogue().allSpells() | LEGIT | `spells` view renders the whole spell grid
 D1 | packages/server/src/mud/platform/idea/api/ModerationLogic.ts | seedEntries | ModerationEvent.find | FP | empty filter, sort on indexed n + limit 1 = index max
 D2 | packages/server/src/mud/platform/idea/api/ModerationLogic.ts | homeSubject | User.find | sweep-2 | census HOT (per-command:mod/conduct (home inspect/flag of an offline member)); keep: add an index {playerIds:1} on users
@@ -252,7 +250,6 @@ D3 | packages/server/src/mud/platform/idea/api/PackLogic.ts | stampedRowsOf | Pe
 M1b | packages/server/src/mud/platform/idea/api/PackLogic.ts | ensureOrganizationsResident | findAllByTemplatePath | FP | byTemplatePath index lookup
 M1b | packages/server/src/mud/platform/idea/api/ParcelLogic.ts | ParcelLogic.offlineExtent | findAllByTemplatePath | FP | byTemplatePath index lookup per node
 D1 | packages/server/src/mud/platform/idea/api/PartyLogic.ts | bootImpl | PartyRecord.find | LEGIT | boot: re-materialize every durable party
-M1b | packages/server/src/mud/platform/idea/api/PerceptionLogic.ts | loadCaches | findByPathGlob | FP | path-glob over the fixed modality vocabulary (boot cache)
 D1 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | recordsCitingImpl | PersistedRecord.find | LEGIT | pack install: one cursor pass when a plan drops rows
 D1 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | snapshotCensusImpl | PersistApi.distinct | LEGIT | admin snapshot census
 D1 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | snapshotCensusImpl | PersistedRecord.find | LEGIT | admin snapshot census

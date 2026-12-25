@@ -267,8 +267,10 @@ stands on a field or eats nothing:
   `productionFactor` reads `flesh`.
 - ⭐ **The tail is seeded**: a head's own share is the herd's times
   `0.8 + 0.2 × (1 + frame)/2`, so on short rations the low-frame heads —
-  the same heads every time — thin first. `HeadSeed.frame` finally has a
-  reader.
+  the same heads every time — thin first. The seeded head's `frame` finally
+  has a reader. (The seed — `headSample`, `headFrame`, `fleshRatePerMin`,
+  `conditionAfter`, `replayCondition` — is the register's own:
+  `HerdRegistry`, since sweep-2 moved the `HeadSeed` statics onto it.)
 - **The unwatched month** is the rick: a trough whose `suppliedBy` names a
   rick draws on it while nobody is playing (a clock jump runs no brain).
   The staff's standing job — the `fodders` brain mows the hay meadow,
@@ -724,7 +726,7 @@ Full model: [butchery.md](./butchery.md).
   `0`, the dairy book `0.95`, the calf register `0.5`, the goat book `1`.
   ⚠ A warm DB keeps its old records (get-or-create).
 - **The draft applies the seeded sex** (`setSex`, in a `try` — a species
-  with no sex system leaves it unrecorded). It never had: `HeadSeed`
+  with no sex system leaves it unrecorded). It never had: the seed
   computed a sex for every head and nothing applied it.
 - **`HeadOverlay.driedOffAt`** — `return` stamps every dried-off `expire`
   tap (keeping an earlier stamp still inside its rest, so turning a dry

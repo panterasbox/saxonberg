@@ -26,7 +26,6 @@
  * itself.
  */
 
-import type { FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { CommandContributions } from '../../api/command';
 import { CommandApi } from '../../api/command';
@@ -228,14 +227,6 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
     /** A person is born holding an (empty) payment link, a floored travel record, an (empty) keychain and no licenses. */
     static defaultCredentialKinds: readonly CredentialKind[] = ['payment', 'travel', 'key', 'license'];
 
-    static fieldMeta: FieldMeta = {
-      // The Exchange's works — weak: a singleton nobody owns through a person.
-      _works: { ref: 'instance', lifetime: 'weak' },
-    };
-
-    /** The works found at `openLine` (`exchange.worksPath`), or `null`. Runtime. */
-    private _works: (Stuff & AppWorks) | null = null;
-
     /** Subscriptions already tried at their current term's end — one attempt (and one word) each. Runtime. */
     private _renewalTried: Set<string> = new Set();
 
@@ -250,7 +241,8 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
     /* ── the line, and how it reaches you ── */
 
     async openLine(): Promise<void> {
-      this._works = await this.findWorks();
+      // Stand the works up, so a sync read (`getWorks`) finds them resident.
+      await this.findWorks();
       const id = (this as unknown as Stuff).getIdentityPath();
       if (id) {
         const { BankingApi } = await import('../../api/banking');
@@ -260,34 +252,41 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       await this.renewDue();
     }
 
-    /** The Exchange's works, by the setting `exchange.worksPath`, or `null` (no exchange pack). */
-    private async findWorks(): Promise<(Stuff & AppWorks) | null> {
-      let path = '';
+    /** The setting `exchange.worksPath`, or `''` (no exchange pack, or settings unwarmed). */
+    private worksPath(): string {
       try {
-        path = AppApi.setting(AppSettingKeys.exchangeWorksPath) || '';
+        return AppApi.setting(AppSettingKeys.exchangeWorksPath) || '';
       } catch {
         // @quiet settings unwarmed (unit fixtures): no works, free apps only.
-        return null;
+        return '';
       }
+    }
+
+    /**
+     * The Exchange's works, stood up by its path, or `null` (no exchange
+     * pack) — what money asks before it moves (#191): a priced install, a
+     * renewal, "the works are down" answer to the works as they stand now.
+     */
+    private async findWorks(): Promise<(Stuff & AppWorks) | null> {
+      const path = this.worksPath();
       if (!path) return null;
       const works = await StuffApi.singleton<Stuff>(path).catch(() => null);
       return works !== null && MixinApi.isAppWorks(works) ? works : null;
     }
 
+    /**
+     * ⭐ The works as they stand NOW (#191), found by their path — never a
+     * reference kept from `openLine`, which went stale when the Exchange was
+     * reloaded or replaced (priced installs refused `no-exchange`, and "the
+     * works are down" went unenforced until the next login). One keyed read.
+     */
     getWorks(): (Stuff & AppWorks) | null {
-      return this._works !== null && !this._works.isDestroyed() ? this._works : null;
+      const path = this.worksPath();
+      if (!path) return null;
+      const works = StuffApi.findByTemplatePath<Stuff>(path);
+      return works && !works.isDestroyed() && MixinApi.isAppWorks(works) ? works : null;
     }
 
-    /**
-     * ⭐ The works, FOUND AGAIN where money is about to move (#191): the
-     * reference kept at `openLine` goes stale when the Exchange is reloaded or
-     * replaced, and a priced install, a renewal or "the works are down" must
-     * answer to the works as they stand now, not as they stood at login.
-     */
-    private async currentWorks(): Promise<(Stuff & AppWorks) | null> {
-      this._works = await this.findWorks();
-      return this._works;
-    }
 
     lineReach(reader: Stuff | null = null): LineReach {
       const me = this as unknown as Stuff;
@@ -566,7 +565,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       const { BankingApi } = await import('../../api/banking');
       const due = BankingApi.money(listing!.price);
       if (this.cannotSpend()) return refused('shade-cannot-spend', { app: this.nameOf(path), price: `${listing!.price}z` });
-      if ((await this.currentWorks()) === null) return refused('no-exchange', { app: this.nameOf(path) });
+      if ((await this.findWorks()) === null) return refused('no-exchange', { app: this.nameOf(path) });
       if (!BankingApi.canSettle(due)) {
         return refused('app-unaffordable', { app: this.nameOf(path), price: `${listing!.price}z` });
       }
@@ -600,7 +599,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
      * @nothing the license is held — bought by this call, or already.
      */
     private async buy(listing: StoreApp): Promise<Refusal | null> {
-      const works = await this.currentWorks();
+      const works = await this.findWorks();
       if (works === null) return new Refusal('no-exchange', { app: this.nameOf(listing.path) });
       if (!this.canBeCharged()) return new Refusal('app-unaffordable', { app: this.nameOf(listing.path), price: `${listing.price}z` });
       const { BankingApi } = await import('../../api/banking');
@@ -737,7 +736,7 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       // attempted at their next command.
       if (!this.canBeCharged()) return;
       const due = this.dueUntried();
-      if (due.length === 0 || (await this.currentWorks()) === null) return;
+      if (due.length === 0 || (await this.findWorks()) === null) return;
       // Marked tried at once: a renewal that does not clear is tried ONCE a
       // term and said once, never at every command after. (Two overlapping
       // purchases of one term are the license claim's to stop — `buy`.)

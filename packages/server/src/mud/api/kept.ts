@@ -93,6 +93,13 @@ export type KeptFeed =
       readonly kind: 'rows';
       /** Template-path or document-path prefixes whose writes stale it. */
       readonly under: readonly string[];
+      /**
+       * A BRANCH under any root (`'/idea/grid'`): a write whose path holds
+       * these segments, in a run, anywhere, stales it — how a roster found
+       * by path infix (`Template.findByPathInfix`) is kept without a list
+       * of roots.
+       */
+      readonly within?: readonly string[];
     };
 
 /**

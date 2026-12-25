@@ -31,6 +31,7 @@ import { Mml } from "../../api/mml";
 import { MixinApi } from "../../api/mixin";
 import { StuffApi } from "../../api/stuff";
 import { EmploymentApi } from "../../api/employment";
+import { KeptApi } from "../../api/kept";
 import { AttendanceEngagement } from "./AttendanceEngagement";
 import type { Engaged } from "../activity/Engaged";
 import type { Business } from "../../platform/idea/Business";
@@ -124,7 +125,10 @@ export function AttendantMixin<TBase extends MixinConstructor<Stuff>>(
 
     /**
      * Waiting customer keys, ordered. Runtime-only — a queue is a live,
-     * in-session thing (the residency `_engagements` precedent).
+     * in-session thing (the residency `_engagements` precedent). ⚠ Every
+     * write reports the point (`KeptApi.touch`): `AttendantLogic.LEASED`
+     * keeps the busy points by it, and `lint:set-scans` fails a writer that
+     * does not.
      */
     private _queue: string[] = [];
     /**
@@ -225,6 +229,7 @@ export function AttendantMixin<TBase extends MixinConstructor<Stuff>>(
       }
       this.dequeue(customerKey);
       this._leases.set(customerKey, lease);
+      KeptApi.touch(this as unknown as Stuff);
       return { status: "attending", instant: false };
     }
 
@@ -268,16 +273,21 @@ export function AttendantMixin<TBase extends MixinConstructor<Stuff>>(
     /** Witness from a lease's teardown (the engagement's `onAbort` calls it). */
     public _onLeaseEnded(customerKey: string): void {
       this._leases.delete(customerKey);
+      KeptApi.touch(this as unknown as Stuff);
     }
 
     /* ──────────────────────────── internals ──────────────────────────── */
 
     private enqueue(customerKey: string): void {
-      if (!this._queue.includes(customerKey)) this._queue.push(customerKey);
+      if (this._queue.includes(customerKey)) return;
+      this._queue.push(customerKey);
+      KeptApi.touch(this as unknown as Stuff);
     }
 
     private dequeue(customerKey: string): void {
+      if (!this._queue.includes(customerKey)) return;
       this._queue = this._queue.filter((k) => k !== customerKey);
+      KeptApi.touch(this as unknown as Stuff);
     }
 
     /** Resolve a present, on-shift, attention-free server from the roster. */

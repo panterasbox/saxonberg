@@ -137,16 +137,6 @@ export class MagicApi {
   }
 
   /**
-   * A plausible false name for the thing whose identity is `signature` —
-   * some other identifiable class's real name, borrowed so the lie names
-   * a thing that really exists. `'something entirely harmless'` when the
-   * realm has nothing else to borrow.
-   */
-  public static decoyNameFor(signature: string): string {
-    return logic().decoyNameFor(signature);
-  }
-
-  /**
    * ⭐ **The appearance generation, derived on read** — which cohort of
    * randomised descriptors the world is currently showing, and how far
    * through the changeover it is.

@@ -6,17 +6,17 @@
  * real class*. That is what makes bad information strictly worse than
  * none: the holder finds out by acting on it.
  *
- * The name is **borrowed from the world**, not invented, and how it is
- * borrowed is the thing under test. It used to be a bespoke
- * `StuffApi.getAllObjects().filter(...)` — which `lint:world-scan` bans
- * outside three engine homes, and which had been failing that CI gate
- * on this branch unnoticed. It is now a system-mode MQL query.
+ * The name is **borrowed from the identifiable kinds** — the rows that
+ * carry an `identifiedName` — not invented, and not walked from the
+ * world's items (sweep-2 Q10: it was a walk of every identifiable thing
+ * loaded). It is **seeded by the item**: the same item twice names the
+ * same decoy (`docs/uncertainty.md` — the lie is a fact about the thing).
  *
- * ⚠ The conversion is silent when it breaks: an empty result falls back
- * to the canned `'something entirely harmless'`, so a query that
- * returned nothing would still plant *a* name and every existing test
- * would pass. These assert the decoy is a **real other item's** name,
- * which is the only thing that can tell the two apart.
+ * ⚠ The read is silent when it breaks: an empty pool falls back to the
+ * canned `'something entirely harmless'`, so a keeper that held nothing
+ * would still plant *a* name and every existing test would pass. These
+ * assert the decoy is a **real other kind's** name, which is the only
+ * thing that can tell the two apart.
  */
 
 import "../../../../test-bootstrap";
@@ -26,7 +26,6 @@ import { readFileSync, readdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import YAML from 'yaml';
-import { MagicApi } from '../../../api/magic';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { StuffApi } from '../../../api/stuff';
 import { ShadowApi } from '../../../api/shadow';
@@ -44,7 +43,9 @@ import Person from '../../../platform/idea/species/Person';
 import { Character } from '../../character/Character';
 import { Template } from '../../stuff/Template';
 import { IDENTIFICATION } from '../../belief/BeliefStore';
+import { KeptApi } from '../../../api/kept';
 import {
+  asModule,
   makeStuff,
   stampTemplatePathForTest,
 } from '../../security/__tests__/test-setup';
@@ -131,7 +132,38 @@ function makeScroll(spellId: string): Scroll {
   return s;
 }
 
-describe('misidentify — the decoy is borrowed from the world', () => {
+/** Rows that carry an `identifiedName`, as the kept kinds read them. */
+function kindRows(rows: ReadonlyArray<{ path: string; name: string; abstract?: boolean }>): void {
+  vi.spyOn(Template, 'findWhereDataHas').mockImplementation(async (field: string) =>
+    field !== 'identifiedName'
+      ? []
+      : (rows.map((r) => ({
+          path: r.path,
+          abstract: r.abstract,
+          data: { identifiedName: r.name },
+        })) as unknown as Template[]),
+  );
+}
+
+/** Read a cursed identify of `subject` by a fresh reader; answer the planted name. */
+async function curseOf(subject: IdentifiableGood): Promise<unknown> {
+  const room = makeStuff(() => new Locale());
+  stampTemplatePathForTest(room, `/obj/test/mi-room-${seq++}`);
+  const reader = makeActor();
+  ContainmentApi.move(reader, room);
+  ContainmentApi.move(subject, room);
+  const scroll = makeScroll('identify');
+  ContainmentApi.move(scroll, room);
+  const giver = vi.spyOn(ExecutionContextApi, 'getCurrentCommandGiver').mockReturnValue(reader);
+  // Fire the CURSED branch — `identify.yaml` authors
+  // `sense: [misidentify, identify-item, identify-item]`.
+  const out = await scroll.dischargeAt(subject, { source: reader, band: 'cursed' });
+  giver.mockRestore();
+  expect(out.ok).toBe(true);
+  return reader.recall(IDENTIFICATION, subject.getTemplatePath()!)?.payload.believedName;
+}
+
+describe('misidentify — the decoy is borrowed from the identifiable kinds', () => {
   beforeEach(async () => {
     ShadowApi._clearAllForTesting();
     StuffApi.clearAll();
@@ -147,64 +179,52 @@ describe('misidentify — the decoy is borrowed from the world', () => {
     vi.restoreAllMocks();
   });
 
-  it('⭐ plants a name taken from another REAL item, not a canned string', async () => {
-    const room = makeStuff(() => new Locale());
-    stampTemplatePathForTest(room, `/obj/test/mi-room-${seq++}`);
-    const reader = makeActor();
-    ContainmentApi.move(reader, room);
-
+  it('⭐ plants a name taken from another REAL kind, never its own, never a canned string', async () => {
     const subject = makeItem('a wand of firebolt');
-    ContainmentApi.move(subject, room);
-    const decoyPool = ['a potion of healing', 'a ring of warmth'];
-    for (const n of decoyPool) ContainmentApi.move(makeItem(n), room);
-
-    const scroll = makeScroll('identify');
-    ContainmentApi.move(scroll, room);
-    vi.spyOn(ExecutionContextApi, 'getCurrentCommandGiver').mockReturnValue(
-      reader,
-    );
-
-    // Fire the CURSED branch — `identify.yaml` authors
-    // `sense: [misidentify, identify-item, identify-item]`.
-    const out = await scroll.dischargeAt(subject, {
-      source: reader,
-      band: 'cursed',
-    });
-    expect(out.ok).toBe(true);
-
-    const rec = reader.recall(IDENTIFICATION, subject.getTemplatePath()!);
-    const believed = rec?.payload.believedName;
-    expect(believed).toBeTruthy();
-    // ⚠ The assertion that can tell a working query from a broken one.
+    const pool = ['a potion of healing', 'a ring of warmth'];
+    kindRows([
+      // The thing's own kind is in the pool and must never be named.
+      { path: subject.getTemplatePath()!, name: 'a wand of firebolt' },
+      { path: '/stuff/thing/magic/potion-of-healing', name: pool[0]! },
+      { path: '/stuff/thing/magic/ring-of-warmth', name: pool[1]! },
+      // A family left abstract is not a thing anyone holds.
+      { path: '/stuff/thing/magic/wand', name: 'a wand', abstract: true },
+    ]);
+    const believed = await curseOf(subject);
+    // ⚠ The assertion that can tell a working read from a broken one.
     expect(believed).not.toBe('something entirely harmless');
-    expect(decoyPool).toContain(believed);
+    expect(pool).toContain(believed);
     // …and never the truth, which would make the curse a free identify.
     expect(believed).not.toBe('a wand of firebolt');
   });
 
-  it('falls back to the canned name when the world offers no decoy', async () => {
+  it('⭐ the same item twice names the same decoy — seeded, never drawn', async () => {
+    const names = Array.from({ length: 6 }, (_, i) => `a kind numbered ${i}`);
+    kindRows(names.map((name, i) => ({ path: `/stuff/thing/magic/k${i}`, name })));
+    const subject = makeItem('a wand of firebolt');
+    const first = await curseOf(subject);
+    expect(names).toContain(first);
+    expect(await curseOf(subject)).toBe(first);
+  });
+
+  it('⭐ the kinds are kept: a row written anywhere re-reads them, and nothing else does', async () => {
+    const subject = makeItem('a wand of firebolt');
+    const own = { path: subject.getTemplatePath()!, name: 'a wand of firebolt' };
+    kindRows([own, { path: '/stuff/thing/magic/old', name: 'an old kind' }]);
+    expect(await curseOf(subject)).toBe('an old kind');
+    // The rows change, but nobody said so: the kept answer stands.
+    kindRows([own, { path: '/stuff/thing/magic/new', name: 'a new kind' }]);
+    expect(await curseOf(subject)).toBe('an old kind');
+    // A row write (the template funnel) marks the kinds cold.
+    asModule('/platform/idea/hooks/DomainHook', () => KeptApi.rowWritten('/stuff/thing/magic/new'));
+    expect(await curseOf(subject)).toBe('a new kind');
+  });
+
+  it('falls back to the canned name when the realm offers no other kind', async () => {
     // The honest degradation: an empty pool must still plant SOMETHING,
     // or a cursed scroll would silently do nothing at all.
-    const room = makeStuff(() => new Locale());
-    stampTemplatePathForTest(room, `/obj/test/mi-room-${seq++}`);
-    const reader = makeActor();
-    ContainmentApi.move(reader, room);
     const subject = makeItem('a wand of firebolt');
-    ContainmentApi.move(subject, room);
-    const scroll = makeScroll('identify');
-    ContainmentApi.move(scroll, room);
-    vi.spyOn(ExecutionContextApi, 'getCurrentCommandGiver').mockReturnValue(
-      reader,
-    );
-
-    await scroll.dischargeAt(subject, {
-      source: reader,
-      band: 'cursed',
-    });
-    const believed = reader.recall(
-      IDENTIFICATION,
-      subject.getTemplatePath()!,
-    )?.payload.believedName;
-    expect(believed).toBe('something entirely harmless');
+    kindRows([{ path: subject.getTemplatePath()!, name: 'a wand of firebolt' }]);
+    expect(await curseOf(subject)).toBe('something entirely harmless');
   });
 });

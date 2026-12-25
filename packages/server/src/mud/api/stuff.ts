@@ -93,11 +93,11 @@ const RegistryWideReaders = SecurityPolicies.AnyOf(
     '/platform/idea/api/persistable',
     'captureAtShutdown',
   ),
-  // Storefront attention: the lease sweep and the disconnect drop.
-  SecurityPolicies.FromTemplateMethod(
-    '/platform/idea/api/attendant',
-    'allPoints',
-  ),
+  // ⭐ The kept-collection layer's rebuild (sweep-2, D2): the ONE sanctioned
+  // full walk, run at a keeper's first read, after a registry reload and by
+  // the soak's audit — so a declaration's `rebuild` may walk a mixin bucket
+  // and nothing else that answers a narrow read may.
+  SecurityPolicies.FromTemplateMethod('/platform/idea/api/kept', 'rebuild'),
   // Where an institution actually has a branch (custodian validation).
   SecurityPolicies.FromTemplateMethod('/platform/idea/api/banking', 'branchOf'),
   // The labour market's three: the business roster, who works at one,
@@ -137,11 +137,6 @@ const RegistryWideReaders = SecurityPolicies.AnyOf(
   SecurityPolicies.FromTemplateMethod(
     '/platform/idea/api/residency',
     'spawnNow',
-  ),
-  // A plausible false name, borrowed from the identifiable population.
-  SecurityPolicies.FromTemplateMethod(
-    '/platform/idea/api/magic',
-    'decoyNameFor',
   ),
   // ⚠ A GLOB: `resolveScreen` is a base-class method on
   // `CommandController`, so it lives on every controller template.

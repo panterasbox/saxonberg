@@ -763,19 +763,6 @@ export class PerceptionApi {
   public static glance(bearingDeg: number, rangeNm: number): string {
     return logic().glance(bearingDeg, rangeNm);
   }
-
-  /**
-   * Drop the modality cache so the next access rebuilds with the
-   * current singleton set. Test seam for suites that mutate the
-   * modality registry; gated by `assertTestOnly` so production code
-   * never reaches it.
-   *
-   * @internal
-   */
-  public static _resetModalityCacheForTest(): void {
-    SecurityApi.assertTestOnly('_resetModalityCacheForTest');
-    logic()._resetModalityCacheForTest();
-  }
 }
 
 SecurityApi.decorateApiClass(PerceptionApi);

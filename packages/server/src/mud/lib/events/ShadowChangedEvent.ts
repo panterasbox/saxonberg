@@ -1,14 +1,15 @@
 /**
- * ShadowChangedEvent — declared for use by subscribable-field
- * descriptors that want re-resolution on shadow attach / detach /
- * mutate.
+ * ShadowChangedEvent — ⭐ **what a host presents changed under it**: a
+ * shadow attached to or detached from it (`ShadowApi.attach` / `detach` /
+ * the destruct-time `_detachAllForHost`), or a disguise imposed on it or
+ * dropped (`DisguisableMixin.setDisguise`, cause `mutate`).
  *
- * Ships declared but unfired. The firing site lights up with the
- * shadow lifecycle hooks in a later subsystem build. Subscribable-
- * field descriptors that participate in shadowed projection
- * (Name / Visible / Detail) declare this event in their `changes`
- * array so the meta-bus index is wired end-to-end; until the firing
- * site exists, the listener is silent.
+ * Keyed to the host (`target` is its stuffId): the presentation
+ * descriptors (Name / Visible / Detail / Perceptible, and `Stuff`'s own)
+ * declare it `by: 'target'` in their `changes`, so a card or a live
+ * description reading that host re-resolves, and nobody else hears it.
+ * Unfired until sweep-2 W3 — a disguise never updated a description
+ * anyone was watching.
  *
  * Concrete event classes don't extend a common base — they satisfy
  * the `BusEvent<P>` structural contract (in `api/event.ts`) by
@@ -17,7 +18,7 @@
 
 export interface ShadowChangedPayload {
   target: string;                              // host StuffId
-  shadow: string;                              // shadow class name (or shadow id when stable)
+  shadow: string;                              // the shadow's class name, or 'disguise'
   cause: 'attach' | 'detach' | 'mutate';
 }
 

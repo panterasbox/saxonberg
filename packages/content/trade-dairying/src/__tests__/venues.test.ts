@@ -10,7 +10,11 @@ import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
 import YAML from 'yaml';
-import { HeadSeed } from '@saxonberg/content-trade-ranching/src/lib/HeadSeed';
+import HerdRegistry from '@saxonberg/content-trade-ranching/src/idea/HerdRegistry';
+import { makeStuff } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
+
+/** The register keeps the seeded head (sweep-2 D14). */
+const seeded = (): HerdRegistry => makeStuff(() => new HerdRegistry());
 import { CONTENT, rowFile, readRow } from './rows';
 
 const DELIGHT = '/world/terminus/country/hearts-delight';
@@ -36,7 +40,7 @@ function templateOf(entry: unknown): string {
 function headsOf(herdId: string, femaleFraction: number, sex: string, n: number): number[] {
   const out: number[] = [];
   for (let i = 0; i < 64 && out.length < n; i++) {
-    if (HeadSeed.sample({ herdId, meanAgeDays: 1000, femaleFraction }, i).sex === sex) out.push(i);
+    if (seeded().headSample({ herdId, meanAgeDays: 1000, femaleFraction }, i).sex === sex) out.push(i);
   }
   return out;
 }
@@ -86,7 +90,7 @@ describe('the venues are rows', () => {
     const book = readRow(`${DELIGHT}/dairy/thing/dairy-book`).data;
     expect(book.femaleFraction).toBe(0.95);
     // The drive milks head 0 and refuses head BULL — computed, not assumed.
-    expect(HeadSeed.sample({ herdId: 'delight-dairy', meanAgeDays: 1000, femaleFraction: 0.95 }, 0).sex)
+    expect(seeded().headSample({ herdId: 'delight-dairy', meanAgeDays: 1000, femaleFraction: 0.95 }, 0).sex)
       .toBe('female');
     const ox = readRow(`${DELIGHT}/thing/ox-book`).data;
     expect(ox.femaleFraction).toBe(0);
@@ -101,7 +105,7 @@ describe('the venues are rows', () => {
     // drive's index cannot rot.
     expect(headsOf('delight-calves', 0.5, 'male', 1)).toEqual([1]);
     expect(
-      HeadSeed.sample({ herdId: 'delight-calves', meanAgeDays: 45, femaleFraction: 0.5 }, 1).ageDays,
+      seeded().headSample({ herdId: 'delight-calves', meanAgeDays: 45, femaleFraction: 0.5 }, 1).ageDays,
     ).toBeLessThan(60);
     const goats = readRow(`${REJECTION}/thing/goat-book`).data;
     expect(goats.femaleFraction).toBe(1);

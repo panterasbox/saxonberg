@@ -381,7 +381,12 @@ bitten three times by a reference roster that nothing warms reading
 empty forever while hand-constructed tests stayed green, so there is
 deliberately no "warmed vs cold" state to get wrong: the first caller
 loads, everyone after hits the cache, and `invalidateCache()` drops it
-for HMR. A `boot:` manifest entry would be an optimisation, never a
+for HMR. ⭐ The ROWS it compiles from are kept (sweep-2):
+`WatercourseCatalogue.ROWS` is a `rows` keeper over the watercourses and
+the localities, so a row written or deleted under either is heard by the
+template write funnel and the next read compiles again — the drainage
+used to stand for the process whatever an author changed. The grid's
+`GridCatalogue.ROWS` is the same, by branch (`within: ['/idea/grid']`). A `boot:` manifest entry would be an optimisation, never a
 correctness requirement.
 
 ## A Locality declares its water (D21)

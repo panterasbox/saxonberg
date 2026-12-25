@@ -20,7 +20,8 @@
  *     no declaration draws from);
  *   - a live member → the `written` keepers holding it (so its unload drops it
  *     from exactly those);
- *   - a path prefix → the `rows` keepers under it.
+ *   - a path prefix → the `rows` keepers under it, and a run of segments (a
+ *     branch under any root) → the `rows` keepers within it.
  *
  * None of them is ever enumerated: each is read by its key.
  */
@@ -86,10 +87,35 @@ export default class KeptRegistry extends Idea {
   private heldIn: WeakMap<object, Set<string>> = new WeakMap();
   /** path prefix → the names of the `rows` keepers under it. */
   private rowsUnder = new KeptIndex<string>();
+  /** a run of path segments (a branch under any root) → the `rows` keepers within it. */
+  private rowsWithin = new KeptIndex<string>();
   /** The generation of the class marks' `feeds` (flipped when a derived declaration enrolls). */
   private drawEpoch = new KeptEpoch();
   /** The generation of the class marks' `held` (flipped only when this registry goes). */
   private holdEpoch = new KeptEpoch();
+
+  /**
+   * The epochs of the registry standing now, so the next one can retire them
+   * (below). Epochs only — never the registry, which would keep it alive.
+   */
+  private static standing: { draw: KeptEpoch; readonly hold: KeptEpoch } | null = null;
+
+  /**
+   * ⚠ A new registry retires the marks the one before it wrote, whether or
+   * not that one was destructed: a registry dropped without its teardown (a
+   * test world's `StuffApi.clearAll`) left a class marked quiet by epochs
+   * nobody would ever flip, and every later registry's keepers went unfed by
+   * that class's members (found by sweep-2 W3's attendant keeper).
+   */
+  constructor() {
+    super();
+    const was = KeptRegistry.standing;
+    if (was !== null) {
+      was.draw.stale = true;
+      was.hold.stale = true;
+    }
+    KeptRegistry.standing = { draw: this.drawEpoch, hold: this.holdEpoch };
+  }
 
   /**
    * A reloaded registry starts empty, so no mark it wrote may answer for the
@@ -208,11 +234,22 @@ export default class KeptRegistry extends Idea {
   public staleAt(path: string): void {
     const parts = path.split('/').filter(Boolean);
     for (let n = parts.length; n >= 0; n--) {
-      const prefix = '/' + parts.slice(0, n).join('/');
-      for (const name of this.rowsUnder.members(prefix)) {
-        const k = this.keepers.get(name);
-        if (k !== undefined && k.state === 'ready') k.state = 'cold';
+      this.chill(this.rowsUnder.members('/' + parts.slice(0, n).join('/')));
+    }
+    // ⭐ And every run of its segments, for a keeper filed by branch: still
+    // one keyed read each, and a path is a handful of segments.
+    for (let from = 0; from < parts.length; from++) {
+      for (let to = from + 1; to <= parts.length; to++) {
+        this.chill(this.rowsWithin.members('/' + parts.slice(from, to).join('/')));
       }
+    }
+  }
+
+  /** The named `rows` keepers go cold: each rebuilds on its next read. */
+  private chill(names: Iterable<string>): void {
+    for (const name of names) {
+      const k = this.keepers.get(name);
+      if (k !== undefined && k.state === 'ready') k.state = 'cold';
     }
   }
 
@@ -236,6 +273,9 @@ export default class KeptRegistry extends Idea {
     this.draws = new WeakMap();
     this.drawEpoch.stale = true;
     this.drawEpoch = new KeptEpoch();
+    // The hold epoch names this registry for its life: keep `standing` on the new draw epoch.
+    const standing = KeptRegistry.standing;
+    if (standing !== null && standing.hold === this.holdEpoch) standing.draw = this.drawEpoch;
   }
 
   /** File a declaration's feed in the lookup it is found by. */
@@ -246,6 +286,7 @@ export default class KeptRegistry extends Idea {
       this.redraw();
     } else if (feed.kind === 'rows') {
       this.rowsUnder.set(decl.name, feed.under.map(normalPrefix));
+      this.rowsWithin.set(decl.name, (feed.within ?? []).map(normalPrefix));
     }
   }
 
@@ -253,6 +294,7 @@ export default class KeptRegistry extends Idea {
   private unfile(decl: KeptDeclaration): void {
     this.derivedFrom.drop(decl.name);
     this.rowsUnder.drop(decl.name);
+    this.rowsWithin.drop(decl.name);
     if (decl.feed.kind === 'derived') this.redraw();
   }
 }

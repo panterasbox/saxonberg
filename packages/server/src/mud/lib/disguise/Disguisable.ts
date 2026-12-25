@@ -26,6 +26,8 @@
 import type { MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import { MixinApi } from '../../api/mixin';
+import { EventApi } from '../../api/event';
+import { ShadowChangedEvent } from '../events/ShadowChangedEvent';
 import type { Disguise } from './DisguiseBearing';
 
 /** Wearer-side surface. */
@@ -65,14 +67,40 @@ export function DisguisableMixin<TBase extends MixinConstructor>(Base: TBase) {
       return mergeDisguises(sources);
     }
 
+    /**
+     * ⭐ A change of the imposed disguise is announced, keyed to this body
+     * (`ShadowChangedEvent`, cause `mutate`): whoever is watching it — a
+     * card, a live description — re-reads who it appears to be. A held
+     * veil re-imposes the same disguise at every reconcile, and that says
+     * nothing.
+     */
     setDisguise(disguise: Disguise | null): void {
+      if (sameDisguise(this._imposedDisguise, disguise)) return;
       this._imposedDisguise = disguise;
+      EventApi.fire(
+        new ShadowChangedEvent({
+          target: (this as unknown as Stuff).stuffId,
+          shadow: 'disguise',
+          cause: 'mutate',
+        }),
+      );
     }
 
     clearDisguise(): void {
-      this._imposedDisguise = null;
+      this.setDisguise(null);
     }
   };
+}
+
+/** Do two imposed disguises present the same? (Module-private — `setDisguise` asks.) */
+function sameDisguise(a: Disguise | null, b: Disguise | null): boolean {
+  if (a === null || b === null) return a === b;
+  return (
+    a.appearsAs === b.appearsAs &&
+    a.masksIdentity === b.masksIdentity &&
+    a.covers.length === b.covers.length &&
+    a.covers.every((c, i) => b.covers[i] === c)
+  );
 }
 
 /**

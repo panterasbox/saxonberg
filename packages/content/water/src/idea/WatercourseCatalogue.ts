@@ -76,6 +76,8 @@ import type { PassagePlan, PassageRequest, PassageStopReason } from '@saxonberg/
 import type FisheryRegistry from './FisheryRegistry';
 import type { FisheryStanding } from './FisheryRegistry';
 import { Template } from '@saxonberg/server/mud/lib/stuff/Template';
+import { KeptApi, type KeptDeclaration } from '@saxonberg/server/mud/api/kept';
+import { SecurityPolicies } from '@saxonberg/server/mud/lib/security/SecurityPolicies';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { SecurityApi } from '@saxonberg/server/mud/api/security';
 import { SecurityError } from '@saxonberg/server/mud/lib/security/errors';
@@ -433,8 +435,33 @@ export interface LinePlace {
 }
 
 export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
+  /**
+   * ⭐ **The rows the drainage is compiled from — kept** (sweep-2, the five
+   * caches): the watercourses, and the localities whose catchments feed
+   * them. A row written or deleted under either marks it cold, and the next
+   * read compiles the drainage again — it used to stand for the process,
+   * whatever an author changed. A fresh read is a fresh value, which is how
+   * {@link index} knows.
+   */
+  static readonly ROWS: KeptDeclaration<never, DrainageRows> = {
+    name: 'water.drainageRows',
+    storage: 'values',
+    feed: { kind: 'rows', under: [WATERCOURSE_PATH_PREFIX, LOCALITY_PATH_PREFIX] },
+    lifetime: 'live',
+    async rebuild() {
+      const [courses, localities] = await Promise.all([
+        Template.findDescendants(WATERCOURSE_PATH_PREFIX),
+        Template.findDescendants(LOCALITY_PATH_PREFIX),
+      ]);
+      return [{ key: '', value: { courses, localities } }];
+    },
+    readers: SecurityPolicies.FromClass(() => WatercourseCatalogue),
+  };
+
   /** `null` until the first read; the load promise once one is running. */
   private loading: Promise<CompiledIndex> | null = null;
+  /** The kept rows the running (or last) compile read — a new value is a change. */
+  private compiledFrom: DrainageRows | null = null;
 
   /** Per-segment flow memo — see {@link naturalFlowOf}. */
   private flowCache = new Map<
@@ -672,9 +699,19 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
     return this.workRowsLoading;
   }
 
-  /** Drop the compiled drainage; the next read rebuilds. Fired by HMR. */
+  /**
+   * Drop the compiled drainage; the next read rebuilds. Fired by HMR and a
+   * test world's staging; a ROW change needs no call — the kept `ROWS`
+   * hear it.
+   */
   public invalidateCache(): void {
     this.loading = null;
+    this.forgetReads();
+    this.loaded = null;
+  }
+
+  /** Drop what was read off the compiled drainage: the works' rows and the per-segment memos. */
+  private forgetReads(): void {
     this.workRowsLoading = null;
     this.flowCache.clear();
     this.flowCacheSegment = -1;
@@ -682,7 +719,6 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
     this.iceCacheSegment = -1;
     this.riverCache.clear();
     this.riverCacheSegment = -1;
-    this.loaded = null;
   }
 
   /**
@@ -1855,11 +1891,20 @@ export default class WatercourseCatalogue extends WaterSourceMixin(Idea) {
 
   // ---------- the load ----------
 
-  /** Load-once, cached. Concurrent callers coalesce onto one promise. */
-  private index(): Promise<CompiledIndex> {
+  /**
+   * The compiled drainage — compiled again when the kept rows have changed
+   * since the last compile (the per-segment memos go with the old one; the
+   * sync reads keep the old index until the new one lands). Concurrent
+   * callers coalesce onto one promise.
+   */
+  private async index(): Promise<CompiledIndex> {
+    await KeptApi.ready(WatercourseCatalogue.ROWS);
+    const rows = KeptApi.value(WatercourseCatalogue.ROWS, '') ?? NO_ROWS;
     const inFlight = this.loading;
-    if (inFlight !== null) return inFlight;
-    const started = loadIndex();
+    if (inFlight !== null && rows === this.compiledFrom) return inFlight;
+    if (this.compiledFrom !== null && rows !== this.compiledFrom) this.forgetReads();
+    this.compiledFrom = rows;
+    const started = loadIndex(rows);
     this.loading = started;
     void started.then((idx) => {
       if (this.loading === started) this.loaded = idx;
@@ -2007,9 +2052,18 @@ function positionCitation(pos: LinePosition): string {
 
 /* ─────────────────────────── the compile ─────────────────────────── */
 
-/** Read every authored row and compile the realm's drainage. */
-async function loadIndex(): Promise<CompiledIndex> {
-  const templates = await Template.findDescendants(WATERCOURSE_PATH_PREFIX);
+/** The rows the drainage is compiled from (`WatercourseCatalogue.ROWS`). */
+interface DrainageRows {
+  readonly courses: readonly Template[];
+  readonly localities: readonly Template[];
+}
+
+/** No rows at all — before a realm has any. */
+const NO_ROWS: DrainageRows = { courses: [], localities: [] };
+
+/** Compile the realm's drainage from its authored rows. */
+async function loadIndex(rows: DrainageRows): Promise<CompiledIndex> {
+  const templates = rows.courses;
   const problems: string[] = [];
   const courses = new Map<string, WatercourseDescriptor>();
 
@@ -2135,7 +2189,7 @@ async function loadIndex(): Promise<CompiledIndex> {
   const artificial = new Set(
     [...courses.values()].filter((c) => c.lining !== undefined).map((c) => c.key),
   );
-  await accumulateCatchments(reaches, downstream, artificial);
+  await accumulateCatchments(rows.localities, reaches, downstream, artificial);
   const predecessors = new Map<ReachRef, ReachRef[]>();
   for (const [from, tos] of successors) {
     for (const to of tos) {
@@ -2646,11 +2700,11 @@ function cascadeWildCatchments(
  * become one.
  */
 async function accumulateCatchments(
+  localities: readonly Template[],
   reaches: Map<ReachRef, CompiledReach>,
   downstream: Map<ReachRef, Set<ReachRef>>,
   artificial: ReadonlySet<string> = new Set(),
 ): Promise<void> {
-  const localities = await Template.findDescendants(LOCALITY_PATH_PREFIX);
   /** Reach → the largest single contribution seen, for the climate proxy. */
   const biggest = new Map<ReachRef, number>();
   for (const tpl of localities) {

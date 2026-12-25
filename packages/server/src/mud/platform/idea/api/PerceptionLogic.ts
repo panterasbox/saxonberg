@@ -158,21 +158,6 @@ const PerceptionApiCallers = SecurityPolicies.AnyOf(
 );
 
 /**
- * Lazily built `Map<modality-name, Modality>`. Built on first access,
- * dropped to `null` by the HMR invalidator. The keys are the modality
- * singletons' own `name` field (`'vision'`, `'smell'`, `'sound'`,
- * `'touch'`, `'taste'`, `'verbal-esp'`, `'emotive-esp'`).
- *
- * A separate `Map<organ-key, Modality>` exists because the sound
- * modality is named `'sound'` but its organ key is `'hearing'`.
- *
- * Module-scope (not instance state): the cache resets with the module on
- * HMR reload, which is exactly the invalidation point.
- */
-let modalityByNameCache: Map<string, Modality> | null = null;
-let modalityByOrganKeyCache: Map<string, Modality> | null = null;
-
-/**
  * PerceptionLogic — the hot-reloadable logic singleton behind
  * {@link PerceptionApi}.
  *
@@ -181,12 +166,13 @@ let modalityByOrganKeyCache: Map<string, Modality> | null = null;
  * `StuffApi.singletonSync`. Any module that grabs this singleton and
  * calls a method other than through the Api gets `SecurityError`.
  *
- * Stateless by construction (no `onCreate` override); the modality
- * caches live at module scope. Guts-variant gate
+ * Stateless by construction (no `onCreate` override), and no cache: a
+ * modality is a singleton found by its path, keyed (sweep-2 retired the
+ * module-scope modality maps, which nothing refreshed). Guts-variant gate
  * (`AnyOf(FromModule, SelfOnly)`): `canPerceive` self-calls
  * `this.sensorium`, and `preloadForSenseGate` self-calls
  * `this.preloadModalities`. The sensorium-walk helpers and cache
- * loaders are module-private free functions (off-class, ungated,
+ * readers are module-private free functions (off-class, ungated,
  * un-callable from outside) and resolve modalities through the
  * module-private `resolveByName` / `resolveByOrganKey` free functions
  * rather than the gated methods, so the walk paths make no self-calls.
@@ -259,9 +245,6 @@ export class PerceptionLogic extends ApiLogic {
         StuffApi.singleton(`${MODALITY_PREFIX}${name}`).catch(() => null)
       )
     );
-    // Drop the lazy cache so the next sync lookup re-reads via
-    // `findByPathGlob` and picks up the freshly-cloned singletons.
-    invalidateModalityCache();
   }
 
   /** See {@link PerceptionApi.preloadForSenseGate}. */
@@ -584,11 +567,6 @@ export class PerceptionLogic extends ApiLogic {
     return resolveSearchImpl(viewer, scope, depth, onBody);
   }
 
-  /** See {@link PerceptionApi._resetModalityCacheForTest}. */
-  @CallSecurity(PerceptionApiCallers)
-  public _resetModalityCacheForTest(): void {
-    invalidateModalityCache();
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -610,40 +588,15 @@ const MODALITY_NAMES: readonly string[] = [
   'emotive-esp',
 ];
 
-function loadCaches(): void {
-  if (modalityByNameCache !== null && modalityByOrganKeyCache !== null) return;
-  // Walk every live Stuff whose templatePath starts with the prefix.
-  // `findByPathGlob` returns clones; the bootstrap manifest's
-  // `templatePathPrefix` entry guarantees each subclass is cloned at
-  // boot. Callers in pre-bootstrap test environments must register
-  // singletons explicitly (see `__tests__/test-helpers.ts`).
-  const stuffs = StuffApi.findByPathGlob<Modality>(`${MODALITY_PREFIX}*`);
-  const byName = new Map<string, Modality>();
-  const byOrgan = new Map<string, Modality>();
-  for (const stuff of stuffs) {
-    if (!(stuff instanceof Modality)) continue;
-    const name = stuff.getName();
-    const organ = stuff.getModality();
-    if (name) byName.set(name, stuff);
-    if (organ) byOrgan.set(organ, stuff);
-  }
-  modalityByNameCache = byName;
-  modalityByOrganKeyCache = byOrgan;
+/** The modality singleton at `name`'s path, if it stands — one keyed read. */
+function modalityAt(name: string): Modality | null {
+  const found = StuffApi.findByTemplatePath(`${MODALITY_PREFIX}${name}`);
+  return found instanceof Modality ? found : null;
 }
 
-/**
- * Drop the modality caches. Wired to the HMR event lifecycle (in the
- * facade) so reloading a modality subclass takes effect on next access.
- */
-function invalidateModalityCache(): void {
-  modalityByNameCache = null;
-  modalityByOrganKeyCache = null;
-}
-
-/** Cache-backed name resolver (throws on miss). */
+/** A modality by its name (throws on miss). One keyed read; nothing cached. */
 function resolveByName(name: string): Modality {
-  loadCaches();
-  const found = modalityByNameCache!.get(name);
+  const found = modalityAt(name);
   if (!found) {
     throw new Error(
       `PerceptionApi.modalityByName: no modality '${name}' loaded; ` +
@@ -653,10 +606,20 @@ function resolveByName(name: string): Modality {
   return found;
 }
 
-/** Cache-backed organ-key resolver (null on miss). */
+/**
+ * A modality by the organ key it reads (null on miss) — over the seven
+ * names, not a cache: the sound modality is named `sound` and its organ is
+ * `hearing`, so the organ key is asked of each.
+ */
 function resolveByOrganKey(organKey: string): Modality | null {
-  loadCaches();
-  return modalityByOrganKeyCache!.get(organKey) ?? null;
+  // Most modalities are named for their organ: one keyed read answers them.
+  const named = modalityAt(organKey);
+  if (named !== null && named.getModality() === organKey) return named;
+  for (const name of MODALITY_NAMES) {
+    const modality = modalityAt(name);
+    if (modality !== null && modality.getModality() === organKey) return modality;
+  }
+  return null;
 }
 
 /**

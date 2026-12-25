@@ -69,7 +69,12 @@ static readonly ONLINE: KeptDeclaration<Stuff> = {
   first read rebuilds from that source.
 - **`rows`** — derived from content: `under` names path prefixes, and a template
   row or stored document written or deleted under one marks the keeper cold; its
-  next read rebuilds.
+  next read rebuilds. `within` names a **branch under any root**
+  (`'/idea/grid'`): a write whose path holds that run of segments anywhere
+  stales it — a roster found by path infix is kept without a list of roots
+  (each run of a written path's segments is one keyed read; a path is a
+  handful). `under: ['/']` hears every row (the identifiable kinds, which may
+  sit under any root).
 
 ### Lifetime — eviction is not death (D6)
 
@@ -136,6 +141,11 @@ enumerated: mixin name → the derived keepers drawing from it, cached per class
 a live member → the written keepers holding it; a path prefix → the rows keepers
 under it).
 
+- **A new registry retires the old one's marks**, destructed or not: a
+  registry dropped without its teardown (a test world's `StuffApi.clearAll`)
+  left a class marked quiet by epochs nobody would flip, and every later
+  registry's keepers went unfed by that class (found by sweep-2 W3). The
+  registry's constructor stales the epochs of the one standing before it.
 - **Hot reload (D3).** `dest` on the logic keeps every keeper (the state is on
   the registry); the owner of a declaration presents a fresh declaration object
   after its own reload and the registry re-points the keeper at it, storage
@@ -203,3 +213,21 @@ under 10 % is real): move +3.4 % / +4.1 %, create −4.2 % / +6.1 %, sync create
   declaration reads calls `KeptApi.touch(this)`. No allowlist for the D5 half.
 - `lint:logic-state` (G8) — no state on a logic singleton or an Api: the
   storage is on `KeptRegistry` because of it.
+
+## The keepers that ship
+
+Each tells the layer's one story; copy the one nearest your read.
+
+| keeper | declared on | storage · feed | kept by |
+|---|---|---|---|
+| `parcel.extents`, `parcel.institutions` | `ParcelRegistry` | index · written | the title acts, after each row's save (W2) |
+| `attendant.leased` | `AttendantLogic` | index · derived from `AttendantMixin` · live | the point's own queue and lease writes (`touch`) — the sweep reads `''`, a disconnect `cust:<identity>` (W3) |
+| `magic.decoyKinds` | `MagicLogic` | values · rows `under: ['/']` | any row write; the cursed identify picks by the item's seed (W3) |
+| `energy.gridRows` | `GridCatalogue` (energy pack) | values · rows `within: ['/idea/grid']` | a feeder or utility row written; the catalogue recompiles when the kept rows are a new value, serving the old grid until it lands (W3) |
+| `water.drainageRows` | `WatercourseCatalogue` (water pack) | values · rows under the watercourse and locality prefixes | the same, for the drainage (W3) |
+
+⭐ A `rows` keeper whose value is the rows themselves (the grid, the
+drainage) lets the catalogue keep its own compiled form — which also holds
+live runtime state (a source's readings) that is no keeper's business — and
+know it is stale by **identity**: a rebuild is a fresh value.
+

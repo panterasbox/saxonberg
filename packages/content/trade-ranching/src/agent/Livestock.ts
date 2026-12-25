@@ -54,7 +54,6 @@ import type { TapLanded } from '@saxonberg/server/mud/lib/husbandry/Producing';
 import type { Bulkable } from '@saxonberg/server/mud/lib/bulk/Bulkable';
 import { STOCKMANSHIP } from '../idea/cmd/ranching/HandleController';
 import Tract from '@saxonberg/content-trade-farming/src/place/Tract';
-import { HeadSeed } from '../lib/HeadSeed';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { CelestialApi } from '@saxonberg/server/mud/api/celestial';
@@ -281,7 +280,7 @@ export default class Livestock extends LivestockBase {
    * ⭐ **A head on its herd's field eats what the field gives the herd**
    * (cover build D10b): its flesh moves on the herd's fed fraction times
    * its own seeded tail — the same rule the tally follows at the draft
-   * (`HeadSeed.conditionAfter`), so a head drafted and a head left in
+   * (`HerdRegistry.conditionAfter`), so a head drafted and a head left in
    * the book thin together. Anywhere else it is fed or not by the
    * shipped path (a bowl, a hand, nothing).
    *
@@ -295,8 +294,14 @@ export default class Livestock extends LivestockBase {
       return;
     }
     if (!this.hasReserve('flesh')) return;
-    const own = fed * HeadSeed.tailFactor(HeadSeed.frameOf(this.herdId, this.headIndex));
-    const delta = HeadSeed.fleshRatePerMin(own) * stepMin;
+    // The register keeps the rule: the herd's fed fraction × this head's tail.
+    const registry = StuffApi.findByTemplatePath<HerdRegistry>(HERD_REGISTRY_PATH);
+    if (!registry) {
+      super.partitionFlesh(stepMin);
+      return;
+    }
+    const frame = registry.headFrame(this.herdId, this.headIndex);
+    const delta = registry.fleshRatePerMin(fed, frame) * stepMin;
     if (delta !== 0) this.adjustReserve('flesh', Quantity.of(delta, '%'));
   }
 

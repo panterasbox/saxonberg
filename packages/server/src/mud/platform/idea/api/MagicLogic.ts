@@ -46,10 +46,9 @@ import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import { StuffApi } from '../../../api/stuff';
-// The own-Api self-import (the PressLogic precedent): a free function
-// has no dispatched frame, so the registry-wide read is reached back
-// through the face to run under `decoyNameFor`.
-import { MagicApi } from '../../../api/magic';
+import { KeptApi, type KeptDeclaration } from '../../../api/kept';
+import { Template } from '../../../lib/stuff/Template';
+import { Seeded } from '../../../lib/Seeded';
 import { MixinApi } from '../../../api/mixin';
 import { PerceptionApi } from '../../../api/perception';
 import { MqlApi } from '../../../api/mql';
@@ -303,8 +302,42 @@ function dial(key: string, fallback: number): number {
   }
 }
 
+/** One identifiable kind a cursed identify may name: its row and its true name. */
+interface DecoyKind {
+  readonly path: string;
+  readonly name: string;
+}
+
 @Unshadowable
 export class MagicLogic extends ApiLogic {
+  /**
+   * ⭐ **The identifiable kinds** (sweep-2 Q10) — every row whose effective
+   * `data` carries an `identifiedName`, by path, with that name: the pool a
+   * cursed identify borrows its lie from. Kept from the rows, not walked
+   * from the world: any row written or deleted anywhere marks it cold
+   * (`under: ['/']` — an identifiable kind may sit under any root), and its
+   * next read reads the rows again. One value, sorted by path, so a seed
+   * names the same kind on every boot.
+   */
+  static readonly DECOY_KINDS: KeptDeclaration<never, readonly DecoyKind[]> = {
+    name: 'magic.decoyKinds',
+    storage: 'values',
+    feed: { kind: 'rows', under: ['/'] },
+    lifetime: 'live',
+    async rebuild() {
+      const kinds: DecoyKind[] = [];
+      for (const row of await Template.findWhereDataHas('identifiedName')) {
+        // A kind left abstract (idea-rows D2.1) is a family, not a thing anyone holds.
+        if (row.abstract === true) continue;
+        const name = row.data['identifiedName'];
+        if (typeof name === 'string' && name.length > 0) kinds.push({ path: row.path, name });
+      }
+      kinds.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+      return [{ key: '', value: kinds }];
+    },
+    readers: SecurityPolicies.FromModule('/platform/idea/api/MagicLogic#MagicLogic'),
+  };
+
 
   /** See {@link MagicApi.prepareCast}. */
   @CallSecurity(CasterCallers)
@@ -330,12 +363,6 @@ export class MagicLogic extends ApiLogic {
   @CallSecurity(MagicApiCallers)
   public relocationCost(spec: RelocationSpec): Promise<number> {
     return relocationCostImpl(spec);
-  }
-
-  /** See {@link MagicApi.decoyNameFor}. */
-  @CallSecurity(MagicApiCallers)
-  public decoyNameFor(signature: string): string {
-    return decoyNameForImpl(signature);
   }
 
   /**
@@ -1298,7 +1325,7 @@ async function executeOne(
       if (ctx.potency < OUTCOME_FLOOR) {
         return 'The impression will not resolve — too little of it got through.';
       }
-      if (effect.sense === 'misidentify') return execMisidentify(ctx, landsOn);
+      if (effect.sense === 'misidentify') return await execMisidentify(ctx, landsOn);
       return effect.sense === 'identify-item'
         ? execIdentify(ctx, landsOn)
         : execSense(ctx, landsOn);
@@ -1944,7 +1971,7 @@ function execAdjustBlessing(
  * it the low end of identify's own axis rather than merely a weaker
  * version of it.
  */
-function execMisidentify(ctx: EffectContext, target: Stuff | undefined): string {
+async function execMisidentify(ctx: EffectContext, target: Stuff | undefined): Promise<string> {
   if (!target) return 'The working needs something to look at.';
   const subject = identifiableSubject(target);
   if (!subject) {
@@ -1955,10 +1982,10 @@ function execMisidentify(ctx: EffectContext, target: Stuff | undefined): string 
   if (!MixinApi.isBeliefStore(learner) || !signature) {
     return 'The knowing finds nowhere to settle.';
   }
-  // Borrow another identifiable class's true name. Drawn from the world
+  // Borrow another identifiable kind's true name. Drawn from the kinds
   // rather than invented, so the lie is plausible — it names a thing
   // that really exists, which is exactly why it is believable.
-  const believedName = MagicApi.decoyNameFor(signature);
+  const believedName = await decoyNameFor(signature);
   learner.know(IDENTIFICATION, signature, {
     typeKnown: true,
     knownAttributes: ['type'],
@@ -1970,27 +1997,29 @@ function execMisidentify(ctx: EffectContext, target: Stuff | undefined): string 
 
 /**
  * ⭐ A **plausible false name** for the thing whose identity is
- * `signature` — some other identifiable class's real name, so the lie
+ * `signature` — some other identifiable kind's real name, so the lie
  * names a thing that really exists, which is exactly why it is
  * believable. Falls back to a harmless phrase when the realm has nothing
  * else to borrow from.
  *
- * ⚠ It reads the identifiable population, which is a registry-wide read
- * and therefore has to happen in a method the gate knows by name — the
- * reason this is not still inline in `execMisidentify`. It takes the
- * FIRST match: the decoy is arbitrary on purpose (a *chosen* decoy would
- * be resolutional randomness in the world's own voice), and the pool is
- * the population, not a roll over it.
+ * ⭐ **Seeded by the item, never drawn** (`docs/uncertainty.md`): the
+ * kind is picked by the signature's hash, so the same item twice names
+ * the same decoy — the lie is a fact about the thing, not a roll at the
+ * act. Read from the kept identifiable kinds ({@link MagicLogic.DECOY_KINDS}),
+ * one keyed value: no walk of the world's items (sweep-2 Q10).
  */
-function decoyNameForImpl(signature: string): string {
-  const others = StuffApi.findByMixin('IdentifiableMixin');
-  for (const o of others) {
-    if (!MixinApi.isIdentifiable(o)) continue;
-    if (o.getIdentityPath() === signature) continue;
-    const name = o.getIdentifiedName();
-    if (name.length > 0) return name;
+async function decoyNameFor(signature: string): Promise<string> {
+  await KeptApi.ready(MagicLogic.DECOY_KINDS);
+  const kinds = KeptApi.value(MagicLogic.DECOY_KINDS, '') ?? [];
+  const n = kinds.length;
+  if (n === 0) return 'something entirely harmless';
+  let at = Seeded.ofString(signature) % n;
+  // Never the thing's own kind: step past it (it holds one slot at most).
+  if (kinds[at]!.path === signature) {
+    if (n === 1) return 'something entirely harmless';
+    at = (at + 1) % n;
   }
-  return 'something entirely harmless';
+  return kinds[at]!.name;
 }
 
 /**

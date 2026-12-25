@@ -10,7 +10,7 @@ import { PerceptionApi } from '../../../../api/perception';
 import { makeStuff } from '../../../../lib/security/__tests__/test-setup';
 import { Quantity } from '../../../../lib/quantity';
 import { installV1QuantityTagTables } from '../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
-import { buildAllModalities } from '../../../../lib/perception/modalities/__tests__/test-helpers';
+import { buildAllModalities, buildModality } from '../../../../lib/perception/modalities/__tests__/test-helpers';
 
 const touchSingleton = () =>
   PerceptionApi.modalityByName('touch') as TouchModality;
@@ -24,6 +24,19 @@ describe('TouchModality', () => {
   });
   afterEach(() => {
     StuffApi.clearAll();
+  });
+
+  it('⭐ a modality is found by its path, so a replaced singleton is the one answered (sweep-2)', () => {
+    // The by-name and by-organ maps cached the first singletons for the
+    // process; nothing refreshed them, so a reloaded modality was never seen.
+    const before = PerceptionApi.modalityByName('sound');
+    expect(PerceptionApi.modalityByOrganKey('hearing')).toBe(before);
+    const after = buildModality('sound');
+    expect(after).not.toBe(before);
+    expect(PerceptionApi.modalityByName('sound')).toBe(after);
+    expect(PerceptionApi.modalityByOrganKey('hearing')).toBe(after);
+    expect(PerceptionApi.modalityByOrganKey('touch')).toBe(touchSingleton());
+    expect(PerceptionApi.modalityByOrganKey('no-such-organ')).toBeNull();
   });
 
   it('signalAt returns null for a non-Atmospheric location', () => {

@@ -45,6 +45,11 @@ import {
 } from '../lib/security/errors';
 import { ExecutionContextApi } from './execution-context';
 import { SecurityApi } from './security';
+import { EventApi } from './event';
+import {
+  ShadowChangedEvent,
+  type ShadowChangedPayload,
+} from '../lib/events/ShadowChangedEvent';
 import { AsyncLocalStorage } from 'node:async_hooks';
 
 const EMPTY_METHODS: ReadonlySet<string> = new Set();
@@ -186,6 +191,7 @@ export class ShadowApi {
     // peer/holder stacks). Schema-delivery emits piggy-back on the
     // sealed push surface, so attach surfaces as `commands.added`.
     ShadowApi.#commandShadowHook?.(host, shadow, 'attach');
+    ShadowApi.#announce(host, shadow, 'attach');
   }
 
   /**
@@ -221,6 +227,7 @@ export class ShadowApi {
     ShadowApi.#commandShadowHook?.(host, shadow, 'detach');
 
     ShadowApi.#removeAtomic(shadow, host, methods);
+    ShadowApi.#announce(host, shadow, 'detach');
   }
 
   /** Read-only snapshot of shadows attached to `host` for `methodName`. */
@@ -446,6 +453,7 @@ export class ShadowApi {
     for (const shadow of all) {
       const methods = this.#shadowMethods.get(shadow) ?? EMPTY_METHODS;
       ShadowApi.#removeAtomic(shadow, host, methods);
+      ShadowApi.#announce(host, shadow, 'detach');
     }
   }
 
@@ -567,6 +575,27 @@ export class ShadowApi {
    * link clear in the same synchronous call — no externally-
    * reachable intermediate state.
    */
+  /**
+   * ⭐ **A shadow changed what `host` presents — say so, keyed to the host**
+   * (sweep-2, the five caches). The name, look and detail descriptors
+   * declare `ShadowChangedEvent` by `target`, so a card or a live
+   * description reading this host re-resolves; nobody else hears it (P17).
+   * Fired after the change, so the re-read sees it.
+   */
+  static #announce(
+    host: Stuff,
+    shadow: Shadow,
+    cause: ShadowChangedPayload['cause']
+  ): void {
+    EventApi.fire(
+      new ShadowChangedEvent({
+        target: host.stuffId,
+        shadow: (shadow as object).constructor.name,
+        cause,
+      })
+    );
+  }
+
   static #removeAtomic(
     shadow: Shadow,
     host: Stuff,
