@@ -6,7 +6,7 @@
 **Kind:** feature
 **Leads from:** kernel — first consumers: Dave's Bar's menu, the lounge's pizza, and the testbed's cookhouse, café and house
 kitchen.
-**Scope estimate:** ~16 waves · 34 blocking-drive steps · packs: platform, base-library, species-and-names, cultures,
+**Scope estimate:** ~17 waves · 36 blocking-drive steps · packs: platform, base-library, species-and-names, cultures,
 morality-commons, water, the food trades (cooking, baking, milling, malting, brewing, distilling, winemaking, bottling,
 hospitality, dairying, farming, ranching, fishing, sugar), eternal-city, panterasbox-lounge, test-fixtures · ⚠ shared mechanisms
 change (what a dish is made of, how it tastes, what it feeds, how a person eats, how an NPC picks food), so the plan owes a
@@ -15,7 +15,9 @@ consumer census of every food and drink that ships.
 *A dish is its ingredients and what was done to them. Whether you like it depends on how you were born, what you grew up on and
 what you have eaten since. Eating it can be a bite on the road or an hour's company.* This build makes the food trades complete
 enough that a new dish is a recipe and nothing else, gives players and NPCs real tastes, makes the meal an act worth sitting down
-for, and puts free pizza in the lounge. Seeding slate: [food-and-drink-slate](../slates/trades/food-and-drink-slate.md) (its
+for, puts free pizza in the lounge, and gives the lounge the cushioned floor people will eat it on. Seeding slates:
+[lounge-slate](../slates/world/lounge-slate.md) § *The alpha: you live here* item 1, and
+[food-and-drink-slate](../slates/trades/food-and-drink-slate.md) (its
 Part 2 is the survey and Part 9 the reuse ledger the plan accounts for).
 
 ⭐ **One build, not two.** The pizza alone needs toppings, slices, new crops, palates, the meal and Stew. Splitting would taste
@@ -57,6 +59,7 @@ from upbringing, choices in a recipe, the larder, the kitchen, and the check tha
 - Eating together takes real time and costs nothing to skip.
 - Nobody is stranded hungry or thirsty in the launch world.
 - Free pizza reaches any occupied lounge room.
+- The lounge's floor is where people sit, eat and sleep, and arriving or leaving there reads as waking or dozing off.
 
 ## Non-goals
 
@@ -68,7 +71,8 @@ from upbringing, choices in a recipe, the larder, the kitchen, and the check tha
 | an allergy that harms you | [apiculture-slate](../slates/trades/apiculture-slate.md) § *The allergy seam* |
 | the pie that shifts with who is in the room | [lounge-slate](../slates/world/lounge-slate.md) |
 | Stew's battery, wear and spare parts | [mind-slate](../slates/engine/mind-slate.md) § M6 |
-| the lounge's cushioned floor and the logout lines | lounge-slate § *The alpha: you live here* (only its brass table is here) |
+| the first-ever waking's own line, and the regulars greeting only the newly woken | lounge-slate § *The alpha: you live here* items 2–3; the bartenders' lines wait for their full profiles |
+| the wall TV and its remote | [screens-and-channels-slate](../slates/client/screens-and-channels-slate.md) § 7 |
 | food foraged in the wild as an activity | the slate, Part 5 (the wild plants' rows ship; nothing gathers them) |
 | other cultures' foods | [culture-slate](../slates/world/culture-slate.md), as each culture is built |
 | hot and cold spots within one pan | nowhere, deliberately (cooking-slate, settled) |
@@ -91,8 +95,10 @@ from upbringing, choices in a recipe, the larder, the kitchen, and the check tha
 - **The cheese wheel** is divided with `split` today. It moves to `cut` with every other food.
 - **`offer`** is the taming scene for animals. That scene does not change; people join it.
 - **Stew is the cleaner.** Baking and rounds must not leave the restroom unkept.
-- **The lounge room** has no table, and its description still names armchairs, a couch and a coffee machine. Only the table is
-  added here.
+- **The lounge room** has no table or cushions, and its description names armchairs, a couch and a coffee machine. The floor, the
+  table and the description change together, in every room the lounge opens. The console, the stairs and the bar door stay.
+- **How you slept** is told in two ways today, well or badly. A middling night gets its own words, so bedrolls and straw, which
+  rate the same as the cushions, read differently too.
 - **The bar's stock, par sheet and Market Street** are being edited by the front-page build now; this build merges after it.
 - **Wearables** owns *implicit parents* and new house norms; **sweep-2** changes how NPC state is kept. This build reuses both.
 - **The Hinkley kitchen, the cookhouse and the café** gain the wider cookware and must still cook what they cook today.
@@ -264,6 +270,24 @@ Stew sets a red pizza down on the low brass table. "Mind. It is hot."
 
 ⚠ `order pizza` answers wherever Stew is, by the bar's shipped call rule.
 
+**The lounge** (owner: the floor is in) ⟡
+```
+> look
+The Lounge
+A low-ceilinged room with no furniture to speak of, because the floor is the furniture: rugs laid over rugs, sharp
+geometric patterns beside faded ones, and floor cushions stitched with fans, brought from everywhere by whoever passed
+through. In the middle stands one low brass table. Someone has taped up a hand-lettered sign that just reads BE NICE.
+
+A doorway north opens onto the warm light of Dave's Bar. Stairs lead down to the restroom.
+```
+
+| when | line |
+|---|---|
+| `look cushions` | *Fans, chevrons and sunbursts, no two from the same place. They are deep enough to sleep on.* |
+| `look table` | *Brass, knee-high and wide enough for a pizza.* Then what is on it |
+| `sit` | *You sit down on the cushions.* |
+| you wake there after a night away | *You slept all right.* A clean, warm night in a real bed is still *You slept well.* |
+
 **Tasting.** The shipped shape stays: *It tastes … It smells … You pick out … You like it.* New words join it:
 *hot enough to make your eyes water · cool on the tongue · dry in the mouth · fizzy · rich · scalding · stone cold · burnt.*
 
@@ -281,13 +305,15 @@ Stew sets a red pizza down on the low brass table. "Mind. It is hot."
 | offering · taking it · refusing | *Wren holds out the soup to Iffy.* · *Iffy takes a mouthful.* · *Iffy shakes their head.* |
 | `look` at someone eating | *Iffy is eating a slice of red pizza.* |
 | `look table` | the places and what is on them; half-eaten food says so |
+| someone logs out in the lounge | *Iffy stretches out on the cushions and drifts off.* |
+| someone logs in there | *Iffy stirs on the cushions and sits up.* |
 
 `diet` is private to the asker: nobody is told you looked.
 
 ### Names
 
 `season` · `arrange` · `diet` · `--quick` · **the settings** *plain · bar · shared · hold* · **the dish** *red pizza*, a *slice* ·
-**the place** *the kitchen* · **Stew's seat** *cook*. ⚠ *Meal*, *palate* and *upbringing* are never printed. ⟡ *tea* above is an
+**the place** *the kitchen* · **Stew's seat** *cook*. · **the lounge's** *cushions* and *low brass table*. ⚠ *Meal*, *palate* and *upbringing* are never printed. ⟡ *tea* above is an
 example an author adds; it ships in the testbed so `as` has something to choose.
 
 ### Defaults and settings
@@ -298,6 +324,9 @@ example an author adds; it ships in the testbed so `as` has something to choose.
 - **A bite feeds you exactly as well as the same food eaten slowly.**
 - **The place's setting is the default**; a table may state its own; with neither, *plain*. The game never picks a setting from
   anyone's culture.
+- **The cushions** rest you better than the ground and worse than a bed, seat anyone, and don't hold dirt while the game has no
+  laundry at launch. Crumbs and pie do not stay on them; what lands on the table does, until Stew clears it.
+- **A lounge logout or login** reads as dozing off or waking. Elsewhere the lines are unchanged, and so is where you arrive.
 - **Bare `cook`** uses the plain recipe and never spends an optional ingredient.
 - **Nothing is declared** on anybody's diet, NPCs included unless their row says so.
 
@@ -323,6 +352,7 @@ example an author adds; it ships in the testbed so `as` has something to choose.
 | tolerance to chili grows | on eating it |
 | an NPC eats or drinks | hungry or thirsty, or off shift with company: it picks what it expects to like among what it can afford |
 | Stew bakes and walks his rounds | when an occupied lounge room has no pie; on `order pizza` |
+| someone dozes off or wakes in the lounge | on signing out, and on signing in to a lounge room; a dropped connection says it only when its hold runs out |
 | Stew clears | an empty or stale pie, on his rounds |
 
 ### The tropes it plays
@@ -438,6 +468,10 @@ and whether it is hot, in words.
 - ⟡ **R14 · Every dish has a first time.** Anything that can be cooked in one act can first be worked out by hand, bread included.
   *(lens 1)*
 
+- **R15 · The lounge's cushioned floor is in this build.** *(owner)* People eat the pizza on it. No beds, no armchairs.
+- ⟡ **R16 · A middling night has its own words**, *You slept all right.* Without them every morning in the lounge would say you slept
+  badly, a nag already ruled out for that floor. *(lens 3a)*
+
 ## Lens pass
 
 1. **Pedagogy** — cooking, nutrition, hygiene; cooking is dominant, and it is judged by tasting, not recall. Water holding food at
@@ -493,7 +527,9 @@ and whether it is hot, in words.
 | 31 | Buy the waterskin on Market Street, fill it from the testbed's dirty river, drink: ill later; boiled: not. Hard work in heat, then salted broth: recovers better than on water | short | staged |
 | 32 | The lounge: `order pizza` in a side room; Stew bakes it, walks it over and sets it down; four people eat from it; the restroom is still clean. Out of flour: his line | short | player |
 | 33 | `look` in the kitchen by its own light, day and night; the back door stays barred | instant | player |
-| 34 | **Restart.** A half-eaten pie, a seasoned stew's taste, a pickle's age, your tastes, Tolla's tastes, your diet and a laid table are all as they were; nobody is stuck mid-meal | short | player |
+| 34 | The lounge, day and night, in the first room and one that opened later: `look`, `look cushions`, `look table`; sit on the floor and eat a slice as a meal | instant | player |
+| 35 | A second player watches you sign out and in again: dozing off, then waking. After a staged night away: *You slept all right.*; in a clean bed, *You slept well.* | short | staged |
+| 36 | **Restart.** A half-eaten pie, a seasoned stew's taste, a pickle's age, your tastes, Tolla's tastes, your diet and a laid table are all as they were; nobody is stuck mid-meal | short | player |
 
 ### Soak drive
 
@@ -518,6 +554,7 @@ staged pig's shoulder.
 - Someone who never sits down to a meal is at no disadvantage.
 - A newcomer who never leaves the lounge is never hungry or thirsty for want of money.
 - No line in the game tells a person what their food says about them.
+- Nobody appears in or vanishes from the lounge: they wake there and doze off there.
 
 ## Cross-references
 

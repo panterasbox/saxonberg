@@ -370,6 +370,8 @@ NPCs keep state across a restart · lineage, later, for real parents.
 6. **Sitting down anywhere makes it a meal**; `--quick` is the way out. The venue table and utensils (Part 7) stand.
 7. **Laying a table is not `set table`** (*"probably needs to be retought"*). Proposed: `arrange <table> for <n> as <setting>`.
 
+8. **The lounge's cushioned floor is in this build**, with its low brass table and the dozing-off and waking lines.
+
 Verified at requirements: water drawn from a dirty reach already sickens the drinker, and boiling already makes it safe
 ([watershed.md](../../subsystems/watershed.md) § *Drawing at a shore*). Nothing shipped records what a person doesn't eat.
 

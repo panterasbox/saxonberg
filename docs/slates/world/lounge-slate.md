@@ -472,6 +472,10 @@ sustaining, you should be able to play the game without ever leaving the lounge 
    *newcomers, constantly; welcoming is renewable* (§ above). ⚠ That replaces greeting on every arrival (issue #61's
    spam): one greeting, at the first waking.
 
+⭐ **Taken by the food and drink build** (the owner, 2026-12-25: *"yes bring the cushioned floor in too"*): the cushioned floor, the
+brass table, the description, and the logout and login lines
+([requirements](../../requirements/food-and-drink-requirements.md)). Left here: the first-waking line, the regulars' greeting, the TV.
+
 What it needs built: the cushioned floor as a middling rest surface, the low table, the logout and login lines; the first-waking line; the regulars' greeting moved
 to the first waking. Small — the launch-world or launch-walk build.
 
