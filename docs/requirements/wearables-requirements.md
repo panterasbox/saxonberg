@@ -1,9 +1,11 @@
 # Wearables — requirements
 
+> **Agreed** with the owner, 2026-12-25 (*"placeholders are fine, requirements agreed"*).
+
 **Kind:** feature
 **Leads from:** kernel — first consumers: the testbed's cobbler and farrier (this build), the shipped canvas shoes, leather
 boots and wool socks, the culture build's hold boots, and every floor in the launch world.
-**Scope estimate:** ~10 waves · ~27 blocking-drive steps · packs: platform, species-and-names, generic-objects,
+**Scope estimate:** ~10 waves · ~28 blocking-drive steps · packs: platform, species-and-names, generic-objects,
 trade-tanning, trade-tailoring, trade-smithing, eternal-city, panterasbox-lounge, test-fixtures · ⚠ shared mechanisms change (the
 step of every walking body, `wear`, the sleeper's wake, the calendar) — the plan owes a consumer census.
 
@@ -224,6 +226,17 @@ You fit the horseshoe to the mare's near fore and nail it home.
 The mare slips on the wet stone and scrambles up.
 ```
 
+**A hooved person** (a centaur, a satyr)
+```
+> wear canvas shoes
+canvas shoes was not cut for a body like yours — it will not go on.   (shipped refusal)
+> order shoeing for me
+Jory lifts your hoof onto his knee, trims it and fits a hot shoe.
+You pay Jory 4z.
+(a satyr's cloven hoof takes a shoe in two halves, as an ox's does)
+Jory fits a two-piece shoe to each of your cloven hooves.
+```
+
 **Footing and the trip**
 ```
 > look
@@ -399,7 +412,7 @@ Garment sizes **S, M, L**; shoe sizes **1–5**; **the Clock** app; **timer, sto
 |---|---|---|---|---|---|
 | inherited size | yes | yes (or its row) | yes, each copy | yes | no — made to its plan |
 | footing, trips | yes | yes | yes | yes (a shod horse slips on wet setts) | yes |
-| hooves wear; shoes thrown | — | — | — | hoofed animals | — |
+| hooves wear; shoes thrown | hooved peoples | hooved peoples | hooved peoples | hoofed animals | — |
 | the ground on a bare foot | yes | yes | yes | yes, through its sole | no — no feeling foot |
 | blisters | yes | yes | yes | no — no shoes | no |
 | calluses | yes | yes | from its row (no spine) | no — natural soles instead | no |
@@ -442,6 +455,9 @@ None new — the terminal and the shipped cards. (The smartwatch's readout is te
 8. **Horseshoes are in** (owner): a hoof is a natural sole that wears on hard ground; a horseshoe is an iron sole
    between; it can be thrown (lame) and slips on wet stone without studs; the farrier shoes a horse (`order shoeing`)
    or anyone forges and fits one by hand.
+9. **Hooved people are shod too** (owner, 2026-12-25: *"some player species will also need horseshoes which is fun and
+   interesting"*): a centaur or a satyr cannot wear a shoe made for a foot; a farrier shoes them (`order shoeing for
+   me`) and a cloven hoof takes a two-piece shoe; their hooves wear, throw a shoe and go lame like a horse's.
 
 ## Lens pass
 
@@ -474,6 +490,7 @@ and the cultural side of shoes off is a **place's** rule at alpha, since no kern
 | 17 | The lounge: run it at night, drunk, in loose boots — no trip (no authored hazard); Market Street's cobbles are readable | short | staged |
 | 17a | A shod mare thrown a shoe on the testbed's cobbles — lame; `order shoeing for mare` at the farrier — sound again; on wet setts without studs she slips | short | staged |
 | 17b | By hand: `forge horseshoe`, `fit horseshoe to mare` | instant | staged |
+| 17c | A centaur and a satyr: a shoe for a foot refuses; `order shoeing for me` — shod (the satyr in two-piece shoes); a thrown shoe lames them | instant | staged |
 | 18 | A house rule *shoes off*: enter shod and unshod — the trope's beats; nothing refuses | instant | staged |
 | 19 | `timer 4m tea` — fires after 4 real minutes; `timer` lists; `timer cancel`; with no device — *You start counting.* | short | player |
 | 20 | `stopwatch start/lap/stop` | short | player |
@@ -499,6 +516,7 @@ and the cultural side of shoes off is a **place's** rule at alpha, since no kern
 - A shop lists its sizes; a player can buy their own size, and a wrong size pinches or hangs loose, said in words.
 - A player can have a shoe made to their foot, by the cobbler or by their own hand, and it fits nobody else as well.
 - A horse throws a shoe and goes lame; the farrier shoes her and she is sound; shod iron slips on wet stone.
+- A centaur or a satyr is shod by the farrier, not the cobbler, and goes lame when a shoe is thrown.
 - Tight shoes blister after walking; socks take up a loose shoe.
 - Running in loose boots over a wet cobble at night can trip you, and you could have read the cobble first; walking
   carefully in good boots by day does not.
