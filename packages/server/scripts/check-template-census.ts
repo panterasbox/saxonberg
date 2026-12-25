@@ -23,7 +23,7 @@
  *   (d) A `cast:` entry names a row on an AGENT branch.
  *   (e) ⭐ The PURE-REPEAT ratchet — see {@link PURE_REPEAT_CEILING}.
  *   (g) ⭐ Every field that names DOCUMENTS by path ({@link
- *       DOCUMENT_PATH_FIELDS} — a species' `nameBanks`) resolves to a
+ *       DOCUMENT_PATH_FIELDS} — a menu's `offeredRecipes`) resolves to a
  *       document some pack ships: a pack's document is stored at its root
  *       + the kind's content dir + the file, and a document's path is its
  *       only identity (owner, 2026-11-08). Aroma paths are `lint:aromas`'.
@@ -54,6 +54,7 @@ import YAML from 'yaml';
 import { packSources,
   inTreeDirNames,
   nonTemplateDirs,
+  shippedDirNames,
   effectiveRow,
   inheritanceIndex,
   fieldMetaEntries,
@@ -85,6 +86,8 @@ function* walk(dir: string, ext: string, parent = ''): Generator<string> {
       // walk rule); kind dirs are enumerated, never guessed.
       if (inTreeDirNames().has(e) && parent !== 'idea') continue;
       if (NON_TEMPLATE_DIRS.has(e) && dir.endsWith('content')) continue;
+      // A shipped kind's dir one folder down holds documents (one folder per culture).
+      if (shippedDirNames().has(e) && dirname(dir).endsWith('content')) continue;
       yield* walk(p, ext, e);
     } else if (e.endsWith(ext)) yield p;
   }
@@ -992,6 +995,10 @@ const IGNORED_PATH_FIELDS: readonly string[] = [
   // A ledger's PREFIX — a document-tree prefix read by
   // `DocumentApi.list`, not a row: a business's feed, a register's branch.
   'registerPrefix',
+  // A mark's SCRIPT (culture-language D5) — a `script` document's path,
+  // not a row: the setter loads it at clone and a path with no row throws
+  // (an authored citation).
+  'markScript',
   // A printed book's EDITION — a document path (`DocumentApi.pagesOf`),
   // the frozen pages its leaves are bound to; not a row.
   'edition',
@@ -1159,8 +1166,6 @@ function checkFieldRefs(rows: Map<string, string>): number {
 const SHARED_FIELD_NAMES: ReadonlySet<string> = new Set(['mechanism', 'forms', 'constructionForm']);
 
 const DOCUMENT_PATH_FIELDS: Readonly<Record<string, string>> = {
-  // A species' name banks (`/species-and-names/name-banks/common`).
-  nameBanks: 'name-banks',
   // A menu's offered recipes (`/trade/hospitality/recipes/martini`).
   offeredRecipes: 'recipes',
   // A pump's mechanism (`/platform/pump-mechanisms/suction`) — a rowless one

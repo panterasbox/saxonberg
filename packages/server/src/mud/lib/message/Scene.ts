@@ -26,6 +26,7 @@ import { MessageApi } from '../../api/message';
 import { PerceptionApi } from '../../api/perception';
 import { AudienceGather } from '../perception/AudienceGather';
 import { Sound } from '../perception/Sound';
+import type { Language } from '../culture/Language';
 
 /**
  * What a producer passes to `.toSelf` / `.toTarget` / `.toPeers` /
@@ -46,6 +47,21 @@ interface AudienceFrame {
   // faint directional line delivered to reached-but-not-same-room
   // sensors ("From the north, a faint whistle.").
   descriptor?: string;
+  // 'audible' only: the words a reached farther room hears while they
+  // still carry (see {@link Scene.toAudible}).
+  carried?: CarriedWords;
+}
+
+/**
+ * What a farther room hears of a sound that carries WORDS (a shout,
+ * culture-language ruling 37): the line while the words still carry, given
+ * the direction they came from, and the line a listener who does not
+ * follow the scene's language hears instead (none: everyone gets the words,
+ * as a set phrase does).
+ */
+interface CarriedWords {
+  words: (direction: string) => Body;
+  unheard?: (direction: string) => Body;
 }
 
 /**
@@ -66,6 +82,8 @@ export class Scene {
   #sharedTags: string[] = [];
   #sharedPayload: unknown = undefined;
   #frames: AudienceFrame[] = [];
+  #language: Language | null = null;
+  #unheard: Partial<Record<AudienceFrame['recipientKind'], Body>> = {};
 
   /** @internal — only `MessageApi.scene` may call. */
   constructor(actor: Stuff, sentinel: symbol) {
@@ -110,6 +128,27 @@ export class Scene {
    */
   meta(partial: Partial<MessageFrame['meta']>): this {
     Object.assign(this.#extraMeta, partial);
+    return this;
+  }
+
+  /**
+   * ⭐ **This scene is in a language** (culture-language D4): the listener
+   * decides. Each recipient whose audience has an `unheard` body is asked
+   * whether they follow `language` (`Linguist.knowsLanguage` — an animal
+   * is no Linguist and follows none): one who does gets the words; anyone
+   * else gets the unheard body, and the payload's `text` (where speech
+   * carries its words) is removed. ⚠ The words never ride a frame to
+   * someone who cannot follow them — not even for a filter to drop later.
+   *
+   * An audience with no unheard body hears the words (the speaker's own
+   * line; a set phrase passes none at all). `meta.language` — the
+   * language's path — rides only a frame whose payload carries the words
+   * (P17: a listener who got none — a non-knower, a whisper's bystander, a
+   * farther room past the words — has no use for it).
+   */
+  inLanguage(language: Language, unheard: Partial<Record<AudienceFrame['recipientKind'], Body>> = {}): this {
+    this.#language = language;
+    this.#unheard = { ...unheard };
     return this;
   }
 
@@ -220,8 +259,19 @@ export class Scene {
    * `.modality('hearing')` so no-hearing sensors are dropped by the
    * existing sensorium gate. Requires the actor to be Containable (it
    * must sit somewhere in the world).
+   *
+   * ⭐ `opts.carried` — a sound with words in it (a shout, ruling 37). A
+   * farther room hears the words while they still carry — while the level
+   * has faded no further than the faint line's own fade
+   * (`FAINT_LOSS_DB`): *"From the north, someone shouts, "Last orders!""*.
+   * Past that it hears the descriptor's line (*"From the north, a distant
+   * shout."*). In a language ({@link Scene.inLanguage}) a listener who does
+   * not follow it gets `carried.unheard` instead of the words. Beside a
+   * `.toPeers` frame, the actor's own container keeps the peers line and
+   * this walk reaches everyone else. ⚠ A farther
+   * frame with no words in its body carries none in its payload either.
    */
-  toAudible(body: Body, opts?: { descriptor?: string }): this {
+  toAudible(body: Body, opts?: { descriptor?: string; carried?: CarriedWords }): this {
     if (!MixinApi.isContainable(this.#actor)) {
       throw new Error('Scene.toAudible requires the actor to be Containable');
     }
@@ -231,6 +281,7 @@ export class Scene {
       audience: 'witness',
       body,
       descriptor: opts?.descriptor,
+      carried: opts?.carried,
     });
     return this;
   }
@@ -328,12 +379,16 @@ export class Scene {
         if (causingCommandId !== undefined) meta.causingCommandId = causingCommandId;
         if (this.#modality !== null) meta.modality = this.#modality;
         Object.assign(meta, this.#extraMeta);
+        // ⭐ In a language, the listener decides (D4): the words, or the
+        // unheard body and a payload with no words in it.
+        const unheard = this.#unheardFor(af.recipientKind, recipient);
+        const shown = unheard ?? af.body;
         // ⭐ A body is one synchronous READ under the send's hold: an NPC's
         // `look` over a full room re-walked the light graph per object, and a
         // long clock advance stopped the world answering for minutes (the
         // ceramics drives, runs 29–30; the silk walk's counter, again).
         const body: MessageFrame['body'] =
-          af.body instanceof Mml ? af.body.toString(recipient) : af.body;
+          shown instanceof Mml ? shown.toString(recipient) : shown;
         const frame: MessageFrame = {
           id: SecurityApi.uuid(),
           topic: this.#topic!,
@@ -341,7 +396,8 @@ export class Scene {
           body,
           meta,
         };
-        if (payload !== undefined) frame.payload = payload;
+        if (payload !== undefined) frame.payload = unheard === null ? payload : withoutWords(payload);
+        if (this.#language !== null && carriesWords(frame.payload)) meta.language = this.#language.path;
         return frame;
       };
 
@@ -389,6 +445,12 @@ export class Scene {
           // taps a mug" (the ceramics browser walk).
           const skip = new Set<Stuff>([this.#actor]);
           if (explicitTarget) skip.add(explicitTarget);
+          // ⭐ With a peers frame beside it (a shout), the room the actor
+          // stands in keeps its own line and the walk reaches the rest.
+          const env = actorAsContainable?.getContainer();
+          if (env && this.#frames.some((f) => f.recipientKind === 'peers')) {
+            for (const sensor of MessageApi.getSensors(env)) skip.add(sensor as Stuff);
+          }
           for (const arrival of AudienceGather.gather(sourceLoc, sourceDb)) {
             if (skip.has(arrival.sensor as unknown as Stuff)) continue;
             // ⭐ Each hearer's own threshold — its kind's hearing (species
@@ -405,12 +467,31 @@ export class Scene {
             // what wakes it reads this (organism-sleep finalize).
             frame.meta!.acousticDb = arrival.db;
             if (arrival.direction !== null) {
-              frame.body = composeFaint(
-                af.descriptor,
-                arrival.direction,
-                sourceDb,
-                arrival.db,
-              ).toString(arrival.sensor);
+              // ⛔ A farther room hears a sound, never sees who made it: its
+              // line names nobody (*"someone shouts"*, *"a faint whistle"*),
+              // so its frame carries no `speaker`/`target` either — not on
+              // the wire, not in the client's line data, not in `recall`.
+              if (frame.payload !== undefined) frame.payload = unnamed(frame.payload);
+              const carried = af.carried && !fadesPastWords(sourceDb, arrival.db) ? af.carried : null;
+              const deaf = carried !== null && carried.unheard !== undefined && !this.#follows(arrival.sensor);
+              if (carried) {
+                // The words still carry: the frame keeps them unless this
+                // hearer does not follow the language (buildFrame took them
+                // out already when it gave the unheard body).
+                const line = deaf ? carried.unheard!(arrival.direction) : carried.words(arrival.direction);
+                frame.body = line instanceof Mml ? line.toString(arrival.sensor) : line;
+              } else {
+                frame.body = composeFaint(
+                  af.descriptor,
+                  arrival.direction,
+                  sourceDb,
+                  arrival.db,
+                ).toString(arrival.sensor);
+              }
+              if (carried === null || deaf) {
+                if (frame.payload !== undefined) frame.payload = withoutWords(frame.payload);
+                delete frame.meta!.language;
+              }
             }
             deliveries.push({ recipient: arrival.sensor, frame });
           }
@@ -418,6 +499,26 @@ export class Scene {
         }
       }
     }
+  }
+
+  /**
+   * The unheard body `recipient` gets in place of the words — `null` when
+   * they hear the words: the scene is in no language, the audience has no
+   * unheard body, or the recipient knows the language.
+   */
+  #unheardFor(kind: AudienceFrame['recipientKind'], recipient: Stuff & Sensor): Body | null {
+    const language = this.#language;
+    if (language === null) return null;
+    const unheard = this.#unheard[kind];
+    if (unheard === undefined) return null;
+    return this.#follows(recipient) ? null : unheard;
+  }
+
+  /** Does `recipient` follow this scene's language? Always, in none. */
+  #follows(recipient: Stuff & Sensor): boolean {
+    const language = this.#language;
+    if (language === null) return true;
+    return MixinApi.isLinguist(recipient) && recipient.knowsLanguage(language);
   }
 
   #assertNoDuplicate(kind: AudienceFrame['recipientKind']): void {
@@ -428,6 +529,32 @@ export class Scene {
       );
     }
   }
+}
+
+/**
+ * A payload with its words taken out — speech carries them in `text`
+ * (culture-language D4). Any other payload is passed on as it is.
+ */
+function withoutWords(payload: unknown): unknown {
+  if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) return payload;
+  const { text: _words, ...rest } = payload as Record<string, unknown>;
+  return rest;
+}
+
+/** Does a payload carry words (speech's `text`, culture-language D4)? */
+function carriesWords(payload: unknown): boolean {
+  return payload !== null && typeof payload === 'object' && (payload as { text?: unknown }).text !== undefined;
+}
+
+/**
+ * A payload with nobody named in it — the `speaker` and `target` refs taken
+ * out, for a hearer who cannot see who made the sound. Any other payload is
+ * passed on as it is.
+ */
+function unnamed(payload: unknown): unknown {
+  if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) return payload;
+  const { speaker: _speaker, target: _target, ...rest } = payload as Record<string, unknown>;
+  return rest;
 }
 
 function capitalize(s: string): string {
@@ -447,10 +574,24 @@ function enclosingLocation(start: Stuff): (Stuff & Container) | null {
 }
 
 /**
+ * The level a sound may lose before a farther room hears it as
+ * *distant* rather than *faint* — one room's open-air hop loses 20 dB, two
+ * lose 40. ⭐ It is also where words stop carrying (ruling 37): a shout's
+ * words reach the rooms that would hear it faint, never the ones that hear
+ * it distant.
+ */
+const FAINT_LOSS_DB = 35;
+
+/** Has a sound lost so much on its way that it arrives distant (and wordless)? */
+function fadesPastWords(sourceDb: number, deliveredDb: number): boolean {
+  return sourceDb - deliveredDb >= FAINT_LOSS_DB;
+}
+
+/**
  * The faint directional line for a sound reaching a room past its
  * source ("From the north, a faint whistle."). Fades the adjective by
- * how much level was lost: within ~35 dB of source → "faint", beyond →
- * "distant".
+ * how much level was lost: within `FAINT_LOSS_DB` of source → "faint",
+ * beyond → "distant".
  */
 function composeFaint(
   descriptor: string | undefined,
@@ -459,7 +600,7 @@ function composeFaint(
   deliveredDb: number,
 ): Mml {
   const noun = descriptor && descriptor.length > 0 ? descriptor : 'sound';
-  const adjective = sourceDb - deliveredDb >= 35 ? 'distant' : 'faint';
+  const adjective = fadesPastWords(sourceDb, deliveredDb) ? 'distant' : 'faint';
   return Mml.compose`From the ${direction}, a ${adjective} ${noun}.`;
 }
 

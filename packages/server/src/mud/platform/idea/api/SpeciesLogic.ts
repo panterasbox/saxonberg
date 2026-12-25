@@ -19,8 +19,6 @@ import { Template } from '../../../lib/stuff/Template';
 import { StuffApi } from '../../../api/stuff';
 import { DEFAULT_VISION_PROFILE } from '../../../lib/perception/Light';
 import { TemplatePathPrefixes } from '../../../lib/paths';
-import type { NamePools } from '../../../lib/species/NameBank';
-import NameBankCatalogue from '../catalogue/NameBankCatalogue';
 
 const SpeciesApiCallers = SecurityPolicies.FromModule('/api/species#SpeciesApi'
 );
@@ -231,24 +229,6 @@ export class SpeciesLogic extends ApiLogic {
     }
 
     return { binomial: species.getBinomial(), sections };
-  }
-
-  /** See {@link SpeciesApi.resolveNamePools}. */
-  @CallSecurity(SpeciesApiCallers)
-  public async resolveNamePools(paths: readonly string[]): Promise<NamePools> {
-    const pools = await StuffApi.singletonSync('/platform/idea/catalogue/NameBankCatalogue', () => new NameBankCatalogue()).resolve(paths);
-    if (pools.missing.length === 0) return pools;
-    // A path with no bank is a content gap an author sees in `errors`.
-    // Imported here: a top-level import closes a cycle through Thing.
-    const { DiagnosticApi } = await import('../../../api/diagnostics');
-    for (const path of pools.missing) {
-      void DiagnosticApi.record({
-        path,
-        severity: 'error',
-        message: `A species names the name bank '${path}', and no name-bank document is there`,
-      }).catch(() => {});
-    }
-    return pools;
   }
 }
 

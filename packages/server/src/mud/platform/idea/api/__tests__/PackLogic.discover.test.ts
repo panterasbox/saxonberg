@@ -138,7 +138,10 @@ describe('the shipped packs (real discovery, no install)', () => {
     // `hollow-mere` and `waponi-woo` into it too.
     // ⭐ 69 → 70: eternal-city adds `eternal-city` (Market Street, live).
     // ⭐ 70 → 71: alpha-places adds `saxonberg` (the capital).
-    expect(ids).toHaveLength(71);
+    // ⭐ 71 → 72: culture-language adds `cultures` (the canonical cultures —
+    // rows only; test-fixtures' Terminus localities nest under its realm row).
+    expect(ids).toHaveLength(72);
+    expect(ids.indexOf('test-fixtures')).toBeGreaterThan(ids.indexOf('cultures'));
     // ⭐ The lounge buys at Market Street and rides there, and the street
     // stands on the trades it imports from.
     expect(ids.indexOf('panterasbox-lounge')).toBeGreaterThan(ids.indexOf('eternal-city'));

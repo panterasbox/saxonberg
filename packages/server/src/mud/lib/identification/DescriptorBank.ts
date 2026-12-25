@@ -3,15 +3,16 @@
  * from. One bank per item class (potions, wands, rings, amulets,
  * spellbooks, scrolls).
  *
- * The `NameBank` shape verbatim, and for the same reasons: these are
- * bulk authored **content**, not code, so they are `descriptor-bank`
+ * Shaped like the culture's name banks, and for the same reasons: these
+ * are bulk authored **content**, not code, so they are `descriptor-bank`
  * documents — a pack ships `content/descriptor-banks/<class>.yaml`, the
  * installer stores it under the pack's root
  * (`/system/arcana/descriptor-banks/wand`), and an item names its bank by
  * that PATH (`Identifiable.descriptorClass`). The bank is read the first
  * time something cites it and kept by `DescriptorBankCatalogue`
  * (`MagicApi.descriptorBanks()`) until an edit's go-live forgets it — so
- * the CMS browses and edits a bank exactly as it does a name bank.
+ * the CMS browses and edits a bank exactly as it does a name bank. (Two
+ * banks, two concepts: one names people, one words unidentified goods.)
  *
  * ⚠ The bank's KEY is its path's leaf (`wand`): the noun an unidentified
  * item is called (*a runed long wand*) and the seed every draw hashes.

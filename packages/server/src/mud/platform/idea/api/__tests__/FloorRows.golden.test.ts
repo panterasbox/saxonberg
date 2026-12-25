@@ -106,7 +106,7 @@ const TEXT: Readonly<Record<string, string>> = {
   failed: 'head',
   kept: 'Capital and Consumer Houses',
   // Owner, 2026-12-17 — a chain's delegator names whom they named.
-  through: 'Mara',
+  through: 'Tolla',
 };
 
 /** A text fact a branch reads: each value it is rendered with, beyond the table's. */

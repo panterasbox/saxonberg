@@ -97,11 +97,11 @@ afterEach(() => {
 describe('belief persistence (the mixin viewer face)', () => {
   it('the flush persists a learned record as a single upsert', async () => {
     const viewer = makeViewerAt();
-    registerReferent('/obj/npc/mara');
+    registerReferent('/obj/npc/tolla');
     const record: BeliefRecord = {
       realm: RECOGNITION,
-      referent: '/obj/npc/mara',
-      knownAs: 'Mara',
+      referent: '/obj/npc/tolla',
+      knownAs: 'Tolla',
       firstSeen: 1,
       lastSeen: 2,
       payload: {},
@@ -112,7 +112,7 @@ describe('belief persistence (the mixin viewer face)', () => {
     );
     expect(store.size).toBe(1);
     const doc = [...store.values()][0]!;
-    expect(doc.knownAs).toBe('Mara');
+    expect(doc.knownAs).toBe('Tolla');
     expect(doc.viewerId).toBe(viewer.getIdentityPath());
   });
 
@@ -134,13 +134,13 @@ describe('belief persistence (the mixin viewer face)', () => {
   });
 
   it('hydrate → render → write-through → evict → re-hydrate roundtrip', async () => {
-    registerReferent('/obj/npc/mara');
+    registerReferent('/obj/npc/tolla');
 
-    // Session 1: learn Mara, which writes through.
+    // Session 1: learn Tolla, which writes through.
     const AVATAR_ROW = '/platform/agent/Avatar';
     const path = '/platform/agent/Avatar/roundtrip';
     const s1 = makeStuffAtPath(() => new Viewer(), AVATAR_ROW, path);
-    s1.know(RECOGNITION, '/obj/npc/mara', { knownAs: 'Mara' });
+    s1.know(RECOGNITION, '/obj/npc/tolla', { knownAs: 'Tolla' });
     await flush(); // let the fire-and-forget write settle
     expect(store.size).toBe(1);
 
@@ -159,34 +159,34 @@ describe('belief persistence (the mixin viewer face)', () => {
     expect((await Viewer.hydrateFromSource(s2 as never)).status).toBe(
       'hydrated',
     );
-    const rec = s2.recall(RECOGNITION, '/obj/npc/mara');
-    expect(rec?.knownAs).toBe('Mara');
+    const rec = s2.recall(RECOGNITION, '/obj/npc/tolla');
+    expect(rec?.knownAs).toBe('Tolla');
   });
 
   it('the naming path (recall) performs no Mongo read', async () => {
-    registerReferent('/obj/npc/mara');
+    registerReferent('/obj/npc/tolla');
     const viewer = makeViewerAt();
-    viewer.know(RECOGNITION, '/obj/npc/mara', { knownAs: 'Mara' });
+    viewer.know(RECOGNITION, '/obj/npc/tolla', { knownAs: 'Tolla' });
     await flush();
 
     // Recall is pure in-memory — clear the call history and assert the
     // persistence surfaces stay untouched.
     findSpy.mockClear();
     saveSpy.mockClear();
-    const rec = viewer.recall(RECOGNITION, '/obj/npc/mara');
-    expect(rec?.knownAs).toBe('Mara');
+    const rec = viewer.recall(RECOGNITION, '/obj/npc/tolla');
+    expect(rec?.knownAs).toBe('Tolla');
     expect(findSpy).not.toHaveBeenCalled();
     expect(saveSpy).not.toHaveBeenCalled();
   });
 
   it('forget deletes the persisted record', async () => {
-    registerReferent('/obj/npc/mara');
+    registerReferent('/obj/npc/tolla');
     const viewer = makeViewerAt();
-    viewer.know(RECOGNITION, '/obj/npc/mara', { knownAs: 'Mara' });
+    viewer.know(RECOGNITION, '/obj/npc/tolla', { knownAs: 'Tolla' });
     await flush();
     expect(store.size).toBe(1);
 
-    viewer.forget(RECOGNITION, '/obj/npc/mara');
+    viewer.forget(RECOGNITION, '/obj/npc/tolla');
     await flush();
     expect(store.size).toBe(0);
   });
@@ -348,7 +348,7 @@ describe('the durable-unique viewer key (D1)', () => {
 
   it('a singleton NPC and a minted Avatar both persist', async () => {
     const bob = registerReferent('/obj/npc/bob-both');
-    const cast = makeStuffAtPath(() => new SingletonViewer(), '/obj/npc/mara-both');
+    const cast = makeStuffAtPath(() => new SingletonViewer(), '/obj/npc/tolla-both');
     const player = makeViewerAt();
     cast.adjustRegard(bob, 3);
     player.adjustRegard(bob, 4);
@@ -408,7 +408,7 @@ describe('the keyed host carries its own memory (D2)', () => {
 describe('a singleton reads its memory back at mint (the shipped defect)', () => {
   it('⭐ destruct + re-mint recovers the regard, with no record and no hook', async () => {
     const bob = registerReferent('/obj/npc/bob-restart');
-    const PATH = '/obj/npc/mara-restart';
+    const PATH = '/obj/npc/tolla-restart';
 
     // A live NPC forms an opinion. The write-through is what already
     // worked; the collection has the row.

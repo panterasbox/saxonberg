@@ -213,6 +213,13 @@ export interface Organization {
    */
   isSeatManned(positionKey: string, besides?: Stuff): boolean;
   /**
+   * ⭐ Is a rostered holder of `positionKey` missing right now — a roster
+   * slot for the seat covers the clock and its assignee is not on shift
+   * here? The test a seat's cover reads (`coveredBy`, culture-language D8):
+   * a seat nobody is rostered for at this hour is not covered, it waits.
+   */
+  hasAbsentHolder(positionKey: string): boolean;
+  /**
    * Everyone with an employment record here, exits included (durable
    * identity paths). The roster read; `holdersOf` is the per-position one.
    */
@@ -348,10 +355,16 @@ export interface Organization {
    * re-moves a hand who was already on shift.
    */
   showShiftStatus(actor: Stuff & Employed): void;
-  /** Begin a proprietor's transient on-shift cover. */
+  /**
+   * Begin a proprietor's transient on-shift cover. A record of their own
+   * here (a seat on this house's roster) is kept while they cover.
+   */
   beginCover(actor: Stuff & Employed, nowRaw: number): Employment | null;
-  /** End a proprietor's cover: drop the transient record. */
-  endCover(actor: Stuff & Employed): void;
+  /**
+   * End a proprietor's cover: their own record back if one was kept
+   * (returned), else the transient record dropped (null).
+   */
+  endCover(actor: Stuff & Employed): Employment | null;
 }
 
 /**
@@ -623,7 +636,19 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
       actor: Stuff & Employed,
       status: 'fired' | 'quit' | 'vacated',
     ): void {
+      const emp = actor.getEmployment(this.getOrganizationPath());
       actor._setEmploymentStatus(this.getOrganizationPath(), status);
+      // ⭐ The seat's line goes with the seat (culture-language drive step
+      // 14): a dismissed head bartender read "behind the bar" in the roll
+      // call for as long as she stood there. Only if it still says what the
+      // seat set — a status the holder chose is theirs to keep.
+      this.clearSeatLine(actor, emp?.positionKey);
+    }
+
+    /** Clear `positionKey`'s on-shift line from `actor`, if it is what they show. */
+    private clearSeatLine(actor: Stuff & Employed, positionKey: string | undefined): void {
+      const line = positionKey ? this.getPosition(positionKey)?.onShiftStatus : undefined;
+      if (line && MixinApi.isStatus(actor) && actor.getStatus() === line) actor.setStatus('');
     }
 
     @CallSecurity(OrganizationSurface)
@@ -680,8 +705,7 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
       actor._setEmploymentStatus(this.getOrganizationPath(), 'off-shift');
       // Clear the seat's line — only if it still says what the seat set,
       // so a status the holder chose since is theirs to keep.
-      const line = emp ? this.getPosition(emp.positionKey)?.onShiftStatus : undefined;
-      if (line && MixinApi.isStatus(actor) && actor.getStatus() === line) actor.setStatus('');
+      this.clearSeatLine(actor, emp?.positionKey);
     }
 
     @CallSecurity(OrganizationSurface)
@@ -698,6 +722,13 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
         (this.positions.find((p) => (p.fulfills?.length ?? 0) > 0) ??
           this.positions[0])?.key;
       if (!organizationPath || !positionKey) return null;
+      // ⭐ A seat of their own here is kept, and given back at the cover's
+      // end (D8d) — once: a cover that resumes keeps the first record.
+      const own = actor.getEmployment(organizationPath);
+      const who = actor.getIdentityPath() ?? '';
+      if (own && own.positionKey !== positionKey && who && !this._keptForCover.has(who)) {
+        this._keptForCover.set(who, own.serialize());
+      }
       const record: EmploymentData = {
         organizationPath,
         positionKey,
@@ -706,13 +737,51 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
         onShiftSince: nowRaw,
       };
       actor._upsertEmployment(record);
+      // ⭐ He says what he is doing: the covered seat's line, not his own
+      // seat's (drive step 14 read Dave behind the bar as "in the office").
+      const ownLine = own ? this.getPosition(own.positionKey)?.onShiftStatus : undefined;
+      if (ownLine && MixinApi.isStatus(actor) && actor.getStatus() === ownLine) actor.setStatus('');
+      this.showShiftStatus(actor);
       return Employment.of(record);
     }
 
     @CallSecurity(OrganizationSurface)
-    public endCover(actor: Stuff & Employed): void {
+    public endCover(actor: Stuff & Employed): Employment | null {
+      const who = actor.getIdentityPath() ?? '';
+      const kept = this._keptForCover.get(who);
+      const covered = actor.getEmployment(this.getOrganizationPath())?.positionKey;
+      this.clearSeatLine(actor, covered);
+      const current = actor.getEmployment(this.getOrganizationPath());
+      if (kept) {
+        this._keptForCover.delete(who);
+        // ⚠ Never write back a record the house ended while he covered:
+        // one actor has one record per house, so a quit, a firing or a
+        // vacated seat lands on the cover's record — and a seat the house
+        // no longer has is gone with it. The kept record is stale then.
+        const ended =
+          current === undefined ||
+          EXITED_STATUSES.includes(current.status) ||
+          this.getPosition(kept.positionKey) === undefined;
+        if (!ended) {
+          actor._upsertEmployment(kept);
+          if (kept.status === 'on-shift') this.showShiftStatus(actor);
+          return Employment.of(kept);
+        }
+      }
+      // The exit itself is the record of it, and stays.
+      if (current && EXITED_STATUSES.includes(current.status)) return null;
       actor._removeEmployment(this.getOrganizationPath());
+      return null;
     }
+
+    /**
+     * ⭐ A covering proprietor's OWN record here, kept while they cover
+     * (culture-language D8d): one actor has one record per house, and the
+     * cover writes it. Transient — after a restart mid-cover there is
+     * nothing kept, the cover's record is dropped at its end, and the roster
+     * re-mints the proprietor's seat (`ensureRostered`) on its next pass.
+     */
+    private _keptForCover = new Map<string, EmploymentData>();
 
     // ------- the org face (F4) — forwards into EmploymentLogic -------
     // (The gated methods above are the roster PRIMITIVES the logic
@@ -994,6 +1063,14 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
         if (holder && MixinApi.isEmployed(holder) && holder.isOnShiftFor(here)) return true;
       }
       return false;
+    }
+
+    /** See {@link Organization.hasAbsentHolder}. */
+    public hasAbsentHolder(positionKey: string): boolean {
+      return employmentLogic().hasAbsentHolder(
+        this as unknown as OrganizationStuff,
+        positionKey,
+      );
     }
 
     /** Everyone with an employment record here (durable identity paths). */

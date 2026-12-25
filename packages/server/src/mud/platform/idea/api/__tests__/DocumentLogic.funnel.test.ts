@@ -12,7 +12,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DocumentApi } from '../../../../api/document';
 import { AccessApi } from '../../../../api/access';
 import { StuffApi } from '../../../../api/stuff';
-import { SpeciesApi } from '../../../../api/species';
+import { CultureApi } from '../../../../api/culture';
 import { ProvenanceApi } from '../../../../api/provenance';
 import { ExecutionContextApi } from '../../../../api/execution-context';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
@@ -99,9 +99,10 @@ describe('the write funnel', () => {
 
 describe("an edit goes live through the kind's service (defect 1)", () => {
   it('a name bank is forgotten, so the next suggest reads the edit', async () => {
-    const banks = SpeciesApi.nameBanks();
-    banks.remember('/home/ann/name-banks/x', banks.parse({ given: ['Old'] }, '/home/ann/name-banks/x'));
-    await runAs(() => DocumentApi.save('/home/ann/name-banks/x', 'name-bank', { given: ['New'] }));
+    const banks = CultureApi.nameBanks();
+    const bank = (name: string) => ({ culture: '/home/ann/cultures/x', given: { common: [name] } });
+    banks.remember('/home/ann/name-banks/x', banks.parse(bank('Old'), '/home/ann/name-banks/x'));
+    await runAs(() => DocumentApi.save('/home/ann/name-banks/x', 'name-bank', bank('New')));
     expect(banks.peek('/home/ann/name-banks/x')).toBeNull();
   });
 

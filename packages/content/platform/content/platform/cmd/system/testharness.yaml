@@ -109,6 +109,11 @@ help: |
   band (`pitch-black`, `very-dim`, `dim`, `lit`, `bright`, `blinding`) for
   every viewer there, whatever its lamps and sky give; `clear` lets it go.
 
+  `testharness beat <npc> <behavior>` fires one beat of an NPC's
+  behavior now — named by its brain (`idles`), its path or its entry's
+  `as` — through the same path its timer runs, gates and all: the staged
+  twin of waiting for a line out of a pool.
+
   `testharness species <name or #id> <species path>` stages a resident
   character, or one body by id, as a body of another species, its mass re-seeded from it.
 
@@ -139,10 +144,10 @@ examples:
     note: Stage her hull worn, six hours' water in her bilge
   - cmd: testharness gravity 0
     note: No gravity in the room you stand in
-  - cmd: testharness afflict Mara /platform/idea/Condition/metabolism/anaesthesia
-    note: Take Mara under
-  - cmd: testharness body cow perceiving Mara
-    note: Read the cow, and whether it perceives Mara
+  - cmd: testharness afflict Tolla /platform/idea/Condition/metabolism/anaesthesia
+    note: Take Tolla under
+  - cmd: testharness body cow perceiving Tolla
+    note: Read the cow, and whether it perceives Tolla
   - cmd: testharness body-wound wolf body.head.eye.left point 2
     note: Puncture the wolf's left eye
   - cmd: testharness daylight-pin 0.35
@@ -155,6 +160,8 @@ examples:
     note: A natural historian, staged
   - cmd: testharness light dim
     note: Lights low enough that a creature's marks are lost
+  - cmd: testharness beat bartender idles
+    note: One idle beat from the bartender, now
 validators:
   - /lib/command/validators/requiresTestWorld
 options:
@@ -305,6 +312,18 @@ subcommands:
         type: string
         required: true
       - name: amount
+        type: string
+        required: true
+  beat:
+    controller: /platform/idea/cmd/system/testharness/TestHarnessBeatController
+    description: "Fire one beat of an NPC's behavior now: `beat <npc> <behavior>` (idles, observes, an entry's `as`)"
+    args:
+      - name: target
+        type: object
+        required: true
+        scope: ["reachable"]
+        requires: BehavedMixin
+      - name: value
         type: string
         required: true
   pool:

@@ -35,7 +35,7 @@ Quiet a noisy channel without leaving it with `chat mute`.
 
 ## To one person {#to-one-person}
 
-- `dm Iffy want to meet in the bar?` — a direct message, wherever they are. `dm Iffy Mara hi both` messages several
+- `dm Iffy want to meet in the bar?` — a direct message, wherever they are. `dm Iffy Ash hi both` messages several
   people at once.
 - `who` — who's online right now.
 

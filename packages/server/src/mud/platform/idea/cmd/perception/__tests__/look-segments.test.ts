@@ -159,21 +159,21 @@ describe('the room', () => {
 
   it('⭐ people and things are two lines: "Here" holds the people, "You also see" the things', async () => {
     ContainmentApi.move(bottle('one') as never, room as never);
-    const mara = makeStuff(() => {
+    const tolla = makeStuff(() => {
       const x = new Bottle();
-      x.setShortDescription('Mara');
+      x.setShortDescription('Tolla');
       return x;
     });
-    ContainmentApi.move(mara as never, room as never);
+    ContainmentApi.move(tolla as never, room as never);
     // Stand-in for an organism: composing a real one needs a species.
     const real = MixinApi.isOrganism.bind(MixinApi);
-    vi.spyOn(MixinApi, 'isOrganism').mockImplementation(((o: Stuff) => o === (mara as unknown as Stuff) || real(o)) as never);
+    vi.spyOn(MixinApi, 'isOrganism').mockImplementation(((o: Stuff) => o === (tolla as unknown as Stuff) || real(o)) as never);
     const { body, segments } = await look(room as unknown as Stuff, 'look');
     const here = segments.find((s) => s.heading === 'Here');
     const seen = segments.find((s) => s.heading === 'You also see');
-    expect(here?.items?.map((i) => i.stuffId)).toEqual([mara.stuffId]);
-    expect(seen?.items?.some((i) => i.stuffId === mara.stuffId)).toBe(false);
-    expect(body).toMatch(/── Here: .*Mara/);
+    expect(here?.items?.map((i) => i.stuffId)).toEqual([tolla.stuffId]);
+    expect(seen?.items?.some((i) => i.stuffId === tolla.stuffId)).toBe(false);
+    expect(body).toMatch(/── Here: .*Tolla/);
     expect(body).toMatch(/── You also see: .*bottle of gin/);
     expect(body.indexOf('── Here:')).toBeLessThan(body.indexOf('── You also see:'));
   });

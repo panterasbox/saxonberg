@@ -1,0 +1,33 @@
+# `help culture` — every sentence is the requirements' own
+# (culture-language requirements: the opening, Goals, Defaults, Costs, What
+# others see).
+title: Culture
+summary: A culture is what a people learned together from living under shared
+  conditions.
+keywords:
+- culture
+- upbringing
+- raised
+- people
+- terminus
+- ninefold
+seeAlso:
+- /culture/concepts/languages
+body: |
+  A culture is what a people learned together from living under shared
+  conditions. In the game it belongs to a person by upbringing, set once
+  when the person is made. It gives a name, a native language and a
+  starting disposition that fades, and after that it touches nothing. It
+  never has a degree: nothing measures how much of a culture anyone has.
+
+  A person has an upbringing: a culture and the place they were raised.
+  It is set once when the person is made, shown in their chronicle, and
+  gives their name, native language and a fading starting seed. Every
+  alpha player is raised in Terminus.
+
+  Nothing shows anyone's culture. A viewer learns it only from what a
+  person says or what their chronicle shows.
+
+  Canonical cultures sit under one extent the Ministry of Culture holds;
+  a local culture sits in its own content's extent, held by whoever holds
+  that content.

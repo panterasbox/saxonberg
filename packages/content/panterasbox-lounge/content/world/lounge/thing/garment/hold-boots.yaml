@@ -1,0 +1,9 @@
+# Tolla's boots (daves-bar-slate § 8, her work clothes) — the hold's cut of
+# a stout leather boot.
+extends: /stuff/thing/armor/leather-boots
+data:
+  shortDescription: pair of hold boots
+  keywords: [boots, "hold boots", pair]
+  longDescription: >-
+    Low, broad boots of thick leather with hobnailed soles and a stiff toe,
+    the cut the cutters of the holds wear underground.

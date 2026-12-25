@@ -94,7 +94,7 @@ async function choose(s: Session, want: RegExp): Promise<void> {
 function bartenderWord(look: string): string {
   const here = /Here: (.*?)(?:── |$)/.exec(look)?.[1] ?? '';
   // A stranger reads a description ("a grinning, fast-talking tiefling"); an
-  // acquaintance a name ("Remy") — either way the last word before the station.
+  // acquaintance a name ("Jory Merrow") — either way the last word before the station.
   const m = /(?:^|, |and )(?:an? )?([^,]*?), behind the bar/.exec(here);
   const words = (m?.[1] ?? '').trim().split(/\s+/);
   const word = words[words.length - 1] ?? '';
@@ -453,7 +453,7 @@ suite('Market Street, in the live world', () => {
 
   it('step 10 — the bar runs short; the keeper posts; the carter buys at Market Street and delivers to the bench; it reaches the rail', async () => {
     // The rail ships empty, so every par line is short at the keeper's first
-    // beat; Mara keeps the stock on weekday mornings.
+    // beat; Tolla keeps the stock on weekday mornings.
     while ((await weekday()) >= 5) await advanceWorldClock('1 day');
     await rest(p);
     await toHour(8);
@@ -463,8 +463,8 @@ suite('Market Street, in the live world', () => {
     // from an empty rail plus a day's wages), lent when its account first
     // opens. W9 staged an appropriation here because every house then
     // opened on a fifty float; nothing is staged now.
-    // ⚠ Staged by PATH, not `eval … --on mara` (fix round): the first run's
-    // `--on mara` found nobody at 08:00 though Mara was live and acting —
+    // ⚠ Staged by PATH, not `eval … --on <keeper>` (fix round): the first run's
+    // `--on` found nobody at 08:00 though the keeper was live and acting —
     // her own beat posted (the server log) while the stager's reach-scoped
     // MQL missed her. The keeper's beat is fired on her row's live body
     // (never stood up here: `findByTemplatePath`), asked again (bounded,
@@ -472,12 +472,12 @@ suite('Market Street, in the live world', () => {
     let fired: boolean | undefined;
     for (let i = 0; i < 18 && fired !== true; i++) {
       fired = await evalRead<boolean>(
-        `StuffApi.findByTemplatePath('/world/lounge/agent/mara')?.fireBeat('/lib/behavior/restocks') ?? false`,
+        `StuffApi.findByTemplatePath('/world/lounge/agent/tolla')?.fireBeat('/lib/behavior/restocks') ?? false`,
       );
       if (fired !== true) await new Promise((done) => setTimeout(done, 10_000));
     }
     note('10', `keeper's beat: ${String(fired)}`);
-    expect(fired, "the keeper's beat fired on Mara").toBe(true);
+    expect(fired, "the keeper's beat fired on Tolla").toBe(true);
     // To the bar: the booth, the fare home, and north.
     for (const w of ['go booth', 'teleport lounge', 'go north']) {
       const { r, said } = await say(p, w);

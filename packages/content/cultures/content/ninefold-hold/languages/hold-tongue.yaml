@@ -1,0 +1,278 @@
+# The hold tongue — Ninefold Hold's language (language-slate § The hold
+# tongue), as TEXTURE: the sound the hold's names and words come from, the
+# loanwords the city knows (brakk is what that beer is called), the sense of
+# being outside a conversation, and two set phrases the whole city knows by
+# sound. Knowing it is yes or no; nobody learns it at alpha.
+#
+# ⭐ Every piece cites the culture claim it expresses. The sounds express the
+# stone halls — hard sounds carry down a tunnel — so a word whose only claim
+# is its sound (the, and, of) cites `conditions.biome.underground`.
+#
+# ⭐ `lint:cultures` and the language's own parse check every core word and
+# phrase against the sounds below; a word the sounds refuse is rewritten (a
+# borrowed word may be marked `loan: <reason>`, and none is). The shapes
+# are the ones the designed core words use: a word may open on its vowel (utra, akar, ul), a closing may hold two
+# consonants (brund, tarn, gromm, dakk), and an onset may be one of the
+# openings (br, dr, gr, kr, tr, thr). No e, and no f, v, w, y, j, z, s or p.
+#
+# Word for word, no grammar, the describing word first in a compound
+# (nunddakar = nundd + akar, the ninth hall), with three endings so related words
+# stay recognizable: -ar plural, -ik past, -an happening now.
+name: the hold tongue
+handle: hold
+culture: /culture/ninefold-hold/cultures/ninefold-hold
+script: /culture/ninefold-hold/scripts/tally
+sounds:
+  consonants: [k, g, t, d, r, n, m, l, b, th]
+  initialOnly: [h]
+  vowels: [a, o, u, i]
+  syllables: [V, VC, CV, CVC, CVCC]
+  openings: [br, dr, gr, kr, tr, thr]
+  doubled: [kk, dd, rr, tt]
+  stress: first
+words:
+  # --- the most frequent words, the sound alone -------------------------
+  - { word: ul, gloss: the, expresses: conditions.biome.underground }
+  - { word: ra, gloss: and, expresses: conditions.biome.underground }
+  - { word: ud, gloss: of, expresses: conditions.biome.underground }
+  - { word: ik, gloss: a, expresses: conditions.biome.underground }
+  - { word: na, gloss: not, expresses: conditions.biome.underground }
+  - { word: bi, gloss: in, expresses: conditions.biome.underground }
+  - { word: tu, gloss: to, expresses: conditions.biome.underground }
+  - { word: dun, gloss: from, expresses: conditions.biome.underground }
+  - { word: il, gloss: with, expresses: conditions.biome.underground }
+  - { word: ba, gloss: but, expresses: conditions.biome.underground }
+  - { word: mi, gloss: I, expresses: conditions.biome.underground }
+  - { word: mir, gloss: we, expresses: conditions.biome.underground }
+  - { word: ti, gloss: you, expresses: conditions.biome.underground }
+  - { word: tir, gloss: they, expresses: conditions.biome.underground }
+  - { word: ka, gloss: it, expresses: conditions.biome.underground }
+  - { word: lo, gloss: here, expresses: conditions.biome.underground }
+  - { word: tho, gloss: there, expresses: conditions.biome.underground }
+  - { word: hal, gloss: "yes", expresses: conditions.biome.underground }
+  - { word: nag, gloss: "no", expresses: conditions.biome.underground }
+  - { word: kun, gloss: what, expresses: conditions.biome.underground }
+  - { word: kor, gloss: where, expresses: conditions.biome.underground }
+  - { word: kandu, gloss: when, expresses: conditions.biome.underground }
+  - { word: mo, gloss: more, expresses: conditions.biome.underground }
+  - { word: lit, gloss: little, expresses: conditions.biome.underground }
+  - { word: brik, gloss: is, expresses: conditions.biome.underground }
+  - { word: grad, gloss: good, expresses: conditions.biome.underground }
+  - { word: hurg, gloss: bad, expresses: conditions.biome.underground }
+  # --- under the mountain ----------------------------------------------
+  - { word: dunn, gloss: deep, expresses: conditions.biome.underground }
+  - { word: drang, gloss: tunnel, expresses: conditions.biome.underground }
+  - { word: thruk, gloss: shaft, expresses: conditions.biome.underground }
+  - { word: rumm, gloss: echo, expresses: conditions.biome.underground }
+  - { word: hullik, gloss: cave, expresses: conditions.biome.underground }
+  - { word: nid, gloss: down, expresses: conditions.biome.underground }
+  - { word: hob, gloss: up, expresses: conditions.biome.underground }
+  - { word: lib, gloss: seep, expresses: conditions.biome.underground }
+  - { word: kold, gloss: cold, expresses: conditions.biome.underground }
+  - { word: tamm, gloss: still air, expresses: conditions.biome.underground }
+  - { word: bruth, gloss: bad air, expresses: conditions.biome.underground }
+  - { word: grakk, gloss: rockfall, expresses: conditions.biome.underground }
+  - { word: lomm, gloss: quiet, expresses: conditions.biome.underground }
+  # --- stone, the halls, the work --------------------------------------
+  - { word: gromm, gloss: stone, expresses: conditions.abundant.stone }
+  - { word: grommar, gloss: stones, expresses: conditions.abundant.stone }
+  - { word: akar, gloss: hall, expresses: conditions.abundant.stone }
+  - { word: akarar, gloss: halls, expresses: conditions.abundant.stone }
+  - { word: brund, gloss: face (of rock), expresses: conditions.abundant.stone }
+  - { word: tarn, gloss: keeps, expresses: conditions.abundant.stone }
+  - { word: tarnik, gloss: kept, expresses: conditions.abundant.stone }
+  - { word: tarnan, gloss: keeping, expresses: conditions.abundant.stone }
+  - { word: durr, gloss: wall, expresses: conditions.abundant.stone }
+  - { word: thuld, gloss: pillar, expresses: conditions.abundant.stone }
+  - { word: mak, gloss: block, expresses: conditions.abundant.stone }
+  - { word: trod, gloss: stair, expresses: conditions.abundant.stone }
+  - { word: bolm, gloss: vault, expresses: conditions.abundant.stone }
+  - { word: dorn, gloss: door, expresses: conditions.abundant.stone }
+  - { word: nar, gloss: arch, expresses: conditions.abundant.stone }
+  - { word: garth, gloss: hold, expresses: conditions.abundant.stone }
+  - { word: krad, gloss: cut, expresses: conditions.abundant.stone }
+  - { word: kradik, gloss: cut (done), expresses: conditions.abundant.stone }
+  - { word: kradan, gloss: cutting, expresses: conditions.abundant.stone }
+  - { word: kradar, gloss: cutter, expresses: conditions.abundant.stone }
+  - { word: dakkir, gloss: to sound a face, expresses: conditions.abundant.stone }
+  - { word: dakkirik, gloss: sounded, expresses: conditions.abundant.stone }
+  - { word: grommak, gloss: mason, expresses: conditions.abundant.stone }
+  - { word: thamb, gloss: plumb line, expresses: conditions.abundant.stone }
+  - { word: lag, gloss: course (of stone), expresses: conditions.abundant.stone }
+  - { word: kilt, gloss: crack, expresses: conditions.abundant.stone }
+  - { word: brug, gloss: grit, expresses: conditions.abundant.stone }
+  - { word: hammik, gloss: rubble, expresses: conditions.abundant.stone }
+  - { word: tor, gloss: floor, expresses: conditions.abundant.stone }
+  - { word: gulb, gloss: roof (of a hall), expresses: conditions.abundant.stone }
+  - { word: bard, gloss: hearthstone, expresses: conditions.abundant.stone }
+  - { word: lund, gloss: lasting, expresses: conditions.abundant.stone }
+  # --- ore and the vein ------------------------------------------------
+  - { word: drukk, gloss: ore, expresses: conditions.abundant.ore }
+  - { word: ladd, gloss: vein, expresses: conditions.abundant.ore }
+  - { word: thrun, gloss: lode, expresses: conditions.abundant.ore }
+  - { word: grub, gloss: pit, expresses: conditions.abundant.ore }
+  - { word: hakk, gloss: pick, expresses: conditions.abundant.ore }
+  - { word: drukkan, gloss: mining, expresses: conditions.abundant.ore }
+  - { word: brandi, gloss: rich (of ore), expresses: conditions.abundant.ore }
+  - { word: luggar, gloss: spoil, expresses: conditions.abundant.ore }
+  - { word: tib, gloss: wedge, expresses: conditions.abundant.ore }
+  - { word: mund, gloss: seam, expresses: conditions.abundant.ore }
+  # --- metal, the forge, what is worn ----------------------------------
+  - { word: garn, gloss: iron, expresses: conditions.abundant.metal }
+  - { word: kubb, gloss: copper, expresses: conditions.abundant.metal }
+  - { word: bril, gloss: silver, expresses: conditions.abundant.metal }
+  - { word: goll, gloss: gold, expresses: conditions.abundant.metal }
+  - { word: tinn, gloss: tin, expresses: conditions.abundant.metal }
+  - { word: ramm, gloss: hammer, expresses: conditions.abundant.metal }
+  - { word: kib, gloss: chisel, expresses: conditions.abundant.metal }
+  - { word: andil, gloss: anvil, expresses: conditions.abundant.metal }
+  - { word: rind, gloss: braid ring, expresses: conditions.abundant.metal }
+  - { word: thamm, gloss: clasp, expresses: conditions.abundant.metal }
+  - { word: bukkal, gloss: buckle, expresses: conditions.abundant.metal }
+  - { word: gorr, gloss: forge, expresses: conditions.abundant.metal }
+  - { word: tung, gloss: tongs, expresses: conditions.abundant.metal }
+  - { word: kragg, gloss: chain, expresses: conditions.abundant.metal }
+  - { word: nolb, gloss: nail, expresses: conditions.abundant.metal }
+  - { word: ballik, gloss: heirloom, expresses: conditions.abundant.metal }
+  # --- light, which is dear ----------------------------------------------
+  - { word: lum, gloss: lamp, expresses: conditions.scarce.light }
+  - { word: lumar, gloss: lamps, expresses: conditions.scarce.light }
+  - { word: dimm, gloss: dark, expresses: conditions.scarce.light }
+  - { word: thim, gloss: dim light, expresses: conditions.scarce.light }
+  - { word: brin, gloss: flame, expresses: conditions.scarce.light }
+  - { word: luth, gloss: wick, expresses: conditions.scarce.light }
+  - { word: tolg, gloss: tallow, expresses: conditions.scarce.light }
+  - { word: lumik, gloss: lit, expresses: conditions.scarce.light }
+  - { word: lumdu, gloss: to put out a lamp, expresses: conditions.scarce.light }
+  - { word: hondal, gloss: by touch, expresses: conditions.scarce.light }
+  - { word: hondik, gloss: felt, expresses: conditions.scarce.light }
+  - { word: nalum, gloss: unlit, expresses: conditions.scarce.light }
+  # --- fuel --------------------------------------------------------------
+  - { word: kol, gloss: coal, expresses: conditions.scarce.fuel }
+  - { word: brann, gloss: fire, expresses: conditions.scarce.fuel }
+  - { word: thurb, gloss: peat, expresses: conditions.scarce.fuel }
+  - { word: drum, gloss: smoke, expresses: conditions.scarce.fuel }
+  - { word: hurn, gloss: ember, expresses: conditions.scarce.fuel }
+  - { word: kolbar, gloss: fuel store, expresses: conditions.scarce.fuel }
+  - { word: brannik, gloss: burnt, expresses: conditions.scarce.fuel }
+  # --- food, bought and kept ---------------------------------------------
+  - { word: grun, gloss: grain, expresses: conditions.scarce.food-raw }
+  - { word: mung, gloss: mushroom, expresses: conditions.scarce.food-raw }
+  - { word: kudd, gloss: cheese, expresses: conditions.scarce.food-raw }
+  - { word: brod, gloss: bread, expresses: conditions.scarce.food-raw }
+  - { word: tarm, gloss: cured meat, expresses: conditions.scarce.food-raw }
+  - { word: brakk, gloss: beer, expresses: conditions.scarce.food-raw }
+  - { word: gild, gloss: salt, expresses: conditions.scarce.food-raw }
+  - { word: kambi, gloss: meal, expresses: conditions.scarce.food-raw }
+  - { word: hung, gloss: hunger, expresses: conditions.scarce.food-raw }
+  - { word: dribb, gloss: drink, expresses: conditions.scarce.food-raw }
+  - { word: grunar, gloss: stores, expresses: conditions.scarce.food-raw }
+  - { word: brakkan, gloss: brewing, expresses: conditions.scarce.food-raw }
+  # --- room, which is cut ------------------------------------------------
+  - { word: kamm, gloss: room, expresses: conditions.scarce.housing }
+  - { word: ruth, gloss: bed, expresses: conditions.scarce.housing }
+  - { word: bunk, gloss: berth, expresses: conditions.scarce.housing }
+  - { word: hamar, gloss: home, expresses: conditions.scarce.housing }
+  - { word: nukk, gloss: niche, expresses: conditions.scarce.housing }
+  - { word: thrang, gloss: crowded, expresses: conditions.scarce.housing }
+  - { word: kammar, gloss: rooms, expresses: conditions.scarce.housing }
+  # --- timber, bought from above -----------------------------------------
+  - { word: timb, gloss: timber, expresses: conditions.scarce.wood }
+  - { word: hult, gloss: haft, expresses: conditions.scarce.wood }
+  - { word: brakkil, gloss: beam, expresses: conditions.scarce.wood }
+  - { word: dorg, gloss: prop, expresses: conditions.scarce.wood }
+  - { word: timbar, gloss: planks, expresses: conditions.scarce.wood }
+  # --- the mountain above ------------------------------------------------
+  - { word: himm, gloss: sky, expresses: conditions.above.alpine }
+  - { word: thrimm, gloss: snow, expresses: conditions.above.alpine }
+  - { word: kar, gloss: peak, expresses: conditions.above.alpine }
+  - { word: hulm, gloss: wind, expresses: conditions.above.alpine }
+  - { word: hottar, gloss: the outside, expresses: conditions.above.alpine }
+  - { word: gudd, gloss: goat, expresses: conditions.above.rangeland }
+  - { word: guddar, gloss: goats, expresses: conditions.above.rangeland }
+  - { word: algar, gloss: pasture, expresses: conditions.above.rangeland }
+  - { word: lumb, gloss: wool, expresses: conditions.above.rangeland }
+  - { word: hidd, gloss: leather, expresses: conditions.above.rangeland }
+  - { word: trumm, gloss: herd, expresses: conditions.above.rangeland }
+  # --- the count and the stated word -------------------------------------
+  - { word: utra, gloss: count, expresses: seed.candor }
+  - { word: utrar, gloss: counts, expresses: seed.candor }
+  - { word: utrik, gloss: counted, expresses: seed.candor }
+  - { word: utran, gloss: counting, expresses: seed.candor }
+  - { word: dakk, gloss: "true", expresses: seed.candor }
+  - { word: dakkutra, gloss: truecount, expresses: seed.candor }
+  - { word: kald, gloss: speak, expresses: seed.candor }
+  - { word: lug, gloss: lie, expresses: seed.candor }
+  - { word: lugar, gloss: liar, expresses: seed.candor }
+  - { word: drik, gloss: witness, expresses: seed.candor }
+  - { word: hott, gloss: plain (of speech), expresses: seed.candor }
+  - { word: brundal, gloss: face to face, expresses: seed.candor }
+  - { word: nakald, gloss: say nothing, expresses: seed.candor }
+  - { word: tubar, gloss: debt, expresses: seed.candor }
+  # --- holding on --------------------------------------------------------
+  - { word: durth, gloss: stubborn, expresses: seed.constancy }
+  - { word: hoth, gloss: endure, expresses: seed.constancy }
+  - { word: bomm, gloss: patient, expresses: seed.constancy }
+  - { word: grommi, gloss: steadfast, expresses: seed.constancy }
+  - { word: tarndu, gloss: to hold to, expresses: seed.constancy }
+  # --- what is one's own -------------------------------------------------
+  - { word: mitt, gloss: mine (my own), expresses: ethos.proprietary }
+  - { word: tak, gloss: stake, expresses: ethos.proprietary }
+  - { word: tagg, gloss: trade, expresses: ethos.proprietary }
+  - { word: taggan, gloss: trading, expresses: ethos.proprietary }
+  - { word: taggar, gloss: trader, expresses: ethos.proprietary }
+  - { word: bol, gloss: price, expresses: ethos.proprietary }
+  - { word: kurn, gloss: coin, expresses: ethos.proprietary }
+  - { word: druth, gloss: contract, expresses: ethos.proprietary }
+  - { word: drutharik, gloss: bound by contract, expresses: ethos.proprietary }
+  - { word: goltar, gloss: wealth, expresses: ethos.proprietary }
+  - { word: ommil, gloss: share, expresses: ethos.proprietary }
+  - { word: thondi, gloss: owed, expresses: ethos.proprietary }
+  # --- the old ways ------------------------------------------------------
+  - { word: aldor, gloss: ancestor, expresses: ethos.traditional }
+  - { word: aldorar, gloss: ancestors, expresses: ethos.traditional }
+  - { word: uthar, gloss: elder, expresses: ethos.traditional }
+  - { word: irmi, gloss: first, expresses: ethos.traditional }
+  - { word: rit, gloss: custom, expresses: ethos.traditional }
+  - { word: bund, gloss: oath, expresses: ethos.traditional }
+  - { word: minn, gloss: memory, expresses: ethos.traditional }
+  - { word: thallar, gloss: the old way, expresses: ethos.traditional }
+  - { word: gundik, gloss: handed down, expresses: ethos.traditional }
+  - { word: hiraldi, gloss: honor, expresses: ethos.traditional }
+  - { word: kinn, gloss: kin, expresses: ethos.traditional }
+  - { word: kinnar, gloss: kinfolk, expresses: ethos.traditional }
+  - { word: kroth, gloss: friend, expresses: ethos.traditional }
+  - { word: krothar, gloss: cutting partner, expresses: ethos.traditional }
+  - { word: mitta, gloss: mother, expresses: ethos.traditional }
+  - { word: dadd, gloss: father, expresses: ethos.traditional }
+  - { word: brott, gloss: brother, expresses: ethos.traditional }
+  - { word: bratta, gloss: sister, expresses: ethos.traditional }
+  - { word: tobbi, gloss: child, expresses: ethos.traditional }
+  # --- the halls and the numbers -----------------------------------------
+  - { word: in, gloss: one, expresses: naming.halls }
+  - { word: dor, gloss: two, expresses: naming.halls }
+  - { word: thri, gloss: three, expresses: naming.halls }
+  - { word: kat, gloss: four, expresses: naming.halls }
+  - { word: bim, gloss: five, expresses: naming.halls }
+  - { word: lak, gloss: six, expresses: naming.halls }
+  - { word: gorn, gloss: seven, expresses: naming.halls }
+  - { word: akti, gloss: eight, expresses: naming.halls }
+  - { word: nund, gloss: nine, expresses: naming.halls }
+  - { word: nunddakar, gloss: Ninthall (the ninth hall), expresses: naming.halls }
+  - { word: tuk, gloss: ten, expresses: naming.halls }
+  - { word: kalli, gloss: ekename, expresses: naming.ekenames }
+  - { word: namm, gloss: name, expresses: naming.pattern }
+  # --- the script --------------------------------------------------------
+  - { word: nokk, gloss: notch, expresses: script }
+  - { word: rak, gloss: stroke, expresses: script }
+  - { word: nokkar, gloss: tally script, expresses: script }
+  - { word: utrabord, gloss: tally board, expresses: script }
+  - { word: thrimbal, gloss: read (by touch), expresses: script }
+  # --- First Cut ---------------------------------------------------------
+  - { word: irmikrad, gloss: First Cut, expresses: holidays.first-cut }
+  - { word: hirn, gloss: new year, expresses: holidays.first-cut }
+  - { word: grommirmi, gloss: first stone, expresses: holidays.first-cut }
+# The set phrases the whole city knows by sound — shown as words to everyone.
+phrases:
+  - { text: "Dakk brund.", gloss: true face, expresses: conditions.abundant.stone }
+  - { text: "Gromm tarn.", gloss: stone keeps, expresses: conditions.abundant.stone }

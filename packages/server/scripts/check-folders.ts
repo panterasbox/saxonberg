@@ -8,7 +8,7 @@
  *
  * - **What a folder is.** (a) template rows, merged across packs by
  *   template path, plus controller rows (`<root>/idea/cmd/**`); (b) shipped
- *   documents, each at `<pack root>/<kind dir>/<rel>` (two packs' recipes
+ *   documents, each at `<pack root>/<content-relative path>` under a kind dir at the content root or one folder down (two packs' recipes
  *   are two folders); (c) command views, merged by content-relative path;
  *   (d) a pack's settings (and its other non-document dirs), per pack.
  *   ⚠ Wiki pages are NOT counted — the owner ruled the wiki out of the
@@ -31,6 +31,13 @@
  *   SUBJECT folders otherwise: both counted, never judged; the subject
  *   count is a ratchet. ⚠ Reported, not failing,
  *   until the folder pass has moved the tree (`ARM_F_HARD`).
+ * - **Arm K — a kind's folder holds documents.** A folder named like a
+ *   shipped document kind's dir (`recipes`, `languages`) holds that kind's
+ *   documents at a pack's content root and one folder down (the
+ *   installer's rule — one folder per culture), so a file there that
+ *   states a `class` or an `extends` is a template row the installer would
+ *   read as a document. Deeper, a kind-named folder is a template folder
+ *   (`world/terminus/ships/`) and is not judged.
  * - **Arm S — settings basenames.** Within one pack no two settings files
  *   share a basename (the record key is the basename, so a subsystem
  *   folder may not change it).
@@ -43,6 +50,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "fs";
 import { basename, join, relative, sep } from "path";
 import { pathToFileURL } from "url";
+import YAML from "yaml";
 import {
   CONTENT,
   MUD,
@@ -52,6 +60,7 @@ import {
   commandViewFiles,
   effectiveRow,
   inheritanceIndex,
+  kindDocumentFiles,
   mudSourceFiles,
   packManifests,
   packSources,
@@ -106,6 +115,8 @@ export interface FolderReport {
   overCap: string[];
   familyFindings: string[];
   settingsFindings: string[];
+  /** Arm K: a template row in a folder named like a document kind's dir. */
+  kindDirFindings: string[];
   subjectFolders: string[];
   /** Folders named for where their rows are (a pack root, a branch, a zone): counted, never judged. */
   addressFolders: number;
@@ -183,6 +194,13 @@ export function folderCensus(
           });
         }
       }
+    }
+    // A shipped kind's dir one folder down (`content/<culture>/languages/`)
+    // holds that kind's documents too, at `<root>/<content-relative path>`.
+    for (const d of kindDocumentFiles(content, contentDir)) {
+      if (d.rel.split("/")[0] === d.dir) continue;
+      const path = `${m.root}/${d.rel}`;
+      add(dirOf(path), { name: leafOf(path), source: "document", path, pack: m.id, file: d.file });
     }
   }
   for (const file of commandViewFiles(contentDir)) {
@@ -433,11 +451,40 @@ export function checkFolders(
     }
   }
 
+  // ── arm K ──
+  // ⭐ A folder named like a shipped kind's dir holds that kind's documents
+  // at the content root and one folder down (the installer's rule), so a
+  // template row in one is no longer a row: it would install as a document of the wrong kind, or
+  // fail. A file there that states a `class` or an `extends` is a template
+  // row in the wrong folder — rename the folder.
+  const kindDirFindings: string[] = [];
+  for (const m of packManifests(contentDir)) {
+    const content = join(m.dir, "content");
+    if (!existsSync(content)) continue;
+    for (const d of kindDocumentFiles(content, contentDir)) {
+      if (!d.file.endsWith(".yaml")) continue;
+      let raw: unknown;
+      try {
+        raw = YAML.parse(readFileSync(d.file, "utf8"));
+      } catch {
+        continue;
+      }
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
+      const r = raw as Record<string, unknown>;
+      if (typeof r.class === "string" || typeof r.extends === "string") {
+        kindDirFindings.push(
+          `${relative(contentDir, d.file)}: a template row in a '${d.dir}' folder — a folder of that name holds ${d.dir} documents at the content root and one folder down`,
+        );
+      }
+    }
+  }
+
   return {
     folders,
     overCap,
     familyFindings: familyFindings.sort(),
     settingsFindings,
+    kindDirFindings: kindDirFindings.sort(),
     subjectFolders,
     addressFolders,
     familyFolders,
@@ -484,6 +531,11 @@ function main(): void {
     for (const f of r.settingsFindings) console.error(`  ✗ ${f}`);
     ok = false;
   }
+  if (r.kindDirFindings.length > 0) {
+    console.error(`${GATE}: ✗ template rows in a folder named like a document kind's dir:`);
+    for (const f of r.kindDirFindings) console.error(`  ✗ ${f}`);
+    ok = false;
+  } else console.log(`${GATE}: no template row sits in a folder named like a document kind's dir ✔`);
   console.log(`${GATE}: wiki namespaces are not counted (owner, 2026-12-06: the wiki is out).`);
   process.exit(ok ? 0 : 1);
 }

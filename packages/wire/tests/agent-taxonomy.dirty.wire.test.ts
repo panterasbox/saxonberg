@@ -292,8 +292,8 @@ suite('B — the bar: Dave keeps it from the office, on his hours', () => {
     const brains = await lounge<string[]>(`${DAVE}.getBehaviors().map(b => b.brain + ':' + ((b.config ? b.config.floor : '') ?? ''))`);
     expect(brains).toContain(`/lib/behavior/enforces:${BAR}`);
     expect(brains.some((b) => b.startsWith('/lib/behavior/restocks'))).toBe(true);
-    // ⭐ And Mara, who holds the seat, carries it as her own.
-    expect(await lounge<boolean>(`${byPath('/world/lounge/agent/mara')}.getBehaviors().some(b => b.brain === '/lib/behavior/restocks')`)).toBe(true);
+    // ⭐ And Tolla, who holds the seat, carries it as her own.
+    expect(await lounge<boolean>(`${byPath('/world/lounge/agent/tolla')}.getBehaviors().some(b => b.brain === '/lib/behavior/restocks')`)).toBe(true);
   });
 
   it('⭐ a fight in the bar brings him out of the office', async () => {

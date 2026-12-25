@@ -21,7 +21,7 @@ import YAML from 'yaml';
 import { PackApi } from '../../../../api/pack';
 import { PersistApi } from '../../../../api/persist';
 import { StuffApi } from '../../../../api/stuff';
-import { stubRegistries } from './pack-harness';
+import { stubRegistries, bankBody } from './pack-harness';
 
 const MATERIAL = '/platform/idea/material/Residue';
 const HYDRATOR = '/platform/idea/TemplateApplier';
@@ -148,7 +148,7 @@ function writePack(
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(
       file,
-      YAML.stringify({ style: nb.style, given: nb.given, surname: nb.surname }),
+      YAML.stringify(bankBody(nb)),
     );
   }
   return root;
@@ -299,7 +299,7 @@ describe('PackLogic — reconcile name banks (fixture packs, the name-bank docum
       [],
       [
         { key: 'common', given: ['Alden', 'Bella'], surname: ['Ashby'] },
-        { key: 'dwarvish', given: ['Durin'], surname: ['Stonebeard'] },
+        { key: 'dwarvish', given: ['Dagna'], surname: ['Coalfoot'] },
       ],
     );
     const [r] = await PackApi.install([root]);
@@ -310,7 +310,7 @@ describe('PackLogic — reconcile name banks (fixture packs, the name-bank docum
     const common = banks.find((b) => bankKey(b) === 'common')!;
     expect(common.path).toBe('/p/name-banks/common');
     expect(common.owner).toBe('/p');
-    expect((common.data as { given: string[] }).given).toEqual(['Alden', 'Bella']);
+    expect((common.data as { given: { common: string[] } }).given.common).toEqual(['Alden', 'Bella']);
     // The domain reconcile must NOT see the name-bank rows (collection-scoped).
     expect(r!.deleted).toEqual([]);
   });
@@ -323,12 +323,12 @@ describe('PackLogic — reconcile name banks (fixture packs, the name-bank docum
 
     writeFileSync(
       join(root, 'content/name-banks/common.yaml'),
-      YAML.stringify({ given: ['Alden', 'Bram'], surname: ['Ashby'] }),
+      YAML.stringify(bankBody({ given: ['Alden', 'Bram'], surname: ['Ashby'] })),
     );
     const [r2] = await PackApi.install([root]);
     expect(r2!.documents['name-bank']).toBe(1); // the update is counted
     expect(
-      (nameBankRows().find((b) => bankKey(b) === 'common')!.data as { given: string[] }).given,
+      (nameBankRows().find((b) => bankKey(b) === 'common')!.data as { given: { common: string[] } }).given.common,
     ).toEqual(['Alden', 'Bram']);
 
     const [r3] = await PackApi.install([root]);
@@ -341,7 +341,7 @@ describe('PackLogic — reconcile name banks (fixture packs, the name-bank docum
       path: '/p/name-banks/common',
       owner: '',
       kind: 'name-bank',
-      data: { given: ['Old'], surname: ['Name'] },
+      data: bankBody({ given: ['Old'], surname: ['Name'] }),
       __col: 'documents',
     });
     const root = writePack('p', [], [], [
@@ -359,7 +359,7 @@ describe('PackLogic — reconcile name banks (fixture packs, the name-bank docum
   it('delete: a stamped bank whose file vanished is removed', async () => {
     const root = writePack('p', [], [], [
       { key: 'common', given: ['Alden'], surname: ['Ashby'] },
-      { key: 'dwarvish', given: ['Durin'], surname: ['Stonebeard'] },
+      { key: 'dwarvish', given: ['Dagna'], surname: ['Coalfoot'] },
     ]);
     await PackApi.install([root]);
     expect(nameBankRows()).toHaveLength(2);
@@ -413,9 +413,8 @@ describe('PackLogic — pack integration (real packs + real class resolution)', 
     expect(sp!.inserted).toContain(`${HOMO}/sapiens`);
     expect(sp!.inserted).toContain(`${HOMO}/trollius`);
     expect(sp!.inserted).toContain(`${HOMO}/ghulius`);
-    // The name-bank document kind installed its banks.
-    expect(sp!.documents['name-bank']).toBeGreaterThan(0);
-    expect(nameBankRows().some((b) => bankKey(b) === 'common')).toBe(true);
+    // ⭐ No species bank exists: names follow culture (the cultures pack's).
+    expect(sp!.documents['name-bank'] ?? 0).toBe(0);
 
     // The descriptor-bank document kind: the pools an unidentified magic
     // item draws its appearance from (magic-items D32). Same shape as

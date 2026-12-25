@@ -23,7 +23,7 @@ import YAML from 'yaml';
 const __filename = fileURLToPath(import.meta.url);
 const CONTENT = join(dirname(__filename), '../../../../../../content');
 /** Each pack's `content/address/` — the locality tree's rows, by pack. */
-const ROOTS = ['test-fixtures', 'panterasbox-lounge', 'eternal-city', 'saxonberg'].map((p) =>
+const ROOTS = ['test-fixtures', 'cultures', 'panterasbox-lounge', 'eternal-city', 'saxonberg'].map((p) =>
   join(CONTENT, p, 'content/address'),
 );
 
@@ -122,6 +122,8 @@ describe('Address roster — the locality tree under /address', () => {
       // The launch world's: Market Street and Saxonberg.
       'market-street',
       'saxonberg',
+      // The cultures pack's homelands (culture-language): the hold's, empty — a bounty.
+      'ninefold-hold',
     ]);
     const actual = new Set(ROOTS.flatMap((r) => addressesUnder(r)));
     expect(actual).toEqual(expected);

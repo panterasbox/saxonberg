@@ -89,6 +89,7 @@ export {
   refuseTonight,
   offBoxPath,
   stageLoss,
+  stageClockAt,
   backdateCopies,
   stageIndex,
   indexNames,

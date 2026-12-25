@@ -11,6 +11,7 @@
 import "../../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import EmbodyController from '../EmbodyController';
+import { CultureApi } from '../../../../../api/culture';
 import EmbodyConfirmController from '../EmbodyConfirmController';
 import Login from '../../../Login';
 import Interactive from '../../../Interactive';
@@ -56,6 +57,7 @@ describe('EmbodyController.commit', () => {
       seedChronicleClaims: ReturnType<typeof vi.fn>;
     recordDeed: ReturnType<typeof vi.fn>;
     seedSpeciesTemperament: ReturnType<typeof vi.fn>;
+    raiseIn: ReturnType<typeof vi.fn>;
     recordChronicleOnce: ReturnType<typeof vi.fn>;
     wearGarments: ReturnType<typeof vi.fn>;
     receiveStartingKit: ReturnType<typeof vi.fn>;
@@ -67,6 +69,16 @@ describe('EmbodyController.commit', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     EmbodyController.resetConfigCache();
+    // The upbringing's culture and a bank for it (synthetic), as the store would serve them.
+    const culturePath = EmbodyController.loadConfig().upbringing!.culture;
+    CultureApi.cultures().remember(
+      culturePath,
+      CultureApi.cultures().parse({ name: 'Testville', naming: { bank: '/test/name-banks/testville' } }, culturePath),
+    );
+    CultureApi.nameBanks().remember(
+      '/test/name-banks/testville',
+      CultureApi.nameBanks().parse({ culture: culturePath, given: { common: ['Ada'] }, surname: { common: ['Reed'] } }, '/test/name-banks/testville'),
+    );
 
     // The mint path now sources the new avatar's startLocation from app
     // config; mock the cached read (no AppSettings boot warm in this unit).
@@ -105,7 +117,6 @@ describe('EmbodyController.commit', () => {
     species.setSexDeterminationSystem('dioecious');
     species.setCommonNames(['human']);
     species.setLongDescription('an ordinary-looking person');
-    species.setNameBanks(['/species-and-names/name-banks/common']);
     vi.spyOn(StuffApi, 'singleton').mockImplementation(async (p: string) =>
       p === SAPIENS ? (species as never) : (undefined as never),
     );
@@ -137,6 +148,7 @@ describe('EmbodyController.commit', () => {
       recordDeed: vi.fn().mockResolvedValue(undefined),
       // The people's temperament, seeded beside the founding deed (species D10).
       seedSpeciesTemperament: vi.fn().mockResolvedValue(undefined),
+      raiseIn: vi.fn().mockResolvedValue(undefined),
       recordChronicleOnce: vi.fn().mockResolvedValue(undefined),
       // The body dresses itself by its own recipe (`Character.wearGarments`,
       // size and carrying finalize A9); the stand-in clones each garment so
@@ -247,6 +259,9 @@ describe('EmbodyController.commit', () => {
     expect(dressed.length).toBeGreaterThan(0);
     // ⭐ The people's temperament is seeded at the commit (species D10).
     expect(avatar.seedSpeciesTemperament).toHaveBeenCalledTimes(1);
+    // ⭐ The upbringing the config names (culture-language D3): Terminus, every player.
+    const up = EmbodyController.loadConfig().upbringing!;
+    expect(avatar.raiseIn).toHaveBeenCalledWith(up.culture, up.locality);
     expect(transfer).toHaveBeenCalled();
     expect(avatar.enter).toHaveBeenCalledTimes(1);
     expect(destruct).toHaveBeenCalledWith(login);

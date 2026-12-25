@@ -12,7 +12,7 @@
  * ⭐ Stands in the scaffold's hall (test-world-lifecycle D8): its shelf of
  * three like notebooks, its tablet and its three chairs; the NPCs it kills
  * and fights are stand-in clones it makes (`standInNpc`), never a rostered
- * one. It used to stand in the lounge bar and kill Sloane, the bartender.
+ * one. It used to stand in the lounge bar and kill the bartender.
  * ⚠ Step 7's NAME half — a NAMED NPC's corpse reads as a stranger and does
  * not answer to her name — needs a named person (a `Cast`), which the
  * testbed does not ship: that step stays, unchanged, in

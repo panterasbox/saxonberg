@@ -69,26 +69,26 @@ describe("InspectionBody", () => {
           shape: "list" as const,
           heading: "Here",
           sources: [{ kind: "look" as const, name: "Here" }],
-          text: "── Here: Mara, seated on a bar stool, Remy, behind the bar.",
+          text: "── Here: Tolla, seated on a bar stool, Jory, behind the bar.",
           items: [
             {
-              stuffId: "mara",
-              label: "Mara",
-              keyword: "mara",
+              stuffId: "tolla",
+              label: "Tolla",
+              keyword: "tolla",
               count: 1,
               seat: { posture: "seated on", on: { stuffId: "stool-3", label: "a bar stool", keyword: "stool", count: 1 } },
             },
-            { stuffId: "remy", label: "Remy", keyword: "remy", count: 1, status: "behind the bar" },
+            { stuffId: "jory", label: "Jory", keyword: "jory", count: 1, status: "behind the bar" },
           ],
         },
       ],
     };
     render(<InspectionBody card={bar} onSendCommand={(t) => sent.push(t)} />);
     const people = screen.getAllByTestId("segment-person").map((p) => p.textContent);
-    expect(people).toEqual(["Mara, seated on a bar stool", "Remy, behind the bar"]);
+    expect(people).toEqual(["Tolla, seated on a bar stool", "Jory, behind the bar"]);
     // Both are links: the person and the seat.
     const chips = screen.getAllByTestId("segment-chip").map((c) => c.textContent);
-    expect(chips).toEqual(["Mara", "a bar stool", "Remy"]);
+    expect(chips).toEqual(["Tolla", "a bar stool", "Jory"]);
     fireEvent.click(screen.getAllByTestId("segment-chip")[1]!);
     expect(sent).toEqual(["look stool"]);
   });

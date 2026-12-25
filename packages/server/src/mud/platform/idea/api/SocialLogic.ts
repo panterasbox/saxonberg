@@ -532,7 +532,7 @@ function wornFeatureOf(occ: Stuff): string | null {
  */
 function nameMml(_viewer: Stuff, occ: Stuff, color?: PaletteToken): Mml {
   const name = Mml.actor(occ, { form: 'presence', ...(color ? { color } : {}) });
-  // ⭐ "Mara, seated on a bar stool" — the seat is its own link (owner,
+  // ⭐ "Tolla, seated on a bar stool" — the seat is its own link (owner,
   // 2026-11-01). Read from the body's real posture, never authored.
   //
   // ⚠ A SLEEPER's rest is the presence form's to say (organism-sleep W3:

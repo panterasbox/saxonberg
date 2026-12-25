@@ -41,14 +41,25 @@ export type Reading =
  * ⭐ Every reason a read is refused — `read` words each.
  * `not-a-book`: a page was named of a thing with none; `no-such-page`;
  * `too-dark-to-read` (inked marks need light) · `no-channel-for-marks` (no
- * sense of the reader's reaches them); `script-unknown` (the literacy seam).
+ * sense of the reader's reaches them); a {@link ScriptRefusal} (the marks
+ * are in a script the reader does not read).
  */
 export type ReadRefusal =
   | ActRefusal<'not-a-book'>
   | ActRefusal<'no-such-page', { pages: number }>
   | ActRefusal<'too-dark-to-read'>
   | ActRefusal<'no-channel-for-marks'>
-  | ActRefusal<'script-unknown', { script: string }>;
+  | ScriptRefusal;
+
+/**
+ * ⭐ The marks are in a script the reader does not read (culture-language
+ * D5) — worded by the reason rows: `script-named` names a script the reader
+ * knows of (*carved tally script*); `script-unknown` is one they cannot even
+ * name (braille, a cipher).
+ */
+export type ScriptRefusal =
+  | ActRefusal<'script-named', { it: Stuff; described: string }>
+  | ActRefusal<'script-unknown', { it: Stuff; script: string }>;
 
 /** A read done: what was read. */
 export type ReadDone = ActOutcome<Reading>;

@@ -41,8 +41,6 @@ data:
     A tall, long-bodied figure in a hide of fine dun-and-green scales,
     flat-skulled and lidded-eyed, with a heavy tail that balances every
     unhurried step and a stillness that waits for the sun.
-  # No bank of its own yet (the lineage build): the draconic, blended with the common.
-  nameBanks: [/species-and-names/name-banks/draconic, /species-and-names/name-banks/common]
   facultyProfile: { depth: mid, serenity: high, composure: high }
   temperament:
     - { disposition: patience, valence: 3 }

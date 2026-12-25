@@ -1,0 +1,15 @@
+# The Ministry of Culture — one holder for the canonical cultures (Offices
+# Act S.12; culture-language D9), on the Ministry of Engineering's pattern.
+#
+# It holds title over `/culture` (the cultures pack's claim). `/expression`
+# stays the soul committee's, and the committee is held by the Minister's
+# office — the Ministry's deputy committee (Offices Act 2.7). Its appointing
+# authority is the Minister's office, so the pen follows the seat, and while
+# the seat is vacant the Prime Minister carries it (the vacant-office rule).
+# Appointed by the Minister; no seats filled at launch.
+class: /platform/idea/Organization
+data:
+  appointingAuthority:
+    kind: office
+    office: minister-of-culture
+  name: "the Ministry of Culture"

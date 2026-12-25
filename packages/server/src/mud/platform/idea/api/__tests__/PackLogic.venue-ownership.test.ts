@@ -67,7 +67,7 @@ describe('a venue pack seeds, it does not own', () => {
   it("the owner renamed the bar, the file did not change → kept, baseline untouched, the DB's name stands", async () => {
     const root = await installVenue();
     const baseline = recordOf('venue')!.rows[BAR]!.hash;
-    (barRow().data as { name: string }).name = "Mara's";
+    (barRow().data as { name: string }).name = "Tolla's";
     const before = structuredClone(store.rows);
 
     const r = await PackApi.sync('venue', root);
@@ -75,7 +75,7 @@ describe('a venue pack seeds, it does not own', () => {
     expect(r.kept).toEqual([BAR]);
     expect(r.updated).toEqual([]);
     expect(r.conflicts).toEqual([]);
-    expect(barName()).toBe("Mara's");
+    expect(barName()).toBe("Tolla's");
     expect(recordOf('venue')!.rows[BAR]!.hash).toBe(baseline);
     // The keeper (unchanged both sides) is not even mentioned.
     expect(r.inserted).toEqual([]);
@@ -101,7 +101,7 @@ describe('a venue pack seeds, it does not own', () => {
 
   it('both changed differently → conflict; the DB row is not touched', async () => {
     const root = await installVenue();
-    (barRow().data as { name: string }).name = "Mara's";
+    (barRow().data as { name: string }).name = "Tolla's";
     writeDomainFile(root, barFile("Dave's Bar & Grill"));
 
     const r = await PackApi.sync('venue', root);
@@ -109,7 +109,7 @@ describe('a venue pack seeds, it does not own', () => {
     expect(r.conflicts).toEqual([BAR]);
     expect(r.updated).toEqual([]);
     expect(r.kept).toEqual([]);
-    expect(barName()).toBe("Mara's");
+    expect(barName()).toBe("Tolla's");
     expect(recordOf('venue')!.conflicts).toHaveLength(1);
   });
 });

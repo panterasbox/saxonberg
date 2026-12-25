@@ -384,7 +384,7 @@ export default class LookController extends CommandController<LookModel> {
           // viewer of this `toSelf` render.
           const occupants = topLevel.filter((item) => MixinApi.isOrganism(item));
           // ⭐ A seat somebody is sitting on is named in THEIR line
-          // ("Mara, seated on a bar stool"); only the empty ones are things
+          // ("Tolla, seated on a bar stool"); only the empty ones are things
           // here, so "+5 more" counts the stools you could take.
           const seats = new Set(
             occupants.flatMap((o) => {

@@ -253,7 +253,7 @@ each linking to its own set. Never "2 inline + 23 more".
 ### A person or creature — the Agent card
 
 Organized by what you can perceive at each level: a **creature** (a mule), an
-**extra** (*the storekeeper*), a **cast member** (*Mara*, once introduced), a
+**extra** (*the storekeeper*), a **cast member** (*Tolla Ninthall*, once introduced), a
 **player** (with the person marker).
 
 - **Header** — Agent chip · what *you* call them · the person marker if a

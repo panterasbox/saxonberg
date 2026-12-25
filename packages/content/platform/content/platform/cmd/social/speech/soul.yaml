@@ -14,8 +14,9 @@ help: |
   `soul edit` tweaks one field of an existing one, `soul delete` drops
   one, and `soul disable` / `soul enable` switch one off and on without
   losing it (a disabled emote does nothing when performed and is absent
-  from the palette). The committee is appointed by whoever holds the
-  Prime Minister's seat (`group add soul <player>`).
+  from the palette). The committee is appointed by the Minister of
+  Culture (the Prime Minister while the seat is vacant), with
+  `group add soul <player>`.
 subcommands:
   make:
     controller: /platform/idea/cmd/social/speech/soul/SoulMakeController

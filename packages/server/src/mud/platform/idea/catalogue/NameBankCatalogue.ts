@@ -1,19 +1,19 @@
 /**
  * NameBankCatalogue — the singleton that serves the `name-bank` documents
- * (any pack's `content/name-banks/`), reached as `SpeciesApi.nameBanks()`.
- * What a bank IS: `lib/species/NameBank.ts`.
+ * (a pack's `name-banks/` folder; the canonical ones one folder per
+ * culture, `/culture/<people>/name-banks/`), reached as
+ * `CultureApi.nameBanks()`. What a bank IS: `lib/culture/NameBank.ts`.
  *
- * ⭐ A bank is named by its path and read the first time a reference names
- * it (a species' `nameBanks`), then kept — and forgotten by an edit's
- * go-live, so a CMS change reaches the next char-gen suggest (the traits
+ * ⭐ A bank is named by its path — a culture's `naming.bank` — and read the
+ * first time something `ensure`s it, then kept; an edit's go-live forgets
+ * it, so a CMS change reaches the next char-gen suggestion (the traits
  * slate's rule: a reader with a private cache must be the kind's
  * catalogue).
  */
 
 import { DocumentCatalogue } from '../../../lib/document/DocumentCatalogue';
-import { NameBank, type NamePools } from '../../../lib/species/NameBank';
+import { NameBank } from '../../../lib/culture/NameBank';
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
-import { DocumentApi } from '../../../api/document';
 
 export default class NameBankCatalogue extends DocumentCatalogue<NameBank> {
   /** A reference catalogue everyone reads (the commons). */
@@ -21,35 +21,8 @@ export default class NameBankCatalogue extends DocumentCatalogue<NameBank> {
 
   protected readonly kind = 'name-bank';
 
-  /** Read one bank's data. */
+  /** Read one bank's data — the installer's and a save's check; throws naming what is wrong. */
   public parse(data: Record<string, unknown>, path: string): NameBank {
-    return NameBank.fromData(data, path);
-  }
-
-  /**
-   * Resolve bank paths into merged pools — an order-preserving union,
-   * duplicates collapsed. A path with no bank is listed in `missing` (a
-   * content gap the caller records).
-   */
-  public async resolve(paths: readonly string[]): Promise<NamePools> {
-    const given = new Set<string>();
-    const surname = new Set<string>();
-    const styles: string[] = [];
-    const missing: string[] = [];
-    for (const path of paths) {
-      let bank = this.peek(path);
-      if (bank === null) {
-        const doc = await DocumentApi.read(path);
-        bank = doc && doc.getKind() === this.kind ? this.remember(path, this.parse(doc.getData(), path)) : null;
-      }
-      if (bank === null) {
-        missing.push(path);
-        continue;
-      }
-      for (const g of bank.given) given.add(g);
-      for (const s of bank.surname) surname.add(s);
-      if (bank.style) styles.push(bank.style);
-    }
-    return { given: [...given], surname: [...surname], styles, missing };
+    return new NameBank(data, path);
   }
 }

@@ -4,8 +4,8 @@
  * `introduce` (self) or `introduce <subject>` (third-party) emits a
  * public scene line and, in the same perception range, writes each
  * recipient's recognition record so they learn the introducee's name.
- * After "Mara introduces herself as Mara", everyone who perceived it
- * renders Mara's record by name thereafter.
+ * After "Tolla introduces herself as Tolla", everyone who perceived it
+ * renders Tolla's record by name thereafter.
  *
  * **Modality-neutral.** Introduction is a social act, not an acoustic
  * one — afforded by `AcquaintanceMixin` (on every Character), not `VocalMixin`.

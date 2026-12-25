@@ -34,7 +34,7 @@ weight is [encumbrance.md](./encumbrance.md). The slots are
 |---|---|---|
 | **the hook** — `arrivalFor(item, how?)` | `ContainerMixin` (`lib/spatial/Container.ts`), beside `canAddContainable` | where an arrival goes IN this container: `contents` (the default, every ordinary container) · `seat` (slots) · `pair` (a worn host's region) · `refuse`. Every kind is in the destination — a bag is not the body |
 | **the chokepoint** | `ContainmentLogic.move` | a destination that is an agent is asked `arrivalFor`; `move` performs `seat` / `pair` / `contents`. A `refuse` on a **carrier** goes to the carrier's routing (`Carrying.routeArrival`, gated to `ContainmentLogic`); on a non-carrier it **throws** a `ContainmentError` (`reason`, `facts`, a message naming the body, the item, the hands and what was tried) |
-| **the routing** — `Carrying.routeArrival` | `lib/slot/Carrying.ts` | decides where it goes on BEFORE it lands (no bag and nowhere to stand → throws, nothing moved); then a TRUE move onto the body (admitted for the moment it is loose — its witnesses fire), then a second true move: into the first worn or carried bag it fits, else down at the body's enclosing place with the line (*Your hands are full — you set the cup down.*; peers: *Mara sets the cup down.*) |
+| **the routing** — `Carrying.routeArrival` | `lib/slot/Carrying.ts` | decides where it goes on BEFORE it lands (no bag and nowhere to stand → throws, nothing moved); then a TRUE move onto the body (admitted for the moment it is loose — its witnesses fire), then a second true move: into the first worn or carried bag it fits, else down at the body's enclosing place with the line (*Your hands are full — you set the cup down.*; peers: *Tolla sets the cup down.*) |
 | **the question** — `Carrying.wouldSetDown(item)` | `lib/slot/Carrying.ts` | the routing's answer read dry, by the same resolution: `null` when `move` keeps it (on the body or in a bag it carries), else the `ArrivalRefusal` it would set it down with. Never moves. Its callers: `get` (refuses a pick-up that would only be set back down) and a staged body's `props:` (an author diagnostic). ⛔ Not a way around the routing — `directMove` was retired (owner, 2026-11-15) and `lint:carry-moves` holds both its name and the `isCarrying(x) ? … : move(…, x)` branch at 0 |
 | **the invariant** — nothing loose | `Creature.arrivalFor` (every body) | admits only what arrives placed, an agent, a thing being seated (`Slotted.isSeating`), or one the body is admitting (`Creature.admitWhile`, gated `AnyOf(SelfOnly, FromModule(PersistableLogic))` — the restore, and the routing's first move). Else `refuse` `nowhere-to-carry`. **Fails closed**: no species row loaded is no escape |
 | **the seating mark** | `Slotted.seatInSlot` / `seatInSlots` | contents first, then the slots, under a mark (`try/finally`, a failed claim rolled back out) |
@@ -95,7 +95,7 @@ body's admissions (`super.arrivalFor`):
 first reaches the body (`move(item, body)` happens; the body's
 `onContainableAdded` fires), then the body moves it on — into the bag
 (the bag's fit check and witnesses), or down at its enclosing place, with
-the line. Observers see *it reached Mara; she put it in her pack / set it
+the line. Observers see *it reached Tolla; she put it in her pack / set it
 down*. The order is pinned by `ContainmentLogic.arrival.test.ts`. Only a
 carrier with no bag and nowhere to stand throws (decided before anything
 moves). A non-carrier (a fish, a canary) is not routed and throws: a

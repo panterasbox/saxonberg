@@ -157,22 +157,47 @@ describe('char-gen renders what the server sends', () => {
       fields: [
         field({}),
         field({
-          field: 'name',
-          kind: 'text',
-          label: 'name',
+          field: 'sex',
+          label: 'sex',
           applicable: false,
           options: undefined,
-          hint: 'Pick a species first — names come from its name banks.',
+          hint: 'Pick a species first.',
         }),
       ],
       missing: [],
     });
     renderStage();
 
-    const blocked = screen.getByTestId('chargen-blocked-name');
+    const blocked = screen.getByTestId('chargen-blocked-sex');
     expect(blocked.textContent).toMatch(/pick a species first/i);
-    // Its input is not offered — the field is present, not usable.
-    expect(screen.queryByTestId('chargen-given-input')).toBeNull();
+  });
+
+  /**
+   * ⭐ The name field has no inapplicable state: a name is suggested from
+   * the start, from the upbringing's culture (names follow culture, not
+   * species), so it is usable before any species is picked.
+   */
+  it('offers the name field, with its suggestion and hint, before a species is picked', () => {
+    seed({
+      fields: [
+        field({}),
+        field({
+          field: 'name',
+          kind: 'text',
+          label: 'name',
+          options: undefined,
+          suggestion: { name: 'Bram', surname: 'Reed' },
+          hint: "Suggested from your account name and Terminus's names.",
+        }),
+      ],
+      suggestion: { name: 'Bram', surname: 'Reed' },
+      missing: ['species', 'name'],
+    });
+    renderStage();
+
+    expect(screen.queryByTestId('chargen-blocked-name')).toBeNull();
+    expect(screen.getByTestId('chargen-given-input')).toBeTruthy();
+    expect(screen.getByText("Suggested from your account name and Terminus's names.")).toBeTruthy();
   });
 
   /**

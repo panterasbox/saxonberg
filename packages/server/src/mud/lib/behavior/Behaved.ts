@@ -39,6 +39,8 @@
 import type { AbortReason, MessageFrame } from '@saxonberg/types';
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import { Mixins } from '../mixin';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 import type { Stuff, EvictionContext } from '../stuff/Stuff';
 import type { VetoResult } from '../errors';
 import { ExecutionContextApi } from '../../api/execution-context';
@@ -148,6 +150,12 @@ export interface Behaved {
    * — a visit window open), else `null` (persistence-model D15).
    */
   calledToAt(nowS: number): string | null;
+  /**
+   * ⭐ Run each wired brain's last act of a shift (`BrainStatics.endsShift`)
+   * as this host, in declaration order — the shift is ending and the roster
+   * has not moved it yet (culture-language W8).
+   */
+  runShiftEnd(): Promise<void>;
   /**
    * ⭐ Open a conversation with `player` — the NPC's OWN act (call-security
    * pass D10). Picks this host's `engage` spec whose brain exposes `open`
@@ -331,6 +339,27 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
         if (at) return at;
       }
       return null;
+    }
+
+    /**
+     * See {@link Behaved.runShiftEnd}. ⚠ Only the host itself (its
+     * `endsShift`, which the employment engine alone calls); a destroyed
+     * body runs no brain.
+     */
+    @CallSecurity(SecurityPolicies.SelfOnly)
+    public async runShiftEnd(): Promise<void> {
+      if (!AppApi.isWorldOpen()) return;
+      if ((this as unknown as Stuff).isDestroyed()) return;
+      for (const wiring of this._wiring) {
+        if (!wiring.live) continue;
+        // `endsShift` is a DECLARED optional member of the brain protocol.
+        const brain = this._resolveBrain(wiring.spec.brain);
+        const ends = brain?.endsShift;
+        if (brain === null || ends === undefined) continue;
+        const ctx = this._context(wiring, undefined, 'candidate');
+        // A throw propagates: the roster tick reports it (`reportFailure`).
+        await ExecutionContextApi.runAsSelf(() => ends.call(brain, ctx), { act: true });
+      }
     }
 
     /**
@@ -876,6 +905,10 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
         if (!topic.startsWith(WITNESS_TOPIC[kind])) continue;
         const subject = this._recoverSubject(frame);
         if (!subject || subject.stuffId === selfId) continue;
+        // ⛔ A voice from a farther room (a shout carries, ruling 37) names
+        // nobody: the host heard SOMEONE, and learns no more than a player
+        // next door would. Only an act in its own room has a subject.
+        if (!this._sharesRoomWith(subject)) continue;
         const descriptor = this._resolveBrain(w.spec.brain);
         if (!descriptor) continue;
         void this._runAct(descriptor, w, { frame, subject }, 'witness');
@@ -935,6 +968,24 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
         }
       }
       this._seenPlayers = currentIds;
+      // ⭐ A departure is told BEFORE the body moves (`announceDeparture`,
+      // then the move), so at this read the leaver still stands in the room
+      // and stays "seen" — out through the door and straight back, a regular
+      // was never greeted or introduced again unless somebody else moved in
+      // between (culture-language drive step 7). Read the room once more
+      // when the move has landed.
+      ScheduleApi.schedule(1, () => {
+        if ((this as unknown as Stuff).isDestroyed()) return;
+        this._seenPlayers = new Set(this._currentPlayers().map((p) => p.stuffId));
+      });
+    }
+
+    /** Does `other` stand in the same place as this host? */
+    private _sharesRoomWith(other: Stuff): boolean {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isContainable(self) || !MixinApi.isContainable(other)) return false;
+      const here = self.getEnclosingPlace();
+      return here !== null && here === other.getEnclosingPlace();
     }
 
     private _recoverSubject(frame: MessageFrame): Stuff | undefined {
@@ -1002,8 +1053,8 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
         state: wiring.state,
         perceived,
         trigger: { source, raw: wiring.spec.trigger },
-        say: (text, target) => {
-          if (MixinApi.isVocal(host)) host.say(text, target);
+        say: (text, target, language) => {
+          if (MixinApi.isVocal(host)) host.say(text, target, language);
         },
         emote: async (verb, target) => {
           if (!MixinApi.isSoul(host)) return;

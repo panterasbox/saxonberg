@@ -203,7 +203,7 @@ class TestRack extends ContainerMixin(Good) {}
 /** A shut cold box (the cookhouse icebox's shape: Sealable over a container). */
 class TestIcebox extends SealableMixin(ContainerMixin(Good)) {}
 
-describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and receives it", () => {
+describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and receives it", () => {
   let bar: Place;
   let floor: Place;
   let cashAndCarry: Place;
@@ -218,7 +218,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
   let gin: Material;
   let barAccount: string;
   let outfitAccount: string;
-  let mara: Hand;
+  let tolla: Hand;
 
   function ginBottle(path = GIN_BOTTLE): Package {
     const b = makeStuffAtPath(() => new Package(), path);
@@ -317,10 +317,10 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     barBiz.setParLine({ category: 'coupe', level: 2, unit: 'count' });
     barAccount = await EmploymentApi.operatingAccountOf(barBiz);
 
-    mara = makeStuffAtPath(() => new Hand(), `/world/lounge/agent/mara-${seq++}`);
-    mara.setName('Mara');
-    ContainmentApi.move(mara as never, bar as never);
-    await barBiz.appoint(mara, 'keeper');
+    tolla = makeStuffAtPath(() => new Hand(), `/world/lounge/agent/tolla-${seq++}`);
+    tolla.setName('Tolla Ninthall');
+    ContainmentApi.move(tolla as never, bar as never);
+    await barBiz.appoint(tolla, 'keeper');
   });
   afterEach(() => {
     teardownBankingHarness();
@@ -360,10 +360,10 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     const lines: string[] = [];
     posted = [];
     vi.spyOn(
-      mara as unknown as { forceCommand(text: string): Promise<void> },
+      tolla as unknown as { forceCommand(text: string): Promise<void> },
       'forceCommand',
     ).mockImplementation(async (text: string) => {
-      const giver = mara;
+      const giver = tolla;
       void giver;
       if (text === 'sense') return; // the teleport's own arrival sense
       lines.push(text);
@@ -444,7 +444,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
 
   function brainCtx(): BrainContext {
     return {
-      host: mara,
+      host: tolla,
       config: { shelf: SHELF, rack: RACK, board: BOARD, bench: BENCH, reward: REWARD },
       state: {},
       trigger: { source: 'cadence', raw: 'cadence:10m' },
@@ -466,7 +466,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     // bar actually owns — which is the whole reason `--kind` exists.
     const onRail = ginBottle();
     ContainmentApi.move(onRail as never, shelf as never);
-    await asPrincipal(mara, () => onRail.stampChattel(barBiz as never));
+    await asPrincipal(tolla, () => onRail.stampChattel(barBiz as never));
     ginOnCounter();
     const lines = installDispatcher();
 
@@ -479,7 +479,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
         `--bounty --business --from ${CASH_AND_CARRY}`,
     ]);
     expect(posted).toEqual([]);
-    expect(mara.getContainer()).toBe(bar);
+    expect(tolla.getContainer()).toBe(bar);
 
     const open = await gigs();
     expect(open).toHaveLength(1);
@@ -516,7 +516,7 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     await BankingApi.mint(barAccount, BankingApi.money(200), "harness");
     const onRail = ginBottle();
     ContainmentApi.move(onRail as never, shelf as never);
-    await asPrincipal(mara, () => onRail.stampChattel(barBiz as never));
+    await asPrincipal(tolla, () => onRail.stampChattel(barBiz as never));
     ginOnCounter();
     const lines = installDispatcher();
     // The supplier and its room read as not-yet-loaded; the par line still
@@ -669,6 +669,40 @@ describe("the keeper's back loop — Mara orders Dave's Bar's rail in, and recei
     // ⚠ Not vacuous: the same line at a price it CAN fund posts (above).
     expect(lines.filter((l) => l.startsWith('job post'))).toEqual([]);
     expect(await gigs()).toHaveLength(0);
+  });
+
+  it('⭐⭐ she is `pressing` only while there is a line she can ORDER — posted, unfundable or clean, the rail is idle (culture-language drive step 6)', async () => {
+    barBiz.setParLine({ category: 'gin', level: 1.5, unit: 'L', supplier: DISTRIBUTION, exemplar: GIN_BOTTLE });
+    ginOnCounter();
+    // Short, and nothing in the till: nothing she can order.
+    expect((await restocks.urgency(brainCtx())).band).toBe('idle');
+    // Funded: the line is hers to order.
+    await BankingApi.mint(barAccount, BankingApi.money(200), "harness");
+    expect((await restocks.urgency(brainCtx())).band).toBe('pressing');
+    // Ordered: it waits on the road, not on her.
+    installDispatcher();
+    await restocks.act(brainCtx());
+    expect(await gigs()).toHaveLength(1);
+    expect((await restocks.urgency(brainCtx())).band).toBe('idle');
+  });
+
+  it('⭐ the urgency remembers its answer until what it reads changes — the board is not asked every beat (P36)', async () => {
+    barBiz.setParLine({ category: 'gin', level: 1.5, unit: 'L', supplier: DISTRIBUTION, exemplar: GIN_BOTTLE });
+    ginOnCounter();
+    const state: Record<string, unknown> = {};
+    const ctx = (): BrainContext => ({ ...brainCtx(), state }) as BrainContext;
+    const board = vi.spyOn(ContractApi, 'openGigsOn');
+    expect((await restocks.urgency(ctx())).band).toBe('idle');
+    expect((await restocks.urgency(ctx())).band).toBe('idle');
+    expect(board).toHaveBeenCalledTimes(1);
+    // The till moves: asked again, and now she can order.
+    await BankingApi.mint(barAccount, BankingApi.money(200), "harness");
+    expect((await restocks.urgency(ctx())).band).toBe('pressing');
+    expect(board).toHaveBeenCalledTimes(2);
+    // She orders: the board moved, so the next read asks it.
+    installDispatcher();
+    await restocks.act(ctx());
+    expect((await restocks.urgency(ctx())).band).toBe('idle');
   });
 
   it('⭐⭐ a FUNGIBLE count line is ordered by its tag, never its row (sugar W6 — the lime)', async () => {

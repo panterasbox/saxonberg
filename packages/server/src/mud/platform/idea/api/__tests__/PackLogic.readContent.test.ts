@@ -21,6 +21,7 @@ import {
   writePack,
   writeSettingsFile,
   cleanupPacks,
+  documentRows,
 } from './pack-harness';
 
 beforeEach(() => {
@@ -83,4 +84,34 @@ describe('the template walk', () => {
     expect(contentRows()).toHaveLength(0);
     expect(r!.documents['name-bank']).toBe(1);
   });
+
+  it('⭐ a kind\'s dir one folder down holds that kind\'s documents (one folder per culture); deeper, a kind-named folder stays template rows', async () => {
+    const root = writePack('cultures', [
+      // A template tree's own `ships/` two folders down is still rows (the reference world's).
+      { rel: 'test/x/ships/boat.yaml', data: { name: 'boat' } },
+    ], { root: '/culture' });
+    write(root, 'ninefold-hold/cultures/ninefold-hold.yaml', 'name: Ninefold Hold\n');
+    write(root, 'ninefold-hold/scripts/tally.yaml', 'name: tally script\ndescribed: carved tally script\n');
+    write(root, 'ninefold-hold/languages/hold-tongue.yaml', 'name: the hold tongue\nhandle: hold\n');
+    const [r] = await PackApi.install([root]);
+    expect(r!.failure?.error ?? '').toBe('');
+    expect(contentRows().map((c) => c.path)).toEqual(['/test/x/ships/boat']);
+    expect(documentRows().map((d) => `${String(d.kind)} ${String(d.path)}`).sort()).toEqual([
+      'culture /culture/ninefold-hold/cultures/ninefold-hold',
+      'language /culture/ninefold-hold/languages/hold-tongue',
+      'script /culture/ninefold-hold/scripts/tally',
+    ]);
+  });
+
+  it('a language whose core word breaks its own sounds fails its pack at the meaning check, naming the word', async () => {
+    const root = writePack('cultures', [], { root: '/culture' });
+    write(
+      root,
+      'ninefold-hold/languages/hold-tongue.yaml',
+      'name: the hold tongue\nhandle: hold\nsounds: { consonants: [k, b], vowels: [a, o], syllables: [CV, CVC] }\nwords:\n  - { word: bek, gloss: x }\n',
+    );
+    const [r] = await PackApi.install([root]);
+    expect(r!.failure?.error ?? '').toMatch(/bek breaks the sounds of the hold tongue/);
+  });
 });
+

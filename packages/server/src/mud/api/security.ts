@@ -721,6 +721,30 @@ export class SecurityApi {
   }
 
   /**
+   * Is this call **inside** one of `moduleIds` — some frame on the call
+   * stack (any depth, across awaits) has a target whose class is stamped
+   * with one of them? The question {@link assertWithin} refuses on, for a
+   * caller whose answer is a policy rather than a refusal (a restore drops
+   * a stale citation an authored row would throw on). Same mistake-level
+   * boundary: the STACK, not the immediate caller.
+   */
+  public static isWithin(moduleIds: readonly string[]): boolean {
+    for (const frame of ExecutionContextApi.getCallStack()) {
+      const t = frame.target;
+      if (t === null || t === undefined) continue;
+      const cls =
+        typeof t === 'function'
+          ? t
+          : typeof t === 'object'
+            ? ((t as { constructor?: object }).constructor ?? null)
+            : null;
+      const id = ModuleApi.lookup(cls);
+      if (id !== null && moduleIds.includes(id)) return true;
+    }
+    return false;
+  }
+
+  /**
    * ⭐ The positive twin of {@link assertNotFromEval}: `op` may only happen
    * **inside** one of `moduleIds` — some frame on the call stack (any
    * depth, across awaits) has a target whose class is stamped with one of
@@ -737,18 +761,7 @@ export class SecurityApi {
     moduleIds: readonly string[],
     orElse?: () => Error
   ): void {
-    for (const frame of ExecutionContextApi.getCallStack()) {
-      const t = frame.target;
-      if (t === null || t === undefined) continue;
-      const cls =
-        typeof t === 'function'
-          ? t
-          : typeof t === 'object'
-            ? ((t as { constructor?: object }).constructor ?? null)
-            : null;
-      const id = ModuleApi.lookup(cls);
-      if (id !== null && moduleIds.includes(id)) return;
-    }
+    if (SecurityApi.isWithin(moduleIds)) return;
     if (orElse) throw orElse();
     throw new SecurityError(
       `\`${op}\` may only happen inside ${moduleIds.join(', ')}`,

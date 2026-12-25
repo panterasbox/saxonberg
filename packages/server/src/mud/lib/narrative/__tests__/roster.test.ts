@@ -145,7 +145,7 @@ describe('the commons roster', () => {
  * the hands, the illness, the shift).
  */
 describe('the commons tropes (sanitation)', () => {
-  const MARA = '/platform/agent/Avatar/mara';
+  const ANN = '/platform/agent/Avatar/ann';
   const BO = '/platform/agent/Avatar/bo';
   const BAR = '/test/idea/house';
 
@@ -170,7 +170,7 @@ describe('the commons tropes (sanitation)', () => {
   }
 
   function people(): void {
-    makeStuffAtPath(() => new Person(), ROW, MARA);
+    makeStuffAtPath(() => new Person(), ROW, ANN);
     makeStuffAtPath(() => new Person(), ROW, BO);
   }
 
@@ -198,55 +198,55 @@ describe('the commons tropes (sanitation)', () => {
   it.each([
     [
       'leaving-it-for-the-next-person',
-      occ('soil', { soiler: MARA, affected: BO }, { what: 'place', norm: 'clean', band: 'soiled', place: 'the restroom' }),
+      occ('soil', { soiler: ANN, affected: BO }, { what: 'place', norm: 'clean', band: 'soiled', place: 'the restroom' }),
       [['diligence', -1], ['compassion', -1]],
       '{{ leaver }} left {{ place }} worse than they found it, and {{ next }} went in after them.',
     ],
     [
       'cleaning-up-after-someone-else',
-      occ('tidy', { tidier: MARA, for: BO }, { accident: false, onShift: false, norm: 'clean', place: 'the restroom' }),
+      occ('tidy', { tidier: ANN, for: BO }, { accident: false, onShift: false, norm: 'clean', place: 'the restroom' }),
       [['generosity', 2]],
       "{{ cleaner }} cleaned up a mess in {{ place }} that wasn't theirs.",
     ],
     [
       'covering-for-someone',
-      occ('tidy', { tidier: MARA, for: BO }, { accident: true, onShift: false, norm: 'clean', place: 'the restroom' }),
+      occ('tidy', { tidier: ANN, for: BO }, { accident: true, onShift: false, norm: 'clean', place: 'the restroom' }),
       [['compassion', 2]],
       '{{ helper }} helped {{ helped }} clean up after an accident.',
     ],
     [
       'just-doing-the-job',
-      occ('tidy', { tidier: MARA, for: BAR }, { duty: 'shift', norm: 'clean', place: 'the restroom' }),
+      occ('tidy', { tidier: ANN, for: BAR }, { duty: 'shift', norm: 'clean', place: 'the restroom' }),
       [['diligence', 1]],
       '{{ keeper }} kept {{ place }} clean through their shift.',
     ],
     [
       'letting-it-go',
-      occ('soil', { soiler: MARA, affected: BAR }, { duty: 'shift', norm: 'clean', band: 'filthy', place: 'the restroom' }),
+      occ('soil', { soiler: ANN, affected: BAR }, { duty: 'shift', norm: 'clean', band: 'filthy', place: 'the restroom' }),
       [['diligence', -2]],
       '{{ keeper }} let {{ place }} go on their shift.',
     ],
     [
       'didnt-wash-your-hands',
-      occ('soil', { soiler: MARA, affected: BO }, { what: 'hands', staff: false, norm: 'marked', band: 'soiled', place: 'the restroom' }),
+      occ('soil', { soiler: ANN, affected: BO }, { what: 'hands', staff: false, norm: 'marked', band: 'soiled', place: 'the restroom' }),
       [['diligence', -1]],
       '{{ person }} left {{ place }} without washing their hands, and {{ witness }} saw.',
     ],
     [
       'didnt-wash-your-hands-on-the-job',
-      occ('soil', { soiler: MARA, affected: BO }, { what: 'hands', staff: true, norm: 'marked', band: 'soiled', place: 'the restroom' }),
+      occ('soil', { soiler: ANN, affected: BO }, { what: 'hands', staff: true, norm: 'marked', band: 'soiled', place: 'the restroom' }),
       [['diligence', -2]],
       '{{ person }} left {{ place }} without washing their hands, and {{ witness }} saw.',
     ],
     [
       'typhoid-mary',
-      occ('trace', { carrier: MARA, sick: BO }, { organism: 'salmonella' }),
+      occ('trace', { carrier: ANN, sick: BO }, { organism: 'salmonella' }),
       [['compassion', -2]],
       "The {{ organism }} that laid {{ sick }} low came from {{ carrier }}'s hands.",
     ],
     [
       'fouling-someones-doorstep',
-      occ('harm', { harmer: MARA, harmed: BO }, { sessionId: 'foul:/home/bo:act', consented: false, foul: true }),
+      occ('harm', { harmer: ANN, harmed: BO }, { sessionId: 'foul:/home/bo:act', consented: false, foul: true }),
       [],
       "{{ fouler }} fouled {{ owner }}'s home.",
     ],
@@ -262,40 +262,40 @@ describe('the commons tropes (sanitation)', () => {
   });
 
   it('⭐ a player is characterized though the spine files them as `<row>#<key>` (D91)', async () => {
-    const mara = makeStuffAtPath(() => new Person(), ROW, MARA);
+    const ann = makeStuffAtPath(() => new Person(), ROW, ANN);
     makeStuffAtPath(() => new Person(), ROW, BO);
     // A signed-in body's snapshot key makes its durable handle `<row>#<key>`.
-    vi.spyOn(Person.prototype, 'getDurableHandle').mockReturnValue(`${ROW}#${MARA}`);
-    expect(mara.getDurableHandle()).not.toBe(MARA);
-    await raise(occ('soil', { soiler: MARA, affected: BO }, { what: 'place', norm: 'clean', band: 'soiled', place: 'the restroom' }));
+    vi.spyOn(Person.prototype, 'getDurableHandle').mockReturnValue(`${ROW}#${ANN}`);
+    expect(ann.getDurableHandle()).not.toBe(ANN);
+    await raise(occ('soil', { soiler: ANN, affected: BO }, { what: 'place', norm: 'clean', band: 'soiled', place: 'the restroom' }));
     expect(traitsOf('leaving-it-for-the-next-person')).toHaveLength(2);
     expect(toldText('leaving-it-for-the-next-person')).toHaveLength(2);
   });
 
   it('*Typhoid Mary* and *Fouling* cost renown, the smallest step', async () => {
     people();
-    await raise(occ('trace', { carrier: MARA, sick: BO }, { organism: 'salmonella' }));
-    await raise(occ('harm', { harmer: MARA, harmed: BO }, { sessionId: 'foul:/home/bo:act', consented: false, foul: true }));
-    const renown = rows('renown_events').filter((r) => r.subject === MARA);
+    await raise(occ('trace', { carrier: ANN, sick: BO }, { organism: 'salmonella' }));
+    await raise(occ('harm', { harmer: ANN, harmed: BO }, { sessionId: 'foul:/home/bo:act', consented: false, foul: true }));
+    const renown = rows('renown_events').filter((r) => r.subject === ANN);
     expect(renown.map((r) => (r.signal as { emote?: string }).emote)).toEqual(['frown', 'frown']);
   });
 
   it.each([
     // The job is not generosity: a keeper's own place, on shift.
-    ['cleaning-up-after-someone-else', occ('tidy', { tidier: MARA, for: BO }, { accident: false, onShift: true, norm: 'clean', place: 'x' })],
+    ['cleaning-up-after-someone-else', occ('tidy', { tidier: ANN, for: BO }, { accident: false, onShift: true, norm: 'clean', place: 'x' })],
     // A shift's end carries `duty`, never `what` — it is not a finding.
-    ['leaving-it-for-the-next-person', occ('soil', { soiler: MARA, affected: BO }, { duty: 'shift', norm: 'clean', band: 'soiled', place: 'x' })],
+    ['leaving-it-for-the-next-person', occ('soil', { soiler: ANN, affected: BO }, { duty: 'shift', norm: 'clean', band: 'soiled', place: 'x' })],
     // …nor `onShift`/`accident`: a kept shift is not a kindness.
-    ['cleaning-up-after-someone-else', occ('tidy', { tidier: MARA, for: BO }, { duty: 'shift', norm: 'clean', place: 'x' })],
-    ['covering-for-someone', occ('tidy', { tidier: MARA, for: BO }, { accident: false, onShift: false, norm: 'clean', place: 'x' })],
+    ['cleaning-up-after-someone-else', occ('tidy', { tidier: ANN, for: BO }, { duty: 'shift', norm: 'clean', place: 'x' })],
+    ['covering-for-someone', occ('tidy', { tidier: ANN, for: BO }, { accident: false, onShift: false, norm: 'clean', place: 'x' })],
     // A finding is not a shift.
-    ['letting-it-go', occ('soil', { soiler: MARA, affected: BO }, { what: 'place', norm: 'clean', band: 'soiled', place: 'x' })],
-    ['just-doing-the-job', occ('tidy', { tidier: MARA, for: BO }, { accident: false, onShift: false, norm: 'clean', place: 'x' })],
+    ['letting-it-go', occ('soil', { soiler: ANN, affected: BO }, { what: 'place', norm: 'clean', band: 'soiled', place: 'x' })],
+    ['just-doing-the-job', occ('tidy', { tidier: ANN, for: BO }, { accident: false, onShift: false, norm: 'clean', place: 'x' })],
     // The plain hands row and the staff row never both fire.
-    ['didnt-wash-your-hands', occ('soil', { soiler: MARA, affected: BO }, { what: 'hands', staff: true, norm: 'marked', band: 'soiled', place: 'x' })],
-    ['didnt-wash-your-hands-on-the-job', occ('soil', { soiler: MARA, affected: BO }, { what: 'hands', staff: false, norm: 'marked', band: 'soiled', place: 'x' })],
+    ['didnt-wash-your-hands', occ('soil', { soiler: ANN, affected: BO }, { what: 'hands', staff: true, norm: 'marked', band: 'soiled', place: 'x' })],
+    ['didnt-wash-your-hands-on-the-job', occ('soil', { soiler: ANN, affected: BO }, { what: 'hands', staff: false, norm: 'marked', band: 'soiled', place: 'x' })],
     // A harm that is no fouling (a fight) is not one.
-    ['fouling-someones-doorstep', occ('harm', { harmer: MARA, harmed: BO }, { sessionId: 'fight:1', consented: false })],
+    ['fouling-someones-doorstep', occ('harm', { harmer: ANN, harmed: BO }, { sessionId: 'fight:1', consented: false })],
   ])('*%s* does not fire on a beat that is not its own', async (key, o) => {
     people();
     await raise(o);
@@ -311,7 +311,7 @@ describe('the commons tropes (sanitation)', () => {
  * reader who never learned it.
  */
 describe('a telling is lensed to the chronicle\'s owner', () => {
-  const MARA = '/platform/agent/Avatar/mara';
+  const ANN = '/platform/agent/Avatar/ann';
   const BO = '/platform/agent/Avatar/bo';
 
   function occ(
@@ -340,15 +340,15 @@ describe('a telling is lensed to the chronicle\'s owner', () => {
     await settle();
   }
 
-  /** Mara and Bo, each with a true name and a handle; `boKnowsMara` gives Bo her name. */
-  function people(boKnowsMara = false): void {
-    const mara = makeStuffAtPath(() => new Knower(), ROW, MARA);
+  /** Ann and Bo, each with a true name and a handle; `boKnowsAnn` gives Bo her name. */
+  function people(boKnowsAnn = false): void {
+    const ann = makeStuffAtPath(() => new Knower(), ROW, ANN);
     const bo = makeStuffAtPath(() => new Knower(), ROW, BO);
-    for (const [body, name, handle] of [[mara, 'Mara', 'a tall woman'], [bo, 'Bo', 'a short man']] as const) {
+    for (const [body, name, handle] of [[ann, 'Ann', 'a tall woman'], [bo, 'Bo', 'a short man']] as const) {
       vi.spyOn(body, 'getPresentation').mockReturnValue(name);
       vi.spyOn(body, 'handlePhrase').mockReturnValue({ render: () => handle } as unknown as NounPhrase);
       vi.spyOn(body, 'knownNameOf').mockImplementation((id: string) =>
-        boKnowsMara && body === bo && id === MARA ? 'Mara' : null,
+        boKnowsAnn && body === bo && id === ANN ? 'Ann' : null,
       );
     }
   }
@@ -364,28 +364,28 @@ describe('a telling is lensed to the chronicle\'s owner', () => {
 
   it('*Leaving It*: the finder never saw the leaver — each reads the other as *someone*', async () => {
     people();
-    await raise(occ('soil', { soiler: MARA, affected: BO }, LEFT, { [MARA]: [], [BO]: [] }));
+    await raise(occ('soil', { soiler: ANN, affected: BO }, LEFT, { [ANN]: [], [BO]: [] }));
     expect(chronicleOf(BO, 'leaving-it-for-the-next-person')).toContain(
       'Someone left the restroom worse than they found it, and Bo went in after them.',
     );
-    expect(chronicleOf(MARA, 'leaving-it-for-the-next-person')).toContain(
-      'Mara left the restroom worse than they found it, and someone went in after them.',
+    expect(chronicleOf(ANN, 'leaving-it-for-the-next-person')).toContain(
+      'Ann left the restroom worse than they found it, and someone went in after them.',
     );
   });
 
   it('*Leaving It*: a finder who knows the leaver reads her name', async () => {
     people(true);
-    await raise(occ('soil', { soiler: MARA, affected: BO }, LEFT, { [MARA]: [], [BO]: [] }));
+    await raise(occ('soil', { soiler: ANN, affected: BO }, LEFT, { [ANN]: [], [BO]: [] }));
     expect(chronicleOf(BO, 'leaving-it-for-the-next-person')).toContain(
-      'Mara left the restroom worse than they found it, and Bo went in after them.',
+      'Ann left the restroom worse than they found it, and Bo went in after them.',
     );
   });
 
   it('*Didn\'t Wash*: a watcher the soiler did not perceive is *someone* to the soiler; the watcher saw her as she looked', async () => {
     people();
-    await raise(occ('soil', { soiler: MARA, affected: BO }, HANDS, { [BO]: [MARA], [MARA]: [] }));
-    expect(chronicleOf(MARA, 'didnt-wash-your-hands')).toContain(
-      'Mara left the restroom without washing their hands, and someone saw.',
+    await raise(occ('soil', { soiler: ANN, affected: BO }, HANDS, { [BO]: [ANN], [ANN]: [] }));
+    expect(chronicleOf(ANN, 'didnt-wash-your-hands')).toContain(
+      'Ann left the restroom without washing their hands, and someone saw.',
     );
     expect(chronicleOf(BO, 'didnt-wash-your-hands')).toContain(
       // ⭐ A sentence opening on a handle is raised (finalize D164).
@@ -395,21 +395,21 @@ describe('a telling is lensed to the chronicle\'s owner', () => {
 
   it('*Didn\'t Wash*: a watcher the soiler did see reads as she saw him', async () => {
     people();
-    await raise(occ('soil', { soiler: MARA, affected: BO }, HANDS, { [BO]: [MARA], [MARA]: [BO] }));
-    expect(chronicleOf(MARA, 'didnt-wash-your-hands')).toContain(
-      'Mara left the restroom without washing their hands, and a short man saw.',
+    await raise(occ('soil', { soiler: ANN, affected: BO }, HANDS, { [BO]: [ANN], [ANN]: [BO] }));
+    expect(chronicleOf(ANN, 'didnt-wash-your-hands')).toContain(
+      'Ann left the restroom without washing their hands, and a short man saw.',
     );
   });
 
   it('*Typhoid Mary*: the sick read *someone\'s hands* unless they knew the cook', async () => {
     people();
-    await raise(occ('trace', { carrier: MARA, sick: BO }, { organism: 'salmonella' }, {}));
+    await raise(occ('trace', { carrier: ANN, sick: BO }, { organism: 'salmonella' }, {}));
     expect(chronicleOf(BO, 'typhoid-mary')).toContain("The salmonella that laid Bo low came from someone's hands.");
-    expect(chronicleOf(MARA, 'typhoid-mary')).toContain("The salmonella that laid someone low came from Mara's hands.");
+    expect(chronicleOf(ANN, 'typhoid-mary')).toContain("The salmonella that laid someone low came from Ann's hands.");
     StuffApi.clearAll();
     store.clear();
     people(true);
-    await raise(occ('trace', { carrier: MARA, sick: BO }, { organism: 'salmonella' }, {}));
-    expect(chronicleOf(BO, 'typhoid-mary')).toContain("The salmonella that laid Bo low came from Mara's hands.");
+    await raise(occ('trace', { carrier: ANN, sick: BO }, { organism: 'salmonella' }, {}));
+    expect(chronicleOf(BO, 'typhoid-mary')).toContain("The salmonella that laid Bo low came from Ann's hands.");
   });
 });

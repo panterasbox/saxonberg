@@ -91,7 +91,10 @@ declareFile({
 const BAR = '/world/lounge/place/bar';
 const RESTROOM = '/world/lounge/place/restroom';
 const STEW = '/world/lounge/agent/stew';
-const MARA = '/world/lounge/agent/mara';
+// The head-bartender seat's holders (culture-language D8): Tolla on the weekday
+// opens, Bev on the weekend opens.
+const TOLLA = '/world/lounge/agent/tolla';
+const BEV = '/world/lounge/agent/bev';
 const DAVE = '/world/lounge/agent/dave';
 const BACK_BAR = '/trade/hospitality/thing/back-bar';
 const STALL = '/stuff/thing/fixture/stall';
@@ -461,7 +464,7 @@ suite('sanitation — the spans', () => {
     await runner.drainProse();
     let board = '';
     for (let i = 0; i < 12 && !/\[\d+\][^\n]*(paper|soap)/i.test(board); i++) {
-      for (const keeper of [MARA, DAVE]) {
+      for (const keeper of [TOLLA, BEV, DAVE]) {
         await ev(`StuffApi.findByTemplatePath('${keeper}')?.fireBeat('/lib/behavior/restocks') ?? null`).catch(() => null);
       }
       board = (await say(runner, 'job')).text;
@@ -500,7 +503,7 @@ suite('sanitation — the spans', () => {
     r2.close();
     // The keeper lands the bench onto the rail, and the rail holds more than before.
     for (let i = 0; i < 4; i++) {
-      for (const keeper of [MARA, DAVE]) {
+      for (const keeper of [TOLLA, BEV, DAVE]) {
         await ev(`StuffApi.findByTemplatePath('${keeper}')?.fireBeat('/lib/behavior/restocks') ?? null`).catch(() => null);
       }
       await advanceWorldClock('20 minutes');

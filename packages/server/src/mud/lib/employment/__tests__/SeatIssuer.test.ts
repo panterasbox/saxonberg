@@ -35,7 +35,7 @@ describe('SeatIssuerMixin', () => {
   it('only employment asks an issuer to issue — any other caller is refused by the gate', async () => {
     const issuer = makeStuffAtPath(() => new BareIssuer(), '/test/issuer/idea/bare');
     const org = makeStuffAtPath(() => new BusinessEntity(), '/test/issuer/idea/guild');
-    const holder = makeStuffAtPath(() => new Idea(), '/test/issuer/agent/mara');
+    const holder = makeStuffAtPath(() => new Idea(), '/test/issuer/agent/tolla');
     // The gate refuses before the method runs: a SecurityError, not the default's refusal.
     await expect(Promise.resolve().then(() => issuer.issueOnJoining(holder, org, 'member'))).rejects.toThrow(
       /denied issueOnJoining/,
@@ -45,7 +45,7 @@ describe('SeatIssuerMixin', () => {
   it('an override keeps the gate', async () => {
     const issuer = makeStuffAtPath(() => new OverridingIssuer(), '/test/issuer/idea/over');
     const org = makeStuffAtPath(() => new BusinessEntity(), '/test/issuer/idea/guild');
-    const holder = makeStuffAtPath(() => new Idea(), '/test/issuer/agent/mara');
+    const holder = makeStuffAtPath(() => new Idea(), '/test/issuer/agent/tolla');
     await expect(Promise.resolve().then(() => issuer.issueOnJoining(holder, org, 'member'))).rejects.toThrow(
       /denied issueOnJoining/,
     );

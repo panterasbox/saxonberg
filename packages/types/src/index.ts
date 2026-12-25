@@ -81,6 +81,16 @@ export interface MessageFrame<T = unknown> {
      */
     pace?: string;
     /**
+     * The language a line was spoken in — the `language` row's path
+     * (`/culture/ninefold-hold/languages/hold-tongue`), stamped by
+     * `Scene.inLanguage` on every frame of the utterance, the words' and
+     * the unheard ones' alike. Absent on speech in a common language.
+     * ⚠ A listener who does not know it gets the unheard body and no
+     * `payload.text`: the words never ride a frame to someone who cannot
+     * follow them.
+     */
+    language?: string;
+    /**
      * Channel attribution for chat / multi-party DM frames. Present on
      * every frame whose audience came from a channel — chat posts,
      * chat-routed emotes, multi-party DM frames, DM-cohort-routed
@@ -1976,7 +1986,7 @@ export interface SegmentItem {
   status?: string;
   /**
    * ⭐ What a person is resting on — "seated on" + the seat, which is its
-   * own clickable thing ("*Mara*, seated on *a bar stool*").
+   * own clickable thing ("*Tolla*, seated on *a bar stool*").
    */
   seat?: { posture: string; on: SegmentItem };
 }

@@ -96,13 +96,13 @@ const bankKind: KindUnderTest = {
     writeBankFile(root, { key: 'common', given: [`v${v}`], surname: ['S'] });
   },
   editDb(v) {
-    bankData('common').given = [`v${v}`];
+    bankData('common').given = { common: [`v${v}`] };
   },
   removeFile(root) {
     rmSync(join(root, 'content', 'name-banks', 'common.yaml'));
   },
   dbValue() {
-    return nameBankRows().length ? bankData('common').given[0] : undefined;
+    return nameBankRows().length ? bankData('common').given.common[0] : undefined;
   },
   rows: () => nameBankRows(),
 };

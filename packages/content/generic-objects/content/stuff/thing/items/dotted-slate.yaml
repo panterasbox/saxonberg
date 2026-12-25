@@ -39,4 +39,4 @@ data:
   markText: >-
     the fourth cistern is dry — do not send the cart before the thaw
   markForm: embossed
-  markScript: braille
+  markScript: /platform/scripts/braille
