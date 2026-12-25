@@ -1,5 +1,8 @@
 # Cooking slate — the trade, the method vocabulary, and the clock it answers
 
+> ⭐ **2026-12-25:** the toolkit items (slices, seasoning, doneness in the dish, recipe choices, hot drinks) and the larder
+> are designed as one build in [food-and-drink-slate](./food-and-drink-slate.md). This slate keeps the doctrine.
+
 > **Status: PARTIAL** — W0-W3 shipped (spoilage core, `/trade/cooking`,
 > the recipe roster, the drive) →
 > [crafting.md](../../subsystems/crafting.md)
