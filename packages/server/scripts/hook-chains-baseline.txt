@@ -1,0 +1,18 @@
+# lint:hook-chains (G7, sweep-2 W5) — witness-hook overrides that do not chain super, per hook (`<hook> count`),
+# and hook callers that find a method by name through a typeof probe, per file (`caller:<file> count`).
+# Measured when the gate landed (2026-12-24). A line may fall (lower it with the fix), never rise:
+# a rise is its own commit quoting the owner (G10). A hook or file not listed holds none.
+announceSessionPresence 2
+caller:packages/server/src/mud/platform/idea/api/ContainmentLogic.ts 1
+caller:packages/server/src/mud/platform/idea/api/TestHarnessLogic.ts 1
+comeIntoView 2
+onCreate 38
+onDefeated 1
+onDefeatedFoe 1
+onDestruct 3
+onEntered 6
+onExited 4
+onLinkdead 2
+onRestored 5
+onTraversed 2
+rebaseClocks 4

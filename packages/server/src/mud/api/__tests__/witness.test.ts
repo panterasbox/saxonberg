@@ -164,15 +164,15 @@ describe('Traversal Witness hooks (the act LocomotionApi.go, the bare Mobile.tra
       log.push('canExit');
       return this.exitVeto ?? { ok: true };
     }
-    canEnter?(_mover: Stuff & Mobile & Containable, _via: Exit): VetoResult {
+    override canEnter(_mover: Stuff & Mobile & Containable, _via: Exit): VetoResult {
       log.push('canEnter');
       return this.enterVeto ?? { ok: true };
     }
-    onEntered?(mover: Stuff & Mobile & Containable, via: Exit): void {
+    override onEntered(mover: Stuff & Mobile & Containable, via: Exit): void {
       log.push('onEntered');
       this.entered.push([mover, via]);
     }
-    onExited?(mover: Stuff & Mobile & Containable, via: Exit): void {
+    override onExited(mover: Stuff & Mobile & Containable, via: Exit): void {
       log.push('onExited');
       this.exited.push([mover, via]);
     }
@@ -186,7 +186,7 @@ describe('Traversal Witness hooks (the act LocomotionApi.go, the bare Mobile.tra
       log.push('beforeTraverse');
       return this.refusal ?? { ok: true };
     }
-    onTraversed?(via: Exit): void {
+    override onTraversed(via: Exit): void {
       log.push('onTraversed');
       this.traverses.push(via);
     }
@@ -371,8 +371,8 @@ describe('Destruct Witness hooks (StuffApi.destruct / forceDestruct)', () => {
     public veto: VetoResult | null = null;
     public destructCalled = 0;
 
-    canDestruct?(): VetoResult {
-      return this.veto ?? { ok: true };
+    override canDestruct(): VetoResult {
+      return this.veto ?? super.canDestruct();
     }
     override onDestruct(): void {
       this.destructCalled += 1;

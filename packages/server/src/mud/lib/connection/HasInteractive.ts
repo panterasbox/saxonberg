@@ -2,7 +2,8 @@
  * HasInteractiveMixin — **a human may be on the other side of this**.
  *
  * The connection set and nothing else: which `Interactive` objects are
- * driving this host, the witness hooks that fire as they come and go,
+ * driving this host, the feed-routing table its frames are stamped with,
+ * the witness hooks that fire as they come and go,
  * the residency veto that says a session holder is never culled, the
  * derived presence status, and the portrait of the account behind the
  * socket.
@@ -36,7 +37,7 @@ import type { EvictionContext } from '../stuff/Stuff';
 import type Interactive from '../../platform/idea/Interactive';
 import { ShellApi } from '../../api/shell';
 import { StuffApi } from '../../api/stuff';
-import type { PresenceStatus } from '@saxonberg/types';
+import type { PresenceStatus, RoutingRule } from '@saxonberg/types';
 // eslint-disable-next-line no-restricted-imports -- the F2 object face: a session holder's presenceStatus() forwards into the presence logic singleton exactly as the api/social facade does (the Combustible/Energized precedent)
 import { PresenceLogic } from '../../platform/idea/api/PresenceLogic';
 import { AccountLink } from '../identity/AccountLink';
@@ -87,6 +88,14 @@ export interface HasInteractive {
 
   /** Fired when the connection count drops to zero. */
   onLinkdead?(): void;
+
+  /**
+   * This holder's feed-routing table: where each frame it is told lands
+   * on the client. Empty unless the holder keeps one (H3: `Login` keeps
+   * none, a played body reads its own). The catch-all is never stored
+   * here — the evaluator appends it, so every frame lands somewhere.
+   */
+  getRoutingRules(): readonly RoutingRule[];
 
   /**
    * Resolve the display portrait URL for this connected identity.
@@ -188,6 +197,15 @@ export function HasInteractiveMixin<TBase extends MixinConstructor>(Base: TBase)
     public hasLiveSession(): boolean {
       return this.isConnected();
     }
+
+    /**
+     * The routing table (H3): a holder that keeps none answers empty, and
+     * the evaluator's catch-all still lands every frame.
+     */
+    public getRoutingRules(): readonly RoutingRule[] {
+      return [];
+    }
+
     /**
      * Empty `portraitUrl` sentinel — "no image; client renders a
      * generated placeholder" (initials/icon from the name). We don't

@@ -76,6 +76,7 @@
     "lint:folders": "tsx scripts/check-folders.ts",
     "lint:logic-state": "tsx scripts/check-logic-state.ts",
     "lint:host-branches": "tsx scripts/check-host-branches.ts",
+    "lint:hook-chains": "tsx scripts/check-hook-chains.ts",
     "lint:kernel-content": "tsx scripts/check-kernel-content.ts",
     "lint:payload-folds": "tsx scripts/check-payload-folds.ts",
     "lint:row-repeats": "tsx scripts/check-row-repeats.ts",

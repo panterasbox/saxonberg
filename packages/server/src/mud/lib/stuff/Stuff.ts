@@ -1561,12 +1561,27 @@ export abstract class Stuff {
   }
 
   /**
+   * Terminal `canDestruct`: a thing may be destructed. Exists so
+   * `StuffApi.destruct` asks every object directly — no probe for an
+   * optional method (sweep-2 D10). A shadow that defines `canDestruct`
+   * still answers first: the call goes through the proxy like any other.
+   *
+   * @hook Invoked by `StuffApi.destruct` before anything is torn down.
+   *   **Veto** — answer `{ ok: false, reason }` to refuse (a system
+   *   singleton, a registry the world stands on). `StuffApi.forceDestruct`
+   *   asks and ignores the answer. An override answers for its own class;
+   *   a layer that only sometimes refuses returns the inner layer's
+   *   answer otherwise.
+   */
+  public canDestruct(): VetoResult {
+    return { ok: true };
+  }
+
+  /**
    * Terminal `onDestruct` no-op. Exists so subclasses and mixins
    * overriding `onDestruct` can call `super.onDestruct()` without
    * the cast-to-optional-callable dance — the chain is guaranteed
-   * to bottom out here. `StuffApi.destruct` invokes the hook via
-   * the optional-method dispatcher in `api/stuff.ts`; that path
-   * still works (always finds a function on the prototype).
+   * to bottom out here. `StuffApi.destruct` calls it directly.
    *
    * Override (not extend with `super`) at any layer that wants
    * cleanup; chain to `super.onDestruct()` from the override so

@@ -226,7 +226,7 @@ export interface Exitable {
    * hook that cannot word its row hands back the {@link EntryVeto}'s
    * `refusal`, and the crossing (async) words it — `beforeTraverse`'s shape.
    */
-  canEnter?(mover: Stuff & Mobile & Containable, via: Exit): EntryVeto;
+  canEnter(mover: Stuff & Mobile & Containable, via: Exit): EntryVeto;
   /**
    * The place's say on a body LEAVING OF ITS OWN ACCORD by `via` — asked by
    * the act (`LocomotionApi.go`), never by a bare crossing: a body the
@@ -234,10 +234,10 @@ export interface Exitable {
    * Default: yes. The water's is *swim for it*.
    */
   canExit(mover: Stuff & Mobile & Containable, via: Exit): VetoResult;
-  /** Fired after the mover entered through `via`. */
-  onEntered?(mover: Stuff & Mobile & Containable, via: Exit): void;
-  /** Fired after the mover exited through `via`. */
-  onExited?(mover: Stuff & Mobile & Containable, via: Exit): void;
+  /** Fired after the mover entered through `via`. Default: nothing. */
+  onEntered(mover: Stuff & Mobile & Containable, via: Exit): void;
+  /** Fired after the mover exited through `via`. Default: nothing. */
+  onExited(mover: Stuff & Mobile & Containable, via: Exit): void;
 }
 
 /**
@@ -493,6 +493,40 @@ export function ExitableMixin<TBase extends MixinConstructor<Stuff & Container>>
       void mover;
       void via;
       return { ok: true };
+    }
+
+    /**
+     * @hook See {@link Exitable.canEnter}. **Veto** — the far side's say on
+     *   a body coming in by `via` (one body at a time in a booth). Override
+     *   and answer the inner layer's when this one has nothing to say.
+     *   Default: a body may come in (sweep-2 D12).
+     */
+    public canEnter(mover: Stuff & Mobile & Containable, via: Exit): EntryVeto {
+      void mover;
+      void via;
+      return { ok: true };
+    }
+
+    /**
+     * @hook See {@link Exitable.onEntered}. **Witness** — fired after the
+     *   mover arrived through `via`. Override and chain
+     *   `super.onEntered(mover, via)` (or the inner layer's) first, so every
+     *   layer hears it. Default: nothing.
+     */
+    public onEntered(mover: Stuff & Mobile & Containable, via: Exit): void {
+      void mover;
+      void via;
+    }
+
+    /**
+     * @hook See {@link Exitable.onExited}. **Witness** — fired after the
+     *   mover left through `via`. Override and chain
+     *   `super.onExited(mover, via)` (or the inner layer's) first. Default:
+     *   nothing.
+     */
+    public onExited(mover: Stuff & Mobile & Containable, via: Exit): void {
+      void mover;
+      void via;
     }
 
     /**

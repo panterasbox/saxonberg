@@ -58,8 +58,8 @@ import { TestHarnessApi } from '../../api/test-harness';
 // records the frames it receives (the Vocal-test capture idiom).
 class Viewer extends BeliefStoreMixin(
   PerceptionMixin(
-    CommandGiverMixin(
-      FocusedMixin(
+    FocusedMixin(
+      CommandGiverMixin(
         SensorMixin(
           ContainerMixin(
             ContainableMixin(VisibleMixin(NamedMixin(PerceptibleMixin(Idea)))),

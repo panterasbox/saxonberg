@@ -972,7 +972,7 @@ export default class Rope extends TieableMixin(
     if (site && energy > 0) ConditionApi.inflict(climber, { mechanism: 'blunt', site, energy });
     // The harm is what the look cannot show; then the look says where they lie.
     this.say(climber, 'You fall, and hit the bottom hard.');
-    if (moved && MixinApi.isMobile(climber)) {
+    if (moved && MixinApi.isFocused(climber)) {
       void climber.autoLookOnArrival().catch((err: unknown) => console.warn('Rope: the look after a fall failed:', err));
     }
   }

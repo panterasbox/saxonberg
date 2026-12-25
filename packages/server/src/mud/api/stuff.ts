@@ -1760,13 +1760,16 @@ export class StuffApi {
     }
     const stuffId = object.stuffId;
 
-    const veto = callDestructHook<VetoResult>(object, 'canDestruct');
+    // ⭐ Both hooks have terminals on `Stuff` (sweep-2 D10), so they are
+    // asked directly: through the proxy, a shadow still answers first.
+    const veto = object.canDestruct();
     if (!force) assertDestructVetoOk(veto, 'canDestruct');
 
     // Cleanup hook — runs while the target is still live so it can
     // touch `this`. After `destroy()` marks `_isDestroyed`, every
-    // proxy method call throws `DestroyedObjectError`.
-    callDestructHook(object, 'onDestruct');
+    // proxy method call throws `DestroyedObjectError`. Each override
+    // chains `super.onDestruct()` (`lint:hook-chains`).
+    object.onDestruct();
 
     // Slot 2.5 — the declared reference cleanup.
     StuffApi.#applyDeclaredRefCleanup(object);
@@ -2365,22 +2368,6 @@ export class StuffApi {
     if (HotReloadApi.isFrozen(absoluteClassPath)) return null;
     return HotReloadApi.getCurrentExport(absoluteClassPath, exportName) ?? null;
   }
-}
-
-/**
- * Optional-method dispatcher for the destruct witness pair. Uses
- * `typeof === 'function'` so a shadow defining `canDestruct` or
- * `onDestruct` participates without a `MixinApi.hasMixin` pre-check
- * on the host. Mirror of the helpers in `containment.ts` and
- * `Mobile.ts`.
- */
-function callDestructHook<T>(
-  obj: object,
-  hookName: string
-): T | undefined {
-  const fn = (obj as Record<string, unknown>)[hookName];
-  if (typeof fn !== 'function') return undefined;
-  return (fn as () => T).apply(obj);
 }
 
 function assertDestructVetoOk(

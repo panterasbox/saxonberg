@@ -570,7 +570,7 @@ export default class Boat extends LiftSourceMixin(BoatBase) implements LiftSourc
         ContainmentApi.move(c, room as unknown as Stuff & Container);
         LocomotionApi.announceArrival(move);
         MessageApi.scene(c).topic('act.deed').toSelf(Mml.compose`The water comes in over her gunwale and she goes down under you. You are in the water.`).send();
-        if (MixinApi.isMobile(c)) void c.autoLookOnArrival().catch((err: unknown) => console.warn('Boat: the look in the water failed:', err));
+        if (MixinApi.isFocused(c)) void c.autoLookOnArrival().catch((err: unknown) => console.warn('Boat: the look in the water failed:', err));
       } catch {
         /* it stays in */
       }
@@ -605,7 +605,7 @@ export default class Boat extends LiftSourceMixin(BoatBase) implements LiftSourc
         ContainmentApi.move(c, room as unknown as Stuff & Container);
         LocomotionApi.announceArrival(move);
         MessageApi.scene(c).topic('act.deed').toSelf(Mml.compose`${why} The boat goes over and you are in the water beside it.`).send();
-        if (MixinApi.isMobile(c)) void c.autoLookOnArrival().catch((err: unknown) => console.warn('Boat: the look in the water failed:', err));
+        if (MixinApi.isFocused(c)) void c.autoLookOnArrival().catch((err: unknown) => console.warn('Boat: the look in the water failed:', err));
       } catch {
         /* it stays in */
       }

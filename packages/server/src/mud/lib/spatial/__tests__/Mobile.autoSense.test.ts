@@ -1,6 +1,8 @@
 /**
- * Mobile.autoLookOnArrival — substrate-level test that the renamed
- * hook fires the `look` verb (client-surface D10 — it was `sense`).
+ * autoLookOnArrival — substrate-level test that the arrival look fires
+ * the `look` verb (client-surface D10 — it was `sense`). `FocusedMixin`'s
+ * since sweep-2 W5: every caller asks `MixinApi.isFocused` first, and a
+ * body with no focus is asked for no look.
  *
  * The four on-entry call sites (Avatar.enter, Mobile.traverse,
  * Mobile.teleport, Goto -l fallback) all delegate to this one
@@ -10,6 +12,7 @@
 import "../../../../test-bootstrap";
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { ShellApi } from '../../../api/shell';
+import { MixinApi } from '../../../api/mixin';
 import { MobileMixin } from '../Mobile';
 import { ContainerMixin } from '../Container';
 import { ContainableMixin } from '../Containable';
@@ -22,11 +25,14 @@ import { makeStuff } from '../../security/__tests__/test-setup';
 import type { ExecuteCommandOpts } from '../../../api/command';
 import type { FieldMeta } from '../../mixin';
 
-const Base = MobileMixin(
-  ContainerMixin(
-    ContainableMixin(
-      CommandGiverMixin(
-        FocusedMixin(SensorMixin(NamedMixin(Idea))),
+// ⭐ The production order (sweep-2 W5): `FocusedMixin` composes OUTSIDE
+// `MobileMixin` (ShelledCharacter over Character over Actor), so its look is
+// the one that runs and Mobile's default answers for a body with no focus.
+const Base = FocusedMixin(
+  MobileMixin(
+    ContainerMixin(
+      ContainableMixin(
+        CommandGiverMixin(SensorMixin(NamedMixin(Idea))),
       ),
     ),
   ),
@@ -92,10 +98,9 @@ describe('Mobile.autoLookOnArrival', () => {
   // ⭐ Only a mover who reads a look gets one (alpha-places W9 fix): every
   // NPC errand runs `teleport`, and a body with no focus could only decline
   // the look (`empty-result[target]`).
-  it('an NPC (no focus) is forced no look', async () => {
+  it('an NPC (no focus) has no look to give', () => {
     const npc = makeStuff(() => new CapturingNpc());
-    await npc.autoLookOnArrival();
-    expect(npc.forced).toEqual([]);
+    expect(MixinApi.isFocused(npc)).toBe(false);
   });
 
   it("an NPC's errand teleport dispatches no look; a player's does", async () => {

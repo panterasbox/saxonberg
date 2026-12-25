@@ -88,7 +88,7 @@ export default class GotoController extends CommandController<GotoModel> {
     // teleported is coupled to (`moveThere`).
     const moved = await this.moveThere(model, context, giver, dest);
     if (moved === null || moved.how === 'teleported') return;
-    if (model.look && MixinApi.isMobile(giver)) {
+    if (model.look && MixinApi.isFocused(giver)) {
       // Fire-and-forget; same swallow rationale as in `Mobile.teleport`
       // — an auto-sense failure shouldn't cancel an already-completed move.
       void giver.autoLookOnArrival().catch(() => {});

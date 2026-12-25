@@ -46,8 +46,10 @@
  * stash is a separate concept.
  */
 
-import type { MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
+import type { CommandGiver } from './CommandGiver';
+import type Interactive from '../../platform/idea/Interactive';
+import { ShellApi } from '../../api/shell';
 import { PronounMemory } from '../../api/mql';
 import type { CommandContributions } from '../../api/command';
 import type { DefaultAliasEntry } from '../shell/Alias';
@@ -78,10 +80,27 @@ export interface Focused {
    * when those seeds appear in a chain.
    */
   getPronounMemory(): PronounMemory;
+  /**
+   * The look on arrival: focus back to here, then the giver's own arrival
+   * command (`movement.arrivalCommand`, default `look`), forced. How a
+   * mover learns where it is — no line tells it that it moved.
+   */
+  autoLookOnArrival(interactive?: Interactive): Promise<void>;
 }
 
-export function FocusedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
-  class FocusedMixin extends Base {
+/**
+ * ⚠ Composed OVER `CommandGiverMixin` (a decoration on a giver — it forces
+ * the arrival look as a command). One ABSTRACT construct signature, not
+ * `MixinConstructor`'s union — the union drops the base's members (see
+ * `NestingConstructor`) — because the avatar chain runs through the abstract
+ * `Character` (the `HasLineMixin` precedent). The class it returns is
+ * therefore `abstract` too; it declares no abstract member.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type GiverBase = abstract new (...args: any[]) => Stuff & CommandGiver;
+
+export function FocusedMixin<TBase extends GiverBase>(Base: TBase) {
+  abstract class FocusedMixin extends Base {
     static _mixinName = 'FocusedMixin';
 
     /**
@@ -181,6 +200,37 @@ export function FocusedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
 
     getPronounMemory(): PronounMemory {
       return this._pronounMemory;
+    }
+
+    /**
+     * ⭐ The look on arrival belongs to the body that READS one (sweep-2
+     * W5): its target is `$focus`, which only a focused giver keeps, so it
+     * lives here and not on every mover: a caller asks
+     * `MixinApi.isFocused` first, and a body without focus (every NPC)
+     * learns where it is from its brain.
+     *
+     * Resets focus to here first: bare `look` reads `$focus`, and a focus
+     * drilled in the last room (a `widget`) would come up empty in this
+     * one. Then the giver's own choice of command (`movement.arrivalCommand`,
+     * default `look`; empty runs nothing), forced so it echoes like one they
+     * typed (owner, 2026-11-08), on the connection that is entering when
+     * there is one — the card belongs on THAT session. ⭐ `look`, not
+     * `sense` (client-surface D10, #52): the first view of a place and every
+     * later one agree. Errors are swallowed: a flaky look must not fail the
+     * movement. ⭐ This look IS how the mover learns where they are — no
+     * line tells them they moved (alpha-places W9).
+     */
+    async autoLookOnArrival(interactive?: Interactive): Promise<void> {
+      this.clearFocus();
+      try {
+        const command = (
+          ShellApi.resolveSetting<string>(this, 'movement.arrivalCommand') ?? 'look'
+        ).trim();
+        if (command.length === 0) return;
+        await this.forceCommand(command, interactive ? { interactive } : {});
+      } catch {
+        // Swallow — see the doc.
+      }
     }
   }
   return FocusedMixin;

@@ -453,7 +453,7 @@ export default class Line extends TossableMixin(PullableMixin(GoodBase)) {
         // decoration
       }
       // The pull is the line's to say; where it left them is the look's.
-      if (MixinApi.isMobile(diver)) await diver.autoLookOnArrival();
+      if (MixinApi.isFocused(diver)) await diver.autoLookOnArrival();
     }
     if (out) await this.castOff();
     return {
