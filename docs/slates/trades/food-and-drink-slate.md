@@ -296,8 +296,8 @@ who fed whom, and who sat together. The lounge's morality commons reads them; th
 ### Water
 
 1. **Something to carry it in at launch.** The only waterskin is in the test world.
-2. **Doubtful water is doubtful.** Rivers already record what flows into them, with no sign you can see. Whether drinking it
-   makes you ill today is **not verified** — requirements checks. Boiling makes it safe, which is why the world drinks tea and
+2. **Doubtful water is doubtful.** Rivers already record what flows into them, with no sign you can see. Drinking it already
+   makes you ill, and boiling already fixes it. Boiling makes it safe, which is why the world drinks tea and
    small beer.
 3. **Hot drinks** warm you; cold ones cool you.
 4. **Heavy sweat costs salt as well as water** **[LEAN]**: why laborers salt their food, and why broth helps.
@@ -355,12 +355,23 @@ NPCs keep state across a restart · lineage, later, for real parents.
 | hands that carry illness | sanitation; food safety's second population |
 | serviceware | cutlery, bowls and plates, claimed and washed |
 | ordering across rooms | the bar's call rule; the attendant's queue |
-| declaring what you don't eat | nothing found; requirements checks contacts, settings and the medical record first |
+| declaring what you don't eat | nothing found (searched code, content, slates): genuinely new |
+| offering food to a person | `offer`, today only to a bonded animal |
+| dividing food | `split` on the cheese wheel and `cut`'s family; food moves to `cut` |
+| stopping a meal | `cancel` and the engagement framework |
 
-## Part 10 — Still open
+## Part 10 — Closed at requirements **[DECIDED — the owner, 2026-12-25]**
 
-1. **Does a real allergy harm you**, or is an allergy only something you declare? Lactose already follows from the born loci.
-2. **Who sees what you don't eat**: any cook who looks, or only those you tell?
-3. **Is chili heat its own sensation from day one**, with the other mouthfeels (Part 3, item 8), or do a few wait?
-4. **Does being fed at a table by a cook you know raise their standing**, or only their renown as now?
-5. **How long does a restart-surviving NPC palate remember**, and is it bounded as a player's is?
+1. **A real allergy does not harm you here**; it is only declared. The harm waits for apiculture-slate § *The allergy seam*.
+2. **Anyone in the room with you can read what you don't eat.** The cook may be a friend.
+3. **Every mouthfeel arrives together**, chili heat included.
+4. **An NPC you feed well thinks a little better of you**, and less each time.
+5. **An NPC's learned tastes survive a restart**, with a player's limits.
+6. **Sitting down anywhere makes it a meal**; `--quick` is the way out. The venue table and utensils (Part 7) stand.
+7. **Laying a table is not `set table`** (*"probably needs to be retought"*). Proposed: `arrange <table> for <n> as <setting>`.
+
+Verified at requirements: water drawn from a dirty reach already sickens the drinker, and boiling already makes it safe
+([watershed.md](../../subsystems/watershed.md) § *Drawing at a shore*). Nothing shipped records what a person doesn't eat.
+
+The surface, the drive and the rulings live in
+[food-and-drink-requirements](../../requirements/food-and-drink-requirements.md).
