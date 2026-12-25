@@ -382,8 +382,14 @@ warm shell.
 
 `MobileMixin` declares two movement settings: `movement.defaultMode` (the
 standing pace `go` walks at) and `movement.arrivalCommand` (what runs for
-you on arriving — `look`). (The TPA's first-jump mark is `Avatar.teachOnce`'s
-`hints.tpa.first-jump`.)
+you on arriving — `look`). (The arrival look itself is `FocusedMixin`'s; its
+setting stays declared here because `settings list` groups by the declaring
+class, so moving the declaration would re-head the line a player reads.)
+
+`EnvironmentMixin.teachOnce(key, line, { times? })` says a teaching line at
+most twice — on two different game days — and keeps the days in the setting
+`hints.<key>`, which the host declares (`Avatar`: `hints.kept`,
+`hints.tpa.first-jump`).
 ⛔ The eight `messages.movement.*` templates it used to declare are **gone**
 (alpha-places W9): a movement line is built from the move, not written by
 the mover — see [messaging.md § Movement lines](./messaging.md#movement-lines--built-from-the-move).

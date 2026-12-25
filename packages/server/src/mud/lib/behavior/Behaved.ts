@@ -464,8 +464,7 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
 
     public onDestruct(): void {
       this._teardownBehaviors();
-      const sup = (Base.prototype as { onDestruct?: () => void }).onDestruct;
-      if (typeof sup === 'function') sup.call(this);
+      super.onDestruct();
     }
 
     // ───────── wiring ─────────

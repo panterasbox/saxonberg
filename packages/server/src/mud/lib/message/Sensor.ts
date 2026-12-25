@@ -182,3 +182,9 @@ export function SensorMixin<TBase extends MixinConstructor>(Base: TBase) {
   };
 }
 
+/**
+ * A host that receives scene output, as a layer above sees it: the public
+ * {@link Sensor} plus the delivery hooks it may override and chain
+ * (`filterMessage`). The bound of a mixin that has a say in what is heard.
+ */
+export type Sensing = InstanceType<ReturnType<typeof SensorMixin<MixinConstructor>>>;

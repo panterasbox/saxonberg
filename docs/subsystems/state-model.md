@@ -295,8 +295,8 @@ substrate shared by avatars, rooms, and vessels) into its own
 - **`Avatar.restore()`** → `materialize`: re-hydrates a live instance from
   its record. v1 is developer/admin only (and intended for a fresh instance).
   The normal login path materializes automatically via `onCreate`.
-- **Auto-save fires** on logout/linkdead (via `Avatar.onDestruct`'s
-  fire-and-forget save) and on a periodic backstop installed by
+- **Auto-save fires** on logout (`PersistableApi.retire`) and on linkdead
+  (`PlayerMixin.onLinkdead`'s fire-and-forget save) and on a periodic backstop installed by
   `Avatar.enter()` (called from `Login.enter` after the connection
   transfer). Cadence comes from the `world.autosave.interval`
   setting (default 5 minutes); per-Avatar overrides fall out of the

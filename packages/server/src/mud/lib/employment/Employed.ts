@@ -452,7 +452,7 @@ const EmploymentEngine = SecurityPolicies.FromTemplate('/platform/idea/api/emplo
 /** Where a hand goes off shift (cast-in-winter D17). */
 export type OffShiftPlacement = { kind: 'stays' } | { kind: 'out' } | { kind: 'home'; path: string };
 
-export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
+export function EmployedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
   class EmployedMixin extends Base implements Employed {
     static _mixinName = 'EmployedMixin';
 
@@ -938,8 +938,24 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
       );
     }
 
+    /** The settle under way, if one is — see {@link leaveShifts}. Runtime only. */
+    private leaving: Promise<void> | null = null;
+
+    /**
+     * ⭐ One leaving is one settle: a second ask while the first is still
+     * finding the house JOINS it. A played body destroyed with its line still
+     * up asks twice in one tick — the drop, then the teardown — and both
+     * would pay, because a destroyed hand's shift cannot be claimed.
+     */
     public leaveShifts(): Promise<void> {
-      return employedLogic().leaveShifts(this as unknown as Stuff);
+      if (this.leaving !== null) return this.leaving;
+      const settle = employedLogic()
+        .leaveShifts(this as unknown as Stuff)
+        .finally(() => {
+          this.leaving = null;
+        });
+      this.leaving = settle;
+      return settle;
     }
 
     /**
@@ -958,8 +974,7 @@ export function EmployedMixin<TBase extends MixinConstructor>(Base: TBase) {
           console.error('Employed: the leaving settle failed', err),
         );
       }
-      const sup = (Base.prototype as { onDestruct?: () => void }).onDestruct;
-      if (typeof sup === 'function') sup.call(this);
+      super.onDestruct();
     }
 
     /** Every Business this actor buys for (position `purchases: true`). */

@@ -19,6 +19,7 @@ import { LocomotionMode } from '../../platform/idea/LocomotionMode';
 import { ClimbableMixin } from '../../lib/locomotion/Climbable';
 import { SwimmableMixin } from '../../lib/locomotion/Swimmable';
 import Place from '../../lib/stuff/Place';
+import Location from '../../lib/place/Location';
 import Exit from '../../lib/boundary/Exit';
 import { MobileMixin } from '../../lib/spatial/Mobile';
 import { PropertiedMixin } from '../../lib/stuff/Propertied';
@@ -165,8 +166,8 @@ describe('LocomotionApi — loaded-traversal drain (engageAround)', () => {
   });
 
   it('a CARRIED traverse (a rider moved by its mount) drains nothing', async () => {
-    const here = makeStuff(() => new Place());
-    const there = makeStuff(() => new Place());
+    const here = makeStuff(() => new Location());
+    const there = makeStuff(() => new Location());
     const bearer = bearerOf(() => new MobileBearer());
     ContainmentApi.move(bearer, here);
     overload(bearer);

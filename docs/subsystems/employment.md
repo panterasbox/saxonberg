@@ -799,7 +799,13 @@ browser until the live drive found it. See
   `Avatar.onLinkdead` (a dropped line), from the signed-out body's
   retirement **before its save** (controllers-are-io D30: otherwise the
   record said on-shift and a return's `clock off` paid the whole absence),
-  and from the mixin's `onDestruct` (an unloaded hand). Before it, a player who clocked on and
+  and from the mixin's `onDestruct` (an unloaded hand; a player's too since
+  sweep-2, #265). ⚠ **One leaving is one settle**: a second ask while the
+  first is still finding the house joins it — a player destroyed with the
+  line still up asks twice in one tick, and a destroyed hand's shift cannot
+  be claimed, so both would pay. A **death** settles it before the body is
+  saved, for the same reason a sign-out does: a record saved on shift is
+  paid for the whole time dead. Before it, a player who clocked on and
   logged out was paid for every hour away at `clock off` (walked: 290
   zorkmids for minutes in the world), and an unloaded hand took its open
   shift's wage with it. The shift ends even when the wage cannot settle;

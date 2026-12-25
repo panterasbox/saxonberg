@@ -19,12 +19,13 @@ import type { Stuff } from '../../lib/stuff/Stuff';
 import { ContainmentApi } from '../containment';
 import { makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
 import { ContactsMixin } from '../../lib/social/Contacts';
+import { SensorMixin } from '../../lib/message/Sensor';
 import { Agent } from '../../lib/stuff/Agent';
 import { ContainableMixin } from '../../lib/spatial/Containable';
 
 const ids = (ms: { stuff: Stuff }[]): string[] => ms.map((m) => m.stuff.stuffId);
 
-class Keeper extends ContactsMixin(ContainableMixin(Agent)) {}
+class Keeper extends ContactsMixin(ContainableMixin(SensorMixin(Agent))) {}
 
 describe('MQL relations (B1)', () => {
   let world: MqlWorld;

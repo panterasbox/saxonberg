@@ -25,8 +25,8 @@
  * ⭐ Two things a session leans on are NOT here, by the owner's rulings
  * (sweep-2 H1, H2): the periodic save is the body of record's alone
  * (`PrimaryAvatar` — a shade and a circle body save nothing), and the
- * parked state is the family's (`Avatar`) until H2's open question is
- * answered (a shade can cross into a circle, so it can be parked today).
+ * parked state is the family's (`Avatar`: a shade can cross into a circle,
+ * so it can be parked too).
  * The session only ASKS whether its body is parked ({@link isParked}).
  *
  * ⚠ The host is typed: every member below reads a capability the avatar
@@ -136,12 +136,6 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
     /** Mint the once-ever first-arrival deed and the account's membership. */
     protected abstract recordFirstArrival(startingLocation: StartingLocation): Promise<void>;
 
-    /** Bring the body's own clocks to the moment the session left. */
-    protected abstract settleToLeaving(): void;
-
-    /** Hold the body at the surface of the water it is in, if it is in water. */
-    protected abstract holdIfInWater(): Promise<void>;
-
     /**
      * Is this body standing in for a player who is wearing another one —
      * parked while its player is inside a circle (sandbox Decision P)? The
@@ -158,6 +152,14 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
      * night it is not linkdead, or the freeze would hold its own night. */
     public override isLinkdead(): boolean {
       return this._inNight ? false : super.isLinkdead();
+    }
+
+    /**
+     * @hook A played body whose player is gone is held absent: its sleep
+     * clock stands still until the session returns or the night is billed.
+     */
+    protected override isHeldAbsent(): boolean {
+      return super.isHeldAbsent() || this.isLinkdead();
     }
 
     /**
@@ -232,7 +234,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
     public set leftAtS(value: number) {
       this._leftAtS = value;
     }
-    protected _leftAtS = 0;
+    private _leftAtS = 0;
 
     /** The game second this body was last had by a live session (sleep D11). */
     public getLeftAtS(): number {
@@ -1031,7 +1033,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
     /** The pending re-check of a signed-out body something is still holding here. */
     private signOutRecheck: ScheduleHandle | null = null;
 
-    protected clearSignOutRecheck(): void {
+    private clearSignOutRecheck(): void {
       if (this.signOutRecheck) ScheduleApi.cancel(this.signOutRecheck);
       this.signOutRecheck = null;
     }
@@ -1095,7 +1097,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
         // body is linkdead here, so one reconcile restamps every cursor to now
         // (the freeze integrates nothing), and the held window of a drop is
         // wound back out of its clocks — the saved body is the body that left.
-        this.settleToLeaving();
+        this.settleToLeaving(this._leftAtS);
         // A shift ends with the sign-out, before the save: the record must say so,
         // or the return reads on-shift and `clock off` pays the whole absence.
         await this.leaveShifts();
@@ -1160,6 +1162,21 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       if (this.isDestroyed() || this.hasLiveSession()) return;
       if (this.signOutRecheck) return;
       void this.retireSignedOutBody();
+    }
+
+    /**
+     * @hook The session goes with the body: its connections let go — which is
+     * a drop, so {@link onLinkdead} runs — then its timers, after them
+     * because that drop books one. Chains `super`.
+     */
+    public override onDestruct(): void {
+      // Snapshot — detach() mutates the underlying set via removeInteractive.
+      for (const interactive of [...this.getInteractives()]) {
+        interactive.detach();
+      }
+      this.clearSignOutRecheck();
+      this.clearDropGrace();
+      super.onDestruct();
     }
   }
   return PlayerMixin;

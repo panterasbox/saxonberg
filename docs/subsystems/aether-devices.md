@@ -128,7 +128,7 @@ means go; otherwise the **typed line** is kept in `heldOutbound` (capped at
 on*, *charge it*, *that phone runs only for its owner*, *`apps install
 messages`*.
 
-Arriving: `Avatar.filterMessage` asks `holdIfUnreachable` **before** the
+Arriving: `CommsMixin.filterMessage` asks `holdIfUnreachable` **before** the
 sense gate, so a frame over the aether (`verbal-esp`, `emotive-esp`) that
 cannot be taken now goes to `heldInbound` (capped at 200, overflow counted)
 instead of being dropped. Every producer is covered without being touched.

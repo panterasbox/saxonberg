@@ -244,7 +244,7 @@ export class ChattelLogic extends ApiLogic {
   /**
    * ⭐ The teaching line (persistence-model D12): the person who owns this
    * good, setting it down themselves somewhere that does not keep it, is
-   * told what "kept" means — at most twice, then never (`Avatar.teachOnce`).
+   * told what "kept" means — at most twice, then never (`Environment.teachOnce`).
    * Nothing is said for a good carried, or left where it keeps.
    */
   private async teachKept(good: Stuff & Chattel): Promise<void> {

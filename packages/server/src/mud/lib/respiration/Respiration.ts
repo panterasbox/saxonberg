@@ -1205,7 +1205,7 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
       // reach patch) the body goes with it and holding costs nothing; in a
       // place whose water runs past, holding against it costs drag, and a
       // body that is not holding — floating, held up, spent — is swept.
-      const place = MixinApi.isContainable(self) ? self.getContainer() : null;
+      const place = this.bodyPlace();
       const v = Math.abs(medium.currentMps ?? 0);
       const carried = place !== null && MixinApi.isMovingPlace(place);
       if (!carried && v > CURRENT_SLACK_MPS && place !== null && MixinApi.isMovingWater(place)) {
@@ -1260,7 +1260,7 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
       }
       if (nowS - this._drowningSinceS >= RESPIRATION_DEFAULTS.DROWNING_RESPONSE_SEC) {
         this._drowningSinceS = null;
-        const place = MixinApi.isContainable(self) ? self.getContainer() : null;
+        const place = this.bodyPlace();
         if (place !== null && MixinApi.isWaterPlace(place)) {
           void place.takeUnder(self).then((under) => {
             if (!under) return;
@@ -1342,6 +1342,30 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
     }
 
     /**
+     * Bring this body up and hold it at the surface of the water it is in,
+     * if it is in water (underwater D11) — nobody is in it to tread. The
+     * place's own act; a body on dry ground is left alone.
+     */
+    protected async holdIfInWater(): Promise<void> {
+      try {
+        const self = this as unknown as Stuff;
+        const medium = BiomeApi.mediumFor(self);
+        if (!medium.immersed || medium.tag !== 'water') return;
+        const place = this.bodyPlace();
+        if (place !== null && MixinApi.isWaterPlace(place)) await place.holdAtSurface(self);
+      } catch {
+        // A hold that fails leaves the body where it was — the drain is
+        // frozen while linkdead in any case.
+      }
+    }
+
+    /** What this body is in — the place, the vessel, the arms — or `null`. */
+    private bodyPlace(): (Stuff & Container) | null {
+      const self = this as unknown as Stuff;
+      return MixinApi.isContainable(self) ? self.getContainer() : null;
+    }
+
+    /**
      * ⭐ The drowning grab (D28): a body in the drowning response climbs
      * whoever else is in the water within reach to get its head up — the
      * rescuer now treads for two, and is the next to be spent. *Reach,
@@ -1349,7 +1373,7 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
      */
     private grabNearest(): void {
       const self = this as unknown as Stuff;
-      const place = MixinApi.isContainable(self) ? self.getContainer() : null;
+      const place = this.bodyPlace();
       if (place === null || !MixinApi.isContainer(place)) return;
       for (const other of place.getContents()) {
         if (other === self || !MixinApi.isRespiration(other)) continue;
@@ -1375,7 +1399,7 @@ export function RespirationMixin<TBase extends NestingConstructor<Stuff & Vitals
     /** The clingers still here and still drowning. */
     private liveClingers(): number {
       const self = this as unknown as Stuff;
-      const place = MixinApi.isContainable(self) ? self.getContainer() : null;
+      const place = this.bodyPlace();
       let n = 0;
       for (const id of [...this._clungBy]) {
         const who = place && MixinApi.isContainer(place)

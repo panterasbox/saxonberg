@@ -11,15 +11,13 @@ import { buildAllModes } from '../../locomotion/__tests__/test-helpers';
 import { CombatantMixin } from '../Combatant';
 import { MobileMixin } from '../../spatial/Mobile';
 import { ContainableMixin } from '../../spatial/Containable';
-import { ContainerMixin } from '../../spatial/Container';
+import Room from '../../place/Location';
 import { Idea } from '../../stuff/Idea';
 import Exit from '../../boundary/Exit';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
 import { makeStuff } from '../../security/__tests__/test-setup';
 import { LocomotionApi } from '../../../api/locomotion';
-
-class Room extends ContainerMixin(Idea) {}
 
 /** A fighter whose break is scripted: the engine's odds are not the point. */
 class Fighter extends CombatantMixin(MobileMixin(ContainableMixin(Idea))) {

@@ -29,7 +29,7 @@ let seq = 0;
 /** What the wake reconcile reads and writes, reached as the test's seam. */
 interface Night {
   wakeFromAbsence(): void;
-  settleToLeaving(): void;
+  settleToLeaving(leftAtS: number): void;
   _leftAtS: number;
   _nightLine: string | null;
 }
@@ -136,7 +136,7 @@ describe('logout is a night', () => {
     a.adjustReserve(SLEEP_RESERVE_KEY, Quantity.of(-80, '%'));
     n(a)._leftAtS = now; // the drop
     now += 24 * HOUR; // two real hours held: the window ends, the body retires
-    n(a).settleToLeaving();
+    n(a).settleToLeaving(n(a)._leftAtS);
     now += 10 * 60; // back ten minutes after the retire
     n(a).wakeFromAbsence();
     // A full night's refill (8 h at the floor's quality, × 0.8 too warm, as

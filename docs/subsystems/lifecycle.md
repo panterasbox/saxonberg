@@ -463,10 +463,14 @@ it to the top-host while that's mid-destruct, then R2.3 self-heal
 nulls its container). If that nested-HI case becomes real, lift
 the rule into `ContainmentApi.move` as a chokepoint.
 
-Mixin-side overrides chain via `super.onDestruct?.call(this)` — the
-hook is optional, so the chain bottoms out cleanly at any class
-that doesn't declare one. Don't call `super` unless an ancestor
-mixin actually defines `onDestruct`.
+⭐ **Every override of `onDestruct` chains `super.onDestruct()`** — a class
+and a mixin alike, always. `Stuff` ships the no-op terminal, so the chain
+bottoms out cleanly and no layer has to know whether one beneath it
+defines the hook. `lint:hook-chains` holds un-chained `onDestruct`
+overrides at **zero** (sweep-2; an `Avatar` that did not chain left every
+player's group listeners and open shifts behind, #265). ⚠ A chain that now
+runs may repeat an act an outer layer already did: ask whether each link is
+safe to reach twice before adding one.
 
 ## ⭐ A signed-out body is destructed; a linkdead body stays (D30)
 

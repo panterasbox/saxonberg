@@ -19,7 +19,7 @@ import { Mixins, type MixinConstructor } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
 import type { Container } from './Container';
 import type { Containable } from './Containable';
-import type { VetoResult } from '../errors';
+import { ContentError, type VetoResult } from '../errors';
 import type { EntryVeto } from '../boundary/Exitable';
 import type Exit from '../boundary/Exit';
 import type { TraversalGuard } from '../boundary/Exit';
@@ -320,6 +320,8 @@ export function MobileMixin<TBase extends MixinConstructor<Stuff & Containable>>
      * The mover's movement settings: the standing pace and what runs on
      * arrival. Player-overridable via `settings`; NPCs read the schema
      * default through `resolveSetting`'s non-Environment fallback.
+     * (`FocusedMixin` runs the arrival command; the key stays declared here
+     * because `settings list` groups by the declaring class — sweep-2 D61.)
      */
     static settings: SettingsSchemaEntry[] = [
       {
@@ -620,6 +622,19 @@ async function crossExit(
   // it routes through `StuffApi.singleton(path)` which clones if
   // needed.
   const destination = await exit.resolveDestination();
+  // ⭐ The far side speaks the crossing's protocol (sweep-2 D12): it may
+  // refuse an entry and it witnesses one. Every place and every vessel you
+  // can stand in composes it, and an exitable vessel may only stand in
+  // another (`ContainmentLogic`), so a far side that does not is a row that
+  // is wrong, told to whoever holds the place the way leaves.
+  if (!MixinApi.isExitable(destination)) {
+    throw new ContentError(
+      (source as Stuff | null)?.getTemplatePath() ?? exit.stuffId,
+      'exits',
+      `'${exit.getDirection()}' leads to ${destination.getTemplatePath() ?? destination.stuffId}, ` +
+        'which is not a place or a vessel anything can enter',
+    );
+  }
 
   // Traversal-time fallback for the mutual-exit invariant. Fires
   // only when the source has at least one exit still awaiting
@@ -640,10 +655,8 @@ async function crossExit(
   // on a body LEAVING OF ITS OWN ACCORD (the water's *swim for it*), so the
   // act asks it (`LocomotionApi.go`). A body the water carries out of itself,
   // or a fight throws out, is not leaving — it is moved (#375).
-  if (MixinApi.isExitable(destination)) {
-    const into = await entryGuard(destination.canEnter(mover, exit), mode);
-    if (!into.ok) return into;
-  }
+  const into = await entryGuard(destination.canEnter(mover, exit), mode);
+  if (!into.ok) return into;
 
   // ⭐ One line for the whole party, built from the move (alpha-places W9):
   // the departure before anything moves, the arrival once the riders, the
@@ -749,7 +762,7 @@ async function crossExit(
   // Post-move traversal notifications — each a witness with a default on
   // its protocol (sweep-2 D12), asked directly.
   if (MixinApi.isExitable(source)) source.onExited(mover, exit);
-  if (MixinApi.isExitable(destination)) destination.onEntered(mover, exit);
+  destination.onEntered(mover, exit);
   mover.onTraversed(exit);
 
   // ⭐ (cleanliness D15) Feet carry the ground. Wet earth where you were

@@ -45,7 +45,7 @@ with a line saying what that means, `look in <thing>` says the same of its
 inside, the Explore card's place section carries a *kept* row
 ([navigation-card.md](./navigation-card.md)), and the first time you set
 your own good down somewhere that keeps nothing, a teach-once line
-(`Avatar.teachOnce`, the `hints.kept` setting) says so — once, and once
+(`Environment.teachOnce`, the `hints.kept` setting) says so — once, and once
 more on a later game day, then never.
 
 ### Goods on the WALL and ON a surface

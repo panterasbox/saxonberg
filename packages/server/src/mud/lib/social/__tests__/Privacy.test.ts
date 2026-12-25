@@ -18,6 +18,7 @@ import { NotifyPolicyMixin } from '../NotifyPolicy';
 import { PersonaMixin } from '../../character/Persona';
 import { AdvancementMixin } from '../../advancement/Advancement';
 import { Idea } from '../../stuff/Idea';
+import { SensorMixin } from '../../message/Sensor';
 import type { Stuff } from '../../stuff/Stuff';
 import { StuffApi } from '../../../api/stuff';
 import { AccessApi } from '../../../api/access';
@@ -33,7 +34,7 @@ import { asSystem, makeStuff, makeStuffAtPath } from '../../security/__tests__/t
 import { ProfileLogic } from '../../../platform/idea/api/ProfileLogic';
 import { ExecutionContextApi } from '../../../api/execution-context';
 
-class Person extends PrivacyMixin(NotifyPolicyMixin(ContactsMixin(EnvironmentMixin(AdvancementMixin(PersonaMixin(Idea)))))) {}
+class Person extends PrivacyMixin(NotifyPolicyMixin(ContactsMixin(EnvironmentMixin(AdvancementMixin(PersonaMixin(SensorMixin(Idea))))))) {}
 
 const KINDS: PrivacyKind[] = ['history', 'competence', 'standing', 'renown'];
 

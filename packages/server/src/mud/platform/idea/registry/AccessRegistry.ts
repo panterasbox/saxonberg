@@ -227,7 +227,7 @@ export default class AccessRegistry extends AccessRegistryBase {
    * ⭐ {@link canAtPath} for MANY paths at once (forums W12c): the same
    * legs per path — the agent's extent, the self-home root, the covering
    * owner, the venue-records carve-out — but each DISTINCT owner is asked
-   * once, as `ParcelRegistry.extentsHeldBy` asks it. Chat's and Post's
+   * once, as `ParcelRegistry.institutionExtentsHeldBy` asks it. Chat's and Post's
    * subject list asked the owner question per subject; most subjects share
    * a handful of owners, and an organization's or an office's answer is a
    * read, so 29 subjects cost ~1.7 s warm (4.7 s at load 9). The distinct

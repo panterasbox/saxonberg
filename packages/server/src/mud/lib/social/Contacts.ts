@@ -37,12 +37,16 @@ import type { CommandContributions } from '../../api/command';
 import { RelatingMixin, type HeldRelation, type RelatedSet } from '../relation/Relating';
 import { StuffApi } from '../../api/stuff';
 import { PlayerApi } from '../../api/player';
+import { MessageApi } from '../../api/message';
+import { ReactionApi } from '../../api/reaction';
 import type { Stuff } from '../stuff/Stuff';
 import { CallSecurity } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import { ExecutionContextApi } from '../../api/execution-context';
 import { ProxyApi } from '../../api/proxy';
 import type { GroupChangeHandle } from './GroupProvider';
+import type { Sensing } from '../message/Sensor';
+import type { MessageFrame } from '@saxonberg/types';
 
 /**
  * Per-entry source of provenance. `self` = added by the owner via
@@ -174,7 +178,9 @@ const KeepsContactCallers = SecurityPolicies.AnyOf(
 
 // mixin-order: outside PartyMemberMixin -- relationsFor, relatedBy, groupRefOf: this layer wraps the inner one's
 // mixin-order: outside AetherHostMixin -- relationsFor, relatedBy: this layer wraps the inner one's
-export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
+// mixin-order: outside SensorMixin -- filterMessage: a line from somebody you ignore is dropped before the sense gate is asked
+// mixin-order: outside CommsMixin -- filterMessage: ignoring goes first, so an ignored line is never held
+export function ContactsMixin<TBase extends MixinConstructor<Sensing>>(Base: TBase) {
   class ContactsMixin extends RelatingMixin(Base) implements Contacts {
     static _mixinName = 'ContactsMixin';
 
@@ -295,6 +301,42 @@ export function ContactsMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     public ignores(speaker: Stuff): boolean {
       return this.lists(IGNORED_LIST, speaker);
+    }
+
+    /**
+     * ⭐ Ignore goes first (moderation-go-live D9): a line from someone on
+     * your `ignored` list is dropped before anything else asks about it — so
+     * it is never held, never recorded, never delivered — and nobody is told.
+     * Everything else falls through unchanged.
+     */
+    protected filterMessage(frame: MessageFrame): MessageFrame | null {
+      return this.ignoresSpeakerOf(frame) ? null : super.filterMessage(frame);
+    }
+
+    /**
+     * Is this a communicative frame (speech, a channel line, a DM, an emote)
+     * from somebody this person ignores? The speaker is the act's (the
+     * reaction layer's line → speaker), else the frame's own `speaker` ref;
+     * a line that names nobody — an anonymous channel post — names nobody
+     * here either, so ignoring can never unmask one.
+     */
+    private ignoresSpeakerOf(frame: MessageFrame): boolean {
+      if (this.contactsByLabel(IGNORED_LIST).length === 0) return false;
+      if (frame.tags?.includes('audience:actor')) return false;
+      if (!MessageApi.isCommunicative(frame.topic)) return false;
+      const commandId = frame.meta?.commandId;
+      // ⛔ A channel line names its speaker on its payload or not at all: the
+      // act ring knows who posted an ANONYMOUS line, and reading it here would
+      // drop that line for whoever ignores its author — unmasking by omission.
+      const act =
+        commandId !== undefined && frame.meta?.channelId === undefined
+          ? ReactionApi.actInfo(commandId)
+          : null;
+      const ref = (frame.payload as { speaker?: { stuffId?: unknown } } | undefined)?.speaker;
+      const speakerId = act?.subjectId ?? (typeof ref?.stuffId === 'string' ? ref.stuffId : null);
+      if (speakerId === null) return false;
+      const speaker = StuffApi.findById(speakerId);
+      return speaker !== undefined && this.ignores(speaker);
     }
 
     public blocks(sender: Stuff): boolean {

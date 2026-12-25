@@ -7,9 +7,10 @@ import { describe, it, expect, vi } from 'vitest';
 import { GroupApi } from '../../../api/group';
 import { ContactsMixin, type ContactEntry } from '../Contacts';
 import { Idea } from '../../stuff/Idea';
+import { SensorMixin } from '../../message/Sensor';
 import { makeStuff } from '../../security/__tests__/test-setup';
 
-class ContactsOwner extends ContactsMixin(Idea) {}
+class ContactsOwner extends ContactsMixin(SensorMixin(Idea)) {}
 
 function avatarEntry(playerId: string, label: string): ContactEntry {
   return {

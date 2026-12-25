@@ -43,6 +43,9 @@ import { MixinApi, type AnyConstructor } from '../../api/mixin';
 import { Unshadowable } from '../security/decorators';
 import type { CommandContributions } from '../../api/command';
 import { SubscriptionApi } from '../../api/subscription';
+import { MessageApi } from '../../api/message';
+import { WorldClockApi } from '../../api/worldclock';
+import type { Mml } from '../../api/mml';
 
 /**
  * Supported value types for a schema entry. `struct` / `list` are
@@ -171,6 +174,16 @@ export interface Environment {
    * snapshot carries (tooltips D5).
    */
   clientMirroredSettings(): Record<string, unknown>;
+  /**
+   * ⭐⭐ **Teach a rule once, then never nag** (persistence-model N11/D12):
+   * say `line` to this person if the hint `key` has been shown on no game
+   * day yet, or on exactly one EARLIER day — so at most twice, never twice
+   * in a day, then never again. The days live in the setting `hints.<key>`,
+   * which the host declares. Returns whether it spoke. `opts.times` lowers
+   * the ceiling: a line that is a moment rather than a rule (the TPA's first
+   * jump) is said once, ever (`times: 1`).
+   */
+  teachOnce(key: string, line: Mml, opts?: { times?: number }): boolean;
 
   setVar(name: string, value: string): void;
   unsetVar(name: string): void;
@@ -549,6 +562,19 @@ export function EnvironmentMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       SubscriptionApi.fireFieldChange(this, 'settings', was, undefined);
       this.pushMirror(entry);
+    }
+
+    /** See {@link Environment.teachOnce}. */
+    teachOnce(key: string, line: Mml, opts?: { times?: number }): boolean {
+      const me = this as unknown as Stuff;
+      const setting = `hints.${key}`;
+      const shown = (this.getSetting<unknown[]>(setting) ?? []).filter((d): d is number => typeof d === 'number');
+      const today = Math.floor(WorldClockApi.getNow().rawValue() / 86_400);
+      const times = Math.min(2, Math.max(1, opts?.times ?? 2));
+      if (shown.length >= times || shown.includes(today)) return false;
+      this.setSetting(setting, [...shown, today], me);
+      MessageApi.scene(me).topic('sense.survey').toSelf(line).send();
+      return true;
     }
 
     /**

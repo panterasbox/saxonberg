@@ -115,7 +115,7 @@ estate, with `setPlace` / `placedIn` / `evictToStorage` /
 `isOwnerPersisted` on this facade and `place` + `pin` columns on the
 `chattel` row. All of it retired: `followCustody` now derives **title
 only** (and, for a person setting their own good down somewhere that
-keeps nothing, says the teach-once *Not kept* line — `Avatar.teachOnce`,
+keeps nothing, says the teach-once *Not kept* line — `Environment.teachOnce`,
 the `hints.kept` setting), and the residency pin for a good that keeps
 itself (a kept animal) moved onto its own record
 (`holder_snapshots.pinned`, [residency.md](./residency.md)).

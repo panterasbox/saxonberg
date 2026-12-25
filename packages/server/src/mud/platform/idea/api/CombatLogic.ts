@@ -2852,9 +2852,9 @@ function venueOf(anchor: Stuff | null | undefined): Stuff | null {
 }
 
 /**
- * Presence-dispatch an optional venue hook (DECISION G — the
- * `callTraverseHook` shape: present → called, absent → skipped; the base
- * `Place` is untouched; a shadow defining the hook participates).
+ * Presence-dispatch an optional venue hook (DECISION G: present → called,
+ * absent → skipped; the base `Place` is untouched; a shadow defining the
+ * hook participates).
  */
 function callVenueHook(
   room: Stuff,

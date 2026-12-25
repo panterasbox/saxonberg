@@ -418,7 +418,7 @@ a tune) is in the public log.
 Two reserved contact lists on the person, `ignored` and `blocked` (see
 [contacts.md](./contacts.md)); either follows the person across their
 characters. **Ignore** drops every communicative frame from that speaker in
-`Avatar.filterMessage` — never held, recorded or backfilled; an anonymous
+`ContactsMixin.filterMessage` — never held, recorded or backfilled; an anonymous
 channel line names nobody and is never dropped (ignoring cannot unmask).
 A **player's** list names only a person the player could name (D25): by line,
 an anonymous line or a speaker they do not recognize (a stranger, a disguise

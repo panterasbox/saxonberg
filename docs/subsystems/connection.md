@@ -1056,13 +1056,21 @@ heap by class (`Runtime.queryObjects`, destroyed included) is how this was found
 ### Avatar.onDestruct
 
 When something destructs an Avatar (a sign-out, a death, test cleanup),
-`Avatar.onDestruct` flushes the belief working set, unregisters from
-`PlayerApi`, and detaches every still-connected Interactive (the body of
-record's override cancels the periodic persist-back timer first); it saves
-nothing (money-sweep D8). The detach (`interactive.detach`) loop
-guarantees no Interactive is left holding `holder = avatar` after
-the avatar is gone, so the witness pipeline stays consistent even
-if a caller didn't drop the connections first.
+**every layer it is made of tears down, each once** (sweep-2, #265 —
+`Avatar.onDestruct` used to stop the chain). Outermost first:
+`PrimaryAvatar` cancels the periodic persist-back timer · `Avatar` flushes
+the belief working set, forgets a guest's map and unregisters from
+`PlayerApi` · `PlayerMixin` detaches every still-connected Interactive, then
+cancels the session's timers (the sign-out recheck, the drop's grace) ·
+`ContactsMixin` stops listening to the person's groups · `EmployedMixin`
+settles a shift still open. It saves nothing (money-sweep D8).
+
+The detach (`interactive.detach`) loop guarantees no Interactive is left
+holding `holder = avatar` after the avatar is gone, so the witness pipeline
+stays consistent even if a caller didn't drop the connections first. ⚠ That
+detach IS a drop — `onLinkdead` runs inside the teardown — so the grace is
+cancelled after it, and the shift is asked to settle twice in one tick; the
+two asks are one settle (`Employed.leaveShifts`, [employment.md](./employment.md)).
 
 ### Auto-save lifecycle
 
@@ -1089,10 +1097,10 @@ Three knobs are set explicitly:
   pile-ups if a save runs long.
 
 `stopAutoSave()` cancels the handle via `ScheduleApi.cancel`. It's
-called from `Avatar.onDestruct` before the existing detach loop.
+called from `PrimaryAvatar.onDestruct`, before the family's teardown.
 
 **Concurrent saves are acceptable.** The periodic timer, the
-linkdead-driven `onDestruct` save, and any manual `eval avatar.save()`
+save at a drop (`onLinkdead`), and any manual `eval avatar.save()`
 can run in parallel; each produces a valid full-state snapshot. The
 correctness invariant — synchronous capture before the first await —
 lives in `PersistableApi.capture`'s implementation; MongoDB's

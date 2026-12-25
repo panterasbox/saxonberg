@@ -10,16 +10,13 @@
  * connection drops.
  */
 
-import { Quantity } from '../quantity';
 import { ShelledCharacter } from "../shell/ShelledCharacter";
 import { NamedMixin } from "../description/Named";
 import { PlayerApi } from "../../api/player";
 import { SandboxApi } from "../../api/sandbox";
-import { ConnectionApi } from "../../api/connection";
 import { StuffApi } from "../../api/stuff";
 import { ContainmentApi } from "../../api/containment";
 import { MixinApi } from "../../api/mixin";
-import { BiomeApi } from "../../api/biome";
 import type { Containable } from "../spatial/Containable";
 import type { Stuff, EvictionContext } from "../stuff/Stuff";
 import type { VetoResult } from "../errors";
@@ -28,15 +25,10 @@ import type { Container } from "../spatial/Container";
 import { SpeciesApi } from "../../api/species";
 import AetherImplant from "../../platform/thing/AetherImplant";
 import { MessageApi } from "../../api/message";
-import { MagicApi } from "../../api/magic";
-import { Mml } from "../../api/mml";
-import { WorldClockApi } from "../../api/worldclock";
 import {
   SettingTypes,
   type SettingsSchemaEntry,
 } from "../shell/Environment";
-import { CardApi } from "../../api/card";
-import { ReactionApi } from "../../api/reaction";
 import { RecordApi } from "../../api/record";
 import { PersistableMixin } from "../persistence/Persistable";
 import { ForkableMixin } from "../persistence/Forkable";
@@ -52,7 +44,7 @@ import { AetherHostMixin } from "../augmentation/AetherHost";
 import { CredentialWalletMixin } from "../credential/CredentialWallet";
 import { CommsMixin } from "../comms/Comms";
 import { CitizenMixin } from "../governance/Citizen";
-import { ContactsMixin, IGNORED_LIST } from "../social/Contacts";
+import { ContactsMixin } from "../social/Contacts";
 import { WardrobeMixin } from "../slot/Wardrobe";
 import { NotifyPolicyMixin } from "../social/NotifyPolicy";
 import { PrivacyMixin } from "../social/Privacy";
@@ -65,7 +57,6 @@ import type { MortalArc } from "../mortality/MortalArc";
 import type {
   EnvelopeTemplate,
   MessageFrame,
-  ResultDisplay,
   RoutingRule,
 } from "@saxonberg/types";
 import { DEFAULT_ROUTING } from "@saxonberg/types";
@@ -301,7 +292,13 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /**
-   * Command provider for Avatar-specific commands (diagnostic/system)
+   * Command provider for Avatar-specific commands (diagnostic/system).
+   *
+   * ⚠ Which class contributes a verb is also WHERE it stands in
+   * `affordances` and `which me`, so moving one of these to a shell mixin
+   * re-orders a list a player reads (sweep-2 D61). The body verbs
+   * (`analyze` … `fit`) stay for another reason: a contribution on
+   * `Character` is every NPC's too (D62).
    */
   static commandContributions: CommandContributions = {
     self: [
@@ -459,27 +456,10 @@ export default abstract class Avatar extends AvatarBase {
    */
   public override async onRestored(): Promise<void> {
     await super.onRestored();
-    // The air the night is slept in, quilt and all: the seat's warmth is a
-    // runtime offset nothing has re-derived yet on a body just restored.
-    if (MixinApi.isThermalRegulation(this)) await this.refreshAmbient();
     this.wakeFromAbsence();
     // The whole record is back: the apps on the line re-arm what they kept
     // (the line's notice; the person names no app).
     this.notifyAppsRestored();
-  }
-
-  /**
-   * ⭐ The linkdead freeze for the sleep stock (organism-sleep D2), on the
-   * class that owns linkdead: the body lingers but its clock is paused —
-   * re-stamp so the away-gap never accumulates (the metabolism's rule).
-   */
-  public override reconcileSleep(): void {
-    if (this.isLinkdead()) {
-      const now = this.metabolicNowSeconds();
-      if (now !== null) this.sleepStampS = now;
-      return;
-    }
-    super.reconcileSleep();
   }
 
   /**
@@ -653,10 +633,11 @@ export default abstract class Avatar extends AvatarBase {
    * save backstop the body of record arms at `enter` (`PrimaryAvatar`,
    * sweep-2 H1). Resolved once at `startAutoSave()` time; mid-session
    * changes don't restart the timer (documented limitation). ⚠ The KEY
-   * stays declared here for now: `settings list` groups by the declaring
-   * class, so moving it would re-head its line and drop it from a shade's
-   * and a circle body's list — a change a player sees, put to the owner
-   * (sweep-2 W6a).
+   * stays declared here (the owner, 2026-12-25): `settings list` groups by
+   * the declaring class, so moving it would re-head its line and drop it
+   * from a shade's and a circle body's list — a change a player sees. The
+   * `hints.*` keys stay for the same reason; what writes them is
+   * `EnvironmentMixin.teachOnce`.
    *
    * ⚠ `spoiler.appetite` sits here for a MECHANICAL reason, not a
    * conceptual one: the schema walk is over the host's prototype chain,
@@ -1081,51 +1062,6 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /**
-   * ⭐ Held, never silent (aether-devices D8). A frame that came over the
-   * aether and cannot be taken now — no tuner, Messages missing, a screen
-   * you cannot see — is HELD by the person's comms before the sense gate
-   * would drop it, and delivered under *"While you were away…"* when it
-   * can be. Every producer (a dm, a channel line, a remote emote, a forum
-   * notice) is covered without being touched. Everything else falls
-   * through to the sense gate unchanged.
-   *
-   * ⭐ Ignore goes first (moderation-go-live D9): a line from someone on
-   * your `ignored` list is dropped before anything else asks about it — so
-   * it is never held, never recorded, never delivered — and nobody is told.
-   */
-  protected override filterMessage(frame: MessageFrame): MessageFrame | null {
-    if (this.ignoresSpeakerOf(frame)) return null;
-    if (this.holdIfUnreachable(frame)) return null;
-    return super.filterMessage(frame);
-  }
-
-  /**
-   * Is this a communicative frame (speech, a channel line, a DM, an emote)
-   * from somebody this person ignores? The speaker is the act's (the
-   * reaction layer's line → speaker), else the frame's own `speaker` ref;
-   * a line that names nobody — an anonymous channel post — names nobody
-   * here either, so ignoring can never unmask one.
-   */
-  private ignoresSpeakerOf(frame: MessageFrame): boolean {
-    if (this.contactsByLabel(IGNORED_LIST).length === 0) return false;
-    if (frame.tags?.includes("audience:actor")) return false;
-    if (!MessageApi.isCommunicative(frame.topic)) return false;
-    const commandId = frame.meta?.commandId;
-    // ⛔ A channel line names its speaker on its payload or not at all: the
-    // act ring knows who posted an ANONYMOUS line, and reading it here would
-    // drop that line for whoever ignores its author — unmasking by omission.
-    const act =
-      commandId !== undefined && frame.meta?.channelId === undefined
-        ? ReactionApi.actInfo(commandId)
-        : null;
-    const ref = (frame.payload as { speaker?: { stuffId?: unknown } } | undefined)?.speaker;
-    const speakerId = act?.subjectId ?? (typeof ref?.stuffId === "string" ? ref.stuffId : null);
-    if (speakerId === null) return false;
-    const speaker = StuffApi.findById(speakerId);
-    return speaker !== undefined && this.ignores(speaker);
-  }
-
-  /**
    * The played body's delivery — `HasInteractiveMixin`'s sends a frame to
    * the holder's own connections as it is; a person's also records it,
    * stamps its feeds, and reaches the live body while this one is parked.
@@ -1218,8 +1154,10 @@ export default abstract class Avatar extends AvatarBase {
   }
 
   /**
-   * Cleanup hook. Cancels the periodic-save timer, unregisters from
-   * PlayerApi, and detaches every live Interactive.
+   * @hook The person's own reaping: the beliefs flushed, a guest's map
+   * forgotten, the `PlayerApi` slot given up. Chains `super`: the session's
+   * half (`PlayerMixin` — its timers, its connections), then every layer
+   * beneath (the groups stop listening, an open shift is settled — #265).
    *
    * ⚠ It saves NOTHING (money-sweep D8). A save from here could not write:
    * a capture awaits before its snapshot, and by then the body is
@@ -1227,7 +1165,7 @@ export default abstract class Avatar extends AvatarBase {
    * `PersistableApi.retire` (sign-out), which snapshots and destructs in
    * one tick; a death saves the drained body before it reverts.
    */
-  public onDestruct(): void {
+  public override onDestruct(): void {
     // Final-flush + evict the identity-memory working set (fire-and-
     // forget — `onDestruct` is synchronous).
     void this.evictAndFlushBeliefs().catch((err) => {
@@ -1237,7 +1175,6 @@ export default abstract class Avatar extends AvatarBase {
       );
     });
 
-    this.clearSignOutRecheck();
     // A guest's map lives only in memory for the visit — the visit is over.
     if (this.getIsGuest()) {
       const ownerKey = this.mapOwnerKey();
@@ -1248,65 +1185,7 @@ export default abstract class Avatar extends AvatarBase {
         });
     }
     PlayerApi.unregisterAvatar(this);
-    // Snapshot — detach() mutates the underlying set via removeInteractive.
-    for (const interactive of [...this.interactives]) {
-      interactive.detach();
-    }
-  }
-
-  /** Bring the body's own clocks to the moment the session left (sleep D11). */
-  protected override settleToLeaving(): void {
-    let now: number;
-    try {
-      now = WorldClockApi.getNow().rawValue();
-    } catch {
-      // @quiet no world clock (a bare test): nothing to settle.
-      return;
-    }
-    // Every clock the BODY froze while linkdead, brought to now (the freeze
-    // integrates nothing), then wound back to the drop. ⚠ The body's own
-    // clocks only (found by the finalize audit): what it carries was never
-    // frozen (food spoiled through the window, honestly), and winding it
-    // back would bill the window twice.
-    this.reconcileMetabolism();
-    this.getConsciousness();
-    if (MixinApi.isThermalRegulation(this)) this.reconcileThermalRegulation();
-    if (MixinApi.isThermal(this)) this.reconcileThermal();
-    if (MixinApi.isCaster(this)) this.reconcileFaculty();
-    if (this._leftAtS > 0 && this._leftAtS < now) this.shiftOwnClocks(this._leftAtS - now);
-  }
-
-  /**
-   * ⭐⭐ **Teach a rule once, then never nag** (persistence-model N11/D12):
-   * say `line` to this person if the hint `key` has been shown on no game
-   * day yet, or on exactly one EARLIER day — so at most twice, never twice
-   * in a day, then never again. The days live in the setting `hints.<key>`.
-   * Returns whether it spoke. `opts.times` lowers the ceiling: a line
-   * that is a moment rather than a rule (the TPA's first jump) is said
-   * once, ever (`times: 1`).
-   */
-  public teachOnce(key: string, line: Mml, opts?: { times?: number }): boolean {
-    const setting = `hints.${key}`;
-    const shown = (this.getSetting<unknown[]>(setting) ?? []).filter((d): d is number => typeof d === "number");
-    const today = Math.floor(WorldClockApi.getNow().rawValue() / 86_400);
-    const times = Math.min(2, Math.max(1, opts?.times ?? 2));
-    if (shown.length >= times || shown.includes(today)) return false;
-    this.setSetting(setting, [...shown, today], this);
-    MessageApi.scene(this).topic("sense.survey").toSelf(line).send();
-    return true;
-  }
-
-  /** Bring this body up and hold it at the surface of the water it is in. */
-  protected override async holdIfInWater(): Promise<void> {
-    try {
-      const medium = BiomeApi.mediumFor(this);
-      if (!medium.immersed || medium.tag !== 'water') return;
-      const place = this.getContainer();
-      if (place !== null && MixinApi.isWaterPlace(place)) await place.holdAtSurface(this);
-    } catch {
-      // A hold that fails leaves the body where it was — the drain is
-      // frozen while linkdead in any case.
-    }
+    super.onDestruct();
   }
 
   /* ── sandbox parking (Decision P) ──

@@ -761,6 +761,17 @@ async function divideBody(
   // whoever took it.
   if (body.isDestroyed()) return;
 
+  // The shift ends with the life, before the save, as it does at a sign-out:
+  // the wage is settled to now and the record says off shift. Saved on shift,
+  // the record was paid again — for the whole time dead — the next time a
+  // body stood up from it left (a dead relog's swap, or a `clock off`).
+  if (MixinApi.isEmployed(body)) {
+    await body.leaveShifts().catch((err: unknown) =>
+      console.warn(`ConditionLogic: the dying hand's shift did not settle: ${String(err)}`),
+    );
+    if (body.isDestroyed()) return;
+  }
+
   // (e) — the drained, empty body and its arc.
   try {
     await avatar.save();

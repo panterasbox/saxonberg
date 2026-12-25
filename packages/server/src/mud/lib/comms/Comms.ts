@@ -23,6 +23,7 @@
 import { AETHER_MODALITIES, AETHER_MESSAGE_TOPICS } from "../message/Aether";
 import type { MixinConstructor } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
+import type { Sensing } from "../message/Sensor";
 import { Refusal } from "../errors";
 import { MessageApi } from "../../api/message";
 import { Mml } from "../../api/mml";
@@ -129,7 +130,7 @@ export interface Comms {
    * Hold `frame` if it came over the aether and cannot be taken now —
    * appended to `heldInbound` and dropped from delivery. Returns whether
    * it was held. Also notices when anything held can now go, and
-   * schedules the flush. Asked by the person's `filterMessage` (D8).
+   * schedules the flush. Asked by this layer's `filterMessage` (D8).
    */
   holdIfUnreachable(frame: MessageFrame): boolean;
 
@@ -226,7 +227,8 @@ interface SendBlock {
   carrier?: string;
 }
 
-export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
+// mixin-order: outside SensorMixin -- filterMessage: a line that cannot be taken now is held before the sense gate would drop it
+export function CommsMixin<TBase extends MixinConstructor<Stuff & Sensing>>(Base: TBase) {
   class CommsMixin extends Base implements Comms {
     static _mixinName = "CommsMixin";
 
@@ -521,6 +523,19 @@ export function CommsMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
         reach.through.every((c) => c.getManifestsAs() !== "known");
       if (onlyScreens && !this.canReadAScreen()) return "cannot-see";
       return null;
+    }
+
+    /**
+     * ⭐ Held, never silent (aether-devices D8). A frame that came over the
+     * aether and cannot be taken now — no tuner, Messages missing, a screen
+     * you cannot see — is HELD before the sense gate would drop it, and
+     * delivered under *"While you were away…"* when it can be. Every producer
+     * (a dm, a channel line, a remote emote, a forum notice) is covered
+     * without being touched. Everything else falls through to the sense gate
+     * unchanged.
+     */
+    protected filterMessage(frame: MessageFrame): MessageFrame | null {
+      return this.holdIfUnreachable(frame) ? null : super.filterMessage(frame);
     }
 
     holdIfUnreachable(frame: MessageFrame): boolean {
