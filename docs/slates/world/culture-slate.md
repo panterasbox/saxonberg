@@ -617,7 +617,7 @@ Tolla's culture, modeled in full. Order of work:
 
 ## Reuse ledger for the plan (culture and language, 2026-12-23)
 
-From the [culture-language requirements](../../requirements/culture-language-requirements.md). Every row is one the plan
+From the culture-language requirements (retired at MR !923's merge). Every row is one the plan
 must account for: reuse, generalize, or say why genuinely new.
 
 | concept | already doing it | this build |

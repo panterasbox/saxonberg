@@ -337,6 +337,6 @@ Shipped by the culture-language build (`build/culture-language`,
 2026-12-23): culture, language and script as document kinds (W1), names
 from a culture's tiered bank with the nine species banks deleted (W2), the
 upbringing and `lint:no-degree` (W3), holidays on the game calendar and the
-`observes` brain (W6), the Ministry of Culture (W7). Plan:
-`docs/plans/culture-language-plan.md`; requirements:
-`docs/requirements/culture-language-requirements.md`.
+`observes` brain (W6), the Ministry of Culture (W7). MR !923 (its plan and
+requirements retired at the merge; deferred seams live in the culture,
+language and Dave's Bar slates).

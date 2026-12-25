@@ -1,6 +1,6 @@
 /**
  * ⭐ The culture-language soak drive — the requirements' three span steps
- * (docs/requirements/culture-language-requirements.md § Soak drive), run by
+ * (MR !923; the requirements doc retired at its merge), run by
  * the soak lane after merge (`pnpm wire:soak culture-language`), never
  * before one.
  *

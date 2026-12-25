@@ -1,6 +1,7 @@
 /**
  * ⭐ The culture-language blocking drive — the requirements' eighteen steps
- * (docs/requirements/culture-language-requirements.md § Blocking drive), one
+ * (MR !923; the requirements doc retired at its merge — see
+ * docs/subsystems/culture.md and language.md), one
  * test per step, in order, each approved line asserted word for word.
  *
  * Player-tagged steps act through player verbs only; staged steps use the

@@ -231,5 +231,5 @@ Shipped by the culture-language build (`build/culture-language`,
 (W1), `LinguistMixin` (W3), `say --in` and the per-listener render in
 `Scene` (W4), scripts as rows, `scriptRefusalFor` and the tally board (W5).
 It replaces the August `Language` singleton that was designed and never
-built, and `Marked`'s `MARK_SCRIPTS` table. Plan:
-`docs/plans/culture-language-plan.md`.
+built, and `Marked`'s `MARK_SCRIPTS` table. MR !923 (its plan and requirements
+retired at the merge; deferred seams live in the language and culture slates).
