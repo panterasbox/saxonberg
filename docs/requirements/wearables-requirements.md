@@ -222,8 +222,8 @@ order takes a day, and the maker hands it over the next time you are in the shop
 (walking her on the cobbled yard)
 The mare throws a shoe. She goes lame on the near fore.
 > order shoeing for mare
-Jory lifts the mare's foot, trims the hoof and fits a hot shoe; the smoke smells of burnt horn.
-You pay Jory 4z.
+Garrick lifts the mare's foot, trims the hoof and fits a hot shoe; the smoke smells of burnt horn.
+You pay Garrick 4z.
 > look mare
 … She is shod all round.
 (by hand, at the forge)
@@ -239,10 +239,10 @@ The mare slips on the wet stone and scrambles up.
 > wear canvas shoes
 canvas shoes was not cut for a body like yours — it will not go on.   (shipped refusal)
 > order shoeing for me
-Jory lifts your hoof onto his knee, trims it and fits a hot shoe.
-You pay Jory 4z.
+Garrick lifts your hoof onto his knee, trims it and fits a hot shoe.
+You pay Garrick 4z.
 (a satyr's cloven hoof takes a shoe in two halves, as an ox's does)
-Jory fits a two-piece shoe to each of your cloven hooves.
+Garrick fits a two-piece shoe to each of your cloven hooves.
 ```
 
 **Footing and the trip**
@@ -376,7 +376,7 @@ Its readings are its wearer's.
 
 Garment sizes **S, M, L**; shoe sizes **1–5**; **the Clock** app; **timer, stopwatch, alarm**; **reminder**,
 **snooze**; **wristwatch**, **smartwatch**, **hourglass**, **alarm clock**; **calluses**; reading channels
-**pulse, calm, body**; **horseshoe**, **farrier** (Jory, placeholder), **studs**; **lame**; the cobbler
+**pulse, calm, body**; **horseshoe**, **farrier** (Garrick, placeholder), **studs**; **lame**; the cobbler
 **Ottilie Marrow** (shipped);
 **footing** (docs only — the player sees ground, not a word for the system).
 

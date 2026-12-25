@@ -26,7 +26,13 @@ requirements' table *The remaining lines*, shipped as written.
 | G6 | Anyone on shift at the shop hands a finished order over; it is kept with no expiry. |
 | G7 | Approved lines in the requirements. A line in neither the transcript nor that table is still a product gap. |
 | G8 | `wind`/`adjust` are the timepiece's, not innate (D26). |
-| G9 | Tolla's boots follow the culture build's merge. |
+| G9 | ✅ Unblocked: culture-language !923 merged (6d5a61d88e) and is merged in here. Tolla wears `hold-boots` (`C/panterasbox-lounge/content/world/lounge/{agent/tolla,thing/garment/hold-boots}.yaml`); W2 cuts them to her. |
+
+**After the culture merge (2026-12-25):** `lint:no-degree` refuses code that shows, ranks or gates by a person's
+culture; content cites a culture's claims with `expresses:` (`lint:cultures`). It changed `Character.ts`, `Cast.ts`
+and `CalendarController.ts` (holidays) — re-read them, the line numbers in Grounding predate it. Run `reset:db`
+before the first world: `/address/terminus` moved from test-fixtures to the `cultures` pack. The farrier is
+**Garrick** (placeholder): Jory is now on the bar's staff.
 
 **The four P2 host flags are accepted** (owner, same message): born size on `OrganismMixin`; `FootingMixin` on
 `Creature`; the distance walked on `FootingMixin`; `cutToFoot` and `tread` on `WearableMixin`. The conditional one
@@ -565,7 +571,7 @@ is code, not a row field.
   `docs/subsystems/time.md`, `docs/plans/repair-*.md`. Composed paths: grep the **segments** `mayfield-row`,
   `cobbler`, `pocket-watch`, `university-avenue/cmd`, `university-avenue/idea/cmd` under `packages/wire`, `e2e`,
   `TF/src` — each hit is rewritten in W0. `lint:wire-content` and `lint:content-refs` are the gates.
-- **D38 — The testbed's new content.** Marrow's (a place off the testbed street), Jory at the works with a tariff,
+- **D38 — The testbed's new content.** Marrow's (a place off the testbed street), Garrick at the works with a tariff,
   the yard's horse made the shod mare, the yard floored in setts with a loose cobble and wet stone, a glass-strewn
   floor in the hall, the shop's size run, the five timepieces, a centaur and a satyr Extra.
 - **D39 — Staging tools** (`testharness`, test world only): `body measure <who> [<stature> <foot>]` (set / read);
@@ -706,7 +712,7 @@ dragonborn's and the cat's sole forms; the barefoot Cast derivation. *Acceptance
 `feat(wearables): bare feet, blisters and calluses`.
 
 **W6 — Hooves and horseshoes.** D23. Module `slots:`; `hoof-cloven`; hoof modules on the horse rows; `horn`;
-`Horseshoe`, its recipe and rows (plain, studded, two-piece); `fit` on a body; `shoeing`; Jory and his tariff; the
+`Horseshoe`, its recipe and rows (plain, studded, two-piece); `fit` on a body; `shoeing`; Garrick and his tariff; the
 shod mare; the centaur and satyr Extras. *Acceptance:* drive 17a–17c. *Commit:* `feat(wearables): hooves wear;
 the farrier shoes horses and hooved people`.
 
@@ -743,7 +749,7 @@ ground, exertion, sleep, time, calendar, retail, instrumentation, aether-devices
 | commission | `order`, `menu` | Marrow's tariff in her room | `services: { boots: commission, shoes: commission }`, `makes:` | the tariff row; recipe by cited path | `order`'s shipped args |
 | footing | — (on its own) | — | hazard rows in a place's `props:` | staged with the place | — |
 | glass | `drop` | shipped | glass's and terracotta's `brokenTemplate` → `Shards` rows | at the break | — |
-| shoeing | `order`, `forge`, `fit` | Jory's tariff; forge and anvil; the horseshoe in hand | tariff row, recipe row, horseshoe rows | cited paths | `fit`'s `whole` must admit `FootingMixin` — ⚠ the fail-closed link |
+| shoeing | `order`, `forge`, `fit` | Garrick's tariff; forge and anvil; the horseshoe in hand | tariff row, recipe row, horseshoe rows | cited paths | `fit`'s `whole` must admit `FootingMixin` — ⚠ the fail-closed link |
 | `wind`, `adjust` | the two views | `MechanicalMovementMixin.commandContributions` — ⚠ a subclass with its own static shadows a base class's (the `SewingTool` note); mixins union, so the contribution must stay on the **mixin** | timepiece rows | shipped | `requires: [affords]` (shipped) |
 | wrist | `wear --left` | shipped | slots on the plan; `slotClaims` on watch rows | plan | `wear`'s `requires: WearableMixin` — a watch class must compose it |
 | Clock | `timer`, `stopwatch`, `alarm` | ⚠ the three views must reach a person with **no** Clock (to count, and to be told they have nothing) — contributed `self` by `Character`; the app adds nothing but its state | app row, listing, `installedApps` in `PrimaryAvatar.yaml` | restore re-hosts | `<span>` parsed by `WorldClockApi.durationSeconds`' grammar; a required arg with no default fails closed and silent — bare forms are separate rules |
