@@ -16,7 +16,22 @@
  * `shout(text, target?)` is the loud cousin — `speech.vocal` topic,
  * high `meta.acousticDb` so the sound walk can propagate across rooms.
  *
+ * ⭐ A shout carries; a whisper is private (ruling 37). A shout's room
+ * hears it as ever, and the rooms within earshot hear it by the audible
+ * walk (`Scene.toAudible` with `carried`): *"From the north, someone
+ * shouts, "…""* while the words carry, *"From the north, a distant
+ * shout."* past them. A whisper's bystanders get *"X whispers something
+ * to Y."* and a payload with no `text` — never the words.
+ *
  * All three stamp `meta.modality = 'hearing'` for sensorium gating.
+ *
+ * ⭐ `say`, `whisper` and `shout` each take a language (culture-language
+ * D4, ruling 36): the speaker must know it (`language-not-spoken`), and each
+ * listener hears the words or *"X says something in the hold tongue."* by
+ * whether they know it (`Scene.inLanguage`). A set phrase is heard as words
+ * by everyone; a common language (the trade tongue) is plain speech,
+ * unstamped. The aether (`dm`, `tell`, a channel) always arrives in the
+ * common tongue and takes no language.
  *
  * Scope follows the Containable-wins rule (§7.3): a Containable speaker
  * addresses peers in its environment; a pure-Container speaker (a
@@ -37,11 +52,19 @@ import { ReactionApi } from '../../api/reaction';
 import { ExecutionContextApi } from '../../api/execution-context';
 import { BiomeApi } from '../../api/biome';
 import type { CommandContributions } from '../../api/command';
+import type { Language } from '../culture/Language';
+import type { ActRefusal } from '../craft/ActPlan';
 
 export interface Vocal {
-  say(text: string, target?: Stuff): VocalResult;
-  whisper(text: string, target?: Stuff): VocalResult;
-  shout(text: string, target?: Stuff): VocalResult;
+  /**
+   * Speak aloud. `language`, when it is not a common one, is the language
+   * spoken — refused `language-not-spoken` unless this speaker knows it.
+   */
+  say(text: string, target?: Stuff, language?: Language): SpeechResult;
+  /** Speak quietly — in `language` as {@link Vocal.say} does. */
+  whisper(text: string, target?: Stuff, language?: Language): SpeechResult;
+  /** Speak loudly — in `language` as {@link Vocal.say} does. */
+  shout(text: string, target?: Stuff, language?: Language): SpeechResult;
   /** Can this voice be heard now — breath to drive it, a medium to carry it? */
   canVocalize(): VocalResult;
 }
@@ -71,6 +94,9 @@ export const VOCAL_DB = {
 export type VocalResult =
   | { ok: true }
   | { ok: false; reason: 'no-breath' | 'no-air'; line: string };
+
+/** What speech did: a voice's answer, or the language it does not speak. */
+export type SpeechResult = VocalResult | ActRefusal<'language-not-spoken', { language: string }>;
 
 export function VocalMixin<TBase extends MixinConstructor>(Base: TBase) {
   return class VocalMixin extends Base {
@@ -116,30 +142,33 @@ export function VocalMixin<TBase extends MixinConstructor>(Base: TBase) {
       return { ok: true };
     }
 
-    say(text: string, target?: Stuff): VocalResult {
+    say(text: string, target?: Stuff, language?: Language): SpeechResult {
       return vocalEmit(this as unknown as Stuff, text, {
         topic: 'speech.vocal',
         verb: 'say',
         acousticDb: VOCAL_DB.say,
         target,
+        language,
       });
     }
 
-    whisper(text: string, target?: Stuff): VocalResult {
+    whisper(text: string, target?: Stuff, language?: Language): SpeechResult {
       return vocalEmit(this as unknown as Stuff, text, {
         topic: 'speech.vocal',
         verb: 'whisper',
         acousticDb: VOCAL_DB.whisper,
         target,
+        language,
       });
     }
 
-    shout(text: string, target?: Stuff): VocalResult {
+    shout(text: string, target?: Stuff, language?: Language): SpeechResult {
       return vocalEmit(this as unknown as Stuff, text, {
         topic: 'speech.vocal',
         verb: 'shout',
         acousticDb: VOCAL_DB.shout,
         target,
+        language,
       });
     }
   };
@@ -150,6 +179,8 @@ interface VocalEmitOptions {
   verb: 'say' | 'whisper' | 'shout';
   acousticDb: number;
   target?: Stuff;
+  /** The language spoken, if one was named; a common one is plain speech. */
+  language?: Language;
 }
 
 /**
@@ -161,7 +192,13 @@ function vocalEmit(
   speaker: Stuff,
   text: string,
   opts: VocalEmitOptions,
-): VocalResult {
+): SpeechResult {
+  // A common language is the speech everyone shares: plain speech. Any
+  // other the speaker must know — asked before anything else.
+  const language = opts.language === undefined || opts.language.common ? undefined : opts.language;
+  if (language !== undefined && !(MixinApi.isLinguist(speaker) && speaker.knowsLanguage(language))) {
+    return { ok: false, reason: 'language-not-spoken', facts: { language: language.inWords() } };
+  }
   // ⭐ The admission question (moderation-go-live D2), before a sound is
   // made: a muted speaker's line reaches nobody, and the refusal is the
   // notice. Thrown — the command's root words it from its row.
@@ -190,18 +227,28 @@ function vocalEmit(
   const verbThird = opts.verb === 'say' ? 'says' : `${opts.verb}s`;
 
   const target = opts.target;
+  // ` in the hold tongue` — after the address, before the words.
+  const tongue = language ? ` in ${language.inWords()}` : '';
   let selfBody: Mml;
   let peersBody: Mml;
   let targetBody: Mml | undefined;
+  // What is heard of it with no words in it: a listener who does not know
+  // the language, and every bystander to a whisper (ruling 37).
+  let peersSomething: Mml;
+  let targetUnheard: Mml | undefined;
   if (target) {
     const targetName = Mml.actor(target);
-    selfBody = Mml.compose`You ${verbSelf} to ${targetName}, ${speechFragment}`;
-    peersBody = Mml.compose`${Mml.actor(speaker)} ${verbThird} to ${targetName}, ${speechFragment}`;
-    targetBody = Mml.compose`${Mml.actor(speaker)} ${verbThird} to you, ${speechFragment}`;
+    selfBody = Mml.compose`You ${verbSelf} to ${targetName}${tongue}, ${speechFragment}`;
+    peersBody = Mml.compose`${Mml.actor(speaker)} ${verbThird} to ${targetName}${tongue}, ${speechFragment}`;
+    targetBody = Mml.compose`${Mml.actor(speaker)} ${verbThird} to you${tongue}, ${speechFragment}`;
+    peersSomething = Mml.compose`${Mml.actor(speaker)} ${verbThird} something to ${targetName}${tongue}.`;
+    if (language) targetUnheard = Mml.compose`${Mml.actor(speaker)} ${verbThird} something to you${tongue}.`;
   } else {
-    selfBody = Mml.compose`You ${verbSelf}, ${speechFragment}`;
-    peersBody = Mml.compose`${Mml.actor(speaker)} ${verbThird}, ${speechFragment}`;
+    selfBody = Mml.compose`You ${verbSelf}${tongue}, ${speechFragment}`;
+    peersBody = Mml.compose`${Mml.actor(speaker)} ${verbThird}${tongue}, ${speechFragment}`;
+    peersSomething = Mml.compose`${Mml.actor(speaker)} ${verbThird} something${tongue}.`;
   }
+  const peersUnheard = language ? peersSomething : undefined;
 
   const scene = MessageApi.scene(speaker)
     .topic(opts.topic)
@@ -218,7 +265,45 @@ function vocalEmit(
     scene.toTarget(target, targetBody);
   }
 
-  if (MixinApi.isContainable(speaker)) {
+  // ⭐ In a language, each listener hears the words or the unheard line
+  // (D4). A set phrase is known by sound to everyone: words for all.
+  const setPhrase = language !== undefined && language.isSetPhrase(text);
+  if (language) {
+    if (setPhrase) scene.inLanguage(language);
+    else {
+      scene.inLanguage(language, {
+        target: targetUnheard,
+        peers: peersUnheard,
+        contents: peersUnheard,
+        audible: peersUnheard,
+      });
+    }
+  }
+
+  if (opts.verb === 'whisper') {
+    // ⭐ A whisper is private (ruling 37): the bystanders see that you
+    // whispered, and never the words — not in the line, not in the frame.
+    const unworded = {
+      speaker: MessageApi.refOf(speaker),
+      ...(target ? { target: MessageApi.refOf(target) } : {}),
+    };
+    if (MixinApi.isContainable(speaker)) scene.toPeers(peersSomething, unworded);
+    else if (MixinApi.isContainer(speaker)) scene.toContents(peersSomething, unworded);
+    else throw new Error('VocalMixin requires composition with Container or Containable');
+  } else if (opts.verb === 'shout' && MixinApi.isContainable(speaker)) {
+    // ⭐ A shout carries (ruling 37): the room hears it as it always has
+    // (the peers frame), and the rooms within earshot by the audible walk — the words while
+    // they still carry, from someone they cannot see; past that, a distant
+    // shout.
+    const someone = (direction: string): Mml =>
+      Mml.compose`From the ${direction}, someone ${verbThird}${tongue}, ${speechFragment}`;
+    const someoneUnheard = (direction: string): Mml =>
+      Mml.compose`From the ${direction}, someone ${verbThird} something${tongue}.`;
+    scene.toPeers(peersBody).toAudible(peersBody, {
+      descriptor: opts.verb,
+      carried: { words: someone, ...(language && !setPhrase ? { unheard: someoneUnheard } : {}) },
+    });
+  } else if (MixinApi.isContainable(speaker)) {
     scene.toPeers(peersBody);
   } else if (MixinApi.isContainer(speaker)) {
     scene.toContents(peersBody);

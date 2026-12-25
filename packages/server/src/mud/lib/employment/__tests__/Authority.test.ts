@@ -288,13 +288,13 @@ describe('EmploymentApi.holdsAuthority — the four-kind matrix', () => {
 
   it('entity — matches the named templatePath and nothing else', async () => {
     const dave = makeStuffAtPath(() => new EmployedHost(), '/npc/dave');
-    const mara = makeStuffAtPath(() => new EmployedHost(), '/npc/mara');
+    const tolla = makeStuffAtPath(() => new EmployedHost(), '/npc/tolla');
     const ref: PrincipalRef = { kind: 'entity', path: '/npc/dave' };
     await expect(
       EmploymentApi.holdsAuthority(dave as unknown as Stuff, ref),
     ).resolves.toBe(true);
     await expect(
-      EmploymentApi.holdsAuthority(mara as unknown as Stuff, ref),
+      EmploymentApi.holdsAuthority(tolla as unknown as Stuff, ref),
     ).resolves.toBe(false);
   });
 

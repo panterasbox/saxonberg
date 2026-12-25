@@ -29,6 +29,8 @@ import type { PositionData } from '../../employment/Position';
 import { Stuff as StuffBase, type Stuff } from '../../stuff/Stuff';
 import EventRegistry from '../../../platform/idea/registry/EventRegistry';
 import { EventApi } from '../../../api/event';
+import { WorldClockApi } from '../../../api/worldclock';
+import { Quantity } from '../../quantity';
 
 const WORKS = '/test/seats/idea/works';
 const SMITH = '/test/seats/agent/smith';
@@ -182,25 +184,39 @@ describe('seatsOf', () => {
 });
 
 describe('cover — `coveredBy: proprietor`', () => {
-  it('⭐ the proprietor does an unmanned seat’s shift duties, only while on shift', async () => {
+  /** Pin the clock to a weekday hour (0 = the calendar's first day). */
+  function atClock(weekday: number, hour: number): void {
+    vi.spyOn(WorldClockApi, 'getNow').mockReturnValue(Quantity.of(weekday * 86_400 + hour * 3_600, 's'));
+  }
+
+  it('⭐ the proprietor does a seat’s shift duties only while a rostered holder is absent, and only on shift (culture-language D8)', async () => {
     works(
       [
         { key: 'owner', label: 'owning', wageRate: 0 },
         smithSeat({ key: 'head', coveredBy: 'proprietor' }),
       ],
-      { appointingAuthority: { kind: 'entity', path: OWNER } } as never,
+      {
+        appointingAuthority: { kind: 'entity', path: OWNER },
+        rosterSlots: [{ positionKey: 'head', assignee: SMITH, schedule: [{ days: [0, 1, 2, 3, 4, 5, 6], hours: [6, 14] }] }],
+      } as never,
     );
     const owner = npc(OWNER);
     await owner.onCreate();
     owner.employments = [record('owner', 'off-shift')];
     await owner.reconcileSeats();
     expect(brains(owner)).toContain(DUTY);
+    atClock(0, 8); // the holder's slot is on, and the holder is nowhere
     expect(await beat(owner)).toEqual([]); // he is off: inventory waits
     owner.employments = [record('owner', 'on-shift')];
     expect(await beat(owner)).toEqual(['cand-nightly']);
-    // Somebody holding the seat comes on: he stops.
+    // The rostered holder comes on: he stops.
     const head = npc(SMITH);
     head.employments = [record('head', 'on-shift')];
+    expect(await beat(owner)).toEqual([]);
+    // ⭐ Out of the holder's hours nobody is absent: the seat's work waits,
+    // and he does not take it up (the rule before D8 covered it 14–6).
+    head.employments = [record('head', 'off-shift')];
+    atClock(0, 20);
     expect(await beat(owner)).toEqual([]);
   });
 

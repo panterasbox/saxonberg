@@ -33,6 +33,9 @@ const GroupApiCallers = SecurityPolicies.FromModule('/api/group#GroupApi');
 /** The kind a group is kept as (paths D5). */
 const GROUP_KIND = 'group';
 
+/** Where the Compact's committees keep their groups (paths D6). */
+const COMMITTEES = '/compact/committees';
+
 /** A group's own leaf — the path segment `group make <name>` types. */
 const NAME = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -393,6 +396,18 @@ export class GroupLogic extends ApiLogic {
       return { ok: true, facts: { path: `${home}/groups/${expanded}` } };
     }
     const paths = (await this.heldBy()).map((g) => g.path);
+    // ⭐ And a Compact committee whose PEN you hold names by its leaf too —
+    // the soul committee is the Minister of Culture's, the Prime Minister's
+    // while the seat is vacant: `group add soul <player>` (culture-language
+    // ruling 34; drive step 15 found it refused as *no group of yours*).
+    // ⚠ The pen is asked only of a committee the word NAMES (P36): a walk
+    // of every committee's pen per `group` line cost in proportion to the
+    // Compact, for an answer about one leaf.
+    for (const doc of await DocumentApi.listKept(GROUP_KIND, COMMITTEES)) {
+      const path = doc.getPath();
+      if (paths.includes(path) || GrammarApi.pathAmong(expanded, [path]).kind === 'none') continue;
+      if (await holdsPen(path)) paths.push(path);
+    }
     const answer = GrammarApi.pathAmong(expanded, paths);
     if (answer.kind === 'one') return { ok: true, facts: { path: answer.one } };
     if (answer.kind === 'tie') {

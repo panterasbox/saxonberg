@@ -12,19 +12,43 @@
 
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import {
-  MarkedMixin,
-  MARK_FORMS,
-  MARK_SCRIPTS,
-  COMMON_SCRIPT,
-} from '../Marked';
+import { MarkedMixin, MARK_FORMS } from '../Marked';
+import { CultureApi } from '../../../api/culture';
+import Cast from '../../../platform/agent/Cast';
+import Person from '../../../platform/idea/species/Person';
+import { readFileSync } from 'fs';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
+import { parse as parseYaml } from 'yaml';
 import { PerceptionApi } from '../../../api/perception';
 import { StuffApi } from '../../../api/stuff';
 import { ShadowApi } from '../../../api/shadow';
 import Good from '../../stuff/Good';
-import { makeStuff } from '../../security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath, withRootContext } from '../../security/__tests__/test-setup';
 
 class Signpost extends MarkedMixin(Good) {}
+
+const BRAILLE = '/platform/scripts/braille';
+const CIPHER = '/platform/scripts/cipher';
+const TALLY = '/culture/ninefold-hold/scripts/tally';
+const HOLD = '/culture/ninefold-hold/languages/hold-tongue';
+
+/** The script rows (and the language that names tally), as the store would serve them. */
+function rememberScripts(): void {
+  const scripts = CultureApi.scripts();
+  scripts.remember(BRAILLE, scripts.parse({ name: 'braille' }, BRAILLE));
+  scripts.remember(CIPHER, scripts.parse({ name: 'cipher' }, CIPHER));
+  scripts.remember(
+    TALLY,
+    scripts.parse({ name: 'tally script', described: 'carved tally script' }, TALLY),
+  );
+  const languages = CultureApi.languages();
+  const shipped = join(
+    dirname(fileURLToPath(import.meta.url)),
+    '../../../../../../content/cultures/content/ninefold-hold/languages/hold-tongue.yaml',
+  );
+  languages.remember(HOLD, languages.parse(parseYaml(readFileSync(shipped, 'utf8')) as Record<string, unknown>, HOLD));
+}
 
 describe('the two axes are independent', () => {
   beforeEach(() => {
@@ -32,25 +56,26 @@ describe('the two axes are independent', () => {
     StuffApi.clearAll();
   });
   afterEach(() => vi.restoreAllMocks());
+  beforeEach(rememberScripts);
 
   function sign(form?: string, script?: string): Signpost {
     const s = makeStuff(() => new Signpost());
     s.setMarkText('here lies nobody');
     if (form) s.setMarkForm(form);
-    if (script) s.setMarkScript(script);
+    if (script) void s.setMarkScript(script);
     return s;
   }
 
-  it('defaults are the ordinary case: inked, common', () => {
+  it('defaults are the ordinary case: inked, the common letters', () => {
     const s = sign();
     expect(s.getMarkForm()).toBe('inked');
-    expect(s.getMarkScript()).toBe(COMMON_SCRIPT);
+    expect(s.getMarkScript()).toBe('');
     expect(s.requiresLightToRead()).toBe(true);
   });
 
   it('BRAILLE is the proof: same form as raised letters, different system', () => {
-    const raised = sign('embossed', 'common');
-    const braille = sign('embossed', 'braille');
+    const raised = sign('embossed');
+    const braille = sign('embossed', BRAILLE);
     // Identical on the perceive axis…
     expect(raised.getMarkModalities()).toEqual(braille.getMarkModalities());
     expect(raised.requiresLightToRead()).toBe(false);
@@ -61,28 +86,20 @@ describe('the two axes are independent', () => {
   });
 
   it('a CIPHER is the mirror image — ordinary ink, unknown system', () => {
-    const c = sign('inked', 'cipher');
+    const c = sign('inked', CIPHER);
     expect(c.requiresLightToRead()).toBe(true); // perceive: unremarkable
-    expect(c.getMarkScript()).toBe('cipher'); // decode: the whole point
+    expect(c.getMarkScript()).toBe(CIPHER); // decode: the whole point
   });
 
-  it('both axes refuse an unknown value rather than silently defaulting', () => {
+  it('both axes refuse an unknown value rather than silently defaulting', async () => {
     const s = sign();
     expect(() => s.setMarkForm('carved-in-light')).toThrow(RangeError);
-    expect(() => s.setMarkScript('elvish')).toThrow(RangeError);
-    // …and a value corrupted in storage degrades to the ordinary case
-    // rather than throwing on every read.
-    s.markScript = 'nonsense';
-    expect(s.getMarkScript()).toBe(COMMON_SCRIPT);
+    // A script is a row: a path with no row is an authored citation that fails.
+    await expect(s.setMarkScript('/platform/scripts/elvish')).rejects.toThrow();
   });
 
-  it('the vocabularies stay small and named', () => {
+  it('the form vocabulary stays small and named', () => {
     expect(Object.keys(MARK_FORMS)).toEqual(['inked', 'embossed', 'both']);
-    expect(Object.keys(MARK_SCRIPTS)).toEqual([
-      'common',
-      'braille',
-      'cipher',
-    ]);
   });
 });
 
@@ -163,12 +180,63 @@ describe('the read is the thing’s (Readable, controller-liquidity W8)', () => 
     vi.spyOn(PerceptionApi, 'canMakeOutMarks').mockReturnValue(false);
     expect(await s.readFor(reader)).toEqual({ ok: false, reason: 'too-dark-to-read' });
     vi.spyOn(PerceptionApi, 'canMakeOutMarks').mockReturnValue(true);
-    s.setMarkScript('braille');
+    rememberScripts();
+    await s.setMarkScript(BRAILLE);
     expect(await s.readFor(reader)).toEqual({
       ok: false,
       reason: 'script-unknown',
-      facts: { script: 'braille' },
+      facts: { it: s, script: BRAILLE },
     });
     expect(await s.readFor(reader, 3)).toEqual({ ok: false, reason: 'not-a-book' });
+  });
+
+  describe('decode asks the reader (culture-language D5)', () => {
+    let seq = 0;
+    async function board(): Promise<Signpost> {
+      const s = makeStuff(() => new Signpost());
+      s.setMarkText('The count is true.');
+      s.setMarkForm('embossed');
+      rememberScripts();
+      await s.setMarkScript(TALLY);
+      vi.spyOn(PerceptionApi, 'canMakeOutMarks').mockReturnValue(true);
+      return s;
+    }
+    function person(): Cast {
+      const c = makeStuffAtPath(() => new Cast(), `/world/_test/agent/reader-${seq++}`);
+      c.setSpecies(makeStuffAtPath(() => new Person(), `/stuff/idea/species/_test/people-${seq++}`));
+      return c;
+    }
+
+    it('a script the reader knows of is NAMED, and its words withheld', async () => {
+      const s = await board();
+      expect(await s.readFor(person())).toEqual({
+        ok: false,
+        reason: 'script-named',
+        facts: { it: s, described: 'carved tally script' },
+      });
+      // A non-Linguist (an animal, a thing) reads only the common letters.
+      expect((await s.readFor(makeStuff(() => new Good()))).ok).toBe(false);
+    });
+
+    it('a reader whose language names the script reads the words', async () => {
+      const s = await board();
+      const knower = person();
+      await withRootContext(knower, 'addLanguage', () => knower.addLanguage(HOLD));
+      expect(await s.readFor(knower)).toEqual({
+        ok: true,
+        facts: { kind: 'marks', text: 'The count is true.', device: null, taught: null },
+      });
+    });
+
+    it('a knower of the hold tongue still cannot read braille', async () => {
+      const s = makeStuff(() => new Signpost());
+      s.setMarkText('do not send the cart');
+      rememberScripts();
+      await s.setMarkScript(BRAILLE);
+      vi.spyOn(PerceptionApi, 'canMakeOutMarks').mockReturnValue(true);
+      const knower = person();
+      await withRootContext(knower, 'addLanguage', () => knower.addLanguage(HOLD));
+      expect((await s.readFor(knower)) as { reason?: string }).toMatchObject({ reason: 'script-unknown' });
+    });
   });
 });

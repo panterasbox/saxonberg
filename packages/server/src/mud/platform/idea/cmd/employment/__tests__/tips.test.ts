@@ -45,7 +45,7 @@ import { Currency } from "../../../../../lib/banking/Currency";
 import { TestHarnessApi } from '../../../../../api/test-harness';
 
 const PATRON = '/platform/agent/Avatar/patron';
-const MARA = '/world/lounge/agent/mara';
+const TOLLA = '/world/lounge/agent/tolla';
 
 // A patron: a command giver that holds coin.
 class Patron extends SensorMixin(
@@ -144,7 +144,7 @@ describe('tips — the tip jar', () => {
   } {
     const loc = makeStuff(() => new Place());
     const patron = makeStuffAtPath(() => new Patron(), PATRON);
-    const bartender = makeStuffAtPath(() => new Bartender(), MARA);
+    const bartender = makeStuffAtPath(() => new Bartender(), TOLLA);
     const jar = makeStuff(() => new TipJar());
     ContainmentApi.move(patron, loc);
     ContainmentApi.move(bartender, loc);
@@ -187,7 +187,7 @@ describe('tips — the tip jar', () => {
     expect(coinIn(patron)).toBe(95);
     // Off every ledger — no account created for the server, no ledger
     // movement (cash is off the governed supply).
-    expect(await BankingApi.primaryAccountIdOf(MARA)).toBeNull();
+    expect(await BankingApi.primaryAccountIdOf(TOLLA)).toBeNull();
     expect(BankingApi.moneySupply(BankingApi.compactCurrency()).minor).toBe(supplyBefore);
   });
 
@@ -294,7 +294,7 @@ describe('tips — the tip jar', () => {
       ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new TipController()).execute({ amount: '9', eft: true } as never, ctx$)))(makeContext(patron, loc, 'tip')),
     );
 
-    const maraAcct = await BankingApi.primaryAccountIdOf(MARA);
+    const maraAcct = await BankingApi.primaryAccountIdOf(TOLLA);
     expect(maraAcct).not.toBeNull();
     expect(asSystem(() => BankingApi.balanceOf(maraAcct!)).minor).toBe(900);
   });
@@ -314,7 +314,7 @@ describe('tips — the tip jar', () => {
 
     expect(coinIn(jar)).toBe(0);
     expect(coinIn(patron)).toBe(2);
-    const maraAcct = await BankingApi.primaryAccountIdOf(MARA);
+    const maraAcct = await BankingApi.primaryAccountIdOf(TOLLA);
     expect(asSystem(() => BankingApi.balanceOf(maraAcct!)).minor).toBe(700);
   });
 });

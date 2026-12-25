@@ -41,7 +41,6 @@ data:
     A lean figure of unsettling beauty, skin warm-hued and faintly
     flushed, with a pair of curving horns and slow-burning ember eyes
     that carry an old, banked infernal heat.
-  nameBanks: [/species-and-names/name-banks/infernal, /species-and-names/name-banks/common]
   facultyProfile: { depth: high, serenity: mid, composure: low }
   # ⭐ Its field mark (species W5, D16): what tells one in any light you can
   # see a figure by — so a stranger knows the people as everyone does.

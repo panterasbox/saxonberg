@@ -337,6 +337,8 @@ behavior. Read the relevant doc before editing in its area.
   - [watershed.md](./docs/subsystems/watershed.md) — water that gets somewhere: zone elevation (and why `coords.z` is not it), the exact precipitation integral shared by soil and river, `Watercourse` (topology authored · direction derived · a compiled reachability set), flow + snowpack + derived navigability, the `Conduit` ladder (a sewer is the same object reversed) over the six-word `SupplyState`, storage as the build's one piece of state, rights (prior appropriation records · riparian derives), contamination by kind, and the three basins
   - [water-supply.md](./docs/subsystems/water-supply.md) — water that gets INTO a house and onto a field: the premises citation (fails closed), a tap implies its pipe (`PlumbedMixin`, on the room rung), chemistry and the kit, gates by an amount and the ditch's rota, soil inlets that pond and salt, wells on aquifers, sprinklers as rain in a circle
   - [river.md](./docs/subsystems/river.md) — the river as a LINE you are carried along: ⭐ only places are tracked (a reach patch is the water within hail, a moving place with a moving zone), one `Frame` protocol for chart and line, how anything moves is a trajectory, moving water is CHOSEN (`MovingWaterMixin`), small craft as things in water places (`paddle`), ships and the bar, ferries and the market boat, the water told by its character not its steps; ⭐ a mod imports only the mods it declares, the rest is a kernel protocol
+  - [culture.md](./docs/subsystems/culture.md) — a people as rows: the `culture` kind (claims cited by `expresses:`, conditions in the world's vocabulary, the ethos rules), one folder per culture under `/culture` (kind dirs one folder down), names from a culture's tiered bank, the upbringing (`raiseIn`), holidays and the holiday index, the Ministry of Culture, `lint:cultures` + `lint:no-degree` (nothing shows, ranks or gates by culture)
+  - [language.md](./docs/subsystems/language.md) — languages as texture, knowing yes/no (`LinguistMixin`): `say`/`whisper`/`shout --in` rendered per listener in `Scene` (words never ride a frame to a non-knower), set phrases, the aether always in the common tongue, scripts as rows (`scriptRefusalFor`)
   - [wiki.md](./docs/subsystems/wiki.md) — the community encyclopedia: typed subjects, the frozen render pipeline, the two-axis reveal model (capability DELETES / appetite TAGS) and its one gate, snippets vs components, sticky anchors, the `wiki` verb
 
 ## ⚠ Worktrees — read before committing
@@ -977,7 +979,7 @@ decided by which question it answers:
 | **where** | `/world/<place>` | localities and their rooms |
 | **who makes · who owns** | `/trade/<industry>` · `/corpo/<firm>` · `/guild/<name>` | industries, firms and guilds |
 | **how the world works** | **`/system/<system>`** | a named system other packs' content sits on |
-| what is written down | `/home` `/studio` `/wiki` `/compact` `/blueprints` `/expression` `/morality` | document trees; **no classes** |
+| what is written down | `/home` `/studio` `/wiki` `/compact` `/blueprints` `/expression` `/morality` `/culture` | document trees; **no classes** |
 
 ⭐ **The test for `/system/`** is that *a system is true whether or not
 anyone is participating in it*. A trade is practised by somebody and can

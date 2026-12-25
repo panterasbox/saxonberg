@@ -1,0 +1,12 @@
+{
+  "name": "@saxonberg/content-cultures",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The canonical cultures: Ninefold Hold (the hold tongue, tally script, First Cut, its homeland) and Terminus, the city every alpha player is raised in.",
+  "type": "module",
+  "dependencies": {
+    "@saxonberg/content-platform": "workspace:*",
+    "@saxonberg/server": "workspace:*",
+    "@saxonberg/types": "workspace:*"
+  }
+}

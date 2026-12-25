@@ -1,6 +1,6 @@
 # `bill <n>` — one delegation a delegate carries: the delegator, and the
 # member they named when it came along a chain (owner, 2026-12-17:
-# *Juno (through Mara)*).
+# *Juno (through Ash)*).
 facts:
   name: text
   through: text?

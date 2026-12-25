@@ -19,7 +19,7 @@ import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 const BUSINESS = '/world/lounge/idea/business';
 const BAR = '/world/lounge/place/bar';
 const DAVE = '/world/lounge/agent/dave';
-const MARA = '/world/lounge/agent/mara';
+const TOLLA = '/world/lounge/agent/tolla';
 
 class Worker extends EmployedMixin(Idea) {
   static _mixinName = 'Worker';
@@ -51,26 +51,26 @@ describe('EmploymentApi / EmploymentLogic', () => {
 
   it('hires an actor into a position (record materializes)', async () => {
     const biz = seedBusiness();
-    const mara = seedWorker(MARA);
-    const verdict = await biz.appoint(mara, 'bartender');
+    const tolla = seedWorker(TOLLA);
+    const verdict = await biz.appoint(tolla, 'bartender');
     const emp = verdict.ok ? verdict.employment : null;
     expect(emp?.positionKey).toBe('bartender');
     expect(emp?.status).toBe('employed');
-    const stored = mara.getEmployment(BUSINESS);
+    const stored = tolla.getEmployment(BUSINESS);
     expect(stored?.organizationPath).toBe(BUSINESS);
     expect(stored?.status).toBe('employed');
   });
 
   it('fires and quits by flipping status (history preserved)', async () => {
     const biz = seedBusiness();
-    const mara = seedWorker(MARA);
-    await biz.appoint(mara, 'bartender');
+    const tolla = seedWorker(TOLLA);
+    await biz.appoint(tolla, 'bartender');
 
-    await biz.dismiss(mara);
-    expect(mara.getEmployment(BUSINESS)?.status).toBe('fired');
+    await biz.dismiss(tolla);
+    expect(tolla.getEmployment(BUSINESS)?.status).toBe('fired');
 
-    await mara.quitJob(BUSINESS);
-    expect(mara.getEmployment(BUSINESS)?.status).toBe('quit');
+    await tolla.quitJob(BUSINESS);
+    expect(tolla.getEmployment(BUSINESS)?.status).toBe('quit');
   });
 
   it('finds the business operating at a location', () => {
@@ -83,7 +83,7 @@ describe('EmploymentApi / EmploymentLogic', () => {
     const biz = seedBusiness();
     const dave = seedWorker(DAVE);
     expect(EmploymentApi.businessOfProprietor(dave)).toBe(biz);
-    const stranger = seedWorker('/world/lounge/agent/remy');
+    const stranger = seedWorker('/world/lounge/agent/jory');
     expect(EmploymentApi.businessOfProprietor(stranger)).toBeNull();
   });
 
@@ -95,7 +95,7 @@ describe('EmploymentApi / EmploymentLogic', () => {
 
   it('grants the operator override to the Prime Minister\'s SEAT (an office, never the founder)', async () => {
     const biz = seedBusiness();
-    const stranger = seedWorker('/world/lounge/agent/remy');
+    const stranger = seedWorker('/world/lounge/agent/jory');
     const holds = vi.spyOn(CompactApi, 'holdsOffice').mockResolvedValue(false);
     await expect(biz.hasProprietor(stranger)).resolves.toBe(
       false,

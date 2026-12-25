@@ -3,7 +3,8 @@
 How a brand-new player gets a body and a name. Covers the post-login
 branch (roster vs. char-gen), the `embody` verb as a draft state
 machine, `Login` as the accumulator, the commit/spawn handoff, the
-species/name-bank substrate, and the cockpit's char-gen phase.
+species substrate, the name suggested from the upbringing culture's
+bank, the upbringing itself, and the cockpit's char-gen phase.
 
 This doc is the **intake** map. Sibling docs cover adjacent ground
 without overlap:
@@ -149,8 +150,9 @@ an optional `hint`, `validate` a value, and `job apply` it to the draft.
 There is **no `currentStep`, `activeStep`, `goBack`, or `promptFor`** —
 those belonged to the retired step model. Navigation is the client's
 job. `species.apply` is idempotent: re-setting the same species is a
-no-op, but *changing* species clears the now-stale downstream picks
-(name/surname/sex) and refreshes the suggestion.
+no-op, but *changing* species clears the now-stale downstream pick
+(`sex`). The name stays: it is the culture's, not the species'
+(culture-language W2).
 
 ### Idempotent / order-free semantics
 
@@ -508,8 +510,6 @@ the kind's portrait). char-gen reads:
 - `commonNames` — the roster keys/labels (`'human'`, `'elf'`, …).
 - `sexDeterminationSystem` — non-empty ⇒ the species is sexed ⇒ the
   `sex` field applies and offers male/female.
-- `nameBanks` (the `Personhood` capability's) — the paths of one or more
-  `name-bank` documents that feed the name suggester (`/species-and-names/name-banks/common`).
 - `illustration` — the bucket-relative key for the species portrait,
   surfaced on `CharGenOption.image` (the 3:4 detail-card slot). The client
   resolves it via `MEDIA_BASE_URL`; see [media.md](./media.md).
@@ -534,29 +534,38 @@ logic.** The dossier is built by `SpeciesApi.buildDossier(species, path)`
 illustration }`) and surfaces it, staying about draft state (read the
 choices, write the picks).
 
-### The name suggester + `NameBank`
+### The name suggester — the upbringing culture's bank
 
-`NameBank` (`lib/species/NameBank.ts`) is a value shape over a
-`documents` row of `kind: 'name-bank'` (content-packs wave 2 collapsed the
-former `name_banks` collection) — **not** inlined on the `Species` template (a
-shared "common human" bank can back several species). It holds `given`,
-`surname`, and `style` pools. `SpeciesApi.resolveNamePools(paths)` unions the pools
-for the species' `nameBanks`. Banks are installed from the
-`@saxonberg/content-species-and-names` content pack
-(`content/name-banks/<name>.yaml`) by the `PackApi` `name-bank` document
-kind, stored under the pack's root — see
-[content-packs.md](./content-packs.md). ⭐ **A bank is named by its PATH**, the
-document's only identity (owner, 2026-11-08): each is read the first time a
-species names it and cached until the installer's go-live, and a path with no
-bank is recorded in `errors` and skipped rather than dropped silently.
+⭐ **Names follow culture, never species** (culture-language D2). The
+config names one `upbringing: { culture, locality }`
+(`config/char-gen.yaml`: `/culture/terminus/cultures/terminus` at
+`/address/terminus` — every new player at alpha, no choice). The name is
+suggested from that culture's bank (`naming.bank` → a `name-bank`
+document, `CultureApi.nameBanks()`), **from the start and whatever the
+species**: `prepare` (every `embody` form) fills `draft.suggestion` when it is empty, and
+`EmbodyController.refreshSuggestion(draft, cfg, reroll?)` regenerates it on
+`embody name reroll`. `NameBank.suggest(realName)` biases the pick by the
+account name's first letter; `reroll()` draws without it. A config with no
+upbringing, or a culture with no bank, suggests nothing; a configured
+culture or bank with no row throws (an authored citation). There are no
+species name banks any more — the bank, its tiers and weights are
+[culture.md § Names](./culture.md).
 
-The suggester runs on `Species`: `suggestName(realName)` biases the
-pick by the player's real/account name (e.g. same initial), and
-`rerollName()` produces a fresh draw. `EmbodyController.refreshSuggestion`
-regenerates the suggestion onto the draft on species-change and on
-`embody name reroll`. Names support keep / re-roll / type-your-own and
-reject values failing the validation rules (length, Unicode letters,
-single internal hyphen/apostrophe, no digits/spaces).
+The hint is built from the culture's name: *Suggested from your account
+name and Terminus's names.* Names support keep / re-roll /
+type-your-own and reject values failing the validation rules (length,
+Unicode letters, single internal hyphen/apostrophe, no digits/spaces).
+
+### The upbringing (commit step 5b'')
+
+After the species temperament, `commit` calls
+`avatar.raiseIn(cfg.upbringing.culture, cfg.upbringing.locality)` — the
+culture's language known, the deed *"Raised in Terminus."* written once
+(dated `when: 0`, before *Embodied as …*), and the culture's seed laid
+once. See [culture.md § The upbringing](./culture.md). The guest login's
+surname comes from the same culture's bank (its common tier: *Guest
+Mallow*), degrading to a bare *Guest* when the culture or bank is
+unavailable.
 
 ### `PersonaMixin`
 
@@ -566,8 +575,9 @@ and any future storied NPC have them): `bio` (free-form authored prose)
 — and the chronicle face. ⭐ Char-gen leaves the bio **empty** and seeds
 **no** `claim` prologue (stream arrival, 2026-11-24: `aspiration` is gone
 from creation, the character, the profile, help and the wiki; origins are
-the lineage slate's to supply). The only founding entry is the deed
-*"Embodied as {name}."* `Persona` also affords the
+the lineage slate's to supply). The founding entries are the deed
+*"Embodied as {name}."* and the upbringing deed *"Raised in Terminus."*
+(`raiseIn`). `Persona` also affords the
 **`chronicle`** self-view verb (the partitioned bio → prologue → deeds
 readout — see [chronicle.md](./chronicle.md)). `Persona` is **not** for
 witnessed deeds (those are chronicle `deed`s), perceived body description
@@ -615,11 +625,12 @@ group in a single panel under *"fill the fields in any order"*, and the
 the substrate does not have and made a player walk it to reach a field
 they could have set first.
 
-Two gates the single page does keep, both server-side and both about
-meaning rather than sequence: `name` is inapplicable until `species` is
-chosen (the name suggester is a species faculty), and the player-facing
-pronoun options are `he`/`she`/`they` — the `Pronouns` enum keeps `It`
-for objects and the parser, but a character is not an it.
+One gate the single page does keep, server-side and about meaning
+rather than sequence: the player-facing pronoun options are
+`he`/`she`/`they` — the `Pronouns` enum keeps `It` for objects and the
+parser, but a character is not an it. (`name` used to be inapplicable
+until a species was chosen; since culture-language it is always open —
+the name is the culture's.)
 
 ⚠ A **two-part text field** (given + surname) is signalled by its
 `suggestion` carrying a `surname`. There is deliberately no second
@@ -667,3 +678,11 @@ guest arrive in one plain `startingOutfit`. `embody confirm` takes `--watch
 it ([connection.md § Arriving watching](./connection.md)), and the creation
 page was restyled into the front page's design language with the video's
 dock in its own grid cell ([client-shell.md](./client-shell.md)).
+
+## History — culture and language (2026-12-23)
+
+The culture-language build moved the name suggester off the species: the
+nine species banks and every species row's `nameBanks:` were deleted, the
+name field is always open, and the name comes from the bank of the
+config's `upbringing` culture (Terminus). `commit` gives every new player
+an upbringing (`raiseIn`). See [culture.md](./culture.md).

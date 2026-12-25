@@ -42,7 +42,6 @@ data:
     A tall, slender figure of unhurried grace, fine-featured and
     fair-skinned, with large keen eyes that seem to weigh the room and a
     stillness that reads as much older than it looks.
-  nameBanks: [/species-and-names/name-banks/elvish]
   facultyProfile: { depth: high, serenity: high, composure: mid }
   temperament:
     - { disposition: patience, valence: 3 }

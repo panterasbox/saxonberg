@@ -1249,13 +1249,13 @@ brief caretaker interim, the world modern and the founding imminent.
 
 ### People (dramatis personae) — *existing, indexed*
 
-- **Dave's Bar** *(recast 2026-12-17; Mara, Remy, Sloane and Augie are retired)* *[daves-bar-slate §§ The bartenders, detailed]*:
+- **Dave's Bar** *(recast 2026-12-17, built 2026-12-23: five bartenders on a six-seat roster, the sixth seat open)* *[daves-bar-slate §§ The bartenders, detailed]*:
   - **Dave** — the owner, 62, human, from elsewhere, living in the Eternal City; lives in the room behind his office, works from the office, greets the regulars and quietly micromanages, never works the rail except in an emergency.
   - **Tolla Ninthall** — dwarf, 150, of Ninefold Hold; head bartender and weekday opener, keeper of the count. Missing her left little finger from a cutting accident: her intended skipped the sounding and logged a false count. *Truecount* to her inner circle.
-  - **Jory Merrow** — catfolk, 22, of Gullwater; the weekday swing, the charmer with a side hustle.
+  - **Jory Merrow** — catfolk, 22, of Gullwater; the floater (the swing Sunday and Monday, the close Friday and Saturday nights), the charmer with a side hustle.
   - **Wren Harrowtide** — attuned-born, 31, raised on a Harrowdown farm; the night close, because that is when the aether goes quiet.
-  - **Bev Castellane** — human, 41, born in the Eternal City; the weekend opens, an experienced pro with a weekday life.
-  - **Ambrose Ennick** — troll, 70, of the Fellmarch; the floater and the Friday double, the gentle giant who reads.
+  - **Bev Castellane** — human, 41, raised in Terminus; the weekend opens and the Friday double swing, an experienced pro with a weekday life; holds the clipboard on her weekend opens.
+  - **Ambrose Ennick** — troll, 70, of the Fellmarch; the swing Tuesday to Saturday, the gentle giant who reads.
   - **Steward 6, "Stew"** — a discontinued aevex construct; bakes, delivers the pizza, buses the lounge.
   - **Pilot** — the cellar's lambret, Dave's pet.
 - **Campus:** **Katie** (Duncan Hall property manager — a troll), **Dr. Limen** (the Orientation guide — a preserved brain wired into the campus), **Dr. Vance** (medical examiner — a ghoul). *[onboarding-slate; staging/eternal-university]*
@@ -1269,10 +1269,12 @@ is a particular people in a particular place; there is no "the dwarf culture". T
 are in [culture-slate](./slates/world/culture-slate.md).
 
 - **Ninefold Hold** — a hold of nine halls cut into a mountain, the slopes above it alpine pasture. Fiercely
-  Traditional and Proprietary; a trading people, so a contract culture. Speaks the **hold tongue** (alpha's one language;
-  tally script carved and read by touch). Names a person for the hall their family cut. Its practices: two taps and an
-  open palm in greeting, a lamp lit for a guest, the witnessed count, the first sounding, the dead walled into their
-  hall, First Cut. Its beer is *brakk*, roasted on forge heat and bittered with gentian. *Tolla Ninthall's culture.*
+  Traditional and Proprietary; a trading people, so a contract culture. Speaks the **hold tongue**, which is texture
+  only: the city knows it by sound and by two set phrases (*Dakk brund.*, true face; *Gromm tarn.*, stone keeps), knowing
+  it is yes or no, and nobody learns it at alpha. Writes **tally script**, carved and read by touch. Names a person for
+  the hall their family cut. Its practices: two taps and an open palm in greeting, a lamp lit for a guest, the witnessed
+  count, the first sounding, the dead walled into their hall, and **First Cut on 1 Ingot**, the hold's new year, on
+  everyone's calendar. Its beer is *brakk*, roasted on forge heat and bittered with gentian. *Tolla Ninthall's culture.*
   Its history (≈ −1,100 founded on an ore seam, in the Fallow, whose only dated record is the hold's carved count;
   ≈ −600 the Long Dark; ≈ −300 the ninth hall's first cut, financed by shares held by the older halls; ≈ −65 the
   hearing) is in the culture slate. Its homeland is unbuilt: a bounty.
@@ -1281,8 +1283,9 @@ are in [culture-slate](./slates/world/culture-slate.md).
   *Ambrose Ennick's.*
 - **Harrowdown** — lowland farm country; Hierarchical and Mundane, wary of the arcane; names a person for the season of
   their birth. *Wren Harrowtide's*, which is why a girl who felt the aether did not fit there.
-- **the Eternal City** *(alpha only, lore after it; never named in the game)* — the cosmopolitan default every alpha
-  player is raised in; its names come from everywhere. *Bev Castellane's.*
+- **Terminus** — the city's own culture, the cosmopolitan default every alpha player is raised in (*"Raised in
+  Terminus."*); its names come from everywhere. Its map is not yet built. *Bev Castellane's.* (*Eternal City* is only
+  the placeholder zone Market Street sits in until Terminus is built, and says nothing about Terminus.)
 - **An attuned culture** may exist: a community the returned built in the city after the dispossession, with the
   ancient attuned as its lore. It is a culture by shared conditions, not a bloodline (§ *The attuned*).
 

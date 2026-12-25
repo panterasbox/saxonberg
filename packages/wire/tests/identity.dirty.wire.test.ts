@@ -102,13 +102,13 @@ suite('the Terminus registry', () => {
    *     So does `competence registrar`.
    *   - At the watchpost, `peers` returns `a watchful sentry`, and
    *     `competence sentry` answers the same way.
-   *   - At the bar, `peers` returns `… | Dave | Mara | …`. `competence
-   *     dave` WORKS and returns three disciplines; `competence mara`
-   *     answers "Nobody here goes by 'mara'".
+   *   - At the bar, `peers` returns `… | Dave | <the bartender> | …`. `competence
+   *     dave` WORKS and returns three disciplines; `competence <the
+   *     bartender>` answers "Nobody here goes by '…'".
    *   - `look` at the registry does not mention Odile at all, though
    *     `peers` does.
    *
-   * So subject resolution succeeds for Dave and fails for Odile, Mara
+   * So subject resolution succeeds for Dave and fails for Odile, the bartender
    * and the sentry, all of whom are present. Running the SHIPPED
    * `drive-identity.ts` unmodified reproduces it: 6 of its 18
    * checkpoints fail, and they are exactly these.
@@ -157,7 +157,7 @@ suite('the lounge', () => {
     // The acceptance criterion a unit test structurally cannot reach:
     // it asserts one character, and only a sweep sees the curve.
     const bands = new Set<string>();
-    for (const who of ['dave', 'mara', 'remy', 'sloane', 'augie']) {
+    for (const who of ['dave', 'tolla', 'ambrose', 'wren', 'bev', 'jory']) {
       const r = await b.prose(`competence ${who}`);
       for (const m of r.matchAll(
         /\b(untrained|novice|competent|proficient|expert)\b/g

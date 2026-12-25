@@ -123,21 +123,21 @@ describe("the stall (sanitation W4)", () => {
 
   it("`go stall`: the occupant reads the row's line, the restroom reads who stepped in", async () => {
     const w = await seed();
-    const mara = body("Mara", w.restroom);
+    const ann = body("Ann", w.restroom);
     const dana = body("Dana", w.restroom);
-    const went = await LocomotionApi.go(mara as never, w.stall.getEntryExit()!);
+    const went = await LocomotionApi.go(ann as never, w.stall.getEntryExit()!);
     expect(went.ok).toBe(true);
-    expect(mara.getContainer()).toBe(w.stall);
-    expect(heard(mara)).toContain("You step into the stall and close the door.");
+    expect(ann.getContainer()).toBe(w.stall);
+    expect(heard(ann)).toContain("You step into the stall and close the door.");
     expect(heard(dana)).toContain("steps into a");
     expect(heard(dana)).not.toContain("close the door");
   });
 
   it("one at a time: a second body is refused in the row the stall names", async () => {
     const w = await seed();
-    const mara = body("Mara", w.restroom);
+    const ann = body("Ann", w.restroom);
     const dana = body("Dana", w.restroom);
-    await LocomotionApi.go(mara as never, w.stall.getEntryExit()!);
+    await LocomotionApi.go(ann as never, w.stall.getEntryExit()!);
     const second = await LocomotionApi.go(dana as never, w.stall.getEntryExit()!);
     expect(second.ok).toBe(false);
     expect(second.refusal?.reason).toBe("/generic-objects/reasons/occupied-stall");
@@ -146,30 +146,30 @@ describe("the stall (sanitation W4)", () => {
 
   it("the latch is thrown from inside; nobody outside has a key that fits it; empty, it never holds", async () => {
     const w = await seed();
-    const mara = body("Mara", w.restroom);
+    const ann = body("Ann", w.restroom);
     const dana = body("Dana", w.restroom);
     expect(MixinApi.isLockable(w.stall)).toBe(true);
     // From outside: no key fits.
     expect(await as(dana, () => w.stall.lock(dana))).toMatchObject({ ok: false, reason: "no-key" });
-    await LocomotionApi.go(mara as never, w.stall.getEntryExit()!);
-    expect(await as(mara, () => w.stall.lock(mara))).toMatchObject({ ok: true });
+    await LocomotionApi.go(ann as never, w.stall.getEntryExit()!);
+    expect(await as(ann, () => w.stall.lock(ann))).toMatchObject({ ok: true });
     expect(w.stall.isLocked()).toBe(true);
-    expect(await as(mara, () => w.stall.lock(mara))).toMatchObject({ ok: false, reason: "already-locked" });
+    expect(await as(ann, () => w.stall.lock(ann))).toMatchObject({ ok: false, reason: "already-locked" });
   });
 
   it("`out` from a latched stall draws the latch and says so; the restroom reads who stepped out", async () => {
     const w = await seed();
-    const mara = body("Mara", w.restroom);
+    const ann = body("Ann", w.restroom);
     const dana = body("Dana", w.restroom);
-    await LocomotionApi.go(mara as never, w.stall.getEntryExit()!);
-    await as(mara, () => w.stall.lock(mara));
-    mara.received = [];
+    await LocomotionApi.go(ann as never, w.stall.getEntryExit()!);
+    await as(ann, () => w.stall.lock(ann));
+    ann.received = [];
     dana.received = [];
-    const out = await LocomotionApi.go(mara as never, w.stall.getExit("out")!);
+    const out = await LocomotionApi.go(ann as never, w.stall.getExit("out")!);
     expect(out.ok).toBe(true);
-    expect(mara.getContainer()).toBe(w.restroom);
+    expect(ann.getContainer()).toBe(w.restroom);
     expect(w.stall.isLocked()).toBe(false);
-    expect(heard(mara)).toContain("You unlock the stall and step out.");
+    expect(heard(ann)).toContain("You unlock the stall and step out.");
     expect(heard(dana)).toContain("steps out of a");
     // Dana may go in now.
     expect((await LocomotionApi.go(dana as never, w.stall.getEntryExit()!)).ok).toBe(true);
@@ -177,11 +177,11 @@ describe("the stall (sanitation W4)", () => {
 
   it("an unlatched stall's `out` says nothing to the occupant (the look says it)", async () => {
     const w = await seed();
-    const mara = body("Mara", w.restroom);
-    await LocomotionApi.go(mara as never, w.stall.getEntryExit()!);
-    mara.received = [];
-    await LocomotionApi.go(mara as never, w.stall.getExit("out")!);
-    expect(heard(mara)).not.toContain("unlock");
+    const ann = body("Ann", w.restroom);
+    await LocomotionApi.go(ann as never, w.stall.getEntryExit()!);
+    ann.received = [];
+    await LocomotionApi.go(ann as never, w.stall.getExit("out")!);
+    expect(heard(ann)).not.toContain("unlock");
   });
 
   it("⭐ `go stall` with several: a taken stall shows you to a free one of its kind; all taken, its own door (W8)", async () => {
@@ -196,14 +196,14 @@ describe("the stall (sanitation W4)", () => {
       stalls.push(s);
     }
     const [a, b, c] = stalls as [Stall, Stall, Stall];
-    const mara = body("Mara", restroom);
+    const ann = body("Ann", restroom);
     const dana = body("Dana", restroom);
     const lee = body("Lee", restroom);
     const kit = body("Kit", restroom);
     // Free: its own door.
-    expect(a.entryFor(mara)).toBe(a.getEntryExit());
-    await LocomotionApi.go(mara as never, a.entryFor(mara)!);
-    expect(mara.getContainer()).toBe(a);
+    expect(a.entryFor(ann)).toBe(a.getEntryExit());
+    await LocomotionApi.go(ann as never, a.entryFor(ann)!);
+    expect(ann.getContainer()).toBe(a);
     // Taken: the next free one.
     expect(a.entryFor(dana)).toBe(b.getEntryExit());
     await LocomotionApi.go(dana as never, a.entryFor(dana)!);
@@ -211,7 +211,7 @@ describe("the stall (sanitation W4)", () => {
     await LocomotionApi.go(lee as never, a.entryFor(lee)!);
     expect(lee.getContainer()).toBe(c);
     // The one you are in is your own way in.
-    expect(a.entryFor(mara)).toBe(a.getEntryExit());
+    expect(a.entryFor(ann)).toBe(a.getEntryExit());
     // All taken: its own door, which words *occupied*.
     expect(a.entryFor(kit)).toBe(a.getEntryExit());
     const refused = await LocomotionApi.go(kit as never, a.entryFor(kit)!);
@@ -221,21 +221,21 @@ describe("the stall (sanitation W4)", () => {
 
   it("the restroom hears what the stall lets out, and nobody inside hears it twice", async () => {
     const w = await seed();
-    const mara = body("Mara", w.restroom);
+    const ann = body("Ann", w.restroom);
     const dana = body("Dana", w.restroom);
-    await LocomotionApi.go(mara as never, w.stall.getEntryExit()!);
-    mara.received = [];
+    await LocomotionApi.go(ann as never, w.stall.getEntryExit()!);
+    ann.received = [];
     dana.received = [];
     const { Mml } = await import("@saxonberg/server/mud/api/mml");
     w.stall.overheard(Mml.text("The toilet flushes."));
     expect(heard(dana)).toContain("The toilet flushes.");
-    expect(heard(mara)).not.toContain("The toilet flushes.");
+    expect(heard(ann)).not.toContain("The toilet flushes.");
   });
 
   it("⭐ shut, it is still the room's for light and air — never for sound (W10)", async () => {
     const w = await seed();
-    const mara = body("Mara", w.restroom);
-    await LocomotionApi.go(mara as never, w.stall.getEntryExit()!);
+    const ann = body("Ann", w.restroom);
+    await LocomotionApi.go(ann as never, w.stall.getEntryExit()!);
     expect(w.stall.isOpen()).toBe(false);
     const toRoom = (channel?: "light" | "sound" | "smell"): boolean =>
       w.stall

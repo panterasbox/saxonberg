@@ -104,8 +104,8 @@ who's asking:
 | `VisionModality.canSee(viewer, target)` | night-vision, blindfold, invisibility, light state |
 | `DescribeApi.getDisplayName(viewer, target)` | hooded stranger reads as "a tall figure" to most, "Bob" to those who recognize him |
 | `SensorApi.canHear(viewer, source)` (future) | deaf, distance, walls, magical silence |
-| `understandsSpeech(viewer, speaker, msg)` (future) | does the listener speak the language? |
-| `canRead(viewer, text)` (future) | literacy, language, vision |
+| `Linguist.knowsLanguage(language)`, asked per recipient by `Scene.inLanguage` | does the listener know the language? (yes or no — [language.md](./language.md)) |
+| `Marked.scriptRefusalFor(reader)` over `Linguist.readsScript(path)` | can the reader read the marks' script? (after perceiving them — vision, touch) |
 | `factionStanding(viewer, target)` (future) | who's friendly to whom |
 | `priceFor(viewer, item)` (future) | merchant haggles based on rapport |
 
@@ -395,7 +395,7 @@ discovery realm's `BeliefPayload.foundOn`, the holder's identity path);
 rule 2 admits it only while the thing's holder is still that one — a
 move to another holder makes the find inert, checked on read, no sweep.
 A thing also concealed must still clear `resolveSearch`'s awareness
-check. Witnesses hear *"Mara goes through the dead man's pockets."*
+check. Witnesses hear *"Tolla goes through the dead man's pockets."*
 
 ⭐ **The builder lens** is a verb (`lens` reports, `lens on`, `lens off`
 — `author` category, afforded by `AuthorMixin`) and a memo on the author shell
@@ -529,7 +529,9 @@ not this one.
 ## Where the pattern *will* be used
 
 - Hearing (`SensorApi.canHear`) when sound conduit lands
-- Reading / literacy / language gating
+- ~~Reading / language gating~~ — shipped (culture-language, 2026-12):
+  speech in a language is rendered per listener in `Scene`, and a script
+  is decoded by asking the reader; see [language.md](./language.md)
 - Faction-standing queries
 - Quest visibility (which quests an Avatar can see)
 - Vendor pricing

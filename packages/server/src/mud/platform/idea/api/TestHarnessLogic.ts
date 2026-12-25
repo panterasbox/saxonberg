@@ -368,6 +368,13 @@ export interface ReserveReport {
   readonly pct: number;
 }
 
+/** What `testharness beat` fired (culture-language W9a). */
+export interface BeatReport {
+  readonly npc: string;
+  /** The entry that ran: its `as`, else its brain's path. */
+  readonly behavior: string;
+}
+
 /** What `testharness trait` seeded (mind W6). */
 export interface TraitReport {
   readonly body: string;
@@ -1019,6 +1026,41 @@ export class TestHarnessLogic extends ApiLogic {
     await entry.save();
     const est = await body.traitPosition(axis);
     return { body: body.getPresentation(), axis, valence, band: est.band };
+  }
+
+  /**
+   * See {@link TestHarnessApi.fireBehavior}. The word names an entry of the
+   * NPC's behaviors by its `as`, its brain's path, or its brain's last
+   * segment (`idles` for `/lib/behavior/idles`); two entries sharing a last
+   * segment must be named by `as` or path. The beat runs through the host's
+   * own `fireBeat` — the timer's path, gates and all — and this resolves
+   * when it is done.
+   */
+  @CallSecurity(TestHarnessApiCallers)
+  public async fireBehavior(handle: string, word: string): Promise<BeatReport> {
+    const npc = await this.bodyByHandle(handle, 'beat');
+    if (!MixinApi.isBehaved(npc)) {
+      throw new Error(`testharness beat: '${npc.getPresentation()}' has no behaviors`);
+    }
+    const specs = npc.getBehaviors();
+    const keyOf = (s: { as?: string; brain: string }): string => s.as || s.brain;
+    const leafOf = (s: { brain: string }): string => s.brain.slice(s.brain.lastIndexOf('/') + 1);
+    let hits = specs.filter((s) => keyOf(s) === word || s.brain === word);
+    if (hits.length === 0) hits = specs.filter((s) => leafOf(s) === word);
+    const named = specs.map((s) => (s.as ? `${s.as} (${leafOf(s)})` : leafOf(s))).join(', ') || 'none';
+    if (hits.length === 0) {
+      throw new Error(`testharness beat: '${npc.getPresentation()}' has no behavior '${word}' — ${named}`);
+    }
+    const keys = [...new Set(hits.map(keyOf))];
+    if (keys.length > 1) {
+      throw new Error(`testharness beat: '${word}' names ${keys.join(' and ')} — name one`);
+    }
+    const key = keys[0]!;
+    const fired = await npc.fireBeat(key);
+    if (!fired) {
+      throw new Error(`testharness beat: ${npc.getPresentation()}'s ${key} is not running`);
+    }
+    return { npc: npc.getPresentation(), behavior: key };
   }
 
   /** See {@link TestHarnessApi.setReserve}. */

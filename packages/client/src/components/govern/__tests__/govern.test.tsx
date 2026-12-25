@@ -275,7 +275,7 @@ describe("a bill's card", () => {
       recused: [{ name: "Bobalu", stake: 99 }],
       delegates: [
         {
-          name: "Mara",
+          name: "Tolla",
           side: "support",
           carries: [
             { name: "Wren", through: null },
@@ -292,8 +292,8 @@ describe("a bill's card", () => {
       "Labor House (Votes Act 4.1 — by standing and by head)",
       "yea 340 · nay 120 by standing · 4–5 by head — fails by head",
       "recused: Bobalu (stake 99%)",
-      "Mara (yea) carries 2 delegations: Wren, Juno (through Wren)",
-      "Mara carries more than 10% of the house's standing, so each delegation Mara carries counts at 71%.",
+      "Tolla (yea) carries 2 delegations: Wren, Juno (through Wren)",
+      "Tolla carries more than 10% of the house's standing, so each delegation Tolla carries counts at 71%.",
     ]);
   });
 

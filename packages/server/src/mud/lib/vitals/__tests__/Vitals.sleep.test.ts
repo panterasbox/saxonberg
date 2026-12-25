@@ -258,6 +258,22 @@ describe("asleep — a sleeper's senses, and the body taken (sleep D4, D5)", () 
     expect(got.some((f) => f.body === 'Ada, wake up')).toBe(true);
   });
 
+  it('your name in a language you do not know carries no words: it does not wake you, a shout still does (culture-language D4)', () => {
+    const { c, got } = sleeper();
+    const unheard = (db: number): MessageFrame => {
+      const f = said('', db);
+      f.body = 'Tolla Ninthall says something in the hold tongue.';
+      f.payload = { speaker: { stuffId: 'x' } };
+      f.meta.language = '/culture/ninefold-hold/languages/hold-tongue';
+      return f;
+    };
+    c.onMessage(unheard(60));
+    expect(c.getConsciousness()).toBe('asleep');
+    expect(got).toEqual([]);
+    c.onMessage(unheard(90));
+    expect(c.getConsciousness()).toBe('conscious');
+  });
+
   it('requiresAwake refuses a sleeper only; requiresConscious words the asleep case', () => {
     const awake = person();
     expect(requiresAwake({ commandGiver: awake } as never)).toBeUndefined();

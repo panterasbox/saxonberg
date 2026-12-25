@@ -137,7 +137,7 @@ export interface TeleportOptions {
   silent?: boolean;
   /**
    * ⭐ An errand whose walk the world skips (an NPC sent to work, home, the
-   * cellar): bystanders read *Mara leaves.* / *Mara arrives.*, never the
+   * cellar): bystanders read *Tolla leaves.* / *Tolla arrives.*, never the
    * jump's *is gone* / *is suddenly here*.
    */
   errand?: boolean;

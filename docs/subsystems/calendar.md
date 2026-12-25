@@ -127,6 +127,7 @@ entries — every span in real minutes, so a player reads *Sunset in about
 Now: 14:20, Fourday the 4th of Arienle.
   Sunset in about 1 hour 25 minutes.
   Dave's Bar is open around the clock.
+  Next holiday: First Cut (Ninefold Hold), 1 Ingot, in 17 days.
   Your entries:
     Fiveday, 4 Arienle 1 23:20: stitches out [7Hk2pQ9x]  (in about 2 hours)
 ```
@@ -142,6 +143,17 @@ Now: 14:20, Fourday the 4th of Arienle.
   hours](./employment.md)): `calendar-place-closes` /
   `calendar-place-opens` / `calendar-place-always`. No business, or no
   hours authored, says nothing.
+- **The holidays** (culture-language D6) — `calendar-holiday-today`, a
+  line per holiday kept today (*Today is First Cut (Ninefold Hold).*);
+  else `calendar-holiday-next`, a line per holiday on the next game day
+  that has any (*Next holiday: First Cut (Ninefold Hold), 1 Ingot, in 17
+  days.*; *in 1 day* singular, in the row). ⚠ This is the one span on the
+  card in **game** days, not real time (G13). Everyone sees every
+  culture's holidays, no app or seat needed. The answer is
+  `CultureApi.cultures().nextHoliday(nowS)` — one lookup in the
+  catalogue's holiday index, never a walk over cultures — and only
+  canonical (`/culture/…`) or published-locality cultures are on it (P29).
+  See [culture.md § Holidays](./culture.md).
 - **Your entries** — `calendar-entries`, then `calendar-entry-in` per
   entry: the shipped entry line, `[id]` kept, plus *(in about …)* while it
   is ahead (`CalendarEntry.realSecondsUntil` — a game entry's span through

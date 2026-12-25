@@ -1,0 +1,9 @@
+# Tally script — strokes and notches carved in stone and read by touch. It
+# grew out of the tally marks cutters notch to record a sounding: stone is
+# plentiful and paper is not, and light is dear, so the hold reads in the
+# dark. The city knows of it, as it knows the hold tongue by sound, so a
+# reader who cannot read it still names it.
+name: tally script
+described: carved tally script
+culture: /culture/ninefold-hold/cultures/ninefold-hold
+expresses: conditions.scarce.light

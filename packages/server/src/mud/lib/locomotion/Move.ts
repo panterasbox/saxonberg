@@ -17,7 +17,7 @@
  *      by a way only);
  *   4. the **mover's kind** — a species' own verb for the mode;
  *   5. the derived default — *Wren walks north.*, *Wren is gone.*,
- *      *Mara leaves.*
+ *      *Tolla leaves.*
  *
  * ⭐ **The mover reads no line saying that they moved** — the new room's
  * look says it. `cause.self` is the one exception, and only for what the

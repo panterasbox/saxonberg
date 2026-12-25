@@ -1,0 +1,19 @@
+id: cultures
+version: 0.1.0          # reserved; nothing reads/enforces it (non-goal: version machinery)
+root: /culture
+description: >-
+  The canonical cultures (culture-language): one folder per culture under
+  /culture, each holding its culture row, its language, its script and its
+  name bank in its kind's own folder (culture-slate ruling 30). Ninefold
+  Hold — its conditions, ethos, seed, naming, the hold tongue, tally script
+  and First Cut — and Terminus, the city every alpha player is raised in.
+  Plus the two homelands as localities: Ninefold Hold (nothing built in it,
+  a bounty) and Terminus (its map not yet built; the reference world's
+  localities beneath it ship with test-fixtures).
+requires:
+  title:
+    # ⭐ The canonical cultures are the Ministry of Culture's (Offices Act
+    # S.12): the platform's organization row, stood up resident at install.
+    # Its authority is the Minister's office; vacant, the Prime Minister
+    # holds the pen (the vacant-office rule).
+    - { extent: /culture, holder: { organization: /compact/executive/organization/culture } }

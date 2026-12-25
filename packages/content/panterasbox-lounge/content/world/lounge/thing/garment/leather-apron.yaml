@@ -1,0 +1,10 @@
+# Tolla's apron (daves-bar-slate § 8, her work clothes).
+extends: /stuff/thing/clothes/kind/apron
+data:
+  shortDescription: heavy leather apron
+  keywords: [apron, leather]
+  longDescription: >-
+    A heavy apron of oiled leather, bib to knee, dark with years of spills
+    and scored where a blade or a bottle has caught it.
+  _materialPath: /stuff/idea/material/organic/leather
+  mass: 1.2

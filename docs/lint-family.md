@@ -529,7 +529,11 @@ which `pour gin into glass` binds both of — so the gate compares ranges.
   nearest family has a folder in its own root and branch sits under it — hard at 0 (it began as 259 reported
   findings; the residue was rows in the wrong folder, moved, and two over-claims in the gate itself, fixed by
   rule: a folder is a family folder only when at least half its rows are that family, and only the nearest
-  family sends a row anywhere). Arm S: a settings basename repeats within no pack (the record key). The
+  family sends a row anywhere). Arm S: a settings basename repeats within no pack (the record key). Arm K
+  (culture-language D13): a folder named like a shipped document kind's dir holds that kind's documents at a
+  pack's content root and one folder down — the installer's rule, one folder per culture — so a file there that
+  states `class:` or `extends:` (a template row the installer would read as a document) fails; deeper, a
+  kind-named folder is a template folder (`world/terminus/ships/`) and is not judged. The
   subject-folder count is a ratchet. ⚠ An ADDRESS folder — a pack root and the namespaces above it, a branch, a
   zone's own folder — is named by the path convention, not an author, and is counted apart (alpha-places: it
   was counted as a subject, so every new locality was a ratchet rise; 841 → 292 with no folder moved). ⭐ **One reader**: every gate that reads template rows iterates
@@ -2880,6 +2884,37 @@ Ceilings are this branch's census on 2026-12-21; the lead re-pins at merge.
 body). A syntax census can read only the argument's NAME (*a census's
 classifier must read the thing it classifies*); counting honestly needs the
 argument's TYPE, i.e. a type-checked program, which is a build of its own.
+
+## The culture-language gates (2026-12-23)
+
+- **`lint:cultures`** (`scripts/check-cultures.ts`) — ⭐ **a culture is a set
+  of claims, and what it shapes is checked against them.** Every culture,
+  language, script and name bank any pack ships is read through its own
+  value class (`lib/culture/*`) and checked: the conditions in the world's
+  vocabulary (needs · materials · biomes · anthromes, never a free word);
+  every `expresses:` names a claim its culture makes; every core word and
+  set phrase fits its language's sounds unless marked `loan`/`homage`; the
+  ethos's rules (one pole per axis, three points, `fiercely` counts two,
+  empty passes, nothing conserved across cultures); unique language
+  handles; a bank names its culture and is named back, keeps the naming
+  pattern and the sounds, and holds no retired name; every row's
+  `markScript` names a shipped script. Hard, no ceiling. The gate carries
+  its own lists (the nineteen needs, the ethos axes, the anthromes, two
+  biome words no row names yet, the retired names — *a linter carries its
+  own knowledge*) and reads materials and biomes from the shipped rows.
+  `--fixture <content dir>` runs it over a fixture tree.
+  [culture.md § The gates](subsystems/culture.md).
+- **`lint:no-degree`** (`scripts/check-no-degree.ts`) — ⛔ **nothing shows,
+  ranks or gates by culture.** A census of the readers of a person's
+  culture in three arms — (a) calls of `CultureApi.cultures()`, (b)
+  readers of the `upbringing` key or a `culture:` tag, (c) a
+  `*[Cc]ulture*`/`*[Uu]pbringing*` member on a class or mixin under
+  `lib/{character,creature,npc,trait,belief}` — comments stripped. Each
+  `(file, arm)` is allowlisted in the gate with its count and its reader
+  from a closed set (`enroll`, `raiseIn`, `seedUpbringing`, `calendar`,
+  `observes`, `guest-name`); an unlisted site, a risen count and a fallen
+  count all fail (the census only shrinks, by lowering its line). The rule
+  has no law text; this gate is its enforcement.
 
 ## History
 

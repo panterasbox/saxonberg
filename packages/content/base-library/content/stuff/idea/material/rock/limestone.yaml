@@ -26,7 +26,7 @@ data:
   # ⭐ `smelting-flux`, not bare `flux` (potash D13): the smelter's word
   # names the melt it serves. Bare `flux` is the glassmaker's — the potash
   # family — and a lime kiln burns limestone as a `carbonate`.
-  tags: ["rock", "sedimentary", "carbonate", "smelting-flux"]
+  tags: ["rock", "stone", "sedimentary", "carbonate", "smelting-flux"]
   # ⭐⭐ Burning lime is ONE rule (ceramics M1): a lump of this held hot
   # gives up its carbon dioxide and becomes quicklime, keeping 56 % of its
   # mass — in a limekiln, a pottery kiln or a burning barn alike. Fired

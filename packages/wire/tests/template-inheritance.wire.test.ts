@@ -20,7 +20,7 @@
  *    `TemplateLogic.codeGate.test.ts`, which drives the same gate with
  *    the same actor shape (a real `Avatar`, tagged through the runRoot
  *    bridge) and asserts BOTH limbs.
- *  - **step 9, Mara's restock beat** — a behaviour beat on a game-time
+ *  - **step 9, the head bartender's restock beat** — a behaviour beat on a game-time
  *    cadence. `restocks.ts` counts glasses by clone template path and a
  *    `count:`-minted clone carries that path unchanged, which is a
  *    property of `Staged.count` and is asserted in
@@ -195,14 +195,14 @@ suite('C2 — the costume cohort: six outfits from one bundle', () => {
    *    NPC standing in it the whole time. Unlit interiors are pitch
    *    black is a shipped rule; a drive that reads prose has to pick a
    *    room with light in it, and the bar is lit from under the rail.
-   *  - **Any one named NPC** is the wrong subject: Mara carries the
-   *    `restocks` brain and WALKS, so `look mara` answered *"you don't
-   *    see any 'mara' here"* on the first run — her beat working, in the
-   *    same boot whose employment log deals her a house card.
+   *  - **Any one named NPC** is the wrong subject: the head bartender
+   *    carries the `restocks` brain and WALKS, so `look <her>` answered
+   *    *"you don't see any … here"* on the first run — her beat working,
+   *    in the same boot whose employment log deals her a house card.
    *
    * So the claim is made over the CAST, not over one of them: whoever
-   * is behind the bar right now is dressed, from a row that states no
-   * costume at all.
+   * is behind the bar right now is dressed, the parent's trousers under
+   * the row's own shirt (each row replaces only the entry it names).
    */
   /**
    * ⚠ `dave` is NOT in this list and that is a drive finding: the
@@ -213,7 +213,7 @@ suite('C2 — the costume cohort: six outfits from one bundle', () => {
    * `host-disconnected`, which reads like a server fault and is a
    * two-word collision. His own unambiguous keyword is `barkeep`.
    */
-  const CAST = ['barkeep', 'augie', 'remy', 'sloane'];
+  const CAST = ['barkeep', 'tolla', 'ambrose', 'wren', 'bev', 'jory'];
 
   async function someoneDressed(): Promise<string | null> {
     for (const who of CAST) {
@@ -226,8 +226,9 @@ suite('C2 — the costume cohort: six outfits from one bundle', () => {
   it('⭐⭐ the bar’s cast wear the parent’s three garments (step 12)', async () => {
     const said = await someoneDressed();
     expect(said, 'nobody from the cast is behind the bar').not.toBeNull();
-    // ⭐ Not one of those five rows states a shirt or a pair of
-    // trousers. All of them extend the person kind (`/stuff/agent/person`).
+    // ⭐ Not one of those rows states a pair of trousers: they come from the
+    // person kind (`/stuff/agent/person`), which every row extends; each
+    // bartender's row replaces only the shirt (`as: shirt`).
     expect(said!, 'the parent’s shirt').toMatch(/shirt/);
     expect(said!, 'the parent’s trousers').toMatch(/trousers/);
     // ⚠ ONE shirt. Appending the parent's list rather than merging by

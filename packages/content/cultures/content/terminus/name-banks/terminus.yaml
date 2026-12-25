@@ -1,0 +1,36 @@
+# Terminus's names (culture-language D2, culture-slate rulings 13 and 31):
+# the city's names come from everywhere, so this is today's nine species
+# banks folded into one, tiered by hand — the plain names common, the ones
+# that came from somewhere uncommon, the far-travelled rare. The Tolkien
+# names and the species flavor words (Stonebeard, Moonwhisper, Cogwhistle…)
+# are gone; `lint:cultures` keeps the Tolkien names out of every bank.
+# Ninefold names appear only at the rare tier, as a hold family settled in
+# the city would, marked `loan`.
+culture: /culture/terminus/cultures/terminus
+weights: { common: 80, uncommon: 17, rare: 3 }
+given:
+  common:
+    [Alden, Bram, Bella, Cora, Dane, Edda, Finn, Greta, Hal, Iris,
+     Jonas, Kira, Lena, Marek, Nessa, Otto, Pia, Rolf, Sela, Tomas,
+     Milo, Tilly, Lila, Pippa, Rosco, Nettie, Wynn, Hilda, Isolde, Lucan]
+  uncommon:
+    [Dagna, Brunna, Karn, Orsik, Vondal, Grom, Morgrim, Caelen, Elaria,
+     Maelis, Saelra, Yllian, Aelar, Fenwick, Tibbin, Quilla, Nim, Bramble,
+     Dello, Marigold, Ember, Seraphine, Nyx, Doron, Hespera, Linos, Vinca,
+     Thessaly, Mogra, Ruka, Ura, Dura, Grisha, Nala, Sora, Vrenn]
+  rare:
+    [Azaril, Arjhan, Balasar, Rhogar, Thava, Pijji, Mishann, Zedaar,
+     Silenos, Marsya, Gorruk, Nargol, Karg, Brakka, Ilyana, Faelar, Caprys,
+     { name: Tolla, loan: a hold name }, { name: Brennik, loan: a hold name }]
+surname:
+  common:
+    [Ashby, Brook, Cole, Dunn, Fletcher, Greer, Hale, Mercer, Nash, Reed,
+     Stone, Vance, Webb, Yale]
+  uncommon:
+    [Goodbarrel, Thornapple, Tealeaf, Greenbottle, Honeyfoot, Meadbrook,
+     Ashborne, Cinderfell, Emberhart, Brimhollow, Silverleaf, Willowmere,
+     Brightwater, Sprockett, Widdershins, Brassbutton, Clockmender, Pipereed,
+     Mossgallow, Thornbrake, Oremantle, Coalfoot, Flintheart]
+  rare:
+    [Myastan, Yarjerit, Kepeshkmolik, Daardendrian,
+     { name: Fourthhall, loan: a hold hall }, { name: Seventhhall, loan: a hold hall }]

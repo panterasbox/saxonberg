@@ -38,11 +38,12 @@ const JACKET = '/stuff/thing/clothes/field-jacket';
  * the name). Whoever is on the rota is present.
  */
 const STAFF = [
-  /── Here:[^\n]*\b(Augie|Mara|Remy|Sloane|Dave)\b/,
-  /\bold, easy-handed orc\b/,
-  /\bsteady, watchful dwarf tending bar\b/,
-  /\bgrinning, fast-talking tiefling\b/,
-  /\bstill, attentive bartender\b/,
+  /── Here:[^\n]*\b(Tolla Ninthall|Ambrose Ennick|Wren Harrowtide|Bev Castellane|Jory Merrow|Dave)\b/,
+  /\bsquare-built, watchful dwarf\b/,
+  /\btall, slow-spoken troll bartender\b/,
+  /\bquiet attuned-born bartender\b/,
+  /\bbrisk, warm human bartender\b/,
+  /\blean, quick-eyed catfolk bartender\b/,
   /\bDave the Barkeep\b/,
 ];
 
@@ -97,15 +98,18 @@ async function barReadsAsBefore(): Promise<void> {
   expect(present.length, `nobody of the staff in: ${look}`).toBeGreaterThanOrEqual(1);
   // No staff line has grown or lost an article.
   expect(look).not.toMatch(/\b(a|an|the) Dave\b/);
-  const augie = await ev<string[] | null>(
-    `${byPath('/world/lounge/agent/augie')} ? ${byPath('/world/lounge/agent/augie')}.getContents().map(g => g.getTemplatePath()).sort() : null`,
+  const bev = await ev<string[] | null>(
+    `${byPath('/world/lounge/agent/bev')} ? ${byPath('/world/lounge/agent/bev')}.getContents().map(g => g.getTemplatePath()).sort() : null`,
     LOUNGE,
   );
-  if (augie) {
-    expect(augie).toEqual([
+  if (bev) {
+    // One plain work outfit: a work shirt over the person kind's trousers,
+    // shoes and jumper (culture-language W8).
+    expect(bev).toEqual([
       '/stuff/thing/clothes/canvas-shoes',
-      '/stuff/thing/clothes/student-shirt',
+      '/stuff/thing/clothes/jumper',
       '/stuff/thing/clothes/student-trousers',
+      '/stuff/thing/clothes/work-shirt',
     ]);
   }
 }
@@ -113,9 +117,9 @@ async function barReadsAsBefore(): Promise<void> {
 suite('1 — the bar reads as before', () => {
   it('⭐ the staff on the rota are listed in their shipped words', barReadsAsBefore);
 
-  it('⭐ `look augie`: the orc in the person kind’s clothes', async () => {
-    const said = await founder.prose('look augie');
-    if (/don't see|nothing (called|here)/i.test(said)) return; // off the rota now: step 1's eval read his clothes
+  it('⭐ `look bev`: the weekend opener in her work clothes', async () => {
+    const said = await founder.prose('look bev');
+    if (/don't see|nothing (called|here)/i.test(said)) return; // off the rota now: step 1's eval read her clothes
     expect(said, said).toMatch(/Wearing:.*(shirt|trousers|shoes)/is);
   });
 });

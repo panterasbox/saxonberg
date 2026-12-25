@@ -1,3 +1,7 @@
-title: Script
+# An msh script — a script in the shell's language, `def`ined and run with
+# `do`. Titled "Msh script", not "Script": a kind's title is one of its
+# words and kind words are unique, and `script` is the name of the symbol
+# system kind (people/script.yaml — culture-language).
+title: Msh script
 traits:
   shipped: { dir: msh, ext: msh }

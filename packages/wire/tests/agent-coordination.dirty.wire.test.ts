@@ -197,10 +197,10 @@ suite('2 — an NPC changes its mind, in words', () => {
     // candidate's act directly would test something the world never does.
     let narrated = '';
     const saw = await until(async () => {
-      await beat('mara', '/lib/behavior/idles');
+      await beat('tolla', '/lib/behavior/idles');
       const { said } = await act(patron, 'look');
       if (said.trim().length > 0) narrated = said;
-      return /mara|bottle|rail|glass|cellar|turns|looks/i.test(said);
+      return /tolla|bottle|rail|glass|cellar|turns|looks|mutters/i.test(said);
     }, 90_000);
     expect(
       saw,
@@ -213,7 +213,7 @@ suite('3 — being called breaks off what you were doing', () => {
   it('⭐⭐⭐ an order mid-task is served, and the break-off is one visible act', async () => {
     // `interruptibleBy` is read for real here — the first consumer in the
     // engine's history. Put the barkeep mid-beat, then order.
-    await beat('mara', '/lib/behavior/restocks');
+    await beat('tolla', '/lib/behavior/restocks');
     const { said } = await act(patron, `order "${EASY}"`);
     // The break-off scene is emitted to PEERS at the moment of the call, so
     // the patron is exactly who should read it. ⚠ What is asserted is that
@@ -244,8 +244,8 @@ suite('4 — the drink nobody can make', () => {
   it('⭐⭐ and a STANDARD cocktail discriminates BY WHO IS ON — the band ladder, live', async () => {
     // ⚠⚠ **This cannot assert "served", and finding that out is the point.**
     // Which barkeep is on depends on the hour, and a drive may not set the
-    // clock: Mara and Remy are `mixology: proficient` (standard licensed),
-    // Sloane and Augie `competent` (easy only). So at 00:50 the right answer
+    // clock: Tolla is `mixology: proficient` (standard licensed), Ambrose,
+    // Wren, Bev and Jory `competent` (easy only). So at 00:50 the right answer
     // to `order negroni` is a REFUSAL — and the first run of this drive
     // returned exactly that, which is the ladder working rather than
     // failing.
@@ -263,7 +263,7 @@ suite('4 — the drink nobody can make', () => {
       // barkeeps exist whatever hour it is.
       expect(
         /could\.?$|could\b/i.test(said),
-        'the refusal says who could, since Mara and Remy can',
+        'the refusal says who could, since Tolla can',
       ).toBe(true);
     }
   }, 120_000);
@@ -324,7 +324,7 @@ suite('7 — two on the rail share the work', () => {
       if (said.length > 0 || result.status === 'ok') answered++;
       if (result.status !== 'ok') continue;
       served++;
-      for (const name of ['Mara', 'Remy', 'Sloane', 'Augie', 'Dave']) {
+      for (const name of ['Tolla', 'Ambrose', 'Wren', 'Bev', 'Jory', 'Dave']) {
         if (said.includes(name)) servers.add(name);
       }
     }

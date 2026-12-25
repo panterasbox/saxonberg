@@ -199,10 +199,10 @@ export const contentRows = (): Row[] => rowsIn('content');
 export const documentRows = (): Row[] => rowsIn('documents');
 export const rowsOfKind = (kind: string): Row[] =>
   documentRows().filter((r) => r.kind === kind);
-/** Name banks are the `name-bank` document kind: `data.{key,given,surname,style}`. */
+/** Name banks are the `name-bank` document kind: `data.{culture,given,surname,style}`, the names tiered. */
 export const nameBankRows = (): Row[] => rowsOfKind('name-bank');
 /** A bank's data by its name — the last segment of its path, its only identity. */
-export const bankData = (key: string): { given: string[]; surname: string[]; style?: string } =>
+export const bankData = (key: string): { given: { common: string[] }; surname: { common: string[] }; style?: string } =>
   nameBankRows().find((r) => String(r.path).endsWith(`/name-banks/${key}`))!.data as never;
 export function recordOf(packId: string): (PackInstallRecord & Row) | undefined {
   return rowsIn('pack_installs').find((r) => r.packId === packId) as
@@ -301,8 +301,21 @@ export function writeBankFile(root: string, nb: NameBankFixture): void {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(
     file,
-    YAML.stringify({ style: nb.style, given: nb.given, surname: nb.surname }),
+    YAML.stringify(bankBody(nb)),
   );
+}
+
+/** The culture every fixture bank names (a bank is one culture's names). */
+export const FIXTURE_CULTURE = '/test/cultures/fixture';
+
+/** A fixture bank's document data: its names in the common tier, its culture named. */
+export function bankBody(nb: { given: string[]; surname: string[]; style?: string }): Record<string, unknown> {
+  return {
+    culture: FIXTURE_CULTURE,
+    ...(nb.style ? { style: nb.style } : {}),
+    given: { common: nb.given },
+    surname: { common: nb.surname },
+  };
 }
 
 /** A document-kind yaml fixture: `content/<dir>/<name>.yaml` holding `data`. */

@@ -29,7 +29,7 @@ import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 const BUSINESS = '/test/roster/idea/business';
 const BAR = '/test/roster/place/bar';
 const DAVE = '/test/roster/agent/dave';
-const MARA = '/test/roster/agent/mara';
+const TOLLA = '/test/roster/agent/tolla';
 const KIT = '/test/roster/agent/kit';
 
 class Worker extends EmployedMixin(Idea) {
@@ -57,12 +57,12 @@ describe('the employee roster memo', () => {
 
   it('sees a hire immediately, with no re-derivation', async () => {
     const biz = seedBusiness();
-    const mara = seedWorker(MARA);
+    const tolla = seedWorker(TOLLA);
     // Read FIRST, so the memo is filled while the roster is empty — the
     // case a rebuild-on-miss would paper over.
     expect(EmploymentApi.employeesOf(BUSINESS)).toEqual([]);
-    await biz.appoint(mara, 'bartender');
-    expect([...EmploymentApi.employeesOf(BUSINESS)]).toEqual([MARA]);
+    await biz.appoint(tolla, 'bartender');
+    expect([...EmploymentApi.employeesOf(BUSINESS)]).toEqual([TOLLA]);
   });
 
   it('sees records that arrive by assignment (the hydrate/restore shape)', () => {
@@ -83,11 +83,11 @@ describe('the employee roster memo', () => {
 
   it('keeps an exit in the roster (the suppression signal)', async () => {
     const biz = seedBusiness();
-    const mara = seedWorker(MARA);
-    await biz.appoint(mara, 'bartender');
-    await biz.dismiss(mara);
-    expect(mara.getEmployment(BUSINESS)?.status).toBe('fired');
-    expect([...EmploymentApi.employeesOf(BUSINESS)]).toEqual([MARA]);
+    const tolla = seedWorker(TOLLA);
+    await biz.appoint(tolla, 'bartender');
+    await biz.dismiss(tolla);
+    expect(tolla.getEmployment(BUSINESS)?.status).toBe('fired');
+    expect([...EmploymentApi.employeesOf(BUSINESS)]).toEqual([TOLLA]);
     expect(biz.holdersOf('bartender')).toEqual([]);
   });
 
@@ -97,12 +97,12 @@ describe('the employee roster memo', () => {
     // fill — which is exactly the state a reloaded singleton starts in,
     // and the reason the memo is never warmed at boot.
     const biz = seedBusiness();
-    const mara = seedWorker(MARA);
+    const tolla = seedWorker(TOLLA);
     const kit = seedWorker(KIT);
-    await biz.appoint(mara, 'bartender');
+    await biz.appoint(tolla, 'bartender');
     await biz.appoint(kit, 'bartender');
     expect([...EmploymentApi.employeesOf(BUSINESS)].sort()).toEqual(
-      [KIT, MARA].sort(),
+      [KIT, TOLLA].sort(),
     );
   });
 
@@ -114,8 +114,8 @@ describe('the employee roster memo', () => {
 
   it('reads through the organization itself', async () => {
     const biz = seedBusiness();
-    const mara = seedWorker(MARA);
-    await biz.appoint(mara, 'bartender');
-    expect([...biz.employees()]).toEqual([MARA]);
+    const tolla = seedWorker(TOLLA);
+    await biz.appoint(tolla, 'bartender');
+    expect([...biz.employees()]).toEqual([TOLLA]);
   });
 });

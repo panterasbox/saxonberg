@@ -642,3 +642,24 @@ Ask **P34–P36** of every read the wave added or moved to satisfy a gate, and r
 meeting it. A loop behind a new name, an exemption-shaped reshape (`@quiet`, `@nothing`, a boolean return,
 `@internal`) or a ceiling rise without the owner is the defect, however the count moved. `/finalize`'s audit asks
 the same.
+
+### B8. Did a person look at every screen, with realistic content, before the MR opened?
+
+The walk proves a screen **works**; it does not prove it **reads**. For client work, seed realistic content (several
+people with full names, long and short bodies, every state the build adds), screenshot every state at a wide window,
+a laptop and a phone, and judge each in writing as a first-time player: where does one item end and the next begin,
+can I tell who is who, are controls big enough and grouped, is the type in proportion, does every unlabeled control
+say what it does. Fix, re-screenshot, repeat. *Evidence:* forums !916 — the owner's first look found names that
+explained nothing, unlabeled buttons, a wall of statutes in the list, dead space and posts that ran together; three
+visual-pass rounds followed (*"you need to be running more posts with different bodies and click around … I dont
+want to have to ditch back into claude design for this"*).
+
+### B9. Does the data sent with a line say more than the line does?
+
+For every line that withholds something — *someone*, *something in the hold tongue*, a redacted or distant form — read
+the whole frame that carries it, not only its text: the payload's `speaker`, `target` and `text`, and `meta`. A client
+shows it, `recall` keeps it and an NPC's witness reads it, so whatever the line hides must be absent from the frame.
+Test it by searching the delivered frame's JSON for the hidden id, name and words. *Evidence:* culture and language
+!923 — a shout heard from the next room read *"someone shouts"* while its payload named the shouter; the words had
+been stripped for language and the identity had not. The unit tests and the drive read the line and passed; the
+finalize audit found it.

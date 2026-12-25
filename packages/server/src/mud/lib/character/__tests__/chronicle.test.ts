@@ -123,11 +123,11 @@ describe('the chronicle owner face — mint + read', () => {
     await owner.recordDeed({
       text: 'met someone',
       tags: ['social'],
-      who: ['/obj/npc/mara'],
+      who: ['/obj/npc/tolla'],
     });
     const [entry] = await owner.chronicleEntries();
     expect(entry!.tags).toEqual(['social']);
-    expect(entry!.who).toEqual(['/obj/npc/mara']);
+    expect(entry!.who).toEqual(['/obj/npc/tolla']);
   });
 
   it('seedClaims mints kind=claim entries with order and null when', async () => {

@@ -67,7 +67,10 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // 68 (agent-rows W4, a test-only rise): the drive's kind-only person says
   // where it is off shift (`presence: { offShift: here }`, a sixth row);
   // without it a seatless person is out of the story.
-  agent: 68,
+  // 65 (culture-language W8: −3): the bar's four retired rows took their
+  // pasted lines with them; the four new short-profile bartenders extend
+  // the lounge's `bartender` kind for their one work outfit.
+  agent: 65,
   // 847 (row-folders W8: −77): six kinds, each in its family's `kind/`
   // folder — the farm plants, the forestry standards and the physic herbs
   // (`plant`, `standard`, `herb`: the living tissue, `lifecycleState:
@@ -131,6 +134,7 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // gate kind and a cold store's default `open` — and this branch's 848
   // counted apart; the union, with the TPA's `kind/terminal` retired for
   // !861's `kind/city-gate` and Market Street's lamps now `lighting:`).
+  // 843 (culture-language W5: −4, `markForm`/`markScript` are the writing's own — the four embossed rows).
   // 848 (sanitation W5, D71, +1): the plain wall light a drop-in restroom
   // and the public convenience hang states `on: true` — a light that burns
   // nothing, standing on (the ColdLight class starts off). Caller audit: the
@@ -139,7 +143,9 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // is the next content pass's, not this wave's.
   // 846 (sanitation W8, −2): `fixedInPlace: true` is the Locker class's own
   // (three locker rows dropped the line) and a fitted holder's kind's.
-  thing: 846,
+  // 842 (master merge, sanitation !918, 2026-12-24): base 847, culture-language
+  // W5 −4, sanitation W5 +1, sanitation W8 −2 → 842, measured.
+  thing: 842,
   // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
   // list became a default (W1, −149 with the thing branch's); the material
   // and species classes took their true rows; kinds took the families
@@ -215,13 +221,17 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // 1744 (species W5, the lambret and ringtail authored — owner
   // 2026-12-16): −1, measured; the lambret extends the ringtail and no
   // longer pastes the quadruped plan or the nocturnal band.
+  // 1740 (culture-language W2): −4, measured; the species rows lost their
+  // `nameBanks:` lines (names follow culture, not species).
   // 1746 (sanitation W5, D71, +2): the drop-in warren row states
   // `zoneNaming: key` and `joins: parcel`, the two lines `lint:locations`
   // requires every minting warren to state AS WRITTEN (rule 2). Caller
   // audit: the four other rows stating both are residential programmes
   // (Seznick House, the farmstead, the dorm, the Hinkley house) — no kind is
   // shared with a drop-in, and none should be.
-  idea: 1746,
+  // 1742 (master merge, sanitation !918, 2026-12-24): base 1744,
+  // culture-language W2 −4, sanitation W5 +2 → 1742, measured.
+  idea: 1742,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,
@@ -326,6 +336,12 @@ export const INDIVIDUAL_FIELDS: ReadonlySet<string> = new Set([
   "bellowsMultiplier",
   "fuelCapacityKg",
   "prices",
+  // how THIS one's marks were made and what script they are in
+  // (culture-language W5): a carved board, a braille slate and an embossed
+  // scroll agree on `embossed` by how each was made, not because they share
+  // a parent — the form is the writing's own, like its text
+  "markForm",
+  "markScript",
   // how well THIS one rests you (organism-sleep × thing-rows): the bed kind
   // states no rest on purpose (a dorm single 1.5, a bed you bought 2.0),
   // and a bedroll, a tub and a heap of straw at 1.4 agree by measurement

@@ -31,10 +31,10 @@ import {
 
 type Loose = Record<string, unknown>;
 
-// The realm + city rows are the terminus pack's (at /platform paths, D16), the reference Locality/
-// Government rows world-seed's, and the venue rows their locality packs'
-// (residences D18) — search them all.
-const SEED_ROOTS = ["platform", "test-fixtures"].map(
+// The realm row is the cultures pack's (`/address/terminus`, culture-language ruling 31), the city
+// and the reference Locality/Government rows test-fixtures', and the venue rows their locality
+// packs' (residences D18) — search them all.
+const SEED_ROOTS = ["platform", "cultures", "test-fixtures"].map(
   (p) => fileURLToPath(new URL(`../../../../../../../content/${p}/content`, import.meta.url)),
 );
 

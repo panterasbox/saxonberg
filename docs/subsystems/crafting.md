@@ -547,7 +547,7 @@ with no words keeps the shipped line, *a martini is set down in front of
 you. (⊙9)* — every cocktail today. The verb had no other honest source (the
 owner's ruling: *"recipe serving words is fine"*). The words are a
 lowercase phrase with no closing stop, refused at read otherwise. Shipped
-on the two hot drinks: coffee (`pours you a coffee`, so Mara says it at
+on the two hot drinks: coffee (`pours you a coffee`, so Tolla says it at
 the bar too) and tea (`pours you a cup of tea`). ⚠ The served line drops
 the bank's corpo mark the parenthesized tail carries (`(⊙2, hollis)`) —
 the transcript names the price alone.
@@ -1268,8 +1268,8 @@ water-tap, basin, glass-rack, house-tablet, tip-jar, the nine pool
 glasses + the juice bottle; `src/thing/{IceBin,Tap}.ts` — hospitality is
 a capability pack since libations); the venue's own rows sit in
 `panterasbox-lounge/content/world/lounge/thing/` (bar-menu, house-tablet,
-tv, remote) and `agent/` (dave, mara). **The `Bar` populates NO bottle**
-— the rail is stocked by Mara's `restocks` brain buying at the
+tv, remote) and `agent/` (dave and the five bartenders). **The `Bar` populates NO bottle**
+— the rail is stocked by the head bartender's `restocks` brain buying at the
 distributor ([retail.md](./retail.md), [employment.md](./employment.md)).
 Every libation `Material` lives with the trade whose PROCESS makes it
 (`/trade/{distilling,brewing,winemaking,bottling,produce,cooking}/idea/material/`);
@@ -1308,8 +1308,8 @@ forget. See
 
 `not-learned` is a **different answer from `no-maker`**, and the difference
 is the mechanism: somebody *is* tending and none of them knows this one. The
-prose says who could — *"Nobody here knows how to make that. Mara could."* —
-because *"come back at two, Remy can make that"* is a far better answer than
+prose says who could — *"Nobody here knows how to make that. Tolla Ninthall could."* —
+because *"come back at two, Tolla can make that"* is a far better answer than
 *"no"*, and because a house whose whole staff cannot make a listed line is a
 standing job advertisement.
 

@@ -1,0 +1,29 @@
+# Terminus — the REALM-root Locality of the three-tier chain (the civics
+# build): `terminus` (realm) → `terminus/city` (city) →
+# `terminus/city/campus` (campus). Names the Terminus arrival node on
+# every departures board (D13). The city tier below it is named
+# "Terminus City" (navigation card, 2026-11-20), so a crumb never reads
+# one word twice.
+#
+# ⭐ Shipped by the cultures pack (culture-language, ruling 31): Terminus
+# is the alpha culture's homeland and the locality every alpha upbringing
+# names, so the row ships in every world. Everything beneath it — the city,
+# its campus, the placeholder localities and both Terminus governments —
+# is still the test-fixtures pack's reference world, which installs only in
+# a test world. In a live world the locality stands empty: its government
+# key and its commons name rows only a test world holds, and nothing in a
+# live world resolves to Terminus to read them.
+#
+# Declares the Realm of Terminus's jurisdiction over the whole tree
+# (consent-by-construction: this seed is landowner-authored content).
+class: /platform/idea/Locality
+data:
+  name: Terminus
+  _governmentKey: terminus-realm
+  # ⭐ What in the town is PUBLIC (cast-in-winter D11): the market
+  # standpipe, the bread counter and the bathhouse baths. A hand whose work
+  # and home do not answer a need comes here for it, among players.
+  commons:
+    - /world/terminus/city/market/thing/standpipe
+    - /world/terminus/city/market/thing/bread-counter
+    - /world/terminus/city/market/bathhouse/place/baths

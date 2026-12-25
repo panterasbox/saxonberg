@@ -1002,7 +1002,7 @@ async function mintCorpseFrom(
    */
   //
   // ⛔ MINUS its name words (client-surface W0, #105): a person's name is
-  // per viewer, so `look mara` must not find the body of a woman you never
+  // per viewer, so `look tolla` must not find the body of a woman you never
   // met. The name is carried as the identity path instead and rendered by
   // `Corpse.describeFor` to whoever knew her.
   const nameWords = new Set(

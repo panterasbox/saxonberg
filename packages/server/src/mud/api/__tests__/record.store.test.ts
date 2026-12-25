@@ -351,7 +351,7 @@ describe('recall over frames — every word, as a substring (audience-writes G2)
     (await recallAs(who, 'frames', search)).map((h) => h.excerpt);
 
   it('part of a word finds it; two words need both; a longer word does not find a shorter', async () => {
-    const b = await lines('Wren says, "Bring the lantern down to the bar."', 'Remy says to you, "Lantern\'s behind the stool."');
+    const b = await lines('Wren says, "Bring the lantern down to the bar."', 'Jory says to you, "Lantern\'s behind the stool."');
     expect(await found(b, 'lantern')).toHaveLength(2);
     expect(await found(b, 'lant')).toHaveLength(2);
     expect(await found(b, 'wren lantern')).toHaveLength(1);

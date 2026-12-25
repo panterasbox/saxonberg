@@ -1,5 +1,5 @@
 # `bill <n>` — a delegate and whom they carry (the requirements' transcript:
-# *Mara (yea) carries 5 delegations: Wren, Juno, …*).
+# *Ash (yea) carries 5 delegations: Wren, Juno, …*).
 facts:
   name: text
   side: text

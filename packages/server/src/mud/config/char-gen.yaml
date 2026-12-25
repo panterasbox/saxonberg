@@ -30,6 +30,14 @@ startingOutfit:
 startingKit:
   - { item: /stuff/thing/gear/hollis-pal, bound: true, into: pocket }
 
+# ⭐ `upbringing` — where EVERY new player is raised (culture-language
+# ruling 31; no choice at alpha): the culture names the bank the name is
+# suggested from (names follow culture, never species), and the upbringing
+# records the culture and the locality.
+upbringing:
+  culture: /culture/terminus/cultures/terminus
+  locality: /address/terminus
+
 species:
   - key: human
     path: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
