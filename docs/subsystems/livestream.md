@@ -586,7 +586,7 @@ second later a weekly one rolls a week; DST keeps the wall time.
 10:00 America/Los_Angeles, from 2027-01-02*). The listing carries
 `schedule` and `nextShowAt`; `StreamApi.comingUp(nowMs, limit)` answers
 the featured program's coming occurrences as *Coming up* rows, which the
-front route merges with the publishers' — the show tile's *next show* and
+front route merges with the publishers' — the sign-in panel's *Next broadcast* and
 its *Coming up* row are one derived instant, formatted by one client
 function. In-game `program about` prints the entry in the host's zone and
 the next show in UTC, labelled.

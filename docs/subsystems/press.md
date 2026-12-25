@@ -353,6 +353,10 @@ the `press.frontPage` publishers (plus the featured program's).
    store is exhausted, and reads a second whole (`eq`) wherever a batch
    cuts one — the front page's *Older* is offered exactly on a full page. Its own route for the press room's own reason below: the
    signed-in archive is untouched, and an anonymous contract is not a flag.
+5. ⭐ **One release's page — `GET /api/press/release/:id`** (**anonymous**,
+   front-page): `PressApi.publicRelease`, judged by the public archive's own
+   rule. A release that does not exist and one that is members-only answer
+   the same 404. The front page shows it at `?notice=<id>`.
 
 ### ⭐ A release writes rich (forums build, W9 · W9b)
 
@@ -405,7 +409,7 @@ the release was stamped — D14b): the anonymous row carries **no
 game-calendar date** (`publishedOn` is the in-game row's), because a
 stranger cannot read *Oneday, 1 Arienle 1*. The in-game ticker, archive
 and news card stay on the game calendar. The front page asks for
-`?limit=3` — its newest three, pins first (the window's order).
+`?limit=6`: it shows five, and a sixth offers *Every notice*.
 
 ⚠ **No CORS change is needed and none should be made.** The app-wide
 policy is single-origin with `credentials: true`, already covering
@@ -416,23 +420,14 @@ appended without reasoning about the credentialed routes it also governs.
 ## The client
 
 - **`front/Latest.tsx`** — the front page's *From the Office of the Prime
-  Minister*: the newest **three** (pins first), each the wall-clock
-  publish date in the visitor's zone (*Nov 28*; none for an unstamped
-  release — D14b) + headline, *— from
-  <source>* on a repost, and the link to `?archive` (`front/Archive.tsx`,
-  which pages `/api/press/public`). Renders nothing when empty. See
+  Minister*: the newest **five**, each the wall-clock publish date in the
+  visitor's zone (*Nov 28*; none for an unstamped release — D14b) and its
+  headline, opening the release's own page (`front/Notice.tsx`,
+  `?notice=<id>`); *Every notice* opens `?archive` (`front/Archive.tsx`,
+  which pages `/api/press/public`). Renders nothing when empty. ⭐ The
+  week's release notes are posted here by hand, with the `notes` skill
+  (`press post … --kind changelog`). See
   client-shell.md § The front door.
-- **`PressRoom`** (`components/PressRoom.tsx`) — the start screen's
-  press room, beside the sign-in panel and **never awaited by it**.
-  ⚠ `credentials: 'omit'`, spelled out because every other client fetch
-  uses `'include'` and a copied idiom would send cookies to a route
-  defined as reading none. One attempt, no retry, no polling;
-  `AbortController` on unmount. **Three terminal states**: rows, an honest
-  empty line, or render `null` — a visitor never sees an error string or a
-  hanging spinner. MML renders with **no-op** `onCommandClick` /
-  `onCommandPreview` (both are required props), so nothing reaches the
-  command bus on a surface with no connection. Accepted residual: a
-  clickable inside a release looks clickable and does nothing.
 - **`NewsTickerCard`** — the post-login ticker on the client-owned third
   `rightCard` tab (`inspect | who | news`). The store `feed`/`feedOrder`
   slice mirrors the roster slice; `orderFeed` mirrors the server's display

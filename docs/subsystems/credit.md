@@ -209,8 +209,12 @@ first operating account is advanced **what its own row names**
 (money-sweep W10; owner, 2026-12-16):** there is no global dial — a row
 that names none opens on nothing, and each house that gets one is an
 owner ruling somebody can point at. For the alpha only **Dave's Bar**
-names one: 1700, one full restock from an empty rail (its keeper's
-carriage bounties, 1560) plus a weekday's wages (104), derived on the row.
+names one: 170 (the row says how it was sized). Right after it is lent, the
+house posts what its row says it **opens with** (`openingOrders`, a category
+and a count of pieces) as ordinary goods orders at the supplier's posted
+prices, once — so a reset world's board is not empty while it waits for a
+keeper's shift. It is lent on a world nobody has signed in to because the
+treasury holds the staged float (above).
 What happens when it runs out, and the law behind it, are a later MR's.
 (It used to be a global `treasury.openingAdvance` of fifty for every
 house — a float sized to push shops onto the ladder, which is now shut.)

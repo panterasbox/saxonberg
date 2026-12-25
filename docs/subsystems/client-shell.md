@@ -1346,107 +1346,86 @@ is a real feature with server work and wants its own requirements.
 
 `components/StartScreen.tsx` renders the `unauthenticated` phase — no
 diegetic metaphor (the lounge is the first room; this is the app's front
-door). ⭐ **Its layout is the design's**,
-[docs/design/front-page/front-page.dc.html](../design/front-page/front-page.dc.html)
-(stream arrival, 2026-11-24 — the owner rejected the old bands with new
-content). Five full-width bands, each with a 1180px inner (`front/Bands.tsx`):
+door). ⭐ **Its layout is the accepted design's**, the files under
+[docs/design/front-page/accepted/](../design/front-page/accepted/)
+(front-page build, 2026-12; `BuildNotes.dc.html` first). The page has its
+own palette (`lib/style/themes/front`) and does not
+repaint with a player's theme. Top to bottom:
 
-1. **the host bar** — the Pantera's Box mark and *A Pantera's Box
-   community ↗*;
-2. **identity** — the seal, SAXONBERG, and *"…you'd be joining before
-   1.0."*; and at its right, ⭐ **the masthead**: the Prime Minister's seat
-   holder by name, *PRIME MINISTER* beneath in the page's gold small caps
-   (there is no "Acting": the seat is held, by rule or by a holder, or the
-   masthead is absent while it is vacant), and the holder's own avatar
-   image (`player avatar`, a media key on `PersonaMixin`) round beside it.
-   Not vanity (the owner, review 2026-11-29): a visitor from the stream sees
-   the name the show broadcasts under — *you're in the right place* — and
-   the seat says *this isn't just a normal RPG* to someone who reads nothing
-   else. It reads the **seat** (`CompactApi.publicFaceOfOffice`), never the
-   featured show, so it is right whoever's program is on; modest in size,
-   wrapping under the tagline on a phone;
-3. **above the fold** — on the left, *What you're signing up for*: the
-   three chambers (Make / Fund / Play) as sentences; on the right (≤360px),
-   **sign-in** (the came-from line, the providers, the guest row and its
-   line, who is on, the reset notice when stated, the dev login) and under
-   it **the show** as a small 16:9 thumbnail — present, not the headliner.
-   `wrap-reverse`, so on a phone sign-in and the show come first;
-4. **From the Office of the Prime Minister** (the one publisher the press
-   room stocks: its newest **three**, pins first, each notice a date and a
-   headline — the date the release's **wall-clock** publish instant in the
-   visitor's zone, *Nov 28*, or none for a release published before it was
-   stamped; never the game calendar, which a stranger cannot read (D14b) —
-   a repost with *— from <its publisher>*, and *Every notice, in the
-   archive →*, which pages them all, dated the same way) beside **Coming
-   up** (the next occurrences on the calendars of the front page's
-   publishers and of the featured program — the show is its program's
-   weekly entry — merged soonest first by the server, at most four, each
-   label plain text, in the visitor's own time zone — front-page-sources
-   W8, [calendar.md](./calendar.md));
-5. **the footer** — links with real destinations only: panterasbox.com,
-   *the show on <carrier>* for each feed, the source, and **Discord**, **the
-   public record** and **Privacy** exactly when the operator has set
-   `front.discordUrl` / `front.publicRecordUrl` / `front.privacyUrl` (an
-   `https:` URL; nothing is set by default).
+1. **the host bar** — *Pantera's Box, running the Saxonberg platform*;
+2. **the masthead** — the seal, the name and tagline; at its right the
+   Prime Minister's seat holder by name with *Acting Prime Minister* (or
+   *Prime Minister* once the seat was handed on — `acting` is true while it
+   rests on the founder default) and the holder's own avatar image, else a
+   plain *@*. It reads the **seat** (`CompactApi.publicFaceOfOffice`),
+   never the featured show. ⚠ Absent while nobody holds the seat, which is
+   every freshly reset world until the founder's account exists again;
+3. **the live section**, only while the featured program is on air: the one
+   stream player, for every visitor;
+4. **the two columns** (a container query at 960px; one column under it, in
+   source order: live, sign-in, houses) — *What is Saxonberg?* and *Three
+   ways to contribute* on the left, the sticky **sign-in panel** on the right;
+5. **the Office's notices** and **Coming up**, five rows each, a sixth sent
+   only to offer *Every notice* / *The full calendar* (the calendar lives in
+   the game, so that link goes to the sign-in panel);
+6. **the footer** — links with real destinations only, **Terms of use** and
+   **Privacy** among them (`?policy=terms|privacy`, `docs/policies/` through
+   `GET /api/front/policy/:name`), and the operator's `front.discordUrl` /
+   `front.publicRecordUrl` when set.
+
+⭐ **The three houses** (`front/Houses.tsx`), each a line and one block:
+
+- **Make** — a guild with an ad open: *‹guild› is taking applications*, and
+  each role that hires from it with the seat's authored `summary` and how
+  many places are open. *Apply inside* carries the ad through the sign-in
+  (`?ad=<path>`, kept by `services/arrival.ts`), and the first entry into
+  the world sends `job ad <path>` once.
+- **Fund** — this month's running costs against other people's support, as a
+  bar ([books.md](./books.md)); and *Unclaimed Capital standing*, a bare
+  number (`StandingApi.unclaimedFund`): what was given on platform
+  identities no account has linked.
+- **Play** — two lists of what the economy has POSTED, from any house, at
+  most three rows each, highest pay first. *Goods*: the open orders
+  (`ContractApi.frontGoods`). *Gigs*: each house's courier run
+  (`frontCouriers`), then open paid seats (`EmploymentApi.frontGigs`), each
+  in its posting's own words. ⭐ **The page invents no line and names no
+  house of its own** (owner, 2026-12-25): when nothing is in demand the list
+  is absent. *Pays (zorkmids)* heads the figures once; nothing else explains
+  the money.
+
+⭐⭐ **The sign-in panel** (`front/SignInPanel.tsx`) swaps in place between
+three steps. **Sign in first, and only a new person is asked their age**
+(front-page D85): a provider's button opens the sign-in popup; an account
+that has answered goes straight in on any device; a new person comes back to
+the question with no account made, answers once, and the sign-in runs again.
+A guest has no account to remember it, so the guest's button asks first,
+once per browser (`services/age.ts`). Under 13 is a one-line refusal this
+browser remembers, with the providers' buttons still under it — a computer
+people share lets an account in, and refuses anyone new without asking
+again (D86). The server's half is [connection.md § The age
+mark](./connection.md). Under *Sign in*: the people inside from one person,
+else the next broadcast — never a zero.
 
 ⭐ **The page's facts come from one anonymous read**, `GET /api/front`
-(`backend/FrontRoutes.ts`), which fans out to its slices — `masthead`
-(the seat holder's face), `show` (with its host's name), `events` (two calendar reads, `PressApi.comingUp` and
-`StreamApi.comingUp`, each absent alone and merged soonest first — W8),
-`links`, `hiring` (Make's block — `EmploymentApi.frontHiring()`, hiring
-D15) — each under its own 4000 ms
-budget and each **absent alone** when it throws, overruns or is empty
-(front-page-sources D28; 4000 not 1500, D28b — nothing waits on the read,
-and 1500 ms dropped slices thirteen times in one session on a loaded box). Every row is projected onto a frozen wire type
-(`FrontShow`/`FrontHost`/`FrontEvent`/`FrontLinks`/`FrontHiring`, the
-`PublicReleaseRow` precedent), so nothing an Api adds later reaches the
-open internet; the non-show slices are memoized 15 s. Sign-in never waits
-on it. What each block shows:
+(`backend/FrontRoutes.ts`), which fans out to its slices — `masthead`,
+`show`, `events`, `links`, `hiring`, `inside`, `play`, `fund` — each under
+its own 4000 ms budget and each **absent alone** when it throws, overruns or
+is empty (4000 not 1500, D28b — nothing waits on the read, and 1500 ms
+dropped slices thirteen times in one session on a loaded box). Every row is
+projected onto a frozen wire type (the `PublicReleaseRow` precedent), so
+nothing an Api adds later reaches the open internet; the non-show slices are
+memoized 15 s, `inside` never. Sign-in never waits on it. **Every block
+renders nothing on an absent slice — real or absent, never sampled.**
 
-- **The host line** (on the show tile's byline): the show's host — the
-  account whose home owns the program, else its runner — named by that
-  account's **Compact character** (governance.md), **the name only**: the
-  seat is the masthead's, never a caption under the show (review
-  2026-11-29). No credential (email, handle) is ever a label.
-- ⭐ **Make's block — the hiring hall** (`front/Hiring.tsx`, hiring D15,
-  D16): a box per guild with an ad open to apply (open = one of its agreed
-  jobs has an opening, G14) — its name, its own one-line `description`,
-  its member count from the durable appointed record (members signed out
-  count), *membership is unpaid*/*paid*, and *apply to join →*; under it
-  each employer whose seat hires from the guild (both rows agreeing, D8):
-  *hired by* its name, the seat's noun, *n of m seats filled* (the same
-  durable count), the seat's authored `label` when it has one, *paid by
-  the hour*/*unpaid*; then **ALSO HIRING** — the other open ads, the first
-  three by title (B-D2), each *title · the poster's name* or *out of the
-  fiction*. The slice carries counts, authored words, titles and document
-  paths only — no person's name, answer or application number (the frozen
-  `FrontHiring` rows). One column under 640px. **The link:** every *apply*
-  goes to `?ad=<the ad's path>#fp-signin`; `services/arrival.ts` keeps the
-  ad in `sessionStorage` (by pattern — a link can only name an ad path)
-  through the provider's round trip, character select and enrollment, and
-  on the first entry into the world the client sends `job ad <path>` once
-  (G15 — the path form reads an ad from anywhere; applying still needs it
-  on your board). Already signed in, the same code with no round trip. It
-  never starts a provider on its own.
-- **The Play chamber's block** — *The world needs* — is **absent**: demand
-  has its own design ([demand-slate](../slates/society/demand-slate.md)),
-  like Fund's block.
-- **The archive** — `?archive` on the front page's URL renders
-  `front/Archive.tsx` in place of the bands, paging the anonymous
-  `GET /api/press/public` (press.md).
-
-Every block renders nothing on an empty or absent slice — real or absent.
-⚠ **Still absent, never sampled**: the chambers' FUNDING NOW (the books)
-— a later build. The show band is absent when the
-read carries no `show`.
+`?archive`, `?notice=<id>`, `?policy=…` and `?terms` each render a page in
+place of the front page.
 
 The providers are **ordered by where the visitor came from** (`?from=` or
 the referrer; *You came from Twitch.* / *Kick.* / *the stream.* / *YouTube —
 sign in with the Google account you watch on.*) and neutral otherwise,
 each disabled when `/auth/status` reports it unconfigured; every provider
 is the same seal red with a white monochrome mark — no provider gets visual
-precedence. The guest is a plain bordered row under them, never in the
-show.
+precedence. The guest is a plain bordered row under them.
 
 ⚠ The app ships a document reset (`styles/GlobalReset.ts`), mounted
 **outside** `React.StrictMode` for the same styled-components reason
@@ -1466,7 +1445,7 @@ server-reported:
 
 | Art copy | What ships |
 |---|---|
-| *"it is usually quiet · you may be the only person on"* | a **live count** from `/auth/status`'s `online`. Three states, and the third is the point: a number, a real zero, or **nothing at all** when the server did not answer — an unanswered count must not render as "nobody is on", which is a different claim and a discouraging one to get wrong. |
+| *"it is usually quiet · you may be the only person on"* | a **live count**, `/api/front`'s `inside`. Three states, never drawn as a zero, and the third is the point: a number, a real zero, or **nothing at all** when the server did not answer — an unanswered count must not render as "nobody is on", which is a different claim and a discouraging one to get wrong. |
 | *"the world resets nightly · nothing survives to tomorrow yet"* | rendered **only** when `/auth/status` reports a `resetPolicy`, which is absent by default. |
 
 ⚠⚠ The second is not fussiness. The claim was **implemented nowhere** —
@@ -1494,7 +1473,7 @@ video or the sound control reloads it. **With no slot it renders nothing.**
 The owner (review, 2026-11-24): *"docked just means it's on the same place
 on every page, but you still have to do a content pass to make room for
 it."* `embed/PlayerDock.tsx` is a 16:9 slot (≤ 22rem) each pre-world screen
-places in its own body: the front page's show thumbnail, under the roster
+places in its own body: the front page's live section, under the roster
 list (first, on a phone's single-character detail), and creation's own grid
 cell (top of the right column on a desktop, first on a phone). In the world
 the watch stage's focal registers the slot; there is no dock while

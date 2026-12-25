@@ -173,6 +173,10 @@ Self-only, reading whoever is acting:
   (the same page as `GET /api/front/terms` and the front page's `?terms`); Make's and Play's are the Compact law's own
   provisions for that chamber, each as `<text> (Standing Act <id>)`.
 
+**`StandingApi.unclaimedFund()`** (Public) is the one figure a signed-out visitor reads: the Fund standing held on
+platform identities no account has linked, whole units, no holder. The fold keeps it as it re-answers holders, so a link
+moves it with no scan.
+
 The keeping office's acts: `standing post fund`, `standing withdraw fund`, `standing award make <who> <units>
 <reason…>`, `standing lines <who> [--chamber]`, `standing reverse <line> <reference> <reason…>` (the subcommands'
 chamber argument is named `which` in the views). The ticker carries the terms' `tickerLine` while posted, only on a host

@@ -1,6 +1,7 @@
 # Front page slate — whose page, and what a stranger sees first
 
-> **Status: UNBUILT — DESIGN CAPTURED 2026-11-20, HANDOFF-READY** from a design conversation with the
+> **Status: SHIPPED, a tail left** — the owner's accepted design (2026-12-23) built by the front-page build (MR !927,
+> 2026-12); this slate's older layout is superseded by it. Design captured 2026-11-20 from a design conversation with the
 > owner, iterated against a prototype. Today's start screen
 > ([client-shell.md § The front door](../../subsystems/client-shell.md)) is the starting point.
 > **Shipped by stream arrival (MR !655, 2026-11-24):** `StartScreen` rebuilt to the design's layout
@@ -13,12 +14,12 @@
 > voice with an anonymous archive, *Coming up* from calendars (the one calendar), the footer's
 > operator-set destinations → [client-shell.md § The front door](../../subsystems/client-shell.md),
 > [governance.md § The Compact character](../../subsystems/governance.md)
-> **Left:** Make's hiring block's later rows — the Post and the floor hang off the guild when their bodies exist (the
-> block itself shipped in MR !766) · Fund's goals (the books — budget-slate) · Play's demand line (→
-> [demand-slate](../society/demand-slate.md)) · elections on *Coming up* (their record —
-> separation-of-powers-slate § 7q) · the show tile's stream still and viewer count (§ 6 item 8;
-> answer open 2 first — Twitch's terms for preview images off-platform).
-> **Size:** a build per chamber block (Make, Fund; Play rides demand-slate), plus a tail (the stream still).
+> **Shipped by the front-page build (MR !927):** the page rebuilt; Fund from the books ([books.md](../../subsystems/books.md));
+> Play as what any house has posted, goods and gigs; the Speakers' elections on *Coming up*; a notice's own page; the
+> terms, the privacy policy and the age question.
+> **Left:** the live section's stream still and viewer count when no player runs (§ 6 item 8; answer open 2 first —
+> Twitch's terms for preview images off-platform) · a public page for the full calendar.
+> **Size:** a tail.
 
 Related: [positioning.md § Part 0a — the three names](../../positioning.md),
 [client-shell.md § The front door](../../subsystems/client-shell.md),

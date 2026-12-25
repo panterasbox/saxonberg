@@ -237,11 +237,15 @@ Routes (`AuthRoutes.ts`):
 - `GET /auth/{provider}/callback` — Passport runs verify, then
   `AuthRoutes.finishSignIn` redirects to
   `${CLIENT_URL}/?auth=success&via=<provider>` (or `?auth=failure`); `via`
-  lets the client remember the method the visitor used.
+  lets the client remember the method the visitor used. A new person who
+  has not answered the age question comes back `?auth=age` instead
+  (`finishUnanswered`), with no account made — § The age mark.
+- `POST /auth/age` — **authenticated**: `{}` marks an account made before
+  the question existed; `{ under: true }` closes it and ends the session.
 - `GET /auth/{provider}/link` + `/link/callback` — **authenticated**
   (`AuthMiddleware.requireAuth`) account linking.
 - `POST /auth/{provider}/unlink` — **authenticated** unlinking.
-- `GET /auth/status` — `{ isAuthenticated, user?, links? }` (`links`: the asker's own `[{ provider, handle }]`).
+- `GET /auth/status` — `{ isAuthenticated, user?, links?, ageAsked? }` (`links`: the asker's own `[{ provider, handle }]`).
 - `POST /auth/logout` — `req.logout()` + `req.session.destroy()`.
 
 `Backend.handleProviderAuth` (mirrored by `handleProviderLink` /
@@ -268,6 +272,32 @@ the link — new, carrying its provider row's `purposes`, or the old one
 whose account was gone — is given to it. A provider no `provider`
 document names refuses the sign-in. In production, characters are
 minted by char-gen's `commit`, never at account creation.
+
+#### ⭐ The age mark, and closing an account (front-page D13–D15, D85, D86)
+
+**No door makes an unmarked account.** `User.over13` is the only thing kept
+about a person's age: that they said 13 or older.
+`findOrCreateUserFromProvider(…, over13)` signs an existing account in
+either way; for a new identity with no answer it returns `null` and
+**writes nothing**. The order is therefore *sign in first, then ask only a
+new person*: the page asks when the sign-in comes back `age`, and the
+sign-in runs again carrying `?over13=1`. Nothing is held between the two —
+no profile waits in the session. ⚠ Asked before the sign-in, the page could
+only remember by browser, and an account that had answered was asked again
+on every new device. An under-13 answer never leaves the browser.
+
+An older, unmarked account is refused by `Login.enter`
+(`account-age-unasked`) before the token branch, so no door skips it.
+
+`PlayerApi.closeAccounts(userIds, memo)` closes an account for good:
+sessions ended, bodies and what they carry, Compact and group seats,
+appointments, titles passed up the tree, balances retired to the reserve (a
+new ledger line — none is edited), then its rows and links. ⭐ Its memo and
+its one log line say *that* an account closed, never why.
+
+**The popup** (D16): a start route with `popup=1` answers its opener by a
+same-origin `postMessage` and closes, so a playing broadcast keeps playing;
+a blocked popup is a redirect.
 
 **Linking & unlinking.** `Application.linkProvider(userId, provider,
 profile)` resolves the identity's link **before** any write: unlinked
