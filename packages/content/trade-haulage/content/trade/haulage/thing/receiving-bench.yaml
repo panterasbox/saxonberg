@@ -13,6 +13,7 @@
 # would say to a delivery.
 class: /platform/thing/Fitting
 data:
+  _materialPath: /stuff/idea/material/wood/oak
   shortDescription: receiving bench
   keywords: [bench, dock, delivery, receiving, counter]
   register: definite
