@@ -28,6 +28,8 @@ The owner answered *"yes to all"* to these. The requirements doc carries the pro
 | H3 | routing rules on `HasInteractive`; Login answers empty | as planned |
 | H4 | `isHeldAbsent()` on `Character`, NPC `false` | as planned |
 | H5 | entry-hook defaults on `Exitable` | as planned |
+| H2′ | 2026-12-25, *"yes to all four recommendations"*: **D50 — parking stays on the whole `Avatar` family** (H2 superseded; a shade can cross into a circle) | `parked`, `isParked`, `setParked` and the `isConnected` / `canEvict` overrides stay on `Avatar`; `PlayerMixin` asks `isParked()` |
+| H1′ | 2026-12-25, same words: **D51 — `world.autosave.interval` stays declared on `Avatar`** | the autosave members are `PrimaryAvatar`'s (H1); the setting's declaration and `settings list` heading do not move |
 
 ## Grounding
 
@@ -661,6 +663,41 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   `Stuff` gained a `@hook` terminal `canDestruct()` (ok) and `#destructCore` calls both hooks directly, through the
   proxy so a shadow still answers first (D10).
 
+- **D50 — parking stays on `Avatar` (build W6a; owner 2026-12-25, H2′).** A shade can cross into a circle — the crossing door
+  refuses only a non-avatar and a guest (`SandboxCrossingExit.canTraverse`) — and `SandboxLogic.exit` unparks
+  whatever body holds the slot, which is a shade when the field body died during the visit (sandbox.md, *the player
+  exits as a shade*). Parking only `PrimaryAvatar` would leave a crossing shade unparked — its sockets leave, so its
+  `onLinkdead` emits `PlayerDisconnected` and the drop grace retires it — and `setParked(false)` would throw on a
+  returning shade. Both are behavior a player sees. **The owner kept parking on the family** (2026-12-25, *"yes to
+  all four recommendations"*) rather than refuse a shade at the circle door. So `parked`, `isParked`, `setParked` and the
+  `isConnected` / `canEvict` overrides stay on `Avatar` as shipped, and `PlayerMixin` asks `isParked()` (abstract).
+- **D51 — `world.autosave.interval` stays declared on `Avatar` (build W6a; owner 2026-12-25, H1′).** H1's members moved
+  (`startAutoSave`, `stopAutoSave`, the handle; the shade's and the circle body's no-ops deleted), but `settings list`
+  groups by the DECLARING class, so moving the key re-heads its line (`Avatar:` → `PrimaryAvatar:`) and drops it from a
+  shade's and a circle body's list. Not in the requirements' surface; the owner kept the declaration where it is
+  (2026-12-25, same words).
+- **D52 — the autosave's seam is `armSession` (build W6a).** `PrimaryAvatar.armSession` arms the timer and chains
+  `super` (the shipped order: the timer first); `PrimaryAvatar.onDestruct` stops it and chains. Not a `@hook`: G7 reads
+  a `@hook` that tells overrides to chain as a witness, and the mixin's own declaration is not inert. `ConditionLogic`'s
+  structural `PlayerBody.stopAutoSave()` is now answered by the body of record alone; the field death path reaches no
+  other (a circle body returns before it; a shade never dies again — `isLivingBody`, combat's living-victim check).
+  `playerBodyOf` is a structural probe, named for sweep-5.
+- **D53 — the `onDestruct` split waits for W6b (build W6a).** `PlayerMixin.onDestruct` would never run while
+  `Avatar.onDestruct` does not chain, and chaining is W6b's (#265). `Avatar.onDestruct` still runs the session half
+  (`clearSignOutRecheck`, protected on the mixin; the detach); W6b moves it when it adds `super.onDestruct()`.
+- **D54 — `PlayerMixin`'s host is typed, and what only the family supplies is abstract (build W6a).** The base is one
+  abstract construct over `ShelledCharacter & SaxonbergClient & Pick<Named, …> & Contacts & Citizen & Comms &
+  SubjectSubscriber & Persistable` (the `FocusedMixin` precedent). Abstract: `getIsGuest`, `save`,
+  `recordFirstArrival`, `settleToLeaving`, `holdIfInWater`, `isParked` — W6b's moves (settle → `Character`, hold →
+  `Respiration`) delete two. `_leftAtS` is `protected` (settle reads it until W6b). The moved code's five host
+  narrowings on `this` (`isSaxonbergClient`, `isRespiration`, `isExerting`, `isEmployed` ×2) were always true on every
+  body of the family (`Creature`, `Character`, the avatar base compose them) and are gone with the type, not to slip
+  G4 (`Avatar` was a class, never counted). `hasLiveSession` is `super.hasLiveSession() || sessionActive` (the same
+  answer, and an override `lint:mixin-shadows` sees as a chain). `ArrivalWatching` moved to `Player.ts`.
+- **D55 — `PlayerMixin` sits INSIDE `WardrobeMixin` (build W6a).** D8 said outermost; `lint:mixin-order`'s canonical
+  order puts Wardrobe outside Player (the two share no member), and the pair with `HasInteractiveMixin`
+  (`isLinkdead`, `hasLiveSession`) is declared on the factory (`// mixin-order: outside HasInteractiveMixin`).
+
 ## Host placement
 
 | thing | host | what composing it claims | hosts that answer yes |
@@ -825,6 +862,13 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
 - **W6a — the session, a pure move.** `PlayerMixin` as the member table says; `Avatar` shrinks; `Login`'s handlers
   go. No behavior change. *Acceptance:* `avatar-family`, `identity-kernel`, `sleep`, `stream-arrival` wire files
   as on master; `lint:mixin-shadows` unchanged.
+  ✅ **Done (build W6a, `bad16ed135`), the delivery trio still held (D45).** `PlayerMixin` (D52–D55; parking and the
+  autosave setting stay on `Avatar`, D50/D51 by the owner); `Avatar.ts` 2554 → 1491. tsc clean; `mixin-shadows` 50/50,
+  `reachability` / `self-contributions` unchanged. World (`reset:db`, 2019): `platform-smoke` 9/10 (the stale
+  `/platform/help` step), `identity-kernel` green, `avatar-family` 5/6 (step 4, #378), `stream-arrival` 8/9 (step 7's
+  `apps install … on phone` is stale since the Exchange, f9354d7b6f), `sleep` 16/20 — 15 and 16 load timeouts that pass
+  alone, 19 red at the merge point too (proven: the merge point's sources, the same world), 10 reads `cold` (the drive's
+  own step 11 comment). `forums.test.ts`'s fresh-counts case is a same-millisecond flake (passes 3/3 on re-run).
 - **W6b — the person, the shell, Mobile.** Body state to `Character` / `Respiration` / `Contacts` / `Comms`; shell
   members; `callTraverseHook` deleted and the arrival pair off `Mobile`; `super.onDestruct()` in `Avatar`,
   `Employed`, `Behaved`; G7's `onDestruct` to zero. *Drive:* 9, 10, 30.
@@ -958,6 +1002,14 @@ shape) · `packages/server/scripts/check-lib-statics.ts`, `check-mixin-clusters.
 | W12 drive + walk | code-complete | ~1.5 h | sanitation W10a after the fix-fix-fix rule |
 | lint:family at code-complete | — | 10 min | the gate table |
 → ≈ 20 h of agent time to an open MR · risks: sibling merges re-applied by hand into Player.ts (+1 h); the funnel's cost (W1) if it regresses.
+
+**Merges from master:** 2026-12-24, W6a — build/forums (!916, `aba975efa3`), merge commit `5768fae5f4`, clean; its two
+`Avatar.ts` session edits (the inbox subscription + `avatarIdentityPath` on the welcome payload, the once-per-login
+inbox digest) re-applied by hand into `PlayerMixin` (+20 min incl. a tsc). ⚠ It brought two of this branch's gates in
+red on forums' own code: `lint:host-branches` (`Acquaintance.ts` 6 / 4) and `lint:set-scans` (17 unlisted reads in
+`ForumsLogic`, `ChannelCatalogue`, `ForumSubscriptionRegistry`, `SubjectLogic`, `SocialLogic`, `ModerationLogic`,
+`RecordLogic`, `WikiRegistry`; 2 stale `ChannelCatalogue` lines) — each a ceiling move or verdict needing its caller
+audit, not W6a's; left red for the orchestrator.
 
 ## Drive record
 
