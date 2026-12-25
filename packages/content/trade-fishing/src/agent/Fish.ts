@@ -81,7 +81,7 @@ export default class Fish extends FishBase {
   /** The length that `sizeWords` and the contest read: its own, else the species' stature. */
   public effectiveLengthM(): number {
     if (this.lengthM > 0) return this.lengthM;
-    return this.getSpecies()?.getStature() ?? 0;
+    return this.getStature() ?? 0;
   }
 
   /**

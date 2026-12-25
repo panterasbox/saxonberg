@@ -58,6 +58,7 @@ import { HidingMixin } from '../concealment/Hiding';
 import type { FieldMeta } from '../mixin';
 import type { CombatHookContext } from '../combat/CombatHookContext';
 import type { Stuff } from '../stuff/Stuff';
+import { GrammarApi } from '../../api/grammar';
 import { MixinApi } from '../../api/mixin';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
@@ -166,13 +167,37 @@ const CharacterBase = VocalMixin(
  * section names this as the attach point a per-culture canon replaces;
  * the shape (facts in, a described line out) does not change.
  */
-function bodyAugmenter(text: string, host: Stuff, _viewer: Stuff): string {
+function bodyAugmenter(text: string, host: Stuff, viewer: Stuff): string {
   if (!(host instanceof Creature)) return text;
   if (host.isDestroyed()) return text;
   if (!host.hasReserve('flesh')) return text;
-  const phrase = host.bodyBuildPhrase();
-  const line = `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}.`;
+  const build = host.bodyBuildPhrase();
+  const own = viewer.stuffId === host.stuffId;
+  const height = heightPhrase(host, viewer, own);
+  const phrase = height === null ? build : `${height}, and ${build}`;
+  const line =
+    height !== null && own
+      ? `You are ${phrase}.`
+      : `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}.`;
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
+}
+
+/**
+ * *Tall for a human* — a height is a word only beside a kind, so it is said
+ * only to a viewer who can tell this body's kind (the rung read): in the
+ * dark, or past a mask, no height is told and no kind is given away. You
+ * know what you are yourself. `null` for an ordinary height.
+ */
+function heightPhrase(host: Creature, viewer: Stuff, own: boolean): string | null {
+  const word = host.statureWord();
+  if (word === null) return null;
+  if (own) {
+    const name = host.getSpecies()?.getCommonNames()[0];
+    return name ? `${word} for ${GrammarApi.phrase(name, 'indefinite').render()}` : null;
+  }
+  const read = host.rungFor(viewer);
+  if (read === null || read.mistaken || read.node !== host.getSpeciesPath()) return null;
+  return `${word} for ${read.phrase.render()}`;
 }
 
 /** What a night slept through an absence came to (sleep D11). */

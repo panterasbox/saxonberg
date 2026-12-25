@@ -58,7 +58,41 @@ export interface Physiology {
   setVitalProfile(value: VitalProfile | null): void;
   getBloodGroups(): { alleles: Record<string, number>; system?: string } | null;
   setBloodGroups(value: { alleles: Record<string, number>; system?: string } | null): void;
+  /** How a member's born measures vary and are inherited. */
+  getBodyLoci(): BodyLoci;
+  setBodyLoci(value: BodyLociSpec | null): void;
 }
+
+/**
+ * ⭐ How the kind's members differ in size. The mean height is the species'
+ * own `stature`; the mean foot is a share of it unless stated.
+ */
+export interface BodyLoci {
+  readonly stature: { readonly spread: number; readonly heritability: number };
+  readonly foot: {
+    /** The mean foot length, metres; unstated = the usual share of the height. */
+    readonly mean?: number;
+    readonly spread: number;
+    readonly heritability: number;
+    /** How closely the foot goes with the height, −1 to 1. */
+    readonly withStature: number;
+  };
+}
+
+/** What a row states of {@link BodyLoci}: only what differs from the usual. */
+export interface BodyLociSpec {
+  stature?: Partial<BodyLoci['stature']>;
+  foot?: Partial<BodyLoci['foot']>;
+}
+
+/** What a kind that states nothing varies by: a human-like 4 %, mostly inherited. */
+const USUAL_LOCI: BodyLoci = {
+  stature: { spread: 0.04, heritability: 0.8 },
+  foot: { spread: 0.04, heritability: 0.8, withStature: 0.7 },
+};
+
+/** The widest a kind may vary (a coefficient of variation). */
+const WIDEST_SPREAD = 0.2;
 
 export function PhysiologyMixin<TBase extends NestingConstructor<Species>>(Base: TBase) {
   return class PhysiologyMixin extends Base implements Physiology {
@@ -71,6 +105,7 @@ export function PhysiologyMixin<TBase extends NestingConstructor<Species>>(Base:
       // ── What you learn by meeting it ──
       vitalProfile: { persistent: true, spoiler: 1, spoilerName: 0 },
       bloodGroups: { persistent: true, authorable: true, spoiler: 1, spoilerName: 0 },
+      bodyLoci: { persistent: true, authorable: true, spoiler: 1, spoilerName: 0 },
     };
 
     /**
@@ -127,6 +162,37 @@ export function PhysiologyMixin<TBase extends NestingConstructor<Species>>(Base:
       alleles: Record<string, number>;
       system?: string;
     } | null = null;
+
+    /**
+     * ⭐ How this kind's members differ in height and foot — the spread, how
+     * much of it runs in families, and how the foot goes with the height.
+     * `null` = the usual ({@link USUAL_LOCI}); a row states what differs.
+     */
+    protected bodyLoci: BodyLociSpec | null = null;
+
+    public getBodyLoci(): BodyLoci {
+      return {
+        stature: { ...USUAL_LOCI.stature, ...this.bodyLoci?.stature },
+        foot: { ...USUAL_LOCI.foot, ...this.bodyLoci?.foot },
+      };
+    }
+    public setBodyLoci(value: BodyLociSpec | null): void {
+      const within = (what: string, n: number | undefined, low: number, high: number): void => {
+        if (n !== undefined && !(Number.isFinite(n) && n >= low && n <= high)) {
+          throw new RangeError(`Species.setBodyLoci: ${what} must be from ${low} to ${high}, got ${n}`);
+        }
+      };
+      for (const locus of ['stature', 'foot'] as const) {
+        within(`${locus}.spread`, value?.[locus]?.spread, 0, WIDEST_SPREAD);
+        within(`${locus}.heritability`, value?.[locus]?.heritability, 0, 1);
+      }
+      within('foot.withStature', value?.foot?.withStature, -1, 1);
+      const mean = value?.foot?.mean;
+      if (mean !== undefined && !(Number.isFinite(mean) && mean > 0)) {
+        throw new RangeError(`Species.setBodyLoci: foot.mean must be a length in metres, got ${mean}`);
+      }
+      this.bodyLoci = value;
+    }
 
     public getThermalStrategy(): 'endotherm' | 'ectotherm' {
       return this.thermalStrategy;

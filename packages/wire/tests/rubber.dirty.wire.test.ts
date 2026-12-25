@@ -27,6 +27,7 @@ import {
   pinWeather,
   unpinWeather,
   plain,
+  measure,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -294,6 +295,8 @@ suite('⭐ 23 — an elastic waist fits a body a plain stock pair is tight on (A
     expectOk(await bank.cmd('bank deposit coins'));
     bank.close();
     const s = await at(handle, SHOP);
+    // An orc of the usual size: a short one is not tight in a stock pair.
+    await measure(s, 'me', 1.92, 0.29);
     await dress(s, 'remove trousers'); // intake dressed them in a sturdy pair
     // ⭐ A taken-off pair is in a hand (size and carrying W8): set it down,
     // as a player would, so the next pair comes to a free hand rather than

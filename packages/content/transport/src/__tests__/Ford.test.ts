@@ -84,7 +84,7 @@ function ford(): FordExit {
 /** A body of a given height and weight, as the ford reads one. */
 function body(statureM: number, kg: number): Stuff & Containable {
   return {
-    getSpecies: () => ({ getStature: () => statureM }),
+    bornMeasure: () => statureM,
     getMass: () => Quantity.of(kg, 'kg'),
     isTangible: () => true,
   } as unknown as Stuff & Containable;
@@ -94,9 +94,9 @@ beforeEach(() => {
   StuffApi.clearAll();
   installModes();
   vi.spyOn(WorldClockApi, 'getNow').mockReturnValue(Quantity.of(0, 's'));
-  // The bodies are organisms: a ford reads their species' stature (W16 — by
+  // The bodies are organisms: a ford reads their own height (W16 — by
   // the kernel predicate, never by shape).
-  vi.spyOn(MixinApi, 'isOrganism').mockImplementation(((x: { getSpecies?: unknown }) => x?.getSpecies !== undefined) as never);
+  vi.spyOn(MixinApi, 'isOrganism').mockImplementation(((x: { bornMeasure?: unknown }) => x?.bornMeasure !== undefined) as never);
 });
 afterEach(() => {
   vi.restoreAllMocks();

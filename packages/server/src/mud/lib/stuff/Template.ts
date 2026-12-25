@@ -818,6 +818,15 @@ export abstract class Template extends Document {
         if (seen > 1) partName = `${path}~${seen}`;
       }
       const hostHandle = host.getDurableHandle() ?? host.getIdentityPath() ?? host.getTemplatePath() ?? host.stuffId;
+      const line = `${hostHandle}/${partName.replace(/^\//, '')}`;
+      // ⭐ Every living copy a line stages is born ITSELF: the line is the
+      // seed of its size, its blood and its tastes, so two copies of one row
+      // are two people. An overlay, so it stands before anything reads the
+      // body. A singleton is somebody by its row.
+      const born =
+        kind === 'cast' && !singleton && MixinApi.hasMixin(cls, Mixins.Organism)
+          ? { dataOverlay: { bornLine: line } }
+          : undefined;
       // ⭐ A cast line that BECAME a kept animal (pets.md: a stray that
       // followed somebody keeps itself, keyed, pinned) is that animal: the
       // pin roll stands it back up, so THIS line mints no second stray. The
@@ -828,7 +837,7 @@ export abstract class Template extends Document {
       // by the organism-sleep drive's restart: the plaza's cat came back twice.
       let castLine: string | null = null;
       if (kind === 'cast' && !singleton && MixinApi.hasMixin(cls, Mixins.Persistable)) {
-        castLine = `${hostHandle}/${partName.replace(/^\//, '')}`;
+        castLine = line;
         if (pinnedKeys === null) {
           const { PersistableApi } = await import('../../api/persistable');
           pinnedKeys = await PersistableApi.pinned();
@@ -844,7 +853,9 @@ export abstract class Template extends Document {
           // be; a placement always (re)stamps the relation.
           if (inst.getContainer() !== null && !placement) continue;
         } else {
-          inst = await StuffApi.clone<Stuff & Containable>(path);
+          inst = born
+            ? await StuffApi.clone<Stuff & Containable>(path, undefined, born)
+            : await StuffApi.clone<Stuff & Containable>(path);
           if (castLine !== null && MixinApi.isPersistable(inst)) inst.setCastLine(castLine);
           if (keyed) {
             const { PersistableApi } = await import('../../api/persistable');

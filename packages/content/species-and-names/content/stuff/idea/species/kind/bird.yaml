@@ -11,3 +11,5 @@ data:
   sexDeterminationSystem: zw
   # ⭐ Its rung of the living tree (species W5, D11) — a row names a nearer one.
   clade: /stuff/idea/species/animalia/chordata/aves
+  # How the members of a kind differ in size: a kind of bird is nearly one size.
+  bodyLoci: { stature: { spread: 0.03 } }

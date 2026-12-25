@@ -1,0 +1,9 @@
+# A customer waiting at the cobbler's — a role anybody fills, so the shop
+# stages two and they are two people, each of their own size: a drive
+# measures them. They hold no seat, so no shift sends them away. ⚠ TEST-ONLY.
+extends: /world/testbed/agent/stand-in
+data:
+  keywords: [customer, person]
+  shortDescription: waiting customer
+  longDescription: |
+    Somebody with a boot in need of a heel, waiting their turn on the bench.

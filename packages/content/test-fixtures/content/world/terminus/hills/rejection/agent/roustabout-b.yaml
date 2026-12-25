@@ -8,6 +8,7 @@ data:
   costume:
     - /stuff/thing/clothes/field-jacket
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sensitivus
+  bornStature: 1.6
   # ⭐ He answers to the co-op (lint:identity — a sentient Extra must
   # answer to someone): Rejection's one standing body of working men, the
   # pool a hand waits in between outfits. NOT its roster — he is unhired

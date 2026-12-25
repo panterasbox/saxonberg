@@ -2129,7 +2129,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       const self = this as unknown as Stuff;
       const species = MixinApi.isOrganism(self) ? self.getSpecies() : null;
       const alleles = (MixinApi.hasPhysiology(species) ? species.getBloodGroups()?.alleles : undefined) ?? { O: 1 };
-      const seed = Seeded.ofString(self.getIdentityPath() ?? '');
+      const seed = Seeded.ofString(MixinApi.isOrganism(self) ? self.bornKey() : (self.getIdentityPath() ?? ''));
       const a = this.drawAllele(alleles, Seeded.unit(seed, 0));
       const b = this.drawAllele(alleles, Seeded.unit(seed, 1));
       return a + b;

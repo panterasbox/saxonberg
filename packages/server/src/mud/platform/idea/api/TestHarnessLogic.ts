@@ -368,6 +368,15 @@ export interface ReserveReport {
   readonly pct: number;
 }
 
+/** What `testharness body-measure` read, or left: one body's own size. */
+export interface MeasureReport {
+  readonly body: string;
+  /** Its height and foot, metres; `null` where there is none to read. */
+  readonly statureM: number | null;
+  readonly footM: number | null;
+  readonly massKg: number | null;
+}
+
 /** What `testharness beat` fired (culture-language W9a). */
 export interface BeatReport {
   readonly npc: string;
@@ -1078,6 +1087,27 @@ export class TestHarnessLogic extends ApiLogic {
     body.adjustReserve(key, Quantity.of(target - r.current.rawValue(), r.current.unit));
     if (MixinApi.isExerting(body)) body.noteBodyState();
     return { body: body.getPresentation(), key, pct };
+  }
+
+  /**
+   * See {@link TestHarnessApi.measureBody}: a stated size, and the mass
+   * re-seeded from it (`setSpecies`'s rule).
+   */
+  @CallSecurity(TestHarnessApiCallers)
+  public async measureBody(handle: string, statureM: number | null, footM: number | null): Promise<MeasureReport> {
+    const body = await this.bodyByHandle(handle, 'body-measure');
+    if (!MixinApi.isOrganism(body)) throw new Error(`testharness body-measure: '${body.getPresentation()}' is not a body`);
+    if (footM !== null) body.setBornFoot(footM);
+    if (statureM !== null) {
+      body.setBornStature(statureM);
+      if (MixinApi.isTangible(body)) body.setMass(Quantity.of(0, 'kg'));
+    }
+    return {
+      body: body.getPresentation(),
+      statureM: body.bornMeasure('stature'),
+      footM: body.bornMeasure('foot'),
+      massKg: MixinApi.isTangible(body) ? body.getMass().rawValue() : null,
+    };
   }
 
   /** See {@link TestHarnessApi.woundBody}. */

@@ -1,0 +1,111 @@
+/**
+ * Inheritance — ⭐ **one heritable measure of one body**: a height, a foot.
+ *
+ * Two parents and a life. Each parent gives a standard score (how far from
+ * the kind's mean, in the kind's own spread), the rest is the body's own
+ * luck, and the weights are the textbook ones:
+ *
+ *     z = h² · (z₁ + z₂)/2 + √(1 − h⁴/2) · zₑ        value = mean · (1 + spread · z)
+ *
+ * so the population keeps its spread from one generation to the next, and a
+ * child regresses toward the mean by exactly what is not inherited.
+ *
+ * Parents nobody recorded are IMPLICIT: their scores are drawn from the
+ * body's born key, as is its luck — seeded, never rolled, so the same body
+ * measures the same on every read and after every restart, and nothing is
+ * stored. Known parents ({@link Heritage}) replace the two draws and nothing
+ * else. A body with no key (`null`: nothing says which individual it is) has
+ * no draw at all, and is its kind's mean.
+ *
+ * A measure may go WITH another (a foot with a height): the shared part is
+ * the other's score, and only what is left over is inherited on its own.
+ */
+
+import { Seeded } from '../Seeded';
+
+/** The heritable measures a body is born with. */
+export type BodyLocus = 'stature' | 'foot';
+
+/** One measure as the kind has it: what is usual, and how it varies. */
+export interface LocusSpec {
+  /** The kind's mean, metres. */
+  readonly mean: number;
+  /** The coefficient of variation: one standard deviation over the mean. */
+  readonly spread: number;
+  /** The share of the variance parents account for, 0 to 1 (h²). */
+  readonly heritability: number;
+}
+
+/** Two parents, each by their own measures, metres. */
+export interface Heritage {
+  readonly parents: readonly [Readonly<Record<BodyLocus, number>>, Readonly<Record<BodyLocus, number>>];
+}
+
+/** The measure this one goes with, and how closely. */
+export interface GoesWith {
+  readonly of: Inheritance;
+  /** The other measure as this body has it, metres (drawn or stated). */
+  readonly value: number;
+  /** Their correlation in the kind, −1 to 1. */
+  readonly correlation: number;
+}
+
+/** No draw is farther out than this many standard deviations. */
+const FARTHEST = 3;
+
+export class Inheritance {
+  constructor(
+    private readonly locus: BodyLocus,
+    private readonly spec: LocusSpec,
+    private readonly bornKey: string | null,
+    private readonly heritage: Heritage | null = null,
+    private readonly goesWith: GoesWith | null = null,
+  ) {}
+
+  /** This body's measure, metres. */
+  public value(): number {
+    return this.spec.mean * (1 + this.spec.spread * this.score());
+  }
+
+  /** This body's standard score: how far from its kind's mean it was born. */
+  public score(): number {
+    const own = this.inherited();
+    if (this.goesWith === null) return own;
+    const { of, value, correlation } = this.goesWith;
+    return correlation * of.scoreOf(value) + Math.sqrt(1 - correlation * correlation) * own;
+  }
+
+  /** The standard score of a measure in this kind; 0 for a kind that does not vary. */
+  public scoreOf(value: number): number {
+    const { mean, spread } = this.spec;
+    return mean > 0 && spread > 0 ? (value / mean - 1) / spread : 0;
+  }
+
+  /** The part this measure inherits on its own, as a standard score. */
+  private inherited(): number {
+    if (this.bornKey === null) return 0;
+    const seed = Seeded.ofString(this.bornKey);
+    const h2 = this.spec.heritability;
+    const [first, second] = this.heritage
+      ? this.heritage.parents.map((p) => this.parentScore(p))
+      : [this.draw(seed, 'parent-1'), this.draw(seed, 'parent-2')];
+    return (h2 * (first! + second!)) / 2 + Math.sqrt(1 - (h2 * h2) / 2) * this.draw(seed, 'own');
+  }
+
+  /** A known parent's score, less what its other measure already carries. */
+  private parentScore(parent: Readonly<Record<BodyLocus, number>>): number {
+    const score = this.scoreOf(parent[this.locus]);
+    if (this.goesWith === null) return score;
+    const { of, correlation } = this.goesWith;
+    const left = Math.sqrt(1 - correlation * correlation);
+    return left > 0 ? (score - correlation * of.scoreOf(parent[of.locus])) / left : 0;
+  }
+
+  /** A standard normal draw (Box–Muller) for one of the body's sources. */
+  private draw(seed: number, source: string): number {
+    const u = Math.max(Seeded.unit(seed, Seeded.ofString(`${this.locus}:${source}:r`)), Number.EPSILON);
+    const v = Seeded.unit(seed, Seeded.ofString(`${this.locus}:${source}:a`));
+    const z = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    return Math.max(-FARTHEST, Math.min(FARTHEST, z));
+  }
+}

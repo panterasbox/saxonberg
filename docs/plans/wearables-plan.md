@@ -284,7 +284,7 @@ None new. `fit` asks its whole for a plan; `Creature` joins the wholes that answ
 |---|---|---|
 | `bodyLoci: { stature: { spread, heritability }, foot: { mean?, spread, heritability, withStature } }` | `PhysiologyMixin` (species) | no row needs it — class defaults serve; the hominid kind row states it once |
 | `bornStature`, `bornFoot` (authored; also what staging writes) | `OrganismMixin` | every row but the Cast an author measures; never written for an unstaged player |
-| `bornLine` (transient stamp) | `OrganismMixin` | every minted identity (players, Cast) |
+| `bornLine` (stamped as it is minted; kept with a kept body) | `OrganismMixin` | every minted identity (players, Cast) |
 | `sizeChart` (a path) | `BodyPlan` | every plan but the biped |
 | `cutToFoot` | `WearableMixin` | every garment that is not footwear and every stock shoe (stock = the chart's stock band) |
 | `tread` (a grip multiplier) | `WearableMixin` | all but hobnailed and studded rows |
@@ -661,6 +661,7 @@ the Clock's state on the person (D28). **P13:** nothing lands on `Avatar`.
 | field | collection | reset | depends on another rule? | empty on |
 |---|---|---|---|---|
 | `bornStature`, `bornFoot` | `holder_snapshots` | wiped nightly | no | all but staged bodies (omitted) |
+| `bornLine` | `holder_snapshots` | wiped nightly | no | everyone but a kept animal that was staged by a line |
 | `walkedM`, `walkedDay`, `rub` | `holder_snapshots` | wiped | no | — |
 | reserves `callus`, `horn` | `holder_snapshots` (with `reserves`) | wiped | no | per D-gate |
 | `cutToFoot`, sizes (the stamp) | wherever the garment persists (worn: the wearer's snapshot) | wiped | no | non-footwear |
@@ -713,6 +714,28 @@ moved; the mirror ⚑G7; the hominid kind row's loci. *Files:* `S/lib/species/{I
 view. *Acceptance:* two fresh players differ; two copies of one Extra differ; a Cast's stated height reads as
 stated; a player's blood type is unchanged; restart keeps all four. *Commit:* `feat(wearables): bodies inherit a
 height and a foot`.
+✅ **Done 2026-12-25.** Decided on the way:
+- **A body nothing tells apart is its kind's mean.** An organism with no minted identity, no singleton row and no
+  born line keeps its row as its `bornKey` (blood and palate as before) and draws nothing for its size: D3's *reads as
+  today*, literally. Fixtures and spawned animals therefore did not change.
+- **The born line rides the clone** as a `dataOverlay`, not a stamp after it: `onCreate` dresses an NPC and reads its
+  mass, which would have been seeded from the row. It is **persisted** (runtime state), not transient: a stray that
+  followed somebody home would otherwise change size and blood type at the restart.
+- **`Organism.bornScore(locus)`** and **`Creature.statureWord()`** joined the reads: the height word is a standard
+  score in the kind's own spread (under 1 nothing, 1 tall or short, 2 very). For a human: tall from 1.82 m, short
+  below 1.68 m.
+- **The mirror names a kind only to a viewer who can tell it** (`rungFor`: this body's own species, not a rung above
+  it, not a mistake); otherwise the height is not said at all (B9). An average body's line is the shipped one.
+- **`testharness body-measure <body> [<stature> <foot>]`**, one word, as its `body-*` siblings are; it goes through
+  `TestHarnessApi` like every staging act (`lint:controller-mutations` keeps the write out of the controller).
+- **The animal kinds state their spread** (mammal, bird, fish, amphibian, arthropod, insect): a composed capability
+  field no row authors is a gap `lint:species-classes` counts.
+- **Fourteen placeholder people whose prose says tall, short or small state a height** (`bornStature`); the draw had
+  made several the opposite. `bornStature`/`bornFoot` are individual fields to `lint:row-repeats`.
+- **The testbed's cobbler** has a stated height and foot, and two customers wait in her shop: one Extra row, two people.
+- A shade has no physiology, so it is its plan's size, as before.
+- Drive steps 1 (the look half), 2 and the sizes of 25 pass on a fresh world. Drives that pin a number following from a
+  size state one (`measure(s, 'me', 1.75, 0.266)`, the wire harness): `nutrition-fitness`, `rubber` step 23.
 
 **W2 — Sizes.** D6–D11 with D6a, D6b. `size-chart` kind and `SizeChart`; the biped chart (ratios); issued clothes cut to
 the wearer; stock runs per people; `cutToBand`, `sizeLabel`, `cutToFoot`,

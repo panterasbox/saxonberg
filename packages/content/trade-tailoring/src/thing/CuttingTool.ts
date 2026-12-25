@@ -118,7 +118,7 @@ export function measurementsOf(subject: Stuff): Measurements | null {
   const species = subject.getSpecies();
   const plan = species?.getBodyPlan();
   if (!species || !plan) return null;
-  const stature = species.getStature();
+  const stature = subject.bornMeasure('stature') ?? 0;
   const massKg = MixinApi.isTangible(subject) ? subject.getMass().rawValue() : 0;
   if (!(stature > 0) || !(massKg > 0)) return null;
   return {

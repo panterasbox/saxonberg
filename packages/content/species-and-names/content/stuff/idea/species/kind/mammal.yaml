@@ -10,3 +10,5 @@ extends: /stuff/idea/species/kind/animal
 data:
   sleepNeed: 10
   sleepBout: 2
+  # How the members of a kind differ in size: withers and shoulders vary a little more than people's heights do.
+  bodyLoci: { stature: { spread: 0.05 } }

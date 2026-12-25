@@ -400,7 +400,7 @@ export function WearableMixin<
       if (!species || !plan) return UNMEASURABLE;
       const planPath = plan.getTemplatePath() ?? '';
 
-      const statureM = species.getStature();
+      const statureM = wearer.bornMeasure('stature') ?? 0;
       const massKg = MixinApi.isTangible(wearer)
         ? wearer.getMass().rawValue()
         : 0;

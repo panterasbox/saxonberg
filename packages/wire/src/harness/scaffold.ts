@@ -23,7 +23,7 @@
  *                 WORKS (0,-2)
  */
 
-import { Session, uniqueHandle, type SessionOptions } from "./session";
+import { Session, plain, uniqueHandle, type SessionOptions } from "./session";
 
 // ── the localities ─────────────────────────────────────────────────────────
 
@@ -291,4 +291,26 @@ export async function standInNpc(s: Session): Promise<string> {
   const id = /→ [^(]*\(([^)]+)\)/.exec(said)?.[1];
   if (!id) throw new Error(`standInNpc: clone said ${JSON.stringify(said)}`);
   return id;
+}
+
+/** One body's own size, as `testharness body-measure` reads it (metres, kg). */
+export interface Measured {
+  readonly body: string;
+  readonly statureM: number;
+  readonly footM: number;
+  readonly massKg: number;
+}
+
+/**
+ * ⭐ Read a body's own height, foot and mass — or, with a height and a foot,
+ * state them. Every person is born a size of their own, so a drive that
+ * compares two people, or pins a number that follows from a size, states it.
+ * `body` is `me`, a word in reach, or `#<id>`.
+ */
+export async function measure(s: Session, body: string, statureM?: number, footM?: number): Promise<Measured> {
+  const size = statureM === undefined ? "" : ` ${statureM} ${footM ?? ""}`;
+  const said = plain(await (await s.cmd(`testharness body-measure ${body}${size}`.trimEnd())).said());
+  const json = /\{.*\}/.exec(said.replace(/&quot;/g, '"'))?.[0];
+  if (!json) throw new Error(`measure: body-measure ${body} said ${JSON.stringify(said)}`);
+  return JSON.parse(json) as Measured;
 }

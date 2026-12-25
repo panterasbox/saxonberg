@@ -284,6 +284,9 @@ export const INDIVIDUAL_FIELDS: ReadonlySet<string> = new Set([
   // they share a parent (species review, 2026-12-17: the lounge's Pilot and
   // his testbed stand-in beside the ox)
   "sex",
+  // the body's own size (OrganismMixin) — two people of one height agree by birth
+  "bornStature",
+  "bornFoot",
   // species (OrganismMixin)
   "_speciesPath",
   // the words (PerceptibleMixin, VisibleMixin) — register is the short

@@ -8,3 +8,5 @@ extends: /stuff/idea/species/kind/animal
 data:
   sleepBout: 1
   thermalStrategy: ectotherm
+  # How the members of a kind differ in size: they keep growing slowly, and good ponds make big ones.
+  bodyLoci: { stature: { spread: 0.08 } }

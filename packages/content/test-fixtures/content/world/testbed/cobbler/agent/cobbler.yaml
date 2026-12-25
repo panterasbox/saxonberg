@@ -8,6 +8,9 @@ data:
   name: Ottilie Marrow
   keywords: [cobbler, ottilie, marrow, apron, leather]
   pronouns: she
+  # ⭐ A person an author measured: her own height and foot, metres.
+  bornStature: 1.62
+  bornFoot: 0.24
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
   alternateNames: ["ottilie", "marrow"]
   shortDescription: "cobbler in a leather apron worn shiny at the knee"

@@ -114,7 +114,7 @@ export function OlfactoryMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
 
     public bornSensitivity(aroma: string): number {
       const self = this as unknown as Stuff;
-      const seed = Seeded.ofString(self.getIdentityPath() ?? '');
+      const seed = Seeded.ofString(MixinApi.isOrganism(self) ? self.bornKey() : (self.getIdentityPath() ?? ''));
       const draw = Seeded.unit(seed, Seeded.ofString(`nose:${aroma}`));
       // Parents and a species' spread are the palate's to know.
       const center = MixinApi.isPalate(self) ? (self.heritage()?.offsets[`nose:${aroma}`] ?? 0) : 0;

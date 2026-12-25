@@ -40,3 +40,6 @@ data:
     - { template: /trade/tailoring/thing/boot-upper, count: 2 }
   cast:
     - /world/testbed/cobbler/agent/cobbler
+    # Two who wait: one row, two people.
+    - /world/testbed/cobbler/agent/customer
+    - /world/testbed/cobbler/agent/customer

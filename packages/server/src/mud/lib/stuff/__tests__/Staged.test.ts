@@ -14,6 +14,7 @@ import { StuffApi } from '../../../api/stuff';
 import { BehavedMixin } from '../../behavior/Behaved';
 import { MixinApi } from '../../../api/mixin';
 import type { FieldMeta } from '../../mixin';
+import { OrganismMixin } from '../../species/Organism';
 import { PersistableMixin } from '../../persistence/Persistable';
 import { PersistableApi } from '../../../api/persistable';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
@@ -92,6 +93,9 @@ const NonSingletonContainerBase = ContainableMixin(ContainerMixin(Idea));
 // A Behaved containable — the cast shape (the designation-gate tests).
 const BehavedAgentBase = BehavedMixin(ContainableMixin(ContainerMixin(Idea)));
 class BehavedAgentTest extends BehavedAgentBase {
+  static fieldMeta: FieldMeta = {};
+}
+class LivingAgentTest extends OrganismMixin(BehavedAgentBase) {
   static fieldMeta: FieldMeta = {};
 }
 // A Behaved containable that keeps itself — a kept animal's shape.
@@ -467,6 +471,21 @@ describe('StagedMixin', () => {
       expect(lines).toEqual(['/test/plaza/test/agent-child', '/test/plaza/test/agent-child~3']);
       // ⭐ One read of the pinned set for the whole pass, not one a line.
       expect(pinned).toHaveBeenCalledTimes(1);
+    });
+
+    it('⭐ every living copy is minted with the line it was staged for — two copies, two births', async () => {
+      seedStore();
+      vi.spyOn(StuffApi, 'loadClassByPath').mockImplementation(
+        async () => LivingAgentTest as unknown as new (...a: unknown[]) => Stuff,
+      );
+      const cloned = vi.spyOn(StuffApi, 'clone').mockImplementation(
+        async () => (await StuffApi.create(() => new LivingAgentTest())) as never,
+      );
+      await hostAt('/test/plaza').applyCast(['/test/agent-child', '/test/agent-child']);
+      expect(cloned.mock.calls.map((c) => c[2])).toEqual([
+        { dataOverlay: { bornLine: '/test/plaza/test/agent-child' } },
+        { dataOverlay: { bornLine: '/test/plaza/test/agent-child~2' } },
+      ]);
     });
 
     it('the same row cast in another place still mints — the pin is the plaza line’s', async () => {

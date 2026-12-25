@@ -6,6 +6,7 @@ data:
   costume:
     - /stuff/thing/clothes/field-jacket
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  bornStature: 1.61
   name: Hob Morrow
   keywords: [hob, morrow, "dive master", diver]
   shortDescription: dive master

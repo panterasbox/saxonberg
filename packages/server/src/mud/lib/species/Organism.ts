@@ -56,6 +56,7 @@ import { WorldClockApi } from '../../api/worldclock';
 import { TemplatePaths } from '../paths';
 import type Species from './Species';
 import type { LifeStage } from './Species';
+import { Inheritance, type BodyLocus, type Heritage } from './Inheritance';
 import type { MarkupAugmenter } from '../../api/mml';
 import { ConditionApi } from '../../api/condition';
 import { SpeciesApi } from '../../api/species';
@@ -167,6 +168,9 @@ const NEUTERING_PART = 'gonads';
 
 const SECONDS_PER_GAME_DAY = 86_400;
 
+/** A foot's usual share of a body's height, for a kind that states no foot. */
+const FOOT_SHARE = 0.152;
+
 /** A machine's lifecycle — the states that make a body a made one (`isMadeBody`). */
 const MADE_LIFECYCLE_STATES: readonly string[] = ['powered', 'unpowered', 'destroyed'];
 
@@ -223,6 +227,29 @@ export interface Organism {
   getAge(): number;
   /** Back-date the birthday so this body is `value` game days old. */
   setAge(value: number): void;
+  /**
+   * ⭐ The seed of everything this body was BORN with — its size, its blood
+   * type, what it likes: one individual's, the same for its whole life.
+   */
+  bornKey(): string;
+  /** The place's line this copy of a row was staged for; `''` on anyone with an identity of their own. */
+  getBornLine(): string;
+  setBornLine(line: string): void;
+  /** The body's parents by their measures, or `null` when nobody recorded them. */
+  bodyHeritage(): Heritage | null;
+  /**
+   * ⭐ A measure this body was born with, metres: stated on its row, else
+   * inherited. Its kind's mean when nothing says which individual it is;
+   * `null` when its kind has no such measure to read.
+   */
+  bornMeasure(locus: BodyLocus): number | null;
+  /**
+   * How far from its kind's mean this body's measure stands, in its kind's own
+   * spread; `null` for a kind that does not vary (a construct is its plan's size).
+   */
+  bornScore(locus: BodyLocus): number | null;
+  setBornStature(value: number | null): void;
+  setBornFoot(value: number | null): void;
   /** ⭐ Game-seconds this organism was born; `0` = unknown. */
   getBornAt(): number;
   setBornAt(value: number): void;
@@ -361,6 +388,9 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
       _speciesPath: { persistent: true, authorable: true, authorPicker: 'Species', ref: 'identity:constituent' },
       bornAt: { persistent: true, authorable: true, clock: 's' },
       diedAt: { persistent: true, clock: 's' },
+      bornStature: { persistent: true, authorable: true, runtimeState: true },
+      bornFoot: { persistent: true, authorable: true, runtimeState: true },
+      bornLine: { persistent: true, runtimeState: true },
       lifecycleState: { persistent: true, runtimeState: true },
       sex: { persistent: true, authorable: true },
     };
@@ -406,6 +436,83 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
      * into `dead` records it without a second call to forget.
      */
     public diedAt: number = 0;
+
+    /**
+     * ⭐ A height and a foot somebody STATED, metres — an author's row for a
+     * person they measured, or a staged body. `null` (nearly everyone) = the
+     * body's own, inherited and derived on every read ({@link bornMeasure});
+     * a derived size is never written here.
+     */
+    public bornStature: number | null = null;
+    public bornFoot: number | null = null;
+
+    /**
+     * ⭐ The line of a place's `cast:` this copy was staged for, stamped as it
+     * is minted — what tells two copies of one row apart, so each is born
+     * itself. It is kept with a body that is kept (a stray that followed
+     * somebody home is still the animal it was).
+     */
+    public bornLine: string = '';
+
+    public getBornLine(): string { return this.bornLine; }
+    public setBornLine(line: string): void { this.bornLine = line; }
+
+    public setBornStature(value: number | null): void {
+      this.bornStature = statedLength('setBornStature', value);
+    }
+    public setBornFoot(value: number | null): void {
+      this.bornFoot = statedLength('setBornFoot', value);
+    }
+
+    public bornKey(): string {
+      const who = (this as unknown as Stuff).getIdentityPath() ?? '';
+      return this.bornLine && !this.hasOwnIdentity() ? `${who}|${this.bornLine}` : who;
+    }
+
+    /** Is this body somebody by its path alone — a minted identity, or a row there is one of? */
+    private hasOwnIdentity(): boolean {
+      const self = this as unknown as Stuff;
+      return self.getIdentityPath() !== self.getTemplatePath() || MixinApi.isSingleton(self);
+    }
+
+    public bodyHeritage(): Heritage | null {
+      return null;
+    }
+
+    public bornMeasure(locus: BodyLocus): number | null {
+      const stated = locus === 'stature' ? this.bornStature : this.bornFoot;
+      return stated ?? this.inheritanceOf(locus)?.value() ?? null;
+    }
+
+    public bornScore(locus: BodyLocus): number | null {
+      if (!MixinApi.hasPhysiology(this.getSpecies())) return null;
+      const value = this.bornMeasure(locus);
+      return value === null ? null : (this.inheritanceOf(locus)?.scoreOf(value) ?? null);
+    }
+
+    /** The derivation behind {@link bornMeasure}; `null` for a kind with no size to read. */
+    private inheritanceOf(locus: BodyLocus): Inheritance | null {
+      const species = this.getSpecies();
+      const mean = species?.getStature() ?? 0;
+      if (!(mean > 0)) return null;
+      const loci = MixinApi.hasPhysiology(species) ? species.getBodyLoci() : null;
+      const key = this.bornLine || this.hasOwnIdentity() ? this.bornKey() : null;
+      const fixed = { spread: 0, heritability: 0 };
+      const heritage = this.bodyHeritage();
+      const stature = new Inheritance('stature', { mean, ...(loci?.stature ?? fixed) }, key, heritage);
+      if (locus === 'stature') return stature;
+      return new Inheritance(
+        'foot',
+        {
+          mean: loci?.foot.mean ?? mean * FOOT_SHARE,
+          spread: loci?.foot.spread ?? 0,
+          heritability: loci?.foot.heritability ?? 0,
+        },
+        key,
+        heritage,
+        { of: stature, value: this.bornStature ?? stature.value(), correlation: loci?.foot.withStature ?? 0 },
+      );
+    }
 
     /**
      * Current lifecycle state — one of the species' valid set
@@ -791,4 +898,12 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
 function nowSeconds(): number {
   if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) return 0;
   return WorldClockApi.getNow().rawValue();
+}
+
+/** A stated measure: a length in metres, or `null` for none. */
+function statedLength(method: string, value: number | null): number | null {
+  if (value !== null && !(Number.isFinite(value) && value > 0)) {
+    throw new RangeError(`Organism.${method}: must be a length in metres or null, got ${value}`);
+  }
+  return value;
 }

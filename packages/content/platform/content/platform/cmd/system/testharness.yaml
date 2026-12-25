@@ -84,7 +84,9 @@ help: |
   dwell spent), `electrocution` (a shock, the heart at its floor),
   `hypothermia` (the core under its floor, the cold's dwell spent) or
   `thirst` (no water, the dwell spent) — so its own driver opens the dying
-  window, and says whether it did.
+  window, and says whether it did. `testharness body-measure <body>`
+  reads a body's own height, foot and mass; with a height and a foot, in
+  metres (`1.9 0.29`), it states them, and the mass follows.
 
   `testharness soil-moisture <pot> <fraction>` sets a pot's soil to that
   fraction of the water it holds (0 is bone dry).
@@ -150,6 +152,7 @@ examples:
     note: Read the cow, and whether it perceives Tolla
   - cmd: testharness body-wound wolf body.head.eye.left point 2
     note: Puncture the wolf's left eye
+  - cmd: testharness body-measure me 1.9 0.29
   - cmd: testharness daylight-pin 0.35
     note: Hold a winter's day
   - cmd: testharness setting employment.unpaidStandGameDays 0.5
@@ -387,6 +390,21 @@ subcommands:
         required: true
         values: [edge, point, blunt, shock, heat, cold, corrosion]
       - name: amount
+        type: string
+        required: false
+  body-measure:
+    controller: /platform/idea/cmd/system/testharness/body/TestHarnessBodyMeasureController
+    description: "Read a body's own height and foot, or state them, metres: `body-measure <body> [<stature> <foot>]`"
+    args:
+      - name: target
+        type: object
+        required: true
+        scope: ["reachable", "online"]
+        requires: OrganismMixin
+      - name: stature
+        type: string
+        required: false
+      - name: foot
         type: string
         required: false
   body-sever:
