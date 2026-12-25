@@ -16,10 +16,10 @@
  * lettering with your hands, in the dark. The two come apart in both
  * directions, which is the test of whether the decomposition is real.
  *
- * **Decode.** A no-op pass in v1 — everyone reads the common script.
- * The seam is what matters: literacy would slot in here without
- * disturbing `perceive`, and a spellbook's comprehension floor (wave 6)
- * is already a decoding gate in all but name.
+ * **Decode.** The reader is asked whether they read the marks' script
+ * (culture-language D5); a script they cannot read is worded by its reason
+ * row — named (`script-named`, *carved tally script*) or not
+ * (`script-unknown`).
  *
  * ⭐⭐ **The read is the thing's** (controller-liquidity W8): `Readable.
  * readFor(viewer, page?)` — a screen answers what it shows, marked things
@@ -84,7 +84,7 @@ export default class ReadController extends CommandController<ReadModel> {
 
     const page = model.page !== undefined && model.page !== '' ? Number(model.page) : undefined;
     const read = await target.readFor(giver, page);
-    if (!read.ok) return ReadController.refused(target, read, context);
+    if (!read.ok) return this.refused(target, read, context);
     // ⭐ Written content earns draw (standing plan D7): what was read is the
     // text its row authored — noted as a text, beside the thing it is on.
     ExecutionContextApi.notePresence('text', target.getTemplatePath() ?? '');
@@ -97,25 +97,25 @@ export default class ReadController extends CommandController<ReadModel> {
       case 'screen':
         return say(
           facts.shown === null
-            ? Mml.compose`${Mml.thing(target)} is dark.`
-            : Mml.compose`${Mml.thing(target)} reads: ${facts.shown}`,
+            ? Mml.compose`${Mml.thing(target).capitalized()} is dark.`
+            : Mml.compose`${Mml.thing(target).capitalized()} reads: ${facts.shown}`,
         );
       case 'device':
         return say(
           facts.hasText
-            ? Mml.compose`${Mml.thing(target)} bears ${facts.device}. There is writing on it too, but you cannot make it out.`
-            : Mml.compose`${Mml.thing(target)} bears ${facts.device}.`,
+            ? Mml.compose`${Mml.thing(target).capitalized()} bears ${facts.device}. There is writing on it too, but you cannot make it out.`
+            : Mml.compose`${Mml.thing(target).capitalized()} bears ${facts.device}.`,
         );
       case 'marks': {
         const { text, device, taught } = facts;
         say(
           text.length > 0 && device !== null
-            ? Mml.compose`${Mml.thing(target)} reads: ${text} It bears ${device}.`
+            ? Mml.compose`${Mml.thing(target).capitalized()} reads: ${text} It bears ${device}.`
             : text.length > 0
-              ? Mml.compose`${Mml.thing(target)} reads: ${text}`
+              ? Mml.compose`${Mml.thing(target).capitalized()} reads: ${text}`
               : device !== null
-                ? Mml.compose`${Mml.thing(target)} bears ${device}.`
-                : Mml.compose`${Mml.thing(target)} is blank.`,
+                ? Mml.compose`${Mml.thing(target).capitalized()} bears ${device}.`
+                : Mml.compose`${Mml.thing(target).capitalized()} is blank.`,
         );
         // What reading wrote into the reader — after the marks.
         if (taught !== null) say(Mml.text(taught));
@@ -128,14 +128,17 @@ export default class ReadController extends CommandController<ReadModel> {
     }
   }
 
-  /** The words for a refused read, and its note. */
-  protected static refused(target: Stuff, refusal: ReadRefusal, context: CommandContext): void {
+  /** The words for a refused read, and its note; a script's are its rows'. */
+  protected refused(target: Stuff, refusal: ReadRefusal, context: CommandContext): void {
+    if (refusal.reason === 'script-named' || refusal.reason === 'script-unknown') {
+      return this.refuse(context, refusal);
+    }
     const it = Mml.thing(target);
     let line: Mml;
     let detail: string;
     switch (refusal.reason) {
       case 'not-a-book':
-        line = Mml.compose`${it} has no pages to turn to.`;
+        line = Mml.compose`${it.capitalized()} has no pages to turn to.`;
         detail = 'only a book has pages';
         break;
       case 'no-such-page':
@@ -149,10 +152,6 @@ export default class ReadController extends CommandController<ReadModel> {
       case 'no-channel-for-marks':
         line = Mml.compose`There is writing on ${it}, but you have no way to make it out.`;
         detail = 'no sense reaches these marks';
-        break;
-      case 'script-unknown':
-        line = Mml.compose`The marks on ${it} are writing of some kind, but not in any script you know.`;
-        detail = `cannot decode '${refusal.facts.script}'`;
         break;
       default: {
         const never: never = refusal;

@@ -192,7 +192,10 @@ which is why the index could never explain *what nitrogen is*. A **help
 concept** is a player-facing topic about a CONCEPT — `title`, `summary`,
 `body` (MML), `keywords`, `seeAlso` — authored as a **`help-concept`
 document** ([document-store.md](./document-store.md)) at a pack's
-`content/concepts/<word>.yaml`, stored at `<pack root>/concepts/<word>`.
+`content/concepts/<word>.yaml`, stored at `<pack root>/concepts/<word>` —
+or one folder down, `content/<folder>/concepts/<word>.yaml` (the
+installer's kind dirs, D13: the cultures pack's
+`/culture/ninefold-hold/concepts/hold-tongue`).
 The catalogue reads the kind (`DocumentApi.listOfKind('help-concept')`)
 at `warm` and emits `concept.<word>` topics; there is no value class —
 `HelpCatalogue` is the one reader. ⭐ **A concept's word is its path's
@@ -205,8 +208,13 @@ build, 2026-11: a concept is authored reference data nothing writes,
 nothing acts on and nothing finds with MQL — so a document.) `help api`
 stays the author surface; the concepts are the pedagogy, and a build that
 adds a whole agronomy owes both. Milling, baking, farming, ranching,
-carpentry, coopering, ice and the spoilage build ship them; `help <word>`
-reaches them through the bare fallthrough's concept rung.
+carpentry, coopering, ice and the spoilage build ship them, and the
+cultures pack four (`help culture`, `help languages`, `help hold tongue`,
+`help tally script`); `help <word>` reaches them through the bare
+fallthrough's concept rung. ⭐ **A concept may be two words** (culture-
+language W7): the `topic` positional is **greedy**, and
+`HelpCatalogue.findConceptTopic` maps spaces to hyphens, so `help hold
+tongue` finds the leaf `hold-tongue`.
 
 ## The enriched `author-surface.json` pipeline
 

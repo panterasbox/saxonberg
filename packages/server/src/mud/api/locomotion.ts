@@ -373,7 +373,7 @@ export class LocomotionApi {
    * ⭐ **Say a body is leaving** — before the move, to the room it stands
    * in. The line is BUILT FROM THE MOVE (`Move`): the cause's words, else
    * the way's, else the place's, else the derived default (*Wren walks
-   * north, leading a pack mule.*, *Wren is gone.*, *Mara leaves.*). A
+   * north, leading a pack mule.*, *Wren is gone.*, *Tolla leaves.*). A
    * mount's rider names the line, and the party is one line.
    *
    * Anything that moves something calls this and {@link announceArrival}

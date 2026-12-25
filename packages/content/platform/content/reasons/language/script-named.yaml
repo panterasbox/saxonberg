@@ -1,0 +1,8 @@
+# `read` of marks in a script the reader cannot read, but knows of
+# (culture-language D5): the script's row says how a non-reader names it
+# (`described` — *carved tally script*). Withheld, never mangled.
+facts:
+  it: thing
+  described: text
+says: "The marks on {{ it | item }} are {{ described }}, which you can't read."
+topic: sense.survey

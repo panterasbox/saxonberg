@@ -1304,6 +1304,26 @@ function withWorldDatabase(what: string, body: string): unknown {
   return JSON.parse(run.stdout.trim() || 'null') as unknown;
 }
 
+/**
+ * ⭐ Stage the world's DATE (culture-language drive step 12): with the world
+ * down, rewrite the clock's one row (`world_state.elapsedGameTimeS`) so the
+ * next boot resumes at `gameSeconds`. A holiday months off (1 Ingot) is a
+ * staged date, never a walked span — nothing in the skipped interval fires,
+ * which is exactly what a blocking drive may not wait for and the soak
+ * drive walks instead. Time only runs forward: an earlier instant refuses.
+ * Pair it with {@link stopWorld} before and {@link restartWorld} after.
+ */
+export function stageClockAt(gameSeconds: number): number {
+  return withWorldDatabase(
+    'stageClockAt',
+    `const rows = await db.collection('world_state').find({}).toArray();
+     if (rows.length !== 1) throw new Error('stageClockAt: world_state holds ' + rows.length + ' rows, not one');
+     if (rows[0].elapsedGameTimeS > ${gameSeconds}) throw new Error('stageClockAt: the clock is at ' + rows[0].elapsedGameTimeS + ' s, past ${gameSeconds} s — time only runs forward');
+     await db.collection('world_state').updateOne({ _id: rows[0]._id }, { $set: { elapsedGameTimeS: ${gameSeconds} } });
+     return rows[0].elapsedGameTimeS;`,
+  ) as number;
+}
+
 /** ⚠ Staged loss: delete the rows of `collection` matching `filter` (world down). How many went. */
 export function stageLoss(collection: string, filter: Record<string, unknown>): number {
   const n = withWorldDatabase(

@@ -52,7 +52,7 @@ const noop = (): CommandDefinition =>
 
 describe('search <body> — what the pockets cover (D24a)', () => {
   let room: Room;
-  let mara: Searcher;
+  let tolla: Searcher;
   let other: Searcher;
   let corpse: Corpse;
   let letter: Thing;
@@ -126,9 +126,9 @@ describe('search <body> — what the pockets cover (D24a)', () => {
     stampTemplatePathForTest(species, '/stuff/idea/species/test/search-human');
 
     room = makeStuff(() => new Room());
-    mara = makeStuff(() => new Searcher());
+    tolla = makeStuff(() => new Searcher());
     other = makeStuff(() => new Searcher());
-    ContainmentApi.move(mara as never, room as never);
+    ContainmentApi.move(tolla as never, room as never);
     ContainmentApi.move(other as never, room as never);
     corpse = makeStuffAtPath(() => new Corpse(), '/test/search/corpse');
     corpse.setSpecies(species);
@@ -145,10 +145,10 @@ describe('search <body> — what the pockets cover (D24a)', () => {
   });
 
   it('⭐ unseen → searched → found (and takeable by sight); a second viewer still does not see it', async () => {
-    expect(PerceptionApi.perceives(mara, letter)).toBe(false);
-    await search(mara, corpse);
+    expect(PerceptionApi.perceives(tolla, letter)).toBe(false);
+    await search(tolla, corpse);
     await finish();
-    expect(PerceptionApi.perceives(mara, letter)).toBe(true);
+    expect(PerceptionApi.perceives(tolla, letter)).toBe(true);
     expect(said.join('\n')).toMatch(/turns up/);
     expect(PerceptionApi.perceives(other, letter)).toBe(false);
   });
@@ -157,29 +157,29 @@ describe('search <body> — what the pockets cover (D24a)', () => {
     const note = makeStuffAtPath(() => new Thing(), '/test/search/note');
     note.setShortDescription('a note');
     await pocketOn(corpse as never, note);
-    expect(PerceptionApi.perceives(mara, note)).toBe(false);
-    await search(mara, corpse);
+    expect(PerceptionApi.perceives(tolla, note)).toBe(false);
+    await search(tolla, corpse);
     await finish();
-    expect(PerceptionApi.perceives(mara, note)).toBe(true);
+    expect(PerceptionApi.perceives(tolla, note)).toBe(true);
     expect(PerceptionApi.perceives(other, note)).toBe(false);
   });
 
   it('⭐ moved to another holder, the find is inert', async () => {
-    await search(mara, corpse);
+    await search(tolla, corpse);
     await finish();
-    expect(PerceptionApi.perceives(mara, letter)).toBe(true);
+    expect(PerceptionApi.perceives(tolla, letter)).toBe(true);
     const bob = makeStuffAtPath(() => new Creature(), '/test/search/bob');
     bob.setSpecies(species);
     ContainmentApi.move(bob, room as never);
     await pocketOn(bob, letter);
-    expect(PerceptionApi.perceives(mara, letter)).toBe(false);
+    expect(PerceptionApi.perceives(tolla, letter)).toBe(false);
   });
 
   it('an interrupted search finds nothing', async () => {
-    await search(mara, corpse);
-    SchedulerApi.cancelAll(mara as never);
+    await search(tolla, corpse);
+    SchedulerApi.cancelAll(tolla as never);
     await finish();
-    expect(PerceptionApi.perceives(mara, letter)).toBe(false);
+    expect(PerceptionApi.perceives(tolla, letter)).toBe(false);
   });
 
   it('⛔ a conscious body refuses before anything starts', async () => {
@@ -187,10 +187,10 @@ describe('search <body> — what the pockets cover (D24a)', () => {
     bob.setSpecies(species);
     ContainmentApi.move(bob, room as never);
     await pocketOn(bob, letter);
-    expect(TestHarnessApi.actAs(mara, () => bob.searchRefusal(mara))?.reason).toBe('resists');
-    await search(mara, bob);
+    expect(TestHarnessApi.actAs(tolla, () => bob.searchRefusal(tolla))?.reason).toBe('resists');
+    await search(tolla, bob);
     expect(said.join('\n')).toMatch(/won't let you/);
     await finish();
-    expect(PerceptionApi.perceives(mara, letter)).toBe(false);
+    expect(PerceptionApi.perceives(tolla, letter)).toBe(false);
   });
 });

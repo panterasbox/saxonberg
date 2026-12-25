@@ -1,0 +1,6 @@
+# Ninefold Hold — the hold's homeland, a locality on the map with nothing
+# built in it (culture-slate ruling 23: a bounty). The culture names it as
+# `homeland:`; an upbringing in the hold names it as the place raised.
+class: /platform/idea/Locality
+data:
+  name: Ninefold Hold

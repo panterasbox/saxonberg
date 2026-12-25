@@ -19,7 +19,7 @@ import { StuffApi } from '../../../../api/stuff';
 import { makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
 
 const BUSINESS = '/world/lounge/idea/business';
-const MARA = '/world/lounge/agent/mara';
+const TOLLA = '/world/lounge/agent/tolla';
 
 class Worker extends EmployedMixin(Idea) {
   static _mixinName = 'Worker';
@@ -45,8 +45,8 @@ function seedBusiness(): BusinessEntity {
   b.rosterSlots = [
     {
       positionKey: 'bartender',
-      assignee: MARA,
-      // Mara's day shift, lifted from the seed: weekdays 0–4, hours [6,14).
+      assignee: TOLLA,
+      // Tolla's day shift, lifted from the seed: weekdays 0–4, hours [6,14).
       schedule: [{ days: [0, 1, 2, 3, 4], hours: [6, 14] }],
     },
   ];
@@ -65,11 +65,11 @@ describe('EmploymentLogic.tickRoster', () => {
 
   it('lazy-materializes an off-shift record outside the window', () => {
     seedBusiness();
-    const mara = makeStuffAtPath(() => new Worker(), MARA);
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
     atClock(2, 20); // Wednesday 20:00 — off shift
     EmploymentApi.tickRoster();
 
-    const emp = mara.getEmployment(BUSINESS);
+    const emp = tolla.getEmployment(BUSINESS);
     expect(emp?.positionKey).toBe('bartender');
     expect(emp?.status).toBe('off-shift');
     expect(emp?.onShiftSince).toBeNull();
@@ -77,50 +77,50 @@ describe('EmploymentLogic.tickRoster', () => {
 
   it('flips off→on and stamps onShiftSince inside the window', () => {
     seedBusiness();
-    const mara = makeStuffAtPath(() => new Worker(), MARA);
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
     const now = atClock(2, 10); // Wednesday 10:00 — on shift
     EmploymentApi.tickRoster();
 
-    const emp = mara.getEmployment(BUSINESS);
+    const emp = tolla.getEmployment(BUSINESS);
     expect(emp?.status).toBe('on-shift');
     expect(emp?.onShiftSince).toBe(now);
-    expect(mara.shiftState()).toBe('on-shift');
+    expect(tolla.shiftState()).toBe('on-shift');
   });
 
   it('flips on→off and clears onShiftSince at shift end', () => {
     seedBusiness();
-    const mara = makeStuffAtPath(() => new Worker(), MARA);
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
 
     atClock(2, 10); // on
     EmploymentApi.tickRoster();
-    expect(mara.getEmployment(BUSINESS)?.status).toBe('on-shift');
+    expect(tolla.getEmployment(BUSINESS)?.status).toBe('on-shift');
 
     atClock(2, 20); // later — off
     EmploymentApi.tickRoster();
-    const emp = mara.getEmployment(BUSINESS);
+    const emp = tolla.getEmployment(BUSINESS);
     expect(emp?.status).toBe('off-shift');
     expect(emp?.onShiftSince).toBeNull();
-    expect(mara.shiftState()).toBe('off-shift');
+    expect(tolla.shiftState()).toBe('off-shift');
   });
 
   it('does not resurrect a fired worker', async () => {
     const biz = seedBusiness();
-    const mara = makeStuffAtPath(() => new Worker(), MARA);
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
     // Materialize, then fire.
     atClock(2, 20);
     EmploymentApi.tickRoster();
-    await biz.dismiss(mara);
-    expect(mara.getEmployment(BUSINESS)?.status).toBe('fired');
+    await biz.dismiss(tolla);
+    expect(tolla.getEmployment(BUSINESS)?.status).toBe('fired');
 
     // A tick during the on-shift window leaves the terminal status alone.
     atClock(2, 10);
     EmploymentApi.tickRoster();
-    expect(mara.getEmployment(BUSINESS)?.status).toBe('fired');
+    expect(tolla.getEmployment(BUSINESS)?.status).toBe('fired');
   });
 
   it('is a no-op for an assignee that is not present', () => {
     seedBusiness();
-    // No Mara instance registered.
+    // No Tolla instance registered.
     atClock(2, 10);
     expect(() => EmploymentApi.tickRoster()).not.toThrow();
   });

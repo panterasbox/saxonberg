@@ -1,5 +1,5 @@
 /**
- * `random-chatter` brain — periodic spoken lines on a cadence (Remy
+ * `random-chatter` brain — periodic spoken lines on a cadence (Jory
  * "holding court"). Claims `voice`. Presence-gated by default.
  *
  * config: `{ lines: string[] }`

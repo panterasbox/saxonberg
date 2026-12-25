@@ -1,0 +1,12 @@
+# The Minister of Culture — the seat over the canonical cultures and the
+# shared vocabulary of expression (Offices Act S.12; culture-language D9).
+# The office describes the world's peoples and never prescribes how any
+# person must be. Seated and dismissed by the Prime Minister, like every
+# minister. Vacant at the alpha: its duties rest with the Prime Minister
+# (Offices Act 2.3), who holds the Ministry's pen and the soul committee's
+# until a Minister is seated.
+name: Minister of Culture
+branch: executive
+origin: established
+appointedBy: prime-minister
+createdBy: offices-act/S.12

@@ -95,7 +95,7 @@ describe('rota — the least recently called', () => {
   it('⭐⭐ shares the work: 30 calls over three hands and nobody is starved', () => {
     const hands = [
       hand('/test/agent/zelda'),
-      hand('/test/agent/mara'),
+      hand('/test/agent/tolla'),
       // ⚠ A player's identity path. Under the retired sort this one won
       // every single call.
       hand('/platform/agent/Avatar/p1'),

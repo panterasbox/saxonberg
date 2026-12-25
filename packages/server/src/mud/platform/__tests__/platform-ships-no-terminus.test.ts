@@ -8,7 +8,10 @@
  * path) and the two Terminus governments (at their `/platform/idea/…` paths,
  * which the government catalogue keys on) — the test-fixtures pack ships
  * them. So the platform pack alone ships no Terminus locality or
- * government, and test-fixtures ships all four.
+ * government. ⭐ Since culture-language (ruling 31) the realm row,
+ * `/address/terminus`, ships with the `cultures` pack — Terminus is the
+ * alpha culture's homeland, an empty locality in a live world — and
+ * test-fixtures ships the other three beneath and beside it.
  *
  * Recorded as left in the platform (the requirements' list, plus one the
  * document tree forces): the city's ship register and its four filed
@@ -41,7 +44,10 @@ describe('Terminus ships with the test-fixtures pack', () => {
     }
   });
 
-  it('test-fixtures ships all four', () => {
-    for (const rel of MOVED) expect(existsSync(at('test-fixtures', rel)), rel).toBe(true);
+  it('the cultures pack ships the realm locality; test-fixtures ships the other three', () => {
+    const [realm, ...rest] = MOVED;
+    expect(existsSync(at('cultures', realm!))).toBe(true);
+    expect(existsSync(at('test-fixtures', realm!))).toBe(false);
+    for (const rel of rest) expect(existsSync(at('test-fixtures', rel)), rel).toBe(true);
   });
 });

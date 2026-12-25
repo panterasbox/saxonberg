@@ -89,25 +89,78 @@ describe("Dave's Bar is staffed every hour it is open", () => {
     expect(who).not.toContain(DAVE);
   });
 
-  it('⭐ two bartenders overlap somewhere with no player involved — the lunch rush', () => {
-    // Without an overlap, "a crew shares the work" has nowhere to happen and
-    // the call rule can only ever have one candidate.
+  /**
+   * ⭐⭐⭐ The roster table (culture-language D8; the requirements' § The
+   * roster), hour by hour over a staged week: every hour has EXACTLY its
+   * bartender, and the Friday swing has two. Open 6–14, swing 14–22, close
+   * 22–6 (a close belongs to the night it starts).
+   */
+  it('⭐⭐⭐ every hour of the week has exactly the bartender the table names — two on the Friday swing', () => {
     const data = row().data;
-    const roster = Roster.of(
-      data.rosterSlots.filter((s) => s.positionKey === 'bartender') as never,
-    );
-    let best = 0;
+    const roster = Roster.of(data.rosterSlots.filter((s) => s.positionKey === 'bartender') as never);
+    const A = '/world/lounge/agent/';
+    const TOLLA = `${A}tolla`;
+    const AMBROSE = `${A}ambrose`;
+    const WREN = `${A}wren`;
+    const BEV = `${A}bev`;
+    const JORY = `${A}jory`;
+    // weekday 0 = Monday … 6 = Sunday (the lounge roster's week).
+    const open = [TOLLA, TOLLA, TOLLA, TOLLA, TOLLA, BEV, BEV];
+    const swing: string[][] = [[JORY], [AMBROSE], [AMBROSE], [AMBROSE], [AMBROSE, BEV], [AMBROSE], [JORY]];
+    // The close that STARTS on this weekday (Sun–Thu Wren, Fri–Sat Jory).
+    const close = [WREN, WREN, WREN, WREN, JORY, JORY, WREN];
+    const wrong: string[] = [];
     for (let weekday = 0; weekday < 7; weekday++) {
       for (let hour = 0; hour < 24; hour++) {
-        const n = roster
+        const expected =
+          hour >= 6 && hour < 14 ? [open[weekday]!]
+          : hour >= 14 && hour < 22 ? swing[weekday]!
+          : hour >= 22 ? [close[weekday]!]
+          : [close[(weekday + 6) % 7]!];
+        const on = roster
           .getAssignments()
-          .filter(
-            (a) => roster.evaluate(a, { weekday, hour }) === 'on-shift',
-          ).length;
-        best = Math.max(best, n);
+          .filter((a) => roster.evaluate(a, { weekday, hour }) === 'on-shift')
+          .map((a) => a.assignee)
+          .sort();
+        if (JSON.stringify(on) !== JSON.stringify([...expected].sort())) {
+          wrong.push(`weekday ${weekday} @ ${hour}:00 — ${on.join(', ') || 'nobody'}`);
+        }
       }
     }
-    expect(best).toBeGreaterThanOrEqual(2);
+    expect(wrong, wrong.join(' · ')).toEqual([]);
+  });
+
+  it('⭐ the drive’s seven checkpoints read as the table (drive step 13)', () => {
+    const data = row().data;
+    const roster = Roster.of(data.rosterSlots.filter((s) => s.positionKey === 'bartender') as never);
+    const at = (weekday: number, hour: number): string[] =>
+      roster
+        .getAssignments()
+        .filter((a) => roster.evaluate(a, { weekday, hour }) === 'on-shift')
+        .map((a) => a.assignee.replace('/world/lounge/agent/', ''))
+        .sort();
+    expect(at(0, 7)).toEqual(['tolla']);
+    expect(at(0, 15)).toEqual(['jory']);
+    expect(at(1, 15)).toEqual(['ambrose']);
+    expect(at(2, 23)).toEqual(['wren']);
+    expect(at(4, 15)).toEqual(['ambrose', 'bev']);
+    expect(at(5, 7)).toEqual(['bev']);
+    expect(at(5, 23)).toEqual(['jory']);
+  });
+
+  it('the clipboard is the open shift’s: Tolla on weekdays, Bev on her weekend opens', () => {
+    const data = row().data;
+    const roster = Roster.of(data.rosterSlots.filter((s) => s.positionKey === 'head-bartender') as never);
+    for (let weekday = 0; weekday < 7; weekday++) {
+      for (let hour = 0; hour < 24; hour++) {
+        const on = roster
+          .getAssignments()
+          .filter((a) => roster.evaluate(a, { weekday, hour }) === 'on-shift')
+          .map((a) => a.assignee);
+        const expected = hour >= 6 && hour < 14 ? [weekday < 5 ? '/world/lounge/agent/tolla' : '/world/lounge/agent/bev'] : [];
+        expect(on, `weekday ${weekday} @ ${hour}:00`).toEqual(expected);
+      }
+    }
   });
 
   it('and the house authors a call rule, because it has a fulfilling seat', () => {

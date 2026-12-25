@@ -116,7 +116,7 @@ category — one module, one concept).
   replace, or abolish them — Art. VIII §3); *statute* offices are created
   by an act of the law pack (the Archivist, by the Archive statute).
   (`established` was `founder-established` until the archive build.)
-- **The shipped rows** — the seats below (the Minister of Engineering, S.9, beside them), the Compact's own (a private body heads itself; see below):
+- **The shipped rows** — the seats below (the Minister of Engineering, S.9, and the Minister of Culture, S.12, beside them), the Compact's own (a private body heads itself; see below):
 
   | key | displayName | branch | origin | appointedBy | createdBy |
   |---|---|---|---|---|---|
@@ -134,6 +134,18 @@ category — one module, one concept).
   | `archivist` | Archivist | executive | statute | `prime-minister` | `constitution/VI.5` ⚠ |
   | `sergeant-at-arms` | Sergeant at Arms | legislative | statute | `[speaker-capital-house, speaker-labor-house, speaker-consumer-house]` | `offices-act/S.10` |
   | `surveyor-general` | Surveyor General | executive | established | `prime-minister` | `offices-act/S.11` (DRAFT — paths W11; holds title over `/address`, the locality tree — [address.md](./address.md)) |
+
+  ⭐ **The Minister of Culture** (`minister-of-culture`, executive,
+  established, `appointedBy: prime-minister`, `createdBy:
+  offices-act/S.12` — culture-language W7): the seat over the canonical
+  cultures and the shared vocabulary of expression. Its organization,
+  *the Ministry of Culture* (`/compact/executive/organization/culture`,
+  appointing authority the office, on the Ministry of Engineering's
+  pattern), holds title to `/culture` (the cultures pack's claim, stood up
+  by the installer); the office holds the soul committee's group
+  (Offices Act 2.7: its deputy committee). Vacant at alpha, so `office`
+  lists *vacant · duties with the Prime Minister* and the PM holds both
+  pens. See [culture.md § The Ministry of Culture](./culture.md).
 
   ⭐ **`appointedBy` may be a list** (the standing build, W4 — owner ruling
   R-G1): the Sergeant at Arms is seated by *the Speakers*, any one of whom
@@ -466,9 +478,13 @@ executive must be **resident** for any of this to resolve — it is a
 `boot:` entry of the platform pack; an organization-held title whose
 organization is not up admits nobody (one diagnostic, fail closed).
 
-The soul committee's group (`soul`, holding `/expression`) is
-**PM-owned** (`owner: { office: prime-minister }` in the manifest): the
-seat appoints its members; nobody self-enrols.
+The soul committee's group (`soul`, holding `/expression`) is held by
+the **Minister of Culture's office** (`holder: { office:
+minister-of-culture }` in the platform manifest; it was the PM's until
+culture-language W7): the seat appoints its members; nobody self-enrols.
+With the seat vacant the Prime Minister acts. ⚠ A group-held path admits
+only members — the PM does not write `/expression` directly, but adds
+members (itself included) through the holder's pen.
 
 ### ⭐ What else the seat confers: reading the whole realm
 

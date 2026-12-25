@@ -28,7 +28,7 @@ const THROWER = '/test/issued/idea/thrower';
 const BARE = '/test/issued/idea/bare';
 const NOT_AN_ISSUER = '/test/issued/idea/plain';
 const KEEPER = '/test/issued/agent/keeper';
-const MARA = '/test/issued/agent/mara';
+const TOLLA = '/test/issued/agent/tolla';
 const KIT = '/test/issued/agent/kit';
 
 class Worker extends EmployedMixin(Idea) {
@@ -83,13 +83,13 @@ describe('a seat asks its issuers on hiring', () => {
   it('asks the issuer exactly once per hire, with (holder, organization, seat)', async () => {
     makeStuffAtPath(() => new TestIssuer(), ISSUER);
     const guild = seedGuild([ISSUER]);
-    const verdict = await guild.appoint(seedWorker(MARA), 'member');
+    const verdict = await guild.appoint(seedWorker(TOLLA), 'member');
     expect(verdict.ok).toBe(true);
-    expect(calls).toEqual([[MARA, GUILD, 'member']]);
+    expect(calls).toEqual([[TOLLA, GUILD, 'member']]);
 
     await guild.appoint(seedWorker(KIT), 'member');
     expect(calls).toEqual([
-      [MARA, GUILD, 'member'],
+      [TOLLA, GUILD, 'member'],
       [KIT, GUILD, 'member'],
     ]);
   });
@@ -98,15 +98,15 @@ describe('a seat asks its issuers on hiring', () => {
     const capture = vi.spyOn(PersistableApi, 'capture').mockResolvedValue(undefined);
     makeStuffAtPath(() => new TestIssuer(), ISSUER);
     const guild = seedGuild([ISSUER]);
-    const mara = makeStuffAtPath(() => new KeptWorker(), MARA);
-    expect((await guild.appoint(mara, 'member')).ok).toBe(true);
-    expect(capture).toHaveBeenCalledWith(mara, undefined);
+    const tolla = makeStuffAtPath(() => new KeptWorker(), TOLLA);
+    expect((await guild.appoint(tolla, 'member')).ok).toBe(true);
+    expect(capture).toHaveBeenCalledWith(tolla, undefined);
   });
 
   it('a hire that issued nothing captures nothing', async () => {
     const capture = vi.spyOn(PersistableApi, 'capture').mockResolvedValue(undefined);
     const guild = seedGuild([]);
-    expect((await guild.appoint(makeStuffAtPath(() => new KeptWorker(), MARA), 'member')).ok).toBe(true);
+    expect((await guild.appoint(makeStuffAtPath(() => new KeptWorker(), TOLLA), 'member')).ok).toBe(true);
     expect(capture).not.toHaveBeenCalled();
   });
 
@@ -115,10 +115,10 @@ describe('a seat asks its issuers on hiring', () => {
     makeStuffAtPath(() => new Idea(), NOT_AN_ISSUER);
     makeStuffAtPath(() => new TestIssuer(), ISSUER);
     const guild = seedGuild([NOT_AN_ISSUER, ISSUER]);
-    const mara = seedWorker(MARA);
-    const verdict = await guild.appoint(mara, 'member');
+    const tolla = seedWorker(TOLLA);
+    const verdict = await guild.appoint(tolla, 'member');
     expect(verdict.ok).toBe(true);
-    expect(mara.getEmployment(GUILD)?.status).toBe('employed');
+    expect(tolla.getEmployment(GUILD)?.status).toBe('employed');
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({
         path: GUILD,
@@ -127,17 +127,17 @@ describe('a seat asks its issuers on hiring', () => {
       }),
     );
     // The next issuer is still asked.
-    expect(calls).toEqual([[MARA, GUILD, 'member']]);
+    expect(calls).toEqual([[TOLLA, GUILD, 'member']]);
   });
 
   it('an issuer that throws is a content error — the hire stands', async () => {
     const record = vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined);
     makeStuffAtPath(() => new ThrowingIssuer(), THROWER);
     const guild = seedGuild([THROWER]);
-    const mara = seedWorker(MARA);
-    const verdict = await guild.appoint(mara, 'member');
+    const tolla = seedWorker(TOLLA);
+    const verdict = await guild.appoint(tolla, 'member');
     expect(verdict.ok).toBe(true);
-    expect(mara.getEmployment(GUILD)?.status).toBe('employed');
+    expect(tolla.getEmployment(GUILD)?.status).toBe('employed');
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({ channel: 'content-error', message: expect.stringContaining('the printer is jammed') }),
     );
@@ -147,22 +147,22 @@ describe('a seat asks its issuers on hiring', () => {
     const record = vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined);
     makeStuffAtPath(() => new BareIssuer(), BARE);
     const guild = seedGuild([BARE]);
-    const verdict = await guild.appoint(seedWorker(MARA), 'member');
+    const verdict = await guild.appoint(seedWorker(TOLLA), 'member');
     expect(verdict.ok).toBe(true);
     const message = String((record.mock.calls[0]?.[0] as { message?: string } | undefined)?.message ?? '');
     expect(message).toMatch(/seat 'member' issuedBy: '.*bare' failed to issue on a hire: .*issues nothing on joining/);
-    expect(message).not.toContain(MARA);
+    expect(message).not.toContain(TOLLA);
   });
 
   it('the roster tick (`ensureRostered`) never asks — a rostered hand is not a joining', () => {
     makeStuffAtPath(() => new TestIssuer(), ISSUER);
     const guild = seedGuild([ISSUER]);
     guild.rosterSlots = [
-      { positionKey: 'member', assignee: MARA, schedule: [{ days: [0, 1, 2, 3, 4, 5, 6], hours: [0, 24] }] },
+      { positionKey: 'member', assignee: TOLLA, schedule: [{ days: [0, 1, 2, 3, 4, 5, 6], hours: [0, 24] }] },
     ];
-    const mara = seedWorker(MARA);
+    const tolla = seedWorker(TOLLA);
     EmploymentApi.tickRoster();
-    expect(mara.getEmployment(GUILD)?.positionKey).toBe('member');
+    expect(tolla.getEmployment(GUILD)?.positionKey).toBe('member');
     expect(calls).toEqual([]);
   });
 });

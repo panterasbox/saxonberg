@@ -73,6 +73,20 @@ describe('VocalMixin.whisper', () => {
     expect(bob.received).toHaveLength(1);
     expect(bob.received[0]!.body).toContain('whispers to you');
   });
+
+  it('a bystander sees that you whispered, never the words (ruling 37)', () => {
+    const { room, alice, bob } = sceneRoom();
+    const charlie = makeStuff(() => new Listener());
+    charlie.setName('Charlie');
+    ContainmentApi.move(charlie, room);
+    alice.whisper('meet me outside', bob);
+    expect(bob.received[0]!.body).toContain('"meet me outside"');
+    expect(charlie.received).toHaveLength(1);
+    expect(charlie.received[0]!.body).toBe(
+      `<thing stuff-id="${alice.stuffId}">Alice</thing> whispers something to <thing stuff-id="${bob.stuffId}">Bob</thing>.`,
+    );
+    expect(JSON.stringify(charlie.received[0])).not.toContain('meet me');
+  });
 });
 
 describe('VocalMixin.shout', () => {

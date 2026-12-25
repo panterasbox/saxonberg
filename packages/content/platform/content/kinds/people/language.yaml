@@ -1,0 +1,23 @@
+# A language — a people's sound, as texture (culture-language D1): its
+# sounds, a hand-written core of words, and the set phrases everyone hears
+# as words. Knowing one is yes or no. Named by its path or by its `handle`
+# (the word `say --in` takes), unique across the install set.
+title: Language
+traits:
+  shipped: { dir: languages }
+  catalogued: { by: /platform/idea/catalogue/LanguageCatalogue, load: per-path }
+  keyworded: { keywords: handle, unique: true }
+  titled: { field: name }
+fields:
+  name: { type: string, required: true }
+  handle: { type: string, required: true }
+  # Everyone knows it (the trade tongue).
+  common: { type: boolean }
+  culture: { type: string }
+  script: { type: string }
+  # consonants · initialOnly · vowels · syllables · openings · doubled · stress
+  sounds: { type: map }
+  # [{ word, gloss, expresses, loan? | homage? }]
+  words: { type: list }
+  # [{ text, gloss, expresses }]
+  phrases: { type: list }

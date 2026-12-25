@@ -80,6 +80,15 @@ describe('the concept projector', () => {
     expect(HelpApi.conceptTopic('nitrogen')?.title).toBe('Nitrogen');
   });
 
+  it('⭐ a two-word concept is typed as two words (`help hold tongue`, culture-language W7)', async () => {
+    const c = await catalogue([
+      concept({ id: 'concept.hold-tongue', title: 'The hold tongue', keywords: ['hold-tongue'] }),
+    ]);
+    expect(c.findConceptTopic('hold tongue')?.id).toBe('concept.hold-tongue');
+    expect(c.findConceptTopic('Hold  Tongue')?.id).toBe('concept.hold-tongue');
+    expect(c.findConceptTopic('hold-tongue')?.id).toBe('concept.hold-tongue');
+  });
+
   it('⚠ NONE ships by default — the projector is inert with no rows', async () => {
     const c = await catalogue([]);
     expect(c.listByKind('concept')).toEqual([]);

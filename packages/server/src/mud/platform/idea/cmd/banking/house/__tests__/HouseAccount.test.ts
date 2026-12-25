@@ -281,28 +281,28 @@ describe("the house account in the wallet (D6)", () => {
 
   it("buysFor: a purchasing position and the proprietorship; a bartender buys for nobody", async () => {
     const dave = await fundedGiver("/platform/agent/Avatar/dave", 0);
-    const mara = await fundedGiver("/platform/agent/Avatar/mara", 0);
-    const augie = await fundedGiver("/platform/agent/Avatar/augie", 0);
+    const tolla = await fundedGiver("/platform/agent/Avatar/tolla", 0);
+    const bev = await fundedGiver("/platform/agent/Avatar/bev", 0);
     const { biz } = await makeBarBusiness(dave.getTemplatePath()!, 0);
-    await biz.appoint(mara, "keeper");
-    await biz.appoint(augie, "bartender");
+    await biz.appoint(tolla, "keeper");
+    await biz.appoint(bev, "bartender");
 
     expect(await dave.buysFor()).toEqual([biz]);
-    expect(await mara.buysFor()).toEqual([biz]);
-    expect(await augie.buysFor()).toEqual([]);
+    expect(await tolla.buysFor()).toEqual([biz]);
+    expect(await bev.buysFor()).toEqual([]);
   });
 
   it("wallet use house links + activates the operating account; a non-holder is refused", async () => {
-    const mara = await fundedGiver("/platform/agent/Avatar/mara", 0);
+    const tolla = await fundedGiver("/platform/agent/Avatar/tolla", 0);
     const pat = await fundedGiver("/platform/agent/Avatar/pat", 0);
     const { biz, account } = await makeBarBusiness("", 0);
-    await biz.appoint(mara, "keeper");
-    ContainmentApi.move(mara as never, loc as never);
+    await biz.appoint(tolla, "keeper");
+    ContainmentApi.move(tolla as never, loc as never);
     ContainmentApi.move(pat as never, loc as never);
 
-    const ok = await walletUse(mara, loc, "house");
+    const ok = await walletUse(tolla, loc, "house");
     expect(rejections(ok)).toEqual([]);
-    const cred = await asOwner(mara, async () => BankingApi.activeCredential());
+    const cred = await asOwner(tolla, async () => BankingApi.activeCredential());
     expect(cred?.hasAccount(account)).toBe(true);
     expect(cred?.getActiveAccount()).toBe(account);
 
@@ -313,18 +313,18 @@ describe("the house account in the wallet (D6)", () => {
   });
 
   it("buy with the house account active debits the business and stamps {organization}", async () => {
-    const mara = await fundedGiver("/platform/agent/Avatar/mara", 0);
-    ContainmentApi.move(mara as never, loc as never);
+    const tolla = await fundedGiver("/platform/agent/Avatar/tolla", 0);
+    ContainmentApi.move(tolla as never, loc as never);
     const { biz, account } = await makeBarBusiness("", 100);
-    await biz.appoint(mara, "keeper");
+    await biz.appoint(tolla, "keeper");
     const storeAcct = await makeStoreBusiness();
     const { stock, torch } = makeStore(5);
 
-    await walletUse(mara, loc, "house");
-    const c = await buy(mara, loc, stock, "torch");
+    await walletUse(tolla, loc, "house");
+    const c = await buy(tolla, loc, stock, "torch");
     expect(rejections(c)).toEqual([]);
 
-    expect(torch.getContainer()).toBe(mara);
+    expect(torch.getContainer()).toBe(tolla);
     expect(await torch.chattelOwner()).toEqual({
       kind: "organization",
       templatePath: BAR_BIZ,
@@ -335,49 +335,49 @@ describe("the house account in the wallet (D6)", () => {
   });
 
   it("⚠ regression: buy with a personal account stamps the player, even for a keeper", async () => {
-    const mara = await fundedGiver("/platform/agent/Avatar/mara", 50);
-    ContainmentApi.move(mara as never, loc as never);
+    const tolla = await fundedGiver("/platform/agent/Avatar/tolla", 50);
+    ContainmentApi.move(tolla as never, loc as never);
     const { biz, account } = await makeBarBusiness("", 100);
-    await biz.appoint(mara, "keeper");
+    await biz.appoint(tolla, "keeper");
     await makeStoreBusiness();
     const { stock, torch } = makeStore(5);
 
-    await walletUse(mara, loc, "house");
-    await walletUse(mara, loc, "goodkin"); // back to her own
-    const c = await buy(mara, loc, stock, "torch");
+    await walletUse(tolla, loc, "house");
+    await walletUse(tolla, loc, "goodkin"); // back to her own
+    const c = await buy(tolla, loc, stock, "torch");
     expect(rejections(c)).toEqual([]);
     expect(await torch.chattelOwner()).toEqual({
       kind: "player",
-      templatePath: "/platform/agent/Avatar/mara",
+      templatePath: "/platform/agent/Avatar/tolla",
     });
     expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(10000);
   });
 
   it("quit unlinks the house account; the next buy settles personally", async () => {
-    const mara = await fundedGiver("/platform/agent/Avatar/mara", 50);
-    ContainmentApi.move(mara as never, loc as never);
+    const tolla = await fundedGiver("/platform/agent/Avatar/tolla", 50);
+    ContainmentApi.move(tolla as never, loc as never);
     const { biz, account } = await makeBarBusiness("", 100);
-    await biz.appoint(mara, "keeper");
+    await biz.appoint(tolla, "keeper");
     await makeStoreBusiness();
     const { stock, torch } = makeStore(5);
 
-    await walletUse(mara, loc, "house");
-    const q = ctx(mara, loc, null, "quit");
-    await asOwner(mara, () => TestHarnessApi.actAs(q.commandGiver, () => makeStuff(() => new JobQuitController()).execute({}, q)));
+    await walletUse(tolla, loc, "house");
+    const q = ctx(tolla, loc, null, "quit");
+    await asOwner(tolla, () => TestHarnessApi.actAs(q.commandGiver, () => makeStuff(() => new JobQuitController()).execute({}, q)));
     expect(rejections(q)).toEqual([]);
-    expect(mara.getEmployment(BAR_BIZ)?.status).toBe("quit");
-    const cred = await asOwner(mara, async () => BankingApi.activeCredential());
+    expect(tolla.getEmployment(BAR_BIZ)?.status).toBe("quit");
+    const cred = await asOwner(tolla, async () => BankingApi.activeCredential());
     expect(cred?.hasAccount(account)).toBe(false);
 
-    const c = await buy(mara, loc, stock, "torch");
+    const c = await buy(tolla, loc, stock, "torch");
     expect(rejections(c)).toEqual([]);
     expect(await torch.chattelOwner()).toEqual({
       kind: "player",
-      templatePath: "/platform/agent/Avatar/mara",
+      templatePath: "/platform/agent/Avatar/tolla",
     });
     expect(asSystem(() => BankingApi.balanceOf(account)).minor).toBe(10000);
     // …and a second wallet use house is refused: the seat is gone.
-    expect(rejections(await walletUse(mara, loc, "house"))).toEqual(["not-staff"]);
+    expect(rejections(await walletUse(tolla, loc, "house"))).toEqual(["not-staff"]);
   });
 
   it("shelf consign as the house: the business is the consignor and a resale splits to its account", async () => {

@@ -27,6 +27,12 @@
 
 import { Disposition } from "../trait/Disposition";
 import { DialogueEffectRegistry } from "./DialogueEffects";
+import type { Stuff } from "../stuff/Stuff";
+import { MixinApi } from "../../api/mixin";
+import { StuffApi } from "../../api/stuff";
+import { DocumentApi } from "../../api/document";
+import { WorldClockApi } from "../../api/worldclock";
+import { DefaultCalendar } from "../time/DefaultCalendar";
 
 /** A whole tree — the `tree-dialogue` brain spec's `config`. */
 export interface DialogueTree {
@@ -171,6 +177,95 @@ export const EFFECT_VERBS = [
   "end",
   "dispatch",
 ] as const;
+
+/**
+ * ⭐⭐ **The one guard evaluator** — what a guard reads of `npc` about
+ * `player`, over the fixed fact namespace above. A conversation asks it with
+ * its own scratch; `greets` asks it of an arriver with none (culture-language
+ * W8: Tolla's regular's greeting is guarded on regard). An unknown fact
+ * fails closed.
+ */
+export class GuardFacts {
+  constructor(
+    private readonly npc: Stuff,
+    private readonly player: Stuff,
+    private readonly scratch: Readonly<Record<string, string | number | boolean>> = {},
+  ) {}
+
+  /** Do all of `guards` pass (AND)? Empty or absent passes. */
+  public async passes(guards?: readonly DialogueGuard[]): Promise<boolean> {
+    for (const g of guards ?? []) {
+      const actual = await this.read(g.fact);
+      if (actual === undefined) return false; // unknown fact fails closed
+      if (!GuardFacts.compare(actual, g.op, g.value)) return false;
+    }
+    return true;
+  }
+
+  private async read(fact: string): Promise<string | number | boolean | undefined> {
+    if (fact === "regard") {
+      return MixinApi.isBeliefStore(this.npc) ? this.npc.regardFor(this.player) : 0;
+    }
+    const colon = fact.indexOf(":");
+    if (colon <= 0) return undefined;
+    const ns = fact.slice(0, colon);
+    const key = fact.slice(colon + 1);
+    switch (ns) {
+      case "trait":
+        return MixinApi.isDispositioned(this.npc)
+          ? (await this.npc.traitPosition(key)).position
+          : 0;
+      case "time":
+        return key === "hour"
+          ? DefaultCalendar.singleton().decompose(WorldClockApi.getNow()).hour
+          : undefined;
+      case "state":
+        return this.scratch[key];
+      case "position": {
+        const organization = StuffApi.findByTemplatePath(key);
+        if (!organization || !MixinApi.isOrganization(organization)) return false;
+        return organization.employs(this.player);
+      }
+      // ⭐ Is the interlocutor on the house's list at `key` (a `venue-list`
+      // document — eternal-city D16)? Read as whoever is acting: the NPC.
+      case "listed": {
+        const raw = (await DocumentApi.read(key))?.getData().subjects;
+        const me = this.player.getIdentityPath();
+        return Array.isArray(raw) && me !== null && raw.includes(me);
+      }
+      // ⭐ Is the person at `key` on shift right now (eternal-city D17)?
+      // Nobody standing up there is nobody on shift.
+      case "shift": {
+        const who = StuffApi.findByTemplatePath(key);
+        return who !== undefined && MixinApi.isEmployed(who) && who.isOnShift();
+      }
+      default:
+        return undefined;
+    }
+  }
+
+  /** Apply a comparison operator to a fact value and an authored value. */
+  private static compare(
+    actual: string | number | boolean,
+    op: GuardOp,
+    expected: string | number | boolean,
+  ): boolean {
+    switch (op) {
+      case "eq":
+        return actual === expected;
+      case "ne":
+        return actual !== expected;
+      case "gt":
+        return actual > expected;
+      case "gte":
+        return actual >= expected;
+      case "lt":
+        return actual < expected;
+      case "lte":
+        return actual <= expected;
+    }
+  }
+}
 
 /** The recognized world facts under the `time:` namespace. */
 const TIME_FACTS = ["hour"] as const;

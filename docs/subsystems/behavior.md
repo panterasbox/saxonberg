@@ -169,6 +169,7 @@ the `act` entry live as **statics** so they read without instantiation
 | `requiresFree?` | Slots that must be free for the brain to proceed |
 | `presenceGated?` | Default `true`; `false` to fire even with no audience |
 | `callsAt?(config, nowS)` | ⭐ Where this brain calls its host at `nowS`, if anywhere — a pure read of its declared hours, never a run (`frequents`: its `place` while a `visits` window is open). The roster tick asks it of a hand off shift through `Behaved.calledToAt(nowS)` (the first brain that answers), so a visit and a shift enter the narrative the same way ([employment.md](./employment.md) § Presence and cover; persistence-model D15) |
+| `endsShift?(ctx)` | ⭐ The host's last act of a shift (culture-language W8): the roster tick runs it through `Employed.endsShift` → `Behaved.runShiftEnd` (as the host, every wired brain that declares it, in order) after the record turns and **before** it moves the host off — so what the shift set out comes down where it stands (`observes`: Tolla puts out the First Cut lamp before she leaves the bar). Brains with nothing to finish leave it unset |
 | `act(ctx)` | The entry point the framework invokes when a trigger fires |
 
 `act` receives a `BrainContext`:
@@ -180,7 +181,7 @@ the `act` entry live as **statics** so they read without instantiation
 | `state` | Per-(host, spec) runtime scratch bag the framework owns — patrol index, etc. Not persisted; brains stay stateless. |
 | `perceived?` | For witness triggers: `{ frame, subject? }` — the perceived frame + the resolved acting subject |
 | `trigger` | `{ source: 'cadence' \| 'witness', raw }` |
-| `say` / `emote` / `emoteFree` | Host-bound emission helpers (safe no-ops if the host lacks Vocal/Soul), so brains carry no mixin-narrowing boilerplate |
+| `say` / `emote` / `emoteFree` | Host-bound emission helpers (safe no-ops if the host lacks Vocal/Soul), so brains carry no mixin-narrowing boilerplate. ⭐ `say(text, target?, language?)` speaks in a `Language` the host knows (`Vocal.say`'s third argument, culture-language D4) — each listener hears the words or *says something in the hold tongue*; a language the host does not know says nothing ([language.md](./language.md)) |
 
 ## ⭐ A brain acts as its NPC (call-security pass)
 
@@ -646,7 +647,7 @@ on the brain's context — the player's side of the body.
 | `random-chatter` | cadence | `voice` | `voice,attention` | a random spoken line | `{ lines: string[] }` |
 | `wanders` | cadence | `body` | `attention` | traverse a random available exit | `{ avoid?: string[] }` |
 | `patrols` | cadence | `body` | `attention` | traverse the next route direction (index in `state`) | `{ route: string[] }` |
-| `greets` | `arrival` | `attention` | — | greet the arriver (directed) | `{ lines: string[] }` |
+| `greets` | `arrival` | `attention` | — | greet the arriver (directed), one line drawn from the entries whose guards pass; a line may be said `in` a language (culture-language W8: Tolla's regular gets *"Dakk brund."* in the hold tongue). The guard is the dialogue tree's (`GuardFacts`, [npc-dialogue.md](./npc-dialogue.md)) | `{ lines: (string \| { line, in?, guard? })[] }` |
 | `reacts` | `emote` | `attention` | — | emote/speak back at the perceived actor | `{ reactions: {to?,emote?,respond?}[] }` |
 | `enforces` | cadence (not ambient, not presence-gated) | — | — | the house's own peace, kept by hand (bar-fight build; kernel commons — any barkeep reuses it): a fight gets the shout, then hands-first (`subdue` the **believed** aggressor — the read-the-room heuristic, the one *winning*, never the ledger — so he can be wrong), then the office taser only under real threat (a weapon out, or 3+ parties; a real fetch round-trip); a visibly-armed patron (`CombatApi.visibleArms`) gets a warning, then the 86 (a `DocumentApi` record in the venue's document-tree slice) + ordered out + bum-rushed. The cadence scan IS the witnessing; the belief lives in `ctx.state` for the episode | `{ alertness?, shoutLine?, warnLine?, orderLine?, ejectDirection?, officeDirection?, officeReturn?, taserKeyword?, recordsPath? }` |
 | `follows` | `departure` | `body` | — | goes with a person it is bonded to (`bondWith ≥ 0.5`), and **records that it did** — following somebody home is what earns the right to name it. ⚠ At a threshold whose room holds an armed `Hazard` it balks with one fixed line that names the ACT and never the cause: an animal that says *why* is a trap detector, one that just balks is an animal. `waiting` holds it | — |
@@ -657,6 +658,7 @@ on the brain's context — the player's side of the body.
 | `introduces` | `arrival` | `attention` | — | introduces the host to a newcomer (`learnIdentity`) unless already known | — |
 | `consigns` | cadence (not ambient, not presence-gated) | — | — | a producer's hand carries floor stock to the host shelf and consigns it **as the business** — literal verbs via `forceCommand` (`get`, `wallet use house`, `shelf consign … --ask`) and **walks** between floor and counter — ⚠ the word `teleport` stood here and was stale: `logistics-forcing-function.test.ts` asserts neither brain calls it. It plans with `NavigationApi.routeBetween` and issues one `go <dir>` per `RouteLeg`, stopping on the first step that does not land | `{ stock, shelf, ask: {censusKey: minor}, defaultAsk?, batch? }` |
 | `cellars` | cadence (not ambient, not presence-gated) | — | — | a fermenting trade's producing beat (fermentation P7; kernel commons because winemaking AND brewing bind it): bottle-and-consign a finished vat (the W0 seam stamps band + mark), `order` a crush/mash off the floor's unpriced work board and pour the bucket (pitching the house jar; the lager leg carries the cold mash to the cold store), the distills leg ignites the still and consigns spirit + gin, compound legs, a buys LIST on the house card — bounded, literal verbs, home in `finally` | `{ home, counterRoom, asks, crushes?, compounds?, distills?, lagerLeg?, buys?, vesselCategory?, vesselKeyword?, pitchJar?, inputKeyword?, inputMin?, batch?, buyEvery? }` |
+| `observes` | candidate (`social`, presence-gated) | `hands` | — | ⭐ a person keeps a holiday of their people (culture-language D6): wants the beat when today is the holiday (its culture row's own entry, by path), its host is on shift and its prop is not standing on the fixture in the room; then clones the prop onto the fixture and runs the steps in order — a `free` step a described act, a `say` step speech, in a language if it names one. At the shift's end (`endsShift`, before the roster moves the host off — a throwing `endsShift` never strands the hand, the move still runs) it takes its prop down wherever the host is, saying `endLine` only where she stands by it; a beat that finds the prop standing off shift or the day over does the same. ⭐ The day is kept once: the host remembers the year (process memory), so a prop a guest walks off with is not re-cloned; a restart on the day re-lights it at most once. It reads a culture only by the path its config names (`lint:no-degree`'s `observes` reader). ⚠ An opening line must be a `free` step (`say` has no lead-in) | `{ culture, holiday, steps: ({ free } \| { say, language? })[], prop, on, endLine }` — [culture.md § Holidays](./culture.md) |
 | `restocks` | cadence (not ambient, not presence-gated) | — | — | the keeper reads `EmploymentApi.stockSheetFor` (perception-scoped), groups shortfall by each par line's supplier, `wallet use house` / `buy` a unit at a time / `put … on` / `pour … into`, then busses (`get`, `wash`, `put … in rack`); stops at the first `insufficient-funds` | `{ shelf, rack?, bin?, batch? }` — fixtures only; the supplier comes from the par line |
 
 (The trait-aware `converses` brain — cadence, claims `voice` — is documented
@@ -728,7 +730,7 @@ commands.** Neither calls an Api that moves money: every act is a literal
 verb through `CommandApi.forceCommand(host, text)`, so "no verb only an
 NPC can use" is checkable, and a `buy` the house cannot afford declines
 for the hand exactly as for a player. ⚠ **Cadence is real time only**
-(`Behaved._parseTrigger` accepts `ms|s|m`); Mara restocks on
+(`Behaved._parseTrigger` accepts `ms|s|m`); the head bartender restocks on
 `cadence:10m`, the hands consign on `cadence:90s` — a game-time cadence
 is a `Behaved` change nobody has needed yet.
 
@@ -766,7 +768,12 @@ path per brain-name.
   the beat: two entries of one brain (the brewing hand's `cellars` for
   the brewhouse and the cold store) are two wirings with two intentions,
   and `Intention.key` names which. `fireBeat(name)` takes a key or a
-  brain path.
+  brain path. In a test world, **`testharness beat <npc> <behavior>`**
+  (`TestHarnessApi.fireBehavior`, culture-language W9a) fires one beat
+  through it — the behavior named by its `as`, its brain's path or its
+  brain's last segment (`idles`), refused when two entries share the word,
+  when none has it (listing what the NPC has) or when its wiring is not
+  running: the staged twin of waiting for a line out of a pool.
 - ⭐ **`lendBehaviors(source, lent)`** wires specs that are not the
   host's own row — a seat's duties ([employment.md](employment.md)) —
   through the same per-spec path as the row's, each under an optional

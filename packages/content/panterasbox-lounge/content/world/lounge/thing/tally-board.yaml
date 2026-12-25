@@ -1,0 +1,18 @@
+# The tally board — Tolla's count, cut in tally script and hung behind the
+# bar (culture-language D5). The marks are carved, so they are read by touch
+# and read the same in the dark; the script is the hold's, which the city
+# knows of and cannot read — `read board` names it (*carved tally script*)
+# and withholds the words. A reader of tally script gets the count.
+class: /platform/thing/Signboard
+data:
+  shortDescription: tally board
+  keywords: [tally, board, "tally board"]
+  register: definite
+  longDescription: >-
+    A board of dark slate hung behind the bar, cut with rows of short
+    notches and strokes.
+  markText: The count is true.
+  markForm: embossed
+  markScript: /culture/ninefold-hold/scripts/tally
+  mass: 6
+  _materialPath: /stuff/idea/material/rock/slate

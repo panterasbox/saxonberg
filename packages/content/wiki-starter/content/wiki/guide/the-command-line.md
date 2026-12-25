@@ -22,7 +22,7 @@ teaches is the word that works. When a verb does more than one thing, the
 sentence says which. `throw` is the clearest case:
 
 - `throw rock` pitches it away;
-- `throw line to Mara` is a toss meant to be caught;
+- `throw line to Tolla` is a toss meant to be caught;
 - `throw flask at the wolf` is meant to hit, and starts a fight.
 
 - `dry shirt with towel` rubs it dry now; `dry shirt on rack` hangs it up

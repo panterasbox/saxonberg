@@ -42,7 +42,7 @@ import ts from "typescript";
 import { MUD, parseTs, ratchet } from "./pack-roots";
 
 /** The ratchet. Lower it when the census falls; never raise it. */
-export const UNGATED_API_STATICS_CEILING = 1530;
+export const UNGATED_API_STATICS_CEILING = 1528; // culture-language W2: −2, SpeciesApi.nameBanks and resolveNamePools deleted (the door moved to CultureApi, gated Public).
 
 /** Never bound by eval — they never call `decorateApiClass`. */
 const BOOTSTRAP_SPECIAL = new Set(["ExecutionContextApi", "ModuleApi", "SecurityApi", "ProxyApi"]);

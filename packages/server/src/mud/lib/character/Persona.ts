@@ -33,7 +33,9 @@ import type {
 import { ProseApi } from '../../api/prose';
 import { WorldClockApi } from '../../api/worldclock';
 import { PersistApi } from '../../api/persist';
-import { Final, Unshadowable } from '../security/decorators';
+import { CallSecurity, Final, Unshadowable } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
+import { CultureApi } from '../../api/culture';
 import type { ActDone, ActOutcome, ActRefusal } from '../craft/ActPlan';
 import { Refusal } from '../errors';
 import { MixinApi } from '../../api/mixin';
@@ -86,7 +88,20 @@ export interface Persona {
   hasClaimed(key: string): Promise<boolean>;
   hasDone(key: string): Promise<boolean>;
   seedChronicleClaims(seeds: ChronicleClaimSeed[]): Promise<void>;
+  /**
+   * ⭐ Give this person an upbringing (culture-language D3): raised in the
+   * culture at `culturePath`, in the locality at `localityPath`. The
+   * culture's language becomes known, the deed *"Raised in <culture>."* is
+   * written once, and the culture's seed is laid once.
+   */
+  raiseIn(culturePath: string, localityPath: string): Promise<void>;
 }
+
+/** The chronicle key an upbringing is recorded under — one per person. */
+export const UPBRINGING_KEY = 'upbringing';
+
+/** The archetype a culture's starting seed is stamped with (beside `species`). */
+export const CULTURE_SEED_ARCHETYPE = 'culture';
 
 /* ────────── the chronicle mint path (module-private) ──────────
  * Moved in whole from the retired ChronicleLogic (the ledger owner
@@ -448,6 +463,68 @@ export function PersonaMixin<TBase extends MixinConstructor>(Base: TBase) {
     public async hasDone(key: string): Promise<boolean> {
       const entries = await this.ledger();
       return entries.some((e) => e.kind === 'deed' && e.key === key);
+    }
+
+    /**
+     * ⭐⭐ **An upbringing** (culture-language D3) — the ONLY kernel read of
+     * a person's culture after name suggestion (the no-degree rule,
+     * `lint:no-degree`). Three things, in this order:
+     *
+     *   1. **every call, idempotent** — the culture's language becomes
+     *      known (`addLanguage`; a common language is known already). This
+     *      runs at every mint because a `Cast` is re-minted at a restart
+     *      and its languages are not otherwise restored.
+     *   2. **once, by the ledger** — the deed *"Raised in <culture's
+     *      name>."*, dated before every other deed (`when: 0`), recording
+     *      the place as well as the culture (`where`, the `culture:` tag).
+     *      The line always prints the culture's name, never the place (G15).
+     *   3. **once, when no `culture`-stamped claim exists** — the culture's
+     *      `seed` into the trait ledger, light and fading like the species
+     *      seed beside it.
+     *
+     * Callers: char-gen's commit (players) and `CastMixin.seedUpbringing`
+     * (a Cast row naming an `upbringing:`). An `Extra` carries this and
+     * nobody calls it — a role has no history (F2).
+     */
+    @CallSecurity(
+      SecurityPolicies.AnyOf(
+        SecurityPolicies.SelfOnly,
+        SecurityPolicies.FromModule('/platform/idea/cmd/charactergen/EmbodyController'),
+        // ⚠ `commit` runs on the confirm subclass, whose module is the
+        // caller the gate reads (as `seedSpeciesTemperament`).
+        SecurityPolicies.FromModule('/platform/idea/cmd/charactergen/EmbodyConfirmController'),
+      ),
+    )
+    @Final
+    @Unshadowable
+    public async raiseIn(culturePath: string, localityPath: string): Promise<void> {
+      const self = this as unknown as Stuff;
+      const culture = await CultureApi.cultures().ensure(culturePath);
+      // (1) The native language — every call.
+      if (culture.language !== null && MixinApi.isLinguist(self)) {
+        await self.addLanguage(culture.language);
+      }
+      // (2) The deed — once, by the ledger.
+      await this.recordChronicleOnce(UPBRINGING_KEY, {
+        kind: 'deed',
+        when: 0,
+        text: `Raised in ${culture.name}.`,
+        where: localityPath,
+        tags: [UPBRINGING_KEY, `culture:${culture.path}`],
+      });
+      // (3) The culture's seed — once, by the trait ledger's own archetype.
+      if (culture.seed.length > 0 && MixinApi.isDispositioned(self)) {
+        const existing = await self.dispositionEntries();
+        if (!existing.some((e) => e.kind === 'claim' && e.archetype === CULTURE_SEED_ARCHETYPE)) {
+          await self.seedTraitClaims(
+            culture.seed.map((s) => ({
+              disposition: s.disposition,
+              valence: s.valence,
+              archetype: CULTURE_SEED_ARCHETYPE,
+            })),
+          );
+        }
+      }
     }
 
     /** Seed the char-gen claim prologue (each `kind: 'claim'`, ordered). */

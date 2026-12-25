@@ -1,0 +1,28 @@
+# A culture — what a people learned together from living under shared
+# conditions, as a set of keyed claims (culture-language D1). Everything a
+# culture shapes cites a claim by key (`expresses:`), and `lint:cultures`
+# checks the citations, the conditions' vocabulary and the ethos's rules.
+# Shipped from a `cultures/` folder at any depth of a pack's tree: the
+# canonical ones sit one folder per culture (`/culture/<people>/cultures/`).
+title: Culture
+traits:
+  shipped: { dir: cultures }
+  catalogued: { by: /platform/idea/catalogue/CultureCatalogue, load: per-path }
+  titled: { field: name }
+fields:
+  name: { type: string, required: true }
+  # The locality the people is from.
+  homeland: { type: string }
+  # biome · scarce · abundant · above — needs, materials, biomes, anthromes.
+  conditions: { type: map }
+  # [{ pole, fiercely? }] — one pole per axis, three points at most.
+  ethos: { type: list }
+  # [{ disposition, valence, expresses }] — the fading starting seed.
+  seed: { type: list }
+  # pattern · halls · bank · tone · ekenames
+  naming: { type: map }
+  language: { type: string }
+  script: { type: string }
+  # [{ name, month, day, expresses }] — on everyone's game calendar.
+  holidays: { type: list }
+  relations: { type: list }

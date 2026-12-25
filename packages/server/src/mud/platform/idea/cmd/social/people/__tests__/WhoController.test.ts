@@ -41,9 +41,9 @@ function ctxFor(giver: Stuff): CommandContext {
 }
 
 const ROWS: Record<string, RosterRow> = {
-  mara: {
-    handle: '/platform/agent/Avatar/mara',
-    header: 'Mara',
+  tolla: {
+    handle: '/platform/agent/Avatar/tolla',
+    header: 'Tolla',
     country: 'Brazil',
     status: 'idle',
     recognized: true,
@@ -69,7 +69,7 @@ afterEach(() => {
 describe('WhoController', () => {
   beforeEach(() => {
     vi.spyOn(SocialApi, 'online').mockReturnValue([
-      person('mara'),
+      person('tolla'),
       person('stranger'),
     ] as never);
     vi.spyOn(MixinApi, 'isNotifyPolicy').mockReturnValue(true);
@@ -83,7 +83,7 @@ describe('WhoController', () => {
     } as unknown as Stuff;
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new WhoController()).execute({} as never, ctx$)))(ctxFor(viewer));
     expect(captured).toContain('Online — 2');
-    expect(captured).toContain('Mara');
+    expect(captured).toContain('Tolla');
     expect(captured).toContain('Brazil');
     expect(captured).toContain('idle');
     expect(captured).toContain('a tall stranger');
@@ -97,7 +97,7 @@ describe('WhoController', () => {
         ROWS[t.stuffId as keyof typeof ROWS]!,
     } as unknown as Stuff;
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new WhoController()).execute({ country: 'brazil' } as never, ctx$)))(ctxFor(viewer));
-    expect(captured).toContain('Mara');
+    expect(captured).toContain('Tolla');
     expect(captured).not.toContain('Japan');
   });
 });

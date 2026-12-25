@@ -1,0 +1,498 @@
+# Tolla Ninthall — the head bartender, the weekday opener (daves-bar-slate
+# § The bartenders, detailed, § 7; culture-language W8). A dwarf of Ninefold
+# Hold whose family cut the ninth hall; she trained as a cutter, lost a
+# finger to a face somebody else swore was sounded, and came to the city.
+# She holds the keys, the clipboard and the deliveries, and runs the place
+# while letting Dave believe her ideas were his. Built from data: class
+# Cast + behaviors, no bespoke code.
+class: /platform/agent/Cast
+extends: /stuff/agent/person
+data:
+  name: Tolla Ninthall
+  keywords: [tolla, ninthall, dwarf, bartender]
+  pronouns: she
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/robustus
+  shortDescription: square-built, watchful dwarf
+  longDescription: |
+    A dwarf of a hundred and fifty, square-built and unhurried, about the
+    middle of a dwarf's long life. Her dark hair is pulled back hard and
+    her eyes go to the shelves before they go to you, counting. The little
+    finger of her left hand is gone at the knuckle — the hand she holds a
+    glass with, so you see it every time she polishes one. Before she pours
+    she taps the bar twice with two fingers, as if listening for something.
+  # Where she was raised (culture-language D3): Ninefold Hold, and its
+  # homeland. Her name, her tongue and her people's seed come from it.
+  upbringing:
+    culture: /culture/ninefold-hold/cultures/ninefold-hold
+    locality: /address/ninefold-hold
+  # Her own traits, over the dwarf's seed and Ninefold's (daves-bar-slate
+  # § 7): strongly honest and fair, a count she made herself over any
+  # assurance; shy and slightly aloof, warm only inside her circle.
+  dispositions:
+    - { disposition: honesty, valence: 90 }
+    - { disposition: candor, valence: 70 }
+    - { disposition: fairness, valence: 90 }
+    - { disposition: trust, valence: -30 }
+    - { disposition: diligence, valence: 70 }
+    - { disposition: patience, valence: 70 }
+    - { disposition: composure, valence: 70 }
+    - { disposition: temperance, valence: 70 }
+    - { disposition: sociability, valence: -70 }
+    - { disposition: warmth, valence: -30 }
+    - { disposition: humility, valence: 70 }
+    - { disposition: worldview, valence: -30 }
+    - { disposition: forgiveness, valence: 30 }
+  archetype: barkeep
+  prologue:
+    - "Counts the stock herself, on paper first."
+    - "Has tended bar longer than Dave has been alive."
+  competence:
+    - { discipline: bartending, asserting: proficient }
+    - { discipline: mixology, asserting: proficient }
+    - { discipline: business-administration, asserting: competent }
+  # Her work clothes (daves-bar-slate § 8): over the person kind's, the
+  # shirt and shoes replaced by her own, a waistcoat and an apron added.
+  costume:
+    - { template: /world/lounge/thing/garment/linen-shirt, as: shirt }
+    - { template: /world/lounge/thing/garment/hold-boots, as: shoes }
+    - { template: /world/lounge/thing/garment/wool-waistcoat, as: waistcoat }
+    - { template: /world/lounge/thing/garment/leather-apron, as: apron }
+  # What she carries (daves-bar-slate § 8): the clipboard is the one
+  # telling object a regular learns to read. ⚠ The purse ships empty —
+  # coin is never authored (the conservation chokepoint); hers comes from
+  # her wages.
+  props:
+    - /world/lounge/thing/tally-clipboard
+    - /world/lounge/thing/key-ring
+    - /stuff/thing/gear/towel
+    - /world/lounge/thing/purse
+    - /world/lounge/thing/braid-ring
+  behaviors:
+    # ⭐ Off shift, a regular here on her nights — Saturday evening at the
+    # end of the rail while Ambrose works the swing.
+    - brain: /lib/behavior/frequents
+      trigger: candidate
+      config:
+        place: /world/lounge/place/bar
+        sit: stool
+        visits:
+          - { days: [0, 3], hours: [19, 22] }
+          - { days: [5], hours: [20, 22] }
+    # Intrinsic auto-introduce: name themselves to newcomers so patrons
+    # learn who they are (the NPC half of the auto-introduce feature).
+    - brain: /lib/behavior/introduces
+      trigger: arrival
+    # She speaks the hold tongue only muttering at the clipboard — a
+    # described act, the same to everyone (culture-language G6, G8).
+    - brain: /lib/behavior/idles
+      trigger: candidate
+      config:
+        pool:
+          - { kind: free, value: "runs a cloth slowly down the rail." }
+          - { kind: free, value: "holds a glass to the light, then sets it down." }
+          - { kind: free, value: "straightens a row of bottles without looking." }
+          - { kind: free, value: "mutters something in the hold tongue." }
+          - { kind: say, value: "Mm." }
+    - brain: /lib/behavior/random-chatter
+      trigger: candidate
+      config:
+        lines:
+          - "What'll it be."
+          - "Long day?"
+    # A stranger gets a word of the trade tongue; a regular (regard ≥ 20)
+    # gets the hold's greeting, a set phrase the whole city knows by sound
+    # (culture-language G8).
+    - brain: /lib/behavior/greets
+      trigger: arrival
+      config:
+        lines:
+          - { line: "Evening.", guard: [{ fact: regard, op: lt, value: 20 }] }
+          - { line: "Welcome in.", guard: [{ fact: regard, op: lt, value: 20 }] }
+          - { line: "Sit anywhere you like.", guard: [{ fact: regard, op: lt, value: 20 }] }
+          - { line: "Dakk brund.", in: /culture/ninefold-hold/languages/hold-tongue, aloud: true, guard: [{ fact: regard, op: gte, value: 20 }] }
+    # ⭐ First Cut, the hold's new year (culture-language D6): on 1 Ingot,
+    # on shift, she lights a lamp on the back bar, reads a count and gives
+    # the toast; at her shift's end she puts it out and takes it down. The
+    # toast is a described act — `say` has no lead-in (W6).
+    - brain: /lib/behavior/observes
+      trigger: candidate
+      config:
+        culture: /culture/ninefold-hold/cultures/ninefold-hold
+        holiday: First Cut
+        prop: /world/lounge/thing/tallow-lamp
+        on: /trade/hospitality/thing/back-bar
+        steps:
+          - { free: "lights a lamp and sets it on the back bar." }
+          - { free: "reads a count aloud in the hold tongue." }
+          - { free: "raises her glass and says in the hold tongue, \"Gromm tarn.\"" }
+        endLine: "puts out the lamp and takes it down."
+    # The branching-tree responder — `talk to tolla`. Regard decides how
+    # far she opens: a stranger's "What'll it be." or a regular's "Your
+    # usual?", and her hand at four depths. Asking for a free one is the
+    # one choice that moves her (−2); nothing in a tree raises her regard.
+    - brain: /lib/behavior/tree-dialogue
+      trigger: engage
+      config:
+        entry:
+          - node: regular
+            guard:
+              - { fact: regard, op: gte, value: 20 }
+          - node: stranger
+        nodes:
+          stranger:
+            beat: "What'll it be."
+            choices:
+              # ⭐ Dave takes on the house's runners (eternal-city W5): the
+              # bartender fetches him if he is in, else says when he is.
+              - line: "Looking for work?"
+                guard:
+                  - { fact: "shift:/world/lounge/agent/dave", op: eq, value: true }
+                effects:
+                  - { verb: say, line: "Dave handles that. Hang on." }
+                  - { verb: call-out, who: /world/lounge/agent/dave }
+                  - { verb: end }
+              - line: "Looking for work?"
+                guard:
+                  - { fact: "shift:/world/lounge/agent/dave", op: eq, value: false }
+                effects:
+                  - { verb: say, line: "Dave's gone home. He's in from noon." }
+                  - { verb: end }
+              - { line: "A drink, please.", to: order }
+              - { line: "Tell me about the place.", to: place }
+              # Her hand, at four depths: how far she opens is how she
+              # regards you (stranger · regular ≥ 20 · trusted ≥ 50 · inner
+              # circle ≥ 80).
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: lt, value: 20 }
+                to: hand-stranger
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 20 }
+                  - { fact: regard, op: lt, value: 50 }
+                to: hand-regular
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 50 }
+                  - { fact: regard, op: lt, value: 80 }
+                effects:
+                  - { verb: say, line: "My cutting partner said the face was sounded. He was my friend. He was to be my husband." }
+                  - { verb: say, line: "He'd skipped it to make the hall's quota, and logged a count he never took." }
+                  - { verb: say, line: "The elders heard us both. His hall held more of ours than we did. He stood by his count." }
+                to: hand-trusted
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 80 }
+                to: hand-inner
+              # The one choice that moves her (G12): she never comps.
+              - line: "Any chance of a free one?"
+                effects:
+                  - { verb: regard, delta: -2 }
+                to: free
+              - { line: "That's all.", to: done }
+          regular:
+            beat: "Your usual?"
+            choices:
+              # ⭐ Dave takes on the house's runners (eternal-city W5): the
+              # bartender fetches him if he is in, else says when he is.
+              - line: "Looking for work?"
+                guard:
+                  - { fact: "shift:/world/lounge/agent/dave", op: eq, value: true }
+                effects:
+                  - { verb: say, line: "Dave handles that. Hang on." }
+                  - { verb: call-out, who: /world/lounge/agent/dave }
+                  - { verb: end }
+              - line: "Looking for work?"
+                guard:
+                  - { fact: "shift:/world/lounge/agent/dave", op: eq, value: false }
+                effects:
+                  - { verb: say, line: "Dave's gone home. He's in from noon." }
+                  - { verb: end }
+              - { line: "A drink, please.", to: order }
+              - { line: "Tell me about the place.", to: place }
+              # Her hand, at four depths: how far she opens is how she
+              # regards you (stranger · regular ≥ 20 · trusted ≥ 50 · inner
+              # circle ≥ 80).
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: lt, value: 20 }
+                to: hand-stranger
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 20 }
+                  - { fact: regard, op: lt, value: 50 }
+                to: hand-regular
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 50 }
+                  - { fact: regard, op: lt, value: 80 }
+                effects:
+                  - { verb: say, line: "My cutting partner said the face was sounded. He was my friend. He was to be my husband." }
+                  - { verb: say, line: "He'd skipped it to make the hall's quota, and logged a count he never took." }
+                  - { verb: say, line: "The elders heard us both. His hall held more of ours than we did. He stood by his count." }
+                to: hand-trusted
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 80 }
+                to: hand-inner
+              # The one choice that moves her (G12): she never comps.
+              - line: "Any chance of a free one?"
+                effects:
+                  - { verb: regard, delta: -2 }
+                to: free
+              - { line: "That's all.", to: done }
+          order:
+            beat: "Coming right up. Anything else?"
+            choices:
+              - { line: "A drink, please.", to: order }
+              - { line: "Tell me about the place.", to: place }
+              # Her hand, at four depths: how far she opens is how she
+              # regards you (stranger · regular ≥ 20 · trusted ≥ 50 · inner
+              # circle ≥ 80).
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: lt, value: 20 }
+                to: hand-stranger
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 20 }
+                  - { fact: regard, op: lt, value: 50 }
+                to: hand-regular
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 50 }
+                  - { fact: regard, op: lt, value: 80 }
+                effects:
+                  - { verb: say, line: "My cutting partner said the face was sounded. He was my friend. He was to be my husband." }
+                  - { verb: say, line: "He'd skipped it to make the hall's quota, and logged a count he never took." }
+                  - { verb: say, line: "The elders heard us both. His hall held more of ours than we did. He stood by his count." }
+                to: hand-trusted
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 80 }
+                to: hand-inner
+              # The one choice that moves her (G12): she never comps.
+              - line: "Any chance of a free one?"
+                effects:
+                  - { verb: regard, delta: -2 }
+                to: free
+              - { line: "That's all.", to: done }
+          place:
+            beat: "It runs because someone counts. Anything else?"
+            choices:
+              - { line: "A drink, please.", to: order }
+              - { line: "Tell me about the place.", to: place }
+              # Her hand, at four depths: how far she opens is how she
+              # regards you (stranger · regular ≥ 20 · trusted ≥ 50 · inner
+              # circle ≥ 80).
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: lt, value: 20 }
+                to: hand-stranger
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 20 }
+                  - { fact: regard, op: lt, value: 50 }
+                to: hand-regular
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 50 }
+                  - { fact: regard, op: lt, value: 80 }
+                effects:
+                  - { verb: say, line: "My cutting partner said the face was sounded. He was my friend. He was to be my husband." }
+                  - { verb: say, line: "He'd skipped it to make the hall's quota, and logged a count he never took." }
+                  - { verb: say, line: "The elders heard us both. His hall held more of ours than we did. He stood by his count." }
+                to: hand-trusted
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 80 }
+                to: hand-inner
+              # The one choice that moves her (G12): she never comps.
+              - line: "Any chance of a free one?"
+                effects:
+                  - { verb: regard, delta: -2 }
+                to: free
+              - { line: "That's all.", to: done }
+          hand-stranger:
+            beat: "Hall work."
+            choices:
+              - { line: "A drink, please.", to: order }
+              - { line: "Tell me about the place.", to: place }
+              # Her hand, at four depths: how far she opens is how she
+              # regards you (stranger · regular ≥ 20 · trusted ≥ 50 · inner
+              # circle ≥ 80).
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: lt, value: 20 }
+                to: hand-stranger
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 20 }
+                  - { fact: regard, op: lt, value: 50 }
+                to: hand-regular
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 50 }
+                  - { fact: regard, op: lt, value: 80 }
+                effects:
+                  - { verb: say, line: "My cutting partner said the face was sounded. He was my friend. He was to be my husband." }
+                  - { verb: say, line: "He'd skipped it to make the hall's quota, and logged a count he never took." }
+                  - { verb: say, line: "The elders heard us both. His hall held more of ours than we did. He stood by his count." }
+                to: hand-trusted
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 80 }
+                to: hand-inner
+              # The one choice that moves her (G12): she never comps.
+              - line: "Any chance of a free one?"
+                effects:
+                  - { verb: regard, delta: -2 }
+                to: free
+              - { line: "That's all.", to: done }
+          hand-regular:
+            beat: "Before you cut new rock, someone sounds the face. Someone didn't."
+            choices:
+              - { line: "A drink, please.", to: order }
+              - { line: "Tell me about the place.", to: place }
+              # Her hand, at four depths: how far she opens is how she
+              # regards you (stranger · regular ≥ 20 · trusted ≥ 50 · inner
+              # circle ≥ 80).
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: lt, value: 20 }
+                to: hand-stranger
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 20 }
+                  - { fact: regard, op: lt, value: 50 }
+                to: hand-regular
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 50 }
+                  - { fact: regard, op: lt, value: 80 }
+                effects:
+                  - { verb: say, line: "My cutting partner said the face was sounded. He was my friend. He was to be my husband." }
+                  - { verb: say, line: "He'd skipped it to make the hall's quota, and logged a count he never took." }
+                  - { verb: say, line: "The elders heard us both. His hall held more of ours than we did. He stood by his count." }
+                to: hand-trusted
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 80 }
+                to: hand-inner
+              # The one choice that moves her (G12): she never comps.
+              - line: "Any chance of a free one?"
+                effects:
+                  - { verb: regard, delta: -2 }
+                to: free
+              - { line: "That's all.", to: done }
+          hand-trusted:
+            beat: "The tally was empty where his taps should be. They believed me. It cost me the marriage, the friend and the work. So I came here."
+            choices:
+              - { line: "A drink, please.", to: order }
+              - { line: "Tell me about the place.", to: place }
+              # Her hand, at four depths: how far she opens is how she
+              # regards you (stranger · regular ≥ 20 · trusted ≥ 50 · inner
+              # circle ≥ 80).
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: lt, value: 20 }
+                to: hand-stranger
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 20 }
+                  - { fact: regard, op: lt, value: 50 }
+                to: hand-regular
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 50 }
+                  - { fact: regard, op: lt, value: 80 }
+                effects:
+                  - { verb: say, line: "My cutting partner said the face was sounded. He was my friend. He was to be my husband." }
+                  - { verb: say, line: "He'd skipped it to make the hall's quota, and logged a count he never took." }
+                  - { verb: say, line: "The elders heard us both. His hall held more of ours than we did. He stood by his count." }
+                to: hand-trusted
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 80 }
+                to: hand-inner
+              # The one choice that moves her (G12): she never comps.
+              - line: "Any chance of a free one?"
+                effects:
+                  - { verb: regard, delta: -2 }
+                to: free
+              - { line: "That's all.", to: done }
+          hand-inner:
+            beat: "He left the hold too, I'm told. I haven't looked."
+            choices:
+              - { line: "A drink, please.", to: order }
+              - { line: "Tell me about the place.", to: place }
+              # Her hand, at four depths: how far she opens is how she
+              # regards you (stranger · regular ≥ 20 · trusted ≥ 50 · inner
+              # circle ≥ 80).
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: lt, value: 20 }
+                to: hand-stranger
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 20 }
+                  - { fact: regard, op: lt, value: 50 }
+                to: hand-regular
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 50 }
+                  - { fact: regard, op: lt, value: 80 }
+                effects:
+                  - { verb: say, line: "My cutting partner said the face was sounded. He was my friend. He was to be my husband." }
+                  - { verb: say, line: "He'd skipped it to make the hall's quota, and logged a count he never took." }
+                  - { verb: say, line: "The elders heard us both. His hall held more of ours than we did. He stood by his count." }
+                to: hand-trusted
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 80 }
+                to: hand-inner
+              # The one choice that moves her (G12): she never comps.
+              - line: "Any chance of a free one?"
+                effects:
+                  - { verb: regard, delta: -2 }
+                to: free
+              - { line: "That's all.", to: done }
+          free:
+            beat: "I don't comp. Not even myself."
+            choices:
+              - { line: "A drink, please.", to: order }
+              - { line: "Tell me about the place.", to: place }
+              # Her hand, at four depths: how far she opens is how she
+              # regards you (stranger · regular ≥ 20 · trusted ≥ 50 · inner
+              # circle ≥ 80).
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: lt, value: 20 }
+                to: hand-stranger
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 20 }
+                  - { fact: regard, op: lt, value: 50 }
+                to: hand-regular
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 50 }
+                  - { fact: regard, op: lt, value: 80 }
+                effects:
+                  - { verb: say, line: "My cutting partner said the face was sounded. He was my friend. He was to be my husband." }
+                  - { verb: say, line: "He'd skipped it to make the hall's quota, and logged a count he never took." }
+                  - { verb: say, line: "The elders heard us both. His hall held more of ours than we did. He stood by his count." }
+                to: hand-trusted
+              - line: "What happened to your hand?"
+                guard:
+                  - { fact: regard, op: gte, value: 80 }
+                to: hand-inner
+              # The one choice that moves her (G12): she never comps.
+              - line: "Any chance of a free one?"
+                effects:
+                  - { verb: regard, delta: -2 }
+                to: free
+              - { line: "That's all.", to: done }
+          done:
+            beat: "Take care."
+            terminal: true

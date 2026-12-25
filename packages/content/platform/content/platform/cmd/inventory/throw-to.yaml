@@ -8,7 +8,7 @@ help: |
   the water below. Not everything can be tossed to someone; what can't,
   you throw AT them or hand over.
 examples:
-  - cmd: throw line to Mara
+  - cmd: throw line to Tolla
     note: A toss to be caught — a lifeline to someone in the water
 validators:
   - /lib/command/validators/requiresAnimate

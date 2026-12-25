@@ -28,9 +28,11 @@ args:
   # Bare `help look` → topic='look' (the common case — no `verb` word).
   # Named `topic` so it never collides with the `api` subcommand's
   # `target` field. Unknown first token falls through to bind here.
+  # Greedy: a concept may be two words (`help hold tongue`).
   - name: topic
     type: string
     required: false
+    greedy: true
 subcommands:
   verb:
     controller: /platform/idea/cmd/system/help/HelpVerbController

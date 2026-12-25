@@ -11,6 +11,11 @@ help: |
 
   Whisper is acoustic and short-reach — both of you must be in the
   same room. For private messages at any distance, use `dm`.
+
+  Add `--in <language>` to whisper in a language you know, by its short
+  name: `trade` (the trade tongue, which everyone speaks — the same as
+  plain `whisper`) or `hold` (the hold tongue). Those who know it hear
+  your words; everyone else hears that you whispered something in it.
 examples:
   - cmd: whisper bob meet me outside
     note: Say something only Bob can hear
@@ -20,6 +25,12 @@ validators:
   - /lib/command/validators/requiresAnimate
   # Out cold, you say nothing (found by the underwater browser walk).
   - /lib/command/validators/requiresConscious
+options:
+  in:
+    short: i
+    type: string
+    field: language
+    description: "Whisper in a language you know, by its short name (trade, hold)"
 args:
   - name: target
     type: object

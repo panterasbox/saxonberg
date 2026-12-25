@@ -1,0 +1,10 @@
+# Tolla's waistcoat (daves-bar-slate § 8, her work clothes).
+extends: /stuff/thing/clothes/kind/vest
+data:
+  shortDescription: dark wool waistcoat
+  keywords: [waistcoat, vest, wool, dark]
+  longDescription: >-
+    A close-cut waistcoat of dark wool, plain-buttoned, with a pocket at
+    the breast where a pencil lives.
+  _materialPath: /stuff/idea/material/textile/wool
+  mass: 0.4

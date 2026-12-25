@@ -94,7 +94,7 @@ articles:
         text: >-
           Each office heads a committee. Its holder appoints and dismisses the
           committee's members, and answers for everything the committee does.
-        state: "uncodified — the organization shape ships (an office as appointing authority, positions as deputies); the soul committee is still a PM-owned group"
+        state: "uncodified — the organization shape ships (an office as appointing authority, positions as deputies); the soul committee is the Ministry of Culture's deputy committee, held by the Minister of Culture's office (culture-language W7)"
         deliberation: ['owner, 2026-12-17 — "I want all these offices to be committees, as the game grows its not a one man job. but it''s also about accountability which is what the office is for"; executive-slate Part 9']
   - id: S
     title: Schedule — the offices and their pens
@@ -185,5 +185,5 @@ articles:
           describes the world's peoples; it does not prescribe how any person
           must be.
         enforcement: wall
-        state: "uncodified — no culture rows, no Ministry rows (renumbered S.12 at the 2026-12-22 merge: S.10 and S.11 were taken); /expression is still held by the soul group"
+        state: "built (culture-language W7) — the office row is /compact/offices/minister-of-culture; the Ministry of Culture (/compact/executive/organization/culture) holds title over /culture, the canonical cultures; /expression stays the soul committee's, whose holder is the Minister's office (2.7); vacant at the alpha, its duties with the Prime Minister (2.3)"
         deliberation: ['owner, 2026-12-17 — "you just need to document in law that the job is editorial"; "fold the soul in"; culture-slate § The pen']

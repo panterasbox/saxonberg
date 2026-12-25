@@ -145,14 +145,14 @@ describe('the flush (D9)', () => {
   it('⭐ sound, watered and drained: the load goes down with the cistern, and it wears', async () => {
     const t = toilet();
     const before = t.getCondition();
-    const carrying = new CarriedLoads({ salmonella: { load: 1, from: '/p/mara', actId: null } });
+    const carrying = new CarriedLoads({ salmonella: { load: 1, from: '/p/ann', actId: null } });
     expect(await t.take(new WasteLoad({ urineL: 0.4, solidsKg: 0.2, carrying }))).toBe('flushed');
     expect(sink.taken).toHaveLength(1);
     const went = sink.taken[0]!;
     expect(went.urineL).toBeCloseTo(0.4, 6);
     expect(went.solidsKg).toBeCloseTo(0.2, 6);
     expect(went.waterL).toBeCloseTo(9, 6);
-    expect(went.carrying.get('salmonella')?.from).toBe('/p/mara');
+    expect(went.carrying.get('salmonella')?.from).toBe('/p/ann');
     expect(main.drawn).toBeCloseTo(9, 6);
     expect(t.getCondition()).toBeLessThan(before);
     expect(t.getBulkAmount('interior').rawValue()).toBe(0);
@@ -257,7 +257,7 @@ describe('the flush (D9)', () => {
 });
 
 describe('what the bowl keeps is somebody\'s (sanitation D17)', () => {
-  const MARA = '/platform/agent/Avatar/mara';
+  const ANN = '/platform/agent/Avatar/ann';
   const BO = '/platform/agent/Avatar/bo';
 
   it('⭐ an unflushed use is dirt with a name on it: the next one in finds it; another\'s flush takes it — a tidy', async () => {
@@ -270,13 +270,13 @@ describe('what the bowl keeps is somebody\'s (sanitation D17)', () => {
     });
     const t = toilet();
     const room = t.getContainer() as Room;
-    const mara = makeStuffAtPath(() => new Good(), MARA);
+    const ann = makeStuffAtPath(() => new Good(), ANN);
     const bo = makeStuffAtPath(() => new Good(), BO);
     sink.state = 'off';
-    expect(await as(mara, () => t.take(use(0.4, 0.2), mara))).toBe('kept');
+    expect(await as(ann, () => t.take(use(0.4, 0.2), ann))).toBe('kept');
     expect(t.leftByAt('bowl').map((e) => [e.kind, e.by])).toEqual([
-      ['/platform/dirt/feces', MARA],
-      ['/platform/dirt/urine', MARA],
+      ['/platform/dirt/feces', ANN],
+      ['/platform/dirt/urine', ANN],
     ]);
     // A restroom (a room with a toilet) expects at worst `marked` — the one
     // default, where no house rule says (sanitation D145).
@@ -286,20 +286,20 @@ describe('what the bowl keeps is somebody\'s (sanitation D17)', () => {
     ContainmentApi.move(bo, room);
     for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));
     expect(beats).toEqual([]);
-    // Bo's use finds it — and then flushes it all away, Mara's with it.
+    // Bo's use finds it — and then flushes it all away, Ann's with it.
     sink.state = null;
     expect(await as(bo, () => t.take(use(0.3), bo))).toBe('flushed');
     for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));
     expect(beats[0] && [beats[0].beat, beats[0].roles.soiler, beats[0].roles.affected, beats[0].params.what]).toEqual([
-      'soil', MARA, BO, 'place',
+      'soil', ANN, BO, 'place',
     ]);
     expect(t.hasLeftBy()).toBe(false);
-    expect(beats.slice(1).map((b) => [b.beat, b.roles.tidier, b.roles.for])).toEqual([['tidy', BO, MARA]]);
-    // Mara using her own unflushed bowl finds nothing of hers.
+    expect(beats.slice(1).map((b) => [b.beat, b.roles.tidier, b.roles.for])).toEqual([['tidy', BO, ANN]]);
+    // Ann using her own unflushed bowl finds nothing of hers.
     beats.length = 0;
     sink.state = 'off';
-    expect(await as(mara, () => t.take(use(0.4, 0.2), mara))).toBe('kept');
-    expect(await as(mara, () => t.take(use(0.1), mara))).toBe('kept');
+    expect(await as(ann, () => t.take(use(0.4, 0.2), ann))).toBe('kept');
+    expect(await as(ann, () => t.take(use(0.1), ann))).toBe('kept');
     for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));
     expect(beats).toEqual([]);
   });
@@ -325,7 +325,7 @@ describe('the basin gets dirty (N6)', () => {
   });
 
   it('⭐ somebody else\'s dirt on it is found by the next one who washes there (D158, basins too)', async () => {
-    const MARA = '/platform/agent/Avatar/mara';
+    const ANN = '/platform/agent/Avatar/ann';
     const BO = '/platform/agent/Avatar/bo';
     const water = '/stuff/idea/material/bulk/water';
     material(water);
@@ -344,18 +344,18 @@ describe('the basin gets dirty (N6)', () => {
       return x;
     });
     ContainmentApi.move(b, room);
-    const mara = makeStuffAtPath(() => new Good(), MARA);
+    const ann = makeStuffAtPath(() => new Good(), ANN);
     const bo = makeStuffAtPath(() => new Good(), BO);
-    as(mara, () => b.soil(DirtKinds.GREASE, 5, mara));
-    // Mara washing at her own mess finds nothing of hers.
-    expect((await b.drawWaterFor(mara)).ok).toBe(true);
+    as(ann, () => b.soil(DirtKinds.GREASE, 5, ann));
+    // Ann washing at her own mess finds nothing of hers.
+    expect((await b.drawWaterFor(ann)).ok).toBe(true);
     for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));
     expect(beats).toEqual([]);
     // Bo's wash finds it, once.
     expect((await b.drawWaterFor(bo)).ok).toBe(true);
     for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));
     expect(beats.map((x) => [x.beat, x.roles.soiler, x.roles.affected, x.params.what])).toEqual([
-      ['soil', MARA, BO, 'place'],
+      ['soil', ANN, BO, 'place'],
     ]);
     expect((await b.drawWaterFor(bo)).ok).toBe(true);
     for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 1));

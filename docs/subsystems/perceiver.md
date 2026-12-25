@@ -116,15 +116,21 @@ resolves to.
 `read` (`cmd/perception/read.yaml`) is afforded by **`MarkedMixin`**
 (`lib/description/Marked.ts`, registered `Marked`). A mark carries two
 **independent axes**: `form` — how it is made, inked vs embossed — and
-`markScript` — what system it is in, over a `MARK_SCRIPTS` vocabulary with
-a `COMMON_SCRIPT` default. **`read` decomposes into perceive + decode**:
-inked text needs light; embossed text reads in the dark by touch, so the
-modality falls out of the form. v1 has exactly one script and no literacy;
-a literacy gate slots into `decode` without disturbing `perceive` (the
-spellbook comprehension floor is already a decoding gate in all but
-name). ⭐ Collapsing form and script would make braille and a ciphered
-dispatch inexpressible — the symmetry (embossed common lettering reads by
-touch *and* vision) is why the split ships before any literacy.
+`markScript` — what system it is in: a `script` row's path, `''` for the
+common letters (culture-language D5; the `MARK_SCRIPTS` code table is
+gone). **`read` decomposes into perceive + decode**: inked text needs
+light; embossed text reads in the dark by touch, so the modality falls out
+of the form. The decode is `MarkedMixin.scriptRefusalFor(reader)`, asked by
+`read` and arcana's `recite`: the common letters and a script a language
+the reader knows names (`LinguistMixin.readsScript`) are read; otherwise
+the refusal is `script-named` when the script's row says how a non-reader
+names it (*The marks on the tally board are carved tally script, which you
+can't read.*) or `script-unknown` (the shipped *"not in any script you
+know"*), each worded by its reason row. Knowing a script is never a skill —
+it is yes or no, through a language ([language.md](./language.md)).
+⭐ Collapsing form and script would make braille and a ciphered dispatch
+inexpressible — the symmetry (embossed common lettering reads by touch
+*and* vision) is why the split shipped first.
 (Graduated from the language slate, 2026-09.)
 
 ## Methods

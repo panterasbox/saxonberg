@@ -235,11 +235,11 @@ describe('throw.yaml through the whole binder', () => {
 
   it('⭐ `throw <thing> to <someone>` binds the thing and leaves the name for it (underwater review)', async () => {
     move(rock, giver);
-    expect(await drive(realThrow(undefined, 'throw-to.yaml'), 'throw rock to mara')).toEqual({
+    expect(await drive(realThrow(undefined, 'throw-to.yaml'), 'throw rock to tolla')).toEqual({
       stage: 'ok',
       item: 'rock',
       target: '(absent)',
-      recipient: 'mara',
+      recipient: 'tolla',
     });
   });
 

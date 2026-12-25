@@ -40,6 +40,7 @@ import { Actor } from '../creature/Actor';
 import { Creature } from '../creature/Creature';
 import { GenderedMixin } from './Gendered';
 import { PersonaMixin } from './Persona';
+import { LinguistMixin } from '../culture/Linguist';
 import { CarryingMixin } from '../slot/Carrying';
 import { HaulerMixin } from '../slot/Hauler';
 import { PerceiverMixin } from '../description/Perceiver';
@@ -92,6 +93,8 @@ import type { MarkupAugmenter } from '../../api/mml';
 //   a draft animal hauls; a wolf does not.
 //   LoadBearing (on Creature) reads its draft term dynamically via
 //   MixinApi.isHauling, so stack position doesn't matter.
+// - LinguistMixin (culture-language D3) — the languages a person knows;
+//   every person can be asked, an animal cannot (plan F1).
 // - PersonaMixin + GenderedMixin (narrative + social identity) sit on the
 //   person stack, above the Actor rung.
 // - BeliefStoreMixin (per-viewer identity memory) reads nothing from the
@@ -118,16 +121,18 @@ const CharacterBase = VocalMixin(
       PersonaMixin(
         PerceiverMixin(
           MemorizedMixin(
-            HidingMixin(
-              HaulerMixin(
-                GenderedMixin(
-                  EmployedMixin(
-                    CommandGiverMixin(
-                      CasterMixin(
-                        CarryingMixin(
-                          BeliefStoreMixin(
-                            AdvancementMixin(
-                              AcquaintanceMixin(Actor),
+            LinguistMixin(
+              HidingMixin(
+                HaulerMixin(
+                  GenderedMixin(
+                    EmployedMixin(
+                      CommandGiverMixin(
+                        CasterMixin(
+                          CarryingMixin(
+                            BeliefStoreMixin(
+                              AdvancementMixin(
+                                AcquaintanceMixin(Actor),
+                              ),
                             ),
                           ),
                         ),

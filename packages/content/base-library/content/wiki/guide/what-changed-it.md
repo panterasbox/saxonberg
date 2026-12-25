@@ -23,7 +23,7 @@ and a small mark appears beside it for a few seconds. Hover over the mark
 
 - **Changed by:** a line from your own scrollback — the command you just
   ran (`north`, `open door`, `sit`), or something somebody else did that
-  you saw (*Mara opens the oak door.*). Tap **show in scrollback** to jump
+  you saw (*Tolla opens the oak door.*). Tap **show in scrollback** to jump
   to that line.
 - **You didn't see what changed this.** Something did — a door unlocked
   from the other side, somebody you cannot see walked in — but nothing of

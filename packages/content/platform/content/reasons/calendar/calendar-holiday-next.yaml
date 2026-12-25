@@ -1,0 +1,12 @@
+# The day ahead's holiday line when today is none (culture-language D6):
+# the next game day a culture keeps, a line per holiday on it. ⭐ The count
+# is GAME days (G13) — the one span on the card that is not real time — and
+# reads "in 1 day" for tomorrow. The transcript:
+# "  Next holiday: First Cut (Ninefold Hold), 1 Ingot, in 17 days."
+facts:
+  holiday: text
+  day: number
+  month: text
+  days: number
+says: "  Next holiday: {{ holiday }}, {{ day }} {{ month }}, in {{ days }} day{% if days != 1 %}s{% endif %}."
+topic: shell.result

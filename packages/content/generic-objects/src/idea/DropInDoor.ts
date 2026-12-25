@@ -18,7 +18,7 @@
  * entry's name> } }`); the way carries no such word.
  *
  * The kind row says the rest: its keywords (`go restroom`), the words the
- * place reads (*Mara goes into the restroom.*) and `warren:`.
+ * place reads (*Ann goes into the restroom.*) and `warren:`.
  */
 
 import DeferredDestinationExit from "@saxonberg/server/mud/lib/boundary/DeferredDestinationExit";

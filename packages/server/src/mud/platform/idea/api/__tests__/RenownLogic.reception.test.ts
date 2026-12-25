@@ -343,7 +343,7 @@ describe('reception — the group scope from memory (audience-writes W2)', () =>
   });
 
   it("an NPC listener in a player's group: the ref, read from the player's side", async () => {
-    const NPC = '/test/somewhere/agent/remy';
+    const NPC = '/test/somewhere/agent/jory';
     body({ stuffId: 's-speaker', identity: SPK, playerId: 'p-spk', groups: [{ ref: '/test/groups/g5', name: 'Staff', memberIds: ['p-spk', NPC] }] });
     body({ stuffId: 's-npc', identity: NPC });
     await bootRenown();

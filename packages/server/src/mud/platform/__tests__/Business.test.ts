@@ -15,7 +15,7 @@ function seedBusiness(): BusinessEntity {
   b.rosterSlots = [
     {
       positionKey: 'bartender',
-      assignee: '/world/lounge/agent/mara',
+      assignee: '/world/lounge/agent/tolla',
       schedule: [{ days: [0, 1, 2, 3, 4], hours: [6, 14] }],
     },
   ];

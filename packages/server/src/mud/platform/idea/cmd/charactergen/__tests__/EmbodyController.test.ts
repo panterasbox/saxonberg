@@ -2,7 +2,8 @@
  * EmbodyController — the `embody` verb's step model. Drives execute()
  * through the steps and asserts draft mutations + the emitted
  * char-gen-state frames, with the heavy bits mocked: the species lookup
- * (no bootstrap), the name suggester (no DB), the scene emit (capture),
+ * (no bootstrap), the culture and its name bank (the shipped Terminus rows,
+ * read off disk and kept as the store would serve them), the scene emit (capture),
  * and the commit (wiring only). The real commit + spawn is an
  * integration concern.
  */
@@ -18,7 +19,6 @@ import Login from '../../../Login';
 import Interactive from '../../../Interactive';
 import Species from '../../../../../lib/species/Species';
 import Person from '../../../species/Person';
-import { SpeciesApi } from '../../../../../api/species';
 import Material from '../../../../../lib/material/Material';
 import { Quantity } from '../../../../../lib/quantity';
 import { StuffApi } from '../../../../../api/stuff';
@@ -30,10 +30,26 @@ import type {
   CharGenFieldState,
 } from '@saxonberg/types';
 import { TestHarnessApi } from '../../../../../api/test-harness';
+import { CultureApi } from '../../../../../api/culture';
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+import YAML from 'yaml';
 
 const SAPIENS_PATH =
   '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens';
+const ELF_PATH =
+  '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/longaevus';
 const FLESH_PATH = '/stuff/idea/material/flesh';
+const TERMINUS = '/culture/terminus/cultures/terminus';
+const TERMINUS_BANK = '/culture/terminus/name-banks/terminus';
+const CULTURES_PACK = fileURLToPath(new URL('../../../../../../../../content/cultures/content/', import.meta.url));
+const shipped = (rel: string): Record<string, unknown> =>
+  YAML.parse(readFileSync(CULTURES_PACK + rel, 'utf8')) as Record<string, unknown>;
+
+/** Every name Terminus's shipped bank holds, by half. */
+function terminusNames(part: 'given' | 'surname'): string[] {
+  return CultureApi.nameBanks().need(TERMINUS_BANK).entries().filter((e) => e.part === part).map((e) => e.entry.name);
+}
 
 function fakeUser(): unknown {
   return { _id: 'u1', playerIds: [] as string[] };
@@ -47,8 +63,15 @@ describe('EmbodyController step model', () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
-    SpeciesApi.nameBanks().forget();
+    CultureApi.cultures().forget();
+    CultureApi.nameBanks().forget();
     EmbodyController.resetConfigCache();
+    // The upbringing's culture and its bank, as the store serves them.
+    CultureApi.cultures().remember(TERMINUS, CultureApi.cultures().parse(shipped('terminus/cultures/terminus.yaml'), TERMINUS));
+    CultureApi.nameBanks().remember(
+      TERMINUS_BANK,
+      CultureApi.nameBanks().parse(shipped('terminus/name-banks/terminus.yaml'), TERMINUS_BANK),
+    );
 
     const interactive = makeStuff(
       () => new Interactive('s', 'sess', fakeUser() as never),
@@ -57,13 +80,12 @@ describe('EmbodyController step model', () => {
     login.setCharacterDraft({ realName: 'Bobby' });
     ctrl = makeStuff(() => new EmbodyController());
 
-    // A fake human species so the species lookup + sex applicability +
-    // suggester resolve without a bootstrapped world / DB.
+    // A fake human species so the species lookup + sex applicability
+    // resolve without a bootstrapped world / DB.
     const species = makeStuff(() => new Person());
     species.setBinomial('Homo sapiens');
     species.setSexDeterminationSystem('dioecious');
     species.setCommonNames(['human']);
-    species.setNameBanks(['/species-and-names/name-banks/common']);
     species.setLongDescription('an ordinary-looking person');
     // Real fields so the derived dossier is exercised.
     species.setLifespanMax(120);
@@ -79,16 +101,16 @@ describe('EmbodyController step model', () => {
     // test writes it the way the applier would.
     species._defaultMaterialPath = FLESH_PATH;
 
+    // A second people, so a suggestion is seen not to follow the species.
+    const elf = makeStuff(() => new Person());
+    elf.setBinomial('Homo longaevus');
+    elf.setSexDeterminationSystem('dioecious');
+    elf.setCommonNames(['elf']);
     vi.spyOn(StuffApi, 'singleton').mockImplementation(async (p: string) => {
       if (p === SAPIENS_PATH) return species as never;
+      if (p === ELF_PATH) return elf as never;
       if (p === FLESH_PATH) return flesh as never;
       return undefined as never;
-    });
-    vi.spyOn(SpeciesApi.nameBanks(), 'resolve').mockResolvedValue({
-      given: ['Bobalu', 'Bram', 'Cora'],
-      surname: ['Ashby', 'Reed'],
-      styles: [],
-      missing: [],
     });
 
     frames = [];
@@ -353,15 +375,46 @@ describe('EmbodyController step model', () => {
     expect(frames.at(-1)!.error?.message).toMatch(/still to choose/i);
   });
 
-  it('name reroll produces a fresh themed suggestion', async () => {
+  it('name reroll produces a fresh suggestion from the culture\'s bank', async () => {
     await run('species human');
-    const before = login.getCharacterDraft()!.suggestion?.name;
     await run('name reroll');
     const after = login.getCharacterDraft()!.suggestion?.name;
-    expect(after).toBeTruthy();
-    // both come from the mocked pool
-    expect(['Bobalu', 'Bram', 'Cora']).toContain(after);
-    void before;
+    expect(terminusNames('given')).toContain(after);
+  });
+
+  /**
+   * ⭐⭐ Drive step 1, by unit test: names follow culture, never species.
+   * A suggestion is there before any species is picked, the hint names
+   * Terminus word for word (ruling 31), and ten rerolls across two species
+   * all land in Terminus's bank.
+   */
+  it("⭐ names come from Terminus's bank from the start, whatever the species", async () => {
+    await run('');
+    const name = field('name');
+    expect(name.applicable).toBe(true);
+    expect(name.hint).toBe("Suggested from your account name and Terminus's names.");
+    expect(terminusNames('given')).toContain(name.suggestion?.name);
+
+    const given = terminusNames('given');
+    const surnames = terminusNames('surname');
+    for (const species of ['human', 'elf']) {
+      await run(`species ${species}`);
+      for (let i = 0; i < 5; i++) {
+        await run('name reroll');
+        const sug = login.getCharacterDraft()!.suggestion!;
+        expect(given).toContain(sug.name);
+        expect(surnames).toContain(sug.surname);
+        expect(field('name').hint).toBe("Suggested from your account name and Terminus's names.");
+      }
+    }
+  });
+
+  it('a species change keeps the name the player chose', async () => {
+    await run('species human');
+    await run('name Alden Reed');
+    await run('species elf');
+    expect(login.getCharacterDraft()!.name).toBe('Alden');
+    expect(login.getCharacterDraft()!.surname).toBe('Reed');
   });
 
   it('rejects a typed name that fails validation', async () => {

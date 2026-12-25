@@ -595,7 +595,7 @@ constant and a `MixinApi.has<X>(species)` predicate:
 
 | capability | what composing it says | fields |
 |---|---|---|
-| `Personhood` | *one of these is a person* — the law's rules about persons apply (terms and consent, the crime rule, defeat not cull, never slaughtered or butchered, no death of old age). ⛔ Not a moral grade. | `nameBanks` (+ `suggestName`/`rerollName`), `facultyProfile` |
+| `Personhood` | *one of these is a person* — the law's rules about persons apply (terms and consent, the crime rule, defeat not cull, never slaughtered or butchered, no death of old age). ⛔ Not a moral grade. | (name banks moved to culture — `lib/culture/NameBank.ts`), `facultyProfile` |
 | `Sentience` | *one of these can suffer* — a **marker**, no field (`Edibility`'s precedent). Read by the species page. | — |
 | `Mind` | *it has a mind* | `mind` (the body states that feed it — `[]` for a construct or a shade), `temperament` (§ *A species temperament*) |
 | `Senses` | *what it perceives, channel by channel* | `senses` — a map `vision · hearing · smell · touch · taste` → profile; a channel is present by being a key, an empty profile is the human default, absent is absent per channel; the map inherits **by key** ([senses.md](./senses.md)) |

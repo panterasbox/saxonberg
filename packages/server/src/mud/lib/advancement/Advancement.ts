@@ -696,7 +696,7 @@ export function AdvancementMixin<TBase extends MixinConstructor<Stuff>>(
      *
      * This is the seam that lets an authored person be competent at a trade
      * without anybody simulating the years, and lets a player not be.
-     * Mara's dossier says `mixology: proficient`, which the seeder wrote as
+     * Tolla's dossier says `mixology: proficient`, which the seeder wrote as
      * four `standard` successes marked `claim`; so she can mix a standard
      * cocktail the first time anybody orders one, because *a person who has
      * tended this bar for years has made a Manhattan before.*

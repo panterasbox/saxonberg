@@ -97,14 +97,14 @@ describe('random-chatter brain', () => {
 });
 
 describe('greets brain', () => {
-  it('greets the arriving subject and claims attention', () => {
+  it('greets the arriving subject and claims attention', async () => {
     const subject = { stuffId: 'player-1' } as unknown as Stuff;
     const ctx = fakeCtx(
       { lines: ['welcome in'] },
       { frame: { topic: 'act.move' } as never, subject }
     );
-    greets.act(ctx);
-    expect(ctx.say).toHaveBeenCalledWith('welcome in', subject);
+    await greets.act(ctx);
+    expect(ctx.say).toHaveBeenCalledWith('welcome in', subject, undefined);
     expect(greets.claims).toEqual(['attention']);
   });
 });

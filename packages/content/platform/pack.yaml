@@ -27,11 +27,12 @@ requires:
       purpose: the encyclopedia's editors (members); its moderators hold the pen at its path
     # The soul committee — holds the emote extent (D2b; the `expression`
     # pack claims /expression for it). A Compact committee, at
-    # /compact/committees/ (paths D6); its pen is the Prime Minister's
-    # office: the seat appoints.
+    # /compact/committees/ (paths D6): the Ministry of Culture's deputy
+    # committee (Offices Act 2.7, S.12), its pen the Minister of Culture's
+    # office — the seat appoints; vacant, the Prime Minister acts.
     - path: /compact/committees/soul
       purpose: the soul committee — holds the emote extent
-      holder: { office: prime-minister }
+      holder: { office: minister-of-culture }
   # There is no implicit root claim: every extent the platform holds is
   # listed. Every one is held by the executive unless said otherwise.
   title:

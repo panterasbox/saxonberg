@@ -1,0 +1,13 @@
+# Tolla's clipboard (daves-bar-slate § 8) — the one telling object a regular
+# learns to read. She counts the stock on paper first and enters it on the
+# house tablet after, because she trusts a count she made herself.
+class: /platform/thing/Thing
+data:
+  shortDescription: clipboard of tally sheets
+  keywords: [clipboard, tally, sheets, "tally sheets", pencil]
+  longDescription: >-
+    A worn board with a spring clip, holding a thick stack of tally sheets
+    ruled into columns of short strokes, a stub of pencil pushed under the
+    clip.
+  _materialPath: /stuff/idea/material/organic/board
+  mass: 0.4

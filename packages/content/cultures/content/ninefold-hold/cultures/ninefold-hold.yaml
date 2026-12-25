@@ -1,0 +1,43 @@
+# Ninefold Hold — one hold among many, not the dwarves' culture (culture
+# slate § The head bartender's hold). A people underground, where light,
+# fuel, farmland, room and timber are dear and stone, ore and metal are
+# everywhere: they work by touch, carve their script, trade on the stated
+# word, and build to last because stone lasts.
+#
+# ⭐ A set of keyed claims. Everything the hold shapes — its tongue, its
+# script, First Cut, its names — cites one of these by key (`expresses:`),
+# and `lint:cultures` refuses a citation of a claim this row does not make.
+# The conditions are in the world's own vocabulary (ruling 22, 25): the
+# settlement model's needs (`light`, `fuel`, `food-raw`, `housing`), the
+# materials (`wood`, `stone`, `ore`, `metal`), the biome and the anthrome.
+name: Ninefold Hold
+homeland: /address/ninefold-hold
+conditions:
+  biome: underground
+  scarce: [light, fuel, food-raw, housing, wood]
+  abundant: [stone, ore, metal]
+  above: { biome: alpine, anthrome: rangeland }
+# Fiercely traditional (2) and proprietary (1): three points (ruling 29).
+ethos:
+  - { pole: traditional, fiercely: true }
+  - { pole: proprietary }
+# The fading starting seed, beside the species seed (the species
+# temperament's shape). Stubborn because stone keeps; candid because a
+# trading people lives by the stated word.
+seed:
+  - { disposition: constancy, valence: 30, expresses: conditions.abundant.stone }
+  - { disposition: candor, valence: 30, expresses: ethos.proprietary }
+naming:
+  # A personal name and the hall the family cut (a surname is a place in the hold).
+  pattern: { given: bank, surname: halls }
+  halls: [Firsthall, Secondhall, Thirdhall, Fourthhall, Fifthhall, Sixthhall, Seventhhall, Eighthhall, Ninthall]
+  bank: /culture/ninefold-hold/name-banks/ninefold-hold
+  tone: mostly ordinary
+  ekenames: [a trade or deed name given by one's hall]
+language: /culture/ninefold-hold/languages/hold-tongue
+script: /culture/ninefold-hold/scripts/tally
+holidays:
+  # The hold keeps no sky calendar: its new year is the anniversary of the
+  # oldest hall's first stone, which falls in the city's month of Ingot.
+  - { name: First Cut, month: Ingot, day: 1, expresses: ethos.traditional }
+relations: []

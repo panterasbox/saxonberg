@@ -1119,7 +1119,7 @@ a three-tier chain (explicit setting → bodyplan default → `'walk'`)
 **`teleport(destination, opts?)`** — Exit-less
 move. Default narrates departure + arrival (*Wren is gone.* / *Wren is
 suddenly here.*); `{ errand: true }` for an errand whose walk the world
-skips (*Mara leaves.* / *Mara arrives.*); `{ cause }` for a cause's own
+skips (*Tolla leaves.* / *Tolla arrives.*); `{ cause }` for a cause's own
 words (the TPA's first-jump line is its `self`); `{ silent: true }`
 suppresses both — login spawning uses it: a newly cloned avatar shouldn't
 be announced before the player has even seen the room.

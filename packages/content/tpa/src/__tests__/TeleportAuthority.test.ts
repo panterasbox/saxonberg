@@ -29,7 +29,7 @@ const GUILD = "/test/agency/idea/guild";
 const GATE = "/test/agency/thing/gate";
 const STOP = "/test/agency/thing/stop";
 const KEEPER = "/test/agency/agent/keeper";
-const MARA = "/test/agency/agent/mara";
+const TOLLA = "/test/agency/agent/tolla";
 
 class Worker extends EmployedMixin(Idea) {
   static _mixinName = "AgencyWorker";
@@ -81,16 +81,16 @@ describe("the Teleport Authority issues on joining", () => {
 
   it("a hire into the agency's seat hands the holder the gate's ticket, with no hand, and words the G-W11a line", async () => {
     const w = world();
-    const mara = makeStuffAtPath(() => new Worker(), MARA);
-    expect((await w.guild.appoint(mara, "member")).ok).toBe(true);
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
+    expect((await w.guild.appoint(tolla, "member")).ok).toBe(true);
     expect(w.moves).toHaveLength(1);
-    expect(w.moves[0]![1]).toBe(mara);
+    expect(w.moves[0]![1]).toBe(tolla);
     expect(w.told).toHaveBeenCalledWith("/system/tpa/reasons/agency-joined", { stop: "Saxonberg" });
   });
 
   it("once: a holder who already presents a ticket for the stop is handed nothing and told nothing", async () => {
     const w = world({ holding: true });
-    expect((await w.guild.appoint(makeStuffAtPath(() => new Worker(), MARA), "member")).ok).toBe(true);
+    expect((await w.guild.appoint(makeStuffAtPath(() => new Worker(), TOLLA), "member")).ok).toBe(true);
     expect(w.moves).toEqual([]);
     expect(w.told).not.toHaveBeenCalled();
   });
@@ -98,9 +98,9 @@ describe("the Teleport Authority issues on joining", () => {
   it("an organization with no agency for the seat is a content error — the hire stands, nothing is handed", async () => {
     const record = vi.spyOn(DiagnosticApi, "record").mockResolvedValue(undefined);
     const w = world({ grant: seatGrant("officer") });
-    const mara = makeStuffAtPath(() => new Worker(), MARA);
-    expect((await w.guild.appoint(mara, "member")).ok).toBe(true);
-    expect(mara.getEmployment(GUILD)?.status).toBe("employed");
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
+    expect((await w.guild.appoint(tolla, "member")).ok).toBe(true);
+    expect(tolla.getEmployment(GUILD)?.status).toBe("employed");
     expect(w.moves).toEqual([]);
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({ path: GUILD, channel: "content-error", message: expect.stringContaining("no agency") }),
@@ -110,7 +110,7 @@ describe("the Teleport Authority issues on joining", () => {
   it("an agency gives only a free ticket: a priced hop is refused and nothing is printed", async () => {
     const record = vi.spyOn(DiagnosticApi, "record").mockResolvedValue(undefined);
     const w = world({ total: 300 });
-    expect((await w.guild.appoint(makeStuffAtPath(() => new Worker(), MARA), "member")).ok).toBe(true);
+    expect((await w.guild.appoint(makeStuffAtPath(() => new Worker(), TOLLA), "member")).ok).toBe(true);
     expect(StuffApi.clone).not.toHaveBeenCalled();
     expect(record).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining("agency-priced") }));
   });
@@ -125,7 +125,7 @@ describe("the Teleport Authority issues on joining", () => {
     vi.spyOn(TpaTerminal.prototype, "priceRide").mockImplementation((async (_h: unknown, ref: string) => ({
       places: [{ total: ref === STOP2 ? 300 : 0 }],
     })) as never);
-    expect((await w.guild.appoint(makeStuffAtPath(() => new Worker(), MARA), "member")).ok).toBe(true);
+    expect((await w.guild.appoint(makeStuffAtPath(() => new Worker(), TOLLA), "member")).ok).toBe(true);
     expect(StuffApi.clone).not.toHaveBeenCalled();
     expect(w.moves).toEqual([]);
     expect(record).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining("agency-priced") }));
@@ -133,8 +133,8 @@ describe("the Teleport Authority issues on joining", () => {
 
   it("the gate's door is the Authority's alone — anyone else is refused by the gate", async () => {
     const w = world();
-    const mara = makeStuffAtPath(() => new Worker(), MARA);
-    await expect(Promise.resolve().then(() => w.gate.issueOnJoining(seatGrant(), mara))).rejects.toThrow(
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
+    await expect(Promise.resolve().then(() => w.gate.issueOnJoining(seatGrant(), tolla))).rejects.toThrow(
       /denied issueOnJoining/,
     );
   });
@@ -142,9 +142,9 @@ describe("the Teleport Authority issues on joining", () => {
   it("only employment asks the Authority to issue", async () => {
     const w = world();
     const authority = StuffApi.findByTemplatePath<TeleportAuthority>(TpaPaths.authority)!;
-    const mara = makeStuffAtPath(() => new Worker(), MARA);
+    const tolla = makeStuffAtPath(() => new Worker(), TOLLA);
     await expect(
-      Promise.resolve().then(() => authority.issueOnJoining(mara as unknown as Stuff, w.guild, "member")),
+      Promise.resolve().then(() => authority.issueOnJoining(tolla as unknown as Stuff, w.guild, "member")),
     ).rejects.toThrow(/denied issueOnJoining/);
   });
 });

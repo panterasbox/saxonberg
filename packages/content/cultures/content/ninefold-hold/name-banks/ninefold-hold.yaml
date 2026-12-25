@@ -1,0 +1,13 @@
+# Ninefold Hold's names (culture-language D2): a personal name and the hall
+# the family cut — the culture's `naming.pattern` is `{ given: bank,
+# surname: halls }`, so every surname here is one of the nine halls, and
+# every given name fits the hold tongue's sounds (no e; no f, v, w, y, j, z,
+# s or p; `lint:cultures` checks both).
+culture: /culture/ninefold-hold/cultures/ninefold-hold
+weights: { common: 80, uncommon: 17, rare: 3 }
+given:
+  common: [Tolla, Dakka, Brunda, Korda, Hulda, Morna, Arik, Torbin, Bordo, Halda, Nolda, Tamrik, Gilda, Domrik]
+  uncommon: [Grumma, Ulda, Drakka, Thorna, Krolla, Odda, Mardok, Burgin, Dorrin, Ilka]
+  rare: [Thrumm, Tordak, Uldra, Brakki, Hodda]
+surname:
+  common: [Firsthall, Secondhall, Thirdhall, Fourthhall, Fifthhall, Sixthhall, Seventhhall, Eighthhall, Ninthall]

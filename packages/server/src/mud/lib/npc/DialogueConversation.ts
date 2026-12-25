@@ -56,6 +56,7 @@ import type {
   DialogueEffect,
   DomainDialogueEffect,
 } from "./tree";
+import { GuardFacts } from "./tree";
 import { DialogueEffectRegistry } from "./DialogueEffects";
 
 /** The engagement type for the NPC-side state machine. */
@@ -241,7 +242,7 @@ export class DialogueConversation implements SustainedEngagement {
         }));
 
         // The prompt label echoes the NPC's current beat — prefixed with
-        // who you're talking to (recognition-aware, so it reads "Mara: …"
+        // who you're talking to (recognition-aware, so it reads "Tolla: …"
         // once she's introduced herself, else by description) — pinned
         // beside the choices since the spoken copy in the feed scrolls
         // away. Falls back to the generic ask for a beatless node.
@@ -325,66 +326,9 @@ export class DialogueConversation implements SustainedEngagement {
     return out;
   }
 
-  private async evalGuards(guards?: DialogueGuard[]): Promise<boolean> {
-    if (!guards || guards.length === 0) return true;
-    for (const g of guards) {
-      if (!(await this.evalGuard(g))) return false;
-    }
-    return true;
-  }
-
-  private async evalGuard(g: DialogueGuard): Promise<boolean> {
-    const actual = await this.readFact(g.fact);
-    if (actual === undefined) return false; // unknown fact fails closed
-    return compare(actual, g.op, g.value);
-  }
-
-  private async readFact(
-    fact: string,
-  ): Promise<string | number | boolean | undefined> {
-    if (fact === "regard") {
-      return MixinApi.isBeliefStore(this.npc)
-        ? this.npc.regardFor(this.player)
-        : 0;
-    }
-    const colon = fact.indexOf(":");
-    if (colon <= 0) return undefined;
-    const ns = fact.slice(0, colon);
-    const key = fact.slice(colon + 1);
-    switch (ns) {
-      case "trait":
-        return MixinApi.isDispositioned(this.npc)
-          ? (await this.npc.traitPosition(key)).position
-          : 0;
-      case "time":
-        return key === "hour" ? this.worldHour() : undefined;
-      case "state":
-        return this.scratch[key];
-      case "position": {
-        const organization = StuffApi.findByTemplatePath(key);
-        if (!organization || !MixinApi.isOrganization(organization)) return false;
-        return organization.employs(this.player);
-      }
-      // ⭐ Is the interlocutor on the house's list at `key` (a `venue-list`
-      // document — eternal-city D16)? Read as whoever is acting: the NPC.
-      case "listed": {
-        const raw = (await DocumentApi.read(key))?.getData().subjects;
-        const me = this.player.getIdentityPath();
-        return Array.isArray(raw) && me !== null && raw.includes(me);
-      }
-      // ⭐ Is the person at `key` on shift right now (eternal-city D17)?
-      // Nobody standing up there is nobody on shift.
-      case "shift": {
-        const who = StuffApi.findByTemplatePath(key);
-        return who !== undefined && MixinApi.isEmployed(who) && who.isOnShift();
-      }
-      default:
-        return undefined;
-    }
-  }
-
-  private worldHour(): number {
-    return DefaultCalendar.singleton().decompose(WorldClockApi.getNow()).hour;
+  /** ⭐ Read by the one guard evaluator (`GuardFacts`, tree.ts) — the scratch is this conversation's. */
+  private evalGuards(guards?: DialogueGuard[]): Promise<boolean> {
+    return new GuardFacts(this.npc, this.player, this.scratch).passes(guards);
   }
 
   /* ───────────────── effects ───────────────── */
@@ -467,26 +411,3 @@ export class DialogueConversation implements SustainedEngagement {
     if (emote) this.npc.emote(emote, { target: this.player });
   }
 }
-
-/** Apply a comparison operator to a fact value and an authored value. */
-function compare(
-  actual: string | number | boolean,
-  op: DialogueGuard["op"],
-  expected: string | number | boolean,
-): boolean {
-  switch (op) {
-    case "eq":
-      return actual === expected;
-    case "ne":
-      return actual !== expected;
-    case "gt":
-      return actual > expected;
-    case "gte":
-      return actual >= expected;
-    case "lt":
-      return actual < expected;
-    case "lte":
-      return actual <= expected;
-  }
-}
-

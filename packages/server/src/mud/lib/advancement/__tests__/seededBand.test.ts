@@ -11,7 +11,7 @@
  *   rows only.
  *
  * ⚠⚠ Only a dossier writes `claim` rows. That one fact is what makes the
- * authored shortcut structurally unavailable to a player: Mara can mix a
+ * authored shortcut structurally unavailable to a player: Tolla can mix a
  * Manhattan the first time anybody orders one, and a player who has
  * hand-built twenty gin-tonics still cannot, because *the hands learn* and
  * a player has no author.
@@ -96,9 +96,9 @@ function seed(
 
 describe('seededBandFor', () => {
   it('⭐ folds the dossier: an authored proficient reads proficient', async () => {
-    const mara = makeStuffAtPath(() => new Learner(), '/test/agent/authored-barkeep');
+    const tolla = makeStuffAtPath(() => new Learner(), '/test/agent/authored-barkeep');
     seed('/test/agent/authored-barkeep', 'mixology', 'proficient', 'claim');
-    expect(await mara.seededBandFor('mixology')).toBe('proficient');
+    expect(await tolla.seededBandFor('mixology')).toBe('proficient');
   });
 
   it('⭐⭐⭐ IGNORES lived deeds — a player with twenty successes is seeded at the FLOOR', async () => {
@@ -126,9 +126,9 @@ describe('seededBandFor', () => {
   });
 
   it('answers the floor for a discipline the dossier never mentioned', async () => {
-    const mara = makeStuffAtPath(() => new Learner(), '/test/agent/authored-barkeep');
+    const tolla = makeStuffAtPath(() => new Learner(), '/test/agent/authored-barkeep');
     seed('/test/agent/authored-barkeep', 'mixology', 'expert', 'claim');
-    expect(await mara.seededBandFor('smithing')).toBe(CompetenceBand.FLOOR);
+    expect(await tolla.seededBandFor('smithing')).toBe(CompetenceBand.FLOOR);
   });
 
   it('⚠ and a claim in one discipline does not leak into another', async () => {

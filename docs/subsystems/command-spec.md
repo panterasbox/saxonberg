@@ -7,7 +7,7 @@
 > stock`), no `par` verb (`house par`), no `buy --for` (a purchasing
 > position puts the house account in your wallet — `wallet use house`),
 > no `bus` (`get`/`put`). And **no verb exists that only an NPC can
-> use**: Mara's restock is the same three things a player does (graduated
+> use**: the head bartender's restock is the same three things a player does (graduated
 > from the libations slate, 2026-09).
 
 > **A word occupies the global verb namespace only if it is the PRIMARY

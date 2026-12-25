@@ -49,7 +49,7 @@ describe('ChronicleEntry', () => {
     entry.kind = 'deed';
     entry.when = 1234;
     entry.where = '/world/lounge';
-    entry.who = ['/obj/npc/mara'];
+    entry.who = ['/obj/npc/tolla'];
     entry.text = 'A witnessed moment.';
     entry.tags = ['arrival', 'social'];
     entry.key = 'first-arrival';
@@ -61,7 +61,7 @@ describe('ChronicleEntry', () => {
     expect(f.kind).toBe('deed');
     expect(f.when).toBe(1234);
     expect(f.where).toBe('/world/lounge');
-    expect(f.who).toEqual(['/obj/npc/mara']);
+    expect(f.who).toEqual(['/obj/npc/tolla']);
     expect(f.text).toBe('A witnessed moment.');
     expect(f.tags).toEqual(['arrival', 'social']);
     expect(f.key).toBe('first-arrival');

@@ -447,7 +447,7 @@ the shipped per-frame modality system at `SensorMixin.filterMessage`,
 after the person's hold: a person who cannot take it now keeps it under
 *"While you were away…"*. The room scene carries no stamp, so an NPC —
 which has no aether sense and never will — perceives every emote made in
-its room (Remy's `reacts` brain fires). See
+its room (an NPC's `reacts` brain fires; no bar NPC carries one since the 2026-12 cast restart). See
 [aether-devices.md](./aether-devices.md).
 
 ## Universal ESP target delivery
