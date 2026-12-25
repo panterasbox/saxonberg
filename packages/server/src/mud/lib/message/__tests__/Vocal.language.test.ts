@@ -117,7 +117,9 @@ describe('say in a language', () => {
       expect(text(f)).toBeUndefined();
       expect(JSON.stringify(f)).not.toContain('Dakkir');
     }
-    for (const p of [tolla, ash, bev, dog]) expect(p.received[0]!.meta.language).toBe(HOLD);
+    // The language rides only a frame with the words in it (P17).
+    for (const p of [tolla, ash]) expect(p.received[0]!.meta.language).toBe(HOLD);
+    for (const p of [bev, dog]) expect(p.received[0]!.meta.language).toBeUndefined();
   });
 
   it('a set phrase reaches everyone as words', () => {
@@ -176,8 +178,9 @@ describe('whisper in a language (ruling 36)', () => {
       expect(text(by.received[0])).toBeUndefined();
       expect(JSON.stringify(by.received[0])).not.toContain('Dakkir');
     }
+    // Only the whisperer's own line carries the words, so only it the language.
     for (const p of [tolla, ash, bev, dog]) {
-      expect(p.received[0]!.meta.language).toBe(HOLD);
+      expect(p.received[0]!.meta.language).toBe(p === tolla ? HOLD : undefined);
       expect(p.received[0]!.meta.acousticDb).toBe(30);
     }
 
@@ -232,7 +235,7 @@ describe('shout in a language (ruling 36)', () => {
       expect(JSON.stringify(f)).not.toContain('Dakkir');
     }
     for (const p of [tolla, ash, bev, dog]) {
-      expect(p.received[0]!.meta.language).toBe(HOLD);
+      expect(p.received[0]!.meta.language).toBe([tolla, ash].includes(p as Person) ? HOLD : undefined);
       expect(p.received[0]!.meta.acousticDb).toBe(90);
     }
   });
@@ -315,7 +318,26 @@ describe('a shout carries to the rooms within earshot (ruling 37)', () => {
     expect(deaf.received[0]!.body).toBe('From the north, someone shouts something in the hold tongue.');
     expect(text(deaf.received[0])).toBeUndefined();
     expect(JSON.stringify(deaf.received[0])).not.toContain('Dakkir');
-    for (const p of [knower, deaf]) expect(p.received[0]!.meta.language).toBe(HOLD);
+    expect(knower.received[0]!.meta.language).toBe(HOLD);
+    expect(deaf.received[0]!.meta.language).toBeUndefined();
+  });
+
+  it('a farther room never learns who shouted: no speaker or target on the frame', async () => {
+    const near = await person('Nell', hall, true);
+    const far = await person('Fenn', yard, false);
+    tolla.shout('Last orders!', bev);
+    tolla.shout('Dakkir ul brund.', undefined, hold);
+    for (const f of [...near.received, ...far.received]) {
+      const json = JSON.stringify(f);
+      expect(json).not.toContain(tolla.stuffId);
+      expect(json).not.toContain('Tolla');
+      expect(json).not.toContain(bev.stuffId);
+      expect(json).not.toContain('Bev');
+      expect((f.payload as { speaker?: unknown }).speaker).toBeUndefined();
+    }
+    expect(near.received).toHaveLength(2);
+    expect(far.received).toHaveLength(2);
+    expect(far.received[1]!.meta.language).toBeUndefined();
   });
 
   it('a set phrase carries as words to everyone next door', async () => {

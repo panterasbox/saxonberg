@@ -18,6 +18,7 @@ import { Language } from '../../../lib/culture/Language';
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 import { GrammarApi, type NameAnswer } from '../../../api/grammar';
 import { Refusal } from '../../../lib/errors';
+import { ParcelApi } from '../../../api/parcel';
 
 export default class LanguageCatalogue extends DocumentCatalogue<Language> {
   /** A reference catalogue everyone reads (the commons). */
@@ -38,28 +39,48 @@ export default class LanguageCatalogue extends DocumentCatalogue<Language> {
   }
 
   /**
+   * ⛔ P29: may a language at `path` be named by everyone's `--in`? The
+   * canonical tree (`/culture`), the platform's own (the trade tongue), or
+   * a PUBLISHED locality's extent — never a home or a studio, where anyone
+   * may write a `language` document.
+   */
+  private fenced(path: string): boolean {
+    if (path.startsWith('/culture/') || path.startsWith('/platform/')) return true;
+    return path.startsWith('/world/') && ParcelApi.isPathPublished(path);
+  }
+
+  /**
    * Every language, as a person is offered them: the common ones first,
-   * then by name.
+   * then by name — fenced (P29). ⚠ A read of the whole kind: only the
+   * refusal and a word that is not a whole handle pay for it.
    */
   public async roster(): Promise<Language[]> {
-    return (await this.all()).sort((a, b) => Number(b.common) - Number(a.common) || a.name.localeCompare(b.name));
+    return (await this.all())
+      .filter((l) => this.fenced(l.path))
+      .sort((a, b) => Number(b.common) - Number(a.common) || a.name.localeCompare(b.name));
   }
 
   /**
    * ⭐ The language a player's word names (`say`/`whisper`/`shout --in
-   * hold`) — by its handle, through the one naming rule. Each entry's
-   * title is how the roster offers it (*the hold tongue (hold)*): a word
-   * no language answers to is refused `no-such-language` with the roster
-   * in order — never a silent fall to plain speech. One place for the
-   * three speech verbs (ruling 36).
+   * hold`). ⭐ The common case is the whole handle, and the kind is
+   * keyworded on it (unique across the install set): ONE card lookup
+   * (`byWord`), never a read of every language per utterance (P36). Any
+   * other word — a handle's start (`ho`), a tie — goes through the one
+   * naming rule over the fenced roster, each entry titled as the roster
+   * offers it (*the hold tongue (hold)*): a word no language answers to is
+   * refused `no-such-language` with the roster in order — never a silent
+   * fall to plain speech. One place for the three speech verbs (ruling 36).
    */
   public async languageNamed(text: string): Promise<NameAnswer<Language>> {
+    const word = text.trim();
+    const whole = (await this.byWord(word)).filter(({ path }) => this.fenced(path));
+    if (whole.length === 1) return { kind: 'one', one: whole[0]!.value };
     const answer = GrammarApi.nameAmong(
-      text,
+      word,
       (await this.roster()).map((l) => ({ value: l, keywords: [l.handle], title: `${l.inWords()} (${l.handle})` })),
     );
     if (answer.kind === 'none') {
-      throw new Refusal('no-such-language', { word: text.trim(), roster: answer.offered.join(', ') });
+      throw new Refusal('no-such-language', { word, roster: answer.offered.join(', ') });
     }
     return answer;
   }

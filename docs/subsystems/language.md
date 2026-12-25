@@ -83,11 +83,16 @@ say [--to <someone>] [--in <language>] <message>
 ```
 
 `--in`/`-i` takes a language's handle. `SayController` names the language
-through the one naming rule (`LanguageCatalogue.languageNamed` →
-`GrammarApi.nameAmong`, so a handle prefix such as `ho` also names it),
-refusing a word no row answers to with the roster (common languages first,
-then by name), and hands the `Language` to `speaker.say(text, target,
-language)`. The controller decides nothing else.
+through `LanguageCatalogue.languageNamed`: a whole handle is ONE lookup on
+the kind's keyword card (`byWord` — never a read of every language per
+utterance, P36); any other word goes through the one naming rule over the
+roster (`GrammarApi.nameAmong`, so a handle prefix such as `ho` also names
+it), refusing a word no row answers to with the roster (common languages
+first, then by name). ⛔ The roster is fenced (P29): a language under
+`/culture`, `/platform` or a **published** locality — never one under
+`/home` or `/studio`, where anyone may write a `language` document. It
+hands the `Language` to `speaker.say(text, target, language)`. The
+controller decides nothing else.
 
 `VocalMixin.say` decides:
 
@@ -117,13 +122,16 @@ language)`:
   payload's `text` — where speech carries its words — is removed;
 - an audience with no unheard body (the speaker's own line) hears the
   words;
-- **a set phrase** (`Language.isSetPhrase`, case and punctuation folded)
+- **a set phrase** (`Language.isSetPhrase` — the phrase EXACTLY, up to
+  case, the whitespace around it and its closing punctuation; *"Dakk brund
+  — 3:00, room 9"* is not one, or its digits would reach every non-knower)
   passes no unheard body at all: the whole city knows *"Dakk brund."* by
   sound, so everyone gets the words.
 
-`meta.language` — the language's path — rides every frame of the
-utterance, words or not (`MessageFrame.meta.language` in
-`@saxonberg/types`); it is absent on speech in a common language. So the
+`meta.language` — the language's path — rides only a frame whose payload
+carries the words (`MessageFrame.meta.language` in `@saxonberg/types`; P17:
+a non-knower, a whisper's bystander and a farther room past the words get
+none); it is absent on speech in a common language. So the
 payload, the record layer and the stream overlays stay clean by
 construction. Of the readers of a speech frame's `payload.text`, only the
 sleeper's rouse reads it, and it tolerates a missing one
@@ -145,7 +153,10 @@ words still carry (*From the north, someone shouts, "Last orders!"*), past
 the faint line's fade they do not (*From the north, a distant shout.*), and
 a non-knower next door hears *From the north, someone shouts something in
 the hold tongue.* with no `text` in the frame — the same per-recipient
-render as the room. A whisper's bystanders never get the words, knower
+render as the room. ⛔ A farther room never learns WHO shouted: its frame
+carries no `speaker` or `target` ref (not on the wire, not in the client's
+line data), and a brain's speech witness reacts only to a voice in its own
+room. A whisper's bystanders never get the words, knower
 or not, set phrase or not: *Tolla Ninthall whispers something to Bev in
 the hold tongue.*; the target hears by what it knows. See
 [messaging.md § VocalMixin acoustic family](./messaging.md).

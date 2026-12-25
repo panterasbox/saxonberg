@@ -686,7 +686,7 @@ Surface:
   someone who cannot follow them** — this is not a `filterMessage` job.
   An audience with no unheard body (the speaker's own line; a set phrase,
   which passes none) hears the words. `meta.language` — the language's
-  path — is stamped on every frame of the scene. `say`, `whisper` and `shout` produce one
+  path — is stamped only on a frame whose payload carries the words. `say`, `whisper` and `shout` produce one
   today. See [language.md](./language.md).
 - `.tags(tags[])` — optional shared tags merged with per-audience auto-tags.
 - `.payload(p)` — optional shared payload, used for any audience that
@@ -711,7 +711,10 @@ Surface:
   so one open hop (−20 dB) carries the words and two (−40 dB) do not — and
   the descriptor's *distant* line past that; in a language a non-knower
   gets `carried.unheard(direction)`. A farther frame whose body has no
-  words carries none in its payload either. Beside a `.toPeers` frame the
+  words carries none in its payload either. ⛔ And no farther frame names
+  its maker: its line says *someone* or *a faint …*, so its payload loses
+  `speaker` and `target` too (`Scene` strips them for every audible-reach
+  frame — a shout, a bell, a call). Beside a `.toPeers` frame the
   actor's own container keeps the peers line and the walk reaches the
   rest. See
   [perception.md § Discrete-event sound push](./perception.md#discrete-event-sound-push--audible--scenetoaudible).

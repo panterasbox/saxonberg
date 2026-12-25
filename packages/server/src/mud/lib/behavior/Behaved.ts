@@ -39,6 +39,8 @@
 import type { AbortReason, MessageFrame } from '@saxonberg/types';
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import { Mixins } from '../mixin';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies } from '../security/SecurityPolicies';
 import type { Stuff, EvictionContext } from '../stuff/Stuff';
 import type { VetoResult } from '../errors';
 import { ExecutionContextApi } from '../../api/execution-context';
@@ -339,9 +341,15 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
       return null;
     }
 
-    /** See {@link Behaved.runShiftEnd}. */
+    /**
+     * See {@link Behaved.runShiftEnd}. ⚠ Only the host itself (its
+     * `endsShift`, which the employment engine alone calls); a destroyed
+     * body runs no brain.
+     */
+    @CallSecurity(SecurityPolicies.SelfOnly)
     public async runShiftEnd(): Promise<void> {
       if (!AppApi.isWorldOpen()) return;
+      if ((this as unknown as Stuff).isDestroyed()) return;
       for (const wiring of this._wiring) {
         if (!wiring.live) continue;
         // `endsShift` is a DECLARED optional member of the brain protocol.
@@ -897,6 +905,10 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
         if (!topic.startsWith(WITNESS_TOPIC[kind])) continue;
         const subject = this._recoverSubject(frame);
         if (!subject || subject.stuffId === selfId) continue;
+        // ⛔ A voice from a farther room (a shout carries, ruling 37) names
+        // nobody: the host heard SOMEONE, and learns no more than a player
+        // next door would. Only an act in its own room has a subject.
+        if (!this._sharesRoomWith(subject)) continue;
         const descriptor = this._resolveBrain(w.spec.brain);
         if (!descriptor) continue;
         void this._runAct(descriptor, w, { frame, subject }, 'witness');
@@ -966,6 +978,14 @@ export function BehavedMixin<TBase extends MixinConstructor<Stuff>>(
         if ((this as unknown as Stuff).isDestroyed()) return;
         this._seenPlayers = new Set(this._currentPlayers().map((p) => p.stuffId));
       });
+    }
+
+    /** Does `other` stand in the same place as this host? */
+    private _sharesRoomWith(other: Stuff): boolean {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isContainable(self) || !MixinApi.isContainable(other)) return false;
+      const here = self.getEnclosingPlace();
+      return here !== null && here === other.getEnclosingPlace();
     }
 
     private _recoverSubject(frame: MessageFrame): Stuff | undefined {

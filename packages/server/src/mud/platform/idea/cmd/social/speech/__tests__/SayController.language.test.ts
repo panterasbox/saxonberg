@@ -67,6 +67,10 @@ beforeEach(() => {
   languages = [hold, trade];
   // The store's `language` documents, in the store's (path) order.
   vi.spyOn(LanguageCatalogue.prototype, 'all').mockImplementation(async () => [...languages]);
+  // The kind's keyword card (`keys.word`): a whole handle names its language in one lookup.
+  vi.spyOn(LanguageCatalogue.prototype, 'byWord').mockImplementation(async (word: string) =>
+    languages.filter((l) => l.handle === word.toLowerCase()).map((l) => ({ path: l.path, value: l })),
+  );
   for (const leaf of ['language-not-spoken', 'no-such-language']) {
     const path = `${REASONS}/${leaf}`;
     CommandApi.reasons().forget([path]);

@@ -56,6 +56,16 @@ describe('Language', () => {
     expect(l.isSetPhrase('dakk BRUND')).toBe(true);
     expect(l.isSetPhrase('Dakk brund!')).toBe(true);
     expect(l.isSetPhrase('Dakk')).toBe(false);
+    expect(l.isSetPhrase('  Dakk brund?  ')).toBe(true);
+  });
+
+  it('a set phrase is the phrase and nothing more: anything else in it is not one', () => {
+    const l = hold({ phrases: [{ text: 'Dakk brund.', gloss: 'true face' }] });
+    expect(l.isSetPhrase('Dakk brund — 3:00, room 9')).toBe(false);
+    expect(l.isSetPhrase('Dakk brund 9.')).toBe(false);
+    expect(l.isSetPhrase('Dakk, brund.')).toBe(false);
+    expect(l.isSetPhrase('Dakk brund. Meet me')).toBe(false);
+    expect(l.isSetPhrase('Dakk-brund')).toBe(false);
   });
 
   it('refuses a malformed word, phrase or syllable shape', () => {

@@ -142,12 +142,13 @@ export class Scene {
    *
    * An audience with no unheard body hears the words (the speaker's own
    * line; a set phrase passes none at all). `meta.language` — the
-   * language's path — rides every frame, words or not.
+   * language's path — rides only a frame whose payload carries the words
+   * (P17: a listener who got none — a non-knower, a whisper's bystander, a
+   * farther room past the words — has no use for it).
    */
   inLanguage(language: Language, unheard: Partial<Record<AudienceFrame['recipientKind'], Body>> = {}): this {
     this.#language = language;
     this.#unheard = { ...unheard };
-    this.#extraMeta.language = language.path;
     return this;
   }
 
@@ -396,6 +397,7 @@ export class Scene {
           meta,
         };
         if (payload !== undefined) frame.payload = unheard === null ? payload : withoutWords(payload);
+        if (this.#language !== null && carriesWords(frame.payload)) meta.language = this.#language.path;
         return frame;
       };
 
@@ -465,15 +467,19 @@ export class Scene {
             // what wakes it reads this (organism-sleep finalize).
             frame.meta!.acousticDb = arrival.db;
             if (arrival.direction !== null) {
+              // ⛔ A farther room hears a sound, never sees who made it: its
+              // line names nobody (*"someone shouts"*, *"a faint whistle"*),
+              // so its frame carries no `speaker`/`target` either — not on
+              // the wire, not in the client's line data, not in `recall`.
+              if (frame.payload !== undefined) frame.payload = unnamed(frame.payload);
               const carried = af.carried && !fadesPastWords(sourceDb, arrival.db) ? af.carried : null;
+              const deaf = carried !== null && carried.unheard !== undefined && !this.#follows(arrival.sensor);
               if (carried) {
                 // The words still carry: the frame keeps them unless this
                 // hearer does not follow the language (buildFrame took them
                 // out already when it gave the unheard body).
-                const deaf = carried.unheard !== undefined && !this.#follows(arrival.sensor);
                 const line = deaf ? carried.unheard!(arrival.direction) : carried.words(arrival.direction);
                 frame.body = line instanceof Mml ? line.toString(arrival.sensor) : line;
-                if (deaf && frame.payload !== undefined) frame.payload = withoutWords(frame.payload);
               } else {
                 frame.body = composeFaint(
                   af.descriptor,
@@ -481,7 +487,10 @@ export class Scene {
                   sourceDb,
                   arrival.db,
                 ).toString(arrival.sensor);
+              }
+              if (carried === null || deaf) {
                 if (frame.payload !== undefined) frame.payload = withoutWords(frame.payload);
+                delete frame.meta!.language;
               }
             }
             deliveries.push({ recipient: arrival.sensor, frame });
@@ -529,6 +538,22 @@ export class Scene {
 function withoutWords(payload: unknown): unknown {
   if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) return payload;
   const { text: _words, ...rest } = payload as Record<string, unknown>;
+  return rest;
+}
+
+/** Does a payload carry words (speech's `text`, culture-language D4)? */
+function carriesWords(payload: unknown): boolean {
+  return payload !== null && typeof payload === 'object' && (payload as { text?: unknown }).text !== undefined;
+}
+
+/**
+ * A payload with nobody named in it — the `speaker` and `target` refs taken
+ * out, for a hearer who cannot see who made the sound. Any other payload is
+ * passed on as it is.
+ */
+function unnamed(payload: unknown): unknown {
+  if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) return payload;
+  const { speaker: _speaker, target: _target, ...rest } = payload as Record<string, unknown>;
   return rest;
 }
 

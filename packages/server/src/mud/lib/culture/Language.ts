@@ -140,7 +140,12 @@ export class Language {
     return out;
   }
 
-  /** Whether `text` is one of the set phrases (case and punctuation folded). */
+  /**
+   * Whether `text` IS one of the set phrases — exactly, up to case, the
+   * whitespace around it and its closing punctuation (*dakk brund!*). ⛔
+   * Anything more is not a set phrase: *"Dakk brund — 3:00, room 9"* would
+   * carry its digits and other words to every non-knower as one.
+   */
   public isSetPhrase(text: string): boolean {
     const want = fold(text);
     return want !== '' && this.phrases.some((p) => fold(p.text) === want);
@@ -155,9 +160,9 @@ function wordsOf(text: string): string[] {
     .filter((w) => w !== '');
 }
 
-/** A phrase folded for comparison. */
+/** A phrase folded for comparison: lowercase, trimmed, its closing punctuation dropped. */
 function fold(text: string): string {
-  return wordsOf(text).join(' ');
+  return text.toLowerCase().trim().replace(/[.!?…]+$/u, '').trimEnd();
 }
 
 /** Split a lowercase word into phonemes (longest consonant first), or null on a letter outside the inventory. */
