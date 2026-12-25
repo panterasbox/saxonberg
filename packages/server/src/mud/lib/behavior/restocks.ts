@@ -131,7 +131,8 @@ export const brain = class {
    * meant `pressing` forever until then, so on an unstocked rail — every
    * fresh world — the keeper never idled, muttered or kept a holiday on
    * shift; and a clean rail was `wanted` with nothing to do, which beat
-   * every filler too. The read is the beat's own: `order`, dry.
+   * every filler too. The read is the beat's own: `order`, dry — and
+   * remembered until something it reads changes (`canOrder`, P36).
    *
    * The sheet is read from the rail, perception-scoped — the same read
    * `house stock` shows a player, so she counts what she can see.
@@ -153,7 +154,7 @@ export const brain = class {
     if (typeof boardPath === 'string' && typeof benchPath === 'string' && reward > 0) {
       const bySupplier = shortBySupplier(business, keeper);
       const batch = positiveInt(ctx.config.batch, DEFAULT_BATCH);
-      if (bySupplier.size > 0 && (await order(keeper, business, bySupplier, { boardPath, benchPath, reward, batch, dryRun: true }))) {
+      if (bySupplier.size > 0 && (await canOrder(ctx, keeper, business, home, bySupplier, { boardPath, benchPath, reward, batch }))) {
         return new Urgency(
           'pressing',
           'runs an eye down the rail and reaches for the order book',
@@ -206,6 +207,9 @@ export const brain = class {
     const reward = positiveInt(ctx.config.reward, 0);
     if (typeof boardPath === 'string' && typeof benchPath === 'string' && reward > 0) {
       await order(keeper, business, bySupplier, { boardPath, benchPath, reward, batch });
+      // She posted (or tried): the board moved, so the urgency's remembered
+      // answer is stale.
+      delete ctx.state[ORDERABLE];
     }
 
     // ⭐ **Receive.** Anything a hauler put on the bench is the bar's
@@ -424,6 +428,55 @@ function isGlass(thing: Stuff): boolean {
 function isSoiledEmpty(thing: Stuff): boolean {
   const g = thing as unknown as Glass;
   return g.isSoiled?.() === true && g.isBulkEmpty?.('interior') === true;
+}
+
+/** `ctx.state` key: the dry order's last answer and what it was read from. */
+const ORDERABLE = 'orderable';
+/** `ctx.state` key: the house's operating account (it never changes). */
+const ACCOUNT = 'account';
+
+/**
+ * ⭐ Can she order a short line now? — the urgency's read, at a cost in
+ * proportion to the answer (P36). The dry `order` asks the board, every
+ * supplier's counter and the house's balance; its answer can only change
+ * when one of those does, so it is remembered against what moves it:
+ *
+ * - the short lines themselves (a sale, a delivery shelved);
+ * - what sits on the receiving bench (a carried gig lands there — and
+ *   that is the only way one of her bounties leaves the board: it has no
+ *   claim step and no expiry);
+ * - the house's balance (a line she could not fund becomes one she can);
+ * - her own posting (`act` forgets the answer when it orders).
+ *
+ * All four are read from memory (the sheet, the bench, the in-memory
+ * balance); only a change pays for the board and the counters again.
+ */
+async function canOrder(
+  ctx: BrainContext,
+  keeper: Keeper,
+  business: Stuff & Business,
+  home: Stuff & Container,
+  bySupplier: Map<string, StockSheetLine[]>,
+  opts: { boardPath: string; benchPath: string; reward: number; batch: number },
+): Promise<boolean> {
+  let account = ctx.state[ACCOUNT];
+  if (typeof account !== 'string') {
+    account = await EmploymentApi.operatingAccountOf(business);
+    ctx.state[ACCOUNT] = account;
+  }
+  const lines: string[] = [];
+  for (const [supplier, short] of bySupplier) {
+    for (const l of short) lines.push(`${supplier}|${l.line.category}|${l.shortfall}`);
+  }
+  const bench = (home.getContents() as Stuff[]).find((c) => c.getTemplatePath() === opts.benchPath);
+  const onBench =
+    bench && MixinApi.isContainer(bench) ? (bench.getContents() as Stuff[]).map((t) => t.stuffId).join(',') : '';
+  const sig = `${lines.join(';')}#${onBench}#${BankingApi.balanceOf(account as string).minor}`;
+  const memo = ctx.state[ORDERABLE] as { sig: string; can: boolean } | undefined;
+  if (memo && memo.sig === sig) return memo.can;
+  const can = await order(keeper, business, bySupplier, { ...opts, dryRun: true });
+  ctx.state[ORDERABLE] = { sig, can };
+  return can;
 }
 
 function positiveInt(v: unknown, fallback: number): number {

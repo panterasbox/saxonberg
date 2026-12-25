@@ -236,14 +236,34 @@ function inTreeDirNames(): ReadonlySet<string> {
  * declarations — a runtime-only kind reserves nothing).
  */
 function nonTemplateDirs(): ReadonlySet<string> {
-  const out = new Set(NON_TEMPLATE_DIRS);
-  for (const k of activeDocumentKinds()) {
-    const shipped = k.shipped();
+  return kindDirSets().nonTemplate;
+}
+
+/**
+ * ⭐ Both dir sets, derived once per declared-kind list (P36): an install
+ * asks them per record key, and they change only when the kinds do (the
+ * list is cached, so its identity is the key).
+ */
+let kindDirMemo: {
+  kinds: DocumentKind[];
+  nonTemplate: ReadonlySet<string>;
+  shipped: ReadonlySet<string>;
+} | null = null;
+
+function kindDirSets(): { nonTemplate: ReadonlySet<string>; shipped: ReadonlySet<string> } {
+  const kinds = activeDocumentKinds();
+  if (kindDirMemo !== null && kindDirMemo.kinds === kinds) return kindDirMemo;
+  const nonTemplate = new Set(NON_TEMPLATE_DIRS);
+  const shipped = new Set<string>();
+  for (const k of kinds) {
+    const decl = k.shipped();
     // An in-tree kind's dir (`cmd`) at the top of a tree is views too.
-    const dir = shipped?.dir ?? shipped?.inTree;
-    if (dir) out.add(dir);
+    const dir = decl?.dir ?? decl?.inTree;
+    if (dir) nonTemplate.add(dir);
+    if (decl?.dir) shipped.add(decl.dir);
   }
-  return out;
+  kindDirMemo = { kinds, nonTemplate, shipped };
+  return kindDirMemo;
 }
 
 /**
@@ -260,12 +280,7 @@ function nonTemplateDirs(): ReadonlySet<string> {
  * refuses a template row in a kind-named folder one level down.
  */
 function shippedKindDirNames(): ReadonlySet<string> {
-  const out = new Set<string>();
-  for (const k of activeDocumentKinds()) {
-    const dir = k.shipped()?.dir;
-    if (dir) out.add(dir);
-  }
-  return out;
+  return kindDirSets().shipped;
 }
 
 /**

@@ -686,6 +686,25 @@ describe("the keeper's back loop — Tolla orders Dave's Bar's rail in, and rece
     expect((await restocks.urgency(brainCtx())).band).toBe('idle');
   });
 
+  it('⭐ the urgency remembers its answer until what it reads changes — the board is not asked every beat (P36)', async () => {
+    barBiz.setParLine({ category: 'gin', level: 1.5, unit: 'L', supplier: DISTRIBUTION, exemplar: GIN_BOTTLE });
+    ginOnCounter();
+    const state: Record<string, unknown> = {};
+    const ctx = (): BrainContext => ({ ...brainCtx(), state }) as BrainContext;
+    const board = vi.spyOn(ContractApi, 'openGigsOn');
+    expect((await restocks.urgency(ctx())).band).toBe('idle');
+    expect((await restocks.urgency(ctx())).band).toBe('idle');
+    expect(board).toHaveBeenCalledTimes(1);
+    // The till moves: asked again, and now she can order.
+    await BankingApi.mint(barAccount, BankingApi.money(200), "harness");
+    expect((await restocks.urgency(ctx())).band).toBe('pressing');
+    expect(board).toHaveBeenCalledTimes(2);
+    // She orders: the board moved, so the next read asks it.
+    installDispatcher();
+    await restocks.act(ctx());
+    expect((await restocks.urgency(ctx())).band).toBe('idle');
+  });
+
   it('⭐⭐ a FUNGIBLE count line is ordered by its tag, never its row (sugar W6 — the lime)', async () => {
     // A stack has no identity a kind-bound gig can count, so the board
     // refuses "supply 6 <row>" — the sugar house's lime was never ordered.

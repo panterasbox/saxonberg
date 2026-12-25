@@ -238,7 +238,7 @@ describe('Login', () => {
     });
 
     it('names a guest with the reserved word + an optional surname', async () => {
-      const { name, surname } = await Login.generateGuestName();
+      const { name, surname } = await Login.generateGuestName(EmbodyController.loadConfig().upbringing?.culture);
       expect(name).toBe(Login.GUEST_RESERVED_WORD);
       // No parallel hardcoded name list: the surname comes from the
       // upbringing culture's bank, or is absent when the bank is unseeded
@@ -264,7 +264,7 @@ describe('Login', () => {
       );
       try {
         for (let i = 0; i < 20; i++) {
-          const { surname } = await Login.generateGuestName();
+          const { surname } = await Login.generateGuestName(culturePath);
           expect(['Mallow', 'Reed']).toContain(surname);
         }
       } finally {

@@ -336,20 +336,18 @@ export default class Login extends LoginBase {
    * No parallel name list — when the bank is unseeded (a content gap,
    * or no DB in a unit test) the guest is simply "Guest", with no
    * fabricated surname. Pure read; safe to call before mint.
+   * `culturePath` is that culture — the char-gen config's
+   * `upbringing.culture`, which the guest mint has already read.
    *
    * @internal login internals — one caller, in this file, plus the test that
    * white-boxes it.
    */
-  static async generateGuestName(): Promise<{
+  static async generateGuestName(culturePath: string | undefined): Promise<{
     name: string;
     surname?: string;
   }> {
     let surname: string | undefined;
     try {
-      const { default: EmbodyController } = await import(
-        "./cmd/charactergen/EmbodyController"
-      );
-      const culturePath = EmbodyController.loadConfig().upbringing?.culture;
       const culture = culturePath ? await CultureApi.cultures().ensure(culturePath) : null;
       if (culture?.nameBank) {
         surname = (await CultureApi.nameBanks().ensure(culture.nameBank)).pickFrom("surname", "common");
@@ -404,7 +402,7 @@ export default class Login extends LoginBase {
       sex = pickRandom(choices);
     }
 
-    const guestName = await Login.generateGuestName();
+    const guestName = await Login.generateGuestName(cfg.upbringing?.culture);
 
     // The guest's identity, derived from its session principal. Pronouns
     // are NOT overridden — the seed's `they` carries through (always
