@@ -1135,7 +1135,7 @@ explicitly prohibited.
 | `lib/spatial/` | `ContainerMixin`, `ContainableMixin`, `MobileMixin`, `ExitableMixin`, `SealableMixin`, `CartesianCoordinatesMixin`, `SphericalCoordinatesMixin` |
 | `lib/message/` | `SensorMixin`, `VocalMixin` |
 | `lib/command/` | `CommandGiverMixin` |
-| `lib/connection/` | `HasInteractiveMixin` |
+| `lib/connection/` | `HasInteractiveMixin`, `PlayerMixin` (the session on a played body) |
 | `lib/persistence/` | `AroundSaveHookMixin`, `AroundDeleteHookMixin` |
 | `lib/stuff/` | `PropertiedMixin`, `onCreate` |
 

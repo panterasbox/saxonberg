@@ -415,6 +415,24 @@ proper `transfer` happens inside `enter()` (next phase).
 
 ## Phase 4: Avatar Materialization and Handoff
 
+### ⭐ The socket and the session are two mixins (sweep-2 W6a)
+
+`HasInteractiveMixin` is **the socket** — the connection set, the routing
+table, the `prompt` verb, the residency veto, the portrait and the derived
+presence status — and anything a human can be behind composes it (`Login`
+too). `PlayerMixin` (`lib/connection/Player.ts`, `Mixins.Player`) is **the
+session's life on a played body**: `enter` and its steps, the presence
+announcements, `onLinkdead`, the drop and its grace, the sign-out holds and
+retirement, `claimForLogin` / `retireIfSessionless`, `lastSeen` and
+`leftAtS`, and the trigger that bills a return as a night. It composes
+outermost on the `Avatar` family's base, so all three bodies carry it, and
+**never** on `Login`. The periodic save is the body of record's alone
+(`PrimaryAvatar`, owner ruling H1); parking stays on `Avatar` (H2 open —
+a shade can cross into a circle).
+
+Below, `Avatar.enter` / `Avatar.onLinkdead` name the member as every body
+answers it; the code is `PlayerMixin`'s.
+
 The entry procedure splits cleanly across two objects:
 
 - **`Login.enter()`** owns connection routing — take ownership of
@@ -1033,18 +1051,19 @@ heap by class (`Runtime.queryObjects`, destroyed included) is how this was found
 ### Avatar.onDestruct
 
 When something destructs an Avatar (a sign-out, a death, test cleanup),
-`Avatar.onDestruct` fires a final
-fire-and-forget `Avatar.save()`, cancels the periodic persist-back
-timer, unregisters from `PlayerApi`, and detaches every still-
-connected Interactive via `interactive.detach`. The detach loop
+`Avatar.onDestruct` flushes the belief working set, unregisters from
+`PlayerApi`, and detaches every still-connected Interactive (the body of
+record's override cancels the periodic persist-back timer first); it saves
+nothing (money-sweep D8). The detach (`interactive.detach`) loop
 guarantees no Interactive is left holding `holder = avatar` after
 the avatar is gone, so the witness pipeline stays consistent even
 if a caller didn't drop the connections first.
 
 ### Auto-save lifecycle
 
-`Avatar.startAutoSave()` is invoked from `Avatar.enter()` during
-session start. It installs a `ScheduleApi.recurring` timer that
+`PrimaryAvatar.startAutoSave()` is invoked when the body of record's
+session arms (the first step of `enter`; owner ruling H1 — a shade and a
+circle body save nothing and arm no timer). It installs a `ScheduleApi.recurring` timer that
 calls `avatar.save()` (which captures through the self-persistence spine —
 `PersistableApi.capture` → `holder_snapshots`; see
 [persistence.md](./persistence.md#the-self-persistence-spine-persistable)).

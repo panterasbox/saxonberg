@@ -11,13 +11,15 @@
  *
  * ⭐ Everything a player can DO lives on the abstract root, where all
  * three bodies inherit it identically. What is here is exactly the
- * pair of capabilities no other body has:
+ * set of capabilities no other body has:
  *
  *   1. **it claims the registry slot** — `PlayerApi.registerAvatar`;
  *   2. **it drives the persistence spine** — restore-or-capture under
  *      its own identity path, plus the mortal-state backstop that
  *      makes *"a snapshot never hands back a body that cannot act"*
- *      unfalsifiable.
+ *      unfalsifiable;
+ *   3. **it saves on a timer** — the periodic autosave (sweep-2 H1): the
+ *      only body with a record is the only body that saves.
  *
  * ⚠⚠ **Narrow on the ABSTRACT, not on this class.** `instanceof` this
  * class excludes shades and circle bodies, which are the same person;
@@ -26,17 +28,18 @@
  * means *is this somebody's body*.
  *
  * ⚠ Deliberately NOT a rung. An intermediary class between the root
- * and this one would carry two members after the identity work —
- * `shouldPersist` and `startAutoSave` — and the two vessels are about
- * to disagree about the first (the sandbox-overlay build deletes
- * `SandboxAvatar`'s and keeps `ShadeAvatar`'s). A rung holding a boolean its
- * subclasses flip is an enum wearing a class, which is the `Movable`
- * mistake in a new costume.
+ * and this one would hold a boolean its subclasses flip — an enum
+ * wearing a class, which is the `Movable` mistake in a new costume. The
+ * autosave is here because only this body has it, not because the
+ * vessels switch it off.
  */
 
 import Avatar, { type AvatarInitContext } from '../../lib/character/Avatar';
 import { TemplatePaths } from '../../lib/paths';
 import { PlayerApi } from '../../api/player';
+import { ShellApi } from '../../api/shell';
+import { ScheduleApi, type ScheduleHandle } from '../../api/schedule';
+import { ExecutionContextApi } from '../../api/execution-context';
 import { PersistableApi } from '../../api/persistable';
 import { RecordApi } from '../../api/record';
 import { StuffApi } from '../../api/stuff';
@@ -221,6 +224,76 @@ export default class PrimaryAvatar extends Avatar {
    */
   public override shouldPersist(): boolean {
     return !this.isGuest && super.shouldPersist();
+  }
+
+  /* ── the periodic save (sweep-2 H1) ── */
+
+  /**
+   * Periodic auto-save handle. Started when the session arms; cleared by
+   * `onDestruct` (and by the death choreography, before its first await).
+   * Mechanism is `ScheduleApi.recurring` — the purpose-built substrate
+   * wrapper with `propagateAttribution: false` (the save isn't causally a
+   * follow-on of login) and `mode: 'fixed-delay'` (drift-tolerant).
+   *
+   * TypeScript `private` (not `#`) per the domain-code default —
+   * the mixin proxy receiver can't reach `#`-private slots.
+   */
+  private periodicSaveHandle: ScheduleHandle | null = null;
+
+  /**
+   * The body of record's session also saves on a timer: armed first, as it
+   * always was, then the rest of the session.
+   */
+  protected override armSession(): void {
+    this.startAutoSave();
+    super.armSession();
+  }
+
+  /**
+   * Install the periodic-save timer. Idempotent — calling twice is
+   * a no-op. The interval is resolved once at install time from
+   * the `world.autosave.interval` setting; mid-session changes do
+   * not restart the timer in v1.
+   */
+  public startAutoSave(): void {
+    if (this.isGuest) return; // Guests never persist — no autosave timer.
+    if (this.periodicSaveHandle !== null) return;
+    const intervalMs =
+      ShellApi.resolveSetting<number>(this, "world.autosave.interval") ??
+      5 * 60 * 1000;
+    // ⭐ The body's own upkeep: it saves itself (tropes D3), with no act.
+    this.periodicSaveHandle = ExecutionContextApi.runAsSelf(() => ScheduleApi.recurring(
+      intervalMs,
+      () => {
+        // Fire-and-forget; errors logged but don't crash the session.
+        void this.save().catch((err) => {
+          console.error(
+            `Avatar.autoSave: save failed for playerId=${this.playerId}:`,
+            err,
+          );
+        });
+      },
+      { propagateAttribution: false, mode: "fixed-delay" },
+    ));
+  }
+
+  /**
+   * Cancel the periodic-save timer. Idempotent.
+   */
+  public stopAutoSave(): void {
+    if (this.periodicSaveHandle !== null) {
+      ScheduleApi.cancel(this.periodicSaveHandle);
+      this.periodicSaveHandle = null;
+    }
+  }
+
+  /**
+   * @hook The timer goes with the body; the family's reaping follows.
+   * Chains `super`.
+   */
+  public override onDestruct(): void {
+    this.stopAutoSave();
+    super.onDestruct();
   }
 
   /**

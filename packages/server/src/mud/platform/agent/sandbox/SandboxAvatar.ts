@@ -80,11 +80,6 @@ export default class SandboxAvatar extends Avatar {
     return false;
   }
 
-  /** Vessels never install the periodic-save backstop. */
-  public override startAutoSave(): void {
-    // no-op: shouldPersist() is false; there is nothing to save.
-  }
-
   /**
    * A crossing is not a login. The vessel runs the rest of the session
    * ceremony (the client needs its connection-established payload and

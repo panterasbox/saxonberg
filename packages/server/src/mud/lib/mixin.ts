@@ -402,6 +402,8 @@ export const Mixins = {
   AroundSaveHook: 'AroundSaveHookMixin',
   AroundDeleteHook: 'AroundDeleteHookMixin',
   HasInteractive: 'HasInteractiveMixin',
+  /** ⭐ A session's life on a played body — arrival, presence, the drop, the sign-out (sweep-2 D8). */
+  Player: 'PlayerMixin',
   ClientState: 'ClientStateMixin',
   /** ⭐ The stream a played body is running (broadcast-ready D1, D17). */
   Broadcast: 'BroadcastMixin',

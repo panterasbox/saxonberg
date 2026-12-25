@@ -88,11 +88,6 @@ export default class ShadeAvatar extends IncorporealMixin(Avatar) {
     return this.getIdentityPath() !== null && this.mapOwnerKey() !== '';
   }
 
-  /** Nothing to save, so no periodic-save backstop. */
-  public override startAutoSave(): void {
-    // no-op
-  }
-
   /**
    * The shell fork carries the deceased's `alive` lifecycle across; force
    * it back. Without this a shade would read as a living body and the

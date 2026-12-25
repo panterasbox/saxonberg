@@ -44,7 +44,8 @@ import { SaxonbergClientMixin } from "../../lib/connection/SaxonbergClient";
 import { SensorMixin } from "../../lib/message/Sensor";
 import { CommandGiverMixin } from "../../lib/command/CommandGiver";
 import { AccountLink } from "../../lib/identity/AccountLink";
-import Avatar, { type ArrivalWatching } from "../../lib/character/Avatar";
+import Avatar from "../../lib/character/Avatar";
+import type { ArrivalWatching } from "../../lib/connection/Player";
 import { Refusal } from "../../lib/errors";
 import type { CommandContributions } from "../../api/command";
 import type {
