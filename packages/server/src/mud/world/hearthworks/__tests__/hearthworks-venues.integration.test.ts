@@ -536,7 +536,7 @@ describe('the cookhouse, served', () => {
     );
     employAt(maker as unknown as Stuff);
     ContainmentApi.move(maker, room);
-    const patron = makeStuff(() => new TestPatron());
+    const patron = makeStuffAtPath(() => new TestPatron(), '/test/cookhouse-patron');
     ContainmentApi.move(patron, room);
     return { room, patron, chest };
   }
@@ -556,6 +556,8 @@ describe('the cookhouse, served', () => {
     expect(slot.getMaterialPath()).toBe('/platform/idea/material/cooked');
     const payload = slot.getPayload()!;
     expect(BlendIdentity.nameOf(payload, null)).toBe('Hearty Stew');
+    // ⭐ Made to order, it is the patron's: the cook does not take it back for stock.
+    expect(payload.contentsOwner).toEqual({ kind: 'player', templatePath: '/test/cookhouse-patron' });
     expect(new BlendLabel(payload, null).amounts(slot.getMassKg())).toMatchObject({
       carb: expect.any(Number),
       protein: expect.any(Number),

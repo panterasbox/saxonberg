@@ -3034,15 +3034,10 @@ async function mintFromBuildImpl(req: BuildMintRequest): Promise<CraftOutcome> {
   if (banked.length === 0) {
     return { ok: false, reason: 'insufficient-input', detail: 'empty-build' };
   }
-  const catalogue = await requireCatalogue();
-  // What each is the making of, by its substance as well as by its own record.
-  const contributions = banked.map((c) => ({
-    ...c,
-    madeBy: [...(c.madeBy ?? []), ...catalogue.wordsMaking(c.materialPath ?? '')],
-  }));
   // ⭐ The namer a charge vessel brings with it, resolved up front: a
   // named product consults no recipe at all.
   let named: Material | null = null;
+  let contributions: readonly BuildContribution[] = banked;
   if (charge !== null && charge.getProductMaterial() !== '') {
     named = MaterialApi.materials().peek(charge.getProductMaterial()) ?? null;
     if (named === null) {
@@ -3061,17 +3056,23 @@ async function mintFromBuildImpl(req: BuildMintRequest): Promise<CraftOutcome> {
       return { ok: false, reason: 'insufficient-input', detail: 'already-compounded' };
     }
   }
-  const heats = req.heats?.length ? req.heats : [{ heatK: req.heatedToK ?? 0, after: contributions.length }];
-  const match =
-    named === null
-      ? matchBuild(
-          catalogue.allRecipes(),
-          contributions,
-          heats,
-          await mediaOf(heats, contributions),
-          await resolveDensities(contributions),
-        )
-      : null;
+  let match: BuildMatch | null = null;
+  if (named === null) {
+    const catalogue = await requireCatalogue();
+    // What each is the making of, by its substance as well as by its own record.
+    contributions = banked.map((c) => ({
+      ...c,
+      madeBy: [...(c.madeBy ?? []), ...catalogue.wordsMaking(c.materialPath ?? '')],
+    }));
+    const heats = req.heats?.length ? req.heats : [{ heatK: req.heatedToK ?? 0, after: contributions.length }];
+    match = matchBuild(
+      catalogue.allRecipes(),
+      contributions,
+      heats,
+      await mediaOf(heats, contributions),
+      await resolveDensities(contributions),
+    );
+  }
   const recipe = match?.recipe ?? null;
 
   // Weakest-link grade over the buffer, less what an off-proportion build

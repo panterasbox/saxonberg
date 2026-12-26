@@ -254,6 +254,7 @@ it reuses or generalizes.
 | N22 | `Bite` (`S/lib/metabolism/Bite.ts`); `Metabolic.roomFor(phase)` | value class · method | — | W3. *Genuinely new*: D8 asks `eat` and `eatFood` to share the arithmetic and `taste` had a third copy; searched `S/lib/metabolism`, `Bulkable`, `Quantity`. `roomFor` is `ingest`'s own cap, named |
 | N23 | `MakeupFold` (`S/lib/material/MakeupFold.ts`); `MaterialApi.advanceMakeup`; `Fresh.imparted` + `getImparted`/`setImparted`; `BLACKENING`; `KineticMixin` on `Flesh` | value class · Api static · field + 2 methods · constant · composition | *a dish's record* | W4. `MakeupFold` replaces four hand-written copies of one fold; `advanceMakeup` sits beside `foldMakeup`; `imparted` is D14's field, in the payload's own words |
 | N24 | `MouthfeelMixin` (`S/lib/material/Mouthfeel.ts`), composed by two material classes, `BracingDrink` and `PungentHerb` | capability + classes | *edibility* | *genuinely new*, in place of N16's field: a capability of a material as `Odor` and `Toxicity` are. On `EdibilityMixin` about 200 foods would answer with an empty list (P2). |
+| N25 | `RecipeSlot`, `Ingredient` (`S/lib/craft/`); slot key `massKg`; `Recipe.choose` · `choicesAmong` · `calledWith` · `workedBy` · `fit` · `getStages` · `getPeakHeatK` · `getPortions`; `Builds.getHeats`; `RecipeCatalogue.wordsMaking`; payload fields `choices`, `startedOn`; `MqlManyResult.names` | value classes · key · methods · fields | *a dish's record* / Part 4 | W6a. `RecipeSlot` replaces the bare slot shape and `Recipe.isItemSlot`; `Ingredient` replaces the tag test written three ways (`pickCandidate`, `pickItemInputs`, `carriesCategory`). No new Api member |
 | N18 | `testharness palate-stage` · `testharness body-need`; `scripts/flavor-census.ts` | test tools | — | tools the drive owes (see *Test & gate strategy*) |
 | N19 | setting `sleep.fairNight`; settings `eating.*` | settings rows | — | dials beside the shipped `sleep.goodNight` |
 
@@ -1541,6 +1542,44 @@ many), `cooking-manual.test` (toppings by hand match; two stages by hand match),
 back. *Depends on:* W2, W4 (stages). *Commit:* `feat(crafting): choices, counts, stages, a dish as an ingredient,
 cookware by what it does`.
 
+**W6a done (2026-12-26).** A recipe can leave things to the cook, ask for a dish, be worked in stretches and give the fat back; `cook … with a, b` chooses. *Where it
+lives:* `RecipeSlot` (what a slot takes), `Ingredient` (what a thing is to a recipe, one read for the gather and the pot), and on `Recipe`: `choose` · `choicesAmong` ·
+`calledWith` · `workedBy` · `fit` · `getStages`. `CraftingLogic` only asks them; `buildFit` and `carriesCategory` are gone from it. `lint:lib-statics` 326 → 325.
+
+*Re-planned here, because the premise was wrong:*
+- **D21's binder cannot say which name was missing.** `olives, mushrooms` was one MQL union, and a name nothing answered to vanished from it. An `objects` arg may say `multiple: true`
+  (a key every view could already write and no arg read): a LIST, each name resolved by itself, `MqlManyResult.names`. ⚠ Two words with no comma between are still quoted, and *and* is not a
+  separator: `cook pizza with olives and mushrooms` answers *Too many words — quote a name with a space in it*, though it is how the game says it back. Parked below.
+- **A name only a REQUIRED slot takes** was to be `not-taken`. *A pizza doesn't take cheese* is false, so the name steers that slot instead (lens 3a).
+- **D23's derived tags are out.** The union of what went in would make a bowl of stew *water* for the next boil and a martini *gin*, and even *only when all of it does* poured one mug of coffee
+  into the next (hospitality's own test caught it). A batch with no substance of its own fills only a slot that names its recipe; one that must answer to a tag names an `outputMaterial`.
+- **D23's pool rule does not keep a supper out**: every plated dish is in a used vessel, the sauce with it. The rule is `Ingredient.isOpenTo`, of whatever a recipe reaches for by itself: not a
+  batch somebody has eaten or drunk from, not somebody else's unless the cook carries it (a dish made to order is its patron's), not a loaf somebody else has bitten. Four tests.
+  ⚠ `sip` does not mark a glass as begun; `drink` and `eat` do. ⚠ Two cooks of one house cannot reach for each other's standing sauce; nothing shipped needs to.
+- **D25:** a later stretch's liquid is held out of the earlier ones, or the wine of a braise would brown in the sear. By hand the heats answer in order, each held to the boil of what was in
+  the pot by then. One heat asked of a staged row is its last stretch's; `getPeakHeatK()` is the fire it needs.
+- **`massKg`, one key more than D20 has.** No key of D20's says *weight*, which is what the fruit recipes meant: as many pieces as come to it.
+
+*For W7:* `CraftingApi.recipes().getRecipe(loaf.getRecipe())?.getPortions()` is `{ count, noun }`, and `stampBatch`'s piece arm is where `portionsLeft` is written. No stub was left. A slice should
+carry `Fresh.getImparted()` whole (it says somebody has begun it). `portionKg` is read by `eat` already.
+*For W6b:* by hand, a tangible recipe matches, with its toppings, and still lands in the dish as a pour (R14's third point); `recipe.calledWith(name, choices)` is its name. `matchBuild` is where the narrower
+tag wins a tie. Every pour banks where it was drawn from (`BuildContribution.from`).
+*For W11:* thirty-two cherries are a bowl of stewed fruit, and by hand that is thirty-two `pour`s: a picked handful wants to be one thing. *For W13a:* a lump of suet is three kilos and goes in whole.
+*For W18:* name the recipe **Pizza** and the thing *red pizza*: the refusals say the recipe's name (*A pizza takes up to three toppings.*) and the act line the thing's. A slot's name is a singular noun, because a refusal
+counts it.
+
+*The census* (`flavor-census-after-w6a.md`) moved two dishes and nothing else: **stewed orchard fruit** (two cherries → a quarter kilo: *barely sweet, barely sour* → *clearly sweet, clearly sour*; feeds 2 → 17) and
+**wine-poached fruit** (→ 0.3 kg: gains *clearly sweet*; feeds 1 → 15). Sausage and black pudding take `oneOf: [fat, suet]` and read as before.
+
+*Seen in a world* (own port, clean boot, a throwaway pizza row since removed): *You cook a red pizza with olives and cherries.* · *You eat the red pizza with olives and cherries with a spoon. It is delicious.* ·
+*There are no mushrooms in reach.* · *A pizza takes up to three toppings.* · *There's nothing to choose in a baked custard.* · a meat pot seared and then simmered, *It holds a dark pot of meat with olives, about half*,
+smelling *clearly of roast meat* · `order martini with crowsfoot`, poured by Tolla from the Crowsfoot bottle and titled to the one who ordered it. ⚠ `drink` says *You drink the a crystal-clear martini* (older than this wave).
+
+⛔ **Parked for the owner (after W6a, 2026-12-26).**
+1. **`with olives and mushrooms`** is refused, and it is how the game says it back. Proposed: *and* between two names of the list reads as a comma. No other command would change.
+2. **`cook` says *You cook a bowl.*** for every dish that is served in one, as it did before this wave: the approved line names the dish, and a pizza is the first that is not in a bowl. Proposed: *You cook a hearty stew with
+   red wine.*, the recipe's name in the approved form. Not changed: no approved line covers a bowl.
+
 **W7 — dividing.** D28–D31. *Also D69* (`get` a portion). *Files:* `S/lib/craft/{Portioned,Cuttable}.ts`, `S/platform/thing/PortionedFood.ts`,
 `S/lib/mixin.ts` (`Mixins.Portioned`), `CutController`, `SplitController`, `P/cmd/ground/split.yaml` (help),
 `C/trade-dairying/src/thing/Wheel.ts` + `wheel.yaml`, `C/trade-baking/src/thing/Loaf.ts` + loaf rows,
@@ -1652,7 +1691,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W3~~ | done | about 1 h 25 min | measured: server `tsc` 6 min 17 s; 15 packs' vitest 15 min one after another; the census 1 min 30 s; one boot after `reset:db` 12 min beside `test:near`; `test:near` 26 min (786 files) |
 | ~~W4~~ | done | about 2 h 50 min | measured: server `tsc` 3 min 52 s and 6 min 12 s alone (one run of 14 min was killed by the load guard and is void); 21 packs' vitest 12 min one after another; the census 2 to 4 min; two boots 17 min each beside `test:near`, itself 49 min (811 server files) |
 | ~~W5~~ | done | about 2 h 10 min | measured: server `tsc` 3 min 48 s and 3 min 59 s alone; the census 1 min 15 s to 2 min 11 s; boots 8 min after `reset:db`, 5 min on the kept database, 12 min beside three siblings; 12 packs' vitest about 6 min; `test:near` 30 min (868 files, one known red) |
-| W6–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
+| ~~W6a~~ | done | about 2 h 15 min | measured: server `tsc` 6 min and 5 min 23 s; the census 1 min 25 s; one boot after `reset:db` 7 min; 14 packs' vitest 10 min 30 s; `test:near` 33 min (924 files) |
+| W6b–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 
