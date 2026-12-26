@@ -19,4 +19,6 @@ data:
   electricalConductivity: 0.02
   waterActivity: 0.97
   nutrientAmounts: { carb: 320000, protein: 60000, water: 500000 }
+  # Soured to 3.8 or 4: what a ripe levain reads.
+  ph: 3.9
   tags: ["food", "levain", "culture", "baking"]

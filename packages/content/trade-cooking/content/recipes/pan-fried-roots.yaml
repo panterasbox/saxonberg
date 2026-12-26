@@ -27,7 +27,8 @@ requiresHeatK: 440
 # The fire may be fiercer than the working wants — and then the
 # outside burns while the middle is still coming. Not a decline: a
 # scorched dish is a dish you are holding.
-maxHeatK: 460
+# ⭐ Tallow stops at its smoke point (478), so in tallow no kitchen fire burns them.
+maxHeatK: 480
 medium: fat
 difficulty: standard
 discipline: cooking

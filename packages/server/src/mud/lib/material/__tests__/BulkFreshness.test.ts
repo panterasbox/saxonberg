@@ -170,6 +170,14 @@ describe('the spoilage gauge on a bulk slot', () => {
     expect(new Freshness(BulkableApi.slotFor(pot(0, null), undefined)!).senseLine(['vision'])).toBeNull();
   });
 
+  it('⭐ a formed poison poured into a clean pot is there at its share, and no more', () => {
+    const bad = BulkableApi.slotFor(pot(1, BROTH), undefined)!;
+    bad.setPayload({ formedToxins: [{ type: 'ptomaine', amount: 90 }] });
+    const good = BulkableApi.slotFor(pot(2, BROTH), undefined)!;
+    BulkableApi.transfer(bad, good, { kind: 'measure', litres: 1, mode: 'strict' });
+    expect(good.getPayload()!.formedToxins).toEqual([{ type: 'ptomaine', amount: 30 }]);
+  });
+
   it('the ingest payload carries a ptomaine dose the stored payload does not', () => {
     const slot = BulkableApi.slotFor(pot(2, BROTH), undefined)!;
     new Freshness(slot).stampLoad(0.9);
@@ -178,7 +186,8 @@ describe('the spoilage gauge on a bulk slot', () => {
     // not off a field. A formed dose is CARRIED (nothing in the
     // composition implies it); the ingredients' own doses are DERIVED.
     const toxins = (p: BulkPayload | null): readonly { type: string; amount: number }[] =>
-      new BlendLabel(p, broth).toxicity(slot.getMassKg());
+      // A portion's worth: this fixture's broth states no density to weigh by.
+      new BlendLabel(p, broth).toxicity(0.4);
 
     const stored = slot.getPayload()!;
     expect(toxins(stored).some((t) => t.type === 'ptomaine')).toBe(false);

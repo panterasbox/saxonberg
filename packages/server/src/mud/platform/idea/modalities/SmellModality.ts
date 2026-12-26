@@ -359,8 +359,10 @@ export class SmellModality extends Modality {
         PerceptionApi.aromas().loadRow(part.materialPath);
       }
     }
-    for (const part of new BlendLabel(payload, substance).parts()) {
-      this.addMaterial(part.material, amount * part.fraction, heat, into);
+    for (const { fraction, smells } of new BlendLabel(payload, substance).notes()) {
+      for (const tag of smells) {
+        addNote(into, tag.aroma, tag.strength * amountFactor(amount * fraction) * heat);
+      }
     }
   }
 

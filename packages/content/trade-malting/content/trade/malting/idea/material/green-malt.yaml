@@ -10,7 +10,7 @@
 #
 # ⚠ `waterActivity` far above the 0.60 growth floor, against kilned
 # malt's 0.45. The difference between those two numbers is the trade.
-class: /platform/idea/material/SolidFood
+extends: /stuff/idea/material/kind/cereal
 data:
   smells: [{ aroma: /base-library/aromas/food/grain/malt, strength: 100 }]
   name: green malt
@@ -29,4 +29,8 @@ data:
     protein: 70000
     fat: 12000
     sugar: 60000
+  # Soft enough to rub to chalk between finger and thumb, which is the test.
+  hardness: 1
+  # Near full from the steep.
+  waterAbsorptionCapacity: 10
   tags: [liquid, food, grain, green-malt]

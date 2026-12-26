@@ -3,7 +3,7 @@
 # that keeps for months (D9b); unweighted, it stays wetter and keeps
 # less. Nothing enumerates "hard cheese keeps" — the press drove the water
 # out.
-class: /platform/idea/material/SolidFood
+extends: /trade/dairying/idea/material/kind/cheese
 data:
   smells: [{ aroma: /base-library/aromas/food/sour/cheese, strength: 200 }]
   tastes: [{ type: sour, amount: 3 }, { type: salty, amount: 2 }]
@@ -13,11 +13,11 @@ data:
   density: 1030
   specificHeat: 3250
   thermalConductivity: 0.42
-  electricalConductivity: 0.4
-  nutrients: ["fat", "protein", "sugar", "water"]
   nutrientAmounts: { fat: 120000, protein: 110000, sugar: 15000, water: 700000 }
   spoilActivationEnergy: 60000
   waterActivity: 0.99
+  # Cheddared to 5.2 or 5.4 before it is salted.
+  ph: 5.3
   tags: ["food", "dairy", "perishable", "curd", "firm-curd"]
   drainSetting:
     days: 0.5

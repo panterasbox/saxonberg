@@ -34,6 +34,8 @@ import {
   Contamination,
   type PathogenBehavior,
 } from '../../../lib/material/Contaminable';
+import { MakeupFold } from '../../../lib/material/MakeupFold';
+import type { Piecewise } from '../../../lib/Trajectory';
 import { BlendLabel } from '../../../lib/metabolism/BlendLabel';
 import type { BulkPayload } from '../../../lib/bulk/Bulkable';
 import type { ToxinTag } from '../../../lib/metabolism/Metabolic';
@@ -256,8 +258,9 @@ export class MaterialLogic extends ApiLogic {
     payload: BulkPayload | null,
     blend: Material | null,
     hostKg: number,
+    swallowedKg: number,
   ): readonly ToxinTag[] {
-    return new BlendLabel(payload, blend).toxicity(hostKg);
+    return new BlendLabel(payload, blend).toxicity(hostKg, swallowedKg);
   }
 
   // ---------- the serving (ceramics re-plan R1-D1) ----------
@@ -303,18 +306,34 @@ export class MaterialLogic extends ApiLogic {
   /** See {@link MaterialApi.foldMakeup}. */
   @CallSecurity(MaterialApiCallers)
   public foldMakeup(parts: readonly MakeupPart[]): CompositionEntry[] {
-    const kgByPath = new Map<string, number>();
+    const fold = new MakeupFold();
     for (const part of parts) {
       if (!(part.kg > 0)) continue;
-      for (const e of makeupOfImpl(part.material, part.makeup)) {
-        kgByPath.set(e.materialPath, (kgByPath.get(e.materialPath) ?? 0) + e.fraction * part.kg);
-      }
+      for (const e of makeupOfImpl(part.material, part.makeup)) fold.add(e, part.kg);
     }
-    const total = [...kgByPath.values()].reduce((a, b) => a + b, 0);
-    if (!(total > 0)) return [];
-    return [...kgByPath]
-      .map(([materialPath, kg]) => ({ materialPath, fraction: kg / total }))
-      .filter((e) => e.fraction > MAKEUP_EPSILON);
+    const total = fold.total();
+    return total > 0 ? fold.entries(total) : [];
+  }
+
+  /** See {@link MaterialApi.advanceMakeup}. */
+  @CallSecurity(MaterialApiCallers)
+  public advanceMakeup(
+    entries: readonly CompositionEntry[],
+    trajectory: Piecewise,
+    ceilingK: number,
+  ): readonly CompositionEntry[] {
+    const peak = Math.max(...trajectory.stretches.map((s) => Math.max(s.startValue, s.target)));
+    if (!(Math.min(peak, ceilingK) > FLAVOR_FLOOR_K)) return entries;
+    let moved = false;
+    const next = entries.map((e) => {
+      const m = MaterialApi.materials().peek(e.materialPath);
+      const kinetics = m !== null && MixinApi.hasKinetic(m) ? m.getKinetics() : null;
+      const changes = kinetics?.advancePart(e.changes, trajectory, ceilingK) ?? e.changes;
+      if (changes === e.changes) return e;
+      moved = true;
+      return { ...e, changes };
+    });
+    return moved ? next : entries;
   }
 }
 
@@ -322,6 +341,9 @@ export class MaterialLogic extends ApiLogic {
 
 /** The smallest fraction of a makeup worth keeping. */
 const MAKEUP_EPSILON = 1e-6;
+
+/** Below this (K) no food changes in flavor by heat, however long you wait: hot to the hand. */
+const FLAVOR_FLOOR_K = 323;
 
 /**
  * The one expansion behind {@link MaterialApi.makeupOf}: the record, else
@@ -345,7 +367,14 @@ function makeupOfImpl(
   const rest = 1 - sum;
   if (self === '' || !(rest > MAKEUP_EPSILON)) return entries;
   const mine = entries.find((e) => e.materialPath === self);
-  if (mine) mine.fraction += rest;
+  if (mine) {
+    // The rest of it is the same matter, and no heat has been recorded on it.
+    const fold = new MakeupFold();
+    fold.add(mine, 1);
+    fold.add({ materialPath: self, fraction: rest }, 1);
+    Object.assign(mine, { changes: undefined }, fold.entries()[0]);
+    if (mine.changes === undefined) delete mine.changes;
+  }
   else entries.push({ materialPath: self, fraction: rest });
   return entries;
 }

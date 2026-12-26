@@ -4,15 +4,13 @@
 # seed. Eating it routes the carbs to satiation AND the ptomaine dose
 # into the digestion pool, which absorbs into the burden over time —
 # leaving a window to `vomit` it before it absorbs.
-class: /platform/idea/material/SolidFood
+extends: /stuff/idea/material/food/trail-ration
 data:
   smells: [{ aroma: /base-library/aromas/living/rot, strength: 100 }]
   name: spoiled ration
   keywords: [spoiled, ration, food]
   appearance: a greying, sour-smelling ration
   density: 900
-  thermalConductivity: 0.3
-  specificHeat: 2500
   # ⭐ The basic tastes (closed five-word set). Nothing authors what a
   # DISH tastes like — `taste` derives that from what went in, projected
   # through the taster's own palate. See docs/subsystems/crafting.md.
@@ -26,12 +24,11 @@ data:
   # is the head start, and the gauge adds what grows from here.
   spoilActivationEnergy: 80000
   waterActivity: 0.95
-  nutrients: [carb]
-  nutrientAmounts:
-    water: 120000
-    carb: 480000
-    protein: 150000
-    fat: 200000
   toxicity:
     - { type: ptomaine, amount: 700 }
+  # The ration it was, gone soft with the damp that turned it; and what the
+  # bacteria made is acid.
+  hardness: 1
+  waterAbsorptionCapacity: 40
+  ph: 4.8
   tags: [food, spoiled]

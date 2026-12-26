@@ -1,0 +1,47 @@
+# ⭐ The CHEESE kind — curd, drained and ripened as far as it goes (food-and-drink W4).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/SolidFood
+data:
+  spoilActivationEnergy: 70000
+  electricalConductivity: 0.4
+  nutrients: ["fat", "protein", "sugar", "water"]
+  # A young cheese gives under a thumb and comes back; a tenth, in texture
+  # tests on semi-hard cheese. A tenth of a megapascal breaks it.
+  hardness: 0.1
+  toughness: 0.02
+  elasticity: 10
+  # It crumbles or tears. Only a pulled curd has a grain.
+  cleavability: 0.1
+  # Fat and water between them: Choi and Okos' densities fall about 4e-4 a
+  # kelvin for a cheese's mix; a third of that along a line.
+  thermalExpansion: 1.4e-4
+  # A wedge left in brine takes up a few percent.
+  waterAbsorptionCapacity: 3
+  wetStrength: 0.9
+  # One serving: 30 g, the label's figure for cheese.
+  servingKg: 0.03
+  # ⭐ Under a fire the top blisters and browns; the rest only melts.
+  kinetics:
+    - key: browning
+      order: 1
+      rate: [[415, 0], [430, 1.5], [450, 4.5], [470, 14], [485, 40], [500, 250], [520, 700], [600, 3000]]
+      flavor:
+        fades: [sour]
+        gains:
+          - { taste: umami, amount: 2 }
+          - { taste: bitter, amount: 0.01 }
+          - { aroma: /base-library/aromas/food/toasted-cheese, amount: 1200 }
+    - key: charring
+      order: 1
+      rate: [[480, 0], [500, 0.3], [520, 1.2], [560, 8], [600, 20], [650, 40], [700, 90], [900, 1000]]
+      flavor:
+        after: 0.25
+        fades: [umami, sweet, sour]
+        gains:
+          - { taste: burnt, amount: 45 }
+          - { taste: bitter, amount: 0.6 }
+          - { aroma: /base-library/aromas/food/burning, amount: 3000 }

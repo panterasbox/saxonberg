@@ -32,9 +32,11 @@ outputMaterial: /trade/cooking/idea/material/tallow
 outputApplication: bulk
 outputPortionL: 0.4
 requiresHeatK: 373
-# ⚠ No ceiling, and there was one (420 K) that nothing read until a batch in a
-# crock could scorch (food-and-drink W2). Every kitchen fire in the game burns
-# hotter, so it was not a decision: it was every crock of tallow ruined.
+# ⭐ Over any household fire, a stove or a brazier (750 K) included, the running
+# fat keeps the pot; a forge (1300 K) burns the cracklings and the fat with them.
+# ⚠ Never below a kitchen's own fires: at 420 K every crock came out ruined,
+# and with poor tallow nobody can fry.
+maxHeatK: 1000
 difficulty: easy
 discipline: cooking
 # ⭐ Rendering is greasy work (cleanliness D6): the hands and the apron

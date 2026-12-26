@@ -3,21 +3,17 @@
 # Gut-like in spoilage (the gut row's own constants: 50 kJ/mol at a_w
 # 0.99) — it goes off while you are holding it, which is why it is dried.
 # The `vell` tag is what the dairying trade's rennet recipe asks for.
-class: /platform/idea/material/Flesh
+extends: /stuff/idea/material/kind/soft-tissue
 data:
   smells: [{ aroma: /base-library/aromas/food/sour, strength: 100 }]
   name: vell
   keywords: [vell, stomach]
   density: 1050
-  specificHeat: 3500
-  thermalConductivity: 0.4
   hardness: 1
   toughness: 2
-  electricalConductivity: 0.2
   waterAbsorptionCapacity: 30
   tastes: [{ type: sour, amount: 10 }, { type: salty, amount: 8 }]
   spoilActivationEnergy: 50000
-  waterActivity: 0.99
   nutrients: [protein, water]
   nutrientAmounts:
     water: 780000

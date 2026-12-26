@@ -125,15 +125,16 @@ function labelFaceOf(host: Stuff): LabelFace | null {
   // parts, over the piece's own mass — else a wholemeal loaf and a white one
   // are both "bread" and read alike. An empty makeup is the material's own.
   const makeup = MixinApi.isComposition(host) ? host.getMakeup() : [];
+  const record = { ...(MixinApi.isFresh(host) ? host.getImparted() : {}), makeup: [...makeup] };
   const kg = host.getMass().rawValue();
   const edible = MixinApi.hasEdibility(own);
   return {
     edible,
-    nutrientAmounts: new BlendLabel({ makeup: [...makeup] }, own).amounts(kg),
+    nutrientAmounts: new BlendLabel(record, own).amounts(kg),
     // A food's poisons are its parts' too: beer bread is a little drunk.
     toxicity:
       edible && makeup.length > 0
-        ? MaterialApi.blendToxicity({ makeup: [...makeup] }, own, kg)
+        ? MaterialApi.blendToxicity(record, own, kg)
         : MixinApi.hasToxicity(own) ? own.getToxicity() : [],
   };
 }

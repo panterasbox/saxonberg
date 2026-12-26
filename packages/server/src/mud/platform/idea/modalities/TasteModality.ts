@@ -45,10 +45,12 @@ export class TasteModality extends Modality {
       thing.hasInteriorBulk() &&
       !thing.isBulkEmpty('interior')
     ) {
-      payload = thing.getBulkPayload('interior');
-      material = thing.getBulkMaterial('interior');
+      // The rot first: reading it brings the vessel's own heat up to now, and
+      // what that heat did to the parts is in the record read after it.
       const rot = new Freshness(thing.getBulk('interior')).rotNote();
       if (rot) add(rot.aroma, rot.ou);
+      payload = thing.getBulkPayload('interior');
+      material = thing.getBulkMaterial('interior');
     } else if (MixinApi.isTangible(thing)) {
       material = thing.getMaterial();
       if (MixinApi.isFresh(thing)) {
@@ -64,15 +66,11 @@ export class TasteModality extends Modality {
     }
 
     const amounts = new Map<string, number>();
-    for (const { material: part, fraction } of new BlendLabel(payload, material).parts()) {
-      if (MixinApi.hasEdibility(part)) {
-        for (const tag of part.getTastes()) {
-          amounts.set(tag.type, (amounts.get(tag.type) ?? 0) + tag.amount * fraction);
-        }
+    for (const { fraction, tastes, smells } of new BlendLabel(payload, material).notes()) {
+      for (const tag of tastes) {
+        amounts.set(tag.type, (amounts.get(tag.type) ?? 0) + tag.amount * fraction);
       }
-      if (MixinApi.hasOdor(part)) {
-        for (const tag of part.getSmells()) add(tag.aroma, tag.strength * fraction);
-      }
+      for (const tag of smells) add(tag.aroma, tag.strength * fraction);
     }
     // ⭐ A cure is tasted: what it took up is salt.
     const solute = payload?.water?.solute ?? 0;

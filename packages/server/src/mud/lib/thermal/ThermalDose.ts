@@ -55,6 +55,8 @@ import { WorldClockApi } from '../../api/worldclock';
 import { AppApi } from '../../api/app';
 import { TemplatePaths } from '../paths';
 import { Decay } from '../Decay';
+import { Piecewise } from '../Trajectory';
+import { MaterialApi } from '../../api/material';
 import type { MarkupAugmenter } from '../../api/mml';
 import { CraftingApi } from '../../api/crafting';
 
@@ -139,8 +141,8 @@ function dial(key: string, fallback: number): number {
   }
 }
 
-/** The senses doneness answers to: you see it and you smell it. */
-const DONENESS_CHANNELS: readonly string[] = ['vision', 'smell'];
+/** The senses doneness answers to: you see it, you smell it and you taste it. */
+const DONENESS_CHANNELS: readonly string[] = ['vision', 'smell', 'taste'];
 
 /**
  * The player-facing phrase per band (never a raw number — the
@@ -159,6 +161,17 @@ const SCORCHED_PHRASE = 'The outside is scorched black.';
 
 /** The band a ruined working's output is written down to. */
 const RUINED_BAND = 'poor';
+
+/**
+ * ⭐ What being burnt through does to the parts of a food (food-and-drink
+ * D15): a minute at a black heat. One fact, so a thing that reads *burnt
+ * through, black and bitter* tastes it, and goes on tasting it when it is
+ * scraped into the next pot. The mint applies it to a working that scorched
+ * (`stampBatch`), the gauge to a thing left on too long.
+ */
+export const BLACKENING = new Piecewise([
+  { fromS: 0, toS: DOSE_DEFAULTS.SCORCHED_AT_S, startValue: 900, target: 900, tau: 0 },
+]);
 
 /**
  * Append the doneness line(s) to a host's long description. A host that
@@ -365,8 +378,11 @@ export class ThermalDose {
     if (!(doseS > 0)) return 0;
     if (recipe === null) {
       // No working to be judged against — read against one reference
-      // minute, enough to tell a warmed thing from a cooked one.
-      return doseS / 60;
+      // minute, enough to tell a warmed thing from a cooked one. ⚠ And no
+      // more than that: nobody said how long was too long, so time alone
+      // overdoes it and only a black heat burns it (`isScorched`). Three
+      // minutes at the boil used to read *burnt through* on a raw cut.
+      return Math.min(doseS / 60, DOSE_DEFAULTS.BAND_OVERDONE_AT);
     }
     const wanted =
       ThermalDose.wantedDoseS(recipe.getRequiresHeatK(), recipe.getHoldS());
@@ -655,6 +671,7 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
       this._reconcilingDose = true;
       try {
         const ceilingK = ThermalDose.ceilingFor(this.doseRecipe());
+        const wasRuined = this.isRuined();
         if (nowS > this.doseClockStamp) {
           // ⭐ Integrate the dose over the body's PUBLISHED temperature
           // trajectory, not a single constant-ambient reconstruction. Each
@@ -684,7 +701,10 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
           this.doseClockStamp = nowS;
           this.doseSampleK = currentK;
         }
-        this.writeDownIfRuined();
+        if (this.isRuined()) {
+          if (!wasRuined) this.blacken();
+          this.writeDown();
+        }
       } finally {
         this._reconcilingDose = false;
       }
@@ -704,21 +724,36 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
      * ⚠ No new terminal object and no burnt template: burnt is **the
      * object with the band**. The player is holding the loaf they ruined.
      */
-    private writeDownIfRuined(): void {
+    private writeDown(): void {
       const self = this as unknown as Stuff;
       if (!MixinApi.isGraded(self)) return;
-      const ruined =
-        ThermalDose.isScorched(this._scorchS) ||
-        ThermalDose.bandFor(
-          ThermalDose.donenessOf(this._doseS, this.doseRecipe()),
-        ) === 'burnt';
-      if (!ruined) return;
       const graded = self as unknown as {
         getGradeBand(): string;
         setGradeBand(band: string): void;
       };
       if (graded.getGradeBand() === RUINED_BAND) return;
       graded.setGradeBand(RUINED_BAND);
+    }
+
+    /** Burnt through, or scorched black, by the dose as it is stored. */
+    private isRuined(): boolean {
+      return (
+        ThermalDose.isScorched(this._scorchS) ||
+        ThermalDose.bandFor(
+          ThermalDose.donenessOf(this._doseS, this.doseRecipe()),
+        ) === 'burnt'
+      );
+    }
+
+    /** ⭐ Its parts char as it is ruined, once ({@link BLACKENING}): the taste of it. */
+    private blacken(): void {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isComposition(self) || !MixinApi.isTangible(self)) return;
+      const material = self.getMaterial();
+      if (material === null || !MixinApi.hasEdibility(material)) return;
+      const parts = MaterialApi.makeupOf(material, self.effectiveMakeup());
+      const black = MaterialApi.advanceMakeup(parts, BLACKENING);
+      if (black !== parts) self.setMakeup(black);
     }
 
     /** This host's live temperature (K). */

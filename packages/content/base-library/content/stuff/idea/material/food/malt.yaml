@@ -33,4 +33,11 @@ data:
     protein: 100000
     fat: 20000
     sugar: 80000
+  # Kilned, a corn crumbles between the teeth: a quarter of raw barley's 20.
+  hardness: 5
+  toughness: 0.4
+  # A dry corn drinks half its weight, as the grist it is ground to.
+  waterAbsorptionCapacity: 50
+  # Kilning brings a little acid on: a pale malt's wort is 5.8 or so.
+  ph: 5.8
   tags: [solid, food, grain, malt]

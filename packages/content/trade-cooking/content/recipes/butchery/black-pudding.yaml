@@ -35,6 +35,8 @@ inputSlots:
 # loin in a pudding is as wasteful as stewing it anywhere else.
 medium: water
 requiresHeatK: 360
+# The water it simmers in stops at its boil, whatever is under the pot.
+maxHeatK: 373
 holdS: 5400
 toolCapabilities: [pot]
 outputApplication: tangible

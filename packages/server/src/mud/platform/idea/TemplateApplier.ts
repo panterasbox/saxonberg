@@ -82,6 +82,7 @@ import { Idea } from '../../lib/stuff/Idea';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { Marshaller } from '../../lib/persistence/Marshaller';
 import { TemplatePaths } from '../../lib/paths';
+import { AROMA_PATH_SHAPE } from '../../lib/perception/Aroma';
 import { DiagnosticApi } from '../../api/diagnostics';
 
 import type { BoundaryRole } from '../../lib/security/BoundaryRole';
@@ -144,7 +145,9 @@ export default class TemplateApplier extends Idea {
     const nested = (v: unknown, depth: number): void => {
       if (depth > 6) return;
       if (typeof v === 'string') {
-        if (v.startsWith('/')) out.push(v);
+        // An aroma is a document, not a row: nothing to stand up here (a
+        // flavor change's `fades` and `gains`; a nose reads it on use).
+        if (v.startsWith('/') && !AROMA_PATH_SHAPE.test(v)) out.push(v);
       } else if (Array.isArray(v)) {
         for (const x of v) nested(x, depth + 1);
       } else if (v !== null && typeof v === 'object') {

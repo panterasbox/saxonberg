@@ -1,14 +1,13 @@
 # Fruit flesh — sugary-water plant tissue. The substance an apple is
 # made of. Edible by default; the carrying detached tissue is NOT an
 # Organism even though its parent tree is.
-class: /platform/idea/material/SolidFood
+extends: /stuff/idea/material/kind/fruit
 data:
   smells: [{ aroma: /base-library/aromas/food/fruit, strength: 100 }]
   name: fruit-flesh
   keywords: [fruit-flesh]
   density: 870
   specificHeat: 3700
-  thermalConductivity: 0.5
   # ⭐ The basic tastes (closed five-word set). Nothing authors what a
   # DISH tastes like — `taste` derives that from what went in, projected
   # through the taster's own palate. See docs/subsystems/crafting.md.
@@ -18,8 +17,9 @@ data:
   # steeply this food answers to warmth; `waterActivity` is how much of its
   # water a microbe can actually use. Under the 0.60 floor nothing grows.
   # Fruit spoils by its own sugars: high a_w, moderate temperature answer.
-  spoilActivationEnergy: 65000
   waterActivity: 0.97
   nutrients: ["sugar", "water", "fiber"]
   nutrientAmounts: { water: 850000, sugar: 110000, fiber: 20000 }
+  # An apple's: 3.3 to 4.0 (the FDA's approximate-pH table).
+  ph: 3.6
   tags: ["tissue", "plant", "fruit", "mixture", "organic", "edible"]

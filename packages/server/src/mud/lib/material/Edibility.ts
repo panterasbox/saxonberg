@@ -37,7 +37,8 @@ export interface TasteTag {
 /**
  * Detection thresholds, g/kg: order-of-magnitude literature figures. They are
  * why a little bitter cuts through a lot of sugar. Physiology, closed with the
- * list they extend.
+ * list they extend. ⭐ `burnt` is the one word a tongue has that no substance
+ * may author: only heat puts it there (a `charring` change's gain, D15).
  */
 export const TASTE_THRESHOLDS: Readonly<Record<string, number>> = {
   sweet: 5,
@@ -45,6 +46,7 @@ export const TASTE_THRESHOLDS: Readonly<Record<string, number>> = {
   sour: 0.5,
   bitter: 0.005,
   umami: 0.3,
+  burnt: 1,
 };
 
 /**
@@ -59,6 +61,7 @@ export const TASTE_HEDONICS: Readonly<Record<string, HedonicCurve>> = {
   sour: { peak: 0.6, width: 1, valence: 1 },
   umami: { peak: 1.2, width: 1.5, valence: 1 },
   bitter: { peak: 0, width: 3, valence: -1 },
+  burnt: { peak: 0, width: 2, valence: -1 },
 };
 
 export interface Edibility {

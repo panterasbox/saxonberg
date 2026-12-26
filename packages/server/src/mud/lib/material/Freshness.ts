@@ -955,6 +955,17 @@ function lightScopeOf(host: Stuff): (Stuff & Container) | null {
     : null;
 }
 
+/**
+ * ⭐ What a food holds that is no part of its makeup: the poison its spoiling
+ * formed, what was dissolved in what it was made of, the smoke of the fire it
+ * was cured over, and the heat it was worked at. In a pool's own words
+ * (`BulkPayload`), so a loaf and the dough it came from say it alike.
+ */
+export type ImpartedMatter = Pick<
+  BulkPayload,
+  'formedToxins' | 'dissolvedToxins' | 'dissolvedAromatics' | 'cookedAtK'
+>;
+
 export interface Fresh {
   /** Current microbial load `[0, 1]` (reconciles on read). */
   getMicrobialLoad(): number;
@@ -968,6 +979,10 @@ export interface Fresh {
   reconcileFreshness(): void;
   /** Everything about this item that must reach a mouth. See the impl. */
   ingestPayload(): BulkPayload | null;
+  /** ⭐ What is in it that no ingredient names ({@link ImpartedMatter}). */
+  getImparted(): Readonly<ImpartedMatter>;
+  /** Write that outright: the making's (`stampBatch`). An empty record is none. */
+  setImparted(value: Readonly<ImpartedMatter> | null): void;
   /**
    * Set the load outright and re-stamp — the cook's kill step, and the
    * test seam. Not the growth path: growth only ever happens in the
@@ -980,6 +995,7 @@ export interface Fresh {
   _microbialLoad: number;
   freshnessClockStamp: number;
   rottenSince: number;
+  imparted: ImpartedMatter | null;
 }
 
 export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
@@ -992,6 +1008,7 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
       _microbialLoad: { persistent: true },
       freshnessClockStamp: { persistent: true, clock: 's' },
       rottenSince: { persistent: true, runtimeState: true, clock: 's' },
+      imparted: { persistent: true, runtimeState: true },
     };
 
     /** Derived spoilage band line appended to the host's long description. */
@@ -1003,6 +1020,8 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
     public freshnessClockStamp = 0;
     /** Game-seconds it first read ROTTEN; `0` = it has not. */
     public rottenSince = 0;
+    /** See {@link ImpartedMatter}; `null` = nothing (the sparse default). */
+    public imparted: ImpartedMatter | null = null;
 
     /** Reentry guard — a reconcile must never recurse through a read. */
     private _reconcilingFreshness = false;
@@ -1032,7 +1051,8 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
      * is made of (⭐ always: a plain cut of meat is itself, whole, so no
      * reader needs an arm for food with no parts), the spoilage dose and
      * the pathogens, the mark (maker, grade, recipe, when, from what), what
-     * the heat did, and the cure. (The food's MASS, which the makeup's
+     * the heat did, the cure, and what the making put in it ({@link
+     * ImpartedMatter}: smoke, and a poison formed before it was baked). (The food's MASS, which the makeup's
      * servings are read against, is the caller's to pass with the ingest —
      * it is the host's, not the payload's.)
      *
@@ -1043,9 +1063,13 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
      */
     public ingestPayload(): BulkPayload | null {
       const self = this as unknown as Stuff;
+      // ⭐ Its heat first: a cut on a spit has gone on cooking since anybody
+      // looked, and what that did to it is in the makeup read below.
+      if (MixinApi.isThermal(self)) self.getTemperature();
       const material = MixinApi.isTangible(self) ? self.getMaterial() : null;
       if (!material) return null;
       const record: BulkPayload = {
+        ...this.imparted,
         makeup: MaterialApi.makeupOf(
           material,
           MixinApi.isComposition(self) ? self.effectiveMakeup() : undefined,
@@ -1074,6 +1098,21 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
         Freshness.withDose(record, material, this.getMicrobialLoad()),
         MixinApi.isContaminable(self) ? self.getPathogenLoads() : {},
       );
+    }
+
+    public getImparted(): Readonly<ImpartedMatter> {
+      return this.imparted ?? {};
+    }
+
+    public setImparted(value: Readonly<ImpartedMatter> | null): void {
+      const kept: ImpartedMatter = {};
+      if (value?.formedToxins?.length) kept.formedToxins = value.formedToxins.map((t) => ({ ...t }));
+      if (value?.dissolvedToxins?.length) kept.dissolvedToxins = value.dissolvedToxins.map((t) => ({ ...t }));
+      if (value?.dissolvedAromatics?.length) {
+        kept.dissolvedAromatics = value.dissolvedAromatics.map((t) => ({ ...t }));
+      }
+      if ((value?.cookedAtK ?? 0) > 0) kept.cookedAtK = value!.cookedAtK;
+      this.imparted = Object.keys(kept).length > 0 ? kept : null;
     }
 
     public rotNote(): SmellNote | null {

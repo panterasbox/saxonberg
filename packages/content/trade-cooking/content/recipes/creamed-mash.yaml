@@ -30,6 +30,8 @@ outputAppearance: a soft pale mash, glossy with fat and milk
 outputApplication: edible
 outputPortionL: 0.4
 requiresHeatK: 373
-maxHeatK: 393
+# ⭐ On a range with its vents open (500 K) the roots catch and brown in the
+# pot, and it is a browner mash. A stove roaring under it burns it.
+maxHeatK: 520
 difficulty: easy
 discipline: cooking

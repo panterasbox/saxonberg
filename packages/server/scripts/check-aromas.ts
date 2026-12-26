@@ -18,6 +18,9 @@
  *      not itself an aroma — except a GROUPING folder directly under `aromas/`
  *      (row-folders D3), which holds roots — a `parent:` naming an aroma in the SAME pack (the
  *      folder says it — move the file), or a `parent:` beside a parent folder;
+ *   1c. the same for an aroma a flavor change brings or takes away
+ *      (`kinetics[].flavor`: a browning that gains a smell nothing defines
+ *      would be a browning nobody ever smells);
  *   2. `smells:` or `burning:` on a row whose class cannot hold one (a plain
  *      `Material`), because the applier would drop the key silently;
  *   3. a `tastes:` entry in the old word-list shape, or naming a word outside
@@ -100,6 +103,16 @@ function aromasIn(data: unknown, into: { field: string; aroma: unknown }[] = [])
       if (pathKey && Array.isArray(value)) {
         for (const tag of value) {
           into.push({ field: key, aroma: (tag as Record<string, unknown>)?.[pathKey] });
+        }
+      } else if (key === 'flavor' && value && typeof value === 'object') {
+        // A flavor change on a `kinetics:` entry (food-and-drink D10): what it
+        // brings, and what it takes away by path.
+        const { fades = [], gains = [] } = value as { fades?: unknown[]; gains?: Record<string, unknown>[] };
+        for (const note of fades) {
+          if (String(note).includes('/')) into.push({ field: 'flavor.fades', aroma: note });
+        }
+        for (const gain of gains) {
+          if ('aroma' in gain) into.push({ field: 'flavor.gains', aroma: gain.aroma });
         }
       } else {
         aromasIn(value, into);

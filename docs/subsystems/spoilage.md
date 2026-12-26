@@ -485,8 +485,7 @@ is the right number.
   own working `done` and only physics afterwards takes it past.
 
 `lint:doneness` gates both silent failures: a cookable working that
-states no ceiling (census-then-ratchet, 17 today, driven to 0 when the
-kitchen's roster is ceilinged), and a bread row on a class that cannot
+states no ceiling (0; edible is what the material's class composes), and a bread row on a class that cannot
 stale.
 
 ## ⭐⭐ Staling — the THIRD clock, and it runs the other way
@@ -564,7 +563,18 @@ running toward completion and decides QUALITY. They point opposite ways in
 the cold, which is the lesson. Nor maturation: there the VESSEL runs a
 profile on its contents on purpose; here the substance changes on its own.
 
-**Next (not yet built):** liquids. Cane juice inverts in the tub faster
+⭐⭐ **A change with a `flavor:` runs on a PART of a food, not on the good** (food-and-drink W4). `flavor: { after, fades, gains }` says what it
+does to taste and smell; its extent lives on the makeup entry (`CompositionEntry.changes`), folded by mass in every pour, mix and craft
+(`MakeupFold`). Cooking, browning, caramelizing, an allium's sweetening and charring are stated once each on the food kinds
+(`…/material/kind/*`). The mint applies the working's heat for the recipe's hold; after that the body's own thermal clock does
+(`Thermal.reconcileParts`), a pool stopping at the boil of the liquid in it, which is why nothing browns in a pot of soup.
+`BlendLabel.notes()` is what the tongue and the nose read. Burnt through or scorched blackens the parts (`BLACKENING`), so what `look` calls
+burnt tastes burnt, and nobody likes it.
+
+⭐ **A piece keeps what its makeup cannot say** (`Fresh.imparted`): smoke, dissolved doses, the working's heat, and the poison spoiling
+formed, which is mg in a 0.4 kg portion and goes by what is swallowed.
+
+**Next (not yet built):** a pool's own changes (as against its parts'). Cane juice inverts in the tub faster
 than the cut stalk; that is a field on the bulk payload, reconciled by the
 vessel. It was held out of the sugar build because juice losing grade in
 the estate's cistern over a shift could tip its strike into blackstrap.

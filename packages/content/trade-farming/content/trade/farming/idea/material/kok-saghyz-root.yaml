@@ -1,6 +1,6 @@
 # Russian dandelion root — the root that carries rubber. `rubber-root` is
 # the tag the milling recipe's slot matches.
-class: /platform/idea/material/SolidFood
+extends: /stuff/idea/material/kind/vegetable
 data:
   smells: [{ aroma: /base-library/aromas/living/earth, strength: 10 }]
   name: dandelion root
@@ -8,13 +8,11 @@ data:
   appearance: pale fleshy root threaded with white
   density: 800
   thermalConductivity: 0.3
-  hardness: 1
   toughness: 1
   specificHeat: 3200
   electricalConductivity: 1.0e-4
   waterAbsorptionCapacity: 60
   tastes: [{ type: bitter, amount: 0.1 }]
-  spoilActivationEnergy: 60000
   waterActivity: 0.95
   nutrients: [carb]
   nutrientAmounts:

@@ -1,2 +1,5 @@
 # Fresh cut meat.
+# ⭐ A hint of it is only fresh; much of it is a butcher's floor, and nobody's
+# supper. A kind that eats its meat raw says so on its own palate.
 discipline: butchery
+liking: { peak: 0.3, width: 1.6, valence: 1 }

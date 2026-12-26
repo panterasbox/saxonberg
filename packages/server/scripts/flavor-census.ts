@@ -444,7 +444,7 @@ interface Made {
 const leafOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 
 /** One recipe, made once by one cook from reference inputs; throws with the reason it cannot be. */
-async function make(shelf: Shelf, cat: RecipeCatalogue, craftAs: CraftAs, recipe: Recipe): Promise<Made> {
+async function make(shelf: Shelf, cat: RecipeCatalogue, craftAs: CraftAs, recipe: Recipe, fireK = recipe.getRequiresHeatK()): Promise<Made> {
   const kitchen = makeStuff(() => new CensusKitchen()) as unknown as Stuff & Container;
   const cook = makeStuff(() => new CensusCook());
   ContainmentApi.move(cook as never, kitchen as never);
@@ -510,10 +510,11 @@ async function make(shelf: Shelf, cat: RecipeCatalogue, craftAs: CraftAs, recipe
   }
   if (recipe.getOutputApplication() !== 'tangible') put(await StuffApi.clone<Stuff>(recipe.getOutputTemplate()));
   if (recipe.getRequiresHeatK() > 0) {
-    cook.fireK = recipe.getRequiresHeatK();
+    cook.fireK = fireK;
     await StuffApi.singleton<Material>(OAK);
     const oven = makeStuff(() => new Oven());
     oven.setFuelCapacityKg(20);
+    oven.setBurnTemperatureK(fireK);
     oven.fuelBed = { [OAK]: 10 };
     put(oven);
     if (!oven.isLit()) oven.ignite();
@@ -559,6 +560,30 @@ async function recipeLine(made: Made): Promise<string> {
   return `| **${cell(made.name)}** \`${made.id}\` | ${cell(made.from)} | ${r.taste} | ${r.smell} | ${r.liking} | ${r.label} |`;
 }
 
+/** ⭐ The fires a kitchen really has (`burnTemperatureK`): what a cook gets who does not touch the damper. */
+const KITCHEN_FIRES: readonly { name: string; kelvin: number }[] = [
+  { name: 'an oven or a range, vents open (500 K)', kelvin: 500 },
+  { name: 'a stove (650 K)', kelvin: 650 },
+];
+
+/** One dish off each of {@link KITCHEN_FIRES}, or why not. */
+async function fireLine(shelf: Shelf, cat: RecipeCatalogue, craftAs: CraftAs, recipe: Recipe): Promise<string> {
+  const cells: string[] = [];
+  for (const { kelvin } of KITCHEN_FIRES) {
+    if (kelvin < recipe.getRequiresHeatK()) {
+      cells.push('not hot enough');
+      continue;
+    }
+    try {
+      const r = await readingOf((await make(shelf, cat, craftAs, recipe, kelvin)).output);
+      cells.push(`${r.taste} — ${r.liking}`);
+    } catch (err) {
+      cells.push(reasonOf(err));
+    }
+  }
+  return `| **${cell(recipe.getName())}** | ${cells.join(' | ')} |`;
+}
+
 /** Take the census and write its page; returns the file's path. The caller holds the clock still. */
 export async function takeFlavorCensus(stage: string, craftAs: CraftAs): Promise<string> {
   installV1QuantityMarshallers();
@@ -597,6 +622,12 @@ export async function takeFlavorCensus(stage: string, craftAs: CraftAs): Promise
     }
     await run(recipe, recipe.getOutputApplication() === 'edible' ? plated : made);
   }
+  const fires: string[] = [];
+  for (const recipe of recipes) {
+    if (recipe.getRequiresHeatK() > 0 && (await isFoodRecipe(shelf, recipe))) {
+      fires.push(await fireLine(shelf, cat, craftAs, recipe));
+    }
+  }
   const materials: string[] = [];
   for (const path of shelf.foods) {
     const m = await StuffApi.singleton<Material>(path);
@@ -619,6 +650,9 @@ export async function takeFlavorCensus(stage: string, craftAs: CraftAs): Promise
     '## The bar\'s menu', '', ...HEAD, ...bar, '',
     '## Plated dishes', '', ...HEAD, ...plated, '',
     '## Everything else made to be eaten or drunk, and what goes into it', '', ...HEAD, ...made, '',
+    '## The cooked ones, over the fires a kitchen has', '',
+    'Above, every fire held exactly what the recipe asks for. Here nobody touched the damper.', '',
+    `| dish | ${KITCHEN_FIRES.map((f) => f.name).join(' | ')} |`, `|---|${KITCHEN_FIRES.map(() => '---|').join('')}`, ...fires, '',
     '## Could not be made', '', ...(cannot.length > 0 ? cannot : ['Nothing.']), '',
     '## Food materials', '',
     'Each poured alone, 0.4 L in an open vessel. The label is what that holds.', '',

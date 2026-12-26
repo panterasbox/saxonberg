@@ -59,9 +59,11 @@ describe('the kitchen takes dairy by category', () => {
     expect(recipe('trade-cooking', 'toasted-cheese').inputSlots.map((s) => s.category)).toContain('cheese');
   });
 
-  it('⭐ the custard has a ten-kelvin window, and over it it curdles', () => {
+  it('⭐ the custard wants a range damped right down (375 K), and with the vents open (500 K) it curdles', () => {
     const c = recipe('trade-cooking', 'baked-custard');
-    expect((c.maxHeatK ?? 0) - (c.requiresHeatK ?? 0)).toBe(10);
+    expect(c.requiresHeatK).toBeLessThan(375);
+    expect(c.maxHeatK).toBeGreaterThan(375);
+    expect(c.maxHeatK).toBeLessThan(500);
   });
 
   it('a milk dough is the same dough — it bakes into the shipped loaf', () => {

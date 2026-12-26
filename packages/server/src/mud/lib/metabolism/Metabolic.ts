@@ -1874,14 +1874,17 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       // ⭐ A blend's dose is its parts' servings in the HOST it is drunk
       // from (ceramics re-plan R1-D1): a full martini glass gives 26 a
       // sip, a half-drunk one 13. No host named, the swallow is its own.
+      // ⭐ What spoiling FORMED goes by what was swallowed: a bite of a bad
+      // loaf is a bite's worth, and all of them together are the loaf's.
       const kg =
         hostKg ?? (litres * material.getDensity().rawValue()) / 1000;
-      for (const tox of MaterialApi.blendToxicity(payload, material, kg)) {
+      const swallowedKg = (litres * (material.getDensity().rawValue() || 1000)) / 1000;
+      for (const tox of MaterialApi.blendToxicity(payload, material, kg, swallowedKg)) {
         if (tox.amount <= 0) continue;
         pools[tox.type] = (pools[tox.type] ?? 0) + tox.amount;
       }
       // ⭐⭐ **And the dissolved half, which scales with how much you
-      // drank.** An authored or formed tag is a dose per serving, so one
+      // drank.** An authored tag is a dose per serving, so one
       // ingest adds it once however large the sip. A dissolved tag is a
       // CONCENTRATION, so the dose is the concentration times the litres —
       // which is the whole reason a badly-cut bottle hurts the person who

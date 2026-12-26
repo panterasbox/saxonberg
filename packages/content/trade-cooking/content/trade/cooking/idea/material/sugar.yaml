@@ -1,12 +1,11 @@
 # Sugar — the pantry's; the syrup's input (tag `sugar`).
-class: /platform/idea/material/SolidFood
+extends: /stuff/idea/material/kind/sugar
 data:
   name: sugar
   keywords: [sugar]
   appearance: "white granulated sugar"
   density: 1600
   thermalConductivity: 0.3
-  specificHeat: 1250
   # ⭐ The basic tastes (closed five-word set). Nothing authors what a
   # DISH tastes like — `taste` derives that from what went in, projected
   # through the taster's own palate. See docs/subsystems/crafting.md.

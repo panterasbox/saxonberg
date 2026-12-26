@@ -39,7 +39,9 @@ import { HotReloadApi } from './hot-reload';
 import { MaterialLogic } from '../platform/idea/api/MaterialLogic';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
-import { TestOnly } from '../lib/security/decorators';
+import { CallSecurity, TestOnly } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import type { Piecewise } from '../lib/Trajectory';
 import DirtCatalogue from '../platform/idea/catalogue/DirtCatalogue';
 import DecayEnvironmentCatalogue from '../platform/idea/catalogue/DecayEnvironmentCatalogue';
 import MaterialCatalogue from '../platform/idea/catalogue/MaterialCatalogue';
@@ -529,14 +531,16 @@ export class MaterialApi {
    *
    * ⚠ A **formed** toxin rides past the heat filter unless its author
    * marked it labile — heat stops growth, it does not un-poison what the
-   * growth already produced.
+   * growth already produced. ⭐ It goes by the `swallowedKg` of it, so a bite
+   * of a bad loaf carries a bite's share.
    */
   public static blendToxicity(
     payload: BulkPayload | null,
     blend: Material | null,
     hostKg: number,
+    swallowedKg = hostKg,
   ): readonly ToxinTag[] {
-    return logic().blendToxicity(payload, blend, hostKg);
+    return logic().blendToxicity(payload, blend, hostKg, swallowedKg);
   }
 
   // ---------- the serving ----------
@@ -587,6 +591,23 @@ export class MaterialApi {
    */
   public static foldMakeup(parts: readonly MakeupPart[]): CompositionEntry[] {
     return logic().foldMakeup(parts);
+  }
+
+  /**
+   * ⭐⭐ **What heat does to a food's flavor is one rule** (food-and-drink
+   * D12, D13): each part of `entries` changes at its own material's rates
+   * (`Kinetics`, a change with a `flavor:`) over `trajectory`, and the same
+   * list comes back when nothing in it did. The craft calls it once for the
+   * working; a body calls it for every hot stretch after. `ceilingK` is the
+   * most the parts can reach: a pot with water in it stops at the boil.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static advanceMakeup(
+    entries: readonly CompositionEntry[],
+    trajectory: Piecewise,
+    ceilingK = Number.POSITIVE_INFINITY,
+  ): readonly CompositionEntry[] {
+    return logic().advanceMakeup(entries, trajectory, ceilingK);
   }
 
   /**

@@ -21,7 +21,9 @@ data:
   _materialPath: /stuff/idea/material/food/bread
   mass: 0.8
   # By mass fraction of the loaf — 6.4 : 1.5 servings of 100 g, and the salt.
+  # ⭐ And it has been baked: what the oven did to the flour (`changes`), which
+  # is the whole of why it smells of bread and not of a flour sack.
   makeup:
-    - { materialPath: /stuff/idea/material/food/cereal/wheat-flour, fraction: 0.8025 }
-    - { materialPath: /stuff/idea/material/food/cereal/bran, fraction: 0.1875 }
+    - { materialPath: /stuff/idea/material/food/cereal/wheat-flour, fraction: 0.8025, changes: { cooking: 1, browning: 0.9 } }
+    - { materialPath: /stuff/idea/material/food/cereal/bran, fraction: 0.1875, changes: { cooking: 1, browning: 0.9 } }
     - { materialPath: /stuff/idea/material/mineral/salt, fraction: 0.01 }

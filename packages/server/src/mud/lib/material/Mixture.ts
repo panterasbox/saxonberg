@@ -20,6 +20,13 @@ import { MaterialLogic } from '../../platform/idea/api/MaterialLogic';
 export interface CompositionEntry {
   materialPath: string;
   fraction: number;
+  /**
+   * ⭐ What heat has done to THIS share of the matter, by change: the extent,
+   * `0..1`, of each flavor change its material undergoes (`cooking`,
+   * `browning`, …; `Kinetics`). Sparse, and only ever on food: an entry
+   * nothing has cooked carries no field at all.
+   */
+  changes?: Readonly<Record<string, number>>;
 }
 
 export interface Mixture {

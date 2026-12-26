@@ -6,7 +6,7 @@
 # one that makes it interesting: offal is what you feed an animal today
 # because it will not keep until tomorrow. A higher activation energy
 # means it answers more steeply to warmth.
-class: /platform/idea/material/Flesh
+extends: /stuff/idea/material/kind/soft-tissue
 data:
   smells: [{ aroma: /base-library/aromas/food/flesh/offal, strength: 300 }]
   name: offal
@@ -18,7 +18,6 @@ data:
   tastes: [{ type: umami, amount: 3 }, { type: bitter, amount: 0.02 }]
   # Faster than muscle: more available water, more enzyme, less structure.
   spoilActivationEnergy: 92000
-  waterActivity: 0.99
   nutrients: [protein]
   nutrientAmounts:
     water: 730000

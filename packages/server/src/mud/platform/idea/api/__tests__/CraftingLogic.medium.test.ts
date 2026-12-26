@@ -766,7 +766,8 @@ describe('the working resets the spoilage load (P4)', () => {
     // Sterile — it will keep as long as anything cooked keeps…
     expect(new Freshness(slot).load()).toBe(0);
     // …and poisonous, because it was rotten when it went in.
-    const dose = new BlendLabel(slot.getPayload()!, null).toxicity(slot.getMassKg()).find((t) => t.type === 'ptomaine');
+    // (A portion's worth: this fixture's fare states no density to weigh by.)
+    const dose = new BlendLabel(slot.getPayload()!, null).toxicity(0.4).find((t) => t.type === 'ptomaine');
     expect(dose).toBeTruthy();
     expect(dose!.amount).toBeGreaterThan(0);
     // ⚠ And the formed dose authors no lability, so re-heating the

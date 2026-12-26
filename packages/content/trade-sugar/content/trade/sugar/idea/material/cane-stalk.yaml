@@ -41,6 +41,15 @@ data:
         - [0.1, "It is turning — a day off the stalk."]
         - [0.25, "It is inverted, gone sour at the cut ends."]
       senses: [vision]
+  # Woody rind over a pith full of juice: it splits down the joint, and bends
+  # a little first.
+  elasticity: 3
+  cleavability: 0.6
+  thermalExpansion: 1.0e-4
+  waterAbsorptionCapacity: 20
+  wetStrength: 1
+  # Fresh cane juice is 5.2 to 5.4.
+  ph: 5.3
   tags: ["solid", "food", "cane", "perishable", "once-living"]
   biologicalSource:
     speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum

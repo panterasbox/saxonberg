@@ -18,4 +18,6 @@ data:
   spoilActivationEnergy: 60000
   waterActivity: 0.9
   nutrientAmounts: {water: 870000, sugar: 40000, vitamin-c: 130}
+  # Cranberries, 2.3 to 2.5 (the FDA table).
+  ph: 2.4
   tags: ["solid", "food", "produce", "cranberry", "fruit"]

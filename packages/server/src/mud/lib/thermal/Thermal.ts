@@ -75,6 +75,7 @@ import { KineticRecord } from "../material/KineticRecord";
 import type { Fusion } from "../material/Fusion";
 import type { MarkupAugmenter } from "../../api/mml";
 import type { Composition } from "../material/Composition";
+import type { CompositionEntry } from "../material/Mixture";
 import { Grade } from "../craft/Grade";
 import { Evaporation } from "../material/Evaporation";
 import { DetachedError } from "../errors";
@@ -1462,6 +1463,10 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
           this.stampedTemperatureK,
           0,
         );
+        // ⭐ Its doneness starts counting here too. Begun at the first LOOK, a
+        // loaf nobody checked for six hours in the oven read *raw*.
+        const body = this as unknown as Stuff;
+        if (MixinApi.isDosed(body)) body.reconcileDose();
         return;
       }
 
@@ -1481,6 +1486,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       // ⭐ No far-past guard (sleep D14, review of !756): every body integrates its whole gap.
 
+      const driftFromS = this.thermalClockStamp;
       this._thermalReconciling = true;
       try {
         const tau = this.getTau().rawValue();
@@ -1552,11 +1558,44 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       // a crucible in a furnace and a loaf on a shelf are ONE rule. One
       // lookup that answers no for every material that declares nothing.
       this.reconcileKineticRecord();
+      // ⭐⭐ …and each PART of a food goes on changing while it is hot.
+      this.reconcileParts(driftFromS, nowS);
       // ⭐ …and a wet coat on it fuses when the body reaches its heat
       // (ceramics M6) — a glaze laid on bisque, glost-fired.
       this.reconcileCoats();
       // ⭐ …and a brittle body heated or cooled too fast cracks (M5).
       this.reconcileShock();
+    }
+
+    /**
+     * ⭐⭐ **What is hot goes on cooking** (food-and-drink D13): the parts of a
+     * food, and of a food this vessel holds, change in flavor along the
+     * stretch this reconcile has just drifted — a pan left on the hob, a loaf
+     * left in the oven. Every hot second is billed once, by the body's own
+     * clock, because this is the one place that clock moves; so nothing else
+     * is stored. The making's own heat is the mint's (`stampBatch`).
+     *
+     * ⭐ A pool with water in it stops at the boil, whatever the fire under it
+     * is: which is all of why nothing ever browned in a pot of soup.
+     */
+    private reconcileParts(fromS: number, toS: number): void {
+      const self = this as unknown as Stuff;
+      const curve = (): Piecewise => this.thermalRing().window(fromS, toS, this.stampedTemperatureK);
+      if (MixinApi.isComposition(self) && MixinApi.isTangible(self)) {
+        const material = self.getMaterial();
+        if (material !== null && MixinApi.hasEdibility(material)) {
+          const parts = MaterialApi.makeupOf(material, self.effectiveMakeup());
+          const next = MaterialApi.advanceMakeup(parts, curve());
+          if (next !== parts) self.setMakeup(next);
+        }
+      }
+      if (!MixinApi.isBulkable(self) || !self.hasInteriorBulk() || self.isBulkEmpty('interior')) return;
+      const held = self.getBulkMaterial('interior');
+      if (held === null || !MixinApi.hasEdibility(held)) return;
+      const payload = self.getBulkPayload('interior');
+      const parts = MaterialApi.makeupOf(held, payload?.makeup);
+      const next = MaterialApi.advanceMakeup(parts, curve(), boilingAmong(parts));
+      if (next !== parts) self.setBulkPayload('interior', { ...payload, makeup: [...next] });
     }
 
     /**
@@ -1744,7 +1783,10 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
      * own. `null` with no material.
      */
     private kineticsOf(source: Material | null) {
-      return source !== null && MixinApi.hasKinetic(source) ? source.getKinetics() : null;
+      const kinetics = source !== null && MixinApi.hasKinetic(source) ? source.getKinetics() : null;
+      // A food's flavor changes run on its parts ({@link reconcileParts}); a
+      // material with nothing else is inert here and keeps no record.
+      return kinetics !== null && kinetics.changes().length > 0 ? kinetics : null;
     }
 
     private kineticSource(): Material | null {
@@ -2405,6 +2447,21 @@ const PENDING_CASTS = new Set<Promise<unknown>>();
 const CROPS_MINTING = new Map<string, { kg: number }>();
 /** Game-seconds in a game-day — a spent liquor's `drainDays`. */
 const SECONDS_PER_GAME_DAY = 86_400;
+
+/** The share of a pool a liquid must be before the pool boils at its boil. */
+const WET_SHARE = 0.1;
+
+/** The heat a pool of these parts cannot pass, K: the boil of the liquid in it. */
+function boilingAmong(parts: readonly CompositionEntry[]): number {
+  let ceilingK = Number.POSITIVE_INFINITY;
+  for (const { materialPath, fraction } of parts) {
+    if (fraction < WET_SHARE) continue;
+    const m = MaterialApi.materials().peek(materialPath);
+    const boils = m !== null && MixinApi.hasVolatility(m) ? m.getBoilingPoint().rawValue() : 0;
+    if (boils > 0) ceilingK = Math.min(ceilingK, boils);
+  }
+  return ceilingK;
+}
 
 /** `look` reads each change in words, through the senses its row names. */
 function kineticAugmenter(

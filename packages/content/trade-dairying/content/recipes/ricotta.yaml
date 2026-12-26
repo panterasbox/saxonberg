@@ -1,7 +1,8 @@
 # Ricotta (dairy D15) — "cooked again": whey brought nearly to the boil
 # gives up the last of its protein as a soft curd, ladled into a basket to
 # drain. What a cheesemaker does with the whey the pigs would otherwise
-# get. No ceiling: whey stops at its own boil.
+# get. The whey holds itself at its own boil over any kitchen fire; a forge
+# burns it to the bottom of the pot (`maxHeatK`).
 name: Ricotta
 keywords:
 - ricotta
@@ -18,6 +19,7 @@ outputApplication: bulk
 outputMaterial: /trade/dairying/idea/material/ricotta
 outputPortionL: 0.3
 requiresHeatK: 358
+maxHeatK: 700
 holdS: 600
 difficulty: standard
 discipline: dairying

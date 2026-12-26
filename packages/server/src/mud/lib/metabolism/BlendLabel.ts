@@ -51,6 +51,8 @@
 import type { BulkPayload } from '../bulk/Bulkable';
 import type { ToxinTag } from './Metabolic';
 import type Material from '../material/Material';
+import type { TasteTag } from '../material/Edibility';
+import type { OdorTag } from '../perception/Aroma';
 import { MaterialApi } from '../../api/material';
 import { MixinApi } from '../../api/mixin';
 import { TemplatePaths } from '../paths';
@@ -70,10 +72,17 @@ declare module '../bulk/Bulkable' {
      * ptomaine a spoiled batch grew. Nothing in the composition implies
      * them, so they cannot derive. ⚠ Heat does not touch these: it stops
      * growth, it does not un-poison what the growth produced.
+     *
+     * ⭐ `amount` is mg in one PORTION of this matter ({@link
+     * FORMED_PORTION_KG}), so a pour carries it unchanged, a bite carries its
+     * share, and the bites of a loaf add up to the loaf.
      */
     formedToxins?: ToxinTag[];
   }
 }
+
+/** The portion a formed toxin's amount is in, kg: what one `eat` takes of a stew. */
+const FORMED_PORTION_KG = 0.4;
 
 /** The smallest uncovered share worth hearing the substance itself at. */
 const UNCOVERED_EPSILON = 1e-6;
@@ -82,6 +91,15 @@ const UNCOVERED_EPSILON = 1e-6;
 export interface FoodPart {
   material: Material;
   fraction: number;
+  /** What heat has done to it, by change (`CompositionEntry.changes`). */
+  changes?: Readonly<Record<string, number>>;
+}
+
+/** What one part of a food tastes and smells of, and its share of the mass. */
+export interface FoodNotes {
+  fraction: number;
+  tastes: readonly TasteTag[];
+  smells: readonly OdorTag[];
 }
 
 /** What one payload over one held material feeds you and poisons you with. */
@@ -107,7 +125,7 @@ export class BlendLabel {
     for (const part of this.payload?.makeup ?? []) {
       covered += part.fraction;
       const material = MaterialApi.materials().peek(part.materialPath);
-      if (material) out.push({ material, fraction: part.fraction });
+      if (material) out.push({ material, fraction: part.fraction, changes: part.changes });
     }
     const own = this.substance;
     if (own === null) return out;
@@ -118,6 +136,22 @@ export class BlendLabel {
       out.push({ material: own, fraction: 1 - covered });
     }
     return out;
+  }
+
+  /**
+   * ⭐⭐ What each part tastes and smells of NOW: its row's own notes, moved by
+   * what heat has done to it (`Kinetics.flavorOf`). The tongue and the nose
+   * both read this, so a note cannot reach one and miss the other.
+   */
+  public notes(): FoodNotes[] {
+    return this.parts().map(({ material, fraction, changes }) => {
+      const raw = {
+        tastes: MixinApi.hasEdibility(material) ? material.getTastes() : [],
+        smells: MixinApi.hasOdor(material) ? material.getSmells() : [],
+      };
+      const kinetics = MixinApi.hasKinetic(material) ? material.getKinetics() : null;
+      return { fraction, ...(kinetics?.flavorOf(raw, changes) ?? raw) };
+    });
   }
 
   /** Whether anything went in that the record names. */
@@ -163,8 +197,8 @@ export class BlendLabel {
   /**
    * The per-ingest toxin doses for `hostKg` of this blend: the parts' own,
    * scaled by their servings in that mass and filtered by the heat the
-   * working reached, PLUS whatever the making or the keeping formed (those
-   * are per ingest, unscaled).
+   * working reached, PLUS whatever the making or the keeping formed, in the
+   * share of it that is `swallowedKg` (the whole of it, for a label).
    *
    * ⭐ The **selective** kill, preserved verbatim from the blend step: a
    * dose the author marked heat-labile is destroyed once the working
@@ -172,7 +206,7 @@ export class BlendLabel {
    * the pot honestly; so does a formed ptomaine, which is not an
    * ingredient's dose at all.
    */
-  public toxicity(hostKg: number): readonly ToxinTag[] {
+  public toxicity(hostKg: number, swallowedKg = hostKg): readonly ToxinTag[] {
     const heatK = this.payload?.cookedAtK ?? 0;
     const out = new Map<string, ToxinTag>();
     const add = (tox: ToxinTag, servings: number): void => {
@@ -203,7 +237,7 @@ export class BlendLabel {
     // make every toxin behave like ptomaine.
     for (const tox of this.payload?.formedToxins ?? []) {
       if (tox.labileAtK !== undefined && tox.labileAtK <= heatK) continue;
-      add(tox, 1);
+      add(tox, swallowedKg / FORMED_PORTION_KG);
     }
     return [...out.values()];
   }

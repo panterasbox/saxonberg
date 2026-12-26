@@ -15,6 +15,5 @@ data:
   name: breast-white
   keywords: [breast, white]
   work: 0.1
-  waterActivity: 0.99
   composition:
     - { materialPath: /stuff/idea/material/organic/animal-fat, fraction: 0.03 }

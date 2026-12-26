@@ -37,7 +37,7 @@ import { BulkableApi } from "../../api/bulk";
 import { MaterialApi } from "../../api/material";
 import { StuffApi } from "../../api/stuff";
 import { Contamination } from "../material/Contaminable";
-import { Freshness } from "../material/Freshness";
+import { Freshness, type ImpartedMatter } from "../material/Freshness";
 import type Material from "../material/Material";
 import { PourTargetMixin, type PourAnswer, type PourRequest } from "../bulk/PourTarget";
 import { Grade } from "./Grade";
@@ -125,10 +125,11 @@ export interface BuildContribution {
    */
   makeup?: readonly CompositionEntry[];
   /**
-   * What was DISSOLVED in a pour (a badly-cut spirit's methanol, a peated
-   * malt's smoke), banked for the same reason. Absent ⇒ nothing was.
+   * What was IN it that no ingredient names (a badly-cut spirit's methanol, a
+   * peated malt's smoke, the poison a bad batch had formed), banked for the
+   * same reason. Absent ⇒ nothing was.
    */
-  dissolved?: Pick<BulkPayload, "dissolvedToxins" | "dissolvedAromatics">;
+  imparted?: Readonly<ImpartedMatter>;
 }
 
 /** Public method surface contributed by {@link ManualBuildMixin}. */
@@ -358,11 +359,12 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
             freshnessLoad,
             pathogenLoads,
             makeup: poured?.makeup,
-            ...(poured?.dissolvedToxins || poured?.dissolvedAromatics
+            ...(poured?.dissolvedToxins || poured?.dissolvedAromatics || poured?.formedToxins
               ? {
-                  dissolved: {
+                  imparted: {
                     dissolvedToxins: poured.dissolvedToxins,
                     dissolvedAromatics: poured.dissolvedAromatics,
+                    formedToxins: poured.formedToxins,
                   },
                 }
               : {}),
@@ -390,6 +392,7 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
             return { ok: false, reason: "ingredient-gone", facts: { source: ingredient, target } };
           }
           const count = MixinApi.isStackable(ingredient) ? ingredient.getQuantity() : 1;
+          const freshnessLoad = MixinApi.isFresh(ingredient) ? ingredient.getMicrobialLoad() : 0;
           this.addContribution({
             measureL: 0,
             gradeBand: MixinApi.isGraded(ingredient) ? ingredient.getGradeBand() : "fair",
@@ -400,7 +403,8 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
             tags: [...material.getTags()],
             materialPath: material.getTemplatePath() ?? undefined,
             pathogenLoads: MixinApi.isContaminable(ingredient) ? ingredient.getPathogenLoads() : {},
-            freshnessLoad: MixinApi.isFresh(ingredient) ? ingredient.getMicrobialLoad() : 0,
+            freshnessLoad,
+            ...(MixinApi.isFresh(ingredient) ? { imparted: ingredient.getImparted() } : {}),
             // A loaf dropped in the pot is still flour and salt.
             makeup: MixinApi.isComposition(ingredient) ? ingredient.effectiveMakeup() : undefined,
           });

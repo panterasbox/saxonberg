@@ -1,7 +1,7 @@
 # Ricotta — "cooked again": the whey's last protein, coaxed out by heat
 # (dairy D15, the `ricotta` recipe). What a cheesemaker does with the whey
 # the pigs would otherwise get.
-class: /platform/idea/material/SolidFood
+extends: /trade/dairying/idea/material/kind/cheese
 data:
   smells: [{ aroma: /base-library/aromas/food/milk, strength: 30 }]
   tastes: [{ type: sweet, amount: 30 }]
@@ -11,9 +11,8 @@ data:
   density: 1030
   specificHeat: 3900
   thermalConductivity: 0.5
-  electricalConductivity: 0.4
-  nutrients: ["fat", "protein", "sugar", "water"]
   nutrientAmounts: { fat: 100000, protein: 110000, sugar: 30000, water: 740000 }
-  spoilActivationEnergy: 70000
   waterActivity: 0.98
+  # Set by heat, hardly soured: 5.6 to 6.
+  ph: 5.9
   tags: ["food", "dairy", "perishable", "cheese", "ricotta"]

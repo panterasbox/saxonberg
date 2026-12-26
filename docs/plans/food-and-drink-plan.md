@@ -252,6 +252,7 @@ it reuses or generalizes.
 | N21 | `ManaOven` (`C/arcana/src/thing/ManaOven.ts`); `shedsSoil` on `FloorMixin`; `replaceableBy: 'any'`; `SensationCatalogue`, `PlaceSettingCatalogue` and their two gated accessors | class · field · value · catalogues | — | W0: probes 4, 8, 11, 3 |
 | N20 | `Portioned.takeAway` (D69); recipe key `pours` (D70) | method + schema key | *slices* | `get … from` and the menu line are shipped |
 | N22 | `Bite` (`S/lib/metabolism/Bite.ts`); `Metabolic.roomFor(phase)` | value class · method | — | W3. *Genuinely new*: D8 asks `eat` and `eatFood` to share the arithmetic and `taste` had a third copy; searched `S/lib/metabolism`, `Bulkable`, `Quantity`. `roomFor` is `ingest`'s own cap, named |
+| N23 | `MakeupFold` (`S/lib/material/MakeupFold.ts`); `MaterialApi.advanceMakeup`; `Fresh.imparted` + `getImparted`/`setImparted`; `BLACKENING`; `KineticMixin` on `Flesh` | value class · Api static · field + 2 methods · constant · composition | *a dish's record* | W4. `MakeupFold` replaces four hand-written copies of one fold; `advanceMakeup` sits beside `foldMakeup`; `imparted` is D14's field, in the payload's own words |
 | N18 | `testharness palate-stage` · `testharness body-need`; `scripts/flavor-census.ts` | test tools | — | tools the drive owes (see *Test & gate strategy*) |
 | N19 | setting `sleep.fairNight`; settings `eating.*` | settings rows | — | dials beside the shipped `sleep.goodNight` |
 
@@ -1375,6 +1376,67 @@ food trades, new aroma rows (`roasted`, `caramel`, `burnt-sugar`, `char`, cooked
 extents; a brick's entry is byte-identical), `Thermal.pool-composition.test`, `lint:reconcile-chains`. Census run 3.
 *Depends on:* W2. *Commit:* `feat(food): browning, caramel, char and slow sweetness — kinetics on the makeup`.
 
+**W4 done (2026-12-25).** Heat now changes what a food tastes and smells of, part by part, and nothing says boiled food cannot brown: the water in the pot
+caps the heat, and `browning` is zero there. *Where it lives:* `flavor:` on a kinetic change; extents on the makeup entry (`changes`); `MakeupFold` (one fold where
+there were four copies); `Kinetics.advancePart` / `flavorOf`; `MaterialApi.advanceMakeup` over a whole makeup; `BlendLabel.notes()`, read by the tongue and the nose alike.
+
+*Re-planned here, because the premise was wrong:*
+- **D13's `Kinetics.advanceParts(entries, …)` cannot be a `Kinetics` method**: each entry answers to its own material's kinetics, and a static would raise
+  `lint:lib-statics`. The one-part step is `Kinetics.advancePart`; the walk over a list sits beside `foldMakeup` on `MaterialApi` (a new static, not in the plan's table; it states its gate).
+- **No `changesCheckedS`.** The vessel's own thermal clock moves in one place and bills every second once, so the parts are walked there (`Thermal.reconcileParts`), for a
+  piece and a pool alike. Risk 2's fallback was not needed.
+- **`cooking` is a curve, not the 373 K / z 33 K dose.** That law cooks a cut through in a sixth of a second on 500 K iron. Held back by how fast heat gets in, a
+  ten-second sear leaves the middle raw, which is what tells a sear from a roast.
+- **`charring` starts to be tasted a quarter of the way in** (`flavor.after`), and at 500 K, not 480: every oven in the game holds 500, so 480 would have burnt every loaf.
+- **`fades: [smells]`** means whatever the row itself smells of raw, so a kind says it once for members that differ.
+- **Burnt is one fact.** A working or a wait that ruins a thing blackens its parts (`BLACKENING`), so what `look` calls *burnt through, black and bitter* tastes it, and still
+  does when scraped into the next pot. `burnt` is a word of the tongue that only heat can put there. ⚠ A thing made by no recipe is no longer *burnt through* by time
+  alone: three minutes at the boil used to do that to a raw cut. Only a black heat burns it now; `look` says *a little too much heat* at worst.
+
+*A piece keeps what its makeup cannot say* (D14): `Fresh.imparted` holds smoke, dissolved doses, the working's heat and formed poison, in the pool's own words, on `FreshnessMixin`,
+which already answers for the piece at the mouth. A loaf of bad dough is sterile, poisonous and signed. **A formed poison is mg in a 0.4 kg portion now**, and goes by what is
+swallowed: a stew is as it was, a sip is a sip's worth, and the bites of a loaf add up to the loaf. Cooking a bad dish twice used to clean it, and so did cooking out staph; neither does now. Nor does topping up one pot from another, which
+dropped the poured dose. ⚠ The gauge `look` reads began at the first look, so a loaf nobody checked for six hours read *raw* while it tasted of charcoal (seen in the world): it starts with the thing's own heat now.
+
+*Gates.* `lint:doneness` looked for a flag no row has stated since the decomposition: **0 edible materials → 204**. It found four unceilinged workings, now stated (black pudding,
+tallow, ricotta, scalded milk), and it fails if it ever finds none again. `lint:aromas` reads flavor changes. **`lint:material-classes` 6948 → 6494: the larder waves have 454 gaps of room.**
+`lint:row-repeats` ideas 1742 → 1740. Figures are on the kinds `soft-tissue`, `vegetable`, `allium` (no members until W10), `fruit`, `sugar`, `cereal`, `dough`, `cheese`; `boilingPoint` on
+juices and milk was left blank on purpose, because a pan of milk would then boil away to nothing.
+
+*Rows changed because the heat told the truth.* Ovens and ranges hold 500 K with the vents open, so roasted roots, toasted cheese, toasted ration and both mashes take up to 520 K (they were ruined
+on every kitchen fire), and pan-fried roots 480, over tallow's own limit. ⭐ Custard (380 K), the warm-through and the smoke-cure still want a damped fire: that is their lesson. The shop loaves say they were baked. The smoke-cure
+imparts smoke. An egg smells of egg, not of flesh.
+
+*The cooked dishes* (`flavor-census-after-w4.md`, which now also cooks each dish at 500 K and at 650 K). Smell is what a nose with no training says.
+
+| dish | before | after | why |
+|---|---|---|---|
+| broth | barely umami · flesh | faintly umami · cooked meat | simmering draws the savor out |
+| seared cut | faintly umami · flesh | faintly umami, barely bitter · roast meat | brown outside, raw in the middle |
+| hearth roast, fine roast | faintly umami · flesh | clearly umami, barely to faintly bitter · clearly of roast meat | cooked through and browned |
+| fried cutlet | faintly umami · flesh | clearly umami, barely bitter · clearly of roast meat | the same, in fat |
+| warmed-through cut | faintly umami · flesh, delicious | the same words, only *good* | it is not cooked, and reads so |
+| stew | faintly sweet, barely umami and bitter · flesh | faintly sweet, barely umami · cooked meat | the roots' bitterness cooks out |
+| boiled roots, mashes | faintly sweet, barely bitter · earth | faintly to clearly sweet · vegetables | the earth goes, the sugar comes |
+| roasted roots, fried roots | faintly sweet, barely bitter · earth | clearly sweet · roast vegetables | browned and beginning to caramelize |
+| lean loaf | clearly salty · barely of grain | clearly salty, faintly sweet · clearly of bread | crust |
+| flatbread | clearly salty · barely of grain | clearly salty, barely sweet · clearly of bread | crust |
+| dog bread | faintly umami · flesh, indifferent | faintly umami and bitter · roast meat, delicious | the offal is cooked |
+| toasted cheese, toasted ration | salty · grain, smoke | salty, barely bitter · clearly of toast | toast |
+| stewed fruit | barely sweet and sour · cherry | the same · stewed fruit | |
+| smoked cut | faintly umami · flesh | faintly umami · smoke | a piece keeps smoke now |
+| **anything, too fierce a fire** | as the dish | strongly bitter, clearly burnt · clearly of burning — **revolting** | |
+
+**No bar line moved:** all 26 read word for word as after W3; nothing at the bar is cooked.
+
+*New words for the owner to read.* The tongue: **burnt**. The nose: **burning · cooked fish · cooked onions · egg · cooked egg · porridge · roast meat · roast vegetables · stewed fruit · toast · toasted cheese ·
+vegetables**. Anybody can now name **bread**, **cooked meat** and **caramel**, which only a baker, a cook and a refiner could; so maple and birch syrup, which their rows have always said smell of caramel, now read *of caramel* to everyone.
+Raw meat is liked less than it was (*good*, not *delicious*).
+
+*For the next waves.* W5: a gain takes `taste` or `aroma`; add `sensation` to `KineticGain` and to `BlendLabel.notes()`. W6: a stage is one `advanceMakeup` call in `cookedMakeup`. W10: onion and garlic extend `kind/allium`;
+herbs (`EdibleHerb`) have no kinetics, so a boiled herb does not fade yet. ⚠ A pot of stew on a roaring stove never boils dry: a mixture has no boil of its own. ⚠ The one-shot records the recipe's heat as `cookedAtK` and
+the hand build the fire's, as before this wave: the flavor extents agree, that figure does not.
+
 **W5 — the mouth's other senses.** D16–D19, the burnt-tongue affliction row and its taste gate (G9's numbers as
 settings). *Files:* `C/platform/content/kinds/craft/sensation.yaml`, `S/lib/perception/{Sensation,Flavor}.ts`, the
 catalogue, `S/lib/material/Edibility.ts`, `TasteModality`, `Palate.ts` (notes only), taste's word tables,
@@ -1500,7 +1562,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W1~~ | done | 80 min | measured: about 25 of it waiting for a free `tsc` and a loaded box. Server `tsc` 7 min and it needs an 8 GB heap (4 GB dies); one boot 9 min; `test:near` with a gate script touched runs every gate test, about 14 min |
 | ~~W2~~ | done | 2 h 05 min | measured: server `tsc` 4–6 min (once blocked by a sibling's); `test:near` 25 min on a loaded box (585 files); 18 packs' vitest 11 min; one owned wire world 6 min to boot after `reset:db`, then `WIRE_KEEP_WORLD=1` and `WIRE_SERVER_URL` to try again without a boot |
 | ~~W3~~ | done | about 1 h 25 min | measured: server `tsc` 6 min 17 s; 15 packs' vitest 15 min one after another; the census 1 min 30 s; one boot after `reset:db` 12 min beside `test:near`; `test:near` 26 min (786 files) |
-| W4–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min |
+| ~~W4~~ | done | about 2 h 50 min | measured: server `tsc` 3 min 52 s and 6 min 12 s alone (one run of 14 min was killed by the load guard and is void); 21 packs' vitest 12 min one after another; the census 2 to 4 min; two boots 17 min each beside `test:near`, itself 49 min (811 server files) |
+| W5–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 

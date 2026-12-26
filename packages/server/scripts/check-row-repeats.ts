@@ -231,7 +231,10 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // shared with a drop-in, and none should be.
   // 1742 (master merge, sanitation !918, 2026-12-24): base 1744,
   // culture-language W2 −4, sanitation W5 +2 → 1742, measured.
-  idea: 1742,
+  // 1740 (food-and-drink W4): −2, measured; the soft-tissue, vegetable,
+  // fruit, sugar and cheese kinds took the heat, hardness and spoilage
+  // figures their members each stated (−121 lines of rows).
+  idea: 1740,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,

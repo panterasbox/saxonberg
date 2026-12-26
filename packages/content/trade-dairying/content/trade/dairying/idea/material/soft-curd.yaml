@@ -3,7 +3,7 @@
 # (`drainSetting`, D9b): unweighted it gives a soft cheese at nine-tenths
 # its water; pressed, a little drier. Its share of the milk derives from
 # the milk's fat and protein.
-class: /platform/idea/material/SolidFood
+extends: /trade/dairying/idea/material/kind/cheese
 data:
   smells: [{ aroma: /base-library/aromas/food/sour/whey, strength: 60 }]
   tastes: [{ type: sour, amount: 3 }]
@@ -13,11 +13,11 @@ data:
   density: 1030
   specificHeat: 3900
   thermalConductivity: 0.5
-  electricalConductivity: 0.4
-  nutrients: ["fat", "protein", "sugar", "water"]
   nutrientAmounts: { fat: 80000, protein: 80000, sugar: 20000, water: 800000 }
   spoilActivationEnergy: 60000
   waterActivity: 0.99
+  # An acid set comes at milk protein's own point, 4.6 to 4.8.
+  ph: 4.7
   tags: ["food", "dairy", "perishable", "curd", "soft-curd"]
   drainSetting:
     days: 0.5

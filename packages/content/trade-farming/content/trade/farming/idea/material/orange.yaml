@@ -12,4 +12,6 @@ data:
   tastes: [{ type: sweet, amount: 90 }, { type: sour, amount: 8 }]
   waterActivity: 0.98
   nutrientAmounts: {water: 870000, sugar: 90000, vitamin-c: 530}
+  # Oranges, 3.7 to 4.3 (the FDA table).
+  ph: 3.7
   tags: ["solid", "food", "produce", "orange", "fruit", "citrus"]

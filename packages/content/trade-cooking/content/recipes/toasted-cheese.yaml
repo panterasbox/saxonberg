@@ -21,6 +21,8 @@ outputAppearance: bread with cheese melted brown and bubbling across it
 outputApplication: edible
 outputPortionL: 0.3
 requiresHeatK: 450
-maxHeatK: 480
+# ⭐ An oven with its vents open holds 500 K, and it roasts and toasts at
+# that; what blackens it is a fire fiercer than any oven.
+maxHeatK: 520
 difficulty: easy
 discipline: cooking

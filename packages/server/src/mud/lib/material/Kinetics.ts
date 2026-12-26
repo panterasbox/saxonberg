@@ -64,11 +64,36 @@
  * VESSEL runs a profile on its contents on purpose; here the substance
  * changes on its own.
  *
+ * ⭐⭐ **A change with a `flavor:` runs on a PART, not on the good**
+ * (food-and-drink D10–D12). Cooking, browning, caramelizing and charring are
+ * things heat does to the onion in the stew, not to the stew: so their extents
+ * live on the makeup entry (`CompositionEntry.changes`), {@link
+ * Kinetics.advancePart} moves them, and {@link Kinetics.flavorOf} says what
+ * the matter tastes and smells of by then. The good's own record never sees
+ * one ({@link Kinetics.changes} leaves them out).
+ *
+ * ```yaml
+ * # on the meat kind — one line covers every meat
+ * kinetics:
+ *   - key: browning
+ *     order: 1
+ *     rate: [[415, 0], [450, 3], [500, 300]]   # nothing at the boil
+ *     flavor:
+ *       fades: [smells]                        # the raw smell goes
+ *       gains:
+ *         - { taste: umami, amount: 3 }
+ *         - { aroma: /base-library/aromas/food/roast-meat, amount: 900 }
+ * ```
+ *
  * ⚠ There is no knowledge gate anywhere near this: nothing reads who fired
  * the charge or what they know.
  */
 
 import { Grade } from '../craft/Grade';
+import type { Piecewise } from '../Trajectory';
+import type { OdorTag } from '../perception/Aroma';
+import { AROMA_PATH_SHAPE } from '../perception/Aroma';
+import { TASTE_THRESHOLDS, type TasteTag } from './Edibility';
 
 /** The exponential rate law — a dose to completion. */
 export interface KineticDoseLaw {
@@ -121,6 +146,41 @@ export interface KineticVolatile {
   material: string;
   litresPerKg: number;
 }
+
+/**
+ * ⭐ What a change does to the taste and smell of the matter it runs in, at
+ * full extent. At extent *x* every faded note keeps `1 − x` of itself and
+ * every gain has arrived by `x`.
+ */
+export interface KineticFlavor {
+  /**
+   * The extent it first tells at (default 0): the start of a char is only
+   * color. Past it the rest of the change is the whole of the flavor.
+   */
+  after?: number;
+  /**
+   * What goes: a taste word, an aroma's path, or `smells` — whatever this
+   * material smells of raw, so a kind says it once for members that differ.
+   */
+  fades?: string[];
+  /** What comes: a taste in g/kg, or an aroma at a strength (`smells:`' unit). */
+  gains?: KineticGain[];
+}
+
+/** One note a change brings. */
+export interface KineticGain {
+  /** A taste (g/kg); this or {@link aroma}, never both. */
+  taste?: string;
+  /** An aroma's path (odor units a kilogram). */
+  aroma?: string;
+  amount: number;
+}
+
+/** `fades: [smells]`: everything the row itself smells of. */
+const OWN_SMELLS = 'smells';
+
+/** What a flavor change may say; anything else belongs to a good's own change. */
+const FLAVOR_KEYS: readonly string[] = ['key', 'rate', 'order', 'floor', 'flavor'];
 
 /**
  * ⭐ What drives a change (paint build, 2026-10-31): HEAT-work (the kiln's,
@@ -182,6 +242,8 @@ export interface KineticSpec {
   words?: [number, string][];
   /** The sense channels the words are read through (absent: every channel). */
   senses?: string[];
+  /** ⭐ What it does to taste and smell: such a change runs on each PART of a food. */
+  flavor?: KineticFlavor;
 }
 
 /** One change's progress on one good. */
@@ -469,6 +531,11 @@ export class KineticChange {
     return Grade.of('poor');
   }
 
+  /** What it does to taste and smell, or `null`: a change that runs on a part. */
+  public getFlavor(): Readonly<KineticFlavor> | null {
+    return this.spec.flavor ?? null;
+  }
+
   /** Does the change lower the grade by extent (a `grade` table)? */
   public hasGradeTable(): boolean {
     return (this.spec.grade?.length ?? 0) > 0;
@@ -492,6 +559,9 @@ export class KineticChange {
 /** A material's changes — the row's `kinetics:` list. */
 export class Kinetics {
   private readonly list: readonly KineticChange[];
+  /** The changes the good's own record runs, and those its parts run. */
+  private readonly own: readonly KineticChange[];
+  private readonly flavored: readonly KineticChange[];
 
   /** Validates every change; throws on one that cannot be evaluated or a repeated key. */
   constructor(specs: readonly KineticSpec[]) {
@@ -504,11 +574,73 @@ export class Kinetics {
       seen.add(change.getKey());
       return change;
     });
+    this.own = this.list.filter((c) => c.getFlavor() === null);
+    this.flavored = this.list.filter((c) => c.getFlavor() !== null);
   }
 
-  /** The changes this material undergoes. */
+  /** The changes a good made of this undergoes (never the flavor ones, which run on a part). */
   public changes(): readonly KineticChange[] {
-    return this.list;
+    return this.own;
+  }
+
+  /**
+   * ⭐ Move ONE part's flavor changes along a temperature trajectory:
+   * `extents` is its makeup entry's `changes`. Hands the same record back when
+   * nothing moved, so a cold larder writes nothing.
+   */
+  public advancePart(
+    extents: Readonly<Record<string, number>> | undefined,
+    trajectory: Piecewise,
+    ceilingK = Number.POSITIVE_INFINITY,
+  ): Readonly<Record<string, number>> | undefined {
+    let next = extents;
+    for (const c of this.flavored) {
+      const had = extents?.[c.getKey()] ?? 0;
+      const hours = trajectory.integrate((k) => c.rateAt(Math.min(k, ceilingK)), 8) / 3_600;
+      const extent = c.advance(had, hours);
+      if (Math.abs(extent - had) > 1e-6) next = { ...next, [c.getKey()]: extent };
+    }
+    return next;
+  }
+
+  /**
+   * ⭐ What matter that tastes of `tastes` and smells of `smells` raw is like
+   * once its changes have gone as far as `extents`: each change in the row's
+   * order fades what is there and adds what it brings, so a char can take
+   * away what the browning had given.
+   */
+  public flavorOf(
+    raw: { tastes: readonly TasteTag[]; smells: readonly OdorTag[] },
+    extents: Readonly<Record<string, number>> | undefined,
+  ): { tastes: readonly TasteTag[]; smells: readonly OdorTag[] } {
+    if (extents === undefined) return raw;
+    const tastes = new Map(raw.tastes.map((t) => [t.type, t.amount]));
+    const smells = new Map(raw.smells.map((s) => [s.aroma, s.strength]));
+    for (const c of this.flavored) {
+      const flavor = c.getFlavor();
+      if (flavor === null) continue;
+      const after = flavor.after ?? 0;
+      const x = ((extents[c.getKey()] ?? 0) - after) / (1 - after);
+      if (!(x > 0)) continue;
+      for (const note of flavor.fades ?? []) {
+        const gone = note === OWN_SMELLS ? raw.smells.map((s) => s.aroma) : [note];
+        for (const g of gone) {
+          for (const into of [tastes, smells]) {
+            const had = into.get(g);
+            if (had !== undefined) into.set(g, had * (1 - x));
+          }
+        }
+      }
+      for (const gain of flavor.gains ?? []) {
+        const into = gain.taste !== undefined ? tastes : smells;
+        const note = gain.taste ?? gain.aroma ?? '';
+        into.set(note, (into.get(note) ?? 0) + gain.amount * x);
+      }
+    }
+    return {
+      tastes: [...tastes].map(([type, amount]) => ({ type, amount })).filter((t) => t.amount > 0),
+      smells: [...smells].map(([aroma, strength]) => ({ aroma, strength })).filter((s) => s.strength > 0),
+    };
   }
 
   /** The change keyed `key`, or `undefined`. */
@@ -524,17 +656,17 @@ export class Kinetics {
    * matter does not set that way.
    */
   public poolSet(): KineticChange | null {
-    return this.list.find((c) => !c.isDoseLaw() && c.getLadder().length > 0) ?? null;
+    return this.own.find((c) => !c.isDoseLaw() && c.getLadder().length > 0) ?? null;
   }
 
   /** ⭐ Does any change set this by HEAT-work (a dose law) — a glaze the fire fuses? */
   public setsByHeat(): boolean {
-    return this.list.some((c) => c.isDoseLaw() && !c.setsByAir());
+    return this.own.some((c) => c.isDoseLaw() && !c.setsByAir());
   }
 
   /** ⭐ The change a COAT of this sets by the air, or `null` (paint build). */
   public airSet(): KineticChange | null {
-    const first = this.list[0];
+    const first = this.own[0];
     return first !== undefined && first.setsByAir() ? first : null;
   }
 
@@ -636,6 +768,26 @@ function validated(raw: KineticSpec): KineticSpec {
   ascending(raw.grade, 'grade');
   ascending(raw.words, 'words');
   if (raw.floor !== undefined && !(raw.floor >= 0 && raw.floor <= 1)) fail('floor is a fraction 0..1');
+  if (raw.flavor !== undefined) {
+    const stray = Object.keys(raw).filter((k) => !FLAVOR_KEYS.includes(k));
+    if (stray.length > 0) {
+      fail(`has a flavor, so it runs on each part of a food and may not say '${stray.join("', '")}'`);
+    }
+    const { after = 0, fades = [], gains = [] } = raw.flavor;
+    if (!(num(after, 'flavor.after') >= 0 && after < 1)) fail('flavor.after is an extent, 0 up to 1');
+    for (const note of fades) {
+      if (note !== OWN_SMELLS && TASTE_THRESHOLDS[note] === undefined && !AROMA_PATH_SHAPE.test(note)) {
+        fail(`fades '${String(note)}', which is no taste, no aroma path and not 'smells'`);
+      }
+    }
+    for (const gain of gains) {
+      const { taste, aroma } = gain;
+      if ((taste === undefined) === (aroma === undefined)) fail('a gain is one taste or one aroma');
+      const known = taste !== undefined ? TASTE_THRESHOLDS[taste] !== undefined : AROMA_PATH_SHAPE.test(aroma ?? '');
+      if (!known) fail(`gains '${String(taste ?? aroma)}', which is no taste and no aroma path`);
+      if (!(num(gain.amount, 'flavor.gains[].amount') > 0)) fail('a gain needs a positive amount');
+    }
+  }
 
   return {
     ...raw,

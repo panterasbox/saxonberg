@@ -11,3 +11,44 @@ data:
   smells: [{ aroma: /base-library/aromas/food/grain, strength: 15 }]
   tastes: [{ type: sweet, amount: 8 }]
   toughness: 1
+  # A dry kernel gives a percent or two before it cracks.
+  elasticity: 2
+  # Splits along the crease more often than not.
+  cleavability: 0.4
+  # Dry starch and protein: 1.5e-4 of its volume a kelvin, a third along a line.
+  thermalExpansion: 5.0e-5
+  # Steeped a day it is swollen soft: a fifth of the strength it had dry.
+  wetStrength: 0.2
+  # Wheat, barley and their flours lie between 6.0 and 6.6.
+  ph: 6.3
+  # One serving: 45 g, the label's figure for a dry cereal.
+  servingKg: 0.045
+  # What heat does to it: see the soft-tissue kind (food-and-drink D10, D11).
+  # ⭐ Wet heat alone makes porridge of it. Bread is the browning.
+  kinetics:
+    - key: cooking
+      order: 1
+      rate: [[330, 0], [345, 1], [360, 4], [373, 9], [420, 10], [600, 14]]
+      flavor:
+        fades: [smells]
+        gains:
+          - { taste: sweet, amount: 10 }
+          - { aroma: /base-library/aromas/food/grain/porridge, amount: 80 }
+    - key: browning
+      order: 1
+      rate: [[415, 0], [430, 1.5], [450, 4.5], [470, 14], [485, 40], [500, 250], [520, 700], [600, 3000]]
+      flavor:
+        fades: [smells, /base-library/aromas/food/grain/porridge]
+        gains:
+          - { taste: sweet, amount: 10 }
+          - { aroma: /base-library/aromas/food/grain/bread, amount: 1800 }
+    - key: charring
+      order: 1
+      rate: [[480, 0], [500, 0.3], [520, 1.2], [560, 8], [600, 20], [650, 40], [700, 90], [900, 1000]]
+      flavor:
+        after: 0.25
+        fades: [sweet]
+        gains:
+          - { taste: burnt, amount: 45 }
+          - { taste: bitter, amount: 0.6 }
+          - { aroma: /base-library/aromas/food/burning, amount: 3000 }

@@ -12,4 +12,6 @@ data:
   tastes: [{ type: sweet, amount: 120 }, { type: sour, amount: 6 }]
   waterActivity: 0.97
   nutrientAmounts: {water: 820000, sugar: 130000, vitamin-c: 70}
+  # Sweet cherries, 4.0 to 4.5 (the FDA table).
+  ph: 4
   tags: ["solid", "food", "produce", "cherry", "fruit"]

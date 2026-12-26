@@ -1,7 +1,8 @@
 # Scalded milk (dairy D7) — milk taken to just short of the boil in a pot
 # and held there a few minutes. What a yoghurt maker does first: it kills
 # what was in the milk and changes the protein so the yoghurt sets thick.
-# No ceiling: milk in an open pot stops at its own boil, whatever is under it.
+# Milk in an open pot holds itself at its own boil over any kitchen fire; a
+# forge burns it to the bottom of the pot (`maxHeatK`).
 name: Scalded milk
 keywords:
 - scald-milk
@@ -18,6 +19,7 @@ outputAppearance: hot milk with a skin on it
 outputApplication: bulk
 outputMaterial: /trade/dairying/idea/material/scalded-milk
 requiresHeatK: 358
+maxHeatK: 700
 holdS: 300
 difficulty: easy
 discipline: dairying

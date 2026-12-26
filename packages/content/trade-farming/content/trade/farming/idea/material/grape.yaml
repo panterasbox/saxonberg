@@ -13,4 +13,6 @@ data:
   tastes: [{ type: sweet, amount: 160 }, { type: sour, amount: 5 }]
   waterActivity: 0.97
   nutrientAmounts: {water: 810000, sugar: 160000, vitamin-c: 30}
+  # Grapes, 2.8 to 3.8 (the FDA table).
+  ph: 3.4
   tags: ["solid", "food", "produce", "grape", "grapes", "fruit"]

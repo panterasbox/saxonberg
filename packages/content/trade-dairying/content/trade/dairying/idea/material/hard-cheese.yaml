@@ -3,7 +3,7 @@
 # never goes over. The press left it at about half its water, salt
 # (`cure wheel`) binds more, and a ripening rind holds spoilage off — so it
 # keeps for a season, which is why every dairying culture made it.
-class: /platform/idea/material/SolidFood
+extends: /trade/dairying/idea/material/kind/cheese
 data:
   smells: [{ aroma: /base-library/aromas/food/sour/cheese, strength: 1500 }]
   tastes: [{ type: salty, amount: 20 }, { type: umami, amount: 6 }]
@@ -13,9 +13,8 @@ data:
   density: 1090
   specificHeat: 2780
   thermalConductivity: 0.31
-  electricalConductivity: 0.4
-  nutrients: ["fat", "protein", "sugar", "water"]
   nutrientAmounts: { fat: 330000, protein: 250000, sugar: 5000, water: 380000 }
-  spoilActivationEnergy: 70000
   waterActivity: 0.91
+  # A pressed cheese of this kind ripens at 5.1 to 5.6.
+  ph: 5.4
   tags: ["food", "dairy", "perishable", "cheese", "hard-cheese"]

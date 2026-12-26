@@ -5,33 +5,11 @@
 # pending compound templates; species-specific flesh
 # (`Homo sapiens`-flesh, frog-flesh, …) is a content extension that
 # populates `biologicalSource`.
-class: /platform/idea/material/Flesh
+extends: /stuff/idea/material/kind/soft-tissue
 data:
-  smells: [{ aroma: /base-library/aromas/food/flesh/raw-meat, strength: 60 }]
   name: flesh
   keywords: [flesh]
   density: 1060
-  specificHeat: 3500
-  thermalConductivity: 0.4
-  # Mechanical response (materials-response): MPa / MJ·m⁻³, marshalled.
-  hardness: 2
-  toughness: 3
-  # Electrical conductivity (S/m) — moist tissue conducts (~0.2); the
-  # body-resistance model reads this, wet skin drops the path resistance.
-  electricalConductivity: 0.2
-  # Water absorption capacity (% of dry mass, ASTM D570): skin and flesh hold water.
-  waterAbsorptionCapacity: 25
-  # ⭐ The basic tastes (closed five-word set). Nothing authors what a
-  # DISH tastes like — `taste` derives that from what went in, projected
-  # through the taster's own palate. See docs/subsystems/crafting.md.
-  tastes: [{ type: umami, amount: 2 }]
-  # ⭐ Spoilage (docs/subsystems/spoilage.md): the microbial growth rate is
-  # `μ_max · f_T(T) · f_aw(a_w)`. `spoilActivationEnergy` (J/mol) is how
-  # steeply this food answers to warmth; `waterActivity` is how much of its
-  # water a microbe can actually use. Under the 0.60 floor nothing grows.
-  # Flesh rots. This is what makes a corpse a clock as well as evidence.
-  spoilActivationEnergy: 80000
-  waterActivity: 0.99
   nutrients: ["protein", "fat", "water"]
   nutrientAmounts: { water: 700000, protein: 190000, fat: 60000 }
   tags: ["tissue", "animal", "mixture", "organic", "living", "edible"]

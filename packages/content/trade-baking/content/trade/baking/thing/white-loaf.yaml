@@ -22,7 +22,9 @@ data:
   # By mass fraction of the loaf: 7.7 servings of flour and 0.2 of bran at
   # their 100 g serving (`servingKg: 0.1`), and the baker's one part in a
   # hundred of salt: a loaf tastes of what went into it.
+  # ⭐ And it has been baked: what the oven did to the flour (`changes`), which
+  # is the whole of why it smells of bread and not of a flour sack.
   makeup:
-    - { materialPath: /stuff/idea/material/food/cereal/wheat-flour, fraction: 0.965 }
-    - { materialPath: /stuff/idea/material/food/cereal/bran, fraction: 0.025 }
+    - { materialPath: /stuff/idea/material/food/cereal/wheat-flour, fraction: 0.965, changes: { cooking: 1, browning: 0.9 } }
+    - { materialPath: /stuff/idea/material/food/cereal/bran, fraction: 0.025, changes: { cooking: 1, browning: 0.9 } }
     - { materialPath: /stuff/idea/material/mineral/salt, fraction: 0.01 }

@@ -1,0 +1,69 @@
+# ⭐ The VEGETABLE kind — root, stem and leaf, raw (food-and-drink W4). Fruit is
+# farming's own kind; a grain is a cereal.
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/SolidFood
+data:
+  # Raw carrot, turnip and celery fail at 1 to 2 MPa and take about a tenth
+  # of a joule a cubic centimeter doing it (published cutting tests).
+  hardness: 1
+  toughness: 0.1
+  # Choi and Okos' figures for nine tenths water.
+  specificHeat: 3500
+  thermalConductivity: 0.5
+  # A root in a cellar keeps: it answers less steeply to warmth than meat.
+  spoilActivationEnergy: 60000
+  waterActivity: 0.97
+  # A crisp stalk bends 5 % and comes back; past that it snaps.
+  elasticity: 5
+  # Splits along the grain of a root or a stalk, and wanders.
+  cleavability: 0.3
+  # Nine tenths water: a third of water's volume growth, along a line.
+  thermalExpansion: 1.2e-4
+  # Living tissue is full already. An hour in a bowl puts on a few percent.
+  waterAbsorptionCapacity: 5
+  wetStrength: 1
+  # Most vegetables lie between 5.5 and 6.5 (the FDA's approximate-pH table).
+  ph: 6
+  # One serving: 85 g, the label's figure for a vegetable.
+  servingKg: 0.085
+  # What heat does to it: see the soft-tissue kind (food-and-drink D10, D11).
+  kinetics:
+    - key: cooking
+      order: 1
+      rate: [[330, 0], [345, 1], [360, 4], [373, 9], [420, 10], [600, 14]]
+      flavor:
+        fades: [smells, bitter]
+        gains:
+          - { taste: sweet, amount: 25 }
+          - { aroma: /base-library/aromas/food/vegetables, amount: 70 }
+    - key: browning
+      order: 1
+      rate: [[415, 0], [430, 1.5], [450, 4.5], [470, 14], [485, 40], [500, 250], [520, 700], [600, 3000]]
+      flavor:
+        fades: [smells, /base-library/aromas/food/vegetables]
+        gains:
+          - { taste: umami, amount: 0.5 }
+          - { taste: bitter, amount: 0.01 }
+          - { aroma: /base-library/aromas/food/vegetables/roast-vegetables, amount: 500 }
+    - key: caramelizing
+      order: 1
+      rate: [[435, 0], [450, 1.5], [470, 8], [500, 60], [600, 600]]
+      flavor:
+        fades: [sour]
+        gains:
+          - { taste: sweet, amount: 40 }
+          - { aroma: /base-library/aromas/food/sugar/caramel, amount: 300 }
+    - key: charring
+      order: 1
+      rate: [[480, 0], [500, 0.3], [520, 1.2], [560, 8], [600, 20], [650, 40], [700, 90], [900, 1000]]
+      flavor:
+        after: 0.25
+        fades: [sweet, umami]
+        gains:
+          - { taste: burnt, amount: 45 }
+          - { taste: bitter, amount: 0.6 }
+          - { aroma: /base-library/aromas/food/burning, amount: 3000 }

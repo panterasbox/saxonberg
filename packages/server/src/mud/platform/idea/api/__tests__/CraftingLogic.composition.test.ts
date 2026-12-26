@@ -30,6 +30,10 @@ import { PersistenceManager } from '../../../../../backend/PersistenceManager';
 import { Quantity } from '../../../../lib/quantity';
 import Material from '../../../../lib/material/Material';
 import Food from '../../material/Food';
+import SolidFood from '../../material/SolidFood';
+import type { KineticSpec } from '../../../../lib/material/Kinetics';
+import { Freshness } from '../../../../lib/material/Freshness';
+import { MaterialApi } from '../../../../api/material';
 import Provision from '../../../thing/Provision';
 import CraftVessel from '../../../thing/CraftVessel';
 import Receptacle from '../../../thing/Receptacle';
@@ -537,5 +541,179 @@ describe('⭐⭐ one record on every route', () => {
       maker: COOK_PATH,
       craftedAt: expect.any(Number),
     });
+  });
+});
+
+// ── what heat does to the parts, and what a piece keeps (food-and-drink W4) ──
+
+const BURNS = { taste: 'burnt', amount: 45 };
+const MEAT_CHANGES: KineticSpec[] = [
+  {
+    key: 'browning',
+    order: 1,
+    rate: [[415, 0], [450, 4.5], [500, 250]],
+    flavor: { gains: [{ taste: 'umami', amount: 1 }] },
+  },
+  {
+    key: 'charring',
+    order: 1,
+    rate: [[500, 0], [600, 20], [900, 1000]],
+    flavor: { gains: [BURNS] },
+  },
+];
+
+describe('⭐⭐ heat is recorded on the part it was done to', () => {
+  const ROAST = {
+    recipeId: 'comp-roast',
+    name: 'Roast',
+    keywords: ['comp-roast'],
+    inputSlots: [
+      { slot: 'honey', category: 'honey', minGrade: 'poor', measureL: 0.1 },
+      { slot: 'meat', category: 'meat', minGrade: 'poor', kind: 'item', count: 1 },
+    ],
+    outputApplication: 'edible',
+    outputPortionL: 0.4,
+    requiresHeatK: 450,
+    maxHeatK: 520,
+    holdS: 1200,
+  };
+
+  beforeEach(() => {
+    makeStuffAtPath(() => {
+      const m = new SolidFood();
+      m.setName('meat');
+      m.setTags(['meat', 'food']);
+      m.setDensity(Quantity.of(600, 'kg/m³'));
+      m.setTastes([{ type: 'umami', amount: 2 }]);
+      m.setKinetics(MEAT_CHANGES);
+      return m;
+    }, MEAT);
+    material(HONEY, 'honey', ['honey', 'food'], { sugar: 800 });
+    material('/platform/idea/material/cooked', 'cooked fare', ['cooked', 'food']);
+  });
+
+  const makeupOf = (v: Stuff) => BulkableApi.slotFor(v, undefined)!.getPayload()!.makeup;
+  const meatOf = (v: Stuff) =>
+    BulkableApi.slotFor(v, undefined)!.getPayload()!.makeup!.find((e) => e.materialPath === MEAT)!;
+
+  /** The same roast, by hand: banked, heated to `heatK`, and plated. */
+  async function byHand(heatK: number): Promise<Stuff> {
+    const bowl = makeStuff(() => new CraftVessel());
+    (bowl as unknown as { interiorBulk: boolean }).interiorBulk = true;
+    bowl.setInteriorCapacity(Quantity.of(2, 'L'));
+    const minted = await CraftingApi.mintFromBuild({
+      contributions: [
+        { measureL: 0.1, gradeBand: 'fair', tags: ['honey', 'food'], materialPath: HONEY },
+        { measureL: 0, gradeBand: 'fair', kind: 'item', count: 1, massKg: 0.6, tags: ['meat', 'food'], materialPath: MEAT },
+      ],
+      method: null,
+      vessel: bowl,
+      makerPath: COOK_PATH,
+      heatedToK: heatK,
+    });
+    expect(minted).toMatchObject({ ok: true, recipeId: 'comp-roast' });
+    return bowl;
+  }
+
+  it('⭐⭐ the same roast over the same fire is as brown by either route', async () => {
+    await withRecipes(ROAST);
+    holder(HONEY, 1);
+    meat(0.6);
+    cook.setReachableHeat(470);
+    const oneShot = await craftAs(cook, { recipeRef: 'comp-roast', makerMode: 'self' });
+    expect(meatOf(oneShot).changes!.browning).toBeGreaterThan(0.5);
+    expect(makeupOf(await byHand(470))).toEqual(makeupOf(oneShot));
+    // Honey has nothing to brown by, and its entry says nothing.
+    const honey = BulkableApi.slotFor(oneShot, undefined)!
+      .getPayload()!
+      .makeup!.find((e) => e.materialPath === HONEY)!;
+    expect(Object.keys(honey).sort()).toEqual(['fraction', 'materialPath']);
+  });
+
+  it('⭐ too fierce a fire chars it, by either route', async () => {
+    await withRecipes(ROAST);
+    holder(HONEY, 1);
+    meat(0.6);
+    cook.setReachableHeat(560);
+    const oneShot = await craftAs(cook, { recipeRef: 'comp-roast', makerMode: 'self' });
+    expect(meatOf(oneShot).changes!.charring).toBeGreaterThan(0.9);
+    expect(makeupOf(await byHand(560))).toEqual(makeupOf(oneShot));
+  });
+
+  it('⭐ a brown roast put in a wet pot stays brown, and thins with raw meat beside it', async () => {
+    await withRecipes(STEW);
+    holder(WATER, 3);
+    const roast = meat(0.6);
+    roast.setMakeup([{ materialPath: MEAT, fraction: 1, changes: { browning: 0.8 } }]);
+    cook.setReachableHeat(373);
+    const stew = await craftAs(cook, { recipeRef: 'comp-stew', makerMode: 'self' });
+    expect(meatOf(stew).changes).toEqual({ browning: 0.8 });
+    const cut = MaterialApi.materials().need(MEAT);
+    const half = MaterialApi.foldMakeup([
+      { material: cut, kg: 1, makeup: [{ ...meatOf(stew), fraction: 1 }] },
+      { material: cut, kg: 1 },
+    ]);
+    expect(half[0]!.changes!.browning).toBeCloseTo(0.4, 9);
+  });
+});
+
+describe('⭐⭐ a piece keeps the poison and the smoke it was made with (D14)', () => {
+  /** A dough gone properly off. */
+  function badDough(): void {
+    const m = StuffApi.findByTemplatePath<Food>(DOUGH)!;
+    m.setSpoilActivationEnergy(Quantity.of(55000, 'J/mol'));
+    m.setWaterActivity(0.96);
+    const trough = holder(DOUGH, 3);
+    new Freshness(BulkableApi.slotFor(trough, undefined)!).stampLoad(0.9);
+  }
+  const poisonIn = (food: Provision, kg: number): number =>
+    MaterialApi.blendToxicity(food.ingestPayload(), food.getMaterial(), food.getMass().rawValue(), kg)
+      .filter((t) => t.type === 'ptomaine')
+      .reduce((sum, t) => sum + t.amount, 0);
+
+  it('⭐ a loaf baked of spoiled dough is sterile and still carries the dose, and names its baker', async () => {
+    badDough();
+    cook.setReachableHeat(500);
+    const loaf = (await craftAs(cook, { recipeRef: 'bake-loaf', makerMode: 'self' })) as Provision;
+    expect(loaf.getMicrobialLoad()).toBeCloseTo(0, 3);
+    const dose = Freshness.doseFor(0.9)!;
+    expect(loaf.getImparted().formedToxins).toEqual([expect.objectContaining({ type: 'ptomaine' })]);
+    expect(loaf.getImparted().formedToxins![0]!.amount).toBeCloseTo(dose.amount, 3);
+    expect(loaf.ingestPayload()!.maker).toBe(COOK_PATH);
+  });
+
+  it('⭐⭐ and the bites of it add up to the loaf', async () => {
+    badDough();
+    cook.setReachableHeat(500);
+    const loaf = (await craftAs(cook, { recipeRef: 'bake-loaf', makerMode: 'self' })) as Provision;
+    const kg = loaf.getMass().rawValue();
+    const whole = poisonIn(loaf, kg);
+    expect(whole).toBeGreaterThan(0);
+    let eaten = 0;
+    for (let i = 0; i < 4; i += 1) {
+      eaten += poisonIn(loaf, kg / 4);
+      await loaf.takeBite(kg / 4);
+    }
+    expect(eaten).toBeCloseTo(whole, 6);
+  });
+
+  it('⭐ smoke goes on a cut as it went into a pot, and a fresh loaf keeps nothing at all', async () => {
+    const SMOKE = '/base-library/aromas/works/smoke';
+    await withRecipes({
+      recipeId: 'comp-smoke',
+      name: 'Smoked dough',
+      keywords: ['comp-smoke'],
+      inputSlots: [{ slot: 'dough', category: 'dough', minGrade: 'fair', measureL: 1 }],
+      outputTemplate: LOAF,
+      outputMaterial: BREAD,
+      outputApplication: 'tangible',
+      imparts: [{ type: SMOKE, amount: 8 }],
+    });
+    holder(DOUGH, 3);
+    const smoked = (await craftAs(cook, { recipeRef: 'comp-smoke', makerMode: 'self' })) as Provision;
+    expect(smoked.ingestPayload()!.dissolvedAromatics).toEqual([{ type: SMOKE, amount: 8 }]);
+    cook.setReachableHeat(500);
+    const plain = (await craftAs(cook, { recipeRef: 'bake-loaf', makerMode: 'self' })) as Provision;
+    expect(plain.imparted).toEqual({ cookedAtK: 480 });
   });
 });

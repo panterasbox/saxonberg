@@ -55,7 +55,9 @@ describe('a dissolved dose scales with the litres drunk', () => {
     expect(pool(drinker, 'methanol')).toBeCloseTo(300, 9);
   });
 
-  it('⛔ and a PER-SERVING formed toxin does NOT scale — the contrast is the point', () => {
+  it('⭐ and a FORMED toxin goes by the portion: a sip of a bad pot is a sip of it', () => {
+    // Its amount is mg in 0.4 kg (`FORMED_PORTION_KG`), so what is swallowed in
+    // sips adds up to what was in the bowl (food-and-drink W4).
     const sip = makeStuff(() => new Creature());
     sip.ingest(spirit(), Quantity.of(0.03, 'L'), 'liquid', {
       formedToxins: [{ type: 'ptomaine', amount: 10 }],
@@ -65,8 +67,8 @@ describe('a dissolved dose scales with the litres drunk', () => {
       formedToxins: [{ type: 'ptomaine', amount: 10 }],
     } as never);
 
-    expect(pool(sip, 'ptomaine')).toBeCloseTo(10, 9);
-    expect(pool(gulp, 'ptomaine')).toBeCloseTo(10, 9);
+    expect(pool(sip, 'ptomaine')).toBeCloseTo(0.75, 9);
+    expect(pool(gulp, 'ptomaine')).toBeCloseTo(18.75, 9);
   });
 
   it('a dose the working destroyed never reaches the pool', () => {

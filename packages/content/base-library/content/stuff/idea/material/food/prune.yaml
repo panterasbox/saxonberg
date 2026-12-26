@@ -18,4 +18,14 @@ data:
   ph: 3.8
   nutrients: [water, sugar, carb, protein]
   nutrientAmounts: { water: 300000, sugar: 380000, carb: 190000, protein: 22000, fat: 4000 }
+  # Leathery: soft to bite and slow to tear. A soak plumps it by half its weight.
+  hardness: 0.5
+  toughness: 0.5
+  elasticity: 10
+  cleavability: 0.05
+  thermalExpansion: 8.0e-5
+  waterAbsorptionCapacity: 50
+  wetStrength: 0.8
+  # Five prunes.
+  servingKg: 0.04
   tags: [food, fruit, preserved]

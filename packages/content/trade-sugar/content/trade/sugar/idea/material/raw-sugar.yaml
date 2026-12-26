@@ -1,15 +1,13 @@
 # Raw sugar — what comes off the island in a hogshead: brown, damp with
 # its own molasses, and the feedstock of every refinery. It is a SOLID;
 # dissolved in water in the copper it becomes raw liquor.
-class: /platform/idea/material/SolidFood
+extends: /stuff/idea/material/kind/sugar
 data:
   smells: [{ aroma: /base-library/aromas/food/sugar/molasses, strength: 30 }]
   name: raw sugar
   keywords: [raw-sugar, sugar, raw, muscovado]
   appearance: coarse, damp and brown, smelling of molasses
   density: 1500
-  specificHeat: 1250
-  thermalConductivity: 0.2
   electricalConductivity: 0
   hardness: 1
   tastes: [{ type: sweet, amount: 950 }, { type: bitter, amount: 0.005 }]

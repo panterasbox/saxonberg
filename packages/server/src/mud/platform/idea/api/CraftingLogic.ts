@@ -35,8 +35,10 @@ import {
   type Difficulty,
 } from '../../../lib/advancement/ActSignature';
 import type Material from '../../../lib/material/Material';
-import { Freshness } from '../../../lib/material/Freshness';
-import { ThermalDose } from '../../../lib/thermal/ThermalDose';
+import { Freshness, type ImpartedMatter } from '../../../lib/material/Freshness';
+import { BLACKENING, ThermalDose } from '../../../lib/thermal/ThermalDose';
+import { Piecewise } from '../../../lib/Trajectory';
+import { Concentration, type Concentrate } from '../../../lib/bulk/Concentration';
 import { Moisture } from '../../../lib/material/Moisture';
 import {
   Contamination,
@@ -1234,19 +1236,12 @@ function applySpoilage(outSlot: BulkSlot, outcome: SpoilageOutcome): void {
   // carried the flora through and dropped the pathogens would be a build
   // whose unit tests all pass and whose contaminated stew is harmless.
   new Contamination(outSlot).stampLoads(outcome.pathogens);
-  const formed = outcome.formed;
-  if (!formed) return;
   const payload = outSlot.getPayload();
-  if (!payload) return;
-  // ⭐ A FORMED toxin — it arose in the working, it did not arrive in an
-  // ingredient, so it cannot derive from the composition and is carried.
-  // ⚠ It is also deliberately past the heat filter: the kill stops the
-  // growth, it does not un-poison what the growth already produced.
-  const formedToxins = (payload.formedToxins ?? []).map((t) => ({ ...t }));
-  const existing = formedToxins.find((t) => t.type === formed.type);
-  if (existing) existing.amount += formed.amount;
-  else formedToxins.push({ ...formed });
-  outSlot.setPayload({ ...payload, formedToxins });
+  if (!payload || outcome.formed.length === 0) return;
+  outSlot.setPayload({
+    ...payload,
+    formedToxins: addConcentrations(payload.formedToxins, outcome.formed),
+  });
 }
 
 /**
@@ -1306,7 +1301,13 @@ function applyDoneness(
  */
 interface SpoilageOutcome {
   load: number;
-  formed: ToxinTag | null;
+  /**
+   * ⭐ The poison in it that AROSE rather than arriving in an ingredient, mg a
+   * portion: what the populations the heat killed had already made, and what
+   * the inputs already carried. ⚠ Past the heat filter by design: the kill
+   * stops the growth, it does not un-poison what the growth had produced.
+   */
+  formed: ToxinTag[];
   /** ⚠ The SECOND population — silent, event-seeded, its own kill curve. */
   pathogens: PathogenLoads;
 }
@@ -1337,14 +1338,18 @@ function outputMicrobialLoad(
 ): SpoilageOutcome {
   let weighted = 0;
   let total = 0;
-  const parts: { loads: PathogenLoads; weight: number }[] = [];
+  const parts: SpoilagePart[] = [];
   for (const m of matched) {
     // By mass, as every other fold (re-plan R1-D1): a litre of syrup is
     // more of the dish than a litre of spirit.
     const w = pourKg(m.material, m.measureL);
     if (w <= 0) continue;
     weighted += new Freshness(m.slot).load() * w;
-    parts.push({ loads: new Contamination(m.slot).loads(), weight: w });
+    parts.push({
+      loads: new Contamination(m.slot).loads(),
+      weight: w,
+      formed: m.slot.getPayload()?.formedToxins,
+    });
     total += w;
   }
   for (const m of matchedItems) {
@@ -1359,6 +1364,7 @@ function outputMicrobialLoad(
         ? m.stuff.getPathogenLoads()
         : {},
       weight: w,
+      formed: MixinApi.isFresh(m.stuff) ? m.stuff.getImparted().formedToxins : undefined,
     });
     total += w;
   }
@@ -1367,6 +1373,7 @@ function outputMicrobialLoad(
     holdS,
     total > 0 ? weighted / total : 0,
     Contamination.blendAll(parts),
+    formedIn(parts),
   );
 }
 
@@ -1383,7 +1390,7 @@ function buildMicrobialLoad(
 ): SpoilageOutcome {
   let weighted = 0;
   let total = 0;
-  const parts: { loads: PathogenLoads; weight: number }[] = [];
+  const parts: SpoilagePart[] = [];
   for (const c of contributions) {
     // ⭐ An item weighs the mass banked with it (re-plan R1-D7); one
     // banked with none falls back to the old tenth of a kilogram a unit.
@@ -1392,7 +1399,7 @@ function buildMicrobialLoad(
     const w = c.kind === 'item' ? c.massKg ?? 0.1 * (c.count ?? 1) : bulkContributionKg(c);
     if (w <= 0) continue;
     weighted += (c.freshnessLoad ?? 0) * w;
-    parts.push({ loads: c.pathogenLoads ?? {}, weight: w });
+    parts.push({ loads: c.pathogenLoads ?? {}, weight: w, formed: c.imparted?.formedToxins });
     total += w;
   }
   return resolveSpoilage(
@@ -1400,7 +1407,31 @@ function buildMicrobialLoad(
     holdS,
     total > 0 ? weighted / total : 0,
     withInoculum(Contamination.blendAll(parts), kit),
+    formedIn(parts),
   );
+}
+
+/** One input's share of what a working inherits: its populations, and their poison. */
+interface SpoilagePart {
+  loads: PathogenLoads;
+  weight: number;
+  formed: readonly ToxinTag[] | undefined;
+}
+
+/**
+ * ⭐ The formed poison the inputs already carried, by mass: a loaf baked of
+ * bad dough and toasted under cheese is still the bad loaf. Cooking a thing
+ * twice was the one way to clean it.
+ */
+function formedIn(parts: readonly SpoilagePart[]): ToxinTag[] {
+  let folded: ToxinTag[] = [];
+  let kg = 0;
+  for (const p of parts) {
+    if (!(p.weight > 0)) continue;
+    folded = Concentration.blend(p.formed, p.weight, folded, kg);
+    kg += p.weight;
+  }
+  return folded;
 }
 
 /**
@@ -1424,6 +1455,7 @@ function resolveSpoilage(
   holdS: number,
   blended: number,
   pathogens: PathogenLoads = {},
+  carried: readonly ToxinTag[] = [],
 ): SpoilageOutcome {
   // ⭐ Each population answers to its OWN kill temperature and its own
   // survival floor, so this runs whatever the flora did — a working under
@@ -1454,10 +1486,19 @@ function resolveSpoilage(
   // ⚠ And what the killed population already MADE stays in the dish,
   // derived from the load that was there before the heat touched it.
   // Only a working that actually reached the kill forms anything.
-  const formed =
-    effectiveHeatK >= Freshness.killTemperatureK()
-      ? Freshness.doseFor(blended)
-      : null;
+  let formed = [...carried];
+  if (effectiveHeatK >= Freshness.killTemperatureK()) {
+    const dose = Freshness.doseFor(blended);
+    if (dose) formed = addConcentrations(formed, [dose]);
+  }
+  // ⭐ The silent populations too: an organism that poisons the FOOD made its
+  // toxin before the pot was hot, and only what is still alive goes on
+  // answering for its own share at the mouth (`Contamination.withLoads`).
+  const alive = Contamination.formedToxins(survivors);
+  for (const made of Contamination.formedToxins(pathogens)) {
+    const left = made.amount - (alive.find((t) => t.type === made.type)?.amount ?? 0);
+    if (left > 0) formed = addConcentrations(formed, [{ ...made, amount: left }]);
+  }
   return { load, formed, pathogens: survivors };
 }
 
@@ -1494,6 +1535,19 @@ function itemPartKg(material: Material, count: number): number {
   return Math.max(0, count) * MaterialApi.servingKgOf(material);
 }
 /**
+ * An item's own concentrations and the room it takes, for the fold; nothing
+ * for an item that carries none, which is nearly every one.
+ */
+function steepedItem(
+  imparted: Readonly<ImpartedMatter> | undefined,
+  material: Material | null,
+  kg: number,
+): { payload: BulkPayload; litres: number }[] {
+  if (!imparted?.dissolvedToxins && !imparted?.dissolvedAromatics) return [];
+  const density = material?.getDensity().rawValue() ?? 0;
+  return [{ payload: imparted, litres: kg / ((density > 0 ? density : 1000) / 1000) }];
+}
+/**
  * The kilograms a matched one-shot item weighs: every unit's own mass, the
  * build path's rule (a banked `massKg`), so the same roots weigh the same
  * whichever route cooked them; a massless unit falls back to a serving.
@@ -1518,6 +1572,11 @@ function inputParts(
 ): MakeupPart[] {
   const packed = food && recipe.getCure() !== null;
   const joins = (m: Material): boolean => !food || joinsDish(m, recipe);
+  // Their heat first: a crock by the hob has gone on cooking since anybody
+  // looked, and what that did to it is in the record read below.
+  for (const holder of [...matched.map((m) => m.slot.getHolder()), ...matchedItems.map((m) => m.stuff)]) {
+    if (holder !== null && MixinApi.isThermal(holder)) holder.getTemperature();
+  }
   return [
     ...(packed ? [] : matched).flatMap((m) =>
       m.material && joins(m.material)
@@ -1608,6 +1667,8 @@ interface Batch {
   recipe: Recipe | null;
   /** What the matter already carries: the concentrations, or a topped-up bottle's payload. */
   base: BulkPayload;
+  /** The liters those concentrations are over; a piece weighs its own out of them. */
+  baseL: number;
   /** What went in ({@link recordOf}). */
   makeup: readonly CompositionEntry[];
   /** What the inputs brought and the heat left; `null` for matter that is not food. */
@@ -1637,11 +1698,13 @@ interface Batch {
  */
 function stampBatch(target: BatchTarget, batch: Batch): Grade {
   const { recipe, spoilage } = batch;
+  const makeup = cookedMakeup(batch);
   if (target.kind === 'piece') {
     const piece = target.piece;
-    if (MixinApi.isComposition(piece) && batch.makeup.length > 0) {
-      piece.setMakeup(batch.makeup);
+    if (MixinApi.isComposition(piece) && makeup.length > 0) {
+      piece.setMakeup(makeup);
     }
+    if (MixinApi.isFresh(piece)) piece.setImparted(impartedTo(piece, batch));
     // ⚠ The silent half rides the discrete transform too, or curing a
     // contaminated cut would quietly clean it.
     if (spoilage && MixinApi.isFresh(piece)) {
@@ -1677,7 +1740,7 @@ function stampBatch(target: BatchTarget, batch: Batch): Grade {
   if (batch.aromas.length > 0) {
     payload.dissolvedAromatics = addConcentrations(payload.dissolvedAromatics, batch.aromas);
   }
-  if (batch.makeup.length > 0) payload.makeup = batch.makeup.map((e) => ({ ...e }));
+  if (makeup.length > 0) payload.makeup = makeup.map((e) => ({ ...e }));
   else delete payload.makeup;
   // ⭐ Who made it. A dish reaches a body as `(material, litres, payload)`;
   // the eater never sees the bowl, so the vessel's own stamp cannot answer.
@@ -1695,6 +1758,60 @@ function stampBatch(target: BatchTarget, batch: Batch): Grade {
     }
   }
   return Grade.of(slot.getPayload()?.grade ?? batch.grade.getBand());
+}
+
+/**
+ * ⭐⭐ **What the working's heat did to the flavor of each part** (D13): the
+ * heat the setup delivered, for as long as the recipe holds it. The one-shot
+ * and the hand build both come through here with the same two figures, so the
+ * same onions over the same fire are the same onions. A working too fierce for
+ * its recipe blackened them as well ({@link BLACKENING}).
+ *
+ * ⭐ Nothing here says boiled food cannot brown. The water in the pot already
+ * capped the heat ({@link mediumCapK}), and nothing browns at that heat; what
+ * a cook throws in a pot with no recipe is held by the liquid in it the same.
+ */
+function cookedMakeup(batch: Batch): readonly CompositionEntry[] {
+  const { recipe, makeup } = batch;
+  if (makeup.length === 0 || (recipe !== null && recipe.getRequiresHeatK() <= 0)) return makeup;
+  const boils = recipe === null
+    ? makeup
+        .map((e) => mediumCapK(MaterialApi.materials().peek(e.materialPath)))
+        .filter((k) => k > 0)
+    : [];
+  const heldK = Math.min(batch.deliveredHeatK, ...boils);
+  if (!(heldK > 0)) return makeup;
+  const holdS = recipe?.getHoldS() ?? ThermalDose.defaultHoldS();
+  const held = MaterialApi.advanceMakeup(
+    makeup,
+    new Piecewise([{ fromS: 0, toS: holdS, startValue: heldK, target: heldK, tau: 0 }]),
+  );
+  const scorched = recipe !== null && donenessAtMint(recipe, batch.deliveredHeatK).scorchS > 0;
+  return scorched ? MaterialApi.advanceMakeup(held, BLACKENING) : held;
+}
+
+/**
+ * ⭐ What a PIECE keeps that its makeup cannot say (D14): the smoke of the fire
+ * it was cured over, what was dissolved in the dough it was baked of, and the
+ * poison the dough had made. The concentrations are per liter and a loaf is
+ * four times the size of its dough, so they are spread over what it came out
+ * at; `imparts` is authored as the output's own and goes on as written.
+ */
+function impartedTo(piece: Stuff, batch: Batch): ImpartedMatter {
+  const { spoilage, base } = batch;
+  if (spoilage === null) return {};
+  const density = MixinApi.isTangible(piece) ? (piece.getMaterial()?.getDensity().rawValue() ?? 0) : 0;
+  const litres = MixinApi.isTangible(piece) && density > 0
+    ? (piece.getMass().rawValue() / density) * 1000
+    : batch.baseL;
+  const spread = <T extends Concentrate>(tags: readonly T[] | undefined): T[] =>
+    (tags ?? []).map((t) => ({ ...t, amount: litres > 0 ? (t.amount * batch.baseL) / litres : t.amount }));
+  return {
+    formedToxins: spoilage.formed,
+    dissolvedToxins: spread(base.dissolvedToxins),
+    dissolvedAromatics: addConcentrations(spread(base.dissolvedAromatics), batch.aromas),
+    cookedAtK: batch.cookedAtK,
+  };
 }
 
 /** The ice bin: a reachable bulk holder whose matter carries `ice`. */
@@ -1819,11 +1936,11 @@ async function finishGlass(
  * `lint:lib-statics` is counting down statics on value classes rather
  * than up.
  */
-function addConcentrations(
-  base: readonly { type: string; amount: number }[] | undefined,
-  extra: readonly { type: string; amount: number }[],
-): { type: string; amount: number }[] {
-  const byType = new Map<string, { type: string; amount: number }>();
+function addConcentrations<T extends Concentrate>(
+  base: readonly T[] | undefined,
+  extra: readonly T[],
+): T[] {
+  const byType = new Map<string, T>();
   for (const tag of base ?? []) {
     if (tag.amount > 0) byType.set(tag.type, { ...tag });
   }
@@ -1922,11 +2039,20 @@ function batchOf(
   makeup: readonly CompositionEntry[],
   w: Working,
 ): Batch {
+  const inputs = [
+    ...w.matched.map((m) => ({ payload: m.slot.getPayload() ?? null, litres: m.measureL })),
+    ...w.matchedItems.flatMap((m) =>
+      steepedItem(
+        MixinApi.isFresh(m.stuff) ? m.stuff.getImparted() : undefined,
+        m.material,
+        matchedItemKg(m),
+      ),
+    ),
+  ];
   return {
     recipe,
-    base: foldDissolved(
-      w.matched.map((m) => ({ payload: m.slot.getPayload() ?? null, litres: m.measureL })),
-    ),
+    base: foldDissolved(inputs),
+    baseL: inputs.reduce((sum, i) => sum + i.litres, 0),
     makeup,
     spoilage: food
       ? outputMicrobialLoad(w.heatK, recipe.getHoldS(), w.matched, w.matchedItems)
@@ -2005,6 +2131,7 @@ function topUpBatch(
         new Contamination(slot).loads(),
         heldL,
       ),
+      formed: Concentration.blend(batch.spoilage.formed, madeL, held.formedToxins, heldL),
     };
     if (batch.makeup.length > 0 || (held.makeup?.length ?? 0) > 0) {
       batch.makeup = MaterialApi.foldMakeup([
@@ -2017,7 +2144,7 @@ function topUpBatch(
   // poorer grade of the two, and the maker of the larger share.
   if (held.grade) batch.grade = batch.grade.min(Grade.of(held.grade));
   if (held.maker && heldL > madeL) batch.maker = held.maker;
-  const { dissolvedToxins: _t, dissolvedAromatics: _a, ...rest } = held;
+  const { dissolvedToxins: _t, dissolvedAromatics: _a, formedToxins: _f, ...rest } = held;
   batch.base = {
     ...rest,
     ...foldDissolved([
@@ -3050,11 +3177,12 @@ async function mintProduct(
     product.setMass(Quantity.of(totalKg, 'kg'));
   }
   if (MixinApi.isComposition(product)) product.setMakeup(MaterialApi.foldMakeup(parts));
-  // ⚠ A piece has no payload to carry a formed toxin, so — as the
-  // one-shot tangible output — the load and the silent half ride it.
+  // The load, the silent half and the poison they had made ride it, as they
+  // ride a one-shot's piece.
   if (MixinApi.isFresh(product)) {
     const outcome = buildSpoilage(build, charge);
     product.setMicrobialLoad(outcome.load);
+    product.setImparted({ formedToxins: outcome.formed });
     if (MixinApi.isContaminable(product)) product.setPathogenLoads(outcome.pathogens);
   }
   if (MixinApi.isCrafted(product)) {
@@ -3312,9 +3440,15 @@ async function mintVessel(
   if (charge !== null) await consumeCharge(charge);
 
   const parts = await buildParts(contributions);
+  const steeped = contributions.flatMap((c) =>
+    c.kind === 'item'
+      ? steepedItem(c.imparted, MaterialApi.materials().peek(c.materialPath), c.massKg ?? 0)
+      : [{ payload: c.imparted ?? null, litres: c.measureL }],
+  );
   let batch: Batch = {
     recipe,
-    base: foldDissolved(contributions.map((c) => ({ payload: c.dissolved ?? null, litres: c.measureL }))),
+    base: foldDissolved(steeped),
+    baseL: steeped.reduce((sum, s) => sum + s.litres, 0),
     makeup: [],
     // The spoilage the buffer brought with it: killed off if the working
     // actually got hot enough, otherwise blended through (a lazy

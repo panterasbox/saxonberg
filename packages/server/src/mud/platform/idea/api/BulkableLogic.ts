@@ -20,6 +20,7 @@ import { GivenUpSlot } from '../../../lib/bulk/GivenUpSlot';
 import type Material from '../../../lib/material/Material';
 import type { CompositionEntry } from '../../../lib/material/Material';
 import '../../../lib/material/Composition';
+import { MakeupFold } from '../../../lib/material/MakeupFold';
 import { Freshness } from '../../../lib/material/Freshness';
 import { Moisture } from '../../../lib/material/Moisture';
 import { Contamination } from '../../../lib/material/Contaminable';
@@ -715,6 +716,14 @@ export class BulkableLogic extends ApiLogic {
         else delete next.makeup;
         to.setPayload(next);
       }
+      // ⭐ And the poison spoiling had formed, by the same fold: it is so much
+      // a portion, so a bad stew tipped into a good one is there at its share,
+      // neither left behind in the pour nor whole in every bowl.
+      if (!toWasEmpty && (fromPayload?.formedToxins || to.getPayload()?.formedToxins)) {
+        const { formedToxins: held, ...rest } = to.getPayload() ?? {};
+        const formedToxins = Concentration.blend(fromPayload?.formedToxins, applied, held, toAmountBefore);
+        to.setPayload(formedToxins.length > 0 ? { ...rest, formedToxins } : rest);
+      }
       const fromDgh = fromPayload?.hardnessDgh;
       if (!toWasEmpty && typeof fromDgh === 'number') {
         const held = to.getPayload();
@@ -1221,14 +1230,11 @@ function blendComposition(
 ): CompositionEntry[] {
   const total = Math.max(0, aL) + Math.max(0, bL);
   if (!(total > 0)) return [];
-  const acc = new Map<string, number>();
+  const fold = new MakeupFold();
   for (const [list, l] of [[a, aL], [b, bL]] as const) {
     for (const e of list ?? []) {
-      if (!e || !(e.fraction > 0)) continue;
-      acc.set(e.materialPath, (acc.get(e.materialPath) ?? 0) + e.fraction * (Math.max(0, l) / total));
+      if (e && e.fraction > 0) fold.add(e, Math.max(0, l) / total);
     }
   }
-  return [...acc]
-    .filter(([, f]) => f > 1e-6)
-    .map(([materialPath, fraction]) => ({ materialPath, fraction }));
+  return fold.entries();
 }
