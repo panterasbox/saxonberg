@@ -148,14 +148,16 @@ describe('sweep 2 — the foundation, driven', () => {
 
   it('step 6 [instant] — sign out and back in on one boot: they enter normally, with what they carried (#158)', async () => {
     const from = logEnd();
-    const carried = (await say(c, 'inventory')).text;
+    // What they have on them, without how their body feels (a cold night shivers).
+    const onThem = async (): Promise<string> => (await say(c, 'inventory')).text.replace(/^.*?(?=(?:Held|Ready|Packed|Worn):)/, '');
+    const carried = await onThem();
     expect(carried).toMatch(/Worn:/);
     for (let i = 0; i < 3; i++) {
       await c.signOut();
       expect((await say(p, 'who')).text, 'they are gone').not.toContain(cName);
       c = await Session.open(cName);
       expect((await say(c, 'look')).text).toContain('testbed bank');
-      expect((await say(c, 'inventory')).text).toBe(carried);
+      expect(await onThem()).toBe(carried);
     }
     expect(signInTrouble(from)).toEqual([]);
   }, 180_000);
@@ -183,7 +185,8 @@ describe('sweep 2 — the foundation, driven', () => {
     let goes = await Session.guest();
     const line = (t: string, head: string): string => new RegExp(`── ${head}: (.*?)(?= ── |$)`).exec(t)?.[1] ?? '';
     const before = (await say(stays, 'look')).text;
-    const worn = (await say(goes, 'inventory')).text;
+    const wornBy = async (g: Session): Promise<string> => /Worn: .*$/.exec((await say(g, 'inventory')).text)?.[0] ?? '';
+    const worn = await wornBy(goes);
     const garments = (/Worn: (.*?)$/.exec(worn)?.[1] ?? '')
       .split(/,| and /)
       .map((g) => g.replace(/^\s*(?:a pair of|an?|the) /, '').replace(/[\s.]+$/, ''))
@@ -196,7 +199,7 @@ describe('sweep 2 — the foundation, driven', () => {
     expect(line(after, 'You also see')).toBe(line(before, 'You also see'));
     for (const g of garments) expect(after, `the ${g} on the floor`).not.toContain(g);
     goes = await Session.guest({ cookie });
-    expect((await say(goes, 'inventory')).text).toBe(worn);
+    expect(await wornBy(goes)).toBe(worn);
     for (const s of [goes, stays]) await s.signOut();
   }, 180_000);
 
