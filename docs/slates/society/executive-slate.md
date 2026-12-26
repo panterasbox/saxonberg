@@ -531,33 +531,89 @@ they get their own registrar too?"* They do not. **There are two kinds of tree:*
 | `/lib` · `/api` | Minister of Engineering | shared |
 | `/system/<system>` (magic, water, energy, …) | a team for each | shared |
 | `/corpo/<firm>` | its committee, seated by the Registrar of Corporations | institution |
-| `/guild/<name>` | the guild itself (one exists); ⚠ `/guild` has no holder | institution |
+| `/guild/<name>` | the guild itself (one exists); ⚠ `/guild` has no holder | the craft is shared, a chapter is an institution |
 | `/religion/<name>` | does not exist yet | institution |
 | `/morality` | ⚠ no pack claims title to it | see below |
 
-## The Registrar **[PROPOSED LAW — not in the Offices Act]**
+## The door is the Clerk's **[DECIDED 2026-12-26 — the owner; the law text is not written into any act yet]**
 
-**The Registrar of Corporations becomes the Registrar**, one office for all three kinds of institution, with different
-powers over each:
+The owner: *"the doorkeeper job kinda feels more judicial than executive to me … the executive is for running things,
+there's nothing really being run here."* Three jobs, no new office:
 
-- **corpos:** holds and seats each committee, as Offices Act S.6 says now;
-- **guilds and religions:** opens the folder and hands it to the founders. It checks plain facts (is the name taken) and
-  may not refuse because it dislikes the idea; otherwise the state is choosing religions. It seats nobody, and has no
-  say over where a hall or a church stands: that is land, bought or leased like anyone's.
+- **Ministers run what is shared.** They review too, but they also build and maintain the thing every day.
+- **The Registrar of Corporations seats the corpos' committees**, as Offices Act S.6 says. It is not widened.
+- ⭐ **The Clerk of the Courts files what is private**: a guild's chapter, a religion. The Clerk is judicial, keeps the
+  courts' record and decides nothing (constitution V.5), and is already the Moderators' Guild's caretaker.
 
-Proposed S.6: *"The Registrar keeps the register of corporations, guilds and religions. It holds each corporation's
-committee. It opens a guild's or a religion's extent to its founders on the facts the law lists, and holds nothing in it
-afterward."* The criteria, and an appeal from a refusal, are still to be written (lens 7).
+**A filing** names the institution, its founders and who holds the pen. Complete, with the name free, it is filed and the
+folder opens. The Clerk never judges what an institution teaches or how it is run. **A court decides any dispute** (two
+groups claiming a name, a rejected filing), never the Clerk on its own refusal. Nobody approves an institution in advance;
+what it later does wrong is a case like any other.
 
-While the seat is vacant its duties are the Prime Minister's, as with every office.
+- **An unlisted institution files under a front.** A Thieves' Guild cannot put its name in a public register, so the
+  record is true and does not tell everything.
+- ⚠ Until the chambers sit, the Prime Minister appoints the Clerk and does the job while the seat is vacant; the
+  separation becomes real when someone else holds it.
+
+**Proposed law:** *"The Clerk files the founding of a religion and of a guild's chapter on the facts the law lists, opens
+its extent to its founders, and holds nothing in it afterward. A refusal states its fact and may be taken to a court."*
+
+## A guild is the craft; a chapter is the organization **[DECIDED 2026-12-26 — the owner; ours where marked]**
+
+The owner: *"I've always imagined there'd be like a single 'Hunter's Guild' or 'Fighter's Guild' … it lays down the basic
+scope of what the guild supports. I guess its mostly an economic thing … then you could have different chapters with
+different guild halls and maybe local bylaws."* And: *"I want people to launch a competing moderators guild. What I dont
+want them doing is launching a rival 'editors guild' or something that's doing the same job as a moderator but is
+disconnected from it organizationally."*
+
+| | the guild | the chapter |
+|---|---|---|
+| what it is | an economic demand (moderation, hunting) | people meeting it |
+| has | a name, a scope, the jobs it covers | a hall, a head, members, dues, bylaws |
+| how many | one per demand | as many as people will support |
+| competes | no | yes, for members and for employers |
+| who | shared, so an editor: the Minister of Trade **[PROPOSED]** | an institution, so the Clerk files it |
+
+People may form any club they like; a job that asks for the craft counts only the guild's chapters, and each employer
+accepts any chapter or names the ones it trusts.
+
+**The shape is the charter's, never ours.** The owner, on whether a guild has one leader: *"it depends on the guild …
+why decide one or another when we can have all of it?"* **Loose** (chapters share only a name) · **council** · **Grand
+Master** · **single hall** (no chapters) · or a mix (one strict exam, everything else local). Members may amend it, so a
+takeover or a revolution is playable. Religion likewise: a pope, a council or no center is each faith's choice.
+
+⭐⭐ **The one rule every guild obeys [PROPOSED — lenses 6 and 7]: a guild may be the only one for its craft, or it may
+turn chapters away, but not both.** An open guild has its craft to itself. A closed one may be as strict as it likes, and
+rivals may claim the same craft. A refusal of a chapter states its reason from the charter, and leaving is always free.
+
+**The default [ours — lens 3b]:** open, with chapters running themselves. A leader the members create is a better story
+than one they are handed.
+
+**The Moderators' Guild becomes the craft plus chapter #1.** Today one organization is both. The engine names no guild, so
+it is a modest reframing, cheapest before alpha. ⛔ Do not seed a chapter per mod staff: the fault lines are there, and the
+split means more if the members make it.
 
 ## How an institution starts **[PROPOSED]**
 
-A religion, as the example: someone preaches (no permission, no folder) → people follow → **if it wants to**, it registers
-and its founders decide who holds the pen → it gets a building as anyone does. ⭐ **The content developer is whoever the
+A religion, as the example: someone preaches (no permission, no folder) → people follow → **if it wants to**, it files and
+its founders decide who holds the pen → it gets a building as anyone does. ⭐ **The content developer is whoever the
 founders give the pen to**: the institution's character, its hall, its stories. Running it is a separate role, though one
 person may hold both. A religion that is only part of a town's lore skips this: the town's author writes it with the town.
 At alpha only the PM writes content, so none of this is needed before the beta.
+
+### Lens pass
+
+1. **Pedagogy** — the same craft organized differently, side by side: reading an institution by comparing two.
+2. **Expression** — the shape is charter content; nothing above needs code per guild.
+3a. **Immersion** — found: the public register would betray an unlisted guild; hence the front.
+3b. **Participation** — members amend the shape; schism, merger and takeover are theirs.
+4. **Values** — who should lead has no right answer, so it is not the platform's to decide.
+5. **Continuity** — a medieval guild, a modern union and a licensing board are one form.
+6. **Economy** — the guild is the demand, chapters the supply; a head who refuses chapters can choke it.
+7. **Governance** — hence *not both*; a stated reason; a court for disputes; free exit.
+
+**Altitude:** *not both*, free exit and the court are **invariants**; open and self-running is the **grain**; the shape is
+the **title's**.
 
 ## Rules for new trees
 

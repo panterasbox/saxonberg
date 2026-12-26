@@ -1659,8 +1659,10 @@ any."*
   label — unchanged), and **each employer chooses which guild it hires from, or none** — a seat's `requires` names a
   guild, the employer's own row, changeable at will. A guild's power over a livelihood is only as strong as employers'
   continued choice of it.
-- ⭐ **Who opens a guild's folder** (2026-12-26): a doorkeeper, never an editor; `/guild` has no holder today →
-  [executive-slate](./executive-slate.md) Part 10.
+- ⭐⭐ **Amended 2026-12-26 → [executive-slate](./executive-slate.md) Part 10:** the **guild is the craft** (one per
+  demand) and the **chapter is the organization** (many, competing). *Two rival guilds* reads *two rival chapters*;
+  *no chapters at v1* and § *two charters by default* yield to it; a guild that turns chapters away may have rivals. The
+  Clerk of the Courts files a chapter. Private self-rule and the employer's choice stand.
 - **Nothing in the engine names "the" guild for anything** — no setting, no special case; two moderators' guilds are two
   rows.
 - Hiring's first guild (the Moderators' Guild) is an institution with a `member` seat, a roster and an ad, and no
