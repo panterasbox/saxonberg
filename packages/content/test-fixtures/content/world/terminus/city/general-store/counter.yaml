@@ -239,6 +239,24 @@ data:
     - { itemTemplatePath: /trade/farming/thing/seed/field-seed/soybean, par: 2 }
     - { itemTemplatePath: /trade/farming/thing/seed/field-seed/chickpea, par: 2 }
     - { itemTemplatePath: /trade/farming/thing/seed/field-seed/lentil, par: 2 }
+    # The herbs and the spices, and the trees that are slow to pay.
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/basil, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/parsley, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/thyme, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/oregano, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/chili, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/black-pepper, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/cumin, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/mustard, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/ginger, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/sesame, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/vanilla, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/tree-seed/bay, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/tree-seed/cinnamon, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/tree-seed/cocoa, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/tree-seed/apple, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/tree-seed/almond, par: 2 }
+    - { itemTemplatePath: /trade/forestry/thing/seed/hazel-cob, par: 2 }
     # The homebrew line (fermentation D15/P13): the whole kit on the
     # stipend — carboy, small press, small mash tun, culture jar, and
     # the small pot still, sold openly (D11's fire is the deterrent;
@@ -615,6 +633,23 @@ data:
     /trade/farming/thing/seed/field-seed/soybean: 5
     /trade/farming/thing/seed/field-seed/chickpea: 5
     /trade/farming/thing/seed/field-seed/lentil: 5
+    /trade/farming/thing/seed/garden-seed/basil: 3
+    /trade/farming/thing/seed/garden-seed/parsley: 3
+    /trade/farming/thing/seed/garden-seed/thyme: 3
+    /trade/farming/thing/seed/garden-seed/oregano: 3
+    /trade/farming/thing/seed/garden-seed/chili: 4
+    /trade/farming/thing/seed/garden-seed/black-pepper: 8
+    /trade/farming/thing/seed/garden-seed/cumin: 4
+    /trade/farming/thing/seed/garden-seed/mustard: 3
+    /trade/farming/thing/seed/garden-seed/ginger: 5
+    /trade/farming/thing/seed/garden-seed/sesame: 4
+    /trade/farming/thing/seed/garden-seed/vanilla: 12
+    /trade/farming/thing/seed/tree-seed/bay: 6
+    /trade/farming/thing/seed/tree-seed/cinnamon: 8
+    /trade/farming/thing/seed/tree-seed/cocoa: 10
+    /trade/farming/thing/seed/tree-seed/apple: 6
+    /trade/farming/thing/seed/tree-seed/almond: 6
+    /trade/forestry/thing/seed/hazel-cob: 3
     /trade/farming/thing/seed/lime: 6
     /trade/farming/thing/seed/lemon: 6
     /trade/farming/thing/seed/orange: 6

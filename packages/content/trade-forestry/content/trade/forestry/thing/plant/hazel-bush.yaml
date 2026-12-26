@@ -1,0 +1,23 @@
+# A hazel let grow for its nuts. ⚠ The stool beside it in a coppice is the
+# same species and never bears: it is cut to the ground before it is old
+# enough to flower. Shade costs it the crop, not its life.
+extends: /trade/forestry/thing/plant/kind/hazel
+data:
+  shortDescription: hazel bush
+  keywords: [hazel, bush, "hazel bush", nuts, tree, plant]
+  longDescription: |
+    A crowd of thin stems out of one root, with round toothed leaves as soft as a mouse's ear. It would like to be six trees and will not choose which.
+  seedTemplatePath: /trade/forestry/thing/seed/hazel-cob
+  harvestTemplatePath: /trade/forestry/thing/hazelnut
+  profile:
+    moistureHappyAt: 0.25
+    moistureWiltAt: 0.04
+    litresPerGameDay: 0.2
+    luxHappyAt: 60
+    luxDarkAt: 8
+    coldStopK: 272
+    warmHappyK: 289
+    rootDemand: { seedling: 0.4, young: 2.0, established: 6.0, mature: 12.0 }
+    daysToStage: { young: 50, established: 160, mature: 320 }
+    fruitSetCount: 10
+    fruitFillDays: 50

@@ -12,12 +12,34 @@ import { describe, expect, it } from 'vitest';
 import { Kinetics, type KineticSpec } from '@saxonberg/server/mud/lib/material/Kinetics';
 import { Piecewise } from '@saxonberg/server/mud/lib/Trajectory';
 
+type Note = { taste: (t: string) => number; smell: (a: string) => number; feel: (s: string) => number };
+/** What a shipped material tastes, smells and feels of after `minutes` held at `kelvin`. */
+function held(path: string, kelvin: number, minutes: number): Note {
+  const row = data(path) as {
+    tastes: { type: string; amount: number }[];
+    smells: { aroma: string; strength: number }[];
+    sensations?: { type: string; amount: number }[];
+    kinetics: KineticSpec[];
+  };
+  const kinetics = new Kinetics(row.kinetics);
+  const heat = new Piecewise([{ fromS: 0, toS: minutes * 60, startValue: kelvin, target: kelvin, tau: 0 }]);
+  const f = kinetics.flavorOf(
+    { tastes: row.tastes, smells: row.smells, sensations: row.sensations ?? [] },
+    kinetics.advancePart(undefined, heat),
+  );
+  return {
+    taste: (t) => f.tastes.find((x) => x.type === t)?.amount ?? 0,
+    smell: (a) => f.smells.find((x) => x.aroma === a)?.strength ?? 0,
+    feel: (n) => f.sensations.find((x) => x.type === n)?.amount ?? 0,
+  };
+}
+
 const PACKS = fileURLToPath(new URL('../../../', import.meta.url));
 type Row = { extends?: string; class?: string; abstract?: boolean; data?: Record<string, unknown> };
 
 /** The shipped row at a template path, from whichever of these packs holds it. */
 function raw(path: string): Row {
-  for (const pack of ['trade-farming', 'base-library']) {
+  for (const pack of ['trade-farming', 'base-library', 'trade-forestry']) {
     try {
       return YAML.parse(readFileSync(join(PACKS, pack, 'content', `${path}.yaml`), 'utf8')) as Row;
     } catch (err) {
@@ -42,10 +64,12 @@ function under(path: string): string[] {
 const PLANTS = [
   ...under('/trade/farming/thing/plant/garden-crop'),
   ...under('/trade/farming/thing/plant/field-crop'),
+  ...under('/trade/farming/thing/plant/orchard-tree'),
+  '/trade/forestry/thing/plant/hazel-bush',
 ];
 
 describe('a crop closes its own circle', () => {
-  it('covers the larder', () => expect(PLANTS.length).toBe(17));
+  it('covers the larder', () => expect(PLANTS.length).toBe(34));
 
   it.each(PLANTS)('%s: its seed grows it, and its harvest is made of its own species', (path) => {
     const plant = data(path);
@@ -82,20 +106,7 @@ describe('a crop closes its own circle', () => {
 describe('⭐⭐ the onion itself: ten minutes and an hour are two foods', () => {
   const ONION = '/base-library/aromas/food/vegetables/onion';
   const COOKED = '/base-library/aromas/food/cooked-onions';
-  const row = data('/trade/farming/idea/material/vegetable/onion') as {
-    tastes: { type: string; amount: number }[];
-    smells: { aroma: string; strength: number }[];
-    kinetics: KineticSpec[];
-  };
-  const kinetics = new Kinetics(row.kinetics);
-  const after = (kelvin: number, minutes: number) => {
-    const held = new Piecewise([{ fromS: 0, toS: minutes * 60, startValue: kelvin, target: kelvin, tau: 0 }]);
-    const f = kinetics.flavorOf({ tastes: row.tastes, smells: row.smells, sensations: [] }, kinetics.advancePart(undefined, held));
-    return {
-      taste: (t: string): number => f.tastes.find((x) => x.type === t)?.amount ?? 0,
-      smell: (a: string): number => f.smells.find((x) => x.aroma === a)?.strength ?? 0,
-    };
-  };
+  const after = (kelvin: number, minutes: number): Note => held('/trade/farming/idea/material/vegetable/onion', kelvin, minutes);
 
   it('ten minutes at the boil is a sharp onion gone soft', () => {
     const o = after(373, 10);
@@ -108,5 +119,60 @@ describe('⭐⭐ the onion itself: ten minutes and an hour are two foods', () =>
     expect(hour.taste('sweet')).toBeGreaterThan(ten.taste('sweet') * 2);
     expect(hour.taste('bitter')).toBeLessThan(0.01);
     expect(hour.smell(COOKED)).toBeGreaterThan(hour.smell(ONION) * 3);
+  });
+});
+
+describe('⭐ herbs and spices: when it goes in the pot', () => {
+  const FARM = '/trade/farming/idea/material';
+  const smells = (path: string): string => (data(path).smells as { aroma: string }[])[0]!.aroma;
+  const kept = (path: string, minutes: number): number =>
+    held(path, 373, minutes).smell(smells(path)) / held(path, 293, minutes).smell(smells(path));
+
+  it('basil goes in at the end, thyme at the beginning', () => {
+    const [basil, thyme] = [`${FARM}/kitchen-herb/basil`, `${FARM}/kitchen-herb/thyme`];
+    expect(kept(basil, 10)).toBeGreaterThan(0.6);
+    expect(kept(basil, 60)).toBeLessThan(0.1);
+    expect(kept(thyme, 60)).toBeGreaterThan(0.7);
+    expect(kept(thyme, 600)).toBeLessThan(0.1);
+  });
+
+  it('mint loses its cool with its smell; a chili loses nothing but its smell', () => {
+    const COOL = '/base-library/sensations/cool';
+    const HOT = '/base-library/sensations/heat';
+    expect(held(`${FARM}/kitchen-herb/mint`, 373, 60).feel(COOL)).toBeLessThan(0.02);
+    expect(held(`${FARM}/spice/chili`, 373, 600).feel(HOT)).toBe(4);
+    expect(held(`${FARM}/spice/mustard`, 373, 60).feel(HOT)).toBeLessThan(0.001);
+  });
+
+  it('a room does nothing to a drying herb', () => {
+    expect(held(`${FARM}/kitchen-herb/oregano`, 298, 14 * 24 * 60).smell(smells(`${FARM}/kitchen-herb/oregano`))).toBe(800);
+  });
+});
+
+describe('⭐⭐ cocoa and vanilla are made, not picked', () => {
+  const FARM = '/trade/farming/idea/material';
+  const extent = (path: string, kelvin: number, days: number): number => {
+    const kinetics = new Kinetics(data(path).kinetics as KineticSpec[]);
+    const change = kinetics.changes()[0]!;
+    return Math.min(1, change.rateAt(kelvin) * days * 24);
+  };
+
+  it('a week of warmth makes the wet beans cocoa; the cold does not', () => {
+    expect(extent(`${FARM}/wet-cocoa`, 298, 4)).toBeLessThan(1);
+    expect(extent(`${FARM}/wet-cocoa`, 298, 6)).toBe(1);
+    expect(extent(`${FARM}/wet-cocoa`, 285, 60)).toBe(0);
+  });
+
+  it('a green pod is a month curing in a room and under a week in a sweat box', () => {
+    expect(extent(`${FARM}/vegetable/green-vanilla`, 295, 14)).toBeLessThan(0.6);
+    expect(extent(`${FARM}/vegetable/green-vanilla`, 295, 31)).toBe(1);
+    expect(extent(`${FARM}/vegetable/green-vanilla`, 318, 6)).toBe(1);
+  });
+
+  it('nothing smells of chocolate until it is roasted, and it can be burnt', () => {
+    const CHOCOLATE = '/base-library/aromas/food/chocolate';
+    expect(held(`${FARM}/cocoa`, 293, 60).smell(CHOCOLATE)).toBeLessThan(5);
+    expect(held(`${FARM}/cocoa`, 410, 30).smell(CHOCOLATE)).toBeGreaterThan(400);
+    expect(held(`${FARM}/cocoa`, 560, 30).taste('burnt')).toBeGreaterThan(20);
   });
 });

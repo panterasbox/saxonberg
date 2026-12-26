@@ -1,0 +1,9 @@
+# Basil seed.
+extends: /trade/farming/thing/seed/kind/garden-seed
+data:
+  shortDescription: packet of basil seed
+  keywords: [seed, seeds, packet, basil, "basil seed"]
+  longDescription: |
+    Tiny black seeds. Wet one and it puts on a coat of clear jelly in the time it takes to say so.
+  growsIntoPath: /trade/farming/thing/plant/garden-crop/basil
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/ocimum/basilicum

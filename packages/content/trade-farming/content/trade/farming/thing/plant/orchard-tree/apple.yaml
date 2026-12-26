@@ -1,0 +1,25 @@
+# An apple. ⭐ It wants a cold winter to wake up properly and another apple
+# within a bee's flight.
+extends: /trade/farming/thing/plant/kind/orchard-tree
+data:
+  shortDescription: apple tree
+  keywords: [apple, tree, "apple tree", plant]
+  longDescription: |
+    Downy gray-green leaves on red-brown twigs, and a habit of growing every way but up. It has been tied to a stake and is thinking it over.
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/malus/domestica
+  seedTemplatePath: /trade/farming/thing/seed/tree-seed/apple
+  harvestTemplatePath: /trade/farming/thing/provision/apple
+  profile:
+    moistureHappyAt: 0.35
+    moistureWiltAt: 0.06
+    litresPerGameDay: 0.3
+    luxHappyAt: 100
+    luxDarkAt: 12
+    coldStopK: 274
+    warmHappyK: 290
+    rootDemand: { seedling: 0.5, young: 2.0, established: 6.0, mature: 10.0 }
+    daysToStage: { young: 50, established: 160, mature: 320 }
+    fruitSetCount: 12
+    fruitFillDays: 45
+    # It will not take its own pollen.
+    pollinationBaseline: 0.3

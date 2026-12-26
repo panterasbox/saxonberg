@@ -29,7 +29,7 @@ function data(name: string): Record<string, unknown> {
 
 const CITRUS = ["orange", "lemon", "lime", "grapefruit"] as const;
 const PRODUCE = [
-  ...CITRUS, "cherry", "cranberry", "grape", "olive", "mint", "juniper",
+  ...CITRUS, "cherry", "cranberry", "grape", "olive", "kitchen-herb/mint", "spice/juniper",
 ] as const;
 
 describe("produce nutrition", () => {
@@ -56,6 +56,6 @@ describe("produce nutrition", () => {
   it("an olive is oil, not vitamin C; a juniper berry is neither", () => {
     expect(data("olive").nutrients).not.toContain("vitamin-c");
     expect((data("olive").nutrientAmounts as Record<string, number>).fat).toBeGreaterThan(0);
-    expect(data("juniper").nutrients).not.toContain("vitamin-c");
+    expect(data("spice/juniper").nutrients).not.toContain("vitamin-c");
   });
 });

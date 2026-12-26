@@ -612,7 +612,7 @@ const LARDER_HEATS: readonly { name: string; kelvin: number; minutes: number }[]
 /** A raw food and what heat makes of it, or `null` when heat has nothing to say. */
 async function larderLine(path: string): Promise<string | null> {
   const m = await StuffApi.singleton<Material>(path);
-  if (!MixinApi.hasKinetic(m) || !['raw', 'pulse', 'grain'].some((t) => m.hasTag(t))) return null;
+  if (!MixinApi.hasKinetic(m) || !['raw', 'pulse', 'grain', 'herb', 'spice', 'oilseed', 'apple'].some((t) => m.hasTag(t))) return null;
   const kinetics = m.getKinetics();
   if (kinetics === null) return null;
   const cells: string[] = [];

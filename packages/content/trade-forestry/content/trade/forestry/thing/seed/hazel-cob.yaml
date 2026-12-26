@@ -1,0 +1,10 @@
+# A hazelnut in the shell, for planting.
+class: /platform/thing/Seed
+data:
+  shortDescription: seed hazelnut
+  keywords: [seed, hazelnut, cob, hazel, "seed hazelnut"]
+  longDescription: |
+    A brown nut in its shell, with a pale scar where it sat in its ruff. Shake it: it does not rattle, so there is somebody in.
+  growsIntoPath: /trade/forestry/thing/plant/hazel-bush
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/corylus/avellana
+  mass: 0.003

@@ -5,7 +5,7 @@
 # rearing house stands beside its mulberry walk and why a hand picks twice
 # a day in the fifth age. `silkworm-fodder` is the tag the tray reads; the
 # leaf is a plant tissue and spoils like one, a little faster.
-class: /platform/idea/material/EdibleHerb
+extends: /stuff/idea/material/kind/leaf
 data:
   smells: [{ aroma: /base-library/aromas/living/green/leaf, strength: 30 }]
   tastes: [{ type: sweet, amount: 10 }, { type: bitter, amount: 0.02 }]

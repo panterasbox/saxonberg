@@ -1,0 +1,22 @@
+# Sesame: hot, dry and quick. ⭐ The pods burst when they are ripe, so it is
+# cut a few days before and stood on its head over a cloth.
+extends: /trade/farming/thing/plant/kind/garden-crop
+data:
+  shortDescription: sesame plant
+  keywords: [sesame, crop, plant]
+  longDescription: |
+    A single straight stem, square and sticky, with a pair of leaves at every joint all the way up.
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/pedaliaceae/sesamum/indicum
+  seedTemplatePath: /trade/farming/thing/seed/garden-seed/sesame
+  harvestTemplatePath: /trade/farming/thing/crop/sesame
+  nutrientDraw: 9
+  profile:
+    moistureHappyAt: 0.25
+    moistureWiltAt: 0.04
+    litresPerGameDay: 0.1
+    luxHappyAt: 220
+    luxDarkAt: 25
+    coldStopK: 288
+    warmHappyK: 300
+    rootDemand: { seedling: 0.1, young: 0.5, established: 1.2, mature: 2.0 }
+    daysToStage: { young: 14, established: 50, mature: 105 }

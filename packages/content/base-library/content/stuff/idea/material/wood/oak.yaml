@@ -23,10 +23,7 @@ data:
   # Fire (combustion driver): wood ignites at ~570 K and releases ~16 MJ/kg
   # — the wood kind's figures, which oak shares.
   # Wood chars rather than melts — no melting/boiling point.
-  # ⭐ What burning it leaves in the grate (cleanliness D24) — the
-  # lye-maker's ash.
-  ashFraction: 0.01
-  # ⭐ The share of that ash which is alkali (potash D1) — what a lye
+  # ⭐ The share of its ash which is alkali (potash D1) — what a lye
   # leaches out of it. Grain: an author's numbers, broadleaves strong,
   # conifers weak.
   alkaliShare: 0.15
@@ -40,13 +37,9 @@ data:
   # the whole reason a waster is made of it.
   hardness: 40
   toughness: 60
-  # ⭐ (faces.md § The wall's exchange — the charred coat) Three figures oak had never authored, now
-  # that a charred-oak row inherits them: it grows about 5 × 10⁻⁶ per kelvin
-  # along the grain, keeps about 60 % of its strength wet (green timber
-  # against seasoned), and gives about 1 % before it breaks.
-  thermalExpansion: 0.000005
+  # ⭐ (faces.md § The wall's exchange — the charred coat) Wet, it keeps about
+  # 60 % of its strength (green timber against seasoned).
   wetStrength: 0.6
-  elasticity: 1
   # ⭐ `absorbent` (matter-model-overlaps D11): an unglazed oak wall soaks
   # up a share of what it holds and gives it back to the next fill — the
   # cask that held whiskey makes water taste of whiskey.

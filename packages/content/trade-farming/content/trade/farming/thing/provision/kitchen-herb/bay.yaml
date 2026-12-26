@@ -1,0 +1,9 @@
+# Three bay leaves on a twig.
+extends: /trade/farming/thing/provision/kind/kitchen-herb
+data:
+  shortDescription: twig of bay leaves
+  keywords: [bay, leaves, twig, herb, produce, "bay leaves"]
+  longDescription: |
+    Three stiff leaves on a dark twig. One goes in the pot; the other two are for the next two pots.
+  _materialPath: /trade/farming/idea/material/kitchen-herb/bay
+  mass: 0.003

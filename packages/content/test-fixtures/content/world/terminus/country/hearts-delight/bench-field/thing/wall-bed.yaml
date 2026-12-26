@@ -1,0 +1,18 @@
+# The bed under the close's south wall: an apple, an almond and an old hazel, grown
+# and in bearing, so there is a tree in the world to take a nut or an apple from
+# on a fresh boot. The silk house's orchard bed with other trees in it.
+extends: /world/terminus/country/hearts-delight/silk-house/thing/walk
+data:
+  shortDescription: wall bed
+  keywords: [bed, "wall bed", wall, ground]
+  longDescription: |
+    A long strip of deep dug ground under the south wall, where the stones give back at night what they took in all day. Windfalls have been raked to one end of it for the pig nobody has bought yet.
+  props:
+    - { template: /world/terminus/country/hearts-delight/bench-field/thing/wall-apple, as: apple }
+    - { template: /world/terminus/country/hearts-delight/bench-field/thing/wall-almond, as: almond }
+    - { template: /world/terminus/country/hearts-delight/bench-field/thing/wall-hazel, as: hazel }
+  details:
+    planting:
+      keywords: [ground, earth, windfalls]
+      description: |
+        Black, crumbling earth, worm-cast and warm, with a wasp or two busy at the raked-up end.

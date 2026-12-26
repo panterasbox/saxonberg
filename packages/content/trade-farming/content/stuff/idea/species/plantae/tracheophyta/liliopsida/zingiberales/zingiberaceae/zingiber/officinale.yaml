@@ -1,0 +1,8 @@
+# Ginger. The part anybody wants is not a root but a stem that grows sideways
+# underground.
+extends: /stuff/idea/species/kind/plant
+data:
+  clade: /stuff/idea/species/plantae/tracheophyta/liliopsida/zingiberales/zingiberaceae/zingiber
+  binomial: Zingiber officinale
+  commonNames: [ginger]
+  lifespanMax: 5

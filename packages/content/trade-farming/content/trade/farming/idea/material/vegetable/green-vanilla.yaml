@@ -1,0 +1,29 @@
+# The vanilla pod as it comes off the vine: a green bean with nothing to say
+# for itself. What it is worth is all in what is done next.
+extends: /stuff/idea/material/kind/vegetable
+data:
+  name: green vanilla
+  keywords: [vanilla, "green vanilla", pod]
+  appearance: "a long green pod, three-sided and faintly waxy"
+  density: 950
+  smells: [{ aroma: /base-library/aromas/living/green/leaf, strength: 6 }]
+  tastes: [{ type: bitter, amount: 0.15 }, { type: sweet, amount: 6 }]
+  nutrients: [water, fibre]
+  # ⭐⭐ Nothing in a green pod smells of vanilla. Its own enzymes make it, slowly in
+  # a warm room and in days in a sweat box: a month at 295 K, a week and a half in
+  # high summer. Too cold and nothing happens; past 345 K they are cooked. Hang the
+  # pods to dry meanwhile, or the mold gets there first.
+  kinetics:
+    - key: curing
+      order: 0
+      rate: [[288, 0], [295, 0.0014], [303, 0.004], [318, 0.008], [338, 0.02], [345, 0]]
+      ladder:
+        - { atDegree: 1, becomes: /trade/farming/idea/material/spice/vanilla }
+      massRetained: 0.3
+      words:
+        - [0, '']
+        - [0.15, 'It has begun to go brown from the tip.']
+        - [0.5, 'It is brown all through and going soft, and it has started to smell of something.']
+  nutrientAmounts: { water: 850000, fibre: 60000, carb: 10000, sugar: 30000, protein: 15000, fat: 8000 }
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/orchidaceae/vanilla/planifolia, tissueType: fruit }
+  tags: [food, green-vanilla, raw]

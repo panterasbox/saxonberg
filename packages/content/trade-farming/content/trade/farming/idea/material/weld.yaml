@@ -4,7 +4,7 @@
 # alum gives a bright yellow, iron drops it to olive and khaki. ⭐ Blue
 # over yellow is how green was made, so this is half of every green in
 # the world before synthetics.
-class: /platform/idea/material/Herb
+extends: /trade/farming/idea/material/kind/dyestuff
 data:
   smells: [{ aroma: /base-library/aromas/living/green, strength: 30 }]
   name: weld
@@ -13,9 +13,6 @@ data:
   density: 500
   thermalConductivity: 0.07
   hardness: 2
-  toughness: 1
-  specificHeat: 1400
-  electricalConductivity: 1.0e-9
   waterAbsorptionCapacity: 50
   tags: ["dyestuff", "mordant-dye", "plant", "organic", "once-living"]
   # ⚠ A COMPOSITE, not a bare path: `{speciesPath, tissueType}`. Every

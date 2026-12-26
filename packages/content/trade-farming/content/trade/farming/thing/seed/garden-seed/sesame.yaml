@@ -1,0 +1,9 @@
+# Sesame for sowing.
+extends: /trade/farming/thing/seed/kind/garden-seed
+data:
+  shortDescription: packet of sesame seed
+  keywords: [seed, seeds, packet, sesame, "sesame seed"]
+  longDescription: |
+    Flat pale seeds, so light that the paper has to be opened indoors.
+  growsIntoPath: /trade/farming/thing/plant/garden-crop/sesame
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/pedaliaceae/sesamum/indicum

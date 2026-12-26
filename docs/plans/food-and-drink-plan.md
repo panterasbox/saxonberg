@@ -257,6 +257,7 @@ it reuses or generalizes.
 | N25 | `RecipeSlot`, `Ingredient` (`S/lib/craft/`); slot key `massKg`; `Recipe.choose` · `choicesAmong` · `calledWith` · `workedBy` · `fit` · `getStages` · `getPeakHeatK` · `getPortions`; `Builds.getHeats`; `RecipeCatalogue.wordsMaking`; payload fields `choices`, `startedOn`; `MqlManyResult.names` | value classes · key · methods · fields | *a dish's record* / Part 4 | W6a. `RecipeSlot` replaces the bare slot shape and `Recipe.isItemSlot`; `Ingredient` replaces the tag test written three ways (`pickCandidate`, `pickItemInputs`, `carriesCategory`). No new Api member |
 | N26 | `PinchMixin` + `PinchMeasure` (`S/lib/material/Pinch.ts`), `MixinApi.hasPinch`, material classes `Condiment`, `Sugar`; recipe key `pinch`; `Builds.reviseContribution`; `ToxinTag.maker`; `HedonicCurve.spoils` | capability · value class · classes · key · method · fields | — | W8. *Genuinely new* capability, in place of N16's field on `EdibilityMixin` (as N24 was). `reviseContribution` because a pinch in a pot being filled is not a contribution |
 | N27 | `BlendLabel.ph()`, `Fresh.getPh()`; `Freshness.acidTerm` (`@internal`); `Fusion.meltsAtK(makeup)`; `MaturationProfile.makes`; material class `FrozenFood`; `trade-dairying`'s `IceCream` | instance methods · a static the ceiling does not count · field · classes | *acidity* | W9. N13's two terms, and D35's acid as matter |
+| N28 | material class `CulinaryHerb` (`S/platform/idea/material/`): `PinchMixin` + `KineticMixin` on `EdibleHerb`; `PungentHerb` is `MouthfeelMixin` on it | class | — | W10b. D11 put a herb's fading on the kind, and `EdibleHerb` had no kinetics to put it in. *Not* on `EdibleHerb` itself: hay and a silkworm's mulberry leaf are that, and nobody seasons with hay |
 | N18 | `testharness palate-stage` · `testharness body-need`; `scripts/flavor-census.ts` | test tools | — | tools the drive owes (see *Test & gate strategy*) |
 | N19 | setting `sleep.fairNight`; settings `eating.*` | settings rows | — | dials beside the shipped `sleep.goodNight` |
 
@@ -1912,6 +1913,89 @@ first second of a new world logs `ThermalMixin.restamp … Maximum call stack si
 **Lead, after W10a (2026-12-26).** The first-touch recursion in `reconcileThermal` (a clock at 0 reads as *never touched*: 493 things at a clean boot) is W4's defect and the build's → fixed at the
 **start of W10b**, reproduced in a test first. The mushroom bed's two lines (*heavy with fruit*, *in flower*) are parked with W10a's wording for the owner. Onions keeping no longer than lettuce → preservation slate.
 
+**W10b done (2026-12-26).** Sixteen plants, from a packet to a plate: basil, parsley, thyme, oregano, bay · black pepper, chili, cinnamon, cumin, ginger, mustard, sesame, vanilla · apple, almond, cocoa; and the hazel, which already stood, let grow for its nuts. Lemon, mint, juniper and
+saffron shipped already and were given their kinds. *Where it lives:* `/trade/farming/idea/material/{kitchen-herb,spice}/` (mint and juniper moved there), plants in `plant/{garden-crop,orchard-tree}/`, seeds in `seed/{garden-seed,tree-seed}/`, goods in `provision/{kitchen-herb,spice}/`; the hazelnut is
+forestry's; six grinds in `trade-cooking/content/recipes/grinding/`. All seventeen seeds are on the general store's counter. Three trees stand in bearing in the orchard close, so an apple, an almond and a hazelnut can be picked on a fresh boot.
+
+*First, three fixes* (their own commit): a stamp of 0 is a time (the temperature's *never touched* is an empty log, the doneness's an empty sample: a clean boot logged 493 restamp errors and logs **0** now); *and* in a list; food torn by hand.
+- ***And* lives in the binder's list slot** (`type: objects` with `multiple: true`), so any list argument reads it; `cook … with` is the only one today. Unchanged, knowingly: a plain slot's commas are MQL's own union (`get hat, coat`), and `job apply --for` is an option you repeat. The longest run of words
+  something answers to whole is one name, so a salt and pepper mill is nameable. That needed a mend in `GrammarApi`: four words of five scored as high as a whole prefix match.
+- **The other clocks this build touched** were read for the same fault. The kinetic record was right already (`null`). Freshness, moisture, contamination and maturation still read 0 as *never touched*, as all of the engine's older stamps do; there it only starts the count at the next look instead of at second 0, and nothing recurs.
+
+*Decided:*
+- **When it goes in the pot is the herb's lesson.** A soft herb (basil, mint, parsley) has lost nine tenths of its smell in an hour at the boil and a third in ten minutes; a woody one (thyme, oregano, bay) keeps three quarters after the hour. Dry air does nothing to either, so they dry well. Mint's cool goes with its smell. ⭐ No heat takes a
+  chili's: it is as hot after an afternoon; mustard's sting is gone in an hour, ginger's half.
+- **Cocoa and vanilla are made by standing somewhere warm**, with no verb and no vessel: a kinetic change with a ladder, as limestone becomes quicklime. Wet cocoa beans kept at 298 K five or six days are cocoa; under 288 K they never are. A green vanilla pod is a month curing at 295 K and five days at 318 K. Then cocoa wants roasting: nothing smells of
+  chocolate before it. (Not a maturation profile: that is a liquid in a vat.)
+- **Ground pepper is pepper.** A quern takes the whole spice and gives the same matter in a bowl, as pounded salt is salt; no second material. `mill` already reads recipes for whatever is not grain. A chili and a peppercorn are sold dry, as they are used; ginger is sold fresh and is not ground.
+- **A pinch of black pepper is 0.5 g, of an herb 1, of ginger 2, of saffron a twentieth.** Piperine is written in chili's own units (its heat is a hundredth as strong).
+- **The wild rows are not written.** No biome states what grows on it, so there was no shape to fill, and inventing one is foraging's to do → hunting-slate.
+
+*How the gaps were met.* About ninety blanks came with the foods; `lint:material-classes` is **6478** (was 6484). A leaf kind, a dyestuff kind and an oilseed kind now speak for mint, the mulberry leaf, weld, woad, madder and flax seed; the wood kind says for every timber how it swells and what ash it leaves. Ideas 1730 → **1724**, subject folders 273 → **266**.
+`lint:producers` did not move (A 32: nothing asks for a spice until W13).
+
+| food | raw | an hour at the boil, alone | forty minutes in a 450 K oven |
+|---|---|---|---|
+| basil | barely bitter · clearly of basil — good | barely bitter · faintly of basil — delicious | barely bitter · barely of vegetables — good |
+| parsley | faintly bitter, barely sweet · faintly of parsley — delicious | faintly bitter, barely sweet · barely of vegetables — good | faintly bitter, barely sweet · barely of vegetables — good |
+| thyme | faintly bitter · clearly of thyme — good | faintly bitter · clearly of thyme — good | faintly bitter · faintly of thyme — good |
+| oregano | faintly bitter · clearly of oregano — indifferent | faintly bitter · clearly of oregano — good | faintly bitter · faintly of oregano — good |
+| bay leaf | clearly bitter, faintly rich · clearly of bay — good | clearly bitter, faintly rich · clearly of bay — good | clearly bitter, faintly rich · faintly of bay — good |
+| mint | faintly bitter, cool on the tongue · clearly of mint — indifferent | faintly bitter, cool on the tongue · faintly of mint — delicious | faintly bitter · barely of vegetables — good |
+| black pepper | clearly bitter, hot enough to make your eyes water · faintly of black pepper — unpleasant | clearly bitter, hot enough to make your eyes water · faintly of black pepper — unpleasant | clearly bitter, hot enough to make your eyes water · barely of black pepper — unpleasant |
+| chili | faintly bitter, faintly sour, hot enough to make your eyes water, rich · faintly of chili — indifferent | faintly bitter, faintly sour, hot enough to make your eyes water, rich · barely of chili — indifferent | faintly bitter, faintly sour, hot enough to make your eyes water, rich · barely of chili — unpleasant |
+| cinnamon | faintly bitter, faintly sweet · faintly of cinnamon — delicious | faintly bitter, faintly sweet · faintly of cinnamon — delicious | faintly bitter, faintly sweet · barely of cinnamon — good |
+| cumin | clearly bitter, rich · faintly of cumin — good | clearly bitter, rich · faintly of cumin — good | clearly bitter, rich · barely of cumin — good |
+| ginger | faintly bitter, barely sweet, clearly spicy · faintly of ginger — delicious | faintly sweet, faintly bitter, faintly spicy · barely of ginger — delicious | faintly sweet, faintly bitter · barely of ginger — good |
+| mustard seed | clearly bitter, rich, clearly spicy · faintly of mustard — good | clearly bitter, rich — indifferent | clearly bitter, rich — indifferent |
+| vanilla | clearly bitter, faintly sweet, faintly rich · clearly of vanilla — good | clearly bitter, faintly sweet, faintly rich · clearly of vanilla — good | clearly bitter, faintly sweet, faintly rich · faintly of vanilla — good |
+| green vanilla | strongly bitter, barely sweet · barely of green — indifferent | strongly bitter, barely sweet · barely of green — indifferent | strongly bitter, barely sweet · barely of green — indifferent |
+| apple | clearly sweet, clearly sour · faintly of apple — delicious | clearly sweet, clearly sour · faintly of stewed fruit — delicious | strongly sweet, faintly sour · clearly of caramel — delicious |
+| almonds | faintly sweet, barely bitter, rich · barely of nuts — delicious | faintly sweet, barely bitter, rich · barely of nuts — delicious | faintly sweet, faintly bitter, rich · clearly of nuts — delicious |
+| hazelnuts | faintly sweet, barely bitter, rich · barely of nuts — delicious | faintly sweet, barely bitter, rich · barely of nuts — delicious | faintly sweet, barely bitter, rich · clearly of nuts — delicious |
+| sesame seed | faintly bitter, rich · barely of nuts — good | faintly bitter, rich · barely of nuts — good | faintly bitter, barely sweet, rich · clearly of nuts — delicious |
+| cocoa beans | strongly bitter, clearly sour, rich · barely of sour — indifferent | strongly bitter, clearly sour, rich · barely of sour — indifferent | strongly bitter, barely umami, rich · clearly of chocolate — good |
+| wet cocoa beans | overpoweringly bitter, clearly sour, faintly sweet, rich · barely of fruit — revolting | overpoweringly bitter, clearly sour, faintly sweet, rich · barely of fruit — revolting | overpoweringly bitter, clearly sour, faintly sweet, rich · barely of fruit — revolting |
+
+*(Ten times running, the same chili reads less: in the world, below.)* `flavor-census-after-w10b.md`. No bar line and no shipped dish moved. The census's larder table takes herbs, spices and nuts now too.
+
+*Seen in a world* (own port, clean boot; restamp errors in its log: 0):
+```
+> taste ginger
+You take a small bite of a hand of ginger. It tastes barely bitter, barely sweet, and clearly spicy. It smells faintly of ginger. It is delicious.
+> taste chili                                          (one mouthful, and the pod is gone; its sugar was turned down after this)
+You take a small bite of a dried chili. It tastes faintly sweet, faintly sour, hot enough to make your eyes water, and rich. It smells barely of chili.
+> season loaf with pepper
+You add a pinch of black pepper to the loaf.
+> mill peppercorns                                     (a quern on the floor, a bowl in reach)
+You put a twist of peppercorns through the stones and catch what comes off in something.      (the room was dark)
+> cook probe-stew with basil and cumin                 (a recipe staged for this: no shipped dish leaves two choices until W13)
+You cook a probe stew with basil and cumin.
+> cook probe-blend with chili and nonesuch
+There is no nonesuch in reach.
+> season "probe stew" with chili
+You add a pinch of chili to the probe-stew.
+> taste "probe stew"                                   (three pinches in)
+You take a small sip from a bowl. It tastes faintly sweet, clearly spicy, and faintly rich. It smells barely of basil. … It is delicious.
+> taste stew  …  taste stew                            (a cut of stew meat with three pinches on it: the first taste, and the tenth)
+It tastes faintly umami, clearly spicy, and rich.      It tastes faintly umami, faintly spicy, and rich.
+> cut loaf                                             (no knife, in the testbed plaza; and what the other player saw)
+You pull the loaf apart into eight ragged slices.
+a human pulls the loaf apart.
+> harvest "apple tree" · harvest "hazel bush"
+You pick an apple from an apple tree — 12 in all — and it keeps its place.
+You pick a handful of hazelnuts from a hazel bush — 10 in all — and it keeps its place.
+> taste cocoa                                          (wet, out of the pod)
+It tastes overpoweringly bitter, clearly sour, faintly sweet, and rich. It smells barely of fruit. It is revolting.
+```
+⚠ **Not seen in the world:** cocoa and vanilla turning (a week and a month of clock; proved on a real good by `trade-farming/src/__tests__/curing.test.ts`), and a stew cooked by hand over the fire for two hours and then seasoned. A day's clock jump with three siblings on the box did not come back in ten minutes, and one boot beside our own tests ran past its 900 seconds.
+⚠ **Found here and mended:** a flavor change may fade a *sensation* since W5, and no row did until mint; the template applier took its path for a row to stand up, warned at boot, and on a restore would have dropped the whole field. It reads a sensation as it reads an aroma now (a document).
+- **Read off the spoilage model:** a green vanilla pod left wet in a room at 295 K is rotten in three days, and a month of curing needs it sound; hung until it has lost two fifths of its water, nothing grows on it at all. Wet cocoa needs no such care, because its own acid keeps it through the week. Nothing says the first out loud but the pod itself.
+- The stones take a fresh thing as readily as a dry one, which is why ginger is not offered to them.
+*For W13:* asks by tag: `basil`, `parsley`, `thyme`, `oregano`, `bay` (and `herb` for any), `black-pepper`, `chili`, `cinnamon`, `cumin`, `ginger`, `mustard`, `sesame`, `vanilla` (cured; the pod off the vine is `green-vanilla`), `apple`, `almond`, `hazelnut` (and `nut` for either), `cocoa`; ground, each is the same tag poured. Put a soft herb in a late stage. *For W19:* the chili drive (step 7) can take a chili off the counter's seed line or a grower's twist; no shop sells the spices themselves yet.
+⛔ **Parked for the owner (after W10b, 2026-12-26).** New words for the nose: **basil · thyme · oregano · parsley · bay · black pepper · chili · cinnamon · cumin · mustard · apple · nuts · chocolate**. All the new names and descriptions; the words a curing pod and fermenting beans say on `look`.
+
+
 **W11 — the larder, animals and drink plants.** The pig herd (the species and its butchery table ship; a herd row
 and a testbed pen), crab meat, whale meat tagged `meat`, blood caught at butchery as a bulk yield for black pudding;
 coffee, tea, hops, agave, gentian as plants with their processes (roasting and withering are `kinetics:` on the
@@ -1996,7 +2080,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W7~~ | done | about 1 h 55 min | measured, on a box at load 16–30 shared with three siblings: `test:near` 59 min (997 server files and the packs; four reds: `lint:hand-matchers` mended, `check-soak-drives` known, two 5 s timeouts at 7 s that pass with time); server `tsc` 6 to 11 min each, and 20 min once waiting for a sibling's; eight packs' vitest 6 min; the census 7 min 40 s; one boot after `reset:db` 9 min |
 | ~~W8 + W9~~ | done | about 2 h 40 min | measured together, on a box at load 5–20 with three siblings: server `tsc` 3 min 30 s to 4 min alone, and half an hour waiting for the siblings' at the end; four boots 4 to 7 min each (W9's defects showed only in the world); 14 packs' vitest 11 min; the census 1 min 10 s; `test:near` 39 min for the server's 1,002 files, the packs after it (four reds: `LookController` mended, `check-soak-drives` known, two wake-matrix tests that pass alone); a clock jump of a day 1 to 2 min, two weeks over 10 |
 | ~~W10a~~ | done | about 2 h 35 min | measured, on a box at load 14–31 with three siblings: writing the rows 45 min; the census 3 min 30 s; one boot after `reset:db` 13 min; server `tsc` 9 min beside `test:near`; 13 packs' vitest 20 min one after another; `test:near` 75 min for the server's 1,003 files (six reds: five files of 5 s timeouts that pass with time, `check-soak-drives` known), the packs after it |
-| W10b–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
+| ~~W10b~~ | done about 2 h 45 min | measured, on a box at load 17–41 with three siblings: writing the rows 30 min; two boots after `reset:db`, 8 min alone and 16 min beside our own pack tests (past the runner's 900 s, though the world came up); server `tsc` 10 min and 13 min 30 s; the census 1 min 47 s, and 14 min at load 40; `test:near` was scoped to the wave's own changes (`-- <the commit it started from>`) |
+| W11–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 
@@ -2113,7 +2198,7 @@ W17 · 31 → W16 · 32–35 → W18 · 36 → all. 19's flight → W12. **Unmap
 | what a pie means, ordering one, rooms composed by pie, screen and game | `caters`' `nextDish(dishes, room)` | lounge-slate § *The room as an arrangement* |
 | tastes as rows; `SugarLoaf` on `PortionedMixin`; a cooking logic singleton | C6 | api-normalization-slate Part 8 |
 | the pie that shifts with the room; Stew's battery and wear; the TV; the first-waking line | — | lounge-slate; mind-slate § M6; screens-and-channels-slate |
-| foraging the wild rows | the biome rows W10 writes | hunting-slate |
+| foraging: the wild rows, and the shape a biome would state them in | nothing: no biome states what grows on it (W10b looked), so there was no shape to fill | hunting-slate |
 | other cultures' foodways | `foodways:` | culture-slate |
 | a shop window or an altar arranged | `place-setting` rows | no slate needed: rows |
 

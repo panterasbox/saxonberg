@@ -17,22 +17,18 @@
 # read seeds the clock and integrates nothing; `isHarvestable()` is true
 # before anything else happens. A panel that persists (the forestry
 # `Panel`) is what makes the cut STICK across a restart.
-class: /platform/thing/Plant
+extends: /trade/forestry/thing/plant/kind/hazel
 data:
   shortDescription: hazel stool
   keywords: [stool, hazel, coppice]
   longDescription: |
     A low knuckle of old root with a dozen straight poles standing out of it, all of an age. Cut it to the ground and it will do the same again.
-  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fagales/betulaceae/corylus/avellana
-  _materialPath: /stuff/idea/material/tissue/plant-tissue
   # An established stool — root and a dozen poles. Never authored before
   # this build, and a stool read as weighing nothing.
   mass: 12
-  lifecycleState: alive
   harvestTemplatePath: /trade/forestry/thing/cordwood
   harvestTool: cutting
   discipline: silviculture
-  nutrientDraw: 6
   growthStage: mature
   _vigor: 0.9
   _flowering: true

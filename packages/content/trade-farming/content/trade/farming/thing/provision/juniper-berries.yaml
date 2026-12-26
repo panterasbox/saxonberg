@@ -5,5 +5,5 @@ data:
   shortDescription: handful of juniper berries
   keywords: [berries, juniper, berry, produce, "juniper berries", handful]
   longDescription: "A handful of blue-black juniper berries, resinous when crushed."
-  _materialPath: /trade/farming/idea/material/juniper
+  _materialPath: /trade/farming/idea/material/spice/juniper
   mass: 0.03

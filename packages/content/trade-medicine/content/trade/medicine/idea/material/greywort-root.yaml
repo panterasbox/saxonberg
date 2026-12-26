@@ -1,3 +1,6 @@
+# A wet root, crisp as a parsnip, and no food: it breaks and swells as the
+# vegetable kind does, on a class that nobody eats.
+extends: /stuff/idea/material/kind/vegetable
 class: /platform/idea/material/Herb
 data:
   smells: [{ aroma: /base-library/aromas/food/herbal, strength: 60 }]
