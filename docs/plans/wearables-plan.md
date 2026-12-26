@@ -786,6 +786,31 @@ Tolla (G9). `buy --size` (G1); *snug* is `wear boots` over socks (G5). *Acceptan
 **W3 — A shoe made to a foot.** D12–D15. Patterns to recipes on the kit; two footwear recipes; the foot through
 `cut` → `sew`; `commission` kind, custody and the hand-over brain; Marrow's menu and resoling. *Acceptance:* drive
 8, 9. *Commit:* `feat(wearables): shoemaking to a foot; the cobbler takes commissions`.
+✅ **Built 2026-12-25; drives 8 and 9 still to be seen green.** Decided on the way:
+- **The two footwear patterns are the welted pairs.** `boots` is the shipped `leather-boots` recipe (upper × 2, sole × 2),
+  `shoes` a new `leather-shoes` beside it: a bill's every structural part must be a slot of each recipe that makes it
+  (`lint:bills`), and a second `boots` recipe would have taken the word `fit boots` answers to. So an ordered or sewn pair
+  has a wear sole and is resoled. Their trade is **leatherwork** (was tailoring): the slate offers *standard* work, and
+  Ottilie is proficient at it now (competent licenses only *easy*).
+- **`patterns` is on `SewingTool` alone**, not on the kernel's `MendingTool` too: any other mending kit has the cloth four.
+  The last and awl became a `SewingTool` row, and so affords `sew`. The cloth recipes name no discipline, so sewn garments
+  are mended by any hand, as before.
+- **Nothing in the world could be cut into leather pieces** (a hide is no bolt). The shears plan a tanned `Hide` by weight;
+  a `tanned-hide` row stands in the shop. `trade-tailoring` depends on `trade-tanning` for the class.
+- **D14's `makes:` is a `commissions:` map** (`makes`, and `taken`: what the hand does and says), beside `serviceWords` (the
+  slate's own lines) and `ordersKeptOn` (the rack). `HeldGood.readyAtS` is the ready time; `lint:menu-staff` reads
+  commissions.
+- **The hand-over is a seat's duty**, on arrival and as a candidate: it follows the shift, not the maker.
+- **"Not yet. Tomorrow."** is said to the same order asked again, to a reach for the rack, and to an owner who walks in early.
+- **The cobbler's piece wage is 2, not 4**: a resoling is 3 on the slate, and the house could not pay 4 out of it (the
+  drive: *the employer holds less than 4 zorkmids*).
+- ⚠ **Drives 8 and 9 are written and not yet green**: two boots, the wave's budget. Seen on the wire: drive 7 of
+  `repair.dirty` under `resole` (twice); the slate, the refusal of who cannot pay, the order and its lines; the cut to a
+  foot, both `sew` refusals and *You finish a pair of leather shoes.* Not seen: the rack read back, the early refusals, the
+  restart, the hand-over and the fit. Unit tests hold those (`handsover`, `OrderCommission`, `HeldGoods.restart`,
+  `patterns`). Both stops were read as the drive's own (a query for the rack, a pair set down with both hands full), and
+  the steps are rewritten; ⚠ one is unexplained: `drop offcuts` in the shop got no answer in 30 s, raising no prompt.
+- **P6 (risk 10):** `chattel`, `chattel_events` and `holder_snapshots` are all `reset: wipe`: title and holding go together.
 
 **W4 — Footing.** D16–D21, D39 (`hazard`). Grip on `SolidityMixin` and the material rows; `HazardMixin`'s three
 fields and presence; `FootingMixin` (`stepClears`, `soleAt`, `takeFall`) on `Creature`; `sprain`; `Shards` and the

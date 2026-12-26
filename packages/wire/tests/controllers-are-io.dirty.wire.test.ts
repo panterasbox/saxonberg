@@ -863,7 +863,7 @@ suite('12. order a drink, then each of the six services', () => {
   it('12e. repair — the cobbler', async () => {
     await order('12e.order-repair', COBBLER, async (p) => {
       const knife = await hand(p, '/stuff/thing/arms/belt-knife');
-      return `order repair for #${knife}`;
+      return `order resole for #${knife}`;
     }, undefined, TESTBED);
   }, 300_000);
 

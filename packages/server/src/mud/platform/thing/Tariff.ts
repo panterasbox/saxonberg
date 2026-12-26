@@ -568,7 +568,7 @@ export default class Tariff extends TariffBase {
           ok: true,
           facts: {
             kind: 'commission',
-            maker,
+            who: maker.getPresentation(),
             taken: made.taken.replaceAll('{whose}', whose),
             paid: collected.paid ? price : null,
             tail: '',

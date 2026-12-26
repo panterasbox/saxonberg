@@ -59,7 +59,7 @@ export const CLOTH_PATTERNS: readonly string[] = [
 
 export default class SewingTool extends MendingTool {
   static fieldMeta: FieldMeta = {
-    patterns: { persistent: true, authorable: true, ref: 'identity:relation' },
+    patterns: { persistent: true, authorable: true },
   };
 
   /**

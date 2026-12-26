@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { brain as handsover } from '../handsover';
 import type { BrainContext } from '../brain';
 import type Fauna from '../../species/Fauna';
-import { Creature } from '../../creature/Creature';
+import { Character } from '../../character/Character';
 import Place from '../../stuff/Place';
 import type { Stuff } from '../../stuff/Stuff';
 import Locker from '../../../platform/thing/Locker';
@@ -25,24 +25,26 @@ import { installBankingHarness, teardownBankingHarness } from '../../banking/__t
 import { forgetFabrics } from '../../material/__tests__/fabrics';
 import { shoes, standPeoples, type People, type Piece } from '../../slot/__tests__/sized-people';
 
+class Shopper extends Character {}
+
 const RACK = '/test/shop/rack';
 let peoples: Record<People, Fauna>;
 let room: Place;
 let rack: Locker;
-let maker: Creature;
+let maker: Shopper;
 let nowS: number;
 let handed: string[];
 let spoken: string[];
 
-function person(name: string, foot = 1): Creature {
-  const c = makeStuffAtPath(() => new Creature(), `/test/people/${name}`);
+function person(name: string, foot = 1): Shopper {
+  const c = makeStuffAtPath(() => new Shopper(), `/test/people/${name}`);
   c.setSpecies(peoples.human);
   c.setBornFoot(peoples.human.getFootMean() * foot);
   ContainmentApi.move(c, room);
   return c;
 }
 /** A pair made to `owner`'s foot, theirs, finished a day from now. */
-async function ordered(owner: Creature): Promise<Piece> {
+async function ordered(owner: Shopper): Promise<Piece> {
   const pair = shoes();
   expect(pair.cutToBody(owner)).toBe(true);
   await withRootContext(null, 'handsover.test', async () => {

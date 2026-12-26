@@ -1171,6 +1171,7 @@ const SHARED_FIELD_NAMES: ReadonlySet<string> = new Set(['mechanism', 'forms', '
 const DOCUMENT_PATH_FIELDS: Readonly<Record<string, string>> = {
   // A menu's offered recipes (`/trade/hospitality/recipes/martini`).
   offeredRecipes: 'recipes',
+  patterns: 'recipes',
   // A pump's mechanism (`/platform/pump-mechanisms/suction`) — a rowless one
   // is a pump with no law: it would lift from any depth.
   mechanism: 'pump-mechanisms',

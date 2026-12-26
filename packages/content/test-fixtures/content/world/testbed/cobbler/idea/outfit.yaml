@@ -15,14 +15,15 @@ data:
       hiring: on-the-spot
       noun: cobbler
       label: at the last
-      wageRate: 4
+      wageRate: 2
       headcount: 2
       # ⭐ What the seat mends: leather (soles, uppers) and the stitching
       # that holds a boot together.
       fulfills: [leatherwork, tailoring]
       compensation:
         basis: per-settlement
-        rate: 4
+        # Less than the least thing on the slate, or a resoling could not pay it.
+        rate: 2
       requires:
         discipline: leatherwork
         band: novice

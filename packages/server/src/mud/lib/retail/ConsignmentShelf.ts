@@ -143,6 +143,10 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
     declare heldGoods: HeldGood[];
     declare recordHolding: HeldGoodsShelf["recordHolding"];
     declare removeHolding: HeldGoodsShelf["removeHolding"];
+    declare keepForOwner: HeldGoodsShelf["keepForOwner"];
+    declare unfinishedFor: HeldGoodsShelf["unfinishedFor"];
+    declare finishedFor: HeldGoodsShelf["finishedFor"];
+    declare handToOwner: HeldGoodsShelf["handToOwner"];
     declare holdingFor: HeldGoodsShelf["holdingFor"];
     declare holdingsOf: HeldGoodsShelf["holdingsOf"];
     declare countHeld: HeldGoodsShelf["countHeld"];

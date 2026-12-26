@@ -22,7 +22,7 @@ describe('the cobbler (D16)', () => {
   const seat = (outfit.positions as Record<string, unknown>[])[0]!;
 
   it('⭐ a piece-rate seat a player can hold — two places, a novice leatherworker\'s bar', () => {
-    expect(seat.compensation).toEqual({ basis: 'per-settlement', rate: 4 });
+    expect(seat.compensation).toEqual({ basis: 'per-settlement', rate: 2 });
     expect(seat.headcount).toBe(2);
     expect(seat.requires).toEqual({ discipline: 'leatherwork', band: 'novice' });
     expect(seat.fulfills).toEqual(['leatherwork', 'tailoring']);

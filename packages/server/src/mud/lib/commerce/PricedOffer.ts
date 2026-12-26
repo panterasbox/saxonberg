@@ -130,7 +130,7 @@ export type OrderDone = { tail: string } & (
   | { kind: 'transfusion'; reacted: boolean }
   | { kind: 'bath' }
   /** A piece is being made to order: who took it, what they do and say, what was paid. */
-  | { kind: 'commission'; maker: Stuff; taken: string; paid: number | null }
+  | { kind: 'commission'; who: string; taken: string; paid: number | null }
 );
 
 /** What the house did about a thing it ruined (`Tariff.payCover`). */

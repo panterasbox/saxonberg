@@ -51,7 +51,7 @@ export const brain = class {
         const made = MixinApi.isWearable(piece) ? piece.madeToPhrase(person) : '';
         MessageApi.scene(host)
           .topic('act.deed')
-          .toTarget(person, Mml.compose`${Mml.actor(host)} hands you ${Mml.thing(piece)}${made ? ` ${made}` : ''}.`)
+          .toTarget(person, Mml.compose`${host.getPresentation()} hands you ${Mml.thing(piece)}${made ? ` ${made}` : ''}.`)
           .send();
       }
       if (arrived && pieces.length === 0 && typeof config.early === 'string' && here.shelf.unfinishedFor(person).length > 0) {

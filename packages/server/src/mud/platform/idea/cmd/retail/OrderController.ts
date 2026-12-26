@@ -307,11 +307,8 @@ export default class OrderController extends ManualBuildController<OrderModel> {
         return { self: OrderController.escaped(`${back}${f.tail}${cover ? ` ${cover}` : ''}`), peers: seen };
       }
       case 'commission': {
-        const took = Mml.compose`${Mml.actor(f.maker)} ${f.taken}`;
-        return {
-          self: f.paid !== null ? Mml.compose`${took}\nYou pay ${Mml.actor(f.maker)} ${money(f.paid)}.` : took,
-          peers: seen,
-        };
+        const paid = f.paid === null ? '' : `\nYou pay ${f.who} ${money(f.paid)}.`;
+        return { self: say(`${f.who} ${f.taken}${paid}`), peers: seen };
       }
       case 'transfusion':
         return {

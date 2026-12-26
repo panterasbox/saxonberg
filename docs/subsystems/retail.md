@@ -31,7 +31,7 @@ could not become anybody's work.
 `/platform/thing/Tariff` = `PricedOfferMixin(Thing)` plus
 `services: Record<offerKey, ServiceKind>` over a **closed kernel
 vocabulary** — `repair` · `treatment` · `burial` · `transfusion` (the
-blood window's product). `OrderController` resolves the key and collects;
+blood window's product) · `wash` · `bath` · `commission`. `OrderController` resolves the key and collects;
 the DISPATCH is kernel-owned but each **arm delegates to the subsystem
 that owns the capability** and inlines nothing: `repair` →
 `CraftingApi.repair`, `treatment` → `ConditionApi.treatWorstResolvable`,
@@ -43,6 +43,49 @@ pack code, and then a second venue would too. ⭐ **A second clinic is a
 at the hearthworks smithy and a second one, at a different price, at the
 Rejection smelter (it stood in the provisioning shed until the repair
 build — a shed with no fire and nobody whose trade a mend is).
+
+### ⭐ Made to order — the `commission` service
+
+A tariff key of kind `commission` makes a thing to one body's measure, and the
+shop keeps it until it is finished and its owner comes. A row states it whole:
+
+```yaml
+prices: { boots: 20 }
+services: { boots: commission }
+serviceWords: { boots: Boots, made to your foot }   # how the slate lists it
+commissions:
+  boots:
+    makes: /trade/tailoring/recipes/leather-boots
+    taken: 'takes {whose} foot on a sheet of paper. "Boots to {whose} foot. Come back tomorrow."'
+ordersKeptOn: /…/thing/rack                          # a held-goods fixture in the room
+```
+
+- **The order** (`Tariff.commissionPlan`): the hand on shift whose seat serves
+  the recipe's trade makes it from what the shop has (`CraftingApi.craft`); it
+  is cut to the body it is for (`Wearable.cutToBody`: `order boots for <x>`,
+  else the customer), paid for, stamped the customer's, and moved to the
+  fixture. Nobody on shift, no money, or nothing that could be cut for that
+  body is refused **before** anything is made; a payment that falls through
+  leaves no piece. One of a kind at a time: the same again before it is ready
+  is *"Not yet. Tomorrow."* (`commission-not-ready`).
+- **Custody** is `HeldGoods`': a holding with `readyAtS`. Until then nothing
+  gives it back, its owner included (`releases`, `Locker.canRemoveContainable`);
+  after, there is no expiry. A `Locker` keeps its inside, so the piece and its
+  ready time come back from a restart. The title (`chattel`) and the fixture's
+  record (`holder_snapshots`) carry the same reset rule, so neither outlives
+  the other.
+- **Handing over** is the seat's: `/lib/behavior/handsover`, a duty listed on
+  `arrival` and as a `candidate` ([behavior.md](./behavior.md)), so whoever is
+  at the post does it. When only a player holds the seat, the owner takes it
+  with `rack reclaim`.
+
+A second shoemaker, a saddler, a tailor taking orders are rows.
+`lint:menu-staff` reads `commissions:` beside a menu's recipes: somebody
+rostered must be able to make what the slate offers.
+
+A slate with `serviceWords` reads in those words, in the order it lists them.
+A repair may go by the house's own word (`services: { resole: repair }`); its
+quote derives from that key's price.
 
 ### ⭐⭐ A priced service is performed by a PERSON (repair, 2026-10-17)
 

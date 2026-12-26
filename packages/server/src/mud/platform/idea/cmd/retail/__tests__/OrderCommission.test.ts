@@ -5,7 +5,7 @@
  * a paid one is the customer's, cut to them, and kept a game day.
  */
 import '../../../../../../test-bootstrap';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi, type MockInstance } from 'vitest';
 import Tariff from '../../../../thing/Tariff';
 import Locker from '../../../../thing/Locker';
 import ChattelRegistry from '../../../registry/ChattelRegistry';
@@ -37,7 +37,7 @@ let rack: Locker;
 let hand: Creature;
 let customer: Creature;
 let nowS: number;
-let craft: ReturnType<typeof vi.spyOn>;
+let craft: MockInstance<typeof CraftingApi.craft>;
 let made: Piece;
 
 beforeEach(async () => {
@@ -100,7 +100,7 @@ describe('order boots', () => {
     const done = await TestHarnessApi.actAs(customer, async () => plan.onComplete());
     expect(done).toMatchObject({
       ok: true,
-      facts: { kind: 'commission', maker: hand, paid: 2000, taken: 'takes your foot on a sheet of paper. "Boots to your foot. Come back tomorrow."' },
+      facts: { kind: 'commission', who: hand.getPresentation(), paid: 2000, taken: 'takes your foot on a sheet of paper. "Boots to your foot. Come back tomorrow."' },
     });
     expect(collect).toHaveBeenCalledWith('boots', expect.any(String));
     expect(made.getCutToFoot()).toBe(0.281);

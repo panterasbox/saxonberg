@@ -584,6 +584,7 @@ const CITATIONS: Record<string, string> = {
   commons: "a town's public places and fixtures — named, not minted",
   pegs: "a seat's coat pegs — named, not minted (its place's props stand them)",
   fire: "a stokes duty's fire — named, not minted (its place's props stand it)",
+  ordersKeptOn: "the rack a slate keeps its orders on — named, not minted (its place's props stand it)",
   casePath: "the case a forme is set from — named, not minted: it stands in its own room",
   stamper: "the stamper that feeds a pulp vat — named, not minted: it stands in its own room (paper W2)",
   onto: "a props entry's target — the target is placed by its OWN entry",

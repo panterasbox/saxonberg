@@ -492,7 +492,7 @@ suite('⭐⭐ drives 7–8 — the cobbler, and her second seat (AC 10)', () => 
       await evalOn(COBBLER, pair, "(this.ensureParts(), this.wearLine('sole', 0.5), this.getCondition())");
       await say(at, `get ${pair}`);
       await say(at, 'look');
-      const said = await orderAnswering(at, 'order repair for boots', true);
+      const said = await orderAnswering(at, 'order resole for boots', true);
       expect(said, `cobbler: ${said}`).toMatch(/sole is worn/i);
       expect(said).toMatch(/sound/i);
       const boots = await examine(at, pair);
@@ -511,7 +511,7 @@ suite('⭐⭐ drives 7–8 — the cobbler, and her second seat (AC 10)', () => 
     const at = await goTo(wearer, COBBLER);
     try {
       await say(at, 'look');
-      const said = await say(at, 'order repair for boots');
+      const said = await say(at, 'order resole for boots');
       expect(said, `off shift: ${said}`).toMatch(/nobody here to do the work/i);
     } finally {
       at.close();
@@ -552,7 +552,7 @@ suite('⭐⭐ drives 7–8 — the cobbler, and her second seat (AC 10)', () => 
         );
         console.log(`[repair drive] the cobbler's floor: ${floor}`);
         await say(customer, `get ${pair}`);
-        const said = await orderAnswering(customer, 'order repair for boots', true);
+        const said = await orderAnswering(customer, 'order resole for boots', true);
         expect(said, `the player's mend: ${said}`).toMatch(/serviceable|sound/i);
         const boots = await examine(customer, pair);
         expect(boots, `mended by the player: ${boots}`).toMatch(/mended by/i);

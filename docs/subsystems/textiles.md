@@ -614,6 +614,21 @@ and `sew` was afforded by furniture while its capability lived in a kit
 the affordance never mentioned. See
 [crafting.md](./crafting.md) § *Split by what performs the act*.
 
+⭐ **The pattern is in the kit, and a pattern is a recipe.** A `SewingTool`
+row lists `patterns:` (recipe paths); one that lists none, and any other kit
+that mends, has the cloth four (`shirt` · `trousers` · `coat` · `apron`). `sew
+--pattern <word>` names one by its recipe's first keyword among the kits to
+hand, the best kit that holds it paces the work, and the recipe's slot says
+what stuff it is cut from. A cobbler's last holds `shoes` and `boots`, cut from
+leather; a glover's kit would be rows. The cloth recipes name no discipline,
+so a sewn garment is mended by any hand.
+
+⭐ **A hide is cut as cloth is.** The shears plan a tanned `Hide` too, by
+weight (half a kilogram a unit); what is left of it is still a hide, and a
+green one is not cut. So the hide chain reaches a shoe: skin, pit, `cut hide
+--for <someone>`, `sew --pattern shoes`. The pieces carry the foot as they
+carry the figure, and a pair sewn from them is that person's and no size.
+
 ⭐ **What the bench sells is cloth, not permission.** Shears cut the
 same shirt anywhere; `cut` charges **one extra unit of cloth** for a
 `coarse` instrument, and the table's `control: fine` buys it back. A
