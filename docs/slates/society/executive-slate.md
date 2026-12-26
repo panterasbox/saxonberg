@@ -510,6 +510,144 @@ verbs with a buncha subcommands."*
 - **The roll outside the game:** the repository's maintainers as an `/ops` document under the
   Ministry — what the out-of-game pen is, who holds it, and how it moves when the seat does.
 
+# Part 10 — Who holds each tree: editors and doorkeepers **[DECIDED 2026-12-26 — the owner, "that split feels right, write it down"; the proposals are marked]**
+
+The owner, on how a guild, a corpo or a religion comes to exist: *"someone has to do it. I don't know what the right
+power structure or division of labor is here. we have other trees, cultures, materials, biomes/anthromes, spells … do
+they get their own registrar too?"* They do not. **There are two kinds of tree:**
+
+- **Shared things** (one iron, one desert, used by everybody) need an **editor**, who keeps them consistent and may
+  refuse.
+- **Institutions** (a guild, a corpo, a religion) belong to their own people. They need a **doorkeeper**, who opens the
+  folder and then stays out: the court.
+
+## Who holds them today
+
+| tree | holder | kind |
+|---|---|---|
+| `/stuff` (materials, biomes, species, common objects) | Minister of Trade | shared |
+| `/culture` · `/expression` | Minister of Culture · the soul committee under that office | shared |
+| `/address` | Surveyor General | shared |
+| `/lib` · `/api` | Minister of Engineering | shared |
+| `/system/<system>` (magic, water, energy, …) | a team for each | shared |
+| `/corpo/<firm>` | its committee, seated by the Registrar of Corporations | institution |
+| `/guild/<name>` | the guild itself (one exists); ⚠ `/guild` has no holder | the craft is shared, a chapter is an institution |
+| `/religion/<name>` | does not exist yet | institution |
+| `/morality` | ⚠ no pack claims title to it | see below |
+
+## The door is the court's: a charter is reviewed as code is **[DECIDED 2026-12-26 — the owner; no act says it yet]**
+
+The owner: *"the doorkeeper job kinda feels more judicial than executive to me … the executive is for running things."*
+And, correcting a first draft that had the Clerk decide: *"the clerk isn't supposed to be a judge at all they're supposed
+to be an agent of the court. but we still need a court to make a decision … what if the charters of different guilds come
+in conflict when a new req comes in. like a jury needs to do review on that just like they'd do any code review coming out
+of the executive. the clerk just files it."*
+
+- **Ministers run what is shared**, and **the Registrar of Corporations seats the corpos' committees** (Offices Act S.6).
+  Neither is widened, and there is no new office.
+- ⭐⭐ **The court reviews what is private**: a guild's charter or its amendment, a chapter's, a religion's. It is the
+  procedure of [separation-of-powers-slate](./separation-of-powers-slate.md) §§ 5 and 7j with a charter in the merge
+  request's place:
+
+| step | who | what |
+|---|---|---|
+| **file** | the founders | the charter: name, founders, who holds the pen, and the craft it claims, if any |
+| **check** | the engine | complete; the name free; which filed charters claim the same ground. An incomplete filing goes straight back |
+| **docket** | **the Clerk** | files it, draws the jury by lot, records the ruling. **Decides nothing** |
+| **review** | **a jury** | the questions below |
+| **open** | the ruling | the extent opens to its founders |
+
+**What the jury asks:**
+1. Does the charter obey the law (free exit, *not both* below)?
+2. Does it conflict with a charter already filed? If so, which reading of the two stands? The other institution is heard.
+3. Is it what it claims to be: a chapter of this craft, or the same job under another name?
+
+⛔ **For a religion, only 1 and a clash of names. Never what it teaches.** A jury that weighs doctrine is a state church by
+another door.
+
+**Outcomes** are § 7j's: approved · remanded with findings · **gap found** (the law does not settle it, so the legislature
+is told; the jury never fills it) · struck later, on challenge. The opinion attaches to the charter, so conflicts settle
+into precedent. **A silent court approves**, so an ordinary chapter on the model charter is not held up. **Who sits:** the
+jury pool. ⚠ § 7j's code panels need a credential to read code; a charter is prose, so a lay jury is the lean. Members of
+the filing institution, and of one it conflicts with, are excluded.
+
+- **An unlisted institution files under a front.** A Thieves' Guild cannot put its name in a public register, so the
+  record is true and does not tell everything.
+- ⚠ At launch the pool is one juror and the Prime Minister does a vacant Clerk's work, so the founder is on both sides of
+  the door, labelled honestly, until the pool widens.
+- **Shipped today:** cases, the jury pool and the automatic clerk, for the moderation matter only. A charter is a new
+  matter for the same `court`.
+
+**Proposed law:** *"A guild's, a chapter's or a religion's charter is filed with the Clerk and reviewed by a jury for its
+conformity to law and to the charters already filed. No court reviews what a religion teaches."*
+
+## A guild is the craft; a chapter is the organization **[DECIDED 2026-12-26 — the owner; ours where marked]**
+
+The owner: *"I've always imagined there'd be like a single 'Hunter's Guild' or 'Fighter's Guild' … it lays down the basic
+scope of what the guild supports. I guess its mostly an economic thing … then you could have different chapters with
+different guild halls and maybe local bylaws."* And: *"I want people to launch a competing moderators guild. What I dont
+want them doing is launching a rival 'editors guild' or something that's doing the same job as a moderator but is
+disconnected from it organizationally."*
+
+| | the guild | the chapter |
+|---|---|---|
+| what it is | an economic demand (moderation, hunting) | people meeting it |
+| has | a name, a scope, the jobs it covers | a hall, a head, members, dues, bylaws |
+| how many | one per demand | as many as people will support |
+| competes | no | yes, for members and for employers |
+| who | shared, so an editor: the Minister of Trade **[PROPOSED]** | an institution, so a jury reviews its charter |
+
+People may form any club they like; a job that asks for the craft counts only the guild's chapters, and each employer
+accepts any chapter or names the ones it trusts.
+
+**The shape is the charter's, never ours.** The owner, on whether a guild has one leader: *"it depends on the guild …
+why decide one or another when we can have all of it?"* **Loose** (chapters share only a name) · **council** · **Grand
+Master** · **single hall** (no chapters) · or a mix (one strict exam, everything else local). Members may amend it, so a
+takeover or a revolution is playable. Religion likewise: a pope, a council or no center is each faith's choice.
+
+⭐⭐ **The one rule every guild obeys [PROPOSED — lenses 6 and 7]: a guild may be the only one for its craft, or it may
+turn chapters away, but not both.** An open guild has its craft to itself. A closed one may be as strict as it likes, and
+rivals may claim the same craft. A refusal of a chapter states its reason from the charter, and leaving is always free.
+
+**The default [ours — lens 3b]:** open, with chapters running themselves. A leader the members create is a better story
+than one they are handed.
+
+**The Moderators' Guild becomes the craft plus chapter #1.** Today one organization is both. The engine names no guild, so
+it is a modest reframing, cheapest before alpha. ⛔ Do not seed a chapter per mod staff: the fault lines are there, and the
+split means more if the members make it.
+
+## How an institution starts **[PROPOSED]**
+
+A religion, as the example: someone preaches (no permission, no folder) → people follow → **if it wants to**, it files, a
+jury reviews the charter, and its founders decide who holds the pen → it gets a building as anyone does. ⭐ **The content developer is whoever the
+founders give the pen to**: the institution's character, its hall, its stories. Running it is a separate role, though one
+person may hold both. A religion that is only part of a town's lore skips this: the town's author writes it with the town.
+At alpha only the PM writes content, so none of this is needed before the beta.
+
+### Lens pass
+
+1. **Pedagogy** — the same craft organized differently, side by side: reading an institution by comparing two.
+2. **Expression** — the shape is charter content; nothing above needs code per guild.
+3a. **Immersion** — found: the public register would betray an unlisted guild; hence the front.
+3b. **Participation** — members amend the shape; schism, merger and takeover are theirs.
+4. **Values** — who should lead has no right answer, so it is not the platform's to decide.
+5. **Continuity** — a medieval guild, a modern union and a licensing board are one form.
+6. **Economy** — the guild is the demand, chapters the supply; a head who refuses chapters can choke it.
+7. **Governance** — hence *not both*; a stated reason; a court for disputes; free exit.
+
+**Altitude:** *not both*, free exit and the court are **invariants**; open and self-running is the **grain**; the shape is
+the **title's**.
+
+## Rules for new trees
+
+1. **An office is added only when a tree needs someone separate to answer for it**, never because the tree exists. Until
+   then a minister appoints a deputy (every office heads a committee, Part 9).
+2. ⚠ **Biomes and species sit oddly under Trade**, being no goods. Fine at alpha; the first thing to split off.
+3. **Morality gets no minister.** An official in charge of right and wrong is what the design avoids. Tropes ship as sets
+   a community chooses, so **each set belongs to whoever wrote it** **[PROPOSED]**, as a religion's scripture does.
+
+---
+
 # Open questions
 
 1. **The log's retention and the reset policy.** Append-only forever, or
