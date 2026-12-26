@@ -101,10 +101,37 @@ stands: polity, title, schism, mortmain, free exit).
 - **RimWorld**: the same act holy to one group and shameful to another.
 - **NetHack**: the altar as an object you use. ⛔ Not farming the god for gifts.
 
-### 6. Open
+### 6. What religion does, and how it looks **[PROPOSED 2026-12-26: discussed, not ruled]**
+
+It **gathers** people at a set time, **marks** births, marriages and deaths, **asks** something hard, **buys** goods, and
+**retells** what happened. The retelling is the new mechanic, worked through in *The Coat*
+([npc-behavior-slate](../engine/npc-behavior-slate.md)).
+
+**Vignettes (none are canon):**
+- **The coat**: a kindness becomes a parable, slightly wrong.
+- **The fast**: a bartender is fasting, and a regular who does not know buys her a drink.
+- **The funeral**: the dead man's shade attends. Where people can come back, what is a funeral for?
+- **The roof**: a poor church needs one, and a corpo offers to pay if its name goes on the door.
+- **The good priest**: he does everything right and believes none of it.
+
+**Faith without religion, and religion without faith**, both exist. A woman sets out a cup every night and will not say
+why; the good priest is her opposite. An observer sees only what they do, so he looks just like a believer, and one
+learns otherwise only if he says so.
+
+**Who holds it: not the Ministry of Culture.** A government office editing scripture is a state church. A `/religion/`
+tree, a folder per faith, each held by that faith's own organization, with no official list. A schism is a copied folder
+under a new holder.
+
+**Religious organizations are welcome and do not rule**: they own land, preach and publish; members vote as people; anyone
+may leave. To check: whether a church could buy influence through the Capital House.
+
+**Parked:** a prophecy as content (an arc whose ending has not happened, with rival candidates and false messiahs).
+
+### 7. Open
 
 1. **Does the world itself ever respond when someone lives out a scripture, or only the people in it?** Lean: only the
-   people, so every faith stays equally possible. The owner has not ruled: *"if there's interesting content to be made
+   people, so every faith stays equally possible, and the game never confirms a prophecy or tells a player they are the
+   chosen one. The owner has not ruled: *"if there's interesting content to be made
    here I dont think anythings off limits. but we also have to stay pure and consistent with our central cause or
    mandate."*
 2. **Are Mitra, Pan and Moloch the truth of the world, or one religion's account?** The [story bible](../../story-bible.md)

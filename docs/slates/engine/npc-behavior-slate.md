@@ -776,6 +776,57 @@ parties in the labor and consumer ends both and they both need to be compatible.
 **Authors decide how things are revealed; players decide how far they go, within what authors offer. Neither overrides
 the other.**
 
+### ⭐⭐⭐ The arc, worked through: *The Coat* (2026-12-26) **[DECIDED: the owner, "he sells it, that feels true, write it down"]**
+
+The first arc designed end to end, chosen because it sits on Market Street and in the bar, starts with an ordinary
+kindness, and exercises an arc, a quest and a scripture at once ([faith-slate](../society/faith-slate.md) § *A religion
+is a library of stories*).
+
+**The question it asks: was it still a gift once you wanted something for it?**
+
+1. **The cold night.** On Market Street a man blows on his hands. He asks for nothing. The player may give him a coat,
+   buy him soup, or walk past; walking past is never held against them. Giving the coat closes *The Gift* (ships) and
+   opens the arc.
+2. **The story gets out.** Days later an old woman at the bar tells it wrong: the giver gave their *only* coat and
+   walked home in the snow. The giver may **set it straight**, **let it stand**, or **take the credit** and improve it.
+3. **What became of the coat.** The man hears the story too, and the street now knows him as the man who needed a coat.
+   - ⭐ **By default he sells it.** He needed the money more than the coat; the player decides what they think of him.
+     If the giver took the credit, he also will not look at them.
+   - **It comes back.** On his feet again, he returns it; the giver takes it or does not.
+   - **It goes on.** It turns up on somebody colder than he was.
+
+**The same arc as scripture**, three invented faiths, each sure of the right ending (examples, not canon): *a gift with a
+name on it is a purchase* (stay quiet) · *the coat belongs to whoever is coldest* (pass it on) · *a gift is a debt* (it
+should come home).
+
+**In the log:**
+> **The Coat** · ✓ *the gift* · ✓ *the tall tale* · □ *what became of it*
+
+**How a story goes wrong.** A story has parts: who, what, where, why, how much. **Each teller changes one, and their
+traits pick which; no dice** ([uncertainty.md](../../uncertainty.md)). The ledger never changes, and a retelling can
+never invent a crime.
+
+**What it needs:**
+- **rows:** about five small tropes (the tall tale, setting it straight, taking the credit, passing it on, selling the
+  gift), two named `Cast` characters (unnamed so far; the matcher writes nothing onto an `Extra`) and their scenes;
+- **code:** a wider `tell` (it ships, but fires only for introducing oneself), NPCs who remember and repeat a story (the
+  tropes slate's incident memory), and the arc matcher;
+- **without the authored parts**, a coat passed between players could still reach most of the endings.
+
+### The arc as one object with three uses (2026-12-26) **[PROPOSED with *The Coat*; not ruled separately]**
+
+| | what it is |
+|---|---|
+| **arc** | tropes in order, sharing a cast, with more than one ending |
+| **quest** | an arc plus staging: places, people, clues, the disclosure ladder |
+| **scripture** | an arc plus a faith's telling; no staging needed |
+
+1. An arc opens when its first trope closes for somebody. A quest may also be opened by a person or a place.
+2. Each trope that closes makes the next ones possible and never forces them.
+3. The ending is whichever trope closes it.
+4. A quiet arc goes dormant, so the log stays short.
+5. An arc pays nothing itself: its tropes already write, and paid work stays with contracts.
+
 ### Pressures and reserves **[PROPOSED 2026-12-22 — discussed, not ruled]**
 
 The owner: *"if it's not equanimity what is it? different brains with different reserves?"*
