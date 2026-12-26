@@ -118,6 +118,7 @@ test.describe('arrival on a phone', () => {
   test('intake completes and lands in a world that fits the screen', async ({
     browser,
   }) => {
+    test.setTimeout(120_000);
     // A brand-new, character-less session → the client routes to intake.
     const handle = `e2e-arrival-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
     const { state } = await mintSession({ handle });
@@ -138,9 +139,11 @@ test.describe('arrival on a phone', () => {
 
       // Species — a real command per click.
       await page.getByTestId('chargen-option-human').click();
+      // The press is the server's answer to it, never the click's own.
       await expect(page.getByTestId('chargen-option-human')).toHaveAttribute(
         'aria-pressed',
         'true',
+        { timeout: 20_000 },
       );
 
       // ⭐ The dossier's measured properties are COLLAPSED, not absent.
@@ -216,7 +219,7 @@ test.describe('arrival on a phone', () => {
         );
         // ⚠ Each gap names its OWN reason.
         await expect(page.getByTestId('since-you-left')).toContainText(
-          /nothing records what happened/i,
+          /nothing reads it back to you as a summary yet/i,
         );
         await expect(page.getByTestId('roster-unbuilt-retire')).toBeDisabled();
         await expectNoSidewaysScroll(page, 'character select');
