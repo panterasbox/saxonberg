@@ -7,7 +7,7 @@
  * anything shipped. No shipped declaration exists in W1; these are fixtures.
  */
 import '../../../test-bootstrap';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { KeptApi, type KeptDeclaration } from '../kept';
 import { StuffApi } from '../stuff';
 import { ContainmentApi } from '../containment';
@@ -292,6 +292,9 @@ describe('KeptApi — the fast path (a class nothing draws from)', () => {
 });
 
 describe('KeptApi — hot reload', () => {
+  // A registry of its own: a stored keeper of an earlier test holds the last one.
+  beforeEach(() => StuffApi.clearAll());
+
   it('a logic reload keeps every keeper; a registry reload rebuilds on the next read', () => {
     const decl = derivedDecl();
     const a = makeStuff(() => new Box());
@@ -314,6 +317,46 @@ describe('KeptApi — hot reload', () => {
     // …and the fresh registry is fed by the funnels again.
     ContainmentApi.move(y, null);
     expect(KeptApi.countOf(decl, key)).toBe(1);
+  });
+
+  it('the registry will not go while a keeper read from the records stands: every reader of it would throw', async () => {
+    const PATH = '/platform/idea/registry/KeptRegistry';
+    const decl: KeptDeclaration<unknown> = {
+      name: unique('test.stored'),
+      storage: 'index',
+      feed: { kind: 'rows', under: ['/stuff/test/stored/'] },
+      lifetime: 'relation',
+      async rebuild() {
+        return [{ member: 'r', keys: ['k'] }];
+      },
+      readers: SecurityPolicies.Public,
+    };
+    await KeptApi.ready(decl);
+    expect(() => StuffApi.destruct(StuffApi.findByTemplatePath(PATH)!)).toThrow(/test\.stored/);
+    expect(KeptApi.countOf(decl, 'k')).toBe(1);
+  });
+
+  it('a cold read that starts a rebuild nobody awaits reports the failure, and the next read starts another', async () => {
+    const said = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    let down = true;
+    const decl: KeptDeclaration<unknown> = {
+      name: unique('test.down'),
+      storage: 'index',
+      feed: { kind: 'rows', under: ['/stuff/test/down/'] },
+      lifetime: 'relation',
+      async rebuild() {
+        if (down) throw new Error('the records are down');
+        return [{ member: 'r', keys: ['k'] }];
+      },
+      readers: SecurityPolicies.Public,
+    };
+    expect(() => KeptApi.countOf(decl, 'k')).toThrow(/not ready/);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(said).toHaveBeenCalledTimes(1); // an unhandled rejection would stop the server
+    said.mockRestore();
+    down = false;
+    await KeptApi.ready(decl);
+    expect(KeptApi.countOf(decl, 'k')).toBe(1);
   });
 });
 

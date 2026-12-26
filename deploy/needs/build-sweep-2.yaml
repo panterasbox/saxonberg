@@ -1,0 +1,2 @@
+need: reset
+why: sweep-2 finds a seat's holders and a store's open receipts by new keys on their documents (a hire's `appointed`, a warehouse receipt's `openAt`); one filed before it has neither, and documents outlive the nightly wipe, so old appointments would read as none and goods in store could not be claimed — drop the database, a pack reinstall does not refile them

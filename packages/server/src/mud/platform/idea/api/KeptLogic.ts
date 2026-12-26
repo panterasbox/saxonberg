@@ -154,7 +154,10 @@ function build(self: KeptLogic, reg: KeptRegistryClass, k: Keeper): Promise<void
   }
   k.state = 'building';
   const settling = out.then(
-    (fresh) => fill(reg, k, fresh),
+    (fresh) => {
+      fill(reg, k, fresh);
+      reg.stoodFromRecords(k.decl.name);
+    },
     (err: unknown) => {
       k.state = 'cold';
       k.building = null;
@@ -175,7 +178,13 @@ function standing(self: KeptLogic, decl: KeptDeclaration): Keeper {
   const reg = registry();
   const k = reg.keeper(decl);
   if (k.state === 'ready') return k;
-  if (k.state === 'cold') build(self, reg, k);
+  if (k.state === 'cold') {
+    // This reader cannot wait: it is told below, and a rebuild it started and
+    // nobody awaits reports its own failure (the next read starts another).
+    build(self, reg, k)?.catch((err: unknown) => {
+      console.error(`KeptApi: '${decl.name}' could not be rebuilt:`, err);
+    });
+  }
   // `build` settles a synchronous rebuild in place; read the state afresh.
   if ((k.state as Keeper['state']) !== 'ready') {
     throw new Error(

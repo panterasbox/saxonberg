@@ -6,7 +6,8 @@
  * `AccessRegistry` shape, P19): a logic singleton is stateless by
  * construction, so `dest` reloads it and finds every keeper here intact; a
  * reload of THIS file starts empty, and each keeper rebuilds on its next read
- * (D3). Created lazily by `KeptLogic` (`StuffApi.singletonSync`) — no boot
+ * (D3) — refused once a keeper has been read from the records, whose
+ * synchronous readers would throw meanwhile (D107). Created lazily by `KeptLogic` (`StuffApi.singletonSync`) — no boot
  * entry. Every method is gated to the logic singleton.
  *
  * It holds, per keeper (by declaration name): the declared storage, its
@@ -76,9 +77,31 @@ export default class KeptRegistry extends Idea {
     return { ok: false, reason: 'system singleton; never culled' };
   }
 
+  /**
+   * ⭐ Refused once a keeper has been read from the records (sweep-2 D107).
+   * Every other keeper rebuilds inside its next read; one of these would THROW
+   * at each synchronous reader until its rows came back — the balance a
+   * purchase is checked against, the title an access check reads.
+   */
+  public override canDestruct(): VetoResult {
+    if (this.fromRecords === null) return super.canDestruct();
+    return {
+      ok: false,
+      reason: `'${this.fromRecords}' is read from the records and cannot be dropped under its readers`,
+    };
+  }
+
+  /** `name`'s rebuild came back from the records: this registry stays. */
+  @CallSecurity(KeptLogicCallers)
+  public stoodFromRecords(name: string): void {
+    this.fromRecords = name;
+  }
+
   /* ─── state ─── */
   /** declaration name → its keeper. */
   private keepers: Map<string, Keeper> = new Map();
+  /** The last keeper whose rebuild came back from the records, or null. */
+  private fromRecords: string | null = null;
   /** mixin name → the names of the `derived` keepers drawing from it. */
   private derivedFrom = new KeptIndex<string>();
   /** class → the `derived` keepers its members feed; dropped whole when a declaration enrolls. */

@@ -151,6 +151,11 @@ under it).
   after its own reload and the registry re-points the keeper at it, storage
   kept. A reload of the registry starts empty; each keeper rebuilds on its next
   read, and the funnels feed the new registry from then on.
+  ⭐ **Refused once any keeper has been read from the records** (D107): a
+  synchronous read of one throws until its rows come back, and the balance a
+  purchase is checked against is such a read. A change to the registry itself
+  waits for a reboot. A cold synchronous read that starts a rebuild and cannot
+  wait for it logs that rebuild's failure; the next read starts another.
 - **Lazy enrollment (P7).** A keeper enrolls on its first presentation (a read
   or a write) — no boot entry. A derived keeper is not fed until it is enrolled;
   its first read rebuilds anyway.

@@ -762,7 +762,11 @@ export default class GridCatalogue
   /** The compiled grid if it is already loaded, else `null` (kicks a load). */
   private loadedGrid(): CompiledGrid | null {
     if (this.loading === null) {
-      void this.index(); // kick it; this read answers false until it lands
+      // Kick it; this read answers false until it lands. A kick nobody awaits
+      // reports its own failure, and the next read kicks again.
+      this.index().catch((err: unknown) => {
+        GridCatalogue.reportProblems([`the grid could not be read: ${String(err)}`]);
+      });
       return null;
     }
     const grid = LOADED.get(this) ?? null;
