@@ -314,11 +314,11 @@ suite('6 — the world did not break', () => {
 });
 
 suite('7 — two on the rail share the work', () => {
-  it('⭐⭐ six repeated orders are each answered, and the realm names who served', async () => {
+  it('⭐⭐ six repeated orders are each answered, and a served one says so', async () => {
     // ⚠ The retired defect: candidates sorted by identity path, so one NPC
     // served every order of the bar's life. The rotation leg is what makes
     // this checkpoint able to fail.
-    const servers = new Set<string>();
+    const unsaid: string[] = [];
     let served = 0;
     let answered = 0;
     for (let i = 0; i < 6; i++) {
@@ -326,26 +326,24 @@ suite('7 — two on the rail share the work', () => {
       if (said.length > 0 || result.status === 'ok') answered++;
       if (result.status !== 'ok') continue;
       served++;
-      for (const name of ['Tolla', 'Ambrose', 'Wren', 'Bev', 'Jory', 'Dave']) {
-        if (said.includes(name)) servers.add(name);
-      }
+      if (!/is set down in front of you\./i.test(said)) unsaid.push(said.slice(0, 200));
     }
     // ⚠⚠ **Read the name of this checkpoint, not the defect it retired.**
     // It is hour-and-stock bound: an empty rail serves nothing, and in most
     // hours only ONE barkeep is on, so a DISTRIBUTION cannot be asserted
     // live — the drive cannot choose its own hour. What it does prove is
     // that six repeated orders are each ANSWERED (served or refused, never
-    // silent) and that the realm names who served, which is what a stable
-    // resolver means and is exactly what the retired identity-path sort
-    // could not have given. The rotation's distribution is proved
+    // silent). ⚠ It never proved the realm NAMES who served: until the patron
+    // carried coin nothing was served here, and a drink's line is "… is set
+    // down in front of you." unless its recipe authors serving words (coffee
+    // and tea do). The rotation's distribution is proved
     // exhaustively in `CallPolicy.test.ts` — 30 calls, three hands, ten
     // each. ⭐ An earlier draft of this comment claimed the live run proved
     // the rotation; it never did, and a checkpoint that overstates itself is
     // worse than one that admits a limit.
     expect(answered, 'every order is answered, served or refused').toBe(6);
-    if (served > 0) {
-      expect(servers.size, 'the realm says who served').toBeGreaterThan(0);
-    }
+    expect(served, 'a patron with coin is served').toBeGreaterThan(0);
+    expect(unsaid, 'a served drink is said to be').toEqual([]);
   }, 180_000);
 });
 
