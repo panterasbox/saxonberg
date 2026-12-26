@@ -16,7 +16,7 @@
 # the ad's shared questions, answered once. `awaiting` is the card's
 # source: the authority key of every seat still waiting, so the jobs a
 # person appoints for are found by one indexed read; `appointed` is its
-# other half, the position of every seat this hire filled, so a seat's
+# other half, `<organization>#<position>` for every seat this hire filled, so a seat's
 # holders are read without the applications that came to nothing.
 # `toldAuthority` names
 # who has been told of it (the once-each notice). Times are game seconds.

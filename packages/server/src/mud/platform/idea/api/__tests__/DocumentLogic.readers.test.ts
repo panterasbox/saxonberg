@@ -125,9 +125,12 @@ describe('list, listOfKind, findByKey, foldersUnder', () => {
       as(ben, () => DocumentApi.findByKey('instrument', 'word', { eq: 'arrival-note', prefix: '/home/ana/papers' })),
       '/home/ana/papers',
     );
-    await expect(
-      as(ana, () => DocumentApi.findByKey('instrument', 'word', { eq: 'arrival-note', prefix: '/home/ana/papers' })),
-    ).resolves.toBeDefined();
+    // What the card finds elsewhere is not under the branch asked of.
+    for (const p of ['/home/ana/papers/arrival-note', '/home/ben/papers/arrival-note']) {
+      docs.find((d) => d.path === p)!.keys = { word: 'arrival-note' };
+    }
+    const found = await as(ana, () => DocumentApi.findByKey('instrument', 'word', { eq: 'arrival-note', prefix: '/home/ana/papers' }));
+    expect(found.map((d) => d.getPath())).toEqual(['/home/ana/papers/arrival-note']);
   });
 
   it('foldersUnder names every folder holding a non-secret document, and refuses only a private prefix', async () => {

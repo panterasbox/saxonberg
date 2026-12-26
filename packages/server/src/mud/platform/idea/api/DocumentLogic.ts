@@ -345,11 +345,20 @@ async function findByKeyImpl(
     cond = Object.keys(range).length > 0 ? range : { $exists: true };
   }
   const query: Record<string, unknown> = { kind, [field]: cond };
-  if (q.prefix) query.path = subtreeRange(q.prefix);
+  // ⚠ The path is asked of what the card FOUND, never of the database beside
+  // it: with a second predicate there the planner drops the card's bounds
+  // (`kind_1_keys.$**_1`) and reads every document of the kind — 3,000 to
+  // answer 10, measured (sweep-2 W9). A capped read still asks both, or the
+  // cap would count what is then thrown away.
+  const asked = q.prefix !== undefined && q.limit !== undefined;
+  if (asked) query.path = subtreeRange(q.prefix!);
   const options: { sort?: Record<string, 1 | -1>; limit?: number } = {};
   if (q.order) options.sort = { [field]: q.order === 'asc' ? 1 : -1 };
   if (q.limit !== undefined) options.limit = q.limit;
-  return StoredDocument.find<StoredDocument>(query, options);
+  const found = await StoredDocument.find<StoredDocument>(query, options);
+  if (q.prefix === undefined || asked) return found;
+  const under = `${barePath(q.prefix)}/`;
+  return found.filter((d) => d.getPath().startsWith(under) || d.getPath() === barePath(q.prefix!));
 }
 
 /**

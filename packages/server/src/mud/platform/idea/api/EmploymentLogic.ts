@@ -242,7 +242,7 @@ async function authorityCandidates(ref: PrincipalRef | null, depth = 0): Promise
       const authored = (await organizationAt(seat.department)) ?? null;
       const rostered = authored !== null && MixinApi.isOrganization(authored) ? authored.getRosterAssignments() : [];
       return [
-        ...workersUnder(`${seat.department}#${seat.positionKey}`),
+        ...workersUnder(seatKey(seat.department, seat.positionKey)),
         ...rostered.filter((a) => a.positionKey === seat.positionKey).map((a) => a.assignee),
       ];
     }
@@ -465,7 +465,7 @@ interface HireData {
   seats: HireSeat[];
   /** The card's source: the authority key of every seat still waiting. */
   awaiting: string[];
-  /** The card's other source: the position of every seat this hire filled. */
+  /** The card's other source: every seat this hire filled, as `<organization>#<position>`. */
   appointed: string[];
   toldAuthority: string[];
 }
@@ -516,15 +516,12 @@ function rowsOf(hires: readonly KeptHire[]): HireRow[] {
 
 /**
  * The hires filed under one of the card's keys — a person's (`applicant`),
- * or those that filled a seat (`appointed`) — oldest first; at one
- * organization, when it is named.
+ * or those that filled a seat (`appointed`, by {@link seatKey}) — oldest first.
  */
-async function hiresFiledUnder(key: 'applicant' | 'appointed', value: string, organizationPath?: string): Promise<KeptHire[]> {
+async function hiresFiledUnder(key: 'applicant' | 'appointed', value: string): Promise<KeptHire[]> {
   if (value === '') return [];
-  const at = organizationPath === undefined ? {} : { prefix: `${organizationPath}/hires` };
-  return (await DocumentApi.findKept(HIRE_KIND, key, { eq: value, ...at }))
+  return (await DocumentApi.findKept(HIRE_KIND, key, { eq: value }))
     .map(keptHireOf)
-    .filter((h) => organizationPath === undefined || h.organization === organizationPath)
     .sort((a, b) => a.data.filedAt - b.data.filedAt || a.path.localeCompare(b.path));
 }
 
@@ -534,21 +531,26 @@ async function hireAt(path: string): Promise<KeptHire | null> {
   return doc === null ? null : keptHireOf(doc);
 }
 
+/** One seat of one organization, as the roster keeps it and the hire's card names it. */
+function seatKey(organizationPath: string, positionKey: string): string {
+  return `${organizationPath}#${positionKey}`;
+}
+
 /**
- * The card's sources, from the seats: the authority key of each seat still
- * waiting (`''` for one nobody appoints to, so its organization's reader
- * still finds it), and the position of each seat that was filled.
+ * The card's sources, from the seats of a hire at `organizationPath`: the
+ * authority key of each seat still waiting (`''` for one nobody appoints to,
+ * so its organization's reader still finds it), and each seat that was filled.
  */
-function cardOf(seats: readonly HireSeat[]): Pick<HireData, 'awaiting' | 'appointed'> {
+function cardOf(organizationPath: string, seats: readonly HireSeat[]): Pick<HireData, 'awaiting' | 'appointed'> {
   return {
     awaiting: [...new Set(seats.filter((s) => s.state === 'waiting').map((s) => s.authorityKey))],
-    appointed: [...new Set(seats.filter((s) => s.state === 'appointed').map((s) => s.position))],
+    appointed: [...new Set(seats.filter((s) => s.state === 'appointed').map((s) => seatKey(organizationPath, s.position)))],
   };
 }
 
 /** File `hire` again at its number (inside its organization's turn). */
 async function saveHire(hire: KeptHire): Promise<void> {
-  Object.assign(hire.data, cardOf(hire.data.seats));
+  Object.assign(hire.data, cardOf(hire.organization, hire.data.seats));
   await DocumentApi.fileKept(HIRE_KIND, hire.organization, hire.data as unknown as Record<string, unknown>, {
     n: hire.data.n,
   });
@@ -565,7 +567,7 @@ async function fileHire(organizationPath: string, data: Omit<HireData, 'n' | 'aw
   const filed = await DocumentApi.fileKept(
     HIRE_KIND,
     organizationPath,
-    { ...data, ...cardOf(data.seats) } as unknown as Record<string, unknown>,
+    { ...data, ...cardOf(organizationPath, data.seats) } as unknown as Record<string, unknown>,
     { n: 'next', readers: { mode: 'private', allow: data.applicant } },
   );
   return filed.n ?? 0;
@@ -2755,7 +2757,7 @@ export class EmploymentLogic extends ApiLogic {
         return worker
           .getEmployments()
           .flatMap((r) =>
-            TERMINAL.includes(r.status) ? [r.organizationPath] : [r.organizationPath, `${r.organizationPath}#${r.positionKey}`],
+            TERMINAL.includes(r.status) ? [r.organizationPath] : [r.organizationPath, seatKey(r.organizationPath, r.positionKey)],
           );
       },
     },
@@ -4011,7 +4013,7 @@ export class EmploymentLogic extends ApiLogic {
         toldAuthority: [],
       };
       const n = await fileHire(organizationPath, data);
-      hires.push({ path: `${organizationPath}/hires/${String(n)}`, organization: organizationPath, data: { ...data, n, ...cardOf(data.seats) } });
+      hires.push({ path: `${organizationPath}/hires/${String(n)}`, organization: organizationPath, data: { ...data, n, ...cardOf(organizationPath, data.seats) } });
       applications.push({ n, organizationLabel: jobs[0]!.organizationLabel, reviewer: jobs[0]!.reviewer });
     }
     return { ok: true, hires, adTitle: considered.title, applications };
@@ -4606,7 +4608,7 @@ export class EmploymentLogic extends ApiLogic {
     if (roll !== undefined) {
       const members = await GroupApi.rollOf(roll);
       const latest = new Map<string, HireRow>();
-      for (const row of rowsOf(await hiresFiledUnder('appointed', positionKey, path))) {
+      for (const row of rowsOf(await hiresFiledUnder('appointed', seatKey(path, positionKey)))) {
         if (row.seat.position !== positionKey || row.seat.state !== 'appointed') continue;
         const was = latest.get(row.hire.data.applicant);
         if (was === undefined || (row.seat.decidedAt ?? 0) >= (was.seat.decidedAt ?? 0)) latest.set(row.hire.data.applicant, row);
@@ -4620,7 +4622,7 @@ export class EmploymentLogic extends ApiLogic {
       }
       return { rows, live };
     }
-    const found = rowsOf(await hiresFiledUnder('appointed', positionKey, path))
+    const found = rowsOf(await hiresFiledUnder('appointed', seatKey(path, positionKey)))
       .filter((r) => r.seat.position === positionKey && r.seat.state === 'appointed' && (r.seat.endedAt ?? null) === null)
       .sort((a, b) => (a.seat.decidedAt ?? 0) - (b.seat.decidedAt ?? 0));
     const seen = new Set<string>();

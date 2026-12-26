@@ -110,7 +110,7 @@ export function installKeptFake(): KeptFake {
       const path = `${organization}/hires/${String(data.n)}`;
       const seats = (data.seats ?? []) as Data[];
       const awaiting = [...new Set(seats.filter((s) => s.state === 'waiting').map((s) => String(s.authorityKey ?? '')))];
-      const appointed = [...new Set(seats.filter((s) => s.state === 'appointed').map((s) => String(s.position ?? '')))];
+      const appointed = [...new Set(seats.filter((s) => s.state === 'appointed').map((s) => `${organization}#${String(s.position ?? '')}`))];
       docs.set(path, { kind: 'hire', data: { answers: [], toldAuthority: [], awaiting, appointed, ...copy(data) } });
       return path;
     },
