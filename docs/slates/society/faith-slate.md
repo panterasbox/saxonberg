@@ -19,6 +19,131 @@
 > people who hold you to it, a practice, a place, and the ability to make
 > a new one.**
 
+## ⭐⭐⭐⭐ A religion is a library of stories (2026-12-26) **[DIRECTION: the owner, "write this all down"; supersedes below where it disagrees]**
+
+Revisited after tropes, culture and the narrative ladder shipped or were designed. The owner: *"don't be too married to
+whatever we came up with in the past because this is probably going to be one of the last systems we design."* **No build
+is scheduled.** It waits on arcs and quests ([npc-behavior-slate](../engine/npc-behavior-slate.md) § *Beats, tropes,
+threads, arcs, quests*); only tropes ship today.
+
+### 1. The test **[DECIDED]**
+
+The owner: *"does our model allow something like christianity to express itself? or any other real life faith."* And: *"I
+dont really want people to make christianity in the game I just want to make sure they could if they wanted to. I think
+the realm of imaginary religions is much more interesting, especially if we build real mechanics around it."*
+
+It is culture's test, from the other side of the coin. It kills *"a faith is promises you keep or break"*: Christianity
+says everyone breaks them and is forgiven, a person can be Jewish without believing, and much of Buddhism has no creator
+god. **So no single part of a religion is required**: not a god, a creed, vows, clergy or a building.
+
+### 2. Belief, devotion and belonging are three things
+
+The owner: *"What exactly are we measuring? Devotion? Faith? These are very different things and to treat them all the
+same betrays the model."*
+
+| | what it is | what the engine does |
+|---|---|---|
+| **belief** | what is in a person's heart | never measured, never inferred; a person may say it |
+| **devotion** | what a person does | the acts may be on record; they are never added up |
+| **belonging** | who counts you as theirs | the religion decides, by its own rules (birth, rite, profession) |
+
+⛔ **This retires the hidden fidelity value** (Part 1's derivation, and *Reconciled* 2). Not shown is not enough: nothing
+computes how devout anyone is. It is culture's no-degree rule applied here.
+
+⭐ **A person may be raised in a faith.** *Reconciled* 5 ruled this out because a character had no upbringing; culture's
+upbringing ships now. Being raised in it is the past, holding it is a choice: hence the lapsed, the convert, the doubter.
+
+### 3. ⭐⭐⭐ Scripture is a take on tropes
+
+The owner: *"religion whose divine text is basically their take on different tropes: parables, laws, poetry... scripture.
+and the trope system is what makes them play together necessarily. there's no 'good' or 'better' religion, just one that
+tells a story that resonates with the follower."* And: *"you could even make these stories as actual quests in our quest
+system, just unplayable ones that may not have all (or any) of the content needed to support the questline. but it
+exists as lore and that lore functions on the same terms as our narrative framework whether real content exists for it
+or not."*
+
+| scripture | in the narrative framework |
+|---|---|
+| **parable** | one trope, told with a point |
+| **myth** | an arc: several tropes, one larger story |
+| **law** | a trope that says how the story should end |
+| **psalm, poetry** | a telling, with no plot needed |
+| **prophecy** | an arc whose last part has not happened yet |
+
+- **Doctrine is how a faith ends the same story.** *The Broken Promise* ends when the debt is repaid, or when it is
+  forgiven, or the teaching is never to swear at all: three religions, none ranked.
+- **An unplayable story can still come true.** It is a pattern the matcher could recognize, so a player may live a
+  parable without knowing it, and a believer may say so.
+- **It runs the other way.** Something players really did can be taken up as scripture; a schism is two groups telling
+  the same event differently.
+- ⚠ **The limit:** the engine recognizes only what a beat records. A creation myth stays lore.
+
+### 4. Church, corpo and guild share an economy
+
+The owner: *"those are institutions, not based on religion or faith, but operate in the same economy. the economy lens
+still plays here, even for churches. maybe especially for churches."*
+
+| | what it keeps | who pays, and why |
+|---|---|---|
+| **corpo** | a brand | customers, for goods |
+| **guild** | a craft's standards | members, for work and standing |
+| **church** | a canon | anyone, by choice |
+
+**A church gives its main product away and lives on gifts**, so it must earn commitment from people who could listen for
+free. One economic account of why strict churches thrive (Iannaccone) is that their demands put off the half-hearted. It
+buys wine, bread, candles and stone, and holds land for generations ([organized-religion-slate](./organized-religion-slate.md)
+stands: polity, title, schism, mortmain, free exit).
+
+### 5. Borrowed
+
+- **Crusader Kings**: faiths composed from parts; corrupt clergy feed heresy. ⛔ Not piety as money.
+- **Dwarf Fortress**: religions that grow out of the world's own history; worship as a need. The closest to § 3.
+- **RimWorld**: the same act holy to one group and shameful to another.
+- **NetHack**: the altar as an object you use. ⛔ Not farming the god for gifts.
+
+### 6. What religion does, and how it looks **[PROPOSED 2026-12-26: discussed, not ruled]**
+
+It **gathers** people at a set time, **marks** births, marriages and deaths, **asks** something hard, **buys** goods, and
+**retells** what happened. The retelling is the new mechanic, worked through in *The Coat*
+([npc-behavior-slate](../engine/npc-behavior-slate.md)).
+
+**Vignettes (none are canon):**
+- **The coat**: a kindness becomes a parable, slightly wrong.
+- **The fast**: a bartender is fasting, and a regular who does not know buys her a drink.
+- **The funeral**: the dead man's shade attends. Where people can come back, what is a funeral for?
+- **The roof**: a poor church needs one, and a corpo offers to pay if its name goes on the door.
+- **The good priest**: he does everything right and believes none of it.
+
+**Faith without religion, and religion without faith**, both exist. A woman sets out a cup every night and will not say
+why; the good priest is her opposite. An observer sees only what they do, so he looks just like a believer, and one
+learns otherwise only if he says so.
+
+**Who holds it: not the Ministry of Culture.** A government office editing scripture is a state church. A `/religion/`
+tree, a folder per faith, each held by that faith's own organization, with no official list. A schism is a copied folder
+under a new holder.
+How one starts, and the jury that reviews its charter but never its teaching (a pope, a council or no center is each
+faith's own): [executive-slate](./executive-slate.md) Part 10.
+
+**Religious organizations are welcome and do not rule**: they own land, preach and publish; members vote as people; anyone
+may leave. To check: whether a church could buy influence through the Capital House.
+
+**Parked:** a prophecy as content (an arc whose ending has not happened, with rival candidates and false messiahs).
+
+### 7. Open
+
+1. **Does the world itself ever respond when someone lives out a scripture, or only the people in it?** Lean: only the
+   people, so every faith stays equally possible, and the game never confirms a prophecy or tells a player they are the
+   chosen one. The owner has not ruled: *"if there's interesting content to be made
+   here I dont think anythings off limits. but we also have to stay pure and consistent with our central cause or
+   mandate."*
+2. **Are Mitra, Pan and Moloch the truth of the world, or one religion's account?** The [story bible](../../story-bible.md)
+   says the first, [alignment-slate](./alignment-slate.md) the second. Lean: one among several. Not ruled; the bible is
+   unchanged until it is.
+3. **Holidays belong to a culture row today.** A faith's holiday spans many cultures and has no home yet; food rules,
+   dress and burial will ask the same.
+
+---
+
 ## ⭐⭐⭐ Reconciled — a faith is a moral pack you join (owner, 2026-11-28) **[DECIDED — supersedes below where it disagrees]**
 
 Revisited after the [tropes build](../engine/tropes-slate.md), with

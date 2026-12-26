@@ -1355,3 +1355,42 @@ happening in his bar. so he does come out to talk to people and more importantly
 conversations brief and will put distance between himself and even the most regular regular if they're getting too
 familiar. this is his micromanager side and attention to detail."* **No schedule: a pressure that builds**, perhaps from
 what he hears from the office, exercising his curiosity. How to model that is § 12.
+
+### 12. Dave's impulses: three modular pieces, not a DaveMeter **[PROPOSED 2026-12-22 — discussed, not ruled]**
+
+The owner: *"it's really a special 'DaveMeter' we're talking about but of course it's not that simple. the whole idea of
+brains is to make these little modular things we can attach to whatever."* More than one field answers for him, so no
+single meter should:
+
+| piece | what it does | traits | the source |
+|---|---|---|---|
+| **the information gap** | things heard but not resolved build a pressure to go and look; looking resolves them. Sharper in a place you hold | curiosity; trust and diligence sharpen it | Loewenstein (1994), curiosity as an information gap; Burger and Cooper (1979), the desire for control |
+| **intimacy regulation** | everyone keeps a preferred closeness, only partly moved by regard. Past it they compensate: briefer, further off, a way out | warmth, sociability, candor | Argyle and Dean (1965), the intimacy equilibrium; Altman (1975), privacy regulation |
+| **front and back regions** | a venue's practice marks each spot front or back, and conduct changes with it | — | Goffman (1959), *The Presentation of Self in Everyday Life* |
+
+- **Dave** is a strong gap, a low preferred closeness even with people he likes, and an office for a backstage. Being
+  shown into his room is being let backstage.
+- **Tolla** uses the same pieces differently: noise does not pull her, her closeness is low but steady, and she has no
+  backstage at the bar.
+- **Equanimity stays out of it.** It is endurance, not want (npc-behavior-slate § Pressures and reserves).
+
+⚠ **Next for Dave: how he breaks up a fight** has not been discussed since he became on call.
+
+### 13. Jory Merrow, a first draft **[PROPOSED 2026-12-17 — not ruled; the owner set it aside to finish Tolla first]**
+
+- **From Gullwater, on the family boat, the *Merrow*.** Two stormy seasons wiped out the catch, the family could not pay
+  the salt merchant they had bought from on account, and **the boat went to settle the debt.** The youngest, he went to
+  the city. **Every scheme is to buy her back**; Tolla sees a flake chasing the next thing.
+- **He overpromises, and never lies.** He means every word when he says it. The follow-through is what fails.
+- **His charm is learned.** Gullwater's dock-trading over a shy body: up close he goes quiet when he is not working the
+  room. He flirts with everyone and means nothing by it.
+- **Generous past his means.** He cannot comp a drink, so he buys regulars drinks with his own coin, and borrows from
+  Ambrose.
+- **Traits:** Gregarious, Bold, strongly Generous, Fickle (except about the boat), Curious, Honest, Ambitious (for the
+  boat), Impatient, Warm.
+- **The side hustle is real:** he buys cheap and consigns in Market Street's shops.
+- **Carries:** a coin he rolls across his knuckles (his telling object), a cork float from the *Merrow*, a notebook of
+  schemes, a light purse. **Wears:** a striped knit shirt and a bright scarf; off shift, a Gullwater oilskin.
+- **His story in layers:** charm → the schemes → the *Merrow* was sold → the debt, and how close he is to the sum.
+- **Pleases him:** banter, sharing, news from the river. **Displeases him:** stinginess, being lectured, being shown up
+  in front of Tolla, mocking the boat.
