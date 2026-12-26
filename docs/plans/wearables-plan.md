@@ -772,6 +772,9 @@ Tolla (G9). `buy --size` (G1); *snug* is `wear boots` over socks (G5). *Acceptan
   counter staged as a prop comes back from a restart holding DOUBLE its par, sized or not. `Stock.onCreate` fills the
   shelf before the record's goods are restored onto it (8 pairs of socks at par 4).
 - **A counted sale of "pair of …"** read *2 pair of canvas shoess*; it takes the shipped partitive plural now.
+- ⚠ **Open: `repair.dirty` drive 1 is red** on a fresh world, twice: a pick bought in the provisioning shed is not found
+  by name once its buyer stands in the general store. Not explained, and not compared with master. Buying one and holding
+  it is right in a probe, for bodies of 1.50, 1.75 and 1.95 m. Drive 7 is green again (it names its own boots now).
 - **Shipped forms kept over the transcript's:** things say their own names (*a pair of canvas shoes*), the slate prints
   a bare price (`canvas-shoes (1–5) (3)`), a sale renders its money (*3 zorkmids*).
 - **Tolla** states 1.36 m and a 0.20 m foot (what her seed drew); her boots are cut to it and are no size. **Dave** states
