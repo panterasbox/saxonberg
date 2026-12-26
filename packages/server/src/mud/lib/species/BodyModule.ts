@@ -71,6 +71,20 @@ export interface ModulePart {
   senses?: SenseOrgan[];
 }
 
+/**
+ * ⭐ A slot a module brings with it: a body has one wherever it has the
+ * module, and nowhere else (a hoof takes a shoe, so only a hooved body has
+ * anywhere to nail one). It sits at the instance's root and covers it.
+ */
+export interface ModuleSlot {
+  /** The kind of slot (`hoof`); each instance's is `hoof:<which>`. */
+  name: string;
+  /** As `SlotSpec.accepts`: the mixin an occupant composes. */
+  accepts: string;
+  /** As `SlotSpec.capacity`; one when unsaid. */
+  capacity?: number;
+}
+
 export class BodyModule {
   public readonly path: string;
   /** This module's default share of a body, relative to its siblings'. */
@@ -87,6 +101,8 @@ export class BodyModule {
    * built from it, so a new animal still needs no list of its own.
    */
   public readonly comesOffAs: readonly ComesOff[];
+  /** What each instance of this module can have put on it; none for most. */
+  public readonly slots: readonly ModuleSlot[];
 
   /**
    * Read one module document's data. Throws on a malformed module (P3):
@@ -178,6 +194,16 @@ export class BodyModule {
         throw new Error(`body-module '${path}': each comesOffAs entry names a tissue and a cut`);
       }
       return { tissue: entry.tissue, cut: entry.cut };
+    });
+    this.slots = (Array.isArray(data.slots) ? data.slots : []).map((e) => {
+      const slot = (e ?? {}) as Record<string, unknown>;
+      if (typeof slot.name !== 'string' || slot.name === '' || slot.name.includes(':') || typeof slot.accepts !== 'string' || slot.accepts === '') {
+        throw new Error(`body-module '${path}': a slot has a name (no ':') and says what it accepts`);
+      }
+      if (slot.capacity !== undefined && !(Number.isInteger(slot.capacity) && (slot.capacity as number) > 0)) {
+        throw new Error(`body-module '${path}': slot '${slot.name}' holds a whole number of things`);
+      }
+      return { name: slot.name, accepts: slot.accepts, ...(slot.capacity !== undefined ? { capacity: slot.capacity as number } : {}) };
     });
     const own = this.tissueWeight();
     const authored = data.weight === undefined ? own : Number(data.weight);

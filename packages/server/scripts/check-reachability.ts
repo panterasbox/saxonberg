@@ -501,6 +501,7 @@ const FAUCETS: Record<string, string> = {
   costume: "the garments an authored person has on",
   // agent-taxonomy D5: a seat's kit is put on whoever holds it.
   kit: "the garments a seat puts on its holder",
+  shod: "the shoes a draft animal stands in, one cloned to a hoof",
   seedTemplatePath: "what a crop drops; cloned at harvest",
   growsIntoPath: "what a seed becomes; cloned at germination",
   harvestTemplatePath: "what a plant yields; cloned at harvest",

@@ -99,7 +99,7 @@ async function advanceTo(h: number): Promise<void> {
   await advanceWorldClock(`${by}h`);
 }
 
-const FORGE = byPath('/world/testbed/thing/forge');
+const FORGE = byPath('/world/testbed/thing/firebox/forge');
 /** Put the works forge out — the state `stokes` answers (it lights a cold bed). */
 async function douse(): Promise<void> {
   await ev(`${FORGE}.douse() && 1`);

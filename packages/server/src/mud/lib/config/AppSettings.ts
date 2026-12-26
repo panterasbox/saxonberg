@@ -1481,6 +1481,16 @@ export const AppSettingKeys = {
   footingNaturalSoleHardness: "footing.naturalSoleHardness",
   /** Footing — metres of the roughest ground a shoe's sole lasts, per MPa of its hardness. */
   footingSoleLifeM: "footing.soleLifeM",
+  /** Footing — metres of the roughest ground that wear a whole unshod hoof to nothing. */
+  footingHornM: "footing.hornM",
+  /** Footing — game days in which half of what a hoof has lost grows back. */
+  footingHornHalfLifeDays: "footing.hornHalfLifeDays",
+  /** Footing — how much of a hoof is left, %, when it is worn short and bruises. */
+  footingHornShortAt: "footing.hornShortAt",
+  /** Footing — how bad the bruise is that a thrown shoe or a short hoof leaves. */
+  footingHoofBruiseEnergy: "footing.hoofBruiseEnergy",
+  /** Footing — metres of the roughest ground in which a horseshoe works off its nails. */
+  footingShoeSeatM: "footing.shoeSeatM",
   /* ─────────────────── care↔speed movement axis ─────────────────── */
   /**
    * Movement — the detection attention modifier a `sneak` crossing folds
@@ -3480,6 +3490,11 @@ export const AppSettingTiers: Readonly<
   footingCallusHardAt: "B",
   footingNaturalSoleHardness: "B",
   footingSoleLifeM: "B",
+  footingHornM: "B",
+  footingHornHalfLifeDays: "B",
+  footingHornShortAt: "B",
+  footingHoofBruiseEnergy: "B",
+  footingShoeSeatM: "B",
   movementAttentionSneak: "B",
   movementAttentionRun: "B",
   movementConcealmentSneak: "B",

@@ -170,6 +170,12 @@ export interface Wearable extends Slottable {
    */
   getTread(): number;
   setTread(value: number): void;
+  /**
+   * ⭐ Walked on under `wearer`'s `foot`, over `roughM` metres of the roughest
+   * ground (smoother ground counts for less). The sole pays for it: metres
+   * against how hard the sole is.
+   */
+  treadOn(wearer: Stuff, foot: string, roughM: number): void;
   setSeamAllowance(value: number): void;
 
   /**
@@ -457,6 +463,14 @@ export function WearableMixin<
       this.tread = nonNegative('setTread', value);
     }
 
+    public treadOn(_wearer: Stuff, _foot: string, roughM: number): void {
+      const self = this as unknown as Stuff;
+      if (!(roughM > 0) || !MixinApi.isDurable(self)) return;
+      const sole = MixinApi.isTangible(self) ? self.getMaterial() : null;
+      const hardness = sole !== null && MixinApi.hasSolidity(sole) ? sole.getHardness().rawValue() : 0;
+      self.wear(roughM / (Math.max(1, hardness) * dial(AppSettingKeys.footingSoleLifeM, 3000)));
+    }
+
     /** Cloth folded into the seams — see {@link Wearable.getSeamAllowance}. */
     public seamAllowance = 0;
     public getSeamAllowance(): number {
@@ -653,6 +667,11 @@ export function WearableMixin<
       const plan = species?.getBodyPlan();
       if (!species || !plan) return UNMEASURABLE;
       const planPath = plan.getTemplatePath() ?? '';
+
+      // It goes where this body has nothing for it to go on (a shoe, over a hoof).
+      if (MixinApi.isSlotted(wearer) && this.getSlotClaim(planPath).some((slot) => wearer.getSlotSpec(slot) === null)) {
+        return { ...UNMEASURABLE, wrongBody: true, refused: true };
+      }
 
       const statureM = wearer.bornMeasure('stature') ?? 0;
       const massKg = MixinApi.isTangible(wearer)

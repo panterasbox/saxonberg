@@ -74,6 +74,11 @@ import type {
   HydrateOutcome,
 } from '../../lib/persistence/PersistenceSlice';
 import type { Stuff } from '../../lib/stuff/Stuff';
+import type { FieldMeta } from '../../lib/mixin';
+import type { Slottable } from '../../lib/slot/Slottable';
+import type { Containable } from '../../lib/spatial/Containable';
+import { MixinApi } from '../../api/mixin';
+import { StuffApi } from '../../api/stuff';
 import type Exit from '../../lib/boundary/Exit';
 import type { TraversalGuard } from '../../lib/boundary/Exit';
 
@@ -91,6 +96,35 @@ export class DraftAnimal extends DraftAnimalBase {
     name: 'holder_snapshots',
     required: false,
   };
+
+  static fieldMeta: FieldMeta = {
+    shod: { instruction: true, authorable: true, authorPicker: 'Template' },
+    _wasShod: { persistent: true, runtimeState: true },
+  };
+
+  /** It has been shod as its row says; what it threw since stays thrown. */
+  public _wasShod = false;
+
+  /**
+   * @hook Phase-2 applier for `shod:` — the row of the shoe this beast stands
+   * in, one nailed to each hoof the first time it is in the world. Absent: it
+   * goes unshod.
+   */
+  public async applyShod(row: string): Promise<void> {
+    if (this._wasShod || !row) return;
+    await this.ensureSpecies();
+    const shoes: (Stuff & Slottable & Containable)[] = [];
+    for (const _hoof of this.bareHooves()) {
+      const shoe = await StuffApi.clone<Stuff>(row);
+      if (!MixinApi.isWearable(shoe) || !MixinApi.isSlottable(shoe) || !MixinApi.isContainable(shoe)) {
+        StuffApi.destruct(shoe);
+        throw new Error(`DraftAnimal.applyShod: '${row}' is nothing a hoof takes`);
+      }
+      shoes.push(shoe);
+    }
+    this.shoeAll(shoes);
+    this._wasShod = true;
+  }
 
   static async hydrateFromSource(host: Stuff): Promise<HydrateOutcome> {
     try {

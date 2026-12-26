@@ -1,0 +1,29 @@
+# The testbed's farrier — a house of rows: one seat that keeps its fire and
+# shoes what comes. A second farrier is a copy of this and of the slate.
+# ⚠ TEST-ONLY.
+extends: /platform/idea/kind/office-appointed
+data:
+  name: "the testbed farrier's"
+  call: rota
+  positions:
+    - key: farrier
+      hiring: on-the-spot
+      noun: farrier
+      label: shoeing at the forge
+      wageRate: 3
+      headcount: 1
+      fulfills: [smithing]
+      compensation:
+        basis: per-settlement
+        rate: 2
+      onShiftStatus: at the forge
+      duties:
+        - { brain: /lib/behavior/stokes, trigger: candidate, config: { fire: /world/testbed/thing/firebox/farriers-forge } }
+  rosterSlots:
+    - positionKey: farrier
+      assignee: /world/testbed/agent/unseated/farrier
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [8, 18] }
+  operatingLocations:
+    - /world/testbed/place/shoeing-shed
+    - /world/testbed/thing/tariff/farriers-slate

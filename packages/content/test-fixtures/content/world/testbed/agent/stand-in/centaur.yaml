@@ -1,0 +1,12 @@
+# A centaur waiting for the farrier: a person who stands on hooves, so no shoe
+# made for a foot goes on them. ⚠ TEST-ONLY.
+extends: /world/testbed/agent/stand-in
+data:
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/hippanthropus
+  keywords: [centaur, person]
+  shortDescription: waiting centaur
+  longDescription: |
+    Somebody bay from the waist down, one hoof tipped up to keep the weight off it, waiting their turn at the anvil.
+  costume:
+    - { remove: shoes, why: they stand on hooves }
+    - { remove: trousers, why: no trousers are cut for four legs }

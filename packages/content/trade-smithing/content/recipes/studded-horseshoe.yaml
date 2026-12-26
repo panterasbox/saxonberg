@@ -1,0 +1,15 @@
+# Studded Horseshoe — from one heat of stock.
+# ⚠ The slot signature (count × grade × heat) is this recipe's own: no two
+# anvil recipes may share one (`anvil-ladder.test.ts`), or the catalogue's
+# file order would pick the output.
+name: Studded Horseshoe
+keywords: [studded-horseshoe, "studded horseshoe"]
+inputSlots:
+  - { slot: stock, category: forgeable, minGrade: poor, kind: item, count: 1 }
+toolCapabilities: [striking, anvil]
+outputTemplate: /trade/smithing/thing/horseshoe/studded-horseshoe
+outputMaterial: ''
+outputApplication: tangible
+requiresHeatK: 1175
+difficulty: easy
+discipline: smithing

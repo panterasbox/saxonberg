@@ -425,6 +425,8 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
   // supposed to have dressed them for. `CostumedMixin.applyCostume` now
   // THROWS on both cases, so this is the second of two locks rather than
   // the only one.
+  // `shod:` — the shoe a draft animal stands in, one cloned to a hoof.
+  if (typeof data.shod === 'string') push('shod', data.shod);
   if (Array.isArray(data.costume)) {
     for (const g of data.costume as unknown[]) push('costume', g);
   }

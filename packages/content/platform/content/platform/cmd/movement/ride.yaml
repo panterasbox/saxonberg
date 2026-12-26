@@ -13,10 +13,12 @@ validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresAwake
 args:
+  # ⭐ The way you ride it through, as `drive` and `go` bind a way: an exit,
+  # never the mount. The mount is found by the mode's own conveyance lookup.
   - name: target
     type: object
-    scope: ["$focus", "~reachable"]
+    scope: ["me:e:exits"]
     required: true
-    requires: MountableMixin
+    requires: any
     validators:
       - /lib/command/validators/canReach

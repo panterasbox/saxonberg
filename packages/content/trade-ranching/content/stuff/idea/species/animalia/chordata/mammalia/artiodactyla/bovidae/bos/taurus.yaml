@@ -50,6 +50,13 @@ data:
           add: [{ module: /trade/ranching/body-modules/abomasum, as: [body.torso.abomasum], at: body.torso }]
           scale: { body.head: 1.6, body.leg.frontLeft: 1.25, body.leg.frontRight: 1.25, body.leg.rearLeft: 1.25, body.leg.rearRight: 1.25 }
   _bodyPlanPath: /stuff/idea/species/BodyPlan/quadruped
+  # A cloven hoof at the end of each leg: an ox is shod in two halves.
+  body:
+    add:
+      - { module: /species-and-names/body-modules/hoof-cloven, as: [body.leg.frontLeft.hoof], at: body.leg.frontLeft }
+      - { module: /species-and-names/body-modules/hoof-cloven, as: [body.leg.frontRight.hoof], at: body.leg.frontRight }
+      - { module: /species-and-names/body-modules/hoof-cloven, as: [body.leg.rearLeft.hoof], at: body.leg.rearLeft }
+      - { module: /species-and-names/body-modules/hoof-cloven, as: [body.leg.rearRight.hoof], at: body.leg.rearRight }
   vitalProfile:
     coreTemperature: { baseline: 311, survivableMin: 302, survivableMax: 316 }
     heartRate: { baseline: 65, survivableMin: 35, survivableMax: 160 }

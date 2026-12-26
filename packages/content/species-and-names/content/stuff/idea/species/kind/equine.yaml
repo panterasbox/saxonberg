@@ -1,0 +1,25 @@
+# ⭐ The EQUINE kind — what a horse, a pony and a mule share before any is one
+# in particular: the horse's rung of the tree, four legs that each end in one
+# hoof, and a grazer's short sleep taken standing. A breed's row extends it and
+# states its size, its blood and its temper.
+#
+# ABSTRACT: a kind, not a thing. Nothing clones it. The centaur is not one: it
+# is a person, and says so.
+abstract: true
+extends: /stuff/idea/species/kind/mammal
+class: /platform/idea/species/Domesticate
+data:
+  sleepNeed: 3
+  sleepBout: 0.25
+  sleepsStanding: true
+  cover: [straw]
+  _bodyPlanPath: /stuff/idea/species/BodyPlan/quadruped
+  body:
+    add:
+      - { module: /species-and-names/body-modules/hoof, as: [body.leg.frontLeft.hoof], at: body.leg.frontLeft }
+      - { module: /species-and-names/body-modules/hoof, as: [body.leg.frontRight.hoof], at: body.leg.frontRight }
+      - { module: /species-and-names/body-modules/hoof, as: [body.leg.rearLeft.hoof], at: body.leg.rearLeft }
+      - { module: /species-and-names/body-modules/hoof, as: [body.leg.rearRight.hoof], at: body.leg.rearRight }
+  circadianBand: diurnal
+  diet: herbivore
+  clade: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae

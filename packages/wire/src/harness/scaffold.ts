@@ -154,7 +154,7 @@ export const JOB_BOARD = "/world/testbed/thing/job-board";
 /** The lamp every lit interior props. */
 export const LAMP = "/world/testbed/thing/lamp";
 /** The works' forge, basin and cistern. */
-export const FORGE = "/world/testbed/thing/forge";
+export const FORGE = "/world/testbed/thing/firebox/forge";
 export const BASIN = "/world/testbed/thing/basin";
 export const CISTERN = "/world/testbed/thing/cistern";
 /** The passage's trap. */
@@ -206,8 +206,8 @@ export const CAT = "/world/testbed/agent/cat";
  * the watchman (a watch, 12:00–18:00).
  */
 export const SLEEP = {
-  horse: "/world/testbed/agent/horse",
-  ox: "/world/testbed/agent/ox",
+  horse: "/world/testbed/agent/draft-animal/horse",
+  ox: "/world/testbed/agent/draft-animal/ox",
   cart: "/world/testbed/thing/cart",
   straw: "/world/testbed/thing/furniture/straw",
   strawYard: "/world/testbed/thing/furniture/straw-yard",

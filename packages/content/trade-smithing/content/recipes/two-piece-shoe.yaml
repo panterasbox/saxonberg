@@ -1,0 +1,15 @@
+# Two-piece Shoe — from one heat of stock.
+# ⚠ The slot signature (count × grade × heat) is this recipe's own: no two
+# anvil recipes may share one (`anvil-ladder.test.ts`), or the catalogue's
+# file order would pick the output.
+name: Two-piece Shoe
+keywords: [two-piece-shoe, "two-piece shoe", ox-shoe]
+inputSlots:
+  - { slot: stock, category: forgeable, minGrade: poor, kind: item, count: 1 }
+toolCapabilities: [striking, anvil]
+outputTemplate: /trade/smithing/thing/horseshoe/two-piece-shoe
+outputMaterial: ''
+outputApplication: tangible
+requiresHeatK: 1190
+difficulty: easy
+discipline: smithing

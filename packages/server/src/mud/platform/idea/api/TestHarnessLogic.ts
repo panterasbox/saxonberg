@@ -1407,6 +1407,16 @@ export class TestHarnessLogic extends ApiLogic {
     if (!MixinApi.isOrganism(body) || !MixinApi.isTangible(body)) {
       throw new Error(`testharness species: '${handle}' is not a body`);
     }
+    // What the new shape has nowhere to wear lies at its feet.
+    const keeps = new Set(species.bodyFor()?.getSlots().map((s) => s.name) ?? []);
+    const at = MixinApi.isContainable(body) ? body.getContainer() : null;
+    for (const [slot, worn] of MixinApi.isSlotted(body) ? [...body.getAllOccupants()] : []) {
+      if (keeps.has(slot)) continue;
+      for (const thing of [...worn]) {
+        if (MixinApi.isSlotted(body)) body.vacate(slot, thing);
+        if (at !== null && MixinApi.isContainable(thing)) ContainmentApi.move(thing, at);
+      }
+    }
     body.setSpecies(species);
     body.setMass(Quantity.of(0, 'kg'));
     return {

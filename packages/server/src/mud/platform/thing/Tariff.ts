@@ -65,6 +65,9 @@ import { Money } from '../../lib/banking/Money';
 import { TemplatePaths } from '../../lib/paths';
 import { Template } from '../../lib/stuff/Template';
 import type { Container } from '../../lib/spatial/Container';
+import type { Containable } from '../../lib/spatial/Containable';
+import type { Slottable } from '../../lib/slot/Slottable';
+import { ContainmentApi } from '../../api/containment';
 import type { HeldGoodsShelf } from '../../lib/retail/HeldGoods';
 import type { WashCleanser } from '../../lib/cleanliness/Soilable';
 import type { WashMethod } from '../../lib/cleanliness/WashPolicy';
@@ -94,6 +97,8 @@ const REFERENCE_WAGE = 1.5;
  *   payer rule is satisfied exactly as `treatment`'s is.
  * - `commission` — the house makes a thing to the customer's measure
  *   ({@link Commission}) and keeps it until it is finished and they come.
+ * - `shoeing` — the farrier trims a hoofed body's hooves, sets fast the shoes
+ *   it has and nails new ones to the bare ({@link Shoeing}).
  *
  * ⚠⚠ **`revive` is deliberately NOT here, and the reason is doctrine
  * rather than an oversight.** A paid revival was the obvious third
@@ -124,6 +129,7 @@ export const SERVICE_KINDS = [
   'wash',
   'bath',
   'commission',
+  'shoeing',
 ] as const;
 export type ServiceKind = (typeof SERVICE_KINDS)[number];
 
@@ -136,6 +142,16 @@ export interface Commission {
    * (`takes {whose} foot on a sheet of paper. "Boots to {whose} foot. …"`).
    */
   taken: string;
+}
+
+/** What a `shoeing` key nails to one kind of hoof, and what the hand does. */
+export interface Shoeing {
+  /** The recipe of one shoe, by path. */
+  makes: string;
+  /** What they do, after their name; `{whose}` is the body's (*the mare's*). */
+  taken: string;
+  /** The same, done to whoever is paying, when it reads otherwise. */
+  takenYours?: string;
 }
 
 /** How long a commission takes: a game day. */
@@ -211,12 +227,16 @@ export default class Tariff extends TariffBase {
     labourIndexed: { persistent: true, authorable: true },
     serviceDisciplines: { persistent: true, authorable: true },
     commissions: { persistent: true, authorable: true },
+    shoeings: { persistent: true, authorable: true },
     serviceWords: { persistent: true, authorable: true },
     ordersKeptOn: { persistent: true, authorable: true, ref: 'identity:relation' },
   };
 
   /** What each `commission` key makes: a second shop's pieces are rows. */
   public commissions: Record<string, Commission> = {};
+
+  /** What each `shoeing` key nails to each kind of hoof (`hoof`, `cloven-hoof`). */
+  public shoeings: Record<string, Record<string, Shoeing>> = {};
 
   /**
    * The slate's own words for a service, as it lists them (`resole:
@@ -490,7 +510,80 @@ export default class Tariff extends TariffBase {
         return this.burialPlan(req);
       case 'commission':
         return this.commissionPlan(req, key);
+      case 'shoeing':
+        return this.shoeingPlan(req, key);
     }
+  }
+
+  /**
+   * ⭐⭐ A hoofed body shod, whoever's it is or whoever it is: the hand on shift
+   * makes a shoe for each bare hoof from what the shop has, trims all of them
+   * and sets fast what was loose. One price for the round. Whoever cannot pay is
+   * refused before anything is made.
+   */
+  private async shoeingPlan(req: OrderRequest, key: string): Promise<OrderAnswer> {
+    const { by } = req;
+    const body = req.subject ?? by;
+    const kind = MixinApi.isFooting(body) ? body.hoofKind() : null;
+    const shoeing = kind === null ? undefined : this.shoeings[key]?.[kind];
+    if (!MixinApi.isFooting(body) || shoeing === undefined) {
+      const whom = body.stuffId === by.stuffId ? '' : ` for ${body.getPresentation()}`;
+      return { ok: false, reason: 'not-offered', facts: { phrase: `${req.phrase}${whom}` } };
+    }
+    const row = this.getTemplatePath() ?? 'Tariff';
+    const recipe = CraftingApi.recipes().getRecipeAt(shoeing.makes);
+    if (!recipe) throw new ContentError(row, 'shoeings', `no recipe '${shoeing.makes}'`);
+    const hand = await CraftingApi.fulfillingHand(by, this, recipe.getDiscipline() || undefined);
+    if (!hand) return { ok: false, reason: 'no-hand', facts: { line: NOBODY_TO_WORK } };
+    const price = this.priceFor(key) ?? 0;
+    const cannotPay = this.payRefusal(price);
+    if (cannotPay) return { ok: false, reason: 'cannot-pay', facts: { line: cannotPay } };
+    return {
+      ok: true,
+      durationMs: 0,
+      effortW: 0,
+      facts: { kind: 'now' },
+      onComplete: async (): Promise<ActDone<OrderDone, OrderRefusal>> => {
+        const shoes: (Stuff & Containable & Slottable)[] = [];
+        // What was made and not nailed on stays in the shop.
+        const leave = (): void => {
+          const room = this.houseRoom();
+          if (room !== null) for (const s of shoes) ContainmentApi.move(s, room);
+        };
+        for (let wanted = body.bareHooves().length; wanted > 0; wanted--) {
+          const outcome = await CraftingApi.craft({ recipeRef: shoeing.makes, makerMode: 'fulfilling-bartender', landing: 'none' });
+          if (!outcome.ok) {
+            leave();
+            return { ok: false, reason: outcome.reason, facts: { craft: outcome, stage: 'make' } };
+          }
+          const shoe = outcome.output;
+          if (!MixinApi.isContainable(shoe) || !MixinApi.isSlottable(shoe)) {
+            throw new ContentError(shoeing.makes, 'outputTemplate', 'a shoeing nails on something a hoof takes');
+          }
+          shoes.push(shoe);
+        }
+        const collected = await this.collect(key, 'a shoeing');
+        if (price > 0 && !collected.paid) {
+          leave();
+          return { ok: false, reason: 'cannot-pay', facts: { line: "You haven't the money for that." } };
+        }
+        for (const s of shoes) if (MixinApi.isChattel(s)) await s.stampChattel(by);
+        body.shoeAll(shoes);
+        if (collected.paid) await this.payPiecework(hand);
+        const own = body.stuffId === by.stuffId;
+        const whose = own ? 'your' : body.presentationPhrase().possessive();
+        return {
+          ok: true,
+          facts: {
+            kind: 'shoeing',
+            who: hand.getPresentation(),
+            taken: ((own ? shoeing.takenYours : undefined) ?? shoeing.taken).replaceAll('{whose}', whose),
+            paid: collected.paid ? price : null,
+            tail: '',
+          },
+        };
+      },
+    };
   }
 
   /** The fixture that keeps this house's orders, standing here. */
@@ -529,7 +622,9 @@ export default class Tariff extends TariffBase {
     const hand = await CraftingApi.fulfillingHand(by, this, recipe.getDiscipline() || undefined);
     if (!hand) return { ok: false, reason: 'no-hand', facts: { line: NOBODY_TO_WORK } };
     const claims = (await Template.findByPath(recipe.getOutputTemplate()))?.data?.slotClaims as Record<string, string[]> | undefined;
-    if (claims && !claims[wearer.getSpecies()?.getBodyPlanPath() ?? '']?.length) {
+    const claimed = claims?.[wearer.getSpecies()?.getBodyPlanPath() ?? ''] ?? [];
+    // Nor for a body whose own shape has no such slot (boots, over hooves).
+    if (claims && (claimed.length === 0 || (MixinApi.isSlotted(wearer) && claimed.some((s) => wearer.getSlotSpec(s) === null)))) {
       const people = wearer.getSpecies()?.getCommonNames()[0] ?? wearer.getPresentation();
       throw new Refusal('nothing-cut-for-you', { people: GrammarApi.phrase(people, 'indefinite').render() });
     }

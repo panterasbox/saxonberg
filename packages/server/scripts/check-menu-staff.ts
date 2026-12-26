@@ -347,10 +347,13 @@ function main(): void {
   const unhoused: string[] = [];
 
   for (const row of rows) {
-    // A menu offers recipes; a tariff's commission is one too, made to order.
+    // A menu offers recipes; a tariff's commission is one too, made to order,
+    // and so is each shoe a farrier nails on.
+    const shoeings = Object.values((row.data.shoeings ?? {}) as Record<string, Record<string, { makes?: unknown }>>);
     const offered = [
       ...strList(row.data.offeredRecipes),
-      ...Object.values((row.data.commissions ?? {}) as Record<string, { makes?: unknown }>)
+      ...[(row.data.commissions ?? {}) as Record<string, { makes?: unknown }>, ...shoeings]
+        .flatMap((made) => Object.values(made))
         .map((c) => c?.makes)
         .filter((m): m is string => typeof m === 'string'),
     ];

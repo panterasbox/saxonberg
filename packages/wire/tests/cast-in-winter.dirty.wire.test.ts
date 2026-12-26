@@ -138,7 +138,7 @@ suite('2 — work warms, rest does not', () => {
 
 suite('6 — a fire is kept, from the house’s declaration', () => {
   it('⭐ the smith lights the house fire her house names', async () => {
-    const forge = byPath('/world/testbed/thing/forge');
+    const forge = byPath('/world/testbed/thing/firebox/forge');
     await ev(`${forge}.douse() && 1`);
     for (let i = 0; i < 2; i++) {
       await ev(`${byPath(SMITH)}.fireBeat('/lib/behavior/stokes') && 1`);

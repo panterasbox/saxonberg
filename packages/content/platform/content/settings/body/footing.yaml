@@ -58,3 +58,18 @@ settings:
   # Per MPa: leather (20) lasts 60 km of gravel, canvas (5) fifteen.
   - key: footing.soleLifeM
     value: "3000"
+
+  # ── The hoof and its shoe ── both on hard ground alone. An unshod horse at
+  # 500 crossings of setts a day loses 2 % of its hoof a day and settles at 70 %;
+  # it takes more than 500 a day of gravel or bare rock, for good, to wear it short.
+  - key: footing.hornM
+    value: "40000"
+  - key: footing.hornHalfLifeDays
+    value: "10"
+  - key: footing.hornShortAt
+    value: "20"
+  - key: footing.hoofBruiseEnergy
+    value: "3"
+  # Loose after half of it, thrown at the end.
+  - key: footing.shoeSeatM
+    value: "40000"

@@ -28,5 +28,5 @@ data:
     - /world/testbed/thing/furniture/straw-yard
     - /world/testbed/thing/cart
   cast:
-    - /world/testbed/agent/horse
-    - /world/testbed/agent/ox
+    - /world/testbed/agent/draft-animal/horse
+    - /world/testbed/agent/draft-animal/ox

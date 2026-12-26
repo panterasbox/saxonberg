@@ -479,10 +479,8 @@ function layersCovering(body: Stuff, parts: readonly string[]): Stuff[] {
  * layer, not just its material: a layer's own wetness is part of it. */
 function wornConstructedLayers(body: Stuff): Stuff[] {
   if (!MixinApi.isOrganism(body) || !MixinApi.isAttired(body)) return [];
-  const plan = body.getSpecies()?.getBodyPlan();
-  if (!plan) return [];
   const layers: Stuff[] = [];
-  for (const slot of plan.getSlots()) {
+  for (const slot of body.getBody()?.getSlots() ?? []) {
     for (const occ of body.getOccupants(slot.name)) {
       if (!MixinApi.isConstructed(occ) || !MixinApi.isWearable(occ)) continue;
       layers.push(occ as unknown as Stuff);

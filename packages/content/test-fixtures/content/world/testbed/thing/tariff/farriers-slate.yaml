@@ -1,0 +1,26 @@
+# The farrier's slate — one round of shoeing: every hoof trimmed, every loose
+# shoe set fast, a new shoe on every bare hoof. What a hoof takes is its kind's:
+# one shoe, or a shoe in two halves. ⚠ TEST-ONLY.
+class: /platform/thing/Tariff
+data:
+  shortDescription: farrier's slate
+  keywords: [slate, tariff, prices, farrier]
+  longDescription: |
+    A slate hung from a nail by the forge. SHOEING, it says, and a figure, and under it, smaller: ALL ROUND, ANY HOOF, TWO FEET OR FOUR.
+  mass: 1.2
+  _materialPath: /stuff/idea/material/rock/slate
+  prices:
+    shoeing: 4
+  services:
+    shoeing: shoeing
+  serviceWords:
+    shoeing: Shoeing, all round
+  shoeings:
+    shoeing:
+      hoof:
+        makes: /trade/smithing/recipes/horseshoe
+        taken: lifts {whose} foot, trims the hoof and fits a hot shoe; the smoke smells of burnt horn.
+        takenYours: lifts your hoof onto his knee, trims it and fits a hot shoe.
+      cloven-hoof:
+        makes: /trade/smithing/recipes/two-piece-shoe
+        taken: fits a two-piece shoe to each of {whose} cloven hooves.

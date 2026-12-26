@@ -9,7 +9,7 @@ data:
   keywords: [setts, cobbles, yard, testbed]
   register: definite
   longDescription: |
-    A square yard laid in granite setts, worn hollow where carts have turned. The market is to the north, a footpath leaves to the west, and to the south a door stands open on a bottle store.
+    A square yard laid in granite setts, worn hollow where carts have turned. The market is to the north, a footpath leaves to the west, a farrier's shed stands open to the east, and to the south a door stands open on a bottle store.
   coords: { x: -2, y: -2, z: 0 }
   floor: { material: /stuff/idea/material/rock/granite, worked: true }
   exits:
@@ -19,7 +19,11 @@ data:
       destination: /world/testbed/place/bottle-store
     west:
       destination: /world/testbed/place/footpath
+    east:
+      destination: /world/testbed/place/shoeing-shed
+      opening: { width: 2.6, height: 3 }
   props:
     - /stuff/thing/footing/loose-cobble
-    - /stuff/thing/footing/wet-stone
+    # Polished by the carts, and slicker wet than most.
+    - /world/testbed/thing/footing/polished-setts
     - /stuff/thing/footing/ice

@@ -131,6 +131,8 @@ export type OrderDone = { tail: string } & (
   | { kind: 'bath' }
   /** A piece is being made to order: who took it, what they do and say, what was paid. */
   | { kind: 'commission'; who: string; taken: string; paid: number | null }
+  /** A hoofed body was shod: who by, what they did, what was paid. */
+  | { kind: 'shoeing'; who: string; taken: string; paid: number | null }
 );
 
 /** What the house did about a thing it ruined (`Tariff.payCover`). */

@@ -1,0 +1,11 @@
+# A studded horseshoe — for wet setts and ice: four square studs that find the
+# joints where flat iron slides.
+extends: /trade/smithing/thing/horseshoe/horseshoe
+data:
+  shortDescription: studded horseshoe
+  keywords: [horseshoe, "studded horseshoe", studded, studs, shoe]
+  longDescription: >-
+    A horseshoe with a square iron stud forged at each heel and two more at the
+    toe, their corners still sharp.
+  mass: 0.45
+  tread: 1.8

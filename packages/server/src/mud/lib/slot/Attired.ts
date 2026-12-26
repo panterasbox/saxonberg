@@ -384,7 +384,8 @@ function impressionAugmenter(text: string, host: Stuff, viewer: Stuff): string {
   // that a chair is slotted and wears nothing.
   if (!MixinApi.isAttired(host)) return text;
   if (!bodyPlanOf(host)) return text;
-  const stack = host.wornStack();
+  // What is nailed to a hoof is not dress: a horse in four shoes is not dressed.
+  const stack = host.wornStack().filter((w) => ![...w.occupiedSlots().values()].flat().some((slot) => isModuleSlot(host, slot)));
   if (stack.length === 0) return text;
   const clauses = impressionClauses(stack);
   if (clauses.length === 0) return text;
@@ -407,6 +408,12 @@ function bodyPlanOf(host: Stuff): Body | null {
   // so a variant's or a stage's parts are the parts every walk sees.
   if (!MixinApi.isOrganism(host)) return null;
   return host.getBody();
+}
+
+/** Is `slot` one a body module brought (a hoof's)? */
+function isModuleSlot(host: Stuff & Attired, slot: string): boolean {
+  const body = bodyPlanOf(host);
+  return body?.getParts().some((p) => body.moduleSlotAt(p.key)?.name === slot) ?? false;
 }
 
 /**

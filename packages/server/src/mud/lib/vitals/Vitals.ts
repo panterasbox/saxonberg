@@ -3484,11 +3484,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
     private partForSlot(slot: string): string | null {
       const self = this as unknown as Stuff;
       if (!MixinApi.isOrganism(self)) return null;
-      const spec = self
-        .getSpecies()
-        ?.getBodyPlan()
-        ?.getSlots()
-        .find((sp) => sp.name === slot);
+      const spec = self.getBody()?.getSlots().find((sp) => sp.name === slot);
       return spec?.bodyPart ?? null;
     }
 
@@ -3770,8 +3766,8 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
         const to = landing(c.site);
         if (to) c.site = to;
       }
-      const kept = new Set(newPlan.getSlots().map((s) => s.name));
-      const lost = oldPlan.getSlots().map((s) => s.name).filter((n) => !kept.has(n));
+      const kept = new Set(newBody.getSlots().map((s) => s.name));
+      const lost = oldBody.getSlots().map((s) => s.name).filter((n) => !kept.has(n));
       if (lost.length > 0) this.releaseSlots(lost);
       const before = species.getCommonNames({ ...variant, stage: was as LifeStage })[0];
       const now = self.getCommonNames()[0];
@@ -3967,9 +3963,8 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
     public severPart(key: string, opts: { lostAtAgeDays?: number; sealed?: 'heat' | 'corrosion' } = {}): void {
       const self = this as unknown as Stuff;
       if (!MixinApi.isOrganism(self)) return;
-      const plan = self.getSpecies()?.getBodyPlan();
       const body = self.getBody();
-      if (!plan || !body) return;
+      if (!body) return;
       const parts = body.getParts();
       if (!parts.some((p) => p.key === key)) return;
 
@@ -4003,7 +3998,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       // A body with nowhere to be (mid-construction, a test fixture) simply
       // drops the reference — the slot is still released.
       this.releaseSlots(
-        plan
+        body
           .getSlots()
           .filter((spec) => spec.bodyPart !== undefined && severed.has(spec.bodyPart))
           .map((spec) => spec.name),
@@ -4015,11 +4010,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
       // resolve the slot's anatomical part, then check whether it's gone.
       const self = this as unknown as Stuff;
       if (!MixinApi.isOrganism(self)) return false;
-      const spec = self
-        .getSpecies()
-        ?.getBodyPlan()
-        ?.getSlots()
-        .find((s) => s.name === slot);
+      const spec = self.getBody()?.getSlots().find((s) => s.name === slot);
       if (!spec?.bodyPart) return false;
       return this.getPart(spec.bodyPart)?.missing ?? false;
     }

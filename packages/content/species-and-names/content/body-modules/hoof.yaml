@@ -1,8 +1,14 @@
 # hoof — a body module (species W2): the keratin capsule a hoofed foot
-# stands on, hung from the foot. Its outside IS the capsule.
+# stands on, hung from the foot. Its outside IS the capsule, and it carries
+# the body with the leg above it. ⭐ It brings its own slot: a hoof takes a
+# shoe nailed to it, so a body has one of these slots per hoof and no other
+# body has any.
 parts:
 - key: ''
+  serves: [locomotion]
   tissues:
   - {tissue: /stuff/idea/material/tissue/keratin, weight: 0.002}
 integument:
   skin: {material: /stuff/idea/material/tissue/keratin}
+slots:
+- {name: hoof, accepts: WearableMixin}

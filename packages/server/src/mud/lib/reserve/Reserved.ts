@@ -44,6 +44,7 @@
  * | `alcohol-tolerance` | `%` | Creature + `MetabolicMixin` (fed at alcohol absorption; half-life decay) | keyed read inside `lib/metabolism` only; the `alcohol-tolerance` Discipline's band is a threshold over it |
  * | `marrow` | `%` | Creature + `MetabolicMixin` (slow regrowth) + `VitalsMixin` (`drawBlood` spends it) | `Creature.getMarrow()`; the donation reserve — how much lost blood the body can still make good. Read as pallor in the mirror, never a number; `bleed` refuses below the donation floor |
  * | `callus` | `%` | `FootingMixin` (installs it on a soft-soled person's first barefoot step; distance barefoot builds it, `restFeet` fades it while shod) | the `look` line on yourself; how much of the ground a bare sole takes |
+ * | `horn` | `%` | `FootingMixin` (installs it on a hoofed body the first time hard ground wears an unshod hoof; `restFeet` grows it back, a farrier trims it whole) | *worn short* on `look`; the bruise that lames |
  * | `fuel` | `%` | `CombustibleMixin` / `BurnerMixin` (theme `combustion`) | `getFuelRemaining()` |
  * | `air` | `%` | an enclosed scope's Location (fire chemistry) | `FireLogic`-internal (no external reader) |
  * | `mana` | `pt` | `CasterMixin` (theme `arcane`; capacity from the depth band) | `getMana()` / `getManaFraction()` — raw keyed reads SKIP the recovery reconcile, never use them outside `lib/magic` |

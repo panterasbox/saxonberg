@@ -1,0 +1,17 @@
+# The shod mare — a carthorse that stands in the farrier's shed with a shoe on
+# every hoof, halter and all: what a drive leads over the cobbled yard until a
+# shoe comes off. ⚠ TEST-ONLY.
+class: /platform/agent/DraftAnimal
+extends: /stuff/agent/animal
+data:
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/perissodactyla/equidae/equus/caballus-major
+  sex: female
+  shortDescription: mare
+  register: definite
+  primaryKeyword: mare
+  keywords: [mare, horse, chestnut]
+  longDescription: >-
+    A big chestnut mare with a white stripe down her nose, resting one hind
+    foot on its toe and watching the door.
+  mass: 640
+  shod: /trade/smithing/thing/horseshoe/horseshoe

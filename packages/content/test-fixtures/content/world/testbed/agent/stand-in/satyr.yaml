@@ -1,0 +1,11 @@
+# A satyr waiting for the farrier: cloven hooves, so their shoes come in two
+# halves. ⚠ TEST-ONLY.
+extends: /world/testbed/agent/stand-in
+data:
+  _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/satyrus
+  keywords: [satyr, person]
+  shortDescription: waiting satyr
+  longDescription: |
+    Somebody small and curly-headed with their shaggy ankles crossed, telling the horse a joke it has heard.
+  costume:
+    - { remove: shoes, why: they stand on hooves }
