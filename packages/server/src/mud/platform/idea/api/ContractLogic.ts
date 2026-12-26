@@ -77,6 +77,7 @@ import type {
   CreditTermsData,
 } from "../../../lib/employment/CreditTerms";
 import { DiagnosticApi } from "../../../api/diagnostics";
+import type { ChattelOwner } from "../../../lib/chattel/ChattelRecord";
 import type { RemittanceSplit } from "../../../lib/banking/Charge";
 import type JobBoard from "../../thing/JobBoard";
 import type { FrontPlayGig, FrontPlayGood, FrontPlayList } from "@saxonberg/types";
@@ -1332,9 +1333,11 @@ async function completeImpl(contractId: string): Promise<CompleteResult> {
   if (dest && conditionHoldsAt(dest, condition)) verified = true;
   if (!verified && (await hasValidFulfilledRow(record, key))) verified = true;
   if (!verified) return { ok: false, reason: "the delivery isn't done" };
-  // ⭐ A house pays for goods it does not already hold (front-page finalize):
-  // its own keg, lifted off its shelf and set on its bench, is no delivery.
-  if (dest && condition.template === "supply" && deliveredCount(dest, condition, record.issuer) < new Condition(condition).countOf() - 1e-6) {
+  // ⭐ A sale is of the seller's goods (front-page finalize): its own keg
+  // lifted off the house's shelf, or one lifted off the merchant's, is no
+  // delivery — whoever sets it on the bench.
+  const sellers = await sellersOf(completer);
+  if (dest && condition.template === "supply" && (await deliveredCount(dest, condition, sellers)) < new Condition(condition).countOf() - 1e-6) {
     return { ok: false, reason: "the delivery isn't done" };
   }
 
@@ -1375,7 +1378,7 @@ async function completeImpl(contractId: string): Promise<CompleteResult> {
     );
   }
 
-  const settle = (): Promise<CompleteResult> => settleGig(contractId, record.claimMode === "exclusive", key, payee, condition, dest);
+  const settle = (): Promise<CompleteResult> => settleGig(contractId, record.claimMode === "exclusive", key, payee, condition, dest, sellers);
   // ⭐⭐ A house's order and its courier run settle in the house's one section
   // (D83): from the order's flip to the run's pay, nobody else's touch — a
   // second delivery, a page's read — finds the order gone and the run idle.
@@ -1392,6 +1395,7 @@ async function settleGig(
   payee: string,
   condition: ConditionData,
   dest: Stuff | null,
+  sellers: ReadonlySet<string>,
 ): Promise<CompleteResult> {
   // ⭐⭐ Claimed before the stake moves (D3): re-read, check, flip terminal
   // and save in the contract's one section — a concurrent second
@@ -1445,7 +1449,7 @@ async function settleGig(
     try {
       const at = dest ?? (await resolveDestination(condition.destinationPath));
       if (at && issuerStuff) {
-        const sold = await passSuppliedTitle(at, condition, key, issuerStuff, txId);
+        const sold = await passSuppliedTitle(at, condition, sellers, issuerStuff, txId);
         // ⭐⭐ The run (D83): goods its supplier sells, brought to a house's
         // order, are a courier's delivery — the house's open run pays its fee
         // too. Goods that came some other way (a farmer's) pay the order alone.
@@ -1526,14 +1530,34 @@ function deliveredBy(piece: Stuff, condition: ConditionData, clause: Condition):
   return own + countDeliveredItemsAt(piece, condition, 1);
 }
 
-/** How much of a supply clause rests at `dest` in pieces `issuer` does not already hold title to. */
-function deliveredCount(dest: Stuff, condition: ConditionData, issuer: ContractParty): number {
+/**
+ * Whose goods `completer` sells: their own, and those of the house they buy
+ * for — a carter pays on the company's card, so what they carry is the
+ * company's until it is sold.
+ */
+async function sellersOf(completer: Stuff): Promise<ReadonlySet<string>> {
+  const house = await buysForOf(completer);
+  return new Set([completer.getIdentityPath() ?? "", house?.getIdentityPath() ?? ""].filter((p) => p !== ""));
+}
+
+/** Is `owner` one of `sellers`? */
+function isSellers(owner: ChattelOwner | null, sellers: ReadonlySet<string>): boolean {
+  return owner !== null && (owner.kind === "player" || owner.kind === "organization") && sellers.has(owner.templatePath);
+}
+
+/**
+ * How much of a supply clause rests at `dest` in goods `sellers` may sell. A
+ * piece is whoever's name is on it, else whoever's ground its row lies in (a
+ * shop's unsold stock is the shop's); one that is nobody's at all counts.
+ */
+async function deliveredCount(dest: Stuff, condition: ConditionData, sellers: ReadonlySet<string>): Promise<number> {
   const clause = new Condition(condition);
-  const issuers = (t: Stuff): boolean => {
-    const owner = MixinApi.isChattel(t) ? t.stampedOwner() : null;
-    return owner !== null && (owner.kind === "player" || owner.kind === "organization") && owner.templatePath === issuer.templatePath;
-  };
-  return piecesAt(dest).reduce((sum, piece) => (issuers(piece) ? sum : sum + deliveredBy(piece, condition, clause)), 0);
+  let sum = 0;
+  for (const piece of piecesAt(dest)) {
+    const owner = MixinApi.isChattel(piece) ? (piece.stampedOwner() ?? (await piece.chattelOwner())) : null;
+    if (owner === null || isSellers(owner, sellers)) sum += deliveredBy(piece, condition, clause);
+  }
+  return sum;
 }
 
 /**
@@ -1556,20 +1580,16 @@ function deliveredCount(dest: Stuff, condition: ConditionData, issuer: ContractP
 async function passSuppliedTitle(
   dest: Stuff,
   condition: ConditionData,
-  seller: string,
+  sellers: ReadonlySet<string>,
   buyer: Stuff,
   txId: string,
 ): Promise<Stuff[]> {
   const clause = new Condition(condition);
   const need = clause.countOf();
   const pieces = piecesAt(dest);
-  const sellers = (t: Stuff): boolean => {
-    if (!MixinApi.isChattel(t) || t.isTitleBound()) return false;
-    const owner = t.stampedOwner();
-    return owner !== null && (owner.kind === "player" || owner.kind === "organization") && owner.templatePath === seller;
-  };
+  const theirs = (t: Stuff): boolean => MixinApi.isChattel(t) && !t.isTitleBound() && isSellers(t.stampedOwner(), sellers);
   const pass = async (t: Stuff, depth: number): Promise<void> => {
-    if (sellers(t) && MixinApi.isChattel(t)) {
+    if (theirs(t) && MixinApi.isChattel(t)) {
       const moved = await t.transferChattel(buyer, { kind: "sale", txId });
       if (!moved.ok) console.warn(`ContractLogic: a supplied good's title did not pass (${moved.reason})`);
     }
@@ -1581,7 +1601,7 @@ async function passSuppliedTitle(
   for (const piece of pieces) {
     if (met >= need) break;
     const delivers = deliveredBy(piece, condition, clause);
-    if (delivers <= 0 || !sellers(piece)) continue;
+    if (delivers <= 0 || !theirs(piece)) continue;
     await pass(piece, 0);
     met += delivers;
     passed.push(piece);

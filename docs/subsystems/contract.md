@@ -168,6 +168,11 @@ Street*), worded once where it is posted.
   exactly one open run; with none, an open run is closed `expired` and its
   stake reverted. Asked after a house posts or settles an order, and
   lazily of an open run at every touch (`expireStale`).
+- ⭐ **An order pays only for goods the seller may sell**: their own, or
+  those of the house they buy for (`sellersOf` — a carter pays on the
+  company's card). A piece is whoever's name is on it, else whoever's
+  ground its row lies in, so a keg lifted off a merchant's counter, or off
+  the buyer's own shelf, is no delivery (*the delivery isn't done*).
 - **Filled** when one of the house's orders settles and the pieces whose
   title passed to the house include a kind the order's supplier posts a
   price for on its counter — the goods came from the supplier. The run

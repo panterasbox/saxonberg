@@ -556,7 +556,7 @@ suite('Market Street, in the live world', () => {
     expect(bought.status, keg).toBe('ok');
     // Hands on the truck, the keg was set down, and `put` loads what is in
     // hand: let go, lift it, load it, take the truck again.
-    for (const w of ['unhitch truck', 'get keg', 'put keg in truck', 'hitch truck']) {
+    for (const w of ['unhitch truck', 'get 1 keg', 'put keg in truck', 'hitch truck']) {
       const step = await say(p, w);
       expect(step.r.status, `${w}: ${step.said.slice(0, 200)}`).toBe('ok');
     }

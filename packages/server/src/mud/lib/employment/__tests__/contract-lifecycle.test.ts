@@ -19,6 +19,7 @@ import { ContractLogic } from "../../../platform/idea/api/ContractLogic";
 import type { GigSpec } from "../../../api/contract";
 import { WorldClockApi } from "../../../api/worldclock";
 import { ExecutionContextApi } from "../../../api/execution-context";
+import { MixinApi } from "../../../api/mixin";
 import { ContainmentApi } from "../../../api/containment";
 import { Quantity } from "../../quantity";
 import { Idea } from "../../stuff/Idea";
@@ -770,6 +771,35 @@ describe("contract lifecycle", () => {
       expect(await as(courier, () => ContractApi.complete(id))).toEqual({ ok: false, reason: "the delivery isn't done" });
       expect(asSystem(() => BankingApi.balanceOf(bizAcct)).minor).toBe(before);
       expect(await balanceOfKey(COURIER)).toBe(0);
+    });
+
+    it("⭐ goods that are somebody else's are no delivery: a keg lifted off the merchant's counter pays nothing, stamped or not", async () => {
+      const { dave } = await house(true);
+      const id = await order(dave);
+      ContainmentApi.move(crate, bar);
+      const merchants = { kind: "organization", templatePath: SUPPLIER } as never;
+      vi.mocked(crate.stampedOwner).mockReturnValue(merchants);
+      expect(await as(courier, () => ContractApi.complete(id))).toEqual({ ok: false, reason: "the delivery isn't done" });
+      // Unsold stock carries no name: it is the shop's by the ground its row lies in.
+      vi.mocked(crate.stampedOwner).mockReturnValue(null);
+      vi.spyOn(crate, "chattelOwner").mockResolvedValue(merchants);
+      expect(await as(courier, () => ContractApi.complete(id))).toEqual({ ok: false, reason: "the delivery isn't done" });
+      expect(await balanceOfKey(COURIER)).toBe(0);
+    });
+
+    it("⭐ goods bought on a company's card are its buyer's to sell: the title passes and the run pays", async () => {
+      const { dave, carriage } = await house(true);
+      const id = await order(dave);
+      const { default: BusinessEntity } = await import("../../../platform/idea/Business");
+      const CARRIERS = "/world/test/carriers";
+      const carriers = makeStuffAtPath(() => new BusinessEntity(), CARRIERS);
+      vi.mocked(crate.stampedOwner).mockReturnValue({ kind: "organization", templatePath: CARRIERS } as never);
+      (courier as unknown as { buysFor: () => Promise<Stuff[]> }).buysFor = async () => [carriers];
+      const isEmployed = MixinApi.isEmployed.bind(MixinApi);
+      vi.spyOn(MixinApi, "isEmployed").mockImplementation(((t: Stuff) => t === courier || isEmployed(t)) as never);
+      ContainmentApi.move(crate, bar);
+      expect(await as(courier, () => ContractApi.complete(id))).toEqual({ ok: true, paidMinor: GOODS + carriage });
+      expect(crate.transferChattel).toHaveBeenCalledTimes(1);
     });
 
     it("⭐ a stake that will not go back leaves the run open, never closed with its money held (finalize audit 5)", async () => {
