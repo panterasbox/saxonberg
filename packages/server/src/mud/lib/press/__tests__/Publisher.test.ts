@@ -212,7 +212,7 @@ describe('PublisherMixin', () => {
     const org = makePressOffice();
     org.setName('the Compact');
     expect(org.getLabel()).toBe('the Compact');
-    expect(EmploymentApi.organizationLabel(org as unknown as Stuff)).toBe('the Compact');
+    expect(org.label()).toBe('the Compact');
   });
 
   it('an unnamed publisher’s masthead falls back to its path, never blank', () => {

@@ -786,6 +786,13 @@ export class CompactLogic extends ApiLogic {
     return reg.holderOf(officeRef);
   }
 
+  /** See {@link CompactApi.officeExercisers}. */
+  @CallSecurity(CompactApiCallers)
+  public async officeExercisers(officeRef: string): Promise<string[]> {
+    const reg = lookupOfficeRegistry();
+    return reg ? (await reg.officeExercisers(officeRef)).map((id) => `/platform/agent/Avatar/${id}`) : [];
+  }
+
   /** See {@link CompactApi.holdsOffice}. */
   @CallSecurity(CompactApiCallers)
   public async holdsOffice(

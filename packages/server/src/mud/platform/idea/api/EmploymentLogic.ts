@@ -41,6 +41,7 @@ import { MqlApi } from '../../../api/mql';
 // re-enters through the face to acquire one — which is what lets the
 // gated methods below name a caller at all.
 import { EmploymentApi } from '../../../api/employment';
+import { KeptApi, type KeptDeclaration } from '../../../api/kept';
 import { CompactApi } from '../../../api/compact';
 import { FloorApi } from '../../../api/floor';
 import { GovernmentApi } from '../../../api/government';
@@ -151,6 +152,12 @@ const EmploymentBootCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromTemplate('/platform/idea/EmploymentEngine'),
 );
 
+/** The kept businesses, organizations and rosters — this logic's own reads. */
+const EmploymentLogicOnly = SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic');
+
+/** What a player's identity path starts with. */
+const PLAYER_IDENTITY = '/platform/agent/Avatar/';
+
 /** A Business as a live Stuff — the enumerable seeded entity. */
 type BusinessStuff = Stuff & Business;
 /** Any organization as a live Stuff — a Business, a ministry, a publisher. */
@@ -212,6 +219,54 @@ async function holdsAuthorityImpl(
         if (holder === null) return holdsAuthorityImpl(principal, ref.caretaker, depth + 1);
         return principal.getIdentityPath() === holder;
       }
+  }
+}
+
+/**
+ * ⭐ WHO could hold `ref` — the identities to ask, for whoever must be told:
+ * found from the authority's own side (its office, its seat, its table, its
+ * committee), never by asking everybody. A name here is a candidate, and
+ * {@link holdsAuthorityImpl} still decides each: this may name one too many
+ * (a holder on the roster who has left), never one too few.
+ */
+async function authorityCandidates(ref: PrincipalRef | null, depth = 0): Promise<readonly string[]> {
+  if (ref === null || depth > 4) return [];
+  switch (ref.kind) {
+    case 'entity':
+      return [ref.path];
+    case 'office':
+      return CompactApi.officeExercisers(ref.office);
+    case 'seat': {
+      const seat = GovernmentApi.getGovernment(ref.government)?.seats.find((x) => x.key === ref.seat);
+      if (!seat) return [];
+      const authored = (await organizationAt(seat.department)) ?? null;
+      const rostered = authored !== null && MixinApi.isOrganization(authored) ? authored.getRosterAssignments() : [];
+      return [
+        ...workersUnder(`${seat.department}#${seat.positionKey}`),
+        ...rostered.filter((a) => a.positionKey === seat.positionKey).map((a) => a.assignee),
+      ];
+    }
+    case 'committee':
+      return (await CompactApi.committeeMembersOf(ref.parcel)).map((m) => m.getIdentityPath() ?? '');
+    case 'owners': {
+      const org = await organizationAt(ref.organization ?? '');
+      const owner = org !== null && MixinApi.isCapTable(org) ? org.majorityHolder() : null;
+      if (owner === null) return [];
+      if (owner.kind === 'player') return [owner.path];
+      const holder = await organizationAt(owner.path);
+      return holder !== null && MixinApi.isOrganization(holder)
+        ? authorityCandidates(holder.getAppointingAuthority(), depth + 1)
+        : [];
+    }
+    case 'account': {
+      const account = await PlayerApi.accountOfLogin({ twitch: ref.twitch ?? null, google: ref.google ?? null });
+      const id = account?.compactCharacterId() ?? null;
+      return id === null ? [] : [`${PLAYER_IDENTITY}${id}`];
+    }
+    case 'body-seat': {
+      const holder = await FloorApi.seatHolder(ref.body, ref.house);
+      return holder === null ? authorityCandidates(ref.caretaker, depth + 1) : [holder];
+    }
   }
 }
 
@@ -282,6 +337,11 @@ async function agreedJobs(adPath: string): Promise<{ ad: Ad; jobs: AdJob[] } | n
 function seatOpen(organization: OrganizationStuff, position: Position): boolean {
   if (position.membership && position.headcount === undefined) return true;
   return organization.openingsFor(position.key) > 0;
+}
+
+/** The identities under one of `EmploymentLogic.ROSTER`'s keys. */
+function workersUnder(key: string): string[] {
+  return [...KeptApi.members(EmploymentLogic.ROSTER, key)] as string[];
 }
 
 /** What a person is called in a line someone else reads. */
@@ -553,7 +613,7 @@ async function viaOf(
     const guild = await organizationAt(position.requires.member);
     const name =
       guild !== null && MixinApi.isOrganization(guild)
-        ? EmploymentApi.organizationLabel(guild)
+        ? guild.label()
         : position.requires.member;
     return { kind: 'guild', guild: name };
   }
@@ -613,7 +673,7 @@ function requirementRefusalOf(
 function listingJob(job: AdJob): AdListingJob {
   return {
     organizationPath: job.organizationPath,
-    organizationLabel: EmploymentApi.organizationLabel(job.organization),
+    organizationLabel: job.organization.label(),
     position: job.position,
     reviewer: job.organization.reviewerWords(),
   };
@@ -865,53 +925,6 @@ async function organizationChainOfImpl(
   }
 }
 
-/** Add `who` to `organizationPath`'s roster set, creating it if absent. */
-function rememberEmployment(
-  rosters: Map<string, Set<string>>,
-  organizationPath: string,
-  who: string,
-): void {
-  if (!organizationPath || !who) return;
-  const bucket = rosters.get(organizationPath);
-  if (bucket) bucket.add(who);
-  else rosters.set(organizationPath, new Set([who]));
-}
-
-/**
- * Fill EVERY organization's roster set from one enumeration of the
- * `Employed` population, so a second organization's first read costs
- * nothing. An organization absent from the map afterwards genuinely has
- * nobody — which is why the caller flips `rostersFilled` rather than
- * treating an empty set as a miss.
- */
-function fillRosters(rosters: Map<string, Set<string>>): void {
-  const actors = StuffApi.findByMixin('EmployedMixin').filter(
-    (x): x is EmployedActor => MixinApi.isEmployed(x),
-  );
-  for (const actor of actors) {
-    const who = actor.getIdentityPath();
-    if (!who) continue;
-    for (const record of actor.getEmployments()) {
-      rememberEmployment(rosters, record.organizationPath, who);
-    }
-  }
-}
-
-
-/** What a body of people calls itself. */
-function organizationLabelImpl(body: Stuff): string {
-  // ⭐ An organization that has a NAME reads by it. A business is a
-  // publisher too, and a publisher's label falls back to its template
-  // PATH: every business without a press label told a new hand "taken on
-  // as labourer at /world/terminus/eternal/campus-farm/idea/farm-unit"
-  // (field population's browser walk) — the university farm, Quist's farm
-  // and the sawmill all have names.
-  if (MixinApi.isOrganization(body) && body.getName().length > 0) {
-    return body.getPresentation();
-  }
-  return MixinApi.isPublisher(body) ? body.getLabel() : body.getPresentation();
-}
-
 /**
  * ⭐ An organization's ADDRESS — its path, or its folder's when its row is
  * the folder's `organization` row (a firm's `/corpo/<firm>/organization`
@@ -953,6 +966,43 @@ function organizationPathAmong(typed: string, paths: readonly string[]): NameAns
   return { kind: 'tie', tie, titles: tie };
 }
 
+/** The words an organization answers to: what it calls itself, and its row key. */
+function namesOf(org: OrganizationStuff): string[] {
+  const key = organizationAddress(org.getIdentityPath() ?? '').split('/').pop() ?? '';
+  return [org.label(), key, key.replace(/-/g, ' ')].filter((k) => k !== '').map((k) => k.toLowerCase());
+}
+
+/** The key a typed word finds a name under: its first letters, three at most. */
+function wordKey(word: string): string {
+  return `w:${word.toLowerCase().slice(0, 3)}`;
+}
+
+/** The key a trailing part of a path finds it under: its last segment. */
+function partKey(path: string): string {
+  return `p:${path.toLowerCase().split('/').filter((s) => s.trim() !== '').pop()?.trim() ?? ''}`;
+}
+
+/**
+ * Every key a player's words could name `org` by: the first one, two and
+ * three letters of each word it answers to and of their plurals (the
+ * naming rule takes a plural, and a word half typed), and the last segment
+ * of its path and of its address.
+ */
+function nameKeysOf(org: OrganizationStuff): string[] {
+  const keys = new Set<string>();
+  for (const word of namesOf(org).flatMap((n) => n.split(/\s+/))) {
+    for (const form of [word, GrammarApi.pluralWord(word), word.replace(/fe?$/, 'ves')]) {
+      for (let n = 1; n <= 3; n++) keys.add(wordKey(form.slice(0, n)));
+    }
+  }
+  const path = org.getIdentityPath() ?? '';
+  if (path !== '') {
+    keys.add(partKey(path));
+    keys.add(partKey(organizationAddress(path)));
+  }
+  return [...keys];
+}
+
 /**
  * A live organization by label or path — the *whose record?* read behind
  * `chronicle` and `competence`, and the one place that enumerates the
@@ -962,21 +1012,23 @@ function organizationPathAmong(typed: string, paths: readonly string[]): NameAns
  * standing in a room, so an anchored seed would find none of them — and a
  * body of people is not something a viewer's fog hides.
  *
- * A whole-word match on the label wins outright; otherwise the first loose
- * match (label substring, or a path whose last atom is the needle) answers,
- * which is what keeps a half-typed keyword working.
+ * ⭐ Only the organizations a word could name are read ({@link nameKeysOf}):
+ * the last word typed is always a word of the name (an article or an ordinal
+ * leads), so its first letters are the key.
  */
 function findOrganizationImpl(asked: string): Stuff | null {
   // ⭐ By the one rule (naming overhaul D-C5 rule 6): a body of people is
   // named by what it calls itself and its row key; a tie keeps the first
   // by identity path (the stable order), never a substring.
   if (asked.trim() === '') return null;
-  const candidates = [...StuffApi.findByMixin('OrganizationMixin')].sort((a, b) =>
-    (a.getIdentityPath() ?? '').localeCompare(b.getIdentityPath() ?? ''),
-  );
+  const byPart = asked.includes('/') && !asked.trim().startsWith('/');
+  const key = byPart ? partKey(asked) : wordKey(asked.trim().replace(/["']/g, '').split(/\s+/).pop() ?? '');
+  const candidates = [...KeptApi.members(EmploymentLogic.ORGANIZATIONS, key)]
+    .filter((s): s is OrganizationStuff => MixinApi.isOrganization(s))
+    .sort((a, b) => (a.getIdentityPath() ?? '').localeCompare(b.getIdentityPath() ?? ''));
   // ⭐ A trailing part of a path (`goodkin/organization`, `executive/organization/press`)
   // names by the path rule, both ways (D24); a single word is a key or a name.
-  if (asked.includes('/') && !asked.trim().startsWith('/')) {
+  if (byPart) {
     const paths = candidates.map((org) => org.getIdentityPath() ?? '').filter((p) => p !== '');
     const named = organizationPathAmong(asked.trim(), paths);
     const path = named.kind === 'one' ? named.one : named.kind === 'tie' ? named.tie[0]! : null;
@@ -985,19 +1037,16 @@ function findOrganizationImpl(asked: string): Stuff | null {
   const answer = GrammarApi.nameAmong(
     asked,
     candidates.map((org) => {
-      const key = organizationAddress(org.getIdentityPath() ?? '').split('/').pop() ?? '';
-      const label = organizationLabelImpl(org);
-      return { value: org, keywords: [label, key, key.replace(/-/g, ' ')].filter((k) => k !== '').map((k) => k.toLowerCase()), title: label };
+      return { value: org, keywords: namesOf(org), title: org.label() };
     }),
   );
   return answer.kind === 'one' ? answer.one : answer.kind === 'tie' ? answer.tie[0]! : null;
 }
 
 /**
- * ⭐ **Who works at `organizationPath`** — the memo read, resolved to live
+ * ⭐ **Who works at `organizationPath`** — the roster's read, resolved to live
  * actors. The set holds durable identity paths, so resolution is one
- * O(1) trie hit each and an actor that has since been destroyed simply
- * drops out. Population is **exactly** what the former registry walk
+ * O(1) trie hit each and an actor who is not loaded simply drops out. Population is **exactly** what the former registry walk
  * produced: live, registered, `Employed`.
  *
  * Deliberately not exported and deliberately not on the mixin: the
@@ -1007,24 +1056,40 @@ function findOrganizationImpl(asked: string): Stuff | null {
 function employeesOfImpl(organizationPath: string): EmployedActor[] {
   if (!organizationPath) return [];
   const out: EmployedActor[] = [];
-  for (const key of EmploymentApi.employeesOf(organizationPath)) {
+  for (const key of workersUnder(organizationPath)) {
     const actor = StuffApi.findByTemplatePath(key);
     if (actor && MixinApi.isEmployed(actor)) out.push(actor as EmployedActor);
   }
   return out;
 }
 
+/** The businesses under one of `EmploymentLogic.BUSINESSES`' keys, oldest first. */
+function businessesUnder(key: string): BusinessStuff[] {
+  return [...KeptApi.members(EmploymentLogic.BUSINESSES, key)].filter((s): s is BusinessStuff => MixinApi.isBusiness(s));
+}
+
+/** The first business under a key. ⭐ A miss is an answer, never a rescan. */
+function businessUnder(what: 'loc' | 'prop', path: string): BusinessStuff | null {
+  return path ? (businessesUnder(`${what}:${path}`)[0] ?? null) : null;
+}
+
 /**
- * Every live Business — an MQL system enumeration (null giver: the roster
- * tick and the purchasing read must see every business regardless of any
- * viewer's fog). The singleton caches this; the free functions read it
- * fresh.
+ * ⭐ The businesses `actor` could buy for: where they hold a record, where
+ * the roster names them, whose own they are, and those an office, a seat or
+ * a committee heads (asked one by one: an authority is not a key a person
+ * carries). The Prime Minister may stand in for any of them, so all are theirs
+ * to be asked about.
  */
-function allBusinessesImpl(): BusinessStuff[] {
-  const matches = StuffApi.findByMixin('BusinessMixin');
-  return matches.filter((s): s is BusinessStuff =>
-    MixinApi.hasMixin(s, Mixins.Business),
-  );
+async function businessesConcerning(actor: Stuff, who: string): Promise<BusinessStuff[]> {
+  if (await CompactApi.holdsOffice(actor, 'prime-minister')) return businessesUnder('');
+  const own: BusinessStuff[] = [];
+  if (MixinApi.isEmployed(actor)) {
+    for (const record of actor.getEmployments()) {
+      const house = holderBody(record.organizationPath);
+      if (house && MixinApi.isBusiness(house)) own.push(house as BusinessStuff);
+    }
+  }
+  return [...new Set([...own, ...['hand', 'prop'].flatMap((k) => businessesUnder(`${k}:${who}`)), ...businessesUnder('headed')])];
 }
 
 /**
@@ -1248,8 +1313,11 @@ async function issueHouseCardImpl(
     return;
   }
   // ⚠ The account was found across an await: a hand who died in it is a
-  // corpse now, and a destroyed body answers every question with nothing.
+  // corpse now, and a destroyed body answers every question with nothing;
+  // one who left the seat in it is dealt nothing (#392).
   if (actor.isDestroyed()) return;
+  const now = MixinApi.isEmployed(actor) ? actor.getEmployment(organization.getOrganizationPath()) : undefined;
+  if (now && TERMINAL.includes(now.status)) return;
   // Anywhere on the body — a card in a worn bag is still the card it was
   // dealt (a direct-contents read reissued one every roster tick).
   for (const held of actor.getCarriedContents()) {
@@ -1469,16 +1537,13 @@ async function vacateImpl(actor: Stuff): Promise<string[]> {
  * ⚠ Authority is the **position's**: a holder of the house tablet who
  * holds no position here is not in this list, whatever they carry.
  */
-async function buysForImpl(
-  actor: Stuff,
-  businesses: readonly BusinessStuff[],
-): Promise<BusinessStuff[]> {
+async function buysForImpl(actor: Stuff): Promise<BusinessStuff[]> {
   const who = actor.getIdentityPath() ?? actor.getTemplatePath();
   if (!who) return [];
-  // The actor's own records + each business's roster — never the
-  // world-wide holder scan (`holdersByPositionImpl`): `buysFor` runs on
-  // every `consign`/`buy`-as-the-house and every keeper beat, and the
-  // first live drive found it at 70% of a saturated CPU.
+  // ⭐ Only the businesses that could be theirs, each asked by its own roster
+  // and the actor's own record: `buysFor` runs on every `consign` /
+  // `buy`-as-the-house and every keeper beat.
+  const businesses = await businessesConcerning(actor, who);
   const out: BusinessStuff[] = [];
   const employed = MixinApi.isEmployed(actor) ? (actor as EmployedActor) : null;
   for (const business of businesses) {
@@ -2605,121 +2670,97 @@ export class EmploymentLogic extends ApiLogic {
   }
 
   /**
-   * The Business index (the scan sweep, 2026-10-14). Membership is
-   * StuffApi's own `BusinessMixin` bucket — maintained on register and
-   * destruct, the one audit point — and the two keyed maps below are
-   * derived from it. ⭐ They are rebuilt only when the population CHANGES
-   * (the bucket's membership moves, or a house re-points its premises —
-   * `getOperatingRevision`), never on a
-   * miss: most rooms have no house, so a miss is the ordinary answer and
-   * re-enumerating on one made every `look` a scan.
+   * ⭐ **The businesses standing** (sweep-2 K8), kept by the houses
+   * themselves: `''` all of them, `loc:<path>` by what they operate,
+   * `prop:<path>` by the person or house that owns them, `headed` those an
+   * office, a seat, a committee or their owners' table heads, and
+   * `hand:<path>` by each person their roster names. A house reports itself
+   * when it stands up, goes, or is pointed somewhere else.
    */
-  private businessCache: BusinessStuff[] | null = null;
-  private businessCacheSize = -1;
-  private businessCacheRevision = -1;
+  static readonly BUSINESSES: KeptDeclaration<Stuff> = {
+    name: 'employment.businesses',
+    storage: 'index',
+    feed: {
+      kind: 'derived',
+      from: Mixins.Business,
+      reads: [
+        'BusinessMixin.operatingLocations',
+        'OrganizationMixin.appointingAuthority',
+        'OrganizationMixin.proprietorPath',
+        'OrganizationMixin.rosterSlots',
+      ],
+      keysOf: (house) => {
+        if (!MixinApi.isBusiness(house)) return [];
+        const keys = ['', ...house.getOperatingLocations().map((l) => `loc:${l}`)];
+        const proprietor = house.getProprietor();
+        if (proprietor) keys.push(`prop:${proprietor}`);
+        else if (house.getAppointingAuthority() !== null) keys.push('headed');
+        for (const a of house.getRosterAssignments()) keys.push(`hand:${a.assignee}`);
+        return keys;
+      },
+    },
+    lifetime: 'live',
+    rebuild: () => StuffApi.findByMixin(Mixins.Business).map((member) => ({ member })),
+    readers: EmploymentLogicOnly,
+  };
 
   /**
-   * `operatingLocation → Business` and `proprietorPath → Business`, built
-   * from the same enumeration that fills `businessCache`. Keyed lookups
-   * replace the `.find(predicate)` over the whole list that `findBusiness`
-   * used to do — the shape `lint:whole-table` forbids at the call site.
+   * ⭐ **The organizations standing, by what they are called** — each under
+   * the first letters of every word it answers to and the last segment of
+   * its path, so a name somebody typed reads the few it could mean
+   * ({@link nameKeysOf}). Kept by the organization: its name, its arrival, its going.
    */
-  private businessByLocation: Map<string, BusinessStuff> | null = null;
-  private businessByProprietor: Map<string, BusinessStuff> | null = null;
-
-  private allBusinesses(): BusinessStuff[] {
-    const live = allBusinessesImpl();
-    const cached = this.businessCache;
-    const revision = live.reduce((n, b) => n + b.getOperatingRevision(), 0);
-    if (
-      cached &&
-      live.length === this.businessCacheSize &&
-      revision === this.businessCacheRevision &&
-      live.every((b, i) => b === cached[i])
-    ) {
-      return cached;
-    }
-    this.businessCache = live;
-    this.businessCacheSize = live.length;
-    this.businessCacheRevision = revision;
-    const byLocation = new Map<string, BusinessStuff>();
-    const byProprietor = new Map<string, BusinessStuff>();
-    for (const b of live) {
-      for (const loc of b.getOperatingLocations()) {
-        if (!byLocation.has(loc)) byLocation.set(loc, b);
-      }
-      const proprietor = b.getProprietor();
-      if (proprietor && !byProprietor.has(proprietor)) {
-        byProprietor.set(proprietor, b);
-      }
-    }
-    this.businessByLocation = byLocation;
-    this.businessByProprietor = byProprietor;
-    return live;
-  }
-
-  /** A keyed business lookup. ⭐ A miss is an answer, never a rescan. */
-  private businessByKey(
-    which: 'location' | 'proprietor',
-    key: string,
-  ): BusinessStuff | null {
-    if (!key) return null;
-    this.allBusinesses();
-    const map =
-      which === 'location' ? this.businessByLocation : this.businessByProprietor;
-    return map?.get(key) ?? null;
-  }
-
-
+  static readonly ORGANIZATIONS: KeptDeclaration<Stuff> = {
+    name: 'employment.organizations',
+    storage: 'index',
+    feed: {
+      kind: 'derived',
+      from: Mixins.Organization,
+      reads: ['OrganizationMixin.name'],
+      keysOf: (org) => (MixinApi.isOrganization(org) ? nameKeysOf(org) : []),
+    },
+    lifetime: 'live',
+    rebuild: () => StuffApi.findByMixin(Mixins.Organization).map((member) => ({ member })),
+    readers: EmploymentLogicOnly,
+  };
 
   /**
-   * ⭐⭐ **The employee roster memo** — `organizationPath → the durable
-   * identities of everyone holding a record there`, terminal records
-   * included (an exit has to be *visible* to suppress the authored roster
-   * entry; see `holdersByPositionImpl`).
+   * ⭐⭐ **Who works where** (sweep-2 K9) — identities by the organization
+   * they hold a record at (`<organization>`), terminal records included (an
+   * exit has to be *visible* to suppress the authored roster entry; see
+   * `holdersByPositionImpl`), and by the seat they hold now
+   * (`<organization>#<position>`).
    *
-   * **A memo, never a warm.** It is filled once, lazily, from a single
-   * index-answerable enumeration of `EmployedMixin`, and maintained
-   * thereafter by `noteEmployments` — which the `employments` setter on
-   * `EmployedMixin` fires on every write. A logic reload starts empty and
-   * re-derives; nothing at boot has to remember to fill it.
-   *
-   * **Additive, and safe when stale.** Nothing is ever removed: an entry
-   * whose actor has quit, been destroyed or was never registered resolves
-   * to no record and every reader skips it. That is what makes the
-   * maintenance a one-way witness instead of a second lifecycle.
+   * Kept by the worker: every write of their records reports them. ⚠ A
+   * RELATION: somebody who is not loaded has not left. Their entry stands
+   * while their record does (D6), and one with no record leaves when they
+   * unload and is back when their place stands them up again.
    */
-  private employeeRosters = new Map<string, Set<string>>();
-  private rostersFilled = false;
+  static readonly ROSTER: KeptDeclaration<Stuff | string> = {
+    name: 'employment.roster',
+    storage: 'index',
+    feed: {
+      kind: 'derived',
+      from: Mixins.Employed,
+      reads: ['EmployedMixin._employments'],
+      keysOf: (worker) => {
+        if (!MixinApi.isEmployed(worker)) return [];
+        return worker
+          .getEmployments()
+          .flatMap((r) =>
+            TERMINAL.includes(r.status) ? [r.organizationPath] : [r.organizationPath, `${r.organizationPath}#${r.positionKey}`],
+          );
+      },
+    },
+    lifetime: 'relation',
+    rebuild: () => StuffApi.findByMixin(Mixins.Employed).map((member) => ({ member })),
+    readers: EmploymentLogicOnly,
+  };
 
   /** See {@link EmploymentApi.employeesOf}. */
   @CallSecurity(EmploymentApiCallers)
   public employeesOf(organizationPath: string): readonly string[] {
-    if (!organizationPath) return [];
-    if (!this.rostersFilled) {
-      // ⚠ The fill is a module-private FREE function called from here, not
-      // a private method: a private method still dispatches through the
-      // instance proxy and would push a frame of its OWN name, while the
-      // registry-wide read is gated on the pair (this template,
-      // `employeesOf`). See call-security.md § the calling function.
-      fillRosters(this.employeeRosters);
-      this.rostersFilled = true;
-    }
-    const bucket = this.employeeRosters.get(organizationPath);
-    return bucket ? [...bucket] : [];
-  }
-
-  /** See {@link EmploymentApi.noteEmployments}. */
-  @CallSecurity(EmployedCallers)
-  public noteEmployments(actor: Stuff): void {
-    // Before the fill there is nothing to maintain — the fill will see it.
-    if (!this.rostersFilled) return;
-    if (!MixinApi.isEmployed(actor)) return;
-    const who = actor.getIdentityPath();
-    if (!who) return;
-    for (const record of (actor as EmployedActor).getEmployments()) {
-      rememberEmployment(this.employeeRosters, record.organizationPath, who);
-    }
+    return organizationPath ? workersUnder(organizationPath) : [];
   }
 
   /** See {@link EmploymentApi.findOrganization}. */
@@ -2748,7 +2789,7 @@ export class EmploymentLogic extends ApiLogic {
       text,
       [...new Set(paths)].map((path) => {
         const body = StuffApi.findByTemplatePath(path);
-        const label = body ? organizationLabelImpl(body) : (path.split('/').pop() ?? path);
+        const label = body ? (MixinApi.isOrganization(body) ? body.label() : body.getPresentation()) : (path.split('/').pop() ?? path);
         const key = organizationAddress(path).split('/').pop() ?? '';
         return { value: path, keywords: [label, key, key.replace(/-/g, ' ')].filter((k) => k !== '').map((k) => k.toLowerCase()), title: label };
       }),
@@ -2762,12 +2803,6 @@ export class EmploymentLogic extends ApiLogic {
     // ⭐ A band that decides work, read as the world: what leaves is the band
     // the order or the hiring decision runs on, never the transcript.
     return AccessApi.asWorld('work', () => person.competenceBandFor(discipline));
-  }
-
-  /** See {@link EmploymentApi.organizationLabel}. */
-  @CallSecurity(EmploymentApiCallers)
-  public organizationLabel(body: Stuff): string {
-    return organizationLabelImpl(body);
   }
 
   /** The recurring game-time tick handle (runtime-only; re-armed on reload). */
@@ -2793,7 +2828,7 @@ export class EmploymentLogic extends ApiLogic {
     const now = WorldClockApi.getNow();
     const date = DefaultCalendar.singleton().decompose(now);
     const nowRaw = now.rawValue();
-    for (const business of this.allBusinesses()) {
+    for (const business of businessesUnder('')) {
       this.tickBusiness(business, date, nowRaw);
       // The closed sign — an async read of the snapshot clocks, written
       // back onto the house for the sync reads (counters, the book).
@@ -2914,21 +2949,20 @@ export class EmploymentLogic extends ApiLogic {
         assignment.positionKey,
         nowRaw,
       );
-      {
-        // A roster-materialized purchasing NPC is dealt its house card
-        // (3d). Idempotent on the inventory — a restored hand carries the
-        // card it was dealt (an unstamped good rides its holder's record)
-        // — so this is a no-op on every tick but the first. Fire-and-
-        // forget like the wage settle below.
-        void issueHouseCardImpl(
-          business,
-          actor,
-          assignment.positionKey,
-        ).catch((err) =>
-          console.error('EmploymentLogic: house card issue failed', err),
-        );
-      }
+      // ⭐ An exit is an exit: a hand who quit or was dismissed is dealt nothing (#392).
       if (TERMINAL.includes(emp.status)) continue;
+      // A roster-materialized purchasing NPC is dealt its house card
+      // (3d). Idempotent on the inventory — a restored hand carries the
+      // card it was dealt (an unstamped good rides its holder's record)
+      // — so this is a no-op on every tick but the first. Fire-and-
+      // forget like the wage settle below.
+      void issueHouseCardImpl(
+        business,
+        actor,
+        assignment.positionKey,
+      ).catch((err) =>
+        console.error('EmploymentLogic: house card issue failed', err),
+      );
       if (!rosteredSeats.get(assignment.assignee)?.has(emp.positionKey)) continue;
 
       // The slot the clock is in now — the first in file order (the
@@ -3167,7 +3201,7 @@ export class EmploymentLogic extends ApiLogic {
   ): Promise<AppointVerdict> {
     const position = organization.getPosition(positionKey);
     const noun = position ? nounOf(position) : positionKey;
-    const organizationLabel = EmploymentApi.organizationLabel(organization);
+    const organizationLabel = organization.label();
     const name = personName(actor);
     if (position?.requires) {
       const lacks = await organization.requirementRefusal(actor, positionKey);
@@ -3512,7 +3546,7 @@ export class EmploymentLogic extends ApiLogic {
   /** See {@link EmploymentApi.buysFor}. */
   @CallSecurity(EmployedCallers)
   public buysFor(actor: Stuff): Promise<BusinessStuff[]> {
-    return buysForImpl(actor, this.allBusinesses());
+    return buysForImpl(actor);
   }
 
   /** See {@link EmploymentApi.stockSheetFor}. */
@@ -3554,7 +3588,7 @@ export class EmploymentLogic extends ApiLogic {
   /** See {@link EmploymentApi.businessAt}. */
   @CallSecurity(EmploymentApiCallers)
   public businessAt(locationPath: string): BusinessStuff | null {
-    return this.businessByKey('location', locationPath);
+    return businessUnder('loc', locationPath);
   }
 
   /** See {@link EmploymentApi.operatorsAt}. */
@@ -3614,7 +3648,7 @@ export class EmploymentLogic extends ApiLogic {
     if (read === null) return null;
     const poster = await organizationAt(read.ad.postedBy);
     const posterLabel =
-      poster !== null && MixinApi.isOrganization(poster) ? EmploymentApi.organizationLabel(poster) : read.ad.postedBy;
+      poster !== null && MixinApi.isOrganization(poster) ? poster.label() : read.ad.postedBy;
     return { path: adPath, ad: read.ad, posterLabel, jobs: read.jobs.map(listingJob) };
   }
 
@@ -3630,7 +3664,7 @@ export class EmploymentLogic extends ApiLogic {
     mode: Exclude<HiringMode, 'on-the-spot'>,
   ): Promise<ThroughVerdict> {
     const position = organization.getPosition(positionKey)!;
-    const facts = { position: nounOf(position), organization: EmploymentApi.organizationLabel(organization) };
+    const facts = { position: nounOf(position), organization: organization.label() };
     const via = await viaOf(organization, position, mode);
     if (via?.kind === 'guild' && position.requires?.member) {
       const guild = await organizationAt(position.requires.member);
@@ -3706,7 +3740,7 @@ export class EmploymentLogic extends ApiLogic {
     const seen = new Set(openings.map((o) => `${o.organizationPath}#${o.position.key}`));
     for (const guild of guilds.values()) {
       const guildPath = guild.getOrganizationPath();
-      const guildName = EmploymentApi.organizationLabel(guild);
+      const guildName = guild.label();
       for (const ref of guild.hiringEmployers()) {
         const key = `${ref.organization}#${ref.position}`;
         if (seen.has(key)) continue;
@@ -3718,7 +3752,7 @@ export class EmploymentLogic extends ApiLogic {
         if (open <= 0) continue;
         seen.add(key);
         openings.push(
-          new Opening(ref.organization, seat, open, EmploymentApi.organizationLabel(employer), { kind: 'guild', guild: guildName }),
+          new Opening(ref.organization, seat, open, employer.label(), { kind: 'guild', guild: guildName }),
         );
       }
     }
@@ -3985,13 +4019,15 @@ export class EmploymentLogic extends ApiLogic {
    */
   private async tellAuthorities(applicant: Stuff, hires: readonly KeptHire[], adTitle: string): Promise<void> {
     for (const hire of hires) {
-      for (const body of PlayerApi.connectedAvatars()) {
-        const stuff = body as unknown as Stuff;
-        if (stuff === applicant) continue;
-        const who = stuff.getIdentityPath() ?? '';
+      const waiting = rowsOf([hire]).filter((row) => row.seat.authority !== null);
+      const candidates = new Set<string>();
+      for (const row of waiting) for (const who of await authorityCandidates(row.seat.authority)) candidates.add(who);
+      for (const who of candidates) {
+        const stuff = liveBodyOf(who);
+        if (stuff === null || stuff === applicant) continue;
         const mine: HireRow[] = [];
-        for (const row of rowsOf([hire])) {
-          if (row.seat.authority !== null && (await holdsAuthorityImpl(stuff, row.seat.authority))) mine.push(row);
+        for (const row of waiting) {
+          if (await holdsAuthorityImpl(stuff, row.seat.authority)) mine.push(row);
         }
         if (mine.length === 0) continue;
         const jobs: { noun: string; organizationLabel: string }[] = [];
@@ -4024,7 +4060,7 @@ export class EmploymentLogic extends ApiLogic {
     const position = organization.getPosition(row.seat.position);
     return {
       noun: position ? nounOf(position) : row.seat.position,
-      organizationLabel: EmploymentApi.organizationLabel(organization),
+      organizationLabel: organization.label(),
     };
   }
 
@@ -4497,7 +4533,7 @@ export class EmploymentLogic extends ApiLogic {
       return { ok: false, reason: 'no-such-name', facts: { what: named, noun: 'house', offered: '' } };
     }
     const org = organization as unknown as OrganizationStuff;
-    const label = EmploymentApi.organizationLabel(organization);
+    const label = organization.label();
     if (!(await this.mayReadRoster(reader, org))) {
       return { ok: false, reason: 'hiring-roster-closed', facts: { organization: label } };
     }
@@ -4669,7 +4705,7 @@ export class EmploymentLogic extends ApiLogic {
       // anywhere, with its poster agreeing (G13, the board's own test).
       const out =
         ad.readFromAnywhere() && poster !== null && MixinApi.isPublisher(poster) && poster.getRealm() === 'ooc';
-      const where = posterOrg ? EmploymentApi.organizationLabel(posterOrg) : ad.postedBy;
+      const where = posterOrg ? posterOrg.label() : ad.postedBy;
       also.push({ title: ad.title, ...(out ? {} : { where }), path });
     }
     return guilds.length === 0 && also.length === 0 ? null : { guilds, also };
@@ -4690,7 +4726,7 @@ export class EmploymentLogic extends ApiLogic {
       // D8: an entry whose seat does not require the guild back is dropped.
       if (!hires || hires.requires?.member !== guildPath) continue;
       employers.push({
-        name: EmploymentApi.organizationLabel(employer),
+        name: employer.label(),
         seat: nounOf(hires),
         filled: (await this.membersOf(employer, hires)).length,
         ...(hires.headcount !== undefined ? { of: hires.headcount } : {}),
@@ -4700,7 +4736,7 @@ export class EmploymentLogic extends ApiLogic {
     }
     const description = guild.getDescription();
     return {
-      name: EmploymentApi.organizationLabel(guild),
+      name: guild.label(),
       ...(description !== '' ? { description } : {}),
       members: (await this.membersOf(guild, seat)).length,
       paid: seat.wageRate > 0,
@@ -4734,7 +4770,7 @@ export class EmploymentLogic extends ApiLogic {
       }
     }
     for (const path of candidates) {
-      const business = this.businessByKey('location', path);
+      const business = businessUnder('loc', path);
       if (!business) continue;
       const key = business.getOrganizationPath();
       if (key && seen.has(key)) continue;
@@ -4769,7 +4805,7 @@ export class EmploymentLogic extends ApiLogic {
   private async ensureOperatorAtInternal(
     locationPath: string,
   ): Promise<BusinessStuff | null> {
-    let house = this.businessByKey('location', locationPath);
+    let house = businessUnder('loc', locationPath);
     if (!house) {
       // The houses attached to the place in the location graph's record —
       // the path itself, or, for a fixture, the room it stands in.
@@ -4781,7 +4817,7 @@ export class EmploymentLogic extends ApiLogic {
       const room = here && MixinApi.isContainable(here) ? here.getContainer() : null;
       const roomPath = room?.getIdentityPath() ?? room?.getTemplatePath() ?? '';
       if (roomPath) await housesAttachedTo(roomPath);
-      house = this.businessByKey('location', locationPath);
+      house = businessUnder('loc', locationPath);
     }
     if (!house) return null;
     await this.bringHouseCurrent(house, true);
@@ -4866,7 +4902,7 @@ export class EmploymentLogic extends ApiLogic {
     // player's own stall names them by identity (D15).
     const path = subject.getIdentityPath();
     if (!path) return null;
-    return this.businessByKey('proprietor', path);
+    return businessUnder('prop', path);
   }
 
   /** See {@link EmploymentApi.tickRoster}. */

@@ -35,6 +35,7 @@ import { Idea } from '../../lib/stuff/Idea';
 import type { MixinConstructor, FieldMeta } from '../../lib/mixin';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { VetoResult } from '../../lib/errors';
+import { KeptApi } from '../../api/kept';
 import {
   OrganizationMixin,
   type Organization,
@@ -87,12 +88,6 @@ export interface BusinessTrade {
   getOperatingLocations(): readonly string[];
   /** The account key for this Business — its own durable path. */
   setOperatingLocations(paths: readonly string[]): void;
-  /**
-   * How many times this house has re-pointed what it operates — the
-   * employment index's change signal (the scan sweep: the index is kept
-   * on write, and a miss is an answer, never a rescan).
-   */
-  getOperatingRevision(): number;
   /**
    * ⭐ Is the house CLOSED (economic bootstrap D16)? Every principal who
    * could run it — the entity authority if a member, every member holder
@@ -481,13 +476,7 @@ export function BusinessMixin<
     /** Point the house at what it operates — a minted stall's counter at rent, nothing at give-up. */
     public setOperatingLocations(paths: readonly string[]): void {
       this.operatingLocations = [...paths];
-      this.operatingRevision += 1;
-    }
-
-    private operatingRevision = 0;
-
-    public getOperatingRevision(): number {
-      return this.operatingRevision;
+      KeptApi.touch(this as unknown as Stuff);
     }
 
     public getAccountPath(): string {

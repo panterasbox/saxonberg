@@ -1427,7 +1427,8 @@ function resolvePolicyFor(combatant: Stuff): FormationPolicy {
   // CHOSEN formation is resident with its party (documents D7: the act
   // that adopted it, or the restore, loaded it) — a sync read that throws
   // if it is not, never a quiet default.
-  const chosen = PartyApi.activePartyOf(combatant)?.getFormationPath() ?? '';
+  const party = MixinApi.isPartyMember(combatant) ? PartyApi.partyAt(combatant.getActivePartyPath()) : null;
+  const chosen = party?.getFormationPath() ?? '';
   return chosen ? PartyApi.formations().need(chosen) : DEFAULT_FORMATION_POLICY;
 }
 
@@ -1475,10 +1476,9 @@ function safeIsCaptain(combatant: Stuff): boolean {
  */
 function rosterIndexOf(combatant: Stuff): number {
   try {
-    const party = PartyApi.activePartyOf(combatant);
-    if (!party || !MixinApi.isPartyMember(combatant)) {
-      return Number.MAX_SAFE_INTEGER;
-    }
+    if (!MixinApi.isPartyMember(combatant)) return Number.MAX_SAFE_INTEGER;
+    const party = PartyApi.partyAt(combatant.getActivePartyPath());
+    if (!party) return Number.MAX_SAFE_INTEGER;
     const idx = party.getMemberIds().indexOf(combatant.partyMemberId());
     return idx < 0 ? Number.MAX_SAFE_INTEGER : idx;
   } catch {

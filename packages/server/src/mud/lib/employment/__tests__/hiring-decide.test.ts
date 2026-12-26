@@ -276,6 +276,7 @@ beforeEach(() => {
   // The Prime Minister carries every vacant executive seat's duties — and
   // nothing here asks who anyone IS (the owner, 2026-12-02).
   vi.spyOn(CompactApi, 'holdsOffice').mockImplementation(async (s) => s === founder);
+  vi.spyOn(CompactApi, 'officeExercisers').mockImplementation(async () => [FOUNDER]);
   vi.spyOn(CompactApi, 'isCommitteeMember').mockImplementation(async (s) => s === shopkeeper);
   // The committee arm asks a player body; these people stand in for them.
   vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: unknown) => s instanceof Person) as never);

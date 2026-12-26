@@ -68,7 +68,8 @@ export default class ClockController extends CommandController<ClockModel> {
       // hold a job at /world/terminus/…/farm-unit").
       const named = (result.houses ?? []).map((path) => {
         const house = StuffApi.findByTemplatePath(path);
-        return house ? EmploymentApi.organizationLabel(house) : path;
+        if (!house) return path;
+        return MixinApi.isOrganization(house) ? house.label() : house.getPresentation();
       });
       return this.fail(
         context,
@@ -81,7 +82,7 @@ export default class ClockController extends CommandController<ClockModel> {
       // A relation resolved at the act (the scan sweep): not booted.
       await StuffApi.singleton(result.organizationPath).catch(() => null);
     const name = house && MixinApi.isOrganization(house)
-      ? EmploymentApi.organizationLabel(house)
+      ? house.label()
       : result.organizationPath;
     if (sub === 'on') {
       const seat =

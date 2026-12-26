@@ -55,6 +55,7 @@ import {
 import type { Employed } from './Employed';
 import type { AnyActRefusal } from '../craft/ActPlan';
 import { StuffApi } from '../../api/stuff';
+import { KeptApi } from '../../api/kept';
 import { Final, Unshadowable } from '../security/decorators';
 import type {
   OrganizationStuff,
@@ -171,6 +172,11 @@ export type ReviewerWords = 'the Guild Master' | 'the owner';
 export interface Organization {
   /** How the organization is called in prose; `''` when unnamed. */
   getName(): string;
+  /**
+   * ⭐ What it calls itself, for a line somebody reads: its name, and for one
+   * that has none what anything unnamed is called (a publisher, its path).
+   */
+  label(): string;
   // The org face (F4) — forwards into EmploymentLogic.
   /**
    * Hire `actor` into `positionKey` (the `appoint` verb's act): asks the
@@ -426,6 +432,11 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
 
     public setName(value: string): void {
       this.name = typeof value === 'string' ? value.trim() : '';
+      KeptApi.touch(this as unknown as Stuff);
+    }
+
+    public label(): string {
+      return (this as unknown as Stuff).getPresentation();
     }
 
     /**
@@ -878,9 +889,7 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
     public openings(): Opening[] {
       const path = this.getOrganizationPath();
       if (!path) return [];
-      const label = EmploymentApi.organizationLabel(
-        this as unknown as OrganizationStuff,
-      );
+      const label = this.label();
       const out: Opening[] = [];
       for (const position of this.getPositions()) {
         const open = this.openingsFor(position.key);
@@ -960,7 +969,7 @@ export function OrganizationMixin<TBase extends MixinConstructor>(
         if (!member) {
           const name =
             guild !== null && MixinApi.isOrganization(guild)
-              ? EmploymentApi.organizationLabel(guild)
+              ? guild.label()
               : requires.member;
           return { ok: false, kind: 'member', organization: requires.member, guild: name };
         }

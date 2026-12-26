@@ -119,7 +119,6 @@ async function standUp(): Promise<void> {
     c.terms = { loanRatePerGameYear: 0.05, repaymentShare: 0.25 };
     return c;
   }, BANK_COUNTER);
-  EmploymentApi.noteEmployments(shop as never);
   shopAccount = await EmploymentApi.operatingAccountOf(shop);
   bankAccount = await EmploymentApi.operatingAccountOf(bank);
 }

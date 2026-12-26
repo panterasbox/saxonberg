@@ -27,7 +27,6 @@ import { PerceptionApi } from '../../../api/perception';
 import { StuffApi } from '../../../api/stuff';
 import { TemplatePaths } from '../../../lib/paths';
 import type ChannelCatalogue from '../catalogue/ChannelCatalogue';
-import { EmploymentApi } from '../../../api/employment';
 import { CorpoApi } from '../../../api/corpo';
 import { GrammarApi } from '../../../api/grammar';
 import { DiagnosticApi } from '../../../api/diagnostics';
@@ -533,7 +532,7 @@ export class ProfileLogic extends ApiLogic {
         work.push({
           kind: 'job',
           position: seat?.noun ?? seat?.label ?? e.positionKey,
-          at: EmploymentApi.organizationLabel(house),
+          at: house.label(),
         });
       }
       // ⭐ A guild membership is the roll's group alone (paths W3c).
@@ -541,7 +540,7 @@ export class ProfileLogic extends ApiLogic {
         const house = await StuffApi.singleton(m.organization).catch(() => null);
         if (!house || !MixinApi.isOrganization(house)) continue;
         const seat = house.getPosition(m.position);
-        work.push({ kind: 'job', position: seat?.noun ?? seat?.label ?? m.position, at: EmploymentApi.organizationLabel(house) });
+        work.push({ kind: 'job', position: seat?.noun ?? seat?.label ?? m.position, at: house.label() });
       }
     }
     for (const key of await CompactApi.officesOf(target)) {

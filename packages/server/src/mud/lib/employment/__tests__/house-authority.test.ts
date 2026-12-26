@@ -293,4 +293,53 @@ describe("⭐ the house card is dealt only to a body still standing", () => {
     await expect(house.appoint(buyer as never, "buyer")).resolves.toBeDefined();
     expect(issue).not.toHaveBeenCalled();
   });
+
+  /** The buyer's seat, rostered around the clock, so the hour pass deals its card. */
+  const rostered = (path: string): void => {
+    house.rosterSlots = [
+      { positionKey: "buyer", assignee: path, shift: [{ days: [0, 1, 2, 3, 4, 5, 6], start: 0, end: 24 }] },
+    ] as never;
+  };
+  const settled = (): Promise<void> => new Promise((r) => setTimeout(r, 20));
+
+  it("⭐ the hour pass deals a rostered buyer the card, once", async () => {
+    const path = "/test/authority/agent/kept-buyer";
+    person(path, "a buyer");
+    rostered(path);
+    const issue = vi.spyOn(BankingApi, "issueCard").mockResolvedValue(null as never);
+    EmploymentApi.tickRoster();
+    await settled();
+    expect(issue).toHaveBeenCalledTimes(1);
+  });
+
+  it("⭐ a buyer who has left the seat is dealt nothing by the hour pass (#392)", async () => {
+    const path = "/test/authority/agent/gone-buyer";
+    const buyer = person(path, "a buyer");
+    seat(buyer, "buyer");
+    rostered(path);
+    await house.dismiss(buyer as never);
+    expect(buyer.getEmployment(HOUSE)?.status).toBe("fired");
+    const issue = vi.spyOn(BankingApi, "issueCard").mockResolvedValue(null as never);
+    EmploymentApi.tickRoster();
+    await settled();
+    expect(issue).not.toHaveBeenCalled();
+    expect(buyer.getEmployment(HOUSE)?.status).toBe("fired");
+  });
+
+  it("⭐ a buyer who leaves while the house's account is found is dealt nothing (#392)", async () => {
+    const path = "/test/authority/agent/leaving-buyer";
+    const buyer = person(path, "a buyer");
+    seat(buyer, "buyer");
+    rostered(path);
+    const issue = vi.spyOn(BankingApi, "issueCard").mockResolvedValue(null as never);
+    const ensure = BankingApi.ensureVenueAccount.bind(BankingApi);
+    vi.spyOn(BankingApi, "ensureVenueAccount").mockImplementation((async (...args: Parameters<typeof ensure>) => {
+      const account = await ensure(...args);
+      seat(buyer, "buyer", "quit" as never);
+      return account;
+    }) as never);
+    EmploymentApi.tickRoster();
+    await settled();
+    expect(issue).not.toHaveBeenCalled();
+  });
 });

@@ -1036,7 +1036,7 @@ export default class Stock extends StockBase {
     }
     const consignor = StuffApi.findByTemplatePath(listing.consignorKey);
     const who = consignor && MixinApi.isOrganization(consignor)
-      ? EmploymentApi.organizationLabel(consignor)
+      ? consignor.label()
       : consignor?.getPresentation() ?? "its supplier";
     if (listing.basis === "terms") {
       const ask = this.priceFor(item.getTemplatePath() ?? "");

@@ -227,6 +227,18 @@ export default class OfficeRegistry extends OfficeRegistryBase {
   public async holdsOffice(playerId: string, officeRef: string): Promise<boolean> {
     const id = (playerId ?? '').trim();
     if (id.length === 0) return false;
+    return (await this.exercisersOf(officeRef)).includes(id);
+  }
+
+  /** ⭐ Every player who may exercise the office now — the same walk, answered from the office's side. */
+  @CallSecurity(OfficeApiCallers)
+  public async officeExercisers(officeRef: string): Promise<string[]> {
+    return this.exercisersOf(officeRef);
+  }
+
+  /** The seated holders {@link holdsOffice} walks to, nearest first. */
+  private async exercisersOf(officeRef: string): Promise<string[]> {
+    const out: string[] = [];
     const walked = new Set<string>();
     const queue = [OfficeCatalogue.pathOf(officeRef) ?? officeRef];
     while (queue.length > 0) {
@@ -235,19 +247,20 @@ export default class OfficeRegistry extends OfficeRegistryBase {
       walked.add(ref);
       const seat = this.seatOfRef(ref);
       if (seat !== null) {
-        if ((await this.seatHolder(seat.body, seat.house)) === id) return true;
+        const sitting = await this.seatHolder(seat.body, seat.house);
+        if (sitting !== null) out.push(sitting);
         continue;
       }
       const office = await officeAt(ref);
       if (!office) continue;
       const holder = await this.seatedHolder(office);
       if (holder !== null) {
-        if (holder === id) return true;
+        out.push(holder);
         continue;
       }
       queue.push(...(await this.bearersOf(office)).map((x) => x.ref));
     }
-    return false;
+    return out;
   }
 
   /**

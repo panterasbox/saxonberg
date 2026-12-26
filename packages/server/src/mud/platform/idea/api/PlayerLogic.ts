@@ -465,7 +465,8 @@ export class PlayerLogic extends ApiLogic {
         if (vacated.length > 0) {
           const names = vacated.map((p) => {
             const org = StuffApi.findByTemplatePath(p);
-            return org ? EmploymentApi.organizationLabel(org) : p;
+            if (!org) return p;
+            return MixinApi.isOrganization(org) ? org.label() : org.getPresentation();
           });
           MessageApi.scene(avatar)
             .topic(ESTATE_TOPIC)
@@ -553,7 +554,7 @@ export class PlayerLogic extends ApiLogic {
         const houseAccount = await BankingApi.primaryAccountIdOf(house.getAccountPath());
         const houseHeld = houseAccount ? BankingApi.balanceOf(houseAccount).minor : 0;
         if (houseAccount && houseHeld > 0) {
-          await BankingApi.escheat(houseAccount, Money.of(houseHeld, currency), 'escheat', `escheat: ${EmploymentApi.organizationLabel(house)}`);
+          await BankingApi.escheat(houseAccount, Money.of(houseHeld, currency), 'escheat', `escheat: ${house.label()}`);
           passed += houseHeld;
         }
       }

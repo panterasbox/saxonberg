@@ -1652,7 +1652,7 @@ async function seatLabelFor(act: ModerationAct, grant: ModerationGrant): Promise
   if (organization === null || !MixinApi.isOrganization(organization)) {
     throw new Error(`ModerationApi.act: the seat's organization ${grant.organization} does not stand`);
   }
-  return EmploymentApi.organizationLabel(organization);
+  return organization.label();
 }
 
 /**

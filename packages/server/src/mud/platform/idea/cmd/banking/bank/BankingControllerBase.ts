@@ -152,7 +152,7 @@ export abstract class BankingControllerBase<
         (org as { getAccountPath?: () => string }).getAccountPath?.() ??
         org.getTemplatePath() ??
         "";
-      return key ? { key, label: EmploymentApi.organizationLabel(org) } : null;
+      return key ? { key, label: MixinApi.isOrganization(org) ? org.label() : org.getPresentation() } : null;
     }
     return null;
   }

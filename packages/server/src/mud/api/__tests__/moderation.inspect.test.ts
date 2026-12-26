@@ -38,7 +38,6 @@ import { CompactApi } from '../compact';
 import { CourtApi } from '../court';
 import { DiagnosticApi } from '../diagnostics';
 import { DocumentApi } from '../document';
-import { EmploymentApi } from '../employment';
 import { ParcelApi } from '../parcel';
 import { PlayerApi } from '../player';
 import { ProvenanceApi } from '../provenance';
@@ -193,12 +192,14 @@ const CAUSE = 'reported: a page of threats filed in their home';
 
 function standUp(): void {
   const org = makeStuffAtPath(() => new Organization(), REALM_ORG);
+  org.setName('the Constabulary');
   org.appointingAuthority = { kind: 'office', office: 'high-constable' };
   org.positions = [
     { key: 'high-constable', label: 'holding the realm', noun: 'High Constable', wageRate: 0, exOfficio: true, moderates: GRANT as never },
     { key: 'constable', label: 'keeping the peace', noun: 'constable', wageRate: 0, reportsTo: 'high-constable', moderates: GRANT as never },
   ];
   const venue = makeStuffAtPath(() => new Organization(), VENUE_ORG);
+  venue.setName('the venue');
   venue.appointingAuthority = { kind: 'entity', path: '/test/agent/owner' };
   venue.positions = [
     { key: 'bouncer', label: 'on the door', noun: 'bouncer', wageRate: 0, moderates: { acts: ['eject', 'inspect'], levels: [] } as never },
@@ -269,9 +270,6 @@ beforeEach(async () => {
     key === 'moderation.realmOrganization' ? REALM_ORG : undefined) as never);
   vi.spyOn(CompactApi, 'holdsOffice').mockImplementation(async (s, key) => s === founder && key === 'high-constable');
   vi.spyOn(CompactApi, 'inJuryPool').mockImplementation(async (s) => s === founder);
-  vi.spyOn(EmploymentApi, 'organizationLabel').mockImplementation((org) =>
-    org.getTemplatePath() === REALM_ORG ? 'the Constabulary' : 'the venue',
-  );
   // The venue holds a hall — nowhere near a home.
   vi.spyOn(ParcelApi, 'extentsOwnedBy').mockResolvedValue(['/test/place/hall']);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation(((id: string) =>

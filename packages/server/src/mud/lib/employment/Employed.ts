@@ -74,6 +74,7 @@ import type { Stuff } from '../stuff/Stuff';
 import { CallSecurity, Final, Unshadowable } from '../security/decorators';
 import { SecurityPolicies } from '../security/SecurityPolicies';
 import { StuffApi } from '../../api/stuff';
+import { KeptApi } from '../../api/kept';
 import { DocumentNotResidentError } from '../errors';
 import { MixinApi } from '../../api/mixin';
 import { EXITED_STATUSES, Employment, type EmploymentData, type EmploymentStatus } from './Employment';
@@ -470,7 +471,7 @@ export function EmployedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
      * setter — a hire (`_upsertEmployment`), an exit (`_removeEmployment`),
      * the applier's bracket-assign fallback, the persistence spine's
      * restore, and a test's direct assignment — and the setter is what
-     * keeps the employment logic's per-organization roster memo true. Its
+     * keeps the employment logic's per-organization roster true. Its
      * predecessor was the reason *who works here?* had to read every
      * object in the world twice on the wage path. CLAUDE.md §
      * per-field invariants belong on setters.
@@ -482,24 +483,29 @@ export function EmployedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
     }
 
     public set employments(value: StoredEmployment[] | null) {
+      this._keepEmployments(value);
+    }
+
+    /**
+     * The setter's body: the records, and the report that keeps the roster
+     * (`EmploymentLogic.ROSTER`) with them. ⚠ **A method, not lines in the
+     * setter**: only the worker reports itself, and an accessor is not a
+     * dispatched frame — its call is attributed to whoever did the assigning
+     * (a test, the applier) and refused.
+     */
+    @Final
+    @Unshadowable
+    public _keepEmployments(value: StoredEmployment[] | null): void {
       this._employments = value;
+      KeptApi.touch(this as unknown as Stuff);
       this._noteEmploymentChange();
     }
 
     /**
-     * ⚠ **A method, not a call straight out of the setter.** The roster
-     * witness is gated on *the actor writing its own relationship*, and an
-     * accessor is not a dispatched frame — a bare
-     * `employedLogic().noteEmployments(this)` inside the setter is
-     * attributed to whoever did the assigning (a test, the applier) and
-     * denied. Going through a method gives the call the actor's own frame.
-     *
-     * The memo is additive and safe when stale: a leftover entry resolves
-     * to no record and every reader skips it, so nothing is removed here.
+     * @hook The worker's records changed — a hire, an exit, a restore.
+     * Override to answer it, chaining `super._noteEmploymentChange()`.
      */
-    public _noteEmploymentChange(): void {
-      employedLogic().noteEmployments(this as unknown as Stuff);
-    }
+    public _noteEmploymentChange(): void {}
 
     /**
      * The authored institution — an **identity path-string**, not a live
@@ -834,6 +840,7 @@ export function EmployedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
       // say so, or a dismissed NPC keeps its seat's duties and kit
       // (agent-taxonomy D6). A shift flip needs nothing — a duty's gate
       // reads the record.
+      KeptApi.touch(this as unknown as Stuff);
       if (INACTIVE.includes(status)) this._noteEmploymentChange();
     }
 
@@ -842,7 +849,7 @@ export function EmployedMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase
     @Unshadowable
     public _upsertEmployment(record: EmploymentData): void {
       // Rebuild-and-assign rather than mutate in place: the assignment is
-      // what fires the setter, and the setter is the roster memo's witness.
+      // what fires the setter, and the setter is the roster's witness.
       const store = this._employments ? [...this._employments] : [];
       const idx = store.findIndex(
         (e) => recordKey(e) === record.organizationPath,

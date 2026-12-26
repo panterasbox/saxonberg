@@ -1544,7 +1544,7 @@ async function accountOfParty(p: ContractParty): Promise<string | null> {
 function labelOfParty(p: ContractParty): string {
   if (p.templatePath === TREASURY_PATH) return "the Treasury";
   const live = StuffApi.findByTemplatePath(p.templatePath);
-  if (live && MixinApi.isOrganization(live)) return EmploymentApi.organizationLabel(live);
+  if (live && MixinApi.isOrganization(live)) return live.label();
   return live?.getPresentation() ?? p.templatePath;
 }
 

@@ -98,20 +98,6 @@ const RegistryWideReaders = SecurityPolicies.AnyOf(
   // the soak's audit — so a declaration's `rebuild` may walk a mixin bucket
   // and nothing else that answers a narrow read may.
   SecurityPolicies.FromTemplateMethod('/platform/idea/api/kept', 'rebuild'),
-  // The labour market's three: the business roster, who works at one,
-  // and finding an organization by what somebody typed.
-  SecurityPolicies.FromTemplateMethod(
-    '/platform/idea/api/employment',
-    'allBusinesses',
-  ),
-  SecurityPolicies.FromTemplateMethod(
-    '/platform/idea/api/employment',
-    'employeesOf',
-  ),
-  SecurityPolicies.FromTemplateMethod(
-    '/platform/idea/api/employment',
-    'findOrganization',
-  ),
   // ⭐ Which streets an extent lights: the nightly civic settle needs
   // every scope that declares the public-lighting service, and there is
   // no locality→street index (nor should there be — a street belongs to

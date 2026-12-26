@@ -23,6 +23,8 @@ import { HotReloadApi } from "./hot-reload";
 import { PartyLogic } from "../platform/idea/api/PartyLogic";
 import { fileURLToPath } from "url";
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import FormationCatalogue from '../platform/idea/catalogue/FormationCatalogue';
 
 export type { Party } from "../platform/idea/Party";
@@ -117,9 +119,13 @@ export class PartyApi {
     return logic().isCaptain(combatant);
   }
 
-  /** The combatant's active party, or null. */
-  public static activePartyOf(member: Stuff): Party | null {
-    return logic().activePartyOf(member);
+  /**
+   * The party standing at `path`, or null — a member's own is at
+   * `member.getActivePartyPath()` (`''` when they are in none).
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static partyAt(path: string): Party | null {
+    return logic().partyAt(path);
   }
 
   /** Every durable party whose roster lists `memberId` (the `party list`

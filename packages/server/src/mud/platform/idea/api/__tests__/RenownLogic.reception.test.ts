@@ -21,8 +21,8 @@ import { makeStuffAtPath, asSystem } from '../../../../lib/security/__tests__/te
 import { Stuff } from '../../../../lib/stuff/Stuff';
 import { ReactionApi } from '../../../../api/reaction';
 import { MixinApi } from '../../../../api/mixin';
-import { PartyApi } from '../../../../api/party';
 import { PlayerApi } from '../../../../api/player';
+import { PartyApi } from '../../../../api/party';
 import { ReactionFiredEvent } from '../../../../lib/events/ReactionFiredEvent';
 import { WorldClockApi } from '../../../../api/worldclock';
 import { ScheduleApi } from '../../../../api/schedule';
@@ -258,6 +258,7 @@ describe('reception — the group scope from memory (audience-writes W2)', () =>
     getPlayerId: () => b.playerId,
     residentGroups: () => b.groups ?? [],
     partyMemberId: () => b.playerId ?? b.identity,
+    getActivePartyPath: () => b.party ?? '',
     __body: b,
   });
   const of = (o: unknown): Body => (o as { __body: Body }).__body;
@@ -275,11 +276,8 @@ describe('reception — the group scope from memory (audience-writes W2)', () =>
     }) as never);
     vi.spyOn(MixinApi, 'isPartyMember').mockImplementation(((o: unknown) => of(o).party !== undefined) as never);
     vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((o: unknown) => of(o).playerId !== undefined) as never);
-    vi.spyOn(PartyApi, 'activePartyOf').mockImplementation(((o: unknown) => {
-      const path = of(o).party;
-      if (!path) return null;
-      return { isMember: (id: string) => parties.get(path)?.has(id) ?? false, partyRef: () => `party:${path}` };
-    }) as never);
+    vi.spyOn(PartyApi, 'partyAt').mockImplementation(((path: string) =>
+      path ? { isMember: (id: string) => parties.get(path)?.has(id) ?? false, partyRef: () => `party:${path}` } : null) as never);
     vi.mocked(ReactionApi.actInfo).mockImplementation((commandId) =>
       commandId.startsWith('c') ? { subjectId: 's-speaker', scope: 'location:nowhere' } : null,
     );

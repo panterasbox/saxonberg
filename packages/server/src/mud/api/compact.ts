@@ -168,6 +168,17 @@ export class CompactApi {
   }
 
   /**
+   * ⭐ Everybody who may exercise the office now, by identity path: its
+   * holder, or while it is vacant whoever carries its duties — the same rule
+   * as {@link holdsOffice}, asked from the office's side, so nobody has to
+   * ask everyone. For telling them.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic'))
+  public static async officeExercisers(officeRef: string): Promise<string[]> {
+    return logic().officeExercisers(officeRef);
+  }
+
+  /**
    * ⭐⭐ **May `subject` read the whole world at once — and if so, do
    * it.** The single seam through which a person's query is allowed to
    * walk the registry.

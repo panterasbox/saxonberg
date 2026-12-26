@@ -106,9 +106,10 @@ export class PartyLogic extends ApiLogic {
     return isCaptainImpl(combatant);
   }
 
+  /** See {@link PartyApi.partyAt}. */
   @CallSecurity(PartyApiCallers)
-  public activePartyOf(member: Stuff): Party | null {
-    return activePartyOfImpl(member);
+  public partyAt(path: string): Party | null {
+    return partyAt(path);
   }
 
   @CallSecurity(PartyApiCallers)
@@ -269,6 +270,7 @@ function resolveMember(id: string): Stuff | null {
 
 /** The live Party Idea at a templatePath, or null. */
 function partyAt(path: string): Party | null {
+  if (!path) return null;
   const stuff = StuffApi.findByTemplatePath(path);
   return stuff instanceof Party ? stuff : null;
 }
@@ -294,9 +296,7 @@ function sideOfImpl(combatant: Stuff): string {
 }
 
 function activePartyOfImpl(member: Stuff): Party | null {
-  if (!MixinApi.isPartyMember(member)) return null;
-  const path = member.getActivePartyPath();
-  return path ? partyAt(path) : null;
+  return MixinApi.isPartyMember(member) ? partyAt(member.getActivePartyPath()) : null;
 }
 
 /* ───────────────────── formation resolution (sync) ───────────────────── */

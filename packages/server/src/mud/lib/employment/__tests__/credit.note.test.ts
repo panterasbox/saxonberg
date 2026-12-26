@@ -124,7 +124,6 @@ function standUpShop(openingAdvance = 0): BusinessEntity {
     s.stockLines = [];
     return s;
   }, SHOP_COUNTER);
-  EmploymentApi.noteEmployments(shop as never);
   return shop;
 }
 

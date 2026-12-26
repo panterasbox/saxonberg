@@ -66,11 +66,27 @@ function keysFor(self: KeptLogic, decl: KeptDeclaration, member: Stuff): readonl
   return SecurityApi.projectAcross(member, undefined, () => feed.keysOf(member), self);
 }
 
+/**
+ * The keys a `relation` keeper's IDENTITY sits under: what every live body
+ * that answers to it says, together. ⚠ An identity is usually one body's, but
+ * the unstamped clones of one row share its path (two guards of a kind), and
+ * one of them quitting or leaving is not the other's.
+ */
+function identityKeys(self: KeptLogic, decl: KeptDeclaration, identity: string, but?: Stuff): readonly string[] {
+  const gone = but === undefined ? null : but.stuffId;
+  const keys = new Set<string>();
+  for (const body of StuffApi.findByIdentityPath<Stuff>(identity)) {
+    if (ProxyApi.unwrap(body).stuffId === gone) continue;
+    for (const key of keysFor(self, decl, body)) keys.add(key);
+  }
+  return [...keys];
+}
+
 /** Re-evaluate one member of a `derived` keeper. */
 function place(self: KeptLogic, k: Keeper, member: Stuff): void {
   const key = memberKey(k.decl, member);
   if (key === null || key === undefined) return;
-  k.index!.set(key, keysFor(self, k.decl, member));
+  k.index!.set(key, k.decl.lifetime === 'live' ? keysFor(self, k.decl, member) : identityKeys(self, k.decl, key as string));
 }
 
 /**
@@ -93,6 +109,7 @@ export interface Fresh {
 function freshFrom(self: KeptLogic, decl: KeptDeclaration, entries: KeptEntries): Fresh {
   const fresh: Fresh = { memberKeys: [], memberDeadlines: [], keyValues: [], held: [] };
   const holds = decl.feed.kind !== 'derived' && decl.lifetime === 'live';
+  const seen = new Set<unknown>();
   for (const raw of entries) {
     const e = raw as RawEntry;
     if (decl.storage === 'values') {
@@ -105,8 +122,10 @@ function freshFrom(self: KeptLogic, decl: KeptDeclaration, entries: KeptEntries)
     } else if (decl.feed.kind === 'derived') {
       const member = e.member as Stuff;
       const key = memberKey(decl, member);
-      const keys = keysFor(self, decl, member);
-      if (key !== null && key !== undefined && keys.length > 0) fresh.memberKeys.push([key, keys]);
+      if (key === null || key === undefined || seen.has(key)) continue;
+      seen.add(key);
+      const keys = decl.lifetime === 'live' ? keysFor(self, decl, member) : identityKeys(self, decl, key as string);
+      if (keys.length > 0) fresh.memberKeys.push([key, keys]);
     } else {
       fresh.memberKeys.push([e.member, e.keys ?? ['']]);
     }
@@ -361,8 +380,13 @@ export class KeptLogic extends ApiLogic {
       // keeps its relations.
       if (k.decl.lifetime === 'relation' && dormant) continue;
       const key = memberKey(k.decl, member);
-      if (k.state === 'building') k.pending.push(() => k.index!.drop(key));
-      else k.index!.drop(key);
+      // A relation's identity goes with the last body that answers to it.
+      const leave = (): void => {
+        const left = k.decl.lifetime === 'live' || key === null ? [] : identityKeys(this, k.decl, key as string, member);
+        k.index!.set(key, left);
+      };
+      if (k.state === 'building') k.pending.push(leave);
+      else leave();
     }
     if (held === null) return;
     for (const name of [...held]) {

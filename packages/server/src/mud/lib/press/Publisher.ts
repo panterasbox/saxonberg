@@ -161,6 +161,15 @@ export function PublisherMixin<
       );
     }
 
+    /**
+     * What it calls itself: its name, else — unlike an organization that
+     * publishes nothing — its path ({@link getLabel}), because a byline
+     * has to name somebody.
+     */
+    public label(): string {
+      return (this as unknown as Organization).getName().length > 0 ? super.label() : this.getLabel();
+    }
+
     public getRealm(): ReleaseRealm {
       return coerceRealm(this.realm);
     }

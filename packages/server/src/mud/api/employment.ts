@@ -458,26 +458,15 @@ export class EmploymentApi {
    *
    * This is the *keyed* form of a question that used to be asked of the
    * whole world once per wage settlement and once per holder read. The
-   * roster behind it is a memo, filled lazily and maintained by every
-   * employment write; it is never warmed at boot and costs one
-   * re-derivation after a reload.
+   * roster behind it is kept by the workers: every write of their records
+   * reports them.
    *
    * ⚠ Identity paths, not live objects — resolve with
-   * `StuffApi.findByTemplatePath` and skip what no longer resolves. An
-   * entry may be stale; none is ever missing.
+   * `StuffApi.findByTemplatePath` and skip what is not loaded: somebody
+   * away keeps their job, so they keep their entry.
    */
   public static employeesOf(organizationPath: string): readonly string[] {
     return logic().employeesOf(organizationPath);
-  }
-
-  /**
-   * Witness: `actor`'s employment records were rewritten. Fired by the
-   * `employments` setter on `EmployedMixin` — the participant contract is
-   * the actor writing its own relationship — so the roster memo stays true
-   * without anything having to re-enumerate.
-   */
-  public static noteEmployments(actor: Stuff): void {
-    return logic().noteEmployments(actor);
   }
 
   /**
@@ -526,11 +515,6 @@ export class EmploymentApi {
   @CallSecurity(SecurityPolicies.AnyOf(TariffsOwnHand, OrganizationDecidingOn))
   public static async workingBand(person: Stuff, discipline: string): Promise<CompetenceBandName> {
     return logic().workingBand(person, discipline);
-  }
-
-  /** What a body of people calls itself (a publisher's label, else its name). */
-  public static organizationLabel(body: Stuff): string {
-    return logic().organizationLabel(body);
   }
 
   /**

@@ -207,7 +207,7 @@ function resolveGroups(sourceId: string, subjectId: string, scope: string): Grou
   // A party both are in — either side's active party that lists the other.
   if (MixinApi.isPartyMember(a) && MixinApi.isPartyMember(b)) {
     for (const [side, other] of [[a, b], [b, a]] as const) {
-      const party = PartyApi.activePartyOf(side);
+      const party = PartyApi.partyAt(side.getActivePartyPath());
       if (party && party.isMember(other.partyMemberId())) groups.add(party.partyRef() as GroupRef);
     }
   }
