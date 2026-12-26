@@ -8,7 +8,7 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, expectOk, uniqueHandle } from '../src/harness';
+import { Session, declareFile, expectOk, stage, uniqueHandle } from '../src/harness';
 
 export const DIRTY_REASON =
   'reads gigs an NPC par sheet posted on the Terminus hall board (the ' +
@@ -80,11 +80,22 @@ suite('1 — arrive and look for work', () => {
     const founder = await Session.open('founder', { startLocation: HALL });
     expectOk(await founder.cmd(`treasury appropriate 150 to ${HEARTHWORKS}`));
     founder.close();
-    const found = await until(async () => (await boardIds(hall)).size > 0);
+    // ⚠ Staged too: a line his supplier can fill. A line the supplier's
+    // counter sells nothing of is never posted (nobody could buy it there),
+    // and the cash-and-carry sells malt and grist, not the vegetables and
+    // stew meat on his own sheet.
+    await stage(HEARTHWORKS, 'setParLine', {
+      category: 'grist',
+      unit: 'kg',
+      level: 10,
+      supplier: '/world/terminus/city/counting-houses/distributor/idea/business',
+      exemplar: '/trade/milling/thing/grist-sack',
+    });
+    const found = await until(async () => (await boardIds(hall)).size > 0, 240_000);
     expect(found, 'a gig reached the hall board within the poll').toBe(true);
     const listing = await hall.prose('job');
-    expect(listing).toMatch(/\[/);
-  }, 300_000);
+    expect(listing, listing).toMatch(/grist/i);
+  }, 420_000);
 });
 
 suite('9 — the stall still rents from its new home', () => {
