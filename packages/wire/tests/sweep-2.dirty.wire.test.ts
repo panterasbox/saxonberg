@@ -388,6 +388,8 @@ describe('sweep 2 — the foundation, driven', () => {
 
   it('step 31 [instant] — look, with somebody broadcasting in the room', async () => {
     const REACHES = 'A broadcast reaches this place.';
+    // An earlier drive can have left the founder's own broadcast up.
+    await say(founder, 'rodney off');
     expect((await say(p, 'look')).text).not.toContain(REACHES);
     const name = uniqueHandle('s2-host');
     let host = await Session.open(name, { startLocation: BANK, streamer: true });
