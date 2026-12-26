@@ -41,6 +41,17 @@ describe('cook takes a list', () => {
     expect(bind('cook pizza with "black olives", ham')).toMatchObject({ ingredient: 'black olives, ham' });
   });
 
+  it('*and* goes on with the list as a comma does', () => {
+    const list = (line: string): unknown => (bind(line) as { ingredient?: unknown }).ingredient;
+    expect(list('cook pizza with olives and mushrooms')).toBe('olives and mushrooms');
+    expect(list('cook pizza with olives, mushrooms, and basil')).toBe('olives, mushrooms, and basil');
+    expect(list('cook pizza with olives, mushrooms and basil')).toBe('olives, mushrooms and basil');
+    expect(bind('cook pizza with olives and')).toMatchObject({ error: 'shape' });
+    expect(bind('cook pizza with olives and black mushrooms')).toMatchObject({
+      quoteLine: 'cook pizza with olives and "black mushrooms"',
+    });
+  });
+
   it('an unquoted two-word name is offered back quoted, the comma outside it', () => {
     expect(bind('cook pizza with black olives, ham')).toMatchObject({
       error: 'shape',

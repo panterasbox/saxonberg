@@ -9,8 +9,8 @@ help: |
   and the ingredients.
 
   Some dishes leave a part to you: a topping, the wine in the pot. Name
-  what you want in it with `with`, commas between — `cook pizza with
-  olives, mushrooms`. Say nothing and you get the plain dish, and nothing
+  what you want in it with `with`, commas or *and* between — `cook pizza
+  with olives and mushrooms`. Say nothing and you get the plain dish, and nothing
   it could do without is used up. The fat a dish is fried in goes back
   where it came from, tasting a little of what you fried.
 validators:

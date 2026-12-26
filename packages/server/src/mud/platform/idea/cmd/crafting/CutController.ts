@@ -261,12 +261,19 @@ export default class CutController extends ManualBuildController<CutModel> {
         const count = GrammarApi.inWords(f.count);
         const portions = f.count === 1 ? f.noun : f.portions;
         // Bread and meat are torn; what comes in slices is pulled apart.
-        const torn =
-          f.noun === 'piece'
-            ? Mml.compose`You tear the ${f.what} into rough ${portions}.`
-            : Mml.compose`You pull the ${f.what} apart into ${count} ragged ${portions}.`;
+        if (f.ragged) {
+          return f.noun === 'piece'
+            ? {
+                self: Mml.compose`You tear the ${f.what} into rough ${portions}.`,
+                peers: Mml.compose`${Mml.actor(actor)} tears the ${f.what} into pieces.`,
+              }
+            : {
+                self: Mml.compose`You pull the ${f.what} apart into ${count} ragged ${portions}.`,
+                peers: Mml.compose`${Mml.actor(actor)} pulls the ${f.what} apart.`,
+              };
+        }
         return {
-          self: f.ragged ? torn : Mml.compose`You cut the ${f.what} into ${count} ${portions}.`,
+          self: Mml.compose`You cut the ${f.what} into ${count} ${portions}.`,
           peers: Mml.compose`${Mml.actor(actor)} cuts the ${f.what} into ${f.portions}.`,
         };
       }

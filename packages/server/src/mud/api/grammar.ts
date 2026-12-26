@@ -118,7 +118,8 @@ function scoreKeywords(keywords: readonly string[], queryWords: readonly string[
   if (queryWords.every((qw) => words.includes(qw))) return TIER_WORDS;
   const begun = queryWords.filter((qw) => words.some((w) => w.startsWith(qw)));
   if (begun.length === queryWords.length) return TIER_PREFIX;
-  return TIER_PARTIAL * begun.length;
+  // Four words out of five are still a partial: never as high as a whole tier.
+  return Math.min(TIER_PARTIAL * begun.length, TIER_PREFIX - 1);
 }
 
 /** Game seconds per written duration unit (naming overhaul D-C6: game time). */

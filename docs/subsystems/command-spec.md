@@ -828,7 +828,10 @@ means in its domain (see the example controllers).
 `multiple: true` is for non-MQL fields where repeated occurrences
 should accumulate. ⭐ On a `type: objects` ARG it is a **list of names**
 (food-and-drink D21): `cook pizza with olives, "black mushrooms"`. A comma
-says another name follows; each is one word, or quoted. Every name is
+or an *and* says another name follows; each is one word, or quoted. A thing
+whose own name holds an *and* wins it back: the longest run of words that
+something answers to is one name (`"bread and butter" and olives` is two).
+⚠ Only this slot reads *and*; a plain slot's commas are MQL's own union. Every name is
 resolved by itself and the result carries `names: [{ word, stuff }]` in the
 order typed, an empty `stuff` for one nothing answered to, so the act can
 say which. `stuff` is the best of each. A plain `type: objects` slot is

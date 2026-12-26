@@ -1840,10 +1840,9 @@ export class CommandLogic extends ApiLogic {
           // nothing answered to is there too, with nothing.
           if (def.multiple) {
             const names: MqlNamed[] = [];
-            for (const word of listedNames(raw)) {
-              const walked = await walkScopes(word, giver, tries, fname, context, admissible);
-              names.push({ word, stuff: walked.result.stuff });
-            }
+            const answering = async (word: string): Promise<MqlMany> =>
+              (await walkScopes(word, giver, tries, fname, context, admissible)).result;
+            for (const item of listedNames(raw)) names.push(...(await namesWithin(item, answering)));
             const stuff = [...new Set(names.flatMap((n) => n.stuff.slice(0, 1)))];
             const listed: MqlManyResult = { stuff, raw, names };
             if (fieldPrep !== undefined) listed.prep = fieldPrep;
@@ -3923,12 +3922,20 @@ function bindPositionalsImpl(
         return { text: words.slice(0, width).join(' ') || tok.value, width: Math.max(1, width) };
       }
       // ⭐ A list of names (`multiple: true` on an object slot): a comma after
-      // one says there is another. Each is one word, or quoted.
+      // one, or an *and*, says there is another. Each is one word, or quoted.
       if (def.type === 'objects' && def.multiple) {
+        const isAnd = (t: WordToken | undefined): boolean =>
+          t !== undefined && t.raw === t.value && t.value.toLowerCase() === 'and';
         let width = 1;
         while (pi + width < positionals.length) {
-          const next = positionals[pi + width]!.value;
-          if (!positionals[pi + width - 1]!.value.endsWith(',') && !next.startsWith(',')) break;
+          const last = positionals[pi + width - 1]!;
+          const next = positionals[pi + width]!;
+          const goesOn =
+            last.value.endsWith(',') ||
+            next.value.startsWith(',') ||
+            isAnd(last) ||
+            (isAnd(next) && pi + width + 1 < positionals.length);
+          if (!goesOn) break;
           width++;
         }
         return { text: positionals.slice(pi, pi + width).map((t) => t.value).join(' '), width };
@@ -4013,9 +4020,38 @@ function bindPositionalsImpl(
   return { bound, prep };
 }
 
-/** The names in a list slot's text (`olives, black mushrooms`). */
+/**
+ * The names in a list slot's text, between its commas (`olives, black
+ * mushrooms`); the *and* of `olives, mushrooms, and basil` is only the comma's.
+ */
 function listedNames(text: string): string[] {
-  return text.split(',').map((n) => n.trim()).filter((n) => n.length > 0);
+  return text.split(',').map((n) => n.trim().replace(/^and\s+/i, '')).filter((n) => n.length > 0);
+}
+
+/**
+ * ⭐ *and* between two names is a comma, unless it is part of one (`olives and
+ * mushrooms`; `bread and butter`). The longest run of words that something
+ * answers to WHOLE is one name (a partial match, tier 0, is only the olives
+ * answering for both); a word nothing answers to stands alone, with nothing.
+ */
+async function namesWithin(
+  item: string,
+  answering: (word: string) => Promise<MqlMany>,
+): Promise<MqlNamed[]> {
+  const parts = item.split(/\s+and\s+/i);
+  const names: MqlNamed[] = [];
+  for (let from = 0; from < parts.length; ) {
+    for (let to = parts.length; to > from; to--) {
+      const word = parts.slice(from, to).join(' and ');
+      const { stuff, tiers } = await answering(word);
+      const whole = stuff.length > 0 && (tiers ?? []).every((t) => t > 0);
+      if (!whole && to > from + 1) continue;
+      names.push({ word, stuff });
+      from = to;
+      break;
+    }
+  }
+  return names;
 }
 
 /** The words the article fold drops before an object slot's name (D3). */

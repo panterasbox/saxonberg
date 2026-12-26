@@ -150,4 +150,34 @@ describe('one cut — the planner decides', () => {
     const none = await run({ target: ref(null, ''), tools: many() });
     expect(rejected(none)).toBe('no-target');
   });
+
+  it('⭐ food divided with no knife is seen to be torn, not cut (food-and-drink R21)', async () => {
+    const seen = async (what: string, noun: string, ragged: boolean): Promise<string> => {
+      class Food extends CuttableMixin(Good) {
+        public override async cutPlan(): Promise<CutAnswer> {
+          return {
+            ok: true,
+            durationMs: 50,
+            effortW: 100,
+            facts: BEGIN,
+            onComplete: () => ({ ok: true, facts: { kind: 'portions', what, count: 8, noun, portions: `${noun}s`, ragged } }),
+          };
+        }
+      }
+      const peers: string[] = [];
+      const chain = {
+        topic: () => chain,
+        toSelf: () => chain,
+        toPeers: (m: unknown) => (peers.push(String(m).replace(/<[^>]*>/g, '')), chain),
+        send: () => undefined,
+      };
+      const scene = vi.spyOn(MessageApi, 'scene').mockReturnValue(chain as never);
+      await run({ target: ref(makeStuff(() => new Food()) as unknown as Stuff, what), tools: many() });
+      scene.mockRestore();
+      return peers.at(-1) ?? '';
+    };
+    expect(await seen('pizza', 'slice', true)).toMatch(/ pulls the pizza apart\.$/);
+    expect(await seen('roast', 'piece', true)).toMatch(/ tears the roast into pieces\.$/);
+    expect(await seen('pizza', 'slice', false)).toMatch(/ cuts the pizza into slices\.$/);
+  });
 });

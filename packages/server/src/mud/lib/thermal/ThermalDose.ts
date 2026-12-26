@@ -606,9 +606,9 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
     public _doseS = 0;
     /** Accumulated seconds above the ceiling. */
     public _scorchS = 0;
-    /** Game-seconds stamp of the last reconcile; `0` = never touched. */
+    /** Game-seconds stamp of the last reconcile. */
     public doseClockStamp = 0;
-    /** The host's temperature at that stamp — the integral's left edge. */
+    /** The host's temperature at that stamp — the integral's left edge; `0` = never touched. */
     public doseSampleK = 0;
 
     /** Reentry guard — a reconcile must never recurse through a read. */
@@ -677,8 +677,9 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
 
       const currentK = this.doseTemperatureK();
 
-      // First touch: seed the sample; integrate nothing from epoch.
-      if (this.doseClockStamp === 0) {
+      // First touch: seed the sample; integrate nothing from epoch. ⚠ Known
+      // by the sample, never by a stamp of 0: a new world's clock starts at 0.
+      if (this.doseSampleK === 0) {
         this.doseClockStamp = nowS;
         this.doseSampleK = currentK;
         return;

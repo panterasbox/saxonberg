@@ -948,7 +948,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
     private forwardTemperatureK(): number {
       const nowS = this.thermalNowSeconds();
       const T = this.stampedTemperatureK;
-      if (nowS === null || this.thermalClockStamp === 0) return T;
+      if (nowS === null || this.isThermallyUntouched()) return T;
       const dt = nowS - this.thermalClockStamp;
       const tau = this._lastDrift?.tauS ?? this.getTau().rawValue();
       if (!(dt > 0) || !(tau > 0)) return T;
@@ -1477,6 +1477,15 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       return this.thermalRing().window(fromS, toS, this.stampedTemperatureK);
     }
 
+    /**
+     * Has nothing ever read this body? ⚠ A stamp of 0 alone does not say so:
+     * a brand-new world's clock starts there. The first touch always leaves
+     * a breakpoint, so an empty log does.
+     */
+    private isThermallyUntouched(): boolean {
+      return this.thermalClockStamp === 0 && this.thermalLog.length === 0;
+    }
+
     public reconcileThermal(): void {
       if (this._thermalReconciling) return;
       // The room's reading holds the world still (crowded-rooms D9).
@@ -1489,7 +1498,7 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       // First touch: seed the stamp AND a flat breakpoint so a fresh
       // object doesn't integrate a giant gap from epoch, and a gauge that
       // reads immediately gets a constant at the current temperature.
-      if (this.thermalClockStamp === 0) {
+      if (this.isThermallyUntouched()) {
         this.thermalClockStamp = nowS;
         this.thermalRing().record(
           nowS,
