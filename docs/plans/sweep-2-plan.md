@@ -718,6 +718,48 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   balanced per (rule, verdict): a re-keyed read is a move; a surplus is a rise. D39's `ArchiveEvent.newest` moved the
   same way: its read is inline in `ArchiveLogic.log` (its one caller), the D1 `FP` line re-keyed; `ArchiveEvent` keeps
   no static of its five.
+- **D58 — one leaving is one settle (build W6b).** Chaining `onDestruct` alone would have PAID TWICE: a player
+  destroyed with the line still up asks `leaveShifts` in the detach (`onLinkdead`) and again in `EmployedMixin.onDestruct`
+  in the same tick, and `EmploymentLogic.leaveShifts` skips its claim on a destroyed hand, so both settle. The host
+  holds the settle under way (`Employed.leaving`, runtime) and a second ask joins it. Weighed: skipping the teardown's
+  settle on a player (a branch on the host), and claiming before the house is loaded (a shift ended with no house to
+  end it). Unit-tested both ways (`apply-clock`, `Avatar.teardown`).
+- **D59 — a death ends the shift before the save (build W6b).** `divideBody` saved the body still on shift and only its
+  destruct settled the wage. With the teardown now running on players, a dead relog — which stands the record up and
+  destructs it for a shade — would have paid the whole time dead, once per login. The shift is now settled before the
+  save, as a sign-out's is. ⚠ This also closes a SHIPPED double pay on the same record: re-embodied, the body came
+  back on shift from before the death and its next `clock off` paid the absence. Returning from death, the hand is
+  off shift, as after a sign-out (#265's listed effect, step 10's rule).
+- **D60 — every crossing's far side composes `Exitable`, so D12's throw landed (build W6b).** Census: 650 authored
+  `destination:` references over 30 row classes, all `Location` descendants (or a water zone's patch row); a warren's,
+  berth's and ashore way's far side is a place; a vessel's *out* leads to what it stands in, and `ContainmentLogic`
+  admits an exitable only into an exitable. The one place that is not (`Void`) has no way to it. `crossExit` throws a
+  `ContentError` on the place the way leaves; both `isExitable(destination)` guards are gone.
+- **D61 — the shell's settings and verbs stay declared where they are (build W6b).** `settings list` groups by the
+  declaring class (D51's lesson), so moving `movement.arrivalCommand`, `hints.kept`, `hints.tpa.first-jump` or
+  `spoiler.appetite` re-heads a line a player reads. The verb contributions have the same shape: `affordances` and
+  `which me` list a body's verbs in the order its classes contribute them, `Avatar`'s first, so moving the reference
+  verbs to a shell mixin re-orders both lists. Behavior preserved chose; the `Avatar` declarations carry the reason.
+  Only `teachOnce` moved, to `EnvironmentMixin` (its one state is a setting that mixin stores); its two callers are
+  unchanged.
+- **D62 — the body verbs stay on `Avatar` (build W6b).** The table's condition fails: `commandContributions` is read off
+  every class in the chain, so on `Character` the five would join every NPC's own affordances.
+- **D63 — `applyStartLocation` stays on `Avatar` (build W6b).** The table's reason (*NPCs spawn too*) does not hold in the
+  shipped design: no NPC row states `startLocation`, an NPC is placed by its place's `cast:`, and the instruction field
+  must sit beside its applier. Moved, it would hand every NPC row a second way to be placed, with no user.
+- **D64 — `filterMessage` splits by layer, and both layers say they need a listener (build W6b).** `ContactsMixin` drops
+  the ignored speaker, `CommsMixin` holds what cannot be taken, `SensorMixin` gates — ignore outermost, as shipped; the
+  order is declared (`// mixin-order: outside …`). `super.filterMessage` needs a base that has one, so both factories
+  are bounded by `Sensing` (`Sensor.ts`); six test files whose hosts composed Contacts over no sensor compose one.
+- **D65 — `isHeldAbsent` answers through the chain; `settleToLeaving(leftAtS)` takes the moment (build W6b).** `Character`
+  holds the freeze and the settle, `PlayerMixin` the answer and the stamp, so `_leftAtS` is private again and
+  `PlayerMixin`'s abstract members are four. `Character.onRestored` refreshes the ambient for every person, NPCs too
+  (the table's row). `holdIfInWater` is `RespirationMixin`'s; its body's place is read by one helper instead of four
+  copies (`lint:host-branches` 37 → 34). ⚠ The override first read as a second idea on `PlayerMixin`
+  (`lint:mixin-clusters` 44 / 43, found by `test:near`): the drop's window asked the socket (`isConnected()`) where its
+  own rule says *the body is still linkdead*. It asks `isLinkdead()` now, the same answer, and the count is 43.
+- **D66 — the wire-field snapshot was stale since W3 and W6a (build W6b).** `wiki-spoiler-fields` still named
+  `Avatar.lastSeen` / `leftAtS` (now `PlayerMixin`'s) and `HasLineMixin._works` (gone in W3); no reveal level changed.
 
 ## Host placement
 
@@ -900,6 +942,16 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
 - **W6b — the person, the shell, Mobile.** Body state to `Character` / `Respiration` / `Contacts` / `Comms`; shell
   members; `callTraverseHook` deleted and the arrival pair off `Mobile`; `super.onDestruct()` in `Avatar`,
   `Employed`, `Behaved`; G7's `onDestruct` to zero. *Drive:* 9, 10, 30.
+  ✅ **Done (build W6b, `c4f572c508`, `73d8adc163`, `0386fc4a53`), after the culture-language merge (§ Time to merge).** Body state,
+  the message layers and `teachOnce` home (D61–D65); D12's throw (D60); every layer of a player tears down (G7's
+  `onDestruct` 3 → 0). Surprise: the chain alone would have paid a leaving hand twice and a dead one for the whole
+  time dead (D58, D59) — both proven by a test that fails without the fix. `Avatar.ts` 1485 → 1364, `Mobile.ts`
+  898 → 911, `Player.ts` 1166 → 1183. tsc clean; 473 server suites (5 fixture files repaired), the seven packs that
+  cross exits, `test:near`. World (`reset:db`, 2019): `platform-smoke` 9/10 (the stale `/platform/help` step),
+  `identity-kernel` green, `avatar-family` 5/6 (step 4, #378), `hiring.dirty` 19/19, `sleep.dirty` 1–8 and 17 green,
+  and `sweep-2.dirty` begun with this wave's steps — 9, 10, 10's death and 30, all green (the death step timed out
+  once at 300 s under load ~26 on its clock jumps, shortened and re-run alone: 117 s). `test:near`: two reds, the
+  known soak-drives and `mixin-clusters` (D65, fixed).
 - **W6c — the session's bugs.** #158 (the `admitWhile` gate at `Creature.ts:849–855` against the nested owner
   frame on re-login: reproduce first), #131 (the first command, across the Login → body handoff, is held and run,
   not dropped), #64 (no send to a body destroyed during `enter`), #48 (a guest's gear returned or kept by the same
@@ -1004,6 +1056,16 @@ and at `/finalize` only.
    in a circle from `who`. Step 4 and `sandbox` unit tests hold it.
 9. **`CombatLogic` and `CraftingLogic` grow** by the moved statics (D14) before G3 pins them. Sweep-3 and sweep-4
    carve both.
+
+## Parked for the owner
+
+Nothing here blocks a wave; each is built the way that keeps what a player reads today.
+
+1. **The shell's verbs and settings (D61).** Moving the reference verbs and the four reader settings to the shell mixins
+   is the class cleanup's intent, and it changes two orders and some headings a player reads (`affordances`,
+   `which me`, `settings list`). Built: they stay on `Avatar` / `Mobile`. The choice: accept the changed listings, or
+   give the listings an order that does not depend on the declaring class, then move them.
+2. **The two `@hook` marks on `Sensor`'s delivery (D56)** — a framework hook, or a ceiling rise of two.
 
 ## Deferred seams
 
