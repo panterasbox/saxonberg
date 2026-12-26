@@ -440,7 +440,8 @@ kill reads `workingHeatK`; the ceiling reads `deliveredHeatK`.
 
 ## ⭐⭐ Doneness — the OTHER thing heat does, and it is not this gauge
 
-`lib/thermal/ThermalDose.ts`. Spoilage models the *microbial* consequence
+`lib/thermal/ThermalDose.ts` (the gauge) over `CraftingApi.doseOver` /
+`scorchOver` / `donenessBandFor` (the arithmetic). Spoilage models the *microbial* consequence
 of heat; nothing modelled the *culinary* one. A loaf was done because
 `bake` said so, and then stayed done forever inside a 500 K oven.
 

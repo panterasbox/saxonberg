@@ -168,7 +168,7 @@ business — the `ChattelOwner` shape widened). **Money legs live only in
 none — it is the engine-sealed proof-of-delivery). Unlike
 chattel/parcel there is **no registry Stuff**: those registries exist
 because title is consulted synchronously by `AccessApi`; contract state
-has one writer and all reads are async record finders — with turn-in
+has one writer and all reads are async, by what is asked — with turn-in
 verification there is no watch index and no warm cache at all, and
 `ContractApi` has **no `boot()`** (nothing warms, nothing subscribes).
 

@@ -303,7 +303,7 @@ P34–P36); lib-statics names catalogue and logic singletons and refuses
   **339 — three BELOW where the build found it**, because
   `DissolvedToxins` had never been marked. A rise became a tightening on
   one question.
-  World-level logic (`Freshness.growthRate`, `CombatNarration.narrate`)
+  World-level logic (what `Freshness.growthRate` and `CombatNarration.narrate` were)
   belongs on a `platform/idea/api/<X>Logic.ts` logic singleton with the
   subsystem's Api forwarding — the split `CLAUDE.md` already calls
   mandatory. Census-then-ratchet, **ceiling 334** (opened at 563; 339 → 334 in load-on-use round two, when the profile and schedule lookups moved onto their catalogues; the 2026-09 sweep drove it down, and see the worked example above — `LIB_STATICS_CEILING`) across the kernel's

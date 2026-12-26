@@ -1233,7 +1233,7 @@ found by the key range (broadcast D26).
 `6a8386634f..HEAD` on `build/privacy-holes`: every document read gated by
 `AccessApi.mayRead` (the five reads, `foldersUnder`, `shownOn`); the
 `readers` kind and its transport; the home made its member's alone;
-screening in the write funnel. `Store.allClaims` and
+screening in the write funnel. `findByKey` under one branch refuses as `list` does. `Store.allClaims` and
 `Company.hydrateFromSource` rethrow a `Refusal` so a closed book says so.
 Decisions cited in code as `privacy-holes Dn`.
 

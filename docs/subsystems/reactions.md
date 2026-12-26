@@ -52,7 +52,7 @@ cross-viewer aggregation falls out **for free** from keying on
 - `act.emote`
 - `speech.channel`
 - `act.combat` — a **dramatic** combat beat (a hit / break /
-  down / kill; tick/pressed stay silent). The producer is `CombatNarration`,
+  down / kill; tick/pressed stay silent). The producer is `CombatLogic`'s telling,
   which mints its own `commandId` and calls `noteReactableAct` at the
   narration site (the beat runs in a detached scheduler root). See
   [combat.md](./combat.md).
@@ -407,5 +407,5 @@ is a client-side hide, not a server-side suppression.)
 ## Tropes build 1 (2026-11) — the act id is the act
 
 A reaction's `inReactionTo` is the act's id (`getCurrentAct().actId`);
-`CombatNarration` keys its frames on the act it narrates — the attack the
+`CombatLogic` keys its frames on the act it narrates — the attack the
 fight's continuation carries — and mints a key only when no act is running.

@@ -206,7 +206,8 @@ cycle.
 `PartyApi`/`PartyLogic` (`/platform/idea/api/party`) own the seam + the lifecycle:
 `form` · `invite` · `accept` · `enlist` (the merc-hire path, no accept
 handshake) · `leave` · `kick` · `disband` · `transfer` · `setSide` ·
-`muster` · `standDown` · `partiesOf` · `activePartyOf`. The `party` verb
+`muster` · `standDown` · `partiesOf` · `partyAt` (a member's own is at
+`member.getActivePartyPath()`). The `party` verb
 (`cmd/social/party.yaml`, afforded by `PartyMemberMixin`) is a thin
 translator over them: one controller per subcommand,
 `Party<Sub>Controller` over `PartyControllerBase` (the member narrowing,

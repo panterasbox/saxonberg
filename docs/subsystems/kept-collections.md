@@ -226,6 +226,12 @@ Each tells the layer's one story; copy the one nearest your read.
 | ⭐ `player.online` | `PlayerLogic` | index · derived from `PlayerMixin` · live | a connection taken or dropped, the slot swapped, parked or unparked, a circle body's line (`noticePlayerElsewhere`), a rename — keys `''`, `name:<lower>` (W7) |
 | `place.occupied` | `ConnectionLogic` | index · derived from `PlayerMixin` · live | the body's move and its connections — `here`, `away`, each also with `:<place id>` (W7) |
 | `stream.hosts` | `StreamLogic` | index · derived from `BroadcastMixin` · live | the stream's own phase and program changes, and its restore — `''`, `up`, `air`, `program` (W7) |
+| `banking.accounts`, `banking.accountsByOwner` | `BankingLogic` | values + index · written | every account row's save, and an escrow's close; the nightly wipe reads the rows again (W9) |
+| `banking.branches` | `BankingLogic` | index · derived from `BankMixin` · live | a counter standing up, going, or changing whose it is (W9) |
+| `employment.businesses` | `EmploymentLogic` | index · derived from `BusinessMixin` · live | a house standing up, going or re-pointed — `''`, `loc:`, `prop:`, `headed`, `hand:` (W9) |
+| ⭐ `employment.roster` | `EmploymentLogic` | index · derived from `EmployedMixin` · **relation** | every write of a worker's records — `<org>`, `<org>#<position>` (W9) |
+| `employment.organizations` | `EmploymentLogic` | index · derived from `OrganizationMixin` · live | a name, an arrival, a going — `w:<first letters>`, `p:<last segment>` (W9) |
+| `recipes.byCapability`, `recipes.byInput` | `RecipeCatalogue` | index · written | the catalogue's load, which every recipe written, installed or struck runs again (W9) |
 | `magic.decoyKinds` | `MagicLogic` | values · rows `under: ['/']` | any row write; the cursed identify picks by the item's seed (W3) |
 | `energy.gridRows` | `GridCatalogue` (energy pack) | values · rows `within: ['/idea/grid']` | a feeder or utility row written; the catalogue recompiles when the kept rows are a new value, serving the old grid until it lands (W3) |
 | `water.drainageRows` | `WatercourseCatalogue` (water pack) | values · rows under the watercourse and locality prefixes | the same, for the drainage (W3) |
@@ -238,6 +244,17 @@ that knows both does the telling; the layer has no "also re-ask" of its own.
 ⚠ A thing still being made (a constructor, a factory setting its fields) may
 report itself: `touch` answers nothing for what is not registered, and the
 create funnel reports it once it is.
+
+⭐ **A `relation` member is an IDENTITY, and sits where its live bodies say,
+together** (W9): the unstamped clones of one row share its path, and one of them
+quitting or unloading is not the other's. It goes with the last body that
+answers to it — unless that body's record stands, when it stays. ⚠ So an audit
+of a `relation` keeper may count `extra`: somebody unloaded whose record stands
+is held and cannot be recounted from the loaded world.
+
+⚠ **A fixture reports itself too**: `makeStuff` / `makeStuffAtPath` end in the
+create funnel's report, as every `StuffApi` create does. A field set on it
+afterwards is heard only through its setter.
 
 ⚠ In a keeper's test compare **ids, never the live objects**: a failing
 assertion over a connected body prints the world around it.

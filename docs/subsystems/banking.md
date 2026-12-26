@@ -759,10 +759,17 @@ Collections (`backend/PersistenceManager.ts`): `bank_ledger` (indexed
 indexed `owner`/`bank`), `bank_supply` (**one row per currency**, unique
 `currency`). All three carry a persisted `currency`.
 
-⚠ **Boot ordering is load-bearing**: `BankingApi.boot()` runs **before**
-`AccountBalance.warm()` / `SupplyAggregate.warm()` in `AppBootstrap`, because
-`boot()` carries the idempotent currency backfill and **both warms throw on a
-currency-less row**. Booting on an unmigrated database is therefore a fast,
+⭐ **Whose accounts, and what each holds, is kept** (sweep-2 W9):
+`banking.accounts` (id → balance, currency, standing) and
+`banking.accountsByOwner` (`o:<owner>`, `ob:<owner>|<bank>`) on `BankingLogic`,
+and `banking.branches`, fed by the counters. The LEDGER is the truth: a posting
+writes its `bank_accounts` row and the index follows that row, through one
+function (`saveAccount`) — never write an account row any other way. The
+nightly wipe reads the rows again (`rewarm`).
+
+⚠ **Boot ordering is load-bearing**: `CentralBank` stands first and stands the
+account indexes and the supply up, and **both throw on a currency-less row**.
+Booting on an unmigrated database is therefore a fast,
 harmless failure rather than a world running on money whose denomination
 nobody knows — which is what makes the deploy order (**stop → migrate →
 deploy → start**) enforced by the code instead of remembered from a runbook.

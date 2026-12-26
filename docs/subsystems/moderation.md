@@ -220,7 +220,7 @@ Everything else is `mod mute`'s path (`ModerationApi.act` → `actImpl`):
   `moderation.default.inspect` (`1d`); a non-judge's act is a hold, clamped
   to the backstop (the span shows it — *"for 2 weeks"*). Not proposable;
   not a once-act; needs a person.
-- **Entered as its seat's organization** (`EmploymentApi.organizationLabel`):
+- **Entered as its seat's organization** (`organization.label()`):
   the opened line, the notice and the log read *the Constabulary*.
   ⚠ So the court's reversal rate counts an inspection under *the
   Constabulary*, not *a constable*.

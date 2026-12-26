@@ -478,15 +478,28 @@ extends Idea` at `/platform/idea/api/employment`, HMR-able; every method gated
   reads the one holder-resolution path — routing it through a press logic
   singleton would mean either a thin wrapper or a cross-logic import, both
   banned. See [press.md](./press.md).
-- **Business index** — membership is StuffApi's own `BusinessMixin`
-  bucket (maintained on register and destruct), and the keyed maps
-  (`operatingLocation → house`, `proprietor → house`) derive from it on the
-  **singleton instance**. ⭐ They are rebuilt only when the population
-  changes — the bucket's membership moves, or a house re-points its
-  premises (`setOperatingLocations` bumps `getOperatingRevision()`) —
-  **never on a miss** (the scan sweep, 2026-10-14): most rooms have no
-  house, and re-enumerating on every miss made every `look` a scan.
-  `businessAt(locationPath)` / `businessOfProprietor(subject)` read it.
+- **Kept, not searched** (sweep-2 W9; [kept-collections.md](./kept-collections.md)).
+  Three keepers on `EmploymentLogic`, each fed by the thing itself:
+  - `employment.businesses` — the houses standing, by what they operate
+    (`loc:`), whose they are (`prop:`), whom their roster names (`hand:`) and
+    those an office, a seat or a committee heads (`headed`).
+    `businessAt` / `businessOfProprietor` read one key; `buysFor` asks only the
+    houses that could be the hand's (the Prime Minister may stand in for any,
+    so all are asked for them).
+  - `employment.roster` — identities by organization, and by the seat held now.
+    ⚠ A **relation**: somebody not loaded has not left. An exit stays under the
+    organization (it suppresses the authored roster entry) and leaves the seat.
+  - `employment.organizations` — by the first letters of each word an
+    organization answers to and the last part of its path, so a typed name
+    reads the few it could mean.
+- **What an organization calls itself** is `organization.label()` — its name;
+  one with no name reads as anything unnamed does, and a publisher by its path.
+- **An authority is told from its own side**: an application's appointing
+  authorities are found by the office, seat, table or committee they are
+  (`authorityCandidates`), then asked of `holdsAuthorityImpl` like anybody
+  else — never by asking everybody who is online.
+- **A house card goes with the seat** (#392): the hour pass deals one only to a
+  hand whose record there has not ended.
 - **Fixture-keyed attribution + derived lazy standup.** `operatingLocations`
   names the **fixture** a Business operates (a terminal / vending unit), not the
   room — so two venues sharing a room each resolve their *own* operator

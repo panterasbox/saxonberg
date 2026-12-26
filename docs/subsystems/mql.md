@@ -1151,8 +1151,7 @@ admits (see [stealth.md](./stealth.md)).
 mode** (the `attention` precedent: the command dispatcher always
 stamps a real giver, so player-typed MQL can never reach it). A null
 giver is the engine's own viewer-blind enumeration for registry
-sweeps and fixture indexes (`AttendantLogic.allPoints`,
-`EmploymentLogic.allBusinesses`, and the rest of the pair list):
+sweeps and fixture indexes (the `RegistryWideReaders` pair list):
 
 - the viewer-free seeds resolve (`/path` globs, `#id`, `@<id>`) with
   **no perception gate** and baseline (`getPresentation`) names —
