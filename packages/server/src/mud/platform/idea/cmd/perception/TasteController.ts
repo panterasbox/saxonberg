@@ -73,6 +73,7 @@ export default class TasteController extends SingleSenseControllerBase {
 
   /** Each thing a mouth read, in sentences; never a digit. */
   private static readingLines(savor: Savor): string {
+    if (savor.sore) return ' Your tongue is too sore to taste much.';
     const out: string[] = [];
     const tastes = savor.tastePhrases();
     out.push(tastes.length > 0 ? `It tastes ${GrammarApi.joinList(tastes)}.` : 'It tastes of very little.');

@@ -32,12 +32,17 @@ import { Freshness } from '../material/Freshness';
 import { type HedonicCurve } from '../perception/Aroma';
 import { WorldClockApi } from '../../api/worldclock';
 import { Scent } from '../perception/Smell';
-import { Savor, type Flavor, type Liking, type PalateDetails, type TasteNote } from '../perception/Flavor';
+import { SENSATION_PATH_SHAPE } from '../perception/Sensation';
+import { Savor, type FeltNote, type Flavor, type Liking, type PalateDetails, type TasteNote } from '../perception/Flavor';
 import type { TasteModality } from '../../platform/idea/modalities/TasteModality';
 import type { FieldMeta, MixinConstructor } from '../mixin';
 import type { CommandContributions } from '../../api/command';
 import type { Stuff } from '../stuff/Stuff';
 import { MaterialApi } from '../../api/material';
+import { ConditionApi } from '../../api/condition';
+import { AppApi } from '../../api/app';
+import { AppSettingKeys } from '../config/AppSettings';
+import { TemplatePaths } from '../paths';
 import { Bite } from './Bite';
 
 /** The widest a born sensitivity moves a taste, in steps of its own ladder. */
@@ -59,6 +64,10 @@ const AVERSION_CAP = -0.6;
 const MAX_EXPOSURES = 64;
 const MAX_AVERSIONS = 32;
 const DEFAULT_AROMA_CURVE: HedonicCurve = { peak: 1.5, width: 2, valence: 1 };
+/** How long a burnt tongue is sore where no settings are read, game seconds. */
+const SORE_TONGUE_S = 1800;
+/** A cold mouthful loads its ingredients, then what they name: two rounds, and one to spare. */
+const SETTLE_ROUNDS = 3;
 
 /** What came of a taste. A reason, or the facts; the controller words it. */
 export type TasteOutcome =
@@ -96,6 +105,19 @@ export interface Palate {
    * `null` where no taste modality is loaded. A mind reads the liking.
    */
   takeMouthful(food: Stuff): Savor | null;
+  /**
+   * Wait for whatever `food` names that nothing has read yet (an ingredient, a
+   * smell, a sensation), so that the first mouthful after a restart is as good
+   * as the second. Every act that tastes awaits it first.
+   */
+  settleMouthful(food: Stuff): Promise<void>;
+  /**
+   * Take `food` too fast: hot enough, it burns the tongue, which then tastes
+   * nothing for a while. Answers whether it did.
+   */
+  scaldTongue(food: Stuff): boolean;
+  /** Whether the tongue is still too sore to taste with. */
+  isTongueSore(): boolean;
   /** How this person takes to these notes, right now. */
   liking(
     notes: readonly TasteNote[],
@@ -159,7 +181,8 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       const now = WorldClockApi.getNow().rawValue();
       const next = { ...this.exposures };
       for (const note of notes) {
-        next[note.type] = { times: (next[note.type]?.times ?? 0) + 1, lastAt: now };
+        const key = this.memoryKeyOf(note.type);
+        next[key] = { times: (next[key]?.times ?? 0) + 1, lastAt: now };
       }
       const keys = Object.keys(next);
       if (keys.length > MAX_EXPOSURES) {
@@ -194,16 +217,63 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
         : MixinApi.isTangible(food) ? food.getMaterial() : null;
       const foodKey = material ? this.foodKeyOf(recordAt(food)?.recipeId, material) : undefined;
       const savor = this.tongue(flavor, { foodKey });
-      this.recordExposure(savor.tastes);
+      this.recordExposure(savor.detected());
       return savor;
+    }
+
+    public async settleMouthful(food: Stuff): Promise<void> {
+      const modality = StuffApi.findByTemplatePath<TasteModality>(TASTE_MODALITY_PATH);
+      if (!modality) return;
+      for (let round = 0; round < SETTLE_ROUNDS; round++) {
+        for (const note of modality.flavorOf(food).aromas.notes) PerceptionApi.aromas().resolve(note.aroma);
+        const settling = PerceptionApi.aromas().settling();
+        if (!settling) return;
+        await settling;
+      }
+    }
+
+    public scaldTongue(food: Stuff): boolean {
+      const self = this as unknown as Stuff;
+      const modality = StuffApi.findByTemplatePath<TasteModality>(TASTE_MODALITY_PATH);
+      if (!modality?.scalds(food) || !MixinApi.isVitals(self)) return false;
+      const templatePath = TemplatePaths.metabolismBurntTongue;
+      // The row says how fast it fades; the stage is what takes that long.
+      const perSec = ConditionApi.conditions().need(templatePath).getProgression()?.decayPerSec ?? 0;
+      const sore = self.getConditions().find((c) => c.kind === 'affliction' && c.templatePath === templatePath);
+      if (sore) self.relieve(sore);
+      // Stamped now, or the half hour would start at the next look at the body.
+      const tickedAt = WorldClockApi.getNow().rawValue();
+      return self.afflict({ kind: 'affliction', templatePath, stage: soreTongueS() * perSec, elapsed: 0, tickedAt });
+    }
+
+    public isTongueSore(): boolean {
+      const self = this as unknown as Stuff;
+      return MixinApi.isVitals(self) &&
+        self.getConditions().some(
+          (c) => c.kind === 'affliction' && c.templatePath === TemplatePaths.metabolismBurntTongue,
+        );
     }
 
     public tongue(flavor: Flavor, opts: { foodKey?: string; food?: Stuff } = {}): Savor {
       const self = this as unknown as Stuff;
+      // ⭐ A sore tongue reads nothing, the bad with the good: no relish, no
+      // lesson, and no warning either.
+      if (this.isTongueSore()) {
+        return new Savor([], Scent.EMPTY, { score: 0, word: 'indifferent' }, undefined, [], true);
+      }
       const tastes: TasteNote[] = [];
       for (const note of flavor.tastes) {
         const ou = note.ou * TASTE_STEP ** this.bornDraw(`taste:${note.type}`, BORN_TASTE_SPREAD);
         if (ou >= 1) tastes.push({ type: note.type, ou });
+      }
+      const felt: FeltNote[] = [];
+      for (const note of flavor.sensations) {
+        const row = PerceptionApi.sensations().resolve(note.type);
+        if (!row) continue;
+        const key = row.memoryKey();
+        const born = note.ou * TASTE_STEP ** this.bornDraw(`taste:${key}`, BORN_TASTE_SPREAD);
+        const ou = row.feltAfter(born, this.exposures[key]?.times ?? 0);
+        if (ou >= 1) felt.push({ type: note.type, ou, phrase: row.phraseAt(ou) });
       }
       const scent = MixinApi.isOlfactory(self)
         ? self.nose(flavor.aromas, { close: true })
@@ -212,6 +282,7 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       // noticing rot still has rot in its mouth, and everyone agrees about that.
       const notes: TasteNote[] = [
         ...tastes,
+        ...felt,
         ...(scent && !scent.isEmpty()
           ? flavor.aromas.notes.map((n) => ({ type: n.aroma, ou: n.ou }))
           : []),
@@ -222,6 +293,7 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
         scent ?? Scent.EMPTY,
         liking,
         opts.food ? this.detailsOf(opts.food) : undefined,
+        felt,
       );
     }
 
@@ -232,11 +304,12 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       for (const note of notes) {
         const strength = Math.log10(Math.max(1, note.ou));
         const curve = this.curveFor(note.type);
+        const key = this.memoryKeyOf(note.type);
         const w = strength + 0.1;
         const own =
           hedonic(curve, strength) +
-          this.bornDraw(`liking:${note.type}`, BORN_LIKING_SPREAD) +
-          Math.min(EXPOSURE_CAP, EXPOSURE_RATE * (this.exposures[note.type]?.times ?? 0));
+          this.bornDraw(`liking:${key}`, BORN_LIKING_SPREAD) +
+          Math.min(EXPOSURE_CAP, EXPOSURE_RATE * (this.exposures[key]?.times ?? 0));
         weighted += w * own;
         weight += w;
         if (curve.valence < 0 && note.ou >= REPELLENT_OU) cap = Math.min(cap, REPELLENT_CAP);
@@ -261,9 +334,7 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       if (MixinApi.isSealable(food) && !food.isOpen()) return { ok: false, reason: 'closed' };
       const modality = PerceptionApi.modalityByName('taste') as TasteModality;
       const foodName = food.getPresentation();
-      // A first read after a restart may find a word or an ingredient cold.
-      for (const note of modality.flavorOf(food).aromas.notes) PerceptionApi.aromas().resolve(note.aroma);
-      await PerceptionApi.aromas().settling();
+      await this.settleMouthful(food);
 
       // ── a sip: whatever a vessel holds ──
       if (MixinApi.isBulkable(food) && food.hasInteriorBulk() && !food.isBulkEmpty('interior')) {
@@ -283,7 +354,7 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
         if (result.applied <= 0) return { ok: false, reason: 'nothing-left' };
         const kg = (result.applied * material.getDensity().rawValue()) / 1000;
         BulkableApi.ingest(self, material, result.applied, payload, kg);
-        this.recordExposure(savor.tastes);
+        this.recordExposure(savor.detected());
         return {
           ok: true,
           mouthful: 'sip',
@@ -305,7 +376,7 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       const bite = new Bite(food.getMass().rawValue(), material, 'taste');
       self.ingest(material, Quantity.of(bite.litres, 'L'), 'solid', payload, bite.kg);
       if (edible) await food.takeBite(bite.kg);
-      this.recordExposure(savor.tastes);
+      this.recordExposure(savor.detected());
       return {
         ok: true,
         mouthful: edible ? 'bite' : 'lick',
@@ -368,10 +439,20 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       return MixinApi.hasSenses(species) ? species.senseProfile('taste') : null;
     }
 
-    /** The species' curve for a taste or an aroma (a path), else the taste's, else the aroma's own. */
+    /** What a note is remembered by: a taste's word, an aroma's path, `sensation:heat`. */
+    private memoryKeyOf(type: string): string {
+      return SENSATION_PATH_SHAPE.test(type)
+        ? (PerceptionApi.sensations().resolve(type)?.memoryKey() ?? type)
+        : type;
+    }
+
+    /** The species' curve for a taste, an aroma or a sensation (a path), else the note's own. */
     private curveFor(key: string): HedonicCurve {
       const species = this.speciesPalate()?.curves?.[key];
       if (species) return species;
+      if (SENSATION_PATH_SHAPE.test(key)) {
+        return PerceptionApi.sensations().resolve(key)?.getLiking() ?? DEFAULT_AROMA_CURVE;
+      }
       return (
         TASTE_HEDONICS[key] ?? PerceptionApi.aromas().resolve(key)?.getLiking() ?? DEFAULT_AROMA_CURVE
       );
@@ -396,6 +477,17 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       return max > 0 ? Math.max(0, Math.min(1, reserve.current.rawValue() / max)) : 1;
     }
   };
+}
+
+/** How long a burnt tongue stays sore, game seconds. */
+function soreTongueS(): number {
+  try {
+    const n = Number.parseFloat(AppApi.setting(AppSettingKeys.eatingSoreTongueS));
+    return n > 0 ? n : SORE_TONGUE_S;
+  } catch {
+    // @quiet no settings store (a unit fixture): the seeded literal stands
+    return SORE_TONGUE_S;
+  }
 }
 
 /**

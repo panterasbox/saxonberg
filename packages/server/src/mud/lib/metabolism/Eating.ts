@@ -19,7 +19,7 @@
 import type { MixinConstructor } from "../mixin";
 import type { CommandContributions } from "../../api/command";
 import type { Stuff } from "../stuff/Stuff";
-import type { Liking } from "../perception/Flavor";
+import type { Savor } from "../perception/Flavor";
 import { MixinApi } from "../../api/mixin";
 import { CraftingApi } from "../../api/crafting";
 import { BulkableApi } from "../../api/bulk";
@@ -49,8 +49,8 @@ export type EatOutcome =
       what: string;
       /** The food's presentation, captured before the last of it is gone. */
       foodName: string;
-      /** How it went down for this person; absent on a body with no palate. */
-      liking?: Liking;
+      /** What their mouth made of it; absent on a body with no palate. */
+      savor?: Savor;
       /** Whether hunger is what got it down. */
       hungerHelped?: boolean;
       /** The clean utensil used and dirtied, or `null` — the fingers. */
@@ -121,9 +121,10 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
       // ⭐ The mouthful is the palate's (mind D14) — the same read `drink`
       // takes, once the body has room for it: a refusal teaches it nothing.
       const palate = MixinApi.isPalate(self) ? self : null;
-      const mouthful = (): Pick<Extract<EatOutcome, { ok: true }>, 'liking' | 'hungerHelped'> => {
+      await palate?.settleMouthful(food);
+      const mouthful = (): Pick<Extract<EatOutcome, { ok: true }>, 'savor' | 'hungerHelped'> => {
         const savor = palate?.takeMouthful(food) ?? null;
-        return savor && palate ? { liking: savor.liking, hungerHelped: palate.hungerRaises() } : {};
+        return savor && palate ? { savor, hungerHelped: palate.hungerRaises() } : {};
       };
       // ⭐ A cooked meal is a bulk blend in a claimed dish: serve from the
       // slot rather than swallowing the crockery, and EMPTY the dish — a

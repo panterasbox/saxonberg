@@ -1,6 +1,9 @@
 # Sparkling wine — `carbonated`, so the spritz fizzes (the derived payload carries the tag).
 extends: /trade/winemaking/idea/material/kind/wine
+class: /platform/idea/material/BracingDrink
 data:
+  # Carbon dioxide, g/kg: six atmospheres of it in the bottle.
+  sensations: [{ type: /base-library/sensations/fizz, amount: 11 }]
   name: sparkling wine
   keywords: [sparkling, wine, fizz]
   appearance: "a pale sparkling wine, beading in the glass"

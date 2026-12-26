@@ -53,6 +53,7 @@ export default class DrinkController extends MouthfulController<DrinkModel> {
       model.target.via
     );
     await fromSlot?.settle();
+    if (fromSlot && !fromSlot.isEmpty() && MixinApi.isPalate(giver)) await giver.settleMouthful(target);
     if (fromSlot === null || fromSlot.isEmpty()) {
       const why = fromSlot?.whyEmpty() ?? null;
       MessageApi.scene(giver)
@@ -136,7 +137,7 @@ export default class DrinkController extends MouthfulController<DrinkModel> {
     BulkableApi.ingest(giver, material, result.applied, payload, hostKg);
 
     const wentDown = savor && palate
-      ? DrinkController.wentDownLine(savor.liking.word, palate.hungerRaises())
+      ? DrinkController.wentDownLine(savor, palate.hungerRaises())
       : '';
     const drunk = seenAs
       ? Mml.compose`You drink ${seenAs}.${wentDown}`

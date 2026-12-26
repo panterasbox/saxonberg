@@ -212,6 +212,7 @@ export class Recipe {
     soils: { persistent: true, spoiler: 1, spoilerName: 0 },
     // What the hand that makes it says it does — table talk, not the recipe.
     served: { persistent: true },
+    servedHot: { persistent: true },
   };
 
   /** The document's path (`/generic-objects/recipes/martini`). */
@@ -414,6 +415,22 @@ export class Recipe {
   served: string = '';
 
   /**
+   * ⭐ Whether the dish is served hot, for a row that disagrees with
+   * {@link isServedHot}'s own answer: a custard is cooked and eaten cold, a
+   * coffee is drawn from an urn and drunk hot. `null` when the row is silent.
+   */
+  servedHot: boolean | null = null;
+
+  /**
+   * Whether this is a dish that should come hot, so that it can be scalding
+   * or gone stone cold. A plate worked over a fire is, unless the row says
+   * otherwise; anything else is only if it says so.
+   */
+  public isServedHot(): boolean {
+    return this.servedHot ?? (this.outputApplication === 'edible' && this.requiresHeatK > 0);
+  }
+
+  /**
    * Hydrate from a `kind: 'recipe'` document. Validates what the retired
    * `RecipeSeeder` validated — a non-empty `inputSlots` and a string
    * `outputTemplate` — so a malformed pack file fails at `read`.
@@ -558,6 +575,10 @@ export class Recipe {
     r.outputResidue = Recipe.residueFrom(data.outputResidue, r.recipeId);
     r.cure = Recipe.cureFrom(data.cure, r.recipeId);
     r.served = Recipe.servedFrom(data.served, path);
+    if (data.servedHot !== undefined) {
+      if (typeof data.servedHot !== 'boolean') throw new ContentError(path, 'servedHot', 'is true or false');
+      r.servedHot = data.servedHot;
+    }
     r.imparts = Recipe.impartsFrom(data.imparts, r.recipeId);
     r.volatiles = Recipe.volatilesFrom(data.volatiles, r.recipeId);
     r.soils = [...new SoilSpecs(data.soils, `Recipe '${r.recipeId}'`).entries];

@@ -93,6 +93,7 @@ import { Grade } from '../craft/Grade';
 import type { Piecewise } from '../Trajectory';
 import type { OdorTag } from '../perception/Aroma';
 import { AROMA_PATH_SHAPE } from '../perception/Aroma';
+import { SENSATION_PATH_SHAPE, type SensationTag } from '../perception/Sensation';
 import { TASTE_THRESHOLDS, type TasteTag } from './Edibility';
 
 /** The exponential rate law — a dose to completion. */
@@ -159,21 +160,30 @@ export interface KineticFlavor {
    */
   after?: number;
   /**
-   * What goes: a taste word, an aroma's path, or `smells` — whatever this
+   * What goes: a taste word, an aroma's or a sensation's path, or `smells` — whatever this
    * material smells of raw, so a kind says it once for members that differ.
    */
   fades?: string[];
-  /** What comes: a taste in g/kg, or an aroma at a strength (`smells:`' unit). */
+  /** What comes: a taste or a sensation in g/kg, or an aroma at a strength (`smells:`' unit). */
   gains?: KineticGain[];
 }
 
 /** One note a change brings. */
 export interface KineticGain {
-  /** A taste (g/kg); this or {@link aroma}, never both. */
+  /** A taste (g/kg). A gain names exactly one of these three. */
   taste?: string;
   /** An aroma's path (odor units a kilogram). */
   aroma?: string;
+  /** A sensation's path (g/kg). */
+  sensation?: string;
   amount: number;
+}
+
+/** What a material tastes and smells of and does to a mouth, before anybody's. */
+export interface RawNotes {
+  tastes: readonly TasteTag[];
+  smells: readonly OdorTag[];
+  sensations: readonly SensationTag[];
 }
 
 /** `fades: [smells]`: everything the row itself smells of. */
@@ -610,12 +620,13 @@ export class Kinetics {
    * away what the browning had given.
    */
   public flavorOf(
-    raw: { tastes: readonly TasteTag[]; smells: readonly OdorTag[] },
+    raw: RawNotes,
     extents: Readonly<Record<string, number>> | undefined,
-  ): { tastes: readonly TasteTag[]; smells: readonly OdorTag[] } {
+  ): RawNotes {
     if (extents === undefined) return raw;
     const tastes = new Map(raw.tastes.map((t) => [t.type, t.amount]));
     const smells = new Map(raw.smells.map((s) => [s.aroma, s.strength]));
+    const sensations = new Map(raw.sensations.map((s) => [s.type, s.amount]));
     for (const c of this.flavored) {
       const flavor = c.getFlavor();
       if (flavor === null) continue;
@@ -625,21 +636,22 @@ export class Kinetics {
       for (const note of flavor.fades ?? []) {
         const gone = note === OWN_SMELLS ? raw.smells.map((s) => s.aroma) : [note];
         for (const g of gone) {
-          for (const into of [tastes, smells]) {
+          for (const into of [tastes, smells, sensations]) {
             const had = into.get(g);
             if (had !== undefined) into.set(g, had * (1 - x));
           }
         }
       }
       for (const gain of flavor.gains ?? []) {
-        const into = gain.taste !== undefined ? tastes : smells;
-        const note = gain.taste ?? gain.aroma ?? '';
+        const into = gain.taste !== undefined ? tastes : gain.sensation !== undefined ? sensations : smells;
+        const note = gain.taste ?? gain.sensation ?? gain.aroma ?? '';
         into.set(note, (into.get(note) ?? 0) + gain.amount * x);
       }
     }
     return {
       tastes: [...tastes].map(([type, amount]) => ({ type, amount })).filter((t) => t.amount > 0),
       smells: [...smells].map(([aroma, strength]) => ({ aroma, strength })).filter((s) => s.strength > 0),
+      sensations: [...sensations].map(([type, amount]) => ({ type, amount })).filter((s) => s.amount > 0),
     };
   }
 
@@ -776,15 +788,19 @@ function validated(raw: KineticSpec): KineticSpec {
     const { after = 0, fades = [], gains = [] } = raw.flavor;
     if (!(num(after, 'flavor.after') >= 0 && after < 1)) fail('flavor.after is an extent, 0 up to 1');
     for (const note of fades) {
-      if (note !== OWN_SMELLS && TASTE_THRESHOLDS[note] === undefined && !AROMA_PATH_SHAPE.test(note)) {
-        fail(`fades '${String(note)}', which is no taste, no aroma path and not 'smells'`);
+      if (note !== OWN_SMELLS && TASTE_THRESHOLDS[note] === undefined && !AROMA_PATH_SHAPE.test(note) && !SENSATION_PATH_SHAPE.test(note)) {
+        fail(`fades '${String(note)}', which is no taste, no aroma path, no sensation path and not 'smells'`);
       }
     }
     for (const gain of gains) {
-      const { taste, aroma } = gain;
-      if ((taste === undefined) === (aroma === undefined)) fail('a gain is one taste or one aroma');
-      const known = taste !== undefined ? TASTE_THRESHOLDS[taste] !== undefined : AROMA_PATH_SHAPE.test(aroma ?? '');
-      if (!known) fail(`gains '${String(taste ?? aroma)}', which is no taste and no aroma path`);
+      const { taste, aroma, sensation } = gain;
+      const named = [taste, aroma, sensation].filter((n) => n !== undefined);
+      if (named.length !== 1) fail('a gain is one taste, one aroma or one sensation');
+      const known =
+        taste !== undefined ? TASTE_THRESHOLDS[taste] !== undefined
+        : sensation !== undefined ? SENSATION_PATH_SHAPE.test(sensation)
+        : AROMA_PATH_SHAPE.test(aroma ?? '');
+      if (!known) fail(`gains '${String(named[0])}', which is no taste, no aroma path and no sensation path`);
       if (!(num(gain.amount, 'flavor.gains[].amount') > 0)) fail('a gain needs a positive amount');
     }
   }

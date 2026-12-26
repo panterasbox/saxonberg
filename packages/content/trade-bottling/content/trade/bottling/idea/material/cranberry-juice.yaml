@@ -1,8 +1,10 @@
 # Cranberry juice — bottling's (the press is produce's fruit; the bottled juice is the bottling floor's). Category tag `cranberry-juice`.
-class: /platform/idea/material/LiquidFood
+class: /platform/idea/material/BracingDrink
 data:
   smells: [{ aroma: /base-library/aromas/food/fruit, strength: 100 }]
   tastes: [{ type: sweet, amount: 60 }, { type: sour, amount: 8 }, { type: bitter, amount: 0.02 }]
+  # Tannin, g/kg: the berry is astringent and the sugar does not hide it.
+  sensations: [{ type: /base-library/sensations/dry, amount: 1.2 }]
   name: cranberry juice
   keywords: [juice, cranberry, cranberry-juice]
   appearance: "tart red cranberry juice"

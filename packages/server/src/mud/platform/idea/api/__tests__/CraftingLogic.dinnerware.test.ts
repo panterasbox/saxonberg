@@ -211,6 +211,25 @@ describe('the claim → soil → wash → reclaim loop (AC10)', () => {
     );
   });
 
+  it('⭐ the meal comes hot in it, and a cold bowl takes no shock from being served in', async () => {
+    pot();
+    const b = bowl();
+    b.setMass(Quantity.of(0.5, 'kg'));
+    const fare = (await StuffApi.singleton<Food>('/platform/idea/material/cooked'));
+    fare.setDensity(Quantity.of(1000, 'kg/m³'));
+    const shock = vi.spyOn(b, 'sufferThermalShock');
+    meat();
+    const outcome = await craftAs(cook, { recipeRef: 'pot-roast', makerMode: 'self' });
+    expect(outcome.ok).toBe(true);
+    // Never over what the water in food boils at, whatever the fire was.
+    expect(b.getTemperature().rawValue()).toBeGreaterThan(320);
+    expect(b.getTemperature().rawValue()).toBeLessThanOrEqual(373);
+    expect(shock).not.toHaveBeenCalled();
+    // …though the same heat POURED in is one, as a kettle's is.
+    b.mixPour(0.5, fare, 500);
+    expect(shock).toHaveBeenCalled();
+  });
+
   it('the served bowl is SOILED, and a soiled bowl is never claimed again', async () => {
     pot();
     const b = bowl();

@@ -230,6 +230,16 @@ settings:
     value: "0.4"
   - key: eating.tasteKg
     value: "0.01"
+  # Hot enough to be scalding, and to burn a tongue that hurries (72 C); cold
+  # enough that a dish meant to be hot is stone cold (10 C). Kelvin.
+  - key: eating.scaldingK
+    value: "345"
+  - key: eating.stoneColdK
+    value: "283"
+  # How long a burnt tongue is too sore to taste with: 30 game minutes, about
+  # 7 real ones.
+  - key: eating.soreTongueS
+    value: "1800"
 
   # Endurance % a projected step may not leave the body under — the
   # double-shift refusal ("You're too tired for that.").

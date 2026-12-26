@@ -1,0 +1,7 @@
+# Too hot to taste properly. The food's own temperature says it, never a row,
+# and only of a thing that is served hot; the strength is 30 and a kelvin more
+# for each over `eating.scaldingK`.
+threshold: 1
+liking: { peak: 0, width: 4, valence: -1 }
+words:
+  - [1, scalding]

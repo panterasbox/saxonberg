@@ -1,0 +1,7 @@
+# Mint's cool: menthol, g/kg. It chills nothing; it tells the nerve that feels
+# cold that it is cold.
+threshold: 0.0005
+liking: { peak: 0.8, width: 1.4, valence: 1 }
+words:
+  - [3, faintly cool]
+  - [10, cool on the tongue]

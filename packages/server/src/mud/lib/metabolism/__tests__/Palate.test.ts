@@ -44,6 +44,7 @@ const taste = (type: string, gPerKg: number) => ({
 });
 const flavor = (...tastes: { type: string; ou: number }[]) => ({
   tastes,
+  sensations: [],
   aromas: Smell.ZERO,
 });
 

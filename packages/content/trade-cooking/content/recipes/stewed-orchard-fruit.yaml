@@ -31,3 +31,5 @@ maxHeatK: 373
 medium: water
 difficulty: easy
 discipline: cooking
+# As good cold as hot.
+servedHot: false

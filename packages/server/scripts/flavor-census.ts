@@ -32,6 +32,7 @@
  *   - **pinned inputs** ({@link BULK_PINS}, {@link ITEM_PINS}). A category
  *     with no pin takes the first shipped candidate by path and is listed at
  *     the end, because a new row could change which one that is.
+ *   - **everything is read at 293 K**, a dish off the fire once it has cooled.
  *   - no `settings` rows are installed, so every dial reads its code default.
  *
  * ⚠ A recipe that cannot be made is LISTED with the reason, never skipped.
@@ -300,6 +301,8 @@ class CensusLabel extends NutritionLabelMixin(Good) {}
 
 const OAK = '/stuff/idea/material/wood/oak';
 const FILL_L = 5;
+/** What everything is read at, K: a room's. */
+const ROOM_K = 293;
 
 let taster: Creature;
 
@@ -329,6 +332,8 @@ function sittingOf(food: Stuff): string {
 async function readingOf(food: Stuff): Promise<{ taste: string; smell: string; liking: string; label: string }> {
   // A stoppered bottle gives a nose nothing; the census draws the cork.
   if (MixinApi.isSealable(food) && !food.isOpen()) food.setOpen(true);
+  // A dish comes off the fire hot, and hot is all it would read as.
+  if (MixinApi.isThermal(food)) food.setContentsTemperature(ROOM_K);
   const taste = PerceptionApi.modalityByName('taste') as TasteModality;
   const smell = PerceptionApi.modalityByName('smell') as SmellModality;
   // The verbs' own wait: a first read may find an ingredient or an aroma cold.

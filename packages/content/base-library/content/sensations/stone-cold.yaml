@@ -1,0 +1,7 @@
+# A hot dish gone cold. The food's own temperature says it, never a row, and
+# only of a thing that is served hot: an ice is not stone cold, a stew is. The
+# strength is 30 and a kelvin more for each under `eating.stoneColdK`.
+threshold: 1
+liking: { peak: 0, width: 2.5, valence: -1 }
+words:
+  - [1, stone cold]

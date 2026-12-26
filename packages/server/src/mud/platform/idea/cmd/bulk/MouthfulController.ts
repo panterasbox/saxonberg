@@ -7,11 +7,13 @@
 
 import { CommandController } from '../../../../lib/command/CommandController';
 import type { CommandModel } from '../../../../api/command';
+import type { Savor } from '../../../../lib/perception/Flavor';
 
 export default abstract class MouthfulController<M extends CommandModel> extends CommandController<M> {
   /** How it went down, for this person. It feeds you either way. */
-  protected static wentDownLine(word: string | undefined, hungerHelped: boolean): string {
-    switch (word) {
+  protected static wentDownLine(savor: Savor | undefined, hungerHelped: boolean): string {
+    if (savor?.sore) return ' Your tongue is too sore to taste much.';
+    switch (savor?.liking.word) {
       case 'revolting':
         return hungerHelped ? ' It is revolting, but you are starving and it goes down.' : ' It is revolting.';
       case 'unpleasant':

@@ -53,7 +53,7 @@ export default class EatController extends MouthfulController<EatModel> {
     }
     const withIt = outcome.utensil ? ` ${UTENSIL_PHRASE[outcome.utensil]}` : " with your fingers";
     const peersWith = outcome.utensil ? ` ${UTENSIL_PHRASE[outcome.utensil]}` : " with their fingers";
-    const wentDown = EatController.wentDownLine(outcome.liking?.word, outcome.hungerHelped === true);
+    const wentDown = EatController.wentDownLine(outcome.savor, outcome.hungerHelped === true);
     const self = Mml.compose`You eat ${outcome.what}${withIt}.${wentDown}`;
     const peers = outcome.fromDish
       ? Mml.compose`${Mml.actor(giver)} eats from ${Mml.thing(target)}${peersWith}.`

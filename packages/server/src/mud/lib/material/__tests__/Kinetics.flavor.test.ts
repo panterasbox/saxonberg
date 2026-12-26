@@ -61,7 +61,7 @@ describe('⭐⭐ meat: the kind says it once', () => {
   it('⭐ an oven at its ordinary heat does not char what it bakes; an afternoon in it does', () => {
     const tasted = (hold: number): number =>
       meat
-        .flavorOf({ tastes: [{ type: 'umami', amount: 2 }], smells: [] }, meat.advancePart(undefined, held(500, hold)))
+        .flavorOf({ tastes: [{ type: 'umami', amount: 2 }], smells: [], sensations: [] }, meat.advancePart(undefined, held(500, hold)))
         .tastes.find((t) => t.type === 'burnt')?.amount ?? 0;
     expect(tasted(30 * MINUTE)).toBe(0);
     expect(tasted(4 * HOUR)).toBeGreaterThan(20);
@@ -76,7 +76,7 @@ describe('⭐⭐ meat: the kind says it once', () => {
   it('⭐ the raw smell goes and the cooked one comes, by the extent', () => {
     const RAW = '/base-library/aromas/food/flesh/raw-meat';
     const COOKED = '/base-library/aromas/food/flesh/cooked-meat';
-    const raw = { tastes: [{ type: 'umami', amount: 2 }], smells: [{ aroma: RAW, strength: 60 }] };
+    const raw = { tastes: [{ type: 'umami', amount: 2 }], smells: [{ aroma: RAW, strength: 60 }], sensations: [] };
     const half = meat.flavorOf(raw, { cooking: 0.5 });
     expect(half.smells).toEqual([
       { aroma: RAW, strength: 30 },
@@ -84,6 +84,20 @@ describe('⭐⭐ meat: the kind says it once', () => {
     ]);
     expect(half.tastes).toEqual([{ type: 'umami', amount: 3.5 }]);
     expect(meat.flavorOf(raw, undefined)).toBe(raw);
+  });
+
+  it('a change may take a sensation away and bring one', () => {
+    const HEAT = '/base-library/sensations/heat';
+    const DRY = '/base-library/sensations/dry';
+    const spec = (flavor: KineticSpec['flavor']): KineticSpec => ({ key: 'k', rate: [[300, 0], [400, 1]], order: 1, flavor });
+    const mellowing = new Kinetics([spec({ fades: [HEAT], gains: [{ sensation: DRY, amount: 2 }] })]);
+    const raw = { tastes: [], smells: [], sensations: [{ type: HEAT, amount: 4 }] };
+    expect(mellowing.flavorOf(raw, { k: 0.25 }).sensations).toEqual([
+      { type: HEAT, amount: 3 },
+      { type: DRY, amount: 0.5 },
+    ]);
+    expect(() => new Kinetics([spec({ gains: [{ sensation: 'heat', amount: 1 }] })])).toThrow(/no sensation path/);
+    expect(() => new Kinetics([spec({ gains: [{ taste: 'sweet', sensation: HEAT, amount: 1 }] })])).toThrow(/one sensation/);
   });
 
   it('⚠ a flavor change never runs on the good itself: a cut keeps no kinetic record', () => {
@@ -98,6 +112,7 @@ describe('⭐⭐ onions: ten minutes and an hour are two foods', () => {
   const RAW = {
     tastes: [{ type: 'sweet', amount: 40 }, { type: 'bitter', amount: 0.05 }],
     smells: [{ aroma: '/base-library/aromas/food/spice', strength: 800 }],
+    sensations: [],
   };
   const after = (minutes: number) => allium.flavorOf(RAW, allium.advancePart(undefined, held(385, minutes * MINUTE)));
   const sweet = (minutes: number): number => after(minutes).tastes.find((t) => t.type === 'sweet')!.amount;

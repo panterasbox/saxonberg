@@ -1,5 +1,5 @@
 # Tonic water — bottling's. `carbonated`: a drink built on it fizzes (the derived payload carries the tag).
-class: /platform/idea/material/LiquidFood
+extends: /trade/bottling/idea/material/kind/soda
 data:
   smells: [{ aroma: /base-library/aromas/food/fruit/citrus, strength: 30 }]
   tastes: [{ type: sweet, amount: 80 }, { type: bitter, amount: 0.06 }]
@@ -7,8 +7,5 @@ data:
   keywords: [water, tonic, tonic-water]
   appearance: "bitter, fizzing tonic water"
   density: 1030
-  thermalConductivity: 0.5
-  specificHeat: 3800
-  nutrients: ["water", "sugar"]
   nutrientAmounts: { water: 910000, sugar: 85000 }
   tags: ["liquid", "beverage", "drinkable", "tonic", "mixer", "carbonated"]

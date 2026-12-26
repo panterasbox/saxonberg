@@ -2469,6 +2469,14 @@ export const AppSettingKeys = {
   eatingPortionKg: "eating.portionKg",
   /** Eating — what `taste` takes of anything, kg. */
   eatingTasteKg: "eating.tasteKg",
+  /** Eating — the temperature (K) at which food is scalding, and burns the
+   * tongue of somebody who hurries it. */
+  eatingScaldingK: "eating.scaldingK",
+  /** Eating — the temperature (K) under which a dish meant to be hot is stone
+   * cold. */
+  eatingStoneColdK: "eating.stoneColdK",
+  /** Eating — how long a burnt tongue stays sore, game seconds. */
+  eatingSoreTongueS: "eating.soreTongueS",
 
   /*
    * Wiki — the render budget (docs/subsystems/wiki.md).
@@ -3691,6 +3699,9 @@ export const AppSettingTiers: Readonly<
   nutritionServingLitres: "B",
   eatingPortionKg: "B",
   eatingTasteKg: "B",
+  eatingScaldingK: "B",
+  eatingStoneColdK: "B",
+  eatingSoreTongueS: "B",
   wikiRenderSnippetDepth: "B",
   wikiRenderMaxSnippets: "B",
   wikiRenderMaxComponents: "B",

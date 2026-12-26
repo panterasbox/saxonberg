@@ -30,6 +30,7 @@ import {
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { installRecordTestDb } from '@saxonberg/server/mud/lib/persistence/__tests__/record-test-db';
+import { installSensations } from '@saxonberg/server/mud/lib/perception/__tests__/sensation-fixtures';
 import { Collections } from '@saxonberg/server/mud/lib/persistence/Collections';
 import { CraftingApi, type CraftRequest } from '@saxonberg/server/mud/api/crafting';
 import { DocumentApi } from '@saxonberg/server/mud/api/document';
@@ -293,6 +294,7 @@ beforeAll(async () => {
     const [next] = pending.splice(i, 1);
     PerceptionApi.aromas().remember(next!.word, next!.data, next!.data.parent ? PerceptionApi.aromas().resolveKnown(next!.data.parent) : null);
   }
+  installSensations();
   vi.spyOn(DocumentApi, 'listOfKind').mockImplementation(async (kind: string) =>
     kind === 'recipe' ? recipeDocs() : [],
   );
@@ -410,6 +412,15 @@ describe('trade-cooking — the roster resolves (AC12)', () => {
       expect(out.ok, `${id}: ${JSON.stringify(out)}`).toBe(true);
       if (!out.ok) return;
       expect(litres(out.output), id).toBeGreaterThan(0);
+      // ⭐ It comes to the table as hot as it was cooked, and warms the dish
+      // without cracking it (food-and-drink W5).
+      const dish = out.output;
+      if (!CraftingApi.recipes().getRecipe(id)!.isServedHot()) continue;
+      if (!MixinApi.isThermal(dish) || !MixinApi.isFlawed(dish)) continue;
+      const kelvin = dish.getTemperature().rawValue();
+      if (id === 'warmed-through') expect(kelvin, id).toBeLessThan(330);
+      else expect(kelvin, id).toBeGreaterThan(330);
+      expect(dish.getFlaws(), id).toEqual([]);
     }
   }, 120_000);
 });

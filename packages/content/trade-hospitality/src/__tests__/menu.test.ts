@@ -28,6 +28,7 @@ import YAML from 'yaml';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { installRecordTestDb } from '@saxonberg/server/mud/lib/persistence/__tests__/record-test-db';
+import { installSensations } from '@saxonberg/server/mud/lib/perception/__tests__/sensation-fixtures';
 import { Collections } from '@saxonberg/server/mud/lib/persistence/Collections';
 import { CraftingApi, type CraftRequest } from '@saxonberg/server/mud/api/crafting';
 import { DocumentApi } from '@saxonberg/server/mud/api/document';
@@ -170,6 +171,7 @@ function contentRows(): Row[] {
     ...yamlDir('trade-winemaking', 'trade/winemaking/idea/material/kind', '/trade/winemaking/idea/material/kind'),
     ...yamlDir('trade-winemaking', 'trade/winemaking/thing', '/trade/winemaking/thing'),
     ...yamlDir('trade-bottling', 'trade/bottling/idea/material', '/trade/bottling/idea/material'),
+    ...yamlDir('trade-bottling', 'trade/bottling/idea/material/kind', '/trade/bottling/idea/material/kind'),
     ...yamlDir('trade-bottling', 'trade/bottling/thing', '/trade/bottling/thing'),
     ...yamlDir('trade-bottling', 'trade/bottling/thing/kind', '/trade/bottling/thing/kind'),
     ...yamlDir('trade-farming', 'trade/farming/idea/material', '/trade/farming/idea/material'),
@@ -252,6 +254,7 @@ beforeAll(async () => {
     const [next] = pending.splice(i, 1);
     PerceptionApi.aromas().remember(next!.word, next!.data, next!.data.parent ? PerceptionApi.aromas().resolveKnown(next!.data.parent) : null);
   }
+  installSensations();
 
   vi.spyOn(DocumentApi, 'listOfKind').mockImplementation(async (kind: string) =>
     kind === 'archetype'

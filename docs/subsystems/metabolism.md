@@ -594,6 +594,25 @@ with no rule written for it. The ladder is its own, `1 · 3 · 10 · 30 · 100`,
 runs close to linear where smell is compressive. A payload's `salinityPpt` outranks the
 row, so a well going salty can be tasted.
 
+**What a mouth feels is a list any pack extends.** Heat, cool, dryness and fizz are neither tastes nor smells, so each is
+a `sensation` document (`content/sensations/<word>.yaml`, named by path, served by `SensationCatalogue` as
+`PerceptionApi.sensations()`): a threshold, a curve, and the words it is said in at each strength, unsaid below the first.
+A material says which it brings in g/kg through `MouthfeelMixin`, which only the classes whose members have one compose
+(`BracingDrink`, `PungentHerb`). ⭐ Two are never authored: alcohol's `burn` is worked out from the dose and fat's `rich`
+from the nutrient amounts (`BlendLabel.notes`), so no row says either twice. Two more are the food's own temperature:
+`scalding` from `eating.scaldingK` and `stone-cold` under `eating.stoneColdK`, only of a dish whose recipe serves it hot
+(`Recipe.isServedHot`: a plate worked over a fire, unless the row says `servedHot: false`; anything else that says
+`true`). A row with `habituates: true` (chili's heat) is felt at `strength / (1 + 0.05 × times had)`. Liking reads them all
+with the tastes. A mouth names the four strongest things in a mouthful and leaves out a trace beside three plainer ones
+(`Savor.tastePhrases`); what goes unsaid still counts in the liking and is still learned.
+
+**A burnt tongue** (`Condition/metabolism/burnt-tongue`) reads nothing: `taste`, `eat` and `drink` say *Your tongue is too
+sore to taste much.*, nothing is relished or learned, and nothing warns of rot either. `Palate.scaldTongue(food)` lays it
+on for food at `eating.scaldingK` or over, for `eating.soreTongueS` (30 game minutes).
+
+A first mouthful after a restart may name things nobody has loaded, so `taste`, `eat` and `drink` all await
+`Palate.settleMouthful(food)` first.
+
 **Tasting is contact and has a cost.** `PalateMixin.taste` takes a real mouthful, on the
 same path as eating: a sip out of a vessel, a bite off edible matter, or a lick of a solid
 that would do something (`mustBeTastable`). A dose scales by the mouthful, and a caustic

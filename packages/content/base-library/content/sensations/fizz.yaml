@@ -1,0 +1,7 @@
+# The prickle of dissolved carbon dioxide, g/kg. A soda holds about 7, a
+# sparkling wine 11, a cask ale 2.
+threshold: 0.4
+liking: { peak: 1, width: 1.5, valence: 1 }
+words:
+  - [3, faintly fizzy]
+  - [10, fizzy]

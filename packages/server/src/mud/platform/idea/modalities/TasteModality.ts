@@ -6,11 +6,16 @@
  * fraction, so a pinch of salt in a pot reads barely, brine overpoweringly, and
  * a little quinine reads clearly through a lot of sugar with no rule written
  * for it.
+ *
+ * What a mouth feels adds up the same way (a drop of chili oil through a pot),
+ * and one thing more is read off the food itself: how hot it is, of a dish
+ * that is served hot.
  */
 
 import { Modality } from '../../../lib/perception/Modality';
 import { Smell, type SmellSourceRef } from '../../../lib/perception/Smell';
 import type { Flavor, TasteNote } from '../../../lib/perception/Flavor';
+import { KernelSensations } from '../../../lib/perception/Sensation';
 import { TASTE_THRESHOLDS } from '../../../lib/material/Material';
 import type Material from '../../../lib/material/Material';
 import { DissolvedAromatics } from '../../../lib/metabolism/DissolvedAromatics';
@@ -22,12 +27,33 @@ import { StuffApi } from '../../../api/stuff';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import { PerceptionApi } from '../../../api/perception';
 import { MaterialApi } from '../../../api/material';
+import { CraftingApi } from '../../../api/crafting';
+import { AppApi } from '../../../api/app';
+import { AppSettingKeys } from '../../../lib/config/AppSettings';
+import { TemplatePaths } from '../../../lib/paths';
 
 /**
  * Salt in a kilogram of food cured as far as a cure goes (`solute` 1), g. A
  * salted ham (0.55) holds about 33, sea water's salt, which is what one tastes of.
  */
 const CURE_SALT_G_PER_KG = 60;
+
+/**
+ * How strongly a dish at the edge of scalding, or of stone cold, reads: well
+ * clear of what a dull tongue misses, and a kelvin more for each past it.
+ */
+const TEMPERATURE_OU = 30;
+
+/** Numeric AppSetting read, falling back to the seeded literal. */
+function dial(key: string, fallback: number): number {
+  try {
+    const n = Number.parseFloat(AppApi.setting(key));
+    return n > 0 ? n : fallback;
+  } catch {
+    // @quiet no settings store (a unit fixture): the seeded literal stands
+    return fallback;
+  }
+}
 
 export class TasteModality extends Modality {
   /** What a mouthful of `thing` holds; empty for what is not in reach of a tongue. */
@@ -66,11 +92,13 @@ export class TasteModality extends Modality {
     }
 
     const amounts = new Map<string, number>();
-    for (const { fraction, tastes, smells } of new BlendLabel(payload, material).notes()) {
+    const felt = new Map<string, number>();
+    for (const { fraction, tastes, smells, sensations } of new BlendLabel(payload, material).notes()) {
       for (const tag of tastes) {
         amounts.set(tag.type, (amounts.get(tag.type) ?? 0) + tag.amount * fraction);
       }
       for (const tag of smells) add(tag.aroma, tag.strength * fraction);
+      for (const tag of sensations) felt.set(tag.type, (felt.get(tag.type) ?? 0) + tag.amount * fraction);
     }
     // ⭐ A cure is tasted: what it took up is salt.
     const solute = payload?.water?.solute ?? 0;
@@ -90,6 +118,41 @@ export class TasteModality extends Modality {
     const tastes: TasteNote[] = [...amounts.entries()]
       .map(([type, amount]) => ({ type, ou: amount / (TASTE_THRESHOLDS[type] ?? 1) }))
       .sort((a, b) => b.ou - a.ou);
-    return { tastes, aromas: Smell.of(aromas) };
+    const feelings: TasteNote[] = [];
+    for (const [type, amount] of felt) {
+      const row = PerceptionApi.sensations().resolve(type);
+      if (row) feelings.push({ type, ou: row.strengthOf(amount) });
+    }
+    const temperature = this.temperatureNote(thing, payload, material);
+    if (temperature && PerceptionApi.sensations().resolve(temperature.type)) feelings.push(temperature);
+    feelings.sort((a, b) => b.ou - a.ou);
+    return { tastes, sensations: feelings, aromas: Smell.of(aromas) };
+  }
+
+  /** Whether `food` is hot enough to burn a tongue that hurries it. */
+  public scalds(food: Stuff): boolean {
+    return MixinApi.isThermal(food) && food.getTemperature().rawValue() >= this.scaldingK();
+  }
+
+  private scaldingK(): number {
+    return dial(AppSettingKeys.eatingScaldingK, 345);
+  }
+
+  /**
+   * ⭐ Scalding, or stone cold: said only of a dish its recipe serves hot (or
+   * a cooked one that is nobody's recipe), so an ice is not stone cold and a
+   * loaf on the shelf is only a loaf.
+   */
+  private temperatureNote(food: Stuff, payload: BulkPayload | null, material: Material | null): TasteNote | null {
+    if (!MixinApi.isThermal(food)) return null;
+    const recipeId = payload?.recipeId;
+    const servedHot = recipeId
+      ? CraftingApi.recipes().getRecipe(recipeId)?.isServedHot() === true
+      : material?.getTemplatePath() === TemplatePaths.genericCooked;
+    if (!servedHot) return null;
+    const over = food.getTemperature().rawValue() - this.scaldingK();
+    if (over >= 0) return { type: KernelSensations.SCALDING, ou: TEMPERATURE_OU + over };
+    const under = dial(AppSettingKeys.eatingStoneColdK, 283) - food.getTemperature().rawValue();
+    return under > 0 ? { type: KernelSensations.STONE_COLD, ou: TEMPERATURE_OU + under } : null;
   }
 }

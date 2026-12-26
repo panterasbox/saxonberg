@@ -1,15 +1,14 @@
 # Ginger beer — bottling's. `carbonated`: a drink built on it fizzes (the derived payload carries the tag).
-class: /platform/idea/material/LiquidFood
+extends: /trade/bottling/idea/material/kind/soda
 data:
   smells: [{ aroma: /base-library/aromas/food/spice/ginger, strength: 200 }]
   tastes: [{ type: sweet, amount: 90 }]
+  # Carbon dioxide, g/kg: softer than a soda.
+  sensations: [{ type: /base-library/sensations/fizz, amount: 5.5 }]
   name: ginger beer
   keywords: [beer, ginger-beer, ginger]
   appearance: "cloudy, spicy ginger beer"
   density: 1040
-  thermalConductivity: 0.5
-  specificHeat: 3800
-  nutrients: ["water", "sugar"]
   nutrientAmounts: { water: 900000, sugar: 90000 }
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 3.2

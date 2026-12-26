@@ -1,5 +1,5 @@
 # Mint — produce's food material; tag `mint` is the recipe category (a garnish slot, a press's item slot, the par sheet).
-class: /platform/idea/material/EdibleHerb
+class: /platform/idea/material/PungentHerb
 data:
   smells: [{ aroma: /base-library/aromas/living/green/mint, strength: 1000 }]
   name: mint
@@ -12,6 +12,8 @@ data:
   # DISH tastes like — `taste` derives that from what went in, projected
   # through the taster's own palate. See docs/subsystems/crafting.md.
   tastes: [{ type: bitter, amount: 0.02 }]
+  # Menthol, g/kg of the leaf.
+  sensations: [{ type: /base-library/sensations/cool, amount: 0.15 }]
   # ⭐ Spoilage (docs/subsystems/spoilage.md): the microbial growth rate is
   # `μ_max · f_T(T) · f_aw(a_w)`. `spoilActivationEnergy` (J/mol) is how
   # steeply this food answers to warmth; `waterActivity` is how much of its

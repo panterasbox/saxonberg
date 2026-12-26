@@ -51,8 +51,8 @@
 import type { BulkPayload } from '../bulk/Bulkable';
 import type { ToxinTag } from './Metabolic';
 import type Material from '../material/Material';
-import type { TasteTag } from '../material/Edibility';
-import type { OdorTag } from '../perception/Aroma';
+import type { RawNotes } from '../material/Kinetics';
+import { KernelSensations, type SensationTag } from '../perception/Sensation';
 import { MaterialApi } from '../../api/material';
 import { MixinApi } from '../../api/mixin';
 import { TemplatePaths } from '../paths';
@@ -95,11 +95,9 @@ export interface FoodPart {
   changes?: Readonly<Record<string, number>>;
 }
 
-/** What one part of a food tastes and smells of, and its share of the mass. */
-export interface FoodNotes {
+/** What one part of a food does to a mouth and a nose, and its share of the mass. */
+export interface FoodNotes extends RawNotes {
   fraction: number;
-  tastes: readonly TasteTag[];
-  smells: readonly OdorTag[];
 }
 
 /** What one payload over one held material feeds you and poisons you with. */
@@ -139,7 +137,7 @@ export class BlendLabel {
   }
 
   /**
-   * ⭐⭐ What each part tastes and smells of NOW: its row's own notes, moved by
+   * ⭐⭐ What each part tastes, smells and feels of NOW: its row's own notes, moved by
    * what heat has done to it (`Kinetics.flavorOf`). The tongue and the nose
    * both read this, so a note cannot reach one and miss the other.
    */
@@ -148,10 +146,27 @@ export class BlendLabel {
       const raw = {
         tastes: MixinApi.hasEdibility(material) ? material.getTastes() : [],
         smells: MixinApi.hasOdor(material) ? material.getSmells() : [],
+        sensations: this.feltIn(material),
       };
       const kinetics = MixinApi.hasKinetic(material) ? material.getKinetics() : null;
       return { fraction, ...(kinetics?.flavorOf(raw, changes) ?? raw) };
     });
+  }
+
+  /**
+   * What a material does to a mouth, g/kg: what its row says, and the two no
+   * row may say twice. ⭐ Alcohol burns by the ethanol in its dose, and fat is
+   * rich by the fat on its label.
+   */
+  private feltIn(material: Material): SensationTag[] {
+    const felt: SensationTag[] = MixinApi.hasMouthfeel(material) ? [...material.getSensations()] : [];
+    const dose = MixinApi.hasToxicity(material) ? material.getToxicity().find((t) => t.type === 'alcohol') : undefined;
+    if (dose && dose.amount > 0) {
+      felt.push({ type: KernelSensations.BURN, amount: dose.amount / MaterialApi.servingKgOf(material) });
+    }
+    const fatMg = MixinApi.hasEdibility(material) ? (material.getNutrientAmounts().fat ?? 0) : 0;
+    if (fatMg > 0) felt.push({ type: KernelSensations.RICH, amount: fatMg / 1000 });
+    return felt;
   }
 
   /** Whether anything went in that the record names. */

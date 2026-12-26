@@ -253,6 +253,7 @@ it reuses or generalizes.
 | N20 | `Portioned.takeAway` (D69); recipe key `pours` (D70) | method + schema key | *slices* | `get … from` and the menu line are shipped |
 | N22 | `Bite` (`S/lib/metabolism/Bite.ts`); `Metabolic.roomFor(phase)` | value class · method | — | W3. *Genuinely new*: D8 asks `eat` and `eatFood` to share the arithmetic and `taste` had a third copy; searched `S/lib/metabolism`, `Bulkable`, `Quantity`. `roomFor` is `ingest`'s own cap, named |
 | N23 | `MakeupFold` (`S/lib/material/MakeupFold.ts`); `MaterialApi.advanceMakeup`; `Fresh.imparted` + `getImparted`/`setImparted`; `BLACKENING`; `KineticMixin` on `Flesh` | value class · Api static · field + 2 methods · constant · composition | *a dish's record* | W4. `MakeupFold` replaces four hand-written copies of one fold; `advanceMakeup` sits beside `foldMakeup`; `imparted` is D14's field, in the payload's own words |
+| N24 | `MouthfeelMixin` (`S/lib/material/Mouthfeel.ts`), composed by two material classes, `BracingDrink` and `PungentHerb` | capability + classes | *edibility* | *genuinely new*, in place of N16's field: a capability of a material as `Odor` and `Toxicity` are. On `EdibilityMixin` about 200 foods would answer with an empty list (P2). |
 | N18 | `testharness palate-stage` · `testharness body-need`; `scripts/flavor-census.ts` | test tools | — | tools the drive owes (see *Test & gate strategy*) |
 | N19 | setting `sleep.fairNight`; settings `eating.*` | settings rows | — | dials beside the shipped `sleep.goodNight` |
 
@@ -602,11 +603,11 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
 ### Sensations (W5)
 
 - **D16 — A sensation is a row; a food states which and how much.** `sensations: [{ type, amount }]` on the material
-  beside `tastes`; rows in `C/base-library/content/sensations/`: `heat` (capsaicin), `cool` (menthol), `dry`
+  beside `tastes` (⚠ re-planned in W5: on its own capability, `MouthfeelMixin`); rows in `C/base-library/content/sensations/`: `heat` (capsaicin), `cool` (menthol), `dry`
   (astringency), `fizz`, `burn` (ethanol), `rich` (fat). `burn` and `rich` are **derived**: the material's alcohol
   dose and fat amount feed them, so no row authors either twice.
 - **D17 — Temperature is a sensation the food does not author.** `flavorOf` adds `scalding` above 345 K and
-  `stone-cold` below 283 K for a food whose kind is served hot (the material kind's `servedHot: true`), from the
+  `stone-cold` below 283 K for a food whose kind is served hot (⚠ re-planned in W5: `Recipe.isServedHot`), from the
   host's own temperature.
 - **D18 — Liking reads them through the same curve machinery** (`HedonicCurve` on the row); they join the notes list
   `Palate.liking` already walks. The new words in the requirements are the rows' ladders.
@@ -931,7 +932,9 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
 | `flavor` clause, `advanceParts` | `KineticChange` / `Kinetics` (value classes on material rows) | a clay or glaze row never states `flavor`; the walk skips a part whose material has no kinetics |
 | `changesCheckedS` | `BulkPayload`, declared from `Kinetics.ts` | absent on every non-food pool (sparse, like `dose`) |
 | smoke on a solid | `Provision` (every food can be smoked) | not `Thing`, not `Good` |
-| `sensations`, `pinch`, `servedHot` | `EdibilityMixin` (materials that are food) | not `Material` |
+| `pinch` | `EdibilityMixin` (materials that are food) | not `Material` |
+| `sensations` | `MouthfeelMixin`, on `BracingDrink` and `PungentHerb` only (W5) | every host has one: on `EdibilityMixin` about 200 foods would have answered with an empty list |
+| `servedHot` | `Recipe` (W5) | a dish's kind is its recipe |
 | `PortionedMixin` | `PortionedFood`, `Loaf`, `Wheel` | **not `Provision`**: an egg or a lime would answer *cannot be cut* forever. No guard re-narrows: every host is a whole. |
 | meal start, bites, `currentMeal`, the `look` line | `EatingMixin` on `Creature` | P13: a state of the body, so an NPC has it too. An animal composes the mixin and never starts a meal because the meal arm needs `Engaged` (on `Character`); that is a narrowing **inside the act**, noted: the alternative is splitting `EatingMixin` into a creature half and a person half, which P21 does not yet earn (about eight new members). |
 | `declines` and its three methods | `DietaryMixin` on `Character` | every person may say so; an animal's diet is its species' and stays there |
@@ -1449,6 +1452,78 @@ catalogue, `S/lib/material/Edibility.ts`, `TasteModality`, `Palate.ts` (notes on
 exist). Census run 4. *Depends on:* W2. *Independent of:* W3, W4. *Commit:* `feat(food): heat, cool, dry, fizz,
 burn, rich and temperature in the mouth`.
 
+**W5 done (2026-12-25).** A mouth now feels a food as well as tasting it. *Where it lives:* the `sensation` kind and eight base-library rows; `Sensation` (threshold, curve,
+the row's own words); `SensationCatalogue` at `PerceptionApi.sensations()`; `MouthfeelMixin` on the material; `BlendLabel.notes()`; `TasteModality.flavorOf`; `Palate.tongue` and
+`Savor.tastePhrases`. No row authors `burn` (from the alcohol dose) or `rich` (from the fat).
+
+*Re-planned here, because the premise was wrong:*
+- **`sensations` is not on `EdibilityMixin`.** It would have left a blank on about 200 foods that have none. It is its own capability, `MouthfeelMixin`, which two new material classes
+  compose: `BracingDrink` (bubbles, tannin) and `PungentHerb` (mint; **W10's chili, pepper, mustard and ginger name it**). `lint:material-classes` fell 6494 → 6489.
+- **`servedHot` is the recipe's, not a material's.** A cooked dish has no material of its own (the fixed-vocabulary rule), and a sack of dry tea is not a cold drink. `Recipe.isServedHot()`: a
+  plate worked over a fire is, unless its row says `servedHot: false` (custard and the two stewed fruits do); anything else only if it says `true` (coffee, tea). A cooked dish that is nobody's
+  recipe counts. **W9 and W11: an ice or a salad needs nothing; a dish cooked and eaten cold says `servedHot: false`; a pizza says `true`.**
+- **Temperature is two rows as well** (`scalding`, `stone-cold`), so their words and how they are liked are data like the rest.
+
+*Decided:*
+- **The rule for a long line.** A mouth names the four strongest things in a mouthful, tastes first and then what it feels, each strongest first; and it leaves out a trace (a taste under three
+  times its threshold) when three plainer things are named. What goes unsaid still counts in the liking and is still learned. A sensation has no word at all below its first rung.
+- **Fizz does not go flat, and nothing was invented for it**: no mechanism takes gas out of a glass. Chili surviving the pot needs no row (nothing fades it). Mint's cool fades when herbs get kinetics (W10b).
+- ⭐ **A dish comes to the table as hot as it was cooked** (`warmDish`, both routes), at most at water's boil, and warms the bowl. It was not in the plan and nothing worked without it: every
+  plated dish was minted at the temperature of the room, so `scalding` could never be said and a stew straight off the fire in a cold kitchen read *stone cold* (seen in the world). All thirteen
+  plated dishes come out at 347 to 355 K, one at 317; the food is spooned in (`mixPour(…, 'ladled')`), because poured in it cracked a glazed bowl on the first serving; so **a dish eaten the moment it is served is scalding, and liked a little less, until it has stood a while.** ⚠ W16's step 25
+  needs this. ⚠ Hands that carry something into a hot dish now carry it into heat that kills it, which is true, and leaves cold food the hazard. The census reads everything at 293 K.
+- **Ale and lager are flat.** Only `cask-ale` is carbonated, because a cask conditioning is what makes it so; its row says a little.
+- `burn` turns against you past a warming strength, so neat gin is liked less than a cocktail; fat past a cream's does the same.
+- The five sodas share a new `kind/soda` in bottling (`lint:row-repeats` ideas 1740 → 1732).
+- **`taste`, `eat` and `drink` all wait for a cold mouthful now** (`Palate.settleMouthful`): `eat` and `drink` used to read whatever happened to be loaded.
+
+*The burnt tongue (G9).* `Condition/metabolism/burnt-tongue`; `eating.scaldingK` 345, `eating.stoneColdK` 283, `eating.soreTongueS` 1800. While it lasts the approved line stands in for the taste
+in `taste`, `eat` and `drink`; nothing is relished or learned, and rot gives no warning. ⚠ **Nothing in play burns a tongue yet.** W16 calls `palate.scaldTongue(food)` when food is hurried (it
+asks the temperature itself and answers whether it burned) and says *You hurry a mouthful of the soup, and it burns your tongue.* on `true`; do it **after** the mouthful is read, or the bite that burns is not tasted.
+
+⛔ **`lint:boundary-roles` is red, 53 against a ceiling of 52, on purpose.** `SensationCatalogue` must be `commons` like every other document family's catalogue, or `taste` dies inside a circle; the
+gate's own answer is to raise the ceiling with a caller audit, and this build's rules name the only two rises it may make. Not raised; the lead decides. **W17's `PlaceSettingCatalogue` will want one more.**
+The audit, if it is agreed: *readers are `TasteModality.flavorOf`, `Palate` and a material's `setSensations`, on every `taste`, `eat` and `drink` inside any circle; a per-parcel copy of "fizz" would be absurd.*
+
+*The bar, before and after* (`flavor-census-after-w5.md`). The smells are unchanged, so only the tongue is shown.
+
+| drink | before | after | liking | why |
+|---|---|---|---|---|
+| Martini | barely bitter, barely sour | barely bitter, barely sour, burning on the way down | 0.76 → 0.67 | near neat gin, 26 g of alcohol in 70 ml |
+| Gin & tonic | clearly sweet, faintly bitter | clearly sweet, faintly bitter, faintly fizzy | 0.70 → 0.79 | tonic is three quarters of it; the gin is too thin to warm |
+| Negroni | strongly bitter, clearly sweet, faintly sour | strongly bitter, clearly sweet, faintly sour, warming | 0.72 → 0.74 | three short pours of drink, no mixer |
+| Tom Collins | clearly sour, clearly sweet | clearly sour, clearly sweet, faintly fizzy | 0.93 → 0.98 | half soda water |
+| Gimlet | clearly sweet, strongly sour | clearly sweet, strongly sour, warming | 0.78 → 0.79 | a short drink |
+| Vodka soda | barely salty | fizzy | 1.00 → 1.00 | the soda, and nothing sweet to hide the vodka |
+| Moscow mule | clearly sweet, clearly sour | clearly sweet, clearly sour, faintly fizzy | 1.00 → 1.00 | ginger beer, softer than a soda |
+| Cosmopolitan | strongly sour, clearly sweet, barely bitter | strongly sour, clearly sweet, warming | 0.90 → 0.90 | a short drink; the trace of bitter gives way; the cranberry's tannin is too thin to feel |
+| Screwdriver | clearly sweet, clearly sour | *the same* | 0.99 → 1.00 | the vodka is thinned past feeling; no word |
+| Old fashioned | clearly sweet, faintly bitter | clearly sweet, faintly bitter, warming | 0.73 → 0.73 | neat whisky and sugar |
+| Whiskey sour | strongly sour, clearly sweet | strongly sour, clearly sweet, warming | 0.91 → 0.96 | a short drink |
+| Manhattan | clearly sweet, faintly bitter, faintly sour | clearly sweet, faintly bitter, faintly sour, burning on the way down | 0.85 → 0.80 | whisky and vermouth, neither thinned |
+| Whiskey ginger | clearly sweet | clearly sweet, faintly fizzy | 1.00 → 1.00 | ginger beer |
+| Daiquiri | strongly sour, clearly sweet | strongly sour, clearly sweet, warming | 0.82 → 0.83 | a short drink |
+| Mojito | strongly sour, faintly sweet | strongly sour, faintly sweet, faintly fizzy, faintly cool | 0.79 → 0.87 | half soda, and a sprig of mint |
+| Dark & stormy | clearly sweet | clearly sweet, faintly fizzy | 0.98 → 1.00 | ginger beer |
+| Cuba libre | clearly sweet, faintly bitter, barely sour | clearly sweet, barely bitter, barely sour, faintly fizzy | 0.95 → 0.99 | cola; the trace of sour gives way |
+| Margarita | strongly sour, clearly sweet, barely bitter | strongly sour, clearly sweet, warming | 0.80 → 0.79 | a short drink; the trace of bitter gives way |
+| Paloma | clearly sweet, clearly sour, faintly bitter | clearly sweet, clearly sour, faintly fizzy | 0.90 → 0.96 | grapefruit soda |
+| Aperol spritz | strongly bitter, faintly sweet, faintly sour | strongly bitter, faintly sweet, faintly sour, fizzy | 0.67 → 0.74 | sparkling wine and soda |
+| Coffee | strongly bitter, faintly sour | *the same* | 0.06 → 0.06 | nothing in it is felt; in a hot mug it would also say *scalding* |
+| Pint | clearly bitter, barely sweet, barely sour | *the same* | 0.26 → 0.27 | the house ale is flat until a cask conditions it, and too weak to warm |
+| Glass of red | clearly sour, barely bitter | clearly sour, faintly dry, warming | 0.72 → 0.75 | its tannin, and 14 g of alcohol; the trace of bitter gives way |
+| Glass of white | clearly sour, barely bitter | clearly sour, barely bitter, warming | 0.72 → 0.77 | its alcohol; no tannin worth a word |
+| Glass of sparkling | clearly sour, barely bitter | clearly sour, fizzy, warming | 0.72 → 0.83 | six atmospheres of gas |
+| Soft drink | clearly sweet, faintly bitter, barely sour | clearly sweet, faintly bitter, fizzy | 0.83 → 0.90 | cola |
+
+*Seen in a world* (own port, the database kept over a restart): the first `taste` after the restart, *You take a small sip from a bottle of gin. It tastes barely bitter and burning on the way down.*;
+a gin and tonic strained by hand, *faintly sweet, faintly bitter, and fizzy*; a red wine, *faintly sour, barely bitter, and faintly dry*; a pot of meat and roots plated at 346 K, *faintly sweet, clearly
+umami, and scalding*, and the same bowl at 278 K, *stone cold*; then the sore tongue in `taste` and `eat`. The bar itself pours nothing on a fresh boot (its rail is empty for some game hours), so no drink was ordered.
+
+*Words chosen here, for the owner to read* (the approved ones are the top rung of each ladder): **faintly spicy · clearly spicy** (below *hot enough to make your eyes water*) · **faintly cool** ·
+**faintly dry** · **faintly fizzy** · **faintly rich** · and alcohol's burn, which had no approved words at all: **warming · burning on the way down**. The condition reads **burnt tongue** (`assess me`:
+*You have burnt tongue.*). `help taste` gained a sentence naming what a mouth feels.
+
 **W6 — what a recipe can say.** D20–D27. *Files:* `S/lib/craft/{Recipe,ManualBuild}.ts`, `S/api/crafting.ts`,
 `CraftingLogic.ts` (slot matching, `collectCandidate`, `buildFit`, `matchBuild`, `stampBatch`'s stages),
 `S/lib/craft/CraftingDecline.ts` + reason rows, cooking's `cook.yaml` and controller, cookware rows, the testbed
@@ -1568,7 +1643,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W2~~ | done | 2 h 05 min | measured: server `tsc` 4–6 min (once blocked by a sibling's); `test:near` 25 min on a loaded box (585 files); 18 packs' vitest 11 min; one owned wire world 6 min to boot after `reset:db`, then `WIRE_KEEP_WORLD=1` and `WIRE_SERVER_URL` to try again without a boot |
 | ~~W3~~ | done | about 1 h 25 min | measured: server `tsc` 6 min 17 s; 15 packs' vitest 15 min one after another; the census 1 min 30 s; one boot after `reset:db` 12 min beside `test:near`; `test:near` 26 min (786 files) |
 | ~~W4~~ | done | about 2 h 50 min | measured: server `tsc` 3 min 52 s and 6 min 12 s alone (one run of 14 min was killed by the load guard and is void); 21 packs' vitest 12 min one after another; the census 2 to 4 min; two boots 17 min each beside `test:near`, itself 49 min (811 server files) |
-| W5–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
+| ~~W5~~ | done | about 2 h 10 min | measured: server `tsc` 3 min 48 s and 3 min 59 s alone; the census 1 min 15 s to 2 min 11 s; boots 8 min after `reset:db`, 5 min on the kept database, 12 min beside three siblings; 12 packs' vitest about 6 min |
+| W6–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 

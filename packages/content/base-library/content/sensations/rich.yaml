@@ -1,0 +1,8 @@
+# Fat on the tongue, g/kg. ⭐ Derived from the fat a material already states
+# (its nutrient amounts), so no row authors it: milk carries 35, a fatty cut
+# 150, butter 800.
+threshold: 12
+liking: { peak: 1, width: 0.9, valence: 1 }
+words:
+  - [3, faintly rich]
+  - [8, rich]

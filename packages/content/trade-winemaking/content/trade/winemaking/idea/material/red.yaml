@@ -1,6 +1,9 @@
 # Red wine — winemaking's. Category tags `wine`, `red`.
 extends: /trade/winemaking/idea/material/kind/wine
+class: /platform/idea/material/BracingDrink
 data:
+  # Tannin, g/kg, from the skins it stood on.
+  sensations: [{ type: /base-library/sensations/dry, amount: 2 }]
   name: red wine
   keywords: [red, wine]
   appearance: "a dark, full red wine"

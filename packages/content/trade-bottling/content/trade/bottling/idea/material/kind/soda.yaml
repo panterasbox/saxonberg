@@ -1,0 +1,15 @@
+# ⭐ The SODA kind — a mixer with gas forced into it. A member states its own
+# flavor, sugar and density, and its own fizz where it differs. Each keeps
+# the `carbonated` tag on its own list, so a drink built on it fizzes in the
+# glass (the derived payload carries the tag).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+abstract: true
+class: /platform/idea/material/BracingDrink
+data:
+  thermalConductivity: 0.5
+  specificHeat: 3800
+  nutrients: ["water", "sugar"]
+  # Carbon dioxide, g/kg: about three and a half volumes.
+  sensations: [{ type: /base-library/sensations/fizz, amount: 7 }]

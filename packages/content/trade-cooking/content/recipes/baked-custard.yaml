@@ -32,3 +32,5 @@ holdS: 1800
 maxHeatK: 380
 difficulty: standard
 discipline: cooking
+# Cooked, and as good cold.
+servedHot: false

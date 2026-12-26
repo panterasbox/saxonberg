@@ -2343,6 +2343,21 @@ async function applyTangibleOutput(
   }
 }
 
+/** What food keeps of the fire: the water in it boils, and holds it there. */
+const FOOD_HOTTEST_K = 373;
+
+/**
+ * ⭐ A dish comes to the table as hot as it was cooked (food-and-drink W5): the
+ * food goes into the bowl at the working's heat, never over what its own water
+ * boils at, and warms the bowl a spoonful at a time. ⚠ Before the food lands, as every calorimetric
+ * pour. Without it a stew straight off the fire was the temperature of the
+ * room, and in a cold kitchen it was stone cold.
+ */
+function warmDish(dish: Stuff, litres: number, material: Material, heatK: number): void {
+  if (!(heatK > 0) || !MixinApi.isThermal(dish)) return;
+  dish.mixPour(litres, material, Math.min(heatK, FOOD_HOTTEST_K), 'ladled');
+}
+
 /**
  * Domain seam — apply an **edible** output (cooking's plated dish): fill
  * the output's bulk slot with the recipe's authored food Material at the
@@ -2372,6 +2387,7 @@ async function applyEdibleOutput(output: Stuff, recipe: Recipe, w: Working): Pro
       `CraftingLogic: edible output material '${authored}' is not edible`,
     );
   }
+  warmDish(output, recipe.getOutputPortionL(), material, w.heatK);
   outSlot.setMaterial(material);
   outSlot.setAmount(Quantity.of(recipe.getOutputPortionL(), 'L'));
   const parts = inputParts(recipe, true, w.matched, w.matchedItems);
@@ -3511,6 +3527,8 @@ async function mintVessel(
       // recipe's is (`outputPortionL`) — never the pot's whole mass.
       amountL = Math.max(amountL, GENERIC_COOKED_PORTION_L);
     }
+    const plated = recipe ? recipe.getOutputApplication() === 'edible' : hasItems;
+    if (plated && charge === null) warmDish(vessel, amountL, material, effectiveHeatK);
     outSlot.setMaterial(material);
     outSlot.setAmount(Quantity.of(amountL, 'L'));
     if (authored && !MixinApi.hasEdibility(material)) {

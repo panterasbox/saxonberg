@@ -27,3 +27,5 @@ maxHeatK: 365
 medium: wine
 difficulty: standard
 discipline: cooking
+# As good cold as hot.
+servedHot: false

@@ -445,7 +445,7 @@ export interface Thermal {
    * own body (`mass × specific heat`), settling to the energy-weighted
    * temperature. Call BEFORE the litres land.
    */
-  mixPour(litres: number, material: Material, temperatureK: number): void;
+  mixPour(litres: number, material: Material, temperatureK: number, how?: 'poured' | 'ladled'): void;
   /** Deposit `joules` of heat, raising temperature by ΔT = Q / C + re-anchor. */
   depositHeat(joules: number): void;
   /** Time constant τ = R·C. */
@@ -1009,6 +1009,11 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       const step = Math.abs(k - this.stampedTemperatureK);
       const body = this as unknown as Stuff;
       if (step > 5 && MixinApi.isIntegrity(body)) body.sufferThermalShock(step, 0);
+      this.adoptTemperature(k);
+    }
+
+    /** Take `k` as the temperature from now on. */
+    private adoptTemperature(k: number): void {
       this.stampedTemperatureK = k;
       const nowS = this.thermalNowSeconds();
       if (nowS !== null) this.thermalClockStamp = nowS;
@@ -1032,8 +1037,16 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
      * poured into it, as a founder's unheated mould does. The step the
      * wall feels is the step to that mixed temperature. Must run BEFORE the
      * litres land (`C_held` is the pre-pour contents).
+     *
+     * ⭐ Food is `ladled`, not poured: a spoonful at a time warms the wall as
+     * it goes, so a hot stew settles at the same temperature and cracks no bowl.
      */
-    public mixPour(litres: number, material: Material, temperatureK: number): void {
+    public mixPour(
+      litres: number,
+      material: Material,
+      temperatureK: number,
+      how: 'poured' | 'ladled' = 'poured',
+    ): void {
       assertFiniteNonNeg(temperatureK, "ThermalMixin.mixPour");
       if (!(litres > 0)) return;
       if (!this._thermalReconciling) this.reconcileThermal();
@@ -1045,11 +1058,12 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
         MixinApi.isBulkable(self) && self.hasInteriorBulk() ? this.contentsCapacity(self) : 0;
       const resident = held + this.bodyCapacity();
       const total = incoming + resident;
-      this.setContentsTemperature(
+      const mixedK =
         total > 0
           ? (incoming * temperatureK + resident * this.stampedTemperatureK) / total
-          : temperatureK,
-      );
+          : temperatureK;
+      if (how === 'ladled') this.adoptTemperature(mixedK);
+      else this.setContentsTemperature(mixedK);
     }
 
     /** The vessel's own body — `mass × specificHeat` (J/K), its contents aside. */

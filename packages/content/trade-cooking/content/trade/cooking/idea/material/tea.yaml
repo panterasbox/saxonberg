@@ -5,7 +5,7 @@
 #
 # Its own figures, not coffee's: brewed tea is water with a little leaf in
 # it, so its heat and conduction are water's at room temperature.
-class: /platform/idea/material/LiquidFood
+class: /platform/idea/material/BracingDrink
 data:
   smells: [{ aroma: /base-library/aromas/food/herbal, strength: 600 }]
   name: tea
@@ -17,6 +17,8 @@ data:
   # ⭐ The basic tastes (closed five-word set): a black tea is bitter and a
   # little sour from its tannins.
   tastes: [{ type: bitter, amount: 0.4 }, { type: sour, amount: 0.2 }]
+  # Tannin, g/kg.
+  sensations: [{ type: /base-library/sensations/dry, amount: 1.1 }]
   # A black tea brews a little acid; dried, as the sack holds it, the leaf
   # keeps — staling is oxidation, not microbes, and the gauge says nothing.
   ph: 5

@@ -20,9 +20,8 @@ import { VisionModality } from '../../../../platform/idea/modalities/VisionModal
 import { SmellModality } from '../../../../platform/idea/modalities/SmellModality';
 import { HearingModality } from '../../../../platform/idea/modalities/HearingModality';
 import { TouchModality } from '../../../../platform/idea/modalities/TouchModality';
-// ⭐ One twin for the three that add no behaviour — taste, verbal-ESP
-// and emotive-ESP were each an empty `extends Modality {}` in a file of
-// their own. The four that override `signalAt` keep their classes.
+import { TasteModality } from '../../../../platform/idea/modalities/TasteModality';
+// ⭐ One twin for the two that add no behavior: verbal-ESP and emotive-ESP.
 import { Modality as PlainModality } from '../../../../platform/idea/modalities/Modality';
 import { PerceptionApi } from '../../../../api/perception';
 
@@ -47,7 +46,7 @@ const MODALITY_SPECS: readonly ModalitySpec[] = [
   { name: 'smell', family: 'field', modality: 'smell', factory: () => new SmellModality() },
   { name: 'sound', family: 'field', modality: 'hearing', factory: () => new HearingModality() },
   { name: 'touch', family: 'contact', modality: 'touch', factory: () => new TouchModality() },
-  { name: 'taste', family: 'contact', modality: 'taste', factory: () => new PlainModality() },
+  { name: 'taste', family: 'contact', modality: 'taste', factory: () => new TasteModality() },
   { name: 'verbal-esp', family: 'field', modality: 'verbal-esp', factory: () => new PlainModality() },
   { name: 'emotive-esp', family: 'field', modality: 'emotive-esp', factory: () => new PlainModality() },
 ];
