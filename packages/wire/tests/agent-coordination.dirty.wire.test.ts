@@ -20,7 +20,7 @@ import {
   Session,
   declareFile,
   uniqueHandle,
-  expectOk,
+  hand,
   expectRefused,
 } from '../src/harness';
 import type { CommandResult } from '../src/harness';
@@ -116,9 +116,8 @@ async function beat(keyword: string, brain: string): Promise<void> {
 }
 
 /**
- * ⭐ **Stocking is SETUP, not the claim.** The rail ships EMPTY on purpose
- * (`business.yaml`: a fresh realm boots with nothing behind the bar and the
- * keeper buys against the par sheet), and restocking runs through carriage
+ * ⭐ **Stocking is SETUP, not the claim.** The rail opens stocked but
+ * for the lines its opening orders name (`place/bar.yaml`), and restocking runs through carriage
  * bounties over game hours — days of real time at 12×. The claim here is
  * *who the resolver picks and what the refusals say*, so the matter is put
  * on the rail directly and the coordination is driven against it.
@@ -158,6 +157,10 @@ beforeAll(async () => {
     committees: ['/world/lounge'],
   });
   await stockTheRail();
+  // ⭐ Setup too: the bar asks for the price before it asks who can make the
+  // drink (money-sweep #312), and a drive's character signs no Arrival Note —
+  // so the patron carries coin (forty zorkmids; a coin is a hundredth).
+  await hand(patron, '/stuff/thing/Coin', { quantity: 4_000 });
 }, 300_000);
 
 afterAll(() => {
@@ -355,7 +358,7 @@ suite('10–13 — the ladder, at a rail', () => {
     const { result, said } = await act(hire, `mix ${STANDARD}`);
     expectRefused(result);
     expect(
-      /haven't learned|work it by hand/i.test(said),
+      /never made one — the hands have to learn it/i.test(said),
       `the refusal names what is lacking and how to get it (got: ${said.slice(0, 200)})`,
     ).toBe(true);
   }, 120_000);
