@@ -293,7 +293,11 @@ async function davesTicket(s: Session): Promise<void> {
   expect(fetched, fetched).toMatch(/Dave comes out from the back\./);
   expect((await say(s, 'talk dave')).r.status).toBe('ok');
   await choose(s, /Looking for work\?/);
-  const handed = squash(await s.listen(6_000));
+  // His answer too comes when he gets to it: listen until he hands it over (≤ 60 s).
+  let handed = '';
+  for (let i = 0; i < 15 && !handed.includes("On the house. Don't get lost."); i++) {
+    handed += ` ${squash(await s.listen(4_000, { sinceDrain: true }))}`;
+  }
   expect(handed, handed).toContain("On the house. Don't get lost.");
 }
 
@@ -619,7 +623,12 @@ suite('standing — Make and Play: the blocking drive', () => {
     await advanceWorldClock('2 hours');
     // The lapse is found on a touch (`expireStale`): the poster reads the board.
     // ⚠ After a jump the world is busy bringing places current: a long reply window.
-    await b.cmd('job', { timeoutMs: 240_000 });
+    // B is rested first (a body asleep reads no board), and the read must have worked.
+    await rested(nameOf(b));
+    const read = await b.cmd('job', { timeoutMs: 240_000 });
+    const board = squash(await read.said());
+    note(`7 board: ${read.status} · ${flat(board).slice(0, 240)}`);
+    expect(read.status, board).toBe('ok');
     expectOk(await f.cmd('testharness setting contract.claimExpiryGameHours 48'));
     a = await Session.open(handle, { startLocation: PLAZA });
     open.set(handle, a);
