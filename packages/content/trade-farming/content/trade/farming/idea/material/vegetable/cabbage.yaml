@@ -1,6 +1,6 @@
-# Cabbage, raw. Squeaking leaves with a little sugar and a little mustard in
-# them. ⭐ Salted and shut away from the air it turns itself sour, on what
-# lives on its own leaves: a head of it is most of a winter's vitamin C.
+# Cabbage, raw. Squeaking leaves with a little sugar and a little mustard in them,
+# and a week's vitamin C in a head. ⭐ Salted and shut away from the air it turns
+# itself sour, on what lives on its own leaves.
 extends: /stuff/idea/material/kind/vegetable
 data:
   name: cabbage

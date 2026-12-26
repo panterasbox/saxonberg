@@ -4,6 +4,6 @@ data:
   shortDescription: tomato
   keywords: [tomato, tomatoes, produce]
   longDescription: |
-    A deep red tomato, still warm, ribbed at the stem and scarred with a brown line where it grew too fast after rain. It gives a little under the thumb.
+    A deep red tomato, ribbed at the stem and scarred with a brown line where it grew too fast after rain. It gives a little under the thumb.
   _materialPath: /trade/farming/idea/material/vegetable/tomato
   mass: 0.12

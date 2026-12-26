@@ -1898,6 +1898,7 @@ It tastes faintly sweet, barely bitter, and barely umami. It smells faintly of c
 It tastes clearly sour, faintly umami, and faintly sweet. It smells faintly of tomato. It is delicious.
 It tastes faintly umami, faintly sour, and faintly sweet. It smells faintly of tomato. … It is delicious.
 ```
+⚠ **What is not true yet:** an onion, a potato, a head of garlic and a squash go off nearly as fast as a lettuce. They keep a winter because they are asleep and alive, and nothing in the spoilage model says so; no row was given a false water activity to fake it. For the preservation slate.
 ⚠ **A defect W4 brought, found here and left (kernel):** in a brand-new database the world clock starts at 0, and `ThermalMixin.reconcileThermal` reads a stamp of 0 as *never touched*; its first touch asks the doneness for a reading, which asks the temperature again, for ever. Every food placed in the
 first second of a new world logs `ThermalMixin.restamp … Maximum call stack size exceeded` (493 of them) and keeps the default ambient until it is next moved or its room changes. Nothing else was seen to break. A guard around the first touch mends it; → **the next wave that opens `Thermal.ts`, or W19.**
 
