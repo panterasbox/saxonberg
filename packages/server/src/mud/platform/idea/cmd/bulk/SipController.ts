@@ -51,7 +51,8 @@ export default class SipController extends MouthfulController<SipModel> {
     // `fill` settle; a tap or a butt read unsettled said "nothing to sip"
     // from a source that had water in it.
     await fromSlot?.settle();
-    if (fromSlot && !fromSlot.isEmpty() && MixinApi.isPalate(giver)) await giver.settleMouthful(target);
+    const palate = MixinApi.isPalate(giver) ? giver : null;
+    if (fromSlot && !fromSlot.isEmpty()) await palate?.settleMouthful(target);
     if (fromSlot === null || fromSlot.isEmpty()) {
       const why = fromSlot?.whyEmpty() ?? null;
       MessageApi.scene(giver)
@@ -74,7 +75,7 @@ export default class SipController extends MouthfulController<SipModel> {
     const hostKg = fromSlot.getMassKg();
     // ⭐ A sip is a mouthful: the palate learns it as `drink`'s does, and the
     // glass has been drunk from.
-    if (MixinApi.isPalate(giver)) giver.takeMouthful(target);
+    palate?.takeMouthful(target);
     const result = BulkableApi.transfer(fromSlot, null, {
       kind: 'measure',
       litres: SIP_LITRES,

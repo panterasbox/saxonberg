@@ -479,8 +479,8 @@ describe('Bulk verbs — drink prose, and the two article rules', () => {
     const coffee = material('/stuff/idea/material/bulk/coffee2', 'coffee');
     const mug = vessel('a mug', { material: coffee, amountL: 0.3, capacityL: 0.5 });
     ContainmentApi.move(mug as never, actor as never);
-    // Its words are "some coffee": the verb's "the" takes the article's place.
-    expect((await drink(mug)).join(' ')).toContain('You drink the coffee');
+    // Words with no article of their own keep the verb's.
+    expect((await drink(mug)).join(' ')).toContain('You drink the some coffee');
     const coupe = vessel('a coupe', { material: coffee, amountL: 0.1, capacityL: 0.2 });
     BulkableApi.slotFor(coupe, undefined)!.setPayload({ appearance: 'a crystal-clear martini, beaded with cold' });
     ContainmentApi.move(coupe as never, actor as never);

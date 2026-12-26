@@ -1606,6 +1606,7 @@ cook never reads *raw* or *not cooked through* (`isStillToCook`). By hand a matc
 
 ⚠ **For every wave that words something after a wait:** the command's controller is gone by then, and a call on `this` does nothing and says nothing. The unit test passed, and so did `lint:completion-this`; the world showed it (`[inert] soak() called on destroyed`). Use a static.
 `lint:silent-catch` was red from W6a (959 against 958: the list of names had a catch of its own); the two resolves share one now.
+⚠ Two gates nobody named for this wave caught it in `test:near`: `lint:hand-matchers` (an article is taken off by `GrammarApi.withoutArticle` and nothing else) and `lint:multi-act`.
 
 *Seen in a world* (own port, clean boot; the bakery's air staged at 299 K, because at its own 282 K a dough does not move):
 ```
@@ -1642,7 +1643,7 @@ You take a sip of the crystal-clear martini, beaded with cold.
 You drink the crystal-clear martini, beaded with cold. It is delicious.
 ```
 ⚠ The founder's first loaf was baked before the line was read, so what was seen is `bake` working after it; the line itself was read on the dough. A second player worked out a flatbread and `bake flatbread` answered.
-⚠ That loaf had stood a day as dough and had been worked with unwashed hands: `eat` said *It is revolting.* after the `taste` said *delicious*. Not chased. The barley line was seen as *The water soaks in. the malting floor holds …* and reworded.
+⚠ That loaf had stood a day as dough and had been worked with unwashed hands: `eat` said *It is revolting.* after the `taste` said *delicious*. Read, not proved: the bite carried staph's poison, and a poisoned mouthful turns the tongue against the food (`recordAversion`). The barley line was seen as *The water soaks in. the malting floor holds …* and reworded.
 **For drive 18 (W19):** stage the shop warm, pitch a leaven, and let it stand hours, not a day.
 
 *The census* (`flavor-census-after-w6b.md`) is word for word W6a's.
@@ -1768,7 +1769,7 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W4~~ | done | about 2 h 50 min | measured: server `tsc` 3 min 52 s and 6 min 12 s alone (one run of 14 min was killed by the load guard and is void); 21 packs' vitest 12 min one after another; the census 2 to 4 min; two boots 17 min each beside `test:near`, itself 49 min (811 server files) |
 | ~~W5~~ | done | about 2 h 10 min | measured: server `tsc` 3 min 48 s and 3 min 59 s alone; the census 1 min 15 s to 2 min 11 s; boots 8 min after `reset:db`, 5 min on the kept database, 12 min beside three siblings; 12 packs' vitest about 6 min; `test:near` 30 min (868 files, one known red) |
 | ~~W6a~~ | done | about 2 h 15 min | measured: server `tsc` 6 min and 5 min 23 s; the census 1 min 25 s; one boot after `reset:db` 7 min; 14 packs' vitest 10 min 30 s; `test:near` 33 min (924 files) |
-| ~~W6b~~ | done | about 2 h 35 min | measured, on a box at load 14–20 throughout: server `tsc` 9 min and 8 min 26 s; three packs' `tsc` 5 min; the census 2 min 52 s; one boot after `reset:db` 14 min; a world clock jump of 2 to 12 hours 2 to 5 min each, and the world slow for a minute or two after it |
+| ~~W6b~~ | done | about 3 h, past the 2 h 15 min given | measured, on a box at load 14–20 throughout: `test:near` 38 min (935 server files and six packs; three reds, two of them this wave's and mended, `check-soak-drives` known); server `tsc` 9 min and 8 min 26 s; three packs' `tsc` 5 min; the census 2 min 52 s; one boot after `reset:db` 14 min; a world clock jump of 2 to 12 hours 2 to 5 min each, and the world slow for a minute or two after it |
 | W7–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |

@@ -7,6 +7,7 @@
 
 import { CommandController } from '../../../../lib/command/CommandController';
 import type { CommandModel } from '../../../../api/command';
+import { GrammarApi } from '../../../../api/grammar';
 import type { Savor } from '../../../../lib/perception/Flavor';
 
 export default abstract class MouthfulController<M extends CommandModel> extends CommandController<M> {
@@ -15,7 +16,7 @@ export default abstract class MouthfulController<M extends CommandModel> extends
    * article of their own (*a crystal-clear martini*), and this one takes its place.
    */
   protected static theDrink(appearance: string): string {
-    return `the ${appearance.replace(/^(?:an?|some|the) /i, '') || 'it'}`;
+    return `the ${GrammarApi.withoutArticle(appearance) || 'drink'}`;
   }
 
   /** How it went down, for this person. It feeds you either way. */

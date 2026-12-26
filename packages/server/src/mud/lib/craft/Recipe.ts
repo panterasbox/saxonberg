@@ -1121,7 +1121,8 @@ export class Recipe {
   asDish(choices?: readonly string[]): string {
     const name = this.getName().toLowerCase();
     const words = this.getOutputAppearance();
-    const said = words !== '' && !/^an? /i.test(words) ? name : GrammarApi.phrase(name).indefinite();
+    const bare = words !== '' && GrammarApi.withoutArticle(words) === words;
+    const said = bare ? name : GrammarApi.phrase(name).indefinite();
     return this.calledWith(said, choices);
   }
 
