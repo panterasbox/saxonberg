@@ -1,0 +1,11 @@
+# A shoe's UPPER — the boot upper's low sibling, cut and closed over the last.
+name: Shoe Upper
+keywords: [shoe-upper]
+inputSlots:
+  - { slot: stock, category: leather, minGrade: poor, kind: item, count: 1 }
+toolCapabilities: [mending]
+outputTemplate: /trade/tailoring/thing/shoe-upper
+outputMaterial: ''
+outputApplication: tangible
+difficulty: standard
+discipline: tailoring

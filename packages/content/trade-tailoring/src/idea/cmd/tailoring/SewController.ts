@@ -23,7 +23,8 @@ import type { CommandContext, CommandModel } from '@saxonberg/server/mud/api/com
 import type { MqlManyResult, MqlOneResult } from '@saxonberg/server/mud/api/mql';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
 import { Mml } from '@saxonberg/server/mud/api/mml';
-import CutPieces, { PATTERNS, type SewDone, type SewRefusal } from '../../../thing/CutPieces';
+import { CraftingDecline } from '@saxonberg/server/mud/lib/craft/CraftingDecline';
+import CutPieces, { type SewDone, type SewRefusal } from '../../../thing/CutPieces';
 
 type Composed = ReturnType<typeof Mml.compose>;
 
@@ -34,9 +35,8 @@ interface SewModel extends CommandModel {
 }
 
 /**
- * ⭐ The pattern's row, the carry and the mark are the pieces'
- * (`CutPieces.sewPlan` — controller-liquidity W11); the pattern words are
- * the view's closed list; this controller picks the best kit and words
+ * ⭐ The pattern, the kit it is in, the carry and the mark are the pieces'
+ * (`CutPieces.sewPlan` — controller-liquidity W11); this controller words
  * the plan.
  */
 export default class SewController extends ManualBuildController<SewModel> {
@@ -56,7 +56,7 @@ export default class SewController extends ManualBuildController<SewModel> {
       return;
     }
     const pattern = (model.pattern ?? 'shirt').trim();
-    const plan = pieces.sewPlan(giver, pattern, this.bestInstrument(model.kit, 'mending'));
+    const plan = pieces.sewPlan(giver, pattern, model.kit?.stuff ?? []);
     if (!plan.ok) {
       this.declineStep(context, SewController.refusalWords(plan), plan.reason);
       return;
@@ -73,7 +73,9 @@ export default class SewController extends ManualBuildController<SewModel> {
   protected static refusalWords(r: SewRefusal): Composed {
     switch (r.reason) {
       case 'unknown-pattern':
-        return Mml.compose`There is no pattern for '${r.facts.pattern}'. There are ${[...PATTERNS.keys()].join(', ')}.`;
+        return Mml.compose`There is no pattern for '${r.facts.pattern}'. There are ${r.facts.offered.join(', ')}.`;
+      case 'insufficient-input':
+        return Mml.compose`${CraftingDecline.messageFor({ ok: false, reason: r.reason, detail: r.facts.wants })}`;
       case 'not-made':
         return Mml.compose`It will not come together. You set the pieces aside unspoiled.`;
       default: {
@@ -87,7 +89,7 @@ export default class SewController extends ManualBuildController<SewModel> {
     if (f.kind === 'gone') return null;
     return {
       self: Mml.compose`You finish ${Mml.thing(f.garment)}.`,
-      peers: Mml.compose`${Mml.actor(giver)} finishes a ${f.pattern}.`,
+      peers: Mml.compose`${Mml.actor(giver)} finishes ${f.pattern.endsWith('s') ? 'a pair of' : 'a'} ${f.pattern}.`,
     };
   }
 }

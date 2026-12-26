@@ -110,6 +110,14 @@ export interface Wearable extends Slottable {
    * own is cut to the size nearest them. One that states its cut keeps it.
    */
   cutToWearer(wearer: Stuff): Promise<void>;
+  /**
+   * ⭐ Cut this piece to one body: `wearer`'s own height and girth, or their
+   * foot when it is a shoe. False, and nothing cut, when it is worn nowhere
+   * on such a body or they cannot be measured.
+   */
+  cutToBody(wearer: Stuff): boolean;
+  /** `made to your foot`, `made to your measure` — `''` unless it was cut to `wearer`'s own body. */
+  madeToPhrase(wearer: Stuff): string;
   /** The size this piece is, or `null` for one cut to one body. */
   sizeLabel(): string | null;
   /** The people whose sizes this piece is in: a species path, `''` when nothing sizes it. */
@@ -482,6 +490,27 @@ export function WearableMixin<
       // Nobody makes sizes for this shape of body, or it cannot be measured.
       if (!species || !plan || !chart || !people || !(body.statureM > 0)) return;
       await this.cutToBand(people, chart.takes(this.sizedKind(plan), body, species).size);
+    }
+
+    public cutToBody(wearer: Stuff): boolean {
+      const plan = MixinApi.isOrganism(wearer) ? wearer.getSpecies()?.getBodyPlan() : null;
+      const path = plan?.getTemplatePath() ?? '';
+      const { measurable, body } = this.fitOn(wearer);
+      if (!plan || !measurable || this.getSlotClaim(path).length === 0) return false;
+      this.setCutTo(path, body.statureM, body.girthIndex, body.footM);
+      return true;
+    }
+
+    public madeToPhrase(wearer: Stuff): string {
+      const plan = MixinApi.isOrganism(wearer) ? wearer.getSpecies()?.getBodyPlan() : null;
+      if (!plan || this.cutToBodyPlan !== (plan.getTemplatePath() ?? '')) return '';
+      const { body, cut } = this.fitOn(wearer);
+      const shoe = this.sizedKind(plan) === 'shoes';
+      const theirs = shoe
+        ? cut.footM === body.footM
+        : cut.statureM === body.statureM && cut.girthIndex === body.girthIndex;
+      if (!theirs) return '';
+      return shoe ? 'made to your foot' : 'made to your measure';
     }
 
     /**

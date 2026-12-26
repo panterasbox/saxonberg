@@ -8,9 +8,9 @@
  */
 
 import { describe as suite, it, expect, afterAll } from 'vitest';
-import { Session, advanceToHour, declareFile, uniqueHandle, expectOk, fundedAccount, hand, measure, plain, restartWorld, type Measured } from '../src/harness';
+import { Session, advanceToHour, advanceWorldClock, declareFile, uniqueHandle, expectOk, fundedAccount, hand, measure, plain, restartWorld, type Measured } from '../src/harness';
 
-export const DIRTY_REASON = 'buys shoes, hands clothes and a watch into the world, states players\' sizes, sets the hour, and restarts the world';
+export const DIRTY_REASON = 'buys and orders shoes, hands clothes and a watch into the world, states players\' sizes, sets the hour, and restarts the world';
 
 declareFile({
   file: 'wearables.dirty.wire.test.ts',
@@ -332,6 +332,117 @@ suite('⭐ the cobbler\'s, off the market', () => {
     expectOk(await s.cmd('go market'));
     expect(squash(await s.prose('look'))).toMatch(/testbed market/i);
   }, 120_000);
+});
+
+// ───────────────────────── a shoe made to a foot ─────────────────────────
+
+/** Work that takes hours, done by the clock: start it, let the hours pass, and what was said at the end. */
+async function working(s: Session, text: string, hours: string): Promise<string> {
+  const r = await s.cmd(text);
+  expectOk(r);
+  const step = r.notes.find((n) => n.kind === 'engagement-started') as { engagementId?: string } | undefined;
+  if (!step?.engagementId) throw new Error(`${text}: nothing was started — ${squash(await r.said())}`);
+  await advanceWorldClock(hours);
+  await s.awaitActivity(step.engagementId, 60_000);
+  return squash(await s.listen(400, { sinceDrain: true }));
+}
+/** The pairs in somebody's hands or bags a word names, by id. */
+const carried = async (s: Session, word: string): Promise<string[]> =>
+  ((await s.query(`me:i:${word}:carried`, { fields: 'ref' })) as Array<{ stuffId: string }>).map((r) => r.stuffId);
+
+suite('⭐ step 9 — shoes made by your own hand, to your own foot', () => {
+  it('the pattern is in the kit; the pair fits who it was cut for and nobody else as well', async () => {
+    await advanceToHour(10);
+    const s = await player('wear-maker', COBBLER);
+    const other = await player('wear-guest', COBBLER);
+    await measure(s, 'me', 1.86, 0.291);
+    await measure(other, 'me', 1.6, 0.236);
+    expect(squash(await s.prose('measure figure'))).toMatch(/You run the tape over yourself and write it in\./);
+
+    expect(await working(s, 'cut hide --for me with shears', '1h')).toMatch(/of allowance at the seams/);
+    const none = await s.cmd('sew pieces --pattern sandals');
+    expect(none.status).not.toBe('ok');
+    expect(squash(await none.said())).toMatch(/There is no pattern for 'sandals'\. There are .*\bshoes\b.*\bboots\b/);
+    // Cut leather is no shirt.
+    expect(squash(await (await s.cmd('sew pieces --pattern shirt')).said())).toMatch(/There isn't enough textile to make that\./);
+    expect(await working(s, 'sew pieces --pattern shoes', '2h')).toMatch(/You finish a pair of leather shoes\./);
+
+    const [pair] = await carried(s, 'shoes');
+    expect(pair, 'in hand').toBeTruthy();
+    expect(await seen(s, `#${pair}`), 'made to a foot: no size, and nothing said of the fit').not.toMatch(/size|pinch|loose on you/);
+    await dressing(s, 'remove me:i:shoes:worn');
+    expect(await dressing(s, `wear #${pair}`)).toMatch(/You put on a pair of leather shoes\.(?! They)/);
+    await dressing(s, `remove #${pair}`);
+    expectOk(await s.cmd(`drop #${pair}`));
+    expect(await seen(other, `#${pair}`)).toMatch(/They would be loose on you\./);
+  }, 900_000);
+});
+
+suite('⭐ step 8 — boots to your foot, the next day', () => {
+  it('ordered and paid for, kept across a restart, and handed over once when they are done', async () => {
+    const name = uniqueHandle('wear-order');
+    await fundedAccount(name, 60, 'boots');
+    let s = await Session.open(name, { startLocation: COBBLER });
+    open.push(s);
+    await measure(s, 'me', 1.86, 0.291);
+    expect(squash(await s.prose('menu'))).toBe(
+      'Boots, made to your foot — 20 zorkmids, the next day. Shoes, made to your foot — 12 zorkmids, the next day. Resoling — 3 zorkmids.',
+    );
+
+    const poor = await player('wear-poor', COBBLER);
+    const broke = await poor.cmd('order boots');
+    expect(broke.status).not.toBe('ok');
+    expect(squash(await broke.said())).toMatch(/haven't the money|no account linked/);
+    const onRack = async (who: Session): Promise<string[]> =>
+      ((await who.query('rack:i', { fields: 'ref' })) as Array<{ stuffId: string }>).map((r) => r.stuffId);
+    expect(await onRack(s), 'nothing was made for nothing').toEqual([]);
+
+    const said = squash(await s.prose('order boots'));
+    console.log(`8: ${said}`);
+    expect(said).toMatch(
+      /Ottilie\b.* takes your foot on a sheet of paper\. "Boots to your foot\. Come back tomorrow\." You pay Ottilie\b.* 20 zorkmids\./,
+    );
+    const [boots] = await onRack(s);
+    expect(boots, 'on the rack').toBeTruthy();
+    expect(await carried(s, 'boots')).toEqual([]);
+
+    // Too soon: asked for again, reached for, and walked in on.
+    expect(squash(await (await s.cmd('order boots')).said())).toMatch(/"Not yet\. Tomorrow\."/);
+    expect((await s.cmd('rack reclaim boots')).status, 'not off the rack').not.toBe('ok');
+    expect((await s.cmd(`get #${boots}`)).status).not.toBe('ok');
+    expectOk(await s.cmd('go market'));
+    await s.drainProse();
+    expectOk(await s.cmd('go cobbler'));
+    expect(squash(await s.listen(4_000, { sinceDrain: true }))).toMatch(/"?Not yet\. Tomorrow\."?/);
+    s.close();
+    poor.close();
+
+    await restartWorld();
+    s = await Session.open(name, { startLocation: COBBLER });
+    open.push(s);
+    expect((await onRack(s)).length, 'one pair, still kept').toBe(1);
+    expectOk(await s.cmd('go market'));
+
+    await advanceWorldClock('1d');
+    await s.drainProse();
+    expectOk(await s.cmd('go cobbler'));
+    const back = squash(await s.listen(6_000, { sinceDrain: true }));
+    console.log(`8: ${back}`);
+    expect(back).toMatch(/Ottilie\b.* hands you a pair of stout leather boots made to your foot\./);
+    const [pair, second] = await carried(s, 'boots');
+    expect(pair).toBeTruthy();
+    expect(second, 'one pair').toBeUndefined();
+    expect(await onRack(s)).toEqual([]);
+    expect(await seen(s, `#${pair}`)).not.toMatch(/size|pinch|loose on you/);
+    await dressing(s, 'remove me:i:shoes:worn');
+    expect(await dressing(s, `wear #${pair}`)).toMatch(/You put on a pair of stout leather boots\.(?! They)/);
+
+    // Come back again: there is nothing more to give.
+    expectOk(await s.cmd('go market'));
+    await s.drainProse();
+    expectOk(await s.cmd('go cobbler'));
+    expect(squash(await s.listen(4_000, { sinceDrain: true }))).not.toMatch(/hands you|Not yet/);
+  }, 1_500_000);
 });
 
 // Last: nothing after it needs the day back, and a jump of most of a day is minutes of settling.

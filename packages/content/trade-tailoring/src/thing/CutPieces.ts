@@ -35,21 +35,17 @@ import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { ExecutionContextApi } from '@saxonberg/server/mud/api/execution-context';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
 import { AppApi } from '@saxonberg/server/mud/api/app';
-
-/**
- * What a pattern makes. ⚠ A pattern is a RECIPE; these are its rows. The
- * words are the view's closed `values:` list on `sew --pattern`.
- */
-export const PATTERNS: ReadonlyMap<string, string> = new Map([
-  ['shirt', '/trade/tailoring/thing/shirt'],
-  ['trousers', '/trade/tailoring/thing/trousers'],
-  ['coat', '/trade/tailoring/thing/coat'],
-  ['apron', '/trade/tailoring/thing/apron'],
-]);
+import { CraftingApi } from '@saxonberg/server/mud/api/crafting';
+import { ContentError } from '@saxonberg/server/mud/lib/errors';
+import type { Recipe } from '@saxonberg/server/mud/lib/craft/Recipe';
+import SewingTool, { CLOTH_PATTERNS } from './SewingTool';
 
 /** ⭐ Every reason the pieces refuse `sew`. */
 export type SewRefusal =
-  | ActRefusal<'unknown-pattern', { pattern: string }>
+  /** No kit to hand has it; `offered` is what they have. */
+  | ActRefusal<'unknown-pattern', { pattern: string; offered: readonly string[] }>
+  /** The pattern is cut from other stuff than this. */
+  | ActRefusal<'insufficient-input', { wants: string }>
   /** The garment could not be made — the pieces are still in hand. */
   | ActRefusal<'not-made'>;
 
@@ -84,24 +80,66 @@ export default class CutPieces extends CutPiecesBase {
   static readonly SEW_BASE_MS = 90 * 60 * 1000;
 
   /**
+   * The patterns in the kits to hand, each with the kits that hold it. A kit
+   * that sews and lists none of its own (a general store's sewing kit) has the
+   * cloth ones, and so has a hand with no kit at all.
+   */
+  private static patternsIn(kits: readonly Stuff[]): Map<string, Stuff[]> {
+    const held = new Map<string, Stuff[]>();
+    for (const path of kits.length === 0 ? CLOTH_PATTERNS : []) held.set(path, []);
+    for (const kit of kits) {
+      for (const path of kit instanceof SewingTool ? kit.getPatterns() : CLOTH_PATTERNS) {
+        held.set(path, [...(held.get(path) ?? []), kit]);
+      }
+    }
+    return held;
+  }
+
+  /** A pattern's word: the first its recipe answers to. */
+  private static wordOf(recipe: Recipe): string {
+    return recipe.getKeywords()[0] ?? recipe.getRecipeId();
+  }
+
+  /** How fast a kit sews; bare hands and an unrated kit at 1. */
+  private static rateOf(kit: Stuff): number {
+    return MixinApi.isTool(kit) && kit.hasCapability('mending') ? kit.capabilityRate('mending') : 1;
+  }
+
+  /**
    * ⭐ `sew <pieces> --pattern <p>` — the pieces become the garment
    * (controller-liquidity W11). Everything the pieces knew travels: the
    * cloth's material and form, its grade, the measurements it was cut to
    * and ⚠⚠ the seam allowance (`alter`'s whole budget). The maker derives
    * from who is acting, never a parameter — and is a PERSON key
    * (`getIdentityPath`, C22). The garment is minted before the pieces are
-   * consumed: a failed mint leaves them in hand.
+   * consumed: a failed mint leaves them in hand. ⭐ The pattern is in the
+   * `kits` to hand, and the best of those that hold it paces the work.
    */
-  public sewPlan(actor: Stuff, pattern: string, instrument: Stuff | null): SewPlan | SewRefusal {
-    // ⭐ A pattern by the one rule (naming overhaul D-C4) over the patterns.
-    const named = GrammarApi.nameAmong(pattern, [...PATTERNS.keys()].map((k) => ({ value: k, keywords: [k, k.replace(/-/g, ' ')], title: k })));
-    const row = named.kind === 'one' ? PATTERNS.get(named.one) : undefined;
-    if (!row) return { ok: false, reason: 'unknown-pattern', facts: { pattern } };
+  public sewPlan(actor: Stuff, pattern: string, kits: readonly Stuff[]): SewPlan | SewRefusal {
+    const held = CutPieces.patternsIn(kits);
+    const recipes = [...held.keys()].map((path) => {
+      const recipe = CraftingApi.recipes().getRecipeAt(path);
+      if (!recipe) throw new ContentError(path, null, 'a sewing kit offers this pattern and no recipe is there');
+      return recipe;
+    });
+    const named = GrammarApi.nameAmong(
+      pattern,
+      recipes.map((r) => ({
+        value: r,
+        keywords: r.getKeywords().flatMap((k) => [k, k.replace(/-/g, ' ')]),
+        title: CutPieces.wordOf(r),
+      })),
+    );
+    if (named.kind !== 'one') {
+      return { ok: false, reason: 'unknown-pattern', facts: { pattern, offered: recipes.map((r) => CutPieces.wordOf(r)) } };
+    }
+    const recipe = named.one;
+    const row = recipe.getOutputTemplate();
+    const word = CutPieces.wordOf(recipe);
+    const wants = recipe.getInputSlots().find((slot) => !this.getMaterial()?.hasTag(slot.category));
+    if (wants) return { ok: false, reason: 'insufficient-input', facts: { wants: wants.category } };
     const self = this as unknown as Stuff;
-    const rate =
-      instrument && MixinApi.isTool(instrument) && instrument.hasCapability('mending')
-        ? instrument.capabilityRate('mending')
-        : 1;
+    const rate = Math.max(...(held.get(recipe.path) ?? []).map((kit) => CutPieces.rateOf(kit)), 0) || 1;
     return {
       ok: true,
       durationMs: Math.round(CutPieces.dial(CutPieces.SEW_BASE_MS_KEY, CutPieces.SEW_BASE_MS) / rate),
@@ -133,7 +171,7 @@ export default class CutPieces extends CutPiecesBase {
           garment.stamp({
             maker: maker.getIdentityPath() ?? '',
             grade: Grade.of(Grade.isBand(band) ? band : 'fair'),
-            recipe: row,
+            recipe: recipe.getRecipeId(),
             craftedAt: Math.floor(WorldClockApi.getNow().rawValue()),
           });
         }
@@ -141,7 +179,7 @@ export default class CutPieces extends CutPiecesBase {
           ContainmentApi.move(garment as Stuff & Containable, actor as Stuff & Container);
         }
         await StuffApi.destruct(self);
-        return { ok: true, facts: { kind: 'garment', garment, pattern } };
+        return { ok: true, facts: { kind: 'garment', garment, pattern: word } };
       },
     };
   }

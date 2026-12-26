@@ -1,18 +1,33 @@
-# The cobbler's slate (repair D16) — a mend priced BY DIAGNOSIS: the
-# cobbler on shift looks the boots over and names what is wrong and what
-# it costs before any money is taken. A worn sole is `repair`; a sole that
-# has gone right through is a new one fitted, which is a different trade
-# (`fit sole to boots`, at the bench).
+# The cobbler's slate — what is made here to one person's foot, and the
+# mending of what they walk in. A resoling is priced BY DIAGNOSIS: the cobbler
+# on shift looks the boots over and names what is wrong and what it costs
+# before any money is taken. A sole that has gone right through is a new one
+# fitted, which is a different trade (`fit sole to boots`, at the bench).
 class: /platform/thing/Tariff
 data:
   shortDescription: cobbler's slate
   keywords: [slate, tariff, prices, mending, cobbler]
   longDescription: |
-    A slate nailed beside the door. SOLES & HEELS, it says, and under that MENDING, and a figure against each, and under everything, in a different chalk: BOOTS NOT CALLED FOR IN A MONTH WILL BE SOLD.
+    A slate nailed beside the door. BOOTS & SHOES TO YOUR FOOT, it says, and under that SOLES, and a figure against each, and under everything, in a different chalk: PAID FOR IS KEPT TILL CALLED FOR.
   mass: 1.2
   _materialPath: /stuff/idea/material/rock/slate
   prices:
-    repair: 4
-    tighten: 1
+    boots: 20
+    shoes: 12
+    resole: 3
   services:
-    repair: repair
+    boots: commission
+    shoes: commission
+    resole: repair
+  serviceWords:
+    boots: Boots, made to your foot
+    shoes: Shoes, made to your foot
+    resole: Resoling
+  commissions:
+    boots:
+      makes: /trade/tailoring/recipes/leather-boots
+      taken: 'takes {whose} foot on a sheet of paper. "Boots to {whose} foot. Come back tomorrow."'
+    shoes:
+      makes: /trade/tailoring/recipes/leather-shoes
+      taken: 'takes {whose} foot on a sheet of paper. "Shoes to {whose} foot. Come back tomorrow."'
+  ordersKeptOn: /world/testbed/cobbler/thing/rack

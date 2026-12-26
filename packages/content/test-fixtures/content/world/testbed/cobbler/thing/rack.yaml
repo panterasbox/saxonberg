@@ -1,0 +1,12 @@
+# The cobbler's rack — where a pair made to order waits, paid for, until it is
+# finished and its owner comes: kept across a restart, and never sold on.
+# ⚠ TEST-ONLY.
+class: /platform/thing/Locker
+data:
+  shortDescription: rack of finished work
+  primaryKeyword: rack
+  keywords: [rack, "finished work", tickets]
+  longDescription: |
+    Pegs in rows by the bench, a pair to a peg, each with a paper ticket in its mouth and a name on the ticket.
+  _materialPath: /stuff/idea/material/wood/oak
+  mass: 20

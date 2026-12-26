@@ -2450,6 +2450,9 @@ importers:
       '@saxonberg/content-platform':
         specifier: workspace:*
         version: link:../platform
+      '@saxonberg/content-trade-tanning':
+        specifier: workspace:*
+        version: link:../trade-tanning
       '@saxonberg/content-trade-textiles':
         specifier: workspace:*
         version: link:../trade-textiles

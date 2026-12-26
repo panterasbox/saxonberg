@@ -347,9 +347,15 @@ function main(): void {
   const unhoused: string[] = [];
 
   for (const row of rows) {
-    const offered = strList(row.data.offeredRecipes);
+    // A menu offers recipes; a tariff's commission is one too, made to order.
+    const offered = [
+      ...strList(row.data.offeredRecipes),
+      ...Object.values((row.data.commissions ?? {}) as Record<string, { makes?: unknown }>)
+        .map((c) => c?.makes)
+        .filter((m): m is string => typeof m === 'string'),
+    ];
     if (!offered.length) continue;
-    const places = placedIn.get(row.path) ?? [];
+    const places = [row.path, ...(placedIn.get(row.path) ?? [])];
     const house = houses.find((h) =>
       h.locations.some((loc) => places.includes(loc)),
     );

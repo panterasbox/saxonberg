@@ -31,6 +31,7 @@
 
 import MendingTool from '@saxonberg/server/mud/platform/thing/MendingTool';
 import type { CommandContributions } from '@saxonberg/server/mud/api/command';
+import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
 
 const TAILORING = [
   'trade/tailoring/cmd/tailoring/sew.yaml',
@@ -48,7 +49,29 @@ const TAILORING = [
   'platform/cmd/crafting/salvage.yaml',
 ];
 
+/** The patterns any kit that sews has in it: the four cloth ones. */
+export const CLOTH_PATTERNS: readonly string[] = [
+  '/trade/tailoring/recipes/shirt',
+  '/trade/tailoring/recipes/trousers',
+  '/trade/tailoring/recipes/coat',
+  '/trade/tailoring/recipes/apron',
+];
+
 export default class SewingTool extends MendingTool {
+  static fieldMeta: FieldMeta = {
+    patterns: { persistent: true, authorable: true, ref: 'identity:relation' },
+  };
+
+  /**
+   * ⭐ The patterns in this kit, as the recipes they are, by path. A cobbler's
+   * last holds shoes and boots; a glover's would hold gloves, and is a row.
+   */
+  public patterns: string[] = [...CLOTH_PATTERNS];
+
+  public getPatterns(): readonly string[] {
+    return this.patterns;
+  }
+
   static commandContributions: CommandContributions = {
     environment: TAILORING,
     peers: TAILORING,

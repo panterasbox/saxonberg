@@ -46,12 +46,15 @@ import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { AppApi } from '@saxonberg/server/mud/api/app';
 import { Grade } from '@saxonberg/server/mud/lib/craft/Grade';
+import { Quantity } from '@saxonberg/server/mud/lib/quantity';
+import Hide from '@saxonberg/content-trade-tanning/src/thing/Hide';
 
 /** ⭐ The kernel `cut` (storage-and-ice D16) — afforded by the instrument. */
 const CUTTING = ['platform/cmd/crafting/cut.yaml'];
 
 const PIECES_ROW = '/trade/tailoring/thing/pieces';
 const OFFCUT_ROW = '/trade/tailoring/thing/offcuts';
+const LEATHER_OFFCUT_ROW = '/trade/tanning/thing/leather-offcuts';
 const BASE_MS_KEY = 'tailoring.cut.baseMs';
 const BASE_MS = 40 * 60 * 1000;
 
@@ -77,11 +80,13 @@ export default class CuttingTool extends CutPlannerMixin(Tool) {
    * buys a future alteration. A coarse instrument (no `control: fine`)
    * costs an extra unit of cloth — rung zero is possible and bad. `--for`
    * stamps a body's measurements; nobody is stock. `null` for anything
-   * that is not cloth: these shears have nothing to say about it.
+   * that is not cloth: these shears have nothing to say about it. ⭐ A hide
+   * tanned through is cut the same way, by weight: what is left of it is
+   * still a hide.
    */
   public override async cutPlanFor(target: Stuff, req: CutRequest): Promise<CutAnswer | null> {
-    if (!MixinApi.isStackable(target)) return null;
-    if (!MixinApi.isConstructed(target) || !target.getConstruction()?.isCovering()) return null;
+    const have = unitsIn(target);
+    if (have === null) return null;
     const cloth = target;
     const tight = req.options.tight === true;
     const generous = req.options.generous === true;
@@ -92,7 +97,7 @@ export default class CuttingTool extends CutPlannerMixin(Tool) {
     const fine = instrument.capabilityControl('cutting') === 'fine';
     const spoilage = fine ? 0 : 1;
     const units = pattern + spoilage;
-    if (cloth.getQuantity() < units) {
+    if (have < units) {
       return { ok: false, reason: 'too-little-cloth', facts: { pattern, units, waste: spoilage > 0 } };
     }
     const subject = req.options.for ?? null;
@@ -131,6 +136,30 @@ export function measurementsOf(subject: Stuff): Measurements | null {
   };
 }
 
+/** How much of a hide one unit of a pattern takes, kg. */
+const HIDE_KG_PER_UNIT = 0.5;
+const HIDE_FORM = 'hide';
+
+/** Is this a whole skin, tanned through to leather? A green one is not cut. */
+function isLeather(target: Stuff): target is Hide {
+  return target instanceof Hide && target.getMaterial()?.hasTag('leather') === true;
+}
+
+/** The units a pattern can be cut from: cloth's own, a hide's by weight; `null` for anything else. */
+function unitsIn(target: Stuff): number | null {
+  if (isLeather(target)) return Math.floor(target.getMass().rawValue() / HIDE_KG_PER_UNIT);
+  if (!MixinApi.isStackable(target)) return null;
+  return MixinApi.isConstructed(target) && target.getConstruction()?.isCovering() ? target.getQuantity() : null;
+}
+
+/** Take `units` off it; what is left stays what it was. */
+function takeFrom(target: Stuff, units: number): void {
+  const left = (unitsIn(target) ?? 0) - units;
+  if (left <= 0) StuffApi.destruct(target);
+  else if (isLeather(target)) target.setMass(Quantity.of(target.getMass().rawValue() - units * HIDE_KG_PER_UNIT, 'kg'));
+  else if (MixinApi.isStackable(target)) target.setQuantity(left);
+}
+
 /** The best-rated cutting instrument among the tools the binder bound. */
 function bestCutting(tools: readonly Stuff[]): (Stuff & Tool) | null {
   let best: (Stuff & Tool) | null = null;
@@ -149,30 +178,25 @@ function bestCutting(tools: readonly Stuff[]): (Stuff & Tool) | null {
 /** ⚠⚠ A module function — the plan's closure outlives the controller. */
 async function finishCut(
   giver: Stuff,
-  cloth: Stuff & { getQuantity(): number; setQuantity(n: number): void },
+  cloth: Stuff,
   units: number,
   allowance: number,
   measured: Measurements | null,
 ): Promise<ActDone<CutDone, CutRefusal>> {
-  const left = Math.max(0, cloth.getQuantity() - units);
-  if (left === 0) StuffApi.destruct(cloth);
-  else cloth.setQuantity(left);
+  // Read before it is cut: the last of it is gone once it is.
+  const leather = isLeather(cloth);
+  const form = leather ? HIDE_FORM : MixinApi.isConstructed(cloth) ? cloth.getConstructionForm() : '';
+  const mat = MixinApi.isTangible(cloth) ? cloth.getMaterial() : null;
+  const band = MixinApi.isGraded(cloth) ? cloth.getGradeBand() : null;
+  takeFrom(cloth, units);
 
   // ⚠ A failed mint throws: the engaged completion logs it and says
   // nothing (as before), the cloth already spent.
   const pieces = await StuffApi.clone<Stuff>(PIECES_ROW);
-  if (MixinApi.isGraded(pieces) && MixinApi.isGraded(cloth)) {
-    pieces.setGrade(Grade.of(cloth.getGradeBand()));
-  }
-  if (MixinApi.isConstructed(pieces) && MixinApi.isConstructed(cloth)) {
-    const form = cloth.getConstructionForm();
-    if (form) await pieces.setConstructionForm(form);
-  }
+  if (MixinApi.isGraded(pieces) && band) pieces.setGrade(Grade.of(band));
+  if (MixinApi.isConstructed(pieces) && form) await pieces.setConstructionForm(form);
   // ⭐ The material travels: a coat cut from fine linen IS fine linen.
-  if (MixinApi.isTangible(pieces) && MixinApi.isTangible(cloth)) {
-    const mat = cloth.getMaterial();
-    if (mat) pieces.setMaterial(mat);
-  }
+  if (MixinApi.isTangible(pieces) && mat) pieces.setMaterial(mat);
   // ⭐⭐ The stamp — the whole reason `cut` takes a subject.
   if (MixinApi.isWearable(pieces) && measured) {
     pieces.setCutTo(measured.bodyPlan, measured.stature, measured.girth, measured.foot);
@@ -183,7 +207,7 @@ async function finishCut(
   }
   // ⭐ Offcuts — and a generous cut leaves more of them.
   const offcutUnits = Math.max(1, allowance + 1);
-  const offcuts = await StuffApi.clone<Stuff>(OFFCUT_ROW);
+  const offcuts = await StuffApi.clone<Stuff>(leather ? LEATHER_OFFCUT_ROW : OFFCUT_ROW);
   if (MixinApi.isStackable(offcuts)) offcuts.setQuantity(offcutUnits);
   if (MixinApi.isContainable(offcuts) && MixinApi.isContainer(giver)) {
     ContainmentApi.move(offcuts as Stuff & Containable, giver as Stuff & Container);

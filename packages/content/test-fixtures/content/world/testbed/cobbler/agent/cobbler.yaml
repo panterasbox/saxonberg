@@ -19,12 +19,13 @@ data:
   dispositions:
     - { disposition: diligence, valence: 60 }
   # ── the dossier (`lint:dossiers`) ───────────────────────────────
-  # ⭐ Competent at leatherwork (soles, heels), a learner at the stitching
+  # ⭐ Proficient at leatherwork (soles, heels, a pair made to a foot: what
+  # her slate offers is work of that band), a learner at the stitching
   # of an upper — so a sole comes back sound and a torn upper serviceable,
   # and she says which before she takes your money. Competent at
   # appraisal: she can tell who mended a boot last.
   archetype: proprietor
   competence:
-    - { discipline: leatherwork, asserting: competent }
+    - { discipline: leatherwork, asserting: proficient }
     - { discipline: tailoring, asserting: novice }
     - { discipline: appraisal, asserting: competent }

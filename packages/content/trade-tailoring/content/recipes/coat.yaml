@@ -1,0 +1,9 @@
+# The coat pattern: what `sew --pattern coat` makes of cut cloth.
+name: Coat
+keywords: [coat]
+inputSlots:
+  - { slot: cloth, category: textile, minGrade: poor, kind: item, count: 3 }
+toolCapabilities: [mending]
+outputTemplate: /trade/tailoring/thing/coat
+outputMaterial: ''
+outputApplication: tangible

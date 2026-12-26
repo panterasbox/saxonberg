@@ -34,7 +34,7 @@ import { Mml } from "../../api/mml";
 import { ForSaleMixin } from "./ForSale";
 import type { ForSale, SaleOutcome, SaleRequest } from "./ForSale";
 import { HeldGoodsMixin } from "./HeldGoods";
-import type { HeldGood, HeldGoodsShelf } from "./HeldGoods";
+import type { HeldGood, HeldGoodsShelf, ReleaseRefusal } from "./HeldGoods";
 import { Freshness } from "../material/Freshness";
 import type { Chattel } from "../chattel/Chattel";
 import type { ActOutcome, ActRefusal } from "../craft/ActPlan";
@@ -192,8 +192,10 @@ export function ConsignmentShelfMixin<TBase extends MixinConstructor<Stuff>>(
      *
      * @hook overrides the custody base's yes.
      */
-    public releases(item: Stuff): ActRefusal<"sold-just-now"> | null {
-      return (this._claimedPieces.get(item.stuffId) ?? 0) > 0 ? { ok: false, reason: "sold-just-now" } : null;
+    public releases(item: Stuff): ReleaseRefusal | null {
+      return (this._claimedPieces.get(item.stuffId) ?? 0) > 0
+        ? { ok: false, reason: "sold-just-now" }
+        : super.releases(item);
     }
 
     /** The sale that claimed `count` pieces of `item` is over — committed or refused. */

@@ -2,8 +2,8 @@
 #
 # ⭐ A city trade with a door on the street, not a tinker's stop: the
 # cobbler does here what the tinker does on the road, for one kind of
-# thing, better. `order repair for boots` at the slate; `sew sole` at the
-# bench to make what a re-soling wants.
+# thing, better. `order resole for boots` at the slate, or `order boots` and
+# come back tomorrow; `cut` and `sew` at the bench to make your own.
 # A brick shopfront with a slate roof
 # (rubber build: a place says what bounds it).
 extends: /stuff/place/brick-and-slate
@@ -31,17 +31,21 @@ data:
     - /world/testbed/cobbler/thing/counter
     # The tape, and the book a measure is written in.
     - /trade/tailoring/thing/measure-book
-    # ⭐ The last-and-awl paces a mend (`mending`); the needle-case is
-    # what makes `sew` sayable here, so the cobbler can MAKE a sole.
+    # What is made to order waits here for its owner.
+    - /world/testbed/cobbler/thing/rack
+    # ⭐ The last-and-awl paces a mend (`mending`) and holds the shoe and boot
+    # patterns; the shears cut the leather, the needle-case sews cloth.
     - /world/testbed/cobbler/thing/last-and-awl
+    - /trade/tailoring/thing/shears
     - /trade/tailoring/thing/needle-case
-    # Leather to mend with, and soles and uppers cut ready — a re-soling
-    # draws a sole, a patch draws hide.
-    - { template: /stuff/thing/items/hide-stock, count: 2 }
+    # Leather to cut, and soles and uppers cut ready: a pair made to order
+    # draws two of each.
+    - { template: /trade/tanning/thing/tanned-hide, count: 2 }
     # ⭐ What a patch is CUT from — a mend draws offcuts by weight.
     - /trade/tanning/thing/leather-offcuts
-    - { template: /trade/tanning/thing/sole, count: 4 }
-    - { template: /trade/tailoring/thing/boot-upper, count: 2 }
+    - { template: /trade/tanning/thing/sole, count: 12 }
+    - { template: /trade/tailoring/thing/boot-upper, count: 6 }
+    - { template: /trade/tailoring/thing/shoe-upper, count: 6 }
   cast:
     - /world/testbed/cobbler/agent/cobbler
     # Two who wait: one row, two people.

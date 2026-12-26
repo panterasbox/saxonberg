@@ -1,0 +1,18 @@
+# A pair of leather shoes — the low pair a shoemaker makes, resoled like the
+# boots: the soles are the wear part, the uppers go on.
+extends: /stuff/thing/clothes/kind/footwear
+data:
+  shortDescription: pair of leather shoes
+  keywords: [shoes, "leather shoes", pair, leather]
+  longDescription: >
+    Low laced shoes of plain brown leather, the welt stitched close and even
+    all the way round, with a sole that knocks on boards.
+  _materialPath: /stuff/idea/material/organic/leather
+  constructionForm: hide
+  mass: 1
+  bill:
+    parts:
+      - { part: upper, plural: uppers, template: /trade/tailoring/thing/shoe-upper, count: 2, role: structural, material: /stuff/idea/material/organic/leather }
+      - { part: sole, plural: soles, template: /trade/tanning/thing/sole, count: 2, role: wear, material: /stuff/idea/material/organic/leather }
+    joints:
+      - { key: welting, method: /trade/tailoring/joints/stitched, members: [upper, sole] }

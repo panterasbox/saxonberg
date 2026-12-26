@@ -22,6 +22,7 @@ import { BankingApi } from "../../api/banking";
 import { StuffApi } from "../../api/stuff";
 import type { Organization } from "../employment/Organization";
 import { ContainmentApi } from "../../api/containment";
+import { WorldClockApi } from "../../api/worldclock";
 import type { ActRefusal } from "../craft/ActPlan";
 import type { Chattel } from "../chattel/Chattel";
 
@@ -58,7 +59,15 @@ export interface HeldGood {
   itemChattelId: string;
   /** Whose it is (the reclaim / payout / cap key). */
   consignorKey: string;
+  /**
+   * When a piece made here to its owner's order is finished, game-seconds;
+   * absent for a thing they left here. Nothing gives it back before then.
+   */
+  readyAtS?: number;
 }
+
+/** Why a held good is not given back now. */
+export type ReleaseRefusal = ActRefusal<"sold-just-now" | "commission-not-ready">;
 
 /**
  * The custody-registry surface — **the coat check, whole**: move a good
@@ -66,7 +75,7 @@ export interface HeldGood {
  * its owner. A {@link ConsignmentShelf} is this plus a sale layer.
  */
 export interface HeldGoodsShelf {
-  recordHolding(itemChattelId: string, consignorKey: string): HeldGood;
+  recordHolding(itemChattelId: string, consignorKey: string, readyAtS?: number): HeldGood;
   removeHolding(itemChattelId: string): void;
   holdingFor(itemChattelId: string): HeldGood | null;
   holdingsOf(consignorKey: string): HeldGood[];
@@ -103,9 +112,26 @@ export interface HeldGoodsShelf {
   /**
    * ⭐ Will this fixture give `item` back right now? `null` = yes; else the
    * refusal — a consignment shelf's good a sale in flight has claimed is
-   * the buyer's the moment their money lands (money-sweep finalize).
+   * the buyer's the moment their money lands (money-sweep finalize), and a
+   * piece made here to order is not finished before its time.
    */
-  releases(item: Stuff): ActRefusal<"sold-just-now"> | null;
+  releases(item: Stuff): ReleaseRefusal | null;
+  /**
+   * ⭐ Keep `item`, made here to `owner`'s order and already theirs, until it
+   * is finished at `readyAtS` (game-seconds) and they come for it — however
+   * long that is.
+   */
+  keepForOwner(item: Stuff & Containable & Chattel, owner: Stuff, readyAtS: number): void;
+  /** What is being made here for `person` and is not finished yet. */
+  unfinishedFor(person: Stuff): (Stuff & Containable)[];
+  /** What was made here for `person` and is finished: theirs to be handed. */
+  finishedFor(person: Stuff): (Stuff & Containable)[];
+  /**
+   * ⭐ Hand `person` everything finished for them, onto them by the one
+   * movement primitive (a hand, a bag, else at their feet). Answers what was
+   * handed over: nothing twice, however many ask at once.
+   */
+  handToOwner(person: Stuff & Container): (Stuff & Containable)[];
   /**
    * ⭐ Check `item` in for `by`: what the fixture accepts, the owner-stamp
    * established (reclaim authorizes on it), custody moved here, the
@@ -140,11 +166,13 @@ export function HeldGoodsMixin<TBase extends MixinConstructor<Stuff>>(
     public recordHolding(
       itemChattelId: string,
       consignorKey: string,
+      readyAtS?: number,
     ): HeldGood {
       const holding: HeldGood = {
         holdingId: `hg-${SecurityApi.uuid()}`,
         itemChattelId,
         consignorKey,
+        ...(readyAtS === undefined ? {} : { readyAtS }),
       };
       this.heldGoods.push(holding);
       return holding;
@@ -213,11 +241,51 @@ export function HeldGoodsMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     /**
-     * @hook The custody base gives any held good back; a host with a sale
-     * layer refuses one a sale in flight has claimed.
+     * @hook The custody base gives any held good back once it is finished; a
+     * host with a sale layer refuses one a sale in flight has claimed.
      */
-    public releases(_item: Stuff): ActRefusal<"sold-just-now"> | null {
-      return null;
+    public releases(item: Stuff): ReleaseRefusal | null {
+      const held = MixinApi.isChattel(item) ? this.holdingFor(item.getChattelId()) : null;
+      return held && !this.isFinished(held) ? { ok: false, reason: "commission-not-ready" } : null;
+    }
+
+    /** Is what this holding keeps ready to go: a thing left here always is. */
+    private isFinished(held: HeldGood): boolean {
+      return held.readyAtS === undefined || WorldClockApi.getNow().rawValue() >= held.readyAtS;
+    }
+
+    public keepForOwner(item: Stuff & Containable & Chattel, owner: Stuff, readyAtS: number): void {
+      // Written before the move, which is what records this fixture.
+      this.recordHolding(item.getChattelId(), owner.getIdentityPath() ?? "", readyAtS);
+      ContainmentApi.move(item, this as unknown as Stuff & Container);
+    }
+
+    public unfinishedFor(person: Stuff): (Stuff & Containable)[] {
+      return this.madeFor(person, false);
+    }
+
+    public finishedFor(person: Stuff): (Stuff & Containable)[] {
+      return this.madeFor(person, true);
+    }
+
+    /** The pieces made here for `person`, finished or not. */
+    private madeFor(person: Stuff, finished: boolean): (Stuff & Containable)[] {
+      const key = person.getIdentityPath();
+      return this.goodsHeldHere().filter((item) => {
+        const held = MixinApi.isChattel(item) ? this.holdingFor(item.getChattelId()) : null;
+        return (
+          held !== null && held.readyAtS !== undefined && held.consignorKey === key && this.isFinished(held) === finished
+        );
+      });
+    }
+
+    public handToOwner(person: Stuff & Container): (Stuff & Containable)[] {
+      const theirs = this.finishedFor(person);
+      for (const item of theirs) {
+        if (MixinApi.isChattel(item)) this.removeHolding(item.getChattelId());
+        ContainmentApi.move(item, person);
+      }
+      return theirs;
     }
 
     public async checkIn(

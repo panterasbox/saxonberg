@@ -59,6 +59,9 @@ export default class Locker extends LockerBase {
     if (held === null) return { ok: true };
     const taker = this.takerOf(to ?? null);
     if (taker === null) return { ok: true };
+    // A piece still being made leaves with nobody, its owner included.
+    const unfinished = this.releases(thing);
+    if (unfinished !== null) return { ok: false, reason: unfinished.reason };
     const who = taker.getIdentityPath();
     if (who && who === held.consignorKey) return { ok: true };
     const owner = thing.stampedOwner();

@@ -1,13 +1,17 @@
-# The cobbler's last and awl (repair D16) — the instrument a mend of
-# leather is paced by (`mending`). Bolted to the bench; you work at it.
-class: /platform/thing/MendingTool
+# The cobbler's last and awl — a cobbler's kit: it paces a mend of leather
+# (`mending`), and shoes and boots are the patterns in it. Bolted to the
+# bench; you work at it.
+class: /trade/tailoring/thing/SewingTool
 data:
   shortDescription: last and awl
   keywords: [last, awl, "last and awl", bench]
   longDescription: |
-    An iron last shaped like a foot standing on its toe, bolted to the bench, with an awl and a ball of waxed thread hanging off it on a string.
+    An iron last shaped like a foot standing on its toe, bolted to the bench, with an awl and a ball of waxed thread hanging off it on a string and two paper patterns, shoe and boot, pinned beneath.
   capabilities:
     - { kind: mending }
+  patterns:
+    - /trade/tailoring/recipes/leather-shoes
+    - /trade/tailoring/recipes/leather-boots
   fixedInPlace: true
   _materialPath: /stuff/idea/material/element/iron
   mass: 3

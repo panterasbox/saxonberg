@@ -1,0 +1,14 @@
+# The shirt pattern: what `sew --pattern shirt` makes of cut cloth.
+#
+# ⭐ A pattern IS a recipe: a kit offers the ones it lists (`patterns:` on a
+# SewingTool), and the pattern's word is the recipe's first keyword. The slot
+# says what stuff it is cut from, and how much an ordinary cut takes. The
+# cloth patterns name no discipline, so a garment is mended by any hand.
+name: Shirt
+keywords: [shirt]
+inputSlots:
+  - { slot: cloth, category: textile, minGrade: poor, kind: item, count: 3 }
+toolCapabilities: [mending]
+outputTemplate: /trade/tailoring/thing/shirt
+outputMaterial: ''
+outputApplication: tangible

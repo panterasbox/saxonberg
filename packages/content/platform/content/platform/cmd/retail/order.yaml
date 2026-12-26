@@ -16,6 +16,9 @@ help: |
     `order wash for shirt`   — a laundress looks it over, names a price,
                                and washes it the way she knows how
     `order bath`             — a bathhouse draws you a hot one
+    `order boots`            — a shoemaker makes them to your foot: pay
+                               now, and they are handed to you the next
+                               time you are in the shop a day on
   The tariff on the wall lists what the house does and what it costs;
   `menu` reads it. You pay for what the house has and you don't: the
   forge, the dressings, the ground.

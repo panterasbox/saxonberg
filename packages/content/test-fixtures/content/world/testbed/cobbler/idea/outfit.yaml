@@ -26,6 +26,16 @@ data:
       requires:
         discipline: leatherwork
         band: novice
+      # Whoever is at the last hands over what is finished, to somebody who
+      # walks in and to somebody who waited for it.
+      duties:
+        - brain: /lib/behavior/handsover
+          trigger: arrival
+          config: { from: /world/testbed/cobbler/thing/rack, early: Not yet. Tomorrow. }
+        - brain: /lib/behavior/handsover
+          as: handsover-waiting
+          trigger: candidate
+          config: { from: /world/testbed/cobbler/thing/rack }
   rosterSlots:
     - positionKey: cobbler
       assignee: /world/testbed/cobbler/agent/cobbler

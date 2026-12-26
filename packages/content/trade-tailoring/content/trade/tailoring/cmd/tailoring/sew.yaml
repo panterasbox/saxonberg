@@ -3,8 +3,10 @@ category: tailoring
 controller: /trade/tailoring/idea/cmd/tailoring/SewController
 description: "Put cut pieces together into a garment"
 help: |
-  `sew <pieces> --pattern <shirt|trousers|coat|apron>` assembles cut
-  pieces into a real garment.
+  `sew <pieces> --pattern <pattern>` assembles cut pieces into a real
+  garment. The pattern is in your kit: any sewing kit has shirt,
+  trousers, coat and apron, for cloth; a cobbler's has shoes and boots,
+  for leather.
 
   What comes out is a physical object: a material, a construction form,
   a mass, a grade, a wear condition, and — if the pieces were cut for
@@ -38,6 +40,5 @@ args:
     requires: [ToolMixin]
 options:
   pattern:
-    type: enum
-    values: [shirt, trousers, coat, apron]
-    description: "Which pattern — shirt, trousers, coat or apron"
+    type: string
+    description: "Which pattern in your kit — shirt, trousers, coat or apron; shoes or boots with a cobbler's"

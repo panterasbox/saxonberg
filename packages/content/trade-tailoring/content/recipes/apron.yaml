@@ -1,0 +1,9 @@
+# The apron pattern: what `sew --pattern apron` makes of cut cloth.
+name: Apron
+keywords: [apron]
+inputSlots:
+  - { slot: cloth, category: textile, minGrade: poor, kind: item, count: 3 }
+toolCapabilities: [mending]
+outputTemplate: /trade/tailoring/thing/apron
+outputMaterial: ''
+outputApplication: tangible
