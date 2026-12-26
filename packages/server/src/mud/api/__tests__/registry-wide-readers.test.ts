@@ -29,8 +29,11 @@ import { dirname, join } from 'path';
  * (`/platform/idea/api/kept#rebuild`, the one sanctioned full walk) and
  * two went — the attendant's lease sweep (a kept index of the busy points)
  * and magic's decoy (the identifiable kinds, kept from the rows).
+ *
+ * Lowered 12 → 8 (sweep-2 W9): where a bank has a branch, the business
+ * roster, who works at one, and an organization by its name — each kept now.
  */
-const HIGH_WATER = 12;
+const HIGH_WATER = 8;
 
 function pairs(): string[] {
   const src = readFileSync(

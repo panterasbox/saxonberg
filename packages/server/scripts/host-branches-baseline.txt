@@ -151,7 +151,7 @@ packages/server/src/mud/lib/supply/Supplied.ts 4
 packages/server/src/mud/lib/thermal/Meltable.ts 2
 packages/server/src/mud/lib/thermal/SelfHeating.ts 1
 packages/server/src/mud/lib/thermal/Thermal.ts 32
-packages/server/src/mud/lib/thermal/ThermalDose.ts 4
+packages/server/src/mud/lib/thermal/ThermalDose.ts 3
 packages/server/src/mud/lib/thermal/ThermalRegulation.ts 9
 packages/server/src/mud/lib/trait/Dispositioned.ts 1
 packages/server/src/mud/lib/vitals/Dressing.ts 1

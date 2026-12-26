@@ -23,7 +23,7 @@ src/mud/platform/idea/api/AccessTokenLogic.ts 3
 src/mud/platform/idea/api/AddressLogic.ts 1
 src/mud/platform/idea/api/AppLogic.ts 1
 src/mud/platform/idea/api/AttendantLogic.ts 2
-src/mud/platform/idea/api/BankingLogic.ts 5
+src/mud/platform/idea/api/BankingLogic.ts 4
 src/mud/platform/idea/api/BiomeLogic.ts 3
 src/mud/platform/idea/api/CardLogic.ts 1
 src/mud/platform/idea/api/CelestialLogic.ts 5
@@ -39,7 +39,7 @@ src/mud/platform/idea/api/ContractLogic.ts 4
 src/mud/platform/idea/api/CourtLogic.ts 1
 src/mud/platform/idea/api/DiagnosticLogic.ts 2
 src/mud/platform/idea/api/DocumentLogic.ts 4
-src/mud/platform/idea/api/EmploymentLogic.ts 17
+src/mud/platform/idea/api/EmploymentLogic.ts 10
 src/mud/platform/idea/api/FloorLogic.ts 2
 src/mud/platform/idea/api/GitLogic.ts 2
 src/mud/platform/idea/api/GroupLogic.ts 2
