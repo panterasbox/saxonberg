@@ -667,7 +667,8 @@ suite('broadcast — the blocking drive (W1: the log; W2: the crawl; W3: the goa
     // governor's seat), which moves the founder's body there: back to the
     // plaza, where `house appoint` must reach the constable.
     founder.close();
-    founder = await Session.open('founder', { startLocation: PLAZA });
+    // In the jury pool too (it is account tenure): the court line below is a juror's.
+    founder = await Session.open('founder', { startLocation: PLAZA, accountAgeS: 10 * 365 * 86_400 });
     const poster = await Session.open(posterHandle, { startLocation: PLAZA });
     extras.push(poster);
     expectOk(await poster.cmd('job post supply 2 litres of milk to here for 5'));
