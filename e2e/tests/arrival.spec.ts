@@ -154,26 +154,26 @@ test.describe('arrival on a phone', () => {
         await expect(spoiler).toBeVisible();
       }
 
-      await page.getByTestId('chargen-next').click();
-
-      // Sex & pronouns.
-      const female = page.getByTestId('chargen-option-female');
-      if (await female.isVisible().catch(() => false)) await female.click();
-      await page.getByTestId('chargen-option-she').click();
+      // One page, every field, in any order (2026-08-14): each choice is one
+      // tap, and its press is the server's answer.
+      for (const option of ['female', 'she']) {
+        const chip = page.getByTestId(`chargen-option-${option}`);
+        await chip.click();
+        await expect(chip).toHaveAttribute('aria-pressed', 'true', { timeout: 20_000 });
+      }
       await expectNoSidewaysScroll(page, 'intake (identity)');
-      await page.getByTestId('chargen-next').click();
 
-      // Name — the suggestion pre-fills two inputs.
+      // Name — the suggestion pre-fills two inputs, and keeping it is a tap.
       const given = page.getByTestId('chargen-given-input');
       await expect(given).toBeVisible();
       await expect(given).not.toHaveValue('');
+      await page.getByRole('button', { name: 'use this name', exact: true }).click();
       await expectNoSidewaysScroll(page, 'intake (name)');
-      await page.getByTestId('chargen-next').click();
 
-      // Review, then into the world.
+      // Into the world.
       const confirm = page.getByTestId('chargen-confirm');
       await expect(confirm).toBeVisible();
-      await expect(confirm).toBeEnabled({ timeout: 15_000 });
+      await expect(confirm).toBeEnabled({ timeout: 20_000 });
       await expectNoSidewaysScroll(page, 'intake (review)');
       await confirm.click();
 
