@@ -98,27 +98,30 @@ export class DraftAnimal extends DraftAnimalBase {
   };
 
   static fieldMeta: FieldMeta = {
-    shod: { instruction: true, authorable: true, authorPicker: 'Template' },
+    shod: { persistent: true, authorable: true, authorPicker: 'Template', ref: 'identity:relation' },
     _wasShod: { persistent: true, runtimeState: true },
   };
+
+  /** The row of the shoe this beast stands in, one to a hoof; `''`: it goes unshod. */
+  public shod = '';
 
   /** It has been shod as its row says; what it threw since stays thrown. */
   public _wasShod = false;
 
   /**
-   * @hook Phase-2 applier for `shod:` — the row of the shoe this beast stands
-   * in, one nailed to each hoof the first time it is in the world. Absent: it
-   * goes unshod.
+   * ⭐ Shod the first time it is in the world, and only once its record has had
+   * its say: a shoe on a hoof the record means to fill refuses the whole record.
    */
-  public async applyShod(row: string): Promise<void> {
-    if (this._wasShod || !row) return;
+  public override async onCreate(context?: unknown): Promise<void> {
+    await super.onCreate(context);
+    if (this._wasShod || this.shod === '') return;
     await this.ensureSpecies();
     const shoes: (Stuff & Slottable & Containable)[] = [];
     for (const _hoof of this.bareHooves()) {
-      const shoe = await StuffApi.clone<Stuff>(row);
+      const shoe = await StuffApi.clone<Stuff>(this.shod);
       if (!MixinApi.isWearable(shoe) || !MixinApi.isSlottable(shoe) || !MixinApi.isContainable(shoe)) {
         StuffApi.destruct(shoe);
-        throw new Error(`DraftAnimal.applyShod: '${row}' is nothing a hoof takes`);
+        throw new Error(`DraftAnimal.shod: '${this.shod}' is nothing a hoof takes`);
       }
       shoes.push(shoe);
     }

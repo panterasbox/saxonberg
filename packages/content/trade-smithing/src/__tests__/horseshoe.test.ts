@@ -15,6 +15,8 @@ import DraftAnimal from '@saxonberg/server/mud/platform/agent/DraftAnimal';
 import Extra from '@saxonberg/server/mud/platform/agent/Extra';
 import Floor from '@saxonberg/server/mud/platform/thing/Floor';
 import Fauna from '@saxonberg/server/mud/lib/species/Fauna';
+import Exit from '@saxonberg/server/mud/lib/boundary/Exit';
+import { Postures } from '@saxonberg/server/mud/lib/slot/Postured';
 import Place from '@saxonberg/server/mud/lib/stuff/Place';
 import Stone from '@saxonberg/server/mud/platform/idea/material/Stone';
 import StructuralTissue from '@saxonberg/server/mud/platform/idea/material/StructuralTissue';
@@ -38,6 +40,8 @@ const row = (rel: string): Record<string, unknown> => (YAML.parse(readFileSync(`
 
 let toSelf: string[];
 let toRoom: string[];
+/** Whose scene each line to oneself was. */
+let toWhom: unknown[];
 let k = 0;
 const plain = (s: unknown): string => String(s).replace(/<[^>]+>/g, '');
 
@@ -49,11 +53,12 @@ beforeEach(() => {
   stampTemplatePathForTest(keratin, '/stuff/idea/material/tissue/keratin');
   toSelf = [];
   toRoom = [];
-  vi.spyOn(MessageApi, 'scene').mockImplementation(() => {
+  toWhom = [];
+  vi.spyOn(MessageApi, 'scene').mockImplementation((who: unknown) => {
     const b: Record<string, unknown> = {};
     b.topic = () => b;
     b.meta = () => b;
-    b.toSelf = (l: unknown) => (toSelf.push(plain(l)), b);
+    b.toSelf = (l: unknown) => (toSelf.push(plain(l)), toWhom.push(who), b);
     b.toPeers = (l: unknown) => (toRoom.push(plain(l)), b);
     b.send = () => {};
     return b as never;
@@ -224,6 +229,63 @@ describe('the ground works a shoe loose', () => {
     tread(h, ground(['wood'], 30), 1_000_000);
     expect(shoes(h).filter((s) => s !== null).every((s) => s!.getSeat() === 1)).toBe(true);
     expect(horn(h)).toBe(100);
+  });
+});
+
+describe('the paths a horse goes by', () => {
+  /** Two places and the way between them, the far one floored in setts. */
+  function yard(h: Creature): { far: Place; way: Exit } {
+    const far = makeStuff(() => new Place());
+    const floor = setts();
+    vi.spyOn(far, 'getFloor').mockReturnValue(floor);
+    vi.spyOn(far, 'getLinearExtent').mockReturnValue(4);
+    const way = makeStuff(() => new Exit({ direction: 'west', source: h.getContainer() as Place, destination: far }));
+    return { far, way };
+  }
+
+  it('⭐⭐ ridden, it is the horse that goes, and the horse that throws it; the rider comes too and is told nothing of theirs', async () => {
+    const h = mare();
+    h.setMountSlot('back:1');
+    h.shoeAll([shoe(), shoe(), shoe(), shoe()]);
+    const rider = satyr();
+    ContainmentApi.move(rider, h.getContainer()!);
+    const { far, way } = yard(h);
+    expect(await LocomotionApi.go(rider, way, 'ride'), 'on nothing').toMatchObject({ ok: false, gate: 'noConveyance' });
+    rider.transferOccupancy(null, { host: h, slot: 'back:1' });
+    rider.setPosture(Postures.Mounted);
+    shoes(h)[0]!.setSeat(0.00001);
+    expect(await LocomotionApi.go(rider, way, 'ride')).toMatchObject({ ok: true });
+    expect(h.getContainer()).toBe(far);
+    expect(rider.getContainer()).toBe(far);
+    expect(toRoom).toContain('The mare throws a shoe. She goes lame on the near fore.');
+    expect(toSelf).toContain('You throw a shoe, and the hoof bruises.');
+    expect(toWhom[toSelf.indexOf('You throw a shoe, and the hoof bruises.')], 'the horse\'s own, not the rider\'s').toBe(h);
+  });
+
+  it('by its own act, led or loose, the same', async () => {
+    const h = mare();
+    h.shoeAll([shoe(), shoe(), shoe(), shoe()]);
+    const { far, way } = yard(h);
+    shoes(h)[0]!.setSeat(0.00001);
+    expect(await LocomotionApi.go(h, way, undefined, { silent: true })).toMatchObject({ ok: true });
+    expect(h.getContainer()).toBe(far);
+    expect(toRoom).toContain('The mare throws a shoe. She goes lame on the near fore.');
+  });
+});
+
+describe('a draft animal its row stands in shoes', () => {
+  it('⭐ is shod once, after its record has had its say: what it threw since stays thrown', async () => {
+    vi.spyOn(StuffApi, 'clone').mockImplementation(async () => shoe() as never);
+    const h = mare();
+    h.shod = '/trade/smithing/thing/horseshoe/horseshoe';
+    await h.onCreate();
+    expect(shoes(h).every((s) => s !== null)).toBe(true);
+    h.castShoe(shoes(h)[0]!, h.footSites()[0]!);
+    await h.onCreate();
+    expect(shoes(h).filter((s) => s !== null)).toHaveLength(3);
+    // A foot that is gone wants no shoe.
+    h.severPart('body.leg.rearLeft');
+    expect(h.bareHooves()).toEqual(['body.leg.frontLeft.hoof']);
   });
 });
 

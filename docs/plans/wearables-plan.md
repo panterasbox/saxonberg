@@ -898,6 +898,37 @@ dragonborn's and the cat's sole forms; the barefoot Cast derivation. *Acceptance
 `Horseshoe`, its recipe and rows (plain, studded, two-piece); `fit` on a body; `shoeing`; Garrick and his tariff; the
 shod mare; the centaur and satyr Extras. *Acceptance:* drive 17a–17c. *Commit:* `feat(wearables): hooves wear;
 the farrier shoes horses and hooved people`.
+✅ **Built 2026-12-26.** Decided on the way:
+- **A module's `slots:` are the BODY's, not the plan's**: `Body.getSlots()` is the plan's plus its modules', named for which
+  one it is (`hoof:left`, `hoof:front-left`), and every reader of a body's slots asks it. A plan slot whose every part has a
+  dressed module hung below it is no slot of that body: a satyr has no `feet`, so a shoe made to a foot refuses by the
+  shipped line. The fallback (slots on the plans) was not needed; `lint:anatomy` is untouched.
+- **A cloven hoof's slot has a name of its own** (`cloven-hoof`), and a shoe says which it goes on (`goesOn`). A horseshoe
+  claims no slot, so nobody `wear`s one and `put` does not seat one: it is nailed.
+- **What a body stands on is the last part below a leg** (`standingParts`): a hoof where there is one. `bornMeasure('foot')`
+  is `null` for a body on hooves, so the tape, the cut and the sizes say nothing of shoes.
+- **The hoof `serves: locomotion`** (module data), so its bruise reaches the shipped capacity and costs every crossing.
+  ⚠ Nothing else at a foot does: a turned ankle or a frozen foot sits below the leg, and the leg's own function never reads
+  it, so W4's sprain does not limp. Not changed: a body that limped of it could not run step 10's second run.
+- **The kernel never names a horseshoe.** `Wearable.treadOn` is what the ground does to a piece walked on (the sole's wear
+  moved there from `Footing`); `Horseshoe` overrides it to work loose, and says how loose through `fitOn`, which `look` and
+  the step's care already read. `Footing.castShoe` / `fitShoe` / `shoeAll` are the body's three answers.
+- **No two hooves hold their nails alike** (± a quarter, seeded on the body and the hoof), or four shoes go in one step.
+- **`fit`** asks a living whole for its own words; the controller prints them (`FitReplaced.words`). It wants something that
+  strikes in reach. **`shoeing`** trims, sets fast what is loose and makes a shoe only for a bare hoof (`Tariff.shoeings`, by
+  kind of hoof).
+- **The figures, in metres of bare rock** (setts four tenths): a shoe is loose after some 20 km and thrown at 30 to 50; a
+  hoof is gone in 40 and grows half of what it lacks in 10 game days. At 500 crossings a day for a game year the least hoof
+  an unshod horse has is 70 % on setts and 25 % on bare rock; it is short at 20, which takes some 540 a day of rock, for good.
+- **The working horses stay unshod** (lenses 6 and 3a): ordinary work never lames them, no farrier stands in the shipped
+  world to reshoe one, and flat iron is worse on wet stone. `DraftAnimal.shod:` is there for a row that wants it.
+- **An `equine` species kind** holds what the horse, the mule and the pit pony pasted; the row-repeats idea ceiling came down 17.
+  Carcasses of the four hoofed rows lose the hooves' 0.8 % and nothing else moves.
+- **`ride <way>` bound a mount, never a way**, so nobody could ride through an exit; it binds as `drive` and `go` do now.
+- **The farrier's shed is a new place** east of the cobbled yard: the works' door is 1.4 m high and a horse is 1.75. The yard's
+  wet stone is a row of its own (`difficulty: 1.5`, setts polished by carts): iron slips there at a walk by day, studs and
+  boots hold. The commons' stays 1.1, so a street does not throw everybody at night.
+- **An animal is *she* or *he* by its sex in these lines only**; elsewhere it is *it* as shipped.
 
 **W7 — The launch world and the door.** D24. Market Street's and Dave's floors and props; `footwear` norm; the two
 arrival beats; the honored-custom trope; a testbed house rule. *Acceptance:* drive 12, 17, 18. *Commit:*

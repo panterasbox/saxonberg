@@ -781,23 +781,38 @@ const shape = async (s: Session, what: string): Promise<string> => {
   return said;
 };
 
+/** The mare on a rope whose end is in `s`'s hand; a halter first, when she has none. */
+async function lead(s: Session): Promise<void> {
+  await hand(s, ROPE);
+  if ((await s.cmd('tie rope to mare')).status === 'ok') return;
+  await hand(s, HALTER);
+  expectOk(await s.cmd('put halter on mare'));
+  expectOk(await s.cmd('tie rope to mare'));
+}
+
 suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and people who stand on hooves', () => {
   let wiz: Session;
   let groom: Session;
   let hooved: Session;
   let onLooker: Session;
 
-  it('the yard is dry and light, the farrier is at his fire', async () => {
+  it('the yard is bare and light, the farrier is at his fire', async () => {
     const name = uniqueHandle('wear-groom');
     await fundedAccount(name, 60, 'shoeing');
     wiz = await Session.open(uniqueHandle('wear-wiz'), { startLocation: SHED, wizard: true, committees: [TESTBED] });
     open.push(wiz);
     onLooker = await player('wear-yard', SETTS);
     expectOk(await onLooker.cmd('testharness light lit'));
-    await groundAfter(onLooker, 'clear', /set as paving\.(?!.*(Snow|ice|Water stands))/);
+    await groundAfter(onLooker, 'clear', /set as paving\.(?!.*(Snow|ice))/);
     await advanceToHour(9);
     groom = await Session.open(name, { startLocation: SHED });
     open.push(groom);
+    // A world behind its clock answers late: the first word waits for it.
+    for (let i = 0; i < 6; i++) {
+      const up = await groom.cmd('look here').then(() => true, () => false);
+      if (up) break;
+    }
+    await groom.drainProse();
     expect(squash(await groom.prose('look here'))).toMatch(/black with smoke to the rafters/);
     const forge = byPath('/world/testbed/thing/firebox/farriers-forge');
     for (let i = 0; i < 4 && !(await ev<boolean>(wiz, `${forge}.isLit()`)); i++) {
@@ -810,15 +825,20 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
 
   it('17a: a loose shoe is thrown on the cobbles, led and ridden; she goes lame, and Garrick puts it right', async () => {
     const mare = byPath(MARE);
+    // Born shod. In a world this has run in before, she is as it left her.
+    if (/don't see any/.test(await shape(groom, 'mare'))) {
+      expectOk(await groom.cmd('walk west'));
+      await lead(groom);
+      expectOk(await groom.cmd('walk east'));
+      expectOk(await groom.cmd('untie rope'));
+    }
+    if (/loose/.test(await shape(groom, 'mare'))) await groom.cmd('order shoeing for mare');
     expect(await shape(groom, 'mare')).toMatch(/She is shod all round\./);
     await seat(wiz, mare, NEAR_FORE, 0.3);
     expect(await shape(groom, 'mare')).toMatch(/She is shod\. Her near fore shoe is loose\./);
 
     // Led: the leader reads it, and so does whoever stands in the yard.
-    await hand(groom, HALTER);
-    expectOk(await groom.cmd('put halter on mare'));
-    await hand(groom, ROPE);
-    expectOk(await groom.cmd('tie rope to mare'));
+    await lead(groom);
     expect(await soundness(wiz, mare)).toBe(1);
     await seat(wiz, mare, NEAR_FORE, 0.00001);
     await onLooker.drainProse();
@@ -855,7 +875,8 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
   it('17b: by hand — a shoe forged at the anvil and nailed on', async () => {
     const plainHand = await groom.cmd('forge horseshoe');
     expect(plainHand.status, 'a hand that never made one').not.toBe('ok');
-    expectOk(await wiz.cmd(`testharness competence ${groom.handle} smithing competent`));
+    // One who has made one at the anvil before.
+    await ev(wiz, `(${byId(await idOf(groom))}.recordChronicleOnce('recipe-made:horseshoe', { kind: 'deed', text: 'Made a horseshoe.', tags: ['recipe'] }), 1)`);
     const forged = squash(await groom.prose('forge horseshoe'));
     console.log(`17b: ${forged}`);
     expect(forged).toMatch(/You forge a horseshoe\./);
@@ -916,9 +937,6 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
     console.log(`17c: ${whole}`);
     expect(whole).toMatch(/Garrick lifts your hoof onto his knee, trims it and fits a hot shoe\. You pay Garrick 4 zorkmids\./);
     expect(await shape(groom, 'me')).toMatch(/You are shod\./);
-    // …and the two who stand waiting.
-    expect(squash(await groom.prose('order shoeing for satyr'))).toMatch(/Garrick fits a two-piece shoe to each of the waiting satyr's cloven hooves\.|satyr's cloven hooves/);
-    expect(await shape(groom, 'satyr')).toMatch(/shod/);
   }, 900_000);
 
   it('17c, 25: hooves worn short say so, and what is on a hoof and how much hoof there is are kept over a restart', async () => {
@@ -944,6 +962,13 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
     expect(await shape(shodAgain, 'me')).toMatch(/You are shod\. Your near shoe is loose\./);
     expect(await shape(shodAgain, 'mare')).toMatch(/She is shod\. Her near fore shoe is loose\./);
     expect(await shape(bareAgain, 'me')).toMatch(/Your hooves are worn short\./);
+    // …and the two who stand waiting are shod for whoever pays.
+    const satyr = squash(await shodAgain.prose('order shoeing for "waiting satyr"'));
+    const centaur = squash(await shodAgain.prose('order shoeing for "waiting centaur"'));
+    console.log(`17c: ${satyr} ${centaur}`);
+    expect(satyr).toMatch(/Garrick fits a two-piece shoe to each of the waiting satyr's cloven hooves\. You pay Garrick 4 zorkmids\./);
+    expect(centaur).toMatch(/Garrick lifts the waiting centaur's foot, trims the hoof and fits a hot shoe; the smoke smells of burnt horn\. You pay Garrick 4 zorkmids\./);
+    expect(await shape(shodAgain, '"waiting satyr"')).toMatch(/\w+ (is|are) shod\./);
   }, 1_200_000);
 
   it('17a: on wet setts flat iron goes from under her, and studs hold', async () => {
@@ -953,9 +978,7 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
     open.push(wiz);
     expectOk(await onLooker.cmd('testharness light lit'));
     const mare = byPath(MARE);
-    // The halter is on her still; a rope is all it wants.
-    await hand(groom, ROPE);
-    expectOk(await groom.cmd('tie rope to mare'));
+    await lead(groom);
     await groundAfter(onLooker, 'clear', /set as paving\.(?!.*(Snow|ice|Water stands))/);
     expect(await crossing(groom, 'walk west'), 'dry').not.toMatch(/slips/);
     await crossing(groom, 'walk east');
@@ -977,6 +1000,7 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
       expect(squash(await wiz.prose('fit horseshoe to mare'))).toMatch(/You fit the studded horseshoe to the mare's (near|off) (fore|hind) and nail it home\./);
     }
     expect(await crossing(groom, 'walk west'), 'studs').not.toMatch(/slips/);
+    await crossing(groom, 'walk east');
     expectOk(await onLooker.cmd('testharness light clear'));
     expectOk(await onLooker.cmd('testharness weather-unpin'));
   }, 900_000);

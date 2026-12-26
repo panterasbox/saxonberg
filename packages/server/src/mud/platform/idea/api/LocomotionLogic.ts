@@ -313,7 +313,16 @@ export class LocomotionLogic extends ApiLogic {
     if (hands !== null) return hands;
     const awkward = this.awkwardGate(actor, mode);
     if (awkward !== null) return awkward;
-    const exitGuard = await exit.canTraverse(actor, mode.getName(), opts);
+    // ⭐ A rider passes no way of its own: the way is asked of what carries it,
+    // in the mode THAT goes by. No way takes a mode called `ride`. With nothing
+    // carrying it, the conveyance gate below says so.
+    const carrier = mode.getPassthrough() ? this.findConveyanceHost(actor, mode) : null;
+    const exitGuard =
+      carrier !== null && MixinApi.isContainable(carrier) && MixinApi.isMobile(carrier)
+        ? await exit.canTraverse(carrier, this.resolveHostMode(carrier).getName(), opts)
+        : mode.getPassthrough()
+          ? { ok: true as const }
+          : await exit.canTraverse(actor, mode.getName(), opts);
     if (!exitGuard.ok) return exitGuard;
     // ⭐ A held lead brings its animal (size and carrying D18) — and the
     // animal's own refusal stops you: the panniers that will not fit the
@@ -499,10 +508,9 @@ export class LocomotionLogic extends ApiLogic {
    * Haulage gate — refuses a move when the traverser's hitched cart can't
    * follow. The hauler is the **actual traverser** (`actor`): a person
    * pulling a handcart, or — for a ridden move — the conveyance host (the
-   * horse) whose own traverse is gated with its own mode (passthrough
-   * modes never reach here; `exit.canTraverse` rejects ride/drive at the
-   * media gate first, so the gate that fires for a ridden move is the
-   * host's self-powered traverse, where the host IS the actor). Two
+   * horse), whose own act is gated with its own mode (a rider hauls
+   * nothing, so the gate that fires for a ridden move is the host's,
+   * where the host IS the actor). Two
    * sub-gates:
    *   - **terrain** — the cart's passage mode (`wheeled`) must be admitted
    *     by the exit's `media`, AND the exit must be wheel-passable (the

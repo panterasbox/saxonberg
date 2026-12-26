@@ -528,7 +528,9 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       self.seatInSlots(shoe, [this.hoofSlot(hoof)]);
       const what = shoe.presentationPhrase().definite();
       const own = self.stuffId === by.stuffId;
-      const where = `${own ? '' : `${self.presentationPhrase().possessive()} `}${theHoof(hoof)}`;
+      const phrase = self.presentationPhrase();
+      const whose = (phrase.register === 'proper' ? phrase : phrase.withRegister('definite')).possessive();
+      const where = `${own ? '' : `${whose} `}${theHoof(hoof)}`;
       const poss = GrammarApi.possessive(by);
       return {
         self: Mml.compose`You fit ${Mml.text(what)} to ${Mml.text(own ? `your ${where}` : where)} and nail it home.`,

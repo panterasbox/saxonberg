@@ -14,4 +14,6 @@ data:
     A big chestnut mare with a white stripe down her nose, resting one hind
     foot on its toe and watching the door.
   mass: 640
+  # A rider sits where a saddle would.
+  mountSlot: back:1
   shod: /trade/smithing/thing/horseshoe/horseshoe

@@ -19,6 +19,8 @@ help: |
     `order boots`            — a shoemaker makes them to your foot: pay
                                now, and they are handed to you the next
                                time you are in the shop a day on
+    `order shoeing for mare` — a farrier trims and shoes her all round;
+                               `for me`, if you stand on hooves yourself
   The tariff on the wall lists what the house does and what it costs;
   `menu` reads it. You pay for what the house has and you don't: the
   forge, the dressings, the ground.

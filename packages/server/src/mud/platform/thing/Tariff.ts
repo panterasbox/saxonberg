@@ -571,7 +571,8 @@ export default class Tariff extends TariffBase {
         body.shoeAll(shoes);
         if (collected.paid) await this.payPiecework(hand);
         const own = body.stuffId === by.stuffId;
-        const whose = own ? 'your' : body.presentationPhrase().possessive();
+        const phrase = body.presentationPhrase();
+        const whose = own ? 'your' : (phrase.register === 'proper' ? phrase : phrase.withRegister('definite')).possessive();
         return {
           ok: true,
           facts: {
