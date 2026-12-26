@@ -63,6 +63,7 @@ import { Events } from '../events';
 import { ScheduleApi } from '../../api/schedule';
 import type { ScheduleHandle } from '../../api/schedule';
 import { AppApi } from '../../api/app';
+import { KeptApi } from '../../api/kept';
 import { AppSettingKeys } from '../config/AppSettings';
 import { MixinApi } from '../../api/mixin';
 import { ModerationNode } from '../moderation/ModerationNode';
@@ -176,7 +177,7 @@ export interface TickerAnswer {
 export type CrawlGather = Omit<CrawlPassInput, 'own'>;
 
 /** The surface other Stuff (and the controller) speak to. */
-export interface BroadcastHost {
+export interface BroadcastHost extends AetherHosted {
   getStreamPhase(): StreamPhase;
   /** On air = starting, live or ending: the phases redaction covers. */
   isOnAir(): boolean;
@@ -316,13 +317,22 @@ export function BroadcastMixin<
       );
     }
 
+    /**
+     * ⭐ The one write of the phase: the stream reports itself, so who is on
+     * air is kept (`StreamLogic.HOSTS`), never asked of every player.
+     */
+    private enterPhase(phase: StreamPhase): void {
+      this.streamPhase = phase;
+      KeptApi.touch(this);
+    }
+
     /** `rodney start [in <dur>]` — Starting Soon, counting to `atMs`. */
     public startStream(atMs: number | null): BroadcastResult {
       if (this.streamPhase === 'ending') return { ok: false, refusal: 'ending' };
       if (this.streamPhase === 'live' || this.streamPhase === 'standby') {
         return { ok: false, refusal: 'already-on-air' };
       }
-      this.streamPhase = 'starting';
+      this.enterPhase('starting');
       this.streamStartsAt = atMs;
       this.streamReason = null;
       this.streamAwayUntil = null;
@@ -334,7 +344,7 @@ export function BroadcastMixin<
     public goLive(): BroadcastResult {
       if (this.streamPhase === 'offline') return { ok: false, refusal: 'not-streaming' };
       if (this.streamPhase === 'ending') return { ok: false, refusal: 'ending' };
-      this.streamPhase = 'live';
+      this.enterPhase('live');
       this.streamStartsAt = null;
       this.streamReason = null;
       this.streamAwayUntil = null;
@@ -350,7 +360,7 @@ export function BroadcastMixin<
      */
     public goStandby(reason: StandbyReason, durationMs: number | null): BroadcastResult {
       if (this.streamPhase === 'ending') return { ok: false, refusal: 'ending' };
-      this.streamPhase = 'standby';
+      this.enterPhase('standby');
       this.streamReason = reason.toView();
       this.streamAwayUntil =
         reason.privacy || durationMs === null ? null : Date.now() + durationMs;
@@ -363,7 +373,7 @@ export function BroadcastMixin<
     public endStream(): BroadcastResult {
       if (this.streamPhase === 'offline') return { ok: false, refusal: 'not-streaming' };
       if (this.streamPhase === 'ending') return { ok: false, refusal: 'ending' };
-      this.streamPhase = 'ending';
+      this.enterPhase('ending');
       this.streamEndsAt = Date.now() + this.outroMs();
       this.streamReason = null;
       this.streamAwayUntil = null;
@@ -387,7 +397,7 @@ export function BroadcastMixin<
       this.cancelAlertTimer();
       this.streamAlerts?.clear();
       this.streamAlertsHeld = false;
-      this.streamPhase = 'offline';
+      this.enterPhase('offline');
       this.streamReason = null;
       this.streamStartsAt = null;
       this.streamAwayUntil = null;
@@ -449,21 +459,20 @@ export function BroadcastMixin<
      * gone is CLEARED with a logged reason — never a throw at login.
      */
     public async setStreamProgram(path: string | null): Promise<void> {
-      const p = typeof path === 'string' ? path.trim() : '';
-      if (p.length === 0) {
-        this.streamProgram = null;
-        return;
+      let program: string | null = typeof path === 'string' ? path.trim() || null : null;
+      if (program !== null) {
+        try {
+          const { StreamApi } = await import('../../api/stream');
+          await StreamApi.programs().ensure(program);
+        } catch (err) {
+          // @quiet logged below; a Rodney citing a gone program runs none —
+          // never a throw at login (stream arrival A2).
+          console.warn(`BroadcastMixin: the program '${program}' could not be read; the stream runs none:`, err);
+          program = null;
+        }
       }
-      try {
-        const { StreamApi } = await import('../../api/stream');
-        await StreamApi.programs().ensure(p);
-        this.streamProgram = p;
-      } catch (err) {
-        // @quiet logged below; a Rodney citing a gone program runs none —
-        // never a throw at login (stream arrival A2).
-        console.warn(`BroadcastMixin: the program '${p}' could not be read; the stream runs none:`, err);
-        this.streamProgram = null;
-      }
+      this.streamProgram = program;
+      KeptApi.touch(this);
     }
 
     /** `rodney pin|skip|unpin [<key>]` — steer the lower third. */
@@ -676,6 +685,8 @@ export function BroadcastMixin<
      * else re-arms — an Away countdown never moves the phase on its own.
      */
     public onRestored(): void {
+      // The record's fields came back past every setter: report them.
+      KeptApi.touch(this);
       this.cancelOutro();
       if (this.streamPhase !== 'ending') return;
       if (this.streamEndsAt === null || this.streamEndsAt <= Date.now()) {

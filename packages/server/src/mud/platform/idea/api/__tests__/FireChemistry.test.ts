@@ -25,17 +25,13 @@ import { ThermalMixin } from '../../../../lib/thermal/Thermal';
 import { WetMixin } from '../../../../lib/wetness/Wet';
 import { ReservedMixin, Reserve } from '../../../../lib/reserve/Reserved';
 import { CombustibleMixin } from '../../../../lib/fire/Combustible';
-import { HasInteractiveMixin } from '../../../../lib/connection/HasInteractive';
-import type { HasInteractive } from '../../../../lib/connection/HasInteractive';
 import { FireApi } from '../../../../api/fire';
 import { BiomeApi } from '../../../../api/biome';
 import { ContainmentApi } from '../../../../api/containment';
-import { ConnectionManager } from '../../../../../backend/ConnectionManager';
 import { StuffApi } from '../../../../api/stuff';
 import { Quantity } from '../../../../lib/quantity';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import type { Container } from '../../../../lib/spatial/Container';
-import type { User } from '../../../../lib/identity/User';
 import {
   makeStuff,
   makeStuffAtPath,
@@ -44,6 +40,7 @@ import { installV1QuantityMarshallers } from '../../../../lib/persistence/__test
 import Lamp from '../../../thing/Lamp';
 import { chargeHot } from '../../../../lib/fire/__tests__/burner-fuel';
 import type { Burner } from '../../../../lib/fire/Burner';
+import { watchPlace, unwatchPlaces } from '../../../../lib/connection/__tests__/watched-places';
 
 const CO2 = '/stuff/idea/material/gas/carbon-dioxide';
 const SMOKE = '/stuff/idea/material/gas/smoke';
@@ -53,7 +50,7 @@ class Firewood extends CombustibleMixin(
 ) {
   static _mixinName = 'FirewoodChem';
 }
-class TestOccupant extends HasInteractiveMixin(Good) {
+class TestOccupant extends Good {
   static _mixinName = 'TestOccupantChem';
 }
 
@@ -105,16 +102,9 @@ async function burningStack(
 }
 
 async function occupy(where: Location): Promise<void> {
-  const n = seq++;
   const occ = makeStuff(() => new TestOccupant());
   await ContainmentApi.move(occ, where);
-  const user = { _id: `chem-occ-${n}` } as unknown as User;
-  const interactive = await ConnectionManager.get().createInteractive(
-    `chem-sock-${n}`,
-    `chem-sess-${n}`,
-    user,
-  );
-  interactive.setHolder(occ as unknown as HasInteractive & Stuff);
+  watchPlace(where);
 }
 
 function airShare(r: Location): number {
@@ -132,9 +122,9 @@ function amountOf(r: Location, path: string): number {
 describe('fire chemistry — the oxygen leg, derived', () => {
   beforeEach(() => installV1QuantityMarshallers());
   afterEach(() => {
-    // The occupants' interactives outlive the world clear; a later test's
+    // The watched places outlive the world clear; a later test's
     // reads walk them (load-on-use W8: a cleared material reads loudly).
-    ConnectionManager.get().clearAll();
+    unwatchPlaces();
     StuffApi.clearAll();
   });
 
@@ -267,7 +257,7 @@ describe('fire chemistry — the oxygen leg, derived', () => {
 describe('fire chemistry — a hung lamp breathes like a standing one', () => {
   beforeEach(() => installV1QuantityMarshallers());
   afterEach(() => {
-    ConnectionManager.get().clearAll();
+    unwatchPlaces();
     StuffApi.clearAll();
   });
 

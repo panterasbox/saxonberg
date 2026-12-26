@@ -28,8 +28,15 @@ function providerCatalogue(): ProviderCatalogue {
 
 /** How long a session's end notice has on the wire before its socket closes. */
 const SESSION_END_GRACE_MS = 500;
-import type { ConnectionOrigin } from '../../../api/connection';
 import { SerialQueue } from '../../../lib/SerialQueue';
+import { KeptApi, type KeptDeclaration } from '../../../api/kept';
+import { SecurityApi } from '../../../api/security';
+import { Mixins } from '../../../lib/mixin';
+import type { Container } from '../../../lib/spatial/Container';
+
+/** `ConnectionLogic.OCCUPIED`'s two keys, each also with a place's id after it. */
+const HERE = 'here';
+const AWAY = 'away';
 
 const ConnectionApiCallers = SecurityPolicies.FromModule('/api/connection#ConnectionApi'
 );
@@ -136,6 +143,59 @@ const OUT_OF_BAND_INBOUND: ReadonlySet<string> = new Set([
  */
 @Unshadowable
 export class ConnectionLogic extends ApiLogic {
+  /**
+   * ⭐ **Who is where** (sweep-2 K3): `here` holds every played body somebody
+   * is driving in a place now (a guest's and a circle body's too), `away`
+   * every parked body standing in one while its player is in a circle —
+   * online, with nobody in the room to see; `here:<place id>` and
+   * `away:<place id>` those in that place. Kept by the body's own move and
+   * its connections. Declared here, not beside who-is-online: the fire and
+   * residency ticks read it, and they load beneath the avatar's class.
+   */
+  static readonly OCCUPIED: KeptDeclaration<Stuff> = {
+    name: 'place.occupied',
+    storage: 'index',
+    feed: {
+      kind: 'derived',
+      from: Mixins.Player,
+      reads: ['HasInteractiveMixin.interactives', 'Avatar.parked', 'ContainableMixin.environment'],
+      keysOf: (body) => {
+        if (!MixinApi.isHasInteractive(body) || !body.isConnected() || !MixinApi.isContainable(body)) return [];
+        const place = body.getContainer();
+        if (place === null) return [];
+        // Online with no connection of its own: parked, its player elsewhere.
+        const where = body.getInteractives().size > 0 ? HERE : AWAY;
+        return [where, `${where}:${place.stuffId}`];
+      },
+    },
+    lifetime: 'live',
+    rebuild: () => StuffApi.findByMixin(Mixins.Player).map((member) => ({ member })),
+    readers: SecurityPolicies.FromModule('/platform/idea/api/ConnectionLogic#ConnectionLogic'),
+  };
+
+  /** See {@link ConnectionApi.occupiedPlaces}. */
+  @CallSecurity(ConnectionApiCallers)
+  public occupiedPlaces(opts: { circles?: boolean; away?: boolean } = {}): Array<Stuff & Container> {
+    const out = new Set<Stuff & Container>();
+    for (const where of opts.away === true ? [HERE, AWAY] : [HERE]) {
+      for (const body of KeptApi.members(ConnectionLogic.OCCUPIED, where)) {
+        if (!MixinApi.isContainable(body)) continue;
+        // A circle body's place is read from out here (the boundary's read aperture).
+        const place = SecurityApi.projectAcross(body, undefined, () => body.getContainer(), this);
+        if (place === null || place.isDestroyed()) continue;
+        if (opts.circles !== true && place.getCircleScope() !== null) continue;
+        out.add(place);
+      }
+    }
+    return [...out];
+  }
+
+  /** See {@link ConnectionApi.bodiesIn}. */
+  @CallSecurity(ConnectionApiCallers)
+  public bodiesIn(placeId: string): Stuff[] {
+    return [HERE, AWAY].flatMap((where) => [...KeptApi.members(ConnectionLogic.OCCUPIED, `${where}:${placeId}`)]);
+  }
+
   /** See {@link ConnectionApi.getInteractive}. */
   @CallSecurity(ConnectionApiCallers)
   public getInteractive(socketId: string): Interactive | undefined {
@@ -169,23 +229,6 @@ export class ConnectionLogic extends ApiLogic {
   @CallSecurity(ConnectionApiCallers)
   public providers(): Promise<LinkProvider[]> {
     return providerCatalogue().all();
-  }
-
-  /** See {@link ConnectionApi.originOf}. */
-  @CallSecurity(ConnectionApiCallers)
-  public originOf(playerId: string): ConnectionOrigin {
-    // Resolve the player's live connection by scanning Interactives for
-    // the one whose holder carries this playerId, then read its transient
-    // origin. Returns COUNTRY ONLY — the raw IP never leaves the
-    // connection layer (the developer-gated IP read is deferred).
-    for (const interactive of ConnectionManager.get().getAllInteractives()) {
-      const holder = interactive.getHolder();
-      if (holder?.getPlayerId() === playerId) {
-        const origin = interactive.getOrigin();
-        return origin?.country ? { country: origin.country } : {};
-      }
-    }
-    return {};
   }
 
   /** See {@link ConnectionApi.endSessions}. */

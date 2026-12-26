@@ -248,6 +248,13 @@ function wordRow(code: string, facts: Readonly<Record<string, unknown>>): string
 
 let kept: KeptFake;
 
+/** Who is on the line now. */
+function signedIn(...who: Stuff[]): void {
+  vi.spyOn(PlayerApi, 'connectedAvatars').mockReturnValue(who as never);
+  vi.spyOn(PlayerApi, 'connectedAvatarAt').mockImplementation(((path: string) =>
+    who.find((w) => w.getIdentityPath() === path) ?? null) as never);
+}
+
 beforeEach(() => {
   StuffApi.clearAll();
   installStore();
@@ -266,7 +273,7 @@ beforeEach(() => {
   // The Prime Minister carries every vacant executive seat's duties — and
   // nothing here asks who anyone IS (the owner, 2026-12-02).
   vi.spyOn(CompactApi, 'holdsOffice').mockImplementation(async (s) => s === founder);
-  vi.spyOn(PlayerApi, 'connectedAvatars').mockReturnValue([]);
+  signedIn();
   vi.spyOn(CommandApi, 'wordReason').mockImplementation((async (code: string, facts: Record<string, unknown>) => ({
     line: wordRow(code, facts),
     topic: 'system',
@@ -574,7 +581,7 @@ describe('fileApplication — one row per ticked job, one number (D1)', () => {
   });
 
   it('⭐ the authority signed in is told at once, and the row remembers it (D5)', async () => {
-    vi.mocked(PlayerApi.connectedAvatars).mockReturnValue([founder, bea] as never);
+    signedIn(founder, bea);
     await file(iffy, GUILD_AD, [], ['constable, the floor', 'yes', '']);
     const toFounder = told.filter((t) => t.to === founder).map((t) => t.line);
     expect(toFounder).toEqual(["Iffy applied through Moderators' Guild: member. (`house application 1 at test-guild`)"]);

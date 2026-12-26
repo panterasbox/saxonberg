@@ -6,7 +6,6 @@ import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Container } from '../../../lib/spatial/Container';
-import type { Containable } from '../../../lib/spatial/Containable';
 import type { Atmospheric } from '../../../lib/biome/Atmospheric';
 import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
@@ -400,19 +399,10 @@ function advanceImpl(stuff: Stuff): void {
  * The presence-gated fire tick — fan out over **occupied** scopes only (the
  * weather-boundary / storm-strike precedent), advancing each burning object
  * and spreading to neighbours. An unwatched fire freezes (zero server work in
- * empty rooms, no offline-arson grief surface). Dedupes scopes by room id.
+ * empty rooms, no offline-arson grief surface).
  */
 function onFireTickImpl(): void {
-  const visited = new Set<string>();
-  for (const interactive of ConnectionApi.getAllInteractives()) {
-    const holder = interactive.getHolder();
-    if (holder === null || !MixinApi.isContainable(holder)) continue;
-    const room = (holder as Stuff & Containable).getContainer();
-    if (room === null || !MixinApi.isContainer(room)) continue;
-    if (visited.has(room.stuffId)) continue;
-    visited.add(room.stuffId);
-    advanceFireInRoom(room);
-  }
+  for (const room of ConnectionApi.occupiedPlaces()) advanceFireInRoom(room);
 }
 
 /**

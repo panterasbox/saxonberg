@@ -15,6 +15,7 @@ import { PlayerApi } from '../../../../api/player';
 import { ContractApi } from '../../../../api/contract';
 import { EmploymentApi } from '../../../../api/employment';
 import { AppApi } from '../../../../api/app';
+import { PersistApi } from '../../../../api/persist';
 import { StuffApi } from '../../../../api/stuff';
 import { PersistedRecord } from '../../../../lib/persistence/PersistedRecord';
 import { makeStuffAtPath, withRootContext } from '../../../../lib/security/__tests__/test-setup';
@@ -56,18 +57,14 @@ beforeEach(() => {
     r.writtenAt = at;
     return [r];
   }) as never);
-  // The active-member count's one query: every avatar row written since
-  // the cutoff (a regex on the scope, a range on `writtenAt`).
-  vi.spyOn(PersistedRecord, 'find').mockImplementation((async (query: Record<string, unknown>) => {
-    const since = (query.writtenAt as { $gt: number } | undefined)?.$gt ?? -Infinity;
-    return Object.entries(rows)
-      .filter(([k, at]) => k.startsWith('/platform/agent/Avatar/') && at > since)
-      .map(([k, at]) => {
-        const r = new PersistedRecord();
-        r.scope = k;
-        r.writtenAt = at;
-        return r;
-      });
+  // The active-member count's two counts: the avatar rows written since the
+  // cutoff, and how many of the online those already are.
+  vi.spyOn(PersistApi, 'count').mockImplementation((async (_c: string, q: Record<string, unknown>) => {
+    const since = (q.writtenAt as { $gt: number }).$gt;
+    const scope = q.scope as { $gte?: string; $lt?: string; $in?: string[] };
+    return Object.entries(rows).filter(
+      ([k, at]) => at > since && (scope.$in ? scope.$in.includes(k) : k >= scope.$gte! && k < scope.$lt!),
+    ).length;
   }) as never);
 });
 
@@ -111,7 +108,10 @@ describe('the three states, from the snapshot clock', () => {
     rows[BOB] = NOW - 90 * DAY; // dormant by row …
     makeAvatar('bob', true); // … but connected now
     rows['/platform/agent/Avatar/carol'] = NOW - 60 * DAY; // dormant, absent
-    expect(await PlayerApi.activeMemberCount()).toBe(2);
+    rows['/test/estate/place/hall'] = NOW - DAY; // a room's record is nobody
+    rows['/platform/agent/Avatar/dee'] = NOW - DAY;
+    makeAvatar('dee', true); // on, and saved lately: once
+    expect(await PlayerApi.activeMemberCount()).toBe(3);
   });
 });
 

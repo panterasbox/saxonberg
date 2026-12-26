@@ -2316,6 +2316,9 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
               stack: err instanceof Error ? (err.stack ?? null) : null,
             }).catch(() => undefined);
           }
+          // ⚠ It can leave the world while the air is asked (a body reaped as
+          // it arrives): a call on it would answer nothing, and warm nothing.
+          if ((this as unknown as Stuff).isDestroyed()) return;
           // ⭐ The push side reads evaporation too (the Coolbox lesson:
           // the day the two sides disagree, a wet jar is cool in one and
           // not the other).

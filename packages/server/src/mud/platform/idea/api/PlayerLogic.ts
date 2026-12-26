@@ -37,6 +37,10 @@ import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Container } from '../../../lib/spatial/Container';
 import type { Containable } from '../../../lib/spatial/Containable';
 import { AccessApi } from '../../../api/access';
+import { ConnectionApi } from '../../../api/connection';
+import { KeptApi, type KeptDeclaration } from '../../../api/kept';
+import { PersistApi } from '../../../api/persist';
+import { Collections } from '../../../lib/persistence/Collections';
 
 /** The state's own organization — where an estate passes with nobody to pass it to. */
 const TREASURY_PATH = '/compact/executive/organization/treasury';
@@ -114,6 +118,19 @@ function daysDial(key: string, floor: number): number {
   }
 }
 
+/** Who may read this logic's keepers: this logic, whose Api answers everybody else. */
+const PlayerLogicReads = SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic');
+
+/** The slot-holding bodies under one of `PlayerLogic.BODIES`' keys. */
+function bodiesUnder(key: string): Avatar[] {
+  return [...KeptApi.members(PlayerLogic.BODIES, key)] as Avatar[];
+}
+
+/** The body holding `playerId`'s slot, if one is in the world. */
+function bodyOf(playerId: string): Avatar | undefined {
+  return playerId === '' ? undefined : bodiesUnder(`p:${playerId}`)[0];
+}
+
 const PlayerApiCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/api/player#PlayerApi'),
   SecurityPolicies.SelfOnly
@@ -129,13 +146,10 @@ const PlayerApiCallers = SecurityPolicies.AnyOf(
  * singleton and calls a method other than through the Api gets
  * `SecurityError`.
  *
- * The former `PlayerApi` `#`-static maps (`avatarsByPlayerId`,
- * `inFlightClones`) become ordinary `private` instance fields on the
- * singleton — TypeScript `private`, NOT `#`, because instance method
- * dispatch on a Stuff host runs through the call-security proxy and
- * `#`-private slots are unreachable through it. The avatar registry is a
- * runtime index keyed by playerId, so per-process instance state is the
- * right home (no `onCreate` override).
+ * ⭐ Whose body is whose, and who is online, are KEPT
+ * (`docs/subsystems/kept-collections.md`): two declarations
+ * below, fed by the bodies' own changes, their storage off this singleton —
+ * so `dest` on it loses nobody, and no read here walks the players.
  *
  * Guts-variant gate (`AnyOf(FromModule, SelfOnly)`): `loadAvatarsForUser`
  * makes an intra-singleton `this.findAvatarByPlayerId(...)` self-call, so
@@ -150,10 +164,54 @@ const PlayerApiCallers = SecurityPolicies.AnyOf(
 @Unshadowable
 export class PlayerLogic extends ApiLogic {
   /**
-   * Registry of avatars by player ID. A specialized index for quick
-   * avatar lookup. TS `private` (not `#`) — see the class doc.
+   * ⭐ **Character → live body** (sweep-2 K1): every body holding its
+   * player's registry slot, under `''`, `p:<playerId>` and `u:<userId>` (all
+   * of an account's bodies). Kept by the slot itself — `registerAvatar` and
+   * `unregisterAvatar` swap it at a create, a death, a return and a destruct
+   * — so a reload of this logic loses nobody.
    */
-  private avatarsByPlayerId: Map<string, Avatar> = new Map();
+  static readonly BODIES: KeptDeclaration<Stuff> = {
+    name: 'player.body',
+    storage: 'index',
+    feed: {
+      kind: 'derived',
+      from: Mixins.Player,
+      reads: ['Avatar.slotHeld', 'Avatar.playerId', 'Avatar.user'],
+      keysOf: (body) => {
+        if (!(body instanceof Avatar) || !body.holdsSlot()) return [];
+        const userId = body.getUser()?._id;
+        return ['', `p:${body.getPlayerId()}`, ...(userId ? [`u:${userId}`] : [])];
+      },
+    },
+    lifetime: 'live',
+    rebuild: () => StuffApi.findByMixin(Mixins.Player).map((member) => ({ member })),
+    readers: PlayerLogicReads,
+  };
+
+  /**
+   * ⭐⭐ **Who is online** (sweep-2 K2) — the one answer: every slot-holding
+   * body with a live connection, under `''` and `name:<lower case name>`. A
+   * linkdead body is not online; a parked one is while its player is on the
+   * line in the circle. Kept by what changes it: a connection taken or
+   * dropped, the slot swapped, the body parked or unparked, its player going
+   * on or off the line in a circle (`Avatar.noticePlayerElsewhere`), a rename.
+   */
+  static readonly ONLINE: KeptDeclaration<Stuff> = {
+    name: 'player.online',
+    storage: 'index',
+    feed: {
+      kind: 'derived',
+      from: Mixins.Player,
+      reads: ['HasInteractiveMixin.interactives', 'Avatar.parked', 'Avatar.slotHeld', 'NamedMixin.name'],
+      keysOf: (body) =>
+        body instanceof Avatar && body.holdsSlot() && body.isConnected()
+          ? ['', `name:${(body.getName() ?? '').toLowerCase()}`]
+          : [],
+    },
+    lifetime: 'live',
+    rebuild: () => StuffApi.findByMixin(Mixins.Player).map((member) => ({ member })),
+    readers: PlayerLogicReads,
+  };
 
   /**
    * Per-playerId in-flight avatar clones. Multiplexing means a user
@@ -202,64 +260,39 @@ export class PlayerLogic extends ApiLogic {
       return;
     }
 
-    if (this.avatarsByPlayerId.has(avatar.getPlayerId())) {
+    if (KeptApi.countOf(PlayerLogic.BODIES, `p:${avatar.getPlayerId()}`) > 0) {
       console.warn(
         `PlayerApi.registerAvatar(): Avatar already registered for playerId ${avatar.getPlayerId()}`
       );
       return;
     }
 
-    this.avatarsByPlayerId.set(avatar.getPlayerId(), avatar);
-    const userId = avatar.getUser()?._id;
-    if (userId) this.avatarsByUserId.set(userId, avatar);
+    avatar.setSlotHeld(true);
   }
 
   /** See {@link PlayerApi.unregisterAvatar}. */
   @CallSecurity(PlayerApiCallers)
   public unregisterAvatar(avatar: Avatar): void {
-    const playerId = avatar.getPlayerId();
-    if (!playerId) {
-      return;
-    }
-    // Only if THIS avatar is the one holding the slot. A playerId no
-    // longer implies a unique body: a sandbox wire body reports the
-    // REAL playerId (the identity thread — authority and the epistemic
-    // ledgers key on the person, not the vessel) while the field avatar
-    // keeps the registry slot, parked.
-    //
-    // Deleting by id alone meant every vessel reaped — on exit, on
-    // respawn, on session close — evicted its player's real body from
-    // the registry. The player then vanished from `who`, from presence,
-    // from `tell`'s `online` scope; worse, the next connection found no
-    // live avatar, materialized a SECOND one, and collided on the
-    // persistence spine ("two live instances … both keyed"). Found
-    // live: crossing once, walking out, then opening a second tab.
-    const held = this.avatarsByPlayerId.get(playerId);
-    if (held && held.stuffId !== avatar.stuffId) return;
-    this.avatarsByPlayerId.delete(playerId);
-    const userId = avatar.getUser()?._id;
-    if (userId && this.avatarsByUserId.get(userId)?.stuffId === avatar.stuffId) {
-      this.avatarsByUserId.delete(userId);
-    }
+    // Only the body HOLDING the slot gives it up — and each body knows
+    // whether it does. A playerId no longer implies a unique body: a circle
+    // body reports the REAL playerId (the identity thread) while the parked
+    // body of record keeps the slot, so a vessel reaped on exit evicts
+    // nobody. (Giving it up by id alone once vanished the player's real body
+    // from `who`, and the next connection materialized a SECOND one.)
+    avatar.setSlotHeld(false);
   }
 
   /** See {@link PlayerApi.findAvatarByPlayerId}. */
   @CallSecurity(PlayerApiCallers)
   public findAvatarByPlayerId(playerId: string): Avatar | undefined {
-    return this.avatarsByPlayerId.get(playerId);
+    return bodyOf(playerId);
   }
 
   /** See {@link PlayerApi.getAllAvatars}. */
   @CallSecurity(PlayerApiCallers)
   public getAllAvatars(): Avatar[] {
-    return Array.from(this.avatarsByPlayerId.values());
+    return bodiesUnder('');
   }
-
-  /**
-   * Registry of avatars by USER id — the second identity an avatar has.
-   * Maintained beside `avatarsByPlayerId` by the same two writes.
-   */
-  private avatarsByUserId: Map<string, Avatar> = new Map();
 
   /** See {@link PlayerApi.findAvatarByName}. */
   @CallSecurity(PlayerApiCallers)
@@ -269,7 +302,7 @@ export class PlayerLogic extends ApiLogic {
     // caller asks for `@<id>`).
     const answer = GrammarApi.nameAmong(
       name,
-      [...this.avatarsByPlayerId.values()].map((a) => ({
+      bodiesUnder('').map((a) => ({
         value: a,
         keywords: [a.getName() ?? '', a.getPresentation()].filter((k) => k !== '').map((k) => k.toLowerCase()),
         title: a.getPresentation(),
@@ -281,47 +314,37 @@ export class PlayerLogic extends ApiLogic {
   /** See {@link PlayerApi.findAvatarByUserId}. */
   @CallSecurity(PlayerApiCallers)
   public findAvatarByUserId(userId: string): Avatar | undefined {
-    return this.avatarsByUserId.get(userId);
+    // The one stood up last: an account's bodies sit in the order they came.
+    return bodiesUnder(`u:${userId}`).at(-1);
   }
 
   /** See {@link PlayerApi.avatarsOfUser}. */
   @CallSecurity(PlayerApiCallers)
   public avatarsOfUser(userId: string): Avatar[] {
-    // One live body names the account; its user names the rest.
-    const first = this.avatarsByUserId.get(userId);
-    if (!first) return [];
-    const out: Avatar[] = [];
-    for (const playerId of first.getUser()?.playerIds ?? [first.getPlayerId()]) {
-      const body = this.avatarsByPlayerId.get(playerId);
-      if (body) out.push(body);
-    }
-    return out;
+    return bodiesUnder(`u:${userId}`);
   }
 
   /**
-   * See {@link PlayerApi.activeMemberCount}: the connected set ∪ every
-   * avatar whose snapshot was written inside the short clock (economic
-   * bootstrap D16). One index-answerable query over `holder_snapshots`;
-   * the connected set covers a member online whose row is old.
+   * See {@link PlayerApi.activeMemberCount}: every avatar whose snapshot was
+   * written inside the short clock (economic bootstrap D16), and the online
+   * whose snapshot is older or not yet written. Two counts over
+   * `holder_snapshots`' own indexes: nothing is fetched.
    */
   @CallSecurity(PlayerApiCallers)
   public async activeMemberCount(): Promise<number> {
-    const members = new Set<string>();
-    for (const avatar of this.connectedAvatars()) {
-      const key = avatar.getIdentityPath();
-      if (key) members.add(key);
-    }
-    const cutoff = nowMs() - daysDial(AppSettingKeys.estateDormantAfterDays, 30) * DAY_MS;
+    const online = this.connectedAvatars().map((a) => a.getIdentityPath()).filter((k): k is string => k !== null);
+    const writtenAt = { $gt: nowMs() - daysDial(AppSettingKeys.estateDormantAfterDays, 30) * DAY_MS };
     try {
-      const rows = await PersistedRecord.find<PersistedRecord>({
-        scope: { $regex: `^${AVATAR_IDENTITY_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}` },
-        writtenAt: { $gt: cutoff },
+      const recent = await PersistApi.count(Collections.HolderSnapshots, {
+        writtenAt,
+        scope: { $gte: AVATAR_IDENTITY_PREFIX, $lt: `${AVATAR_IDENTITY_PREFIX.slice(0, -1)}0` },
       });
-      for (const row of rows) members.add(row.getScope());
+      const counted = await PersistApi.count(Collections.HolderSnapshots, { scope: { $in: online }, writtenAt });
+      return recent + (online.length - counted);
     } catch {
-      // Persistence offline (a unit fixture): the connected set is the count.
+      // @quiet persistence offline (a unit fixture): the online set is the count.
+      return online.length;
     }
-    return members.size;
   }
 
   /** See {@link PlayerApi.isAvatarIdentityPath}. */
@@ -610,17 +633,40 @@ export class PlayerLogic extends ApiLogic {
   /** See {@link PlayerApi.connectedAvatars}. */
   @CallSecurity(PlayerApiCallers)
   public connectedAvatars(): Avatar[] {
-    const out: Avatar[] = [];
-    for (const avatar of this.avatarsByPlayerId.values()) {
-      if (!avatar.isDestroyed() && avatar.isConnected()) out.push(avatar);
-    }
-    return out;
+    return [...KeptApi.members(PlayerLogic.ONLINE)] as Avatar[];
+  }
+
+  /** See {@link PlayerApi.onlineIn}. */
+  @CallSecurity(PlayerApiCallers)
+  public onlineIn(placeId: string): Avatar[] {
+    const online = KeptApi.members(PlayerLogic.ONLINE);
+    return ConnectionApi.bodiesIn(placeId).filter((b) => online.has(b)) as Avatar[];
+  }
+
+  /** See {@link PlayerApi.connectedCount}. */
+  @CallSecurity(PlayerApiCallers)
+  public connectedCount(): number {
+    return KeptApi.countOf(PlayerLogic.ONLINE);
+  }
+
+  /** See {@link PlayerApi.connectedAvatarAt}. */
+  @CallSecurity(PlayerApiCallers)
+  public connectedAvatarAt(identityPath: string): Avatar | null {
+    if (!isAvatarIdentityPath(identityPath)) return null;
+    const body = bodyOf(identityPath.slice(AVATAR_IDENTITY_PREFIX.length));
+    return body !== undefined && KeptApi.has(PlayerLogic.ONLINE, '', body as Stuff) ? body : null;
+  }
+
+  /** See {@link PlayerApi.isNameOnline}. */
+  @CallSecurity(PlayerApiCallers)
+  public isNameOnline(name: string): boolean {
+    return KeptApi.countOf(PlayerLogic.ONLINE, `name:${name.toLowerCase()}`) > 0;
   }
 
   /** See {@link PlayerApi.getAvatarCount}. */
   @CallSecurity(PlayerApiCallers)
   public getAvatarCount(): number {
-    return this.avatarsByPlayerId.size;
+    return KeptApi.countOf(PlayerLogic.BODIES);
   }
 
   /** See {@link PlayerApi.loadAvatarsForUser}. */
@@ -729,7 +775,6 @@ export class PlayerLogic extends ApiLogic {
   /** See {@link PlayerApi.clearAll}. */
   @CallSecurity(PlayerApiCallers)
   public clearAll(): void {
-    this.avatarsByPlayerId.clear();
-    this.avatarsByUserId.clear();
+    for (const body of bodiesUnder('')) body.setSlotHeld(false);
   }
 }

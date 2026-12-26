@@ -7,9 +7,9 @@ import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import type { Stuff } from '../../../lib/stuff/Stuff';
+import type Avatar from '../../../lib/character/Avatar';
 import { PlayerApi } from '../../../api/player';
 import { MixinApi } from '../../../api/mixin';
-import { ConnectionApi } from '../../../api/connection';
 import { RenownApi } from '../../../api/renown';
 import { StandingApi } from '../../../api/standing';
 import { AccessApi } from '../../../api/access';
@@ -86,6 +86,14 @@ function addressOf(viewer: Stuff, target: Stuff): string | undefined {
 }
 
 /** Map a regard scalar to a qualitative line, or undefined when neutral. */
+/**
+ * Where the person is connecting from, off their own body's line — read across
+ * a circle's boundary, as the rest of a row about them is.
+ */
+function countryOf(person: Avatar): string | undefined {
+  return SecurityApi.projectAcross(person, undefined, () => person.getConnectionCountry());
+}
+
 function regardWord(regard: number): string | undefined {
   if (regard > 0) return 'You regard them warmly.';
   if (regard < 0) return 'You regard them coldly.';
@@ -172,7 +180,7 @@ export class ProfileLogic extends ApiLogic {
     const address = addressOf(viewer, target);
     if (address) row.address = address;
     if (PlayerApi.isAvatarStuff(target)) {
-      const country = ConnectionApi.originOf(target.getPlayerId()).country;
+      const country = countryOf(target);
       if (country) row.country = country;
     }
     // Omit the unremarkable `active` default from a row; surface only a
@@ -203,7 +211,7 @@ export class ProfileLogic extends ApiLogic {
 
     // --- Account / world facts — always shown (Avatar-only) ---
     if (PlayerApi.isAvatarStuff(target)) {
-      const country = ConnectionApi.originOf(target.getPlayerId()).country;
+      const country = countryOf(target);
       if (country) card.country = country;
       const createdAt = target.getUser()?.createdAt;
       if (createdAt && Date.now() - createdAt.getTime() < NEW_ARRIVAL_WINDOW_MS) {
@@ -388,7 +396,7 @@ export class ProfileLogic extends ApiLogic {
     if (physical.length) tip.physical = physical;
     const facts: string[] = [];
     if (PlayerApi.isAvatarStuff(body)) {
-      const country = ConnectionApi.originOf(body.getPlayerId()).country;
+      const country = countryOf(body);
       if (country) facts.push(`From ${country}`);
       const createdAt = body.getUser()?.createdAt;
       if (createdAt && Date.now() - createdAt.getTime() < NEW_ARRIVAL_WINDOW_MS) tip.joinedAt = createdAt.getTime();

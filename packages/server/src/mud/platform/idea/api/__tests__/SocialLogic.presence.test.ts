@@ -2,7 +2,7 @@
  * SocialLogic Phase 3 — the presence relay + message restyle.
  *
  * Covers the net-new connect/disconnect → notification fan-out
- * (`SocialApi.boot` → `installPresenceTap` → `relayPresenceImpl`):
+ * (`PresenceRelay` → `SocialLogic.relayPresence`):
  *   - a policied managed-guild member logging in notifies a viewer who
  *     policied that guild non-silently, with NO contacts entry;
  *   - an unmatched login produces nothing;
@@ -84,6 +84,10 @@ class Viewer extends SensorMixin(NotifyPolicyMixin(Idea)) {
 
 /** The acting player whose login/logout is relayed. */
 class Actor extends Idea {
+  public country: string | undefined = undefined;
+  getConnectionCountry(): string | undefined {
+    return this.country;
+  }
   constructor(private pid: string) {
     super();
   }
@@ -139,8 +143,8 @@ beforeEach(async () => {
   vi.spyOn(PlayerApi, "findAvatarByPlayerId").mockImplementation(
     (pid: string) => (pid === "actor" ? (actor as never) : undefined),
   );
-  vi.spyOn(PlayerApi, "getAllAvatars").mockImplementation(
-    () => avatars as never,
+  vi.spyOn(PlayerApi, "connectedAvatars").mockImplementation(
+    () => avatars.filter((a) => (a as Viewer).isConnected()) as never,
   );
   vi.spyOn(GroupApi, "isMember").mockImplementation(
     async (pid: string, ref: string) => membership.has(`${pid}|${ref}`),
@@ -169,9 +173,8 @@ afterEach(() => {
 
 
 /**
- * Arm both presence taps the way production does since the boot()
- * retirement: the PresenceRelay singleton's warm (its template stamp
- * is what the widened Logic gates admit).
+ * Listen the way production does: the PresenceRelay singleton's warm (its
+ * template stamp is what the logics' gates admit).
  */
 async function bootPresence(): Promise<void> {
   const relay =
@@ -207,9 +210,24 @@ describe("SocialLogic presence relay", () => {
     expect(JSON.stringify(frame.body)).not.toContain("from ");
   });
 
+  it("⭐ a reload of the logic loses no notice and doubles none (the relay holds the subscriptions)", async () => {
+    const v = makeViewer("v1");
+    v.setNotifyRule("/test/groups/fighter-guild", { onConnect: "show", onDisconnect: "show" });
+    membership.add(`/platform/agent/Avatar/actor|/test/groups/fighter-guild`);
+    await bootPresence();
+    EventApi.emit(Events.PlayerLoggedIn, { playerId: "actor", userId: "u" });
+    await flush();
+    StuffApi.destruct(StuffApi.findByTemplatePath("/platform/idea/api/social")!);
+    StuffApi.destruct(StuffApi.findByTemplatePath("/platform/idea/api/presence")!);
+    // Inside the window: the limiter is the relay's, so the reload forgot nothing.
+    EventApi.emit(Events.PlayerLoggedIn, { playerId: "actor", userId: "u" });
+    EventApi.emit(Events.PlayerLoggedOut, { playerId: "actor" });
+    await flush();
+    expect(v.received.map((f) => (f.payload as { event: string }).event)).toEqual(["loggedIn", "loggedOut"]);
+  });
+
   it("appends country of origin to an arrival when it resolves", async () => {
-    const { ConnectionApi } = await import("../../../../api/connection");
-    vi.spyOn(ConnectionApi, "originOf").mockReturnValue({ country: "Germany" });
+    actor.country = "Germany";
 
     const v = makeViewer("v1");
     v.setNotifyRule("/test/groups/fighter-guild", { onConnect: "show" });

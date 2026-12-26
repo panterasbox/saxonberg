@@ -57,7 +57,15 @@ function line(): Interactive {
     getSessionId: () => "sess-1",
     cancelSubscription: () => {},
     subscribe: () => null,
+    detach: () => {},
   } as unknown as Interactive;
+}
+
+/** Arrive as a login does: the body has the line before it enters on it. */
+async function arrive(a: Avatar): Promise<void> {
+  const ix = line();
+  a.addInteractive(ix);
+  await a.enter(ix);
 }
 
 beforeEach(() => {
@@ -157,8 +165,8 @@ describe("a place whose row stands and which will not (#373)", () => {
     expect(a.getContainer()).toBe(start);
     vi.spyOn(a, "startAutoSave").mockImplementation(() => {});
     vi.spyOn(a, "autoLookOnArrival").mockImplementation(async () => void said.push("(the look)"));
-    await a.enter(line());
-    await a.enter(line());
+    await arrive(a);
+    await arrive(a);
     const told = "content-error: the yard behind the house";
     expect(said.filter((l) => l === told)).toHaveLength(1);
     expect(said.indexOf(told)).toBe(said.indexOf("(the look)") + 1);
@@ -176,7 +184,7 @@ describe("a body destroyed while it is entering (#64)", () => {
     vi.spyOn(a, "startAutoSave").mockImplementation(() => {});
     vi.spyOn(ModerationApi, step).mockImplementation((async () => StuffApi.destruct(a)) as never);
     const debug = vi.spyOn(console, "debug").mockImplementation(() => {});
-    await a.enter(line());
+    await arrive(a);
     expect(said).toEqual([]);
     expect(debug.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("[inert]"))).toEqual([]);
   });
@@ -186,7 +194,7 @@ describe("a body destroyed while it is entering (#64)", () => {
     ContainmentApi.move(a, makeStuff(() => new Location()));
     vi.spyOn(a, "startAutoSave").mockImplementation(() => {});
     vi.spyOn(a, "autoLookOnArrival").mockImplementation(async () => StuffApi.destruct(a));
-    await a.enter(line());
+    await arrive(a);
     expect(said).toHaveLength(1);
   });
 });

@@ -2146,9 +2146,8 @@ export class FloorLogic extends ApiLogic {
    * private body's readers hears nothing more of it). True when told.
    */
   private async tellAuthor(body: Body, bill: BillRecord, notice: Notice): Promise<boolean> {
-    const playerId = bill.author.split('/').filter(Boolean).pop() ?? '';
-    const author = PlayerApi.findAvatarByPlayerId(playerId);
-    if (author === undefined || !PlayerApi.connectedAvatars().includes(author)) return false;
+    const author = PlayerApi.connectedAvatarAt(bill.author);
+    if (author === null) return false;
     if (!(await AccessApi.mayReadAs(author, body.getPath()))) return false;
     const worded = await CommandApi.wordReason(notice.reason, notice.facts);
     if (worded === null) throw new Error(`FloorLogic: the notice row '${notice.reason}' did not word`);

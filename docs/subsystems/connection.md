@@ -438,6 +438,33 @@ circle).
 Below, `Avatar.enter` / `Avatar.onLinkdead` name the member as every body
 answers it; the code is `PlayerMixin`'s.
 
+### ⭐ Who is online is one kept answer (sweep-2 W7)
+
+**Online = the body holding its player's slot, with a live connection.** A
+linkdead body is not; a body parked while its player is in a circle is, for as
+long as somebody is on the line in there; a guest never is (it has no slot). A
+second window counts once. Nothing walks the players to find out: the answer is
+kept by what changes it ([kept-collections.md](./kept-collections.md)).
+
+| ask | read |
+|---|---|
+| everybody online · how many | `PlayerApi.connectedAvatars()` · `connectedCount()` |
+| is this person online, and on which body | `PlayerApi.connectedAvatarAt(identityPath)` |
+| does somebody online go by this name | `PlayerApi.isNameOnline(name)` |
+| who is online in this place | `PlayerApi.onlineIn(placeId)` |
+| which places have a player in them (the ticks) | `ConnectionApi.occupiedPlaces()` |
+| the body holding a player's slot, online or not | `PlayerApi.findAvatarByPlayerId(id)` |
+
+⚠ `Avatar.slotHeld` is the source of truth for the slot: `registerAvatar`
+(create, death, return) refuses a taken one, and only the holder gives it up.
+
+⚠ **A line can drop beneath a body still arriving.** `enter` asks after every
+await whether anybody is still on it and ends there, so no arrival is announced
+after its own drop and the held window is never cancelled by nobody. The window
+then ends the visit as any drop's does. A login whose line went while its body
+was being stood up hands it nothing; one that ended with a dropped body in hand
+gives it its window back (`retireIfSessionless`).
+
 The entry procedure splits cleanly across two objects:
 
 - **`Login.enter()`** owns connection routing — take ownership of

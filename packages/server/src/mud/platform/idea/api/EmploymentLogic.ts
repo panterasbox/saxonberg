@@ -312,11 +312,7 @@ function actingIdentity(): string {
  * @nothing nobody with that identity is signed in.
  */
 function liveBodyOf(identityPath: string): Stuff | null {
-  for (const body of PlayerApi.connectedAvatars()) {
-    const stuff = body as unknown as Stuff;
-    if (stuff.getIdentityPath() === identityPath) return stuff;
-  }
-  return null;
+  return PlayerApi.connectedAvatarAt(identityPath);
 }
 
 /** *just now*, *4 minutes ago*, *2 hours ago*, *3 days ago* — on the game clock. */

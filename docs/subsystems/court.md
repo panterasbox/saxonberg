@@ -224,7 +224,7 @@ seats-only appeal, and a case would make them public without their consent
 Hiring's shape (D7): marks on the `Case` row, delivered to signed-in bodies
 when the event happens and marked, else read by `CourtApi.owedNotices` at the
 door and marked. **At once means a body someone is signed in to read** (D16):
-the account's bodies intersected with `PlayerApi.connectedAvatars()` — a body
+the account's bodies that are connected (`isConnected()`) — a body
 held after its connection dropped is not told.
 
 | who | told of | mark |

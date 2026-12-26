@@ -1002,6 +1002,23 @@ export class PersistenceManager {
   }
 
   /**
+   * Count the documents matching `query`, under the same sandbox read filter
+   * as {@link find}. Nothing is fetched.
+   */
+  public async count(collectionName: string, query: Record<string, unknown>): Promise<number> {
+    const collection = this.getCollection(collectionName);
+    const _t0 = performance.now();
+    try {
+      const counted = await collection.countDocuments(this.composeScopeReadFilter(collectionName, query));
+      _orec('count', collectionName, Object.keys(query).join(','), _t0);
+      return counted;
+    } catch (error) {
+      console.error(`PersistenceManager: Error counting documents in ${collectionName}:`, error);
+      throw error;
+    }
+  }
+
+  /**
    * Delete every document matching `filter`.
    *
    * A bulk maintenance operation (compile-row supersede, scoped-row

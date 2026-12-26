@@ -321,6 +321,11 @@ export default class Login extends LoginBase {
       return;
     }
     const avatar = await Login.mintRandomGuestAvatar(user);
+    if (interactive.isDestroyed()) {
+      // The guest went while it was being made: reaped, as at any drop.
+      avatar.onLinkdead();
+      return;
+    }
     interactive.transferTo(avatar);
     console.info(`Login: Guest connected - ${avatar.getFullName()}`);
     // ⭐ The guest's two words, off the socket (stream arrival D4).
@@ -519,7 +524,8 @@ export default class Login extends LoginBase {
     playerId: string,
     opts: { watching?: ArrivalWatching | null } = {},
   ): Promise<boolean> {
-    const user = this.interactive.getUser();
+    const { interactive } = this;
+    const user = interactive.getUser();
     if (!user.playerIds.includes(playerId)) return false;
 
     // Sandbox reconnect (Decision P): a live circle session inside its
@@ -543,11 +549,17 @@ export default class Login extends LoginBase {
     const avatar = (await ConditionApi.embodyForSession(
       restored,
     )) as typeof restored;
-    this.interactive.transferTo(avatar);
+    // ⚠ The line can go while the body is being stood up: there is nobody to
+    // hand it to, so it goes back as one that was never picked does.
+    if (interactive.isDestroyed()) {
+      avatar.retireIfSessionless();
+      return true;
+    }
+    interactive.transferTo(avatar);
     console.info(`Login: User connected - ${avatar.getFullName()}`);
     // ⭐ An explicit entry: arriving watching, or plainly (which clears any
     // visit mode) — never the reconnect shape (D4).
-    await avatar.enter(this.interactive, { watching: opts.watching ?? null });
+    await avatar.enter(interactive, { watching: opts.watching ?? null });
     StuffApi.destruct(this);
     return true;
   }

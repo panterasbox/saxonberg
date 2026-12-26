@@ -704,7 +704,7 @@ describe('Avatar', () => {
     function fakeInteractive(): FakeInteractive {
       return {
         stuffId: 'ix-stuffId',
-        getUser: vi.fn(),
+        getUser: vi.fn(() => ({})),
         getUserId: () => 'user-1',
         getSocketId: () => 'sock-1',
         getSessionId: () => 'sess-1',
@@ -713,6 +713,12 @@ describe('Avatar', () => {
         cancelSubscription: () => {},
         subscribe: () => null,
       };
+    }
+
+    /** Arrive as a login does: the body has the line before it enters on it. */
+    async function arriveOn(avatar: Avatar, ix: Interactive): Promise<void> {
+      avatar.addInteractive(ix);
+      await avatar.enter(ix);
     }
 
     it('reads the starting location from getContainer() and resolves no place through StuffApi.singleton', async () => {
@@ -754,7 +760,7 @@ describe('Avatar', () => {
       );
 
       const ix = fakeInteractive() as unknown as Interactive;
-      await avatar.enter(ix);
+      await arriveOn(avatar, ix);
 
       // enter() is pure ceremony — no template-resolution calls
       // and no teleport. Container placement and default-loadout
@@ -775,7 +781,7 @@ describe('Avatar', () => {
       vi.spyOn(avatar, 'getContainer').mockReturnValue(null);
 
       const ix = fakeInteractive() as unknown as Interactive;
-      await expect(avatar.enter(ix)).rejects.toThrow(
+      await expect(arriveOn(avatar, ix)).rejects.toThrow(
         /has no container/
       );
     });
@@ -808,7 +814,7 @@ describe('Avatar', () => {
           }) as never
       );
 
-      await avatar.enter(fakeInteractive() as unknown as Interactive);
+      await arriveOn(avatar, fakeInteractive() as unknown as Interactive);
       expect(startSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -841,7 +847,7 @@ describe('Avatar', () => {
           }) as never
       );
 
-      await avatar.enter(fakeInteractive() as unknown as Interactive);
+      await arriveOn(avatar, fakeInteractive() as unknown as Interactive);
       expect(emitSpy).toHaveBeenCalledWith(Events.PlayerLoggedIn, {
         playerId: 'enter-4',
         userId: 'user-1',
@@ -873,9 +879,9 @@ describe('Avatar', () => {
       );
 
       // First enter: fresh login.
-      await avatar.enter(fakeInteractive() as unknown as Interactive);
+      await arriveOn(avatar, fakeInteractive() as unknown as Interactive);
       // Second enter: the instance survived a linkdead window → reconnect.
-      await avatar.enter(fakeInteractive() as unknown as Interactive);
+      await arriveOn(avatar, fakeInteractive() as unknown as Interactive);
 
       expect(emitSpy).toHaveBeenCalledWith(Events.PlayerLoggedIn, {
         playerId: 'enter-rc',
@@ -966,7 +972,7 @@ describe('Avatar', () => {
           }) as never,
       );
 
-      await avatar.enter(fakeInteractive() as unknown as Interactive);
+      await arriveOn(avatar, fakeInteractive() as unknown as Interactive);
 
       expect(payloadSpy).toHaveBeenCalledTimes(1);
       const passedPayload = payloadSpy.mock.calls[0]?.[0];

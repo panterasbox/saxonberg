@@ -9,6 +9,7 @@ import { MessageApi } from '../../../api/message';
 import { ModerationApi } from '../../../api/moderation';
 import { Mml } from '../../../api/mml';
 import { PlayerApi } from '../../../api/player';
+import { ConnectionApi } from '../../../api/connection';
 import { ParcelApi } from '../../../api/parcel';
 import { TemplatePathPrefixes } from '../../../lib/paths';
 import { AppApi } from '../../../api/app';
@@ -32,6 +33,9 @@ import type { CrawlCandidate } from '../../../lib/livestream/Crawl';
 import type { StreamCrawlLine } from '@saxonberg/types';
 import { STREAM_CRAWL_SOURCES, STREAM_ALERT_KINDS } from '@saxonberg/types';
 import { SocialApi } from '../../../api/social';
+import { KeptApi, type KeptDeclaration } from '../../../api/kept';
+import { Mixins } from '../../../lib/mixin';
+import { SecurityApi } from '../../../api/security';
 import { AccountLink } from '../../../lib/identity/AccountLink';
 import { StreamerTarget } from '../../../lib/streaming/StreamerTarget';
 import type { ParsedTarget } from '../../../lib/streaming/StreamerTarget';
@@ -118,6 +122,34 @@ const StreamApiCallers = SecurityPolicies.FromModule('/api/stream#StreamApi');
  */
 @Unshadowable
 export class StreamLogic extends ApiLogic {
+  /**
+   * ⭐ **The streams** (sweep-2 K4): every person's Rodney that is hosted, by
+   * what it is doing — `''` all of them, `up` with a broadcast up (any phase
+   * but offline), `air` on the air, `program` running a program. Kept by the
+   * stream itself, which reports each phase and program change; whether its
+   * person is there to host is asked when it is read ({@link hostsOnline}).
+   */
+  static readonly HOSTS: KeptDeclaration<Stuff> = {
+    name: 'stream.hosts',
+    storage: 'index',
+    feed: {
+      kind: 'derived',
+      from: Mixins.Broadcast,
+      reads: ['BroadcastMixin.streamPhase', 'BroadcastMixin.streamProgram'],
+      keysOf: (app) => {
+        if (!MixinApi.isBroadcastHost(app)) return [];
+        const keys = [''];
+        if (app.getStreamPhase() !== 'offline') keys.push('up');
+        if (app.isOnAir()) keys.push('air');
+        if (app.getStreamProgram() !== null) keys.push('program');
+        return keys;
+      },
+    },
+    lifetime: 'live',
+    rebuild: () => StuffApi.findByMixin(Mixins.Broadcast).map((member) => ({ member })),
+    readers: SecurityPolicies.FromModule('/platform/idea/api/StreamLogic#StreamLogic'),
+  };
+
   /**
    * ⭐ The logic's three bus listeners (broadcast D5, D9, D61) — on the
    * INSTANCE, so a hot reload (which destructs this singleton) drops them in
@@ -835,6 +867,24 @@ export class StreamLogic extends ApiLogic {
     for (const host of onAirHosts()) {
       host.offerCrawlLine({ key: `office:${o.office}:${o.at}`, source: 'office', text: o.line }, now);
     }
+  }
+
+  /** See {@link StreamApi.hostsOnline}. */
+  @CallSecurity(StreamApiCallers)
+  public hostsOnline(): Array<Stuff & BroadcastHost> {
+    return hostsOnline('');
+  }
+
+  /** See {@link StreamApi.isAnyoneOnAirAt}. */
+  @CallSecurity(StreamApiCallers)
+  public isAnyoneOnAirAt(placeId: string): boolean {
+    // Asked by `look`, which may be somebody's in a circle: read across.
+    return hostsOnline('air').some((app) =>
+      SecurityApi.projectAcross(app, undefined, () => {
+        const person: Stuff | null = app.getHost();
+        return person !== null && MixinApi.isContainable(person) && person.getContainer()?.stuffId === placeId;
+      }),
+    );
   }
 
   /** See {@link StreamApi.offerRealmLine} — every on-air host's crawl, as the caller worded it (floor D26). */
@@ -2285,16 +2335,29 @@ function residentHost(playerId: string): (Stuff & BroadcastHost) | null {
 }
 
 /**
+ * The streams under one of `StreamLogic.HOSTS`' keys whose person is online —
+ * a stream is a played body's, and one whose player dropped is nobody's to
+ * tell. Costs the streams it reads, never the players.
+ */
+function hostsOnline(key: '' | 'up' | 'air' | 'program'): Array<Stuff & BroadcastHost> {
+  const hosts: Array<Stuff & BroadcastHost> = [];
+  for (const app of KeptApi.members(StreamLogic.HOSTS, key)) {
+    if (!MixinApi.isBroadcastHost(app)) continue;
+    const online = SecurityApi.projectAcross(app, undefined, () => {
+      const body = PlayerApi.findAvatarByPlayerId(app.getStreamerId() ?? '');
+      return body !== undefined && app.getHost() === (body as Stuff) && body.isConnected();
+    });
+    if (online) hosts.push(app);
+  }
+  return hosts;
+}
+
+/**
  * Every resident host running a program — whose overlay may show a goal
  * (an overlay can be open before the broadcast is).
  */
 function programHosts(): Array<Stuff & BroadcastHost> {
-  const hosts: Array<Stuff & BroadcastHost> = [];
-  for (const avatar of SocialApi.online()) {
-    const rodney = rodneyOf(avatar);
-    if (rodney && rodney.getStreamProgram() !== null) hosts.push(rodney);
-  }
-  return hosts;
+  return hostsOnline('program');
 }
 
 /** A goal month's count, cached (D8). `value` is null while its first read runs. */
@@ -2374,12 +2437,7 @@ function monthIn(nowMs: number, zone: string): { zone: string; period: string; s
 
 /** Every resident host with a broadcast up — whose crawls an event line is offered to. */
 function onAirHosts(): Array<Stuff & BroadcastHost> {
-  const hosts: Array<Stuff & BroadcastHost> = [];
-  for (const avatar of SocialApi.online()) {
-    const rodney = rodneyOf(avatar);
-    if (rodney && rodney.getStreamPhase() !== 'offline') hosts.push(rodney);
-  }
-  return hosts;
+  return hostsOnline('up');
 }
 
 /** Where the alert presets live (broadcast D9) — read by path, listed by prefix on use. */
@@ -2436,15 +2494,15 @@ async function gatherCrawl(playerId: string): Promise<{ standing: CrawlCandidate
   const standing: CrawlCandidate[] = [];
   const place = await arrivalPlace();
   if (place) {
-    const online = SocialApi.online();
+    // The rooms people are in, each asked once — never every player.
     let here = 0;
-    for (const body of online) {
+    for (const room of ConnectionApi.occupiedPlaces({ away: true })) {
       const inPlace = place.locality
-        ? (await AddressApi.resolveLocalityFor(body)) === place.locality
-        : place.rooms.includes(body.getContainer() as Stuff);
-      if (inPlace) here += 1;
+        ? (await AddressApi.resolveLocalityFor(room)) === place.locality
+        : place.rooms.includes(room);
+      if (inPlace) here += PlayerApi.onlineIn(room.stuffId).length;
     }
-    const people = await wordLine('ticker-people', { total: online.length, here, place: place.name });
+    const people = await wordLine('ticker-people', { total: PlayerApi.connectedCount(), here, place: place.name });
     if (people !== null) standing.push({ key: 'people', source: 'people', text: people });
     const { default: JobBoard } = await import('../../thing/JobBoard');
     for (const room of place.rooms) {

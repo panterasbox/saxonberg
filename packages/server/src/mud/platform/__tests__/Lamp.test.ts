@@ -39,14 +39,11 @@ import YAML from "yaml";
 import Location from "../../lib/place/Location";
 import Hydrocarbon from "../idea/material/Hydrocarbon";
 import Good from "../../lib/stuff/Good";
-import { HasInteractiveMixin } from "../../lib/connection/HasInteractive";
-import type { HasInteractive } from "../../lib/connection/HasInteractive";
-import type { User } from "../../lib/identity/User";
 import { ContainmentApi } from "../../api/containment";
 import { FireApi } from "../../api/fire";
-import { ConnectionManager } from "../../../backend/ConnectionManager";
 import { handsSpecies, Body } from "../../lib/slot/__tests__/carrying-fixture";
 import { CommandGiverMixin } from "../../lib/command/CommandGiver";
+import { watchPlace, unwatchPlaces } from "../../lib/connection/__tests__/watched-places";
 
 let clockS = 0;
 
@@ -213,7 +210,7 @@ describe("Lamp — a small furnace with a light on it", () => {
 /** A body that can hold a command — who a lantern's verbs reach. */
 class Person extends CommandGiverMixin(Body) {}
 
-class LampWatcher extends HasInteractiveMixin(Good) {
+class LampWatcher extends Good {
   static _mixinName = "LampWatcher";
 }
 
@@ -239,7 +236,7 @@ describe("a hung lantern burns oil", () => {
   });
   afterEach(() => {
     WorldClockApi._resetForTesting();
-    ConnectionManager.get().clearAll();
+    unwatchPlaces();
     StuffApi.clearAll();
   });
 
@@ -247,8 +244,7 @@ describe("a hung lantern burns oil", () => {
   async function watch(): Promise<void> {
     const occ = makeStuff(() => new LampWatcher());
     await ContainmentApi.move(occ, room);
-    const interactive = await ConnectionManager.get().createInteractive("lamp-sock", "lamp-sess", { _id: "lamp-watcher" } as unknown as User);
-    interactive.setHolder(occ as unknown as HasInteractive & Stuff);
+    watchPlace(room);
   }
 
   /** The storm lantern as its row ships it: full of lamp oil, lit, hung in `room`. */

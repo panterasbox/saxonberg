@@ -14,7 +14,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vite
 import { StreamApi } from '../../../../api/stream';
 import { PlayerApi } from '../../../../api/player';
 import { MixinApi } from '../../../../api/mixin';
-import { SocialApi } from '../../../../api/social';
+import { KeptApi } from '../../../../api/kept';
 import { ModerationApi } from '../../../../api/moderation';
 import { CompactApi } from '../../../../api/compact';
 import { User } from '../../../../lib/identity/User';
@@ -84,10 +84,14 @@ beforeEach(() => {
       counts[what] = (counts[what] ?? 0) + n;
     },
     // The stream is the person's Rodney's (broadcast W7): this fake is both.
+    getHost: () => host,
+    isConnected: () => true,
     getHostedApps: () => [host],
     getHostedApp: (is: (a: unknown) => boolean) => (is(host) ? host : null),
   };
-  vi.spyOn(SocialApi, 'online').mockReturnValue([host] as never);
+  // The one stream there is, its person on the line.
+  vi.spyOn(KeptApi, 'members').mockImplementation(((_d: unknown, key: string) =>
+    new Set(key === 'up' && phase === 'offline' ? [] : [host])) as never);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((pid: string) => (pid === 'host' ? host : undefined) as never);
   vi.spyOn(MixinApi, 'isAetherHost').mockReturnValue(true);
   vi.spyOn(MixinApi, 'isBroadcastHost').mockReturnValue(true);

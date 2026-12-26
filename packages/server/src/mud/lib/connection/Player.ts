@@ -116,6 +116,20 @@ type PlayerBase = abstract new (...args: any[]) => ShelledCharacter &
   SubjectSubscriber &
   Persistable;
 
+/**
+ * Has the one arriving gone — the body out of the world, or nobody on its line?
+ * A drop has already answered for itself by then (`onLinkdead`: the held
+ * window, or the sign-out), and it came AFTER the entry began; an entry that
+ * went on would announce an arrival after its own drop, cancel the window, and
+ * leave the body standing with nobody to come back to it.
+ *
+ * ⚠ A module function, not a method: a call on a body already destroyed is
+ * inert and answers nothing — which would read as *still here*.
+ */
+function hasLeft(body: Stuff & Pick<SaxonbergClient, 'isConnected'>): boolean {
+  return body.isDestroyed() || !body.isConnected();
+}
+
 // mixin-order: outside HasInteractiveMixin -- isLinkdead, hasLiveSession: this layer wraps the inner one's (the night and the open session)
 export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
   abstract class PlayerMixin extends Base {
@@ -303,17 +317,19 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       interactive: Interactive,
       opts: { firstArrival?: boolean; watching?: ArrivalWatching | null } = {},
     ): Promise<void> {
-      // ⚠ A body can leave the world while it is still arriving (#64): a
-      // guest whose line drops is reaped at once. Every await below is a gap
-      // it can happen in, so after each the entry asks, and ends there —
-      // nothing is composed for, or sent to, a body that is gone.
+      // ⚠ A body can leave the world while it is still arriving (#64: a guest
+      // whose line drops is reaped at once), and the line can drop beneath a
+      // body that stays. Every await below is a gap either can happen in, so
+      // after each the entry asks ({@link hasLeft}), and ends there:
+      // nothing is composed for, or sent to, somebody who is not there — and
+      // no session is marked started after the drop that ended it.
       const startingLocation = this.assertStartingLocation();
       this.armSession();
       // ⭐ ARRIVE watching (stream arrival D4) — decided BEFORE the welcome, so
       // the first snapshot already says watch and no other mode is painted.
       // `watching` absent = a reconnect: leave this visit's mode alone.
       const arrival = 'watching' in opts ? await this.resolveArrival(opts.watching ?? null) : null;
-      if (this.isDestroyed()) return;
+      if (hasLeft(this)) return;
       // ⭐⭐ **No belief read here, and its absence is proved rather than
       // assumed.** This used to call `hydrateBeliefs()`, from before the
       // belief store had a declared source. Since 2026-10-01
@@ -327,43 +343,43 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       // read-modify-write with a write-through, so an unfilled map
       // overwrites a stored regard with a value derived from zero.
       await this.recordFirstArrival(startingLocation);
-      if (this.isDestroyed()) return;
+      if (hasLeft(this)) return;
       // ⭐ Load on use (moderation-go-live D3): the account's acts come into
       // the live cache as one of its bodies enters, so the first line this
       // body speaks is asked against them.
       await ModerationApi.warm(this.moderationSubject().key);
-      if (this.isDestroyed()) return;
+      if (hasLeft(this)) return;
       // ⭐ A body restored into a place a ban now holds (W4 census: the login
       // restore is one of the ways in that is not a walk) goes out by the
       // eject walk before the player sees where they are.
       await ModerationApi.enforcePlaceBan(this.stuffId);
-      if (this.isDestroyed()) return;
+      if (hasLeft(this)) return;
       // ⭐ Your groups, resident (naming overhaul D-B11): read once here so
       // `~<group>` answers synchronously; a group that cannot be read is
       // logged and the session goes on without it.
       await this.refreshGroups().catch((err: unknown) =>
         console.warn(`Avatar.enter: could not read the groups of ${this.getIdentityPath() ?? '?'}`, err),
       );
-      if (this.isDestroyed()) return;
+      if (hasLeft(this)) return;
       // ⭐ The line menu's Moderate item (moderation-go-live W9): in the
       // welcome snapshot, so the first long press already knows.
       await this.refreshModerates().catch((err: unknown) =>
         console.warn(`Avatar.enter: could not read the moderation grants of ${this.getIdentityPath() ?? '?'}`, err),
       );
-      if (this.isDestroyed()) return;
+      if (hasLeft(this)) return;
       const payload = await this.buildWelcomePayload(interactive);
-      if (this.isDestroyed()) return;
+      if (hasLeft(this)) return;
       this.sendWelcome(payload, opts.firstArrival === true);
       // Force a sense so the player perceives where they are across every
       // channel they possess — FocusedMixin's auto-sense-on-arrival path,
       // reused rather than re-rendering the description here.
       await this.autoLookOnArrival(interactive);
-      if (this.isDestroyed()) return;
+      if (hasLeft(this)) return;
       await this.sayArrivalFault();
-      if (this.isDestroyed()) return;
+      if (hasLeft(this)) return;
       this.openArrangementGuarded(interactive);
       if (arrival) await this.sayArrival(arrival);
-      if (this.isDestroyed()) return;
+      if (hasLeft(this)) return;
       this.markSessionStarted(interactive);
       if (opts.firstArrival === true) this.announceFirstArrival(interactive);
       // ⭐ Logged in during a reboot's countdown: told at once when the world
@@ -385,9 +401,9 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       // ⭐ The notice at the door (moderation-slate § 12): every act in force
       // on the account says what, which rule, which seat, until when, and how
       // to contest it in the court — at once, and again at the next login.
-      if (this.isDestroyed()) return;
+      if (hasLeft(this)) return;
       const owed = await this.owedNotices();
-      if (this.isDestroyed()) return;
+      if (hasLeft(this)) return;
       for (const notice of owed) {
         MessageApi.scene(this).topic('shell.error').toSelf(notice).send();
       }
@@ -402,7 +418,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
             console.warn(`Avatar.enter: could not read the hiring notices of ${this.getIdentityPath() ?? '?'}`, err);
             return [];
           });
-      if (this.isDestroyed()) return;
+      if (hasLeft(this)) return;
       for (const notice of hiring) {
         MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
       }
@@ -414,7 +430,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
         console.warn(`Avatar.enter: could not read the court's notices for ${this.getIdentityPath() ?? '?'}`, err);
         return [];
       });
-      if (this.isDestroyed()) return;
+      if (hasLeft(this)) return;
       for (const notice of court) {
         MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
       }
@@ -428,7 +444,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
               console.warn(`Avatar.enter: could not read the floor's notices for ${identity}`, err);
               return [];
             });
-      if (this.isDestroyed()) return;
+      if (hasLeft(this)) return;
       for (const notice of floor) {
         MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
       }
@@ -441,7 +457,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
               console.warn(`Avatar.enter: could not read the lapsed claims of ${identity}`, err);
               return [];
             });
-      if (this.isDestroyed()) return;
+      if (hasLeft(this)) return;
       for (const notice of lapses) {
         MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
       }
@@ -1056,7 +1072,10 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
         graceMs,
         () => {
           this.dropGrace = null;
-          if (this.isDestroyed() || !this.isLinkdead() || !this.sessionActive) return;
+          // Nobody came back: a return, or a login's claim, cancels this. ⚠ It
+          // holds as well for a line that dropped while the body was still
+          // arriving, whose session never started.
+          if (this.isDestroyed() || !this.isLinkdead()) return;
           this.sessionActive = false;
           EventApi.emit(Events.PlayerLoggedOut, { playerId: this.getPlayerId() });
           this.retireSignedOutBody().catch((err: unknown) =>
@@ -1232,11 +1251,19 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
     /**
      * Take a body nobody is playing out of the world. The character-select
      * roster stands up every character a user has in order to describe them; the
-     * ones not chosen go back when that screen ends. A body with a session, or one
-     * already on its way out, is left alone.
+     * ones not chosen go back when that screen ends. A body somebody is on, or
+     * one already on its way out, is left alone.
+     *
+     * ⚠ A body whose connection had dropped was claimed out of its held window
+     * ({@link claimForLogin}); the login never came to it, so the window is
+     * booked again — without it the body stood until the next sign-in.
      */
     public retireIfSessionless(): void {
-      if (this.isDestroyed() || this.hasLiveSession()) return;
+      if (this.isDestroyed() || this.isConnected() || this.isParked()) return;
+      if (this.sessionActive) {
+        if (!this.dropGrace) this.bookDropGrace();
+        return;
+      }
       if (this.signOutRecheck) return;
       void this.retireSignedOutBody();
     }

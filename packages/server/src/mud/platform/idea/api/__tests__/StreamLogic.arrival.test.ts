@@ -15,7 +15,7 @@ import { StreamApi } from '../../../../api/stream';
 
 import { StandingApi } from '../../../../api/standing';
 import { StuffApi } from '../../../../api/stuff';
-import { SocialApi } from '../../../../api/social';
+import { KeptApi } from '../../../../api/kept';
 import { MixinApi } from '../../../../api/mixin';
 import { CommandApi } from '../../../../api/command';
 import { AccessApi } from '../../../../api/access';
@@ -101,6 +101,7 @@ beforeEach(() => {
     ({ line: { toString: () => `${code}:${String(facts.name)}${facts.stream ? ' (stream)' : ''}` }, topic: 'system' }) as never,
   );
   const host = {
+    getStreamerId: () => 'host',
     getStreamPhase: () => phase,
     raiseAlert: (draft: AlertDraft) => raised.push(draft),
     offerCrawlLine: (line: { key: string; source: string; text: string }) => offered.push(line),
@@ -116,10 +117,14 @@ beforeEach(() => {
     crawlWaiting: () => ({ events: [], follows: [] }),
     getTickerLines: () => [],
     passCrawl: (g: { standing: Array<{ source: string; text: string }> }) => g.standing.map((c) => ({ source: c.source, text: c.text })),
+    getHost: () => host,
+    isConnected: () => true,
     getHostedApps: () => [host],
     getHostedApp: (is: (a: unknown) => boolean) => (is(host) ? host : null),
   };
-  vi.spyOn(SocialApi, 'online').mockReturnValue([host] as never);
+  // The one stream there is, its person on the line.
+  vi.spyOn(KeptApi, 'members').mockImplementation(((_d: unknown, key: string) =>
+    new Set(key === 'up' && phase === 'offline' ? [] : [host])) as never);
   vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((pid: string) => (pid === 'host' ? host : undefined) as never);
   vi.spyOn(MixinApi, 'isAetherHost').mockReturnValue(true);
   vi.spyOn(MixinApi, 'isBroadcastHost').mockReturnValue(true);

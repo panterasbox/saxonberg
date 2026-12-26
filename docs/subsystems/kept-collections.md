@@ -222,9 +222,25 @@ Each tells the layer's one story; copy the one nearest your read.
 |---|---|---|---|
 | `parcel.extents`, `parcel.institutions` | `ParcelRegistry` | index · written | the title acts, after each row's save (W2) |
 | `attendant.leased` | `AttendantLogic` | index · derived from `AttendantMixin` · live | the point's own queue and lease writes (`touch`) — the sweep reads `''`, a disconnect `cust:<identity>` (W3) |
+| `player.body` | `PlayerLogic` | index · derived from `PlayerMixin` · live | the slot: `registerAvatar` / `unregisterAvatar` (create, death, return, destruct) set it on the body — keys `''`, `p:<player>`, `u:<account>` (W7) |
+| ⭐ `player.online` | `PlayerLogic` | index · derived from `PlayerMixin` · live | a connection taken or dropped, the slot swapped, parked or unparked, a circle body's line (`noticePlayerElsewhere`), a rename — keys `''`, `name:<lower>` (W7) |
+| `place.occupied` | `ConnectionLogic` | index · derived from `PlayerMixin` · live | the body's move and its connections — `here`, `away`, each also with `:<place id>` (W7) |
+| `stream.hosts` | `StreamLogic` | index · derived from `BroadcastMixin` · live | the stream's own phase and program changes, and its restore — `''`, `up`, `air`, `program` (W7) |
 | `magic.decoyKinds` | `MagicLogic` | values · rows `under: ['/']` | any row write; the cursed identify picks by the item's seed (W3) |
 | `energy.gridRows` | `GridCatalogue` (energy pack) | values · rows `within: ['/idea/grid']` | a feeder or utility row written; the catalogue recompiles when the kept rows are a new value, serving the old grid until it lands (W3) |
 | `water.drainageRows` | `WatercourseCatalogue` (water pack) | values · rows under the watercourse and locality prefixes | the same, for the drainage (W3) |
+
+⭐ **When an answer rests on another object** (a parked body is online while the
+body its player wears elsewhere is connected), the rule reads across, and
+whoever changes the other object tells this one, which reports itself. The act
+that knows both does the telling; the layer has no "also re-ask" of its own.
+
+⚠ A thing still being made (a constructor, a factory setting its fields) may
+report itself: `touch` answers nothing for what is not registered, and the
+create funnel reports it once it is.
+
+⚠ In a keeper's test compare **ids, never the live objects**: a failing
+assertion over a connected body prints the world around it.
 
 ⭐ A `rows` keeper whose value is the rows themselves (the grid, the
 drainage) lets the catalogue keep its own compiled form — which also holds

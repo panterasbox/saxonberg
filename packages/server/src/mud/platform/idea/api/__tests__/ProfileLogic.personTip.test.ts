@@ -21,7 +21,6 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { MixinApi } from '../../../../api/mixin';
 import { PlayerApi } from '../../../../api/player';
 import { RenownApi } from '../../../../api/renown';
-import { ConnectionApi } from '../../../../api/connection';
 import { ShellApi } from '../../../../api/shell';
 import { StuffApi } from '../../../../api/stuff';
 import { ProxyApi } from '../../../../api/proxy';
@@ -54,6 +53,7 @@ function makeRemy(opts: { shown?: boolean; masked?: boolean; joined?: number } =
     getDisguise: () => (opts.masked ? { masksIdentity: true } : null),
     getUser: () => ({ createdAt: new Date(opts.joined ?? Date.now() - 2 * DAY) }),
     presenceStatus: () => 'active',
+    getConnectionCountry: () => 'Canada',
     showsTo: () => opts.shown === true,
     competenceDigestCached: () => [{ discipline: 'smithing', band: 'novice' }],
   } as unknown as Stuff;
@@ -82,7 +82,6 @@ function stub(live: Stuff | undefined): void {
   vi.spyOn(MixinApi, 'isBeliefStore').mockReturnValue(true);
   vi.spyOn(MixinApi, 'isPrivacy').mockReturnValue(true);
   vi.spyOn(MixinApi, 'isAdvancing').mockReturnValue(true);
-  vi.spyOn(ConnectionApi, 'originOf').mockReturnValue({ country: 'Canada' } as never);
   vi.spyOn(ShellApi, 'resolveSetting').mockReturnValue('anyone' as never);
   vi.spyOn(RenownApi, 'renownOf').mockReturnValue(0);
   // A body named on a line is in the asker's sight unless a test says not.
@@ -138,7 +137,6 @@ describe('ProfileLogic.personTip', () => {
       REMY,
     )!;
     expect(tip).toEqual({ name: 'Remy', relation: { kind: 'contact', label: 'friends' }, here: false });
-    expect(ConnectionApi.originOf).not.toHaveBeenCalled();
   });
 
   it('a disguise that hides who they are is never tied to them', () => {

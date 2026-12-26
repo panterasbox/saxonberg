@@ -134,7 +134,7 @@ and alert timers.
 the three timers, topic, agenda (`{ title, done }`) and `current`, the
 client facts (`foreground`, `mode`, `layout`, `lastVerb`) while a stream
 is up, and the rotation's pin/skip. The feed adds `playersOnline`
-(`SocialApi.online()`), `build` (`SAXONBERG_BUILD_SHA` +
+(`PlayerApi.connectedCount()`), `build` (`SAXONBERG_BUILD_SHA` +
 `SAXONBERG_BUILD_AT`, stamped into `.env` by `deploy/dev/update.sh`; unset
 → `null`, and the overlay hides the line), the `panels` rows (listed
 once per socket at connect), and the court's two facts — `court` (Court

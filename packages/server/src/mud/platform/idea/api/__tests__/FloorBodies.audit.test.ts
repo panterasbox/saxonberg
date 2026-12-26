@@ -300,8 +300,7 @@ describe('#7 — sign and veto ask the window against the clock (D217)', () => {
 describe('#10 — an author off the body\'s readers is told nothing of it (D218)', () => {
   it('⭐ at once: not told, and the notice stays owed', async () => {
     const author = { getPlayerId: () => 'wren-1' };
-    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockReturnValue(author as never);
-    vi.spyOn(PlayerApi, 'connectedAvatars').mockReturnValue([author] as never);
+    vi.spyOn(PlayerApi, 'connectedAvatarAt').mockReturnValue(author as never);
     const asked = vi.spyOn(AccessApi, 'mayReadAs').mockResolvedValue(false);
     const scene = vi.spyOn(MessageApi, 'scene');
     const raw = logic() as unknown as { tellAuthor(body: Body, bill: BillRecord, notice: unknown): Promise<boolean> };

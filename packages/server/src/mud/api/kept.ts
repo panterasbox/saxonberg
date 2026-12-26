@@ -178,6 +178,12 @@ function quiet(member: Stuff, dropping: boolean): boolean {
   return (ctor as KeptMarked)[KEPT_MARK]?.quietFor(ctor, dropping) === true;
 }
 
+/** Is `member` not (yet) in the registry? Its create reports it once it is. */
+function isUnregistered(member: unknown): boolean {
+  const id = (member as { stuffId?: unknown } | undefined)?.stuffId;
+  return typeof id === 'string' && StuffApi.findById(id) === undefined;
+}
+
 /** The declaration a read or write presents (its first argument). */
 function declOf(args: readonly unknown[] | undefined): KeptDeclaration | null {
   return ((args ?? [])[0] as KeptDeclaration | undefined) ?? null;
@@ -212,6 +218,9 @@ const TouchCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.SelfSubject(0),
   SecurityPolicies.FromModule('/api/stuff#StuffApi'),
   SecurityPolicies.FromTemplate('/platform/idea/api/template'),
+  // A thing still being made (a constructor, or a factory setting its fields)
+  // is not in the world yet: nobody's member, and `touch` answers nothing.
+  SecurityPolicies.Custom((_c, _t, _m, args) => isUnregistered((args ?? [])[0]), 'Newborn'),
 );
 
 /**
@@ -304,7 +313,7 @@ export class KeptApi {
    */
   @CallSecurity(TouchCallers)
   public static touch(member: Stuff): void {
-    if (quiet(member, false)) return;
+    if (quiet(member, false) || isUnregistered(member)) return;
     logic().report(member);
   }
 

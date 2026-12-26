@@ -14,10 +14,6 @@ import { GrammarApi } from "../../../api/grammar";
 import { Mml } from "../../../api/mml";
 import { ProseApi } from "../../../api/prose";
 import { MessageApi } from "../../../api/message";
-import { EventApi } from "../../../api/event";
-import type { Subscription } from "../../../api/event";
-import { ConnectionApi } from "../../../api/connection";
-import { Events } from "../../../lib/events";
 import type { Sensor } from "../../../lib/message/Sensor";
 import { AppApi } from "../../../api/app";
 import { AppSettingKeys } from "../../../lib/config/AppSettings";
@@ -60,11 +56,6 @@ const SocialViewerCallers = SecurityPolicies.AnyOf(
  * The tap install is also callable by the self-warming `PresenceRelay`
  * singleton (the boot()-retirement shape).
  */
-const SocialBootCallers = SecurityPolicies.AnyOf(
-  SocialApiCallers,
-  SecurityPolicies.FromTemplate("/platform/idea/PresenceRelay"),
-);
-
 /**
  * Code-side baseline fallback — used only when AppSettings isn't warmed
  * (pre-boot / unit fixtures). The live defaults are seeded from
@@ -650,7 +641,7 @@ const PRESENCE_RATE_WINDOW_MS = 60_000;
  * `onConnect` surface; departures (`loggedOut` / `disconnected`) ride
  * `onDisconnect`.
  */
-type PresenceEvent = "loggedIn" | "loggedOut" | "reconnected" | "disconnected";
+export type PresenceEvent = "loggedIn" | "loggedOut" | "reconnected" | "disconnected";
 
 /** Arrivals ride `onConnect`; everything else is a departure (`onDisconnect`). */
 const PRESENCE_ARRIVALS: ReadonlySet<PresenceEvent> = new Set([
@@ -665,21 +656,6 @@ const PRESENCE_VERB: Record<PresenceEvent, string> = {
   loggedOut: "left the game",
   disconnected: "disconnected",
 };
-
-/**
- * The connecting player's country of origin (display name), or `undefined`
- * when unresolved — localhost / private IPs, an unknown geo, or simply no
- * captured origin for this session. Reads the transient per-connection
- * origin captured at the WS handshake via `ConnectionApi.originOf`; the
- * raw IP never leaves that layer (country is the only datum surfaced).
- */
-function presenceCountryFor(actorPlayerId: string): string | undefined {
-  try {
-    return ConnectionApi.originOf(actorPlayerId).country;
-  } catch {
-    return undefined;
-  }
-}
 
 /**
  * Fan a presence transition out to every online viewer whose first-
@@ -706,21 +682,19 @@ async function relayPresenceImpl(
   const isArrival = PRESENCE_ARRIVALS.has(event);
   // Country of origin rides arrivals only (a connection has an origin; a
   // departure doesn't). Resolved once per relay, shared across viewers.
-  const country = isArrival ? presenceCountryFor(actorPlayerId) : undefined;
+  const country = isArrival ? actor.getConnectionCountry() : undefined;
   const verb = PRESENCE_VERB[event];
 
-  for (const viewer of PlayerApi.getAllAvatars()) {
+  // Online viewers only: a linkdead one hears nothing.
+  for (const viewer of PlayerApi.connectedAvatars()) {
     if ((viewer as Stuff) === (actor as Stuff)) continue; // never self-notify
-    // Skip stale handles: a destroyed avatar (e.g. a just-logged-out
-    // instance still lingering in the registry) can still report
-    // `isConnected()` true, but sending to it throws DestroyedObjectError
-    // on `onEnvelope` and would abort the whole relay loop.
-    if ((viewer as Stuff).isDestroyed()) continue;
+    // ⚠ The rule below is awaited: a viewer who left meanwhile is skipped.
+    if (viewer.isDestroyed()) continue;
     // Sandbox (Decision N): rules stay on the registry avatar; delivery
     // follows the ACTIVE body. A parked viewer's wire body is the live
     // delivery target; an unparked viewer delivers to themselves.
     const deliveryBody = SandboxApi.activeBodyFor(viewer.getPlayerId()) ?? viewer;
-    if (!deliveryBody.isConnected()) continue; // online viewers only — skip linkdead
+    if (!deliveryBody.isConnected()) continue;
     const rule = await ruleForImpl(viewer, actor as Stuff, {
       excludeMql: true,
     });
@@ -1192,65 +1166,17 @@ async function inboxDigestImpl(holder: Stuff): Promise<Mml | null> {
 @Unshadowable
 export class SocialLogic extends ApiLogic {
   /**
-   * The login subscription — retained so a re-install is a no-op.
-   * Transient instance state on the singleton (not persisted); a fresh
-   * singleton (post-HMR / post-`clearAll`) re-installs cleanly.
-   */
-  private loginSub: Subscription<unknown> | null = null;
-
-  /** The logout subscription — retained so re-install is a no-op. */
-  private logoutSub: Subscription<unknown> | null = null;
-
-  /** The reconnect subscription — retained so re-install is a no-op. */
-  private reconnectSub: Subscription<unknown> | null = null;
-
-  /** The linkdead-drop subscription — retained so re-install is a no-op. */
-  private disconnectSub: Subscription<unknown> | null = null;
-
-  /**
-   * Ephemeral per-`(actor, viewer, event)` rate-limiter (`key → last-emit
-   * ms`). Transient instance state; a fresh singleton starts empty
-   * (the `RenownLogic.receptionSeen` precedent). Nothing persisted.
-   */
-  private presenceSeen = new Map<string, number>();
-
-  /**
-   * Install the presence relay (idempotent). Subscribes to
-   * `PlayerLoggedIn` / `PlayerLoggedOut` and fans each out to the online
-   * viewers whose first-matching rule for the acting player is non-silent.
-   * Armed by `PresenceRelay.warm` (the manifest onCreate).
+   * A presence transition, told to the online viewers whose first-matching
+   * rule for the acting player is non-silent. `PresenceRelay`'s alone — it
+   * holds the subscriptions and `limiter`.
    *
-   * Unlike the renown reaction/reception taps, this does NOT
-   * `restrictSubscribe`: login/logout is *public presence* (already an
-   * open `emittableBy()` engine event), not a per-actor command/utterance
-   * cadence side-channel — locking subscribe would wrongly bar other
-   * legitimate future presence consumers.
+   * Unlike the renown reaction/reception taps, the subscriptions behind it are
+   * NOT `restrictSubscribe`d: login/logout is *public presence*, not a
+   * per-actor command/utterance cadence side-channel.
    */
-  @CallSecurity(SocialBootCallers)
-  public installPresenceTap(): void {
-    if (this.loginSub) return;
-    const limiter = this.presenceSeen;
-    const relay = (event: PresenceEvent) => (p: { playerId: string }) => {
-      void relayPresenceImpl(p.playerId, event, limiter).catch((err) =>
-        console.error(`SocialLogic: presence ${event} relay failed`, err),
-      );
-    };
-    this.loginSub = EventApi.on<{ playerId: string; userId: string }>(
-      Events.PlayerLoggedIn,
-      relay("loggedIn"),
-    );
-    this.reconnectSub = EventApi.on<{ playerId: string; userId: string }>(
-      Events.PlayerReconnected,
-      relay("reconnected"),
-    );
-    this.logoutSub = EventApi.on<{ playerId: string }>(
-      Events.PlayerLoggedOut,
-      relay("loggedOut"),
-    );
-    this.disconnectSub = EventApi.on<{ playerId: string }>(
-      Events.PlayerDisconnected,
-      relay("disconnected"),
-    );
+  @CallSecurity(SecurityPolicies.FromTemplate("/platform/idea/PresenceRelay"))
+  public relayPresence(playerId: string, event: PresenceEvent, limiter: Map<string, number>): Promise<void> {
+    return relayPresenceImpl(playerId, event, limiter);
   }
 
   /** See {@link SocialApi.styleMessageFor}. */

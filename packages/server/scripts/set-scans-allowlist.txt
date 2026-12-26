@@ -49,7 +49,6 @@ D1 | packages/server/src/backend/AppBootstrap.ts | AppBootstrap.run | UpdateEven
 D3 | packages/server/src/backend/ArchiveStore.ts | ArchiveStore.readAll | collection.find | LEGIT | archive full read
 M2c | packages/server/src/backend/Backend.ts | Backend.closeAllConnections | socketsBySocketId.entries() | LEGIT | shutdown closes every socket
 M1b | packages/server/src/backend/BootstrapManager.ts | BootstrapManager.run | findAllByTemplatePath | LEGIT | boot keyed lookups
-M1 | packages/server/src/backend/BroadcastFeed.ts | BroadcastFeed.pushShowTo | SocialApi.online | sweep-2 | census WARM; plan K/Q table; keep: online count kept on connect/disconnect
 M2c | packages/server/src/backend/BroadcastFeed.ts | BroadcastFeed.ensureSubscribed | connections.keys() | LEGIT | reaction delta broadcast to every overlay
 M2c | packages/server/src/backend/BroadcastFeed.ts | BroadcastFeed.ensureSubscribed | for-of connections | sweep-5 | bounded (census FINE): scans overlay connections for one streamer; small set
 M2c | packages/server/src/backend/BroadcastFeed.ts | BroadcastFeed.hasSocketsFor | connections.values() | sweep-5 | bounded (census FINE): any socket for player; small set
@@ -115,7 +114,6 @@ M3 | packages/server/src/mud/lib/document/DocumentCatalogue.ts | DocumentCatalog
 M3 | packages/server/src/mud/lib/document/DocumentCatalogue.ts | DocumentCatalogue.under | DocumentApi.list() | FP | indexed prefix read
 D4 | packages/server/src/mud/lib/expanse/FrameSited.ts | FrameSitedMixin.lyingHere | DocumentApi.berthRollOf | FP | indexed exact-path read of one berth roll
 M1 | packages/server/src/mud/lib/ground/Floor.ts | FloorMixin.supportLoadKgOf | getDeepContents | FP | per-object subtree mass of one occupant
-M1 | packages/server/src/mud/lib/husbandry/Bonded.ts | BondedMixin.takeName | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: name index over connected avatars kept on connect/rename
 D1 | packages/server/src/mud/lib/parcel/ParcelRecord.ts | ParcelRecord.findAll | ParcelRecord.find | LEGIT | the rebuild source only: ParcelRegistry.rebuildIndex (boot) and the kept extents' rebuild; every per-act read is a kept bucket (sweep-2 W2, K14)
 D3 | packages/server/src/mud/lib/persistence/Document.ts | Document.find | PersistApi.find(?) | FP | generic find forwarder
 M3 | packages/server/src/mud/lib/persistence/KeyedHosts.ts | KeyedHosts.find | KeyedHosts.all() | FP | keyed pair index lookup
@@ -179,11 +177,9 @@ D2 | packages/server/src/mud/platform/idea/api/CompactLogic.ts | accountOfPlayer
 M1 | packages/server/src/mud/platform/idea/api/CompactLogic.ts | CompactLogic.committeeMembersOf | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: org roster of connected members kept on login/logout + hire/appoint
 M1 | packages/server/src/mud/platform/idea/api/ConnectionLogic.ts | ConnectionLogic.endSessions | getAllInteractives | sweep-5 | bounded (census FINE): rare event
 M1 | packages/server/src/mud/platform/idea/api/ConnectionLogic.ts | ConnectionLogic.endTokenSessions | getAllInteractives | sweep-5 | bounded (census FINE): rare event
-M1 | packages/server/src/mud/platform/idea/api/ConnectionLogic.ts | ConnectionLogic.originOf | getAllInteractives | sweep-2 | census HOT (per-command:who / roster rows (composeRow per target) + profile); keep: playerId→interactive map in ConnectionManager, or read the avatar's own interactives
 M3 | packages/server/src/mud/platform/idea/api/ConnectionLogic.ts | ConnectionLogic.providers | providerCatalogue().all() | FP | small fixed provider catalogue
 M1 | packages/server/src/mud/platform/idea/api/ContainmentLogic.ts | carriesCoin | getDeepContents | sweep-5 | bounded (census FINE): deep-walks the moved item's own contents; per-object subtree, usually small
 D2 | packages/server/src/mud/platform/idea/api/ContractLogic.ts | owedNoticesImpl | ContractRecord.find | sweep-2 | census HOT (per-event:login (Avatar owed notices)); keep: add index {lapsesOwed:1} on contracts
-M1 | packages/server/src/mud/platform/idea/api/ContractLogic.ts | claimantStuff | connectedAvatars | sweep-2 | census HOT (per-tick:30s contract watch sweep, per claimed watch); keep: identity→avatar map (PlayerApi has avatarsByPlayerId) + isConnected
 M1b | packages/server/src/mud/platform/idea/api/ContractLogic.ts | boardRulesAt | findAllByTemplatePath | FP | trie keyed lookup
 M1b | packages/server/src/mud/platform/idea/api/ContractLogic.ts | postImpl | findAllByTemplatePath | FP | trie keyed lookup
 M1b | packages/server/src/mud/platform/idea/api/ContractLogic.ts | resolveDestination | findAllByTemplatePath | FP | trie keyed lookup
@@ -192,10 +188,7 @@ M3 | packages/server/src/mud/platform/idea/api/CorpoLogic.ts | CorpoLogic.listCo
 D4 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.casesKeyed | DocumentApi.findKept | FP | card-key indexed read
 D4 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.casesOf | DocumentApi.listKept | sweep-2 | census WARM; plan K/Q table; keep: read by the existing 'state' card key (open states) instead of every case
 D4 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.courts | DocumentApi.listOfKind | sweep-5 | bounded (census FINE): handful of court documents; courtWords finds one by path
-M1 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.accusedBodies | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: ask avatar.isConnected() instead of building the connected set
-M1 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.contestCase | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: jury-pool roster of connected eligible accounts kept on login/logout
-M1 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.courtDayMoved | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: set of live broadcasting hosts kept on Rodney app start/stop
-M1 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.moderatorBodies | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: avatar.isConnected()
+M1 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.contestCase | connectedAvatars | LEGIT | calling the jury: everyone online is asked at a contest whether they are in the pool — tenure passes with time, so no event could keep it (sweep-2 W7)
 M1 | packages/server/src/mud/platform/idea/api/CraftingLogic.ts | CraftingLogic.recipeTaking | allRecipes | sweep-5 | bounded (census FINE): bounded recipe set
 M1 | packages/server/src/mud/platform/idea/api/CraftingLogic.ts | mintFromBuildImpl | allRecipes | sweep-5 | bounded (census FINE): matches against every recipe; bounded content set
 M3 | packages/server/src/mud/platform/idea/api/CraftingLogic.ts | resolveBrandPath | CorpoApi.listBrands() | sweep-5 | bounded (census FINE): handful of brands
@@ -212,13 +205,10 @@ M1 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | EmploymentLo
 M1 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | allBusinessesImpl | findByMixin | sweep-2 | census HOT (per-tick:roster tick + per-command:every keyed business lookup (businessByKey, buysFor)); keep: invalidate the business cache on Business create/destroy/operating change instead of re-enumerating to validate 
 M1 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | fillRosters | findByMixin | LEGIT | one enumeration that BUILDS the kept roster map
 M1 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | findOrganizationImpl | findByMixin | sweep-2 | census WARM; plan K/Q table; keep: name/key→organization map kept on Organization create/destroy
-M1 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | liveBodyOf | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: identity→avatar map + isConnected (PlayerApi.findAvatarByPlayerId)
-M1 | packages/server/src/mud/platform/idea/api/FireLogic.ts | onFireTickImpl | getAllInteractives | sweep-2 | census HOT (per-tick:fire interval); keep: kept set of burning objects (on ignite/extinguish), intersected with occupied rooms
 D4 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.allBills | DocumentApi.list | sweep-2 | census WARM; plan K/Q table; keep: bill-state card key so reconcile/mine read open bills only
 D4 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.electionsFiled | DocumentApi.list | sweep-2 | census WARM; plan K/Q table; keep: keep the open/latest election pointer on the house, or sort n desc limit 1
 D4 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.lawNamed | DocumentApi.list | sweep-5 | bounded (census FINE): ~130 laws, occasional verb
 D4 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.myBodies | DocumentApi.listOfKind | sweep-5 | census WARM; keep: member→bodies index on roll admission
-M1 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.tellAuthor | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: author.isConnected()
 D3 | packages/server/src/mud/platform/idea/api/ForumsLogic.ts | ForumsLogic.readArgumentLens | Entry.find | sweep-2 | census HOT (per-event:forum subscription re-resolve (subject rail per viewer, per ordered subject)); keep: keep an open-objection count per subject on entry post/resolve
 D5 | packages/server/src/mud/platform/idea/api/ForumsLogic.ts | ForumsLogic.freshCounts | Entry.find | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): one query of a reader's marked threads' replies
 M3 | packages/server/src/mud/platform/idea/api/GovernmentLogic.ts | GovernmentLogic.listGovernments | catalogue().allGovernments() | FP | ACCESSOR: catalogue's own list; no callers outside the Api
@@ -259,11 +249,7 @@ M1 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | captureAtSh
 M1 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | preloadTreeMarshallers | getDeepContents | LEGIT | persistence hook: one host's own deep contents before capture
 M3 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | assertUniqueKey | KeyedHosts.all() | FP | KeyedHosts pair index (row,key)
 M1 | packages/server/src/mud/platform/idea/api/PlayerLogic.ts | PlayerLogic.activeMemberCount | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: keep an active-member set/count updated on connect + avatar save
-M2 | packages/server/src/mud/platform/idea/api/PlayerLogic.ts | PlayerLogic.connectedAvatars | avatarsByPlayerId.values() | sweep-2 | census HOT (per-command:look (anyoneOnAir), who, broadcast, court, stream); keep: keep a connected-avatar set on connect/disconnect/destroy
-M2 | packages/server/src/mud/platform/idea/api/PlayerLogic.ts | PlayerLogic.findAvatarByName | avatarsByPlayerId.values() | sweep-5 | census WARM; keep: keep a name→avatar index on register/unregister/rename
-M2 | packages/server/src/mud/platform/idea/api/PlayerLogic.ts | PlayerLogic.getAllAvatars | avatarsByPlayerId.values() | FP | ACCESSOR: getAllAvatars over the kept avatarsByPlayerId map
-M1 | packages/server/src/mud/platform/idea/api/PresenceLogic.ts | fanImpl | getAllAvatars | LEGIT | presence fan-out to every connected viewer
-M1 | packages/server/src/mud/platform/idea/api/PresenceLogic.ts | fanImpl | getAllAvatars | LEGIT | presence fan-out: compose a roster row for every connected viewer
+M1 | packages/server/src/mud/platform/idea/api/PresenceLogic.ts | fanImpl | connectedAvatars | LEGIT | presence fan-out to every connected viewer
 M1 | packages/server/src/mud/platform/idea/api/PresenceLogic.ts | onlineImpl | connectedAvatars | FP | forwarder to PlayerApi.connectedAvatars (see PlayerLogic:592)
 M1 | packages/server/src/mud/platform/idea/api/PressLogic.ts | holdsAnyPublishingPositionImpl | findByMixin | sweep-2 | census WARM; plan K/Q table; keep: index publishing positions by holder on appoint/dismiss
 D1 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.recallForums | PersistApi.find(forum_entries) | sweep-2 | census HOT (per-command:recall (whenever $text finds nothing)); keep: drop the fallback or use an indexed read with limit
@@ -275,12 +261,11 @@ M4 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.amen
 D1 | packages/server/src/mud/platform/idea/api/RenownLogic.ts | recomputeImpl | RenownEvent.find | LEGIT | full recompute (boot/full) rebuilds the kept standings
 D2 | packages/server/src/mud/platform/idea/api/RenownLogic.ts | RenownLogic.warmReceptionWindow | RenownEvent.find | LEGIT | boot warm of the reception window (unindexed by choice, once per boot)
 M3 | packages/server/src/mud/platform/idea/api/RenownLogic.ts | loadEmoteValences | SoulApi.all() | FP | emote catalogue (bounded vocabulary) once per recompute
-M1 | packages/server/src/mud/platform/idea/api/ResidencyLogic.ts | presenceWalkImpl | getAllInteractives | LEGIT | residency sweep keep-alive over connected interactives
 M1 | packages/server/src/mud/platform/idea/api/ResidencyLogic.ts | presenceWalkImpl | getDeepContents | LEGIT | residency sweep: touch occupied rooms' contents
 M1 | packages/server/src/mud/platform/idea/api/ResidencyLogic.ts | runEvictionSweep | getAllObjects | LEGIT | eviction sweep over every object
 M1 | packages/server/src/mud/platform/idea/api/ResidencyLogic.ts | runResetSweep | getAllObjects | LEGIT | reset sweep over every object
 D3 | packages/server/src/mud/platform/idea/api/SandboxLogic.ts | sweepOrphansImpl | PersistApi.find(?) | LEGIT | sandbox orphan sweep
-M1 | packages/server/src/mud/platform/idea/api/SocialLogic.ts | relayPresenceImpl | getAllAvatars | LEGIT | presence relay to every viewer
+M1 | packages/server/src/mud/platform/idea/api/SocialLogic.ts | relayPresenceImpl | connectedAvatars | LEGIT | presence relay to every viewer
 M3 | packages/server/src/mud/platform/idea/api/SocialLogic.ts | composeOccupantsImpl | Mml.list() | FP | Mml.list markup builder
 D4 | packages/server/src/mud/platform/idea/api/SocialLogic.ts | noticesIn | DocumentApi.listKept | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): a person's kept inbox notices
 M3 | packages/server/src/mud/platform/idea/api/SoulLogic.ts | SoulLogic.all | (await requireCatalogue()).all() | FP | ACCESSOR: the emote catalogue's own list
@@ -291,9 +276,6 @@ D4 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | StreamLogic.aler
 D4 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | StreamLogic.lowerThirdPanels | DocumentApi.list | FP | path-prefix list of a small preset folder
 D4 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | StreamLogic.standbyReasons | DocumentApi.list | FP | path-prefix list of a small preset folder
 D4 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | StreamLogic.tickerPresets | DocumentApi.list | FP | path-prefix list of a small preset folder
-M1 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | gatherCrawl | SocialApi.online | sweep-2 | census HOT (per-tick:crawl pass/ticker per streamer (overlay poll)); keep: keep per-locality/room occupancy counts on move/connect
-M1 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | onAirHosts | SocialApi.online | sweep-2 | census WARM; plan K/Q table; keep: keep an on-air host set on broadcast phase change
-M1 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | programHosts | SocialApi.online | sweep-2 | census WARM; plan K/Q table; keep: keep a set of program hosts on program set/clear
 M1 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | pushNumbers | SocialApi.online | LEGIT | stats poll shows the whole online roster
 M2 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | dropGoalCounts | for-of goalCounts | FP | trim of a tiny goal-count cache
 M2 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | nameAdmitted | for-of nameVerdicts | FP | expiry sweep of a tiny burst-window cache
@@ -314,8 +296,6 @@ D2 | packages/server/src/mud/platform/idea/api/VoteLogic.ts | VoteLogic.readRoll
 D4 | packages/server/src/mud/platform/idea/api/VoteLogic.ts | VoteLogic.openVotes | DocumentApi.findKept | FP | findKept card key open=true (indexed); open votes are few
 D4 | packages/server/src/mud/platform/idea/api/VoteLogic.ts | VoteLogic.pollsUnder | DocumentApi.findKept | FP | findKept on card key parent=eq (indexed kind+keys)
 D4 | packages/server/src/mud/platform/idea/api/VoteLogic.ts | VoteLogic.voteTyped | DocumentApi.findKept | sweep-5 | census WARM; keep: keep the set of distinct poll parents (on vote create/delete)
-M1 | packages/server/src/mud/platform/idea/api/WeatherLogic.ts | runBoundaryFanout | getAllInteractives | LEGIT | per weather segment: touches every occupied room (deduped via players); broadcast-shaped
-M1 | packages/server/src/mud/platform/idea/api/WeatherLogic.ts | runStormFanout | getAllInteractives | LEGIT | per storm tick: every occupied open-sky room; walks players to find occupied rooms (broadcast-shaped)
 D4 | packages/server/src/mud/platform/idea/catalogue/ArchetypeCatalogue.ts | ArchetypeCatalogue.warm | DocumentApi.listOfKind | LEGIT | catalogue warm builds kept index
 M2 | packages/server/src/mud/platform/idea/catalogue/AromaCatalogue.ts | AromaCatalogue.settling | loading.values() | FP | pending-load promises; tiny transient set
 D4 | packages/server/src/mud/platform/idea/catalogue/BlueprintCatalogue.ts | BlueprintCatalogue.warm | DocumentApi.listOfKind | LEGIT | catalogue warm builds kept index
@@ -350,7 +330,6 @@ M3 | packages/server/src/mud/platform/idea/cmd/banking/reserve/ReserveDashboardC
 M3 | packages/server/src/mud/platform/idea/cmd/banking/reserve/ReserveSupplyController.ts | ReserveSupplyController.execute | Currency.all() | FP | Currency.all fixed vocabulary
 M3 | packages/server/src/mud/platform/idea/cmd/banking/treasury/TreasuryBookController.ts | TreasuryBookController.execute | Currency.all() | FP | Currency.all fixed vocabulary
 M1 | packages/server/src/mud/platform/idea/cmd/inventory/GetController.ts | GetController.execute | getDeepContents | FP | one body's deep contents; tiny per-object
-M1 | packages/server/src/mud/platform/idea/cmd/perception/LookController.ts | LookController.anyoneOnAir | SocialApi.online | sweep-2 | census HOT (per-command:look (every room look)); keep: read the room's own occupants, or keep an on-air set on Rodney phase change
 M3 | packages/server/src/mud/platform/idea/cmd/perception/LookController.ts | LookController.formatExits | Mml.list() | FP | Mml.list markup builder
 M3 | packages/server/src/mud/platform/idea/cmd/perception/LookController.ts | LookController.group | Mml.list() | FP | Mml.list markup builder
 M3 | packages/server/src/mud/platform/idea/cmd/perception/LookController.ts | LookController.lookAtLocation | Mml.list() | FP | Mml.list markup builder

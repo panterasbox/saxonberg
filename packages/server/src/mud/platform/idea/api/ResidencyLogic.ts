@@ -124,31 +124,17 @@ function readResetMode(): 'observe' | 'enforce' {
  */
 function presenceWalkImpl(): Set<string> {
   const visited = new Set<string>();
-  for (const interactive of ConnectionApi.getAllInteractives()) {
-    const holder = interactive.getHolder();
-    if (holder === null || !MixinApi.isContainable(holder)) continue;
-    // The sweep runs from a field root, but a holder may be a wire body
-    // standing in a circle — reading its room is a cross-boundary
-    // dispatch. Residency spans the boundary BY DEFINITION: it keeps
-    // alive whatever is in use, and a room someone is standing in must
-    // not be culled out from under them, circle or field.
-    //
-    // Skipping those holders is not the answer either. This walk is the
-    // keep-alive for EVERYONE, and an uncaught deny aborts it at the
-    // first circle occupant — so one player stepping into their own
-    // circle silently turned off residency keep-alive for the whole
-    // world. Per-holder, so the aperture stays as narrow as the reach.
-    SecurityApi.projectAcross(holder, undefined, () => {
-      // `holder` may be raw here, so the proxy self-heal need not have
-      // run — see `isInPresentRoom`. A destroyed room keeps nothing
-      // alive, so drop it rather than touching it.
-      const room = (holder as Stuff & Containable).getContainer();
-      if (room === null || room.isDestroyed()) return;
-      if (!MixinApi.isContainer(room)) return;
-      if (visited.has(room.stuffId)) return;
+  // The sweep runs from a field root, but a player may be standing in a
+  // circle. Residency spans the boundary BY DEFINITION: a room someone is in
+  // must not be culled out from under them, circle or field — so the circles'
+  // places are asked for too, and each is read across the boundary. Per
+  // place, so the aperture stays as narrow as the reach (an uncaught deny at
+  // the first circle once turned keep-alive off for the whole world).
+  for (const room of ConnectionApi.occupiedPlaces({ circles: true })) {
+    SecurityApi.projectAcross(room, undefined, () => {
       visited.add(room.stuffId);
       ProxyApi.unwrap(room).touch();
-      for (const item of (room as Stuff & Container).getDeepContents()) {
+      for (const item of room.getDeepContents()) {
         ProxyApi.unwrap(item).touch();
       }
     });
@@ -671,8 +657,11 @@ export class ResidencyLogic extends ApiLogic {
       // Fire-and-forget the async sweep; a persistable host's capture is
       // awaited INSIDE the sweep before its cull, so durability holds even
       // though the recurring callback doesn't await the sweep itself.
+      // Through the Api, as the spawn sweep's firing is: the schedule calls
+      // from no logic's frame, and who may ask which places are occupied is
+      // this logic alone.
       () => {
-        void runEvictionSweep().catch((err) =>
+        void ResidencyApi.evictNow().catch((err) =>
           console.warn('[residency] eviction sweep failed', err),
         );
       },

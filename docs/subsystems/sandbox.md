@@ -809,10 +809,16 @@ name. `CircleAvatar` was considered and rejected for a subtler reason:
   holders while a session lives — resolves correctly by construction);
   channel fan-out (`ChannelCatalogue.audienceFor` →
   `PlayerApi.getAllAvatars()` + tunedIn gate) and the presence relay
-  (`SocialLogic.relayPresence` → `getAllAvatars` + `isConnected`)
-  enumerate the **avatar registry**, which holds the parked (
-  connectionless) body — these switch to identity→active-body
-  resolution in the crossing wave. Room-scoped `Vocal`/Audible speech
+  (`SocialLogic.relayPresence` → `PlayerApi.connectedAvatars()`)
+  read the **slot-holding** bodies, among them the parked (connectionless)
+  one — each resolves identity→active body to deliver.
+  ⭐ **Who is online is kept across the boundary** (sweep-2 W7): the parked
+  body of record is the one online, and whether it is is the wire body's
+  answer — so `SandboxLogic` (`tellParkedBody`), which alone knows which body
+  is worn, tells it at the crossing, at a drop in there and at a return
+  (`Avatar.noticePlayerElsewhere`). `ConnectionLogic.OCCUPIED` holds the wire
+  body's room as `here` and the parked body's as `away`; the ticks are given
+  field places only, residency the circles' too. Room-scoped `Vocal`/Audible speech
   needs no change (geography, not policy).
 - **`EventApi.emit`**: listeners run one microtask later but INHERIT
   the emitter's full frame stack (`run`, not `runRoot`) — so a

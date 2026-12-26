@@ -535,18 +535,11 @@ function standingThePost(
  * The live body behind a claimant key, or null when nobody is standing
  * there.
  *
- * ⭐ Resolved off the CONNECTED roster rather than by a lookup, and that
- * is the honest reading rather than a shortcut: a guard who logged out is
- * not at their post, so a claimant with no live avatar should accrue
- * nothing. The absent case and the not-here case are the same case.
+ * ⭐ Online, not merely in the world: a guard who logged out is not at
+ * their post, so a claimant with nobody on the line should accrue nothing. The absent case and the not-here case are the same case.
  */
 function claimantStuff(record: ContractRecord): Stuff | null {
-  if (!record.claimant) return null;
-  for (const avatar of PlayerApi.connectedAvatars()) {
-    const who = avatar as unknown as Stuff;
-    if (who.getIdentityPath() === record.claimant) return who;
-  }
-  return null;
+  return record.claimant ? PlayerApi.connectedAvatarAt(record.claimant) : null;
 }
 
 /** Whether the condition is satisfied at `dest` — one, or a tally. */

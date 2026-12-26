@@ -493,7 +493,9 @@ disconnect](./connection.md#what-survives-the-disconnect)):
 - **Contents go with it** (the dormant row above); what it rode stays; a shade
   persists nothing and re-mints from its arc.
 - The character-select roster's unchosen bodies take the same path
-  (`Login.onDestruct` → `retireIfSessionless`).
+  (`Login.onDestruct` → `retireIfSessionless`); one whose connection had
+  dropped, claimed out of its held window by that login, has the window booked
+  again.
 - **A retired body must become garbage**, not merely unregistered: the event
   history ring now keeps payloads only, and the containment delta above clears
   bystanders' stacks.

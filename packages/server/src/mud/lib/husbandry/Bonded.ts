@@ -749,10 +749,7 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
       // ⚠ Partial name defence — a connected player's name may not be
       // taken. The live-`Cast` half wants a name index nobody has built;
       // the naming slate owns the real defence (Defence B).
-      const clash = PlayerApi.connectedAvatars().some(
-        (a) => (a.getName() ?? '').toLowerCase() === wanted.toLowerCase(),
-      );
-      if (clash) return { ok: false, reason: 'name-taken' };
+      if (PlayerApi.isNameOnline(wanted)) return { ok: false, reason: 'name-taken' };
 
       // ── the naming, in order ──
       self.setName(wanted);

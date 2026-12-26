@@ -14,7 +14,7 @@
  * bookkeeping (the last line number, what each line's match and reversal
  * are). `StandingApi`'s declared need stands it and folds the whole ledger
  * into it — no `onCreate` (the ceiling); {@link warm} folds it again. The login listener
- * the founding-supporter deed rides (D12) is the Api's.
+ * the founding-supporter deed rides (D12) is `LaborStandings`'.
  *
  * The fold is read synchronously — the Capital House count and `standing`
  * read the SAME map, so they cannot disagree. `StandingLogic` is its only

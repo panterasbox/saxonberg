@@ -727,6 +727,21 @@ export class StreamApi {
     logic().offerRealmLine(line);
   }
 
+  /**
+   * ⭐ The stream of every online person who has one, on the air or not — for
+   * the court, whose day is part of a host's show. Kept (`StreamLogic.HOSTS`).
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/CourtLogic#CourtLogic'))
+  static hostsOnline(): Array<Stuff & BroadcastHost> {
+    return logic().hostsOnline();
+  }
+
+  /** Is somebody online on the air in the place `placeId`? What `look` marks. */
+  @CallSecurity(SecurityPolicies.Public)
+  static isAnyoneOnAirAt(placeId: string): boolean {
+    return logic().isAnyoneOnAirAt(placeId);
+  }
+
   /** What `playerId`'s crawl would carry now, unaged, and their own lines — `rodney ticker`. */
   @CallSecurity(FromTheTickerVerb)
   static tickerListing(playerId: string): Promise<TickerListing> {

@@ -40,7 +40,9 @@ export class KeptIndex<M> {
     }
     const next = keys.length > 1 ? [...new Set(keys)] : keys;
     if (was !== undefined && sameKeys(was, next)) return false;
-    if (was !== undefined) this.#leave(member, was);
+    // ⭐ Only what changed moves: a key it keeps keeps its place in that
+    // bucket, so a rename never sends a member to the end of the whole set.
+    if (was !== undefined) this.#leave(member, was.filter((k) => !next.includes(k)));
     for (const k of next) {
       let bucket = this.#byKey.get(k);
       if (bucket === undefined) {

@@ -482,11 +482,10 @@ export class CourtLogic extends ApiLogic {
    * their show, and the feed re-reads {@link courtDay} for that host alone.
    */
   private async courtDayMoved(): Promise<void> {
-    for (const body of PlayerApi.connectedAvatars()) {
-      // A host's stream is their Rodney's (broadcast W7).
-      if (!MixinApi.isAetherHost(body)) continue;
-      const app = body.getHostedApp((a) => MixinApi.isBroadcastHost(a));
-      if (app && (await CompactApi.inJuryPool(body))) app.republishShow();
+    // Loaded at use: the stream reaches the votes, and the votes this file.
+    const { StreamApi } = await import('../../../api/stream');
+    for (const app of StreamApi.hostsOnline()) {
+      if (await CompactApi.inJuryPool(app.getHost())) app.republishShow();
     }
   }
 
@@ -974,13 +973,12 @@ export class CourtLogic extends ApiLogic {
    */
   private accusedBodies(c: Case): Stuff[] {
     const key = c.respondentKey;
-    const connected = new Set<Stuff>(PlayerApi.connectedAvatars());
     if (key.startsWith('account:')) {
-      return PlayerApi.avatarsOfUser(key.slice('account:'.length)).filter((b) => connected.has(b));
+      return PlayerApi.avatarsOfUser(key.slice('account:'.length)).filter((b) => b.isConnected());
     }
     if (key.startsWith('guest:')) {
       const body = PlayerApi.findAvatarByPlayerId(key.slice('guest:'.length));
-      return body && connected.has(body) ? [body] : [];
+      return body?.isConnected() ? [body] : [];
     }
     return [];
   }
@@ -988,7 +986,7 @@ export class CourtLogic extends ApiLogic {
   /** The filing moderator's body (a character), when it is signed in now. */
   private moderatorBodies(c: Case): Stuff[] {
     const body = c.moderator === '' ? undefined : PlayerApi.findAvatarByPlayerId(c.moderator);
-    return body && PlayerApi.connectedAvatars().includes(body) ? [body] : [];
+    return body?.isConnected() ? [body] : [];
   }
 
   /**

@@ -105,6 +105,18 @@ function readInt(key: string, fallback: number): number {
   }
 }
 
+/**
+ * ⭐ Tell the parked body its player went on or off the line in the circle:
+ * whether it is online is the wire body's answer, and which body is worn is
+ * known here alone. Across the boundary — the report mutates nothing on
+ * either side; it asks the body to answer again.
+ */
+function tellParkedBody(playerId: string): void {
+  const parked = PlayerApi.findAvatarByPlayerId(playerId);
+  if (!parked) return;
+  SecurityApi.projectAcross(parked, undefined, () => parked.noticePlayerElsewhere());
+}
+
 /** The live session registry, keyed by scope. Module-private. */
 const sessions: Map<string, SessionState> = new Map();
 
@@ -429,6 +441,7 @@ async function enterImpl(
   state.occupants.add(wireBody.stuffId);
   state.wireByPlayerId.set(playerId, wireBody);
   scopeByPlayerId.set(playerId, scope);
+  tellParkedBody(playerId);
   return state;
 }
 
@@ -637,6 +650,7 @@ async function reconnectImpl(
     },
     { acting: { system: 'sandbox' }, circleScope: OMNI_SCOPE }
   );
+  tellParkedBody(playerId);
   await ExecutionContextApi.runRootGuarded(
     null,
     'sandbox.reenter',
@@ -656,6 +670,7 @@ async function reconnectImpl(
  */
 function handleWireLinkdeadImpl(wireBody: Avatar): void {
   const playerId = wireBody.getPlayerId();
+  tellParkedBody(playerId);
   const scope = scopeByPlayerId.get(playerId);
   const state = scope ? sessions.get(scope) : undefined;
   if (!state) return;
@@ -688,6 +703,7 @@ function handleWireLinkdeadImpl(wireBody: Avatar): void {
  */
 async function handleWireQuitImpl(wireBody: Avatar): Promise<void> {
   const playerId = wireBody.getPlayerId();
+  tellParkedBody(playerId);
   await exitImpl(wireBody);
   const avatar = PlayerApi.findAvatarByPlayerId(playerId);
   if (avatar) {

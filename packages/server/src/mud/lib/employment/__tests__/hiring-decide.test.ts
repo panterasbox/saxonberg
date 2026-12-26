@@ -251,6 +251,13 @@ function wordRow(code: string, facts: Readonly<Record<string, unknown>>): string
 
 let kept: KeptFake;
 
+/** Who is on the line now. */
+function signedIn(...who: Stuff[]): void {
+  vi.spyOn(PlayerApi, 'connectedAvatars').mockReturnValue(who as never);
+  vi.spyOn(PlayerApi, 'connectedAvatarAt').mockImplementation(((path: string) =>
+    who.find((w) => w.getIdentityPath() === path) ?? null) as never);
+}
+
 beforeEach(() => {
   StuffApi.clearAll();
   installStore();
@@ -272,7 +279,7 @@ beforeEach(() => {
   vi.spyOn(CompactApi, 'isCommitteeMember').mockImplementation(async (s) => s === shopkeeper);
   // The committee arm asks a player body; these people stand in for them.
   vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: unknown) => s instanceof Person) as never);
-  vi.spyOn(PlayerApi, 'connectedAvatars').mockReturnValue([]);
+  signedIn();
   vi.spyOn(CommandApi, 'wordReason').mockImplementation((async (code: string, facts: Record<string, unknown>) => ({
     line: wordRow(code, facts),
     topic: 'system',
@@ -432,7 +439,7 @@ describe('two employers on one filing — each sees and decides only its own (D1
 describe('the decline, told — the note only when written (D5)', () => {
   it('⭐ signed in: told at once, with the note; the row marks it told', async () => {
     await file(bea, MARKET_HANDS, ['hand'], ['Tuesdays']);
-    vi.mocked(PlayerApi.connectedAvatars).mockReturnValue([bea] as never);
+    signedIn(bea);
     await as(founder, () => EmploymentApi.decline('1', { note: 'Come back in spring.' }));
     expect(told.filter((t) => t.to === bea).map((t) => t.line)).toEqual([
       'Your application through Market Street hands was declined for hand at the testbed tannery. The note: "Come back in spring."',
@@ -443,7 +450,7 @@ describe('the decline, told — the note only when written (D5)', () => {
 
   it('no note written → none shown, none kept', async () => {
     await file(bea, MARKET_HANDS, ['hand'], ['Tuesdays']);
-    vi.mocked(PlayerApi.connectedAvatars).mockReturnValue([bea] as never);
+    signedIn(bea);
     await as(founder, () => EmploymentApi.decline('1', { note: '  ' }));
     expect(told.filter((t) => t.to === bea).map((t) => t.line)).toEqual([
       'Your application through Market Street hands was declined for hand at the testbed tannery.',
@@ -481,7 +488,7 @@ describe('the sign-in notices — once each, then marked (D5)', () => {
   });
 
   it('an authority told live at filing is not told again at sign-in', async () => {
-    vi.mocked(PlayerApi.connectedAvatars).mockReturnValue([founder] as never);
+    signedIn(founder);
     await file(iffy, GUILD_AD, [], ['constable', 'yes', '']);
     expect(await as(founder, () => EmploymentApi.owedHiringNotices(FOUNDER))).toEqual([]);
   });
@@ -511,7 +518,7 @@ describe('appoint — asks `requires`, closes the application or records the app
 
   it('⭐ admitting an applicant closes their application as appointed, and they are told', async () => {
     await file(iffy, GUILD_AD, [], ['constable, the floor', 'yes', '']);
-    vi.mocked(PlayerApi.connectedAvatars).mockReturnValue([iffy] as never);
+    signedIn(iffy);
     const verdict = await as(founder, () => guild.appoint(iffy as never, 'member'));
     expect(verdict.ok && { ...verdict, employment: undefined }).toEqual({
       ok: true,
@@ -530,7 +537,7 @@ describe('appoint — asks `requires`, closes the application or records the app
 
   it('⭐ a member appointed to a guild-hired seat with no application: a direct appointment row, born appointed', async () => {
     await as(founder, () => guild.appoint(iffy as never, 'member'));
-    vi.mocked(PlayerApi.connectedAvatars).mockReturnValue([iffy] as never);
+    signedIn(iffy);
     told.length = 0;
     const verdict = await as(founder, () => employer.appoint(iffy as never, 'constable'));
     expect(verdict.ok && verdict.closed).toEqual([]);
@@ -562,7 +569,7 @@ describe('appoint — asks `requires`, closes the application or records the app
 
   it('an on-the-spot seat writes no row — though someone appointed there by another is still told; an NPC never has one', async () => {
     shop.positions = [{ key: 'hand', noun: 'hand', label: 'x', wageRate: 1, headcount: 1, hiring: 'on-the-spot' }] as never;
-    vi.mocked(PlayerApi.connectedAvatars).mockReturnValue([bea] as never);
+    signedIn(bea);
     await as(shopkeeper, () => shop.appoint(bea as never, 'hand'));
     expect(told.filter((t) => t.to === bea).map((t) => t.line)).toEqual([
       "You've been appointed hand at the testbed chandlery.",

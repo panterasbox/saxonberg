@@ -20,12 +20,8 @@ import { WorldClockApi } from '../../../../api/worldclock';
 import { StuffApi } from '../../../../api/stuff';
 import { ContainmentApi } from '../../../../api/containment';
 import LightningStrike from '../../../thing/LightningStrike';
-import { ConnectionManager } from '../../../../../backend/ConnectionManager';
 import { Quantity } from '../../../../lib/quantity';
-import { HasInteractiveMixin } from '../../../../lib/connection/HasInteractive';
-import type { HasInteractive } from '../../../../lib/connection/HasInteractive';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
-import type { User } from '../../../../lib/identity/User';
 import {
   makeStuff,
   makeStuffAtPath,
@@ -33,9 +29,10 @@ import {
 } from '../../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import '../../registry/WorldClockRegistry';
+import { watchPlace, unwatchPlaces } from '../../../../lib/connection/__tests__/watched-places';
 
 class TestRoom extends Place {}
-class TestOccupant extends HasInteractiveMixin(Good) {
+class TestOccupant extends Good {
   static _mixinName = 'TestOccupantStrike';
 }
 
@@ -97,17 +94,10 @@ function conductiveRod(room: TestRoom): Good {
   return rod;
 }
 
-let occSeq = 0;
 async function occupy(room: TestRoom): Promise<void> {
   const occupant = makeStuff(() => new TestOccupant());
   await ContainmentApi.move(occupant, room);
-  const user = { _id: `strike-occ-${occSeq++}` } as unknown as User;
-  const interactive = await ConnectionManager.get().createInteractive(
-    'wsock',
-    'wsess',
-    user,
-  );
-  interactive.setHolder(occupant as unknown as HasInteractive & Stuff);
+  watchPlace(room);
 }
 
 describe('Storm lightning strikes (Phase E)', () => {
@@ -131,7 +121,7 @@ describe('Storm lightning strikes (Phase E)', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     WeatherApi._resetForTesting();
-    ConnectionManager.get().clearAll();
+    unwatchPlaces();
     WorldClockApi._resetForTesting();
     StuffApi.clearAll();
     BiomeApi.invalidateRootBiomeCache();

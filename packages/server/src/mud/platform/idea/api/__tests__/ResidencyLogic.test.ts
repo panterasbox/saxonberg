@@ -13,9 +13,12 @@ import { StuffApi } from '../../../../api/stuff';
 import { ShadowApi } from '../../../../api/shadow';
 import { ContainmentApi } from '../../../../api/containment';
 import { ConnectionApi } from '../../../../api/connection';
-import type Interactive from '../../Interactive';
 import { AppSettings, AppSettingKeys } from '../../../../lib/config/AppSettings';
-import { makeStuff } from '../../../../lib/security/__tests__/test-setup';
+import { asModule, makeStuff } from '../../../../lib/security/__tests__/test-setup';
+import { ScheduleApi } from '../../../../api/schedule';
+import PrimaryAvatar from '../../../agent/PrimaryAvatar';
+import Interactive from '../../Interactive';
+import type { ResidencyLogic } from '../ResidencyLogic';
 
 function setSetting(key: string, value: string): void {
   AppSettings.getCached().setValue(key, value);
@@ -85,10 +88,10 @@ describe('residency sweep', () => {
     ContainmentApi.move(holder, room);
     ContainmentApi.move(item, room);
     const itemId = item.stuffId;
-    // Fake a connected player whose holder is in the room.
+    // A player is in the room (the kept answer is `player.online.test.ts`').
     const spy = vi
-      .spyOn(ConnectionApi, 'getAllInteractives')
-      .mockReturnValue([{ getHolder: () => holder } as unknown as Interactive]);
+      .spyOn(ConnectionApi, 'occupiedPlaces')
+      .mockReturnValue([room]);
     vi.setSystemTime(50_000); // idle by recency...
     ResidencyApi.evictNow(); // ...but the presence walk refreshes it
     expect(StuffApi.findById(itemId)).toBeDefined();
@@ -102,11 +105,42 @@ describe('residency sweep', () => {
     ContainmentApi.move(item, room);
     const itemId = item.stuffId;
     const spy = vi
-      .spyOn(ConnectionApi, 'getAllInteractives')
+      .spyOn(ConnectionApi, 'occupiedPlaces')
       .mockReturnValue([]);
     vi.setSystemTime(50_000);
     ResidencyApi.evictNow();
     expect(StuffApi.findById(itemId)).toBeUndefined();
     spy.mockRestore();
+  });
+
+  it('⭐ the SCHEDULED sweep keeps the room a player is in — asked for real, from the timer', async () => {
+    vi.useRealTimers();
+    setSetting(AppSettingKeys.residencyEvictionMode, 'enforce');
+    setSetting(AppSettingKeys.residencyEvictionIdleThresholdMs, '1');
+    const fires: Array<() => void> = [];
+    vi.spyOn(ScheduleApi, 'recurring').mockImplementation(((_ms: number, fn: () => void) => {
+      fires.push(fn);
+      return { id: 'sweep' };
+    }) as never);
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    ResidencyApi.evictNow(); // stands the logic up
+    const logic = StuffApi.findByTemplatePath<ResidencyLogic>('/platform/idea/api/residency')!;
+    asModule('/api/residency#ResidencyApi', () => logic.installEvictionSweep());
+    const [watched, empty] = [makeStuff(() => new Place()), makeStuff(() => new Place())];
+    const player = makeStuff(() => new PrimaryAvatar());
+    ContainmentApi.move(player, watched);
+    makeStuff(() => new Interactive('s', 's', { _id: 'u' } as never)).transferTo(player);
+    const [kept, cold] = [makeStuff(() => new Good()), makeStuff(() => new Good())];
+    ContainmentApi.move(kept, watched);
+    ContainmentApi.move(cold, empty);
+    const [keptId, coldId] = [kept.stuffId, cold.stuffId];
+    await new Promise((r) => setTimeout(r, 20));
+    // The timer's own frame: nobody's logic.
+    fires.at(-1)!();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(warned.mock.calls.map((c) => String(c[0])).filter((l) => l.includes('presence walk failed'))).toEqual([]);
+    expect(StuffApi.findById(coldId) === undefined).toBe(true);
+    expect(StuffApi.findById(keptId) === undefined).toBe(false);
+    vi.restoreAllMocks();
   });
 });

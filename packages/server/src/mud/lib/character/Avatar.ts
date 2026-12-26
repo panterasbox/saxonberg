@@ -15,6 +15,9 @@ import { NamedMixin } from "../description/Named";
 import { PlayerApi } from "../../api/player";
 import { SandboxApi } from "../../api/sandbox";
 import { AppApi } from "../../api/app";
+import { CallSecurity } from "../security/decorators";
+import { SecurityPolicies } from "../security/SecurityPolicies";
+import { KeptApi } from "../../api/kept";
 import { Template } from "../stuff/Template";
 import { AppSettingKeys } from "../config/AppSettings";
 import { StuffApi } from "../../api/stuff";
@@ -770,6 +773,7 @@ export default abstract class Avatar extends AvatarBase {
   }
   public setUser(value: User | undefined): void {
     this.user = value;
+    KeptApi.touch(this);
   }
 
   /**
@@ -810,6 +814,27 @@ export default abstract class Avatar extends AvatarBase {
   }
   public setPlayerId(value: string): void {
     this.playerId = value;
+    KeptApi.touch(this);
+  }
+
+  /**
+   * ⭐ Does this body hold its player's registry slot — is it the one
+   * `PlayerApi` answers for them? The parked body of record holds it for a
+   * whole crossing, a shade takes it at a death, a circle body never has it.
+   * Runtime only, and the source of truth: `PlayerLogic.BODIES` is kept
+   * from it, so the slot survives a reload of either.
+   */
+  private slotHeld = false;
+
+  public holdsSlot(): boolean {
+    return this.slotHeld;
+  }
+
+  /** The slot given or taken — `PlayerApi.registerAvatar` / `unregisterAvatar` alone. */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic'))
+  public setSlotHeld(held: boolean): void {
+    this.slotHeld = held;
+    KeptApi.touch(this);
   }
 
   /**
@@ -875,6 +900,7 @@ export default abstract class Avatar extends AvatarBase {
     if (context?.user) this.user = context.user;
     if (context?.playerId) this.playerId = context.playerId;
     if (context?.isGuest) this.isGuest = true;
+    KeptApi.touch(this);
   }
 
   /**
@@ -1219,6 +1245,17 @@ export default abstract class Avatar extends AvatarBase {
 
   public setParked(value: boolean): void {
     this.parked = value;
+    KeptApi.touch(this);
+  }
+
+  /**
+   * ⭐ This body's player went on or off the line somewhere else: while it is
+   * parked, whether it is online is the circle body's answer
+   * ({@link isConnected}), so whoever changes that one (`SandboxLogic`, which
+   * alone knows which body is worn) tells this one, and it reports itself.
+   */
+  public noticePlayerElsewhere(): void {
+    KeptApi.touch(this);
   }
 
   /**
@@ -1250,6 +1287,12 @@ export default abstract class Avatar extends AvatarBase {
       !live.isDestroyed() &&
       live.isConnected()
     );
+  }
+
+  /** While parked, the person is on the line through the body they wear. */
+  public override getConnectionCountry(): string | undefined {
+    const [first] = forwardingTargets(this);
+    return first?.getOrigin()?.country;
   }
 
   /**

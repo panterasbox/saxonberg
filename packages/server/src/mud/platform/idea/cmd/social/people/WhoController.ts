@@ -49,20 +49,13 @@ interface WhoModel extends CommandModel {
 export default class WhoController extends CommandController<WhoModel> {
   async execute(model: WhoModel, context: CommandContext): Promise<void> {
     const viewer = context.commandGiver;
-    let people: Stuff[] = SocialApi.online();
-
     // --here: same containment as the viewer (null env ⇒ nobody is "here").
+    let people: Stuff[];
     if (model.here) {
-      const env = MixinApi.isContainable(viewer)
-        ? viewer.getContainer()
-        : null;
-      people = env
-        ? people.filter(
-            (p) =>
-              MixinApi.isContainable(p) &&
-              p.getContainer()?.stuffId === env.stuffId
-          )
-        : [];
+      const env = MixinApi.isContainable(viewer) ? viewer.getContainer() : null;
+      people = env ? PlayerApi.onlineIn(env.stuffId) : [];
+    } else {
+      people = SocialApi.online();
     }
 
     // --friends: avatars the viewer keeps as a contact (any label).

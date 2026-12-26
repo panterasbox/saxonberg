@@ -215,9 +215,9 @@ export class SocialApi {
   // --- Inspection reads (the `who` / `score` surface) ---
 
   /**
-   * Every currently-connected player avatar — the cheap filter over the
-   * online set (linkdead / destroyed excluded). The roster source for
-   * `who` and the live card.
+   * Every currently-connected player avatar (linkdead / destroyed excluded).
+   * The roster source for `who` and the live card — a kept answer
+   * ({@link PlayerApi.connectedAvatars}).
    */
   public static online(): Avatar[] {
     return presenceLogic().online();

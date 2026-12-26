@@ -137,18 +137,48 @@ export class PlayerApi {
     return logic().avatarsOfUser(userId);
   }
 
-  /** The connected, non-destroyed avatars — the `who` roster's source. */
+  /**
+   * ⭐ Who is online — the `who` roster's source: every player's body with a
+   * live connection (a linkdead one is not; a body parked while its player
+   * is in a circle is). A kept answer, never a walk of the players
+   * (`PlayerLogic.ONLINE`).
+   */
   public static connectedAvatars(): Avatar[] {
     return logic().connectedAvatars();
+  }
+
+  /** Who is online in the place `placeId` — one bucket of the kept answer. */
+  @CallSecurity(SecurityPolicies.Public)
+  public static onlineIn(placeId: string): Avatar[] {
+    return logic().onlineIn(placeId);
+  }
+
+  /** How many are online. */
+  @CallSecurity(SecurityPolicies.Public)
+  public static connectedCount(): number {
+    return logic().connectedCount();
+  }
+
+  /**
+   * The online body of the person at `identityPath`, or null — for a line
+   * told at once only to somebody there to read it. Who is online is public.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static connectedAvatarAt(identityPath: string): Avatar | null {
+    return logic().connectedAvatarAt(identityPath);
+  }
+
+  /** Does somebody online go by `name` (case aside)? */
+  @CallSecurity(SecurityPolicies.Public)
+  public static isNameOnline(name: string): boolean {
+    return logic().isNameOnline(name);
   }
 
   /**
    * ⭐ The **active member count** — the perpetual rule's denominator
    * (economic bootstrap D9/D16): every member who is connected now or whose
    * estate is `active` (last snapshot written within
-   * `estate.dormantAfterDays`). This wave counts the connected set; the
-   * estate read lands with the three states (W9) and widens it to the
-   * snapshot scan.
+   * `estate.dormantAfterDays`).
    */
   public static activeMemberCount(): Promise<number> {
     return logic().activeMemberCount();

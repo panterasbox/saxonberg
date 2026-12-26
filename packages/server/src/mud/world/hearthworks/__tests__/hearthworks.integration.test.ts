@@ -29,22 +29,19 @@ import Firebox from '../../../platform/thing/Firebox';
 import Floor from '../../../platform/thing/Floor';
 import Locale from '../../../lib/place/Locale';
 import { Reserve } from '../../../lib/reserve/Reserved';
-import { HasInteractiveMixin } from '../../../lib/connection/HasInteractive';
-import type { HasInteractive } from '../../../lib/connection/HasInteractive';
 import { FireApi } from '../../../api/fire';
 import { BiomeApi } from '../../../api/biome';
 import { ContainmentApi } from '../../../api/containment';
-import { ConnectionManager } from '../../../../backend/ConnectionManager';
 import { StuffApi } from '../../../api/stuff';
 import { Quantity } from '../../../lib/quantity';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Container } from '../../../lib/spatial/Container';
 import type { Atmospheric } from '../../../lib/biome/Atmospheric';
-import type { User } from '../../../lib/identity/User';
 import { makeStuff, makeStuffAtPath } from '../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
+import { watchPlace, unwatchPlaces } from '../../../lib/connection/__tests__/watched-places';
 
-class TestOccupant extends HasInteractiveMixin(Good) {
+class TestOccupant extends Good {
   static _mixinName = 'TestOccupantHearth';
 }
 
@@ -111,26 +108,18 @@ function placeThermal(w: Fuel, where: Location, wet: boolean): Fuel {
 }
 
 async function occupy(room: Location): Promise<void> {
-  const n = seq++;
   const occ = makeStuff(() => new TestOccupant());
   await ContainmentApi.move(occ, room);
-  const user = { _id: `hearth-occ-${n}` } as unknown as User;
-  const interactive = await ConnectionManager.get().createInteractive(
-    `hearth-sock-${n}`,
-    `hearth-sess-${n}`,
-    user,
-  );
-  interactive.setHolder(occ as unknown as HasInteractive & Stuff);
+  watchPlace(room);
 }
 
 describe('The Hearthworks — the fire demonstrators', () => {
   beforeEach(() => installV1QuantityMarshallers());
-  // ⚠ The occupants' interactives outlive `StuffApi.clearAll()` (the
-  // connection manager is not a Stuff), and the fire tick fans out over
-  // every occupied room — so a scene left standing would be ticked by the
+  // ⚠ The watched places outlive `StuffApi.clearAll()`, and the fire
+  // tick fans out over every occupied room — so a scene left standing would be ticked by the
   // next test, reading materials the registry clear took away.
   afterEach(() => {
-    ConnectionManager.get().clearAll();
+    unwatchPlaces();
     StuffApi.clearAll();
   });
 

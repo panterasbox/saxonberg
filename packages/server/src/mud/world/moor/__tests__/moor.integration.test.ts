@@ -20,21 +20,18 @@ import { BiomeApi } from '../../../api/biome';
 import { WorldClockApi } from '../../../api/worldclock';
 import { StuffApi } from '../../../api/stuff';
 import { ContainmentApi } from '../../../api/containment';
-import { ConnectionManager } from '../../../../backend/ConnectionManager';
 import { Quantity } from '../../../lib/quantity';
-import { HasInteractiveMixin } from '../../../lib/connection/HasInteractive';
-import type { HasInteractive } from '../../../lib/connection/HasInteractive';
 import type { Stuff } from '../../../lib/stuff/Stuff';
-import type { User } from '../../../lib/identity/User';
 import {
   makeStuff,
   makeStuffAtPath,
 } from '../../../lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import '../../../platform/idea/registry/WorldClockRegistry';
+import { watchPlace, unwatchPlaces } from '../../../lib/connection/__tests__/watched-places';
 
 class TestRoom extends Place {}
-class TestOccupant extends HasInteractiveMixin(Good) {
+class TestOccupant extends Good {
   static _mixinName = 'TestOccupantMoor';
 }
 
@@ -100,18 +97,10 @@ function dryFloor(room: TestRoom): Floor {
   return floor;
 }
 
-let occSeq = 0;
 async function occupy(room: TestRoom): Promise<Good> {
-  const n = occSeq++;
   const occupant = makeStuff(() => new TestOccupant());
   await ContainmentApi.move(occupant, room);
-  const user = { _id: `moor-occ-${n}` } as unknown as User;
-  const interactive = await ConnectionManager.get().createInteractive(
-    `wsock-${n}`,
-    `wsess-${n}`,
-    user,
-  );
-  interactive.setHolder(occupant as unknown as HasInteractive & Stuff);
+  watchPlace(room);
   return occupant;
 }
 
@@ -143,7 +132,7 @@ describe('The Weeping Moor — the spine invariant', () => {
 
   afterEach(() => {
     WeatherApi._resetForTesting();
-    ConnectionManager.get().clearAll();
+    unwatchPlaces();
     WorldClockApi._resetForTesting();
     StuffApi.clearAll();
     BiomeApi.invalidateRootBiomeCache();

@@ -23,7 +23,6 @@ import { PlayerApi } from '../../../../api/player';
 import { CompactApi } from '../../../../api/compact';
 import { RenownApi } from '../../../../api/renown';
 import { StandingApi } from '../../../../api/standing';
-import { ConnectionApi } from '../../../../api/connection';
 import { ShellApi } from '../../../../api/shell';
 import { Band } from '../../../../lib/standing/Band';
 import { InfluenceStanding } from '../../../../lib/standing/InfluenceStanding';
@@ -260,6 +259,7 @@ describe('ProfileLogic.composeRow — country always, status gated', () => {
       describeFor: () => 'Tolla',
       kindFor: () => 'player',
       getPlayerId: () => 'p-tolla',
+      getConnectionCountry: () => 'Brazil',
       presenceStatus: () => statusNow,
       keepsContact: () => false, // viewer is not a contact of the target
     } as unknown as Stuff;
@@ -277,7 +277,6 @@ describe('ProfileLogic.composeRow — country always, status gated', () => {
     vi.spyOn(PlayerApi, 'isAvatarStuff').mockReturnValue(true);
     vi.spyOn(MixinApi, 'isContacts').mockReturnValue(true);
     recognizedNow = true;
-    vi.spyOn(ConnectionApi, 'originOf').mockReturnValue({ country: 'Brazil' });
     statusNow = status;
     vi.spyOn(ShellApi, 'resolveSetting').mockReturnValue(showStatus as never);
   }

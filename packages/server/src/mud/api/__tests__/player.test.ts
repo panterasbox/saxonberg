@@ -22,34 +22,27 @@ import type { Stuff } from '../../lib/stuff/Stuff';
 import { User } from '../../lib/identity/User';
 import Login from '../../platform/idea/Login';
 import type Interactive from '../../platform/idea/Interactive';
+import InteractiveClass from '../../platform/idea/Interactive';
 import { ExecutionContextApi } from '../execution-context';
 import {
   makeStuff,
   stampTemplatePathForTest,
 } from '../../lib/security/__tests__/test-setup';
 
-// Mock Avatar objects for testing.
-// The migration's methods-only contract means PlayerApi reads
-// `avatar.getPlayerId()`; the mock has to implement those methods.
-//
-// ⚠ `getUser` is on the list because the registry now keeps a SECOND
-// index — user id → avatar — so that "which avatar belongs to this
-// account" stops being a `.find` over the whole roster. A stub missing
-// it fails structurally, which is the fixture doing its job.
-const createMockAvatar = (playerId: string, userId?: string): Avatar => {
-  let _playerId = playerId;
-  return {
-    getPlayerId: () => _playerId,
-    setPlayerId: (v: string) => { _playerId = v; },
-    getName: () => 'Test',
-    getSurname: () => 'User',
-    getFullName: () => 'Test User',
-    getUser: () => (userId ? ({ _id: userId } as User) : null),
-    getPresentation: () => 'Test User',
-    isDestroyed: () => false,
-    isConnected: () => false,
-    stuffId: `avatar-${playerId}`,
-  } as unknown as Avatar;
+/**
+ * A character in the world, not yet holding its slot. A real body: who holds a
+ * slot and who is online are kept from what the body itself reports.
+ *
+ * ⚠ Compared by id below, never as objects: a failing assertion would print
+ * the whole world around the body.
+ */
+const createAvatar = (playerId: string, userId?: string): Avatar => {
+  const a = makeStuff(() => new Avatar());
+  a.setPlayerId(playerId);
+  a.setName('Test');
+  if (userId) a.setUser(Object.assign(new User(), { _id: userId }));
+  vi.spyOn(a, 'getPresentation').mockReturnValue('Test User');
+  return a;
 };
 
 describe('PlayerApi', () => {
@@ -60,16 +53,16 @@ describe('PlayerApi', () => {
 
   describe('registerAvatar', () => {
     it('should register avatar by playerId', () => {
-      const avatar = createMockAvatar('test123');
+      const avatar = createAvatar('test123');
 
       PlayerApi.registerAvatar(avatar);
 
       const found = PlayerApi.findAvatarByPlayerId('test123');
-      expect(found).toBe(avatar);
+      expect(found?.stuffId).toBe(avatar.stuffId);
     });
 
     it('should handle avatar without playerId gracefully', () => {
-      const avatar = createMockAvatar('');
+      const avatar = createAvatar('');
 
       // Should not throw
       expect(() => PlayerApi.registerAvatar(avatar)).not.toThrow();
@@ -79,8 +72,8 @@ describe('PlayerApi', () => {
     });
 
     it('should warn on duplicate registration', () => {
-      const avatar1 = createMockAvatar('test123');
-      const avatar2 = createMockAvatar('test123');
+      const avatar1 = createAvatar('test123');
+      const avatar2 = createAvatar('test123');
 
       // Register first avatar
       PlayerApi.registerAvatar(avatar1);
@@ -94,48 +87,48 @@ describe('PlayerApi', () => {
     });
 
     it('should register multiple avatars with different playerIds', () => {
-      const avatar1 = createMockAvatar('player1');
-      const avatar2 = createMockAvatar('player2');
-      const avatar3 = createMockAvatar('player3');
+      const avatar1 = createAvatar('player1');
+      const avatar2 = createAvatar('player2');
+      const avatar3 = createAvatar('player3');
 
       PlayerApi.registerAvatar(avatar1);
       PlayerApi.registerAvatar(avatar2);
       PlayerApi.registerAvatar(avatar3);
 
-      expect(PlayerApi.findAvatarByPlayerId('player1')).toBe(avatar1);
-      expect(PlayerApi.findAvatarByPlayerId('player2')).toBe(avatar2);
-      expect(PlayerApi.findAvatarByPlayerId('player3')).toBe(avatar3);
+      expect(PlayerApi.findAvatarByPlayerId('player1')?.stuffId).toBe(avatar1.stuffId);
+      expect(PlayerApi.findAvatarByPlayerId('player2')?.stuffId).toBe(avatar2.stuffId);
+      expect(PlayerApi.findAvatarByPlayerId('player3')?.stuffId).toBe(avatar3.stuffId);
     });
   });
 
   describe('unregisterAvatar', () => {
     it('should unregister avatar by playerId', () => {
-      const avatar = createMockAvatar('test123');
+      const avatar = createAvatar('test123');
 
       PlayerApi.registerAvatar(avatar);
-      expect(PlayerApi.findAvatarByPlayerId('test123')).toBe(avatar);
+      expect(PlayerApi.findAvatarByPlayerId('test123')?.stuffId).toBe(avatar.stuffId);
 
       PlayerApi.unregisterAvatar(avatar);
       expect(PlayerApi.findAvatarByPlayerId('test123')).toBeUndefined();
     });
 
     it('should handle unregistering avatar without playerId gracefully', () => {
-      const avatar = createMockAvatar('');
+      const avatar = createAvatar('');
 
       // Should not throw
       expect(() => PlayerApi.unregisterAvatar(avatar)).not.toThrow();
     });
 
     it('should handle unregistering non-existent avatar gracefully', () => {
-      const avatar = createMockAvatar('nonexistent');
+      const avatar = createAvatar('nonexistent');
 
       // Should not throw
       expect(() => PlayerApi.unregisterAvatar(avatar)).not.toThrow();
     });
 
     it('should not affect other avatars when unregistering', () => {
-      const avatar1 = createMockAvatar('player1');
-      const avatar2 = createMockAvatar('player2');
+      const avatar1 = createAvatar('player1');
+      const avatar2 = createAvatar('player2');
 
       PlayerApi.registerAvatar(avatar1);
       PlayerApi.registerAvatar(avatar2);
@@ -143,18 +136,18 @@ describe('PlayerApi', () => {
       PlayerApi.unregisterAvatar(avatar1);
 
       expect(PlayerApi.findAvatarByPlayerId('player1')).toBeUndefined();
-      expect(PlayerApi.findAvatarByPlayerId('player2')).toBe(avatar2);
+      expect(PlayerApi.findAvatarByPlayerId('player2')?.stuffId).toBe(avatar2.stuffId);
     });
   });
 
   describe('findAvatarByPlayerId', () => {
     it('should return avatar for valid playerId', () => {
-      const avatar = createMockAvatar('test123');
+      const avatar = createAvatar('test123');
 
       PlayerApi.registerAvatar(avatar);
 
       const found = PlayerApi.findAvatarByPlayerId('test123');
-      expect(found).toBe(avatar);
+      expect(found?.stuffId).toBe(avatar.stuffId);
     });
 
     it('should return undefined for non-existent playerId', () => {
@@ -163,7 +156,7 @@ describe('PlayerApi', () => {
     });
 
     it('should return undefined after unregistration', () => {
-      const avatar = createMockAvatar('test123');
+      const avatar = createAvatar('test123');
 
       PlayerApi.registerAvatar(avatar);
       PlayerApi.unregisterAvatar(avatar);
@@ -182,9 +175,9 @@ describe('PlayerApi', () => {
     });
 
     it('should return all registered avatars', () => {
-      const avatar1 = createMockAvatar('player1');
-      const avatar2 = createMockAvatar('player2');
-      const avatar3 = createMockAvatar('player3');
+      const avatar1 = createAvatar('player1');
+      const avatar2 = createAvatar('player2');
+      const avatar3 = createAvatar('player3');
 
       PlayerApi.registerAvatar(avatar1);
       PlayerApi.registerAvatar(avatar2);
@@ -193,14 +186,14 @@ describe('PlayerApi', () => {
       const avatars = PlayerApi.getAllAvatars();
 
       expect(avatars).toHaveLength(3);
-      expect(avatars).toContain(avatar1);
-      expect(avatars).toContain(avatar2);
-      expect(avatars).toContain(avatar3);
+      expect(avatars.includes(avatar1)).toBe(true);
+      expect(avatars.includes(avatar2)).toBe(true);
+      expect(avatars.includes(avatar3)).toBe(true);
     });
 
     it('should return updated list after unregistration', () => {
-      const avatar1 = createMockAvatar('player1');
-      const avatar2 = createMockAvatar('player2');
+      const avatar1 = createAvatar('player1');
+      const avatar2 = createAvatar('player2');
 
       PlayerApi.registerAvatar(avatar1);
       PlayerApi.registerAvatar(avatar2);
@@ -210,8 +203,8 @@ describe('PlayerApi', () => {
       const avatars = PlayerApi.getAllAvatars();
 
       expect(avatars).toHaveLength(1);
-      expect(avatars).toContain(avatar2);
-      expect(avatars).not.toContain(avatar1);
+      expect(avatars.includes(avatar2)).toBe(true);
+      expect(avatars.includes(avatar1)).toBe(false);
     });
   });
 
@@ -223,32 +216,30 @@ describe('PlayerApi', () => {
    */
   describe('the keyed reads', () => {
     it('findAvatarByName matches the name or the presentation', () => {
-      const a = createMockAvatar('p1');
+      const a = createAvatar('p1');
       PlayerApi.registerAvatar(a);
-      expect(PlayerApi.findAvatarByName('test')).toBe(a);
-      expect(PlayerApi.findAvatarByName('TEST USER')).toBe(a);
+      expect(PlayerApi.findAvatarByName('test')?.stuffId).toBe(a.stuffId);
+      expect(PlayerApi.findAvatarByName('TEST USER')?.stuffId).toBe(a.stuffId);
       expect(PlayerApi.findAvatarByName('nobody')).toBeUndefined();
       expect(PlayerApi.findAvatarByName('  ')).toBeUndefined();
     });
 
     it('findAvatarByUserId is an index, maintained by register/unregister', () => {
-      const a = createMockAvatar('p1', 'u1');
+      const a = createAvatar('p1', 'u1');
       PlayerApi.registerAvatar(a);
-      expect(PlayerApi.findAvatarByUserId('u1')).toBe(a);
+      expect(PlayerApi.findAvatarByUserId('u1')?.stuffId).toBe(a.stuffId);
       PlayerApi.unregisterAvatar(a);
       expect(PlayerApi.findAvatarByUserId('u1')).toBeUndefined();
     });
 
     it('connectedAvatars is the roster source — disconnected are out', () => {
-      const offline = createMockAvatar('p1');
-      const online = {
-        ...createMockAvatar('p2'),
-        isConnected: () => true,
-      } as unknown as Avatar;
+      const offline = createAvatar('p1');
+      const online = createAvatar('p2');
+      online.addInteractive(makeStuff(() => new InteractiveClass('s', 's', { _id: 'u' } as never)));
       PlayerApi.registerAvatar(offline);
       PlayerApi.registerAvatar(online);
       expect(PlayerApi.getAllAvatars()).toHaveLength(2);
-      expect(PlayerApi.connectedAvatars()).toEqual([online]);
+      expect(PlayerApi.connectedAvatars().map((x) => x.stuffId)).toEqual([online.stuffId]);
     });
   });
 
@@ -258,9 +249,9 @@ describe('PlayerApi', () => {
     });
 
     it('should return correct count for registered avatars', () => {
-      const avatar1 = createMockAvatar('player1');
-      const avatar2 = createMockAvatar('player2');
-      const avatar3 = createMockAvatar('player3');
+      const avatar1 = createAvatar('player1');
+      const avatar2 = createAvatar('player2');
+      const avatar3 = createAvatar('player3');
 
       PlayerApi.registerAvatar(avatar1);
       expect(PlayerApi.getAvatarCount()).toBe(1);
@@ -273,8 +264,8 @@ describe('PlayerApi', () => {
     });
 
     it('should return updated count after unregistration', () => {
-      const avatar1 = createMockAvatar('player1');
-      const avatar2 = createMockAvatar('player2');
+      const avatar1 = createAvatar('player1');
+      const avatar2 = createAvatar('player2');
 
       PlayerApi.registerAvatar(avatar1);
       PlayerApi.registerAvatar(avatar2);
@@ -496,8 +487,8 @@ describe('PlayerApi', () => {
 
   describe('clearAll', () => {
     it('should clear all avatars', () => {
-      const avatar1 = createMockAvatar('player1');
-      const avatar2 = createMockAvatar('player2');
+      const avatar1 = createAvatar('player1');
+      const avatar2 = createAvatar('player2');
 
       PlayerApi.registerAvatar(avatar1);
       PlayerApi.registerAvatar(avatar2);
