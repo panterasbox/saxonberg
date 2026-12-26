@@ -61,3 +61,4 @@ data:
           - { taste: bitter, amount: 0.6 }
           - { aroma: /base-library/aromas/food/burning, amount: 3000 }
   tags: ["food", "protein", "perishable", "once-living", "egg"]
+  biologicalSource: { speciesPath: /stuff/idea/species/animalia/chordata/aves/galliformes/phasianidae/gallus/domesticus, tissueType: egg }

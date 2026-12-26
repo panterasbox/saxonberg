@@ -16,3 +16,6 @@ data:
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 2.5
   tags: ["liquid", "beverage", "drinkable", "cranberry", "cranberry-juice", "juice", "mixer"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales/ericaceae/vaccinium/macrocarpon, tissueType: fruit }
+  # By its share of water; `boilingPoint` is what says whether it boils.
+  latentHeatOfVaporization: 1985000

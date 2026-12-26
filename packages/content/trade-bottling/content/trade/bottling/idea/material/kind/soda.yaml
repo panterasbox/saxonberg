@@ -13,3 +13,6 @@ data:
   nutrients: ["water", "sugar"]
   # Carbon dioxide, g/kg: about three and a half volumes.
   sensations: [{ type: /base-library/sensations/fizz, amount: 7 }]
+  # By its share of water, at 2.26 MJ/kg. It says how much heat a boil would take,
+  # never that it boils: that is `boilingPoint`, left to the row.
+  latentHeatOfVaporization: 2020000

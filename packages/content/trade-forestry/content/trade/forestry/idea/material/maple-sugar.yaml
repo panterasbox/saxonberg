@@ -14,3 +14,4 @@ data:
   nutrients: ["sugar"]
   nutrientAmounts: { sugar: 980000 }
   tags: ["solid", "food", "maple-sugar", "sweetener"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/sapindaceae/acer/saccharum, tissueType: sap }

@@ -1,0 +1,20 @@
+# Garlic, raw. The onion's bite and half as much again: one clove, crushed, fills
+# a house. Long heat makes it soft, brown and sweet enough to spread on bread. Not
+# tagged `vegetable`, because a pot asking for two vegetables does not mean two
+# heads of garlic.
+extends: /stuff/idea/material/kind/allium
+data:
+  name: garlic
+  keywords: [garlic, clove, cloves]
+  appearance: "a tight white head of cloves in a papery skin"
+  density: 1080
+  smells: [{ aroma: /base-library/aromas/food/vegetables/garlic, strength: 1200 }]
+  tastes: [{ type: sweet, amount: 6 }, { type: bitter, amount: 0.12 }, { type: umami, amount: 0.6 }]
+  nutrients: [carb, protein, vitamin-c]
+  nutrientAmounts: { water: 586000, carb: 299000, protein: 64000, fibre: 21000, sugar: 10000, fat: 5000, vitamin-c: 312 }
+  # Garlic, 5.8 or a little over (the FDA table).
+  ph: 5.8
+  # One clove, near enough: 4 g.
+  servingKg: 0.004
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium/sativum, tissueType: bulb }
+  tags: [food, produce, allium, garlic, raw]

@@ -11,3 +11,4 @@ data:
     sugar: 91200
     water: 900000
   tags: ["liquid", "distillers-wort"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

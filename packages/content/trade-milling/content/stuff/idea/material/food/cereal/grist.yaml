@@ -35,3 +35,4 @@ data:
   nutrients: ["carb", "sugar"]
   nutrientAmounts: { water: 40000, carb: 730000, protein: 100000, fat: 20000, sugar: 80000 }
   tags: ["food", "grist", "brewing", "feed"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

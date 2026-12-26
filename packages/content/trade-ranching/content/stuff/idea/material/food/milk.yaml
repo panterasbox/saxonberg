@@ -33,3 +33,4 @@ data:
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 6.7
   tags: ["food", "dairy", "liquid", "perishable", "once-living", "milk", "cow-milk"]
+  biologicalSource: { speciesPath: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus, tissueType: milk }

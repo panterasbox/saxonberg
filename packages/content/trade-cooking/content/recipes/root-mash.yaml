@@ -4,7 +4,7 @@ keywords:
 - root-mash
 inputSlots:
 - slot: roots
-  category: vegetable
+  category: root-vegetable
   minGrade: poor
   kind: item
   count: 1

@@ -1,0 +1,9 @@
+# What comes up on the fork from under one plant.
+class: /platform/thing/Crop
+data:
+  shortDescription: forkful of potatoes
+  keywords: [potatoes, potato, spuds, forkful, vegetable]
+  longDescription: |
+    Five or six brown potatoes of all sizes with the soil still in their eyes, thin-skinned enough that a thumb rubs the skin off.
+  _materialPath: /trade/farming/idea/material/vegetable/potato
+  mass: 0.8

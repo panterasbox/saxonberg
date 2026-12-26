@@ -1,0 +1,18 @@
+# ⭐ The FRESH JUICE kind — citrus pressed at the bar, all water and no skin
+# (food-and-drink W10).
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+# It states what its members share; a member that differs states its own.
+abstract: true
+class: /platform/idea/material/LiquidFood
+data:
+  density: 1030
+  thermalConductivity: 0.58
+  specificHeat: 3900
+  spoilActivationEnergy: 70000
+  waterActivity: 0.99
+  nutrients: [water, sugar, vitamin-c]
+  # By its share of water, at 2.26 MJ/kg. It says how much heat a boil would take,
+  # never that it boils: that is `boilingPoint`, left to the row.
+  latentHeatOfVaporization: 2030000

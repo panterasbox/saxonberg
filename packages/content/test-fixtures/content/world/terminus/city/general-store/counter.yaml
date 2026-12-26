@@ -217,6 +217,28 @@ data:
     - { itemTemplatePath: /trade/farming/thing/seed/madder, par: 2 }
     # ⭐ (rubber build) The rubber dandelion — a temperate rubber from a field.
     - { itemTemplatePath: /trade/farming/thing/seed/kok-saghyz, par: 2 }
+    # ⭐ The kitchen garden and the field, by the packet and the sack (the food
+    # build): the last of the seed lines, so a bare `seed` or `sack` still finds
+    # what it always did.
+    - { itemTemplatePath: /trade/farming/thing/seed/carrot, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/turnip, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/onion, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/garlic, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/potato, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/cabbage, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/lettuce, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/tomato, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/cucumber, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/squash, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/sweet-pepper, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/mushroom, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/field-seed/rice, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/field-seed/maize, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/field-seed/oats, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/field-seed/common-bean, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/field-seed/soybean, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/field-seed/chickpea, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/field-seed/lentil, par: 2 }
     # The homebrew line (fermentation D15/P13): the whole kit on the
     # stipend — carboy, small press, small mash tun, culture jar, and
     # the small pot still, sold openly (D11's fire is the deterrent;
@@ -574,6 +596,25 @@ data:
     /trade/farming/thing/seed/woad: 7
     /trade/farming/thing/seed/madder: 14
     /trade/farming/thing/seed/kok-saghyz: 8
+    /trade/farming/thing/seed/carrot: 3
+    /trade/farming/thing/seed/turnip: 3
+    /trade/farming/thing/seed/garden-seed/onion: 3
+    /trade/farming/thing/seed/garden-seed/garlic: 2
+    /trade/farming/thing/seed/garden-seed/potato: 2
+    /trade/farming/thing/seed/garden-seed/cabbage: 3
+    /trade/farming/thing/seed/garden-seed/lettuce: 3
+    /trade/farming/thing/seed/garden-seed/tomato: 4
+    /trade/farming/thing/seed/garden-seed/cucumber: 4
+    /trade/farming/thing/seed/garden-seed/squash: 4
+    /trade/farming/thing/seed/garden-seed/sweet-pepper: 4
+    /trade/farming/thing/seed/garden-seed/mushroom: 6
+    /trade/farming/thing/seed/field-seed/rice: 5
+    /trade/farming/thing/seed/field-seed/maize: 4
+    /trade/farming/thing/seed/field-seed/oats: 4
+    /trade/farming/thing/seed/field-seed/common-bean: 5
+    /trade/farming/thing/seed/field-seed/soybean: 5
+    /trade/farming/thing/seed/field-seed/chickpea: 5
+    /trade/farming/thing/seed/field-seed/lentil: 5
     /trade/farming/thing/seed/lime: 6
     /trade/farming/thing/seed/lemon: 6
     /trade/farming/thing/seed/orange: 6

@@ -1,0 +1,20 @@
+# ⭐ The FLOUR kind — a cereal ground (food-and-drink W10): what the mill gives,
+# whichever grain went in.
+#
+# ⭐ Flour is perishable where its grain was not: milling breaks the seed coat and
+# lets the oil out. A row whose germ went through the stones says so with a
+# higher water activity.
+#
+# ABSTRACT: a kind, not a material — every member row extends it and nothing
+# stands it up (the material catalogue and every bulk reader skip abstract rows).
+abstract: true
+extends: /stuff/idea/material/kind/cereal
+data:
+  smells: [{ aroma: /base-library/aromas/food/grain/flour, strength: 10 }]
+  # One serving, kg: 100 g, the mill's serving.
+  servingKg: 0.1
+  specificHeat: 1800
+  thermalConductivity: 0.14
+  hardness: 1
+  waterActivity: 0.66
+  spoilActivationEnergy: 45000

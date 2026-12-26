@@ -1,0 +1,24 @@
+# Onions in the bed. Shallow roots and hollow leaves: they shade nothing, so
+# they must be weeded and watered, and they swell only when the days are long.
+# Pulled when the tops fall over.
+extends: /trade/farming/thing/plant/kind/garden-crop
+data:
+  shortDescription: row of onions
+  keywords: [onions, onion, tops, crop, row]
+  longDescription: |
+    Hollow blue-green tops stand up in a line like quills, casting no shade to speak of, with a skin of loose dry soil hoed up between them. Brush past and the smell stays on your sleeve.
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/amaryllidaceae/allium/cepa
+  seedTemplatePath: /trade/farming/thing/seed/garden-seed/onion
+  harvestTemplatePath: /trade/farming/thing/crop/onion
+  profile:
+    moistureHappyAt: 0.35
+    moistureWiltAt: 0.08
+    litresPerGameDay: 0.1
+    luxHappyAt: 200
+    luxDarkAt: 20
+    coldStopK: 278
+    warmHappyK: 290
+    rootDemand: { seedling: 0.1, young: 0.4, established: 0.8, mature: 1.2 }
+    daysToStage: { young: 20, established: 70, mature: 130 }
+    saltThresholdDsm: 1.2
+    saltSlopePerDsm: 16

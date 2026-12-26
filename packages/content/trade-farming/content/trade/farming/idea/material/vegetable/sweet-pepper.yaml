@@ -1,0 +1,16 @@
+# Sweet pepper, ripe and red: a chili's shape with none of its heat, crisp and
+# full of juice. Weight for weight it has more than twice the vitamin C of an
+# orange. A green one is the same pepper picked too soon, and bitter for it.
+extends: /stuff/idea/material/kind/vegetable
+data:
+  name: sweet pepper
+  keywords: [pepper, "sweet pepper", "bell pepper"]
+  appearance: "a glossy red pepper, thick-walled and hollow"
+  density: 500
+  smells: [{ aroma: /base-library/aromas/living/green/leaf, strength: 12 }]
+  tastes: [{ type: sweet, amount: 42 }, { type: sour, amount: 1.2 }, { type: bitter, amount: 0.004 }]
+  nutrientAmounts: { water: 922000, sugar: 42000, fibre: 21000, protein: 10000, fat: 3000, vitamin-c: 1277 }
+  # Red peppers, 4.6 to 5.2 (the FDA table).
+  ph: 4.9
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/capsicum/annuum, tissueType: fruit }
+  tags: [food, produce, vegetable, sweet-pepper, raw]

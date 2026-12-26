@@ -26,3 +26,4 @@ data:
   nutrients: ["water", "sugar", "vitamin-c"]
   nutrientAmounts: {water: 790000, sugar: 20000, vitamin-c: 310, fibre: 80000}
   tags: ["solid", "food", "produce", "mint", "herb"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/lamiaceae/mentha/spicata, tissueType: leaf }

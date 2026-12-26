@@ -11,3 +11,4 @@ data:
     sugar: 86500
     water: 905000
   tags: ["liquid", "wort"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

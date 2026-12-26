@@ -1,0 +1,9 @@
+# One head of cabbage, cut at the stalk.
+class: /platform/thing/Crop
+data:
+  shortDescription: head of cabbage
+  keywords: [cabbage, head, vegetable]
+  longDescription: |
+    A pale green head as big as a skull and heavier than it looks, with two loose outer leaves still round it and the cut stalk showing white.
+  _materialPath: /trade/farming/idea/material/vegetable/cabbage
+  mass: 1.2

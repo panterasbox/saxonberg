@@ -12,3 +12,6 @@ data:
   servingKg: 1.01
   specificHeat: 3900
   thermalConductivity: 0.5
+  # By its share of water (2.26 MJ/kg) and of alcohol (0.84). It says how much heat
+  # a boil would take, never that it boils: that is `boilingPoint`, left to the row.
+  latentHeatOfVaporization: 2140000

@@ -94,3 +94,4 @@ data:
       - [0, poor]
       - [0.88, fair]
       - [0.92, fine]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }

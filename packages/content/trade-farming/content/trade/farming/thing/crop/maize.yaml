@@ -1,0 +1,10 @@
+# A sack of maize, shelled off the cob.
+class: /platform/thing/SeedCrop
+data:
+  shortDescription: sack of maize
+  keywords: [maize, corn, crop, sack, grain, kernels]
+  longDescription: |
+    Shelled maize, yellow and hard, with flakes of red chaff through it. It rattles like gravel and is not much easier to chew.
+  _materialPath: /stuff/idea/material/food/cereal/maize-grain
+  mass: 25
+  growsIntoPath: /trade/farming/thing/plant/field-crop/maize

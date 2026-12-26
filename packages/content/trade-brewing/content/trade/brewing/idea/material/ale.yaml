@@ -1,5 +1,5 @@
 # Ale — brewing's, by the generic drain rule (the ferment makes it). The base-library row retires in phase 5. Category tags `beer`, `ale`.
-class: /platform/idea/material/LiquidFood
+extends: /trade/brewing/idea/material/kind/beer
 data:
   smells: [{ aroma: /base-library/aromas/food/alcohol/beer, strength: 300 }]
   tastes: [{ type: sweet, amount: 10 }, { type: sour, amount: 0.8 }, { type: bitter, amount: 0.1 }]
@@ -9,8 +9,6 @@ data:
   density: 1010
   # One serving, kg (the unit of its dose): a pint, near enough — 500 ml at 1010 kg/m³.
   servingKg: 0.505
-  thermalConductivity: 0.5
-  specificHeat: 3800
   nutrients: ["carb", "water", "sugar"]
   toxicity:
     - { type: alcohol, amount: 14 }
@@ -26,3 +24,4 @@ data:
     # the sparkle (P9).
     sugar: 7900
     water: 920000
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

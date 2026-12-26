@@ -1,9 +1,8 @@
 # Actinopterygii — the ray-finned fish, the rung a person names *a fish*
 # (species W5, owner ruling 2026-12-16).
-class: /platform/idea/species/Clade
+extends: /stuff/idea/species/kind/class
 data:
   name: Actinopterygii
-  rank: class
   parent: /stuff/idea/species/animalia/chordata
   folkName: a fish
   marks:

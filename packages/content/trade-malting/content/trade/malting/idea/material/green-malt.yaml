@@ -34,3 +34,4 @@ data:
   # Near full from the steep.
   waterAbsorptionCapacity: 10
   tags: [liquid, food, grain, green-malt]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

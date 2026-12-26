@@ -23,3 +23,5 @@ data:
   nutrients: ["caffeine", "water"]
   nutrientAmounts: { water: 990000, caffeine: 400 }
   tags: ["liquid", "beverage", "drinkable", "coffee"]
+  # By its share of water; `boilingPoint` is what says whether it boils.
+  latentHeatOfVaporization: 2230000

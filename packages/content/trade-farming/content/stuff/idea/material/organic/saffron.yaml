@@ -16,3 +16,4 @@ data:
   hardness: 1
   toughness: 1
   tags: ["food", "spice", "dye", "luxury", "labour-intensive"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/asparagales/iridaceae/crocus/sativus, tissueType: stigma }

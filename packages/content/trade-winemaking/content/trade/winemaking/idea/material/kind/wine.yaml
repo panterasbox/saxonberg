@@ -11,3 +11,6 @@ data:
   tastes: [{ type: sour, amount: 6 }, { type: sweet, amount: 3 }, { type: bitter, amount: 0.01 }]
   thermalConductivity: 0.5
   nutrientAmounts: { water: 870000 }
+  # By its share of water (2.26 MJ/kg) and of alcohol (0.84). It says how much heat
+  # a boil would take, never that it boils: that is `boilingPoint`, left to the row.
+  latentHeatOfVaporization: 2060000

@@ -12,7 +12,9 @@ halves, the way `trade-distilling` owns the still and the bottle.
   content than the bar owning a keg makes kegs hospitality's.)
 - **Output** — ten food materials tagged by category (lime, lemon,
   orange, grapefruit, mint, cherry, olive, cranberry, grape, juniper),
-  each a graded `Provision` item; the `crate`/`basket` presets over the
+  each a graded `Provision` item; the larder (the kitchen garden's
+  vegetables, the mushroom, and the field's grains and pulses, under
+  `garden-crop`/`field-crop`); the `crate`/`basket` presets over the
   platform `Crate`; a crate of each at target in the farm's stock; and
   the farm hand running the pack's own `farms` brain
   (`/trade/farming/behavior/farms` — tends, picks, consigns onto

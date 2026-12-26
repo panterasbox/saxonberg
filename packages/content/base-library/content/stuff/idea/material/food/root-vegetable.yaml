@@ -1,11 +1,12 @@
-# A root vegetable — raw cooking stock (turnip, carrot, whatever the
-# pantry has). Edible raw in a pinch; its worth is what a pot makes of
-# it. The cooking branch's staple input, matched by the `vegetable` tag.
+# A root vegetable — raw cooking stock, whatever mixed roots the pantry has (a
+# carrot and a turnip off the bed are materials of their own). Edible raw in a
+# pinch; its worth is what a pot makes of it. The cooking branch's staple input:
+# `vegetable` is what a stew asks for, `root-vegetable` what a mash does.
 extends: /stuff/idea/material/kind/vegetable
 data:
   smells: [{ aroma: /base-library/aromas/living/earth, strength: 10 }]
   name: root vegetable
-  keywords: [veg, vegetable, root, roots, turnip]
+  keywords: [veg, vegetable, root, roots]
   appearance: knobbly root vegetables, earth still on them
   density: 700
   # ⭐ The basic tastes (closed five-word set). Nothing authors what a
@@ -19,4 +20,4 @@ data:
     carb: 85000
     protein: 12000
     fat: 2000
-  tags: [food, vegetable, raw]
+  tags: [food, vegetable, root-vegetable, raw]

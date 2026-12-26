@@ -23,3 +23,6 @@ data:
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 4.2
   tags: ["liquid", "beverage", "drinkable", "alcoholic", "beer", "ale", "carbonated"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }
+  # By its share of water; `boilingPoint` is what says whether it boils.
+  latentHeatOfVaporization: 2100000

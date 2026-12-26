@@ -11,3 +11,4 @@ data:
     sugar: 114300
     water: 880000
   tags: ["liquid", "dark-rum-wort"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }

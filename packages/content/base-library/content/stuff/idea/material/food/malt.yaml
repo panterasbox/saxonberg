@@ -5,7 +5,7 @@
 # its pack (the vocations demand test), the material moves out with it.
 # The mash recipes match the `malt` tag; the sack that carries it at
 # the distributor is `/trade/distribution/thing/malt-sack`.
-class: /platform/idea/material/SolidFood
+extends: /stuff/idea/material/kind/dry-seed
 data:
   smells: [{ aroma: /base-library/aromas/food/grain/malt, strength: 200 }]
   name: malt
@@ -41,3 +41,11 @@ data:
   # Kilning brings a little acid on: a pale malt's wort is 5.8 or so.
   ph: 5.8
   tags: [solid, food, grain, malt]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }
+  # A dry corn, as the grain it was: it bends little, splits at the crease, and
+  # goes to mush in a night's water.
+  elasticity: 1.5
+  cleavability: 0.5
+  wetStrength: 0.05
+  # One serving: 45 g, the label's figure for a dry cereal.
+  servingKg: 0.045

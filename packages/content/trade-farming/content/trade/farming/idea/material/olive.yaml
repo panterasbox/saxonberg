@@ -36,3 +36,4 @@ data:
           - { taste: bitter, amount: 0.6 }
           - { aroma: /base-library/aromas/food/burning, amount: 3000 }
   tags: ["solid", "food", "produce", "olive", "fruit"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/oleaceae/olea/europaea, tissueType: fruit }

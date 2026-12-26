@@ -1,0 +1,10 @@
+# A sack of rice, hulled.
+class: /platform/thing/SeedCrop
+data:
+  shortDescription: sack of rice
+  keywords: [rice, crop, sack, grain]
+  longDescription: |
+    Hulled rice, tan and faintly dusty, that runs over the hand like water and hisses when the sack is set down.
+  _materialPath: /stuff/idea/material/food/cereal/rice
+  mass: 25
+  growsIntoPath: /trade/farming/thing/plant/field-crop/rice

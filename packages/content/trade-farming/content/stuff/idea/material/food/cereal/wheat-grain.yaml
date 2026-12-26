@@ -11,20 +11,18 @@
 # perishable — milling is what breaks the seed coat and lets the oil out,
 # which is the honest reason flour keeps worse than the grain it came
 # from.
-extends: /stuff/idea/material/kind/cereal
+extends: /stuff/idea/material/kind/grain
 data:
   name: wheat grain
   keywords: [corn, wheat, grain]
   appearance: hard amber, blunt-ended and beardless
   density: 780
-  specificHeat: 1900
-  thermalConductivity: 0.16
   waterAbsorptionCapacity: 14
   hardness: 22
-  toughness: 2
   # ⭐ On BARLEY'S SCALE deliberately (per-tonne figures), so the two
   # cereals are comparable and the nitrogen ledger reads one unit.
   # Wheat carries more protein and correspondingly more nitrogen off the
   # field — which is why its `nutrientDraw` is higher.
   nutrientAmounts: { carb: 715000, protein: 127000 }
   tags: ["food", "grain", "cereal", "wheat", "feed"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, tissueType: seed }

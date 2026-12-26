@@ -1,0 +1,50 @@
+# Tomato, ripe. ⭐ Sour, sweet and savory at once: it carries as much glutamate
+# as a broth, which is why it makes a sauce by itself. Its acid is what keeps
+# a jar of it.
+extends: /stuff/idea/material/kind/vegetable
+data:
+  name: tomato
+  keywords: [tomato, tomatoes]
+  appearance: "a ripe red tomato, splitting a little at the shoulder"
+  density: 1000
+  hardness: 0.2
+  toughness: 0.03
+  smells: [{ aroma: /base-library/aromas/food/vegetables/tomato, strength: 40 }, { aroma: /base-library/aromas/living/green/leaf, strength: 5 }]
+  tastes: [{ type: sweet, amount: 26 }, { type: sour, amount: 4.5 }, { type: umami, amount: 2 }]
+  waterActivity: 0.99
+  nutrientAmounts: { water: 945000, sugar: 26000, carb: 1000, fibre: 12000, protein: 9000, fat: 2000, vitamin-c: 137 }
+  # Tomatoes, 4.3 to 4.9 (the FDA table).
+  ph: 4.5
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/solanales/solanaceae/solanum/lycopersicum, tissueType: fruit }
+  tags: [food, produce, vegetable, tomato, raw]
+  # ⭐ Cooked, it is more of a tomato and not less: the green goes, the smell
+  # deepens and the savor comes up. A boiled carrot smells of any vegetable; this
+  # never does.
+  kinetics:
+    - key: cooking
+      order: 1
+      rate: [[330, 0], [345, 1], [360, 4], [373, 9], [420, 10], [600, 14]]
+      flavor:
+        fades: [/base-library/aromas/living/green/leaf]
+        gains:
+          - { taste: sweet, amount: 8 }
+          - { taste: umami, amount: 1.5 }
+          - { aroma: /base-library/aromas/food/vegetables/tomato, amount: 150 }
+    - key: caramelizing
+      order: 1
+      rate: [[435, 0], [450, 1.5], [470, 8], [500, 60], [600, 600]]
+      flavor:
+        fades: [sour]
+        gains:
+          - { taste: sweet, amount: 40 }
+          - { aroma: /base-library/aromas/food/sugar/caramel, amount: 300 }
+    - key: charring
+      order: 1
+      rate: [[480, 0], [500, 0.3], [520, 1.2], [560, 8], [600, 20], [650, 40], [700, 90], [900, 1000]]
+      flavor:
+        after: 0.25
+        fades: [sweet, sour, umami]
+        gains:
+          - { taste: burnt, amount: 45 }
+          - { taste: bitter, amount: 0.6 }
+          - { aroma: /base-library/aromas/food/burning, amount: 3000 }

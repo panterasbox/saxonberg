@@ -8,3 +8,4 @@ data:
   spoilActivationEnergy: 70000
   waterActivity: 0.9
   tags: [herb, moss, organic, once-living]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/bryophyta/bryopsida/bryales/bryaceae/bryum/custodis, tissueType: frond }

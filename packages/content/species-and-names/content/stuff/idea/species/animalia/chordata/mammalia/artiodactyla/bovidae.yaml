@@ -1,9 +1,8 @@
 # Bovidae — horned grazers, the rung a person names *some kind of cattle*
 # (species W5, owner ruling 2026-12-16).
-class: /platform/idea/species/Clade
+extends: /stuff/idea/species/kind/family
 data:
   name: Bovidae
-  rank: family
   parent: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla
   folkName: some kind of cattle
   marks:

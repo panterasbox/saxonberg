@@ -14,3 +14,6 @@ data:
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 3.5
   tags: ["liquid", "beverage", "drinkable", "orange-juice", "juice", "mixer"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/sinensis, tissueType: fruit }
+  # By its share of water; `boilingPoint` is what says whether it boils.
+  latentHeatOfVaporization: 1990000

@@ -4,19 +4,14 @@
 # stands it up (the material catalogue and every bulk reader skip abstract rows).
 # It states what its 6 members share; a member that differs states its own.
 abstract: true
-class: /platform/idea/material/SolidFood
+extends: /stuff/idea/material/kind/dry-seed
 data:
-  electricalConductivity: 1.0e-9
   nutrients: ["carb", "protein"]
   smells: [{ aroma: /base-library/aromas/food/grain, strength: 15 }]
   tastes: [{ type: sweet, amount: 8 }]
   toughness: 1
-  # A dry kernel gives a percent or two before it cracks.
-  elasticity: 2
   # Splits along the crease more often than not.
   cleavability: 0.4
-  # Dry starch and protein: 1.5e-4 of its volume a kelvin, a third along a line.
-  thermalExpansion: 5.0e-5
   # Steeped a day it is swollen soft: a fifth of the strength it had dry.
   wetStrength: 0.2
   # Wheat, barley and their flours lie between 6.0 and 6.6.

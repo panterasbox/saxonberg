@@ -8,7 +8,7 @@ keywords:
 - roasted
 inputSlots:
 - slot: roots
-  category: vegetable
+  category: root-vegetable
   minGrade: fair
   kind: item
   count: 2

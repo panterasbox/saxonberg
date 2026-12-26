@@ -12,3 +12,4 @@ data:
   thermalConductivity: 0.45
   waterActivity: 0.97
   tags: ["tissue", "animal", "organ", "silk", "organic", "living"]
+  biologicalSource: { speciesPath: /stuff/idea/species/animalia/arthropoda/insecta/lepidoptera/bombycidae/bombyx/mori, tissueType: gland }

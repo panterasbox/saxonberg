@@ -8,3 +8,4 @@ data:
   spoilActivationEnergy: 70000
   waterActivity: 0.9
   tags: [herb, root, organic, once-living]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/lamiales/plantaginaceae/somnaria/pallida, tissueType: root }

@@ -10,3 +10,6 @@ data:
   nutrients: ["fat", "protein", "sugar", "water"]
   specificHeat: 3900
   thermalConductivity: 0.5
+  # By its share of water, at 2.26 MJ/kg. It says how much heat a boil would take,
+  # never that it boils: that is `boilingPoint`, left to the row.
+  latentHeatOfVaporization: 1970000

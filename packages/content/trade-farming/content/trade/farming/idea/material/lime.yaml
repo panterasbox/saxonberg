@@ -15,3 +15,4 @@ data:
   # Limes, 2.0 to 2.4 (the FDA table).
   ph: 2
   tags: ["solid", "food", "produce", "lime", "fruit", "citrus"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/latifolia, tissueType: fruit }

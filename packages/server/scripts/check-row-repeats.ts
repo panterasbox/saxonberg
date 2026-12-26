@@ -236,7 +236,10 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // figures their members each stated (−121 lines of rows).
   // 1732 (food-and-drink W5): −8, measured; the four sweet mixers and soda
   // water extend one `soda` kind.
-  idea: 1732,
+  // 1732 (food-and-drink W10a: −2): the new foods' figures against six new
+  // kinds — `dry-seed`, `grain`, `flour`, `pulse`, `fresh-juice`, `must` —
+  // and a Clade's rank, said once per rank.
+  idea: 1730,
   // 432 (hiring × place-rows merge): the testbed's three streets extend one
   // abstract `street` kind, so their shared biome line counts once.
   // 433 (place-rows W3, armed): 975 measured before the build; coords,

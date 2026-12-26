@@ -10,3 +10,4 @@ data:
   specificHeat: 1800
   thermalConductivity: 0.15
   tags: [seed, oilseed, organic, once-living, granular]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/linaceae/linum/usitatissimum, tissueType: seed }

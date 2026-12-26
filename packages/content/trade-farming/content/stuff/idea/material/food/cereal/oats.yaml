@@ -1,0 +1,16 @@
+# Oats, hulled: soft, fat grains, a sixth of them protein and more oil than
+# wheat would know what to do with. That oil is why they go to porridge and to
+# horses, and why the ground ones turn bitter in a season.
+extends: /stuff/idea/material/kind/grain
+data:
+  name: oats
+  keywords: [oats, oat, grain, groats]
+  appearance: "long pale grains, creased and a little furry"
+  density: 700
+  waterAbsorptionCapacity: 35
+  hardness: 10
+  toughness: 1.5
+  tastes: [{ type: sweet, amount: 8 }, { type: bitter, amount: 0.006 }]
+  nutrientAmounts: { water: 82000, carb: 553000, protein: 169000, fibre: 106000, fat: 69000, sugar: 1000 }
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/avena/sativa, tissueType: seed }
+  tags: [food, grain, cereal, oats, feed]

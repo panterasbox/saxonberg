@@ -31,3 +31,4 @@ data:
   # It has drunk its fill.
   waterAbsorptionCapacity: 10
   tags: [liquid, food, grain, steeped-barley]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

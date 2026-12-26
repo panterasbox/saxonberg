@@ -40,7 +40,7 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
  * one from Mongo. `latentHeatOfFusion`/`latentHeatOfVaporization` are
  * `J/kg`; `heatOfCombustion` is `MJ/kg`.
  */
-const EXTRA_MATERIAL_UNITS: ReadonlyArray<Unit> = ['J/kg', 'MJ/kg', 'S/m'];
+const EXTRA_MATERIAL_UNITS: ReadonlyArray<Unit> = ['MJ/kg', 'S/m'];
 
 function installMaterialMarshallers(): void {
   installV1QuantityMarshallers();

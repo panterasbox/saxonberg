@@ -20,3 +20,5 @@ data:
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 3.7
   tags: ["liquid", "drink", "alcoholic", "mead"]
+  # By its share of water; `boilingPoint` is what says whether it boils.
+  latentHeatOfVaporization: 1960000

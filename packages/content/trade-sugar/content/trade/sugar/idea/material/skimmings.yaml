@@ -17,3 +17,4 @@ data:
   nutrients: ["sugar", "water"]
   nutrientAmounts: { sugar: 150000, water: 800000 }
   tags: ["liquid", "skimmings", "wash-feed"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }

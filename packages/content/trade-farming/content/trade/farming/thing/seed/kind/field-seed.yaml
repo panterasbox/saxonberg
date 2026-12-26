@@ -1,0 +1,9 @@
+# ⭐ The FIELD SEED kind — seed by the sack, for sowing a field (food-and-drink
+# W10). A broadcast sowing spends it at the crop's own rate.
+#
+# ABSTRACT: a kind, not a seed — every member row extends it and nothing
+# stands it up.
+abstract: true
+class: /platform/thing/Seed
+data:
+  mass: 25

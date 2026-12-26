@@ -15,3 +15,4 @@ data:
   # Oranges, 3.7 to 4.3 (the FDA table).
   ph: 3.7
   tags: ["solid", "food", "produce", "orange", "fruit", "citrus"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/sinensis, tissueType: fruit }

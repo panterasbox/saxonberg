@@ -1,0 +1,9 @@
+# Seed maize, picked ear by ear from the best stalks.
+extends: /trade/farming/thing/seed/kind/field-seed
+data:
+  shortDescription: sack of seed maize
+  keywords: [seed, seeds, maize, corn, sack, "seed corn", "seed maize", "sack of seed maize"]
+  longDescription: |
+    Big flat kernels rubbed from the middle of the best ears, yellow with a red one here and there. The crows know what this is.
+  growsIntoPath: /trade/farming/thing/plant/field-crop/maize
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/zea/mays

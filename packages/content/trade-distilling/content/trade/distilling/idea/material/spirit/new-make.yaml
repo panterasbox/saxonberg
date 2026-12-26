@@ -35,3 +35,4 @@ data:
   tags: ["liquid", "beverage", "drinkable", "alcoholic", "spirit", "new-make"]
   autoignitionTemperature: 636
   heatOfCombustion: 27
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

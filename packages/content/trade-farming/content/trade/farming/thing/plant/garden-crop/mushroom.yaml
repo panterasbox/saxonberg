@@ -1,0 +1,27 @@
+# Mushrooms: the growing model with one term turned round. ⭐ A fungus makes no
+# food from light, so it does as well in the dark as anywhere (both light
+# figures are nothing), and what it lives on is something rotting: the bed's
+# own compost, which it uses up fast. It wants damp and cool. The web of it
+# takes a month to run through the bed; after that it comes up in flushes, a
+# week or so apart, until the bed is spent.
+extends: /trade/farming/thing/plant/kind/garden-crop
+data:
+  shortDescription: mushroom bed
+  keywords: [mushrooms, mushroom, bed, crop, spawn]
+  longDescription: |
+    Dark, damp compost under a skin of loose soil, with a web of white threads running all through it. It is a little warmer than the air, and it smells of the woods.
+  _speciesPath: /stuff/idea/species/fungi/basidiomycota/agaricales/agaricaceae/agaricus/bisporus
+  seedTemplatePath: /trade/farming/thing/seed/garden-seed/mushroom
+  harvestTemplatePath: /trade/farming/thing/provision/mushroom
+  profile:
+    moistureHappyAt: 0.5
+    moistureWiltAt: 0.2
+    litresPerGameDay: 0.08
+    luxHappyAt: 0
+    luxDarkAt: 0
+    coldStopK: 277
+    warmHappyK: 288
+    rootDemand: { seedling: 0.1, young: 0.4, established: 0.8, mature: 1.2 }
+    daysToStage: { young: 10, established: 20, mature: 30 }
+    fruitSetCount: 6
+    fruitFillDays: 8

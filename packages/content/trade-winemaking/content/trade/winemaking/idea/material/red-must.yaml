@@ -1,7 +1,7 @@
 # Red must — crushed grapes, skins and all (the crush recipe's output).
 # `red-must` is the ferment-profile category; sugar is the mass balance
 # (g/L — what the hydrometer sees and the ferment converts, D4).
-class: /platform/idea/material/LiquidFood
+extends: /trade/winemaking/idea/material/kind/must
 data:
   smells: [{ aroma: /base-library/aromas/food/fruit/grape, strength: 300 }]
   tastes: [{ type: sweet, amount: 200 }, { type: sour, amount: 6 }]
@@ -9,12 +9,10 @@ data:
   keywords: [red, must]
   appearance: "dark crushed must, skins riding the surface"
   density: 1090
-  thermalConductivity: 0.5
-  specificHeat: 3700
-  nutrients: ["water", "sugar"]
   nutrientAmounts:
     sugar: 201800
     water: 780000
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 3.5
   tags: ["liquid", "must", "red-must"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/vitales/vitaceae/vitis/vinifera, tissueType: fruit }

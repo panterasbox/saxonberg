@@ -1,0 +1,20 @@
+# Cabbage shredded and rubbed with salt until it stands in its own juice. ⭐
+# This is all there is to sauerkraut: `brined-vegetable` is the word the
+# pickling crock's own profile matches, and what lives on the leaves does the
+# rest. Everything it tastes of is in its record; this row is only what the
+# mixture weighs and how it keeps.
+extends: /stuff/idea/material/kind/vegetable
+data:
+  name: salted cabbage
+  keywords: [cabbage, "salted cabbage"]
+  appearance: "limp pale shreds of cabbage in their own cloudy brine"
+  density: 950
+  hardness: 0.25
+  # Two parts salt in a hundred: most of its water is still free.
+  waterActivity: 0.98
+  smells: [{ aroma: /base-library/aromas/food/vegetables/cabbage, strength: 70 }]
+  tastes: [{ type: salty, amount: 20 }, { type: sweet, amount: 27 }, { type: bitter, amount: 0.03 }]
+  nutrientAmounts: { water: 904000, sugar: 31000, fibre: 24500, protein: 12700, fat: 1000, vitamin-c: 359 }
+  ph: 6.2
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica/oleracea, tissueType: leaf }
+  tags: [food, brined-vegetable, cabbage, raw]

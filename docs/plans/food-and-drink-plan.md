@@ -1839,6 +1839,75 @@ herbs, spices, fruit, nuts and the wild rows. *Depends on:* W1, W4, W5 (so rows 
 written once). *Independent of:* W6–W9, W11, W12. *Commit:* `content(food): the larder — vegetables, grains, herbs,
 spices, fruit, nuts`.
 
+**W10a done (2026-12-26).** Seventeen crops, each a species, a plant, a seed line on the general store's counter, a harvest and a material; carrot and turnip are two foods; the mill makes cornmeal, oatmeal and rice flour. *Where it
+lives:* vegetables and pulses at `/trade/farming/idea/material/{vegetable,pulse}/`, grains with their siblings at `/stuff/idea/material/food/cereal/`, plants and seeds in `plant/{garden-crop,field-crop}/` and `seed/{garden-seed,field-seed}/`
+(a folder named for its kind is a family and costs no subject folder). Rows, two gates' lists and tests only; the real onion is proved off its own row (`trade-farming/src/__tests__/larder.test.ts`), as is every crop's circle, packet to plant to good.
+
+*Decided:*
+- **A garden crop is grown a plant at a time and gives a cook's handful** (a head of garlic is 60 g; four tomatoes a pound). A field crop gives a 25 kg sack, which is its own seed, as wheat's is. ⚠ So one bean in a pot gives a whole sack, as one wheat always has: kernel, left.
+- **Rice wants water and the ground already had it**: `floodTolerant`, and an inlet left open on the patch. **A mushroom is the growing model with both light figures at nothing**, on the bed's own compost, which each flush uses up; it is planted from spawn. Soybean, chickpea and
+  lentil draw no nitrogen, as clover does not; a common bean draws well under half of what oats do.
+- **`root-vegetable` is a tag.** Every *roots* recipe asked for any `vegetable`, so tomatoes would have made *Roasted Roots*. The seven ask for roots now (carrot, turnip, potato, the pantry's bundle); a stew still takes any `vegetable`, which lettuce, cucumber (`salad`) and garlic are not.
+- **Salted cabbage is a recipe** (a head and two parts of salt in a hundred, into a pail): the word the crock's `lacto` profile matches had no producer.
+- **Plant descriptions hold at every stage of growth.** The first draft had onions falling ripe on a seedling; `look` shows one text from sprout to harvest. ⚠ Shipped wheat, barley, grape and others still describe the ripe plant.
+
+*How the gaps were met.* 23 new foods brought about 150 blanks; `lint:material-classes` is **6484** (was 6486). Paid with `biologicalSource` on seventy shipped rows (`analyze chemistry` says where a flour, a rum or a milk came from) and the latent heat of ten drinks' kinds, inert until a row
+says it boils. New kinds: `dry-seed`, `grain`, `flour`, `pulse` (base-library), `fresh-juice`, `must`, `beer`, and a Clade's `class`/`order`/`family`/`genus`. Ideas 1732 → **1730**; subject folders 288 → **273** (the plant tree's rungs are Clade rows now).
+
+| food | raw | an hour at the boil, alone | forty minutes in a 450 K oven |
+|---|---|---|---|
+| tomato | clearly sour, faintly umami, faintly sweet · faintly of tomato — delicious | clearly umami, clearly sour, faintly sweet · faintly of tomato — delicious | clearly sweet, clearly umami, faintly sour · clearly of caramel — delicious |
+| onion | clearly bitter, faintly sweet, faintly sour · clearly of onion — indifferent | clearly sweet, barely umami, barely bitter · clearly of cooked onions — good | clearly bitter, clearly sweet, barely umami, barely sour · clearly of caramel — good |
+| garlic | clearly bitter, barely umami, barely sweet · clearly of garlic — unpleasant | clearly sweet, faintly umami, barely bitter · clearly of cooked onions — good | clearly bitter, faintly sweet, faintly umami · clearly of caramel — good |
+| potato | clearly bitter · barely of earth — unpleasant | faintly sweet · faintly of vegetables — delicious | clearly sweet, barely bitter, barely umami · clearly of roast vegetables — delicious |
+| carrot | clearly sweet, barely bitter · barely of earth — delicious | clearly sweet · faintly of vegetables — delicious | clearly sweet, barely bitter, barely umami · clearly of roast vegetables — delicious |
+| turnip | clearly bitter, faintly sweet · faintly of cabbage — good | clearly sweet · faintly of vegetables — delicious | clearly sweet, barely bitter, barely umami · clearly of roast vegetables — delicious |
+| cabbage | faintly bitter, faintly sweet · faintly of cabbage — good | clearly sweet · faintly of vegetables — delicious | clearly sweet, barely bitter, barely umami · clearly of roast vegetables — delicious |
+| salted cabbage | clearly salty, faintly bitter, faintly sweet · faintly of cabbage — good | clearly salty, clearly sweet · faintly of vegetables — good | clearly salty, clearly sweet, barely bitter, barely umami · clearly of roast vegetables — good |
+| lettuce | faintly bitter, barely sweet · barely of green — good | faintly sweet · faintly of vegetables — delicious | clearly sweet, barely bitter, barely umami · clearly of roast vegetables — delicious |
+| cucumber | faintly sweet, barely bitter · barely of cucumber — delicious | faintly sweet · faintly of vegetables — delicious | clearly sweet, barely bitter, barely umami · clearly of roast vegetables — delicious |
+| squash | faintly sweet · barely of green — delicious | clearly sweet · faintly of vegetables — delicious | clearly sweet, barely bitter, barely umami · clearly of roast vegetables — delicious |
+| sweet pepper | clearly sweet, faintly sour · barely of green — delicious | clearly sweet, faintly sour · faintly of vegetables — delicious | clearly sweet, barely bitter, barely umami, barely sour · clearly of roast vegetables — delicious |
+| mushroom | faintly umami, barely sweet · barely of mushrooms — delicious | clearly umami, barely sweet · faintly of mushrooms — delicious | clearly umami, barely bitter, barely sweet · faintly of mushrooms — good |
+| rice | barely sweet · barely of grain — delicious | faintly sweet · faintly of porridge — delicious | faintly sweet · clearly of bread — delicious |
+| maize | barely sweet, faintly rich · barely of grain — delicious | faintly sweet, faintly rich · faintly of porridge — delicious | faintly sweet, faintly rich · clearly of bread — delicious |
+| oats | barely sweet, barely bitter, faintly rich · barely of grain — delicious | faintly sweet, barely bitter, faintly rich · faintly of porridge — delicious | faintly sweet, barely bitter, faintly rich · clearly of bread — delicious |
+| beans | faintly bitter, barely sweet · barely of green — indifferent | faintly sweet, barely bitter, barely umami · faintly of beans — delicious | faintly umami, faintly sweet, barely bitter · clearly of toast — delicious |
+| soybeans | clearly bitter, barely sweet, barely umami, rich · barely of green — good | faintly bitter, faintly umami, faintly sweet, rich · faintly of beans — delicious | faintly umami, faintly sweet, rich · clearly of toast — delicious |
+| chickpeas | faintly sweet, faintly bitter, faintly rich · barely of green — good | faintly sweet, barely umami, faintly rich · faintly of beans — delicious | faintly umami, faintly sweet, faintly rich · clearly of toast — delicious |
+| lentils | faintly bitter, barely umami, barely sweet · barely of earth — good | faintly umami, faintly sweet · faintly of beans — delicious | faintly umami, faintly bitter, faintly sweet · clearly of toast — delicious |
+
+*(Ten minutes at the boil: the onion is still* clearly of onion, *faintly bitter and faintly sweet; beans, chickpeas and soybeans are hardly changed.)* `flavor-census-after-w10a.md`; the census has a new table, *The larder, raw and cooked*, which any later food joins by itself. No bar line and no shipped dish moved.
+
+*Seen in a world* (own port, clean boot; the growing staged):
+```
+> plant seed in pot
+You press the seed into the soil. a row of onions will grow here.
+> look onions
+… It is still a seedling. It looks healthy. It is too cold here for it to be doing anything.
+> harvest onions · harvest tomatoes                    (staged ripe)
+You take a bunch of onions off a row of onions, and what is left of the plant comes away with it.
+You pick a tomato from a tomato vine — 8 in all — and it keeps its place.
+> taste onions
+You take a small bite of a bunch of onions. It tastes clearly bitter, faintly sweet, and faintly sour. It smells clearly of onion.
+> taste bowl                                           (poured into a pot of water, heated, plated)
+You take a small sip from a bowl. It tastes faintly sweet and faintly bitter. It smells clearly of onion. … It is delicious.
+> taste bowl                                           (the same, seventy minutes on the oven)
+It tastes faintly sweet, barely bitter, and barely umami. It smells faintly of cooked onions. … It is delicious.
+> taste tomato · taste bowl                            (raw; then two of them, ten minutes)
+It tastes clearly sour, faintly umami, and faintly sweet. It smells faintly of tomato. It is delicious.
+It tastes faintly umami, faintly sour, and faintly sweet. It smells faintly of tomato. … It is delicious.
+```
+⚠ **A defect W4 brought, found here and left (kernel):** in a brand-new database the world clock starts at 0, and `ThermalMixin.reconcileThermal` reads a stamp of 0 as *never touched*; its first touch asks the doneness for a reading, which asks the temperature again, for ever. Every food placed in the
+first second of a new world logs `ThermalMixin.restamp … Maximum call stack size exceeded` (493 of them) and keeps the default ambient until it is next moved or its room changes. Nothing else was seen to break. A guard around the first touch mends it; → **the next wave that opens `Thermal.ts`, or W19.**
+
+*For W10b:* the kinds to extend are there (`garden-crop`, `garden-seed`; a tree extends `plant`); each new herb brings 11 blanks, so make an herb kind and give mint, juniper, saffron and hay its figures; `biologicalSource` is spent on the foods. New aroma folders go under a parent
+(`food/` is at 22). A chili is another *Capsicum*. *For W13:* asks by tag: `tomato`, `onion`, `garlic`, `potato`, `mushroom`, `cabbage`, `beans`, `soybean`, `chickpea`, `lentil`, `rice`, `cornmeal`, `rice-flour`, `oatmeal`; use `massKg` on a sack. *For W14:* the hold's mushrooms are
+`/trade/farming/thing/provision/mushroom`. *For W19:* `pour onions into pot` is the act that cooks one; `put onions in pot` only stands it in the water.
+
+⛔ **Parked for the owner (after W10a, 2026-12-26).** New words for the nose: **onion · garlic · tomato · mushrooms · cabbage · beans · cucumber**, and the name *salted cabbage*. All the new names and descriptions. A ripe mushroom bed says *It is fully grown, heavy with fruit.* and one between flushes
+*…and in flower.*, because the kernel has one line for everything that bears; proposed, for a fungus: *It is thick with mushrooms.* and *The buttons are just showing.*
+
 **W11 — the larder, animals and drink plants.** The pig herd (the species and its butchery table ship; a herd row
 and a testbed pen), crab meat, whale meat tagged `meat`, blood caught at butchery as a bulk yield for black pudding;
 coffee, tea, hops, agave, gentian as plants with their processes (roasting and withering are `kinetics:` on the
@@ -1922,7 +1991,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W6b~~ | done | about 3 h, past the 2 h 15 min given | measured, on a box at load 14–20 throughout: `test:near` 38 min (935 server files and six packs; three reds, two of them this wave's and mended, `check-soak-drives` known); server `tsc` 9 min and 8 min 26 s; three packs' `tsc` 5 min; the census 2 min 52 s; one boot after `reset:db` 14 min; a world clock jump of 2 to 12 hours 2 to 5 min each, and the world slow for a minute or two after it |
 | ~~W7~~ | done | about 1 h 55 min | measured, on a box at load 16–30 shared with three siblings: `test:near` 59 min (997 server files and the packs; four reds: `lint:hand-matchers` mended, `check-soak-drives` known, two 5 s timeouts at 7 s that pass with time); server `tsc` 6 to 11 min each, and 20 min once waiting for a sibling's; eight packs' vitest 6 min; the census 7 min 40 s; one boot after `reset:db` 9 min |
 | ~~W8 + W9~~ | done | about 2 h 40 min | measured together, on a box at load 5–20 with three siblings: server `tsc` 3 min 30 s to 4 min alone, and half an hour waiting for the siblings' at the end; four boots 4 to 7 min each (W9's defects showed only in the world); 14 packs' vitest 11 min; the census 1 min 10 s; `test:near` 39 min for the server's 1,002 files, the packs after it (four reds: `LookController` mended, `check-soak-drives` known, two wake-matrix tests that pass alone); a clock jump of a day 1 to 2 min, two weeks over 10 |
-| W10–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
+| ~~W10a~~ | done | about 1 h 45 min | measured, on a box at load 14–25 with three siblings: writing the rows 45 min; the census 3 min 30 s; one boot after `reset:db` 13 min; server `tsc` 9 min beside `test:near`; 13 packs' vitest 20 min one after another |
+| W10b–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 

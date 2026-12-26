@@ -13,7 +13,7 @@ inputSlots:
   kind: bulk
   measureL: 0.05
 - slot: roots
-  category: vegetable
+  category: root-vegetable
   minGrade: fair
   kind: item
   count: 2

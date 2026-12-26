@@ -7,6 +7,9 @@
 abstract: true
 class: /platform/idea/material/SolidFood
 data:
+  # What one is for: water, and the vitamin a winter goes short of. A starchy one
+  # says so.
+  nutrients: [water, vitamin-c]
   # Raw carrot, turnip and celery fail at 1 to 2 MPa and take about a tenth
   # of a joule a cubic centimeter doing it (published cutting tests).
   hardness: 1

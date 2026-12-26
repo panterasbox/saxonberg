@@ -26,3 +26,4 @@ data:
   combustionImparts:
     - type: /base-library/aromas/works/smoke
       amount: 40
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/cannabis/sativa, tissueType: stem }

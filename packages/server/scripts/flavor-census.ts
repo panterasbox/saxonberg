@@ -35,6 +35,11 @@
  *   - **everything is read at 293 K**, a dish off the fire once it has cooled.
  *   - no `settings` rows are installed, so every dial reads its code default.
  *
+ * ⭐ **The larder, cooked** reads every raw food with a flavor that heat moves four
+ * ways, alone and by its own rates: raw, ten minutes and an hour at the boil,
+ * and forty minutes in a 450 K oven. It is what a cook learns by standing
+ * there, and the place to see an onion turn.
+ *
  * ⚠ A recipe that cannot be made is LISTED with the reason, never skipped.
  */
 
@@ -63,6 +68,7 @@ import type { BulkPayload } from '../src/mud/lib/bulk/Bulkable';
 import type { Recipe } from '../src/mud/lib/craft/Recipe';
 import { Creature } from '../src/mud/lib/creature/Creature';
 import type Material from '../src/mud/lib/material/Material';
+import { Piecewise } from '../src/mud/lib/Trajectory';
 import { Freshness } from '../src/mud/lib/material/Freshness';
 import { Bite } from '../src/mud/lib/metabolism/Bite';
 import { NutritionLabelMixin } from '../src/mud/lib/metabolism/NutritionLabel';
@@ -194,6 +200,7 @@ const ITEM_PINS: Readonly<Record<string, string>> = {
   salt: '/stuff/thing/salt-crystals',
   sand: '/trade/glass/thing/sand',
   suet: '/trade/ranching/thing/suet',
+  'root-vegetable': '/stuff/thing/items/root-vegetables',
   vegetable: '/stuff/thing/items/root-vegetables',
   vell: '/trade/cooking/thing/provision/vell',
 };
@@ -595,6 +602,34 @@ async function fireLine(shelf: Shelf, cat: RecipeCatalogue, craftAs: CraftAs, re
   return `| **${cell(recipe.getName())}** | ${cells.join(' | ')} |`;
 }
 
+/** The heats a raw food is read at. */
+const LARDER_HEATS: readonly { name: string; kelvin: number; minutes: number }[] = [
+  { name: 'ten minutes at the boil', kelvin: 373, minutes: 10 },
+  { name: 'an hour at the boil', kelvin: 373, minutes: 60 },
+  { name: 'forty minutes in a 450 K oven', kelvin: 450, minutes: 40 },
+];
+
+/** A raw food and what heat makes of it, or `null` when heat has nothing to say. */
+async function larderLine(path: string): Promise<string | null> {
+  const m = await StuffApi.singleton<Material>(path);
+  if (!MixinApi.hasKinetic(m) || !['raw', 'pulse', 'grain'].some((t) => m.hasTag(t))) return null;
+  const kinetics = m.getKinetics();
+  if (kinetics === null) return null;
+  const cells: string[] = [];
+  const read = async (record: BulkPayload): Promise<void> => {
+    const r = await readingOf(await vesselOf(path, 0.4, record));
+    cells.push(`${r.taste} — ${r.liking}`);
+  };
+  await read({});
+  for (const { kelvin, minutes } of LARDER_HEATS) {
+    const seconds = minutes * 60;
+    const held = new Piecewise([{ fromS: 0, toS: seconds, startValue: kelvin, target: kelvin, tau: 0 }]);
+    const changes = kinetics.advancePart(undefined, held);
+    await read({ makeup: [{ materialPath: path, fraction: 1, ...(changes ? { changes } : {}) }] });
+  }
+  return `| **${cell(m.getName())}** | ${cells.join(' | ')} |`;
+}
+
 /** Take the census and write its page; returns the file's path. The caller holds the clock still. */
 export async function takeFlavorCensus(stage: string, craftAs: CraftAs): Promise<string> {
   installV1QuantityMarshallers();
@@ -646,6 +681,12 @@ export async function takeFlavorCensus(stage: string, craftAs: CraftAs): Promise
     materials.push(`| ${cell(m.getName())} \`${path}\` | ${r.taste} | ${r.smell} | ${r.liking} | ${r.label} |`);
   }
 
+  const larder: string[] = [];
+  for (const path of shelf.foods) {
+    const line = await larderLine(path);
+    if (line !== null) larder.push(line);
+  }
+
   const page = [
     `# Flavor census — ${stage}`,
     '',
@@ -665,6 +706,9 @@ export async function takeFlavorCensus(stage: string, craftAs: CraftAs): Promise
     'Above, every fire held exactly what the recipe asks for. Here nobody touched the damper.', '',
     `| dish | ${KITCHEN_FIRES.map((f) => f.name).join(' | ')} |`, `|---|${KITCHEN_FIRES.map(() => '---|').join('')}`, ...fires, '',
     '## Could not be made', '', ...(cannot.length > 0 ? cannot : ['Nothing.']), '',
+    '## The larder, raw and cooked', '',
+    'Each raw food alone, by its own rates; nothing added and nothing it stands in.', '',
+    `| food | raw | ${LARDER_HEATS.map((h) => h.name).join(' | ')} |`, `|---|---|${LARDER_HEATS.map(() => '---|').join('')}`, ...larder, '',
     '## Food materials', '',
     'Each poured alone, 0.4 L in an open vessel. The label is what that holds.', '',
     '| material | on the tongue · at the back of the nose | to the nose | liking | feeds and contains |',

@@ -1,8 +1,7 @@
 # Aves — the rung a person names *a bird* (species W5, D16).
-class: /platform/idea/species/Clade
+extends: /stuff/idea/species/kind/class
 data:
   name: Aves
-  rank: class
   parent: /stuff/idea/species/animalia/chordata
   folkName: a bird
   marks:

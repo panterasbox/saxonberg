@@ -1,0 +1,16 @@
+# Cabbage, raw. Squeaking leaves with a little sugar and a little mustard in
+# them. ⭐ Salted and shut away from the air it turns itself sour, on what
+# lives on its own leaves: a head of it is most of a winter's vitamin C.
+extends: /stuff/idea/material/kind/vegetable
+data:
+  name: cabbage
+  keywords: [cabbage, cabbages, leaves]
+  appearance: "a tight green-white head, the outer leaves dusted blue"
+  density: 600
+  smells: [{ aroma: /base-library/aromas/food/vegetables/cabbage, strength: 70 }]
+  tastes: [{ type: sweet, amount: 28 }, { type: bitter, amount: 0.03 }]
+  nutrientAmounts: { water: 922000, sugar: 32000, fibre: 25000, protein: 13000, fat: 1000, vitamin-c: 366 }
+  # Green cabbage, 5.5 to 6.8 (the FDA table).
+  ph: 6.2
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/brassicales/brassicaceae/brassica/oleracea, tissueType: leaf }
+  tags: [food, produce, vegetable, leaf, cabbage, raw]

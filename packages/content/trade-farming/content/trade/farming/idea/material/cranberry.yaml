@@ -21,3 +21,4 @@ data:
   # Cranberries, 2.3 to 2.5 (the FDA table).
   ph: 2.4
   tags: ["solid", "food", "produce", "cranberry", "fruit"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/ericales/ericaceae/vaccinium/macrocarpon, tissueType: fruit }

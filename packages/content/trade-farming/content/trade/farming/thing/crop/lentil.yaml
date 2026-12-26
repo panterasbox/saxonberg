@@ -1,0 +1,10 @@
+# A sack of dried lentils.
+class: /platform/thing/SeedCrop
+data:
+  shortDescription: sack of lentils
+  keywords: [lentils, lentil, crop, sack]
+  longDescription: |
+    Little green-brown lenses, cool and slippery, that find their way out of any hole in a sack.
+  _materialPath: /trade/farming/idea/material/pulse/lentil
+  mass: 25
+  growsIntoPath: /trade/farming/thing/plant/field-crop/lentil

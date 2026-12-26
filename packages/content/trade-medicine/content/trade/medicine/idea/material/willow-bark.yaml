@@ -8,3 +8,4 @@ data:
   spoilActivationEnergy: 70000
   waterActivity: 0.85
   tags: [herb, bark, organic, once-living]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/salicaceae/salix/alba, tissueType: bark }

@@ -21,3 +21,4 @@ data:
   nutrients: ["sugar"]
   nutrientAmounts: { sugar: 999000 }
   tags: ["solid", "food", "sugar", "sweetener"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }

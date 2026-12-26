@@ -15,3 +15,4 @@ data:
   # Sweet cherries, 4.0 to 4.5 (the FDA table).
   ph: 4
   tags: ["solid", "food", "produce", "cherry", "fruit"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/rosaceae/prunus/avium, tissueType: fruit }
