@@ -423,6 +423,8 @@ on `BulkableApi.transfer`:
   a fill into an EMPTY vessel adopted the incoming temperature outright
   — the pot's clay uncounted — and a glazed curing pot cracked on every
   drip of molasses.)
+- **A plated dish** → the same blend, `'ladled'`: it lands at the heat it was cooked at (never over water's boil, 373 K) and
+  warms the bowl a spoonful at a time, so there is no shock and no crack (`CraftingLogic.warmDish`, both routes).
 - **Partial pour** → the source's C shrinks → the remainder cools faster
   (re-anchored at the reduced capacity).
 
