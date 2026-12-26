@@ -91,6 +91,7 @@ const FLOOR_SWEEP_MS = 8000;
 const FLOOR_SWEEP_W = 250;
 import { DirtKinds } from '../cleanliness/DirtKind';
 import { MaterialApi } from '../../api/material';
+import { PerceptionApi } from '../../api/perception';
 
 const FLOOR_MIXIN = 'FloorMixin';
 
@@ -321,6 +322,12 @@ export interface Floor {
   /** The overlay sentence for the snow, or `null` when none lies. */
   snowPhrase(): string | null;
   /**
+   * ⭐ What lies underfoot here that `viewer` can make out before it bites, a
+   * sentence each: the loose cobble, the broken bottle. `leftOnly` — only what
+   * lies in pieces, which is what a look round the place says.
+   */
+  underfootLines(viewer: Stuff, leftOnly?: boolean): string[];
+  /**
    * ⭐ Standing water here with the air at or below freezing — the
    * puddle's FROZEN read (the climate build, D7). A read, not a state:
    * the floor is a fixture with no thermal mass of its own, so it is not
@@ -460,6 +467,15 @@ function snowAugmenter(text: string, host: Stuff, _viewer: Stuff): string {
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
+/** The hazards lying on this floor, as `look floor` tells them. */
+function underfootAugmenter(text: string, host: Stuff, viewer: Stuff): string {
+  if (!MixinApi.isFloor(host)) return text;
+  const lines = host.underfootLines(viewer);
+  if (lines.length === 0) return text;
+  const line = lines.join(' ');
+  return text && text.length > 0 ? `${text}\n\n${line}` : line;
+}
+
 // mixin-order: outside SlottedMixin -- getSlotNames, getSlotSpec: this layer wraps the inner one's
 // mixin-order: outside BulkableMixin -- getKeywords: this layer wraps the inner one's
 export function FloorMixin<
@@ -498,7 +514,7 @@ export function FloorMixin<
     }
 
     /** The derived reading, rendered into the host's `look`. */
-    static markupAugmenters: MarkupAugmenter[] = [floorAugmenter, snowAugmenter];
+    static markupAugmenters: MarkupAugmenter[] = [floorAugmenter, snowAugmenter, underfootAugmenter];
 
     static fieldMeta: FieldMeta = {
       onGrade: { persistent: true, authorable: true },
@@ -1110,6 +1126,20 @@ export function FloorMixin<
     public isSnowPerennial(): boolean {
       this.refreshSnow();
       return this._snowPerennial;
+    }
+
+    public underfootLines(viewer: Stuff, leftOnly = false): string[] {
+      const place = this.hostOf() as unknown as Stuff | null;
+      if (place === null || !MixinApi.isContainer(place)) return [];
+      const lines: string[] = [];
+      for (const thing of place.getContents() as readonly Stuff[]) {
+        if (!MixinApi.isHazard(thing) || !thing.isStanding()) continue;
+        if (MixinApi.isContainable(thing) && thing.getPlacement() !== null) continue;
+        if (!PerceptionApi.perceives(viewer, thing)) continue;
+        const line = thing.lyingLine() ?? (leftOnly || !MixinApi.isVisible(thing) ? '' : thing.getLong().trim());
+        if (line !== '' && !lines.includes(line)) lines.push(line);
+      }
+      return lines;
     }
 
     public snowPhrase(): string | null {

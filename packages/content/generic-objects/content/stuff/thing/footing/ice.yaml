@@ -1,0 +1,10 @@
+# Ice on the ground, while it is frozen. Its own surface, not the floor's,
+# is what a foot meets.
+extends: /stuff/thing/kind/slick-footing
+data:
+  shortDescription: ice
+  keywords: [ice, frozen, sheet]
+  longDescription: A sheet of ice lies over the ground, gray and scuffed.
+  _materialPath: /stuff/idea/material/bulk/ice
+  mass: 20
+  presence: { when: frozen }

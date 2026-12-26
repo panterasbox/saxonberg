@@ -21,6 +21,11 @@
  * `Hazard` (`platform/thing/Hazard`, or a `Location` / `Exit` /
  * `Container` composing this).
  *
+ * ⭐ **Footing** — what a place's floor does to a step is the same mixin, set
+ * `standing`: a loose cobble, wet stone, broken glass. Springing never spends
+ * it, a careful step clears it, and `presence` says when it is there at all.
+ * A place that lists none trips nobody.
+ *
  * The concealment axis (how hard the trap is to notice, gated per-viewer
  * by `PerceptionApi`) rides `ConcealableMixin` (a `Hazard` composes both).
  *
@@ -49,7 +54,12 @@ import { SchedulerApi } from '../../api/scheduler';
 import { StuffApi } from '../../api/stuff';
 import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
-import { Postures } from '../slot/Postured';
+import { Seeded } from '../Seeded';
+import { WorldClockApi } from '../../api/worldclock';
+import { CallSecurity } from '../security/decorators';
+import { SecurityPolicies, type SecurityPolicy } from '../security/SecurityPolicies';
+import type Material from '../material/Material';
+import type Location from '../place/Location';
 
 /** The state axis — one-shot in v1 (`disarmed` is a third terminal state). */
 export type HazardState = 'armed' | 'sprung' | 'disarmed';
@@ -75,6 +85,37 @@ export type HazardTrigger =
 /** The movement veto/redirect a sprung traversal-hazard applies. */
 export type TraverseConsequence = 'none' | 'pin' | 'trip' | 'drop';
 
+/**
+ * How a hazard underfoot takes a step: `catch` — a toe on it (a cobble, a
+ * root); `slick` — nothing to hold (wet stone, a spill). `''`: neither; it
+ * does what its delivery does (broken glass, a trap).
+ */
+export type Underfoot = '' | 'catch' | 'slick';
+const UNDERFOOT: readonly Underfoot[] = ['', 'catch', 'slick'];
+
+/**
+ * When a hazard is there at all: for `share` of the spells of `every` game
+ * hours (which ones is the place's own, seeded, and never changes), or while
+ * the floor it lies on is wet or frozen. `null`: always.
+ */
+export type HazardPresence =
+  | { readonly every: number; readonly share: number; readonly when?: undefined }
+  | { readonly when: 'wet' | 'frozen' };
+
+/** As wet as damp: a floor past this is a wet floor. */
+const WET_AT = 0.15;
+
+/**
+ * Who may stamp a placer outright: the kit that sets a trap, a record coming
+ * back, a heap split in two (the same fact, copied), the test harness.
+ */
+const PlacerWriters = SecurityPolicies.AnyOf(
+  SecurityPolicies.FromModule('/platform/thing/TrapKit'),
+  SecurityPolicies.FromModule('/platform/idea/TemplateApplier'),
+  SecurityPolicies.FromModule('/api/stuff#StuffApi'),
+  SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic'),
+);
+
 /** Game-second fallbacks — read when AppSettings isn't warmed (tests). */
 const PIN_SECONDS_FALLBACK = 6;
 const DROP_FALL_ENERGY_FALLBACK = 4;
@@ -88,8 +129,31 @@ export interface Hazard {
   getHazardState(): HazardState;
   /** The durable id of the player who placed this hazard (`''` = authored). */
   getPlacedBy(): string;
-  /** Stamp the placer's durable id (set by `arm` at deploy). */
+  /**
+   * Stamp the placer's durable id. The trap kit's (`arm`, at deploy) and a
+   * record's coming back; ⛔ no row may state it, and nobody else may say it.
+   */
   setPlacedBy(placer: string): void;
+  /**
+   * ⭐ This hazard is what `whole` left when it broke, or what somebody set
+   * down, and `by` — whoever is acting, or nobody — let it go.
+   */
+  leftBy(whole: Stuff | null, by: Stuff | null): void;
+  /** Springing it does not spend it: a feature of the floor, not a trap. */
+  isStanding(): boolean;
+  /** Is it there now? See {@link HazardPresence}. */
+  isPresent(): boolean;
+  /** {@link isPresent} at a game time, seconds. */
+  presentAt(nowS: number): boolean;
+  /** How carefully a step must be taken to clear it (`Footing.stepClears`). */
+  getDifficulty(): number;
+  getUnderfoot(): Underfoot;
+  /** What a foot meets here: its own stuff (ice), else the floor it lies on. */
+  getFootingSurface(): Material | null;
+  /** What a foot stepped on, in words: *broken glass*. */
+  underfootName(): string;
+  /** How it lies, as a sentence a look at the place says; `null` for none. */
+  lyingLine(): string | null;
   getDelivery(): HazardDelivery;
   setDelivery(value: HazardDelivery | HazardDeliveryOptions): void;
   getTrigger(): HazardTrigger;
@@ -115,14 +179,16 @@ export interface Hazard {
    * *avoids* it (already-discovered, actively-perceived, or clearing a
    * ground hazard by flying/swimming). `mode` is the locomotion mode name
    * (kept in the signature for the Phase-5 care↔speed attention modifier).
+   * Answers whether the mover's own step put it on the floor — a body that is
+   * down meets nothing more this crossing.
    */
-  resolveTraversal(mover: Stuff, mode: string): void;
+  resolveTraversal(mover: Stuff, mode: string): boolean;
   /** An interact-touch (open / pull / grab) on an armed interact-hazard. */
   resolveInteract(actor: Stuff): void;
 }
 
 export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
-  return class HazardMixin extends Base implements Hazard {
+  class HazardMixin extends Base implements Hazard {
     static _mixinName = 'HazardMixin';
     /**
      * ⚠ **A trap's mechanism is the canonical spoiler**, and the reveal
@@ -154,7 +220,13 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
       groundTriggered: { persistent: true, authorable: true, spoiler: 2 },
       dropDestination: { persistent: true, authorable: true, spoiler: 2 },
       springMessage: { persistent: true, authorable: true },
-      placedBy: { persistent: true, authorable: true },
+      // ⛔ Never a row's to say: it is who answers for the harm. And two
+      // people's broken glass is two heaps.
+      placedBy: { persistent: true, neverAuthored: true, stackIdentity: true },
+      standing: { persistent: true, authorable: true },
+      presence: { persistent: true, authorable: true },
+      difficulty: { persistent: true, authorable: true },
+      underfoot: { persistent: true, authorable: true },
     };
 
     /**
@@ -216,13 +288,128 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
      */
     public placedBy = '';
 
+    /** A feature of the floor: it bites as often as it is met. */
+    public standing = false;
+
+    /** When it is there; `null` — always. See {@link HazardPresence}. */
+    public presence: HazardPresence | null = null;
+
+    /**
+     * The care a step needs to clear it, where `1` is a sober walk by day in
+     * shoes that fit. On a slick one, the difficulty for a foot that holds
+     * nothing at all; what the sole does hold comes off it.
+     */
+    public difficulty = 0;
+
+    /** How it takes a foot. See {@link Underfoot}. */
+    public underfoot: Underfoot = '';
+
     // ---------------------------------------------------------------
     // Accessors + state
     // ---------------------------------------------------------------
 
     public isArmed(): boolean {
-      return this.hazardState === 'armed';
+      return this.hazardState === 'armed' && (this.presence === null || this.isPresent());
     }
+
+    public isStanding(): boolean {
+      return this.standing;
+    }
+    public setStanding(value: boolean): void {
+      this.standing = value;
+    }
+
+    public getPresence(): HazardPresence | null {
+      return this.presence;
+    }
+    public setPresence(value: HazardPresence | null): void {
+      if (value !== null) {
+        const ok =
+          value.when !== undefined
+            ? value.when === 'wet' || value.when === 'frozen'
+            : value.every > 0 && value.share >= 0 && value.share <= 1;
+        if (!ok) {
+          throw new RangeError(
+            'HazardMixin.setPresence: { every: <game hours>, share: 0..1 } or { when: wet | frozen }',
+          );
+        }
+      }
+      this.presence = value;
+    }
+
+    public getDifficulty(): number {
+      return this.difficulty;
+    }
+    public setDifficulty(value: number): void {
+      if (!(value >= 0)) throw new RangeError('HazardMixin.setDifficulty: must be zero or more');
+      this.difficulty = value;
+    }
+
+    public getUnderfoot(): Underfoot {
+      return this.underfoot;
+    }
+    public setUnderfoot(value: Underfoot): void {
+      if (!UNDERFOOT.includes(value)) {
+        throw new RangeError(`HazardMixin.setUnderfoot: '${String(value)}' is not catch or slick`);
+      }
+      this.underfoot = value;
+    }
+
+    /** The place this lies in, when it lies in one. */
+    private lyingIn(): Stuff | null {
+      const self = this as unknown as Stuff;
+      return MixinApi.isContainable(self) ? (self.getContainer() as Stuff | null) : null;
+    }
+
+    public isPresent(): boolean {
+      if (this.presence === null) return true;
+      try {
+        return this.presentAt(WorldClockApi.getNow().rawValue());
+      } catch {
+        // @quiet no clock yet (a bare construction): nothing has had time to come or go.
+        return true;
+      }
+    }
+
+    public presentAt(nowS: number): boolean {
+      const presence = this.presence;
+      if (presence === null) return true;
+      const place = this.lyingIn();
+      if (presence.when !== undefined) {
+        const floor = place !== null && MixinApi.isAdornable(place) ? place.getFloor() : null;
+        if (floor === null) return false;
+        if (presence.when === 'frozen') return floor.isFrozenOver() || floor.getSnowDepthM() > 0;
+        return floor.hasStandingWater() || (MixinApi.isWet(floor) && floor.getWetness() >= WET_AT);
+      }
+      const self = this as unknown as Stuff;
+      const address = `${place?.getTemplatePath() ?? ''}|${self.getTemplatePath() ?? ''}`;
+      return Seeded.unit(Seeded.ofString(address), Math.floor(nowS / (presence.every * 3600))) < presence.share;
+    }
+
+    public getFootingSurface(): Material | null {
+      const self = this as unknown as Stuff;
+      const own = MixinApi.isTangible(self) ? self.getMaterial() : null;
+      if (own !== null) return own;
+      const place = this.lyingIn();
+      return place !== null && MixinApi.isAdornable(place) ? (place.getFloor()?.getMaterial() ?? null) : null;
+    }
+
+    public underfootName(): string {
+      return (this as unknown as Stuff).presentationPhrase().render();
+    }
+
+    public lyingLine(): string | null {
+      return null;
+    }
+
+    @CallSecurity(nobodyOrTheActor(1))
+    public leftBy(whole: Stuff | null, by: Stuff | null): void {
+      this.placedBy = by?.getIdentityPath() ?? '';
+      if (whole !== null) this.rememberWhole(whole);
+    }
+
+    /** @hook What this was before it broke, for a hazard that says so. Default: nothing. */
+    protected rememberWhole(_whole: Stuff): void {}
 
     public getHazardState(): HazardState {
       return this.hazardState;
@@ -232,6 +419,7 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
       return this.placedBy;
     }
 
+    @CallSecurity(PlacerWriters)
     public setPlacedBy(placer: string): void {
       this.placedBy = placer;
     }
@@ -287,6 +475,7 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public disarm(): void {
+      if (this.standing) return; // the floor itself: there is no mechanism to defuse
       if (this.hazardState === 'sprung') return; // spent — nothing to defuse
       this.hazardState = 'disarmed';
     }
@@ -304,7 +493,66 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
     // Resolution
     // ---------------------------------------------------------------
 
-    public resolveTraversal(mover: Stuff, mode: string): void {
+    public resolveTraversal(mover: Stuff, mode: string): boolean {
+      if (this.standing) return this.resolveStep(mover, mode);
+      this.resolveTrap(mover, mode);
+      return false;
+    }
+
+    /**
+     * ⭐ A step onto it: something that stays on the floor, met by a body
+     * going under its own power. A swimmer, a flier, a rider, a body thrown
+     * through the way are not stepping; what stands on a shelf is not
+     * underfoot.
+     */
+    private resolveStep(mover: Stuff, mode: string): boolean {
+      const self = this as unknown as Stuff & Hazard;
+      if (!this.isArmed() || this.trigger !== 'traversal') return false;
+      if (MixinApi.isContainable(self) && self.getPlacement() !== null) return false;
+      if (!MixinApi.isFooting(mover) || !MixinApi.isMobile(mover) || !mover.isEngagedIn(mode)) return false;
+      if (this.clearedByMedium(mode) || mover.stepClears(self, mode)) return false;
+      const known = this.hazardKnownTo(mover);
+      if (this.underfoot !== '') {
+        this.hazardFrighten(mover, known);
+        mover.takeFall(self, mode);
+        this.noteLeftHarm(mover);
+        return true;
+      }
+      const foot = mover.footOpenToEdge();
+      const spec = foot === null ? null : this.delivery.toInflictSpec(mover, foot);
+      if (spec === null || !ConditionApi.inflict(mover, spec).afflicted) return false;
+      const scene = MessageApi.scene(mover)
+        .topic('act.deed')
+        .toPeers(Mml.compose`${Mml.actor(mover)} steps on ${Mml.text(this.underfootName())} and pulls up short.`);
+      if (MixinApi.isSensor(mover)) {
+        scene.toSelf(Mml.compose`You step on ${Mml.text(this.underfootName())}. It opens the sole of your foot.`);
+      }
+      scene.send();
+      this.hazardFrighten(mover, known);
+      this.noteLeftHarm(mover);
+      return false;
+    }
+
+    /**
+     * ⭐ Negligence: somebody was hurt by what somebody else left lying. One
+     * `harm` row, not consented to, saying whether the floor was one that is
+     * kept — which is read off the place's house rules and its staff.
+     */
+    private noteLeftHarm(mover: Stuff): void {
+      if (this.placedBy === '' || this.placedBy === mover.getIdentityPath()) return;
+      const place = this.lyingIn();
+      void (async () => {
+        // ⚠ Imported on use: the place sits above the hazard in the import graph.
+        const [{ default: Location }, { Commons }] = await Promise.all([
+          import('../place/Location'),
+          import('../cleanliness/Commons'),
+        ]);
+        const kept = place instanceof Location && (await new Commons(place as Location).keepsFloor());
+        this.recordHarm(mover, kept ? 'kept' : 'unkept');
+      })().catch((err: unknown) => console.error('hazard: a harm somebody left was not recorded', err));
+    }
+
+    private resolveTrap(mover: Stuff, mode: string): void {
       if (!this.isArmed() || this.trigger !== 'traversal') return;
       // A RANGED delivery already found its victim when it resolved.
       // Walking through where it landed is not what springs it, so the
@@ -317,7 +565,7 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
       this.narrateSpring(mover);
       this.hazardFrighten(mover, known);
       this.deliverHarm(mover);
-      this.applyTraverseConsequence(mover);
+      this.applyTraverseConsequence(mover, mode);
     }
 
     /**
@@ -342,7 +590,7 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
       this.narrateSpring(mover);
       this.hazardFrighten(mover, known);
       this.deliverHarm(mover);
-      this.applyTraverseConsequence(mover);
+      this.applyTraverseConsequence(mover, 'walk');
     }
 
     public resolveInteract(actor: Stuff): void {
@@ -485,6 +733,11 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
      * dungeon pit is not a crime.
      */
     private noteHarmAccountability(mover: Stuff): void {
+      this.recordHarm(mover, '');
+    }
+
+    /** The row itself; `leftOn` for a thing left lying, `''` for a trap. */
+    private recordHarm(mover: Stuff, leftOn: '' | 'kept' | 'unkept'): void {
       const placer = this.placedBy;
       if (!placer) return;
       // The IDENTITY, not the template path — a sandbox vessel has no
@@ -497,7 +750,8 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
       const person = MixinApi.isOrganism(mover) && mover.isPerson();
       AccountabilityApi.record({
         kind: 'harm',
-        sessionId: `trap:${self.stuffId}`,
+        sessionId: `${leftOn === '' ? 'trap' : 'left'}:${self.stuffId}`,
+        ...(leftOn === '' ? {} : { leftOn }),
         initiator: placer,
         opponent: victimId,
         victim: victimId,
@@ -511,13 +765,14 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
       });
     }
 
-    private applyTraverseConsequence(mover: Stuff): void {
+    private applyTraverseConsequence(mover: Stuff, mode: string): void {
       switch (this.traverseConsequence) {
         case 'pin':
           this.applyPin(mover);
           break;
         case 'trip':
-          this.applyTrip(mover);
+          // Down it goes, by the one fall there is (`Footing.takeFall`).
+          if (MixinApi.isFooting(mover)) mover.takeFall(this as unknown as Stuff & Hazard, mode);
           break;
         case 'drop':
           this.applyDrop(mover);
@@ -546,11 +801,6 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
         onAbort: (_reason: AbortReason): void => {},
       });
       SchedulerApi.start(activity);
-    }
-
-    /** Trip — knock the mover prone (the `lie` posture). */
-    private applyTrip(mover: Stuff): void {
-      if (MixinApi.isPosed(mover)) mover.setPosture(Postures.Lie);
     }
 
     /**
@@ -593,7 +843,16 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
         DROP_FALL_ENERGY_FALLBACK,
       );
     }
-  };
+  }
+  return HazardMixin;
+}
+
+/** `args[i]` names nobody, or the person acting: nobody can be named by another. */
+function nobodyOrTheActor(i: number): SecurityPolicy {
+  return SecurityPolicies.AnyOf(
+    SecurityPolicies.Custom((_c, _t, _m, args) => (args ?? [])[i] == null, `NamesNobody(${i})`),
+    SecurityPolicies.ActorSubject(i),
+  );
 }
 
 /** What both rooms read of a body that drops through a trap. */

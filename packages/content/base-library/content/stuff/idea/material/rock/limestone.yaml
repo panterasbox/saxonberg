@@ -22,6 +22,8 @@ data:
   waterAbsorptionCapacity: 2.0
   # Softer than granite and easier to win, which is most of its economics.
   hardness: 120
+  # How it holds a foot, dry and wet (0 to 1).
+  grip: { dry: 0.65, wet: 0.35 }
   toughness: 20
   # ⭐ `smelting-flux`, not bare `flux` (potash D13): the smelter's word
   # names the melt it serves. Bare `flux` is the glassmaker's — the potash

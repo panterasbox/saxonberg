@@ -102,6 +102,7 @@ async function appendRow(
   ev.directedBy = fields.directedBy ?? '';
   ev.killerFor = fields.killerFor ?? '';
   ev.victimFor = fields.victimFor ?? '';
+  ev.leftOn = fields.leftOn ?? '';
   ev.at = fields.at ?? gameNow();
   ev.realAt = fields.realAt ?? Date.now();
   await ev.save();

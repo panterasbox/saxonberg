@@ -68,6 +68,8 @@ export interface ImpactSpec {
    * (`GreenwareMixin`) — never broken into sherds (review R2-B5).
    */
   cause: 'drop' | 'throw' | 'blow';
+  /** Who let it go, when somebody did — the pieces remember them. */
+  by?: Stuff | null;
 }
 
 /** What a blow did. */
@@ -147,9 +149,10 @@ export interface Integrity extends Flawed {
    * liquidity W8 moved it off `drop`): `m·g·h` with `h` the
    * `impact.dropHeightM` dial, against the floor's material. `null` when
    * nothing landed — it has no mass, or it merged into a stack and is gone.
-   * `put` and `get` never call this: nothing breaks from being handled.
+   * `put` and `get` never call this: nothing breaks from being handled. `by`
+   * is who let go of it.
    */
-  fallOnto(place: Stuff): Promise<ImpactOutcome | null>;
+  fallOnto(place: Stuff, by?: Stuff | null): Promise<ImpactOutcome | null>;
   /** What a blow would do, without doing it: `none`, a `crack`, or `break`. */
   impactVerdict(spec: ImpactSpec): 'none' | 'crack' | 'break';
   /**
@@ -361,7 +364,7 @@ export function IntegrityMixin<TBase extends NestingConstructor<Stuff>>(Base: TB
       return spec.energyJ * Math.min(1, Math.max(0, floor) / own);
     }
 
-    public async fallOnto(place: Stuff): Promise<ImpactOutcome | null> {
+    public async fallOnto(place: Stuff, by: Stuff | null = null): Promise<ImpactOutcome | null> {
       const self = this as unknown as Stuff;
       // ⭐ A dropped piece can MERGE into a like stack on the floor and be
       // gone by now (a brick onto the hacks' brick stack): the stack it
@@ -376,7 +379,7 @@ export function IntegrityMixin<TBase extends NestingConstructor<Stuff>>(Base: TB
       // drop in a room with no gravity does not fall at all.
       const g = MixinApi.isAtmospheric(place) ? place.gravityNow().rawValue() : 9.81;
       if (!(g > 0)) return { broke: false, flawed: false, pieces: null, floats: true };
-      return this.sufferImpact({ energyJ: kg * g * heightM, surface, cause: 'drop' });
+      return this.sufferImpact({ energyJ: kg * g * heightM, surface, cause: 'drop', by });
     }
 
     public async sufferImpact(spec: ImpactSpec): Promise<ImpactOutcome> {
@@ -408,6 +411,8 @@ export function IntegrityMixin<TBase extends NestingConstructor<Stuff>>(Base: TB
           pieces.setMaterial(mat);
           pieces.setMass((this as unknown as Tangible).getMass());
         }
+        // ⭐ What is left to tread on remembers what it was and who dropped it.
+        if (MixinApi.isHazard(pieces)) pieces.leftBy(self, spec.by ?? null);
         if (MixinApi.isContainable(pieces)) {
           ContainmentApi.move(pieces, where);
         }

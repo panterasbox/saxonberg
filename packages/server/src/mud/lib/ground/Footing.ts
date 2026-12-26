@@ -1,0 +1,253 @@
+/**
+ * FootingMixin — *a body that stands on the ground.*
+ *
+ * What a foot is when it comes down (its sole: a shoe's, else its own), how
+ * carefully the body is stepping, and what a fall does to it. The hazards a
+ * step meets are the PLACE's, each listed there (`HazardMixin`, `standing`);
+ * the floor says only what it is made of and whether it is wet.
+ *
+ * ⭐⭐ **A step is decided, never rolled** (docs/uncertainty.md): care is a
+ * sum of what the body is like and how it is going, and a hazard's difficulty
+ * is a number on its row. The same body crossing the same ground the same way
+ * always does the same thing, and every term is something it could have read
+ * first: loose boots, the dark, the drink, the load, the pace.
+ *
+ * Composed on `Creature`: every creature has footing. One with nothing to
+ * stand on (a fish, a shade) has no soles and never falls.
+ */
+
+import type { MixinConstructor } from '../mixin';
+import type { Stuff } from '../stuff/Stuff';
+import type Material from '../material/Material';
+import type { Hazard } from '../hazard/Hazard';
+import type { LightBand } from '../perception/Light';
+import type { BurdenBand } from '../encumbrance/LoadBearing';
+import { MixinApi } from '../../api/mixin';
+import { MessageApi } from '../../api/message';
+import { Mml } from '../../api/mml';
+import { GrammarApi } from '../../api/grammar';
+import { ConditionApi } from '../../api/condition';
+import { LocomotionApi } from '../../api/locomotion';
+import { PerceptionApi } from '../../api/perception';
+import { MaterialApi } from '../../api/material';
+import { AppApi } from '../../api/app';
+import { AppSettingKeys } from '../config/AppSettings';
+import { Postures } from '../slot/Postured';
+
+/** What a foot comes down on the ground with. */
+export interface Sole {
+  /** What it is made of, or `null` when that is not known. */
+  readonly material: Material | null;
+  /** The shoe, or `null` for the body's own sole. */
+  readonly shoe: Stuff | null;
+  /** What hobnails or studs do to its grip; `1` for a plain sole. */
+  readonly tread: number;
+  /** How whole it is, `0..1`; a body's own sole is whole. */
+  readonly condition: number;
+}
+
+export interface Footing {
+  /** ⭐ The sole at `foot`: the outermost shoe there, else the foot's own. */
+  soleAt(foot: string): Sole;
+  /**
+   * ⭐ Does this step clear `hazard`, crossing by `mode`? Care against the
+   * hazard's difficulty; for a slick one, against how badly the sole holds
+   * what it stands on.
+   */
+  stepClears(hazard: Stuff & Hazard, mode: string): boolean;
+  /**
+   * ⭐ The foot something sharp underneath would cut, or `null` when a sole
+   * turns it: one as hard as shoe leather or stout cloth, and whole enough,
+   * comes between.
+   */
+  footOpenToEdge(): string | null;
+  /**
+   * ⭐ Go down over `hazard`: what the hands held flies, the body lies where
+   * it fell, and the foot is bruised or, at a run, turned. A body on more than
+   * two feet scrambles up again.
+   */
+  takeFall(hazard: Stuff & Hazard, mode: string): void;
+}
+
+/** What the light costs a step. */
+const DARK_SHARE: Readonly<Record<LightBand, number>> = {
+  'pitch-black': 1,
+  'very-dim': 0.6,
+  dim: 0.2,
+  lit: 0,
+  bright: 0,
+  blinding: 0.6,
+};
+
+/** What the load costs a step. */
+const BURDEN_SHARE: Readonly<Record<BurdenBand, number>> = {
+  none: 0,
+  light: 0,
+  fair: 0,
+  laden: 0.4,
+  heavy: 0.8,
+  over: 1,
+};
+
+function dial(key: string, fallback: number): number {
+  try {
+    const raw = AppApi.setting(key);
+    if (raw === '' || raw == null) return fallback;
+    const n = Number.parseFloat(raw);
+    return Number.isFinite(n) ? n : fallback;
+  } catch {
+    // @quiet a world with no AppSettings singleton (a bare test) reads the seed.
+    return fallback;
+  }
+}
+
+export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
+  return class FootingMixin extends Base implements Footing {
+    static _mixinName = 'FootingMixin';
+
+    /** What this body stands on, by part. */
+    private feet(): readonly string[] {
+      const self = this as unknown as Stuff;
+      return MixinApi.isAttired(self) ? self.footSites() : [];
+    }
+
+    public soleAt(foot: string): Sole {
+      const self = this as unknown as Stuff;
+      const shoe = MixinApi.isAttired(self) ? (self.outermostAt(foot) as Stuff | null) : null;
+      if (shoe !== null) {
+        return {
+          material: MixinApi.isTangible(shoe) ? shoe.getMaterial() : null,
+          shoe,
+          tread: MixinApi.isWearable(shoe) ? shoe.getTread() : 1,
+          condition: MixinApi.isDurable(shoe) ? shoe.getCondition() : 1,
+        };
+      }
+      const skin = MixinApi.isOrganism(self) ? self.getBody()?.integumentAt(foot)?.skin : undefined;
+      return {
+        material: skin ? MaterialApi.materials().peek(skin.material) : null,
+        shoe: null,
+        tread: 1,
+        condition: 1,
+      };
+    }
+
+    public stepClears(hazard: Stuff & Hazard, mode: string): boolean {
+      const [foot] = this.feet();
+      if (foot === undefined) return true;
+      const sole = this.soleAt(foot);
+      const difficulty =
+        hazard.getUnderfoot() === 'slick'
+          ? hazard.getDifficulty() * (1 - this.holdOf(sole, hazard))
+          : hazard.getDifficulty();
+      const spare = this.careOf(sole, hazard, mode) - difficulty;
+      if (spare < 0) return false;
+      // ⭐ The load last, and only when it could decide it: weighing everything
+      // a body carries costs more than the rest of the step together.
+      const worst = dial(AppSettingKeys.footingLoadCost, 0.3);
+      const self = this as unknown as Stuff;
+      if (spare >= worst || !MixinApi.isLoadBearing(self)) return true;
+      return spare >= BURDEN_SHARE[self.burdenBand()] * worst;
+    }
+
+    /** How well the sole holds what the slick hazard puts under it, `0..1`. */
+    private holdOf(sole: Sole, hazard: Stuff & Hazard): number {
+      if (sole.material === null || !MixinApi.hasSolidity(sole.material)) return 0;
+      const held = sole.material.gripAgainst(hazard.getFootingSurface(), true) * sole.tread;
+      return Math.min(1, Math.max(0, held));
+    }
+
+    /** How carefully this step is taken, the load aside: `1` for a sober walk in shoes that fit, by day. */
+    private careOf(sole: Sole, hazard: Stuff & Hazard, mode: string): number {
+      const self = this as unknown as Stuff;
+      let care = 1;
+      if (sole.shoe !== null && MixinApi.isWearable(sole.shoe)) {
+        care -= sole.shoe.fitOn(self).looseness * dial(AppSettingKeys.footingLooseCost, 4);
+      }
+      const pace = LocomotionApi.modeOf(mode)?.getSpeed() ?? 1;
+      care -=
+        pace > 1
+          ? (pace - 1) * dial(AppSettingKeys.footingPaceCost, 0.25)
+          : (pace - 1) * dial(AppSettingKeys.footingSlowGain, 0.3);
+      const place = MixinApi.isContainable(self) ? self.getContainer() : null;
+      const light = place === null ? null : PerceptionApi.lightBandFor(self, place);
+      if (light !== null) care -= DARK_SHARE[light.band] * dial(AppSettingKeys.footingDarkCost, 0.4);
+      if (MixinApi.isMetabolic(self)) {
+        care -= Math.min(1, self.getBAC().rawValue() * dial(AppSettingKeys.footingDrinkCostPerBac, 3));
+      }
+      // Seen coming: found before, or made out now, in light enough to see by.
+      if (light?.dark !== true && PerceptionApi.perceives(self, hazard, PerceptionApi.modeAttention(mode))) {
+        care += dial(AppSettingKeys.footingSeenGain, 0.15);
+      }
+      return care;
+    }
+
+    public footOpenToEdge(): string | null {
+      const [foot] = this.feet();
+      if (foot === undefined) return null;
+      const sole = this.soleAt(foot);
+      const hardness =
+        sole.material !== null && MixinApi.hasSolidity(sole.material) ? sole.material.getHardness().rawValue() : 0;
+      return hardness * sole.condition >= dial(AppSettingKeys.footingSoleTurnsHardness, 3.5) ? null : foot;
+    }
+
+    public takeFall(hazard: Stuff & Hazard, mode: string): void {
+      const self = this as unknown as Stuff;
+      const feet = this.feet();
+      if (!MixinApi.isPosed(self)) return;
+      const how = hazard.getUnderfoot();
+      if (how !== '' && feet.length > 2) {
+        this.tellScramble(hazard);
+      } else {
+        // A trap has already said what happened; the hands say the rest.
+        const flown = MixinApi.isCarrying(self) ? self.releaseHeld(undefined, how !== '') : [];
+        self.setPosture(Postures.Lie);
+        if (how !== '') this.tellFall(hazard, flown);
+      }
+      const [foot] = feet;
+      if (how === '' || foot === undefined) return;
+      const energy = (LocomotionApi.modeOf(mode)?.getSpeed() ?? 1) * dial(AppSettingKeys.footingFallEnergy, 1);
+      const turned = energy >= dial(AppSettingKeys.footingSprainAtEnergy, 1.5);
+      ConditionApi.inflict(self, { mechanism: turned ? 'wrenching' : 'blunt', site: foot, energy });
+    }
+
+    /** The fall, to the one who fell and to the room. */
+    private tellFall(hazard: Stuff & Hazard, flown: readonly Stuff[]): void {
+      const self = this as unknown as Stuff;
+      const over = hazard.presentationPhrase();
+      const things = GrammarApi.joinList(flown.map((f) => f.presentationPhrase().bare()));
+      const go = flown.length > 1 || flown[0]?.presentationPhrase().count !== 1 ? 'go' : 'goes';
+      const slick = hazard.getUnderfoot() === 'slick';
+      const flies = things === '' ? '' : ` Your ${things} ${go} flying.`;
+      const scene = MessageApi.scene(self).topic('act.deed');
+      if (MixinApi.isSensor(self)) {
+        scene.toSelf(
+          slick
+            ? Mml.compose`Your feet go out from under you on ${Mml.text(over.definite())}.${Mml.text(flies)}\nYou are lying down.`
+            : Mml.compose`You catch your foot on ${Mml.text(over.render())} and go sprawling.${Mml.text(flies)}\nYou are lying down.`,
+        );
+      }
+      if (!slick) {
+        const theirs = GrammarApi.cap(GrammarApi.possessive(self));
+        scene.toPeers(
+          Mml.compose`${Mml.actor(self)} catches a foot on ${Mml.text(over.render())} and goes sprawling.${Mml.text(things === '' ? '' : ` ${theirs} ${things} ${go} flying.`)}`,
+        );
+      } else if (things !== '') {
+        const held = GrammarApi.joinList(flown.map((f) => f.presentationPhrase().indefinite()));
+        scene.toPeers(Mml.compose`${Mml.actor(self)} lets go of ${Mml.text(held)}.`);
+      }
+      scene.send();
+    }
+
+    /** *The mare slips on the wet stone and scrambles up.* */
+    private tellScramble(hazard: Stuff & Hazard): void {
+      const self = this as unknown as Stuff;
+      if (hazard.getUnderfoot() !== 'slick') return;
+      MessageApi.scene(self)
+        .topic('act.deed')
+        .toPeers(
+          Mml.compose`${Mml.actor(self)} slips on ${Mml.text(hazard.presentationPhrase().definite())} and scrambles up.`,
+        )
+        .send();
+    }
+  };
+}

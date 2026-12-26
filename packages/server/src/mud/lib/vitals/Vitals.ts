@@ -1555,6 +1555,20 @@ function sensesAugmenter(text: string, host: Stuff, viewer: Stuff): string {
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
 }
 
+/**
+ * ⭐ A turned joint, to the one it is turned on (*Your left ankle is turned.*);
+ * anyone else's stays `assess`'s. A foot turns at the ankle.
+ */
+function sprainAugmenter(text: string, host: Stuff, viewer: Stuff): string {
+  if (host !== viewer || !MixinApi.isVitals(host)) return text;
+  const sites = new Set(
+    host.getConditions().flatMap((c) => (c.kind === 'trauma' && c.type === 'sprain' ? [c.site] : [])),
+  );
+  if (sites.size === 0) return text;
+  const line = [...sites].map((s) => `Your ${partPhrase(s).replace(/\bfoot$/, 'ankle')} is turned.`).join(' ');
+  return text && text.length > 0 ? `${text}\n\n${line}` : line;
+}
+
 /** ⭐ D14 — one sentence about a body's most prominent scar, appended to
  * `look`. Never a penalty; the body wears what it survived. */
 function scarsAugmenter(text: string, host: Stuff, _viewer: Stuff): string {
@@ -1674,6 +1688,7 @@ export function VitalsMixin<TBase extends MixinConstructor>(Base: TBase) {
     static markupAugmenters: MarkupAugmenter[] = [
       missingPartsAugmenter,
       sensesAugmenter,
+      sprainAugmenter,
       scarsAugmenter,
       shellAugmenter,
       painAugmenter,

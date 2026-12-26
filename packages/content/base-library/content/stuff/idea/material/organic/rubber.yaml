@@ -13,6 +13,8 @@ data:
   thermalConductivity: 0.16
   # Mechanical response: soft and tough (MPa / MJ·m⁻³).
   hardness: 5
+  # How it holds a foot, dry and wet (0 to 1).
+  grip: { dry: 0.9, wet: 0.6 }
   toughness: 20
   # Electrical conductivity (S/m) — a near-perfect insulator (~1×10⁻¹³);
   # the material that breaks a ground path (rubber boots, an insulating mat).

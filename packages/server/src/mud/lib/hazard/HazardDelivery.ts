@@ -151,10 +151,11 @@ export class HazardDelivery {
    * {@link ShockInflictSpec} for the `shock` channel (energy read as
    * amperes, the fold skipped), else an {@link EnergyInflictSpec} for a
    * mechanical channel (the covering stack mitigates armor for free).
-   * `null` when no site resolves (no matching anatomy).
+   * `null` when no site resolves (no matching anatomy). `at` names the part
+   * outright — the foot that came down on it.
    */
-  public toInflictSpec(mover: Stuff): InflictSpec | null {
-    const site = this.resolveSite(mover);
+  public toInflictSpec(mover: Stuff, at?: string): InflictSpec | null {
+    const site = at ?? this.resolveSite(mover);
     if (site === null) return null;
     const channel = this.channel;
     if (channel === 'shock') {

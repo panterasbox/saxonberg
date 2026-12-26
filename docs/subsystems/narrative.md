@@ -66,8 +66,8 @@ it (`preconditions-changed`, inside the walker's act). See
 ## Beats
 
 `lib/narrative/Beat.ts` — **public contract, versioned**
-(`BEAT_VOCABULARY_VERSION` — **3** since the commons' `soil` · `tidy` · `trace` joined (sanitation
-W6; **2** was `resolve`), pinned by a test; the Standard Model's measurement surface). The detected
+(`BEAT_VOCABULARY_VERSION` — **4** since `hazard-left` · `tripped`; **3** was the commons' `soil` · `tidy` ·
+`trace` (sanitation W6), **2** `resolve`), pinned by a test; the Standard Model's measurement surface). The detected
 beats:
 
 | beat | roles | from |
@@ -75,6 +75,7 @@ beats:
 | `attempt` · `aid` | worker / helper · for / helped | a transcript row (its definition's beat) |
 | `give` · `exchange` | giver · receiver / seller · buyer | a bank `transfer` / `sales` leg; a chattel `unrequited` / `sale` transfer |
 | `harm` · `kill` · `yield` · `spare` · `abandon` | per the row | the harm ledger |
+| `hazard-left` · `tripped` (v4) | leaver · met / tripper · leaver | the harm ledger: a `harm` row whose `leftOn` is set — done by a thing somebody left underfoot ([hazard.md](./hazard.md) § *Footing*) — is these two beside its `harm`. Param `kept`: whether the floor was one somebody keeps (`Commons.keepsFloor` — a house rule on it, a staff that washes, a seat that keeps the place) |
 | `promise` · `keep` · `break` | promiser · promisee | the contract ledger (a claim that **lapses** without fault is no `break` — [contract.md](./contract.md)) |
 | `resolve` (v2) | resolver | the moderation record: a `resolve` row, or an `act` row answering a report (`refers` set), made from a seat at an organization — params `entry`, `seat`, `node`; ⛔ never the reporter or the subject; automod and the court are no beat |
 | `provide` · `tell` | provider · provided / teller · told | non-durable (a kept animal; a listener's memory) |

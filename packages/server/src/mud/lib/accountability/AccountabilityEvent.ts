@@ -202,6 +202,12 @@ export interface AccountabilityFields {
   killerFor?: string;
   /** The standing institution that fields the victim (`''` when none). */
   victimFor?: string;
+  /**
+   * The harm was done by a thing left lying underfoot, and this is the floor
+   * it lay on: one somebody keeps, or one nobody does. Absent for every other
+   * harm.
+   */
+  leftOn?: 'kept' | 'unkept';
   /** Game-time SECONDS witness. */
   at?: number;
   /** Real-time epoch MILLISECONDS — the ordering key for earliest-row. */
@@ -305,6 +311,7 @@ export default class AccountabilityEvent extends Document implements BeatSource 
     directedBy: { persistent: true },
     killerFor: { persistent: true },
     victimFor: { persistent: true },
+    leftOn: { persistent: true },
     at: { persistent: true },
     realAt: { persistent: true, clock: false }, // real time, a record
     circleScope: { persistent: true },
@@ -354,6 +361,8 @@ export default class AccountabilityEvent extends Document implements BeatSource 
   killerFor = '';
   /** The standing institution fielding the victim, or `''`. */
   victimFor = '';
+  /** The floor a thing left underfoot lay on, `''` for every other harm. */
+  leftOn: '' | 'kept' | 'unkept' = '';
   /** Game-time SECONDS witness. */
   at = 0;
   /** Real-time epoch MILLISECONDS — earliest-row ordering key. */
@@ -432,7 +441,8 @@ export default class AccountabilityEvent extends Document implements BeatSource 
 
   /**
    * ⭐ What this row was, as a beat (tropes D13): a fight `opened` and a
-   * `harm` are `harm`; a `death` with a killer is a `kill`; `yielded`,
+   * `harm` are `harm` — and, done by something left underfoot, `hazard-left`
+   * and `tripped` too; a `death` with a killer is a `kill`; `yielded`,
    * `spared` and `abandonment` are `yield`, `spare` and `abandon`. A
    * `violated` row is no beat. The row's `witnesses` ride along (D8).
    */
@@ -449,6 +459,7 @@ export default class AccountabilityEvent extends Document implements BeatSource 
           // ⭐ A home fouled (sanitation D20) — the one harm a trope reads by
           // what it was: its session is the fouler's own act in that place.
           ...(this.sessionId.startsWith(FOUL_SESSION) ? { foul: true } : {}),
+          ...(this.leftOn !== '' ? { kept: this.leftOn === 'kept' } : {}),
         }),
         witnesses: Object.freeze([...this.witnesses]),
         actId: this.actId,
@@ -463,7 +474,17 @@ export default class AccountabilityEvent extends Document implements BeatSource 
           ? [make('harm', { harmer: this.initiator, harmed: this.opponent })]
           : [];
       case 'harm':
-        return this.killer && this.victim ? [make('harm', { harmer: this.killer, harmed: this.victim })] : [];
+        if (!this.killer || !this.victim) return [];
+        return [
+          make('harm', { harmer: this.killer, harmed: this.victim }),
+          // ⭐ Negligence is two beats besides: one left it, one met it.
+          ...(this.leftOn === ''
+            ? []
+            : [
+                make('hazard-left', { leaver: this.killer, met: this.victim }),
+                make('tripped', { tripper: this.victim, leaver: this.killer }),
+              ]),
+        ];
       case 'death':
         return this.killer && this.victim ? [make('kill', { killer: this.killer, killed: this.victim })] : [];
       case 'yielded':

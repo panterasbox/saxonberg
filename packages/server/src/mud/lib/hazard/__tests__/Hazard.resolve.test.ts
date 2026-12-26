@@ -484,7 +484,7 @@ describe('HazardMixin — player-placed accountability (the trap producer)', () 
     installLedgerStore();
     vi.spyOn(PlainMover.prototype, 'isPerson').mockReturnValue(true);
     const trap = makeTrap(benign, { trigger: 'traversal' });
-    trap.setPlacedBy('/platform/agent/Avatar/trapper');
+    trap.placedBy = '/platform/agent/Avatar/trapper'; // the kit's stamp
     const victim = plainMover('/platform/agent/Avatar/victim');
 
     await walkInto(victim, trap);
@@ -499,7 +499,7 @@ describe('HazardMixin — player-placed accountability (the trap producer)', () 
     installLedgerStore();
     vi.spyOn(PlainMover.prototype, 'isPerson').mockReturnValue(false);
     const trap = makeTrap(benign, { trigger: 'traversal' });
-    trap.setPlacedBy('/platform/agent/Avatar/trapper');
+    trap.placedBy = '/platform/agent/Avatar/trapper'; // the kit's stamp
     const victim = plainMover('/obj/beast/boar');
 
     await walkInto(victim, trap);

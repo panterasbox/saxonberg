@@ -1,0 +1,11 @@
+# Something spilled on a floor people drink on. It comes and goes: half the
+# quarter-days find it there, the same ones for everybody.
+extends: /stuff/thing/kind/slick-footing
+data:
+  shortDescription: spill
+  keywords: [spill, puddle, wet]
+  longDescription: Something has been spilled here and nobody has been round with a cloth.
+  # What a foot meets is the spill, whatever the floor is.
+  _materialPath: /stuff/idea/material/bulk/water
+  mass: 0.3
+  presence: { every: 6, share: 0.5 }

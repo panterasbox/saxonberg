@@ -1433,6 +1433,32 @@ export const AppSettingKeys = {
    * mid-disarm defuses nothing. Read with a seeded-literal fallback.
    */
   hazardDisarmSeconds: "hazard.disarmSeconds",
+  /* ─────────────────────────── footing ─────────────────────────── */
+  /**
+   * Footing — what a step's care loses and gains (`Footing.stepClears`), where
+   * `1` is a sober walk by day in shoes that fit and a hazard's `difficulty`
+   * is the care it takes to clear it. Per unit of a shoe's looseness (a share
+   * of the foot).
+   */
+  footingLooseCost: "footing.looseCost",
+  /** Footing — care lost per unit of pace above a walk (a run is one). */
+  footingPaceCost: "footing.paceCost",
+  /** Footing — care gained per unit of pace below a walk (a sneak is half). */
+  footingSlowGain: "footing.slowGain",
+  /** Footing — care lost in pitch black; a share of it in lesser dark. */
+  footingDarkCost: "footing.darkCost",
+  /** Footing — care lost per g/dL of blood alcohol. */
+  footingDrinkCostPerBac: "footing.drinkCostPerBac",
+  /** Footing — care lost under the heaviest load; a share of it under less. */
+  footingLoadCost: "footing.loadCost",
+  /** Footing — care gained for a hazard seen coming. */
+  footingSeenGain: "footing.seenGain",
+  /** Footing — how hard (MPa) a whole sole must be to turn broken glass. */
+  footingSoleTurnsHardness: "footing.soleTurnsHardness",
+  /** Footing — a fall's energy at a walk; a run doubles it. */
+  footingFallEnergy: "footing.fallEnergy",
+  /** Footing — the fall energy from which the ankle turns instead of bruising. */
+  footingSprainAtEnergy: "footing.sprainAtEnergy",
   /* ─────────────────── care↔speed movement axis ─────────────────── */
   /**
    * Movement — the detection attention modifier a `sneak` crossing folds
@@ -3411,6 +3437,16 @@ export const AppSettingTiers: Readonly<
   hazardPinSeconds: "B",
   hazardDropFallEnergy: "B",
   hazardDisarmSeconds: "B",
+  footingLooseCost: "B",
+  footingPaceCost: "B",
+  footingSlowGain: "B",
+  footingDarkCost: "B",
+  footingDrinkCostPerBac: "B",
+  footingLoadCost: "B",
+  footingSeenGain: "B",
+  footingSoleTurnsHardness: "B",
+  footingFallEnergy: "B",
+  footingSprainAtEnergy: "B",
   movementAttentionSneak: "B",
   movementAttentionRun: "B",
   movementConcealmentSneak: "B",

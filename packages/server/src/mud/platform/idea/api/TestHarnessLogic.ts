@@ -369,6 +369,13 @@ export interface ReserveReport {
   readonly pct: number;
 }
 
+/** What `testharness hazard` laid: one hazard on the floor, and who it says left it. */
+export interface HazardReport {
+  readonly id: string;
+  readonly hazard: string;
+  readonly leftBy: string | null;
+}
+
 /** What `testharness garment` made: one piece, in one size of a people. */
 export interface GarmentReport {
   readonly id: string;
@@ -1117,6 +1124,23 @@ export class TestHarnessLogic extends ApiLogic {
       footM: body.bornMeasure('foot'),
       massKg: MixinApi.isTangible(body) ? body.getMass().rawValue() : null,
     };
+  }
+
+  /** See {@link TestHarnessApi.layHazard}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async layHazard(handle: string, row: string, by: string | null): Promise<HazardReport> {
+    const body = await this.bodyByHandle(handle, 'hazard');
+    const place = MixinApi.isContainable(body) ? body.getContainer() : null;
+    if (place === null) throw new Error(`testharness hazard: '${body.getPresentation()}' stands nowhere to lay it`);
+    const leaver = by === null ? null : (await this.bodyByHandle(by, 'hazard')).getIdentityPath();
+    const hazard = await StuffApi.clone<Stuff>(row);
+    if (!MixinApi.isHazard(hazard) || !MixinApi.isContainable(hazard)) {
+      StuffApi.destruct(hazard);
+      throw new Error(`testharness hazard: '${row}' is no hazard`);
+    }
+    if (leaver !== null) hazard.setPlacedBy(leaver);
+    ContainmentApi.move(hazard, place);
+    return { id: hazard.stuffId, hazard: hazard.getPresentation(), leftBy: leaver };
   }
 
   /** See {@link TestHarnessApi.garmentInSize}. */

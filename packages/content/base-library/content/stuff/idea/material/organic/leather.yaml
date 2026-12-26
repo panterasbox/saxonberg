@@ -14,6 +14,8 @@ data:
   thermalConductivity: 0.14
   # Mechanical response: soft but tough-for-its-softness (MPa / MJ·m⁻³).
   hardness: 20
+  # How it holds a foot, dry and wet (0 to 1).
+  grip: { dry: 0.6, wet: 0.3 }
   toughness: 10
   # Size and carrying D4: what a strap, a belt or a rail of it bears hung from.
   tensileStrengthMPa: 20

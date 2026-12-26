@@ -70,6 +70,20 @@ export class Commons {
   }
 
   /**
+   * ⭐ **Is the floor here a kept one** — does somebody left something on it
+   * that a person could expect to be gone? Where the house rules expect
+   * anything of the place or say its staff wash, or a seat of the business
+   * here keeps it.
+   */
+  public async keepsFloor(): Promise<boolean> {
+    if ((await this.upkeep()) !== null || (await this.staffWash())) return true;
+    const path = this.place.getTemplatePath();
+    const { EmploymentApi } = await import('../../api/employment');
+    const house = path === null ? null : EmploymentApi.businessAt(path);
+    return house !== null && house.getPositions().some((p) => p.keeps.includes(path!));
+  }
+
+  /**
    * ⭐ **The state this place is kept in** (sanitation D21): the worst soil
    * band among its surfaces — what a seat that `keeps` it is judged by at
    * the end of a shift, against {@link upkeep}.

@@ -1,0 +1,25 @@
+# The cobbled yard — south of the market, outdoor and unlit, floored in
+# granite setts, with the footing a street has: a cobble that has worked
+# loose, wet stone whenever rain has been on it, and ice in a frost. Walked by day in good
+# shoes it is a yard; run at night, wet, in loose boots, it puts you on your
+# face. ⚠ TEST-ONLY.
+extends: /world/testbed/place/street
+data:
+  shortDescription: testbed cobbled yard
+  keywords: [setts, cobbles, yard, testbed]
+  register: definite
+  longDescription: |
+    A square yard laid in granite setts, worn hollow where carts have turned. The market is to the north, a footpath leaves to the west, and to the south a door stands open on a bottle store.
+  coords: { x: -2, y: -2, z: 0 }
+  floor: { material: /stuff/idea/material/rock/granite, worked: true }
+  exits:
+    north:
+      destination: /world/testbed/place/market
+    south:
+      destination: /world/testbed/place/bottle-store
+    west:
+      destination: /world/testbed/place/footpath
+  props:
+    - /stuff/thing/footing/loose-cobble
+    - /stuff/thing/footing/wet-stone
+    - /stuff/thing/footing/ice

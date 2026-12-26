@@ -8,6 +8,8 @@ data:
   _materialPath: /stuff/idea/material/organic/leather
   constructionForm: hide
   mass: 1.4
+  # Hobnails bite where plain leather slides.
+  tread: 1.25
   # ⭐⭐ What a pair of boots is MADE OF (assembly D3): two uppers WELTED to
   # two soles — stitched, a needle and a tailor's band. ⭐⭐⭐ The soles are
   # the WEAR part (assembly AC 13): with no channel named, wear lands on

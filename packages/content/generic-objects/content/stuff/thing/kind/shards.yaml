@@ -1,0 +1,17 @@
+# ⭐ The SHARDS kind — a broken thing's pieces, lying where it broke.
+#
+# ABSTRACT: a kind, not a thing. It states what every heap of them does: it
+# stays (a step on it never uses it up), it is there for anybody to see, and
+# a bare foot that comes down on it is cut. A sole of shoe leather or stout
+# cloth turns it. Only a careful step — a sneak, by light — goes round it.
+abstract: true
+class: /platform/thing/Shards
+data:
+  standing: true
+  difficulty: 1.25
+  delivery:
+    channel: edge
+    energy: 0.5
+    # No site named: the foot that came down on it.
+    siteSelector: []
+  quantity: 1

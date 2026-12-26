@@ -162,6 +162,12 @@ export interface Wearable extends Slottable {
    * two facts are twins: both are what the CUTTING did to this cloth.
    */
   getSeamAllowance(): number;
+  /**
+   * What hobnails, studs or a cut sole do to the grip of a shoe — a multiple
+   * of its material's own. `1` for a plain sole.
+   */
+  getTread(): number;
+  setTread(value: number): void;
   setSeamAllowance(value: number): void;
 
   /**
@@ -375,6 +381,7 @@ export function WearableMixin<
       cutToFoot: { persistent: true, authorable: true },
       cutForSpecies: { persistent: true, authorable: true, authorPicker: 'Species', ref: 'identity:constituent' },
       seamAllowance: { persistent: true, authorable: true },
+      tread: { persistent: true, authorable: true },
     };
 
     /**
@@ -436,6 +443,15 @@ export function WearableMixin<
     }
     public setCutForSpecies(path: string): void {
       this.cutForSpecies = path;
+    }
+
+    /** See {@link Wearable.getTread}. */
+    public tread = 1;
+    public getTread(): number {
+      return this.tread;
+    }
+    public setTread(value: number): void {
+      this.tread = nonNegative('setTread', value);
     }
 
     /** Cloth folded into the seams — see {@link Wearable.getSeamAllowance}. */

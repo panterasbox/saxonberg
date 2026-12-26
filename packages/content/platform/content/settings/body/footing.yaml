@@ -1,0 +1,30 @@
+# footing — application settings shipped by the platform pack (the `settings`
+# kind: merge-missing). What a step's care loses and gains, where 1 is a sober
+# walk by day in shoes that fit, and what a fall does. Nothing here is a chance:
+# the same step on the same ground always comes out the same.
+settings:
+  # Loose shoes: per unit of looseness (a size too big is about 0.065).
+  - key: footing.looseCost
+    value: "4"
+  # A run is one unit of pace over a walk; a sneak is half a unit under it.
+  - key: footing.paceCost
+    value: "0.25"
+  - key: footing.slowGain
+    value: "0.3"
+  # Pitch black costs all of it, a very dim street six tenths.
+  - key: footing.darkCost
+    value: "0.4"
+  # Per g/dL of blood alcohol: 0.1 costs three tenths.
+  - key: footing.drinkCostPerBac
+    value: "3"
+  - key: footing.loadCost
+    value: "0.3"
+  - key: footing.seenGain
+    value: "0.15"
+  # MPa, times how whole the sole is. Leather is 20, canvas 5, a wool sock 3, skin 2.
+  - key: footing.soleTurnsHardness
+    value: "3.5"
+  - key: footing.fallEnergy
+    value: "1"
+  - key: footing.sprainAtEnergy
+    value: "1.5"

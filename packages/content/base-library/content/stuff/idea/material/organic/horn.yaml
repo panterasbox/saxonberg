@@ -24,6 +24,8 @@ data:
   # Mechanical response (MPa / MJ·m⁻³): harder than leather, far softer
   # than bone, and tough enough to survive being dropped on a flagstone.
   hardness: 60
+  # How it holds a foot, dry and wet (0 to 1).
+  grip: { dry: 0.5, wet: 0.3 }
   toughness: 6
   electricalConductivity: 1.0e-11
   # Water absorption (% of dry mass): horn takes up water and softens,

@@ -1,0 +1,11 @@
+# ⭐ SLICK footing — ground with nothing to hold: wet stone, ice, a spill.
+#
+# ABSTRACT: a kind, not a thing. How badly it goes is the sole's and the
+# ground's (each material's `grip`), dry or wet; `difficulty` is what a foot
+# that held nothing at all would need, and is how slippery a place runs.
+abstract: true
+extends: /stuff/thing/kind/footing
+data:
+  register: definite
+  underfoot: slick
+  difficulty: 1.1

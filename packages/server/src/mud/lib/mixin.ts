@@ -231,6 +231,15 @@ export interface FieldMetaEntry {
   /** The reciprocal field on the other side. Required for `symmetric`. */
   inverse?: string;
 
+  /**
+   * ⛔ **No row may state this field.** The applier refuses a row that does, at
+   * the mint and at go-live, and says so to the row's author; a record coming
+   * back keeps what it was. For a value the engine stamps that NAMES
+   * somebody — who left the glass a stranger was cut on — which an author
+   * could otherwise write against anyone.
+   */
+  neverAuthored?: true;
+
   /** Author-editable in the Studio. Was the `@authorable` TSDoc tag. */
   authorable?: true;
   /** Studio picker type for an authorable ref. Was `@authorable ref:<T>`. */
@@ -376,6 +385,8 @@ export const Mixins = {
   // A self-resolving trap/hazard — state + delivery + its own resolution,
   // sprung at the traverse (Mobile) or an interact (OpenController). No Api.
   Hazard: 'HazardMixin',
+  // A body that stands on the ground — its soles, its step, its fall.
+  Footing: 'FootingMixin',
   Detailed: 'DetailedMixin',
   Propertied: 'PropertiedMixin',
   CommandGiver: 'CommandGiverMixin',
@@ -1209,6 +1220,7 @@ export const MixinRefusals: Partial<Record<MixinName, string>> = {
   FoldableMixin: "{} doesn't fold",
   TearableMixin: "{} won't tear",
   HazardMixin: "{} isn't a trap",
+  FootingMixin: "{} doesn't stand on anything",
 
   // Fire & heat. ⚠ `CombustibleMixin`'s phrase carries the whole
   // `CombustibleMixin|BurnerMixin` alternation `light` declares — an

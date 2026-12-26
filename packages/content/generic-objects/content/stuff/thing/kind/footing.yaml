@@ -1,0 +1,13 @@
+# ⭐ The FOOTING kind — something a step can come to grief on, part of the
+# ground of the place that lists it.
+#
+# ABSTRACT: a kind, not a thing. A place lists the ones it has in its `props:`,
+# and a place that lists none trips nobody. Each says how it takes a foot
+# (`underfoot: catch` or `slick`), how much care clears it (`difficulty`, where
+# 1 is a sober walk by day in shoes that fit) and, if it is not always there,
+# when (`presence`).
+abstract: true
+class: /platform/thing/Hazard
+data:
+  standing: true
+  underfoot: catch

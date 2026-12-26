@@ -1,0 +1,15 @@
+key: the-careless-host
+title: The Careless Host
+reference: ours
+# Glass left on a floor somebody is supposed to keep, and a guest came down
+# on it. The record of the harm is the harm ledger's own; this is what it does
+# between the two of them. A floor nobody keeps is its walker's to watch.
+cast:
+  leaver: { is: person }
+  tripper: { is: person }
+plot:
+  - beat: tripped
+    roles: { tripper: tripper, leaver: leaver }
+    where: { kept: true }
+writes:
+  - { to: tripper, regard: -8, of: leaver }

@@ -24,7 +24,7 @@
  */
 
 /** ⭐ The vocabulary's version — bump it with any change to {@link DETECTED_BEATS}. */
-export const BEAT_VOCABULARY_VERSION = 3;
+export const BEAT_VOCABULARY_VERSION = 4;
 
 /** A detected beat's shape: the roles it binds, and whether a ledger keeps it. */
 export interface BeatShape {
@@ -102,6 +102,19 @@ export const DETECTED_BEATS = Object.freeze({
     description:
       'someone answered a report from a seat — a resolution, or an act on the report (the moderation record; v2). ' +
       'It names the resolver only: never the reporter, never the subject',
+  },
+  'hazard-left': {
+    roles: ['leaver', 'met'],
+    durable: true,
+    description:
+      'someone left a thing lying where another came to harm on it — found by that harm (the harm ledger; v4); ' +
+      'param `kept`, whether the floor was one somebody keeps',
+  },
+  tripped: {
+    roles: ['tripper', 'leaver'],
+    durable: true,
+    description:
+      'someone was tripped or cut by a thing another left lying (the harm ledger; v4); param `kept`, as `hazard-left`',
   },
   provide: {
     roles: ['provider', 'provided'],

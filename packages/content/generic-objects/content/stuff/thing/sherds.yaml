@@ -4,8 +4,9 @@
 # handful — stamped at the break with the body they were, and weighed as
 # it weighed. A potter grinds them back into grog.
 #
-# A `Scrap` stack (the salvage precedent): fungible, by mass.
-class: /platform/thing/Scrap
+# A heap by mass, as scrap is — and sharp: whoever comes over it barefoot is
+# cut, and it remembers who let the pot fall. A shod potter walks her own floor.
+extends: /stuff/thing/kind/shards
 data:
   shortDescription: handful of sherds
   keywords: [sherds, sherd, potsherd, potsherds, broken, pieces, shards]
@@ -14,4 +15,3 @@ data:
     them and the break showing the body beneath.
   _materialPath: /stuff/idea/material/ceramic/terracotta
   mass: 0.5
-  quantity: 1

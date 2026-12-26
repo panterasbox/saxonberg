@@ -32,6 +32,8 @@ data:
   # Mechanical response (materials-response): hard + tough, the
   # standard for swords and armor. MPa / MJ·m⁻³, marshalled.
   hardness: 600
+  # How it holds a foot, dry and wet (0 to 1).
+  grip: { dry: 0.35, wet: 0.12 }
   toughness: 200
   # Size and carrying D4: what a strap, a belt or a rail of it bears hung from.
   tensileStrengthMPa: 400

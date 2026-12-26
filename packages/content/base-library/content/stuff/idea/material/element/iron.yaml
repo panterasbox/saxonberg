@@ -18,6 +18,8 @@ data:
   electricalConductivity: 1.0e7
   # Mechanical response (materials-response): MPa / MJ·m⁻³, marshalled.
   hardness: 350
+  # How it holds a foot, dry and wet (0 to 1).
+  grip: { dry: 0.35, wet: 0.12 }
   toughness: 120
   # Size and carrying D4: what a strap, a belt or a rail of it bears hung from.
   tensileStrengthMPa: 200

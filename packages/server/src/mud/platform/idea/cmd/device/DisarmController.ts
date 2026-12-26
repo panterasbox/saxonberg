@@ -56,7 +56,7 @@ export default class DisarmController extends CommandController<DisarmModel> {
 
     const hazard = MqlApi.effectiveTarget(
       target,
-      (s): s is Stuff & Hazard => MixinApi.isHazard(s),
+      (s): s is Stuff & Hazard => MixinApi.isHazard(s) && !s.isStanding(),
     );
     if (!hazard) {
       this.reject(

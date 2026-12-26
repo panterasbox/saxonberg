@@ -817,6 +817,30 @@ fields and presence; `FootingMixin` (`stepClears`, `soleAt`, `takeFall`) on `Cre
 two broken rows; `ImpactSpec.by`; the footing hazard rows; the testbed yard and glass floor; beats `hazard-left`,
 `tripped` and the careless-host trope row. *Acceptance:* drive 10–13; the trap wire unchanged. *Commit:*
 `feat(wearables): the step, the fall and who left it`.
+✅ **Built 2026-12-26.** Decided on the way:
+- **`underfoot` is how a hazard takes a foot**: `catch` · `slick` · none (its delivery: glass). What it is called is
+  its own noun phrase, so a row states no second name.
+- **A slick hazard's `difficulty` scales what the sole fails to hold** (`difficulty × (1 − grip)`), so a place says how
+  slippery it runs (the author's surface); 1.1 is the commons' figure. What a foot meets is the hazard's own stuff when
+  it has any (ice, a spill), else the floor. Ice and water have no solid surface, so nothing holds them.
+- **Care:** 1 for a sober walk by day; a loose shoe × 4, a run −0.25, pitch black −0.4, 0.1 g/dL −0.3, the worst load
+  −0.3, a sneak +0.15, seen coming +0.15. The load is weighed last and only when it could decide: it was 5 of a step's
+  7 ms. A walk by day in shoes that fit clears everything the commons ships but broken glass.
+- **A sole turns glass by its hardness × how whole it is** (3.5 MPa: leather 20, canvas 5, a wool sock 3, skin 2), not by
+  the covering fold (D21): the fold knows an upper, not a sole, and canvas and leather sat either side of the wound floor
+  by a thousandth. A worn-through canvas shoe lets it in.
+- **Only a body in its own gait steps**: a rider, a thrown body and a swimmer meet no standing hazard; one step, one fall.
+- **The sprain passes the coverings** (`'wrenching'`, beside `'tearing'`): a boot does not stop an ankle turning.
+- **`fieldMeta.neverAuthored`** is P29's rule: the applier refuses the field at mint and go-live and tells the row's
+  author; a record restores it. `leftBy` names nobody or whoever is acting; `setPlacedBy` is the kit's.
+- **The beats come off the harm row** (`leftOn: kept | unkept`), so no beat seat is added and both are durable. A floor is
+  kept where a house rule expects anything of the place, its staff wash, or a seat keeps it (`Commons.keepsFloor`).
+- **A melting vessel slumps into its cast form**, not its broken one, now that glass has a broken one.
+- **The testbed's cobbled yard is a new place** (`place/setts`, south of the market), not the old yard: a dozen drives
+  sleep, strew and graze on the yard's earth. Off it, a footpath (curb, root, step, spill) and a bottle store that keeps
+  what is left in it. W6's mare walks there.
+- `drop` of somebody's shards makes them the dropper's; broken glass is anybody's to pick up; `disarm` and a following
+  pet's balk are for traps only.
 
 **W5 — The ground on the foot.** D22. `tread`; `blister`; `callus`; filth onto feet; cold underfoot; footfall; the
 dragonborn's and the cat's sole forms; the barefoot Cast derivation. *Acceptance:* drive 7, 14–16. *Commit:*

@@ -80,8 +80,8 @@ export { CHANNELS, Channels } from '../platform/idea/Condition';
  * An **energy** insult — a materials-response `Channel` (edge / point /
  * blunt through the mechanical fold, or `heat` through the insulation fold),
  * resolved outside-in through the covering stack into the tissue (yielding
- * BOTH the trauma type and its severity), or the `'tearing'` passthrough
- * (magnitude-only → avulsion). The magnitude is an `energy` scalar.
+ * BOTH the trauma type and its severity), or a passthrough (magnitude
+ * only): `'tearing'` → avulsion, `'wrenching'` → sprain. The magnitude is an `energy` scalar.
  */
 export interface EnergyInflictSpec {
   /**
@@ -285,8 +285,9 @@ export class ConditionApi {
    * residual meet the site's tissue — yielding BOTH the {@link Trauma}
    * *type* (edge→laceration, point→puncture, blunt→fracture/contusion,
    * heat→burn) AND its *severity*; a fully-attenuated blow lands no wound
-   * (`afflicted: false`, a truthful "deflected"). For the `'tearing'`
-   * passthrough, maps magnitude straight to an avulsion. Stamps the
+   * (`afflicted: false`, a truthful "deflected"). For a passthrough
+   * (`'tearing'`, `'wrenching'`), maps magnitude straight to an avulsion or a
+   * sprain. Stamps the
    * context-derived inflicter, runs the trauma's `onset`, and stamps the
    * reconcile-on-read `tickedAt` anchor. No-op-afflict when `target` is not
    * a wound-able body.

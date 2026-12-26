@@ -62,7 +62,7 @@ export const brain = class {
       // anything, and it tells you nothing.
       if (MixinApi.isContainer(wherever)) {
         const balks = [...wherever.getContents()].some(
-          (thing) => MixinApi.isHazard(thing) && thing.isArmed(),
+          (thing) => MixinApi.isHazard(thing) && !thing.isStanding() && thing.isArmed(),
         );
         if (balks) {
           MessageApi.scene(host)

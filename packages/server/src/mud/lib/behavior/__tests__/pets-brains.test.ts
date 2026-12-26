@@ -275,7 +275,7 @@ describe('follows', () => {
   });
 
   it('⚠⚠ balks at an armed hazard, and the line names no cause', async () => {
-    const trap = { stuffId: 'trap', isArmed: () => true } as unknown as Stuff;
+    const trap = { stuffId: 'trap', isArmed: () => true, isStanding: () => false } as unknown as Stuff;
     const here = room('here');
     const there = room('there', [trap]);
     link(here, there);

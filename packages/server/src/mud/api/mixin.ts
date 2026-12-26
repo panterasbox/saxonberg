@@ -138,6 +138,7 @@ import type { Elimination } from '../lib/metabolism/Elimination';
 import type { Eating } from '../lib/metabolism/Eating';
 import type { Buoyant } from '../lib/encumbrance/Buoyant';
 import type { Exerting } from '../lib/exertion/Exerting';
+import type { Footing } from '../lib/ground/Footing';
 import type { Thermal } from '../lib/thermal/Thermal';
 import type { Launcher } from '../lib/combat/Launcher';
 import type { ThermalRegulation } from '../lib/thermal/ThermalRegulation';
@@ -1336,6 +1337,12 @@ export class MixinApi {
   /** Is `obj` a self-resolving trap/hazard (springs at a traverse/interact)? */
   public static isHazard(obj: Stuff): obj is Stuff & Hazard {
     return this.hasMixin(obj, Mixins.Hazard);
+  }
+
+  /** Does `obj` stand on the ground — has it a step to take and a fall to have? */
+  @CallSecurity(SecurityPolicies.Public)
+  public static isFooting(obj: Stuff): obj is Stuff & Footing {
+    return this.hasMixin(obj, Mixins.Footing);
   }
 
   public static isDetailed(obj: Stuff): obj is Stuff & Detailed {

@@ -90,6 +90,10 @@ help: |
   `testharness garment <row> <size>` puts a garment in your hands, cut to
   that size of your own people.
 
+  `testharness hazard <row> here` lays a hazard on the floor you stand on
+  (`/stuff/thing/broken-glass`, `/stuff/thing/footing/loose-cobble`); with
+  `by <who>` it says that person left it, and a harm it does is on them.
+
   `testharness soil-moisture <pot> <fraction>` sets a pot's soil to that
   fraction of the water it holds (0 is bone dry).
 
@@ -419,6 +423,25 @@ subcommands:
       - name: size
         type: string
         required: true
+  hazard:
+    controller: /platform/idea/cmd/system/testharness/environment/TestHarnessHazardController
+    description: "Lay a hazard on the floor here: `hazard <row> here [by <who>]`"
+    args:
+      - name: row
+        type: string
+        required: true
+      - name: where
+        type: enum
+        values: [here]
+        required: true
+      - name: preposition
+        type: enum
+        values: [by]
+        required: false
+      - name: who
+        type: object
+        required: false
+        scope: ["reachable", "online"]
   body-sever:
     controller: /platform/idea/cmd/system/testharness/body/TestHarnessBodySeverController
     description: "Take a part off by a real avulsion: `body-sever <body> <part> [heat|corrosion]` — the third word seals the stump"

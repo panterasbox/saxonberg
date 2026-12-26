@@ -850,10 +850,12 @@ async function crossExit(
   // methods-only contract. Fires on walked/ridden/conveyed entry only —
   // teleport arrival uses `autoLookOnArrival`, a different path.
   const hazardSeen = new Set<Stuff>();
+  // One step, one fall: a body its own step put down meets nothing more.
+  let down = false;
   const considerHazard = (cand: Stuff): void => {
-    if (hazardSeen.has(cand)) return;
+    if (down || hazardSeen.has(cand)) return;
     hazardSeen.add(cand);
-    if (MixinApi.isHazard(cand)) cand.resolveTraversal(mover, mode);
+    if (MixinApi.isHazard(cand)) down = cand.resolveTraversal(mover, mode);
   };
   considerHazard(destination as unknown as Stuff);
   if (MixinApi.isContainer(destination)) {

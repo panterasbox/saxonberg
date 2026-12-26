@@ -57,6 +57,9 @@ export const GYM_TESTS = [
   // bodies, CPU per group. A benchmark shaped like a test — it prints the
   // table a perf change argues with, and pins only what each group reads.
   "src/mud/platform/idea/api/__tests__/RecognitionLogic.look.bench.test.ts",
+  // ⭐ The crossing bench (wearables): one body's own step into a crowded
+  // room, CPU per crossing — the hot path every NPC's routine runs.
+  "src/mud/lib/spatial/__tests__/Mobile.crossing.bench.test.ts",
 ];
 
 /**

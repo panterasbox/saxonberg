@@ -40,6 +40,7 @@ import {
   type CompetenceReport,
   type LightPinReport,
   type GarmentReport,
+  type HazardReport,
   type ReserveReport,
   type MeasureReport,
   type TraitReport,
@@ -73,6 +74,7 @@ export type {
   LightPinReport,
   MeasureReport,
   GarmentReport,
+  HazardReport,
   ReserveReport,
   TraitReport,
   BeatReport,
@@ -362,6 +364,17 @@ export class TestHarnessApi {
   public static measureBody(body: string, statureM: number | null, footM: number | null): Promise<MeasureReport> {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'measureBody', () =>
       logic().measureBody(body, statureM, footM), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * ⭐ A hazard laid on the floor `body` stands on — a loose cobble, broken
+   * glass — left there by `by` when one is named, as if they had let it fall.
+   */
+  @TestOnly('In a test world, lay a hazard with `testharness hazard <row> here [by <who>]`.')
+  public static layHazard(body: string, row: string, by: string | null = null): Promise<HazardReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'layHazard', () =>
+      logic().layHazard(body, row, by), { acting: { system: 'test-harness' } },
     );
   }
 
