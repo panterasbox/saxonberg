@@ -778,16 +778,18 @@ the other.**
 
 ### ⭐⭐⭐ The arc, worked through: *The Coat* (2026-12-26) **[DECIDED: the owner, "he sells it, that feels true, write it down"]**
 
-The first arc designed end to end, chosen because it sits on Market Street and in the bar, starts with an ordinary
-kindness, and exercises an arc, a quest and a scripture at once ([faith-slate](../society/faith-slate.md) § *A religion
+⛔ **Played out in the test harness, never on Market Street** (the owner, 2026-12-26: Market Street supports the bar and
+lounge, *"that's its only job"*; ideas are tried in the test harness). It adds no content to the launch world.
+
+The first arc designed end to end, chosen because it starts with an ordinary kindness and exercises an arc, a quest and a scripture at once ([faith-slate](../society/faith-slate.md) § *A religion
 is a library of stories*).
 
 **The question it asks: was it still a gift once you wanted something for it?**
 
-1. **The cold night.** On Market Street a man blows on his hands. He asks for nothing. The player may give him a coat,
+1. **The cold night.** On a street in the test world, a man blows on his hands. He asks for nothing. The player may give him a coat,
    buy him soup, or walk past; walking past is never held against them. Giving the coat closes *The Gift* (ships) and
    opens the arc.
-2. **The story gets out.** Days later an old woman at the bar tells it wrong: the giver gave their *only* coat and
+2. **The story gets out.** Days later an old woman tells it wrong to a room: the giver gave their *only* coat and
    walked home in the snow. The giver may **set it straight**, **let it stand**, or **take the credit** and improve it.
 3. **What became of the coat.** The man hears the story too, and the street now knows him as the man who needed a coat.
    - ⭐ **By default he sells it.** He needed the money more than the coat; the player decides what they think of him.
@@ -808,7 +810,7 @@ never invent a crime.
 
 **What it needs:**
 - **rows:** about five small tropes (the tall tale, setting it straight, taking the credit, passing it on, selling the
-  gift), two named `Cast` characters (unnamed so far; the matcher writes nothing onto an `Extra`) and their scenes;
+  gift), two `Cast` characters (the matcher writes nothing onto an `Extra`) and their scenes, as test fixtures;
 - **code:** a wider `tell` (it ships, but fires only for introducing oneself), NPCs who remember and repeat a story (the
   tropes slate's incident memory), and the arc matcher;
 - **without the authored parts**, a coat passed between players could still reach most of the endings.
