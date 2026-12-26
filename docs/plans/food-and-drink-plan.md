@@ -1657,6 +1657,10 @@ leather jerkin, bailer, liner, timber set, salted hide. ⚠ `heat` and `plate` a
 · *You've worked out how to make Steep barley — the recipe is yours now.*, with nothing to `try`, because steeping is already one act.
 ⚠ **Found, not mine:** Crowsfoot's iron standpipe holds no water (`fill bucket from standpipe`: *doesn't hold liquid*), so a maltster there has to carry it in.
 
+**Assigned by the lead after W6b (2026-12-26, owner away).** White must and lager wort can never be learned by hand (each asks for the same things as its red or ale twin) → **W12**: a white
+grape and a pale malt, both true to what they are. The three held-back cookware rows (grill, steamer, mortar) → **W13**, each with the recipe that first asks for it. Crowsfoot's dry
+standpipe and the thirty non-food recipes only a rostered hand can teach → a `deferred` issue at the MR. W6b's four chosen lines are listed for the owner above.
+
 **W7 — dividing.** D28–D31. *Also D69* (`get` a portion). *Files:* `S/lib/craft/{Portioned,Cuttable}.ts`, `S/platform/thing/PortionedFood.ts`,
 `S/lib/mixin.ts` (`Mixins.Portioned`), `CutController`, `SplitController`, `P/cmd/ground/split.yaml` (help),
 `C/trade-dairying/src/thing/Wheel.ts` + `wheel.yaml`, `C/trade-baking/src/thing/Loaf.ts` + loaf rows,
