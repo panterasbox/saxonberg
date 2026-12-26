@@ -979,7 +979,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
         graceMs,
         () => {
           this.dropGrace = null;
-          if (this.isDestroyed() || this.isConnected() || !this.sessionActive) return;
+          if (this.isDestroyed() || !this.isLinkdead() || !this.sessionActive) return;
           this.sessionActive = false;
           EventApi.emit(Events.PlayerLoggedOut, { playerId: this.getPlayerId() });
           this.retireSignedOutBody().catch((err: unknown) =>
