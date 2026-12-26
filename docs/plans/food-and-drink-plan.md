@@ -1437,6 +1437,11 @@ Raw meat is liked less than it was (*good*, not *delicious*).
 herbs (`EdibleHerb`) have no kinetics, so a boiled herb does not fade yet. ⚠ A pot of stew on a roaring stove never boils dry: a mixture has no boil of its own. ⚠ The one-shot records the recipe's heat as `cookedAtK` and
 the hand build the fire's, as before this wave: the flavor extents agree, that figure does not.
 
+**Assigned by the lead after W4 (2026-12-25, owner away).** A shop loaf merely warmed may read *It is raw.* on `look` → **W6**, with the hand-made loaf. Herbs that do
+not fade when boiled (`EdibleHerb` has no kinetics) → **W10b**. A stew that never boils dry and the two routes' differing `cookedAtK` → **W6** looks at the second while it
+does stages; the first stays as shipped (no wave needs it). (`lint:wiki-reveal`, tried in W4, is not a gate: no such script.)
+**For the owner to read at review:** W4's new taste and smell words (listed above).
+
 **W5 — the mouth's other senses.** D16–D19, the burnt-tongue affliction row and its taste gate (G9's numbers as
 settings). *Files:* `C/platform/content/kinds/craft/sensation.yaml`, `S/lib/perception/{Sensation,Flavor}.ts`, the
 catalogue, `S/lib/material/Edibility.ts`, `TasteModality`, `Palate.ts` (notes only), taste's word tables,
