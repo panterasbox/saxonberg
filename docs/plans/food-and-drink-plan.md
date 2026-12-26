@@ -1288,6 +1288,12 @@ alone.
 `doseFor`), `CraftingLogic.topUpBatch` (a new `Freshness.blendLoads` call to rename to `MaterialApi.blendSpoilageLoads`), `ManualBuild`'s pour (one line). Its edits to
 `inoculateInputs`, `resolveSpoilage`, `itemPartKg` and `buildSpoilage` are untouched here.
 
+**Assigned by the lead after W2 (2026-12-25, owner away).** A solid that keeps no formed toxin launders spoiled dough into a sound loaf → **W4**, with
+D14: the piece's field holds smoke *and* formed toxins, written by `stampBatch`, read by `ingestPayload()`, and it names the maker as a pool's does.
+*Contains: salt-poisoning* on a plate of brined roots → **W16**, with the salt reserve (D63): the label prints a dose only when it could do harm, as the poisons
+already read. W2 lead check: `lint:folders`, `:reachability`, `:bills`, `:producers` exit 0.
+**For the owner to read at review:** compound gin gained water and juniper oil; tallow, scalded milk and ricotta lost a heat ceiling no kitchen fire can meet.
+
 **W3 — amounts and mass.** D7, D8. `routeIntake` by amount; `referenceMgPerKg` per route; `eat` and
 `Bonded.eatFood` both take mass through `takeBite`; arm N of the gate at its census. *Files:*
 `S/lib/metabolism/{Metabolic,Eating}.ts`, `S/lib/husbandry/Bonded.ts` (arithmetic shared, behavior pinned),
