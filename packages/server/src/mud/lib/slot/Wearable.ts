@@ -668,8 +668,10 @@ export function WearableMixin<
       if (!species || !plan) return UNMEASURABLE;
       const planPath = plan.getTemplatePath() ?? '';
 
-      // It goes where this body has nothing for it to go on (a shoe, over a hoof).
-      if (MixinApi.isSlotted(wearer) && this.getSlotClaim(planPath).some((slot) => wearer.getSlotSpec(slot) === null)) {
+      // It goes where others of this shape have a slot and this body has none (a shoe, over a hoof).
+      const own = wearer.getBody();
+      const claims = this.getSlotClaim(planPath);
+      if (own !== null && plan.getSlots().some((s) => claims.includes(s.name) && !own.getSlots().some((o) => o.name === s.name))) {
         return { ...UNMEASURABLE, wrongBody: true, refused: true };
       }
 

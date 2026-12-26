@@ -5077,7 +5077,7 @@ async function fitImpl(req: FitRequest): Promise<FitOutcome> {
     if (!tools.some((t) => t.hasCapability('striking'))) return { ok: false, reason: 'missing-tool', detail: 'striking' };
     const fitted = whole.fitShoe(part, maker);
     if (fitted === null) return { ok: false, reason: 'no-line', detail: '' };
-    if (fitted.came !== null) ContainmentApi.move(fitted.came, maker as Stuff & Container);
+    if (fitted.came !== null && MixinApi.isContainer(maker)) ContainmentApi.move(fitted.came, maker);
     return { ok: true, arm: 'replace', whole, part: 'shoe', replaced: 1, returned: fitted.came, words: fitted };
   }
   if (!MixinApi.isAssembled(whole)) {

@@ -924,11 +924,21 @@ the farrier shoes horses and hooved people`.
   world to reshoe one, and flat iron is worse on wet stone. `DraftAnimal.shod:` is there for a row that wants it.
 - **An `equine` species kind** holds what the horse, the mule and the pit pony pasted; the row-repeats idea ceiling came down 17.
   Carcasses of the four hoofed rows lose the hooves' 0.8 % and nothing else moves.
-- **`ride <way>` bound a mount, never a way**, so nobody could ride through an exit; it binds as `drive` and `go` do now.
+- **Nobody could ride through an exit**, for two reasons, both fixed: the `ride` view bound a mount and never a way, and the
+  act asked the way whether it takes a mode called `ride`, which none does. It asks for the beast now, in the beast's mode.
+  ⚠ A third is left for the shipped rows: `Mountable` seats a rider in `mount:1`, and a four-legged body's slot is `back:1`,
+  so the draft horse, the mule and the pit pony refuse *You can't fit on it*. The testbed's mare says `mountSlot: back:1`.
+- **A beast is shod in `onCreate`, after its record**: shod before it, its hooves were full and the whole record was refused
+  (the drive's restart found it: she came back sound, with no halter).
 - **The farrier's shed is a new place** east of the cobbled yard: the works' door is 1.4 m high and a horse is 1.75. The yard's
   wet stone is a row of its own (`difficulty: 1.5`, setts polished by carts): iron slips there at a walk by day, studs and
   boots hold. The commons' stays 1.1, so a street does not throw everybody at night.
 - **An animal is *she* or *he* by its sex in these lines only**; elsewhere it is *it* as shipped.
+- **Seen on the wire** (one world, kept): 17b; 17c, with a satyr and a centaur of each kind, player and Extra; shoes, seat and
+  horn over a restart, the mare's and two people's; 17a led, thrown, lame, reshod and sound, and the wet and dry setts in
+  plain and studded iron; 15's callus over its restart; `repair` 7, 8 and off shift; `controllers-are-io` 12e. ⚠ **Not yet:**
+  17a's ridden half. Its last cause was found after the wave's two boots, and unit tests hold it (`horseshoe.test`, *the paths
+  a horse goes by*). Run `-t 'the yard is bare|17a: a loose'` on the next first boot.
 
 **W7 — The launch world and the door.** D24. Market Street's and Dave's floors and props; `footwear` norm; the two
 arrival beats; the honored-custom trope; a testbed house rule. *Acceptance:* drive 12, 17, 18. *Commit:*

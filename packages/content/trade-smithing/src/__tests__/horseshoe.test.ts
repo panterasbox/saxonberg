@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Horseshoe from '../thing/Horseshoe';
 import DraftAnimal from '@saxonberg/server/mud/platform/agent/DraftAnimal';
 import Extra from '@saxonberg/server/mud/platform/agent/Extra';
+import Garment from '@saxonberg/server/mud/platform/thing/equipment/Garment';
 import Floor from '@saxonberg/server/mud/platform/thing/Floor';
 import Fauna from '@saxonberg/server/mud/lib/species/Fauna';
 import Exit from '@saxonberg/server/mud/lib/boundary/Exit';
@@ -155,6 +156,17 @@ describe('a hoof takes a shoe, and no foot does', () => {
     expect(looks(s, s)).toMatch(/You are shod\.(?! Your)/);
     // Nothing to dress, all the same: a horse in iron is not dressed.
     expect(looks(h, s)).not.toMatch(/dressed|turned out|wearing|got up/i);
+  });
+
+  it('⭐ a pair made to a foot goes on nothing that stands on hooves, and there is no foot there to measure', () => {
+    const s = satyr();
+    const pair = makeStuff(() => new Garment());
+    pair.setSlotClaim('/stuff/idea/species/BodyPlan/biped', ['feet']);
+    expect(pair.fitOn(s)).toMatchObject({ refused: true, wrongBody: true });
+    pair.setSlotClaim('/stuff/idea/species/BodyPlan/biped', ['torso']);
+    expect(pair.fitOn(s).wrongBody).toBe(false);
+    expect(s.bornMeasure('foot')).toBeNull();
+    expect(s.getFootLength()).toBeNull();
   });
 
   it('⭐ by hand it goes to the first bare hoof, near fore first, then to a loose one, which comes off; else nowhere', () => {
