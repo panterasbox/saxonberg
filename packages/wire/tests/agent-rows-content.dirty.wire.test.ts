@@ -246,16 +246,22 @@ suite('⭐ wearables 17 — the ground in the launch world', () => {
 
   it('Market Street: the setts, the loose cobble and the wet are there to read, and nobody who walks comes to grief', async () => {
     newcomer = await Session.open(uniqueHandle('ar-street'), { startLocation: CORNER });
-    expectOk(await newcomer.cmd('testharness weather-pin rain'));
-    let floor = squash(await newcomer.prose('look floor'));
-    for (let i = 0; i < 4 && !/Water stands in a film/.test(floor); i++) {
-      await advanceWorldClock('2h');
-      floor = squash(await newcomer.prose('look floor'));
-    }
-    console.log(`17, the street: ${floor}`);
-    expect(floor).toMatch(/granite, set as paving\./);
-    expect(floor).toMatch(/One cobble sits loose and proud of the rest, with a gap all round it\./);
-    expect(floor).toMatch(/Water stands in a film over the stone and takes the light\./);
+    // A pin is what the sky has been doing all along, the winter just gone included; the ground follows when the
+    // weather next turns, inside six hours.
+    const groundAfter = async (sky: 'clear' | 'rain', lies: RegExp): Promise<string> => {
+      expectOk(await newcomer.cmd(`testharness weather-pin ${sky}`));
+      let floor = squash(await newcomer.prose('look floor'));
+      for (let i = 0; i < 4 && !lies.test(floor); i++) {
+        await advanceWorldClock('2h');
+        floor = squash(await newcomer.prose('look floor'));
+      }
+      console.log(`17, the street, ${sky}: ${floor}`);
+      expect(floor).toMatch(lies);
+      expect(floor).toMatch(/One cobble sits loose and proud of the rest, with a gap all round it\./);
+      return floor;
+    };
+    await groundAfter('clear', /granite, set as paving\./);
+    await groundAfter('rain', /Water stands in a film over the stone and takes the light\./);
     // In the shoes they were issued, there and back in the rain, whatever the hour.
     for (const way of ['east', 'east', 'west', 'west']) expect(await crossing(newcomer, `walk ${way}`), way).not.toMatch(FELL);
     // …and with every lamp out.
@@ -305,10 +311,11 @@ suite('⭐ wearables 18 — a house rule: shoes off', () => {
   it('in shoes and out of them, both walk in; the holder thinks better of the one who took them off', async () => {
     const clerk = await at(TOWPATH, uniqueHandle('ar-clerk'), [REALM]);
     const town = await ev<unknown>(`ParcelApi.coveringParcelOfSync('${COTTAGE}').getOwner()`, REALM, clerk);
-    const holder = await Session.open(uniqueHandle('ar-holder'), { startLocation: `${COTTAGE}/place/room`, wizard: true, committees: [REALM], parcels: [COTTAGE] });
+    // ⚠ No seat on the town's committee: one who holds it that way is given no title of their own.
+    const holder = await Session.open(uniqueHandle('ar-holder'), { startLocation: `${COTTAGE}/place/room`, wizard: true, parcels: [COTTAGE] });
     const id = async (s: Session): Promise<string> => String(((await s.query('me', { fields: 'ref' })) as Array<{ stuffId: string }>)[0]!.stuffId);
     const host = await id(holder);
-    const regard = async (of: string): Promise<number> => ev<number>(`StuffApi.findById('${host}').regardFor(StuffApi.findById('${of}'))`, REALM, holder);
+    const regard = async (of: string): Promise<number> => ev<number>(`StuffApi.findById('${host}').regardFor(StuffApi.findById('${of}'))`, COTTAGE, holder);
     try {
       expectOk(await holder.cmd('testharness light lit'));
       const came: Array<{ said: string; regard: number }> = [];
@@ -319,7 +326,7 @@ suite('⭐ wearables 18 — a house rule: shoes off', () => {
         const said = await crossing(s, 'go door');
         await new Promise((r) => setTimeout(r, 3_000));
         came.push({ said, regard: await regard(me) });
-        expect(await ev<boolean>(`StuffApi.findById('${me}').getContainer() === StuffApi.findById('${host}').getContainer()`, REALM, holder), 'let in').toBe(true);
+        expect(await ev<boolean>(`StuffApi.findById('${me}').getContainer() === StuffApi.findById('${host}').getContainer()`, COTTAGE, holder), 'let in').toBe(true);
         s.close();
       }
       console.log(`18: ${JSON.stringify(came)}`);
@@ -346,15 +353,18 @@ suite("⭐ wearables 12 — Dave's floor, and who comes to grief on it", () => {
     console.log(`12, the room: ${squash(await founder.prose('look here'))}`);
   }, 900_000);
 
-  it('⭐ nobody who works there is cut or slips, whoever is on; a guest in shoes is not; a bare foot is, and nobody is blamed', async () => {
+  it('⭐ nobody who works there would be cut or slip, whoever is on', async () => {
     const staff = await ev<Record<string, { spill: boolean; glass: boolean }>>(
-      `Object.fromEntries(['tolla','ambrose','wren','bev','jory','dave','stew'].map((n) => StuffApi.findByTemplatePath('/world/lounge/agent/' + n)).filter(Boolean).map((b) => [b.getTemplatePath().split('/').pop(), { spill: b.stepClears(${byPath(SPILL)}, 'walk'), glass: b.stepClears(${byPath(BOTTLE)}, 'walk') || b.footOpenToEdge() === null }]))`,
+      `Object.fromEntries(['tolla','ambrose','wren','bev','jory','dave','stew'].map((n) => StuffApi.findByTemplatePath('/world/lounge/agent/' + n)).filter(Boolean).map((b) => [b.getTemplatePath().split('/').pop(), { spill: b.stepClears(${byPath(SPILL)}, 'walk'), glass: [b.stepClears(${byPath(BOTTLE)}, 'walk'), b.footOpenToEdge() === null].some(Boolean) }]))`,
       LOUNGE,
     );
     console.log(`12, the staff: ${JSON.stringify(staff)}`);
     expect(Object.keys(staff).length).toBeGreaterThanOrEqual(6);
     for (const [who, kept] of Object.entries(staff)) expect(kept, who).toEqual({ spill: true, glass: true });
+  }, 300_000);
 
+  it('a guest in shoes walks over it; a bare foot is cut, and nobody is blamed', async () => {
+    await watchWhen(true, false);
     const s = await Session.open(uniqueHandle('ar-guest'), { startLocation: BAR });
     expect(await crossing(s, 'walk south')).not.toMatch(FELL);
     const shod = await crossing(s, 'walk north');

@@ -804,6 +804,11 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
     onLooker = await player('wear-yard', SETTS);
     expectOk(await onLooker.cmd('testharness light lit'));
     await groundAfter(onLooker, 'clear', /set as paving\.(?!.*(Snow|ice))/);
+    // Fed and watered before the morning's jump: nobody else here sees to them.
+    for (const who of [MARE, FARRIER]) {
+      const id = await ev<string>(wiz, `${byPath(who)}.stuffId`);
+      for (const need of ['satiation', 'hydration']) expectOk(await wiz.cmd(`testharness pool #${id} ${need} 100`));
+    }
     await advanceToHour(9);
     groom = await Session.open(name, { startLocation: SHED });
     open.push(groom);

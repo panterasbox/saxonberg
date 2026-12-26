@@ -959,6 +959,8 @@ arrival beats; the honored-custom trope; a testbed house rule. *Acceptance:* dri
 - **A sock is no shoe** (`Footing.isShod`), by the rule that already tells a sock from a boot: a knit that gives.
 - **The reference rule is the towpath cottage's** (`/world/terminus/law/`), not the testbed's: a pack ships a `law` only at
   its own root, and ⚠ **nobody in the game can write a NEW law document** (the CMS makes scripts only).
+- **A made body stands on what it is made of** (`soleAt`): Stew read human skin off the biped plan, and the drive's staff
+  check found the bottle would have cut him on his round.
 - `NormClause` and `normAt` hold their dimensions as a list, so the next one is a word and a check.
 
 **W8 — The wrist and the mechanism.** D25, D27, the rest of D26. Wrist slots and `wear --left|--right`; drift and

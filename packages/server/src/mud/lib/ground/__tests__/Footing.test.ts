@@ -7,6 +7,7 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import type Fauna from '../../species/Fauna';
+import ConstructedPerson from '../../../platform/idea/species/ConstructedPerson';
 import { Creature } from '../../creature/Creature';
 import { MobileMixin } from '../../spatial/Mobile';
 import { CarryingMixin } from '../../slot/Carrying';
@@ -303,6 +304,22 @@ function glass(by: Walker | null): Shards {
 }
 
 describe('broken glass, and who left it', () => {
+  it('⭐ a made body walks over it on what it is made of: steel is a sole, whatever its plan says of skin', async () => {
+    const kind = makeStuff(() => new ConstructedPerson());
+    kind.setBodyPlan(peoples.human.getBodyPlan()!);
+    kind.setAdultMass(95);
+    kind.setStature(1.8);
+    stampTemplatePathForTest(kind, '/stuff/idea/species/footing-made');
+    const c = walker();
+    c.setSpecies(kind);
+    c.setMaterial(mat(() => new Stone(), 'steel', 700, { dry: 0.35, wet: 0.12 }));
+    expect(c.soleAt('body.leg.left.foot').material?.getName()).toBe('steel');
+    expect(c.footOpenToEdge()).toBeNull();
+    await cross(c, [glass(null)]);
+    expect(wounds(c)).toEqual([]);
+    expect(said.self.join(' ')).not.toMatch(/step on broken glass/);
+  });
+
   const flush = async (): Promise<void> => {
     for (let i = 0; i < 30; i++) await new Promise((r) => setImmediate(r));
   };
