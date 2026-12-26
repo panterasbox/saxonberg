@@ -663,12 +663,13 @@ export class LocomotionLogic extends ApiLogic {
         actor.exertTraverse(mode);
       }
       // ⭐ What the ground it came over does to its feet, and to what is on
-      // them: the same crossings, for the same reason.
-      if (MixinApi.isFooting(actor) && MixinApi.isContainable(actor)) {
-        const place = actor.getContainer();
-        const floor = place !== null && MixinApi.isAdornable(place) ? place.getFloor() : null;
-        const across = place !== null && place.isPlace() ? place.getLinearExtent() : null;
-        if (floor !== null) actor.tread(floor, across ?? NOMINAL_STEP_M, mode);
+      // them: the same crossings, for the same reason. A body whose crossing
+      // took it out of the world (the wardrobe's door) stands on nothing.
+      const place = MixinApi.isContainable(actor) ? actor.getContainer() : null;
+      if (place && MixinApi.isFooting(actor) && MixinApi.isAdornable(place)) {
+        const floor = place.getFloor();
+        const across = place.isPlace() ? place.getLinearExtent() : null;
+        if (floor) actor.tread(floor, across ?? NOMINAL_STEP_M, mode);
       }
       // Wound limp — a severity-gated endurance drain from a locomotor
       // laceration/avulsion, composed at the same universal self-powered

@@ -859,6 +859,30 @@ two broken rows; `ImpactSpec.by`; the footing hazard rows; the testbed yard and 
 **W5 — The ground on the foot.** D22. `tread`; `blister`; `callus`; filth onto feet; cold underfoot; footfall; the
 dragonborn's and the cat's sole forms; the barefoot Cast derivation. *Acceptance:* drive 7, 14–16. *Commit:*
 `feat(wearables): bare feet, blisters and calluses`.
+✅ **Built 2026-12-26.** Decided on the way:
+- **The floor trodden is the one come into**, over that place's linear extent (4 m in most of the world), so an ice
+  floor aches as you walk onto it. A place with no size of its own counts 3 m.
+- **The dials, in metres of 4 m crossings** (`footing.*`): a blister at 200 m of a tenth too tight, so a size too small is
+  some 270 m (68 crossings); a soft sole raw after 150 m of gravel, 375 of setts, never of boards or earth; a foot frozen
+  after 120 m of ice; a callus hard as leather after 7.2 km of the roughest ground or 29 of the softest, half gone in 20
+  game days shod; a sole lasts 3 km of gravel per MPa: canvas 15 km (37 of setts), leather 60 (150).
+- **A shoe that says nothing of its fit rubs nothing**: the blister's threshold is the fit words' own (5 %), so D6a holds
+  by construction. A test walks all eight peoples, feet from three deviations short to three long, ten kilometres each.
+- **NPCs, by arithmetic:** nobody shipped patrols or wanders; at 500 crossings a day, all of it setts, a canvas pair
+  loses 37 % in a week and no heel rubs. A barefoot person starts at 100 and goes nowhere below while barefoot.
+- **No sole field on a species, and no `form`**: a foot's outside is a sole when it is as hard as one (4 MPa: skin 2, hide
+  5, scale 20, keratin 55). `form` is the covering form a blow meets, so stating `scale` there would have been armor.
+  An animal's foot is its own sole; nothing rubs it and it grows no callus.
+- **The callus is installed at the first bare step**, not at birth, so a body that never goes barefoot carries none.
+- **`rub` is three numbers** (heel, sole, chill), not a site map: a pair of shoes and a pair of feet go together.
+- **Two new passthrough insults** (`chafing`, `scraping`) raise the blister; which one it was is what `look` words.
+- **A row says barefoot by taking its shoes off** (`costume: { remove: shoes }`); the hard soles follow from it.
+- `walkedM` / `walkedDay` are not built: nothing in this wave reads them (W10's smartwatch does).
+- **Gravel is a new commons material** and two testbed places are floored in it.
+- *Your feet is filthy* said a footless grammar before this wave; it is *are* now. The dirt's own word follows it
+  (*filthy, muddy*), as the shipped line does.
+- ⚠ **A bare foot lowers `emissionAt` a band, and nothing in the game reads that level** (nor the clanking gear beside it):
+  `sneak`'s own edge is `modeAttention`, a sleeper's is `motionExposure`. Written in `size-and-carrying`, open since.
 
 **W6 — Hooves and horseshoes.** D23. Module `slots:`; `hoof-cloven`; hoof modules on the horse rows; `horn`;
 `Horseshoe`, its recipe and rows (plain, studded, two-piece); `fit` on a body; `shoeing`; Garrick and his tariff; the

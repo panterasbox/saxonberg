@@ -110,7 +110,7 @@ describe('pain — the felt read', () => {
     for (const type of Object.keys(HARM_DEFAULTS.PAIN_PER_SEVERITY)) {
       expect(HARM_DEFAULTS.PAIN_CHARACTER[type], type).toBeTruthy();
     }
-    expect(Object.keys(HARM_DEFAULTS.PAIN_PER_SEVERITY)).toHaveLength(11);
+    expect(Object.keys(HARM_DEFAULTS.PAIN_PER_SEVERITY)).toHaveLength(12);
   });
 
   it('a cut on the foot is felt there, with its character', () => {

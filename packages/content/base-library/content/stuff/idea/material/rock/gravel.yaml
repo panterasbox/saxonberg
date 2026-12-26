@@ -5,5 +5,6 @@ extends: /stuff/idea/material/rock/granite
 data:
   name: gravel
   keywords: [gravel]
+  appearance: sharp grey stone in small pieces
   density: 1700
   tags: ["rock", "stone", "granular"]

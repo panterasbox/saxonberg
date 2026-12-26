@@ -486,6 +486,7 @@ suite('⭐ steps 10, 11 — a loose cobble, wet and dark', () => {
     expectOk(await watcher.cmd('testharness light lit'));
     for (let i = 0; i < 8 && /Water stands in a film/.test(squash(await watcher.prose('look floor'))); i++) await advanceWorldClock('1h');
     expect(squash(await watcher.prose('look floor')), 'dry').not.toMatch(/Water stands in a film/);
+    await watcher.drainProse(); // a jump's backlog can still be answering the look before
     expect(squash(await watcher.prose('look'))).toMatch(/You also see: .*a loose cobble/);
     expect(squash(await watcher.prose('look floor'))).toMatch(/One cobble sits loose and proud of the rest/);
   }, 600_000);
@@ -615,13 +616,24 @@ async function barefoot(tag: string, where: string): Promise<Session> {
 }
 
 suite('⭐ steps 4b (the walk), 7 — a long walk in the shoes you were given, and in a pair a size too small', () => {
+  // The hour is nobody's business here: each place walked is held as light as day.
+  const daylight = async (tag: string, ...places: string[]): Promise<void> => {
+    for (const [i, place] of places.entries()) {
+      const s = await player(`${tag}-${i}`, place);
+      expectOk(await s.cmd('testharness light lit'));
+      s.close();
+    }
+  };
+
   it('4b: a halfling, a gnome and a troll walk far in what they were issued, over the setts, and nothing comes of it', async () => {
+    await daylight('wear-day', LANE, MARKET, SETTS);
     for (const [species, name] of [['halfling', 'Tansy'], ['gnome', 'Wimble'], ['troll', 'Hodge']] as const) {
       const handle = uniqueHandle(`wear-far-${species}`);
       (await Session.embody(handle, { species, name })).close();
       const s = await Session.open(handle, { startLocation: LANE });
       open.push(s);
-      const { said } = await pace(s, 'east', 'west', 90, /rubbing raw/);
+      // As far as a pair a size too small takes to blister, and a little over.
+      const { said } = await pace(s, 'east', 'west', 72, /rubbing raw/);
       expectOk(await s.cmd('walk east'));
       const setts = await pace(s, 'south', 'north', 10, /sprawling|out from under/);
       expect(`${said} ${setts.said}`, species).not.toMatch(/rubb|sprawling|out from under/);
@@ -648,9 +660,11 @@ suite('⭐ steps 4b (the walk), 7 — a long walk in the shoes you were given, a
 suite('⭐ steps 14, 15, 16, and the soles of 25 — barefoot', () => {
   it('14: boards ask nothing of a bare foot; a mire fouls it; ice aches, and says so once', async () => {
     const watcher = await player('wear-ground', LANE);
+    expectOk(await watcher.cmd('testharness light lit'));
     expectOk(await watcher.cmd('testharness weather-pin clear'));
     const bare = await barefoot('wear-bare', HUT);
     const shod = await player('wear-bare-shod', HUT);
+    expectOk(await bare.cmd('testharness light lit'));
     expect(squash(await bare.prose('look floor'))).toMatch(/laid as boards/);
     expect(squash(await bare.prose('look me'))).toMatch(/You are barefoot\.(?! Your feet)/);
     expectOk(await bare.cmd('introduce'));
@@ -659,6 +673,7 @@ suite('⭐ steps 14, 15, 16, and the soles of 25 — barefoot', () => {
 
     // Rain stands where somebody is by: one in the lane, one in the market.
     expectOk(await shod.cmd('walk west'));
+    expectOk(await shod.cmd('testharness light lit'));
     expectOk(await watcher.cmd('testharness weather-pin rain'));
     for (let i = 0; i < 8 && !/mire/.test(squash(await watcher.prose('look floor'))); i++) await advanceWorldClock('1h');
     for (const s of [watcher, shod]) expect(squash(await s.prose('look floor'))).toMatch(/waterlogged to mire/);
@@ -680,8 +695,9 @@ suite('⭐ steps 14, 15, 16, and the soles of 25 — barefoot', () => {
   it('15, 16: gravel takes a soft sole raw, and a hard one and a dragonborn\'s not at all; a callus is kept across a restart', async () => {
     const soft = await barefoot('wear-soft', DRIVE);
     const hard = await barefoot('wear-hard', DRIVE);
+    expectOk(await hard.cmd('testharness light lit'));
     const scaled = await barefoot('wear-scaled', DRIVE);
-    expectOk(await scaled.cmd(`testharness species me ${DRACONICUS}`));
+    expectOk(await scaled.cmd(`testharness species ${scaled.handle} ${DRACONICUS}`));
     // A bare step, and there is a sole to harden.
     expectOk(await hard.cmd('walk west'));
     expectOk(await hard.cmd('walk east'));
