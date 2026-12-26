@@ -98,6 +98,7 @@ function seedDomain(): void {
   // The parent of every holding's building row (paint D6).
   domain.push({ _id: `d-${++idCounter}`, path: '/system/residence/idea/holding-building', class: '/system/residence/idea/HoldingBuilding', data: { shortDescription: 'house' } });
   add('/world/terminus/eternal/duncan-hall/idea/exits/floor-stair', '/world/terminus/eternal/duncan-hall/idea/FloorStairExit');
+  add('/system/residence/idea/exits/way-out', '/system/residence/idea/CirculationExit');
   add('/world/terminus/eternal/duncan-hall/idea/exits/dorm-door', '/world/terminus/eternal/duncan-hall/idea/DormDoor');
   // The door the warren hangs in each room's way (boundary build, D6).
   add('/world/terminus/eternal/duncan-hall/thing/dorm-door', '/platform/thing/Door', { shortDescription: 'dorm-room door', keywords: ['door'], locked: true, closesBehind: true });
@@ -649,8 +650,9 @@ describe('corridor reap — top-down contiguity', () => {
     const room = await w.admit(k1);
     const occ = makeStuffAtPath(() => new Occupant(), '/obj/occ-out');
     ContainmentApi.move(occ, room);
-    const corridor = w.corridorForUnit(k1)!;
-    expect(corridor).not.toBeNull();
+    // The corridor stands just after the room does.
+    const corridor = (await w.ensureFloor(1))!;
+    expect(w.corridorForUnit(k1) === corridor).toBe(true);
     ContainmentApi.move(occ, corridor as unknown as Stuff & Container);
     await (w as unknown as { reconcile(): Promise<void> }).reconcile();
     expect(room.isDestroyed()).toBe(true); // the unit sleeps…

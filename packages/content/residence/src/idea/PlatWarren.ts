@@ -27,6 +27,7 @@ import { MixinApi } from "@saxonberg/server/mud/api/mixin";
 import { NavigationApi } from "@saxonberg/server/mud/api/navigation";
 import { PersistableApi } from "@saxonberg/server/mud/api/persistable";
 import Exit from "@saxonberg/server/mud/lib/boundary/Exit";
+import CirculationExit from "./CirculationExit";
 import LotGateExit from "./LotGateExit";
 import type HoldingWarren from "./HoldingWarren";
 import type { Stuff } from "@saxonberg/server/mud/lib/stuff/Stuff";
@@ -98,9 +99,9 @@ export default class PlatWarren extends PlatWarrenBase {
     if (!this.getParentExtent()) return;
     try {
       await this.refreshProvisioned();
-      for (const key of await this.provisionedKeys()) {
-        await this.ensureGate(key);
-      }
+      this.standFrontage(async () => {
+        for (const key of await this.provisionedKeys()) await this.ensureGate(key);
+      });
     } catch (err) {
       console.warn(
         `PlatWarren(${this.getTemplatePath()}): boot gate re-hang failed:`,
@@ -324,18 +325,7 @@ export default class PlatWarren extends PlatWarrenBase {
     if (!key || !MixinApi.isExitable(entry)) return;
     const node = this.getPlatPlan().nodeOfSlot(leafOf(key));
     if (!node) return;
-    let nodeRoom: MemberStuff | null = null;
-    try {
-      nodeRoom = await this.ensureNode(node);
-    } catch (err) {
-      console.warn(
-        `PlatWarren(${this.getTemplatePath()}): way out for ${key} ` +
-          `could not wire:`,
-        err,
-      );
-      return;
-    }
-    if (!nodeRoom) return;
+    if (!this.nodeReachable(node) && this.circulationForNode(node) === null) return;
     const entryEx = entry as ExitableContainer;
     // ⭐ The way out is the gate's way in, reversed (tracts build D31): a
     // yard north of the lane goes out south, one south of it goes out
@@ -344,15 +334,19 @@ export default class PlatWarren extends PlatWarrenBase {
     const out = (gate ? NavigationApi.invertDirection(gate) : null) ?? "south";
     const way =
       (entryEx.getExit(out) as unknown as Exit | undefined) ??
-      (await entryEx.installExit("/platform/idea/exits/passage", {
-        direction: out,
-        source: entry,
-        destination: nodeRoom as ExitableContainer,
-        keepLiveDestination: true,
-        oneWay: true,
-      }));
+      (await entryEx.installExit<CirculationExit>(
+        "/system/residence/idea/exits/way-out",
+        {
+          direction: out,
+          source: entry,
+          destinationPath: this.getPlatPlan().authoredPathOf(node) ?? this.roadTemplate,
+          oneWay: true,
+        },
+        (e) => e.configureNode(this, node),
+      ));
     // The yard's side of the gate: free from inside.
     await this.hangEntryDoor(key, LOT_GATE_ROW, way, entry as unknown as Stuff);
+    await this.standBeyond(way, node);
   }
 
   // ─────────────── Warren policy hooks ────────────────────────────

@@ -271,7 +271,7 @@ export abstract class LettingWarren extends CirculationWarren {
 
     // ⭐ The tenant's goods go into the house's store before the shell
     // reverts (persistence-model D11).
-    this.evacuate(unit);
+    await this.evacuate(unit);
     const { boxed, lost } = await this.boxGoods(unit, tenant as Stuff & Container, store);
     const rooms = await this.roomsOf(unit);
     await this.dropHolding(unit, { revert: true });
@@ -425,11 +425,11 @@ export abstract class LettingWarren extends CirculationWarren {
   }
 
   /** Move any live occupant of the unit out to its landing (best-effort). */
-  private evacuate(unit: string): void {
+  private async evacuate(unit: string): Promise<void> {
     const holding = this.holdingFor(unit);
     if (!holding) return;
     const node = this.getPlatPlan().nodeOfSlot(LettingWarren.leafOf(unit));
-    const landing = node ? this.circulationForNode(node) : null;
+    const landing = node ? await this.ensureNode(node) : null;
     if (!landing) return;
     const rooms: MemberStuff[] =
       holding instanceof Warren ? (holding.getMembers() as MemberStuff[]) : [holding];

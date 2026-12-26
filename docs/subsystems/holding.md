@@ -107,6 +107,27 @@ institutions had in common, lifted out of `DormWarren`:
 - **`capacity()`** — the operator dial (below);
 - **the reap invariant**.
 
+### Your room first, the corridor just after (#303)
+
+⭐ **`admit` waits for the holding and for nothing outside it.** A returning
+player's body re-enters through it, and character select waits only for the
+player's own place. So:
+
+- the entry room's way out is a `CirculationExit`
+  (`/system/residence/idea/exits/way-out`), whose far side is a plan NODE: the
+  room has its way out, and its door, before the corridor or the lane stands.
+  `wireHubExit` ends in `standBeyond(way, node)`, which stands the node up just
+  after. Whoever goes out sooner waits then;
+- the ways in from the street (a lobby's stair, the gate of every lot sold) are
+  hung by `standFrontage(…)` from the institution's `onCreate`, which does not
+  wait for them. Code that needs them hung awaits `frontageStands()`.
+
+⚠ Two things now happen at once, so each is made once: `ensureNode`,
+`ensureEntry` and the entry door's mint hand a second asker the one already
+under way. A node's wiring may stand another node up only toward the entrance,
+or it would wait for itself. A SHIP is not split this way: her rooms stand with
+her, because her deck's ways down lead to live rooms.
+
 ### The reap invariant
 
 > **Circulation reaps outside-in.** A node never reaps while a live

@@ -136,6 +136,14 @@ export abstract class CirculationWarren extends Warren {
    * whenever the keyway cache is rebuilt.
    */
   private _entryDoors: Map<string, Door> = new Map();
+  /** Entry doors being minted, by holding key: both sides ask for the one door. */
+  private _doorsRising: Map<string, Promise<Door>> = new Map();
+  /** Circulation rooms standing up, by node id: whoever else wants one waits for it whole. */
+  private _nodesRising: Map<string, Promise<MemberStuff | null>> = new Map();
+  /** Entry edges being hung, by holding key. */
+  private _entriesRising: Map<string, Promise<void>> = new Map();
+  /** The ways in from outside, once {@link standFrontage} is done with them. */
+  private _frontage: Promise<void> = Promise.resolve();
   /** Provisioned holding keys (durable slot set, cached sync). */
   private _provisionedKeys: Set<string> = new Set();
   /** Plan nodes with (or on the way to) a provisioned holding. */
@@ -273,6 +281,41 @@ export abstract class CirculationWarren extends Warren {
     }
   }
 
+  // ── what is outside the holding ─────────────────────────────────
+
+  /**
+   * ⭐ Hang the institution's ways in from outside (a lobby's stair, the gate
+   * of every lot sold) without keeping whoever stood it up: somebody waking in
+   * their own room waits for their room, and the lobby or the lane finishes
+   * just after (#303). Failures are logged — ways that will not hang must not
+   * take the institution down with them.
+   */
+  protected standFrontage(hang: () => Promise<void>): void {
+    this._frontage = hang().catch((err: unknown) =>
+      console.warn(`${this.constructor.name}(${this.getTemplatePath()}): its ways in did not hang:`, err),
+    );
+  }
+
+  /** Resolves once the ways in from outside hang (or have failed, and said so). */
+  public frontageStands(): Promise<void> {
+    return this._frontage;
+  }
+
+  /**
+   * Stand up what is beyond a holding's way out: at once if it is there
+   * already, else just after — going out before it stands waits for it then.
+   */
+  protected async standBeyond(way: Exit, nodeId: string): Promise<void> {
+    const beyond = way.resolveDestination();
+    if (this.circulationForNode(nodeId) !== null) {
+      await beyond;
+      return;
+    }
+    void beyond.catch((err: unknown) =>
+      console.warn(`${this.constructor.name}(${this.getTemplatePath()}): '${nodeId}' did not stand up:`, err),
+    );
+  }
+
   /**
    * ⭐ Hang the holding's entry door on `side` — minting it from `row` the
    * first time (keyed to the holding, bolted or not as the row says). Called
@@ -289,7 +332,12 @@ export abstract class CirculationWarren extends Warren {
   ): Promise<Door> {
     let door = this._entryDoors.get(key);
     if (!door || door.isDestroyed()) {
-      door = await StuffApi.clone<Door>(row);
+      let rising = this._doorsRising.get(key);
+      if (rising === undefined) {
+        rising = StuffApi.clone<Door>(row).finally(() => this._doorsRising.delete(key));
+        this._doorsRising.set(key, rising);
+      }
+      door = await rising;
       door.setKeyway(this.keywayOf(key) ?? '');
       this._entryDoors.set(key, door);
     }
@@ -518,10 +566,22 @@ export abstract class CirculationWarren extends Warren {
    * The row itself stays the templatePath, so it still resolves.
    */
   public async ensureNode(nodeId: string): Promise<MemberStuff | null> {
+    // Asked first: a room is filed before its ways are hung.
+    const rising = this._nodesRising.get(nodeId);
+    if (rising !== undefined) return rising;
     const cached = this._circulationByNode.get(nodeId);
     if (cached && !cached.isDestroyed()) return cached;
     if (!this.nodeReachable(nodeId)) return null;
+    const standing = this.standNode(nodeId).finally(() => this._nodesRising.delete(nodeId));
+    this._nodesRising.set(nodeId, standing);
+    return standing;
+  }
 
+  /**
+   * Stand a circulation node up whole. ⚠ A node's wiring may stand another
+   * node up only TOWARD the entrance, never back: it would wait for itself.
+   */
+  private async standNode(nodeId: string): Promise<MemberStuff | null> {
     const plan = this.getPlatPlan();
     let room: MemberStuff;
     const authoredPath = plan.authoredPathOf(nodeId);
@@ -569,8 +629,16 @@ export abstract class CirculationWarren extends Warren {
    * node gets its edge immediately. No-op when the node isn't live.
    */
   public async ensureEntry(key: string): Promise<void> {
+    const rising = this._entriesRising.get(key);
+    if (rising !== undefined) return rising;
     const existing = this._entriesByKey.get(key);
     if (existing && !existing.isDestroyed()) return;
+    const hanging = this.hangEntry(key).finally(() => this._entriesRising.delete(key));
+    this._entriesRising.set(key, hanging);
+    return hanging;
+  }
+
+  private async hangEntry(key: string): Promise<void> {
     const node = this.getPlatPlan().nodeOfSlot(leafOf(key));
     if (!node) return;
     const circulation = this.circulationForNode(node);

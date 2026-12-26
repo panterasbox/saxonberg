@@ -236,7 +236,12 @@ function capturePlacement(host: Stuff): HostPlacement | null {
   if (MixinApi.isPersistable(anchor) && anchor.isPersistenceKeyExplicit()) {
     const scope = anchor.getIdentityPath();
     const key = anchor.getPersistenceKey();
-    if (scope && key) return { container: scope, containerKey: key, ...nested };
+    // Whose room it is, too: a ship's hold is keyed, and no institution
+    // covers a ship — restore re-enters it through her, as it does her deck.
+    const structure = MixinApi.isWarrenMember(anchor)
+      ? (anchor.getWarren()?.structureOf(anchor)?.getDurableHandle() ?? null)
+      : null;
+    if (scope && key) return { container: scope, containerKey: key, ...(structure ? { structure } : {}), ...nested };
   }
   if (MixinApi.isWarrenMember(anchor)) {
     // ⚠ Only a warren that is its row's ONE record lands by that row's

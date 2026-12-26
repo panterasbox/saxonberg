@@ -446,6 +446,23 @@ describe('ShipWarren — ships from a kind (harbors B1)', () => {
     expect((there as unknown as { getWarren(): ShipWarren | null }).getWarren()?.mintedKeyOf(there!)).toBe('p2/deck');
   });
 
+  it('⭐ …and below: somebody who left her hold, which keeps its own record, is put back in it, not at the realm\'s start', async () => {
+    const ship = await mint('p3');
+    const hold = ((await deckOf(ship)) as unknown as Exitable).getExit('down')!.getDestination() as unknown as Stuff & Container;
+    class Rover extends PersistableMixin(ContainableMixin(Idea)) {}
+    const who = makeStuffAtPath(() => new Rover(), '/test/rover-p3') as unknown as Stuff & Containable;
+    vi.spyOn(MixinApi, 'isHasInteractive').mockImplementation(((s: Stuff) => s === who) as never);
+    ContainmentApi.move(who, hold);
+    await PersistableApi.capture(who as unknown as Stuff, 'rover-p3');
+    StuffApi.destruct(who as unknown as Stuff);
+    await ship.sleep();
+    const again = makeStuffAtPath(() => new Rover(), '/test/rover-p3') as unknown as Stuff & Containable;
+    await PersistableApi.restoreOrSeed(again as unknown as Stuff, 'rover-p3');
+    const there = again.getContainer() as unknown as Stuff | null;
+    expect(there?.getTemplatePath()).toBe(HOLD);
+    expect((there as unknown as { getWarren(): ShipWarren | null }).getWarren()?.mintedKeyOf(there!)).toBe('p3/hold');
+  });
+
   it('⭐ review 2: the deck stamps itself a shore of the sea she lies on as her warren wakes it (the one wake hook)', async () => {
     vi.spyOn(Ship.prototype, 'getExpanse').mockReturnValue('/test/sea');
     const ship = await mint('s9');

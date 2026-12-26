@@ -130,7 +130,8 @@ Two tiers:
 `_hostMember` stays **null forever** — the Warren never uses the placement
 kernel (`getHost`); entry is driven by `admit`, and vertical travel by
 `FloorStairExit`s. The overrides: `wireHubExit` (wire a room's one-way `out`
-return leg to *its floor corridor*, not a host), `wireHostFixtures` /
+return leg to *its floor corridor*, not a host — a deferred one, the corridor
+standing just after the room: [holding.md § Your room first](./holding.md)), `wireHostFixtures` /
 `unwireHostFixtures` / `admitArrival` → no-ops, and `teardown` (super, then
 destruct the out-of-`_members` corridors + doors).
 

@@ -21,6 +21,7 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { PersistableApi } from '@saxonberg/server/mud/api/persistable';
 import Exit from '@saxonberg/server/mud/lib/boundary/Exit';
 import FrontDoorExit from './FrontDoorExit';
+import CirculationExit from './CirculationExit';
 import UpstairsExit from './UpstairsExit';
 import HoldingWarren from './HoldingWarren';
 import type { Stuff } from '@saxonberg/server/mud/lib/stuff/Stuff';
@@ -35,7 +36,7 @@ import type { FieldMeta } from '@saxonberg/server/mud/lib/mixin';
  * PLATFORM's default passage rather than that pack's stair row — a
  * system pack stays dependency-light.
  */
-const PASSAGE_KIND = '/platform/idea/exits/passage';
+const WAY_OUT_KIND = '/system/residence/idea/exits/way-out';
 const STAIR_KIND = '/platform/idea/exits/passage';
 const UPSTAIRS_KIND = '/system/residence/idea/exits/upstairs';
 const FRONT_DOOR_KIND = '/system/residence/idea/exits/front-door';
@@ -148,9 +149,9 @@ export default class BuildingWarren extends BuildingWarrenBase {
   }
 
   /**
-   * On warm: rebuild the caches from the durable slot set and install
-   * the lobby's `up` stair, so the building reconstitutes from just the
-   * parcel rows.
+   * On warm: rebuild the caches from the durable slot set and, just
+   * after, install the lobby's `up` stair, so the building reconstitutes
+   * from just the parcel rows.
    *
    * @hook
    */
@@ -158,7 +159,7 @@ export default class BuildingWarren extends BuildingWarrenBase {
     await super.onCreate?.(context);
     try {
       await this.refreshProvisioned();
-      await this.installLobbyUpExit();
+      this.standFrontage(() => this.installLobbyUpExit());
     } catch (err) {
       console.warn(
         `BuildingWarren(${this.getTemplatePath()}): warm failed:`,
@@ -218,7 +219,7 @@ export default class BuildingWarren extends BuildingWarrenBase {
           source: corridor,
           destinationPath: this.corridorTemplate,
         },
-        (e) => e.configureUpstairs(this, `main:${n + 1}`),
+        (e) => e.configureNode(this, `main:${n + 1}`),
       );
     }
   }
@@ -259,20 +260,18 @@ export default class BuildingWarren extends BuildingWarrenBase {
     if (!key || !MixinApi.isExitable(entry)) return;
     const node = this.getPlatPlan().nodeOfSlot(key.slice(key.lastIndexOf('/') + 1));
     if (!node) return;
-    const corridor = await this.ensureNode(node);
-    if (!corridor) return;
+    if (!this.nodeReachable(node) && this.circulationForNode(node) === null) return;
     const entryEx = entry as ExitableContainer;
     const out =
       (entryEx.getExit('out') as unknown as Exit | undefined) ??
-      (await entryEx.installExit(PASSAGE_KIND, {
-        direction: 'out',
-        source: entry,
-        destination: corridor as ExitableContainer,
-        keepLiveDestination: true,
-        oneWay: true,
-      }));
+      (await entryEx.installExit<CirculationExit>(
+        WAY_OUT_KIND,
+        { direction: 'out', source: entry, destinationPath: this.corridorTemplate, oneWay: true },
+        (e) => e.configureNode(this, node),
+      ));
     // The inside of the front door: free (no key to leave your own home).
     await this.hangEntryDoor(key, FRONT_DOOR_ROW, out, entry as unknown as Stuff);
+    await this.standBeyond(out, node);
   }
 
   // ─────────────── Warren policy hooks ────────────────────────────
@@ -317,7 +316,7 @@ export default class BuildingWarren extends BuildingWarrenBase {
         source: lobby,
         destinationPath: this.corridorTemplate,
       },
-      (e) => e.configureUpstairs(this, 'main:1'),
+      (e) => e.configureNode(this, 'main:1'),
     );
   }
 }

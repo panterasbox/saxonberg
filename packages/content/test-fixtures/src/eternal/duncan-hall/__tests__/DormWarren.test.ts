@@ -42,6 +42,7 @@ import {
   withRootContext,
 } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '@saxonberg/server/mud/lib/persistence/__tests__/quantity-marshaller-test-helpers';
+import type Exit from '@saxonberg/server/mud/lib/boundary/Exit';
 import { BoundaryApi } from '@saxonberg/server/mud/api/boundary';
 
 interface Doc extends Record<string, unknown> {
@@ -86,6 +87,7 @@ function seedDomain(): void {
   // The parent of every holding's building row (paint D6).
   domain.push({ _id: `d-${++idCounter}`, path: '/system/residence/idea/holding-building', class: '/system/residence/idea/HoldingBuilding', data: { shortDescription: 'house' } });
   add('/world/terminus/eternal/duncan-hall/idea/exits/floor-stair', '/world/terminus/eternal/duncan-hall/idea/FloorStairExit');
+  add('/system/residence/idea/exits/way-out', '/system/residence/idea/CirculationExit');
   add('/world/terminus/eternal/duncan-hall/idea/exits/dorm-door', '/world/terminus/eternal/duncan-hall/idea/DormDoor');
   // The door the warren hangs in each room's way (boundary build, D6).
   add('/world/terminus/eternal/duncan-hall/thing/dorm-door', '/platform/thing/Door', { shortDescription: 'dorm-room door', keywords: ['door'], locked: true, closesBehind: true });
@@ -330,6 +332,64 @@ describe('DormWarren — dormancy reap', () => {
     const reborn = await w.admit(k1);
     expect(reborn.isDestroyed()).toBe(false);
     expect(fixtureLabels(reborn)).toHaveLength(3);
+  });
+});
+
+describe('DormWarren — waking in your own room (#303)', () => {
+  type Ways = { getExit(d: string): Exit | undefined };
+  const wayOut = (room: Stuff): Exit => (room as unknown as Ways).getExit('out')!;
+
+  beforeEach(() => {
+    reset();
+    installStore();
+  });
+  afterEach(reset);
+
+  it('⭐ waits for the room alone: its way out and its door are there before the corridor or the lobby is', async () => {
+    const k1 = seedUnit(1, 1);
+    await bootRegistries();
+    // The lobby takes for ever to stand, and the corridor's stairs lead to it.
+    let open!: () => void;
+    const held = new Promise<void>((r) => (open = r));
+    const singleton = StuffApi.singleton.bind(StuffApi);
+    vi.spyOn(StuffApi, 'singleton').mockImplementation((async (path: string, ...rest: unknown[]) => {
+      if (path === DormWarren.LOBBY_PATH) await held;
+      return (singleton as (...a: unknown[]) => unknown)(path, ...rest);
+    }) as never);
+
+    const w = await warren();
+    const room = await w.admit(k1);
+    expect(fixtureLabels(room)).toHaveLength(3);
+    const out = wayOut(room);
+    expect(out.getBoundary()).not.toBeNull();
+    // Taking it before the corridor stands waits for the corridor then.
+    let there: Stuff | null = null;
+    const going = out.resolveDestination().then((c) => (there = c));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(there === null).toBe(true);
+
+    open();
+    await going;
+    await w.frontageStands();
+    const corridor = w.corridorForUnit(k1)!;
+    expect(there === corridor).toBe(true);
+    expect(out.peekDestination() === corridor).toBe(true);
+    // One door, both sides of it.
+    expect(w.doorFor(k1)!.getBoundary() === out.getBoundary()).toBe(true);
+    const lobby = (corridor as unknown as Ways).getExit('down')!.getDestination();
+    expect((lobby as unknown as Ways).getExit('up')).toBeDefined();
+  });
+
+  it('⭐ two people waking on one floor at once share its corridor, and each unit has its one door', async () => {
+    const keys = [seedUnit(1, 1), seedUnit(1, 2)];
+    await bootRegistries();
+    const w = await warren();
+    const rooms = await Promise.all(keys.map((k) => w.admit(k)));
+    const halls = await Promise.all(rooms.map((r) => wayOut(r).resolveDestination()));
+    expect(halls[0] === halls[1]).toBe(true);
+    for (const [i, k] of keys.entries()) {
+      expect(w.doorFor(k)!.getBoundary() === wayOut(rooms[i]!).getBoundary()).toBe(true);
+    }
   });
 });
 
