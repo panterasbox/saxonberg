@@ -260,6 +260,9 @@ const fixtureLabels = (room: Stuff & Container) =>
     .filter(Boolean)
     .sort();
 
+// Real rows, as `DormHouseplant` beside it: past five seconds on a busy box.
+vi.setConfig({ testTimeout: 30_000 });
+
 describe('DormWarren — D1 on real content', () => {
   beforeEach(() => {
     reset();
