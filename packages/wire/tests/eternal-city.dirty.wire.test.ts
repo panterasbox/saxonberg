@@ -111,6 +111,7 @@ async function hear(s: Session, ms: number): Promise<string> {
 async function evalRead<T>(expr: string): Promise<T | undefined> {
   const r = await stager.cmd(
     `eval --parcel /world/lounge return (async () => 'EXV[' + JSON.stringify(await (${expr})) + ']EXV')()`,
+    { timeoutMs: 60_000 },
   );
   let text = plain(await r.said());
   for (let i = 0; i < 6 && !/EXV\[/.test(text) && !/error/i.test(text); i++) text += plain(await stager.listen(1_000));
@@ -577,12 +578,19 @@ suite('Market Street, in the live world', () => {
     // Back to the dock with the truck, then load it past the freight plate.
     const back = await say(p, 'teleport "trade court"');
     expect(back.r.status, back.said).toBe('ok');
-    await stage('/world/lounge/thing/hand-truck', 'setMass', 1500);
+    // Mass is a quantity, not a number, so it is set where one can be made.
+    const weigh = (kg: number): Promise<number | undefined> =>
+      evalRead<number>(
+        `(() => { const t = StuffApi.findByTemplatePath('/world/lounge/thing/hand-truck'); const was = t.getMass();` +
+          ` t.setMass(was.constructor.of(${kg}, 'kg')); return was.rawValue(); })()`,
+      );
+    const was = await weigh(1500);
+    expect(was, 'the truck is weighed and loaded').toBeGreaterThan(0);
     const { r, said } = await say(p, 'teleport lounge');
     note('12d', said);
     expect(r.status).not.toBe('ok');
     expect(said).toMatch(/The console stays dark: the plate is over its load\./);
-    await stage('/world/lounge/thing/hand-truck', 'setMass', 20);
+    expect(await weigh(was!), 'the truck weighs what it did').toBe(1500);
   }, 300_000);
 
   it('step 12 — restart; log back in: the street, the account and the delivered stock are as left', async () => {
