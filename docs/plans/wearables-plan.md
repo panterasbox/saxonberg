@@ -962,6 +962,17 @@ arrival beats; the honored-custom trope; a testbed house rule. *Acceptance:* dri
 - **A made body stands on what it is made of** (`soleAt`): Stew read human skin off the biped plan, and the drive's staff
   check found the bottle would have cut him on his round.
 - `NormClause` and `normAt` hold their dimensions as a list, so the next one is a word and a check.
+- **`look floor` at Dave's reads** *Old boards, sticky by the bar. It is oak, laid as boards. A broken bottle lies in
+  pieces by the stools.*: every floor says what it is made of between its own words and what lies on it. In another watch
+  the last sentence is gone.
+- **Seen on the wire** (two worlds, both kept): 12, whole; 17 on Market Street (dry, wet, walked with every lamp out, and
+  a run in the dark that falls) and in the lounge (0.26 g/dL, at a run, at 23:00, boots a size too big); 18, both ways;
+  and W6's ridden mare. ⚠ **Not yet:** Stew on the glass with the steel fix in, which a unit test holds. Run
+  `-t 'nobody who works there'` in `agent-rows-content.dirty` on the next first boot.
+- ⚠ **A kept animal keeps the fields of its row as they were when it was last saved**: the mare's record said `mount:1` from
+  before her row said `back:1`, and nobody could ride her until the drive's world was told. A fresh world has no such record.
+- ⚠ **Snow knee-deep covers the ground and not what is on it**: *whatever is under it is under it. One cobble sits loose…*
+- The testbed's people starve through a few days' jumps in one world: the ridden step feeds the mare and Garrick first.
 
 **W8 — The wrist and the mechanism.** D25, D27, the rest of D26. Wrist slots and `wear --left|--right`; drift and
 the kind rows; `rate` retired; `Wristwatch`, `Stopwatch`, `Hourglass`, `AlarmClock` classes and testbed rows; the

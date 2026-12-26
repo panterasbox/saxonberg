@@ -309,10 +309,10 @@ describe('broken glass, and who left it', () => {
     kind.setBodyPlan(peoples.human.getBodyPlan()!);
     kind.setAdultMass(95);
     kind.setStature(1.8);
+    kind.setDefaultMaterial(mat(() => new Stone(), 'steel', 700, { dry: 0.35, wet: 0.12 }));
     stampTemplatePathForTest(kind, '/stuff/idea/species/footing-made');
     const c = walker();
     c.setSpecies(kind);
-    c.setMaterial(mat(() => new Stone(), 'steel', 700, { dry: 0.35, wet: 0.12 }));
     expect(c.soleAt('body.leg.left.foot').material?.getName()).toBe('steel');
     expect(c.footOpenToEdge()).toBeNull();
     await cross(c, [glass(null)]);

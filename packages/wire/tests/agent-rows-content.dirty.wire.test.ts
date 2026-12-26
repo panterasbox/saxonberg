@@ -204,7 +204,7 @@ suite('10 — restart (content)', () => {
 
 const STREET = '/world/eternal-city';
 const CORNER = '/world/eternal-city/place/corner';
-const BOTTLE = '/world/lounge/thing/shards/broken-bottle';
+const BOTTLE = '/world/lounge/thing/shards/broken-glass';
 const SPILL = '/world/lounge/thing/footing/spill';
 const FELL = /sprawling|out from under/;
 const CUT = /You step on broken glass\. It opens the sole of your foot\./;
@@ -229,16 +229,17 @@ const hazardsIn = (room: string, parcel: string): Promise<string[]> =>
   ev(`${room}.getContents().filter((t) => MixinApi.isHazard(t)).map((t) => t.getTemplatePath()).sort()`, parcel);
 const leftHarms = (): number => storedRows('accountability_events').filter((r) => String(r.sessionId).startsWith('left:')).length;
 
-/** Move the clock to the next watch of the day in which `wanted` holds of the bottle and the spill. */
+/**
+ * Dave's floor as in a watch when the bottle, or the spill, or neither is there.
+ * Which watches those are is the place's own, and may be a day off: this says
+ * it is one now, and `asAuthored` gives the floor its own hours back.
+ */
 async function watchWhen(bottle: boolean, spill: boolean): Promise<void> {
-  const ahead = await ev<number>(
-    `Array.from({ length: 80 }, (_, i) => i).findIndex((i) => { const t = (Math.floor(WorldClockApi.getNow().rawValue() / 21600) + i) * 21600 + 60; return ${byPath(BOTTLE)}.presentAt(t) === ${bottle} && ${byPath(SPILL)}.presentAt(t) === ${spill}; })`,
-    LOUNGE,
-  );
-  expect(ahead, 'there is such a watch').toBeGreaterThanOrEqual(0);
-  if (ahead === 0) return;
-  const now = await ev<number>('WorldClockApi.getNow().rawValue()', LOUNGE);
-  await advanceWorldClock(`${Math.ceil((Math.floor(now / 21600) + ahead) * 21600 + 120 - now)} seconds`);
+  const as = (there: boolean): string => `{ every: 6, share: ${there ? 1 : 0} }`;
+  await ev(`(${byPath(BOTTLE)}.setPresence(${as(bottle)}), ${byPath(SPILL)}.setPresence(${as(spill)}), 1)`, LOUNGE);
+}
+async function asAuthored(): Promise<void> {
+  await ev(`(${byPath(BOTTLE)}.setPresence({ every: 6, share: 0.25 }), ${byPath(SPILL)}.setPresence({ every: 6, share: 0.33 }), 1)`, LOUNGE);
 }
 
 suite('⭐ wearables 17 — the ground in the launch world', () => {
@@ -342,8 +343,22 @@ suite('⭐ wearables 18 — a house rule: shoes off', () => {
 });
 
 suite("⭐ wearables 12 — Dave's floor, and who comes to grief on it", () => {
+  afterAll(async () => {
+    await asAuthored().catch(() => undefined);
+  });
+
   it('the bottle is there to read, in its watch and not in another', async () => {
     expect(await hazardsIn(byPath(BAR), LOUNGE)).toEqual([SPILL, BOTTLE]);
+    // By the row's own hours, each is there some of the time: a season of watches.
+    const shares = await ev<number[]>(
+      `[${byPath(BOTTLE)}, ${byPath(SPILL)}].map((h) => Array.from({ length: 360 }, (_, i) => h.presentAt(i * 21600 + 60)).filter(Boolean).length / 360)`,
+      LOUNGE,
+    );
+    console.log(`12, there for ${shares.join(' and ')} of a season`);
+    expect(shares[0]).toBeGreaterThan(0.15);
+    expect(shares[0]).toBeLessThan(0.35);
+    expect(shares[1]).toBeGreaterThan(0.23);
+    expect(shares[1]).toBeLessThan(0.43);
     await watchWhen(true, false);
     const floor = squash(await founder.prose('look floor'));
     console.log(`12, the floor: ${floor}`);

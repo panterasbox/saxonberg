@@ -336,12 +336,11 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
           condition: MixinApi.isDurable(shoe) ? shoe.getCondition() : 1,
         };
       }
+      const species = MixinApi.isOrganism(self) ? self.getSpecies() : null;
       const skin = MixinApi.isOrganism(self) ? self.getBody()?.integumentAt(foot)?.skin : undefined;
-      let material: Material | null = skin ? MaterialApi.materials().peek(skin.material) : null;
-      // A made body has no skin: its foot is what the rest of it is made of.
-      if (MixinApi.isOrganism(self) && MixinApi.isTangible(self) && !MixinApi.hasPhysiology(self.getSpecies())) {
-        material = self.getMaterial();
-      }
+      // A made body has no skin: its foot is what its kind is made of.
+      const made = species !== null && !MixinApi.hasPhysiology(species);
+      const material = made ? species.getDefaultMaterial() : skin ? MaterialApi.materials().peek(skin.material) : null;
       return {
         material,
         shoe: null,

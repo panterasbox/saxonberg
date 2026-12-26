@@ -81,7 +81,7 @@ function placesUnder(root: string): string[] {
 const BAR = '/world/lounge/place/bar';
 const COBBLE = '/world/eternal-city/thing/footing/loose-cobble';
 const WET = '/world/eternal-city/thing/footing/wet-stone';
-const BOTTLE = '/world/lounge/thing/shards/broken-bottle';
+const BOTTLE = '/world/lounge/thing/shards/broken-glass';
 const SPILL = '/world/lounge/thing/footing/spill';
 
 describe('where the shipped world lists a hazard', () => {
