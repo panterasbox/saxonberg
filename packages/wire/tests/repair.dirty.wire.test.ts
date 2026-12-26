@@ -122,6 +122,13 @@ const FOUNDER_SEATS = [
   '/world/testbed',
 ];
 
+/** The pair of boots a player carries, by id: the cobbler has others on her shelves. */
+async function ownBoots(s: Session): Promise<string> {
+  const [row] = (await s.query('me:i:boots', { fields: 'ref' })) as Array<{ stuffId: string }>;
+  expect(row, 'the player has a pair of boots').toBeTruthy();
+  return `#${row!.stuffId}`;
+}
+
 /** Into the ROOM, by the founder, who holds the title. */
 async function cloneHere(where: string, path: string, count = 1): Promise<void> {
   const f = await Session.open('founder', { startLocation: where, committees: FOUNDER_SEATS });
@@ -480,14 +487,15 @@ suite('⭐⭐ drives 7–8 — the cobbler, and her second seat (AC 10)', () => 
     s.close();
     const at = await goTo(wearer, COBBLER);
     try {
-      await say(at, 'drop boots');
-      await evalOn(COBBLER, 'boots', "(this.ensureParts(), this.wearLine('sole', 0.5), this.getCondition())");
-      await say(at, 'get boots');
+      const pair = await ownBoots(at);
+      await say(at, `drop ${pair}`);
+      await evalOn(COBBLER, pair, "(this.ensureParts(), this.wearLine('sole', 0.5), this.getCondition())");
+      await say(at, `get ${pair}`);
       await say(at, 'look');
       const said = await orderAnswering(at, 'order repair for boots', true);
       expect(said, `cobbler: ${said}`).toMatch(/sole is worn/i);
       expect(said).toMatch(/sound/i);
-      const boots = await examine(at, 'boots');
+      const boots = await examine(at, pair);
       expect(boots, `re-soled: ${boots}`).toMatch(/mended by Ottilie/i);
     } finally {
       at.close();
@@ -532,20 +540,21 @@ suite('⭐⭐ drives 7–8 — the cobbler, and her second seat (AC 10)', () => 
       expect(on, `clock on: ${on}`).not.toMatch(/can'?t|cannot|not/i);
       const customer = await goTo(wearer, COBBLER);
       try {
-        await say(customer, 'drop boots');
-        await evalOn(COBBLER, 'boots', "(this.wearLine('sole', 0.4), this.getCondition())");
+        const pair = await ownBoots(customer);
+        await say(customer, `drop ${pair}`);
+        await evalOn(COBBLER, pair, "(this.wearLine('sole', 0.4), this.getCondition())");
         // Who the shop floor holds, and whether each is a hand here — the
         // record of a failure if the order finds nobody.
         const floor = await evalOn(
           COBBLER,
-          'boots',
+          pair,
           "this.getContainer().getContents().filter(c => MixinApi.isEmployed(c)).map(c => [c.getPresentation(), c.isFulfilling('leatherwork'), JSON.stringify(c.employments)].join(' ; ')).join(' // ')",
         );
         console.log(`[repair drive] the cobbler's floor: ${floor}`);
-        await say(customer, 'get boots');
+        await say(customer, `get ${pair}`);
         const said = await orderAnswering(customer, 'order repair for boots', true);
         expect(said, `the player's mend: ${said}`).toMatch(/serviceable|sound/i);
-        const boots = await examine(customer, 'boots');
+        const boots = await examine(customer, pair);
         expect(boots, `mended by the player: ${boots}`).toMatch(/mended by/i);
       } finally {
         customer.close();

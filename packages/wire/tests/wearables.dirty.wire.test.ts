@@ -147,6 +147,13 @@ suite('⭐ step 1 (the look), 2, and the sizes of 25 — a body is its own size'
   }, 1_500_000);
 });
 
+/** The shop as a customer sees it: lit, and the counter in it. */
+async function litShop(who: Session): Promise<void> {
+  const look = squash(await who.prose('look'));
+  expect(look).toMatch(/smells of leather and wax and feet/);
+  expect(look).toMatch(/counter/);
+}
+
 // ───────────────────────── sizes, off the shelf ─────────────────────────
 
 suite('⭐ step 1 (the tape), 3 (the shelves), 4, 5 — sizes, off the shelf', () => {
@@ -177,13 +184,6 @@ suite('⭐ step 1 (the tape), 3 (the shelves), 4, 5 — sizes, off the shelf', (
     await measure(other, 'me', 2.4, 0.4);
     expect(squash(await other.prose('measure figure'))).toMatch(/Nothing off the shelf will fit you; have it made\./);
   }, 600_000);
-
-  /** The shop as a customer sees it: lit, and the counter in it. */
-  async function litShop(who: Session): Promise<void> {
-    const look = squash(await who.prose('look'));
-    expect(look).toMatch(/smells of leather and wax and feet/);
-    expect(look).toMatch(/counter/);
-  }
 
   it('3: the shop is lit, and the shelves say their sizes', async () => {
     await litShop(s);
@@ -233,8 +233,8 @@ suite('⭐ step 1 (the tape), 3 (the shelves), 4, 5 — sizes, off the shelf', (
   }, 600_000);
 
   it('a garment says its size and its fit the same way', async () => {
-    for (const pair of (await s.query('me:i:carried:shoes', { fields: 'ref' })) as Array<{ stuffId: string }>) expectOk(await s.cmd(`drop #${pair.stuffId}`));
-    for (const pair of (await s.query('me:i:carried:socks', { fields: 'ref' })) as Array<{ stuffId: string }>) expectOk(await s.cmd(`drop #${pair.stuffId}`));
+    for (const pair of (await s.query('me:i:shoes:carried', { fields: 'ref' })) as Array<{ stuffId: string }>) expectOk(await s.cmd(`drop #${pair.stuffId}`));
+    for (const pair of (await s.query('me:i:socks:carried', { fields: 'ref' })) as Array<{ stuffId: string }>) expectOk(await s.cmd(`drop #${pair.stuffId}`));
     const jumper = await made(s, '/stuff/thing/clothes/jumper', 'M');
     expect(await seen(s, `#${jumper}`)).toMatch(/It is a size M\.(?! (They|It) (would|pinch|are loose|sit|is tight|hangs))/);
     expectOk(await s.cmd(`drop #${jumper}`));
@@ -242,12 +242,6 @@ suite('⭐ step 1 (the tape), 3 (the shelves), 4, 5 — sizes, off the shelf', (
     expect(await seen(s, `#${small}`)).toMatch(/It is a size S\. It would be tight on you\./);
     expect(await dressing(s, `wear #${small}`)).toMatch(/You put on .*\. It is tight on you\./);
   }, 300_000);
-
-  it('3: …and lit at night', async () => {
-    await advanceToHour(23);
-    await litShop(await player('wear-late', COBBLER));
-    await advanceToHour(10);
-  }, 600_000);
 });
 
 suite('⭐ step 6 — a pair a size too big, and the socks that fill it', () => {
@@ -338,4 +332,12 @@ suite('⭐ the cobbler\'s, off the market', () => {
     expectOk(await s.cmd('go market'));
     expect(squash(await s.prose('look'))).toMatch(/testbed market/i);
   }, 120_000);
+});
+
+// Last: nothing after it needs the day back, and a jump of most of a day is minutes of settling.
+suite('⭐ step 3 — the shop at night', () => {
+  it('is lit', async () => {
+    await advanceToHour(23);
+    await litShop(await player('wear-late', COBBLER));
+  }, 600_000);
 });

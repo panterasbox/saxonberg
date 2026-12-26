@@ -766,6 +766,11 @@ Tolla (G9). `buy --size` (G1); *snug* is `wear boots` over socks (G5). *Acceptan
   carry them. `ForSale.countRefusal` became `singleRefusal`: the one-of-a-kind sellers refuse a size as they do a count.
 - **The size run is on the cobbler's own counter** (new, `cobbler/thing/counter`), where the transcript's `look` stands;
   the testbed shop's boots stay unsized, so `rubber` and `repair` buy what they bought.
+- **A chart nobody can read costs a shape its sizes, never its body**: `setSizeChart` says so on the log and goes on
+  (`lint:census` refuses the row); a plan that failed to load left everybody of it with no torso.
+- **Sweeps running at once fill one gap once** for a sized line (a clock jump starts many). ⚠ Found and not fixed: every
+  counter staged as a prop comes back from a restart holding DOUBLE its par, sized or not. `Stock.onCreate` fills the
+  shelf before the record's goods are restored onto it (8 pairs of socks at par 4).
 - **A counted sale of "pair of …"** read *2 pair of canvas shoess*; it takes the shipped partitive plural now.
 - **Shipped forms kept over the transcript's:** things say their own names (*a pair of canvas shoes*), the slate prints
   a bare price (`canvas-shoes (1–5) (3)`), a sale renders its money (*3 zorkmids*).
