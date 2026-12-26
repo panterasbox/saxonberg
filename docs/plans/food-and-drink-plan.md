@@ -2003,6 +2003,10 @@ material; no verb). *Files:* `C/trade-ranching`, `-fishing`, `-farming`, `-cooki
 module), test-fixtures. *Depends on:* W1, W4. *Independent of:* W10, W12. *Commit:* `content(food): pigs, crab,
 blood for the pudding; coffee, tea, hops, agave, gentian`.
 
+**Lead, after W10b (2026-12-26).** Wild rows are hunting-slate's: no biome states what grows on it. `test:near` runs scoped to the wave (`-- <base>`) from here; the whole branch is checked once at
+code-complete. `PackLogic.newbie-wilds` sits at its 5 s limit (4.7 s alone) and `check-row-repeats` re-reads the tree in every test → a `deferred` issue at the MR. No shop sells the spices
+themselves, only seed: the testbed's grocer gains them in **W13a**, where the recipes want them.
+
 **W12 — the bar's missing makers, and the tasting flight (D70).** One infusion shape (a maturation profile: spirit + plant + time) for bitters,
 orange liqueur, bitter liqueur and aperitivo; one carbonation recipe (water + the gas off a brewer's vat, in a
 pressure bottle) for soda water, tonic, cola and ginger beer; vodka as cut and filtered neutral spirit; tequila from
