@@ -623,11 +623,16 @@ suite('standing — Make and Play: the blocking drive', () => {
     expectOk(await f.cmd('testharness setting contract.claimExpiryGameHours 48'));
     a = await Session.open(handle, { startLocation: PLAZA });
     open.set(handle, a);
-    const arrival = squash(a.arrival());
+    const lapsed = new RegExp(`The run for ${esc(nameOf(b))} lapsed while you were away; the escrow went back to (?:them|him|her)\\. No harm done\\.`);
+    // ⚠ The notice is the last thing an entry says, behind several reads, and
+    // the world is busy after the jump: `arrival()` keeps only what came
+    // before the socket's first quiet, so what follows is listened for too.
+    let arrival = squash(a.arrival());
+    for (let i = 0; i < 30 && !lapsed.test(arrival); i++) {
+      arrival = squash(`${arrival} ${await a.listen(2_000, { sinceDrain: true })}`);
+    }
     note(`7 sign-in: ${flat(arrival).slice(-240)}`);
-    expect(arrival, arrival).toMatch(
-      new RegExp(`The run for ${esc(nameOf(b))} lapsed while you were away; the escrow went back to (?:them|him|her)\\. No harm done\\.`),
-    );
+    expect(arrival, arrival).toMatch(lapsed);
     const standing = (await say(a, 'standing')).text;
     // No new debt: what step 6 left (fading), never more.
     expect(debtOf(standing), standing).toBeLessThanOrEqual(debtAfter6);
