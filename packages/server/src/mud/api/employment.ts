@@ -396,11 +396,12 @@ export class EmploymentApi {
    * with live holders who have no record, as identity paths. A holder who
    * is signed out is still one (`holdersOf` reads live bodies only). The
    * same set the roster's members and the front page's count read. Gated
-   * to the vote substrate, which reads a body's roll through it.
+   * to the vote substrate, which reads a body's roll through it. ⭐ Given
+   * `asOfS`, who held it at that game second, off the same record (#319).
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/VoteLogic#VoteLogic'))
-  public static rollOf(organizationPath: string, positionKey: string): Promise<string[]> {
-    return logic().rollOf(organizationPath, positionKey);
+  public static rollOf(organizationPath: string, positionKey: string, asOfS?: number): Promise<string[]> {
+    return logic().rollOf(organizationPath, positionKey, asOfS);
   }
 
   /**

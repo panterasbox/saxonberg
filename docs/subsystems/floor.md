@@ -370,9 +370,9 @@ Quorum prints in weight (*quorum met (2,500 of 2,500 has taken a position;
 833 needed)*).
 
 **The roll** (D13, D41) is `StandingApi.rollOf(stock)`: every account's
-Compact character with standing in the stock, read as the world — a scan
-of the `users` rows, since the accounts are the roll's domain. Gated to
-`VoteLogic` and `FloorLogic`.
+Compact character with standing in the stock, read as the world. Who has
+standing is kept (`standing.roll`, sweep-2 K15), and their accounts are found
+by character. Gated to `VoteLogic`.
 
 ### Certification and the window (D15, N1, D72, D82, D83)
 

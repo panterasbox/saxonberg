@@ -107,7 +107,7 @@ export interface RankedRound {
 }
 
 /** The fields a poll and a jury never use — left off their rows, never stored null. */
-const LEGISLATURE_FIELDS = ['counting', 'method', 'weighs', 'closesAtS', 'rounds', 'wipedWithAccounts'] as const;
+const LEGISLATURE_FIELDS = ['counting', 'method', 'weighs', 'closesAtS', 'rollAt', 'rounds', 'wipedWithAccounts'] as const;
 
 export default class Vote {
   /** Where it is kept — its identity, and its ballots' key. */
@@ -129,6 +129,14 @@ export default class Vote {
   method: VoteMethod | null;
   weighs: RollRef | null;
   closesAtS: number | null;
+  /**
+   * ⭐ The real instant (epoch ms) its roll was read as of — its own close,
+   * however late that close is taken (#319). Written once, with `closedAt`,
+   * so a close cut off half way is finished against the same roll. The
+   * instant and never the roll: a weight beside a name is what a secret vote
+   * does not keep.
+   */
+  rollAt: number | null;
   rounds: RankedRound[] | null;
   wipedWithAccounts: true | null;
 
@@ -154,6 +162,7 @@ export default class Vote {
     this.method = data.method === 'ranked' ? 'ranked' : null;
     this.weighs = data.weighs !== null && typeof data.weighs === 'object' ? (data.weighs as RollRef) : null;
     this.closesAtS = num(data.closesAtS);
+    this.rollAt = num(data.rollAt);
     this.rounds = Array.isArray(data.rounds) ? (data.rounds as RankedRound[]) : null;
     this.wipedWithAccounts = data.wipedWithAccounts === true ? true : null;
   }
@@ -183,6 +192,7 @@ export default class Vote {
       method: this.method,
       weighs: this.weighs,
       closesAtS: this.closesAtS,
+      rollAt: this.rollAt,
       rounds: this.rounds,
       wipedWithAccounts: this.wipedWithAccounts,
     };

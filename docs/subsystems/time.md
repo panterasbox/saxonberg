@@ -246,10 +246,17 @@ WorldClockApi.getScale(): number;
 WorldClockApi.setScale(scale: number): void;   // re-anchors; tests only
 WorldClockApi.toRealSeconds(gameS: number): number;  // gameS / scale
 WorldClockApi.toGameSeconds(realS: number): number;  // realS * scale
+WorldClockApi.realAt(gameS: number): number;         // when it fell (epoch ms)
 WorldClockApi.pause(): void;
 WorldClockApi.resume(): void;
 WorldClockApi.isPaused(): boolean;
 ```
+
+⭐ **`realAt` converts an INSTANT, the other two a span.** The game clock
+stands still while the world is down and a jump passes many game seconds at
+once, so a past game instant cannot be reckoned from a span. It is for asking a
+record kept in game time against one kept in real time (a vote's close against
+the standing ledger).
 
 ⭐ **`toRealSeconds` / `toGameSeconds` are the ONE conversion off the
 world clock.** A duration that must run on real seconds (a held breath,

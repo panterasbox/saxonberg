@@ -52,8 +52,6 @@ import type {
   AccountSubjects,
 } from '../lib/standing/AccountScoped';
 import { SecurityApi } from './security';
-import { AccessApi } from './access';
-import { User } from '../lib/identity/User';
 import { TemplatePathPrefixes } from '../lib/paths';
 import type Avatar from '../lib/character/Avatar';
 import type { ReceiptFrame } from '@saxonberg/types';
@@ -335,7 +333,7 @@ export class StandingApi {
    */
   static readonly needs: readonly ApiNeed[] = [
     async () => {
-      const fold = StuffApi.singletonSync('/platform/idea/standings/LedgerStandings', () => new LedgerStandings());
+      const fold = StandingApi.#fold();
       // Straight to the logic: going through the Api here would wait on this
       // need. ⚠ In a root of this Api's own — the boot readies needs from
       // `StuffApi.ready`'s frame, which the logic's `StandingApi` gate refuses
@@ -348,6 +346,11 @@ export class StandingApi {
       StandingApi.#installPlaySink();
     },
   ];
+
+  /** The singleton that holds the fold, stood on first use. */
+  static #fold(): LedgerStandings {
+    return StuffApi.singletonSync('/platform/idea/standings/LedgerStandings', () => new LedgerStandings());
+  }
 
   /**
    * ⭐ The root sink (standing plan D6): a genuine player command's noted
@@ -379,13 +382,6 @@ export class StandingApi {
       acting: { system: 'standing' },
     });
   }
-
-  /**
-   * ⭐ Staged standing (floor D31): `<stock>|<subject>` → the scalar a test
-   * world set with {@link stageStandingForTest}. Memory only — lost at a
-   * restart, so a drive restages after one.
-   */
-  static #staged = new Map<string, number>();
 
   /**
    * ⭐ Every standing write in this process, counted (floor D108): an
@@ -423,10 +419,6 @@ export class StandingApi {
    * first; otherwise the fold of the lines held by that subject.
    */
   public static standingOf(subjectId: string, stock: Stock): InfluenceStanding {
-    const staged = StandingApi.#staged.get(`${stock}|${subjectId}`);
-    if (staged !== undefined) {
-      return new InfluenceStanding(subjectId, stock, staged, ledgerLogic().bandFor(stock, staged));
-    }
     return ledgerLogic().standingOf(subjectId, stock);
   }
 
@@ -567,9 +559,8 @@ export class StandingApi {
       "harness's `stageStanding(handle, stock, scalar)`.",
   )
   public static stageStandingForTest(subjectId: string, stock: Stock, scalar: number | null): void {
-    const key = `${stock}|${subjectId}`;
-    if (scalar === null) StandingApi.#staged.delete(key);
-    else StandingApi.#staged.set(key, scalar);
+    StandingApi.#fold();
+    ledgerLogic().stage(subjectId, stock, scalar);
     StandingApi.#revision += 1;
   }
 
@@ -578,30 +569,15 @@ export class StandingApi {
    * account whose Compact character has standing in `stock`, with that
    * standing's scalar, read as the world (`AccessApi.asWorld`: a private
    * standing still weighs). An account with no characters, or none in this
-   * stock, is not on it. A scan of the accounts — they are the roll's
-   * domain (floor C6) — so a caller that counts more than once in one turn
-   * memoizes it.
+   * stock, is not on it. ⭐ Given `atMs`, the roll as it stood at that real
+   * instant (#319): the ledger's lines up to it, faded to it.
    *
    * Gated to the vote substrate (`VoteLogic`), whose `rollOf` is the one
    * door every roll — a stock's, a seat's, a group's — is read through.
    */
   @CallSecurity(RollReaders)
-  public static async rollOf(stock: Stock): Promise<RollMember[]> {
-    const members: RollMember[] = [];
-    for (const user of await User.find<User>({})) {
-      const playerId = user.compactCharacterId();
-      const id = String(user._id ?? '');
-      if (playerId === null || id === '') continue;
-      const subject = `${TemplatePathPrefixes.avatar}${playerId}`;
-      // A staged figure answers first (floor D31); else the account's roll-up.
-      const staged = StandingApi.#staged.get(`${stock}|${subject}`);
-      const characters = (user.playerIds ?? []).map((p) => `${TemplatePathPrefixes.avatar}${p}`);
-      const scalar =
-        staged ??
-        AccessApi.asWorld('roll', () => StandingApi.standingForAccount(`account:${id}`, characters, stock).scalar);
-      if (scalar > 0) members.push({ accountKey: `account:${id}`, subject, scalar });
-    }
-    return members;
+  public static rollOf(stock: Stock, atMs?: number): Promise<RollMember[]> {
+    return ledgerLogic().rollOf(stock, atMs);
   }
 
   /** The band a subject sits in for `stock` (the player-facing surface). */

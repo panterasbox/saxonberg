@@ -236,6 +236,7 @@ Each tells the layer's one story; copy the one nearest your read.
 | `employment.businesses` | `EmploymentLogic` | index · derived from `BusinessMixin` · live | a house standing up, going or re-pointed — `''`, `loc:`, `prop:`, `headed`, `hand:` (W9) |
 | ⭐ `employment.roster` | `EmploymentLogic` | index · derived from `EmployedMixin` · **relation** | every write of a worker's records — `<org>`, `<org>#<position>` (W9) |
 | `employment.organizations` | `EmploymentLogic` | index · derived from `OrganizationMixin` · live | a name, an arrival, a going — `w:<first letters>`, `p:<last segment>` (W9) |
+| `standing.roll` | `StandingLogic` | index · written · **relation** | every line written, an account's holders re-answered, a refold, a stage — a ledger holder under `<stock>` and `<stock>\|<who it answers to>`; it says who to weigh, never what they weigh (W10) |
 | `recipes.byCapability`, `recipes.byInput` | `RecipeCatalogue` | index · written | the catalogue's load, which every recipe written, installed or struck runs again (W9) |
 | `magic.decoyKinds` | `MagicLogic` | values · rows `under: ['/']` | any row write; the cursed identify picks by the item's seed (W3) |
 | `energy.gridRows` | `GridCatalogue` (energy pack) | values · rows `within: ['/idea/grid']` | a feeder or utility row written; the catalogue recompiles when the kept rows are a new value, serving the old grid until it lands (W3) |

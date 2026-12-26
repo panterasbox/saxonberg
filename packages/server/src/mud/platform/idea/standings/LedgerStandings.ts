@@ -108,8 +108,14 @@ export class LedgerFold {
   lastEdition = '';
   /** The zone the last broadcast dated its lines in (D15). */
   zone: string | null = null;
+  /**
+   * ⭐ Staged standing (floor D31): `<stock>|<subject>` → what a test world
+   * set, each from its instant (real ms), null where it was cleared. Beside
+   * the ledger, never of it: a refold keeps it, a restart loses it.
+   */
+  readonly staged = new Map<string, Array<[at: number, scalar: number | null]>>();
 
-  /** Forget everything (a recompute starts here). */
+  /** Forget everything the ledger said (a recompute starts here). */
   clear(): void {
     this.units.clear();
     this.fading.clear();
@@ -180,11 +186,17 @@ export class LedgerFold {
     return total;
   }
 
-  /** A subject's weighted units in `stock` at `now`, over every holder that answers to it. */
-  weightedForSubject(subject: string, stock: Stock, now: number, h: number): number {
-    let total = 0;
-    for (const [holder, answer] of this.answers) if (answer === subject) total += this.weighted(stock, holder, now, h);
-    return total;
+  /** Has `holder` any line that moved a figure in `stock`? (What was lost since still counts: a figure can be nothing.) */
+  holds(stock: Stock, holder: string): boolean {
+    const key = `${stock}|${holder}`;
+    return this.units.has(key) || this.fading.has(key);
+  }
+
+  /** The figure a test world staged for `subject` in `stock` as it stood at `at` (real ms), or null (floor D31). */
+  stagedAt(stock: Stock, subject: string, at: number): number | null {
+    let was: number | null = null;
+    for (const [from, scalar] of this.staged.get(`${stock}|${subject}`) ?? []) if (from <= at) was = scalar;
+    return was;
   }
 
   /** Re-sum a fading sum under a new half-life (the law changed it). */

@@ -22,6 +22,7 @@ import { ContainableMixin } from '../../spatial/Containable';
 import OrganizationRow from '../../../platform/idea/Organization';
 import BusinessEntity from '../../../platform/idea/Business';
 import { StuffApi } from '../../../api/stuff';
+import { VoteLogic } from '../../../platform/idea/api/VoteLogic';
 import { EmploymentApi } from '../../../api/employment';
 import { DocumentApi } from '../../../api/document';
 import { CompactApi } from '../../../api/compact';
@@ -699,6 +700,25 @@ describe('`rosterOf` — the members, from the durable record (D7, G10)', () => 
     expect(guild.holdersOf('member')).toEqual([]);
     const r = await as(founder, () => EmploymentApi.rosterOf(GUILD));
     expect(r.ok && r.members!.people).toEqual([{ name: 'Gone', since: expect.any(String), wants: 'the floor' }]);
+  });
+
+  it('⭐ #319: as of an instant, who held it then — not who came since, and still whoever has left', async () => {
+    const seat = (n: number, who: string, decidedAt: number, endedAt: number | null): void => {
+      kept.putHire(GUILD, {
+        n, ad: GUILD_AD, applicant: `/platform/agent/Avatar/${who}`, applicantName: who, filedAt: 0, answers: [],
+        seats: [{ position: 'member', state: 'appointed', decidedAt, endedAt, supplement: [] }],
+      });
+    };
+    seat(21, 'stayed', 100, null);
+    seat(22, 'left', 100, 600);
+    seat(23, 'came', 600, null);
+    seat(24, 'long-gone', 100, 300);
+    const votes = makeStuff(() => new VoteLogic());
+    const roll = async (asOfS?: number): Promise<string[]> =>
+      (await ExecutionContextApi.runRoot(votes, 'test', () => EmploymentApi.rollOf(GUILD, 'member', asOfS), { acting: { system: 'test' } }))
+        .map((p) => p.split('/').pop()!).sort();
+    expect(await roll()).toEqual(['came', 'stayed']);
+    expect(await roll(500)).toEqual(['left', 'stayed']);
   });
 
   it('a membership that ended is off it', async () => {

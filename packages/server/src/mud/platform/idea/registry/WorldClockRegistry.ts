@@ -174,6 +174,12 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
   private paused = false;
   /** Injectable real clock — every real-clock read goes through this. */
   private nowMs: () => number = Date.now;
+  /**
+   * Where the clock was re-anchored, oldest first — a game second, the real
+   * instant it fell at, and the rate from there: the start and end of each
+   * run, a pause, a jump. What {@link realAt} reads.
+   */
+  private anchors: Array<{ gameS: number; realMs: number; scale: number }> = [];
   /** Suppress live heartbeat; tests drive `onHeartbeat` manually. */
   private testMode = false;
 
@@ -204,6 +210,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     }
     this.reanchor();
     this.scale = scale;
+    this.noteAnchor(this.anchorGameTimeS, this.anchorRealMs);
     this.rearmHeartbeat();
   }
 
@@ -223,6 +230,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     // Resume from the frozen value exactly — re-anchor real time
     // without advancing game time (AC2).
     this.anchorRealMs = this.nowMs();
+    this.noteAnchor(this.anchorGameTimeS, this.anchorRealMs);
     this.paused = false;
     this.rearmHeartbeat();
   }
@@ -251,6 +259,10 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     // resumes the elapsed time at the code constant.
     this.scale = WorldClockApi.DEFAULT_SCALE;
     this.paused = false;
+    // Where the run before ended, and where this one starts.
+    this.anchors = [];
+    if (snap.lastShutdownRealMs > 0) this.noteAnchor(snap.elapsedGameTimeS, snap.lastShutdownRealMs);
+    this.noteAnchor(this.anchorGameTimeS, this.anchorRealMs);
     // Schedules are never persisted; they start empty on a fresh boot.
   }
 
@@ -471,6 +483,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     }
     this.testMode = true;
     this.nowMs = () => 0;
+    this.anchors = [];
     this.anchorGameTimeS = 0;
     this.anchorRealMs = 0;
     this.scale = WorldClockApi.DEFAULT_SCALE;
@@ -548,6 +561,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     );
     this.reanchor();
     this.anchorGameTimeS += gameS;
+    this.noteAnchor(this.anchorGameTimeS, this.anchorRealMs);
     this.drainDue('advance');
     this.rearmHeartbeat();
   }
@@ -655,6 +669,27 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
   private reanchor(): void {
     this.anchorGameTimeS = this.currentGameSeconds();
     this.anchorRealMs = this.nowMs();
+    this.noteAnchor(this.anchorGameTimeS, this.anchorRealMs);
+  }
+
+  /** Remember an anchor for {@link realAt} (the oldest forgotten past 256: a test world's jumps). */
+  private noteAnchor(gameS: number, realMs: number): void {
+    this.anchors.push({ gameS, realMs, scale: this.scale });
+    if (this.anchors.length > 256) this.anchors.shift();
+  }
+
+  /** See {@link WorldClockApi.realAt}. */
+  @CallSecurity(WorldClockApiCallers)
+  public realAt(gameS: number): number {
+    // The last anchor at or before the instant; time ran on from it at its
+    // rate, and never past the next one (a jump passes many game seconds at
+    // one real instant; a stopped world passes none).
+    let i = this.anchors.length - 1;
+    while (i > 0 && this.anchors[i]!.gameS > gameS) i--;
+    const from = this.anchors[i] ?? { gameS: this.anchorGameTimeS, realMs: this.anchorRealMs, scale: this.scale };
+    const at = from.realMs + ((gameS - from.gameS) / from.scale) * MS_PER_SECOND;
+    const next = this.anchors[i + 1];
+    return next === undefined ? at : Math.min(at, next.realMs);
   }
 
   private async persist(): Promise<void> {

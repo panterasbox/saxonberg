@@ -185,6 +185,19 @@ export class WorldClockApi {
     return logic().toGameSeconds(realS);
   }
 
+  /**
+   * ⭐ The real instant (epoch ms) game second `gameS` fell at — over a
+   * pause, a jump and a restart, which a span ({@link toRealSeconds}) cannot
+   * say: while the world is down the game clock stands still. Known back to
+   * the end of the run before this one; before that, reckoned at that run's
+   * rate. For a record kept in game time asked against one kept in real time
+   * (a vote's close against the standing ledger).
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static realAt(gameS: number): number {
+    return logic().realAt(gameS);
+  }
+
   public static pause(): void {
     logic().pause();
   }

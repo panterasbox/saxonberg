@@ -44,6 +44,7 @@ import type {
   BucketUse,
   StandingApi,
   ReceiptAnswer,
+  RollMember,
 } from '../../../api/standing';
 import { TemplateApi } from '../../../api/template';
 import { StandingWeek } from '../../../lib/standing/StandingWeek';
@@ -66,6 +67,7 @@ import { MixinApi } from '../../../api/mixin';
 import Place from '../../../lib/stuff/Place';
 import { PlayerApi } from '../../../api/player';
 import type { RefusalFacts } from '../../../lib/errors';
+import { KeptApi, type KeptDeclaration } from '../../../api/kept';
 
 const StandingApiCallers = SecurityPolicies.FromModule('/api/standing#StandingApi');
 
@@ -157,10 +159,37 @@ function unitsOf(centi: number): number {
   return centi / 100;
 }
 
+/** Every chamber's stock. */
+const STOCKS = Object.keys(CHAMBER_OF_STOCK) as Stock[];
+
+/** The Compact subject a holder answers to — a staged subject to itself — or null. */
+function answersTo(fold: LedgerFold, holder: string): string | null {
+  return fold.answers.get(holder) ?? (STOCKS.some((s) => fold.staged.has(`${s}|${holder}`)) ? holder : null);
+}
+
+/** What a holder is kept under in {@link StandingLogic.ROLL}: each stock it has standing in, whole and for whoever it answers to. */
+function rollKeysOf(fold: LedgerFold, holder: string): string[] {
+  const subject = answersTo(fold, holder);
+  if (subject === null) return [];
+  return STOCKS.filter((s) => fold.holds(s, holder) || fold.staged.has(`${s}|${holder}`)).flatMap((s) => [s, `${s}|${subject}`]);
+}
+
+/** ⭐ A line, a link or a stage moved this holder: the roll keeps it where it now stands. */
+function keepOnRoll(fold: LedgerFold, holder: string): void {
+  KeptApi.set(StandingLogic.ROLL, holder, rollKeysOf(fold, holder));
+}
+
+/** A subject's weighted units in `stock` at `now` (centi-units), over the holders that answer to it. */
+function weightedForSubject(fold: LedgerFold, subject: string, stock: Stock, now: number, h: number): number {
+  let total = 0;
+  for (const holder of KeptApi.members(StandingLogic.ROLL, `${stock}|${subject}`)) total += fold.weighted(stock, holder, now, h);
+  return total;
+}
+
 /** A subject's figure in `stock`, from the fold, now. */
 function standingOfImpl(subject: string, stock: Stock): InfluenceStanding {
   const fold = foldOrNull();
-  const scalar = fold ? unitsOf(fold.weightedForSubject(subject, stock, Date.now(), halfLifeS())) : 0;
+  const scalar = fold ? unitsOf(weightedForSubject(fold, subject, stock, Date.now(), halfLifeS())) : 0;
   return new InfluenceStanding(subject, stock, scalar, bandFor(stock, scalar));
 }
 
@@ -171,10 +200,79 @@ function standingForAccountImpl(subject: string, members: readonly string[], sto
   if (fold) {
     const now = Date.now();
     const h = halfLifeS();
-    for (const m of members) centi += fold.weightedForSubject(m, stock, now, h);
+    for (const m of members) centi += weightedForSubject(fold, m, stock, now, h);
   }
   const scalar = unitsOf(centi);
   return new InfluenceStanding(subject, stock, scalar, bandFor(stock, scalar));
+}
+
+/**
+ * ⭐ See {@link StandingApi.rollOf}. The subjects with standing in the stock
+ * come off the kept roll, and their accounts by the character: a read of who
+ * is on it, never of every account.
+ */
+async function rollImpl(stock: Stock): Promise<RollMember[]> {
+  const fold = foldOrNull();
+  if (!fold) return [];
+  const subjects = new Set<string>();
+  for (const holder of KeptApi.members(StandingLogic.ROLL, stock)) {
+    const subject = answersTo(fold, holder);
+    if (subject !== null) subjects.add(subject);
+  }
+  const users = await accountsOfSubjects(subjects);
+  const now = Date.now();
+  const h = halfLifeS();
+  return membersFrom(users, (subject) => fold.stagedAt(stock, subject, now), (character) => weightedForSubject(fold, character, stock, now, h));
+}
+
+/**
+ * ⭐⭐ The roll as it stood at `atMs` (#319): the stock's lines written up to
+ * that instant, folded apart from the live fold and faded to it. What was
+ * earned since is not on it; what was held then is, whatever became of it.
+ * ⚠ The rest is read as it is now, because nothing keeps when it changed: the
+ * half-life, an era's weight, and which account an outside identity answers to.
+ */
+async function rollAsOfImpl(stock: Stock, atMs: number): Promise<RollMember[]> {
+  const live = foldOrNull();
+  const h = halfLifeS();
+  const then = new LedgerFold();
+  if (active()) {
+    const lines = await StandingLine.ofStockUntil(stock, atMs);
+    for (const line of lines) foldLine(then, line, h);
+    await readEraWeights(then, new Set(lines.flatMap((l) => (l.era ? [l.era] : []))));
+  }
+  const bySubject = new Map<string, number>();
+  for (const holder of then.answers.keys()) {
+    const subject = live?.answers.has(holder) ? live.answers.get(holder) ?? null : await answerOf(holder);
+    if (subject !== null) bySubject.set(subject, (bySubject.get(subject) ?? 0) + then.weighted(stock, holder, atMs, h));
+  }
+  const staged = (subject: string): number | null => live?.stagedAt(stock, subject, atMs) ?? null;
+  const stagedThen = [...(live?.staged.keys() ?? [])].flatMap((key) => (key.startsWith(`${stock}|`) ? [key.slice(stock.length + 1)] : []));
+  return membersFrom(await accountsOfSubjects(new Set([...bySubject.keys(), ...stagedThen])), staged, (c) => bySubject.get(c) ?? 0);
+}
+
+/** The accounts these characters belong to, oldest first. */
+async function accountsOfSubjects(subjects: ReadonlySet<string>): Promise<User[]> {
+  const ids = [...subjects].flatMap((s) => (s.startsWith(AVATAR_IDENTITY_PREFIX) ? [s.slice(AVATAR_IDENTITY_PREFIX.length)] : []));
+  if (ids.length === 0) return [];
+  const users = await User.find<User>({ playerIds: { $in: ids } });
+  return users.sort((a, b) => (String(a._id) < String(b._id) ? -1 : 1));
+}
+
+/**
+ * The accounts as roll members: a staged figure for the Compact character
+ * first (floor D31), else its characters' figures summed (centi-units).
+ */
+function membersFrom(users: readonly User[], staged: (subject: string) => number | null, figure: (character: string) => number): RollMember[] {
+  const members: RollMember[] = [];
+  for (const user of users) {
+    const subject = subjectOfUser(user);
+    const id = String(user._id ?? '');
+    if (subject === null || id === '') continue;
+    const scalar = staged(subject) ?? unitsOf((user.playerIds ?? []).reduce((sum, p) => sum + figure(`${AVATAR_IDENTITY_PREFIX}${p}`), 0));
+    if (scalar > 0) members.push({ accountKey: `account:${id}`, subject, scalar });
+  }
+  return members;
 }
 
 // ─────────────────────────── identities ───────────────────────────
@@ -338,6 +436,7 @@ async function writeLine(fold: LedgerFold, fields: Omit<StandingLineFields, 'n' 
   } else if (line.holder !== undefined && fold.answers.get(line.holder) === null && line.units) {
     fold.answers.set(line.holder, await answerOf(line.holder));
   }
+  if (line.holder !== undefined) keepOnRoll(fold, line.holder);
   const subject = line.holder !== undefined ? fold.answers.get(line.holder) : null;
   if (subject) SubscriptionApi.poke(SUBSCRIPTION_SOURCES.mql, null, { durableSubject: subject });
   return line;
@@ -2584,7 +2683,10 @@ async function stakesImpl(citations: readonly string[], subjects: readonly strin
     const units = l.units ?? 0;
     total += units;
     if (l.holder === undefined) continue;
-    if (!fold.answers.has(l.holder)) fold.answers.set(l.holder, await answerOf(l.holder));
+    if (!fold.answers.has(l.holder)) {
+      fold.answers.set(l.holder, await answerOf(l.holder));
+      keepOnRoll(fold, l.holder);
+    }
     const subject = fold.answers.get(l.holder);
     if (subject) by.set(subject, (by.get(subject) ?? 0) + units);
   }
@@ -2757,7 +2859,9 @@ async function recomputeImpl(): Promise<void> {
   // aside, every await done, then swapped in at once.
   return serially(async () => {
     if (!active()) {
+      const before = [...fold.answers.keys()];
       fold.clear();
+      for (const holder of before) keepOnRoll(fold, holder);
       fold.warmed = true;
       return;
     }
@@ -2768,11 +2872,13 @@ async function recomputeImpl(): Promise<void> {
     await readEraWeights(scratch, [...new Set(lines.map((l) => l.era).filter((e): e is string => !!e))]);
     const answers = new Map<string, string | null>();
     for (const holder of scratch.answers.keys()) answers.set(holder, await answerOf(holder));
-    // The swap: synchronous from here.
+    // The swap: synchronous from here — the roll moves with it.
+    const before = [...fold.answers.keys()];
     fold.clear();
     for (const line of lines) foldLine(fold, line, h);
     for (const [era, weight] of scratch.eraWeight) fold.eraWeight.set(era, weight);
     for (const [holder, answer] of answers) fold.answers.set(holder, answer);
+    for (const holder of new Set([...before, ...fold.answers.keys()])) keepOnRoll(fold, holder);
     fold.warmed = true;
   });
 }
@@ -2795,6 +2901,7 @@ async function accountChangedImpl(userId: string): Promise<void> {
     const before = fold.answers.get(holder) ?? null;
     const after = await answerOf(holder);
     fold.answers.set(holder, after);
+    keepOnRoll(fold, holder);
     if (before) pokes.add(before);
     if (after) pokes.add(after);
   }
@@ -2825,6 +2932,29 @@ async function onLoginImpl(p: { playerId: string; userId: string }): Promise<voi
  */
 @Unshadowable
 export class StandingLogic extends ApiLogic {
+  /**
+   * ⭐⭐ **Who has standing in which chamber** (sweep-2 K15): a ledger holder
+   * under each stock it has lines in, whole (`<stock>`) and for the character
+   * it answers to (`<stock>|<subject>`). Kept by what moves the fold: a line
+   * written, an account's holders re-answered (a link, an unlink, a new
+   * Compact character, a login), a refold, a stage. It only says who to
+   * weigh: the ledger is the truth, and a figure is folded and faded when read.
+   */
+  static readonly ROLL: KeptDeclaration<string> = {
+    name: 'standing.roll',
+    storage: 'index',
+    feed: { kind: 'written' },
+    lifetime: 'relation',
+    rebuild() {
+      const fold = foldOrNull();
+      if (!fold) return [];
+      const staged = [...fold.staged.keys()].map((key) => key.slice(key.indexOf('|') + 1));
+      return [...new Set([...fold.answers.keys(), ...staged])].map((holder) => ({ member: holder, keys: rollKeysOf(fold, holder) }));
+    },
+    readers: SecurityPolicies.FromModule('/platform/idea/api/StandingLogic#StandingLogic'),
+    writers: SecurityPolicies.FromModule('/platform/idea/api/StandingLogic#StandingLogic'),
+  };
+
   /** See {@link StandingApi} — the login listener's answer (D4, D12), under the Api's root. */
   @CallSecurity(StandingApiCallers)
   public async answerLogin(p: { playerId: string; userId: string }): Promise<void> {
@@ -2834,9 +2964,31 @@ export class StandingLogic extends ApiLogic {
   /** See {@link StandingApi.standingOf}. */
   @CallSecurity(StandingApiCallers)
   public standingOf(subject: string, stock: Stock): InfluenceStanding {
+    // A figure a test world staged answers first (floor D31).
+    const staged = foldOrNull()?.stagedAt(stock, subject, Date.now()) ?? null;
+    if (staged !== null) return new InfluenceStanding(subject, stock, staged, bandFor(stock, staged));
     // A person's standing is shown by their `privacy.standing` (D8).
     AccessApi.requireShown(subject, 'standing');
     return standingOfImpl(subject, stock);
+  }
+
+  /**
+   * See {@link StandingApi.rollOf}. Read as the world: a private standing
+   * still weighs, so nobody's `privacy.standing` is asked.
+   */
+  @CallSecurity(StandingApiCallers)
+  public async rollOf(stock: Stock, atMs?: number): Promise<RollMember[]> {
+    return atMs === undefined ? rollImpl(stock) : rollAsOfImpl(stock, atMs);
+  }
+
+  /** See {@link StandingApi.stageStandingForTest}. */
+  @CallSecurity(StandingApiCallers)
+  public stage(subject: string, stock: Stock, scalar: number | null): void {
+    const fold = foldOrNull();
+    if (!fold) throw new Error('StandingLogic.stage: no fold stands to stage on');
+    const key = `${stock}|${subject}`;
+    fold.staged.set(key, [...(fold.staged.get(key) ?? []), [Date.now(), scalar]]);
+    keepOnRoll(fold, subject);
   }
 
   /** See {@link StandingApi.standingForAccount}. */

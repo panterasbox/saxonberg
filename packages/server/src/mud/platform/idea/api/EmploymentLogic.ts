@@ -4582,12 +4582,26 @@ export class EmploymentLogic extends ApiLogic {
    * does not have, holds nobody.
    */
   @CallSecurity(EmploymentApiCallers)
-  public async rollOf(organizationPath: string, positionKey: string): Promise<string[]> {
+  public async rollOf(organizationPath: string, positionKey: string, asOfS?: number): Promise<string[]> {
     const organization = await organizationAt(organizationPath);
     if (organization === null || !MixinApi.isOrganization(organization)) return [];
     if (organization.getPosition(positionKey) === undefined) return [];
     const held = await this.seatHolders(organization as unknown as OrganizationStuff, positionKey);
-    return [...held.rows.map((r) => r.hire.data.applicant), ...held.live];
+    const now = [...held.rows.map((r) => r.hire.data.applicant), ...held.live];
+    if (asOfS === undefined) return now;
+    // ⭐ As of an instant (#319): whoever's record says they were in the seat
+    // then, and today's holders but those whose record starts after it. A
+    // holder with no record has no date, and is read as they are now.
+    const then = new Set<string>();
+    const later = new Set<string>();
+    for (const row of rowsOf(await hiresFiledUnder('appointed', seatKey(organization.getOrganizationPath(), positionKey)))) {
+      if (row.seat.position !== positionKey || row.seat.state !== 'appointed') continue;
+      const who = row.hire.data.applicant;
+      if ((row.seat.decidedAt ?? 0) > asOfS) later.add(who);
+      else if (row.seat.endedAt !== null && row.seat.endedAt !== undefined && row.seat.endedAt > asOfS) then.add(who);
+    }
+    for (const who of now) if (!later.has(who)) then.add(who);
+    return [...then];
   }
 
   /**

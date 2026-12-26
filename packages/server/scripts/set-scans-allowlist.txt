@@ -84,7 +84,6 @@ M1b | packages/server/src/mud/api/mql/resolver.ts | resolveSeed | findAllByTempl
 M1b | packages/server/src/mud/api/mql/resolver.ts | resolveSeed | findByPathGlob | FP | trie glob by user pattern
 D1 | packages/server/src/mud/api/persist.ts | PersistApi.distinct | PersistApi.distinct | FP | generic distinct forwarder
 D3 | packages/server/src/mud/api/persist.ts | PersistApi.find | PersistApi.find(?) | FP | generic find forwarder
-D1 | packages/server/src/mud/api/standing.ts | StandingApi.rollOf | User.find | sweep-2 | census HOT (per-command:floor counts/govern/vote (VoteLogic.readRoll)); keep: per-stock roll kept on standing posting + user create/delete
 M2 | packages/server/src/mud/api/stuff.ts | StuffApi.registryReadStats | registryReads.values() | LEGIT | registry read stats (admin)
 D3 | packages/server/src/mud/lib/advancement/Advancement.ts | AdvancementMixin.transcriptEntries | TranscriptEntry.find | FP | query is {owner[,discipline]}, indexed
 M1 | packages/server/src/mud/lib/archetype/Archetype.ts | Archetype.effectiveRows | allRecipes | sweep-5 | bounded (census FINE): scans every recipe for one industry; content-bounded

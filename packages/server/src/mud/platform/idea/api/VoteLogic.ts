@@ -498,15 +498,20 @@ export class VoteLogic extends ApiLogic {
     return this.readRoll(roll);
   }
 
-  /** The roll itself ({@link rollOf}) — read by the counts inside this logic too. */
-  private async readRoll(roll: RollRef): Promise<RollMember[]> {
+  /**
+   * The roll itself ({@link rollOf}) — read by the counts inside this logic
+   * too, and as it stood at an instant for a vote that is closed late (#319):
+   * the standing ledger is in real time, a seat's record in game time. ⚠ A
+   * group keeps no dates, so its roll is always as it is now.
+   */
+  private async readRoll(roll: RollRef, then?: { realMs: number; gameS: number }): Promise<RollMember[]> {
     const source = roll.source;
     if (source.kind === 'stock') {
-      const members = await StandingApi.rollOf(source.stock);
+      const members = await StandingApi.rollOf(source.stock, then?.realMs);
       return roll.weighs === 'heads' ? members.map((m) => ({ ...m, scalar: 1 })) : members;
     }
     if (roll.weighs !== 'heads') throw new Error(`VoteApi.rollOf: a ${source.kind} roll weighs by heads (only a stock has standing)`);
-    const paths = source.kind === 'position' ? await EmploymentApi.rollOf(source.organization, source.position) : await this.groupMembers(source.group);
+    const paths = source.kind === 'position' ? await EmploymentApi.rollOf(source.organization, source.position, then?.gameS) : await this.groupMembers(source.group);
     const playerIdOf = (path: string): string => path.split('/').filter(Boolean).pop() ?? '';
     const ids = [...new Set(paths.map(playerIdOf).filter((id) => id !== ''))];
     const accountOf = new Map<string, string>();
@@ -786,6 +791,8 @@ export class VoteLogic extends ApiLogic {
     if (!vote.isOpen() && vote.totals !== null) return this.totalsFrom(vote, vote.totals);
     if (vote.isOpen()) {
       vote.closedAt = Date.now();
+      // ⭐ #319: the vote ended at its own time, not at the read that found it due.
+      if (vote.weighs !== null) vote.rollAt = vote.closesAtS !== null ? Math.min(Date.now(), WorldClockApi.realAt(vote.closesAtS)) : Date.now();
       await this.saveVote(vote);
     }
     const counts = await this.countOf(vote);
@@ -804,16 +811,19 @@ export class VoteLogic extends ApiLogic {
 
   /**
    * ⭐⭐ The weighted ranked count at the close (floor D30, G5): the roll of
-   * the roll the vote weighs ({@link rollOf}), read now; each member's slip recomputed
-   * (`slipOf`) and paired IN MEMORY with that member's scalar as it stands
-   * now; each open slip ballot's ranking given the weight of the slip it
+   * the roll the vote weighs ({@link rollOf}), as it stood when the vote
+   * ended (#319: a close taken late is weighed by the roll at its close, not
+   * at the read that found it due); each member's slip recomputed
+   * (`slipOf`) and paired IN MEMORY with that member's scalar as it stood
+   * then; each open slip ballot's ranking given the weight of the slip it
    * carries (none: not on the roll, weighs nothing). Nothing pairing an
    * account, a weight or a ranking leaves this method — only the rounds.
    */
   private async rankedCountOf(vote: Vote): Promise<RankedCount> {
     if (vote.weighs === null) throw new Error(`VoteLogic: ranked vote ${vote.path} weighs no roll`);
     const weightOfSlip = new Map<string, number>();
-    for (const m of await this.readRoll(vote.weighs)) {
+    const then = { realMs: vote.rollAt ?? Date.now(), gameS: Math.min(vote.closesAtS ?? this.nowS(), this.nowS()) };
+    for (const m of await this.readRoll(vote.weighs, then)) {
       weightOfSlip.set(this.slipOf(vote.path, m.accountKey), m.scalar);
     }
     const ballots = (await Ballot.find<Ballot>({ vote: vote.path }))
