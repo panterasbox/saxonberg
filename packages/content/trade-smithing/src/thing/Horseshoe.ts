@@ -41,7 +41,7 @@ function seatLifeM(): number {
 }
 
 // One piece: it wears, and a smith mends it as he would any iron.
-const HorseshoeBase = WearableMixin(AssembledMixin(CraftedMixin(DurableMixin(Good))));
+const HorseshoeBase = WearableMixin(AssembledMixin(DurableMixin(CraftedMixin(Good))));
 
 export default class Horseshoe extends HorseshoeBase {
   static fieldMeta: FieldMeta = {

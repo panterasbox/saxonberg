@@ -506,17 +506,20 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
     }
 
     public bareHooves(): string[] {
-      return this.hoofKind() === null ? [] : this.feet().filter((h) => this.soleAt(h).shoe === null);
+      if (this.hoofKind() === null) return [];
+      const self = this as unknown as Stuff;
+      const has = (h: string): boolean => !MixinApi.isVitals(self) || self.getPart(h)?.missing !== true;
+      return this.feet().filter((h) => has(h) && this.soleAt(h).shoe === null);
     }
 
     public fitShoe(shoe: Stuff, by: Stuff): ShoeFitted | null {
       const self = this as unknown as Stuff;
-      if (!MixinApi.isSlotted(self) || !MixinApi.isSlottable(shoe) || !MixinApi.isContainable(shoe)) return null;
-      const takes = this.feet().filter((h) => shoe.fitsSlot(self, this.hoofSlot(h)));
-      if (this.hoofKind() === null || takes.length === 0) return null;
+      if (this.hoofKind() === null || !MixinApi.isSlotted(self) || !MixinApi.isSlottable(shoe) || !MixinApi.isContainable(shoe)) return null;
+      const takes = this.feet().filter((h) => self.canOccupy(shoe, this.hoofSlot(h)));
+      if (takes.length === 0) return null;
       const loose = (h: string): number => {
         const on = this.soleAt(h).shoe;
-        return on === null ? Infinity : MixinApi.isWearable(on) ? on.fitOn(self).looseness : 0;
+        return on === null ? 1 : MixinApi.isWearable(on) ? on.fitOn(self).looseness : 0;
       };
       const hoof = [...takes].sort((a, b) => loose(b) - loose(a))[0]!;
       if (loose(hoof) <= FIT_SAYS_NOTHING_BELOW) return null;
@@ -555,7 +558,7 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
         const slot = this.hoofSlot(hoof);
         // Off and on again: a shoe is set fast by being nailed.
         if (on !== null && MixinApi.isSlottable(on)) self.vacate(slot, on);
-        const next = on ?? fresh.shift() ?? null;
+        const next = on ?? (this.bareHooves().includes(hoof) ? fresh.shift() : null) ?? null;
         if (next !== null && MixinApi.isSlottable(next) && MixinApi.isContainable(next)) self.seatInSlots(next, [slot]);
       }
     }

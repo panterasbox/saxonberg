@@ -94,6 +94,7 @@ describe("Tariff — what a priced key MEANS", () => {
       "bath",
       // Made to the customer's measure, and kept until they come for it.
       "commission",
+      "shoeing",
     ]);
   });
 });
