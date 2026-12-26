@@ -15,7 +15,7 @@ src/mud/api/proxy.ts 3
 src/mud/api/schedule.ts 1
 src/mud/api/security.ts 23
 src/mud/api/shadow.ts 5
-src/mud/api/standing.ts 5
+src/mud/api/standing.ts 3
 src/mud/api/stuff.ts 8
 src/mud/api/subscription.ts 1
 src/mud/platform/idea/api/AccessLogic.ts 3
@@ -53,8 +53,7 @@ src/mud/platform/idea/api/ParcelLogic.ts 1
 src/mud/platform/idea/api/PartyLogic.ts 1
 src/mud/platform/idea/api/PerceptionLogic.ts 1
 src/mud/platform/idea/api/PersistableLogic.ts 10
-src/mud/platform/idea/api/PlayerLogic.ts 3
-src/mud/platform/idea/api/PresenceLogic.ts 4
+src/mud/platform/idea/api/PlayerLogic.ts 1
 src/mud/platform/idea/api/PromptLogic.ts 2
 src/mud/platform/idea/api/ProseLogic.ts 1
 src/mud/platform/idea/api/ProvenanceLogic.ts 2
@@ -66,7 +65,7 @@ src/mud/platform/idea/api/ResidencyLogic.ts 7
 src/mud/platform/idea/api/SandboxLogic.ts 4
 src/mud/platform/idea/api/SchedulerLogic.ts 1
 src/mud/platform/idea/api/ScriptLogic.ts 3
-src/mud/platform/idea/api/SocialLogic.ts 5
+src/mud/platform/idea/api/SocialLogic.ts 1
 src/mud/platform/idea/api/SoulLogic.ts 1
 src/mud/platform/idea/api/SourceTreeLogic.ts 3
 src/mud/platform/idea/api/StandingLogic.ts 2

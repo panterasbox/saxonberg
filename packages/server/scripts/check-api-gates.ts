@@ -42,7 +42,7 @@ import ts from "typescript";
 import { MUD, parseTs, ratchet } from "./pack-roots";
 
 /** The ratchet. Lower it when the census falls; never raise it. */
-export const UNGATED_API_STATICS_CEILING = 1523; // master merge (culture-language): both falls, ours −5 and theirs −2, from 1530. // culture-language W2: −2, SpeciesApi.nameBanks and resolveNamePools deleted (the door moved to CultureApi, gated Public). // sweep-2 W4: MaterialApi.servingKgOf/servingsOf and CombatApi.moraleBand deleted (ungated); the moved spoilage statics are gated
+export const UNGATED_API_STATICS_CEILING = 1522; // sweep-2 W7: ConnectionApi.originOf deleted (the body answers for its own line). // master merge (culture-language): both falls, ours −5 and theirs −2, from 1530. // culture-language W2: −2, SpeciesApi.nameBanks and resolveNamePools deleted (the door moved to CultureApi, gated Public). // sweep-2 W4: MaterialApi.servingKgOf/servingsOf and CombatApi.moraleBand deleted (ungated); the moved spoilage statics are gated
 
 /** Never bound by eval — they never call `decorateApiClass`. */
 const BOOTSTRAP_SPECIAL = new Set(["ExecutionContextApi", "ModuleApi", "SecurityApi", "ProxyApi"]);
