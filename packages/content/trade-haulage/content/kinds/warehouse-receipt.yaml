@@ -1,4 +1,9 @@
 title: Warehouse receipt
+# `openAt` is the store the goods are in while anything is still claimed on
+# the receipt, and empty once it is paid out: how a store finds its open
+# claims without reading every receipt the house ever filed.
+fields:
+  openAt: { type: string, index: openAt }
 traits:
   paper:
     template: |-

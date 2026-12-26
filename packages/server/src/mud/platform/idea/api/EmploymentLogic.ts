@@ -465,6 +465,8 @@ interface HireData {
   seats: HireSeat[];
   /** The card's source: the authority key of every seat still waiting. */
   awaiting: string[];
+  /** The card's other source: the position of every seat this hire filled. */
+  appointed: string[];
   toldAuthority: string[];
 }
 
@@ -512,20 +514,18 @@ function rowsOf(hires: readonly KeptHire[]): HireRow[] {
   return hires.flatMap((hire) => hire.data.seats.map((seat) => ({ hire, seat })));
 }
 
-/** A person's hires (every organization), oldest first. */
-async function hiresOfApplicant(identityPath: string): Promise<KeptHire[]> {
-  if (identityPath === '') return [];
-  return (await DocumentApi.findKept(HIRE_KIND, 'applicant', { eq: identityPath }))
+/**
+ * The hires filed under one of the card's keys — a person's (`applicant`),
+ * or those that filled a seat (`appointed`) — oldest first; at one
+ * organization, when it is named.
+ */
+async function hiresFiledUnder(key: 'applicant' | 'appointed', value: string, organizationPath?: string): Promise<KeptHire[]> {
+  if (value === '') return [];
+  const at = organizationPath === undefined ? {} : { prefix: `${organizationPath}/hires` };
+  return (await DocumentApi.findKept(HIRE_KIND, key, { eq: value, ...at }))
     .map(keptHireOf)
+    .filter((h) => organizationPath === undefined || h.organization === organizationPath)
     .sort((a, b) => a.data.filedAt - b.data.filedAt || a.path.localeCompare(b.path));
-}
-
-/** An organization's hires, lowest number first. */
-async function hiresOfOrganization(organizationPath: string): Promise<KeptHire[]> {
-  return (await DocumentApi.listKept(HIRE_KIND, `${organizationPath}/hires`))
-    .map(keptHireOf)
-    .filter((h) => h.organization === organizationPath)
-    .sort((a, b) => a.data.n - b.data.n);
 }
 
 /** One hire by its path, read as its keeper — null when there is none. */
@@ -534,14 +534,21 @@ async function hireAt(path: string): Promise<KeptHire | null> {
   return doc === null ? null : keptHireOf(doc);
 }
 
-/** The card's source, from the seats: the authority key of each seat still waiting. */
-function awaitingOf(seats: readonly HireSeat[]): string[] {
-  return [...new Set(seats.filter((s) => s.state === 'waiting' && s.authorityKey !== '').map((s) => s.authorityKey))];
+/**
+ * The card's sources, from the seats: the authority key of each seat still
+ * waiting (`''` for one nobody appoints to, so its organization's reader
+ * still finds it), and the position of each seat that was filled.
+ */
+function cardOf(seats: readonly HireSeat[]): Pick<HireData, 'awaiting' | 'appointed'> {
+  return {
+    awaiting: [...new Set(seats.filter((s) => s.state === 'waiting').map((s) => s.authorityKey))],
+    appointed: [...new Set(seats.filter((s) => s.state === 'appointed').map((s) => s.position))],
+  };
 }
 
 /** File `hire` again at its number (inside its organization's turn). */
 async function saveHire(hire: KeptHire): Promise<void> {
-  hire.data.awaiting = awaitingOf(hire.data.seats);
+  Object.assign(hire.data, cardOf(hire.data.seats));
   await DocumentApi.fileKept(HIRE_KIND, hire.organization, hire.data as unknown as Record<string, unknown>, {
     n: hire.data.n,
   });
@@ -554,11 +561,11 @@ async function saveHire(hire: KeptHire): Promise<void> {
  * applicant and the organization's appointing authority (D7: a kept
  * record's readers are its keeper's). Answers the number.
  */
-async function fileHire(organizationPath: string, data: Omit<HireData, 'n' | 'awaiting'>): Promise<number> {
+async function fileHire(organizationPath: string, data: Omit<HireData, 'n' | 'awaiting' | 'appointed'>): Promise<number> {
   const filed = await DocumentApi.fileKept(
     HIRE_KIND,
     organizationPath,
-    { ...data, awaiting: awaitingOf(data.seats) } as unknown as Record<string, unknown>,
+    { ...data, ...cardOf(data.seats) } as unknown as Record<string, unknown>,
     { n: 'next', readers: { mode: 'private', allow: data.applicant } },
   );
   return filed.n ?? 0;
@@ -1399,7 +1406,7 @@ async function stampEndedImpl(actor: Stuff, organizationPath: string): Promise<v
   if (!PlayerApi.isAvatarIdentityPath(who)) return;
   const at = WorldClockApi.getNow().rawValue();
   await hireTurns.run(organizationPath, async () => {
-    for (const hire of await hiresOfApplicant(who)) {
+    for (const hire of await hiresFiledUnder('applicant', who)) {
       if (hire.organization !== organizationPath) continue;
       let ended = false;
       for (const seat of hire.data.seats) {
@@ -2664,8 +2671,8 @@ export class EmploymentLogic extends ApiLogic {
    */
   @CallSecurity(OrganizationAskingOfItself)
   public async awaitsApplicationAt(organizationPath: string, who: string): Promise<boolean> {
-    return (await hiresOfApplicant(who)).some(
-      (h) => h.organization === organizationPath && (h.data.awaiting ?? []).length > 0,
+    return (await hiresFiledUnder('applicant', who)).some(
+      (h) => h.organization === organizationPath && (h.data.awaiting ?? []).some((key) => key !== ''),
     );
   }
 
@@ -3265,7 +3272,7 @@ export class EmploymentLogic extends ApiLogic {
     const at = WorldClockApi.getNow().rawValue();
     return inHireTurns([organizationPath], async () => {
       const closed: number[] = [];
-      for (const hire of await hiresOfApplicant(who)) {
+      for (const hire of await hiresFiledUnder('applicant', who)) {
         if (hire.organization !== organizationPath) continue;
         const waiting = hire.data.seats.filter((s) => s.position === positionKey && s.state === 'waiting');
         if (waiting.length === 0) continue;
@@ -3819,7 +3826,7 @@ export class EmploymentLogic extends ApiLogic {
       return { ok: false, reason: 'hiring-not-employable', facts: {} };
     }
     // ⭐ One application per ad at a time.
-    const waiting = (await hiresOfApplicant(who)).some(
+    const waiting = (await hiresFiledUnder('applicant', who)).some(
       (h) => h.data.ad === adPath && h.data.seats.some((seat) => seat.state === 'waiting'),
     );
     if (waiting) return { ok: false, reason: 'hiring-already-applied', facts: { ad: title } };
@@ -3979,7 +3986,7 @@ export class EmploymentLogic extends ApiLogic {
       const organization = await organizationAt(organizationPath);
       const authority =
         organization !== null && MixinApi.isOrganization(organization) ? organization.getAppointingAuthority() : null;
-      const data: Omit<HireData, 'n' | 'awaiting'> = {
+      const data: Omit<HireData, 'n' | 'awaiting' | 'appointed'> = {
         ad: filing.ad,
         adTitle: considered.title,
         applicant: who,
@@ -4004,7 +4011,7 @@ export class EmploymentLogic extends ApiLogic {
         toldAuthority: [],
       };
       const n = await fileHire(organizationPath, data);
-      hires.push({ path: `${organizationPath}/hires/${String(n)}`, organization: organizationPath, data: { ...data, n, awaiting: awaitingOf(data.seats) } });
+      hires.push({ path: `${organizationPath}/hires/${String(n)}`, organization: organizationPath, data: { ...data, n, ...cardOf(data.seats) } });
       applications.push({ n, organizationLabel: jobs[0]!.organizationLabel, reviewer: jobs[0]!.reviewer });
     }
     return { ok: true, hires, adTitle: considered.title, applications };
@@ -4070,7 +4077,7 @@ export class EmploymentLogic extends ApiLogic {
     const who = requireApplicant('applicationsMine').getIdentityPath() ?? '';
     // ⭐ Only the reader's own hires — the query is the privacy.
     const out: ApplicationLine[] = [];
-    for (const hire of await hiresOfApplicant(who)) {
+    for (const hire of await hiresFiledUnder('applicant', who)) {
       if (hire.data.ad === undefined) continue; // a direct appointment is no application
       const jobs: { noun: string; organizationLabel: string; state: string }[] = [];
       for (const row of rowsOf([hire])) jobs.push({ ...(await this.jobWords(row)), state: stateWords(row.seat) });
@@ -4084,13 +4091,13 @@ export class EmploymentLogic extends ApiLogic {
   public async withdraw(which: { application?: string; position?: string }): Promise<Withdrawn | AnyActRefusal> {
     const applicant = requireApplicant('withdraw');
     const who = applicant.getIdentityPath() ?? '';
-    const organizations = (await hiresOfApplicant(who)).map((h) => h.organization);
+    const organizations = (await hiresFiledUnder('applicant', who)).map((h) => h.organization);
     return inHireTurns(organizations, () => this.withdrawWithin(who, which));
   }
 
   /** The withdrawal itself, inside the applicant's organizations' turns (re-read there). */
   private async withdrawWithin(who: string, which: { application?: string; position?: string }): Promise<Withdrawn | AnyActRefusal> {
-    let rows = rowsOf(await hiresOfApplicant(who)).filter((r) => r.hire.data.ad !== undefined && r.seat.state === 'waiting');
+    let rows = rowsOf(await hiresFiledUnder('applicant', who)).filter((r) => r.hire.data.ad !== undefined && r.seat.state === 'waiting');
     const asked = (which.application ?? '').trim();
     if (asked !== '') {
       if (/^\d+$/.test(asked)) {
@@ -4208,15 +4215,18 @@ export class EmploymentLogic extends ApiLogic {
    * indexed read of the `awaiting` card, each distinct authority asked once).
    */
   private async waitingFor(reader: Stuff, organizationPath?: string): Promise<HireRow[]> {
-    let candidates: HireRow[];
-    if (organizationPath !== undefined && organizationPath !== '') {
-      // ⭐ By organization: a seat whose authority was re-authored since
-      // filing is still reachable here.
-      candidates = rowsOf(await hiresOfOrganization(organizationPath)).filter((r) => r.seat.state === 'waiting');
+    const at = organizationPath === undefined || organizationPath === '' ? null : organizationPath;
+    // ⭐ One indexed read of the hires still waiting: everywhere, or at one organization.
+    const waiting = (await DocumentApi.findKept(HIRE_KIND, 'awaiting', { min: '', ...(at === null ? {} : { prefix: `${at}/hires` }) }))
+      .map(keptHireOf)
+      .filter((h) => at === null || h.organization === at);
+    let candidates = rowsOf(waiting).filter((r) => r.seat.state === 'waiting');
+    // ⭐ By organization: a seat whose authority was re-authored since
+    // filing is still reachable here. Everywhere: only what they hold.
+    if (at !== null) {
+      candidates.sort((a, b) => a.hire.data.n - b.hire.data.n);
     } else {
-      const awaiting = rowsOf((await DocumentApi.findKept(HIRE_KIND, 'awaiting', { min: '' })).map(keptHireOf)).filter(
-        (r) => r.seat.state === 'waiting',
-      );
+      const awaiting = candidates;
       const held = new Map<string, boolean>();
       candidates = [];
       for (const row of awaiting) {
@@ -4434,7 +4444,7 @@ export class EmploymentLogic extends ApiLogic {
     };
 
     // The applicant's side: decided, not yet told.
-    const owed = rowsOf(await hiresOfApplicant(identityPath)).filter(
+    const owed = rowsOf(await hiresFiledUnder('applicant', identityPath)).filter(
       (r) => !r.seat.toldApplicant && (r.seat.state === 'appointed' || r.seat.state === 'declined'),
     );
     const declines = new Map<string, HireRow[]>();
@@ -4596,7 +4606,7 @@ export class EmploymentLogic extends ApiLogic {
     if (roll !== undefined) {
       const members = await GroupApi.rollOf(roll);
       const latest = new Map<string, HireRow>();
-      for (const row of rowsOf(await hiresOfOrganization(path))) {
+      for (const row of rowsOf(await hiresFiledUnder('appointed', positionKey, path))) {
         if (row.seat.position !== positionKey || row.seat.state !== 'appointed') continue;
         const was = latest.get(row.hire.data.applicant);
         if (was === undefined || (row.seat.decidedAt ?? 0) >= (was.seat.decidedAt ?? 0)) latest.set(row.hire.data.applicant, row);
@@ -4610,7 +4620,7 @@ export class EmploymentLogic extends ApiLogic {
       }
       return { rows, live };
     }
-    const found = rowsOf(await hiresOfOrganization(path))
+    const found = rowsOf(await hiresFiledUnder('appointed', positionKey, path))
       .filter((r) => r.seat.position === positionKey && r.seat.state === 'appointed' && (r.seat.endedAt ?? null) === null)
       .sort((a, b) => (a.seat.decidedAt ?? 0) - (b.seat.decidedAt ?? 0));
     const seen = new Set<string>();

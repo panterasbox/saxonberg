@@ -120,7 +120,6 @@ D1 | packages/server/src/mud/lib/standing/RenownStanding.ts | RenownStanding.war
 M2 | packages/server/src/mud/lib/standing/RenownStanding.ts | RenownStanding.cached | index.entries() | FP | ACCESSOR: returns the kept index itself
 D1 | packages/server/src/mud/lib/standing/StandingLine.ts | StandingLine.all | StandingLine.find | LEGIT | full-ledger fold rebuild (recompute) inside the one writer
 D1 | packages/server/src/mud/lib/standing/StandingLine.ts | StandingLine.lastNumber | StandingLine.find | FP | sort {n:-1} limit 1 on indexed n — one row (runs per standing write but cheap)
-D4 | packages/server/src/mud/lib/storage/Store.ts | StoreMixin.allClaims | DocumentApi.list | sweep-2 | census WARM; plan K/Q table; keep: keep claims by depositor/poolKey (card keys) on receipt file/settle; _claimsCache exists
 M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.landingsNow | findAllByTemplatePath | FP | trie read of the structure's own extent
 M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.landingsNow | findByPathGlob | FP | trie read of the structure's own extent
 M1b | packages/server/src/mud/lib/structure/Structure.ts | Structure.membersOf | findAllByTemplatePath | FP | trie read of the storey's own extent subtree (keyed by path)
@@ -171,7 +170,6 @@ M1 | packages/server/src/mud/platform/idea/api/ConnectionLogic.ts | ConnectionLo
 M1 | packages/server/src/mud/platform/idea/api/ConnectionLogic.ts | ConnectionLogic.endTokenSessions | getAllInteractives | sweep-5 | bounded (census FINE): rare event
 M3 | packages/server/src/mud/platform/idea/api/ConnectionLogic.ts | ConnectionLogic.providers | providerCatalogue().all() | FP | small fixed provider catalogue
 M1 | packages/server/src/mud/platform/idea/api/ContainmentLogic.ts | carriesCoin | getDeepContents | sweep-5 | bounded (census FINE): deep-walks the moved item's own contents; per-object subtree, usually small
-D2 | packages/server/src/mud/platform/idea/api/ContractLogic.ts | owedNoticesImpl | ContractRecord.find | sweep-2 | census HOT (per-event:login (Avatar owed notices)); keep: add index {lapsesOwed:1} on contracts
 M1b | packages/server/src/mud/platform/idea/api/ContractLogic.ts | boardRulesAt | findAllByTemplatePath | FP | trie keyed lookup
 M1b | packages/server/src/mud/platform/idea/api/ContractLogic.ts | postImpl | findAllByTemplatePath | FP | trie keyed lookup
 M1b | packages/server/src/mud/platform/idea/api/ContractLogic.ts | resolveDestination | findAllByTemplatePath | FP | trie keyed lookup
@@ -191,8 +189,7 @@ D5 | packages/server/src/mud/platform/idea/api/DocumentLogic.ts | listMatchingGa
 D4 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | EmploymentLogic.applicationRowsFor | DocumentApi.findKept | FP | card-key indexed read
 D4 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | EmploymentLogic.frontHiring | DocumentApi.listOfKind | LEGIT | front-page listing of every open ad (memoized by route)
 D4 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | EmploymentLogic.waitingFor | DocumentApi.findKept | sweep-5 | bounded (census FINE): indexed 'awaiting' read of open hires realm-wide, filtered by the reader's authority
-D4 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | hiresOfApplicant | DocumentApi.findKept | FP | card-key indexed read
-D4 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | hiresOfOrganization | DocumentApi.listKept | sweep-2 | census WARM; plan K/Q table; keep: query the 'awaiting' / state card key scoped to the org
+D4 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | hiresFiledUnder | DocumentApi.findKept | FP | card-key indexed read
 D4 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.allBills | DocumentApi.list | sweep-2 | census WARM; plan K/Q table; keep: bill-state card key so reconcile/mine read open bills only
 D4 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.electionsFiled | DocumentApi.list | sweep-2 | census WARM; plan K/Q table; keep: keep the open/latest election pointer on the house, or sort n desc limit 1
 D4 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.lawNamed | DocumentApi.list | sweep-5 | bounded (census FINE): ~130 laws, occasional verb

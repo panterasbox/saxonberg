@@ -81,8 +81,9 @@ export function installKeptFake(): KeptFake {
   );
   vi.spyOn(DocumentApi, 'findKept').mockImplementation(async (kind, key, q) =>
     [...docs]
-      .filter(([, d]) => {
+      .filter(([path, d]) => {
         if (d.kind !== kind) return false;
+        if (q.prefix !== undefined && !path.startsWith(`${q.prefix}/`)) return false;
         const v = d.data[key];
         if (q.eq !== undefined) return Array.isArray(v) ? v.includes(q.eq) : v === q.eq;
         return Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null;
@@ -108,10 +109,9 @@ export function installKeptFake(): KeptFake {
     putHire(organization: string, data: Data): string {
       const path = `${organization}/hires/${String(data.n)}`;
       const seats = (data.seats ?? []) as Data[];
-      const awaiting = [...new Set(seats.filter((s) => s.state === 'waiting').map((s) => String(s.authorityKey ?? '')))].filter(
-        (k) => k !== '',
-      );
-      docs.set(path, { kind: 'hire', data: { answers: [], toldAuthority: [], awaiting, ...copy(data) } });
+      const awaiting = [...new Set(seats.filter((s) => s.state === 'waiting').map((s) => String(s.authorityKey ?? '')))];
+      const appointed = [...new Set(seats.filter((s) => s.state === 'appointed').map((s) => String(s.position ?? '')))];
+      docs.set(path, { kind: 'hire', data: { answers: [], toldAuthority: [], awaiting, appointed, ...copy(data) } });
       return path;
     },
   };

@@ -67,7 +67,13 @@ function matches(
   q: Record<string, unknown>
 ): boolean {
   // Mongo's array membership: `{ field: x }` matches a row whose `field` is an array holding x.
-  return Object.entries(q).every(([k, v]) => d[k] === v || (Array.isArray(d[k]) && !Array.isArray(v) && (d[k] as unknown[]).includes(v)));
+  // …and its dotted path: `a.b` reads `b` of the row's `a`.
+  const at = (k: string): unknown =>
+    k in d ? d[k] : k.split('.').reduce<unknown>((o, part) => (o as Record<string, unknown> | null | undefined)?.[part], d);
+  return Object.entries(q).every(([k, v]) => {
+    const held = at(k);
+    return held === v || (Array.isArray(held) && !Array.isArray(v) && held.includes(v));
+  });
 }
 
 /** Install the fake PM + reset the banking warm caches + a fixed clock. */

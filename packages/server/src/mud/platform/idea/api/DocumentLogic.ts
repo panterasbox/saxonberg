@@ -238,14 +238,20 @@ function agentReadGate(path: string): void {
   if (refused !== null) throw refused;
 }
 
+/** May whoever is acting read the branch at `prefix`? Refuses when not. */
+async function requireReadable(prefix: string): Promise<void> {
+  const bare = barePath(prefix);
+  agentReadGate(bare);
+  if (!(await AccessApi.mayRead(bare))) throw readDenied(bare);
+}
+
 /**
  * The gated `list` (D3): a prefix whose own readers refuse whoever is acting
  * refuses; otherwise only what they may read (a private folder inside a
  * public tree contributes nothing).
  */
 async function listGated(prefix: string): Promise<StoredDocument[]> {
-  agentReadGate(barePath(prefix));
-  if (!(await AccessApi.mayRead(barePath(prefix)))) throw readDenied(barePath(prefix));
+  await requireReadable(prefix);
   return onlyReadable(await listImpl(prefix));
 }
 
@@ -2137,6 +2143,9 @@ export class DocumentLogic extends ApiLogic {
   ): Promise<StoredDocument[]> {
     // ⭐ A secret kind is never found by its card from outside (P23).
     if (kindNamed(kind)?.isSecret() === true) return [];
+    // ⭐ Asked of one branch, it answers as `list` does: a branch whoever is
+    // acting may not read refuses, never an empty answer.
+    if (q.prefix !== undefined) await requireReadable(q.prefix);
     return onlyReadable(await findByKeyImpl(kind, key, q));
   }
 

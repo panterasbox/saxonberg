@@ -6,6 +6,11 @@
 
 import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { ContractApi } from "../../../api/contract";
+import { ExecutionContextApi } from "../../../api/execution-context";
+import { PersistApi } from "../../../api/persist";
+import { Idea } from "../../stuff/Idea";
+import { makeStuffAtPath, withRootContext } from "../../security/__tests__/test-setup";
 import { ContractRecord } from "../ContractRecord";
 import { ContractEvent } from "../ContractEvent";
 import { Condition } from "../Condition";
@@ -14,6 +19,8 @@ import {
   installBankingHarness,
   teardownBankingHarness,
 } from "../../banking/__tests__/banking-test-harness";
+
+class Person extends Idea {}
 
 function makeRecord(overrides: Partial<ContractRecord> = {}): ContractRecord {
   const r = new ContractRecord();
@@ -37,23 +44,28 @@ function makeRecord(overrides: Partial<ContractRecord> = {}): ContractRecord {
   return r;
 }
 
-describe("ContractRecord round-trip + finders", () => {
+/** One stored row, by its id. */
+async function row(contractId: string): Promise<ContractRecord | null> {
+  return (await ContractRecord.find<ContractRecord>({ contractId }))[0] ?? null;
+}
+
+describe("ContractRecord round-trip + the reads over it", () => {
   beforeEach(() => installBankingHarness());
   afterEach(() => teardownBankingHarness());
 
   it("round-trips the full record shape", async () => {
     await makeRecord().save();
-    const found = await ContractRecord.findByContractId("gig-1");
+    const found = await row("gig-1");
     expect(found?.issuer).toEqual({
       kind: "player",
       templatePath: "/platform/agent/Avatar/issuer",
     });
     expect(found?.clause?.condition.destinationPath).toBe("/world/test/bar");
     expect(found?.rewardMinor).toBe(25);
-    expect(await ContractRecord.findByContractId("gig-nope")).toBeNull();
+    expect(await row("gig-nope")).toBeNull();
   });
 
-  it("findLiveByBoard returns open+claimed on this board, oldest-first", async () => {
+  it("the board lists open+claimed on this board, oldest-first", async () => {
     await makeRecord({ contractId: "a", postedAt: 300 }).save();
     await makeRecord({
       contractId: "b",
@@ -66,24 +78,26 @@ describe("ContractRecord round-trip + finders", () => {
       contractId: "d",
       boardPath: "/world/other/board",
     }).save();
-    const live = await ContractRecord.findLiveByBoard("/world/test/board");
+    const live = await ContractApi.openGigsOn("/world/test/board");
     expect(live.map((r) => r.contractId)).toEqual(["b", "a"]);
   });
 
-  it("findActiveByClaimant resolves the single-active-claim read", async () => {
+  it("whoever is acting reads the claims they hold", async () => {
     await makeRecord({
       contractId: "held",
       state: "claimed",
       claimant: "/platform/agent/Avatar/courier",
     }).save();
     await makeRecord({ contractId: "other" }).save();
-    const active = await ContractRecord.findActiveByClaimant(
-      "/platform/agent/Avatar/courier",
-    );
+    const courier = makeStuffAtPath(() => new Person(), "/platform/agent/Avatar/courier");
+    const active = await withRootContext(null, "job list", () => {
+      ExecutionContextApi.tagActingAuthor(courier);
+      return ContractApi.activeClaims();
+    });
     expect(active.map((r) => r.contractId)).toEqual(["held"]);
   });
 
-  it("⭐ findSettledBy counts FINISHED work, and nothing else", async () => {
+  it("⭐ settledGigsBy counts FINISHED work, and nothing else", async () => {
     // The labor market's entry criterion (trades-and-labor D13): a house
     // that asks for two completed gigs is asking for something a newcomer
     // can go and do this afternoon off the nearest board.
@@ -109,10 +123,9 @@ describe("ContractRecord round-trip + finders", () => {
     }).save();
     await makeRecord({ contractId: "a-loan", kind: "loan", state: "settled", settledBy: WHO }).save();
 
-    const mine = await ContractRecord.findSettledBy(WHO);
-    expect(mine.map((r) => r.contractId).sort()).toEqual(["done-1", "done-2"]);
+    expect(await ContractApi.settledGigsBy(WHO)).toBe(2);
     // An empty key asks nothing and gets nothing — never everybody's work.
-    expect(await ContractRecord.findSettledBy("")).toEqual([]);
+    expect(await ContractApi.settledGigsBy("")).toBe(0);
   });
 
   it("ContractEvent chain reads oldest-first", async () => {
@@ -163,7 +176,7 @@ describe("⭐⭐ watch accrual — presence, not a verb", () => {
   it("⭐ both watch fields round-trip", async () => {
     const r = watchGig({ watchedSec: 7_200, watchSeenSec: 99_000 });
     await r.save();
-    const back = await ContractRecord.findByContractId("gig-watch");
+    const back = await row("gig-watch");
     expect(back?.watchedSec).toBe(7_200);
     expect(back?.watchSeenSec).toBe(99_000);
   });
@@ -175,15 +188,23 @@ describe("⭐⭐ watch accrual — presence, not a verb", () => {
     const r = watchGig();
     expect(r.watchSeenSec).toBe(0);
     await r.save();
-    expect((await ContractRecord.findByContractId("gig-watch"))?.watchSeenSec).toBe(0);
+    expect((await row("gig-watch"))?.watchSeenSec).toBe(0);
   });
 
-  it("⭐ findAllClaimed is claimant-agnostic — a sweep asks nobody's question", async () => {
+  it("⭐ the reconcile looks at every claimed watch, whoever holds it, and at no other gig", async () => {
     await watchGig().save();
     await watchGig({ contractId: "gig-b", claimant: "/platform/agent/Avatar/other" }).save();
+    await watchGig({ contractId: "gig-unclaimed", state: "open", claimant: "" }).save();
     await makeRecord({ contractId: "gig-open", state: "open" }).save();
-    const claimed = await ContractRecord.findAllClaimed();
-    expect(claimed.map((r) => r.contractId).sort()).toEqual(["gig-b", "gig-watch"]);
+    await makeRecord({ contractId: "gig-haul", state: "claimed", claimant: "/platform/agent/Avatar/guard" }).save();
+    const find = vi.spyOn(PersistApi, "find");
+    await ContractApi.reconcileWatches();
+    const read = (await Promise.all(find.mock.results.map((r) => r.value as Promise<Array<{ contractId?: string }>>))).flat();
+    expect(read.map((r) => r.contractId).sort()).toEqual(["gig-b", "gig-watch"]);
+    // First sight stamps the moment and pays nothing.
+    expect((await row("gig-watch"))?.watchSeenSec).toBeGreaterThan(0);
+    expect((await row("gig-watch"))?.watchedSec ?? 0).toBe(0);
+    expect((await row("gig-haul"))?.watchSeenSec).toBe(0);
   });
 
   it("the clause holds once the hours are stood, and not before", async () => {

@@ -120,6 +120,16 @@ describe('list, listOfKind, findByKey, foldersUnder', () => {
     expect(paths).toEqual(['/home/ben/papers/arrival-note']);
   });
 
+  it('findByKey asked of one branch refuses a private one, as `list` does — never an empty answer', async () => {
+    await refusedWith(
+      as(ben, () => DocumentApi.findByKey('instrument', 'word', { eq: 'arrival-note', prefix: '/home/ana/papers' })),
+      '/home/ana/papers',
+    );
+    await expect(
+      as(ana, () => DocumentApi.findByKey('instrument', 'word', { eq: 'arrival-note', prefix: '/home/ana/papers' })),
+    ).resolves.toBeDefined();
+  });
+
   it('foldersUnder names every folder holding a non-secret document, and refuses only a private prefix', async () => {
     expect(await as(ben, () => DocumentApi.foldersUnder('/home'))).toEqual(['/home/ana', '/home/ben']);
     await refusedWith(as(ben, () => DocumentApi.foldersUnder('/home/ana')), '/home/ana');
