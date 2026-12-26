@@ -20,7 +20,9 @@
  * - step 17 — *staged*: a restart; every hiring fact reads back (a cold boot
  *   here takes up to ~15 min — the step's 25-minute budget);
  * - steps 18–19 — the front page's hiring block, signed out, and the link's
- *   session half (`job ad <path>`).
+ *   session half (`job ad <path>`);
+ * - sweep-2 W9 — a dismissed hand is dealt no house card (#392), and a bank
+ *   whose branch stands up after boot prices a transfer by its own terms.
  *
  * People: the founder (by default the Minister of Trade — the staged
  * tannery's appointing authority — and the Guild Master), the shopkeeper (a
@@ -41,8 +43,13 @@
  * tests/hiring.dirty.wire.test.ts`.
  */
 
+import { readFileSync } from 'fs';
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, uniqueHandle, plain, expectOk, advanceWorldClock, restartWorld, SERVER_URL } from '../src/harness';
+import {
+  Session, declareFile, uniqueHandle, plain, expectOk, advanceWorldClock, advanceToHour, restartWorld,
+  BANK, SERVER_URL,
+} from '../src/harness';
+import { WIRE_LOG } from '../src/runner/boot';
 import type { CommandResult } from '../src/harness';
 import type { FrontHiring as FrontHiringBody } from '@saxonberg/types';
 
@@ -131,6 +138,23 @@ const squash = (t: string): string =>
 async function atTheDoor(s: Session): Promise<string> {
   const later = await s.listen(1_000, { sinceDrain: true });
   return squash(`${s.arrival()} ${s.allFrames().map((f) => String(f.body ?? '')).join(' ')} ${later}`);
+}
+
+/** The house cards the server has dealt to `who` since `from` (its own log names each). */
+function cardsDealt(from: number, who: string): number {
+  return readFileSync(WIRE_LOG, 'utf8')
+    .slice(from)
+    .split('\n')
+    .filter((l) => l.includes(`house card dealt to ${who} `)).length;
+}
+
+/** Whether `who` has been dealt one at all, within ten seconds. */
+async function dealt(who: string): Promise<boolean> {
+  for (let i = 0; i < 20; i++) {
+    if (cardsDealt(0, who) > 0) return true;
+    await new Promise((res) => setTimeout(res, 500));
+  }
+  return false;
 }
 
 /** The refusal reason a dispatch carried, if any. */
@@ -959,4 +983,72 @@ suite('hiring — an ad, an application (W2)', () => {
       note("step 19: `job ad <path>` read the guild's ad and the closed Lamplighters' ad by path; a path naming nothing refused, and no apply off the board; the full Lamplighters' Guild has no box");
     }, 120_000);
   });
+});
+
+/**
+ * ⭐ **Work and money, kept** (sweep-2 W9) — the two of that build's own steps
+ * that want a house and a bank of the reference world: its step 14 (#392) and
+ * its step 23. The rest are `sweep-2.dirty`'s.
+ */
+suite('sweep 2, W9 — a hand who has gone, and a bank that stands up late', () => {
+  let giver: Session;
+  let payee: Session;
+  const giverName = uniqueHandle('s2-giver');
+  const payeeName = uniqueHandle('s2-payee');
+  const DYEHOUSE = '/world/terminus/city/wharfside/dyehouse';
+
+  afterAll(() => {
+    for (const s of [giver, payee]) s?.close();
+  });
+
+  /** What an account holds, as its owner reads it at the counter. */
+  async function balance(s: Session): Promise<number> {
+    const text = (await say(s, 'bank balance')).text;
+    const m = /balance is (-?\d+(?:\.\d+)?)/i.exec(text);
+    if (!m) throw new Error(`bank balance said ${JSON.stringify(text)}`);
+    return Number(m[1]);
+  }
+
+  it('step 14 [short] — a dismissed hand is dealt no house card at the next hour pass (#392)', async () => {
+    const dyer = `${DYEHOUSE}/agent/dyer`;
+    await advanceToHour(9);
+    const pm = await Session.open('founder', { startLocation: `${DYEHOUSE}/place/floor`, wizard: true });
+    try {
+      await say(pm, `goto ${DYEHOUSE}/place/floor`, 1_500);
+      await advanceWorldClock('1 hour');
+      // The positive half: she buys for the dyehouse, so she carries its card.
+      expect(await dealt(dyer), 'the dyer was dealt her card').toBe(true);
+      const gone = await say(pm, `house dismiss dyer at ${DYEHOUSE}/idea/outfit`);
+      expect(gone.text, gone.text).toMatch(/is off the books, and paid up to now/);
+      const after = readFileSync(WIRE_LOG, 'utf8').length;
+      for (let i = 0; i < 3; i++) await advanceWorldClock('1 hour');
+      await new Promise((res) => setTimeout(res, 3_000));
+      expect(cardsDealt(after, dyer), 'no card for a hand who has gone').toBe(0);
+    } finally {
+      pm.close();
+    }
+  }, 420_000);
+
+  it('step 23 [instant] — a bank whose branch stands up after boot prices a transfer by its own terms', async () => {
+    // One banks at the testbed; the other opens where nobody has stood since boot.
+    giver = await Session.open(giverName, { startLocation: BANK });
+    expect((await say(giver, 'bank open')).text).toMatch(/account/i);
+    giver.close();
+    payee = await Session.open(payeeName, { startLocation: BANK_HALL });
+    giver = await Session.open(giverName, { startLocation: BANK_HALL });
+    for (const x of [giver, payee]) await say(x, 'introduce');
+    expect((await say(payee, 'bank open')).text).toMatch(/account/i);
+    expect(await balance(payee)).toBe(0);
+    const pm = await Session.open('founder', { startLocation: BANK_HALL });
+    try {
+      expectOk((await say(pm, `reserve override 15 to ${payeeName} "wire: sweep-2 money"`)).r);
+    } finally {
+      pm.close();
+    }
+    expect(await balance(payee)).toBe(15);
+    // To an account at another firm: Goodkin's posted cross-corpo fee is 2.
+    const moved = await say(payee, `bank transfer 3 to ${giverName}`);
+    expect(moved.text, moved.text).toMatch(/You transfer 3 zorkmids to /);
+    expect(await balance(payee), 'three, and Goodkin\'s two').toBe(10);
+  }, 300_000);
 });

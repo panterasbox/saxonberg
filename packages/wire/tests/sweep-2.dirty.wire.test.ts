@@ -1,8 +1,9 @@
 /**
  * ⭐ **Sweep 2 — the foundation, the blocking drive** (the steps no shipped
  * drive asserts, by the requirements' own numbers). Every wave adds its own;
- * W6b's (9, 10, 30), W6c's (6, 7, 8) and W7's (1–5, 11, 31, 39 — who is
- * online). 38 and 40 — back in your own place after a restart — are
+ * W6b's (9, 10, 30), W6c's (6, 7, 8), W7's (1–5, 11, 31, 39 — who is
+ * online) and W9's (12, 13, 21, 22, 24 — work and money; 14 and 23, which
+ * want a house and a bank of the reference world, are `hiring.dirty`'s). 38 and 40 — back in your own place after a restart — are
  * `zone-instancing.dirty`'s: it is the drive with a house, a let room and a
  * ship to come back to:
  *
@@ -12,7 +13,16 @@
  * - step 4 — a player in a circle is still online, and can walk out (#378);
  * - step 11 — ten online: `who` lists each once, at once;
  * - step 31 — `look` in a room with somebody broadcasting says so;
- * - step 39 — after a restart, `who` and the active members read as before;
+ * - step 22 — a payment and a purchase: each account moves by exactly that;
+ * - step 12 — `job apply`: whoever appoints for it is told while they are on,
+ *   and an application filed while they are away files the same;
+ * - step 13 — `house appoint` of somebody online and somebody signed out;
+ *   `house decline`;
+ * - step 21 — a watch claimed off the board: whoever stands the post is found;
+ * - step 24 — the stones take grain, and a thing a recipe says they take, and
+ *   nothing else (the smithy's by-hand build is `crafting`'s);
+ * - step 39 — after a restart, `who`, the active members, the balances, the
+ *   jobs, the applications and the open gig read as before;
  * - step 6 — sign out and back in on one boot, at once, carrying things (#158),
  *   and nothing is sent to a body that is gone (#64);
  * - step 7 — a line typed before the world has answered runs (#131);
@@ -45,6 +55,9 @@ import {
   BANK,
   TESTBED,
   BANK_BUSINESS,
+  PLAZA,
+  SHOP,
+  fundedAccount,
   SERVER_URL,
   restartWorld,
 } from '../src/harness';
@@ -53,7 +66,8 @@ import { WIRE_LOG } from '../src/runner/boot';
 
 export const DIRTY_REASON =
   'appropriates fifty from the treasury to the testbed bank and pays two shifts from it, hires a teller, ' +
-  'kills a character and moves the world clock';
+  'kills a character, hires at the testbed chandlery, leaves a gig posted and ' +
+  'moves the world clock';
 
 declareFile({
   file: 'sweep-2.dirty.wire.test.ts',
@@ -72,7 +86,51 @@ const DORM = '/stuff/place/room/bedroom';
 /** A ship's room, stood up only by the ship's own warren — alone, its zone refuses it. */
 const CABIN = '/stuff/place/ship/smack/cabin';
 
-const squash = (t: string): string => plain(t).replace(/\s+/g, ' ').trim();
+const MARKET = '/world/testbed/place/market';
+const CHANDLERY = '/world/testbed/idea/chandlery';
+
+/** Funded, for the money steps; and who they pay. */
+let rich: Session;
+let payee: Session;
+const richName = uniqueHandle('s2-rich');
+const payeeName = uniqueHandle('s2-payee');
+/** Two people after the chandlery's work. */
+let d: Session;
+let e: Session;
+const dName = uniqueHandle('s2-d');
+const eName = uniqueHandle('s2-e');
+
+const squash = (t: string): string =>
+  plain(t).replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/\s+/g, ' ').trim();
+
+/** What an account holds, as its owner reads it at the counter. */
+async function balance(s: Session): Promise<number> {
+  const text = (await say(s, 'bank balance')).text;
+  const m = /balance is (-?\d+(?:\.\d+)?)/i.exec(text);
+  if (!m) throw new Error(`bank balance said ${JSON.stringify(text)}`);
+  return Number(m[1]);
+}
+
+/** Apply through an ad, answering each question it asks in turn. Returns the application's number. */
+async function applyFor(s: Session, ad: string, job: string, answers: readonly string[]): Promise<string> {
+  const ads = (await say(s, 'job ads')).text;
+  const n = new RegExp(`(\\d+)\\.? ${ad}`).exec(ads)?.[1];
+  if (n === undefined) throw new Error(`no ad '${ad}' in: ${ads}`);
+  await s.drainProse();
+  s.clearCaptures();
+  const pending = s.cmd(`job apply ${n} --for ${job}`);
+  for (const answer of answers) {
+    let prompt = await s.awaitPrompt(30_000);
+    while (JSON.stringify(prompt).includes('prompt-dismissed')) prompt = await s.awaitPrompt(30_000);
+    s.answerPrompt(prompt.promptId, answer);
+  }
+  const r = await pending;
+  const text = squash(`${await r.said()} ${await s.listen(600).catch(() => '')}`);
+  expectOk(r);
+  const filed = /Your application (\d+) to the testbed chandlery is filed/.exec(text)?.[1];
+  if (filed === undefined) throw new Error(`job apply said ${text}`);
+  return filed;
+}
 
 async function say(s: Session, line: string, ms = 600): Promise<{ r: CommandResult; text: string }> {
   await s.drainProse();
@@ -187,7 +245,7 @@ describe('sweep 2 — the foundation, driven', () => {
   });
 
   afterAll(async () => {
-    for (const s of [founder, p, b, c]) s?.close();
+    for (const s of [founder, p, b, c, rich, payee, d, e]) s?.close();
   });
 
   it('step 6 [instant] — sign out and back in on one boot: they enter normally, with what they carried (#158)', async () => {
@@ -434,6 +492,128 @@ describe('sweep 2 — the foundation, driven', () => {
     await host.signOut();
   }, 180_000);
 
+  it('step 22 [instant] — a payment and a purchase: each account moves by exactly that', async () => {
+    await fundedAccount(richName, 60, 'wire: sweep-2 money');
+    rich = await Session.open(richName, { startLocation: BANK });
+    payee = await Session.open(payeeName, { startLocation: BANK });
+    for (const x of [rich, payee]) await say(x, 'introduce');
+    expect((await say(payee, 'bank open')).text).toMatch(/account/i);
+    expect(await balance(rich)).toBe(60);
+    expect(await balance(payee)).toBe(0);
+
+    const paid = await say(rich, `pay ${payeeName} 7`);
+    expect(paid.text, paid.text).toMatch(/^You pay 7 zorkmids to /);
+    expect(await balance(rich)).toBe(53);
+    expect(await balance(payee)).toBe(7);
+
+    rich.close();
+    rich = await Session.open(richName, { startLocation: SHOP });
+    const bought = await say(rich, 'buy rope');
+    const price = Number(/for (\d+(?:\.\d+)?) zorkmids?/.exec(bought.text)?.[1] ?? NaN);
+    expect(price, bought.text).toBeGreaterThan(0);
+    rich.close();
+    rich = await Session.open(richName, { startLocation: BANK });
+    expect(await balance(rich), `a rope at ${price}`).toBe(53 - price);
+    expect(await balance(payee)).toBe(7);
+  }, 300_000);
+
+  it('step 12 [instant] — job apply: whoever appoints is told while on; away, it files the same', async () => {
+    const from = logEnd();
+    d = await Session.open(dName, { startLocation: MARKET });
+    e = await Session.open(eName, { startLocation: MARKET });
+    for (const x of [d, e]) await say(x, 'introduce');
+    await p.drainProse();
+    const dApp = await applyFor(d, 'Shop hands', 'hand', ['I know rope.', '']);
+    const told = squash(await p.listen(2_500, { sinceDrain: true }).catch(() => ''));
+    expect(told, told).toMatch(new RegExp(`${dName} applied through Shop hands: hand`, 'i'));
+    // Nobody else who is on hears it: B and C appoint nobody.
+    expect(squash(await c.listen(500, { sinceDrain: true }).catch(() => ''))).not.toMatch(/applied through/);
+
+    await p.signOut();
+    const eApp = await applyFor(e, 'Shop hands', 'porter', ['I can lift.', '', 'yes']);
+    expect(Number(eApp)).toBeGreaterThan(Number(dApp));
+    p = await Session.open(p.handle, { startLocation: BANK, committees: [TESTBED] });
+    const list = await say(p, 'house applications');
+    expect(list.text, list.text).toMatch(new RegExp(dName, 'i'));
+    expect(list.text, list.text).toMatch(new RegExp(eName, 'i'));
+    // Fresh lines for both: an answered question leaves its dismissal in the old one's queue.
+    for (const x of [d, e]) x.close();
+    d = await Session.open(dName, { startLocation: MARKET });
+    e = await Session.open(eName, { startLocation: MARKET });
+    expect(trouble(from)).toEqual([]);
+  }, 300_000);
+
+  it('step 13 [instant] — house appoint, of somebody on and of somebody signed out; house decline', async () => {
+    const at = async (name: string): Promise<string> => {
+      const list = (await say(p, 'house applications')).text;
+      return new RegExp(`(\\d+)\\.? ${name}`, 'i').exec(list)?.[1] ?? '';
+    };
+    const dNo = await at(dName);
+    const eNo = await at(eName);
+    expect(dNo, 'D is on the list').not.toBe('');
+    expect(eNo, 'E is on the list').not.toBe('');
+    p.close();
+    p = await Session.open(p.handle, { startLocation: MARKET, committees: [TESTBED] });
+    for (const x of [d, e]) await say(x, 'introduce');
+    const hired = await say(p, `house appoint ${dName} to hand at ${CHANDLERY}`);
+    expect(hired.text, hired.text).toMatch(new RegExp(`${dName} is now hand at the testbed chandlery`, 'i'));
+    expect((await say(d, 'job')).text + (await say(d, 'job application')).text).toMatch(/hand at the testbed chandlery: appointed/i);
+
+    await e.signOut();
+    const away = await say(p, `house appoint ${eName} to porter at ${CHANDLERY}`);
+    expect(away.r.status, 'nobody is hired behind their back').not.toBe('ok');
+    const declined = await say(p, `house decline ${eNo} at chandlery --note "We have a porter."`);
+    expectOk(declined.r);
+    e = await Session.open(eName, { startLocation: MARKET });
+    expect((await say(e, 'job application')).text).toMatch(/porter at the testbed chandlery: declined/i);
+  }, 300_000);
+
+  it('step 21 [short] — a watch claimed off the board: whoever stands the post is found, and paid', async () => {
+    rich.close();
+    rich = await Session.open(richName, { startLocation: PLAZA });
+    const posted = await say(rich, 'job post watch here for 1 hours for 4');
+    expectOk(posted.r);
+    const gig = /Posted gig (\d+)/.exec(posted.text)?.[1] ?? '';
+    expect(gig, posted.text).not.toBe('');
+    d.close();
+    d = await Session.open(dName, { startLocation: BANK });
+    expect((await say(d, 'bank open')).text).toMatch(/account/i);
+    const before = await balance(d);
+    d.close();
+    d = await Session.open(dName, { startLocation: PLAZA });
+    expectOk((await say(d, `job claim ${gig}`)).r);
+    const early = await say(d, `job complete ${gig}`);
+    expect(early.r.status, 'nobody has stood it yet').not.toBe('ok');
+    // The sweep looks every thirty real seconds and pays a look at most what
+    // it could have seen: stand there across a few of them.
+    let done = early;
+    for (let i = 0; i < 12 && done.r.status !== 'ok'; i++) {
+      await new Promise((res) => setTimeout(res, 32_000));
+      await advanceWorldClock('20 minutes');
+      done = await say(d, `job complete ${gig}`);
+    }
+    expect(done.r.status, done.text).toBe('ok');
+    d.close();
+    d = await Session.open(dName, { startLocation: BANK });
+    expect(await balance(d)).toBe(before + 4);
+  }, 900_000);
+
+  it('step 24 [instant] — the stones take a thing because a recipe says so', async () => {
+    await say(founder, `goto ${PLAZA}`, 1_500);
+    expectOk((await say(founder, 'clone /trade/milling/thing/quern --here')).r);
+    expectOk((await say(founder, 'clone /trade/quarrying/thing/ochre-clay --here')).r);
+    const ground = await say(founder, 'mill ochre', 1_500);
+    expect(ground.text, ground.text).not.toMatch(/not grain|will not take|nothing to mill/i);
+    expect(ground.r.status, ground.text).toBe('ok');
+    // Grain takes the stones' own way, by how much of it is wanted.
+    expectOk((await say(founder, 'clone /trade/farming/thing/crop/wheat --here')).r);
+    const flour = await say(founder, 'mill wheat 0.72', 1_500);
+    expect(flour.r.status, flour.text).toBe('ok');
+    // And what no recipe takes, they refuse.
+    const cloth = await say(founder, 'mill shirt', 1_500);
+    expect(cloth.r.status, cloth.text).not.toBe('ok');
+  }, 180_000);
+
   it('step 30 [instant] — a teleport within your extent works as shipped', async () => {
     await say(founder, 'goto /world/testbed/place/market', 1_500);
     const look = await say(founder, 'look');
@@ -446,6 +626,19 @@ describe('sweep 2 — the foundation, driven', () => {
     expect(await soon(async () => (await listed(p, cName)) === 0)).toBe(true);
     c = await Session.open(cName);
     const who = async (): Promise<number[]> => [await listed(p, bName), await listed(p, cName)];
+    // Money and work, as those they belong to read them (W9).
+    rich.close();
+    rich = await Session.open(richName, { startLocation: PLAZA });
+    const gig = /Posted gig (\d+)/.exec((await say(rich, 'job post watch here for 5 hours for 2')).text)?.[1] ?? '';
+    expect(gig).not.toBe('');
+    const work = async (): Promise<Record<string, unknown>> => ({
+      balances: [await balance(d), await balance(payee)],
+      jobs: (await say(d, 'job application')).text,
+      declined: (await say(e, 'job application')).text,
+      roster: (await say(p, `house roster ${CHANDLERY}`)).text,
+      gig: (await say(rich, 'job')).text.includes(`[${gig}]`),
+    });
+    const books = await work();
     const before = { who: await who(), members: await members() };
     expect(before.who, 'B is linkdead, C is on').toEqual([0, 1]);
     expect(before.members).not.toBe('');
@@ -453,7 +646,12 @@ describe('sweep 2 — the foundation, driven', () => {
     founder = await Session.open('founder', { cookie: founder.cookie });
     p = await Session.open(p.handle, { cookie: p.cookie });
     c = await Session.open(cName, { cookie: c.cookie });
+    d = await Session.open(dName, { cookie: d.cookie });
+    e = await Session.open(eName, { cookie: e.cookie });
+    rich = await Session.open(richName, { cookie: rich.cookie });
+    payee = await Session.open(payeeName, { cookie: payee.cookie });
     await say(p, 'look');
+    expect(await work()).toEqual(books);
     expect({ who: await who(), members: await members() }).toEqual(before);
     b = await Session.open(bName, { cookie: b.cookie });
     expect(await who()).toEqual([1, 1]);
