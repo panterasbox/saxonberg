@@ -92,13 +92,20 @@ describe('testharness purge', () => {
     expect(deleted.map((d) => d.collection)).toEqual(
       expect.arrayContaining([Collections.HolderSnapshots, Collections.PlayerFrames, Collections.Beliefs]),
     );
-    const perPlayer = deleted.filter((d) => d.collection !== Collections.AccountLinks);
+    // The account's own rows go by the account; every other by the character.
+    const byAccount: string[] = [Collections.AccountLinks, Collections.AccountAddresses];
+    const perPlayer = deleted.filter((d) => !byAccount.includes(d.collection));
     expect(perPlayer.every((d) => JSON.stringify(Object.values(d.filter)[0]) === JSON.stringify({ $in: ['/platform/agent/Avatar/p1'] }))).toBe(true);
     expect(removed).toEqual([{ collection: Collections.Users, id: 'u1' }]);
     // Every link the account held goes with it (D31).
     expect(deleted.filter((d) => d.collection === Collections.AccountLinks)).toEqual([
       { collection: Collections.AccountLinks, filter: { userId: 'u1' } },
     ]);
+    // Where it signed up and in from goes; a ban's own rows are not named.
+    const addresses = deleted.filter((d) => d.collection === Collections.AccountAddresses);
+    expect(addresses).toHaveLength(1);
+    expect(addresses[0]!.filter.userId).toBe('u1');
+    expect(JSON.stringify(addresses[0]!.filter.kind)).not.toContain('ban');
   });
 
   it('⛔ never touches founder, a non-test email, or a handle that is not wire-', async () => {
