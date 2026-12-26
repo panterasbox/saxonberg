@@ -319,6 +319,9 @@ export abstract class Character extends CharacterBase {
         if (!MixinApi.isContainable(garment)) {
           throw new TypeError(`${path} is not containable, so it cannot be worn or carried`);
         }
+        // ⭐ Issued clothes fit: cut to the wearer's nearest size BEFORE they
+        // go on, unless the garment's own row says what it is cut to.
+        if (MixinApi.isWearable(garment)) await garment.cutToWearer(self);
         // ⭐ Put on by its claim — a seating, said exactly (size and
         // carrying W8); what claims nothing on this body (a pouch) the body
         // places (`move`: it hangs from the belt put on before it).

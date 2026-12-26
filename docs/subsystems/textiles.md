@@ -242,8 +242,8 @@ girthIndex = √(massKg / statureM)
 scalars (`cutToBodyPlan` / `cutToStature` / `cutToGirth`), and an absent
 stamp means **stock**, resolving to the plan's average body, so all
 fifteen shipped rows read as ill-fitting hand-me-downs with no content
-edit. Consequences, the wrong-body refusal and the distance refusal:
-[embodiment.md](./embodiment.md) § *Fit*.
+edit. Consequences, the wrong-body refusal, the distance refusal,
+sizes, shoes and socks: [embodiment.md](./embodiment.md) § *Fit*.
 
 ⭐ **Stretch** (rubber build). A garment gives round the body by
 `stretchAllowance() = elasticity × textiles.fit.stretchWornFraction (0.04)

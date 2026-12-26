@@ -80,6 +80,12 @@ settings:
   - key: textiles.fit.stretchWornFraction
     value: "0.04"
 
+  # How much a kilogram of sock adds to the foot in a shoe, as a share of the
+  # foot. A pair of thick wool ones (a tenth of a kilogram) takes up half a
+  # size: loose boots sit snug over them, and tight ones pinch the more.
+  - key: textiles.fit.sockTakeUpPerKg
+    value: "0.35"
+
   # ── the dye bath ──
   # Fraction of remaining colour a FULLY UNBOUND dye loses per wash. It
   # is scaled by `1 − fastness`, so ⭐ this number IS the failure mode:

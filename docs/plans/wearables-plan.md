@@ -431,8 +431,8 @@ is code, not a row field.
 
 - **D6 — The chart is relative to a people** (re-ruled 2026-12-25; the absolute chart broke slate W1, *a halfling's M is
   not a human's*). A `size-chart` document holds bands as **ratios** of a species' mean (stature and girth for
-  garments, foot for shoes); the plan row cites the default (`sizeChart:`, loads on use) and a species row may cite
-  its own. A band's centre is ratio × the species' mean. The middle band's ratio is 1, so unsized stock — the plan's
+  garments, foot for shoes); the plan row cites it (`sizeChart:`, loads with the plan; ratios serve every people
+  of a plan, so no species row cites its own until one wants to). A band's centre is ratio × the species' mean. The middle band's ratio is 1, so unsized stock — the plan's
   reference body — reads as a human's M / 3; a unit test holds that.
 - **D6a — Issued clothes are cut to the wearer's band.** `Character.wearGarments` (the one door for `startingOutfit`,
   `costume:` and seat kits) stamps an **unstamped** garment with the wearer's nearest band **before** seating it; a
@@ -743,6 +743,37 @@ foot fit, sock take-up, `fitPhrase`, the `look` augmenter; `StockLine.sizes` and
 resolution and reasons; `measure figure` names sizes; the testbed shop's run; `garment` staging; hold boots and
 Tolla (G9). `buy --size` (G1); *snug* is `wear boots` over socks (G5). *Acceptance:* drive 3–6, 4a, 4b's take-off-and-put-on half (its walk re-runs in W5). *Commit:*
 `feat(wearables): sizes on stock, shoes fitted by the foot`.
+✅ **Done 2026-12-25.** Decided on the way:
+- **The bands.** S/M/L are 0.90/1/1.10 of a people's height (girth its square root); 1 to 5 are 0.86/0.93/1/1.07/1.14 of
+  its foot. A misfit under 5 % says nothing, so neighbors overlap and every body between S and L is fitted by one of
+  them. Over 400 000 draws 10 bodies fell outside (5 by height, 6 by foot): **about 1 in 40 000**; three standard
+  deviations out still finds its size. A unit test holds both for all eight playable peoples.
+- **Nobody takes a size = every size would be said to pinch or hang.** `SizeChart.takes` and `Wearable.fitPhrase` share
+  the one threshold, and a test walks a body from 0.8 to 1.2 of the mean to hold them together.
+- **A size is read back only off its own cut** (within half a percent), not "within half a band": *bespoke has no size*
+  (requirements, Surface decision 2) needs a shoe cut to a foot to answer `null`.
+- **The chart says whose size unsized stock is** (`stock.people`), so no kernel code names the human species; an
+  unsized line's look reads *They are a size 3* to a human and *a human's size 3* to a halfling.
+- **Socks take up a SHARE of the foot** (`textiles.fit.sockTakeUpPerKg`, 0.35 per kilogram), not metres: in metres a
+  halfling's own size pinched over socks. Under a shoe already on, every inner layer counts; for a pair not on yet, only
+  the knits: the shoes you stand in are not socks to the pair you look at.
+- **A ring or a belt has no size**: a piece that covers no body part says nothing of its size on `look`.
+- **D6a holds as written.** Every path that dresses a body: `Character.wearGarments` (a newcomer's and a guest's outfit,
+  `costume:`, a seat's kit, the test character's mint) and Gus's own loadout, the one other (he now asks the same).
+  Restores put back what was cut; `wear`/`equip`/`outfit` put on what a person owns.
+- **`Stock` lines:** `sizes:` with an optional `cutFor:`; `par` is of each size of each people; a sized line is an
+  import (a supplier's or a store's goods come as they were made). Unstated peoples are read off the shelf, whose pieces
+  carry them. `ForSale.countRefusal` became `singleRefusal`: the one-of-a-kind sellers refuse a size as they do a count.
+- **The size run is on the cobbler's own counter** (new, `cobbler/thing/counter`), where the transcript's `look` stands;
+  the testbed shop's boots stay unsized, so `rubber` and `repair` buy what they bought.
+- **A counted sale of "pair of …"** read *2 pair of canvas shoess*; it takes the shipped partitive plural now.
+- **Shipped forms kept over the transcript's:** things say their own names (*a pair of canvas shoes*), the slate prints
+  a bare price (`canvas-shoes (1–5) (3)`), a sale renders its money (*3 zorkmids*).
+- **Tolla** states 1.36 m and a 0.20 m foot (what her seed drew); her boots are cut to it and are no size. **Dave** states
+  1.75 m. The launch cast's heights are in the wave's report.
+- `testharness garment <row> <size>` (your own people's sizes). The drive: steps 1 (tape), 3, 4, 4a, 4b (off and on), 5, 6
+  and the sizes of 25 in `wearables.dirty.wire`; **step 2's Tolla half is in `agent-rows-content.dirty.wire`**, which
+  already stands in the bar (`lint:wire-content` counts the files that name a real place, and holds no room for one more).
 
 **W3 — A shoe made to a foot.** D12–D15. Patterns to recipes on the kit; two footwear recipes; the foot through
 `cut` → `sew`; `commission` kind, custody and the hand-over brain; Marrow's menu and resoling. *Acceptance:* drive

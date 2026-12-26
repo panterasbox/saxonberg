@@ -21,6 +21,11 @@ import type { Containable } from '../spatial/Containable';
 import type { Slottable } from './Slottable';
 import type { Slotted } from './Slotted';
 import type BodyPlan from '../../platform/idea/species/BodyPlan';
+import type Species from '../species/Species';
+import { FOOT_SHARE } from '../species/Inheritance';
+import { FIT_SAYS_NOTHING_BELOW, type Measures, type SizeChart, type SizedKind } from './SizeChart';
+import type { MarkupAugmenter } from '../../api/mml';
+import { GrammarApi } from '../../api/grammar';
 import { SpeciesApi } from '../../api/species';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
@@ -92,8 +97,32 @@ export interface Wearable extends Slottable {
 
   /** The measurements this garment was cut to (`''` plan = stock). */
   getCutTo(): FitReading['cut'];
-  /** Stamp the measurements — `cut`'s job. */
-  setCutTo(bodyPlanPath: string, statureM: number, girthIndex: number): void;
+  /** Stamp the measurements — `cut`'s job. A shoe is cut to the foot. */
+  setCutTo(bodyPlanPath: string, statureM: number, girthIndex: number, footM?: number): void;
+  /**
+   * ⭐ Cut this piece to a stock size — `size` of the people at `people` (a
+   * species path), or of the people its body plan's unsized stock is cut for.
+   * Throws a RangeError for a size that people's chart does not make.
+   */
+  cutToBand(people: string | null, size: string): Promise<void>;
+  /**
+   * ⭐ Issue this piece to `wearer`: a piece whose row states no cut of its
+   * own is cut to the size nearest them. One that states its cut keeps it.
+   */
+  cutToWearer(wearer: Stuff): Promise<void>;
+  /** The size this piece is, or `null` for one cut to one body. */
+  sizeLabel(): string | null;
+  /** The people whose sizes this piece is in: a species path, `''` when nothing sizes it. */
+  cutForPeople(): string;
+  /** The chart this piece's sizes come from, or `null`. */
+  sizeChart(): SizeChart | null;
+  /**
+   * How this piece sits on `wearer`, in words — said as it goes on (`worn`),
+   * or of a piece not on them yet (`would`). `''` for a good fit.
+   */
+  fitPhrase(wearer: Stuff, when: 'worn' | 'would'): string;
+  /** Its size in words, naming the people when they are not `viewer`'s; `''` for none. */
+  sizePhrase(viewer: Stuff): string;
 
   // Persistence-shape accessor pairs (default applier). ⚠ THREE named
   // scalars rather than one composite object: a fixed-key composite of
@@ -106,6 +135,10 @@ export interface Wearable extends Slottable {
   setCutToStature(value: number): void;
   getCutToGirth(): number;
   setCutToGirth(value: number): void;
+  getCutToFoot(): number;
+  setCutToFoot(value: number): void;
+  getCutForSpecies(): string;
+  setCutForSpecies(path: string): void;
 
   /**
    * How much cloth is folded into the seams — `cut`'s other output and
@@ -169,11 +202,14 @@ export interface FitReading {
   cut: {
     /** `''` = stock, and stock resolves to the plan's average body. */
     bodyPlanPath: string;
-    statureM: number;
-    girthIndex: number;
-  };
-  /** The wearer's own measurements. */
-  body: { statureM: number; girthIndex: number };
+  } & Measures;
+  /** The wearer's own measurements; the foot only for a shoe, `0` otherwise. */
+  body: Measures;
+  /**
+   * How much the socks under a shoe add to the foot in it, a share of the
+   * foot. `0` for a piece not measured by the foot, and over a bare one.
+   */
+  takenUp: number;
   /** Euclidean relative distance between the two. `0` = cut for you. */
   distance: number;
   /** `0..` — how much bigger the garment is than the body. */
@@ -201,8 +237,9 @@ export interface FitReading {
 
 /** The neutral reading — a garment nobody can be measured against. */
 const UNMEASURABLE: FitReading = Object.freeze({
-  cut: { bodyPlanPath: '', statureM: 0, girthIndex: 0 },
-  body: { statureM: 0, girthIndex: 0 },
+  cut: { bodyPlanPath: '', statureM: 0, girthIndex: 0, footM: 0 },
+  body: { statureM: 0, girthIndex: 0, footM: 0 },
+  takenUp: 0,
   distance: 0,
   looseness: 0,
   tightness: 0,
@@ -248,6 +285,34 @@ function dial(key: string, fallback: number): number {
   }
 }
 
+/** How each fit is said: as it goes on, and of a piece not on you yet. */
+const FIT_WORDS: Readonly<Record<SizedKind, Readonly<Record<'tight' | 'loose' | 'snug', Readonly<Record<'worn' | 'would', string>>>>>> = {
+  garments: {
+    tight: { worn: 'It is tight on you.', would: 'It would be tight on you.' },
+    loose: { worn: 'It hangs loose on you.', would: 'It would hang loose on you.' },
+    snug: { worn: '', would: '' },
+  },
+  shoes: {
+    tight: { worn: 'They pinch.', would: 'They would pinch you.' },
+    loose: { worn: 'They are loose on you.', would: 'They would be loose on you.' },
+    snug: { worn: 'They sit snug over the socks.', would: 'They would sit snug over the socks.' },
+  },
+};
+
+/**
+ * Its size and how it sits on whoever is looking, appended to `look`. Sync,
+ * off the piece's own cut and the viewer's own body.
+ */
+function sizeAugmenter(text: string, host: Stuff, viewer: Stuff): string {
+  if (!MixinApi.isWearable(host)) return text;
+  const size = host.sizePhrase(viewer);
+  const on = MixinApi.isAttired(viewer) && viewer.wears(host);
+  const fit = size === '' ? '' : host.fitPhrase(viewer, on ? 'worn' : 'would');
+  const line = [size, fit].filter((l) => l !== '').join(' ');
+  if (line === '') return text;
+  return text && text.length > 0 ? `${text}\n\n${line}` : line;
+}
+
 // mixin-order: outside SlottableMixin -- fitsSlot: this layer's answer stands over the inner one's
 export function WearableMixin<
   TBase extends MixinConstructor<Stuff & Slottable & Containable>
@@ -291,11 +356,16 @@ export function WearableMixin<
         'platform/cmd/inventory/wearing/unequip.yaml',
       ],
     };
+    /** The size line on `look` — see {@link sizeAugmenter}. */
+    static markupAugmenters: MarkupAugmenter[] = [sizeAugmenter];
+
     static fieldMeta: FieldMeta = {
       slotClaims: { persistent: true, authorable: true },
       cutToBodyPlan: { persistent: true, authorable: true },
       cutToStature: { persistent: true, authorable: true },
       cutToGirth: { persistent: true, authorable: true },
+      cutToFoot: { persistent: true, authorable: true },
+      cutForSpecies: { persistent: true, authorable: true, authorPicker: 'Species', ref: 'identity:constituent' },
       seamAllowance: { persistent: true, authorable: true },
     };
 
@@ -316,6 +386,14 @@ export function WearableMixin<
     public cutToStature = 0;
     /** Ponderal index the garment was cut to. */
     public cutToGirth = 0;
+    /** Foot length (m) a shoe was cut to; `0` for anything but a shoe. */
+    public cutToFoot = 0;
+    /**
+     * The people whose sizes it was cut in, a species path — a size is a
+     * share of a people's average, so a band cannot be read back without
+     * them. `''`: the people the body plan's unsized stock is cut for.
+     */
+    public cutForSpecies = '';
 
     public getCutToBodyPlan(): string {
       return this.cutToBodyPlan;
@@ -339,6 +417,19 @@ export function WearableMixin<
       this.cutToGirth = nonNegative('setCutToGirth', value);
     }
 
+    public getCutToFoot(): number {
+      return this.cutToFoot;
+    }
+    public setCutToFoot(value: number): void {
+      this.cutToFoot = nonNegative('setCutToFoot', value);
+    }
+    public getCutForSpecies(): string {
+      return this.cutForSpecies;
+    }
+    public setCutForSpecies(path: string): void {
+      this.cutForSpecies = path;
+    }
+
     /** Cloth folded into the seams — see {@link Wearable.getSeamAllowance}. */
     public seamAllowance = 0;
     public getSeamAllowance(): number {
@@ -353,6 +444,7 @@ export function WearableMixin<
         bodyPlanPath: this.cutToBodyPlan,
         statureM: this.cutToStature,
         girthIndex: this.cutToGirth,
+        footM: this.cutToFoot,
       };
     }
 
@@ -360,10 +452,117 @@ export function WearableMixin<
       bodyPlanPath: string,
       statureM: number,
       girthIndex: number,
+      footM = 0,
     ): void {
       this.setCutToBodyPlan(bodyPlanPath);
       this.setCutToStature(statureM);
       this.setCutToGirth(girthIndex);
+      this.setCutToFoot(footM);
+    }
+
+    public async cutToBand(people: string | null, size: string): Promise<void> {
+      const plan = await StuffApi.singleton<BodyPlan>(this.getEligibleBodyPlans()[0] ?? '');
+      const path = people ?? plan.getSizeChart()?.stockPeople() ?? '';
+      const species = path === '' ? null : await StuffApi.singleton<Species>(path);
+      const cut = species?.getBodyPlan()?.getSizeChart()?.cutFor(this.sizedKind(plan), size, species) ?? null;
+      if (cut === null) {
+        throw new RangeError(`Wearable.cutToBand: no size '${size}' is made for '${path}' (${(this as unknown as Stuff).getTemplatePath()})`);
+      }
+      this.setCutTo(species!.getBodyPlanPath() ?? '', cut.statureM, cut.girthIndex, cut.footM);
+      this.setCutForSpecies(path);
+    }
+
+    public async cutToWearer(wearer: Stuff): Promise<void> {
+      if (this.cutToBodyPlan !== '' || !MixinApi.isOrganism(wearer)) return;
+      const species = wearer.getSpecies();
+      const plan = species?.getBodyPlan();
+      const chart = plan?.getSizeChart();
+      const people = wearer.getSpeciesPath();
+      const body = this.fitOn(wearer).body;
+      // Nobody makes sizes for this shape of body, or it cannot be measured.
+      if (!species || !plan || !chart || !people || !(body.statureM > 0)) return;
+      await this.cutToBand(people, chart.takes(this.sizedKind(plan), body, species).size);
+    }
+
+    /**
+     * ⭐ Is this a shoe? Everything it covers on such a body is what the body
+     * stands on. Read off its slot claims; nothing says it twice.
+     */
+    private sizedKind(plan: BodyPlan): SizedKind {
+      const covers = this.coveredParts(plan);
+      const standing = plan.getBody().standingParts();
+      return covers.length > 0 && covers.every((p) => standing.includes(p)) ? 'shoes' : 'garments';
+    }
+
+    /** The body parts this piece covers on such a body — none, for a ring or a belt. */
+    private coveredParts(plan: BodyPlan): readonly string[] {
+      const claims = this.getSlotClaim(plan.getTemplatePath() ?? '');
+      return plan.getSlots().filter((s) => claims.includes(s.name)).flatMap((s) => s.covers ?? []);
+    }
+
+    /** The body plan this piece was made for, as it stands now. */
+    private planCutFor(): BodyPlan | null {
+      const path = this.cutToBodyPlan || (this.getEligibleBodyPlans()[0] ?? '');
+      return path ? (StuffApi.findByTemplatePath<BodyPlan>(path) ?? null) : null;
+    }
+
+    public sizeChart(): SizeChart | null {
+      return this.planCutFor()?.getSizeChart() ?? null;
+    }
+
+    public cutForPeople(): string {
+      return this.cutForSpecies || (this.sizeChart()?.stockPeople() ?? '');
+    }
+
+    public sizeLabel(): string | null {
+      const plan = this.planCutFor();
+      const chart = plan?.getSizeChart();
+      // A ring or a belt covers nothing, and comes in no size.
+      if (!plan || !chart || this.coveredParts(plan).length === 0) return null;
+      const kind = this.sizedKind(plan);
+      if (this.cutToBodyPlan === '') return chart.stockSize(kind);
+      const species = StuffApi.findByTemplatePath<Species>(this.cutForPeople());
+      return species ? chart.sizeOf(kind, this.getCutTo(), species) : null;
+    }
+
+    public sizePhrase(viewer: Stuff): string {
+      const size = this.sizeLabel();
+      const plan = this.planCutFor();
+      if (size === null || plan === null) return '';
+      const people = this.cutForPeople();
+      const foreign = MixinApi.isOrganism(viewer) && viewer.getSpeciesPath() !== people;
+      const name = foreign ? StuffApi.findByTemplatePath<Species>(people)?.getCommonNames()[0] : undefined;
+      const whose = name ? GrammarApi.phrase(name, 'indefinite').possessive() : 'a';
+      return `${this.sizedKind(plan) === 'shoes' ? 'They are' : 'It is'} ${whose} size ${size}.`;
+    }
+
+    public fitPhrase(wearer: Stuff, when: 'worn' | 'would'): string {
+      const fit = this.fitOn(wearer);
+      const plan = MixinApi.isOrganism(wearer) ? wearer.getSpecies()?.getBodyPlan() : null;
+      if (!fit.measurable || !plan) return '';
+      const words = FIT_WORDS[this.sizedKind(plan)];
+      if (fit.tightness > FIT_SAYS_NOTHING_BELOW) return words.tight[when];
+      if (fit.looseness > FIT_SAYS_NOTHING_BELOW) return words.loose[when];
+      // Loose over the bare foot, and the socks fill it.
+      const bare = fit.body.footM > 0 && fit.cut.footM > 0 ? 1 - fit.body.footM / fit.cut.footM : 0;
+      return fit.takenUp > 0 && bare > FIT_SAYS_NOTHING_BELOW ? words.snug[when] : '';
+    }
+
+    /**
+     * How much the layers inside this shoe add to the foot, a share of the
+     * foot. On the foot already, everything under it; not on yet, the knits
+     * there now — socks stay on when shoes are changed, and shoes do not.
+     */
+    private takenUpUnder(wearer: Stuff, foot: string): number {
+      if (!MixinApi.isAttired(wearer)) return 0;
+      const layers = wearer.coveringAt(foot) as readonly Stuff[];
+      const at = layers.findIndex((l) => l.stuffId === (this as unknown as Stuff).stuffId);
+      const under =
+        at >= 0
+          ? layers.slice(at + 1)
+          : layers.filter((l) => MixinApi.isConstructed(l) && (l.getConstruction()?.getFabric()?.stretch ?? 1) > 1);
+      const kg = under.reduce((sum, l) => sum + (MixinApi.isTangible(l) ? l.getMass().rawValue() : 0), 0);
+      return kg * dial(AppSettingKeys.textilesFitSockTakeUpPerKg, 0.35);
     }
 
     /**
@@ -388,9 +587,11 @@ export function WearableMixin<
         this.cutToBodyPlan = planPath;
         this.cutToStature = stature;
         this.cutToGirth = Math.sqrt(mass / stature);
+        this.cutToFoot = stature * FOOT_SHARE;
       }
       this.cutToStature *= factor;
       this.cutToGirth *= factor;
+      this.cutToFoot *= factor;
     }
 
     public fitOn(wearer: Stuff): FitReading {
@@ -413,6 +614,29 @@ export function WearableMixin<
       const cutPlan = stock ? planPath : this.cutToBodyPlan;
       const planMass = plan.getBaseMass();
       const planStature = plan.getBaseStature();
+      // ⭐ A shoe is measured by the foot, and by nothing else.
+      if (this.sizedKind(plan) === 'shoes') {
+        const footM = wearer.bornMeasure('foot') ?? 0;
+        const cutFoot = stock ? planStature * FOOT_SHARE : this.cutToFoot || this.cutToStature * FOOT_SHARE;
+        if (!(footM > 0) || !(cutFoot > 0)) return UNMEASURABLE;
+        const takenUp = this.takenUpUnder(wearer, plan.getBody().standingParts()[0]!);
+        const raw = (footM * (1 + takenUp)) / cutFoot - 1;
+        const give = this.stretchAllowance();
+        const off = raw > 0 ? Math.max(0, raw - give) : Math.min(0, raw + give);
+        return {
+          cut: { bodyPlanPath: cutPlan, statureM: this.cutToStature, girthIndex: this.cutToGirth, footM: cutFoot },
+          body: { statureM, girthIndex, footM },
+          takenUp,
+          distance: Math.abs(off),
+          looseness: Math.max(0, -off),
+          tightness: Math.max(0, off),
+          wrongBody: !stock && cutPlan !== planPath,
+          measurable: true,
+          refused:
+            (!stock && cutPlan !== planPath) ||
+            Math.abs(off) > dial(AppSettingKeys.textilesFitRefuseAbove, 0.35),
+        };
+      }
       const cutStature = stock ? planStature : this.cutToStature;
       const cutGirth =
         stock
@@ -440,8 +664,10 @@ export function WearableMixin<
           bodyPlanPath: cutPlan,
           statureM: cutStature,
           girthIndex: cutGirth,
+          footM: 0,
         },
-        body: { statureM, girthIndex },
+        body: { statureM, girthIndex, footM: 0 },
+        takenUp: 0,
         distance,
         looseness: signed < 0 ? -signed : 0,
         tightness: signed > 0 ? signed : 0,
@@ -475,14 +701,16 @@ export function WearableMixin<
           ? instrument.capabilityRate('mending')
           : 1;
       const bodyPlanPath = plan.getTemplatePath() ?? '';
-      const { statureM, girthIndex } = fit.body;
+      const { statureM, girthIndex, footM } = fit.body;
+      const people = MixinApi.isOrganism(subject) ? (subject.getSpeciesPath() ?? '') : '';
       return {
         ok: true,
         durationMs: Math.round(baseMs / rate),
         effortW: 250,
         facts: { lettingOut },
         onComplete: () => {
-          this.setCutTo(bodyPlanPath, statureM, girthIndex);
+          this.setCutTo(bodyPlanPath, statureM, girthIndex, footM);
+          this.setCutForSpecies(people);
           if (lettingOut) this.setSeamAllowance(allowance - ALTER_ALLOWANCE_PER_ACT);
           return { ok: true, facts: { lettingOut } };
         },

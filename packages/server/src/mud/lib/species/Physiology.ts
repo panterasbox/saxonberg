@@ -194,6 +194,10 @@ export function PhysiologyMixin<TBase extends NestingConstructor<Species>>(Base:
       this.bodyLoci = value;
     }
 
+    public override getFootMean(): number {
+      return this.bodyLoci?.foot?.mean ?? super.getFootMean();
+    }
+
     public getThermalStrategy(): 'endotherm' | 'ectotherm' {
       return this.thermalStrategy;
     }

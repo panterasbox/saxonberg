@@ -19,6 +19,8 @@ data:
   keywords: [dave, barkeep]
   pronouns: he
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/sapiens
+  # An ordinary height for a man, metres.
+  bornStature: 1.75
   alternateNames:
     - barkeep
     - bartender

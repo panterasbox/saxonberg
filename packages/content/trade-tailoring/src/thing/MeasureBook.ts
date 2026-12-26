@@ -56,6 +56,8 @@ export interface BookEntry {
   bodyPlan: string;
   statureM: number;
   girthIndex: number;
+  /** The foot, metres; absent for a body with none to measure. */
+  footM?: number;
 }
 
 // ⭐ `ToolMixin` because the book IS the instrument of this reading, and
@@ -113,6 +115,9 @@ export default class MeasureBook extends ToolMixin(Good) {
         throw new RangeError(
           `MeasureBook.setEntries: girth ${e.girthIndex} must be positive`,
         );
+      }
+      if (e.footM !== undefined && !(Number.isFinite(e.footM) && e.footM > 0)) {
+        throw new RangeError(`MeasureBook.setEntries: foot ${e.footM} must be positive`);
       }
     }
     this.entries = value.map((e) => ({ ...e }));

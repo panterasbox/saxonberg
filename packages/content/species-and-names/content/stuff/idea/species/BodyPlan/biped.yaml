@@ -14,6 +14,8 @@ data:
   # linear half of the fit measurement. Every species that authors none
   # inherits this; the ten playable ones all override.
   baseStature: 1.75
+  # The sizes stock clothes and shoes come in, shares of each people's own mean.
+  sizeChart: /species-and-names/size-charts/biped
   # Slots reference anatomy where they have a home (the slot↔part
   # relations live on the slot side): `bodyPart` = the part the slot
   # attaches at (lose it → slot disabled); `covers` = parts an occupant

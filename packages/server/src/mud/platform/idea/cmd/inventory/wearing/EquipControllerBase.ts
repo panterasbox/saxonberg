@@ -79,8 +79,6 @@ import type { Container } from '../../../../../lib/spatial/Container';
 import type { Containable } from '../../../../../lib/spatial/Containable';
 
 const TOPIC = 'sense.survey';
-/** A misfit (signed, `0..`) under this reads as a fit and says nothing. */
-const FIT_WORDS_ABOVE = 0.05;
 
 export interface EquipModel extends CommandModel {
   /** Absent for bare `equip` — the whole-kit form. */
@@ -210,12 +208,15 @@ export abstract class EquipControllerBase extends CommandController<EquipModel> 
     const seconds = held && MixinApi.isCombatant(giver) ? giver.handActSeconds(one) : 0;
     await this.guarded(giver, seconds, () => this.engage(one, context, giver, () => {
       EquipControllerBase.put(one, giver, mode);
+      // ⭐ How it sits is said as it goes on: a bad fit costs, and a cost
+      // nobody is told about is the feed, not the mirror.
+      const fit = !held && MixinApi.isWearable(one) ? one.fitPhrase(giver, 'worn') : '';
       MessageApi.scene(giver)
         .topic(TOPIC)
         .toSelf(
           held
             ? Mml.compose`You wield ${Mml.thing(one)}.`
-            : Mml.compose`You put on ${Mml.thing(one)}.${EquipControllerBase.fitWords(one, giver)}`,
+            : Mml.compose`You put on ${Mml.thing(one)}.${fit === '' ? '' : ` ${fit}`}`,
         )
         .toPeers(
           held
@@ -224,21 +225,6 @@ export abstract class EquipControllerBase extends CommandController<EquipModel> 
         )
         .send();
     }));
-  }
-
-  /**
-   * ⭐ How it sits on you, said at the moment you put it on (rubber build,
-   * D16). A tight or a loose fit already costs — burden, seam wear, the
-   * air gap's warmth — and a cost nobody is told about is the feed, not
-   * the mirror. Within a garment's stretch there is nothing to say.
-   */
-  private static fitWords(item: Stuff, giver: Stuff): string {
-    if (!MixinApi.isWearable(item)) return '';
-    const fit = item.fitOn(giver);
-    if (!fit.measurable) return '';
-    if (fit.tightness > FIT_WORDS_ABOVE) return ' It is tight on you.';
-    if (fit.looseness > FIT_WORDS_ABOVE) return ' It hangs loose on you.';
-    return '';
   }
 
   /**

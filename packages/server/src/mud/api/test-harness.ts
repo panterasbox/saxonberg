@@ -39,6 +39,7 @@ import {
   type SoundReport,
   type CompetenceReport,
   type LightPinReport,
+  type GarmentReport,
   type ReserveReport,
   type MeasureReport,
   type TraitReport,
@@ -71,6 +72,7 @@ export type {
   CompetenceReport,
   LightPinReport,
   MeasureReport,
+  GarmentReport,
   ReserveReport,
   TraitReport,
   BeatReport,
@@ -360,6 +362,17 @@ export class TestHarnessApi {
   public static measureBody(body: string, statureM: number | null, footM: number | null): Promise<MeasureReport> {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'measureBody', () =>
       logic().measureBody(body, statureM, footM), { acting: { system: 'test-harness' } },
+    );
+  }
+
+  /**
+   * ⭐ A garment cut to a size of `body`'s own people, in their hands — a
+   * loose boot, a shoe that pinches. `body` as {@link bodyReport}'s.
+   */
+  @TestOnly('In a test world, make a garment in a size with `testharness garment <row> <size>`.')
+  public static garmentInSize(body: string, row: string, size: string): Promise<GarmentReport> {
+    return ExecutionContextApi.runRoot(TestHarnessApi, 'garmentInSize', () =>
+      logic().garmentInSize(body, row, size), { acting: { system: 'test-harness' } },
     );
   }
 

@@ -118,6 +118,32 @@ the relative `distance` between them, and a signed `looseness` /
 carries `cutTo` and is the thing that fits or does not; the wearer is
 the argument.
 
+### Sizes, shoes and socks
+
+⭐ **A size is a stamp, and a share of a people.** A `size-chart` document
+(`<root>/size-charts/<name>`, value class `lib/slot/SizeChart.ts`) lists
+S · M · L and 1 to 5 as ratios of a species' mean, and a body plan names
+its chart (`sizeChart:`). `cutToBand(people, size)` stamps the band through
+the same `cutTo…` scalars plus `cutForSpecies`; `sizeLabel()` reads it back,
+and answers `null` for a piece cut to one body. The middle size is that
+people's average body, so an unsized piece is the chart's `stock.people`'s
+M or 3 (a human's).
+
+- **A shoe is measured by the foot alone** (`cutToFoot`): a piece whose
+  every covered part is one the body stands on (`Body.standingParts`) is a
+  shoe. Nothing flags it.
+- **Socks** under a shoe add to the foot in it
+  (`textiles.fit.sockTakeUpPerKg`, a share of the foot): a pair a size too
+  big sits snug.
+- **Issued clothes fit.** `Character.wearGarments` — a newcomer's outfit, a
+  `costume:`, a seat's kit — calls `garment.cutToWearer(body)` before the
+  piece goes on. ⛔ A new path that dresses a body must do the same: an
+  unstamped shoe is a human's 3 on a halfling. A row that states its own
+  `cutTo…` keeps it.
+- **The words are the garment's**: `fitPhrase(wearer, 'worn' | 'would')` and
+  `sizePhrase(viewer)`, which names the people only to a viewer who is not
+  one of them. `wear`, `equip` and `look` all ask it.
+
 **Consequences, each on a shipped mechanism:**
 
 | reading | consequence | where |
@@ -258,7 +284,8 @@ the instance ran on a destroyed Stuff and the proxy no-op'd it: *"You put
 on a pair of stout leather boots"* and the feet slot stayed empty —
 **nothing was ever worn in a live world** until the rubber build's
 browser drive (2026-10-18). ⭐ `wear` now also names the fit: *"It is
-tight on you."* / *"It hangs loose on you."* (`fitWords`).
+tight on you."* / *"It hangs loose on you."*, a shoe *"They pinch."*
+(`Wearable.fitPhrase`).
 
 ⚠ A skip is a **caveat, not a rejection**: `equip` that got five of six
 pieces on succeeded, and says what it left and why without emitting

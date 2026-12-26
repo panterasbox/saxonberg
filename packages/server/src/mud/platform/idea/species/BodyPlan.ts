@@ -52,6 +52,7 @@ import { Body, type BodyDelta, type ModuleRef } from '../../../lib/species/Body'
 import { SpeciesApi } from '../../../api/species';
 import { StuffApi } from '../../../api/stuff';
 import type { FieldMeta } from '../../../lib/mixin';
+import { SizeChart } from '../../../lib/slot/SizeChart';
 
 import type { BoundaryRole } from '../../../lib/security/BoundaryRole';
 /**
@@ -426,6 +427,14 @@ export default class BodyPlan extends SingletonMixin(Idea) {
    */
   protected voice: { media: string[] } = { media: ['air'] };
 
+  /**
+   * ⭐ The size chart its stock clothes and shoes are made to — a
+   * `size-chart` document's path, read when this is set. `''`: a shape
+   * nobody makes sizes for.
+   */
+  protected sizeChart: string = '';
+  private chart: SizeChart | null = null;
+
   static fieldMeta: FieldMeta = {
     name: { persistent: true },
     slots: { persistent: true },
@@ -434,6 +443,7 @@ export default class BodyPlan extends SingletonMixin(Idea) {
     baseMass: { persistent: true },
     baseStature: { persistent: true },
     voice: { persistent: true },
+    sizeChart: { persistent: true },
   };
 
   public getName(): string { return this.name; }
@@ -462,6 +472,36 @@ export default class BodyPlan extends SingletonMixin(Idea) {
       );
     }
     this.baseStature = value;
+  }
+
+  /** The sizes made for bodies of this plan, or `null` for a shape nobody sizes. */
+  public getSizeChart(): SizeChart | null {
+    return this.chart;
+  }
+
+  /**
+   * Reads the chart, and the people its unsized stock is cut for with it. ⚠ A
+   * chart no document answers costs this shape its SIZES, said on the log and
+   * refused at build (`lint:census`) — never the body: a plan that failed to
+   * load would leave everybody of it without a torso.
+   */
+  public async setSizeChart(path: string): Promise<void> {
+    this.sizeChart = path;
+    this.chart = null;
+    if (!path) return;
+    const doc = await (await import('../../../api/document')).DocumentApi.read(path);
+    if (doc === null || doc.getKind() !== 'size-chart') {
+      console.warn(`BodyPlan.setSizeChart: '${path}' is no size chart — clothes for this shape come in no sizes`);
+      return;
+    }
+    this.applySizeChart(path, new SizeChart(path, doc.getData()));
+    await StuffApi.ensureConstituent(this.chart!.stockPeople(), this.getIdentityPath() ?? null);
+  }
+
+  /** Name a chart already read (a fixture's; the loading setter above). */
+  public applySizeChart(path: string, chart: SizeChart): void {
+    this.sizeChart = path;
+    this.chart = chart;
   }
 
   public getSlots(): readonly SlotSpec[] { return this.slots; }

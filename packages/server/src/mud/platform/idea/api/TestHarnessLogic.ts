@@ -31,6 +31,7 @@ import { MixinApi } from '../../../api/mixin';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
 import { GrammarApi } from '../../../api/grammar';
+import { ContainmentApi } from '../../../api/containment';
 import { PersistableApi } from '../../../api/persistable';
 import { GovernmentApi } from '../../../api/government';
 import { PlayerApi } from '../../../api/player';
@@ -366,6 +367,14 @@ export interface ReserveReport {
   readonly body: string;
   readonly key: string;
   readonly pct: number;
+}
+
+/** What `testharness garment` made: one piece, in one size of a people. */
+export interface GarmentReport {
+  readonly id: string;
+  readonly garment: string;
+  readonly size: string;
+  readonly people: string;
 }
 
 /** What `testharness body-measure` read, or left: one body's own size. */
@@ -1108,6 +1117,22 @@ export class TestHarnessLogic extends ApiLogic {
       footM: body.bornMeasure('foot'),
       massKg: MixinApi.isTangible(body) ? body.getMass().rawValue() : null,
     };
+  }
+
+  /** See {@link TestHarnessApi.garmentInSize}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async garmentInSize(handle: string, row: string, size: string): Promise<GarmentReport> {
+    const body = await this.bodyByHandle(handle, 'garment');
+    const people = MixinApi.isOrganism(body) ? body.getSpeciesPath() : null;
+    if (people === null || !MixinApi.isContainer(body)) throw new Error(`testharness garment: '${body.getPresentation()}' is nobody to make it for`);
+    const garment = await StuffApi.clone<Stuff>(row);
+    if (!MixinApi.isWearable(garment) || !MixinApi.isContainable(garment)) {
+      StuffApi.destruct(garment);
+      throw new Error(`testharness garment: '${row}' is nothing to wear`);
+    }
+    await garment.cutToBand(people, size);
+    ContainmentApi.move(garment, body);
+    return { id: garment.stuffId, garment: garment.getPresentation(), size, people };
   }
 
   /** See {@link TestHarnessApi.woundBody}. */

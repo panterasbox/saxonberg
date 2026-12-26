@@ -34,3 +34,4 @@ data:
   operatingLocations:
     - /world/testbed/cobbler/place/shop
     - /world/testbed/cobbler/thing/slate
+    - /world/testbed/cobbler/thing/counter

@@ -59,6 +59,9 @@ describe("the tape reads the person, not their kind", () => {
     const [s, t] = [measurementsOf(short)!, measurementsOf(tall)!];
     expect([s.stature, t.stature]).toEqual([1.55, 1.95]);
     expect(s.girth).toBeLessThan(t.girth);
+    // The tape goes round the foot as well.
+    tall.setBornFoot(0.3);
+    expect(measurementsOf(tall)!.foot).toBe(0.3);
   });
 });
 
@@ -181,11 +184,12 @@ describe("⭐ cut is optimisation under waste", () => {
     // fact about the CLOTH rather than about the finished coat, which
     // is what lets a tailor cut today and sew tomorrow.
     const pieces = makeStuff(() => new CutPieces());
-    pieces.setCutTo("/stuff/idea/species/BodyPlan/biped", 1.75, 6.32);
+    pieces.setCutTo("/stuff/idea/species/BodyPlan/biped", 1.75, 6.32, 0.27);
     expect(pieces.getCutTo()).toEqual({
       bodyPlanPath: "/stuff/idea/species/BodyPlan/biped",
       statureM: 1.75,
       girthIndex: 6.32,
+      footM: 0.27,
     });
   });
 });

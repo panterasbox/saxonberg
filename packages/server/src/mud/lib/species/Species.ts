@@ -48,6 +48,7 @@ import Clade from '../../platform/idea/species/Clade';
 import type { Stuff } from '../stuff/Stuff';
 import type Material from '../material/Material';
 import type { FieldMeta } from '../mixin';
+import { FOOT_SHARE } from './Inheritance';
 import type { IllustrationSubject } from '../media/Illustration';
 import type { AnyActRefusal } from '../craft/ActPlan';
 import { SpeciesApi } from '../../api/species';
@@ -691,6 +692,14 @@ export default class Species extends VisibleMixin(
       );
     }
     this.stature = value;
+  }
+
+  /**
+   * Typical adult foot in metres — the usual share of the height, unless the
+   * kind states its own (`Physiology`'s `bodyLoci.foot.mean`).
+   */
+  public getFootMean(): number {
+    return this.getStature() * FOOT_SHARE;
   }
 
   /**

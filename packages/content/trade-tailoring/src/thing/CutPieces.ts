@@ -123,7 +123,7 @@ export default class CutPieces extends CutPiecesBase {
         if (form && MixinApi.isConstructed(garment)) await garment.setConstructionForm(form);
         if (MixinApi.isWearable(garment)) {
           const cut = this.getCutTo();
-          if (cut.bodyPlanPath) garment.setCutTo(cut.bodyPlanPath, cut.statureM, cut.girthIndex);
+          if (cut.bodyPlanPath) garment.setCutTo(cut.bodyPlanPath, cut.statureM, cut.girthIndex, cut.footM);
           garment.setSeamAllowance(this.getSeamAllowance());
         }
         // ⭐ The maker's mark: who is acting, through the authoring context.

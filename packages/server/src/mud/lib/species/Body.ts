@@ -107,6 +107,7 @@ export class Body {
   private readonly slots: readonly SlotSpec[];
   private surfaceFractions: Map<string, number> | null = null;
   private tissues: ResolvedTissue[] | null = null;
+  private standing: readonly string[] | null = null;
 
   /**
    * Expand `spec`'s modules (plus `deltas`) into parts. `modules` resolves
@@ -485,6 +486,23 @@ export class Body {
   /** ⭐ A part's outside (D3), or null for an interior or bare part. */
   public integumentAt(partKey: string): Integument | null {
     return this.byKey.get(partKey)?.integument ?? null;
+  }
+
+  /**
+   * ⭐ What this body stands on: the parts below each limb that serves
+   * locomotion, or the limb itself when nothing is below it (a biped's feet;
+   * a quadruped's legs).
+   */
+  public standingParts(): readonly string[] {
+    if (this.standing === null) {
+      this.standing = this.parts
+        .filter((leg) => (leg.serves ?? []).includes('locomotion'))
+        .flatMap((leg) => {
+          const feet = this.parts.filter((p) => p.parent === leg.key).map((p) => p.key);
+          return feet.length > 0 ? feet : [leg.key];
+        });
+    }
+    return this.standing;
   }
 
   // ---- slots ----

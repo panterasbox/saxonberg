@@ -103,6 +103,8 @@ export default class Gus extends Cast {
         const slottedSelf = this as unknown as Stuff & Slotted;
         for (const path of WORN_OR_WIELDED) {
           const item = await StuffApi.clone<Stuff & Containable>(path);
+          // Issued clothes fit: cut to him before they go on.
+          if (MixinApi.isWearable(item)) await item.cutToWearer(this);
           // A worn/wielded item lives in inventory AND a slot (the
           // EquipController contract): received into its claim.
           const slots = (item as unknown as SlotClaimer).getSlotClaim(bodyPlanPath);

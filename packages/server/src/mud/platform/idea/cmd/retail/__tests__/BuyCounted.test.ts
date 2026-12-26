@@ -352,8 +352,8 @@ describe("alpha-places W3 — trade only, a count, a counter's voice", () => {
   it("⛔ a seller of one-of-a-kind goods refuses a count over one, in words", async () => {
     const stock = staveCounter(30);
     stock.setShortDescription("counter");
-    expect(stock.countRefusal({ buyer: giver, word: "boat", ask: null })).toBeNull();
-    const out = stock.countRefusal({ buyer: giver, word: "boat", ask: null, count: 2 });
+    expect(stock.singleRefusal({ buyer: giver, word: "boat", ask: null })).toBeNull();
+    const out = stock.singleRefusal({ buyer: giver, word: "boat", ask: null, count: 2 });
     expect(out).toMatchObject({ reason: "count-not-taken" });
     // The row words it at emit (the seller throws it; the envelope's refused path).
     const worded = await CommandApi.wordReason(out!.reason, out!.facts);

@@ -153,6 +153,9 @@ export function refsOf(data: Record<string, unknown>): Array<{ field: string; pa
     // find. Read here rather than added to `UNREAD_PATH_FIELDS`,
     // because that list only ever shrinks.
     'mainsRef', 'bornWithCell',
+    // ⭐ What a garment is cut to: the body plan, and the people whose sizes
+    // it is in — a rowless one is a piece that fits nobody and has no size.
+    'cutToBodyPlan', 'cutForSpecies',
     // ⭐ A drop-in warren's archetype (sanitation D13): the one `room` it
     // mints per door and the kind of its way `out` — each resolved at the
     // first traverse, so a rowless one is a door that throws when tried.
@@ -1189,6 +1192,8 @@ const DOCUMENT_PATH_FIELDS: Readonly<Record<string, string>> = {
   // ⭐ A body plan's modules (`/species-and-names/body-modules/torso/torso-quadruped`,
   // organism-biology D1) — each entry's `module` is a document path.
   modules: 'body-modules',
+  // …and the sizes its stock clothes and shoes come in.
+  sizeChart: 'size-charts',
   // ⭐ A durable row's history (decomposition D3, D5) — each stay's `in`
   // is a decay-environment document; a rowless one fails the clone at mint.
   history: 'decay-environments',
@@ -1284,6 +1289,8 @@ const DOCUMENT_ROW_CITATIONS: Readonly<Record<string, (d: Record<string, unknown
     ...(Array.isArray(d.fractions) ? d.fractions.map((f) => (f as Record<string, unknown>)?.material) : []),
   ],
   dyestuffs: (d) => [d.material],
+  // The people a size chart's unsized stock is cut for.
+  'size-charts': (d) => [((d.stock ?? {}) as Record<string, unknown>).people],
   // ⭐ A body module's tissues (organism-biology D1): the material rows a
   // plan's parts are made of moved off the plan row into its modules, so
   // the census reads them here or goes blind on every one.

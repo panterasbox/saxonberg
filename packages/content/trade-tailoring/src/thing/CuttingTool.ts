@@ -60,6 +60,8 @@ export interface Measurements {
   bodyPlan: string;
   stature: number;
   girth: number;
+  /** The foot, metres; `0` for a body with none to measure. */
+  foot: number;
 }
 
 export default class CuttingTool extends CutPlannerMixin(Tool) {
@@ -125,6 +127,7 @@ export function measurementsOf(subject: Stuff): Measurements | null {
     bodyPlan: plan.getTemplatePath() ?? '',
     stature,
     girth: Math.sqrt(massKg / stature),
+    foot: subject.bornMeasure('foot') ?? 0,
   };
 }
 
@@ -172,7 +175,7 @@ async function finishCut(
   }
   // ⭐⭐ The stamp — the whole reason `cut` takes a subject.
   if (MixinApi.isWearable(pieces) && measured) {
-    pieces.setCutTo(measured.bodyPlan, measured.stature, measured.girth);
+    pieces.setCutTo(measured.bodyPlan, measured.stature, measured.girth, measured.foot);
   }
   if (MixinApi.isWearable(pieces)) pieces.setSeamAllowance(allowance);
   if (MixinApi.isContainable(pieces) && MixinApi.isContainer(giver)) {

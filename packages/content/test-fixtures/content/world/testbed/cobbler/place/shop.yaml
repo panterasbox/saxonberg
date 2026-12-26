@@ -27,6 +27,10 @@ data:
     # Lit at night too, so a customer can see the slate and the cobbler.
     - /world/testbed/thing/lamp
     - /world/testbed/cobbler/thing/slate
+    # Shoes and boots in sizes, off the shelf.
+    - /world/testbed/cobbler/thing/counter
+    # The tape, and the book a measure is written in.
+    - /trade/tailoring/thing/measure-book
     # ⭐ The last-and-awl paces a mend (`mending`); the needle-case is
     # what makes `sew` sayable here, so the cobbler can MAKE a sole.
     - /world/testbed/cobbler/thing/last-and-awl
@@ -41,5 +45,5 @@ data:
   cast:
     - /world/testbed/cobbler/agent/cobbler
     # Two who wait: one row, two people.
-    - /world/testbed/cobbler/agent/customer
-    - /world/testbed/cobbler/agent/customer
+    - { template: /world/testbed/cobbler/agent/customer, as: first }
+    - { template: /world/testbed/cobbler/agent/customer, as: second }

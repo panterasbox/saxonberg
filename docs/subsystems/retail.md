@@ -216,6 +216,16 @@ FIFO and presence-held.
 
 - **`stockLines`** — authored `{ itemTemplatePath, par, brandKey?, from?,
   pricing?, buys? }`; the offer key is the item template path.
+- **A line in sizes** (`sizes: ['1', … '5']`, `cutFor:` species paths) —
+  clothes and shoes ([embodiment.md](./embodiment.md) § *Sizes, shoes and
+  socks*). `par` is of each size of each people, each piece cut to its size
+  as the sweep mints it; the slate says the run (`canvas-shoes (1–5) (3)`);
+  one price for every size. `buy <thing>` takes the in-stock size nearest the
+  buyer's own body among those cut for their people, and names it;
+  `--size` asks for one. Refusals are rows: `no-such-size`,
+  `sold-out-in-size`, `nothing-cut-for-you`. A sized line is an import (no
+  `from:`). A seller of one-of-a-kind goods refuses a size as it refuses a
+  count (`ForSale.singleRefusal`).
 - ⭐ **The shelf is always instances; a line says where it is REFILLED
   from — exactly one source, `from:`** (storage-and-ice review). Absent: an
   **import**, cloned from nothing at the sweep. `{ supplier: <business> }`:
@@ -424,7 +434,7 @@ decides; `BuyController` passes the count and prints what comes back):
   `short-shelf` row — *You buy 4 bottles of gin for ⊙40 (charged to Dave's
   Bar). That was all there was.* A seller of one-of-a-kind goods — a
   consigned listing, a good sold where it lies, the hull book — answers a
-  count over one with `ForSale.countRefusal` (the `count-not-taken` row),
+  count over one with `ForSale.singleRefusal` (the `count-not-taken` row),
   never one sold and nothing said. The `stocks` brain still buys one at a
   time (it passes no count).
 - **The voice** (D15, one vocabulary with eternal-city D3) — the counter's

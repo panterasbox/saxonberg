@@ -56,8 +56,10 @@ import type { CommandContext, CommandModel } from '@saxonberg/server/mud/api/com
 import type { MqlOneResult } from '@saxonberg/server/mud/api/mql';
 import { MessageApi } from '@saxonberg/server/mud/api/message';
 import { Mml } from '@saxonberg/server/mud/api/mml';
+import { MixinApi } from '@saxonberg/server/mud/api/mixin';
+import { SAID_WITH_AN } from '@saxonberg/server/mud/lib/slot/SizeChart';
 import MeasureBook from '../../thing/MeasureBook';
-import { measurementsOf } from '../../thing/CuttingTool';
+import { measurementsOf, type Measurements } from '../../thing/CuttingTool';
 
 const TOPIC = 'act.deed';
 
@@ -140,6 +142,7 @@ export default class FigureReading extends Reading {
       bodyPlan: measured.bodyPlan,
       statureM: measured.stature,
       girthIndex: measured.girth,
+      ...(measured.foot > 0 ? { footM: measured.foot } : {}),
     });
 
     /*
@@ -166,6 +169,32 @@ export default class FigureReading extends Reading {
           : Mml.compose`${Mml.actor(giver)} runs a tape over ${Mml.actor(person)} and writes something down.`,
       )
       .send();
+    const sizes = FigureReading.sizesOf(person, measured, own);
+    if (sizes !== null) MessageApi.scene(giver).topic(TOPIC).toSelf(sizes).send();
+  }
+
+  /**
+   * The sizes a body takes off a shelf — clothes, and shoes for a body with
+   * feet — naming only those that fit; past every size, that nothing will.
+   * `null` for a shape of body nobody makes sizes for.
+   */
+  private static sizesOf(person: Stuff, measured: Measurements, own: boolean): Mml | null {
+    const species = MixinApi.isOrganism(person) ? person.getSpecies() : null;
+    const chart = species?.getBodyPlan()?.getSizeChart();
+    if (!species || !chart) return null;
+    const body = { statureM: measured.stature, girthIndex: measured.girth, footM: measured.foot };
+    const clothes = chart.takes('garments', body, species);
+    const shoes = measured.foot > 0 ? chart.takes('shoes', body, species) : null;
+    const taken = [
+      ...(clothes.fits ? [`a size ${clothes.size} in coats and shirts`] : []),
+      ...(shoes?.fits ? [`${SAID_WITH_AN.test(shoes.size) ? 'an' : 'a'} ${shoes.size} in shoes`] : []),
+    ].join(', and ');
+    if (taken === '') {
+      return own
+        ? Mml.compose`Nothing off the shelf will fit you; have it made.`
+        : Mml.compose`Nothing off the shelf will fit ${Mml.actor(person)}; have it made.`;
+    }
+    return own ? Mml.compose`You take ${taken}.` : Mml.compose`${Mml.actor(person)} takes ${taken}.`;
   }
 
 }

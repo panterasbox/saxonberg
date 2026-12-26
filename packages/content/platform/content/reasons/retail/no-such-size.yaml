@@ -1,0 +1,7 @@
+# A size asked for that the good does not come in; of a good in sizes, which it does.
+facts:
+  size: text
+  good: text
+  run: text?
+says: "There is no size {{ size }} in {{ good }}.{% if run %} They come in {{ run }}.{% endif %}"
+topic: act.deed

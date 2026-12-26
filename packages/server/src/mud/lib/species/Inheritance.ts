@@ -50,6 +50,9 @@ export interface GoesWith {
   readonly correlation: number;
 }
 
+/** A foot's usual share of a body's height, for a kind that states no foot. */
+export const FOOT_SHARE = 0.152;
+
 /** No draw is farther out than this many standard deviations. */
 const FARTHEST = 3;
 

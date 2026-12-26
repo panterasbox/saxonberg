@@ -877,16 +877,7 @@ export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     public footSites(): string[] {
-      const plan = bodyPlanOf(this as unknown as Stuff);
-      if (!plan) return [];
-      const parts = plan.getParts();
-      const out: string[] = [];
-      for (const leg of parts) {
-        if (!(leg.serves ?? []).includes('locomotion')) continue;
-        const feet = parts.filter((p) => p.parent === leg.key).map((p) => p.key);
-        out.push(...(feet.length > 0 ? feet : [leg.key]));
-      }
-      return out;
+      return [...(bodyPlanOf(this as unknown as Stuff)?.standingParts() ?? [])];
     }
 
     public trunkSite(): string | null {

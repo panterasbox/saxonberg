@@ -1,0 +1,6 @@
+# The house sells it in that size and has none in it today.
+facts:
+  good: text
+  size: text
+says: 'The shelf is bare of "{{ good }}" in {{ size }}. It is sold here — there is just none of it today.'
+topic: act.deed

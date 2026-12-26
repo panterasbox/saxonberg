@@ -183,7 +183,7 @@ export default class HullBook extends ForSaleMixin(Good) {
 
   public override async sell(sale: SaleRequest): Promise<SaleOutcome> {
     // ⭐ A hull is entered in the register one at a time (alpha-places D14).
-    const counted = this.countRefusal(sale);
+    const counted = this.singleRefusal(sale);
     if (counted !== null) throw counted;
     const { buyer, word } = sale;
     const venue = (this as unknown as Stuff).getIdentityPath() ?? '';

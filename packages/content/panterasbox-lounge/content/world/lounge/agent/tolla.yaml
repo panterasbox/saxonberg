@@ -12,6 +12,9 @@ data:
   keywords: [tolla, ninthall, dwarf, bartender]
   pronouns: she
   _speciesPath: /stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/robustus
+  # Her height and her foot, metres: her boots are cut to the foot.
+  bornStature: 1.36
+  bornFoot: 0.2
   shortDescription: square-built, watchful dwarf
   longDescription: |
     A dwarf of a hundred and fifty, square-built and unhurried, about the

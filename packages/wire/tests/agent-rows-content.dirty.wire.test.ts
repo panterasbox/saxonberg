@@ -9,7 +9,7 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, advanceWorldClock, declareFile, isOwnedTestWorld, restartWorld } from '../src/harness';
+import { Session, advanceWorldClock, declareFile, isOwnedTestWorld, measure, restartWorld } from '../src/harness';
 
 export const DIRTY_REASON =
   'restarts an owned world (step 10); the look-throughs themselves read and change nothing';
@@ -122,6 +122,29 @@ suite('1 — the bar reads as before', () => {
     if (/don't see|nothing (called|here)/i.test(said)) return; // off the rota now: step 1's eval read her clothes
     expect(said, said).toMatch(/Wearing:.*(shirt|trousers|shoes)/is);
   });
+});
+
+suite('⭐ wearables 2 — the people an author measured, and the clothes the bar\'s people start in', () => {
+  /** What everything `path` has on says of its size, and of how it sits on them. */
+  const worn = (path: string): Promise<Array<{ row: string; size: string | null; fit: string }>> =>
+    ev(`${byPath(path)}.wornStack().map((g) => ({ row: g.getTemplatePath(), size: g.sizeLabel(), fit: g.fitPhrase(${byPath(path)}, 'worn') }))`, LOUNGE);
+
+  it('Tolla and Dave are the height their rows say; her boots are cut to her foot, and are no size', async () => {
+    expect(await measure(founder, '/world/lounge/agent/tolla')).toMatchObject({ statureM: 1.36, footM: 0.2 });
+    expect((await measure(founder, '/world/lounge/agent/dave')).statureM).toBe(1.75);
+    const boots = (await worn('/world/lounge/agent/tolla')).find((g) => g.row === '/world/lounge/thing/garment/hold-boots');
+    expect(boots).toMatchObject({ size: null, fit: '' });
+  });
+
+  it('a dwarf, a troll, a catfolk, two humans and an attuned-born: nothing they were issued pinches, binds or hangs', async () => {
+    for (const who of ['tolla', 'ambrose', 'jory', 'bev', 'dave', 'wren']) {
+      const path = `/world/lounge/agent/${who}`;
+      await measure(founder, path); // stands them up, if the rota has them away
+      const on = await worn(path);
+      expect(on.length, `${who} is dressed`).toBeGreaterThanOrEqual(3);
+      expect(on.filter((g) => g.fit !== ''), who).toEqual([]);
+    }
+  }, 120_000);
 });
 
 suite('2 — working people work as before (content)', () => {

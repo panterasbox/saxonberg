@@ -168,9 +168,6 @@ const NEUTERING_PART = 'gonads';
 
 const SECONDS_PER_GAME_DAY = 86_400;
 
-/** A foot's usual share of a body's height, for a kind that states no foot. */
-const FOOT_SHARE = 0.152;
-
 /** A machine's lifecycle — the states that make a body a made one (`isMadeBody`). */
 const MADE_LIFECYCLE_STATES: readonly string[] = ['powered', 'unpowered', 'destroyed'];
 
@@ -504,7 +501,7 @@ export function OrganismMixin<TBase extends MixinConstructor>(Base: TBase) {
       return new Inheritance(
         'foot',
         {
-          mean: loci?.foot.mean ?? mean * FOOT_SHARE,
+          mean: species?.getFootMean() ?? 0,
           spread: loci?.foot.spread ?? 0,
           heritability: loci?.foot.heritability ?? 0,
         },

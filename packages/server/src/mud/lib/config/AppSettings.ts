@@ -2604,6 +2604,9 @@ export const AppSettingKeys = {
    * is WORN at (rubber build): the give that fit takes up is
    * `elasticity × this × the form's stretch`. */
   textilesFitStretchWornFraction: "textiles.fit.stretchWornFraction",
+  /** Textiles — how much a kilogram of sock adds to the foot in a shoe, as
+   * a share of the foot. */
+  textilesFitSockTakeUpPerKg: "textiles.fit.sockTakeUpPerKg",
 
   /*
    * ⭐⭐ Dressing DIALS. Getting a garment on is an engaged act whose
@@ -3713,6 +3716,7 @@ export const AppSettingTiers: Readonly<
   textilesFitTightnessWear: "B",
   textilesFitRefuseAbove: "B",
   textilesFitStretchWornFraction: "B",
+  textilesFitSockTakeUpPerKg: "B",
   equipBaseMs: "B",
   equipMsPerKg: "B",
   textilesDyeWashLoss: "B",
