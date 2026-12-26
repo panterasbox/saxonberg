@@ -1820,6 +1820,10 @@ of the weight is plenty. ⚠ `lint:material-classes` fell to 6486 because salt, 
 *For W19:* drive 16 wants a shut icebox and about three game hours; look at the cream with the lid up.
 ⛔ **Parked for the owner (after W9, 2026-12-26).** Names and descriptions chosen here: *batch of ice cream* · *heap of salted ice* · *pickling crock* · *sweet cream*. The melting law of nature (`latent-heat`) does not yet say that salt lowers ice's melting point; proposed: *Salt or sugar dissolved in its water lowers where a thing melts and sets, by 1.86 K for every mole of particles in a kilogram of water.*
 
+**Lead, after W8 and W9 (2026-12-26, owner away).** `heat pot` appearing to work with no fire lit → **W19** checks it on a clean boot; if true it is a defect, fixed there. Bare `season` answers
+*Season what?*, the shape of the approved *Season it with what?*: listed for the owner. The law's new sentences (`microbial-spoilage` 1.5, 1.1, the pathogens') are law text: **the owner reads
+them word by word at review**; the proposed `latent-heat` sentence is parked.
+
 **W10 — the larder, plants.** Rows only: for each of tomato, onion, garlic, potato, cabbage, lettuce, cucumber,
 squash, sweet pepper, chili, mushroom, rice, maize, oats, common bean, soybean, chickpea, lentil, basil, thyme,
 oregano, parsley, bay, black pepper, cinnamon, cumin, ginger, mustard, sesame, apple, cocoa, vanilla, hazelnut,
