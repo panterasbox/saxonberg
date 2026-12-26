@@ -134,7 +134,7 @@ export interface SleepRegulation {
   sleptLastDayS(): number | null;
   /**
    * ⭐ How much sleep it is short of, seconds in a bed of its own: what it
-   * would take to bring it to where a rested body of its kind is at this hour.
+   * would take to bring it to where one of its kind that keeps its hours is now.
    */
   sleepShortS(): number;
   /** Set (or clear, `0`) the next sleep alarm, armed on the game clock (D5). */
@@ -347,7 +347,7 @@ export function SleepRegulationMixin<TBase extends NestingConstructor<SleepHost>
       const habit = this.sleepHabit();
       const nowS = this.metabolicNowSeconds();
       if (level === null || habit === null || nowS === null) return 0;
-      const rested = habit.placedAt(hourOfDay(nowS), this.sleepDials()).levelPct;
+      const rested = habit.restedAt(hourOfDay(nowS), this.sleepDials());
       const refillPctPerH = this.sleepDials().refillPctPerH * habit.refillScale();
       return refillPctPerH > 0 ? (Math.max(0, rested - level) / refillPctPerH) * 3600 : 0;
     }

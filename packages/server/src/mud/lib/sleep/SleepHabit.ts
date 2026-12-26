@@ -184,6 +184,25 @@ export class SleepHabit {
     return null;
   }
 
+  /**
+   * ⭐ The level, %, of one of this kind that keeps its hours: up through its
+   * active span and into the next, asleep for the last of it, full when that
+   * ends. What a body is short of sleep against.
+   */
+  public restedAt(hourOfDay: number, d: SleepDials): number {
+    const h = ((hourOfDay % 24) + 24) % 24;
+    const phase = this.phaseAt(h);
+    if (phase === 'none') return d.drowsyPct;
+    const span = this.spanAt(h);
+    if (phase === 'active') return Math.max(0, 100 - this.drainPerH(h, d) * span.into);
+    const upH = (24 - this.restHours()) / (ACTIVE_WINDOWS[this.band]?.length ?? 1);
+    const lateH = Math.max(0, span.length - this.needH);
+    const atBedtime =
+      100 - d.drainPctPerH * this.drainScale() * (d.activeFactor * upH + d.restFactor * Math.min(span.into, lateH));
+    const asleepH = Math.max(0, span.into - lateH);
+    return Math.min(100, Math.max(0, atBedtime) + d.refillPctPerH * this.refillScale() * asleepH);
+  }
+
   /** Hours a day in the rest phase (24 with none). */
   private restHours(): number {
     const windows = ACTIVE_WINDOWS[this.band];

@@ -8,7 +8,7 @@
  */
 
 import { describe as suite, it, expect, afterAll } from 'vitest';
-import { Session, advanceLiving, advanceToHour, advanceWorldClock, declareFile, uniqueHandle, expectOk, fundedAccount, hand, measure, plain, restartWorld, storedRows, worldClockNow, type Measured } from '../src/harness';
+import { Session, advanceLiving, advanceToHour, advanceWorldClock, declareFile, dress, uniqueHandle, expectOk, fundedAccount, hand, measure, plain, restartWorld, storedRows, worldClockNow, type Measured } from '../src/harness';
 
 export const DIRTY_REASON = 'buys and orders shoes, hands clothes and a watch into the world, states players\' sizes, sets the hour, the weather, the air and the light, stages a species, breaks a bottle, and restarts the world';
 
@@ -1041,11 +1041,14 @@ suite('⭐⭐ steps 23, 24, and the watches of 25 — what a wrist wears', () =>
   let wiz: Session;
 
   it('23: it goes on the left wrist, reads, winds and sets; a glance at it is seen; a pair of shoes has no left', async () => {
-    s = await player('wear-wrist', MARKET);
-    other = await player('wear-seer', MARKET);
-    wiz = await Session.open(uniqueHandle('wear-wiz'), { startLocation: MARKET, wizard: true, committees: [TESTBED] });
+    s = await player('wear-wrist', COBBLER);
+    other = await player('wear-seer', COBBLER);
+    wiz = await Session.open(uniqueHandle('wear-wiz'), { startLocation: COBBLER, wizard: true, committees: [TESTBED] });
     open.push(wiz);
     expectOk(await s.cmd('testharness light lit'));
+    // Hours pass, some of them winter's; both are dressed for it.
+    await dress(s);
+    await dress(other);
     await hand(s, WRISTWATCH);
     await hand(s, SHOES);
     const pair = await s.cmd('wear canvas --left');
@@ -1090,8 +1093,8 @@ suite('⭐⭐ steps 23, 24, and the watches of 25 — what a wrist wears', () =>
     const names = s.handle;
     for (const x of [s, other, wiz]) x.close();
     await restartWorld();
-    s = await Session.open(names, { startLocation: MARKET });
-    wiz = await Session.open(uniqueHandle('wear-wiz'), { startLocation: MARKET, wizard: true, committees: [TESTBED] });
+    s = await Session.open(names, { startLocation: COBBLER });
+    wiz = await Session.open(uniqueHandle('wear-wiz'), { startLocation: COBBLER, wizard: true, committees: [TESTBED] });
     open.push(s, wiz);
     const id = await wornId(s, 'wristwatch');
     expect(id, 'still worn').not.toBe('');
@@ -1116,7 +1119,7 @@ suite('⭐⭐ steps 23, 24, and the watches of 25 — what a wrist wears', () =>
   }, 600_000);
 
   it('24: a smartwatch tells its wearer their body, on the wrist and nowhere else', async () => {
-    other = await player('wear-seer', MARKET);
+    other = await player('wear-seer', COBBLER);
     expectOk(await s.cmd('testharness light lit'));
     expect(squash(await s.prose('measure body')), 'none').toMatch(NOTHING_READS);
     await hand(s, SMARTWATCH);
@@ -1149,9 +1152,9 @@ suite('⭐⭐ steps 23, 24, and the watches of 25 — what a wrist wears', () =>
       return Number(m[1]);
     };
     const resting = await pulse();
-    await s.cmd('run west');
+    await s.cmd('run market');
     const running = await pulse();
-    await s.cmd('walk east');
+    await s.cmd('walk cobbler');
     console.log(`24: pulse ${resting} at rest, ${running} after a run`);
     expect(running).toBeGreaterThan(resting + 15);
   }, 900_000);
@@ -1161,8 +1164,8 @@ suite('⭐⭐ steps 23, 24, and the watches of 25 — what a wrist wears', () =>
     await hand(other, SMARTWATCH);
     await dressing(other, 'wear smartwatch');
     const them = `"${other.handle}"`;
-    await other.cmd('run west');
-    await other.cmd('run east');
+    await other.cmd('run market');
+    await other.cmd('run cobbler');
     await other.drainProse();
     const felt = squash(await s.prose(`analyze pulse ${them}`));
     console.log(`24: ${felt}`);
@@ -1174,10 +1177,11 @@ suite('⭐⭐ steps 23, 24, and the watches of 25 — what a wrist wears', () =>
     expect(squash(await s.prose(`analyze calm ${them}`))).not.toMatch(/\d/);
 
     const theirs = await wornId(other, 'smartwatch');
-    const looked = await s.cmd(`look "${other.handle}'s smartwatch"`);
+    const looked = await s.cmd(`look ${them}:i:watch`);
     const said = squash(await looked.said());
     console.log(`24: ${said}`);
     expect(said).toMatch(/Its screen shows \d\d:\d\d\./);
+    expect(said, 'theirs, and not your own').toMatch(new RegExp(`Owned by ${other.handle}`));
     // The whole of what arrived, cards and all — not only the words.
     const cards = ['card-opened', 'card-touched', 'subscription-result', 'subscription-delta'].flatMap((k) => s.envelopesOf(k));
     const everything = JSON.stringify([s.allFrames(), cards]);

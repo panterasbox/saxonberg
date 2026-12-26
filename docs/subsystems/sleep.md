@@ -157,8 +157,8 @@ the metabolism, and an unkept stray's metabolism is deliberately never
 read (pets.md § the guard) — one stray read starves it in an afternoon.
 `SleepRegulation.sleepLevelPct()` is the reconciled stored read for the harness.
 `sleptLastDayS()` is what the body slept in the last day and `sleepShortS()`
-what it is short of, in hours of a good bed against a rested body at that hour;
-a smartwatch says both. The day is kept as lengths, asleep and awake by turns,
+what it is short of, in hours of a good bed against one of its kind that keeps its hours
+(`SleepHabit.restedAt`); a smartwatch says both. The day is kept as lengths, asleep and awake by turns,
 ending at the stamp (`sleepRuns`), so nothing in it moves when the clocks do.
 
 - **awake** it drains `sleep.drainPctPerH` (3.704) × the kind's

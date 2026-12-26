@@ -291,6 +291,21 @@ describe('a nap — `sleep --for` (one-clock W5)', () => {
     expect(all).toBeLessThanOrEqual(8);
   });
 
+  it('⭐ who keeps their hours is short of nothing all round the clock; a night awake is a night short', () => {
+    const c = person();
+    c.wake('self');
+    const day = Math.floor(now / DAY) * DAY + DAY;
+    now = day + 6 * HOUR;
+    c.reconcileSleep();
+    setLevel(c, 100);
+    for (let h = 7; h <= 22; h++) {
+      now = day + h * HOUR;
+      expect(Math.round(c.sleepShortS() / HOUR), `at ${h}:00`).toBe(0);
+    }
+    now = day + 30 * HOUR; // and up until six
+    expect(Math.round(c.sleepShortS() / HOUR)).toBe(8);
+  });
+
   describe('across a restart', () => {
     beforeEach(() => {
       snapshots = [];

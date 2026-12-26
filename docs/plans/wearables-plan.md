@@ -979,6 +979,21 @@ the kind rows; `rate` retired; `Wristwatch`, `Stopwatch`, `Hourglass`, `AlarmClo
 `StopwatchMixin`/`TimerMixin`/`AlarmMixin` state on the three things (their verbs arrive in W9). *Acceptance:* drive
 23 (wear, look, wind, adjust, drift, stopped). *Commit:* `feat(wearables): the wristwatch; drift from the
 mechanism`.
+✅ **Built 2026-12-26.** Decided on the way:
+- **The figures** (seconds a day, at a fair grade): verge — beat 300, −11 a kelvin over 293, worn out −1800, worn on a
+  body −120; lever — 20, −11, −600, −5. `wearError` is a field with the other three. Each grade above fair halves the beat
+  error. A month of each is the table in `time.md`, held by `MechanicalMovement.drift.test.ts` off the shipped rows.
+- **A worn watch is halfway between the air and the skin**, not at the body's temperature (D25): at the body's it could
+  only ever lose, and the requirements' watch gains, worn in the cold. The movement's own warmth is integrated over the
+  gap (`temperatureTrajectory`), so the mechanical classes compose `Thermal` (and `Durable`, `Crafted` for wear and grade).
+- **The sign of the beat is settled once, off the piece, and kept** (`beatSign`): a piece's runtime id does not survive a
+  restart, so it cannot be re-derived.
+- **`wrist:*` attach at the arm**, capacity 3. `Wearable.claimsFor(plan, side)` mirrors a one-side claim, `fitsSlot` takes
+  either side, and `sideWorn()` words the line — so a ring on a finger says its finger too.
+- **The glance is `Timekeeping.glancedAt`**, called by `look`.
+- **The rows are the `timepiece` family** (`/stuff/thing/kind/timepiece`; `lint:folders` wants a folder to be a kind's), so
+  the pocket watch moved in beside them; all six are sold at the testbed shop's counter (`lint:reachability`).
+- The three timing mixins keep their entries and arm nothing: arming, chimes and an alarm clock's `loudnessDb` are W9's.
 
 **W9 — The Clock and the calendar.** D28–D33. *Precondition: front-page merged (D32).* `ClockApp`, row, listing,
 default install; the three verbs; `countOff`; `alerts` and `felt`; `--remind` and `snooze`; wall entries ping.
@@ -987,6 +1002,17 @@ snooze`.
 
 **W10 — The smartwatch.** D34, D35. `Smartwatch` and its testbed row; `BodyReading` and three rows; the two new
 body reads. *Acceptance:* drive 24. *Commit:* `feat(wearables): the smartwatch reads its wearer`.
+✅ **Built 2026-12-26.** Decided on the way:
+- **The heart rate did not move with work** (the stored sign is the resting one), so `Exerting.pulse()` is a third new
+  read: rest, plus the power put out now as a share of the most this body can. Nothing decides by it.
+- **`Reading.readsFor(instrument, actor)`** is a hook on the shipped reading: a dial reads for whoever reaches it, a watch
+  only for whoever wears it. Dead, the watch declares no capability (as a broken tool does), so both get the shipped refusal.
+- **The rows' scope is `[subject]`**, and sit at `/platform/idea/reading/` (no `self/` folder: `lint:folders`): `self`
+  would read you when you mistyped somebody else.
+- **The last day's sleep is kept as lengths** (`sleepRuns`), asleep and awake by turns, ending at the stamp, so it needs
+  no clock of its own. The shortfall is against one of the kind that keeps its hours (`SleepHabit.restedAt`), not against a full
+  reserve, so an ordinary evening is short of nothing.
+- **It tunes its wearer as a phone does** (D34's `LineCarrier(Augment(…))`), on the wrist only.
 
 **W11 — Drive, walk, docs.** The blocking drive end to end with step 25's restart; `e2e/tests/wearables-walk.spec.ts`
 once; subsystem docs (new `docs/subsystems/footing.md` and `timepieces.md`; updates to textiles, embodiment, hazard,
