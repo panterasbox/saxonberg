@@ -471,6 +471,27 @@ export class EmploymentApi {
   }
 
   /**
+   * The standing organizations whose roster names the person at
+   * `identityPath` — a seat somebody may hold with no record of their own.
+   * What their records say is theirs to answer (`Employed.getEmployments`).
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PressLogic#PressLogic'))
+  public static rosteredBy(identityPath: string): readonly Stuff[] {
+    return logic().rosteredBy(identityPath);
+  }
+
+  /**
+   * WHO could hold the authority `ref`, by identity path — found from its own
+   * side (its office, its seat, its table, its committee), never by asking
+   * everybody. ⚠ Candidates, not holders: it may name one too many, and
+   * `holdsAuthority` still decides each.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/CompactLogic#CompactLogic'))
+  public static couldHold(ref: PrincipalRef | null): Promise<readonly string[]> {
+    return logic().couldHold(ref);
+  }
+
+  /**
    * A live organization by the phrase someone typed — a whole-word match on
    * its label first, then a loose label/path match. Viewer-blind: an
    * organization is an `Idea` standing nowhere, so no anchored seed finds

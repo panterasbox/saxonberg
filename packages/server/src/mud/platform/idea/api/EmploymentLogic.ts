@@ -1072,6 +1072,11 @@ function employeesOfImpl(organizationPath: string): EmployedActor[] {
   return out;
 }
 
+/** The standing organizations whose roster names the person at `identityPath`, oldest first. */
+function rosteringOf(identityPath: string): Stuff[] {
+  return identityPath === '' ? [] : [...KeptApi.members(EmploymentLogic.ORGANIZATIONS, `hand:${identityPath}`)];
+}
+
 /** The businesses under one of `EmploymentLogic.BUSINESSES`' keys, oldest first. */
 function businessesUnder(key: string): BusinessStuff[] {
   return [...KeptApi.members(EmploymentLogic.BUSINESSES, key)].filter((s): s is BusinessStuff => MixinApi.isBusiness(s));
@@ -1098,7 +1103,7 @@ async function businessesConcerning(actor: Stuff, who: string): Promise<Business
       if (house && MixinApi.isBusiness(house)) own.push(house as BusinessStuff);
     }
   }
-  return [...new Set([...own, ...['hand', 'prop'].flatMap((k) => businessesUnder(`${k}:${who}`)), ...businessesUnder('headed')])];
+  return [...new Set([...own, ...rosteringOf(who).filter((o): o is BusinessStuff => MixinApi.isBusiness(o)), ...businessesUnder(`prop:${who}`), ...businessesUnder('headed')])];
 }
 
 /**
@@ -2681,9 +2686,8 @@ export class EmploymentLogic extends ApiLogic {
   /**
    * ⭐ **The businesses standing** (sweep-2 K8), kept by the houses
    * themselves: `''` all of them, `loc:<path>` by what they operate,
-   * `prop:<path>` by the person or house that owns them, `headed` those an
-   * office, a seat, a committee or their owners' table heads, and
-   * `hand:<path>` by each person their roster names. A house reports itself
+   * `prop:<path>` by the person or house that owns them, and `headed` those an
+   * office, a seat, a committee or their owners' table heads. A house reports itself
    * when it stands up, goes, or is pointed somewhere else.
    */
   static readonly BUSINESSES: KeptDeclaration<Stuff> = {
@@ -2696,7 +2700,6 @@ export class EmploymentLogic extends ApiLogic {
         'BusinessMixin.operatingLocations',
         'OrganizationMixin.appointingAuthority',
         'OrganizationMixin.proprietorPath',
-        'OrganizationMixin.rosterSlots',
       ],
       keysOf: (house) => {
         if (!MixinApi.isBusiness(house)) return [];
@@ -2704,7 +2707,6 @@ export class EmploymentLogic extends ApiLogic {
         const proprietor = house.getProprietor();
         if (proprietor) keys.push(`prop:${proprietor}`);
         else if (house.getAppointingAuthority() !== null) keys.push('headed');
-        for (const a of house.getRosterAssignments()) keys.push(`hand:${a.assignee}`);
         return keys;
       },
     },
@@ -2717,7 +2719,9 @@ export class EmploymentLogic extends ApiLogic {
    * ⭐ **The organizations standing, by what they are called** — each under
    * the first letters of every word it answers to and the last segment of
    * its path, so a name somebody typed reads the few it could mean
-   * ({@link nameKeysOf}). Kept by the organization: its name, its arrival, its going.
+   * ({@link nameKeysOf}) — and under each person its roster names
+   * (`hand:<path>`), who may hold a seat with no record of their own. Kept by
+   * the organization: its name, its roster, its arrival, its going.
    */
   static readonly ORGANIZATIONS: KeptDeclaration<Stuff> = {
     name: 'employment.organizations',
@@ -2725,8 +2729,9 @@ export class EmploymentLogic extends ApiLogic {
     feed: {
       kind: 'derived',
       from: Mixins.Organization,
-      reads: ['OrganizationMixin.name'],
-      keysOf: (org) => (MixinApi.isOrganization(org) ? nameKeysOf(org) : []),
+      reads: ['OrganizationMixin.name', 'OrganizationMixin.rosterSlots'],
+      keysOf: (org) =>
+        MixinApi.isOrganization(org) ? [...nameKeysOf(org), ...org.getRosterAssignments().map((a) => `hand:${a.assignee}`)] : [],
     },
     lifetime: 'live',
     rebuild: () => StuffApi.findByMixin(Mixins.Organization).map((member) => ({ member })),
@@ -2770,6 +2775,18 @@ export class EmploymentLogic extends ApiLogic {
   @CallSecurity(EmploymentApiCallers)
   public employeesOf(organizationPath: string): readonly string[] {
     return organizationPath ? workersUnder(organizationPath) : [];
+  }
+
+  /** See {@link EmploymentApi.rosteredBy}. */
+  @CallSecurity(EmploymentApiCallers)
+  public rosteredBy(identityPath: string): readonly Stuff[] {
+    return rosteringOf(identityPath);
+  }
+
+  /** See {@link EmploymentApi.couldHold}. */
+  @CallSecurity(EmploymentApiCallers)
+  public async couldHold(ref: PrincipalRef | null): Promise<readonly string[]> {
+    return authorityCandidates(ref);
   }
 
   /** See {@link EmploymentApi.findOrganization}. */

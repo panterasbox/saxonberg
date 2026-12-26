@@ -193,12 +193,13 @@ async function writeReleaseImpl(
  */
 function holdsAnyPublishingPositionImpl(principal: Stuff | null): boolean {
   if (principal === null) return false;
-  const publishers = StuffApi.findByMixin('PublisherMixin');
-  for (const organization of publishers) {
-    if (!MixinApi.isOrganization(organization)) continue;
-    if (organization.allowsPublishingBy(principal)) return true;
-  }
-  return false;
+  // Asked of the person: where their records say they work, and the houses
+  // whose roster names them — and each such house says whether they may.
+  const who = principal.getIdentityPath() ?? '';
+  if (who === '') return false;
+  const held = MixinApi.isEmployed(principal) ? principal.getEmployments().map((r) => r.organizationPath) : [];
+  const houses = [...held.flatMap((path) => StuffApi.findByIdentityPath<Stuff>(path)), ...EmploymentApi.rosteredBy(who)];
+  return houses.some((house) => MixinApi.isOrganization(house) && house.allowsPublishingBy(principal));
 }
 
 /**

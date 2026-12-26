@@ -15,6 +15,8 @@ import { ExecutionContextApi } from "../../../api/execution-context";
 import { EmploymentApi } from "../../../api/employment";
 import { MixinApi } from "../../../api/mixin";
 import type { Organization } from "../../../lib/employment/Organization";
+import type { PrincipalRef } from "../../../lib/employment/Authority";
+import type Avatar from "../../../lib/character/Avatar";
 
 type OrganizationStuff = Stuff & Organization;
 import { TemplatePaths, TemplatePathPrefixes } from "../../../lib/paths";
@@ -663,6 +665,14 @@ function organizationOf(
   return org && MixinApi.isOrganization(org) ? org : null;
 }
 
+/** Is the organization headed by the committee over its own extent? The head question then has no answer: its staff are the committee. */
+async function headsItself(committee: CommitteeView & { kind: "organization" }, authority: PrincipalRef | null): Promise<boolean> {
+  if (authority?.kind !== "committee") return false;
+  if (authority.parcel === committee.subdivisionPath) return true;
+  const above = await ParcelApi.ownerOf(authority.parcel);
+  return above?.kind === "organization" && above.templatePath === committee.templatePath;
+}
+
 /**
  * ⭐ The committee channel's path (the floor build, G2):
  * `/compact/committees/<name>`, the committee's name as one path word.
@@ -714,13 +724,7 @@ export class CompactLogic extends ApiLogic {
       // RESOLVING the authority's parcel, not by string: a fixture (or a
       // sparse title tree) can name the extent one way and cover it
       // another, and the loop it opened ran the heap out.
-      if (authority?.kind === "committee") {
-        if (authority.parcel === committee.subdivisionPath) return false;
-        const above = await ParcelApi.ownerOf(authority.parcel);
-        if (above?.kind === "organization" && above.templatePath === committee.templatePath) {
-          return false;
-        }
-      }
+      if (await headsItself(committee, authority)) return false;
       return EmploymentApi.holdsAuthority(player, authority);
     }
     // ⛔ No backstop (wizard-axis D18, owner 2026-11-05): *"no one should
@@ -749,18 +753,21 @@ export class CompactLogic extends ApiLogic {
     if (committee.kind === "organization") {
       const org = organizationOf(committee);
       if (!org) return [];
-      // The connected players (naming overhaul D-B10: `online` left MQL).
-      const online: Stuff[] = PlayerApi.connectedAvatars();
-      const out: Stuff[] = [];
-      for (const who of online) {
-        if (
-          org.employs(who) ||
-          (await EmploymentApi.holdsAuthority(who, org.getAppointingAuthority()))
-        ) {
-          out.push(who);
-        }
+      // Its people who are signed in: those it has on record, those its roster
+      // names, and whoever could head it — found from its own side, then asked.
+      const authority = org.getAppointingAuthority();
+      const people = new Set([
+        ...EmploymentApi.employeesOf(org.getOrganizationPath()),
+        ...org.getRosterAssignments().map((a) => a.assignee),
+        ...((await headsItself(committee, authority)) ? [] : await EmploymentApi.couldHold(authority)),
+      ]);
+      const out: Avatar[] = [];
+      for (const identity of people) {
+        const who = PlayerApi.connectedAvatarAt(identity);
+        if (who !== null && (org.employs(who) || (await EmploymentApi.holdsAuthority(who, authority)))) out.push(who);
       }
-      return out;
+      // In the order they came in, as `who` lists them.
+      return out.sort((a, b) => a.getSlotSince() - b.getSlotSince());
     }
     return GroupApi.membersOf(committee.groupRef);
   }

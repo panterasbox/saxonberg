@@ -108,11 +108,6 @@ const RegistryWideReaders = SecurityPolicies.AnyOf(
     '/platform/idea/api/address',
     'settleStreetLighting',
   ),
-  // Whether a principal holds any publishing position anywhere.
-  SecurityPolicies.FromTemplateMethod(
-    '/platform/idea/api/press',
-    'holdsAnyPublishingPosition',
-  ),
   // Items in circulation — the residency census, and the spawn sweep.
   SecurityPolicies.FromTemplateMethod(
     '/platform/idea/api/residency',

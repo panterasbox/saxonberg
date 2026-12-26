@@ -32,8 +32,11 @@ import { dirname, join } from 'path';
  *
  * Lowered 12 → 8 (sweep-2 W9): where a bank has a branch, the business
  * roster, who works at one, and an organization by its name — each kept now.
+ *
+ * Lowered 8 → 7 (sweep-2 W10): who may publish anywhere is asked of the
+ * person's own seats.
  */
-const HIGH_WATER = 8;
+const HIGH_WATER = 7;
 
 function pairs(): string[] {
   const src = readFileSync(
