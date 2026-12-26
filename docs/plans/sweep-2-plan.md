@@ -1399,6 +1399,9 @@ brought three of this branch's gates in red on !923's OWN code, left red, not ra
 (`SpeciesApi.nameBanks`, `nameBanks:`, `MARK_SCRIPTS`, Mara, Sloane, Augie) are in no code of ours; every `Remy` left is
 forums' example name on master too.
 
+2026-12-26, W10a — `171b412573`, eight design and slate files (institutions, religion, narrative, the brand note). No code, no
+schema and no file this branch edits; nothing to re-run. build/front-page (its own `users.yaml` text) had not merged.
+
 ## Drive record
 
 *(appended at build time)*
