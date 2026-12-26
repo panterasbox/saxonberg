@@ -686,7 +686,18 @@ async function relayPresenceImpl(
   const verb = PRESENCE_VERB[event];
 
   // Online viewers only: a linkdead one hears nothing.
-  for (const viewer of PlayerApi.connectedAvatars()) {
+  const viewers = PlayerApi.connectedAvatars();
+  // ⚠ Somebody signing out is leaving the world while this is told, and each
+  // rule below is awaited: who left, as each viewer knows them, is read now —
+  // read later, the line said *something has left the game*.
+  const ref = MessageApi.refOf(actor as Stuff);
+  const known = new Map<Stuff, Mml>();
+  if (!isArrival) {
+    for (const viewer of viewers) {
+      known.set(viewer, Mml.fromMarkup(Mml.actor(actor as Stuff).toString(viewer as Stuff & Sensor)));
+    }
+  }
+  for (const viewer of viewers) {
     if ((viewer as Stuff) === (actor as Stuff)) continue; // never self-notify
     // ⚠ The rule below is awaited: a viewer who left meanwhile is skipped.
     if (viewer.isDestroyed()) continue;
@@ -710,7 +721,7 @@ async function relayPresenceImpl(
     const payload: SocialNotificationPayload = {
       kind: "presence",
       event,
-      actor: MessageApi.refOf(actor as Stuff),
+      actor: ref,
       color: rule.color,
       ...(country ? { country } : {}),
     };
@@ -721,7 +732,7 @@ async function relayPresenceImpl(
     // default "from …" tail elides. A syntactically broken custom template
     // never silences the notice — it falls back to the shipped default.
     const vars = {
-      who: Mml.actor(actor as Stuff),
+      who: known.get(viewer) ?? Mml.actor(actor as Stuff),
       action: verb,
       event,
       category: isArrival ? "arrival" : "departure",

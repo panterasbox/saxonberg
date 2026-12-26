@@ -226,6 +226,23 @@ describe("SocialLogic presence relay", () => {
     expect(v.received.map((f) => (f.payload as { event: string }).event)).toEqual(["loggedIn", "loggedOut"]);
   });
 
+  it("⭐ names who left, though they are out of the world before the line is told", async () => {
+    const v = makeViewer("v1");
+    v.setNotifyRule("/test/groups/fighter-guild", { onDisconnect: "show" });
+    membership.add(`/platform/agent/Avatar/actor|/test/groups/fighter-guild`);
+    // The body goes while the viewer's rule is still being read.
+    vi.mocked(GroupApi.isMember).mockImplementation(async (pid: string, ref: string) => {
+      StuffApi.destruct(actor);
+      return membership.has(`${pid}|${ref}`);
+    });
+    await bootPresence();
+    EventApi.emit(Events.PlayerLoggedOut, { playerId: "actor" });
+    await flush();
+    expect(v.received).toHaveLength(1);
+    expect(JSON.stringify(v.received[0]!.body)).toContain("the actor");
+    expect((v.received[0]!.payload as { actor: { stuffId: string } }).actor.stuffId).toBe(actor.stuffId);
+  });
+
   it("appends country of origin to an arrival when it resolves", async () => {
     actor.country = "Germany";
 
