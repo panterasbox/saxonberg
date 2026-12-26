@@ -18,9 +18,10 @@
  * only shows the line to a reader). Moved here from `AetherHostMixin`: a
  * host no longer has a bearer.
  *
- * ⚠ Composed on the three carrier classes (`Phone`, `AetherImplant`,
- * `TravelCard`) and nowhere else — no general base is widened. A carrier row
- * MUST author `manifestsAs`; the setter refuses anything else, so a row that
+ * ⚠ Composed on the four carrier classes (`Phone`, `AetherImplant`,
+ * `TravelCard`, `Smartwatch`) and nowhere else — no general base is widened. A
+ * carrier row MUST author `manifestsAs` unless its class can only be one (a
+ * smartwatch is a screen); the setter refuses anything else, so a row that
  * forgets it fails loudly rather than quietly showing `known`.
  */
 

@@ -50,6 +50,7 @@ import { LocomotionApi } from '../../api/locomotion';
 import { PerceptionApi } from '../../api/perception';
 import { MaterialApi } from '../../api/material';
 import { AppApi } from '../../api/app';
+import { WorldClockApi } from '../../api/worldclock';
 import { AppSettingKeys } from '../config/AppSettings';
 import { Postures } from '../slot/Postured';
 
@@ -92,6 +93,8 @@ export interface Footing {
    * cold, the dirt, and the callus a bare sole grows.
    */
   tread(floor: Stuff & Floor, distanceM: number, mode: LocomotionMode): void;
+  /** ⭐ How far this body has gone on its own feet since midnight, metres. */
+  walkedTodayM(): number;
   /**
    * ⭐ Is this a person on their own bare feet? Never an animal, a hoof, or a
    * made body with no feeling in its feet.
@@ -256,6 +259,11 @@ function dial(key: string, fallback: number): number {
   }
 }
 
+/** The game day it is, counted from the world's first. */
+function today(): number {
+  return Math.floor(WorldClockApi.getNow().rawValue() / 86_400);
+}
+
 function hardnessOf(material: Stuff | null | undefined): number {
   return material && MixinApi.hasSolidity(material) ? material.getHardness().rawValue() : 0;
 }
@@ -309,10 +317,17 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
     static markupAugmenters: MarkupAugmenter[] = [feetAugmenter, hoovesAugmenter];
     static fieldMeta: FieldMeta = {
       rub: { persistent: true, runtimeState: true },
+      walkedM: { persistent: true, runtimeState: true },
+      walkedDay: { persistent: true, runtimeState: true },
     };
 
     /** How far a shoe, the ground and the cold have got with these feet. */
     public rub: Rub = { heel: 0, sole: 0, chill: 0 };
+
+    /** How far they have gone on {@link walkedDay}, metres. */
+    public walkedM = 0;
+    /** The day {@link walkedM} is of: whole game days since the world began. */
+    public walkedDay = -1;
 
     /** Are these feet on ice now? Said when it begins, not at every step. */
     private _onIce = false;
@@ -434,6 +449,8 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
     public tread(floor: Stuff & Floor, distanceM: number, mode: LocomotionMode): void {
       const self = this as unknown as Stuff;
       if (!(distanceM > 0) || mode.getGroundContact() === 'none') return;
+      this.walkedM = this.walkedTodayM() + distanceM;
+      this.walkedDay = today();
       if (!MixinApi.isAttired(self) || !MixinApi.isOrganism(self)) return;
       const foot = self.getBody()?.standingParts()[0];
       if (foot === undefined) return;
@@ -455,6 +472,10 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       }
       const tightness = this.pinchOf(shoe, layers);
       if (tightness > 0) this.chafe(shoe, tightness, distanceM);
+    }
+
+    public walkedTodayM(): number {
+      return this.walkedDay === today() ? this.walkedM : 0;
     }
 
     /** A bare foot over it: the sole, the dirt, the cold, and the callus it grows. */

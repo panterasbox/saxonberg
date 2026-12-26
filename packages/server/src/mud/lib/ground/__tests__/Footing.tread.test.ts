@@ -405,6 +405,28 @@ describe('the crossing itself', () => {
   });
 });
 
+describe('how far it has gone today', () => {
+  it('⭐ counts what was walked, not what was swum, and starts again at midnight', () => {
+    const c = walker();
+    const day = 86_400;
+    const at = (gameS: number): void => {
+      nowMs = WorldClockApi.toRealSeconds(gameS) * 1000;
+    };
+    at(3 * day + 60);
+    expect(c.walkedTodayM()).toBe(0);
+    walk(c, boards(), 40);
+    c.tread(boards(), 300, LocomotionApi.modeOf('swim')!);
+    expect(c.walkedTodayM()).toBe(40);
+    at(4 * day - 60);
+    walk(c, gravel(), 8);
+    expect(c.walkedTodayM()).toBe(48);
+    at(4 * day + 60);
+    expect(c.walkedTodayM()).toBe(0);
+    walk(c, boards(), 12);
+    expect(c.walkedTodayM()).toBe(12);
+  });
+});
+
 describe('over a restart', () => {
   it('⭐ a callus, and how far a rub has got, are the body\'s own record', async () => {
     let kept: Record<string, unknown>[] = [];

@@ -1,0 +1,17 @@
+# A smartwatch. ⚠ TEST-ONLY.
+extends: /stuff/thing/kind/timepiece
+class: /platform/thing/Smartwatch
+data:
+  shortDescription: smartwatch
+  keywords: [smartwatch, watch, screen]
+  longDescription: A square of dark glass on a rubber strap.
+  slotClaims:
+    "/stuff/idea/species/BodyPlan/biped": ["wrist:left"]
+  capabilities: [vitals]
+  # Two and a half game days on a charge.
+  capacityWh: 1.2
+  standbyW: 0.02
+  useWh: 0.0005
+  acceptW: 3
+  _materialPath: /stuff/idea/material/organic/rubber
+  mass: 0.05

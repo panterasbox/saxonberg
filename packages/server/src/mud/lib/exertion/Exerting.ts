@@ -118,6 +118,13 @@ export interface Exerting {
    * how fast it is burning (underwater D10).
    */
   currentPowerW(): number;
+  /**
+   * ⭐ How fast the heart is going, beats a minute: what it beats at rest and,
+   * for the power being put out now, its share of the way up to the most this
+   * body's heart can do. `null` for a body with no blood to move. A read;
+   * nothing is decided by it.
+   */
+  pulse(): number | null;
   /** The lean margin on peak power and carry capacity: 0.6 at lean 0, 1.4 at lean 100. */
   leanMargin(): number;
   /**
@@ -277,6 +284,15 @@ export function ExertingMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (this._lastPowerAtS === null || nowS === null) return 0;
       const fade = Math.max(0, 1 - (nowS - this._lastPowerAtS) / CURRENT_POWER_FADE_S);
       return this._lastPowerW * fade;
+    }
+
+    public pulse(): number | null {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isVitals(self) || !MixinApi.isOrganism(self) || !MixinApi.hasPhysiology(self.getSpecies())) return null;
+      const beating = self.getVitalSign('heartRate').rawValue();
+      const most = self.getVitalBand('heartRate').survivableMax;
+      const share = Math.min(1, this.currentPowerW() / Math.max(1, this.ceilingW()));
+      return beating + Math.max(0, most - beating) * share;
     }
 
     public exert(e: Exertion): void {

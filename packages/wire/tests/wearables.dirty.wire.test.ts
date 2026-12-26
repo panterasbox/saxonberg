@@ -8,7 +8,7 @@
  */
 
 import { describe as suite, it, expect, afterAll } from 'vitest';
-import { Session, advanceLiving, advanceToHour, advanceWorldClock, declareFile, uniqueHandle, expectOk, fundedAccount, hand, measure, plain, restartWorld, storedRows, type Measured } from '../src/harness';
+import { Session, advanceLiving, advanceToHour, advanceWorldClock, declareFile, uniqueHandle, expectOk, fundedAccount, hand, measure, plain, restartWorld, storedRows, worldClockNow, type Measured } from '../src/harness';
 
 export const DIRTY_REASON = 'buys and orders shoes, hands clothes and a watch into the world, states players\' sizes, sets the hour, the weather, the air and the light, stages a species, breaks a bottle, and restarts the world';
 
@@ -19,7 +19,7 @@ declareFile({
 });
 
 const MARKET = '/world/testbed/place/market';
-const WATCH = '/world/testbed/thing/pocket-watch';
+const WATCH = '/world/testbed/thing/timepiece/pocket-watch';
 
 /** One line, with the space a stripped name tag leaves before punctuation closed. */
 const squash = (s: string): string => plain(s).replace(/&quot;/g, '"').replace(/\s+/g, ' ').replace(/ ([;,.])/g, '$1').trim();
@@ -1009,6 +1009,189 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
     expectOk(await onLooker.cmd('testharness light clear'));
     expectOk(await onLooker.cmd('testharness weather-unpin'));
   }, 900_000);
+});
+
+// ───────────────────────── the wrist ─────────────────────────
+
+const WRISTWATCH = '/world/testbed/thing/timepiece/wristwatch';
+const SMARTWATCH = '/world/testbed/thing/timepiece/smartwatch';
+const NOTHING_READS = /It wants a watch that reads the body\./;
+
+/** The hour the world's own clock is at, in minutes past midnight. */
+const trueMinute = async (): Promise<number> => ((await worldClockNow()) % 86_400) / 60;
+const hhmm = (minute: number): string => {
+  const m = ((Math.round(minute) % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+};
+/** Minutes from `b` to `a`, the short way round the dial. */
+const apart = (a: number, b: number): number => ((((a - b) % 1440) + 2160) % 1440) - 720;
+/** What a look at a thing says it reads, minutes past midnight. */
+async function dial(s: Session, what: string): Promise<number> {
+  const said = await seen(s, what);
+  const m = /(?:The dial reads|Its screen shows) (\d\d):(\d\d)\./.exec(said);
+  if (!m) throw new Error(`no hour in: ${said}`);
+  return Number(m[1]) * 60 + Number(m[2]);
+}
+const wornId = async (s: Session, word: string): Promise<string> =>
+  String(((await s.query(`me:i:${word}:worn`, { fields: 'ref' })) as Array<{ stuffId: string }>)[0]?.stuffId ?? '');
+
+suite('⭐⭐ steps 23, 24, and the watches of 25 — what a wrist wears', () => {
+  let s: Session;
+  let other: Session;
+  let wiz: Session;
+
+  it('23: it goes on the left wrist, reads, winds and sets; a glance at it is seen; a pair of shoes has no left', async () => {
+    s = await player('wear-wrist', MARKET);
+    other = await player('wear-seer', MARKET);
+    wiz = await Session.open(uniqueHandle('wear-wiz'), { startLocation: MARKET, wizard: true, committees: [TESTBED] });
+    open.push(wiz);
+    expectOk(await s.cmd('testharness light lit'));
+    await hand(s, WRISTWATCH);
+    await hand(s, SHOES);
+    const pair = await s.cmd('wear canvas --left');
+    expect(squash(await pair.said())).toMatch(/^That doesn't go on one side\.$/);
+    expect(await dressing(s, 'wear watch')).toMatch(/^You put on a wristwatch, on your left wrist\.$/);
+    await other.drainProse();
+    const looked = await seen(s, 'watch');
+    console.log(`23: ${looked}`);
+    expect(looked).toMatch(/A steel wristwatch on a leather strap\. The dial reads \d\d:\d\d\.$/);
+    expect(squash(await other.listen(400, { sinceDrain: true }))).toMatch(/glances at (her|his|their|its) wrist\.$/);
+    expect(squash(await s.prose('wind watch'))).toMatch(/^You wind (a|the) wristwatch; the mainspring tightens with a soft ratchet\.$/);
+    expect(squash(await s.prose('adjust watch 14:05'))).toMatch(/^You thumb the crown and set (a|the) wristwatch to 14:05\.$/);
+    expect(Math.abs(apart(await dial(s, 'watch'), 14 * 60 + 5))).toBeLessThanOrEqual(1);
+  }, 300_000);
+
+  it('23, 25: most of a day on, it has drifted by what its movement gained; so has the other kind, by minutes; a restart keeps both, and the wrist', async () => {
+    await hand(s, WATCH);
+    expectOk(await s.cmd('open pocketwatch'));
+    for (const w of ['wristwatch', 'pocketwatch']) {
+      expectOk(await s.cmd(`wind ${w}`));
+      expectOk(await s.cmd(`adjust ${w} ${hhmm(await trueMinute())}`));
+    }
+    await advanceLiving('23h', [s, other]);
+    const idOfThing = async (word: string): Promise<string> =>
+      String(((await s.query(`me:i:${word}`, { fields: 'ref' })) as Array<{ stuffId: string }>)[0]!.stuffId);
+    const gained = async (word: string): Promise<{ dial: number; off: number; gainedS: number }> => {
+      const at = await dial(s, word);
+      const off = apart(at, await trueMinute());
+      return { dial: at, off, gainedS: await ev<number>(wiz, `${byId(await idOfThing(word))}.gainedSeconds`) };
+    };
+    const [lever, verge] = [await gained('wristwatch'), await gained('pocketwatch')];
+    console.log(`23: after 23 h: lever ${JSON.stringify(lever)}, verge ${JSON.stringify(verge)}`);
+    for (const w of [lever, verge]) {
+      expect(w.gainedS, 'it does not keep true time').not.toBe(0);
+      expect(Math.abs(w.off - w.gainedS / 60), 'the dial is out by what the movement gained').toBeLessThanOrEqual(1.5);
+    }
+    expect(Math.max(Math.abs(verge.off), Math.abs(lever.off)), 'and by enough to read').toBeGreaterThanOrEqual(1);
+
+    expectOk(await s.cmd('remove wristwatch'));
+    await s.listen(300);
+    expect(await dressing(s, 'wear wristwatch --right')).toMatch(/^You put on a wristwatch, on your right wrist\.$/);
+    const names = s.handle;
+    for (const x of [s, other, wiz]) x.close();
+    await restartWorld();
+    s = await Session.open(names, { startLocation: MARKET });
+    wiz = await Session.open(uniqueHandle('wear-wiz'), { startLocation: MARKET, wizard: true, committees: [TESTBED] });
+    open.push(s, wiz);
+    const id = await wornId(s, 'wristwatch');
+    expect(id, 'still worn').not.toBe('');
+    expect(await ev(wiz, `${byId(id)}.sideWorn()`)).toEqual({ part: 'wrist', side: 'right' });
+    const after = await gained('wristwatch');
+    console.log(`25: after the restart ${JSON.stringify(after)}`);
+    expect(Math.abs(after.gainedS - lever.gainedS), 'out by what it was, and a minute or so more').toBeLessThan(30);
+    expect(Math.abs(after.off - lever.off)).toBeLessThanOrEqual(1);
+  }, 1_500_000);
+
+  it('23: run down, it shows the hour it stopped, until it is wound', async () => {
+    const id = await wornId(s, 'wristwatch');
+    await ev(wiz, `((w) => { w.adjustReserve('mainspring', w.getReserve('mainspring').current.scale(-0.9999)); return 1; })(${byId(id)})`);
+    await advanceLiving('1h', [s]);
+    const stopped = await dial(s, 'wristwatch');
+    await advanceLiving('1h', [s]);
+    expect(await dial(s, 'wristwatch'), 'stopped').toBe(stopped);
+    expectOk(await s.cmd('wind wristwatch'));
+    await advanceLiving('1h', [s]);
+    expect(Math.abs(apart(await dial(s, 'wristwatch'), stopped + 60)), 'wound, it goes on from there').toBeLessThanOrEqual(2);
+    expect(Math.abs(apart(await dial(s, 'wristwatch'), await trueMinute())), 'and is as late as it stood').toBeGreaterThan(60);
+  }, 600_000);
+
+  it('24: a smartwatch tells its wearer their body, on the wrist and nowhere else', async () => {
+    other = await player('wear-seer', MARKET);
+    expectOk(await s.cmd('testharness light lit'));
+    expect(squash(await s.prose('measure body')), 'none').toMatch(NOTHING_READS);
+    await hand(s, SMARTWATCH);
+    expect(squash(await s.prose('measure body')), 'in the hand').toMatch(NOTHING_READS);
+    expect(await dressing(s, 'wear smartwatch')).toMatch(/^You put on a smartwatch, on your left wrist\.$/);
+    expect(await seen(s, 'smartwatch')).toMatch(/Its screen shows \d\d:\d\d\./);
+    expect(Math.abs(apart(await dial(s, 'smartwatch'), await trueMinute())), 'the hour, exactly').toBeLessThanOrEqual(1);
+    const BODY =
+      /^Pulse (\d+)\. Temperature 3\d\.\d°\. Blood alcohol 0\.\d\d%\. Calm (\d+)\. Asleep (\d+) h of the last day(; you are short \d+ h)?\. Walked \d+\.\d km today\.$/;
+    const fresh = squash(await s.prose('measure body'));
+    console.log(`24: ${fresh}`);
+    expect(fresh).toMatch(BODY);
+    const sleptBefore = Number(BODY.exec(fresh)![3]);
+    const id = await wornId(s, 'smartwatch');
+    const charge = (): Promise<number> => ev<number>(wiz, `${byId(id)}.chargeFraction(WorldClockApi.getNow().value)`);
+    const chargeBefore = await charge();
+    expectOk(await s.cmd('lie'));
+    expectOk(await s.cmd('sleep'));
+    await advanceLiving('3h', [s, other]);
+    await s.cmd('wake');
+    await s.cmd('stand');
+    const rested = squash(await s.prose('measure body'));
+    console.log(`24: ${rested}`);
+    expect(Number(BODY.exec(rested)?.[3]), 'three hours more').toBe(sleptBefore + 3);
+    expect(await charge(), 'and the battery ran down').toBeLessThan(chargeBefore - 0.01);
+
+    const pulse = async (): Promise<number> => {
+      const m = /^Pulse (\d+)\.$/.exec(squash(await s.prose('measure pulse')));
+      if (!m) throw new Error('no pulse');
+      return Number(m[1]);
+    };
+    const resting = await pulse();
+    await s.cmd('run west');
+    const running = await pulse();
+    await s.cmd('walk east');
+    console.log(`24: pulse ${resting} at rest, ${running} after a run`);
+    expect(running).toBeGreaterThan(resting + 15);
+  }, 900_000);
+
+  it('24: another\'s pulse is two fingers on a wrist; another\'s calm is nobody\'s; a look at their watch says the hour', async () => {
+    expectOk(await other.cmd('introduce'));
+    await hand(other, SMARTWATCH);
+    await dressing(other, 'wear smartwatch');
+    const them = `"${other.handle}"`;
+    await other.cmd('run west');
+    await other.cmd('run east');
+    await other.drainProse();
+    const felt = squash(await s.prose(`analyze pulse ${them}`));
+    console.log(`24: ${felt}`);
+    expect(felt).toMatch(/'s pulse is (quick|racing) — somewhere over (fifty|a hundred( and fifty)?)\.$/);
+    expect(squash(await other.listen(400, { sinceDrain: true }))).toMatch(/puts two fingers on your wrist\.$/);
+    for (const channel of ['calm', 'pulse', 'body']) {
+      expect(squash(await s.prose(`measure ${channel} ${them}`)), channel).toMatch(/^Its readings are its wearer's\.$/);
+    }
+    expect(squash(await s.prose(`analyze calm ${them}`))).not.toMatch(/\d/);
+
+    const theirs = await wornId(other, 'smartwatch');
+    const looked = await s.cmd(`look "${other.handle}'s smartwatch"`);
+    const said = squash(await looked.said());
+    console.log(`24: ${said}`);
+    expect(said).toMatch(/Its screen shows \d\d:\d\d\./);
+    // The whole of what arrived, cards and all — not only the words.
+    const cards = ['card-opened', 'card-touched', 'subscription-result', 'subscription-delta'].flatMap((k) => s.envelopesOf(k));
+    const everything = JSON.stringify([s.allFrames(), cards]);
+    expect(everything.length).toBeGreaterThan(200);
+    expect(everything).not.toMatch(/pulse|calm|heart|equanimity|asleep|walked|blood/i);
+
+    await ev(wiz, `(${byId(theirs)}.setChargeFraction(0), 1)`);
+    const dead = squash(await other.prose('look smartwatch'));
+    console.log(`24: ${dead}`);
+    expect(dead).toMatch(/Its screen is dark\./);
+    expect(dead).not.toMatch(/Its screen shows/);
+    expect(squash(await other.prose('measure body')), 'a bare wrist').toMatch(NOTHING_READS);
+    expectOk(await s.cmd('testharness light clear'));
+  }, 300_000);
 });
 
 // Last: nothing after it needs the day back, and a jump of most of a day is minutes of settling.
