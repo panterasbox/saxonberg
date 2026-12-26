@@ -38,6 +38,7 @@ import type { Container } from '../../../lib/spatial/Container';
 import type { Containable } from '../../../lib/spatial/Containable';
 import { AccessApi } from '../../../api/access';
 import { ConnectionApi } from '../../../api/connection';
+import { SecurityApi } from '../../../api/security';
 import { KeptApi, type KeptDeclaration } from '../../../api/kept';
 import { PersistApi } from '../../../api/persist';
 import { Collections } from '../../../lib/persistence/Collections';
@@ -633,7 +634,10 @@ export class PlayerLogic extends ApiLogic {
   /** See {@link PlayerApi.connectedAvatars}. */
   @CallSecurity(PlayerApiCallers)
   public connectedAvatars(): Avatar[] {
-    return [...KeptApi.members(PlayerLogic.ONLINE)] as Avatar[];
+    // In the order they came into the world, whoever's line dropped since.
+    // Bodies of record all, so they answer from the field to a reader in a circle.
+    const online = [...KeptApi.members(PlayerLogic.ONLINE)] as Avatar[];
+    return SecurityApi.projectAcross(null, undefined, () => online.sort((a, b) => a.getSlotSince() - b.getSlotSince()));
   }
 
   /** See {@link PlayerApi.onlineIn}. */

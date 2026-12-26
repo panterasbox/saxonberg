@@ -826,13 +826,25 @@ export default abstract class Avatar extends AvatarBase {
    */
   private slotHeld = false;
 
+  /**
+   * When it took the slot (`performance.now()`; 0 before it ever did) — its
+   * place in `who`: somebody who drops and comes back is the same body
+   * holding the same slot, so they keep their place.
+   */
+  private slotSince = 0;
+
   public holdsSlot(): boolean {
     return this.slotHeld;
+  }
+
+  public getSlotSince(): number {
+    return this.slotSince;
   }
 
   /** The slot given or taken — `PlayerApi.registerAvatar` / `unregisterAvatar` alone. */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic'))
   public setSlotHeld(held: boolean): void {
+    if (held && !this.slotHeld) this.slotSince = performance.now();
     this.slotHeld = held;
     KeptApi.touch(this);
   }

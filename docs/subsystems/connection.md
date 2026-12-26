@@ -444,7 +444,10 @@ answers it; the code is `PlayerMixin`'s.
 linkdead body is not; a body parked while its player is in a circle is, for as
 long as somebody is on the line in there; a guest never is (it has no slot). A
 second window counts once. Nothing walks the players to find out: the answer is
-kept by what changes it ([kept-collections.md](./kept-collections.md)).
+kept by what changes it ([kept-collections.md](./kept-collections.md)). It is
+given in the order the bodies took their slots (`Avatar.getSlotSince`), so
+somebody who drops and comes back keeps their place in `who`, and somebody who
+signed out and returned comes last.
 
 | ask | read |
 |---|---|

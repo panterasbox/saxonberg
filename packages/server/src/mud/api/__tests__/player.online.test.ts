@@ -132,6 +132,27 @@ describe('who is online', () => {
     await recount();
   });
 
+  it('⭐ in the order they came into the world: a drop and a return keep their place; a rename too', async () => {
+    const [ada, bo, cy] = [person('p-ada', 'Ada'), person('p-bo', 'Bo'), person('p-cy', 'Cy')];
+    // On the line in another order than they came.
+    line().transferTo(cy);
+    line().transferTo(bo);
+    const socket = line();
+    socket.transferTo(ada);
+    expect(online()).toEqual(['Ada', 'Bo', 'Cy']);
+    socket.detach();
+    expect(online()).toEqual(['Bo', 'Cy']);
+    line().transferTo(ada);
+    expect(online()).toEqual(['Ada', 'Bo', 'Cy']);
+    bo.setName('Zed');
+    expect(online()).toEqual(['Ada', 'Zed', 'Cy']);
+    // A sign-out gives the slot up: the body that comes back came last.
+    StuffApi.destruct(ada);
+    line().transferTo(person('p-ada', 'Ada'));
+    expect(online()).toEqual(['Zed', 'Cy', 'Ada']);
+    await recount();
+  });
+
   it('⭐ found by name as it stands now, and by who they are', async () => {
     const ada = person('p-ada', 'Ada');
     person('p-bo', 'Bo');
@@ -281,11 +302,11 @@ describe('across a circle\'s boundary (risk 8)', () => {
     // Asked from inside the circle, the same people are online.
     const bo = person('p-bo', 'Bo', hall);
     line().transferTo(bo);
-    const seen = ExecutionContextApi.runRoot(vessel, 'look', () => PlayerApi.connectedAvatars().length, {
+    const seen = ExecutionContextApi.runRoot(vessel, 'look', () => ids(PlayerApi.connectedAvatars()), {
       acting: { boundary: 'test' },
       circleScope: SCOPE,
     });
-    expect(seen).toBe(2);
+    expect(seen).toEqual(ids([ada, bo]));
     await recount();
   });
 
