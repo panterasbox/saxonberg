@@ -841,6 +841,20 @@ two broken rows; `ImpactSpec.by`; the footing hazard rows; the testbed yard and 
   what is left in it. W6's mare walks there.
 - `drop` of somebody's shards makes them the dropper's; broken glass is anybody's to pick up; `disarm` and a following
   pet's balk are for traps only.
+- **A pair made to one foot has no size and still says its fit** on `look` (W2's line hid it with the size): found by drive
+  9.
+- **Seen on the wire** (one world): drive 8 whole; 9 but its last look (the fit line, fixed since); 10; 11; 12's reading
+  half; 13's lines, the look and the cut, to both. ⚠ **Not yet seen there:** 9's last look, 13's record and the glass after
+  a restart, and the trap wires. The second world did not answer inside its 900 s on a loaded box and a wave has two, so
+  unit tests hold those meanwhile (`Footing`, `Shards.restart`, `SizeChart`, `Hazard.resolve`). Run
+  `-t 'step 9|steps 10|step 13'` with `injury` and `clinical-medicine` on the next wave's first boot.
+- ⚠ **`lint:material-classes` is red** (7244 against 6987): `grip` is a new figure on every solid, stated by the twelve
+  rows whose surface matters and a class default for the rest. The ceiling is the owner's.
+- **`drop offcuts` does not hang.** After an hour's jump the world is behind, and the first command waits for it (7 s in
+  this run); the next took 0.1 s. It did find *You drop something.*: a dropped heap that joins one on the floor is gone
+  before its name is read. Older than this branch.
+- ⚠ Nothing says a **slip** to the room (no approved line; only what was let go of), nor that a **loose shoe comes off** (D20;
+  not built).
 
 **W5 — The ground on the foot.** D22. `tread`; `blister`; `callus`; filth onto feet; cold underfoot; footfall; the
 dragonborn's and the cat's sole forms; the barefoot Cast derivation. *Acceptance:* drive 7, 14–16. *Commit:*

@@ -129,6 +129,10 @@ describe('a piece in a size', () => {
     expect(hers.sizeLabel()).toBeNull();
     expect(hers.sizePhrase(body('human'))).toBe('');
     expect(piece(['neck']).sizeLabel()).toBeNull();
+    // …and a look still says how it would sit on whoever looks; a ring never does.
+    expect(hers.getMarkupLong(body('human', 1, 0.85))).toMatch(/They would be loose on you\./);
+    expect(hers.getMarkupLong(body('human', 1, 0.27 / 0.266))).not.toMatch(/They /);
+    expect(piece(['neck']).getMarkupLong(body('human', 1.3))).not.toMatch(/on you/);
   });
 
   it('shrinks out of its size', async () => {

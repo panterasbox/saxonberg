@@ -134,7 +134,7 @@ function cobble(over: { difficulty?: number; underfoot?: 'catch' | 'slick' | '';
 async function cross(c: Walker, things: readonly (Hazard | Shards | Good)[], mode = 'walk'): Promise<Place> {
   const street = makeStuff(() => new Place());
   const room = makeStuff(() => new Place());
-  stampTemplatePathForTest(room, `/world/test/footing-${++k}`);
+  stampTemplatePathForTest(room, `/test/footing-${++k}`);
   ContainmentApi.move(c, street);
   for (const t of things) ContainmentApi.move(t as Good, room);
   const exit = makeStuff(() => new Exit({ direction: 'east', source: street, destination: room }));
@@ -403,7 +403,7 @@ describe('when it is there', () => {
     const h = cobble();
     h.setPresence({ every: 6, share: 0.5 });
     const room = makeStuff(() => new Place());
-    stampTemplatePathForTest(room, '/world/test/taproom');
+    stampTemplatePathForTest(room, '/test/taproom');
     ContainmentApi.move(h, room);
     const season = Array.from({ length: 360 }, (_, i) => h.presentAt(i * 6 * 3600 + 60));
     expect(season).toEqual(Array.from({ length: 360 }, (_, i) => h.presentAt(i * 6 * 3600 + 21_000)));

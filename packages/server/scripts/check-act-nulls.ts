@@ -26,7 +26,7 @@ import { MUD, mudSourceFiles, parseTs, ratchet } from "./pack-roots";
 const REPO_ROOT = join(MUD, "../../../..");
 
 /** Act nulls — measured 2026-11-18 (failure-model W4). */
-export const ACT_NULLS_CEILING = 160; // forums (2026-12-22): 161 → 160 — ReactionRegistry.resolveGutter's two lookup-miss nulls marked @nothing; the branch's other +1 absorbed, measured. // paths (2026-12-18): 167 → 161 — the branch's six "no refusal, proceed" nulls (seatRefusal, amendRefusal, mayChangeMembers) marked @nothing; ParcelRegistry's −3 stand, measured. // master merge (!886): base 164; the branch's −1 and master's new act null (ReactionRegistry:390) → 164, measured. // money-sweep: fell 164 → 163, re-pinned. // floor (2026-12-11): fell 169 → 164 — the floor's refusal tests marked @nothing (no refusal = the act may proceed). // master merge (naming overhaul) + organism-biology: both fell, re-pinned at the merged floor.
+export const ACT_NULLS_CEILING = 159; // wearables: 160 → 159, measured. // forums (2026-12-22): 161 → 160 — ReactionRegistry.resolveGutter's two lookup-miss nulls marked @nothing; the branch's other +1 absorbed, measured. // paths (2026-12-18): 167 → 161 — the branch's six "no refusal, proceed" nulls (seatRefusal, amendRefusal, mayChangeMembers) marked @nothing; ParcelRegistry's −3 stand, measured. // master merge (!886): base 164; the branch's −1 and master's new act null (ReactionRegistry:390) → 164, measured. // money-sweep: fell 164 → 163, re-pinned. // floor (2026-12-11): fell 169 → 164 — the floor's refusal tests marked @nothing (no refusal = the act may proceed). // master merge (naming overhaul) + organism-biology: both fell, re-pinned at the merged floor.
 
 const ACT_TYPE = /\b\w*(Refusal|Plan|Answer|Outcome|Choices)\b/;
 
