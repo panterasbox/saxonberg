@@ -801,7 +801,7 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   *derived* from it: a reload of the logic or of the keepers loses nobody, and D5 holds every writer. An account's bodies
   are one bucket (`u:<account>`), so `avatarsOfUser` no longer answers nobody when the body stood up last leaves first
   (a latent hole of the two maps). `who` lists people in the order they came online: a player who dropped and returned is
-  last, where they kept their place before. `KeptIndex.set` moves only the keys that changed, so a rename keeps a place.
+  last, where they kept their place before *(restored: D88)*. `KeptIndex.set` moves only the keys that changed, so a rename keeps a place.
 - **D76 — K3 is declared on `ConnectionLogic`, not `PlayerLogic` (build W7).** The fire and residency ticks load beneath the
   avatar's class; importing `PlayerApi` there broke load for `seed-repoint.test.ts` (*VisibleMixin is not a function*).
   Its keys are `here` / `away` (each also with the place's id): `here` is somebody driving a body there, `away` a parked
@@ -848,6 +848,44 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   exact key answers. It iterates a keeper, so `lint:set-scans` no longer sees it (its `sweep-5` line went stale with the
   map, as D28's did); it is sweep-5's, recorded here. A ship's "is anybody aboard" is not moved: it counts held bodies
   too, who are not online, and reads her own rooms.
+
+- **D87 — #378: a circle's play is nobody's (build W8).** `sandbox.md`'s policy table puts every collection it does not name
+  under REFUSE, and `labor_events`' own schema doc says why: *a circle's play is not the field's, and a bucket names real
+  accounts*. So `LaborLogic.played` declines a circle's root before it looks for the account (the body of record's
+  `getUser()`, across the boundary: that read was the refusal). ⭐ The write policy alone would not have held it: a bucket
+  is memory, kept later from the field, where nothing refuses the row. No policy was widened and nothing is caught. The
+  system's own root still notes (a player's act that finishes hours later). Red without the fix through the real command path.
+  Two things stood behind it on the way OUT. `go` reads what the location graph has on record about the room (its registry
+  stands in the field), so `NavigationLogic` asks its READS through the boundary's read aperture (`projectAcross`); its
+  writes stay denied from a circle, and a test says so. And `go out` ends the body it was typed on, which since #64 (D70)
+  is answered nothing: the answer goes to the body the same person is left on.
+  ⚠ **Most verbs still fail in there.** Whatever opens a card (`look`, `who`, `map`, `help`, `which`, `settings list`), and
+  `score`, `standing` and `analyze`: each asks a singleton that never declared its `boundaryRole` and so reads as a place
+  in the field (`CardRegistry`, `ReadingCatalogue`, `LedgerStandings`…), or a Business, or the parked body. Declaring
+  them widens the boundary and raises `lint:boundary-roles`' ceiling. Not done; parked.
+- **D88 — `who`'s order is the slot's (build W8).** Before W7 it was the insertion order of the slot map. The body remembers when
+  it took its slot (`Avatar.getSlotSince`) and `connectedAvatars` sorts the answer by it, asked from the field, because
+  `who` in a circle asks it too. Weighed: filtering `player.body`'s bucket, which is in that order until the keepers reload,
+  and costs every body in the world per ask.
+- **D89 — the pick waited for the lobby, the corridor and the lane, and no longer does (build W8, D13b).** The probe
+  (*Drive record § W8*) shows the two parts of `admitFor` that are not the player's own place: the INSTITUTION, whose
+  `onCreate` stood its lobby up (or hung the gate of every lot sold) before answering, 3.5–5.4 s cold; and the holding's
+  way out, which stood the corridor up and the lobby below it, 0.2–2.6 s. Now 0.2 s and 0.0–0.2 s. The way out is a
+  `CirculationExit` (the base `UpstairsExit` was already a copy of; one class, one row, in the residence pack): the room
+  has its `out` and its door at once, so the arrival look reads the same (#305), and what is beyond stands just after.
+  ⚠ Work nobody waits for makes two askers of everything: `ensureNode`, `ensureEntry` and the entry door's mint are now
+  one flight each (a unit test caught two gates hung for one lot).
+- **D90 — a ship is not split (build W8).** Her deck's way down leads to a live hold, and the hold is 0.1–0.8 s of a stand of
+  1.2–7.5 s; the rest is the deck itself. Cutting it would show a deck with no way below at the arrival look.
+- **D91 — a sailor who signed out in the hold woke in the lounge (build W8, step 38).** A keyed room's placement recorded no
+  ship, and no institution covers one, so it resolved to nothing. The placement names whose room it is, as a deck's did.
+- **D92 — the five seconds are measured once the world has finished waking (build W8).** The world opens its doors with
+  hundreds of kept places still coming up on the same loop: for the first minutes the loop was busy 55–95 % of every
+  pick (one block of 8.6 s), and a pick made then took 2.5–24.7 s whatever it waited for. Step 38 waits for ten quick
+  answers in a row, then asserts. Parked for the owner.
+- **D93 — steps 38 and 40 live in `zone-instancing.dirty` (build W8).** They need a let room and a ship, which the scaffold
+  has neither of, and `lint:wire-content` holds the count of drives that name placeholder content. That drive already
+  stands in all three (a house, a unit, two ships) and restarts the world.
 
 ## Host placement
 
@@ -1071,6 +1109,11 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   player who steps in can leave only by signing out. Not this wave's path (`LaborLogic.played`), not fixed.
 - **W8 — character select (#303, #68).** D13, in the order the probe ranks. *Acceptance:* under 5 s for both
   places on the wire box; step 40's light. *Drive:* 38, 40.
+  ✅ **Done (build W8).** The cut D13b, because the pick really waited for the lobby, the corridor and the lane (D89): the
+  parts that are not the player's own place went from 3.7–8.0 s cold to 0.2–0.5 s. After a restart, with the world awake:
+  a dorm room 2.1–3.0 s, a Hinkley house 4.5 s, a ship's deck 1.1 s (`zone-instancing.dirty` step 11 = drive 38 and 40).
+  NOT under 5 s in the first minutes after the doors open (D92, parked). #378's way out (D87), `who`'s order (D88), the
+  sailor in the hold (D91). Surprise: the wave's own drive showed that most verbs still fail inside a circle.
 - **W9 — work and money.** K6, K7, K8, K9, K11, I4, Q2 (hires, claims), Q3; #392 (`issueHouseCardImpl` moves below
   the terminal check at `EmploymentLogic.ts:2911`); `ThermalDose`, `ContractRecord`, `AccountBalance` statics;
   `Organization.label()`, `member.getActivePartyPath()`. *Drive:* 12, 13, 14, 21–24.
@@ -1181,8 +1224,23 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
 4. **A guest who returns (D71).** Step 8 reads *on return the gear is kept*. Nothing a guest wore is left on the floor now,
    but a guest has no record, so what comes back is a new guest in the plain outfit, not the one who left. Keeping a
    guest's gear for real means keeping a record for guests, which the front door says we do not. Built as the first.
-5. **The order of `who` (D75).** People are listed in the order they came online, so somebody who dropped and came back is
-   listed last; before, they kept their place. No line changes. Say so if the old order mattered.
+5. **The first minutes after a restart (D92).** Character select is under five seconds once the world has finished waking,
+   and not before: the doors open while the boot is still standing the kept places up. In the test world, with every
+   pack, on a busy box, that lasted some minutes. The choice: open the doors later, let those places wait their turn, or
+   accept it. Nobody has measured the launch world, which is much smaller.
+6. **Signed out in a corridor (found by W8, not fixed).** Somebody who signs out in a dorm corridor or on a minted stretch
+   of a lane wakes in the lounge after a restart: the place is stood up by its institution, not by its own row, and the
+   restore only knows rows. Only the reference world has such places today.
+7. **Most verbs still fail inside a circle (D87).** Walking out works again, and so do speech and the shell. `look`, `who`, `map`,
+   `help`, `which`, `settings list`, `score`, `standing` and `analyze` do not. `sandbox.md` says registries declare
+   `infrastructure` and catalogues `commons`; twelve singletons built since never did, and no gate asks. The fix is those
+   declarations, one ceiling raised, and a gate that a new registry or catalogue must say what it is. It widens the sandbox's
+   boundary, so it needs your word. #378 stays open for it.
+8. **Gates red on code merged from master, which no wave has raised.** `lint:set-scans`: `GroupLogic.named`.
+   `lint:host-branches`: `Behaved.ts` 14 / 13, `Persona.ts` 2 / 0, `Cast.ts` 3 / 2. `lint:logic-state`: `ForumsLogic` 1 / 0,
+   `SubjectLogic` 1 / 0, `PackLogic` 5 / 4. Each needs a ceiling raised in your words, or its code changed.
+9. **The broken-room line (D72).** *Something is wrong with the cabin. Whoever keeps it has been told.* The requirements asked for
+   the shipped refusal without quoting one; this is the only line the game has for a content fault. Say so if another was meant.
 
 ## Deferred seams
 
@@ -1273,3 +1331,37 @@ funnel is invisible — so the bench above is the measurement, and the drive's t
 
 Stages of the through-the-tiers path (move, separate runs): the `KeptApi.touch` static alone ≈ +1.5 µs; `logic()`
 ≈ +1.5 µs more; the logic's and the registry's proxied dispatches the rest. Wall time of the bench runs: ~45 s each.
+
+### W8 probe (2026-12-26, build-4, wire world on 2019, every pack, local Mongo, three sibling builds on the box)
+
+A throwaway drive let three dorm rooms and put a player aboard the Hesper, restarted the world three times and picked each
+character with its place cold, then again. *wall* is `play` → the first `look` answered; *busy* is how much of the pick the
+event loop was held by other work (a 20 ms timer's lateness). Temporary marks, none committed.
+
+| pick | box load | wall | server | busy | what it waited on |
+|---|---|---|---|---|---|
+| **before the cut** | | | | | |
+| dorm, cold, minutes after boot (r0) | 15.5 | 8,422 ms | 7,858 | – | institution + lobby 3,465 · its room 736 · corridor 245 |
+| dorm, 2nd unit, cold | 15.5 | 7,504 | 7,364 | – | its room 2,584 · corridor side 808 |
+| dorm, 3rd unit, cold | 15.3 | 13,011 | 12,087 | – | its room 2,516 · corridor side 8 |
+| dorm, cold (r0′) | 21.1 | 20,734 | 15,617 | 68 % | institution + lobby 5,431 · its room 1,929 · corridor 2,603 |
+| dorm, again, warren standing | 15.4 | 1,918 | 1,735 | – | its room 752 · corridor 23 |
+| ship, standing | 15.5 · 21.4 | 1,660 · 2,771 | 1,385 · 1,838 | – · 66 % | nothing to stand up |
+| ship, asleep | ~15 | > 30,000 (once) | stand-up 22,127 · 4,746 | – | the ship |
+| **after it** | | | | | |
+| dorm, cold, minutes after boot (r1) | 11.6 | 10,796 | 9,330 | 72 % | institution **227** · its room 3,253 · way out 227 |
+| dorm, room cold, world awake | 7.6 | 1,089 | 933 | 17 % | its room 379 · way out 15 |
+| ship, standing, minutes after boot | 15.8 | 21,868 | 16,366 | 95 % | nothing: one block of 8,644 ms fell in `enter` |
+| ship, asleep, world awake | 8.9 · 7.8 | 4,545 · 5,203 | 4,275 · 1,743 | 61 % · 27 % | deck 3,071 · 845, hold 179 · 138 |
+
+**#68** (*Connecting…* for over 20 s) is a browser reload on the live box in October, when the roster still stood up every body
+of the account (since fixed, #303's first half). With the world awake no return took it: 0.3–5.2 s. Picks of over 20 s came
+only in the minutes after a boot, which is D92's cause, not a pick's own.
+
+**The drive's step 11** (fresh pick after `restartWorld`, the world awake 6–19 s after its doors opened): dorm room 2,149 ms (load 4)
+and 2,973 ms (load ~8); Hinkley house, 8 rooms, 4,484 ms; the Hesper's deck 1,059 ms. `zone-instancing.dirty` on a fresh
+database: steps 1, 2, 4–9 and 11 green. Steps 3 and 10 are red on one check, *the map lists the house's rooms*, and step 3
+is red the same way with this wave's code taken out (the W7 tree, same world): not W8's, cause not found, owed to W12.
+It buys lots and ships, so a second run on one database also reds 4 and 7.
+⚠ **For W12:** somebody P was told the name of, who signs out and comes back elsewhere, was *a human* in P's `who` in three of
+five runs of step 4 (their name in the other two). Cause not looked for; the step now reads `who` by the id it prints.

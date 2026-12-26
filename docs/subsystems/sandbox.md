@@ -590,6 +590,14 @@ name. `CircleAvatar` was considered and rejected for a subtler reason:
   body. `Login.playCharacter` asks `SandboxApi.reconnect` before the
   field handoff — inside grace you land on the same vessel, in the
   circle.
+- **What the way out leans on (sweep-2 W8, #378).** The play log declines a
+  circle's root ([influence.md](./influence.md)); the location graph's READS go
+  through `projectAcross` in `NavigationLogic` (its writes stay denied from a
+  circle); and the line that ends the vessel (`go out`) is answered on the
+  body it leaves the player on. ⚠ Still refused inside a circle: every verb
+  that opens a card (`CardRegistry` declares no `boundaryRole`), and `score`,
+  `standing`, `analyze`. A new registry or catalogue must declare its role; no
+  gate asks for one.
 - **Death inside**: `SandboxApi.respawnWireBody` — reap + re-mint at
   the entry room, parked body untouched; a direct witness call, no
   new global event.
