@@ -760,6 +760,40 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   own rule says *the body is still linkdead*. It asks `isLinkdead()` now, the same answer, and the count is 43.
 - **D66 — the wire-field snapshot was stale since W3 and W6a (build W6b).** `wiki-spoiler-fields` still named
   `Avatar.lastSeen` / `leftAtS` (now `PlayerMixin`'s) and `HasLineMixin._works` (gone in W3); no reveal level changed.
+- **D67 — #158 is the restore's frame, and it is fixed at the caller (build W6c).** Reproduced by unit test, not by the
+  drive: a restore runs as the record's owning principal, so a body whose record is owned by a player ALREADY in the
+  world (a draft animal on ground they hold) was refused its own replay — the issue's error to the letter, and right
+  after a restart, when nobody is there to act for. `PersistableLogic` replays the record AS the body (`admitReplayed`);
+  `admitWhile` is `SelfOnly` (the `FromModule` half never matched: the caller is the principal, not the logic). The
+  path the issue took — a person's own titled goods, restored under a second frame — was cut by persistence-model W6
+  the day before it was filed, so a player's own re-login no longer reproduces it; step 6 holds that.
+- **D68 — a restore reads behind the record's own writes (build W6c).** Found on #158's ground: `retire` destructs, THEN
+  writes, and a sign-in in that gap read the record a save earlier — what the player had gained since was silently
+  gone. The read joins the record's queue. Unit-tested against a slow write.
+- **D69 — #131: the entry is the socket's first turn (build W6c).** `play` was already a turn in the socket's lane, so a
+  line after it waited; the entry itself (a guest's, a token's, the roster's) was not, and a line sent before it
+  finished met no connection record, no holder, or the login screen on its way out — in a world without the fix, `play`
+  and `look` sent as the socket opened were BOTH dropped, never answered. `Backend` holds the lane on
+  `handleUserConnect`. The e2e specs' re-send loops (the issue's second *done when*) are W12's to remove, with the walk.
+- **D70 — #64 is two sends (build W6c).** The line in every log was `play`'s own dispatch-response, sent to the login screen
+  `play` had just ended: a destroyed giver is sent nothing (its response was never delivered, so nothing a client
+  reads changes). And `enter` asks after each await whether the body is still there: a guest reaped mid-entry threw
+  (*is not iterable*) instead of ending.
+- **D71 — #48: a guest's own things go with it (build W6c).** Its reap returns what it borrowed or picked up (size-and-carrying
+  D37, as shipped), then takes the rest with it, innermost first. ⚠ The requirements' *on return the gear is kept*
+  cannot be more than this: a guest keeps no record, and the front door tells them so. A guest coming back on the same
+  browser session is minted afresh in the same plain outfit. Parked for the owner.
+- **D72 — #373: the shipped words are the `content-error` row's (build W6c).** *Something is wrong with the cabin. Whoever keeps
+  it has been told.* — the one line the game has for a content fault, with the place named from its row. The body lands
+  at the default start (the shipped backstop, maritime D26), the row's keeper gets a `content-error` diagnostic, and the
+  line comes after the look. Only when the row STANDS and the place does not: a place no row holds is the old backstop,
+  silent, and a start location no row holds still throws (a drive's typo must be loud).
+- **D73 — #190: `Session.signOut()` waits on `POST /auth/test-left` (build W6c)** — the identity's body is out of the world — and
+  throws, naming who, when something holds it there. The three local copies (3 s, 3 s, 8 s) are gone.
+- **D74 — two gates this branch had left red (build W6c).** `lint:reason-rows` 956 / 955 was W3's own (#156's eviction reason);
+  the topic catalogue's private spelling of *system singleton; never culled* now uses the shared one, back to 955.
+  `lint:test-content` named a shipped place in W4's classifier fixture; it names the testbed's. `lint:silent-catch`
+  fell 958 → 957.
 
 ## Host placement
 
@@ -958,6 +992,16 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   dormancy rule a player's is, at `Avatar.onLinkdead`'s guest reap and `Container.ts:917`), #373 (a content fault at
   arrival is that room's shipped refusal plus a diagnostic), #190 (`Session.signOut()` in
   `packages/wire/src/harness/session.ts`). *Drive:* 6, 7, 8.
+  ✅ **Done (build W6c, `e74c744c70`, `2c62c14e26`).** All six reproduced and fixed (D67–D73), plus one on #158's ground (D68: a
+  sign-in inside a leaving's write read the record a save earlier) and two gates the branch had left red (D74). Each fix
+  has a test that fails without it: ten unit tests, and steps 6, 7, 8 and a #373 step, all four red in a world booted
+  without the fixes. (Step 6 is red there on #64's lines only: a player's own re-login no longer hits #158, D67.) tsc
+  clean; 176 bootstrapped suites; `test:near` 1144 files green, two red: `check-soak-drives` (until W12) and a hook
+  timeout at load 22 that passes alone. World (`reset:db`, 2019): `platform-smoke` 9/10 (the stale `/platform/help`
+  step), `identity-kernel`, `avatar-family` 5/6 (step 4, #378), `hiring.dirty` 19/19, `sleep.dirty` 1–8 and 17,
+  `sweep-2.dirty` 8/8 (step 6 re-run once: its own check compared a body's shiver beside its kit). For W7: a player whose line drops WHILE `enter` runs is marked in session after the drop (the grace
+  is cancelled with nobody on the line), so the body stands until its next sign-in — found by reading, not driven;
+  who-is-online's keeper hears both events in that order.
 - **W7 — who is online.** K1, K2, K3, K4, Q6, Q7, Q11; every consumer in the census
   moved; `PresenceLogic`'s and `StandingApi`'s subscription handles off the singletons (held by `PresenceRelay`,
   which already arms them, and by a standings Idea); (K10 not built — PG2.) *Drive:* 1–5, 11, 31, 4, 39.
@@ -1066,6 +1110,13 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
    `which me`, `settings list`). Built: they stay on `Avatar` / `Mobile`. The choice: accept the changed listings, or
    give the listings an order that does not depend on the declaring class, then move them.
 2. **The two `@hook` marks on `Sensor`'s delivery (D56)** — a framework hook, or a ceiling rise of two.
+3. **A hand who dies on shift comes back from death OFF shift (D59).** A player sees this, and it was not in the
+   requirements' surface. It is built: the shift now ends at the death, paid to that moment, where before the body
+   came back still on shift and its next `clock off` paid for the time it was dead. The hand clocks on again after
+   returning. Keep it, or say what a returning hand should find.
+4. **A guest who returns (D71).** Step 8 reads *on return the gear is kept*. Nothing a guest wore is left on the floor now,
+   but a guest has no record, so what comes back is a new guest in the plain outfit, not the one who left. Keeping a
+   guest's gear for real means keeping a record for guests, which the front door says we do not. Built as the first.
 
 ## Deferred seams
 
