@@ -280,18 +280,21 @@ test.describe('the broadcast — the walk', () => {
         expect(await alertPlays(live, 'sub')).toContain(`${kfan} is entered among the show's subscribers. Link your Kick at panterasbox.com`);
         await expect(live.getByTestId('alert-stage')).toHaveCount(0, { timeout: 30_000 });
       }
-      const ytfan = `YtFan${tag}`;
-      // The member arrives down the streamer's open YouTube read — wait for it, as the wire drive does.
-      await expect.poll(async () => {
-        const res = await fetch(`${SERVER_URL}/auth/test-platform`, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ service: 'youtube', op: 'state' }),
-        });
-        return ((await res.json()) as { youtubeReads?: number }).youtubeReads ?? 0;
-      }, { timeout: 30_000, message: `the YouTube read is open — the show's setup said:\n${setup}` }).toBeGreaterThanOrEqual(1);
-      await stage('test-platform', { service: 'youtube', op: 'event', item: { snippet: { type: 'newSponsorEvent', displayMessage: 'Welcome!' }, authorDetails: { channelId: `UCbwfan${tag}`, displayName: ytfan } } });
+      // ⭐ The overlay half: the server reads a streamer's channels only while
+      // their overlay is connected (`setOverlayReading`), so with no Rodney page
+      // there is no YouTube read to wait for.
       if (live) {
+        const ytfan = `YtFan${tag}`;
+        // The member arrives down the streamer's open YouTube read — wait for it, as the wire drive does.
+        await expect.poll(async () => {
+          const res = await fetch(`${SERVER_URL}/auth/test-platform`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ service: 'youtube', op: 'state' }),
+          });
+          return ((await res.json()) as { youtubeReads?: number }).youtubeReads ?? 0;
+        }, { timeout: 30_000, message: `the YouTube read is open — the show's setup said:\n${setup}` }).toBeGreaterThanOrEqual(1);
+        await stage('test-platform', { service: 'youtube', op: 'event', item: { snippet: { type: 'newSponsorEvent', displayMessage: 'Welcome!' }, authorDetails: { channelId: `UCbwfan${tag}`, displayName: ytfan } } });
         expect(await alertPlays(live, 'member')).toContain(`${ytfan} is entered among the show's subscribers. Link your YouTube at panterasbox.com`);
         await expect(live.getByTestId('alert-stage')).toHaveCount(0, { timeout: 30_000 });
       }
