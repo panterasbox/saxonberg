@@ -255,6 +255,8 @@ it reuses or generalizes.
 | N23 | `MakeupFold` (`S/lib/material/MakeupFold.ts`); `MaterialApi.advanceMakeup`; `Fresh.imparted` + `getImparted`/`setImparted`; `BLACKENING`; `KineticMixin` on `Flesh` | value class · Api static · field + 2 methods · constant · composition | *a dish's record* | W4. `MakeupFold` replaces four hand-written copies of one fold; `advanceMakeup` sits beside `foldMakeup`; `imparted` is D14's field, in the payload's own words |
 | N24 | `MouthfeelMixin` (`S/lib/material/Mouthfeel.ts`), composed by two material classes, `BracingDrink` and `PungentHerb` | capability + classes | *edibility* | *genuinely new*, in place of N16's field: a capability of a material as `Odor` and `Toxicity` are. On `EdibilityMixin` about 200 foods would answer with an empty list (P2). |
 | N25 | `RecipeSlot`, `Ingredient` (`S/lib/craft/`); slot key `massKg`; `Recipe.choose` · `choicesAmong` · `calledWith` · `workedBy` · `fit` · `getStages` · `getPeakHeatK` · `getPortions`; `Builds.getHeats`; `RecipeCatalogue.wordsMaking`; payload fields `choices`, `startedOn`; `MqlManyResult.names` | value classes · key · methods · fields | *a dish's record* / Part 4 | W6a. `RecipeSlot` replaces the bare slot shape and `Recipe.isItemSlot`; `Ingredient` replaces the tag test written three ways (`pickCandidate`, `pickItemInputs`, `carriesCategory`). No new Api member |
+| N26 | `PinchMixin` + `PinchMeasure` (`S/lib/material/Pinch.ts`), `MixinApi.hasPinch`, material classes `Condiment`, `Sugar`; recipe key `pinch`; `Builds.reviseContribution`; `ToxinTag.maker`; `HedonicCurve.spoils` | capability · value class · classes · key · method · fields | — | W8. *Genuinely new* capability, in place of N16's field on `EdibilityMixin` (as N24 was). `reviseContribution` because a pinch in a pot being filled is not a contribution |
+| N27 | `BlendLabel.ph()`, `Fresh.getPh()`; `Freshness.acidTerm` (`@internal`); `Fusion.meltsAtK(makeup)`; `MaturationProfile.makes`; material class `FrozenFood`; `trade-dairying`'s `IceCream` | instance methods · a static the ceiling does not count · field · classes | *acidity* | W9. N13's two terms, and D35's acid as matter |
 | N18 | `testharness palate-stage` · `testharness body-need`; `scripts/flavor-census.ts` | test tools | — | tools the drive owes (see *Test & gate strategy*) |
 | N19 | setting `sleep.fairNight`; settings `eating.*` | settings rows | — | dials beside the shipped `sleep.goodNight` |
 
@@ -697,18 +699,18 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
 
 ### Acid, cold (W9)
 
-- **D34 — `f_pH`.** `Freshness`'s growth rate gains a third factor: 1 at pH ≥ 6, falling linearly to 0 at pH 4.2
+- **D34 — `f_pH`.** ⚠ Re-planned twice in W9: the pH of a mixture is not the hydrogen-ion mean, and spoilage never reaches 0 (see *W9 done*). `Freshness`'s growth rate gains a third factor: 1 at pH ≥ 6, falling linearly to 0 at pH 4.2
   (`freshness.phFloor`), read from `payload.pH` when stated, else derived from the makeup as the hydrogen-ion mean
   (`−log10 Σ fᵢ·10^−pHᵢ`), else the material's own. Pathogens (`Contaminable`) get the same factor. Vinegar pickles
   are sound because the brine is acid; nothing is flagged *pickled*.
-- **D35 — Food that makes its own acid.** Kimchi and sauerkraut are `MaturationProfile` rows in a crock (a `Vat`
+- **D35 — Food that makes its own acid.** ⚠ Re-planned in W9: the acid is matter in the record (`makes:`), so nothing lowers `payload.pH` and no product carries a flavor. Kimchi and sauerkraut are `MaturationProfile` rows in a crock (a `Vat`
   row): a `lacto` profile lowers `payload.pH` as it converts and holds the spoilage gauge while active (the
   shipped `SpoilageHolding`). The sour taste is the product material's own `sour` amount scaled by conversion,
   through a kinetic-style `flavor` on the profile's product (so it is *tasted sharp, then sour* on the way).
 - **D36 — The law's text.** The spoilage law of nature in the law pack gains acidity as a stated term (a content
   edit; `lint:laws` checks the binding still verifies). The row is found by grep `water activity` under
   `C/compact-law` at W9.
-- **D37 — Frozen desserts.** The phase read uses an effective melting point: the material's, lowered by
+- **D37 — Frozen desserts.** ⚠ In W9 the 1.86 is a constant and not a setting: it is water's own, as the gas constant is. The phase read uses an effective melting point: the material's, lowered by
   `1.86 K × molality` of dissolved salt or sugar computed from the makeup (`thermal.cryoscopicK`). Salted ice
   therefore sits below 273 K while it melts, and cream (whose sugar lowers its own point to about 270 K) sets in it
   and not in plain ice. Churning is the shipped `churn`/`stir` (`noteAgitated`) deciding the grain: unstirred sets
@@ -1725,6 +1727,43 @@ drives W7 edited and never ran (two dairy, controller-liquidity) and the sanitat
 `season.test` (pool and solid; maker unchanged; every refusal). *Depends on:* W2. *Independent of:* W4–W7.
 *Commit:* `feat(food): season — a pinch, a spoonful, a splash`.
 
+**W8 done (2026-12-26).** `season stew with salt` works on a bowl, a glass, a loaf with all its slices, one slice, and a pot still being filled. *Where it lives:* `CraftingApi.season` → `seasonImpl` in `CraftingLogic`;
+`SeasonController` and `season.yaml`, conferred by `EatingMixin`; `PinchMixin` on the material, `pinch:` on a recipe. What the sack loses the food gains, by weight; the cook, the grade and the name stand.
+
+*Re-planned here, because the premise was wrong:*
+- **`pinch` is a capability, not a field on `EdibilityMixin`** (N16), for the reason W5's sensations are: `lint:material-classes` counts a blank on every food. `EdibleSalt`, `Syrup`, `Fat` and `PungentHerb` compose it; vinegar and the
+  sugars have small classes of their own (`Condiment`, `Sugar`). ⚠ So every syrup, sugar and cooking fat is a seasoning, blubber and skimmings too, and mint by the pinch: more than D33's list. True of each, but *for the owner to read*.
+- **A pinch in a pot being filled is not a contribution.** Banked as one, a salted stew would match no recipe. It goes into the heaviest thing already in the pot, and the seasoned pot still taught *Hearty Stew* in the world.
+- **`taste` did not tell you** (D32). At 46 g of salt in a bowl a hungry mouth said *You like it.*: salt's curve turns, but the rest of the dish and the hunger made up for it. Past its peak salt caps the liking now (`spoils` on its curve, and on no
+  other: sugar does make up for too much lime). About ten pinches in a bowl read *indifferent*, twenty *You do not like it.* No bar line moved; a salted wheel went from *good* to indifferent. W14 owns the curve.
+- **Poison attribution** needed a field: `ToxinTag.maker`, signed on both sides when a seasoning brings a dose. ⚠ A poison in the salt's own *makeup* names nobody, as an ingredient's does in a stew; and a pathogen from the salt is still laid at the cook.
+
+*Decided:* a pinch of salt is 2 g, a splash of vinegar 5, of oil 8, a spoonful of honey 21; several things answering to the word are all simply salt, and the first is used; the last of the sack is a smaller pinch; what is on a shop's counter or in somebody's
+hand is not in reach; a stack of eggs shares one pinch out; a brim-full bowl loses a drop. A made dish goes by its recipe's first word (*the stew*), plain matter by its name (*the water*), and a pot or a bowl of nobody's recipe by itself (*the cook pot*).
+
+*Seen in a world* (own port, clean boot):
+```
+> season pot with salt                    (still being filled; it went on to be a hearty stew)
+You add a pinch of salt to the cook pot.
+> taste bowl
+You take a small sip from a bowl. It tastes faintly sweet and barely umami. It smells faintly of cooked meat. It is delicious.
+> season bowl with salt
+You add a pinch of salt to the stew.
+> taste bowl
+It tastes faintly sweet, faintly salty, and barely umami. … It is delicious.
+> season bowl with salt · taste bowl
+It tastes clearly salty, faintly sweet, and barely umami. … It is delicious.
+> taste bowl                              (nineteen pinches in)
+It tastes strongly salty, faintly sweet, and barely umami. … You do not like it.
+> season stew                             Season it with what?
+> season stew with nutmeg                 There's no nutmeg in reach.
+> season stew with lantern                You can't season food with a storm lantern.
+> season stool with salt                  You can't season a bar stool.
+```
+⛔ **Parked for the owner (after W8, 2026-12-26).** One line no approved row covers: `season` by itself answers *Season what?*
+*For W10:* pepper and chili are `PungentHerb` rows; state `pinch: { word: pinch, grams: 0.5 }` and nothing else is needed. *For W13:* tomato sauce's recipe states `pinch: { word: spoonful, grams: 20 }`. *For W16's `salt` reserve:* the salt a person seasons with is in the makeup like any other.
+⚠ W6b's hand-made stew wants a **lit** fire: in a clean boot the cookhouse oven is empty, `heat pot` still says the pot takes the heat, and it plates as *cooked fare*. `stoke charcoal into oven`, `light oven` first (drive step 4).
+
 **W9 — acid and cold.** D34–D37. *Files:* `Freshness` and `Contaminable` rate reads, `S/lib/material/Acidity.ts`
 (the mix read, an instance method), `S/lib/thermal/Thermal.ts` (effective melting point), settings rows, the law
 row, a `lacto` maturation profile kind value if the profile vocabulary needs a word (`lint:closed-vocabularies`),
@@ -1732,6 +1771,54 @@ crock, salted-ice and ice-cream rows in the testbed's trades. *Tests:* `Freshnes
 two game weeks beside a spoiled fresh one), `Thermal.cryoscopic.test` (cream sets in salted ice only; melts out),
 a maturation test for kimchi's pH and sourness over days. *Depends on:* W2. *Commit:* `feat(food): acid keeps food;
 salt lowers ice's melting point`.
+
+**W9 done (2026-12-26).** Acid keeps food, a crock makes its own acid, and salt makes ice colder. *Where it lives:* `Freshness.acidTerm` in both growth laws; `BlendLabel.ph()` and `Fresh.getPh()`; `MaturationProfile.makes` with the `lacto` profile;
+`Fusion.meltsAtK(makeup)` behind both phase reads; `FrozenFood`, `IceCream` and the recipes `sweet-cream` and `salted-ice` in dairying; a pickling crock in the test cookhouse.
+
+*Re-planned here, because the premise was wrong:*
+- **The hydrogen-ion mean (D34) is right of acid in water and false of food**, which takes acid up. By it a teaspoon of vinegar in a stew reads pH 4.2 and `season` is the cheapest preservative in the game. Each part counts by its share and by how strongly it holds its pH (flesh 1, water 0.02,
+  a sixth more for each g/kg of `sour`): the same teaspoon reads about 6, and a jar a quarter vinegar 3.1, a pickler's own figure.
+- **Spoilage never reaches nothing** (D34 said 0 at 4.2). No fruit in the game would ever have rotted. Molds and yeasts keep a twentieth of the rate (`freshness.moldShare`); pathogens do stop dead.
+- **D35's acid is matter.** `makes: { material, fraction }` folds lactic acid into the batch's record as it converts, a hundredth of it by the fifth day. Sourness, pH and keeping all follow from that, and one profile serves kimchi, sauerkraut and pickles because it names no product. The mechanism is the shipped `microbial`: no new word.
+- **1.86 is water's constant, not a setting** (D37), and only what melts as water is lowered: butter goes at its fat's heat, salted or not.
+
+*Two defects found in the icebox and mended:* **opening an icebox billed its contents the whole time it was shut at the kitchen's heat**, wherever a room keeps its own temperature. A body drifts by what holds it when it is read, and nothing in a shut box can be read. `Coolbox` settles its contents before the lid moves. And **a thing in a jug or a bag in the icebox read the kitchen's air**, so a cream that set in its jug sat in the cold and melted. ⚠ The first is still true of a thing *moved* into or out of
+the cold after a long wait nobody read; left as shipped.
+
+*Decided:* a food that freezes, and one that melts, is the same food: its cook, grade, load, pathogens and doses cross both ways, or a freezer would launder a bad cream. An unstirred batch is a band down; a stir counts only once the cream is at its setting point. The recipes have no verb of their own (`cook sweet-cream`, as `scald-milk`).
+
+*What moved, at 20 °C, days until it looks a little off:* limes, lemons, oranges, grapefruit, grapes, cherries, olives and their fresh juices 1.5 → 31 · cranberry 1.8 → 37 · levain 1.4 → 28 · buttermilk 1.4 → 8 · soft curd 1.4 → 5 · **bread** 1.4 → 2.1 · dough 1.4 → 2.0 · hard cheese 2.0 → 3.0 · cane 1.4 → 2.3 · sausage and ricotta barely. *Did not move:* **wine, must, beer and
+cola** (none tabulates any spoiling, so there was nothing to slow), meat, milk, eggs, roots. ⚠ The bar's *day's juice* keeps a month now. *Freezing:* the sea, brine, syrup and puddles have rows and no record, so the pans, the tide and winter are as they were; a pail of water you salt freezes later.
+
+*The law* (`microbial-spoilage` 1.1, and a new 1.5; `no-spontaneous-contamination` 2.2), for the owner to read:
+> Acid slows growth. The acid term is f_pH = (pH − 4.2) / (6 − 4.2): 1 at pH 6 or above, and falling in a straight line toward the floor. Molds and yeasts do not mind acid, so f_pH is never less than 0.05. The pH of a food made of parts is the mean of theirs, each counted by its weight and by how strongly it holds its own pH: a strong acid counts for much, plain water for almost nothing.
+
+> …water-activity floor. Acid slows them all as it slows spoilage, and at or below pH 4.2 none of them grows.
+
+*Seen in a world:*
+```
+> look creamjug                           (shut in a cooler with the salted ice, stirred once as it stiffened, four hours)
+an earthenware jug … There is a batch of ice cream in it.
+> look batch
+a batch of ice cream Pale cream frozen firm, already going glossy at the edges where the air has got to it.
+> taste batch
+You take a small bite of a batch of ice cream. It tastes strongly sweet and rich. It smells faintly of milk. It is delicious.
+> look otherjug                           (the same cream, over ten hours in a cooler with a plain block)
+It holds thick, pale sweet cream, about half.
+> look creamjug                           (the ice cream, put back in its jug and left out three hours)
+It holds thick, pale sweet cream, a finger. What is in it looks fine: clean, balanced, and well made.
+> taste picklebowl · taste waterbowl      (roots in a quarter vinegar, and in water, after the same wait)
+It tastes clearly sour and barely sweet. It smells clearly of sour. You like it.
+It tastes barely sweet. It smells strongly of rot. It is revolting.
+```
+⚠ The two weeks of drive 14 were proved by a unit test (`Freshness.ph.test`), not in the world: a two-week jump was still running after ten minutes and was stopped. The melt that happened under a `look` answered *Something went wrong there.*; `look` brings a thing up to now first now, and says *You don't see any 'batch' here.* (seen as the error; the mend is not driven).
+
+*The census* (`flavor-census-after-w9.md`) moved only what is very salty: the trail ration, black pudding and sausage a little (still *delicious*), the salted wheel to indifferent. New in it: sweet cream (*strongly sweet, rich*, delicious) and lactic acid.
+
+*For W10:* cabbage wants a salted form tagged `brined-vegetable`; nothing else. *For W13:* kimchi is a recipe of salted cabbage, chili, garlic (`outputMaterial` tagged `brined-vegetable`, so it is a mixture and keeps its parts) poured into `/trade/cooking/thing/pickling-crock`; five days at 293 K, no lag, stops under 277 K, slack over 299 K. A vinegar pickle is any recipe with vinegar in it: a quarter
+of the weight is plenty. ⚠ `lint:material-classes` fell to 6486 because salt, rock salt and ice now state figures they lacked; a new food adds its own blanks, so W10 and W13 raise it or author as much.
+*For W19:* drive 16 wants a shut icebox and about three game hours; look at the cream with the lid up.
+⛔ **Parked for the owner (after W9, 2026-12-26).** Names and descriptions chosen here: *batch of ice cream* · *heap of salted ice* · *pickling crock* · *sweet cream*. The melting law of nature (`latent-heat`) does not yet say that salt lowers ice's melting point; proposed: *Salt or sugar dissolved in its water lowers where a thing melts and sets, by 1.86 K for every mole of particles in a kilogram of water.*
 
 **W10 — the larder, plants.** Rows only: for each of tomato, onion, garlic, potato, cabbage, lettuce, cucumber,
 squash, sweet pepper, chili, mushroom, rice, maize, oats, common bean, soybean, chickpea, lentil, basil, thyme,
@@ -1827,7 +1914,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W6a~~ | done | about 2 h 15 min | measured: server `tsc` 6 min and 5 min 23 s; the census 1 min 25 s; one boot after `reset:db` 7 min; 14 packs' vitest 10 min 30 s; `test:near` 33 min (924 files) |
 | ~~W6b~~ | done | about 3 h, past the 2 h 15 min given | measured, on a box at load 14–20 throughout: `test:near` 38 min (935 server files and six packs; three reds, two of them this wave's and mended, `check-soak-drives` known); server `tsc` 9 min and 8 min 26 s; three packs' `tsc` 5 min; the census 2 min 52 s; one boot after `reset:db` 14 min; a world clock jump of 2 to 12 hours 2 to 5 min each, and the world slow for a minute or two after it |
 | ~~W7~~ | done | about 1 h 55 min | measured, on a box at load 16–30 shared with three siblings: `test:near` 59 min (997 server files and the packs; four reds: `lint:hand-matchers` mended, `check-soak-drives` known, two 5 s timeouts at 7 s that pass with time); server `tsc` 6 to 11 min each, and 20 min once waiting for a sibling's; eight packs' vitest 6 min; the census 7 min 40 s; one boot after `reset:db` 9 min |
-| W8–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
+| ~~W8 + W9~~ | done | about 2 h 40 min | measured together, on a box at load 5–20 with three siblings: server `tsc` 3 min 30 s to 4 min alone, and half an hour waiting for the siblings' at the end; four boots 4 to 7 min each (W9's defects showed only in the world); 14 packs' vitest 11 min; the census 1 min 10 s; `test:near` 39 min for the server's 1,002 files, the packs after it (four reds: `LookController` mended, `check-soak-drives` known, two wake-matrix tests that pass alone); a clock jump of a day 1 to 2 min, two weeks over 10 |
+| W10–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 
