@@ -902,6 +902,89 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   of five) and five in the light (named, five of five), on the merge point and the same on this branch. Not fixed: what a list of who
   is online says of somebody you know who is standing in the dark is a product decision. Parked for the owner (11).
 
+- **D96 — the accounts are two written keepers with one writer (build W9).** `banking.accounts` (id → balance, currency,
+  standing) and `banking.accountsByOwner` (`''`, `o:`, `ob:`) on `BankingLogic`; `AccountBalance` lost its nine statics AND
+  its `save` override: every row is saved by one function, `saveAccount`, which keeps both, and the audits recount it. Both
+  read `bank_accounts`, as the retired warm did; a posting, its order and the chokepoint are untouched, but for one settled
+  await inside the currency's section, so the first posting after a reload finds the row before the floor is read. ⚠ A
+  synchronous read of a cold index THROWS (the layer's rule) where it used to answer 0: `CentralBank` stands it up before
+  any content does, and only a reload of the keepers' own registry can chill it, for one read. The conservation report sums
+  every account: every account is its answer.
+- **D97 — a `relation` member sits where its live bodies say, together (build W9, risk 4).** K9 is the layer's first derived
+  relation, and the unstamped clones of one row share an identity: one of two guards quitting would have taken the other's
+  entry. `KeptLogic` asks every live body that answers to the identity; it goes with the last of them, unless that body's
+  record stands. So a hand who is not loaded keeps their entry while their record does; one with no record leaves when they
+  unload, as after a reload today, and the hour pass puts them back when their place does. `holdersByPosition` did not
+  misread: it resolves a body, as before. An audit may count `extra` for such a keeper (W12's soak must not read that as a
+  fault).
+- **D98 — `buysFor` asks the houses that could be the hand's (build W9).** It took every business and was *a kept list
+  walked per command*. K8 also keeps `hand:` (whom a roster names) and `headed` (an office, a seat or a committee over it,
+  which is no key a person carries, so each is asked). The Prime Minister may stand in for any house and is asked of all.
+  Residual, named: the `headed` houses are asked one by one, as D28's institutions are. A person with several houses now
+  reads them own record first, then rostered, then owned; it was the order they had loaded in.
+- **D99 — `employment.organizations`: a name is read by its first letters (build W9).** The plan's row retires
+  `findOrganization`'s `RegistryWideReaders` pair and named no keeper for it. An organization sits under the first one, two
+  and three letters of each word it answers to (and of their plurals) and the last part of its path; the last word typed is
+  always a word of the name, so the one key read holds every answer the naming rule could give. The rule itself is
+  unchanged. The labor market's three pairs and banking's one are gone: 12 → 8.
+- **D100 — an authority is found from its own side (build W9).** `tellAuthorities` walked everybody online per hire. It asks
+  the office, the seat's roster, the cap table, the committee or the account who they are, then asks the shipped predicate
+  of each one who is on. `CompactApi.officeExercisers` is `holdsOffice`'s own walk, answered whole. A committee held by an
+  organization still walks the online in `committeeMembersOf`: that is Q9, W10's.
+- **D101 — Q3's filter is the clause, not the kind (build W9).** The plan said `{kind: 'watch'}`; no contract has that kind (a
+  watch is a gig whose clause says so). The sweep reads `{clause.condition.template: 'watch', state: 'claimed'}` and the
+  collection gained that index beside I4's `lapsesOwed`.
+- **D102 — hires and receipts are carded for what is asked (build W9, Q2).** The hire's card keeps every seat it filled
+  (`appointed`, `<organization>#<seat>`) beside the authorities still waiting; a receipt's keeps its store while anything is
+  still claimed on it (`openAt`). ⚠ Found by `explain`: with a path beside the card's key the planner drops the card's bounds
+  and reads every document of the kind (3,000 to answer 10), so `findByKey` asks the path of what the card found. Asked of
+  one branch it now refuses a branch the reader may not read, as `list` does; a closed book would have read as an empty
+  store. No allowlist line was added. ⚠ **Deploy:** documents outlive the nightly wipe, and a hire or a receipt filed before
+  this carries no such card: an open receipt would not be found, and an old appointment would read as *before the record*.
+  The box takes this with a content reset.
+- **D103 — K11 is kept by the catalogue's load, not by rows (build W9).** The pack installer writes recipe documents past
+  `DocumentLogic`, so a `rows` feed would miss an install; the catalogue re-reads itself after every write, install and
+  strike, and that load writes both indexes. The quern, the froe, `mintFromBuild`, the generic carving and the cure read
+  them. Order is the catalogue's own, as shipped. Only the archetype's industry read still walks every recipe (`sweep-5`).
+- **D104 — `CombatNarration` moved as functions of `CombatLogic` (build W9, D40 closed).** Its tests came first: the nine
+  behaviors are now asserted on driven beats, at what each person in the room is sent, and passed on the shipped code before
+  anything moved. As functions of the file they need no gate, so nothing gates on itself. The unused `dramatic` fallback
+  went with it.
+- **D105 — `ThermalDose`'s arithmetic is `CraftingApi`'s (build W9).** Six gated statics (`doseOver`, `scorchOver`,
+  `scorchCeilingFor`, `isScorched`, `donenessBandFor`, `defaultHoldS`); the dials and the ratio are the logic's own. The bulk
+  half's `state()` and the step under it had no caller anywhere and are gone; `stampDose` stays.
+- **D106 — steps 14 and 23 are `hiring.dirty`'s (build W9).** They need a rostered buyer and a second bank, which only the
+  reference world has, and `lint:wire-content` holds the count of drives that name it. The mill's grain, the paint's ochre
+  and the smithy's by-hand build (step 24) are `grain-chain`, `paint` and `crafting`.
+- **D107 — the keepers' registry stays once a keeper has been read from the records (build W9).** D96's throw, walked reader
+  by reader. The synchronous readers are `balanceOf` (some twenty callers), `canSettle`, `escrowBalanceOf`, `reconcile` and
+  the preconditions inside banking's own acts. None can run cold at boot: `CentralBank` is the fifth thing the manifest
+  stands, before it only an event registry, the void, the press board and the group registry; its failure stops the boot; an
+  organization opens its account through reads that await; the world clock is held until the world opens. A reload of
+  `BankingLogic` keeps the entries, the nightly wipe rereads them standing, and the sweeps never evict the registry. One way
+  was left: `dest` of `KeptRegistry` by hand, after which every synchronous reader of the accounts, and of the parcel titles,
+  threw until the rows came back. The registry now refuses that, as the other system singletons do; one that holds only
+  rebuildable keepers still reloads. Amends D3.
+- **D108 — a rebuild nobody awaits reports its own failure (build W9).** The server stops on an unhandled rejection. Two reads
+  could start one: a cold synchronous read of a stored keeper, and the electric grid's *kick it and answer false* (W3 put an
+  await in front of the compile, so its catch no longer covered the read). The second was the energy suite's exit 1. Both
+  now say so in the log, and the next read starts another.
+- **D109 — `economic-bootstrap.dirty`: the money is right; the drive was not (build W9).** 9 red of 14 to 2 (12 green), and each
+  fault had hidden the next. In the drive: a wire query describes only what is within reach (`88178a854f`, 18 November), so it
+  read every counter in another room as empty; it compared a path with what `eval` prints in quotes, so the farm hand was
+  never at her post; it awaited a beat that lasts a whole walk; it counted the limes in the crate, not the crate; it expected
+  a fixed ask from a shelf whose ask follows its stock; and it gave Goodkin nothing to lend, though since the alpha's faucets
+  only Dave's Bar opens on an advance. In the reference world, both older than this branch: the market square's `pitches: 12`
+  reached nobody (neither persistent nor an instruction), so no stall could be let; and the store's keeper takes the first
+  Goodkin branch standing for hers, which here was the Eternal City's, outside what she knows, so she never asked for a loan
+  (her row names her window now; that the merge point picks the same branch is read, not run). None of it is W9's, and no
+  money code changed for it. *The missing balances of steps 10 and 11* were the newcomer left on the square, where there is
+  no bank, by step 9's failure; with 9 green both read right. After the drive all 54 accounts equal the ledger replayed.
+  **Left red, for a deferred issue:** step 6 (the store gets its loan and its stock, but the drive gives up when the pantry's
+  hand is at the baths) is the drive's. Step 12's second purchase is refused after one good sale, with money in hand and two
+  crates on the shelf. ⚠ Its cause is NOT known: two buyers in a row on the same world were served, the accounts agree with the
+  ledger, and no W9 change touches a sale's refusals, so nothing points at the index, but whose it is is unproven.
+
 ## Host placement
 
 | thing | host | what composing it claims | hosts that answer yes |
@@ -1132,6 +1215,10 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
 - **W9 — work and money.** K6, K7, K8, K9, K11, I4, Q2 (hires, claims), Q3; #392 (`issueHouseCardImpl` moves below
   the terminal check at `EmploymentLogic.ts:2911`); `ThermalDose`, `ContractRecord`, `AccountBalance` statics;
   `Organization.label()`, `member.getActivePartyPath()`. *Drive:* 12, 13, 14, 21–24.
+  ✅ **Done (build W9).** K6–K9, K11, I4, Q2's hires and receipts, Q3, #392 (D96–D109). The accounts are kept with one writer;
+  who works where, what a house operates and what it is called are kept; a fight is told by the logic that runs it. Drive
+  12, 13, 14, 21–24 green, and money and work read back after a restart. The box takes it with a database reset
+  (`deploy/needs/build-sweep-2.yaml`). Surprise: a rebuild nobody awaits could stop the server (D108).
 - **W10 — the realm.** I1 (merge with front-page's `users.yaml` text), K12, K13, K15 + D16 (#319), K16, K17, K18,
   Q2 (cases, bills), Q5, Q8, Q9; the moderation queue and log page in the database where the census's rows allow
   without changing the page. *Drive:* 15–20, 33–35, 37.
@@ -1265,6 +1352,10 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
 11. **`who` calls somebody you know *someone* when they stand in the dark (D95, on master).** A list of who is online is not a look at
    them. Recommended: name whoever you recognize, wherever they stand, and keep the look's rules for strangers and for a
    disguise. It changes the lines a player reads, so it needs your word.
+12. **Two people running `eval` against the same land at the same moment break it until a reboot (build W9, on master).** The old
+   scratch is destroyed, then the new one is made; two at once leave two scratches at one path, and from then on every
+   `eval --parcel` there says only *Something went wrong there.* Found when a probe ran beside a drive. The fix is small
+   (destroy every scratch at the path, and make one at a time), but nothing about `eval` is on this build's list.
 
 ## Deferred seams
 
