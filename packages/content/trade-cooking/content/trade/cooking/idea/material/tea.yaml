@@ -31,4 +31,5 @@ data:
   # a few hundred µS/cm — three times the water it was made with.
   electricalConductivity: 0.03
   nutrients: ["caffeine", "water"]
+  nutrientAmounts: { water: 996000, caffeine: 200 }
   tags: ["liquid", "beverage", "drinkable", "tea"]

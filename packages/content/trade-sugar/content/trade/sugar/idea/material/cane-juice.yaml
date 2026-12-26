@@ -45,7 +45,7 @@ data:
   spoilActivationEnergy: 60000
   waterActivity: 0.98
   nutrients: ["sugar", "water"]
-  nutrientAmounts: { sugar: 480000, water: 500000 }
+  nutrientAmounts: { sugar: 160000, water: 830000 }
   tags: ["liquid", "food", "cane-juice", "perishable", "once-living"]
   boilingPoint: 373
   latentHeatOfVaporization: 2260000

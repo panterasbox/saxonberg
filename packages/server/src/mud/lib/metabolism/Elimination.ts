@@ -513,6 +513,11 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
       if (Object.keys(amounts).length === 0) return 0;
       let digested = 0;
       for (const tag of DIGESTED_TAGS) digested += amounts[tag] ?? 0;
+      // What is alcohol is burned, not passed: its dose is grams a serving.
+      if (MixinApi.hasToxicity(material)) {
+        const grams = material.getToxicity().find((t) => t.type === 'alcohol')?.amount ?? 0;
+        digested += (grams * 1000) / MaterialApi.servingKgOf(material);
+      }
       return Math.max(0, Math.min(1, 1 - digested / MG_PER_KG));
     }
 

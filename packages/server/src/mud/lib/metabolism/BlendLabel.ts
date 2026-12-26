@@ -9,10 +9,10 @@
  * Material path) — so they are computed here, on read, in the subsystem
  * whose vocabulary they are.
  *
- * ⭐⭐ **Servings derive here, from mass (ceramics re-plan R1-D1).** A
- * part's mass is `fraction × hostKg` and its servings are
- * `MaterialApi.servingsOf(part, mass)` — so every reader that scales by
- * servings takes the HOST's mass: the whole glass, the whole loaf. A full
+ * ⭐⭐ **Everything here scales with mass.** Nutrients are authored per
+ * kilogram, so an amount is `mg/kg × fraction × hostKg`. A **dose** is
+ * authored per serving (ceramics re-plan R1-D1): a part's servings are
+ * `MaterialApi.servingsOf(part, fraction × hostKg)`. Both take the HOST's mass: the whole glass, the whole loaf. A full
  * martini is gin 19 + vermouth 7; a half-drunk one is half that, and a
  * half poured off is half that in each glass, where an absolute servings
  * record copied the whole dose into both.
@@ -125,35 +125,18 @@ export class BlendLabel {
     return (this.payload?.makeup ?? []).length > 0;
   }
 
-  /** The nutrient routing tags — the union of the parts'. */
-  public nutrients(): readonly string[] {
-    const out: string[] = [];
-    for (const { material } of this.parts()) {
-      for (const tag of MixinApi.hasEdibility(material) ? material.getNutrients() : []) {
-        if (!out.includes(tag)) out.push(tag);
-      }
-    }
-    return out;
-  }
-
   /**
-   * Label amounts (tag → mg) for `hostKg` of this blend, each part's
-   * per-serving amounts scaled by its **servings** in that mass — which is
-   * why the makeup carries shares and not just an ordered list. A blend that
-   * is nine parts water and one part stock is not a bowl of stock. With
-   * nothing recorded it is the substance's own label, one serving's.
+   * ⭐ Label amounts (tag → mg) in `hostKg` of this food: each part's own
+   * amounts, which its row states per KILOGRAM, at its share of the mass. A
+   * blend that is nine parts water and one part stock is not a bowl of
+   * stock, and half a loaf holds half of what the loaf did.
    */
   public amounts(hostKg: number): Record<string, number> {
-    const own = this.substance;
-    if (!this.isRecorded()) {
-      return { ...(own && MixinApi.hasEdibility(own) ? own.getNutrientAmounts() : {}) };
-    }
     const out: Record<string, number> = {};
     for (const { material: m, fraction } of this.parts()) {
       if (!MixinApi.hasEdibility(m)) continue;
-      const servings = MaterialApi.servingsOf(m, fraction * hostKg);
-      for (const [tag, mg] of Object.entries(m.getNutrientAmounts())) {
-        out[tag] = (out[tag] ?? 0) + mg * servings;
+      for (const [tag, mgPerKg] of Object.entries(m.getNutrientAmounts())) {
+        out[tag] = (out[tag] ?? 0) + mgPerKg * fraction * hostKg;
       }
     }
     return out;

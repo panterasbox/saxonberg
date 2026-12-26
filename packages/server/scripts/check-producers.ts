@@ -35,7 +35,7 @@
  *    as *egg*). Counted per material, whether or not a real food fits too. The recipe's own medium is exempt: sand carries
  *    the heat and is shaken off;
  *  - **N** — a food material lists `nutrients` and gives no amount for one, so
- *    eating it is a guess (D7);
+ *    eating it is a guess (D7): the body takes it for a plain food's worth;
  *  - **C** — a seed nobody sells and no plant drops, so the crop can never be
  *    sown. ⚠ Here a counter does count: a seed merchant is where a first seed
  *    comes from.
@@ -68,7 +68,7 @@ import {
 const GATE = "lint:producers";
 
 /** Today's counts. Each may fall, never rise. */
-const CEILINGS = { A: 32, S: 0, T: 1, N: 47, C: 0 } as const;
+const CEILINGS = { A: 32, S: 0, T: 1, N: 0, C: 0 } as const;
 
 export type Shape = "bulk" | "item";
 export type Arm = keyof typeof CEILINGS;

@@ -196,7 +196,7 @@ describe('the spoilage gauge on a bulk slot', () => {
     // STRONGER claim than it was: the nutrition is now derived from what
     // went in rather than copied onto the payload, so a fold that lost
     // the composition would fail here.
-    expect(new BlendLabel(ingest, broth).nutrients()).toContain('protein');
+    expect(new BlendLabel(ingest, broth).amounts(1).protein).toBeGreaterThan(0);
   });
 
   it('fresh matter ingests exactly as before — no dose, no surprises', () => {

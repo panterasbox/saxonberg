@@ -23,7 +23,6 @@ import type { MixinConstructor } from "../mixin";
 import type { Stuff } from "../stuff/Stuff";
 import type { MarkupAugmenter } from "../../api/mml";
 import { MixinApi } from "../../api/mixin";
-import type Material from "../material/Material";
 import { BlendLabel } from './BlendLabel';
 import { MaterialApi } from '../../api/material';
 
@@ -55,13 +54,13 @@ function renderNutritionLines(
 }
 
 /**
- * A label figure without float noise. Since ceramics re-plan R1 a part's
- * servings derive from a mass fraction (`0.025 × 0.8 kg / 0.1 kg`), and
- * the arithmetic leaves `86000.00000000001` where the authored figure was
- * `86000` — twelve significant figures is every digit a row can mean.
+ * A label figure without float noise: an amount is a row's mg per kilogram
+ * times a fraction times a mass, and the arithmetic leaves
+ * `86000.00000000001`. Whole milligrams past a hundred of them, so half a loaf
+ * reads as plainly as a whole one.
  */
 function mg(amount: number): number {
-  return Number(amount.toPrecision(12));
+  return amount >= 100 ? Math.round(amount) : Number(amount.toPrecision(3));
 }
 
 /**
@@ -119,39 +118,23 @@ function labelFaceOf(host: Stuff): LabelFace | null {
       };
     }
   }
-  const own = MixinApi.isTangible(host) ? host.getMaterial() : null;
+  if (!MixinApi.isTangible(host)) return null;
+  const own = host.getMaterial();
   if (!own) return null;
-  // ⭐ A discrete food that knows what it is MADE OF reads its label off
-  // those parts, exactly as a blend does — the tangible half of
-  // `BlendLabel.amounts`, over the piece's own mass. Without this a
-  // wholemeal loaf and a white one are both "bread" and feed you
-  // identically. An empty makeup falls straight through to the material's
-  // own figures.
-  if (MixinApi.isComposition(host) && MixinApi.isTangible(host)) {
-    const makeup = host.getMakeup();
-    if (makeup.length > 0) {
-      return {
-        edible: MixinApi.hasEdibility(own),
-        nutrientAmounts: new BlendLabel({ makeup: [...makeup] }, own).amounts(
-          host.getMass().rawValue(),
-        ),
-        // A food's poisons are its parts' too: beer bread is a little drunk.
-        toxicity: MixinApi.hasEdibility(own)
-          ? MaterialApi.blendToxicity({ makeup: [...makeup] }, own, host.getMass().rawValue())
-          : MixinApi.hasToxicity(own) ? own.getToxicity() : [],
-      };
-    }
-  }
-  return faceOfMaterial(own);
-}
-
-function faceOfMaterial(material: Material): LabelFace {
+  // ⭐ A discrete food that knows what it is MADE OF reads its label off those
+  // parts, over the piece's own mass — else a wholemeal loaf and a white one
+  // are both "bread" and read alike. An empty makeup is the material's own.
+  const makeup = MixinApi.isComposition(host) ? host.getMakeup() : [];
+  const kg = host.getMass().rawValue();
+  const edible = MixinApi.hasEdibility(own);
   return {
-    edible: MixinApi.hasEdibility(material),
-    nutrientAmounts: MixinApi.hasEdibility(material)
-      ? material.getNutrientAmounts()
-      : {},
-    toxicity: MixinApi.hasToxicity(material) ? material.getToxicity() : [],
+    edible,
+    nutrientAmounts: new BlendLabel({ makeup: [...makeup] }, own).amounts(kg),
+    // A food's poisons are its parts' too: beer bread is a little drunk.
+    toxicity:
+      edible && makeup.length > 0
+        ? MaterialApi.blendToxicity({ makeup: [...makeup] }, own, kg)
+        : MixinApi.hasToxicity(own) ? own.getToxicity() : [],
   };
 }
 

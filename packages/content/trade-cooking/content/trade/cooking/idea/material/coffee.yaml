@@ -21,4 +21,5 @@ data:
   spoilActivationEnergy: 50000
   waterActivity: 0.3
   nutrients: ["caffeine", "water"]
+  nutrientAmounts: { water: 990000, caffeine: 400 }
   tags: ["liquid", "beverage", "drinkable", "coffee"]

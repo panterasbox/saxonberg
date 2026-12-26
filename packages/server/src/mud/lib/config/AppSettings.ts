@@ -2462,9 +2462,13 @@ export const AppSettingKeys = {
   craftingProportionMinScale: "crafting.proportion.minScale",
   /** Nutrition — litres of a material that make one serving when its row
    * authors no `servingKg` (at the material's density). The unit every
-   * per-serving label amount and toxin dose is per (ceramics re-plan
-   * R1-D1); read through `MaterialApi.servingKgOf`. */
+   * toxin dose is per (ceramics re-plan R1-D1); read through
+   * `MaterialApi.servingKgOf`. */
   nutritionServingLitres: "nutrition.servingLitres",
+  /** Eating — the most one `eat` takes off a solid food, kg. */
+  eatingPortionKg: "eating.portionKg",
+  /** Eating — what `taste` takes of anything, kg. */
+  eatingTasteKg: "eating.tasteKg",
 
   /*
    * Wiki — the render budget (docs/subsystems/wiki.md).
@@ -3685,6 +3689,8 @@ export const AppSettingTiers: Readonly<
   craftingProportionTolerance: "B",
   craftingProportionMinScale: "B",
   nutritionServingLitres: "B",
+  eatingPortionKg: "B",
+  eatingTasteKg: "B",
   wikiRenderSnippetDepth: "B",
   wikiRenderMaxSnippets: "B",
   wikiRenderMaxComponents: "B",

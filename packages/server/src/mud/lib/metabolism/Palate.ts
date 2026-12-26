@@ -38,11 +38,7 @@ import type { FieldMeta, MixinConstructor } from '../mixin';
 import type { CommandContributions } from '../../api/command';
 import type { Stuff } from '../stuff/Stuff';
 import { MaterialApi } from '../../api/material';
-
-/** One mouthful, in litres, out of what a vessel holds. */
-const TASTE_LITRES = 0.01;
-/** One bite, off a thing's mass. */
-const TASTE_KG = 0.01;
+import { Bite } from './Bite';
 
 /** The widest a born sensitivity moves a taste, in steps of its own ladder. */
 const BORN_TASTE_SPREAD = 0.5;
@@ -281,7 +277,7 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
         const savor = this.tongue(flavor, { foodKey, food });
         const result = BulkableApi.transfer(slot, null, {
           kind: 'measure',
-          litres: TASTE_LITRES,
+          litres: new Bite(slot.getMassKg(), material, 'taste').litres,
           mode: 'lenient',
         });
         if (result.applied <= 0) return { ok: false, reason: 'nothing-left' };
@@ -306,9 +302,9 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
 
       // ── a bite off edible matter, or a lick of what would do something ──
       const edible = food.isEdible();
-      const litres = Quantity.of(TASTE_LITRES, 'L');
-      self.ingest(material, litres, 'solid', payload, TASTE_KG);
-      if (edible) await food.takeBite(TASTE_KG);
+      const bite = new Bite(food.getMass().rawValue(), material, 'taste');
+      self.ingest(material, Quantity.of(bite.litres, 'L'), 'solid', payload, bite.kg);
+      if (edible) await food.takeBite(bite.kg);
       this.recordExposure(savor.tastes);
       return {
         ok: true,

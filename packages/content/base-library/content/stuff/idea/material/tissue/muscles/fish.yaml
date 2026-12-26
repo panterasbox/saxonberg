@@ -17,8 +17,5 @@ data:
   tastes: [{ type: umami, amount: 3 }, { type: salty, amount: 1.5 }]
   spoilActivationEnergy: 60000
   waterActivity: 0.99
-  nutrientAmounts:
-    water: 740000
-    protein: 200000
   composition:
     - { materialPath: /stuff/idea/material/organic/animal-fat, fraction: 0.04 }

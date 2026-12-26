@@ -287,8 +287,8 @@ authored field still runs through its validating setter. Fixture:
 
 ## The numbers are derived and discoverable (D4)
 
-Starting sugar reads off the input material (`nutrientAmounts.sugar`,
-g/L). ABV% = converted g/L ÷ 17; specific gravity = 1 + remaining ×
+Starting sugar reads off the input material: its row's `nutrientAmounts.sugar`
+(mg in a kilogram, as every food states it) at its density, in g/L. ABV% = converted g/L ÷ 17; specific gravity = 1 + remaining ×
 0.0004 (both constants exported). Windows are segmented at EVENTS
 (seal toggles and moves reconcile first — the `Vat` overrides), each
 credited at the vessel's own reconciled `ThermalMixin` temperature —

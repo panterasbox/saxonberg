@@ -27,7 +27,7 @@ data:
   spoilActivationEnergy: 55000
   waterActivity: 0.99
   nutrients: ["sugar", "water"]
-  nutrientAmounts: { sugar: 40000, water: 970000 }
+  nutrientAmounts: { sugar: 40000, water: 955000 }
   tags: ["liquid", "food", "sap", "maple-sap", "perishable", "once-living"]
   biologicalSource:
     speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/sapindaceae/acer/saccharum

@@ -8,7 +8,7 @@ data:
   keywords: [aromatic, bitters]
   appearance: a dark, intensely aromatic tincture
   density: 941
-  # One serving, kg (the unit of its label and its dose): a dash, 2 ml at 941 kg/m³.
+  # One serving, kg (the unit of its dose): a dash, 2 ml at 941 kg/m³.
   servingKg: 0.001882
   thermalConductivity: 0.367
   specificHeat: 3540

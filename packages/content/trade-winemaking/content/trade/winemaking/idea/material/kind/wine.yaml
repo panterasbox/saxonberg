@@ -10,3 +10,4 @@ data:
   specificHeat: 3800
   tastes: [{ type: sour, amount: 6 }, { type: sweet, amount: 3 }, { type: bitter, amount: 0.01 }]
   thermalConductivity: 0.5
+  nutrientAmounts: { water: 870000 }

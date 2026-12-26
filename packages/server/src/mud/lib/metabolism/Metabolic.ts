@@ -191,8 +191,14 @@ interface NutrientRoute {
   reserve: string | null;
   /** Pool drain rate toward the reserve, in `%`-points per game-minute. */
   absorbPerMin: number;
-  /** `%`-fill contributed to the pool per litre ingested. */
+  /** `%`-fill a liter yields when the food holds the reference amount. */
   yieldPerLitre: number;
+  /**
+   * ⭐ The amount, mg in a kilogram of food, at which a liter gives
+   * {@link yieldPerLitre} (food-and-drink D7). Half as much feeds half as
+   * well; see {@link METABOLIC_DEFAULTS.RICHNESS_CAP} for the other end.
+   */
+  referenceMgPerKg: number;
 }
 
 /**
@@ -218,8 +224,13 @@ export const METABOLIC_DEFAULTS = {
   /** Digestion buffer sub-capacities (litres), verb-determined. */
   SOLID_CAP_LITRES: 1.5,
   LIQUID_CAP_LITRES: 2.0,
-  /** Default solid-food portion per discrete edible item (litres). */
+  /** The most one `eat` takes: out of a dish, or as the room a bite takes up. */
   EAT_PORTION_LITRES: 0.4,
+  /**
+   * The most a liter of rich food can count for, as a multiple of the plain
+   * one. A stomach holds what it holds: butter is not fourteen stews.
+   */
+  RICHNESS_CAP: 2,
 
   /**
    * Basal drain (`%`-points per game-minute at the reference mass), set by
@@ -393,24 +404,36 @@ const LETHAL_SEC: Record<string, number> = {
   dehydration: METABOLIC_DEFAULTS.DEHYDRATION_LETHAL_SEC,
 };
 
-/** The Wave-1 energy-tag routing table (Wave 2 extends in code). */
+/**
+ * What each nutrient feeds, and how much of it is a plain food's worth.
+ *
+ * ⭐ **One reference per route, fitted once** (food-and-drink D7), to the
+ * plated stew: 49 g of carbohydrate, 18 g of fat and 45 g of protein in a
+ * kilogram. `BASAL_SATIATION_PER_MIN` was set from it (three plain 0.4 L meals a
+ * game day), so its portion still gives 24 points of satiation and 28 of
+ * protein. ⭐ The three fuels are one ladder by their energy: 60 points per
+ * 90 g at 4 kcal is 90 points per 60 g at 9, so a food fills by what it
+ * would burn, whichever fuel holds it.
+ */
 const NUTRIENT_ROUTING: Record<string, NutrientRoute> = {
-  water: { reserve: "hydration", absorbPerMin: 2.0, yieldPerLitre: 120 },
-  carb: { reserve: "satiation", absorbPerMin: 1.0, yieldPerLitre: 60 },
-  sugar: { reserve: "satiation", absorbPerMin: 1.5, yieldPerLitre: 60 },
-  fat: { reserve: "satiation", absorbPerMin: 0.3, yieldPerLitre: 90 },
+  // Water is its own reference: what basal hydration was set from.
+  water: { reserve: "hydration", absorbPerMin: 2.0, yieldPerLitre: 120, referenceMgPerKg: 1_000_000 },
+  carb: { reserve: "satiation", absorbPerMin: 1.0, yieldPerLitre: 60, referenceMgPerKg: 90_000 },
+  sugar: { reserve: "satiation", absorbPerMin: 1.5, yieldPerLitre: 60, referenceMgPerKg: 90_000 },
+  fat: { reserve: "satiation", absorbPerMin: 0.3, yieldPerLitre: 90, referenceMgPerKg: 60_000 },
   // ⭐ Protein has a home: the `protein` reserve — the amino pool muscle
   // gain spends and turnover drains. (It was tracked-but-inert until the
   // nutrition build; healing may read the same pool later.)
-  protein: { reserve: "protein", absorbPerMin: 0.5, yieldPerLitre: 70 },
-  // ⭐ The years clock. One orange portion (0.4 L) restores ~30 %, which
-  // clears scurvy at the cascade's shipped 15 % hysteresis.
-  "vitamin-c": { reserve: "vitamin-c", absorbPerMin: 2.0, yieldPerLitre: 75 },
+  protein: { reserve: "protein", absorbPerMin: 0.5, yieldPerLitre: 70, referenceMgPerKg: 45_000 },
+  // ⭐ The years clock, by the orange: one (180 g, 530 mg in a kilogram)
+  // restores ~29 %, which clears scurvy at the cascade's shipped 15 %
+  // hysteresis. The stew has none, so half an orange's richness is plain.
+  "vitamin-c": { reserve: "vitamin-c", absorbPerMin: 2.0, yieldPerLitre: 75, referenceMgPerKg: 265 },
   // ⭐ Caffeine is tracked and inert (sanitation): it fills no reserve, and
   // what is absorbed of it is a diuretic the bladder reads
-  // (`EliminationMixin.absorbDigestion`). Coffee and tea tag it; before this
-  // route the tag was dropped at intake. A cup (0.25 L) pools 25 points.
-  caffeine: { reserve: null, absorbPerMin: 1.0, yieldPerLitre: 100 },
+  // (`EliminationMixin.absorbDigestion`). By the cup of coffee: 0.25 L
+  // pools 25 points.
+  caffeine: { reserve: null, absorbPerMin: 1.0, yieldPerLitre: 100, referenceMgPerKg: 400 },
 };
 
 /** Numeric AppSetting read, falling back to the seeded literal (the
@@ -504,6 +527,8 @@ export interface Metabolic {
   setMetabolicClockStamp(value: number): void;
   setLastMealLabel(value: string | null): void;
 
+  /** Liters this body can still take in by that road, right now. */
+  roomFor(phase: IngestPhase): number;
   /** Make intake real — route consumed material into the buffer. A
    * blend's {@link BulkPayload} overrides the material's identity +
    * macro face (derived mixtures — the material row is the generic
@@ -1776,8 +1801,8 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
      * digestion buffer. Picks the sub-volume by `phase` (the verb
      * decides — `eat` solid, `drink`/`sip` liquid), caps intake at the
      * remaining sub-capacity (the bulk partial-transfer shape — refuse
-     * the excess), and fans the material's nutrient tags into per-tag
-     * pools scaled by the accepted volume.
+     * the excess), and fans the food's nutrients into per-tag pools by
+     * the amount of each it holds.
      *
      * Returns the litres actually accepted, so a caller can hold to
      * `result.applied`-style semantics (the `eat` verb consumes a
@@ -1792,6 +1817,13 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       return { ok: false, reason: 'airway', line: 'You would take in water.' };
     }
 
+    public roomFor(phase: IngestPhase): number {
+      this.reconcileMetabolism();
+      return phase === "solid"
+        ? Math.max(0, METABOLIC_DEFAULTS.SOLID_CAP_LITRES - this.solidVolume)
+        : Math.max(0, METABOLIC_DEFAULTS.LIQUID_CAP_LITRES - this.liquidVolume);
+    }
+
     public ingest(
       material: Material,
       amount: Quantity<"L">,
@@ -1799,20 +1831,14 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       payload: BulkPayload | null = null,
       hostKg?: number,
     ): number {
-      // Reconcile first so the cap reflects current drained volume.
-      this.reconcileMetabolism();
-      const D = METABOLIC_DEFAULTS;
       const requested = amount.rawValue();
       if (requested <= 0) return 0;
 
-      const cap = phase === "solid" ? D.SOLID_CAP_LITRES : D.LIQUID_CAP_LITRES;
-      const current = phase === "solid" ? this.solidVolume : this.liquidVolume;
-      const room = Math.max(0, cap - current);
-      const accepted = Math.min(requested, room);
+      const accepted = Math.min(requested, this.roomFor(phase));
       if (accepted <= 0) return 0; // too full — refuse the excess
 
-      if (phase === "solid") this.solidVolume = current + accepted;
-      else this.liquidVolume = current + accepted;
+      if (phase === "solid") this.solidVolume += accepted;
+      else this.liquidVolume += accepted;
 
       this.routeIntake(material, accepted, payload, hostKg);
       this.lastMealLabel = CraftingApi.blendName(payload, material);
@@ -1833,12 +1859,14 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       hostKg?: number,
     ): void {
       const pools = this.digestionPools;
-      // Nutrient tags scale by accepted volume. A blend payload speaks
-      // for the actual meal; the material row is its generic base.
-      for (const tag of new BlendLabel(payload, material).nutrients()) {
+      // ⭐ By amount (D7): what the mouthful holds of each nutrient, against a
+      // plain food's worth of it. A blend payload speaks for the actual meal;
+      // the material row is its generic base.
+      for (const [tag, richness] of Object.entries(this.richnessOf(material, payload))) {
         const route = this.routeTag(tag);
         if (!route) continue;
-        pools[tag] = (pools[tag] ?? 0) + route.yieldPerLitre * litres;
+        pools[tag] = (pools[tag] ?? 0) +
+          route.yieldPerLitre * litres * Math.min(METABOLIC_DEFAULTS.RICHNESS_CAP, richness);
       }
       // Toxin tags add their per-serving dose to the pool (each ingest
       // is one serving). The dose absorbs into the burden over time — so
@@ -2081,6 +2109,27 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
         consented: false,
         person,
       });
+    }
+
+    /**
+     * How rich this food is in each routed nutrient, as a multiple of the
+     * route's reference: every part's amount at its share of the mass. A row
+     * that lists a nutrient and states no amount reads as a plain one's worth;
+     * no shipped row may (`lint:producers` arm N).
+     */
+    private richnessOf(material: Material, payload: BulkPayload | null): Record<string, number> {
+      const out: Record<string, number> = {};
+      for (const { material: part, fraction } of new BlendLabel(payload, material).parts()) {
+        if (!MixinApi.hasEdibility(part)) continue;
+        const amounts = part.getNutrientAmounts();
+        for (const tag of new Set([...part.getNutrients(), ...Object.keys(amounts)])) {
+          const route = this.routeTag(tag);
+          if (!route) continue;
+          const held = (amounts[tag] ?? route.referenceMgPerKg) / route.referenceMgPerKg;
+          out[tag] = (out[tag] ?? 0) + fraction * held;
+        }
+      }
+      return out;
     }
 
     /**

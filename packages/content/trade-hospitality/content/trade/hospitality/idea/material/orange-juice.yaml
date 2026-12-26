@@ -20,6 +20,7 @@ data:
   spoilActivationEnergy: 70000
   waterActivity: 0.99
   nutrients: [water, sugar, vitamin-c]
+  nutrientAmounts: { water: 880000, sugar: 84000, vitamin-c: 500 }
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 3.5
   tags: [liquid, beverage, drinkable, juice, citrus, fresh, orange-juice]

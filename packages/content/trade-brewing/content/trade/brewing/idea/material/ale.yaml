@@ -7,7 +7,7 @@ data:
   keywords: [ale, beer, brew]
   appearance: "a foamy amber ale"
   density: 1010
-  # One serving, kg (the unit of its label and its dose): a pint, near enough — 500 ml at 1010 kg/m³.
+  # One serving, kg (the unit of its dose): a pint, near enough — 500 ml at 1010 kg/m³.
   servingKg: 0.505
   thermalConductivity: 0.5
   specificHeat: 3800
@@ -22,7 +22,7 @@ data:
   tags: ["liquid", "beverage", "drinkable", "alcoholic", "beer", "ale", "light-sensitive"]
   nutrientAmounts:
     carb: 13000
-    # Residual sugar (g/L) — what cask conditioning referments into
+    # Residual sugar (8 g in a liter) — what cask conditioning referments into
     # the sparkle (P9).
-    sugar: 8
+    sugar: 7900
     water: 920000

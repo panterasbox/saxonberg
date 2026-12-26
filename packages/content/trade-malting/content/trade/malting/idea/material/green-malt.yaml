@@ -28,5 +28,5 @@ data:
     carb: 420000
     protein: 70000
     fat: 12000
-    sugar: 60
+    sugar: 60000
   tags: [liquid, food, grain, green-malt]

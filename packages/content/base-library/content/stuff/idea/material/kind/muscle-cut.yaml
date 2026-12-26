@@ -10,6 +10,8 @@ data:
   electricalConductivity: 0.2
   hardness: 2
   nutrients: [protein, water, fat]
+  # The lean itself. A cut's own marbling is its `composition`, and adds to this.
+  nutrientAmounts: { water: 740000, protein: 200000, fat: 30000 }
   smells: [{ aroma: /base-library/aromas/food/flesh/raw-meat, strength: 60 }]
   specificHeat: 3500
   spoilActivationEnergy: 80000

@@ -88,20 +88,57 @@ moved here; every `Creature` composes the mixin). Intake fills a
   and the excess refused; `ingest` returns the litres accepted (the bulk
   `result.applied` shape). No separate overeat mechanic.
 
-`ingest` fans the material's tags through **`routeTag`** — a private
-static switch over a curated vocabulary (NOT a registry): `water` →
-hydration, `carb`/`sugar` → fast satiation, `fat` → slow satiation,
-`protein` → the **inert tissue-repair seam** (absorbs out of its pool but
-delivers nowhere until vitals healing is driven). Each tag drains toward
-its target at **its own rate** — so the vomit window and "eat before the
-march" (intake arrives gradually) fall out for free. Toxin tags
-(`material.getToxicity()`) add their dose to the pool too (below).
+`ingest` fans what the food holds through **`routeTag`**, a curated table (NOT
+a registry): `water` → hydration, `carb`/`sugar` → fast satiation, `fat` → slow
+satiation, `protein` and `vitamin-c` → their own stocks, `caffeine` → the
+bladder. Each drains toward its target at **its own rate**, so the vomit window
+and "eat before the march" (intake arrives gradually) fall out for free. Toxin
+tags (`material.getToxicity()`) add their dose to the pool too (below).
+
+### ⭐⭐ Nutrition counts amounts
+
+`nutrientAmounts` is **mg in a kilogram** of the material, on every row and for
+every reader: what it feeds, the label, the residue, the milk that makes curd,
+the sugar a must ferments. (Until food-and-drink W3 a tag fed by its presence,
+the label read the same figures as per serving, and ferments read them as grams
+a liter.) What a mouthful adds is
+
+    yieldPerLitre × litres × min(RICHNESS_CAP, amount ÷ referenceMgPerKg)
+
+over the record's parts at their share of the mass (`Metabolic.richnessOf`).
+
+| route | reference, mg/kg | set by |
+|---|---|---|
+| `carb` · `sugar` | 90,000 | the plated stew (49 g carbohydrate, 18 g fat, 45 g protein a kilogram): its 0.4 L still gives 24 satiation |
+| `fat` | 60,000 | the same energy a point as carbohydrate (9 kcal a gram against 4) |
+| `protein` | 45,000 | the same stew: 28 |
+| `water` | 1,000,000 | water |
+| `vitamin-c` | 265 | one orange restores ~29 %, past the 15 % that clears scurvy |
+| `caffeine` | 400 | a cup of coffee |
+
+Rich food counts for at most twice a plain one, liter for liter: a stomach holds
+what it holds. A listed nutrient with no amount reads as a plain one's worth;
+`lint:producers` arm N keeps shipped rows from relying on that. ⭐ Every amount
+counts, whether or not the row lists the tag, so a roast's fat fills you.
+
+### ⭐ A bite takes its own weight
+
+`Bite` (`lib/metabolism/Bite.ts`) is the one arithmetic for how much a mouth
+takes: `eat`, a fed animal (`Bonded.eatFood`) and `taste` all ask it. A portion
+stops at `eating.portionKg` (0.4 kg) or at `EAT_PORTION_LITRES` of room, whichever
+comes first, and never past what there is: 0.4 kg of roast, 112 g of bread, one
+egg. The rest of the food stays (`Tangible.takeBite`), lighter by exactly that,
+with the bite mark on a `Provision`; a remainder under a tenth of a bite goes
+with it. A dish gives `min(0.4 L, held)`. ⭐ All or nothing:
+`Metabolic.roomFor('solid')` is asked first, so *too full* swallows nothing. The
+bite is its own host for a dose, so a loaf's poisons are met once however many
+bites it takes.
 
 `BulkableApi.ingest` (liquid) and `BulkableApi.ingestSolid` (solid) are
 the two Api bridges; `eat`/`vomit` ride `cmd/bulk/` like `drink`/`sip`.
 Both accept an optional **`BulkPayload`** (a derived blend's
 per-instance face — see [bulk.md](./bulk.md)): when present, its
-`nutrients`/`toxicity`/`name` speak for the meal and the slot's generic
+parts speak for the meal and the slot's generic
 base material only supplies physics — so a derived stew nourishes as
 the sum of what actually went into the pot (macros in = macros out),
 with zero per-dish Material rows.
@@ -256,11 +293,11 @@ the felt curve at the margins; the basal end is the body's day.
 ### Inspectable nutrition data + the label
 
 `Material` carries the real, inspectable profile: `nutrientAmounts`
-(tag → mg/serving, a serving being the row's `servingKg` — else a quarter
-litre at its density, `MaterialApi.servingKgOf`) and `toxicity` reshaped to **`ToxinTag[]`**
-(`{type, amount}` — a list of flat objects, default-Hydrator round-trip
-like `composition`). The tags drive routing; the amounts are
-education-by-reference data. The **render** is `NutritionLabelMixin`
+(tag → mg in a kilogram) and `toxicity` reshaped to **`ToxinTag[]`**
+(`{type, amount}` per SERVING — the row's `servingKg`, else a quarter liter at
+its density, `MaterialApi.servingKgOf` — a list of flat objects,
+default-Hydrator round-trip like `composition`). The label prints what is in the
+piece or the vessel in front of you: an egg's six grams of protein. The **render** is `NutritionLabelMixin`
 (`lib/metabolism/NutritionLabel.ts`) — an **opt-in consumable affordance**
 that appends the label to the host's long description via the
 `markupAugmenter` seam (the same mechanism bulk puddles and detail-keys

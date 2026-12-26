@@ -8,7 +8,7 @@ data:
   keywords: [liqueur, bitter-liqueur, bitter]
   appearance: a dark, herbal bitter liqueur
   density: 1060
-  # One serving, kg (the unit of its label and its dose): one 30 ml measure at 1060 kg/m³.
+  # One serving, kg (the unit of its dose): one 30 ml measure at 1060 kg/m³.
   servingKg: 0.0318
   thermalConductivity: 0.4
   specificHeat: 3300

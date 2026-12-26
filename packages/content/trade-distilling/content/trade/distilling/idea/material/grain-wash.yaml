@@ -13,7 +13,7 @@ data:
   keywords: [wash, grain, "grain wash"]
   appearance: "a pale, sharply sour wash"
   density: 1008
-  # One serving, kg (the unit of its label and its dose): a litre of wash at 1008 kg/m³.
+  # One serving, kg (the unit of its dose): a litre of wash at 1008 kg/m³.
   servingKg: 1.008
   toxicity:
     # ~8% ABV: the dose is grams of ethanol per serving (a litre × 0.08 × 789 g/L).

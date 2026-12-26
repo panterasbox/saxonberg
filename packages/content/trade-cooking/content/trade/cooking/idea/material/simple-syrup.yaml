@@ -21,5 +21,6 @@ data:
   spoilActivationEnergy: 40000
   waterActivity: 0.8
   nutrients: ["sugar", "water"]
+  nutrientAmounts: { sugar: 500000, water: 500000 }
   electricalConductivity: 0.01
   tags: ["liquid", "food", "syrup", "simple-syrup", "sweetener"]

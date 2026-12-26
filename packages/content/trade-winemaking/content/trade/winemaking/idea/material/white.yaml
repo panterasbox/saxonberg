@@ -5,13 +5,13 @@ data:
   keywords: [white, wine]
   appearance: "a pale, cold white wine"
   density: 992
-  # One serving, kg (the unit of its label and its dose): a 150 ml glass at 992 kg/m³.
+  # One serving, kg (the unit of its dose): a 150 ml glass at 992 kg/m³.
   servingKg: 0.1488
   nutrients: ["water", "sugar"]
-  # Residual sugar (g/L, demi-sec) — what bottle conditioning converts
+  # Residual sugar (20 g in a liter, demi-sec) — what bottle conditioning converts
   # into the sparkle (fermentation P5).
   nutrientAmounts:
-    sugar: 20
+    sugar: 20200
     water: 860000
   toxicity:
     - { type: alcohol, amount: 13 }

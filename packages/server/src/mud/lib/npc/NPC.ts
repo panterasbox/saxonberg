@@ -573,6 +573,15 @@ export class NPC extends NPCBase {
     // for standing made a parched porter wait a whole unwatched beat).
     await this.riseFromBed();
     if (kind === 'cold' && (await this.dress())) return true;
+    if (kind === 'hunger') {
+      // A loaf is several meals (food-and-drink D8): the rest of the one it
+      // bought comes before buying another.
+      const kept = this.keptMeal();
+      if (kept) {
+        await self.forceCommand(`eat #${kept.stuffId}`);
+        return true;
+      }
+    }
     const target = await this.answerFor(kind);
     if (!target) return false;
     if (!this.goToAnswer(target)) return false;
@@ -1053,6 +1062,22 @@ export class NPC extends NPCBase {
           // @quiet the pegs row standing twice is no one peg board — none
         }
       }
+    }
+    return null;
+  }
+
+  /** Food of its own that it is carrying and that has not turned, or null. */
+  private keptMeal(): Stuff | null {
+    const self = this as unknown as Stuff;
+    if (!MixinApi.isContainer(self)) return null;
+    for (const item of self.getCarriedContents()) {
+      const m = MixinApi.isTangible(item) ? item.getMaterial() : null;
+      if (!m || !MixinApi.hasEdibility(m) || !(m.hasTag('bread') || m.hasTag('food'))) continue;
+      if (!MixinApi.isChattel(item)) continue;
+      const owner = item.stampedOwner();
+      if (owner?.kind !== 'player' || owner.templatePath !== self.getIdentityPath()) continue;
+      if (MixinApi.isFresh(item) && item.getFreshnessBand() !== 'fresh') continue;
+      return item;
     }
     return null;
   }

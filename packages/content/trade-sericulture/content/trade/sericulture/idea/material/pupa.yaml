@@ -13,6 +13,7 @@ data:
   spoilActivationEnergy: 80000
   waterActivity: 0.96
   nutrients: ["protein", "fat", "water"]
+  nutrientAmounts: { water: 760000, protein: 140000, fat: 80000 }
   tastes: [{ type: umami, amount: 4 }]
   tags: ["tissue", "animal", "organic", "edible", "once-living"]
   biologicalSource:

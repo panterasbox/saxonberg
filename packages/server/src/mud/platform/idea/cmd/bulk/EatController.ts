@@ -1,14 +1,10 @@
 /**
  * EatController — `eat X`.
  *
- * The solid analog of `drink`. Targets a discrete edible item (a Stuff
- * carrying a `Material` with `edibility === true`, gated by
- * `mustBeEdible`), hands a portion to the actor's `ingest` seam as
- * **solid** intake (filling the digestion buffer's solid sub-volume),
- * and — on full acceptance — consumes the whole item. A discrete item
- * is all-or-nothing: if the stomach is too full to take the whole
- * portion, the item survives and the actor is told they're too full (a
- * half-eaten ration is out of v1 scope).
+ * The solid analog of `drink`: it reads the request, and the ACT is the
+ * eater's (`EatingMixin.eat`) — a portion off a solid food, whose rest stays
+ * with the bite mark, or a portion out of a served dish. It words what came
+ * back. ⭐ All or nothing: too full for the portion, and nothing is eaten.
  */
 
 import MouthfulController from "./MouthfulController";
@@ -57,13 +53,8 @@ export default class EatController extends MouthfulController<EatModel> {
     }
     const withIt = outcome.utensil ? ` ${UTENSIL_PHRASE[outcome.utensil]}` : " with your fingers";
     const peersWith = outcome.utensil ? ` ${UTENSIL_PHRASE[outcome.utensil]}` : " with their fingers";
-    // ⚠ A blend's appearance carries its own article ("a thick brown
-    // stew…"), a material's does not — the live drive read "You eat the a
-    // thick brown stew".
     const wentDown = EatController.wentDownLine(outcome.liking?.word, outcome.hungerHelped === true);
-    const self = outcome.fromDish
-      ? Mml.compose`You eat ${outcome.what}${withIt}.${wentDown}`
-      : Mml.compose`You eat the ${outcome.what}${withIt}.${wentDown}`;
+    const self = Mml.compose`You eat ${outcome.what}${withIt}.${wentDown}`;
     const peers = outcome.fromDish
       ? Mml.compose`${Mml.actor(giver)} eats from ${Mml.thing(target)}${peersWith}.`
       : Mml.compose`${Mml.actor(giver)} eats ${outcome.foodName}${peersWith}.`;

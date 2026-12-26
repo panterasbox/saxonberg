@@ -12,7 +12,7 @@ data:
   specificHeat: 3700
   nutrients: ["water", "sugar"]
   nutrientAmounts:
-    sugar: 200
+    sugar: 185200
     water: 800000
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 3.3

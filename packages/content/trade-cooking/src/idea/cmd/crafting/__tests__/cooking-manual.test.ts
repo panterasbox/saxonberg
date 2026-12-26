@@ -154,17 +154,16 @@ describe('the by-hand cooking path', () => {
     // (macros in = macros out). No per-dish material row exists.
     // ⭐ The record is by mass (ceramics re-plan R1-D1), and a banked item
     // weighs what it weighed going in (R1-D7): 1.2 kg of roots and 0.4 kg
-    // of meat. These fixtures author no density, so a serving is the
-    // dial's 0.25 kg — read against the 1.6 kg that went in, the label is
-    // 4.8 servings of roots (× 17000 carb) and 1.6 of meat (× 26000).
+    // of meat. A row's amounts are per kilogram, so the label over the 1.6 kg
+    // that went in is three parts roots (17000 carb) and one of meat (26000).
     const IN_KG = 1.6;
     expect(slot.getMaterialPath()).toBe(COOKED);
     const payload = slot.getPayload()!;
     expect(BlendIdentity.nameOf(payload, null)).toBe('Hearty Stew');
     expect(BlendIdentity.appearanceOf(payload, null)).toMatch(/thick brown stew/);
     const amounts = new BlendLabel(payload, null).amounts(IN_KG);
-    expect(amounts.carb).toBeCloseTo(17000 * 4.8, 6);
-    expect(amounts.protein).toBeCloseTo(26000 * 1.6, 6);
+    expect(amounts.carb).toBeCloseTo(17000 * 0.75 * IN_KG, 6);
+    expect(amounts.protein).toBeCloseTo(26000 * 0.25 * IN_KG, 6);
     expect(payload.makeup?.map((e) => e.materialPath)).toEqual([VEG, MEAT]);
     expect(payload.makeup?.[0]?.fraction).toBeCloseTo(0.75, 9);
     expect(payload.makeup?.[1]?.fraction).toBeCloseTo(0.25, 9);
@@ -200,10 +199,10 @@ describe('the by-hand cooking path', () => {
     expect(
       BlendIdentity.nameOf(slot.getPayload()!, slot.getMaterial()),
     ).toBe('cooked fare');
-    // One veg, one 0.25 kg serving (no density authored): its own label.
+    // All veg: a quarter kilogram of it holds a quarter of its row's figure.
     expect(
       new BlendLabel(slot.getPayload()!, slot.getMaterial()).amounts(0.25),
-    ).toEqual({ carb: 17000 });
+    ).toEqual({ carb: 17000 * 0.25 });
     expect(slot.getAmount().rawValue()).toBeGreaterThan(0);
     expect(slot.getPayload()?.recipeId).toBeUndefined();
   });

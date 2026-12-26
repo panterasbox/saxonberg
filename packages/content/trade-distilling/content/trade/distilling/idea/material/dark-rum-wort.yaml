@@ -8,6 +8,6 @@ data:
   appearance: "a black, sticky-sweet wort"
   density: 1050
   nutrientAmounts:
-    sugar: 120
+    sugar: 114300
     water: 880000
   tags: ["liquid", "dark-rum-wort"]

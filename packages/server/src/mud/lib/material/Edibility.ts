@@ -90,27 +90,26 @@ export function EdibilityMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
 
     /**
      * Tagged nutrient categories (`'protein'`, `'water'`, `'sugar'`) —
-     * the tags that **drive metabolism's macro routing** (kept as bare
-     * tags for back-compat with existing seeds). The inspectable
-     * per-amount profile lives in {@link nutrientAmounts}.
+     * what this is a food FOR. How much of each it holds is
+     * {@link nutrientAmounts}, and a row states both.
      */
     protected nutrients: string[] = [];
 
     /**
-     * Inspectable nutrient amounts (tag → mg per serving, see
-     * {@link servingKg}) — the
-     * education-by-reference profile `look <food>` surfaces. Parallel
-     * to {@link nutrients}: the tags drive routing, these amounts are
-     * data + display only (no body-side machinery). A flat
-     * `Record<string, number>` → default-applier round-trip (the
+     * ⭐ How much of each nutrient is in it: tag → **mg in a KILOGRAM** of
+     * this material (bread's `carb: 500000` is half of it by weight), so a
+     * row's figures never add past 1,000,000. The one unit for every reader:
+     * what it feeds (`Metabolic.routeIntake`), the label `look` prints, what
+     * is left as waste, the milk that makes curd, the sugar a must ferments.
+     * A flat `Record<string, number>` → default-applier round-trip (the
      * `reserves` precedent), no marshaller.
      */
     protected nutrientAmounts: Record<string, number> = {};
 
     /**
      * ⭐ **What one serving of this material is, in kg** — the unit every
-     * per-serving number on this row ({@link nutrientAmounts},
-     * {@link toxicity}) is per (ceramics re-plan R1-D1). `0` = unauthored,
+     * dose on this row ({@link toxicity}) is per (ceramics re-plan R1-D1),
+     * and what a counted serving of it weighs. `0` = unauthored,
      * and the serving derives as the `nutrition.servingLitres` dial (a
      * quarter litre) at this material's density — read it through
      * `MaterialApi.servingKgOf`, never here, so the default lives in one

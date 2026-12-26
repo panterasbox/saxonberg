@@ -5,8 +5,10 @@ description: "Eat an edible item, or a meal out of the dish it came in"
 help: |
   Eat something. Two shapes, one act:
 
-    eat ration      a whole discrete item — an apple, a loaf, a ration.
-                    It is gone afterward.
+    eat ration      a portion of a solid food. Something small — an egg,
+                    an orange — is gone afterward; what is left of a
+                    loaf or a ration stays, with the bite out of it,
+                    for you to eat again or carry off.
     eat stew        a portion of a meal out of the dish it was served
                     in. The dish stays; when you have finished it, it
                     is a bowl to wash rather than a bowl that has

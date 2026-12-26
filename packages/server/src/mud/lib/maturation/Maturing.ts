@@ -23,7 +23,7 @@
  * The batch's state is a pure function of its inputs and temperature
  * history — **no resolutional randomness anywhere** (D4). The numbers
  * are derived and discoverable: starting sugar comes off the input
- * material (`nutrientAmounts.sugar`, g/L), ABV = starting sugar ×
+ * material (its row's `sugar`, in grams a liter), ABV = starting sugar ×
  * fraction converted / {@link SUGAR_G_PER_L_PER_ABV_PCT}, gravity =
  * 1 + remaining sugar × {@link GRAVITY_PER_SUGAR_G_PER_L} — so two vats
  * at two temperatures, gravity read over time, recover the profile's
@@ -782,8 +782,10 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
       this.stampMadeFrom(materialPath);
       const profile = this.matchProfile(material);
       this.maturationProfilePath = profile?.getPath() ?? '';
+      // The row states mg in a kilogram, as every food does; a ferment is
+      // reckoned in grams a liter.
       this.startingSugarGPerL = MixinApi.hasEdibility(material)
-        ? (material.getNutrientAmounts()['sugar'] ?? 0)
+        ? ((material.getNutrientAmounts()['sugar'] ?? 0) * (material.getDensity().rawValue() || 1000)) / 1e6
         : 0;
       if (profile !== null && profile.getKind() === 'culture') {
         // A culture batch is alive from the fill (harvested lees): its

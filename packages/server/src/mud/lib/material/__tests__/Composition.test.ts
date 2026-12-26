@@ -110,8 +110,6 @@ describe('⭐ a food is made of parts — the same record, by mass (R1-D1)', () 
       m.setName(name);
       m.setNutrientAmounts(amounts);
       m.setDensity(Quantity.of(570, 'kg/m³'));
-      // The mill's 100 g serving, so a 0.8 kg loaf is eight servings.
-      m.setServingKg(0.1);
       return m;
     }, path);
   }
@@ -144,7 +142,7 @@ describe('⭐ a food is made of parts — the same record, by mass (R1-D1)', () 
 
   it('a makeup with no parts falls straight through to the material', () => {
     const l = loaf();
-    expect(new BlendLabel(null, l.getMaterial()).amounts(0.8)).toEqual({ carb: 100 });
+    expect(new BlendLabel(null, l.getMaterial()).amounts(0.8)).toEqual({ carb: 80 });
   });
 
   it("⭐ a loaf that knows its parts reads its label off them — each part's share of its mass", () => {
@@ -153,11 +151,11 @@ describe('⭐ a food is made of parts — the same record, by mass (R1-D1)', () 
       { materialPath: ENDOSPERM, fraction: 0.8 },
       { materialPath: BRAN, fraction: 0.2 },
     ]);
-    // 0.8 × 0.8 kg = 0.64 kg of flour = 6.4 servings; 0.16 kg of bran = 1.6.
+    // 0.8 × 0.8 kg = 0.64 kg of flour; 0.16 kg of bran.
     const amounts = label(l);
-    expect(amounts.carb).toBeCloseTo(1000 * 6.4 + 200 * 1.6, 6);
-    expect(amounts.protein).toBeCloseTo(80 * 6.4 + 150 * 1.6, 6);
-    expect(amounts.fibre).toBeCloseTo(430 * 1.6, 6);
+    expect(amounts.carb).toBeCloseTo(1000 * 0.64 + 200 * 0.16, 6);
+    expect(amounts.protein).toBeCloseTo(80 * 0.64 + 150 * 0.16, 6);
+    expect(amounts.fibre).toBeCloseTo(430 * 0.16, 6);
   });
 
   it('⭐ the same loaf at half the mass reads half the label — the record is intensive', () => {

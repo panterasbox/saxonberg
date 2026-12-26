@@ -244,12 +244,10 @@ describe('the rows', () => {
         // The pinch of salt feeds nobody.
         if (part.materialPath === '/stuff/idea/material/mineral/salt') continue;
         const m = mats[part.materialPath] ?? {};
-        // ⭐ Both rows author the mill's 100 g serving, so the loaf's
-        // 0.8 kg is the eight servings these rows always meant.
-        expect(m.servingKg).toBe(0.1);
-        const servings = (part.fraction * (r.mass as number)) / (m.servingKg as number);
-        for (const [tag, mg] of Object.entries((m.nutrientAmounts ?? {}) as Record<string, number>)) {
-          out[tag] = (out[tag] ?? 0) + mg * servings;
+        // A row states its amounts per kilogram; the part weighs its share.
+        const kg = part.fraction * (r.mass as number);
+        for (const [tag, mgPerKg] of Object.entries((m.nutrientAmounts ?? {}) as Record<string, number>)) {
+          out[tag] = (out[tag] ?? 0) + mgPerKg * kg;
         }
       }
       return out;
@@ -260,14 +258,13 @@ describe('the rows', () => {
     expect(wholemeal.protein).toBeGreaterThan(white.protein ?? 0);
     expect(white.carb).toBeGreaterThan(wholemeal.carb ?? 0);
 
-    // ⭐ And the label is the one the rows showed when they authored
-    // SERVINGS (7.8 : 0.2 and 6.5 : 1.5), less the flour's hundredth that
-    // is the baker's salt (a loaf tastes of what went into it).
+    // ⭐ The label is what 0.8 kg can hold: flour and bran in the shares the
+    // miller chose, less the hundredth that is the baker's salt.
     const flour = mats['/stuff/idea/material/food/cereal/wheat-flour']!.nutrientAmounts as Record<string, number>;
     const bran = mats['/stuff/idea/material/food/cereal/bran']!.nutrientAmounts as Record<string, number>;
     for (const [name, got, f, b] of [
-      ['white', white, 7.72, 0.2],
-      ['wholemeal', wholemeal, 6.42, 1.5],
+      ['white', white, 0.772, 0.02],
+      ['wholemeal', wholemeal, 0.642, 0.15],
     ] as const) {
       for (const tag of new Set([...Object.keys(flour), ...Object.keys(bran)])) {
         const was = (flour[tag] ?? 0) * f + (bran[tag] ?? 0) * b;

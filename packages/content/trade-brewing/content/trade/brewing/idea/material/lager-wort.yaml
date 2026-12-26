@@ -8,7 +8,7 @@ data:
   appearance: "a pale, clear wort"
   density: 1038
   nutrientAmounts:
-    sugar: 85
+    sugar: 81900
     water: 910000
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 5.2

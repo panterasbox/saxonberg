@@ -251,6 +251,7 @@ it reuses or generalizes.
 | N17 | `CraftingApi.season(request)` | one Api static | *seasoning to taste* | `craft`/`mintFromBuild` are the precedent: a request object, the maker from the act |
 | N21 | `ManaOven` (`C/arcana/src/thing/ManaOven.ts`); `shedsSoil` on `FloorMixin`; `replaceableBy: 'any'`; `SensationCatalogue`, `PlaceSettingCatalogue` and their two gated accessors | class · field · value · catalogues | — | W0: probes 4, 8, 11, 3 |
 | N20 | `Portioned.takeAway` (D69); recipe key `pours` (D70) | method + schema key | *slices* | `get … from` and the menu line are shipped |
+| N22 | `Bite` (`S/lib/metabolism/Bite.ts`); `Metabolic.roomFor(phase)` | value class · method | — | W3. *Genuinely new*: D8 asks `eat` and `eatFood` to share the arithmetic and `taste` had a third copy; searched `S/lib/metabolism`, `Bulkable`, `Quantity`. `roomFor` is `ingest`'s own cap, named |
 | N18 | `testharness palate-stage` · `testharness body-need`; `scripts/flavor-census.ts` | test tools | — | tools the drive owes (see *Test & gate strategy*) |
 | N19 | setting `sleep.fairNight`; settings `eating.*` | settings rows | — | dials beside the shipped `sleep.goodNight` |
 
@@ -548,10 +549,13 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
   `referenceMgPerKg` is one number per route, fitted so the reference stew at 0.4 L yields what it yields today;
   `basal-pin.test` and `Metabolic.day.test` are the contract and are not edited. A row that states `nutrients` with
   no `nutrientAmounts` is refused by `lint:producers` arm N (census at W3, zero by W13): no quiet default (P3).
+  ⚠ **Re-planned in W3:** the amounts turned out to be mg per **kilogram** (they were read as per serving, and as g/L by ferments), every
+  amount counts whether or not its tag is listed, and two references are not the stew's. See *W3 done*.
 - **D8 — Portions by mass; food is conserved.** `eat` takes a portion in kilograms: a `Portioned` whole gives
   `mass / portions`; any other solid gives `min(mass, eating.portionKg)` (0.4 kg); a dish gives
   `min(0.4 L, held)` as today. The litres handed to digestion are `kg / density`. What is not eaten stays, with its
   bite mark (`Provision.takeBite`). An egg (50 g) fills like 50 g.
+  ⚠ **Re-planned in W3:** a solid also stops at 0.4 L of room. By weight alone a bite of bread was 1.4 L of a 1.5 L stomach.
 - **D9 — The flavor census.** `packages/server/scripts/flavor-census.ts` (a script, test-bootstrapped, not a gate)
   mints every shipped food material and the one-shot output of every food recipe from reference inputs, and writes
   each one's taste and smell words, liking for a fixed seed, and macro amounts to
@@ -1173,7 +1177,7 @@ it* and the malting floor takes no by-hand build, so a player has no way to lear
 | | yellow ochre · stock | ochre clay, sold and never dug: a band on a deposit, W11 |
 | | lead white · stock | a lead-white cake, sold and never made: the stack process has no recipe. Not food. **Parked** |
 | **W13b** (T 1) | dog loaf · meal | bone meal is a soil material: give it an edible class, or change the loaf |
-| **W3–W13** (N 47) | 47 food materials | an amount for each nutrient they list |
+| ~~W3–W13~~ (N 0) | closed in W3 | every food states an amount for each nutrient it lists |
 
 ◆ W12's list did not name these two; its acceptance (*every one of the 26 bar lines' slots*) already covers them. The arm A total:
 2 + 26 + 4 = 32.
@@ -1300,6 +1304,68 @@ already read. W2 lead check: `lint:folders`, `:reachability`, `:bills`, `:produc
 `S/lib/material/Tangible.ts`, material rows missing amounts. *Tests:* `basal-pin`, `Metabolic.day`, `.macro`,
 `Bonded`, `ManaPotion`, `pets-brains` unchanged and green; new: an egg feeds as 50 g; a loaf eaten once is still a
 loaf. *Depends on:* W2. *Commit:* `feat(food): nutrition by amount; a bite takes its own weight`.
+
+**W3 done (2026-12-25).** A mouthful feeds by the milligrams it holds, and a bite takes its own weight. `basal-pin`, `Metabolic.day`,
+`.macro`, `Bonded`, `ManaPotion` and `pets-brains` are green and unedited. Arm N is **0** (was 47), so W13 has nothing left there.
+`lint:material-classes` is pinned at **6948**: ⚠ the larder waves have **39 fewer gaps than the 6987 they were planned against, all
+already banked**. A new food row must state its own figures, on the food kinds, or the gate stops it.
+
+*Re-planned here, because the premise was wrong:*
+- **D7's unit.** The rows are authored in **mg per kilogram** (egg 126,000 mg of protein is 12.6 %), but the label read them as per serving
+  (a hundred grams of flour held 810 g of starch) and ferments read `sugar` as grams a liter. One unit now, for every reader: the label
+  prints what is in the piece, and `Maturing` multiplies by density. Fifteen ferment rows went from g/L to mg/kg (wort 90 → 86,500); their
+  gravity and alcohol are the same to three figures. This closes the deferred line in ceramics.md.
+- **Every amount counts, listed or not.** `nutrients` says what a food is for; a roast's 9 % fat fed nobody because its row lists only
+  protein. The stew's fat counts too, so the fuels were fitted as one ladder by energy: **carb and sugar 90,000, fat 60,000** mg/kg (60 points
+  at 4 kcal, 90 at 9). The stew gives 24 food and 28 protein a portion, as before. Its water is 42, not 48: **water's reference is water**.
+- **Vitamin C is fitted to one orange**, not to a portion of oranges: a 180 g orange must still clear scurvy (the shipped drive). 265 mg/kg.
+- **D8's bite stops at 0.4 kg or 0.4 L of room, whichever comes first.** By weight alone a bite of bread is 1.4 L and the second is refused.
+  Now it is 112 g, eight bites to a loaf, which is also W7's slice. An animal's bite is unchanged but for food denser than water (0.4 kg of meat, not 0.42).
+
+*Fixed on the way:*
+- *Too full* used to digest what fitted and then refuse, so a full stomach fed free. The room is asked first; a refusal takes nothing and
+  teaches the palate nothing.
+- A bite carries its own share of a food's poisons. An animal's bite of a carcass used to carry the whole carcass's.
+- A soaked crust loses the water that is in the bite, instead of the rest turning its water into bread.
+- *You eat the risen and browned, hollow when you knock it with your fingers.* The line used the material's description. It uses the
+  food's name now, as the approved line does: *You eat the loaf of white bread with your fingers.*
+- ⚠ **An NPC finishes the loaf it bought before it buys another** (`NPC.keptMeal`), or every meal would have left seven eighths of a loaf in its
+  pockets. W15 keeps this when it writes `chooseFare`.
+- Alcohol in a drink is no longer counted as residue for the bowel, now that wines and washes state their water.
+
+*Rows with a new figure:* `kind/water`, ice, flesh, muscle, fruit flesh, plant tissue, the muscle cut's kind (3 % fat in the lean itself; eleven rows lose
+their copies, since the marbling is their `composition`), cooked fare, both draughts, the seven bottling drinks, cask ale, coffee, tea, simple syrup, sugar,
+the wash kind, the wine kind, the four fresh juices, mulberry leaf, pupa, wine vinegar. **Corrected:** cane juice held 48 % sugar and its own comment said
+a sixth (16 % now; the raw liquor states the 48 %); malt, grist and green malt held 80 mg of sugar in a kilogram (8 %, 8 % and 6 %); maple sap summed past a kilogram.
+
+*The census, read* (`flavor-census-after-w3.md`; its last column now ends with what one sitting feeds). **No taste, smell or liking changed.** What
+one sitting feeds, in points of food (three plain meals are 24 each):
+
+| food | before | after | why it is right |
+|---|---|---|---|
+| stew, roasted roots | 24 | 24 | the reference |
+| roast, seared cut | 0 | 54 | meat has fat; a man used to starve on roasts |
+| bread, dough, flour | 24 | 48 | ten times the stew's starch, held at twice |
+| trail ration | 24 | 120 | half starch, a fifth fat: 340 g is a day's food on the road |
+| sausage | 36 | 69 | mostly fat |
+| sugar, honey, syrup | 24 | 48 | all fuel, held at twice |
+| butter, oil, tallow | 36 | 72 | the same |
+| milk | 60 | 33 | it is nine tenths water |
+| whey, skim milk | 60 | 15 | what is left when the fat is gone |
+| a lemon's flesh | 24 | 7 | hardly any sugar |
+| stewed fruit | 24 | 2 | two cherries in a cup of water (W6's weights) |
+| an orange, one | 24 | 11 | it weighs 180 g |
+| an egg, one | 36 | 9 | it weighs 60 g |
+| beer, a pint | 48 | 6 | the starch became alcohol |
+| custard · creamed mash · broth | 60 · 60 · 0 | 40 · 56 · 22 | by their milk and fat, and the meat's |
+
+⚠ **People need less food than they did.** A loaf is seven or eight meals and was one, so a town's hungry hands buy about an eighth of the bread they did
+(lens 6). Nothing depends on that demand in a drive; W15 and the soak read it.
+⚠ **One berry is one berry:** a cranberry is 2 g and an olive 4. Nothing edible stacks today, so there is no stack to split; if W11 or W13 ships a food
+that stacks, `eat` must split one unit off first, since `takeBite` would lighten every unit.
+
+*For W7:* `Eating.eat`'s solid arm makes one `Bite` and calls `takeBite`; a portioned whole answers its own weight at that line. *For W4:* a spoiled batch's
+formed poison is still a whole dose per bite, not its share, because a piece has nowhere to keep an amount.
 
 **W4 — heat changes flavor.** D10–D15. *Files:* `S/lib/material/{Kinetics,KineticRecord,Composition,Mixture}.ts`,
 `S/lib/thermal/{Thermal,ThermalDose}.ts`, `S/platform/idea/api/{MaterialLogic,BulkableLogic,CraftingLogic}.ts`,
@@ -1433,7 +1499,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W0~~ | done | 50 min | measured: one agent, one boot (10 min 48 s at load 15–19), the 28 ratchet gates 11 min in sequence |
 | ~~W1~~ | done | 80 min | measured: about 25 of it waiting for a free `tsc` and a loaded box. Server `tsc` 7 min and it needs an 8 GB heap (4 GB dies); one boot 9 min; `test:near` with a gate script touched runs every gate test, about 14 min |
 | ~~W2~~ | done | 2 h 05 min | measured: server `tsc` 4–6 min (once blocked by a sibling's); `test:near` 25 min on a loaded box (585 files); 18 packs' vitest 11 min; one owned wire world 6 min to boot after `reset:db`, then `WIRE_KEEP_WORLD=1` and `WIRE_SERVER_URL` to try again without a boot |
-| W3–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min |
+| ~~W3~~ | done | about 1 h 25 min | measured: server `tsc` 6 min 17 s; 15 packs' vitest 15 min one after another; the census 1 min 30 s; one boot after `reset:db` 12 min beside `test:near`; `test:near` 26 min (786 files) |
+| W4–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 

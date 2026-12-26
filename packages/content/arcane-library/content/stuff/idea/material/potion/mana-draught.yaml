@@ -25,6 +25,8 @@ data:
   # absorb, carb for the slow — both land on satiation, which is what
   # the mana consumer draws down.
   nutrients: [water, sugar, carb]
+  # As rich in each as a plain food is: what a dose feeds is what it always fed.
+  nutrientAmounts: { water: 780000, sugar: 90000, carb: 90000 }
   tags: [liquid, drinkable]
   deliveryEfficiency: 1
   dose:

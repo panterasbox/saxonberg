@@ -26,4 +26,5 @@ data:
   spoilActivationEnergy: 80000
   waterActivity: 0.99
   nutrients: ["protein", "water"]
+  nutrientAmounts: { water: 750000, protein: 210000, fat: 20000 }
   tags: ["tissue", "animal", "muscle", "organic", "living", "edible"]

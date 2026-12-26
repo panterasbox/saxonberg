@@ -9,4 +9,5 @@ data:
   thermalConductivity: 0.5
   specificHeat: 3800
   nutrients: ["water"]
+  nutrientAmounts: { water: 999000 }
   tags: ["liquid", "beverage", "drinkable", "soda", "soda-water", "mixer", "carbonated"]

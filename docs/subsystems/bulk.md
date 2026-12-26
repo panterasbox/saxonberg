@@ -103,7 +103,8 @@ bowl, and a pour into a non-empty pot dropped the source's parts.
 material's `servingKg` (`MaterialApi.servingKgOf`: the row's authored
 serving, else the `nutrition.servingLitres` dial — a quarter litre — at
 its density). So every reader that scales by servings takes the HOST's
-mass: `BlendLabel.amountsOf` / `toxicityOf`, `MaterialApi.blendToxicity`,
+mass: `BlendLabel.toxicity`, `MaterialApi.blendToxicity` (nutrients are per
+kilogram and take the mass directly, `BlendLabel.amounts`),
 and the ingest (`Metabolic.ingest(…, hostKg)`, the mass of the glass or
 the loaf BEFORE the draw). A full martini is gin 19 + vermouth 7; a
 half-drunk one is 13; a spirit's `servingKg` is its bar measure, so a

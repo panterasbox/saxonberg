@@ -82,9 +82,10 @@ describe('the dairying rows', () => {
       for (const slot of (row as { inputSlots: Array<{ category: string }> }).inputSlots) {
         expect(tags.has(slot.category), `${file}: ${slot.category}`).toBe(true);
       }
-      // ⚠ Every heated recipe bounds its heat (lint:doneness).
+      // A heat ceiling, where a recipe has one, is above the heat it asks for.
+      // Milk and whey have none: they stop at their own boil (`lint:doneness`).
       const r = row as { requiresHeatK?: number; maxHeatK?: number };
-      if ((r.requiresHeatK ?? 0) > 0) expect(r.maxHeatK, file).toBeGreaterThan(r.requiresHeatK!);
+      if (r.maxHeatK !== undefined) expect(r.maxHeatK, file).toBeGreaterThan(r.requiresHeatK ?? 0);
     }
   });
 

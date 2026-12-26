@@ -22,7 +22,7 @@ data:
   keywords: [grist, grits, malt]
   appearance: husk and meal together, pale from the kiln
   density: 580
-  # One serving, kg (the unit of its label and its dose): 100 g — the mill's serving.
+  # One serving, kg (the unit of its dose): 100 g — the mill's serving.
   servingKg: 0.1
   specificHeat: 1850
   thermalConductivity: 0.15
@@ -33,5 +33,5 @@ data:
   waterActivity: 0.45
   spoilActivationEnergy: 45000
   nutrients: ["carb", "sugar"]
-  nutrientAmounts: { water: 40000, carb: 730000, protein: 100000, fat: 20000, sugar: 80 }
+  nutrientAmounts: { water: 40000, carb: 730000, protein: 100000, fat: 20000, sugar: 80000 }
   tags: ["food", "grist", "brewing", "feed"]

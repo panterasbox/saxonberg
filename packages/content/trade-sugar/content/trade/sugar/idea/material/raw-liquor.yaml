@@ -13,3 +13,4 @@ data:
   tags: ["liquid", "food", "raw-liquor"]
   solidsKgPerL: 0.6
   waterActivity: 0.9
+  nutrientAmounts: { sugar: 480000, water: 500000 }

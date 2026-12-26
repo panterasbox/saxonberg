@@ -1,6 +1,7 @@
 /**
- * EatingMixin — ⭐ **the act of eating**: a whole edible item (eaten and
- * gone) or a portion out of a served dish (the dish emptied, kept), the
+ * EatingMixin — ⭐ **the act of eating**: one {@link Bite} off a solid food
+ * (what is left stays, with the bite mark) or a portion out of a served dish
+ * (the dish emptied, kept), the
  * first clean utensil used and dirtied, crumbs on the floor and grease on
  * bare fingers (cleanliness D6). The `eat` verb is contributed here and
  * only words the {@link EatOutcome}.
@@ -20,12 +21,12 @@ import type { CommandContributions } from "../../api/command";
 import type { Stuff } from "../stuff/Stuff";
 import type { Liking } from "../perception/Flavor";
 import { MixinApi } from "../../api/mixin";
-import { StuffApi } from "../../api/stuff";
 import { CraftingApi } from "../../api/crafting";
 import { BulkableApi } from "../../api/bulk";
 import { Freshness } from "../material/Freshness";
 import { UTENSIL_KINDS, type UtensilKind } from "../bulk/Cutlery";
 import { METABOLIC_DEFAULTS, type Metabolic } from "./Metabolic";
+import { Bite } from "./Bite";
 import { DirtKinds } from '../cleanliness/DirtKind';
 
 
@@ -41,12 +42,12 @@ export type EatOutcome =
   | { ok: false; reason: 'airway'; line: string }
   | {
       ok: true;
-      /** Out of a dish (emptied, kept) or a whole item (eaten, gone). */
+      /** Out of a dish (which is kept) or off the food itself. */
       fromDish: boolean;
-      /** What was eaten, as the sentence wants it (a blend carries its own
-       * article; a material's does not). */
+      /** What was eaten, article and all: a blend's own words (`a thick brown
+       * stew`), or the food itself (`the lean loaf`). */
       what: string;
-      /** The food's presentation, captured before a whole item is gone. */
+      /** The food's presentation, captured before the last of it is gone. */
       foodName: string;
       /** How it went down for this person; absent on a body with no palate. */
       liking?: Liking;
@@ -59,9 +60,10 @@ export type EatOutcome =
 /** The public surface: the eater's act. */
 export interface Eating {
   /**
-   * ⭐ Eat `food`: a whole edible item (all-or-nothing — eaten and gone), or
-   * a portion out of a served dish (the dish emptied, not destroyed). The
-   * first clean utensil among `utensils` is used and dirtied; eating leaves
+   * ⭐ Eat a portion of `food`: off a solid, as much as one sitting takes and
+   * no more than there is; out of a served dish, a portion of what it holds
+   * (the dish is kept). All or nothing: a stomach without room for the portion
+   * refuses it, and nothing is lost. The first clean utensil among `utensils` is used and dirtied; eating leaves
    * crumbs on the floor, and grease on bare fingers (cleanliness D6).
    */
   eat(food: Stuff, utensils?: readonly Stuff[]): Promise<EatOutcome>;
@@ -112,13 +114,17 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
     public async eat(food: Stuff, utensils: readonly Stuff[] = []): Promise<EatOutcome> {
       const self = this as unknown as Stuff;
       // ⭐ Under the water nothing goes in by mouth but the water (D29).
-      const ingest = (this as unknown as Metabolic).canIngest();
+      const body = this as unknown as Metabolic;
+      const ingest = body.canIngest();
       if (!ingest.ok) return { ok: false, reason: 'airway', line: ingest.line };
-      const portionL = METABOLIC_DEFAULTS.EAT_PORTION_LITRES;
-      // ⭐ The mouthful is the palate's (mind D14) — the same read `drink` takes.
+      const roomFor = (litres: number): boolean => body.roomFor('solid') >= litres - 1e-9;
+      // ⭐ The mouthful is the palate's (mind D14) — the same read `drink`
+      // takes, once the body has room for it: a refusal teaches it nothing.
       const palate = MixinApi.isPalate(self) ? self : null;
-      const savor = palate?.takeMouthful(food) ?? null;
-      const wentDown = savor && palate ? { liking: savor.liking, hungerHelped: palate.hungerRaises() } : {};
+      const mouthful = (): Pick<Extract<EatOutcome, { ok: true }>, 'liking' | 'hungerHelped'> => {
+        const savor = palate?.takeMouthful(food) ?? null;
+        return savor && palate ? { liking: savor.liking, hungerHelped: palate.hungerRaises() } : {};
+      };
       // ⭐ A cooked meal is a bulk blend in a claimed dish: serve from the
       // slot rather than swallowing the crockery, and EMPTY the dish — a
       // bowl you have finished is a bowl to wash.
@@ -128,36 +134,33 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
         const material = slot.getMaterial();
         const payload = new Freshness(slot).ingestPayload();
         const what = CraftingApi.blendAppearance(payload, material) || 'it';
-        const portion = Math.min(portionL, slot.getAmount().rawValue());
-        const accepted = BulkableApi.ingestSolid(
-          self,
-          material,
-          portion,
-          payload,
-          slot.getMassKg(),
-        );
-        if (accepted < portion - 1e-9) return { ok: false, reason: 'too-full' };
+        const portion = Math.min(METABOLIC_DEFAULTS.EAT_PORTION_LITRES, slot.getAmount().rawValue());
+        if (!roomFor(portion)) return { ok: false, reason: 'too-full' };
+        const wentDown = mouthful();
+        BulkableApi.ingestSolid(self, material, portion, payload, slot.getMassKg());
         const utensil = this.claimUtensil(utensils);
-        BulkableApi.transfer(slot, null, { kind: 'measure', litres: accepted, mode: 'lenient' });
+        BulkableApi.transfer(slot, null, { kind: 'measure', litres: portion, mode: 'lenient' });
         this.leaveCrumbs(utensil !== null);
         return { ok: true, fromDish: true, what, foodName: food.getPresentation(), utensil, ...wentDown };
       }
       const material = MixinApi.isTangible(food) ? food.getMaterial() : null;
-      if (!material || !MixinApi.hasEdibility(material)) {
+      if (!MixinApi.isTangible(food) || !material || !MixinApi.hasEdibility(material)) {
         return { ok: false, reason: 'not-edible' };
       }
+      const bite = new Bite(food.getMass().rawValue(), material, 'portion');
+      if (!roomFor(bite.litres)) return { ok: false, reason: 'too-full' };
+      const wentDown = mouthful();
       // The food synthesizes its own payload (`Fresh.ingestPayload`) — the
-      // same answer for every mouth.
+      // same answer for every mouth. ⭐ The bite is its own host: what it
+      // poisons with is its share, so the loaf's whole dose is met once,
+      // however many bites it takes.
       const payload = MixinApi.isFresh(food) ? food.ingestPayload() : null;
-      const hostKg = MixinApi.isTangible(food) ? food.getMass().rawValue() : undefined;
-      const accepted = BulkableApi.ingestSolid(self, material, portionL, payload, hostKg);
-      // A discrete item is all-or-nothing: only a full portion consumes it.
-      if (accepted < portionL - 1e-9) return { ok: false, reason: 'too-full' };
-      const what = material.getAppearance() || material.getName() || 'it';
+      BulkableApi.ingestSolid(self, material, bite.litres, payload, bite.kg);
       const utensil = this.claimUtensil(utensils);
       this.leaveCrumbs(utensil !== null);
+      const what = food.presentationPhrase().definite();
       const foodName = food.getPresentation();
-      await StuffApi.destruct(food);
+      await food.takeBite(bite.kg);
       return { ok: true, fromDish: false, what, foodName, utensil, ...wentDown };
     }
   };

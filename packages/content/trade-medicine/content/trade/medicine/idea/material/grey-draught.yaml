@@ -10,7 +10,7 @@ data:
   keywords: [grey-draught, draught, anaesthetic, greywort]
   appearance: a cloudy grey infusion
   density: 1000
-  # One serving, kg (the unit of its label and its dose): a 250 ml draught at 1000 kg/m³.
+  # One serving, kg (the unit of its dose): a 250 ml draught at 1000 kg/m³.
   servingKg: 0.25
   toxicity:
     - { type: anaesthesia, amount: 4 }

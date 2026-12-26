@@ -16,8 +16,5 @@ data:
   keywords: [breast, white]
   work: 0.1
   waterActivity: 0.99
-  nutrientAmounts:
-    water: 740000
-    protein: 200000
   composition:
     - { materialPath: /stuff/idea/material/organic/animal-fat, fraction: 0.03 }

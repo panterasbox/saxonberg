@@ -32,5 +32,5 @@ data:
     carb: 730000
     protein: 100000
     fat: 20000
-    sugar: 80
+    sugar: 80000
   tags: [solid, food, grain, malt]

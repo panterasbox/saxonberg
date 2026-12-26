@@ -15,7 +15,7 @@ data:
   nutrients: ["water", "alcohol", "sugar"]
   nutrientAmounts:
     alcohol: 11000
-    sugar: 30
+    sugar: 29700
     water: 860000
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 3.7

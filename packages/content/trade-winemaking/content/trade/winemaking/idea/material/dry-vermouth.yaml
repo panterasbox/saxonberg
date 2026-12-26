@@ -7,7 +7,7 @@ data:
   keywords: [dry, vermouth]
   appearance: "pale straw-gold vermouth"
   density: 990
-  # One serving, kg (the unit of its label and its dose): one 10 ml measure — a martini's at 990 kg/m³.
+  # One serving, kg (the unit of its dose): one 10 ml measure — a martini's at 990 kg/m³.
   servingKg: 0.0099
   toxicity:
     - { type: alcohol, amount: 7 }

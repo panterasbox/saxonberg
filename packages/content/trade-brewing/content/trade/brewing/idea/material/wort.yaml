@@ -1,6 +1,6 @@
 # Wort — mashed malt sugars in water, the ale ferment's must. Boiled
 # and therefore STERILE (D14): a brewer pitches a culture or leaves the
-# vat open for wild flora and takes the lag. Sugar in g/L (D4).
+# vat open for wild flora and takes the lag. 90 g of sugar in a liter (D4).
 extends: /stuff/idea/material/kind/wort
 data:
   name: wort
@@ -8,6 +8,6 @@ data:
   appearance: "a sweet amber wort, still steaming faintly"
   density: 1040
   nutrientAmounts:
-    sugar: 90
+    sugar: 86500
     water: 905000
   tags: ["liquid", "wort"]

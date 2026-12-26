@@ -21,4 +21,5 @@ data:
   spoilActivationEnergy: 65000
   waterActivity: 0.97
   nutrients: ["sugar", "water", "fiber"]
+  nutrientAmounts: { water: 850000, sugar: 110000, fiber: 20000 }
   tags: ["tissue", "plant", "fruit", "mixture", "organic", "edible"]

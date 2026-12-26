@@ -224,6 +224,13 @@ settings:
   - key: sleep.goodNight
     value: "1.5"
 
+  # Eating — the most one `eat` takes off a solid food (kg), and what `taste`
+  # takes of anything. A light food stops sooner, at the room it takes up.
+  - key: eating.portionKg
+    value: "0.4"
+  - key: eating.tasteKg
+    value: "0.01"
+
   # Endurance % a projected step may not leave the body under — the
   # double-shift refusal ("You're too tired for that.").
   - key: exertion.exhaustionFloorPct

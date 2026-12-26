@@ -95,6 +95,8 @@ function apple(loc: Stuff): Stuff {
   t.setMaterial(
     StuffApi.findByTemplatePath<Material>(APPLE) as unknown as Material,
   );
+  // One portion of it: what a sitting takes.
+  t.setMass(Quantity.of(METABOLIC_DEFAULTS.EAT_PORTION_LITRES, "kg"));
   ContainmentApi.move(t as never, loc as never);
   return t as unknown as Stuff;
 }

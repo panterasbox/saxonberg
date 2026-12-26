@@ -23,6 +23,7 @@ import {
   makeStuffAtPath,
 } from "../../security/__tests__/test-setup";
 import { installV1QuantityMarshallers } from "../../persistence/__tests__/quantity-marshaller-test-helpers";
+import { Quantity } from "../../quantity";
 
 class LabelledThing extends NutritionLabelMixin(Good) {
   static _mixinName = "LabelledThing";
@@ -83,6 +84,8 @@ describe("NutritionLabelMixin — the inspectable label", () => {
       t.setShortDescription(label);
       t.setLongDescription(`It is ${label}.`);
       t.setMaterial(mat);
+      // A kilogram, so the label prints the row's own per-kilogram figures.
+      t.setMass(Quantity.of(1, "kg"));
       return t;
     });
   }

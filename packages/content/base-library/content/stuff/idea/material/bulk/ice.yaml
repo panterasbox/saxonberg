@@ -8,6 +8,7 @@ data:
   thermalConductivity: 2.2
   specificHeat: 2100
   nutrients: ["water"]
+  nutrientAmounts: { water: 1000000 }
   tags: ["solid", "ice", "frozen"]
   # Frozen water: the plateau the drink's own reconcile melts against
   # (CraftVessel.reconcileThermal — latent heat of fusion, at 273 K).

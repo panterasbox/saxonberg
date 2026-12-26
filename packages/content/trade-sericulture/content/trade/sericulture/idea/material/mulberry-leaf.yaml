@@ -20,6 +20,7 @@ data:
   spoilActivationEnergy: 60000
   waterActivity: 0.97
   nutrients: ["cellulose", "water"]
+  nutrientAmounts: { water: 720000, cellulose: 100000 }
   tags: ["tissue", "plant", "organic", "edible", "silkworm-fodder", "once-living"]
   biologicalSource:
     speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/moraceae/morus/alba

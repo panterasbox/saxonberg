@@ -10,6 +10,7 @@ data:
   thermalConductivity: 0.5
   specificHeat: 3800
   nutrients: ["water", "sugar"]
+  nutrientAmounts: { water: 870000, sugar: 120000 }
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.
   ph: 2.5
   tags: ["liquid", "beverage", "drinkable", "cranberry", "cranberry-juice", "juice", "mixer"]

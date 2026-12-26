@@ -541,12 +541,15 @@ export function TangibleMixin<TBase extends MixinConstructor>(Base: TBase) {
      * authoring is the marshaller's job, not a runtime API concern.
      */
     public async takeBite(kg: number): Promise<void> {
-      const left = this.getMass().rawValue() - kg;
+      // By share, so the water a soaked crust holds goes with the bite and is
+      // not written into the matter that is left.
+      const whole = this.getMass().rawValue();
+      const left = whole - kg;
       if (left <= 0) {
         await StuffApi.destruct(this as unknown as Stuff);
         return;
       }
-      this.setMass(Quantity.of(left, 'kg'));
+      this.setMass(Quantity.of(this._mass.rawValue() * (left / whole), 'kg'));
     }
 
     public setMass(value: Quantity<'kg'>): void {

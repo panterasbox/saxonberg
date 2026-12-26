@@ -8,7 +8,7 @@ data:
   keywords: [aperitivo]
   appearance: a bright red, bittersweet aperitivo
   density: 1040
-  # One serving, kg (the unit of its label and its dose): one 30 ml measure at 1040 kg/m³.
+  # One serving, kg (the unit of its dose): one 30 ml measure at 1040 kg/m³.
   servingKg: 0.0312
   thermalConductivity: 0.48
   specificHeat: 3700

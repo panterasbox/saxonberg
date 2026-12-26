@@ -20,4 +20,5 @@ data:
   spoilActivationEnergy: 55000
   waterActivity: 0.3
   nutrients: ["sugar"]
+  nutrientAmounts: { sugar: 999000 }
   tags: ["solid", "food", "sugar", "sweetener"]

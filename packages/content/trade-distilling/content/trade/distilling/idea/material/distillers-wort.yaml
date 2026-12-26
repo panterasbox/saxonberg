@@ -8,6 +8,6 @@ data:
   appearance: "a rough, grey-amber wort"
   density: 1042
   nutrientAmounts:
-    sugar: 95
+    sugar: 91200
     water: 900000
   tags: ["liquid", "distillers-wort"]

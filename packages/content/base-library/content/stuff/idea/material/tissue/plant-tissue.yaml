@@ -18,4 +18,5 @@ data:
   spoilActivationEnergy: 60000
   waterActivity: 0.95
   nutrients: ["cellulose", "water"]
+  nutrientAmounts: { water: 800000, cellulose: 120000 }
   tags: ["tissue", "plant", "mixture", "organic", "living", "edible"]

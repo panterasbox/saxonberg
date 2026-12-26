@@ -8,6 +8,7 @@ class: /platform/idea/material/LiquidFood
 data:
   density: 1010
   nutrients: ["water"]
+  nutrientAmounts: { water: 925000 }
   servingKg: 1.01
   specificHeat: 3900
   thermalConductivity: 0.5

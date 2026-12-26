@@ -62,6 +62,8 @@ import type { BulkPayload } from '../src/mud/lib/bulk/Bulkable';
 import type { Recipe } from '../src/mud/lib/craft/Recipe';
 import { Creature } from '../src/mud/lib/creature/Creature';
 import type Material from '../src/mud/lib/material/Material';
+import { Freshness } from '../src/mud/lib/material/Freshness';
+import { Bite } from '../src/mud/lib/metabolism/Bite';
 import { NutritionLabelMixin } from '../src/mud/lib/metabolism/NutritionLabel';
 import { TemplatePaths } from '../src/mud/lib/paths';
 import { Quantity } from '../src/mud/lib/quantity';
@@ -304,6 +306,25 @@ let taster: Creature;
 /** A label's figure at the precision a person compares by. */
 const readable = (n: string): string => String(Number(Number(n).toPrecision(3)));
 
+/** What one sitting of `food` feeds, in points of each stock, by the body's own arithmetic. */
+function sittingOf(food: Stuff): string {
+  const body = makeStuff(() => new Creature());
+  const pool = MixinApi.isBulkable(food) && food.holdsFood() ? BulkableApi.slotFor(food, undefined) : null;
+  const material = pool ? pool.getMaterial() : MixinApi.isTangible(food) ? food.getMaterial() : null;
+  if (!material) return '';
+  const kg = pool ? pool.getMassKg() : MixinApi.isTangible(food) ? food.getMass().rawValue() : 0;
+  const litres = pool ? Math.min(0.4, pool.getAmount().rawValue()) : new Bite(kg, material, 'portion').litres;
+  const payload = pool ? new Freshness(pool).ingestPayload() : MixinApi.isFresh(food) ? food.ingestPayload() : null;
+  body.ingest(material, Quantity.of(litres, 'L'), 'solid', payload, kg);
+  const pools = body.digestionPools;
+  const fuel = (pools.carb ?? 0) + (pools.sugar ?? 0) + (pools.fat ?? 0);
+  const parts: string[] = [];
+  for (const [points, word] of [[fuel, 'food'], [pools.water, 'water'], [pools.protein, 'protein'], [pools['vitamin-c'], 'vitamin c']] as const) {
+    if ((points ?? 0) >= 0.5) parts.push(`${Math.round(points ?? 0)} ${word}`);
+  }
+  return parts.length > 0 ? ` — feeds ${parts.join(', ')}` : '';
+}
+
 /** What one person makes of `food`: the reads `taste`, `smell` and `look` make. */
 async function readingOf(food: Stuff): Promise<{ taste: string; smell: string; liking: string; label: string }> {
   // A stoppered bottle gives a nose nothing; the census draws the cork.
@@ -323,7 +344,7 @@ async function readingOf(food: Stuff): Promise<{ taste: string; smell: string; l
     taste: [savor.tastePhrases().join(', '), savor.scent.phrases().join(', ')].filter(Boolean).join(' · ') || '—',
     smell: scent.phrases().join(', ') || '—',
     liking: `${savor.liking.word} (${savor.liking.score.toFixed(2)})`,
-    label: label.replace(/^Nutrition: /, '').replace(/\n/g, ' · ').replace(/[\d.]+(?=mg)/g, readable) || '—',
+    label: label.replace(/^Nutrition: /, '').replace(/\n/g, ' · ').replace(/[\d.]+(?=mg)/g, readable) + sittingOf(food) || '—',
   };
 }
 
@@ -589,7 +610,8 @@ export async function takeFlavorCensus(stage: string, craftAs: CraftAs): Promise
     'Written by `FLAVOR_CENSUS=<stage> pnpm -C packages/server flavor-census` (`packages/server/scripts/flavor-census.ts`, whose header says what',
     'is held fixed). One taster, not hungry, never having eaten anything; one plain making of each recipe from pinned inputs.',
     'Taste words are what `taste` says, the smell column is what `smell` says, the number beside the liking runs from −1 to 1',
-    'and is never shown to a player, and the last column is the nutrition label for the whole making.',
+    'and is never shown to a player. The last column is the nutrition label for the whole making, then what ONE sitting of it feeds,',
+    'in points of each stock out of 100: three plain meals a day are 24 points of food each.',
     '',
     `${bar.length} of ${BAR_MENU.length} bar lines · ${plated.length} plated dishes · ${made.length} other food recipes · `
       + `${materials.length} food materials · ${cannot.length} that could not be made.`,
@@ -599,7 +621,7 @@ export async function takeFlavorCensus(stage: string, craftAs: CraftAs): Promise
     '## Everything else made to be eaten or drunk, and what goes into it', '', ...HEAD, ...made, '',
     '## Could not be made', '', ...(cannot.length > 0 ? cannot : ['Nothing.']), '',
     '## Food materials', '',
-    'Each poured alone, 0.4 L in an open vessel. The label is one serving\'s.', '',
+    'Each poured alone, 0.4 L in an open vessel. The label is what that holds.', '',
     '| material | on the tongue · at the back of the nose | to the nose | liking | feeds and contains |',
     '|---|---|---|---|---|', ...materials, '',
     '## How it was read', '',

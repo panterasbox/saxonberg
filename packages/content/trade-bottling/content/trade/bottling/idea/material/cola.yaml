@@ -10,4 +10,5 @@ data:
   thermalConductivity: 0.5
   specificHeat: 3800
   nutrients: ["water", "sugar"]
+  nutrientAmounts: { water: 890000, sugar: 105000 }
   tags: ["liquid", "beverage", "drinkable", "cola", "mixer", "carbonated"]

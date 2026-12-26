@@ -49,13 +49,12 @@ import type { FeedingStyle } from '../species/Tractability';
 import type { MarkupAugmenter } from '../../api/mml';
 import type { CommandContributions } from '../../api/command';
 import { BulkableApi } from '../../api/bulk';
-import { StuffApi } from '../../api/stuff';
 import { PersistableApi } from '../../api/persistable';
 import { PlayerApi } from '../../api/player';
 import { SecurityApi } from '../../api/security';
 import { MessageApi } from '../../api/message';
 import type { Named, NameRefusal, NameTaken } from '../description/Named';
-import { METABOLIC_DEFAULTS } from '../metabolism/Metabolic';
+import { Bite } from '../metabolism/Bite';
 
 /**
  * ⭐ The dials, as documented module constants rather than fields.
@@ -147,8 +146,6 @@ export const APPROACH_MS = 6_000;
  * own reserves from its record over this.
  */
 export const BORN_HUNGRY_SATIATION = 30;
-/** One mouthful, shared with the `eat` verb so a meal is a meal. */
-const EAT_PORTION_LITRES = METABOLIC_DEFAULTS.EAT_PORTION_LITRES;
 
 /**
  * ⭐⭐ **How keen a nose has to be to catch what is wrong with food.**
@@ -865,7 +862,11 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
     public async eatFood(food: Stuff, offerer: Stuff | null): Promise<boolean> {
       const self = this as unknown as Stuff;
       const material = MixinApi.isTangible(food) ? food.getMaterial() : null;
-      if (!material) return false;
+      if (!MixinApi.isTangible(food) || !material) return false;
+      // ⭐ The bite a person takes, by the same arithmetic (food-and-drink D8);
+      // refused whole when there is no room, so nothing is half swallowed.
+      const bite = new Bite(food.getMass().rawValue(), material, 'portion');
+      if (MixinApi.isMetabolic(self) && self.roomFor('solid') < bite.litres - 1e-9) return false;
       const payload = MixinApi.isFresh(food) ? food.ingestPayload() : null;
       // Read the need BEFORE the meal lands — what it was worth, not what
       // is left.
@@ -873,11 +874,11 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
       const accepted = BulkableApi.ingestSolid(
         self,
         material,
-        EAT_PORTION_LITRES,
+        bite.litres,
         payload,
-        MixinApi.isTangible(food) ? food.getMass().rawValue() : undefined,
+        bite.kg,
       );
-      if (accepted < EAT_PORTION_LITRES - 1e-9) return false;
+      if (accepted < bite.litres - 1e-9) return false;
 
       // ⭐ Need paces the bond. What a meal from your hand is worth is how
       // much it was NEEDED: a starving animal gives the whole of
@@ -905,12 +906,7 @@ export function BondedMixin<TBase extends MixinConstructor>(Base: TBase) {
       // ⚠ (#147) It ate ONE portion: that much comes off the food, and only
       // food no bigger than a portion is gone. A hungry farm dog at a
       // carcass took one bite and destroyed the whole 60 kg body.
-      if (MixinApi.isTangible(food)) {
-        const portionKg = (EAT_PORTION_LITRES / 1000) * material.getDensity().rawValue();
-        await food.takeBite(portionKg);
-      } else {
-        await StuffApi.destruct(food);
-      }
+      await food.takeBite(bite.kg);
       return true;
     }
 
