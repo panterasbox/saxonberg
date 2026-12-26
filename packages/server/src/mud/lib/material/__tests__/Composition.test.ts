@@ -125,7 +125,7 @@ describe('⭐ a food is made of parts — the same record, by mass (R1-D1)', () 
 
   /** The label a loaf reads off its parts, over its own mass. */
   function label(l: Provision): Record<string, number> {
-    return BlendLabel.amountsOf({ makeup: [...l.getMakeup()] }, l.getMaterial(), l.getMass().rawValue());
+    return new BlendLabel({ makeup: [...l.getMakeup()] }, l.getMaterial()).amounts(l.getMass().rawValue());
   }
 
   beforeEach(() => {
@@ -144,7 +144,7 @@ describe('⭐ a food is made of parts — the same record, by mass (R1-D1)', () 
 
   it('a makeup with no parts falls straight through to the material', () => {
     const l = loaf();
-    expect(BlendLabel.amountsOf(null, l.getMaterial(), 0.8)).toEqual({ carb: 100 });
+    expect(new BlendLabel(null, l.getMaterial()).amounts(0.8)).toEqual({ carb: 100 });
   });
 
   it("⭐ a loaf that knows its parts reads its label off them — each part's share of its mass", () => {

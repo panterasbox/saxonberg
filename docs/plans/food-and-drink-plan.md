@@ -1201,6 +1201,93 @@ honey; the same stew by both routes has an equal payload), `Metabolic.mealblame.
 line's change is explained in the drive record; the non-food packs' vitest green. *Commit:* `feat(food): one record
 on every route — liquids, dough and solids keep what went in`.
 
+**W2 done (2026-12-25).** `stampBatch` in `CraftingLogic` is the one writer of a made batch's record: the bar, the plate, the authored bulk,
+the tangible (metal's too, unchanged) and the by-hand mint all go through it. Parts are always liquids and solids, each with its own record.
+
+*Re-planned here, because the premise was wrong:*
+- **D5 needs a mixture.** Read literally, wine tasted of grape juice and held no alcohol, ricotta was a small bowl of whey, and a wort was grist
+  and water. So an authored food keeps its parts only when it is a **mixture** (`recordOf`). Two makings are not, and the substance's own row
+  speaks for them: matter **drawn out**, leaving a residue (the mashes, the crushes, the pressed comb), and one thing **turned into** another
+  (juice, tallow, malt, scalded milk, a loaf from dough nobody recorded). Dough, loaves, syrup, rennet, gin and vermouth are mixtures.
+- **A batch that becomes something else drops its parts** (`Maturing.becomeMaterial`, `Fractionating`): honey and water ferment to mead, which
+  is mead. It keeps them while the product still carries the word its profile asked for, so dough proofs with its honey in it. Food only.
+- **A cure does not count the salt it was packed in** (it was never in the weight). The cut tastes of what it took up: `solute` × 60 g/kg.
+- **D2:** a plain cut answers `makeupOf(effectiveMakeup())`: `effectiveMakeup()` alone is empty for it, and short for a marbled one.
+- **The generic bases never speak** (`blend`, `cooked`): `blend` authors alcohol, so a drink thinned by ice would have grown stronger.
+- **`lint:lib-statics` cannot fall.** BlendLabel's five statics were all `@internal`, which its ceiling does not count; they are gone (internal 210 → 205) and
+  the ceiling stays 326.
+
+*Fixed on the way, each a leak the one tail found:* dissolved toxins and smoke now ride into a cocktail, a dish and a hand build (they rode only
+into authored bulk, so a badly-cut spirit was laundered by a shaker); a solid put in the pot by hand banks its record; an overheated pool is
+written down to `poor`; a topped-up bottle folds its load, record, grade and maker; the hand build records what the cook's hands carried, and its fire.
+A sausage and a black pudding are made of `sausage` and `black-pudding` now (one line on each recipe): nothing left for W13 there.
+
+*Rows changed because the record told the truth about them:*
+- The three doughs took **a whole one-kilo crust of salt**; they take 0.005 L off the sack (eleven grams). Rennet 0.02 L. ⚠ Salt is a poured measure
+  in a trough now, not a crystal: R14's by-hand loaf (W6) needs salt a hand can pour.
+- **Compound gin** was undiluted: 0.6 L of 95 % spirit, twice the gin it said it was. It is 0.25 L spirit and 0.35 L water, and draws the
+  juniper's oil (`imparts`; the juniper aroma gains a threshold). ⚠ A recipe gained an ingredient: *for the owner to read*. The shelf's dry vermouth is
+  the opposite: its row says 7 mg in 10 g, twice a gin. Left alone (W12's).
+- The two shelf loaves gained their hundredth of salt.
+- **Rendered tallow, scalded milk and ricotta lose their heat ceiling.** Authored bulk skipped doneness, so nobody had read those numbers; with one tail
+  every crock came out ruined, because every kitchen fire in the game (500 K up) is past 373 or 420. A ceiling no fire can meet is not a decision. Milk and
+  whey stop at their own boil. Kiln malt keeps its window, which its kiln (340 K) sits in.
+
+*One method grew:* `Thermal.reachableHeatSource(band?)` answers the lit fire that **suits** the recipe's window, else the hottest as before; the craft reads it for the
+scorch and for the smoke. Without it a still burning across the floor from the malt kiln scorched the malt and gave it the still's oak instead of the kiln's peat.
+
+*The census, read* (`flavor-census-after-w2.md`). Different and right: broth is thinner than a roast; custard tastes of its milk; roots boiled in brine
+are salty; mash made with milk smells of it; fruit poached in wine tastes of wine, and carries its alcohol; milk dough and enriched dough are no longer one dough.
+**Still raw, as expected, until W4:** every loaf (salt and flour: *bread*'s smell and its sweetness belong to the baking), dog bread (offal), sausage, stew,
+roasts. ⚠ Two cherries in 0.2 L of water is mostly water: the fruit recipes count pieces, not weight (W6, W11's apples). ⚠ Brined roots' label reads
+*Contains: salt-poisoning 13.9mg*: sea water's own word, far under any harm (0.2 against a band of 8), but a silly thing to read on a plate; W8's `salt` reserve owns it.
+Crushed ice reads *no glass* only because the census's one ice block is bigger than the bag.
+
+*The 26 bar lines.* Every one reads word for word as before. A cocktail already kept its liquids, and the bar's bottles are shop bottles with nothing recorded, so each still speaks for itself; what changes is a drink poured from something
+**made**.
+
+| line | before | after |
+|---|---|---|
+| Martini | barely bitter, barely sour · clearly of wood · delicious (0.76) | the same |
+| Gin & tonic | clearly sweet, faintly bitter · faintly of wood · delicious (0.70) | the same |
+| Negroni | strongly bitter, clearly sweet, faintly sour · faintly of herbal · delicious (0.72) | the same |
+| Tom Collins | clearly sour, clearly sweet · faintly of wood · delicious (0.93) | the same |
+| Gimlet | clearly sweet, strongly sour · faintly of wood · delicious (0.78) | the same |
+| Vodka soda | barely salty · faintly of alcohol · delicious (1.00) | the same |
+| Moscow mule | clearly sweet, clearly sour · faintly of ginger · delicious (1.00) | the same |
+| Cosmopolitan | strongly sour, clearly sweet, barely bitter · faintly of alcohol · delicious (0.90) | the same |
+| Screwdriver | clearly sweet, clearly sour · faintly of orange · delicious (0.99) | the same |
+| Old fashioned | clearly sweet, faintly bitter · faintly of alcohol · delicious (0.73) | the same |
+| Whiskey sour | strongly sour, clearly sweet · faintly of alcohol · delicious (0.91) | the same |
+| Manhattan | clearly sweet, faintly bitter, faintly sour · faintly of alcohol · delicious (0.85) | the same |
+| Whiskey ginger | clearly sweet · faintly of ginger · delicious (1.00) | the same |
+| Daiquiri | strongly sour, clearly sweet · faintly of alcohol · delicious (0.82) | the same |
+| Mojito | strongly sour, faintly sweet · faintly of alcohol · delicious (0.79) | the same |
+| Dark & stormy | clearly sweet · faintly of ginger · delicious (0.98) | the same |
+| Cuba libre | clearly sweet, faintly bitter, barely sour · faintly of alcohol · delicious (0.95) | the same |
+| Margarita | strongly sour, clearly sweet, barely bitter · faintly of alcohol · delicious (0.80) | the same |
+| Paloma | clearly sweet, clearly sour, faintly bitter · faintly of alcohol · delicious (0.90) | the same |
+| Aperol spritz | strongly bitter, faintly sweet, faintly sour · faintly of alcohol · delicious (0.67) | the same |
+| Coffee | strongly bitter, faintly sour · clearly of coffee · indifferent (0.06) | the same |
+| Pint | clearly bitter, barely sweet, barely sour · clearly of alcohol · good (0.26) | the same |
+| Glass of red | clearly sour, barely bitter · faintly of alcohol · delicious (0.72) | the same |
+| Glass of white | clearly sour, barely bitter · faintly of alcohol · delicious (0.72) | the same |
+| Glass of sparkling | clearly sour, barely bitter · faintly of alcohol · delicious (0.72) | the same |
+| Soft drink | clearly sweet, faintly bitter, barely sour · faintly of spice · delicious (0.83) | the same |
+
+*Seen in a world* (own port, clean boot). The bar: *It tastes barely bitter and barely sour. It smells clearly of wood. It is delicious.* The two counter loaves: *faintly salty and
+barely sweet*, *barely of grain*. A stew by hand (meat, two bundles of roots, half a liter from the butt, heated and plated): *faintly sweet, barely umami, and barely bitter*, water on its label, eaten,
+the bowl empty. ⚠ It came out *plain cooked fare*: a butt's water is ungraded, W0's finding and W6's task. The cook served an ordered stew; its bowl was not tasted before his shift ended.
+⚠ `cooking.dirty.wire.test.ts` is red on five of its seven steps for reasons older than this wave (no lamp at the hour it boots, no coin, last year's wording): W19 rewrites it.
+
+*Not covered:* a **piece** still has nowhere to keep a formed toxin or smoke (W4's D14 gives it the second), so a loaf baked from dough that had already gone off
+loses that dose. `ricotta` makes two liters from two of whey: its `outputPortionL` is not read for a bulk-fed output (dairy's economy, not touched). A dog loaf weighs its offal
+alone.
+
+*Likely conflicts with sweep-2,* all small: `BlendLabel` (its two `servingsOf` lines are inside methods renamed here), `Freshness.ingestPayload` (rewritten here; it renames `withDose` and
+`doseFor`), `CraftingLogic.topUpBatch` (a new `Freshness.blendLoads` call to rename to `MaterialApi.blendSpoilageLoads`), `ManualBuild`'s pour (one line). Its edits to
+`inoculateInputs`, `resolveSpoilage`, `itemPartKg` and `buildSpoilage` are untouched here.
+
 **W3 — amounts and mass.** D7, D8. `routeIntake` by amount; `referenceMgPerKg` per route; `eat` and
 `Bonded.eatFood` both take mass through `takeBite`; arm N of the gate at its census. *Files:*
 `S/lib/metabolism/{Metabolic,Eating}.ts`, `S/lib/husbandry/Bonded.ts` (arithmetic shared, behavior pinned),
@@ -1339,7 +1426,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 |---|---|---|---|
 | ~~W0~~ | done | 50 min | measured: one agent, one boot (10 min 48 s at load 15–19), the 28 ratchet gates 11 min in sequence |
 | ~~W1~~ | done | 80 min | measured: about 25 of it waiting for a free `tsc` and a loaded box. Server `tsc` 7 min and it needs an 8 GB heap (4 GB dies); one boot 9 min; `test:near` with a gate script touched runs every gate test, about 14 min |
-| W2–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | none until W2 is timed |
+| ~~W2~~ | done | 2 h 05 min | measured: server `tsc` 4–6 min (once blocked by a sibling's); `test:near` 25 min on a loaded box (585 files); 18 packs' vitest 11 min; one owned wire world 6 min to boot after `reset:db`, then `WIRE_KEEP_WORLD=1` and `WIRE_SERVER_URL` to try again without a boot |
+| W3–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 

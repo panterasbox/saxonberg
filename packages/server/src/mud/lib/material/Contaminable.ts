@@ -452,7 +452,7 @@ export class Contamination {
    *
    * ⚠ **The heat filter is NOT applied here, deliberately.** The tag it
    * emits carries `labileAtK` when the organism authors one, and
-   * `BlendLabel.toxicityOf` is the ONE place that compares it against the
+   * `BlendLabel.toxicity` is the ONE place that compares it against the
    * working's `cookedAtK` — for authored toxins and formed ones alike.
    * Filtering in both places would be two functions deciding one fact.
    *

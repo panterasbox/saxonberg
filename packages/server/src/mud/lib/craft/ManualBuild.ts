@@ -27,6 +27,7 @@
  */
 
 import type { CommandContributions } from "../../api/command";
+import type { BulkPayload } from "../bulk/Bulkable";
 import type { CompositionEntry } from '../material/Material';
 import type { PathogenLoads } from '../material/Contaminable';
 import type { NestingConstructor } from "../mixin";
@@ -123,6 +124,11 @@ export interface BuildContribution {
    * the mint reads its material identity exactly as before.
    */
   makeup?: readonly CompositionEntry[];
+  /**
+   * What was DISSOLVED in a pour (a badly-cut spirit's methanol, a peated
+   * malt's smoke), banked for the same reason. Absent ⇒ nothing was.
+   */
+  dissolved?: Pick<BulkPayload, "dissolvedToxins" | "dissolvedAromatics">;
 }
 
 /** Public method surface contributed by {@link ManualBuildMixin}. */
@@ -337,7 +343,7 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
           const pathogenLoads = new Contamination(slot).loads();
           // ⭐ …and what the source was MADE OF, for the same reason: a blend
           // poured from a blend must arrive at the mint knowing its ingredients.
-          const sourceMakeup = slot.getPayload()?.makeup;
+          const poured = slot.getPayload();
           const result = BulkableApi.transfer(slot, null, measure);
           if (result.applied <= POUR_EPS) {
             return { ok: false, reason: "source-empty", facts: { source, target } };
@@ -351,7 +357,15 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
             materialPath: material?.getTemplatePath() ?? undefined,
             freshnessLoad,
             pathogenLoads,
-            makeup: sourceMakeup,
+            makeup: poured?.makeup,
+            ...(poured?.dissolvedToxins || poured?.dissolvedAromatics
+              ? {
+                  dissolved: {
+                    dissolvedToxins: poured.dissolvedToxins,
+                    dissolvedAromatics: poured.dissolvedAromatics,
+                  },
+                }
+              : {}),
           });
           return { ok: true, facts: { kind: "banked", source, target, notes: [] } };
         },
@@ -387,6 +401,8 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
             materialPath: material.getTemplatePath() ?? undefined,
             pathogenLoads: MixinApi.isContaminable(ingredient) ? ingredient.getPathogenLoads() : {},
             freshnessLoad: MixinApi.isFresh(ingredient) ? ingredient.getMicrobialLoad() : 0,
+            // A loaf dropped in the pot is still flour and salt.
+            makeup: MixinApi.isComposition(ingredient) ? ingredient.effectiveMakeup() : undefined,
           });
           // The words name it, and go first: the destruct is the last thing.
           const out = { ok: true as const, facts: { kind: "added" as const, source: ingredient, target, notes: [] } };

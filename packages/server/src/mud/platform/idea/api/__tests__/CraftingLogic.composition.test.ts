@@ -323,12 +323,219 @@ describe('⭐ a tangible can be made entirely of bulk (D11) and carries its part
     expect(byPath[BRAN]! / (byPath[FLOUR]! + byPath[BRAN]!)).toBeCloseTo(0.28, 6);
   });
 
-  it('a loaf from parts-less dough is made of the dough, not of nothing', async () => {
+  it('⭐ one thing wholly turned into another is the new thing: bread, not "dough, 100 %"', async () => {
+    // Nobody recorded what the dough was, so the bread's own row speaks for
+    // the loaf (food-and-drink D5) and its label is bread's.
     holder(DOUGH, 3);
     cook.setReachableHeat(500);
     const loaf = await craftAs(cook, { recipeRef: 'bake-loaf', makerMode: 'self' });
     if (!MixinApi.isComposition(loaf)) throw new Error('loaf is not Composition');
-    const parts = loaf.getMakeup();
-    expect(parts).toEqual([{ materialPath: DOUGH, fraction: 1 }]);
+    expect(loaf.getMakeup()).toEqual([]);
+    if (!MixinApi.isFresh(loaf)) throw new Error('loaf is not Fresh');
+    expect(loaf.ingestPayload()!.makeup).toEqual([{ materialPath: BREAD, fraction: 1 }]);
+  });
+});
+
+// ── one record on every route (food-and-drink W2) ───────────────────────
+
+const MEAT = '/stuff/idea/material/food/comp-meat';
+const HONEY = '/stuff/idea/material/food/comp-honey';
+const BRASS = '/stuff/idea/material/comp-brass';
+const COOK_PATH = '/test/cook-composition';
+
+function meat(kg: number): Provision {
+  const m = makeStuff(() => new Provision());
+  m.setMaterial(StuffApi.findByTemplatePath<Material>(MEAT)! as unknown as Material);
+  m.setMass(Quantity.of(kg, 'kg'));
+  ContainmentApi.move(m, room);
+  return m;
+}
+
+/** Everything a plate remembers, but when it was made. */
+function recordOf(out: Stuff): Record<string, unknown> {
+  const { craftedAt: _c, ...rest } = BulkableApi.slotFor(out, undefined)!.getPayload()!;
+  return rest as Record<string, unknown>;
+}
+
+/** Take a vessel out of the kitchen, so the next working claims another. */
+function putAway(v: Stuff): void {
+  if (MixinApi.isContainable(v)) ContainmentApi.move(v, makeStuff(() => new TestRoom()));
+}
+
+async function withRecipes(...rows: Record<string, unknown>[]): Promise<void> {
+  store.recipes!.push(
+    ...rows.map((r) => ({ toolCapabilities: [], outputTemplate: TROUGH, baseGradeBand: '', outputMaterial: '', ...r })),
+  );
+  await StuffApi.findByTemplatePath<RecipeCatalogue>(
+    '/platform/idea/catalogue/RecipeCatalogue',
+  )!.warm();
+}
+
+const STEW = {
+  recipeId: 'comp-stew',
+  name: 'Stew',
+  keywords: ['comp-stew'],
+  inputSlots: [
+    { slot: 'water', category: 'water', minGrade: 'poor', measureL: 1 },
+    { slot: 'meat', category: 'meat', minGrade: 'poor', kind: 'item', count: 1 },
+  ],
+  outputApplication: 'edible',
+  outputAppearance: 'a brown stew',
+  outputPortionL: 0.4,
+  requiresHeatK: 373,
+  holdS: 3600,
+  medium: 'water',
+};
+
+describe('⭐⭐ one record on every route', () => {
+  beforeEach(() => {
+    material(MEAT, 'meat', ['meat', 'food'], { protein: 200 });
+    material(HONEY, 'honey', ['honey', 'food'], { sugar: 800 });
+    material('/platform/idea/material/cooked', 'cooked fare', ['cooked', 'food']);
+  });
+
+  it('a one-shot dish keeps the liquid it was cooked in', async () => {
+    await withRecipes(STEW);
+    holder(WATER, 3);
+    meat(0.6);
+    cook.setReachableHeat(400);
+    const plate = await craftAs(cook, { recipeRef: 'comp-stew', makerMode: 'self' });
+    // 1 L at 600 kg/m³ beside 0.6 kg of meat: half and half.
+    expect(compositionOf(plate)[WATER]).toBeCloseTo(0.5, 9);
+    expect(compositionOf(plate)[MEAT]).toBeCloseTo(0.5, 9);
+  });
+
+  it('⭐ dough worked with honey is still partly honey', async () => {
+    await withRecipes({
+      recipeId: 'honey-dough',
+      name: 'Honey dough',
+      keywords: ['honey-dough'],
+      inputSlots: [
+        { slot: 'flour', category: 'flour', minGrade: 'fair', measureL: 2 },
+        { slot: 'honey', category: 'honey', minGrade: 'fair', measureL: 1 },
+      ],
+      outputMaterial: DOUGH,
+      outputApplication: 'bulk',
+    });
+    holder(FLOUR, 3);
+    holder(HONEY, 2);
+    const trough = await craftAs(cook, { recipeRef: 'honey-dough', makerMode: 'self' });
+    expect(BulkableApi.slotFor(trough, undefined)!.getMaterialPath()).toBe(DOUGH);
+    expect(compositionOf(trough)[HONEY]).toBeCloseTo(1 / 3, 9);
+    // …and the bread baked of it too.
+    holder(DOUGH, 3, BulkableApi.slotFor(trough, undefined)!.getPayload()!.makeup);
+    cook.setReachableHeat(500);
+    putAway(trough);
+    const loaf = await craftAs(cook, { recipeRef: 'bake-loaf', makerMode: 'self' });
+    if (!MixinApi.isComposition(loaf)) throw new Error('loaf is not Composition');
+    expect(loaf.fractionOf(HONEY)).toBeCloseTo(1 / 3, 9);
+  });
+
+  it('⭐⭐ the same stew by both routes has an equal record', async () => {
+    await withRecipes(STEW);
+    holder(WATER, 3);
+    meat(0.6);
+    cook.setReachableHeat(373);
+    const oneShot = await craftAs(cook, { recipeRef: 'comp-stew', makerMode: 'self' });
+    const bowl = makeStuff(() => new CraftVessel());
+    (bowl as unknown as { interiorBulk: boolean }).interiorBulk = true;
+    bowl.setInteriorCapacity(Quantity.of(2, 'L'));
+    const minted = await CraftingApi.mintFromBuild({
+      contributions: [
+        { measureL: 1, gradeBand: 'fair', tags: ['water'], materialPath: WATER },
+        {
+          measureL: 0,
+          gradeBand: 'fair',
+          kind: 'item',
+          count: 1,
+          massKg: 0.6,
+          tags: ['meat', 'food'],
+          materialPath: MEAT,
+        },
+      ],
+      method: null,
+      vessel: bowl,
+      makerPath: COOK_PATH,
+      heatedToK: 373,
+    });
+    expect(minted).toMatchObject({ ok: true, recipeId: 'comp-stew' });
+    expect(recordOf(bowl)).toEqual(recordOf(oneShot));
+  });
+
+  it('⭐ a pool worked over too fierce a fire is ruined, and its grade says so', async () => {
+    await withRecipes({
+      recipeId: 'comp-syrup',
+      name: 'Syrup',
+      keywords: ['comp-syrup'],
+      inputSlots: [
+        { slot: 'honey', category: 'honey', minGrade: 'poor', measureL: 1 },
+        { slot: 'water', category: 'water', minGrade: 'poor', measureL: 1 },
+      ],
+      outputMaterial: DOUGH,
+      outputApplication: 'bulk',
+      requiresHeatK: 340,
+      maxHeatK: 400,
+      baseGradeBand: 'fine',
+    });
+    holder(HONEY, 3);
+    holder(WATER, 3);
+    cook.setReachableHeat(390);
+    const good = await craftAs(cook, { recipeRef: 'comp-syrup', makerMode: 'self' });
+    expect(BulkableApi.slotFor(good, undefined)!.getPayload()!.grade).toBe('fine');
+    putAway(good);
+    const second = makeStuffAtPath(() => new CraftVessel(), TROUGH);
+    (second as unknown as { interiorBulk: boolean }).interiorBulk = true;
+    second.setInteriorCapacity(Quantity.of(20, 'L'));
+    ContainmentApi.move(second, room);
+    cook.setReachableHeat(700);
+    const burnt = await craftAs(cook, { recipeRef: 'comp-syrup', makerMode: 'self' });
+    const payload = BulkableApi.slotFor(burnt, undefined)!.getPayload()!;
+    expect(payload.dose!.scorchS).toBeGreaterThan(0);
+    expect(payload.grade).toBe('poor');
+  });
+
+  it('⛔ what is not food is recorded as it always was: every part, and no more', async () => {
+    // Alloy, brick, ash, clay, glass: the record of a thing nobody eats is
+    // the inputs by mass, whatever its row is called.
+    makeStuffAtPath(() => {
+      const m = new Material();
+      m.setName('brass');
+      m.setTags(['brass']);
+      m.setDensity(Quantity.of(600, 'kg/m³'));
+      return m;
+    }, BRASS);
+    await withRecipes(
+      {
+        recipeId: 'comp-cast',
+        name: 'Casting',
+        keywords: ['comp-cast'],
+        inputSlots: [{ slot: 'flour', category: 'flour', minGrade: 'fair', measureL: 1 }],
+        outputTemplate: LOAF,
+        outputMaterial: BRASS,
+        outputApplication: 'tangible',
+      },
+      {
+        recipeId: 'comp-lye',
+        name: 'Lye',
+        keywords: ['comp-lye'],
+        inputSlots: [
+          { slot: 'flour', category: 'flour', minGrade: 'fair', measureL: 1 },
+          { slot: 'water', category: 'water', minGrade: 'fair', measureL: 1 },
+        ],
+        outputMaterial: BRASS,
+        outputApplication: 'bulk',
+      },
+    );
+    holder(FLOUR, 3);
+    holder(WATER, 3);
+    const cast = await craftAs(cook, { recipeRef: 'comp-cast', makerMode: 'self' });
+    if (!MixinApi.isComposition(cast)) throw new Error('casting is not Composition');
+    expect(cast.getMakeup()).toEqual([{ materialPath: FLOUR, fraction: 1 }]);
+    const lye = await craftAs(cook, { recipeRef: 'comp-lye', makerMode: 'self' });
+    expect(BulkableApi.slotFor(lye, undefined)!.getPayload()).toEqual({
+      grade: 'fair',
+      maker: COOK_PATH,
+      craftedAt: expect.any(Number),
+    });
   });
 });

@@ -58,6 +58,7 @@ import { StackableApi } from '../../../api/stackable';
 import type RecipeCatalogue from '../catalogue/RecipeCatalogue';
 import type { BulkSlot, BulkPayload } from '../../../lib/bulk/Bulkable';
 import type { CompositionEntry } from '../../../lib/material/Material';
+import type { Burner } from '../../../lib/fire/Burner';
 import type { Tooled } from '../../../lib/craft/Tool';
 import type { PricedOffer } from '../../../lib/commerce/PricedOffer';
 import type { PartLine, JointState, Assembled, Bill } from '../../../lib/craft/Assembled';
@@ -117,10 +118,10 @@ const CATALOGUE_PATH = '/platform/idea/catalogue/RecipeCatalogue';
 const EPS = 1e-9;
 
 /** The generic substance an off-spec (recipe-unmatched) build mints. */
-const GENERIC_MIXED_MATERIAL = '/platform/idea/material/blend';
+const GENERIC_MIXED_MATERIAL = TemplatePaths.genericBlend;
 
 /** The generic substance every derived cooked blend points at. */
-const GENERIC_COOKED_MATERIAL = '/platform/idea/material/cooked';
+const GENERIC_COOKED_MATERIAL = TemplatePaths.genericCooked;
 
 /** The portion an off-spec cooked fill lands in the dish (L). */
 const GENERIC_COOKED_PORTION_L = 0.3;
@@ -1503,52 +1504,197 @@ function matchedItemKg(m: MatchedItemInput): number {
 }
 
 /**
- * Derive a blend's {@link BulkPayload} from its consumed inputs —
- * **macros in = macros out** (the fixed-vocabulary rule's engine): what
- * went in is recorded as a `makeup` by mass fraction, and the label, the
- * toxins and the tags are read off it (`BlendLabel`), each part's servings
- * derived from its share of the vessel's mass — a martini is gin at its
- * bar measure (one serving, 19) + vermouth at its (one serving, 7) = the
- * 26 mg the retired hand-authored row encoded. Identity (name /
- * appearance / keywords) comes from the matched recipe — inherently
- * per-dish content that lives on the Recipe, never a Material row — or
- * from the generic blend material for an off-spec build.
+ * ⭐⭐ **What went into a made thing, by mass** — bulk and item inputs alike,
+ * each with its own record (food-and-drink D4). For FOOD two things are left
+ * out: a medium that is not food ({@link joinsDish}), and the salt a cure is
+ * packed in, which is brushed off again: what the cut took up is its water
+ * state's to say, and its weight never counted the box of salt.
  */
-function deriveBlendPayload(
-  recipeId: string,
-  appearance: string,
-  keywords: readonly string[],
+function inputParts(
+  recipe: Recipe,
+  food: boolean,
+  matched: readonly MatchedInput[],
+  matchedItems: readonly MatchedItemInput[],
+): MakeupPart[] {
+  const packed = food && recipe.getCure() !== null;
+  const joins = (m: Material): boolean => !food || joinsDish(m, recipe);
+  return [
+    ...(packed ? [] : matched).flatMap((m) =>
+      m.material && joins(m.material)
+        ? [
+            {
+              material: m.material,
+              kg: bulkPartKg(m.material, m.measureL),
+              makeup: m.slot.getPayload()?.makeup,
+            },
+          ]
+        : [],
+    ),
+    ...matchedItems
+      .filter((m) => joins(m.material))
+      .map((m) => ({
+        material: m.material,
+        kg: matchedItemKg(m),
+        makeup: MixinApi.isComposition(m.stuff) ? m.stuff.effectiveMakeup() : undefined,
+      })),
+  ];
+}
+
+/**
+ * Whether a matched input ends up IN the dish. A medium that is not food only
+ * carried the heat: the sand a root roasts in is shaken off, and a plate that
+ * counted it would be four kilos of sand with two roots in it. The water a
+ * stew simmered in is food, and joins.
+ */
+function joinsDish(material: Material, recipe: Recipe): boolean {
+  const medium = recipe.getMedium();
+  return medium === null || !material.hasTag(medium) || MixinApi.hasEdibility(material);
+}
+
+/**
+ * ⭐⭐ **What the made matter remembers of its parts** (D4, D5): their folded
+ * shares, by path and by mass. Everything read off a food (what it tastes and
+ * smells of, its label, its toxins) is a function of this.
+ *
+ * ⭐ An AUTHORED food keeps them only when it is a mixture. Two things are
+ * not, and the substance's own row speaks for them: matter DRAWN OUT of what
+ * went in, leaving a residue behind (a wort is not grist and water), and one
+ * thing TURNED into another (juice from a lemon, malt from green malt, a loaf
+ * from dough nobody recorded). Recording "lemon, 100 %" there would make the
+ * juice a small lemon and the ricotta a small bowl of whey.
+ */
+function recordOf(
+  recipe: Recipe | null,
+  material: Material | null,
   parts: readonly MakeupPart[],
-  effectiveHeatK = 0,
-  makerPath = '',
-): BulkPayload {
-  // ⭐ The makeup: what went in, by PATH, by mass fraction. Every derived
-  // fact below — the tastes, the tags, the label — is a function of
-  // exactly this, and carrying it properly is what lets each subsystem
-  // compute its own instead of being handed the answer.
+): CompositionEntry[] {
   const makeup = MaterialApi.foldMakeup(parts);
-  // ⚠⚠ The nutrition, the toxins and the edibility are NOT computed here
-  // any more — they are functions of the composition below, and
-  // `BlendLabel` computes them on read. What IS recorded is the heat the
-  // working reached, because the heat-labile kill depends on it and no
-  // amount of looking at the ingredients recovers it.
-  // ⭐ Five facts, and every one of them irreducible: what recipe made it,
-  // what went in, how hot the working got, what the making formed. (The
-  // fifth, `freshness`, is live state the gauge stamps.) The name, the
-  // appearance, the keywords, the discipline, the tags, the nutrition and
-  // the tastes are all READ off these — see BlendIdentity and BlendLabel.
-  const payload: BulkPayload = {};
-  if (recipeId) payload.recipeId = recipeId;
-  if (appearance) payload.appearance = appearance;
-  if (keywords.length > 0) payload.keywords = [...keywords];
-  if (effectiveHeatK > 0) payload.cookedAtK = effectiveHeatK;
-  // ⭐ Who made it — the sixth irreducible fact, and the one that makes
-  // harm from a meal nameable. A dish reaches a body as
-  // `(material, litres, payload)`; the eater never sees the bowl, so the
-  // vessel's own `CraftedMixin` stamp cannot answer for it.
-  if (makerPath) payload.maker = makerPath;
-  if (makeup.length > 0) payload.makeup = makeup;
-  return payload;
+  const authored = (recipe?.getOutputMaterial() ?? '') !== '';
+  if (!recipe || !authored || material === null || !MixinApi.hasEdibility(material)) return makeup;
+  if (recipe.getOutputResidue() !== null) return [];
+  const went = parts.filter((p) => p.kg > 0);
+  const kinds = new Set(went.map((p) => p.material?.getTemplatePath() ?? ''));
+  const mixture = kinds.size > 1 || went.some((p) => (p.makeup?.length ?? 0) > 1);
+  return mixture ? makeup : [];
+}
+
+/**
+ * The concentrations bulk inputs bring, folded by volume: what a pour does
+ * ({@link BulkableApi.blendPayloads}). ⚠ Without it a recipe is the one way
+ * matter moves without its dose moving with it: two badly-cut bottles vatted
+ * into one would come out reading clean.
+ */
+function foldDissolved(
+  inputs: readonly { payload: BulkPayload | null; litres: number }[],
+): Pick<BulkPayload, 'dissolvedToxins' | 'dissolvedAromatics'> {
+  let folded: BulkPayload | null = null;
+  let litres = 0;
+  for (const i of inputs) {
+    if (!(i.litres > 0)) continue;
+    folded = BulkableApi.blendPayloads(i.payload, i.litres, folded, litres);
+    litres += i.litres;
+  }
+  return {
+    ...(folded?.dissolvedToxins ? { dissolvedToxins: folded.dissolvedToxins } : {}),
+    ...(folded?.dissolvedAromatics ? { dissolvedAromatics: folded.dissolvedAromatics } : {}),
+  };
+}
+
+/** Where a batch's record is written: a vessel's pool, or a piece. */
+type BatchTarget = { kind: 'pool'; slot: BulkSlot } | { kind: 'piece'; piece: Stuff };
+
+/** Everything the making knows about what it made, for {@link stampBatch}. */
+interface Batch {
+  recipe: Recipe | null;
+  /** What the matter already carries: the concentrations, or a topped-up bottle's payload. */
+  base: BulkPayload;
+  /** What went in ({@link recordOf}). */
+  makeup: readonly CompositionEntry[];
+  /** What the inputs brought and the heat left; `null` for matter that is not food. */
+  spoilage: SpoilageOutcome | null;
+  /** The heat the food was held at, K — what a heat-labile dose answers to. */
+  cookedAtK: number;
+  /** The heat the setup put on it, K — what scorches ({@link applyDoneness}). */
+  deliveredHeatK: number;
+  /** What the act and the fire add to its aroma. */
+  aromas: readonly AromaTag[];
+  grade: Grade;
+  maker: string;
+  /** What the maker's hands carried into it ({@link handCarriedInto}). */
+  hands: CarriedLoads | null;
+}
+
+/**
+ * ⭐⭐⭐ **The one writer of a made batch's record** (food-and-drink D4), on
+ * every route: the one-shot craft and the by-hand mint, a pool and a piece.
+ * What went in, what grew in it, what the heat did, who made it and how well.
+ * Returns the grade it was left at.
+ *
+ * ⭐ In this order, because each step reads the one before: the record, the
+ * spoilage (it stamps onto the record), the doneness, the mark, and LAST the
+ * ruin: a working too fierce writes the grade down, so the grade must already
+ * be there to write.
+ */
+function stampBatch(target: BatchTarget, batch: Batch): Grade {
+  const { recipe, spoilage } = batch;
+  if (target.kind === 'piece') {
+    const piece = target.piece;
+    if (MixinApi.isComposition(piece) && batch.makeup.length > 0) {
+      piece.setMakeup(batch.makeup);
+    }
+    // ⚠ The silent half rides the discrete transform too, or curing a
+    // contaminated cut would quietly clean it.
+    if (spoilage && MixinApi.isFresh(piece)) {
+      piece.setMicrobialLoad(spoilage.load);
+      if (MixinApi.isContaminable(piece)) piece.setPathogenLoads(spoilage.pathogens);
+    }
+    if (recipe && MixinApi.isDosed(piece)) {
+      const { doseS, scorchS } = donenessAtMint(recipe, batch.deliveredHeatK);
+      if (doseS > 0 || scorchS > 0) piece.stampThermalDose(doseS, scorchS);
+    }
+    // The mark is the caller's `stamp` (a piece composes Crafted), and the
+    // ruin the piece's own reconcile, which reads the mark.
+    return batch.grade;
+  }
+  const slot = target.slot;
+  const payload: BulkPayload = { ...batch.base };
+  // A substance the recipe names keeps its own name and words; a mixture with
+  // none is called what its recipe calls it. Off-spec, the base material's.
+  const authored = (recipe?.getOutputMaterial() ?? '') !== '';
+  if (!authored) {
+    if (recipe?.getRecipeId()) payload.recipeId = recipe.getRecipeId();
+    const keywords = recipe?.getKeywords() ?? [];
+    if (keywords.length > 0) payload.keywords = [...keywords];
+  }
+  if (recipe) {
+    if (recipe.getOutputAppearance()) payload.appearance = recipe.getOutputAppearance();
+    else delete payload.appearance;
+  }
+  if (spoilage && batch.cookedAtK > 0) payload.cookedAtK = batch.cookedAtK;
+  // ⭐ Additive, not volume-weighted: `imparts` is authored as the
+  // concentration in the OUTPUT, so 30 mg/L of smoke reads 30 however much
+  // of it you made.
+  if (batch.aromas.length > 0) {
+    payload.dissolvedAromatics = addConcentrations(payload.dissolvedAromatics, batch.aromas);
+  }
+  if (batch.makeup.length > 0) payload.makeup = batch.makeup.map((e) => ({ ...e }));
+  else delete payload.makeup;
+  // ⭐ Who made it. A dish reaches a body as `(material, litres, payload)`;
+  // the eater never sees the bowl, so the vessel's own stamp cannot answer.
+  if (batch.maker) payload.maker = batch.maker;
+  payload.grade = batch.grade.getBand();
+  payload.craftedAt = WorldClockApi.getNow().rawValue();
+  slot.setPayload(payload);
+  if (spoilage) {
+    applySpoilage(slot, spoilage);
+    const carried = handCarriedInto(slot.getPayload()?.pathogens ?? {}, batch.hands, batch.maker);
+    if (carried) slot.setPayload({ ...(slot.getPayload() ?? {}), handCarried: carried });
+    if (recipe) {
+      applyDoneness(slot, recipe, batch.deliveredHeatK);
+      new ThermalDose(slot).writeDownIfRuined(recipe);
+    }
+  }
+  return Grade.of(slot.getPayload()?.grade ?? batch.grade.getBand());
 }
 
 /** The ice bin: a reachable bulk holder whose matter carries `ice`. */
@@ -1660,14 +1806,6 @@ async function finishGlass(
 }
 
 /**
- * Domain seam #1 — apply the output's material/amount. The **only** bulk/
- * cocktail-specific output step: fill the cloned glass's bulk slot with the
- * recipe's authored cocktail Material (the mixture derivation strategy) at
- * the summed input volume. Smithing adds a sibling `applyTangibleOutput`
- * (flow material onto the Tangible), assembly an `applyComposedOutput` —
- * each a new branch, never an edit to the craft skeleton.
- */
-/**
  * Sum two concentration sets per type — NOT a volume-weighted blend.
  *
  * ⚠ The distinction is the whole of `imparts`. Blending answers *two
@@ -1699,6 +1837,18 @@ function addConcentrations(
 }
 
 /**
+ * The fire this working is done at: the one in reach that suits the recipe's
+ * window, else the hottest. A maltster with a still roaring across the floor
+ * kilns at the kiln, so the smoke and the scorch are the kiln's too.
+ */
+function fireFor(maker: Stuff, recipe: Recipe | null): (Stuff & Burner) | null {
+  if (!MixinApi.isThermal(maker)) return null;
+  const toK = recipe?.getMaxHeatK() ?? 0;
+  if (!recipe || !(toK > 0)) return maker.reachableHeatSource();
+  return maker.reachableHeatSource({ fromK: recipe.getRequiresHeatK(), toK });
+}
+
+/**
  * ⭐⭐ **What the FIRE puts into the work** — the fuel's own
  * `combustionImparts`, weighted by its share of the bed.
  *
@@ -1711,9 +1861,8 @@ function addConcentrations(
  * ⭐ A mixed bed is weighted: half peat and half oak reads half as
  * smoky, which is both true and the thing a maltster actually controls.
  */
-function fireImpartsFor(maker: Stuff): AromaTag[] {
-  if (!MixinApi.isThermal(maker)) return [];
-  const fire = maker.reachableHeatSource();
+function fireImpartsFor(maker: Stuff, recipe: Recipe | null): AromaTag[] {
+  const fire = fireFor(maker, recipe);
   if (fire === null) return [];
   const total = fire.fuelRemaining();
   if (!(total > 0)) return [];
@@ -1752,16 +1901,56 @@ async function itemYieldL(
   return kg / ((density > 0 ? density : 1000) / 1000);
 }
 
-async function applyBulkOutput(
-  output: Stuff,
+/** One matched working, on its way to its output seam. */
+interface Working {
+  matched: MatchedInput[];
+  matchedItems: MatchedItemInput[];
+  /** The recipe's own demand: what the food was held at. */
+  heatK: number;
+  /** What the setup delivered, medium cap included. */
+  deliveredHeatK: number;
+  fireImparts: AromaTag[];
+  grade: Grade;
+  maker: string;
+  hands: CarriedLoads | null;
+}
+
+/** The {@link Batch} a one-shot working makes, before anything it lands on. */
+function batchOf(
   recipe: Recipe,
-  matched: MatchedInput[],
-  matchedItems: MatchedItemInput[] = [],
-  effectiveHeatK = 0,
-  makerPath = '',
-  deliveredHeatK: number = effectiveHeatK,
-  fireImparts: AromaTag[] = [],
-): Promise<void> {
+  food: boolean,
+  makeup: readonly CompositionEntry[],
+  w: Working,
+): Batch {
+  return {
+    recipe,
+    base: foldDissolved(
+      w.matched.map((m) => ({ payload: m.slot.getPayload() ?? null, litres: m.measureL })),
+    ),
+    makeup,
+    spoilage: food
+      ? outputMicrobialLoad(w.heatK, recipe.getHoldS(), w.matched, w.matchedItems)
+      : null,
+    cookedAtK: w.heatK,
+    deliveredHeatK: w.deliveredHeatK,
+    // ⚠ Two sources, and they are different claims: `imparts` is what the
+    // ACT adds (authored per recipe) and the fire's is what the FUEL adds
+    // (authored per material, weighted by its share of the bed).
+    aromas: [...recipe.getImparts(), ...w.fireImparts],
+    grade: w.grade,
+    maker: w.maker,
+    hands: w.hands,
+  };
+}
+
+/**
+ * Domain seam #1 — fill the claimed vessel's bulk slot with the recipe's
+ * substance (authored, else the generic blend) at the summed input volume,
+ * and record it ({@link stampBatch}). A sibling of
+ * {@link applyTangibleOutput} and {@link applyEdibleOutput}: each output kind
+ * is a branch, never an edit to the craft skeleton.
+ */
+async function applyBulkOutput(output: Stuff, recipe: Recipe, w: Working): Promise<Grade> {
   const outSlot = BulkableApi.slotFor(output, undefined);
   if (!outSlot) {
     throw new Error(
@@ -1772,166 +1961,70 @@ async function applyBulkOutput(
   // Σ bulk draws; an item-fed bulk output (a pressed lime → juice) yields
   // its authored portion on top (the item's own volume is not the juice).
   const totalL =
-    matched.reduce((sum, m) => sum + m.measureL, 0) +
-    (await itemYieldL(recipe, matchedItems));
-  if (authored) {
-    // The authored-substance override (a recipe may still name its
-    // blend; the shipped roster derives).
-    const material = await StuffApi.singleton<Material>(authored);
-    // Topping up a bottle that already holds this material adds to it.
-    const held =
-      outSlot.getMaterialPath() === authored ? outSlot.getAmount().rawValue() : 0;
-    outSlot.setMaterial(material);
-    outSlot.setAmount(Quantity.of(held + totalL, 'L'));
-    // ⭐⭐ **An authored substance still had a hand behind it.**
-    //
-    // ⚠⚠ This branch used to `return` here, and the omission broke the
-    // accountability ledger for every `order`ed bulk product in the
-    // game — 22 of 49 bulk-output recipes take this path (every press,
-    // mash, crush, dough, vermouth, `render-tallow`, `spin-comb`, and
-    // all three still runs).
-    //
-    // The host IS marked: `craftImpl` stamps `CraftedMixin` on the
-    // output vessel a few hundred lines below, so `look` reads
-    // *"Made by X"*. But a served drink reaches a body as
-    // `(material, litres, payload)` — **the eater never sees the
-    // bottle** — which is the stated reason `BulkPayload.maker` exists
-    // at all. So `Metabolic.noteMealAccountability` reads the PAYLOAD's
-    // maker, found none, and returned on its first line: harm from a
-    // bought drink was indistinguishable from harm you did to yourself.
-    //
-    // ⭐ The fix is not invented here. `mintVessel` — the MANUAL-build
-    // path in this same file — already carries the identical branch
-    // with the identical comment (*"An authored-substance build still
-    // had a hand behind it"*). Two mint paths, and only one of them
-    // stamped the liquid; this is the other one agreeing.
-    //
-    // ⚠ Identity only. No `composition` is set, so derived toxicity
-    // still falls back to the Material row exactly as before — this
-    // changes who a batch names, never what is in it.
-    //
-    // ⭐⭐ **And what the inputs CARRIED comes with them.** This branch
-    // used to set the maker and nothing else, which meant a recipe was
-    // the one way matter could move in this game **without its
-    // concentrations moving with it** — so a vatting recipe would have
-    // LAUNDERED the dose: two badly-cut bottles blended into one would
-    // come out reading clean, and the whole point of the cut being a
-    // skill with it. `BulkableApi.blendPayloads` is the same fold a pour
-    // runs; see its doc for the three call sites.
-    //
-    // ⚠ The destination's own held litres take part too, so topping up a
-    // vessel that already holds the material blends rather than
-    // replacing — the `held` arithmetic two lines up already said that
-    // about the VOLUME, and the payload has to agree.
-    let folded: BulkPayload | null =
-      held > 0 ? (outSlot.getPayload() ?? null) : null;
-    let foldedL = held;
-    for (const m of matched) {
-      folded = BulkableApi.blendPayloads(
-        m.slot.getPayload() ?? null,
-        m.measureL,
-        folded,
-        foldedL,
-      );
-      foldedL += m.measureL;
-    }
-    const carried: BulkPayload = { ...(outSlot.getPayload() ?? {}) };
-    if (folded?.dissolvedToxins) {
-      carried.dissolvedToxins = folded.dissolvedToxins;
-    } else delete carried.dissolvedToxins;
-    if (folded?.dissolvedAromatics) {
-      carried.dissolvedAromatics = folded.dissolvedAromatics;
-    } else delete carried.dissolvedAromatics;
-    // ⭐ What the WORKING itself adds, on top of what came in — the kiln's
-    // smoke. Additive, not volume-weighted: `imparts` is authored as the
-    // concentration in the OUTPUT, so 30 mg/L of smoke means the malt
-    // smells of smoke at 30 mg/L however much of it you made.
-    const imparts = recipe.getImparts();
-    if (imparts.length > 0) {
-      carried.dissolvedAromatics = addConcentrations(
-        carried.dissolvedAromatics,
-        imparts,
-      );
-    }
-    // ⭐⭐ …and what the FIRE adds, on top of what the working does. The
-    // smoke in peated malt comes from the fuel bed, so the same recipe
-    // over peat and over oak gives two different malts and there is one
-    // recipe row.
-    if (fireImparts.length > 0) {
-      carried.dissolvedAromatics = addConcentrations(
-        carried.dissolvedAromatics,
-        fireImparts,
-      );
-    }
-    // ⭐ A recipe's own appearance, which this branch IGNORED — see
-    // `applyAuthoredAppearance`.
-    const authoredLook = recipe.getOutputAppearance();
-    if (authoredLook) carried.appearance = authoredLook;
-    else delete carried.appearance;
-    if (makerPath) carried.maker = makerPath;
-    // Keep a payload-free output byte-identical to one from before this
-    // existed: a recipe that carries nothing, imparts nothing, authors no
-    // appearance and has no maker should not leave an empty object behind.
-    if (Object.keys(carried).length > 0 || outSlot.getPayload()) {
-      outSlot.setPayload(carried);
-    }
-    return;
-  }
-  // The derived default: the generic blend base + a payload computed
-  // from the drawn inputs (each slot's draw at its measure's mass).
-  const material = await StuffApi.singleton<Material>(GENERIC_MIXED_MATERIAL);
-  outSlot.setMaterial(material);
-  outSlot.setAmount(Quantity.of(totalL, 'L'));
-  // ⭐⭐ **The derived branch drops `imparts` and always did.** A recipe
-  // with no `outputMaterial` lands here, and until the fire build the
-  // branch computed its payload purely from the inputs — so a recipe that
-  // declared what the WORKING adds silently added nothing, and a derived
-  // blend worked over a peat fire came out clean.
-  //
-  // ⚠ Two sources, and they are different claims: `imparts` is what the
-  // ACT adds (authored per recipe) and the fire's is what the FUEL adds
-  // (authored per material, weighted by its share of the bed).
-  const derived = deriveBlendPayload(
-      recipe.getRecipeId(),
-      recipe.getOutputAppearance(),
-      recipe.getKeywords(),
-      [
-        ...matched.flatMap((m) =>
-          m.material
-            ? [
-                {
-                  material: m.material,
-                  kg: bulkPartKg(m.material, m.measureL),
-                  makeup: m.slot.getPayload()?.makeup,
-                },
-              ]
-            : [],
-        ),
-        ...matchedItems.map((m) => ({
-          material: m.material,
-          kg: matchedItemKg(m),
-          makeup: MixinApi.isComposition(m.stuff) ? m.stuff.effectiveMakeup() : undefined,
-        })),
-      ],
-      effectiveHeatK,
-      makerPath,
-    );
-  const addedAromas = [...recipe.getImparts(), ...fireImparts];
-  if (addedAromas.length > 0) {
-    derived.dissolvedAromatics = addConcentrations(
-      derived.dissolvedAromatics,
-      addedAromas,
-    );
-  }
-  outSlot.setPayload(derived);
-  // A cold bar mix carries its inputs' spoilage through unchanged — a
-  // daiquiri made with yesterday's lime juice is made with yesterday's
-  // lime juice, and nothing about shaking it says otherwise.
-  applySpoilage(
-    outSlot,
-    outputMicrobialLoad(effectiveHeatK, recipe.getHoldS(), matched, matchedItems),
+    w.matched.reduce((sum, m) => sum + m.measureL, 0) +
+    (await itemYieldL(recipe, w.matchedItems));
+  const material = await StuffApi.singleton<Material>(authored || GENERIC_MIXED_MATERIAL);
+  // ⚠ Paint, lye and lamp oil come through here too. What is not food keeps
+  // what was dissolved in it, its look and its maker, and no record of parts:
+  // its row is the whole of what it is.
+  const food = MixinApi.hasEdibility(material);
+  const parts = inputParts(recipe, food || !authored, w.matched, w.matchedItems);
+  const batch = batchOf(
+    recipe,
+    food || !authored,
+    food || !authored ? recordOf(recipe, material, parts) : [],
+    w,
   );
-  applyDoneness(outSlot, recipe, deliveredHeatK);
+  // ⭐ Topping up a bottle that already holds this material ADDS to it, and
+  // the record has to agree with the volume: everything folds with what was
+  // there.
+  const heldL =
+    authored && outSlot.getMaterialPath() === authored ? outSlot.getAmount().rawValue() : 0;
+  if (heldL > 0) topUpBatch(outSlot, material, batch, totalL, heldL);
+  outSlot.setMaterial(material);
+  outSlot.setAmount(Quantity.of(heldL + totalL, 'L'));
+  return stampBatch({ kind: 'pool', slot: outSlot }, batch);
+}
+
+/** Fold what a topped-up vessel already holds into the batch going in. */
+function topUpBatch(
+  slot: BulkSlot,
+  material: Material,
+  batch: Batch,
+  madeL: number,
+  heldL: number,
+): void {
+  const held = slot.getPayload() ?? {};
+  if (batch.spoilage) {
+    batch.spoilage = {
+      ...batch.spoilage,
+      load: Freshness.blendLoads(batch.spoilage.load, madeL, new Freshness(slot).load(), heldL),
+      pathogens: Contamination.blend(
+        batch.spoilage.pathogens,
+        madeL,
+        new Contamination(slot).loads(),
+        heldL,
+      ),
+    };
+    if (batch.makeup.length > 0 || (held.makeup?.length ?? 0) > 0) {
+      batch.makeup = MaterialApi.foldMakeup([
+        { material, kg: madeL, makeup: batch.makeup },
+        { material, kg: heldL, makeup: held.makeup },
+      ]);
+    }
+  } else if (held.makeup) batch.makeup = held.makeup;
+  // The mark of what is in it now, by the pour's rule (`BulkableLogic`): the
+  // poorer grade of the two, and the maker of the larger share.
+  if (held.grade) batch.grade = batch.grade.min(Grade.of(held.grade));
+  if (held.maker && heldL > madeL) batch.maker = held.maker;
+  const { dissolvedToxins: _t, dissolvedAromatics: _a, ...rest } = held;
+  batch.base = {
+    ...rest,
+    ...foldDissolved([
+      { payload: held, litres: heldL },
+      { payload: batch.base, litres: madeL },
+    ]),
+  };
 }
 
 /**
@@ -1943,12 +2036,10 @@ async function applyBulkOutput(
 async function applyTangibleOutput(
   output: Stuff,
   recipe: Recipe,
-  matched: MatchedInput[],
-  matchedItems: MatchedItemInput[],
-  effectiveHeatK: number,
-  deliveredHeatK: number = effectiveHeatK,
+  w: Working,
   subtractive = false,
 ): Promise<void> {
+  const { matched, matchedItems } = w;
   const primary = matchedItems[0];
   const authoredMaterial = recipe.getOutputMaterial();
   // The row's own size, read before the inputs' mass overwrites it — what
@@ -2089,58 +2180,20 @@ async function applyTangibleOutput(
   // metal is its Material row.
   if (primary) carryChemistry(output, primary.stuff);
 
-  // ⭐ …and what it is MADE OF (D26). The inputs' parts, folded by mass,
-  // land on the output's `CompositionMixin` face — the fifth and last
-  // link of the chain that carries an extraction from the mill to the
-  // plate. One fold for both (`MaterialApi.foldMakeup`): a parts-less
-  // input contributes its kind's composition, else its own material.
-  if (MixinApi.isComposition(output)) {
-    const makeup = MaterialApi.foldMakeup([
-      ...matched.flatMap((m) =>
-        m.material
-          ? [
-              {
-                material: m.material,
-                kg: bulkPartKg(m.material, m.measureL),
-                makeup: m.slot.getPayload()?.makeup,
-              },
-            ]
-          : [],
-      ),
-      ...matchedItems.map((m) => ({
-        material: m.material,
-        kg: matchedItemKg(m),
-        makeup: MixinApi.isComposition(m.stuff) ? m.stuff.effectiveMakeup() : undefined,
-      })),
-    ]);
-    if (makeup.length > 0) output.setMakeup(makeup);
-  }
-
-  // ⭐⭐ **The matter's own state rides the transform.** A tangible output
-  // used to start blank, which was invisible while every such recipe made
-  // a metal tool out of ore. It stops being invisible the moment the
-  // transform is a PRESERVING one: a cure that reset the microbial load
-  // would make salting a way to launder rotten meat, and one that dropped
-  // the water state would make the second hurdle undo the first.
-  //
-  // Both halves, in order: what was already growing in the stock (killed
-  // by the working's heat, or blended through if it never got hot), then
-  // what the working does to the water.
-  if (MixinApi.isFresh(output)) {
-    const outcome = outputMicrobialLoad(
-      effectiveHeatK,
-      recipe.getHoldS(),
-      matched,
-      matchedItems,
-    );
-    output.setMicrobialLoad(outcome.load);
-    // ⚠ The silent half rides the discrete transform too, or curing a
-    // contaminated cut would quietly clean it — which is the exact
-    // opposite of what curing does.
-    if (MixinApi.isContaminable(output)) {
-      output.setPathogenLoads(outcome.pathogens);
-    }
-  }
+  // ⭐⭐ **What it is made of, and the matter's own state** — one writer for
+  // every made thing ({@link stampBatch}). A transform that started blank
+  // would make salting a way to launder rotten meat; one that forgot its
+  // parts would bake every flour into the same loaf.
+  const outMaterial = output.getMaterial();
+  const food = outMaterial !== null && MixinApi.hasEdibility(outMaterial);
+  const parts = inputParts(recipe, food, matched, matchedItems);
+  stampBatch(
+    { kind: 'piece', piece: output },
+    {
+      ...batchOf(recipe, food, recordOf(recipe, outMaterial, parts), w),
+      spoilage: outputMicrobialLoad(w.heatK, recipe.getHoldS(), matched, matchedItems),
+    },
+  );
   if (MixinApi.isMoist(output)) {
     // The input's own water state first — a dried cut smoked is still a
     // dried cut — then the recipe's treatment, stronger-axis-wins.
@@ -2161,13 +2214,6 @@ async function applyTangibleOutput(
     const from = fromStuff.getMadeFrom();
     if (from) output.setMadeFrom(from);
   }
-  // ⭐ And the doneness the working put on it — the discrete twin of
-  // `applyDoneness`. A roast comes out of its working done; what happens
-  // to it in the oven afterwards is the gauge's business, not the craft's.
-  if (MixinApi.isDosed(output)) {
-    const { doseS, scorchS } = donenessAtMint(recipe, deliveredHeatK);
-    if (doseS > 0 || scorchS > 0) output.stampThermalDose(doseS, scorchS);
-  }
 }
 
 /**
@@ -2177,16 +2223,7 @@ async function applyTangibleOutput(
  * inedible `outputMaterial` under `outputApplication: edible` is a content
  * bug, caught loudly.
  */
-async function applyEdibleOutput(
-  output: Stuff,
-  recipe: Recipe,
-  matched: MatchedInput[],
-  matchedItems: MatchedItemInput[],
-  effectiveHeatK: number,
-  makerPath = '',
-  deliveredHeatK: number = effectiveHeatK,
-  fireImparts: AromaTag[] = [],
-): Promise<void> {
+async function applyEdibleOutput(output: Stuff, recipe: Recipe, w: Working): Promise<Grade> {
   const outSlot = BulkableApi.slotFor(output, undefined);
   if (!outSlot) {
     throw new Error(
@@ -2202,89 +2239,19 @@ async function applyEdibleOutput(
   if (typeof pool.markUsed === 'function') pool.markUsed();
 
   const authored = recipe.getOutputMaterial();
-  if (authored) {
-    const material = await StuffApi.singleton<Material>(authored);
-    if (!MixinApi.hasEdibility(material)) {
-      throw new Error(
-        `CraftingLogic: edible output material '${authored}' is not edible`,
-      );
-    }
-    outSlot.setMaterial(material);
-    outSlot.setAmount(Quantity.of(recipe.getOutputPortionL(), 'L'));
-    // An authored-substance dish carries no derived composition, but it
-    // still had a cook — and the harm record has to be able to say so.
-    if (makerPath) {
-      outSlot.setPayload({ ...(outSlot.getPayload() ?? {}), maker: makerPath });
-    }
-    addAromasTo(outSlot, recipe, fireImparts);
-    applySpoilage(
-      outSlot,
-      outputMicrobialLoad(effectiveHeatK, recipe.getHoldS(), matched, matchedItems),
+  const material = await StuffApi.singleton<Material>(authored || GENERIC_COOKED_MATERIAL);
+  if (authored && !MixinApi.hasEdibility(material)) {
+    throw new Error(
+      `CraftingLogic: edible output material '${authored}' is not edible`,
     );
-    applyDoneness(outSlot, recipe, deliveredHeatK);
-    return;
   }
-  // The derived default: the generic cooked base + macros summed from
-  // the consumed units (macros in = macros out).
-  const material = await StuffApi.singleton<Material>(GENERIC_COOKED_MATERIAL);
   outSlot.setMaterial(material);
   outSlot.setAmount(Quantity.of(recipe.getOutputPortionL(), 'L'));
-  outSlot.setPayload(
-    deriveBlendPayload(
-      recipe.getRecipeId(),
-      recipe.getOutputAppearance(),
-      recipe.getKeywords(),
-      matchedItems.filter((m) => joinsDish(m.material, recipe)).map((m) => ({
-        material: m.material,
-        kg: matchedItemKg(m),
-        makeup: MixinApi.isComposition(m.stuff) ? m.stuff.effectiveMakeup() : undefined,
-      })),
-      effectiveHeatK,
-      makerPath,
-    ),
+  const parts = inputParts(recipe, true, w.matched, w.matchedItems);
+  return stampBatch(
+    { kind: 'pool', slot: outSlot },
+    batchOf(recipe, true, recordOf(recipe, material, parts), w),
   );
-  addAromasTo(outSlot, recipe, fireImparts);
-  applySpoilage(
-    outSlot,
-    outputMicrobialLoad(effectiveHeatK, recipe.getHoldS(), matched, matchedItems),
-  );
-  applyDoneness(outSlot, recipe, deliveredHeatK);
-}
-
-/**
- * Whether a matched input ends up IN the dish. A medium that is not food only
- * carried the heat: the sand a root roasts in is shaken off, and a plate that
- * counted it would be four kilos of sand with two roots in it.
- */
-function joinsDish(material: Material, recipe: Recipe): boolean {
-  const medium = recipe.getMedium();
-  return medium === null || !material.hasTag(medium) || MixinApi.hasEdibility(material);
-}
-
-/**
- * ⭐⭐ Fold what the ACT adds (`recipe.imparts`) and what the FIRE adds
- * (the fuel's `combustionImparts`, weighted by its share of the bed) into
- * a slot's aromatics.
- *
- * ⚠ **`applyEdibleOutput` handled NEITHER**, and it is the branch cooking
- * actually takes — so a recipe declaring `imparts:` on an edible output
- * added nothing, silently, and smoking meat over a peat fire gave clean
- * meat. One helper, three branches, so the next output kind cannot
- * quietly miss it.
- */
-function addAromasTo(
-  outSlot: BulkSlot,
-  recipe: Recipe,
-  fireImparts: readonly AromaTag[],
-): void {
-  const added = [...recipe.getImparts(), ...fireImparts];
-  if (added.length === 0) return;
-  const payload: BulkPayload = { ...(outSlot.getPayload() ?? {}) };
-  payload.dissolvedAromatics = addConcentrations(
-    payload.dissolvedAromatics,
-    added,
-  );
-  outSlot.setPayload(payload);
 }
 
 /**
@@ -3307,7 +3274,8 @@ async function mintWorkpiece(
  * its belly becomes the product (the named material, else the recipe's,
  * else the generic pot-luck) once the charge is consumed; the glass finish
  * is a glass's, so a tub does not take it. The mark — grade, maker, time
- * made — rides the contents' payload, never the vessel (D2).
+ * made — rides the contents' payload, never the vessel (D2), written by
+ * {@link stampBatch} as the one-shot's is.
  */
 async function mintVessel(
   vessel: Stuff | null,
@@ -3343,10 +3311,30 @@ async function mintVessel(
   const held = outSlot.getPayload();
   if (charge !== null) await consumeCharge(charge);
 
+  const parts = await buildParts(contributions);
+  let batch: Batch = {
+    recipe,
+    base: foldDissolved(contributions.map((c) => ({ payload: c.dissolved ?? null, litres: c.measureL }))),
+    makeup: [],
+    // The spoilage the buffer brought with it: killed off if the working
+    // actually got hot enough, otherwise blended through (a lazy
+    // warm-through launders nothing) — and either way, what the killed
+    // population already made stays in the dish.
+    spoilage: buildSpoilage(build, vessel),
+    cookedAtK: effectiveHeatK,
+    deliveredHeatK: effectiveHeatK,
+    aromas: [
+      ...(recipe?.getImparts() ?? []),
+      ...(effectiveHeatK > 0 && makerStuff !== null ? fireImpartsFor(makerStuff, recipe) : []),
+    ],
+    grade,
+    maker: makerPath,
+    hands:
+      makerStuff !== null && MixinApi.isHygienic(makerStuff) ? makerStuff.handInoculum() : null,
+  };
   if (named !== null) {
     // ⭐ The vessel names a BULK product: its belly becomes it, at the mass
     // of everything that went in, its makeup the inputs' by mass.
-    const parts = await buildParts(contributions);
     const totalKg = parts.reduce((sum, p) => sum + p.kg, 0);
     const density = named.getDensity().rawValue() || 1000;
     const kept = { ...(held ?? {}) };
@@ -3355,11 +3343,12 @@ async function mintVessel(
     delete kept.keywords;
     outSlot.setMaterial(named);
     outSlot.setAmount(Quantity.of((totalKg / density) * 1000, 'L'));
-    outSlot.setPayload({
-      ...kept,
+    batch = {
+      ...batch,
+      base: { ...kept, ...batch.base },
       makeup: MaterialApi.foldMakeup(parts),
-      ...(makerPath ? { maker: makerPath } : {}),
-    });
+      cookedAtK: 0,
+    };
   } else {
     const hasItems = contributions.some((c) => c.kind === 'item');
     // Conservation for a bulk build: Σ buffer measures → the vessel volume.
@@ -3381,10 +3370,7 @@ async function mintVessel(
       // ⭐ A charge's pot-luck is what was IN the vessel: the pieces and
       // the belly, conserved by mass at the generic's density — the same
       // rule as a vessel-named product (above).
-      const totalKg = (await buildParts(contributions)).reduce(
-        (sum, p) => sum + p.kg,
-        0,
-      );
+      const totalKg = parts.reduce((sum, p) => sum + p.kg, 0);
       amountL = (totalKg / (material.getDensity().rawValue() || 1000)) * 1000;
     } else if (!recipe && hasItems) {
       // A plated pot-luck is a PORTION of the pot, as a matched edible
@@ -3393,30 +3379,20 @@ async function mintVessel(
     }
     outSlot.setMaterial(material);
     outSlot.setAmount(Quantity.of(amountL, 'L'));
-    if (!authored) {
-      outSlot.setPayload(
-        // ⚠ No recipe here is the by-hand path: the working has a material
-        // and no recipe, so the identity falls back to the Material exactly
-        // as `BlendIdentity` does for water in a butt.
-        deriveBlendPayload(
-          recipe ? recipe.getRecipeId() : '',
-          recipe ? recipe.getOutputAppearance() : '',
-          recipe ? recipe.getKeywords() : material.getKeywords(),
-          await buildParts(contributions),
-          effectiveHeatK,
-          makerPath,
-        ),
-      );
-    } else if (makerPath) {
-      // An authored-substance build still had a hand behind it.
-      outSlot.setPayload({ ...(outSlot.getPayload() ?? {}), maker: makerPath });
+    if (authored && !MixinApi.hasEdibility(material)) {
+      // Not food: its row is the whole of what it is (as the one-shot's).
+      batch = { ...batch, spoilage: null };
+    } else {
+      const joined = recipe
+        ? parts.filter((p) => p.material !== null && joinsDish(p.material, recipe))
+        : parts;
+      batch = { ...batch, makeup: recordOf(recipe, material, joined) };
+      // ⚠ No recipe: the working has a material and no recipe, so it answers
+      // to the base's own words, exactly as water in a butt does.
+      if (!recipe) batch.base = { ...batch.base, keywords: [...material.getKeywords()] };
     }
   }
-  // The spoilage the buffer brought with it: killed off if the working
-  // actually got hot enough, otherwise blended through (a lazy
-  // warm-through launders nothing) — and either way, what the killed
-  // population already made stays in the dish.
-  applySpoilage(outSlot, buildSpoilage(build, vessel));
+  grade = stampBatch({ kind: 'pool', slot: outSlot }, batch);
 
   if (charge === null) {
     // The working finishes the glass: chill + dilution, the technique
@@ -3440,16 +3416,6 @@ async function mintVessel(
       [],
     );
   }
-
-  // ⭐⭐ The build's mark is the BATCH's (matter-model-overlaps D2): its
-  // grade, maker and time made ride the contents' payload, and the shaker
-  // or pot it was built in keeps its own making.
-  outSlot.setPayload({
-    ...(outSlot.getPayload() ?? {}),
-    grade: grade.getBand(),
-    ...(makerPath ? { maker: makerPath } : {}),
-    craftedAt: WorldClockApi.getNow().rawValue(),
-  });
 
   const learned = recipe ? await recordCraftEvidence(makerStuff, recipe) : false;
   return { ok: true, output: vessel, grade, recipeId, learned };
@@ -3597,6 +3563,8 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
     if (cap > 0 && cap < effectiveHeatK) effectiveHeatK = cap;
   }
   const requiresHeatK = recipe.getRequiresHeatK();
+  const suitedK = fireFor(maker, recipe)?.getHeldTemperatureK() ?? 0;
+  if (suitedK > 0 && suitedK < effectiveHeatK) effectiveHeatK = suitedK;
   if (requiresHeatK > 0 && effectiveHeatK < requiresHeatK) {
     return {
       ok: false,
@@ -3701,43 +3669,48 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
       madeFrom: matchedItems.map((m) => m.stuff),
     });
   }
+  // ⚠ The IDENTITY path, never the lineage: every player Avatar shares one
+  // templatePath, so a lineage stamp named every player maker the same
+  // person (antipatterns § Keying a PERSON on getTemplatePath()). The
+  // manual-build mint has always stamped identity; this agrees with it.
+  const madeBy = maker.getIdentityPath() ?? '';
+  const working: Working = {
+    matched,
+    matchedItems,
+    heatK: workingHeatK,
+    deliveredHeatK,
+    fireImparts: fireImpartsFor(maker, recipe),
+    grade,
+    maker: madeBy,
+    hands: handCarry,
+  };
+  // ⭐⭐ A bulk or plated output is a BATCH in a claimed glass, bowl or pot
+  // (matter-model-overlaps D2): its mark rides the contents (`stampBatch`),
+  // and the vessel keeps its own making — a potter's bowl stays the potter's
+  // whatever the cook puts in it.
   if (application === 'tangible') {
-    await applyTangibleOutput(
-      output,
-      recipe,
-      matched,
-      matchedItems,
-      workingHeatK,
-      deliveredHeatK,
-      req.subtractive === true,
-    );
+    await applyTangibleOutput(output, recipe, working, req.subtractive === true);
     // ⭐⭐ …and, when the output is made of parts, which input became which
     // part. Before consumption: the inputs are still alive to be read. The
     // bill's joints are resident with the output (its `setBill` loaded them),
     // so the wear it will take reads its joints' real figures.
-    applyAssembledOutput(output, matchedItems, maker.getIdentityPath() ?? '');
+    applyAssembledOutput(output, matchedItems, madeBy);
+    if (!MixinApi.isCrafted(output)) {
+      throw new Error(
+        `CraftingLogic: output '${recipe.getOutputTemplate()}' does not ` +
+          `compose CraftedMixin`,
+      );
+    }
+    output.stamp({
+      maker: madeBy,
+      grade,
+      recipe: recipe.getRecipeId(),
+      craftedAt: WorldClockApi.getNow().rawValue(),
+    });
   } else if (application === 'edible') {
-    await applyEdibleOutput(
-      output,
-      recipe,
-      matched,
-      matchedItems,
-      workingHeatK,
-      maker.getIdentityPath() ?? '',
-      deliveredHeatK,
-      fireImpartsFor(maker),
-    );
+    grade = await applyEdibleOutput(output, recipe, working);
   } else {
-    await applyBulkOutput(
-      output,
-      recipe,
-      matched,
-      matchedItems,
-      workingHeatK,
-      maker.getIdentityPath() ?? '',
-      deliveredHeatK,
-      fireImpartsFor(maker),
-    );
+    grade = await applyBulkOutput(output, recipe, working);
     const outSlot = BulkableApi.slotFor(output, undefined)!;
     await finishGlass(
       output,
@@ -3753,41 +3726,6 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
       garnish,
     );
     await becomeProduct(output, recipe.getOutputTemplate());
-  }
-
-  // ⚠ The IDENTITY path, never the lineage: every player Avatar shares one
-  // templatePath, so a lineage stamp named every player maker the same
-  // person (antipatterns § Keying a PERSON on getTemplatePath()). The
-  // manual-build mint has always stamped identity; this agrees with it.
-  const madeBy = maker.getIdentityPath() ?? '';
-  const craftedAt = WorldClockApi.getNow().rawValue();
-  if (application === 'bulk' || application === 'edible') {
-    // ⭐⭐ A bulk or plated output is a BATCH in a claimed glass, bowl or
-    // pot (matter-model-overlaps D2): its mark rides the contents, and the
-    // vessel keeps its own making — a potter's bowl stays the potter's
-    // whatever the cook puts in it.
-    const outSlot = BulkableApi.slotFor(output, undefined);
-    if (!outSlot) {
-      throw new Error(
-        `CraftingLogic: output '${recipe.getOutputTemplate()}' holds no batch`,
-      );
-    }
-    const handCarried = handCarriedInto(outSlot.getPayload()?.pathogens ?? {}, handCarry, madeBy);
-    outSlot.setPayload({
-      ...(outSlot.getPayload() ?? {}),
-      grade: grade.getBand(),
-      ...(madeBy ? { maker: madeBy } : {}),
-      ...(handCarried ? { handCarried } : {}),
-      craftedAt,
-    });
-  } else {
-    if (!MixinApi.isCrafted(output)) {
-      throw new Error(
-        `CraftingLogic: output '${recipe.getOutputTemplate()}' does not ` +
-          `compose CraftedMixin`,
-      );
-    }
-    output.stamp({ maker: madeBy, grade, recipe: recipe.getRecipeId(), craftedAt });
   }
 
   // ⭐ **And the hand that made it** (cleanliness D6): the recipe row says

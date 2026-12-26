@@ -114,7 +114,7 @@ function labelFaceOf(host: Stuff): LabelFace | null {
         : 0;
       return {
         edible: true,
-        nutrientAmounts: BlendLabel.amountsOf(payload, held, hostKg),
+        nutrientAmounts: new BlendLabel(payload, held).amounts(hostKg),
         toxicity: MaterialApi.blendToxicity(payload, held, hostKg),
       };
     }
@@ -123,7 +123,7 @@ function labelFaceOf(host: Stuff): LabelFace | null {
   if (!own) return null;
   // ⭐ A discrete food that knows what it is MADE OF reads its label off
   // those parts, exactly as a blend does — the tangible half of
-  // `BlendLabel.amountsOf`, over the piece's own mass. Without this a
+  // `BlendLabel.amounts`, over the piece's own mass. Without this a
   // wholemeal loaf and a white one are both "bread" and feed you
   // identically. An empty makeup falls straight through to the material's
   // own figures.
@@ -132,12 +132,13 @@ function labelFaceOf(host: Stuff): LabelFace | null {
     if (makeup.length > 0) {
       return {
         edible: MixinApi.hasEdibility(own),
-        nutrientAmounts: BlendLabel.amountsOf(
-          { makeup: [...makeup] },
-          own,
+        nutrientAmounts: new BlendLabel({ makeup: [...makeup] }, own).amounts(
           host.getMass().rawValue(),
         ),
-        toxicity: MixinApi.hasToxicity(own) ? own.getToxicity() : [],
+        // A food's poisons are its parts' too: beer bread is a little drunk.
+        toxicity: MixinApi.hasEdibility(own)
+          ? MaterialApi.blendToxicity({ makeup: [...makeup] }, own, host.getMass().rawValue())
+          : MixinApi.hasToxicity(own) ? own.getToxicity() : [],
       };
     }
   }

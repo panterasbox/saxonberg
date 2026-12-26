@@ -247,7 +247,7 @@ export class MaterialLogic extends ApiLogic {
     payload: BulkPayload | null,
     blend: Material | null,
   ): boolean {
-    return BlendLabel.isEdible(payload, blend);
+    return new BlendLabel(payload, blend).isEdible();
   }
 
   /** See {@link MaterialApi.blendToxicity}. */
@@ -257,7 +257,7 @@ export class MaterialLogic extends ApiLogic {
     blend: Material | null,
     hostKg: number,
   ): readonly ToxinTag[] {
-    return BlendLabel.toxicityOf(payload, blend, hostKg);
+    return new BlendLabel(payload, blend).toxicity(hostKg);
   }
 
   // ---------- the serving (ceramics re-plan R1-D1) ----------

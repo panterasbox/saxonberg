@@ -504,6 +504,21 @@ export class ThermalDose {
     });
   }
 
+  /**
+   * ⭐ A ruined batch is a POOR batch: `ThermalDoseMixin`'s rule
+   * (`writeDownIfRuined`), for matter in a vessel. Called by the mint once
+   * the batch has a grade to write down. It only ever lowers.
+   */
+  writeDownIfRuined(recipe: Recipe): void {
+    const payload = this.slot.getPayload();
+    const dose = payload?.dose;
+    if (!payload || !dose || payload.grade === RUINED_BAND) return;
+    const ruined =
+      ThermalDose.isScorched(dose.scorchS) ||
+      ThermalDose.bandFor(ThermalDose.donenessOf(dose.doseS, recipe)) === 'burnt';
+    if (ruined) this.slot.setPayload({ ...payload, grade: RUINED_BAND });
+  }
+
   /** @internal the holder's temperature (K), or the ambient default. */
   static holderTemperatureK(holder: Stuff | null): number {
     if (holder !== null && MixinApi.isThermal(holder)) {

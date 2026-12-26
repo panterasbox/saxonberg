@@ -376,10 +376,10 @@ export default class CraftVessel extends CraftVesselBase {
       if (this.iceKg > 0) {
         parts.push(this.iceForm === 'crushed' ? 'over crushed ice' : 'on the rocks');
       }
-      const tags = BlendLabel.tagsOf(
+      const tags = new BlendLabel(
         this.getBulkPayload('interior'),
         this.getBulkMaterial('interior'),
-      );
+      ).tags();
       if (tags.includes('carbonated')) parts.push('fizzing');
     }
     const contents = this.getContents();

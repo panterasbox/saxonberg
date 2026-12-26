@@ -25,6 +25,7 @@ import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Container } from '../../../lib/spatial/Container';
 import { Smell, type SmellNote, type SmellSourceRef } from '../../../lib/perception/Smell';
 import { MAX_HOPS } from '../../../lib/perception/Modality';
+import { BlendLabel } from '../../../lib/metabolism/BlendLabel';
 import { DissolvedAromatics } from '../../../lib/metabolism/DissolvedAromatics';
 import { Freshness } from '../../../lib/material/Freshness';
 import type Material from '../../../lib/material/Material';
@@ -303,6 +304,11 @@ export class SmellModality extends Modality {
           addNote(into, tag.aroma, tag.strength * amount * heat);
         }
       }
+    } else if (MixinApi.isFresh(thing) && MixinApi.isTangible(thing)) {
+      // Food smells of what went into it, as a vessel of it would.
+      const payload = thing.ingestPayload();
+      this.addParts(payload, thing.getMaterial(), kg, heat, into);
+      this.addDissolved(payload, amount * heat, into);
     } else if (MixinApi.isTangible(thing)) {
       this.addMaterial(thing.getMaterial(), kg, heat, into);
     }
@@ -340,6 +346,37 @@ export class SmellModality extends Modality {
     }
   }
 
+  /** ⭐ The parts of a food, each at its share (`BlendLabel.parts`): a pool's and a solid's alike. */
+  private addParts(
+    payload: BulkPayload | null,
+    substance: Material | null,
+    amount: number,
+    heat: number,
+    into: Notes,
+  ): void {
+    for (const part of payload?.makeup ?? []) {
+      if (!MaterialApi.materials().peek(part.materialPath)) {
+        PerceptionApi.aromas().loadRow(part.materialPath);
+      }
+    }
+    for (const part of new BlendLabel(payload, substance).parts()) {
+      this.addMaterial(part.material, amount * part.fraction, heat, into);
+    }
+  }
+
+  /** What is dissolved in it: a peated malt's smoke, a spirit's nose. */
+  private addDissolved(payload: BulkPayload | null, reach: number, into: Notes): void {
+    const tags = payload?.dissolvedAromatics ?? [];
+    if (tags.length === 0) return;
+    const maker = CraftingApi.blendDiscipline(payload) || undefined;
+    for (const tag of tags) {
+      const threshold = DissolvedAromatics.thresholdFor(tag.type);
+      if (threshold !== null && threshold > 0) {
+        addNote(into, tag.type, (tag.amount / threshold) * reach, maker);
+      }
+    }
+  }
+
   /** What an open vessel holds: its matter, what is dissolved in it, its rot. */
   private addInterior(
     vessel: Stuff & Bulkable,
@@ -350,24 +387,9 @@ export class SmellModality extends Modality {
     if (!vessel.hasInteriorBulk() || vessel.isBulkEmpty('interior')) return;
     const litres = vessel.getBulkAmount('interior').rawValue();
     const payload = vessel.getBulkPayload('interior');
-    const makeup = payload?.makeup ?? [];
-    if (makeup.length > 0) {
-      for (const part of makeup) {
-        const m = MaterialApi.materials().peek(part.materialPath);
-        if (!m) PerceptionApi.aromas().loadRow(part.materialPath);
-        this.addMaterial(m ?? null, litres * part.fraction, heat, into);
-      }
-    } else {
-      this.addMaterial(vessel.getBulkMaterial('interior'), litres, heat, into);
-    }
+    this.addParts(payload, vessel.getBulkMaterial('interior'), litres, heat, into);
     const reach = close ? 1 : OPEN_VESSEL_TAU * amountFactor(litres) * heat;
-    const maker = CraftingApi.blendDiscipline(payload) || undefined;
-    for (const tag of payload?.dissolvedAromatics ?? []) {
-      const threshold = DissolvedAromatics.thresholdFor(tag.type);
-      if (threshold !== null && threshold > 0) {
-        addNote(into, tag.type, (tag.amount / threshold) * reach, maker);
-      }
-    }
+    this.addDissolved(payload, reach, into);
     const rot: SmellNote | null = new Freshness(vessel.getBulk('interior')).rotNote();
     if (rot) addNote(into, rot.aroma, rot.ou * amountFactor(litres) * heat);
   }

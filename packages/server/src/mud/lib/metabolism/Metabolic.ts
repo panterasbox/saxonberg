@@ -1835,7 +1835,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       const pools = this.digestionPools;
       // Nutrient tags scale by accepted volume. A blend payload speaks
       // for the actual meal; the material row is its generic base.
-      for (const tag of BlendLabel.nutrientsOf(payload, material)) {
+      for (const tag of new BlendLabel(payload, material).nutrients()) {
         const route = this.routeTag(tag);
         if (!route) continue;
         pools[tag] = (pools[tag] ?? 0) + route.yieldPerLitre * litres;
@@ -1894,12 +1894,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
     }
 
     public corrosivesIn(material: Material, payload: BulkPayload | null): (Material & Acidity)[] {
-      const makeup = payload?.makeup ?? [];
-      const parts = makeup.length > 0
-        ? makeup
-            .map((p) => MaterialApi.materials().peek(p.materialPath))
-            .filter((m): m is Material => !!m)
-        : [material];
+      const parts = new BlendLabel(payload, material).parts().map((p) => p.material);
       return parts.filter(
         (m): m is Material & Acidity =>
           MixinApi.hasAcidity(m) &&

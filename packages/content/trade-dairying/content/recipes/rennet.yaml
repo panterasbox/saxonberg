@@ -17,8 +17,7 @@ inputSlots:
 - slot: salt
   category: salt
   minGrade: poor
-  kind: item
-  count: 1
+  measureL: 0.02
 - slot: water
   category: water
   minGrade: poor

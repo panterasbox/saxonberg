@@ -74,6 +74,7 @@ import type { BulkPayload, BulkSlot } from '../bulk/Bulkable';
 import { Moisture, type WaterState } from './Moisture';
 import { Contamination } from './Contaminable';
 import { MixinApi } from '../../api/mixin';
+import { MaterialApi } from '../../api/material';
 import { StuffApi } from '../../api/stuff';
 import { ScheduleApi } from '../../api/schedule';
 import { PersistableApi } from '../../api/persistable';
@@ -1027,20 +1028,13 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
      * ⚠ Anything a discrete item knows that must reach the mouth has to
      * be copied across this line, and a fact that isn't fails **silently
      * and completely**: the suite stays green, the food is bad, the
-     * eater is fine. FOUR are carried today — the spoilage dose the
-     * microbial load has earned, the pathogen loads (with any formed
-     * toxin they have already made), the maker (without which harm from
-     * a meal can name nobody), and ⭐ the **makeup**: what the food
-     * was actually made of, by mass fraction. (The food's MASS, which the
-     * makeup's servings are read against, is the caller's to pass with
-     * the ingest — it is the host's, not the payload's.)
-     *
-     * ⚠ The fourth arrived with the grain chain, and its absence was
-     * exactly the failure this comment warns about. `BlendLabel.amountsOf`
-     * falls back to the host's own Material when the makeup is
-     * empty — so a wholemeal loaf and a white one, both made of `bread`,
-     * fed you identically. A chain that carries an extraction all the way
-     * from a millstone would have evaporated at the last inch, silently.
+     * eater is fine. Everything a pool's payload says is said here: what it
+     * is made of (⭐ always: a plain cut of meat is itself, whole, so no
+     * reader needs an arm for food with no parts), the spoilage dose and
+     * the pathogens, the mark (maker, grade, recipe, when, from what), what
+     * the heat did, and the cure. (The food's MASS, which the makeup's
+     * servings are read against, is the caller's to pass with the ingest —
+     * it is the host's, not the payload's.)
      *
      * ⭐ It lives on the FOOD rather than in a controller because there
      * is now more than one mouth: a person eats, and an animal is fed.
@@ -1051,17 +1045,35 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
       const self = this as unknown as Stuff;
       const material = MixinApi.isTangible(self) ? self.getMaterial() : null;
       if (!material) return null;
-      let payload = Freshness.withDose(null, material, this.getMicrobialLoad());
-      const maker = MixinApi.isCrafted(self) ? self.getMaker() : '';
-      if (maker) payload = { ...(payload ?? {}), maker };
-      const makeup = MixinApi.isComposition(self) ? self.getMakeup() : [];
-      if (makeup.length > 0) {
-        payload = { ...(payload ?? {}), makeup: [...makeup] };
+      const record: BulkPayload = {
+        makeup: MaterialApi.makeupOf(
+          material,
+          MixinApi.isComposition(self) ? self.effectiveMakeup() : undefined,
+        ),
+      };
+      if (MixinApi.isGraded(self)) record.grade = self.getGrade().getBand();
+      if (MixinApi.isCrafted(self)) {
+        if (self.getMaker()) record.maker = self.getMaker();
+        if (self.getRecipe()) record.recipeId = self.getRecipe();
+        if (self.getCraftedAt() > 0) record.craftedAt = self.getCraftedAt();
+        if (self.getMadeFrom()) record.madeFrom = self.getMadeFrom();
       }
-      const pathogens = MixinApi.isContaminable(self)
-        ? self.getPathogenLoads()
-        : {};
-      return Contamination.withLoads(payload, pathogens);
+      if (MixinApi.isDosed(self) && (self.getDoseSeconds() > 0 || self.getScorchSeconds() > 0)) {
+        record.dose = {
+          doseS: self.getDoseSeconds(),
+          scorchS: self.getScorchSeconds(),
+          stamp: self.doseClockStamp,
+          tempK: self.doseSampleK,
+        };
+      }
+      if (MixinApi.isMoist(self)) {
+        const water = self.getWaterState();
+        if (water.moisture < 1 || water.solute > 0) record.water = { ...water };
+      }
+      return Contamination.withLoads(
+        Freshness.withDose(record, material, this.getMicrobialLoad()),
+        MixinApi.isContaminable(self) ? self.getPathogenLoads() : {},
+      );
     }
 
     public rotNote(): SmellNote | null {

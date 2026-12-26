@@ -52,6 +52,7 @@ import type { ActPlan, ActRefusal } from '../craft/ActPlan';
 import type { CommandContributions } from '../../api/command';
 import type { VitalEffect } from '../../platform/idea/Condition';
 import { METABOLIC_DEFAULTS, type MetabolicMixin } from './Metabolic';
+import { BlendLabel } from './BlendLabel';
 import { Quantity } from '../quantity';
 import { CarriedLoads, type CarriedLoad } from '../cleanliness/CarriedLoads';
 import type { Soilable } from '../cleanliness/Soilable';
@@ -494,12 +495,9 @@ export function EliminationMixin<TBase extends NestingConstructor<EliminationHos
 
     /** The residue share of a mouthful: its parts' by mass, or its material's. */
     private residueShareOf(material: Material, payload: BulkPayload | null): number {
-      const makeup = payload?.makeup ?? [];
-      if (makeup.length === 0) return this.residueShare(material);
       let share = 0;
-      for (const part of makeup) {
-        const m = MaterialApi.materials().peek(part.materialPath);
-        if (m) share += part.fraction * this.residueShare(m);
+      for (const part of new BlendLabel(payload, material).parts()) {
+        share += part.fraction * this.residueShare(part.material);
       }
       return Math.max(0, Math.min(1, share));
     }

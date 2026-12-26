@@ -196,11 +196,12 @@ describe('the rows', () => {
     // An NPC counter must be able to stock two loaves priced apart on
     // day one, before any player has milled anything. That is what these
     // rows are for — the white and (nutrition-and-fitness W4) the
-    // wholemeal, the same two materials in different shares.
+    // wholemeal, the same three materials in different shares.
     const white = row(join(BAKING, 'thing', 'white-loaf.yaml'));
     const parts = white.makeup as Array<Record<string, unknown>>;
     expect(Array.isArray(parts)).toBe(true);
-    expect(parts.length).toBe(2);
+    // Flour, bran, and the hundredth of salt a loaf tastes of.
+    expect(parts.length).toBe(3);
     const wholemeal = row(join(BAKING, 'thing', 'wholemeal-loaf.yaml'));
     const wparts = wholemeal.makeup as Array<Record<string, unknown>>;
     expect(wparts.map((p) => p.materialPath)).toEqual(parts.map((p) => p.materialPath));
@@ -227,7 +228,7 @@ describe('the rows', () => {
   it('⭐ two loaves from one wheat show DIFFERENT amounts, and neither row authored one', () => {
     // The label derives from the parts: mg per serving × each part's
     // servings, which is its share of the loaf's mass over the row's
-    // `servingKg` (`BlendLabel.amountsOf`, ceramics re-plan R1-D1). Same
+    // `servingKg` (`BlendLabel.amounts`, ceramics re-plan R1-D1). Same
     // arithmetic here, over the milling pack's two material rows, so the
     // claim is checked against the shipped numbers and not a stub.
     const MILL = join(PACK, '..', 'trade-milling', 'content', 'stuff', 'idea', 'material', 'food', 'cereal');
@@ -240,6 +241,8 @@ describe('the rows', () => {
       expect(r.nutrientAmounts).toBeUndefined();
       const out: Record<string, number> = {};
       for (const part of r.makeup as Array<{ materialPath: string; fraction: number }>) {
+        // The pinch of salt feeds nobody.
+        if (part.materialPath === '/stuff/idea/material/mineral/salt') continue;
         const m = mats[part.materialPath] ?? {};
         // ⭐ Both rows author the mill's 100 g serving, so the loaf's
         // 0.8 kg is the eight servings these rows always meant.
@@ -258,13 +261,13 @@ describe('the rows', () => {
     expect(white.carb).toBeGreaterThan(wholemeal.carb ?? 0);
 
     // ⭐ And the label is the one the rows showed when they authored
-    // SERVINGS (7.8 : 0.2 and 6.5 : 1.5) — re-authoring them as mass
-    // fractions of the 0.8 kg loaf changed nothing a player reads.
+    // SERVINGS (7.8 : 0.2 and 6.5 : 1.5), less the flour's hundredth that
+    // is the baker's salt (a loaf tastes of what went into it).
     const flour = mats['/stuff/idea/material/food/cereal/wheat-flour']!.nutrientAmounts as Record<string, number>;
     const bran = mats['/stuff/idea/material/food/cereal/bran']!.nutrientAmounts as Record<string, number>;
     for (const [name, got, f, b] of [
-      ['white', white, 7.8, 0.2],
-      ['wholemeal', wholemeal, 6.5, 1.5],
+      ['white', white, 7.72, 0.2],
+      ['wholemeal', wholemeal, 6.42, 1.5],
     ] as const) {
       for (const tag of new Set([...Object.keys(flour), ...Object.keys(bran)])) {
         const was = (flour[tag] ?? 0) * f + (bran[tag] ?? 0) * b;

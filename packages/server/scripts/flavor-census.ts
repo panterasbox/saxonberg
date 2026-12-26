@@ -162,6 +162,7 @@ const BULK_PINS: Readonly<Record<string, BulkPin>> = {
 
 /** category → the shipped row an item slot of it is given. */
 const ITEM_PINS: Readonly<Record<string, string>> = {
+  barley: '/trade/farming/thing/crop/barley',
   bread: '/trade/baking/thing/lean-loaf',
   cane: '/trade/sugar/thing/crop/cane',
   casing: '/trade/cooking/thing/provision/casing',
@@ -174,6 +175,7 @@ const ITEM_PINS: Readonly<Record<string, string>> = {
   grape: '/trade/farming/thing/provision/grape',
   grapefruit: '/trade/farming/thing/provision/grapefruit',
   honey: '/trade/apiculture/thing/comb',
+  ice: '/stuff/thing/casting/ice-block',
   juniper: '/trade/farming/thing/provision/juniper-berries',
   lemon: '/trade/farming/thing/provision/lemon',
   lime: '/trade/farming/thing/provision/lime',
@@ -186,6 +188,7 @@ const ITEM_PINS: Readonly<Record<string, string>> = {
   orange: '/trade/farming/thing/provision/orange',
   preserved: '/stuff/thing/items/ration-stock',
   salt: '/stuff/thing/salt-crystals',
+  sand: '/trade/glass/thing/sand',
   suet: '/trade/ranching/thing/suet',
   vegetable: '/stuff/thing/items/root-vegetables',
   vell: '/trade/cooking/thing/provision/vell',

@@ -357,8 +357,11 @@ export interface Thermal {
   /** Set (or clear, `0`) that moment, and arm its wake. */
   setVaporWakeAtS(value: number): void;
   reachableHeatK(): number;
-  /** The hottest lit burner in reach, or `null` — the fire, not its heat. */
-  reachableHeatSource(): (Stuff & Burner) | null;
+  /**
+   * The hottest lit burner in reach, or `null` — the fire, not its heat. With
+   * a band, the hottest that sits in it when one does: what a cook works at.
+   */
+  reachableHeatSource(band?: { fromK: number; toK: number }): (Stuff & Burner) | null;
   /** The lit furnace this body is in or on, or `null` (sugar D2). */
   heatSource(): (Stuff & Burner) | null;
   /**
@@ -1168,9 +1171,15 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
      * while a fire was a number. A fire knows what it is BURNING now, so
      * the thing worked over it can be peated by the peat — and the fuel
      * stops being anonymous the moment anything wants to ask.
+     *
+     * ⭐ Asked for a `band`, it is the fire that SUITS: green malt is kilned
+     * at the kiln, though a still roars across the floor. With none in the
+     * band it is the hottest again, and the working takes what that does.
      */
-    public reachableHeatSource(): (Stuff & Burner) | null {
-      return reachableHeatSourceImpl(this as unknown as Stuff);
+    public reachableHeatSource(
+      band?: { fromK: number; toK: number },
+    ): (Stuff & Burner) | null {
+      return reachableHeatSourceImpl(this as unknown as Stuff, band);
     }
 
     /** What this body was immersed in at the last restamp, or null (air). */
@@ -2546,12 +2555,17 @@ function describeOffRung(cast: Stuff, mat: Material): void {
  * `CraftingLogic`'s heat gate (`recipe.requiresHeatK`) — the smithing/cooking
  * temperature-control read.
  */
-function reachableHeatSourceImpl(position: Stuff): (Stuff & Burner) | null {
+function reachableHeatSourceImpl(
+  position: Stuff,
+  band?: { fromK: number; toK: number },
+): (Stuff & Burner) | null {
   const scope = (position as unknown as { getContainer(): Stuff | null })
     .getContainer();
   if (scope === null || !MixinApi.isContainer(scope)) return null;
   let best: (Stuff & Burner) | null = null;
+  let suited: (Stuff & Burner) | null = null;
   let hottest = 0;
+  let suitedK = 0;
   for (const occ of (scope as Stuff & Container).getContents()) {
     const s = occ as unknown as Stuff;
     if (s.isDestroyed() || !MixinApi.isBurner(s)) continue;
@@ -2561,8 +2575,12 @@ function reachableHeatSourceImpl(position: Stuff): (Stuff & Burner) | null {
       hottest = t;
       best = s as unknown as Stuff & Burner;
     }
+    if (band && t >= band.fromK && t <= band.toK && t > suitedK) {
+      suitedK = t;
+      suited = s as unknown as Stuff & Burner;
+    }
   }
-  return best;
+  return suited ?? best;
 }
 
 function reachableHeatForImpl(position: Stuff): number {

@@ -301,23 +301,6 @@ describe('the pot in the pool does not misbehave', () => {
     });
     expect(outcome).toMatchObject({ ok: false, reason: 'no-glass' });
   });
-
-  it("⚠ the pot's CONTENTS are not drawn as an ingredient for the next dish", async () => {
-    // Dish-as-ingredient ("stock into soup") is out of scope for v1, and
-    // this is the negative test that says it does not happen by accident
-    // now that a pot full of dinner is a Crafted Bulkable in the pool.
-    const p = pot();
-    meat();
-    await craftAs(cook, { recipeRef: 'pot-roast', makerMode: 'self' });
-    const potSlot = BulkableApi.slotFor(p, undefined)!;
-    expect(potSlot.getAmount().rawValue()).toBeCloseTo(0.4, 6);
-
-    // A second order with only the full pot in the room: the meat slot
-    // must find nothing, NOT reach into the pot's cooked blend.
-    const second = await craftAs(cook, { recipeRef: 'pot-roast', makerMode: 'self' });
-    expect(second).toMatchObject({ ok: false, reason: 'insufficient-input' });
-    expect(potSlot.getAmount().rawValue()).toBeCloseTo(0.4, 6); // untouched
-  });
 });
 
 describe('the hydrator arms cover Dish too (the logged-out-lockout lesson)', () => {

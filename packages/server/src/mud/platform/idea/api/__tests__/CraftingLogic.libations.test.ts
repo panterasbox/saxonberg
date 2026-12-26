@@ -461,7 +461,7 @@ describe('the recipe substrate (1d)', () => {
     );
     // Carbonation rides the payload; the presentation reads it.
     expect(
-      BlendLabel.tagsOf(slot(highball).getPayload(), slot(highball).getMaterial()),
+      new BlendLabel(slot(highball).getPayload(), slot(highball).getMaterial()).tags(),
     ).toContain('carbonated');
     expect(highball.getLong()).toMatch(/fizzing/);
     expect(highball.getLong()).toMatch(/on the rocks/);
@@ -540,7 +540,7 @@ describe('the recipe substrate (1d)', () => {
     expect(lime.isDestroyed()).toBe(true);
     expect(slot(bottle).getAmount().rawValue()).toBeCloseTo(0.03, 6);
     expect(
-      BlendLabel.tagsOf(slot(bottle).getPayload(), slot(bottle).getMaterial()),
+      new BlendLabel(slot(bottle).getPayload(), slot(bottle).getMaterial()).tags(),
     ).toContain('lime');
     expect((bottle as CraftVessel).getTechnique()).toBe('built');
   });

@@ -556,11 +556,11 @@ describe('the cookhouse, served', () => {
     expect(slot.getMaterialPath()).toBe('/platform/idea/material/cooked');
     const payload = slot.getPayload()!;
     expect(BlendIdentity.nameOf(payload, null)).toBe('Hearty Stew');
-    expect(BlendLabel.amountsOf(payload, null, slot.getMassKg())).toMatchObject({
+    expect(new BlendLabel(payload, null).amounts(slot.getMassKg())).toMatchObject({
       carb: expect.any(Number),
       protein: expect.any(Number),
     });
-    expect(BlendLabel.isEdible(payload, null)).toBe(true);
+    expect(new BlendLabel(payload, null).isEdible()).toBe(true);
     expect(slot.getAmount().rawValue()).toBeCloseTo(0.4, 9);
 
     // The macros route through the shipped metabolism ingest — the

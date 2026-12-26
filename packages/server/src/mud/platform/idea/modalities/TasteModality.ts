@@ -2,7 +2,7 @@
  * TasteModality — the gustatory (contact) singleton: what is in a mouthful.
  *
  * The contact-sense twin of `SmellModality.emissionOf`. A blend works out from
- * what actually went in: each taste's amount is its parts' amounts by mass
+ * what actually went in, a loaf no differently from a martini: each taste's amount is its parts' amounts by mass
  * fraction, so a pinch of salt in a pot reads barely, brine overpoweringly, and
  * a little quinine reads clearly through a lot of sugar with no rule written
  * for it.
@@ -15,6 +15,7 @@ import { TASTE_THRESHOLDS } from '../../../lib/material/Material';
 import type Material from '../../../lib/material/Material';
 import { DissolvedAromatics } from '../../../lib/metabolism/DissolvedAromatics';
 import { Freshness } from '../../../lib/material/Freshness';
+import { BlendLabel } from '../../../lib/metabolism/BlendLabel';
 import type { BulkPayload } from '../../../lib/bulk/Bulkable';
 import { MixinApi } from '../../../api/mixin';
 import { StuffApi } from '../../../api/stuff';
@@ -22,50 +23,61 @@ import type { Stuff } from '../../../lib/stuff/Stuff';
 import { PerceptionApi } from '../../../api/perception';
 import { MaterialApi } from '../../../api/material';
 
+/**
+ * Salt in a kilogram of food cured as far as a cure goes (`solute` 1), g. A
+ * salted ham (0.55) holds about 33, sea water's salt, which is what one tastes of.
+ */
+const CURE_SALT_G_PER_KG = 60;
+
 export class TasteModality extends Modality {
   /** What a mouthful of `thing` holds; empty for what is not in reach of a tongue. */
   public flavorOf(thing: Stuff): Flavor {
-    const parts: { material: Material; fraction: number }[] = [];
     let payload: BulkPayload | null = null;
+    let material: Material | null = null;
     const aromas: SmellSourceRef[] = [];
     const add = (aroma: string, ou: number): void => {
       if (ou > 0) aromas.push({ stuffId: thing.stuffId, aroma, ou, hops: 0 });
     };
 
+    // ⭐ One record, whichever carries it: a pool stores it, a solid answers it.
     if (
       MixinApi.isBulkable(thing) &&
       thing.hasInteriorBulk() &&
       !thing.isBulkEmpty('interior')
     ) {
       payload = thing.getBulkPayload('interior');
-      const material = thing.getBulkMaterial('interior');
-      for (const part of payload?.makeup ?? []) {
-        const m = MaterialApi.materials().peek(part.materialPath);
-        if (m) parts.push({ material: m, fraction: part.fraction });
-        else PerceptionApi.aromas().loadRow(part.materialPath);
-      }
-      if (parts.length === 0 && material) parts.push({ material, fraction: 1 });
+      material = thing.getBulkMaterial('interior');
       const rot = new Freshness(thing.getBulk('interior')).rotNote();
       if (rot) add(rot.aroma, rot.ou);
     } else if (MixinApi.isTangible(thing)) {
-      const material = thing.getMaterial();
-      if (material) parts.push({ material, fraction: 1 });
+      material = thing.getMaterial();
       if (MixinApi.isFresh(thing)) {
+        payload = thing.ingestPayload();
         const rot = thing.rotNote();
         if (rot) add(rot.aroma, rot.ou);
       }
     }
+    for (const part of payload?.makeup ?? []) {
+      if (!MaterialApi.materials().peek(part.materialPath)) {
+        PerceptionApi.aromas().loadRow(part.materialPath);
+      }
+    }
 
     const amounts = new Map<string, number>();
-    for (const { material, fraction } of parts) {
-      if (MixinApi.hasEdibility(material)) {
-        for (const tag of material.getTastes()) {
+    for (const { material: part, fraction } of new BlendLabel(payload, material).parts()) {
+      if (MixinApi.hasEdibility(part)) {
+        for (const tag of part.getTastes()) {
           amounts.set(tag.type, (amounts.get(tag.type) ?? 0) + tag.amount * fraction);
         }
       }
-      if (MixinApi.hasOdor(material)) {
-        for (const tag of material.getSmells()) add(tag.aroma, tag.strength * fraction);
+      if (MixinApi.hasOdor(part)) {
+        for (const tag of part.getSmells()) add(tag.aroma, tag.strength * fraction);
       }
+    }
+    // ⭐ A cure is tasted: what it took up is salt.
+    const solute = payload?.water?.solute ?? 0;
+    if (solute > 0) {
+      amounts.set('salty', (amounts.get('salty') ?? 0) + solute * CURE_SALT_G_PER_KG);
     }
     // ⭐ What a payload states about itself outranks the row: a well gone
     // salty is read off the water it holds. 1 ppt is 1 g/kg.

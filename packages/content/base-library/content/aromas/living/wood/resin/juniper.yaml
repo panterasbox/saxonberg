@@ -1,2 +1,4 @@
 # Berries full of pinene.
 discipline: distilling
+# mg/L, in a spirit: a gin carries some forty of it.
+threshold: 0.05

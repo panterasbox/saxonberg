@@ -1,5 +1,9 @@
 # Compound gin — neutral spirit over juniper (W6): the process tier's
 # gin, and the martini's base. The lane closes here.
+#
+# Neutral spirit comes off the still at about 95 parts in 100, so it is let
+# down with water to a gin's strength: the bottle remembers what went in, and
+# undiluted it would be twice the gin it says it is.
 name: Compound gin
 keywords: [gin, compound-gin]
 discipline: distilling
@@ -8,13 +12,21 @@ inputSlots:
 - slot: spirit
   category: neutral-spirit
   minGrade: fair
-  measureL: 0.6
+  measureL: 0.25
+- slot: water
+  category: water
+  minGrade: poor
+  measureL: 0.35
 - slot: juniper
   kind: item
   category: juniper
   minGrade: poor
   count: 1
 toolCapabilities: [still]
+# The spirit draws the oil out of the berries, which is all of what a gin
+# smells of: far more than thirty grams of whole ones would.
+imparts:
+- { type: /base-library/aromas/living/wood/resin/juniper, amount: 40 }
 outputApplication: bulk
 outputTemplate: /trade/distilling/thing/spirit-bottle/empty-spirit-bottle
 outputMaterial: /trade/distilling/idea/material/spirit/gin

@@ -13,7 +13,7 @@
  *      bottle DILUTES it rather than keeping it at strength. The cut is a
  *      skill because of the second half.
  *   3. **The heat filter** — `labileAtK` against the payload's
- *      `cookedAtK`, the same comparison `BlendLabel.toxicityOf` makes.
+ *      `cookedAtK`, the same comparison `BlendLabel.toxicity` makes.
  *      Methanol authors none; distilling it is how it got there.
  */
 

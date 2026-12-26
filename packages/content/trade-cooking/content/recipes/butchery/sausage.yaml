@@ -38,3 +38,5 @@ inputSlots:
 toolCapabilities: []
 outputApplication: tangible
 outputTemplate: /trade/cooking/thing/provision/sausage
+# What it is, not what its first piece of meat was; what it tastes of is what went in.
+outputMaterial: /trade/cooking/idea/material/sausage

@@ -27,6 +27,7 @@ import { Seeded } from '../Seeded';
 import { COMPETENCE_BANDS, CompetenceBand, type CompetenceBandName } from '../advancement/CompetenceBand';
 import { TASTE_HEDONICS } from '../material/Material';
 import type Material from '../material/Material';
+import type { BulkPayload } from '../bulk/Bulkable';
 import { Freshness } from '../material/Freshness';
 import { type HedonicCurve } from '../perception/Aroma';
 import { WorldClockApi } from '../../api/worldclock';
@@ -191,11 +192,11 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       const modality = StuffApi.findByTemplatePath<TasteModality>(TASTE_MODALITY_PATH);
       if (!modality) return null;
       const flavor = modality.flavorOf(food);
-      const payload = MixinApi.isBulkable(food) && food.hasInteriorBulk()
-        ? food.getBulkPayload('interior')
-        : null;
-      const material = MixinApi.isTangible(food) ? food.getMaterial() : null;
-      const foodKey = payload?.recipeId ?? material?.getTemplatePath() ?? undefined;
+      const pool = MixinApi.isBulkable(food) && food.hasInteriorBulk();
+      const material = pool
+        ? food.getBulkMaterial('interior')
+        : MixinApi.isTangible(food) ? food.getMaterial() : null;
+      const foodKey = material ? this.foodKeyOf(recordAt(food)?.recipeId, material) : undefined;
       const savor = this.tongue(flavor, { foodKey });
       this.recordExposure(savor.tastes);
       return savor;
@@ -324,10 +325,13 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
 
     /** What a trained palate can tell about the making. */
     private detailsOf(food: Stuff): PalateDetails {
-      if (!MixinApi.isBulkable(food) || !food.hasInteriorBulk() || food.isBulkEmpty('interior')) {
+      const payload = recordAt(food);
+      // A thing nobody made to a recipe has no making to tell of; a batch in
+      // a vessel may still be graded (a still's cut, below).
+      const pool = MixinApi.isBulkable(food) && food.hasInteriorBulk();
+      if (!payload || (!pool && !payload.recipeId)) {
         return { parts: [], gradeBand: null, maturedDays: 0 };
       }
-      const payload = food.getBulkPayload('interior');
       const discipline = CraftingApi.blendDiscipline(payload);
       const band = this.bandIn(discipline);
       const parts = CompetenceBand.atOrAbove(band, 'competent')
@@ -396,6 +400,17 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
       return max > 0 ? Math.max(0, Math.min(1, reserve.current.rawValue() / max)) : 1;
     }
   };
+}
+
+/**
+ * The record of what `food` is: a pool's, or the one a solid answers for
+ * itself (`Fresh.ingestPayload`); `null` for neither.
+ */
+function recordAt(food: Stuff): BulkPayload | null {
+  if (MixinApi.isBulkable(food) && food.hasInteriorBulk()) {
+    return food.isBulkEmpty('interior') ? null : food.getBulkPayload('interior');
+  }
+  return MixinApi.isFresh(food) ? food.ingestPayload() : null;
 }
 
 /**

@@ -4,7 +4,7 @@
 # The white loaf is almost entirely endosperm; this one keeps most of the
 # bran the miller sifted out. Both are `makeup:` over the same two
 # materials (`wheat-flour`, `bran`) in different proportions, and the
-# nutrition label DERIVES from the parts (`BlendLabel.amountsOf` — mg ×
+# nutrition label DERIVES from the parts (`BlendLabel.amounts` — mg ×
 # servings, each part's share of the loaf's mass over its serving): this loaf shows more fibre and more
 # protein than the white one and neither row says so anywhere. That is
 # the whole of what "wholemeal" means in this game, and it is the
@@ -20,7 +20,8 @@ data:
   longDescription: A dense brown loaf, the crust dark and the crumb flecked all through with bran. It is the bread most people eat.
   _materialPath: /stuff/idea/material/food/bread
   mass: 0.8
-  # By mass fraction of the loaf — 6.5 : 1.5 servings of 100 g.
+  # By mass fraction of the loaf — 6.4 : 1.5 servings of 100 g, and the salt.
   makeup:
-    - { materialPath: /stuff/idea/material/food/cereal/wheat-flour, fraction: 0.8125 }
+    - { materialPath: /stuff/idea/material/food/cereal/wheat-flour, fraction: 0.8025 }
     - { materialPath: /stuff/idea/material/food/cereal/bran, fraction: 0.1875 }
+    - { materialPath: /stuff/idea/material/mineral/salt, fraction: 0.01 }

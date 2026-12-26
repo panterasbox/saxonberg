@@ -487,7 +487,7 @@ export class MaterialApi {
   // ---------- what a material DOES to a body ----------
   //
   // ⭐ These three were public statics on `lib/` value classes
-  // (`Contamination.behaviorOf`, `BlendLabel.isEdible`/`toxicityOf`),
+  // (`Contamination.behaviorOf`, `BlendLabel.isEdible`/`toxicity`),
   // which the author-surface projection drops — callable and invisible,
   // the invariant this sweep exists to restore. They answer MATERIAL
   // questions: what a pathogen does, whether a material is food, what

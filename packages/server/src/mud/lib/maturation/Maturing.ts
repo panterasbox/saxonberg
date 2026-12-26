@@ -518,10 +518,7 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
           if (leesPath !== '') {
             const lees = MaterialApi.materials().peek(leesPath);
             if (lees) {
-              const bulkSelf = self as Stuff & {
-                setBulkMaterial(a: 'interior', m: Material): void;
-              };
-              bulkSelf.setBulkMaterial('interior', lees);
+              this.becomeMaterial(lees);
               this.startBatch(leesPath, nowS);
               return;
             }
@@ -974,8 +971,29 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       const material = MaterialApi.materials().peek(path);
       if (!material) return;
-      self.setBulkMaterial('interior', material);
+      this.becomeMaterial(material);
       this.batchMaterialPath = path;
+    }
+
+    /**
+     * ⭐⭐ **The batch becomes `material`, and what it was made of goes unless
+     * it is still the same stuff** (food-and-drink D5). A ferment, a set or a
+     * culture turns its parts into something else: wine is not grape juice and
+     * mead is not honey and water, so the product's own row speaks for it,
+     * its drink included. A dough that has risen is still dough (the product
+     * still carries the word the profile asked for), so its honey and its bran
+     * ride on into the loaf.
+     */
+    private becomeMaterial(material: Material): void {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isBulkable(self)) return;
+      const word = this.getMaturationProfile()?.getInputCategory() ?? '';
+      self.setBulkMaterial('interior', material);
+      const payload = self.getBulkPayload('interior');
+      if (!payload?.makeup || !MixinApi.hasEdibility(material)) return;
+      if (word !== '' && material.hasTag(word)) return;
+      const { makeup: _parts, ...rest } = payload;
+      self.setBulkPayload('interior', rest);
     }
 
     // ---------- yeast, wild and kept (D14/P12) ----------
@@ -1313,7 +1331,7 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (!MixinApi.isBulkable(self)) return;
       const material = MaterialApi.materials().peek(materialPath);
       if (!material) return;
-      self.setBulkMaterial('interior', material);
+      this.becomeMaterial(material);
       this.batchMaterialPath = materialPath;
       const profile = this.matchProfile(material);
       this.maturationProfilePath = profile?.getPath() ?? '';

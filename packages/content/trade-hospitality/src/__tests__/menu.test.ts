@@ -432,10 +432,7 @@ describe('trade-hospitality — the menu, every line', () => {
     expect(served['gin-tonic']!.getTechnique()).toBe('built');
     // Carbonation rides the payload; the glass is the recipe's.
     expect(
-      BlendLabel.tagsOf(
-        slot(served['aperol-spritz']!).getPayload(),
-        slot(served['aperol-spritz']!).getMaterial(),
-      ),
+      new BlendLabel(slot(served['aperol-spritz']!).getPayload(), slot(served['aperol-spritz']!).getMaterial()).tags(),
     ).toContain('carbonated');
     expect(served['pint']!.getTemplatePath()).toBe(`${ROOT}/thing/serving-vessel/pint`);
     expect(served['glass-of-sparkling']!.getTemplatePath()).toBe(`${ROOT}/thing/serving-vessel/flute`);

@@ -314,7 +314,7 @@ describe('ContaminableMixin — the population no sense reports', () => {
     expect(raw).toContain('test-stable-toxin');
     expect(raw).toContain('test-labile-toxin');
 
-    // The tag carries the lability; `BlendLabel.toxicityOf` is what applies
+    // The tag carries the lability; `BlendLabel.toxicity` is what applies
     // it, so what this pins is that the tag is authored honestly.
     const labile = Contamination.formedToxins(loads).find(
       (t) => t.type === 'test-labile-toxin',

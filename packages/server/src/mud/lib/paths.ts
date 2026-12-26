@@ -108,6 +108,10 @@ export const TemplatePaths = {
   folderZone: "/platform/idea/zone/FolderZone",
   rootBiome: "/stuff/idea/biome/universe",
   aetherImplant: "/stuff/thing/AetherImplant",
+  // The two bases a mixture with no substance of its own is made under: a
+  // drink and a plate. What it really is rides its payload (`BlendLabel`).
+  genericBlend: "/platform/idea/material/blend",
+  genericCooked: "/platform/idea/material/cooked",
   // The one species every shade is (aether-devices): tuned by nature.
   shadeSpecies: "/stuff/idea/species/shade",
 

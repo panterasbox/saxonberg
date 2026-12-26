@@ -671,7 +671,7 @@ describe('the toxin kill is SELECTIVE (AC9)', () => {
     expect(outcome.ok).toBe(true);
     if (!outcome.ok) return;
     const payload = BulkableApi.slotFor(outcome.output, undefined)!.getPayload()!;
-    expect(BlendLabel.toxicityOf(payload, null, ONE_SERVING_KG).find((t) => t.type === 'lectin')).toBeUndefined();
+    expect(new BlendLabel(payload, null).toxicity(ONE_SERVING_KG).find((t) => t.type === 'lectin')).toBeUndefined();
   });
 
   it('…and survives a working that never got there', async () => {
@@ -683,7 +683,7 @@ describe('the toxin kill is SELECTIVE (AC9)', () => {
     expect(outcome.ok).toBe(true);
     if (!outcome.ok) return;
     const payload = BulkableApi.slotFor(outcome.output, undefined)!.getPayload()!;
-    expect(BlendLabel.toxicityOf(payload, null, ONE_SERVING_KG).find((t) => t.type === 'lectin')?.amount).toBe(400);
+    expect(new BlendLabel(payload, null).toxicity(ONE_SERVING_KG).find((t) => t.type === 'lectin')?.amount).toBe(400);
   });
 
   it('⚠ alcohol authors no lability and rides into the pot honestly', async () => {
@@ -695,7 +695,7 @@ describe('the toxin kill is SELECTIVE (AC9)', () => {
     expect(outcome.ok).toBe(true);
     if (!outcome.ok) return;
     const payload = BulkableApi.slotFor(outcome.output, undefined)!.getPayload()!;
-    expect(BlendLabel.toxicityOf(payload, null, ONE_SERVING_KG).find((t) => t.type === 'alcohol')?.amount).toBe(30);
+    expect(new BlendLabel(payload, null).toxicity(ONE_SERVING_KG).find((t) => t.type === 'alcohol')?.amount).toBe(30);
   });
 
   it('⚠⚠ cooking spoiled food does NOT un-poison it', async () => {
@@ -715,7 +715,7 @@ describe('the toxin kill is SELECTIVE (AC9)', () => {
     expect(outcome.ok).toBe(true);
     if (!outcome.ok) return;
     const payload = BulkableApi.slotFor(outcome.output, undefined)!.getPayload()!;
-    expect(BlendLabel.toxicityOf(payload, null, ONE_SERVING_KG).find((t) => t.type === 'ptomaine')?.amount).toBe(700);
+    expect(new BlendLabel(payload, null).toxicity(ONE_SERVING_KG).find((t) => t.type === 'ptomaine')?.amount).toBe(700);
   });
 });
 
@@ -766,7 +766,7 @@ describe('the working resets the spoilage load (P4)', () => {
     // Sterile — it will keep as long as anything cooked keeps…
     expect(new Freshness(slot).load()).toBe(0);
     // …and poisonous, because it was rotten when it went in.
-    const dose = BlendLabel.toxicityOf(slot.getPayload()!, null, slot.getMassKg()).find((t) => t.type === 'ptomaine');
+    const dose = new BlendLabel(slot.getPayload()!, null).toxicity(slot.getMassKg()).find((t) => t.type === 'ptomaine');
     expect(dose).toBeTruthy();
     expect(dose!.amount).toBeGreaterThan(0);
     // ⚠ And the formed dose authors no lability, so re-heating the
@@ -785,7 +785,7 @@ describe('the working resets the spoilage load (P4)', () => {
     const slot = BulkableApi.slotFor(outcome.output, undefined)!;
     expect(new Freshness(slot).load()).toBe(0);
     expect(
-      BlendLabel.toxicityOf(slot.getPayload()!, null, slot.getMassKg()).some((t) => t.type === 'ptomaine'),
+      new BlendLabel(slot.getPayload()!, null).toxicity(slot.getMassKg()).some((t) => t.type === 'ptomaine'),
     ).toBe(false);
   });
 

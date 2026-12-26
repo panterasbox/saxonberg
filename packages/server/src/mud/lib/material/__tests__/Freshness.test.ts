@@ -350,11 +350,11 @@ describe('Freshness — the shared arithmetic', () => {
     mat.setNutrientAmounts({ protein: 26000 });
     const payload = Freshness.withDose(null, mat, 0.9)!;
 
-    expect(BlendLabel.nutrientsOf(payload, mat)).toEqual(['protein']);
+    expect(new BlendLabel(payload, mat).nutrients()).toEqual(['protein']);
     // No makeup, so the host's mass is never read: the Material speaks.
-    expect(BlendLabel.amountsOf(payload, mat, 0.25).protein).toBe(26000);
+    expect(new BlendLabel(payload, mat).amounts(0.25).protein).toBe(26000);
     expect(
-      BlendLabel.toxicityOf(payload, mat, 0.25).find((t) => t.type === 'ptomaine'),
+      new BlendLabel(payload, mat).toxicity(0.25).find((t) => t.type === 'ptomaine'),
     ).toBeTruthy();
 
     // ⚠ And the formed dose is the ONE thing the shadow carries — it is

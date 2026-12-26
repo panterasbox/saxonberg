@@ -162,13 +162,13 @@ describe('the by-hand cooking path', () => {
     const payload = slot.getPayload()!;
     expect(BlendIdentity.nameOf(payload, null)).toBe('Hearty Stew');
     expect(BlendIdentity.appearanceOf(payload, null)).toMatch(/thick brown stew/);
-    const amounts = BlendLabel.amountsOf(payload, null, IN_KG);
+    const amounts = new BlendLabel(payload, null).amounts(IN_KG);
     expect(amounts.carb).toBeCloseTo(17000 * 4.8, 6);
     expect(amounts.protein).toBeCloseTo(26000 * 1.6, 6);
     expect(payload.makeup?.map((e) => e.materialPath)).toEqual([VEG, MEAT]);
     expect(payload.makeup?.[0]?.fraction).toBeCloseTo(0.75, 9);
     expect(payload.makeup?.[1]?.fraction).toBeCloseTo(0.25, 9);
-    expect(BlendLabel.isEdible(payload, null)).toBe(true);
+    expect(new BlendLabel(payload, null).isEdible()).toBe(true);
     expect(slot.getAmount().rawValue()).toBeCloseTo(0.4, 9); // the portion
     // The stew's mark is its payload's (matter-model-overlaps D2).
     expect(payload.recipeId).toBe('hearty-stew');
@@ -202,7 +202,7 @@ describe('the by-hand cooking path', () => {
     ).toBe('cooked fare');
     // One veg, one 0.25 kg serving (no density authored): its own label.
     expect(
-      BlendLabel.amountsOf(slot.getPayload()!, slot.getMaterial(), 0.25),
+      new BlendLabel(slot.getPayload()!, slot.getMaterial()).amounts(0.25),
     ).toEqual({ carb: 17000 });
     expect(slot.getAmount().rawValue()).toBeGreaterThan(0);
     expect(slot.getPayload()?.recipeId).toBeUndefined();

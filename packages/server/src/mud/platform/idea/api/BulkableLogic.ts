@@ -677,14 +677,23 @@ export class BulkableLogic extends ApiLogic {
       // an empty destination only (above) — but quality is not identity,
       // and matter that has had a poor pour added to it is poorer than it
       // was. Without this, topping a bad bottle up from a good cask would
-      // LAUNDER it. One side ungraded: the other's stands. The maker, the
-      // recipe and the time made are untouched — a top-up never re-signs
-      // somebody else's work.
+      // LAUNDER it. One side ungraded: the other's stands. The recipe and
+      // the time made are untouched.
+      // ⭐⭐ **And the maker is never lost** (food-and-drink D6): a splash of
+      // stock nobody signed used to make the cook's stew nobody's, and the
+      // harm it did nobody's either. An unsigned vessel takes the maker of
+      // what is poured in; between two makers, the larger share's stands.
       if (!toWasEmpty) {
         const held = to.getPayload();
         const grade = lowerGrade(held?.grade, fromPayload?.grade);
-        if (grade !== undefined && grade !== held?.grade) {
-          to.setPayload({ ...(held ?? {}), grade });
+        const poured = fromPayload?.maker;
+        const maker = poured && (!held?.maker || applied > toAmountBefore) ? poured : held?.maker;
+        if ((grade !== undefined && grade !== held?.grade) || maker !== held?.maker) {
+          to.setPayload({
+            ...(held ?? {}),
+            ...(grade !== undefined ? { grade } : {}),
+            ...(maker ? { maker } : {}),
+          });
         }
       }
 

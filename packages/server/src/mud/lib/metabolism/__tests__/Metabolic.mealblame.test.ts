@@ -47,6 +47,10 @@ import WorldClockRegistry from '../../../platform/idea/registry/WorldClockRegist
 import { stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { TemplatePaths } from '../../paths';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
+import { BulkableApi } from '../../../api/bulk';
+import type { BulkPayload } from '../../bulk/Bulkable';
+import Receptacle from '../../../platform/thing/Receptacle';
+import Provision from '../../../platform/thing/Provision';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 
 const COOK = '/platform/agent/Avatar/the-cook';
@@ -304,5 +308,83 @@ describe('the bad BOTTLE names the hand that cut it', () => {
     eater.ingest(drink('rough spirit'), Quantity.of(0.75, 'L'), 'liquid', bad as never);
     settle(eater);
     expect(recorded, 'one illness, one row').toHaveLength(1);
+  });
+});
+
+/**
+ * ⭐⭐ **The maker survives everything** (food-and-drink D6): whatever is done
+ * to a dish between the cook and the mouth, the harm still names the cook.
+ */
+describe('the cook is named however the food got to the plate', () => {
+  const OTHER = '/platform/agent/Avatar/another-cook';
+  const STEW = '/stuff/idea/material/_test/mealblame-stew';
+
+  function vessel(litres: number, payload: BulkPayload | null): Receptacle {
+    const stew =
+      StuffApi.findByTemplatePath<Food>(STEW) ??
+      makeStuffAtPath(() => {
+        const m = new Food();
+        m.setName('stew');
+        m.setNutrients(['water']);
+        m.setDensity(Quantity.of(1000, 'kg/m³'));
+        return m;
+      }, STEW);
+    const v = makeStuff(() => new Receptacle());
+    (v as unknown as { interiorBulk: boolean }).interiorBulk = true;
+    v.setInteriorCapacity(Quantity.of(5, 'L'));
+    if (litres > 0) {
+      const slot = BulkableApi.slotFor(v, undefined)!;
+      slot.setMaterial(stew as never);
+      slot.setAmount(Quantity.of(litres, 'L'));
+      if (payload) slot.setPayload(payload);
+    }
+    return v;
+  }
+
+  function pour(from: Receptacle, to: Receptacle): void {
+    BulkableApi.transfer(BulkableApi.slotFor(from, undefined)!, BulkableApi.slotFor(to, undefined)!, {
+      kind: 'all',
+    } as never);
+  }
+
+  function eatFrom(v: Receptacle): string[] {
+    const slot = BulkableApi.slotFor(v, undefined)!;
+    eaterAt().ingest(slot.getMaterial() as never, Quantity.of(0.2, 'L'), 'solid', {
+      ...(slot.getPayload() ?? {}),
+      pathogens: { [BUG]: 0.5 },
+    });
+    return recorded.map((r) => r.initiator as string);
+  }
+
+  it('dividing: what is cut off a loaf is still the baker’s', () => {
+    const loaf = makeStuff(() => new Provision());
+    loaf.setMaterial(BulkableApi.slotFor(vessel(1, null), undefined)!.getMaterial() as never);
+    loaf.setMass(Quantity.of(1, 'kg'));
+    loaf.setMaker(COOK);
+    loaf.setPathogenLoads({ [BUG]: 0.5 });
+    eaterAt().ingest(loaf.getMaterial() as never, Quantity.of(0.2, 'L'), 'solid', loaf.ingestPayload());
+    expect(recorded.map((r) => r.initiator)).toEqual([COOK]);
+  });
+
+  it('leftovers: a pot tipped into an empty jar carries its cook', () => {
+    const jar = vessel(0, null);
+    pour(vessel(1, { maker: COOK }), jar);
+    expect(eatFrom(jar)).toEqual([COOK]);
+  });
+
+  it('⭐ a splash of stock nobody signed does not hide the cook', () => {
+    const pot = vessel(2, null);
+    pour(vessel(0.5, { maker: COOK }), pot);
+    expect(eatFrom(pot)).toEqual([COOK]);
+  });
+
+  it('between two cooks, the larger share’s is named', () => {
+    const mostlyTheirs = vessel(1, { maker: OTHER });
+    pour(vessel(0.5, { maker: COOK }), mostlyTheirs);
+    expect(eatFrom(mostlyTheirs)).toEqual([OTHER]);
+    recorded.length = 0;
+    const mostlyOurs = vessel(0.5, { maker: OTHER });
+    pour(vessel(1, { maker: COOK }), mostlyOurs);
+    expect(eatFrom(mostlyOurs)).toEqual([COOK]);
   });
 });

@@ -13,7 +13,7 @@
 #
 # ⚠ These figures are therefore the PURE ENDOSPERM reading: starch-heavy,
 # low protein, no fibre. The bran's own row adds on top, in proportion,
-# through `BlendLabel.amountsOf`. A sack milled at 0.9 is not this row
+# through `BlendLabel.amounts`. A sack milled at 0.9 is not this row
 # plus a flag; it is this row's parts and bran's parts summed.
 #
 # ⭐ And unlike the grain it came from, flour IS perishable — milling is

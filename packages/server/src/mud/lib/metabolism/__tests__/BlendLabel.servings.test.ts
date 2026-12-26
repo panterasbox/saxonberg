@@ -87,7 +87,7 @@ function glass(litres: number, payload: BulkPayload | null): TestGlass {
 function alcoholIn(g: TestGlass): number {
   const slot = BulkableApi.slotFor(g, undefined)!;
   return (
-    BlendLabel.toxicityOf(slot.getPayload(), slot.getMaterial(), slot.getMassKg()).find(
+    new BlendLabel(slot.getPayload(), slot.getMaterial()).toxicity(slot.getMassKg()).find(
       (t) => t.type === 'alcohol',
     )?.amount ?? 0
   );
@@ -142,7 +142,7 @@ describe('⭐⭐ the martini — 26 full, 13 half, and never duplicated', () => 
     const slot = BulkableApi.slotFor(glass(MARTINI_L, MARTINI), undefined)!;
     expect(
       MaterialApi.blendToxicity(slot.getPayload(), slot.getMaterial(), slot.getMassKg()),
-    ).toEqual(BlendLabel.toxicityOf(slot.getPayload(), slot.getMaterial(), slot.getMassKg()));
+    ).toEqual(new BlendLabel(slot.getPayload(), slot.getMaterial()).toxicity(slot.getMassKg()));
   });
 });
 
@@ -150,8 +150,8 @@ describe('⭐ nothing that is not a blend changes', () => {
   it('an empty makeup falls through to the Material’s own dose, whatever the mass', () => {
     const stock = StuffApi.findByTemplatePath<Material>(STOCK)!;
     for (const kg of [0, 0.03, 1, 40]) {
-      expect(BlendLabel.toxicityOf(null, stock, kg)).toEqual([{ type: 'alcohol', amount: 12 }]);
-      expect(BlendLabel.toxicityOf({ recipeId: 'x' }, stock, kg)).toEqual([
+      expect(new BlendLabel(null, stock).toxicity(kg)).toEqual([{ type: 'alcohol', amount: 12 }]);
+      expect(new BlendLabel({ recipeId: 'x' }, stock).toxicity(kg)).toEqual([
         { type: 'alcohol', amount: 12 },
       ]);
     }

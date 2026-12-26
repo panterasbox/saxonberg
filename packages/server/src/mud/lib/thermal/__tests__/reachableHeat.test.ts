@@ -63,4 +63,19 @@ describe('reachableHeatK — the inert crafting seam', () => {
     ContainmentApi.move(f, room);
     expect(maker.reachableHeatK()).toBe(0);
   });
+
+  it('⭐ asked for a window, it is the fire that suits, else the hottest', () => {
+    // The malt kiln at 340 with a still roaring beside it: the maltster kilns
+    // at the kiln, and the malt takes the kiln's peat and not the still's oak.
+    const room = makeStuff(() => new ReachRoom());
+    const kiln = forge(340);
+    const still = forge(900);
+    const maker = makeStuff(() => new ThermalThing());
+    ContainmentApi.move(kiln, room);
+    ContainmentApi.move(still, room);
+    ContainmentApi.move(maker, room);
+    expect(maker.reachableHeatSource()).toBe(still);
+    expect(maker.reachableHeatSource({ fromK: 330, toK: 360 })).toBe(kiln);
+    expect(maker.reachableHeatSource({ fromK: 400, toK: 500 })).toBe(still);
+  });
 });

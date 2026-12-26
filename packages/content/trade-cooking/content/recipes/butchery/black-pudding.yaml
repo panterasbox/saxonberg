@@ -39,3 +39,5 @@ holdS: 5400
 toolCapabilities: [pot]
 outputApplication: tangible
 outputTemplate: /trade/cooking/thing/provision/black-pudding
+# What it is, not what its first piece of meat was; what it tastes of is what went in.
+outputMaterial: /trade/cooking/idea/material/black-pudding
