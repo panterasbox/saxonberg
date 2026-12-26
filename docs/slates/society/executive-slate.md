@@ -519,7 +519,7 @@ they get their own registrar too?"* They do not. **There are two kinds of tree:*
 - **Shared things** (one iron, one desert, used by everybody) need an **editor**, who keeps them consistent and may
   refuse.
 - **Institutions** (a guild, a corpo, a religion) belong to their own people. They need a **doorkeeper**, who opens the
-  folder and then stays out.
+  folder and then stays out: the court.
 
 ## Who holds them today
 
@@ -535,28 +535,51 @@ they get their own registrar too?"* They do not. **There are two kinds of tree:*
 | `/religion/<name>` | does not exist yet | institution |
 | `/morality` | ⚠ no pack claims title to it | see below |
 
-## The door is the Clerk's **[DECIDED 2026-12-26 — the owner; the law text is not written into any act yet]**
+## The door is the court's: a charter is reviewed as code is **[DECIDED 2026-12-26 — the owner; no act says it yet]**
 
-The owner: *"the doorkeeper job kinda feels more judicial than executive to me … the executive is for running things,
-there's nothing really being run here."* Three jobs, no new office:
+The owner: *"the doorkeeper job kinda feels more judicial than executive to me … the executive is for running things."*
+And, correcting a first draft that had the Clerk decide: *"the clerk isn't supposed to be a judge at all they're supposed
+to be an agent of the court. but we still need a court to make a decision … what if the charters of different guilds come
+in conflict when a new req comes in. like a jury needs to do review on that just like they'd do any code review coming out
+of the executive. the clerk just files it."*
 
-- **Ministers run what is shared.** They review too, but they also build and maintain the thing every day.
-- **The Registrar of Corporations seats the corpos' committees**, as Offices Act S.6 says. It is not widened.
-- ⭐ **The Clerk of the Courts files what is private**: a guild's chapter, a religion. The Clerk is judicial, keeps the
-  courts' record and decides nothing (constitution V.5), and is already the Moderators' Guild's caretaker.
+- **Ministers run what is shared**, and **the Registrar of Corporations seats the corpos' committees** (Offices Act S.6).
+  Neither is widened, and there is no new office.
+- ⭐⭐ **The court reviews what is private**: a guild's charter or its amendment, a chapter's, a religion's. It is the
+  procedure of [separation-of-powers-slate](./separation-of-powers-slate.md) §§ 5 and 7j with a charter in the merge
+  request's place:
 
-**A filing** names the institution, its founders and who holds the pen. Complete, with the name free, it is filed and the
-folder opens. The Clerk never judges what an institution teaches or how it is run. **A court decides any dispute** (two
-groups claiming a name, a rejected filing), never the Clerk on its own refusal. Nobody approves an institution in advance;
-what it later does wrong is a case like any other.
+| step | who | what |
+|---|---|---|
+| **file** | the founders | the charter: name, founders, who holds the pen, and the craft it claims, if any |
+| **check** | the engine | complete; the name free; which filed charters claim the same ground. An incomplete filing goes straight back |
+| **docket** | **the Clerk** | files it, draws the jury by lot, records the ruling. **Decides nothing** |
+| **review** | **a jury** | the questions below |
+| **open** | the ruling | the extent opens to its founders |
+
+**What the jury asks:**
+1. Does the charter obey the law (free exit, *not both* below)?
+2. Does it conflict with a charter already filed? If so, which reading of the two stands? The other institution is heard.
+3. Is it what it claims to be: a chapter of this craft, or the same job under another name?
+
+⛔ **For a religion, only 1 and a clash of names. Never what it teaches.** A jury that weighs doctrine is a state church by
+another door.
+
+**Outcomes** are § 7j's: approved · remanded with findings · **gap found** (the law does not settle it, so the legislature
+is told; the jury never fills it) · struck later, on challenge. The opinion attaches to the charter, so conflicts settle
+into precedent. **A silent court approves**, so an ordinary chapter on the model charter is not held up. **Who sits:** the
+jury pool. ⚠ § 7j's code panels need a credential to read code; a charter is prose, so a lay jury is the lean. Members of
+the filing institution, and of one it conflicts with, are excluded.
 
 - **An unlisted institution files under a front.** A Thieves' Guild cannot put its name in a public register, so the
   record is true and does not tell everything.
-- ⚠ Until the chambers sit, the Prime Minister appoints the Clerk and does the job while the seat is vacant; the
-  separation becomes real when someone else holds it.
+- ⚠ At launch the pool is one juror and the Prime Minister does a vacant Clerk's work, so the founder is on both sides of
+  the door, labelled honestly, until the pool widens.
+- **Shipped today:** cases, the jury pool and the automatic clerk, for the moderation matter only. A charter is a new
+  matter for the same `court`.
 
-**Proposed law:** *"The Clerk files the founding of a religion and of a guild's chapter on the facts the law lists, opens
-its extent to its founders, and holds nothing in it afterward. A refusal states its fact and may be taken to a court."*
+**Proposed law:** *"A guild's, a chapter's or a religion's charter is filed with the Clerk and reviewed by a jury for its
+conformity to law and to the charters already filed. No court reviews what a religion teaches."*
 
 ## A guild is the craft; a chapter is the organization **[DECIDED 2026-12-26 — the owner; ours where marked]**
 
@@ -572,7 +595,7 @@ disconnected from it organizationally."*
 | has | a name, a scope, the jobs it covers | a hall, a head, members, dues, bylaws |
 | how many | one per demand | as many as people will support |
 | competes | no | yes, for members and for employers |
-| who | shared, so an editor: the Minister of Trade **[PROPOSED]** | an institution, so the Clerk files it |
+| who | shared, so an editor: the Minister of Trade **[PROPOSED]** | an institution, so a jury reviews its charter |
 
 People may form any club they like; a job that asks for the craft counts only the guild's chapters, and each employer
 accepts any chapter or names the ones it trusts.
@@ -595,8 +618,8 @@ split means more if the members make it.
 
 ## How an institution starts **[PROPOSED]**
 
-A religion, as the example: someone preaches (no permission, no folder) → people follow → **if it wants to**, it files and
-its founders decide who holds the pen → it gets a building as anyone does. ⭐ **The content developer is whoever the
+A religion, as the example: someone preaches (no permission, no folder) → people follow → **if it wants to**, it files, a
+jury reviews the charter, and its founders decide who holds the pen → it gets a building as anyone does. ⭐ **The content developer is whoever the
 founders give the pen to**: the institution's character, its hall, its stories. Running it is a separate role, though one
 person may hold both. A religion that is only part of a town's lore skips this: the town's author writes it with the town.
 At alpha only the PM writes content, so none of this is needed before the beta.

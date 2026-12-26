@@ -1661,8 +1661,8 @@ any."*
   continued choice of it.
 - ⭐⭐ **Amended 2026-12-26 → [executive-slate](./executive-slate.md) Part 10:** the **guild is the craft** (one per
   demand) and the **chapter is the organization** (many, competing). *Two rival guilds* reads *two rival chapters*;
-  *no chapters at v1* and § *two charters by default* yield to it; a guild that turns chapters away may have rivals. The
-  Clerk of the Courts files a chapter. Private self-rule and the employer's choice stand.
+  *no chapters at v1* and § *two charters by default* yield to it; a guild that turns chapters away may have rivals. A
+  jury reviews a charter as it reviews code; the Clerk only files it. Private self-rule and the employer's choice stand.
 - **Nothing in the engine names "the" guild for anything** — no setting, no special case; two moderators' guilds are two
   rows.
 - Hiring's first guild (the Moderators' Guild) is an institution with a `member` seat, a roster and an ad, and no

@@ -121,7 +121,8 @@ learns otherwise only if he says so.
 **Who holds it: not the Ministry of Culture.** A government office editing scripture is a state church. A `/religion/`
 tree, a folder per faith, each held by that faith's own organization, with no official list. A schism is a copied folder
 under a new holder.
-How one starts, and the Clerk of the Courts who files it (a pope, a council or no center is each faith's own): [executive-slate](./executive-slate.md) Part 10.
+How one starts, and the jury that reviews its charter but never its teaching (a pope, a council or no center is each
+faith's own): [executive-slate](./executive-slate.md) Part 10.
 
 **Religious organizations are welcome and do not rule**: they own land, preach and publish; members vote as people; anyone
 may leave. To check: whether a church could buy influence through the Capital House.
