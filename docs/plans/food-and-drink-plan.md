@@ -1909,6 +1909,9 @@ first second of a new world logs `ThermalMixin.restamp … Maximum call stack si
 ⛔ **Parked for the owner (after W10a, 2026-12-26).** New words for the nose: **onion · garlic · tomato · mushrooms · cabbage · beans · cucumber**, and the name *salted cabbage*. All the new names and descriptions. A ripe mushroom bed says *It is fully grown, heavy with fruit.* and one between flushes
 *…and in flower.*, because the kernel has one line for everything that bears; proposed, for a fungus: *It is thick with mushrooms.* and *The buttons are just showing.*
 
+**Lead, after W10a (2026-12-26).** The first-touch recursion in `reconcileThermal` (a clock at 0 reads as *never touched*: 493 things at a clean boot) is W4's defect and the build's → fixed at the
+**start of W10b**, reproduced in a test first. The mushroom bed's two lines (*heavy with fruit*, *in flower*) are parked with W10a's wording for the owner. Onions keeping no longer than lettuce → preservation slate.
+
 **W11 — the larder, animals and drink plants.** The pig herd (the species and its butchery table ship; a herd row
 and a testbed pen), crab meat, whale meat tagged `meat`, blood caught at butchery as a bulk yield for black pudding;
 coffee, tea, hops, agave, gentian as plants with their processes (roasting and withering are `kinetics:` on the
