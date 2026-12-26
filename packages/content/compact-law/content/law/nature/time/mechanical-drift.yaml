@@ -1,6 +1,7 @@
 # Mechanical clocks drift — a law of nature, received from the code that
 # implements it (platform lib/time/MechanicalMovement, composed by
-# platform/thing/Watch; the platform's wind and adjust verbs).
+# platform/thing/{Watch,Wristwatch,AlarmClock}; the platform's wind and adjust
+# verbs).
 # Census: docs/slates/society/principle-census.md § Life, the "Mechanical
 # clocks drift" entry (the census has no Time section).
 title: Mechanical Clocks Drift
@@ -15,7 +16,8 @@ enactment:
   deliberation:
     - docs/subsystems/time.md § MechanicalMovement — the drift source
 departs:
-  - A movement's rate is fixed by its make (1.1) and does not change with temperature, position or wear.
+  - A movement's rate does not change with how it lies (1.1); a real one goes a little differently dial up, dial down and on edge.
+  - The parts of a movement's rate that are not its warmth are read once for a whole gap between readings (1.4), as they stand when it is next read.
   - A movement left more than 90 game days unread loses that time entirely (1.2); a real spring would simply have run down.
 articles:
   - id: "1"
@@ -24,10 +26,13 @@ articles:
       - id: "1.1"
         text: >-
           A mechanical timepiece shows the time it was set to + the game time
-          it has run since × its rate. The rate is 0.995 unless the
-          timepiece's make states another.
+          it has run since + what it has gained. In a day of running it gains
+          its beat error, one way for the life of the movement and halved by
+          each grade above fair (doubled below it) + its temperature figure
+          for each kelvin over 293 + what being worn does to it − its wear
+          figure × how worn out it is. Its escapement states the figures.
         enforcement: wall
-        deliberation: [MechanicalMovementMixin — displayed = setTo + runSeconds × rate; MOVEMENT.DEFAULT_RATE = 0.995; the testbed's pocket watch states 0.997]
+        deliberation: [MechanicalMovementMixin.rateNow — beatError, tempCoeff, wearError, motionError; the rows timepiece/kind/verge and timepiece/kind/lever; the sign is settled off the piece and never drawn]
       - id: "1.2"
         text: >-
           A full mainspring runs 172800 game seconds (two game days) and runs
@@ -44,3 +49,9 @@ articles:
           time on its own.
         enforcement: wall
         deliberation: [WindController, AdjustController]
+      - id: "1.4"
+        text: >-
+          A movement is as warm as the air it has been in. Worn on a wrist it
+          is halfway between that and the wearer's skin.
+        enforcement: wall
+        deliberation: [MechanicalMovementMixin.temperatureOver — the mean of its own temperature trajectory over the gap; Thermal.getSurfaceTemperature of whoever wears it]

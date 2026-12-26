@@ -412,6 +412,10 @@ export const Mixins = {
   Timekeeping: 'TimekeepingMixin',
   // The windable/drifting clockwork inside a mechanical timepiece.
   MechanicalMovement: 'MechanicalMovementMixin',
+  // Measuring a span, and an hour to be told of: what times, beside what tells the time.
+  Timer: 'TimerMixin',
+  Stopwatch: 'StopwatchMixin',
+  Alarm: 'AlarmMixin',
   AroundSaveHook: 'AroundSaveHookMixin',
   AroundDeleteHook: 'AroundDeleteHookMixin',
   HasInteractive: 'HasInteractiveMixin',

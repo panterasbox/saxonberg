@@ -48,6 +48,21 @@ describe('WearableMixin', () => {
     ]);
   });
 
+  it('⭐ a piece for one side goes on either, left as its row says; nothing else takes a side', () => {
+    const plan = '/plan/biped';
+    const on = (slots: string[], side?: 'left' | 'right'): unknown => {
+      boots.setSlotClaim(plan, slots);
+      return boots.claimsFor(plan, side);
+    };
+    expect(on(['wrist:left'])).toEqual({ ok: true, slots: ['wrist:left'] });
+    expect(on(['wrist:left'], 'right')).toEqual({ ok: true, slots: ['wrist:right'] });
+    expect(on(['wrist:left'], 'left')).toEqual({ ok: true, slots: ['wrist:left'] });
+    for (const both of [['feet'], ['torso', 'arms'], ['foot:left', 'foot:right'], []]) {
+      expect(on(both, 'left')).toEqual({ ok: false, reason: 'not-sided' });
+      expect(on(both)).toEqual({ ok: true, slots: both });
+    }
+  });
+
   it('fitsSlot returns false on non-Organism host', () => {
     class Plain extends SlottedMixin(Idea) {}
     const host = makeStuff(() => new Plain());

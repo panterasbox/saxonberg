@@ -35,10 +35,30 @@ import { Quantity, M2K_PER_W_PER_CLO } from '../quantity';
 import type { CommandContributions } from '../../api/command';
 import type { ActPlan, ActRefusal } from '../craft/ActPlan';
 
+/** One side of a body. */
+export type BodySide = 'left' | 'right';
+
+/** A slot on one side of a pair: `wrist:left`. */
+const SIDED = /^([a-z-]+):(left|right)$/;
+
+/** The side and the part of a claim on one side of the body, or `null`. */
+function sideOf(slots: readonly string[]): { side: BodySide; part: string } | null {
+  const m = slots.length === 1 ? SIDED.exec(slots[0]!) : null;
+  return m ? { part: m[1]!, side: m[2] as BodySide } : null;
+}
+
 export interface Wearable extends Slottable {
   getSlotClaim(bodyPlanPath: string): readonly string[];
   setSlotClaim(bodyPlanPath: string, slots: string[]): void;
   getEligibleBodyPlans(): readonly string[];
+  /**
+   * ⭐ The slots it goes on a body of this plan, on `side` when one is asked
+   * for. A piece claiming one side of a pair (`wrist:left`) goes on either;
+   * asked for a side, anything else refuses.
+   */
+  claimsFor(bodyPlanPath: string, side?: BodySide): { ok: true; slots: readonly string[] } | ActRefusal<'not-sided'>;
+  /** The side it is worn on, and of what (`left`, `wrist`), or `null`: worn on no one side, or not worn. */
+  sideWorn(): { side: BodySide; part: string } | null;
 
   // Persistence-shape accessor pair (default applier).
   getSlotClaims(): Readonly<Record<string, readonly string[]>>;
@@ -920,7 +940,22 @@ export function WearableMixin<
     public fitsSlot(host: Stuff & Slotted, slot: string): boolean {
       const bodyPlanPath = SpeciesApi.tryGetBodyPlanPath(host);
       if (!bodyPlanPath) return false;
-      return this.getSlotClaim(bodyPlanPath).includes(slot);
+      const claim = this.getSlotClaim(bodyPlanPath);
+      return claim.includes(slot) || (sideOf(claim) !== null && sideOf([slot])?.part === sideOf(claim)?.part);
+    }
+
+    public claimsFor(bodyPlanPath: string, side?: BodySide): { ok: true; slots: readonly string[] } | ActRefusal<'not-sided'> {
+      const claim = this.getSlotClaim(bodyPlanPath);
+      if (side === undefined) return { ok: true, slots: claim };
+      const one = sideOf(claim);
+      return one === null ? { ok: false, reason: 'not-sided' } : { ok: true, slots: [`${one.part}:${side}`] };
+    }
+
+    public sideWorn(): { side: BodySide; part: string } | null {
+      const self = this as unknown as Stuff & Slottable;
+      const host = self.getOccupiedHost();
+      if (host === null || !MixinApi.isAttired(host) || !host.wears(self)) return null;
+      return sideOf(self.occupiedSlots().get(host) ?? []);
     }
   };
 }

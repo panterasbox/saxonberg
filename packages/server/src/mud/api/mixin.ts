@@ -78,6 +78,9 @@ import type { Lockable } from '../lib/boundary/Lockable';
 import type { Foldable } from '../lib/slot/Foldable';
 import type { Tearable } from '../lib/material/Tearable';
 import type { Timekeeping } from '../lib/time/Timekeeping';
+import type { Timer } from '../lib/time/Timer';
+import type { Stopwatch } from '../lib/time/Stopwatch';
+import type { Alarm } from '../lib/time/Alarm';
 import type { CartesianCoordinates } from '../lib/place/CartesianCoordinates';
 import type { SphericalCoordinates } from '../lib/place/SphericalCoordinates';
 import type { AroundSaveHook } from '../lib/persistence/AroundSaveHook';
@@ -1416,6 +1419,21 @@ export class MixinApi {
 
   public static isTimekeeping(obj: Stuff): obj is Stuff & Timekeeping {
     return this.hasMixin(obj, Mixins.Timekeeping);
+  }
+
+  /** Counts a span down. */
+  public static isTimer(obj: Stuff): obj is Stuff & Timer {
+    return this.hasMixin(obj, Mixins.Timer);
+  }
+
+  /** Counts up from a start. */
+  public static isStopwatch(obj: Stuff): obj is Stuff & Stopwatch {
+    return this.hasMixin(obj, Mixins.Stopwatch);
+  }
+
+  /** Goes off at an hour of the day. */
+  public static isAlarm(obj: Stuff): obj is Stuff & Alarm {
+    return this.hasMixin(obj, Mixins.Alarm);
   }
 
   public static isCartesianCoordinates(obj: Stuff): obj is Stuff & CartesianCoordinates {

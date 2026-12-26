@@ -1,7 +1,7 @@
 /**
  * Watch — the drifting pocket watch. Reading is null with the lid shut;
- * open, it shows `setTo + running-elapsed * rate`, so it runs a touch
- * slow and drifts off true time. The mainspring `Reserve` depletes
+ * open, it shows what it was set to and what its movement has made of the
+ * time since (`MechanicalMovement.drift.test.ts`). The mainspring `Reserve` depletes
  * against game-time: drained, the hands freeze at the stop-time; wound,
  * the watch resumes.
  */
@@ -60,11 +60,11 @@ describe('Watch', () => {
     const w = watch();
     w.open();
     w.setTime(600); // set to 10:00 at t0
+    w.wearError = 432; // half a percent of a day
+    w.setCondition(0);
     tick(12000); // 200 game-minutes elapse
-    const reading = w.currentReading();
-    // rate 0.995 → advances 199 min not 200, so it reads 13:19 not 13:20.
-    expect(reading?.minutes).toBe(600 + 199);
-    expect(reading?.minutes).toBeLessThan(600 + 200);
+    // It advances 199 minutes, not 200, so it reads 13:19 and not 13:20.
+    expect(w.currentReading()?.minutes).toBe(600 + 199);
   });
 
   it('freezes at its stop-time when the mainspring drains, and resumes on wind', () => {
@@ -82,15 +82,15 @@ describe('Watch', () => {
     );
     w.setTime(600); // 10:00
 
-    tick(300); // runs 300s → 5 min * 0.995
+    tick(300); // runs 300s → 5 min
     const running = w.currentReading();
-    expect(running?.minutes).toBe(600 + Math.floor((300 * 0.995) / 60)); // 604
+    expect(running?.minutes).toBe(605);
 
     tick(600); // only 300s of spring left → floors here
     const stopped = w.currentReading();
     expect(w.mainspringRemaining()).toBe(0);
-    // Full 600s consumed (300 + 300) → advanced ~9 min.
-    expect(stopped?.minutes).toBe(600 + Math.floor((600 * 0.995) / 60)); // 609
+    // Full 600s consumed (300 + 300) → advanced ten minutes.
+    expect(stopped?.minutes).toBe(610);
 
     tick(3000); // more game-time, but the spring is dead
     const frozen = w.currentReading();

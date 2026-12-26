@@ -877,6 +877,7 @@ export default class LookController extends CommandController<LookModel> {
     const subjectScene = MessageApi.scene(actor).topic('sense.survey');
     if (openedSubject) subjectScene.meta({ carded: openedSubject });
     subjectScene.toSelf(body).send();
+    if (MixinApi.isTimekeeping(target)) target.glancedAt(actor);
 
     return;
   }

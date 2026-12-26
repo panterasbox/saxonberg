@@ -29,9 +29,21 @@ help: |
   a shirt is a moment, a mail hauberk is minutes. Your hands are busy
   while you do it; your voice is not.
 
+  A watch goes on a wrist and a ring on a finger: the left one, unless you
+  say `--right`.
+
   ⭐⭐ To get a whole kit on without working out the order yourself, use
   `equip` — it dresses you innermost-first, and `outfit wear <name>` puts
   back an outfit you saved.
+options:
+  left:
+    type: boolean
+    field: left
+    description: "On the left side"
+  right:
+    type: boolean
+    field: right
+    description: "On the right side"
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresSlotted

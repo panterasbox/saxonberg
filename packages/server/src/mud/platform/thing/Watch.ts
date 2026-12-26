@@ -3,10 +3,10 @@
  * *drifts*, because nobody ever sets it right.
  *
  * A thin composition: `Sealable` (the hunter lid — shut → the dial is
- * hidden → `currentReading()` is null), `MechanicalMovement` (the
- * windable, drifting clockwork — mainspring `Reserve`, set-point, drift
- * `rate`; folds in `Timekeeping` + `Reserved`), and `Detailed` (the
- * engraving) over a `Good` (brass, via `Tangible`).
+ * hidden → `currentReading()` is null) and `MechanicalMovement` (the
+ * windable, drifting clockwork — mainspring `Reserve`, set-point, and a
+ * rate off its own beat, grade, warmth and wear, which is why it is also
+ * `Crafted`, `Durable` and `Thermal`) over a `Good`.
  *
  * All the clockwork lives on `MechanicalMovementMixin`; Watch adds the
  * two lid-aware overrides — `currentReading()` gates the movement
@@ -21,10 +21,13 @@
 import Good from '../../lib/stuff/Good';
 import { SealableMixin } from '../../lib/spatial/Sealable';
 import { MechanicalMovementMixin } from '../../lib/time/MechanicalMovement';
+import { ThermalMixin } from '../../lib/thermal/Thermal';
+import { CraftedMixin } from '../../lib/craft/Crafted';
+import { DurableMixin } from '../../lib/material/Durable';
 import { Time } from '../../lib/time/Time';
 
 const WatchBase = SealableMixin(
-  MechanicalMovementMixin(Good),
+  MechanicalMovementMixin(ThermalMixin(CraftedMixin(DurableMixin(Good)))),
 );
 
 export default class Watch extends WatchBase {

@@ -4,16 +4,12 @@
  * watch, a clock tower, a wristwatch, a sundial.
  *
  * The surface is a single read contract — `currentReading(): Time | null`
- * (null = the face is unreadable right now, e.g. a shut hunter lid). The
- * mixin deliberately grants **no verbs**: the mechanical verbs `wind` /
- * `adjust` are content verbs of the University Avenue locality bundle,
- * gated on the *movement* mixin (`MechanicalMovementMixin`, itself
- * locality content), lit up only where a windable/settable mechanism is
- * present. This is the rejected-Timepiece lesson — the capability marks
- * "reads time", not "operates a mechanism"; an accurate timepiece is
- * `Timekeeping` with no movement, so it affords neither verb.
- * `Timekeeping` stays general here in `lib/time` because a future
- * electronic/aether timepiece still needs the read seam.
+ * (null = the face is unreadable right now, e.g. a shut hunter lid) — and
+ * what a look at the face shows everybody else ({@link Timekeeping.glancedAt}).
+ * The mixin deliberately grants **no verbs**: `wind` and `adjust` are the
+ * *movement's* (`MechanicalMovementMixin`). The capability marks "reads time",
+ * not "operates a mechanism"; an accurate timepiece is `Timekeeping` with no
+ * movement, so it affords neither verb.
  *
  * The base implementation returns null; every real timepiece overrides
  * `currentReading()` with its own physics — a mechanical movement
@@ -22,14 +18,24 @@
  */
 
 import type { MixinConstructor } from '../mixin';
+import type { Stuff } from '../stuff/Stuff';
 import type { Time } from './Time';
+import { MixinApi } from '../../api/mixin';
+import { MessageApi } from '../../api/message';
+import { GrammarApi } from '../../api/grammar';
+import { Mml } from '../../api/mml';
 
 /**
- * Public shape added by TimekeepingMixin. The inter-Stuff contract is
- * the one read method; a null reading means "no legible time right now".
+ * Public shape added by TimekeepingMixin. A null reading means "no legible
+ * time right now".
  */
 export interface Timekeeping {
   currentReading(): Time | null;
+  /**
+   * ⭐ `reader` has just looked at it. On their own wrist that is a thing
+   * other people see; the time it showed is not.
+   */
+  glancedAt(reader: Stuff): void;
 }
 
 export function TimekeepingMixin<TBase extends MixinConstructor>(Base: TBase) {
@@ -42,6 +48,16 @@ export function TimekeepingMixin<TBase extends MixinConstructor>(Base: TBase) {
      */
     currentReading(): Time | null {
       return null;
+    }
+
+    glancedAt(reader: Stuff): void {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isSlottable(self) || !MixinApi.isWearable(self) || self.sideWorn() === null) return;
+      if (self.getOccupiedHost()?.stuffId !== reader.stuffId) return;
+      MessageApi.scene(reader)
+        .topic('act.deed')
+        .toPeers(Mml.compose`${Mml.actor(reader).capitalized()} glances at ${GrammarApi.possessive(reader)} ${self.sideWorn()!.part}.`)
+        .send();
     }
   };
 }

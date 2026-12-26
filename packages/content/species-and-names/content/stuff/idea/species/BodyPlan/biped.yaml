@@ -46,6 +46,9 @@ data:
     - { name: hands,          accepts: WearableMixin, capacity: 4, covers: [body.arm.left.hand, body.arm.right.hand] }
     - { name: 'finger:left',  accepts: WearableMixin, bodyPart: body.arm.left.hand }
     - { name: 'finger:right', accepts: WearableMixin, bodyPart: body.arm.right.hand }
+    # ⭐ A wrist takes a watch — a carry slot, not a covering.
+    - { name: 'wrist:left',   accepts: WearableMixin, capacity: 3, bodyPart: body.arm.left }
+    - { name: 'wrist:right',  accepts: WearableMixin, capacity: 3, bodyPart: body.arm.right }
     - { name: neck,           accepts: WearableMixin }
     - { name: 'hand:left',    accepts: WieldableMixin, bodyPart: body.arm.left.hand }
     - { name: 'hand:right',   accepts: WieldableMixin, bodyPart: body.arm.right.hand }
