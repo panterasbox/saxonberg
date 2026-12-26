@@ -46,6 +46,14 @@ data:
     # soot greys it and the room darkens (cleanliness D19).
     - /stuff/thing/fixture/window
     - /trade/cooking/thing/cook-pot
+    - /trade/cooking/thing/cookware/skillet
+    - /trade/cooking/thing/griddle
+    - /trade/cooking/thing/cookware/wok
+    - /trade/cooking/thing/cookware/baking-sheet
+    - /trade/cooking/thing/cookware/pie-tin
+    - /trade/cooking/thing/spit
+    - /trade/cooking/thing/cookware/kettle
+    - /trade/cooking/thing/kitchen-knife
     # ⭐ The water butt is load-bearing, not scenery: a wet recipe declares
     # `medium: water` and must MATCH an input carrying the water tag, so a
     # cookhouse without a water source cannot boil a stew.

@@ -18,7 +18,7 @@ inputSlots:
   kind: item
   count: 2
 toolCapabilities:
-- pot
+- pan
 outputTemplate: /stuff/thing/items/plated-dish
 outputAppearance: roots fried crisp and glossy at the edges
 outputApplication: edible

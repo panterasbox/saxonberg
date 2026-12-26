@@ -109,7 +109,9 @@ export default class KneadController<
             };
           case 'dough':
             return {
-              self: Mml.compose`It comes together and turns silky under your hands. You round it up and leave it in the trough.`,
+              self: f.learned
+                ? Mml.compose`It comes together and turns silky under your hands. You round it up and leave it in the trough. ${KneadController.learnedLine(f.learned, 'make')}`
+                : Mml.compose`It comes together and turns silky under your hands. You round it up and leave it in the trough.`,
               peers: Mml.compose`${Mml.actor(giver)} works a dough in ${Mml.thing(vessel)}.`,
             };
           default: {

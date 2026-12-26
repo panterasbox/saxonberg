@@ -1,0 +1,5 @@
+# A pan: what food is fried and seared in.
+extends: /trade/cooking/thing/kind/cookware
+abstract: true
+data:
+  capabilities: [pan]

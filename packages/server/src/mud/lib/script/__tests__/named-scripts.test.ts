@@ -130,6 +130,7 @@ describe("named scripts — def persistence + do", () => {
       recipeId: "twice",
       name: "Twice",
       keywords: ["twice"],
+      verb: "",
     });
     const canMake = vi.spyOn(CraftingApi, "canMake").mockResolvedValue(false);
     await TestHarnessApi.actAs(giver, () => giver.executeCommand("def twice { ping; ping }"));

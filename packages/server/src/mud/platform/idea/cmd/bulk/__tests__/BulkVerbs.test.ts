@@ -475,13 +475,16 @@ describe('Bulk verbs — drink prose, and the two article rules', () => {
     return said;
   }
 
-  it('a plain material keeps its shipped "the"', async () => {
+  it('⭐ a drink whose words bring an article is said once with "the"', async () => {
     const coffee = material('/stuff/idea/material/bulk/coffee2', 'coffee');
     const mug = vessel('a mug', { material: coffee, amountL: 0.3, capacityL: 0.5 });
     ContainmentApi.move(mug as never, actor as never);
-    // `appearance` is a BARE phrase ("some coffee"), so the verb supplies
-    // the article. This is the shipped wording and must not drift.
-    expect((await drink(mug)).join(' ')).toContain('You drink the some coffee');
+    // Its words are "some coffee": the verb's "the" takes the article's place.
+    expect((await drink(mug)).join(' ')).toContain('You drink the coffee');
+    const coupe = vessel('a coupe', { material: coffee, amountL: 0.1, capacityL: 0.2 });
+    BulkableApi.slotFor(coupe, undefined)!.setPayload({ appearance: 'a crystal-clear martini, beaded with cold' });
+    ContainmentApi.move(coupe as never, actor as never);
+    expect((await drink(coupe)).join(' ')).toContain('You drink the crystal-clear martini, beaded with cold.');
   });
 
   it('an identifiable substance carries its OWN article', async () => {

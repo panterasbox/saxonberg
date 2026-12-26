@@ -8,6 +8,7 @@ import '../../../../../../test-bootstrap';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import EatController from '../EatController';
 import DrinkController from '../DrinkController';
+import SipController from '../SipController';
 import TasteController from '../../perception/TasteController';
 import type { CommandController } from '../../../../../lib/command/CommandController';
 import { CommandDefinition } from '../../../../../lib/command/CommandDefinition';
@@ -125,6 +126,16 @@ describe('a burnt tongue', () => {
     now += 31 * 60;
     expect(await run(makeStuff(() => new TasteController()), cup)).toContain('It tastes clearly sweet and fizzy.');
     expect(await run(makeStuff(() => new DrinkController()), cup)).toContain('It is delicious.');
+    expect(Object.keys(eater.getExposures()).sort()).toEqual(['sensation:fizz', 'sweet']);
+  });
+});
+
+describe('a sip', () => {
+  it('⭐ leaves a made drink begun, so no recipe takes it for stock, and teaches the tongue', async () => {
+    const slot = BulkableApi.slotFor(cup, undefined)!;
+    slot.setPayload({ maker: '/platform/agent/Avatar/somebody', appearance: 'a pale soda, fizzing' });
+    expect(await run(makeStuff(() => new SipController()), cup)).toBe('You take a sip of the pale soda, fizzing.');
+    expect(slot.getPayload()?.startedOn).toBe(true);
     expect(Object.keys(eater.getExposures()).sort()).toEqual(['sensation:fizz', 'sweet']);
   });
 });

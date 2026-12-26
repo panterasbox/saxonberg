@@ -1,0 +1,10 @@
+# A wok: a pan of thin steel, so it answers the fire at once.
+extends: /trade/cooking/thing/kind/pan
+data:
+  shortDescription: wok
+  keywords: [wok, pan]
+  longDescription: |
+    A wide thin bowl of beaten steel, blue and brown from the fire, with two riveted ears to lift it by. It weighs almost nothing for its size.
+  category: wok
+  interiorCapacity: 4
+  mass: 1.4

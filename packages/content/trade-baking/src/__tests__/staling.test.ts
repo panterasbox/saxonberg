@@ -234,6 +234,15 @@ describe('the bands, and the vocabulary they must not share', () => {
   });
 });
 
+describe('⭐ a loaf somebody else baked is not raw', () => {
+  it('stood by a fire, it says nothing about being cooked; a cut of raw matter would', () => {
+    const l = loaf();
+    l.stampThermalDose(4);
+    expect(l.getDonenessBand()).toBe('raw');
+    expect(l.isStillToCook()).toBe(false);
+  });
+});
+
 describe('⭐ the crumb phrase is WORDS for a continuous number', () => {
   it('a loaf that knows nothing reads as plain bread, not as white bread', () => {
     // Not knowing what you are made of is not the same as being pale.

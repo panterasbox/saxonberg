@@ -49,11 +49,11 @@ export default class CookController extends CraftController<CookModel> {
       return;
     }
 
-    const output = outcome.output;
+    const dished = CookController.dishIn(outcome.output) ?? Mml.thing(outcome.output);
     MessageApi.scene(giver)
       .topic(TOPIC)
-      .toSelf(Mml.compose`You cook ${Mml.thing(output)}.`)
-      .toPeers(Mml.compose`${Mml.actor(giver)} cooks ${Mml.thing(output)}.`)
+      .toSelf(Mml.compose`You cook ${dished}.`)
+      .toPeers(Mml.compose`${Mml.actor(giver)} cooks ${dished}.`)
       .send();
   }
 }

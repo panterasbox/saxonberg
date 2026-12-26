@@ -61,11 +61,15 @@ export default class BakeController extends CraftController<BakeModel> {
     // here is whether that fire is usable: `lit`, fuelled, and a
     // Container. A mixin predicate cannot express "lit", and pretending
     // the arg could would be a worse lie than this narrowing.
-    const oven = this.usableChamber(model.oven?.stuff ?? null);
+    //
+    // ⚠ And only what the fire bakes goes in it. A dough is made in the trough,
+    // and the trough stays where it stands.
+    const baked = CraftingApi.recipes().getRecipe(recipeRef)?.needsFire() === true;
+    const oven = baked ? this.usableChamber(model.oven?.stuff ?? null) : null;
     const outcome = await CraftingApi.craft({
       recipeRef,
       makerMode: 'self',
-      landing: oven !== null ? { into: oven } : 'hands',
+      landing: oven !== null ? { into: oven } : baked ? 'hands' : 'none',
     });
     if (!outcome.ok) {
       this.declineToScene(giver, outcome, context);
@@ -83,6 +87,15 @@ export default class BakeController extends CraftController<BakeModel> {
         .toPeers(
           Mml.compose`${Mml.actor(giver)} sets a loaf in ${Mml.thing(oven as unknown as Stuff)}.`,
         )
+        .send();
+      return;
+    }
+    if (!baked) {
+      // The words of a dough coming together under the hands, by hand or not.
+      MessageApi.scene(giver)
+        .topic(TOPIC)
+        .toSelf(Mml.compose`It comes together and turns silky under your hands. You round it up and leave it in the trough.`)
+        .toPeers(Mml.compose`${Mml.actor(giver)} works a dough in ${Mml.thing(output)}.`)
         .send();
       return;
     }

@@ -1584,6 +1584,78 @@ smelling *clearly of roast meat* · `order martini with crowsfoot`, poured by To
 dish served in a vessel says its own name → **W6b**. So are *You drink the a crystal-clear martini* and `sip` not marking a glass as begun → **W6b**.
 **⛔ Parked for the owner:** `cook pizza with olives and mushrooms` is refused although the game says it back that way. Proposed: *and* between two names reads as a comma.
 
+**W6b done (2026-12-26).** Bread, malt and stew can each be worked out by hand and then made in one go; cookware is asked for by what it does. *Where it lives:*
+`ManualBuildMixin` (`receivePour`, `takeInBelly`, `readyToFinish`), `Ingredient.banked()` (one record of a thing going in, where there were two), and in `CraftingLogic` `mintPiece`,
+`workedBuild`, `narrower`, `vesselMakes` and `steepedBuild`. No new class, mixin, Api member or verb. New data: `verb:` on a Discipline row (`bake`), read on `RecipeView.verb`; `servingKg` on salt.
+
+*Re-planned here, because the premise was wrong:*
+- **An ungraded pour does not always bank.** If it did, a pot of water would stop being a pot of water: `put bandage in pot` boils one. Into a vessel nobody is building in, plain water is what the vessel
+  holds; it is the build's first ingredient the moment something goes in with it. So `fill pot from river` counts too, which banking at the pour never would. With a build begun, it banks at *fair*.
+- **A leaven could not be pitched by `pour`**: the crock is Crafted, so its pour went into the build and never into the dough. A liquid poured on a batch at work is the batch's now.
+- **The bench breaks ties too** (after the narrower tag): the kind of vessel it goes into, then a tool only one recipe names. Without it a wash for the still and spun honey could never be learned, because they ask
+  for exactly what beer's mash and crushed honey ask for.
+- **A pot makes no thing that is not food.** `plate` would otherwise turn a bar of iron in a pot into a knife.
+- **D27, three rows held back.** `lint:capabilities` keeps *offered and never asked for* at 0, and for its reason: a word nothing consumes is an inert tag. So the words in use are `pan` (skillet, griddle, wok: the cutlet,
+  the fried roots, the sear), `sheet` (baking sheet, pie tin: roasted roots), `spit` (the hearth roast), `pot` (kettle) and `cutting` (kitchen knife). **W13 ships the grill, the steamer and the mortar with the recipe that
+  first asks for each**, and adds `griddle`, `wok`, `tin` and `kettle` to these rows the same way.
+- **Salt pours a level teaspoon** (`servingKg: 0.006`), about half what a loaf wants; it had no serving and poured a tenth of a kilo.
+
+*Also decided.* A finished dish names itself in `plate`'s line as in `cook`'s (*You plate up a hearty stew.*). It takes an article when its own words do (`outputAppearance`), so *boiled roots* and not *a boiled roots*; W6a's
+refusals read the same. `bake dough` no longer carries the trough into the oven. A dough that has risen stops saying *a slack pale dough*. A sip teaches the tongue, as `drink` does. A thing with nothing left in it to
+cook never reads *raw* or *not cooked through* (`isStillToCook`). By hand a matched dish is held at the recipe's heat, so `cookedAtK`, the kill and the warmth agree with the one-shot's. ⚠ The malt sack, the wash bucket and the like are filled by `plate <pot> into`.
+
+⚠ **For every wave that words something after a wait:** the command's controller is gone by then, and a call on `this` does nothing and says nothing. The unit test passed, and so did `lint:completion-this`; the world showed it (`[inert] soak() called on destroyed`). Use a static.
+`lint:silent-catch` was red from W6a (959 against 958: the list of names had a catch of its own); the two resolves share one now.
+
+*Seen in a world* (own port, clean boot; the bakery's air staged at 299 K, because at its own 282 K a dough does not move):
+```
+> knead trough
+It comes together and turns silky under your hands. You round it up and leave it in the trough. You've worked out how to bake Dough — the recipe is yours now (try `bake dough`).
+> look trough                     (after a leaven from the crock and most of a day)
+It lies still — the work is done, and the air over it is clean.
+> pour dough onto sheet --amount 1L · heat sheet · plate sheet
+> inventory
+In hand: a loaf of bread and a loaf of bread.
+> taste loaf
+You take a small bite of a loaf of bread. It tastes faintly salty and faintly sweet. It smells clearly of bread. You pick out wheat flour, water, and salt. It is delicious.
+> eat loaf
+You eat the loaf of bread with your fingers.
+> bake
+You slide a loaf of bread onto the oven floor and close it up. ⚠ It will not wait for you — bread left in a hot oven burns.
+
+> steep barley in "malting floor"
+You set a sack of barley to steep in the malting floor.
+The water soaks in, and the malting floor holds a bed of swollen, water-dark barley. You've worked out how to make Steep barley — the recipe is yours now.
+
+> pour butt into pot --amount 0.5L · pour vegetables into pot · (again) · pour meat into pot · heat pot · plate pot into bowl
+You've worked out how to cook Hearty Stew — the recipe is yours now (try `cook hearty-stew`).
+> taste bowl                      (by hand, gone cold)
+You take a small sip from a bowl. It tastes faintly sweet and barely umami. It smells faintly of vegetables. It is delicious.
+> cook hearty-stew
+You cook a hearty stew.
+> taste bowl                      (in one go, off the fire)
+You take a small sip from a bowl. It tastes faintly sweet, barely umami, and scalding. It smells faintly of vegetables. You pick out water, root vegetable, and stew meat. You like it.
+
+> sip martini
+You take a sip of the crystal-clear martini, beaded with cold.
+> drink martini
+You drink the crystal-clear martini, beaded with cold. It is delicious.
+```
+⚠ The founder's first loaf was baked before the line was read, so what was seen is `bake` working after it; the line itself was read on the dough. A second player worked out a flatbread and `bake flatbread` answered.
+⚠ That loaf had stood a day as dough and had been worked with unwashed hands: `eat` said *It is revolting.* after the `taste` said *delicious*. Not chased. The barley line was seen as *The water soaks in. the malting floor holds …* and reworded.
+**For drive 18 (W19):** stage the shop warm, pitch a leaven, and let it stand hours, not a day.
+
+*The census* (`flavor-census-after-w6b.md`) is word for word W6a's.
+
+*Recipes nobody can learn without a rostered hand* (read off every row and every act that credits a making; not each tried). Every dish, drink, cure and bulk making has a hand route now, by a pot, a shaker, the trough or a steep, with two exceptions that want something in a **row** to tell them apart:
+**white must** asks for red must's six grapes, and **lager wort** for ale wort's grist and water, so only the first of each is ever learned. Proposed for W12: a white grape, and a pale malt. The rest is not food, and nothing was changed: two or more pieces under one
+hammer (axe head, warhammer head, mace head, flail head, sword blade, plough share, barbell, breastplate, mail hauberk), iron with a wooden part (shovel, sledge, assay kit, miner's dial, pressure gauge), the five smelter's recipes, lead pipe, lantern body, boot upper, sole,
+leather jerkin, bailer, liner, timber set, salted hide. ⚠ `heat` and `plate` ask for no tool, so a mash worked by hand needs no mash tun; that is as shipped.
+
+⛔ **Parked for the owner (after W6b, 2026-12-26).** Words chosen here: *You begin turning out what is in a baking sheet.* (a loaf has no dish to be plated onto) · *The water soaks in, and the malting floor holds …* · *There isn't enough water there to steep the sack of barley.*
+· *You've worked out how to make Steep barley — the recipe is yours now.*, with nothing to `try`, because steeping is already one act.
+⚠ **Found, not mine:** Crowsfoot's iron standpipe holds no water (`fill bucket from standpipe`: *doesn't hold liquid*), so a maltster there has to carry it in.
+
 **W7 — dividing.** D28–D31. *Also D69* (`get` a portion). *Files:* `S/lib/craft/{Portioned,Cuttable}.ts`, `S/platform/thing/PortionedFood.ts`,
 `S/lib/mixin.ts` (`Mixins.Portioned`), `CutController`, `SplitController`, `P/cmd/ground/split.yaml` (help),
 `C/trade-dairying/src/thing/Wheel.ts` + `wheel.yaml`, `C/trade-baking/src/thing/Loaf.ts` + loaf rows,
@@ -1696,7 +1768,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W4~~ | done | about 2 h 50 min | measured: server `tsc` 3 min 52 s and 6 min 12 s alone (one run of 14 min was killed by the load guard and is void); 21 packs' vitest 12 min one after another; the census 2 to 4 min; two boots 17 min each beside `test:near`, itself 49 min (811 server files) |
 | ~~W5~~ | done | about 2 h 10 min | measured: server `tsc` 3 min 48 s and 3 min 59 s alone; the census 1 min 15 s to 2 min 11 s; boots 8 min after `reset:db`, 5 min on the kept database, 12 min beside three siblings; 12 packs' vitest about 6 min; `test:near` 30 min (868 files, one known red) |
 | ~~W6a~~ | done | about 2 h 15 min | measured: server `tsc` 6 min and 5 min 23 s; the census 1 min 25 s; one boot after `reset:db` 7 min; 14 packs' vitest 10 min 30 s; `test:near` 33 min (924 files) |
-| W6b–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
+| ~~W6b~~ | done | about 2 h 35 min | measured, on a box at load 14–20 throughout: server `tsc` 9 min and 8 min 26 s; three packs' `tsc` 5 min; the census 2 min 52 s; one boot after `reset:db` 14 min; a world clock jump of 2 to 12 hours 2 to 5 min each, and the world slow for a minute or two after it |
+| W7–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 

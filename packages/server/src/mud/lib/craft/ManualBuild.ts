@@ -36,10 +36,9 @@ import { MixinApi } from "../../api/mixin";
 import { BulkableApi } from "../../api/bulk";
 import { MaterialApi } from "../../api/material";
 import { StuffApi } from "../../api/stuff";
-import { Contamination } from "../material/Contaminable";
 import type { BuildHeat } from "./Recipe";
 import { Ingredient } from "./Ingredient";
-import { Freshness, type ImpartedMatter } from "../material/Freshness";
+import type { ImpartedMatter } from "../material/Freshness";
 import type Material from "../material/Material";
 import { PourTargetMixin, type PourAnswer, type PourRequest } from "../bulk/PourTarget";
 import { Grade } from "./Grade";
@@ -175,6 +174,12 @@ export interface Builds {
   /** True iff nothing has been banked yet. */
   isBuildEmpty(): boolean;
   /**
+   * ⭐ Whether there is anything here to finish: what was banked, or else what
+   * the vessel holds, banked now (milk scalded in its pot, dough turned onto a
+   * sheet from a pail). A dish already made is not a build.
+   */
+  readyToFinish(): Promise<boolean>;
+  /**
    * Latch the highest heat (K) this build has been worked at — the
    * `heat` step records the reachable heat here; a recipe with
    * `requiresHeatK` above the latch never reverse-matches. Max-latching
@@ -295,17 +300,28 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
      * R1-D4) — the material's own `servingKg` at its density, gin 60 ml, dry
      * vermouth 10 ml, bitters 2 ml — so the jigger is the row's and a new spirit
      * needs no code. `--amount` measures instead. A discrete ingredient goes in
-     * whole (the cooking `add`). On a build vessel that is also a holder (a cook
-     * pot, a trough), a plain jug of something ungraded is an ordinary pour.
+     * whole (the cooking `add`).
+     *
+     * ⭐ Water out of a butt, a bucket or a tap goes in like anything else, at
+     * `fair`, the grade the one-shot gives it (R14). Two pours are the plain
+     * holder's all the same, and only while nothing is being made: an ungraded
+     * liquid into a vessel that holds liquid is a pot of water, and stays one
+     * until something goes in with it ({@link takeInBelly}); and a liquid into a
+     * batch that is working (a leaven into a dough) is the batch's.
      */
     public async receivePour(req: PourRequest): Promise<PourAnswer> {
       const target = this as unknown as Stuff & Builds;
       const { source } = req;
-      if (MixinApi.isBulkable(source) && MixinApi.isGraded(source)) {
-        return this.servingPlan(req);
+      const slot = MixinApi.isBulkable(source) ? BulkableApi.slotFor(source, req.sourceVia) : null;
+      if (slot !== null) {
+        const plain =
+          MixinApi.isBulkable(target) &&
+          this.isBuildEmpty() &&
+          (!MixinApi.isGraded(source) || this.isWorkingBatch());
+        return plain ? super.receivePour(req) : this.servingPlan(req, slot);
       }
-      if (MixinApi.isBulkable(source) && MixinApi.isBulkable(target) && BulkableApi.slotFor(source, req.sourceVia)) {
-        return super.receivePour(req);
+      if (MixinApi.isBulkable(source)) {
+        return { ok: false, reason: "nothing-in-source", facts: { source, target } };
       }
       if (
         MixinApi.isTangible(source) &&
@@ -322,18 +338,49 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
       return { ok: false, reason: "not-a-holder", facts: { source, target } };
     }
 
+    /** Whether what the vessel holds is a batch at work: a dough, a must. */
+    private isWorkingBatch(): boolean {
+      const self = this as unknown as Stuff;
+      return MixinApi.isMaturing(self) && self.getMaturationProfile() !== null;
+    }
+
+    /** The vessel's own liquid and its substance, when there is any. */
+    private async belly(): Promise<Ingredient | null> {
+      const self = this as unknown as Stuff;
+      const slot = MixinApi.isBulkable(self) ? BulkableApi.slotFor(self, undefined) : null;
+      const path = slot?.getMaterialPath() ?? null;
+      if (slot === null || path === null || slot.isEmpty()) return null;
+      return new Ingredient(self, await StuffApi.singleton<Material>(path), slot);
+    }
+
+    /**
+     * ⭐ What is already in the vessel is part of what is being made, from the
+     * moment something goes in with it: a pot filled at the river is the water of
+     * the stew. It goes first, for it was there first.
+     */
+    private takeInBelly(held: Ingredient | null): void {
+      const slot = held?.slot ?? null;
+      if (held === null || slot === null || slot.isEmpty() || !this.isBuildEmpty()) return;
+      const banked = held.banked();
+      const { applied } = BulkableApi.transfer(slot, null, { kind: "all" });
+      if (applied > POUR_EPS) this.addContribution({ ...banked, measureL: applied });
+    }
+
+    public async readyToFinish(): Promise<boolean> {
+      if (!this.isBuildEmpty()) return true;
+      const belly = await this.belly();
+      if (belly !== null && !belly.blended) this.takeInBelly(belly);
+      return !this.isBuildEmpty();
+    }
+
     /** Debit one measure off the bottle at completion, and bank it. */
-    private async servingPlan(req: PourRequest): Promise<PourAnswer> {
+    private async servingPlan(req: PourRequest, slot: BulkSlot): Promise<PourAnswer> {
       const target = this as unknown as Stuff & Builds;
       const { source } = req;
-      const slot = BulkableApi.slotFor(source, req.sourceVia);
-      if (!slot) return { ok: false, reason: "nothing-in-source", facts: { source, target } };
-      // The serving's grade is the batch's — its payload's (matter-model-
-      // overlaps D2), never the bottle's own making; ungraded pours at fair.
-      const gradeBand = slot.getPayload()?.grade ?? "fair";
       // The onComplete is sync, but a Material singleton may need a load first.
       const mpath = slot.getMaterialPath();
       const material = mpath ? await StuffApi.singleton<Material>(mpath) : null;
+      const belly = await this.belly();
       // One serving of what is in the bottle, unless the hand measures (a row
       // with no density measures as water). An empty bottle pours nothing.
       const density = material?.getDensity().rawValue() ?? 0;
@@ -351,42 +398,15 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
         effortW: POUR_EFFORT_W,
         facts: { kind: "serving", source, target },
         onComplete: () => {
-          // ⚠ Read the spoilage BEFORE the draw — a full drain clears the
-          // source's payload, and the gauge rides the payload.
-          const freshnessLoad = new Freshness(slot).load();
-          const pathogenLoads = new Contamination(slot).loads();
-          // ⭐ …and what the source was MADE OF, for the same reason: a blend
-          // poured from a blend must arrive at the mint knowing its ingredients.
-          const poured = slot.getPayload();
-          const offered = material ? new Ingredient(source, material, slot) : null;
-          const word = offered?.word();
+          // ⚠ Read it BEFORE the draw: a full drain clears the source's payload,
+          // and its spoilage, its makeup and its grade all ride the payload.
+          const banked = material ? new Ingredient(source, material, slot).banked() : null;
           const result = BulkableApi.transfer(slot, null, measure);
-          if (result.applied <= POUR_EPS) {
+          if (result.applied <= POUR_EPS || banked === null) {
             return { ok: false, reason: "source-empty", facts: { source, target } };
           }
-          this.addContribution({
-            // The material's authored tags are the vocabulary a recipe slot
-            // matches on — never a keyword or the display name.
-            tags: offered ? [...offered.tags] : [],
-            madeBy: offered?.madeBy,
-            word,
-            from: slot,
-            measureL: result.applied,
-            gradeBand,
-            materialPath: material?.getTemplatePath() ?? undefined,
-            freshnessLoad,
-            pathogenLoads,
-            makeup: poured?.makeup,
-            ...(poured?.dissolvedToxins || poured?.dissolvedAromatics || poured?.formedToxins
-              ? {
-                  imparted: {
-                    dissolvedToxins: poured.dissolvedToxins,
-                    dissolvedAromatics: poured.dissolvedAromatics,
-                    formedToxins: poured.formedToxins,
-                  },
-                }
-              : {}),
-          });
+          this.takeInBelly(belly);
+          this.addContribution({ ...banked, measureL: result.applied });
           return { ok: true, facts: { kind: "banked", source, target, notes: [] } };
         },
       };
@@ -397,38 +417,21 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
      * by the shipped path) and banked as an item-contribution (category by
      * tags, grade or `fair`, a stack's stack as its count).
      */
-    private ingredientPlan(ingredient: Stuff): PourAnswer {
+    private async ingredientPlan(ingredient: Stuff): Promise<PourAnswer> {
       const target = this as unknown as Stuff & Builds;
       const material = MixinApi.isTangible(ingredient) ? ingredient.getMaterial() : null;
+      const belly = await this.belly();
       return {
         ok: true,
         durationMs: pacedMs(target, POUR_MS),
         effortW: POUR_EFFORT_W,
         facts: { kind: "ingredient", source: ingredient, target },
         onComplete: () => {
-          if (ingredient.isDestroyed() || !MixinApi.isTangible(ingredient) || !material) {
+          if (ingredient.isDestroyed() || !material) {
             return { ok: false, reason: "ingredient-gone", facts: { source: ingredient, target } };
           }
-          const count = MixinApi.isStackable(ingredient) ? ingredient.getQuantity() : 1;
-          const freshnessLoad = MixinApi.isFresh(ingredient) ? ingredient.getMicrobialLoad() : 0;
-          const offered = new Ingredient(ingredient, material);
-          this.addContribution({
-            measureL: 0,
-            gradeBand: MixinApi.isGraded(ingredient) ? ingredient.getGradeBand() : "fair",
-            kind: "item",
-            count,
-            // Every unit's mass — `getMass()` is one unit's.
-            massKg: ingredient.getMass().rawValue() * count,
-            tags: [...material.getTags()],
-            madeBy: offered.madeBy,
-            word: offered.word(),
-            materialPath: material.getTemplatePath() ?? undefined,
-            pathogenLoads: MixinApi.isContaminable(ingredient) ? ingredient.getPathogenLoads() : {},
-            freshnessLoad,
-            ...(MixinApi.isFresh(ingredient) ? { imparted: ingredient.getImparted() } : {}),
-            // A loaf dropped in the pot is still flour and salt.
-            makeup: MixinApi.isComposition(ingredient) ? ingredient.effectiveMakeup() : undefined,
-          });
+          this.takeInBelly(belly);
+          this.addContribution(new Ingredient(ingredient, material).banked());
           // The words name it, and go first: the destruct is the last thing.
           const out = { ok: true as const, facts: { kind: "added" as const, source: ingredient, target, notes: [] } };
           void StuffApi.destruct(ingredient);

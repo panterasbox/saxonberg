@@ -1,0 +1,11 @@
+# A griddle: a flat iron plate. It fries and sears as a pan does, and holds no
+# liquid, so nothing is built up in it by pouring.
+class: /platform/thing/KitchenTool
+data:
+  shortDescription: griddle
+  keywords: [griddle]
+  longDescription: |
+    A round iron plate with a low rim and a hoop to hang it by. The middle has worn to a dull shine and the edge has never been cleaned.
+  capabilities: [pan]
+  _materialPath: /stuff/idea/material/alloy/cast-iron
+  mass: 3.6

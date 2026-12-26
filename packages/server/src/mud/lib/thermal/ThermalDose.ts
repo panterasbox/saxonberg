@@ -191,12 +191,13 @@ function donenessAugmenter(
   const dosed = host as unknown as Dosed;
   const lines: string[] = [];
   const band = dosed.getDonenessBand();
-  if (band !== 'done') {
+  if (band === 'raw' || band === 'underdone') {
     // A thing that has taken no heat at all is not "raw", it is uncooked
-    // matter nobody has tried to cook — say nothing.
-    if (band !== 'raw' || dosed.getDoseSeconds() > 0) {
-      lines.push(DONENESS_PHRASE[band]);
-    }
+    // matter nobody has tried to cook — say nothing. Nor is a loaf from the
+    // shop raw because it stood by a fire: there is nothing in it to cook.
+    if (dosed.getDoseSeconds() > 0 && dosed.isStillToCook()) lines.push(DONENESS_PHRASE[band]);
+  } else if (band !== 'done') {
+    lines.push(DONENESS_PHRASE[band]);
   }
   if (dosed.isScorched()) lines.push(SCORCHED_PHRASE);
   if (lines.length === 0) return text;
@@ -571,6 +572,8 @@ export interface Dosed {
   getDonenessBand(): DonenessBand;
   /** Has the fire been too fierce for too long? */
   isScorched(): boolean;
+  /** Is there cooking still to be done in it: by the recipe that made it, or in any of its parts? */
+  isStillToCook(): boolean;
   /** Reconcile the elapsed dose (sync). */
   reconcileDose(): void;
   /** Stamp the gauge outright — the mint, and the test seam. */
@@ -631,6 +634,19 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
 
     public isScorched(): boolean {
       return ThermalDose.isScorched(this.getScorchSeconds());
+    }
+
+    public isStillToCook(): boolean {
+      // What a recipe made is judged against that recipe (the bands).
+      if (this.doseRecipe() !== null) return true;
+      const self = this as unknown as Stuff;
+      const material = MixinApi.isTangible(self) ? self.getMaterial() : null;
+      if (material === null) return true;
+      const own = MixinApi.isComposition(self) ? self.effectiveMakeup() : undefined;
+      return MaterialApi.makeupOf(material, own).some((e) => {
+        const part = MaterialApi.materials().peek(e.materialPath);
+        return part !== null && MixinApi.hasKinetic(part) && part.getKinetics()?.isUncooked(e.changes) === true;
+      });
     }
 
     // ---------- writes ----------

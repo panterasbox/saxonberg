@@ -19,6 +19,9 @@ import type Material from '../material/Material';
 import type { Stuff } from '../stuff/Stuff';
 import { TemplatePaths } from '../paths';
 import { Grade } from './Grade';
+import type { BuildContribution } from './ManualBuild';
+import { Freshness } from '../material/Freshness';
+import { Contamination } from '../material/Contaminable';
 import { CraftingApi } from '../../api/crafting';
 import { GrammarApi } from '../../api/grammar';
 import { MixinApi } from '../../api/mixin';
@@ -108,6 +111,53 @@ export class Ingredient implements SlotMatter {
           : MixinApi.isCrafted(this.stuff) ? this.stuff.getMaker() : ''
         : owner.kind === 'player' ? owner.templatePath : '-';
     return !whose || whose === cook.getIdentityPath();
+  }
+
+  /**
+   * ⭐ The record a build keeps of it: all of a thing you carry, or `litres` of
+   * a pour. Read while it is still there, before the bottle is drained or the
+   * onion is gone: how far gone it is, what lives in it, what it was made of.
+   */
+  public banked(litres = 0): BuildContribution {
+    const said = {
+      // The material's authored tags are the vocabulary a recipe slot
+      // matches on, never a keyword or the display name.
+      tags: [...this.tags],
+      madeBy: this.madeBy,
+      word: this.word(),
+      gradeBand: this.grade.getBand(),
+      materialPath: this.material.getTemplatePath() ?? undefined,
+    };
+    const { slot, stuff } = this;
+    if (slot !== null) {
+      const payload = slot.getPayload();
+      const { dissolvedToxins, dissolvedAromatics, formedToxins } = payload ?? {};
+      return {
+        ...said,
+        measureL: litres,
+        from: slot,
+        freshnessLoad: new Freshness(slot).load(),
+        pathogenLoads: new Contamination(slot).loads(),
+        makeup: payload?.makeup,
+        ...(dissolvedToxins || dissolvedAromatics || formedToxins
+          ? { imparted: { dissolvedToxins, dissolvedAromatics, formedToxins } }
+          : {}),
+      };
+    }
+    const count = MixinApi.isStackable(stuff) ? stuff.getQuantity() : 1;
+    return {
+      ...said,
+      measureL: 0,
+      kind: 'item',
+      count,
+      // Every unit's mass: `getMass()` is one unit's.
+      massKg: MixinApi.isTangible(stuff) ? stuff.getMass().rawValue() * count : 0,
+      freshnessLoad: MixinApi.isFresh(stuff) ? stuff.getMicrobialLoad() : 0,
+      pathogenLoads: MixinApi.isContaminable(stuff) ? stuff.getPathogenLoads() : {},
+      ...(MixinApi.isFresh(stuff) ? { imparted: stuff.getImparted() } : {}),
+      // A loaf dropped in the pot is still flour and salt.
+      makeup: MixinApi.isComposition(stuff) ? stuff.effectiveMakeup() : undefined,
+    };
   }
 
   /**

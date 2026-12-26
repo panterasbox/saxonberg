@@ -4,7 +4,7 @@
 class: /trade/cooking/thing/CookPot
 data:
   shortDescription: cook pot
-  keywords: [pot, cook-pot, kettle, cook]
+  keywords: [pot, cook-pot, cook]
   longDescription: |
     A deep-bellied iron pot with a bail handle, seasoned black inside. It has boiled a thousand suppers and is ready for the next.
   capabilities:

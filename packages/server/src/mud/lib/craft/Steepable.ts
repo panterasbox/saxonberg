@@ -41,10 +41,12 @@ export function SteepableMixin<TBase extends MixinConstructor>(Base: TBase) {
      * ⭐ A steepable affords `steep` outward — named once on the
      * substrate. `environment` flows the affordance up the containment
      * chain to whoever carries the solute (a herb in the hand affords
-     * `steep`), which is where the act begins.
+     * `steep`), which is where the act begins; and a sack too heavy to pick
+     * up affords it from the floor.
      */
     static commandContributions: CommandContributions = {
       environment: ["platform/cmd/crafting/steep.yaml"],
+      peers: ["platform/cmd/crafting/steep.yaml"],
     };
 
     static fieldMeta: FieldMeta = {

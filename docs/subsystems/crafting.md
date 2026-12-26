@@ -1138,9 +1138,27 @@ Off the proportion costs grade, taken before the recipe's base floor:
 `d ≤ tol/3` is free, `≤ 2·tol/3` one band, `≤ tol` two — a lean batch is
 a poorer batch. When several recipes match, the most heat-demanding wins
 (the smithing ladder), then the closer proportion (a wet martini's
-60 : 20 is the wet martini, not a lean dry one), then catalogue order.
+60 : 20 is the wet martini, not a lean dry one), then, ⭐ of two that fit
+alike, the one that asked more exactly (`narrower`): the rarer tag
+(*proofed dough* before *dough*), then the recipe the bench is laid for (the
+kind of vessel it goes into, a tool only it names), then the nearer hold,
+then catalogue order. ⚠ Two recipes that ask for the very same things of the
+same bench cannot be told apart by hand: only the first is ever learned.
 The one-shot `craft` is untouched: it draws exactly each slot's measure,
 so its proportion is exact by construction.
+
+⭐⭐ **Water nobody graded is an ingredient** (food-and-drink R14): a butt, a
+bucket, a tap bank at `fair`, the grade the one-shot gives them. Into a vessel
+nobody is building in, a plain liquid is only what the vessel holds (a pot of
+water, to boil a bandage in); it becomes the build's first contribution the
+moment something goes in with it, however it got there (`fill pot from river`
+too), and `plate` finishes a vessel that holds one thing and no more. A liquid
+poured on a batch at work is the batch's: a leaven on a dough is pitched.
+`Ingredient.banked()` is the one record of a thing going in.
+
+⭐ **Both routes are one dish**: a matched build is held at the recipe's own heat
+(`demandOf`), as the one-shot's is, so `cookedAtK`, the kill and the warmth of
+the bowl agree; only the scorch reads what the fire really gave.
 
 An off-spec
 build still yields *a* thing — the generic blend base named by its own
@@ -1180,7 +1198,21 @@ against it at the mint; reset by `clearBuild`).
   → `heat [<pot>]` (the same HeatController) → `plate [<pot>] into
   <dish>` (the terminal mint — a matched edible recipe fills the dish
   with the authored food Material at the portion; off-spec mints the
-  generic **pot-luck** fill).
+  generic **pot-luck** fill). ⭐ A build that comes to food you can HOLD (a
+  loaf, a cured cut: `outputApplication: tangible`) is that recipe's thing,
+  put in your hands, and asks for no dish (`mintPiece`). A vessel's build is
+  never a thing that is not food: a pot does not make a knife. Every row of
+  `thing/kind/cookware` (a skillet, a wok, a baking sheet, a pie tin, a kettle)
+  is such a vessel.
+- **Baking** — `pour` flour, water and salt into the trough, `knead`, wait for the
+  proof, `pour dough onto baking sheet --amount 1L`, `heat baking sheet` at the
+  oven, `plate baking sheet`. A finish says the command its trade makes it with
+  in one go (`bake lean-loaf`): `verb:` on the Discipline row
+  (`RecipeView.verb`), else the finishing verb's own.
+- **Steeping** — `steep barley in malting floor`. A solute that names no extract
+  is asked of the recipes (`recipeTaking('')`: a recipe of one thing and a
+  liquid, no fire and no tool); the mint (`steep:`) spends the thing and all
+  the liquid, or, when it comes to nothing, neither.
 - **Compounding** — ⭐ the same mint over a vessel's **charge** rather
   than a buffer (ceramics re-plan R1-D7): `knead` at a
   `CompoundingMixin` vessel (a glaze tub, the batch pot, a temper pit)

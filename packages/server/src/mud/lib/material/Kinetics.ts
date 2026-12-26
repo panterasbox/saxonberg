@@ -566,6 +566,11 @@ export class KineticChange {
   }
 }
 
+/** The change that is cooking, as the food kinds' rows key it. */
+const COOKING = 'cooking';
+/** How far along it is before a thing stops being raw. */
+const HALF_COOKED = 0.5;
+
 /** A material's changes — the row's `kinetics:` list. */
 export class Kinetics {
   private readonly list: readonly KineticChange[];
@@ -586,6 +591,15 @@ export class Kinetics {
     });
     this.own = this.list.filter((c) => c.getFlavor() === null);
     this.flavored = this.list.filter((c) => c.getFlavor() !== null);
+  }
+
+  /**
+   * Whether heat has cooking still to do in a part whose changes have gone as
+   * far as `extents`: raw meat, and not the flour of a loaf. Matter no cooking
+   * is written for has none to do.
+   */
+  public isUncooked(extents: Readonly<Record<string, number>> | undefined): boolean {
+    return this.flavored.some((c) => c.getKey() === COOKING && (extents?.[COOKING] ?? 0) < HALF_COOKED);
   }
 
   /** The changes a good made of this undergoes (never the flavor ones, which run on a part). */

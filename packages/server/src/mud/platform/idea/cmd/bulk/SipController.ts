@@ -5,10 +5,10 @@
  * bulk slot (X by name or material keyword). Like `drink` but bounded,
  * so the holder isn't emptied. A thin direction over
  * `BulkableApi.transfer` with a `null` discard sink; the consumed
- * `{ material, amount }` rides the actor's `ingest` seam (v1 no-op).
+ * `{ material, amount }` rides the actor's `ingest` seam.
  */
 
-import { CommandController } from '../../../../lib/command/CommandController';
+import MouthfulController from './MouthfulController';
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import type { MqlOneResult } from '../../../../api/mql';
 import { MixinApi } from '../../../../api/mixin';
@@ -27,7 +27,7 @@ interface SipModel extends CommandModel {
   target: MqlOneResult;
 }
 
-export default class SipController extends CommandController<SipModel> {
+export default class SipController extends MouthfulController<SipModel> {
   async execute(model: SipModel, context: CommandContext): Promise<void> {
     const giver = context.commandGiver;
     const target = model.target.stuff;
@@ -51,6 +51,7 @@ export default class SipController extends CommandController<SipModel> {
     // `fill` settle; a tap or a butt read unsettled said "nothing to sip"
     // from a source that had water in it.
     await fromSlot?.settle();
+    if (fromSlot && !fromSlot.isEmpty() && MixinApi.isPalate(giver)) await giver.settleMouthful(target);
     if (fromSlot === null || fromSlot.isEmpty()) {
       const why = fromSlot?.whyEmpty() ?? null;
       MessageApi.scene(giver)
@@ -71,6 +72,9 @@ export default class SipController extends CommandController<SipModel> {
     const payload = new Freshness(fromSlot).ingestPayload();
     // The whole host BEFORE the sip — what a blend's makeup is read against.
     const hostKg = fromSlot.getMassKg();
+    // ⭐ A sip is a mouthful: the palate learns it as `drink`'s does, and the
+    // glass has been drunk from.
+    if (MixinApi.isPalate(giver)) giver.takeMouthful(target);
     const result = BulkableApi.transfer(fromSlot, null, {
       kind: 'measure',
       litres: SIP_LITRES,
@@ -88,11 +92,10 @@ export default class SipController extends CommandController<SipModel> {
 
     BulkableApi.ingest(giver, material, result.applied, payload, hostKg);
 
-    const appearance =
-      CraftingApi.blendAppearance(payload, material) || 'it';
+    const drink = SipController.theDrink(CraftingApi.blendAppearance(payload, material));
     MessageApi.scene(giver)
       .topic(TOPIC)
-      .toSelf(Mml.compose`You take a sip of the ${appearance}.`)
+      .toSelf(Mml.compose`You take a sip of ${drink}.`)
       .toPeers(Mml.compose`${Mml.actor(giver)} sips from ${Mml.thing(target)}.`)
       .send();
   }

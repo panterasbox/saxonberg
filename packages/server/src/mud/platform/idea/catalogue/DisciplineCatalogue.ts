@@ -222,6 +222,7 @@ function buildDescriptor(data: unknown): DisciplineDescriptor | null {
     synergizes?: unknown;
     conferrals?: unknown;
     stock?: unknown;
+    verb?: unknown;
   };
   if (typeof d.key !== "string" || d.key.length === 0) return null;
   // ⚠ The catalogue reads the RAW row, never a hydrated Discipline, so it
@@ -245,6 +246,7 @@ function buildDescriptor(data: unknown): DisciplineDescriptor | null {
     synergizes: stringArray(d.synergizes),
     conferrals: conferralRules(d.conferrals),
     stock: typeof d.stock === "string" ? d.stock.trim() : "",
+    verb: typeof d.verb === "string" ? d.verb.trim() : "",
   };
 }
 

@@ -13,7 +13,7 @@ inputSlots:
   kind: item
   count: 1
 toolCapabilities:
-- pot
+- spit
 outputTemplate: /stuff/thing/items/platter
 outputAppearance: a plain hearth roast, brown outside and honest within
 outputApplication: edible

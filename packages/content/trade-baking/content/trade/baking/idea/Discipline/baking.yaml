@@ -19,3 +19,5 @@ data:
   requires: [recipe-knowledge]
   specializes: cooking
   synergizes: [milling, fermenting]
+  # What makes one of its recipes in one go.
+  verb: bake

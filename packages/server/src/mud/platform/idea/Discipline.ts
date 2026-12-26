@@ -73,6 +73,8 @@ export interface DisciplineDescriptor {
   conferrals: ConferralRule[];
   /** The body stock a `conditioning` Discipline's band reads; `''` for the rest. */
   stock: string;
+  /** The command that makes one of its recipes in one go (`bake`); `''` when it has none. */
+  verb: string;
 }
 
 export default class Discipline extends Idea {
@@ -130,7 +132,15 @@ export default class Discipline extends Idea {
     synergizes: { persistent: true },
     conferrals: { persistent: true },
     stock: { persistent: true },
+    verb: { persistent: true },
   };
+
+  /**
+   * The command a practiced hand makes one of its recipes with in one go
+   * (`cook`, `bake`, `forge`): what a cook who has just worked a dish out is
+   * told to try. Empty for a field no one command speaks for.
+   */
+  public verb: string = "";
 
   public getKey(): string {
     return this.key;
@@ -198,5 +208,9 @@ export default class Discipline extends Idea {
       throw new TypeError("Discipline.stock must be a string");
     }
     this.stock = value.trim();
+  }
+
+  public getVerb(): string {
+    return this.verb;
   }
 }

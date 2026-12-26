@@ -991,11 +991,15 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (!MixinApi.isBulkable(self)) return;
       const word = this.getMaturationProfile()?.getInputCategory() ?? '';
       self.setBulkMaterial('interior', material);
-      const payload = self.getBulkPayload('interior');
-      if (!payload?.makeup || !MixinApi.hasEdibility(material)) return;
-      if (word !== '' && material.hasTag(word)) return;
-      const { makeup: _parts, ...rest } = payload;
-      self.setBulkPayload('interior', rest);
+      const held = self.getBulkPayload('interior');
+      if (!held) return;
+      // The words its recipe gave it were of what went in: a dough that has risen
+      // is not a slack pale one.
+      const { appearance: _words, ...payload } = held;
+      if (payload.makeup && MixinApi.hasEdibility(material) && !(word !== '' && material.hasTag(word))) {
+        delete payload.makeup;
+      }
+      self.setBulkPayload('interior', payload);
     }
 
     // ---------- yeast, wild and kept (D14/P12) ----------

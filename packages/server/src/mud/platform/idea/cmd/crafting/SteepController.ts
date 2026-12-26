@@ -4,7 +4,8 @@
  * review). An engaged `hands` step: the vessel must hold a little of a
  * SOLVENT (v1 = water, i.e. a Material tagged `solvent`); the solute is
  * consumed and the solvent becomes the extract the solute `steepsInto`
- * (payload cleared). A narrowing over a bare `any` arg — the binder
+ * (payload cleared). A solute that names no extract is asked of the recipes:
+ * barley laid in a malting floor's water is *Steep barley*, by the one mint. A narrowing over a bare `any` arg — the binder
  * cannot ask whether a thing is steepable, so the controller narrows on
  * `MixinApi.isSteepable`. Credits `medicine easy`.
  *
@@ -22,6 +23,8 @@ import { Mml } from "../../../../api/mml";
 import { Quantity } from "../../../../lib/quantity";
 import { StuffApi } from "../../../../api/stuff";
 import { BulkableApi } from "../../../../api/bulk";
+import { CraftingApi } from "../../../../api/crafting";
+import { CommandApi } from "../../../../api/command";
 import { SchedulerApi } from "../../../../api/scheduler";
 import { ManualBuildStep } from "../../../../lib/craft/ManualBuildStep";
 import type {
@@ -49,14 +52,28 @@ export default class SteepController extends CommandController<SteepModel> {
     const solute = model.solute?.stuff as Stuff | undefined;
     const vessel = model.vessel?.stuff as Stuff | undefined;
 
-    if (!solute || !MixinApi.isSteepable(solute) || !solute.getSteepsInto()) {
+    if (!solute || !MixinApi.isSteepable(solute)) {
       return this.fail(
         context,
         "That is not something you can steep.",
         "not-steepable",
       );
     }
+    // ⭐ Two things a steeping can come to: an infusion, which the solute names;
+    // or the thing itself, soaked (barley on a malting floor), which a recipe
+    // does (food-and-drink R14). So a trade's steep is learned by doing it.
     const steepsInto = solute.getSteepsInto();
+    const soaks =
+      steepsInto === "" && MixinApi.isTangible(solute)
+        ? await CraftingApi.recipeTaking("", solute.getMaterial()?.getTags() ?? [])
+        : null;
+    if (steepsInto === "" && soaks === null) {
+      return this.fail(
+        context,
+        "That is not something you can steep.",
+        "not-steepable",
+      );
+    }
     if (!vessel || !MixinApi.isBulkable(vessel)) {
       return this.fail(
         context,
@@ -78,7 +95,14 @@ export default class SteepController extends CommandController<SteepModel> {
       );
     }
 
+    const makerPath = giver.getIdentityPath() ?? "";
     const onComplete = (): void => {
+      if (soaks !== null) {
+        void SteepController.soak(giver, solute, vessel, makerPath).catch((err: unknown) =>
+          CommandApi.reportFailure(err, context),
+        );
+        return;
+      }
       const extract = MaterialApi.materials().peek(steepsInto);
       const litres = slot.getAmount().rawValue();
       if (extract) slot.setMaterial(extract);
@@ -126,6 +150,33 @@ export default class SteepController extends CommandController<SteepModel> {
       reason: "engagement-conflict",
       detail: "busy",
     });
+  }
+
+  /**
+   * The thing itself, soaked: what its recipe makes of it and the water. ⚠ A
+   * static: the minute is up long after the command's controller is gone.
+   */
+  private static async soak(giver: Stuff, solute: Stuff, vessel: Stuff, makerPath: string): Promise<void> {
+    const what = solute.presentationPhrase().definite();
+    const minted = await CraftingApi.mintFromBuild({ vessel, steep: solute, makerPath });
+    if (!minted.ok) {
+      MessageApi.scene(giver)
+        .topic(TOPIC)
+        .toSelf(Mml.compose`There isn't enough water there to steep ${what}.`)
+        .send();
+      return;
+    }
+    const slot = BulkableApi.slotFor(vessel, undefined);
+    const bed = CraftingApi.blendAppearance(slot?.getPayload() ?? null, slot?.getMaterial() ?? null);
+    const view = minted.learned === true ? await CraftingApi.lookupRecipe(minted.recipeId) : null;
+    MessageApi.scene(giver)
+      .topic(TOPIC)
+      .toSelf(
+        view
+          ? Mml.compose`The water soaks in, and ${Mml.thing(vessel)} holds ${bed}. You've worked out how to make ${view.name} — the recipe is yours now.`
+          : Mml.compose`The water soaks in, and ${Mml.thing(vessel)} holds ${bed}.`,
+      )
+      .send();
   }
 
   private fail(context: CommandContext, line: string, reason: string): void {

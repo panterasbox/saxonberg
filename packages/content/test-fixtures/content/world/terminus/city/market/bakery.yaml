@@ -24,7 +24,7 @@ data:
   longDescription: |
     Hot, low-ceilinged and entirely full of the smell. The oven takes up the whole back wall — a brick barrel with an iron door and a peel leaning beside it — and the heat off it reaches the doorway.
 
-    A counter across the front with the day's bread on it. A trough down the side under a window, a crock beside that with a cloth tied over its mouth, and two sacks of flour on a pallet off the floor because the floor is stone and the stone is damp.
+    A counter across the front with the day's bread on it. A trough down the side under a window, a crock beside that with a cloth tied over its mouth, and two sacks of flour on a pallet off the floor because the floor is stone and the stone is damp. A butt of water stands by the trough with a sack of salt open on its lid.
 
     Behind the counter somebody has chalked the two prices on the wall and not rubbed them out in a long time.
   coords: { x: -1, y: 0, z: 0 }
@@ -37,8 +37,12 @@ data:
     - /stuff/thing/firebox/Oven
     - /trade/baking/thing/dough-trough
     - /trade/baking/thing/starter-crock
-    - /trade/milling/thing/flour-sack
-    - /trade/milling/thing/flour-sack
+    # ⭐ What bread is made of, to hand: two full sacks, a butt to dip from, salt
+    # by the pinch, and a sheet to bake the first one on.
+    - { template: /world/terminus/city/market/thing/bakery-flour, count: 2 }
+    - /stuff/thing/fixture/water-butt
+    - /trade/cooking/thing/package/kitchen-salt
+    - /trade/cooking/thing/cookware/baking-sheet
     - /world/terminus/city/market/thing/bread-counter
     - /world/terminus/city/market/thing/bakery-shelf
     # ⭐⭐ **Fuel, in reach of the fire.** The fire build made a burner's

@@ -15,6 +15,7 @@ import type { CommandContext, CommandModel } from '../../../../api/command';
 import {
   CraftingApi,
   type CraftFailure,
+  type RecipeView,
   type RepairFailure,
   type SalvageFailure,
 } from '../../../../api/crafting';
@@ -23,6 +24,7 @@ import { RecipeKnowledge } from '../../../../lib/craft/RecipeKnowledge';
 import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
 import { MixinApi } from '../../../../api/mixin';
+import { BulkableApi } from '../../../../api/bulk';
 import {
   CraftingDecline,
   type CraftingFailure,
@@ -82,6 +84,25 @@ export abstract class CraftController<
       detail: recipeRef,
     });
     return false;
+  }
+
+  /** What a bowl was filled with (*a hearty stew with red wine*); null for a thing that is itself the dish. */
+  protected static dishIn(output: Stuff): string | null {
+    const slot = BulkableApi.slotFor(output, undefined);
+    if (slot === null || slot.isEmpty()) return null;
+    const payload = slot.getPayload();
+    // A substance with a name of its own (tallow, syrup) is not a dish.
+    if (!payload?.recipeId) return CraftingApi.blendName(payload, slot.getMaterial()).toLowerCase();
+    return CraftingApi.recipes().getRecipe(payload.recipeId)?.asDish(payload.choices) ?? null;
+  }
+
+  /**
+   * What the hands have just learned, and the command that makes it in one go:
+   * the trade's own (`bake lean-loaf`), or `fallback` where its trade names none.
+   */
+  protected static learnedLine(view: RecipeView, fallback: string): ReturnType<typeof Mml.compose> {
+    const verb = view.verb || fallback;
+    return Mml.compose`You've worked out how to ${verb} ${view.name} — the recipe is yours now (try \`${verb} ${view.recipeId}\`).`;
   }
 
   /** Render a craft decline as a diegetic scene + a rejection note. */

@@ -1,0 +1,11 @@
+# A pie tin: a sheet with sides, for whatever would run off one.
+extends: /trade/cooking/thing/kind/cookware
+data:
+  shortDescription: pie tin
+  keywords: [tin, pie-tin]
+  longDescription: |
+    A shallow round dish of tinned steel with a crimped lip. A ring of old juice has burned on just under the rim.
+  capabilities: [sheet]
+  category: pie-tin
+  interiorCapacity: 1.2
+  mass: 0.35

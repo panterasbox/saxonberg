@@ -13,7 +13,7 @@ inputSlots:
   kind: item
   count: 2
 toolCapabilities:
-- pot
+- sheet
 outputTemplate: /stuff/thing/items/platter
 outputAppearance: roots roasted dark at the edges, sweet and caramelised
 outputApplication: edible

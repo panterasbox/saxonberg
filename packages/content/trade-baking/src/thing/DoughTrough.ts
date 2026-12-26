@@ -99,7 +99,8 @@ export default class DoughTrough extends KneadVesselMixin(ManualBuildMixin(Vat))
         });
         if (!outcome.ok) return { ok: false, reason: 'not-a-dough' };
         this.clearBuild();
-        return { ok: true, facts: { kind: 'dough' } };
+        const learned = outcome.learned === true ? await CraftingApi.lookupRecipe(outcome.recipeId) : null;
+        return { ok: true, facts: { kind: 'dough', learned } };
       },
     };
   }

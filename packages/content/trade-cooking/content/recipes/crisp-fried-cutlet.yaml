@@ -21,7 +21,7 @@ inputSlots:
   kind: item
   count: 1
 toolCapabilities:
-- pot
+- pan
 outputTemplate: /stuff/thing/items/plated-dish
 outputAppearance: a cutlet fried hard and crackling, spitting as it lands
 outputApplication: edible

@@ -1,0 +1,5 @@
+# The bakery's flour: the mill's own sack, filled. The mill's row is the empty
+# one a milling lands in, so a sack that is stock says how much it holds.
+extends: /trade/milling/thing/flour-sack
+data:
+  interiorAmount: 20

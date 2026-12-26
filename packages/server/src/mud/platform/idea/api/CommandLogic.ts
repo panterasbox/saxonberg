@@ -1832,35 +1832,24 @@ export class CommandLogic extends ApiLogic {
         return near.length > 0 ? { pool: near, near: true } : { pool, near: false };
       };
 
-      // ⭐ A list of names, each its own question (`cook pizza with olives,
-      // mushrooms`): every one keeps what answered to it, and one that nothing
-      // answered to is there too, with nothing.
-      if (def.type === 'objects' && def.multiple) {
-        const names: MqlNamed[] = [];
-        for (const word of listedNames(raw)) {
-          try {
-            const walked = await walkScopes(word, giver, tries, fname, context, admissible);
-            names.push({ word, stuff: walked.result.stuff });
-          } catch (err) {
-            context.note({
-              kind: 'mql-error',
-              field: fname,
-              stage: 'resolve',
-              detail: err instanceof Error ? err.message : String(err),
-            });
-            return { result: 'failed' };
-          }
-        }
-        const stuff = [...new Set(names.flatMap((n) => n.stuff.slice(0, 1)))];
-        const listed: MqlManyResult = { stuff, raw, names };
-        if (fieldPrep !== undefined) listed.prep = fieldPrep;
-        resolved[fname] = listed;
-        continue;
-      }
-
       if (def.type === 'objects') {
         let r: MqlMany;
         try {
+          // ⭐ A list of names, each its own question (`cook pizza with olives,
+          // mushrooms`): every one keeps what answered to it, and one that
+          // nothing answered to is there too, with nothing.
+          if (def.multiple) {
+            const names: MqlNamed[] = [];
+            for (const word of listedNames(raw)) {
+              const walked = await walkScopes(word, giver, tries, fname, context, admissible);
+              names.push({ word, stuff: walked.result.stuff });
+            }
+            const stuff = [...new Set(names.flatMap((n) => n.stuff.slice(0, 1)))];
+            const listed: MqlManyResult = { stuff, raw, names };
+            if (fieldPrep !== undefined) listed.prep = fieldPrep;
+            resolved[fname] = listed;
+            continue;
+          }
           const walked = await walkScopes(
             raw,
             giver,

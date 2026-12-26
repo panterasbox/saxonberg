@@ -1113,9 +1113,16 @@ export class Recipe {
     return choices && choices.length > 0 ? `${name} with ${GrammarApi.joinList(choices)}` : name;
   }
 
-  /** The dish as a refusal says it: *a baked custard*. */
-  private asDish(): string {
-    return GrammarApi.phrase(this.getName().toLowerCase()).indefinite();
+  /**
+   * The dish as a sentence says it: *a baked custard*, *boiled roots*, *a hearty
+   * stew with red wine*. It takes an article when its own words do
+   * (`outputAppearance`: *a pale trembling custard*, *pale boiled roots*).
+   */
+  asDish(choices?: readonly string[]): string {
+    const name = this.getName().toLowerCase();
+    const words = this.getOutputAppearance();
+    const said = words !== '' && !/^an? /i.test(words) ? name : GrammarApi.phrase(name).indefinite();
+    return this.calledWith(said, choices);
   }
 
   /**
@@ -1202,6 +1209,11 @@ export class Recipe {
   /** The hottest it is ever worked at (K): the fire it needs. `0` ⇒ no heat. */
   getPeakHeatK(): number {
     return Math.max(0, ...this.getStages().map((s) => s.requiresHeatK));
+  }
+
+  /** Whether a fire makes it at all: a loaf, and not a dough. */
+  needsFire(): boolean {
+    return this.getPeakHeatK() > 0;
   }
 
   /**

@@ -10,6 +10,14 @@ import type { CommandModel } from '../../../../api/command';
 import type { Savor } from '../../../../lib/perception/Flavor';
 
 export default abstract class MouthfulController<M extends CommandModel> extends CommandController<M> {
+  /**
+   * What was in the cup, after *the*: a dish's words and a drink's may bring an
+   * article of their own (*a crystal-clear martini*), and this one takes its place.
+   */
+  protected static theDrink(appearance: string): string {
+    return `the ${appearance.replace(/^(?:an?|some|the) /i, '') || 'it'}`;
+  }
+
   /** How it went down, for this person. It feeds you either way. */
   protected static wentDownLine(savor: Savor | undefined, hungerHelped: boolean): string {
     if (savor?.sore) return ' Your tongue is too sore to taste much.';

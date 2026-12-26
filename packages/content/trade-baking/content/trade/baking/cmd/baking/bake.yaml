@@ -13,6 +13,11 @@ help: |
   500 K will carry it from done to overdone to burnt while you are doing
   something else. Taking it out is a thing you do.
 
+  Your first loaf is worked out by hand. Pour flour, water and a little
+  salt into the trough and `knead` it, leave it somewhere warm until it
+  has risen, then `pour dough onto baking sheet --amount 1L`, `heat baking
+  sheet` at a hot oven and `plate baking sheet`. After that, `bake`.
+
   Where there is more than one fire in reach, say which: `bake at the
   brick oven`. A two-word dough name works bare, and quoting works too
   (`bake "rye sponge"`).

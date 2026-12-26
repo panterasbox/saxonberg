@@ -187,6 +187,8 @@ export interface RecipeView {
   recipeId: string;
   name: string;
   keywords: readonly string[];
+  /** The command its trade makes it with in one go (`cook`, `bake`); `''` when its trade names none. */
+  verb: string;
 }
 
 /**
@@ -220,6 +222,12 @@ export interface BuildMintRequest {
    * matched recipe does, else the generic pot-luck — into the vessel.
    */
   charge?: Stuff;
+  /**
+   * ⭐ A thing laid in `vessel`'s liquid to steep (barley in the malting
+   * floor's water): it and all of the liquid are the build. Consumed only when
+   * a recipe makes something of the two; otherwise refused with nothing spent.
+   */
+  steep?: Stuff;
   /**
    * The accumulated build buffer (banked contributions). Ignored when
    * `charge` is given — the charge IS the build.
@@ -755,7 +763,8 @@ export class CraftingApi {
    * capability is `capability` and whose single item input names one of
    * `tags` (a material's tags). So the stones take bone, or a dandelion
    * root, because a recipe row says so — a second grindable is a row and
-   * a material tag, with no instrument's list to edit.
+   * a material tag, with no instrument's list to edit. A `capability` of `''`
+   * is no tool at all: the recipe that only lays such a thing in a liquid.
    */
   public static async recipeTaking(
     capability: string,

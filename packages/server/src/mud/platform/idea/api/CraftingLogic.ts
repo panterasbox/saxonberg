@@ -65,6 +65,7 @@ import {
 import { ContainmentApi } from '../../../api/containment';
 import { StackableApi } from '../../../api/stackable';
 import type RecipeCatalogue from '../catalogue/RecipeCatalogue';
+import type DisciplineCatalogue from '../catalogue/DisciplineCatalogue';
 import type { BulkSlot, BulkPayload } from '../../../lib/bulk/Bulkable';
 import type { CompositionEntry } from '../../../lib/material/Material';
 import type { Burner } from '../../../lib/fire/Burner';
@@ -246,11 +247,12 @@ async function requireCatalogue(): Promise<RecipeCatalogue> {
   return StuffApi.singleton<RecipeCatalogue>(CATALOGUE_PATH);
 }
 
-function toView(recipe: Recipe): RecipeView {
+function toView(recipe: Recipe, verb = ''): RecipeView {
   return {
     recipeId: recipe.getRecipeId(),
     name: recipe.getName(),
     keywords: recipe.getKeywords(),
+    verb,
   };
 }
 
@@ -2651,17 +2653,19 @@ type Media = ReadonlyMap<number, ReadonlyMap<string, number>>;
  * item — only their heat gates differ), **the work determines the
  * form**: the most heat-demanding satisfied recipe wins (you worked it
  * at knife heat, you drew a knife; ease off the bellows to make the
- * poker). Equal heat falls to the closer proportion, then to catalogue
- * order. Returns null for an off-spec build (→ the generic mint). The
+ * poker). Equal heat falls to the closer proportion, then to the recipe that
+ * asked for it more exactly ({@link narrower}), then to catalogue order.
+ * Returns null for an off-spec build (→ the generic mint). The
  * knowledge/deed gate rides on top.
  */
-function matchBuild(
+async function matchBuild(
   recipes: readonly Recipe[],
   contributions: readonly BuildContribution[],
   heats: readonly BuildHeat[],
   media: Media,
   densities: ReadonlyMap<string, number>,
-): BuildMatch | null {
+  bench: BuildBench,
+): Promise<BuildMatch | null> {
   const dials = { tolerance: proportionTolerance(), minScale: proportionMinScale() };
   const capAt = (medium: string, after: number): number | undefined => media.get(after)?.get(medium);
   let best: BuildMatch | null = null;
@@ -2672,11 +2676,81 @@ function matchBuild(
     if (!fit) continue;
     const heat = recipe.getPeakHeatK();
     const bestHeat = best?.recipe.getPeakHeatK() ?? -Infinity;
-    if (!best || heat > bestHeat || (heat === bestHeat && fit.d < best.d - EPS)) {
-      best = { recipe, worked, ...fit };
+    const match: BuildMatch = { recipe, worked, ...fit };
+    if (
+      !best ||
+      heat > bestHeat ||
+      (heat === bestHeat &&
+        (fit.d < best.d - EPS ||
+          (fit.d <= best.d + EPS && (await narrower(match, best, contributions, bench)))))
+    ) {
+      best = match;
     }
   }
   return best;
+}
+
+/** Where a build is finished: what it goes into, and the tools about. */
+interface BuildBench {
+  vessel: Stuff | null;
+  tools: readonly (Stuff & Tooled)[];
+}
+
+/**
+ * ⭐ Of two recipes the same build answers equally well, the one that asked for
+ * what went in more exactly: proofed dough is a lean loaf's *proofed dough* before
+ * it is a flatbread's *dough*. A tag few materials carry says more than one
+ * many do. When both asked alike, the one the bench is laid for: the vessel it
+ * goes into is that recipe's kind (a wash bucket makes a wash of the grist a
+ * wort bucket makes a wort of), or a tool only it asks for is there (honey spun,
+ * not crushed). Then the one whose time at the heat is nearer to what a
+ * working by hand gives it.
+ */
+async function narrower(
+  a: BuildMatch,
+  b: BuildMatch,
+  contributions: readonly BuildContribution[],
+  bench: BuildBench,
+): Promise<boolean> {
+  const breadth = async (m: BuildMatch): Promise<number> => {
+    let n = 0;
+    for (const [i, c] of contributions.entries()) {
+      const tags = c.category ? [c.category, ...(c.tags ?? [])] : c.tags ?? [];
+      const asked = m.slots[i]?.asks.find((t) => tags.includes(t));
+      if (asked !== undefined) n += (await MaterialApi.findByTag(asked)).length;
+    }
+    return n;
+  };
+  const [wideA, wideB] = [await breadth(a), await breadth(b)];
+  if (wideA !== wideB) return wideA < wideB;
+  const kind = bench.vessel !== null && MixinApi.isVesselKind(bench.vessel) ? bench.vessel.getCategory() : '';
+  const laid = async (m: BuildMatch): Promise<number> =>
+    (kind !== '' && (await outputVesselKind(m.recipe)) === kind ? 100 : 0) +
+    m.recipe.getToolCapabilities().filter((c) => bench.tools.some((t) => t.hasCapability(c))).length;
+  const [laidA, laidB] = [await laid(a), await laid(b)];
+  if (laidA !== laidB) return laidA > laidB;
+  const off = (m: BuildMatch): number =>
+    Math.abs(m.worked.reduce((s, w) => s + w.stage.holdS, 0) - ThermalDose.defaultHoldS() * m.worked.length);
+  return off(a) < off(b);
+}
+
+/**
+ * What a vessel's build can come to: anything a bowl or a glass is filled with,
+ * and a thing you hold when it is food (a loaf, a cured cut). A pot does not
+ * make a knife of the iron that was put in it.
+ */
+async function vesselMakes(
+  recipe: Recipe,
+  contributions: readonly BuildContribution[],
+): Promise<boolean> {
+  if (recipe.getOutputApplication() !== 'tangible') return true;
+  const paths = recipe.getOutputMaterial()
+    ? [recipe.getOutputMaterial()]
+    : contributions.flatMap((c) => c.materialPath ?? []);
+  for (const path of paths) {
+    if (MixinApi.hasEdibility(await StuffApi.singleton<Material>(path))) return true;
+  }
+  return false;
 }
 
 /**
@@ -3030,7 +3104,12 @@ async function mintFromBuildImpl(req: BuildMintRequest): Promise<CraftOutcome> {
   if (charge !== null && !MixinApi.isCompounding(charge)) {
     return { ok: false, reason: 'no-output', detail: 'not-compounding' };
   }
-  const banked = charge !== null ? charge.chargeContributions() : req.contributions ?? [];
+  const banked =
+    charge !== null
+      ? charge.chargeContributions()
+      : req.steep
+        ? await steepedBuild(req.steep, req.vessel ?? null)
+        : req.contributions ?? [];
   if (banked.length === 0) {
     return { ok: false, reason: 'insufficient-input', detail: 'empty-build' };
   }
@@ -3056,6 +3135,20 @@ async function mintFromBuildImpl(req: BuildMintRequest): Promise<CraftOutcome> {
       return { ok: false, reason: 'insufficient-input', detail: 'already-compounded' };
     }
   }
+  // Resolve the maker. Prefer a live acting author (completed-sync /
+  // tests); fall back to the dispatch-captured `makerPath` for the normal
+  // engaged-completion case, where the command frame is already gone.
+  // Both are context-derived, never a wire value.
+  const liveMaker = (ExecutionContextApi.getActingAuthor() ?? null) as Stuff | null;
+  const makerPath = liveMaker?.getIdentityPath() ?? req.makerPath ?? '';
+  const makerStuff =
+    liveMaker ??
+    // ⚠⚠ By IDENTITY, never lineage: every player Avatar shares one
+    // templatePath, so a lineage lookup credited a hand build to whichever
+    // Avatar that row resolved to (antipatterns.md § Keying a PERSON on
+    // `getTemplatePath()`).
+    (makerPath ? (StuffApi.findByIdentityPath<Stuff>(makerPath)[0] ?? null) : null);
+
   let match: BuildMatch | null = null;
   if (named === null) {
     const catalogue = await requireCatalogue();
@@ -3065,15 +3158,29 @@ async function mintFromBuildImpl(req: BuildMintRequest): Promise<CraftOutcome> {
       madeBy: [...(c.madeBy ?? []), ...catalogue.wordsMaking(c.materialPath ?? '')],
     }));
     const heats = req.heats?.length ? req.heats : [{ heatK: req.heatedToK ?? 0, after: contributions.length }];
-    match = matchBuild(
-      catalogue.allRecipes(),
+    const recipes: Recipe[] = [];
+    for (const recipe of catalogue.allRecipes()) {
+      if (req.steep && !steeps(recipe)) continue;
+      if (!req.workpiece && charge === null && !(await vesselMakes(recipe, contributions))) continue;
+      recipes.push(recipe);
+    }
+    match = await matchBuild(
+      recipes,
       contributions,
       heats,
       await mediaOf(heats, contributions),
       await resolveDensities(contributions),
+      { vessel: req.vessel ?? null, tools: reachableTools(makerStuff) },
     );
   }
   const recipe = match?.recipe ?? null;
+  if (req.steep) {
+    // Nothing is spent on a steep that comes to nothing.
+    if (recipe === null) return { ok: false, reason: 'insufficient-input', detail: 'steep' };
+    await StuffApi.destruct(req.steep);
+    const belly = req.vessel ? BulkableApi.slotFor(req.vessel, undefined) : null;
+    if (belly) BulkableApi.transfer(belly, null, { kind: 'all' });
+  }
 
   // Weakest-link grade over the buffer, less what an off-proportion build
   // costs (R1-D2), floored at a matched recipe's base.
@@ -3097,20 +3204,6 @@ async function mintFromBuildImpl(req: BuildMintRequest): Promise<CraftOutcome> {
     recipe,
     contributions.map((c) => c.materialPath),
   );
-
-  // Resolve the maker. Prefer a live acting author (completed-sync /
-  // tests); fall back to the dispatch-captured `makerPath` for the normal
-  // engaged-completion case, where the command frame is already gone.
-  // Both are context-derived, never a wire value.
-  const liveMaker = (ExecutionContextApi.getActingAuthor() ?? null) as Stuff | null;
-  const makerPath = liveMaker?.getIdentityPath() ?? req.makerPath ?? '';
-  const makerStuff =
-    liveMaker ??
-    // ⚠⚠ By IDENTITY, never lineage: every player Avatar shares one
-    // templatePath, so a lineage lookup credited a hand build to whichever
-    // Avatar that row resolved to (antipatterns.md § Keying a PERSON on
-    // `getTemplatePath()`).
-    (makerPath ? (StuffApi.findByIdentityPath<Stuff>(makerPath)[0] ?? null) : null);
 
   if (req.workpiece) {
     const minted = await mintWorkpiece(
@@ -3137,7 +3230,38 @@ async function mintFromBuildImpl(req: BuildMintRequest): Promise<CraftOutcome> {
   if (charge !== null && named !== null && charge.getProductTemplate() !== '') {
     return mintProduct(charge, named, build);
   }
+  // ⭐ A loaf is a thing, not bread standing in a dish: it asks for no dish.
+  if (charge === null && recipe?.getOutputApplication() === 'tangible') {
+    const minted = await mintPiece(recipe, build);
+    if (minted.ok) await landOutput(minted.output, makerStuff, req.landing ?? 'hands');
+    return minted;
+  }
   return mintVessel(charge ?? req.vessel ?? null, req.method ?? null, build);
+}
+
+/** A thing laid in a vessel's liquid, as a build: the thing, and all of the liquid. */
+async function steepedBuild(solute: Stuff, vessel: Stuff | null): Promise<BuildContribution[]> {
+  const material = MixinApi.isTangible(solute) ? solute.getMaterial() : null;
+  const slot = vessel !== null ? BulkableApi.slotFor(vessel, undefined) : null;
+  const path = slot?.getMaterialPath() ?? null;
+  if (material === null || vessel === null || slot === null || path === null) return [];
+  const liquid = await StuffApi.singleton<Material>(path);
+  return [
+    new Ingredient(solute, material).banked(),
+    new Ingredient(vessel, liquid, slot).banked(slot.getAmount().rawValue()),
+  ];
+}
+
+/** A recipe that is only a thing laid in a liquid: no fire, no tool, one thing. */
+function steeps(recipe: Recipe): boolean {
+  const slots = recipe.getInputSlots();
+  return (
+    recipe.getOutputApplication() === 'bulk' &&
+    recipe.getPeakHeatK() === 0 &&
+    recipe.getToolCapabilities().length === 0 &&
+    slots.length === 2 &&
+    slots.filter((s) => s.kind === 'item').length === 1
+  );
 }
 
 /** The one path's state, handed from {@link mintFromBuildImpl} to a namer. */
@@ -3157,10 +3281,14 @@ interface MintBuild {
   heatedToK: number;
 }
 
-/** What the working put on a build, stretch by stretch: what kills, and what browns. */
+/**
+ * What a build was held at, stretch by stretch. A recipe's is the recipe's own
+ * ({@link demandOf}), as the one-shot's is, so one dish made by either route is
+ * one dish; a pot of nobody's is held at the fire's.
+ */
 function heldBy(build: MintBuild): HeldHeat[] {
   if (build.match === null) return [{ heatK: build.heatedToK, holdS: ThermalDose.defaultHoldS() }];
-  return build.match.worked.map(({ stage, deliveredK }) => ({ heatK: deliveredK, holdS: stage.holdS }));
+  return demandOf(build.match.recipe);
 }
 
 /**
@@ -3193,7 +3321,7 @@ async function buildParts(
  * loads (killed if the working got hot enough), and — food only, as at
  * the bench — the dish it goes into and the hand that made it (D14).
  */
-function buildSpoilage(build: MintBuild, vessel: Stuff): SpoilageOutcome {
+function buildSpoilage(build: MintBuild, vessel: Stuff | null): SpoilageOutcome {
   const perishable = build.contributions.some((c) =>
     Freshness.isPerishable(
       c.materialPath
@@ -3204,7 +3332,7 @@ function buildSpoilage(build: MintBuild, vessel: Stuff): SpoilageOutcome {
   return buildMicrobialLoad(
     heldBy(build),
     build.contributions,
-    perishable ? kitInoculum([vessel], build.makerStuff) : {},
+    perishable ? kitInoculum(vessel === null ? [] : [vessel], build.makerStuff) : {},
   );
 }
 
@@ -3475,51 +3603,16 @@ async function mintWorkpiece(
 }
 
 /**
- * The vessel terminal mint: fill the destination glass/dish and mark the
- * batch. For a charge the destination is the compounding vessel itself —
- * its belly becomes the product (the named material, else the recipe's,
- * else the generic pot-luck) once the charge is consumed; the glass finish
- * is a glass's, so a tub does not take it. The mark — grade, maker, time
- * made — rides the contents' payload, never the vessel (D2), written by
- * {@link stampBatch} as the one-shot's is.
+ * A hand build as a batch, before anything it lands on: what went in, each with
+ * its own record, what the fire did and whose hands it was. The bowl's mint and
+ * the loaf's start from the same one.
  */
-async function mintVessel(
-  vessel: Stuff | null,
-  method: Technique | null,
+async function workedBuild(
   build: MintBuild,
-): Promise<CraftOutcome> {
-  const { contributions, charge, named, recipe, makerPath, makerStuff, match } = build;
-  // The heat it came off the fire at, and the hottest it ever was.
-  const heats = heldBy(build).map((h) => h.heatK);
-  const lastHeatK = heats.at(-1) ?? 0;
-  const peakHeatK = Math.max(0, ...heats);
-  let grade = build.grade;
-  if (!vessel) {
-    return { ok: false, reason: 'no-output', detail: 'no-destination' };
-  }
-  if (!MixinApi.isBulkable(vessel)) {
-    return { ok: false, reason: 'no-output', detail: 'vessel-not-bulkable' };
-  }
-  const outSlot = BulkableApi.slotFor(vessel, undefined);
-  if (!outSlot) {
-    return { ok: false, reason: 'no-output', detail: 'vessel-no-slot' };
-  }
-  // The build vessel (shaker / mixing glass / pot) is the conferring
-  // instrument; it doesn't ride the mint request (only its banked
-  // contributions do), so resolve it from the maker's reach — the same
-  // resolve the workpiece path uses for the anvil.
-  grade = applyControlFloor(grade, reachableTools(makerStuff), [
-    'shaker',
-    'mixing-glass',
-    'pot',
-  ]);
-
-  const recipeId = recipe ? recipe.getRecipeId() : '';
-  // What the belly held before the charge was consumed — a named product
-  // keeps its dissolved state (only its identity is the vessel's to say).
-  const held = outSlot.getPayload();
-  if (charge !== null) await consumeCharge(charge);
-
+  vessel: Stuff | null,
+): Promise<{ batch: Batch; drawn: BuildContribution[]; parts: MakeupPart[]; back: GivenBack[] }> {
+  const { contributions, recipe, makerPath, makerStuff, match, grade } = build;
+  const peakHeatK = Math.max(0, ...heldBy(build).map((h) => h.heatK));
   // The frying medium first: most of it is going back, and only the rest is in the dish.
   const slots = match?.slots ?? [];
   const drawn = contributions.map((c, i) => ({ ...c, measureL: c.measureL * (1 - (slots[i]?.returns ?? 0)) }));
@@ -3543,7 +3636,7 @@ async function mintVessel(
       ? steepedItem(c.imparted, MaterialApi.materials().peek(c.materialPath), c.massKg ?? 0)
       : [{ payload: c.imparted ?? null, litres: c.measureL }],
   );
-  let batch: Batch = {
+  const batch: Batch = {
     recipe,
     base: foldDissolved(steeped),
     baseL: steeped.reduce((sum, s) => sum + s.litres, 0),
@@ -3573,6 +3666,101 @@ async function mintVessel(
     hands:
       makerStuff !== null && MixinApi.isHygienic(makerStuff) ? makerStuff.handInoculum() : null,
   };
+  return { batch, drawn, parts, back };
+}
+
+/**
+ * ⭐ The namer for a build that comes to a thing you hold (food-and-drink R14):
+ * a loaf, a cured cut. The by-hand twin of {@link applyTangibleOutput}: the
+ * recipe's row, made of its material at the weight of what went in, with the
+ * whole record of it.
+ */
+async function mintPiece(recipe: Recipe, build: MintBuild): Promise<CraftOutcome> {
+  const { makerPath, makerStuff } = build;
+  const grade = applyControlFloor(build.grade, reachableTools(makerStuff), ['pot']);
+  const { batch, parts, back } = await workedBuild(build, null);
+  const items = await buildParts(build.contributions.filter((c) => c.kind === 'item'));
+  const of = items.length > 0 ? items : parts;
+  const material = recipe.getOutputMaterial()
+    ? await StuffApi.singleton<Material>(recipe.getOutputMaterial())
+    : of[0]?.material ?? null;
+  const output = await StuffApi.clone<Stuff>(recipe.getOutputTemplate());
+  if (material === null || !MixinApi.isTangible(output) || !MixinApi.isCrafted(output)) {
+    throw new Error(
+      `CraftingLogic: output '${recipe.getOutputTemplate()}' is not a made thing of any matter`,
+    );
+  }
+  output.setMaterial(material);
+  const kg = of.reduce((sum, p) => sum + p.kg, 0);
+  if (kg > 0) output.setMass(Quantity.of(kg, 'kg'));
+  // The salt a cure is packed in is brushed off again, as the one-shot's is.
+  const treatment = recipe.getCure();
+  const joined = (treatment ? of : parts).filter((p) => p.material !== null && joinsDish(p.material, recipe));
+  stampBatch(
+    { kind: 'piece', piece: output },
+    { ...batch, grade, makeup: recordOf(recipe, material, joined) },
+  );
+  if (treatment && MixinApi.isMoist(output)) {
+    output.setWaterState(Moisture.applyTreatment(Moisture.untreated(), treatment));
+  }
+  output.stamp({
+    maker: makerPath,
+    grade,
+    recipe: recipe.getRecipeId(),
+    craftedAt: WorldClockApi.getNow().rawValue(),
+  });
+  pourBack(back);
+  const learned = await recordCraftEvidence(makerStuff, recipe);
+  return { ok: true, output, grade, recipeId: recipe.getRecipeId(), learned };
+}
+
+/**
+ * The vessel terminal mint: fill the destination glass/dish and mark the
+ * batch. For a charge the destination is the compounding vessel itself —
+ * its belly becomes the product (the named material, else the recipe's,
+ * else the generic pot-luck) once the charge is consumed; the glass finish
+ * is a glass's, so a tub does not take it. The mark — grade, maker, time
+ * made — rides the contents' payload, never the vessel (D2), written by
+ * {@link stampBatch} as the one-shot's is.
+ */
+async function mintVessel(
+  vessel: Stuff | null,
+  method: Technique | null,
+  build: MintBuild,
+): Promise<CraftOutcome> {
+  const { contributions, charge, named, recipe, makerStuff } = build;
+  // The heat it came off the fire at.
+  const lastHeatK = heldBy(build).at(-1)?.heatK ?? 0;
+  let grade = build.grade;
+  if (!vessel) {
+    return { ok: false, reason: 'no-output', detail: 'no-destination' };
+  }
+  if (!MixinApi.isBulkable(vessel)) {
+    return { ok: false, reason: 'no-output', detail: 'vessel-not-bulkable' };
+  }
+  const outSlot = BulkableApi.slotFor(vessel, undefined);
+  if (!outSlot) {
+    return { ok: false, reason: 'no-output', detail: 'vessel-no-slot' };
+  }
+  // The build vessel (shaker / mixing glass / pot) is the conferring
+  // instrument; it doesn't ride the mint request (only its banked
+  // contributions do), so resolve it from the maker's reach — the same
+  // resolve the workpiece path uses for the anvil.
+  grade = applyControlFloor(grade, reachableTools(makerStuff), [
+    'shaker',
+    'mixing-glass',
+    'pot',
+  ]);
+
+  const recipeId = recipe ? recipe.getRecipeId() : '';
+  // What the belly held before the charge was consumed — a named product
+  // keeps its dissolved state (only its identity is the vessel's to say).
+  const held = outSlot.getPayload();
+  if (charge !== null) await consumeCharge(charge);
+
+  const worked = await workedBuild(build, vessel);
+  const { drawn, parts, back } = worked;
+  let batch: Batch = { ...worked.batch, grade };
   if (named !== null) {
     // ⭐ The vessel names a BULK product: its belly becomes it, at the mass
     // of everything that went in, its makeup the inputs' by mass.
@@ -5713,7 +5901,11 @@ async function salvageByJoints(
 async function lookupImpl(ref: string): Promise<RecipeView | null> {
   const catalogue = await requireCatalogue();
   const recipe = catalogue.findByKeyword(ref) ?? catalogue.getRecipe(ref);
-  return recipe ? toView(recipe) : null;
+  if (!recipe) return null;
+  const trade = recipe.getDiscipline();
+  if (!trade) return toView(recipe);
+  const disciplines = await StuffApi.singleton<DisciplineCatalogue>(TemplatePaths.disciplineCatalogue);
+  return toView(recipe, disciplines.getDiscipline(trade)?.verb);
 }
 
 async function offeredImpl(menu: Stuff): Promise<RecipeView[]> {
@@ -5835,7 +6027,7 @@ export class CraftingLogic extends ApiLogic {
     const catalogue = await requireCatalogue();
     const wanted = new Set(tags);
     for (const recipe of catalogue.allRecipes()) {
-      if (!recipe.getToolCapabilities().includes(capability)) continue;
+      if (capability === '' ? !steeps(recipe) : !recipe.getToolCapabilities().includes(capability)) continue;
       const items = recipe.getInputSlots().filter((sl) => sl.kind === 'item');
       if (items.length === 1 && wanted.has(items[0]!.category)) return toView(recipe);
     }
