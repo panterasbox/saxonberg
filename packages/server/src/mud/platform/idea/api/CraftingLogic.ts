@@ -36,7 +36,8 @@ import {
 } from '../../../lib/advancement/ActSignature';
 import type Material from '../../../lib/material/Material';
 import { Freshness } from '../../../lib/material/Freshness';
-import { ThermalDose } from '../../../lib/thermal/ThermalDose';
+import { ThermalDose, type DonenessBand } from '../../../lib/thermal/ThermalDose';
+import { Decay } from '../../../lib/Decay';
 import { Moisture } from '../../../lib/material/Moisture';
 import {
   Contamination,
@@ -1238,6 +1239,150 @@ function applySpoilage(outSlot: BulkSlot, outcome: SpoilageOutcome): void {
   outSlot.setPayload({ ...payload, formedToxins });
 }
 
+/* ───────────────────────── the doneness model ─────────────────────────
+ *
+ * The arithmetic behind the gauge a food carries (`ThermalDoseMixin`): the
+ * thermal-death-time form, used for browning. See `lib/thermal/ThermalDose`
+ * and thermal.md § doneness.
+ */
+
+/** Seeded-literal fallbacks — pre-warm / test safe. */
+const DOSE_DEFAULTS = {
+  /**
+   * The reference temperature (K) the dose is denominated in — water's
+   * boiling point, so "one second of dose" is one second of simmering.
+   */
+  REFERENCE_K: 373,
+  /**
+   * ⭐ The browning decade interval (K): every `z` kelvin above the
+   * reference multiplies the rate by ten. NOT the kill's z.
+   */
+  Z_K: 33,
+  /** Below this (K) nothing cooks, however long you wait. */
+  FLOOR_K: 323,
+  /** Where sugars char, for matter whose working states no ceiling. */
+  DEFAULT_CEILING_K: 470,
+  /** Seconds above the ceiling that read as scorched. */
+  SCORCHED_AT_S: 60,
+  /** The hold a recipe that authors none is taken to have (game-seconds). */
+  DEFAULT_HOLD_S: 1200,
+  /** Doneness ratio band edges. */
+  BAND_UNDERDONE_AT: 0.5,
+  BAND_DONE_AT: 1,
+  BAND_OVERDONE_AT: 1.5,
+  BAND_BURNT_AT: 3,
+  /** Simpson sub-intervals across a reconcile gap (even, >= 2). */
+  SUB_STEPS: 8,
+} as const;
+
+/** Seconds above the ceiling that read as scorched. */
+function scorchedAtS(): number {
+  return dial('thermal.dose.scorchedAtS', DOSE_DEFAULTS.SCORCHED_AT_S);
+}
+
+/**
+ * ⭐ The hold a recipe that authors none is taken to have. **The hold is
+ * never zero**: a working that reaches a temperature holds it for as long as
+ * the working takes, and `holdS: 0` in a shipped recipe means "the author did
+ * not say", not "instantaneously".
+ */
+function defaultHoldS(): number {
+  return dial('thermal.dose.defaultHoldS', DOSE_DEFAULTS.DEFAULT_HOLD_S);
+}
+
+/**
+ * The instantaneous dose rate (equivalent reference-seconds per real second)
+ * at `tempK`. Zero below the floor — a thing in a warm room is not slowly
+ * cooking.
+ */
+function doseRateAt(tempK: number): number {
+  if (!Number.isFinite(tempK) || tempK < dial('thermal.dose.floorK', DOSE_DEFAULTS.FLOOR_K)) return 0;
+  const z = dial('thermal.dose.zK', DOSE_DEFAULTS.Z_K);
+  const reference = dial('thermal.dose.referenceK', DOSE_DEFAULTS.REFERENCE_K);
+  return Math.pow(10, (tempK - reference) / (z > 0 ? z : DOSE_DEFAULTS.Z_K));
+}
+
+/** Where a thing is after `s` seconds of relaxing; a massless marker (`tau <= 0`) is at ambient at once. */
+function relaxedK(fromK: number, ambientK: number, s: number, tau: number): number {
+  return tau > 0 ? Decay.toward(fromK, ambientK, s, tau) : ambientK;
+}
+
+/**
+ * The dose accrued over `elapsedS` game-seconds while the host relaxed from
+ * `fromK` toward `ambientK` on time constant `tau`.
+ *
+ * ⭐ Simpson's rule over the true Newton trajectory. A rectangle would be
+ * wrong by a lot here (the rate is exponential in T and T is moving fast
+ * early), and sub-stepping the closed form costs eight `exp`s.
+ */
+function doseOverImpl(fromK: number, ambientK: number, elapsedS: number, tau: number): number {
+  if (!(elapsedS > 0)) return 0;
+  const n = DOSE_DEFAULTS.SUB_STEPS;
+  const h = elapsedS / n;
+  let doseS = 0;
+  // Simpson: h/3 * (f0 + 4f1 + 2f2 + ... + 4f(n-1) + fn)
+  for (let i = 0; i <= n; i += 1) {
+    const w = i === 0 || i === n ? 1 : i % 2 === 1 ? 4 : 2;
+    doseS += w * doseRateAt(relaxedK(fromK, ambientK, i * h, tau));
+  }
+  return Math.max(0, doseS * (h / 3));
+}
+
+/**
+ * Seconds of `elapsedS` spent above `ceilingK` on the same trajectory. The
+ * crossing is monotone (a Newton relaxation never turns around), so it is
+ * found by bisection rather than sampled — a coarse sample would miss a
+ * short, fierce blast, which is precisely the case that scorches.
+ */
+function scorchOverImpl(fromK: number, ambientK: number, elapsedS: number, tau: number, ceilingK: number): number {
+  if (!(elapsedS > 0) || !Number.isFinite(ceilingK) || ceilingK <= 0) return 0;
+  const above = (s: number): boolean => relaxedK(fromK, ambientK, s, tau) > ceilingK;
+  const startAbove = above(0);
+  if (startAbove === above(elapsedS)) return startAbove ? elapsedS : 0;
+  // Monotone: exactly one crossing. Bisect for it.
+  let lo = 0;
+  let hi = elapsedS;
+  for (let i = 0; i < 40; i += 1) {
+    const mid = (lo + hi) / 2;
+    if (above(mid) === startAbove) lo = mid;
+    else hi = mid;
+  }
+  const crossing = (lo + hi) / 2;
+  return startAbove ? crossing : elapsedS - crossing;
+}
+
+/** The reference-seconds a working at `tempK` for `holdS` asks for. */
+function wantedDoseS(tempK: number, holdS: number): number {
+  const rate = doseRateAt(tempK);
+  return rate > 0 ? (holdS > 0 ? holdS : defaultHoldS()) * rate : 0;
+}
+
+/**
+ * ⭐ **Doneness as a RATIO, not a count.** `doseS` is denominated at the
+ * reference temperature; a recipe asking for `holdS` at `requiresHeatK`
+ * therefore wants `holdS * 10^((requiresHeatK - Tref)/z)` reference-seconds,
+ * and the ratio of what the food has to what the recipe wanted is the number
+ * the bands read. A recipe is its own yardstick: a sear and a braise are both
+ * "done" at 1.
+ */
+function donenessOf(doseS: number, recipe: Recipe | null): number {
+  if (!(doseS > 0)) return 0;
+  // No working to be judged against — read against one reference minute,
+  // enough to tell a warmed thing from a cooked one.
+  if (recipe === null) return doseS / 60;
+  const wanted = wantedDoseS(recipe.getRequiresHeatK(), recipe.getHoldS());
+  return wanted > 0 ? doseS / wanted : 0;
+}
+
+/** The band a doneness ratio reads as (presentation only). */
+function donenessBandOf(doneness: number): DonenessBand {
+  if (doneness >= DOSE_DEFAULTS.BAND_BURNT_AT) return 'burnt';
+  if (doneness >= DOSE_DEFAULTS.BAND_OVERDONE_AT) return 'overdone';
+  if (doneness >= DOSE_DEFAULTS.BAND_DONE_AT) return 'done';
+  if (doneness >= DOSE_DEFAULTS.BAND_UNDERDONE_AT) return 'underdone';
+  return 'raw';
+}
+
 /**
  * ⭐⭐ **What the working itself put on the doneness gauge.**
  *
@@ -1260,10 +1405,10 @@ function donenessAtMint(
   // A working that asks for no heat cooks nothing — a shaken cocktail is
   // not underdone, it is a cocktail.
   if (requires <= 0) return { doseS: 0, scorchS: 0 };
-  const doseS = ThermalDose.wantedDoseS(requires, recipe.getHoldS());
+  const doseS = wantedDoseS(requires, recipe.getHoldS());
   const ceiling = recipe.getMaxHeatK();
   const scorchS =
-    ceiling > 0 && effectiveHeatK > ceiling ? ThermalDose.scorchedAtS() : 0;
+    ceiling > 0 && effectiveHeatK > ceiling ? scorchedAtS() : 0;
   return { doseS, scorchS };
 }
 
@@ -2407,6 +2552,11 @@ async function resolveDensities(
   return densities;
 }
 
+/** Every category a contribution carries — its named one and its tags. */
+function categoriesOf(c: BuildContribution): string[] {
+  return [...(c.category ? [c.category] : []), ...(c.tags ?? [])];
+}
+
 /** Whether a contribution carries `category` — its named one or a tag. */
 function carriesCategory(c: BuildContribution, category: string): boolean {
   return c.category === category || (c.tags ?? []).includes(category);
@@ -2854,7 +3004,7 @@ async function mintFromBuildImpl(req: BuildMintRequest): Promise<CraftOutcome> {
     named === null
       ? matchBuild(
           // A faithful build uses everything put in, so the recipe takes the first thing.
-          (await requireCatalogue()).recipesTaking([contributions[0]!.category, ...(contributions[0]!.tags ?? [])]),
+          (await requireCatalogue()).recipesTaking(categoriesOf(contributions[0]!)),
           contributions,
           req.heatedToK ?? 0,
           mediumCaps,
@@ -2990,7 +3140,7 @@ function buildSpoilage(build: MintBuild, vessel: Stuff): SpoilageOutcome {
   );
   return buildMicrobialLoad(
     build.effectiveHeatK,
-    build.recipe?.getHoldS() ?? ThermalDose.defaultHoldS(),
+    build.recipe?.getHoldS() ?? defaultHoldS(),
     build.contributions,
     perishable ? kitInoculum([vessel], build.makerStuff) : {},
   );
@@ -5543,6 +5693,43 @@ export class CraftingLogic extends ApiLogic {
   @CallSecurity(CraftingApiCallers)
   public async offeredRecipes(menu: Stuff): Promise<RecipeView[]> {
     return offeredImpl(menu);
+  }
+
+  /** See {@link CraftingApi.defaultHoldS}. */
+  @CallSecurity(CraftingApiCallers)
+  public defaultHoldS(): number {
+    return defaultHoldS();
+  }
+
+  /** See {@link CraftingApi.doseOver}. */
+  @CallSecurity(CraftingApiCallers)
+  public doseOver(fromK: number, ambientK: number, elapsedS: number, tau: number): number {
+    return doseOverImpl(fromK, ambientK, elapsedS, tau);
+  }
+
+  /** See {@link CraftingApi.scorchOver}. */
+  @CallSecurity(CraftingApiCallers)
+  public scorchOver(fromK: number, ambientK: number, elapsedS: number, tau: number, ceilingK: number): number {
+    return scorchOverImpl(fromK, ambientK, elapsedS, tau, ceilingK);
+  }
+
+  /** See {@link CraftingApi.scorchCeilingFor}. */
+  @CallSecurity(CraftingApiCallers)
+  public scorchCeilingFor(recipe: Recipe | null): number {
+    const authored = recipe?.getMaxHeatK() ?? 0;
+    return authored > 0 ? authored : dial('thermal.dose.defaultCeilingK', DOSE_DEFAULTS.DEFAULT_CEILING_K);
+  }
+
+  /** See {@link CraftingApi.isScorched}. */
+  @CallSecurity(CraftingApiCallers)
+  public isScorched(scorchS: number): boolean {
+    return scorchS >= scorchedAtS();
+  }
+
+  /** See {@link CraftingApi.donenessBandFor}. */
+  @CallSecurity(CraftingApiCallers)
+  public donenessBandFor(doseS: number, recipe: Recipe | null): DonenessBand {
+    return donenessBandOf(donenessOf(doseS, recipe));
   }
 
   /** See {@link CraftingApi.recipeTaking}. */

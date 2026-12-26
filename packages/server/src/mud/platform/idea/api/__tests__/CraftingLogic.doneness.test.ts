@@ -37,7 +37,6 @@ import CraftVessel from '../../../thing/CraftVessel';
 import RecipeCatalogue from '../../catalogue/RecipeCatalogue';
 import { Recipe } from '../../../../lib/craft/Recipe';
 import { Freshness } from '../../../../lib/material/Freshness';
-import { ThermalDose } from '../../../../lib/thermal/ThermalDose';
 import { BulkableApi } from '../../../../api/bulk';
 import { Idea } from '../../../../lib/stuff/Idea';
 import { ContainerMixin } from '../../../../lib/spatial/Container';
@@ -228,7 +227,7 @@ describe('the hold is never zero — the kill as a rate', () => {
     const load = loadOf(out);
     expect(load).toBeGreaterThan(0);
     // The hand-computed expectation, so a drift in the kill dials is loud.
-    const expected = MaterialApi.killOver(0.5, ThermalDose.defaultHoldS(), 340);
+    const expected = MaterialApi.killOver(0.5, CraftingApi.defaultHoldS(), 340);
     expect(load).toBeCloseTo(expected, 8);
   });
 
@@ -273,13 +272,9 @@ describe('the working stamps the doneness it earned', () => {
       store.recipes!.find((r) => r.recipeId === 'proper-sear')!,
       '/test/recipes/proper-sear',
     );
-    expect(doseS).toBeCloseTo(
-      ThermalDose.wantedDoseS(recipe.getRequiresHeatK(), recipe.getHoldS()),
-      6,
-    );
-    expect(ThermalDose.bandFor(ThermalDose.donenessOf(doseS, recipe))).toBe(
-      'done',
-    );
+    const heatK = recipe.getRequiresHeatK();
+    expect(doseS).toBeCloseTo(CraftingApi.doseOver(heatK, heatK, recipe.getHoldS(), 100), 6);
+    expect(CraftingApi.donenessBandFor(doseS, recipe)).toBe('done');
     expect(scorchS).toBe(0);
   });
 
@@ -294,7 +289,7 @@ describe('the working stamps the doneness it earned', () => {
     // reaching here at all is the assertion: a craft over the ceiling
     // must MINT, not decline.
     const { scorchS } = doseOf(out);
-    expect(ThermalDose.isScorched(scorchS)).toBe(true);
+    expect(CraftingApi.isScorched(scorchS)).toBe(true);
   });
 
   it('a fire within the ceiling scorches nothing', async () => {

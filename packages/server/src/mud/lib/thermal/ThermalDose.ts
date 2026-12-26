@@ -40,7 +40,8 @@
  *
  * A discrete food carries the gauge on {@link ThermalDoseMixin}'s fields;
  * a dish in a pot carries it on `BulkPayload.dose` and reconciles through
- * the vessel. Both call the statics here, so the two can never drift.
+ * the vessel. The arithmetic is crafting's (`CraftingApi.doseOver`,
+ * `scorchOver`, `donenessBandFor`), so the two can never drift.
  *
  * See [docs/subsystems/spoilage.md] + [thermal.md].
  */
@@ -52,9 +53,7 @@ import { Recipe } from '../craft/Recipe';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { WorldClockApi } from '../../api/worldclock';
-import { AppApi } from '../../api/app';
 import { TemplatePaths } from '../paths';
-import { Decay } from '../Decay';
 import type { MarkupAugmenter } from '../../api/mml';
 import { CraftingApi } from '../../api/crafting';
 
@@ -84,59 +83,18 @@ export type DonenessBand =
   | 'overdone'
   | 'burnt';
 
-/** The gauge's stored state — identical on a mixin host and a payload. */
-export interface DoseState {
-  /** Accumulated equivalent seconds at the reference temperature. */
-  doseS: number;
-  /** Accumulated seconds spent above the ceiling. */
-  scorchS: number;
-  /** Game-seconds stamp of the last reconcile; `0` = never touched. */
-  stamp: number;
-  /** The host's temperature (K) at that stamp — the integral's left edge. */
-  tempK: number;
+/** Ambient a materialless / non-Thermal host reads (K). */
+const AMBIENT_K = 293;
+
+/** Game-seconds now, or `null` when no world clock stands. */
+function nowSeconds(): number | null {
+  if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) return null;
+  return WorldClockApi.getNow().rawValue();
 }
 
-/** Seeded-literal fallbacks — pre-warm / test safe. */
-const DOSE_DEFAULTS = {
-  /**
-   * The reference temperature (K) the dose is denominated in — water's
-   * boiling point, so "one second of dose" is one second of simmering.
-   */
-  REFERENCE_K: 373,
-  /**
-   * ⭐ The browning decade interval (K): every `z` kelvin above the
-   * reference multiplies the rate by ten. NOT the kill's z — see header.
-   */
-  Z_K: 33,
-  /** Below this (K) nothing cooks, however long you wait. */
-  FLOOR_K: 323,
-  /** Where sugars char, for matter whose working states no ceiling. */
-  DEFAULT_CEILING_K: 470,
-  /** Seconds above the ceiling that read as scorched. */
-  SCORCHED_AT_S: 60,
-  /** The hold a recipe that authors none is taken to have (game-seconds). */
-  DEFAULT_HOLD_S: 1200,
-  /** Doneness ratio band edges. */
-  BAND_UNDERDONE_AT: 0.5,
-  BAND_DONE_AT: 1,
-  BAND_OVERDONE_AT: 1.5,
-  BAND_BURNT_AT: 3,
-  /** Simpson sub-intervals across a reconcile gap (even, >= 2). */
-  SUB_STEPS: 8,
-  /** Ambient a materialless / non-Thermal host reads (K). */
-  AMBIENT_K: 293,
-} as const;
-
-/** Numeric AppSetting read, falling back to the seeded literal. */
-function dial(key: string, fallback: number): number {
-  try {
-    const raw = AppApi.setting(key);
-    if (raw === '' || raw == null) return fallback;
-    const n = Number.parseFloat(raw);
-    return Number.isFinite(n) ? n : fallback;
-  } catch {
-    return fallback;
-  }
+/** A holder's temperature (K), or the ambient default. */
+function temperatureOf(holder: Stuff | null): number {
+  return holder !== null && MixinApi.isThermal(holder) ? holder.getTemperature().rawValue() : AMBIENT_K;
 }
 
 /** The senses doneness answers to: you see it and you smell it. */
@@ -192,298 +150,13 @@ function donenessAugmenter(
 }
 
 /**
- * The doneness arithmetic, in ONE place — the `Freshness` shape.
- *
- * Everything here is pure over its arguments EXCEPT the slot seam at the
- * end, which reads and writes a `BulkSlot`'s payload. It lives here for
- * the same reason `Freshness`'s does: this is doneness POLICY, and
- * `lib/bulk` should carry the `dose` field as data without importing the
- * subsystem that means something by it.
+ * The bulk half of the gauge — a slot's payload, stamped at the mint. It
+ * lives here because this is doneness POLICY, and `lib/bulk` should carry the
+ * `dose` field as data without importing the subsystem that means something
+ * by it.
  */
 export class ThermalDose {
-  /** A slot-bound instance — the bulk half of the gauge. */
   constructor(private readonly slot: BulkSlot) {}
-
-  // ───────────────────────── the dials ─────────────────────────
-  // ⭐ Every static on this class is `@internal`, and that is the honest
-  // disposition rather than an escape: the AUTHOR surface of doneness is
-  // `ThermalDoseMixin`'s methods on a food (`getDonenessBand`,
-  // `isScorched`). These are the arithmetic behind them, read by this
-  // module, the crafting seams and the tests. The `Freshness` precedent,
-  // verbatim.
-
-  /** @internal the reference temperature the dose is denominated in. */
-  static referenceK(): number {
-    return dial('thermal.dose.referenceK', DOSE_DEFAULTS.REFERENCE_K);
-  }
-  /** @internal the browning decade interval. */
-  static zK(): number {
-    const z = dial('thermal.dose.zK', DOSE_DEFAULTS.Z_K);
-    return z > 0 ? z : DOSE_DEFAULTS.Z_K;
-  }
-  /** @internal below this nothing cooks. */
-  static floorK(): number {
-    return dial('thermal.dose.floorK', DOSE_DEFAULTS.FLOOR_K);
-  }
-  /** @internal the char point for a working stating no ceiling. */
-  static defaultCeilingK(): number {
-    return dial(
-      'thermal.dose.defaultCeilingK',
-      DOSE_DEFAULTS.DEFAULT_CEILING_K,
-    );
-  }
-  /** @internal seconds above the ceiling that read as scorched. */
-  static scorchedAtS(): number {
-    return dial('thermal.dose.scorchedAtS', DOSE_DEFAULTS.SCORCHED_AT_S);
-  }
-  /**
-   * @internal the default hold.
-   *
-   * ⭐ The hold a recipe that authors none is taken to have. **The hold is
-   * never zero**: a working that reaches a temperature holds it for as
-   * long as the working takes, and `holdS: 0` in a shipped recipe means
-   * "the author did not say", not "instantaneously".
-   */
-  static defaultHoldS(): number {
-    return dial('thermal.dose.defaultHoldS', DOSE_DEFAULTS.DEFAULT_HOLD_S);
-  }
-
-  // ───────────────────────── the model ─────────────────────────
-
-  /**
-   * @internal the instantaneous rate.
-   *
-   * The instantaneous dose rate (equivalent reference-seconds per real
-   * second) at `tempK`. Zero below the floor — a thing in a warm room is
-   * not slowly cooking.
-   */
-  static rateAt(tempK: number): number {
-    if (!Number.isFinite(tempK) || tempK < ThermalDose.floorK()) return 0;
-    return Math.pow(10, (tempK - ThermalDose.referenceK()) / ThermalDose.zK());
-  }
-
-  /**
-   * @internal the quadrature.
-   *
-   * Integrate the dose accrued over `elapsedS` game-seconds while the
-   * host relaxed from `fromK` toward `ambientK` on time constant `tau`.
-   *
-   * ⭐ Simpson's rule over the true Newton trajectory. A rectangle would
-   * be wrong by a lot here (the rate is exponential in T and T is moving
-   * fast early), and sub-stepping the closed form costs eight `exp`s.
-   * `tau <= 0` is a massless marker sitting at ambient immediately.
-   */
-  static integrate(
-    fromK: number,
-    ambientK: number,
-    elapsedS: number,
-    tau: number,
-  ): { doseS: number; scorchS: number; endK: number; ceilingCrossS: number } {
-    if (!(elapsedS > 0)) {
-      return { doseS: 0, scorchS: 0, endK: fromK, ceilingCrossS: 0 };
-    }
-    const n = DOSE_DEFAULTS.SUB_STEPS;
-    const h = elapsedS / n;
-    const at = (s: number): number =>
-      tau > 0 ? Decay.toward(fromK, ambientK, s, tau) : ambientK;
-
-    let doseS = 0;
-    // Simpson: h/3 * (f0 + 4f1 + 2f2 + ... + 4f(n-1) + fn)
-    for (let i = 0; i <= n; i += 1) {
-      const w = i === 0 || i === n ? 1 : i % 2 === 1 ? 4 : 2;
-      doseS += w * ThermalDose.rateAt(at(i * h));
-    }
-    doseS *= h / 3;
-
-    return {
-      doseS: doseS > 0 ? doseS : 0,
-      scorchS: 0,
-      endK: at(elapsedS),
-      ceilingCrossS: 0,
-    };
-  }
-
-  /**
-   * @internal the ceiling-breach clock.
-   *
-   * Seconds of `elapsedS` spent above `ceilingK` on the same trajectory.
-   * The crossing is monotone (a Newton relaxation never turns around), so
-   * it is found by bisection rather than sampled — a coarse sample would
-   * miss a short, fierce blast, which is precisely the case that scorches.
-   */
-  static scorchOver(
-    fromK: number,
-    ambientK: number,
-    elapsedS: number,
-    tau: number,
-    ceilingK: number,
-  ): number {
-    if (!(elapsedS > 0) || !Number.isFinite(ceilingK) || ceilingK <= 0) {
-      return 0;
-    }
-    const at = (s: number): number =>
-      tau > 0 ? Decay.toward(fromK, ambientK, s, tau) : ambientK;
-    const startAbove = at(0) > ceilingK;
-    const endAbove = at(elapsedS) > ceilingK;
-    if (startAbove && endAbove) return elapsedS;
-    if (!startAbove && !endAbove) return 0;
-    // Monotone: exactly one crossing. Bisect for it.
-    let lo = 0;
-    let hi = elapsedS;
-    for (let i = 0; i < 40; i += 1) {
-      const mid = (lo + hi) / 2;
-      if (at(mid) > ceilingK === startAbove) lo = mid;
-      else hi = mid;
-    }
-    const crossing = (lo + hi) / 2;
-    return startAbove ? crossing : elapsedS - crossing;
-  }
-
-  /**
-   * @internal the working's ceiling.
-   *
-   * The ceiling (K) a working states, or the default char point. A recipe
-   * with `maxHeatK: 0` (the sentinel) states none.
-   */
-  static ceilingFor(recipe: Recipe | null): number {
-    const authored = recipe?.getMaxHeatK() ?? 0;
-    return authored > 0 ? authored : ThermalDose.defaultCeilingK();
-  }
-
-  /**
-   * @internal the ratio the bands read.
-   *
-   * ⭐ **Doneness as a RATIO, not a count.** `doseS` is denominated at the
-   * reference temperature; a recipe asking for `holdS` at
-   * `requiresHeatK` therefore wants
-   * `holdS * 10^((requiresHeatK - Tref)/z)` reference-seconds, and the
-   * ratio of what the food has to what the recipe wanted is the number
-   * the bands read. A recipe is its own yardstick: a sear and a braise
-   * are both "done" at 1.
-   */
-  static donenessOf(doseS: number, recipe: Recipe | null): number {
-    if (!(doseS > 0)) return 0;
-    if (recipe === null) {
-      // No working to be judged against — read against one reference
-      // minute, enough to tell a warmed thing from a cooked one.
-      return doseS / 60;
-    }
-    const wanted =
-      ThermalDose.wantedDoseS(recipe.getRequiresHeatK(), recipe.getHoldS());
-    return wanted > 0 ? doseS / wanted : 0;
-  }
-
-  /** @internal the reference-seconds a working at `tempK` for `holdS` asks for. */
-  static wantedDoseS(tempK: number, holdS: number): number {
-    const hold = holdS > 0 ? holdS : ThermalDose.defaultHoldS();
-    const rate = ThermalDose.rateAt(tempK);
-    return rate > 0 ? hold * rate : 0;
-  }
-
-  /** @internal band a doneness ratio (presentation only). */
-  static bandFor(doneness: number): DonenessBand {
-    const D = DOSE_DEFAULTS;
-    if (doneness >= D.BAND_BURNT_AT) return 'burnt';
-    if (doneness >= D.BAND_OVERDONE_AT) return 'overdone';
-    if (doneness >= D.BAND_DONE_AT) return 'done';
-    if (doneness >= D.BAND_UNDERDONE_AT) return 'underdone';
-    return 'raw';
-  }
-
-  /** @internal has it spent long enough above its ceiling to read scorched? */
-  static isScorched(scorchS: number): boolean {
-    return scorchS >= ThermalDose.scorchedAtS();
-  }
-
-  /**
-   * @internal the reconcile step.
-   *
-   * Advance a stored gauge to `nowS` against the host's live temperature
-   * and trajectory. Pure: the caller stores what comes back.
-   */
-  static advance(
-    state: DoseState,
-    nowS: number,
-    currentK: number,
-    ambientK: number,
-    tau: number,
-    ceilingK: number,
-  ): DoseState {
-    if (state.stamp === 0 || nowS <= state.stamp) {
-      return { ...state, stamp: nowS, tempK: currentK };
-    }
-    const elapsed = nowS - state.stamp;
-    // ⚠ The integral runs from the LAST SAMPLE, not from the current
-    // temperature: `tempK` is where the food was when we last looked, and
-    // everything between then and now is what we are billing for.
-    const { doseS } = ThermalDose.integrate(
-      state.tempK,
-      ambientK,
-      elapsed,
-      tau,
-    );
-    const scorchS = ThermalDose.scorchOver(
-      state.tempK,
-      ambientK,
-      elapsed,
-      tau,
-      ceilingK,
-    );
-    return {
-      doseS: state.doseS + doseS,
-      scorchS: state.scorchS + scorchS,
-      stamp: nowS,
-      tempK: currentK,
-    };
-  }
-
-  /** @internal a fresh, untouched gauge. */
-  static empty(stamp = 0, tempK: number = DOSE_DEFAULTS.AMBIENT_K): DoseState {
-    return { doseS: 0, scorchS: 0, stamp, tempK };
-  }
-
-  /** @internal game-seconds now, or `null` when no world clock. */
-  static nowSeconds(): number | null {
-    if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
-      return null;
-    }
-    return WorldClockApi.getNow().rawValue();
-  }
-
-  // ───────────────────── the slot seam (impure) ─────────────────────
-
-  /**
-   * A blend's dose, reconciled on read against its holder's temperature —
-   * the bulk half of the gauge, twin of
-   * `ThermalDoseMixin.getDoseSeconds()`. A slot holding nothing has no
-   * matter to be a gauge of.
-   */
-  state(ceilingK = ThermalDose.defaultCeilingK()): DoseState {
-    const payload = this.slot.getPayload();
-    const nowS = ThermalDose.nowSeconds();
-    const holder = this.slot.getHolder();
-    const currentK = ThermalDose.holderTemperatureK(holder);
-    const stored = payload?.dose;
-    if (!stored) {
-      if (this.slot.isEmpty() || nowS === null) {
-        return ThermalDose.empty(0, currentK);
-      }
-      const seeded = ThermalDose.empty(nowS, currentK);
-      if (payload) this.slot.setPayload({ ...payload, dose: seeded });
-      return seeded;
-    }
-    if (nowS === null) return stored;
-    const next = ThermalDose.advance(
-      stored,
-      nowS,
-      currentK,
-      ThermalDose.holderAmbientK(holder, currentK),
-      ThermalDose.holderTau(holder),
-      ceilingK,
-    );
-    this.slot.setPayload({ ...this.slot.getPayload(), dose: next });
-    return next;
-  }
 
   /**
    * Stamp a blend's dose outright — the mint's "this came out of the
@@ -492,41 +165,16 @@ export class ThermalDose {
   stampDose(doseS: number, scorchS = 0): void {
     const payload = this.slot.getPayload();
     if (!payload) return;
-    const nowS = ThermalDose.nowSeconds() ?? 0;
+    const nowS = nowSeconds() ?? 0;
     this.slot.setPayload({
       ...payload,
       dose: {
         doseS: doseS > 0 ? doseS : 0,
         scorchS: scorchS > 0 ? scorchS : 0,
         stamp: nowS,
-        tempK: ThermalDose.holderTemperatureK(this.slot.getHolder()),
+        tempK: temperatureOf(this.slot.getHolder()),
       },
     });
-  }
-
-  /** @internal the holder's temperature (K), or the ambient default. */
-  static holderTemperatureK(holder: Stuff | null): number {
-    if (holder !== null && MixinApi.isThermal(holder)) {
-      return holder.getTemperature().rawValue();
-    }
-    return DOSE_DEFAULTS.AMBIENT_K;
-  }
-
-  /** @internal the holder's cached ambient (K) — the asymptote. */
-  static holderAmbientK(holder: Stuff | null, fallback: number): number {
-    if (holder !== null && MixinApi.isThermal(holder)) {
-      const a = (holder as unknown as { lastAmbientK?: number }).lastAmbientK;
-      if (typeof a === 'number' && Number.isFinite(a)) return a;
-    }
-    return fallback;
-  }
-
-  /** @internal the holder's time constant (s), 0 for a massless marker. */
-  static holderTau(holder: Stuff | null): number {
-    if (holder !== null && MixinApi.isThermal(holder)) {
-      return holder.getTau().rawValue();
-    }
-    return 0;
   }
 }
 
@@ -593,13 +241,11 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     public getDonenessBand(): DonenessBand {
-      return ThermalDose.bandFor(
-        ThermalDose.donenessOf(this.getDoseSeconds(), this.doseRecipe()),
-      );
+      return CraftingApi.donenessBandFor(this.getDoseSeconds(), this.doseRecipe());
     }
 
     public isScorched(): boolean {
-      return ThermalDose.isScorched(this.getScorchSeconds());
+      return CraftingApi.isScorched(this.getScorchSeconds());
     }
 
     // ---------- writes ----------
@@ -608,7 +254,7 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
       if (!Number.isFinite(doseS)) return;
       this._doseS = doseS > 0 ? doseS : 0;
       this._scorchS = Number.isFinite(scorchS) && scorchS > 0 ? scorchS : 0;
-      const nowS = ThermalDose.nowSeconds();
+      const nowS = nowSeconds();
       if (nowS !== null) this.doseClockStamp = nowS;
       this.doseSampleK = this.doseTemperatureK();
     }
@@ -625,7 +271,7 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
       // Nothing that is not Thermal has a temperature to integrate.
       if (!MixinApi.isThermal(self)) return;
 
-      const nowS = ThermalDose.nowSeconds();
+      const nowS = nowSeconds();
       if (nowS === null) return;
 
       const currentK = this.doseTemperatureK();
@@ -639,12 +285,12 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
 
       this._reconcilingDose = true;
       try {
-        const ceilingK = ThermalDose.ceilingFor(this.doseRecipe());
+        const ceilingK = CraftingApi.scorchCeilingFor(this.doseRecipe());
         if (nowS > this.doseClockStamp) {
           // ⭐ Integrate the dose over the body's PUBLISHED temperature
           // trajectory, not a single constant-ambient reconstruction. Each
           // stretch is one of the body's own Newton decays (startValue →
-          // target over tau), so the exact scalar `integrate` / `scorchOver`
+          // target over tau), so the exact scalar `doseOver` / `scorchOver`
           // apply per stretch and SUM — identical numbers for a constant
           // ambient (one stretch), correct for a pot whose fire went out
           // mid-cook (several).
@@ -652,13 +298,13 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
           for (const st of pw.stretches) {
             const dur = st.toS - st.fromS;
             if (!(dur > 0)) continue;
-            this._doseS += ThermalDose.integrate(
+            this._doseS += CraftingApi.doseOver(
               st.startValue,
               st.target,
               dur,
               st.tau,
-            ).doseS;
-            this._scorchS += ThermalDose.scorchOver(
+            );
+            this._scorchS += CraftingApi.scorchOver(
               st.startValue,
               st.target,
               dur,
@@ -693,10 +339,8 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
       const self = this as unknown as Stuff;
       if (!MixinApi.isGraded(self)) return;
       const ruined =
-        ThermalDose.isScorched(this._scorchS) ||
-        ThermalDose.bandFor(
-          ThermalDose.donenessOf(this._doseS, this.doseRecipe()),
-        ) === 'burnt';
+        CraftingApi.isScorched(this._scorchS) ||
+        CraftingApi.donenessBandFor(this._doseS, this.doseRecipe()) === 'burnt';
       if (!ruined) return;
       const graded = self as unknown as {
         getGradeBand(): string;
@@ -708,10 +352,7 @@ export function ThermalDoseMixin<TBase extends MixinConstructor<Stuff>>(
 
     /** This host's live temperature (K). */
     private doseTemperatureK(): number {
-      const self = this as unknown as Stuff;
-      return MixinApi.isThermal(self)
-        ? self.getTemperature().rawValue()
-        : DOSE_DEFAULTS.AMBIENT_K;
+      return temperatureOf(this as unknown as Stuff);
     }
 
     /**

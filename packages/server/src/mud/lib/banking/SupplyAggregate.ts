@@ -66,7 +66,7 @@ export default class SupplyAggregate extends Document {
   /**
    * Load every row into the warmed mirror. Called at boot + rebuild.
    *
-   * ⚠ **Throws on a currency-less row** — see {@link AccountBalance.warm};
+   * ⚠ **Throws on a currency-less row** — as an account row does;
    * booting on an unmigrated database is a failure, not a degraded mode.
    *
    * @internal the callable doors are `BankingApi`'s supply + audit reads; the warm is boot's. Not author surface.

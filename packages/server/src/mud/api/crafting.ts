@@ -36,6 +36,10 @@ import JointCatalogue from '../platform/idea/catalogue/JointCatalogue';
 import FormCatalogue from '../platform/idea/catalogue/FormCatalogue';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
+import type { Recipe } from '../lib/craft/Recipe';
+import type { DonenessBand } from '../lib/thermal/ThermalDose';
 import type { BulkPayload } from '../lib/bulk/Bulkable';
 import type Material from '../lib/material/Material';
 import type RecipeCatalogue from '../platform/idea/catalogue/RecipeCatalogue';
@@ -732,6 +736,52 @@ export class CraftingApi {
   /** The display views for a `Menu`'s offered recipes. */
   public static async offeredRecipes(menu: Stuff): Promise<RecipeView[]> {
     return logic().offeredRecipes(menu);
+  }
+
+  /* ─────────── how done a thing is — the arithmetic a food's gauge reads ─────────── */
+
+  /** The hold a working that authors none is taken to have (game-seconds) — never zero. */
+  @CallSecurity(SecurityPolicies.Public)
+  public static defaultHoldS(): number {
+    return logic().defaultHoldS();
+  }
+
+  /**
+   * The cooking a thing takes (seconds at the reference heat) in `elapsedS`
+   * game-seconds of going from `fromK` toward `ambientK` on time constant
+   * `tau`. Nothing under the floor: a warm room does not cook.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static doseOver(fromK: number, ambientK: number, elapsedS: number, tau: number): number {
+    return logic().doseOver(fromK, ambientK, elapsedS, tau);
+  }
+
+  /** The seconds of that same stretch it spent above `ceilingK` — too fierce a fire. */
+  @CallSecurity(SecurityPolicies.Public)
+  public static scorchOver(fromK: number, ambientK: number, elapsedS: number, tau: number, ceilingK: number): number {
+    return logic().scorchOver(fromK, ambientK, elapsedS, tau, ceilingK);
+  }
+
+  /** The heat (K) a working chars above: its recipe's, or where sugars char. */
+  @CallSecurity(SecurityPolicies.Public)
+  public static scorchCeilingFor(recipe: Recipe | null): number {
+    return logic().scorchCeilingFor(recipe);
+  }
+
+  /** Has a thing spent long enough above its ceiling to read scorched? */
+  @CallSecurity(SecurityPolicies.Public)
+  public static isScorched(scorchS: number): boolean {
+    return logic().isScorched(scorchS);
+  }
+
+  /**
+   * How done a thing is, in the word a player reads: its cooking against
+   * what its own recipe asked for — or, for matter nobody cooked to a
+   * recipe, against one minute at the reference heat.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static donenessBandFor(doseS: number, recipe: Recipe | null): DonenessBand {
+    return logic().donenessBandFor(doseS, recipe);
   }
 
   /**
