@@ -111,3 +111,11 @@ decide today but this is the stuff I'm wrestling with."* The pieces on the table
 - the studio is **Pantera's Box**; the game instance is **mud.panterasbox.com**; the game itself is, *"for lack of a
   better name"*, **Pantera's Box MUD**; the lounge is **the Pantera's Box Lounge**;
 - the viewer's stream app might be **the Smallberries app** — or the owner's name stays out of the game.
+
+## The word under the rings (2026-12-26) **[PROPOSED — for a jacket; the owner has not picked]**
+
+**SAXONBERG in all capitals, Roman inscription lettering, bold, spaced a little** (Trajan or Cinzel; where a printer has
+neither, Neutra Titling or Jost Bold). It fits the city's Greco-Roman, Washington look; there is no *g* to hang off one
+end; and a Roman O is nearly a circle, so it echoes the rings. White on navy, with the gaps at the crossings transparent.
+The table above gives merch to the hex, so rings on a garment are the owner's own exception.
+
