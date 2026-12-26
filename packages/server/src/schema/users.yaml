@@ -40,3 +40,9 @@ indexes:
       The jury pool's oldest account (archive D14): with `court.juryTenure`
       unset, a member sits on a jury when their account is as old as the
       oldest — one sorted read, asked whenever the court checks a juror.
+  - keys: { playerIds: 1 }
+    why: |
+      The account behind a character (sweep-2 I1): an office's seat check, the
+      moderators' reads of somebody offline, a standing line's holder and a
+      house's roll all start from a character's id. Multikey, one entry per
+      character.

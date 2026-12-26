@@ -163,7 +163,6 @@ M2 | packages/server/src/mud/platform/idea/api/CommandLogic.ts | CommandLogic.al
 M2 | packages/server/src/mud/platform/idea/api/CommandLogic.ts | verbsRequiringImpl | commands.values() | sweep-5 | bounded (census FINE): bounded command set
 M2 | packages/server/src/mud/platform/idea/api/CommandLogic.ts | whichImpl | commands.values() | sweep-5 | bounded (census FINE): bounded command set, only on a miss
 D1 | packages/server/src/mud/platform/idea/api/CompactLogic.ts | inJuryPoolImpl | User.find | FP | sort by indexed createdAt, limit 1
-D2 | packages/server/src/mud/platform/idea/api/CompactLogic.ts | accountOfPlayer | User.find | sweep-2 | census HOT (per-command:office seat (seatRefusal), standing/front-page host line (publicFaceOf), compact account reads for offline players); keep: add index {playerIds:1} on users
 M1 | packages/server/src/mud/platform/idea/api/CompactLogic.ts | CompactLogic.committeeMembersOf | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: org roster of connected members kept on login/logout + hire/appoint
 M1 | packages/server/src/mud/platform/idea/api/ConnectionLogic.ts | ConnectionLogic.endSessions | getAllInteractives | sweep-5 | bounded (census FINE): rare event
 M1 | packages/server/src/mud/platform/idea/api/ConnectionLogic.ts | ConnectionLogic.endTokenSessions | getAllInteractives | sweep-5 | bounded (census FINE): rare event
@@ -204,10 +203,7 @@ D1 | packages/server/src/mud/platform/idea/api/LaborLogic.ts | LaborLogic.earlie
 M1b | packages/server/src/mud/platform/idea/api/LocomotionLogic.ts | LocomotionLogic.allModes | findByPathGlob | FP | path-glob index over eleven LocomotionMode rows
 M3 | packages/server/src/mud/platform/idea/api/MagicLogic.ts | spellsViewImpl | catalogue().allSpells() | LEGIT | `spells` view renders the whole spell grid
 D1 | packages/server/src/mud/platform/idea/api/ModerationLogic.ts | seedEntries | ModerationEvent.find | FP | empty filter, sort on indexed n + limit 1 = index max
-D2 | packages/server/src/mud/platform/idea/api/ModerationLogic.ts | homeSubject | User.find | sweep-2 | census HOT (per-command:mod/conduct (home inspect/flag of an offline member)); keep: add an index {playerIds:1} on users
-D2 | packages/server/src/mud/platform/idea/api/ModerationLogic.ts | storedSubjectNamed | User.find | sweep-2 | census HOT (per-command:mod/report by name (offline subject)); keep: add an index {playerIds:1} on users
 D5 | packages/server/src/mud/platform/idea/api/ModerationLogic.ts | storedSubjectNamed | PersistedRecord.find | FP | indexed scope prefix; name compare over avatar rows (one name)
-D2 | packages/server/src/mud/platform/idea/api/ModerationLogic.ts | subjectOfPlayerImpl | User.find | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): a player's account by its subject key
 D3 | packages/server/src/mud/platform/idea/api/NarrativeLogic.ts | lookBackRows | TranscriptEntry.find | FP | owner-indexed transcript read (one owner)
 D4 | packages/server/src/mud/platform/idea/api/NavigationLogic.ts | NavigationLogic.readMapRows | DocumentApi.readMaps | FP | path-prefix read of one owner's map docs
 M2 | packages/server/src/mud/platform/idea/api/NavigationLogic.ts | NavigationLogic.saveMapRow | sessionMaps.keys() | FP | keys().next() = LRU eviction, O(1)
@@ -252,7 +248,6 @@ M3 | packages/server/src/mud/platform/idea/api/SocialLogic.ts | composeOccupants
 D4 | packages/server/src/mud/platform/idea/api/SocialLogic.ts | noticesIn | DocumentApi.listKept | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): a person's kept inbox notices
 M3 | packages/server/src/mud/platform/idea/api/SoulLogic.ts | SoulLogic.all | (await requireCatalogue()).all() | FP | ACCESSOR: the emote catalogue's own list
 D1 | packages/server/src/mud/platform/idea/api/StandingLogic.ts | recomputeImpl | StandingLine.all | LEGIT | recompute folds the whole ledger into the kept fold
-D2 | packages/server/src/mud/platform/idea/api/StandingLogic.ts | accountOfCharacter | User.find | sweep-2 | census HOT (per-event:standing awards/matches/trope lines (offline character)); keep: add an index {playerIds:1} on users
 M1b | packages/server/src/mud/platform/idea/api/StandingLogic.ts | pathName | findAllByTemplatePath | FP | byTemplatePath index lookup
 D4 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | StreamLogic.alertPresets | DocumentApi.list | FP | path-prefix list of a small preset folder
 D4 | packages/server/src/mud/platform/idea/api/StreamLogic.ts | StreamLogic.lowerThirdPanels | DocumentApi.list | FP | path-prefix list of a small preset folder
@@ -274,7 +269,6 @@ D1 | packages/server/src/mud/platform/idea/api/TemplateLogic.ts | TemplateLogic.
 D2 | packages/server/src/mud/platform/idea/api/TestHarnessLogic.ts | TestHarnessLogic.sweepScaffold | PersistApi.find(content) | LEGIT | test harness scaffold sweep
 M1 | packages/server/src/mud/platform/idea/api/TestHarnessLogic.ts | TestHarnessLogic.pinDaylight | findByMixin | LEGIT | test harness
 M1 | packages/server/src/mud/platform/idea/api/TestHarnessLogic.ts | TestHarnessLogic.purgeTestLitter | connectedAvatars | LEGIT | test harness purge
-D2 | packages/server/src/mud/platform/idea/api/VoteLogic.ts | VoteLogic.readRoll | User.find | sweep-2 | census HOT (per-command:floor (house roll/count, bills, govern screen) + ranked close); keep: add an index {playerIds:1} on users
 D4 | packages/server/src/mud/platform/idea/api/VoteLogic.ts | VoteLogic.openVotes | DocumentApi.findKept | FP | findKept card key open=true (indexed); open votes are few
 D4 | packages/server/src/mud/platform/idea/api/VoteLogic.ts | VoteLogic.pollsUnder | DocumentApi.findKept | FP | findKept on card key parent=eq (indexed kind+keys)
 D4 | packages/server/src/mud/platform/idea/api/VoteLogic.ts | VoteLogic.voteTyped | DocumentApi.findKept | sweep-5 | census WARM; keep: keep the set of distinct poll parents (on vote create/delete)
