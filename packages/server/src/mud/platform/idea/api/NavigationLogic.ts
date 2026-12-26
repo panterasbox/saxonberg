@@ -11,7 +11,6 @@ import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity, Unshadowable } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { StuffApi } from '../../../api/stuff';
-import { SecurityApi } from '../../../api/security';
 import { MixinApi } from '../../../api/mixin';
 import type LocationGraphRegistry from '../registry/LocationGraphRegistry';
 import type { CopyRoom, PlaceNode } from '../../../lib/place/PlaceNode';
@@ -360,18 +359,6 @@ export class NavigationLogic extends ApiLogic {
    * re-clones it and rebuilds idempotently.
    */
 
-  /**
-   * ⭐ What the graph has on record about a place, read from wherever the
-   * reader stands. A `look` asks what is attached to the room and what is on
-   * its horizon, and the registry stands in the field, so without this every
-   * look inside a circle was refused (#378). Reads of the record only: what
-   * writes the graph goes to the registry directly and stays denied there.
-   */
-  private onRecord<T>(ask: (graph: LocationGraphRegistry) => T, none: T): T {
-    const reg = registry();
-    return reg === null ? none : SecurityApi.projectAcross(reg, undefined, () => ask(reg), this);
-  }
-
   /** See {@link NavigationApi.isGraphWarm}. */
   @CallSecurity(NavigationApiCallers)
   public isGraphWarm(): boolean {
@@ -411,7 +398,7 @@ export class NavigationLogic extends ApiLogic {
   /** See {@link NavigationApi.attachedTo}. */
   @CallSecurity(NavigationApiCallers)
   public async attachedTo(path: string, kind?: AttachmentKind): Promise<string[]> {
-    return this.onRecord(async (g) => g.attachedTo(path, kind), Promise.resolve([]));
+    return (await registry()?.attachedTo(path, kind)) ?? [];
   }
 
   /** See {@link NavigationApi.attachedWithin}. */
@@ -424,9 +411,10 @@ export class NavigationLogic extends ApiLogic {
   @CallSecurity(NavigationApiCallers)
   public async structureAt(path: string): Promise<Structure | null> {
     refuseHandle(path);
-    const paths = await this.onRecord(async (g) => g.attachedTo(path, 'structure'), Promise.resolve([]));
+    const reg = registry();
+    const paths = (await reg?.attachedTo(path, 'structure')) ?? [];
     await Promise.all(paths.map((p) => StuffApi.singleton(p).catch(() => null)));
-    return innermostStructure(path, paths, this.onRecord((g) => g.liveStructuresAt(path), []));
+    return innermostStructure(path, paths, reg?.liveStructuresAt(path) ?? []);
   }
 
   /** See {@link NavigationApi.structureAtNow}. */
@@ -437,11 +425,8 @@ export class NavigationLogic extends ApiLogic {
   }
 
   private innermostNow(path: string): Structure | null {
-    return innermostStructure(
-      path,
-      this.onRecord((g) => g.attachedNow(path, 'structure'), []),
-      this.onRecord((g) => g.liveStructuresAt(path), []),
-    );
+    const reg = registry();
+    return innermostStructure(path, reg?.attachedNow(path, 'structure') ?? [], reg?.liveStructuresAt(path) ?? []);
   }
 
   /** See {@link NavigationApi.attachStructure}. */
@@ -471,26 +456,26 @@ export class NavigationLogic extends ApiLogic {
   /** See {@link NavigationApi.skylineNow}. */
   @CallSecurity(NavigationApiCallers)
   public skylineNow(vantage: Vantage, query: SkylineQuery): SkylineEntry[] {
-    return this.onRecord((g) => g.skylineNow(vantage, query), []);
+    return registry()?.skylineNow(vantage, query) ?? [];
   }
 
   /** See {@link NavigationApi.skylineReady}. */
   @CallSecurity(NavigationApiCallers)
   public async skylineReady(): Promise<void> {
-    await this.onRecord(async (g) => g.skylineReady(), Promise.resolve());
+    await registry()?.skylineReady();
   }
 
   /** See {@link NavigationApi.markPointNow}. */
   @CallSecurity(NavigationApiCallers)
   public markPointNow(structurePath: string): GeoPosition | null {
     refuseHandle(structurePath);
-    return this.onRecord((g) => g.markPointNow(structurePath), null);
+    return registry()?.markPointNow(structurePath) ?? null;
   }
 
   /** See {@link NavigationApi.attachedNow}. */
   @CallSecurity(NavigationApiCallers)
   public attachedNow(path: string, kind?: AttachmentKind): string[] {
-    return this.onRecord((g) => g.attachedNow(path, kind), []);
+    return registry()?.attachedNow(path, kind) ?? [];
   }
 
   /** See {@link NavigationApi.nodesInZone}. */
