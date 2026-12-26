@@ -79,6 +79,15 @@ row, unconsented, whose `leftOn` says whether the floor was a kept one. ⛔ `pla
 applier refuses a row that states it, `leftBy` takes only whoever is acting, and `setPlacedBy` only the trap
 kit — nobody can be framed for a harm by a line of YAML.
 
+⭐ **The launch world's footing** is light on purpose, and pinned beside the content
+(`test-fixtures/src/launch/__tests__/footing.test.ts`): the lounge and Saxonberg list none. Market Street
+lists one loose cobble and the wet stone, at `difficulty` 0.44 and 0.65, so that somebody sober who WALKS in
+the shoes they were issued clears both in any light, the lamps out included; a run in the dark, or in drink,
+may not. Dave's Bar lists a broken bottle (a quarter of the six-hour watches) and a spill (a third). Any shoe
+turns the glass; it cuts a bare foot and is on nobody's record. Pieces with a `presence` are fixed in place:
+nobody pockets what is only sometimes there. The commons' own rows are harder (a loose cobble is 0.7), for a
+place that means it.
+
 ### Method surface + resolution
 
 The outward `Hazard` interface: `isArmed` / `getHazardState` /

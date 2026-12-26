@@ -31,7 +31,7 @@ data:
       description: |
         Tins and jars faced label-out to the glass, every row square, every gap closed up.
     stone:
-      keywords: [stone, "pale stone", paving, slabs, pavement]
+      keywords: ["pale stone", paving, slabs, pavement]
       description: |
         A run of paler stone across the street, the same size slabs, the same joints, only a shade lighter, as if a second order had filled out the first.
   exits:

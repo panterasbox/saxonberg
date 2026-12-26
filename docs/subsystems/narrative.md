@@ -66,7 +66,7 @@ it (`preconditions-changed`, inside the walker's act). See
 ## Beats
 
 `lib/narrative/Beat.ts` — **public contract, versioned**
-(`BEAT_VOCABULARY_VERSION` — **4** since `hazard-left` · `tripped`; **3** was the commons' `soil` · `tidy` ·
+(`BEAT_VOCABULARY_VERSION` — **5** since `entered-shod` · `entered-unshod`; **4** `hazard-left` · `tripped`; **3** was the commons' `soil` · `tidy` ·
 `trace` (sanitation W6), **2** `resolve`), pinned by a test; the Standard Model's measurement surface). The detected
 beats:
 
@@ -81,6 +81,7 @@ beats:
 | `provide` · `tell` | provider · provided / teller · told | non-durable (a kept animal; a listener's memory) |
 | `soil` (v3) | soiler · affected | non-durable: the dirt remembers who left it (`SoilableMixin.leftBy`). Found past the place's norm — its holder's house rule (`norm:`), else *marked* where a toilet stands — by the next one in (`noteFoundBy`, what `place`; affected = the finder), or one's own restroom dirt walked out on unwashed hands, seen (`HygieneMixin.noteLeftUnwashed`, what `hands`; affected = the first witness; `staff` where the house rules say staff wash there). Params `what`, `norm`, `band`, `place` (the place's name, for the telling), `staff` |
 | `tidy` (v3) | tidier · for | non-durable: somebody cleaned dirt somebody else left — a wash, a sweep, a flush that takes a remembered deposit (`SoilableMixin`). Params `accident` (the dirt's own mark — the limit, a body's blood), `onShift` (the cleaner is on shift for a house operating the place), `norm`, `place` |
+| `entered-shod` · `entered-unshod` (v5) | guest · holder | non-durable: a person came into a place whose house rules speak of shoes, in them or out of them (`HygieneMixin.noteEntered`, read through `Commons.footwear`). Params `rule` (`off` · `required`), `seen` (the holder saw them come in), `place` |
 | `trace` (v3) | carrier · sick | non-durable: an infection that remembers whose hands put it into the food (`carriedFrom`, stamped at exposure from the payload's `handCarried`) is traced to them as its symptoms begin (`VitalsMixin`), once. Param `organism` |
 
 **Asserted** beats are `beat` documents (`confess`, `slight`, `honor`) a

@@ -15,8 +15,8 @@
  * never a field of the place. The one default is derived here: a place
  * that holds a toilet, standing open or in a stall, expects *marked*.
  *
- * IS: the reads the commons beats (`soil`, `tidy`), the keepers' rounds and
- * the shift's judgment share. IS NOT: a refusal — the engine stops nobody on
+ * IS: the reads the commons beats (`soil`, `tidy`, `entered-shod`,
+ * `entered-unshod`), the keepers' rounds and the shift's judgment share. IS NOT: a refusal — the engine stops nobody on
  * a norm.
  */
 
@@ -27,6 +27,7 @@ import type Location from '../place/Location';
 import type { Stuff } from '../stuff/Stuff';
 import type LawCatalogue from '../../platform/idea/catalogue/LawCatalogue';
 import type { NormAnswer } from '../../platform/idea/catalogue/LawCatalogue';
+import type { FootwearRule } from '../governance/Law';
 
 /** Where the one reader of law stands (`AppLogic`'s path). */
 const LAW_CATALOGUE = '/platform/idea/catalogue/LawCatalogue';
@@ -67,6 +68,28 @@ export class Commons {
   /** Whether the staff of a Business operating here wash — the house rules' word, else no. */
   public async staffWash(): Promise<boolean> {
     return (await this.rules()).staffWash;
+  }
+
+  /** ⭐ What the house rules say of shoes here — off at the door, or on — else null. */
+  public async footwear(): Promise<FootwearRule | null> {
+    return (await this.rules()).footwear;
+  }
+
+  /**
+   * ⭐ **Whose place this is** — who holds its title, as the narrative names
+   * people: a person, an organization's proprietor, else the institution
+   * itself. Null for a place nobody holds.
+   */
+  public async holder(): Promise<string | null> {
+    const path = this.place.premisesPath();
+    const { ParcelApi } = await import('../../api/parcel');
+    const owner = path === null ? null : await ParcelApi.ownerOf(path);
+    if (owner === null) return null;
+    if (owner.kind === 'group') return owner.path;
+    if (owner.kind === 'office') return owner.office;
+    if (owner.kind === 'player') return owner.templatePath;
+    const house = StuffApi.findByTemplatePath(owner.templatePath);
+    return (house !== undefined && MixinApi.isOrganization(house) ? house.getProprietor() : undefined) ?? owner.templatePath;
   }
 
   /**

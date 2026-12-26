@@ -1,0 +1,8 @@
+# The floor of Dave's Bar. What lies on it is the place's (`props:`), and
+# `look floor` says that after this.
+extends: /stuff/thing/kind/floor
+data:
+  shortDescription: old board floor
+  keywords: [floor, ground, boards]
+  longDescription: Old boards, sticky by the bar.
+  _materialPath: /stuff/idea/material/wood/oak

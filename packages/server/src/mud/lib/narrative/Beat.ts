@@ -24,7 +24,7 @@
  */
 
 /** ⭐ The vocabulary's version — bump it with any change to {@link DETECTED_BEATS}. */
-export const BEAT_VOCABULARY_VERSION = 4;
+export const BEAT_VOCABULARY_VERSION = 5;
 
 /** A detected beat's shape: the roles it binds, and whether a ledger keeps it. */
 export interface BeatShape {
@@ -140,6 +140,19 @@ export const DETECTED_BEATS = Object.freeze({
     description:
       "someone cleaned dirt they did not leave — whose it was, or the employer at a shift's end (v3); " +
       'params `accident`, `onShift`, `place`, and `duty` where it applies',
+  },
+  'entered-shod': {
+    roles: ['guest', 'holder'],
+    durable: false,
+    description:
+      'someone came in with their shoes on where a house rule speaks of shoes (v5); params `rule` (off | required), ' +
+      '`seen` (whether the holder saw them come in), `place`',
+  },
+  'entered-unshod': {
+    roles: ['guest', 'holder'],
+    durable: false,
+    description:
+      'someone came in with their shoes off where a house rule speaks of shoes (v5); params as `entered-shod`',
   },
   trace: {
     roles: ['carrier', 'sick'],

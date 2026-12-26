@@ -86,12 +86,13 @@ describe("the norm clause (D143)", () => {
     ["an unknown key", norm({ upkeep: "clean", dress: "formal" }), "proprietary", "/test/x/law/r", /'dress' is not a dimension/],
     ["a band outside the soil bands", norm({ upkeep: "spotless" }), "proprietary", "/test/x/law/r", /upkeep is one of clean · marked · soiled · filthy/],
     ["a staffWash that is not a boolean", norm({ staffWash: "yes" }), "proprietary", "/test/x/law/r", /staffWash is true or false/],
+    ["a footwear rule there is none of", norm({ footwear: "polished" }), "proprietary", "/test/x/law/r", /footwear is one of off · required/],
     ["an `at` past the holder's extent", norm({ upkeep: "clean", at: "/test/y/room" }), "proprietary", "/test/x/law/r", /reaches past the holder's extent \/test\/x/],
     ["an `at` that only shares a prefix", norm({ upkeep: "clean", at: "/test/xy" }), "proprietary", "/test/x/law/r", /reaches past/],
     ["a relative `at`", norm({ upkeep: "clean", at: "room" }), "proprietary", "/test/x/law/r", /absolute path/],
     ["a norm on a wall", norm({ upkeep: "clean" }, { enforcement: "wall" }), "proprietary", "/test/x/law/r", /enforcement: norm/],
     ["a norm in the Compact's own law", norm({ upkeep: "clean" }), "founding", "/compact/law/test-act", /must be proprietary/],
-    ["a norm that states nothing", norm({ at: "/test/x" }), "proprietary", "/test/x/law/r", /neither upkeep nor staffWash/],
+    ["a norm that states nothing", norm({ at: "/test/x" }), "proprietary", "/test/x/law/r", /states none of upkeep, staffWash, footwear/],
   ] as const) {
     it(`refuses ${why}, by its citation`, () => {
       expect(() => cat().parse(rules([provision], process), path)).toThrow(message);
@@ -146,25 +147,25 @@ describe("normAt — the house rules over a place (D144)", () => {
   });
 
   it("⭐ the lounge: clean at the restroom, staff wash at the bar, nothing in the lounge room", async () => {
-    expect(await cat().normAt(["/test/lounge/place/restroom"])).toEqual({ upkeep: "clean", staffWash: false });
-    expect(await cat().normAt(["/test/lounge/place/bar"])).toEqual({ upkeep: null, staffWash: true });
-    expect(await cat().normAt(["/test/lounge/place/lounge"])).toEqual({ upkeep: null, staffWash: false });
+    expect(await cat().normAt(["/test/lounge/place/restroom"])).toEqual({ upkeep: "clean", staffWash: false, footwear: null });
+    expect(await cat().normAt(["/test/lounge/place/bar"])).toEqual({ upkeep: null, staffWash: true, footwear: null });
+    expect(await cat().normAt(["/test/lounge/place/lounge"])).toEqual({ upkeep: null, staffWash: false, footwear: null });
   });
 
   it("⭐ the Sump: soiled at both its rooms, through the market's parcel to the realm's; nothing in the square", async () => {
     for (const room of ["bar", "restroom"]) {
-      expect(await cat().normAt([`/test/terminus/city/market/dive-bar/${room}`])).toEqual({ upkeep: "soiled", staffWash: false });
+      expect(await cat().normAt([`/test/terminus/city/market/dive-bar/${room}`])).toEqual({ upkeep: "soiled", staffWash: false, footwear: null });
     }
-    expect(await cat().normAt(["/test/terminus/city/market/square"])).toEqual({ upkeep: null, staffWash: false });
+    expect(await cat().normAt(["/test/terminus/city/market/square"])).toEqual({ upkeep: null, staffWash: false, footwear: null });
   });
 
   it("a keyed room answers by its second path (its template path) when its key does not match", async () => {
-    expect(await cat().normAt(["/test/lounge/keyed/abc", "/test/lounge/place/restroom"])).toEqual({ upkeep: "clean", staffWash: false });
+    expect(await cat().normAt(["/test/lounge/keyed/abc", "/test/lounge/place/restroom"])).toEqual({ upkeep: "clean", staffWash: false, footwear: null });
   });
 
   it("an unclaimed place, and an empty ask, expect nothing", async () => {
-    expect(await cat().normAt(["/test/nowhere/room"])).toEqual({ upkeep: null, staffWash: false });
-    expect(await cat().normAt([])).toEqual({ upkeep: null, staffWash: false });
+    expect(await cat().normAt(["/test/nowhere/room"])).toEqual({ upkeep: null, staffWash: false, footwear: null });
+    expect(await cat().normAt([])).toEqual({ upkeep: null, staffWash: false, footwear: null });
   });
 
   it("the longest `at` wins within one holder's rules", async () => {
@@ -181,7 +182,7 @@ describe("normAt — the house rules over a place (D144)", () => {
       doc("/test/terminus/law/r", rules([norm({ upkeep: "soiled", staffWash: true, at: "/test/terminus/city/market/bathhouse/hall" })])),
       doc("/test/terminus/city/market/bathhouse/law/r", rules([norm({ upkeep: "clean" })])),
     ];
-    expect(await cat().normAt(["/test/terminus/city/market/bathhouse/hall"])).toEqual({ upkeep: "clean", staffWash: true });
+    expect(await cat().normAt(["/test/terminus/city/market/bathhouse/hall"])).toEqual({ upkeep: "clean", staffWash: true, footwear: null });
   });
 
   it("two clauses at one place on one dimension: said once, the first in path order stands", async () => {
@@ -203,6 +204,21 @@ describe("normAt — the house rules over a place (D144)", () => {
     expect((await cat().normAt(["/test/terminus/city/market/dive-bar"])).upkeep).toBe("soiled");
     await cat().normAt(["/test/terminus/city/market/dive-bar"]);
     expect(diagnosed.filter((m) => m.includes("bad/1.1"))).toHaveLength(1);
+  });
+
+  it("⭐ shoes off, or on: a dimension of its own, the longest `at` winning, beside the others", async () => {
+    stored = [
+      doc("/test/terminus/law/a", rules([norm({ footwear: "off", staffWash: true, at: "/test/terminus/city/market" })])),
+      doc("/test/terminus/law/b", rules([
+        norm({ footwear: "required", at: "/test/terminus/city/market/forge" }),
+        norm({ footwear: "required", upkeep: "marked", at: "/test/terminus/city/market" }, { id: "1.2" }),
+      ])),
+    ];
+    expect(await cat().normAt(["/test/terminus/city/market/tea-room"])).toEqual({ upkeep: "marked", staffWash: true, footwear: "off" });
+    expect((await cat().normAt(["/test/terminus/city/market/forge/floor"])).footwear).toBe("required");
+    expect((await cat().normAt(["/test/lounge/place/bar"])).footwear).toBeNull();
+    expect(diagnosed).toHaveLength(1);
+    expect(diagnosed[0]).toMatch(/footwear at \/test\/terminus\/city\/market is stated by a\/1\.1 and again by b\/1\.2; a\/1\.1 stands/);
   });
 
   it("each holder's rules are read once, and read again once forgotten", async () => {

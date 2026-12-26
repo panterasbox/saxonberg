@@ -1,0 +1,7 @@
+# Something spilled in front of the bar, a third of the watches of the day.
+# Anybody walking keeps their feet on it, a staff hand with a laden tray too;
+# a run in shoes that are a little loose, or in drink, may not.
+extends: /stuff/thing/footing/spill
+data:
+  difficulty: 0.96
+  presence: { every: 6, share: 0.33 }

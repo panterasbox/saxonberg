@@ -219,7 +219,7 @@ above declares `amenities.restroom`, or when it is born with a toilet.
   feels off"*). A norm is a typed clause of a provision in the holder's
   house rules (`law` documents at `<extent>/law/`, `process: proprietary`):
   `enforcement: norm` and `norm: { upkeep?: <soil band>, staffWash?: <bool>,
-  at?: <a path under the extent> }` (`NormClause`, `lib/governance/Law.ts`;
+  footwear?: off | required, at?: <a path under the extent> }` (`NormClause`, `lib/governance/Law.ts`;
   refused by citation — an unknown key, a band outside `SOIL_BANDS`, an `at`
   past the extent, a non-`norm` enforcement, a non-proprietary instrument).
   `LawCatalogue.normAt(paths)` walks the covering parcel and its parents;
@@ -228,7 +228,16 @@ above declares `amenities.restroom`, or when it is born with a toilet.
   2.4 (*Staff wash their hands before they serve.*, `at` the bar), the
   lounge's 3.1 (*Leave the restroom as clean as you found it.*, `upkeep:
   clean`), and *House Rules of the Sump* (*Nobody here minds the state of
-  the restroom.*, `upkeep: soiled`, at `/world/terminus/law/`).
+  the restroom.*, `upkeep: soiled`, at `/world/terminus/law/`), and the
+  example of `footwear: off`, the towpath cottage's (*Shoes off at the door,
+  please.*, same place).
+- ⭐ **Shoes at the door** (`footwear`): a person who comes in where a rule
+  speaks of shoes raises `entered-shod` or `entered-unshod` (v5), between the
+  guest and whoever holds the place's title (`Commons.holder()`: a person, an
+  organization's proprietor, else the institution). Asked at the crossing
+  (`HygieneMixin.noteEntered`), in memory after an extent's first read. A
+  sock is no shoe; a hoof has none to take off; the holder at home is nobody's
+  guest. Nobody is refused, and it reads the PLACE's rule, never a culture.
 - **The commons is a value** — `new Commons(place)`
   (`lib/cleanliness/Commons.ts`), built where it is read: `surfaces()` (the
   floor, what stands there, what stands in a stall), `upkeep()` (the house

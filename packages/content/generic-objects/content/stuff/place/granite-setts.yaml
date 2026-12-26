@@ -1,0 +1,8 @@
+# Granite setts — a construction kind: open ground laid in granite, a street
+# or a yard. A place laid in something else states its own `floor:`.
+#
+# ABSTRACT: a kind, never a place.
+abstract: true
+extends: /stuff/place/open-ground
+data:
+  floor: { material: /stuff/idea/material/rock/granite, worked: true }

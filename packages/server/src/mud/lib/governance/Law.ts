@@ -354,23 +354,39 @@ export class CountingMethod {
   }
 }
 
+/** What a house rule may say of shoes: they come off at the door, or stay on. */
+export const FOOTWEAR_RULES = ['off', 'required'] as const;
+export type FootwearRule = (typeof FOOTWEAR_RULES)[number];
+
+/** The things a house rule may expect of a place, each decided on its own. */
+export const NORM_DIMENSIONS = ['upkeep', 'staffWash', 'footwear'] as const;
+export type NormDimension = (typeof NORM_DIMENSIONS)[number];
+
+/** What one clause expects, on the dimensions it names. */
+export interface NormExpectations {
+  readonly upkeep?: SoilBand;
+  readonly staffWash?: boolean;
+  readonly footwear?: FootwearRule;
+}
+
 /**
  * ⭐ A NORM — what a holder's house rule expects of the people who use a
  * place it covers (sanitation D143; requirements pattern 2): the worst
- * soil band a user may leave it in (`upkeep`), and whether the staff of a
- * Business operating there wash (`staffWash`). Read from a provision's
- * `norm:` block on a proprietary instrument whose `enforcement` is `norm`.
+ * soil band a user may leave it in (`upkeep`), whether the staff of a
+ * Business operating there wash (`staffWash`), and whether shoes come off at
+ * the door or stay on (`footwear`). Read from a provision's `norm:` block on
+ * a proprietary instrument whose `enforcement` is `norm`.
  *
- * ⭐⭐ Never a refusal: the commons beats read it (`soil`, `tidy`), so the
- * same unflushed bowl is a trope in the lounge and nothing in the Sump.
+ * ⭐⭐ Never a refusal: the commons beats read it (`soil`, `tidy`,
+ * `entered-shod`, `entered-unshod`), so the same unflushed bowl is a trope in
+ * the lounge and nothing in the Sump, and a guest in muddy boots walks in.
  * `at` is where it applies — the instrument's whole extent when the
  * provision names no place.
  */
 export class NormClause {
   constructor(
     private readonly _ref: ProvisionRef,
-    private readonly _upkeep: SoilBand | null,
-    private readonly _staffWash: boolean | null,
+    private readonly _expects: NormExpectations,
     private readonly _at: string,
   ) {}
 
@@ -386,12 +402,28 @@ export class NormClause {
 
   /** The worst band a user may leave it in, or null when this clause says nothing of it. */
   getUpkeep(): SoilBand | null {
-    return this._upkeep;
+    return this._expects.upkeep ?? null;
   }
 
   /** Whether staff wash, or null when this clause says nothing of it. */
   getStaffWash(): boolean | null {
-    return this._staffWash;
+    return this._expects.staffWash ?? null;
+  }
+
+  /** Shoes off here, or on, or null when this clause says nothing of them. */
+  getFootwear(): FootwearRule | null {
+    return this._expects.footwear ?? null;
+  }
+
+  /** The dimensions it speaks to. */
+  dimensions(): NormDimension[] {
+    return NORM_DIMENSIONS.filter((d) => this._expects[d] !== undefined);
+  }
+
+  /** The same clause saying only these of the things it says. */
+  only(dimensions: readonly NormDimension[]): NormClause {
+    const kept = Object.fromEntries(Object.entries(this._expects).filter(([d]) => dimensions.includes(d as NormDimension)));
+    return new NormClause(this._ref, kept, this._at);
   }
 
   /** The path it covers, and everything under it. */

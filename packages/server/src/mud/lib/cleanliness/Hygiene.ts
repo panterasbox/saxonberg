@@ -1,7 +1,9 @@
 /**
  * HygieneMixin — **how a body is kept clean**: where an act's dirt lands on
- * it, how clean its hands are, washing them, a bath, and what taking a
- * dirty thing off does to your hands (cleanliness D4, D5, D7, D28).
+ * it, how clean its hands are, washing them, a bath, what taking a dirty
+ * thing off does to your hands (cleanliness D4, D5, D7, D28), and how it
+ * keeps a place's house rules coming in and going out: shoes at the door,
+ * hands at the basin.
  *
  * ⭐ Split out of `AttiredMixin` in review: *a module about clothes had a
  * buncha stuff about washing hands*. The dependency runs ONE way —
@@ -106,6 +108,14 @@ export interface Hygiene {
    * dirt. Asked by the crossing of a body {@link carriesOwnDirtOnHands}.
    */
   noteLeftUnwashed(place: Stuff): Promise<void>;
+  /**
+   * ⭐ This body came into `place`: where the house rules say shoes off, or
+   * shoes on, the `entered-shod` or `entered-unshod` beat, between the guest
+   * and whoever holds the place. The place refuses nobody. Nothing where no
+   * house rule speaks of shoes, for the holder at home, and for a body with
+   * no foot a shoe goes on.
+   */
+  noteEntered(place: Stuff): Promise<void>;
   /**
    * ⭐ What these hands would pass on, with whose it was (sanitation D19):
    * the carried loads on the layer at each hand — a glove when worn, else
@@ -465,17 +475,7 @@ export function HygieneMixin<
           roles: Object.freeze({ soiler: me, affected: first }),
           params: Object.freeze({ what: 'hands', staff, norm, band, place: place.getPresentation() }),
           witnesses: Object.freeze([...witnesses]),
-          // ⭐ The witnesses saw the soiler go; the soiler saw only those it
-          // perceives (finalize audit) — a concealed watcher stays unnamed.
-          perceived: Object.freeze({
-            ...Object.fromEntries(witnesses.map((w) => [w, Object.freeze([me])])),
-            [me]: Object.freeze(
-              witnesses.filter((w) => {
-                const body = StuffApi.findByIdentityPath(w)[0];
-                return body !== undefined && PerceptionApi.perceives(self, body);
-              }),
-            ),
-          }),
+          perceived: this.sightOfMe(witnesses),
           actId: act?.actId ?? '',
           causeId: act?.causeId ?? null,
           at: WorldClockApi.getNow().rawValue(),
@@ -483,6 +483,56 @@ export function HygieneMixin<
           durable: false,
         }),
       );
+    }
+
+    public async noteEntered(entered: Stuff): Promise<void> {
+      const self = this as unknown as Stuff;
+      const me = self.getIdentityPath();
+      if (!me || !MixinApi.isOrganism(self) || !self.isPerson() || !MixinApi.isFooting(self)) return;
+      // ⚠ Imported on use: the place sits above the body in the import graph.
+      const { default: Place } = await import('../place/Location');
+      if (!(entered instanceof Place)) return;
+      const place: Location = entered;
+      const commons = new Commons(place);
+      const rule = await commons.footwear();
+      const shod = rule === null ? null : self.isShod();
+      if (rule === null || shod === null) return;
+      const holder = await commons.holder();
+      if (holder === null || holder === me) return;
+      const witnesses = PerceptionApi.witnessesOf(self, { place });
+      const act = ExecutionContextApi.getCurrentAct();
+      await NarrativeApi.occurred(
+        Object.freeze({
+          beat: shod ? 'entered-shod' : 'entered-unshod',
+          roles: Object.freeze({ guest: me, holder }),
+          params: Object.freeze({ rule, seen: witnesses.includes(holder), place: place.getPresentation() }),
+          witnesses: Object.freeze([...witnesses]),
+          perceived: this.sightOfMe(witnesses),
+          actId: act?.actId ?? '',
+          causeId: act?.causeId ?? null,
+          at: WorldClockApi.getNow().rawValue(),
+          where: place.premisesPath(),
+          durable: false,
+        }),
+      );
+    }
+
+    /**
+     * Who saw whom, when these watched this body: each of them saw it, and it
+     * saw only those it perceives — a concealed watcher stays unnamed.
+     */
+    private sightOfMe(witnesses: readonly string[]): Readonly<Record<string, readonly string[]>> {
+      const self = this as unknown as Stuff;
+      const me = self.getIdentityPath() ?? '';
+      return Object.freeze({
+        ...Object.fromEntries(witnesses.map((w) => [w, Object.freeze([me])])),
+        [me]: Object.freeze(
+          witnesses.filter((w) => {
+            const body = StuffApi.findByIdentityPath(w)[0];
+            return body !== undefined && PerceptionApi.perceives(self, body);
+          }),
+        ),
+      });
     }
 
     /**

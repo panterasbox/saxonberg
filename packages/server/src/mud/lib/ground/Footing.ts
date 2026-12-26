@@ -97,6 +97,11 @@ export interface Footing {
    * made body with no feeling in its feet.
    */
   isBarefoot(): boolean;
+  /**
+   * ⭐ Are these feet in shoes? A sock is not one, bare or soled by nature is
+   * not either; `null` for a body on hooves, or on nothing a shoe goes on.
+   */
+  isShod(): boolean | null;
   /** Time off them: a rub eases, the chill goes, and a callus in a shoe fades. */
   restFeet(minutes: number): void;
   /**
@@ -580,6 +585,14 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       const self = this as unknown as Stuff;
       const [foot] = this.feet();
       return foot !== undefined && MixinApi.isAttired(self) && self.outermostAt(foot) === null && isBareFoot(self, foot);
+    }
+
+    public isShod(): boolean | null {
+      const self = this as unknown as Stuff;
+      const [foot] = this.feet();
+      if (foot === undefined || !MixinApi.isAttired(self) || this.hoofKind() !== null) return null;
+      const layers = self.coveringAt(foot) as readonly Stuff[];
+      return layers.some((l) => !MixinApi.isConstructed(l) || (l.getConstruction()?.getFabric()?.stretch ?? 1) <= 1);
     }
 
     public restFeet(minutes: number): void {

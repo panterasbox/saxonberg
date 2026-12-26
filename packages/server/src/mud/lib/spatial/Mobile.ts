@@ -832,6 +832,10 @@ async function crossExit(
   if (toFloor && MixinApi.isSoilable(toFloor) && toFloor.hasLeftBy()) {
     void toFloor.noteFoundBy(mover).catch((err: unknown) => console.error('commons: an arrival was not read', err));
   }
+  // The body arriving, against what the house rules say of shoes.
+  if (MixinApi.isHygienic(mover)) {
+    void mover.noteEntered(destination).catch((err: unknown) => console.error('commons: an arrival was not read', err));
+  }
   // …and the body leaving: its own restroom dirt walked out on its hands,
   // unwashed, past a basin (D157 — asked here, beside the feet, rather than
   // on the mover's `onTraversed` chain).

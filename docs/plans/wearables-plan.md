@@ -943,6 +943,23 @@ the farrier shoes horses and hooved people`.
 **W7 — The launch world and the door.** D24. Market Street's and Dave's floors and props; `footwear` norm; the two
 arrival beats; the honored-custom trope; a testbed house rule. *Acceptance:* drive 12, 17, 18. *Commit:*
 `feat(wearables): footing on Market Street and at Dave's; the footwear house rule`.
+✅ **Built 2026-12-26.** Decided on the way:
+- **Market Street's figures: a loose cobble at 0.44, wet stone at 0.65** (the commons' are 0.7 and 1.1), so a sober walk
+  in issued shoes clears both in any light. The worst such step there is (a foot between two sizes, every lamp out) has
+  0.449 of care. **No ice is listed**, so snow and frost add nothing. The tests walk eight peoples × feet from 0.83 to
+  1.175 of the mean over a year of the realm's weather, in the content's own test (`test-fixtures/src/launch`).
+- **Dave's: a broken bottle a quarter of the six-hour watches, a spill a third** (0.96: a laden hand in canvas, in Tolla's
+  boots or on Stew's steel feet keeps theirs). Pieces with a `presence` are fixed in place (`Shards.isFixedInPlace`).
+- **The street's words changed a little**: the slate's great slabs are the footways, and the roadway between them is
+  granite setts. `/stuff/place/granite-setts` is the kind Market Street, Saxonberg and the testbed's yard now extend.
+- **The seat is `HygieneMixin.noteEntered`**, beside `noteLeftUnwashed`: `Commons` answers (`footwear()`, `holder()`) and
+  the body raises, so the producer census stays at 7. Raised from `Commons` itself it would have been an eighth.
+- **The holder is whoever holds the place's title**, an organization's proprietor for it, else the institution. The trope
+  wants a person who saw (`seen`): nobody thinks better of a guest they never saw.
+- **A sock is no shoe** (`Footing.isShod`), by the rule that already tells a sock from a boot: a knit that gives.
+- **The reference rule is the towpath cottage's** (`/world/terminus/law/`), not the testbed's: a pack ships a `law` only at
+  its own root, and ⚠ **nobody in the game can write a NEW law document** (the CMS makes scripts only).
+- `NormClause` and `normAt` hold their dimensions as a list, so the next one is a word and a check.
 
 **W8 — The wrist and the mechanism.** D25, D27, the rest of D26. Wrist slots and `wear --left|--right`; drift and
 the kind rows; `rate` retired; `Wristwatch`, `Stopwatch`, `Hourglass`, `AlarmClock` classes and testbed rows; the

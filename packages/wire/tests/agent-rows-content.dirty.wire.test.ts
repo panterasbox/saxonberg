@@ -9,14 +9,14 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, advanceWorldClock, declareFile, isOwnedTestWorld, measure, restartWorld } from '../src/harness';
+import { Session, advanceToHour, advanceWorldClock, declareFile, expectOk, isOwnedTestWorld, measure, plain, restartWorld, storedRows, uniqueHandle } from '../src/harness';
 
 export const DIRTY_REASON =
-  'restarts an owned world (step 10); the look-throughs themselves read and change nothing';
+  'restarts an owned world (step 10); wearables 12 and 17 hold the weather over Market Street, put drink in a player and set the hour, and 18 lends a player the towpath cottage; the look-throughs themselves read and change nothing';
 
 declareFile({
   file: 'agent-rows-content.dirty.wire.test.ts',
-  packs: ['platform', 'generic-objects', 'panterasbox-lounge', 'test-fixtures', 'transport', ],
+  packs: ['platform', 'generic-objects', 'panterasbox-lounge', 'eternal-city', 'morality-commons', 'test-fixtures', 'transport', ],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -198,4 +198,185 @@ suite('10 — restart (content)', () => {
       s.close();
     }
   }, 2_000_000); // ⚠ a restart under load outlasted 300 s on the first drive
+});
+
+// ───────────────────────── the ground in the launch world ─────────────────────────
+
+const STREET = '/world/eternal-city';
+const CORNER = '/world/eternal-city/place/corner';
+const BOTTLE = '/world/lounge/thing/shards/broken-bottle';
+const SPILL = '/world/lounge/thing/footing/spill';
+const FELL = /sprawling|out from under/;
+const CUT = /You step on broken glass\. It opens the sole of your foot\./;
+const squash = (t: string): string => plain(t).replace(/&quot;/g, '"').replace(/\s+/g, ' ').replace(/ ([;,.])/g, '$1').trim();
+
+/** One way, by one gait; everything the walker read of it. */
+async function crossing(s: Session, text: string): Promise<string> {
+  await s.drainProse();
+  const r = await s.cmd(text);
+  expectOk(r);
+  return squash(`${await r.said()} ${await s.listen(1_500, { sinceDrain: true })}`);
+}
+/** Put something on or take it off, and wait for it. */
+async function dressing(s: Session, text: string): Promise<void> {
+  const r = await s.cmd(text);
+  expectOk(r);
+  const step = r.notes.find((n) => n.kind === 'engagement-started') as { engagementId?: string } | undefined;
+  if (step?.engagementId) await s.awaitActivity(step.engagementId);
+}
+/** The hazards a room holds, there now or not. */
+const hazardsIn = (room: string, parcel: string): Promise<string[]> =>
+  ev(`${room}.getContents().filter((t) => MixinApi.isHazard(t)).map((t) => t.getTemplatePath()).sort()`, parcel);
+const leftHarms = (): number => storedRows('accountability_events').filter((r) => String(r.sessionId).startsWith('left:')).length;
+
+/** Move the clock to the next watch of the day in which `wanted` holds of the bottle and the spill. */
+async function watchWhen(bottle: boolean, spill: boolean): Promise<void> {
+  const ahead = await ev<number>(
+    `Array.from({ length: 80 }, (_, i) => i).findIndex((i) => { const t = (Math.floor(WorldClockApi.getNow().rawValue() / 21600) + i) * 21600 + 60; return ${byPath(BOTTLE)}.presentAt(t) === ${bottle} && ${byPath(SPILL)}.presentAt(t) === ${spill}; })`,
+    LOUNGE,
+  );
+  expect(ahead, 'there is such a watch').toBeGreaterThanOrEqual(0);
+  if (ahead === 0) return;
+  const now = await ev<number>('WorldClockApi.getNow().rawValue()', LOUNGE);
+  await advanceWorldClock(`${Math.ceil((Math.floor(now / 21600) + ahead) * 21600 + 120 - now)} seconds`);
+}
+
+suite('⭐ wearables 17 — the ground in the launch world', () => {
+  let newcomer: Session;
+
+  it('Market Street: the setts, the loose cobble and the wet are there to read, and nobody who walks comes to grief', async () => {
+    newcomer = await Session.open(uniqueHandle('ar-street'), { startLocation: CORNER });
+    expectOk(await newcomer.cmd('testharness weather-pin rain'));
+    let floor = squash(await newcomer.prose('look floor'));
+    for (let i = 0; i < 4 && !/Water stands in a film/.test(floor); i++) {
+      await advanceWorldClock('2h');
+      floor = squash(await newcomer.prose('look floor'));
+    }
+    console.log(`17, the street: ${floor}`);
+    expect(floor).toMatch(/granite, set as paving\./);
+    expect(floor).toMatch(/One cobble sits loose and proud of the rest, with a gap all round it\./);
+    expect(floor).toMatch(/Water stands in a film over the stone and takes the light\./);
+    // In the shoes they were issued, there and back in the rain, whatever the hour.
+    for (const way of ['east', 'east', 'west', 'west']) expect(await crossing(newcomer, `walk ${way}`), way).not.toMatch(FELL);
+    // …and with every lamp out.
+    for (const place of ['corner', 'middle']) {
+      const s = await Session.open(uniqueHandle('ar-lamp'), { startLocation: `${STREET}/place/${place}` });
+      expectOk(await s.cmd('testharness light pitch-black'));
+      s.close();
+    }
+    for (const way of ['east', 'west']) expect(await crossing(newcomer, `walk ${way}`), 'dark').not.toMatch(FELL);
+    // A run in the dark finds the cobble, or the wet.
+    expect(await crossing(newcomer, 'run east')).toMatch(FELL);
+    for (const place of ['corner', 'middle']) {
+      const s = await Session.open(uniqueHandle('ar-lamp'), { startLocation: `${STREET}/place/${place}` });
+      expectOk(await s.cmd('testharness light clear'));
+      s.close();
+    }
+    expectOk(await newcomer.cmd('testharness weather-unpin'));
+  }, 900_000);
+
+  it('the lounge: run into at night, drunk, in boots a size too big — nothing there to trip on', async () => {
+    await advanceToHour(23);
+    const s = await Session.open(uniqueHandle('ar-reveller'), { startLocation: BAR });
+    await measure(s, 'me', 1.75, 0.266);
+    await dressing(s, 'remove me:i:shoes:worn');
+    expectOk(await s.cmd('drop shoes'));
+    const said = plain(await s.prose('testharness garment /stuff/thing/armor/leather-boots 4')).replace(/&quot;/g, '"');
+    await dressing(s, `wear #${/"id":"([^"]+)"/.exec(said)![1]}`);
+    const me = String(((await s.query('me', { fields: 'ref' })) as Array<{ stuffId: string }>)[0]!.stuffId);
+    const bac = await ev<number>(`(StuffApi.findById('${me}').introduceToxin('alcohol', 110), StuffApi.findById('${me}').getBAC().rawValue())`, LOUNGE);
+    console.log(`17, blood alcohol ${bac}`);
+    expect(bac).toBeGreaterThan(0.12);
+    const run = await crossing(s, 'run south');
+    console.log(`17, the lounge: ${run}`);
+    expect(run).toMatch(/lounge/i);
+    expect(run).not.toMatch(FELL);
+    expect(squash(await s.prose('look floor'))).not.toMatch(/broken|spilled|cobble/i);
+    expect(await hazardsIn(`StuffApi.findById('${me}').getContainer()`, LOUNGE), 'it lists none').toEqual([]);
+    s.close();
+  }, 900_000);
+});
+
+suite('⭐ wearables 18 — a house rule: shoes off', () => {
+  const COTTAGE = '/world/terminus/city/wharfside/cottage';
+  const TOWPATH = '/world/terminus/country/valley-road/towpath';
+  const REALM = '/world/terminus';
+
+  it('in shoes and out of them, both walk in; the holder thinks better of the one who took them off', async () => {
+    const clerk = await at(TOWPATH, uniqueHandle('ar-clerk'), [REALM]);
+    const town = await ev<unknown>(`ParcelApi.coveringParcelOfSync('${COTTAGE}').getOwner()`, REALM, clerk);
+    const holder = await Session.open(uniqueHandle('ar-holder'), { startLocation: `${COTTAGE}/place/room`, wizard: true, committees: [REALM], parcels: [COTTAGE] });
+    const id = async (s: Session): Promise<string> => String(((await s.query('me', { fields: 'ref' })) as Array<{ stuffId: string }>)[0]!.stuffId);
+    const host = await id(holder);
+    const regard = async (of: string): Promise<number> => ev<number>(`StuffApi.findById('${host}').regardFor(StuffApi.findById('${of}'))`, REALM, holder);
+    try {
+      expectOk(await holder.cmd('testharness light lit'));
+      const came: Array<{ said: string; regard: number }> = [];
+      for (const shod of [true, false]) {
+        const s = await Session.open(uniqueHandle('ar-caller'), { startLocation: TOWPATH });
+        if (!shod) await dressing(s, 'remove me:i:shoes:worn');
+        const me = await id(s);
+        const said = await crossing(s, 'go door');
+        await new Promise((r) => setTimeout(r, 3_000));
+        came.push({ said, regard: await regard(me) });
+        expect(await ev<boolean>(`StuffApi.findById('${me}').getContainer() === StuffApi.findById('${host}').getContainer()`, REALM, holder), 'let in').toBe(true);
+        s.close();
+      }
+      console.log(`18: ${JSON.stringify(came)}`);
+      expect(came.map((c) => c.regard)).toEqual([0, 2]);
+      for (const c of came) expect(c.said).toMatch(/cottage/i);
+    } finally {
+      await holder.cmd('testharness light clear');
+      await ev(`ParcelApi.transfer('${COTTAGE}', ${JSON.stringify(town)}).then(() => 1)`, COTTAGE, holder);
+      holder.close();
+      clerk.close();
+    }
+  }, 600_000);
+});
+
+suite("⭐ wearables 12 — Dave's floor, and who comes to grief on it", () => {
+  it('the bottle is there to read, in its watch and not in another', async () => {
+    expect(await hazardsIn(byPath(BAR), LOUNGE)).toEqual([SPILL, BOTTLE]);
+    await watchWhen(true, false);
+    const floor = squash(await founder.prose('look floor'));
+    console.log(`12, the floor: ${floor}`);
+    expect(floor).toMatch(/Old boards, sticky by the bar\./);
+    expect(floor).toMatch(/A broken bottle lies in pieces by the stools\./);
+    expect(floor).not.toMatch(/Something has been spilled/);
+    console.log(`12, the room: ${squash(await founder.prose('look here'))}`);
+  }, 900_000);
+
+  it('⭐ nobody who works there is cut or slips, whoever is on; a guest in shoes is not; a bare foot is, and nobody is blamed', async () => {
+    const staff = await ev<Record<string, { spill: boolean; glass: boolean }>>(
+      `Object.fromEntries(['tolla','ambrose','wren','bev','jory','dave','stew'].map((n) => StuffApi.findByTemplatePath('/world/lounge/agent/' + n)).filter(Boolean).map((b) => [b.getTemplatePath().split('/').pop(), { spill: b.stepClears(${byPath(SPILL)}, 'walk'), glass: b.stepClears(${byPath(BOTTLE)}, 'walk') || b.footOpenToEdge() === null }]))`,
+      LOUNGE,
+    );
+    console.log(`12, the staff: ${JSON.stringify(staff)}`);
+    expect(Object.keys(staff).length).toBeGreaterThanOrEqual(6);
+    for (const [who, kept] of Object.entries(staff)) expect(kept, who).toEqual({ spill: true, glass: true });
+
+    const s = await Session.open(uniqueHandle('ar-guest'), { startLocation: BAR });
+    expect(await crossing(s, 'walk south')).not.toMatch(FELL);
+    const shod = await crossing(s, 'walk north');
+    expect(shod).not.toMatch(CUT);
+    expect(shod).not.toMatch(FELL);
+    await crossing(s, 'walk south');
+    await dressing(s, 'remove me:i:shoes:worn');
+    const before = leftHarms();
+    const bare = await crossing(s, 'walk north');
+    console.log(`12, barefoot: ${bare}`);
+    expect(bare).toMatch(CUT);
+    await new Promise((r) => setTimeout(r, 2_000));
+    expect(leftHarms(), 'on nobody').toBe(before);
+    s.close();
+  }, 600_000);
+
+  it('…and in another watch its sentence is gone', async () => {
+    await watchWhen(false, true);
+    const floor = squash(await founder.prose('look floor'));
+    console.log(`12, another watch: ${floor}`);
+    expect(floor).toMatch(/Old boards, sticky by the bar\./);
+    expect(floor).not.toMatch(/bottle/);
+    expect(floor).toMatch(/Something has been spilled here/);
+  }, 900_000);
 });

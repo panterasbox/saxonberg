@@ -1,0 +1,5 @@
+# Market Street in the rain. A walk holds in any shoe and on a bare foot,
+# whatever the light; a run in the dark, or in drink, may not.
+extends: /stuff/thing/footing/wet-stone
+data:
+  difficulty: 0.65

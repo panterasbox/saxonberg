@@ -1,0 +1,28 @@
+# The house rules of the towpath cottage — ⭐ the reference example of a rule
+# about shoes: `footwear: off` (the other word is `required`). Nobody is
+# stopped at the door for keeping theirs on; whoever holds the cottage thinks
+# better of a guest who takes them off.
+#
+# ⚠ Shipped at the pack's root (`/world/terminus/law/`), as the Sump's is: a
+# pack ships a `law` document only at `<root>/law/<file>`. The cottage's
+# parcel walks up to it, whoever holds the cottage.
+title: House Rules of the Towpath Cottage
+instrument: prohibition
+status: draft
+version: v0
+enactment:
+  process: proprietary
+  body: the Terminus municipality
+  when: ""
+  deliberation:
+    - docs/subsystems/sanitation.md § the commons (house-rule norms)
+articles:
+  - id: "1"
+    title: The door
+    provisions:
+      - id: "1.1"
+        text: >-
+          Shoes off at the door, please.
+        enforcement: norm
+        norm: { footwear: off, at: /world/terminus/city/wharfside/cottage }
+        deliberation: [wearables requirements § The tropes it plays — the honored custom]

@@ -36,6 +36,14 @@ describe('the shipped house rules (D143)', () => {
     expect(sump.getNorms()[0]?.getRef().text).toBe('Nobody here minds the state of the restroom.');
   });
 
+  it('⭐ the towpath cottage asks for shoes off, and of nowhere else', () => {
+    const [rule, ...rest] = cat()
+      .parse(shipped('test-fixtures/content/law/towpath-cottage-house-rules.yaml'), '/world/terminus/law/towpath-cottage-house-rules')
+      .getNorms();
+    expect(rest).toEqual([]);
+    expect([rule?.getFootwear(), rule?.getUpkeep(), rule?.getStaffWash(), rule?.getAt()]).toEqual(['off', null, null, '/world/terminus/city/wharfside/cottage']);
+  });
+
   it('P29: a norm sets no setting, pays nothing, schedules nothing', () => {
     const law = cat().parse(shipped('panterasbox-lounge/content/law/house-rules.yaml'), '/world/lounge/law/house-rules');
     expect([law.getParameters(), law.getAwards(), law.getSchedule()]).toEqual([[], [], []]);
