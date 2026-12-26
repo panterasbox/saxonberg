@@ -380,6 +380,14 @@ describe('DormWarren — waking in your own room (#303)', () => {
     expect((lobby as unknown as Ways).getExit('up')).toBeDefined();
   });
 
+  it('⭐ two people let into one unit at once go into one room', async () => {
+    const k1 = seedUnit(1, 1);
+    await bootRegistries();
+    const w = await warren();
+    const [a, b] = await Promise.all([w.admit(k1), w.admit(k1)]);
+    expect(a === b).toBe(true);
+  });
+
   it('⭐ two people waking on one floor at once share its corridor, and each unit has its one door', async () => {
     const keys = [seedUnit(1, 1), seedUnit(1, 2)];
     await bootRegistries();

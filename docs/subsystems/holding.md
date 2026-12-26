@@ -122,7 +122,7 @@ player's own place. So:
   hung by `standFrontage(…)` from the institution's `onCreate`, which does not
   wait for them. Code that needs them hung awaits `frontageStands()`.
 
-⚠ Two things now happen at once, so each is made once: `ensureNode`,
+⚠ Two things now happen at once, so each is made once: `admit`, `ensureNode`,
 `ensureEntry` and the entry door's mint hand a second asker the one already
 under way. A node's wiring may stand another node up only toward the entrance,
 or it would wait for itself. A SHIP is not split this way: her rooms stand with

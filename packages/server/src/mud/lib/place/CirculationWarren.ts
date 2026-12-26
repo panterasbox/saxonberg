@@ -136,6 +136,8 @@ export abstract class CirculationWarren extends Warren {
    * whenever the keyway cache is rebuilt.
    */
   private _entryDoors: Map<string, Door> = new Map();
+  /** Holdings standing up, by key: two people at one gate go into one house. */
+  private _holdingsRising: Map<string, Promise<MemberStuff>> = new Map();
   /** Entry doors being minted, by holding key: both sides ask for the one door. */
   private _doorsRising: Map<string, Promise<Door>> = new Map();
   /** Circulation rooms standing up, by node id: whoever else wants one waits for it whole. */
@@ -383,8 +385,16 @@ export abstract class CirculationWarren extends Warren {
    * level down, D16) answers its own entry.
    */
   public async admit(key: string): Promise<MemberStuff> {
+    const rising = this._holdingsRising.get(key);
+    if (rising !== undefined) return rising;
     const cached = this._holdingsByKey.get(key);
     if (cached && !cached.isDestroyed()) return this.entryRoomOf(cached);
+    const standing = this.standHolding(key).finally(() => this._holdingsRising.delete(key));
+    this._holdingsRising.set(key, standing);
+    return standing;
+  }
+
+  private async standHolding(key: string): Promise<MemberStuff> {
     const holding = await this.standUpHolding(key);
     await this.wireHubExit(holding);
     this._holdingsByKey.set(key, holding);
