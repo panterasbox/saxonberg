@@ -749,7 +749,8 @@ suite.skipIf(!isOwnedTestWorld())('culture-language — the blocking drive', () 
     const guest = await Session.guest();
     opened.push(guest);
     const score = await read(guest, 'score');
-    const surname = /^Guest (\w+)/.exec(score)?.[1] ?? '';
+    // Not anchored: on a busy world the welcome can still be arriving.
+    const surname = /\bGuest ([A-Z]\w+)/.exec(score)?.[1] ?? '';
     note(`17: the guest → ${score.slice(0, 40)}`);
     expect(terminusBank().surname.has(surname), `'${surname}' is a Terminus surname`).toBe(true);
     guest.close();
