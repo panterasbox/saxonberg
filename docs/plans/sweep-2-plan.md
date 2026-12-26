@@ -795,6 +795,60 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   `lint:test-content` named a shipped place in W4's classifier fixture; it names the testbed's. `lint:silent-catch`
   fell 958 → 957.
 
+- **D75 — the slot is a fact on the body, and K1 is kept from it (build W7).** The plan had `player.body` *written* by
+  `registerAvatar` / `unregisterAvatar`; a written keeper rebuilds from its source, and the maps being retired WERE the
+  source. So the two acts (D9: unchanged — first wins, only the holder gives it up) now set `Avatar.slotHeld` and K1 is
+  *derived* from it: a reload of the logic or of the keepers loses nobody, and D5 holds every writer. An account's bodies
+  are one bucket (`u:<account>`), so `avatarsOfUser` no longer answers nobody when the body stood up last leaves first
+  (a latent hole of the two maps). `who` lists people in the order they came online: a player who dropped and returned is
+  last, where they kept their place before. `KeptIndex.set` moves only the keys that changed, so a rename keeps a place.
+- **D76 — K3 is declared on `ConnectionLogic`, not `PlayerLogic` (build W7).** The fire and residency ticks load beneath the
+  avatar's class; importing `PlayerApi` there broke load for `seed-repoint.test.ts` (*VisibleMixin is not a function*).
+  Its keys are `here` / `away` (each also with the place's id): `here` is somebody driving a body there, `away` a parked
+  body whose player is in a circle. The ticks are given field places only. ⚠ They used to read each holder's room
+  bare, which the boundary refuses for a body in a circle, so one player in a circle ended the fire, weather and storm
+  ticks for everybody; they no longer meet one. Residency asks for the circles' places too, as before.
+- **D77 — a parked body's answer rests on the body worn, and `SandboxLogic` tells it (build W7, risk 8).** It alone knows
+  which body is worn: at the crossing, a drop in there, a return and a quit it calls `Avatar.noticePlayerElsewhere`, across
+  the boundary. Weighed: an "also re-ask" member on the declaration (new substrate for one consumer).
+- **D78 — `KeptApi.touch` admits a thing still being made (build W7).** The D5 rule put `touch(this)` in setters that
+  constructors and factories call on a raw newborn, whom the gate refused (a `Login` could not be built). An unregistered
+  subject is admitted and answers nothing; its create reports it.
+- **D79 — K4 is derived from the streams, and holds every one (build W7).** The stream reports its phase and program through
+  one write each, and its restore. `''` is there because Court Day is told to every host with a stream, on the air or
+  not, as shipped (an overlay is open before the broadcast). Whether the person is online is asked per stream read.
+  Read across the boundary, because `look` in a circle asks it.
+- **D80 — the country is the body's answer (build W7, Q6).** `ConnectionApi.originOf(playerId)` walked every socket for one
+  holder; `HasInteractive.getConnectionCountry()` reads the body's own (a parked body the worn one's), and the static is
+  gone. A guest's row now shows that guest's country: every guest has the same empty player id, so it showed the first's.
+- **D81 — Q11 is two counts (build W7).** `PersistApi.count` (new; the store had none) counts the avatar rows written since
+  the cutoff, and how many of the online those already are. Nothing is fetched.
+- **D82 — the relays hold the subscriptions (build W7, G8).** `PresenceRelay` holds the four presence subscriptions and the
+  notice's rate limiter and hands each transition to `SocialLogic.relayPresence` and `PresenceLogic.relayRoster` — both
+  were the same question. The standing engine's login and sign-out subscriptions are on `LaborStandings`, not
+  `LedgerStandings`: it already claims an event lock that needs the registry, which the ledger's need runs before.
+- **D83 — the line that drops while its body is arriving (build W7).** Reproduced by unit test, both halves: the entry
+  announced an arrival after its own drop and cancelled the held window, and the window itself refused to end a session
+  that never started. `enter` now asks after each await whether anybody is still on the line, and the window ends either.
+  Two neighbors on the same ground: a line that goes while the body is still being stood up was handed it anyway (nobody
+  on it, for good), and a login that claimed a dropped body and never came to it left it without its window.
+  ⚠ The check is a module function: a method called on a destroyed body is inert and reads as *still here*.
+- **D85 — a timer calls from no logic's frame (build W7).** `occupiedPlaces` is gated to the ticks that need it, and the
+  scheduled eviction sweep called it from the schedule's own closure: refused, caught, logged — residency's keep-alive
+  off, with every unit test green because each spied the read. The first world boot said so. The firing goes through
+  `ResidencyApi` now, as the spawn sweep's did, and a test runs the timer's own closure over a real body.
+- **D86 — the sign-out line names who left (build W7).** The drive's step 5 heard *something has left the game*: the body
+  is out of the world while the relay still awaits each viewer's rule, and the name was read last. Who left, as each
+  viewer knows them, is read when the event is heard. A race, so how often a viewer read it varied.
+- **D84 — what still reads everybody online, and why (build W7).** `who` and the roster card, the stats poll, `broadcast`, the
+  presence and roster relays, the test world's purge: everybody is the answer. `court contest` asks each person online
+  whether they are in the jury pool: tenure passes with time, so no event could keep it (`LEGIT`, a changed verdict).
+  `tellAuthorities` waits for K9 (W9) and `committeeMembersOf` for Q9 (W10), still `sweep-2`. ⚠ **Residual, named:**
+  `PlayerApi.findAvatarByName` still ranks every LOADED body by the words of its name — a fuzzy match with ties, which no
+  exact key answers. It iterates a keeper, so `lint:set-scans` no longer sees it (its `sweep-5` line went stale with the
+  map, as D28's did); it is sweep-5's, recorded here. A ship's "is anybody aboard" is not moved: it counts held bodies
+  too, who are not online, and reads her own rooms.
+
 ## Host placement
 
 | thing | host | what composing it claims | hosts that answer yes |
@@ -1005,6 +1059,16 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
 - **W7 — who is online.** K1, K2, K3, K4, Q6, Q7, Q11; every consumer in the census
   moved; `PresenceLogic`'s and `StandingApi`'s subscription handles off the singletons (held by `PresenceRelay`,
   which already arms them, and by a standings Idea); (K10 not built — PG2.) *Drive:* 1–5, 11, 31, 4, 39.
+  ✅ **Done (build W7, `e6c86ffcc2`, `6fb435b4b6` + the sign-out line and the drive).** K1–K4, Q6, Q7, Q11 and every consumer (D75–D84). `lint:set-scans` lines 421 → 400, of
+  them `sweep-2` 49 → 33; `lint:logic-state` baseline 275 → 263, `SocialLogic` green again. Surprise: a tick's own
+  timer was refused by the gate its reads now carry (D85), seen only by booting. Each keeper's test recounts it, and fails
+  with any one of its writes removed. `test:near` 1246 files: `check-soak-drives` (until W12), and two that pass alone (a
+  same-millisecond forums flake, a 5 s timeout under load). World (`reset:db`, 2019): `platform-smoke` 9/10 (the stale
+  `/platform/help` step), `identity-kernel` green, `avatar-family` 5/6 (step 4, #378), `stream-arrival` 8/9 (step 7),
+  `forums` all green, `hiring.dirty` 19/19, `sweep-2.dirty` 13/13, `court.dirty` 14/18: 11, 12 and 16 follow from one line no
+  source says any more (*Open polls:*), and 13's last check tells two polls apart by a number paths made per-parent — W10
+  reads that file. ⚠ #378 is wider than its title: EVERY command inside a circle ends in an error, `go out` with it, so a
+  player who steps in can leave only by signing out. Not this wave's path (`LaborLogic.played`), not fixed.
 - **W8 — character select (#303, #68).** D13, in the order the probe ranks. *Acceptance:* under 5 s for both
   places on the wire box; step 40's light. *Drive:* 38, 40.
 - **W9 — work and money.** K6, K7, K8, K9, K11, I4, Q2 (hires, claims), Q3; #392 (`issueHouseCardImpl` moves below
@@ -1117,6 +1181,8 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
 4. **A guest who returns (D71).** Step 8 reads *on return the gear is kept*. Nothing a guest wore is left on the floor now,
    but a guest has no record, so what comes back is a new guest in the plain outfit, not the one who left. Keeping a
    guest's gear for real means keeping a record for guests, which the front door says we do not. Built as the first.
+5. **The order of `who` (D75).** People are listed in the order they came online, so somebody who dropped and came back is
+   listed last; before, they kept their place. No line changes. Say so if the old order mattered.
 
 ## Deferred seams
 
