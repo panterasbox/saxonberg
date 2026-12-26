@@ -45,7 +45,7 @@ export type EatOutcome =
       /** Out of a dish (which is kept) or off the food itself. */
       fromDish: boolean;
       /** What was eaten, article and all: a blend's own words (`a thick brown
-       * stew`), or the food itself (`the lean loaf`). */
+       * stew`), a portion (`a slice of red pizza`), or the food itself. */
       what: string;
       /** The food's presentation, captured before the last of it is gone. */
       foodName: string;
@@ -154,7 +154,10 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (!MixinApi.isTangible(food) || !material || !MixinApi.hasEdibility(material)) {
         return { ok: false, reason: 'not-edible' };
       }
-      const bite = new Bite(food.getMass().rawValue(), material, 'portion');
+      // ⭐ A whole is eaten a portion at a time, cut or not; one bigger than a
+      // sitting is a bite off it like any other joint.
+      const whole = MixinApi.isPortioned(food) && food.getPortions() > 1 ? food : null;
+      const bite = new Bite(whole?.portionKg() ?? food.getMass().rawValue(), material, 'portion');
       if (!roomFor(bite.litres)) return { ok: false, reason: 'too-full' };
       const wentDown = mouthful();
       // The food synthesizes its own payload (`Fresh.ingestPayload`) — the
@@ -165,8 +168,9 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
       BulkableApi.ingestSolid(self, material, bite.litres, payload, bite.kg);
       const utensil = this.claimUtensil(utensils);
       this.leaveCrumbs(utensil !== null);
-      const what = food.presentationPhrase().definite();
-      const foodName = food.getPresentation();
+      const portion = whole !== null && bite.kg >= whole.portionKg() ? whole.portionPhrase().indefinite() : null;
+      const what = portion ?? food.presentationPhrase().definite();
+      const foodName = portion ?? food.getPresentation();
       await food.takeBite(bite.kg);
       return { ok: true, fromDish: false, what, foodName, utensil, ...wentDown };
     }

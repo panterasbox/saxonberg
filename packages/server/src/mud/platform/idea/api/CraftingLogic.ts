@@ -70,6 +70,7 @@ import type { BulkSlot, BulkPayload } from '../../../lib/bulk/Bulkable';
 import type { CompositionEntry } from '../../../lib/material/Material';
 import type { Burner } from '../../../lib/fire/Burner';
 import type { Tooled } from '../../../lib/craft/Tool';
+import type { Portioned } from '../../../lib/craft/Portioned';
 import type { PricedOffer } from '../../../lib/commerce/PricedOffer';
 import type { PartLine, JointState, Assembled, Bill } from '../../../lib/craft/Assembled';
 import type { Durable, MendRecord } from '../../../lib/material/Durable';
@@ -233,6 +234,8 @@ interface MatchedItemInput {
   count: number;
   /** True ⇒ quantity debit (stack); false ⇒ destruct the whole Tangible. */
   stack: boolean;
+  /** True ⇒ `count` portions off a cut whole, which stays (food-and-drink D31). */
+  portion?: true;
   /** The source's grade (joins the weakest-link derivation). */
   grade: Grade;
   /** The source's Material (flows onto a tangible output's primary). */
@@ -1083,8 +1086,13 @@ function pickItemInputs(
   claimedUnits: Map<Stuff, number>,
   brandPath: string | null,
   preferred: Stuff | null = null,
+  divides = false,
 ): MatchedItemInput[] | null {
-  const eligible = items.filter((i) => i.quantity - (claimedUnits.get(i.stuff) ?? 0) > 0);
+  // ⭐ A cut whole is as many as its portions: *one cheese* is a wedge.
+  const cutWhole = (c: ItemCandidate): (Stuff & Portioned) | null =>
+    divides && MixinApi.isPortioned(c.stuff) && c.stuff.isCut() && c.stuff.getPortions() > 1 ? c.stuff : null;
+  const held = (c: ItemCandidate): number => cutWhole(c)?.getPortionsLeft() ?? c.quantity;
+  const eligible = items.filter((i) => held(i) - (claimedUnits.get(i.stuff) ?? 0) > 0);
   if (eligible.length === 0) return null;
   eligible.sort((x, y) => {
     // ⭐ The named target first, ahead of everything: an act performed on
@@ -1110,9 +1118,10 @@ function pickItemInputs(
   let kg = 0;
   for (const cand of eligible) {
     if (slot.isFilledBy(pieces, kg)) break;
-    const avail = cand.quantity - (claimedUnits.get(cand.stuff) ?? 0);
+    const avail = held(cand) - (claimedUnits.get(cand.stuff) ?? 0);
     if (avail <= 0) continue;
-    const each = MixinApi.isTangible(cand.stuff) ? cand.stuff.getMass().rawValue() : 0;
+    const whole = cutWhole(cand);
+    const each = whole?.portionKg() ?? (MixinApi.isTangible(cand.stuff) ? cand.stuff.getMass().rawValue() : 0);
     let take = 0;
     while (take < avail && !slot.isFilledBy(pieces, kg)) {
       take++;
@@ -1124,6 +1133,7 @@ function pickItemInputs(
       stuff: cand.stuff,
       count: take,
       stack: MixinApi.isStackable(cand.stuff),
+      ...(whole !== null ? { portion: true as const } : {}),
       grade: cand.grade,
       material: cand.material,
     });
@@ -1619,6 +1629,7 @@ function steepedItem(
  * whichever route cooked them; a massless unit falls back to a serving.
  */
 function matchedItemKg(m: MatchedItemInput): number {
+  if (m.portion && MixinApi.isPortioned(m.stuff)) return m.stuff.portionKg(m.count);
   const unitKg = MixinApi.isTangible(m.stuff) ? m.stuff.getMass().rawValue() : 0;
   return unitKg > 0 ? unitKg * Math.max(0, m.count) : itemPartKg(m.material, m.count);
 }
@@ -1779,6 +1790,17 @@ function stampBatch(target: BatchTarget, batch: Batch): Grade {
     if (MixinApi.isFresh(piece)) piece.setImparted(impartedTo(piece, batch));
     if (recipe && batch.choices.length > 0 && MixinApi.isVisible(piece)) {
       piece.setShortDescription(recipe.calledWith(piece.presentationPhrase().bare(), batch.choices));
+    }
+    const portions = recipe?.getPortions() ?? null;
+    if (portions !== null) {
+      if (!MixinApi.isPortioned(piece)) {
+        throw new Error(
+          `CraftingLogic: '${recipe!.getRecipeId()}' makes ${portions.count} portions, and its output ` +
+            `'${recipe!.getOutputTemplate()}' is not a food that divides`,
+        );
+      }
+      piece.setPortions(portions.count);
+      piece.setPortionNoun(portions.noun);
     }
     // ⚠ The silent half rides the discrete transform too, or curing a
     // contaminated cut would quietly clean it.
@@ -2348,7 +2370,7 @@ async function applyTangibleOutput(
     if (!MixinApi.isTangible(m.stuff)) continue;
     const unitKg = m.stuff.getMass().rawValue();
     // A stack's mass is per-unit (the stack is `quantity` instances).
-    totalKg += m.stack ? unitKg * m.count : unitKg;
+    totalKg += m.portion ? matchedItemKg(m) : m.stack ? unitKg * m.count : unitKg;
   }
   // ⭐⭐ **An authored `outputMaterial` wins; otherwise the stock's flows.**
   // The field existed and the edible and bulk paths already read it; the
@@ -2465,6 +2487,10 @@ async function applyTangibleOutput(
     const from = fromStuff.getMadeFrom();
     if (from) output.setMadeFrom(from);
   }
+  // ⭐ …and how it was divided: a cut wheel salted is the same cut wheel.
+  if (recipe.getCure() !== null && fromStuff !== null && MixinApi.isPortioned(fromStuff) && MixinApi.isPortioned(output)) {
+    output.divideLike(fromStuff);
+  }
 }
 
 /** What food keeps of the fire: the water in it boils, and holds it there. */
@@ -2529,7 +2555,7 @@ async function applyEdibleOutput(output: Stuff, recipe: Recipe, w: Working): Pro
  * `onDestruct` path. Mismatches are programmatic conservation breaches →
  * throw (feasibility was already checked).
  */
-function consumeItemInputs(matched: MatchedItemInput[]): void {
+async function consumeItemInputs(matched: MatchedItemInput[]): Promise<void> {
   for (const m of matched) {
     if (m.stack) {
       if (!MixinApi.isStackable(m.stuff)) {
@@ -2546,6 +2572,13 @@ function consumeItemInputs(matched: MatchedItemInput[]): void {
       }
       if (q === m.count) StuffApi.destruct(m.stuff);
       else m.stuff.setQuantity(q - m.count);
+    } else if (m.portion) {
+      if (!MixinApi.isPortioned(m.stuff) || m.stuff.getPortionsLeft() < m.count) {
+        throw new Error(
+          'CraftingLogic: conservation breach — a cut whole is short of the portions drawn from it',
+        );
+      }
+      await m.stuff.takePortion(m.count);
     } else {
       if (m.count !== 1) {
         throw new Error(
@@ -3979,6 +4012,8 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
         claimedUnits,
         brandPath,
         req.target ?? null,
+        // A cure is worked on the thing itself, whole: a salted wheel is that wheel.
+        recipe.getCure() === null,
       );
       if (!picks) return short(fill);
       matchedItems.push(...picks.map((p) => ({ ...p, slotName: inSlot.slot })));
@@ -4239,7 +4274,7 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
     worked,
   );
   consumeBulkInputs(matched);
-  consumeItemInputs(matchedItems);
+  await consumeItemInputs(matchedItems);
   pourBack(back);
 
   // The residue output (fermentation P11/D12): conservation's other
@@ -4353,7 +4388,7 @@ async function repairImpl(req: RepairRequest): Promise<RepairOutcome> {
     }
     return { ok: false, reason: 'insufficient-input', detail: 'nothing-to-repair' };
   }
-  consumeItemInputs(m.stock.draws());
+  await consumeItemInputs(m.stock.draws());
   // The whole is as good as its worst line (weakest link).
   if (assembled && MixinApi.isAssembled(item) && MixinApi.isGraded(item)) {
     const lines = item.getParts();
@@ -5633,7 +5668,7 @@ async function fitImpl(req: FitRequest): Promise<FitOutcome> {
   const carried = carriedState(part);
   const partCondition = MixinApi.isDurable(part) ? part.getWearCondition() : undefined;
   const makerId = maker.getIdentityPath() ?? '';
-  consumeItemInputs([
+  await consumeItemInputs([
     {
       stuff: part,
       count: k,

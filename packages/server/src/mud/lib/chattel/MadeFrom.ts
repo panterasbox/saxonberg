@@ -86,13 +86,19 @@ export function MadeFromMixin<TBase extends MixinConstructor<Stuff>>(
     // its owner through `castInto`), or a plumbed room standing up its own
     // pipe run, which is NOBODY's (controller-liquidity W15: the drive found
     // the bar's run titled to whoever ordered the drink that first read
-    // the tap — rung 3, the acting person where they stand).
+    // the tap — rung 3, the acting person where they stand), or a whole food
+    // a portion is taken off, whose slice is as titled as it is
+    // (food-and-drink D69: a slice of somebody's pizza is theirs).
     // ⭐ And only of a thing not yet placed anywhere (controllers-are-io
     // D25): a class merely declaring the mould marker can name the maker
     // of what it just minted, never of a good already in the world.
     @CallSecurity(
       SecurityPolicies.AllOf(
-        SecurityPolicies.AnyOf(SecurityPolicies.FromMixin(Mixins.Mould), SecurityPolicies.FromMixin(Mixins.Plumbed)),
+        SecurityPolicies.AnyOf(
+          SecurityPolicies.FromMixin(Mixins.Mould),
+          SecurityPolicies.FromMixin(Mixins.Plumbed),
+          SecurityPolicies.FromMixin(Mixins.Portioned),
+        ),
         SecurityPolicies.Custom(
           (_caller, target) =>
             !MixinApi.isContainable(target as Stuff) ||

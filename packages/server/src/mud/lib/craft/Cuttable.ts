@@ -80,7 +80,9 @@ export type CutBegin =
   /** The ice saw set to the ice — a hole for a line, or the grid. */
   | { kind: 'ice'; hole: boolean }
   /** ⭐ A felled bole cross-cut — one length of round timber off it (D14: it was `fell bole`). */
-  | { kind: 'length'; bole: Stuff };
+  | { kind: 'length'; bole: Stuff }
+  /** A whole food being divided (`PortionedMixin`): done at once, so nothing is said yet. */
+  | { kind: 'portions' };
 
 /** The kernel `cut`'s done facts. */
 export type CutDone =
@@ -96,6 +98,11 @@ export type CutDone =
   | { kind: 'length'; timber: Stuff; bole: Stuff; left: number }
   /** The last length: the bole is gone (`boleName`, named before it went). */
   | { kind: 'last-length'; boleName: string }
+  /**
+   * ⭐ A whole food in portions: `count` of a `noun` (`portions`, said many),
+   * the food by its own word; `ragged` when there was no knife.
+   */
+  | { kind: 'portions'; what: string; count: number; noun: string; portions: string; ragged: boolean }
   /** The thing was gone by the time the cut landed — nothing to say. */
   | { kind: 'gone' };
 
@@ -122,7 +129,9 @@ export type CutRefusal =
   | ActRefusal<'open'>
   // a felled bole (trade-forestry `Bole`)
   | ActRefusal<'no-felling-axe'>
-  | ActRefusal<'bole-spent'>;
+  | ActRefusal<'bole-spent'>
+  // a whole food (`PortionedMixin`)
+  | ActRefusal<'already-cut', { portions: string }>;
 
 /** The kernel `cut`'s plan. */
 export type CutPlan = ActPlan<CutBegin, CutDone, CutRefusal>;

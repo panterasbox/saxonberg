@@ -351,7 +351,6 @@ const P = {
   homeField: '/world/terminus/eternal/campus-field/place/home-field',
   saltSpring: '/world/terminus/hills/rejection/place/salt-spring',
   upperBench: '/world/terminus/country/hearts-delight/bench-field/place/upper-bench',
-  cheeseRoom: '/world/terminus/country/hearts-delight/creamery/place/cheese-room',
   quay: '/world/terminus/city/wharfside/bank',
   goodsYard: '/world/terminus/city/goods-yards/yard',
   estuaryMouth: '/world/terminus/coast/estuary/estuary-mouth',
@@ -466,13 +465,6 @@ const ACTS: Act[] = [
   { key: 'rinse', at: SQUARE, cmd: () => 'rinse' },
   { key: 'transfuse', at: P.ward, stage: typed('get syringe'), cmd: () => 'transfuse me from saline' },
   { key: 'pump', at: P.smithy, stage: typed('light forge'), cmd: () => 'pump forge' },
-  {
-    key: 'split',
-    at: P.cheeseRoom,
-    hand: [['wheel', '/trade/dairying/thing/wheel']],
-    stage: typed('get knife'),
-    cmd: (id) => `split #${id.wheel} with knife`,
-  },
   {
     key: 'plant',
     at: SQUARE,

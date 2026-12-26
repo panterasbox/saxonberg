@@ -1,17 +1,18 @@
 /**
- * ⭐ The wheel (dairy D9, D10): it ripens by its own temperature, it divides
- * with an EDGE (the kernel's `Splittable` shape), a wedge is the wheel
+ * ⭐ The wheel (dairy D9, D10): it ripens by its own temperature, it is cut
+ * into wedges as every whole food is (`PortionedMixin`), a wedge is the wheel
  * smaller, and the taste names the milk it was made from.
  */
 import '@saxonberg/server/test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Wheel from '../thing/Wheel';
-import Provision from '@saxonberg/server/mud/platform/thing/Provision';
+import PortionedFood from '@saxonberg/server/mud/platform/thing/PortionedFood';
 import Good from '@saxonberg/server/mud/lib/stuff/Good';
 import { Idea } from '@saxonberg/server/mud/lib/stuff/Idea';
 import { ContainerMixin } from '@saxonberg/server/mud/lib/spatial/Container';
 import { ToolMixin } from '@saxonberg/server/mud/lib/craft/Tool';
-import { ConstructedMixin } from '@saxonberg/server/mud/lib/material/Constructed';
+import { ContainableMixin } from '@saxonberg/server/mud/lib/spatial/Containable';
+import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { Grade } from '@saxonberg/server/mud/lib/craft/Grade';
@@ -26,15 +27,14 @@ import { standUp, tearDown, at, DAY } from './world';
 class TestRoom extends ContainerMixin(Idea) {
   static _mixinName = 'DairyWheelTestRoom';
 }
-class TestTool extends ToolMixin(ConstructedMixin(Good)) {
-  static _mixinName = 'DairyWheelTestTool';
-}
+class Shelf extends ContainerMixin(ContainableMixin(Idea)) {}
+class TestTool extends ToolMixin(Good) {}
 
 const mat = (p: string): Material => StuffApi.findByTemplatePath<Material>(p)!;
 
-function tool(form: string): Stuff & Tooled {
+function knife(): Stuff & Tooled {
   const t = makeStuff(() => new TestTool());
-  t.setConstructionForm(form);
+  t.setCapabilities(['cutting']);
   return t as unknown as Stuff & Tooled;
 }
 
@@ -44,7 +44,9 @@ function wheel(materialPath: string): { wheel: Wheel; room: TestRoom } {
   w.setGrade(Grade.of('fine')); // the band the hoop stamped, while idle
   w.setMaterial(mat(materialPath));
   w.setMass(Quantity.of(4, 'kg'));
-  w.setMadeFrom(MAT.eweMilk);
+  void w.setMadeFrom(MAT.eweMilk);
+  w.setShortDescription('wheel of cheese');
+  w.setKeywords(['wheel', 'cheese']);
   w.setStampedTemperatureK(284);
   w.setLastAmbientK(284);
   ContainmentApi.move(w, room);
@@ -55,7 +57,7 @@ describe('the wheel', () => {
   beforeEach(async () => {
     await standUp();
     vi.spyOn(StuffApi, 'clone').mockImplementation((async () =>
-      makeStuff(() => new Provision())) as unknown as typeof StuffApi.clone);
+      makeStuff(() => new PortionedFood())) as unknown as typeof StuffApi.clone);
   });
   afterEach(tearDown);
 
@@ -87,52 +89,43 @@ describe('the wheel', () => {
     expect(w.holdsSpoilage()).toBe(false);
   });
 
-  it('it splits with an edge, and refuses without one', async () => {
-    at(0);
-    const { wheel: w } = wheel(MAT.hardCheese);
-    const none = await w.planWork(w, null, null);
-    expect(!none.ok && none.reason).toBe('no-edge');
-    const blunt = await w.planWork(w, tool('hafted'), null);
-    expect(!blunt.ok && blunt.reason).toBe('no-edge');
-    const knife = await w.planWork(w, tool('bladed'), null);
-    expect(knife.ok).toBe(true);
-    // ⭐ A tool that CUTS is an edge too — the cheese room's knife is a
-    // cutting Tool, because the `split` view only binds a ToolMixin.
-    const cutter = tool('hafted');
-    cutter.setCapabilities(['cutting']);
-    expect((await w.planWork(w, cutter, null)).ok).toBe(true);
-  });
-
-  it('a wedge is the wheel, smaller', async () => {
+  it('⭐ it is cut into eight wedges where it stands, with a knife or without', async () => {
     at(0);
     const { wheel: w, room } = wheel(MAT.hardCheese);
-    const plan = await w.planWork(w, tool('bladed'), null);
+    const plan = await w.cutPlan({ actor: room, tools: [knife()], part: null, length: null, options: {} });
     if (!plan.ok) throw new Error(plan.reason);
-    const res = await plan.onComplete();
-    if (!res.ok || res.facts.kind !== 'cheese') throw new Error('expected a wedge');
-    expect(res.facts.credit?.discipline).toBe('dairying');
-    expect(w.getWedgesLeft()).toBe(7);
-    expect(w.getMass().rawValue()).toBeCloseTo(3.5, 6);
-    const wedge = room
-      .getContents()
-      .find((c) => c instanceof Provision && !(c instanceof Wheel)) as unknown as Provision;
-    expect(wedge).toBeTruthy();
+    expect(await plan.onComplete()).toMatchObject({ ok: true, facts: { what: 'wheel', count: 8, noun: 'wedge', ragged: false } });
+    expect(room.getContents()).toEqual([w]);
+    expect(w.getMass().rawValue()).toBeCloseTo(4, 6);
+    const { wheel: bare } = wheel(MAT.hardCheese);
+    const torn = await bare.cutPlan({ actor: room, tools: [], part: null, length: null, options: {} });
+    if (!torn.ok) throw new Error(torn.reason);
+    expect(await torn.onComplete()).toMatchObject({ facts: { ragged: true } });
+    expect(bare.getGradeBand()).toBe('fair');
+  });
+
+  it('⭐ a wedge taken away is the wheel, smaller, and it does not ripen', async () => {
+    at(0);
+    const { wheel: w, room } = wheel(MAT.hardCheese);
+    const shelf = makeStuff(() => new Shelf());
+    ContainmentApi.move(shelf, room);
+    w.setDivision('neat');
+    at(40 * DAY);
+    w.getRipeness();
+    const out = await w.takeAway(shelf);
+    if (!out.ok) throw new Error(out.reason);
+    const wedge = out.portion as unknown as PortionedFood;
+    expect(wedge.getPresentation()).toBe('a wedge of cheese');
     expect(wedge.getMaterial()?.getTemplatePath()).toBe(MAT.hardCheese);
     expect(wedge.getMass().rawValue()).toBeCloseTo(0.5, 6);
     expect(wedge.getGradeBand()).toBe(w.getGradeBand());
-  });
-
-  it('the last wedge takes the wheel with it', async () => {
-    at(0);
-    const { wheel: w, room } = wheel(MAT.hardCheese);
-    w.setWedgesPerWheel(1);
-    const plan = await w.planWork(w, tool('bladed'), null);
-    if (!plan.ok) throw new Error(plan.reason);
-    const res = await plan.onComplete();
-    if (!res.ok || res.facts.kind !== 'cheese') throw new Error('expected a wedge');
-    expect(res.facts.last).toBe(true);
-    expect(room.getContents().some((c) => c instanceof Wheel)).toBe(false);
-    expect(room.getContents().some((c) => c instanceof Provision)).toBe(true);
+    expect(wedge.getMadeFrom()).toBe(MAT.eweMilk);
+    expect(wedge.getMicrobialLoad()).toBeCloseTo(w.getMicrobialLoad(), 6);
+    expect(MixinApi.isRipening(wedge)).toBe(false);
+    // The rest ripens on.
+    expect(w.getPortionsLeft()).toBe(7);
+    expect(w.getMass().rawValue()).toBeCloseTo(3.5, 6);
+    expect(w.ripenessLine()).toMatch(/coming on/);
   });
 
   it('the taste names the milk; a look does not', () => {

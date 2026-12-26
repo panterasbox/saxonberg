@@ -15,3 +15,5 @@ data:
   longDescription: A thin round of bread blistered dark where it lay against the oven floor, flexible enough to fold.
   _materialPath: /stuff/idea/material/food/bread
   mass: 0.3
+  portions: 4
+  portionNoun: piece

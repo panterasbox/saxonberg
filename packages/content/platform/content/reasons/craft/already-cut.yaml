@@ -1,0 +1,5 @@
+# `cut` a food that is in portions already (food-and-drink, the transcript).
+facts:
+  portions: text
+says: "It's already in {{ portions }}."
+topic: act.deed

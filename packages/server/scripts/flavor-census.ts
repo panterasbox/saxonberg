@@ -169,7 +169,7 @@ const ITEM_PINS: Readonly<Record<string, string>> = {
   bread: '/trade/baking/thing/lean-loaf',
   cane: '/trade/sugar/thing/crop/cane',
   casing: '/trade/cooking/thing/provision/casing',
-  cheese: '/trade/dairying/thing/wedge',
+  cheese: '/trade/dairying/thing/wheel',
   cherry: '/trade/farming/thing/provision/cherry',
   egg: '/trade/ranching/thing/egg',
   fat: '/trade/ranching/thing/leaf-fat',
@@ -316,7 +316,9 @@ function sittingOf(food: Stuff): string {
   const material = pool ? pool.getMaterial() : MixinApi.isTangible(food) ? food.getMaterial() : null;
   if (!material) return '';
   const kg = pool ? pool.getMassKg() : MixinApi.isTangible(food) ? food.getMass().rawValue() : 0;
-  const litres = pool ? Math.min(0.4, pool.getAmount().rawValue()) : new Bite(kg, material, 'portion').litres;
+  // A whole is eaten a portion at a time (`Eating.eat`).
+  const sittingKg = MixinApi.isPortioned(food) ? food.portionKg() : kg;
+  const litres = pool ? Math.min(0.4, pool.getAmount().rawValue()) : new Bite(sittingKg, material, 'portion').litres;
   const payload = pool ? new Freshness(pool).ingestPayload() : MixinApi.isFresh(food) ? food.ingestPayload() : null;
   body.ingest(material, Quantity.of(litres, 'L'), 'solid', payload, kg);
   const pools = body.digestionPools;
@@ -473,6 +475,8 @@ async function make(shelf: Shelf, cat: RecipeCatalogue, craftAs: CraftAs, recipe
       let kg = 0;
       while (!slot.isFilledBy(got, kg)) {
         const thing = await StuffApi.clone<Stuff>(row);
+        // *One cheese* is a wedge off a cut wheel, which is what a kitchen has.
+        if (category === 'cheese' && MixinApi.isPortioned(thing)) thing.setDivision('neat');
         put(thing);
         const pieces = MixinApi.isStackable(thing) ? Math.max(1, thing.getQuantity()) : 1;
         got += pieces;

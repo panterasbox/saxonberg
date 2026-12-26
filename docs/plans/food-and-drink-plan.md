@@ -235,7 +235,7 @@ it reuses or generalizes.
 | N1 | `changes` on `CompositionEntry`; a `flavor:` clause on a `KineticSpec`; the kinetic walk over a makeup (`Kinetics`, instance methods) | generalization of two shipped things | *a dish's record* | generalizes the shipped makeup and the shipped `Kinetics`; spoilage.md already names *liquids* as kinetics' next step. No new record. |
 | N2 | `sensation` document kind + `Sensation` value (`S/lib/perception/Sensation.ts`), catalogued beside aromas | document kind + value | none (R4) | *genuinely new.* Searched `C/platform/content/kinds/**`, senses.md, `Flavor.ts`, `Edibility.ts`: tastes are a closed five in code, aromas are smelled through air. A mouth sensation is neither. |
 | N3 | Recipe keys `optional`, `oneOf`, `upTo`, `returns`, `stages`, `portions`, `portionNoun`, `portionKg`; a closed-key check in `Recipe.fromData` | schema growth | *a dish's record* / Part 4 | the shipped *one Document, additive fields* rule (crafting.md) |
-| N4 | `PortionedMixin` (`S/lib/craft/Portioned.ts`) + class `S/platform/thing/PortionedFood.ts` | mixin + class | *slices* · *dividing food* | generalizes `Wheel`'s `wedgesPerWheel`/`wedgesLeft`, which are deleted; it answers the shipped `Cuttable` protocol, so there is no new protocol |
+| N4 | `PortionedMixin` (`S/lib/craft/Portioned.ts`) + class `S/platform/thing/PortionedFood.ts` | mixin + class | *slices* · *dividing food* | generalizes `Wheel`'s `wedgesPerWheel`/`wedgesLeft`, which are deleted; it answers the shipped `Cuttable` protocol, so there is no new protocol. W7 also carved `Tangible.lighten(kg)` out of `takeBite` (matter leaving by any hand) and gave `Container.canRemoveContainable` its default |
 | N5 | `MealEngagement` (`S/lib/metabolism/MealEngagement.ts`) | engagement class | *stopping a meal* | one more `SustainedEngagement`; `cancel` is shipped |
 | N6 | abort reason `posture-changed`, raised by `Posed.setPosture` | one registry member + one call | *stopping a meal* | activity.md lists it as a reason a subsystem would add; nothing declares it (grep `posture-changed` in `S`) |
 | N7 | `PalateRecord` (a `Document` in `Palate.ts`) + collection `palates` (`packages/server/src/schema/palates.yaml`) | document class + collection | *NPCs keep what they learned* | reuses `hydrationSource` (the belief precedent); P19: the precedent's reason — a singleton `Cast` has no record — is exactly this case |
@@ -1668,6 +1668,55 @@ standpipe and the thirty non-food recipes only a rostered hand can teach → a `
 `wheel.test`, `hoop.test`, `CutVerb.test`, `Block.test` unchanged. *Depends on:* W3. *Commit:* `feat(food): a whole
 is cut into portions — pizza, loaf, pie, roast and the cheese wheel on one protocol`.
 
+**W7 done (2026-12-26).** A whole is cut into portions, eaten a portion at a time, drawn on by a recipe a portion at a time, and gives one up to a hand. *Where it lives:*
+`PortionedMixin` (`S/lib/craft/Portioned.ts`) over the shipped `Cuttable`; `PortionedFood`, `Loaf` and `Wheel` compose it; `Tangible.lighten(kg)` is the one way matter leaves a thing that stays
+itself, under `takeBite`. No new verb, Api or protocol.
+
+*Re-planned here, because the premise was wrong:*
+- **`portionsLeft` is not a counter.** A counter and a mass drift apart at the first taste. What is left is kept in portions (`5.9` of eight), one portion weighs the mass over that, and `lighten` moves both. A dried wheel has drier
+  wedges, not fewer; the count people read is that figure rounded up.
+- **`cut` takes no time** (D28 said two seconds). The approved transcript is one line; a begun act needs a second one nobody wrote.
+- **A portion bigger than a sitting is a bite.** `eat roast` on a quarter of 0.75 kg takes 0.4 L or 0.4 kg as W3 has it and says *the roast*, not *a piece*, because no piece went. The count falls when a piece's worth has gone.
+- **Eating off an uncut whole tears it** (G5: an uncut pie reads *ragged*), as taking does: ragged, a band poorer. The mouthful that does it tastes as it was.
+- **D69's title.** A slice titled by *made from* an untitled shop cheese would have been the taker's, which is a way to steal for free. It is titled as the whole is, or to nobody (`recordMadeBy`, whose gate names the mixin now).
+  What refuses the whole refuses a slice: a box holding it for somebody, a thing fixed in place. `Container.canRemoveContainable` has a default now, as `canAddContainable` had, so it can be asked.
+- **A cure takes the whole of it.** With D31 `cure wheel` would have salted one wedge and handed back a small wheel. It stays cut as it was.
+- **`wedge.yaml` is deleted.** Once the wheel stopped minting it nothing reached it (`lint:reachability`), and no shop stocked it. The census pins a cut wheel.
+- The field is `division` (`''`, `neat`, `ragged`), not `cut`. An author may state it, so a tray of cookies comes out of the oven divided.
+
+*Seen in a world* (own port, clean boot):
+```
+> cut loaf                                   (no knife; somebody else reads: a human cuts the loaf into slices.)
+You pull the loaf apart into eight ragged slices.
+> cut loaf
+It's already in slices.
+> get slice from loaf                        (somebody else reads: a human takes a slice of bread.)
+You take a slice of bread.
+> eat loaf
+You eat a slice of bread with your fingers. It is delicious.
+> look loaf
+… Five ragged slices are left.
+> cut flatbread
+You tear the flatbread into rough pieces.
+> cut wheel                                  (the kitchen knife in reach)
+You cut the wheel into eight wedges.
+> cook toasted-cheese                        (six wedges before it, five after)
+You cook toasted cheese.
+```
+
+⛔ **Parked for the owner (after W7, 2026-12-26).** Words chosen here, where no approved line covers it:
+1. `look`: *It is in eight slices.* · *It is in eight ragged slices.* · *Five slices are left.* · *One ragged slice is left.*; and on a slice, *A slice of red pizza, cut from the whole.* or *A ragged slice of red pizza, pulled from the whole.*
+2. The room reads *Iffy cuts the pizza into slices.* when there was no knife too, because that is the one approved line. Proposed: *Iffy pulls the pizza apart.* and *Iffy tears the roast into pieces.*
+3. *There's no pizza left.* is said when more slices are asked for than there are, or two hands go for the last. Once it is gone, `get slice from pizza` says the shipped *You don't see any 'pizza' here.*, because the last slice leaves nothing behind.
+
+*The census* (`flavor-census-after-w7.md`) moved nothing but what one sitting of a loaf weighs, and the cheese it cooks with (a wedge off a cut wheel, 125 g, where the deleted wedge row was 150 g): a **lean loaf** baked in one go is 0.56 kg, so a slice is 70 g and
+feeds 33 (it was 112 g and 48); a **dog loaf** is a third of a kilo, 44 g a slice, and feeds a person 11 (87); a **salted wheel** is weighed as the wheel it is. ⚠ An animal's bite is still off the whole loaf (W3's rule), so no dog went hungry: the census showed it would have.
+⚠ A slice is less of a meal than W3's bite: 100 g for 112 off a baker's 0.8 kg loaf, 70 g off one baked of a liter of dough. People eat more slices, not less bread.
+
+*For W13:* a pie, a cake, a roast is a row of `class: /platform/thing/PortionedFood`; `portions` and `portionNoun` go on the recipe (they win) or the row. Give its first keyword the one word it goes by (*pizza*, *cake*): `cut` says that word, and
+everything else the full name. No roast row ships yet: today's roasts are dishes. Cookies: `portionNoun: cookie`, `division: neat`, and a name like *batch of cookies*, so one is *a cookie*. ⚠ `look` says *It is in twelve cookies.* of them: wants a line.
+*For W16:* a bite of a meal is `takeBite`; `portionPhrase()` is *a slice of red pizza*; `getPortionsLeft()` 0 or a destroyed whole is an empty plate. *For W18:* nothing left ⇒ the thing is gone, so a room is *owed* when no `Portioned` stands on its surface.
+
 **W8 — seasoning.** D32, D33. *Files:* `season.yaml`, `SeasonController.ts` + its controller row,
 `S/api/crafting.ts`, `CraftingLogic.season`, `Edibility.ts`, material rows, reason rows, the help topic. *Tests:*
 `season.test` (pool and solid; maker unchanged; every refusal). *Depends on:* W2. *Independent of:* W4–W7.
@@ -1774,7 +1823,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W5~~ | done | about 2 h 10 min | measured: server `tsc` 3 min 48 s and 3 min 59 s alone; the census 1 min 15 s to 2 min 11 s; boots 8 min after `reset:db`, 5 min on the kept database, 12 min beside three siblings; 12 packs' vitest about 6 min; `test:near` 30 min (868 files, one known red) |
 | ~~W6a~~ | done | about 2 h 15 min | measured: server `tsc` 6 min and 5 min 23 s; the census 1 min 25 s; one boot after `reset:db` 7 min; 14 packs' vitest 10 min 30 s; `test:near` 33 min (924 files) |
 | ~~W6b~~ | done | about 3 h, past the 2 h 15 min given | measured, on a box at load 14–20 throughout: `test:near` 38 min (935 server files and six packs; three reds, two of them this wave's and mended, `check-soak-drives` known); server `tsc` 9 min and 8 min 26 s; three packs' `tsc` 5 min; the census 2 min 52 s; one boot after `reset:db` 14 min; a world clock jump of 2 to 12 hours 2 to 5 min each, and the world slow for a minute or two after it |
-| W7–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
+| ~~W7~~ | done | 1 h 15 min plus `test:near` | measured, on a box shared with three siblings: server `tsc` 6 min 5 s, 6 min 15 s and 8 min 35 s (one wait of 20 min for a sibling's); eight packs' vitest 6 min; one boot after `reset:db` 9 min; 46 gates about 20 min |
+| W8–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 

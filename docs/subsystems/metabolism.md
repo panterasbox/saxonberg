@@ -123,6 +123,10 @@ counts, whether or not the row lists the tag, so a roast's fat fills you.
 
 ### ⭐ A bite takes its own weight
 
+⭐ **A whole food is eaten a portion at a time**, cut or not, in the same words (*You eat a slice of red pizza…*): a
+`PortionedMixin` host says what one weighs (`portionKg`), and a portion bigger than a sitting is a bite off it, in the food's own
+name. An animal does not eat by the slice: its bite is off the whole. See [crafting.md](./crafting.md) § A whole food in portions.
+
 `Bite` (`lib/metabolism/Bite.ts`) is the one arithmetic for how much a mouth
 takes: `eat`, a fed animal (`Bonded.eatFood`) and `taste` all ask it. A portion
 stops at `eating.portionKg` (0.4 kg) or at `EAT_PORTION_LITRES` of room, whichever

@@ -1,0 +1,6 @@
+# `get slice from pizza` when the last of it has gone (food-and-drink D69): the
+# whole by its own word.
+facts:
+  what: text
+says: "There's no {{ what }} left."
+topic: sense.survey

@@ -65,7 +65,7 @@ class HookableBox extends ContainableMixin(ContainerMixin(Idea)) {
   override canAddContainable(_item: Stuff & Containable): VetoResult {
     return this.addVeto ?? { ok: true };
   }
-  canRemoveContainable?(_item: Stuff & Containable): VetoResult {
+  override canRemoveContainable(_item: Stuff & Containable): VetoResult {
     return this.removeVeto ?? { ok: true };
   }
   onContainableAdded?(item: Stuff & Containable): void {

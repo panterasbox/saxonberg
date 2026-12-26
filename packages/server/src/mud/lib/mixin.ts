@@ -849,6 +849,8 @@ export const Mixins = {
   SeatIssuer: 'SeatIssuerMixin',
   AppWorks: 'AppWorksMixin',
   Cuttable: 'CuttableMixin',
+  // ⭐ *A whole food made to be divided* (food-and-drink D28): a pizza, a loaf, a cheese.
+  Portioned: 'PortionedMixin',
   CutPlanner: 'CutPlannerMixin',
   // ⭐ The cutting acts that are not `cut` (controller-liquidity D14).
   Rivable: 'RivableMixin',

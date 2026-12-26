@@ -19,7 +19,8 @@ import type {
 import type { MqlManyResult, MqlOneResult } from '../../../../api/mql';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
 import type { Carrying, ReadiedOutcome } from '../../../../lib/slot/Carrying';
-import type { Container } from '../../../../lib/spatial/Container';
+import type { ArrivalRefusal, Container } from '../../../../lib/spatial/Container';
+import type { Portioned } from '../../../../lib/craft/Portioned';
 import { ContainmentApi, ContainmentError } from '../../../../api/containment';
 import { Refusal } from '../../../../lib/errors';
 import { StackableApi, type ApplyQuantityResult } from '../../../../api/stackable';
@@ -71,6 +72,13 @@ export default class GetController extends CommandController<GetModel> {
         .send();
       context.note({ kind: 'empty-result', field: 'source', query: model.source.raw });
       return;
+    }
+    // ⭐ *A slice* is not a thing until it is taken: the pizza answers for its
+    // own portions before anything loose is looked for (food-and-drink D69).
+    if (source && MixinApi.isPortioned(source) && source.callsAPortion(raw)) {
+      const asked = quantity?.value;
+      const count = asked?.kind === 'count' ? asked.n : asked?.kind === 'all' ? source.getPortionsLeft() : 1;
+      return this.takePortions(source, count, context);
     }
     let stuff = source
       ? model.targets.stuff.filter((s) => GetController.heldBy(s, source))
@@ -259,6 +267,56 @@ export default class GetController extends CommandController<GetModel> {
       return;
     }
     return;
+  }
+
+  /** `get slice from pizza`: the whole hands over a portion, or says why not. */
+  private async takePortions(whole: Stuff & Portioned, count: number, context: CommandContext): Promise<void> {
+    const giver = context.commandGiver;
+    const seconds = MixinApi.isCombatant(giver) ? giver.handActSeconds(whole) : 0;
+    const what = whole.wholeWord();
+    await this.guarded(giver, seconds, async () => {
+      for (let i = 0; i < count; i++) {
+        // The last of it went, to this hand or to another.
+        if (whole.isDestroyed()) return this.refuse(context, { ok: false, reason: 'none-left', facts: { what } });
+        if (!(await this.takeOnePortion(whole, context))) return;
+      }
+    });
+  }
+
+  private async takeOnePortion(whole: Stuff & Portioned, context: CommandContext): Promise<boolean> {
+    const giver = context.commandGiver;
+    const taken = await whole.takeAway(giver);
+    if (taken.ok) {
+      const what = taken.portion.presentationPhrase();
+      MessageApi.scene(giver)
+        .topic('sense.survey')
+        .toSelf(
+          taken.torn
+            ? Mml.compose`You pull off ${GrammarApi.phrase(`ragged ${what.bare()}`).indefinite()}.`
+            : Mml.compose`You take ${what.indefinite()}.`,
+        )
+        .toPeers(Mml.compose`${Mml.actor(giver)} takes ${what.indefinite()}.`)
+        .send();
+      this.burnOnGrab(taken.portion, giver);
+      return true;
+    }
+    switch (taken.reason) {
+      case 'fixed-in-place':
+        this.declineAllFixed([whole], whole.getPresentation(), context);
+        return false;
+      case 'refused-by-container':
+        this.declineVeto(taken.facts.said, context);
+        return false;
+      case 'too-heavy-to-lift':
+        this.declineWeight(whole, context);
+        return false;
+      case 'cannot-carry':
+        this.declineCarry(whole, taken.facts.why, context);
+        return false;
+      default:
+        this.refuse(context, taken);
+        return false;
+    }
   }
 
   /** `get X from <a body that cannot stop you>`: each is received, or the carrier says why not. */
@@ -555,15 +613,7 @@ export default class GetController extends CommandController<GetModel> {
     // *capacity* but stays under the *strain ceiling* still lifts (now
     // overloaded — locomotion-gated + drains on traverse).
     if (MixinApi.isLoadBearing(giver) && giver.wouldExceedCeiling(operand)) {
-      context.note({
-        kind: 'controller-rejected',
-        reason: 'too-heavy-to-lift',
-        detail: `${operand.getPresentation()} won't budge`,
-      });
-      MessageApi.scene(giver)
-        .topic('sense.survey')
-        .toSelf(Mml.compose`You strain, but ${Mml.thing(operand)} doesn't budge.`)
-        .send();
+      this.declineWeight(operand, context);
       return false;
     }
 
@@ -588,12 +638,7 @@ export default class GetController extends CommandController<GetModel> {
       const down = giver.wouldSetDown(operand);
       if (down !== null) {
         this.bodyRefused = true;
-        context.note({
-          kind: 'controller-rejected',
-          reason: down.reason === 'hands-on-cart' ? 'hands-hauling' : down.reason,
-          detail: `${operand.getPresentation()}: ${down.reason}`,
-        });
-        MessageApi.scene(giver).topic('sense.survey').toSelf(Mml.text(this.carryRefusalWords(giver, down))).send();
+        this.declineCarry(operand, down, context);
         return false;
       }
     } else if (MixinApi.isHauling(giver) && giver.isHitched()) {
@@ -671,14 +716,10 @@ export default class GetController extends CommandController<GetModel> {
         ? ((err.facts as { said?: string } | undefined)?.said ?? '')
         : '';
       if (said === '') throw err;
-      // ⭐ A veto that names a reason CODE (a kebab-case word — the
-      // lost-and-found box's `not-yours`, sanitation W8) is worded by its
-      // row; a sentence (the till's) is said as it stands.
-      const code = /^[a-z][a-z0-9-]*$/.test(said);
       // Said once: a second refused match tries on, silently.
       if (this.containerRefused) return false;
       this.containerRefused = true;
-      this.refuse(context, code ? new Refusal(said) : new Refusal('refused-by-container', { said }));
+      this.declineVeto(said, context);
       return false;
     }
     const merged = operand.isDestroyed();
@@ -694,6 +735,39 @@ export default class GetController extends CommandController<GetModel> {
     if (merged) return true;
     this.burnOnGrab(operand, giver);
     return true;
+  }
+
+  /**
+   * What it lies in keeps it. ⭐ A veto that names a reason CODE (a kebab-case
+   * word — the lost-and-found box's `not-yours`, sanitation W8) is worded by its
+   * row; a sentence (the till's) is said as it stands.
+   */
+  private declineVeto(said: string, context: CommandContext): void {
+    const code = /^[a-z][a-z0-9-]*$/.test(said);
+    this.refuse(context, code ? new Refusal(said) : new Refusal('refused-by-container', { said }));
+  }
+
+  /** The body has nowhere for it: what your hands hold, and the next command. */
+  private declineCarry(thing: Stuff, why: ArrivalRefusal, context: CommandContext): void {
+    const giver = context.commandGiver;
+    context.note({
+      kind: 'controller-rejected',
+      reason: why.reason === 'hands-on-cart' ? 'hands-hauling' : why.reason,
+      detail: `${thing.getPresentation()}: ${why.reason}`,
+    });
+    MessageApi.scene(giver).topic('sense.survey').toSelf(Mml.text(this.carryRefusalWords(giver, why))).send();
+  }
+
+  private declineWeight(thing: Stuff, context: CommandContext): void {
+    context.note({
+      kind: 'controller-rejected',
+      reason: 'too-heavy-to-lift',
+      detail: `${thing.getPresentation()} won't budge`,
+    });
+    MessageApi.scene(context.commandGiver)
+      .topic('sense.survey')
+      .toSelf(Mml.compose`You strain, but ${Mml.thing(thing)} doesn't budge.`)
+      .send();
   }
 
   /**

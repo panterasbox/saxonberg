@@ -19,6 +19,7 @@ import type Material from '../../../../lib/material/Material';
 import LiquidFood from '../../material/LiquidFood';
 import SolidFood from '../../material/SolidFood';
 import Provision from '../../../thing/Provision';
+import PortionedFood from '../../../thing/PortionedFood';
 import CraftVessel from '../../../thing/CraftVessel';
 import Receptacle from '../../../thing/Receptacle';
 import RecipeCatalogue from '../../catalogue/RecipeCatalogue';
@@ -48,6 +49,7 @@ class TestCook extends ThermalMixin(ContainerMixin(ContainableMixin(Idea))) {
 const M = '/stuff/idea/material/food/ch-';
 const BOWL = '/test/ch-bowl';
 const PIE = '/test/ch-pie';
+const WHOLE = '/test/ch-whole';
 const BLEND = '/platform/idea/material/blend';
 const COOKED = '/platform/idea/material/cooked';
 
@@ -221,6 +223,31 @@ const RECIPES: Record<string, unknown>[] = [
     ...plated,
     stages: [{ requiresHeatK: 450, holdS: 60 }, { requiresHeatK: 370, holdS: 3600, medium: 'water' }],
   },
+  {
+    recipeId: 'toasted-cheese', name: 'Toasted Cheese', keywords: ['toasted-cheese'],
+    inputSlots: [item('cheese', { category: 'cheese' })], ...plated, requiresHeatK: 450,
+  },
+  {
+    recipeId: 'cheese-board', name: 'Cheese Board', keywords: ['cheese-board'],
+    inputSlots: [item('cheese', { category: 'cheese', count: 3 })], ...plated,
+  },
+  {
+    recipeId: 'salted-wheel', name: 'Salted Wheel', keywords: ['salted-wheel'],
+    inputSlots: [item('wheel', { category: 'cheese' })],
+    outputTemplate: WHOLE, outputApplication: 'tangible', cure: { solute: 0.4 },
+  },
+  {
+    recipeId: 'party-pizza', name: 'Party Pizza', keywords: ['party-pizza'],
+    inputSlots: [item('dough', { category: 'dough' })],
+    outputTemplate: WHOLE, outputMaterial: `${M}bread`, outputApplication: 'tangible',
+    portions: 6, portionNoun: 'square',
+  },
+  {
+    recipeId: 'badly-written', name: 'Badly Written', keywords: ['badly-written'],
+    inputSlots: [item('dough', { category: 'dough' })],
+    outputTemplate: PIE, outputMaterial: `${M}bread`, outputApplication: 'tangible',
+    portions: 6, portionNoun: 'square',
+  },
 ];
 
 beforeEach(async () => {
@@ -233,8 +260,8 @@ beforeEach(async () => {
       : []) as never);
   WorldClockApi._setNowProviderForTesting(() => 1000);
   vi.spyOn(StuffApi, 'clone').mockImplementation(async (path: string) => {
-    if (path !== PIE) throw new Error(`unexpected clone ${path}`);
-    const p = makeStuff(() => new Provision());
+    if (path !== PIE && path !== WHOLE) throw new Error(`unexpected clone ${path}`);
+    const p = makeStuff(() => (path === WHOLE ? new PortionedFood() : new Provision()));
     p.setShortDescription('red pizza');
     p.setMass(Quantity.of(0.5, 'kg'));
     return p as never;
@@ -248,6 +275,7 @@ beforeEach(async () => {
   material(`${M}egg`, 'egg', ['egg']);
   material(`${M}meat`, 'beef', ['meat']);
   material(`${M}lard`, 'lard', ['fat']);
+  material(`${M}cheese`, 'cheese', ['cheese']);
   material(`${M}suet`, 'suet', ['suet']);
   material(`${M}tomato`, 'tomato', ['tomato']);
   material(`${M}water`, 'water', ['water'], 373);
@@ -519,5 +547,74 @@ describe('⭐⭐ a dish worked in two stretches', () => {
     bowl();
     cook.fireK = 400;
     expect(await refusal('braise', {})).toEqual(['insufficient-heat', '450']);
+  });
+});
+
+describe('⭐ a cut whole is as many as its portions (D31)', () => {
+  function wheel(kg = 4, cut = true): PortionedFood {
+    const w = makeStuff(() => new PortionedFood());
+    w.setShortDescription('wheel of cheese');
+    w.setMaterial(mat(`${M}cheese`));
+    w.setMass(Quantity.of(kg, 'kg'));
+    w.setPortions(8);
+    w.setPortionNoun('wedge');
+    if (cut) w.setDivision('neat');
+    ContainmentApi.move(w, room);
+    return w;
+  }
+
+  it('⭐⭐ *one cheese* is a wedge off a cut wheel, and the dish weighs a wedge', async () => {
+    const w = wheel();
+    bowl();
+    const dish = await made('toasted-cheese');
+    expect(w.getPortionsLeft()).toBe(7);
+    expect(w.getMass().rawValue()).toBeCloseTo(3.5, 9);
+    expect(w.getImparted().startedOn).toBeUndefined();
+    expect(held(dish).makeup).toEqual([expect.objectContaining({ materialPath: `${M}cheese`, fraction: 1 })]);
+  });
+
+  it('three are three wedges of one wheel, and two off the last two leave no wheel', async () => {
+    const w = wheel();
+    bowl();
+    await made('cheese-board');
+    expect(w.getPortionsLeft()).toBe(5);
+    await w.takePortion(2);
+    bowl();
+    await made('cheese-board');
+    expect(w.isDestroyed()).toBe(true);
+  });
+
+  it('a wheel nobody has cut is one cheese, all of it, as it was', async () => {
+    const w = wheel(4, false);
+    bowl();
+    await made('toasted-cheese');
+    expect(w.isDestroyed()).toBe(true);
+  });
+
+  it('⭐ a loaf somebody has eaten from is still not reached for', async () => {
+    const w = wheel();
+    w.setMaker('/test/ch-guest');
+    await w.takeBite(w.portionKg());
+    bowl();
+    const out = await make('toasted-cheese');
+    expect(out.ok).toBe(false);
+    expect(w.getPortionsLeft()).toBe(7);
+  });
+
+  it('⭐ a cure is worked on the whole of it, and it stays cut as it was', async () => {
+    const w = wheel();
+    await w.takePortion(3);
+    const salted = (await made('salted-wheel')) as PortionedFood;
+    expect(w.isDestroyed()).toBe(true);
+    expect(salted.getMass().rawValue()).toBeCloseTo(2.5, 9);
+    expect([salted.getPortionsLeft(), salted.getPortionNoun(), salted.getDivision()]).toEqual([5, 'wedge', 'neat']);
+  });
+
+  it('⭐ a recipe says how many it comes to, and a food that does not divide is told so', async () => {
+    food('dough ball', `${M}dough`);
+    const p = (await made('party-pizza')) as PortionedFood;
+    expect([p.getPortions(), p.getPortionsLeft(), p.getPortionNoun(), p.isCut()]).toEqual([6, 6, 'square', false]);
+    food('dough ball', `${M}dough`);
+    await expect(make('badly-written')).rejects.toThrow(/not a food that divides/);
   });
 });

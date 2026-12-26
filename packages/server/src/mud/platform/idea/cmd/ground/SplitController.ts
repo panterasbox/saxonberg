@@ -64,8 +64,6 @@ export default class SplitController extends WorkedActController<SplitBegin, Spl
         switch (b.kind) {
           case 'colony':
             return Mml.compose`You start going through the frames, looking for brood and eggs to take across.`;
-          case 'cheese':
-            return Mml.compose`You set the blade at the centre and lean on it.`;
           case 'stone':
             return Mml.compose`You set the wedge, find the grain, and start working a piece off it.`;
           default: {
@@ -77,9 +75,7 @@ export default class SplitController extends WorkedActController<SplitBegin, Spl
       beginPeers: (b) =>
         b.kind === 'colony'
           ? Mml.compose`${Mml.actor(giver)} is working slowly through an open hive.`
-          : b.kind === 'cheese'
-            ? Mml.compose`${Mml.actor(giver)} starts cutting into a wheel of cheese.`
-            : Mml.compose`Somebody starts splitting a block of stone.`,
+          : Mml.compose`Somebody starts splitting a block of stone.`,
       onRefused: (out) => splitRefusal(out, subject),
       onDone: (d) => {
         switch (d.kind) {
@@ -87,12 +83,6 @@ export default class SplitController extends WorkedActController<SplitBegin, Spl
             return {
               self: Mml.compose`You lift four frames of brood and bees across into a box of their own. They have no queen; they will have to make one.`,
               peers: Mml.compose`Somebody divides a hive into two.`,
-            };
-          case 'cheese':
-            return {
-              self: d.last
-                ? Mml.compose`The last wedge comes away — ${d.wedge}.`
-                : Mml.compose`A wedge comes away clean — ${d.wedge}.`,
             };
           case 'stone': {
             const tail = d.last ? ' That is the last of it; what is left would not build anything.' : '';
@@ -124,12 +114,6 @@ function splitRefusal(out: SplitRefusal, subject: Stuff): Composed {
       return Mml.compose`They have no queen as it is. Splitting them would leave you two halves of nothing.`;
     case 'too-weak':
       return Mml.compose`There is not enough of them to make two.`;
-    case 'wheel-spent':
-      return Mml.compose`There is nothing left of it to cut.`;
-    case 'no-edge':
-      return Mml.compose`You want an edge for that — a knife, or a wire.`;
-    case 'wedge-failed':
-      return Mml.compose`It will not come apart cleanly.`;
     case 'block-spent':
       return Mml.compose`There is nothing left in it worth splitting — only rubble.`;
     case 'no-striker':

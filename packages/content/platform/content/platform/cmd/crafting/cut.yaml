@@ -2,7 +2,8 @@
 # protocol. The verb binds what you cut and the tools in reach; the TARGET
 # (or the tool that knows how to cut it) plans the cut — how long, what is
 # made — or refuses in its own words. Cloth is cut to a pattern by a
-# tailor's shears; ice is cut off a marked grid with an ice saw; a felled
+# tailor's shears; ice is cut off a marked grid with an ice saw; a pizza is
+# cut into slices with a knife or without one; a felled
 # bole is cross-cut a length at a time. A second cuttable thing is a class
 # that answers the protocol, never a second verb.
 # ⚠ `--for`/`--tight`/`--generous` stay HERE though only cloth reads them
@@ -12,10 +13,16 @@
 verbs: [cut]
 category: crafting
 controller: /platform/idea/cmd/crafting/CutController
-description: "Cut something — cloth to a pattern, ice off the grid, a length off a bole"
+description: "Cut something — a pizza into slices, cloth to a pattern, ice off the grid, a length off a bole"
 help: |
   `cut <thing>` cuts it with the right tool in reach, and what that means
   belongs to the thing.
+
+  **A whole food** (`cut pizza`, `cut loaf`, `cut wheel`): into its
+  portions, where it lies: slices, wedges, pieces. A knife in reach makes them
+  neat. Food needs no tool: without a knife you pull it apart, and the
+  portions are ragged, crumbs fall and it is a little poorer for it. Eat from
+  it, or `get slice from pizza` to carry one off.
 
   **Cloth** (`cut linen`): a tailor's shears lay a pattern on a bolt and
   cut the pieces. ⭐ A pattern is a 2D solution to a 3D problem, and cloth

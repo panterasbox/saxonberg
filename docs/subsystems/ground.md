@@ -332,7 +332,8 @@ completeWork(by, tool, token): Promise<WorkResult>          // once, at completi
 ```
 
 `Splittable` earned a protocol mixin (`SplittableMixin`, `lib/ground/Splittable.ts`,
-three hosts in three packs — controllers-are-io D8a) and `split` asks
+a hive and a quarried block — controllers-are-io D8a; a cheese wheel was the third until
+food-and-drink moved it to `cut`) and `split` asks
 `MixinApi.isSplittable`; `Diggable` has one host and stays a shape that the
 quarry pack's `OpenWorkingMixin` speaks (`dig.yaml` stays `requires: any`;
 the controller narrows on that mixin by name). **Two phases, not one**, because a swing is an engagement and a

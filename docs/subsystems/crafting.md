@@ -661,7 +661,7 @@ narrow on; a verb string on a request is a dispatch nobody can see. Now:
 
 | act | protocol / method | hosts | verb |
 |---|---|---|---|
-| `cut` | `CuttableMixin.cutPlan(req)` | `Rope`, `SugarLoaf`, `IceSheet`, forestry `Bole` (the cross-cut — one length of round timber, a felling axe among the tools); the tool side `CutPlannerMixin` (tailoring `CuttingTool`) | kernel `cut` |
+| `cut` | `CuttableMixin.cutPlan(req)` | any whole food (`PortionedMixin`, below), `Rope`, `SugarLoaf`, `IceSheet`, forestry `Bole` (the cross-cut — one length of round timber, a felling axe among the tools); the tool side `CutPlannerMixin` (tailoring `CuttingTool`) | kernel `cut` |
 | saw | `Bole.sawPlanFor(actor, saw)` — a method on its one host since controller-liquidity W17 (`SawableMixin` folded) | `Bole` (one green length); any other wood is weighed as it is by the verb | carpentry `saw` (the sawmill asks a `Bole` by class) |
 | rive | `RivableMixin.rivePlanFor({actor, froe, into})` | `Bole`, `Billet` | forestry `rive` (`requires: RivableMixin`) |
 | butcher | `ButcherableMixin.butcherPlanFor(actor, lines)` — the carcass ledger; the default is the body with no ledger, spent at once | `Corpse` | cooking `butcher` |
@@ -675,6 +675,27 @@ froe, the knife) stay on the controller, and so does the saw's timing,
 because a sawmill's pace is the instrument's. A bole spends the endurance a
 length costs when the length LANDS, never before the engagement could refuse.
 `shear` is a tap, not a cut. ⚠ `fell bole` retired: a bole is `cut`.
+
+### ⭐ A whole food in portions (food-and-drink, 2026-12-26)
+
+`PortionedMixin` (`lib/craft/Portioned.ts`) is a food made to be divided: `platform/thing/PortionedFood` (a pizza, a pie, a cake, a
+roast), baking's `Loaf`, the dairy's `Wheel`. Not `Provision`: an egg would answer *cannot be cut* forever.
+
+- **What a row or a recipe says:** `portions` and `portionNoun` (*slice*, *wedge*, *piece*). A recipe's win over its output's row
+  (`stampBatch`), and a recipe that states them over a class that does not divide throws. A food that comes out of the oven divided
+  (a tray of cookies) states `division: neat`.
+- ⭐⭐ **One number, so bites and portions never double-count.** What is left is kept in portions (`5.9` of eight) and a portion weighs
+  the mass over that. Whatever comes off goes through `Tangible.lighten(kg)`, the one way matter leaves a thing that stays itself, which
+  moves both. A wheel that dries has drier wedges, not fewer.
+- **`cut` needs no tool.** With a `cutting` tool in reach the portions are neat; without, the food is pulled apart: `ragged`, a band
+  poorer, crumbs on what it lies on. Taking or eating a portion off an uncut whole tears it the same way. The whole affords `cut` itself.
+- **`get slice from pizza`** (`takeAway`): the whole answers for its own noun, and the slice is a thing with the whole's whole record.
+  Everything it copies is per kilogram or a poison in a sitting's worth, so the slices together poison as the pie would. ⭐ It is titled
+  as the whole is, to its owner or to nobody, never to whoever took it; and what keeps the whole (a box holding it for somebody, a thing
+  fixed in place) keeps a slice. ⚠ The slice never carries the whole's own keyword, or the next `get slice from pizza` would find the slice.
+- **A cut whole is as many as its portions to a recipe's item slot**: *one cheese* is a wedge. An uncut one is one thing. A cure works on
+  the whole of it, and it stays cut as it was. Drawing a portion is not a bite, so a house's cut wheel stays everybody's stock; one somebody
+  has eaten from is nobody else's (`Ingredient.isOpenTo`).
 
 ### ⚠⚠ The tool ladder ranks on RATE, and used to rank on luck
 

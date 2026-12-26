@@ -11,7 +11,7 @@
  * churn down in the cool; milk scalded on the fire and pitched from the
  * whey crock and renneted sets a firm curd, the whey draws off and starts
  * the next batch, the curd pressed in a hoop comes out a wheel, and the
- * wheel ripens on the cheese-room rack and splits into wedges for the
+ * wheel ripens on the cheese-room rack and is cut into wedges for the
  * shelf; copper run into a crucible is poured into a mould and comes out
  * an ingot (the ice pan's block is not drivable here — see 19b); an unwashed hand
  * makes a stranger ill; and three nannies at Rejection give a goat's
@@ -767,9 +767,9 @@ suite('24. Rejection’s goats: the same acts, a different milk, no new verb', (
   });
 });
 
-/* ───────────── 16–19. the cheese room: ripening, splitting, selling ───────────── */
+/* ───────────── 16–19. the cheese room: ripening, cutting, selling ───────────── */
 
-suite('16–19. the wheel ripens on the rack; it splits into wedges; a wedge sells', () => {
+suite('16–19. the wheel ripens on the rack; it is cut into wedges; a wedge sells', () => {
   it('⭐ down to the cheese room; `look wheel` on the rack — young', async () => {
     await goTo(CHEESE_ROOM);
     const young = await read(k, 'look wheel');
@@ -778,27 +778,22 @@ suite('16–19. the wheel ripens on the rack; it splits into wedges; a wedge sel
   });
 
   // ⛔ Three weeks on the rack is a SPAN step: the ripening read lives in
-  // dairy.soak.dirty (the soak-harness census). The split and the shelf
+  // dairy.soak.dirty (the soak-harness census). The cut and the shelf
   // need the wheel, not its ripeness.
 
-  it('⭐⭐ `split wheel` — a wedge; `consign wedge` on the co-op shelf', async () => {
+  it('⭐⭐ `cut wheel`, `get wedge from wheel` — and `consign wedge` on the co-op shelf', async () => {
     // ⭐ Two hands (size and carrying): the wheel in one, the knife in the
     // other — the empty pail waits on the cheese-room floor.
     await doing(k, 'drop me:i:pail');
     await doing(k, 'get wheel');
     await doing(k, 'get knife');
-    // Name the edge: the view's default tool is the FIRST tool carried, and
-    // the drive has had the creamery's thermometer since day one.
-    const split = await doing(k, 'split wheel with knife');
-    expect(split).toMatch(/wedge/i);
-    note(`smell wedge (just cut) → ${await read(k, 'smell wedge')}`);
-    note(`smell wheel (just cut) → ${await read(k, 'smell wheel')}`);
-    // The wedge comes away into the hand; the rest goes back on the rack.
+    expect(await doing(k, 'cut wheel')).toMatch(/You cut the wheel into eight wedges\./);
+    // Back on the rack with it, and a hand free for a wedge.
     await doing(k, 'put wheel on rack');
     await doing(k, 'drop knife');
-    // With both hands full the wedge went to a pocket or the floor: to hand
-    // (refused, harmlessly, when it is already there), and the pail with it.
-    await act(k, 'get wedge');
+    expect(await doing(k, 'get wedge from wheel')).toMatch(/You take a wedge of cheese\./);
+    note(`smell wedge (just cut) → ${await read(k, 'smell wedge')}`);
+    note(`smell wheel (just cut) → ${await read(k, 'smell wheel')}`);
     await doing(k, 'get 1 pail');
     expect(await carried(k), 'the wedge is carried up').toMatch(/wedge/i);
     await say(k, 'up');

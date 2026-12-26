@@ -342,6 +342,7 @@ import type { Splittable } from '../lib/ground/Splittable';
 import type { TravelNode } from '../lib/travel/TravelNode';
 import type { SeatIssuer } from '../lib/employment/SeatIssuer';
 import type { Cuttable } from '../lib/craft/Cuttable';
+import type { Portioned } from '../lib/craft/Portioned';
 import type { CutPlanner } from '../lib/craft/CutPlanner';
 import type { WaterDrawable } from '../lib/bulk/WaterDrawable';
 import type { Rivable } from '../lib/craft/Rivable';
@@ -2806,6 +2807,12 @@ export class MixinApi {
   /** ⭐ Plans its own cut — `cut` (`CuttableMixin`, a protocol). */
   public static isCuttable(obj: Stuff): obj is Stuff & Cuttable {
     return this.hasMixin(obj, Mixins.Cuttable);
+  }
+
+  /** ⭐ A whole food made to be divided: a pizza, a loaf, a cheese (`PortionedMixin`). */
+  @CallSecurity(SecurityPolicies.Public)
+  public static isPortioned(obj: Stuff): obj is Stuff & Portioned & Tangible {
+    return this.hasMixin(obj, Mixins.Portioned);
   }
 
   /** ⭐ Plans the cut of a thing it knows — `cut` (`CutPlannerMixin`, a protocol). */
