@@ -218,11 +218,9 @@ export function PortionedMixin<TBase extends NestingConstructor<Stuff & Tangible
     }
 
     public callsAPortion(word: string): boolean {
-      const said = GrammarApi.withoutArticle(word).trim().toLowerCase();
-      return (
-        this.portions > 1 &&
-        [this.portionNoun, GrammarApi.pluralize(this, this.portionNoun), this.portionStem()].includes(said)
-      );
+      // Its noun alone: *pizza* is a word of *slice of red pizza*, and names the whole.
+      const one = { value: this, keywords: [this.portionNoun], title: this.portionStem() };
+      return this.portions > 1 && GrammarApi.nameAmong(word, [one]).kind === 'one';
     }
 
     public wholeWord(): string {
