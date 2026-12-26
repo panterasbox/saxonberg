@@ -265,6 +265,39 @@ describe('KeptApi — rows feed', () => {
     await KeptApi.ready(decl);
     expect(KeptApi.countOf(decl, 'k')).toBe(1);
   });
+
+  it('⭐ a row written while the rebuild reads is in the answer: ready and settled go round again', async () => {
+    let row = 'before';
+    let during: (() => void) | null = null;
+    const hook = makeStuff(() => new DomainHook());
+    const decl: KeptDeclaration<unknown, string> = {
+      name: unique('test.race'),
+      storage: 'values',
+      feed: { kind: 'rows', under: ['/stuff/test/race/'] },
+      lifetime: 'relation',
+      async rebuild() {
+        const read = row;
+        await Promise.resolve();
+        during?.();
+        during = null;
+        return [{ key: 'k', value: read }];
+      },
+      readers: SecurityPolicies.Public,
+    };
+    const write = (to: string) => (): void => {
+      row = to;
+      withRootContext(hook, 'aroundSave', () => KeptApi.rowWritten('/stuff/test/race/a'));
+    };
+    await KeptApi.ready(decl);
+    write('one')();
+    during = write('after');
+    expect(await KeptApi.settled(decl, 'k')).toBe('after');
+    write('later')();
+    during = write('last');
+    await KeptApi.ready(decl);
+    expect(KeptApi.value(decl, 'k')).toBe('last');
+    expect(await KeptApi.settled(decl, 'nothing')).toBeUndefined();
+  });
 });
 
 describe('KeptApi — the fast path (a class nothing draws from)', () => {

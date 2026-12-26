@@ -272,7 +272,11 @@ export default class KeptRegistry extends Idea {
   private chill(names: Iterable<string>): void {
     for (const name of names) {
       const k = this.keepers.get(name);
-      if (k !== undefined && k.state === 'ready') k.state = 'cold';
+      if (k === undefined) continue;
+      if (k.state === 'ready') k.state = 'cold';
+      // ⭐ Written while its rebuild reads: that read may have gone past the row,
+      // so what it brings back is stale the moment it lands.
+      else if (k.state === 'building') k.pending.push(() => { k.state = 'cold'; });
     }
   }
 

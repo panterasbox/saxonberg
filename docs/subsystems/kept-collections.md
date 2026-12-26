@@ -96,10 +96,11 @@ static readonly ONLINE: KeptDeclaration<Stuff> = {
 | `value(decl, key)` | `decl.readers` | a values keeper |
 | `earliest(decl)`, `due(decl, nowS)` | `decl.readers` | a deadlines keeper |
 | `ready(decl)` | `decl.readers` | settle an asynchronous rebuild |
+| `settled(decl, key)` | `decl.readers` | a values keeper's value once it stands: `ready` and `value` as one read, for an answer that may never be stale (who holds a seat) |
 | `set(decl, member, keys \| atS \| value)`, `drop(decl, member)` | `decl.writers` (absent → nobody) | a written keeper |
 | `touch(member)` | the member itself, `StuffApi`, `TemplateLogic` | ⭐ re-evaluate this member |
 | `forget(member, dormant)` | `StuffApi` | this member unregistered |
-| `rowWritten(path)` | `DomainHook`, `DocumentLogic` | a row under `path` changed |
+| `rowWritten(path)` | `DomainHook`, `DocumentLogic`, `RecordLogic` (the nightly wipe, which takes documents past their store) | a row under `path` changed |
 | `audit(decl)` | `TestHarnessApi` | recount one keeper against a fresh rebuild |
 
 The readers and writers gates are the declaration's own policies, evaluated at
@@ -109,7 +110,10 @@ moment the caller is the top frame, so any policy kind works.
 ⭐ **A cold read rebuilds; it never answers empty** (P3). A keeper whose
 `rebuild` is asynchronous cannot stand for a synchronous read: that read throws
 until `await KeptApi.ready(decl)` has settled it. Writes and reports heard while
-an asynchronous rebuild runs are held and replayed once it lands.
+an asynchronous rebuild runs are held and replayed once it lands. ⭐ A **row**
+written while a `rows` keeper's rebuild reads makes what it brings back stale at
+once (sweep-2 W10): `ready` and `settled` go round again. Before that, a seating
+filed in the middle of a rebuild was lost until the next election.
 
 ### The funnels — the closed list of callers
 
@@ -233,9 +237,10 @@ Each tells the layer's one story; copy the one nearest your read.
 | `stream.hosts` | `StreamLogic` | index · derived from `BroadcastMixin` · live | the stream's own phase and program changes, and its restore — `''`, `up`, `air`, `program` (W7) |
 | `banking.accounts`, `banking.accountsByOwner` | `BankingLogic` | values + index · written | every account row's save, and an escrow's close; the nightly wipe reads the rows again (W9) |
 | `banking.branches` | `BankingLogic` | index · derived from `BankMixin` · live | a counter standing up, going, or changing whose it is (W9) |
-| `employment.businesses` | `EmploymentLogic` | index · derived from `BusinessMixin` · live | a house standing up, going or re-pointed — `''`, `loc:`, `prop:`, `headed`, `hand:` (W9) |
+| `employment.businesses` | `EmploymentLogic` | index · derived from `BusinessMixin` · live | a house standing up, going or re-pointed — `''`, `loc:`, `prop:`, `headed` (W9) |
 | ⭐ `employment.roster` | `EmploymentLogic` | index · derived from `EmployedMixin` · **relation** | every write of a worker's records — `<org>`, `<org>#<position>` (W9) |
-| `employment.organizations` | `EmploymentLogic` | index · derived from `OrganizationMixin` · live | a name, an arrival, a going — `w:<first letters>`, `p:<last segment>` (W9) |
+| `employment.organizations` | `EmploymentLogic` | index · derived from `OrganizationMixin` · live | a name, a roster, an arrival, a going — `w:<first letters>`, `p:<last segment>`, `hand:<person its roster names>` (W9, W10) |
+| ⭐ `floor.seatHolder` | `FloorLogic` | values · rows `within: ['/elections']` | any election filed, filed again, struck or wiped — a house's elections folder → its holder, its latest election, its latest decided one (W10) |
 | `standing.roll` | `StandingLogic` | index · written · **relation** | every line written, an account's holders re-answered, a refold, a stage — a ledger holder under `<stock>` and `<stock>\|<who it answers to>`; it says who to weigh, never what they weigh (W10) |
 | `recipes.byCapability`, `recipes.byInput` | `RecipeCatalogue` | index · written | the catalogue's load, which every recipe written, installed or struck runs again (W9) |
 | `magic.decoyKinds` | `MagicLogic` | values · rows `under: ['/']` | any row write; the cursed identify picks by the item's seed (W3) |

@@ -16,6 +16,7 @@ import { RESET_DISPOSITIONS } from '../../../lib/persistence/ResetPolicy';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { AppApi } from '../../../api/app';
 import { PersistApi } from '../../../api/persist';
+import { KeptApi } from '../../../api/kept';
 import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
 import { Mml } from '../../../api/mml';
 import { MessageApi } from '../../../api/message';
@@ -707,14 +708,17 @@ export class RecordLogic extends ApiLogic {
       }
       const filter = d.verb === 'wipe-except' ? { $nor: [d.keep] } : {};
       try {
+        // ⚠ A dry run must READ the same predicate the enforce path
+        // deletes on. Counting a different query is how a dry run
+        // reassures you about a wipe that then takes something else.
+        const doomed = opts.dryRun || name === Collections.Documents ? await PersistApi.find(name, filter) : [];
         if (opts.dryRun) {
-          // ⚠ A dry run must READ the same predicate the enforce path
-          // deletes on. Counting a different query is how a dry run
-          // reassures you about a wipe that then takes something else.
-          const doomed = await PersistApi.find(name, filter);
           lines.push({ collection: name, verb: d.verb, count: doomed.length });
         } else {
           const n = await PersistApi.deleteMany(name, filter);
+          // ⭐ Whatever is kept from the documents (who holds a seat) is told
+          // each one went: the wipe takes them past their store.
+          for (const row of doomed) if (typeof row.path === 'string') KeptApi.rowWritten(row.path);
           lines.push({ collection: name, verb: d.verb, count: n });
         }
       } catch (err) {

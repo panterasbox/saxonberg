@@ -461,7 +461,8 @@ document per vacancy, filed at `/compact/legislature/elections/<stock>/<n>`
    body**: the Speaker's holder is the latest seating in the house's
    election record, never an `office_holders` row (the Speaker office row
    stays, the law creates it, and the registry reads its holder from this
-   seat) — and announces it through the one emitter of `Events.OfficeChanged` — the
+   seat; it is kept by the election records, `floor.seatHolder`, and any
+   record filed, struck or wiped has it read again) — and announces it through the one emitter of `Events.OfficeChanged` — the
    crawl's elected line, *The Capital House elected Wren as its Speaker.*
    A tie opens a **runoff** among the tied for another window.
    ⭐⭐ **An office seat only in the body its office names** (audit #1,

@@ -7,6 +7,7 @@ import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { Refusal } from '../../../lib/errors';
 import { AccessApi } from '../../../api/access';
+import { KeptApi, type KeptDeclaration } from '../../../api/kept';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { PlayerApi } from '../../../api/player';
 import { DocumentApi } from '../../../api/document';
@@ -198,6 +199,23 @@ interface BillCounting {
   delegations: Delegations;
 }
 
+/** What a house's elections say together ({@link FloorLogic.SEATS}). */
+interface SeatRecord {
+  /** The subject of the latest seating — null while the seat is vacant. */
+  holder: string | null;
+  /** The game second of that seating. */
+  seatedAtS: number | null;
+  /** The highest-numbered election that seated somebody. */
+  decided: number | null;
+  /** The highest-numbered election filed. */
+  latest: number;
+}
+
+/** The floor's one read as the world ({@link FloorLogic} § the books). */
+function asFloorWorld<T>(read: () => Promise<T>): Promise<T> {
+  return AccessApi.asWorld('floor', read);
+}
+
 /** One house's count with what delegation did to it. */
 interface HouseTally {
   count: HouseCount;
@@ -245,6 +263,39 @@ interface Member {
  * @internal
  */
 export class FloorLogic extends ApiLogic {
+  /**
+   * ⭐⭐ **Who holds each body's own seat** (sweep-2 K16): a house's elections
+   * folder → what its elections say, taken together ({@link SeatRecord}). A
+   * house that never filed one is not in it, and its seat is vacant. An
+   * authority check asks this, so it is kept by the ELECTIONS themselves and
+   * not by the acts that file them: any election filed, filed again, struck or
+   * taken by the nightly wipe makes it cold, and a cold read reads the
+   * elections again before it answers.
+   */
+  static readonly SEATS: KeptDeclaration<unknown, SeatRecord> = {
+    name: 'floor.seatHolder',
+    storage: 'values',
+    feed: { kind: 'rows', under: [], within: ['/elections'] },
+    lifetime: 'relation',
+    async rebuild() {
+      const elections = (await asFloorWorld(() => DocumentApi.listOfKind(ELECTION_KIND)))
+        .map((d) => ({ folder: d.getPath().replace(/\/[^/]+$/, ''), record: d.getData() as unknown as ElectionRecord }))
+        .sort((a, b) => a.record.n - b.record.n);
+      const seats = new Map<string, SeatRecord>();
+      for (const { folder, record } of elections) {
+        const seat: SeatRecord = { ...(seats.get(folder) ?? { holder: null, seatedAtS: null, decided: null }), latest: record.n };
+        for (const e of record.events) {
+          if (e.kind !== 'seated') continue;
+          seat.decided = record.n;
+          if (seat.seatedAtS === null || e.atS >= seat.seatedAtS) Object.assign(seat, { holder: e.subject, seatedAtS: e.atS });
+        }
+        seats.set(folder, seat);
+      }
+      return [...seats].map(([key, value]) => ({ key, value }));
+    },
+    readers: SecurityPolicies.FromModule('/platform/idea/api/FloorLogic#FloorLogic'),
+  };
+
   /**
    * ⭐ Each body's floor, by its path (bodies plan D134) — its write turn,
    * its readings, its settled walk, its rolls and positions — made on first
@@ -408,7 +459,7 @@ export class FloorLogic extends ApiLogic {
     if ((await this.readRefusal(body)) !== null) {
       return { counts: await Promise.all(body.getHouses().map((h) => this.chamberCountOf(body, h))) };
     }
-    const bills = await this.allBills(body);
+    const bills = await this.openBills(body);
     return Promise.all(body.getHouses().map((h) => this.chamberOf(body, h, bills)));
   }
 
@@ -421,7 +472,7 @@ export class FloorLogic extends ApiLogic {
     const house = body.houseNamed(word);
     if (house === null) return new Refusal('floor-no-such-house', this.noSuchHouse(body, word));
     await this.reconcile(body);
-    return this.chamberOf(body, house, await this.allBills(body));
+    return this.chamberOf(body, house, await this.openBills(body));
   }
 
   /**
@@ -448,7 +499,7 @@ export class FloorLogic extends ApiLogic {
     if ((await this.admission(body, member, null)) !== null) return out;
     const now = this.nowS();
     const windows = this.windows(body);
-    for (const bill of await this.allBills(body)) {
+    for (const bill of await this.openBills(body)) {
       const state = this.ledgerOf(body, bill).stateAt(now, windows);
       if (state.onFloor === null) continue;
       const held = (await this.positionsFor(body, state.onFloor.second.vote)).find((p) => p.subject === member.subject);
@@ -653,7 +704,7 @@ export class FloorLogic extends ApiLogic {
         events: [],
         wipedWithAccounts: true,
       };
-      const filed = await DocumentApi.fileKept(BILL_KIND, body.getPath(), draft as unknown as Record<string, unknown>, { n: 'next' });
+      const filed = await DocumentApi.fileKept(BILL_KIND, body.getPath(), this.filedBill(draft), { n: 'next' });
       this.written(body);
       const n = filed.n ?? 0;
       const record: BillRecord = { ...draft, n };
@@ -1620,18 +1671,12 @@ export class FloorLogic extends ApiLogic {
 
   /**
    * ⭐⭐ A seat the body keeps: the subject of the latest `seated` event
-   * among the house's elections (D129, D151) — read as the world, with no
-   * turn taken and no walk: asked from inside access gates (a body-seat
+   * among the house's elections (D129, D151), off {@link SEATS} — read as the
+   * world, with no turn taken and no walk: asked from inside access gates (a body-seat
    * authority), it must never wait on the floor or ask who may read.
    */
   private async keptSeatHolder(body: Body, house: House): Promise<string | null> {
-    let latest: { subject: string; atS: number } | null = null;
-    for (const record of await this.electionsFiled(body, house)) {
-      for (const e of record.events) {
-        if (e.kind === 'seated' && (latest === null || e.atS >= latest.atS)) latest = { subject: e.subject, atS: e.atS };
-      }
-    }
-    return latest?.subject ?? null;
+    return (await this.seatRecord(body, house))?.holder ?? null;
   }
 
   /** Does `who` hold the house's seat — by identity (an elected seat carries no vacancy duties)? */
@@ -1640,24 +1685,21 @@ export class FloorLogic extends ApiLogic {
     return id !== null && id === (await this.keptSeatHolder(body, house));
   }
 
-  /** Every election of the house on the record, lowest number first. */
-  private async electionsFiled(body: Body, house: House): Promise<ElectionRecord[]> {
-    const folder = body.electionsPath(house.key);
-    return (await this.asWorld(() => DocumentApi.list(folder)))
-      .filter((d) => d.getKind() === ELECTION_KIND && d.getPath().startsWith(`${folder}/`))
-      .map((d) => d.getData() as unknown as ElectionRecord)
-      .sort((a, b) => a.n - b.n);
+  /** What the house's elections say together — undefined where none was ever filed. */
+  private seatRecord(body: Body, house: House): Promise<SeatRecord | undefined> {
+    return KeptApi.settled(FloorLogic.SEATS, body.electionsPath(house.key));
   }
 
   /** The house's election under way (D30): the latest with no seating — null for none. */
   private async openElection(body: Body, house: House): Promise<ElectionRecord | null> {
-    const latest = (await this.electionsFiled(body, house)).at(-1);
-    return latest !== undefined && !latest.events.some((e) => e.kind === 'seated') ? latest : null;
+    const seat = await this.seatRecord(body, house);
+    return seat !== undefined && seat.latest !== seat.decided ? this.electionNumbered(body, house, seat.latest) : null;
   }
 
   /** The house's latest election that filled its seat — null for none. */
   private async decidedElection(body: Body, house: House): Promise<ElectionRecord | null> {
-    return (await this.electionsFiled(body, house)).filter((r) => r.events.some((e) => e.kind === 'seated')).at(-1) ?? null;
+    const decided = (await this.seatRecord(body, house))?.decided ?? null;
+    return decided !== null ? this.electionNumbered(body, house, decided) : null;
   }
 
   /** The election under way, or a new one filed for the vacancy (made on the first act that needs one: D30). */
@@ -1791,7 +1833,7 @@ export class FloorLogic extends ApiLogic {
       const soonest = (t: number | null): void => {
         if (t !== null && (next === null || t < next)) next = t;
       };
-      for (const bill of await this.allBills(body)) soonest(await this.reconcileBill(body, bill, now, windows));
+      for (const bill of await this.openBills(body)) soonest(await this.reconcileBill(body, bill, now, windows));
       for (const house of body.getHouses()) soonest(await this.reconcileElection(body, house, now));
       // D74: the floor's last reading — no crossing is stamped before it.
       floor.lastReadingS = now;
@@ -1827,7 +1869,7 @@ export class FloorLogic extends ApiLogic {
     const soonest = (t: number | null): void => {
       if (t !== null && (next === null || t < next)) next = t;
     };
-    for (const bill of await this.allBills(body)) {
+    for (const bill of await this.openBills(body)) {
       const ledger = this.ledgerOf(body, bill);
       const state = ledger.stateAt(now, windows);
       if (state.enacted !== null || bill.events.some((e) => e.kind === 'lapsed')) continue;
@@ -2320,7 +2362,19 @@ export class FloorLogic extends ApiLogic {
     return bill;
   }
 
-  /** Every bill filed in the body, lowest number first. */
+  /** The body's bills still before it — neither enacted nor lapsed — lowest number first. */
+  private async openBills(body: Body): Promise<BillRecord[]> {
+    return (await this.asWorld(() => DocumentApi.findByKey(BILL_KIND, 'open', { eq: true, prefix: body.billsPath() })))
+      .map((d) => d.getData() as unknown as BillRecord)
+      .sort((a, b) => a.n - b.n);
+  }
+
+  /** A bill as filed: its record, and on its card whether it is still before the body. */
+  private filedBill<T extends Omit<BillRecord, 'n'>>(bill: T): Record<string, unknown> {
+    return { ...bill, open: !bill.events.some((e) => e.kind === 'enacted' || e.kind === 'lapsed') };
+  }
+
+  /** Every bill filed in the body, lowest number first — the docket lists them all. */
   private async allBills(body: Body): Promise<BillRecord[]> {
     const bills = body.billsPath();
     return (await this.asWorld(() => DocumentApi.list(bills)))
@@ -2336,7 +2390,7 @@ export class FloorLogic extends ApiLogic {
    */
   private async refile(body: Body, bill: BillRecord): Promise<void> {
     // paths W2: filed again at its number through the kept transport (D3).
-    await DocumentApi.fileKept(BILL_KIND, body.getPath(), bill as unknown as Record<string, unknown>, { n: bill.n });
+    await DocumentApi.fileKept(BILL_KIND, body.getPath(), this.filedBill(bill), { n: bill.n });
     this.written(body);
   }
 
@@ -2411,7 +2465,7 @@ export class FloorLogic extends ApiLogic {
    * a vote is no path, and its positions are read as the floor itself.
    */
   private asWorld<T>(read: () => Promise<T>): Promise<T> {
-    return AccessApi.asWorld('floor', read);
+    return asFloorWorld(read);
   }
 
   /* ─────────────────────────── the houses ─────────────────────────── */

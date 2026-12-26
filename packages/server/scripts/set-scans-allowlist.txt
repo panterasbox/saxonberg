@@ -162,7 +162,6 @@ M2 | packages/server/src/mud/platform/idea/api/CommandLogic.ts | CommandLogic.al
 M2 | packages/server/src/mud/platform/idea/api/CommandLogic.ts | verbsRequiringImpl | commands.values() | sweep-5 | bounded (census FINE): bounded command set
 M2 | packages/server/src/mud/platform/idea/api/CommandLogic.ts | whichImpl | commands.values() | sweep-5 | bounded (census FINE): bounded command set, only on a miss
 D1 | packages/server/src/mud/platform/idea/api/CompactLogic.ts | inJuryPoolImpl | User.find | FP | sort by indexed createdAt, limit 1
-M1 | packages/server/src/mud/platform/idea/api/CompactLogic.ts | CompactLogic.committeeMembersOf | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: org roster of connected members kept on login/logout + hire/appoint
 M1 | packages/server/src/mud/platform/idea/api/ConnectionLogic.ts | ConnectionLogic.endSessions | getAllInteractives | sweep-5 | bounded (census FINE): rare event
 M1 | packages/server/src/mud/platform/idea/api/ConnectionLogic.ts | ConnectionLogic.endTokenSessions | getAllInteractives | sweep-5 | bounded (census FINE): rare event
 M3 | packages/server/src/mud/platform/idea/api/ConnectionLogic.ts | ConnectionLogic.providers | providerCatalogue().all() | FP | small fixed provider catalogue
@@ -173,7 +172,6 @@ M1b | packages/server/src/mud/platform/idea/api/ContractLogic.ts | resolveDestin
 M3 | packages/server/src/mud/platform/idea/api/CorpoLogic.ts | CorpoLogic.listBrands | catalogue().allBrands() | FP | ACCESSOR: CorpoApi.listBrands returns the catalogue
 M3 | packages/server/src/mud/platform/idea/api/CorpoLogic.ts | CorpoLogic.listCorpos | catalogue().allCorpos() | FP | ACCESSOR: CorpoApi.listCorpos returns the catalogue
 D4 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.casesKeyed | DocumentApi.findKept | FP | card-key indexed read
-D4 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.casesOf | DocumentApi.listKept | sweep-2 | census WARM; plan K/Q table; keep: read by the existing 'state' card key (open states) instead of every case
 D4 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.courts | DocumentApi.listOfKind | sweep-5 | bounded (census FINE): handful of court documents; courtWords finds one by path
 M1 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.contestCase | connectedAvatars | LEGIT | calling the jury: everyone online is asked at a contest whether they are in the pool — tenure passes with time, so no event could keep it (sweep-2 W7)
 M3 | packages/server/src/mud/platform/idea/api/CraftingLogic.ts | resolveBrandPath | CorpoApi.listBrands() | sweep-5 | bounded (census FINE): handful of brands
@@ -185,8 +183,7 @@ D4 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | EmploymentLo
 D4 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | EmploymentLogic.frontHiring | DocumentApi.listOfKind | LEGIT | front-page listing of every open ad (memoized by route)
 D4 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | EmploymentLogic.waitingFor | DocumentApi.findKept | sweep-5 | bounded (census FINE): indexed 'awaiting' read of open hires realm-wide, filtered by the reader's authority
 D4 | packages/server/src/mud/platform/idea/api/EmploymentLogic.ts | hiresFiledUnder | DocumentApi.findKept | FP | card-key indexed read
-D4 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.allBills | DocumentApi.list | sweep-2 | census WARM; plan K/Q table; keep: bill-state card key so reconcile/mine read open bills only
-D4 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.electionsFiled | DocumentApi.list | sweep-2 | census WARM; plan K/Q table; keep: keep the open/latest election pointer on the house, or sort n desc limit 1
+D4 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.allBills | DocumentApi.list | FP | indexed path-prefix read of one body's bills for its docket, which lists every one of them; a reading, a count and a chamber read the open ones by card
 D4 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.lawNamed | DocumentApi.list | sweep-5 | bounded (census FINE): ~130 laws, occasional verb
 D4 | packages/server/src/mud/platform/idea/api/FloorLogic.ts | FloorLogic.myBodies | DocumentApi.listOfKind | sweep-5 | census WARM; keep: member→bodies index on roll admission
 D3 | packages/server/src/mud/platform/idea/api/ForumsLogic.ts | ForumsLogic.readArgumentLens | Entry.find | sweep-2 | census HOT (per-event:forum subscription re-resolve (subject rail per viewer, per ordered subject)); keep: keep an open-objection count per subject on entry post/resolve
@@ -228,7 +225,6 @@ M3 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | assertUniqu
 M1 | packages/server/src/mud/platform/idea/api/PlayerLogic.ts | PlayerLogic.activeMemberCount | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: keep an active-member set/count updated on connect + avatar save
 M1 | packages/server/src/mud/platform/idea/api/PresenceLogic.ts | fanImpl | connectedAvatars | LEGIT | presence fan-out to every connected viewer
 M1 | packages/server/src/mud/platform/idea/api/PresenceLogic.ts | onlineImpl | connectedAvatars | FP | forwarder to PlayerApi.connectedAvatars (see PlayerLogic:592)
-M1 | packages/server/src/mud/platform/idea/api/PressLogic.ts | holdsAnyPublishingPositionImpl | findByMixin | sweep-2 | census WARM; plan K/Q table; keep: index publishing positions by holder on appoint/dismiss
 D1 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.recallForums | PersistApi.find(forum_entries) | sweep-2 | census HOT (per-command:recall (whenever $text finds nothing)); keep: drop the fallback or use an indexed read with limit
 D1 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.recallWiki | PersistApi.find(wiki) | sweep-2 | census HOT (per-command:recall (whenever $text finds nothing)); keep: drop the fallback or use an indexed title/regex read with limit
 D3 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.wipe | PersistApi.find(?) | LEGIT | nightly record wipe sweep

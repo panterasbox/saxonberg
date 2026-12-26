@@ -195,6 +195,16 @@ function standing(self: KeptLogic, decl: KeptDeclaration): Keeper {
   return k;
 }
 
+/** The keeper `decl` names once it stands — rebuilt again if what it rests on was written while it was. */
+async function stand(self: KeptLogic, decl: KeptDeclaration): Promise<Keeper> {
+  for (;;) {
+    const reg = registry();
+    const k = reg.keeper(decl);
+    if (k.state === 'ready') return k;
+    await (k.state === 'building' && k.building !== null ? k.building : build(self, reg, k));
+  }
+}
+
 /** Count one read and the size of its answer. */
 function tally(k: Keeper, returned: number): void {
   k.reads.calls += 1;
@@ -319,11 +329,16 @@ export class KeptLogic extends ApiLogic {
   /** See {@link KeptApi.ready}. */
   @CallSecurity(KeptApiCallers)
   public async ready(decl: KeptDeclaration): Promise<void> {
-    const reg = registry();
-    const k = reg.keeper(decl);
-    if (k.state === 'ready') return;
-    if (k.state === 'building' && k.building !== null) return k.building;
-    await build(this, reg, k);
+    await stand(this, decl);
+  }
+
+  /** See {@link KeptApi.settled}. */
+  @CallSecurity(KeptApiCallers)
+  public async settled(decl: KeptDeclaration, key: string): Promise<unknown> {
+    const k = await stand(this, decl);
+    if (k.values === null) throw new Error(`KeptApi: '${decl.name}' is a ${decl.storage} keeper, not values`);
+    tally(k, 1);
+    return k.values.get(key);
   }
 
   /** See {@link KeptApi.set}. */

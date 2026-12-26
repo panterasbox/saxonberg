@@ -150,7 +150,7 @@ export class CourtLogic extends ApiLogic {
     const court = await this.courtNamed(inCourt);
     if (court instanceof Refusal) return court;
     await this.reconcile();
-    const open = (await this.casesOf(court)).filter((c) => c.isOpen());
+    const open = await this.openCasesOf(court);
     const reader = await this.reader();
     const rows: Array<{ until: number | null; row: DocketRow }> = [];
     for (const c of open) {
@@ -591,7 +591,7 @@ export class CourtLogic extends ApiLogic {
 
   /** The lapse itself, of one court's cases — only ever inside that court's turn ({@link inCourt}). */
   private async lapseEnded(court: string): Promise<void> {
-    const open = (await this.casesOf(court)).filter((c) => c.isOpen());
+    const open = await this.openCasesOf(court);
     let contestedLapsed = false;
     for (const c of open) {
       const facts = await ModerationApi.holdFacts(c.entry);
@@ -756,13 +756,15 @@ export class CourtLogic extends ApiLogic {
     return new Case(doc.getPath(), doc.getData());
   }
 
-  /** Every case one court keeps, lowest number first. */
-  private async casesOf(court: string): Promise<Case[]> {
-    return (await DocumentApi.listKept(CASE_KIND, `${court}/cases`))
-      .filter((d) => /\/cases\/\d+$/.test(d.getPath()))
-      .map((d) => this.keptCase(d))
-      .filter((c) => c.court === court)
-      .sort((a, b) => a.n - b.n);
+  /** The cases still before one court, lowest number first — found by their state, never by reading every case it kept. */
+  private async openCasesOf(court: string): Promise<Case[]> {
+    // In the order a case passes through them, so one that moves on while this
+    // reads is found where it went; the later reading of it stands.
+    const open = new Map<number, Case>();
+    for (const state of OPEN_CASE_STATES) {
+      for (const c of await this.casesKeyed('state', { eq: state })) if (c.court === court) open.set(c.n, c);
+    }
+    return [...open.values()].sort((a, b) => a.n - b.n);
   }
 
   /** Every case of every court found by one card key (`state`, `respondentKey`, `moderator`, `filedOn`), by court then number. */

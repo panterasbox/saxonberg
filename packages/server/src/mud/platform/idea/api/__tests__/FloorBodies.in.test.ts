@@ -97,7 +97,8 @@ function rig(body: Body, opts: { member: boolean; reader: boolean }): FloorLogic
   vi.spyOn(proto as never, 'body' as never).mockImplementation((async () => body) as never);
   vi.spyOn(proto as never, 'reconcile' as never).mockImplementation((async () => {}) as never);
   vi.spyOn(proto as never, 'allBills' as never).mockImplementation((async () => []) as never);
-  vi.spyOn(proto as never, 'electionsFiled' as never).mockImplementation((async () => []) as never);
+  vi.spyOn(proto as never, 'openBills' as never).mockImplementation((async () => []) as never);
+  vi.spyOn(proto as never, 'seatRecord' as never).mockImplementation((async () => undefined) as never);
   vi.spyOn(SubjectApi, 'subjectAt').mockResolvedValue(null);
   const roll = opts.member ? [{ accountKey: 'account:wren', subject: WREN, scalar: 1 }] : [];
   vi.spyOn(proto as never, 'rollFor' as never).mockImplementation((async () => roll) as never);

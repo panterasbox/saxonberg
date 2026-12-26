@@ -224,13 +224,15 @@ const TouchCallers = SecurityPolicies.AnyOf(
 );
 
 /**
- * The two content write funnels: every template row, every stored document —
+ * The content write funnels: every template row, every stored document, and
+ * the nightly wipe, which takes documents without going through their store —
  * by their classes' code (a hook is cloned at its row's path, and a test stands
  * one up bare).
  */
 const RowWriters = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/hooks/DomainHook'),
   SecurityPolicies.FromModule('/platform/idea/api/DocumentLogic#DocumentLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/RecordLogic#RecordLogic'),
 );
 
 export class KeptApi {
@@ -281,6 +283,17 @@ export class KeptApi {
   @CallSecurity(DeclaredReaders)
   public static ready(decl: KeptDeclaration): Promise<void> {
     return logic().ready(decl);
+  }
+
+  /**
+   * ⭐ A `values` keeper's value for `key` once the keeper stands, or
+   * `undefined` — `ready` and `value` as one read. A `rows` keeper can go
+   * cold again between the two, and a reader that must never act on a stale
+   * or a refused answer (who holds a seat) asks this.
+   */
+  @CallSecurity(DeclaredReaders)
+  public static settled<V>(decl: KeptDeclaration<unknown, V>, key: string): Promise<V | undefined> {
+    return logic().settled(decl, key) as Promise<V | undefined>;
   }
 
   /**

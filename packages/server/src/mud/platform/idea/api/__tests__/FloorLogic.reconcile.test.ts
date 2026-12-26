@@ -58,7 +58,7 @@ function logic(): Rig {
   const clock = { now: 1000, due: null as number | null, window: 3600 };
   const bills = vi.fn(async () => []);
   vi.spyOn(proto as never, 'body' as never).mockImplementation((async () => COMPACT) as never);
-  vi.spyOn(proto as never, 'allBills' as never).mockImplementation(bills as never);
+  vi.spyOn(proto as never, 'openBills' as never).mockImplementation(bills as never);
   vi.spyOn(proto as never, 'reconcileElection' as never).mockImplementation((async () => clock.due) as never);
   vi.spyOn(proto as never, 'windows' as never).mockImplementation((() => ({ certifyWindowS: clock.window })) as never);
   vi.spyOn(proto as never, 'rule' as never).mockImplementation((() => ({})) as never);
