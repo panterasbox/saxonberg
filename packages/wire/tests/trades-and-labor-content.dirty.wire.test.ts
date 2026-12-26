@@ -1,19 +1,19 @@
 /**
  * ⭐⭐ **The trades-and-labor drive — the CONTENT half** (split by
  * test-world-lifecycle D8): the steps that stand on a particular piece of
- * placeholder content, unchanged — an NPC par sheet putting gigs on the
- * Terminus hall board at world start, the market stall, and the lounge's
- * coat rack. The kernel half (the derived sign, the refusals with both
+ * placeholder content — an NPC par sheet putting gigs on the Terminus hall
+ * board, the market stall, and the lounge's weapons-check rack. The kernel half (the derived sign, the refusals with both
  * numbers, rung zero and the shift, the band refusal, the shop and the
  * bank) is `trades-and-labor.wire.test.ts`, standing in the scaffold.
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, uniqueHandle } from '../src/harness';
+import { Session, declareFile, expectOk, uniqueHandle } from '../src/harness';
 
 export const DIRTY_REASON =
   'reads gigs an NPC par sheet posted on the Terminus hall board (the ' +
-  'postings a settled gig consumes), rents the market stall, and stands on ' +
+  'postings a settled gig consumes, on money appropriated to his house), ' +
+  'rents the market stall, and stands on ' +
   'the lounge — placeholder content, not the scaffold';
 
 declareFile({
@@ -30,6 +30,8 @@ declareFile({
 });
 
 const HALL = '/world/terminus/city/terminal/place/hall';
+/** The cook's house, whose par sheet posts to the hall's board. */
+const HEARTHWORKS = '/world/terminus/city/hearthworks/idea/business';
 const LOUNGE_BAR = '/world/lounge/place/bar';
 const MARKET = '/world/terminus/city/market/square';
 
@@ -50,9 +52,8 @@ async function until(read: () => Promise<boolean>, ms = 150_000): Promise<boolea
 /** Every gig id currently on a board, read as the player reads it. */
 async function boardIds(s: Session): Promise<Set<string>> {
   const browse = await s.prose('job');
-  return new Set(
-    [...browse.matchAll(/\[([0-9a-zA-Z_-]{6,10})\]/g)].map((m) => m[1]!),
-  );
+  // A gig's number on its board (paths W8).
+  return new Set([...browse.matchAll(/\[(\d+)\]/g)].map((m) => m[1]!));
 }
 
 beforeAll(async () => {
@@ -68,14 +69,17 @@ afterAll(() => {
 
 
 suite('1 — arrive and look for work', () => {
-  it('⭐ the hall carries a noticeboard, and there is WORK on it at world start', async () => {
+  it('⭐ the hall carries a noticeboard, and a house with money puts WORK on it with nobody playing', async () => {
     const seen = await hall.prose('look');
     expect(seen, 'the hall names its noticeboard').toMatch(/noticeboard|notices/i);
 
-    // ⭐⭐ The claim: NPC par sheets put work on the board with nobody
-    // playing. Eleven works boards shipped empty because par lines
-    // existed in one file in the whole realm; the cook's sheet is the
-    // second, and his beat posts a carriage bounty for each short line.
+    // ⭐⭐ The claim: an NPC's par sheet puts work on the board with nobody
+    // playing — the cook's beat orders each short line. ⚠ Staged: his
+    // house's money. Only Dave's Bar opens on an advance (owner,
+    // 2026-12-16), so on a fresh world this house can fund nothing.
+    const founder = await Session.open('founder', { startLocation: HALL });
+    expectOk(await founder.cmd(`treasury appropriate 150 to ${HEARTHWORKS}`));
+    founder.close();
     const found = await until(async () => (await boardIds(hall)).size > 0);
     expect(found, 'a gig reached the hall board within the poll').toBe(true);
     const listing = await hall.prose('job');
@@ -101,8 +105,11 @@ suite('9 — the stall still rents from its new home', () => {
 
 suite('10 — nothing that did not move, moved', () => {
   it("⭐ the lounge rack is still there — trade-hospitality's class now", async () => {
+    // It stands on the LOUNGE side of the doorway (its row: check your steel
+    // before you go next door).
+    expectOk(await lounge.cmd('go south'));
     const seen = await lounge.prose('look');
-    expect(seen, 'the rack is still in the room').toMatch(/rack|coat|check/i);
+    expect(seen, 'the rack is still in the room').toMatch(/weapons-check rack/i);
     // And the verb it affords still binds: `check` with nothing to check
     // answers about the CHECK, never `unknown-verb`.
     const r = await lounge.cmd('rack check sword');
