@@ -795,6 +795,7 @@ describe("contract lifecycle", () => {
       const carriers = makeStuffAtPath(() => new BusinessEntity(), CARRIERS);
       vi.mocked(crate.stampedOwner).mockReturnValue({ kind: "organization", templatePath: CARRIERS } as never);
       (courier as unknown as { buysFor: () => Promise<Stuff[]> }).buysFor = async () => [carriers];
+      (courier as unknown as { getEmployment: () => null }).getEmployment = () => null;
       const isEmployed = MixinApi.isEmployed.bind(MixinApi);
       vi.spyOn(MixinApi, "isEmployed").mockImplementation(((t: Stuff) => t === courier || isEmployed(t)) as never);
       ContainmentApi.move(crate, bar);
