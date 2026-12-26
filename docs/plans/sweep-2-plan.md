@@ -886,6 +886,21 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D93 — steps 38 and 40 live in `zone-instancing.dirty` (build W8).** They need a let room and a ship, which the scaffold
   has neither of, and `lint:wire-content` holds the count of drives that name placeholder content. That drive already
   stands in all three (a house, a unit, two ships) and restarts the world.
+- **D94 — a house's rooms missing from `map`: not this branch's (build W8b).** `zone-instancing.dirty` step 3 is red the same way on the
+  merge point with master (`1baae2c87f`, its own tree and a fresh database), where `map terminus` lists every room under
+  `terminus/hills/hinkley-hills/lot-2/…`. The rooms are recorded; they are filed under the wrong Locality.
+  `HoldingWarren.derivedAddressBase` makes a holding's address out of its CONTENT path, and `33c905a9a5` (row folders, 6 December)
+  moved Hinkley under the district folder `hills`, so the folder became part of the address, and `terminus`, not
+  `terminus/hinkley-hills`, covers it. `map` never reads `location_graph`: Q1 and I7 cannot touch it. Not fixed: a holding's
+  Locality also seeds its soil (`GroundCharacter.seedFor`), so the fix changes the ground of every lot and farmstead, and
+  nothing about addresses is in this build's surface. Parked for the owner (10). Steps 3 and 10 stay red until it is.
+- **D95 — the acquaintance lost in `who`: nobody is lost, and not this branch's (build W8b).** The line that lost the name read *someone
+  @id*; the *a human* beside it was the founder, whom P never met. P still knew them (they were listed among the people P
+  recognizes). `who` names each person through the form a LOOK uses, which asks whether P could see them where they stand,
+  and the step's bedroom is lit by its window: named by day, *someone* by night. Not a race, so no order of events to find.
+  Proved by holding the bedroom's light: ten people met, signed out and come back there, five in the dark (*someone*, five
+  of five) and five in the light (named, five of five), on the merge point and the same on this branch. Not fixed: what a list of who
+  is online says of somebody you know who is standing in the dark is a product decision. Parked for the owner (11).
 
 ## Host placement
 
@@ -1241,6 +1256,15 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
    `SubjectLogic` 1 / 0, `PackLogic` 5 / 4. Each needs a ceiling raised in your words, or its code changed.
 9. **The broken-room line (D72).** *Something is wrong with the cabin. Whoever keeps it has been told.* The requirements asked for
    the shipped refusal without quoting one; this is the only line the game has for a content fault. Say so if another was meant.
+10. **Your house is on the wrong page of your map (D94, on master since 6 December).** The rooms of a Hinkley lot are on the map of
+   the whole realm, not of Hinkley Hills, because the address is made from the content path and the path now has a district
+   folder in it. A Hearts Delight farmstead's path has one too (read in the code, not walked). The fix is small: take the address of the place the holding
+   stands in (its zone already states it: `terminus/hinkley-hills`) and add the lot. The delivery slate asks for the same.
+   It also changes what the soil of those lots is, back to what it was before 6 December. Until then steps 3 and 10 of
+   `zone-instancing.dirty` are red on that one check.
+11. **`who` calls somebody you know *someone* when they stand in the dark (D95, on master).** A list of who is online is not a look at
+   them. Recommended: name whoever you recognize, wherever they stand, and keep the look's rules for strangers and for a
+   disguise. It changes the lines a player reads, so it needs your word.
 
 ## Deferred seams
 
@@ -1360,8 +1384,8 @@ only in the minutes after a boot, which is D92's cause, not a pick's own.
 
 **The drive's step 11** (fresh pick after `restartWorld`, the world awake 6–19 s after its doors opened): dorm room 2,149 ms (load 4)
 and 2,973 ms (load ~8); Hinkley house, 8 rooms, 4,484 ms; the Hesper's deck 1,059 ms. `zone-instancing.dirty` on a fresh
-database: steps 1, 2, 4–9 and 11 green. Steps 3 and 10 are red on one check, *the map lists the house's rooms*, and step 3
-is red the same way with this wave's code taken out (the W7 tree, same world): not W8's, cause not found, owed to W12.
+database: steps 1, 2, 4–9 and 11 green. Steps 3 and 10 are red on one check, *the map lists the house's rooms*: master's, not
+this branch's (D94). What step 10 asserts after that check has not run.
 It buys lots and ships, so a second run on one database also reds 4 and 7.
-⚠ **For W12:** somebody P was told the name of, who signs out and comes back elsewhere, was *a human* in P's `who` in three of
-five runs of step 4 (their name in the other two). Cause not looked for; the step now reads `who` by the id it prints.
+Somebody P was told the name of, who signed out and came back in the bedroom, had no name in P's `who` in three of five runs
+of step 4: the bedroom was dark (D95). The step reads `who` by the id it prints.
