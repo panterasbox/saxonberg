@@ -510,6 +510,65 @@ verbs with a buncha subcommands."*
 - **The roll outside the game:** the repository's maintainers as an `/ops` document under the
   Ministry — what the out-of-game pen is, who holds it, and how it moves when the seat does.
 
+# Part 10 — Who holds each tree: editors and doorkeepers **[DECIDED 2026-12-26 — the owner, "that split feels right, write it down"; the proposals are marked]**
+
+The owner, on how a guild, a corpo or a religion comes to exist: *"someone has to do it. I don't know what the right
+power structure or division of labor is here. we have other trees, cultures, materials, biomes/anthromes, spells … do
+they get their own registrar too?"* They do not. **There are two kinds of tree:**
+
+- **Shared things** (one iron, one desert, used by everybody) need an **editor**, who keeps them consistent and may
+  refuse.
+- **Institutions** (a guild, a corpo, a religion) belong to their own people. They need a **doorkeeper**, who opens the
+  folder and then stays out.
+
+## Who holds them today
+
+| tree | holder | kind |
+|---|---|---|
+| `/stuff` (materials, biomes, species, common objects) | Minister of Trade | shared |
+| `/culture` · `/expression` | Minister of Culture · the soul committee under that office | shared |
+| `/address` | Surveyor General | shared |
+| `/lib` · `/api` | Minister of Engineering | shared |
+| `/system/<system>` (magic, water, energy, …) | a team for each | shared |
+| `/corpo/<firm>` | its committee, seated by the Registrar of Corporations | institution |
+| `/guild/<name>` | the guild itself (one exists); ⚠ `/guild` has no holder | institution |
+| `/religion/<name>` | does not exist yet | institution |
+| `/morality` | ⚠ no pack claims title to it | see below |
+
+## The Registrar **[PROPOSED LAW — not in the Offices Act]**
+
+**The Registrar of Corporations becomes the Registrar**, one office for all three kinds of institution, with different
+powers over each:
+
+- **corpos:** holds and seats each committee, as Offices Act S.6 says now;
+- **guilds and religions:** opens the folder and hands it to the founders. It checks plain facts (is the name taken) and
+  may not refuse because it dislikes the idea; otherwise the state is choosing religions. It seats nobody, and has no
+  say over where a hall or a church stands: that is land, bought or leased like anyone's.
+
+Proposed S.6: *"The Registrar keeps the register of corporations, guilds and religions. It holds each corporation's
+committee. It opens a guild's or a religion's extent to its founders on the facts the law lists, and holds nothing in it
+afterward."* The criteria, and an appeal from a refusal, are still to be written (lens 7).
+
+While the seat is vacant its duties are the Prime Minister's, as with every office.
+
+## How an institution starts **[PROPOSED]**
+
+A religion, as the example: someone preaches (no permission, no folder) → people follow → **if it wants to**, it registers
+and its founders decide who holds the pen → it gets a building as anyone does. ⭐ **The content developer is whoever the
+founders give the pen to**: the institution's character, its hall, its stories. Running it is a separate role, though one
+person may hold both. A religion that is only part of a town's lore skips this: the town's author writes it with the town.
+At alpha only the PM writes content, so none of this is needed before the beta.
+
+## Rules for new trees
+
+1. **An office is added only when a tree needs someone separate to answer for it**, never because the tree exists. Until
+   then a minister appoints a deputy (every office heads a committee, Part 9).
+2. ⚠ **Biomes and species sit oddly under Trade**, being no goods. Fine at alpha; the first thing to split off.
+3. **Morality gets no minister.** An official in charge of right and wrong is what the design avoids. Tropes ship as sets
+   a community chooses, so **each set belongs to whoever wrote it** **[PROPOSED]**, as a religion's scripture does.
+
+---
+
 # Open questions
 
 1. **The log's retention and the reset policy.** Append-only forever, or
