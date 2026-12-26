@@ -57,7 +57,7 @@ export const TASTE_THRESHOLDS: Readonly<Record<string, number>> = {
  */
 export const TASTE_HEDONICS: Readonly<Record<string, HedonicCurve>> = {
   sweet: { peak: 1.5, width: 1.5, valence: 1 },
-  salty: { peak: 0.8, width: 1, valence: 1 },
+  salty: { peak: 0.8, width: 1, valence: 1, spoils: true },
   sour: { peak: 0.6, width: 1, valence: 1 },
   umami: { peak: 1.2, width: 1.5, valence: 1 },
   bitter: { peak: 0, width: 3, valence: -1 },

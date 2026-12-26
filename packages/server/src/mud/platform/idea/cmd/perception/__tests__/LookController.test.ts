@@ -8,6 +8,9 @@
 import "../../../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import LookController from '../LookController';
+import Casting from '../../../../thing/Casting';
+import { StuffApi } from '../../../../../api/stuff';
+import { Quantity } from '../../../../../lib/quantity';
 import { MqlApi, type MqlOneResult } from '../../../../../api/mql';
 import {
   makeWorld,
@@ -59,6 +62,21 @@ function buildResult(world: MqlWorld, raw: string, scope: string): MqlOneResult 
 function makeModel(target: MqlOneResult): CommandModel {
   return { target } as ModelData as CommandModel;
 }
+
+describe('⭐ what melts as it is looked at', () => {
+  it('is not here to be seen, in the shipped words, and is no error', async () => {
+    const world = makeWorld();
+    const ice = makeStuff(() => new Casting());
+    vi.spyOn(ice, 'getTemperature').mockImplementation(() => {
+      void StuffApi.destruct(ice);
+      return Quantity.of(273, 'K');
+    });
+    const ctx = makeContext(world, 'look ice');
+    const controller = makeStuff(() => new LookController());
+    await TestHarnessApi.actAs(ctx.commandGiver, () => controller.execute(makeModel({ stuff: ice, raw: 'ice' }), ctx));
+    expect(ctx.getNotes()).toContainEqual(expect.objectContaining({ kind: 'empty-result', query: 'ice' }));
+  });
+});
 
 describe('LookController — detail rendering', () => {
   let world: MqlWorld;

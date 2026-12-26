@@ -115,6 +115,18 @@ describe('liking', () => {
     expect(body.hungerRaises()).toBe(true);
   });
 
+  it('⭐ too much salt is not made up for by a good stew, nor by hunger; too much lime is, by sugar', () => {
+    const body = mouth();
+    full(body);
+    const stew = [taste('umami', 20), taste('sweet', 20)];
+    const seasoned = body.liking([...stew, taste('salty', 8)]).score;
+    const at = [30, 50, 100].map((ou) => body.liking([...stew, taste('salty', ou)]).score);
+    expect(seasoned).toBeGreaterThan(at[0]!);
+    expect(at).toEqual([...at].sort((a, b) => b - a));
+    expect(at[2]).toBeLessThan(-0.2);
+    expect(body.liking([taste('sweet', 100), taste('sour', 12)]).score).toBeGreaterThan(0.2);
+  });
+
   it('exposure raises liking, up to its cap', () => {
     const body = mouth();
     full(body);

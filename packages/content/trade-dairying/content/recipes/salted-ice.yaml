@@ -1,0 +1,18 @@
+# Salted ice — the freezing mixture (food-and-drink D37). Salt makes ice melt, and
+# melting is cold: this falls to about 263 K and sits there. It wants a shut box.
+name: Salted ice
+keywords:
+- salted-ice
+inputSlots:
+- slot: ice
+  category: ice
+  minGrade: poor
+  kind: item
+- slot: salt
+  category: salt
+  minGrade: poor
+  measureL: 0.3
+outputTemplate: /trade/dairying/thing/salted-ice
+outputApplication: tangible
+difficulty: easy
+discipline: dairying

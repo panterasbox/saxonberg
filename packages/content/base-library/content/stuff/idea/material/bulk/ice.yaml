@@ -14,5 +14,7 @@ data:
   # (CraftVessel.reconcileThermal — latent heat of fusion, at 273 K).
   meltingPoint: 273
   latentHeatOfFusion: 334000
+  formula: H2O
+  molarMass: 18.02
   boilingPoint: 373
   latentHeatOfVaporization: 2260000

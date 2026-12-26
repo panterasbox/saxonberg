@@ -1572,6 +1572,14 @@ export const AppSettingKeys = {
   /** Spoilage — the water activity (a_w) below which nothing grows at all:
    * why salt, sugar, honey and spirits keep, with no shelf-stable flag. */
   freshnessAwFloor: "freshness.awFloor",
+  /** Spoilage — ⭐ acid: at or below this pH nothing that sickens anybody grows,
+   * and only molds and yeasts ({@link freshnessMoldShare}) go on. */
+  freshnessPhFloor: "freshness.phFloor",
+  /** Spoilage — the pH at and above which acid slows nothing. */
+  freshnessPhFull: "freshness.phFull",
+  /** Spoilage — the share of the rate the molds and yeasts keep however sour
+   * the food is: why a lemon goes off in weeks, and does. */
+  freshnessMoldShare: "freshness.moldShare",
   /** Spoilage — the a_w assumed for a perishable Material that tabulates none. */
   freshnessAwDefault: "freshness.awDefault",
   /** Spoilage — the seed population (fraction of carrying capacity) a
@@ -3450,6 +3458,9 @@ export const AppSettingTiers: Readonly<
   freshnessKillRatePerHour: "B",
   freshnessKillActivationEnergy: "B",
   freshnessAwFloor: "B",
+  freshnessPhFloor: "B",
+  freshnessPhFull: "B",
+  freshnessMoldShare: "B",
   freshnessAwDefault: "B",
   freshnessInoculum: "B",
   freshnessAmbientK: "B",

@@ -86,6 +86,7 @@ import {
   SECONDS_PER_GAME_DAY,
 } from './MaturationClock';
 import { MaterialApi } from '../../api/material';
+import { MakeupFold } from '../material/MakeupFold';
 
 /** The batch phases, in lifecycle order. */
 export const FERMENT_PHASES = ['idle', 'active', 'finished', 'turned'] as const;
@@ -626,10 +627,12 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
                   a + rateAt(profile, s.value) * (s.durationS / SECONDS_PER_GAME_DAY),
                 0,
               );
+              const before = this.fractionConverted;
               this.fractionConverted = Math.min(
                 1,
                 this.fractionConverted + convDays,
               );
+              this.makeInBatch(profile, this.fractionConverted - before);
               // ⚠⚠ **Microbial only.** A converting batch displaces the
               // room's air because *something is breathing* — it is CO₂ off
               // a ferment. Nothing breathes on a bleaching green or over a
@@ -975,6 +978,24 @@ export function MaturingMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (!material) return;
       this.becomeMaterial(material);
       this.batchMaterialPath = path;
+    }
+
+    /**
+     * ⭐ The share of what this working makes that `converted` of it made
+     * ({@link MaturationProfile.makes}), folded into the batch's record: the
+     * rest gives way to it, so the weight stands. Folded a little at a time, so
+     * a batch that was topped up or seasoned on the way keeps that too.
+     */
+    private makeInBatch(profile: MaturationProfile, converted: number): void {
+      const makes = profile.getMakes();
+      const self = this as unknown as Stuff;
+      if (makes === null || !(converted > 0) || !MixinApi.isBulkable(self)) return;
+      const share = makes.fraction * converted;
+      const held = self.getBulkPayload('interior') ?? {};
+      const fold = new MakeupFold();
+      for (const e of MaterialApi.makeupOf(self.getBulkMaterial('interior'), held.makeup)) fold.add(e, 1 - share);
+      fold.add({ materialPath: makes.material, fraction: 1 }, share);
+      self.setBulkPayload('interior', { ...held, makeup: fold.entries() });
     }
 
     /**

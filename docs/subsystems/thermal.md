@@ -323,6 +323,12 @@ And two seams in `ThermalMixin`, both on the **body being held**:
 | `holderK()` | a body in a shut Coolbox takes the box's interior as its ambient |
 | the lent-insulation clause in `effectiveR()` | the **coldest mass** borrows the box's `insulationR`, so the ice warms toward the ROOM through the walls |
 
+⭐ **Moving the lid settles what is inside first** (food-and-drink W9). A body drifts on read, by what holds it *when it is
+read*, and nothing in a shut box can be read: so a box opened in the morning billed its food the whole night at the
+kitchen's heat, in any room whose walls keep a temperature. `Coolbox` brings its contents up to now under the air they
+had, then moves the lid. ⭐ And a thing in a jug or a basket in the box is in the box: `enclosingCoolbox` walks outward to
+the first thing with air of its own, where it used to ask the immediate holder and answer a bagged loaf with the kitchen.
+
 ### ⭐⭐ Two questions, one step apart: *what holds me* vs *what air reaches me*
 
 `Thermal` asks both, and they are different functions in the same file:
@@ -1167,6 +1173,21 @@ lump or crop row that will not mint throws (it was swallowed).
 cold **ROOM**'s own floor puddle does not
 re-freeze — the content phase pass drives a scope's loose contents, and a
 `Floor` is a fixture, not a loose content.
+
+### ⭐⭐ Salt and sugar lower it (food-and-drink, 2026-12-26)
+
+Both phase reads, a piece's (`Meltable.getMeltingPointK`) and a pool's, ask `Fusion.meltsAtK(makeup)`: the row's
+melting point less 1.86 K for every mole of particles in a kilogram of the water in it. Sugar is counted off the
+nutrient amounts, an ionic compound twice off its molar mass, and the drop stops at 21 K, salt's own limit. Only a **record**
+moves it: matter with none, and matter with no water in it (a metal, a glass) or whose water is not what melts (butter), melts where its row says. The sea, a
+bought brine and a syrup have rows and no record, so nothing about them changed.
+
+- **Salted ice** (dairying's recipe) sits near 263 K: the ice above its new melting point melts a little and cools itself
+  to it. Put in a shut icebox it is the coldest thing there, and so the air of it.
+- **Sweet cream** (`FrozenFood`) sets near 271 K, so in salted ice and not in plain.
+- **The grain is the hand's**: `stir` while it is setting stamps `nucleated`; a food that sets without it is a band poorer.
+- **A food that sets, and one that melts, is the same food**: maker, grade, load, pathogens and doses cross both ways
+  (`setFoodRecord` / `meltedFoodRecord`), or a freezer would launder a bad cream.
 
 ### ⭐ A body may author its own starting temperature
 

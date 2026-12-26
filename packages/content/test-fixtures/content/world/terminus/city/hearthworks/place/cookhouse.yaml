@@ -54,6 +54,8 @@ data:
     - /trade/cooking/thing/spit
     - /trade/cooking/thing/cookware/kettle
     - /trade/cooking/thing/kitchen-knife
+    # A crock to sour cabbage in.
+    - /trade/cooking/thing/pickling-crock
     # ⭐ The water butt is load-bearing, not scenery: a wet recipe declares
     # `medium: water` and must MATCH an input carrying the water tag, so a
     # cookhouse without a water source cannot boil a stew.

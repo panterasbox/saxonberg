@@ -139,6 +139,7 @@ const BULK_PINS: Readonly<Record<string, BulkPin>> = {
   milk: { material: '/stuff/idea/material/food/milk' },
   mixer: { material: '/trade/bottling/idea/material/cola' },
   'neutral-spirit': { material: '/trade/distilling/idea/material/spirit/neutral-spirit' },
+  cream: { material: '/trade/dairying/idea/material/cream' },
   'orange-juice': { material: '/trade/bottling/idea/material/orange-juice' },
   'orange-liqueur': { material: '/trade/distilling/idea/material/spirit/orange-liqueur' },
   'proofed-dough': { material: '/stuff/idea/material/food/dough/proofed-dough', madeBy: 'dough' },

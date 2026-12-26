@@ -628,7 +628,8 @@ universally gross from the curve, personally gross from your own offset, badly m
 same curve past its peak. It is `PalateMixin.liking`: per note a curve (a hump for a
 pleasant word, monotonic for a repellent one), plus a born offset, plus exposure up to 0.3;
 then hunger; then two caps at −0.6, for a repellent note at 300 OU or more and for an
-aversion whose symptoms have arrived. Born offsets are seeded on identity and stored
+aversion whose symptoms have arrived. ⭐ And past its peak **salt** caps the whole at its own curve (`spoils`): a good stew and
+a hungry mouth do not make up for a cup of salt, as sugar does for lime. Born offsets are seeded on identity and stored
 nowhere. `exposures` and `aversions` are on the spine for an Avatar and die at reboot for an
 NPC, which has no spine. `heritage()` is the seam for parents, who do not exist yet.
 

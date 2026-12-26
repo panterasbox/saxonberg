@@ -392,6 +392,16 @@ tools, so the floors are authored residue; the work boards (Menus) are
 deliberately not needs (the bathroom rule). Reported by `analyze rooms`,
 never enforced; a second winery anywhere satisfies from any rows.
 
+## ⭐ What a working MAKES in the batch (food-and-drink, 2026-12-26)
+
+`makes: { material, fraction }` on a profile: matter the working forms out of the batch as it converts, folded into the
+batch's own record a little at a time. The `lacto` profile (trade-cooking, `inputCategory: brined-vegetable`) makes one
+part in a hundred of lactic acid, and everything follows from that being matter: the taste goes sharp by the second day
+and sour by the fifth, the pH falls from 6 to about 3.4, and when the culture stops holding spoilage off
+(`holdsSpoilage`) the acid already does. One profile serves kimchi, sauerkraut and a barrel of pickles, because it names
+no product: the batch goes on being its own cabbage and chili. `productMaterial` is what a batch turns *into*; this is
+what turns up *in* it.
+
 ## Generalization notes — bread, yogurt, cheese (parked 2026-09-01)
 
 Assessed against the shipped model so the coming food trades inherit

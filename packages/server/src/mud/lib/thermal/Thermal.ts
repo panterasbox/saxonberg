@@ -77,6 +77,8 @@ import type { MarkupAugmenter } from "../../api/mml";
 import type { Composition } from "../material/Composition";
 import type { CompositionEntry } from "../material/Mixture";
 import { Grade } from "../craft/Grade";
+import { Freshness } from "../material/Freshness";
+import { Contamination } from "../material/Contaminable";
 import { Evaporation } from "../material/Evaporation";
 import { DetachedError } from "../errors";
 import {
@@ -600,18 +602,26 @@ function driftTowardMoving(
 }
 
 /**
- * The shut `Coolbox` holding this body, or null.
+ * The shut `Coolbox` holding this body, or null: the nearest one outward, so a
+ * thing in a jug in the icebox is in the icebox (food-and-drink W9: a cream that
+ * set in its jug sat in the cold and warmed to the kitchen). It stops at the
+ * first thing with air of its own, and at a holder with something poured in it,
+ * whose heat is the bath's to say.
  *
  * ⚠⚠ Called from `effectiveR`, which runs on every reconcile of every
  * Thermal body in the game, so it must fail fast: the `isCoolbox` test
  * on the scope is the first real work, and for a body standing in a
- * room it is one mixin lookup that answers no.
+ * room it is two mixin lookups that answer no.
  */
 function enclosingCoolbox(host: Stuff): (Stuff & Coolbox & Thermal) | null {
-  const scope = ambientScopeOf(host);
-  if (scope === null) return null;
-  if (!MixinApi.isCoolbox(scope)) return null;
-  return scope.isHoldingCold() ? scope : null;
+  let scope = ambientScopeOf(host);
+  for (let depth = 0; scope !== null && depth < AIR_SCOPE_DEPTH_CAP; depth++) {
+    if (MixinApi.isCoolbox(scope)) return scope.isHoldingCold() ? scope : null;
+    if (MixinApi.isAtmospheric(scope) || !MixinApi.isContainable(scope)) return null;
+    if (MixinApi.isBulkable(scope) && scope.hasInteriorBulk() && scope.getBulkAmount('interior').rawValue() > 0) return null;
+    scope = ambientScopeOf(scope);
+  }
+  return null;
 }
 
 /**
@@ -775,6 +785,16 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
     public noteAgitated(): boolean {
       const self = this as unknown as Stuff;
       if (!MixinApi.isBulkable(self) || !self.hasInteriorBulk()) return false;
+      // ⭐ A cream worked while it sets (food-and-drink D37): the dasher breaks
+      // the crystals as they form. Too early, and it does nothing for the grain.
+      const held = self.getBulkPayload('interior');
+      const mat = self.getBulkMaterial('interior');
+      if (
+        mat !== null && MixinApi.hasFusion(mat) && MixinApi.hasEdibility(mat) &&
+        this.getTemperature().rawValue() <= mat.meltsAtK(held?.makeup ?? []) + SETTING_SLACK_K
+      ) {
+        self.setBulkPayload('interior', { ...(self.getBulkPayload('interior') ?? {}), nucleated: true });
+      }
       const over = this.supersaturation();
       if (over === null || !(over.ratio > 1 + 1e-9)) return false;
       self.setBulkPayload('interior', { ...(self.getBulkPayload('interior') ?? {}), nucleated: true });
@@ -2686,6 +2706,9 @@ function thermalCapacityOf(stuff: Stuff, mat: Material | null): number {
   return massKg * c;
 }
 
+/** How near its setting point a cream is when a stir begins to matter to its grain, K. */
+const SETTING_SLACK_K = 0.5;
+
 /** Litres of liquid `massKg` of `mat` becomes (`volume = mass / density`). */
 function massToLitres(massKg: number, mat: Material): number {
   const density = mat.getDensity().rawValue();
@@ -2815,6 +2838,7 @@ function doMelt(m: Stuff & Meltable, mat: Material | null): void {
   const dest = meltDestination(solid, mat);
   // ⭐ What was dissolved in the piece goes with it into the pool.
   const dissolved = MixinApi.isComposition(solid) ? [...solid.getMakeup()] : [];
+  const food = meltedFoodRecord(solid);
   void StuffApi.destruct(solid);
   if (dest === null || litres <= 0) return;
   const { into, aff } = dest;
@@ -2824,11 +2848,22 @@ function doMelt(m: Stuff & Meltable, mat: Material | null): void {
   into.setBulkAmount(aff, Quantity.of(cur + litres, "L"));
   if (aff === "interior") {
     const folded = BulkableApi.blendPayloads(
-      dissolved.length > 0 ? { makeup: dissolved } : null,
+      dissolved.length > 0 ? { ...food, makeup: dissolved } : food,
       litres,
       payload,
       cur,
     );
+    if (cur <= 0) Object.assign(folded, { ...food, ...folded });
+    else {
+      const held = payload?.freshness?.load ?? 0;
+      const load = Freshness.blendLoads(food.freshness?.load ?? 0, litres, held, cur);
+      if (load > 0) folded.freshness = { load, stamp: food.freshness?.stamp ?? payload?.freshness?.stamp ?? 0 };
+      const pathogens = Contamination.blend(food.pathogens ?? {}, litres, payload?.pathogens ?? {}, cur);
+      if (!Contamination.isClean(pathogens)) {
+        folded.pathogens = pathogens;
+        folded.pathogenStamp = food.pathogenStamp ?? payload?.pathogenStamp;
+      }
+    }
     into.setBulkPayload(aff, Object.keys(folded).length > 0 ? folded : null);
   }
 }
@@ -3126,7 +3161,8 @@ function reconcileBulkPhase(
     return;
   }
 
-  const mp = MixinApi.hasFusion(mat) ? mat.getMeltingPoint().rawValue() : 0;
+  // ⭐ What is dissolved in it lowers it: a sweetened cream is still a cream at 273.
+  const mp = MixinApi.hasFusion(mat) ? mat.meltsAtK(v.getBulkPayload(aff)?.makeup ?? []) : 0;
   if (MixinApi.hasFusion(mat) && mp > 0 && temp <= mp) {
     // ⭐⭐ **Freezing honours its latent heat, the mirror of melting.** A
     // pool below its melting point does not solidify on the instant: it
@@ -3211,7 +3247,7 @@ function reconcileBulkPhase(
         });
       return;
     }
-    void setLump(scope as Stuff & Container, mat, massKg, setPayload).catch((err: unknown) => {
+    void setLump(scope as Stuff & Container, mat, massKg, setPayload, mp).catch((err: unknown) => {
       console.error('Thermal: what froze could not be set', err);
     });
   }
@@ -3228,6 +3264,7 @@ async function setLump(
   mat: Material & Fusion,
   massKg: number,
   setPayload: BulkPayload | null,
+  setsAtK: number,
 ): Promise<void> {
   const cast = await StuffApi.clone<Stuff>(mat.getCastTemplate());
   if (!(MixinApi.isTangible(cast) && MixinApi.isVisible(cast) && MixinApi.isPerceptible(cast) && MixinApi.isContainable(cast))) {
@@ -3245,7 +3282,49 @@ async function setLump(
   // ⭐ The pool's composition sets into the lump (ceramics ruling C).
   const dissolved = setPayload?.makeup;
   if (dissolved && dissolved.length > 0 && MixinApi.isComposition(cast)) cast.setMakeup(dissolved);
+  setFoodRecord(cast, setPayload, setsAtK);
   ContainmentApi.move(cast as Stuff & Containable, scope);
+}
+
+/**
+ * ⭐⭐ **A food that sets is the same food** (food-and-drink D37): its cook, its
+ * grade, what lives in it and what was in it that no ingredient names all go
+ * with it, or a freezer would be a way to clean a bad cream. It comes out as
+ * cold as it set. ⭐ And its GRAIN is the hand's: worked while it was setting
+ * (`nucleated`) it is fine; left alone it grows a few long crystals and comes
+ * out a band poorer.
+ */
+function setFoodRecord(cast: Stuff, payload: BulkPayload | null, setsAtK: number): void {
+  if (!MixinApi.isFresh(cast)) return;
+  if (MixinApi.isThermal(cast)) cast.setContentsTemperature(setsAtK);
+  if (payload === null) return;
+  cast.setImparted(payload);
+  if (payload.freshness) cast.setMicrobialLoad(payload.freshness.load);
+  if (payload.pathogens && MixinApi.isContaminable(cast)) cast.setPathogenLoads({ ...payload.pathogens });
+  if (MixinApi.isGraded(cast)) {
+    const made = Grade.of(payload.grade ?? 'fair');
+    cast.setGrade(payload.nucleated ? made : Grade.fromOrdinal(made.getOrdinal() - 1));
+  }
+  if (!MixinApi.isCrafted(cast)) return;
+  if (payload.maker) cast.setMaker(payload.maker);
+  if (payload.craftedAt !== undefined) cast.setCraftedAt(payload.craftedAt);
+  if (payload.recipeId) cast.setRecipe(payload.recipeId);
+}
+
+/** …and one that melts is still that food: {@link setFoodRecord}, the other way. */
+function meltedFoodRecord(solid: Stuff): BulkPayload {
+  if (!MixinApi.isFresh(solid)) return {};
+  const load = solid.getMicrobialLoad();
+  const pathogens = MixinApi.isContaminable(solid) ? solid.getPathogenLoads() : {};
+  const nowS = freezeNowSeconds();
+  return {
+    ...solid.getImparted(),
+    ...(load > 0 ? { freshness: { load, stamp: nowS } } : {}),
+    ...(Object.keys(pathogens).length > 0 ? { pathogens, pathogenStamp: nowS } : {}),
+    ...(MixinApi.isGraded(solid) ? { grade: solid.getGrade().getBand() } : {}),
+    ...(MixinApi.isCrafted(solid) && solid.getMaker() ? { maker: solid.getMaker() } : {}),
+    ...(MixinApi.isCrafted(solid) && solid.getRecipe() ? { recipeId: solid.getRecipe() } : {}),
+  };
 }
 
 /**

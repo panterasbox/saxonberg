@@ -69,7 +69,7 @@ is that the animal changed its behaviour.
 ## The rate law
 
 ```
-μ = μ_max · f_T(T) · f_aw(a_w)          growth, logistic toward capacity
+μ = μ_max · f_T(T) · f_aw(a_w) · f_pH(pH)   growth, logistic toward capacity
 ```
 
 Two terms, and each is the honest one:
@@ -116,6 +116,21 @@ temperature bounds:
 Growth is closed-form logistic from an inoculum
 (`L(t) = L₀e^{μt} / (1 − L₀ + L₀e^{μt})`) and death closed-form
 exponential, so a week-long gap costs exactly what a minute does.
+
+### ⭐⭐ Acid (food-and-drink, 2026-12-26)
+
+`f_pH` is 1 at pH 6 and above and falls in a straight line to 0 at 4.2 (`freshness.phFull`, `freshness.phFloor`). A
+vinegar pickle keeps for that reason and no other: nothing is flagged pickled. Two flora answer to it differently:
+
+- **Spoilage** never falls under `freshness.moldShare` (0.05). Molds and yeasts do not mind acid, so a lemon goes off
+  in about a month where it used to take two days, and it does go off. At nothing at all below 4.2 no fruit would ever rot.
+- **Pathogens** (`Contamination.growthRate`) stop altogether at the floor. Like cold, acid cleans nothing.
+
+**The pH of a food** is `BlendLabel.ph()` (a piece's is `Fresh.getPh()`): what the payload states (a water's own), else
+the mean of its parts, each counted by its share and by how strongly it **holds** its pH. Flesh and leaf count 1,
+each g/kg of `sour` adds a sixth, water and dry salt count 0.02. ⚠ Not the hydrogen-ion mean: that is right of acid in
+water and false of food, which takes acid up. By it a teaspoon of vinegar in a pot of stew reads 4.2 and `season` would
+be the cheapest preservative in the game; by this one it reads about 6, and a jar a quarter vinegar reads 3.1.
 
 ### ⭐ Light-strike — a THIRD, photochemical driver on the same gauge (glass build D8)
 
@@ -957,6 +972,7 @@ dialled here — a global "meat spoils faster" knob would erase the point.
 | `cure.rehydrationPerHour` | 0.02 | fraction of the moisture gap a dried thing closes per game-hour |
 | `cure.ambientHumidity` | 60 | the relative humidity (%) assumed where nothing authors one |
 | `cure.band.{dried,drying,cured,curing}At` | 0.5 / 0.85 / 0.35 / 0.05 | presentation cutoffs for the cured-state line |
+| `freshness.phFloor` · `.phFull` · `.moldShare` | 4.2 · 6 · 0.05 | where acid stops the bacteria, where it slows nothing, and what the molds keep |
 
 ### The doneness dials (`thermal.dose.*`)
 

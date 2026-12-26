@@ -310,13 +310,17 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
         const curve = this.curveFor(note.type);
         const key = this.memoryKeyOf(note.type);
         const w = strength + 0.1;
+        const by = hedonic(curve, strength);
         const own =
-          hedonic(curve, strength) +
+          by +
           this.bornDraw(`liking:${key}`, BORN_LIKING_SPREAD) +
           Math.min(EXPOSURE_CAP, EXPOSURE_RATE * (this.exposures[key]?.times ?? 0));
         weighted += w * own;
         weight += w;
         if (curve.valence < 0 && note.ou >= REPELLENT_OU) cap = Math.min(cap, REPELLENT_CAP);
+        // ⭐ Too much salt is not made up for by the rest of the dish, nor by a
+        // hungry mouth, as too much lime is by sugar.
+        if (curve.spoils && strength > curve.peak) cap = Math.min(cap, by);
       }
       let score = weight > 0 ? weighted / weight : 0;
       score += HUNGER_WEIGHT * (1 - this.satiationShare()) ** 2;

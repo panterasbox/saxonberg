@@ -1,0 +1,21 @@
+# Sweet cream — sugar stirred into cream, for freezing (food-and-drink D37). Set
+# the jug in a shut box with salted ice, stir it as it stiffens, and it comes to
+# ice cream; plain ice is not cold enough.
+name: Sweet cream
+keywords:
+- sweet-cream
+inputSlots:
+- slot: cream
+  category: cream
+  minGrade: poor
+  measureL: 0.8
+- slot: sugar
+  category: sugar
+  minGrade: poor
+  measureL: 0.1
+outputTemplate: /trade/dairying/thing/jug
+outputAppearance: thick sweet cream
+outputApplication: bulk
+outputMaterial: /trade/dairying/idea/material/sweet-cream
+difficulty: easy
+discipline: dairying

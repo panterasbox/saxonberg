@@ -10,9 +10,9 @@
  *
  * **The rate law is real microbiology, not a decay timer.** Growth is
  * logistic from an inoculum, with the specific growth rate answering to
- * the two things that actually govern a food's shelf life:
+ * the three things that actually govern a food's shelf life:
  *
- *   `μ = μ_max · f_T(T) · f_aw(a_w)`
+ *   `μ = μ_max · f_T(T) · f_aw(a_w) · f_pH(pH)`
  *
  *   - **`f_T`** is Arrhenius over the food's own tabulated activation
  *     energy (`Material.spoilActivationEnergy`, J/mol): warm food spoils
@@ -25,6 +25,12 @@
  *     (`freshness.awFloor`, ≈ 0.60) nothing grows at all, which is the
  *     whole reason salt, sugar, honey and spirits keep: they are
  *     shelf-stable *by physics*, with no shelf-stable flag anywhere.
+ *
+ *   - **`f_pH`** is acid (food-and-drink D34): full at pH 6 and above, a
+ *     straight line down to {@link Freshness.acidTerm}'s floor. That is why a
+ *     vinegar pickle keeps, with no pickled flag anywhere. ⚠ It never reaches
+ *     nothing: molds and yeasts live where the bacteria cannot, or a lemon
+ *     would be good for ever.
  *
  * ⚠ **Narrow, not universal — and this docstring said the opposite until
  * 2026-09-04.** It claimed the mixin "composes onto every `Thing` (beside
@@ -73,6 +79,7 @@ import type { ToxinTag } from '../metabolism/Metabolic';
 import type { BulkPayload, BulkSlot } from '../bulk/Bulkable';
 import { Moisture, type WaterState } from './Moisture';
 import { Contamination } from './Contaminable';
+import { BlendLabel } from '../metabolism/BlendLabel';
 import { MixinApi } from '../../api/mixin';
 import { MaterialApi } from '../../api/material';
 import { StuffApi } from '../../api/stuff';
@@ -120,6 +127,10 @@ const FRESHNESS_DEFAULTS = {
   AW_FLOOR: 0.6,
   /** The a_w a perishable Material that tabulates none is assumed to have. */
   AW_DEFAULT: 0.97,
+  /** Acid: the pH floor, the pH above which it slows nothing, and the molds' share. */
+  PH_FLOOR: 4.2,
+  PH_FULL: 6,
+  MOLD_SHARE: 0.05,
   /** The seed population a perishable host starts from (fraction of K). */
   INOCULUM: 0.002,
   /** Band thresholds on the load. */
@@ -287,6 +298,8 @@ export class Freshness {
     material: Material | null,
     tempK: number,
     water: WaterState | null = null,
+    /** How acid the food is; the material's own when nobody mixed it. */
+    ph: number = new BlendLabel(null, material).ph(),
   ): number {
     if (!material) return 0;
     if (!MixinApi.hasPerishability(material)) return 0;
@@ -322,7 +335,23 @@ export class Freshness {
       AppSettingKeys.freshnessMuMaxPerHour,
       FRESHNESS_DEFAULTS.MU_MAX_PER_HOUR,
     );
-    return muMax * fT * fAw;
+    const mold = dial(AppSettingKeys.freshnessMoldShare, FRESHNESS_DEFAULTS.MOLD_SHARE);
+    return muMax * fT * fAw * Math.max(mold, Freshness.acidTerm(ph));
+  }
+
+  /**
+   * ⭐ What acid leaves of a bacterium's growth, `[0, 1]`: all of it at pH 6 and
+   * above, none at the floor (4.2) and below. One read, for the flora that
+   * spoils food and the pathogens that say nothing ({@link Contamination}).
+   *
+   * @internal the shared acid term of the two growth laws.
+   */
+  static acidTerm(
+    ph: number,
+    floor = dial(AppSettingKeys.freshnessPhFloor, FRESHNESS_DEFAULTS.PH_FLOOR),
+    full = dial(AppSettingKeys.freshnessPhFull, FRESHNESS_DEFAULTS.PH_FULL),
+  ): number {
+    return full > floor ? clamp01((ph - floor) / (full - floor)) : 1;
   }
 
   /**
@@ -493,9 +522,11 @@ export class Freshness {
      * The thermal-death curve (μ < 0) is photochemically untouched.
      */
     extraRatePerHour: number = 0,
+    /** How acid the food is; the material's own when nobody mixed it. */
+    ph: number = new BlendLabel(null, material).ph(),
   ): number {
     if (!(elapsedS > 0)) return clamp01(load);
-    const mu0 = Freshness.growthRate(material, tempK, water);
+    const mu0 = Freshness.growthRate(material, tempK, water, ph);
     const mu = mu0 >= 0 ? mu0 + Math.max(0, extraRatePerHour) : mu0;
     if (mu === 0) return clamp01(load);
     const hours = elapsedS / FRESHNESS_DEFAULTS.SECONDS_PER_HOUR;
@@ -735,6 +766,7 @@ export class Freshness {
       nowS,
       this.slot.getMaterial(),
       water,
+      new BlendLabel(this.slot.getPayload(), this.slot.getMaterial()).ph(),
     );
     this.slot.setPayload({
       ...this.slot.getPayload(),
@@ -862,6 +894,7 @@ function advanceFreshnessOverHost(
   nowS: number,
   material: Material | null,
   water: WaterState | null,
+  ph: number,
 ): number {
   // ⭐ Light-strike (D8): sampled ONCE per reconcile, not integrated across
   // the gap — a stated fidelity limit (a bottle carried sun → cellar ages at
@@ -873,7 +906,7 @@ function advanceFreshnessOverHost(
     const pw = host.temperatureTrajectory(stampS, nowS);
     let l = load;
     for (const s of pw.samples(FRESHNESS_DEFAULTS.SUB_STEPS)) {
-      l = Freshness.advance(l, s.durationS, material, s.value, water, extra);
+      l = Freshness.advance(l, s.durationS, material, s.value, water, extra, ph);
     }
     return l;
   }
@@ -881,7 +914,7 @@ function advanceFreshnessOverHost(
     host !== null
       ? Freshness.hostTemperatureK(host)
       : dial(AppSettingKeys.freshnessAmbientK, FRESHNESS_DEFAULTS.AMBIENT_K);
-  return Freshness.advance(load, nowS - stampS, material, tempK, water, extra);
+  return Freshness.advance(load, nowS - stampS, material, tempK, water, extra, ph);
 }
 
 /**
@@ -973,6 +1006,8 @@ export interface Fresh {
   getFreshnessBand(): FreshnessBand;
   /** What its rot gives a nose, per kilogram; `null` when fresh. */
   rotNote(): SmellNote | null;
+  /** ⭐ How acid it is, by what it is made of ({@link BlendLabel.ph}). */
+  getPh(): number;
   /** Whether this host's matter can spoil at all (a tabulated `Ea`). */
   isPerishable(): boolean;
   /** Reconcile the elapsed growth / die-off (sync). */
@@ -1124,6 +1159,13 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
       return Freshness.bandFor(this.getMicrobialLoad());
     }
 
+    public getPh(): number {
+      const self = this as unknown as Stuff;
+      const material = this.freshnessMaterial();
+      const own = MixinApi.isComposition(self) ? self.effectiveMakeup() : undefined;
+      return new BlendLabel({ makeup: MaterialApi.makeupOf(material, own) }, material).ph();
+    }
+
     public isPerishable(): boolean {
       const mat = this.freshnessMaterial();
       return mat !== null && MixinApi.hasPerishability(mat) && mat.getSpoilActivationEnergy().rawValue() > 0;
@@ -1196,6 +1238,7 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
           nowS,
           material,
           MixinApi.isMoist(self) ? self.getWaterState() : null,
+          this.getPh(),
         );
         this.freshnessClockStamp = nowS;
         this.rotAwayIfLong(nowS);

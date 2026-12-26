@@ -56,6 +56,8 @@ import { KernelSensations, type SensationTag } from '../perception/Sensation';
 import { MaterialApi } from '../../api/material';
 import { MixinApi } from '../../api/mixin';
 import { TemplatePaths } from '../paths';
+// The payload's `pH` is declared there: a water knows its own.
+import '../supply/WaterChemistry';
 
 /**
  * ⭐ **Metabolism's own field on the blend payload, declared here.** A
@@ -86,6 +88,13 @@ const FORMED_PORTION_KG = 0.4;
 
 /** The smallest uncovered share worth hearing the substance itself at. */
 const UNCOVERED_EPSILON = 1e-6;
+
+/** What nothing acid or alkaline is. */
+const NEUTRAL_PH = 7;
+/** How hard water and dry salt hold a pH, where flesh is 1: hardly at all. */
+const WATER_HOLDS = 0.02;
+/** …and what each g/kg of acid adds. A 5 % vinegar holds its pH about nine times as hard as flesh does. */
+const ACID_HOLDS = 1 / 6;
 
 /** One voice in a food: a material, and its share of the mass. */
 export interface FoodPart {
@@ -167,6 +176,35 @@ export class BlendLabel {
     const fatMg = MixinApi.hasEdibility(material) ? (material.getNutrientAmounts().fat ?? 0) : 0;
     if (fatMg > 0) felt.push({ type: KernelSensations.RICH, amount: fatMg / 1000 });
     return felt;
+  }
+
+  /**
+   * ⭐⭐ **How acid it is** (food-and-drink D34): the pH the making or the source
+   * stated, else the parts' own, each counted by its share of the mass and by
+   * how strongly it HOLDS its pH. ⚠ Not the plain hydrogen-ion mean: that is
+   * right of acid in water and false of food, whose flesh takes acid up. By it a
+   * teaspoon of vinegar would pickle a pot of stew.
+   *
+   * What holds a pH is living matter, and the acid itself, by the grams of it
+   * the tongue already reads (`sour`, g/kg). Water, salt and oil hold almost
+   * nothing and go where they are taken: cucumbers under a quarter their
+   * weight of vinegar come to about 3.3, the pickler's own figure.
+   */
+  public ph(): number {
+    if (typeof this.payload?.pH === 'number' && Number.isFinite(this.payload.pH)) return this.payload.pH;
+    let sum = 0;
+    let held = 0;
+    for (const { material, fraction } of this.parts()) {
+      if (!MixinApi.hasAcidity(material)) continue;
+      const alive = MixinApi.hasPerishability(material) && material.getSpoilActivationEnergy().rawValue() > 0;
+      const sour = MixinApi.hasEdibility(material)
+        ? material.getTastes().find((t) => t.type === 'sour')?.amount ?? 0
+        : 0;
+      const weight = fraction * ((alive ? 1 : WATER_HOLDS) + sour * ACID_HOLDS);
+      sum += material.getPh() * weight;
+      held += weight;
+    }
+    return held > 0 ? sum / held : NEUTRAL_PH;
   }
 
   /** Whether anything went in that the record names. */

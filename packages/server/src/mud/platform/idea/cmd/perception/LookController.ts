@@ -77,7 +77,14 @@ export default class LookController extends CommandController<LookModel> {
   execute(model: LookModel, context: CommandContext): void | Promise<void> {
     const target = model.target;
     const raw = target?.raw ?? '';
-    const one = target?.stuff ?? null;
+    const named = target?.stuff ?? null;
+    // ⭐ A body drifts when it is read, so ice left out melts when somebody looks
+    // at it: brought up to now first, and what is gone is not here to be seen.
+    let one = named;
+    if (named !== null && MixinApi.isThermal(named)) {
+      named.getTemperature();
+      if (named.isDestroyed()) one = null;
+    }
     // `look in <thing>` is the LEDGER — the same as `query --ledger <thing>:i`.
     if (one && (target?.prep === 'in' || target?.prep === 'inside')) {
       return this.lookInto(one, context);

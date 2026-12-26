@@ -193,6 +193,13 @@ describe('⭐⭐ a pinch into a dish', () => {
     expect(slotOf(bowl).getPayload()).toMatchObject({ maker: COOK, grade: 'fine', recipeId: 'stew' });
   });
 
+  it('⭐ what nobody has a recipe for goes by its bowl, and matter by its own name', async () => {
+    const sack = holder('sack of salt', `${M}salt`, 1);
+    await season(holder('bowl', COOKED, 0.4, { makeup: [{ materialPath: `${M}beef`, fraction: 1 }] }), 'salt', sack);
+    await season(holder('jug', `${M}water`, 1), 'salt', sack);
+    expect(self).toEqual(['You add a pinch of salt to the bowl.', 'You add a pinch of salt to the water.']);
+  });
+
   it('a drink with ice in it keeps the water nobody recorded out of its record', async () => {
     const glass = stew({ makeup: [{ materialPath: `${M}water`, fraction: 0.8 }] });
     await season(glass, 'salt', holder('sack of salt', `${M}salt`, 1));

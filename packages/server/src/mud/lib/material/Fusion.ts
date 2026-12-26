@@ -16,6 +16,26 @@ import { QuantityMarshaller } from '../../platform/idea/persistence/QuantityMars
 import type { FieldMeta, MixinConstructor } from '../mixin';
 import { MixinApi } from '../../api/mixin';
 import type { Stuff } from '../stuff/Stuff';
+import type Material from './Material';
+import type { CompositionEntry } from './Mixture';
+import { MaterialApi } from '../../api/material';
+
+/** A nutrient amount is mg in a kilogram. */
+const MG_PER_KG = 1_000_000;
+/** Table sugar, g/mol: what a food's `sugar` is counted as. */
+const SUCROSE_G_PER_MOL = 342.3;
+/** An ionic compound comes apart in water: one of salt is two particles. */
+const IONS = 2;
+/** Where water does, K, and a little over for a row that rounds it. */
+const WATER_MELTS_K = 274;
+/** The most salt can do to ice, K: past this it lies in the brine undissolved. */
+const EUTECTIC_DROP_K = 21;
+
+/**
+ * Water's cryoscopic constant: K per mole of particles in a kilogram of it. A
+ * physical constant and not a dial, as the gas constant is.
+ */
+const CRYOSCOPIC_K = 1.86;
 
 /**
  * ⭐ A metal that sets differently against a cold, conducting mould
@@ -36,6 +56,8 @@ export interface Fusion {
   castShrinkage(): number;
   isRuinedByFreezing(): boolean;
   getMeltingPoint(): Quantity<'K'>;
+  /** ⭐ Where it melts with this much salt or sugar in its water, K. */
+  meltsAtK(makeup: readonly CompositionEntry[]): number;
   setMeltingPoint(value: Quantity<'K'>): void;
   getLatentHeatOfFusion(): Quantity<'J/kg'>;
   setLatentHeatOfFusion(value: Quantity<'J/kg'>): void;
@@ -177,6 +199,43 @@ export function FusionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
     public getMeltingPoint(): Quantity<'K'> {
       return this._meltingPoint;
     }
+    /**
+     * ⭐⭐ Where a piece or a pool of this melts and sets, given what is dissolved
+     * in it: the row's point, less 1.86 K for every mole of
+     * particles in a kilogram of its water (food-and-drink D37). Sugar is one
+     * particle, a salt two. Salted ice is therefore colder than ice while it
+     * melts, and a sweetened cream sets in it and not in plain ice.
+     *
+     * ⚠ Only what a RECORD names: a syrup's or a brine's own row says what it
+     * freezes at, and what melts by its metal or its fat (butter, however
+     * salted) is untouched.
+     */
+    public meltsAtK(makeup: readonly CompositionEntry[]): number {
+      return makeup.length === 0
+        ? this.getMeltingPoint().rawValue()
+        : FusionMixin.lowered(
+            this.getMeltingPoint().rawValue(),
+            MaterialApi.makeupOf(this as unknown as Material, makeup),
+          );
+    }
+
+    private static lowered(mp: number, makeup: readonly CompositionEntry[]): number {
+      let water = 0;
+      let moles = 0;
+      for (const { materialPath, fraction } of makeup) {
+        const m = MaterialApi.materials().peek(materialPath);
+        if (!m) continue;
+        const amounts = MixinApi.hasEdibility(m) ? m.getNutrientAmounts() : {};
+        water += ((amounts.water ?? 0) / MG_PER_KG) * fraction;
+        moles += (((amounts.sugar ?? 0) / MG_PER_KG) * fraction * 1000) / SUCROSE_G_PER_MOL;
+        const g = MixinApi.hasCompound(m) && !amounts.water ? m.getMolarMass()?.rawValue() ?? 0 : 0;
+        if (g > 0 && MixinApi.hasSolution(m)) moles += (IONS * fraction * 1000) / g;
+      }
+      // What melts must be the water: butter goes at its fat's own heat, salted or not.
+      if (!(mp > 0) || mp > WATER_MELTS_K || !(water > 0) || !(moles > 0)) return mp;
+      return Math.max(mp - EUTECTIC_DROP_K, mp - CRYOSCOPIC_K * (moles / water));
+    }
+
     /** Set melting point. Strict on `Quantity<'K'>`. */
     public setMeltingPoint(value: Quantity<'K'>): void {
       this.meltingPoint = value;

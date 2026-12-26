@@ -87,9 +87,9 @@ export function MeltableMixin<TBase extends MixinConstructor<Stuff>>(
     public getMeltingPointK(): number {
       const self = this as unknown as Stuff;
       const mat = MixinApi.isTangible(self) ? self.getMaterial() : null;
-      return mat && MixinApi.hasFusion(mat)
-        ? mat.getMeltingPoint().rawValue()
-        : 0;
+      if (!mat || !MixinApi.hasFusion(mat)) return 0;
+      // ⭐ Salt in it lowers it: a block with a handful thrown on is colder.
+      return mat.meltsAtK(MixinApi.isComposition(self) ? self.effectiveMakeup() : []);
     }
 
     public getLatentHeatToMeltJ(): number {

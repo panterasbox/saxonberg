@@ -71,6 +71,7 @@ import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { TemplatePathPrefixes } from '../paths';
 import { Freshness } from './Freshness';
+import { BlendLabel } from '../metabolism/BlendLabel';
 
 /**
  * How an ingested population reaches the eater.
@@ -177,19 +178,23 @@ function advanceContaminationOverHost(
   stampS: number,
   nowS: number,
   aw: number,
+  ph: number,
 ): PathogenLoads {
   if (host !== null && MixinApi.isThermal(host)) {
     const pw = host.temperatureTrajectory(stampS, nowS);
     let acc = loads;
     for (const s of pw.samples(CONTAMINATION_DEFAULTS.SUB_STEPS)) {
-      acc = Contamination.advanceAll(acc, s.durationS, s.value, aw);
+      acc = Contamination.advanceAll(acc, s.durationS, s.value, aw, ph);
     }
     return acc;
   }
   const tempK =
     host !== null ? Contamination.hostTemperatureK(host) : CONTAMINATION_DEFAULTS.AMBIENT_K;
-  return Contamination.advanceAll(loads, nowS - stampS, tempK, aw);
+  return Contamination.advanceAll(loads, nowS - stampS, tempK, aw, ph);
 }
+
+/** The pH of a surface nobody said anything about: a knife, a board. */
+const NO_ACID_PH = 7;
 
 function clamp01(x: number): number {
   return x < 0 ? 0 : x > 1 ? 1 : x;
@@ -261,6 +266,7 @@ export class Contamination {
     behavior: PathogenBehavior,
     tempK: number,
     aw: number,
+    ph: number = NO_ACID_PH,
   ): number {
     const R = CONTAMINATION_DEFAULTS.GAS_CONSTANT;
     if (tempK >= behavior.killK) {
@@ -279,7 +285,9 @@ export class Contamination {
     const fT = Math.exp(
       (-behavior.activationEnergy / R) * (1 / tempK - 1 / behavior.referenceK),
     );
-    return behavior.muMaxPerHour * fT;
+    // ⭐ And no mold share here: at the floor (pH 4.2) nothing on the roster
+    // grows. Acid stops them; like cold, it cleans nothing.
+    return behavior.muMaxPerHour * fT * Freshness.acidTerm(ph);
   }
 
   /**
@@ -298,11 +306,12 @@ export class Contamination {
     behavior: PathogenBehavior,
     tempK: number,
     aw: number,
+    ph: number = NO_ACID_PH,
   ): number {
     const l0 = clamp01(load);
     if (l0 <= 0) return 0; // nothing to grow: contamination is an event
     if (!(elapsedS > 0)) return l0;
-    const mu = Contamination.growthRate(behavior, tempK, aw);
+    const mu = Contamination.growthRate(behavior, tempK, aw, ph);
     if (mu === 0) return l0;
     const hours = elapsedS / CONTAMINATION_DEFAULTS.SECONDS_PER_HOUR;
 
@@ -324,6 +333,7 @@ export class Contamination {
     elapsedS: number,
     tempK: number,
     aw: number,
+    ph: number = NO_ACID_PH,
   ): PathogenLoads {
     const out: PathogenLoads = {};
     for (const [key, load] of Object.entries(loads)) {
@@ -333,7 +343,7 @@ export class Contamination {
       // contaminated carcass — the failure mode would be invisible and
       // would read as generosity.
       const next = behavior
-        ? Contamination.advance(load, elapsedS, behavior, tempK, aw)
+        ? Contamination.advance(load, elapsedS, behavior, tempK, aw, ph)
         : clamp01(load);
       if (next > 0) out[key] = next;
     }
@@ -564,6 +574,7 @@ export class Contamination {
       stamp,
       nowS,
       Contamination.slotWaterActivity(this.slot),
+      new BlendLabel(payload, this.slot.getMaterial()).ph(),
     );
     this.slot.setPayload({ ...payload, pathogens: next, pathogenStamp: nowS });
     return next;
@@ -742,6 +753,7 @@ export function ContaminableMixin<TBase extends MixinConstructor<Stuff>>(
           this.pathogenClockStamp,
           nowS,
           Contamination.hostWaterActivity(self),
+          MixinApi.isFresh(self) ? self.getPh() : NO_ACID_PH,
         );
         this.pathogenClockStamp = nowS;
       } finally {

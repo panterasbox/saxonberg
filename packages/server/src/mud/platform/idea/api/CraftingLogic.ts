@@ -4024,9 +4024,10 @@ async function seasonable(thing: Stuff): Promise<Seasonable | null> {
     if (slot === null || path === null || slot.isEmpty() || !Number.isFinite(slot.available())) return null;
     const material = await StuffApi.singleton<Material>(path);
     if (!MaterialApi.blendEdibility(slot.getPayload(), material)) return null;
-    // A dish goes by its recipe's first word (*the stew*), matter by its own name.
-    const word = slot.getPayload()?.keywords?.[0] ?? BlendIdentity.nameOf(slot.getPayload(), material);
-    return { kind: 'pool', slot, material, name: `the ${word.toLowerCase()}` };
+    // A dish goes by its recipe's first word (*the stew*), matter by its own name,
+    // and a pot of nobody's recipe by the pot.
+    const word = slot.getPayload()?.keywords?.[0] ?? (new Ingredient(thing, material, slot).blended ? '' : material.getName());
+    return { kind: 'pool', slot, material, name: word ? `the ${word.toLowerCase()}` : named() };
   }
   if (!isItemCandidate(thing) || !isEdibleMatter(thing)) return null;
   if (!MixinApi.isTangible(thing) || !MixinApi.isComposition(thing)) return null;

@@ -40,6 +40,13 @@ boiling is not. ⚠ Milk scalded in a POT and poured into the vat arrives
 unmarked (the mark is the batch's, not the payload's) — the deferred
 `BulkPayload.peakK` seam.
 
+## Ice cream (food-and-drink, 2026-12-26)
+
+`sweet-cream` (cream and sugar, into a jug) and `salted-ice` (a block of ice and salt) are two recipes and no new verb.
+Shut the jug in an icebox with the salted ice, open it to `stir` as the cream stiffens, and it comes out as a batch of
+ice cream; plain ice is not cold enough to set it. Left alone it sets coarse, a band down; left out it melts back to
+sweet cream. The physics is thermal.md § *Salt and sugar lower it*.
+
 ## A live ferment holds spoilage
 
 While a batch with a strain is converting — or a culture is alive, or a

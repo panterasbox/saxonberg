@@ -17,9 +17,8 @@ data:
   # `μ_max · f_T(T) · f_aw(a_w)`. `spoilActivationEnergy` (J/mol) is how
   # steeply this food answers to warmth; `waterActivity` is how much of its
   # water a microbe can actually use. Under the 0.60 floor nothing grows.
-  # ⭐ Fresh juice is the shortest-lived stock in the house — pressed high
-  # a_w with the skin's protection gone. This is why the day's juice is
-  # the day's juice.
+  # ⭐ All water and no skin, so only its acid keeps it (`ph` below): the
+  # molds get to it in about a month.
   spoilActivationEnergy: 70000
   waterActivity: 0.99
   nutrients: [water, sugar, vitamin-c]

@@ -1278,6 +1278,7 @@ const DOCUMENT_ROW_CITATIONS: Readonly<Record<string, (d: Record<string, unknown
     d.productMaterial, d.turnedMaterial, d.leesMaterial,
     ...(Array.isArray(d.transforms) ? d.transforms.map((t) => (t as Record<string, unknown>)?.becomes) : []),
     (d.offGas as Record<string, unknown> | undefined)?.material,
+    (d.makes as Record<string, unknown> | undefined)?.material,
   ],
   'fraction-schedules': (d) => [
     d.productMaterial, d.residueMaterial,

@@ -28,6 +28,12 @@ data:
   servingKg: 0.006
   # What `season` takes: a cook's pinch, three fingers of it.
   pinch: { word: pinch, grams: 2 }
+  # A grain of it, by the rock it came off: soft, brittle, square-breaking.
+  hardness: 21
+  toughness: 1.8
+  cleavability: 0.9
+  elasticity: 0.09
+  thermalExpansion: 3.9e-5
   # ⭐ No spoilage figures: `EdibleSalt` is not perishable. A dry salt has no
   # water a microbe can use (a_w ≈ 0.15, far under the 0.60 growth floor) —
   # which is exactly why salting other food works.
