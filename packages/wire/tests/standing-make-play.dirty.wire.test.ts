@@ -627,8 +627,10 @@ suite('standing — Make and Play: the blocking drive', () => {
     await rested(nameOf(b));
     const read = await b.cmd('job', { timeoutMs: 240_000 });
     const board = squash(await read.said());
-    note(`7 board: ${read.status} · ${flat(board).slice(0, 240)}`);
+    note(`7 board (A's claim was [${run.id}]): ${read.status} · ${flat(board).slice(0, 240)}`);
     expect(read.status, board).toBe('ok');
+    // The claim lapsed: A's own run is back on the board, unclaimed.
+    expect(board, `[${run.id}] is open again: ${board}`).toMatch(new RegExp(`\\[${run.id}\\][^\\[]*unclaimed`));
     expectOk(await f.cmd('testharness setting contract.claimExpiryGameHours 48'));
     a = await Session.open(handle, { startLocation: PLAZA });
     open.set(handle, a);
