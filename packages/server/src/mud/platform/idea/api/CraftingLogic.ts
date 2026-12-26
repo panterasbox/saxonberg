@@ -2853,7 +2853,8 @@ async function mintFromBuildImpl(req: BuildMintRequest): Promise<CraftOutcome> {
   const match =
     named === null
       ? matchBuild(
-          (await requireCatalogue()).allRecipes(),
+          // A faithful build uses everything put in, so the recipe takes the first thing.
+          (await requireCatalogue()).recipesTaking([contributions[0]!.category, ...(contributions[0]!.tags ?? [])]),
           contributions,
           req.heatedToK ?? 0,
           mediumCaps,
@@ -5552,8 +5553,7 @@ export class CraftingLogic extends ApiLogic {
   ): Promise<RecipeView | null> {
     const catalogue = await requireCatalogue();
     const wanted = new Set(tags);
-    for (const recipe of catalogue.allRecipes()) {
-      if (!recipe.getToolCapabilities().includes(capability)) continue;
+    for (const recipe of catalogue.recipesWorkedWith(capability)) {
       const items = recipe.getInputSlots().filter((sl) => sl.kind === 'item');
       if (items.length === 1 && wanted.has(items[0]!.category)) return toView(recipe);
     }

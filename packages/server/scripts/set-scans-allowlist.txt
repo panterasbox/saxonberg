@@ -28,7 +28,6 @@ M4 | packages/content/energy/src/idea/GridCatalogue.ts | GridCatalogue.poweredTr
 M1b | packages/content/trade-ceramics/src/behavior/relines.ts | furnaceOf | findAllByTemplatePath | FP | trie keyed lookup of one row's instances
 M1b | packages/content/trade-diving/src/behavior/surveys.ts | brain.lyingUnderWater | findAllByTemplatePath | FP | trie keyed lookup by row path, takes [0]
 D4 | packages/content/trade-drilling/src/idea/BoreRegistry.ts | BoreRegistry.bookOf | DocumentApi.list | FP | indexed path-prefix read of one address's book
-M1 | packages/content/trade-forestry/src/thing/Billet.ts | Billet.rivableRecipes | allRecipes | sweep-2 | census WARM; plan K/Q table; keep: recipes-by-capability index built at RecipeCatalogue warm
 M1b | packages/content/trade-haulage/src/behavior/hauls.ts | destinationOf | findAllByTemplatePath | FP | trie keyed lookup by path, takes [0]
 D4 | packages/content/trade-haulage/src/idea/RateCardRegistry.ts | RateCardRegistry.cardsOf | DocumentApi.list | FP | indexed prefix read of one carrier's cards; answer is the whole list
 D4 | packages/content/trade-haulage/src/idea/WaybillRegistry.ts | WaybillRegistry.freightOf | DocumentApi.list | sweep-5 | census WARM; keep: index bills by (from,to,filedAt) or keep per-carrier leg counts on bill file
@@ -179,8 +178,6 @@ D4 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.casesK
 D4 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.casesOf | DocumentApi.listKept | sweep-2 | census WARM; plan K/Q table; keep: read by the existing 'state' card key (open states) instead of every case
 D4 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.courts | DocumentApi.listOfKind | sweep-5 | bounded (census FINE): handful of court documents; courtWords finds one by path
 M1 | packages/server/src/mud/platform/idea/api/CourtLogic.ts | CourtLogic.contestCase | connectedAvatars | LEGIT | calling the jury: everyone online is asked at a contest whether they are in the pool — tenure passes with time, so no event could keep it (sweep-2 W7)
-M1 | packages/server/src/mud/platform/idea/api/CraftingLogic.ts | CraftingLogic.recipeTaking | allRecipes | sweep-5 | bounded (census FINE): bounded recipe set
-M1 | packages/server/src/mud/platform/idea/api/CraftingLogic.ts | mintFromBuildImpl | allRecipes | sweep-5 | bounded (census FINE): matches against every recipe; bounded content set
 M3 | packages/server/src/mud/platform/idea/api/CraftingLogic.ts | resolveBrandPath | CorpoApi.listBrands() | sweep-5 | bounded (census FINE): handful of brands
 D3 | packages/server/src/mud/platform/idea/api/DiagnosticLogic.ts | DiagnosticLogic.list | PersistApi.find(diagnostics) | LEGIT | errors listing with limit; empty filter sorts ts with no {ts} index (TTL-bounded)
 D3 | packages/server/src/mud/platform/idea/api/DocumentLogic.ts | findByKeyImpl | StoredDocument.find | FP | card-key indexed read
@@ -306,8 +303,6 @@ D4 | packages/server/src/mud/platform/idea/catalogue/PenCatalogue.ts | PenCatalo
 M3 | packages/server/src/mud/platform/idea/catalogue/PlacementCatalogue.ts | PlacementCatalogue.ensureKernel | DocumentApi.list() | LEGIT | one prefix read once per process (ensureKernel)
 M2 | packages/server/src/mud/platform/idea/catalogue/ReadingCatalogue.ts | ReadingCatalogue.allWarmed | byChannel.values() | FP | ACCESSOR over kept byChannel
 D4 | packages/server/src/mud/platform/idea/catalogue/RecipeCatalogue.ts | RecipeCatalogue.warm | DocumentApi.listOfKind | LEGIT | recipe warm
-M1 | packages/server/src/mud/platform/idea/catalogue/RecipeCatalogue.ts | RecipeCatalogue.carvingNames | allRecipes | sweep-5 | bounded (census FINE): bounded catalogue, refusal path only
-M1 | packages/server/src/mud/platform/idea/catalogue/RecipeCatalogue.ts | RecipeCatalogue.curingRecipeFor | allRecipes | sweep-5 | bounded (census FINE): bounded recipe catalogue
 M3 | packages/server/src/mud/platform/idea/catalogue/ShapeCatalogue.ts | ShapeCatalogue.ensureKernel | DocumentApi.list() | LEGIT | one prefix read once per process (ensureKernel)
 D4 | packages/server/src/mud/platform/idea/catalogue/SoulCatalogue.ts | SoulCatalogue.warmCache | DocumentApi.listOfKind | LEGIT | emote catalogue warm
 M3 | packages/server/src/mud/platform/idea/catalogue/TopicCatalogue.ts | TopicCatalogue.warm | DocumentApi.listOfKind() | LEGIT | topic catalogue warm

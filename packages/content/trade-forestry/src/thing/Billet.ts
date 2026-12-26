@@ -143,21 +143,9 @@ export default class Billet extends RivableMixin(Timber) {
     return (slot.kind ?? 'bulk') === 'item' && material.hasTag(slot.category);
   }
 
-  /**
-   * Every installed recipe that rives out of this wood.
-   *
-   * ⚠ The whole-catalogue walk the bare `rive billet` makes — it must know
-   * whether there is exactly one answer. The honest home is a keyed read on
-   * `RecipeCatalogue` (the recipes needing a capability), a kernel addition
-   * this pack cannot make; the walk is the `PreserveController.recipeFor`
-   * shape until it lands.
-   */
+  /** Every installed recipe that rives out of this wood. */
   private static rivableRecipes(catalogue: RecipeCatalogue, material: Material | null): Recipe[] {
-    const out: Recipe[] = [];
-    for (const recipe of catalogue.allRecipes()) {
-      if (Billet.rivesFrom(recipe, material)) out.push(recipe);
-    }
-    return out;
+    return catalogue.recipesWorkedWith(RIVING).filter((recipe) => Billet.rivesFrom(recipe, material));
   }
 
   /** The refusal's list of choices, by name. */
