@@ -8,7 +8,7 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, expectOk, stage, uniqueHandle } from '../src/harness';
+import { Session, declareFile, expectOk, stage, storedRows, uniqueHandle } from '../src/harness';
 
 export const DIRTY_REASON =
   'reads gigs an NPC par sheet posted on the Terminus hall board (the ' +
@@ -79,22 +79,29 @@ suite('1 — arrive and look for work', () => {
     // 2026-12-16), so on a fresh world this house can fund nothing.
     const founder = await Session.open('founder', { startLocation: HALL });
     expectOk(await founder.cmd(`treasury appropriate 150 to ${HEARTHWORKS}`));
-    founder.close();
     // ⚠ Staged too: a line his supplier can fill. A line the supplier's
     // counter sells nothing of is never posted (nobody could buy it there),
     // and the cash-and-carry sells malt and grist, not the vegetables and
-    // stew meat on his own sheet.
+    // stew meat on his own sheet. By COUNT: the row's sacks hold no grist
+    // (it states no amount), so a line by weight finds nothing to buy.
     await stage(HEARTHWORKS, 'setParLine', {
-      category: 'grist',
-      unit: 'kg',
-      level: 10,
+      category: 'sack',
+      unit: 'count',
+      level: 6,
       supplier: '/world/terminus/city/counting-houses/distributor/idea/business',
       exemplar: '/trade/milling/thing/grist-sack',
     });
     const found = await until(async () => (await boardIds(hall)).size > 0, 240_000);
-    expect(found, 'a gig reached the hall board within the poll').toBe(true);
+    // Why not, if not: what he does when asked, and every gig open anywhere.
+    let why = '';
+    if (!found) {
+      why = await founder.prose('testharness beat /world/terminus/city/hearthworks/agent/cook restocks');
+      why += ` · open gigs: ${JSON.stringify(storedRows('contracts', { state: 'open' }).map((r) => [r.boardPath, r.n]))}`;
+    }
+    founder.close();
+    expect(found, `a gig reached the hall board within the poll — ${why}`).toBe(true);
     const listing = await hall.prose('job');
-    expect(listing, listing).toMatch(/grist/i);
+    expect(listing, listing).toMatch(/grist|sack/i);
   }, 420_000);
 });
 
