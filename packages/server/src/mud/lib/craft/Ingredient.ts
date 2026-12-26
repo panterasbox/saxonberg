@@ -1,0 +1,133 @@
+/**
+ * Ingredient — ⭐ **what a thing is to a recipe**: poured or carried, the tags
+ * it answers to, the recipe that made it, how good it is, and the word a
+ * dish's name uses for it.
+ *
+ * One read, so the cook who reaches for a thing and the hands that tip it into
+ * the pot agree about it (food-and-drink D22, D23). A slot decides what it
+ * takes ({@link RecipeSlot.takes}); this says what is offered.
+ *
+ * ⭐ A made BATCH with no substance of its own (a sauce, a broth, a stew) is an
+ * ingredient of whatever names its recipe (`recipe:tomato-sauce`) and answers to
+ * no tag at all: a stew is not water because water went into it, and a poured
+ * mug of coffee is not coffee for the next one.
+ */
+
+import type { BulkSlot } from '../bulk/Bulkable';
+import type { ChattelOwner } from '../chattel/ChattelRecord';
+import type Material from '../material/Material';
+import type { Stuff } from '../stuff/Stuff';
+import { TemplatePaths } from '../paths';
+import { Grade } from './Grade';
+import { CraftingApi } from '../../api/crafting';
+import { GrammarApi } from '../../api/grammar';
+import { MixinApi } from '../../api/mixin';
+
+declare module '../bulk/Bulkable' {
+  interface BulkPayload {
+    /**
+     * Somebody has eaten or drunk from this. No recipe reaches for it by itself
+     * after that ({@link Ingredient.isOpenTo}); a piece keeps it with what
+     * else was put in it (`Fresh.getImparted`).
+     */
+    startedOn?: true;
+  }
+}
+
+/** What a slot asks about: the shape it comes in, and what it answers to. */
+export interface SlotMatter {
+  readonly kind: 'bulk' | 'item';
+  /** The tags it answers to. */
+  readonly tags: readonly string[];
+  /** The recipes it is the making of, by word. */
+  readonly madeBy: readonly string[];
+  readonly grade: Grade;
+}
+
+export class Ingredient implements SlotMatter {
+  public readonly kind: 'bulk' | 'item';
+  public readonly tags: readonly string[];
+  public readonly madeBy: readonly string[];
+  public readonly grade: Grade;
+  /** True for a batch no substance names: its recipe is the whole of what it is. */
+  public readonly blended: boolean;
+
+  /**
+   * `slot` is where a poured thing is drawn from; `null` for one you carry.
+   * `making` is the recipes its substance is the making of, whoever made this
+   * one (`RecipeCatalogue.wordsMaking`).
+   */
+  public constructor(
+    public readonly stuff: Stuff,
+    public readonly material: Material,
+    public readonly slot: BulkSlot | null = null,
+    making: readonly string[] = [],
+  ) {
+    const payload = slot?.getPayload() ?? null;
+    const path = material.getTemplatePath() ?? '';
+    this.kind = slot ? 'bulk' : 'item';
+    this.blended =
+      slot !== null && (path === TemplatePaths.genericBlend || path === TemplatePaths.genericCooked);
+    this.tags = this.blended ? [] : material.getTags();
+    const own = slot ? payload?.recipeId : MixinApi.isCrafted(stuff) ? stuff.getRecipe() : '';
+    this.madeBy = [...(own ? [own] : []), ...making];
+    this.grade = Grade.of(
+      (slot ? payload?.grade : MixinApi.isGraded(stuff) ? stuff.getGradeBand() : undefined) ?? 'fair',
+    );
+  }
+
+  /**
+   * ⭐⭐ **May a recipe reach for this by itself?** Somebody's supper is food too,
+   * and a recipe that names a dish would otherwise tip the nearest bowl of it
+   * into the pot. So a made batch answers only to whoever it belongs to (its
+   * title, else its maker) or whoever is carrying it, and never once somebody
+   * has eaten or drunk from it; a bitten loaf only to its own baker or owner. A
+   * cook who NAMES it has said so, and this is not asked.
+   */
+  public isOpenTo(cook: Stuff, carried: boolean): boolean {
+    if (this.slot !== null) {
+      if (!this.blended) return true;
+      return this.slot.getPayload()?.startedOn !== true && (carried || this.belongsTo(cook));
+    }
+    return !MixinApi.isFresh(this.stuff) || this.stuff.getImparted().startedOn !== true || this.belongsTo(cook);
+  }
+
+  /** Its title's owner, else whoever made it, else nobody's and so anybody's. */
+  private belongsTo(cook: Stuff): boolean {
+    const payload = this.slot?.getPayload() ?? null;
+    const owner: ChattelOwner | null | undefined = this.slot
+      ? payload?.contentsOwner
+      : MixinApi.isChattel(this.stuff)
+        ? this.stuff.stampedOwner() ?? undefined
+        : undefined;
+    if (owner === null) return false;
+    const whose =
+      owner === undefined
+        ? this.slot
+          ? payload?.maker
+          : MixinApi.isCrafted(this.stuff) ? this.stuff.getMaker() : ''
+        : owner.kind === 'player' ? owner.templatePath : '-';
+    return !whose || whose === cook.getIdentityPath();
+  }
+
+  /**
+   * ⭐ The word a dish's name uses: *olives*, *red wine*, *tomato sauce*. Matter
+   * you pour is one word; a thing you count is its plural; and a measure of
+   * something (*a sprig of mint*) is the something.
+   */
+  public word(): string {
+    if (this.slot) {
+      return CraftingApi.blendName(this.slot.getPayload(), this.material).toLowerCase();
+    }
+    const stem = this.stuff.presentationPhrase().stem;
+    const measure = / of (.+)$/.exec(stem);
+    if (measure) return measure[1]!;
+    // Some things are many already: *worn yard cobbles*.
+    return /[^s]s$/i.test(stem) ? stem : GrammarApi.pluralize(this.stuff, stem);
+  }
+
+  /** Whether {@link word} counts (*there are no olives*) or pours (*there is no wine*). */
+  public isCounted(): boolean {
+    return this.slot === null && !/ of /.test(this.stuff.presentationPhrase().stem);
+  }
+}

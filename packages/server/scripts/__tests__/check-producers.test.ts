@@ -12,7 +12,7 @@ const mat = (tags: string[], over: Partial<MaterialFacts> = {}): MaterialFacts =
 });
 const root = (material: string, shape: 'bulk' | 'item'): Process => ({ by: `the ${material}`, needs: [], makes: [{ material, shape }] });
 const recipe = (id: string, slots: [string, 'bulk' | 'item'][], over: Partial<RecipeFacts> = {}): RecipeFacts => ({
-  id, medium: '', makesFood: true, blendWords: [], slots: slots.map(([tag, shape]) => ({ slot: tag, tag, shape })), ...over,
+  id, media: [], makesFood: true, blendWords: [], slots: slots.map(([tag, shape]) => ({ slot: tag, tag, shape })), ...over,
 });
 const world = (over: Partial<World>): World => ({ materials: new Map(), processes: [], recipes: [], seeds: [], ...over });
 const lines = (w: World): string[] => checkProducers(w).map((f) => `${f.arm} ${f.recipe}/${f.slot}: ${f.why}`);
@@ -51,8 +51,8 @@ describe('check-producers', () => {
 
   it('A — a medium no slot can hold', () => {
     const base = { materials: new Map([['/m/water', mat(['water'])], ['/m/fat', mat(['fat'])]]), processes: [root('/m/water', 'bulk'), root('/m/fat', 'item')] };
-    expect(lines(world({ ...base, recipes: [recipe('pudding', [['fat', 'item']], { medium: 'water' })] }))[0]).toMatch(/^A pudding\/\(medium\)/);
-    expect(lines(world({ ...base, recipes: [recipe('pudding', [['fat', 'item'], ['water', 'bulk']], { medium: 'water' })] }))).toEqual([]);
+    expect(lines(world({ ...base, recipes: [recipe('pudding', [['fat', 'item']], { media: ['water'] })] }))[0]).toMatch(/^A pudding\/\(medium\)/);
+    expect(lines(world({ ...base, recipes: [recipe('pudding', [['fat', 'item'], ['water', 'bulk']], { media: ['water'] })] }))).toEqual([]);
   });
 
   it('A — a maker that goes by the word and pours a nameless blend; a glass of it is a serve', () => {
@@ -63,6 +63,21 @@ describe('check-producers', () => {
     expect(at(recipe('simple-syrup', [['sugar', 'bulk']], { blendWords: ['syrup'] }))[0]).toMatch(/^A simple-syrup\/\(output\): goes by 'syrup'/);
     expect(at(recipe('glass-of-maple', [['maple', 'bulk']], { blendWords: ['syrup'] }))).toEqual([]);
     expect(at(recipe('simple-syrup', [['sugar', 'bulk']]))).toEqual([]);
+  });
+
+  it('A — every choice a recipe leaves the cook is made by something, a named dish included', () => {
+    const materials = new Map([
+      ['/m/fat', mat(['fat'])], ['/m/suet', mat(['suet'])], ['/m/egg', mat(['egg'])], ['recipe:broth', mat(['recipe:broth'])],
+    ]);
+    const pudding = recipe('pudding', [['fat', 'item'], ['suet', 'item'], ['recipe:broth', 'bulk']], { media: ['water'] });
+    const broth = recipe('broth', [], { media: ['water'] });
+    const boil: Process = { by: 'broth', needs: [{ anyOf: ['bone', 'suet'], shape: 'item' }], makes: [{ material: 'recipe:broth', shape: 'bulk' }] };
+    const at = (...processes: Process[]) => lines(world({ materials, processes, recipes: [pudding, broth] })).filter((l) => l.includes(' pudding/'));
+    expect(at(root('/m/fat', 'item'), root('/m/suet', 'item'), boil)).toEqual([]);
+    expect(at(root('/m/fat', 'item'), boil)).toEqual([
+      'A pudding/suet: nothing makes suet',
+      'A pudding/recipe:broth: made only by a process that cannot start: broth wants bone or suet (item)',
+    ]);
   });
 
   it('S — made, but only in the other shape', () => {
@@ -76,7 +91,7 @@ describe('check-producers', () => {
     const processes = [root('/m/salt', 'item'), root('/m/saltpeter', 'item')];
     const at = (over: Partial<RecipeFacts>) => lines(world({ materials, processes, recipes: [recipe('dough', [['salt', 'item']], over)] }));
     expect(at({})).toEqual(['T dough/salt: /m/saltpeter carries the tag and is not food']);
-    expect(at({ medium: 'salt' })).toEqual([]);
+    expect(at({ media: ['salt'] })).toEqual([]);
     expect(at({ makesFood: false })).toEqual([]);
   });
 

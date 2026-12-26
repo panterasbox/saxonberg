@@ -334,6 +334,19 @@ export interface MqlManyResult extends MqlMany {
    * `PerceptionApi.reachableAmong`.
    */
   defaulted?: true;
+  /**
+   * ⭐ Each name of a LIST slot (`type: objects` with `multiple: true`), in the
+   * order typed, with everything that answered to it — nothing, for a name
+   * nothing did. `stuff` is then the best of each.
+   */
+  names?: readonly MqlNamed[];
+}
+
+/** One name of a list slot ({@link MqlManyResult.names}). */
+export interface MqlNamed {
+  /** As typed. */
+  word: string;
+  stuff: readonly Stuff[];
 }
 
 

@@ -235,7 +235,7 @@ describe("Dave's Bar — order, drink, feel it", () => {
     // The patron orders off the menu (resolve gates on the offer).
     // A body with hands, to be handed the drink (size and carrying W8: a
     // bare Creature does not carry, and refuses what it is given).
-    const patron = withHands(makeStuff(() => new Body()));
+    const patron = withHands(makeStuffAtPath(() => new Body(), '/test/patron'));
     patron.setMass(Quantity.of(70, 'kg'));
     ContainmentApi.move(patron, room);
 
@@ -255,6 +255,9 @@ describe("Dave's Bar — order, drink, feel it", () => {
     // Maker is the bartender, not the ordering patron — the DRINK's mark,
     // on its payload (matter-model-overlaps D2); the glass is the house's.
     expect(BulkableApi.slotFor(outcome.output, undefined)!.getPayload()?.maker).toBe(DAVE);
+    // ⭐ And the drink is the patron's: no recipe of Dave's takes it back.
+    expect(BulkableApi.slotFor(outcome.output, undefined)!.getPayload()?.contentsOwner)
+      .toEqual({ kind: 'player', templatePath: '/test/patron' });
 
     // Hand it over and drink it (the bulk drink path).
     const drink = outcome.output;

@@ -1,0 +1,7 @@
+# A thing named for a dish that is not to hand, or is somebody's to sell
+# (food-and-drink D21).
+facts:
+  what: text
+  are: text
+says: "There {{ are }} no {{ what }} in reach."
+topic: act.deed

@@ -29,6 +29,7 @@ import type { Stuff } from '../lib/stuff/Stuff';
 import type { WashOutcome, WashSpec } from '../lib/cleanliness/Soilable';
 import type { Grade } from '../lib/craft/Grade';
 import type { BuildContribution, BuildMethod } from '../lib/craft/ManualBuild';
+import type { BuildHeat } from '../lib/craft/Recipe';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { CraftingLogic } from '../platform/idea/api/CraftingLogic';
@@ -79,6 +80,12 @@ export interface CraftRequest {
   /** Optional `with <brand>` input choice — a keyword matched against present inputs. */
   brand?: string;
   /**
+   * ⭐ What the cook named for the recipe's own choices (`cook pizza with
+   * olives, mushrooms`), each name with everything in sight that answers to it.
+   * Absent ⇒ the plain dish ({@link Recipe.choose}).
+   */
+  chosen?: readonly { word: string; stuff: readonly Stuff[] }[];
+  /**
    * ⭐ A SUBTRACTIVE act (carving): the output is its row's own size and
    * the rest of the stock is shavings. Off, the output weighs what went
    * in (a forging conserves its bar). Without it a dowel carved from a
@@ -126,7 +133,12 @@ export type CraftDeclineReason =
    * there is no one rule to apply. Declining beats routing the call to
    * whichever candidate the container happened to yield first.
    */
-  | 'ambiguous-house';
+  | 'ambiguous-house'
+  /** The cook's choices were refused ({@link CraftFailure.facts}; `Recipe.choose`). */
+  | 'nothing-to-choose'
+  | 'none-in-reach'
+  | 'not-taken'
+  | 'takes-fewer';
 
 export interface CraftSuccess {
   ok: true;
@@ -159,6 +171,8 @@ export interface CraftFailure {
   reason: CraftDeclineReason;
   /** Optional detail — the missing capability, the understocked category. */
   detail?: string;
+  /** The facts its reason's ROW is worded with, for a reason that has one. */
+  facts?: Record<string, string | number>;
 }
 
 /**
@@ -214,6 +228,8 @@ export interface BuildMintRequest {
   /** The highest heat (K) the build was worked at (the vessel's latch);
    * a recipe with `requiresHeatK` above it never reverse-matches. */
   heatedToK?: number;
+  /** Every heat it was taken to, in order (`Builds.getHeats`), for a dish cooked in stages. */
+  heats?: readonly BuildHeat[];
   /** How the build was worked (recorded; not yet quality-affecting in v1). */
   method?: BuildMethod | null;
   /**

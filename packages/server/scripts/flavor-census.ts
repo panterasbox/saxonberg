@@ -458,9 +458,8 @@ async function make(shelf: Shelf, cat: RecipeCatalogue, craftAs: CraftAs, recipe
 
   for (const slot of recipe.getInputSlots()) {
     // A choice the recipe leaves open is left open: the census makes the plain dish.
-    const open = slot as { optional?: boolean; upTo?: number; oneOf?: readonly string[]; category?: string };
-    if (open.optional === true || open.upTo !== undefined) continue;
-    const category = open.oneOf?.[0] ?? slot.category;
+    if (slot.isOptional()) continue;
+    const category = slot.category;
     if (category.startsWith('recipe:')) {
       const dish = await make(shelf, cat, craftAs, recipeNamed(cat, category.slice('recipe:'.length)));
       put(dish.output);
@@ -470,14 +469,16 @@ async function make(shelf: Shelf, cat: RecipeCatalogue, craftAs: CraftAs, recipe
     if (slot.kind === 'item') {
       const row = choose(shelf, 'item', category, slot.minGrade);
       if (row === null) throw new Error(`nothing shipped is an item of '${category}'`);
-      const wanted = slot.count ?? 1;
       let got = 0;
-      while (got < wanted) {
+      let kg = 0;
+      while (!slot.isFilledBy(got, kg)) {
         const thing = await StuffApi.clone<Stuff>(row);
         put(thing);
-        got += MixinApi.isStackable(thing) ? Math.max(1, thing.getQuantity()) : 1;
+        const pieces = MixinApi.isStackable(thing) ? Math.max(1, thing.getQuantity()) : 1;
+        got += pieces;
+        kg += MixinApi.isTangible(thing) ? thing.getMass().rawValue() * pieces : 0;
       }
-      from.push(`${wanted} × ${leafOf(row)}`);
+      from.push(`${slot.massKg === undefined ? slot.count ?? 1 : got} × ${leafOf(row)}`);
       continue;
     }
     const material = choose(shelf, 'bulk', category);

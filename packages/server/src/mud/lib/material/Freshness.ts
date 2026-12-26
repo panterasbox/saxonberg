@@ -963,7 +963,7 @@ function lightScopeOf(host: Stuff): (Stuff & Container) | null {
  */
 export type ImpartedMatter = Pick<
   BulkPayload,
-  'formedToxins' | 'dissolvedToxins' | 'dissolvedAromatics' | 'cookedAtK'
+  'formedToxins' | 'dissolvedToxins' | 'dissolvedAromatics' | 'cookedAtK' | 'startedOn'
 >;
 
 export interface Fresh {
@@ -1112,6 +1112,7 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
         kept.dissolvedAromatics = value.dissolvedAromatics.map((t) => ({ ...t }));
       }
       if ((value?.cookedAtK ?? 0) > 0) kept.cookedAtK = value!.cookedAtK;
+      if (value?.startedOn) kept.startedOn = true;
       this.imparted = Object.keys(kept).length > 0 ? kept : null;
     }
 

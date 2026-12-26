@@ -826,8 +826,13 @@ outcome, not a shape error. The controller decides what no-match
 means in its domain (see the example controllers).
 
 `multiple: true` is for non-MQL fields where repeated occurrences
-should accumulate. Don't combine it with `type: objects` — the
-plurality is the type.
+should accumulate. ⭐ On a `type: objects` ARG it is a **list of names**
+(food-and-drink D21): `cook pizza with olives, "black mushrooms"`. A comma
+says another name follows; each is one word, or quoted. Every name is
+resolved by itself and the result carries `names: [{ word, stuff }]` in the
+order typed, an empty `stuff` for one nothing answered to, so the act can
+say which. `stuff` is the best of each. A plain `type: objects` slot is
+unchanged: plural by its query.
 
 ### ⭐ `type: duration` — one reading, game seconds (naming overhaul D-C6)
 

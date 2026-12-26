@@ -27,7 +27,7 @@
  */
 
 import type { CommandContributions } from "../../api/command";
-import type { BulkPayload } from "../bulk/Bulkable";
+import type { BulkPayload, BulkSlot } from "../bulk/Bulkable";
 import type { CompositionEntry } from '../material/Material';
 import type { PathogenLoads } from '../material/Contaminable';
 import type { NestingConstructor } from "../mixin";
@@ -37,6 +37,8 @@ import { BulkableApi } from "../../api/bulk";
 import { MaterialApi } from "../../api/material";
 import { StuffApi } from "../../api/stuff";
 import { Contamination } from "../material/Contaminable";
+import type { BuildHeat } from "./Recipe";
+import { Ingredient } from "./Ingredient";
 import { Freshness, type ImpartedMatter } from "../material/Freshness";
 import type Material from "../material/Material";
 import { PourTargetMixin, type PourAnswer, type PourRequest } from "../bulk/PourTarget";
@@ -130,6 +132,12 @@ export interface BuildContribution {
    * same reason. Absent ⇒ nothing was.
    */
   imparted?: Readonly<ImpartedMatter>;
+  /** The recipes it is the making of, by word (`Ingredient.madeBy`). */
+  madeBy?: readonly string[];
+  /** What a dish's name calls it (`Ingredient.word`). */
+  word?: string;
+  /** Where a pour was drawn from: the fat a dish was fried in goes back to it. */
+  from?: BulkSlot;
 }
 
 /** Public method surface contributed by {@link ManualBuildMixin}. */
@@ -175,6 +183,11 @@ export interface Builds {
   noteHeat(kelvin: number): void;
   /** The highest heat (K) this build reached; 0 = never heated. */
   getHeatedToK(): number;
+  /**
+   * ⭐ Every heat this build was taken to, in order, each with how much was in
+   * it by then: a sear, then a simmer (food-and-drink D25).
+   */
+  getHeats(): readonly BuildHeat[];
   /** Reset the buffer (the terminal step clears it after minting). */
   clearBuild(): void;
 }
@@ -345,6 +358,8 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
           // ⭐ …and what the source was MADE OF, for the same reason: a blend
           // poured from a blend must arrive at the mint knowing its ingredients.
           const poured = slot.getPayload();
+          const offered = material ? new Ingredient(source, material, slot) : null;
+          const word = offered?.word();
           const result = BulkableApi.transfer(slot, null, measure);
           if (result.applied <= POUR_EPS) {
             return { ok: false, reason: "source-empty", facts: { source, target } };
@@ -352,7 +367,10 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
           this.addContribution({
             // The material's authored tags are the vocabulary a recipe slot
             // matches on — never a keyword or the display name.
-            tags: material ? [...material.getTags()] : [],
+            tags: offered ? [...offered.tags] : [],
+            madeBy: offered?.madeBy,
+            word,
+            from: slot,
             measureL: result.applied,
             gradeBand,
             materialPath: material?.getTemplatePath() ?? undefined,
@@ -393,6 +411,7 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
           }
           const count = MixinApi.isStackable(ingredient) ? ingredient.getQuantity() : 1;
           const freshnessLoad = MixinApi.isFresh(ingredient) ? ingredient.getMicrobialLoad() : 0;
+          const offered = new Ingredient(ingredient, material);
           this.addContribution({
             measureL: 0,
             gradeBand: MixinApi.isGraded(ingredient) ? ingredient.getGradeBand() : "fair",
@@ -401,6 +420,8 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
             // Every unit's mass — `getMass()` is one unit's.
             massKg: ingredient.getMass().rawValue() * count,
             tags: [...material.getTags()],
+            madeBy: offered.madeBy,
+            word: offered.word(),
             materialPath: material.getTemplatePath() ?? undefined,
             pathogenLoads: MixinApi.isContaminable(ingredient) ? ingredient.getPathogenLoads() : {},
             freshnessLoad,
@@ -442,7 +463,7 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
      */
     private _contributions: BuildContribution[] = [];
     private _method: BuildMethod | null = null;
-    private _heatedToK: number = 0;
+    private _heats: BuildHeat[] = [];
 
     addContribution(contribution: BuildContribution): void {
       this._contributions.push({ ...contribution });
@@ -499,19 +520,22 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
     }
 
     noteHeat(kelvin: number): void {
-      if (Number.isFinite(kelvin) && kelvin > this._heatedToK) {
-        this._heatedToK = kelvin;
-      }
+      if (!Number.isFinite(kelvin) || kelvin <= 0) return;
+      this._heats.push({ heatK: kelvin, after: this._contributions.length });
     }
 
     getHeatedToK(): number {
-      return this._heatedToK;
+      return Math.max(0, ...this._heats.map((h) => h.heatK));
+    }
+
+    getHeats(): readonly BuildHeat[] {
+      return [...this._heats];
     }
 
     clearBuild(): void {
       this._contributions = [];
       this._method = null;
-      this._heatedToK = 0;
+      this._heats = [];
     }
   };
 }

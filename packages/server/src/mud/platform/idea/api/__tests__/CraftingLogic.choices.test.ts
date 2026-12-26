@@ -1,0 +1,523 @@
+/**
+ * What a recipe leaves to the cook (food-and-drink D20–D25): choices, a dish as
+ * an ingredient and whose dish it may not be, the fat that comes back, and a
+ * dish worked in two stretches. The hand build is checked against the one-shot
+ * wherever both can make the same thing.
+ */
+
+import "../../../../../test-bootstrap";
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { CraftingApi } from '../../../../api/crafting';
+import type { CraftOutcome, CraftRequest } from '../../../../api/crafting';
+import { StuffApi } from '../../../../api/stuff';
+import { ContainmentApi } from '../../../../api/containment';
+import { ExecutionContextApi } from '../../../../api/execution-context';
+import { WorldClockApi } from '../../../../api/worldclock';
+import { PersistenceManager } from '../../../../../backend/PersistenceManager';
+import { Quantity } from '../../../../lib/quantity';
+import type Material from '../../../../lib/material/Material';
+import LiquidFood from '../../material/LiquidFood';
+import SolidFood from '../../material/SolidFood';
+import Provision from '../../../thing/Provision';
+import CraftVessel from '../../../thing/CraftVessel';
+import Receptacle from '../../../thing/Receptacle';
+import RecipeCatalogue from '../../catalogue/RecipeCatalogue';
+import { Ingredient } from '../../../../lib/craft/Ingredient';
+import type { BuildContribution } from '../../../../lib/craft/ManualBuild';
+import type { BuildHeat } from '../../../../lib/craft/Recipe';
+import type { BulkPayload } from '../../../../lib/bulk/Bulkable';
+import { BulkableApi } from '../../../../api/bulk';
+import { Idea } from '../../../../lib/stuff/Idea';
+import { ContainerMixin } from '../../../../lib/spatial/Container';
+import { ContainableMixin } from '../../../../lib/spatial/Containable';
+import { ThermalMixin } from '../../../../lib/thermal/Thermal';
+import type { Stuff } from '../../../../lib/stuff/Stuff';
+import { makeStuff, makeStuffAtPath } from '../../../../lib/security/__tests__/test-setup';
+
+class TestRoom extends ContainerMixin(Idea) {
+  static _mixinName = 'TestRoomChoices';
+}
+class TestCook extends ThermalMixin(ContainerMixin(ContainableMixin(Idea))) {
+  static _mixinName = 'TestCookChoices';
+  public fireK = 0;
+  reachableHeatK(): number {
+    return this.fireK;
+  }
+}
+
+const M = '/stuff/idea/material/food/ch-';
+const BOWL = '/test/ch-bowl';
+const PIE = '/test/ch-pie';
+const BLEND = '/platform/idea/material/blend';
+const COOKED = '/platform/idea/material/cooked';
+
+let room: TestRoom;
+let cook: TestCook;
+let guest: TestCook;
+
+function material(path: string, name: string, tags: string[], boilK = 0): void {
+  makeStuffAtPath(() => {
+    const wet = boilK > 0 ? new LiquidFood() : null;
+    wet?.setBoilingPoint(Quantity.of(boilK, 'K'));
+    const m = wet ?? new SolidFood();
+    m.setName(name);
+    m.setTags(tags);
+    m.setDensity(Quantity.of(1000, 'kg/m³'));
+    if (m instanceof SolidFood) m.setKinetics([
+      { key: 'browning', order: 1, rate: [[415, 0], [450, 40], [500, 250]], flavor: { gains: [{ taste: 'umami', amount: 1 }] } },
+    ]);
+    return m;
+  }, path);
+}
+const mat = (path: string): Material => StuffApi.findByTemplatePath<Material>(path)!;
+
+function food(name: string, path: string, where: Stuff | null = room, kg = 0.2): Provision {
+  const p = makeStuff(() => new Provision());
+  p.setShortDescription(name);
+  p.setMaterial(mat(path));
+  p.setMass(Quantity.of(kg, 'kg'));
+  if (where) ContainmentApi.move(p, where as never);
+  return p;
+}
+
+function bottle(path: string, litres: number, payload?: BulkPayload): Receptacle {
+  const b = makeStuff(() => new Receptacle());
+  (b as unknown as { interiorBulk: boolean }).interiorBulk = true;
+  b.setInteriorCapacity(Quantity.of(5, 'L'));
+  const slot = BulkableApi.slotFor(b, undefined)!;
+  slot.setMaterial(mat(path));
+  slot.setAmount(Quantity.of(litres, 'L'));
+  if (payload) slot.setPayload(payload);
+  ContainmentApi.move(b, room);
+  return b;
+}
+
+function bowl(): CraftVessel {
+  const v = makeStuffAtPath(() => new CraftVessel(), BOWL);
+  (v as unknown as { interiorBulk: boolean }).interiorBulk = true;
+  v.setInteriorCapacity(Quantity.of(5, 'L'));
+  ContainmentApi.move(v, room);
+  return v;
+}
+const held = (v: Stuff): BulkPayload => BulkableApi.slotFor(v, undefined)!.getPayload() ?? {};
+const litres = (v: Stuff): number => BulkableApi.slotFor(v, undefined)!.getAmount().rawValue();
+/** What it is made of, in one order: a pot fills in the order it was filled. */
+const record = (v: Stuff): BulkPayload['makeup'] =>
+  held(v).makeup!.map((e) => ({ ...e, fraction: Number(e.fraction.toFixed(9)) })).sort((a, b) => a.materialPath.localeCompare(b.materialPath));
+const shares = (makeup: readonly { materialPath: string; fraction: number }[] | undefined): Record<string, number> =>
+  Object.fromEntries((makeup ?? []).map((e) => [e.materialPath.slice(M.length), Number(e.fraction.toFixed(6))]));
+
+function as<T>(who: Stuff, fn: () => Promise<T>): Promise<T> {
+  return ExecutionContextApi.runRoot(null, 'test', () => {
+    ExecutionContextApi.tagActingAuthor(who);
+    return fn();
+  }, { acting: { boundary: 'test' } }) as Promise<T>;
+}
+const make = (dish: string, more: Partial<CraftRequest> = {}): Promise<CraftOutcome> =>
+  as(cook, () => CraftingApi.craft({ recipeRef: dish, makerMode: 'self', ...more }));
+async function made(dish: string, more: Partial<CraftRequest> = {}): Promise<Stuff> {
+  const out = await make(dish, more);
+  if (!out.ok) throw new Error(JSON.stringify(out));
+  return out.output;
+}
+/** What `with a, b` binds: each word, with what answers to it. */
+const chosen = (...names: [string, ...Stuff[]][]): Partial<CraftRequest> => ({
+  chosen: names.map(([word, ...stuff]) => ({ word, stuff })),
+});
+const refusal = async (dish: string, more: Partial<CraftRequest>): Promise<unknown[]> => {
+  const out = await make(dish, more);
+  return out.ok ? ['made it'] : [out.reason, out.facts ?? out.detail];
+};
+
+/** An ingredient tipped into the pot by hand, as `pour` banks it. */
+function put(thing: Stuff, from?: number): BuildContribution {
+  const slot = from === undefined ? null : BulkableApi.slotFor(thing, undefined)!;
+  const m = slot ? slot.getMaterial()! : (thing as Provision).getMaterial()!;
+  const i = new Ingredient(thing, m, slot);
+  const kg = slot ? 0 : (thing as Provision).getMass().rawValue();
+  const c: BuildContribution = {
+    measureL: from ?? 0,
+    gradeBand: 'fair',
+    kind: i.kind,
+    tags: [...i.tags],
+    madeBy: i.madeBy,
+    word: i.word(),
+    materialPath: m.getTemplatePath() ?? undefined,
+    makeup: slot?.getPayload()?.makeup,
+    ...(slot ? { from: slot } : { count: 1, massKg: kg }),
+  };
+  if (slot) BulkableApi.transfer(slot, null, { kind: 'measure', litres: from!, mode: 'strict' });
+  return c;
+}
+async function byHand(contributions: BuildContribution[], heats: BuildHeat[]): Promise<{ dish: CraftVessel; recipeId: string }> {
+  const dish = bowl();
+  const out = await as(cook, () =>
+    CraftingApi.mintFromBuild({
+      vessel: dish,
+      contributions,
+      heats,
+      heatedToK: Math.max(0, ...heats.map((h) => h.heatK)),
+    }));
+  if (!out.ok) throw new Error(JSON.stringify(out));
+  return { dish, recipeId: out.recipeId };
+}
+
+const item = (slot: string, over: Record<string, unknown>): Record<string, unknown> => ({
+  slot, minGrade: 'poor', kind: 'item', ...over,
+});
+const pour = (slot: string, measureL: number, over: Record<string, unknown>): Record<string, unknown> => ({
+  slot, minGrade: 'poor', measureL, ...over,
+});
+const plated = { outputTemplate: BOWL, outputApplication: 'edible', outputPortionL: 0.4 };
+const RECIPES: Record<string, unknown>[] = [
+  {
+    recipeId: 'pizza', name: 'Pizza', keywords: ['pizza'],
+    inputSlots: [
+      item('dough', { category: 'dough' }),
+      item('topping', { category: 'topping', upTo: 3 }),
+    ],
+    outputTemplate: PIE, outputMaterial: `${M}bread`, outputApplication: 'tangible', requiresHeatK: 480,
+  },
+  {
+    recipeId: 'baked-custard', name: 'Baked Custard', keywords: ['custard'],
+    inputSlots: [item('egg', { category: 'egg' })], ...plated, requiresHeatK: 353,
+  },
+  {
+    recipeId: 'stew', name: 'Stew', keywords: ['stew'],
+    inputSlots: [
+      item('meat', { category: 'meat' }),
+      pour('water', 0.4, { category: 'water' }),
+      pour('wine', 0.1, { category: 'wine', optional: true }),
+      item('topping', { category: 'topping', upTo: 2 }),
+    ],
+    ...plated, outputAppearance: 'a brown stew', requiresHeatK: 370, medium: 'water',
+  },
+  {
+    recipeId: 'pudding', name: 'Pudding', keywords: ['pudding'],
+    inputSlots: [item('egg', { category: 'egg' }), item('fat', { oneOf: ['fat', 'suet'] })],
+    ...plated, outputAppearance: 'a pudding', requiresHeatK: 373,
+  },
+  {
+    recipeId: 'sauce', name: 'Sauce', keywords: ['sauce'],
+    inputSlots: [item('fruit', { category: 'tomato' })], ...plated, requiresHeatK: 360,
+  },
+  {
+    recipeId: 'compote', name: 'Compote', keywords: ['compote'],
+    inputSlots: [item('fruit', { category: 'tomato', massKg: 0.3 })], ...plated,
+  },
+  {
+    recipeId: 'sauced-egg', name: 'Sauced Egg', keywords: ['sauced-egg'],
+    inputSlots: [item('egg', { category: 'egg' }), pour('sauce', 0.2, { category: 'recipe:sauce' })],
+    ...plated, requiresHeatK: 360,
+  },
+  {
+    recipeId: 'fry-up', name: 'Fry-up', keywords: ['fry-up'],
+    inputSlots: [item('egg', { category: 'egg' }), pour('oil', 1, { category: 'oil', returns: 0.9 })],
+    ...plated, requiresHeatK: 440, medium: 'oil',
+  },
+  {
+    recipeId: 'braise', name: 'Braise', keywords: ['braise'],
+    inputSlots: [item('meat', { category: 'meat' }), pour('water', 0.4, { category: 'water' })],
+    ...plated,
+    stages: [{ requiresHeatK: 450, holdS: 60 }, { requiresHeatK: 370, holdS: 3600, medium: 'water' }],
+  },
+];
+
+beforeEach(async () => {
+  StuffApi.clearAll();
+  const pm = PersistenceManager.get();
+  vi.spyOn(pm, 'isConnected').mockReturnValue(true);
+  vi.spyOn(pm, 'find').mockImplementation(async (col: string, query: Record<string, unknown>) =>
+    (col === 'documents' && query.kind === 'recipe'
+      ? RECIPES.map(({ recipeId, ...data }) => ({ path: `/test/recipes/${String(recipeId)}`, owner: '/test', kind: 'recipe', data }))
+      : []) as never);
+  WorldClockApi._setNowProviderForTesting(() => 1000);
+  vi.spyOn(StuffApi, 'clone').mockImplementation(async (path: string) => {
+    if (path !== PIE) throw new Error(`unexpected clone ${path}`);
+    const p = makeStuff(() => new Provision());
+    p.setShortDescription('red pizza');
+    p.setMass(Quantity.of(0.5, 'kg'));
+    return p as never;
+  });
+  material(`${M}dough`, 'dough', ['dough']);
+  material(`${M}bread`, 'bread', ['bread']);
+  material(`${M}olive`, 'olive', ['topping']);
+  material(`${M}mushroom`, 'mushroom', ['topping']);
+  material(`${M}ham`, 'ham', ['topping', 'meat']);
+  material(`${M}stone`, 'stone', ['stone']);
+  material(`${M}egg`, 'egg', ['egg']);
+  material(`${M}meat`, 'beef', ['meat']);
+  material(`${M}lard`, 'lard', ['fat']);
+  material(`${M}suet`, 'suet', ['suet']);
+  material(`${M}tomato`, 'tomato', ['tomato']);
+  material(`${M}water`, 'water', ['water'], 373);
+  material(`${M}wine`, 'red wine', ['wine'], 373);
+  material(`${M}oil`, 'olive oil', ['oil']);
+  material(BLEND, 'blend', ['blend']);
+  material(COOKED, 'cooked fare', ['cooked']);
+  const catalogue = makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/catalogue/RecipeCatalogue');
+  await catalogue.warm();
+  room = makeStuff(() => new TestRoom());
+  cook = makeStuffAtPath(() => new TestCook(), '/test/ch-cook');
+  guest = makeStuffAtPath(() => new TestCook(), '/test/ch-guest');
+  cook.fireK = 500;
+  ContainmentApi.move(cook, room);
+  ContainmentApi.move(guest, room);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  WorldClockApi._resetForTesting();
+});
+
+describe('⭐⭐ cooking with choices', () => {
+  it('bare is the plain dish, and no topping is spent', async () => {
+    food('dough ball', `${M}dough`);
+    const olive = food('olive', `${M}olive`);
+    const pizza = await made('pizza');
+    expect(pizza.getPresentation()).toBe('a red pizza');
+    expect(olive.isDestroyed()).toBe(false);
+  });
+
+  it('what is named goes in, comes off the counter, and is in its name', async () => {
+    food('dough ball', `${M}dough`);
+    const olive = food('olive', `${M}olive`);
+    const mushroom = food('mushroom', `${M}mushroom`);
+    const pizza = await made('pizza', chosen(['olives', olive], ['mushrooms', mushroom]));
+    expect(pizza.getPresentation()).toBe('a red pizza with olives and mushrooms');
+    expect(pizza.presentationPhrase().definite()).toBe('the red pizza with olives and mushrooms');
+    expect([olive.isDestroyed(), mushroom.isDestroyed()]).toEqual([true, true]);
+    expect(Object.keys(shares((pizza as Provision).getMakeup())).sort()).toEqual(['dough', 'mushroom', 'olive']);
+  });
+
+  it('a bowl says it where a bowl says what is in it', async () => {
+    food('cut of beef', `${M}meat`);
+    bottle(`${M}water`, 2);
+    const wine = bottle(`${M}wine`, 1);
+    bowl();
+    const stew = await made('stew', chosen(['wine', wine]));
+    expect(held(stew)).toMatchObject({ choices: ['red wine'], appearance: 'a brown stew with red wine' });
+    expect(CraftingApi.blendName(held(stew), mat(COOKED))).toBe('Stew with red wine');
+    expect(litres(wine)).toBeCloseTo(0.9, 9);
+  });
+
+  it('⭐ each refusal, and nothing is spent on one', async () => {
+    const dough = food('dough ball', `${M}dough`);
+    const egg = food('egg', `${M}egg`);
+    const stone = food('cobblestone', `${M}stone`);
+    const olives = [1, 2, 3, 4].map(() => food('olive', `${M}olive`));
+    expect(await refusal('pizza', chosen(['olives']))).toEqual(['none-in-reach', { what: 'olives', are: 'are' }]);
+    expect(await refusal('pizza', chosen(['basil']))).toEqual(['none-in-reach', { what: 'basil', are: 'is' }]);
+    expect(await refusal('pizza', chosen(['cobblestones', stone])))
+      .toEqual(['not-taken', { dish: 'a pizza', what: 'cobblestones' }]);
+    expect(await refusal('pizza', chosen(['cobbles', food('worn yard cobbles', `${M}stone`)])))
+      .toEqual(['not-taken', { dish: 'a pizza', what: 'worn yard cobbles' }]);
+    expect(await refusal('pizza', chosen(...olives.map((o): [string, Stuff] => ['olive', o]))))
+      .toEqual(['takes-fewer', { dish: 'a pizza', most: 'three', what: 'toppings' }]);
+    expect(await refusal('custard', chosen(['olives', olives[0]!])))
+      .toEqual(['nothing-to-choose', { dish: 'a baked custard' }]);
+    expect([dough, egg, stone, ...olives].some((s) => s.isDestroyed())).toBe(false);
+  });
+
+  it('something seen but not this cook’s to take is none in reach, never *doesn’t take*', async () => {
+    food('dough ball', `${M}dough`);
+    const theirs = food('olive', `${M}olive`, null);
+    expect(await refusal('pizza', chosen(['olive', theirs]))).toEqual(['none-in-reach', { what: 'olives', are: 'are' }]);
+  });
+
+  it('a name only a required slot takes steers that slot', async () => {
+    const mine = food('dough ball', `${M}dough`);
+    const other = food('dough ball', `${M}dough`);
+    await made('pizza', chosen(['dough', other]));
+    expect([mine.isDestroyed(), other.isDestroyed()]).toEqual([false, true]);
+  });
+
+  it('one of several: the first listed is the plain dish, the other has to be asked for', async () => {
+    food('egg', `${M}egg`);
+    const suet = food('lump of suet', `${M}suet`);
+    bowl();
+    expect(await refusal('pudding', {})).toEqual(['insufficient-input', 'fat']);
+    expect(held(await made('pudding', chosen(['suet', suet])))).toMatchObject({ appearance: 'a pudding with suet' });
+    food('egg', `${M}egg`);
+    food('lump of lard', `${M}lard`);
+    bowl();
+    expect(held(await made('pudding')).appearance).toBe('a pudding');
+  });
+});
+
+describe('⭐⭐ the hand and the one-shot make one dish', () => {
+  it('the same things in the pot, the same record and the same name', async () => {
+    const lay = (): Stuff[] => [
+      food('cut of beef', `${M}meat`), bottle(`${M}water`, 2), bottle(`${M}wine`, 1), food('olive', `${M}olive`),
+    ];
+    const [, , wine, olive] = lay();
+    bowl();
+    const shot = await made('stew', chosen(['wine', wine!], ['olives', olive!]));
+    const oneShot = { choices: held(shot).choices, makeup: record(shot) };
+    for (const c of [...room.getContents()]) if (c !== cook && c !== guest) await StuffApi.destruct(c);
+    const [beef, water, wine2, olive2] = lay();
+    const hand = await byHand(
+      [put(beef!), put(water!, 0.4), put(wine2!, 0.1), put(olive2!)],
+      [{ heatK: 500, after: 4 }],
+    );
+    expect(hand.recipeId).toBe('stew');
+    expect({ choices: held(hand.dish).choices, makeup: record(hand.dish) }).toEqual(oneShot);
+    expect(oneShot.choices).toEqual(['red wine', 'olives']);
+  });
+
+  it('none, or up to the count, is still the dish; one more is something else', async () => {
+    const beef = (): BuildContribution => put(food('cut of beef', `${M}meat`));
+    const water = (): BuildContribution => put(bottle(`${M}water`, 2), 0.4);
+    const olive = (): BuildContribution => put(food('olive', `${M}olive`));
+    const heat = (n: number): BuildHeat[] => [{ heatK: 500, after: n }];
+    expect((await byHand([beef(), water()], heat(2))).recipeId).toBe('stew');
+    expect((await byHand([beef(), water(), olive(), olive()], heat(4))).recipeId).toBe('stew');
+    expect((await byHand([beef(), water(), olive(), olive(), olive()], heat(5))).recipeId).toBe('');
+    // A chosen pour is about its measure, not a bottle of it.
+    expect((await byHand([beef(), water(), put(bottle(`${M}wine`, 2), 1.5)], heat(3))).recipeId).toBe('');
+  });
+});
+
+describe('a slot that is a weight', () => {
+  it('takes as many pieces as come to it, by either route', async () => {
+    const fruit = [1, 2, 3].map(() => food('tomato', `${M}tomato`));
+    bowl();
+    await made('compote');
+    expect(fruit.filter((f) => f.isDestroyed())).toHaveLength(2);
+    bowl();
+    expect(await refusal('compote', {})).toEqual(['insufficient-input', 'tomato']);
+    const tip = (n: number): BuildContribution[] => Array.from({ length: n }, () => put(food('tomato', `${M}tomato`)));
+    expect((await byHand(tip(1), [])).recipeId).toBe('');
+    expect((await byHand(tip(2), [])).recipeId).toBe('compote');
+    expect((await byHand(tip(3), [])).recipeId).toBe('');
+  });
+});
+
+describe('⭐⭐ a dish as an ingredient', () => {
+  async function sauce(): Promise<Stuff> {
+    food('tomato', `${M}tomato`);
+    bowl();
+    return made('sauce');
+  }
+
+  it('the sauce on the counter goes in, and is what it was made of', async () => {
+    const pot = await sauce();
+    food('egg', `${M}egg`);
+    bowl();
+    const dish = await made('sauced-egg');
+    expect(shares(held(dish).makeup)).toEqual({ egg: 0.5, tomato: 0.5 });
+    expect(litres(pot)).toBeCloseTo(0.2, 9);
+  });
+
+  it('⛔ a supper somebody has begun stays out, though this cook made it', async () => {
+    const supper = await sauce();
+    held(supper);
+    BulkableApi.slotFor(supper, undefined)!.setPayload({ ...held(supper), startedOn: true });
+    food('egg', `${M}egg`);
+    bowl();
+    expect(await refusal('sauced-egg', {})).toEqual(['insufficient-input', 'sauce']);
+  });
+
+  it('⛔ nor somebody else’s, until it is in the cook’s own hands', async () => {
+    const theirs = await sauce();
+    const slot = BulkableApi.slotFor(theirs, undefined)!;
+    slot.setPayload({ ...held(theirs), contentsOwner: { kind: 'player', templatePath: '/test/ch-guest' } });
+    food('egg', `${M}egg`);
+    bowl();
+    expect(await refusal('sauced-egg', {})).toEqual(['insufficient-input', 'sauce']);
+    slot.setPayload({ ...held(theirs), contentsOwner: undefined, maker: '/test/ch-guest' });
+    expect(await refusal('sauced-egg', {})).toEqual(['insufficient-input', 'sauce']);
+    ContainmentApi.move(theirs as never, cook as never);
+    expect((await make('sauced-egg')).ok).toBe(true);
+  });
+
+  it('⛔ a stew is not water, and a finished drink is no base for the next one', async () => {
+    food('cut of beef', `${M}meat`);
+    bottle(`${M}water`, 0.4);
+    bowl();
+    const stew = await made('stew');
+    const answers = new Ingredient(stew, mat(COOKED), BulkableApi.slotFor(stew, undefined)!);
+    expect(answers.tags).toEqual([]);
+    food('cut of beef', `${M}meat`);
+    bowl();
+    expect(await refusal('stew', {})).toEqual(['insufficient-input', 'water']);
+  });
+
+  it('a loaf somebody else has bitten is theirs; an untouched one is stock', async () => {
+    const dough = food('dough ball', `${M}dough`);
+    dough.stamp({ maker: '/test/ch-guest', grade: (await import('../../../../lib/craft/Grade')).Grade.of('fair'), recipe: '', craftedAt: 1 });
+    await dough.takeBite(0.05);
+    expect(await refusal('pizza', {})).toEqual(['insufficient-input', 'dough']);
+    dough.stamp({ maker: '/test/ch-cook', grade: (await import('../../../../lib/craft/Grade')).Grade.of('fair'), recipe: '', craftedAt: 1 });
+    expect((await make('pizza')).ok).toBe(true);
+  });
+});
+
+describe('⭐ the fat a dish is fried in goes back', () => {
+  it('nine tenths of it, tasting a little of what was fried', async () => {
+    food('egg', `${M}egg`);
+    const oil = bottle(`${M}oil`, 2);
+    bowl();
+    const dish = await made('fry-up');
+    expect(litres(oil)).toBeCloseTo(1.9, 9);
+    // 0.2 kg of egg and the 0.1 L that stayed.
+    expect(shares(held(dish).makeup)).toEqual({ egg: 0.666667, oil: 0.333333 });
+    const back = shares(held(oil).makeup);
+    expect(back.egg).toBeGreaterThan(0);
+    expect(back.egg).toBeLessThan(0.01);
+  });
+
+  it('by hand the same', async () => {
+    const oil = bottle(`${M}oil`, 2);
+    const { dish, recipeId } = await byHand(
+      [put(food('egg', `${M}egg`)), put(oil, 1)],
+      [{ heatK: 500, after: 2 }],
+    );
+    expect(recipeId).toBe('fry-up');
+    expect(litres(oil)).toBeCloseTo(1.9, 9);
+    expect(shares(held(dish).makeup)).toEqual({ egg: 0.666667, oil: 0.333333 });
+    expect(shares(held(oil).makeup).egg).toBeGreaterThan(0);
+  });
+});
+
+describe('⭐⭐ a dish worked in two stretches', () => {
+  const browned = (v: Stuff): number =>
+    held(v).makeup!.find((e) => e.materialPath === `${M}meat`)!.changes?.browning ?? 0;
+
+  it('seared and then simmered, the meat is brown and the water never was that hot', async () => {
+    food('cut of beef', `${M}meat`);
+    bottle(`${M}water`, 2);
+    bowl();
+    const dish = await made('braise');
+    expect(browned(dish)).toBeGreaterThan(0.5);
+    expect(held(dish).makeup!.find((e) => e.materialPath === `${M}water`)!.changes).toBeUndefined();
+    expect(held(dish).cookedAtK).toBe(450);
+  });
+
+  it('by hand: heat it dry, add the water, heat it again', async () => {
+    const beef = put(food('cut of beef', `${M}meat`));
+    const water = put(bottle(`${M}water`, 2), 0.4);
+    const right = await byHand([beef, water], [{ heatK: 500, after: 1 }, { heatK: 500, after: 2 }]);
+    expect(right.recipeId).toBe('braise');
+    food('cut of beef', `${M}meat`);
+    bowl();
+    expect(record(right.dish)).toEqual(record(await made('braise')));
+  });
+
+  it('⛔ with the water in from the start there was no sear, and it is a stew', async () => {
+    const pot = (): BuildContribution[] => [put(food('cut of beef', `${M}meat`)), put(bottle(`${M}water`, 2), 0.4)];
+    const wet = await byHand(pot(), [{ heatK: 500, after: 2 }, { heatK: 500, after: 2 }]);
+    expect(wet.recipeId).toBe('stew');
+    expect(browned(wet.dish)).toBe(0);
+    // And one heat is not two.
+    expect((await byHand(pot(), [{ heatK: 500, after: 2 }])).recipeId).toBe('stew');
+  });
+
+  it('a fire too low for the sear declines the whole dish', async () => {
+    food('cut of beef', `${M}meat`);
+    bottle(`${M}water`, 2);
+    bowl();
+    cook.fireK = 400;
+    expect(await refusal('braise', {})).toEqual(['insufficient-heat', '450']);
+  });
+});

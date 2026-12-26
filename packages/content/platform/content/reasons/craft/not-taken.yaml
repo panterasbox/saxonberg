@@ -1,0 +1,6 @@
+# A thing named for a dish no slot of it takes (food-and-drink D21).
+facts:
+  dish: text
+  what: text
+says: "{{ dish | cap }} doesn't take {{ what }}."
+topic: act.deed

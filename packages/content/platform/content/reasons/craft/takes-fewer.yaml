@@ -1,0 +1,7 @@
+# More things named than the slot that takes them holds (food-and-drink D21).
+facts:
+  dish: text
+  most: text
+  what: text
+says: "{{ dish | cap }} takes up to {{ most }} {{ what }}."
+topic: act.deed

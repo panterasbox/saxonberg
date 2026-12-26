@@ -135,7 +135,13 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
         const material = slot.getMaterial();
         const payload = new Freshness(slot).ingestPayload();
         const what = CraftingApi.blendAppearance(payload, material) || 'it';
-        const portion = Math.min(METABOLIC_DEFAULTS.EAT_PORTION_LITRES, slot.getAmount().rawValue());
+        // A small dish says what one sitting of it is (`portionKg`).
+        const statedKg = payload?.recipeId
+          ? CraftingApi.recipes().getRecipe(payload.recipeId)?.getPortionKg() ?? 0
+          : 0;
+        const density = material?.getDensity().rawValue() || 1000;
+        const sitting = statedKg > 0 ? (statedKg / density) * 1000 : METABOLIC_DEFAULTS.EAT_PORTION_LITRES;
+        const portion = Math.min(sitting, slot.getAmount().rawValue());
         if (!roomFor(portion)) return { ok: false, reason: 'too-full' };
         const wentDown = mouthful();
         BulkableApi.ingestSolid(self, material, portion, payload, slot.getMassKg());

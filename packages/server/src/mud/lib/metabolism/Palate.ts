@@ -216,6 +216,10 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
         ? food.getBulkMaterial('interior')
         : MixinApi.isTangible(food) ? food.getMaterial() : null;
       const foodKey = material ? this.foodKeyOf(recordAt(food)?.recipeId, material) : undefined;
+      // A dish somebody made has a mouth at it now, so no cook takes it for
+      // stock (`Ingredient.isOpenTo`). A taste of the sauce is not that.
+      const held = pool ? food.getBulkPayload('interior') : null;
+      if (pool && held?.maker) food.setBulkPayload('interior', { ...held, startedOn: true });
       const savor = this.tongue(flavor, { foodKey });
       this.recordExposure(savor.detected());
       return savor;

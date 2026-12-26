@@ -49,6 +49,7 @@ import {
   MqlPermissionError,
   type MqlMany,
   type MqlManyResult,
+  type MqlNamed,
   type MqlMatchVia,
   type MqlOneResult,
 } from '../../../api/mql';
@@ -1830,6 +1831,32 @@ export class CommandLogic extends ApiLogic {
         const near = PerceptionApi.reachableAmong(giver, pool, { location: context.location ?? null });
         return near.length > 0 ? { pool: near, near: true } : { pool, near: false };
       };
+
+      // ⭐ A list of names, each its own question (`cook pizza with olives,
+      // mushrooms`): every one keeps what answered to it, and one that nothing
+      // answered to is there too, with nothing.
+      if (def.type === 'objects' && def.multiple) {
+        const names: MqlNamed[] = [];
+        for (const word of listedNames(raw)) {
+          try {
+            const walked = await walkScopes(word, giver, tries, fname, context, admissible);
+            names.push({ word, stuff: walked.result.stuff });
+          } catch (err) {
+            context.note({
+              kind: 'mql-error',
+              field: fname,
+              stage: 'resolve',
+              detail: err instanceof Error ? err.message : String(err),
+            });
+            return { result: 'failed' };
+          }
+        }
+        const stuff = [...new Set(names.flatMap((n) => n.stuff.slice(0, 1)))];
+        const listed: MqlManyResult = { stuff, raw, names };
+        if (fieldPrep !== undefined) listed.prep = fieldPrep;
+        resolved[fname] = listed;
+        continue;
+      }
 
       if (def.type === 'objects') {
         let r: MqlMany;
@@ -3906,6 +3933,17 @@ function bindPositionalsImpl(
         const width = durationWidth(words);
         return { text: words.slice(0, width).join(' ') || tok.value, width: Math.max(1, width) };
       }
+      // ⭐ A list of names (`multiple: true` on an object slot): a comma after
+      // one says there is another. Each is one word, or quoted.
+      if (def.type === 'objects' && def.multiple) {
+        let width = 1;
+        while (pi + width < positionals.length) {
+          const next = positionals[pi + width]!.value;
+          if (!positionals[pi + width - 1]!.value.endsWith(',') && !next.startsWith(',')) break;
+          width++;
+        }
+        return { text: positionals.slice(pi, pi + width).map((t) => t.value).join(' '), width };
+      }
       return { text: tok.value, width: 1 };
     };
 
@@ -3984,6 +4022,11 @@ function bindPositionalsImpl(
   if (unread !== undefined) return unread;
 
   return { bound, prep };
+}
+
+/** The names in a list slot's text (`olives, black mushrooms`). */
+function listedNames(text: string): string[] {
+  return text.split(',').map((n) => n.trim()).filter((n) => n.length > 0);
 }
 
 /** The words the article fold drops before an object slot's name (D3). */
@@ -4082,14 +4125,22 @@ function quoteHintFor(
         // A count or an ordinal stays outside the quotes: `get 1 "mooring line"`.
         if (span[0]!.raw === span[0]!.value && isDeterminer(span[0]!.value.toLowerCase())) continue;
         const joined = span.map((t) => t.value).join(' ');
-        const merged: WordToken = { kind: 'word', value: joined, raw: `"${joined}"`, pos: span[0]!.pos };
+        // A comma belongs to the list, not to the name: `with "black olives", ham`.
+        const name = joined.replace(/,$/, '');
+        const merged: WordToken = {
+          kind: 'word',
+          value: joined,
+          raw: `"${name}"${joined.slice(name.length)}`,
+          pos: span[0]!.pos,
+        };
         const tried = [...positionals.slice(0, start), merged, ...positionals.slice(end)];
         const r = bindPositionalsImpl(tried, args, parsed, expand, expandDefault, false);
         if (r.error !== undefined) continue;
         // The slot holds the joined name — after a count or an ordinal the
         // determiner fold put in front of it (`1 "mooring line"`).
         const holds = (v: unknown): boolean =>
-          v === expand(joined) || (typeof v === 'string' && v.endsWith(` ${expand(joined)}`));
+          v === expand(joined) ||
+          (typeof v === 'string' && (v.endsWith(` ${expand(joined)}`) || listedNames(v).includes(expand(name))));
         const named = args.some((a) => takesAName(a) && lands(a) && holds(r.bound[a.name]));
         if (!named) continue;
         const head = parsed.source.substring(0, positionals[0]!.pos - parsed.start).trimEnd();

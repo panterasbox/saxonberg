@@ -25,8 +25,9 @@ inputSlots:
   minGrade: poor
   kind: item
   count: 2
+# The hard fat off the kidneys does as well; the plain one is what is trimmed.
 - slot: fat
-  category: fat
+  oneOf: [fat, suet]
   minGrade: poor
   kind: item
   count: 1

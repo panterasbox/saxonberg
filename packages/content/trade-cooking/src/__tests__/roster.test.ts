@@ -361,6 +361,7 @@ async function stockKitchen(): Promise<void> {
   await stock('/stuff/thing/items/prime-cut');
   await stock('/stuff/thing/items/ration-stock');
   for (let i = 0; i < 3; i++) await stock('/trade/farming/thing/provision/cherry');
+  for (let i = 0; i < 2; i++) await stock('/trade/farming/thing/provision/orange');
   for (let i = 0; i < 4; i++) await stock('/trade/farming/thing/provision/olive');
   await stock(`${ROOT}/thing/package/sugar-sack`);
   // Crockery: one of each kind the roster's output rows name, plus the

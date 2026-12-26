@@ -66,6 +66,9 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
    */
   private byOutput: Map<string, string> = new Map();
 
+  /** outputMaterial → the words of every recipe that pours or makes it. */
+  private byMaterial: Map<string, string[]> = new Map();
+
   /** Document path → word. */
   private byPath: Map<string, string> = new Map();
   /**
@@ -149,6 +152,16 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
     return id ? (this.cache!.get(id) ?? null) : null;
   }
 
+  /**
+   * ⭐ The recipes whose authored substance this is, by word: a bottle of simple
+   * syrup is the making of `simple-syrup` though nothing on it says so. What a
+   * `recipe:` slot reads (`Ingredient.madeBy`).
+   */
+  public wordsMaking(materialPath: string): readonly string[] {
+    this.ensureCache();
+    return this.byMaterial.get(materialPath) ?? [];
+  }
+
   /** Every known recipe. */
   public allRecipes(): readonly Recipe[] {
     this.ensureCache();
@@ -170,7 +183,7 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
       if (!recipe || !cure || cure[axis] === undefined) return false;
       return recipe
         .getInputSlots()
-        .some((slot) => (slot.kind ?? 'bulk') === 'item' && tags.includes(slot.category));
+        .some((slot) => slot.isItem() && slot.answers({ kind: 'item', tags, madeBy: [] }));
     };
     if (satisfies(this.getRecipe(preferred))) return preferred;
     return this.allRecipes().find((r) => satisfies(r))?.getRecipeId() ?? preferred;
@@ -260,6 +273,7 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
   public invalidateCache(): void {
     this.cache = null;
     this.byOutput = new Map();
+    this.byMaterial = new Map();
     this.byPath = new Map();
     this.broken = new Map();
   }
@@ -302,12 +316,15 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
     }
     const cache = new Map<string, Recipe>();
     const byOutput = new Map<string, string>();
+    const byMaterial = new Map<string, string[]>();
     const byPath = new Map<string, string>();
     for (const recipe of recipes) {
       const id = recipe.getRecipeId();
       if (!id) continue;
       cache.set(id, recipe);
       byPath.set(recipe.path, id);
+      const made = recipe.getOutputMaterial();
+      if (made) byMaterial.set(made, [...(byMaterial.get(made) ?? []), id]);
       // ⭐ Only a recipe that MAKES a thing — a `bulk` recipe fills a
       // vessel, and the dough did not make the trough.
       const out =
@@ -318,6 +335,7 @@ export default class RecipeCatalogue extends RecipeCatalogueBase {
     this.cache = cache;
     this.broken = broken;
     this.byOutput = byOutput;
+    this.byMaterial = byMaterial;
     this.byPath = byPath;
   }
 

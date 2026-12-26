@@ -119,6 +119,7 @@ class Provision extends ProvisionBase {
 
   public override async takeBite(kg: number): Promise<void> {
     this.bites += 1;
+    this.setImparted({ ...this.getImparted(), startedOn: true });
     await super.takeBite(kg);
   }
 }

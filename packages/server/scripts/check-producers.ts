@@ -67,6 +67,12 @@ import {
 
 const GATE = "lint:producers";
 
+/**
+ * A category that names a recipe (`recipe:tomato-sauce`): what it makes is a
+ * matter of its own here, under that name, made when the recipe can be.
+ */
+const MADE_BY = "recipe:";
+
 /** Today's counts. Each may fall, never rise. */
 const CEILINGS = { A: 32, S: 0, T: 1, N: 0, C: 0 } as const;
 
@@ -85,6 +91,8 @@ export interface MaterialFacts {
 /** What a process asks for: a tag, or one named material, in a shape (`any` = either). */
 export interface Need {
   tag?: string;
+  /** Any one of these will do (a slot's `oneOf`). */
+  anyOf?: readonly string[];
   material?: string;
   shape: Shape | "any";
 }
@@ -106,7 +114,8 @@ export interface RecipeSlot {
 export interface RecipeFacts {
   id: string;
   slots: readonly RecipeSlot[];
-  medium: string;
+  /** What it is worked through, stage by stage; none for a dry working. */
+  media: readonly string[];
   /** Whether what it makes is eaten or drunk. */
   makesFood: boolean;
   /** The words it goes by, when what it pours is a blend with no substance named; else none. */
@@ -139,7 +148,7 @@ export function producible(world: World): Set<string> {
         ? have.has(`${n.material}|${shape}`)
           ? [n.material]
           : []
-        : withTag(world, have, n.tag ?? "", shape),
+        : wanted(n).flatMap((tag) => withTag(world, have, tag, shape)),
     );
   for (let grew = true; grew; ) {
     grew = false;
@@ -160,6 +169,11 @@ export function producible(world: World): Set<string> {
   return have;
 }
 
+/** The tags any one of which fills a need. */
+function wanted(n: Need): readonly string[] {
+  return n.anyOf ?? [n.tag ?? ""];
+}
+
 function withTag(world: World, have: ReadonlySet<string>, tag: string, shape: Shape): string[] {
   const out: string[] = [];
   for (const [path, m] of world.materials) {
@@ -177,10 +191,10 @@ function whyNot(world: World, have: ReadonlySet<string>, tag: string, shape: Sha
     if (!p.makes.some((m) => m.shape === shape && m.material !== null && carriers.includes(m.material))) continue;
     const want = p.needs.filter((n) =>
       (n.shape === "any" ? (["bulk", "item"] as const) : [n.shape]).every((s) =>
-        n.material !== undefined ? !have.has(`${n.material}|${s}`) : withTag(world, have, n.tag ?? "", s).length === 0,
+        n.material !== undefined ? !have.has(`${n.material}|${s}`) : wanted(n).every((t) => withTag(world, have, t, s).length === 0),
       ),
     );
-    stuck.push(`${p.by} wants ${want.map((n) => `${leaf(n.material ?? n.tag ?? "")} (${n.shape})`).join(", ")}`);
+    stuck.push(`${p.by} wants ${want.map((n) => `${n.material !== undefined ? leaf(n.material) : wanted(n).join(" or ")} (${n.shape})`).join(", ")}`);
   }
   return stuck.length > 0
     ? `made only by a process that cannot start: ${[...new Set(stuck)].join("; ")}`
@@ -215,7 +229,7 @@ export function checkProducers(world: World): Finding[] {
           out.push({ arm: "A", ...at, why: whyNot(world, have, s.tag, s.shape) });
         }
       }
-      if (r.makesFood && s.tag !== r.medium) {
+      if (r.makesFood && !r.media.includes(s.tag)) {
         for (const m of made) {
           if (!world.materials.get(m)!.food) {
             out.push({ arm: "T", ...at, why: `${m} carries the tag and is not food` });
@@ -223,14 +237,15 @@ export function checkProducers(world: World): Finding[] {
         }
       }
     }
-    if (r.medium && !r.slots.some((s) => holdsMedium(world, s, r.medium))) {
+    for (const medium of r.media) {
+      if (r.slots.some((s) => holdsMedium(world, s, medium))) continue;
       out.push({
         arm: "A",
         recipe: r.id,
         slot: "(medium)",
-        tag: r.medium,
+        tag: medium,
         shape: "any",
-        why: `worked through '${r.medium}' and no slot takes any, so it can never be cooked`,
+        why: `worked through '${medium}' and no slot takes any, so it can never be cooked`,
       });
     }
   }
@@ -251,6 +266,10 @@ export function checkProducers(world: World): Finding[] {
 
 function holdsMedium(world: World, s: RecipeSlot, medium: string): boolean {
   if (s.tag === medium) return true;
+  // A broth boils as the water it was made with.
+  if (s.tag.startsWith(MADE_BY)) {
+    return world.recipes.find((r) => MADE_BY + r.id === s.tag)?.media.includes(medium) ?? false;
+  }
   return [...world.materials.values()].some((m) => m.tags.includes(s.tag) && m.tags.includes(medium));
 }
 
@@ -520,16 +539,32 @@ export function readWorld(contentDir: string = CONTENT): World {
   }
 
   function readRecipe(data: Data, id: string): void {
-    const slots: RecipeSlot[] = (Array.isArray(data.inputSlots) ? (data.inputSlots as Data[]) : []).map((s) => ({
-      slot: text(s.slot),
-      tag: text(s.category),
-      shape: s.kind === "item" ? "item" : "bulk",
-    }));
+    const authoredSlots = Array.isArray(data.inputSlots) ? (data.inputSlots as Data[]) : [];
+    const shapeOf = (s: Data): Shape => (s.kind === "item" ? "item" : "bulk");
+    const asksOf = (s: Data): string[] => (Array.isArray(s.oneOf) ? list(s.oneOf) : [text(s.category)]);
+    // ⭐ Everything a cook MAY put in it has to be makeable, the choices too; but
+    // the dish itself waits only on what it cannot be made without.
+    const slots: RecipeSlot[] = authoredSlots.flatMap((s) =>
+      asksOf(s).map((tag) => ({ slot: text(s.slot), tag, shape: shapeOf(s) })),
+    );
+    const needed: Need[] = authoredSlots
+      .filter((s) => s.optional !== true && s.upTo === undefined)
+      .map((s) => ({ anyOf: asksOf(s), shape: shapeOf(s) }));
+    const media = [data, ...(Array.isArray(data.stages) ? (data.stages as Data[]) : [])]
+      .map((s) => text(s.medium))
+      .filter((m) => m !== "");
     const asked = [...slots];
+    const finish: Need[] = [];
     const garnish = data.garnish as Data | undefined;
-    if (garnish) asked.push({ slot: "(garnish)", tag: text(garnish.category), shape: "item" });
+    if (garnish) {
+      asked.push({ slot: "(garnish)", tag: text(garnish.category), shape: "item" });
+      finish.push({ tag: text(garnish.category), shape: "item" });
+    }
     // A drink over ice draws it loose, from a bin or a bag.
-    if (/^(cubes|crushed)$/.test(text(data.ice))) asked.push({ slot: "(ice)", tag: "ice", shape: "bulk" });
+    if (/^(cubes|crushed)$/.test(text(data.ice))) {
+      asked.push({ slot: "(ice)", tag: "ice", shape: "bulk" });
+      finish.push({ tag: "ice", shape: "bulk" });
+    }
     const authored = text(data.outputMaterial);
     const application = text(data.outputApplication) || "bulk";
     const makes: { material: string | null; shape: Shape }[] = [];
@@ -540,9 +575,10 @@ export function readWorld(contentDir: string = CONTENT): World {
     } else if (application === "bulk" && authored) {
       makes.push({ material: authored, shape: "bulk" });
     }
-    const first = slots.find((s) => s.shape === "item") ?? slots[0];
-    const needs = [...(first ? [first] : []), ...asked.filter((s) => s !== first)].map((s) => ({ tag: s.tag, shape: s.shape }));
-    if (makes.length > 0) processes.push({ by: id, needs, makes });
+    makes.push({ material: MADE_BY + id, shape: application === "tangible" ? "item" : "bulk" });
+    const first = needed.find((s) => s.shape === "item") ?? needed[0];
+    const needs = [...(first ? [first] : []), ...[...needed, ...finish].filter((s) => s !== first)];
+    processes.push({ by: id, needs, makes });
     for (const v of Array.isArray(data.volatiles) ? (data.volatiles as Data[]) : []) {
       processes.push({ by: id, needs, makes: [{ material: text(v.material), shape: "bulk" }] });
     }
@@ -551,14 +587,16 @@ export function readWorld(contentDir: string = CONTENT): World {
 
     const out = rows.get(text(data.outputTemplate));
     const outMaterial = authored || (application === "tangible" ? text(out?.data._materialPath) : "");
+    const makesFood =
+      application === "edible" ||
+      (outMaterial ? materials.get(outMaterial)?.food === true : application === "bulk");
+    materials.set(MADE_BY + id, { tags: [MADE_BY + id], food: makesFood, nutrients: [], nutrientAmounts: {} });
     recipes.push({
       id,
       slots: asked,
-      medium: text(data.medium),
+      media,
       blendWords: application === "bulk" && !authored ? [...new Set([id, ...list(data.keywords)])] : [],
-      makesFood:
-        application === "edible" ||
-        (outMaterial ? materials.get(outMaterial)?.food === true : application === "bulk"),
+      makesFood,
     });
   }
 

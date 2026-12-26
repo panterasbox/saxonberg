@@ -288,7 +288,7 @@
         },
         "multiple": {
           "type": "boolean",
-          "description": "Accumulate multiple values into an array. Used for non-MQL fields; for MQL plural use `type: objects` instead."
+          "description": "Accumulate multiple values into an array. On a `type: objects` arg: a comma-separated LIST of names (`with olives, mushrooms`), each resolved on its own (`MqlManyResult.names`)."
         },
         "validators": {
           "type": "array",

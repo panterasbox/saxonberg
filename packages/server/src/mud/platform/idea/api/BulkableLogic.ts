@@ -791,6 +791,10 @@ export class BulkableLogic extends ApiLogic {
           contentsOwner: new ContentsTitle(held?.contentsOwner).with(fromPayload.contentsOwner).claimed(),
         });
       }
+      // ⭐ …and a mouth that has been at either has been at both.
+      if (!toWasEmpty && fromPayload?.startedOn) {
+        to.setPayload({ ...(to.getPayload() ?? {}), startedOn: true });
+      }
 
     }
 

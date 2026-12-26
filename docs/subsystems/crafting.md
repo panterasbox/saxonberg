@@ -214,7 +214,7 @@ a **`Document`** managed by a catalogue singleton — the
   `output` (`recipeFor(output)` reads it); `fromData(data, path)` validates
   what the retired seeder validated, `toData` is the inverse, `fieldMeta` stays as the
   wiki's spoiler schema) — typed accessors over `name`, `keywords`,
-  `inputSlots: RecipeInputSlot[]`, `toolCapabilities: string[]`,
+  `inputSlots: RecipeSlot[]`, `toolCapabilities: string[]`,
   `outputTemplate` (a **real** cloneable template), `outputMaterial`,
   `baseGradeBand?`, and the branch fields below. The boundary stays
   honest — `outputTemplate` is a Stuff cloned by the pipeline; only the
@@ -230,6 +230,23 @@ a **`Document`** managed by a catalogue singleton — the
     discrete/glob slot (`count` units of a reachable Tangible whose
     Material carries the `category` tag — an ingot, a root vegetable;
     ungraded stock derives at `fair`).
+    ⭐ `massKg` in place of `count`: as many pieces as come to that weight
+    (two apples, or thirty cherries).
+  - ⭐⭐ **What a slot leaves to the cook** (food-and-drink D20; the decision is
+    `lib/craft/RecipeSlot.ts`): `optional: true`; `oneOf: [fat, suet]` in place
+    of `category` (the plain dish uses the first); `upTo: 3` — none, or up to
+    three things of the category. Every key is closed: an unknown one is a
+    `ContentError`. A slot's name is a singular noun, because a refusal counts it.
+  - `category: recipe:<word>` — **the making of that recipe** ([below](#a-dish-as-an-ingredient)).
+  - `returns: 0.9` on a poured slot — a frying medium: that share goes back where it was drawn from.
+  - `stages: [{ requiresHeatK, holdS, maxHeatK, medium }, …]` — a dish worked in
+    stretches, in place of the single four. Those four then read as the LAST
+    stretch's; `getPeakHeatK()` is the fire it needs.
+  - `portions` + `portionNoun` (a thing you hold) · `portionKg` (a served dish:
+    what one sitting takes, in place of 0.4 L). `Recipe.getPortions()` is what a
+    divided food reads off `Crafted.getRecipe()`.
+  - ⛔ **A recipe never states what its dish tastes like.** `tastes`, `aromas`,
+    `sensations` and their kin are refused at read: what goes in says it, and the heat.
   - `requiresHeatK?` — the **heat gate**: craft-resolve declines
     (`insufficient-heat`, diegetic) unless
     `reachableHeatK(maker) ≥ requiresHeatK` — the fire
@@ -275,6 +292,41 @@ a **`Document`** managed by a catalogue singleton — the
   `mud/config/recipes.yaml` are gone; the collapse migration carried an
   existing dev DB's `recipes` rows across (`_id`s preserved).
 
+### ⭐⭐ Cooking with choices (food-and-drink D21, D22)
+
+`cook pizza with olives, mushrooms`. The view's `ingredient` slot is a LIST (`multiple: true` on
+`type: objects`): each name is resolved on its own and arrives as `MqlManyResult.names`. The controller hands
+them on as `CraftRequest.chosen`; **`Recipe.choose` decides** and answers the fills or one of four refusals, each a
+reason row under `platform/reasons/craft/`: `nothing-to-choose`, `none-in-reach`, `not-taken`, `takes-fewer`. They
+are said before anything is missed.
+
+- Bare, the plain dish: the required slots, the first of a `oneOf`, no optional ingredient spent.
+- A name goes to the first choice slot that takes it and has room. A name only a REQUIRED slot takes steers that
+  slot, because to say a dish does not take the cheese it is made of would be untrue.
+- What is on a shop's counter is seen and is not to hand: *none in reach*, never *doesn't take*.
+- ⭐ **The name says what was chosen** (`Recipe.choicesAmong` + `calledWith`): on a piece its short description (*a
+  red pizza with olives and mushrooms*), in a bowl `payload.choices` and the appearance. The words come from the
+  things themselves (`Ingredient.word`), so the hand build and the one-shot name a dish alike.
+
+**What a thing is to a recipe is one read**, `lib/craft/Ingredient.ts`: poured or carried, the tags it answers to, the
+recipes it is the making of, its grade, its word. The gather and the pot both build one.
+
+### A dish as an ingredient
+
+A made batch with no substance of its own (a sauce, a broth, a stew) fills a slot that names its recipe, and never one
+that asks for a TAG: a stew is not water because water went in, and a poured mug of coffee is not coffee for the next
+one. A recipe with an authored substance is found by that substance too, whoever made it.
+
+⛔ **Nobody's supper goes in the pot** (`Ingredient.isOpenTo`, asked of whatever a recipe reaches for by itself):
+
+- a batch somebody has eaten or drunk from is out (`startedOn`, set as the mouthful is taken; a cook tasting the
+  sauce does not set it, and it follows a pour);
+- somebody else's is out — its title (`contentsOwner`), else its maker — until the cook is carrying it. ⭐ A dish or
+  drink made to order is the patron's from the moment it is made;
+- a loaf somebody has bitten is only its baker's or owner's. An untouched one on the shared table is stock, as before.
+
+A cook who names the thing after `with` has said so, and the question is not asked.
+
 ## Craft-resolve: `CraftingApi` / `CraftingLogic`
 
 The gated forwarding pair (the `ProvenanceApi`↔`ProvenanceLogic` shape):
@@ -286,7 +338,7 @@ The gated forwarding pair (the `ProvenanceApi`↔`ProvenanceLogic` shape):
 
 **Call shapes** (their home is `api/crafting.ts`):
 
-- `CraftRequest { recipeRef: string; makerMode: 'self' | 'fulfilling-bartender'; brand?: string }`
+- `CraftRequest { recipeRef: string; makerMode: 'self' | 'fulfilling-bartender'; brand?: string; chosen?: … }`
   — **no principal**. (`brand` is v1's single-`with` selection; the
   per-slot `inputSelections` map is deferred.)
 - `CraftOutcome = { ok: true; output: Stuff; grade: Grade } | { ok: false; reason: CraftDeclineReason; detail: string }`
@@ -365,8 +417,8 @@ The gated forwarding pair (the `ProvenanceApi`↔`ProvenanceLogic` shape):
 5. **Match tools** — per required capability, a present tool with
    `hasCapability` → decline `missing-tool`. (A **broken** tool offers
    no capabilities — see the lifecycle below.)
-6. **The heat gate** — `requiresHeatK > 0` and
-   `reachableHeatK(maker) < requiresHeatK` → decline
+6. **The heat gate**, stretch by stretch — a stage's `requiresHeatK` over what
+   the fire gives through that stage's medium → decline
    `insufficient-heat` ("the forge is cold").
 7. **Derive grade** — `Grade.deriveAtFixedControl(matched)` (bulk +
    item grades together), floored at `baseGrade`.
@@ -1056,10 +1108,13 @@ drink's payload's, never the shaker's or the glass's (D2), so the vessel
 need not be Crafted.
 
 ⭐⭐ **A recipe is a proportion, not a list of minimums** (ceramics re-plan
-R1-D2/D3; `matchBuild` → `buildFit`). A build is a recipe when:
+R1-D2/D3; `matchBuild` → `Recipe.workedBy` + `Recipe.fit`). A build is a recipe when:
 
-- the heat gate holds (≤ the build's latched heat, clamped by the
-  recipe's medium) — unchanged;
+- the heat holds: for a dish of one heat, ≤ the hottest the build was taken to,
+  clamped by the recipe's medium. ⭐ For a staged one the build's heats answer IN
+  ORDER (`Builds.getHeats`, one per `heat`), each held to the boil of whatever was
+  in the pot by then: heat the meat dry, add the water, heat again. Water in from
+  the start and there was no sear;
 - **every bulk category is present and in proportion.** Each bulk
   contribution joins the first bulk slot whose category it carries and
   whose grade floor it meets, so two pours of gin are one gin. Over the
@@ -1071,9 +1126,11 @@ R1-D2/D3; `matchBuild` → `buildFit`). A build is a recipe when:
 - **the batch is big enough:** the build's measured mass reaches
   `crafting.proportion.minScale` (0.5) of the recipe's — a half measure
   is still a martini, a thimble is a taste;
-- **item slots are COUNTED, never weighed** — a row carries no mass for
-  an item and the authored proportion for one IS its count (a stack sums
-  into its slot), so a workpiece build matches as it always did;
+- **item slots are COUNTED** (a stack sums into its slot), so a workpiece build
+  matches as it always did; a `massKg` slot takes as many pieces as reach it;
+- ⭐ **the plain dish's gaps may be gaps** (D22): an optional slot by none, an
+  `upTo` by none to N, a `oneOf` by any of them, none of it moving the
+  proportion. A chosen pour has to be about the recipe's measure beside the rest;
 - **no leftovers** — a contribution that joins no slot makes the build
   something else.
 
@@ -1606,10 +1663,8 @@ temperature, soiled/wash because you wash a pot.
 is not cancelled for want of a bowl; a round of drinks is. The asymmetry
 is deliberate.
 
-⚠ A pot full of dinner must not become stock. The generic cooked base is
-excluded from the gather's intermediate test alongside the mixed one, so
-a served bowl (and a full pot) is never a bulk SOURCE. Dish-as-ingredient
-is out of scope for v1.
+⚠ A pot full of dinner is stock only for a recipe that names it, and only its
+own cook's ([§ A dish as an ingredient](#a-dish-as-an-ingredient)).
 
 ### Cutlery — it reads, it never gates
 

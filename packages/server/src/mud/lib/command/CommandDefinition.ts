@@ -913,7 +913,8 @@ function renderArgs(args: PositionalDefinition[] | undefined): string {
       // A `prepositionRequired` slot shows its preposition bare, as part
       // of the shape: `to <person>`, or `[to <person>]` when optional.
       if (def.prepositionRequired && def.prepositions && def.prepositions.length > 0) {
-        const phrase = `${def.prepositions.join('|')} ${def.greedy ? `<${def.name}...>` : `<${def.name}>`}`;
+        const named = def.greedy ? `<${def.name}...>` : def.multiple ? `<${def.name}>, <${def.name}>…` : `<${def.name}>`;
+        const phrase = `${def.prepositions.join('|')} ${named}`;
         const required = def.required === true || (def.greedy === true && def.required !== false);
         return required ? phrase : `[${phrase}]`;
       }

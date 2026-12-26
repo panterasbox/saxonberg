@@ -1060,9 +1060,8 @@ test, not a driven act.
   the reason recorded here rather than pretended at in the rate law.
   Staling by oxidation (coffee, oil going rancid) is not a microbial
   story and the gauge says nothing about it.
-- **Dish-as-ingredient** ("stock into soup") is out of scope: the cooked
-  blend base is excluded from the craft gather's intermediate test, and
-  there is a negative test that says so.
+- **Stock into soup** carries its load and its poisons with it: a dish may be
+  an ingredient of a recipe that names it ([crafting.md](./crafting.md#a-dish-as-an-ingredient)).
 
 ## History — `CuredMixin` became `MoistureMixin` (2026-09-24)
 

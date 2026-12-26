@@ -7,6 +7,12 @@ help: |
   recipe learned by hand first (work it once with `pour` / `stir` /
   `heat` / `plate`), reachable heat where the recipe wants it, the pot,
   and the ingredients.
+
+  Some dishes leave a part to you: a topping, the wine in the pot. Name
+  what you want in it with `with`, commas between — `cook pizza with
+  olives, mushrooms`. Say nothing and you get the plain dish, and nothing
+  it could do without is used up. The fat a dish is fried in goes back
+  where it came from, tasting a little of what you fried.
 validators:
   - /lib/command/validators/requiresAnimate
   - /lib/command/validators/requiresConscious
@@ -15,3 +21,13 @@ args:
   - name: dish
     type: string
     required: true
+  # ⭐ A LIST of names, each resolved on its own. `requires: any`: the recipe
+  # says what it takes, so a cobblestone binds and is refused in its words.
+  - name: ingredient
+    type: objects
+    multiple: true
+    required: false
+    prepositions: [with]
+    prepositionRequired: true
+    scope: ["~reachable"]
+    requires: any

@@ -116,7 +116,7 @@ describe('Recipe schema round-trip', () => {
     expect(r.getRecipeId()).toBe('martini');
     expect(r.getName()).toBe('Gin Martini');
     expect(r.getKeywords()).toEqual(['martini']);
-    expect(r.getInputSlots()).toEqual(OLD_ROW.inputSlots);
+    expect(r.getInputSlots().map((slot) => slot.toData())).toEqual(OLD_ROW.inputSlots);
     expect(r.getToolCapabilities()).toEqual(['mixing-glass']);
     expect(r.getOutputTemplate()).toBe('/trade/hospitality/thing/serving-vessel/coupe');
     expect(r.getOutputMaterial()).toBe('/stuff/idea/material/cocktail/martini');
@@ -130,7 +130,7 @@ describe('Recipe schema round-trip', () => {
     expect(r.getDiscipline()).toBe('');
     expect(r.getOutputResidue()).toBeNull();
     for (const slot of r.getInputSlots()) {
-      expect(Recipe.isItemSlot(slot)).toBe(false);
+      expect(slot.isItem()).toBe(false);
     }
   });
 
@@ -147,7 +147,7 @@ describe('Recipe schema round-trip', () => {
     });
     const slots = r.getInputSlots();
     expect(slots).toHaveLength(1);
-    expect(Recipe.isItemSlot(slots[0]!)).toBe(true);
+    expect(slots[0]!.isItem()).toBe(true);
     expect(slots[0]!.count).toBe(1);
     expect(slots[0]!.measureL).toBeUndefined();
   });
@@ -161,7 +161,7 @@ describe('Recipe schema round-trip', () => {
     expect(r.getOutputAppearance()).toMatch(/thick brown stew/);
     expect(r.getRequiresHeatK()).toBe(373);
     const slots = r.getInputSlots();
-    expect(slots.every((s) => Recipe.isItemSlot(s))).toBe(true);
+    expect(slots.every((s) => s.isItem())).toBe(true);
   });
 
   it('maps an unknown stored outputApplication word to bulk (fail-safe)', () => {
@@ -182,10 +182,10 @@ describe('Recipe schema round-trip', () => {
   });
 
   it('⭐ refuses a band that is not a band as a CONTENT error, naming the row and field (failure-model D6)', () => {
-    const base = { inputSlots: [{ slot: 'x', minGrade: 'poor' }], outputTemplate: '/t' };
+    const base = { inputSlots: [{ slot: 'x', category: 'gin', minGrade: 'poor' }], outputTemplate: '/t' };
     expect(() => Recipe.fromData({ ...base, baseGradeBand: 'shoddy' }, '/test/recipes/bad')).toThrow(ContentError);
     try {
-      Recipe.fromData({ inputSlots: [{ slot: 'x', minGrade: 'legendary' }], outputTemplate: '/t' }, '/test/recipes/bad');
+      Recipe.fromData({ inputSlots: [{ slot: 'x', category: 'gin', minGrade: 'legendary' }], outputTemplate: '/t' }, '/test/recipes/bad');
       expect.unreachable();
     } catch (err) {
       expect(err).toBeInstanceOf(ContentError);
@@ -215,6 +215,87 @@ describe('Recipe schema round-trip', () => {
     // The barley that shipped: counted, and never said to be a thing you count.
     expect(at(slot({ count: 1 }))).toBe('inputSlots[0].count');
     expect(at(slot({ kind: 'item', measureL: 2 }))).toBe('inputSlots[0].measureL');
+  });
+
+  describe('what a recipe can say (food-and-drink D20–D26)', () => {
+    const base = {
+      inputSlots: [{ slot: 'dough', category: 'dough', minGrade: 'poor', kind: 'item', count: 1 }],
+      outputTemplate: '/t',
+    };
+    const read = (data: Record<string, unknown>): Recipe => Recipe.fromData({ ...base, ...data }, '/test/recipes/pizza');
+    const fails = (data: Record<string, unknown>): string => {
+      try {
+        read(data);
+      } catch (err) {
+        expect(err).toBeInstanceOf(ContentError);
+        return (err as ContentError).field ?? 'the row';
+      }
+      return 'accepted';
+    };
+    const slot = (over: Record<string, unknown>): Record<string, unknown> => ({
+      inputSlots: [{ slot: 'topping', minGrade: 'poor', ...over }],
+    });
+
+    it('every new key round-trips', () => {
+      const row = {
+        ...base,
+        name: 'Pizza',
+        inputSlots: [
+          { slot: 'dough', category: 'dough', minGrade: 'poor', kind: 'item', count: 1 },
+          { slot: 'sauce', category: 'recipe:tomato-sauce', minGrade: 'poor', measureL: 0.1 },
+          { slot: 'cheese', oneOf: ['hard-cheese', 'curd'], minGrade: 'poor', kind: 'item', optional: true },
+          { slot: 'topping', category: 'topping', minGrade: 'poor', kind: 'item', upTo: 3 },
+          { slot: 'fat', category: 'fat', minGrade: 'poor', measureL: 0.5, returns: 0.9 },
+        ],
+        outputApplication: 'tangible',
+        stages: [
+          { requiresHeatK: 460, holdS: 60, maxHeatK: 520 },
+          { requiresHeatK: 360, medium: 'water' },
+        ],
+        portions: 8,
+        portionNoun: 'slice',
+      };
+      const r = read(row);
+      expect(r.toData()).toMatchObject({
+        inputSlots: row.inputSlots,
+        stages: row.stages,
+        portions: 8,
+        portionNoun: 'slice',
+      });
+      expect(Recipe.fromData(r.toData(), r.path).toData()).toEqual(r.toData());
+      expect(r.getPortions()).toEqual({ count: 8, noun: 'slice' });
+      // One heat asked for: the last stretch's. The fire it needs: the hottest.
+      expect([r.getRequiresHeatK(), r.getMedium(), r.getMaxHeatK(), r.getPeakHeatK()]).toEqual([360, 'water', 0, 460]);
+      const dish = read({ outputApplication: 'edible', portionKg: 0.1 });
+      expect(Recipe.fromData(dish.toData(), dish.path).getPortionKg()).toBe(0.1);
+      expect(r.getInputSlots().map((s) => [s.isOptional(), s.isChoice(), s.capacity()])).toEqual([
+        [false, false, 1], [false, false, 1], [true, true, 1], [true, true, 3], [false, false, 1],
+      ]);
+    });
+
+    it('refuses what cannot be meant, naming the key', () => {
+      const at = 'inputSlots[0]';
+      expect(fails(slot({}))).toBe(`${at}.category`);
+      expect(fails(slot({ category: 'recipe:' }))).toBe(`${at}.category`);
+      expect(fails(slot({ category: 'fat', oneOf: ['fat', 'suet'] }))).toBe(`${at}.category`);
+      expect(fails(slot({ oneOf: ['fat'] }))).toBe(`${at}.oneOf`);
+      expect(fails(slot({ category: 'fat', upTo: 0 }))).toBe(`${at}.upTo`);
+      expect(fails(slot({ category: 'fat', upTo: 2, optional: true }))).toBe(`${at}.upTo`);
+      expect(fails(slot({ category: 'fat', optional: 'yes' }))).toBe(`${at}.optional`);
+      expect(fails(slot({ category: 'fat', returns: 1 }))).toBe(`${at}.returns`);
+      expect(fails(slot({ category: 'fat', kind: 'item', returns: 0.9 }))).toBe(`${at}.returns`);
+      expect(fails({ stages: [{ requiresHeatK: 400 }] })).toBe('stages');
+      expect(fails({ stages: [{ requiresHeatK: 400 }, { holdS: 60 }] })).toBe('stages[1].requiresHeatK');
+      expect(fails({ stages: [{ requiresHeatK: 400 }, { requiresHeatK: 360, wet: true }] })).toBe('stages[1].wet');
+      expect(fails({ requiresHeatK: 400, stages: [{ requiresHeatK: 400 }, { requiresHeatK: 360 }] })).toBe('requiresHeatK');
+      expect(fails({ outputApplication: 'tangible', portions: 8 })).toBe('portionNoun');
+      expect(fails({ outputApplication: 'edible', portions: 8, portionNoun: 'slice' })).toBe('portions');
+      expect(fails({ outputApplication: 'tangible', portionKg: 0.1 })).toBe('portionKg');
+    });
+
+    it('⭐ never says what its dish tastes like', () => {
+      for (const key of ['tastes', 'aromas', 'sensations', 'flavor']) expect(fails({ [key]: [] })).toBe(key);
+    });
   });
 
   it('massYield parses in [0,1], round-trips, and refuses out of range (D6)', () => {

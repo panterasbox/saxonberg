@@ -92,7 +92,7 @@ export const PINNED_VIEW_KEYS: Readonly<Record<ViewSurface, Readonly<Record<stri
     schema: "a JSON Schema the structured value must satisfy (struct only)",
     required: "a missing value is a shape error",
     greedy: "takes the rest of the line verbatim (prose only)",
-    multiple: "accumulates values into a list",
+    multiple: "takes a list: names with commas between, on an `objects` slot",
     validators: "checks run on the bound value",
     default: "the text used when nothing is typed (variables expanded)",
     scope: "the MQL fragments tried, in order, to resolve the object",

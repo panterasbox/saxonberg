@@ -452,7 +452,7 @@ export class Archetype {
     for (const r of recipes.allRecipes()) {
       if (r.getDiscipline() !== industry) continue;
       for (const cap of r.getToolCapabilities()) add({ tool: cap }, r.getRecipeId());
-      const heat = r.getRequiresHeatK();
+      const heat = r.getPeakHeatK();
       if (heat > 0) add({ heatK: heat }, r.getRecipeId());
     }
     return order.map((k) => rows.get(k)!);

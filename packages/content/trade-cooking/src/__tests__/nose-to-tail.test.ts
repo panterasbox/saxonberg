@@ -20,7 +20,8 @@ import YAML from 'yaml';
 
 interface Slot {
   slot: string;
-  category: string;
+  category?: string;
+  oneOf?: string[];
   kind?: string;
   count?: number;
   measureL?: number;
@@ -50,7 +51,7 @@ function row(rel: string): { data: Record<string, unknown> } {
   };
 }
 
-const cats = (r: RecipeRow): string[] => r.inputSlots.map((s) => s.category);
+const cats = (r: RecipeRow): string[] => r.inputSlots.map((s) => s.category ?? s.oneOf![0]!);
 
 describe('⭐⭐ the chain closes: gut → casing → sausage', () => {
   it('a casing is scraped from OFFAL and water', () => {

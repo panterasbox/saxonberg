@@ -77,6 +77,7 @@ export default class PlateController extends ManualBuildController<PlateModel> {
             vessel: into,
             contributions: [...built.getContributions()],
             heatedToK: built.getHeatedToK(),
+            heats: built.getHeats(),
             makerPath,
           });
           if (!outcome.ok) {
