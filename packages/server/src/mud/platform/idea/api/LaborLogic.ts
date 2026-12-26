@@ -14,6 +14,7 @@ import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { MixinApi } from '../../../api/mixin';
 import { PlayerApi } from '../../../api/player';
 import { Stuff } from '../../../lib/stuff/Stuff';
+import { ExecutionContextApi, OMNI_SCOPE } from '../../../api/execution-context';
 import type { PlayClaim, PresenceKind, PresenceNote } from '../../../api/execution-context';
 import type { BucketUse } from '../../../api/standing';
 
@@ -269,10 +270,20 @@ export class LaborLogic extends ApiLogic {
   /**
    * ⭐ The root sink's answer (standing plan D6): the note an act's facts go
    * through, into its account's open bucket — or null: a guest, an NPC, a
-   * world with no bucket in law. Called once per marked root.
+   * world with no bucket in law, or work inside a circle. Called once per
+   * marked root.
+   *
+   * ⭐ A circle's play is not the field's: `labor_events` refuses a circle's
+   * writes (its schema doc), and a bucket is kept later, from the field,
+   * where nothing would refuse it. So the scope is asked first — before the
+   * account, which is the body of record's to answer and stands across the
+   * boundary (#378: that read was refused, and every command in a circle
+   * with it).
    */
   @CallSecurity(StandingCallers)
   public played(play: PlayClaim): PresenceNote | null {
+    const scope = ExecutionContextApi.getCircleScope();
+    if (scope !== null && scope !== OMNI_SCOPE) return null;
     if (bucketSeconds() === null) return null;
     const who = accountOfBody(play.actor);
     if (!who) return null;
