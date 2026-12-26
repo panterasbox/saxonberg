@@ -48,6 +48,7 @@
  * tests/standing-make-play.dirty.wire.test.ts` (from packages/wire).
  */
 
+import { existsSync } from 'node:fs';
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
 import {
   Session,
@@ -325,7 +326,7 @@ async function joinGuild(s: Session, where: string): Promise<void> {
   const n = /(\d+) Moderators' Guild — by the Moderators' Guild/.exec(ads)?.[1];
   expect(n, ads).toBeDefined();
   const applied = await applyWith(s, `job apply ${n}`, GUILD_ANSWERS);
-  expect(applied.text, applied.text).toContain("Applied to join the Moderators' Guild.");
+  expect(applied.text, applied.text).toMatch(/Your application \d+ to the Moderators' Guild is filed\./);
   const founder = await founderAt(where);
   expectOk(await s.cmd('introduce'));
   const admitted = await say(founder, `house appoint ${nameOf(s)} to member at moderators`);
@@ -456,6 +457,12 @@ let lastCount = '';
 const before: Record<string, string> = {};
 
 beforeAll(async () => {
+  // Make's draw credits git authors from a generated, uncommitted file; with
+  // none, steps 12, 14 and 17 find an author with no Make at all.
+  expect(
+    existsSync(new URL('../../server/.generated/authorship.json', import.meta.url)),
+    'this worktree has no authorship projection — run `pnpm gen:authorship` first (about six minutes)',
+  ).toBe(true);
   // The PM's seat back with its holder, whoever a dirty world left in it.
   o = await founderAt(BAR, { vacate: ['prime-minister'] });
   await o.cmd('testharness sanction-clock clear');
