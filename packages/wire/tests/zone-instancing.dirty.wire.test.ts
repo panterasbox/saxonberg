@@ -24,6 +24,11 @@
  *      of the stop zone, joined to the river's frame
  *  10. [short · staged] restart: the houses, the unit, a smack and the
  *      Hesper come back under the same zone identities with the same rooms
+ *  11. [short · staged] ⭐ the same restart, the people first (sweep-2 38, 40;
+ *      #303): the student in their let room, the owner in their hall, one
+ *      sailor on a smack's deck and one on the Hesper's each pick their
+ *      character and are in their own place within five seconds, in its own
+ *      light, and the way next door works
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
@@ -33,6 +38,7 @@ import {
   Session,
   declareFile,
   uniqueHandle,
+  plain,
   isOwnedTestWorld,
   advanceWorldClock,
   worldClockNow,
@@ -322,15 +328,49 @@ let lot1 = { leaf: '', side: '' };
 let lot2 = { leaf: '', side: '' };
 let unitExtent = '';
 const open: Session[] = [];
+/** Who sleeps where over the restart (step 11): handle → the place they must wake in, a way next door, and what is there. */
+const asleep: Array<{ who: string; where: RegExp; next: string; there: RegExp }> = [];
 
 beforeAll(async () => {
   owner = uniqueHandle('ziowner');
   neighbor = uniqueHandle('zineighbor');
   student = uniqueHandle('zistudent');
+  await awake();
   await funded(owner);
   await funded(neighbor);
   await daylight();
-}, 600_000);
+}, 1_800_000);
+
+/**
+ * Wait until the world is done waking: it opens its doors with hundreds of
+ * kept places still coming up on the one loop, and a pick made then is timed
+ * by them and not by its own place. Done = ten quick answers in a row.
+ */
+async function awake(): Promise<void> {
+  const from = Date.now();
+  for (let quick = 0; quick < 10; ) {
+    const at = Date.now();
+    await fetch(`${process.env.WIRE_SERVER_URL}/healthz`).then((r) => r.text());
+    quick = Date.now() - at < 100 ? quick + 1 : 0;
+    if (Date.now() - from > 900_000) throw new Error('the world never finished waking');
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  note(`the world finished waking ${Math.round((Date.now() - from) / 1000)} s after its doors opened`);
+}
+
+/** Pick `who`'s character at the roster: how long until they stand in the world, and what the arrival showed. */
+async function pick(who: string): Promise<{ s: Session; ms: number; arrival: string }> {
+  const { session: s, playerId } = await Session.openAtRoster(who);
+  const shown: string[] = [];
+  const stop = s.observe((f) => {
+    if (typeof f.body === 'string') shown.push(f.body);
+  });
+  const at = Date.now();
+  await s.play(playerId);
+  const ms = Date.now() - at;
+  stop();
+  return { s, ms, arrival: plain(shown.join('\n')).replace(/\s+/g, ' ') };
+}
 
 afterAll(() => {
   for (const s of open) s.close();
@@ -404,6 +444,18 @@ async function intoHall(s: Session, side: string): Promise<string> {
     expect(refusedFor(on.r), `the lane runs on west: ${on.said}`).toBeNull();
   }
   throw new Error(`no house of mine behind a ${side} gate along the lane`);
+}
+
+/** From the corridor into the student's own unit — the one their key opens. Answers its way's name. */
+async function intoUnit(k: Session): Promise<string> {
+  const corridor = await read(k, 'look');
+  const units = [...corridor.matchAll(/\bunit-(\d+)\b/gi)].map((m) => `unit-${m[1]}`);
+  expect(units.length, `the corridor names its units: ${corridor}`).toBeGreaterThan(0);
+  for (const u of units) {
+    const r = await act(k, `go ${u}`);
+    if (refusedFor(r.r) === null && /dorm room/i.test(r.said)) return u;
+  }
+  throw new Error(`the student's own unit is not among ${units.join(', ')}`);
 }
 
 suite.skipIf(!isOwnedTestWorld())('stage A — the holdings', () => {
@@ -488,18 +540,7 @@ suite.skipIf(!isOwnedTestWorld())('stage A — the holdings', () => {
     const told = await k.listen(8_000);
     note(`after Katie: ${told.slice(0, 300)}`);
     await doing(k, 'go up');
-    const corridor = await read(k, 'look');
-    const units = [...corridor.matchAll(/\bunit-(\d+)\b/gi)].map((m) => `unit-${m[1]}`);
-    expect(units.length, `the corridor names its units: ${corridor}`).toBeGreaterThan(0);
-    let inside = '';
-    for (const u of units) {
-      const r = await act(k, `go ${u}`);
-      if (refusedFor(r.r) === null && /dorm room/i.test(r.said)) {
-        inside = u;
-        break;
-      }
-    }
-    expect(inside, 'the student walked into their own unit').toBeTruthy();
+    const inside = await intoUnit(k);
     expect(await read(k, 'look')).toMatch(/dorm room|narrow single room/i);
     // The copy holding a person: the student's unit, a zone of its own.
     const copies = await ev<UnitCopy[]>(unitCopies(), DUNCAN, HALL_LOBBY);
@@ -534,6 +575,7 @@ suite.skipIf(!isOwnedTestWorld())('stage B — ships and water', () => {
       await doing(s, 'go north');
       expect(await doing(s, `go ${name.toLowerCase()}`)).toMatch(/smack's deck/i);
     }
+    asleep.push({ who: a, where: /smack's deck/i, next: 'down', there: /cabin|hold/i });
     // Her deck's zone, as the harness reports it (an eval in a world
     // jurisdiction may not read rooms whose rows are under `/stuff`).
     smackZones = [];
@@ -548,12 +590,14 @@ suite.skipIf(!isOwnedTestWorld())('stage B — ships and water', () => {
 
   it('8. [instant · staged] the Hesper: her way aboard, her deck, her zone `<her zone row>/hesper`', async () => {
     await stageShip(HESPER, {});
-    const s = await goTo(uniqueHandle('zihesper'), HESPER_BERTH);
+    const sailor = uniqueHandle('zihesper');
+    const s = await goTo(sailor, HESPER_BERTH);
     open.push(s);
     expect(await read(s, 'look')).toMatch(/Alongside: [^.]*the Hesper/i);
     expect(await doing(s, 'go hesper')).toMatch(/deck/i);
     hesperZone = (await stageShip(HESPER, {})).zone ?? '';
     expect(hesperZone).toBe('/world/terminus/ships/hesper/hesper');
+    asleep.push({ who: sailor, where: /Hesper's deck/i, next: 'down', there: /hold/i });
   }, 600_000);
 
   it('9. [instant · staged] a stop stood on the Kestrel is a copy of the stop zone, joined to the river', async () => {
@@ -576,8 +620,24 @@ suite.skipIf(!isOwnedTestWorld())('stage B — ships and water', () => {
   }, 300_000);
 });
 
-suite.skipIf(!isOwnedTestWorld())('stage A — a restart (10, holdings)', () => {
-  it('10. [short · staged] restart: each house and the unit return under the same zone identities with the same rooms', async () => {
+suite.skipIf(!isOwnedTestWorld())('a restart (11, then 10)', () => {
+  it('11. [short · staged] restart: each is back in their own place in seconds, in its own light, and next door works', async () => {
+    // The owner goes in to sleep; the student is in their unit, the sailors aboard.
+    await intoHall(open[0]!, lot1.side);
+    asleep.unshift(
+      { who: student, where: /dorm room/i, next: 'out', there: /corridor|landing/i },
+      { who: owner, where: /\bhall\b/i, next: 'north', there: /bedroom/i },
+    );
+    // Daylight on both sides of the restart, so a dark room is a fault and not the hour.
+    await daylight();
+    const DARK = /pitch dark|Shapes and edges/i;
+    const lit = new Map<string, boolean>();
+    for (const { who, where } of asleep) {
+      const s = open.find((x) => x.handle === who)!;
+      const seen = await read(s, 'look');
+      expect(seen, `${who} before the restart`).toMatch(where);
+      lit.set(who, !DARK.test(seen));
+    }
     for (const s of open) s.close();
     open.length = 0;
     await new Promise((r) => setTimeout(r, 8_000));
@@ -587,6 +647,31 @@ suite.skipIf(!isOwnedTestWorld())('stage A — a restart (10, holdings)', () => 
       /* no log to keep */
     }
     await restartWorld();
+    await awake();
+    for (const { who, where, next, there } of asleep) {
+      const { s, ms, arrival } = await pick(who);
+      open.push(s);
+      note(`${who} (${where.source}) back in their place in ${ms} ms: ${arrival.slice(0, 200)}`);
+      expect(arrival, 'the arrival look is their own place').toMatch(where);
+      // Asked again, once all that stands beside it has come up: the same light as before.
+      const again = await read(s, 'look');
+      expect(again).toMatch(where);
+      for (const seen of [arrival, again]) expect(!DARK.test(seen), `${who}'s light: ${seen}`).toBe(lit.get(who));
+      expect(ms, `${who} waited ${ms} ms`).toBeLessThan(5_000);
+      // (The house may be laid out reflected: its bedroom is whichever way is not the front door's.)
+      let way = next;
+      if (who === owner && exitsOf(again).some(([d, n]) => d === next && /\bdoor\b/i.test(n))) way = 'south';
+      const gone = await doing(s, `go ${way}`);
+      expect(`${gone}\n${await read(s, 'look')}`).toMatch(there);
+    }
+    // The student goes home again, where step 10 looks for them.
+    await intoUnit(open[0]!);
+    for (const s of open) s.close();
+    open.length = 0;
+    await new Promise((r) => setTimeout(r, 3_000));
+  }, 1_800_000);
+
+  it('10. [short · staged] each house and the unit return under the same zone identities with the same rooms', async () => {
     // Walk back in: the house wakes as its copy.
     const s = await goTo(owner, HINKLEY_LANE);
     open.push(s);

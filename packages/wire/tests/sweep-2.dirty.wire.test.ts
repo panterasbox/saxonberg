@@ -2,11 +2,14 @@
  * ⭐ **Sweep 2 — the foundation, the blocking drive** (the steps no shipped
  * drive asserts, by the requirements' own numbers). Every wave adds its own;
  * W6b's (9, 10, 30), W6c's (6, 7, 8) and W7's (1–5, 11, 31, 39 — who is
- * online):
+ * online). 38 and 40 — back in your own place after a restart — are
+ * `zone-instancing.dirty`'s: it is the drive with a house, a let room and a
+ * ship to come back to:
  *
  * - steps 1–3, 5 — `who` across a drop, a return, a second window and a
- *   sign-out, and what a watcher who asked to be told hears of each;
- * - step 4 — a player in a circle is still online;
+ *   sign-out, what a watcher who asked to be told hears of each, and the
+ *   order it lists people in;
+ * - step 4 — a player in a circle is still online, and can walk out (#378);
  * - step 11 — ten online: `who` lists each once, at once;
  * - step 31 — `look` in a room with somebody broadcasting says so;
  * - step 39 — after a restart, `who` and the active members read as before;
@@ -139,6 +142,14 @@ async function typeAtOnce(cookie: string, lines: string[]): Promise<{ status: st
 /** How many times `who` lists `name` to `asker`. */
 async function listed(asker: Session, name: string): Promise<number> {
   return (await say(asker, 'who')).text.split(name).length - 1;
+}
+
+/** Whether `who` lists `first` above `second` to `asker`, who must see both. */
+async function above(asker: Session, first: string, second: string): Promise<boolean> {
+  const text = (await say(asker, 'who')).text;
+  expect(text, 'both are listed').toContain(first);
+  expect(text, 'both are listed').toContain(second);
+  return text.indexOf(first) < text.indexOf(second);
 }
 
 /** What `asker` hears next that names `name`. */
@@ -311,10 +322,14 @@ describe('sweep 2 — the foundation, driven', () => {
     const name = uniqueHandle('s2-w');
     let w = await Session.open(name, { startLocation: BANK });
     await say(w, 'introduce');
+    const laterName = uniqueHandle('s2-later');
+    const later = await Session.open(laterName, { startLocation: BANK });
+    await say(later, 'introduce');
     // P asks to be told of everybody's comings and goings.
     expectOk((await say(p, 'notify set everyone-else --login show --disconnect show')).r);
     expect(await listed(p, name)).toBe(1);
     expect(await listed(p, bName)).toBe(1);
+    expect(await above(p, name, laterName), 'listed in the order they came').toBe(true);
 
     // 1 — the window closes: gone from who, still in the room.
     expect(await heardOf(p, name, () => w.drop())).toMatch(/disconnected/);
@@ -327,6 +342,7 @@ describe('sweep 2 — the foundation, driven', () => {
     expect(back).toMatch(/reconnected/);
     expect(back).not.toMatch(/entered the game|disconnected/);
     expect(await listed(p, name)).toBe(1);
+    expect(await above(p, name, laterName), 'a drop and a return keep their place').toBe(true);
 
     // 3 — a second window: once, and nobody is told; either may close.
     let second!: Session;
@@ -342,28 +358,38 @@ describe('sweep 2 — the foundation, driven', () => {
     expect(await heardOf(p, name, () => second.signOut())).toMatch(/left the game/);
     expect(await listed(p, name)).toBe(0);
     expect((await say(p, 'look')).text).not.toContain(name);
+    await later.signOut();
     expectOk((await say(p, 'notify set everyone-else --login silent --disconnect silent')).r);
   }, 240_000);
 
-  it('step 4 [staged] — a player who stepped into a circle is still online, and is not once they sign out in there', async () => {
+  it('step 4 [staged] — a player in a circle is still online, acts in there, walks out, and is gone once they sign out in there', async () => {
     const name = uniqueHandle('s2-circle');
-    // Known to P by name first; then home, where the wardrobe is.
-    let s = await Session.open(name, { startLocation: BANK });
-    await say(s, 'introduce');
-    await s.signOut();
-    s = await Session.open(name, { startLocation: DORM });
+    // Home, where the wardrobe is. P never met them, so `who` is read by the id it prints.
+    const s = await Session.open(name, { startLocation: DORM });
+    const id = `@${s.playerId}`;
+    const ok = async (line: string): Promise<string> => {
+      const { r, text } = await say(s, line, 1_500);
+      expect(r.status, `${line}: ${text}`).toBe('ok');
+      return text;
+    };
     try {
-      expect(await listed(p, name)).toBe(1);
-      const in_ = await say(s, 'go wardrobe', 1_500);
-      expect(in_.r.status, in_.text).toBe('ok');
-      expect(await listed(p, name), 'in the circle').toBe(1);
-      // ⚠ Not asked from inside, and not walked out of: every command in there
-      // ends in an error (#378 — `go out` with it). The way out, a drop in
-      // there and the return are `player.online.test.ts`'.
+      const home = /Exits?:.*wardrobe/i;
+      expect(await ok('look')).toMatch(home);
+      expect(await listed(p, id)).toBe(1);
+      await ok('go wardrobe');
+      expect(await listed(p, id), 'in the circle').toBe(1);
+      // A line typed in there runs, and the way out is a way out (#378).
+      // ⚠ Not every verb: whatever opens a card (`look`, `who`, `map`, `help`)
+      // still ends in an error — the plan's *Parked for the owner* has the list.
+      for (const line of ['cockpit', 'say hello']) await ok(line);
+      await ok('go out');
+      expect(await ok('look'), 'home again').toMatch(home);
+      expect(await listed(p, id), 'back out').toBe(1);
+      await ok('go wardrobe');
     } finally {
       await s.signOut();
     }
-    expect(await listed(p, name), 'signed out from the circle').toBe(0);
+    expect(await listed(p, id), 'signed out from the circle').toBe(0);
   }, 240_000);
 
   it('step 11 [staged] — ten online: who answers at once, each of them once', async () => {
