@@ -201,18 +201,18 @@ test.describe('the broadcast — the walk', () => {
       await answerAge(v);
       const confirm = v.getByTestId('chargen-confirm');
       await expect(confirm).toBeVisible({ timeout: 60_000 });
-      // Each choice is a command and the press is its answer, so on a busy
-      // world a choice can show late: go round until Confirm opens.
-      await expect(async () => {
-        for (const label of ['Human', 'Female', 'they/them', 'use this name']) {
-          const el = v.getByRole('button', { name: label, exact: true });
-          if ((await el.isVisible().catch(() => false)) && (await el.getAttribute('aria-pressed')) !== 'true') {
-            await el.click();
-            await v.waitForTimeout(1_000);
-          }
-        }
-        await expect(confirm).toBeEnabled({ timeout: 5_000 });
-      }).toPass({ timeout: 90_000 });
+      // One click each, and the press must show: a choice lost is a failure,
+      // never tried again. (Run against the built client: on the dev server a
+      // press reloads the fonts, the row jumps and the click is lost.)
+      for (const label of ['Human', 'Female', 'they/them']) {
+        const el = v.getByRole('button', { name: label, exact: true });
+        await expect(el).toBeVisible({ timeout: 20_000 });
+        await el.click();
+        await expect(el).toHaveAttribute('aria-pressed', 'true', { timeout: 20_000 });
+      }
+      const useName = v.getByRole('button', { name: 'use this name', exact: true });
+      if (await useName.isVisible().catch(() => false)) await useName.click();
+      await expect(confirm).toBeEnabled({ timeout: 30_000 });
       await confirm.click();
       await expect(v.getByPlaceholder('Enter command...')).toBeVisible({ timeout: 60_000 });
       if (live) {
