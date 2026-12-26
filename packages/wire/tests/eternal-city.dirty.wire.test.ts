@@ -554,7 +554,12 @@ suite('Market Street, in the live world', () => {
     const { r: bought, said: keg } = await say(p, 'buy ale');
     note('12c', `keg: ${keg.slice(0, 160)}`);
     expect(bought.status, keg).toBe('ok');
-    expect((await say(p, 'put keg in truck')).r.status).toBe('ok');
+    // Hands on the truck, the keg was set down, and `put` loads what is in
+    // hand: let go, lift it, load it, take the truck again.
+    for (const w of ['unhitch truck', 'get keg', 'put keg in truck', 'hitch truck']) {
+      const step = await say(p, w);
+      expect(step.r.status, `${w}: ${step.said.slice(0, 200)}`).toBe('ok');
+    }
     expect((await say(p, 'wallet use goodkin')).r.status).toBe('ok');
     for (const w of ['go south', 'go south']) expect((await say(p, w)).r.status, w).toBe('ok');
     const { said: board } = await say(p, 'tpa');
@@ -570,7 +575,8 @@ suite('Market Street, in the live world', () => {
 
   it('step 12d — overload the plate (staged weight): the gate will not arm, and says so', async () => {
     // Back to the dock with the truck, then load it past the freight plate.
-    expect((await say(p, 'teleport "trade court"')).r.status).toBe('ok');
+    const back = await say(p, 'teleport "trade court"');
+    expect(back.r.status, back.said).toBe('ok');
     await stage('/world/lounge/thing/hand-truck', 'setMass', 1500);
     const { r, said } = await say(p, 'teleport lounge');
     note('12d', said);
