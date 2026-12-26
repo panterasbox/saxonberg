@@ -775,3 +775,63 @@ parties in the labor and consumer ends both and they both need to be compatible.
 
 **Authors decide how things are revealed; players decide how far they go, within what authors offer. Neither overrides
 the other.**
+
+### Pressures and reserves **[PROPOSED 2026-12-22 — discussed, not ruled]**
+
+The owner: *"if it's not equanimity what is it? different brains with different reserves?"*
+
+- **A pressure is a want that builds** and is discharged by an act: hunger, the bladder, the information gap, too much
+  closeness, duty (the list is long), a story's pressure. Each says what raises it, what relieves it and which traits
+  weigh it.
+- **A reserve is a capacity**, drained by strain and refilled by rest: equanimity, stamina, Stew's charge, mana
+  ([reserve.md](../../subsystems/reserve.md) ships it).
+- **The beat ranks pressures. Reserves gate; they never compete.** `fends` already works this way for four needs.
+
+### What becomes of the brains we have **[PROPOSED 2026-12-22 — not ruled]**
+
+The owner: *"I don't mind if we jettison the lot of them and just focus on what we need for the alpha content."*
+
+| today | becomes |
+|---|---|
+| `fends` | the body's pressures; its logic stays |
+| the ~45 trade brains | msh activity scripts offered by seats and workstations; the state they read becomes a duty pressure |
+| `idles`, `random-chatter`, `converses`, `greets`, `remarks` | retired: the practice's offerings, invitations, the information gap, intimacy regulation |
+| `introduces` | the practice's introduction |
+| `tree-dialogue` | kept: it is how words work |
+| `frequents` | a venue activity plus a story pressure with a preferred window |
+| `enforces` | the owner role's response to trouble, plus calling the on-call owner in |
+| `doorman` | a door role in a practice, with an admission rule |
+| `arms`, `backs-up`, `wary` | threat pressures, kept |
+| `follows`, `feeds`, `homes` | body and bond pressures, kept for animals |
+
+**Roles guilds will want from the platform:** door, counter, clerk, host, floor. Each is a role a practice offers, held by
+an NPC or a player. The Moderators' Guild's doorkeeper is the first case; cast or extra is the guild's choice.
+
+⚠ **The build waits.** The owner found a brains retool *"a bit premature"* with only Dave and Tolla designed. Two bugs
+need no design and can ride any sweep: speech in the room makes the staff talk more, and every arrival is greeted every
+time.
+
+### When is crafting not just crafting? **[PROPOSED 2026-12-22 — not ruled]**
+
+The owner: *"I think it depends also on why you're making the thing you're making. that's the larger story and where Stew
+or Dave or anyone else gets to be the hero."*
+
+- **Arendt** (*The Human Condition*, 1958): *labor* keeps life going and is used up; *work* makes durable things; *action*
+  is done among people and shows who you are. (Not the Compact's labor.) **Mauss** (*The Gift*, 1925): a thing made for
+  someone binds in a way a sale does not. **Sennett** (*The Craftsman*, 2008): a job done well for its own sake.
+- So **a making act carries a purpose: for whom, and why.** A sale writes the ledger; a gift writes regard and a deed. A
+  pizza for the room is labor. One Stew makes for one person, unasked, is action.
+- **Gaps:** an obligation created by a gift has no record, and no Discipline names hospitality or reading a room.
+
+### Stories to test the model against **[PROPOSED 2026-12-22 — not ruled]**
+
+1. **The heirloom that left and came back** (RimWorld): Tolla's token is stolen and turns up on a consignment shelf with
+   its chain of title. *Needs:* a theft beat with a victim.
+2. **Who inherits** (Crusader Kings): the clipboard passes to whoever does the count unasked. *Needs:* an "unasked"
+   mark on `aid`.
+3. **The masterwork** (Dwarf Fortress): Ambrose finishes a book and gives it to one person. *Needs:* a purpose on making.
+4. **The boat bought back** (Majora's Mask): Jory saves for the *Merrow*, and a player may buy her first. *Needs:* a
+   step that depends on the market.
+5. **The slow mystery** (Fallen London): Dave's monthly envelope, told by traces. *Needs:* storylets as rows.
+6. **The Snipe Hunt** (EotL): § Beats, tropes, threads, arcs, quests.
+
