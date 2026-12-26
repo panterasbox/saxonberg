@@ -109,7 +109,7 @@ original producer; see [materials-response.md](./materials-response.md) §
   The mechanical fold + the thermal/tearing passthrough stay byte-identical.
   See [electricity.md](./electricity.md).
 
-## The ten trauma behaviors
+## The trauma behaviors
 
 Live in `platform/idea/Condition.ts`, co-located with the `Trauma` value in
 the closed `TRAUMA_BEHAVIOR: Record<TraumaType, TraumaBehavior>` roster.
@@ -173,6 +173,10 @@ in the `HARM_DEFAULTS` const-object (the driver `*_DEFAULTS` convention).
 - **frostbite** is live on the cold channel (see materials-response.md):
   `dressed` means **rewarmed** (`warm` at a burning fire). It is numb while
   frozen and burns once warmed — the pain read's `treated` weight.
+- **sprain** and **blister** are a foot's: passthroughs (`'wrenching'`; `'chafing'` in a tight shoe,
+  `'scraping'` on rough ground) that no covering is in the way of. Both want rest (`resolution: 'rest'`); a
+  blister closes in a night. Their producer is `FootingMixin` — see
+  [ground.md](./ground.md#the-ground-on-the-foot).
 
 ## ⭐⭐ The sever — losing a part
 

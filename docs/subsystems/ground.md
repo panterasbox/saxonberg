@@ -461,6 +461,33 @@ kinds, strewing, the sweep, the byre's stalls (the one calendar accrual),
 pests derived from debris. An earth floor refuses the scrub in words. See
 [cleanliness.md](./cleanliness.md).
 
+## The ground on the foot
+
+`Footing.tread(floor, distanceM, mode)` runs after every crossing a body makes under its own power, beside
+`exertTraverse` (`LocomotionLogic.engageAround`), on the floor of the place it came into and over that place's
+linear extent. A rider, a body something else moves and a swimmer never tread. ⭐ Everything is **per metre**:
+no draw, no clock at the step, and a line is told once, when its state begins.
+
+| on the foot | what happens |
+|---|---|
+| a shoe | rough ground wears it (`Durable.wear`, so a resoled boot's *wear* part) by `metres × roughness ÷ (hardness × footing.soleLifeM)`; worn through, it lets the ground in |
+| a shoe that pinches | `rub.heel` fills by `tightness × metres`; at 1 both heels blister. A pair that says nothing of its fit rubs nothing, so nobody blisters in what they were issued |
+| a soft bare sole | `rub.sole` fills on rough ground, less what the `callus` reserve takes; at 1 the soles are raw |
+| any bare sole | a mire to the ankle, waste, and a filthy floor's dirt (`Floor.foulBareFeetOf`, never more than a share of what lies there); ice and snow ache at once and freeze a foot in `footing.chillM` |
+
+`Floor.roughness()` is the ground kind's share (rock and loose stone 1, paving and slab 0.4, the rest none) by how
+hard its material is, and nothing under snow or ice. **Who:** a person with a body that feels (`isBarefoot`); an animal's
+sole, a scale and a hoof are made for the ground, read off the foot's own outside (`footing.naturalSoleHardness`), and a made
+body has no feeling foot.
+
+⭐ **The callus** (`callus`, a reserve installed at a soft-soled person's first bare step) builds by distance barefoot
+and fades by half-lives in a shoe (`Footing.restFeet`, off the metabolism slice, which also eases the rubs — so an
+absence fades nothing). From `footing.callusHardAt` a sole takes any ground. An NPC who comes into the world
+barefoot (`costume:` with the shoes removed) starts at 100 (`hardenSoles`).
+
+What `look` says: *You are barefoot* (anybody sees it) from `Creature.soilLookLine`, beside the dirt; the blisters, the
+raw soles and *hard as leather* to yourself alone.
+
 ---
 
 - **2026-10-18 (storage-and-ice, MR !378).** The floor support protocol

@@ -28,3 +28,33 @@ settings:
     value: "1"
   - key: footing.sprainAtEnergy
     value: "1.5"
+
+  # ── The ground on the foot ── distances are metres walked: a room or a stretch
+  # of street is about 4. What a foot takes and what a shoe takes for it.
+  - key: footing.filthShare
+    value: "0.5"
+  # A size too small is about seven hundredths too tight, so some 270 m.
+  - key: footing.blisterM
+    value: "200"
+  # Gravel; laid paving is four tenths as rough, so two and a half times as far.
+  - key: footing.rawSoleM
+    value: "150"
+  - key: footing.chillM
+    value: "120"
+  - key: footing.footWoundEnergy
+    value: "0.5"
+  - key: footing.rubHalfLifeHours
+    value: "12"
+  # Over the roughest ground; the softest builds a quarter as fast.
+  - key: footing.callusM
+    value: "12000"
+  - key: footing.callusHalfLifeDays
+    value: "20"
+  - key: footing.callusHardAt
+    value: "60"
+  # MPa. Skin is 2; a hide, a scale and a hoof are 5 and up.
+  - key: footing.naturalSoleHardness
+    value: "4"
+  # Per MPa: leather (20) lasts 60 km of gravel, canvas (5) fifteen.
+  - key: footing.soleLifeM
+    value: "3000"

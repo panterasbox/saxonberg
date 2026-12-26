@@ -127,6 +127,27 @@ const DEBRIS_KINDS: ReadonlySet<string> = new Set([DirtKinds.CRUMBS, DirtKinds.M
 /** The films a strewn absorbent drinks up, swept with it (D15). */
 const ABSORBED_KINDS: ReadonlySet<string> = new Set([DirtKinds.BLOOD, DirtKinds.GREASE, DirtKinds.MILK]);
 
+/** What a bare foot picks up wherever it lies, on a clean floor or not. */
+const WASTE_KINDS: ReadonlySet<string> = new Set([DirtKinds.MANURE, DirtKinds.FECES, DirtKinds.URINE]);
+
+/** How sharp each kind of ground is to walk on, were it hard; exhaustive over the kinds. */
+const ROUGHNESS: Record<GroundKind, number> = {
+  rock: 1,
+  loose: 1,
+  'set-paving': 0.4,
+  slab: 0.4,
+  earth: 0,
+  mire: 0,
+  'beaten-floor': 0,
+  boards: 0,
+  plate: 0,
+  contrived: 0,
+  ice: 0,
+};
+
+/** Hardness from which ground is as rough as its kind: brick and every stone are; sand and chalk are not. */
+const ROUGH_AT_MPA = 40;
+
 /** Kilograms in a heap per unit of load swept (D15). */
 const SWEPT_KG_PER_LOAD = 2;
 
@@ -238,6 +259,20 @@ export interface Floor {
    * muds. Nothing at all off a floor that does not take soil.
    */
   soilFeetOf(mover: Stuff): void;
+  /**
+   * ⭐ How much this ground takes off what walks on it, `0..1`: sharp gravel
+   * and living rock most, laid paving less, by how hard the stuff is. Earth,
+   * boards and plate take nothing, and neither does ground under snow or ice.
+   */
+  roughness(): number;
+  /** Is it ice, or under snow or a skin of ice — cold to a bare foot? */
+  isIcyUnderfoot(): boolean;
+  /**
+   * What a BARE foot takes from here beside what every foot does
+   * ({@link soilFeetOf}): a mire to the ankle, waste, and the dirt of a
+   * floor that has gone filthy — up to a share of what lies here.
+   */
+  foulBareFeetOf(mover: Stuff): void;
   /**
    * ⭐ How this floor is kept clean, by what it IS (cleanliness D15) —
    * earth and loose stuff are strewn and swept, paving and slab scrubbed,
@@ -1018,6 +1053,45 @@ export function FloorMixin<
       else if ((kind === 'earth' || kind === 'loose') && wet) amount = 0.1;
       if (amount <= 0) return;
       mover.soilFrom([{ kind: DirtKinds.MUD, amount, where: 'feet' }]);
+    }
+
+    public roughness(): number {
+      const share = ROUGHNESS[this.getGroundKind()];
+      if (share === 0) return 0;
+      const material = this.getMaterial();
+      const hardness = material !== null && MixinApi.hasSolidity(material) ? material.getHardness().rawValue() : 0;
+      const rough = share * Math.min(1, hardness / ROUGH_AT_MPA);
+      // Snow and ice lie over whatever is under them.
+      return rough > 0 && !this.isFrozenOver() && this.getSnowBand() === 'none' ? rough : 0;
+    }
+
+    public isIcyUnderfoot(): boolean {
+      return this.getGroundKind() === 'ice' || this.isFrozenOver() || this.getSnowBand() !== 'none';
+    }
+
+    public foulBareFeetOf(mover: Stuff): void {
+      const self = this as unknown as Stuff;
+      if (!this.takesSoil() || !MixinApi.isHygienic(mover) || !MixinApi.isSoilable(mover)) return;
+      const foul = new Map<string, number>();
+      if (this.getGroundKind() === 'mire' && !this.isFrozenOver()) foul.set(DirtKinds.MUD, 1);
+      if (MixinApi.isSoilable(self)) {
+        const filthy = self.soilBand('') === 'soiled' || self.soilBand('') === 'filthy';
+        const share = snowDial(AppSettingKeys.footingFilthShare, 0.5);
+        for (const kind of self.soilKinds('')) {
+          if (!filthy && !WASTE_KINDS.has(kind)) continue;
+          foul.set(kind, Math.max(foul.get(kind) ?? 0, self.soilLoad(kind, '') * share));
+        }
+      }
+      if (foul.size === 0) return;
+      // ⭐ Up to its share of what lies here, never more for walking it twice:
+      // so feet carry a floor's dirt about and never multiply it.
+      const [foot] = mover.footSites();
+      if (foot === undefined) return;
+      mover.soilFrom(
+        [...foul]
+          .map(([kind, load]) => ({ kind, amount: load - mover.soilLoad(kind, foot), where: 'feet' as const }))
+          .filter((s) => s.amount > 0),
+      );
     }
 
     /**

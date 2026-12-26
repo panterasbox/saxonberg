@@ -7,12 +7,14 @@ data:
   keywords: [path, footpath, testbed]
   register: definite
   longDescription: |
-    A narrow path between two walls, paved in slate and running out against a third. The yard is back to the east.
+    A narrow path between two walls, paved in slate and running out on to a gravel drive to the west. The yard is back to the east.
   coords: { x: -3, y: -2, z: 0 }
   floor: { material: /stuff/idea/material/rock/slate, worked: true }
   exits:
     east:
       destination: /world/testbed/place/setts
+    west:
+      destination: /world/testbed/place/gravel-drive
   props:
     - /stuff/thing/footing/curb
     - /stuff/thing/footing/root

@@ -158,7 +158,13 @@ export type TraumaType =
    * a falling body. Nothing breaks and nothing bleeds; the part takes little
    * weight until it has rested.
    */
-  | 'sprain';
+  | 'sprain'
+  /**
+   * A **blister** — skin rubbed off a foot: a heel by a tight shoe, a sole by
+   * rough ground. It is sore, it does not bleed, and it closes over a night
+   * off it.
+   */
+  | 'blister';
 
 // The mechanism vocabulary is unified into the materials-response
 // **channel** set (edge / point / blunt) — the single interface a weapon's
@@ -173,11 +179,13 @@ export { CHANNELS, Channels } from '../../lib/material/Channel';
  * trauma *type* and its *severity*) — this now includes `heat` (resolving
  * through the insulation fold into a `burn`), which retired the old
  * magnitude-only `'thermal'` token. Two tokens pass through instead, straight
- * to a wound: `'tearing'` (→ avulsion) — the documented seam that folds into a
+ * to a wound. `'chafing'` (a shoe on a heel) and `'scraping'` (the ground on a
+ * bare sole) both raise a blister: what rubs is already against the skin.
+ * `'tearing'` (→ avulsion) — the documented seam that folds into a
  * tearing channel when it lands — and `'wrenching'` (→ sprain): a joint is
  * turned by the body's own weight, and no covering is in the way. See docs/subsystems/materials-response.md.
  */
-export type InsultKind = Channel | 'tearing' | 'wrenching';
+export type InsultKind = Channel | 'tearing' | 'wrenching' | 'chafing' | 'scraping';
 
 /** Kind B — trauma value; behavior resolves from `TRAUMA_BEHAVIOR`. */
 export interface Trauma {
@@ -376,6 +384,7 @@ export const HARM_DEFAULTS = {
     'foreign-body': 0.8,
     contusion: 0.4,
     sprain: 1.0,
+    blister: 0.8,
     // ⭐ Numb while frozen — the cold kills the nerve's signal. It burns
     // once it is rewarmed (the `treated` weight below).
     frostbite: 0,
@@ -403,6 +412,7 @@ export const HARM_DEFAULTS = {
     'foreign-body': 'a stabbing pain',
     contusion: 'an ache',
     sprain: 'an ache',
+    blister: 'a stinging pain',
     frostbite: 'a burning pain',
   } as Record<string, string>,
   /** The felt-pain band edges: sore · hurting · agony. ⭐ In ratio
@@ -423,6 +433,8 @@ export const HARM_DEFAULTS = {
   CONTUSION_HEAL_PER_SEC: 0.02,
   /** A sprain wants rest and no dressing: it mends about twice as fast as a break. */
   SPRAIN_HEAL_PER_SEC: 0.003,
+  /** A blister is a night off the foot: half a unit closes in about ten hours. */
+  BLISTER_HEAL_PER_SEC: 0.00003,
   /**
    * ⭐ **The sparring currency.** A bruise costs endurance while you
    * carry it — you are a little slower the morning after a beating, and
@@ -508,6 +520,8 @@ export const HARM_DEFAULTS = {
     contusion: 0.1,
     // A turned ankle bears weight badly: half the part per unit.
     sprain: 0.5,
+    // Sore to walk on, and it carries you all the same.
+    blister: 0.1,
     // A freeze and a chemical burn both destroy tissue in place without
     // breaking the structure — the same claim as a thermal burn, and the
     // same weight.
@@ -1729,6 +1743,16 @@ export const SPRAIN_BEHAVIOR: TraumaBehavior = {
   ],
 };
 
+/** blister — skin rubbed off a foot: it stings, and it wants a night off it. */
+export const BLISTER_BEHAVIOR: TraumaBehavior = {
+  ...decayingBehavior(HARM_DEFAULTS.BLISTER_HEAL_PER_SEC, (t) => `a blister on ${t.site}`),
+  resolution: 'rest',
+  signature: [
+    painOf('blister'),
+    { kind: 'function', lossPerSeverity: HARM_DEFAULTS.FUNCTION_LOSS_PER_SEVERITY.blister! },
+  ],
+};
+
 export const TRAUMA_BEHAVIOR: Record<TraumaType, TraumaBehavior> = {
   laceration: LACERATION_BEHAVIOR,
   puncture: PUNCTURE_BEHAVIOR,
@@ -1741,6 +1765,7 @@ export const TRAUMA_BEHAVIOR: Record<TraumaType, TraumaBehavior> = {
   caustic: CAUSTIC_BEHAVIOR,
   'foreign-body': FOREIGN_BODY_BEHAVIOR,
   sprain: SPRAIN_BEHAVIOR,
+  blister: BLISTER_BEHAVIOR,
 };
 
 /**

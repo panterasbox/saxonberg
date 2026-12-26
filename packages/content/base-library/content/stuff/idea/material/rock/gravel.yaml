@@ -1,0 +1,9 @@
+# Gravel — broken stone, unbound: the drive, the yard, the bed of a stream.
+# Granite in small sharp pieces, so its figures are granite's; `granular` is
+# what makes a floor of it loose underfoot, and hard is what makes it hurt.
+extends: /stuff/idea/material/rock/granite
+data:
+  name: gravel
+  keywords: [gravel]
+  density: 1700
+  tags: ["rock", "stone", "granular"]

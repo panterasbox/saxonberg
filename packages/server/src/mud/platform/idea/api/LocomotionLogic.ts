@@ -45,6 +45,17 @@ const LOUDER: Record<NoiseLevel, NoiseLevel> = {
   loud: 'loud',
 };
 
+/** One band quieter: what a bare foot does to a mode. */
+const QUIETER: Record<NoiseLevel, NoiseLevel> = {
+  silent: 'silent',
+  quiet: 'silent',
+  normal: 'quiet',
+  loud: 'normal',
+};
+
+/** How far one crossing is in a place that has no size of its own, metres. */
+const NOMINAL_STEP_M = 3;
+
 const LocomotionApiCallers = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/api/locomotion#LocomotionApi'),
   SecurityPolicies.SelfOnly
@@ -602,9 +613,12 @@ export class LocomotionLogic extends ApiLogic {
     // belt or a lantern in hand lifts the mode one band — what sneak's
     // detection edge and stealth's attention already read.
     const clanks = MixinApi.isCarrying(mover) ? mover.gearNoise() : 0;
+    // …and a bare foot takes a band off again: a boot knocks, a sole does not.
+    const geared = clanks === 1 ? LOUDER[mode.getNoiseLevel()] : mode.getNoiseLevel();
+    const bare = chain.length === 0 && MixinApi.isFooting(mover) && mover.isBarefoot();
     return {
       modeName: mode.getName(),
-      noiseLevel: clanks === 1 ? LOUDER[mode.getNoiseLevel()] : mode.getNoiseLevel(),
+      noiseLevel: bare ? QUIETER[geared] : geared,
       bodyProfile: mode.getBodyProfile(),
       groundContact: mode.getGroundContact(),
       resolvedHostChain: chain,
@@ -647,6 +661,14 @@ export class LocomotionLogic extends ApiLogic {
       // dials; a logic singleton holds none.
       if (MixinApi.isExerting(actor)) {
         actor.exertTraverse(mode);
+      }
+      // ⭐ What the ground it came over does to its feet, and to what is on
+      // them: the same crossings, for the same reason.
+      if (MixinApi.isFooting(actor) && MixinApi.isContainable(actor)) {
+        const place = actor.getContainer();
+        const floor = place !== null && MixinApi.isAdornable(place) ? place.getFloor() : null;
+        const across = place !== null && place.isPlace() ? place.getLinearExtent() : null;
+        if (floor !== null) actor.tread(floor, across ?? NOMINAL_STEP_M, mode);
       }
       // Wound limp — a severity-gated endurance drain from a locomotor
       // laceration/avulsion, composed at the same universal self-powered

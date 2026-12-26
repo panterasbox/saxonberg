@@ -552,7 +552,8 @@ export class Creature extends CreatureBase {
   /**
    * The soil on the BARE skin, by region — *Your hands are bloodied.* What
    * a garment carries is the garment's line (and the dressed impression's
-   * upkeep clause), so only parts nothing covers are spoken for here.
+   * upkeep clause), so only parts nothing covers are spoken for here — and a
+   * person's bare feet are said to be bare, clean or not.
    */
   public soilLookLine(viewer: Stuff | null = null): string {
     const regions: Array<[string, string[]]> = [
@@ -570,6 +571,9 @@ export class Creature extends CreatureBase {
     const possessive = viewer === (this as unknown as Stuff) ? 'Your' : 'Their';
     const lines: string[] = [];
     for (const [region, keys] of regions) {
+      if (region === 'feet' && this.isBarefoot()) {
+        lines.push(`${possessive === 'Your' ? 'You' : 'They'} are barefoot.`);
+      }
       const bare = keys.filter((k) => this.outermostAt(k) === null);
       let worst = '';
       let worstLoad = 0;
@@ -583,7 +587,7 @@ export class Creature extends CreatureBase {
       if (!worst) continue;
       const phrase = this.soilPhrase(worst);
       if (!phrase) continue;
-      const verb = region.endsWith('s') ? 'are' : 'is';
+      const verb = region === 'feet' || region.endsWith('s') ? 'are' : 'is';
       lines.push(`${possessive} ${region} ${verb} ${phrase}.`);
     }
     return lines.join(' ');

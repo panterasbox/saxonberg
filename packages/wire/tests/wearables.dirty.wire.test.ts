@@ -10,7 +10,7 @@
 import { describe as suite, it, expect, afterAll } from 'vitest';
 import { Session, advanceLiving, advanceToHour, advanceWorldClock, declareFile, uniqueHandle, expectOk, fundedAccount, hand, measure, plain, restartWorld, storedRows, type Measured } from '../src/harness';
 
-export const DIRTY_REASON = 'buys and orders shoes, hands clothes and a watch into the world, states players\' sizes, sets the hour, the weather and the light, breaks a bottle, and restarts the world';
+export const DIRTY_REASON = 'buys and orders shoes, hands clothes and a watch into the world, states players\' sizes, sets the hour, the weather, the air and the light, stages a species, breaks a bottle, and restarts the world';
 
 declareFile({
   file: 'wearables.dirty.wire.test.ts',
@@ -579,6 +579,132 @@ suite('⭐ step 13, and the glass of 25 — glass one person leaves cuts another
     expect(squash(await after.prose('look'))).toMatch(/A broken bottle lies in pieces on the floor\./);
     const later = storedRows('accountability_events').filter((r) => String(r.sessionId).startsWith('left:'));
     expect(later.map((r) => r.killer), 'and still theirs').toEqual([hostIs, hostIs]);
+  }, 1_500_000);
+});
+
+// ───────────────────────── the ground on the foot ─────────────────────────
+
+const LANE = '/world/testbed/place/lane';
+const HUT = '/world/testbed/place/hut';
+const DRIVE = '/world/testbed/place/gravel-drive';
+const DRACONICUS = '/stuff/idea/species/animalia/chordata/mammalia/primates/hominidae/homo/draconicus';
+const RAW = /The soles of your feet are rubbed raw\./;
+
+/**
+ * Up and down between two places, `laps` crossings of 4 m; how many it took
+ * for something said to match, or `null`, and all that was said.
+ */
+async function pace(s: Session, there: string, back: string, laps: number, until: RegExp): Promise<{ at: number | null; said: string }> {
+  await s.drainProse();
+  let all = '';
+  for (let i = 0; i < laps; i++) {
+    const r = await s.cmd(`walk ${i % 2 === 0 ? there : back}`);
+    expectOk(r);
+    all += ` ${squash(await r.said())}`;
+    if ((i + 1) % 4 === 0) all += ` ${squash(await s.listen(250, { sinceDrain: true }))}`;
+    if (until.test(all)) return { at: i + 1, said: all };
+  }
+  all += ` ${squash(await s.listen(1_000, { sinceDrain: true }))}`;
+  return { at: until.test(all) ? laps : null, said: all };
+}
+async function barefoot(tag: string, where: string): Promise<Session> {
+  const s = await player(tag, where);
+  await measure(s, 'me', ...AVERAGE);
+  await dressing(s, 'remove me:i:shoes:worn');
+  return s;
+}
+
+suite('⭐ steps 4b (the walk), 7 — a long walk in the shoes you were given, and in a pair a size too small', () => {
+  it('4b: a halfling, a gnome and a troll walk far in what they were issued, over the setts, and nothing comes of it', async () => {
+    for (const [species, name] of [['halfling', 'Tansy'], ['gnome', 'Wimble'], ['troll', 'Hodge']] as const) {
+      const handle = uniqueHandle(`wear-far-${species}`);
+      (await Session.embody(handle, { species, name })).close();
+      const s = await Session.open(handle, { startLocation: LANE });
+      open.push(s);
+      const { said } = await pace(s, 'east', 'west', 90, /rubbing raw/);
+      expectOk(await s.cmd('walk east'));
+      const setts = await pace(s, 'south', 'north', 10, /sprawling|out from under/);
+      expect(`${said} ${setts.said}`, species).not.toMatch(/rubb|sprawling|out from under/);
+      expect(squash(await s.prose('look me')), species).not.toMatch(/blister|rubbed raw|ankle is turned/);
+      s.close();
+    }
+  }, 900_000);
+
+  it('7: a size too small is a blister in a long walk, and not in a short one', async () => {
+    const s = await player('wear-tight', LANE);
+    await measure(s, 'me', ...AVERAGE);
+    await dressing(s, 'remove me:i:shoes:worn');
+    expect(await dressing(s, `wear #${await made(s, SHOES, '2')}`)).toMatch(/They pinch\./);
+    const { at, said } = await pace(s, 'east', 'west', 90, /rubbing raw/);
+    console.log(`7: a blister after ${at} crossings`);
+    expect(said).toMatch(/Your heels are rubbing raw in a pair of canvas shoes\./);
+    expect(at, 'some 270 m').toBeGreaterThan(55);
+    expect(squash(await s.prose('look me'))).toMatch(/Your heels are blistered\./);
+    // Said once: the next stretch says nothing more.
+    expect((await pace(s, 'east', 'west', 8, /rubbing raw/)).at).toBeNull();
+  }, 600_000);
+});
+
+suite('⭐ steps 14, 15, 16, and the soles of 25 — barefoot', () => {
+  it('14: boards ask nothing of a bare foot; a mire fouls it; ice aches, and says so once', async () => {
+    const watcher = await player('wear-ground', LANE);
+    expectOk(await watcher.cmd('testharness weather-pin clear'));
+    const bare = await barefoot('wear-bare', HUT);
+    const shod = await player('wear-bare-shod', HUT);
+    expect(squash(await bare.prose('look floor'))).toMatch(/laid as boards/);
+    expect(squash(await bare.prose('look me'))).toMatch(/You are barefoot\.(?! Your feet)/);
+    expectOk(await bare.cmd('introduce'));
+    expect(squash(await shod.prose(`look "${bare.handle}"`))).toMatch(/They are barefoot\./);
+    expect(squash(await shod.prose('look me'))).not.toMatch(/barefoot/);
+
+    // Rain stands where somebody is by: one in the lane, one in the market.
+    expectOk(await shod.cmd('walk west'));
+    expectOk(await watcher.cmd('testharness weather-pin rain'));
+    for (let i = 0; i < 8 && !/mire/.test(squash(await watcher.prose('look floor'))); i++) await advanceWorldClock('1h');
+    for (const s of [watcher, shod]) expect(squash(await s.prose('look floor'))).toMatch(/waterlogged to mire/);
+    await crossing(bare, 'walk west');
+    const muddy = squash(await bare.prose('look me'));
+    console.log(`14: ${muddy}`);
+    expect(muddy).toMatch(/You are barefoot\. Your feet are filthy, /);
+
+    expectOk(await watcher.cmd('testharness air-pin 265'));
+    const onIce = await crossing(bare, 'walk west');
+    console.log(`14, the ice: ${onIce}`);
+    expect(onIce).toMatch(/Your bare feet ache with the cold\./);
+    expect(await crossing(bare, 'walk east'), 'once, not at every step').not.toMatch(/ache with the cold/);
+    expect(await crossing(shod, 'walk west'), 'a shoe stands between').not.toMatch(/ache with/);
+    expectOk(await watcher.cmd('testharness air-unpin'));
+    expectOk(await watcher.cmd('testharness weather-unpin'));
+  }, 900_000);
+
+  it('15, 16: gravel takes a soft sole raw, and a hard one and a dragonborn\'s not at all; a callus is kept across a restart', async () => {
+    const soft = await barefoot('wear-soft', DRIVE);
+    const hard = await barefoot('wear-hard', DRIVE);
+    const scaled = await barefoot('wear-scaled', DRIVE);
+    expectOk(await scaled.cmd(`testharness species me ${DRACONICUS}`));
+    // A bare step, and there is a sole to harden.
+    expectOk(await hard.cmd('walk west'));
+    expectOk(await hard.cmd('walk east'));
+    expect(squash(await hard.prose('look me'))).not.toMatch(/hard as leather/);
+    expectOk(await hard.cmd('testharness pool me callus 80'));
+    expect(squash(await hard.prose('look me'))).toMatch(/The soles of your feet are hard as leather\./);
+
+    const raw = await pace(soft, 'west', 'east', 50, RAW);
+    console.log(`15: a soft sole is raw after ${raw.at} crossings of gravel`);
+    expect(raw.at, 'some 150 m').toBeGreaterThan(30);
+    expect(squash(await soft.prose('look me'))).toMatch(RAW);
+    for (const [who, s] of [['hard', hard], ['scaled', scaled]] as const) {
+      expect((await pace(s, 'west', 'east', 50, RAW)).at, who).toBeNull();
+      expect(squash(await s.prose('look me')), who).toMatch(/You are barefoot\./);
+      expect(squash(await s.prose('look me')), who).not.toMatch(/rubbed raw|blister/);
+    }
+    expect(squash(await scaled.prose('look me')), 'born so, not grown').not.toMatch(/hard as leather/);
+
+    for (const s of [soft, hard, scaled]) s.close();
+    await restartWorld();
+    const again = await Session.open(hard.handle, { startLocation: DRIVE });
+    open.push(again);
+    expect(squash(await again.prose('look me')), 'calluses kept').toMatch(/The soles of your feet are hard as leather\./);
   }, 1_500_000);
 });
 

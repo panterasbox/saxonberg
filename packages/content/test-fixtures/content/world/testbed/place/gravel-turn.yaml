@@ -1,0 +1,14 @@
+# The end of the gravel drive, so that somebody can walk up and down on
+# nothing but gravel. ⚠ TEST-ONLY.
+extends: /world/testbed/place/street
+data:
+  shortDescription: testbed turning circle
+  keywords: [turning, circle, gravel, testbed]
+  register: definite
+  longDescription: |
+    The drive widens into a circle of raked grey gravel where a cart can turn. The way back is east.
+  coords: { x: -5, y: -2, z: 0 }
+  floor: { material: /stuff/idea/material/rock/gravel }
+  exits:
+    east:
+      destination: /world/testbed/place/gravel-drive

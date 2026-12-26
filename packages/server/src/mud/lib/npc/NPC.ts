@@ -287,6 +287,8 @@ export class NPC extends NPCBase {
     await super.onCreate(context);
     // ⭐ And then take up whatever seats this person already holds.
     await this.reconcileSeats();
+    // Dressed now, by its row and its seats: barefoot, it has always gone so.
+    this.hardenSoles();
     // ⭐ A live NPC is what makes a house's dialogue effects real (the
     // `BankCounter.onCreate` shape): keeping the house's list, calling a
     // colleague out (eternal-city D16/D17).

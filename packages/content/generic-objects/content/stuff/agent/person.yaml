@@ -9,6 +9,7 @@
 # want to differ on: plain clothes. Each piece carries an `as:`, which is
 # what lets a person's own row put boots in place of the shoes, add a
 # jacket, or take one off with `{ remove: shoes, why: … }`.
+# Somebody who comes barefoot has always gone so: their soles start hard.
 #
 # ⚠ What it deliberately does NOT state: a description, a register or
 # keywords (every person says their own), `introduces` or a diligence (a

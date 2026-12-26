@@ -1459,6 +1459,28 @@ export const AppSettingKeys = {
   footingFallEnergy: "footing.fallEnergy",
   /** Footing — the fall energy from which the ankle turns instead of bruising. */
   footingSprainAtEnergy: "footing.sprainAtEnergy",
+  /** Footing — the share of what lies on a filthy floor a bare foot takes up. */
+  footingFilthShare: "footing.filthShare",
+  /** Footing — metres walked in shoes a tenth too tight before a heel blisters. */
+  footingBlisterM: "footing.blisterM",
+  /** Footing — metres of the roughest ground that take the skin off a soft bare sole. */
+  footingRawSoleM: "footing.rawSoleM",
+  /** Footing — metres barefoot over ice or snow before a foot is frostbitten. */
+  footingChillM: "footing.chillM",
+  /** Footing — how bad a blister, a raw sole or a frozen foot is when it comes. */
+  footingFootWoundEnergy: "footing.footWoundEnergy",
+  /** Footing — game hours in which half of what a foot has been rubbed is over. */
+  footingRubHalfLifeHours: "footing.rubHalfLifeHours",
+  /** Footing — metres barefoot over the roughest ground that make a sole as hard as it gets. */
+  footingCallusM: "footing.callusM",
+  /** Footing — game days in shoes in which half a callus is gone. */
+  footingCallusHalfLifeDays: "footing.callusHalfLifeDays",
+  /** Footing — how far toward that a sole takes any ground, and is said to be hard as leather, %. */
+  footingCallusHardAt: "footing.callusHardAt",
+  /** Footing — how hard (MPa) a foot's own outside must be to be a sole already. */
+  footingNaturalSoleHardness: "footing.naturalSoleHardness",
+  /** Footing — metres of the roughest ground a shoe's sole lasts, per MPa of its hardness. */
+  footingSoleLifeM: "footing.soleLifeM",
   /* ─────────────────── care↔speed movement axis ─────────────────── */
   /**
    * Movement — the detection attention modifier a `sneak` crossing folds
@@ -3447,6 +3469,17 @@ export const AppSettingTiers: Readonly<
   footingSoleTurnsHardness: "B",
   footingFallEnergy: "B",
   footingSprainAtEnergy: "B",
+  footingFilthShare: "B",
+  footingBlisterM: "B",
+  footingRawSoleM: "B",
+  footingChillM: "B",
+  footingFootWoundEnergy: "B",
+  footingRubHalfLifeHours: "B",
+  footingCallusM: "B",
+  footingCallusHalfLifeDays: "B",
+  footingCallusHardAt: "B",
+  footingNaturalSoleHardness: "B",
+  footingSoleLifeM: "B",
   movementAttentionSneak: "B",
   movementAttentionRun: "B",
   movementConcealmentSneak: "B",

@@ -888,6 +888,9 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
      */
     protected integrateSlice(sliceSec: number): void {
       const stepMin = sliceSec / 60;
+      // The feet mend by the hours lived, whatever the body runs on.
+      const me = this as unknown as Stuff;
+      if (MixinApi.isFooting(me)) me.restFeet(stepMin);
       // ⭐ A body that runs on no food (`runsOnFood`) still tires and gets its
       // breath back; nothing it eats, burns or lays down moves.
       if (!this.runsOnFood()) {

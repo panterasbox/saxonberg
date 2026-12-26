@@ -1,0 +1,16 @@
+# The gravel drive — west of the footpath and closed at both ends: sharp
+# stone to go barefoot on, and nothing else to trip over. ⚠ TEST-ONLY.
+extends: /world/testbed/place/street
+data:
+  shortDescription: testbed gravel drive
+  keywords: [drive, gravel, testbed]
+  register: definite
+  longDescription: |
+    A short drive of raked grey gravel between two walls. The footpath is back to the east, and the drive goes on to the west.
+  coords: { x: -4, y: -2, z: 0 }
+  floor: { material: /stuff/idea/material/rock/gravel }
+  exits:
+    east:
+      destination: /world/testbed/place/footpath
+    west:
+      destination: /world/testbed/place/gravel-turn

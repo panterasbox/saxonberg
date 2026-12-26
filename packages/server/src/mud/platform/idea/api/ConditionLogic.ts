@@ -87,7 +87,8 @@ function channelDefaultType(channel: Channel): TraumaType {
 
 /**
  * The legacy magnitude-only severity — `energy → severity`, linear via a
- * single dial. Used ONLY by the passthroughs: `'wrenching'` (sprain), and
+ * single dial. Used ONLY by the passthroughs: `'wrenching'` (sprain),
+ * `'chafing'` and `'scraping'` (blister), and
  * `'tearing'` (avulsion) until it
  * folds into a tearing channel. Channel insults (including `heat`) derive
  * severity from the materials-response function instead.
@@ -1756,7 +1757,8 @@ function interiorTypeFor(
 }
 
 /**
- * The magnitude-only passthrough — `'wrenching'` → sprain, and `'tearing'`
+ * The magnitude-only passthrough — `'wrenching'` → sprain, `'chafing'` and
+ * `'scraping'` → blister, and `'tearing'`
  * → avulsion, byte-preserving harm's shipped avulsion math until tearing
  * folds into its own channel. (`'thermal'` was retired — heat now resolves
  * through the `heat` {@link Channel} + the insulation fold.) See
@@ -1767,8 +1769,13 @@ function inflictPassthrough(
   spec: EnergyInflictSpec,
   inflicter: string | undefined,
 ): InflictOutcome {
-  // Every Channel routes through the stack; only the two tokens reach here.
-  const type: TraumaType = spec.mechanism === 'wrenching' ? 'sprain' : 'avulsion';
+  // Every Channel routes through the stack; only the four tokens reach here.
+  const type: TraumaType =
+    spec.mechanism === 'wrenching'
+      ? 'sprain'
+      : spec.mechanism === 'chafing' || spec.mechanism === 'scraping'
+        ? 'blister'
+        : 'avulsion';
   const trauma: Trauma = {
     kind: 'trauma',
     type,

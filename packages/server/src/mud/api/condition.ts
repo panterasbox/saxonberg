@@ -81,7 +81,8 @@ export { CHANNELS, Channels } from '../platform/idea/Condition';
  * blunt through the mechanical fold, or `heat` through the insulation fold),
  * resolved outside-in through the covering stack into the tissue (yielding
  * BOTH the trauma type and its severity), or a passthrough (magnitude
- * only): `'tearing'` → avulsion, `'wrenching'` → sprain. The magnitude is an `energy` scalar.
+ * only): `'tearing'` → avulsion, `'wrenching'` → sprain,
+ * `'chafing'` / `'scraping'` → blister. The magnitude is an `energy` scalar.
  */
 export interface EnergyInflictSpec {
   /**

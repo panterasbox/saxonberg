@@ -495,6 +495,7 @@ is rigid and rings (a sword on a belt, a lantern in hand, a key ring) —
 `emissionAt` lifts the mode's `noiseLevel` one band (`quiet → normal`,
 `normal → loud`), which is what `sneak`'s detection edge and stealth's
 `modeAttention` read. A thing in a pocket or a shut pouch is silent.
+A **bare foot** (`Footing.isBarefoot`) takes a band off again (`normal → quiet`, `quiet → silent`).
 
 ⭐ **`stoop` and `crawl`** (size and carrying D20) are ground modes with
 thin controllers (`StoopController`/`CrawlController` over
