@@ -11,11 +11,14 @@ import { SolutionMixin } from "../../../lib/material/Solution";
 import { VolatilityMixin } from "../../../lib/material/Volatility";
 import { FusionMixin } from "../../../lib/material/Fusion";
 import { KineticMixin } from "../../../lib/material/Kinetic";
+import { PinchMixin } from "../../../lib/material/Pinch";
 
-export default class Syrup extends VolatilityMixin(
-  SolutionMixin(
-    KineticMixin(
-      FusionMixin(Food),
+export default class Syrup extends PinchMixin(
+  VolatilityMixin(
+    SolutionMixin(
+      KineticMixin(
+        FusionMixin(Food),
+      ),
     ),
   ),
 ) {}

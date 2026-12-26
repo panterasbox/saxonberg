@@ -154,6 +154,12 @@ export interface Builds {
    * host carries no material to bank.
    */
   bankWorkpiece(): boolean;
+  /**
+   * One contribution as it is now that something was stirred into it: a pinch
+   * of salt in a pot still being filled goes into what is there, and is not an
+   * ingredient of its own that no recipe asked for.
+   */
+  reviseContribution(index: number, revised: BuildContribution): void;
   /** The contributions banked so far (snapshot-safe). */
   getContributions(): readonly BuildContribution[];
   /** Record how the build was worked. */
@@ -470,6 +476,13 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
 
     addContribution(contribution: BuildContribution): void {
       this._contributions.push({ ...contribution });
+    }
+
+    reviseContribution(index: number, revised: BuildContribution): void {
+      if (this._contributions[index] === undefined) {
+        throw new RangeError(`ManualBuild.reviseContribution: nothing banked at ${index}`);
+      }
+      this._contributions[index] = { ...revised };
     }
 
     bankWorkpiece(): boolean {

@@ -4,6 +4,7 @@ data:
   smells: [{ aroma: /base-library/aromas/food/sugar, strength: 3 }]
   name: simple syrup
   keywords: [simple, syrup, simple-syrup]
+  pinch: { word: spoonful, grams: 19 }
   appearance: "clear, viscous simple syrup"
   density: 1300
   thermalConductivity: 0.4

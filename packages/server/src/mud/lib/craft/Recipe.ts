@@ -43,6 +43,7 @@ import type { ActRefusal } from './ActPlan';
 import type { BuildContribution } from './ManualBuild';
 import type { Ingredient, SlotMatter } from './Ingredient';
 import { RecipeSlot, type RecipeInputSlot } from './RecipeSlot';
+import { PinchMeasure } from '../material/Pinch';
 import type { FieldMeta } from '../mixin';
 import type { StoredDocument } from '../document/StoredDocument';
 import type { Stuff } from '../stuff/Stuff';
@@ -281,6 +282,7 @@ export class Recipe {
     portions: { persistent: true, spoiler: 1, spoilerName: 0 },
     portionNoun: { persistent: true, spoiler: 1, spoilerName: 0 },
     portionKg: { persistent: true, spoiler: 1, spoilerName: 0 },
+    pinch: { persistent: true },
     // What the hand that makes it says it does — table talk, not the recipe.
     served: { persistent: true },
     servedHot: { persistent: true },
@@ -432,6 +434,9 @@ export class Recipe {
    * portion. A dish of olives is not a bowl of stew.
    */
   portionKg: number = 0;
+
+  /** What `season` takes of it, for a dish other dishes are seasoned with; null ⇒ it is nobody's seasoning. */
+  pinch: PinchMeasure | null = null;
 
   /** Output-application kind word; empty = `'bulk'` (the bar's default). */
   outputApplication: string = '';
@@ -674,6 +679,7 @@ export class Recipe {
     r.volatiles = Recipe.volatilesFrom(data.volatiles, r.recipeId);
     r.soils = [...new SoilSpecs(data.soils, `Recipe '${r.recipeId}'`).entries];
     r.portionsFrom(data);
+    r.pinch = Recipe.pinchFrom(data.pinch, path);
     return r;
   }
 
@@ -702,6 +708,16 @@ export class Recipe {
         fail('portionKg', 'is a served dish\'s — a thing you can hold says `portions`');
       }
       this.portionKg = portionKg as number;
+    }
+  }
+
+  /** `pinch`, in a material row's own words ({@link PinchMeasure}). */
+  private static pinchFrom(value: unknown, path: string): PinchMeasure | null {
+    if (value === undefined || value === null) return null;
+    try {
+      return new PinchMeasure(value as { word: string; grams: number });
+    } catch (err) {
+      throw new ContentError(path, 'pinch', err instanceof Error ? err.message : String(err));
     }
   }
 
@@ -945,6 +961,7 @@ export class Recipe {
       massYield: this.massYield,
       ...(this.portions > 0 ? { portions: this.portions, portionNoun: this.portionNoun } : {}),
       ...(this.portionKg > 0 ? { portionKg: this.portionKg } : {}),
+      ...(this.pinch ? { pinch: { word: this.pinch.word, grams: this.pinch.grams } } : {}),
       outputApplication: this.outputApplication,
       outputPortionL: this.outputPortionL,
       outputAppearance: this.outputAppearance,
@@ -1101,6 +1118,11 @@ export class Recipe {
   /** What one sitting takes of the served dish, in kilograms; `0` ⇒ the ordinary portion. */
   getPortionKg(): number {
     return this.portionKg;
+  }
+
+  /** What `season` takes of it, or null: a sauce by the spoonful, a stew not at all. */
+  getPinch(): PinchMeasure | null {
+    return this.pinch;
   }
 
   // ---------- the cook's choices ----------

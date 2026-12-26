@@ -1,0 +1,6 @@
+# `season stew with lantern`: the thing with its article (food-and-drink, the
+# transcript).
+facts:
+  what: text
+says: "You can't season food with {{ what }}."
+topic: act.deed

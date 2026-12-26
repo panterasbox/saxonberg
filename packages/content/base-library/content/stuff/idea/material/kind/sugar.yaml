@@ -4,8 +4,9 @@
 # stands it up (the material catalogue and every bulk reader skip abstract rows).
 # It states what its members share; a member that differs states its own.
 abstract: true
-class: /platform/idea/material/SolidFood
+class: /platform/idea/material/Sugar
 data:
+  pinch: { word: spoonful, grams: 12 }
   hardness: 2
   specificHeat: 1250
   thermalConductivity: 0.2

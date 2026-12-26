@@ -75,7 +75,7 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /** `eat` is the eater's verb (vomit stays with digestion). */
     static commandContributions: CommandContributions = {
-      self: ["platform/cmd/bulk/eat.yaml"],
+      self: ["platform/cmd/bulk/eat.yaml", "platform/cmd/crafting/season.yaml"],
     };
 
     /**

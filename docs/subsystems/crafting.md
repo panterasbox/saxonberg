@@ -697,6 +697,26 @@ roast), baking's `Loaf`, the dairy's `Wheel`. Not `Provision`: an egg would answ
   the whole of it, and it stays cut as it was. Drawing a portion is not a bite, so a house's cut wheel stays everybody's stock; one somebody
   has eaten from is nobody else's (`Ingredient.isOpenTo`).
 
+### ⭐ Seasoning (food-and-drink, 2026-12-26)
+
+`season <food> with <seasoning>` (`platform/cmd/crafting/season.yaml`, conferred by `EatingMixin`, so every person has it
+anywhere) → `SeasonController` → `CraftingApi.season` → `seasonImpl`. The measure is the seasoning's own: a material
+states `pinch: { word: pinch | spoonful | splash, grams }` through `PinchMixin` (`lib/material/Pinch.ts`), and a made
+dish with no material of its own states the same key on its **recipe** (`Recipe.getPinch`). What states none is no
+seasoning.
+
+- **One pinch, three carriers.** A pool (a bowl, a glass, a pot of stew), a piece (a loaf with all its slices, a cut, one
+  slice), and a pot **still being filled**, where the pinch goes into the heaviest thing banked
+  (`Builds.reviseContribution`). It is never a contribution of its own, or a salted stew would match no recipe.
+- **By weight, both ways.** The sack loses what the food gains; the makeup folds by mass, so `taste`, nutrition, spoilage
+  and later cooking all read it with nothing told about seasoning. The food's heat is brought up to date first, so what
+  goes in late has not been cooking all along.
+- **The dish stays its cook's**, with its grade and its name. Doses the seasoning brought are signed by whoever made it
+  (`ToxinTag.maker`, read by `Metabolic.recordToxinMaker` before the food's own): poison in the salt names the salt's
+  maker. ⚠ Only a dose that is dissolved or formed; a poison that is part of the salt's own makeup names nobody, as it
+  names nobody in a stew.
+- Nothing warns of too much. Salt's own liking turns past its peak, and `taste` says so.
+
 ### ⚠⚠ The tool ladder ranks on RATE, and used to rank on luck
 
 Every trade here is the same shape: **rung zero is portable and bad,

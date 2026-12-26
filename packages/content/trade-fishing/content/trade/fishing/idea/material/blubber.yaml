@@ -6,6 +6,7 @@ data:
   burning: [{ aroma: /base-library/aromas/works/smoke/oil-smoke, strength: 500 }]
   name: blubber
   keywords: [blubber, fat]
+  pinch: { word: spoonful, grams: 14 }
   appearance: thick slabs of pinkish-white blubber
   density: 930
   thermalConductivity: 0.2

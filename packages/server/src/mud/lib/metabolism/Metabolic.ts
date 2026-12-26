@@ -102,6 +102,12 @@ export interface ToxinTag {
    * blanket "cooking makes food safe".
    */
   labileAtK?: number;
+  /**
+   * Whose hand put this dose in, by identity path, when it was not the food's
+   * maker: a poison that came in with the salt is the salt's maker's and never
+   * the cook's (food-and-drink D6). Absent ⇒ the food's own maker answers.
+   */
+  maker?: string;
 }
 
 /** One severity rung of a toxin's banded condition. */
@@ -1895,7 +1901,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       )) {
         if (tox.amount <= 0) continue;
         pools[tox.type] = (pools[tox.type] ?? 0) + tox.amount * litres;
-        this.recordToxinMaker(tox.type, payload?.maker);
+        this.recordToxinMaker(tox.type, tox.maker ?? payload?.maker);
       }
       // ⭐ The formed arm records a maker too — a cook who served a
       // spoiled batch that had already made its poison. It never did
@@ -1904,7 +1910,7 @@ export function MetabolicMixin<TBase extends NestingConstructor<Stuff & Vitals>>
       // harmed people and the ledger named nobody.
       for (const tox of payload?.formedToxins ?? []) {
         if (tox.amount <= 0) continue;
-        this.recordToxinMaker(tox.type, payload?.maker);
+        this.recordToxinMaker(tox.type, tox.maker ?? payload?.maker);
       }
       // ⭐ A caustic burns on the way down, by the same path for every mouth:
       // `taste`, `eat`, `drink` and `sip` all arrive here. It is already

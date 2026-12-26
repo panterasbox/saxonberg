@@ -602,7 +602,7 @@ row, so a well going salty can be tasted.
 a `sensation` document (`content/sensations/<word>.yaml`, named by path, served by `SensationCatalogue` as
 `PerceptionApi.sensations()`): a threshold, a curve, and the words it is said in at each strength, unsaid below the first.
 A material says which it brings in g/kg through `MouthfeelMixin`, which only the classes whose members have one compose
-(`BracingDrink`, `PungentHerb`). ⭐ Two are never authored: alcohol's `burn` is worked out from the dose and fat's `rich`
+(`BracingDrink`, `PungentHerb`). (`PinchMixin` is the same shape for what a hand seasons with; see crafting.md § *Seasoning*.) ⭐ Two are never authored: alcohol's `burn` is worked out from the dose and fat's `rich`
 from the nutrient amounts (`BlendLabel.notes`), so no row says either twice. Two more are the food's own temperature:
 `scalding` from `eating.scaldingK` and `stone-cold` under `eating.stoneColdK`, only of a dish whose recipe serves it hot
 (`Recipe.isServedHot`: a plate worked over a fire, unless the row says `servedHot: false`; anything else that says

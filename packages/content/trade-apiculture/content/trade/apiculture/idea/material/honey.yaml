@@ -18,6 +18,7 @@ data:
   smells: [{ aroma: /base-library/aromas/food/honey, strength: 200 }]
   name: honey
   keywords: [honey]
+  pinch: { word: spoonful, grams: 21 }
   appearance: "thick amber honey"
   density: 1420
   thermalConductivity: 0.5

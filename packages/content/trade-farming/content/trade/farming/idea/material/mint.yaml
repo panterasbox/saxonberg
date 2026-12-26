@@ -4,6 +4,7 @@ data:
   smells: [{ aroma: /base-library/aromas/living/green/mint, strength: 1000 }]
   name: mint
   keywords: [mint]
+  pinch: { word: pinch, grams: 1 }
   appearance: "a sprig of fresh mint"
   density: 400
   thermalConductivity: 0.5

@@ -9,3 +9,4 @@ data:
   nutrients: ["fat"]
   specificHeat: 2000
   tastes: [{ type: umami, amount: 0.5 }]
+  pinch: { word: spoonful, grams: 13 }

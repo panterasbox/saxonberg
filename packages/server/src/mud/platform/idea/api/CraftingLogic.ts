@@ -55,6 +55,8 @@ import type {
   WorkedStage,
 } from '../../../lib/craft/Recipe';
 import { RecipeSlot } from '../../../lib/craft/RecipeSlot';
+import { MakeupFold } from '../../../lib/material/MakeupFold';
+import type { PinchMeasure } from '../../../lib/material/Pinch';
 import { Ingredient } from '../../../lib/craft/Ingredient';
 import { Template } from '../../../lib/stuff/Template';
 import {
@@ -108,6 +110,8 @@ import type {
   Landing,
   FitRequest,
   FitOutcome,
+  SeasonRequest,
+  SeasonOutcome,
 } from '../../../api/crafting';
 import { MaterialApi, type MakeupPart } from '../../../api/material';
 import { AppApi } from '../../../api/app';
@@ -116,7 +120,9 @@ import { CLEAN_TIERS } from '../../../lib/cleanliness/Soilable';
 import { CleanserUse } from '../../../lib/cleanliness/CleanserUse';
 import Scrap from '../../thing/Scrap';
 import CommerceMenu from '../../../lib/commerce/Menu';
-import type { BuildContribution } from '../../../lib/craft/ManualBuild';
+import type { BuildContribution, Builds } from '../../../lib/craft/ManualBuild';
+import type { Tangible } from '../../../lib/material/Tangible';
+import type { Composition } from '../../../lib/material/Composition';
 import type { Compounding } from '../../../lib/material/Compounding';
 import { BlendIdentity } from '../../../lib/craft/BlendIdentity';
 import { CraftingApi } from '../../../api/crafting';
@@ -3918,6 +3924,288 @@ async function namedAmong(
   return out;
 }
 
+/** One seasoning's worth in the hand, with everything it brings to the food. */
+interface PinchOf {
+  measure: PinchMeasure;
+  /** *salt*, *wine vinegar*. */
+  name: string;
+  offer: Ingredient;
+  /** What the hand takes, kg: the measure, or the last of it. */
+  kg: number;
+  /** The record of it; its own parts, its load, what is dissolved in it. */
+  brings: BuildContribution;
+  maker: string;
+}
+
+/** What there is to season, and what it is called. */
+type Seasonable =
+  | { kind: 'pool'; slot: BulkSlot; material: Material; name: string }
+  | { kind: 'build'; vessel: Stuff & Builds; index: number; kg: number; name: string }
+  | { kind: 'piece'; piece: Stuff & Tangible & Composition; name: string };
+
+/** The litres `kg` of a material takes up; water's where its row has no density. */
+function litresOf(material: Material | null, kg: number): number {
+  const density = material?.getDensity().rawValue() ?? 0;
+  return (kg / (density > 0 ? density : 1000)) * 1000;
+}
+
+/**
+ * Whether the hand can get at `thing`: not shut away, not in somebody else's
+ * keeping, and not the shop's until it is bought (the craft's own rule,
+ * {@link gatherMatter}).
+ */
+function isToHand(thing: Stuff, actor: Stuff | null): boolean {
+  if (actor === null || !MixinApi.isContainable(thing)) return true;
+  if (thing.reachRefusal(actor) !== null) return false;
+  return !thing
+    .getContainerChain({ shortOf: actor })
+    .some((c) => MixinApi.isPricedOffer(c) || MixinApi.isHeldGoodsShelf(c) || c.isAgent());
+}
+
+/**
+ * What a hand would add of `thing`: `null` when it is no seasoning, `'empty'`
+ * for a sack or a bottle with nothing in it. ⭐ A material says its own pinch;
+ * a sauce has no material and its recipe says it.
+ */
+async function pinchOf(thing: Stuff, recipes: RecipeCatalogue): Promise<PinchOf | 'empty' | null> {
+  const slot = MixinApi.isBulkable(thing) ? BulkableApi.slotFor(thing, undefined) : null;
+  const path = slot?.getMaterialPath() ?? null;
+  if (slot !== null && (path === null || slot.isEmpty())) return 'empty';
+  if (slot === null && !isItemCandidate(thing)) return null;
+  const material = path !== null
+    ? await StuffApi.singleton<Material>(path)
+    : MixinApi.isTangible(thing) ? thing.getMaterial() : null;
+  if (material === null) return null;
+  const offer = new Ingredient(thing, material, slot);
+  const measure = offer.blended
+    ? recipes.getRecipe(slot?.getPayload()?.recipeId ?? '')?.getPinch() ?? null
+    : MixinApi.hasPinch(material) ? material.getPinch() : null;
+  if (measure === null) return null;
+  const units = MixinApi.isStackable(thing) ? thing.getQuantity() : 1;
+  const there = slot !== null
+    ? pourKg(material, slot.available())
+    : MixinApi.isTangible(thing) ? thing.getMass().rawValue() * units : 0;
+  const kg = Math.min(measure.kilograms(), there);
+  if (!(kg > 0)) return 'empty';
+  return {
+    measure,
+    name: slot !== null ? offer.word() : material.getName().toLowerCase(),
+    offer,
+    kg,
+    brings: offer.banked(slot !== null ? litresOf(material, kg) : 0),
+    maker: (slot !== null
+      ? slot.getPayload()?.maker
+      : MixinApi.isCrafted(thing) ? thing.getMaker() : '') ?? '',
+  };
+}
+
+/**
+ * The food in, or that is, `thing`; `null` for a stool, an empty bowl, a cat and
+ * a lake. ⭐ A pot still being filled is seasoned as what is in it: the pinch
+ * goes into the most of it, and is no ingredient of its own that would leave
+ * the pot matching no recipe.
+ */
+async function seasonable(thing: Stuff): Promise<Seasonable | null> {
+  const named = (): string => thing.presentationPhrase().definite();
+  if (MixinApi.isOrganism(thing)) return null;
+  if (MixinApi.isBuildVessel(thing) && !thing.isBuildEmpty()) {
+    let most: { index: number; kg: number } | null = null;
+    for (const [index, c] of thing.getContributions().entries()) {
+      const material = c.materialPath ? await StuffApi.singleton<Material>(c.materialPath) : null;
+      if (material === null || !MixinApi.hasEdibility(material)) continue;
+      const kg = c.kind === 'item' ? c.massKg ?? 0 : bulkPartKg(material, c.measureL);
+      if (kg > (most?.kg ?? 0)) most = { index, kg };
+    }
+    return most === null ? null : { kind: 'build', vessel: thing, ...most, name: named() };
+  }
+  if (MixinApi.isBulkable(thing)) {
+    const slot = BulkableApi.slotFor(thing, undefined);
+    const path = slot?.getMaterialPath() ?? null;
+    if (slot === null || path === null || slot.isEmpty() || !Number.isFinite(slot.available())) return null;
+    const material = await StuffApi.singleton<Material>(path);
+    if (!MaterialApi.blendEdibility(slot.getPayload(), material)) return null;
+    // A dish goes by its recipe's first word (*the stew*), matter by its own name.
+    const word = slot.getPayload()?.keywords?.[0] ?? BlendIdentity.nameOf(slot.getPayload(), material);
+    return { kind: 'pool', slot, material, name: `the ${word.toLowerCase()}` };
+  }
+  if (!isItemCandidate(thing) || !isEdibleMatter(thing)) return null;
+  if (!MixinApi.isTangible(thing) || !MixinApi.isComposition(thing)) return null;
+  const whole = MixinApi.isPortioned(thing) && thing.getPortions() > 1;
+  return { kind: 'piece', piece: thing, name: whole ? `the ${thing.wholeWord()}` : named() };
+}
+
+/** What is in a food that no ingredient names, for {@link stirredIn}. */
+type Steeped = Pick<BulkPayload, 'formedToxins' | 'dissolvedToxins' | 'dissolvedAromatics'>;
+
+/**
+ * What a food is steeped in once the pinch is. ⭐ A dose the seasoning brought is
+ * its maker's and what was there is the cook's, so each is signed before they
+ * meet (D6): poison in the salt names whoever made the salt.
+ */
+function stirredIn(
+  held: Steeped,
+  litres: number,
+  kg: number,
+  cook: string,
+  pinch: PinchOf,
+): Steeped {
+  const comes = pinch.brings.imparted ?? {};
+  const poisoned = (comes.dissolvedToxins?.length ?? 0) + (comes.formedToxins?.length ?? 0) > 0;
+  const signed = (tags: readonly ToxinTag[] | undefined, by: string): ToxinTag[] =>
+    (tags ?? []).map((t) => (poisoned ? { ...t, maker: t.maker ?? by } : t));
+  // By weight, so both sides are counted in the food's own litres: what was in
+  // a gram of salt is in the gram it adds to the bowl.
+  const grows = litres * (pinch.kg / kg);
+  const packed = litresOf(pinch.offer.material, pinch.kg) / grows;
+  const spread = <T extends Concentrate>(tags: readonly T[] | undefined): T[] =>
+    (tags ?? []).map((t) => ({ ...t, amount: t.amount * packed }));
+  const out: Steeped = {};
+  const formed = Concentration.blend(
+    signed(comes.formedToxins, pinch.maker), grows, signed(held.formedToxins, cook), litres);
+  const toxins = Concentration.blend(
+    spread(signed(comes.dissolvedToxins, pinch.maker)), grows, signed(held.dissolvedToxins, cook), litres);
+  const aromas = Concentration.blend(spread(comes.dissolvedAromatics), grows, held.dissolvedAromatics, litres);
+  if (formed.length > 0) out.formedToxins = formed;
+  if (toxins.length > 0) out.dissolvedToxins = toxins;
+  if (aromas.length > 0) out.dissolvedAromatics = aromas;
+  return out;
+}
+
+/**
+ * A makeup with the pinch in it. ⚠ What nothing covers stays uncovered: the ice
+ * water in a drink is no part of its record, and naming it would make a salted
+ * martini a little more *blend*.
+ */
+function makeupWith(
+  material: Material | null,
+  makeup: readonly CompositionEntry[] | undefined,
+  kg: number,
+  pinch: PinchOf,
+): CompositionEntry[] {
+  const path = material?.getTemplatePath() ?? '';
+  const generic = path === GENERIC_MIXED_MATERIAL || path === GENERIC_COOKED_MATERIAL;
+  const fold = new MakeupFold();
+  for (const e of generic ? makeup ?? [] : MaterialApi.makeupOf(material, makeup)) fold.add(e, kg);
+  for (const e of MaterialApi.makeupOf(pinch.offer.material, pinch.brings.makeup)) fold.add(e, pinch.kg);
+  return fold.entries(kg + pinch.kg);
+}
+
+/** The pinch into a pool: a bowl, a pot, a glass. */
+function seasonPool(slot: BulkSlot, material: Material, pinch: PinchOf): void {
+  const { brings } = pinch;
+  // What lives in it, brought up to now before anything is stirred in.
+  const load = new Freshness(slot).load();
+  const pathogens = new Contamination(slot).loads();
+  const held = slot.getPayload() ?? {};
+  const litres = slot.getAmount().rawValue();
+  const kg = pourKg(material, litres);
+  const { formedToxins: _f, dissolvedToxins: _t, dissolvedAromatics: _a, ...rest } = held;
+  slot.setPayload({
+    ...rest,
+    ...stirredIn(held, litres, kg, held.maker ?? '', pinch),
+    makeup: makeupWith(material, held.makeup, kg, pinch),
+  });
+  // By weight, at the density of what is in the bowl. A bowl full to the brim
+  // loses a drop over the side.
+  const swells = litres * (pinch.kg / kg);
+  slot.setAmount(Quantity.of(litres + Math.min(swells, Math.max(0, slot.remaining())), 'L'));
+  if (load > 0 || (brings.freshnessLoad ?? 0) > 0) {
+    new Freshness(slot).stampLoad(Freshness.blendLoads(load, kg, brings.freshnessLoad ?? 0, pinch.kg));
+  }
+  if (!Contamination.isClean(pathogens) || !Contamination.isClean(brings.pathogenLoads)) {
+    new Contamination(slot).stampLoads(Contamination.blend(pathogens, kg, brings.pathogenLoads ?? {}, pinch.kg));
+  }
+}
+
+/** The pinch into a piece: a loaf, a cut, a slice; over a stack, shared out. */
+function seasonPiece(piece: Stuff & Tangible & Composition, pinch: PinchOf): void {
+  const { brings } = pinch;
+  const units = MixinApi.isStackable(piece) ? piece.getQuantity() : 1;
+  const each: PinchOf = { ...pinch, kg: pinch.kg / units };
+  const kg = piece.getMass().rawValue();
+  const litres = litresOf(piece.getMaterial(), kg);
+  const load = MixinApi.isFresh(piece) ? piece.getMicrobialLoad() : 0;
+  const pathogens = MixinApi.isContaminable(piece) ? piece.getPathogenLoads() : {};
+  if (MixinApi.isFresh(piece)) {
+    const held = piece.getImparted();
+    const { formedToxins: _f, dissolvedToxins: _t, dissolvedAromatics: _a, ...rest } = held;
+    const cook = MixinApi.isCrafted(piece) ? piece.getMaker() : '';
+    piece.setImparted({ ...rest, ...stirredIn(held, litres, kg, cook, each) });
+    if (load > 0 || (brings.freshnessLoad ?? 0) > 0) {
+      piece.setMicrobialLoad(Freshness.blendLoads(load, kg, brings.freshnessLoad ?? 0, each.kg));
+    }
+  }
+  if (MixinApi.isContaminable(piece) && !Contamination.isClean(brings.pathogenLoads)) {
+    piece.setPathogenLoads(Contamination.blend(pathogens, kg, brings.pathogenLoads ?? {}, each.kg));
+  }
+  piece.absorbMakeup(MaterialApi.makeupOf(pinch.offer.material, brings.makeup), each.kg, kg);
+  piece.setMass(Quantity.of(kg + each.kg, 'kg'));
+}
+
+/** The pinch into what is banked in a pot nobody has finished with. */
+function seasonBuild(vessel: Stuff & Builds, index: number, kg: number, pinch: PinchOf): void {
+  const c = vessel.getContributions()[index]!;
+  const { brings } = pinch;
+  const material = c.materialPath ? MaterialApi.materials().peek(c.materialPath) : null;
+  vessel.reviseContribution(index, {
+    ...c,
+    ...(c.kind === 'item' ? { massKg: kg + pinch.kg } : { measureL: c.measureL * ((kg + pinch.kg) / kg) }),
+    makeup: makeupWith(material, c.makeup, kg, pinch),
+    freshnessLoad: Freshness.blendLoads(c.freshnessLoad ?? 0, kg, brings.freshnessLoad ?? 0, pinch.kg),
+    pathogenLoads: Contamination.blend(c.pathogenLoads ?? {}, kg, brings.pathogenLoads ?? {}, pinch.kg),
+    // ⚠ The pot is nobody's dish yet: its own doses are signed by the cook who finishes it.
+    imparted: { ...c.imparted, ...stirredIn(c.imparted ?? {}, litresOf(material, kg), kg, '', pinch) },
+  });
+}
+
+/**
+ * ⭐⭐ **A pinch into a food that is made** (food-and-drink D32). See
+ * {@link CraftingApi.season}. By weight, both ways: what leaves the sack is
+ * what the food gains. The dish stays its cook's, its grade and its name with
+ * it, and nothing here says *too much*: a tongue does, because salt's own
+ * liking turns past its peak.
+ */
+async function seasonImpl({ food, seasoning }: SeasonRequest): Promise<SeasonOutcome> {
+  const word = seasoning.word.trim();
+  if (word === '' && seasoning.stuff.length === 0) return { ok: false, reason: 'no-seasoning-named' };
+  const target = await seasonable(food);
+  if (target === null) {
+    return { ok: false, reason: 'cannot-be-seasoned', facts: { what: food.presentationPhrase().indefinite() } };
+  }
+  const actor = (ExecutionContextApi.getActingAuthor() ?? null) as Stuff | null;
+  const recipes = await requireCatalogue();
+  let pinch: PinchOf | null = null;
+  let wrong: Stuff | null = null;
+  for (const thing of seasoning.stuff) {
+    if (thing === food || thing.isDestroyed()) continue;
+    if (!isToHand(thing, actor)) continue;
+    const found = await pinchOf(thing, recipes);
+    if (found === null) wrong ??= thing;
+    else if (found !== 'empty') {
+      pinch = found;
+      break;
+    }
+  }
+  if (pinch === null) {
+    return wrong !== null
+      ? { ok: false, reason: 'not-a-seasoning', facts: { what: wrong.presentationPhrase().indefinite() } }
+      : { ok: false, reason: 'seasoning-not-in-reach', facts: { what: word } };
+  }
+  // Its heat first: a pot on the hob has gone on cooking since anybody looked,
+  // and what goes in now was not in it.
+  if (MixinApi.isThermal(food)) food.getTemperature();
+  if (target.kind === 'pool') seasonPool(target.slot, target.material, pinch);
+  else if (target.kind === 'build') seasonBuild(target.vessel, target.index, target.kg, pinch);
+  else seasonPiece(target.piece, pinch);
+  const { slot, stuff } = pinch.offer;
+  if (slot !== null) {
+    BulkableApi.transfer(slot, null, { kind: 'measure', litres: litresOf(pinch.offer.material, pinch.kg), mode: 'lenient' });
+  } else if (MixinApi.isTangible(stuff)) {
+    await stuff.lighten(pinch.kg / (MixinApi.isStackable(stuff) ? stuff.getQuantity() : 1));
+  }
+  return { ok: true, facts: { measure: pinch.measure.word, seasoning: pinch.name, food: target.name } };
+}
+
 /** The craft-resolve algorithm. See {@link CraftingApi.craft}. */
 async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
   const catalogue = await requireCatalogue();
@@ -5985,6 +6273,12 @@ export class CraftingLogic extends ApiLogic {
   @CallSecurity(CraftingApiCallers)
   public async mintFromBuild(request: BuildMintRequest): Promise<CraftOutcome> {
     return mintFromBuildImpl(request);
+  }
+
+  /** See {@link CraftingApi.season}. */
+  @CallSecurity(CraftingApiCallers)
+  public async season(request: SeasonRequest): Promise<SeasonOutcome> {
+    return seasonImpl(request);
   }
 
   /** See {@link CraftingApi.repair}. */

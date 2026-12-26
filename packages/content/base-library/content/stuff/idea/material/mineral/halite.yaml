@@ -12,6 +12,7 @@
 class: /platform/idea/material/EdibleSalt
 data:
   tastes: [{ type: salty, amount: 1000 }]
+  pinch: { word: pinch, grams: 3 }
   name: rock salt
   keywords: [halite, "rock salt", salt]
   appearance: glassy grey-pink rock salt

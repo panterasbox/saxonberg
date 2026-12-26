@@ -29,6 +29,7 @@ data:
   smells: [{ aroma: /base-library/aromas/food/sugar/caramel, strength: 200 }]
   name: maple syrup
   keywords: [maple-syrup, syrup, maple]
+  pinch: { word: spoonful, grams: 20 }
   appearance: clear amber, thick and slow off a spoon
   density: 1330
   specificHeat: 2800

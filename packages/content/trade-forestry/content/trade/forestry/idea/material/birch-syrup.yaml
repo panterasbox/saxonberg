@@ -29,6 +29,7 @@ data:
   smells: [{ aroma: /base-library/aromas/food/sugar/caramel, strength: 200 }]
   name: birch syrup
   keywords: [birch-syrup, syrup, birch]
+  pinch: { word: spoonful, grams: 20 }
   appearance: dark as treacle, almost savoury at the edge
   density: 1330
   specificHeat: 2800

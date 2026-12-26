@@ -1,0 +1,46 @@
+# ⭐ `season <food> with <seasoning>` (food-and-drink D32): a pinch of salt in
+# somebody's stew. Innate: every person has it, anywhere.
+# ⚠ Both are OPTIONAL so the answer to their absence is ours to say: a required
+# arg with no default fails in silence. And it takes several things, so that a
+# sack and a crust of salt side by side are both simply salt.
+verbs: [season]
+category: crafting
+controller: /platform/idea/cmd/crafting/SeasonController
+description: "Add a pinch of salt, a splash of vinegar, a spoonful of honey to food"
+help: |
+  `season <food> with <seasoning>` puts a little of it in: `season stew with
+  salt`. How much is a hand's measure and the seasoning's own: a **pinch** of
+  salt, a **splash** of vinegar or oil, a **spoonful** of sugar or honey. Do
+  it again for more.
+
+  Any food in reach: a bowl, a pot still on the fire, a loaf, one slice of a
+  pizza or the whole of it. What you put in is cooked with the rest if the
+  food goes on cooking.
+
+  `taste` as you go. Nothing tells you when you have added enough, and
+  nothing takes it out again. It is still the dish of whoever cooked it.
+examples:
+  - cmd: season stew with salt
+    note: A pinch goes in
+  - cmd: season soup with vinegar
+    note: A splash, for sharpness
+validators:
+  - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresConscious
+  - /lib/command/validators/requiresEmbodied
+args:
+  - name: food
+    type: object
+    required: false
+    scope: "~reachable"
+    # The model says what can be seasoned: *You can't season a stool.*
+    requires: any
+    validators:
+      - /lib/command/validators/canReach
+  - name: seasoning
+    type: objects
+    required: false
+    prepositionRequired: true
+    prepositions: [with]
+    scope: ["~reachable"]
+    requires: any

@@ -9,6 +9,7 @@ data:
   smells: [{ aroma: /base-library/aromas/food/sugar, strength: 30 }]
   name: raw liquor
   keywords: [raw-liquor, liquor, sugar, syrup]
+  pinch: { word: spoonful, grams: 18 }
   appearance: thin and brown, a scum rising on it
   tags: ["liquid", "food", "raw-liquor"]
   solidsKgPerL: 0.6

@@ -195,6 +195,7 @@ import type { Respiration } from '../lib/respiration/Respiration';
 import type { Radioactivity } from '../lib/material/Radioactivity';
 import type { Odor } from '../lib/material/Odor';
 import type { Mouthfeel } from '../lib/material/Mouthfeel';
+import type { Pinch } from '../lib/material/Pinch';
 import type { Combustion } from '../lib/material/Combustion';
 import type { Fusion } from '../lib/material/Fusion';
 import type { Volatility } from '../lib/material/Volatility';
@@ -2200,6 +2201,11 @@ export class MixinApi {
   @CallSecurity(SecurityPolicies.Public)
   public static hasMouthfeel(obj: Stuff): obj is Stuff & Mouthfeel {
     return this.hasMixin(obj, Mixins.Mouthfeel);
+  }
+
+  @CallSecurity(SecurityPolicies.Public)
+  public static hasPinch(obj: Stuff): obj is Stuff & Pinch {
+    return this.hasMixin(obj, Mixins.Pinch);
   }
 
   public static hasRadioactivity(obj: Stuff): obj is Stuff & Radioactivity {

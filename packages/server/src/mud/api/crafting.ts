@@ -30,6 +30,8 @@ import type { WashOutcome, WashSpec } from '../lib/cleanliness/Soilable';
 import type { Grade } from '../lib/craft/Grade';
 import type { BuildContribution, BuildMethod } from '../lib/craft/ManualBuild';
 import type { BuildHeat } from '../lib/craft/Recipe';
+import type { ActOutcome, ActRefusal } from '../lib/craft/ActPlan';
+import type { PinchWord } from '../lib/material/Pinch';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { CraftingLogic } from '../platform/idea/api/CraftingLogic';
@@ -37,6 +39,8 @@ import JointCatalogue from '../platform/idea/catalogue/JointCatalogue';
 import FormCatalogue from '../platform/idea/catalogue/FormCatalogue';
 import { fileURLToPath } from 'url';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import type { BulkPayload } from '../lib/bulk/Bulkable';
 import type Material from '../lib/material/Material';
 import type RecipeCatalogue from '../platform/idea/catalogue/RecipeCatalogue';
@@ -105,6 +109,26 @@ export interface CraftRequest {
    */
   target?: Stuff;
 }
+
+/**
+ * `season <food> with <seasoning>` (food-and-drink D32): the food, and the word
+ * the person used for the seasoning with everything in reach that answers to
+ * it. Whoever does it is the one acting, never passed.
+ */
+export interface SeasonRequest {
+  food: Stuff;
+  /** `word` is `''` when nothing was named. */
+  seasoning: { word: string; stuff: readonly Stuff[] };
+}
+
+/** What a seasoning came to, or the reason it did not; the reason's row has the words. */
+export type SeasonOutcome =
+  /** *a pinch* of *salt*, to *the stew*. */
+  | ActOutcome<{ measure: PinchWord; seasoning: string; food: string }>
+  | ActRefusal<'no-seasoning-named'>
+  | ActRefusal<'seasoning-not-in-reach', { what: string }>
+  | ActRefusal<'not-a-seasoning', { what: string }>
+  | ActRefusal<'cannot-be-seasoned', { what: string }>;
 
 /** Why a craft was infeasible (rendered diegetically by the controller). */
 export type CraftDeclineReason =
@@ -661,6 +685,17 @@ export class CraftingApi {
     request: BuildMintRequest,
   ): Promise<CraftOutcome> {
     return logic().mintFromBuild(request);
+  }
+
+  /**
+   * ⭐ A pinch, a spoonful or a splash of a seasoning goes into a food that is
+   * already made: a pot, a bowl, a loaf, a slice. What the seasoning loses the
+   * food gains, by weight, and the dish stays its cook's. See
+   * {@link CraftingLogic.season}.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/cmd/crafting/SeasonController'))
+  public static async season(request: SeasonRequest): Promise<SeasonOutcome> {
+    return logic().season(request);
   }
 
   /**

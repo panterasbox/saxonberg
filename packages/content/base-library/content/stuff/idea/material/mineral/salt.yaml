@@ -26,6 +26,8 @@ data:
   # ⭐ One pour of it: a level teaspoon, which is what a hand gives (food-and-
   # drink R14). A loaf wants about two.
   servingKg: 0.006
+  # What `season` takes: a cook's pinch, three fingers of it.
+  pinch: { word: pinch, grams: 2 }
   # ⭐ No spoilage figures: `EdibleSalt` is not perishable. A dry salt has no
   # water a microbe can use (a_w ≈ 0.15, far under the 0.60 growth floor) —
   # which is exactly why salting other food works.
