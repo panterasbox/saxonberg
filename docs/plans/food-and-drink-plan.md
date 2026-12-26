@@ -1717,6 +1717,9 @@ feeds 33 (it was 112 g and 48); a **dog loaf** is a third of a kilo, 44 g a slic
 everything else the full name. No roast row ships yet: today's roasts are dishes. Cookies: `portionNoun: cookie`, `division: neat`, and a name like *batch of cookies*, so one is *a cookie*. ⚠ `look` says *It is in twelve cookies.* of them: wants a line.
 *For W16:* a bite of a meal is `takeBite`; `portionPhrase()` is *a slice of red pizza*; `getPortionsLeft()` 0 or a destroyed whole is an empty plate. *For W18:* nothing left ⇒ the thing is gone, so a room is *owed* when no `Portioned` stands on its surface.
 
+**Lead, after W7 (2026-12-26).** W8 and W9 go to one agent: two commits, one verification (both edit the food's record and its rates; `test:near` alone cost 59 minutes in W7). The three wire
+drives W7 edited and never ran (two dairy, controller-liquidity) and the sanitation step W3 edited → run once each in **W19**, on their own worlds, before the food drive.
+
 **W8 — seasoning.** D32, D33. *Files:* `season.yaml`, `SeasonController.ts` + its controller row,
 `S/api/crafting.ts`, `CraftingLogic.season`, `Edibility.ts`, material rows, reason rows, the help topic. *Tests:*
 `season.test` (pool and solid; maker unchanged; every refusal). *Depends on:* W2. *Independent of:* W4–W7.
