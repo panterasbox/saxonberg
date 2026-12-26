@@ -16,6 +16,31 @@
 > needs reconciling with shipped consented PvP)
 > **Size:** a build
 
+## ⭐⭐⭐ Checked in again: evil is a realm, Law and Chaos is the live axis (owner, 2026-12-26) **[supersedes below where it disagrees]**
+
+**Decided.** The owner: *"I dont want players ever doing evil, ever. Like evil should be limited to NPCs and even then I
+envision the evil content in the game to be like a whole separate other realm with its own institutions. but none of that
+is anywhere near the top of my priority list. I'm not building a game for evil people."*
+
+- **A player's act is never evil.** This tightens A2: a player's act does not feed an evil force. A murder is a crime,
+  for the courts and the people who saw it. ⚠ The dark-god arc and *drift toward Moloch* (here and in the
+  [story bible](../../story-bible.md)) need revisiting against this.
+- **Evil is a separate realm with its own institutions**, NPC-only, low priority (the bible's Ordinance is its shape).
+- **The chaotic-lawful axis is fair game.** Neutrality in acts is probably right; the owner is unsure about neutral
+  versus good *players*.
+
+**Up for grabs.** The owner: *"its up for grabs still what good vs evil really even means as well as chaotic vs lawful,
+in the context of our little experiment."* **Proposed, not ruled:**
+
+- **Good is the premise**, so it is not measured. Neutral on that axis belongs to animals and weather.
+- **Evil is the Compact's machinery with the consent taken out**: no say and no exit.
+- **Lawful**: a fair process is what makes a result right, even one I hate. **Chaotic**: no process outranks the person
+  in front of me. **Neutral**: it depends on the case. The Compact needs both (courts and votes; juries, free exit and a
+  license anyone may fork).
+- **Most acts say nothing about the axis; a dilemma does** (keeping a promise that has started to hurt someone).
+- **A trope may carry a square of the grid.** The owner does not mind the idea but doubts it works the way they want
+  alignment to work. No shipped beat records defying a rule, so the chaotic side has little to read.
+
 ## ⭐⭐⭐⭐ What alignment is — no evil people, sides, and evil as the Other (owner, 2026-11-28) **[DECIDED]**
 
 The owner, revisiting it: *"I'm still not sure what exactly alignment does or how it works in our
