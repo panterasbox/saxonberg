@@ -98,8 +98,6 @@ const RegistryWideReaders = SecurityPolicies.AnyOf(
   // the soak's audit — so a declaration's `rebuild` may walk a mixin bucket
   // and nothing else that answers a narrow read may.
   SecurityPolicies.FromTemplateMethod('/platform/idea/api/kept', 'rebuild'),
-  // Where an institution actually has a branch (custodian validation).
-  SecurityPolicies.FromTemplateMethod('/platform/idea/api/banking', 'branchOf'),
   // The labour market's three: the business roster, who works at one,
   // and finding an organization by what somebody typed.
   SecurityPolicies.FromTemplateMethod(

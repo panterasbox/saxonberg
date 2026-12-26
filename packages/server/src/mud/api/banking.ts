@@ -854,8 +854,8 @@ export class BankingApi {
   /**
    * The first **live branch** of `bank` (an institution key), or null
    * when no branch of it is standing. The custodian-validation and
-   * transfer paths' one question about where an institution actually is;
-   * memoized per institution behind the face.
+   * transfer paths' one question about where an institution actually is,
+   * kept by the counters as they stand up and go.
    */
   public static branchOf(bank: string): (Stuff & Bank) | null {
     return logic().branchOf(bank);

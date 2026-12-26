@@ -31,6 +31,7 @@ import {
 } from "../../security/__tests__/test-setup";
 import {
   installBankingHarness,
+  rewarmAccounts,
   teardownBankingHarness,
   asModule,
   DOOR_CALLERS,
@@ -63,7 +64,10 @@ function withRows(rows: Record<string, string>): void {
 }
 
 describe("the floor (D3)", () => {
-  beforeEach(() => installBankingHarness());
+  beforeEach(async () => {
+    installBankingHarness();
+    await rewarmAccounts();
+  });
   afterEach(() => teardownBankingHarness());
 
   it("⭐ refuses a posting that would take a real account below zero — whole, at the chokepoint, cache untouched", async () => {
@@ -247,8 +251,9 @@ function seatGovernor(seated = true): void {
 }
 
 describe("the override (D9)", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     installBankingHarness();
+    await rewarmAccounts();
     seatGovernor();
   });
   afterEach(() => teardownBankingHarness());
@@ -284,8 +289,9 @@ describe("the override (D9)", () => {
 });
 
 describe("the retirement — the override's inverse (test-world-lifecycle D10)", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     installBankingHarness();
+    await rewarmAccounts();
     seatGovernor();
   });
   afterEach(() => teardownBankingHarness());

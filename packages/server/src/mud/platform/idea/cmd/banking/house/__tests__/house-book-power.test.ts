@@ -31,6 +31,7 @@ import { OrganizationMixin } from "../../../../../../lib/employment/Organization
 import { installV1QuantityMarshallers } from "../../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers";
 import {
   installBankingHarness,
+  rewarmAccounts,
   teardownBankingHarness,
   asModule,
   DOOR_CALLERS,
@@ -121,7 +122,7 @@ beforeEach(async () => {
   row.balance = 0;
   row.currency = BankingApi.compactCurrency();
   await row.save();
-  await AccountBalance.warm();
+  await rewarmAccounts();
   makeStuffAtPath(() => new Utility(), HOUSE_KEY).setName("Terminus Power");
   captured = [];
   now = 5 * DAY + 10;

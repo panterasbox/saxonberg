@@ -8,11 +8,11 @@ import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { Currency, BankingApi } from "../../../api/banking";
 import { Money } from "../Money";
-import AccountBalance from "../AccountBalance";
 import { Collections } from "../../../../backend/PersistenceManager";
 import {
   col,
   installBankingHarness,
+  rewarmAccounts,
   teardownBankingHarness,
   asModule,
   DOOR_CALLERS,
@@ -46,8 +46,8 @@ describe("AccountBalance — rebuild from log", () => {
 
     // Drop the materialized rows + warm cache: only the ledger survives.
     col(Collections.BankAccounts).clear();
-    AccountBalance._resetForTesting();
-    expect(BankingApi.balanceOf(A).minor).toBe(0); // cold cache
+    await rewarmAccounts();
+    expect(BankingApi.balanceOf(A).minor).toBe(0); // the index follows its rows
 
     const rebuilt = await BankingApi.rebuildBalance(A);
     expect(rebuilt.minor).toBe(before);

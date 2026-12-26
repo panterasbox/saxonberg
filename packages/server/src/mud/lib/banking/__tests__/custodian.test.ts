@@ -24,6 +24,7 @@ import { AppApi } from "../../../api/app";
 import { AppSettingKeys } from "../../config/AppSettings";
 import {
   installBankingHarness,
+  rewarmAccounts,
   teardownBankingHarness,
   col,
   asModule,
@@ -62,8 +63,9 @@ async function seedRow(fields: {
   row.isPrimary = true;
   row.isActive = true;
   row.balance = fields.balance ?? 0;
+  row.currency = BankingApi.compactCurrency();
   await row.save();
-  AccountBalance.putCached(fields.accountId, row.balance);
+  await rewarmAccounts();
 }
 
 function storedRow(accountId: string): Record<string, unknown> | undefined {
@@ -137,15 +139,10 @@ describe("ensureVenueAccount — the custodian gate (institution keys)", () => {
 
 /**
  * Drive the boot restamp the way production does since the boot()
- * retirement: `CentralBank.onCreate` (warms the two caches, then
+ * retirement: `CentralBank.onCreate` (warms the supply, then
  * runs the gate-widened `BankingLogic.restampCustodians`).
  */
 async function runBootRestamp(): Promise<void> {
-  // This suite targets the RESTAMP pass over deliberately-legacy
-  // fixture rows (no currency); the two cache warms would refuse such
-  // rows and have their own suites, so stub them out of the drive.
-  vi.spyOn(AccountBalance, "warm").mockResolvedValue(undefined as never);
-  vi.spyOn(SupplyAggregate, "warm").mockResolvedValue(undefined as never);
   const cb =
     StuffApi.findByTemplatePath<CentralBank>("/platform/idea/CentralBank") ??
     makeStuffAtPath(() => new CentralBank(), "/platform/idea/CentralBank");

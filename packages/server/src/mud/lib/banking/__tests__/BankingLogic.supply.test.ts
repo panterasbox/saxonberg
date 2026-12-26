@@ -11,11 +11,12 @@ import "../../../../test-bootstrap";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { Currency, BankingApi } from "../../../api/banking";
 import { Money } from "../Money";
-import AccountBalance from "../AccountBalance";
 import SupplyAggregate from "../SupplyAggregate";
 import { Collections } from "../../../../backend/PersistenceManager";
 import {
   col,
+  heldAccountIds,
+  heldBalance,
   installBankingHarness,
   teardownBankingHarness,
   asModule,
@@ -25,7 +26,7 @@ import {
 /** Σ over every materialized account balance. */
 function sumBalances(): number {
   let total = 0;
-  for (const row of AccountBalance.cached().values()) total += row.balance;
+  for (const id of heldAccountIds()) total += heldBalance(id);
   return total;
 }
 

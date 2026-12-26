@@ -42,6 +42,7 @@ import type { Stackable } from "../stuff/Stackable";
 // eslint-disable-next-line no-restricted-imports -- the F4 branch face: a bank's deposit()/withdraw() forward into the banking logic singleton exactly as the api/banking facade does (the Combustible/Energized precedent)
 import { BankingLogic } from "../../platform/idea/api/BankingLogic";
 import { BankingApi } from '../../api/banking';
+import { KeptApi } from '../../api/kept';
 
 /**
  * The banking subsystem's own gate — admits the `BankingApi` face and the
@@ -135,6 +136,7 @@ export function BankMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
     /** The bank's corpo (CorpoApi's dictionary is stood at boot). */
     public setCorpoKey(value: string): void {
       this.corpoKey = value;
+      KeptApi.touch(this as unknown as Stuff);
     }
 
     public getCorpo(): CorpoDescriptor | null {

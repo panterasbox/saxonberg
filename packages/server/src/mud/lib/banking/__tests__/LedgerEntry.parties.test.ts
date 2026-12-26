@@ -12,7 +12,7 @@ import AccountBalance from '../AccountBalance';
 import LedgerEntry from '../LedgerEntry';
 import { Idea } from '../../stuff/Idea';
 import { makeStuffAtPath } from '../../security/__tests__/test-setup';
-import { col, installBankingHarness, teardownBankingHarness } from './banking-test-harness';
+import { col, installBankingHarness, rewarmAccounts, teardownBankingHarness } from './banking-test-harness';
 
 const ADA = '/platform/agent/Avatar/ada';
 const BO = '/platform/agent/Avatar/bo';
@@ -41,7 +41,7 @@ describe('a ledger leg names its people and its act (tropes D1/D6)', () => {
   it('a transfer between two players carries both parties, heldBefore and the act', async () => {
     const a = await open(ADA);
     const b = await open(BO);
-    await AccountBalance.warm();
+    await rewarmAccounts();
     await BankingApi.mint(a, Money.of(400, CUR()), 'seed');
     const ada = makeStuffAtPath(() => new Person(), ADA, ADA);
     await ExecutionContextApi.runRoot(ada, 'pay', () =>
@@ -62,7 +62,7 @@ describe('a ledger leg names its people and its act (tropes D1/D6)', () => {
 
   it('a mint leg has no paying party', async () => {
     const a = await open(ADA);
-    await AccountBalance.warm();
+    await rewarmAccounts();
     await BankingApi.mint(a, Money.of(50, CUR()), 'seed');
     const leg = [...col('bank_ledger').values()].find((r) => r.kind === 'mint')!;
     expect(leg.fromParty).toBe('');

@@ -89,12 +89,6 @@ D1 | packages/server/src/mud/api/standing.ts | StandingApi.rollOf | User.find | 
 M2 | packages/server/src/mud/api/stuff.ts | StuffApi.registryReadStats | registryReads.values() | LEGIT | registry read stats (admin)
 D3 | packages/server/src/mud/lib/advancement/Advancement.ts | AdvancementMixin.transcriptEntries | TranscriptEntry.find | FP | query is {owner[,discipline]}, indexed
 M1 | packages/server/src/mud/lib/archetype/Archetype.ts | Archetype.effectiveRows | allRecipes | sweep-5 | bounded (census FINE): scans every recipe for one industry; content-bounded
-D1 | packages/server/src/mud/lib/banking/AccountBalance.ts | AccountBalance.warm | AccountBalance.find | LEGIT | boot warm builds the kept balance index
-M2 | packages/server/src/mud/lib/banking/AccountBalance.ts | AccountBalance.cached | index.entries() | FP | ACCESSOR of the warmed index
-M2 | packages/server/src/mud/lib/banking/AccountBalance.ts | AccountBalance.cachedOverdraftByCurrency | entries.values() | LEGIT | conservation audit overdraft
-M2 | packages/server/src/mud/lib/banking/AccountBalance.ts | AccountBalance.cachedOverdraftByCurrency | index.entries() | LEGIT | conservation audit overdraft
-M2 | packages/server/src/mud/lib/banking/AccountBalance.ts | AccountBalance.cachedTotalsByCurrency | entries.values() | LEGIT | conservation audit totals (could be running sums)
-M2 | packages/server/src/mud/lib/banking/AccountBalance.ts | AccountBalance.cachedTotalsByCurrency | index.entries() | LEGIT | conservation audit totals (could be running sums)
 M2 | packages/server/src/mud/lib/banking/Currency.ts | Currency.all | _records.values() | FP | fixed currency vocabulary
 M2 | packages/server/src/mud/lib/banking/Currency.ts | Currency.bySign | _records.values() | FP | fixed currency vocabulary
 M2 | packages/server/src/mud/lib/banking/Currency.ts | Currency.of | _records.keys() | FP | fixed currency vocabulary
@@ -155,9 +149,7 @@ D1 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | restampCustodia
 D2 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | bumpSupply | SupplyAggregate.find | FP | bank_supply holds ~one row (schema: no index needed)
 D2 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | repairCopies | AccountBalance.find | LEGIT | repair of copies (unindexed currency, repair-only)
 D2 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | repairCopies | SupplyAggregate.find | LEGIT | repair; bank_supply is one row per currency
-M1 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | branchOfImpl | findByMixin | sweep-5 | bounded (census FINE): scans the BankMixin bucket for one bank key; handful of banks
 M1b | packages/server/src/mud/platform/idea/api/BankingLogic.ts | liveCoinOf | findAllByTemplatePath | FP | trie keyed lookup of the coin row
-M2 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | indexedAccounts | for-of index | sweep-2 | census HOT (per-command:pay/bank/buy/payroll (every account-by-owner/id lookup)); keep: secondary maps owner→ids and owner+bank→id kept by AccountBalance.save; use index.get(id) for byId
 M3 | packages/server/src/mud/platform/idea/api/BankingLogic.ts | bootAuditImpl | Currency.all() | FP | fixed currency vocabulary
 M3 | packages/server/src/mud/platform/idea/api/CardLogic.ts | CardLogic.list | resolveRegistry().list() | FP | per-interactive card list (keyed)
 D4 | packages/server/src/mud/platform/idea/api/CmsLogic.ts | CmsLogic.holdsReadably | DocumentApi.foldersUnder | FP | skip-scan over path index

@@ -15,7 +15,7 @@ import type {
   BootAuditReport,
   EscrowHoldResult,
 } from "../../../lib/banking/LedgerEntry";
-import AccountBalance, { type AccountMeta } from "../../../lib/banking/AccountBalance";
+import AccountBalance, { type AccountEntry } from "../../../lib/banking/AccountBalance";
 import SupplyAggregate from "../../../lib/banking/SupplyAggregate";
 import { Account } from "../../../lib/banking/Account";
 import { Money } from "../../../lib/banking/Money";
@@ -48,6 +48,7 @@ import type { DrawResult, IndemnifyRequest, IndemnifyResult } from "../../../api
 import { AppSettingKeys } from "../../../lib/config/AppSettings";
 import { WorldClockApi } from "../../../api/worldclock";
 import { PersistApi } from "../../../api/persist";
+import { KeptApi, type KeptDeclaration } from "../../../api/kept";
 import {
   ExecutionContextApi,
   OMNI_SCOPE,
@@ -93,6 +94,11 @@ const BankCallers = SecurityPolicies.AnyOf(
 const BankingBootCallers = SecurityPolicies.AnyOf(
   BankingApiCallers,
   SecurityPolicies.FromTemplate("/platform/idea/CentralBank"),
+);
+
+/** The kept accounts and branches — this logic's own reads and writes. */
+const BankingLogicOnly = SecurityPolicies.FromModule(
+  "/platform/idea/api/BankingLogic#BankingLogic",
 );
 
 /** Persistence is a no-op unless Mongo is connected (tests, pre-boot). */
@@ -143,7 +149,7 @@ function bumpScopedBalance(
  * their own session's plays.
  */
 function balanceMinor(accountId: string): number {
-  const base = AccountBalance.cachedBalance(accountId);
+  const base = accountEntry(accountId)?.balance ?? 0;
   const scope = currentCircleScope();
   if (scope === null) return base;
   return base + (scopedBalanceOverlay.get(scope)?.get(accountId) ?? 0);
@@ -194,7 +200,7 @@ function actingActorKey(): string {
  */
 function partyOf(accountId: string): string {
   if (Account.isSentinel(accountId)) return "";
-  return AccountBalance.cached().get(accountId)?.row?.owner ?? "";
+  return accountEntry(accountId)?.row.owner ?? "";
 }
 
 /**
@@ -224,43 +230,113 @@ async function ownerOfAccount(accountId: string): Promise<string> {
 }
 
 /**
- * ⭐ The accounts the warmed index holds that match `pick`, as fresh rows —
- * or `null` when the index cannot answer (never warmed, or an entry it has
- * not seen saved), and the caller asks the database (db-performance H2).
- * Every account row is written through `AccountBalance.save`, which keeps
- * the index's copy current, so a payroll or a deposit no longer pays a
- * round trip to learn which accounts a person holds.
+ * ⭐ What the kept index holds of one account, or undefined for one no row
+ * stands for (and for every account while there is no database). Sync: the
+ * posting path never awaits a round trip to learn a balance or a currency.
  */
-function indexedAccounts(pick: (id: string, row: AccountMeta) => boolean): AccountBalance[] | null {
-  const index = AccountBalance.cached();
-  if (index.size === 0) return null;
+function accountEntry(accountId: string): AccountEntry | undefined {
+  if (!active()) return undefined;
+  return KeptApi.value(BankingLogic.ACCOUNTS, accountId);
+}
+
+/** Both account indexes standing — awaited wherever an act can still await. */
+async function accountsStanding(): Promise<void> {
+  if (!active()) return;
+  await KeptApi.ready(BankingLogic.ACCOUNTS);
+  await KeptApi.ready(BankingLogic.ACCOUNTS_BY_OWNER);
+}
+
+/** The accounts under one of `ACCOUNTS_BY_OWNER`'s keys, as fresh rows. */
+async function accountsUnder(key: string): Promise<AccountBalance[]> {
+  if (!active()) return [];
+  await accountsStanding();
   const out: AccountBalance[] = [];
-  for (const [id, entry] of index) {
-    if (!entry.row) return null;
-    if (!pick(id, entry.row)) continue;
-    const r = new AccountBalance();
-    if (entry.row._id) r._id = entry.row._id;
-    r.accountId = id;
-    r.owner = entry.row.owner;
-    r.bank = entry.row.bank;
-    r.bankPath = entry.row.bankPath;
-    r.corpoKey = entry.row.corpoKey;
-    r.isPrimary = entry.row.isPrimary;
-    r.isActive = entry.row.isActive;
-    r.balance = entry.balance;
-    r.currency = entry.currency;
-    out.push(r);
+  for (const id of KeptApi.members(BankingLogic.ACCOUNTS_BY_OWNER, key)) {
+    const row = accountRow(id);
+    if (row !== null) out.push(row);
   }
   return out;
 }
 
-/** Find every account owned by `ownerKey`. */
-async function accountsOfImpl(ownerKey: string): Promise<AccountBalance[]> {
-  if (!active()) return [];
-  return (
-    indexedAccounts((_id, row) => row.owner === ownerKey) ??
-    AccountBalance.find<AccountBalance>({ owner: ownerKey })
+/** One account's row, built from what the index holds of it. */
+function accountRow(accountId: string): AccountBalance | null {
+  const entry = accountEntry(accountId);
+  if (entry === undefined) return null;
+  const r = new AccountBalance();
+  if (entry.row._id) r._id = entry.row._id;
+  r.accountId = accountId;
+  r.owner = entry.row.owner;
+  r.bank = entry.row.bank;
+  r.bankPath = entry.row.bankPath;
+  r.corpoKey = entry.row.corpoKey;
+  r.isPrimary = entry.row.isPrimary;
+  r.isActive = entry.row.isActive;
+  r.balance = entry.balance;
+  r.currency = entry.currency;
+  return r;
+}
+
+/**
+ * ⚠ **A currency-less row throws**: the world never runs on money whose
+ * currency nobody knows. At boot this fails fast and harmlessly — the deploy
+ * order is stop → migrate → deploy → start.
+ */
+function mustHaveCurrency(r: AccountBalance): AccountBalance {
+  if (r.currency) return r;
+  throw new Error(
+    `BankingLogic: account '${r.accountId}' has no currency — ` +
+      `this database predates the currency build and must be migrated ` +
+      `first (packages/server/scripts/migrate-currency.ts --apply)`,
   );
+}
+
+/** The keys an account sits under: everybody's, its owner's, and its owner's at its bank. */
+function keysOfAccount(row: { owner: string; bank: string }): readonly string[] {
+  return ["", `o:${row.owner}`, `ob:${row.owner}|${row.bank}`];
+}
+
+/**
+ * ⭐ Save an account's row and keep both indexes current — the ONE way an
+ * account row is written. The balance the index holds stays: a posting keeps
+ * it fresher than any row an earlier read handed out. `posted` says this row
+ * IS the posting (or its repair), so its balance and currency are the new
+ * ones; a row the index has never seen brings its own.
+ */
+async function saveAccount(row: AccountBalance, posted = false): Promise<void> {
+  await row.save();
+  const held = posted ? undefined : accountEntry(row.accountId);
+  keepAccount(row, held?.balance ?? row.balance, held?.currency || row.currency);
+}
+
+/** Write one account into both indexes. */
+function keepAccount(row: AccountBalance, balance: number, currency: string): void {
+  KeptApi.set(BankingLogic.ACCOUNTS, row.accountId, { balance, currency, row: row.meta() });
+  KeptApi.set(BankingLogic.ACCOUNTS_BY_OWNER, row.accountId, keysOfAccount(row));
+}
+
+/** Take one account out of both indexes (its row is deleted). */
+function dropAccount(accountId: string): void {
+  KeptApi.drop(BankingLogic.ACCOUNTS, accountId);
+  KeptApi.drop(BankingLogic.ACCOUNTS_BY_OWNER, accountId);
+}
+
+/** Read every row again into both indexes — the nightly wipe emptied them. */
+async function rewarmAccounts(): Promise<void> {
+  if (!active()) return;
+  await accountsStanding();
+  const gone = new Set(KeptApi.members(BankingLogic.ACCOUNTS_BY_OWNER));
+  for (const e of await BankingLogic.ACCOUNTS.rebuild()) {
+    const { key, value } = e as { key: string; value: AccountEntry };
+    gone.delete(key);
+    KeptApi.set(BankingLogic.ACCOUNTS, key, value);
+    KeptApi.set(BankingLogic.ACCOUNTS_BY_OWNER, key, keysOfAccount(value.row));
+  }
+  for (const accountId of gone) dropAccount(accountId);
+}
+
+/** Find every account owned by `ownerKey`. */
+function accountsOfImpl(ownerKey: string): Promise<AccountBalance[]> {
+  return accountsUnder(`o:${ownerKey}`);
 }
 
 /** The `ownerKey`'s account at the `bank` institution, or null. */
@@ -268,14 +344,7 @@ async function accountAtImpl(
   ownerKey: string,
   bank: string,
 ): Promise<AccountBalance | null> {
-  if (!active()) return null;
-  const hit = indexedAccounts((_id, r) => r.owner === ownerKey && r.bank === bank);
-  if (hit) return hit[0] ?? null;
-  const [row] = await AccountBalance.find<AccountBalance>({
-    owner: ownerKey,
-    bank,
-  });
-  return row ?? null;
+  return (await accountsUnder(`ob:${ownerKey}|${bank}`))[0] ?? null;
 }
 
 /** Resolve an account row by its durable id, or null. */
@@ -283,10 +352,8 @@ async function accountByIdImpl(
   accountId: string,
 ): Promise<AccountBalance | null> {
   if (!active()) return null;
-  const hit = indexedAccounts((id) => id === accountId);
-  if (hit) return hit[0] ?? null;
-  const [row] = await AccountBalance.find<AccountBalance>({ accountId });
-  return row ?? null;
+  await accountsStanding();
+  return accountRow(accountId);
 }
 
 /**
@@ -328,8 +395,7 @@ async function openAccountImpl(
   row.isActive = true;
   row.balance = 0;
   row.currency = currency;
-  await row.save();
-  AccountBalance.putCached(row.accountId, 0, currency);
+  await saveAccount(row);
   // Auto-register the new account onto the owner's implant wallet (the
   // implant links all the owner's accounts; first opened becomes active).
   autoLinkToWallet(ExecutionContextApi.getActor() as Stuff | null, row.accountId);
@@ -356,43 +422,13 @@ function defaultCustodianBankImpl(): string {
   }
 }
 
-/**
- * ⭐ `bank` (an institution key) → its first live branch, memoized.
- *
- * The banks are authored content and there are a handful of them, but
- * this is asked on every custodian validation and every transfer, so it
- * was reading the whole registry on a money path. A live branch is
- * looked up once per institution and remembered; an entry whose branch
- * has since gone is dropped and re-derived, so a branch standing up or
- * being destroyed is picked up without a second lifecycle.
- *
- * A module memo rather than singleton state: the enumeration behind it
- * has to happen under the `branchOf` frame (the registry-wide read names
- * that pair), and the free functions in this module re-enter through
- * `BankingApi.branchOf` to get one.
- */
-const branchMemo = new Map<string, Stuff & Bank>();
-
-function findBranchOf(bank: string): (Stuff & Bank) | null {
-  if (!bank) return null;
-  const cached = branchMemo.get(bank);
-  if (cached && !cached.isDestroyed()) return cached;
-  if (cached) branchMemo.delete(bank);
-  // Re-enter through the face, so the enumeration inside runs under the
-  // `branchOf` method's own frame.
-  return BankingApi.branchOf(bank);
-}
-
-/** The enumeration itself — reached only from `BankingLogic.branchOf`. */
+/** `bank` (an institution key) → its first live branch, or null. */
 function branchOfImpl(bank: string): (Stuff & Bank) | null {
   if (!bank) return null;
-  const matches = StuffApi.findByMixin('BankMixin');
-  const found =
-    matches.find(
-      (s): s is Stuff & Bank => MixinApi.isBank(s) && s.getBank() === bank,
-    ) ?? null;
-  if (found) branchMemo.set(bank, found);
-  return found;
+  for (const branch of KeptApi.members(BankingLogic.BRANCHES, bank)) {
+    if (MixinApi.isBank(branch)) return branch;
+  }
+  return null;
 }
 
 /**
@@ -407,7 +443,7 @@ function isRealCustodian(bank: string): boolean {
   if (!bank) return false;
   if (bank === Account.CENTRAL_BANK_INSTITUTION) return true;
   if (bank === defaultCustodianBankImpl()) return true;
-  return findBranchOf(bank) !== null;
+  return branchOfImpl(bank) !== null;
 }
 
 /**
@@ -446,8 +482,7 @@ async function ensureVenueAccountImpl(
   row.isActive = true;
   row.balance = 0;
   row.currency = currency;
-  await row.save();
-  AccountBalance.putCached(row.accountId, 0, currency);
+  await saveAccount(row);
   // ⭐ It opens on NOTHING (economic bootstrap D9). Opening capital used to
   // be minted here — an authored number becoming money, the faucet
   // `lint:no-authored-faucet` now refuses. A business's capital is the
@@ -1446,7 +1481,7 @@ async function feeLegsImpl(
   if (feeMinor <= 0) return [];
   // The fee rides the customer's own money: a fee in currency X must reach a
   // branch account AND a corpo treasury in X, or the leg crosses and throws.
-  const customerCurrency = AccountBalance.cachedCurrency(customerAccountId);
+  const customerCurrency = accountEntry(customerAccountId)?.currency ?? "";
   const branchAccount = await resolveBranchAccountImpl(bank, customerCurrency);
   if (branchAccount === customerAccountId) return [];
   const corpoKey = bank.getCorpoKey();
@@ -1621,7 +1656,7 @@ async function transferFeeFor(
   to: AccountBalance | null,
 ): Promise<number> {
   if (!to || from.bank === to.bank) return 0;
-  const sourceBank = findBranchOf(from.bank);
+  const sourceBank = branchOfImpl(from.bank);
   if (!sourceBank) return 0;
   const terms = sourceBank.getTerms();
   const crossCorpo = (from.corpoKey || "") !== (to.corpoKey || "");
@@ -2141,6 +2176,7 @@ async function escrowHoldWithin(
   contractId: string,
   amount: Money,
 ): Promise<EscrowHoldResult> {
+  await accountsStanding();
   if (balanceMinor(fromAccountId) < amount.minor) {
     return { ok: false, reason: "insufficient-funds" };
   }
@@ -2173,8 +2209,7 @@ async function escrowHoldWithin(
     row.isActive = true;
     row.balance = 0;
     row.currency = amount.currency;
-    await row.save();
-    AccountBalance.putCached(escrowId, 0, amount.currency);
+    await saveAccount(row);
   }
   const txId = await postWithin("escrow-hold", [
     {
@@ -2242,7 +2277,7 @@ async function escrowCloseImpl(contractId: string): Promise<void> {
     );
   }
   await row.delete();
-  AccountBalance.removeCached(escrowId);
+  dropAccount(escrowId);
 }
 
 /**
@@ -2348,6 +2383,7 @@ async function payDrawImpl(
  */
 async function restampCustodiansImpl(): Promise<void> {
   if (!active()) return;
+  await accountsStanding();
   const custodian = defaultCustodianBankImpl();
   for (const row of await AccountBalance.find<AccountBalance>({})) {
     if (Account.isEscrowAccount(row.accountId)) continue;
@@ -2375,7 +2411,7 @@ async function restampCustodiansImpl(): Promise<void> {
         row.bank = Account.CENTRAL_BANK_INSTITUTION;
         dirty = true;
       }
-      if (dirty) await row.save();
+      if (dirty) await saveAccount(row);
       continue;
     }
     // Anything still custodied nowhere goes to the default — the last
@@ -2386,7 +2422,7 @@ async function restampCustodiansImpl(): Promise<void> {
       row.bank = custodian;
       dirty = true;
     }
-    if (dirty) await row.save();
+    if (dirty) await saveAccount(row);
   }
 }
 
@@ -2652,11 +2688,8 @@ function snapshotCoinOf(currency: string, census: SnapshotCensus): SnapshotCoin 
  */
 function reconcileImpl(currency: string): ReconcileResult {
   const supply = SupplyAggregate.cachedSupply(currency);
-  const accountTotal =
-    AccountBalance.cachedTotalsByCurrency().get(currency) ?? 0;
+  const { total: accountTotal, overdraft } = accountTotals(currency);
   const { circulating: circulatingCoin } = liveCoinOf(currency);
-  const overdraft =
-    AccountBalance.cachedOverdraftByCurrency().get(currency) ?? 0;
   return {
     currency,
     supply,
@@ -2666,6 +2699,32 @@ function reconcileImpl(currency: string): ReconcileResult {
     overdraft,
     balanced: supply === accountTotal + circulatingCoin,
   };
+}
+
+/**
+ * What every account in `currency` holds, summed, and what they owe: Σ of the
+ * NEGATIVE balances as a positive number — the world's outstanding overdraft.
+ *
+ * ⭐ Why the overdraft is told apart: an account allowed to go negative is a
+ * second mint the Governor does not control. A total NETS, so the supply
+ * report cancels the two halves and reads zero while that money sits in
+ * workers' pockets, ready to spend (a live drive found a world with a reported
+ * supply of 0 and 599 zorkmids circulating). Conservation still holds
+ * arithmetically; what breaks is the meaning of "money supply".
+ *
+ * Reads every account, because every account is the answer.
+ */
+function accountTotals(currency: string): { total: number; overdraft: number } {
+  let total = 0;
+  let overdraft = 0;
+  if (!active()) return { total, overdraft };
+  for (const id of KeptApi.members(BankingLogic.ACCOUNTS_BY_OWNER)) {
+    const held = accountEntry(id);
+    if (held === undefined || held.currency !== currency) continue;
+    total += held.balance;
+    if (held.balance < 0) overdraft -= held.balance;
+  }
+  return { total, overdraft };
 }
 
 /** The census of every record — the spine's read, asked lazily (the banking ↔ persistence module cycle). */
@@ -2867,14 +2926,14 @@ async function repairCopies(
   for (const row of rows) {
     seen.add(row.accountId);
     const replayed = balances.get(row.accountId) ?? 0;
-    if (row.balance === replayed && AccountBalance.cachedBalance(row.accountId) === replayed) continue;
+    const kept = accountEntry(row.accountId)?.balance ?? 0;
+    if (row.balance === replayed && kept === replayed) continue;
     console.warn(
       `BankingLogic.bootAudit: account ${row.accountId} read ${row.balance} ` +
-        `(cache ${AccountBalance.cachedBalance(row.accountId)}); the ledger says ${replayed} — repaired`,
+        `(cache ${kept}); the ledger says ${replayed} — repaired`,
     );
     row.balance = replayed;
-    await row.save();
-    AccountBalance.putCached(row.accountId, replayed, currency);
+    await saveAccount(row, true);
     repaired += 1;
   }
   for (const [accountId, replayed] of balances) {
@@ -3038,6 +3097,8 @@ async function postWithin(
   // Conservation is asserted FIRST — a malformed posting throws with or
   // without a DB connection (the contract violation is the same offline).
   BankTransaction.assertConserving(kind, legs);
+  // Inside the currency's section, so nothing posts between this and the reads.
+  await accountsStanding();
 
   // ⚠⚠ The ENDPOINT CHECK — the impure half of the no-crossing invariant.
   //
@@ -3046,7 +3107,7 @@ async function postWithin(
   // legs could still move zorkmids into a scrip account, which is an
   // invisible mint by a different door.
   //
-  // Reads the warmed cache only — never an await per endpoint. A cost on the
+  // Reads the kept index only — never an await per endpoint. A cost on the
   // posting path is a cost someone eventually removes, and this check must
   // never be the thing that gets removed. An account the cache has never seen
   // is NEW (applyDelta is about to create it), so an empty currency adopts
@@ -3054,7 +3115,7 @@ async function postWithin(
   for (const leg of legs) {
     for (const endpoint of [leg.from, leg.to]) {
       if (Account.isSentinel(endpoint)) continue;
-      const held = AccountBalance.cachedCurrency(endpoint);
+      const held = accountEntry(endpoint)?.currency;
       if (held && held !== leg.currency) {
         throw new Error(
           `BankingLogic.postTransaction: account '${endpoint}' is denominated ` +
@@ -3217,8 +3278,7 @@ async function applyDelta(
   // existing one keeps its own (the endpoint check already proved they agree).
   if (!row.currency) row.currency = currency;
   row.balance += delta;
-  await row.save();
-  AccountBalance.putCached(accountId, row.balance, row.currency);
+  await saveAccount(row, true);
 }
 
 /**
@@ -3353,8 +3413,73 @@ async function recomputeSupplyImpl(): Promise<void> {
 @Unshadowable
 export class BankingLogic extends ApiLogic {
   /**
-   * The custodian restamp, run from `CentralBank.onCreate` after
-   * the two cache warms. Idempotent — a cache-field fill over legacy
+   * ⭐ **The accounts, by id** (sweep-2 K7): each one's balance, currency and
+   * standing, so a balance and a payer are read without a round trip. ⚠ The
+   * LEDGER is the truth: this indexes the `bank_accounts` rows a posting
+   * writes, and replaying `bank_ledger` reproduces every balance here.
+   * Written by {@link saveAccount} after each row's save, dropped when a row
+   * is deleted (an escrow closed), read again after the nightly wipe.
+   */
+  static readonly ACCOUNTS: KeptDeclaration<string, AccountEntry> = {
+    name: "banking.accounts",
+    storage: "values",
+    feed: { kind: "written" },
+    lifetime: "relation",
+    async rebuild() {
+      return (await AccountBalance.find<AccountBalance>({}))
+        .map(mustHaveCurrency)
+        .map((r) => ({
+          key: r.accountId,
+          value: { balance: r.balance, currency: r.currency, row: r.meta() },
+        }));
+    },
+    readers: BankingLogicOnly,
+    writers: BankingLogicOnly,
+  };
+
+  /**
+   * The same accounts by who holds them — `o:<owner>`, `ob:<owner>|<bank>`,
+   * and `''` for all of them (the conservation audit sums every one).
+   */
+  static readonly ACCOUNTS_BY_OWNER: KeptDeclaration<string> = {
+    name: "banking.accountsByOwner",
+    storage: "index",
+    feed: { kind: "written" },
+    lifetime: "relation",
+    async rebuild() {
+      return (await AccountBalance.find<AccountBalance>({})).map((r) => ({
+        member: r.accountId,
+        keys: keysOfAccount(r),
+      }));
+    },
+    readers: BankingLogicOnly,
+    writers: BankingLogicOnly,
+  };
+
+  /**
+   * ⭐ **The branches standing, by institution** (sweep-2 K6) — kept by the
+   * counters themselves: one standing up, going, or changing whose it is.
+   */
+  static readonly BRANCHES: KeptDeclaration<Stuff> = {
+    name: "banking.branches",
+    storage: "index",
+    feed: {
+      kind: "derived",
+      from: Mixins.Bank,
+      reads: ["BankMixin.bank", "BankMixin.corpoKey"],
+      keysOf: (branch) => {
+        const bank = MixinApi.isBank(branch) ? branch.getBank() : "";
+        return bank === "" ? [] : [bank];
+      },
+    },
+    lifetime: "live",
+    rebuild: () => StuffApi.findByMixin(Mixins.Bank).map((member) => ({ member })),
+    readers: BankingLogicOnly,
+  };
+
+  /**
+   * The custodian restamp, run from `CentralBank.onCreate`: it stands the
+   * account indexes up first (a currency-less row stops the boot there). Idempotent — a cache-field fill over legacy
    * `bank_accounts` rows; no money moves.
    */
   @CallSecurity(BankingBootCallers)
@@ -3631,7 +3756,7 @@ export class BankingLogic extends ApiLogic {
   /** See {@link BankingApi.rewarm}. */
   @CallSecurity(BankingApiCallers)
   public async rewarm(): Promise<void> {
-    await AccountBalance.warm();
+    await rewarmAccounts();
     await SupplyAggregate.warm();
   }
 
@@ -3941,7 +4066,7 @@ export class BankingLogic extends ApiLogic {
       },
     ]);
     if (wireFee > 0) {
-      const sourceBank = findBranchOf(from.bank);
+      const sourceBank = branchOfImpl(from.bank);
       if (sourceBank) {
         await chargeFeeImpl(sourceBank, fromAccountId, wireFee, "wire fee");
       }
