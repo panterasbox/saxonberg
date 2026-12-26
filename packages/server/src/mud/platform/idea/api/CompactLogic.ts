@@ -273,6 +273,10 @@ function restampLiveAccounts(saved: User, also: Stuff): void {
   for (const user of users) {
     if (user === saved) continue;
     if (String(user._id ?? "") !== String(saved._id ?? "")) continue;
+    // A body in the world since before a character was made holds a copy that
+    // does not list it: the copy takes the account's characters first, or the
+    // new one is refused as a stranger's after the choice is already saved.
+    user.playerIds = [...saved.playerIds];
     if (saved.compactPlayerId !== undefined) {
       user.setCompactCharacter(saved.compactPlayerId);
     }
