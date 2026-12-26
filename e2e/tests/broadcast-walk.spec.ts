@@ -128,6 +128,7 @@ test.describe('the broadcast — the walk', () => {
         await runCommand(f, line);
         await f.waitForTimeout(400);
       }
+      const setup = await transcript(f);
       if (overlay) {
         live = await overlay.newPage();
         await live.goto(`${rodney}/live.html`);
@@ -200,14 +201,18 @@ test.describe('the broadcast — the walk', () => {
       await answerAge(v);
       const confirm = v.getByTestId('chargen-confirm');
       await expect(confirm).toBeVisible({ timeout: 60_000 });
-      for (const label of ['Human', 'Female', 'they/them', 'use this name']) {
-        const el = v.getByRole('button', { name: label, exact: true });
-        if (await el.isVisible().catch(() => false)) {
-          await el.click();
-          await v.waitForTimeout(500);
+      // Each choice is a command and the press is its answer, so on a busy
+      // world a choice can show late: go round until Confirm opens.
+      await expect(async () => {
+        for (const label of ['Human', 'Female', 'they/them', 'use this name']) {
+          const el = v.getByRole('button', { name: label, exact: true });
+          if ((await el.isVisible().catch(() => false)) && (await el.getAttribute('aria-pressed')) !== 'true') {
+            await el.click();
+            await v.waitForTimeout(1_000);
+          }
         }
-      }
-      await expect(confirm).toBeEnabled({ timeout: 30_000 });
+        await expect(confirm).toBeEnabled({ timeout: 5_000 });
+      }).toPass({ timeout: 90_000 });
       await confirm.click();
       await expect(v.getByPlaceholder('Enter command...')).toBeVisible({ timeout: 60_000 });
       if (live) {
@@ -284,7 +289,7 @@ test.describe('the broadcast — the walk', () => {
           body: JSON.stringify({ service: 'youtube', op: 'state' }),
         });
         return ((await res.json()) as { youtubeReads?: number }).youtubeReads ?? 0;
-      }, { timeout: 30_000 }).toBeGreaterThanOrEqual(1);
+      }, { timeout: 30_000, message: `the YouTube read is open — the show's setup said:\n${setup}` }).toBeGreaterThanOrEqual(1);
       await stage('test-platform', { service: 'youtube', op: 'event', item: { snippet: { type: 'newSponsorEvent', displayMessage: 'Welcome!' }, authorDetails: { channelId: `UCbwfan${tag}`, displayName: ytfan } } });
       if (live) {
         expect(await alertPlays(live, 'member')).toContain(`${ytfan} is entered among the show's subscribers. Link your YouTube at panterasbox.com`);
