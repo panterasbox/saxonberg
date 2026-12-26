@@ -116,7 +116,10 @@ than is left — tells its actor *The world reboots in 40 seconds; this will sto
    clock's `SystemRoot` gate refused it): the maintenance state is written; `AppBootstrap.shutdown` runs the
    world clock's save, the record flush, the play flush and the shutdown capture **with sockets still open**
    (a connected body is captured as it stands), then the `stop` row; then the sockets, the HTTP server, the
-   exit.
+   exit. ⚠ `Server.closeHttp` bounds the HTTP close: requests under way get three seconds, then every
+   connection left is cut. A plain close waits forever on a connection that never sent a request, which a
+   browser opens ahead of need; it held test worlds up after their save was done. Whether it can happen on
+   the box, where Caddy stands between the browsers and the game, is not known.
 
 **The estimate** is the last planned reboot's measured span, zero to world open: a planned `stop` row's `at`
 and the `boot` after it (`at + tookMs`). With none measured the lines omit *Back in about…* rather than state a
