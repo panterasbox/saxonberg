@@ -1580,6 +1580,10 @@ smelling *clearly of roast meat* · `order martini with crowsfoot`, poured by To
 2. **`cook` says *You cook a bowl.*** for every dish that is served in one, as it did before this wave: the approved line names the dish, and a pizza is the first that is not in a bowl. Proposed: *You cook a hearty stew with
    red wine.*, the recipe's name in the approved form. Not changed: no approved line covers a bowl.
 
+**Decided by the lead after W6a (2026-12-26, owner away).** *You cook a bowl.* is a defect, not a gap: the approved lines name the dish (*You cook a red pizza.*), so any
+dish served in a vessel says its own name → **W6b**. So are *You drink the a crystal-clear martini* and `sip` not marking a glass as begun → **W6b**.
+**⛔ Parked for the owner:** `cook pizza with olives and mushrooms` is refused although the game says it back that way. Proposed: *and* between two names reads as a comma.
+
 **W7 — dividing.** D28–D31. *Also D69* (`get` a portion). *Files:* `S/lib/craft/{Portioned,Cuttable}.ts`, `S/platform/thing/PortionedFood.ts`,
 `S/lib/mixin.ts` (`Mixins.Portioned`), `CutController`, `SplitController`, `P/cmd/ground/split.yaml` (help),
 `C/trade-dairying/src/thing/Wheel.ts` + `wheel.yaml`, `C/trade-baking/src/thing/Loaf.ts` + loaf rows,
