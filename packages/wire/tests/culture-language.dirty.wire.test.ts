@@ -591,6 +591,19 @@ suite.skipIf(!isOwnedTestWorld())('culture-language — the blocking drive', () 
     expect(hereLine(look)).toMatch(/Dave[^,]*, behind the bar/);
     expect(hereLine(look)).not.toContain('Tolla Ninthall, behind the bar');
     const w = await stager();
+    // ⚠ Staged: something to order, and the money for it. A keeper whose
+    // short lines are all on the board, or past what the house can fund, is
+    // idle (step 6), and then the back loop is rightly not what he is doing.
+    const founder = await Session.open('founder', { startLocation: BAR });
+    expect((await founder.cmd(`treasury appropriate 60 to ${BUSINESS}`)).status).toBe('ok');
+    founder.close();
+    await stage(BUSINESS, 'setParLine', {
+      category: 'vodka',
+      unit: 'L',
+      level: 12,
+      supplier: '/world/eternal-city/merchant/idea/merchant',
+      exemplar: '/world/eternal-city/merchant/thing/spirit-bottle/vodka',
+    });
     await w.cmd('testharness beat /world/lounge/agent/dave restocks');
     const intention = JSON.stringify(await ev(`StuffApi.findByTemplatePath('${DAVE}').getIntention()`));
     note(`14: Dave's intention → ${intention}`);
