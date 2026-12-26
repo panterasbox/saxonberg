@@ -109,7 +109,10 @@ export default class MarketStalls extends Stock {
     // mean a captured 12 overwriting an author's edit to 20 at the next
     // boot, which is the `props:`-edit-never-reaches-a-booted-world
     // failure wearing a different hat.
-    pitches: { authorable: true },
+    // ⭐ So it is an INSTRUCTION (`applyPitches`): a field that is neither
+    // persistent nor an instruction is applied by nobody, and the square
+    // the row gives twelve pitches had none.
+    pitches: { instruction: true, authorable: true },
     // Not authorable: the book is runtime state, not content. An author
     // says how many pitches the square has; who is on them is play.
     lets: { persistent: true },
@@ -150,6 +153,11 @@ export default class MarketStalls extends Stock {
       );
     }
     this.pitches = Math.floor(value);
+  }
+
+  /** The row's `pitches:`, at mint and when the row is edited live. */
+  public applyPitches(value: number): void {
+    this.setPitches(value);
   }
 
   /** The pitch this renter holds, or null. */
