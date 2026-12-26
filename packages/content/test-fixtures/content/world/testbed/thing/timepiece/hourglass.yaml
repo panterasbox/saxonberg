@@ -1,4 +1,5 @@
 # An hourglass with ten minutes of sand in it. ⚠ TEST-ONLY.
+extends: /stuff/thing/kind/timepiece
 class: /platform/thing/Hourglass
 data:
   shortDescription: hourglass

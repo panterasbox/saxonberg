@@ -26,8 +26,8 @@ import { CraftedMixin } from '../../lib/craft/Crafted';
 import { DurableMixin } from '../../lib/material/Durable';
 import { Time } from '../../lib/time/Time';
 
-const WatchBase = SealableMixin(
-  MechanicalMovementMixin(ThermalMixin(CraftedMixin(DurableMixin(Good)))),
+const WatchBase = ThermalMixin(
+  SealableMixin(MechanicalMovementMixin(DurableMixin(CraftedMixin(Good)))),
 );
 
 export default class Watch extends WatchBase {

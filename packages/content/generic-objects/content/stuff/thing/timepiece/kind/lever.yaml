@@ -6,6 +6,7 @@
 # ABSTRACT: a kind of movement, not a thing. The figures are the verge's own
 # (`timepiece/kind/verge`), seconds a day.
 abstract: true
+extends: /stuff/thing/kind/timepiece
 class: /platform/thing/Wristwatch
 data:
   beatError: 20

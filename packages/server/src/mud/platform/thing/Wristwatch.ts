@@ -14,8 +14,8 @@ import { ThermalMixin } from '../../lib/thermal/Thermal';
 import { CraftedMixin } from '../../lib/craft/Crafted';
 import { DurableMixin } from '../../lib/material/Durable';
 
-const WristwatchBase = MechanicalMovementMixin(
-  ThermalMixin(CraftedMixin(DurableMixin(WearableMixin(Good)))),
+const WristwatchBase = WearableMixin(
+  ThermalMixin(MechanicalMovementMixin(DurableMixin(CraftedMixin(Good)))),
 );
 
 export default class Wristwatch extends WristwatchBase {

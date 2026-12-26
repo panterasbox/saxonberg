@@ -10,6 +10,7 @@ import { parse } from 'yaml';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import Wristwatch from '../../../platform/thing/Wristwatch';
 import { Quantity } from '../../quantity';
+import { MixinApi } from '../../../api/mixin';
 import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
 import { makeStuff } from '../../security/__tests__/test-setup';
@@ -77,6 +78,7 @@ describe('a mechanical movement', () => {
   it('a finer making halves the beat error, a poorer one doubles it', () => {
     const at = (band: string): number => {
       const w = watch({ beatError: 32 });
+      if (!MixinApi.isGraded(w)) throw new Error('a watch is graded');
       w.setGradeBand(band);
       return Math.abs(gains(w));
     };

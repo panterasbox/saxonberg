@@ -191,6 +191,15 @@ grip (`Carrying.wieldPlanFor`) is what can refuse.
 > `augmentation-slate.md`. The recovery build deliberately did NOT ship a
 > prosthetic mixin.
 
+### ⭐ One side of a pair
+
+A piece whose claim is one side (`wrist:left`, `finger:left`) goes on either:
+its row says the side it goes on unasked, and `wear <thing> --left|--right` says
+the other. `Wearable.claimsFor(plan, side)` is the claim for a side, or
+`not-sided` for anything that has none; `sideWorn()` is where it is, and what
+the line says (*…, on your left wrist.*). The side is the slot it occupies, so
+it is kept over a restart; an `outfit` puts it on the side its row says.
+
 ## Multi-slot atomicity
 
 A wearable claiming multiple slots (boots → both feet, longbow →

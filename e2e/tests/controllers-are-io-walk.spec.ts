@@ -29,7 +29,7 @@ import { openWorldAs, runCommand } from './helpers';
 const SQUARE = '/world/terminus/city/market/square';
 const TERMINUS = '/world/terminus';
 const LOUNGE = '/world/lounge';
-const WATCH = '/world/testbed/thing/pocket-watch';
+const WATCH = '/world/testbed/thing/timepiece/pocket-watch';
 const DIP_POT = '/trade/chandlery/thing/dip-pot';
 const TABLE = '/stuff/thing/fixture/fitting/table';
 const SMALL_POT = '/trade/farming/thing/pot/small';

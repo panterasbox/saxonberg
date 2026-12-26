@@ -6,5 +6,4 @@ data:
   shortDescription: alarm clock
   keywords: ["alarm clock", alarm, clock, bell]
   longDescription: A round brass clock on two stub feet, with a bell on top and a hammer between.
-  _materialPath: /stuff/idea/material/alloy/brass
   mass: 0.5

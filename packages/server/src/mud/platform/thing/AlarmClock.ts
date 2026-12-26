@@ -12,8 +12,14 @@ import { CraftedMixin } from '../../lib/craft/Crafted';
 import { DurableMixin } from '../../lib/material/Durable';
 import { Time } from '../../lib/time/Time';
 
-const AlarmClockBase = AlarmMixin(
-  MechanicalMovementMixin(ThermalMixin(CraftedMixin(DurableMixin(Good)))),
+const AlarmClockBase = ThermalMixin(
+  MechanicalMovementMixin(
+    DurableMixin(
+      CraftedMixin(
+        AlarmMixin(Good),
+      ),
+    ),
+  ),
 );
 
 export default class AlarmClock extends AlarmClockBase {

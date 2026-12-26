@@ -7,5 +7,4 @@ data:
   slotClaims:
     "/stuff/idea/species/BodyPlan/biped": ["wrist:left"]
   _materialPath: /stuff/idea/material/alloy/steel
-  gradeBand: fine
   mass: 0.06

@@ -7,6 +7,7 @@
 # steel balance spring (it goes soft, and loses), what it loses worn right
 # out, and what being carried on a moving wrist does.
 abstract: true
+extends: /stuff/thing/kind/timepiece
 class: /platform/thing/Watch
 data:
   beatError: 300

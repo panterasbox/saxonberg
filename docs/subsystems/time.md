@@ -810,18 +810,39 @@ The mixin folds
 drift model:
 
 ```
-displayed = setTo + runningElapsed × rate
+displayed = setTo + runSeconds + gainedSeconds
+gained per day = beatError × beatSign × 2^(1 − grade)
+               + tempCoeff × (T − 293 K)
+               − wearError × (1 − condition)
+               + motionError (while worn)
 ```
 
-`rate` sits a touch under 1.0 (`0.995`) — the honest drift that makes it
-disagree with the tower. `runningElapsed` (`runSeconds`) is the game-time
-the mainspring has *permitted* the movement to run since it was last set.
-The mainspring is a `Reserve` depleted lazily against elapsed game-time
-(the `Campfire.reconcileFuel` non-biological-reserve pattern); when it
-floors, `runSeconds` freezes and the movement holds at its stop-time
-until wound. The full spring installs lazily on first touch (a stored
-`reserves` record from hydrate is honoured wholesale), so no mixin
-constructor is needed.
+⭐ **The drift is the mechanism's.** A row states no rate. It extends an
+escapement's kind row (`/stuff/thing/timepiece/kind/verge`, `…/lever`),
+which states the four figures in seconds a day; the piece supplies the rest:
+its grade (each one above fair halves the beat error), how worn it is, its own
+temperature, and whether somebody is wearing it. `beatSign` is settled off the
+piece the first time it goes and kept with it: two watches of a make are out by
+the same amount in different directions, for good. `rateNow()` is the read.
+
+A gap is integrated when the watch is next read: its warmth over the gap's own
+temperature trajectory (a warm afternoon counts though it is over), the other
+terms as they stand. Worn, a watch is halfway between the air and its wearer's
+skin, so one worn in the cold still gains. A month (30 days, wound daily, fair
+grade), minutes gained by one that beats fast / slow:
+
+| | 20° | 30° | 0° | 20°, half worn out |
+|---|---|---|---|---|
+| verge | +150 / −150 | +95 / −205 | +260 / −40 | −300 / −600 |
+| lever | +10 / −10 | −45 / −65 | +120 / +100 | −140 / −160 |
+
+(`MechanicalMovement.drift.test.ts` reads the shipped rows and holds this
+table.) `runSeconds` is the game-time the mainspring has *permitted* the
+movement to run since it was last set. The mainspring is a `Reserve` depleted
+lazily against elapsed game-time; when it floors, both freeze and the movement
+holds at its stop-time until wound. The full spring installs lazily on first
+touch (a stored `reserves` record from hydrate is honoured wholesale), so no
+mixin constructor is needed.
 
 Two verbs, the platform's — the views at `platform/cmd/device/{wind,adjust}`
 and the controllers at `platform/idea/cmd/device/`:
@@ -847,10 +868,26 @@ whole point.
 a brass hunter-cased pocket watch = `Sealable` (the lid; shut → dial
 hidden → `currentReading()` null) + `MechanicalMovement` + `Detailed`
 over `Good`. It adds only the two lid-aware overrides. The testbed shop sells
-one (`/world/testbed/thing/pocket-watch`).
+one (`/world/testbed/thing/timepiece/pocket-watch`). `Wristwatch` is the same clockwork
+worn on a wrist (`wrist:left`, or `wear … --right`) with its dial open;
+`AlarmClock` is it with a bell.
+
+### What a look at it shows other people
+
+`Timekeeping.glancedAt(reader)`: a look at a timepiece on your own wrist is
+seen (*Iffy glances at her wrist.*); the time it showed is not told.
+
+### What times: a span, a run, an hour
+
+Reading the hour and measuring a span are two jobs, so three mixins sit beside
+`Timekeeping` and none of them is one: `TimerMixin` (runs down; entries due at a
+wall-clock moment), `StopwatchMixin` (runs up) and `AlarmMixin` (hours of the
+game day). Spans are REAL seconds. Each keeps its own entries and arms nothing.
+`Hourglass` is a timer of one `intervalS`, whatever it is asked for;
+`Stopwatch` a stopwatch and nothing else; `AlarmClock` one alarm on a movement.
 
 **The drift-reveal (the payoff):** the tower shows true civic time, the
-watch reads slightly slow, and they disagree with no UI pointing it out —
+watch does not, and they disagree with no UI pointing it out —
 the world is legibly inconsistent because its objects have honest
 physics.
 
@@ -871,7 +908,8 @@ physics.
 | `TimekeepingMixin` (+ `Timekeeping`) | Mixin | `lib/time/Timekeeping.ts` |
 | `Time` | Named value-object | `lib/time/Time.ts` |
 | `MechanicalMovementMixin` (+ `MechanicalMovement`) | Mixin | `lib/time/MechanicalMovement.ts` (in `lib/time` since content packs wave 4b) |
-| `Watch` | Stuff | `platform/thing/Watch.ts` |
+| `Watch` · `Wristwatch` · `AlarmClock` · `Hourglass` · `Stopwatch` · `Smartwatch` | Stuff | `platform/thing/` |
+| `TimerMixin` · `StopwatchMixin` · `AlarmMixin` | Mixin | `lib/time/` |
 | `WindController` / `AdjustController` | Controller | `platform/idea/cmd/device/` |
 | `Analyze{Time,Sky}Controller`, `Measure{Shadow,Altitude}Controller` | Controller | `platform/idea/cmd/` |
 | `analyze` / `measure` subcommands | Command YAML | `cmd/perception/analyze.yaml`, `cmd/perception/measure.yaml` |
