@@ -474,6 +474,22 @@ async function inBoots(s: Session, size: string): Promise<void> {
   await dressing(s, `wear #${await made(s, BOOTS, size)}`);
 }
 
+/**
+ * The kind of weather held where this one stands. A pin is what the sky has been
+ * doing all along, the winter just gone included, and what lies on the ground
+ * follows it when the weather next turns, inside six hours.
+ */
+async function groundAfter(s: Session, sky: 'clear' | 'rain', lies: RegExp): Promise<string> {
+  expectOk(await s.cmd(`testharness weather-pin ${sky}`));
+  let floor = squash(await s.prose('look floor'));
+  for (let i = 0; i < 4 && !lies.test(floor); i++) {
+    await advanceWorldClock('2h');
+    floor = squash(await s.prose('look floor'));
+  }
+  expect(floor).toMatch(lies);
+  return floor;
+}
+
 suite('⭐ steps 10, 11 — a loose cobble, wet and dark', () => {
   let watcher: Session;
   let loose: Session;
@@ -486,8 +502,8 @@ suite('⭐ steps 10, 11 — a loose cobble, wet and dark', () => {
     expectOk(await watcher.cmd('testharness light lit'));
     for (let i = 0; i < 8 && /Water stands in a film/.test(squash(await watcher.prose('look floor'))); i++) await advanceWorldClock('1h');
     expect(squash(await watcher.prose('look floor')), 'dry').not.toMatch(/Water stands in a film/);
-    await watcher.drainProse(); // a jump's backlog can still be answering the look before
-    expect(squash(await watcher.prose('look'))).toMatch(/You also see: .*a loose cobble/);
+    // `look` alone goes back to what was last looked at, which is the floor.
+    expect(squash(await watcher.prose('look here'))).toMatch(/You also see: .*a loose cobble/);
     expect(squash(await watcher.prose('look floor'))).toMatch(/One cobble sits loose and proud of the rest/);
   }, 600_000);
 
@@ -504,9 +520,7 @@ suite('⭐ steps 10, 11 — a loose cobble, wet and dark', () => {
     loose = await player('wear-loose', MARKET);
     await inBoots(loose, '4');
     const cup = await hand(loose, CUP);
-    expectOk(await watcher.cmd('testharness weather-pin rain'));
-    for (let i = 0; i < 6 && !/Water stands in a film/.test(squash(await watcher.prose('look floor'))); i++) await advanceWorldClock('10m');
-    expect(squash(await watcher.prose('look floor')), 'wet now').toMatch(/Water stands in a film over the stone/);
+    await groundAfter(watcher, 'rain', /Water stands in a film over the stone/);
     expectOk(await watcher.cmd('testharness light very-dim'));
     expectOk(await loose.cmd('introduce'));
     await watcher.drainProse();
@@ -621,6 +635,8 @@ suite('⭐ steps 4b (the walk), 7 — a long walk in the shoes you were given, a
     for (const [i, place] of places.entries()) {
       const s = await player(`${tag}-${i}`, place);
       expectOk(await s.cmd('testharness light lit'));
+      // …and clear of ice, which every people slips on.
+      if (place === SETTS) await groundAfter(s, 'clear', /set as paving\.(?!.*(Snow|ice))/);
       s.close();
     }
   };
@@ -661,7 +677,6 @@ suite('⭐ steps 14, 15, 16, and the soles of 25 — barefoot', () => {
   it('14: boards ask nothing of a bare foot; a mire fouls it; ice aches, and says so once', async () => {
     const watcher = await player('wear-ground', LANE);
     expectOk(await watcher.cmd('testharness light lit'));
-    expectOk(await watcher.cmd('testharness weather-pin clear'));
     const bare = await barefoot('wear-bare', HUT);
     const shod = await player('wear-bare-shod', HUT);
     expectOk(await bare.cmd('testharness light lit'));
@@ -671,12 +686,14 @@ suite('⭐ steps 14, 15, 16, and the soles of 25 — barefoot', () => {
     expect(squash(await shod.prose(`look "${bare.handle}"`))).toMatch(/They are barefoot\./);
     expect(squash(await shod.prose('look me'))).not.toMatch(/barefoot/);
 
-    // Rain stands where somebody is by: one in the lane, one in the market.
+    // Rain stands where somebody is by: one in the lane, one in the market. Then
+    // the sky clears, and what is left is water on earth.
     expectOk(await shod.cmd('walk west'));
     expectOk(await shod.cmd('testharness light lit'));
-    expectOk(await watcher.cmd('testharness weather-pin rain'));
-    for (let i = 0; i < 8 && !/mire/.test(squash(await watcher.prose('look floor'))); i++) await advanceWorldClock('1h');
-    for (const s of [watcher, shod]) expect(squash(await s.prose('look floor'))).toMatch(/waterlogged to mire/);
+    expectOk(await watcher.cmd('testharness air-pin 285'));
+    await groundAfter(watcher, 'rain', /A puddle of/);
+    await groundAfter(watcher, 'clear', /waterlogged to mire/);
+    expect(squash(await shod.prose('look floor'))).toMatch(/waterlogged to mire/);
     await crossing(bare, 'walk west');
     const muddy = squash(await bare.prose('look me'));
     console.log(`14: ${muddy}`);
@@ -696,6 +713,7 @@ suite('⭐ steps 14, 15, 16, and the soles of 25 — barefoot', () => {
     const soft = await barefoot('wear-soft', DRIVE);
     const hard = await barefoot('wear-hard', DRIVE);
     expectOk(await hard.cmd('testharness light lit'));
+    await groundAfter(hard, 'clear', /, loose underfoot\.(?! Snow)/);
     const scaled = await barefoot('wear-scaled', DRIVE);
     expectOk(await scaled.cmd(`testharness species ${scaled.handle} ${DRACONICUS}`));
     // A bare step, and there is a sole to harden.
@@ -716,6 +734,7 @@ suite('⭐ steps 14, 15, 16, and the soles of 25 — barefoot', () => {
     }
     expect(squash(await scaled.prose('look me')), 'born so, not grown').not.toMatch(/hard as leather/);
 
+    expectOk(await hard.cmd('testharness weather-unpin'));
     for (const s of [soft, hard, scaled]) s.close();
     await restartWorld();
     const again = await Session.open(hard.handle, { startLocation: DRIVE });

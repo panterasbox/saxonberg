@@ -882,7 +882,17 @@ dragonborn's and the cat's sole forms; the barefoot Cast derivation. *Acceptance
 - *Your feet is filthy* said a footless grammar before this wave; it is *are* now. The dirt's own word follows it
   (*filthy, muddy*), as the shipped line does.
 - ⚠ **A bare foot lowers `emissionAt` a band, and nothing in the game reads that level** (nor the clanking gear beside it):
-  `sneak`'s own edge is `modeAttention`, a sleeper's is `motionExposure`. Written in `size-and-carrying`, open since.
+  `sneak`'s own edge is `modeAttention`, a sleeper's is `motionExposure`.
+- **A crossing out of the world treads on nothing**: the wardrobe's door leaves its body in no place (`test:near` found it).
+- **For the drives:** a `weather-pin` is what the sky has been doing all along, so `rain` in early spring is deep snow and
+  `clear` is bare ground, from the next turn of the weather (`groundAfter`); and `look` alone looks again at your focus.
+- **Seen on the wire:** W4's open steps (9, 13 with its record and its restart, 10–12, the traps in `injury` and
+  `clinical-medicine`); 4b's walk by a halfling, a gnome and a troll; 7 (a blister after 68 crossings); 14; 15 (raw after
+  38 crossings) and 16. ⚠ **Not yet:** 25's callus over a restart, the last line of `15, 16`; a unit test holds it. Run
+  `-t 'steps 14'` on the next first boot.
+- ⚠ `injury-content` fails two steps on a fresh world (the crossroads and the meadow, read at midnight in the dark).
+  Not compared with master.
+- `lint:material-classes`: gravel adds 14 (granite's own gaps), 7258.
 
 **W6 — Hooves and horseshoes.** D23. Module `slots:`; `hoof-cloven`; hoof modules on the horse rows; `horn`;
 `Horseshoe`, its recipe and rows (plain, studded, two-piece); `fit` on a body; `shoeing`; Garrick and his tariff; the

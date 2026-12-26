@@ -31,7 +31,14 @@ import { MessageApi } from '../../../api/message';
 import { StuffApi } from '../../../api/stuff';
 import { WorldClockApi } from '../../../api/worldclock';
 import '../../../platform/idea/registry/WorldClockRegistry';
-import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
+import { PersistableMixin } from '../../persistence/Persistable';
+import { Document } from '../../persistence/Document';
+import { withSaveMany } from '../../persistence/__tests__/pm-fake';
+import { PersistenceManager } from '../../../../backend/PersistenceManager';
+import TemplateApplier from '../../../platform/idea/TemplateApplier';
+import { ParcelApi } from '../../../api/parcel';
+import { PersistableApi } from '../../../api/persistable';
+import { makeStuff, makeStuffAtPath, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { setFlatGaits, setFlatParts, type FlatPart } from '../../species/__tests__/flat-body';
 import { forgetFabrics } from '../../material/__tests__/fabrics';
@@ -48,6 +55,10 @@ class Walker extends SensorMixin(MobileMixin(Creature)) {
 }
 class Shoe extends DurableMixin(Piece) {
   static _mixinName = 'TreadShoe';
+}
+
+class KeptWalker extends PersistableMixin(Walker) {
+  static _mixinName = 'KeptTreadWalker';
 }
 
 let peoples: Record<People, Fauna>;
@@ -391,5 +402,38 @@ describe('the crossing itself', () => {
     expect(LocomotionApi.emissionAt(c)?.noiseLevel).toBe('quiet');
     wear(c, pair());
     expect(LocomotionApi.emissionAt(c)?.noiseLevel).toBe('normal');
+  });
+});
+
+describe('over a restart', () => {
+  it('⭐ a callus, and how far a rub has got, are the body\'s own record', async () => {
+    let kept: Record<string, unknown>[] = [];
+    const find = vi.fn(async (col: string) => (col === 'holder_snapshots' ? kept : []));
+    const save = vi.fn(async (col: string, doc: Record<string, unknown>) => {
+      if (col === 'holder_snapshots') kept = [JSON.parse(JSON.stringify(doc)) as Record<string, unknown>];
+      return 'id';
+    });
+    vi.spyOn(PersistenceManager, 'get').mockReturnValue(
+      withSaveMany({ isConnected: () => true, save, find, findById: vi.fn(), delete: vi.fn() }) as unknown as PersistenceManager,
+    );
+    vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'group', path: '/test/groups/test' });
+    makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);
+    Document.setMarshallerResolver(() => undefined, async () => undefined);
+    const at = '/test/tread/kept';
+    const first = makeStuffAtPath(() => new KeptWalker(), at);
+    first.setSpecies(peoples.human);
+    first.setLifecycleState('alive');
+    walk(first, boards(), 4);
+    first.adjustReserve(CALLUS_RESERVE_KEY, Quantity.of(80, '%'));
+    first.rub = { heel: 0.5, sole: 0, chill: 0 };
+    const hard = callus(first);
+    await PersistableApi.capture(first);
+    StuffApi.unregister(first);
+    const again = makeStuffAtPath(() => new KeptWalker(), at);
+    again.setSpecies(peoples.human);
+    await PersistableApi.materialize(again);
+    expect(callus(again)).toBeCloseTo(hard, 6);
+    expect(again.rub.heel).toBeCloseTo(0.5, 6);
+    expect(looksSelf(again)).toMatch(/hard as leather/);
   });
 });
