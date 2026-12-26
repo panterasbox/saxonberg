@@ -229,11 +229,11 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       if (!slick) {
         const theirs = GrammarApi.cap(GrammarApi.possessive(self));
         scene.toPeers(
-          Mml.compose`${Mml.actor(self)} catches a foot on ${Mml.text(over.render())} and goes sprawling.${Mml.text(things === '' ? '' : ` ${theirs} ${things} ${go} flying.`)}`,
+          Mml.compose`${Mml.actor(self).capitalized()} catches a foot on ${Mml.text(over.render())} and goes sprawling.${Mml.text(things === '' ? '' : ` ${theirs} ${things} ${go} flying.`)}`,
         );
       } else if (things !== '') {
         const held = GrammarApi.joinList(flown.map((f) => f.presentationPhrase().indefinite()));
-        scene.toPeers(Mml.compose`${Mml.actor(self)} lets go of ${Mml.text(held)}.`);
+        scene.toPeers(Mml.compose`${Mml.actor(self).capitalized()} lets go of ${Mml.text(held)}.`);
       }
       scene.send();
     }
@@ -245,7 +245,7 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       MessageApi.scene(self)
         .topic('act.deed')
         .toPeers(
-          Mml.compose`${Mml.actor(self)} slips on ${Mml.text(hazard.presentationPhrase().definite())} and scrambles up.`,
+          Mml.compose`${Mml.actor(self).capitalized()} slips on ${Mml.text(hazard.presentationPhrase().definite())} and scrambles up.`,
         )
         .send();
     }

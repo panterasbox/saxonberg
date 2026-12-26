@@ -113,7 +113,7 @@ const PlacerWriters = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/thing/TrapKit'),
   SecurityPolicies.FromModule('/platform/idea/TemplateApplier'),
   SecurityPolicies.FromModule('/api/stuff#StuffApi'),
-  SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic'),
+  SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'),
 );
 
 /** Game-second fallbacks — read when AppSettings isn't warmed (tests). */
@@ -523,7 +523,7 @@ export function HazardMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (spec === null || !ConditionApi.inflict(mover, spec).afflicted) return false;
       const scene = MessageApi.scene(mover)
         .topic('act.deed')
-        .toPeers(Mml.compose`${Mml.actor(mover)} steps on ${Mml.text(this.underfootName())} and pulls up short.`);
+        .toPeers(Mml.compose`${Mml.actor(mover).capitalized()} steps on ${Mml.text(this.underfootName())} and pulls up short.`);
       if (MixinApi.isSensor(mover)) {
         scene.toSelf(Mml.compose`You step on ${Mml.text(this.underfootName())}. It opens the sole of your foot.`);
       }

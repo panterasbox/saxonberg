@@ -8,9 +8,9 @@
  */
 
 import { describe as suite, it, expect, afterAll } from 'vitest';
-import { Session, advanceLiving, advanceToHour, advanceWorldClock, declareFile, uniqueHandle, expectOk, fundedAccount, hand, measure, plain, restartWorld, type Measured } from '../src/harness';
+import { Session, advanceLiving, advanceToHour, advanceWorldClock, declareFile, uniqueHandle, expectOk, fundedAccount, hand, measure, plain, restartWorld, storedRows, type Measured } from '../src/harness';
 
-export const DIRTY_REASON = 'buys and orders shoes, hands clothes and a watch into the world, states players\' sizes, sets the hour, and restarts the world';
+export const DIRTY_REASON = 'buys and orders shoes, hands clothes and a watch into the world, states players\' sizes, sets the hour, the weather and the light, breaks a bottle, and restarts the world';
 
 declareFile({
   file: 'wearables.dirty.wire.test.ts',
@@ -448,6 +448,137 @@ suite('⭐ step 8 — boots to your foot, the next day', () => {
     await s.drainProse();
     expectOk(await s.cmd('go cobbler'));
     expect(squash(await s.listen(4_000, { sinceDrain: true }))).not.toMatch(/hands you|Not yet/);
+  }, 1_500_000);
+});
+
+// ───────────────────────── the step, the fall, and who left it ─────────────────────────
+
+const SETTS = '/world/testbed/place/setts';
+const STORE = '/world/testbed/place/bottle-store';
+const BOTTLE = '/stuff/thing/vessel/bottle';
+/** A cup in the hand, to see where it goes. */
+const CUP = '/stuff/thing/vessel/cup';
+
+/** Walk, or run, one way; what the walker read of it. */
+async function crossing(s: Session, text: string): Promise<string> {
+  await s.drainProse();
+  const r = await s.cmd(text);
+  expectOk(r);
+  return squash(`${await r.said()} ${await s.listen(1_500, { sinceDrain: true })}`);
+}
+/** A pair of boots of one of the human sizes, on the feet, in place of what is there. */
+async function inBoots(s: Session, size: string): Promise<void> {
+  await measure(s, 'me', ...AVERAGE);
+  await dressing(s, 'remove me:i:shoes:worn');
+  expectOk(await s.cmd('drop shoes'));
+  await dressing(s, `wear #${await made(s, BOOTS, size)}`);
+}
+
+suite('⭐ steps 10, 11 — a loose cobble, wet and dark', () => {
+  let watcher: Session;
+  let loose: Session;
+  let fit: Session;
+
+  it('12 (its reading half): the cobble is there to be read, and the wet only while it is wet', async () => {
+    // The light is pinned below, so the hour is nobody's business here.
+    watcher = await player('wear-watcher', SETTS);
+    expectOk(await watcher.cmd('testharness weather-pin clear'));
+    expectOk(await watcher.cmd('testharness light lit'));
+    for (let i = 0; i < 8 && /Water stands in a film/.test(squash(await watcher.prose('look floor'))); i++) await advanceWorldClock('1h');
+    expect(squash(await watcher.prose('look floor')), 'dry').not.toMatch(/Water stands in a film/);
+    expect(squash(await watcher.prose('look'))).toMatch(/You also see: .*a loose cobble/);
+    expect(squash(await watcher.prose('look floor'))).toMatch(/One cobble sits loose and proud of the rest/);
+  }, 600_000);
+
+  it('11: walked by day, in boots that fit, it is a yard', async () => {
+    fit = await player('wear-fit', MARKET);
+    await inBoots(fit, '3');
+    const said = await crossing(fit, 'walk south');
+    expect(said).toMatch(/testbed cobbled yard/i);
+    expect(said).not.toMatch(/sprawling|out from under/);
+    expect(squash(await fit.prose('look me'))).not.toMatch(/ankle/);
+  }, 300_000);
+
+  it('10: run across at night, wet, in boots a size too big — down you go, and the cup with you', async () => {
+    loose = await player('wear-loose', MARKET);
+    await inBoots(loose, '4');
+    const cup = await hand(loose, CUP);
+    expectOk(await watcher.cmd('testharness weather-pin rain'));
+    for (let i = 0; i < 6 && !/Water stands in a film/.test(squash(await watcher.prose('look floor'))); i++) await advanceWorldClock('10m');
+    expect(squash(await watcher.prose('look floor')), 'wet now').toMatch(/Water stands in a film over the stone/);
+    expectOk(await watcher.cmd('testharness light very-dim'));
+    expectOk(await loose.cmd('introduce'));
+    await watcher.drainProse();
+
+    const said = await crossing(loose, 'run south');
+    console.log(`10: ${said}`);
+    expect(said).toMatch(/You catch your foot on a loose cobble and go sprawling\. Your [\w ]*cup goes flying\. You are lying down\./);
+    const seenByRoom = squash(await watcher.listen(1_000, { sinceDrain: true }));
+    console.log(`10, the room: ${seenByRoom}`);
+    expect(seenByRoom).toMatch(/catches a foot on a loose cobble and goes sprawling\. (Her|His|Their|Its) [\w ]*cup goes flying\./i);
+    expect(await loose.query(`~here:i:#${cup}`, { fields: 'ref' }), 'the cup is on the ground').toHaveLength(1);
+    expect(squash(await loose.prose('look me'))).toMatch(/Your left ankle is turned\./);
+
+    // The same body, on the same ground, the same way: the same.
+    expectOk(await loose.cmd('stand'));
+    expectOk(await loose.cmd('go north'));
+    expect(await crossing(loose, 'run south')).toMatch(/You catch your foot on a loose cobble and go sprawling\. You are lying down\./);
+    // A swimmer or no, nobody trips by standing about: moving in the place is not a step.
+    expectOk(await loose.cmd('stand'));
+    expect(squash(await loose.prose('look'))).not.toMatch(/sprawling/);
+    expectOk(await watcher.cmd('testharness light clear'));
+    expectOk(await watcher.cmd('testharness weather-unpin'));
+  }, 600_000);
+});
+
+suite('⭐ step 13, and the glass of 25 — glass one person leaves cuts another', () => {
+  it('the cut, the line, the record of who left it; a sole turns it; it is still there after a restart', async () => {
+    const host = await player('wear-host', STORE);
+    const guest = await player('wear-guest-bare', SETTS);
+    const shod = await player('wear-shod', SETTS);
+    await measure(shod, 'me', ...AVERAGE);
+    // What was there already is authored, and says so.
+    expect(squash(await host.prose('look'))).toMatch(/A broken bottle lies in pieces on the floor\./);
+    expect(squash(await host.prose('look floor'))).toMatch(/A broken bottle lies in pieces on the floor\./);
+    // Take it up, so what is on the floor is what the host drops.
+    const old = (await host.query('~here:i:glass', { fields: 'ref' })) as Array<{ stuffId: string }>;
+    for (const g of old) expectOk(await host.cmd(`testharness vanish #${g.stuffId}`));
+    expect(squash(await host.prose('look'))).not.toMatch(/lies in pieces/);
+
+    await hand(host, BOTTLE);
+    expect(await crossing(host, 'drop bottle')).toMatch(/It hits the floor and breaks\./);
+    expect(squash(await host.prose('look'))).toMatch(/A broken bottle lies in pieces on the floor\./);
+
+    expect(await crossing(shod, 'walk south'), 'a sole turns it').not.toMatch(/step on broken glass/);
+    await dressing(guest, 'remove me:i:shoes:worn');
+    await host.drainProse();
+    const said = await crossing(guest, 'walk south');
+    console.log(`13: ${said}`);
+    expect(said).toMatch(/You step on broken glass\. It opens the sole of your foot\./);
+    const room = squash(await host.listen(1_000, { sinceDrain: true }));
+    console.log(`13, the room: ${room}`);
+    expect(room).toMatch(/steps on broken glass and pulls up short\./);
+
+    // Who the host is, as a record names them: a curb laid in their name, and taken up again.
+    const laid = plain(await host.prose('testharness hazard /stuff/thing/footing/curb here by me')).replace(/&quot;/g, '"');
+    const [hostIs, curb] = [/"leftBy":"([^"]+)"/.exec(laid)?.[1], /"id":"([^"]+)"/.exec(laid)?.[1]];
+    expect(hostIs).toBeTruthy();
+    expectOk(await host.cmd(`testharness vanish #${curb}`));
+    const rows = storedRows('accountability_events').filter((r) => String(r.sessionId).startsWith('left:'));
+    console.log(`13, the record: ${JSON.stringify(rows)}`);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ kind: 'harm', consented: false, leftOn: 'unkept', killer: hostIs });
+
+    for (const s of [guest, shod]) s.close();
+    host.close();
+    await restartWorld();
+    const after = await player('wear-after', SETTS);
+    await dressing(after, 'remove me:i:shoes:worn');
+    const again = await crossing(after, 'walk south');
+    expect(again, 'still on the floor').toMatch(/You step on broken glass\. It opens the sole of your foot\./);
+    expect(squash(await after.prose('look'))).toMatch(/A broken bottle lies in pieces on the floor\./);
+    const later = storedRows('accountability_events').filter((r) => String(r.sessionId).startsWith('left:'));
+    expect(later.map((r) => r.killer), 'and still theirs').toEqual([hostIs, hostIs]);
   }, 1_500_000);
 });
 

@@ -148,6 +148,8 @@ export interface Wearable extends Slottable {
   getCutForSpecies(): string;
   setCutForSpecies(path: string): void;
 
+  /** Does it cover any part of the body it was made for? A ring and a belt do not. */
+  coversBody(): boolean;
   /**
    * How much cloth is folded into the seams — `cut`'s other output and
    * `alter`'s whole budget. Letting a garment out spends it; there is
@@ -321,7 +323,8 @@ function sizeAugmenter(text: string, host: Stuff, viewer: Stuff): string {
   if (!MixinApi.isWearable(host)) return text;
   const size = host.sizePhrase(viewer);
   const on = MixinApi.isAttired(viewer) && viewer.wears(host);
-  const fit = size === '' ? '' : host.fitPhrase(viewer, on ? 'worn' : 'would');
+  // A pair made to one foot has no size, and still fits or does not.
+  const fit = host.coversBody() ? host.fitPhrase(viewer, on ? 'worn' : 'would') : '';
   const line = [size, fit].filter((l) => l !== '').join(' ');
   if (line === '') return text;
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
@@ -537,6 +540,11 @@ export function WearableMixin<
       const covers = this.coveredParts(plan);
       const standing = plan.getBody().standingParts();
       return covers.length > 0 && covers.every((p) => standing.includes(p)) ? 'shoes' : 'garments';
+    }
+
+    public coversBody(): boolean {
+      const plan = this.planCutFor();
+      return plan !== null && this.coveredParts(plan).length > 0;
     }
 
     /** The body parts this piece covers on such a body — none, for a ring or a belt. */

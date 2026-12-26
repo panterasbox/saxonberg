@@ -369,6 +369,11 @@ describe('broken glass, and who left it', () => {
     const [me, them] = [walker(), walker()];
     const g = glass(null);
     expect(() => g.setPlacedBy(them.getIdentityPath()!)).toThrow();
+    // The harness may say it, in a test world.
+    const room = makeStuff(() => new Place());
+    ContainmentApi.move(me, room);
+    vi.spyOn(StuffApi, 'clone').mockResolvedValueOnce(glass(null) as never);
+    expect(await TestHarnessApi.layHazard(`#${me.stuffId}`, '/stuff/thing/broken-glass', `#${them.stuffId}`)).toMatchObject({ leftBy: them.getIdentityPath() });
     await TestHarnessApi.actAs(me as never, async () => {
       expect(() => g.leftBy(null, them)).toThrow();
       g.leftBy(null, me);
@@ -378,6 +383,22 @@ describe('broken glass, and who left it', () => {
 });
 
 describe('when it is there', () => {
+  it('wet or frozen, by the floor it lies on, and by nothing where there is no floor', () => {
+    const room = makeStuff(() => new Place());
+    const floor = { hasStandingWater: vi.fn(() => false), isFrozenOver: vi.fn(() => false), getSnowDepthM: vi.fn(() => 0) };
+    const [wet, frozen] = [cobble(), cobble()];
+    wet.setPresence({ when: 'wet' });
+    frozen.setPresence({ when: 'frozen' });
+    expect([wet.isPresent(), frozen.isPresent()], 'nowhere').toEqual([false, false]);
+    for (const h of [wet, frozen]) ContainmentApi.move(h, room);
+    vi.spyOn(room, 'getFloor').mockReturnValue(floor as never);
+    expect([wet.isPresent(), frozen.isPresent()]).toEqual([false, false]);
+    floor.hasStandingWater.mockReturnValue(true);
+    expect([wet.isPresent(), frozen.isPresent()]).toEqual([true, false]);
+    floor.isFrozenOver.mockReturnValue(true);
+    expect(frozen.isPresent()).toBe(true);
+  });
+
   it('⭐ comes and goes by the place\'s own schedule, the same for everybody, about its share of a season', () => {
     const h = cobble();
     h.setPresence({ every: 6, share: 0.5 });
