@@ -316,6 +316,7 @@ A doorway north opens onto the warm light of Dave's Bar. Stairs lead down to the
 | seasoning | *Iffy adds salt to the stew.* |
 | taking a portion | *Iffy takes a slice of red pizza.* ◆ |
 | cutting | *Iffy cuts the pizza into slices.* |
+| cutting with no knife | *Iffy pulls the pizza apart.* · a roast: *Iffy tears the roast into pieces.* |
 | arranging | *Iffy lays the table.* |
 | offering · taking it · refusing | *Wren holds out the soup to Iffy.* · *Iffy takes a mouthful.* · *Iffy shakes their head.* |
 | `look` at someone eating | *Iffy is eating a slice of red pizza.* |
@@ -498,6 +499,9 @@ and whether it is hot, in words.
   once; a burnt tongue lasts about 7 real minutes; *You slept all right* covers bedrolls, straw and a tub; short of salt, water helps
   less and nothing says so; lounge pizza does not survive a restart; no water in the lounge room itself; no milk or alcohol
   intolerance; the kitchen's description is read at review.
+- **R21 · Three calls during the build** (owner, 2026-12-26): *and* between two names in `cook … with` reads as a comma
+  (`cook pizza with olives and mushrooms`); a bystander sees food pulled or torn apart when there is no knife; the sandbox's shared-list limit
+  may rise by two, for sensations and table settings.
 
 ## Lens pass
 

@@ -1824,6 +1824,9 @@ of the weight is plenty. ⚠ `lint:material-classes` fell to 6486 because salt, 
 *Season what?*, the shape of the approved *Season it with what?*: listed for the owner. The law's new sentences (`microbial-spoilage` 1.5, 1.1, the pathogens') are law text: **the owner reads
 them word by word at review**; the proposed `latent-heat` sentence is parked.
 
+**✅ Ruled by the owner, 2026-12-26** (*"yes to all three"*): (1) `lint:boundary-roles` may rise by two: 53 now, 54 in W17; (2) *and* between two names in `cook … with` reads as a comma;
+(3) with no knife a bystander reads *Iffy pulls the pizza apart.* or *Iffy tears the roast into pieces.* Requirements R21. (2) and (3) are code → **W10b** carries them.
+
 **W10 — the larder, plants.** Rows only: for each of tomato, onion, garlic, potato, cabbage, lettuce, cucumber,
 squash, sweet pepper, chili, mushroom, rice, maize, oats, common bean, soybean, chickpea, lentil, basil, thyme,
 oregano, parsley, bay, black pepper, cinnamon, cumin, ginger, mustard, sesame, apple, cocoa, vanilla, hazelnut,
