@@ -1524,6 +1524,14 @@ umami, and scalding*, and the same bowl at 278 K, *stone cold*; then the sore to
 **faintly dry** · **faintly fizzy** · **faintly rich** · and alcohol's burn, which had no approved words at all: **warming · burning on the way down**. The condition reads **burnt tongue** (`assess me`:
 *You have burnt tongue.*). `help taste` gained a sentence naming what a mouth feels.
 
+**⛔ Parked for the owner (after W5, 2026-12-26).**
+1. **`lint:boundary-roles` 52 → 53, and 54 with W17's `PlaceSettingCatalogue`.** The gate's own remedy is a reviewed rise; there is no other road: without it `taste`
+   dies inside a sandbox circle. Not raised without the owner. It stays red until then and stops no wave.
+2. **Weaker rungs and the burn of alcohol had no approved words.** Shipped for now: *faintly spicy · clearly spicy · faintly cool · faintly dry · faintly fizzy · faintly rich · warming ·
+   burning on the way down*, and `assess me`'s *You have burnt tongue.*
+**W6 is two waves now** (W0, W1, W2 and W4 all added to it). **W6a**: the recipe grammar, D20–D26, `cook … with`. **W6b**: the hands: R14's loaf, malting's first step,
+water from an ungraded holder, loose salt a hand can pour, the *raw* shop loaf, `cookedAtK` agreeing on both routes, cookware rows (D27) and the venues' props.
+
 **W6 — what a recipe can say.** D20–D27. *Files:* `S/lib/craft/{Recipe,ManualBuild}.ts`, `S/api/crafting.ts`,
 `CraftingLogic.ts` (slot matching, `collectCandidate`, `buildFit`, `matchBuild`, `stampBatch`'s stages),
 `S/lib/craft/CraftingDecline.ts` + reason rows, cooking's `cook.yaml` and controller, cookware rows, the testbed
