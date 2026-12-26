@@ -993,6 +993,11 @@ mechanism`.
 - **The glance is `Timekeeping.glancedAt`**, called by `look`.
 - **The rows are the `timepiece` family** (`/stuff/thing/kind/timepiece`; `lint:folders` wants a folder to be a kind's), so
   the pocket watch moved in beside them; all six are sold at the testbed shop's counter (`lint:reachability`).
+- **Seen on the wire** (drive 23, 25): after 23 game hours a worn lever was 75 s fast and a carried verge 6 minutes 41,
+  each dial out by what its movement had gained; over a restart the figure and the right wrist stood; run down, the dial
+  held for an hour and went on when wound. Every step was shown to fail with its cause taken away.
+- ⚠ **Nobody stands in the testbed's market through a winter day in a student shirt**: the first run's players died of it and
+  answered as shades (*I don't understand 'measure'*). The wrist's steps are in the cobbler's shop, in coats.
 - The three timing mixins keep their entries and arm nothing: arming, chimes and an alarm clock's `loudnessDb` are W9's.
 
 **W9 — The Clock and the calendar.** D28–D33. *Precondition: front-page merged (D32).* `ClockApp`, row, listing,
@@ -1013,6 +1018,14 @@ body reads. *Acceptance:* drive 24. *Commit:* `feat(wearables): the smartwatch r
   no clock of its own. The shortfall is against one of the kind that keeps its hours (`SleepHabit.restedAt`), not against a full
   reserve, so an ordinary evening is short of nothing.
 - **It tunes its wearer as a phone does** (D34's `LineCarrier(Augment(…))`), on the wrist only.
+- **Seen on the wire** (drive 24): *Pulse 70. Temperature 36.9°. Blood alcohol 0.00%. Calm 100. Asleep 3 h of the last day;
+  you are short …*, 183 after a run, the other's *racing — somewhere over a hundred and fifty*; nothing of a body in any
+  frame or card of a look at their watch; dead, a bare wrist. Each step shown to fail with its cause taken away.
+- ⚠ **`look iffy's watch` is not said that way**: a possessive is one word to the query grammar. `look iffy:i:watch`
+  (or a click) is, and is what the drive says.
+- ⚠ **Not yet:** Stew on the glass (`-t 'nobody who works there'` in `agent-rows-content.dirty`) and the watch steps of
+  `controllers-are-io.dirty`. The wave's second world came up in 24 minutes on a box at load 35–45 and its first clock
+  jump never settled, with everybody going to bed at once. Run both on the next first boot, before any jump.
 
 **W11 — Drive, walk, docs.** The blocking drive end to end with step 25's restart; `e2e/tests/wearables-walk.spec.ts`
 once; subsystem docs (new `docs/subsystems/footing.md` and `timepieces.md`; updates to textiles, embodiment, hazard,
