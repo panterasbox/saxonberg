@@ -339,14 +339,25 @@ const EMOTE_VIEW = 'platform/cmd/social/speech/emote.yaml';
  * (late) envelope carries the body's accumulated notes + final status.
  */
 async function emitDispatchResponse(ctx: CommandContext): Promise<void> {
-  const giverAsStuff = ctx.commandGiver as unknown as Stuff;
+  const giver = ctx.commandGiver as unknown as Stuff;
+  if (!giver.isDestroyed()) return answerOn(ctx, giver);
   // ⭐ The giver's own command took it out of the world (#64) — `play` hands
   // the connection to the body and ends the login screen that ran it. Nobody
   // is left there to answer, and nothing is sent to it.
-  if (giverAsStuff.isDestroyed()) {
-    CLIENT_REFS.delete(ctx.commandId);
+  // ⭐ But the same PERSON may be: `go out` ends the body worn in a circle and
+  // leaves them on their own, which is told how the line went (#378) — text,
+  // the one thing that crosses the boundary. (A connection goes from one played
+  // body to another only when both are the one person's.)
+  const holder = (ctx.interactive?.getHolder() ?? null) as Stuff | null;
+  if (holder !== null && !holder.isDestroyed() && MixinApi.isPersona(giver) && MixinApi.isPersona(holder)) {
+    await SecurityApi.projectAcross(holder, undefined, () => answerOn(ctx, holder));
     return;
   }
+  CLIENT_REFS.delete(ctx.commandId);
+}
+
+/** Say on `giverAsStuff`'s line how the command went: its notes worded, then the envelope. */
+async function answerOn(ctx: CommandContext, giverAsStuff: Stuff): Promise<void> {
   // ⭐⭐ One pass, in note order (failure-model D4): a `refused` note — and
   // the three rowed dispatcher rejections — is worded HERE from its reason's
   // row (the controller handed over the code and the facts and said

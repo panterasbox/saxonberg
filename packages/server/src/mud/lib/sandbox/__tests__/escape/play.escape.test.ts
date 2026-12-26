@@ -27,6 +27,7 @@ import { User } from '../../../identity/User';
 import { Document } from '../../../persistence/Document';
 import { LaborLogic } from '../../../../platform/idea/api/LaborLogic';
 import EventRegistry from '../../../../platform/idea/registry/EventRegistry';
+import PingController from '../../../../platform/idea/cmd/system/PingController';
 import Interactive from '../../../../platform/idea/Interactive';
 import Avatar from '../../../../platform/agent/PrimaryAvatar';
 import Location from '../../../../platform/place/Location';
@@ -95,7 +96,7 @@ async function type(text: string): Promise<string> {
   await ExecutionContextApi.runRoot(giver, 'executeCommand', () => {
     const scope = giver.getCircleScope();
     if (scope !== null) ExecutionContextApi.establishCircleScope(scope);
-    return giver.executeCommand(text, { interactive, onOutcome: (s) => { status = s; } });
+    return giver.executeCommand(text, { interactive, clientRef: 'typed', onOutcome: (s) => { status = s; } });
   }, { acting: { actor: giver } });
   return status;
 }
@@ -113,6 +114,21 @@ describe('sandbox-escape: play', () => {
     await SandboxApi.exit(SandboxApi.activeBodyFor(PLAYER)!);
     expect(await type('ping')).toBe('ok');
     expect(await noted(), 'and back out it is again').toBe(1);
+  });
+
+  it('⭐ the line that walks them out is answered, on the body it leaves them on', async () => {
+    await SandboxApi.enter(avatar);
+    const vessel = interactive.getHolder() as unknown as Avatar;
+    const sent = new Map<string, string>();
+    vi.spyOn(Interactive.prototype, 'sendEnvelope').mockImplementation((e) => {
+      if (e.type === 'dispatch-response' && e.ref) sent.set(e.ref, e.outcome.status);
+    });
+    // `ping`, standing in for `go out` (whose modes need a booted world).
+    vi.spyOn(PingController.prototype, 'execute').mockImplementation(async () => SandboxApi.exit(vessel));
+    await type('ping');
+    expect(vessel.isDestroyed()).toBe(true);
+    expect((interactive.getHolder() as unknown as Stuff).stuffId).toBe(avatar.stuffId);
+    expect([...sent]).toEqual([['typed', 'ok']]);
   });
 
   it('an act finishing under the system\'s own root is still its player\'s play', () => {
