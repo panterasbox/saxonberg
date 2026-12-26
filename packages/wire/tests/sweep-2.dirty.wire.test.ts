@@ -1,8 +1,15 @@
 /**
  * ⭐ **Sweep 2 — the foundation, the blocking drive** (the steps no shipped
  * drive asserts, by the requirements' own numbers). Every wave adds its own;
- * W6b's (9, 10, 30) and W6c's (6, 7, 8):
+ * W6b's (9, 10, 30), W6c's (6, 7, 8) and W7's (1–5, 11, 31, 39 — who is
+ * online):
  *
+ * - steps 1–3, 5 — `who` across a drop, a return, a second window and a
+ *   sign-out, and what a watcher who asked to be told hears of each;
+ * - step 4 — a player in a circle is still online;
+ * - step 11 — ten online: `who` lists each once, at once;
+ * - step 31 — `look` in a room with somebody broadcasting says so;
+ * - step 39 — after a restart, `who` and the active members read as before;
  * - step 6 — sign out and back in on one boot, at once, carrying things (#158),
  *   and nothing is sent to a body that is gone (#64);
  * - step 7 — a line typed before the world has answered runs (#131);
@@ -36,6 +43,7 @@ import {
   TESTBED,
   BANK_BUSINESS,
   SERVER_URL,
+  restartWorld,
 } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 import { WIRE_LOG } from '../src/runner/boot';
@@ -56,6 +64,8 @@ let b: Session;
 let c: Session;
 const bName = uniqueHandle('s2-b');
 const cName = uniqueHandle('s2-c');
+/** A room with a wardrobe — the way into its author's circle. */
+const DORM = '/stuff/place/room/bedroom';
 /** A ship's room, stood up only by the ship's own warren — alone, its zone refuses it. */
 const CABIN = '/stuff/place/ship/smack/cabin';
 
@@ -126,6 +136,29 @@ async function typeAtOnce(cookie: string, lines: string[]): Promise<{ status: st
   }
 }
 
+/** How many times `who` lists `name` to `asker`. */
+async function listed(asker: Session, name: string): Promise<number> {
+  return (await say(asker, 'who')).text.split(name).length - 1;
+}
+
+/** What `asker` hears next that names `name`. */
+async function heardOf(asker: Session, name: string, act: () => Promise<unknown> | unknown): Promise<string> {
+  await asker.drainProse();
+  await act();
+  // From the drain on: the line can land while the act is still finishing.
+  const text = squash(await asker.listen(2_500, { sinceDrain: true }).catch(() => ''));
+  return text.includes(name) ? text : '';
+}
+
+/** Until `check` passes, or ten seconds — a socket's close is heard a moment after it is asked. */
+async function soon(check: () => Promise<boolean>): Promise<boolean> {
+  for (let i = 0; i < 20; i++) {
+    if (await check()) return true;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return false;
+}
+
 const logEnd = (): number => readFileSync(WIRE_LOG, 'utf8').length;
 
 describe('sweep 2 — the foundation, driven', () => {
@@ -185,7 +218,7 @@ describe('sweep 2 — the foundation, driven', () => {
     let goes = await Session.guest();
     const line = (t: string, head: string): string => new RegExp(`── ${head}: (.*?)(?= ── |$)`).exec(t)?.[1] ?? '';
     const before = (await say(stays, 'look')).text;
-    const wornBy = async (g: Session): Promise<string> => /Worn: .*$/.exec((await say(g, 'inventory')).text)?.[0] ?? '';
+    const wornBy = async (g: Session): Promise<string> => /Worn: [^.]*/.exec((await say(g, 'inventory')).text)?.[0].trim() ?? '';
     const worn = await wornBy(goes);
     const garments = (/Worn: (.*?)$/.exec(worn)?.[1] ?? '')
       .split(/,| and /)
@@ -274,9 +307,127 @@ describe('sweep 2 — the foundation, driven', () => {
     expect(trouble(from)).toEqual([]);
   }, 600_000);
 
+  it('steps 1, 2, 3, 5 [instant] — who, across a drop, a return, a second window and a sign-out', async () => {
+    const name = uniqueHandle('s2-w');
+    let w = await Session.open(name, { startLocation: BANK });
+    await say(w, 'introduce');
+    // P asks to be told of everybody's comings and goings.
+    expectOk((await say(p, 'notify set everyone-else --login show --disconnect show')).r);
+    expect(await listed(p, name)).toBe(1);
+    expect(await listed(p, bName)).toBe(1);
+
+    // 1 — the window closes: gone from who, still in the room.
+    expect(await heardOf(p, name, () => w.drop())).toMatch(/disconnected/);
+    expect(await soon(async () => (await listed(p, name)) === 0)).toBe(true);
+    expect((await say(p, 'look')).text).toContain(name);
+    // 2 — back: both listed, and the one line is the shipped return.
+    const back = await heardOf(p, name, async () => {
+      w = await Session.open(name);
+    });
+    expect(back).toMatch(/reconnected/);
+    expect(back).not.toMatch(/entered the game|disconnected/);
+    expect(await listed(p, name)).toBe(1);
+
+    // 3 — a second window: once, and nobody is told; either may close.
+    let second!: Session;
+    expect(await heardOf(p, name, async () => {
+      second = await Session.open(name, { cookie: w.cookie });
+    })).toBe('');
+    expect(await listed(p, name)).toBe(1);
+    expect(await heardOf(p, name, () => w.drop())).toBe('');
+    expect(await listed(p, name)).toBe(1);
+    expect((await say(second, 'look')).r.status).toBe('ok');
+
+    // 5 — the sign-out: off the list at once, with its own line.
+    expect(await heardOf(p, name, () => second.signOut())).toMatch(/left the game/);
+    expect(await listed(p, name)).toBe(0);
+    expect((await say(p, 'look')).text).not.toContain(name);
+    expectOk((await say(p, 'notify set everyone-else --login silent --disconnect silent')).r);
+  }, 240_000);
+
+  it('step 4 [staged] — a player who stepped into a circle is still online, and is not once they sign out in there', async () => {
+    const name = uniqueHandle('s2-circle');
+    // Known to P by name first; then home, where the wardrobe is.
+    let s = await Session.open(name, { startLocation: BANK });
+    await say(s, 'introduce');
+    await s.signOut();
+    s = await Session.open(name, { startLocation: DORM });
+    try {
+      expect(await listed(p, name)).toBe(1);
+      const in_ = await say(s, 'go wardrobe', 1_500);
+      expect(in_.r.status, in_.text).toBe('ok');
+      expect(await listed(p, name), 'in the circle').toBe(1);
+      // ⚠ Not asked from inside, and not walked out of: every command in there
+      // ends in an error (#378 — `go out` with it). The way out, a drop in
+      // there and the return are `player.online.test.ts`'.
+    } finally {
+      await s.signOut();
+    }
+    expect(await listed(p, name), 'signed out from the circle').toBe(0);
+  }, 240_000);
+
+  it('step 11 [staged] — ten online: who answers at once, each of them once', async () => {
+    const crowd: Session[] = [];
+    const names: string[] = [];
+    try {
+      for (let i = 0; i < 10; i++) {
+        names.push(uniqueHandle(`s2-ten${i}`));
+        crowd.push(await Session.open(names[i]!, { startLocation: BANK }));
+        await say(crowd[i]!, 'introduce', 50);
+      }
+      const at = Date.now();
+      const r = await p.cmd('who');
+      const text = squash(await r.said());
+      const took = Date.now() - at;
+      for (const n of names) expect(text.split(n).length - 1, n).toBe(1);
+      expect(took, `who took ${took} ms`).toBeLessThan(3_000);
+    } finally {
+      for (const s of crowd) s.close();
+    }
+  }, 400_000);
+
+  it('step 31 [instant] — look, with somebody broadcasting in the room', async () => {
+    const REACHES = 'A broadcast reaches this place.';
+    expect((await say(p, 'look')).text).not.toContain(REACHES);
+    const name = uniqueHandle('s2-host');
+    let host = await Session.open(name, { startLocation: BANK, streamer: true });
+    await say(host, 'introduce');
+    expectOk((await say(host, 'rodney start in 5m')).r);
+    const during = await say(p, 'look');
+    expect(during.text).toContain(REACHES);
+    expect(during.text).toContain(name);
+    // The host's line drops: a stream with nobody on it reaches nobody.
+    host.drop();
+    expect(await soon(async () => !(await say(p, 'look')).text.includes(REACHES))).toBe(true);
+    host = await Session.open(name);
+    expect((await say(p, 'look')).text).toContain(REACHES);
+    expectOk((await say(host, 'rodney off')).r);
+    expect((await say(p, 'look')).text).not.toContain(REACHES);
+    await host.signOut();
+  }, 180_000);
+
   it('step 30 [instant] — a teleport within your extent works as shipped', async () => {
     await say(founder, 'goto /world/testbed/place/market', 1_500);
     const look = await say(founder, 'look');
     expect(look.text, look.text).toMatch(/market/i);
   }, 60_000);
+
+  it('step 39 [staged] — after a restart, who and the active members read as before it', async () => {
+    const members = async (): Promise<string> => /active members: ([a-z-]+)/.exec((await say(founder, 'reserve')).text)?.[1] ?? '';
+    for (const s of [b, c]) s.drop();
+    expect(await soon(async () => (await listed(p, cName)) === 0)).toBe(true);
+    c = await Session.open(cName);
+    const who = async (): Promise<number[]> => [await listed(p, bName), await listed(p, cName)];
+    const before = { who: await who(), members: await members() };
+    expect(before.who, 'B is linkdead, C is on').toEqual([0, 1]);
+    expect(before.members).not.toBe('');
+    await restartWorld();
+    founder = await Session.open('founder', { cookie: founder.cookie });
+    p = await Session.open(p.handle, { cookie: p.cookie });
+    c = await Session.open(cName, { cookie: c.cookie });
+    await say(p, 'look');
+    expect({ who: await who(), members: await members() }).toEqual(before);
+    b = await Session.open(bName, { cookie: b.cookie });
+    expect(await who()).toEqual([1, 1]);
+  }, 1_800_000);
 });
