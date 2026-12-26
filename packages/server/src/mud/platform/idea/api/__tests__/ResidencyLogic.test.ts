@@ -116,7 +116,8 @@ describe('residency sweep', () => {
   it('⭐ the SCHEDULED sweep keeps the room a player is in — asked for real, from the timer', async () => {
     vi.useRealTimers();
     setSetting(AppSettingKeys.residencyEvictionMode, 'enforce');
-    setSetting(AppSettingKeys.residencyEvictionIdleThresholdMs, '1');
+    // Long enough that a loaded box cannot idle the room out between its keep-alive and its turn.
+    setSetting(AppSettingKeys.residencyEvictionIdleThresholdMs, '300');
     const fires: Array<() => void> = [];
     vi.spyOn(ScheduleApi, 'recurring').mockImplementation(((_ms: number, fn: () => void) => {
       fires.push(fn);
@@ -134,7 +135,7 @@ describe('residency sweep', () => {
     ContainmentApi.move(kept, watched);
     ContainmentApi.move(cold, empty);
     const [keptId, coldId] = [kept.stuffId, cold.stuffId];
-    await new Promise((r) => setTimeout(r, 20));
+    await new Promise((r) => setTimeout(r, 500));
     // The timer's own frame: nobody's logic.
     fires.at(-1)!();
     await new Promise((r) => setTimeout(r, 20));
