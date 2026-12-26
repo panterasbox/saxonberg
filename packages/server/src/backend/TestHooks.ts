@@ -1173,6 +1173,19 @@ export class TestHooks {
   }
 
   /**
+   * ⭐ TEST-ONLY: has the body worn under `identityPath` left the world? What
+   * the harness's `Session.signOut` waits on (#190): a closed socket is only
+   * the asking, and a drive that jumps the clock or signs in again before the
+   * body has gone races its save.
+   */
+  public static async hasLeftWorld(identityPath: string): Promise<boolean> {
+    TestHooks.#assertTestMode('hasLeftWorld');
+    return ExecutionContextApi.runRoot(TestHooks, 'hasLeftWorld', async () =>
+      StuffApi.findByIdentityPath(identityPath).every((body) => body.isDestroyed()),
+    { acting: { system: 'test-harness' } });
+  }
+
+  /**
    * ⭐ TEST-ONLY: open a poll in a named secrecy mode, asked by the named
    * character acting (its opener, so its `poll end` closes it) — the
    * privacy-holes drive's staging of the modes no command offers yet.

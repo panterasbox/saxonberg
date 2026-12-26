@@ -817,6 +817,12 @@ altogether would have fixed the deadlock too, and would have let a
 reply interleave with an unrelated queued command; a second lane costs
 one queue and gives that up for nothing.
 
+⭐ **The entry is the socket's first turn** (#131). `Backend` holds the
+ordered lane on `handleUserConnect`, so a line sent the moment the socket
+opens waits for whoever will answer it and then runs. Before this a guest's
+or a token connection's first line met no holder, or a login screen on its
+way out, and was lost; `play` was always a turn of its own.
+
 **Who owns what:** `ConnectionApi.sequenceInbound` decides *which lane*
 (module-scope state in `ConnectionLogic`, the `PromptLogic` registry
 precedent, so an in-flight ordering guarantee survives the singleton's

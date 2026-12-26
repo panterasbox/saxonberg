@@ -261,9 +261,16 @@ export class Backend implements IBackend {
     // bottom — Backend at the network → Application boundary.
     if (this.application) {
       const app = this.application;
-      ExecutionContextApi.runRoot(Backend, 'handleUserConnect', () =>
+      const entering = ExecutionContextApi.runRoot(Backend, 'handleUserConnect', () =>
         app.handleUserConnect(userId, sessionId, socketId, opts), { acting: { system: 'connection' } }
       );
+      // ⭐ The entry is the socket's FIRST turn (#131): its lane is held until
+      // whoever will answer it holds it, so a line sent the moment it opens
+      // waits and runs — it used to find no holder, or a login screen on its
+      // way out, and was dropped.
+      ConnectionApi.sequenceInbound(socketId, 'connect', async () => {
+        await entering;
+      });
     }
   }
 

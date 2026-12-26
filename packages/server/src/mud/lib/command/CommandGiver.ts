@@ -340,6 +340,13 @@ const EMOTE_VIEW = 'platform/cmd/social/speech/emote.yaml';
  */
 async function emitDispatchResponse(ctx: CommandContext): Promise<void> {
   const giverAsStuff = ctx.commandGiver as unknown as Stuff;
+  // ⭐ The giver's own command took it out of the world (#64) — `play` hands
+  // the connection to the body and ends the login screen that ran it. Nobody
+  // is left there to answer, and nothing is sent to it.
+  if (giverAsStuff.isDestroyed()) {
+    CLIENT_REFS.delete(ctx.commandId);
+    return;
+  }
   // ⭐⭐ One pass, in note order (failure-model D4): a `refused` note — and
   // the three rowed dispatcher rejections — is worded HERE from its reason's
   // row (the controller handed over the code and the facts and said

@@ -16,6 +16,7 @@ import { PackApi } from "../../../api/pack";
 import { ContainmentApi } from "../../../api/containment";
 import type { Adornment } from "../../../lib/boundary/Adornment";
 import { ParcelApi } from "../../../api/parcel";
+import { PlayerApi } from "../../../api/player";
 import { MqlApi } from "../../../api/mql";
 import { ChattelApi } from "../../../api/chattel";
 import { Mixins } from "../../../lib/mixin";
@@ -45,6 +46,7 @@ import type {
 import type { Stuff } from "../../../lib/stuff/Stuff";
 import type { Container } from "../../../lib/spatial/Container";
 import type { Containable } from "../../../lib/spatial/Containable";
+import type { Creature } from "../../../lib/creature/Creature";
 import type { Placing } from "../../../lib/spatial/Placing";
 import type { Slotted } from "../../../lib/slot/Slotted";
 import type { Slottable } from "../../../lib/slot/Slottable";
@@ -339,7 +341,16 @@ async function restorePlacement(
   place: HostPlacement | null,
 ): Promise<void> {
   if (!place || !MixinApi.isContainable(host)) return;
-  const anchor = await resolvePlacementAnchor(place);
+  let anchor: (Stuff & Container) | null = null;
+  try {
+    anchor = await resolvePlacementAnchor(place, PlayerApi.isAvatarStuff(host));
+  } catch (err) {
+    // ⭐ The place's row stands and the place does not (#373): a player is
+    // never kept out over it. The backstop below lands them, and the body
+    // tells them and whoever keeps the row. Any other host fails as it did.
+    if (!PlayerApi.isAvatarStuff(host)) throw err;
+    await host.noteArrivalFault(place.startLocation ?? place.container ?? '', err);
+  }
   if (!anchor) {
     // ⭐ The backstop (maritime D26): you log on where you logged off,
     // and when that place no longer resolves — somebody broke the room,
@@ -371,9 +382,14 @@ async function restorePlacement(
   ContainmentApi.move(host as Stuff & Containable, descendVia(anchor, place.via));
 }
 
-/** Resolve a placement's anchor container, or null (logged) if it cannot be. */
+/**
+ * Resolve a placement's anchor container, or null (logged) if it cannot be.
+ * `tellFault`: a place whose row stands and will not come up is thrown, for a
+ * host that has somebody to tell.
+ */
 async function resolvePlacementAnchor(
   place: HostPlacement,
+  tellFault: boolean,
 ): Promise<(Stuff & Container) | null> {
   if (place.startLocation) {
     const { container } = await ContainmentApi.resolveLanding(
@@ -413,6 +429,7 @@ async function resolvePlacementAnchor(
     try {
       target = await StuffApi.singleton<Stuff>(place.container);
     } catch (err) {
+      if (tellFault && (await Template.findByPath(place.container))) throw err;
       console.warn(
         `PersistableLogic.restorePlacement: captured container ` +
           `'${place.container}' unresolvable — host left where cloned:`,
@@ -1064,6 +1081,16 @@ function destructSeeded(item: Stuff): void {
 }
 
 /**
+ * Put `item` back onto the body whose record carried it, AS that body
+ * (#158): the restore runs as the record's owning principal, and when that is
+ * a player standing in the world — the ground's holder — the body is not the
+ * one acting, so its own admission refused the replay of its own record.
+ */
+function admitReplayed(body: Creature, item: Stuff, put: () => void): void {
+  ExecutionContextApi.run(body, body, "persistenceRestore", undefined, () => body.admitWhile(item, put));
+}
+
+/**
  * Reconstitute one `ContentEntry` into a live Stuff placed inside `host`.
  * A `{ ref }` follows the reference — cloning the nested host's shell (and,
  * when the ref carries a key, materializing that instance's own record);
@@ -1085,7 +1112,7 @@ async function restoreItem(
     if (nested && MixinApi.isContainable(nested) && MixinApi.isContainer(host)) {
       const put = (): void =>
         ContainmentApi.move(nested as Stuff & Containable, host as Stuff & Container);
-      if (host instanceof Creature && !nested.isAgent()) host.admitWhile(nested, put);
+      if (host instanceof Creature && !nested.isAgent()) admitReplayed(host, nested, put);
       else put();
     }
     return nested;
@@ -1114,7 +1141,7 @@ async function restoreItem(
     // record is replayed — re-seated and re-placed by the passes after
     // this; whatever is still loose is a broken record, reported loudly by
     // the body's `onRestored` and never placed (no migrations).
-    if (host instanceof Creature) host.admitWhile(clone, put);
+    if (host instanceof Creature) admitReplayed(host, clone, put);
     else put();
   }
   return clone;
@@ -1439,7 +1466,7 @@ function snapshotCapture(host: Stuff, owner: string): PreparedCapture | null {
   record.writtenAt = Date.now();
   // ⭐ The residency pin rides the record (persistence-model N8).
   record.pinned = MixinApi.isPersistable(host) && host.pinsResidency() && host.isPersistenceKeyExplicit();
-  return { id: `${scope}\u0000${owner}`, record, dependents };
+  return { id: recordQueueKey(scope, owner), record, dependents };
 }
 
 /** {@link PersistableApi.retire}'s options. */
@@ -1797,6 +1824,11 @@ const SHUTDOWN_WRITE_CHUNK = 25;
  */
 const recordWrites = new SerialQueue();
 
+/** The queue a record's writes, and the reads that must follow them, share. */
+function recordQueueKey(scope: string, owner: string): string {
+  return `${scope}\u0000${owner}`;
+}
+
 async function materializeImpl(host: Stuff, key?: string): Promise<void> {
   if (optedOutOfPersistence(host)) return; // guest / opted-out host
   const scope = host.getIdentityPath();
@@ -1809,7 +1841,12 @@ async function materializeImpl(host: Stuff, key?: string): Promise<void> {
   const owner = key ?? stashedKey(host) ?? (await ownerOfScope(scope, host));
   stashKey(host, owner, key !== undefined);
   assertUniqueKey(scope, owner, host);
-  const record = await PersistedRecord.findByScopeAndOwner(scope, owner);
+  // ⭐ Read behind the record's own writes: a retire destructs its host and
+  // THEN writes, so somebody back at once (signed out and in again on one
+  // boot) would otherwise come back as they were a save earlier.
+  const record = await recordWrites.run(recordQueueKey(scope, owner), () =>
+    PersistedRecord.findByScopeAndOwner(scope, owner),
+  );
   if (record) {
     await restoreRecord(host, record);
     // The cast is transient (capture's third skip), so a restored room
@@ -2296,7 +2333,7 @@ export class PersistableLogic extends ApiLogic {
     }
     for (const row of rows) {
       const owner = row.getOwner();
-      await recordWrites.run(`${scope}\u0000${owner}`, async () => {
+      await recordWrites.run(recordQueueKey(scope, owner), async () => {
         // Read inside the queue and change ONE entry's level: a capture
         // that landed first is the base for every other reserve.
         const fresh = await PersistedRecord.findByScopeAndOwner(scope, owner);

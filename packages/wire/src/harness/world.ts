@@ -535,6 +535,29 @@ export async function arrive(s: Session): Promise<void> {
   }
 }
 
+/** How long a signed-out body may take to leave before the drive is told it has not. */
+const LEAVE_TIMEOUT_MS = 60_000;
+
+/**
+ * Wait until the body worn under `identity` is out of the world
+ * (`POST /auth/test-left`) — the half of {@link Session.signOut} after the
+ * close. A body something is holding (a fight, the water, another window) does
+ * not leave, and that is thrown, by name, rather than waited out in silence.
+ */
+export async function awaitLeft(identity: string, who: string): Promise<void> {
+  const deadline = Date.now() + LEAVE_TIMEOUT_MS;
+  for (;;) {
+    const res = await postTestRoute('/auth/test-left', { identity });
+    const body = (await res.json().catch(() => ({}))) as { left?: boolean; error?: string };
+    if (!res.ok) throw new Error(`signOut(${who}) failed (${res.status}): ${body.error ?? JSON.stringify(body)}`);
+    if (body.left === true) return;
+    if (Date.now() > deadline) {
+      throw new Error(`signOut(${who}): the body is still in the world ${LEAVE_TIMEOUT_MS / 1000} s after its close — something is holding it`);
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+}
+
 /** The commons' warmest honest garment — the coat the dorm footlocker offers. */
 export const WINTER_COAT = '/stuff/thing/clothes/greatcoat';
 

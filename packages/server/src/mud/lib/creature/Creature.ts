@@ -844,14 +844,10 @@ export class Creature extends CreatureBase {
   /**
    * Run `fn` with `item` admitted onto this body (D11) — the body's own
    * acts and the restore, which replays a record of what the body already
-   * carried (`PersistableLogic.restoreItem`). Gated.
+   * carried (`PersistableLogic.restoreItem`), as the body itself. Gated: only
+   * a body admits onto itself.
    */
-  @CallSecurity(
-    SecurityPolicies.AnyOf(
-      SecurityPolicies.SelfOnly,
-      SecurityPolicies.FromModule('/platform/idea/api/PersistableLogic#PersistableLogic'),
-    ),
-  )
+  @CallSecurity(SecurityPolicies.SelfOnly)
   public admitWhile<T>(item: Stuff, fn: () => T): T {
     const id = item.stuffId;
     const had = this._admitting.has(id);

@@ -58,11 +58,15 @@ import { PressApi } from '../../api/press';
 import { ReactionApi } from '../../api/reaction';
 import { RecordApi } from '../../api/record';
 import { PersistableApi } from '../../api/persistable';
+import { DiagnosticApi } from '../../api/diagnostics';
+import { TemplateApi } from '../../api/template';
+import { ContentError } from '../errors';
 import { Events } from '../events';
 import type { Stuff } from '../stuff/Stuff';
 import type { FieldMeta } from '../mixin';
 import type { ShelledCharacter } from '../shell/ShelledCharacter';
 import type { Containable } from '../spatial/Containable';
+import type { Container } from '../spatial/Container';
 import type { CommandGiver } from '../command/CommandGiver';
 import type { Named } from '../description/Named';
 import type { SaxonbergClient } from './SaxonbergClient';
@@ -299,12 +303,17 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       interactive: Interactive,
       opts: { firstArrival?: boolean; watching?: ArrivalWatching | null } = {},
     ): Promise<void> {
+      // ⚠ A body can leave the world while it is still arriving (#64): a
+      // guest whose line drops is reaped at once. Every await below is a gap
+      // it can happen in, so after each the entry asks, and ends there —
+      // nothing is composed for, or sent to, a body that is gone.
       const startingLocation = this.assertStartingLocation();
       this.armSession();
       // ⭐ ARRIVE watching (stream arrival D4) — decided BEFORE the welcome, so
       // the first snapshot already says watch and no other mode is painted.
       // `watching` absent = a reconnect: leave this visit's mode alone.
       const arrival = 'watching' in opts ? await this.resolveArrival(opts.watching ?? null) : null;
+      if (this.isDestroyed()) return;
       // ⭐⭐ **No belief read here, and its absence is proved rather than
       // assumed.** This used to call `hydrateBeliefs()`, from before the
       // belief store had a declared source. Since 2026-10-01
@@ -318,33 +327,43 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       // read-modify-write with a write-through, so an unfilled map
       // overwrites a stored regard with a value derived from zero.
       await this.recordFirstArrival(startingLocation);
+      if (this.isDestroyed()) return;
       // ⭐ Load on use (moderation-go-live D3): the account's acts come into
       // the live cache as one of its bodies enters, so the first line this
       // body speaks is asked against them.
       await ModerationApi.warm(this.moderationSubject().key);
+      if (this.isDestroyed()) return;
       // ⭐ A body restored into a place a ban now holds (W4 census: the login
       // restore is one of the ways in that is not a walk) goes out by the
       // eject walk before the player sees where they are.
       await ModerationApi.enforcePlaceBan(this.stuffId);
+      if (this.isDestroyed()) return;
       // ⭐ Your groups, resident (naming overhaul D-B11): read once here so
       // `~<group>` answers synchronously; a group that cannot be read is
       // logged and the session goes on without it.
       await this.refreshGroups().catch((err: unknown) =>
         console.warn(`Avatar.enter: could not read the groups of ${this.getIdentityPath() ?? '?'}`, err),
       );
+      if (this.isDestroyed()) return;
       // ⭐ The line menu's Moderate item (moderation-go-live W9): in the
       // welcome snapshot, so the first long press already knows.
       await this.refreshModerates().catch((err: unknown) =>
         console.warn(`Avatar.enter: could not read the moderation grants of ${this.getIdentityPath() ?? '?'}`, err),
       );
+      if (this.isDestroyed()) return;
       const payload = await this.buildWelcomePayload(interactive);
+      if (this.isDestroyed()) return;
       this.sendWelcome(payload, opts.firstArrival === true);
       // Force a sense so the player perceives where they are across every
       // channel they possess — FocusedMixin's auto-sense-on-arrival path,
       // reused rather than re-rendering the description here.
       await this.autoLookOnArrival(interactive);
+      if (this.isDestroyed()) return;
+      await this.sayArrivalFault();
+      if (this.isDestroyed()) return;
       this.openArrangementGuarded(interactive);
       if (arrival) await this.sayArrival(arrival);
+      if (this.isDestroyed()) return;
       this.markSessionStarted(interactive);
       if (opts.firstArrival === true) this.announceFirstArrival(interactive);
       // ⭐ Logged in during a reboot's countdown: told at once when the world
@@ -354,7 +373,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       if (reboot !== null && reboot.counting && reboot.zero === null) {
         const { CommandApi } = await import('../../api/command');
         const told = await CommandApi.wordReason('reboot-in', { left: reboot.left, why: reboot.reason });
-        if (told !== null) {
+        if (told !== null && !interactive.isDestroyed()) {
           interactive.sendMessage({
             id: SecurityApi.uuid(),
             topic: told.topic,
@@ -366,7 +385,10 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       // ⭐ The notice at the door (moderation-slate § 12): every act in force
       // on the account says what, which rule, which seat, until when, and how
       // to contest it in the court — at once, and again at the next login.
-      for (const notice of await this.owedNotices()) {
+      if (this.isDestroyed()) return;
+      const owed = await this.owedNotices();
+      if (this.isDestroyed()) return;
+      for (const notice of owed) {
         MessageApi.scene(this).topic('shell.error').toSelf(notice).send();
       }
       // ⭐ Hiring's notices, beside moderation's (hiring D5): a decided job of
@@ -380,6 +402,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
             console.warn(`Avatar.enter: could not read the hiring notices of ${this.getIdentityPath() ?? '?'}`, err);
             return [];
           });
+      if (this.isDestroyed()) return;
       for (const notice of hiring) {
         MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
       }
@@ -391,6 +414,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
         console.warn(`Avatar.enter: could not read the court's notices for ${this.getIdentityPath() ?? '?'}`, err);
         return [];
       });
+      if (this.isDestroyed()) return;
       for (const notice of court) {
         MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
       }
@@ -404,6 +428,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
               console.warn(`Avatar.enter: could not read the floor's notices for ${identity}`, err);
               return [];
             });
+      if (this.isDestroyed()) return;
       for (const notice of floor) {
         MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
       }
@@ -416,6 +441,7 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
               console.warn(`Avatar.enter: could not read the lapsed claims of ${identity}`, err);
               return [];
             });
+      if (this.isDestroyed()) return;
       for (const notice of lapses) {
         MessageApi.scene(this).topic('session.notice').toSelf(notice).send();
       }
@@ -496,6 +522,41 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       void import('../../api/stream')
         .then(({ StreamApi }) => StreamApi.noteArrival(note))
         .catch((err: unknown) => console.warn('Avatar.enter: the first arrival was not filed:', err));
+    }
+
+    /** Runtime: the place this body was to stand in, when its row would not stand. */
+    private arrivalFault: ContentError | null = null;
+
+    /**
+     * ⭐ The place this body was to come back to is wrong — its row stands
+     * but the place does not (#373). A sign-in is never refused over it: the
+     * body lands at the realm's default start (the caller's), whoever keeps
+     * the row is told by a diagnostic, and the player is told once they have
+     * seen where they are, in the words any content fault has.
+     */
+    public async noteArrivalFault(row: string, cause: unknown): Promise<void> {
+      const what = (await TemplateApi.presentationOf(row))?.definite();
+      const why = cause instanceof Error ? cause.message : String(cause);
+      this.arrivalFault = new ContentError(row, null, `${this.getIdentityPath() ?? 'a body'} could not arrive here: ${why}`, {
+        ...(what !== undefined ? { what } : {}),
+        cause,
+      });
+      await DiagnosticApi.record({
+        path: row,
+        message: this.arrivalFault.message,
+        stack: cause instanceof Error ? (cause.stack ?? null) : null,
+        channel: 'content-error',
+      }).catch((err: unknown) => console.warn(`Avatar: could not record the fault in '${row}':`, err));
+    }
+
+    /** Tell the arrival's fault, once (see {@link noteArrivalFault}). */
+    private async sayArrivalFault(): Promise<void> {
+      const fault = this.arrivalFault;
+      if (fault === null) return;
+      this.arrivalFault = null;
+      const { CommandApi } = await import('../../api/command');
+      const told = await CommandApi.wordReason('content-error', { what: fault.what });
+      if (told !== null) MessageApi.scene(this).topic(told.topic).toSelf(told.line).send();
     }
 
     /**
@@ -886,6 +947,9 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       if (this.getIsGuest()) {
         // ⭐ D37: what it borrowed goes back first — never destroyed with it.
         this.returnBorrowed();
+        // ⭐ What is left is the guest's own, and stays with it as a player's
+        // stays with theirs (#48): nothing is spilled where it stood.
+        this.takeAlong(this);
         StuffApi.destruct(this);
         return;
       }
@@ -948,6 +1012,19 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
       // Persist the stamp; a save failure must not break teardown.
       this.save().catch(() => undefined);
       this.bookDropGrace();
+    }
+
+    /**
+     * What `held` holds goes out of the world with it, innermost first (a
+     * container destructed whole sets its contents down). Another body it
+     * carries is nobody's belonging and steps out with what is its own.
+     */
+    private takeAlong(held: Stuff & Container): void {
+      for (const item of [...held.getContents()]) {
+        if (item.isAgent()) continue;
+        if (MixinApi.isContainer(item)) this.takeAlong(item);
+        StuffApi.destruct(item);
+      }
     }
 
     /**

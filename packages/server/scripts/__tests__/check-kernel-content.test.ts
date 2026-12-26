@@ -21,7 +21,7 @@ export class Mould {
     if (m.tags.includes('water')) return 'trade-glass';
     return \`/trade/glass/thing/\${channel}\`;
   }
-  where() { return '/world/saxonberg/market'; }
+  where() { return '/world/testbed/place/market'; }
 }
 `;
 
@@ -35,7 +35,7 @@ describe("check-kernel-content — the classifier", () => {
         "'water' — a material tag a row states",
         "'trade-glass' — a trade pack's name",
         "'/trade/glass/thing/' — a content path",
-        "'/world/saxonberg/market' — a content path",
+        "'/world/testbed/place/market' — a content path",
       ]),
     );
   });

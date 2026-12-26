@@ -664,7 +664,21 @@ failed capture drops what is queued behind it.
 ⭐ **A reverting host is dormant too** (D11): `ContainerMixin.cleanupOnDestruct`
 destroys the contents of a host whose record stands — it persists, or it is
 reverting and has a key — and marks its coin `keepValueThroughDestruct`; a
-person it holds still steps out. A guest (no record) still spills.
+person it holds still steps out. A guest has no record, and its belongings go
+out of the world with it (`PlayerMixin.onLinkdead`, #48) — what it borrowed or
+picked up goes back first.
+
+⭐ **A restore reads behind the record's own writes** (#158): a retire
+destructs, then writes, so somebody back at once waits for that write and
+comes back as they left. And a body's record is replayed AS that body
+(`admitReplayed`), whoever the record's owning principal is.
+
+⭐ **A place that will not stand never keeps a player out** (#373). When the
+row of the place they left stands and the place does not (a content fault), the
+body lands at the default start, the fault is a `content-error` diagnostic at
+the row, and the player reads that reason's line after the look
+(`PlayerMixin.noteArrivalFault`). A place no row holds is the older backstop,
+said to nobody.
 `Warren.teardown` (HMR, a test's reboot) retires its kept members with
 `retire(m, { now: true })` — snapshot and destruct before it returns, the
 marshallers taken as warm.

@@ -1535,8 +1535,9 @@ only by reading the ORDER of `packages/wire/.wire/server.log` — never guess:
 
 - **`Session.close()` only sends the frame.** A clock jump sent straight after
   it can reach the server first, so the body signs out after the jump with its
-  leaving stamped past the gap. Wait for the sign-out to land (the sleep drive's
-  `signOut` waits 8 s, the logout-save settle other drives use).
+  leaving stamped past the gap. **`await session.signOut()`** (#190) closes and
+  resolves when the server says the body is out (`POST /auth/test-left`); it
+  throws when something holds the body in the world. Never a fixed sleep.
 - **Dressing is an engagement.** `wear` answers `ok` at once and the garment
   goes on later; `lie` (or any act) straight after interrupts it. Await the
   *"You put on"* frame.

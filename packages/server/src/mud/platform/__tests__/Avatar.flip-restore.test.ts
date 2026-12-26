@@ -28,6 +28,7 @@ import ChattelRegistry from '../idea/registry/ChattelRegistry';
 import { TemplatePaths } from '../../lib/paths';
 import { DiagnosticApi } from '../../api/diagnostics';
 import Location from '../../lib/place/Location';
+import DraftAnimal from '../agent/DraftAnimal';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import {
   makeStuff,
@@ -209,6 +210,35 @@ describe('the flip across a restart (drive 21)', () => {
     expect(contents.every((x) => reborn.isHonest(x))).toBe(true);
   });
 
+  it('⭐ back before the sign-out has finished writing: as they left, not a save earlier (#158)', async () => {
+    const room = makeStuff(() => new Location());
+    const avatar = makeAvatar('flip-quick');
+    ContainmentApi.move(avatar, room);
+    const key = Avatar.getTemplatePath('flip-quick');
+    await PersistableApi.capture(avatar, key);
+    ContainmentApi.move(good(CUP, 'cup'), avatar);
+    // The leaving's write is slow to land.
+    let land!: () => void;
+    const slow = new Promise<void>((r) => (land = r));
+    const pm = PersistenceManager.get();
+    const write = pm.saveMany.bind(pm);
+    pm.saveMany = (async (...args: Parameters<typeof write>) => {
+      await slow;
+      return write(...args);
+    }) as typeof pm.saveMany;
+    avatar.setLeaveIntent(true);
+    avatar.onLinkdead();
+    await vi.waitFor(() => expect(avatar.isDestroyed()).toBe(true));
+
+    const reborn = makeAvatar('flip-quick');
+    ContainmentApi.move(reborn, room);
+    const back = PersistableApi.materialize(reborn, key);
+    await settle();
+    land();
+    await back;
+    expect((reborn.getContents() as Stuff[]).map((x) => x.getTemplatePath())).toEqual([CUP]);
+  });
+
   it('⭐ a thing loose on a restored body is a loud error, left where the record put it (no migrations)', async () => {
     const room = makeStuff(() => new Location());
     const avatar = makeAvatar('flip-bob');
@@ -256,6 +286,57 @@ describe('the flip across a restart (drive 21)', () => {
     const c2 = (reborn.getContents() as Stuff[]).find((x) => x.getTemplatePath() === CUP);
     expect(c2 && reborn.tierOf(c2)).toBe('hand');
     expect(warn.mock.calls.some((args) => String(args[0]).includes("unclaimed 'CarryingMixin' slice"))).toBe(true);
+  });
+});
+
+/**
+ * ⭐ #158: a body whose record is OWNED BY SOMEBODY ELSE. A restore runs as
+ * the record's owning principal, so on the boot where that player is already
+ * in the world the body being restored is not the one acting — and the
+ * veto's gate refused the restore itself. After a restart nobody is there to
+ * act for, the body restores as itself, and it worked: the reported shape.
+ */
+describe('a body on ground a live player holds comes back with its load (#158)', () => {
+  const MULE = '/test/flip/mule';
+
+  beforeEach(() => {
+    snapshots = [];
+    chattelRows = [];
+    ChattelApi._resetRegistryRefForReload();
+    installV1QuantityMarshallers();
+    Document.setMarshallerResolver(() => undefined, async () => undefined);
+    installStore();
+    vi.spyOn(ParcelApi, 'heldUnitOf').mockResolvedValue(null);
+    makeStuffAtPath(() => new TemplateApplier(), TemplateApplier.templatePath);
+    vi.spyOn(StuffApi, 'clone').mockImplementation((async () => good(CUP, 'cup')) as unknown as typeof StuffApi.clone);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
+
+  function mule(species: Species): DraftAnimal {
+    const m = makeStuffAtPath(() => new DraftAnimal(), MULE);
+    m.setSpecies(species);
+    m.setLifecycleState('alive');
+    return m;
+  }
+
+  it.each([['nobody is in the world to act for', false], ['its holder is in the world', true]])('%s', async (_, live) => {
+    const holder = makeAvatar('flip-holder');
+    vi.spyOn(ParcelApi, 'ownerOf').mockResolvedValue({ kind: 'player', templatePath: holder.getIdentityPath()! });
+    if (!live) logout(holder);
+    const species = holder.getSpecies() as Species;
+    const m = mule(species);
+    const admit = vi.spyOn(m, 'isAdmitting').mockReturnValue(true);
+    ContainmentApi.move(good(CUP, 'cup'), m);
+    admit.mockRestore();
+    await PersistableApi.capture(m);
+    StuffApi.unregister(m);
+    vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined as never);
+    const again = mule(species);
+    await PersistableApi.materialize(again);
+    expect((again.getContents() as Stuff[]).map((x) => x.getTemplatePath())).toEqual([CUP]);
   });
 });
 

@@ -133,16 +133,6 @@ async function atTheDoor(s: Session): Promise<string> {
   return squash(`${s.arrival()} ${s.allFrames().map((f) => String(f.body ?? '')).join(' ')} ${later}`);
 }
 
-/**
- * Sign out and wait for the leaving to land — a sign-out saves the body and
- * takes it out of the world, and until it has, the world still counts the
- * person signed in (and tells them at once rather than at the door).
- */
-async function signOut(s: Session): Promise<void> {
-  s.close();
-  await new Promise((res) => setTimeout(res, 3_000));
-}
-
 /** The refusal reason a dispatch carried, if any. */
 function reasonOf(r: CommandResult): string | null {
   for (const n of r.notes as Array<{ kind?: string; reason?: string }>) {
@@ -666,7 +656,7 @@ suite('hiring — an ad, an application (W2)', () => {
 
       // Bea signs out; the founder declines with the transcript's note.
       const handle = bea.handle;
-      await signOut(bea);
+      await bea.signOut();
       const declined = await say(
         founder,
         `house decline ${app!} at moderators --note "Come back when you've moderated somewhere for a few months."`,
@@ -680,7 +670,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(atDoor, atDoor).toContain(
         "Your application through Moderators' Guild was declined for member at the Moderators' Guild. The note: \"Come back when you've moderated somewhere for a few months.\"",
       );
-      await signOut(bea);
+      await bea.signOut();
       bea = await Session.open(handle, { startLocation: MARKET });
       const again = await atTheDoor(bea);
       expect(again, again).not.toContain('was declined for member');
@@ -800,7 +790,7 @@ suite('hiring — an ad, an application (W2)', () => {
       dee = await Session.open(deeHandle, { startLocation: MARKET });
 
       // The founder signs out; Dee applies to the guild — owed a sign-in count.
-      await signOut(founder);
+      await founder.signOut();
       const ads = await say(dee, 'job ads');
       const n = numberOf(ads.text, "Moderators' Guild", "the Moderators' Guild");
       const applied = await applyWith(dee, `job apply ${n}`, [
@@ -820,7 +810,7 @@ suite('hiring — an ad, an application (W2)', () => {
 
       // Bea signs out; the shopkeeper declines her runner with a note.
       const beaHandle = bea.handle;
-      await signOut(bea);
+      await bea.signOut();
       const declined = await say(shopkeeper, `house decline ${marketStreetApp} at chandlery --note "We filled the mornings."`);
       expectOk(declined.r);
 

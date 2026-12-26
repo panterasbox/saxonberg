@@ -276,7 +276,7 @@ export default class TopicCatalogue extends Idea {
 
   /** Residency veto — the vocabulary is never culled. */
   public canEvict(_context: EvictionContext): VetoResult {
-    return { ok: false, reason: 'the topic catalogue; never culled' };
+    return { ok: false, reason: 'system singleton; never culled' };
   }
 
   /** Singleton refusal. */

@@ -55,7 +55,7 @@ import type {
 } from '@saxonberg/types';
 import { GameConnection, plain, type AnyFrame, type CommandResult } from '@saxonberg/mcp/connection';
 import { countProseRead } from './registry';
-import { assertPacksPresent } from './world';
+import { assertPacksPresent, awaitLeft } from './world';
 
 /** Where the world is. Attach mode's default is the dev server. */
 export const SERVER_URL = (): string =>
@@ -320,6 +320,18 @@ export class Session extends GameConnection {
     super.close();
   }
 
+  /**
+   * ⭐ Sign out, and resolve when the body is OUT of the world (#190).
+   * `close()` only sends the frame: a clock jump or a sign-in straight after
+   * it can reach the server first, and the body then leaves after the jump.
+   * Throws when something keeps the body here. A guest leaves the same way.
+   */
+  async signOut(): Promise<void> {
+    const identity = (this.established?.payload as { avatarIdentityPath?: string } | undefined)?.avatarIdentityPath;
+    this.close();
+    if (identity !== undefined) await awaitLeft(identity, this.handle);
+  }
+
   /** The session cookie, for a wire file that drives a REST surface as this player. */
   public cookie = '';
 
@@ -466,16 +478,20 @@ export class Session extends GameConnection {
    * ⭐ A GUEST, the way the front page makes one (stream arrival D4): `POST
    * /auth/guest`, then the socket — with the door and the guest's two
    * arrival words on its URL, since a guest runs no command. The guest mint
-   * happens on connect; arrival is probed with `look`.
+   * happens on connect; arrival is probed with `look`. With `cookie`, the
+   * browser session of an earlier guest comes back instead of a new one.
    */
   static async guest(
-    door: { from?: ArrivalDoor; watch?: string; carrier?: string } = {}
+    door: { from?: ArrivalDoor; watch?: string; carrier?: string; cookie?: string } = {}
   ): Promise<Session> {
     await assertPacksPresent();
-    const res = await fetch(`${SERVER_URL()}/auth/guest`, { method: 'POST' });
-    if (!res.ok) throw new Error(`wire: /auth/guest answered ${res.status}`);
-    const cookie = (res.headers.getSetCookie?.() ?? []).map((c) => c.split(';')[0]).join('; ');
-    if (!cookie) throw new Error('wire: /auth/guest set no session cookie');
+    let cookie = door.cookie ?? '';
+    if (cookie === '') {
+      const res = await fetch(`${SERVER_URL()}/auth/guest`, { method: 'POST' });
+      if (!res.ok) throw new Error(`wire: /auth/guest answered ${res.status}`);
+      cookie = (res.headers.getSetCookie?.() ?? []).map((c) => c.split(';')[0]).join('; ');
+      if (!cookie) throw new Error('wire: /auth/guest set no session cookie');
+    }
     const s = new Session();
     s.handle = 'guest';
     s.cookie = cookie;

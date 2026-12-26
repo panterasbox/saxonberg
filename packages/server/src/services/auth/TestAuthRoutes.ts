@@ -858,6 +858,26 @@ export class TestAuthRoutes {
         });
     });
 
+    // ⭐ Whether a body has left the world — what a drive's sign-out waits on
+    // (#190), instead of a guess at how long a save takes.
+    app.post('/auth/test-left', (req: Request, res: Response) => {
+      if (TestAuthRoutes.tokenRefuses(req.get('x-test-auth'))) {
+        res.status(403).json({ error: 'forbidden' });
+        return;
+      }
+      const identity = (req.body as { identity?: unknown } | undefined)?.identity;
+      if (typeof identity !== 'string' || !identity.startsWith('/')) {
+        res.status(400).json({ error: 'identity must be a body\'s identity path' });
+        return;
+      }
+      TestHooks.hasLeftWorld(identity)
+        .then((left) => res.json({ left }))
+        .catch((err: unknown) => {
+          console.error('TestAuthRoutes: test-left failed:', err);
+          res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+        });
+    });
+
     // ⭐ A poll opened in a named secrecy mode, asked by a test character
     // (privacy-holes: the modes no command offers yet), and a vote's stored
     // ballot rows read back exactly as stored — the drive's staging of

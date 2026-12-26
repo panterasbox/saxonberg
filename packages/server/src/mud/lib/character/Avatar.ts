@@ -14,6 +14,9 @@ import { ShelledCharacter } from "../shell/ShelledCharacter";
 import { NamedMixin } from "../description/Named";
 import { PlayerApi } from "../../api/player";
 import { SandboxApi } from "../../api/sandbox";
+import { AppApi } from "../../api/app";
+import { Template } from "../stuff/Template";
+import { AppSettingKeys } from "../config/AppSettings";
 import { StuffApi } from "../../api/stuff";
 import { ContainmentApi } from "../../api/containment";
 import { MixinApi } from "../../api/mixin";
@@ -618,7 +621,19 @@ export default abstract class Avatar extends AvatarBase {
     // fixtures; it lives in `ContainmentApi.resolveLanding`. An avatar is a
     // transient occupant, so it ignores the returned Warren (no fixture
     // registration — host migration drains occupants separately).
-    const { container } = await ContainmentApi.resolveLanding(ref);
+    let landing: Awaited<ReturnType<typeof ContainmentApi.resolveLanding>>;
+    try {
+      landing = await ContainmentApi.resolveLanding(ref);
+    } catch (err) {
+      // ⭐ The row stands and the place does not: the body stands at the
+      // realm's default start and is told (#373). A ref no row holds is the
+      // caller's mistake and still throws.
+      const start = AppApi.setting(AppSettingKeys.defaultStartLocation);
+      if (!start || start === ref || (await Template.findByPath(ref)) === null) throw err;
+      landing = await ContainmentApi.resolveLanding(start);
+      await this.noteArrivalFault(ref, err);
+    }
+    const { container } = landing;
     // A body lands by its own mixin, silently — a spawn is not announced (#301).
     this.teleport(container, { silent: true });
   }
