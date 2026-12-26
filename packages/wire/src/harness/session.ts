@@ -261,6 +261,8 @@ async function login(
 export class Session extends GameConnection {
   /** What the world said while this session entered (before the first probe). */
   private arrivalProse = '';
+  /** Every message frame's words from `play` to the first answered probe ({@link entered}). */
+  private enteredBodies: string[] = [];
   /**
    * Every non-message envelope since the last `cmd()` (a ring of
    * {@link CAPTURE_RING}) — `card-opened`, `card-touched`,
@@ -610,6 +612,23 @@ export class Session extends GameConnection {
    */
   private async enterWorld(playerId: string, suffix = ''): Promise<void> {
     this.playerId = playerId;
+    // ⭐ An entry goes on speaking after the socket's first quiet (its notices
+    // come last, behind several reads), and each probe below clears the prose
+    // buffer — so the whole of it is kept on the side for `entered()`.
+    const bodies: string[] = [];
+    this.enteredBodies = bodies;
+    const stop = this.observe((f) => {
+      if (typeof f.type !== 'string' && f.topic !== 'shell.diagnostic' && typeof f.body === 'string') bodies.push(f.body);
+    });
+    try {
+      await this.handOff(playerId, suffix);
+    } finally {
+      stop();
+    }
+  }
+
+  /** {@link enterWorld}'s send and probe. */
+  private async handOff(playerId: string, suffix: string): Promise<void> {
     this.ws.send(
       JSON.stringify({ type: 'command', payload: { text: `play ${playerId}${suffix}` } })
     );
@@ -1149,6 +1168,16 @@ export class Session extends GameConnection {
   /** The prose the world sent while this session entered, as plain text. */
   arrival(): string {
     return this.arrivalProse;
+  }
+
+  /**
+   * ⭐ Everything the world said while this session entered — {@link arrival}
+   * and what came after its first quiet, up to and with the probe `look`'s
+   * answer. For a line an entry says LAST. What comes later still is
+   * `listen(ms, { sinceDrain: true })`'s.
+   */
+  entered(): string {
+    return plain(this.enteredBodies.join('\n'));
   }
 
   /**

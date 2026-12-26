@@ -635,8 +635,8 @@ suite('standing — Make and Play: the blocking drive', () => {
     const lapsed = new RegExp(`The run for ${esc(nameOf(b))} lapsed while you were away; the escrow went back to (?:them|him|her)\\. No harm done\\.`);
     // ⚠ The notice is the last thing an entry says, behind several reads, and
     // the world is busy after the jump: `arrival()` keeps only what came
-    // before the socket's first quiet, so what follows is listened for too.
-    let arrival = squash(a.arrival());
+    // before the socket's first quiet, so this reads the whole entry, then listens.
+    let arrival = squash(a.entered());
     for (let i = 0; i < 30 && !lapsed.test(arrival); i++) {
       arrival = squash(`${arrival} ${await a.listen(2_000, { sinceDrain: true })}`);
     }
