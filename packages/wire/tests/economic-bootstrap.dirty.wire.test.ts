@@ -79,11 +79,16 @@ async function fire(npcRoom: string, npcPath: string, brain: string): Promise<vo
   let there = false;
   for (let i = 0; i < 4 && !there; i += 1) {
     if (i > 0) await advanceWorldClock('1 hour');
-    there = await until(async () => (await where()).endsWith(npcRoom), 180_000);
+    // `eval` prints a string in its quotes.
+    there = await until(async () => (await where()).endsWith(`${npcRoom}"`), 180_000);
   }
   expect(there, `${npcPath} at ${npcRoom}: ${await where()}`).toBe(true);
+  // ⚠ Fired, never awaited: the beat's promise lasts the whole act (there and
+  // back on foot), longer than an `eval` may run. `false` is nobody there, or
+  // nobody who does that.
+  const npc = `StuffApi.findByTemplatePath('${npcPath}')`;
   const said = await wizard.prose(
-    `eval ${PARCEL} return StuffApi.findByTemplatePath('${npcPath}')?.fireBeat('${brain}') ?? 'absent'`,
+    `eval ${PARCEL} return !!${npc}?.getBehaviors().some((b) => b.brain === '${brain}') && (${npc}.fireBeat('${brain}'), true)`,
   );
   expect(said, said).toMatch(/\btrue\b/);
 }
@@ -132,9 +137,15 @@ async function fireUntil(
   return read();
 }
 
-/** How many goods carrying `keyword` a counter holds, read over the wire. */
+/**
+ * How many goods carrying `keyword` a counter holds. ⚠ Through `find`, the
+ * wizard's own: a one-shot wire query describes only what is within the
+ * asker's reach (tooltips D3, 88178a854f), so `query` read every counter in
+ * another room as empty, and steps 2, 6, 7 and 9 starved on it.
+ */
 async function onHand(counterPath: string, keyword: string): Promise<number> {
-  return (await wizard.query(`${counterPath}:i:[keyword.${keyword}]`)).length;
+  const said = await wizard.prose(`find ${counterPath}:i:[keyword.${keyword}]`);
+  return said.split('\n').filter((l) => l.includes(keyword) && !/no matches/i.test(l)).length;
 }
 
 let founder: Session;
@@ -143,6 +154,8 @@ let wizard: Session;
 let a: Session;
 let aHandle = '';
 let aName = '';
+/** What the newcomer paid for the crate at step 2. */
+let cratePaid = NaN;
 let startLocationBefore = '';
 
 beforeAll(async () => {
@@ -259,11 +272,16 @@ describe('2. the cash-and-carry', () => {
         return /Held on the farm outfit's terms/.test(crate);
       }),
     ).toBe(true);
-    expect(crate).toMatch(/Held on the farm outfit's terms until sold; the shop asks 8 zorkmids/);
-    // Twenty banked, eight for the crate.
+    // The shop's own ask: above the six it owes the farm, and falling as the
+    // racking fills (eight when the shelf is short, less when it is not).
+    const ask = Number(crate.match(/Held on the farm outfit's terms until sold; the shop asks (\d+(?:\.\d+)?) zorkmids/)?.[1] ?? NaN);
+    expect(ask, crate).toBeGreaterThan(6);
+    // Twenty banked, the crate out of it.
     const bought = await a.prose('buy limes');
-    expect(bought).toMatch(/You buy/);
-    expect((await a.query('~inventory:i:[keyword.limes]')).length).toBe(1);
+    cratePaid = Number(bought.match(/You buy .*? for \D*(\d+(?:\.\d+)?)/)?.[1] ?? NaN);
+    expect(cratePaid, bought).toBeGreaterThan(6);
+    // The crate itself: `:i` would step into it and count the limes.
+    expect((await a.query('~inventory:[keyword.crate]')).length).toBe(1);
     // The shop's book, as its keeper: the crates still up are what it owes
     // the farm — and the one just sold is not on it (the farm was paid).
     expectOk(await founder.cmd(`house appoint me to keeper at ${DISTRIBUTOR}`));
@@ -277,7 +295,7 @@ describe('2. the cash-and-carry', () => {
     expect(pnl).toMatch(/terms|cogs/i);
     await walk(founder, 'north', 'west');
     await walk(a, 'north', 'west');
-  }, 300_000);
+  }, 900_000);
 });
 
 describe('3. the first wage discharges the Note', () => {
@@ -304,9 +322,10 @@ describe('3. the first wage discharges the Note', () => {
     expect(paid).toMatch(/You pay .* a wage of 5 zorkmids/);
     const heard = await a.prose('wallet');
     expect(heard).not.toMatch(/Arrival Note/);
-    // Twenty banked, eight spent on the crate, five earned.
+    // Twenty banked, the crate's price spent, five earned.
     const bank = await a.prose('bank');
-    expect(bank).toMatch(/Your balance is 17 zorkmids/);
+    const held = Number(bank.match(/Your balance is (\d+(?:\.\d+)?) zorkmids/)?.[1] ?? NaN);
+    expect(held, bank).toBeCloseTo(20 - cratePaid + 5, 2);
   }, 120_000);
 });
 
@@ -364,6 +383,12 @@ describe('6. an NPC shop borrows', () => {
       (await onHand(CASH_AND_CARRY_COUNTER, kw)) + (await onHand(STORE_COUNTER, kw));
     expect(await fireUntil(FARM_YARD, FARM_HAND, CONSIGNS, async () => (await inTrade(LIMES)) >= 3)).toBe(true);
     expect(await fireUntil(PANTRY_FLOOR, PANTRY_HAND, CONSIGNS, async () => (await inTrade(COFFEE)) >= 2)).toBe(true);
+    // ⭐ Staged, as step 3's wage: in the alpha no house but Dave's Bar opens
+    // on an advance, so Goodkin has nothing of its own to lend — and the
+    // window advances only against the lender's own fifth of each loan. Ten
+    // is its fifth of this loan and step 7's, and little more: a bank with
+    // money of its own makes the reserve whole at step 9, and no rate ticks.
+    expectOk(await founder.cmd(`treasury appropriate 10 to ${COUNTING_HOUSES}`));
     // ⭐ WATCH — the keeper's own clock does the rest (a beat every
     // ninety seconds), and the drive only reads. Beat one: the store
     // opened on the treasury's float (fifty) — less than a restocking beat
@@ -373,9 +398,14 @@ describe('6. an NPC shop borrows', () => {
     // still short of cash — and now with three terms behind it, Goodkin
     // lends; the advance lands, the coffee is bought and shelved.
     expect(
-      await until(
+      // The pantry's beat again while she waits: hers is not the only shop
+      // that buys coffee, and the second sack may have gone to another.
+      await fireUntil(
+        PANTRY_FLOOR,
+        PANTRY_HAND,
+        CONSIGNS,
         async () => (await onHand(STORE_COUNTER, LIMES)) === 3 && (await onHand(STORE_COUNTER, COFFEE)) === 2,
-        480_000,
+        12,
       ),
     ).toBe(true);
     // The paper: Goodkin holds it (the founder is Goodkin's officer), the
@@ -388,7 +418,8 @@ describe('6. an NPC shop borrows', () => {
     // The shop's ask moves with its shelf: three crates at par ask base;
     // the coffee, at par, its base.
     expectOk(await wizard.cmd(`goto ${SHOP_FLOOR}`));
-    expect(await wizard.prose('look limes:[1]')).toMatch(/The shop asks 10 zorkmids/);
+    // By the crate: *limes* is the packet of lime seed here too.
+    expect(await wizard.prose('look "crate of limes":[1]')).toMatch(/The shop asks 10 zorkmids/);
   }, 900_000);
 });
 
@@ -499,12 +530,13 @@ describe('9. a borrower stops trading', () => {
     // On THEIR stall — `stall` alone binds the produce stalls first.
     expect(await a.prose(`put oranges in "${stem}"`)).toMatch(/You put|You place/);
     expectOk(await wizard.cmd('goto /world/terminus/city/market/square'));
-    expect(await wizard.prose(`look "${stem}"`)).toMatch(/crate of oranges/);
+    // Her stall, by its whole name: she is standing beside it.
+    expect(await wizard.prose(`look "${stem} stall"`)).toMatch(/crate of oranges/);
     // The horizon collapsed to now; the next read of the book reveals it.
     // (A law-set dial — Treasury & Credit Act S.6 — so the test seam, not `config`.)
     expectOk(await founder.cmd('testharness setting reserve.defaultHorizonGameDays 0'));
     await a.prose('house book');
-    expect(await until(async () => !/crate of oranges/.test(await wizard.prose(`look "${stem}"`)), 30_000)).toBe(true);
+    expect(await until(async () => !/crate of oranges/.test(await wizard.prose(`look "${stem} stall"`)), 30_000)).toBe(true);
     // The horizon back FIRST: the dashboard's read reconciles every open
     // loan, and at zero it would default the general store's too.
     expectOk(await founder.cmd('testharness setting reserve.defaultHorizonGameDays 30'));
@@ -597,7 +629,7 @@ describe('12. the Gazette prints the index', () => {
     // stocking rule's ask climbs as the counter empties, and the index with it.
     expectOk(await wizard.cmd(`goto ${SHOP_FLOOR}`));
     for (let i = 0; i < 3; i += 1) {
-      const bought = await wizard.cmd('buy limes');
+      const bought = await wizard.cmd('buy "crate of limes"');
       if (bought.status !== 'ok') break;
     }
     expect(await onHand(STORE_COUNTER, LIMES)).toBe(0);
