@@ -160,6 +160,7 @@ let aName = '';
 /** What the newcomer paid for the crate at step 2. */
 let cratePaid = NaN;
 let startLocationBefore = '';
+let basketBefore = '';
 
 beforeAll(async () => {
   // The founder holds every office (`config` is the Prime Minister's,
@@ -205,6 +206,7 @@ afterAll(async () => {
   for (const floor of [FARM_YARD, PANTRY_FLOOR]) await founder.cmd(`testharness air-unpin --at ${floor}`);
   // The estate clocks and the edition window, back to the shipped Schedule.
   await founder.cmd('config press.indexEditionGameHours 6');
+  if (basketBefore) await founder.cmd(`testharness setting reserve.indexBasket ${basketBefore}`);
   await founder.cmd('testharness setting estate.dormantAfterDays 30');
   await founder.cmd('testharness setting estate.escheatAfterDays 180');
   await founder.cmd('testharness setting employment.absenceVacatesAfterDays 14');
@@ -635,6 +637,12 @@ describe('11. a player escheats', () => {
 describe('12. the Gazette prints the index', () => {
   it('⭐ the editor prints the basket in words; buy out a shelf and the next edition\'s number moves', async () => {
     const AVENUE = '/world/terminus/city/counting-houses/avenue-block';
+    // ⭐ Staged: this shop is the basket. The index reads the four Market Street
+    // counters since alpha-places (D21), all trade only, so a shelf bought out
+    // here moved no number.
+    basketBefore = (await founder.prose('config reserve.indexBasket')).match(/=\s*(\S+)/)?.[1] ?? '';
+    expect(basketBefore).toMatch(/^\//);
+    expectOk(await founder.cmd(`testharness setting reserve.indexBasket ${STORE_COUNTER}`));
     // The edition window shortened so a second edition may follow the first.
     expectOk(await founder.cmd('config press.indexEditionGameHours 0.001'));
     await fire(AVENUE, EDITOR, '/lib/behavior/prints');
@@ -645,8 +653,7 @@ describe('12. the Gazette prints the index', () => {
     expectOk(await wizard.cmd(`goto ${SHOP_FLOOR}`));
     for (let i = 0; i < 3; i += 1) {
       const bought = await wizard.cmd('buy "crate of limes"');
-      console.info(`[eb] crate ${i + 1}: ${bought.status} ${JSON.stringify(bought.notes).slice(0, 400)} ${(await bought.said()).slice(0, 200)}`);
-      if (bought.status !== 'ok') break;
+      expect(bought.status, `crate ${i + 1}: ${JSON.stringify(bought.notes)}`).toBe('ok');
     }
     expect(await onHand(STORE_COUNTER, LIMES)).toBe(0);
     await fire(AVENUE, EDITOR, '/lib/behavior/prints');
@@ -654,7 +661,6 @@ describe('12. the Gazette prints the index', () => {
       await until(async () => {
         const page = await wizard.prose('press');
         const editions = page.match(/Prices: the basket stands at [^\n]+/g) ?? [];
-        console.info(`[eb] editions ${editions.join(' | ')} (first: ${first})`);
         return editions.length >= 2 && editions.some((e) => e !== first);
       }, 30_000),
     ).toBe(true);

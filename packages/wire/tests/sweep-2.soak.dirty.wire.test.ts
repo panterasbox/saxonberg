@@ -34,6 +34,7 @@ import {
   expectOk,
   advanceWorldClock,
   recount,
+  hand,
   isOwnedTestWorld,
   BANK,
   BANK_BUSINESS,
@@ -48,7 +49,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'sweep-2.soak.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg', 'compact-law', 'energy', 'water'],
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg', 'compact-law', 'energy', 'water', 'arcana', 'arcane-library'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -136,12 +137,20 @@ suite.skipIf(!isOwnedTestWorld())('sweep 2 — a week, and every keeper recounte
     await say(founder, 'office');
     await say(officer, 'house');
     await say(officer, 'chamber labor');
+    await founder.subscribe('/platform/idea/registry/ForumSubscriptionRegistry', { scope: { kind: 'subjects', id: '' } });
+    // The kinds a cursed reading lies with (sweep-2 step 27). Read by somebody
+    // with nothing else to do: a cursed wand is not let go of.
+    const reader = await Session.open(uniqueHandle('s2k-reader'), { startLocation: BANK });
+    const thing = await hand(reader, '/stuff/thing/magic/ring-of-veil');
+    const wand = await hand(reader, '/stuff/thing/magic/wand-of-stonefist', {
+      carriedSpellPath: '/stuff/idea/magic/Spell/identify',
+      blessingBand: 'cursed',
+    });
+    expectOk(await reader.cmd(`zap #${wand} at #${thing}`));
+    reader.close();
     const { wrong, seen } = await faults('S0');
     expect(wrong, 'each keeper matches its source').toEqual([]);
-    log('S0 read by nobody yet', seen.unread.join(', ') || 'none');
-    for (const n of ['subject.byHome', 'moderation.open', 'player.online', 'place.occupied', 'banking.accounts']) {
-      expect(seen.unread, 'read by now').not.toContain(n);
-    }
+    expect(seen.unread, 'every shipped keeper has been read').toEqual([]);
   }, 600_000);
 
   it('S1 · a week of sign-ins, drops, sign-outs, a hire a day, the schedules and the weather', async () => {

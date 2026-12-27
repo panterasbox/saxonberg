@@ -1147,6 +1147,16 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D150 — `court.dirty` 13 is not a bug the show would notice (build W12).** The overlay did hear that the poll ended. A poll's number is its parent's since the
   paths build, so the jury's open poll is number 1 too, and the step asked whether *any* poll 1 was still on the overlay. 11 is a heading the list no longer has, and 12 and
   16 were red because 11 stops before it ends its poll.
+- **D151 — `economic-bootstrap.dirty` 6 and 12 (build W12).** 6: the pantry's floor is cold on a spring morning, so its hand walks to the baths every few minutes, and a beat fires
+  only at the post: the step ran out its quarter of an hour on her walks. Both floors are pinned mild. Behind that stood a second cause: with both hands on crates the keeper packs a
+  sack of coffee INTO a crate of limes (a carrier routes what it cannot hold), shelves the two as one and counts one sack for ever; the step reads the loan off the lender's book now. 12: *a second purchase
+  refused* did not come back in two runs and a probe (six crates bought, no refusal), and a refusal would name its reason now. What was red behind it is the price index: it reads the four Market
+  Street counters since alpha-places, so a shelf bought out in this shop moved nothing; the drive makes this shop the basket. All the drive's, and none of it the account index's (D109's doubt).
+- **D152 — the stale steps (build W12).** `platform-smoke`: Help is the Post's channel since standing W4 (the soak lane's own finding, 26 December). `moderation-go-live` 12: a catalog emote wears its sigil.
+  `stream-arrival` 7: the app goes on the line, nobody is born with an implant, the desk offers its verbs in its own room only (the which audit, 23 November) and reaches an installed Rodney. #161's `pets`:
+  `offer cat` offers the cat, so it asks what; the stray eats on an unwatched beat, which is two minutes and not one; the Governor's override is the Governor's.
+- **D153 — #131's second half (build W12).** `sendUntil` re-sent a command until its answer showed, in 21 browser specs; it is `sendAndSee`, which sends once, and the shelf's and the walks' own loops are gone
+  with it. A lost first command is red now. Loops that wait on the WORLD (a body dying, a hand's beat) stay.
 
 ## Host placement
 
@@ -1424,6 +1434,9 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   `packages/wire/tests/sweep-2.soak.dirty.wire.test.ts` (soak, through PG4's route), the red drives (#371
   organism-sleep 8, 11, 17; #379 floor.dirty and sleep 17; #376 field-population 7, 10 per RQ1; #161 pets), and
   `e2e/tests/sweep-2-walk.spec.ts` (sign in, `who`, a second window, sign out and back). Then the full suite.
+  **W12a, the code half (2026-12-27).** D145–D153; § Drive record holds the step table, the measurement of a jump and the deferred issues' texts. Fixed in the game: a labeled seedling's
+  drink (#376). Everything else on the list was the drive's, or the harness's. Six of the forty steps had nobody driving them (25, 26, 27, 28, 32, 36) and are in `sweep-2.dirty`; 29's holder's
+  read is in `zone-instancing.dirty`. The soak drive is written, its short part run: 22 keepers named, each equal to its recount.
 
 ## Reachability wiring
 
@@ -1587,6 +1600,11 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
 5. **A veiled person reads *an a veiled, indistinct figure*.** The three disguise phrases of `Spell/veil` carry their own article and the name adds one. The hood's phrase has none. Drop the articles from the row.
 6. **A labeled plant's fate depends on how often it is looked at.** Its pocket's moisture over a window is the mean of the window's two ends, so a day read whole is wetter than the same day read
    in four. #376's fix makes it harmless for wheat; the integral is still coarse, and the ground charges a seedling a grown plant's drink. Sweep-4 (Growing / Soil).
+7. **A shopkeeper loses goods inside goods.** `stocks` buys crates and sacks on one errand; with both hands full `buy` routes a sack into the crate she carries, and `goodsOn` never looks inside, so the crate
+   goes on the counter with the sack in it: the house has paid for a good it cannot sell, orders another, and sells two for the price of one. Shelve what is in what she carries first, or buy no more than she can hold.
+8. **`chat` failed once on a light band of `undefined`.** `ChatPostController: Quantity.compareTag: tag 'undefined' is not registered for unit 'lux'`, from `VisionModality.canSee` under a recognition read, in a
+   world whose previous drive had been killed mid-run and its people purged. Not seen on a clean world. A reader or a place that was already gone is the likely half.
+9. **A guest's sign-in writes a stack trace to the log every time** (`users.findById('anon:…')`: *input must be a 24 character hex string*): the standing engine asks who the account is. On master's log too.
 
 ## Deferred seams
 

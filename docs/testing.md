@@ -1396,6 +1396,21 @@ constant and a law, never a test sweep. `lint:clock-scale` holds it
   `{ now, scale }` (`TestHooks.clockScale()`); a drive that must WAIT for
   game time in real time uses the harness's `realMsFor(gameSeconds)`,
   and a drive that may jump uses `advanceWorldClock`.
+- ⭐ **Just after a jump the world is slow to answer, and it is not hung**
+  (sweep-2 W12). `advanceWorldClock` returns when the store is quiet, and
+  every body in the world still has the skipped hours to live through: each
+  takes them whole, in one synchronous go, at its first read. After six game
+  hours the loop was busy 234 s of the next 240, in blocks of up to 73 s. So for
+  five minutes after a jump the harness waits three minutes for an answer
+  instead of thirty seconds. Never a player's experience: live hours pass one
+  at a time.
+- ⚠ **One wire file at a time on a kept world.** A run purges every test
+  character at its START, so a probe opened beside a running drive ends that
+  drive's people (and two `eval`s at one parcel at once break it until a reboot).
+- **The kept collections are recounted from a drive** with
+  `recount(names)` (`POST /auth/test-recount`): each keeper against its source,
+  and the schedules, feeds, subscriptions and objects that stand
+  ([kept-collections.md § Audit](./subsystems/kept-collections.md)).
 
 ### ⚠ The clock ceiling — what a wire file cannot drive
 

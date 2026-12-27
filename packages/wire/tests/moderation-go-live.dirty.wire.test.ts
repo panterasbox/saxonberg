@@ -612,12 +612,12 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     const wave = await say(iffy, ';wave'); // a catalog emote wears its sigil (species)
     expectOk(wave.r);
     expect(wave.text, wave.text).toMatch(/You wave/);
-    const happily = await say(iffy, 'dance happily');
+    const happily = await say(iffy, ';dance happily');
     expectOk(happily.r);
     expect(happily.text, happily.text).toMatch(/You dance happily/);
 
     const refusedLines = [
-      'dance like nobody is watching',
+      ';dance like nobody is watching',
       'say can you hear me',
       `dm ${beaId} psst`,
       'emote waves wildly',
@@ -634,7 +634,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
       expect(heard, heard).not.toContain(leak);
     }
 
-    const beaDance = await say(bea, 'dance like nobody is watching');
+    const beaDance = await say(bea, ';dance like nobody is watching');
     expectOk(beaDance.r);
     expect(beaDance.text, beaDance.text).toMatch(/You dance like nobody is watching/);
     note('12 green: wave + dance happily passed; outside manner, say, dm, emote, forum post refused; Bea free');

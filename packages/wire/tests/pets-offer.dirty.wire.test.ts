@@ -38,6 +38,7 @@ import {
   expectRefused,
   expectNote,
   fundedAccount,
+  advanceToHour,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -78,6 +79,8 @@ async function cat(expr: string): Promise<string> {
 
 beforeAll(async () => {
   handle = uniqueHandle('petsoffer');
+  // By day: the steps read what lies on an open lane.
+  await advanceToHour(11);
   // An account, funded by the Governor's RECORDED override (economic
   // bootstrap: the reserve no longer issues coin by hand — the override
   // is the one hand-typed number, and it lands in an account, on the
