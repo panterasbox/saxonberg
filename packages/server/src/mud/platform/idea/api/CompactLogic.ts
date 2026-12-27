@@ -273,6 +273,10 @@ function restampLiveAccounts(saved: User, also: Stuff): void {
   for (const user of users) {
     if (user === saved) continue;
     if (String(user._id ?? "") !== String(saved._id ?? "")) continue;
+    // A body in the world since before a character was made holds a copy that
+    // does not list it: the copy takes the account's characters first, or the
+    // new one is refused as a stranger's after the choice is already saved.
+    user.playerIds = [...saved.playerIds];
     if (saved.compactPlayerId !== undefined) {
       user.setCompactCharacter(saved.compactPlayerId);
     }
@@ -606,6 +610,7 @@ async function publicFaceOfOfficeImpl(
   const name = await characterName(held.holderPlayerId);
   if (!name || name === held.holderPlayerId) return null;
   const face: CompactPublicFace = { name, seat: office.getDisplayName() };
+  if (held.byDefault) face.acting = true;
   const avatar = await characterAvatar(held.holderPlayerId);
   if (avatar) face.avatar = avatar;
   return face;
@@ -923,6 +928,20 @@ export class CompactLogic extends ApiLogic {
   @CallSecurity(CompactApiCallers)
   public async vacateOffice(officeRef: string): Promise<OfficeVacateResult> {
     return vacateOfficeImpl(officeRef);
+  }
+
+  /** See {@link CompactApi.vacateSeatsOf}. */
+  @CallSecurity(CompactApiCallers)
+  public async vacateSeatsOf(playerIds: readonly string[]): Promise<number> {
+    const reg = lookupOfficeRegistry();
+    if (!reg || playerIds.length === 0) return 0;
+    const pids = new Set(playerIds);
+    let vacated = 0;
+    const roll = await rollNamed(undefined);
+    for (const row of (await reg.bodyRoster(roll.path, roll.name)).offices) {
+      if (row.holderPlayerId && pids.has(row.holderPlayerId) && (await reg.vacate(row.path)) !== null) vacated++;
+    }
+    return vacated;
   }
 
   /** See {@link CompactApi.vacateOfficeForTest}: the write alone. */

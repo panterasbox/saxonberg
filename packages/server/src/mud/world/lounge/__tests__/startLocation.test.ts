@@ -15,6 +15,7 @@ import { PersistableApi } from '../../../api/persistable';
 import { ParcelApi } from '../../../api/parcel';
 import { PersistableMixin } from '../../../lib/persistence/Persistable';
 import { ContainableMixin } from '../../../lib/spatial/Containable';
+import { HasInteractiveMixin } from '../../../lib/connection/HasInteractive';
 import { Idea } from '../../../lib/stuff/Idea';
 import type { Stuff } from '../../../lib/stuff/Stuff';
 import type { Container } from '../../../lib/spatial/Container';
@@ -102,6 +103,9 @@ describe('recall placement capture in the persistence spine', () => {
   // location — the logic the retired `snapshotToTemplate` once wrote to the
   // avatar template, now on `PersistableLogic.capturePlacement`.
   class SnapHost extends PersistableMixin(ContainableMixin(Idea)) {}
+  // An avatar has a connection to it. In a KEPT room that is what tells it
+  // from a thing the room's own record places.
+  class SnapPlayer extends HasInteractiveMixin(PersistableMixin(ContainableMixin(Idea))) {}
 
   beforeEach(() => {
     StuffApi.clearAll();
@@ -135,12 +139,13 @@ describe('recall placement capture in the persistence spine', () => {
 
   it('an avatar in an ordinary room captures place.container, no startLocation (regression)', async () => {
     const store = installStore(loungeDocs());
-    // Dave's Bar — a plain singleton room, NOT a Warren member — so the
-    // capture keeps ordinary container behavior.
+    // Dave's Bar — a singleton room, NOT a Warren member — so the capture
+    // keeps ordinary container behavior. ⭐ It is a kept room (front-page
+    // D29): a player who leaves from it still records where they stood.
     const bar = await StuffApi.singleton<Stuff & Container>(
       LoungeWarren.BAR_PATH,
     );
-    const snap = makeStuffAtPath(() => new SnapHost(), '/platform/agent/Avatar/snap2');
+    const snap = makeStuffAtPath(() => new SnapPlayer(), '/platform/agent/Avatar/snap2');
     ContainmentApi.move(snap as never, bar);
 
     await PersistableApi.capture(snap as unknown as Stuff);

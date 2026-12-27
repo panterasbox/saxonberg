@@ -56,7 +56,7 @@ import {
   uniqueHandle,
   plain,
   expectOk,
-  advanceWorldClock,
+  advanceWallClock,
   restartWorld,
   PLAZA,
   SERVER_URL,
@@ -324,13 +324,13 @@ suite("the floor — the second body: the Moderators' Guild's government", () =>
       expect(r.text, r.text).toContain("You support closing nominations for Guild Master of the Moderators' Guild. Your support grows the longer you hold it.");
     }
     expect((await say(m[3]!, 'election keep --in moderators')).text).toContain('You support keeping nominations open.');
-    await advanceWorldClock('40 minutes');
+    await advanceWallClock('40 minutes');
     const waiting = await say(m[3]!, 'election --in moderators');
-    expect(waiting.text, waiting.text).toMatch(/Closing nominations: support \d+% · keep \d+% · quorum met · certifies itself \d+ [A-Z][a-z]+ \d\d:\d\d/);
+    expect(waiting.text, waiting.text).toMatch(/Closing nominations: support \d+% · keep \d+% · quorum met · certifies itself [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?/);
     // The guild's own hour, not the PM's week (step 1).
-    await advanceWorldClock('70 minutes');
+    await advanceWallClock('70 minutes');
     const open = await say(m[3]!, 'election --in moderators');
-    expect(open.text, open.text).toMatch(/nominations closed \d+ [A-Z][a-z]+\. The vote is open until \d+ [A-Z][a-z]+ \d\d:\d\d\./);
+    expect(open.text, open.text).toMatch(/nominations closed [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?\. The vote is open until [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?\./);
     record.push(`5 green: the closing count carried by heads and certified itself within the guild's hour — "${open.text}"`);
   }, 600_000);
 
@@ -348,10 +348,10 @@ suite("the floor — the second body: the Moderators' Guild's government", () =>
   }, 120_000);
 
   it('step 7 [staged] — the close: M1 seated Guild Master; unattested; `office` lists no Guild Master', async () => {
-    await advanceWorldClock('70 minutes');
+    await advanceWallClock('70 minutes');
     const one = await say(m[2]!, 'election --in moderators');
     expect(one.text.toLowerCase(), one.text).toMatch(
-      new RegExp(`guild master of the moderators' guild — ${mh[0]!.toLowerCase()}, seated \\d+ [a-z]+( \\d\\d:\\d\\d)?\\. unattested\\.`),
+      new RegExp(`guild master of the moderators' guild — ${mh[0]!.toLowerCase()}, seated [a-z]{3} [a-z]{3} \\d{1,2}, \\d{1,2}:\\d\\d [ap]m ?( \\d\\d:\\d\\d)?\\. unattested\\.`),
     );
     expect(one.text, one.text).toMatch(/Round 1: /);
     const house = await say(m[2]!, 'chamber --in moderators');
@@ -447,7 +447,7 @@ suite("the floor — the second body: the Moderators' Guild's government", () =>
 
   it('step 10 [staged] — support; the count waits; the Guild Master certifies; one house, no executive: enacted, the rule in force', async () => {
     for (const s of m.slice(0, 3)) expect((await say(s, 'bill support 1 --in moderators')).text).toContain('You support bill 1.');
-    await advanceWorldClock('40 minutes');
+    await advanceWallClock('40 minutes');
     const house = await say(m[3]!, 'chamber --in moderators');
     expect(house.text, house.text).toMatch(/waiting certification: bill 1/);
     expect((await say(m[3]!, 'chamber certify 1 --in moderators')).text).toMatch(/Only the house's Guild Master certifies its count early\./);
@@ -456,7 +456,7 @@ suite("the floor — the second body: the Moderators' Guild's government", () =>
     const docket = await say(m[3]!, 'bill --in moderators');
     expect(docket.text, docket.text).toContain('1 passed — enacted.');
     const one = await say(m[3]!, 'bill 1 --in moderators');
-    expect(one.text, one.text).toMatch(/Passed by the Moderators' Guild, \d+ [A-Z][a-z]+; enacted\./);
+    expect(one.text, one.text).toMatch(/Passed by the Moderators' Guild, [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?; enacted\./);
     const law = await read(m[3]!, 'document', `${GUILD}/rules/publish-every-tally`);
     expect(law.status, JSON.stringify(law.data)).toBe(200);
     expect(law.data.status).toBe('in-force');
@@ -489,7 +489,7 @@ suite("the floor — the second body: the Moderators' Guild's government", () =>
     expect((await say(m[2]!, 'chamber --in moderators')).text).toMatch(/members 6 /);
     m[3]!.close();
     await new Promise((res) => setTimeout(res, 3_000));
-    await advanceWorldClock('10 minutes');
+    await advanceWallClock('10 minutes');
     expect((await say(m[2]!, 'chamber --in moderators')).text).toMatch(/members 6 /);
     record.push('13 green: M6 admitted after a read and counted at the next; M4 signed out and still on the roll');
   }, 300_000);

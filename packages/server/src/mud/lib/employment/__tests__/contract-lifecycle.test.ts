@@ -19,6 +19,7 @@ import { ContractLogic } from "../../../platform/idea/api/ContractLogic";
 import type { GigSpec } from "../../../api/contract";
 import { WorldClockApi } from "../../../api/worldclock";
 import { ExecutionContextApi } from "../../../api/execution-context";
+import { MixinApi } from "../../../api/mixin";
 import { ContainmentApi } from "../../../api/containment";
 import { Quantity } from "../../quantity";
 import { Idea } from "../../stuff/Idea";
@@ -569,6 +570,262 @@ describe("contract lifecycle", () => {
     });
     expect(await balanceOfKey(COURIER)).toBe(REWARD);
     expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
+  });
+
+  it("⭐ a settled supply order is a sale: the delivered goods pass to the house, and only what the seller held (front-page W8b)", async () => {
+    const BUSINESS = "/world/test/business";
+    const DAVE = "/world/test/npc/dave";
+    const { default: BusinessEntity } = await import("../../../platform/idea/Business");
+    const biz = makeStuffAtPath(() => new BusinessEntity(), BUSINESS);
+    biz.proprietorPath = DAVE;
+    biz.banksAt = BankingApi.defaultCustodianBank();
+    const dave = makeStuffAtPath(() => new TestIssuer(), DAVE);
+    const bizAcct = await BankingApi.ensureVenueAccount(biz.getAccountPath(), BankingApi.defaultCustodianBank(), "", BankingApi.compactCurrency());
+    await BankingApi.mint(bizAcct, Money.of(100, BankingApi.compactCurrency()));
+    // Two crates ordered; three lie in the bar: two the courier bought, one a stranger's.
+    const ours = [crate, makeStuffAtPath(() => new TestCrate(), CRATE)];
+    const theirs = makeStuffAtPath(() => new TestCrate(), CRATE);
+    const titled = new Map<Stuff, string>([[ours[0]!, COURIER], [ours[1]!, COURIER], [theirs, RIVAL]]);
+    const passed: Array<{ good: Stuff; to: string; basis: unknown }> = [];
+    for (const [good, owner] of titled) {
+      vi.spyOn(good as TestCrate, "stampedOwner").mockReturnValue({ kind: "player", templatePath: owner });
+      vi.spyOn(good as TestCrate, "isTitleBound").mockReturnValue(false);
+      vi.spyOn(good as TestCrate, "transferChattel").mockImplementation(async (to: Stuff, basis: unknown) => {
+        passed.push({ good, to: to.getIdentityPath() ?? "", basis });
+        return { ok: true, chattelId: "c" };
+      });
+    }
+    const posted = await as(dave, () =>
+      ContractApi.post(spec({
+        asBusiness: true,
+        claimMode: "open-bounty",
+        condition: { template: "supply", item: { kind: "template", path: CRATE }, destinationPath: BAR, count: 2 },
+      })),
+    );
+    expect(posted.ok).toBe(true);
+    const id = posted.ok ? posted.contractId : "";
+    ContainmentApi.move(theirs, bar);
+    for (const c of ours) ContainmentApi.move(c, bar);
+    expect(await as(courier, () => ContractApi.complete(id))).toEqual({ ok: true, paidMinor: REWARD });
+    const settled = (await asSystem(() => ContractApi.eventsFor(id))).find((e) => e.event === "settled");
+    // The house bought the courier's two; the stranger's crate stays theirs.
+    expect(passed.map((p) => p.good)).toEqual(ours);
+    expect(passed.every((p) => p.to === BUSINESS)).toBe(true);
+    expect(passed[0]?.basis).toEqual({ kind: "sale", txId: settled?.txId });
+  });
+
+  describe("⭐⭐ the courier run (front-page D83): a goods order and the house's one run, two postings", () => {
+    const BUSINESS = "/world/test/business";
+    const DAVE = "/world/test/npc/dave";
+    const SUPPLIER = "/world/test/supplier";
+    const SHOP = "/world/test/shop";
+    const GOODS = 500;
+    const START = 10_000;
+
+    /** A house that buys crates from a supplier, its seat's carriage 3, and one crate its courier holds. */
+    async function house(sells: boolean): Promise<{ bizAcct: string; dave: Stuff; carriage: number }> {
+      const { default: BusinessEntity } = await import("../../../platform/idea/Business");
+      const { default: StockBase } = await import("../../retail/Stock");
+      const supplier = makeStuffAtPath(() => new BusinessEntity(), SUPPLIER);
+      supplier.banksAt = BankingApi.defaultCustodianBank();
+      const shop = makeStuffAtPath(() => new TestRoom(), SHOP);
+      const counter = makeStuffAtPath(() => new StockBase(), `${SHOP}/counter`);
+      // The supplier's counter posts a price for the crate — or, for goods
+      // that came some other way, for nothing the courier brought.
+      vi.spyOn(counter, "priceFor").mockImplementation((path: string) => (sells && path === CRATE ? GOODS : null));
+      const biz = makeStuffAtPath(() => new BusinessEntity(), BUSINESS);
+      biz.proprietorPath = DAVE;
+      biz.banksAt = BankingApi.defaultCustodianBank();
+      biz.positions = [
+        {
+          key: "keeper",
+          label: "keeping the stock",
+          wageRate: 0,
+          purchases: true,
+          duties: [{ brain: "/lib/behavior/restocks", trigger: "candidate", config: { board: BOARD, bench: BAR, reward: 3 } }],
+        },
+      ];
+      biz.setParLine({ category: "crate", unit: "count", level: 2, supplier: SUPPLIER, exemplar: CRATE });
+      vi.spyOn(BusinessEntity.prototype, "supplyCounter").mockImplementation(async function (this: Stuff) {
+        return this.getIdentityPath() === SUPPLIER ? ({ room: shop, counter } as never) : null;
+      });
+      const dave = makeStuffAtPath(() => new TestIssuer(), DAVE);
+      const bizAcct = await BankingApi.ensureVenueAccount(biz.getAccountPath(), BankingApi.defaultCustodianBank(), "", BankingApi.compactCurrency());
+      await BankingApi.mint(bizAcct, Money.of(START, BankingApi.compactCurrency()));
+      vi.spyOn(crate, "stampedOwner").mockReturnValue({ kind: "player", templatePath: COURIER });
+      vi.spyOn(crate, "isTitleBound").mockReturnValue(false);
+      vi.spyOn(crate, "transferChattel").mockResolvedValue({ ok: true, chattelId: "c" } as never);
+      return { bizAcct, dave, carriage: BankingApi.money(3).minor };
+    }
+
+    const runs = (): Array<Record<string, unknown>> =>
+      [...col(Collections.Contracts).values()].filter(
+        (r) => (r.clause as { condition: { template: string } } | null)?.condition.template === "courier",
+      );
+    const escrowed = (): number =>
+      [...col(Collections.Contracts).values()].reduce((n, r) => n + BankingApi.escrowBalanceOf(String(r.contractId)).minor, 0);
+
+    async function order(dave: Stuff): Promise<string> {
+      const posted = await as(dave, () =>
+        ContractApi.post(spec({
+          asBusiness: true,
+          claimMode: "open-bounty",
+          rewardMinor: GOODS,
+          condition: { template: "supply", item: { kind: "template", path: CRATE }, destinationPath: BAR, count: 1 },
+        })),
+      );
+      expect(posted.ok).toBe(true);
+      return posted.ok ? posted.contractId : "";
+    }
+
+    it("the order posts the house's ONE run beside it — reward the carriage, its own escrow; a second order adds no second run", async () => {
+      const { bizAcct, dave, carriage } = await house(true);
+      await order(dave);
+      await order(dave);
+      expect(runs()).toHaveLength(1);
+      expect(runs()[0]).toMatchObject({
+        state: "open",
+        claimMode: "open-bounty",
+        rewardMinor: carriage,
+        title: expect.stringMatching(/^Courier: whatever needs stocking, from .+$/),
+      });
+      expect(asSystem(() => BankingApi.balanceOf(bizAcct)).minor).toBe(START - 2 * GOODS - carriage);
+      expect(escrowed()).toBe(2 * GOODS + carriage);
+    });
+
+    it("⭐ a courier delivers goods the supplier sells: the order pays the goods, the run pays the carriage — money conserved", async () => {
+      const { bizAcct, dave, carriage } = await house(true);
+      const id = await order(dave);
+      ContainmentApi.move(crate, bar);
+      expect(await as(courier, () => ContractApi.complete(id))).toEqual({ ok: true, paidMinor: GOODS + carriage });
+      expect(await balanceOfKey(COURIER)).toBe(GOODS + carriage);
+      expect(runs()[0]).toMatchObject({ state: "settled", settledBy: COURIER });
+      // Nothing left to stock: no new run, no stake held anywhere.
+      expect(runs()).toHaveLength(1);
+      expect(escrowed()).toBe(0);
+      const house_ = asSystem(() => BankingApi.balanceOf(bizAcct)).minor;
+      expect(house_ + (await balanceOfKey(COURIER))).toBe(START);
+      expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
+    });
+
+    it("⭐ goods that came some other way fill the order alone: the run closes and its stake goes back to the house — money conserved", async () => {
+      const { bizAcct, dave } = await house(false);
+      const id = await order(dave);
+      ContainmentApi.move(crate, bar);
+      expect(await as(courier, () => ContractApi.complete(id))).toEqual({ ok: true, paidMinor: GOODS });
+      expect(await balanceOfKey(COURIER)).toBe(GOODS);
+      expect(runs()[0]).toMatchObject({ state: "expired" });
+      expect(escrowed()).toBe(0);
+      expect(asSystem(() => BankingApi.balanceOf(bizAcct)).minor).toBe(START - GOODS);
+      expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
+    });
+
+    it("⭐ a page read between the goods and the pay cannot close the run: the courier is still paid (finalize audit 1)", async () => {
+      const { dave, carriage } = await house(true);
+      const id = await order(dave);
+      ContainmentApi.move(crate, bar);
+      // The order is settled and its title is passing: a visitor's front page
+      // reads the runs now, when the house's last order is already gone.
+      let read: Promise<unknown> = Promise.resolve();
+      vi.mocked(crate.transferChattel).mockImplementation(async () => {
+        read = asSystem(() => ContractApi.frontCouriers(3));
+        await new Promise((r) => setTimeout(r, 20));
+        return { ok: true, chattelId: "c" } as never;
+      });
+      expect(await as(courier, () => ContractApi.complete(id))).toEqual({ ok: true, paidMinor: GOODS + carriage });
+      await read;
+      expect(await balanceOfKey(COURIER)).toBe(GOODS + carriage);
+      expect(escrowed()).toBe(0);
+    });
+
+    it("⭐ two orders turned in at once: each courier is paid the carriage (finalize audit 1)", async () => {
+      const { dave, carriage } = await house(true);
+      const first = await order(dave);
+      const second = await order(dave);
+      const other = makeStuffAtPath(() => new TestCrate(), CRATE);
+      const titleOf = new Map<Stuff, string>([[crate, COURIER], [other, RIVAL]]);
+      for (const good of titleOf.keys() as IterableIterator<TestCrate>) {
+        vi.spyOn(good, "stampedOwner").mockImplementation(() => ({ kind: "player", templatePath: titleOf.get(good)! }));
+        vi.spyOn(good, "isTitleBound").mockReturnValue(false);
+        vi.spyOn(good, "transferChattel").mockImplementation(async (to: Stuff) => {
+          titleOf.set(good, to.getIdentityPath() ?? "");
+          return { ok: true, chattelId: "c" } as never;
+        });
+        ContainmentApi.move(good, bar);
+      }
+      const done = await Promise.all([
+        as(courier, () => ContractApi.complete(first)),
+        as(rival, () => ContractApi.complete(second)),
+      ]);
+      expect(done).toEqual([{ ok: true, paidMinor: GOODS + carriage }, { ok: true, paidMinor: GOODS + carriage }]);
+      expect(escrowed()).toBe(0);
+      expect(BankingApi.reconcile(BankingApi.compactCurrency()).balanced).toBe(true);
+    });
+
+    it("⭐ goods the house already holds are no delivery: its own keg cannot be sold back to it (finalize audit 2)", async () => {
+      const { bizAcct, dave } = await house(true);
+      const id = await order(dave);
+      vi.mocked(crate.stampedOwner).mockReturnValue({ kind: "organization", templatePath: BUSINESS } as never);
+      ContainmentApi.move(crate, bar);
+      const before = asSystem(() => BankingApi.balanceOf(bizAcct)).minor;
+      expect(await as(courier, () => ContractApi.complete(id))).toEqual({ ok: false, reason: "the delivery isn't done" });
+      expect(asSystem(() => BankingApi.balanceOf(bizAcct)).minor).toBe(before);
+      expect(await balanceOfKey(COURIER)).toBe(0);
+    });
+
+    it("⭐ goods that are somebody else's are no delivery: a keg lifted off the merchant's counter pays nothing, stamped or not", async () => {
+      const { dave } = await house(true);
+      const id = await order(dave);
+      ContainmentApi.move(crate, bar);
+      const merchants = { kind: "organization", templatePath: SUPPLIER } as never;
+      vi.mocked(crate.stampedOwner).mockReturnValue(merchants);
+      expect(await as(courier, () => ContractApi.complete(id))).toEqual({ ok: false, reason: "the delivery isn't done" });
+      // Unsold stock carries no name: it is the shop's by the ground its row lies in.
+      vi.mocked(crate.stampedOwner).mockReturnValue(null);
+      vi.spyOn(crate, "chattelOwner").mockResolvedValue(merchants);
+      expect(await as(courier, () => ContractApi.complete(id))).toEqual({ ok: false, reason: "the delivery isn't done" });
+      expect(await balanceOfKey(COURIER)).toBe(0);
+    });
+
+    it("⭐ goods bought on a company's card are its buyer's to sell: the title passes and the run pays", async () => {
+      const { dave, carriage } = await house(true);
+      const id = await order(dave);
+      const { default: BusinessEntity } = await import("../../../platform/idea/Business");
+      const CARRIERS = "/world/test/carriers";
+      const carriers = makeStuffAtPath(() => new BusinessEntity(), CARRIERS);
+      vi.mocked(crate.stampedOwner).mockReturnValue({ kind: "organization", templatePath: CARRIERS } as never);
+      (courier as unknown as { buysFor: () => Promise<Stuff[]> }).buysFor = async () => [carriers];
+      (courier as unknown as { getEmployment: () => null }).getEmployment = () => null;
+      const isEmployed = MixinApi.isEmployed.bind(MixinApi);
+      vi.spyOn(MixinApi, "isEmployed").mockImplementation(((t: Stuff) => t === courier || isEmployed(t)) as never);
+      ContainmentApi.move(crate, bar);
+      expect(await as(courier, () => ContractApi.complete(id))).toEqual({ ok: true, paidMinor: GOODS + carriage });
+      expect(crate.transferChattel).toHaveBeenCalledTimes(1);
+    });
+
+    it("⭐ a stake that will not go back leaves the run open, never closed with its money held (finalize audit 5)", async () => {
+      const { dave, carriage } = await house(false);
+      const id = await order(dave);
+      ContainmentApi.move(crate, bar);
+      const revert = vi.spyOn(BankingApi, "escrowRevert").mockRejectedValue(new Error("the bank is away"));
+      // The one who delivered is told they were paid: they were.
+      expect(await as(courier, () => ContractApi.complete(id))).toEqual({ ok: true, paidMinor: GOODS });
+      expect(runs()[0]).toMatchObject({ state: "open" });
+      expect(escrowed()).toBe(carriage);
+      // The next touch closes it.
+      revert.mockRestore();
+      await asSystem(() => ContractApi.frontCouriers(3));
+      expect(runs()[0]).toMatchObject({ state: "expired" });
+      expect(escrowed()).toBe(0);
+    });
+
+    it("the run cannot be turned in at the bench on its own", async () => {
+      const { dave } = await house(true);
+      await order(dave);
+      const runId = String(runs()[0]!.contractId);
+      ContainmentApi.move(crate, bar);
+      expect(await as(courier, () => ContractApi.complete(runId))).toEqual({ ok: false, reason: "the delivery isn't done" });
+    });
   });
 
   it("⭐ Q3: nobody claims, fulfills or completes a bounty their own house posted", async () => {

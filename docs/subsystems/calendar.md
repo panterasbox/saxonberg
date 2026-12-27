@@ -106,9 +106,15 @@ stamps `firedAtS` and pushes *"Your calendar: <label>."* to self (topic
   path (`/compact/executive/organization/prime-minister`) → `PressApi.calendarOf` / `amendCalendar`; a
   program by its record's (`/platform/programs/<name>`) →
   `StreamApi.programCalendar` / `amendProgram({ calendar: change })`.
-  The path names the holder; **the holder's own logic decides who may
+  a floor
+  body by its path (`/compact/legislature`) → `FloorApi.calendarOf`, read
+  only. The path names the holder; **the holder's own logic decides who may
   write** (`calendar-not-yours`, `not-your-program`); `calendar-no-holder`
-  for a path that keeps none, `no-calendar` for a body that keeps none.
+  for a path that keeps none, `no-calendar` for a body that keeps none;
+  `calendar-derived` when a floor body is written to — its elections are its
+  calendar.
+- `calendar follow <calendar>` · `calendar unfollow <calendar>` — by path or
+  by NAME (`the Compact`): § Following.
 
 One controller per subcommand (`CalendarController`,
 `CalendarAddController`, `CalendarDeleteController` over
@@ -171,13 +177,42 @@ has no place to stand in and no clock app.
 method; `PressApi`; `StreamApi`), and `CalendarApi.add(holder, …)` would
 be the `XApi.verb(host, …)` shape `lint:object-verbs` holds at zero.
 
+## ⭐ Following a public calendar
+
+A body follows calendars it does not keep: an organization's, a program's, a
+floor body's. **Nothing followed is copied** — each holder is asked at the
+read, and `lib/calendar/FollowedCalendars` merges what they answer: every
+coming entry soonest first, marked by whose it is unless the entry is its
+holder's own airing. Bare `calendar` leads with those, then your own
+entries, and closes with *You follow: …*.
+
+- **The defaults are the front page's**: the calendars *Coming up* reads (the
+  `press.frontPage` publishers, the featured program, the Compact's
+  legislature). ⭐ `CalendarMixin` stores only the DEVIATIONS from them —
+  `calendarFollowed` and `calendarUnfollowed` — so a default added later
+  reaches everybody who has not said no. `calendarFollows(defaults)` answers
+  the list; both fields fork to a character's other bodies.
+- **A name is one more way to say a path** (`GrammarApi.nameAmong` over the
+  calendars the reader already sees), then read as a typed path is.
+- ⚠ `calendar` is an app: a shade keeps its follows and gets the shipped
+  *nothing you carry reaches your line*.
+
+**A floor body's calendar** (`FloorApi.calendarOf`, Public) is derived from
+its elections: a seat with a vote open is a dated row (*Speaker of the
+Capital House — the vote closes*), seats with nominations open share one
+undated sentence, a held seat is no row. It carries seat names, a phase and
+instants — never who stands. The body names it with `calendarName` (*the
+Compact*); without one it is *the ‹name›*.
+
 ## *Coming up* — calendars merged
 
 `GET /api/front`'s `events` slice is the upcoming occurrences of the
-`press.frontPage` publishers' calendars (`PressApi.comingUp`) and the
-featured program's (`StreamApi.comingUp`), each a slice absent alone,
-merged soonest first, at most four — each row `{ headline: label, date,
-atMs? }` (`FrontEvent`). `show.nextShowAt` is the featured program's next
+`press.frontPage` publishers' calendars (`PressApi.comingUp`), the
+featured program's (`StreamApi.comingUp`) and the legislature's
+(`FloorApi.calendarOf`), each absent alone, merged soonest first with the
+undated row last — each row `{ headline: label, date, atMs?, undated? }`
+(`FrontEvent`). Six are sent; the page shows five, and a sixth offers *The
+full calendar*. `show.nextShowAt` is the featured program's next
 occurrence; the client formats both in the visitor's zone with the one
 `formatShowTime`. See [press.md](./press.md),
 [livestream.md](./livestream.md) and
@@ -196,4 +231,5 @@ Shipped by the clinical-medicine build (W4, plan D12). Made the one
 calendar by front-page-sources W8 (MR !686; its plan retired at the sweep,
 W8): the clock and the weekly repeat, the organization's and the
 program's calendars, `calendar add|delete|--as`; the release event date,
-the program slot and `program schedule` retired.
+the program slot and `program schedule` retired. Following, and a floor
+body's calendar, are the front-page build's (2026-12, MR !927).

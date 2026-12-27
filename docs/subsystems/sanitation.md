@@ -268,13 +268,15 @@ above declares `amenities.restroom`, or when it is born with a toilet.
 ## The keepers
 
 - **The cleaner seat** — a position on Dave's Bar (`panterasbox-lounge`,
-  `world/lounge/idea/business.yaml`): `hiring: on-the-spot`, two places,
-  `wageRate: 1`, `keeps: [/world/lounge/place/restroom]` (`PositionData.keeps`,
-  see [employment.md](./employment.md)), duty `/lib/behavior/tidies`. A
-  player takes it with `job apply for cleaner` and `clock on`; the shift is
-  judged at `clock off` (or an NPC's shift end) against the norm.
+  `world/lounge/idea/business.yaml`): one place, `wageRate: 1`,
+  `keeps: [/world/lounge/place/restroom]` (`PositionData.keeps`, see
+  [employment.md](./employment.md)), duty `/lib/behavior/tidies`. There is
+  no player opening (the owner, 2026-12-25: *"I don't think we need a
+  cleaner for the bar, Stew will take care of that"* — front-page D82); the
+  shift is judged at an NPC's shift end (or a holder's `clock off`) against
+  the norm.
 - **Stew** (`/world/lounge/agent/stew`, a `Cast` on *Constructa sapiens*)
-  holds the other place, round the clock. A made body runs on no food and
+  holds the one place, round the clock. A made body runs on no food and
   keeps no heat (`Organism.isMadeBody()`). He introduces himself to nobody,
   so a stranger reads *Steward 6*.
 - **`tidies`** (`lib/behavior/tidies.ts`) — walks the seat's round
@@ -304,7 +306,7 @@ roll), two basins with soap dishes, the reclaimer; its floor a worked one.
 The lounge rooms stand in their pocket's air (`/world/lounge/idea/biome`,
 299 K). Supplies are on the bar's par sheet (`parLines` `toilet-paper`, 600
 sheets, and `soap`, 4 bars, from Market Street's restaurant supply): the
-head bartender's `restocks` posts the carriage bounty, a runner buys and
+head bartender's `restocks` posts the order, a runner buys and
 sets it on the receiving bench, and the rail fills. A paper roll is a stack
 of 200 sheets, sold by the sheet.
 

@@ -247,6 +247,20 @@ describe('player compact (the Compact character, in the game)', () => {
     expect(row?.compactCharacterId()).toBe('p2');
   });
 
+  it('⭐ a character made while an older body stood in the world can be chosen: that body\'s copy of the account learns it', async () => {
+    // The body in the world was signed in when the account had one character.
+    const user = await account(['p1', 'p2']);
+    const older = Object.assign(new User(), { _id: user._id, playerIds: ['p1'] });
+    const first = body('p1', older);
+    const login = loginFor(user);
+    vi.spyOn(PlayerApi, 'findAvatarByPlayerId').mockImplementation((id: string) => (id === 'p1' ? first : undefined));
+    vi.spyOn(StandingApi, 'accountChanged').mockResolvedValue();
+    await play(login, 'p2');
+    expect(entered).toHaveBeenCalledTimes(1);
+    expect(user.compactCharacterId()).toBe('p2');
+    expect(older.compactCharacterId()).toBe('p2');
+  });
+
   it('keeps every live body of the account in agreement (D6)', async () => {
     const user = await account(['p1', 'p2']);
     const first = body('p1', user);

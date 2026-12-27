@@ -464,12 +464,20 @@ export class Application {
    * one mints an account and the link that names it. For new users, the
    * roster starts empty (char-gen owns character creation). Returns the
    * User's id.
+   *
+   * ⭐ The age mark (front-page D13): `over13` is the person's answer to the
+   * front door's question, carried from the sign-in's start. A new account
+   * is marked before its first save — and with no answer it is NOT minted:
+   * the return is `null` and nothing is written, so the page asks and the
+   * sign-in starts again. An existing account signs in either way, and is
+   * marked now if it had no mark and the answer came with this sign-in.
    */
   public async findOrCreateUserFromProvider(
     provider: AuthProvider,
     profile: ProviderProfile,
-    clientIp?: string
-  ): Promise<string> {
+    clientIp?: string,
+    over13 = false
+  ): Promise<string | null> {
     try {
       const identity = Application.identityOf(provider, profile);
       const link = await AccountLink.of(provider, identity.externalId);
@@ -477,9 +485,16 @@ export class Application {
       if (link && owner?._id) {
         Application.refreshLink(link, identity);
         await link.save();
+        if (over13 && !owner.isOver13()) {
+          owner.markOver13();
+          await owner.save();
+        }
         console.debug(`Application: Found existing User ${owner._id}`);
         return owner._id;
       }
+
+      // ⭐ No account is minted unmarked (D13): without the answer, nothing.
+      if (!over13) return null;
 
       // ⭐ A network ban refuses a NEW account from the address it holds
       // (moderation D7); an existing account is never asked (above). The
@@ -488,6 +503,7 @@ export class Application {
       if (refused) throw refused;
 
       const user = new User();
+      user.markOver13();
       await user.save();
       console.info(`Application: Created new User ${user._id}`);
       await ModerationApi.noteAddress(user._id!, 'signup', clientIp);
@@ -509,16 +525,6 @@ export class Application {
     }
   }
 
-  /**
-   * Backwards-compatible Google delegate — the test-auth seam and any
-   * Google-specific caller route through here. Forwards to the
-   * provider-parameterized path with `provider: 'google'`.
-   */
-  public async findOrCreateUserFromGoogle(
-    profile: PassportGoogleProfile
-  ): Promise<string> {
-    return this.findOrCreateUserFromProvider('google', profile);
-  }
 
   /**
    * ⭐ One provider's profile read into the fields every link carries. The

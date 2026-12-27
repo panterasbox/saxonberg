@@ -4,7 +4,7 @@
  *
  * The contract is **rows or nothing**: an empty list, a failure and a
  * malformed body all render nothing — *"No notices yet"* is not shipped.
- * Each row is a date and a headline, a repost adds *— from <source>*, and
+ * Each row is a date and a headline that opens the notice's own page, and
  * there is no per-item publisher label: the Office is the one voice.
  *
  * ⚠ The `credentials: 'omit'` assertion is not pedantry. Every other
@@ -53,7 +53,7 @@ function respond(body: unknown, ok = true): void {
 }
 
 describe("Latest", () => {
-  it("renders each row as a date and a headline, under the Office's heading, with the archive link", async () => {
+  it("renders each row as a date and a headline opening its page, under the Office's heading", async () => {
     respond([
       row({ releaseId: "a", headline: "First", publishedAtMs: Date.UTC(2026, 10, 28, 12, 0) }),
       row({ releaseId: "b", headline: "Second" }),
@@ -67,19 +67,22 @@ describe("Latest", () => {
     expect(notices[0]!.textContent).toContain("Nov 28");
     expect(notices[0]!.textContent).not.toMatch(/Teliminus|Arienle|day,/);
     // A release published before the stamp existed shows no date at all.
-    expect(notices[1]!.querySelector('[data-testid="notice-date"]')).toBeNull();
+    expect(notices[1]!.querySelector('[data-testid="notice-date"]')!.textContent).toBe("");
     // One voice: no per-item publisher label.
     expect(screen.queryByText("the Compact")).toBeNull();
-    expect(screen.getByTestId("archive-link").getAttribute("href")).toBe("?archive");
+    expect(screen.getAllByTestId("notice-link")[0]!.getAttribute("href")).toBe("?notice=a");
+    // Two notices: nothing more to show, so no *Every notice*.
+    expect(screen.queryByTestId("archive-link")).toBeNull();
   });
 
-  it("⭐ shows the newest THREE, in the press room's order (pinned first), and asks for three", async () => {
+  it("⭐ shows the newest FIVE, in the press room's order (pinned first), asks for six, and a sixth proves Every notice", async () => {
     respond([
       row({ releaseId: "p", headline: "Pinned", pinned: true }),
       row({ releaseId: "a", headline: "Newest" }),
       row({ releaseId: "b", headline: "Older" }),
       row({ releaseId: "c", headline: "Oldest" }),
       row({ releaseId: "d", headline: "Ancient" }),
+      row({ releaseId: "e", headline: "Antique" }),
     ]);
     render(<Latest />);
     await screen.findByText("Pinned");
@@ -88,15 +91,12 @@ describe("Latest", () => {
       expect.stringContaining("Pinned"),
       expect.stringContaining("Newest"),
       expect.stringContaining("Older"),
+      expect.stringContaining("Oldest"),
+      expect.stringContaining("Ancient"),
     ]);
-    expect(String(fetchMock.mock.calls[0]![0])).toContain("/api/press/releases?limit=3");
-    expect(screen.getByTestId("archive-link")).toBeTruthy();
-  });
-
-  it("a repost carries one line, — from <the original publisher>", async () => {
-    respond([row({ kind: "repost", source: "the Terminus Gazette" })]);
-    render(<Latest />);
-    expect((await screen.findByTestId("notice-source")).textContent).toBe(" — from the Terminus Gazette");
+    expect(String(fetchMock.mock.calls[0]![0])).toContain("/api/press/releases?limit=6");
+    expect(screen.getByTestId("archive-link").textContent).toBe("Every notice");
+    expect(screen.getByTestId("archive-link").getAttribute("href")).toBe("?archive");
   });
 
   it("⭐ empty renders NOTHING — no 'No notices yet'", async () => {
@@ -148,11 +148,5 @@ describe("Latest", () => {
     expect(init.signal?.aborted).toBe(false);
     unmount();
     expect(init.signal?.aborted).toBe(true);
-  });
-
-  it("marks a pinned release in words, not by styling alone", async () => {
-    respond([row({ releaseId: "p", headline: "Pinned one", pinned: true })]);
-    render(<Latest />);
-    expect((await screen.findByTestId("notice")).textContent).toMatch(/Pinned/);
   });
 });

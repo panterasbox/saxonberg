@@ -13,7 +13,7 @@
  * by standing, its electorate the Compact characters); its discussion is a
  * subject (`bill-<n>`, under the law it amends or the floor). Nothing about
  * a bill is held in memory: its stage — seeking a second, on the floor,
- * lapsed, … — is derived from its versions, its events and the game clock
+ * lapsed, … — is derived from its versions, its events and the wall clock (front-page D1)
  * (D3, D12).
  *
  * Every act reads its actor from the execution context, never a parameter
@@ -87,6 +87,48 @@ export type FloorDelegationsCleared = { ok: true; houses: string[] } | { ok: fal
 export interface FloorDelegations {
   follow: Array<{ name: string; houses: string }>;
   following: Array<{ house: string; names: string[] }>;
+}
+
+/**
+ * ⭐ One row of a body's calendar (front-page D8) — derived from its
+ * elections on every read, never stored: a vacant seat whose nominations
+ * are open is an undated row; a seat whose vote is open is a dated one
+ * (when the vote opened and when it closes, epoch ms). A held seat is no
+ * row. Seat names and instants only — never a candidate, a count or a
+ * member (B6).
+ */
+export interface BodyCalendarRow {
+  /** The house's key (`capital`). */
+  house: string;
+  /** The seat's full name — `Speaker of the Capital House`. */
+  label: string;
+  phase: 'nominations' | 'vote';
+  /** When the vote opened (nominations closed) — present on a `vote` row. */
+  openedAtMs?: number;
+  /** When the vote closes — present on a `vote` row. */
+  closesAtMs?: number;
+  /**
+   * The dated entry a `vote` row is on a calendar (front-page G5):
+   * *Speaker of the Capital House — the vote closes* — what a follower's
+   * `calendar` and the front page's *Coming up* both print.
+   */
+  entry?: string;
+}
+
+/**
+ * A body's calendar: the body's path, its name as a calendar (`the
+ * Compact`), its rows in the houses' order, and — while any seat's
+ * nominations are open — the one undated sentence that stands for them
+ * (front-page G5): *Elections for the Speakers of all three houses. Every
+ * seat is vacant.* while every house is vacant and undated; else the
+ * houses still undated (*… of the Labor and Consumer Houses.*, *Election
+ * for the Speaker of the Consumer House.*).
+ */
+export interface BodyCalendar {
+  path: string;
+  name: string;
+  rows: BodyCalendarRow[];
+  undated?: string;
 }
 
 /** The legislature's reads, as the client and the Govern screen read them too (`@saxonberg/types`). */
@@ -297,6 +339,20 @@ export class FloorApi {
   }
 
   /**
+   * ⭐ A body's calendar (front-page D8): its elections' dates, derived on
+   * read — the verb's `--as`, a follower's `calendar` and the front page's
+   * *Coming up* read this one projection. Public, and answered for ANY
+   * reader (anyone may follow any body's calendar): it carries seat names,
+   * a phase and instants only. `floor-no-such-body` for a path that keeps no
+   * body. With no path, the default body's (the Compact's) — the floor's
+   * every-static rule.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static calendarOf(bodyPath?: string): Promise<BodyCalendar | Refusal> {
+    return logic().calendarOf(bodyPath);
+  }
+
+  /**
    * One house's election in full by the house's word — candidates and
    * statements, the closing count, the vote's window, the result with its
    * anonymous rounds and rankings, the attestation. Public.
@@ -375,15 +431,6 @@ export class FloorApi {
   @CallSecurity(FromTheActorThemselves)
   public static myBodies(): Promise<FloorBody[]> {
     return logic().myBodies();
-  }
-
-  /**
-   * One house's roll by its key — its whole weight and how many are on it —
-   * and nothing more (the front page's Fund row is the capital house's,
-   * G20). ⭐ Public whoever holds the body (R2): a count, never a name.
-   */
-  public static houseFigures(houseKey: string, inBody?: string): Promise<{ total: number; members: number }> {
-    return logic().houseFigures(houseKey, inBody);
   }
 
   /**

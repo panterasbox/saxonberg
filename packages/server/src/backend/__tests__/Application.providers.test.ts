@@ -164,8 +164,6 @@ function fromBackend(app: Application) {
   return {
     findOrCreateUserFromProvider: (...a: Parameters<Application['findOrCreateUserFromProvider']>) =>
       edge(() => app.findOrCreateUserFromProvider(...a)),
-    findOrCreateUserFromGoogle: (...a: Parameters<Application['findOrCreateUserFromGoogle']>) =>
-      edge(() => app.findOrCreateUserFromGoogle(...a)),
   };
 }
 
@@ -204,8 +202,8 @@ describe('Application provider spine', () => {
     ] as const) {
       it(`${provider}: the first sign-in makes an account and its link; the next resolves the same account`, async () => {
         const store = fakeStore();
-        const first = await fromBackend(app).findOrCreateUserFromProvider(provider, profile);
-        const second = await fromBackend(app).findOrCreateUserFromProvider(provider, profile);
+        const first = (await fromBackend(app).findOrCreateUserFromProvider(provider, profile, undefined, true))!;
+        const second = await fromBackend(app).findOrCreateUserFromProvider(provider, profile, undefined, true);
         expect(second).toBe(first);
         expect(store.users.size).toBe(1);
         expect(store.links).toHaveLength(1);
@@ -221,8 +219,8 @@ describe('Application provider spine', () => {
 
     it('a link reads its site into the one shape: Google email + given name, Kick slug + channel', async () => {
       const store = fakeStore();
-      await fromBackend(app).findOrCreateUserFromGoogle(googleProfile());
-      await fromBackend(app).findOrCreateUserFromProvider('kick', kickProfile());
+      await fromBackend(app).findOrCreateUserFromProvider('google', googleProfile(), undefined, true);
+      await fromBackend(app).findOrCreateUserFromProvider('kick', kickProfile(), undefined, true);
       const [google, kick] = store.links;
       expect(google!.handle).toBe('alice@example.com');
       expect(google!.emails).toEqual(['alice@example.com']);
@@ -236,7 +234,7 @@ describe('Application provider spine', () => {
 
     it('⭐ a plain Twitch sign-in keeps a streamer\'s scopes (a re-login never narrows a grant)', async () => {
       const store = fakeStore();
-      const id = await fromBackend(app).findOrCreateUserFromProvider('twitch', twitchProfile());
+      const id = (await fromBackend(app).findOrCreateUserFromProvider('twitch', twitchProfile(), undefined, true))!;
       // The streamer re-consents for chat and the follower read …
       await app.linkProvider(
         id,
@@ -244,7 +242,7 @@ describe('Application provider spine', () => {
         twitchProfile('t-1', ['user:read:email', 'user:write:chat', 'moderator:read:followers'], 'wide'),
       );
       // … then signs in again the plain way (the identity scope only).
-      await fromBackend(app).findOrCreateUserFromProvider('twitch', twitchProfile('t-1', ['user:read:email'], 'narrow'));
+      await fromBackend(app).findOrCreateUserFromProvider('twitch', twitchProfile('t-1', ['user:read:email'], 'narrow'), undefined, true);
       const link = store.links[0]!;
       expect(link.scopes).toEqual(['user:read:email', 'user:write:chat', 'moderator:read:followers']);
       expect(link.accessToken).toBe('wide');
@@ -253,7 +251,7 @@ describe('Application provider spine', () => {
     it('a link whose account is gone signs in as a new account, keeping the link', async () => {
       const store = fakeStore();
       store.addLink('u-gone', 'twitch', 't-1');
-      const id = await fromBackend(app).findOrCreateUserFromProvider('twitch', twitchProfile());
+      const id = await fromBackend(app).findOrCreateUserFromProvider('twitch', twitchProfile(), undefined, true);
       expect(id).not.toBe('u-gone');
       expect(store.links).toHaveLength(1);
       expect(store.links[0]!.userId).toBe(id);
@@ -262,8 +260,45 @@ describe('Application provider spine', () => {
     it('a provider no document names refuses the sign-in (no account is made)', async () => {
       const store = fakeStore();
       vi.spyOn(ConnectionApi, 'provider').mockResolvedValue(null);
-      await expect(fromBackend(app).findOrCreateUserFromProvider('twitch', twitchProfile())).rejects.toThrow(/no provider document/);
+      await expect(fromBackend(app).findOrCreateUserFromProvider('twitch', twitchProfile(), undefined, true)).rejects.toThrow(/no provider document/);
       expect(store.links).toHaveLength(0);
+    });
+  });
+
+  describe('⭐ the age mark — no door mints an unmarked account (front-page D13)', () => {
+    for (const [provider, profile] of [
+      ['google', googleProfile()],
+      ['twitch', twitchProfile()],
+      ['kick', kickProfile()],
+    ] as const) {
+      it(`${provider}: with no answer nothing is minted; with one, the account is marked before its first save`, async () => {
+        const store = fakeStore();
+        expect(await fromBackend(app).findOrCreateUserFromProvider(provider, profile)).toBeNull();
+        expect(store.users.size).toBe(0);
+        expect(store.links).toHaveLength(0);
+        const marks: boolean[] = [];
+        vi.mocked(User.prototype.save).mockImplementation(async function (this: User) {
+          marks.push(this.isOver13());
+          if (!this._id) this._id = 'u-1';
+          store.users.set(this._id, this);
+        });
+        const id = (await fromBackend(app).findOrCreateUserFromProvider(provider, profile, undefined, true))!;
+        expect(store.users.get(id)!.isOver13()).toBe(true);
+        // Every save of the new account carried the mark — the first included.
+        expect(marks.length).toBeGreaterThan(0);
+        expect(marks.every((m) => m)).toBe(true);
+      });
+    }
+
+    it('an older account with no mark signs in either way, and is marked when the answer comes with it', async () => {
+      const store = fakeStore();
+      const older = store.addUser('u-old');
+      store.addLink('u-old', 'twitch', 't-1');
+      expect(await fromBackend(app).findOrCreateUserFromProvider('twitch', twitchProfile())).toBe('u-old');
+      expect(older.isOver13()).toBe(false);
+      expect(await fromBackend(app).findOrCreateUserFromProvider('twitch', twitchProfile(), undefined, true)).toBe('u-old');
+      expect(older.isOver13()).toBe(true);
+      expect(store.users.size).toBe(1);
     });
   });
 

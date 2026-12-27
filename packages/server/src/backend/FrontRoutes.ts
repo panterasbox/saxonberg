@@ -3,7 +3,9 @@
  * front-page-sources D28–D30).
  *
  *   GET /api/front[?watch=<program>&carrier=<twitch|youtube|kick>]   (⭐ ANONYMOUS)
- *     → { masthead?, show?, events?, links?, hiring?, capitalHouse? }   (FrontResponse)
+ *     → { masthead?, show?, events?, links?, hiring?, inside?, play?, fund? }   (FrontResponse)
+ *   GET /api/front/policy/<terms|privacy>                              (⭐ ANONYMOUS)
+ *     → { name, body }   (FrontPolicy — `docs/policies/<file>.md` as MML, front-page D27)
  *
  * ⭐ **Anonymous by construction, as the press room is** (`PressRoutes`): it
  * reads no session, sets no cookie, and touches neither `req.user` nor any
@@ -38,14 +40,19 @@
  */
 
 import type { Express, Response } from "express";
+import { readFileSync } from "fs";
+import { fileURLToPath } from "url";
+import path from "path";
 import type {
-  FrontAd,
   FrontEmployer,
   FrontEvent,
+  FrontFund,
   FrontGuild,
   FrontHiring,
   FrontHost,
   FrontLinks,
+  FrontPlay,
+  FrontPolicy,
   FrontResponse,
   FrontShow,
 } from "@saxonberg/types";
@@ -55,7 +62,12 @@ import { StreamApi } from "../mud/api/stream";
 import { PressApi } from "../mud/api/press";
 import { CompactApi } from "../mud/api/compact";
 import { EmploymentApi } from "../mud/api/employment";
-import { FloorApi } from "../mud/api/floor";
+import { FloorApi, type BodyCalendar } from "../mud/api/floor";
+import { ContractApi } from "../mud/api/contract";
+import { ConnectionApi } from "../mud/api/connection";
+import { Mml } from "../mud/api/mml";
+import { Refusal } from "../mud/lib/errors";
+import { PACIFIC_ZONE } from "../mud/lib/update/BuildVersion";
 import { AppApi } from "../mud/api/app";
 import { AppSettingKeys } from "../mud/lib/config/AppSettings";
 import { PROGRAM_NAME_RE } from "../mud/lib/livestream/Program";
@@ -70,10 +82,32 @@ const CARRIERS: ReadonlySet<string> = new Set(PROGRAM_CARRIERS);
  * slice thirteen times in one session, so blocks blinked out.
  */
 const SLICE_BUDGET_MS = 4000;
+/** A running read older than this is given up on, and the next visitor starts another. */
+const JOIN_MS = 60_000;
 /** How long a non-show read's answer is reused across visitors (D28). */
 const MEMO_MS = 15_000;
-/** *Coming up*'s length — the two calendars' reads merged, soonest first, four. */
-const EVENTS_LIMIT = 4;
+/**
+ * *Coming up*'s length (front-page D26): the page shows five, so six are
+ * sent — a sixth only proves *The full calendar*.
+ */
+const EVENTS_LIMIT = 6;
+/** Play's goods and gigs shown (front-page D81): up to three of each, highest pay first. */
+const PLAY_LIMIT = 3;
+/** How long a policy page's conversion is reused (front-page D27). */
+const POLICY_MEMO_MS = 60_000;
+/** The policy pages, by the route's word → their file under `docs/policies/` (D27). */
+const POLICY_FILES: Readonly<Record<FrontPolicy["name"], string>> = {
+  terms: "terms-of-use.md",
+  privacy: "privacy-policy.md",
+};
+/**
+ * The checkout's `docs/policies/` — four levels up from this file, from `src`
+ * or `dist` alike. ⚠ Not `$SAXONBERG_ROOT`: that names where the runtime keeps
+ * its state (`var/`), which a test world puts outside the checkout.
+ */
+function policiesDir(): string {
+  return path.join(fileURLToPath(new URL("../../../../", import.meta.url)), "docs", "policies");
+}
 /** The seat the front page's masthead names. */
 const MASTHEAD_OFFICE = "prime-minister";
 
@@ -96,7 +130,9 @@ interface MemoSlices {
   showEvents: FrontEvent[];
   links: FrontLinks;
   hiring: FrontHiring | null;
-  capitalHouse: { total: number; members: number };
+  body: BodyCalendar | Refusal;
+  play: FrontPlay | null;
+  fund: FrontFund;
 }
 
 /** Emit a uniform error body (the PressRoutes precedent). */
@@ -109,7 +145,11 @@ class SliceOverBudget extends Error {}
 
 export class FrontRoutes {
   /** Non-show reads, reused for {@link MEMO_MS} (success only: a failure is retried). */
+  /** The memoized reads running now, by slice — joined, never repeated. */
+  static #pending = new Map<keyof MemoSlices, { at: number; read: Promise<unknown> }>();
   static #memo: { [K in keyof MemoSlices]?: MemoEntry<MemoSlices[K]> } = {};
+  /** A policy page's conversion, reused for {@link POLICY_MEMO_MS}. */
+  static #policies = new Map<FrontPolicy["name"], MemoEntry<FrontPolicy>>();
 
   /**
    * Mount the front-page route. Call from `Server.setupRoutes()` before the
@@ -144,6 +184,23 @@ export class FrontRoutes {
       }
     });
 
+    // ⭐ The policy pages (front-page D27): `docs/policies/<file>.md`, the
+    // long-form markdown converted to MML, anonymous. The name is one of two
+    // words — never a path — so nothing else under docs/ can be asked for.
+    app.get("/api/front/policy/:name", (req, res) => {
+      const name = String(req.params.name ?? "");
+      if (!Object.hasOwn(POLICY_FILES, name)) {
+        sendError(res, 404, `no such policy: ${name}`);
+        return;
+      }
+      try {
+        res.json(FrontRoutes.policy(name as FrontPolicy["name"], Date.now()));
+      } catch (err) {
+        console.warn(`FrontRoutes: the ${name} policy could not be read:`, err);
+        res.status(503).json({ error: "unavailable", message: "the page could not be read" });
+      }
+    });
+
     console.info("FrontRoutes: Routes configured");
   }
 
@@ -174,7 +231,7 @@ export class FrontRoutes {
   }
 
   /**
-   * ⭐ The body (D28): three concurrent reads, each absent alone. Never
+   * ⭐ The body (D28): the slices, read at once and each absent alone. Never
    * throws — every read is caught in its own slice.
    */
   public static async answer(
@@ -182,7 +239,7 @@ export class FrontRoutes {
     opts: { nowMs: number; memo: boolean },
   ): Promise<FrontResponse> {
     const { nowMs, memo } = opts;
-    const [masthead, show, events, showEvents, links, hiring, capitalHouse] = await Promise.all([
+    const [masthead, show, events, showEvents, links, hiring, body, inside, play, fund] = await Promise.all([
       FrontRoutes.memoSlice("masthead", memo, () => CompactApi.publicFaceOfOffice(MASTHEAD_OFFICE)),
       FrontRoutes.slice("show", () => StreamApi.frontListing(query.watch, query.carrier, nowMs)),
       // ⭐ W8 C5 — *Coming up* is two calendars' reads, each absent alone:
@@ -192,25 +249,108 @@ export class FrontRoutes {
       FrontRoutes.memoSlice("links", memo, async () => FrontRoutes.readLinks()),
       // ⭐ Make's hiring block (hiring D15): counts and authored words.
       FrontRoutes.memoSlice("hiring", memo, () => EmploymentApi.frontHiring()),
-      // ⭐ Fund's row (floor G20, D34): the capital house's total and its
-      // members — the default body's house keyed `capital` (bodies D142).
-      FrontRoutes.memoSlice("capitalHouse", memo, () => FloorApi.houseFigures("capital")),
+      // ⭐ Coming up's third calendar (front-page D26): the default body's —
+      // its open votes dated, its open nominations one undated row.
+      FrontRoutes.memoSlice("body", memo, () => FloorApi.calendarOf()),
+      // ⭐ People inside (D21): every live connection, read every time.
+      FrontRoutes.slice("inside", async () => ConnectionApi.getConnectionCount()),
+      // ⭐ Play (D81): what every house has posted, goods and gigs.
+      FrontRoutes.memoSlice("play", memo, () => FrontRoutes.readPlay()),
+      // ⭐ Fund (D20, D24): the books' month and the unclaimed total.
+      FrontRoutes.memoSlice("fund", memo, async () => FrontRoutes.readFund(nowMs)),
     ]);
-    const body: FrontResponse = {};
-    if (masthead) body.masthead = FrontRoutes.faceRow(masthead);
-    if (show) body.show = FrontRoutes.showRow(show);
-    const coming = FrontRoutes.soonestFirst([...(events ?? []), ...(showEvents ?? [])]);
-    if (coming.length > 0) body.events = coming.slice(0, EVENTS_LIMIT).map(FrontRoutes.eventRow);
-    if (links && Object.keys(links).length > 0) body.links = links;
+    const out: FrontResponse = {};
+    if (masthead) out.masthead = FrontRoutes.faceRow(masthead);
+    if (show) out.show = FrontRoutes.showRow(show);
+    const coming = FrontRoutes.comingUp(events ?? [], showEvents ?? [], body);
+    if (coming.length > 0) out.events = coming.slice(0, EVENTS_LIMIT).map(FrontRoutes.eventRow);
+    if (links && Object.keys(links).length > 0) out.links = links;
     if (hiring) {
       const row = FrontRoutes.hiringRow(hiring);
-      if (row.guilds.length > 0 || row.also.length > 0) body.hiring = row;
+      if (row.guilds.length > 0) out.hiring = row;
     }
-    // An empty house — no member holds capital — is an empty slice: not sent.
-    if (capitalHouse && capitalHouse.members > 0) {
-      body.capitalHouse = { capital: capitalHouse.total, members: capitalHouse.members };
+    if (typeof inside === "number") out.inside = inside;
+    if (play) out.play = FrontRoutes.playRow(play);
+    if (fund) out.fund = FrontRoutes.fundRow(fund);
+    return out;
+  }
+
+  /**
+   * Play's read (front-page D81 — *goods and gigs, any house*): every
+   * house's open orders, and as gigs every house's open courier run (D83)
+   * and open paid seats; nothing when both are empty.
+   */
+  private static async readPlay(): Promise<FrontPlay | null> {
+    const [goods, runs, seats] = await Promise.all([
+      ContractApi.frontGoods(PLAY_LIMIT),
+      ContractApi.frontCouriers(PLAY_LIMIT),
+      EmploymentApi.frontGigs(PLAY_LIMIT),
+    ]);
+    // ⭐ Gigs (D83): the courier runs first — a fixed sum for work open now —
+    // then the seats, each list in its own order; a run's sum and a seat's
+    // rate are not one figure, so they are never interleaved.
+    const gigs = [...runs.rows, ...seats.rows].slice(0, PLAY_LIMIT);
+    if (goods.rows.length === 0 && gigs.length === 0) return null;
+    return { goods: goods.rows, gigs, total: goods.total + runs.total + seats.total };
+  }
+
+  /** Fund's read: the books' month (absent until the books hold it) and the unclaimed total (0 shows; absent while the ledger is not read). */
+  private static readFund(nowMs: number): FrontFund {
+    const costs = AppApi.books(nowMs);
+    const unclaimed = StandingApi.unclaimedFund();
+    return { ...(costs ? { costs } : {}), ...(unclaimed !== null ? { unclaimed } : {}) };
+  }
+
+  /** A policy page as MML, converted once a minute at most (D27). */
+  private static policy(name: FrontPolicy["name"], nowMs: number): FrontPolicy {
+    const held = FrontRoutes.#policies.get(name);
+    if (held && nowMs - held.at < POLICY_MEMO_MS) return held.value;
+    const text = readFileSync(path.join(policiesDir(), POLICY_FILES[name]), "utf8");
+    const value: FrontPolicy = { name, body: Mml.markdownToMml(text, undefined, { longForm: true }).toString() };
+    FrontRoutes.#policies.set(name, { at: nowMs, value });
+    return value;
+  }
+
+  /**
+   * ⭐ *Coming up* (front-page D26): the publishers', the featured program's
+   * and the default body's dated rows merged soonest first, then the body's
+   * one undated row last — at most {@link EVENTS_LIMIT}.
+   */
+  private static comingUp(press: FrontEvent[], program: FrontEvent[], body: BodyCalendar | Refusal | undefined): FrontEvent[] {
+    const dated = [...press, ...program];
+    const calendar = body && !(body instanceof Refusal) ? body : null;
+    for (const row of calendar?.rows ?? []) {
+      if (row.closesAtMs === undefined || row.entry === undefined) continue;
+      dated.push({ headline: row.entry, date: FrontRoutes.pacificDate(row.closesAtMs), atMs: row.closesAtMs });
     }
-    return body;
+    const out = FrontRoutes.soonestFirst(dated);
+    if (calendar?.undated) out.push({ headline: calendar.undated, date: "", undated: true });
+    return out;
+  }
+
+  /** An instant's civil date in the fallback zone (D4) — the date a reader with no zone sees. */
+  private static pacificDate(atMs: number): string {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: PACIFIC_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(atMs);
+  }
+
+  /** Play, projected onto its frozen wire shape: words, a house's public name and pay only. */
+  private static playRow(play: FrontPlay): FrontPlay {
+    return {
+      goods: play.goods.map((g) => ({ words: g.words, buyer: g.buyer, pay: g.pay })),
+      gigs: play.gigs.map((g) => ({ words: g.words, house: g.house, pay: g.pay })),
+      total: play.total,
+    };
+  }
+
+  /** Fund, projected onto its frozen wire shape: dollars in cents and one number — never who paid. */
+  private static fundRow(fund: FrontFund): FrontFund {
+    const out: FrontFund = {};
+    if (fund.unclaimed !== undefined) out.unclaimed = fund.unclaimed;
+    if (fund.costs) {
+      const c = fund.costs;
+      out.costs = { month: c.month, costsCents: c.costsCents, supportCents: c.supportCents, estimated: c.estimated };
+    }
+    return out;
   }
 
   /** One read under its budget: its answer, or `undefined` (logged) when it throws or overruns. */
@@ -238,11 +378,25 @@ export class FrontRoutes {
     const now = Date.now();
     const held = FrontRoutes.#memo[name] as MemoEntry<MemoSlices[K]> | undefined;
     if (memo && held && now - held.at < MEMO_MS) return held.value;
-    const value = await FrontRoutes.slice(name, read);
-    if (memo && value !== undefined) {
-      (FrontRoutes.#memo as Record<K, MemoEntry<MemoSlices[K]>>)[name] = { at: now, value };
+    if (!memo) return FrontRoutes.slice(name, read);
+    // ⭐ One read in flight for however many visitors ask (P36): a read that
+    // overruns its budget is still running, and is joined, never repeated.
+    const running = FrontRoutes.#pending.get(name);
+    let pending = running && now - running.at < JOIN_MS ? (running.read as Promise<MemoSlices[K]>) : undefined;
+    if (pending === undefined) {
+      const mine = read()
+        .then((value) => {
+          (FrontRoutes.#memo as Record<K, MemoEntry<MemoSlices[K]>>)[name] = { at: Date.now(), value };
+          return value;
+        })
+        .finally(() => {
+          if (FrontRoutes.#pending.get(name)?.read === mine) FrontRoutes.#pending.delete(name);
+        });
+      FrontRoutes.#pending.set(name, { at: now, read: mine });
+      pending = mine;
     }
-    return value;
+    const joined = pending;
+    return FrontRoutes.slice(name, () => joined);
   }
 
   /**
@@ -254,7 +408,6 @@ export class FrontRoutes {
     const keys = [
       ["discord", AppSettingKeys.frontDiscordUrl],
       ["publicRecord", AppSettingKeys.frontPublicRecordUrl],
-      ["privacy", AppSettingKeys.frontPrivacyUrl],
     ] as const;
     for (const [field, key] of keys) {
       const raw = AppApi.setting(key).trim();
@@ -289,6 +442,7 @@ export class FrontRoutes {
   private static faceRow(face: FrontHost): FrontHost {
     const out: FrontHost = { name: face.name };
     if (face.seat) out.seat = face.seat;
+    if (face.acting) out.acting = true;
     if (face.avatar) out.avatar = face.avatar;
     return out;
   }
@@ -317,18 +471,14 @@ export class FrontRoutes {
       if (g.description) out.description = g.description;
       return out;
     };
-    const ad = (a: FrontAd): FrontAd => {
-      const out: FrontAd = { title: a.title, path: a.path };
-      if (a.where) out.where = a.where;
-      return out;
-    };
-    return { guilds: hiring.guilds.map(guild), also: hiring.also.slice(0, 3).map(ad) };
+    return { guilds: hiring.guilds.map(guild) };
   }
 
   /** One calendar row, projected onto its frozen wire shape. */
   private static eventRow(event: FrontEvent): FrontEvent {
     const out: FrontEvent = { headline: event.headline, date: event.date };
     if (event.atMs !== undefined) out.atMs = event.atMs;
+    if (event.undated) out.undated = true;
     return out;
   }
 

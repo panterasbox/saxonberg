@@ -101,7 +101,7 @@ import {
   SERVER_URL,
   forceDocument,
   stageStanding,
-  advanceWorldClock,
+  advanceWallClock,
   advanceToHour,
   stage,
   fundedAccount,
@@ -925,12 +925,13 @@ suite('paths — the blocking drive (steps 1–40)', () => {
         const r = await say(s, 'election close capital');
         expect(r.text, r.text).toContain('You support closing nominations for Speaker of the Capital House.');
       }
-      await advanceWorldClock('40 minutes');
-      await advanceWorldClock('1 hour');
+      // The floor's windows are wall time (front-page D1): the wall clock moves.
+      await advanceWallClock('40 minutes');
+      await advanceWallClock('1 hour');
       const open = await say(carol, 'election capital');
-      expect(open.text, open.text).toMatch(/Speaker of the Capital House — nominations closed \d+ [A-Z][a-z]+\. The vote is open until/);
+      expect(open.text, open.text).toMatch(/Speaker of the Capital House — nominations closed [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?\. The vote is open until/);
       for (const s of [alice, carol]) expect((await say(s, `election vote capital ${handles.alice}`)).text).toContain('Your ballot: 1.');
-      await advanceWorldClock('70 minutes');
+      await advanceWallClock('70 minutes');
       const elected = await say(carol, 'election capital');
       expect(elected.text.toLowerCase(), elected.text).toMatch(new RegExp(`speaker of the capital house — ${handles.alice!.toLowerCase()}, seated`));
       const offices = await say(carol, 'office list');

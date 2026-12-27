@@ -94,6 +94,8 @@ export interface CompactPublicFace {
   seat?: string;
   /** The character's avatar image (`PersonaMixin`), a media key. */
   avatar?: string;
+  /** True while the seat rests on the founder default, no hand-off — the masthead's *Acting*. */
+  acting?: true;
 }
 
 /** A committee's chat channel: `name` is its subject's path (`/compact/committees/<name>`). */
@@ -378,6 +380,18 @@ export class CompactApi {
   )
   public static async vacateOffice(officeRef: string): Promise<OfficeVacateResult> {
     return logic().vacateOffice(officeRef);
+  }
+
+  /**
+   * ⭐ Empty every Compact seat a closed account's characters held
+   * (front-page D15): the one seat write `vacateOffice` makes, for each seat
+   * whose holder is one of `playerIds` — read off the roster, so a seat held
+   * by rule (no row) is left alone. Only the account closing calls it.
+   * Returns how many seats went vacant.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic'))
+  public static async vacateSeatsOf(playerIds: readonly string[]): Promise<number> {
+    return logic().vacateSeatsOf(playerIds);
   }
 
   /**

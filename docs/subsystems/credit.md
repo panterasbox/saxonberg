@@ -23,7 +23,7 @@ was lent, earned, sold for, or advanced against something.
 | lane | what moves | the rule | who can see it |
 |---|---|---|---|
 | **one · the window** | `mint` legs, category `window`, ISSUANCE → a chartered bank; `drain` legs back as the bank repays | a bank presents inventory paper (a rung-1 loan) at the window and is advanced its face, at `reserve.windowRatePerYear`, less `reserve.haircut`; every repayment split flows back and the window is repaid pro rata | `reserve` — *window advances outstanding* |
-| **two · the perpetual** | one `mint` leg, category `perpetual`, ISSUANCE → the treasury | `reserve.moneyPerActiveMember × PlayerApi.activeMemberCount()`; the reserve buys the state's perpetual up to that and **never redeems**; runs on every treasury touch | `reserve` — *the perpetual, held* |
+| **two · the perpetual** | one `mint` leg, category `perpetual`, ISSUANCE → the treasury | `reserve.stagedFloat + reserve.moneyPerActiveMember × PlayerApi.activeMemberCount()` (⭐ the staged float holds with nobody active, so a reset world's treasury lends the bar's opening advance at boot — front-page D31; bought once per world, the lane's outstanding being the ledger's); the reserve buys the state's perpetual up to that and **never redeems**; runs on every treasury touch | `reserve` — *the perpetual, held* |
 
 A third hand-typed number exists — `reserve override <n> to <who>
 "<why>"` — and it is **recorded**: category `override`, the memo on the
@@ -209,8 +209,12 @@ first operating account is advanced **what its own row names**
 (money-sweep W10; owner, 2026-12-16):** there is no global dial — a row
 that names none opens on nothing, and each house that gets one is an
 owner ruling somebody can point at. For the alpha only **Dave's Bar**
-names one: 1700, one full restock from an empty rail (its keeper's
-carriage bounties, 1560) plus a weekday's wages (104), derived on the row.
+names one: 170 (the row says how it was sized). Right after it is lent, the
+house posts what its row says it **opens with** (`openingOrders`, a category
+and a count of pieces) as ordinary goods orders at the supplier's posted
+prices, once — so a reset world's board is not empty while it waits for a
+keeper's shift. It is lent on a world nobody has signed in to because the
+treasury holds the staged float (above).
 What happens when it runs out, and the law behind it, are a later MR's.
 (It used to be a global `treasury.openingAdvance` of fifty for every
 house — a float sized to push shops onto the ladder, which is now shut.)
@@ -397,7 +401,7 @@ refuse), the stamp cleared, and a scene that says the treasury paid.
 
 ## The Schedule (the rows this subsystem reads)
 
-`reserve.*` — `moneyPerActiveMember`, `windowRatePerYear`, `haircut`,
+`reserve.*` — `moneyPerActiveMember`, `stagedFloat`, `windowRatePerYear`, `haircut`,
 `ladder.termsRequired`, `ladder.loansRequired`, `ladder.workingCapitalCap`,
 `repaymentShareMin/Max`, `defaultHorizonGameDays`, `indexBasket`,
 `windowOpen` (the Governor's, via `reserve set` — and only these).

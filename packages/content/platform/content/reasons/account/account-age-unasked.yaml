@@ -1,0 +1,7 @@
+# At the door (front-page D14): an account made before the age question
+# connected without answering it. The page asks it before connecting; this
+# is what a connection that arrives unmarked anyway is told before it
+# closes. ⚠ Words not in the requirements' surface — the owner's to set.
+facts: {}
+says: "Answer the age question on the front page before you come in."
+topic: session.notice

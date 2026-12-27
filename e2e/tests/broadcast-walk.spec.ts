@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
-import { mintSession, enterWorld, runCommand, uniqueHandle } from './helpers';
+import { answerAge, mintSession, enterWorld, routeSignIn, runCommand, uniqueHandle } from './helpers';
 
 /**
  * ⭐⭐ The broadcast walk — what the streamer and a viewer SEE of the facts
@@ -128,6 +128,7 @@ test.describe('the broadcast — the walk', () => {
         await runCommand(f, line);
         await f.waitForTimeout(400);
       }
+      const setup = await transcript(f);
       if (overlay) {
         live = await overlay.newPage();
         await live.goto(`${rodney}/live.html`);
@@ -193,21 +194,24 @@ test.describe('the broadcast — the walk', () => {
         await route.fulfill({ response: res, json: { ...body, providers: [...new Set([...providers, 'twitch'])] } });
       });
       const newcomer = uniqueHandle('bw-new');
-      await v.route('**/auth/twitch', (route) =>
-        route.fulfill({ status: 302, headers: { location: `${SERVER_URL}/auth/test-return?handle=${newcomer}&provider=twitch` } }),
-      );
+      await routeSignIn(visitorCtx, 'twitch', newcomer, SERVER_URL);
       await v.goto(`${CLIENT_URL}/?from=twitch`);
       await expect(v.getByTestId('start-screen')).toBeVisible({ timeout: 30_000 });
       await v.getByTestId('provider-twitch').click();
+      await answerAge(v);
       const confirm = v.getByTestId('chargen-confirm');
       await expect(confirm).toBeVisible({ timeout: 60_000 });
-      for (const label of ['Human', 'Female', 'they/them', 'use this name']) {
+      // One click each, and the press must show: a choice lost is a failure,
+      // never tried again. (Run against the built client: on the dev server a
+      // press reloads the fonts, the row jumps and the click is lost.)
+      for (const label of ['Human', 'Female', 'they/them']) {
         const el = v.getByRole('button', { name: label, exact: true });
-        if (await el.isVisible().catch(() => false)) {
-          await el.click();
-          await v.waitForTimeout(500);
-        }
+        await expect(el).toBeVisible({ timeout: 20_000 });
+        await el.click();
+        await expect(el).toHaveAttribute('aria-pressed', 'true', { timeout: 20_000 });
       }
+      const useName = v.getByRole('button', { name: 'use this name', exact: true });
+      if (await useName.isVisible().catch(() => false)) await useName.click();
       await expect(confirm).toBeEnabled({ timeout: 30_000 });
       await confirm.click();
       await expect(v.getByPlaceholder('Enter command...')).toBeVisible({ timeout: 60_000 });
@@ -276,18 +280,21 @@ test.describe('the broadcast — the walk', () => {
         expect(await alertPlays(live, 'sub')).toContain(`${kfan} is entered among the show's subscribers. Link your Kick at panterasbox.com`);
         await expect(live.getByTestId('alert-stage')).toHaveCount(0, { timeout: 30_000 });
       }
-      const ytfan = `YtFan${tag}`;
-      // The member arrives down the streamer's open YouTube read — wait for it, as the wire drive does.
-      await expect.poll(async () => {
-        const res = await fetch(`${SERVER_URL}/auth/test-platform`, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ service: 'youtube', op: 'state' }),
-        });
-        return ((await res.json()) as { youtubeReads?: number }).youtubeReads ?? 0;
-      }, { timeout: 30_000 }).toBeGreaterThanOrEqual(1);
-      await stage('test-platform', { service: 'youtube', op: 'event', item: { snippet: { type: 'newSponsorEvent', displayMessage: 'Welcome!' }, authorDetails: { channelId: `UCbwfan${tag}`, displayName: ytfan } } });
+      // ⭐ The overlay half: the server reads a streamer's channels only while
+      // their overlay is connected (`setOverlayReading`), so with no Rodney page
+      // there is no YouTube read to wait for.
       if (live) {
+        const ytfan = `YtFan${tag}`;
+        // The member arrives down the streamer's open YouTube read — wait for it, as the wire drive does.
+        await expect.poll(async () => {
+          const res = await fetch(`${SERVER_URL}/auth/test-platform`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ service: 'youtube', op: 'state' }),
+          });
+          return ((await res.json()) as { youtubeReads?: number }).youtubeReads ?? 0;
+        }, { timeout: 30_000, message: `the YouTube read is open — the show's setup said:\n${setup}` }).toBeGreaterThanOrEqual(1);
+        await stage('test-platform', { service: 'youtube', op: 'event', item: { snippet: { type: 'newSponsorEvent', displayMessage: 'Welcome!' }, authorDetails: { channelId: `UCbwfan${tag}`, displayName: ytfan } } });
         expect(await alertPlays(live, 'member')).toContain(`${ytfan} is entered among the show's subscribers. Link your YouTube at panterasbox.com`);
         await expect(live.getByTestId('alert-stage')).toHaveCount(0, { timeout: 30_000 });
       }
