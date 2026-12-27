@@ -50,7 +50,7 @@ to show."*
 | the king · **Hiram**, a dwarf (1 Kings: the builder of Tyre) | *The Key* |
 | the king's daughter · **Adah** | *The Key* (she has the key after him) |
 | the wizard · **Baruch** (Jeremiah's scribe) | the scripture of The Kings (he loses his pen, and keeps bees) |
-| the goatherd | *The Cistern* (she is right, and it does nobody any good) |
+| the goatherd · **Huldah**, a troll (2 Kings 22: the prophetess) | *The Cistern* (she is right, and it does nobody any good) |
 
 ## Book 1 — The Crossing
 
@@ -364,6 +364,38 @@ Every book breaks on something good: a law, freedom, a wise judge, a fine king. 
 - **The nearest it comes to end times:** *they didn't hear the words anymore, only a voice.* Voices are what they were
   before the Crossing; it is what happens to people who stop hearing each other. Nobody has to point it out.
 - **It opens the last book:** they have tried everything, and they follow her goats.
+
+### ⭐ The scripture: The Book of Huldah, called The Prophets, chapter 4 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** In the days of Queen Adah there was a troll named Huldah, who kept goats on the slope below the cistern.
+> **2** One year the goats began to give milk that shone. She made cheese from it, and you could read by the cheese. It
+> sold for six zorkmids a wheel.
+> **3** Now Huldah was no fool. She followed the goats to see what they were eating, and the grass was wet with light. She
+> put her hand to the cistern wall, and there was a crack in it as wide as a finger, and she was a troll.
+> **4** So she went up and told the queen, "The cistern is cracked." Adah went and looked in, and it was full.
+> **5** It was full because the golems were now making two trips a night. No one knew this, because no one had asked them.
+> **6** Huldah told the people every morning at the market. She told them at weddings. She said, "You are fools," which was
+> true, "and your children will be fools in the dark," which was unnecessary.
+> **7** "But the cheese is very good," they said. And she went on selling it to them.
+> **8** Some mages came and measured the crack, at a cost of twelve thaums, and they agreed with her. Their report was
+> filed under Cheese.
+> **9** After eleven years the people no longer heard her words. They heard only a voice.
+> **10** Then one night the wall came down. All the light in the cistern ran down the valley to the sea, and for an hour it
+> was as bright as noon. Everyone came out of their houses to look, and it was beautiful.
+> **11** Then it was dark.
+> **12** Before dawn the golems came with their buckets. There was no cistern, so they set the buckets down and did not
+> move again.
+> **13** The people stood in the street. "I told you," said Huldah.
+> **14** "What should we do?" they asked.
+> **15** "Go up to the spring," she said. "My goats found the way years ago. They like the hydra."
+> **16** No one spoke for some time. Then the old man who kept the mill said, "You told us every day that it was cracked.
+> You never told us there was a path."
+> **17** And for the first time in eleven years Huldah had nothing to say.
+> **18** They kept this: *If you know the path, say so.*
+
+- **Changed from the skeleton:** the story stands on dairying, and **the cheese makes it everybody's fault**: the leak
+  made something good that sold, and the prophet was its seller. Verse 5 hides the failure behind the golems' extra work.
+- **Content it asks for:** goats on light-wet grass, luminous milk and cheese.
 
 ## Book 6 — The Signing
 
