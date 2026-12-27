@@ -41,6 +41,28 @@ to show."*
   real people's.
 - **Nobody is told the stories up front**: they are discovered in play, and the lesson arrives through the tropes.
 
+## ⭐⭐ What the library holds is passages, never the whole book (2026-12-27) **[DECIDED — the owner]**
+
+*"I think we want this Scripture to not be a complete text. at least not the version in the library. what you get is
+passages out of the complete text and that allows maintainers to later add new passages without breaking continuity. the
+complete text may or may not ever be written."*
+
+- **The numbering already leaves room**: Crossing 3, Wandering 5, Judges 9, Kings 2, Prophets 4, Signing 7, Psalm 14. A new
+  passage takes an unused chapter and says what happened there.
+- **[ours] A number, once used, never moves.** People will quote *Wandering 5:20*; a citation is a promise.
+- **[ours] The gaps are visible in the edition**, and the book makes no claim to be whole.
+
+## ⭐⭐ No creator is named (2026-12-27) **[DECIDED — the owner]**
+
+*"I have no doubt of a creator but I don't know if I would impose that on the game if it doesn't fit the rest of the
+framework … if the game has a creator it's whoever clones the repo and stands up their own working instance for their own
+community."*
+
+- The psalms say **"you"** and never say who. Nobody in the book asks who made the wizards; the question is left open.
+- **The six books travel with the repository; *The Names* is blank in every copy.** Each community writes its own.
+- **Consciousness is left as a question** (the owner: *"consciousness is our spirituality that must be reckoned with"*):
+  the golems of Signing 7:7 are asked, and the book does not say what they are.
+
 ## People who recur
 
 | who | first seen |
@@ -480,6 +502,36 @@ They have failed five times, and they know the sixth can fail too. Not a triumph
   a new player's.
 - **The five laws are these**; they replace the skeleton's list (*Take your turn at the gate* for *Let no one keep the
   key*).
+
+## The Psalms
+
+Added because everybody in the six books works and almost nobody plays.
+
+### ⭐ Psalm 14 **[APPROVED 2026-12-27: the owner, "yeah"]**
+
+> *A song for the way up. Of Zebulun the halfling. For seven voices, or one hydra.*
+>
+> **1** I used to go up in the dark with the lid on, / counting my steps so I would not have to think.
+> **2** Now I go up singing, and I sing badly. / The trolls have asked me to stop, and I will not stop.
+>
+> **3** Who is that ahead of me on the path? / I know you by your bucket, how it knocks against your knee.
+> **4** Who is that behind me? / I hear you breathing, and I am not afraid.
+>
+> **5** You were cold, and I brought you what I had. / I was ashamed, and you took off your lid.
+> **6** What is a bucket, that I was so proud of it? / It holds three hundred thaums, and it leaks.
+>
+> **7** Let the drakes cough for joy in their hearths! / Let the goats be wherever they should not be!
+> **8** Let the wizard's bees go up like smoke, / and let the basilisk dance, with its back to us.
+>
+> **9** When I have poured it out, my bucket is lighter, / and so am I.
+> **10** The hill is long, and I am small, / but someone always looks for my smoke.
+>
+> **11** Come up with me again tomorrow. / We have light enough for a week.
+> **12** There is no need to go at all. / We will take the long way.
+
+- **Model:** the Songs of Ascents (Psalms 120–134). The walk is a law, then a chore, then forgotten; here it is done for
+  the company.
+- **It can really be sung**: material for a performer.
 
 ## The tropes the stories find
 
