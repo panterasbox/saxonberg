@@ -1,0 +1,9 @@
+class: /platform/thing/PortionedFood
+data:
+  shortDescription: batch of oat cookies
+  keywords: [cookies, batch, "oat cookies"]
+  longDescription: |
+    Flat rough cookies, no two the same shape, brown at the rim and paler where they are thick. The oats stand up out of them.
+  _materialPath: /stuff/idea/material/food/cookie
+  mass: 0.5
+  division: neat

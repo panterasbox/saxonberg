@@ -1,0 +1,8 @@
+class: /platform/thing/PortionedFood
+data:
+  shortDescription: apple pie
+  keywords: [pie, "apple pie"]
+  longDescription: |
+    A deep pie with a crimped edge and a lid that has risen in the middle and cracked. Juice has come up through the crack and boiled itself to amber on the crust.
+  _materialPath: /stuff/idea/material/food/pastry
+  mass: 1.2

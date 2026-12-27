@@ -1,6 +1,8 @@
 # A wok: a pan of thin steel, so it answers the fire at once.
 extends: /trade/cooking/thing/kind/pan
 data:
+  # A pan, and the one pan deep and thin enough to toss a cabbage in.
+  capabilities: [pan, wok]
   shortDescription: wok
   keywords: [wok, pan]
   longDescription: |

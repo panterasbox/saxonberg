@@ -9,15 +9,13 @@
 # where the planar fabric comes from. `composition` stays empty for the
 # same reason granite's does — the mineral rows exist now, but a slate
 # is a graded continuum of them, not a recipe.
-class: /platform/idea/material/Stone
+extends: /stuff/idea/material/rock/kind/stone
 data:
   name: slate
   keywords: [slate]
   density: 2750
   specificHeat: 760
   thermalConductivity: 2.0
-  # Electrical conductivity (S/m) — dry slate is near-inert, as granite is.
-  electricalConductivity: 1.0e-5
   # Water absorption capacity (% of dry mass, ASTM D570): dense and
   # near-impermeable ACROSS the cleavage — which is why it roofs.
   waterAbsorptionCapacity: 0.4
@@ -25,4 +23,6 @@ data:
   # the carve cost that makes a slate heading the cheap one.
   hardness: 90
   toughness: 25
+  # ⭐ Nothing splits like it: that is what a roof of it is.
+  cleavability: 0.95
   tags: ["rock", "stone", "metamorphic", "mixture", "foliated", "cleavage"]

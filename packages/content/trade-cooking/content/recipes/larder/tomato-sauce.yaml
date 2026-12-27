@@ -34,7 +34,7 @@ inputSlots:
   optional: true
 toolCapabilities: [pot]
 outputTemplate: /stuff/thing/items/bowl
-outputAppearance: a thick red sauce with a rim of oil
+outputAppearance: a thick glistening red sauce
 outputApplication: edible
 outputPortionL: 0.45
 portionKg: 0.1

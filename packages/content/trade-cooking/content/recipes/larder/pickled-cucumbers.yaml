@@ -1,0 +1,43 @@
+# Pickled cucumbers. ⭐ The vinegar does what a crock takes a week to do, all at once: a
+# quarter of the jar is vinegar, and at that nothing lives in it.
+name: Pickled Cucumbers
+keywords: [pickled-cucumbers, pickles, "pickled cucumbers"]
+inputSlots:
+- slot: cucumber
+  category: cucumber
+  minGrade: poor
+  kind: item
+  massKg: 0.5
+- slot: vinegar
+  category: vinegar
+  minGrade: poor
+  measureL: 0.22
+- slot: water
+  category: water
+  minGrade: poor
+  measureL: 0.15
+- slot: salt
+  category: salt
+  minGrade: poor
+  measureL: 0.007
+- slot: sugar
+  category: sugar
+  minGrade: poor
+  measureL: 0.01
+- slot: garlic
+  category: garlic
+  minGrade: poor
+  kind: item
+  massKg: 0.008
+- slot: mustard
+  category: mustard
+  minGrade: poor
+  kind: item
+  massKg: 0.005
+toolCapabilities: []
+outputTemplate: /trade/cooking/thing/preserve-jar
+outputAppearance: small green cucumbers packed upright in cloudy brine
+outputApplication: bulk
+outputPortionL: 0.9
+difficulty: easy
+discipline: cooking

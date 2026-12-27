@@ -11,7 +11,7 @@ inputSlots:
 toolCapabilities:
 - pot
 outputTemplate: /stuff/thing/items/platter
-outputAppearance: a burnished roast, crackling and rich
+outputAppearance: a burnished crackling roast
 outputApplication: edible
 outputPortionL: 0.4
 requiresHeatK: 500

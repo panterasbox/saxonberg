@@ -201,6 +201,8 @@ const ITEM_PINS: Readonly<Record<string, string>> = {
   orange: '/trade/farming/thing/provision/orange',
   preserved: '/stuff/thing/items/ration-stock',
   tomato: '/trade/farming/thing/provision/tomato',
+  loin: '/trade/cooking/thing/cut/cut-loin',
+  fish: '/trade/fishing/thing/fillet',
   onion: '/trade/farming/thing/crop/onion',
   chicken: '/trade/cooking/thing/cut/cut-breast',
   salt: '/stuff/thing/salt-crystals',
@@ -209,6 +211,19 @@ const ITEM_PINS: Readonly<Record<string, string>> = {
   'root-vegetable': '/stuff/thing/items/root-vegetables',
   vegetable: '/stuff/thing/items/root-vegetables',
   vell: '/trade/cooking/thing/provision/vell',
+};
+
+/**
+ * category → matter no row is made of, because a shipped thing BECOMES it by standing
+ * about: a pod that cures, a leaf that withers and is fired. The thing, what it has
+ * become, and what a cook then did to it over a fire.
+ */
+const BECOMES: Readonly<Record<string, { row: string; material: string; kelvin?: number; minutes?: number }>> = {
+  cocoa: {
+    row: '/trade/farming/thing/provision/wet-cocoa', material: '/trade/farming/idea/material/cocoa', kelvin: 410, minutes: 30,
+  },
+  'tea-leaf': { row: '/trade/farming/thing/provision/tea-leaves', material: '/trade/farming/idea/material/spice/tea-leaf' },
+  vanilla: { row: '/trade/farming/thing/provision/spice/vanilla', material: '/trade/farming/idea/material/spice/vanilla' },
 };
 
 /** capability → the shipped row, for a tool whose CLASS says what it does (a row scan cannot see it). */
@@ -488,12 +503,13 @@ async function make(shelf: Shelf, cat: RecipeCatalogue, craftAs: CraftAs, recipe
       continue;
     }
     if (slot.kind === 'item') {
-      const row = choose(shelf, 'item', category, slot.minGrade);
+      const row = BECOMES[category]?.row ?? choose(shelf, 'item', category, slot.minGrade);
       if (row === null) throw new Error(`nothing shipped is an item of '${category}'`);
       let got = 0;
       let kg = 0;
       while (!slot.isFilledBy(got, kg)) {
         const thing = await StuffApi.clone<Stuff>(row);
+        if (BECOMES[category] !== undefined) await become(thing, BECOMES[category]);
         // *One cheese* is a wedge off a cut wheel, which is what a kitchen has.
         if (category === 'cheese' && MixinApi.isPortioned(thing)) thing.setDivision('neat');
         put(thing);
@@ -552,6 +568,17 @@ async function make(shelf: Shelf, cat: RecipeCatalogue, craftAs: CraftAs, recipe
   const outcome = await craftAs(cook, { recipeRef: recipe.getRecipeId(), makerMode: 'self' });
   if (!outcome.ok) throw new Error(`${outcome.reason}${outcome.detail ? ` (${outcome.detail})` : ''}`);
   return { id: recipe.getRecipeId(), name: recipe.getName(), output: outcome.output, from: from.join(', ') };
+}
+
+/** `thing` as the days, and then the fire, left it ({@link BECOMES}). */
+async function become(thing: Stuff, to: (typeof BECOMES)[string]): Promise<void> {
+  const material = await StuffApi.singleton<Material>(to.material);
+  if (!MixinApi.isTangible(thing)) return;
+  thing.setMaterial(material);
+  if (to.kelvin === undefined || !MixinApi.hasKinetic(material) || !MixinApi.isComposition(thing)) return;
+  const held = new Piecewise([{ fromS: 0, toS: (to.minutes ?? 0) * 60, startValue: to.kelvin, target: to.kelvin, tau: 0 }]);
+  const changes = material.getKinetics()?.advancePart(undefined, held);
+  if (changes) thing.setMakeup([{ materialPath: to.material, fraction: 1, changes }]);
 }
 
 function recipeNamed(cat: RecipeCatalogue, word: string): Recipe {

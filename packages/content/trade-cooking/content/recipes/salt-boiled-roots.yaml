@@ -19,7 +19,7 @@ inputSlots:
 toolCapabilities:
 - pot
 outputTemplate: /stuff/thing/items/bowl
-outputAppearance: roots boiled in brine, their skins wrinkled and white with salt
+outputAppearance: wrinkled salt-white roots boiled in brine
 outputApplication: edible
 outputPortionL: 0.4
 requiresHeatK: 373

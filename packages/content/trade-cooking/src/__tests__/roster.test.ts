@@ -163,6 +163,7 @@ function contentRows(): Row[] {
     ),
     ...yamlDir('base-library', 'stuff/idea/material/gas', '/stuff/idea/material/gas'),
     ...yamlDir('base-library', 'stuff/idea/material/rock', '/stuff/idea/material/rock'),
+    ...yamlDir('base-library', 'stuff/idea/material/rock/kind', '/stuff/idea/material/rock/kind'),
     ...yamlDir('base-library', 'stuff/idea/material/ceramic', '/stuff/idea/material/ceramic'),
     ...yamlDir('base-library', 'stuff/idea/material/glass', '/stuff/idea/material/glass'),
     ...yamlDir('base-library', 'stuff/idea/material/element', '/stuff/idea/material/element'),

@@ -4,8 +4,7 @@
 # down holds 375 K, and that is the fire a custard wants: with the vents open
 # it is ruined. A custard teaches what a damper is for.
 #
-# ⚠ No sweetener: no sweetener category is invented here — the sugar
-# trade owns that vocabulary.
+# Two spoons of sugar, which is what makes it a custard and not eggs in milk.
 name: Baked Custard
 keywords:
 - baked-custard
@@ -21,6 +20,10 @@ inputSlots:
   minGrade: poor
   kind: bulk
   measureL: 0.4
+- slot: sugar
+  category: sugar
+  minGrade: poor
+  measureL: 0.02
 toolCapabilities:
 - pot
 outputTemplate: /stuff/thing/items/bowl

@@ -15,7 +15,7 @@ inputSlots:
 toolCapabilities:
 - spit
 outputTemplate: /stuff/thing/items/platter
-outputAppearance: a plain hearth roast, brown outside and honest within
+outputAppearance: a plain brown hearth roast
 outputApplication: edible
 outputPortionL: 0.4
 requiresHeatK: 450

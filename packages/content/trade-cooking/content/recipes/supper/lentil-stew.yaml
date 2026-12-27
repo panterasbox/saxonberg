@@ -32,7 +32,7 @@ inputSlots:
   measureL: 0.35
 toolCapabilities: [pot]
 outputTemplate: /stuff/thing/items/bowl
-outputAppearance: thick brown lentils, shining with fat
+outputAppearance: thick glossy brown lentils
 outputApplication: edible
 outputPortionL: 0.55
 medium: water

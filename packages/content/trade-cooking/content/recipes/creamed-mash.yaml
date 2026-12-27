@@ -26,7 +26,7 @@ inputSlots:
 toolCapabilities:
 - pot
 outputTemplate: /stuff/thing/items/bowl
-outputAppearance: a soft pale mash, glossy with fat and milk
+outputAppearance: a soft pale glossy mash
 outputApplication: edible
 outputPortionL: 0.4
 requiresHeatK: 373

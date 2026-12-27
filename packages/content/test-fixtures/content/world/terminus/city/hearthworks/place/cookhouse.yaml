@@ -57,6 +57,10 @@ data:
     # A crock to sour cabbage in.
     - /trade/cooking/thing/pickling-crock
     - /trade/cooking/thing/cookware/mortar
+    - /trade/cooking/thing/grill
+    - /trade/cooking/thing/steamer
+    # What jam and pickles are put up in.
+    - { template: /trade/cooking/thing/preserve-jar, count: 2 }
     - /trade/cooking/thing/spice-jar
     # ⭐ The water butt is load-bearing, not scenery: a wet recipe declares
     # `medium: water` and must MATCH an input carrying the water tag, so a

@@ -23,7 +23,7 @@ inputSlots:
 toolCapabilities:
 - pan
 outputTemplate: /stuff/thing/items/plated-dish
-outputAppearance: a cutlet fried hard and crackling, spitting as it lands
+outputAppearance: a cutlet fried hard and crackling
 outputApplication: edible
 outputPortionL: 0.35
 requiresHeatK: 470

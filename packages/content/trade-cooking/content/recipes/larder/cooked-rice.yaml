@@ -14,7 +14,7 @@ inputSlots:
   measureL: 0.3
 toolCapabilities: [pot]
 outputTemplate: /stuff/thing/items/bowl
-outputAppearance: plain rice, every grain by itself
+outputAppearance: plain loose white rice
 outputApplication: edible
 outputPortionL: 0.45
 medium: water

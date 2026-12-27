@@ -20,7 +20,7 @@ inputSlots:
 toolCapabilities:
 - pot
 outputTemplate: /stuff/thing/items/bowl
-outputAppearance: roots roasted in sand, sweet and blackened at the tips
+outputAppearance: black-tipped roots roasted in sand
 outputApplication: edible
 outputPortionL: 0.4
 requiresHeatK: 450

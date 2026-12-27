@@ -40,15 +40,15 @@
  *    sown. ⚠ Here a counter does count: a seed merchant is where a first seed
  *    comes from.
  *
- * Census-then-ratchet (docs/lint-family.md): each arm's ceiling is its count,
- * W13 of the food build takes all five to 0 and deletes the constants.
+ * ⭐ Every arm is at zero and any finding fails: no ceiling, no list of known
+ * gaps, no opt-out key. It landed as a census (80 findings, after the first two were fixed), and the food build
+ * closed them by growing, killing, brewing or cutting what was asked for
+ * (docs/lint-family.md, census then ratchet).
  *
  * ⚠ **What it cannot see.** An act whose charge and yield are both TypeScript
  * (a spindle, a loom) is invisible unless {@link CODE_ACTS} names it; a slot it
  * should fill then reads as made by nothing. And the gate reads whether a thing
  * CAN be made, never whether anybody does — that is the soak's question.
- *
- * `--list` prints every finding; so does a failure.
  */
 
 import { existsSync, readFileSync, readdirSync } from "fs";
@@ -60,7 +60,6 @@ import {
   effectiveRows,
   inheritanceIndex,
   packSources,
-  ratchet,
   shippedDirOf,
   walkYamlFiles,
 } from "./pack-roots";
@@ -73,11 +72,8 @@ const GATE = "lint:producers";
  */
 const MADE_BY = "recipe:";
 
-/** Today's counts. Each may fall, never rise. */
-const CEILINGS = { A: 0, S: 0, T: 1, N: 0, C: 0 } as const;
-
 export type Shape = "bulk" | "item";
-export type Arm = keyof typeof CEILINGS;
+export type Arm = "A" | "S" | "T" | "N" | "C";
 
 /** A material as this gate reads it. */
 export interface MaterialFacts {
@@ -633,24 +629,22 @@ function main(): void {
   const world = readWorld();
   const findings = checkProducers(world);
   const show = (f: Finding): string => `${f.recipe} · ${f.slot} · ${f.tag} (${f.shape}) — ${f.why}`;
-  if (process.argv.includes("--list")) {
-    for (const f of findings) console.log(`${f.arm}  ${show(f)}`);
-  }
-  let held = true;
-  for (const arm of Object.keys(CEILINGS) as Arm[]) {
+  for (const arm of Object.keys(LABELS) as Arm[]) {
     const mine = findings.filter((f) => f.arm === arm);
-    held =
-      ratchet(
-        GATE,
-        `arm ${arm}, ${LABELS[arm]}`,
-        mine.length,
-        CEILINGS[arm],
-        mine.map(show),
-        "Make it: a recipe, a plant, a tap, a cut or a working that gives the tag in that shape. " +
-          "A counter's stock line is not a source, and there is no exemption to add.",
-      ) && held;
+    if (mine.length === 0) {
+      console.log(`${GATE}: arm ${arm}, ${LABELS[arm]}: none ✔`);
+      continue;
+    }
+    console.error(`${GATE}: ✗ arm ${arm}, ${LABELS[arm]}: ${mine.length}`);
+    for (const f of mine) console.error(`  ✗ ${show(f)}`);
+    process.exitCode = 1;
   }
-  if (!held) process.exitCode = 1;
+  if (findings.length > 0) {
+    console.error(
+      "\nMake it: a recipe, a plant, a tap, a cut or a working that gives the tag in that shape. " +
+        "A counter's stock line is not a source, and there is no exemption to add.",
+    );
+  }
 }
 
 if (process.argv[1] && process.argv[1].endsWith("check-producers.ts")) {

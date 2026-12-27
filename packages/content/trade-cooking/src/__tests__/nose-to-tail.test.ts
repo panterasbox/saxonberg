@@ -61,9 +61,9 @@ describe('⭐⭐ the chain closes: gut → casing → sausage', () => {
     expect(r.outputTemplate).toBe('/trade/cooking/thing/provision/casing');
   });
 
-  it('⭐⭐⭐ a sausage asks for MEAT, FAT and a CASING — and nothing else', () => {
+  it('⭐⭐⭐ a sausage asks for MEAT, FAT, SALT and a CASING — and nothing else', () => {
     const r = recipe('sausage');
-    expect(cats(r).sort()).toEqual(['casing', 'fat', 'meat']);
+    expect(cats(r).sort()).toEqual(['casing', 'fat', 'meat', 'salt']);
   });
 
   it('⚠⚠ and the sausage does NOT ask for offal — the dog loaf is safe', () => {

@@ -1,0 +1,34 @@
+# A roast loin. ⭐⭐ The loin runs along the spine and never did a day's work, so there is
+# no gristle in it to melt and everything to lose: an hour, dry, turning, and off. What is a
+# waste of a shoulder is right for this, and the other way about.
+name: Roast Loin
+keywords: [roast-loin, "roast loin", "loin roast"]
+inputSlots:
+- slot: loin
+  category: loin
+  minGrade: poor
+  kind: item
+  count: 1
+- slot: salt
+  category: salt
+  minGrade: poor
+  measureL: 0.003
+- slot: herb
+  oneOf: [thyme, bay, oregano]
+  minGrade: poor
+  kind: item
+  massKg: 0.003
+  optional: true
+toolCapabilities: [spit]
+outputTemplate: /trade/cooking/thing/provision/roast-loin
+outputApplication: tangible
+portions: 4
+portionNoun: slice
+servedHot: true
+requiresHeatK: 450
+maxHeatK: 500
+holdS: 3600
+difficulty: standard
+discipline: cooking
+soils:
+- { kind: /platform/dirt/grease, amount: 0.05, where: hands }

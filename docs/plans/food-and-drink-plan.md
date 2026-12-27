@@ -2304,6 +2304,95 @@ Twelve goods of the grocer's answer to their whole printed name (*twist of cumin
 ⛔ **Parked for the owner (after W13a, 2026-12-26).** All the new names and descriptions: *red pizza · batch of hardtack · layer of sponge · birthday cake · shared platter · kimchi · lunch box · packed lunch · spice jar · stone mortar · domed oven · grocery shelf*, and the recipes' own (*Hardtack and Salt Beef* …).
 One sentence of `help pour` changed, to say what `--amount` does with food: *Food goes in the same way, whole, or as much of it as `--amount` says: a cup of rice out of the sack.*
 
+**W13b done (2026-12-27).** The recipe book is written and `lint:producers` stands at zero with its ceilings gone: 264 of 264 shipped recipes, food or not, can be made from the ground.
+
+*Of the thirty-four asked for, eleven shipped already:* loaf (`lean-loaf`), flatbread, stew, custard, ice cream (`sweet-cream` in salted ice), sausage, tomato sauce, coffee, tea, ginger beer and bitters. (Two roasts shipped, both plated; this one is cut.) Red pizza *with olives* is `cook pizza with
+olives`, ready for W18. **Twenty-three are new.** *Where they live:* trade-cooking `recipes/{breakfast,supper,larder,butchery}/`; trade-baking, which has the noodles and the sandwich too, since their matter is dough and bread; `trade-fishing/content/recipes/smoked-fish`, `trade-hospitality/…/hot/cocoa`.
+New things: the iron grill (skewers), the steamer (dumplings), the preserve jar (jam, pickles), and nine foods that are things. Four materials: pastry, cookie, sandwich, sauerkraut. No new class, verb, view, option, Api member or document kind.
+
+| dish | what it is, and what it tastes and smells of |
+|---|---|
+| **white pizza** | no tomato: garlic, oregano, oil, cheese; up to three toppings · clearly salty, rich · of toasted cheese |
+| **apple pie** (6) | half as much fat as flour, raw apples under a lid · strongly sweet, faintly sour · of caramel |
+| **honey cake** (8) | honey for all the sugar, and a slow oven · strongly sweet, rich · of bread |
+| **oat cookies** (12) | thirteen minutes, and out while they are soft · strongly sweet, faintly salty, rich · of bread |
+| **potato dumplings** | grated raw, steamed, never boiled · faintly sweet, faintly salty · of vegetables |
+| **noodles** · **noodles in broth** | flour and egg, no water; eight minutes in a broth made this morning · faintly umami, faintly salty · of cooked meat |
+| **ham** (12) · **ham sandwich** | a hind leg salted, then smoked four hours at 345 K · clearly salty · of smoke; the sandwich asks for no tool and no fire |
+| **tomato and cucumber salad** | nothing cooked · sour, sweet, umami and salty, each faintly · of onion and vinegar |
+| **braised pork shoulder** | browned dry, then three hours wet · faintly salty, faintly umami, rich · clearly of roast pork |
+| **roast loin** (4) | an hour on the spit, dry · clearly umami, faintly salty · clearly of roast meat |
+| **fried eggs** · **omelette** | two in a pan; three, folded over up to two things of anybody's choosing · umami, salty, rich · of cooked egg |
+| **fried potatoes** | half a liter of fat in, 25 ml of it eaten · clearly salty, faintly sweet and bitter · of roast vegetables |
+| **grilled skewers** | meat, onion and pepper over coals · faintly umami, salty and sweet · of roast meat, caramel and smoke |
+| **stir-fried cabbage** | two minutes in a wok · clearly salty, faintly sweet · of roast vegetables |
+| **raw fish on rice** | never met a fire, so it carries what the fish carried · faintly salty, barely sour · of fish and vinegar |
+| **smoked fish** | an hour salted, an hour smoked · clearly umami, clearly salty · clearly of smoke |
+| **berry jam** | grapes, or cranberries by the two hundred and fifty · overpoweringly sweet, clearly sour · of stewed fruit; `season` takes it by the spoonful |
+| **pickled cucumbers** | a quarter vinegar, so nothing lives in it · strongly sour, clearly salty |
+| **sauerkraut** | salted cabbage and juniper; the crock does the rest · out of it, strongly sour and strongly salty |
+| **oat porridge** | a third milk · faintly sweet, faintly salty · of milk; honey if you like |
+| **cocoa** | roasted beans, ground, in hot milk · clearly sweet, faintly bitter, rich · of chocolate |
+
+⭐ **The braise and the roast are one lesson.** The braise asks for a shoulder, wet, for hours; the roast for a loin, dry. Each cut answers to its own word now (`pork-shoulder`, `loin`, `pork-leg`).
+
+*Gaps in the mechanism, each mended where it belongs:*
+- **The stones threw the roast away.** Ground coffee tasted *faintly bitter … of green* and ground cocoa of nothing: a grind names its substance, and the record took that for one thing turned into another. What is still the same matter keeps its record (`recordOf`).
+- **The water a pudding boiled in went back in the butt**, and from then on every dish out of that butt said *You pick out … wheat flour, potato, egg*. `returns` gives a fat back to its crock; water is tipped out.
+- **`look` at a batch of cookies**: *Twelve cookies.* · *Eleven cookies are left.*, and one taken is *an oat cookie*. A whole named for its portions says so (`Portioned.isItsPortions`, one method on the mixin); pizza and loaf read as before.
+- **A dish's words come before what was chosen**: *still trembling with cheese*, *a rim of oil with basil*. Those with choices now end in the food (crafting.md says so).
+
+*The gate.* The dog loaf's last bone meal is beans: it is horse-bread, bone meal is not food (a test pins it), and calling it one only moved the finding on to the bone. The five ceilings and `ratchet()` are gone, any finding fails, and docs/lint-family.md has its entry (it never had one). Proved again: with the cucumber
+taken away, *✗ arm A … pickled-cucumbers · tomato-salad · raw-fish-on-rice … nothing makes cucumber*, exit 1; put back, five times *none ✔*.
+
+*By hand:* every one, held by `by-hand.test.ts` against every shipped recipe (47 now, sixteen before), and an omelette worked out in the world. ⚠ `lean-loaf` is not in that list only because the tie with a flatbread is broken by the exact tag, which the test does not model (W6b saw it learned). ⚠ Dumplings by
+hand are boiled over their water in a pot, since a steamer holds no build.
+
+*How the gaps were met.* Four materials brought 24 blanks, paid by a **stone** kind (granite, limestone, slate, gypsum: how stone gives, swells and stands the wet), concrete, glass and four metals: `lint:material-classes` **6429** (was 6429). `lint:row-repeats` idea **1722** (was 1722).
+
+*The ten that read worst, over every dish in the census* (`flavor-census-after-w13b.md`; it can make cola, tea and cocoa now, which want a thing that has cured):
+1. **A cup of tea** smelled *clearly of herbal*; of tea now. 2. **Ground coffee** and 3. **ground cocoa**, as above. 4. **Baked custard** had no sugar in it; two spoons. 5. **Sausage** was *barely salty*, because no salt went in it; clearly salty. 6. **Dog bread**, as above. 7. **Anything from a butt that had boiled a pudding**, as above.
+8. **Tomato sauce with basil** and 9. **chicken curry with beans** put the choice after the wrong word; reworded. 10. **Gin, and every drink of it**, smells *of wood* to an untrained nose: left, and parked below, because five bar lines would move.
+Left as it is, knowingly: a mash over an open range browns (its row says so), a custard with the vents open burns (likewise), a salted wheel is *strongly salty*.
+
+*Seen in a world* (own port, two clean boots; the cook's competence staged, everything in reach handed down; `(…)` is mine):
+```
+> cook oat-cookies · look me:i:batch                       You cook a batch of oat cookies. · … Twelve cookies.
+> get cookie from cookies · eat me:i:cookie · look batch   You take an oat cookie. · You eat the oat cookie with a spoon. It is delicious. · … Eleven cookies are left.
+> cook omelette with cheese and mushrooms                  You cook an omelette with cheese and mushrooms.
+> cook omelette with apple                                 You cook an omelette with apples.
+> cook omelette with apple, garlic, tomato                 An omelette takes up to two fillings.
+> pour egg into skillet (three) · pour butter into skillet --amount 0.012L · pour salt … · pour mushrooms … · heat skillet · plate skillet into dish
+  You plate up an omelette with mushrooms. You've worked out how to cook Omelette — the recipe is yours now (try `cook omelette`).
+> cook grilled-skewers with chili · taste me:i:platter
+  It tastes faintly umami, faintly salty, faintly sweet, and faintly spicy. It smells clearly of roast meat, clearly of smoke, and faintly of caramel. … It is delicious.
+> cook braised-pork-shoulder · taste me:i:platter          (after the dumplings: the butt is clean now)
+  It tastes faintly salty, faintly umami, scalding, and faintly rich. It smells faintly of roast pork. You pick out butter, salt, water, animal fat, pork shoulder, onion, and garlic. … It is delicious.
+> draught oven banked · cook ham · taste me:i:ham          (382 K)
+  It tastes clearly salty, faintly umami, and faintly rich. It smells strongly of smoke. It is delicious.
+> cook ham-sandwich · eat me:i:sandwich                    You cook a ham sandwich. · You eat the ham sandwich with a fork. It is delicious.
+> cook apple-pie · cut me:i:pie · eat me:i:pie             You cut the pie into six slices. · You eat a slice of apple pie with a spoon. It is delicious. · … Five slices are left.
+> cook roast-loin · cut me:i:roast                         You cut the roast into four slices.
+> cook berry-jam with grapes · season loaf with jam        You add a spoonful of berry jam with grapes to the loaf.
+> cook pickled-cucumbers · taste me:i:jar                  It tastes clearly sour, clearly salty, and faintly sweet. It smells clearly of sour. It is delicious.
+> cook raw-fish-on-rice · taste me:i:dish                  It tastes faintly salty, faintly umami, and faintly rich. It smells faintly of flesh. … It is delicious.
+```
+Not cooked in a world: cocoa, white pizza, honey cake, sauerkraut (each in the census). The reworded descriptions, and the noodles' and the sandwich's move to trade-baking, came after the last boot.
+
+⚠ **What is not true yet:**
+- **A spoon or a fork in reach is used for everything**: cookies, pie, a sandwich. Shipped (`eat`); a food that is held wants to say so → W16 owns `eat`.
+- `look skillet` says *The skillet is empty.* with three eggs and butter in it: what is being built is not what it holds. Shipped, seen again.
+- With the batch in your hand as well, `eat cookie` asks *which target?*, since *cookies* answers to the singular. Put the batch down.
+- **A `recipe:` slot wants a made one**: a ham off a shelf would not go in a sandwich. No shop sells one.
+- A cranberry is one berry of two grams, so half a kilo is two hundred and fifty of them; the plain jam is grape for that reason. `press-cranberry` (W12) wants a hundred and twenty-five. A picked handful should be one thing, as W6a said of cherries.
+- Oil that fried potatoes goes on tasting of them, and a trained tongue picks *potato* out of the next salad at a part in two thousand. By design (D24); the trace has no floor.
+
+*For W16:* `portionNoun: cookie` with `isItsPortions()` is a whole you take one of. *For W18:* white pizza is `/trade/baking/recipes/white-pizza` (*White pizza*), its thing `/trade/baking/thing/white-pizza`, and it wants cheese, oil, garlic and oregano beyond the dough. *For W19:* bank the range before ham and smoked fish (345 to 400 K); a glass jar dropped on the floor breaks.
+
+⛔ **Parked for the owner (after W13b, 2026-12-27).** All the new names and descriptions. **Lines worded here:** `look` at a batch, *Twelve cookies.*; a cookie taken from it, *An oat cookie, one of a batch.*; `cook` and `eat` name fourteen shipped dishes a little shorter (*a thick brown stew of roots and meat*, *a hard-seared cut*), because the line went on
+after a comma. `cut` on a batch still says *It's already in cookies.*; proposed: *They're already separate.* And hardtack says *It is in eight biscuits.*; it would say *Eight biscuits.* if it were a *batch of ship's biscuits*. **Words for the nose that are not nouns**, all shipped: *of herbal*, *of sour*, *of green*; proposed *of herbs*, *of souring*, *of cut leaves*.
+**Gin smells *of wood*** to anybody untrained, because its juniper sits under wood and resin; proposed: under herbs, which moves five bar lines.
+
 **W14 — palates.** D52–D58. *Files:* `S/lib/metabolism/Palate.ts`, `S/lib/perception/Olfactory.ts`,
 `S/lib/character/Persona.ts`, `S/lib/culture/Culture.ts`, the culture kind row, `scripts/check-cultures.ts`,
 `packages/server/src/schema/palates.yaml` + `pnpm gen:schema`, `C/cultures` rows (Ninefold Hold's five foods —
@@ -2370,7 +2459,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W11~~ | done | about 2 h 30 min, as given | measured, on a box at load 7–26 with two siblings: writing the rows 20 min, and as long again meeting the ratchets; the census 1 min 25 s to 2 min; server `tsc` 6 min 28 s and 8 min 44 s; two boots after `reset:db`, 9 min 54 s and 14 min 41 s; fifteen packs' vitest 13 min one after another, twice that beside `test:near`; `test:near` scoped to the wave 15 min 30 s for the server's files, the packs after it (one red: `check-soak-drives`, known). What cost most: probing a cook's session in the world, about 40 min of it |
 | ~~W12~~ | done | about 3 h 10 min, past the 2 h 45 min given | measured, on a box at load 6–35 with two siblings: writing the rows 25 min and the ratchets as long again; server `tsc` with 8 GB 9 to 14 min (4 GB dies, twice lost to it); the census 2 min; four boots after `reset:db`: 13 min 40 s, 26 min 29 s beside a `tsc` and our own pack tests, 8 min 51 s alone; seventeen packs' vitest 25 min; `test:near` scoped to the wave 30 min for 727 server files and three packs (one red: `check-soak-drives`, known). What cost most was the world: three defects showed only there (the quotes, the lime, the iced drink), and two of the four boots were for them |
 | ~~W13a~~ | done | about 2 h 15 min, of the 3 given | measured, on a box at load 3–17 with one to three siblings: reading in 20 min; the rows and the mechanism 40 min; server `tsc` 4 min 18 s and 4 min 53 s; the census 2 min to 4 min; four boots after `reset:db`, 6 to 9 min; `test:near` scoped to the wave 17 min for 404 server files and two packs (one red: `check-soak-drives`, known); ten packs' vitest 6 min. The world earned its boots: the set butter, the burnt soup and the oven's reach showed only there. ⚠ A half-day's clock jump took 2 to 4 min beside `test:near` |
-| W13b–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
+| ~~W13b~~ | done | about LEDGER | measured, on a box at load 3–18 with two siblings: reading in 10 min; the rows 25 min; server `tsc` 6 min 50 s beside a sibling's; the census 2 to 4 min; two boots after `reset:db` 10 and 13 min beside our own lints; NEAR. ⚠ A row that `extends:` a row of a pack its own does not depend on fails that whole pack at boot, and `lint:pack-extends` says so in seconds: run it before a boot |
+| W14–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 

@@ -1,5 +1,5 @@
 /**
- * ⭐ Every named dish can be worked out by hand (food-and-drink R14): put in the
+ * ⭐ Every dish in the recipe book can be worked out by hand (food-and-drink R14): put in the
  * pot what its row asks for, take it to the heat, and it is THAT dish. Read off
  * every shipped recipe and the shipped matter, so a new recipe that asks for the
  * same things says so here rather than at somebody's hearth.
@@ -61,8 +61,11 @@ function comesTo(recipe: Recipe): string[] {
   const build = put(recipe).sort((a, b) => Number(wet(a)) - Number(wet(b)));
   const dry = build.filter((c) => !wet(c)).length;
   const heats = stages.map((s, i) => ({ heatK: s.requiresHeatK, after: i < stages.length - 1 ? dry : build.length }));
+  // A broth boils as the water it was made with.
+  const holds = (c: BuildContribution, medium: string): boolean =>
+    c.tags!.includes(medium) || (c.madeBy ?? []).some((by) => recipes.find((r) => r.getRecipeId() === by)?.getMedium() === medium);
   const carried = (medium: string, after: number): number | undefined =>
-    build.slice(0, after).some((c) => c.tags!.includes(medium)) ? (medium === 'water' ? 373 : 0) : undefined;
+    build.slice(0, after).some((c) => holds(c, medium)) ? (medium === 'water' ? 373 : 0) : undefined;
   const fits = recipes.filter((r) =>
     r.getOutputApplication() !== 'tangible' || r.getOutputMaterial() !== '' || r === recipe)
     .filter((r) => r.workedBy(heats, build.length, carried) !== null && r.fit(build, new Map(), { tolerance: 0.12, minScale: 0.5 }) !== null);
@@ -70,11 +73,16 @@ function comesTo(recipe: Recipe): string[] {
   return fits.filter((r) => r.getPeakHeatK() === peak).map((r) => r.getRecipeId());
 }
 
-describe('the named dishes, by hand', () => {
+describe('the recipe book, by hand', () => {
   it.each([
     'tomato-sauce', 'pizza', 'toasted-cheese', 'onion-soup', 'cooked-rice', 'curry-powder', 'chicken-curry',
     'salted-cabbage', 'kimchi', 'sponge-layer', 'birthday-cake', 'lentil-stew', 'shared-platter',
     'hardtack', 'salt-cure', 'salt-beef-and-hardtack',
+    'white-pizza', 'apple-pie', 'honey-cake', 'oat-cookies', 'fried-eggs', 'omelette', 'oat-porridge',
+    'potato-dumplings', 'clear-broth', 'noodles', 'noodle-soup', 'ham', 'ham-sandwich', 'tomato-salad',
+    'braised-pork-shoulder', 'roast-loin', 'fried-potatoes', 'grilled-skewers', 'stir-fried-cabbage',
+    'raw-fish-on-rice', 'smoked-fish', 'berry-jam', 'pickled-cucumbers', 'sauerkraut', 'cocoa', 'baked-custard',
+    'sausage', 'dog-loaf', 'sweet-cream', 'flatbread', 'hearty-stew',
   ])('%s is what its own ingredients come to', (id) => {
     expect(comesTo(recipes.find((r) => r.getRecipeId() === id)!)).toEqual([id]);
   });

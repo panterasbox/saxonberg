@@ -53,7 +53,7 @@ inputSlots:
   optional: true
 toolCapabilities: [pot]
 outputTemplate: /stuff/thing/items/platter
-outputAppearance: chicken in a thick brown-gold sauce, with a bank of white rice to hold it back
+outputAppearance: chicken in a thick brown-gold sauce over white rice
 outputApplication: edible
 outputPortionL: 0.75
 medium: water

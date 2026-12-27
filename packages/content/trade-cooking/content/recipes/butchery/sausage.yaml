@@ -32,6 +32,11 @@ inputSlots:
   kind: item
   # A quarter as much as the meat, cut off the lump.
   massKg: 0.2
+# Under two parts in a hundred: a sausage with no salt in it is mince in a skin.
+- slot: salt
+  category: salt
+  minGrade: poor
+  measureL: 0.007
 - slot: casing
   category: casing
   minGrade: poor

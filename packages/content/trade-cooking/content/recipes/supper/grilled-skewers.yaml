@@ -1,0 +1,51 @@
+# Grilled skewers: meat, onion and pepper by turns on a stick, over coals that have
+# stopped flaming. ⭐ The pieces are small because the fire is fierce: the outside is done
+# in the time the middle takes.
+name: Grilled Skewers
+keywords: [grilled-skewers, skewers, "grilled skewers"]
+inputSlots:
+- slot: meat
+  category: meat
+  minGrade: poor
+  kind: item
+  massKg: 0.3
+- slot: onion
+  category: onion
+  minGrade: poor
+  kind: item
+  massKg: 0.08
+- slot: pepper
+  category: sweet-pepper
+  minGrade: poor
+  kind: item
+  massKg: 0.08
+- slot: oil
+  category: olive-oil
+  minGrade: poor
+  measureL: 0.012
+- slot: salt
+  category: salt
+  minGrade: poor
+  measureL: 0.002
+- slot: spice
+  oneOf: [cumin, chili]
+  minGrade: poor
+  kind: item
+  massKg: 0.002
+  optional: true
+toolCapabilities: [grill]
+outputTemplate: /stuff/thing/items/platter
+outputAppearance: four black-striped skewers of meat and peppers
+outputApplication: edible
+outputPortionL: 0.45
+requiresHeatK: 480
+maxHeatK: 540
+holdS: 360
+# What drips on the coals comes back up as smoke.
+imparts:
+- { type: /base-library/aromas/works/smoke/wood-smoke, amount: 12 }
+difficulty: standard
+discipline: cooking
+soils:
+- { kind: /platform/dirt/grease, amount: 0.1, where: hands }
+- { kind: /platform/dirt/soot, amount: 0.05, where: hands }

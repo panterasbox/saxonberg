@@ -7,16 +7,13 @@
 # adding `/stuff/idea/material/mineral/quartz`, `.../feldspar`, `.../mica` and
 # populating composition entries here. The `igneous` tag carries the
 # rock-cycle classification meanwhile.
-class: /platform/idea/material/Stone
+extends: /stuff/idea/material/rock/kind/stone
 data:
   name: granite
   keywords: [granite]
   density: 2750
   specificHeat: 790
   thermalConductivity: 2.9
-  # Electrical conductivity (S/m) — dry granite is near-inert (~1×10⁻⁵);
-  # a dry stone floor does not ground you.
-  electricalConductivity: 1.0e-5
   # Water absorption capacity (% of dry mass, ASTM D570): dense stone, near-nil porosity.
   waterAbsorptionCapacity: 0.3
   # Mechanical response (materials-response): MPa. Authored here because
@@ -24,4 +21,6 @@ data:
   # does — a granite heading is roughly twice a slate one.
   hardness: 200
   toughness: 35
+  # Three planes a quarryman feels for, none of them true.
+  cleavability: 0.35
   tags: ["rock", "stone", "igneous", "mixture", "crystalline", "felsic"]

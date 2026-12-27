@@ -1,0 +1,49 @@
+# Oat cookies, twelve to a tray. ⭐ They come out of the oven soft, and finish on the
+# tray: pull them when they look done and they are bricks by evening.
+name: Oat cookies
+keywords: [oat-cookies, "oat cookies", cookies, cookie]
+inputSlots:
+- slot: oatmeal
+  category: oatmeal
+  minGrade: poor
+  measureL: 0.35
+- slot: flour
+  category: flour
+  minGrade: poor
+  measureL: 0.15
+- slot: butter
+  category: butter
+  minGrade: poor
+  measureL: 0.13
+- slot: sugar
+  category: sugar
+  minGrade: poor
+  measureL: 0.07
+- slot: egg
+  category: egg
+  minGrade: poor
+  kind: item
+  count: 1
+- slot: salt
+  category: salt
+  minGrade: poor
+  measureL: 0.001
+- slot: extra
+  category: nut
+  minGrade: poor
+  kind: item
+  massKg: 0.05
+  optional: true
+toolCapabilities: [sheet]
+outputTemplate: /trade/baking/thing/oat-cookies
+outputApplication: tangible
+outputMaterial: /stuff/idea/material/food/cookie
+portions: 12
+portionNoun: cookie
+requiresHeatK: 445
+maxHeatK: 515
+holdS: 780
+difficulty: easy
+discipline: baking
+soils:
+- { kind: /platform/dirt/flour, amount: 0.1, where: hands }

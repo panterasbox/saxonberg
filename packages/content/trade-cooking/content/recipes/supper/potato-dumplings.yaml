@@ -1,0 +1,46 @@
+# Potato dumplings, steamed. ⭐ Over the water and not in it: a dumpling boiled hard comes
+# apart and is soup. The butter goes on at the table.
+name: Potato Dumplings
+keywords: [potato-dumplings, dumplings, "potato dumplings"]
+inputSlots:
+- slot: potato
+  category: potato
+  minGrade: poor
+  kind: item
+  massKg: 0.5
+- slot: flour
+  category: flour
+  minGrade: poor
+  measureL: 0.2
+- slot: egg
+  category: egg
+  minGrade: poor
+  kind: item
+  count: 1
+- slot: butter
+  category: butter
+  minGrade: poor
+  measureL: 0.02
+- slot: salt
+  category: salt
+  minGrade: poor
+  measureL: 0.002
+# What steams them stays in the pan underneath, and is tipped out.
+- slot: water
+  category: water
+  minGrade: poor
+  measureL: 1
+  returns: 0.95
+toolCapabilities: [steamer]
+outputTemplate: /stuff/thing/items/bowl
+outputAppearance: smooth pale buttered dumplings
+outputApplication: edible
+outputPortionL: 0.65
+medium: water
+requiresHeatK: 373
+maxHeatK: 373
+holdS: 1800
+difficulty: standard
+discipline: cooking
+soils:
+- { kind: /platform/dirt/flour, amount: 0.1, where: hands }

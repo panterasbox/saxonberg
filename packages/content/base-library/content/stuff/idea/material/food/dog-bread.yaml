@@ -1,4 +1,4 @@
-# Dog bread — ⭐ what horse-bread is made of: bran, offal, bone meal and
+# Dog bread — ⭐ what horse-bread is made of: bran, beans, offal and
 # fat, baked hard.
 #
 # ⚠ **Edible, and that is deliberate.** A person can eat this. People did,
@@ -98,7 +98,7 @@ data:
   thermalExpansion: 5.0e-5
   # Dropped in soup it is sops.
   wetStrength: 0.05
-  # Unleavened, with bone meal in it to take up the acid.
+  # Unleavened, so nothing in it has soured.
   ph: 6
   # One serving: 50 g, the label's figure for bread.
   servingKg: 0.05

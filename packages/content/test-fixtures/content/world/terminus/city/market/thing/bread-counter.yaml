@@ -32,7 +32,7 @@ data:
     # because nothing was thrown away to make it.
     - { itemTemplatePath: /trade/baking/thing/wholemeal-loaf, par: 4 }
     # ⭐⭐ **The dog loaf, and it is the fourth line that makes the other
-    # three mean something.** Horse-bread: bran, offal, bone meal and
+    # three mean something.** Horse-bread: bran, beans, offal and
     # fat. Historically the cheapest thing on a baker's board, and a
     # board that lists it beside white bread at twice the price is saying
     # something about the town that nobody had to author.

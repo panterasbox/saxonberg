@@ -22,6 +22,12 @@ data:
     - { itemTemplatePath: /trade/farming/thing/crop/onion, par: 6 }
     - { itemTemplatePath: /trade/farming/thing/crop/cabbage, par: 4 }
     - { itemTemplatePath: /trade/farming/thing/provision/tomato, par: 12 }
+    - { itemTemplatePath: /trade/farming/thing/crop/potato, par: 4 }
+    - { itemTemplatePath: /trade/farming/thing/provision/cucumber, par: 4 }
+    - { itemTemplatePath: /trade/farming/thing/crop/lettuce, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/provision/sweet-pepper, par: 4 }
+    - { itemTemplatePath: /trade/farming/thing/provision/apple, par: 8 }
+    - { itemTemplatePath: /trade/farming/thing/provision/kitchen-herb/parsley, par: 2 }
     - { itemTemplatePath: /trade/farming/thing/provision/mushroom, par: 4 }
     - { itemTemplatePath: /trade/farming/thing/provision/olive, par: 24 }
     - { itemTemplatePath: /trade/farming/thing/provision/lemon, par: 4 }
@@ -29,6 +35,9 @@ data:
     - { itemTemplatePath: /trade/farming/thing/crop/rice, par: 1 }
     - { itemTemplatePath: /trade/farming/thing/crop/lentil, par: 1 }
     - { itemTemplatePath: /trade/cooking/thing/cut/cut-breast, par: 2 }
+    - { itemTemplatePath: /trade/cooking/thing/cut/pork/shoulder, par: 1 }
+    - { itemTemplatePath: /trade/cooking/thing/cut/pork/loin, par: 1 }
+    - { itemTemplatePath: /trade/cooking/thing/preserve-jar, par: 3 }
     - { itemTemplatePath: /trade/cooking/thing/spice-jar, par: 3 }
     - { itemTemplatePath: /world/terminus/city/general-store/thing/packed-lunch, par: 2 }
   prices:
@@ -42,6 +51,12 @@ data:
     /trade/farming/thing/crop/onion: 1
     /trade/farming/thing/crop/cabbage: 1
     /trade/farming/thing/provision/tomato: 1
+    /trade/farming/thing/crop/potato: 1
+    /trade/farming/thing/provision/cucumber: 1
+    /trade/farming/thing/crop/lettuce: 1
+    /trade/farming/thing/provision/sweet-pepper: 1
+    /trade/farming/thing/provision/apple: 1
+    /trade/farming/thing/provision/kitchen-herb/parsley: 1
     /trade/farming/thing/provision/mushroom: 1
     /trade/farming/thing/provision/olive: 1
     /trade/farming/thing/provision/lemon: 1
@@ -49,5 +64,8 @@ data:
     /trade/farming/thing/crop/rice: 20
     /trade/farming/thing/crop/lentil: 22
     /trade/cooking/thing/cut/cut-breast: 5
+    /trade/cooking/thing/cut/pork/shoulder: 7
+    /trade/cooking/thing/cut/pork/loin: 8
+    /trade/cooking/thing/preserve-jar: 1
     /trade/cooking/thing/spice-jar: 1
     /world/terminus/city/general-store/thing/packed-lunch: 5

@@ -6,3 +6,5 @@ data:
   work: 0.6
   composition:
     - { materialPath: /stuff/idea/material/organic/animal-fat, fraction: 0.08 }
+  # The word a recipe asks for it by.
+  tags: [tissue, animal, muscle, organic, edible, food, meat, pork, pork-leg, raw]

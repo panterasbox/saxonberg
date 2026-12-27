@@ -1,0 +1,8 @@
+class: /platform/thing/PortionedFood
+data:
+  shortDescription: white pizza
+  keywords: [pizza, "white pizza"]
+  longDescription: |
+    A pale round with a blistered rim. The cheese has browned in freckles and let go of a little oil, and there are slivers of garlic in it gone gold at the edges.
+  _materialPath: /stuff/idea/material/food/pizza
+  mass: 0.7

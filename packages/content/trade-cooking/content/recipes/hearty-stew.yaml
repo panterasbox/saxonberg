@@ -30,7 +30,7 @@ holdS: 7200
 toolCapabilities:
 - pot
 outputTemplate: /stuff/thing/items/bowl
-outputAppearance: a thick brown stew, roots and meat in a dark gravy
+outputAppearance: a thick brown stew of roots and meat
 outputApplication: edible
 outputPortionL: 0.4
 requiresHeatK: 373

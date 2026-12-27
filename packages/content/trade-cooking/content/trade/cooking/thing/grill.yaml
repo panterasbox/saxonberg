@@ -1,0 +1,10 @@
+# A grill: bars over coals, so the fire touches the food and the fat falls away from it.
+class: /platform/thing/KitchenTool
+data:
+  shortDescription: iron grill
+  keywords: [grill, grate, gridiron]
+  longDescription: |
+    A square grate of iron bars on four short legs, made to stand over coals. The bars are black and a little sprung in the middle.
+  capabilities: [grill]
+  _materialPath: /stuff/idea/material/element/iron
+  mass: 3

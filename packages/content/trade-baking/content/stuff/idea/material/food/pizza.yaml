@@ -4,7 +4,7 @@ extends: /stuff/idea/material/food/bread
 data:
   name: pizza
   keywords: [pizza]
-  appearance: blistered crust under red sauce and melted cheese
+  appearance: blistered crust with melted cheese run together on it
   smells: [{ aroma: /base-library/aromas/food/grain/bread, strength: 300 }]
   density: 600
   waterActivity: 0.97

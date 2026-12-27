@@ -1,0 +1,8 @@
+class: /platform/thing/PortionedFood
+data:
+  shortDescription: honey cake
+  keywords: [cake, "honey cake"]
+  longDescription: |
+    A low dark cake, brown all the way through and faintly sticky to the finger. Somebody has pressed a pattern into the top with the bottom of a cup.
+  _materialPath: /stuff/idea/material/food/cake
+  mass: 0.7
