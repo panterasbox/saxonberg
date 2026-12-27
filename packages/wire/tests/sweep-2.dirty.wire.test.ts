@@ -717,10 +717,10 @@ describe('sweep 2 — the foundation, driven', () => {
     for (const [key, seconds] of [
       ['conviction.buildPeriodSeconds', 3600],
       ['legislature.certifyWindowSeconds', 3600],
-      ['legislature.speakerVoteSeconds', 172_800],
+      ['legislature.speakerVoteSeconds', 82_800],
     ] as const) expectOk((await say(founder, `testharness setting ${key} ${seconds}`)).r); // law-set dials: `config` refuses them
     const members = async (): Promise<number> => Number(/Members: ([\d,]+)/.exec((await say(founder, 'chamber labor')).text)?.[1]?.replace(/,/g, ''));
-    for (const x of [d, e, payee]) x.close();
+    for (const x of [d, e, payee]) x?.close();
     d = await Session.open(dName, { startLocation: BANK });
     e = await Session.open(eName, { startLocation: BANK });
     payee = await Session.open(payeeName, { startLocation: BANK });
@@ -801,7 +801,7 @@ describe('sweep 2 — the foundation, driven', () => {
 
   it('steps 20, 19 [staged] — the vote closed while nobody read it: weighed by the roll at its close (#319), and whoever it seats is its Speaker', async () => {
     // The restart lost the floor's wake: the window ends and nobody has read it.
-    await advanceWorldClock('3 days');
+    await advanceWorldClock('1 day');
     // After the close, two of the three lose what they held.
     for (const line of [awards.c, awards.d]) expectOk((await say(founder, `standing reverse ${line} s2-2 after the close`)).r);
     const told = await say(c, 'election labor');

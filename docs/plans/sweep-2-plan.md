@@ -1259,6 +1259,9 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   election records; open cases and open bills are found by their cards. `floor.dirty` 11/18 and `court.dirty` 14/18, red at
   exactly master's steps. The box takes it with the same database reset (a bill filed before has no `open`). W10b: K12, K13,
   K17, K18, Q5, the recall cap and the moderation pages.
+  `sweep-2.dirty` on a fresh world at box load 15–26: 15, 16, 18 and 37 green, and 19 and 20 on a second one with a bare restart
+  in 39's place (seated 70 % to 30 % by a roll of three, read when one was left on it); 10 and its death red on a 30 s dispatch timeout,
+  and 39 with them (it expects the hand that step kills to be dead); 24 wants a world whose clock no other drive has run on.
   ⚠ **For the merge of build/front-page (!927), which moved the floor's deadlines to REAL time:** a vote's `closesAtS` was game
   seconds when #319 was built and is wall seconds there. So `rollAt` becomes `closesAtS * 1000` with no conversion; the ledger's
   `at`, a stage's instant and the roll's *now* must be read off the same wall clock (`WorldClockApi.wallNowMs`), or a test
