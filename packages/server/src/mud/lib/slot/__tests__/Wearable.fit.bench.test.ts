@@ -62,6 +62,7 @@ it('a dressed body: one fit, and the warmth over every part', () => {
   ];
   for (const [, item, slots] of worn) c.seatInSlots(item, slots);
   expect(plan.getTemplatePath()).toBe(PLAN);
+  expect(worn[3]![1].fitOn(c, c.coveringAt('body.leg.left.foot'))).toEqual(worn[3]![1].fitOn(c));
   const parts = c.getBody()!.getParts().map((p) => p.key);
   expect(c.bodyInsulation().rawValue()).toBeGreaterThan(0.3);
 
@@ -69,6 +70,8 @@ it('a dressed body: one fit, and the warmth over every part', () => {
     expect(item.fitOn(c).measurable).toBe(true);
     console.log(`fitOn ${name}: ${cost(2000, () => item.fitOn(c))}`);
   }
+  const stack = c.coveringAt('body.leg.left.foot');
+  for (const [name, item] of [worn[2]!, worn[3]!]) console.log(`fitOn ${name}, the stack in hand: ${cost(2000, () => item.fitOn(c, stack))}`);
   console.log(`insulationAt, ${parts.length} parts: ${cost(60, () => parts.forEach((p) => c.insulationAt(p)))}`);
   console.log(`bodyInsulation: ${cost(60, () => c.bodyInsulation())}`);
 }, 300_000);

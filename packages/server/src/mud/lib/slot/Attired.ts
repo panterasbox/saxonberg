@@ -920,7 +920,8 @@ export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
         LOOSENESS_CLO_PENALTY,
       );
       let clo = 0;
-      for (const layer of self.coveringAt(partKey)) {
+      const layers = self.coveringAt(partKey) as readonly Stuff[];
+      for (const layer of layers) {
         const asStuff = layer as unknown as Stuff;
         if (!MixinApi.isWearable(asStuff)) continue;
         // ⭐ A loose garment leaves air GAPS, and a gap convects the
@@ -928,7 +929,7 @@ export function AttiredMixin<TBase extends MixinConstructor>(Base: TBase) {
         // consequence, and it needs the wearer — which is why the
         // penalty lands here rather than inside `getClo()`, whose whole
         // point is being wearer-free.
-        const looseness = loose.get(asStuff) ?? asStuff.fitOn(self).looseness;
+        const looseness = loose.get(asStuff) ?? asStuff.fitOn(self, layers).looseness;
         loose.set(asStuff, looseness);
         const factor = Math.max(0, 1 - looseness * penalty);
         // ⭐ And the still air the layer holds against the body (the soak

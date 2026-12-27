@@ -102,8 +102,10 @@ export interface Wearable extends Slottable {
    *
    * ⭐ **On the GARMENT, not the wearer.** The garment carries `cutTo`
    * and is the thing that fits or does not; the wearer is the argument.
+   * `over` is everything on the wearer's foot, outermost first, for a caller
+   * that has the stack in hand (a shoe is measured over what is inside it).
    */
-  fitOn(wearer: Stuff): FitReading;
+  fitOn(wearer: Stuff, over?: readonly Stuff[]): FitReading;
   /**
    * ⭐ The garment SHRANK (cleanliness D10) — hot water, or felting. Its cut
    * scales by `factor` (`0.97` hot water, `0.85` felted); a STOCK garment
@@ -638,11 +640,16 @@ export function WearableMixin<
      * foot. On the foot already, everything under it; not on yet, the knits
      * there now — socks stay on when shoes are changed, and shoes do not.
      */
-    private takenUpUnder(wearer: Stuff, planBody: Body, foot: string): number {
+    private takenUpUnder(wearer: Stuff, planBody: Body, over: readonly Stuff[] | undefined): number {
       if (!MixinApi.isAttired(wearer)) return 0;
       const id = (this as unknown as Stuff).stuffId;
-      if (!planBody.getSlotsCovering(foot).some((s) => [...wearer.getOccupants(s.name)].some((o) => o.stuffId !== id))) return 0;
-      const layers = wearer.coveringAt(foot) as readonly Stuff[];
+      let layers = over;
+      if (layers === undefined) {
+        const foot = planBody.standingParts()[0]!;
+        // Nothing else on it, which is asked first: a stack is sorted to be read.
+        if (!planBody.getSlotsCovering(foot).some((s) => [...wearer.getOccupants(s.name)].some((o) => o.stuffId !== id))) return 0;
+        layers = wearer.coveringAt(foot) as readonly Stuff[];
+      }
       const at = layers.findIndex((l) => l.stuffId === id);
       const under =
         at >= 0
@@ -681,7 +688,7 @@ export function WearableMixin<
       this.cutToFoot *= factor;
     }
 
-    public fitOn(wearer: Stuff): FitReading {
+    public fitOn(wearer: Stuff, over?: readonly Stuff[]): FitReading {
       if (!MixinApi.isOrganism(wearer)) return UNMEASURABLE;
       const species = wearer.getSpecies();
       const plan = species?.getBodyPlan();
@@ -712,7 +719,7 @@ export function WearableMixin<
         const footM = wearer.bornMeasure('foot', own) ?? 0;
         const cutFoot = stock ? planStature * FOOT_SHARE : this.cutToFoot || this.cutToStature * FOOT_SHARE;
         if (!(footM > 0) || !(cutFoot > 0)) return UNMEASURABLE;
-        const takenUp = this.takenUpUnder(wearer, planBody, planBody.standingParts()[0]!);
+        const takenUp = this.takenUpUnder(wearer, planBody, over);
         const raw = (footM * (1 + takenUp)) / cutFoot - 1;
         const give = this.stretchAllowance();
         const off = raw > 0 ? Math.max(0, raw - give) : Math.min(0, raw + give);
