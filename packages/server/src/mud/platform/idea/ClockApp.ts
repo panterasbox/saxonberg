@@ -18,7 +18,7 @@ import type { LineNotice } from '../../lib/augmentation/LineCarrier';
 import { GrammarApi } from '../../api/grammar';
 import { MixinApi } from '../../api/mixin';
 
-const ClockAppBase = RemindingMixin(StopwatchMixin(App));
+const ClockAppBase = StopwatchMixin(RemindingMixin(App));
 
 export default class ClockApp extends ClockAppBase {
   /** An alarm says its hour, and what it is for; a timer what it is for, or how long it was. */

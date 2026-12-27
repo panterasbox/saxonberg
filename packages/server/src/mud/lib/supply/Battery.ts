@@ -199,7 +199,7 @@ export function BatteryMixin<TBase extends MixinConstructor<Stuff & Reserved & C
      * Set on a charger, or lifted off one. The placement is stamped after the
      * move itself, so what it now rests on is known only here.
      */
-    public override placementChanged(was: string, now: string): void {
+    public placementChanged(was: string, now: string): void {
       super.placementChanged(was, now);
       this.settleAfterMove();
     }

@@ -17,11 +17,11 @@ import type { Container } from '../../lib/spatial/Container';
 import { GrammarApi } from '../../api/grammar';
 
 const AlarmClockBase = ThermalMixin(
-  MechanicalMovementMixin(
-    DurableMixin(
-      CraftedMixin(
-        AudibleMixin(
-          RemindingMixin(Good),
+  RemindingMixin(
+    MechanicalMovementMixin(
+      DurableMixin(
+        CraftedMixin(
+          AudibleMixin(Good),
         ),
       ),
     ),

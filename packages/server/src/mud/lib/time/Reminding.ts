@@ -170,7 +170,7 @@ export function RemindingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
 
     reminders<K extends ReminderKind>(kind: K): readonly Reminder<K>[] {
       const now = WorldClockApi.wallNowMs();
-      return this.keeping(kind).map((e) => toldOf(e, now) as Reminder<K>);
+      return this.keeping(kind).map((e) => TOLD[kind](e, now));
     }
 
     cancelReminder<K extends ReminderKind>(kind: K, which: string): Reminder<K> | null {
@@ -180,7 +180,7 @@ export function RemindingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
       if (gone === null) return null;
       this.reminderEntries = this.reminderEntries.filter((e) => e !== gone);
       this.settleReminders();
-      return toldOf(gone, WorldClockApi.wallNowMs()) as Reminder<K>;
+      return TOLD[kind](gone, WorldClockApi.wallNowMs());
     }
 
     /** The entries {@link reminders} tells of, in its order. An hour that is owed is still set. */
@@ -202,7 +202,7 @@ export function RemindingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
           // Once is over; daily is tomorrow's, past every day that was missed.
           const next = due.daily ? [{ ...due, due: nextAt(due.of, this.reminderClockS()) }] : [];
           this.reminderEntries = [...this.reminderEntries.filter((e) => e !== due), ...next];
-          if (this.goOff(toldOf(due, due.due))) continue;
+          if (this.goOff(TOLD[due.kind](due, due.due))) continue;
           this.reminderEntries = [...this.reminderEntries.filter((e) => !isSame(e, due)), due];
         }
       } finally {
@@ -211,7 +211,7 @@ export function RemindingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
       const hours = this.toCome('hour').map((e) => this.gameSecondsUntil(e.due)).filter((s): s is number => s !== null);
       const spans = this.toCome('span').map((e) => e.due);
       this._reminderWaits.until(
-        this,
+        this as unknown as Stuff,
         {
           realMs: spans.length === 0 ? null : Math.min(...spans),
           gameS: hours.length === 0 ? null : WorldClockApi.getNow().rawValue() + Math.max(1, Math.min(...hours)),
@@ -269,11 +269,10 @@ function isSame(a: StoredReminder, b: StoredReminder): boolean {
 }
 
 /** An entry as it is told, at `nowMs` real. */
-function toldOf(e: StoredReminder, nowMs: number): AnyReminder {
-  return e.kind === 'span'
-    ? { kind: 'span', label: e.label, spanS: e.of, leftS: Math.ceil((e.due - nowMs) / 1000) }
-    : { kind: 'hour', label: e.label, at: Time.ofMinutes(e.of), daily: e.daily };
-}
+const TOLD: { readonly [K in ReminderKind]: (e: StoredReminder, nowMs: number) => Reminder<K> } = {
+  span: (e, nowMs) => ({ kind: 'span', label: e.label, spanS: e.of, leftS: Math.ceil((e.due - nowMs) / 1000) }),
+  hour: (e) => ({ kind: 'hour', label: e.label, at: Time.ofMinutes(e.of), daily: e.daily }),
+};
 
 /** The next time a clock at `nowS` comes to `minute`, never now. */
 function nextAt(minute: number, nowS: number): number {
