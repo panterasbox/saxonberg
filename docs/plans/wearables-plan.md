@@ -1133,6 +1133,12 @@ Five new mixins become three. No player-visible change; every approved line stay
   commands are; law code keeps only what is the law's: who made the rule, where it reaches, which one stands. A pack
   adds a subject with no kernel change. The same defect in the Compact's other clauses is scoped separately.
 
+- **R8 — Keeping your own time and being wound are two things** (owner, 2026-12-27: *"yeah do the split in this MR"*).
+  `MechanicalMovementMixin` splits in two: one mixin keeps its own time and so goes wrong (`adjust`, the drift), one runs
+  down until it is wound (`wind`, the spring or the weight, how long it runs authored on the row). A battery watch is the
+  first with a battery; a tower clock is both; the smartwatch is neither, because it copies the true time. The movement
+  kind rows stop naming a case. Tests build a battery watch and a tower clock; no row ships either.
+
 Counting in your head stays its own activity (it takes your attention). `/finalize`'s drive re-runs the hoof, watch,
 clock and calendar steps (13–15, 19–22, and `public-calendar.dirty`'s 4 and 5).
 
