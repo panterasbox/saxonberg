@@ -1334,7 +1334,7 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   a clock line and a card line marked for later went with them. What is due is a heap, held to the walk it replaced by
   random schedules, line for line. Steps 33, 34 and 35 are in the drive; 24 is settled where it stands. Surprise: the founder of
   the drive starved to death half way, and everything after it was done by a shade who knew nobody (D134).
-  Drives, fresh databases: `sweep-2.dirty` twice end to end, 23 of 24 each time; 16 red both times for D134's reason, green with
+  Drives, fresh databases: `sweep-2.dirty` twice end to end, 25 of 26 each time; 16 red both times for D134's reason, green with
   the founder fed. `hiring.dirty` 21/21, `sleep.dirty` 1–8 and 17, `forums` 56/56, `blood-economy`'s window. `cms.dirty` 14/21: the
   seven want the API reference built (`pnpm docs`), which this worktree has not. `moderation-go-live.dirty`: 6 wants the
   automod dials step 37 raises (green on the world that had restarted since); 12 types `wave`, a bare word that has been no emote
