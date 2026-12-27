@@ -1124,6 +1124,10 @@ Five new mixins become three. No player-visible change; every approved line stay
   `CalendarMixin` leaves `Avatar` for `CalendarApp`; its entries, follows and snoozes are kept with the app, and
   uninstalling forgets them.
 
+- **R6 — A verb comes from what does it** (owner, 2026-12-27: *"unless you're saying they're using their own internal
+  sense of time … it feels wrong to me"*): `stopwatch` and `alarm` leave `Avatar` for the Clock app and the things that
+  keep time; `timer` stays the person's as well, for the count in their head.
+
 Counting in your head stays its own activity (it takes your attention). `/finalize`'s drive re-runs the hoof, watch,
 clock and calendar steps (13–15, 19–22, and `public-calendar.dirty`'s 4 and 5).
 

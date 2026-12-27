@@ -160,10 +160,14 @@ clock, which the calendar uses too ([calendar.md](./calendar.md)).
 
 ## The three verbs
 
-`timer`, `stopwatch` and `alarm` (`platform/cmd/device/clock/`) are the person's (`Avatar`), not the app's, because
-somebody with no clock at all may still ask. `TimekeeperControllerBase` finds what answers: the Clock on your line, when
-something you carry shows it, then the things in reach, the truest movement first. `with <timekeeper>` names one, and
-a phone or a watch that shows your line *is* your Clock.
+`timer`, `stopwatch` and `alarm` (`platform/cmd/device/clock/`) come from what does them: the Clock app gives all three,
+an hourglass `timer`, a stopwatch `stopwatch` and an alarm clock `alarm`, held or standing by. `timer` is the person's
+too (`Avatar`), because a person can count in their head; nobody has a stopwatch or an alarm in them. So an NPC, or a
+player with no phone, is given the verb by being given the thing. When no carrier shows your line, the dispatcher
+passes the Clock over for the verb's next offer, and with none it refuses as for any app, naming what is wrong or how
+to install it. `TimekeeperControllerBase` finds what answers: the Clock on your line, when something you carry shows
+it, then the things in reach, the truest movement first. `with <timekeeper>` names one, and a phone or a watch that
+shows your line *is* your Clock.
 
 - A timer's span and a stopwatch's are **real** time. An alarm is an hour of the **game** day, by the clock it is
   set on.

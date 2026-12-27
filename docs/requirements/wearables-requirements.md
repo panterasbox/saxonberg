@@ -141,7 +141,7 @@ No verb takes a device option (aether-devices doctrine). There is no `trip` verb
 | `measure figure` | a measure book (tailoring) | *"There is no book here to write it in…"* (shipped) |
 | `cut`/`sew` footwear | leather, a cutting tool, a cobbler's kit; the pattern is in the kit | the shipped refusals |
 | `buy … --size` | a counter that sells it | the shipped refusals |
-| `timer`, `stopwatch`, `alarm` | the **Clock** app, on every line (free, like Calendar), shown by any device that reaches the line; a mechanical stopwatch, an hourglass or a bell alarm clock in reach answers its own one | `timer` with nothing → you count in your head (below); `alarm`/`stopwatch` → *"You have nothing to keep time with."* |
+| `timer`, `stopwatch`, `alarm` | (owner, 2026-12-27) the **Clock** app gives all three, on every line (free, like Calendar), shown by any device that reaches the line; an hourglass gives `timer`, a stopwatch `stopwatch`, a bell alarm clock `alarm`, held or in the room; `timer` is also the person's own, because they can count | `timer` with nothing → you count in your head (below); `alarm`/`stopwatch` → the shipped refusal for an app that isn't reachable or installed |
 | `measure pulse`/`calm`/`body` | a smartwatch you wear (the instrument) | the shipped instrument refusal: *"…It wants a watch that reads the body."* |
 | `calendar --remind`, `snooze` | the Calendar app (shipped) | *"You have no calendar."* (shipped) |
 

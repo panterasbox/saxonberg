@@ -5,6 +5,7 @@
  * whether it has run out looks at it.
  */
 
+import type { CommandContributions } from '../../api/command';
 import Good from '../../lib/stuff/Good';
 import { RemindingMixin, type Reminder, type ReminderKind } from '../../lib/time/Reminding';
 import type { FieldMeta } from '../../lib/mixin';
@@ -12,6 +13,13 @@ import type { FieldMeta } from '../../lib/mixin';
 const HourglassBase = RemindingMixin(Good);
 
 export default class Hourglass extends HourglassBase {
+  static commandContributions: CommandContributions = {
+    self: [],
+    inventory: ['platform/cmd/device/clock/timer.yaml'],
+    environment: ['platform/cmd/device/clock/timer.yaml'],
+    peers: [],
+  };
+
   static fieldMeta: FieldMeta = {
     intervalS: { persistent: true, authorable: true },
   };

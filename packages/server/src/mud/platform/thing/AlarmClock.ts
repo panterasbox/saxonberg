@@ -4,6 +4,7 @@
  * hands, so it is as right as it is kept.
  */
 
+import type { CommandContributions } from '../../api/command';
 import Good from '../../lib/stuff/Good';
 import { RemindingMixin, type AnyReminder, type ReminderKind } from '../../lib/time/Reminding';
 import { MechanicalMovementMixin } from '../../lib/time/MechanicalMovement';
@@ -29,6 +30,13 @@ const AlarmClockBase = ThermalMixin(
 );
 
 export default class AlarmClock extends AlarmClockBase {
+  static commandContributions: CommandContributions = {
+    self: [],
+    inventory: ['platform/cmd/device/clock/alarm.yaml'],
+    environment: ['platform/cmd/device/clock/alarm.yaml'],
+    peers: [],
+  };
+
   static fieldMeta: FieldMeta = {
     loudnessDb: { persistent: true, authorable: true },
   };

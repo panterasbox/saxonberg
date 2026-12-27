@@ -330,11 +330,9 @@ export default abstract class Avatar extends AvatarBase {
       // type. A brain plans through `NavigationApi` with the knowledge
       // its author declared.
       'platform/cmd/movement/route.yaml',
-      // A person's, and not the Clock's: with no clock on them they are told
-      // so, or count in their head.
+      // A person can count in their head; what keeps time better (the Clock, a
+      // glass) offers `timer` too. `stopwatch` and `alarm` are only ever theirs.
       'platform/cmd/device/clock/timer.yaml',
-      'platform/cmd/device/clock/stopwatch.yaml',
-      'platform/cmd/device/clock/alarm.yaml',
       "platform/cmd/system/ping.yaml",
       "platform/cmd/system/help.yaml",
       // The wiki sits beside `help` deliberately. Both are reference

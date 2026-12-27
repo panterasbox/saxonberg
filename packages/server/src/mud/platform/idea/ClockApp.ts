@@ -12,6 +12,7 @@
  */
 
 import App from './App';
+import type { CommandContributions } from '../../api/command';
 import { RemindingMixin, type AnyReminder } from '../../lib/time/Reminding';
 import { StopwatchMixin } from '../../lib/time/Stopwatch';
 import type { LineNotice } from '../../lib/augmentation/LineCarrier';
@@ -21,6 +22,16 @@ import { MixinApi } from '../../api/mixin';
 const ClockAppBase = StopwatchMixin(RemindingMixin(App));
 
 export default class ClockApp extends ClockAppBase {
+  static commandContributions: CommandContributions = {
+    self: [
+      'platform/cmd/device/clock/timer.yaml',
+      'platform/cmd/device/clock/stopwatch.yaml',
+      'platform/cmd/device/clock/alarm.yaml',
+    ],
+    peers: [],
+    environment: [],
+  };
+
   /** An alarm says its hour, and what it is for; a timer what it is for, or how long it was. */
   override goOff(due: AnyReminder): boolean {
     const about =

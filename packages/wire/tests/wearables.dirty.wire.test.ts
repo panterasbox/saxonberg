@@ -1415,10 +1415,11 @@ suite('⭐⭐ steps 19, 20, 21, 22, and the timers and alarms of 25 — the Cloc
     // Out of the hand, and not dropped: it is glass.
     expectOk(await s.cmd(`testharness vanish #${glass}`));
 
-    // Nothing that shows the Clock, and nothing that times.
+    // Nothing that shows the Clock, and nothing that times: those two are the
+    // app's, which says why it can't; the count is the person's own.
     expectOk(await s.cmd('switch phone off'));
-    expect(await say(s, 'alarm 07:00')).toBe('You have nothing to keep time with.');
-    expect(await say(s, 'stopwatch start')).toBe('You have nothing to keep time with.');
+    expect(await say(s, 'alarm 07:00')).toMatch(/^Clock can't reach your line: your .+ is off/);
+    expect(await say(s, 'stopwatch start')).toMatch(/^Clock can't reach your line: your .+ is off/);
     expect(await say(s, 'timer 10m')).toBe('You start counting.');
     await s.drainProse();
     // Ten real minutes is 42.5 of the game's; a count is out by a fifth at most.
@@ -1578,7 +1579,7 @@ suite('⭐⭐ steps 19, 20, 21, 22, and the timers and alarms of 25 — the Cloc
     expect(await say(s, 'alarm')).toBe('No alarms set.');
     // Off the line, it takes what was set with it.
     expectOk(await s.cmd('apps uninstall clock'));
-    expect(await say(s, 'alarm')).toBe('You have nothing to keep time with.');
+    expect(await say(s, 'alarm')).toMatch(/^Clock isn't on your line/);
     expectOk(await s.cmd('apps install clock'));
     expect(await say(s, 'timer')).toBe('No timers running.');
     } });

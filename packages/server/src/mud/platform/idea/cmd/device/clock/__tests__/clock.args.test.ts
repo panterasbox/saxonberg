@@ -4,7 +4,7 @@ import '../../../../../../../test-bootstrap';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { CommandApi } from '../../../../../../api/command';
+import { CommandApi, type CommandContributions } from '../../../../../../api/command';
 import { CommandLineApi } from '../../../../../../api/command-line';
 import { CommandDefinition } from '../../../../../../lib/command/CommandDefinition';
 import Good from '../../../../../../lib/stuff/Good';
@@ -12,6 +12,8 @@ import type { Stuff } from '../../../../../../lib/stuff/Stuff';
 import { makeStuff } from '../../../../../../lib/security/__tests__/test-setup';
 import Hourglass from '../../../../../thing/Hourglass';
 import AlarmClock from '../../../../../thing/AlarmClock';
+import Stopwatch from '../../../../../thing/Stopwatch';
+import ClockApp from '../../../../ClockApp';
 import Avatar from '../../../../../../lib/character/Avatar';
 
 const CMD = fileURLToPath(new URL('../../../../../../../../../content/platform/content/platform/cmd/', import.meta.url));
@@ -59,9 +61,16 @@ describe('the lines a clock takes', () => {
     expect(bound(view, line)).toEqual(model);
   });
 
-  it('every player may say them, a clock on them or not', () => {
-    const own = Avatar.commandContributions.self ?? [];
-    for (const view of [TIMER, STOPWATCH, ALARM]) expect(own).toContain(`platform/cmd/${view}.yaml`);
+  it('⭐ each comes from what does it: the Clock all three, a thing its own, and a person only the count in their head', () => {
+    const offered = (c: { commandContributions: CommandContributions }, bucket: 'self' | 'inventory' | 'environment'): string[] =>
+      [TIMER, STOPWATCH, ALARM].filter((view) => (c.commandContributions[bucket] ?? []).includes(`platform/cmd/${view}.yaml`));
+    expect(offered(Avatar, 'self')).toEqual([TIMER]);
+    expect(offered(ClockApp, 'self')).toEqual([TIMER, STOPWATCH, ALARM]);
+    for (const bucket of ['inventory', 'environment'] as const) {
+      expect(offered(Hourglass, bucket)).toEqual([TIMER]);
+      expect(offered(Stopwatch, bucket)).toEqual([STOPWATCH]);
+      expect(offered(AlarmClock, bucket)).toEqual([ALARM]);
+    }
   });
 });
 
