@@ -26,6 +26,9 @@ class: /platform/idea/material/Syrup
 # including its own strength, for a jar bought rather than boiled.
 extends: /stuff/idea/material/food/birch-sap
 data:
+  # Boiled down past freezing: no cold the realm has sets it.
+  meltingPoint: 0
+  castTemplate: ''
   smells: [{ aroma: /base-library/aromas/food/sugar/caramel, strength: 200 }]
   name: birch syrup
   keywords: [birch-syrup, syrup, birch]

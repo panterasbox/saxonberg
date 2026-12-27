@@ -7,6 +7,10 @@
 # it, so its heat and conduction are water's at room temperature.
 class: /platform/idea/material/LiquidFood
 data:
+  # It freezes as its water does, at that share of what water gives up.
+  meltingPoint: 273
+  latentHeatOfFusion: 333000
+  castTemplate: /stuff/thing/frozen-food
   smells: [{ aroma: /base-library/aromas/food/tea, strength: 600 }]
   name: tea
   keywords: [tea, brew, cha]

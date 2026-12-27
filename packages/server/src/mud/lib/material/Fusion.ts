@@ -24,8 +24,12 @@ import { MaterialApi } from '../../api/material';
 const MG_PER_KG = 1_000_000;
 /** Table sugar, g/mol: what a food's `sugar` is counted as. */
 const SUCROSE_G_PER_MOL = 342.3;
+/** Ethanol, g/mol. */
+const ETHANOL_G_PER_MOL = 46.07;
 /** An ionic compound comes apart in water: one of salt is two particles. */
 const IONS = 2;
+/** Where water freezes, K. */
+const WATER_FREEZES_K = 273;
 /** Where water does, K, and a little over for a row that rounds it. */
 const WATER_MELTS_K = 274;
 /** The most salt can do to ice, K: past this it lies in the brine undissolved. */
@@ -203,20 +207,20 @@ export function FusionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
      * ⭐⭐ Where a piece or a pool of this melts and sets, given what is dissolved
      * in it: the row's point, less 1.86 K for every mole of
      * particles in a kilogram of its water (food-and-drink D37). Sugar is one
-     * particle, a salt two. Salted ice is therefore colder than ice while it
-     * melts, and a sweetened cream sets in it and not in plain ice.
+     * particle, and so is alcohol; a salt is two. Salted ice is therefore colder
+     * than ice while it melts, a sweetened cream sets in it and not in plain
+     * ice, and wine sets some four kelvin below milk.
      *
-     * ⚠ Only what a RECORD names: a syrup's or a brine's own row says what it
-     * freezes at, and what melts by its metal or its fat (butter, however
-     * salted) is untouched.
+     * ⭐ With no record, it is the row's own sugar and alcohol that count, for a
+     * row that freezes as water does (273 K). ⚠ One that says a lower point has
+     * counted what is in it already (the sea, a brine), and what melts by its
+     * metal or its fat (butter, however salted) is untouched.
      */
     public meltsAtK(makeup: readonly CompositionEntry[]): number {
-      return makeup.length === 0
-        ? this.getMeltingPoint().rawValue()
-        : FusionMixin.lowered(
-            this.getMeltingPoint().rawValue(),
-            MaterialApi.makeupOf(this as unknown as Material, makeup),
-          );
+      const mp = this.getMeltingPoint().rawValue();
+      return makeup.length === 0 && mp < WATER_FREEZES_K
+        ? mp
+        : FusionMixin.lowered(mp, MaterialApi.makeupOf(this as unknown as Material, makeup));
     }
 
     private static lowered(mp: number, makeup: readonly CompositionEntry[]): number {
@@ -228,6 +232,8 @@ export function FusionMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
         const amounts = MixinApi.hasEdibility(m) ? m.getNutrientAmounts() : {};
         water += ((amounts.water ?? 0) / MG_PER_KG) * fraction;
         moles += (((amounts.sugar ?? 0) / MG_PER_KG) * fraction * 1000) / SUCROSE_G_PER_MOL;
+        const spirit = MixinApi.hasToxicity(m) ? m.getToxicity().find((t) => t.type === 'alcohol') : undefined;
+        if (spirit) moles += ((spirit.amount / MaterialApi.servingKgOf(m)) * fraction) / ETHANOL_G_PER_MOL;
         const g = MixinApi.hasCompound(m) && !amounts.water ? m.getMolarMass()?.rawValue() ?? 0 : 0;
         if (g > 0 && MixinApi.hasSolution(m)) moles += (IONS * fraction * 1000) / g;
       }

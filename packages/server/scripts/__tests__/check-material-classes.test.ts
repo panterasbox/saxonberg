@@ -1,5 +1,5 @@
 /**
- * `lint:material-classes`, arm (d): a blank is a gap, but for the two fields a
+ * `lint:material-classes`, arm (d): a blank is a gap, but for the four fields a
  * material may honestly have none of (food-and-drink, owner 2026-12-27).
  */
 import { describe, expect, it } from 'vitest';
@@ -7,16 +7,17 @@ import { ABSENCE_IS_THE_ANSWER, capabilityFields, materialRows } from '../check-
 import { effectiveRow, inheritanceIndex } from '../pack-roots';
 
 describe('what may be left out of a material row', () => {
-  it('is exactly what a mouth feels and what a hand seasons with', () => {
-    expect([...ABSENCE_IS_THE_ANSWER].sort()).toEqual(['pinch', 'sensations']);
-    // Both are fields of a food, so arms (b) and (c) read them like any other.
-    for (const key of ABSENCE_IS_THE_ANSWER) expect(capabilityFields().get(key)).toBe('Edibility');
+  it('is what a mouth feels, what a hand seasons with, what freezing does to blood and what a chill does to cast iron', () => {
+    expect([...ABSENCE_IS_THE_ANSWER].sort()).toEqual(['chillsTo', 'pinch', 'ruinedByFreezing', 'sensations']);
+    // Each is a declared field, so arms (b) and (c) read it like any other.
+    const of = [...ABSENCE_IS_THE_ANSWER].map((key) => capabilityFields().get(key));
+    expect(of.sort()).toEqual(['Edibility', 'Edibility', 'Fusion', 'Fusion']);
   });
 
   it('⭐ and any other blank still counts', () => {
     const index = inheritanceIndex();
     const fields = capabilityFields();
-    // Recounted here with nothing let off: the difference is the two fields, and only them.
+    // Recounted here with nothing let off: the difference is those four, and only them.
     let all = 0;
     let letOff = 0;
     for (const [path, row] of index.rows) {

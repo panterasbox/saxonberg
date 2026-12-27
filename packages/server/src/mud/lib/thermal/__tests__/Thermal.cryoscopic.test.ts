@@ -7,15 +7,14 @@
  */
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import FrozenFood from '../../../platform/idea/material/FrozenFood';
 import LiquidFood from '../../../platform/idea/material/LiquidFood';
 import EdibleSalt from '../../../platform/idea/material/EdibleSalt';
 import SolidFood from '../../../platform/idea/material/SolidFood';
 import Water from '../../../platform/idea/material/Water';
 import Casting from '../../../platform/thing/Casting';
 import Receptacle from '../../../platform/thing/Receptacle';
-import Provision from '../../../platform/thing/Provision';
-import { MeltableMixin } from '../Meltable';
+import CraftVessel from '../../../platform/thing/CraftVessel';
+import Ice from '../../../platform/thing/FrozenFood';
 import type Material from '../../material/Material';
 import Good from '../../stuff/Good';
 import { ContainerMixin } from '../../spatial/Container';
@@ -26,7 +25,6 @@ import { installV1QuantityMarshallers } from '../../persistence/__tests__/quanti
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 
 class Shed extends ContainerMixin(Good) {}
-class Ice extends MeltableMixin(Provision) {}
 
 const M = '/stuff/idea/material/_cryo/';
 const COOK = '/platform/agent/Avatar/the-dairymaid';
@@ -61,8 +59,8 @@ function salted(share: number): Casting {
   return c;
 }
 /** A jug of sweet cream, `airK` round it and as cold as that by now. */
-function jug(airK: number, more: object = {}): Receptacle {
-  const j = makeStuff(() => new Receptacle());
+function jug(airK: number, more: object = {}): CraftVessel {
+  const j = makeStuff(() => new CraftVessel());
   (j as unknown as { interiorBulk: boolean }).interiorBulk = true;
   j.setInteriorCapacity(Quantity.of(2, 'L'));
   ContainmentApi.move(j, shed);
@@ -75,7 +73,7 @@ function jug(airK: number, more: object = {}): Receptacle {
 }
 /** Everything the freeze still wants, already given up. */
 const nearlySet = { latentRemovedJ: 0.9999999 * 1 * 152_000 };
-async function set(j: Receptacle): Promise<Ice> {
+async function set(j: CraftVessel): Promise<Ice> {
   j.reconcilePhase();
   await vi.waitFor(() => expect(cast[0]?.getContainer() ?? null).not.toBeNull());
   return cast[0]!;
@@ -94,7 +92,7 @@ describe('salt, sugar and cold', () => {
     material('salt', () => new EdibleSalt(), (m) => m.setMolarMass(Quantity.of(58.44, 'g/mol')));
     material('sugar', () => new SolidFood(), (m) => m.setNutrientAmounts({ sugar: 999_000 }));
     material('cream', () => new LiquidFood(), (m) => m.setNutrientAmounts({ water: 545_000, sugar: 30_000, fat: 400_000 }));
-    material('sweet-cream', () => new FrozenFood(), (m) => {
+    material('sweet-cream', () => new LiquidFood(), (m) => {
       m.setMeltingPoint(Quantity.of(273, 'K'));
       m.setLatentHeatOfFusion(Quantity.of(152_000, 'J/kg'));
       m.setNutrientAmounts({ water: 455_000 });
@@ -129,15 +127,15 @@ describe('salt, sugar and cold', () => {
     expect(water.meltsAtK([])).toBe(273);
     expect(water.meltsAtK([{ materialPath: `${M}ice`, fraction: 1 }])).toBe(273);
     // Butter holds a sixth of its weight in water and melts by its fat.
-    const butter = makeStuff(() => new FrozenFood());
+    const butter = makeStuff(() => new LiquidFood());
     butter.setMeltingPoint(Quantity.of(305, 'K'));
     expect(butter.meltsAtK([{ materialPath: `${M}cream`, fraction: 0.3 }, { materialPath: `${M}salt`, fraction: 0.02 }])).toBe(305);
     // …and salt with no water by it is dry salt.
-    expect(mat<FrozenFood>('sweet-cream').meltsAtK([{ materialPath: `${M}salt`, fraction: 1 }])).toBe(273);
+    expect(mat<LiquidFood>('sweet-cream').meltsAtK([{ materialPath: `${M}salt`, fraction: 1 }])).toBe(273);
   });
 
   it('⭐⭐ sweet cream sets in salted ice and not in plain', async () => {
-    const setsAt = mat<FrozenFood>('sweet-cream').meltsAtK(SWEETENED);
+    const setsAt = mat<LiquidFood>('sweet-cream').meltsAtK(SWEETENED);
     expect(setsAt).toBeGreaterThan(269);
     expect(setsAt).toBeLessThan(272);
     // In plain ice it is as cold as it will ever be, and pours.
@@ -175,6 +173,7 @@ describe('salt, sugar and cold', () => {
     const bad = { ...nearlySet, dissolvedToxins: [{ type: 'arsenic', amount: 5 }], pathogens: { 'staph-aureus': 0.2 } };
     const emptied = jug(262, bad);
     const ice = await set(emptied);
+    ContainmentApi.move(ice, shed);
     await StuffApi.destruct(emptied);
     expect(ice.getMaker()).toBe(COOK);
     expect(ice.getMicrobialLoad()).toBeCloseTo(0.1, 6);

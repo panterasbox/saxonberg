@@ -3234,6 +3234,11 @@ function reconcileBulkPhase(
     // latentHeatOfFusion` does the pool actually solidify. (Boil above was
     // left a flip — no boiling feature rides this build; the asymmetry is
     // noted in thermal.md.)
+    if (staysInIt(v, mat)) {
+      // As cold as it gets while it is freezing, and still all there.
+      if (temp < mp) v.setContentsTemperature(mp);
+      return;
+    }
     const massKg = (amount / 1000) * mat.getDensity().rawValue();
     const specificHeat = mat.getSpecificHeat().rawValue();
     const capacityJ = massKg * specificHeat;
@@ -3318,6 +3323,21 @@ function reconcileBulkPhase(
   }
 }
 
+/**
+ * ⭐ A drink that freezes where no block of it could stand stays where it is:
+ * in a closed bottle, a keg, a skin, which hold no things, and in a vat or a pan
+ * that is at work on it, whose batch a block would be the end of. It goes no
+ * colder than its freezing point, and nothing is lost: the bottle is as full in the
+ * morning, and the ferment, which the cold had stopped long before, goes on. ⚠ It
+ * is slush in there and says nothing of it. (Water, metal, wax and fat are as
+ * they were: a lump, in the vessel or beside it.)
+ */
+function staysInIt(v: Stuff & Bulkable, mat: Material): boolean {
+  if (!MixinApi.hasPerishability(mat) || !MixinApi.hasSolution(mat) || MixinApi.isMould(v)) return false;
+  if (!MixinApi.isContainer(v) || MixinApi.isFractionating(v)) return true;
+  return MixinApi.isMaturing(v) && v.getMaturationPhase() === "active";
+}
+
 /** What is setting out of a vessel's pool, until it stands: the pool is empty at once, and the lump is a clone away. */
 const settingIn = new Map<string, Promise<unknown>>();
 
@@ -3348,17 +3368,21 @@ async function setLump(
     throw new TypeError(`Thermal: '${mat.getCastTemplate()}' is not a thing a pool could set as`);
   }
   // Stamp material/prose/keywords only when the row authored no material of
-  // its own (the generic cast) — ice-block rows ship their own.
-  if (cast.getMaterial() === null) {
-    cast.setShortDescription(`cast lump of ${mat.getName()}`);
-    cast.setKeywords(['lump', 'cast', ...mat.getName().split(/\s+/)]);
+  // its own (the generic cast, the generic frozen drink) — ice-block rows ship their own.
+  const generic = cast.getMaterial() === null;
+  if (generic) {
+    const [shape, state, name] = MixinApi.isFresh(cast)
+      ? ['block', 'frozen', `block of frozen ${mat.getName()}`]
+      : ['lump', 'cast', `cast lump of ${mat.getName()}`];
+    cast.setShortDescription(name);
+    cast.setKeywords([shape, state, ...mat.getName().split(/\s+/)]);
     cast.setMaterial(mat);
   }
   cast.setMass(Quantity.of(massKg, 'kg'));
   // ⭐ The pool's composition sets into the lump (ceramics ruling C).
   const dissolved = setPayload?.makeup;
   if (dissolved && dissolved.length > 0 && MixinApi.isComposition(cast)) cast.setMakeup(dissolved);
-  setFoodRecord(cast, setPayload, setsAtK);
+  setFoodRecord(cast, setPayload, setsAtK, !generic);
   ContainmentApi.move(cast as Stuff & Containable, scope);
 }
 
@@ -3366,21 +3390,27 @@ async function setLump(
  * ⭐⭐ **A food that sets is the same food** (food-and-drink D37): its cook, its
  * grade, what lives in it and what was in it that no ingredient names all go
  * with it, or a freezer would be a way to clean a bad cream. It comes out as
- * cold as it set. ⭐ And its GRAIN is the hand's: worked while it was setting
- * (`nucleated`) it is fine; left alone it grows a few long crystals and comes
- * out a band poorer.
+ * cold as it set. What a piece has no word for it keeps by, for the melt; and what
+ * was somebody's is still theirs.
+ *
+ * ⭐ `eatenSet` is a food meant to be frozen (it has a frozen form of its own), and
+ * the GRAIN of one is the hand's: worked while it was setting (`nucleated`) it is
+ * fine; left alone it grows a few long crystals and comes out a band poorer. Milk
+ * that froze in its pail is only milk that froze.
  */
-function setFoodRecord(cast: Stuff, payload: BulkPayload | null, setsAtK: number): void {
+function setFoodRecord(cast: Stuff, payload: BulkPayload | null, setsAtK: number, eatenSet: boolean): void {
   if (!MixinApi.isFresh(cast)) return;
   if (MixinApi.isThermal(cast)) cast.setContentsTemperature(setsAtK);
   if (payload === null) return;
-  cast.setImparted(payload);
+  const { latentRemovedJ: _j, nucleated: _n, contentsOwner, ...rest } = payload;
+  cast.setImparted(payload, rest);
   if (payload.freshness) cast.setMicrobialLoad(payload.freshness.load);
   if (payload.pathogens && MixinApi.isContaminable(cast)) cast.setPathogenLoads({ ...payload.pathogens });
   if (MixinApi.isGraded(cast)) {
     const made = Grade.of(payload.grade ?? 'fair');
-    cast.setGrade(payload.nucleated ? made : Grade.fromOrdinal(made.getOrdinal() - 1));
+    cast.setGrade(payload.nucleated || !eatenSet ? made : Grade.fromOrdinal(made.getOrdinal() - 1));
   }
+  if (contentsOwner !== undefined && MixinApi.isMadeFrom(cast)) cast.recordMadeBy(contentsOwner);
   if (!MixinApi.isCrafted(cast)) return;
   if (payload.maker) cast.setMaker(payload.maker);
   if (payload.craftedAt !== undefined) cast.setCraftedAt(payload.craftedAt);
@@ -3393,7 +3423,12 @@ function meltedFoodRecord(solid: Stuff): BulkPayload {
   const load = solid.getMicrobialLoad();
   const pathogens = MixinApi.isContaminable(solid) ? solid.getPathogenLoads() : {};
   const nowS = freezeNowSeconds();
+  // What it was as a pour, first: whatever has changed since is said over it.
+  const { freshness: _f, pathogens: _p, pathogenStamp: _s, makeup: _m, ...poured } = solid.getPoured() ?? {};
+  const owner = MixinApi.isChattel(solid) ? solid.stampedOwner() : null;
   return {
+    ...poured,
+    ...(owner !== null ? { contentsOwner: owner } : {}),
     ...solid.getImparted(),
     ...(load > 0 ? { freshness: { load, stamp: nowS } } : {}),
     ...(Object.keys(pathogens).length > 0 ? { pathogens, pathogenStamp: nowS } : {}),

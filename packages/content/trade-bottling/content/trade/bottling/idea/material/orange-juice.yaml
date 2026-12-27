@@ -1,6 +1,10 @@
 # Orange juice — bottling's. Category tag `orange-juice`.
 class: /platform/idea/material/LiquidFood
 data:
+  # It freezes as its water does, at that share of what water gives up.
+  meltingPoint: 273
+  latentHeatOfFusion: 294000
+  castTemplate: /stuff/thing/frozen-food
   smells: [{ aroma: /base-library/aromas/food/fruit/citrus/orange, strength: 100 }]
   tastes: [{ type: sweet, amount: 80 }, { type: sour, amount: 8 }]
   name: orange juice

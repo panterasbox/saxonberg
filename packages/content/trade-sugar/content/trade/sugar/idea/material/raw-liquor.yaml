@@ -6,6 +6,9 @@
 extends: /trade/sugar/idea/material/cane-juice
 class: /platform/idea/material/Syrup
 data:
+  # Boiled down past freezing: no cold the realm has sets it.
+  meltingPoint: 0
+  castTemplate: ''
   smells: [{ aroma: /base-library/aromas/food/sugar, strength: 30 }]
   name: raw liquor
   keywords: [raw-liquor, liquor, sugar, syrup]

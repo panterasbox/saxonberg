@@ -1016,8 +1016,14 @@ export interface Fresh {
   ingestPayload(): BulkPayload | null;
   /** ⭐ What is in it that no ingredient names ({@link ImpartedMatter}). */
   getImparted(): Readonly<ImpartedMatter>;
-  /** Write that outright: the making's (`stampBatch`). An empty record is none. */
-  setImparted(value: Readonly<ImpartedMatter> | null): void;
+  /**
+   * Write that outright: the making's (`stampBatch`). An empty record is none.
+   * `poured` is for a food that set out of a pour (a block of frozen milk): what was
+   * true of it there that a piece has no word for, kept until it melts.
+   */
+  setImparted(value: Readonly<ImpartedMatter> | null, poured?: Readonly<BulkPayload>): void;
+  /** What it was as a pour; `null` for what never was one. */
+  getPoured(): Readonly<BulkPayload> | null;
   /**
    * Set the load outright and re-stamp — the cook's kill step, and the
    * test seam. Not the growth path: growth only ever happens in the
@@ -1030,7 +1036,7 @@ export interface Fresh {
   _microbialLoad: number;
   freshnessClockStamp: number;
   rottenSince: number;
-  imparted: ImpartedMatter | null;
+  imparted: (ImpartedMatter & { poured?: BulkPayload }) | null;
 }
 
 export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
@@ -1056,7 +1062,7 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
     /** Game-seconds it first read ROTTEN; `0` = it has not. */
     public rottenSince = 0;
     /** See {@link ImpartedMatter}; `null` = nothing (the sparse default). */
-    public imparted: ImpartedMatter | null = null;
+    public imparted: (ImpartedMatter & { poured?: BulkPayload }) | null = null;
 
     /** Reentry guard — a reconcile must never recurse through a read. */
     private _reconcilingFreshness = false;
@@ -1104,7 +1110,7 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
       const material = MixinApi.isTangible(self) ? self.getMaterial() : null;
       if (!material) return null;
       const record: BulkPayload = {
-        ...this.imparted,
+        ...this.getImparted(),
         makeup: MaterialApi.makeupOf(
           material,
           MixinApi.isComposition(self) ? self.effectiveMakeup() : undefined,
@@ -1136,11 +1142,17 @@ export function FreshnessMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     public getImparted(): Readonly<ImpartedMatter> {
-      return this.imparted ?? {};
+      const { poured: _poured, ...held } = this.imparted ?? {};
+      return held;
     }
 
-    public setImparted(value: Readonly<ImpartedMatter> | null): void {
-      const kept: ImpartedMatter = {};
+    public getPoured(): Readonly<BulkPayload> | null {
+      return this.imparted?.poured ?? null;
+    }
+
+    public setImparted(value: Readonly<ImpartedMatter> | null, poured?: Readonly<BulkPayload>): void {
+      const was = poured ?? this.imparted?.poured;
+      const kept: ImpartedMatter & { poured?: BulkPayload } = was ? { poured: { ...was } } : {};
       if (value?.formedToxins?.length) kept.formedToxins = value.formedToxins.map((t) => ({ ...t }));
       if (value?.dissolvedToxins?.length) kept.dissolvedToxins = value.dissolvedToxins.map((t) => ({ ...t }));
       if (value?.dissolvedAromatics?.length) {

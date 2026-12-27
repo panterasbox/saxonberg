@@ -15,6 +15,10 @@
 # SYRUP is the trade's, because somebody has to make it.
 class: /platform/idea/material/LiquidFood
 data:
+  # It freezes as its water does, at that share of what water gives up.
+  meltingPoint: 273
+  latentHeatOfFusion: 319000
+  castTemplate: /stuff/thing/frozen-food
   smells: [{ aroma: /base-library/aromas/living/wood, strength: 3 }]
   name: maple sap
   keywords: [maple-sap, sap, maple]

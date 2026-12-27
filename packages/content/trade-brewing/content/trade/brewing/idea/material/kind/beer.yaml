@@ -7,6 +7,10 @@
 abstract: true
 class: /platform/idea/material/LiquidFood
 data:
+  # It freezes as its water does, at that share of what water gives up.
+  meltingPoint: 273
+  latentHeatOfFusion: 307000
+  castTemplate: /stuff/thing/frozen-food
   # Nearly all of its water is free. What keeps it is the alcohol and the acid.
   waterActivity: 0.985
   thermalConductivity: 0.5

@@ -2,7 +2,7 @@
 # is cold. ⭐ The melting point is WATER's: what a batch freezes at is worked out
 # from the sugar in it (`Fusion.meltsAtK`), so this one sets near 271 K. Ice sits
 # at 273 and will not do it; salted ice will.
-class: /platform/idea/material/FrozenFood
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/food/milk/cream, strength: 80 }]
   name: sweet cream

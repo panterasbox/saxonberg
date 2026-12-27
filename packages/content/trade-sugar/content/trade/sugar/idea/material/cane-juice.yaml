@@ -33,6 +33,10 @@
 # does nothing.
 class: /platform/idea/material/LiquidFood
 data:
+  # It freezes as its water does, at that share of what water gives up.
+  meltingPoint: 273
+  latentHeatOfFusion: 277000
+  castTemplate: /stuff/thing/frozen-food
   smells: [{ aroma: /base-library/aromas/living/green, strength: 30 }]
   name: cane juice
   keywords: [cane-juice, juice]

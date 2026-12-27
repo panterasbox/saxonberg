@@ -4,6 +4,10 @@
 # ⭐ And it is food: it raises bread, and it puts the gas in a bottle of ginger beer.
 class: /platform/idea/material/LiquidFood
 data:
+  # It freezes as its water does, at that share of what water gives up.
+  meltingPoint: 273
+  latentHeatOfFusion: 281000
+  castTemplate: /stuff/thing/frozen-food
   smells: [{ aroma: /base-library/aromas/food/yeast, strength: 300 }]
   name: ale lees
   keywords: [ale, lees, barm]

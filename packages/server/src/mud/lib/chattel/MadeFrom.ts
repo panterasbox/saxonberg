@@ -88,7 +88,8 @@ export function MadeFromMixin<TBase extends MixinConstructor<Stuff>>(
     // the bar's run titled to whoever ordered the drink that first read
     // the tap — rung 3, the acting person where they stand), or a whole food
     // a portion is taken off, whose slice is as titled as it is
-    // (food-and-drink D69: a slice of somebody's pizza is theirs).
+    // (food-and-drink D69: a slice of somebody's pizza is theirs), or a vessel
+    // whose drink set in the cold (somebody's milk frozen is still theirs).
     // ⭐ And only of a thing not yet placed anywhere (controllers-are-io
     // D25): a class merely declaring the mould marker can name the maker
     // of what it just minted, never of a good already in the world.
@@ -98,6 +99,7 @@ export function MadeFromMixin<TBase extends MixinConstructor<Stuff>>(
           SecurityPolicies.FromMixin(Mixins.Mould),
           SecurityPolicies.FromMixin(Mixins.Plumbed),
           SecurityPolicies.FromMixin(Mixins.Portioned),
+          SecurityPolicies.FromMixin(Mixins.Thermal),
         ),
         SecurityPolicies.Custom(
           (_caller, target) =>

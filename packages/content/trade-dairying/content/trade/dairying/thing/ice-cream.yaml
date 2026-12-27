@@ -1,7 +1,7 @@
 # Ice cream — what sweet cream sets as. Its weight, its cook, its grade and what
 # is in it are the cream's, stamped as it sets; stirred while it set it is fine,
 # left alone a band poorer, and out of the cold it melts.
-class: /trade/dairying/thing/IceCream
+class: /platform/thing/FrozenFood
 data:
   shortDescription: batch of ice cream
   keywords: [ice-cream, "ice cream", cream, batch]

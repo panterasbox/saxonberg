@@ -1187,16 +1187,35 @@ re-freeze — the content phase pass drives a scope's loose contents, and a
 
 Both phase reads, a piece's (`Meltable.getMeltingPointK`) and a pool's, ask `Fusion.meltsAtK(makeup)`: the row's
 melting point less 1.86 K for every mole of particles in a kilogram of the water in it. Sugar is counted off the
-nutrient amounts, an ionic compound twice off its molar mass, and the drop stops at 21 K, salt's own limit. Only a **record**
-moves it: matter with none, and matter with no water in it (a metal, a glass) or whose water is not what melts (butter), melts where its row says. The sea, a
-bought brine and a syrup have rows and no record, so nothing about them changed.
+nutrient amounts, alcohol off the dose, an ionic compound twice off its molar mass, and the drop stops at 21 K, salt's own
+limit. With no record it is the row's own sugar and alcohol that count, for a row that freezes at water's 273 K. A row that says a lower
+point has counted what is in it (the sea, a bought brine); a metal, a glass, and butter, whose water is not what melts, go where their row says.
 
 - **Salted ice** (dairying's recipe) sits near 263 K: the ice above its new melting point melts a little and cools itself
   to it. Put in a shut icebox it is the coldest thing there, and so the air of it.
-- **Sweet cream** (`FrozenFood`) sets near 271 K, so in salted ice and not in plain.
-- **The grain is the hand's**: `stir` while it is setting stamps `nucleated`; a food that sets without it is a band poorer.
-- **A food that sets, and one that melts, is the same food**: maker, grade, load, pathogens and doses cross both ways
-  (`setFoodRecord` / `meltedFoodRecord`), or a freezer would launder a bad cream.
+- **Sweet cream** sets near 271 K, so in salted ice and not in plain.
+- **A food that sets, and one that melts, is the same food**: maker, grade, load, pathogens, doses and owner cross both ways
+  (`setFoodRecord` / `meltedFoodRecord`), and what a piece has no word for it keeps for the melt
+  (`Fresh.getPoured`), or a freezer would launder a bad cream.
+
+### ⭐⭐ Any drinkable food freezes (food-and-drink, review ruling, 2026-12-27)
+
+`LiquidFood` composes `Fusion`, so a drink's row says where it freezes (273 K, on the kind: dairy, fresh juice, must, wort,
+beer, wash, wine, soda), its latent heat by its share of water, and what it sets as. Milk sets near 272.7 K, juice a little under
+it, wine near 268.6.
+
+- **One frozen thing for all of them**, `/stuff/thing/frozen-food` (class `/platform/thing/FrozenFood`, a `Meltable`
+  `Provision`), named as it sets by what it is made of: *a block of frozen milk*. A material whose frozen form is a thing of
+  its own names that row instead (ice cream), so ⭐ a sorbet is two rows and no code: the syrup, and what it sets as.
+- **The grain is the hand's, for a food meant to be eaten set** (one with a row of its own): `stir` while it is setting stamps
+  `nucleated`, and without it it comes out a band poorer. Milk that froze in its pail is only milk that froze.
+- ⭐ **Where no block could stand, or a block would be the end of it, it stays put** (`staysInIt`): in a bottle, a keg or a skin,
+  which hold no things, in a setting pan, and in a vat whose batch is at work. It goes no colder than its freezing point, loses
+  nothing, and works on when it is warm. ⚠ Nothing says it is slush, and it still pours.
+- **An ordinary winter does not reach a pail.** Terminus's winter quarter averages 274 K and its coldest clear dawn 268.5. At that dawn,
+  held, a cup of milk is through in under two hours, a jug in about six, a ten-liter pail in about 57; a vat's ferment had stopped long before.
+- ⛔ Not these: spirits (`Spirit` is not a `LiquidFood`: at forty parts in a hundred nothing here is cold enough), a mixed drink and a
+  cooked blend (a stew, a soup: the generic bases state no freezing point), a potion, a syrup boiled down from sap or cane.
 
 ### ⭐ A body may author its own starting temperature
 
