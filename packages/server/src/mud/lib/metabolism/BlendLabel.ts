@@ -89,6 +89,9 @@ const FORMED_PORTION_KG = 0.4;
 /** The smallest uncovered share worth hearing the substance itself at. */
 const UNCOVERED_EPSILON = 1e-6;
 
+/** How burnt it is before the eye has it too, g/kg: what the tongue calls *faintly*, which is a quarter charred already. */
+const BURNT_SHOWS_G_PER_KG = 3;
+
 /** What nothing acid or alkaline is. */
 const NEUTRAL_PH = 7;
 /** How hard water and dry salt hold a pH, where flesh is 1: hardly at all. */
@@ -168,7 +171,7 @@ export class BlendLabel {
    * rich by the fat on its label.
    */
   private feltIn(material: Material): SensationTag[] {
-    const felt: SensationTag[] = MixinApi.hasMouthfeel(material) ? [...material.getSensations()] : [];
+    const felt: SensationTag[] = MixinApi.hasEdibility(material) ? [...material.getSensations()] : [];
     const dose = MixinApi.hasToxicity(material) ? material.getToxicity().find((t) => t.type === 'alcohol') : undefined;
     if (dose && dose.amount > 0) {
       felt.push({ type: KernelSensations.BURN, amount: dose.amount / MaterialApi.servingKgOf(material) });
@@ -240,6 +243,18 @@ export class BlendLabel {
       for (const tag of material.getTags()) if (!out.includes(tag)) out.push(tag);
     }
     return out;
+  }
+
+  /**
+   * ⭐ Black enough to SEE: what the tongue would call *burnt* and mean it, over
+   * all of it. The one record both read, so a dish cannot taste burnt and look well.
+   */
+  public isBurnt(): boolean {
+    let burnt = 0;
+    for (const { fraction, tastes } of this.notes()) {
+      for (const tag of tastes) if (tag.type === 'burnt') burnt += tag.amount * fraction;
+    }
+    return burnt >= BURNT_SHOWS_G_PER_KG;
   }
 
   /** Edible iff anything that went in was. */

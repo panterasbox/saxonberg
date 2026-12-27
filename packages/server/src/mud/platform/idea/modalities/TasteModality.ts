@@ -14,9 +14,8 @@
 
 import { Modality } from '../../../lib/perception/Modality';
 import { Smell, type SmellSourceRef } from '../../../lib/perception/Smell';
-import type { Flavor, TasteNote } from '../../../lib/perception/Flavor';
+import { TASTE_THRESHOLDS, type Flavor, type TasteNote } from '../../../lib/perception/Flavor';
 import { KernelSensations } from '../../../lib/perception/Sensation';
-import { TASTE_THRESHOLDS } from '../../../lib/material/Material';
 import type Material from '../../../lib/material/Material';
 import { DissolvedAromatics } from '../../../lib/metabolism/DissolvedAromatics';
 import { Freshness } from '../../../lib/material/Freshness';

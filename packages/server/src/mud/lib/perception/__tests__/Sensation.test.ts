@@ -18,7 +18,9 @@ import { Scent, Smell } from '../Smell';
 import type { TasteModality } from '../../../platform/idea/modalities/TasteModality';
 import RecipeCatalogue from '../../../platform/idea/catalogue/RecipeCatalogue';
 import LiquidFood from '../../../platform/idea/material/LiquidFood';
-import PungentHerb from '../../../platform/idea/material/PungentHerb';
+import CulinaryHerb from '../../../platform/idea/material/CulinaryHerb';
+import SolidFood from '../../../platform/idea/material/SolidFood';
+import TemplateApplier from '../../../platform/idea/TemplateApplier';
 import type Material from '../../material/Material';
 import { Recipe } from '../../craft/Recipe';
 import Provision from '../../../platform/thing/Provision';
@@ -165,7 +167,7 @@ describe('⭐⭐ what no row says twice', () => {
 
   it('⭐ a drop of chili goes a long way through a pot, and thins as it does', async () => {
     const chili = `${ROOT}/chili`;
-    const herb = makeStuffAtPath(() => new PungentHerb(), chili);
+    const herb = makeStuffAtPath(() => new CulinaryHerb(), chili);
     herb.setDensity(Quantity.of(1000, 'kg/m³'));
     await herb.setSensations([{ type: sensationPath('heat'), amount: 0.5 }]);
     const broth = matter('broth', () => new LiquidFood());
@@ -173,6 +175,32 @@ describe('⭐⭐ what no row says twice', () => {
     pot.setMakeup([{ materialPath: chili, fraction: 0.02 }]);
     expect(modality().flavorOf(pot).sensations).toEqual([{ type: sensationPath('heat'), ou: expect.closeTo(10, 6) }]);
     await expect(herb.setSensations([{ type: 'heat', amount: 1 }])).rejects.toThrow(/not a sensation path/);
+  });
+});
+
+describe('⭐⭐ any food may be felt, and any food may season', () => {
+  it('a plain solid food and a plain drink say so in their rows, and no class is named for it', async () => {
+    const row = async <T extends LiquidFood | SolidFood>(make: () => T, leaf: string, data: Record<string, unknown>): Promise<T> => {
+      const m = makeStuffAtPath(make, `${ROOT}/${leaf}`) as unknown as T;
+      await makeStuff(() => new TemplateApplier()).apply(m as never, { name: leaf, ...data }, { mode: 'mint' });
+      return m;
+    };
+    const berry = await row(() => new SolidFood(), 'berry', {
+      sensations: [{ type: sensationPath('dry'), amount: 1.5 }],
+      pinch: { word: 'spoonful', grams: 15 },
+    });
+    const cordial = await row(() => new LiquidFood(), 'cordial', {
+      sensations: [{ type: sensationPath('fizz'), amount: 6 }],
+      pinch: { word: 'splash', grams: 5 },
+    });
+    expect(modality().flavorOf(piece(`${ROOT}/berry`)).sensations[0]).toMatchObject({ type: sensationPath('dry') });
+    expect(modality().flavorOf(piece(`${ROOT}/cordial`)).sensations[0]).toMatchObject({ type: sensationPath('fizz') });
+    expect(berry.getPinch()).toMatchObject({ word: 'spoonful', grams: 15 });
+    expect(cordial.getPinch()).toMatchObject({ word: 'splash', grams: 5 });
+    // …and one that says nothing does nothing, and nobody seasons with it.
+    const plain = await row(() => new SolidFood(), 'turnip', {});
+    expect([plain.getSensations(), plain.getPinch()]).toEqual([[], null]);
+    expect(() => plain.setPinch({ word: 'fistful', grams: 1 })).toThrow(/a pinch is/);
   });
 });
 

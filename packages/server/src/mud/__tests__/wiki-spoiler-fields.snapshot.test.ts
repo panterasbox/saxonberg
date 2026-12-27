@@ -237,9 +237,9 @@
  *     knowledge gate; a published curve is inquiry-slate's.
  *
  * **Food and drink (through W9).**
- *   - `PinchMixin.pinch` and `Recipe.pinch` — level 0: how much of it a hand
+ *   - `EdibilityMixin.pinch` and `Recipe.pinch` — level 0: how much of it a hand
  *     takes is what your own hand does the first time you `season` anything.
- *   - `MouthfeelMixin.sensations` — `spoiler: 1, spoilerName: 0`, the tag
+ *   - `EdibilityMixin.sensations` — `spoiler: 1, spoilerName: 0`, the tag
  *     `tastes` carries: that a pepper does something to a mouth is public, and
  *     how much is for the mouth to find.
  *   - `Recipe.stages`, `.portions`, `.portionNoun`, `.portionKg` — 1, as the

@@ -10,7 +10,7 @@
  * A row states its `threshold` (g/kg at which a mouth first notices), the
  * hedonic curve the tastes and smells use, the words it is said in, and
  * whether a mouth grows used to it. A material states which it brings and how
- * much (`MouthfeelMixin`); two are worked out from what a row already says
+ * much (`EdibilityMixin.sensations`); two are worked out from what a row already says
  * ({@link KernelSensations}), and two are the food's own temperature.
  */
 

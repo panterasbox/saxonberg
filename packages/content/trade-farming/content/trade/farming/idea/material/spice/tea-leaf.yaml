@@ -1,7 +1,6 @@
 # Black tea, dry in the tin. Chewed it is bitter, and it dries your mouth like a
 # cork: the tannin. ⭐ What a cup does with it is take a third and leave the rest.
 extends: /trade/farming/idea/material/kind/spice
-class: /platform/idea/material/PungentHerb
 data:
   name: black tea
   keywords: [tea, leaf, leaves, "tea leaves", "black tea"]

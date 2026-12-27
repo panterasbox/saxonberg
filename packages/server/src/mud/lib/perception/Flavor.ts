@@ -11,12 +11,66 @@
  * perception runs close to linear (Stevens exponent near 1), where smell is
  * strongly compressive, so a pinch and a handful are far apart on the tongue.
  *
+ * ⭐ The tongue's own closed list lives here, with where each taste is first
+ * noticed and how it is taken: physiology, and no material's.
+ *
  * What a mouth FEELS (heat, cool, dryness, fizz, burn, richness, a food's own
  * temperature) rides beside the tastes, on the same scale and in the row's own
  * words (`Sensation`).
  */
 
+import type { HedonicCurve } from './Aroma';
 import type { Scent, Smell } from './Smell';
+
+/**
+ * The five basic tastes — the physiology's own closed list, and the whole
+ * authored flavour vocabulary. Everything a player reads about how a dish
+ * tastes is DERIVED from these plus what went into it; nothing anywhere
+ * authors a per-dish flavour string.
+ */
+export const BASIC_TASTES: readonly string[] = [
+  'sweet',
+  'salty',
+  'sour',
+  'bitter',
+  'umami',
+];
+
+/** A taste a substance carries: `amount` in g/kg of the substance. */
+export interface TasteTag {
+  type: string;
+  amount: number;
+}
+
+/**
+ * Detection thresholds, g/kg: order-of-magnitude literature figures. They are
+ * why a little bitter cuts through a lot of sugar. Physiology, closed with the
+ * list they extend. ⭐ `burnt` is the one word a tongue has that no substance
+ * may author: only heat puts it there (a `charring` change's gain, D15).
+ */
+export const TASTE_THRESHOLDS: Readonly<Record<string, number>> = {
+  sweet: 5,
+  salty: 1,
+  sour: 0.5,
+  bitter: 0.005,
+  umami: 0.3,
+  burnt: 1,
+};
+
+/**
+ * How a human tongue takes each taste, in log10 of its multiple of threshold.
+ * Past its peak a pleasant taste turns: too salty reads badly to nearly
+ * everyone. Bitter has no peak; it only gets worse. A species may override
+ * any of them (`Species.palate`), which is the grain and not the law.
+ */
+export const TASTE_HEDONICS: Readonly<Record<string, HedonicCurve>> = {
+  sweet: { peak: 1.5, width: 1.5, valence: 1 },
+  salty: { peak: 0.8, width: 1, valence: 1, spoils: true },
+  sour: { peak: 0.6, width: 1, valence: 1 },
+  umami: { peak: 1.2, width: 1.5, valence: 1 },
+  bitter: { peak: 0, width: 3, valence: -1 },
+  burnt: { peak: 0, width: 2, valence: -1 },
+};
 
 /** One of the five tastes and how far past its threshold it stands. */
 export interface TasteNote {

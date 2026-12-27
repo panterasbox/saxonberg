@@ -17,14 +17,13 @@ import Thing from '../../../../thing/Thing';
 import SolidFood from '../../../material/SolidFood';
 import LiquidFood from '../../../material/LiquidFood';
 import EdibleSalt from '../../../material/EdibleSalt';
-import Condiment from '../../../material/Condiment';
 import type Material from '../../../../../lib/material/Material';
 import type { CompositionEntry } from '../../../../../lib/material/Material';
 import type { BulkPayload } from '../../../../../lib/bulk/Bulkable';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import Location from '../../../../../lib/place/Location';
 import { BlendLabel } from '../../../../../lib/metabolism/BlendLabel';
-import { PinchMeasure } from '../../../../../lib/material/Pinch';
+import { PinchMeasure } from '../../../../../lib/material/PinchMeasure';
 import { Recipe } from '../../../../../lib/craft/Recipe';
 import { Quantity } from '../../../../../lib/quantity';
 import { BulkableApi } from '../../../../../api/bulk';
@@ -143,7 +142,7 @@ beforeEach(async () => {
   const salt = material(`${M}salt`, () => new EdibleSalt(), 'salt', 2160);
   salt.setPinch({ word: 'pinch', grams: 2 });
   salt.setTastes([{ type: 'salty', amount: 1000 }]);
-  material(`${M}vinegar`, () => new Condiment(), 'wine vinegar', 1010).setPinch({ word: 'splash', grams: 5 });
+  material(`${M}vinegar`, () => new LiquidFood(), 'wine vinegar', 1010).setPinch({ word: 'splash', grams: 5 });
   await makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/catalogue/RecipeCatalogue').warm();
   room = makeStuff(() => new Location());
   ({ me } = makeBody());
@@ -206,6 +205,14 @@ describe('⭐⭐ a pinch into a dish', () => {
     const { makeup } = slotOf(glass).getPayload()!;
     expect(makeup!.map((e) => e.materialPath).sort()).toEqual([`${M}salt`, `${M}water`]);
     expect(share(makeup, 'water') * kgOf(glass)).toBeCloseTo(0.32, 9);
+  });
+
+  it('⭐ a plain food whose row says how much a hand takes of it seasons like any other', async () => {
+    material(`${M}berry`, () => new SolidFood(), 'berry').setPinch({ word: 'spoonful', grams: 15 });
+    const bowl = stew();
+    await season(bowl, 'berry', piece(makeStuff(() => new Provision()), 'dried berry', `${M}berry`, 0.1));
+    expect(self).toEqual(['You add a spoonful of berry to the stew.']);
+    expect(share(slotOf(bowl).getPayload()!.makeup, 'berry') * kgOf(bowl)).toBeCloseTo(0.015, 9);
   });
 
   it('the last of the sack goes in, and then there is none', async () => {

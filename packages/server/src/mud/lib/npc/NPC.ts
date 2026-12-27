@@ -1150,7 +1150,7 @@ export class NPC extends NPCBase {
         let meal = true;
         if (fare.kind === 'good') {
           const material = MixinApi.isTangible(fare.good) ? fare.good.getMaterial() : null;
-          if (!material || MixinApi.hasPinch(material) || (await this.wouldDecline(fare.good))) continue;
+          if (!material || (MixinApi.hasEdibility(material) && material.getPinch() !== null) || (await this.wouldDecline(fare.good))) continue;
           await self.settleMouthful(fare.good);
           dish = self.dishOf(fare.good);
           flavor = taste.flavorOf(fare.good);

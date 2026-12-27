@@ -41,7 +41,7 @@ import type { EngagementStartedNote } from "@saxonberg/types";
  */
 export type EatOutcome =
   | { ok: false; reason: 'not-edible' | 'too-full' | 'not-an-eater' }
-  /** One thing at a time; `what` is the one they are at. */
+  /** One thing at a time; `what` is the one they are at (`DiningMixin`). */
   | { ok: false; reason: 'already-eating'; facts: { what: string } }
   /** The body's own words for why nothing goes in by mouth now. */
   | { ok: false; reason: 'airway'; line: string }
@@ -62,9 +62,12 @@ export type EatOutcome =
       utensil: UtensilKind | null;
       /** Hot, and hurried: it burned their tongue. Its words, after *the*. */
       burnt?: string;
-      /** ⭐ They sat down to it: only the first bite is gone, and this says so. */
+      /** ⭐ They sat down to it (`DiningMixin`): only the first bite is gone, and this says so. */
       meal?: EngagementStartedNote;
     };
+
+/** Why nothing of it was eaten. */
+export type NotEaten = Extract<EatOutcome, { ok: false }>;
 
 /** How a body goes about eating. */
 export interface EatOptions {
@@ -72,15 +75,6 @@ export interface EatOptions {
   quick?: boolean;
   /** They named what to eat it with, rather than taking whatever is in reach. */
   askedWith?: boolean;
-}
-
-/** What somebody is in the middle of eating. */
-export interface MealView {
-  food: Stuff;
-  /** *a slice of red pizza*. */
-  named: string;
-  /** …and after *the*. */
-  noun: string;
 }
 
 /** The public surface: the eater's act. */
@@ -92,20 +86,19 @@ export interface Eating {
    * refuses it, and nothing is lost. The first clean utensil among `utensils` is used and dirtied; eating leaves
    * crumbs on the floor, and grease on bare fingers (cleanliness D6).
    *
-   * ⭐ Somebody who sits down to it eats a bite at a time ({@link sitDownTo}),
-   * and it asks room for the first bite only: they may fill up partway.
+   * ⭐ All of it, at once: this is the plain act, and an animal's. A person who
+   * sits down to it takes it a bite at a time (`DiningMixin`).
    */
   eat(food: Stuff, utensils?: readonly Stuff[], opts?: EatOptions): Promise<EatOutcome>;
   /** One sitting's share of `food`, and what a sentence calls it; `null` for what is no food. */
   helpingOf(food: Stuff): Helping | null;
+  /** What they would be eating of `food`, or why nothing of it goes in: the first half of {@link eat}. */
+  askFor(food: Stuff): Promise<{ ok: true; helping: Helping } | NotEaten>;
   /**
-   * Whether this body takes `helping` a bite at a time, and has begun to; `null`
-   * for one that eats it at once.
-   * @hook A body that acts and can sit does (`DiningMixin`); chain `super`.
+   * The other half: eat of it, all of it `atOnce` or the first bite of a meal.
+   * Tasted once, whole, and touched, spilled and dirtied for either way.
    */
-  sitDownTo(helping: Helping, opts: EatOptions): EngagementStartedNote | null;
-  /** What it is in the middle of eating. @hook As {@link sitDownTo}. */
-  currentMeal(): MealView | null;
+  partake(helping: Helping, utensils: readonly Stuff[], opts: EatOptions, atOnce: boolean): Promise<EatOutcome>;
 }
 
 export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
@@ -148,14 +141,6 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
               { kind: DirtKinds.GREASE, amount: 0.03, where: 'hands' },
             ],
       );
-    }
-
-    public sitDownTo(_helping: Helping, _opts: EatOptions): EngagementStartedNote | null {
-      return null;
-    }
-
-    public currentMeal(): MealView | null {
-      return null;
     }
 
     public helpingOf(food: Stuff): Helping | null {
@@ -238,46 +223,54 @@ export function EatingMixin<TBase extends MixinConstructor>(Base: TBase) {
       utensils: readonly Stuff[] = [],
       opts: EatOptions = {},
     ): Promise<EatOutcome> {
+      const asked = await this.askFor(food);
+      return asked.ok ? this.partake(asked.helping, utensils, opts, true) : asked;
+    }
+
+    public async askFor(food: Stuff): Promise<{ ok: true; helping: Helping } | NotEaten> {
       const self = this as unknown as Stuff & Metabolic;
       // ⭐ A made body runs on no food, and has no mouth for it.
       if (MixinApi.isOrganism(self) && self.isMadeBody()) return { ok: false, reason: 'not-an-eater' };
-      const at = this.currentMeal();
-      if (at !== null) return { ok: false, reason: 'already-eating', facts: { what: at.noun } };
       // ⭐ Under the water nothing goes in by mouth but the water (D29).
       const ingest = self.canIngest();
       if (!ingest.ok) return { ok: false, reason: 'airway', line: ingest.line };
-      const roomFor = (litres: number): boolean => self.roomFor('solid') >= litres - 1e-9;
       // ⭐ The mouthful is the palate's (mind D14) — the same read `drink`
       // takes, once the body has room for it: a refusal teaches it nothing.
-      const palate = MixinApi.isPalate(self) ? self : null;
-      await palate?.settleMouthful(food);
+      if (MixinApi.isPalate(self)) await self.settleMouthful(food);
       const helping = this.helpingOf(food);
-      if (helping === null) return { ok: false, reason: 'not-edible' };
-      // Sitting to it takes only room for the first bite; at once, for it all.
-      const bites = helping.bites();
-      const meal = roomFor(helping.facts.litres / bites) ? this.sitDownTo(helping, opts) : null;
-      if (meal === null && !roomFor(helping.facts.litres)) return { ok: false, reason: 'too-full' };
+      return helping === null ? { ok: false, reason: 'not-edible' } : { ok: true, helping };
+    }
+
+    public async partake(
+      helping: Helping,
+      utensils: readonly Stuff[],
+      opts: EatOptions,
+      atOnce: boolean,
+    ): Promise<EatOutcome> {
+      const self = this as unknown as Stuff & Metabolic;
+      const share = atOnce ? 1 : 1 / helping.bites();
+      const { eaten, food, foodName, fromDish, litres, named, noun } = helping.facts;
+      if (self.roomFor('solid') < litres * share - 1e-9) return { ok: false, reason: 'too-full' };
       // The one read of it, whole: how it tastes, and what it teaches.
+      const palate = MixinApi.isPalate(self) ? self : null;
       const savor = palate?.takeMouthful(food) ?? null;
       // ⭐ What comes in a dish wants a spoon or a fork. Bread, a slice, a cookie
       // or an apple is held, and leaves nothing to wash, unless they ask.
-      const utensil = helping.facts.fromDish || opts.askedWith ? this.claimUtensil(utensils) : null;
+      const utensil = fromDish || opts.askedWith ? this.claimUtensil(utensils) : null;
       // Fingers in the food: what they carry goes in with them, for whoever is next.
       if (utensil === null && MixinApi.isHygienic(self)) self.touchFood(food);
       // Read while it is still in the bowl, and after it has been tasted.
-      const burnt = meal === null && palate?.scaldTongue(food) === true;
-      const { eaten, foodName, fromDish, noun } = helping.facts;
-      await helping.swallow(self, meal === null ? 1 : 1 / bites, meal === null);
+      const burnt = atOnce && palate?.scaldTongue(food) === true;
+      await helping.swallow(self, share, atOnce);
       this.leaveCrumbs(utensil !== null);
       return {
         ok: true,
         fromDish,
-        what: meal === null ? eaten : helping.facts.named,
+        what: atOnce ? eaten : named,
         foodName,
         utensil,
         ...(savor && palate ? { savor, hungerHelped: palate.hungerRaises() } : {}),
         ...(burnt ? { burnt: noun } : {}),
-        ...(meal === null ? {} : { meal }),
       };
     }
   };

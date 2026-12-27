@@ -164,7 +164,8 @@ culture (uses and lore live in rows) · the leaves are the fragile, cheap part.
 authored "not applicable" (arm c) and a key the class does not declare (arm b — the applier drops
 undeclared keys silently, which is how `chemistry:` sat dead on 43 rows). A capability a class
 composes but a row has not authored yet is a **data gap**, counted per pack by arm (d) and
-ratcheted down by the trades that own the rows.
+ratcheted down by the trades that own the rows. ⭐ What a mouth feels (`sensations`) and what a hand seasons with
+(`pinch`) are the two a food may state and whose blank is a true answer, so the gate passes them over.
 
 **The test for an author** — does a new material need code? No, if an existing material class fits (one
 row); one class in the author's own pack if it needs a capability its class lacks (arcana's

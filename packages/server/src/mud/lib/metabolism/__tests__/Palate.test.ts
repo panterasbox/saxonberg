@@ -9,7 +9,7 @@ import { soilBody } from '../../cleanliness/__tests__/soil-fixtures';
 import { installAromas, aromaPath } from '../../perception/__tests__/aroma-fixtures';
 import { seedKernelContentStore } from '../../security/__tests__/test-setup';
 import { Smell } from '../../perception/Smell';
-import { TASTE_THRESHOLDS } from '../../material/Material';
+import { TASTE_THRESHOLDS } from '../../perception/Flavor';
 import { StuffApi } from '../../../api/stuff';
 import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../quantity';

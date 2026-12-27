@@ -43,7 +43,7 @@ import type { ActRefusal } from './ActPlan';
 import type { BuildContribution } from './ManualBuild';
 import type { Ingredient, SlotMatter } from './Ingredient';
 import { RecipeSlot, type RecipeInputSlot } from './RecipeSlot';
-import { PinchMeasure } from '../material/Pinch';
+import { PinchMeasure } from '../material/PinchMeasure';
 import type { FieldMeta } from '../mixin';
 import type { StoredDocument } from '../document/StoredDocument';
 import type { Stuff } from '../stuff/Stuff';

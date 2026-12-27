@@ -2,7 +2,6 @@
 # fire, which is why the sting is in the mouth and not in the sack; and heat
 # undoes it, so a mustard sauce is never boiled.
 extends: /trade/farming/idea/material/kind/spice
-class: /platform/idea/material/PungentHerb
 data:
   name: mustard seed
   keywords: [mustard, "mustard seed"]

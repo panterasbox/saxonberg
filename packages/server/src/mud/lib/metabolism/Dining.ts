@@ -29,7 +29,7 @@ import type { EngagementStartedNote } from '@saxonberg/types';
 import type { CombatHookContext } from '../combat/CombatHookContext';
 import type { ActRefusal } from '../craft/ActPlan';
 import type { BeatOccurrence, DetectedBeat } from '../narrative/Beat';
-import type { Eating, EatOptions, MealView } from './Eating';
+import type { Eating, EatOptions, EatOutcome } from './Eating';
 import type { Metabolic } from './Metabolic';
 import type { Engaged } from '../activity/Engaged';
 import type { Combatant } from '../combat/Combatant';
@@ -71,6 +71,15 @@ export type OfferTerms = { ok: true; named: string; noun: string } | OfferRefusa
 /** What came of it. */
 export type OfferAnswer = 'taken' | 'refused' | 'unanswered';
 
+/** What somebody is in the middle of eating. */
+export interface MealView {
+  food: Stuff;
+  /** *a slice of red pizza*. */
+  named: string;
+  /** …and after *the*. */
+  noun: string;
+}
+
 /** One meal, as company reads it: where, at what, and when. */
 interface Sitting {
   place: string;
@@ -92,6 +101,10 @@ export interface Dining extends Eating {
    * @hook A person at a keyboard is asked; an `NPC` decides for itself.
    */
   wouldTake(food: Stuff, from: Stuff, named: string): Promise<OfferAnswer>;
+  /** What they are in the middle of eating, a bite at a time; `null` for nobody's meal. */
+  currentMeal(): MealView | null;
+  /** They sit to `helping`, and have begun to; `null` for somebody who takes it at once. */
+  sitDownTo(helping: Helping, opts: EatOptions): EngagementStartedNote | null;
   /** They stop eating, whatever the reason, and leave what is left. */
   leaveMeal(): void;
   /** They laid `board` for so many, and keep it in mind until a meal is had there. */
@@ -134,7 +147,7 @@ function dial(key: string, fallback: number): number {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DinerBase<T> = abstract new (...args: any[]) => T;
 
-// mixin-order: outside EatingMixin -- sitDownTo, currentMeal: this layer wraps the inner one's
+// mixin-order: outside EatingMixin -- eat: this layer decides whether it is a meal, around the inner one's act
 // mixin-order: outside CombatantMixin -- onSessionEntered: this layer wraps the inner one's
 export function DiningMixin<
   TBase extends DinerBase<Stuff & Eating & Metabolic & Engaged & Posed & Combatant>,
@@ -170,9 +183,9 @@ export function DiningMixin<
       return places === sat + 1;
     }
 
-    public override currentMeal(): MealView | null {
+    public currentMeal(): MealView | null {
       const at = this.getEngagementByType(MEAL_TYPE);
-      if (!(at instanceof MealEngagement)) return super.currentMeal();
+      if (!(at instanceof MealEngagement)) return null;
       const { food, named, noun } = at.helping.facts;
       return { food, named, noun };
     }
@@ -182,12 +195,30 @@ export function DiningMixin<
     }
 
     /**
-     * ⭐ Sitting is all it takes, on anything: a chair, a floor, the ground. In
-     * the saddle, on their feet or in a hurry it goes down at once; and so it
-     * does for somebody whose hands are full, which is no reason to go hungry.
+     * One thing at a time. ⭐ Somebody who sits down to it needs room for the
+     * first bite only, and may fill up partway; for anybody else it is the plain
+     * act beneath, all of it at once.
      */
-    public override sitDownTo(helping: Helping, opts: EatOptions): EngagementStartedNote | null {
-      if (opts.quick === true || this.getPosture() !== Postures.Sit) return super.sitDownTo(helping, opts);
+    public override async eat(food: Stuff, utensils: readonly Stuff[] = [], opts: EatOptions = {}): Promise<EatOutcome> {
+      const at = this.currentMeal();
+      if (at !== null) return { ok: false, reason: 'already-eating', facts: { what: at.noun } };
+      const asked = await this.askFor(food);
+      if (!asked.ok) return asked;
+      const { helping } = asked;
+      const firstBite = helping.facts.litres / helping.bites();
+      const meal = this.roomFor('solid') >= firstBite - 1e-9 ? this.sitDownTo(helping, opts) : null;
+      if (meal === null) return super.eat(food, utensils, opts);
+      const eaten = await this.partake(helping, utensils, opts, false);
+      return eaten.ok ? { ...eaten, meal } : eaten;
+    }
+
+    /**
+     * ⭐ Sitting is all it takes, on anything: a chair, a floor, the ground. In
+     * the saddle, on their feet or in a hurry it goes down at once (`null`); and
+     * so it does for somebody whose hands are full, which is no reason to go hungry.
+     */
+    public sitDownTo(helping: Helping, opts: EatOptions): EngagementStartedNote | null {
+      if (opts.quick === true || this.getPosture() !== Postures.Sit) return null;
       const food = helping.facts.food;
       const hungry = this.isHungry();
       const averse = this.averseTo(food);
@@ -211,7 +242,7 @@ export function DiningMixin<
           },
         }),
       );
-      if (!started.ok || started.status === 'completed-sync') return super.sitDownTo(helping, opts);
+      if (!started.ok || started.status === 'completed-sync') return null;
       this._sitting = sitting;
       return started.note;
     }

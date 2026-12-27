@@ -2,7 +2,6 @@
 # are capsaicin, and a mouth feels one part in a million. ⭐ No heat takes that
 # away: a chili is as hot after an afternoon in the pot as before.
 extends: /trade/farming/idea/material/kind/spice
-class: /platform/idea/material/PungentHerb
 data:
   name: chili
   keywords: [chili, chilies, "chili pepper"]

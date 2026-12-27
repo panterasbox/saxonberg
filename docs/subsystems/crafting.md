@@ -737,9 +737,9 @@ roast), baking's `Loaf`, the dairy's `Wheel`. Not `Provision`: an egg would answ
 
 `season <food> with <seasoning>` (`platform/cmd/crafting/season.yaml`, conferred by `EatingMixin`, so every person has it
 anywhere) → `SeasonController` → `CraftingApi.season` → `seasonImpl`. The measure is the seasoning's own: a material
-states `pinch: { word: pinch | spoonful | splash, grams }` through `PinchMixin` (`lib/material/Pinch.ts`), and a made
-dish with no material of its own states the same key on its **recipe** (`Recipe.getPinch`). What states none is no
-seasoning.
+states `pinch: { word: pinch | spoonful | splash, grams }` (`EdibilityMixin.pinch`, a `PinchMeasure`), and a made
+dish with no material of its own states the same key on its **recipe** (`Recipe.getPinch`). ⭐ Any food may state one, and
+one that states none is no seasoning: a new seasoning is a row.
 
 - **One pinch, three carriers.** A pool (a bowl, a glass, a pot of stew), a piece (a loaf with all its slices, a cut, one
   slice), and a pot **still being filled**, where the pinch goes into the heaviest thing banked

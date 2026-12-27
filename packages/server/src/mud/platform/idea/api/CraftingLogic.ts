@@ -57,7 +57,7 @@ import type {
 } from '../../../lib/craft/Recipe';
 import { RecipeSlot } from '../../../lib/craft/RecipeSlot';
 import { MakeupFold } from '../../../lib/material/MakeupFold';
-import type { PinchMeasure } from '../../../lib/material/Pinch';
+import type { PinchMeasure } from '../../../lib/material/PinchMeasure';
 import { Ingredient, type SlotMatter } from '../../../lib/craft/Ingredient';
 import { Template } from '../../../lib/stuff/Template';
 import {
@@ -4084,7 +4084,7 @@ async function pinchOf(thing: Stuff, recipes: RecipeCatalogue): Promise<PinchOf 
   const offer = new Ingredient(thing, material, slot);
   const measure = offer.blended
     ? recipes.getRecipe(slot?.getPayload()?.recipeId ?? '')?.getPinch() ?? null
-    : MixinApi.hasPinch(material) ? material.getPinch() : null;
+    : MixinApi.hasEdibility(material) ? material.getPinch() : null;
   if (measure === null) return null;
   const units = MixinApi.isStackable(thing) ? thing.getQuantity() : 1;
   const there = slot !== null

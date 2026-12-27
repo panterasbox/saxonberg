@@ -506,9 +506,7 @@ export const Mixins = {
   Degradation: 'DegradationMixin',
   Edibility: 'EdibilityMixin',
   // It is felt in the mouth: a fizz, a dryness, a cool, a heat (food-and-drink D16).
-  Mouthfeel: 'MouthfeelMixin',
   // It is added by the pinch: a seasoning (food-and-drink D32).
-  Pinch: 'PinchMixin',
   Toxicity: 'ToxicityMixin',
   // What a wall of it gives what it holds — a leach, an aroma (matter-model-overlaps D11).
   Extraction: 'ExtractionMixin',

@@ -6,7 +6,7 @@
 import '../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import SolidFood from '../../../platform/idea/material/SolidFood';
-import Condiment from '../../../platform/idea/material/Condiment';
+import LiquidFood from '../../../platform/idea/material/LiquidFood';
 import EdibleSalt from '../../../platform/idea/material/EdibleSalt';
 import Water from '../../../platform/idea/material/Water';
 import Provision from '../../../platform/thing/Provision';
@@ -30,7 +30,7 @@ const BASE = 10_000_000;
 let now = BASE;
 const mat = (leaf: string): Material => StuffApi.findByTemplatePath<Material>(M + leaf)!;
 
-function food(leaf: string, make: () => SolidFood | Condiment, ph: number, sour = 0, aw = 0.98): void {
+function food(leaf: string, make: () => SolidFood | LiquidFood, ph: number, sour = 0, aw = 0.98): void {
   makeStuffAtPath(() => {
     const m = make();
     m.setName(leaf);
@@ -69,7 +69,7 @@ describe('acid', () => {
     food('beef', () => new SolidFood(), 7);
     food('lemon', () => new SolidFood(), 2.3, 55);
     food('bread', () => new SolidFood(), 5.4, 0, 0.95);
-    food('vinegar', () => new Condiment(), 2.5, 50, 0.97);
+    food('vinegar', () => new LiquidFood(), 2.5, 50, 0.97);
     makeStuffAtPath(() => { const m = new Water(); m.setName('water'); return m; }, `${M}water`);
     makeStuffAtPath(() => { const m = new EdibleSalt(); m.setName('salt'); return m; }, `${M}salt`);
   });

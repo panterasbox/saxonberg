@@ -19,7 +19,7 @@ import { Creature } from '../../../../../lib/creature/Creature';
 import Place from '../../../../../lib/stuff/Place';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import SolidFood from '../../../material/SolidFood';
-import BracingDrink from '../../../material/BracingDrink';
+import LiquidFood from '../../../material/LiquidFood';
 import Provision from '../../../../thing/Provision';
 import Receptacle from '../../../../thing/Receptacle';
 import { BulkableApi } from '../../../../../api/bulk';
@@ -86,7 +86,7 @@ beforeEach(async () => {
   bread.setName('bread');
   bread.setDensity(Quantity.of(1000, 'kg/m³'));
   bread.setTastes([{ type: 'sweet', amount: 60 }]);
-  const soda = makeStuffAtPath(() => new BracingDrink(), '/stuff/idea/material/_test/soda');
+  const soda = makeStuffAtPath(() => new LiquidFood(), '/stuff/idea/material/_test/soda');
   soda.setName('soda');
   soda.setDensity(Quantity.of(1000, 'kg/m³'));
   soda.setTastes([{ type: 'sweet', amount: 60 }]);

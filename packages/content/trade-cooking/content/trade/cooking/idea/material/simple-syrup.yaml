@@ -9,6 +9,8 @@ data:
   density: 1300
   thermalConductivity: 0.4
   specificHeat: 3000
+  # Half of it is water, and the water is all that boils.
+  latentHeatOfVaporization: 1130000
   # ⭐ The basic tastes (closed five-word set). Nothing authors what a
   # DISH tastes like — `taste` derives that from what went in, projected
   # through the taster's own palate. See docs/subsystems/crafting.md.

@@ -1,7 +1,6 @@
 # Ginger, fresh. The fire in it is gingerol, and the pot tames it: an hour at
 # the boil and what is left is warm and nearly sweet.
 extends: /stuff/idea/material/kind/vegetable
-class: /platform/idea/material/PungentHerb
 data:
   name: ginger
   keywords: [ginger, root]

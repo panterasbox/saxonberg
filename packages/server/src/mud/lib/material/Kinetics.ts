@@ -94,7 +94,7 @@ import type { Piecewise } from '../Trajectory';
 import type { OdorTag } from '../perception/Aroma';
 import { AROMA_PATH_SHAPE } from '../perception/Aroma';
 import { SENSATION_PATH_SHAPE, type SensationTag } from '../perception/Sensation';
-import { TASTE_THRESHOLDS, type TasteTag } from './Edibility';
+import { TASTE_THRESHOLDS, type TasteTag } from '../perception/Flavor';
 
 /** The exponential rate law — a dose to completion. */
 export interface KineticDoseLaw {

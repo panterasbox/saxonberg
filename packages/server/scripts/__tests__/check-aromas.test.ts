@@ -75,14 +75,14 @@ describe('lint:aromas', () => {
     pack('trade-x', ['base-library']);
     write('base-library/content/sensations/heat.yaml', 'threshold: 1\n');
     const HEAT = '/base-library/sensations/heat';
-    const row = (path: string, cls = '/platform/idea/material/BracingDrink') =>
+    const row = (path: string, cls = '/platform/idea/material/LiquidFood') =>
       material(`  sensations: [{ type: ${path}, amount: 1 }]`, cls);
     write('trade-x/content/stuff/idea/material/x.yaml', row(HEAT));
     expect(checkAromas(root)).toEqual([]);
     write('trade-x/content/stuff/idea/material/x.yaml', row(`${HEAT}s`));
     expect(checkAromas(root).join()).toMatch(/heats', which is not a sensation document's path/);
-    write('trade-x/content/stuff/idea/material/x.yaml', row(HEAT, '/platform/idea/material/LiquidFood'));
-    expect(checkAromas(root).join()).toMatch(/cannot hold one; name a class that composes Mouthfeel/);
+    write('trade-x/content/stuff/idea/material/x.yaml', row(HEAT, '/platform/idea/material/Dirt'));
+    expect(checkAromas(root).join()).toMatch(/cannot hold one: a mouth feels a food/);
     write(
       'trade-x/content/stuff/idea/material/x.yaml',
       material(`  kinetics: [{ key: k, flavor: { gains: [{ sensation: ${HEAT}x, amount: 1 }] } }]`),

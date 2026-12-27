@@ -2,7 +2,7 @@
 # naturally carbonated, medieval-exact. Carbonation is a material-level
 # fact the ferment produced (D11: no kernel code may test how it got
 # fizzy); the `ale` tag keeps every ale recipe serving it.
-class: /platform/idea/material/BracingDrink
+class: /platform/idea/material/LiquidFood
 data:
   # As any beer's: nearly all of its water is free.
   waterActivity: 0.985

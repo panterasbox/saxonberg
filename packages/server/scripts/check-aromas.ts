@@ -232,8 +232,8 @@ export function checkAromas(
       findings.push(`${row.path}: authors burning, but its class ${cls || '(none)'} does not burn; name a kind that composes Combustion`);
     }
     const tastes = data.tastes;
-    if ('sensations' in data && !composesMixin(cls, 'MouthfeelMixin', roots)) {
-      findings.push(`${row.path}: authors sensations, but its class ${cls || '(none)'} cannot hold one; name a class that composes Mouthfeel`);
+    if ('sensations' in data && !composesMixin(cls, 'EdibilityMixin', roots)) {
+      findings.push(`${row.path}: authors sensations, but its class ${cls || '(none)'} cannot hold one: a mouth feels a food (Edibility)`);
     }
     if (Array.isArray(tastes)) {
       for (const t of tastes) {

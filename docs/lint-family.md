@@ -223,7 +223,8 @@ P34–P36); lib-statics names catalogue and logic singletons and refuses
   dead on 43 rows); (c) no row authors a capability at "not applicable" (a child clearing its
   parent's value excepted); (d) **census, then ratchet** on the data gaps — capability fields a
   material class composes that a row has not authored yet, printed per pack (`--gaps`), may fall and never
-  rise.
+  rise. ⭐ Two fields are passed over, `sensations` and `pinch` (`ABSENCE_IS_THE_ANSWER`): a turnip has no fizz and
+  nobody seasons with it, so leaving them out is the answer. The list is closed; a figure nobody has looked up is a gap.
 - ⭐⭐ **`lint:closed-vocabularies`** — **the census of kernel words
   content is not allowed to add to.** A closed list in kernel source that
   stands between a pack author and their row breaks *a pack must never

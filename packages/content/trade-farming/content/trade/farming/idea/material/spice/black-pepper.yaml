@@ -2,7 +2,6 @@
 # has it. Its bite is piperine, a hundred times weaker than a chili's and
 # quicker to go; the figure is what it comes to in the same units.
 extends: /trade/farming/idea/material/kind/spice
-class: /platform/idea/material/PungentHerb
 data:
   name: black pepper
   keywords: [pepper, peppercorns, peppercorn, "black pepper"]

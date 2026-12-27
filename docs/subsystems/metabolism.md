@@ -148,12 +148,12 @@ Somebody who **sits down** to food eats it a bite at a time (food-and-drink D46�
 passes `Metabolic.ingest(…, hostKg, share)`: a dose stated by the serving, a germ and a caustic are all met by `share`, or ten
 bites of a bad stew would be ten helpings of what is in it.
 
-- `EatingMixin.eat` decides and is the one path: a made body is refused (`not-an-eater`), one thing at a time
-  (`already-eating`), then room for the first bite (a meal) or the whole helping (a bite). It takes the first bite, reads the
-  mouthful once (one lesson, one afterglow), claims the utensil and drops the crumbs. ⭐ Only what comes in a dish takes a
-  utensil unasked; a loaf, a slice or a cookie is held.
-- `DiningMixin` (`lib/metabolism/Dining.ts`, on `Character`) is what a person makes of it: `sitDownTo` starts the
-  `MealEngagement`, `currentMeal` is what `look` reads (*Iffy is eating a slice of red pizza.*). Three to twelve bites, thirteen
+- `EatingMixin.eat` is the plain act, every creature's: `askFor` says what there would be to eat or why nothing goes in (a
+  made body is `not-an-eater`), and `partake` eats of it, reads the mouthful once (one lesson, one afterglow), claims the
+  utensil and drops the crumbs. ⭐ Only what comes in a dish takes a utensil unasked; a loaf, a slice or a cookie is held.
+- `DiningMixin` (`lib/metabolism/Dining.ts`, on `Character`) is what a person makes of it, around the same two halves: one
+  thing at a time (`already-eating`), and somebody sitting with room for the first bite takes only that, now. `sitDownTo`
+  starts the `MealEngagement`, `currentMeal` is what `look` reads (*Iffy is eating a slice of red pizza.*); no animal has either. Three to twelve bites, thirteen
   to twenty game minutes by weight (`eating.mealMinS` / `mealMaxS`), less for a scrap.
 - `MealEngagement` holds `hands` only and says every ending: finished, full, *The bowl is empty.*, or *You leave the rest of
   the soup.* (standing, walking off, sleep, `cancel`, a fight, a reboot, other work for the hands). The food stays as eaten so
@@ -658,8 +658,8 @@ row, so a well going salty can be tasted.
 **What a mouth feels is a list any pack extends.** Heat, cool, dryness and fizz are neither tastes nor smells, so each is
 a `sensation` document (`content/sensations/<word>.yaml`, named by path, served by `SensationCatalogue` as
 `PerceptionApi.sensations()`): a threshold, a curve, and the words it is said in at each strength, unsaid below the first.
-A material says which it brings in g/kg through `MouthfeelMixin`, which only the classes whose members have one compose
-(`BracingDrink`, `PungentHerb`). (`PinchMixin` is the same shape for what a hand seasons with; see crafting.md § *Seasoning*.) ⭐ Two are never authored: alcohol's `burn` is worked out from the dose and fat's `rich`
+⭐ Any food's row may say which it brings, in g/kg (`EdibilityMixin.sensations`), and most say nothing, which is an answer
+and no gap (`lint:material-classes`). ⭐ Two are never authored: alcohol's `burn` is worked out from the dose and fat's `rich`
 from the nutrient amounts (`BlendLabel.notes`), so no row says either twice. Two more are the food's own temperature:
 `scalding` from `eating.scaldingK` and `stone-cold` under `eating.stoneColdK`, only of a dish whose recipe serves it hot
 (`Recipe.isServedHot`: a plate worked over a fire, unless the row says `servedHot: false`; anything else that says

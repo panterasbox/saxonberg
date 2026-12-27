@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import FrozenFood from '../../../platform/idea/material/FrozenFood';
 import LiquidFood from '../../../platform/idea/material/LiquidFood';
 import EdibleSalt from '../../../platform/idea/material/EdibleSalt';
-import Sugar from '../../../platform/idea/material/Sugar';
+import SolidFood from '../../../platform/idea/material/SolidFood';
 import Water from '../../../platform/idea/material/Water';
 import Casting from '../../../platform/thing/Casting';
 import Receptacle from '../../../platform/thing/Receptacle';
@@ -92,7 +92,7 @@ describe('salt, sugar and cold', () => {
       m.setMolarMass(Quantity.of(18.02, 'g/mol'));
     });
     material('salt', () => new EdibleSalt(), (m) => m.setMolarMass(Quantity.of(58.44, 'g/mol')));
-    material('sugar', () => new Sugar(), (m) => m.setNutrientAmounts({ sugar: 999_000 }));
+    material('sugar', () => new SolidFood(), (m) => m.setNutrientAmounts({ sugar: 999_000 }));
     material('cream', () => new LiquidFood(), (m) => m.setNutrientAmounts({ water: 545_000, sugar: 30_000, fat: 400_000 }));
     material('sweet-cream', () => new FrozenFood(), (m) => {
       m.setMeltingPoint(Quantity.of(273, 'K'));

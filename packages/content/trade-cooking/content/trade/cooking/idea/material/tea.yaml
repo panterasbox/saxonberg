@@ -5,7 +5,7 @@
 #
 # Its own figures, not coffee's: brewed tea is water with a little leaf in
 # it, so its heat and conduction are water's at room temperature.
-class: /platform/idea/material/BracingDrink
+class: /platform/idea/material/LiquidFood
 data:
   smells: [{ aroma: /base-library/aromas/food/tea, strength: 600 }]
   name: tea

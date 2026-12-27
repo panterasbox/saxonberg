@@ -31,7 +31,7 @@ import type { Grade } from '../lib/craft/Grade';
 import type { BuildContribution, BuildMethod } from '../lib/craft/ManualBuild';
 import type { BuildHeat } from '../lib/craft/Recipe';
 import type { ActOutcome, ActRefusal } from '../lib/craft/ActPlan';
-import type { PinchWord } from '../lib/material/Pinch';
+import type { PinchWord } from '../lib/material/PinchMeasure';
 import { StuffApi } from './stuff';
 import { HotReloadApi } from './hot-reload';
 import { CraftingLogic } from '../platform/idea/api/CraftingLogic';

@@ -6,7 +6,7 @@
 # ABSTRACT: a kind, not a material — every member row extends it and nothing
 # stands it up (the material catalogue and every bulk reader skip abstract rows).
 abstract: true
-class: /platform/idea/material/BracingDrink
+class: /platform/idea/material/LiquidFood
 data:
   # Sugared water, and nearly all of it free.
   waterActivity: 0.99
