@@ -1254,6 +1254,16 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
 - **W10 — the realm.** I1 (merge with front-page's `users.yaml` text), K12, K13, K15 + D16 (#319), K16, K17, K18,
   Q2 (cases, bills), Q5, Q8, Q9; the moderation queue and log page in the database where the census's rows allow
   without changing the page. *Drive:* 15–20, 33–35, 37.
+  ✅ **W10a, the first half, done.** I1, K15 + D16 (#319), K16, Q2, Q8, Q9 (D110–D116). `lint:set-scans`' `sweep-2` lines
+  25 → 14. The account behind a character is one keyed read; a house's roll reads who is on it; a seat's holder is kept by its
+  election records; open cases and open bills are found by their cards. `floor.dirty` 11/18 and `court.dirty` 14/18, red at
+  exactly master's steps. The box takes it with the same database reset (a bill filed before has no `open`). W10b: K12, K13,
+  K17, K18, Q5, the recall cap and the moderation pages.
+  ⚠ **For the merge of build/front-page (!927), which moved the floor's deadlines to REAL time:** a vote's `closesAtS` was game
+  seconds when #319 was built and is wall seconds there. So `rollAt` becomes `closesAtS * 1000` with no conversion; the ledger's
+  `at`, a stage's instant and the roll's *now* must be read off the same wall clock (`WorldClockApi.wallNowMs`), or a test
+  world's wall jump puts them on two; and a seat's appointments are STILL dated in game seconds, so `EmploymentLogic.rollOf`
+  compares `WorldClockApi.realAt(decidedAt)` with the close. Step 20 crosses the close with the wall clock, not the game's.
 - **W11 — the guards close.** G3, G6 (its re-base is its own commit, quoting the owner), the `check-object-verbs`
   and `check-thin-forwarder` changes, `RegistryWideReaders` pinned; `lint:set-scans` refuses `sweep-2` verdicts; the
   docs (P13, B1, the build skill's wave doctrine, `docs/lint-family.md` rows for the seven gates). `CLAUDE.md`'s

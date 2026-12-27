@@ -2,7 +2,7 @@
  * ⭐ **Sweep 2 — the foundation, the blocking drive** (the steps no shipped
  * drive asserts, by the requirements' own numbers). Every wave adds its own;
  * W6b's (9, 10, 30), W6c's (6, 7, 8), W7's (1–5, 11, 31, 39 — who is
- * online) and W9's (12, 13, 21, 22, 24 — work and money; 14 and 23, which
+ * online) and W9's (12, 13, 21, 22, 24 — work and money; W10a's are 15, 16, 18, 19, 20 and 37, with 17 `court.dirty`'s; 14 and 23, which
  * want a house and a bank of the reference world, are `hiring.dirty`'s). 38 and 40 — back in your own place after a restart — are
  * `zone-instancing.dirty`'s: it is the drive with a house, a let room and a
  * ship to come back to:
@@ -21,8 +21,16 @@
  * - step 21 — a watch claimed off the board: whoever stands the post is found;
  * - step 24 — the stones take grain, and a thing a recipe says they take, and
  *   nothing else (the smithy's by-hand build is `crafting`'s);
+ * - steps 15, 16 — a release posted from a publishing seat and refused without
+ *   one; `committee show` is who is in the office's seats and signed in;
+ * - step 37 — an argument board with objections: the rail and the lens agree;
+ * - step 18 — a house's roll is who has standing in it, as each award and
+ *   reversal lands (the bill filed, seconded and signed is `floor.dirty`'s);
  * - step 39 — after a restart, `who`, the active members, the balances, the
  *   jobs, the applications and the open gig read as before;
+ * - step 20 — the vote opened before that restart closes with nobody reading:
+ *   it is weighed by the roll at its close (#319);
+ * - step 19 — whoever it seated may do what its Speaker does at once, and nobody else;
  * - step 6 — sign out and back in on one boot, at once, carrying things (#158),
  *   and nothing is sent to a body that is gone (#64);
  * - step 7 — a line typed before the world has answered runs (#131);
@@ -66,12 +74,13 @@ import { WIRE_LOG } from '../src/runner/boot';
 
 export const DIRTY_REASON =
   'appropriates fifty from the treasury to the testbed bank and pays two shifts from it, hires a teller, ' +
-  'kills a character, hires at the testbed chandlery, leaves a gig posted and ' +
+  'kills a character, hires at the testbed chandlery, leaves a gig posted, posts a release, awards Make ' +
+  'standing and reverses some of it, seats a Speaker of the Labor House, shortens the floor’s windows and ' +
   'moves the world clock';
 
 declareFile({
   file: 'sweep-2.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg'],
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg', 'compact-law'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -99,6 +108,14 @@ let d: Session;
 let e: Session;
 const dName = uniqueHandle('s2-d');
 const eName = uniqueHandle('s2-e');
+/** The Make awards step 18 lands, by whom — reversed after the close. */
+const awards = { c: '', d: '' };
+
+/** The Prime Minister's office: a seat in it posts as it. */
+const EXECUTIVE = '/compact/executive/organization/prime-minister';
+/** The Ministry of Trade: its people are the committee of what it holds. */
+const MINISTRY = '/compact/executive/organization/trade';
+const HELD = '/trade/brewing';
 
 const squash = (t: string): string =>
   plain(t).replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/\s+/g, ' ').trim();
@@ -232,7 +249,7 @@ const logEnd = (): number => readFileSync(WIRE_LOG, 'utf8').length;
 
 describe('sweep 2 — the foundation, driven', () => {
   beforeAll(async () => {
-    founder = await Session.open('founder', { startLocation: BANK, wizard: true, committees: [TESTBED] });
+    founder = await Session.open('founder', { startLocation: BANK, wizard: true, committees: [TESTBED], offices: ['prime-minister'] });
     p = await Session.open(uniqueHandle('s2-p'), { startLocation: BANK, committees: [TESTBED] });
     b = await Session.open(bName, { startLocation: BANK });
     c = await Session.open(cName, { startLocation: BANK });
@@ -620,6 +637,131 @@ describe('sweep 2 — the foundation, driven', () => {
     expect(look.text, look.text).toMatch(/market/i);
   }, 60_000);
 
+  it('step 15 [instant] — press post with a publishing seat, and without one', async () => {
+    // A hire is made to somebody's face: both stand in the bank.
+    founder = await Session.open('founder', { startLocation: BANK });
+    d.close();
+    d = await Session.open(dName, { startLocation: BANK });
+    await say(d, 'introduce');
+    const post = (): Promise<{ r: CommandResult; text: string }> => say(d, `press post "Bridge open ${dName}" --as ${EXECUTIVE} --kind notice`);
+    const refused = await post();
+    expect(refused.r.status, refused.text).not.toBe('ok');
+    expectOk((await say(founder, `house appoint ${dName} to communications-director at ${EXECUTIVE}`)).r);
+    const posted = await post();
+    expectOk(posted.r);
+    expect(posted.text).toMatch(/Published/);
+    expectOk((await say(founder, `house dismiss ${dName} at ${EXECUTIVE}`)).r);
+    expect((await post()).r.status).not.toBe('ok');
+  }, 180_000);
+
+  it('step 16 [instant] — committee show is who is in the organization’s seats, signed in', async () => {
+    const here = async (): Promise<string> => {
+      const { r, text } = await say(p, `committee show ${HELD}`);
+      expectOk(r);
+      const m = /Members here now: (.*?) Channel:/.exec(text)?.[1];
+      if (m === undefined) throw new Error(`committee show said ${text}`);
+      return m;
+    };
+    expect(await here()).not.toContain(cName);
+    expectOk((await say(founder, `house appoint ${cName} to clerk at ${MINISTRY}`)).r);
+    const now = await here();
+    expect(now.split(cName).length - 1, now).toBe(1);
+    const seats = (await say(founder, `house roster ${MINISTRY}`)).text;
+    expect(seats, seats).toContain(cName);
+    // Signed out, they are not here; back, they are.
+    c.close();
+    expect(await soon(async () => !(await here()).includes(cName))).toBe(true);
+    c = await Session.open(cName, { startLocation: BANK });
+    expect(await here()).toContain(cName);
+    expectOk((await say(founder, `house dismiss ${cName} at ${MINISTRY}`)).r);
+    expect(await here()).not.toContain(cName);
+  }, 180_000);
+
+  // B is dead from step 10 on, and the dead make no subjects: D asks.
+  it('step 37 [instant] — an argument board with objections: the lens counts them', async () => {
+    // A new account's pace is automod's to teach, not this step's.
+    for (const key of ['burst', 'perMinute']) expectOk((await say(founder, `testharness setting moderation.automod.newAccount.${key} 100`)).r);
+    const at = `/home/${d.playerId}/subjects/s2-tolls`;
+    expectOk((await say(d, `subject make ${at}`)).r);
+    expectOk((await say(d, `forum on ${at} --ordered`)).r);
+    const idIn = (text: string): string => {
+      const id = /#([0-9a-f]{4,24})/.exec(text)?.[1];
+      if (id === undefined) throw new Error(`no entry in: ${text}`);
+      return id;
+    };
+    const claim = await say(d, `forum post ${at} "The bridge should be free"`);
+    expectOk(claim.r);
+    const root = idIn(claim.text);
+    const records = async (): Promise<Array<Record<string, unknown>>> => {
+      const answer = (await d.subscribe('/platform/idea/registry/ForumSubscriptionRegistry', { scope: { kind: 'subjects', id: '' } })) as {
+        snapshot: { records: Array<Record<string, unknown>> };
+      };
+      return answer.snapshot.records;
+    };
+    const rail = async (): Promise<unknown> => (await records()).find((x) => x.path === at)?.openObjections;
+    expect(await rail()).toBe(0);
+    const objection = await say(d, `forum reply ${root} --con somebody has to mend it`);
+    expectOk(objection.r);
+    expectOk((await say(d, `forum reply ${root} --con and to light it`)).r);
+    expect(await rail()).toBe(2);
+    // An objection that is itself objected to no longer stands open.
+    expectOk((await say(d, `forum reply ${idIn(objection.text)} --con the toll never paid for that`)).r);
+    const board = (await d.subscribe('/platform/idea/registry/ForumSubscriptionRegistry', {
+      scope: { kind: 'board', id: at, organizer: 'ordered' },
+    })) as { snapshot: { records: Array<Record<string, unknown>> } };
+    const open = board.snapshot.records.filter((x) => x.openObjection === true).length;
+    expect(await rail(), JSON.stringify(board.snapshot.records)).toBe(open);
+  }, 180_000);
+
+  it('step 18 [staged] — a house’s roll is who has standing in it, as each award and reversal lands; the vote for its Speaker opens', async () => {
+    for (const [key, seconds] of [
+      ['conviction.buildPeriodSeconds', 3600],
+      ['legislature.certifyWindowSeconds', 3600],
+      ['legislature.speakerVoteSeconds', 172_800],
+    ] as const) expectOk((await say(founder, `testharness setting ${key} ${seconds}`)).r); // law-set dials: `config` refuses them
+    const members = async (): Promise<number> => Number(/Members: ([\d,]+)/.exec((await say(founder, 'chamber labor')).text)?.[1]?.replace(/,/g, ''));
+    for (const x of [d, e, payee]) x.close();
+    d = await Session.open(dName, { startLocation: BANK });
+    e = await Session.open(eName, { startLocation: BANK });
+    payee = await Session.open(payeeName, { startLocation: BANK });
+    const before = await members();
+    const paid: ReadonlyArray<readonly [string, number]> = [[cName, 300], [dName, 400], [eName, 300], [payeeName, 500]];
+    for (const [who, units] of paid) {
+      const made = await say(founder, `standing award make ${who} ${units} kept the lamps lit`);
+      expect(made.r.status, made.text).toBe('ok');
+    }
+    // A merit award is a promise until the week closes, and a promise puts nobody on a roll.
+    expect(await members()).toBe(before);
+    expectOk((await say(founder, 'testharness close-week', 1_500)).r);
+    expect(await members()).toBe(before + 4);
+    /** The number of the line that award became, off its holder's own ledger. */
+    const lineOf = async (s: Session): Promise<string> => {
+      const { text } = await say(s, 'standing --ledger');
+      const line = /#(m-\d+) \d\d-\d\d merit award/.exec(text)?.[1];
+      if (line === undefined) throw new Error(`the ledger said ${text}`);
+      return line;
+    };
+    awards.c = await lineOf(c);
+    awards.d = await lineOf(d);
+    // One is reversed: off the roll at once.
+    expectOk((await say(founder, `standing reverse ${await lineOf(payee)} s2-1 the wrong hand`)).r);
+    expect(await members()).toBe(before + 3);
+
+    expectOk((await say(d, 'election stand labor "The lamps stay lit."')).r);
+    expectOk((await say(e, 'election stand labor "And the drains run."')).r);
+    // Nobody holds the seat, so nobody may do what its Speaker does.
+    expect((await say(d, 'chamber hold 1 "a word"')).text).toContain("Only the house's Speaker holds its count.");
+    for (const s of [c, d, e]) expectOk((await say(s, 'election close labor')).r);
+    await advanceWorldClock('70 minutes');
+    await say(c, 'election labor');
+    await advanceWorldClock('70 minutes');
+    const open = await say(c, 'election labor');
+    expect(open.text, open.text).toContain('The vote is open until');
+    expectOk((await say(d, `election vote labor ${dName}`)).r);
+    expectOk((await say(c, `election vote labor ${dName}`)).r);
+    expectOk((await say(e, `election vote labor ${eName}`)).r);
+  }, 600_000);
+
   it('step 39 [staged] — after a restart, who and the active members read as before it', async () => {
     const members = async (): Promise<string> => /active members: ([a-z-]+)/.exec((await say(founder, 'reserve')).text)?.[1] ?? '';
     for (const s of [b, c]) s.drop();
@@ -656,4 +798,21 @@ describe('sweep 2 — the foundation, driven', () => {
     b = await Session.open(bName, { cookie: b.cookie });
     expect(await who()).toEqual([1, 1]);
   }, 1_800_000);
+
+  it('steps 20, 19 [staged] — the vote closed while nobody read it: weighed by the roll at its close (#319), and whoever it seats is its Speaker', async () => {
+    // The restart lost the floor's wake: the window ends and nobody has read it.
+    await advanceWorldClock('3 days');
+    // After the close, two of the three lose what they held.
+    for (const line of [awards.c, awards.d]) expectOk((await say(founder, `standing reverse ${line} s2-2 after the close`)).r);
+    const told = await say(c, 'election labor');
+    expect(told.text, told.text).toMatch(new RegExp(`Speaker of the Labor House — ${dName}, seated`, 'i'));
+    expect(told.text, told.text).toMatch(new RegExp(`Round 1: ${dName} 70% · ${eName} 30% of the weight cast`, 'i'));
+    // ⭐ Step 19: the seat's authority is the new holder's at once, and nobody else's.
+    expect((await say(e, 'chamber hold 1 "a word"')).text).toContain("Only the house's Speaker holds its count.");
+    const speaker = await say(d, 'chamber hold 1 "a word"');
+    expect(speaker.text, speaker.text).not.toContain("Only the house's Speaker");
+    // Past the question of who may: there is no such count waiting.
+    expect(speaker.r.status).not.toBe('ok');
+    expect((await say(c, 'office')).text).toMatch(new RegExp(`speaker of the labor house[^.]*${dName}`, 'i'));
+  }, 600_000);
 });
