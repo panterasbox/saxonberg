@@ -1128,6 +1128,11 @@ Five new mixins become three. No player-visible change; every approved line stay
   sense of time … it feels wrong to me"*): `stopwatch` and `alarm` leave `Avatar` for the Clock app and the things that
   keep time; `timer` stays the person's as well, for the count in their head.
 
+- **R7 — The law does not know what a shoe is** (owner, 2026-12-27: *"definitely do the house rules part"*). A house
+  rule's subject (`footwear`, `upkeep`, `staffWash`) is declared by the mixin that can judge it, as settings and
+  commands are; law code keeps only what is the law's: who made the rule, where it reaches, which one stands. A pack
+  adds a subject with no kernel change. The same defect in the Compact's other clauses is scoped separately.
+
 Counting in your head stays its own activity (it takes your attention). `/finalize`'s drive re-runs the hoof, watch,
 clock and calendar steps (13–15, 19–22, and `public-calendar.dirty`'s 4 and 5).
 
