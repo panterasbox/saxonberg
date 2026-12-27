@@ -29,6 +29,7 @@ import { CompactApi } from '../../../api/compact';
 import { PlayerApi } from '../../../api/player';
 import { MessageApi } from '../../../api/message';
 import { ContainmentApi } from '../../../api/containment';
+import { WorldClockApi } from '../../../api/worldclock';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { PersistenceManager } from '../../../../backend/PersistenceManager';
 import { withSaveMany } from '../../persistence/__tests__/pm-fake';
@@ -714,11 +715,12 @@ describe('`rosterOf` — the members, from the durable record (D7, G10)', () => 
     seat(23, 'came', 600, null);
     seat(24, 'long-gone', 100, 300);
     const votes = makeStuff(() => new VoteLogic());
-    const roll = async (asOfS?: number): Promise<string[]> =>
-      (await ExecutionContextApi.runRoot(votes, 'test', () => EmploymentApi.rollOf(GUILD, 'member', asOfS), { acting: { system: 'test' } }))
+    // The close is a real instant; a seat is dated in game time.
+    const roll = async (atMs?: number): Promise<string[]> =>
+      (await ExecutionContextApi.runRoot(votes, 'test', () => EmploymentApi.rollOf(GUILD, 'member', atMs), { acting: { system: 'test' } }))
         .map((p) => p.split('/').pop()!).sort();
     expect(await roll()).toEqual(['came', 'stayed']);
-    expect(await roll(500)).toEqual(['left', 'stayed']);
+    expect(await roll(WorldClockApi.realAt(500))).toEqual(['left', 'stayed']);
   });
 
   it('a membership that ended is off it', async () => {

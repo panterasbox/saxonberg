@@ -131,6 +131,16 @@ export function StackableMixin<TBase extends MixinConstructor<Stuff>>(
     public quantity: number = 1;
 
     /**
+     * ⭐ What one WHOLE stack is called, when it has a name of its own —
+     * a toilet paper row's `roll` (two hundred sheets wound as one).
+     * Authored on the row; empty (the default) means the stack is said
+     * only in its units (*six hundred sheets*). Read off the row by what
+     * orders whole stacks — Play's words on the front page (*Toilet paper,
+     * three rolls*; front-page, the owner's ruling of 2026-12-24).
+     */
+    public stackNoun: string = '';
+
+    /**
      * Subset of `persistentFields` that defines stack identity. Two
      * stacks of the same templatePath merge iff every field listed
      * here has equal values on both sides.
@@ -152,6 +162,7 @@ export function StackableMixin<TBase extends MixinConstructor<Stuff>>(
       // the same one, and a row-level switch would have to be remembered
       // on every row that authors a stack.
       quantity: { persistent: true, authorable: true, birthOnly: true },
+      stackNoun: { persistent: true, authorable: true },
     };
 
     /**

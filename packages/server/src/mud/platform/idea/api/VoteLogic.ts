@@ -500,18 +500,18 @@ export class VoteLogic extends ApiLogic {
 
   /**
    * The roll itself ({@link rollOf}) — read by the counts inside this logic
-   * too, and as it stood at an instant for a vote that is closed late (#319):
-   * the standing ledger is in real time, a seat's record in game time. ⚠ A
-   * group keeps no dates, so its roll is always as it is now.
+   * too, and as it stood at a real instant (epoch ms) for a vote that is
+   * closed late (#319). ⚠ A group keeps no dates, so its roll is always as
+   * it is now.
    */
-  private async readRoll(roll: RollRef, then?: { realMs: number; gameS: number }): Promise<RollMember[]> {
+  private async readRoll(roll: RollRef, atMs?: number): Promise<RollMember[]> {
     const source = roll.source;
     if (source.kind === 'stock') {
-      const members = await StandingApi.rollOf(source.stock, then?.realMs);
+      const members = await StandingApi.rollOf(source.stock, atMs);
       return roll.weighs === 'heads' ? members.map((m) => ({ ...m, scalar: 1 })) : members;
     }
     if (roll.weighs !== 'heads') throw new Error(`VoteApi.rollOf: a ${source.kind} roll weighs by heads (only a stock has standing)`);
-    const paths = source.kind === 'position' ? await EmploymentApi.rollOf(source.organization, source.position, then?.gameS) : await this.groupMembers(source.group);
+    const paths = source.kind === 'position' ? await EmploymentApi.rollOf(source.organization, source.position, atMs) : await this.groupMembers(source.group);
     const playerIdOf = (path: string): string => path.split('/').filter(Boolean).pop() ?? '';
     const ids = [...new Set(paths.map(playerIdOf).filter((id) => id !== ''))];
     const accountOf = new Map<string, string>();
@@ -685,9 +685,12 @@ export class VoteLogic extends ApiLogic {
     return [...ranking];
   }
 
-  /** The game clock, in whole-or-fractional game seconds (floor D12: never the wall clock). */
+  /**
+   * REAL seconds since the epoch (front-page D1): a timed vote's `closesAtS`
+   * and a ballot's `sinceS` are wall instants, so a game jump ends nothing.
+   */
   private nowS(): number {
-    return WorldClockApi.getNow().value;
+    return WorldClockApi.wallNowMs() / 1000;
   }
 
   /* ─────────────────────────── the record ───────────────────────────── */
@@ -792,7 +795,7 @@ export class VoteLogic extends ApiLogic {
     if (vote.isOpen()) {
       vote.closedAt = Date.now();
       // ⭐ #319: the vote ended at its own time, not at the read that found it due.
-      if (vote.weighs !== null) vote.rollAt = vote.closesAtS !== null ? Math.min(Date.now(), WorldClockApi.realAt(vote.closesAtS)) : Date.now();
+      if (vote.weighs !== null) vote.rollAt = Math.min(WorldClockApi.wallNowMs(), vote.closesAtS !== null ? vote.closesAtS * 1000 : Infinity);
       await this.saveVote(vote);
     }
     const counts = await this.countOf(vote);
@@ -822,8 +825,7 @@ export class VoteLogic extends ApiLogic {
   private async rankedCountOf(vote: Vote): Promise<RankedCount> {
     if (vote.weighs === null) throw new Error(`VoteLogic: ranked vote ${vote.path} weighs no roll`);
     const weightOfSlip = new Map<string, number>();
-    const then = { realMs: vote.rollAt ?? Date.now(), gameS: Math.min(vote.closesAtS ?? this.nowS(), this.nowS()) };
-    for (const m of await this.readRoll(vote.weighs, then)) {
+    for (const m of await this.readRoll(vote.weighs, vote.rollAt ?? WorldClockApi.wallNowMs())) {
       weightOfSlip.set(this.slipOf(vote.path, m.accountKey), m.scalar);
     }
     const ballots = (await Ballot.find<Ballot>({ vote: vote.path }))

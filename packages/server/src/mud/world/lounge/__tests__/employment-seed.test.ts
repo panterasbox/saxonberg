@@ -105,10 +105,10 @@ describe("Dave's Bar — Business seed integrity", () => {
       '/world/lounge/agent/tolla',
       '/world/lounge/agent/wren',
     ]);
-    // ⭐ Six bartender seats against five holders: the sixth is the open one
-    // the help-wanted sign reads (culture-language D8).
+    // ⭐ Five bartender seats, one for each holder: the staff hold every place
+    // and there is no player opening (front-page D82; owner, 2026-12-25).
     const bartender = doc.data.positions.find((p) => p.key === 'bartender') as { headcount?: number } | undefined;
-    expect(bartender?.headcount).toBe(6);
+    expect(bartender?.headcount).toBe(5);
     // ⭐ The head-bartender seat — the one that BUYS for the house
     // (`purchases`) and does the inventory — is the open shift's: Tolla's on
     // the weekdays, Bev's on her weekend opens, unpaid; Dave covers it only

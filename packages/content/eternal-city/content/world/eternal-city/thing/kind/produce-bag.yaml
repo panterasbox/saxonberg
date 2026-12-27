@@ -1,15 +1,14 @@
 # The produce bag — the greengrocer's pack (eternal-city-slate § 6d item 2:
-# limes come by the bag, a trade pack size). A
-# paper bag of fruit is a Package holding the fruit itself (`props:`), so
-# a bar that buys a bag of limes has ten limes. ⭐ OPEN: the par sheet
-# counts what it can see and never reads into a shut container, so a
-# bag stands open on the rail and its limes count. ABSTRACT: a kind; each
-# bag row states what is in it.
+# limes come by the bag, a trade pack size). A paper bag of fruit HOLDS the
+# fruit itself (`props:`), so a bar that buys a bag of limes has ten limes.
+# ⭐ A staged `Vessel` (front-page D35): it was a `Package` — a BULK
+# receptacle, which stages nothing — so every bag shipped EMPTY, the par
+# sheet counted no fruit in it and no counter could price a line by it
+# (found by the W5 boot: "the greengrocer's counter sells nothing of" limes).
+# Open, so the par sheet reads into it. ABSTRACT: a kind; each bag row
+# states what is in it.
 abstract: true
-class: /platform/thing/Package
+class: /platform/thing/Vessel
 data:
-  category: produce-bag
   primaryKeyword: bag
   _materialPath: /stuff/idea/material/organic/paper
-  interiorCapacity: 3
-  open: true

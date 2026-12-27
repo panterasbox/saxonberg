@@ -128,3 +128,74 @@ describe('CalendarMixin', () => {
     ]);
   });
 });
+
+/**
+ * Follows (front-page D9, D10): only the deviations are kept, the effective
+ * follows computed against the defaults the reader passes — so a default
+ * applies at the first read, an unfollowed default stays unfollowed, and a
+ * newly stocked default is followed unless unfollowed before. The two lists
+ * ride the fork slice to a shade or a wire body.
+ */
+describe('CalendarMixin follows', () => {
+  const COMPACT = '/compact/legislature';
+  const OFFICE = '/compact/executive/organization/prime-minister';
+  const SHOW = '/platform/programs/weekly-broadcast';
+  const GUILD = '/guild/moderators';
+  const DEFAULTS = [COMPACT, OFFICE, SHOW];
+
+  afterEach(() => StuffApi.clearAll());
+
+  it('follows the defaults with nothing kept, in their order', () => {
+    const c = makeStuff(() => new CalendarThing());
+    expect(c.calendarFollows(DEFAULTS)).toEqual(DEFAULTS);
+    // Nothing beyond the defaults is kept.
+    expect(c.calendarFollows([])).toEqual([]);
+  });
+
+  it('follows another calendar once — again is no change', () => {
+    const c = makeStuff(() => new CalendarThing());
+    expect(c.followCalendar(GUILD, DEFAULTS)).toBe(true);
+    expect(c.followCalendar(GUILD, DEFAULTS)).toBe(false);
+    expect(c.calendarFollows(DEFAULTS)).toEqual([...DEFAULTS, GUILD]);
+  });
+
+  it('a default is followed already', () => {
+    const c = makeStuff(() => new CalendarThing());
+    expect(c.followCalendar(COMPACT, DEFAULTS)).toBe(false);
+    expect(c.calendarFollows([])).toEqual([]);
+  });
+
+  it('unfollows a default, which stays unfollowed; again is no change; following it again restores it', () => {
+    const c = makeStuff(() => new CalendarThing());
+    expect(c.unfollowCalendar(COMPACT, DEFAULTS)).toBe(true);
+    expect(c.unfollowCalendar(COMPACT, DEFAULTS)).toBe(false);
+    expect(c.calendarFollows(DEFAULTS)).toEqual([OFFICE, SHOW]);
+    expect(c.followCalendar(COMPACT, DEFAULTS)).toBe(true);
+    expect(c.calendarFollows(DEFAULTS)).toEqual(DEFAULTS);
+    expect(c.calendarFollows([])).toEqual([]);
+  });
+
+  it('a newly stocked default is followed unless unfollowed before', () => {
+    const c = makeStuff(() => new CalendarThing());
+    expect(c.unfollowCalendar(COMPACT, DEFAULTS)).toBe(true);
+    const NEW = '/platform/programs/cafe-hour';
+    expect(c.calendarFollows([...DEFAULTS, NEW])).toEqual([OFFICE, SHOW, NEW]);
+  });
+
+  it('a followed calendar that becomes a default and then stops being one stays followed', () => {
+    const c = makeStuff(() => new CalendarThing());
+    c.followCalendar(GUILD, DEFAULTS);
+    expect(c.calendarFollows([...DEFAULTS, GUILD])).toEqual([...DEFAULTS, GUILD]);
+    expect(c.calendarFollows(DEFAULTS)).toEqual([...DEFAULTS, GUILD]);
+  });
+
+  it('the fork slice carries both lists to another body', () => {
+    const body = makeStuff(() => new CalendarThing());
+    body.followCalendar(GUILD, DEFAULTS);
+    body.unfollowCalendar(COMPACT, DEFAULTS);
+    const shade = makeStuff(() => new CalendarThing());
+    shade.mergeSlice_Calendar(body.forkSlice_Calendar());
+    expect(shade.calendarFollows(DEFAULTS)).toEqual([OFFICE, SHOW, GUILD]);
+    expect(() => shade.mergeSlice_Calendar(null)).toThrow(TypeError);
+  });
+});

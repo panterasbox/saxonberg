@@ -14,7 +14,7 @@ export default class CalendarDeleteController extends CalendarControllerBase {
   async execute(model: CalendarModel, context: CommandContext): Promise<void> {
     const id = (model.id ?? '').trim();
     try {
-      const holder = this.holderOf(model, context);
+      const holder = await this.holderOf(model, context);
       await this.amend(holder, { kind: 'remove', id });
       return this.tell(context, `Removed [${Mml.escape(id)}] from ${this.whose(holder)}.`);
     } catch (err) {

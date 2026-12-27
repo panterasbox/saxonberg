@@ -43,7 +43,7 @@ bill's discussion and the house's room are subjects
 |---|---|---|
 | the body | `content/bodies/legislature.yaml` → the `body` document at `/compact/legislature` (kind `kinds/body.yaml`: shipped `{ dir: bodies, at: path }` — each file names its `path:`, the file named for its leaf) | The Compact's declaration: three houses (`capital` · `labor` · `consumer`, each with its stock's roll, its cited counting method `counts: votes-act/<id>`, and its seat the house's Speaker office with the title *Speaker*), `passes: 2`, `executive: { office: prime-minister, veto: true }`, `attests: { office: clerk-of-the-courts }`, `laws: /compact/law`, `crawl: true`, no `rule:` (its rule is the `legislature.*` settings — D123). |
 | `Body` · `BodyCatalogue` | `lib/governance/Body.ts`; `platform/idea/catalogue/BodyCatalogue.ts` (`/platform/idea/catalogue/BodyCatalogue`) | A body's declaration read into a value — its houses (`houseNamed`, `houseOf`), `shape()` for the ledger, the paths of its things (`billPath`, `electionPath`, `floorSubject`, `roomPath`) derived from its own path, and `ruleOver(defaults)`; the catalogue's `parse` refuses a malformed declaration at install and at save. |
-| `FloorApi` ↔ `FloorLogic` | `api/floor.ts`, `platform/idea/api/FloorLogic.ts` (`/platform/idea/api/floor`) | The one facade for a body's floor (D1, D118): `docket`, `bill`, `draft`, `file`, `second`, `hold`, `drop`, `recuse`, `delegate`, `undelegate`, `delegations`, `amend`, `sign`, `veto`; `chambers`, `chamber`, `certify`, `holdCount`, `releaseCount`; `elections`, `election`, `stand`, `withdraw`, `closing`, `ballot`, `attest`; `owedNotices`, `houseFigures` (a house's public count, R2), `seatHolder` (who holds a body's seat, for a `body-seat` authority — no turn, no walk, no reader: D151). Every static takes a trailing `inBody` — `--in`'s word: a body's path, or a trailing part of it (§ Bodies); absent: the Compact's. The election acts take their positionals as typed (`words`, D138). Every act reads its actor from the execution context and answers `{ ok, reason, facts }` (`FloorAnswer`), worded by the reason's row; an act in a body whose roll is its holder's asks that roll first (`floor-not-on-roll`, D128). Every read asks once whether the person may read the body's path (`document-read-denied`), then reads the books as the world (D152). One state per body (its turn, its wake `floor-wake:<path>`, its settled walk — D134). |
+| `FloorApi` ↔ `FloorLogic` | `api/floor.ts`, `platform/idea/api/FloorLogic.ts` (`/platform/idea/api/floor`) | The one facade for a body's floor (D1, D118): `docket`, `bill`, `draft`, `file`, `second`, `hold`, `drop`, `recuse`, `delegate`, `undelegate`, `delegations`, `amend`, `sign`, `veto`; `chambers`, `chamber`, `certify`, `holdCount`, `releaseCount`; `elections`, `election`, `stand`, `withdraw`, `closing`, `ballot`, `attest`; `owedNotices`, `calendarOf` (a body's elections as a public calendar), `seatHolder` (who holds a body's seat, for a `body-seat` authority — no turn, no walk, no reader: D151). Every static takes a trailing `inBody` — `--in`'s word: a body's path, or a trailing part of it (§ Bodies); absent: the Compact's. The election acts take their positionals as typed (`words`, D138). Every act reads its actor from the execution context and answers `{ ok, reason, facts }` (`FloorAnswer`), worded by the reason's row; an act in a body whose roll is its holder's asks that roll first (`floor-not-on-roll`, D128). Every read asks once whether the person may read the body's path (`document-read-denied`), then reads the books as the world (D152). One state per body (its turn, its wake `floor-wake:<path>`, its settled walk — D134). |
 | `BillLedger` | `lib/governance/BillLedger.ts` | A bill's record read at one moment, against its body's shape (its houses' keys and `passes`): its stage, the version on the floor, each house's certification, and every event the clock has made due. Pure (D69). |
 | `ElectionLedger` | `lib/governance/ElectionLedger.ts` | An election's record read at one moment: its phase, what is due, and every act's refusal. Pure (D82). |
 | `Delegations` | `lib/governance/Delegations.ts` | One body's delegation record read at a moment: `rows(house?)`, `of(member, house)`, and `resolve(…)` — the ballots that count, who carries whom, the cap's even scaling, and what counted for no position (§ Delegation). Pure. |
@@ -541,15 +541,24 @@ the screen already holds.
 ## Reconcile on read (D11, D12, W8)
 
 Every `FloorApi` call first **reconciles**: for each open bill and each open
-election it appends what the game clock has made due — crossings,
+election it appends what the real clock has made due — crossings,
 certifications, voids, enactment by silence, the override, lapses, the
 election's steps — **each stamped with its true time**, once (append if
 absent), in one write turn for the whole floor (re-reading the record
-inside it). Then it arms one `WorldClockApi.at` wake at the next deadline
-(tagged, replaced on each arm), which reconciles again. Nothing is
-persisted but the events; after a restart the first read re-arms. No boot
-entry. Every time is **game** seconds (`WorldClockApi.getNow()`), so
-`advanceWorldClock` stages all of it; no Node timer is used. Reads queued
+inside it). Then it arms one `ScheduleApi` wake at the next deadline
+(replaced on each arm), which reconciles again. ⭐ **The wake is a hint; the
+read is the truth**: a wake that is late, lost or never armed changes
+nothing but how soon the notices go out. Nothing is persisted but the
+events; after a restart the first read re-arms. No boot entry.
+
+⭐⭐ **The floor keeps REAL time** (front-page D1–D7, 2026-12-23). Every
+time — filed, crossed, a window's end, a vote's close, a ballot's `sinceS`
+— is epoch seconds off `WorldClockApi.wallNowMs()`: a seven-day vote is
+seven days of a voter's life, not forty hours. A view carries each as
+`FloorWhen { at, words }` and a line as a `<when>` tag
+([messaging.md](./messaging.md)), so a reader sees their own zone. A drive
+stages it with `testharness wall-advance <dur>` (the wire harness's
+`advanceWallClock`); `advanceWorldClock` moves none of it. Reads queued
 behind one another join a reconcile that is queued and not yet started
 (W7, D95).
 
@@ -557,7 +566,7 @@ behind one another join a reconcile that is queued and not yet started
 skipped while the floor is *settled*: the last walk left the earliest
 moment anything falls due (or none), no write has happened since — every
 filing and every position cast or dropped unsettles it, the same calls that
-poke the Govern screen — the game clock has not reached that moment, and the
+poke the Govern screen — the real clock has not reached that moment, and the
 floor's settings (the windows and the rule) read the same, and no standing
 has changed (`StandingApi.revision()`, D108). A skipped read still counts as
 a reading for D83.
@@ -602,9 +611,8 @@ at its next walk (a write, a deadline or a restart).
   an event (P17). ⭐ Only a body of the Compact's crawls: `crawl: true` is
   refused at parse off `/compact` (audit #1, D214). ⚠ Wired, **not driven**: the blocking drive casts no
   streamer.
-- **The front page** (D34, D80): `FrontRoutes` sends `capitalHouse: {
-  total, members }` (`FloorApi.houseFigures('capital')` — the roll's sum and
-  size) for Fund's row; an empty Capital House sends no slice.
+- **The front page**: the Speakers' elections are rows of *Coming up*
+  (`FloorApi.calendarOf` — [calendar.md](./calendar.md)).
 
 ## The settings
 
@@ -708,6 +716,9 @@ an open screen at the next floor write or a re-opened page.
 - ⚠ **Staged standing is memory only** (D31): a restart drops it, and a
   read before restaging reconciles with zero standing — a waiting crossing
   could be voided. Restage before the first floor read.
+- ⚠ **A wall jump over several deadlines is one read** (front-page D39):
+  production wakes at each, a jump settles them all at once, so a drive
+  jumps in short steps and reads between.
 - ⚠ **A blocking drive's clock moves a game day at most** — a drive
   shortens the windows with `config` and `conviction.buildPeriodSeconds`
   (now set by law) with `testharness setting` (D81; standing W5-12); the real windows are the soak drive's
@@ -722,8 +733,8 @@ an open screen at the next floor write or a re-opened page.
 - ⚠ **Every account that has arrived holds Play's membership line**
   (Standing Act B.4, never fades), so "a member with no standing" in the
   Consumer House needs a staged zero.
-- ⚠ **`Vote.closesAtS` and a ballot's `sinceS` are game seconds**;
-  `openedAt`/`closedAt` stay wall clock on every vote (D43).
+- ⚠ **A record filed before the floor kept real time holds game seconds.**
+  There is no conversion (pre-alpha): the deploy that lands it resets.
 
 ## Deferred seams
 
@@ -743,6 +754,8 @@ an open screen at the next floor write or a re-opened page.
 
 ## History
 
+- **The front-page build (2026-12, MR !927)** — every floor time moved from
+  game seconds to real ones; the public calendar.
 - **The forums build (2026-12, `ebdfc0fd76`)** — provision lines stamp
   links and mentions (`BillVersion.marked`, `textMml`/`diffMml`).
 - **The floor build (2026-12)** — W0 the Labor House, the faucets off, the

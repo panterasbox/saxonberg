@@ -61,7 +61,7 @@ test.describe('live ops — the walk', () => {
   test('the version everywhere, a changelog in the news, a countdown, and a real reboot the page comes back from by itself', async ({ browser }) => {
     writeFileSync(join(DIST, 'build.json'), JSON.stringify({ sha: BUNDLE }));
 
-    // 1 — signed out: the footer's version and the kept notice.
+    // 1 — signed out: the footer's version and the alpha line (front-page W7).
     const visitor = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const front = await visitor.newPage();
     await front.goto(`${CLIENT_URL}/`);
@@ -69,7 +69,9 @@ test.describe('live ops — the walk', () => {
     const footer = front.getByTestId('footer-version');
     await expect(footer).toHaveText(/^Saxonberg \d{4}\.\d{2} · alpha$/, { timeout: 15_000 });
     const version = ((await footer.textContent()) ?? '').replace(/^Saxonberg /, '');
-    await expect(front.getByTestId('kept-notice')).toHaveText('Your characters and what they own are kept.');
+    await expect(front.getByTestId('alpha-line')).toHaveText(
+      'Saxonberg is in alpha. Your characters and what they own may not carry over to beta.',
+    );
     await expect(front.getByTestId('reset-notice')).toHaveCount(0);
 
     const pm = await enterAs(browser, 'founder');
@@ -93,10 +95,13 @@ test.describe('live ops — the walk', () => {
       // 4 — a changelog from the Office: the news card, and the front page.
       const headline = `The week's changes, walked ${Date.now().toString(36)}`;
       await runCommand(pm.page, 'house appoint me to communications-director at /compact/executive/organization/prime-minister');
+      await waitFor(pm.page, /is now communications-director at the Office of the Prime Minister\./);
       await runCommand(
         pm.page,
         `press post "${headline}" --body "The box follows master; a reboot says it is a reboot." --kind changelog --as /compact/executive/organization/prime-minister`,
       );
+      // Published first: the phone reads the wire as it stands when it asks.
+      await waitFor(pm.page, /Published release/);
       await runCommand(phone.page, 'press');
       const releases = phone.page.getByTestId('card-releases').last();
       await expect(releases).toContainText(headline, { timeout: 20_000 });

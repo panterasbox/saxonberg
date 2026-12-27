@@ -1,0 +1,12 @@
+# A body's calendar row for a seat whose vote is open (front-page D8) —
+# derived from its election: when nominations closed and the vote opened,
+# when it closes, and the zone both are told in. The transcript:
+# "  Speaker of the Capital House — the vote opened Mon 2027-01-05 18:00;
+# closes Tue 2027-01-12 18:00 (America/Los_Angeles)"
+facts:
+  seat: text
+  opened: text
+  closes: text
+  zone: text
+says: "  {{ seat }} — the vote opened {{ opened }}; closes {{ closes }} ({{ zone }})"
+topic: shell.result

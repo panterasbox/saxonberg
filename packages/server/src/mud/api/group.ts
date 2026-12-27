@@ -65,8 +65,9 @@ const ROLL_WRITERS = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic'),
   SecurityPolicies.FromModule('/platform/idea/registry/AccessRegistry'),
   SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic'),
-  // The wire harness's purge takes a run's characters off every roll.
-  SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'),
+  // Closing an account (the under-13 answer, the wire purge) takes its
+  // characters off every roll (front-page D15).
+  SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic'),
 );
 
 /** Who files a group the verb did not make: the installer and the access registry's axis groups. */
@@ -93,8 +94,9 @@ const ROLL_READERS = SecurityPolicies.AnyOf(
   SecurityPolicies.FromModule('/platform/idea/api/DiagnosticLogic#DiagnosticLogic'),
   SecurityPolicies.FromModule('/platform/idea/api/EmploymentLogic#EmploymentLogic'),
   SecurityPolicies.FromModule('/platform/idea/api/PackLogic#PackLogic'),
+  // Closing an account finds the rolls its characters sit on (front-page D15).
+  SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic'),
   SecurityPolicies.FromModule('/platform/idea/api/SocialLogic#SocialLogic'),
-  SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'),
   SecurityPolicies.FromModule('/platform/idea/api/VoteLogic#VoteLogic'),
   // A board asks whether the person in front of it is on its audience.
   SecurityPolicies.FromModule('/platform/thing/JobBoard'),

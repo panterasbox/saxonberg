@@ -1,0 +1,6 @@
+# The head over a body's calendar, `calendar --as <body>` (front-page D8),
+# its name capitalized. The transcript: "The Compact's calendar:"
+facts:
+  holder: text
+says: "{{ holder }}'s calendar:"
+topic: shell.result

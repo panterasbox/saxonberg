@@ -10,7 +10,7 @@
  * | `slip` | a **secret, changeable** vote's key for the ballot: a keyed digest of the vote and the account while it is open (`PersistApi.keyedDigest`), a random value once it has closed |
  * | `answer` | the answer's number (1 is the first) — absent on a roll row and an urn row |
  * | `urn` · `rev` | a **secret, final** vote's answers, each inserted at a random position, and the urn's revision — on that vote's one urn row |
- * | `subject` · `sinceS` | a **standing-counted public** ballot's holder (the identity path whose standing weighs it) and the game second it took its answer — the ramp's start (floor D10, D14) |
+ * | `subject` · `sinceS` | a **standing-counted public** ballot's holder (the identity path whose standing weighs it) and the real second it took its answer — the ramp's start (floor D10, D14) |
  * | `ranking` | a **ranked** vote's ballot: the answers in the order ranked (1 is the first answer). ⭐ No ballot ever carries a weight (G5) |
  * | `wipedWithAccounts` | `true` on a ballot of a vote that dies with the accounts at the nightly reset (floor D32) |
  *

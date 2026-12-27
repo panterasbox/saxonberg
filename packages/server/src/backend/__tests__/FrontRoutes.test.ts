@@ -24,6 +24,10 @@ import { CompactApi } from "../../mud/api/compact";
 import { AppApi } from "../../mud/api/app";
 import { EmploymentApi } from "../../mud/api/employment";
 import { FloorApi } from "../../mud/api/floor";
+import { ContractApi } from "../../mud/api/contract";
+import { ConnectionApi } from "../../mud/api/connection";
+import { StandingApi } from "../../mud/api/standing";
+import { Refusal } from "../../mud/lib/errors";
 import { StuffApi } from "../../mud/api/stuff";
 import { DocumentApi } from "../../mud/api/document";
 import { PlayerApi } from "../../mud/api/player";
@@ -74,8 +78,16 @@ beforeEach(() => {
   vi.spyOn(StreamApi, "comingUp").mockResolvedValue([]);
   vi.spyOn(AppApi, "setting").mockImplementation(((k: string) => settings[k] ?? "") as never);
   vi.spyOn(EmploymentApi, "frontHiring").mockResolvedValue(null);
-  // An empty Capital House (no member holds capital) sends no Fund row.
-  vi.spyOn(FloorApi, "houseFigures").mockResolvedValue({ total: 0, members: 0 });
+  // The default body keeps no open election, nobody is inside, the board is
+  // unset, the books hold nothing and nothing is unclaimed: Fund still sends
+  // its 0 (the owner wants it seen), and nobody inside is a 0, not an absence.
+  vi.spyOn(FloorApi, "calendarOf").mockResolvedValue({ path: "/compact/legislature", name: "the Compact", rows: [] });
+  vi.spyOn(ConnectionApi, "getConnectionCount").mockReturnValue(0);
+  vi.spyOn(ContractApi, "frontGoods").mockResolvedValue({ rows: [], total: 0 });
+  vi.spyOn(EmploymentApi, "frontGigs").mockResolvedValue({ rows: [], total: 0 });
+  vi.spyOn(ContractApi, "frontCouriers").mockResolvedValue({ rows: [], total: 0 });
+  vi.spyOn(AppApi, "books").mockReturnValue(null);
+  vi.spyOn(StandingApi, "unclaimedFund").mockReturnValue(0);
   app = express();
   FrontRoutes.setup(app);
 });
@@ -87,11 +99,14 @@ afterEach(() => {
 
 const quiet = () => vi.spyOn(console, "warn").mockImplementation(() => {});
 
+/** The slices every answer carries in the quiet world above: nobody inside, Fund's 0. */
+const BASE = { inside: 0, fund: { unclaimed: 0 } };
+
 describe("GET /api/front — the query", () => {
   it("answers anonymously, sets no cookie", async () => {
     const res = await request(app).get("/api/front");
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ show: SHOW, events: [EVENT] });
+    expect(res.body).toEqual({ ...BASE, show: SHOW, events: [EVENT] });
     expect(res.headers["set-cookie"]).toBeUndefined();
     expect(calls).toEqual([[undefined, undefined]]);
   });
@@ -131,7 +146,7 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
     const res = await request(app).get("/api/front");
     expect(res.status).toBe(200);
     expect(res.body[slice]).toBeUndefined();
-    expect(Object.keys(res.body).length).toBe(1);
+    expect(Object.keys(res.body).length).toBe(3);
     expect(warn).toHaveBeenCalled();
   });
 
@@ -142,9 +157,21 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
       [PressApi, "comingUp"],
       [StreamApi, "comingUp"],
       [EmploymentApi, "frontHiring"],
-      [FloorApi, "houseFigures"],
+      [FloorApi, "calendarOf"],
+      [ContractApi, "frontGoods"],
+      [ContractApi, "frontCouriers"],
+      [EmploymentApi, "frontGigs"],
     ] as const) {
       vi.spyOn(api[0] as never, api[1] as never).mockRejectedValue(new Error("down") as never);
+    }
+    // The two synchronous reads throw rather than reject.
+    for (const api of [
+      [ConnectionApi, "getConnectionCount"],
+      [StandingApi, "unclaimedFund"],
+    ] as const) {
+      vi.spyOn(api[0] as never, api[1] as never).mockImplementation((() => {
+        throw new Error("down");
+      }) as never);
     }
     const res = await request(app).get("/api/front");
     expect(res.status).toBe(200);
@@ -156,21 +183,18 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
     const warn = quiet();
     const res = await request(app).get("/api/front");
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ show: SHOW, events: [EVENT] });
+    expect(res.body).toEqual({ ...BASE, show: SHOW, events: [EVENT] });
     expect(warn).toHaveBeenCalled();
   });
 
-  it("⭐ Fund's row (floor G20): the Capital House's total capital and its member count — and nothing else", async () => {
-    const figures = vi.spyOn(FloorApi, "houseFigures").mockResolvedValue({ total: 3000, members: 14 });
+  it("the Capital House's figures are gone from the page (front-page W4: `capitalHouse` retired)", async () => {
     const body = (await request(app).get("/api/front")).body;
-    expect(body.capitalHouse).toEqual({ capital: 3000, members: 14 });
-    // The default body's house keyed `capital` (bodies D142) — the route names the key, no mud code does.
-    expect(figures).toHaveBeenCalledWith("capital");
+    expect(body.capitalHouse).toBeUndefined();
   });
 
   it("an empty slice is not sent", async () => {
     vi.spyOn(PressApi, "comingUp").mockResolvedValue([]);
-    expect((await request(app).get("/api/front")).body).toEqual({ show: SHOW });
+    expect((await request(app).get("/api/front")).body).toEqual({ ...BASE, show: SHOW });
   });
 
   it("⭐ a slow read inside its 4000 ms budget still answers (D28b)", async () => {
@@ -221,7 +245,7 @@ describe("GET /api/front — every slice absent alone (D28)", () => {
 });
 
 describe("GET /api/front — Coming up merges two calendars (W8 C5)", () => {
-  it("⭐ the publishers' and the featured program's rows, soonest first, four", async () => {
+  it("⭐ the publishers' and the featured program's rows, soonest first", async () => {
     vi.spyOn(PressApi, "comingUp").mockResolvedValue([
       EVENT,
       { headline: "Books open", date: "2026-12-02" },
@@ -237,6 +261,7 @@ describe("GET /api/front — Coming up merges two calendars (W8 C5)", () => {
       "The Cafe Hour (special)",
       "Town meeting",
       "The Cafe Hour",
+      "Late",
     ]);
   });
 
@@ -250,7 +275,7 @@ describe("GET /api/front — Coming up merges two calendars (W8 C5)", () => {
 });
 
 describe("GET /api/front — the masthead", () => {
-  it("names the Prime Minister's seat holder (never \"acting\"), and the show's host carries no seat", async () => {
+  it("names the Prime Minister's seat holder, *acting* on the founder default, and the show's host carries no seat", async () => {
     const face = vi.spyOn(CompactApi, "publicFaceOfOffice").mockResolvedValue({
       name: "Bobalu Smallberries",
       seat: "Prime Minister",
@@ -264,6 +289,7 @@ describe("GET /api/front — the masthead", () => {
     expect(body.masthead).toEqual({
       name: "Bobalu Smallberries",
       seat: "Prime Minister",
+      acting: true,
       avatar: "avatar/bobalu-smallberries.png",
     });
     expect(body.show.host).toEqual({ name: "Ada Lovelace" });
@@ -314,16 +340,11 @@ describe("GET /api/front — frozen rows, no credential (D11, D27, D29)", () => 
     settings = {
       "front.discordUrl": "https://discord.gg/abc",
       "front.publicRecordUrl": "http://record.example",
-      "front.privacyUrl": "not a url",
+      // Retired (front-page D27): a value left on a box is never read.
+      "front.privacyUrl": "https://example.org/privacy",
     };
     expect((await request(app).get("/api/front")).body.links).toEqual({ discord: "https://discord.gg/abc" });
-    expect(warn).toHaveBeenCalledTimes(2);
-    vi.setSystemTime((clock += 60_000));
-    settings["front.privacyUrl"] = "https://example.org/privacy";
-    expect((await request(app).get("/api/front")).body.links).toEqual({
-      discord: "https://discord.gg/abc",
-      privacy: "https://example.org/privacy",
-    });
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -471,6 +492,7 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
         key: "constable",
         noun: "constable",
         label: "keeping the peace as a constable",
+        summary: "keeps the peace",
         wageRate: 0,
         headcount: 5,
         hiring: "members",
@@ -532,7 +554,6 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
         "guilds", "guilds.name", "guilds.description", "guilds.members", "guilds.paid", "guilds.ad",
         "guilds.employers", "guilds.employers.name", "guilds.employers.seat", "guilds.employers.filled",
         "guilds.employers.of", "guilds.employers.line", "guilds.employers.paid",
-        "also", "also.title", "also.where", "also.path",
       ].sort(),
     );
     expect(hiring).toEqual({
@@ -544,12 +565,11 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
           paid: false,
           ad: GUILD_AD,
           employers: [
-            { name: "the Constabulary", seat: "constable", filled: 1, of: 5, line: "keeping the peace as a constable", paid: false },
+            { name: "the Constabulary", seat: "constable", filled: 1, of: 5, line: "keeps the peace", paid: false },
             { name: "the testbed newsroom", seat: "crier", filled: 0, of: 3, paid: true },
           ],
         },
       ],
-      also: [{ title: "Shop hands", where: "the testbed chandlery", path: SHOP_AD }],
     });
     const text = res.text;
     for (const word of PRIVATE) expect(text).not.toContain(word);
@@ -565,7 +585,6 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
           employers: [{ name: "e", seat: "s", filled: 0, paid: true, holders: ["Ondine"] }],
         },
       ],
-      also: [{ title: "t", path: SHOP_AD, poster: "Marisol" }],
     } as never);
     const text = (await request(app).get("/api/front")).text;
     for (const word of PRIVATE) expect(text).not.toContain(word);
@@ -579,28 +598,254 @@ describe("GET /api/front — Make's hiring block (hiring D15)", () => {
     expect(body.show).toEqual(SHOW);
   });
 
-  it("no guild ad → no box; the other ads still list", async () => {
+  it("no guild ad → no block, whatever else is open", async () => {
     delete ads[GUILD_AD];
-    const body = (await request(app).get("/api/front")).body;
-    expect(body.hiring).toEqual({ guilds: [], also: [{ title: "Shop hands", where: "the testbed chandlery", path: SHOP_AD }] });
+    expect((await request(app).get("/api/front")).body.hiring).toBeUndefined();
   });
 
-  it("a guild whose membership seat is full has no box (G14); ALSO HIRING stops at three, by title", async () => {
+  it("a guild whose membership seat is full has no box (G14)", async () => {
     const guild = StuffApi.findByTemplatePath(GUILD) as unknown as OrganizationRow;
     guild.positions = [{ ...(guild.positions[0] as object), headcount: 1 }] as never;
     guild.rosterSlots = [{ positionKey: "member", assignee: "/test/agent/somebody", schedule: [] }] as never;
-    for (const t of ["Zeta", "Alpha", "Mid"]) {
-      ads[`/test/ads/${t}`] = { title: t, postedBy: GUILD, realm: "ooc", jobs: [{ organization: SHOP, position: "hand" }] };
-    }
-    const shop = StuffApi.findByTemplatePath(SHOP) as unknown as BusinessEntity;
-    shop.positions = [{ ...(shop.positions[0] as object), ads: [SHOP_AD, "/test/ads/Zeta", "/test/ads/Alpha", "/test/ads/Mid"] }] as never;
+    expect((await request(app).get("/api/front")).body.hiring).toBeUndefined();
+  });
+});
+
+/* ─────────── front-page W4 — the page's reads (D18–D21, D26, D27) ─────────── */
+
+const GOODS = [
+  { words: "Ale, a keg", buyer: "Dave's Bar", pay: 33 },
+  { words: "Gin, eight bottles", buyer: "Dave's Bar", pay: 23 },
+  { words: "Soda water, two bottles", buyer: "the Cafe", pay: 7 },
+];
+const GIGS = [{ words: "Rope hand", house: "the Wharfside ropewalk", pay: "1 zorkmid a game-hour" }];
+
+describe("GET /api/front — one read in flight (finalize audit 12)", () => {
+  it("⭐ visitors who ask together share one read, and a slow one is joined, never repeated", async () => {
+    let answer: (rows: typeof GOODS) => void = () => undefined;
+    const goods = vi.spyOn(ContractApi, "frontGoods").mockImplementation(
+      () => new Promise((r) => { answer = (rows) => r({ rows, total: rows.length } as never); }),
+    );
+    const asks = [1, 2, 3].map(() => request(app).get("/api/front").then((r) => r.body));
+    await vi.waitFor(() => expect(goods).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 50));
+    answer(GOODS);
+    for (const body of await Promise.all(asks)) expect(body.play.goods).toHaveLength(3);
+    expect(goods).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("GET /api/front — people inside (D21)", () => {
+  it("present: the live count, read every time (never memoized)", async () => {
+    const count = vi.spyOn(ConnectionApi, "getConnectionCount").mockReturnValue(2);
+    expect((await request(app).get("/api/front")).body.inside).toBe(2);
+    vi.setSystemTime(clock + 5_000);
+    count.mockReturnValue(3);
+    expect((await request(app).get("/api/front")).body.inside).toBe(3);
+  });
+
+  it("zero is sent as 0 (the page names the next broadcast); a failed read is absent alone", async () => {
+    expect((await request(app).get("/api/front")).body.inside).toBe(0);
+    quiet();
+    vi.spyOn(ConnectionApi, "getConnectionCount").mockImplementation(() => {
+      throw new Error("down");
+    });
     const body = (await request(app).get("/api/front")).body;
-    expect(body.hiring.guilds).toEqual([]);
-    // Posted by a guild that is out of the fiction: no *where* (the page reads *out of the fiction*).
-    expect(body.hiring.also).toEqual([
-      { title: "Alpha", path: "/test/ads/Alpha" },
-      { title: "Mid", path: "/test/ads/Mid" },
-      { title: "Shop hands", where: "the testbed chandlery", path: SHOP_AD },
+    expect(body.inside).toBeUndefined();
+    expect(body.show).toEqual(SHOW);
+  });
+});
+
+describe("GET /api/front — Play (D81: goods and gigs, any house)", () => {
+  it("present: every house's goods and gigs, three of each asked for, projected onto its frozen keys", async () => {
+    const goods = vi.spyOn(ContractApi, "frontGoods").mockResolvedValue({
+      rows: GOODS.map((g) => ({ ...g, contractId: "c-1", claimant: "Quillon", boardPath: "/test/board" }) as never),
+      total: 4,
+    });
+    const gigs = vi.spyOn(EmploymentApi, "frontGigs").mockResolvedValue({
+      rows: GIGS.map((g) => ({ ...g, holder: "/platform/agent/Avatar/p1" }) as never),
+      total: 1,
+    });
+    const body = (await request(app).get("/api/front")).body;
+    expect(goods).toHaveBeenCalledWith(3);
+    expect(gigs).toHaveBeenCalledWith(3);
+    expect(body.play).toEqual({ goods: GOODS, gigs: GIGS, total: 5 });
+    expect(Object.keys(body.play).sort()).toEqual(["gigs", "goods", "total"]);
+    expect(Object.keys(body.play.goods[0]).sort()).toEqual(["buyer", "pay", "words"]);
+    expect(Object.keys(body.play.gigs[0]).sort()).toEqual(["house", "pay", "words"]);
+    expect(JSON.stringify(body)).not.toMatch(/Quillon|c-1|Avatar|\/test\//);
+  });
+
+  it("one list alone: goods only, or gigs only, sends the other empty", async () => {
+    vi.spyOn(ContractApi, "frontGoods").mockResolvedValue({ rows: GOODS, total: 3 });
+    expect((await request(app).get("/api/front")).body.play).toEqual({ goods: GOODS, gigs: [], total: 3 });
+    vi.setSystemTime((clock += 60_000));
+    vi.spyOn(ContractApi, "frontGoods").mockResolvedValue({ rows: [], total: 0 });
+    vi.spyOn(EmploymentApi, "frontGigs").mockResolvedValue({ rows: GIGS, total: 1 });
+    expect((await request(app).get("/api/front")).body.play).toEqual({ goods: [], gigs: GIGS, total: 1 });
+  });
+
+  it("⭐ D83: the courier runs lead the gigs, as posted, then the seats — three in all; total counts every one", async () => {
+    const RUN = { words: "Courier: whatever needs stocking, from Market Street", house: "Dave's Bar", pay: "3z" };
+    const runs = vi.spyOn(ContractApi, "frontCouriers").mockResolvedValue({ rows: [{ ...RUN, contractId: "r-1" } as never], total: 1 });
+    const seats = [GIGS[0]!, { ...GIGS[0]!, words: "Net hand" }, { ...GIGS[0]!, words: "Tar hand" }];
+    vi.spyOn(EmploymentApi, "frontGigs").mockResolvedValue({ rows: seats, total: 4 });
+    const body = (await request(app).get("/api/front")).body;
+    expect(runs).toHaveBeenCalledWith(3);
+    expect(body.play).toEqual({ goods: [], gigs: [RUN, seats[0], seats[1]], total: 5 });
+    expect(JSON.stringify(body)).not.toMatch(/r-1/);
+  });
+
+  it("absent alone: nothing open anywhere, or a failed read", async () => {
+    expect((await request(app).get("/api/front")).body.play).toBeUndefined();
+    vi.setSystemTime((clock += 60_000));
+    quiet();
+    vi.spyOn(ContractApi, "frontGoods").mockRejectedValue(new Error("down"));
+    const body = (await request(app).get("/api/front")).body;
+    expect(body.play).toBeUndefined();
+    expect(body).toEqual({ ...BASE, show: SHOW, events: [EVENT] });
+  });
+});
+
+describe("GET /api/front — Fund (D20, D24)", () => {
+  it("present: the books' month and the unclaimed total, frozen — dollars and one number, never who paid", async () => {
+    vi.spyOn(AppApi, "books").mockReturnValue({
+      month: "2026-12",
+      costsCents: 24400,
+      supportCents: 500,
+      estimated: true,
+      payee: "Twitch",
+      lines: [{ who: "Quillon" }],
+    } as never);
+    vi.spyOn(StandingApi, "unclaimedFund").mockReturnValue(12);
+    const body = (await request(app).get("/api/front")).body;
+    expect(body.fund).toEqual({
+      costs: { month: "2026-12", costsCents: 24400, supportCents: 500, estimated: true },
+      unclaimed: 12,
+    });
+    expect(JSON.stringify(body)).not.toMatch(/Quillon|payee/);
+  });
+
+  it("no books: the costs are absent and the unclaimed 0 still shows; a failed read is absent alone", async () => {
+    expect((await request(app).get("/api/front")).body.fund).toEqual({ unclaimed: 0 });
+    vi.setSystemTime((clock += 60_000));
+    quiet();
+    vi.spyOn(StandingApi, "unclaimedFund").mockImplementation(() => {
+      throw new Error("down");
+    });
+    const body = (await request(app).get("/api/front")).body;
+    expect(body.fund).toBeUndefined();
+    expect(body.inside).toBe(0);
+  });
+
+  it("the books are read at the answer's own instant", async () => {
+    const books = vi.spyOn(AppApi, "books");
+    await FrontRoutes.answer({}, { nowMs: 333, memo: false });
+    expect(books).toHaveBeenCalledWith(333);
+  });
+});
+
+describe("GET /api/front — Coming up with the Compact's elections (D26, G5)", () => {
+  const CLOSES = Date.UTC(2026, 11, 4, 2, 0); // Dec 3, 6:00 PM Pacific
+  it("⭐ a dated vote among the calendars, soonest first; the undated row last; six at most", async () => {
+    vi.spyOn(PressApi, "comingUp").mockResolvedValue([
+      EVENT,
+      { headline: "Books open", date: "2026-12-02" },
+      { headline: "Later 1", date: "2026-12-20" },
+      { headline: "Later 2", date: "2026-12-21" },
     ]);
+    vi.spyOn(StreamApi, "comingUp").mockResolvedValue([
+      { headline: "The weekly broadcast from the Acting PM", date: "2026-12-05", atMs: Date.UTC(2026, 11, 5, 18, 0) },
+    ]);
+    vi.spyOn(FloorApi, "calendarOf").mockResolvedValue({
+      path: "/compact/legislature",
+      name: "the Compact",
+      rows: [
+        {
+          house: "capital",
+          label: "Speaker of the Capital House",
+          phase: "vote",
+          openedAtMs: CLOSES - 7 * 86_400_000,
+          closesAtMs: CLOSES,
+          entry: "Speaker of the Capital House — the vote closes",
+        },
+        { house: "labor", label: "Speaker of the Labor House", phase: "nominations" },
+      ],
+      undated: "Elections for the Speakers of the Labor and Consumer Houses.",
+    });
+    const events = (await request(app).get("/api/front")).body.events as FrontEvent[];
+    expect(events.map((e) => e.headline)).toEqual([
+      "Books open",
+      "Speaker of the Capital House — the vote closes",
+      "Town meeting",
+      "The weekly broadcast from the Acting PM",
+      "Later 1",
+      "Later 2",
+    ]);
+    expect(events[1]).toEqual({ headline: "Speaker of the Capital House — the vote closes", date: "2026-12-03", atMs: CLOSES });
+  });
+
+  it("the undated row comes after every dated one, marked undated, with no date", async () => {
+    vi.spyOn(FloorApi, "calendarOf").mockResolvedValue({
+      path: "/compact/legislature",
+      name: "the Compact",
+      rows: [{ house: "capital", label: "Speaker of the Capital House", phase: "nominations" }],
+      undated: "Elections for the Speakers of all three houses. Every seat is vacant.",
+    });
+    const events = (await request(app).get("/api/front")).body.events as FrontEvent[];
+    expect(events).toEqual([
+      EVENT,
+      { headline: "Elections for the Speakers of all three houses. Every seat is vacant.", date: "", undated: true },
+    ]);
+  });
+
+  it("the default body is read (no path) and is absent alone — a refusal or a throw drops only its rows", async () => {
+    const read = vi.spyOn(FloorApi, "calendarOf").mockResolvedValue(new Refusal("floor-no-such-body", { word: "x" }));
+    expect((await request(app).get("/api/front")).body.events).toEqual([EVENT]);
+    expect(read).toHaveBeenCalledWith();
+    vi.setSystemTime((clock += 60_000));
+    quiet();
+    read.mockRejectedValue(new Error("down"));
+    expect((await request(app).get("/api/front")).body.events).toEqual([EVENT]);
+  });
+
+  it("a body row carries no candidate, count or member — only its frozen event keys", async () => {
+    vi.spyOn(FloorApi, "calendarOf").mockResolvedValue({
+      path: "/compact/legislature",
+      name: "the Compact",
+      rows: [
+        {
+          house: "capital",
+          label: "Speaker of the Capital House",
+          phase: "vote",
+          closesAtMs: CLOSES,
+          entry: "Speaker of the Capital House — the vote closes",
+          candidates: ["Quillon"],
+        } as never,
+      ],
+    });
+    const body = (await request(app).get("/api/front")).body;
+    expect(Object.keys(body.events[0]).sort()).toEqual(["atMs", "date", "headline"]);
+    expect(JSON.stringify(body)).not.toContain("Quillon");
+  });
+});
+
+describe("GET /api/front/policy/:name — the policy pages (D27)", () => {
+  it("terms and privacy render as MML, anonymously, with no cookie — the terms with the alpha sentence", async () => {
+    const terms = await request(app).get("/api/front/policy/terms");
+    expect(terms.status).toBe(200);
+    expect(terms.headers["set-cookie"]).toBeUndefined();
+    expect(terms.body.name).toBe("terms");
+    expect(terms.body.body).toContain("Nothing in alpha is promised to carry over to beta.");
+    const privacy = await request(app).get("/api/front/policy/privacy");
+    expect(privacy.status).toBe(200);
+    expect(privacy.body.name).toBe("privacy");
+    expect(Object.keys(privacy.body).sort()).toEqual(["body", "name"]);
+  });
+
+  it("any other word is a 404 — never a path into docs/", async () => {
+    for (const name of ["running-your-own", "..%2F..%2FCLAUDE", "constructor", "toString"]) {
+      expect((await request(app).get(`/api/front/policy/${name}`)).status).toBe(404);
+    }
   });
 });

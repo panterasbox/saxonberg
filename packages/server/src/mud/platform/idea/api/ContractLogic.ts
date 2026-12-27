@@ -77,8 +77,12 @@ import type {
   CreditSecurity,
   CreditTermsData,
 } from "../../../lib/employment/CreditTerms";
+import { DiagnosticApi } from "../../../api/diagnostics";
+import type { ChattelOwner } from "../../../lib/chattel/ChattelRecord";
 import type { RemittanceSplit } from "../../../lib/banking/Charge";
 import type JobBoard from "../../thing/JobBoard";
+import type { FrontPlayGig, FrontPlayGood, FrontPlayList } from "@saxonberg/types";
+import type { ParLine } from "../../../lib/employment/ParLine";
 
 const ContractApiCallers = SecurityPolicies.FromModule(
   "/api/contract#ContractApi",
@@ -434,6 +438,9 @@ function countDeliveredItemsAt(
       ) {
         found += contributionOf(condition, item);
       }
+      // What rests on the destination counts what it holds (a bag of limes
+      // on the bench — front-page W8).
+      if (depth <= MAX_SEARCH_DEPTH) found += countDeliveredItemsAt(item, condition, depth + 1);
     }
   }
   if (depth > MAX_SEARCH_DEPTH || !MixinApi.isContainer(dest)) return found;
@@ -545,6 +552,10 @@ function claimantStuff(record: ContractRecord): Stuff | null {
 
 /** Whether the condition is satisfied at `dest` — one, or a tally. */
 function conditionHoldsAt(dest: Stuff, condition: ConditionData): boolean {
+  // ⭐ A courier run never holds at a bench on its own (D83): it holds when
+  // one of its house's goods orders settles with goods from the supplier,
+  // and that order's settle pays it ({@link payCourierRun}).
+  if (condition.template === 'courier') return false;
   if (condition.template === 'clean') {
     // ⭐ A `clean` clause names the place itself (its floor) or a thing in
     // it (a hearth, a garment brought there); either way it holds when the
@@ -809,6 +820,50 @@ async function contractsIn(kind: ContractKind, state: ContractState): Promise<Co
 }
 
 /**
+ * ⭐ Every OPEN supply order a house posted, on any board (front-page D81,
+ * Play's goods) — the `{ kind, state }` index, narrowed in the query by who
+ * posted and what the clause asks, so the read costs the open orders, never
+ * every row; `houseKey` narrows it to one house's (its courier run's needs,
+ * D83).
+ */
+async function openHouseSupply(houseKey?: string): Promise<ContractRecord[]> {
+  return ContractRecord.find<ContractRecord>({
+    kind: "gig",
+    state: "open",
+    "issuer.kind": "business",
+    "clause.condition.template": "supply",
+    ...(houseKey !== undefined ? { "issuer.templatePath": houseKey } : {}),
+  });
+}
+
+/**
+ * ⭐ The live (open or claimed) courier runs `houseKey` has posted
+ * (front-page D83) — at most one by construction; a house's own runs, by
+ * the `{ kind, state }` index narrowed in the query.
+ */
+async function liveCouriersOf(houseKey: string): Promise<ContractRecord[]> {
+  if (!houseKey) return [];
+  const of = (state: ContractState): Promise<ContractRecord[]> =>
+    ContractRecord.find<ContractRecord>({
+      kind: "gig",
+      state,
+      "issuer.templatePath": houseKey,
+      "clause.condition.template": "courier",
+    });
+  return [...(await of("open")), ...(await of("claimed"))];
+}
+
+/** ⭐ Every OPEN courier run any house has posted (front-page D83, Play's gigs) — the open runs, never every row. */
+async function openCouriers(): Promise<ContractRecord[]> {
+  return ContractRecord.find<ContractRecord>({
+    kind: "gig",
+    state: "open",
+    "issuer.kind": "business",
+    "clause.condition.template": "courier",
+  });
+}
+
+/**
  * ⭐ The claimed gigs that ask somebody to stand a watch — all the watch
  * reconcile has to look at, whoever claimed them.
  */
@@ -916,6 +971,13 @@ async function expireStale(record: ContractRecord): Promise<ContractRecord> {
     });
     await BankingApi.escrowClose(expired.contractId);
     current = expired;
+  }
+  // ⭐ An open courier run lasts while its house needs something stocked
+  // (D83): asked lazily at every touch, so a run whose orders closed some
+  // other way (one lapsed, one withdrawn) closes too.
+  if (current.state === "open" && current.clause?.condition.template === "courier") {
+    await reconcileCourierRunOf(current.issuer.templatePath, current.issuerAccountId);
+    current = (await contractAt(current.contractId)) ?? current;
   }
   return current;
 }
@@ -1046,11 +1108,34 @@ async function postImpl(spec: GigSpec): Promise<PostGigResult> {
   // postings from its members only, and a posting fee goes to its holder.
   const board = await boardRulesAt(spec.boardPath);
   if (board !== null && !(await mayUseBoard(board, poster))) throw await membersOnlyRefusal(board);
-  const fee = board?.fee ?? BankingApi.money(0);
 
   const issuer = await resolveIssuer(poster, spec.asBusiness === true);
   if (!issuer.ok) return { ok: false, reason: issuer.reason };
+  const posted = await writeGig(spec, issuer, board, spec.originPath ?? originOfPoster(poster));
+  // ⭐ A house's goods order is demand for a courier run (D83): the house's
+  // one run goes up with its first order its suppliers sell.
+  if (posted.ok && issuer.party.kind === "business" && spec.condition.template === "supply") {
+    await keepCourierRun(issuer.party.templatePath, issuer.accountId);
+  }
+  return posted;
+}
 
+/**
+ * ⭐ The gig's write, after every gate of the poster's (front-page D31): the
+ * record, the bounty's stake held, the board's fee, the row, the event and
+ * the paper — shared by a poster's `job post` ({@link postImpl}) and a
+ * house's opening orders ({@link postOpeningOrdersImpl}), which posts as
+ * the house with nobody acting. One write, two callers who differ only in
+ * who answers for the post.
+ */
+async function writeGig(
+  spec: GigSpec,
+  issuer: { party: ContractParty; accountId: string },
+  board: BoardRules | null,
+  origin: string,
+  title = "",
+): Promise<PostGigResult> {
+  const fee = board?.fee ?? BankingApi.money(0);
   let feePayee: string | null = null;
   if (board !== null && fee.minor > 0) {
     feePayee = await feePayeeOf(board, issuer.accountId);
@@ -1066,7 +1151,9 @@ async function postImpl(spec: GigSpec): Promise<PostGigResult> {
   // Where the work starts. An explicit `--from` wins; otherwise the
   // poster's own environment, which is the right answer for an NPC
   // posting from its floor and costs the caller nothing.
-  record.origin = spec.originPath ?? originOfPoster(poster);
+  record.origin = origin;
+  // ⭐ A posting that is worded where it is posted (a courier run, D83).
+  record.title = title;
   record.issuer = issuer.party;
   record.issuerAccountId = issuer.accountId;
   record.claimMode = spec.claimMode;
@@ -1357,6 +1444,13 @@ async function completeImpl(contractId: string): Promise<CompleteResult> {
   if (dest && conditionHoldsAt(dest, condition)) verified = true;
   if (!verified && (await hasValidFulfilledRow(record, key))) verified = true;
   if (!verified) return { ok: false, reason: "the delivery isn't done" };
+  // ⭐ A sale is of the seller's goods (front-page finalize): its own keg
+  // lifted off the house's shelf, or one lifted off the merchant's, is no
+  // delivery — whoever sets it on the bench.
+  const sellers = await sellersOf(completer);
+  if (dest && condition.template === "supply" && (await deliveredCount(dest, condition, sellers)) < new Condition(condition).countOf() - 1e-6) {
+    return { ok: false, reason: "the delivery isn't done" };
+  }
 
   // An open-bounty pays from the escrow held at post; an exclusive from
   // the escrow held at claim. Either way the stake must be in flight.
@@ -1395,14 +1489,33 @@ async function completeImpl(contractId: string): Promise<CompleteResult> {
     );
   }
 
+  const settle = (): Promise<CompleteResult> => settleGig(contractId, record.claimMode === "exclusive", key, payee, condition, dest, sellers);
+  // ⭐⭐ A house's order and its courier run settle in the house's one section
+  // (D83): from the order's flip to the run's pay, nobody else's touch — a
+  // second delivery, a page's read — finds the order gone and the run idle.
+  return condition.template === "supply" && record.issuer.kind === "business"
+    ? courierRuns.run(record.issuer.templatePath, settle)
+    : settle();
+}
+
+/** {@link completeImpl}'s settle, after every refusal: the flip, the stake, the goods' title, the house's run, the issuer told. */
+async function settleGig(
+  contractId: string,
+  exclusive: boolean,
+  key: string,
+  payee: string,
+  condition: ConditionData,
+  dest: Stuff | null,
+  sellers: ReadonlySet<string>,
+): Promise<CompleteResult> {
   // ⭐⭐ Claimed before the stake moves (D3): re-read, check, flip terminal
   // and save in the contract's one section — a concurrent second
   // `complete` waits, finds the gig settled, and is refused with the state
   // it found. One release, never two.
-  let was: ContractRecord["state"] = record.state;
+  let was: ContractRecord["state"] = "open";
   const fresh = await claimRecord(contractId, (r) => {
     if (r.state !== "open" && r.state !== "claimed") return false;
-    if (r.claimMode === "exclusive" && r.claimant !== key) return false;
+    if (exclusive && r.claimant !== key) return false;
     was = r.state;
     r.state = "settled";
     r.settledBy = key;
@@ -1415,7 +1528,7 @@ async function completeImpl(contractId: string): Promise<CompleteResult> {
     txId = await BankingApi.escrowRelease(
       contractId,
       payee,
-      Money.of(record.rewardMinor, BankingApi.compactCurrency()),
+      Money.of(fresh.rewardMinor, BankingApi.compactCurrency()),
     );
   } catch (err) {
     // The stake did not move: the gig stands as it was.
@@ -1434,6 +1547,37 @@ async function completeImpl(contractId: string): Promise<CompleteResult> {
     txId,
   });
   await BankingApi.escrowClose(contractId);
+
+  // The stored `issuer.templatePath` is a durable identity string, so the
+  // identity read is the honest one — not a row enumeration.
+  const issuerStuff = StuffApi.findByIdentityPath(fresh.issuer.templatePath)[0];
+
+  // ⭐ A settled `supply` order is a SALE: the goods pass to the issuer.
+  let carriageMinor = 0;
+  if (condition.template === "supply") {
+    // The order is paid: what follows it may fail and be recorded, never
+    // told to the one who was paid as a failure of their delivery.
+    try {
+      const at = dest ?? (await resolveDestination(condition.destinationPath));
+      if (at && issuerStuff) {
+        const sold = await passSuppliedTitle(at, condition, sellers, issuerStuff, txId);
+        // ⭐⭐ The run (D83): goods its supplier sells, brought to a house's
+        // order, are a courier's delivery — the house's open run pays its fee
+        // too. Goods that came some other way (a farmer's) pay the order alone.
+        if (fresh.issuer.kind === "business" && MixinApi.isBusiness(issuerStuff)) {
+          if (await fetchedFromSupplier(issuerStuff, condition, sold)) {
+            carriageMinor = await payCourierRun(fresh.issuer.templatePath, key, payee);
+          }
+        }
+      } else {
+        console.warn(
+          `ContractLogic: gig ${contractId} settled, but its ${at ? "issuer" : "destination"} is not loaded — the delivered goods keep their title`,
+        );
+      }
+    } catch (error) {
+      void DiagnosticApi.record(besideTheOrder(fresh.issuer.templatePath, `order ${contractId} was paid, but its goods' title or its courier run was not settled`, error)).catch(() => undefined);
+    }
+  }
 
   /*
    * ⭐⭐ Tell the ISSUER, and nobody else.
@@ -1455,19 +1599,125 @@ async function completeImpl(contractId: string): Promise<CompleteResult> {
    * ⚠ Fire-and-forget, and it must stay that way: the money has already
    * moved. A throwing override must not unwind a completed contract.
    */
-  // The stored `issuer.templatePath` is a durable identity string, so the
-  // identity read is the honest one — not a row enumeration.
-  const issuerBusiness = StuffApi.findByIdentityPath(
-    fresh.issuer.templatePath,
-  )[0];
-  if (issuerBusiness && MixinApi.isBusiness(issuerBusiness)) {
-    void issuerBusiness
+  if (issuerStuff && MixinApi.isBusiness(issuerStuff)) {
+    void issuerStuff
       .onContractSettled(fresh)
       .catch((err) =>
         console.error('ContractLogic: onContractSettled failed', err),
       );
   }
-  return { ok: true, paidMinor: record.rewardMinor };
+  // ⭐ An order settled: the house's run goes on while it still needs
+  // something stocked, and closes when it needs nothing (D83).
+  if (condition.template === "supply" && fresh.issuer.kind === "business") {
+    try {
+      await reconcileCourierRunWithin(fresh.issuer.templatePath, fresh.issuerAccountId);
+    } catch (error) {
+      void DiagnosticApi.record(besideTheOrder(fresh.issuer.templatePath, `order ${contractId} was paid, but the courier run beside it was not kept`, error)).catch(() => undefined);
+    }
+  }
+  return { ok: true, paidMinor: fresh.rewardMinor + carriageMinor };
+}
+
+/** The diagnostic for a failure in what follows a paid or posted order; the order itself stands. */
+function besideTheOrder(houseKey: string, what: string, error: unknown): Parameters<typeof DiagnosticApi.record>[0] {
+  return {
+    path: houseKey,
+    message: `${what}: ${error instanceof Error ? error.message : String(error)}`,
+    stack: error instanceof Error ? (error.stack ?? null) : null,
+  };
+}
+
+/** The pieces resting at `dest` — placed on it, or in it — bodies aside, in the order they lie. */
+function piecesAt(dest: Stuff): Stuff[] {
+  return [
+    ...(MixinApi.isPlacing(dest) ? dest.getPlaced() : []),
+    ...(MixinApi.isContainer(dest) ? dest.getContents() : []),
+  ].filter((t) => !(t instanceof Creature));
+}
+
+/** What `piece` counts toward a supply clause: itself, and what it holds. */
+function deliveredBy(piece: Stuff, condition: ConditionData, clause: Condition): number {
+  const own = clause.matchesItem(piece) && clause.holdsFor(piece) ? contributionOf(condition, piece) : 0;
+  return own + countDeliveredItemsAt(piece, condition, 1);
+}
+
+/**
+ * Whose goods `completer` sells: their own, and those of the house they buy
+ * for — a carter pays on the company's card, so what they carry is the
+ * company's until it is sold.
+ */
+async function sellersOf(completer: Stuff): Promise<ReadonlySet<string>> {
+  const house = await buysForOf(completer);
+  return new Set([completer.getIdentityPath() ?? "", house?.getIdentityPath() ?? ""].filter((p) => p !== ""));
+}
+
+/** Is `owner` one of `sellers`? */
+function isSellers(owner: ChattelOwner | null, sellers: ReadonlySet<string>): boolean {
+  return owner !== null && (owner.kind === "player" || owner.kind === "organization") && sellers.has(owner.templatePath);
+}
+
+/**
+ * How much of a supply clause rests at `dest` in goods `sellers` may sell. A
+ * piece is whoever's name is on it, else whoever's ground its row lies in (a
+ * shop's unsold stock is the shop's); one that is nobody's at all counts.
+ */
+async function deliveredCount(dest: Stuff, condition: ConditionData, sellers: ReadonlySet<string>): Promise<number> {
+  const clause = new Condition(condition);
+  let sum = 0;
+  for (const piece of piecesAt(dest)) {
+    const owner = MixinApi.isChattel(piece) ? (piece.stampedOwner() ?? (await piece.chattelOwner())) : null;
+    if (owner === null || isSellers(owner, sellers)) sum += deliveredBy(piece, condition, clause);
+  }
+  return sum;
+}
+
+/**
+ * ⭐ A settled `supply` order is a SALE (front-page W8b): the issuer paid the
+ * goods' price and the carriage (`restocks`' reward is both), so the title
+ * of what was delivered passes to it — the house's goods from the moment it
+ * paid, never the hauler's left on its bench (a cleaner took a delivered keg
+ * to the lost-and-found as somebody's left thing: the house had paid for a
+ * keg it held no title to).
+ *
+ * Walks the pieces resting at the destination (placed on it, or in it) in
+ * the order they lie, and passes each piece that delivers to the order and
+ * was the SELLER's — with whatever of the seller's it holds (a bag of limes
+ * and its limes) — until the order's count is met. A piece somebody else
+ * holds title to (the house's own stock, a stranger's coat) is not sold by
+ * this hauler and stays as it is; a bound title never moves (the
+ * chokepoint's rule). Answers the pieces that passed (each with what it
+ * holds), which a courier run's check reads (D83).
+ */
+async function passSuppliedTitle(
+  dest: Stuff,
+  condition: ConditionData,
+  sellers: ReadonlySet<string>,
+  buyer: Stuff,
+  txId: string,
+): Promise<Stuff[]> {
+  const clause = new Condition(condition);
+  const need = clause.countOf();
+  const pieces = piecesAt(dest);
+  const theirs = (t: Stuff): boolean => MixinApi.isChattel(t) && !t.isTitleBound() && isSellers(t.stampedOwner(), sellers);
+  const pass = async (t: Stuff, depth: number): Promise<void> => {
+    if (theirs(t) && MixinApi.isChattel(t)) {
+      const moved = await t.transferChattel(buyer, { kind: "sale", txId });
+      if (!moved.ok) console.warn(`ContractLogic: a supplied good's title did not pass (${moved.reason})`);
+    }
+    if (depth >= MAX_SEARCH_DEPTH || !MixinApi.isContainer(t)) return;
+    for (const inner of t.getContents()) await pass(inner, depth + 1);
+  };
+  let met = 0;
+  const passed: Stuff[] = [];
+  for (const piece of pieces) {
+    if (met >= need) break;
+    const delivers = deliveredBy(piece, condition, clause);
+    if (delivers <= 0 || !theirs(piece)) continue;
+    await pass(piece, 0);
+    met += delivers;
+    passed.push(piece);
+  }
+  return passed;
 }
 
 async function openGigsOnImpl(boardPath: string): Promise<ContractRecord[]> {
@@ -1476,6 +1726,157 @@ async function openGigsOnImpl(boardPath: string): Promise<ContractRecord[]> {
   // #4): a board kept for one group lists nothing to anybody else.
   if (!(await mayUseBoard(await boardRulesAt(boardPath), actor()))) return [];
   return liveAfterExpiry(await liveOnBoard(boardPath));
+}
+
+/**
+ * ⭐ Play's goods (front-page D81 — *goods and gigs, any house*): the open
+ * supply orders EVERY house has posted, on any board, highest pay first,
+ * each in the page's words (*Ale, a keg*) with its buyer and its pay — the
+ * top `limit`, and how many are open in all.
+ *
+ * B6 — what an anonymous reader may see: an order on a board kept for a
+ * group is left off (members-only gigs never leave); an order is a
+ * category, a count of pieces, the buyer's public name (a house's — only a
+ * house's orders are Play's) and a whole-zorkmid reward — never a
+ * claimant, a person, a path or an id. Anything this cannot word is
+ * skipped and logged, never guessed. P36: the open house supply orders
+ * (one indexed find, narrowed in the query), one rule read per board and a
+ * few row reads — never the world.
+ */
+async function frontGoodsImpl(limit: number): Promise<FrontPlayList<FrontPlayGood>> {
+  if (!active()) return { rows: [], total: 0 };
+  const open = await liveAfterExpiry(await openHouseSupply());
+  const supply = open.filter(
+    (r) => r.state === "open" && r.issuer.kind === "business" && r.clause?.condition.template === "supply",
+  );
+  supply.sort((a, b) => b.rewardMinor - a.rewardMinor || a.postedAt - b.postedAt);
+  const unitMinor = BankingApi.money(1).minor;
+  const boards = new Map<string, boolean>();
+  const houses = new Map<string, (Stuff & BusinessShape) | null>();
+  const worded: FrontPlayGood[] = [];
+  for (const record of supply) {
+    const condition = record.clause?.condition;
+    if (!condition || condition.item.kind !== "category") continue;
+    if (!boards.has(record.boardPath)) {
+      const rules = await boardRulesAt(record.boardPath);
+      boards.set(record.boardPath, rules !== null && rules.audience === null);
+    }
+    if (!boards.get(record.boardPath)) continue;
+    const issuer = record.issuer.templatePath;
+    if (!houses.has(issuer)) {
+      const found = await StuffApi.singleton(issuer).catch(() => null);
+      houses.set(issuer, found !== null && MixinApi.isBusiness(found) ? found : null);
+    }
+    const house = houses.get(issuer) ?? null;
+    const words = house ? await orderWords(house, condition.item.category, condition.item.unit, condition.count ?? 1) : null;
+    if (house === null || words === null) {
+      console.warn(`ContractLogic: the front page cannot word gig ${record.contractId} on ${record.boardPath}; it is left off`);
+      continue;
+    }
+    worded.push({ words, buyer: house.label(), pay: Math.round(record.rewardMinor / unitMinor) });
+  }
+  return { rows: worded.slice(0, Math.max(0, limit)), total: worded.length };
+}
+
+/**
+ * ⭐ Play's courier runs (front-page D83): every house's open run, on any
+ * board, as posted — its title, the house's public name and its reward as
+ * a fixed sum in the Goods rows' style (*3z*), highest first; the top
+ * `limit`, and how many are open in all. B6 — as {@link frontGoodsImpl}: a
+ * run on a board kept for a group is left off; a title, a house's public
+ * name and a whole-zorkmid sum only. A run with no title or no live house
+ * is left off and said. P36: the open runs, one rule read per board.
+ */
+async function frontCouriersImpl(limit: number): Promise<FrontPlayList<FrontPlayGig>> {
+  if (!active()) return { rows: [], total: 0 };
+  const open = (await liveAfterExpiry(await openCouriers())).filter((r) => r.state === "open");
+  open.sort((a, b) => b.rewardMinor - a.rewardMinor || a.postedAt - b.postedAt);
+  const unitMinor = BankingApi.money(1).minor;
+  const boards = new Map<string, boolean>();
+  const rows: FrontPlayGig[] = [];
+  for (const record of open) {
+    if (!boards.has(record.boardPath)) {
+      const rules = await boardRulesAt(record.boardPath);
+      boards.set(record.boardPath, rules !== null && rules.audience === null);
+    }
+    if (!boards.get(record.boardPath)) continue;
+    const found = await StuffApi.singleton(record.issuer.templatePath).catch(() => null);
+    if (found === null || !MixinApi.isBusiness(found) || record.title === "") {
+      console.warn(`ContractLogic: the front page cannot word courier run ${record.contractId} on ${record.boardPath}; it is left off`);
+      continue;
+    }
+    rows.push({ words: record.title, house: found.label(), pay: `${Math.round(record.rewardMinor / unitMinor)}z` });
+  }
+  return { rows: rows.slice(0, Math.max(0, limit)), total: rows.length };
+}
+
+/**
+ * *Ale, a keg* (front-page D18): the category in words, capitalized, then
+ * the pieces of the house's par line's exemplar that cover `count` — the
+ * piece's noun the head of the exemplar row's name (*keg* of *keg of ale*).
+ * ⭐ A COUNTABLE good's category is said in the plural (owner, W5b:
+ * *Limes, two bags*, never *Lime, two bags*) by the grammar's own plural:
+ * a good is countable when the house counts it (`unit: count`) and the
+ * category names the things counted — the exemplar holds them (a bag of
+ * limes) or is one (a coupe). A good measured by volume or weight is mass
+ * (*Ale*, *Gin*, *Soda water*), and so is one counted by a measure of it
+ * (*bar of soap*, *sheet of toilet paper* — an exemplar named *X of Y* that
+ * holds nothing). Null when the house buys no such line, or its exemplar
+ * names nothing.
+ */
+async function orderWords(house: Stuff & BusinessShape, category: string, unit: string, count: number): Promise<string | null> {
+  const line = house.getParLines().find((l) => l.category === category && l.unit === unit);
+  if (!line || line.exemplar === "") return null;
+  const { holds, packs, stacked, stackNoun } = await exemplarHolds(line);
+  const pieces = line.piecesFor(count, holds);
+  const name = await TemplateApi.presentationOf(line.exemplar);
+  if (pieces <= 0 || name === null) return null;
+  const [noun = "", ...measured] = name.bare().split(" of ");
+  if (noun.trim() === "") return null;
+  // ⭐ A stack is ordered whole. A stack row that names itself (`stackNoun`
+  // — a roll) is said in those (*Toilet paper, three rolls*; the owner,
+  // 2026-12-24); one that does not is said as the game says a stack, in its
+  // units (*six hundred sheets*).
+  const named = stacked && stackNoun !== "";
+  const piece = named ? stackNoun : noun.trim();
+  const units = stacked && !named ? pieces * holds : pieces;
+  const many = units === 1 ? `${GrammarApi.articleFor(piece)} ${piece}` : `${GrammarApi.inWords(units)} ${GrammarApi.pluralWord(piece)}`;
+  const words = category.replace(/-/g, " ");
+  const countable = line.unit === "count" && (packs || measured.length === 0);
+  const what = countable ? words.replace(/(\S+)$/, (last) => GrammarApi.pluralWord(last)) : words;
+  return `${GrammarApi.cap(what)}, ${many}`;
+}
+
+/**
+ * What one piece of `line`'s exemplar holds of the line, read off the
+ * exemplar's ROW (`extends:` resolved), and whether it holds them by
+ * packing them (`packs`: a bag's authored props) — nothing is stood up for a page
+ * read: litres are its authored interior, kilos those litres at its interior
+ * material's density, a count the things it is authored to hold (a bag of
+ * ten limes is ten), the stack it is authored as (`quantity:` — a roll of
+ * 200 sheets is 200, `stacked`, with the stack's own name when the row
+ * authors one — `stackNoun`, a roll), or itself. The keeper reads the same figure off the
+ * piece on the counter (`CategoryMeasure`); this is the kind as authored.
+ */
+async function exemplarHolds(line: ParLine): Promise<{ holds: number; packs: boolean; stacked: boolean; stackNoun: string }> {
+  const row = await Template.findByPath(line.exemplar);
+  const data = (row?.data ?? {}) as Record<string, unknown>;
+  if (line.unit === "count") {
+    const props = Array.isArray(data.props) ? (data.props as Array<Record<string, unknown>>) : [];
+    const held = props.reduce((n, p) => n + (typeof p.count === "number" && p.count > 0 ? p.count : 1), 0);
+    if (held > 0) return { holds: held, packs: true, stacked: false, stackNoun: "" };
+    // ⭐ A stack row (`quantity:` — a 200-sheet roll of toilet paper) is one
+    // piece of that many: the keeper's counter counts a stack's whole
+    // quantity (`CategoryMeasure`), so the page orders whole stacks too.
+    const quantity = typeof data.quantity === "number" && data.quantity > 1 ? data.quantity : 1;
+    const stackNoun = typeof data.stackNoun === "string" ? data.stackNoun.trim() : "";
+    return { holds: quantity, packs: false, stacked: quantity > 1, stackNoun };
+  }
+  const litres = typeof data.interiorAmount === "number" ? data.interiorAmount : 0;
+  if (line.unit === "L") return { holds: litres, packs: false, stacked: false, stackNoun: "" };
+  const material = typeof data.interiorMaterial === "string" ? await Template.findByPath(data.interiorMaterial) : null;
+  const density = Number((material?.data as Record<string, unknown> | undefined)?.density ?? 0);
+  return { holds: density > 0 ? Math.round(((litres / 1000) * density) * 1000) / 1000 : 0, packs: false, stacked: false, stackNoun: "" };
 }
 
 async function openGigsFromImpl(
@@ -2095,7 +2496,333 @@ async function openingAdvanceImpl(businessKey: string): Promise<IssueLoanResult>
   const txId = await BankingApi.advance(treasury, borrowerAccount, Money.of(principalMinor, currency), `opening advance ${record.contractId}`);
   await appendEvent(record.contractId, "advanced", { counterparty: borrowerKey, txId, memo: "opening advance" });
   await fileInstrument(record);
+  // ⭐ The house's opening orders go up with the money that funds them
+  // (front-page D31) — on the advance's own once-test, so a restart, which
+  // finds the advance already lent, posts nothing.
+  await postOpeningOrdersImpl(business, borrowerAccount);
   return { ok: true, contractId: record.contractId, advanced: principalMinor };
+}
+
+/**
+ * ⭐⭐ **The house's opening orders** (front-page D31; owner, 2026-12-23 G1:
+ * *"its all just staged content"*): each `openingOrders` entry on the
+ * Business row posted once, as the house, right after the Treasury lends
+ * its opening advance — the same gig its keeper's `job post supply …
+ * --bounty --business --from <supplier>` makes. The par line's category,
+ * unit and supplier; count = pieces × what one piece holds; reward = the
+ * pieces at the supplier counter's posted price (`counter.pieceFor`, the
+ * keeper's own arithmetic) — the goods alone (D83); destination and board
+ * from the purchasing seat's duty. Then the house's courier run, whose
+ * reward is that duty's carriage, goes up beside them. Each escrows its
+ * reward from the house's account, which the advance has just funded — a
+ * loan and escrows, no new money door; an order is posted only while the
+ * carriage stays funded beside it. An order the house cannot word, price or
+ * fund is not posted, and is said (P3).
+ */
+async function postOpeningOrdersImpl(business: Stuff & BusinessShape, accountId: string): Promise<void> {
+  const orders = business.getOpeningOrders();
+  if (orders.length === 0) return;
+  const where = business.getIdentityPath() ?? "";
+  const duty = purchasingDutyOf(business);
+  if (duty === null) {
+    console.warn(`ContractLogic: ${where} names opening orders but no purchasing duty names a board, a bench and a carriage — none posted`);
+    return;
+  }
+  const board = await boardRulesAt(duty.board);
+  const unitMinor = BankingApi.money(1).minor;
+  const carriageMinor = BankingApi.money(duty.carriage).minor;
+  for (const order of orders) {
+    const skip = (why: string): void =>
+      console.warn(`ContractLogic: ${where}'s opening order for ${order.pieces} of ${order.category} is not posted — ${why}`);
+    const line = business.getParLines().find((l) => l.category === order.category);
+    if (!line || line.supplier === "") {
+      skip("the house has no par line for it with a supplier");
+      continue;
+    }
+    const supplier = await StuffApi.singleton(line.supplier).catch(() => null);
+    const at = supplier !== null && MixinApi.isBusiness(supplier) ? await supplier.supplyCounter() : null;
+    const fromPath = at?.room.getTemplatePath() ?? "";
+    if (at === null || fromPath === "") {
+      skip(`its supplier ${line.supplier} sells from no counter`);
+      continue;
+    }
+    const piece = at.counter.pieceFor(line);
+    if (piece === null) {
+      skip(`${fromPath}'s counter sells nothing of it`);
+      continue;
+    }
+    // Whole zorkmids, in minor so a fractional price multiplies exactly —
+    // the goods alone; the carriage is the courier run's (D83).
+    const rewardMinor = Math.ceil((order.pieces * piece.priceMinor) / unitMinor) * unitMinor;
+    if (BankingApi.balanceOf(accountId).minor < rewardMinor + carriageMinor) {
+      skip(`the house cannot fund ${Money.of(rewardMinor, BankingApi.compactCurrency()).render()} and the run beside it`);
+      continue;
+    }
+    const condition: ConditionData = {
+      template: "supply",
+      item: { kind: "category", category: line.category, unit: line.unit },
+      destinationPath: duty.bench,
+      count: Math.round(order.pieces * piece.holds * 1000) / 1000,
+    };
+    const invalid = Condition.validate(condition);
+    if (invalid) {
+      skip(invalid);
+      continue;
+    }
+    try {
+      const posted = await writeGig(
+        { boardPath: duty.board, condition, rewardMinor, claimMode: "open-bounty", asBusiness: true },
+        { party: party("business", where), accountId },
+        board,
+        fromPath,
+      );
+      if (!posted.ok) skip(posted.reason);
+    } catch (error) {
+      // The advance is lent once, so these are never tried again: one order
+      // that cannot be written must not cost the house the rest.
+      void DiagnosticApi.record(besideTheOrder(where, `the opening order for ${order.pieces} of ${order.category} was not posted`, error)).catch(() => undefined);
+    }
+  }
+  await keepCourierRun(where, accountId);
+}
+
+/**
+ * The purchasing seat's duty that orders for the house (front-page D31): the
+ * first duty of a `purchases` seat whose config names a board, a bench and
+ * a carriage — the keeper's own config, read for the house's opening
+ * orders. Null when no seat's duty names all three.
+ */
+function purchasingDutyOf(house: Stuff & BusinessShape): { board: string; bench: string; carriage: number } | null {
+  for (const position of house.getPositions()) {
+    if (!position.purchases) continue;
+    for (const duty of position.duties) {
+      const config = duty.config ?? {};
+      const carriage = Number(config.reward);
+      if (typeof config.board === "string" && typeof config.bench === "string" && Number.isFinite(carriage) && carriage > 0) {
+        return { board: config.board, bench: config.bench, carriage };
+      }
+    }
+  }
+  return null;
+}
+
+/* ─────────────── the courier run (front-page D83) ─────────────── */
+
+/**
+ * ⭐ **One house's run, kept in order.** Posting and closing a house's run
+ * read its open orders and its live run and write one of them; two settles
+ * at once must not post two runs, and a settle holds it from the order's
+ * flip to the run's pay ({@link completeImpl}). Outer to the contract's
+ * section and the board's (SerialQueue's lock order): nothing inside those
+ * calls back here. ⚠ Nothing inside it opens an account: the house's comes
+ * in with the caller, since opening one can lend the house its advance,
+ * whose opening orders ask for this section again — and it never comes.
+ */
+const courierRuns = new SerialQueue();
+
+/**
+ * The par line `condition` orders against, when the house buys it from a
+ * supplier — a category by its category and unit, a kind by the line's
+ * exemplar. Null when no line names a supplier for it: nobody can be sent
+ * to fetch it.
+ */
+function suppliedLineFor(house: Stuff & BusinessShape, condition: ConditionData): ParLine | null {
+  const item = condition.item;
+  const line = house.getParLines().find((l) =>
+    item.kind === "category" ? l.category === item.category && l.unit === item.unit : item.kind === "template" && l.exemplar === item.path,
+  );
+  return line !== undefined && line.supplier !== "" ? line : null;
+}
+
+/**
+ * ⭐⭐ **The house's run follows its needs** (front-page D83; the owner,
+ * 2026-12-25: *"it's for 'whatever needs to be stocked' and if that is
+ * nothing then the gig goes away until something needs stocking"*). A house
+ * that has an open goods order its suppliers sell has ONE open courier run
+ * on its purchasing seat's board — reward the seat's carriage, escrowed
+ * from the house; a house with none has no run, and a run left open is
+ * closed with its stake returned. Asked after every order a house posts or
+ * settles, and lazily of an open run by {@link expireStale}. P3: a house
+ * whose seat names no carriage, or that cannot fund it, posts no run and
+ * says so. P36: the house's own open orders and its one run. `accountId` is the
+ * house's account, off the posting that asks.
+ */
+async function reconcileCourierRunOf(houseKey: string, accountId: string): Promise<void> {
+  if (!active() || houseKey === "") return;
+  await courierRuns.run(houseKey, () => reconcileCourierRunWithin(houseKey, accountId));
+}
+
+/** {@link reconcileCourierRunOf} beside an order already posted: a failure is recorded, and the order stands. */
+async function keepCourierRun(houseKey: string, accountId: string): Promise<void> {
+  try {
+    await reconcileCourierRunOf(houseKey, accountId);
+  } catch (error) {
+    void DiagnosticApi.record(besideTheOrder(houseKey, "an order is posted, but the courier run beside it is not", error)).catch(() => undefined);
+  }
+}
+
+/** {@link reconcileCourierRunOf}'s body — only ever inside the house's {@link courierRuns} section. */
+async function reconcileCourierRunWithin(houseKey: string, accountId: string): Promise<void> {
+  const live = StuffApi.findByIdentityPath(houseKey)[0] ?? (await StuffApi.singleton(houseKey).catch(() => null));
+  if (live === null || !MixinApi.isBusiness(live)) {
+    console.warn(`ContractLogic: ${houseKey} posts goods orders but is no house that stands up — its courier run is not kept`);
+    return;
+  }
+  const house = live as Stuff & BusinessShape;
+  const orders = await liveAfterExpiry(await openHouseSupply(houseKey));
+  const needs = orders.filter((r) => r.state === "open" && r.clause !== null && suppliedLineFor(house, r.clause.condition) !== null);
+  const runs = (await liveCouriersOf(houseKey)).filter((r) => r.state === "open");
+  if (needs.length === 0) {
+    for (const run of runs) await closePosting(run, "nothing left to fetch");
+    return;
+  }
+  if (runs.length > 0) return;
+  const duty = purchasingDutyOf(house);
+  if (duty === null) {
+    console.warn(`ContractLogic: ${houseKey} has goods to fetch, but no purchasing duty names a board, a bench and a carriage — no courier run posted`);
+    return;
+  }
+  const condition: ConditionData = {
+    template: "courier",
+    item: { kind: "identity", identityPath: houseKey },
+    destinationPath: duty.bench,
+  };
+  const rewardMinor = BankingApi.money(duty.carriage).minor;
+  const posted = await writeGig(
+    {
+      boardPath: duty.board,
+      condition,
+      rewardMinor,
+      claimMode: "open-bounty",
+      asBusiness: true,
+    },
+    { party: party("business", houseKey), accountId },
+    await boardRulesAt(duty.board),
+    needs[0]!.origin,
+    await courierTitle(house, needs),
+  );
+  if (!posted.ok) console.warn(`ContractLogic: ${houseKey}'s courier run is not posted — ${posted.reason}`);
+}
+
+/**
+ * ⭐ The run's title, worded once where it is posted (D83):
+ * *Courier: whatever needs stocking, from Market Street* —
+ * where its suppliers sell (the board and the page name the house beside
+ * it, so the title does not): each supplier
+ * counter's locality by name (*Market Street*), else the supplier's own
+ * public name; several, joined.
+ */
+async function courierTitle(house: Stuff & BusinessShape, needs: readonly ContractRecord[]): Promise<string> {
+  const { AddressApi } = await import("../../../api/address");
+  const places: string[] = [];
+  const asked = new Set<string>();
+  for (const need of needs) {
+    const line = need.clause ? suppliedLineFor(house, need.clause.condition) : null;
+    if (line === null || asked.has(line.supplier)) continue;
+    asked.add(line.supplier);
+    const supplier = await StuffApi.singleton(line.supplier).catch(() => null);
+    if (supplier === null || !MixinApi.isBusiness(supplier)) continue;
+    const at = await supplier.supplyCounter();
+    // `resolveLocalityFor` never throws; a counter on no addressed street is
+    // named by its house.
+    const locality = at !== null ? await AddressApi.resolveLocalityFor(at.room) : null;
+    const name = locality?.getName() ?? supplier.label();
+    if (!places.includes(name)) places.push(name);
+  }
+  const from = places.length > 0 ? `, from ${GrammarApi.joinList(places)}` : "";
+  return `Courier: whatever needs stocking${from}`;
+}
+
+/** Close an open posting nobody will fill — expired, its stake back to the issuer. The stake that will not move leaves it open. */
+async function closePosting(posting: ContractRecord, memo: string): Promise<void> {
+  const now = WorldClockApi.getNow().rawValue();
+  const closed = await claimRecord(posting.contractId, (r) => {
+    if (r.state !== "open") return false;
+    r.state = "expired";
+    r.closedAt = now;
+    return true;
+  });
+  if (!closed) return;
+  let txId = "";
+  if (BankingApi.escrowBalanceOf(closed.contractId).minor > 0) {
+    try {
+      txId = await BankingApi.escrowRevert(
+        closed.contractId,
+        closed.issuerAccountId,
+        Money.of(closed.rewardMinor, BankingApi.compactCurrency()),
+      );
+    } catch (err) {
+      await claimRecord(closed.contractId, (r) => {
+        if (r.state !== "expired") return false;
+        r.state = "open";
+        r.closedAt = 0;
+        return true;
+      });
+      throw err;
+    }
+  }
+  await appendEvent(closed.contractId, "reverted", { counterparty: closed.issuer.templatePath, txId, memo });
+  await BankingApi.escrowClose(closed.contractId);
+}
+
+/**
+ * ⭐ Did the goods that settled an order come from its supplier (D83)? Any
+ * sold piece — or what it holds (a bag and its limes) — of a kind the
+ * order's supplier posts a price for on its counter. A supplier that does
+ * not load answers no, and says so.
+ */
+async function fetchedFromSupplier(house: Stuff & BusinessShape, condition: ConditionData, sold: readonly Stuff[]): Promise<boolean> {
+  if (sold.length === 0) return false;
+  const line = suppliedLineFor(house, condition);
+  if (line === null) return false;
+  const supplier = await StuffApi.singleton(line.supplier).catch(() => null);
+  const counter = supplier !== null && MixinApi.isBusiness(supplier) ? (await supplier.supplyCounter())?.counter ?? null : null;
+  if (counter === null || !MixinApi.isPricedOffer(counter)) {
+    console.warn(`ContractLogic: ${line.supplier} sells from no priced counter — a delivery to ${house.getIdentityPath() ?? ""} is not read as a run`);
+    return false;
+  }
+  const sells = (t: Stuff, depth: number): boolean => {
+    if (counter.priceFor(t.getTemplatePath() ?? "") !== null) return true;
+    if (depth >= MAX_SEARCH_DEPTH || !MixinApi.isContainer(t)) return false;
+    return t.getContents().some((inner) => sells(inner, depth + 1));
+  };
+  return sold.some((piece) => sells(piece, 0));
+}
+
+/**
+ * ⭐ Pay the house's open run to `completerKey` (D83): settled to them, its
+ * stake released to `payee`, closed. Answers what it paid (minor), 0 when
+ * the house has no open run. The run pays once — the next goes up from
+ * {@link reconcileCourierRunOf} while the house still needs something.
+ */
+async function payCourierRun(houseKey: string, completerKey: string, payee: string): Promise<number> {
+  const run = (await liveCouriersOf(houseKey)).find((r) => r.state === "open");
+  if (run === undefined) return 0;
+  const settled = await claimRecord(run.contractId, (r) => {
+    if (r.state !== "open") return false;
+    r.state = "settled";
+    r.settledBy = completerKey;
+    r.closedAt = WorldClockApi.getNow().rawValue();
+    return true;
+  });
+  if (!settled) return 0;
+  let txId: string;
+  try {
+    txId = await BankingApi.escrowRelease(run.contractId, payee, Money.of(settled.rewardMinor, BankingApi.compactCurrency()));
+  } catch (err) {
+    // The stake did not move: the run stands open as it was.
+    await claimRecord(run.contractId, (r) => {
+      if (r.state !== "settled" || r.settledBy !== completerKey) return false;
+      r.state = "open";
+      r.settledBy = "";
+      r.closedAt = 0;
+      return true;
+    });
+    throw err;
+  }
+  await appendEvent(run.contractId, "settled", { actor: completerKey, counterparty: completerKey, txId });
+  await BankingApi.escrowClose(run.contractId);
+  return settled.rewardMinor;
 }
 
 export type IssueNoteResult = { ok: true; contractId: string; principal: number; paperPath: string } | LoanRefusal;
@@ -2829,6 +3556,18 @@ export class ContractLogic extends ApiLogic {
     return openGigsOnImpl(boardPath);
   }
 
+  /** See {@link ContractApi.frontGoods}. */
+  @CallSecurity(ContractApiCallers)
+  public async frontGoods(limit: number): Promise<FrontPlayList<FrontPlayGood>> {
+    return frontGoodsImpl(limit);
+  }
+
+  /** See {@link ContractApi.frontCouriers}. */
+  @CallSecurity(ContractApiCallers)
+  public async frontCouriers(limit: number): Promise<FrontPlayList<FrontPlayGig>> {
+    return frontCouriersImpl(limit);
+  }
+
   /** See {@link ContractApi.activeClaims}. */
   @CallSecurity(ContractApiCallers)
   public async activeClaims(): Promise<ContractRecord[]> {
@@ -2912,6 +3651,15 @@ export class ContractLogic extends ApiLogic {
   @CallSecurity(ContractApiCallers)
   public async reconcileNotes(issuerKey: string): Promise<string[]> {
     return reconcileNotesImpl(issuerKey);
+  }
+
+  /** See {@link ContractApi.closePostingsOf}. */
+  @CallSecurity(ContractApiCallers)
+  public async closePostingsOf(issuerKey: string, memo: string): Promise<number> {
+    if (!active()) return 0;
+    const open = await owedBy(issuerKey, "gig");
+    for (const posting of open) await closePosting(posting, memo);
+    return open.length;
   }
 
   /** See {@link ContractApi.recoverNote}. */

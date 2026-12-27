@@ -40,6 +40,7 @@ import type {
 } from "../lib/employment/ContractRecord";
 import type { ContractEvent } from "../lib/employment/ContractEvent";
 import type { Mml } from "./mml";
+import type { FrontPlayGig, FrontPlayGood, FrontPlayList } from "@saxonberg/types";
 import { Mixins } from "../lib/mixin";
 import { MixinApi } from "./mixin";
 import { fileURLToPath } from "url";
@@ -228,6 +229,33 @@ export class ContractApi {
   }
 
   /**
+   * ⭐ Play's goods on the front page (front-page D81): the open supply
+   * orders every house has posted, on any board, highest pay first — the
+   * top `limit` in the page's words with each buyer's public name and its
+   * pay, and how many are open in all. Public and anonymous (B6): an order
+   * on a board kept for a group is left off, and nothing in it names a
+   * person, a path or an id.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static async frontGoods(limit: number): Promise<FrontPlayList<FrontPlayGood>> {
+    return logic().frontGoods(limit);
+  }
+
+  /**
+   * ⭐ Play's courier runs on the front page (front-page D83): every house's
+   * open courier run, on any board, as posted — its title (*Courier:
+   * whatever needs stocking, from Market Street*), the house's
+   * public name and its reward as a fixed sum (*3z*), highest first; the top
+   * `limit` and how many are open in all. Public and anonymous (B6): a run on
+   * a board kept for a group is left off; nothing names a person, a path or
+   * an id.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static async frontCouriers(limit: number): Promise<FrontPlayList<FrontPlayGig>> {
+    return logic().frontCouriers(limit);
+  }
+
+  /**
    * ⭐ **How much work `identityPath` has FINISHED** — settled gigs, by
    * count. The labor market's entry criterion: a house that asks for two
    * completed gigs is asking for something a newcomer can go and do this
@@ -315,6 +343,17 @@ export class ContractApi {
   /** The lazy discharge: a note past its game-days active is forgiven on any touch. Returns the ids. */
   public static async reconcileNotes(issuerKey: string): Promise<string[]> {
     return logic().reconcileNotes(issuerKey);
+  }
+
+  /**
+   * ⭐ Close every open posting `issuerKey` made, each stake back to the
+   * account it came from (front-page D15): what an account closing for good
+   * owes the board, before its balance is retired. A claimed gig is somebody's
+   * work already and stands. Returns how many closed.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic'))
+  public static async closePostingsOf(issuerKey: string, memo: string): Promise<number> {
+    return logic().closePostingsOf(issuerKey, memo);
   }
 
   /**

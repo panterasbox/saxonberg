@@ -185,11 +185,12 @@ export class ConnectionApi {
   /**
    * ⭐ End every live session of one account (moderation-go-live D8, N14):
    * each of its connections is told `notice` and its socket is closed a
-   * moment later. The bodies then take the ordinary sign-out retirement —
+   * moment later — or, with no notice (an account closing: the asker was
+   * answered), closed now. The bodies then take the ordinary sign-out retirement —
    * a body that is fighting, dying or carried stays until that resolves,
    * as for any dropped socket. Returns how many sessions were ended.
    */
-  public static endSessions(userId: string, notice: Mml): Promise<number> {
+  public static endSessions(userId: string, notice: Mml | null): Promise<number> {
     return logic().endSessions(userId, notice);
   }
 

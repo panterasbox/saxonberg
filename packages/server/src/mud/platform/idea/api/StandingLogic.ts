@@ -64,6 +64,7 @@ import type { CapitalOutcome, LineOutcome } from '../../../lib/standing/Standing
 import { Stuff } from '../../../lib/stuff/Stuff';
 import { ExecutionContextApi } from '../../../api/execution-context';
 import { MixinApi } from '../../../api/mixin';
+import { WorldClockApi } from '../../../api/worldclock';
 import Place from '../../../lib/stuff/Place';
 import { PlayerApi } from '../../../api/player';
 import type { RefusalFacts } from '../../../lib/errors';
@@ -159,6 +160,15 @@ function unitsOf(centi: number): number {
   return centi / 100;
 }
 
+/**
+ * ⭐ The real instant every line, stage and week here is dated by, and every
+ * figure is faded to — the clock a vote's close is on (front-page D1), so a
+ * roll read as of a close compares one clock with itself (#319).
+ */
+function realNow(): number {
+  return WorldClockApi.wallNowMs();
+}
+
 /** Every chamber's stock. */
 const STOCKS = Object.keys(CHAMBER_OF_STOCK) as Stock[];
 
@@ -186,10 +196,25 @@ function weightedForSubject(fold: LedgerFold, subject: string, stock: Stock, now
   return total;
 }
 
+/**
+ * ⭐ Fund standing nobody has claimed (front-page D20): the weighted Fund
+ * units of every holder the fold has seen answered by nobody that a person
+ * could claim by linking — whole units, rounded down. One number, no holder.
+ */
+function unclaimedFundImpl(): number | null {
+  const fold = foldOrNull();
+  if (!fold) return null;
+  const now = realNow();
+  const h = halfLifeS();
+  let centi = 0;
+  for (const holder of fold.unclaimed) centi += fold.weighted('capital', holder, now, h);
+  return Math.max(0, Math.floor(unitsOf(centi)));
+}
+
 /** A subject's figure in `stock`, from the fold, now. */
 function standingOfImpl(subject: string, stock: Stock): InfluenceStanding {
   const fold = foldOrNull();
-  const scalar = fold ? unitsOf(weightedForSubject(fold, subject, stock, Date.now(), halfLifeS())) : 0;
+  const scalar = fold ? unitsOf(weightedForSubject(fold, subject, stock, realNow(), halfLifeS())) : 0;
   return new InfluenceStanding(subject, stock, scalar, bandFor(stock, scalar));
 }
 
@@ -198,7 +223,7 @@ function standingForAccountImpl(subject: string, members: readonly string[], sto
   const fold = foldOrNull();
   let centi = 0;
   if (fold) {
-    const now = Date.now();
+    const now = realNow();
     const h = halfLifeS();
     for (const m of members) centi += weightedForSubject(fold, m, stock, now, h);
   }
@@ -220,7 +245,7 @@ async function rollImpl(stock: Stock): Promise<RollMember[]> {
     if (subject !== null) subjects.add(subject);
   }
   const users = await accountsOfSubjects(subjects);
-  const now = Date.now();
+  const now = realNow();
   const h = halfLifeS();
   return membersFrom(users, (subject) => fold.stagedAt(stock, subject, now), (character) => weightedForSubject(fold, character, stock, now, h));
 }
@@ -432,9 +457,9 @@ async function writeLine(fold: LedgerFold, fields: Omit<StandingLineFields, 'n' 
   foldLine(fold, line, halfLifeS());
   if (zone) fold.zone = zone;
   if (line.holder !== undefined && !fold.answers.has(line.holder)) {
-    fold.answers.set(line.holder, await answerOf(line.holder));
+    fold.setAnswer(line.holder, await answerOf(line.holder));
   } else if (line.holder !== undefined && fold.answers.get(line.holder) === null && line.units) {
-    fold.answers.set(line.holder, await answerOf(line.holder));
+    fold.setAnswer(line.holder, await answerOf(line.holder));
   }
   if (line.holder !== undefined) keepOnRoll(fold, line.holder);
   const subject = line.holder !== undefined ? fold.answers.get(line.holder) : null;
@@ -548,7 +573,7 @@ async function postImpl(chamber: string): Promise<StandingAnswer> {
     if (fold.terms.state === 'posted' && fold.terms.edition === edition) {
       return refused('standing-draft-unchanged', { version: fold.terms.version });
     }
-    const at = Date.now();
+    const at = realNow();
     const version = fold.posts + 1;
     const line = await writeLine(fold, {
       stock: 'capital',
@@ -583,7 +608,7 @@ async function withdrawImpl(chamber: string): Promise<StandingAnswer> {
     if (fold.terms.state !== 'posted') return refused('standing-nothing-to-withdraw');
     const line = await writeLine(fold, {
       stock: 'capital',
-      at: Date.now(),
+      at: realNow(),
       kind: 'withdraw',
       version: fold.terms.version,
       by: await handsOf(actor, seat),
@@ -1047,7 +1072,7 @@ async function accountOfParty(identity: string): Promise<User | null> {
 
 /** An account's outstanding Play debt now (centi-units, decayed), over every character it holds lines on. */
 function debtNowOf(fold: LedgerFold, members: readonly string[]): number {
-  const now = Date.now();
+  const now = realNow();
   const h = halfLifeS();
   return members.reduce((sum, m) => sum + fold.debtOf(m, now, h), 0);
 }
@@ -1130,7 +1155,7 @@ async function factImpl(fact: StandingFact): Promise<number> {
       const place = clause.getPlace();
       await writeLine(fold, {
         stock: STOCK_OF_CHAMBER[chamber],
-        at: Date.now(),
+        at: realNow(),
         kind: 'award',
         holder: who.holder,
         units: centi,
@@ -1185,7 +1210,7 @@ async function mintUnder(
   centi: number,
   extra: Partial<StandingLineFields> & { rule: string },
 ): Promise<StandingLine | null> {
-  const at = Date.now();
+  const at = realNow();
   const week = weekAt(at);
   const cap = clause?.getCap() ?? null;
   if (week === null && cap !== null) return null;
@@ -1236,7 +1261,7 @@ async function reportResolved(fold: LedgerFold, fact: StandingFact, clauses: rea
         if (await mintUnder(fold, clause, who.holder, centi, { rule, act, body: seat })) n += 1;
         continue;
       }
-      await writeLine(fold, { stock: 'labor', at: Date.now(), kind: 'pledge', holder: who.holder, body: seat, units: centi, rule, act });
+      await writeLine(fold, { stock: 'labor', at: realNow(), kind: 'pledge', holder: who.holder, body: seat, units: centi, rule, act });
       n += 1;
     }
     return n;
@@ -1252,7 +1277,7 @@ async function settleOne(fold: LedgerFold, pledge: Pledge, outcome: Settlement, 
   if (!fold.pledges.has(pledge.n)) return;
   const closes = { rule: pledge.rule, cites: pledge.n, ...(pledge.act !== undefined ? { act: pledge.act } : {}) };
   if (outcome === 'lifted') {
-    await writeLine(fold, { stock: 'labor', at: Date.now(), kind: 'release', holder: pledge.holder, body: pledge.body, ...closes });
+    await writeLine(fold, { stock: 'labor', at: realNow(), kind: 'release', holder: pledge.holder, body: pledge.body, ...closes });
     return;
   }
   const line = await StandingLine.numbered(pledge.n);
@@ -1274,7 +1299,7 @@ async function reversePlayOf(fold: LedgerFold, beatAct: string): Promise<void> {
   for (const line of await StandingLine.find<StandingLine>({ kind: 'trope', stock: 'consumer', act: beatAct })) {
     const credit = (line.units ?? 0) - (line.debtPaid ?? 0);
     if (credit <= 0 || fold.reversedBy.has(line.n) || line.holder === undefined) continue;
-    await writeLine(fold, { stock: 'consumer', at: Date.now(), kind: 'reversal', holder: line.holder, cites: line.n, units: -credit });
+    await writeLine(fold, { stock: 'consumer', at: realNow(), kind: 'reversal', holder: line.holder, cites: line.n, units: -credit });
   }
 }
 
@@ -1394,7 +1419,7 @@ async function pledgesImpl(body?: string): Promise<StandingAnswer> {
   });
   const wordWidth = rows.reduce((w, r) => Math.max(w, r.word.length), 0);
   const unitWidth = rows.reduce((w, r) => Math.max(w, r.units.length), 0);
-  const week = weekAt(Date.now());
+  const week = weekAt(realNow());
   let minted = 0;
   if (week !== null && active()) {
     const lines = await StandingLine.find<StandingLine>({
@@ -1439,7 +1464,7 @@ const CATCH_UP_WEEKS = 520;
  * neither owes the last week alone.
  */
 async function weeksOwed(weekly: StandingWeek): Promise<StandingWeekSpan[]> {
-  const current = weekly.weekOf(Date.now());
+  const current = weekly.weekOf(realNow());
   const last = current ? weekly.before(current) : null;
   if (!last) return [];
   const newest = (await StandingLine.find<StandingLine>({ kind: 'close' }, { sort: { at: -1 }, limit: 1 }))[0];
@@ -1646,7 +1671,7 @@ async function weekDrawImpl(week: StandingWeekSpan): Promise<DrawLine[]> {
  */
 async function closeOne(fold: LedgerFold, week: StandingWeekSpan): Promise<{ minted: number; drawn: number } | null> {
   if (await closedAlready(week.name)) return null;
-  const cut = Math.min(Date.now(), week.endMs);
+  const cut = Math.min(realNow(), week.endMs);
   await (await playLog()).rollPlay(week.endMs);
   await reconcile(fold);
   const clauses = await (await laws()).awards();
@@ -1676,7 +1701,7 @@ async function closeOne(fold: LedgerFold, week: StandingWeekSpan): Promise<{ min
         // week — a link later does not claim it backward.
         await writeLine(fold, {
           stock: 'labor',
-          at: Date.now(),
+          at: realNow(),
           kind: 'draw',
           holder: d.holder,
           ...(d.unlinked ? { outcome: 'unlinked' as const } : { units: d.units }),
@@ -1689,7 +1714,7 @@ async function closeOne(fold: LedgerFold, week: StandingWeekSpan): Promise<{ min
         if (!d.unlinked) drawn += 1;
       }
     }
-    await writeLine(fold, { stock: 'labor', at: Date.now(), kind: 'close', week: week.name });
+    await writeLine(fold, { stock: 'labor', at: realNow(), kind: 'close', week: week.name });
     return { minted, drawn };
   });
 }
@@ -1722,8 +1747,8 @@ async function closeWeekImpl(week?: string): Promise<WeekClose> {
 
 /** How long until the current week closes (ms; a second past its end), or null — absent law. */
 function msToCloseImpl(): number | null {
-  const week = new StandingWeek(lawSetting(AppSettingKeys.standingWeekOpens)).weekOf(Date.now());
-  return week ? Math.max(1000, week.endMs - Date.now() + 1000) : null;
+  const week = new StandingWeek(lawSetting(AppSettingKeys.standingWeekOpens)).weekOf(realNow());
+  return week ? Math.max(1000, week.endMs - realNow() + 1000) : null;
 }
 
 // ─────────────────────────── the schedule (D17–D19) ───────────────────────────
@@ -1780,7 +1805,7 @@ async function tropeMatchedImpl(m: TropeMatch): Promise<number> {
   const catalogue = await laws();
   const entries = (await catalogue.schedule(m.key)).filter((e) => e.getVersion() !== null && e.getVersion() === m.digest);
   if (entries.length === 0) return 0;
-  const week = new StandingWeek(lawSetting(AppSettingKeys.standingWeekOpens)).weekOf(Date.now());
+  const week = new StandingWeek(lawSetting(AppSettingKeys.standingWeekOpens)).weekOf(realNow());
   if (week === null) return 0;
   const makeSeats = new Set((await catalogue.awards('report-resolved')).flatMap((c) => [...c.getBodies()]));
   const debts: Array<{ identity: string; other: string; debt: number }> = [];
@@ -1810,7 +1835,7 @@ async function tropeMatchedImpl(m: TropeMatch): Promise<number> {
       const owed = debtNowOf(fold, payer.members);
       const base = {
         stock: 'consumer' as const,
-        at: Date.now(),
+        at: realNow(),
         kind: 'trope' as const,
         holder: payer.holder,
         rule: entry.getCitation(),
@@ -1871,7 +1896,7 @@ async function playPartsImpl(members: readonly string[]): Promise<PlayParts> {
   if (!active() || members.length === 0) return { membership: 0, places: 0, debt: 0 };
   const clauses = await (await laws()).awards();
   const triggerOf = new Map(clauses.map((c) => [c.getCitation(), c.getTrigger()]));
-  const now = Date.now();
+  const now = realNow();
   const h = halfLifeS();
   const lines = (await StandingLine.ofHolders(members)).filter((l) => l.stock === 'consumer' && l.kind === 'award');
   let membership = 0;
@@ -2043,7 +2068,7 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
     if (pledge) {
       await writeLine(fold, {
         stock: line.stock ?? 'labor',
-        at: Date.now(),
+        at: realNow(),
         kind: 'release',
         holder: pledge.holder,
         body: pledge.body,
@@ -2064,7 +2089,7 @@ async function reverseImpl(lineWord: string, reference: string, reason: string):
     const awarded = line.kind === 'award' || (line.kind === 'gift' && line.outcome === 'minted');
     if (!awarded || !line.units) return refused('standing-not-reversible', { line: refOf(n, line.stock ?? 'capital') });
     const hands = await handsOf(actor, seat);
-    const at = Date.now();
+    const at = realNow();
     const reversal = await writeLine(fold, {
       stock: line.stock ?? 'capital',
       at,
@@ -2164,7 +2189,7 @@ async function awardImpl(chamberWord: string, who: string, unitsWord: string, re
     }
     const line = await writeLine(fold, {
       stock: STOCK_OF_CHAMBER[chamber],
-      at: Date.now(),
+      at: realNow(),
       kind: 'pledge',
       holder,
       body: pledgedBy,
@@ -2333,7 +2358,7 @@ function halfLifeWords(h: number): string | null {
  */
 function decayLine(lines: readonly StandingLine[]): string {
   const h = halfLifeS();
-  const now = Date.now();
+  const now = realNow();
   let minted = 0;
   let worth = 0;
   for (const l of lines) {
@@ -2669,7 +2694,7 @@ async function stakesImpl(citations: readonly string[], subjects: readonly strin
   // in the NEXT calendar week — a line belongs to the week it names
   // (`week`), and only a line naming none is placed by when it was written.
   const newest = (await StandingLine.find<StandingLine>({ kind: 'close' }, { sort: { at: -1 }, limit: 1 }))[0];
-  const current = weekly.weekOf(Date.now());
+  const current = weekly.weekOf(realNow());
   const last = (newest?.week ? weekly.named(newest.week) : null) ?? (current ? weekly.before(current) : null);
   if (!last) return out;
   const lines = await StandingLine.find<StandingLine>({
@@ -2684,7 +2709,7 @@ async function stakesImpl(citations: readonly string[], subjects: readonly strin
     total += units;
     if (l.holder === undefined) continue;
     if (!fold.answers.has(l.holder)) {
-      fold.answers.set(l.holder, await answerOf(l.holder));
+      fold.setAnswer(l.holder, await answerOf(l.holder));
       keepOnRoll(fold, l.holder);
     }
     const subject = fold.answers.get(l.holder);
@@ -2698,7 +2723,7 @@ async function stakesImpl(citations: readonly string[], subjects: readonly strin
 async function awardsImpl(weekWord?: string): Promise<StandingAnswer> {
   const weekly = new StandingWeek(lawSetting(AppSettingKeys.standingWeekOpens));
   const word = weekWord?.trim();
-  const week = word ? (weekly.named(word) ?? weekly.containing(word)) : weekly.weekOf(Date.now());
+  const week = word ? (weekly.named(word) ?? weekly.containing(word)) : weekly.weekOf(realNow());
   if (!week) return refused('standing-awards-no-week', { week: word ?? '' });
   const heading = `Week of ${week.name.slice(5)}`;
   const fold = foldOrNull();
@@ -2848,7 +2873,7 @@ function foldLine(fold: LedgerFold, line: StandingLine, h: number): void {
     }
     fold.holderOf.set(line.n, line.holder);
   }
-  if (line.holder !== undefined && !fold.answers.has(line.holder)) fold.answers.set(line.holder, null);
+  if (line.holder !== undefined && !fold.answers.has(line.holder)) fold.setAnswer(line.holder, null);
 }
 
 async function recomputeImpl(): Promise<void> {
@@ -2877,7 +2902,7 @@ async function recomputeImpl(): Promise<void> {
     fold.clear();
     for (const line of lines) foldLine(fold, line, h);
     for (const [era, weight] of scratch.eraWeight) fold.eraWeight.set(era, weight);
-    for (const [holder, answer] of answers) fold.answers.set(holder, answer);
+    for (const [holder, answer] of answers) fold.setAnswer(holder, answer);
     for (const holder of new Set([...before, ...fold.answers.keys()])) keepOnRoll(fold, holder);
     fold.warmed = true;
   });
@@ -2900,7 +2925,7 @@ async function accountChangedImpl(userId: string): Promise<void> {
     if (!fold.answers.has(holder)) continue;
     const before = fold.answers.get(holder) ?? null;
     const after = await answerOf(holder);
-    fold.answers.set(holder, after);
+    fold.setAnswer(holder, after);
     keepOnRoll(fold, holder);
     if (before) pokes.add(before);
     if (after) pokes.add(after);
@@ -2961,11 +2986,17 @@ export class StandingLogic extends ApiLogic {
     return onLoginImpl(p);
   }
 
+  /** See {@link StandingApi.unclaimedFund}. */
+  @CallSecurity(StandingApiCallers)
+  public unclaimedFund(): number | null {
+    return unclaimedFundImpl();
+  }
+
   /** See {@link StandingApi.standingOf}. */
   @CallSecurity(StandingApiCallers)
   public standingOf(subject: string, stock: Stock): InfluenceStanding {
     // A figure a test world staged answers first (floor D31).
-    const staged = foldOrNull()?.stagedAt(stock, subject, Date.now()) ?? null;
+    const staged = foldOrNull()?.stagedAt(stock, subject, realNow()) ?? null;
     if (staged !== null) return new InfluenceStanding(subject, stock, staged, bandFor(stock, staged));
     // A person's standing is shown by their `privacy.standing` (D8).
     AccessApi.requireShown(subject, 'standing');
@@ -2987,7 +3018,7 @@ export class StandingLogic extends ApiLogic {
     const fold = foldOrNull();
     if (!fold) throw new Error('StandingLogic.stage: no fold stands to stage on');
     const key = `${stock}|${subject}`;
-    fold.staged.set(key, [...(fold.staged.get(key) ?? []), [Date.now(), scalar]]);
+    fold.staged.set(key, [...(fold.staged.get(key) ?? []), [realNow(), scalar]]);
     keepOnRoll(fold, subject);
   }
 

@@ -8,7 +8,7 @@
  * on shift, the keeper reads `EmploymentApi.stockSheetFor` — the SAME
  * sheet `house stock` shows a player, perception-scoped, so she counts
  * what she can see from where she stands — groups the short lines by
- * supplier, and posts a carriage bounty for each one that is short and
+ * supplier, and posts a goods order for each one that is short and
  * not already on the board. Then she empties the receiving bench onto
  * the rail. Then the bussing beat: any soiled, empty glass in the room
  * is collected, washed and racked.
@@ -53,16 +53,25 @@
  * producer leg needs no capital at all, and this one needs enough to
  * front a load.
  *
- * ⭐⭐ **The reward is the goods at the supplier's posted prices plus the
- * carriage** (owner, 2026-12-17), computed at posting time from the par
- * sheet and the supplier's counter — nothing authored per line. The goods
- * are the pieces of the line's exemplar on the counter (else its cheapest
- * piece of the category, by what one piece holds) that cover the
- * shortfall, at the counter's price; the carriage is `reward`. A line the
- * counter sells nothing of has no price and is not posted: nobody could
- * buy it there. ⚠ Paying the supplier directly (a purchase credential on
- * the house's account, the reward carriage only) is the agreement slate's,
- * deferred from standing !890.
+ * ⭐⭐ **An order's reward is the goods at the supplier's posted prices**
+ * (owner, 2026-12-17), computed at posting time from the par sheet and the
+ * supplier's counter — nothing authored per line. The goods are the pieces
+ * of the line's exemplar on the counter (else its cheapest piece of the
+ * category, by what one piece holds) that cover the shortfall, at the
+ * counter's price. A line the counter sells nothing of has no price and is
+ * not posted: nobody could buy it there.
+ *
+ * ⭐⭐ **The carriage is the house's courier run's, not the order's**
+ * (front-page D83; the owner, 2026-12-25: *"it's all one thing. the goods
+ * demand create the demand for the courier"*). Posting an order the
+ * house's suppliers sell puts up the house's one run beside it — reward
+ * `reward`, the row's figure — and the contract logic keeps it open while
+ * anything needs stocking. Somebody who grows the limes fills the order
+ * and is paid the goods; somebody who fetches them from the supplier is
+ * paid the run as well. Each beat leaves the carriage in the till, so the
+ * run can always be funded beside the orders. ⚠ Paying the supplier
+ * directly (a purchase credential on the house's account) is the agreement
+ * slate's, deferred from standing !890.
  *
  * Not presence-gated and not ambient: the back loop runs unwatched, on
  * the authored cadence.
@@ -75,15 +84,15 @@
  * `batch` caps
  * the orders per beat (default 12); `board` the works board she posts
  * to, `bench` the receiving bench orders land on, and `reward` the
- * carriage the house pays for one delivered line, on top of the goods the
- * hauler fronts — the row's own figure; with none she posts nothing. The supplier is never config: it comes from each par
- * line, and every line is ordered only as far as the house can fund it.
+ * carriage the house's courier run pays for a run (D83) — the row's own
+ * figure; with none the orders still go up and no run does. The supplier is
+ * never config: it comes from each par line, and every line is ordered only
+ * as far as the house can fund it.
  */
 
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
-import { NavigationApi } from '../../api/navigation';
-import { EmploymentApi, type Business, type StockSheetLine } from '../../api/employment';
+import { EmploymentApi, type Business, type StockSheetLine, type SupplyCounter } from '../../api/employment';
 import { ContractApi } from '../../api/contract';
 import { BankingApi } from '../../api/banking';
 import type { ConditionData } from '../employment/Condition';
@@ -92,8 +101,6 @@ import type { Stuff } from '../stuff/Stuff';
 import type { Mobile } from '../spatial/Mobile';
 import type { Container } from '../spatial/Container';
 import type { Containable } from '../spatial/Containable';
-import { CategoryMeasure } from '../employment/CategoryMeasure';
-import type { ParLine } from '../employment/ParLine';
 import type { BrainContext, BrainStatics } from './brain';
 import type { EngagementSlot } from '../activity/Engaged';
 import type { TaskKind } from './Urgency';
@@ -119,7 +126,7 @@ export const brain = class {
   static kind: TaskKind = 'work';
   static claims: readonly EngagementSlot[] = ['hands', 'body'];
   static summary =
-    'Reads the par sheet from where she stands, posts a carriage bounty ' +
+    'Reads the par sheet from where she stands, posts a goods order ' +
     'for every short line, lands the bench onto the rail, and busses glasses.';
   static consumes: readonly string[] = ['stock'];
   /**
@@ -200,12 +207,12 @@ export const brain = class {
     // ⭐⭐ **Order the shortfall; do not go and get it.** One posting per
     // short line, bounded by `batch`, funded by the house, landing on
     // the receiving bench.
-    // ⭐ The carriage is the row's (`reward`): the code has no figure of its
-    // own, so a duty that names none posts nothing, as one with no board.
+    // ⭐ The carriage is the row's (`reward`), and the courier run's (D83):
+    // the orders keep it in the till so the run beside them can be funded.
     const boardPath = ctx.config.board;
     const benchPath = ctx.config.bench;
     const reward = positiveInt(ctx.config.reward, 0);
-    if (typeof boardPath === 'string' && typeof benchPath === 'string' && reward > 0) {
+    if (typeof boardPath === 'string' && typeof benchPath === 'string') {
       await order(keeper, business, bySupplier, { boardPath, benchPath, reward, batch });
       // She posted (or tried): the board moved, so the urgency's remembered
       // answer is stale.
@@ -305,74 +312,16 @@ async function businessHere(
 }
 
 /**
- * The room of a supplier's counter — the first operating location holding a
- * Stock. ⭐ LOADED ON USE (sugar W6): the supplier is an authored reference
- * (the par line names it), so it is followed, never only looked up — a
- * supplier across the sea that nobody has visited is not loaded, and a
- * registry read alone would never order from it at all.
+ * The supplier's selling counter and its room — `Business.supplyCounter`,
+ * on the supplier the par line names. ⭐ LOADED ON USE (sugar W6): the
+ * supplier is an authored reference, so it is followed, never only looked
+ * up — a supplier across the sea that nobody has visited is not loaded, and
+ * a registry read alone would never order from it at all.
  */
-async function counterOf(supplierPath: string): Promise<{ room: Stuff & Container; counter: Stuff & Container } | null> {
+async function counterOf(supplierPath: string): Promise<SupplyCounter | null> {
   const supplier = await StuffApi.singleton(supplierPath).catch(() => null);
   if (!supplier || !MixinApi.isBusiness(supplier)) return null;
-  for (const locPath of supplier.getOperatingLocations()) {
-    // ⚠ Only a PLACE is loaded by its path — the location graph says which
-    // paths are places. An operating location may name the counter itself
-    // (`…/thing/stock`), and a singleton read of a thing whose room is not
-    // loaded would mint a stray counter; the room loads its own as a prop.
-    // `singleton` IS the get-or-create: its first act is the index read.
-    const loc = (await NavigationApi.node(locPath).catch(() => null))
-      ? await StuffApi.singleton(locPath).catch(() => null)
-      : StuffApi.findByTemplatePath(locPath);
-    if (!loc || !MixinApi.isContainer(loc)) continue;
-    const counter = (loc.getContents() as Stuff[]).find((c) =>
-      MixinApi.isConsignmentShelf(c),
-    );
-    if (counter && MixinApi.isContainer(counter)) return { room: loc as Stuff & Container, counter };
-  }
-  return null;
-}
-
-/**
- * ⭐ One piece of a line as the supplier's counter sells it now: its posted
- * price (minor) and how much of the line one piece holds — the exemplar's
- * piece first (the proprietor's choice of *which* gin), else the piece of
- * the category that is cheapest by what it holds. Null when the counter
- * sells nothing of the line: nobody could buy it there.
- */
-function pieceAt(counter: Stuff & Container, line: ParLine): { priceMinor: number; holds: number } | null {
-  let best: { priceMinor: number; holds: number; exemplar: boolean } | null = null;
-  for (const item of counter.getContents() as Stuff[]) {
-    const holds = pieceHolds(item, line);
-    if (holds <= 0) continue;
-    const priceMinor = postedPrice(counter, item);
-    if (priceMinor === null || priceMinor <= 0) continue;
-    const exemplar = line.exemplar !== '' && item.getTemplatePath() === line.exemplar;
-    const better =
-      best === null ||
-      (exemplar && !best.exemplar) ||
-      (exemplar === best.exemplar && priceMinor / holds < best.priceMinor / best.holds);
-    if (better) best = { priceMinor, holds, exemplar };
-  }
-  return best === null ? null : { priceMinor: best.priceMinor, holds: best.holds };
-}
-
-/**
- * How much of the line one piece on the counter holds — itself, and what is
- * in it (a bag of ten limes is ten limes; the bag is paper), by the same
- * measure the sheet sums.
- */
-function pieceHolds(item: Stuff, line: ParLine): number {
-  let holds = CategoryMeasure.contribution(item, line.category, line.unit);
-  if (MixinApi.isContainer(item)) for (const inner of item.getContents() as Stuff[]) holds += pieceHolds(inner, line);
-  return Math.round(holds * 1000) / 1000;
-}
-
-/** What the counter asks for a piece on it: its posted price for the kind, else a consignor's ask. */
-function postedPrice(counter: Stuff & Container, item: Stuff): number | null {
-  const posted = MixinApi.isPricedOffer(counter) ? counter.priceFor(item.getTemplatePath() ?? '') : null;
-  if (posted !== null) return posted;
-  if (!MixinApi.isConsignmentShelf(counter) || !MixinApi.isChattel(item)) return null;
-  return counter.listingFor(item.getChattelId())?.askMinor ?? null;
+  return supplier.supplyCounter();
 }
 
 /** The primary keyword of the live instance of `templatePath` in `room`. */
@@ -557,7 +506,17 @@ async function order(
       // stack has no identity a kind-bound gig can count, so the board
       // refuses it ("fungible goods can't be contracted") and the line
       // was never ordered — the sugar house's lime, found by its drive.
-      const byKind = line.line.unit === 'count' && !isFungible(onHand, kind);
+      // ⭐⭐ The piece the supplier sells it in, priced at its counter (the
+      // owner, 2026-12-17) — read FIRST, because it also decides how the
+      // order names the line (front-page D35).
+      const piece = at.counter.pieceFor(line.line);
+      if (piece === null) continue;
+      // ⚠⚠ A count line bought by the PACKAGE is ordered by its category
+      // (front-page D35): a bag of ten limes is one piece holding ten, so a
+      // kind-bound gig for the bag row counted BAGS — `supply 48 <bag>` —
+      // while its reward priced five. Only a line whose piece IS one unit (a
+      // glass, a coupe) is ordered by its kind.
+      const byKind = line.line.unit === 'count' && piece.holds <= 1 && !isFungible(onHand, kind);
       const key = byKind ? kind : `cat:${line.line.category}`;
       if (pending.has(key)) continue;
       // What she names: the unit on the rail by keyword, or the kind by
@@ -589,14 +548,13 @@ async function order(
       let shortfall = Math.round(line.shortfall * 1000) / 1000;
       if (line.line.unit === 'count') shortfall = Math.ceil(shortfall);
       // ⭐⭐ The reward: the pieces that cover the shortfall at the
-      // supplier's posted price, plus the carriage (owner, 2026-12-17).
-      const piece = pieceAt(at.counter, line.line);
-      if (piece === null) continue;
+      // supplier's posted price (owner, 2026-12-17) — the goods alone; the
+      // carriage stays in the till for the house's run (D83).
       funds ??= BankingApi.balanceOf(
         await EmploymentApi.operatingAccountOf(business),
       ).minor;
       // Pieces to front, to the thousandth (a 0.75 L bottle's 6 L is 8, never 9).
-      const wanted = Math.ceil(Math.round((shortfall / piece.holds) * 1000) / 1000);
+      const wanted = line.line.piecesFor(shortfall, piece.holds);
       const affordable = Math.floor((funds - carriageMinor) / piece.priceMinor);
       const pieces = Math.min(wanted, affordable);
       if (pieces <= 0) continue;
@@ -609,7 +567,7 @@ async function order(
       // ⭐ Dry (the urgency's read): there is a line she can order now.
       if (opts.dryRun) return true;
       // Whole zorkmids, in minor so a fractional price multiplies exactly.
-      const reward = Math.ceil((pieces * piece.priceMinor + carriageMinor) / unitMinor);
+      const reward = Math.ceil((pieces * piece.priceMinor) / unitMinor);
       const phrase =
         byKind
           ? `supply ${shortfall} ${naming}`

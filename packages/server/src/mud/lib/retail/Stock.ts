@@ -644,6 +644,11 @@ export default class Stock extends StockBase {
     return { ...out, self: Mml.compose`${out.self} It is yours where it lies.` };
   }
 
+  /** ⭐ The shop's posted price for the kind, else a consignor's ask. */
+  protected override postedPriceOf(item: Stuff): number | null {
+    return this.priceFor(item.getTemplatePath() ?? "") ?? super.postedPriceOf(item);
+  }
+
   /** ⭐ A good this counter holds on supplier terms sells at the SHOP's price. */
   public override termsAskFor(item: Stuff, listing: ConsignmentListing): number | null {
     return this.priceFor(item.getTemplatePath() ?? "") ?? listing.askMinor;

@@ -62,7 +62,7 @@ export type {
   RosterAssignment,
   ShiftEntry,
 } from '../lib/employment/Roster';
-export type { Business } from '../platform/idea/Business';
+export type { Business, OpeningOrder, SupplyCounter } from '../platform/idea/Business';
 export type { ParLine, ParLineData, ParUnit } from '../lib/employment/ParLine';
 export { PAR_UNITS } from '../lib/employment/ParLine';
 export type {
@@ -110,7 +110,7 @@ import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 import { Mixins } from '../lib/mixin';
 import type { Mml } from './mml';
 import type { CompetenceBandName } from '../lib/advancement/CompetenceBand';
-import type { FrontHiring } from '@saxonberg/types';
+import type { FrontHiring, FrontPlayGig, FrontPlayList } from '@saxonberg/types';
 
 const LOGIC_PATH = '/platform/idea/api/employment';
 const LOGIC_CLASS_FILE = fileURLToPath(
@@ -397,11 +397,11 @@ export class EmploymentApi {
    * is signed out is still one (`holdersOf` reads live bodies only). The
    * same set the roster's members and the front page's count read. Gated
    * to the vote substrate, which reads a body's roll through it. ⭐ Given
-   * `asOfS`, who held it at that game second, off the same record (#319).
+   * `atMs`, who held it at that real instant, off the same record (#319).
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/VoteLogic#VoteLogic'))
-  public static rollOf(organizationPath: string, positionKey: string, asOfS?: number): Promise<string[]> {
-    return logic().rollOf(organizationPath, positionKey, asOfS);
+  public static rollOf(organizationPath: string, positionKey: string, atMs?: number): Promise<string[]> {
+    return logic().rollOf(organizationPath, positionKey, atMs);
   }
 
   /**
@@ -437,6 +437,20 @@ export class EmploymentApi {
    */
   public static frontHiring(): Promise<FrontHiring | null> {
     return logic().frontHiring();
+  }
+
+  /**
+   * ⭐ Play's gigs on the front page (front-page D81): every live house's
+   * open paid seats — the help-wanted sign's openings — highest pay first,
+   * the top `limit` with how many are open in all. Each is the seat in
+   * words, the house's public name and the seat's own pay phrase (*1
+   * zorkmid a game-hour*, *the rate is agreed when you're hired*). A seat
+   * hired from a guild is Make's, and one no ad lets you apply for is left
+   * off. Anonymous (B6): no person, holder, path or id.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static frontGigs(limit: number): Promise<FrontPlayList<FrontPlayGig>> {
+    return logic().frontGigs(limit);
   }
 
   /**

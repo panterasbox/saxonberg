@@ -91,6 +91,7 @@ export class ContractRecord extends Document {
     lapsesOwed: { persistent: true },
     n: { persistent: true },
     path: { persistent: true },
+    title: { persistent: true },
   };
 
   /**
@@ -174,6 +175,14 @@ export class ContractRecord extends Document {
    * NPC posting from its floor gets the right answer for free.
    */
   origin = "";
+  /**
+   * ⭐ The posting's own title, worded once where it is posted (front-page
+   * D83) — *Courier: whatever needs stocking, from Market Street*.
+   * A courier run names no good, so its clause has no phrase of its own to
+   * say; the board's line and the front page say this. `""` on every
+   * posting that names its work by its clause.
+   */
+  title = "";
   /** Who posted (and funds) the gig. */
   issuer: ContractParty = { kind: "player", templatePath: "" };
   /** The issuer-side funding account (where a revert returns the stake). */
@@ -220,7 +229,9 @@ export class ContractRecord extends Document {
   actPhrase(): string {
     const condition = this.clause?.condition;
     const where = leafOf(condition?.destinationPath ?? "");
+    if (this.title !== "") return this.title;
     if (condition?.template === "watch") return `watch ${where}`;
+    if (condition?.template === "courier") return `fetch for ${leafOf(this.issuer.templatePath)} to ${where}`;
     const what =
       condition?.item.kind === "chattel"
         ? `a marked item (${condition.item.chattelId.slice(0, 6)}…)`
@@ -252,8 +263,11 @@ export class ContractRecord extends Document {
    * caller decides — the `job` board falls back to {@link actPhrase}.
    */
   async namedActPhrase(): Promise<string | null> {
+    // ⭐ A posting that carries its own title says it (D83).
+    if (this.title !== "") return this.title;
     const condition = this.clause?.condition;
     if (!condition) return null;
+    if (condition.template === "courier") return null;
     const where = await TemplateApi.presentationOf(condition.destinationPath);
     if (!where) return null;
     const place = where.definite();

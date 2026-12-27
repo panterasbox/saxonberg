@@ -173,13 +173,20 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
   private scale = WorldClockApi.DEFAULT_SCALE;
   private paused = false;
   /** Injectable real clock — every real-clock read goes through this. */
-  private nowMs: () => number = Date.now;
+  private nowMs: () => number = () => Date.now();
   /**
    * Where the clock was re-anchored, oldest first — a game second, the real
    * instant it fell at, and the rate from there: the start and end of each
-   * run, a pause, a jump. What {@link realAt} reads.
+   * run, a pause, a jump of either clock. What {@link realAt} reads.
    */
   private anchors: Array<{ gameS: number; realMs: number; scale: number }> = [];
+
+  /**
+   * ⭐ A test world's jump of the WALL clock (front-page D1/D7): added to
+   * {@link wallNowMs} only, never to the game clock's anchor, and held in
+   * memory only — a restart drops it, as it drops every test seam.
+   */
+  private wallOffsetMs = 0;
   /** Suppress live heartbeat; tests drive `onHeartbeat` manually. */
   private testMode = false;
 
@@ -238,6 +245,29 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
   @CallSecurity(WorldClockApiCallers)
   public isPaused(): boolean {
     return this.paused;
+  }
+
+  /** The real instant now, epoch ms — the injected real clock plus a test world's wall jump. */
+  @CallSecurity(WorldClockApiCallers)
+  public wallNowMs(): number {
+    return this.nowMs() + this.wallOffsetMs;
+  }
+
+  /**
+   * Move the wall clock forward by `ms` (front-page D7). Nothing fires and
+   * nothing is replayed: a wall deadline acts at the first read after it,
+   * and the game clock does not move.
+   */
+  @CallSecurity(WorldClockApiCallers)
+  public advanceWall(ms: number): void {
+    SecurityApi.assertNotFromEval('advanceWall', 'testharness wall-advance <dur>');
+    this.assertNotQuarantined('advanceWall');
+    if (!Number.isFinite(ms) || ms < 0) {
+      throw new Error(`WorldClockApi.advanceWall: real time only runs forward (got ${ms} ms)`);
+    }
+    this.wallOffsetMs += ms;
+    this.noteAnchor(this.currentGameSeconds(), this.nowMs());
+    console.info(`WorldClockApi: the wall clock jumped ${Math.round(ms / 1000)} s (offset ${Math.round(this.wallOffsetMs / 1000)} s)`);
   }
 
   /* ─── persistence (own-thing model) ─── */
@@ -484,6 +514,7 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     this.testMode = true;
     this.nowMs = () => 0;
     this.anchors = [];
+    this.wallOffsetMs = 0;
     this.anchorGameTimeS = 0;
     this.anchorRealMs = 0;
     this.scale = WorldClockApi.DEFAULT_SCALE;
@@ -672,9 +703,13 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     this.noteAnchor(this.anchorGameTimeS, this.anchorRealMs);
   }
 
-  /** Remember an anchor for {@link realAt} (the oldest forgotten past 256: a test world's jumps). */
+  /**
+   * Remember an anchor for {@link realAt} (the oldest forgotten past 256: a
+   * test world's jumps) — its instant on the wall clock ({@link wallNowMs}),
+   * so a seat dated in game time is asked against a vote closed on it.
+   */
   private noteAnchor(gameS: number, realMs: number): void {
-    this.anchors.push({ gameS, realMs, scale: this.scale });
+    this.anchors.push({ gameS, realMs: realMs + this.wallOffsetMs, scale: this.scale });
     if (this.anchors.length > 256) this.anchors.shift();
   }
 

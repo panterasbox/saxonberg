@@ -233,11 +233,15 @@ export class ConnectionLogic extends ApiLogic {
 
   /** See {@link ConnectionApi.endSessions}. */
   @CallSecurity(ConnectionApiCallers)
-  public async endSessions(userId: string, notice: Mml): Promise<number> {
+  public async endSessions(userId: string, notice: Mml | null): Promise<number> {
     const ending = ConnectionManager.get()
       .getAllInteractives()
       .filter((i) => String((i.getUser() as { _id?: unknown })._id ?? '') === userId);
     for (const interactive of ending) {
+      if (notice === null) {
+        Application.get().closeInteractive(interactive);
+        continue;
+      }
       const holder = interactive.getHolder();
       if (holder && MixinApi.isSensor(holder)) {
         MessageApi.scene(holder).topic('session.notice').toSelf(notice).send();

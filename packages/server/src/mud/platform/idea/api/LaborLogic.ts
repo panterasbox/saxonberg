@@ -10,6 +10,7 @@ import LaborEvent from '../../../lib/standing/LaborEvent';
 import type { LaborAct } from '../../../lib/standing/LaborEvent';
 import { PersistApi } from '../../../api/persist';
 import { AppApi } from '../../../api/app';
+import { WorldClockApi } from '../../../api/worldclock';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { MixinApi } from '../../../api/mixin';
 import { PlayerApi } from '../../../api/player';
@@ -121,7 +122,7 @@ function indexIn(list: string[], index: Map<string, number>, key: string): numbe
 function noteInto(log: PlayLog, who: { key: string; identity: string }, act: string, kind: PresenceKind, key: string): void {
   const seconds = bucketSeconds();
   if (seconds === null) return;
-  const now = Date.now();
+  const now = WorldClockApi.wallNowMs();
   let b = log.open.get(who.key);
   if (b && now >= b.end) {
     log.open.delete(who.key);
@@ -299,7 +300,7 @@ export class LaborLogic extends ApiLogic {
    */
   @CallSecurity(StandingCallers)
   public async flush(end?: number): Promise<number> {
-    const now = Date.now();
+    const now = WorldClockApi.wallNowMs();
     const kept: OpenBucket[] = [];
     for (const [account, b] of [...this.log.open]) {
       if (end !== undefined && b.start < end) {

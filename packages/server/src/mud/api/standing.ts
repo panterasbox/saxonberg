@@ -33,6 +33,7 @@ import { ScheduleApi } from './schedule';
 import type { ScheduleHandle } from './schedule';
 import LedgerStandings from '../platform/idea/standings/LedgerStandings';
 import { StuffApi } from './stuff';
+import { WorldClockApi } from './worldclock';
 import { HotReloadApi } from './hot-reload';
 import { fileURLToPath } from 'url';
 import { ExecutionContextApi } from './execution-context';
@@ -414,6 +415,19 @@ export class StandingApi {
   }
 
   /**
+   * ⭐ **Unclaimed Capital standing** (front-page D20): the Fund standing
+   * held on platform identities no account has linked — a gift from
+   * somebody who has not signed in yet — in whole units. One number and no
+   * holder, so it is Public: the front page shows it to anyone (B6). Prime
+   * subs are not in it (nobody can ever claim them), nor the founder's match.
+   * `null` while the ledger is not read yet: never a claimed zero.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static unclaimedFund(): number | null {
+    return ledgerLogic().unclaimedFund();
+  }
+
+  /**
    * A subject's measured standing in `stock`, carrying the `stock` tag and
    * its band on that chamber's ladder. A figure a test world staged answers
    * first; otherwise the fold of the lines held by that subject.
@@ -711,7 +725,7 @@ export class StandingApi {
     ),
   )
   public static async rollPlay(end?: number): Promise<number> {
-    return playLog().flush(end ?? Date.now());
+    return playLog().flush(end ?? WorldClockApi.wallNowMs());
   }
 
   /**

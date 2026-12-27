@@ -449,10 +449,18 @@ export interface PublicConductCode {
 export interface FrontEvent {
   /** The entry's label. */
   headline: string;
-  /** The occurrence's civil date, `YYYY-MM-DD` — printed unshifted when there is no time. */
+  /**
+   * The occurrence's civil date, `YYYY-MM-DD` — printed unshifted when there
+   * is no time; `''` on an undated row.
+   */
   date: string;
   /** The instant, epoch ms, when the occurrence has a time of day. */
   atMs?: number;
+  /**
+   * ⭐ A row with no date yet (front-page D26) — the Speakers' elections while
+   * a seat's nominations are open: *To be set*. Always after every dated row.
+   */
+  undated?: true;
 }
 
 /**
@@ -3767,15 +3775,34 @@ export interface HouseFigures extends HouseNames {
 }
 
 /**
+ * ⭐ How an MML `<when>` renders its instant (front-page D4): `civic` —
+ * *Tue Jan 12, 6:00 PM*, the floor's deadlines; `entry` — *Tue 2027-01-12
+ * 18:00 America/Los_Angeles*, a calendar line. The server words it in the
+ * fallback zone (Pacific); a client re-renders it in the reader's own.
+ */
+export type WhenForm = 'civic' | 'entry';
+
+/**
+ * ⭐ A floor time as it leaves the server (front-page D5): the real instant
+ * (`at`, epoch ms) and the server's words for it (`words`, the `civic` form
+ * in the fallback zone). A screen formats `at` in its reader's zone; a line
+ * of text carries `words`.
+ */
+export interface FloorWhen {
+  at: number;
+  words: string;
+}
+
+/**
  * A house's certification of the version on the floor, in the floor's date
  * words: still counting · carried and waiting (when it crossed, when it
  * certifies itself) · held by its Speaker · certified.
  */
 export type HouseCertificationView =
   | { kind: 'counting' }
-  | { kind: 'waiting'; crossed: string; deadline: string }
-  | { kind: 'held'; reason: string; since: string }
-  | { kind: 'certified'; at: string; bySpeaker: boolean };
+  | { kind: 'waiting'; crossed: FloorWhen; deadline: FloorWhen }
+  | { kind: 'held'; reason: string; since: FloorWhen }
+  | { kind: 'certified'; at: FloorWhen; bySpeaker: boolean };
 
 /**
  * The executive's part in a passed bill: the window open, or what they did
@@ -3783,16 +3810,16 @@ export type HouseCertificationView =
  * the day of its last certification (`passed`, with the body's name).
  */
 export type PrimeMinisterView =
-  | { kind: 'window'; until: string }
-  | { kind: 'signed'; at: string }
-  | { kind: 'vetoed'; at: string; reason: string }
-  | { kind: 'silence'; at: string }
-  | { kind: 'passed'; at: string; body: string };
+  | { kind: 'window'; until: FloorWhen }
+  | { kind: 'signed'; at: FloorWhen }
+  | { kind: 'vetoed'; at: FloorWhen; reason: string }
+  | { kind: 'silence'; at: FloorWhen }
+  | { kind: 'passed'; at: FloorWhen; body: string };
 
 /** One house as `chamber` shows it. */
 export interface ChamberView extends HouseNames {
   /** Its Speaker by name (and since when, where the record says), or null while the seat is vacant. */
-  speaker: { name: string; since: string | null } | null;
+  speaker: { name: string; since: FloorWhen | null } | null;
   /** How many members carry weight in it — its roll. */
   members: number;
   /** The weight a quorum needs, and the house's whole weight, whole. */
@@ -3801,9 +3828,9 @@ export interface ChamberView extends HouseNames {
   /** Its room, where one is kept, and whether everyone reads it. */
   room: { path: string; readers: 'public' | 'private' } | null;
   /** The counts carried and waiting certification: when each crossed, and when it certifies itself. */
-  waiting: Array<{ n: number; carried: string; deadline: string }>;
+  waiting: Array<{ n: number; carried: FloorWhen; deadline: FloorWhen }>;
   /** The counts its Speaker holds, with the public reason. */
-  held: Array<{ n: number; reason: string; since: string }>;
+  held: Array<{ n: number; reason: string; since: FloorWhen }>;
 }
 
 /**
@@ -3831,14 +3858,14 @@ export interface DocketBill {
   title: string;
   /** The name of who filed the version in question. */
   author: string;
-  /** When that version was filed, in the floor's date words. */
-  filed: string;
+  /** When that version was filed. */
+  filed: FloorWhen;
   /** Who seconded the version on the floor, by name; null while it seeks a second. */
   seconder: string | null;
   /** Each house's count, on the floor; null while it seeks a second. */
   houses: HouseFigures[] | null;
-  /** For a bill awaiting the Prime Minister: until when, in the floor's date words. */
-  pmUntil: string | null;
+  /** For a bill awaiting the Prime Minister: until when. */
+  pmUntil: FloorWhen | null;
 }
 
 /** A bill that left the floor lately (or was vetoed), and how. */
@@ -3870,7 +3897,7 @@ export interface BillPosition {
 /** A version by its number and filing date words. */
 export interface BillVersionLine {
   version: number;
-  filed: string;
+  filed: FloorWhen;
 }
 
 /** One bill in full (`bill <n>`). */
@@ -3928,8 +3955,8 @@ export interface ClosingFigures {
   keep: number;
   quorumMet: boolean;
   carries: boolean;
-  /** When a crossing certifies itself, in the floor's date words; null while it does not carry. */
-  certifies: string | null;
+  /** When a crossing certifies itself; null while it does not carry. */
+  certifies: FloorWhen | null;
 }
 
 /** One round of a ranked count, published without names of voters or weights (G5): each candidate's share, and who was dropped. */
@@ -3961,14 +3988,13 @@ export type ElectionView = HouseNames & {
   seatName: string;
 } & (
   | { kind: 'nominations'; candidates: ElectionCandidateView[]; closing: ClosingFigures | null; reopened: ElectionReopenedView | null }
-  | { kind: 'voting'; runoff: boolean; closed: string; until: string; candidates: ElectionCandidateView[] }
+  | { kind: 'voting'; runoff: boolean; closed: FloorWhen; until: FloorWhen; candidates: ElectionCandidateView[] }
   | {
       kind: 'seated';
       name: string;
-      /** When the winner was seated: the full time words, and the day alone. */
-      seated: string;
-      seatedDay: string;
-      attested: { by: string; at: string } | null;
+      /** When the winner was seated. */
+      seated: FloorWhen;
+      attested: { by: string; at: FloorWhen } | null;
       rounds: ElectionRoundView[];
       /** Every ballot's ranking, by candidate name — no voter, no weight. */
       rankings: string[][];
@@ -4531,7 +4557,6 @@ export interface FrontShow extends ProgramListing {
 export interface FrontLinks {
   discord?: string;
   publicRecord?: string;
-  privacy?: string;
 }
 
 /**
@@ -4547,9 +4572,9 @@ export interface FrontEmployer {
   filled: number;
   /** The seat's `headcount`; absent when it authors none. */
   of?: number;
-  /** The seat's authored one-line `label`; absent when it has none. */
+  /** The seat's authored `summary` — what it does, *keeps the peace*; absent when it has none. */
   line?: string;
-  /** *paid by the hour* (true) or *unpaid*. */
+  /** Whether the seat pays — a wage, or any compensation basis (a rate agreed on hire). */
   paid: boolean;
 }
 
@@ -4571,25 +4596,15 @@ export interface FrontGuild {
   employers: FrontEmployer[];
 }
 
-/** One open ad under ALSO HIRING (hiring D15): its title, where, its path. */
-export interface FrontAd {
-  title: string;
-  /** The poster's name; absent when the poster is out of the fiction. */
-  where?: string;
-  /** The ad's document path — the link's `?ad=`. */
-  path: string;
-}
-
 /**
  * ⭐ The front page's hiring block (hiring D15, front-page-slate § 4b): a
- * box per guild with an ad open to apply, and up to three other open ads.
+ * box per guild with an ad open to apply.
  * A projection, stored nowhere: counts, authored words, titles and
  * document paths — never a person's name, an answer or an application
  * number.
  */
 export interface FrontHiring {
   guilds: FrontGuild[];
-  also: FrontAd[];
 }
 
 /**
@@ -4600,7 +4615,9 @@ export interface FrontHiring {
  * renders a block only from rows it was given.
  *
  * - `show` — the featured (or linked) program, with its host line.
- * - `events` — dated `event` releases still ahead, soonest first, ≤ 4.
+ * - `events` — *Coming up* (front-page D26): the calendars' rows still ahead,
+ *   soonest first, then the undated row; at most six — the page shows five,
+ *   and a sixth only proves *The full calendar*.
  * - `links` — the footer's set links.
  */
 export interface FrontResponse {
@@ -4611,14 +4628,99 @@ export interface FrontResponse {
   links?: FrontLinks;
   /** Make's hiring block (hiring D15) — absent when no ad is open. */
   hiring?: FrontHiring;
-  /** Fund's row (floor G20): the Capital House's total capital and its member count — absent when unread. */
-  capitalHouse?: FrontCapitalHouse;
+  /**
+   * ⭐ People inside right now (front-page D21): every live connection —
+   * never memoized. Absent when unread (neither line is shown); `0` → the page
+   * names the next broadcast instead.
+   */
+  inside?: number;
+  /** Play's goods and gigs (front-page D81) — absent when neither has anything open. */
+  play?: FrontPlay;
+  /** Fund's figures (front-page D20, D24) — absent when unread. */
+  fund?: FrontFund;
 }
 
-/** The Capital House's figures on the front page (floor G20): its total capital, its member count. */
-export interface FrontCapitalHouse {
-  capital: number;
-  members: number;
+/** One open order on Play (front-page D18, D81): *Ale, a keg · Dave's Bar · 33z*. */
+export interface FrontPlayGood {
+  /** The category, then the pieces in words: `Ale, a keg`. */
+  words: string;
+  /** The house buying it — a house's public name only: `Dave's Bar`. */
+  buyer: string;
+  /** What it pays, whole zorkmids. */
+  pay: number;
+}
+
+/**
+ * One gig on Play: a house's open courier run as posted (front-page D83) —
+ * *Courier: whatever needs stocking, from Market Street · Dave's Bar
+ * · 3z* — or an open paid seat (D81): *Shop hand · the testbed chandlery · 3
+ * zorkmids a game-hour*.
+ */
+export interface FrontPlayGig {
+  /** The run's posted title, or the seat in words: `Shop hand`. */
+  words: string;
+  /** The house posting it or hiring — a house's public name only. */
+  house: string;
+  /** A run's reward as a fixed sum (`3z`), or the seat's own pay phrase: `1 zorkmid a game-hour`, `the rate is agreed when you're hired`. */
+  pay: string;
+}
+
+/** One of Play's two lists, as a read answers it: the top few rows and how many there are. */
+export interface FrontPlayList<T> {
+  rows: T[];
+  total: number;
+}
+
+/**
+ * ⭐ Play's block (front-page D81 — *goods and gigs, any house*): the open
+ * supply orders every house has posted and the open paid seats every house
+ * is hiring for, each highest pay first. Words, a house's public name and
+ * pay only — no claimant, no person, no path, no id. Absent when both are
+ * empty.
+ */
+export interface FrontPlay {
+  /** At most three open orders; empty when none. */
+  goods: FrontPlayGood[];
+  /** At most three gigs — the open courier runs, then the open paid seats; empty when none. */
+  gigs: FrontPlayGig[];
+  /** How many goods and gigs are open in all (`goods` and `gigs` show at most three each). */
+  total: number;
+}
+
+/**
+ * ⭐ Fund's figures (front-page D20, D24): the shown month's running costs
+ * against support from others (absent until the books hold one),
+ * and the Fund standing no account has claimed yet — a bare number, whole
+ * units, `0` when nothing is unclaimed, absent while the ledger is not read (the owner wants people to see it rise).
+ */
+export interface FrontFund {
+  costs?: FrontFundCosts;
+  unclaimed?: number;
+}
+
+/** A policy page (front-page D27): `docs/policies/<file>.md`, as MML. */
+export interface FrontPolicy {
+  name: "terms" | "privacy";
+  /** The page, as MML (long-form markdown converted on the server). */
+  body: string;
+}
+
+/**
+ * ⭐ Fund's running costs (front-page D24): the Compact's books — once any
+ * month is booked, the latest booked month's expenses; until then, the
+ * current month's estimate — against the support from other people that
+ * month. Dollars in cents; never who paid. Absent (null at the read) when
+ * the books hold neither.
+ */
+export interface FrontFundCosts {
+  /** The month, `YYYY-MM` (UTC). */
+  month: string;
+  /** The month's running costs: booked expenses, or the estimate. */
+  costsCents: number;
+  /** Support from other people that month (`Income:Support:*`). */
+  supportCents: number;
+  /** True while the costs are the estimate (the month is not booked). */
+  estimated: boolean;
 }
 
 /**
@@ -6436,16 +6538,6 @@ export interface ApiResponse<T = unknown> {
 export interface AuthStatusResponse {
   isAuthenticated: boolean;
   /**
-   * How many live sessions the server currently holds — an **aggregate
-   * only**, never names or identities.
-   *
-   * ⭐ The front door's "it is usually quiet · you may be the only
-   * person on" note was static apologetic copy nobody maintained. This
-   * replaces it with the fact. The websocket opens only after auth, so
-   * this counts signed-in sessions rather than page views.
-   */
-  online?: number;
-  /**
    * How often the world is reset, in words, when it is reset at all.
    *
    * ⚠⚠ **Absent means the server makes no such promise, and the client
@@ -6458,13 +6550,6 @@ export interface AuthStatusResponse {
    * resetting or it is not rendered.
    */
   resetPolicy?: string;
-  /**
-   * ⭐ The box keeps what its members own: sent instead of
-   * `resetPolicy` whenever the nightly wipe is not armed (`world.reset.mode`
-   * is not `enforce`). The front door then says *"Your characters and what
-   * they own are kept."* — and absent both, it says nothing.
-   */
-  kept?: true;
   /**
    * The build that is running (live-ops): the version line the front page's
    * footer shows (`Saxonberg 2026.51 · alpha`). Absent when there is no
@@ -6491,6 +6576,14 @@ export interface AuthStatusResponse {
    * is loaded for the session.
    */
   isWizard?: boolean;
+  /**
+   * ⭐ Has the signed-in account answered the age question (front-page
+   * D14)? Sent for a signed-in account, never a guest: `false` for an
+   * account made before the question existed, which the page asks once
+   * before connecting (`POST /auth/age`). Only the mark is kept — this is
+   * whether the account is marked 13 or older.
+   */
+  ageAsked?: boolean;
   /**
    * ⭐ The signed-in account's own outside accounts, one list (account
    * links, standing plan D33) — the account page shows each beside its

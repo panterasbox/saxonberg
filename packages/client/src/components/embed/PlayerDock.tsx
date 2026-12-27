@@ -16,7 +16,7 @@ import React from "react";
 import styled from "styled-components";
 import type { WatchTarget } from "@saxonberg/types";
 import { useStore } from "../../store";
-import { arrival, targetOfListing } from "../../services/arrival";
+import { playingCarrier, targetOfListing } from "../../services/arrival";
 import { tokens } from "../ui";
 import { PlayerSlot } from "./PlayerSlot";
 
@@ -34,13 +34,17 @@ const Box = styled.div`
   overflow: hidden;
 `;
 
-/** What the arrival plays before the world, or null. */
+/**
+ * What the arrival plays before the world, or null — on the arrival's carrier,
+ * else the program's first proven feed (front-page D17: the broadcast that is
+ * set and live plays for every visitor).
+ */
 export function useArrivalTarget(): WatchTarget | null {
   const front = useStore((s) => s.front);
   const closed = useStore((s) => s.playerClosed);
   const show = front?.show;
   if (closed || !show?.live) return null;
-  return targetOfListing(show, arrival().carrier);
+  return targetOfListing(show, playingCarrier(show));
 }
 
 export function PlayerDock({ fallback = null }: { fallback?: React.ReactNode }): JSX.Element | null {

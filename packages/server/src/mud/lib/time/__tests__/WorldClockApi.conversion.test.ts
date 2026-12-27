@@ -77,4 +77,15 @@ describe('WorldClockApi game/real conversion (one-clock N1)', () => {
     expect(WorldClockApi.realAt(WorldClockApi.getNow().rawValue())).toBeCloseTo(real, 6);
     expect(WorldClockApi.realAt(held - WorldClockApi.toGameSeconds(2))).toBeCloseTo(real - 91_000 - 2000, 6);
   });
+
+  it('⭐ realAt is on the clock wallNowMs reads: a wall jump moves what comes after it, never what came before', () => {
+    real = 1_000_000;
+    WorldClockApi.restore({ elapsedGameTimeS: 1000, lastShutdownRealMs: 400_000 });
+    real += 30_000;
+    const g = WorldClockApi.getNow().rawValue();
+    WorldClockApi.advanceWall(86_400_000);
+    real += 1000;
+    expect(WorldClockApi.realAt(g - WorldClockApi.toGameSeconds(10))).toBeCloseTo(1_020_000, 6);
+    expect(WorldClockApi.realAt(WorldClockApi.getNow().rawValue())).toBeCloseTo(WorldClockApi.wallNowMs(), 6);
+  });
 });

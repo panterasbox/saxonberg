@@ -22,7 +22,9 @@ import EmbodyController from '../idea/cmd/charactergen/EmbodyController';
 
 function fakeUser(id: string, playerIds: string[] = []): User {
   // A real User: the roster reads the account's Compact character off it.
-  return Object.assign(new User(), { _id: id, playerIds });
+  // It has answered the age question (front-page D14): without the mark a
+  // connection is given no roster (services/auth/__tests__/age.test.ts).
+  return Object.assign(new User(), { _id: id, playerIds, over13: true });
 }
 
 function fakeAvatar(playerId: string): Avatar {

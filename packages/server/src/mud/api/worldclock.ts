@@ -191,7 +191,7 @@ export class WorldClockApi {
    * say: while the world is down the game clock stands still. Known back to
    * the end of the run before this one; before that, reckoned at that run's
    * rate. For a record kept in game time asked against one kept in real time
-   * (a vote's close against the standing ledger).
+   * (a seat's dates against a vote's close). On the clock {@link wallNowMs} reads.
    */
   @CallSecurity(SecurityPolicies.Public)
   public static realAt(gameS: number): number {
@@ -208,6 +208,36 @@ export class WorldClockApi {
 
   public static isPaused(): boolean {
     return logic().isPaused();
+  }
+
+  /**
+   * ⭐ **The real instant now, in epoch milliseconds** — the one wall-clock
+   * read for anything that keeps a REAL deadline (front-page D1: the
+   * floor's windows, its votes). `Date.now()` plus a test world's wall
+   * jump ({@link WorldClockApi.advanceWall}); the game clock
+   * ({@link WorldClockApi.getNow}) is a different clock and never moves
+   * with it.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  public static wallNowMs(): number {
+    return logic().wallNowMs();
+  }
+
+  /**
+   * Move the WALL clock forward by `ms`, in a test world only (front-page
+   * D7). Nothing fires and nothing is replayed — a real deadline acts at
+   * the first read at or after its instant — so there is no cap. The game
+   * clock does not move. Memory only: a restart drops the jump.
+   *
+   * @internal A test seam: not callable outside a test world, so not visible.
+   */
+  @TestOnly(
+    'In a test world, move the wall clock with `testharness wall-advance ' +
+      '<dur>` (or the wire harness\u2019s advanceWallClock). Nothing in the ' +
+      'game moves real time.',
+  )
+  public static advanceWall(ms: number): void {
+    logic().advanceWall(ms);
   }
 
   /**

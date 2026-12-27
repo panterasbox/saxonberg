@@ -8,6 +8,10 @@
 # double majority (the Votes Act 4.1), the others by standing (4.4).
 path: /compact/legislature
 name: legislature
+# ⭐ Its calendar is the Compact's (front-page G3, the owner): `calendar
+# follow /compact/legislature` — "You follow the Compact's calendar." Every
+# floor line keeps "the legislature".
+calendarName: the Compact
 passes: 2
 laws: /compact/law
 crawl: true

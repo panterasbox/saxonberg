@@ -36,6 +36,7 @@ import { SecurityPolicies } from "../lib/security/SecurityPolicies";
 import { BuildVersion } from '../lib/update/BuildVersion';
 import type { Mml } from './mml';
 import type { ScheduleHandle } from './schedule';
+import type { FrontFundCosts } from '@saxonberg/types';
 
 /**
  * What {@link AppApi.setSetting} answers: the value it replaced, or a
@@ -371,6 +372,20 @@ export class AppApi {
   @CallSecurity(SecurityPolicies.Public)
   static version(): BuildVersion {
     return logic().version(AppApi.#version);
+  }
+
+  /**
+   * ⭐ **The Compact's books** (front-page D22–D24): Fund's running costs —
+   * once any month is booked, the latest booked month (UTC) up to `nowMs`,
+   * its booked expenses; until then, the current month's estimate, marked
+   * `estimated` — against that month's support from other people. Null when
+   * the books hold neither (the row is absent). Read from the
+   * generated `packages/server/books.json` once; a merged journal arrives with the
+   * restart. Dollars only — never who paid. A read, the same for a guest.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  static books(nowMs: number): FrontFundCosts | null {
+    return logic().books(nowMs);
   }
 
   /**

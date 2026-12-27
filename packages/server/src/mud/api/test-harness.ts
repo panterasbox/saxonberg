@@ -20,6 +20,7 @@ import { TestOnly } from '../lib/security/decorators';
 import {
   TestHarnessLogic,
   type ClockJump,
+  type WallJump,
   type StageReport,
   type WeatherPinReport,
   type ShipStageSpec,
@@ -50,6 +51,7 @@ import { fileURLToPath } from 'url';
 
 export type {
   ClockJump,
+  WallJump,
   StageReport,
   WeatherPinReport,
   ShipStageSpec,
@@ -131,6 +133,21 @@ export class TestHarnessApi {
     return ExecutionContextApi.runRoot(TestHarnessApi, 'advanceClock', () =>
       logic().advanceClock(duration, opts), { acting: { system: 'test-harness' } },
     );
+  }
+
+  /**
+   * Move the WALL clock forward by `seconds` (front-page D7) — what a real
+   * deadline (the floor's windows) reads. Nothing fires, nothing is
+   * replayed and the game clock does not move, so there is no cap: the
+   * first read after the jump acts. Memory only.
+   */
+  @TestOnly(
+    'In a test world, move the wall clock with `testharness wall-advance ' +
+      '<dur>` (or the wire harness\u2019s advanceWallClock). Nothing in the ' +
+      'game moves real time.',
+  )
+  public static advanceWallClock(seconds: number): WallJump {
+    return logic().advanceWallClock(seconds);
   }
 
   /** Game-seconds now — the read half of {@link advanceClock}. */

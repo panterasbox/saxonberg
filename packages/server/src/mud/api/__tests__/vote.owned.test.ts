@@ -33,6 +33,7 @@ import { ExecutionContextApi } from '../execution-context';
 import { PlayerApi } from '../player';
 import { ModuleApi } from '../module';
 import { WorldClockApi } from '../worldclock';
+import { Quantity } from '../../lib/quantity';
 import { StandingApi } from '../standing';
 import { RecordApi } from '../record';
 import { PackApi } from '../pack';
@@ -44,7 +45,6 @@ import { DocumentApi } from '../document';
 import { EmploymentApi } from '../employment';
 import type { RollRef } from '../../lib/vote/Vote';
 import { Refusal } from '../../lib/errors';
-import { Quantity } from '../../lib/quantity';
 import { Document } from '../../lib/persistence/Document';
 import { Collections } from '../../lib/persistence/Collections';
 import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
@@ -151,9 +151,8 @@ beforeEach(() => {
   Document.setMarshallerResolver(() => undefined, async () => undefined);
   vi.stubEnv('SESSION_SECRET', 'vote-owned-test-secret');
   PersistApi._resetEncryptionKeyForTest();
-  vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => Quantity.of(nowS, 's'));
-  // The one clock's rate, from this test's own now: a game second in the past fell at a real instant in the past.
-  vi.spyOn(WorldClockApi, 'realAt').mockImplementation((gameS) => Date.now() - ((nowS - gameS) / 4.25) * 1000);
+  // The floor's votes run on the WALL clock (front-page D1): `nowS` is a real second.
+  vi.spyOn(WorldClockApi, 'wallNowMs').mockImplementation(() => nowS * 1000);
   vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: unknown) => s instanceof Body) as never);
   nowS = 1_000_000;
   dee = body('dee');
@@ -344,27 +343,24 @@ describe('a Speaker election — secret, ranked, weighed at the close (D30, G5)'
   });
 
   it('⭐⭐ #319: read late, it is weighed by the roll at its close — not by who stands when somebody asks', async () => {
-    let realMs = Date.now();
-    vi.spyOn(Date, 'now').mockImplementation(() => realMs);
     stage('dee', 'capital', 40);
     stage('cal', 'capital', 30);
     const n = await asFloor(null, () => VoteApi.askOwned(election(nowS + WEEK)));
     await asFloor(dee, () => VoteApi.cast(n, [1]));
     await asFloor(cal, () => VoteApi.cast(n, [2]));
     await asFloor(bea, () => VoteApi.cast(n, [3]));
+    // A week of REAL time: the close passes on the wall clock, and nobody reads it.
     nowS += WEEK;
-    realMs += (WEEK / 4.25) * 1000;
-    const closedAt = realMs;
-    // Nobody reads it. A day on: Dee has lost what she held, and Bea has more than both.
+    const closedAt = nowS * 1000;
+    // A day on: Dee has lost what she held, and Bea has more than both.
     nowS += DAY;
-    realMs += (DAY / 4.25) * 1000;
     stage('dee', 'capital', null);
     stage('bea', 'capital', 500);
     const result = await asFloor(null, () => VoteApi.rankedResult(n));
     expect(result!.rounds.map((r) => r.totals)).toEqual([[40, 30, 0]]);
     expect(result!.winner).toBe(1);
-    // It keeps the instant the roll was read as of, and never a weight.
-    expect(votes()[0]!.rollAt).toBeCloseTo(closedAt, -1);
+    // It keeps the instant the roll was read as of — its own close, never the read's — and never a weight.
+    expect(votes()[0]!.rollAt).toBe(closedAt);
     expect(JSON.stringify(votes()[0])).not.toContain('account:');
 
     // ⭐ A close cut off after it was stamped is finished against the same roll, whatever the clock says then.
@@ -372,14 +368,33 @@ describe('a Speaker election — secret, ranked, weighed at the close (D30, G5)'
     await asFloor(cal, () => VoteApi.cast(again, [2]));
     await asFloor(bea, () => VoteApi.cast(again, [3]));
     stage('bea', 'capital', null);
-    realMs += 5000;
+    nowS += 5;
     const doc = kept.docs.get(again)!;
-    Object.assign(doc.data, { closedAt: realMs, open: false, rollAt: realMs });
-    realMs += 5000;
+    Object.assign(doc.data, { closedAt: nowS * 1000, open: false, rollAt: nowS * 1000 });
+    nowS += 5;
     stage('bea', 'capital', 900);
     nowS += 9 * DAY;
     await asFloor(null, () => VoteApi.closeOwned(again));
     expect((votes().find((v) => v.path === again) as { rounds: Array<{ totals: number[] }> }).rounds[0]!.totals).toEqual([0, 30, 0]);
+  });
+
+  it('⭐⭐ front-page D1: a 7-day vote survives a 30-game-day jump and closes on the first read after a 7-day WALL jump', async () => {
+    stage('dee', 'capital', 10);
+    stage('cal', 'capital', 5);
+    const n = await asFloor(null, () => VoteApi.askOwned(election(nowS + WEEK)));
+    expect(await asFloor(dee, () => VoteApi.cast(n, [1]))).toBeNull();
+    // The game clock jumps thirty game days; the wall clock does not move.
+    const gameNow = WorldClockApi.getNow().value;
+    const game = vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => Quantity.of(gameNow + 30 * 86_400, 's'));
+    expect(await asFloor(cal, () => VoteApi.cast(n, [2]))).toBeNull();
+    expect(await asFloor(null, () => VoteApi.rankedResult(n))).toBeNull();
+    expect(votes()[0]!.closedAt).toBeNull();
+    game.mockRestore();
+    // A week of REAL time: the first read at or after the close counts it.
+    nowS += WEEK;
+    expect(reasonOf(await asFloor(cal, () => VoteApi.cast(n, [1])))).toBe('floor-vote-not-open');
+    expect(votes()[0]!.closedAt).not.toBeNull();
+    expect((await asFloor(null, () => VoteApi.rankedResult(n)))?.winner).toBe(1);
   });
 
   it('a tie, an empty ballot box, an exhausted ballot', async () => {

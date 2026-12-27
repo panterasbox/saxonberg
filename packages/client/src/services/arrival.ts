@@ -143,6 +143,35 @@ export function providerOrder(
   return first ? [first, ...base.filter((p) => p !== first)] : base;
 }
 
+/**
+ * ⭐ The carrier the front page plays a live program on (front-page D17): the
+ * arrival's own when the program has a feed there, else the first of the
+ * program's proven feeds (Twitch · YouTube · Kick) — the broadcast that is set
+ * and live plays for every visitor. Null when it is not live or has no feed.
+ */
+export function playingCarrier(
+  listing: ProgramListing | null | undefined,
+  a: Arrival = arrival(),
+): ProgramCarrier | null {
+  if (!listing?.live) return null;
+  if (a.carrier && listing.feeds[a.carrier]) return a.carrier;
+  return CARRIERS.find((c) => Boolean(listing.feeds[c])) ?? null;
+}
+
+/**
+ * ⭐ *Continue watching inside* (front-page D17): the tab's arrival takes the
+ * carrier the page is playing, so the shipped `--watch` path plays it inside
+ * after sign-in. The door is left as it was (it orders the buttons).
+ */
+export function continueWatching(carrier: ProgramCarrier): void {
+  try {
+    const next: Arrival = { ...arrival(), carrier };
+    window.sessionStorage.setItem(ARRIVAL_KEY, JSON.stringify(next));
+  } catch {
+    // Storage blocked: the page plays it; inside it does not.
+  }
+}
+
 /** The game socket's URL with the tab's door on it (`from=`). */
 export function withDoor(url: string, a: Arrival = arrival()): string {
   if (!a.door) return url;
@@ -230,6 +259,19 @@ export function captureAdIntent(): void {
     window.history.replaceState({}, "", `${window.location.pathname}${rest ? `?${rest}` : ""}${window.location.hash}`);
   } catch {
     // Storage blocked: the link opens the page and nothing more.
+  }
+}
+
+/**
+ * ⭐ *Apply inside* (front-page D17): keep the guild's ad, as a `?ad=` link
+ * would, so the game opens it on the first entry into the world.
+ */
+export function keepAdIntent(path: string): void {
+  if (!AD_PATH_RE.test(path)) return;
+  try {
+    window.sessionStorage.setItem(AD_KEY, path);
+  } catch {
+    // Storage blocked: the person lands normally.
   }
 }
 
