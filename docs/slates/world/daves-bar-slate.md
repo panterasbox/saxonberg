@@ -1521,8 +1521,21 @@ drink, and **the busy night cannot happen**, since it is defined by orders waiti
 | 12 the count and the order | works: `house stock`, `house par`, the works board |
 | 13 the new kid | ⛔ missing: no trainer, no trainee, no list |
 
-**So the shift build's first piece is an order that waits for a hand.** Most of the rest hangs on it: taking people in
-order, the pour, cutting someone off, giving up and leaving, and the busy night.
+**⭐⭐ Two builds, and the barback is the first (2026-12-27).** The owner, on a question about who covers a player who
+leaves an order waiting: *"if you're only ever a bar back why would someone else need to step in?"* A barback takes no
+orders; a staff bartender is always on the rail, and the customer is theirs. So **orders may stay instant for the first
+build.**
 
-**Resume at:** what an order is while it waits, and what happens when the hand it waits for does not act.
+1. **The barback.** The work matters because the supplies are real: every drink uses a clean glass, ice and garnish. Done
+   well, the bartender never runs out; neglected, they stop and do it themselves (as `restocks` does today), so no
+   customer waits on a player.
+   - a **barback seat** at Dave's (none exists; the `cleaner` seat, hired on the spot, is the pattern);
+   - **ice that melts** in the bin;
+   - **garnish cut ahead** that is no good by the end of the night;
+   - **the bartender noticing** whether the bin and the tray were full when they reached for them.
+2. **The rail**, when a player is ready to move up: an order that waits for a hand, and what hangs on it (people in order,
+   the pour, cutting someone off, giving up and leaving, the busy night, the handoff). Its open question, who picks up an
+   order a player leaves waiting, belongs here.
+
+**Resume at:** the barback's shift, start to finish.
 
