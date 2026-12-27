@@ -19,6 +19,7 @@ are named (lens 4's check). Another faith may end the same trope differently.
 | the boy who listened | *The Ox* (he judges after her, and misses the question) · *The Key* (old, he warns them against a king) |
 | the king | *The Key* |
 | the king's daughter | *The Key* (she has the key after him) |
+| the goatherd | *The Cistern* (she is right, and it does nobody any good) |
 
 ## Book 1 — The Crossing
 
@@ -156,6 +157,39 @@ A bad king teaches only *don't pick a bad one*. This is about a good king, and w
   lost.
 - **It opens the next book:** a locked gate, and a path nobody remembers.
 
+## Book 5 — The Prophets
+
+Every book breaks on something good: a law, freedom, a wise judge, a fine king. Here it is being right.
+
+### The Cistern **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> A goatherd noticed that the wall below the cistern was wet where it ought to be dry. She came down and told them the
+> cistern was cracked. They looked in, and it was full.
+>
+> She told them every morning. She told them at the market and at weddings. She told them they were fools, which was true.
+> After a while they didn't hear the words anymore, only a voice.
+>
+> One night the wall went. In the morning the street was mud and the cistern was empty, and they stood around it with
+> their buckets.
+>
+> "I told you," she said.
+>
+> "What do we do?" they said.
+>
+> "There's the spring. My goats found the path a year ago."
+>
+> Nobody spoke for a while. Then an old man said, "You told us every day that it was cracked. You never told us there was
+> a path."
+
+- **Tropes:** *The Slight* → *I Told You So* (new).
+- **What decided it:** lens 1 (a warning that only frightens is tuned out; one that also says what to do is heard) and
+  lens 4 (both sides are at fault, and a player may be on either).
+- **Source:** Jeremiah 2:13, *the fountain of living waters* and *broken cisterns, that can hold no water*, seen from the
+  other side.
+- **The nearest it comes to end times:** *they didn't hear the words anymore, only a voice.* Voices are what they were
+  before the Crossing; it is what happens to people who stop hearing each other. Nobody has to point it out.
+- **It opens the last book:** they have tried everything, and they follow her goats.
+
 ## The tropes the stories find
 
 | trope | from | pile |
@@ -167,3 +201,5 @@ A bad king teaches only *don't pick a bad one*. This is about a good king, and w
 | **Because She Said So** *(working name)*: a ruling everybody accepts and nobody understands | *The Ox* | ahead of the game: nothing records that a reason was never asked for |
 | Keeping the Peace | *The Ox* | shipped |
 | **You're Better at It** *(working name)*: you are offered a share of the power and hand it back because its holder is good at it | *The Key* | ahead of the game: an offer refused is not a beat today (not surveyed) |
+| **I Told You So** *(working name)*: you were right, and it did nobody any good | *The Cistern* | ahead of the game: the engine cannot judge a warning |
+| The Slight | *The Cistern* | shipped |
