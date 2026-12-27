@@ -37,20 +37,17 @@ test('`;smile` renders the emote back to the actor', async ({ browser }) => {
   }
 });
 
-test('`inventory` lists a fresh avatar\'s born-with implant', async ({
+test('`inventory` lists the phone a fresh avatar arrives with', async ({
   browser,
 }) => {
-  // A fresh avatar carries only its born-with cranial aether implant
-  // (installed via the default loadout — it's on your person, so it
-  // lists under inventory). Nothing else is carried; the plain
-  // outfit is WORN, not carried, and the credential apps are
-  // aether-hosted, not container contents.
+  // What tunes a new player is the phone in their shirt pocket (nobody is
+  // born with an implant any more); the plain outfit is worn.
   const { page, close } = await openWorldAs(browser, 'cmd-inv');
   try {
     await sendAndSee(
       page,
       'inventory',
-      page.getByText(/You are carrying:.*aether implant/i).first()
+      page.getByText(/Hollis Pal phone/i).first()
     );
   } finally {
     await close();

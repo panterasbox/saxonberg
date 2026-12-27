@@ -41,7 +41,7 @@
  * plain text-edit keys.
  */
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import styled from 'styled-components';
 import {
   useStore,
@@ -552,8 +552,18 @@ export function CommandBar({
   });
   const baseDraftRef = useRef(baseDraft);
   baseDraftRef.current = baseDraft;
-  useEffect(() => {
+  // ⭐ Handed over in the LAYOUT phase, and read there too (#131's browser
+  // half): when one bar replaces the other in a single commit, the new one has
+  // already asked for its first state before the old one leaves its draft, so
+  // the line typed in the first second was left for nobody. React runs every
+  // leaving bar's cleanup before any arriving bar's effect.
+  useLayoutEffect(() => {
     if (!primary) return undefined;
+    const left = useStore.getState().primaryDraftCarry;
+    if (left) {
+      useStore.getState().setPrimaryDraftCarry("");
+      setBaseDraft((mine) => mine || left);
+    }
     return () => {
       useStore.getState().setPrimaryDraftCarry(baseDraftRef.current);
     };

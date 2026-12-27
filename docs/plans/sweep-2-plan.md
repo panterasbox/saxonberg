@@ -1159,7 +1159,10 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   `stream-arrival` 7: the app goes on the line, nobody is born with an implant, the desk offers its verbs in its own room only (the which audit, 23 November) and reaches an installed Rodney. #161's `pets`:
   `offer cat` offers the cat, so it asks what; the stray eats on an unwatched beat, which is two minutes and not one; the Governor's override is the Governor's.
 - **D153 — #131's second half (build W12).** `sendUntil` re-sent a command until its answer showed, in 21 browser specs; it is `sendAndSee`, which sends once, and the shelf's and the walks' own loops are gone
-  with it. A lost first command is red now. Loops that wait on the WORLD (a body dying, a hand's beat) stay.
+  with it. ⭐ **And it was still being lost**, in the client: the stage shows a stand-in command bar until the server has made the terminal, whose own bar then replaces it, and when both happen in one
+  commit the new bar asked for the half-typed line before the old one had left it. `shout`, sent once, never reached the server. The line is handed over in the layout phase now (`CommandBar`); its test is red on the
+  code before. Browser, on a wire world, one send each: `shelf` 4 of 4, `comms` 3 of 3, `commands` 5 of 5 (two stale counts and an implant nobody is born with corrected). Red and not this: `panes` *who* (the card opens as a tab
+  at that width; the command was answered) and *watch*, three of `client-surface-layout`, `mobile-chrome`'s one-pixel height. Loops that wait on the WORLD (a body dying, a hand's beat) stay.
 - **D154 — `paths.dirty` 36: whoever stood outdoors through step 31's two nights (build W12).** The step moves its people in for the night, for its own earlier lesson, all but Carol, and it is Carol who is asked in 36.
   With her indoors it is green, and 18 and 19 with their two packs. *No government claims this ground* is the shipped answer on Market Street and says nothing; what was missing was the line under it. Not proven beyond
   that: her death was not caught in the act (in this run Wren, out of doors, died of the cold on the same two nights), and the line was there for her once, unsheltered, on another world. A failure says where she stood and how she was now.

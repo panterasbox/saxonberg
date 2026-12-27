@@ -684,6 +684,28 @@ describe('CommandBar — the primary draft survives the fallback → terminal sw
     expect((screen.getByPlaceholderText('Enter command...') as HTMLInputElement).value).toBe('who');
   });
 
+  it('⭐ one bar replaces the other in a single commit: the line begun in the first is in the second (#131)', () => {
+    const spies = makeSpies();
+    const bar = (id: string) => (
+      <CommandBar
+        key={id}
+        barId={id}
+        primary
+        onSendCommand={spies.onSendCommand}
+        onSendPromptResponse={spies.onSendPromptResponse}
+        onCancelPrompt={spies.onCancelPrompt}
+      />
+    );
+    const { rerender } = render(bar('fallback'));
+    fireEvent.change(screen.getByPlaceholderText('Enter command...'), { target: { value: 'who' } });
+    rerender(bar('terminal'));
+    const input = screen.getByPlaceholderText<HTMLInputElement>('Enter command...');
+    expect(input.value).toBe('who');
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(spies.onSendCommand).toHaveBeenCalledWith('who', 'terminal');
+    expect(useStore.getState().primaryDraftCarry).toBe('');
+  });
+
   it('a non-primary bar neither takes nor leaves the carry', () => {
     const spies = makeSpies();
     const first = render(
