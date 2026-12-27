@@ -502,6 +502,9 @@ and whether it is hot, in words.
 - **R21 · Three calls during the build** (owner, 2026-12-26): *and* between two names in `cook … with` reads as a comma
   (`cook pizza with olives and mushrooms`); a bystander sees food pulled or torn apart when there is no knife; the sandbox's shared-list limit
   may rise by two, for sensations and table settings.
+- **R22 · The bar can serve its menu** (owner, 2026-12-27): every bartender is good enough for the standard drinks, and Tolla for the mojito; a
+  bartender on shift presses juice when it runs low, with nothing announced; *brakk* is on the bar's menu at 3 zorkmids; a finished glass is
+  set on the bar, and others read *Wren sets a wine glass on the bar.*
 
 ## Lens pass
 

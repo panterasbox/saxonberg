@@ -2591,6 +2591,9 @@ laid the table forgets it when they sign out, so lay and eat in one session.
 seventeenth, *You've named sixteen already. Take one off first.* (3) The bartenders' skill, pressing juice, *brakk* on the menu, and a glass set on the bar: asked, not answered; **W18 builds everything else** and these go in as one small commit when
 ruled. **W18 lands without D67** (dozing off and waking): both session sites are sweep-2's, not merged; D67 is its own commit after that merge, as D52 is after wearables'.
 
+**✅ Ruled by the owner, 2026-12-27** (*"yes to all four"*, read by the lead as the four grouped as waiting in the message it answered): the bartenders' skill, pressing juice, *brakk* on the menu, a glass set on the bar (requirements R22). They join **W18**
+as its second commit. Still open: `butcher … into`, the blood lines, `lint:subcommand-words` at 71, the diet cap.
+
 **W18 — the lounge.** D41–D45, D65–D67, G1 and G13 as ruled. *Files:*
 `S/lib/behavior/caters.ts`, `S/lib/character/Character.ts` (D66),
 the session sites (D67), `C/panterasbox-lounge/content/world/lounge/{place/lounge.yaml,place/kitchen.yaml,place/bar.yaml,idea/business.yaml,thing/*}`,
