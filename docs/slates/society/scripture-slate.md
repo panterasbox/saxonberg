@@ -52,6 +52,18 @@ complete text may or may not ever be written."*
 - **[ours] A number, once used, never moves.** People will quote *Wandering 5:20*; a citation is a promise.
 - **[ours] The gaps are visible in the edition**, and the book makes no claim to be whole.
 
+## Reading it (2026-12-27) **[DIRECTION — the owner: "it's in the library, though maybe you can download it to your phone"]**
+
+*"having your own book reader on your person screen is probably something people are gonna want anyway."*
+
+- **Shipped** ([paper.md](../../subsystems/paper.md)): `Book` as leaves you read, write in and tear; a printed book named
+  by its edition; a document read on a screen; apps installed on a person's line.
+- **Missing:** a reader app, and going straight to a verse.
+- **[ours] One text, two forms.** The **phone** is always current, and is a reader for any book. The **paper** copy stays
+  what it was the day it was printed (paper's own rule), so **old copies lack the passages added since**, and people may
+  argue over a chapter one of them has never seen. Paper also keeps whose hand is in the margins: the toolkit's
+  *commentary*.
+
 ## ⭐⭐ No creator is named (2026-12-27) **[DECIDED — the owner]**
 
 *"I have no doubt of a creator but I don't know if I would impose that on the game if it doesn't fit the rest of the
