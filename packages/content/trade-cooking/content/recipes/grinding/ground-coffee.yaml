@@ -1,11 +1,11 @@
-# Coffee beans through a quern. ⭐ What goes in is what comes out: roast them first, or
-# it is green coffee still, only smaller.
+# Coffee beans through a quern. ⭐ Roasted ones: a green bean is as hard as a pebble, and
+# what it grinds to is green coffee still, which nobody ever brewed twice.
 name: Ground coffee
 keywords: ["ground-coffee", "ground coffee"]
 inputSlots:
 - slot: whole
   kind: item
-  category: coffee-bean
+  category: "recipe:roasted-coffee"
   minGrade: poor
   count: 1
 toolCapabilities:

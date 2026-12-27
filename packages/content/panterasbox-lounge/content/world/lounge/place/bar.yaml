@@ -234,6 +234,8 @@ data:
     # The restroom's supplies (sanitation's par lines, D25): three rolls of
     # paper (600 sheets) and four bars of soap, so the opening rail is short
     # of nothing but the three opening orders.
+    - { template: /world/eternal-city/restaurant-supply/thing/serving-vessel/taster, count: 8, on: /trade/hospitality/thing/back-bar }
+    - { template: /world/eternal-city/restaurant-supply/thing/flight-board, count: 2, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/restaurant-supply/thing/toilet-paper, count: 3, on: /trade/hospitality/thing/back-bar }
     - { template: /trade/chandlery/thing/soap-bar, count: 4, on: /trade/hospitality/thing/back-bar }
   cast:

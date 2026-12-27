@@ -1,0 +1,22 @@
+# A kettle of tea: two liters just off the boil on a heap of fired leaf, four minutes,
+# and off it again. ⭐ Left on the leaf it goes on drawing, and what it draws last is
+# what dries your mouth.
+name: Brewed tea
+keywords: [brew-tea, "brewed tea"]
+discipline: bartending
+difficulty: easy
+inputSlots:
+- { slot: leaf, category: tea-leaf, minGrade: poor, kind: item, count: 1 }
+- { slot: water, category: water, minGrade: poor, measureL: 2 }
+toolCapabilities: [pot]
+requiresHeatK: 365
+holdS: 240
+# Water carries no more than its own boil to it, over any fire but a forge.
+maxHeatK: 700
+medium: water
+outputApplication: bulk
+outputTemplate: /trade/cooking/thing/cookware/kettle
+outputMaterial: /trade/cooking/idea/material/tea
+outputResidue:
+  template: /trade/hospitality/thing/tea-leaves
+  count: 1

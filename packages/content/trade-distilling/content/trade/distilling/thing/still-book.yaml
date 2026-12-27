@@ -55,7 +55,14 @@ data:
   offeredRecipes:
     - /trade/malting/recipes/steep-barley
     - /trade/malting/recipes/kiln-malt
+    - /trade/malting/recipes/kiln-pale-malt
     - /trade/distilling/recipes/wash-mash
     - /trade/distilling/recipes/grain-wash-mash
     - /trade/distilling/recipes/compound-gin
     - /trade/distilling/recipes/vat-whisky
+    - /trade/distilling/recipes/agave-mash
+    - /trade/distilling/recipes/cut-vodka
+    - /trade/distilling/recipes/infusion/steep-bitters
+    - /trade/distilling/recipes/infusion/steep-bitter-liqueur
+    - /trade/distilling/recipes/infusion/steep-orange-liqueur
+    - /trade/distilling/recipes/infusion/steep-aperitivo

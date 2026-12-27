@@ -1,0 +1,42 @@
+# The tequila run. ⭐ The hearts carry the plant over with them, so this is a spirit
+# you cut to KEEP the character, where the rectifying run cuts to lose it. Agave is
+# pectin from end to end, so there is more methanol at the front than a grain wash has,
+# and the heads want throwing away sooner.
+inputCategory: agave-wash
+discipline: distilling
+requiresHeatK: 351
+productMaterial: /trade/distilling/idea/material/spirit/tequila
+residueMaterial: /trade/distilling/idea/material/stillage
+readBlur: 0.02
+gradeStretch: 0.0075
+fractions:
+  - key: foreshots
+    upTo: 0.006
+    character: >-
+      Sharp and sweet together, like pear drops and paint.
+    gradeBand: poor
+    aromaticCarry: 0
+    toxins:
+      - { type: methanol, amount: 16000 }
+  - key: heads
+    upTo: 0.03
+    character: >-
+      Hot and green, with a sting that gets there before the smell does.
+    gradeBand: fair
+    aromaticCarry: 0.5
+    toxins:
+      - { type: methanol, amount: 3500 }
+  - key: hearts
+    upTo: 0.17
+    character: >-
+      Pepper and cut grass and something like wet stone, and it stays where you put it.
+    gradeBand: fine
+    aromaticCarry: 2.5
+    toxins:
+      - { type: methanol, amount: 45 }
+  - key: tails
+    upTo: 0.22
+    character: >-
+      The green has gone out of it and left boiled string.
+    gradeBand: poor
+    aromaticCarry: 6

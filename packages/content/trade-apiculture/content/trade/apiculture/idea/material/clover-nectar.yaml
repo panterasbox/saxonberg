@@ -20,3 +20,6 @@ data:
   specificHeat: 3800
   thermalConductivity: 0.5
   tags: ["liquid", "nectar", "clover-nectar"]
+  # A nectar runs about 6.
+  ph: 6
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/fabales/fabaceae/trifolium/repens, tissueType: flower }

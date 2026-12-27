@@ -24,3 +24,10 @@ data:
   # By its share of water (2.26 MJ/kg) and of alcohol (0.84). It says how much heat
   # a boil would take, never that it boils: that is `boilingPoint`, left to the row.
   latentHeatOfVaporization: 1790000
+  # Forty parts of alcohol to sixty of water is two thirds water by weight.
+  nutrients: [water]
+  nutrientAmounts: { water: 667000 }
+  # The share of the air its vapor has to be before a spark sets it off: ethanol's, 3.3%.
+  flammableLimit: 0.033
+  # Straight off the still, it is the water it was let down with, and a little off neutral.
+  ph: 6.5

@@ -7,7 +7,6 @@ data:
   density: 992
   # One serving, kg (the unit of its dose): a 150 ml glass at 992 kg/m³.
   servingKg: 0.1488
-  nutrients: ["water", "sugar"]
   # Residual sugar (20 g in a liter, demi-sec) — what bottle conditioning converts
   # into the sparkle (fermentation P5).
   nutrientAmounts:

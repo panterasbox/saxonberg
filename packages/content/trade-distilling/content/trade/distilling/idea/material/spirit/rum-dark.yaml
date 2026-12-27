@@ -14,3 +14,5 @@ data:
   # material — a spilled, ignited spirit burns (it ignites at the spirit
   # kind's 640 K).
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/saccharum/officinarum, tissueType: stem }
+  # Oak gives a spirit its acid along with its color.
+  ph: 4.5

@@ -65,6 +65,7 @@ const PRICE_LIST: Record<string, Record<string, number>> = {
     'serving-vessel/rocks': 2, 'serving-vessel/highball': 2, 'serving-vessel/pint': 2, 'serving-vessel/collins': 2,
     'serving-vessel/coupe': 3, 'serving-vessel/wine': 3, 'serving-vessel/flute': 3,
     'serving-vessel/copper-mug': 3, 'serving-vessel/mug': 3,
+    'serving-vessel/taster': 1, 'flight-board': 4,
     'toilet-paper': 0.01, '/trade/chandlery/thing/soap-bar': 3,
   },
 };

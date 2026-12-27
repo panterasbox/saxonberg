@@ -135,6 +135,7 @@ data:
     - { itemTemplatePath: /trade/farming/thing/seed/mint, par: 3 }
     - { itemTemplatePath: /trade/farming/thing/seed/cranberry, par: 2 }
     - { itemTemplatePath: /trade/farming/thing/seed/grape, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/white-grape, par: 2 }
     # ⭐ Seed corn by the sack (cover build). ⚠ BELOW the potting soil:
     # these answer to `sack` too, and `buy` takes the first match — the
     # bare noun stays the soil.
@@ -670,6 +671,7 @@ data:
     /trade/farming/thing/seed/mint: 4
     /trade/farming/thing/seed/cranberry: 5
     /trade/farming/thing/seed/grape: 6
+    /trade/farming/thing/seed/white-grape: 6
     /trade/farming/thing/seed/juniper: 5
     /trade/farming/thing/provision/orange: 1
     # The homebrew kit: all of it reachable on the stipend across a

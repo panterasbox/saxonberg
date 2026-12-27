@@ -26,3 +26,6 @@ data:
     ["liquid", "beverage", "drinkable", "alcoholic", "spirit", "grain-new-make"]
   autoignitionTemperature: 636
   heatOfCombustion: 27
+  # 63 parts in 100: under half of it, by weight, is water.
+  nutrientAmounts: { water: 446000 }
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, tissueType: seed }

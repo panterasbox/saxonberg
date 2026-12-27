@@ -15,3 +15,8 @@ data:
   latentHeatOfVaporization: 1970000
   # A cup: the label's serving for milk. What is not drunk by the cup says so.
   servingKg: 0.24
+  # Milk boils a hair over water, and what leaves it is water.
+  boilingPoint: 373
+  vapourMaterial: /stuff/idea/material/gas/water-vapor
+  # A cow's, unless a row says otherwise.
+  biologicalSource: { speciesPath: /stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus, tissueType: milk }

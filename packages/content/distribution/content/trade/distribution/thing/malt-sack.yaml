@@ -21,3 +21,5 @@ data:
   category: sack
   # The click word it always had (a `Package` would otherwise say *bottle*).
   primaryKeyword: malt
+  # The sack itself, empty.
+  mass: 0.6

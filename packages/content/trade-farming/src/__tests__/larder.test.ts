@@ -69,7 +69,7 @@ const PLANTS = [
 ];
 
 describe('a crop closes its own circle', () => {
-  it('covers the larder', () => expect(PLANTS.length).toBe(39));
+  it('covers the larder', () => expect(PLANTS.length).toBe(40));
 
   it.each(PLANTS)('%s: its seed grows it, and its harvest is made of its own species', (path) => {
     const plant = data(path);

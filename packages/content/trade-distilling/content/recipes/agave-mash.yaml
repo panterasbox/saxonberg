@@ -1,0 +1,23 @@
+# The agave mash — one heart, hacked up, held a day and a night just under the boil and
+# crushed in its own water. (The still-house does it by the still, whose fire is 358 K.) ⭐ A raw heart will not ferment: its sugar is locked up in it, and only
+# the long heat lets it out.
+name: Agave mash
+keywords: [agave-mash, "agave mash"]
+discipline: fermenting
+difficulty: easy
+inputSlots:
+- { slot: heart, category: agave, minGrade: poor, kind: item, count: 1 }
+- { slot: water, category: water, minGrade: poor, measureL: 20 }
+toolCapabilities: [mash-tun]
+requiresHeatK: 355
+holdS: 86400
+# Water carries no more than its own boil to it, over any fire but a forge.
+maxHeatK: 700
+medium: water
+outputApplication: bulk
+outputTemplate: /trade/distilling/thing/wash-bucket
+outputMaterial: /trade/distilling/idea/material/agave-wort
+outputPortionL: 5
+outputResidue:
+  template: /trade/distilling/thing/agave-fiber
+  count: 1

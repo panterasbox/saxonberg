@@ -10,7 +10,7 @@ data:
   smells: [{ aroma: /base-library/aromas/food/grain/malt, strength: 200 }]
   name: malt
   keywords: [grain, malt, "malted barley"]
-  appearance: pale malted barley, dusty and sweet-smelling
+  appearance: malted barley the brown of a biscuit, dusty and sweet-smelling
   density: 600
   thermalConductivity: 0.4
   specificHeat: 1800

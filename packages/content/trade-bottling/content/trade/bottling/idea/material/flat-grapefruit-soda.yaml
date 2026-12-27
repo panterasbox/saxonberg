@@ -1,0 +1,8 @@
+# Grapefruit soda before the gas.
+# ⭐ What it tastes of is what went in, so nothing here says so and there is no fizz in it.
+extends: /trade/bottling/idea/material/grapefruit-soda
+data:
+  name: flat grapefruit soda
+  keywords: [flat, "flat grapefruit soda"]
+  appearance: "pink cloudy water, perfectly still"
+  tags: [liquid, beverage, drinkable, flat-grapefruit-soda]

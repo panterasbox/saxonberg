@@ -1,0 +1,14 @@
+# Vodka — neutral spirit let down with water and run through charcoal. ⭐ There is
+# nothing in it to taste but how clean it is, so it is only ever as good as the cut.
+# 40 parts in 100, as the bottle says.
+name: Cut vodka
+keywords: [cut-vodka, "cut vodka"]
+discipline: distilling
+difficulty: easy
+inputSlots:
+- { slot: spirit, category: neutral-spirit, minGrade: fair, measureL: 0.315 }
+- { slot: water, category: water, minGrade: poor, measureL: 0.435 }
+toolCapabilities: [charcoal-filter]
+outputApplication: bulk
+outputTemplate: /trade/distilling/thing/spirit-bottle/empty-spirit-bottle
+outputMaterial: /trade/distilling/idea/material/spirit/vodka

@@ -123,6 +123,23 @@ export interface RecipePortions {
   noun: string;
 }
 
+/**
+ * ⭐ One small pour of a flight (food-and-drink D70): which drink, how much of
+ * it, and what it is called on the board. `of` narrows what a drink of one
+ * pour is drawn from, where its own row would take any (a pint of any beer).
+ */
+export interface RecipePour {
+  /** The drink's recipe, by path. */
+  recipe: string;
+  measureL: number;
+  /** As the board says it: *a dark ale*. */
+  called: string;
+  of?: string;
+}
+
+/** Every key a pour may state. */
+const POUR_KEYS: readonly string[] = ['recipe', 'measureL', 'called', 'of'];
+
 /** One name a cook gave after `with`, and what in reach answers to it. */
 export interface ChosenIngredient {
   /** As typed. */
@@ -282,6 +299,7 @@ export class Recipe {
     portions: { persistent: true, spoiler: 1, spoilerName: 0 },
     portionNoun: { persistent: true, spoiler: 1, spoilerName: 0 },
     portionKg: { persistent: true, spoiler: 1, spoilerName: 0 },
+    pours: { persistent: true, spoiler: 1, spoilerName: 0 },
     pinch: { persistent: true },
     // What the hand that makes it says it does — table talk, not the recipe.
     served: { persistent: true },
@@ -434,6 +452,16 @@ export class Recipe {
    * portion. A dish of olives is not a bowl of stew.
    */
   portionKg: number = 0;
+
+  /**
+   * ⭐ Small pours of other drinks, in place of ingredients ({@link RecipePour}):
+   * each is made as its own recipe makes it, into a glass of `outputTemplate`,
+   * and they come together on the one tool this row names.
+   */
+  pours: RecipePour[] = [];
+
+  /** The share of a whole making this one is: less than `1` only for a small pour ({@link asPour}). */
+  private share = 1;
 
   /** What `season` takes of it, for a dish other dishes are seasoned with; null ⇒ it is nobody's seasoning. */
   pinch: PinchMeasure | null = null;
@@ -598,7 +626,9 @@ export class Recipe {
         throw new ContentError(path, key, `a recipe has no '${key}' key (${Object.keys(Recipe.fieldMeta).join(', ')})`);
       }
     }
-    if (!Array.isArray(data.inputSlots) || data.inputSlots.length === 0) {
+    const pours = Recipe.poursFrom(data, path);
+    const slots: unknown = pours.length > 0 ? [] : data.inputSlots;
+    if (!Array.isArray(slots) || (slots.length === 0 && pours.length === 0)) {
       throw new Error(`Recipe '${recipeId}' needs a non-empty 'inputSlots'`);
     }
     if (typeof data.outputTemplate !== 'string' || !data.outputTemplate) {
@@ -613,7 +643,8 @@ export class Recipe {
     r.recipeId = recipeId;
     r.name = str(data.name, recipeId);
     r.keywords = list(data.keywords).map((k) => k.toLowerCase());
-    r.inputSlots = data.inputSlots.map((raw, i) => new RecipeSlot(raw, path, `inputSlots[${i}]`));
+    r.pours = pours;
+    r.inputSlots = slots.map((raw, i) => new RecipeSlot(raw, path, `inputSlots[${i}]`));
     r.toolCapabilities = list(data.toolCapabilities);
     r.outputTemplate = data.outputTemplate;
     r.outputMaterial = str(data.outputMaterial);
@@ -709,6 +740,36 @@ export class Recipe {
       }
       this.portionKg = portionKg as number;
     }
+  }
+
+  /** The `pours` list, or `[]` for a recipe with ingredients of its own. */
+  private static poursFrom(data: Record<string, unknown>, path: string): RecipePour[] {
+    const { pours, inputSlots, toolCapabilities } = data;
+    if (pours === undefined || pours === null) return [];
+    if (!Array.isArray(pours) || pours.length < 2) {
+      throw new ContentError(path, 'pours', 'lists two small drinks or more');
+    }
+    if (inputSlots !== undefined) {
+      throw new ContentError(path, 'inputSlots', 'and `pours` both say what goes in — a flight is its drinks');
+    }
+    if (!Array.isArray(toolCapabilities) || toolCapabilities.length !== 1) {
+      throw new ContentError(path, 'toolCapabilities', 'names the one thing the glasses come on');
+    }
+    return pours.map((raw, i): RecipePour => {
+      const at = `pours[${i}]`;
+      if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) throw new ContentError(path, at, 'is not a mapping');
+      for (const key of Object.keys(raw)) {
+        if (!POUR_KEYS.includes(key)) throw new ContentError(path, `${at}.${key}`, `a pour has no '${key}' key (${POUR_KEYS.join(', ')})`);
+      }
+      const { recipe, measureL, called, of } = raw as Partial<Record<keyof RecipePour, unknown>>;
+      if (typeof recipe !== 'string' || !recipe.startsWith('/')) throw new ContentError(path, `${at}.recipe`, 'is the drink\'s recipe, by path');
+      if (typeof measureL !== 'number' || !(measureL > 0)) throw new ContentError(path, `${at}.measureL`, 'is how much of it, in liters');
+      if (typeof called !== 'string' || GrammarApi.withoutArticle(called) === called) {
+        throw new ContentError(path, `${at}.called`, 'is what the board says it is, with its article (a dark ale)');
+      }
+      if (of !== undefined && (typeof of !== 'string' || of === '')) throw new ContentError(path, `${at}.of`, 'is the material tag it is poured from');
+      return { recipe, measureL, called, ...(of !== undefined ? { of } : {}) };
+    });
   }
 
   /** `pinch`, in a material row's own words ({@link PinchMeasure}). */
@@ -942,7 +1003,7 @@ export class Recipe {
     return {
       name: this.name,
       keywords: [...this.keywords],
-      inputSlots: this.inputSlots.map((slot) => slot.toData()),
+      ...(this.pours.length > 0 ? {} : { inputSlots: this.inputSlots.map((slot) => slot.toData()) }),
       toolCapabilities: [...this.toolCapabilities],
       outputTemplate: this.outputTemplate,
       outputMaterial: this.outputMaterial,
@@ -959,6 +1020,7 @@ export class Recipe {
             medium: this.medium,
           }),
       massYield: this.massYield,
+      ...(this.pours.length > 0 ? { pours: this.pours.map((p) => ({ ...p })) } : {}),
       ...(this.portions > 0 ? { portions: this.portions, portionNoun: this.portionNoun } : {}),
       ...(this.portionKg > 0 ? { portionKg: this.portionKg } : {}),
       ...(this.pinch ? { pinch: { word: this.pinch.word, grams: this.pinch.grams } } : {}),
@@ -1118,6 +1180,43 @@ export class Recipe {
   /** What one sitting takes of the served dish, in kilograms; `0` ⇒ the ordinary portion. */
   getPortionKg(): number {
     return this.portionKg;
+  }
+
+  /** The small drinks a flight is, or none ({@link RecipePour}). */
+  getPours(): readonly RecipePour[] {
+    return this.pours;
+  }
+
+  /** What part of a whole making this is: `1`, but for a small pour. */
+  getShare(): number {
+    return this.share;
+  }
+
+  /**
+   * ⭐ This drink, small: the same proportions at the pour's measure, into a
+   * `glass`, plain. No ice and no garnish, for they are more than the glass
+   * holds. It is still this recipe, so whoever makes it has made one.
+   */
+  asPour(pour: RecipePour, glass: string): Recipe {
+    const whole = this.inputSlots.reduce((sum, slot) => sum + (slot.measureL ?? 0), 0);
+    if (this.getOutputApplication() !== 'bulk' || this.inputSlots.some((s) => s.isItem()) || !(whole > 0)) {
+      throw new ContentError(this.path, 'inputSlots', 'is not a drink of poured measures, so there is no small pour of it');
+    }
+    if (pour.of !== undefined && this.inputSlots.length !== 1) {
+      throw new ContentError(this.path, 'inputSlots', `is mixed, so 'of: ${pour.of}' says nothing about it`);
+    }
+    const small = Object.assign(new Recipe(), this);
+    small.share = pour.measureL / whole;
+    small.inputSlots = this.inputSlots.map((slot, i) => {
+      const { oneOf, ...said } = slot.toData();
+      const asked = pour.of !== undefined ? { ...said, category: pour.of } : { ...said, ...(oneOf ? { oneOf } : {}) };
+      return new RecipeSlot({ ...asked, measureL: (slot.measureL ?? 0) * small.share }, this.path, `inputSlots[${i}]`);
+    });
+    small.outputTemplate = glass;
+    small.outputAppearance = pour.called;
+    small.garnish = null;
+    small.ice = 'none';
+    return small;
   }
 
   /** What `season` takes of it, or null: a sauce by the spoonful, a stew not at all. */

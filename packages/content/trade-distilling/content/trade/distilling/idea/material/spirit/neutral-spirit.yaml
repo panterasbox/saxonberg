@@ -23,3 +23,6 @@ data:
   cleanser: /platform/cleansers/spirits
   autoignitionTemperature: 636
   heatOfCombustion: 27
+  # 95 parts in 100 leaves 76 grams of water in a kilo.
+  nutrientAmounts: { water: 76000 }
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

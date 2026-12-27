@@ -22,3 +22,5 @@ data:
   tags: ["liquid", "drink", "alcoholic", "mead"]
   # By its share of water; `boilingPoint` is what says whether it boils.
   latentHeatOfVaporization: 1960000
+  # A glass, 150 ml.
+  servingKg: 0.15

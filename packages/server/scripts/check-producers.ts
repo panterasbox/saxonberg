@@ -74,7 +74,7 @@ const GATE = "lint:producers";
 const MADE_BY = "recipe:";
 
 /** Today's counts. Each may fall, never rise. */
-const CEILINGS = { A: 27, S: 0, T: 1, N: 0, C: 0 } as const;
+const CEILINGS = { A: 1, S: 0, T: 1, N: 0, C: 0 } as const;
 
 export type Shape = "bulk" | "item";
 export type Arm = keyof typeof CEILINGS;

@@ -19,6 +19,7 @@ import type { CarriedLoads, CarriedLoad, CarriedRecord } from '../../../lib/clea
 import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../../lib/quantity';
 import type { Bulkable } from '../../../lib/bulk/Bulkable';
+import { ContentError } from '../../../lib/errors';
 import { Grade } from '../../../lib/craft/Grade';
 import {
   Texture,
@@ -662,12 +663,7 @@ function claimGlass(
   wantKind: string,
   needL = 0,
 ): Stuff | null {
-  const want = recipe.getOutputTemplate();
-  const kindOf = (g: Stuff): string =>
-    MixinApi.isVesselKind(g) ? g.getCategory() : '';
-  const matches = (g: Stuff): boolean =>
-    (wantKind ? kindOf(g) === wantKind : g.getTemplatePath() === want) &&
-    (needL <= 0 || roomL(g) >= needL - EPS);
+  const matches = (g: Stuff): boolean => isVesselFor(g, recipe, wantKind) && (needL <= 0 || roomL(g) >= needL - EPS);
   // A house-made intermediate (an authored `outputMaterial`: pressed
   // juice, the syrup) TOPS UP a reachable bottle of the same template
   // already holding that material — the day's lime juice is one bottle,
@@ -682,16 +678,25 @@ function claimGlass(
       return b.stuff;
     }
   }
-  for (const g of gathered.glasses) {
-    if (!matches(g)) continue;
+  return claimableGlasses(gathered, recipe, wantKind).find(matches) ?? null;
+}
+
+/** Whether `g` is the kind of vessel the recipe is served in; its row's path where that row names no kind. */
+function isVesselFor(g: Stuff, recipe: Recipe, wantKind: string): boolean {
+  return wantKind
+    ? MixinApi.isVesselKind(g) && g.getCategory() === wantKind
+    : g.getTemplatePath() === recipe.getOutputTemplate();
+}
+
+/** Every clean, empty vessel in reach of the kind the recipe is served in. */
+function claimableGlasses(gathered: GatheredMatter, recipe: Recipe, wantKind: string): Stuff[] {
+  return gathered.glasses.filter((g) => {
+    if (!isVesselFor(g, recipe, wantKind)) return false;
     const pool = asPoolGlass(g);
-    const claimable =
-      typeof pool.isClaimable === 'function'
-        ? pool.isClaimable()
-        : MixinApi.isBulkable(g) && g.isBulkEmpty('interior');
-    if (claimable) return g;
-  }
-  return null;
+    return typeof pool.isClaimable === 'function'
+      ? pool.isClaimable()
+      : MixinApi.isBulkable(g) && g.isBulkEmpty('interior');
+  });
 }
 
 /**
@@ -1977,18 +1982,21 @@ async function finishGlass(
   inputs: { holder: Stuff; litres: number }[],
   ice: { candidate: BottleCandidate; kg: number; form: string } | null,
   garnish: MatchedItemInput[],
+  /** What part of a whole drink this is: a small pour takes that much of the shaker's water. */
+  share = 1,
 ): Promise<void> {
   const { name: technique, effect } = working;
+  const waterL = effect.dilutionL * share;
   // Dilution: the working folds water in (a real volume on the slot).
-  if (effect.dilutionL > 0) {
+  if (waterL > 0) {
     const room = outSlot.remaining();
-    const add = Math.min(effect.dilutionL, Number.isFinite(room) ? room : effect.dilutionL);
+    const add = Math.min(waterL, Number.isFinite(room) ? room : waterL);
     if (add > 0) {
       const before = outSlot.getAmount().rawValue();
       outSlot.setAmount(Quantity.of(before + add, 'L'));
       // ⭐ The water is no part of the makeup, so each recorded part keeps
       // its mass and its fraction thins (ceramics re-plan R1-D1) — a
-      // stirred martini is still gin 19 + vermouth 7, not more.
+      // stirred martini is still gin 19 + vermouth 1.4, not more.
       const held = outSlot.getPayload();
       if (held?.makeup && held.makeup.length > 0 && before > 0) {
         const keep = before / (before + add);
@@ -4207,7 +4215,33 @@ async function seasonImpl({ food, seasoning }: SeasonRequest): Promise<SeasonOut
   return { ok: true, facts: { measure: pinch.measure.word, seasoning: pinch.name, food: target.name } };
 }
 
-/** The craft-resolve algorithm. See {@link CraftingApi.craft}. */
+/** What one making is about to use, matched and not yet spent ({@link matchCraft}). */
+interface Matched {
+  recipe: Recipe;
+  maker: Stuff;
+  pool: GatheredMatter;
+  matched: MatchedInput[];
+  matchedItems: MatchedItemInput[];
+  usedTools: (Stuff & Tooled)[];
+  worked: WorkedStage[];
+  went: { slot: RecipeSlot; matter: Ingredient; word: string }[];
+  grade: Grade;
+  ice: { candidate: BottleCandidate; kg: number; form: string } | null;
+  garnish: MatchedItemInput[];
+}
+
+/** What several makings matched at once have already spoken for, by source. */
+interface Claims {
+  liters: Map<Stuff, number>;
+  units: Map<Stuff, number>;
+}
+
+/**
+ * The craft-resolve algorithm. See {@link CraftingApi.craft}. ⭐ In two halves:
+ * everything it needs is matched ({@link matchCraft}) before anything is spent
+ * ({@link workCraft}), so a refusal costs nothing, and a flight of four drinks
+ * is refused whole or made whole.
+ */
 async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
   const catalogue = await requireCatalogue();
   const recipe =
@@ -4246,6 +4280,69 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
   }
 
   const pool = await gatherMatter(location, maker, catalogue);
+  const claims: Claims = { liters: new Map(), units: new Map() };
+  if (recipe.getPours().length > 0) return flightCraft(req, recipe, maker, pool, catalogue, claims);
+  const ready = await matchCraft(req, recipe, maker, pool, catalogue, claims);
+  return ready.ok ? workCraft(req, ready.plan) : ready;
+}
+
+/**
+ * ⭐ A flight (food-and-drink D70): several small drinks on one board. Each is
+ * its own recipe made small by the one craft path, so each keeps its own record
+ * and its maker's mark; the board only carries them. How hard it is to serve is
+ * the flight's own row's to say, as a house batches what it pours by the inch.
+ */
+async function flightCraft(
+  req: CraftRequest,
+  flight: Recipe,
+  maker: Stuff,
+  pool: GatheredMatter,
+  catalogue: RecipeCatalogue,
+  claims: Claims,
+): Promise<CraftOutcome> {
+  if (req.chosen && req.chosen.length > 0) {
+    return { ok: false, reason: 'nothing-to-choose', facts: { dish: flight.asDish() } };
+  }
+  const pours = flight.getPours().map((pour) => {
+    const drink = catalogue.getRecipeAt(pour.recipe);
+    if (!drink) throw new ContentError(flight.getPath(), 'pours', `'${pour.recipe}' is not a recipe`);
+    return drink.asPour(pour, flight.getOutputTemplate());
+  });
+  // The board first, and a bare one: somebody's empties are still on theirs.
+  const carries = flight.getToolCapabilities()[0]!;
+  const board = pool.tools.find((t) => t.hasCapability(carries) && MixinApi.isPlacing(t) && t.getPlaced().length === 0);
+  if (!board || !MixinApi.isPlacing(board)) return { ok: false, reason: 'missing-tool', detail: carries.replace(/-/g, ' ') };
+  const kind = await outputVesselKind(pours[0]!);
+  if (claimableGlasses(pool, pours[0]!, kind).length < pours.length) {
+    return { ok: false, reason: 'no-glass', detail: flight.getOutputTemplate() };
+  }
+  const ready: Matched[] = [];
+  for (const pour of pours) {
+    const one = await matchCraft(req, pour, maker, pool, catalogue, claims);
+    if (!one.ok) return one;
+    ready.push(one.plan);
+  }
+  let grade: Grade | null = null;
+  for (const plan of ready) {
+    const made = await workCraft({ ...req, landing: 'none' }, plan);
+    if (!made.ok) return made;
+    if (MixinApi.isContainable(made.output)) ContainmentApi.move(made.output, board, 'on');
+    grade = grade === null ? made.grade : grade.min(made.grade);
+  }
+  const learned = await recordCraftEvidence(maker, flight);
+  await landOutput(board, maker, req.landing ?? 'none');
+  return { ok: true, output: board, grade: grade!, recipeId: flight.getRecipeId(), learned, maker };
+}
+
+/** Match every input, tool and heat one making needs; spends nothing. */
+async function matchCraft(
+  req: CraftRequest,
+  recipe: Recipe,
+  maker: Stuff,
+  pool: GatheredMatter,
+  catalogue: RecipeCatalogue,
+  claims: Claims,
+): Promise<{ ok: true; plan: Matched } | CraftFailure> {
   const { bottles, tools, items, parts, carried } = pool;
   // ⭐ What goes in each slot, the cook's choices first: said before anything
   // is missed, so *a pizza doesn't take cobblestones* never reads as a want of
@@ -4263,8 +4360,8 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
 
   // Match input slots (per-source no-double-claim), dispatching each slot
   // on its kind: bulk → bottle draw, item → discrete/stack units.
-  const claimed = new Map<Stuff, number>();
-  const claimedUnits = new Map<Stuff, number>();
+  const claimed = claims.liters;
+  const claimedUnits = claims.units;
   // The player's `with <brand>` token, resolved to a mark's PATH once —
   // the one place a word is matched (see `resolveBrandPath`). A token
   // naming no brand that exists resolves to null and the preference is
@@ -4391,17 +4488,10 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
   if (base) grade = grade.max(base);
   grade = applyControlFloor(grade, usedTools, recipe.getToolCapabilities());
 
-  // ⭐ The kitchen tier (cleanliness D14): the board and the hands touch
-  // the food before the working's heat decides what survives.
-  inoculateInputs(usedTools, maker, matched, matchedItems);
-  // ⭐ …and what those hands carried from somebody's gut, with whose hands
-  // they were (sanitation D19) — read now, before the making soils them.
-  const handCarry = MixinApi.isHygienic(maker) ? maker.handInoculum() : null;
-
   // The bar's finishing inputs — matched before anything is consumed:
   // ice from a reachable bin, the garnish by category.
   const application = recipe.getOutputApplication();
-  let ice: { candidate: BottleCandidate; kg: number; form: string } | null = null;
+  let ice: Matched['ice'] = null;
   const garnish: MatchedItemInput[] = [];
   if (application === 'bulk') {
     if (recipe.wantsIce()) {
@@ -4429,6 +4519,23 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
       garnish.push(...picks);
     }
   }
+  return {
+    ok: true,
+    plan: { recipe, maker, pool, matched, matchedItems, usedTools, worked, went, grade, ice, garnish },
+  };
+}
+
+/** Make what was matched: claim the vessel, fill and mark it, spend the inputs, wear the tools, land it. */
+async function workCraft(req: CraftRequest, plan: Matched): Promise<CraftOutcome> {
+  const { recipe, maker, pool, matched, matchedItems, usedTools, worked, went, ice, garnish } = plan;
+  let { grade } = plan;
+  const application = recipe.getOutputApplication();
+  // ⭐ The kitchen tier (cleanliness D14): the board and the hands touch
+  // the food before the working's heat decides what survives.
+  inoculateInputs(usedTools, maker, matched, matchedItems);
+  // ⭐ …and what those hands carried from somebody's gut, with whose hands
+  // they were (sanitation D19) — read now, before the making soils them.
+  const handCarry = MixinApi.isHygienic(maker) ? maker.handInoculum() : null;
 
   // The output form: a bulk output is CLAIMED from the glass pool (the
   // first clean, empty instance of the recipe's template in reach — the
@@ -4519,10 +4626,11 @@ async function craftImpl(req: CraftRequest): Promise<CraftOutcome> {
       // is what makes a drink shaken and the shaker is what knows what
       // shaking does. A pack that ships a churn authors `churned` on it
       // and the kernel never learns the word.
-      Techniques.fromTools(tools, recipe.getToolCapabilities()),
+      Techniques.fromTools(pool.tools, recipe.getToolCapabilities()),
       matched.map((m) => ({ holder: m.slot.getHolder(), litres: m.measureL })),
       ice,
       garnish,
+      recipe.getShare(),
     );
     await becomeProduct(output, recipe.getOutputTemplate());
   }
@@ -6352,14 +6460,16 @@ export class CraftingLogic extends ApiLogic {
   @CallSecurity(CraftingApiCallers)
   public async recipeTaking(
     capability: string,
-    tags: readonly string[],
+    thing: Stuff,
   ): Promise<RecipeView | null> {
+    const material = MixinApi.isTangible(thing) ? thing.getMaterial() : null;
+    if (material === null) return null;
     const catalogue = await requireCatalogue();
-    const wanted = new Set(tags);
+    const offered = new Ingredient(thing, material, null, catalogue.wordsMaking(material.getTemplatePath() ?? ''));
     for (const recipe of catalogue.allRecipes()) {
       if (capability === '' ? !steeps(recipe) : !recipe.getToolCapabilities().includes(capability)) continue;
       const items = recipe.getInputSlots().filter((sl) => sl.kind === 'item');
-      if (items.length === 1 && wanted.has(items[0]!.category)) return toView(recipe);
+      if (items.length === 1 && items[0]!.answers(offered, [items[0]!.category])) return toView(recipe);
     }
     return null;
   }

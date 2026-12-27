@@ -15,3 +15,5 @@ data:
   # By its share of water (2.26 MJ/kg) and of alcohol (0.84). It says how much heat
   # a boil would take, never that it boils: that is `boilingPoint`, left to the row.
   latentHeatOfVaporization: 2140000
+  # A yeast leaves its liquor sour: 4.2 or so.
+  ph: 4.2

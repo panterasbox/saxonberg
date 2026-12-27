@@ -164,5 +164,7 @@ data:
     # pouring a dram is how you read one properly, which is how it is done
     # in the trade.
     - /trade/distilling/thing/nosing-glass
+    - /trade/distilling/thing/charcoal-filter
+    - { template: /trade/distilling/thing/infusing-jar, count: 4 }
   cast:
     - /world/terminus/city/goods-yards/crowsfoot/agent/hand

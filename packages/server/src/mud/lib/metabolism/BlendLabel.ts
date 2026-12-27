@@ -13,7 +13,7 @@
  * kilogram, so an amount is `mg/kg × fraction × hostKg`. A **dose** is
  * authored per serving (ceramics re-plan R1-D1): a part's servings are
  * `MaterialApi.servingsOf(part, fraction × hostKg)`. Both take the HOST's mass: the whole glass, the whole loaf. A full
- * martini is gin 19 + vermouth 7; a half-drunk one is half that, and a
+ * martini is gin 19 + vermouth 1.4; a half-drunk one is half that, and a
  * half poured off is half that in each glass, where an absolute servings
  * record copied the whole dose into both.
  *

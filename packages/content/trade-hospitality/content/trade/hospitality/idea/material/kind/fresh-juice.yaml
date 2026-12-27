@@ -16,3 +16,7 @@ data:
   # By its share of water, at 2.26 MJ/kg. It says how much heat a boil would take,
   # never that it boils: that is `boilingPoint`, left to the row.
   latentHeatOfVaporization: 2030000
+  # A squeeze: 30 g. It boils as the water it mostly is.
+  servingKg: 0.03
+  boilingPoint: 373
+  vapourMaterial: /stuff/idea/material/gas/water-vapor

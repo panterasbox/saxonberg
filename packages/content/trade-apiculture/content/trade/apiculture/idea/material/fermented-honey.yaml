@@ -24,3 +24,5 @@ data:
     sugar: 650000
     alcohol: 50000
   tags: ["liquid", "food", "fermented-honey"]
+  # Honey is sharp to begin with: 3.8.
+  ph: 3.8

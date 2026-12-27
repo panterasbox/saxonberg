@@ -327,6 +327,21 @@ one. A recipe with an authored substance is found by that substance too, whoever
 
 A cook who names the thing after `with` has said so, and the question is not asked.
 
+### A flight: small pours of other drinks (food-and-drink D70, 2026-12-26)
+
+`pours: [{ recipe, measureL, called, of? }]` in place of `inputSlots`: each entry is another drink's recipe, by path, made
+small. `Recipe.asPour` is that drink at the pour's measure (the same proportions, no ice and no garnish, into the glass this
+row's `outputTemplate` names), and it goes through the one craft path like any other, so each glass keeps its own record,
+its own recipe and its maker's mark. `of` narrows a drink of one pour, where its row would take any beer. The row names one
+tool, the thing the glasses come on (`flight-board`, a `Tool` that is `Placing`); the craft wants a bare one, sets the glasses
+down on it, and hands the board over. The board reads what is on it (`FlightBoard.getLong`).
+
+⭐ **A craft is two halves**: `matchCraft` finds every input, tool and heat and spends nothing; `workCraft` claims the vessel and
+spends them. A flight matches all four before it works any, over one set of claims, so a flight is refused whole or made whole.
+
+Consumer: Dave's Bar's *tasting flight*. The row is the house's (`/world/lounge/recipes/tasting-flight`): which four is a
+house's choice, another house writes its own four.
+
 ## Craft-resolve: `CraftingApi` / `CraftingLogic`
 
 The gated forwarding pair (the `ProvenanceApi`↔`ProvenanceLogic` shape):

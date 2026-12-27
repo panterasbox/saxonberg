@@ -12,3 +12,5 @@ data:
   spoilActivationEnergy: 70000
   waterActivity: 0.97
   tags: ["food", "dairy", "perishable", "yoghurt"]
+  # Set by its own acid, 4.4.
+  ph: 4.4

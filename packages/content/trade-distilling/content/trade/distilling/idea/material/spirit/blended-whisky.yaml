@@ -20,3 +20,6 @@ data:
   appearance: a deep amber blended whisky
   tags:
     [liquid, beverage, drinkable, alcoholic, spirit, whiskey, blended-whisky]
+  # Oak gives a spirit its acid along with its color.
+  ph: 4.3
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }

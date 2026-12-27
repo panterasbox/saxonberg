@@ -2110,6 +2110,62 @@ agave; coffee and tea brewed hot from the made thing rather than a sack of liqui
 bar lines' slots has a producer (arm A's bar subset at 0). *Depends on:* W1, W11. *Commit:* `content(bar): every
 line on the menu can be made from the ground`.
 
+**W12 done (2026-12-26).** Every line on the bar's menu can be made from the ground: `lint:producers` arm A **27 → 1** (the toasted ration, W13a's), T still 1 (the dog loaf's bone meal, W13b's).
+
+*Where it lives:* infusions and vodka in trade-distilling (`recipes/infusion/`, the `infusing-jar`, the `charcoal-filter`); the corked drinks in trade-bottling (`recipes/carbonated/`, the `pressure-bottle`);
+tequila as `agave-mash` → `agave-wash` → a fraction schedule; coffee and tea in hospitality's `hot/`; the flight's recipe in the lounge pack, its glass and its board in hospitality. The workshops are Crowsfoot's floor and the Bottling Floors, in the testbed.
+Kernel: `Recipe.pours` / `asPour` / `getShare`, and `craftImpl` in two halves (`matchCraft`, `workCraft`). No new Api, mixin, verb or view; one class, `FlightBoard` (hospitality). None of these is in the *New substrate* table but `pours` (N20).
+
+*Re-planned here, because the premise was wrong:*
+- **The vat's gas is not a thing a recipe can draw.** A working vat breathes it into the room's air, and nothing takes it out again. So the gas is made where it is wanted: a spoon of the brewer's **barm** goes in the
+  bottle, and a corked bottle keeps what the barm breathes, which is how the shipped sparkling wine and cask ale get theirs. Five rows of `sealedOnly` profile; no kernel line. Fourteen grams of sugar in a liter is seven of gas.
+- **D70: the flight is the house's recipe**, `/world/lounge/recipes/tasting-flight`, not hospitality's: which four is a house's choice. The glasses' board is the one *tool* the recipe names, and the craft sets them down on it.
+- **A pour narrows by `of`**: the shipped pint takes any beer, and *a dark ale* poured from the lager would be a lie.
+- **Only the makers of a mixture remember their parts**, so a drink that BECAME something (an infusion, a corked soda) is its row, word for word its shop twin; a cut vodka and a made gin and vermouth are their parts.
+- **Coffee and tea leave their grounds behind** (a residue), so the cup is the coffee row's. What a cup must not do is come of green beans, so `ground-coffee` now asks for the *making* of roasted coffee: you cannot grind green.
+
+*Decided, and what decided it:*
+- **A craft matches everything before it spends anything** (P3). A flight of four over one set of claims is refused whole or made whole. The dirty board touches the food after the ice is found now, not before.
+- **Dry vermouth is 1.4 g in its 10 ml, and sweet 4.2 g in its 30** (18 parts in 100): both rows said 7, which is 89 and 30 in 100. The recipes were 25 and 23 in 100, and are 18. ⚠ It moved: a martini 25.9 → 20.3 g of alcohol, a negroni 21.2 → 18.5, a manhattan 26.2 → 23.5.
+- **Spirits, wines and beers state the water that is in them**, so a drink waters its drinker by that much (a martini 1 → 6 of water).
+- **Barm is food** (it raises bread), so it is a `LiquidFood`. **Red grapes are `red-grape`.** Malt is the brown of a biscuit now and pale malt the color of straw; the kiln makes pale malt at *half* draught and burns it at full.
+- **The counter's grist sacks shipped empty** (the mill's own sack, which a mill fills). The distributor sells filled ones of its own now (`grist-sack`, `pale-grist-sack`). No other row that ships goods ships empty (read off every row: what is left is vessels and springs).
+- `order`'s name runs to the next `with`, `for`, `from` or `off`, so `order tasting flight` needs no quotes, as the transcript has it. So do *tom collins* and *glass of red*.
+- The bar's par list is 50 lines; the opening advance (170) still covers a carriage by the line (150) but no longer a day's wages over it. One courier run carries every line, so it is a ceiling: *the owner's number stands*.
+
+| the line | made of | the chain, from the ground |
+|---|---|---|
+| Martini | gin · dry vermouth | barley, malted, mashed, run twice, on juniper · white grapes, crushed, fermented, fortified |
+| Gin & tonic | gin · tonic | as above · gentian, lemon, sugar and barm, corked |
+| Negroni | gin · sweet vermouth · bitter liqueur | · red grapes, as the dry · neutral spirit two weeks on gentian, juniper and orange |
+| Tom Collins | gin · lemon · syrup · soda water | · a press · sugar and water · water, a little sugar and barm, corked |
+| Gimlet | gin · lime · syrup | · a press · sugar and water |
+| Vodka soda | vodka · soda water | neutral spirit, let down and run through charcoal · as above |
+| Moscow mule | vodka · lime · ginger beer | · · a hand of ginger, lemons, sugar and barm, corked |
+| Cosmopolitan | vodka · orange liqueur · cranberry · lime | · neutral spirit ten days on orange peel · a press, water and sugar |
+| Screwdriver | vodka · orange | · a press |
+| Old fashioned | whiskey · sugar · bitters | malt, run once and casked · cane · neutral spirit two weeks on gentian, cinnamon and orange |
+| Whiskey sour | whiskey · lemon · syrup | as above |
+| Manhattan | whiskey · sweet vermouth · bitters | as above |
+| Whiskey ginger | whiskey · ginger beer | as above |
+| Daiquiri | light rum · lime · syrup | first molasses, fermented and run |
+| Mojito | light rum · mint · lime · sugar · soda water | as above |
+| Dark & stormy | dark rum · ginger beer | blackstrap, fermented and run |
+| Cuba libre | light rum · cola | · cinnamon, vanilla, limes, blackstrap for the color, sugar and barm, corked |
+| Margarita | tequila · orange liqueur · lime | an agave heart, a day under the boil, crushed, fermented and run |
+| Paloma | tequila · grapefruit soda · lime | · grapefruit, sugar and barm, corked |
+| Aperol spritz | aperitivo · sparkling wine · soda water | a weak spirit eight days on orange, gentian and cherries · white wine refermented in the bottle |
+| Coffee | coffee | cherries dried and cleaned, roasted, ground, brewed off the boil |
+| Pint | ale or lager | malt, or pale malt; ground, mashed, pitched |
+| Glass of red · white · sparkling | wine | red grapes · white grapes · the white, corked again |
+| Soft drink | any mixer | as above |
+
+*The census* (`flavor-census-after-w12.md`). No bar line tastes different; liking moved by a few hundredths where the vermouth is weaker. Twins: a cut vodka loses the shop's *barely bitter* (nothing bitter went in); a made vermouth is a
+shade less bitter and less sweet than the shop's, which has more than juniper in it. *Bottled cola* and *Brewed tea* are listed as not made there only because a cured pod and a fired leaf are states of a thing and no shop row holds one.
+
+*By hand* (R14): each new maker has a hand route by the shipped rule, a pot and a finishing vessel: the four infusions, the five corked drinks, vodka, cranberry juice, coffee, tea, the agave mash, white must and lager wort. ⚠ Two asks of the hand: the agave
+heart weighs twenty kilos, and pale malt wants ten liters of green malt over a fire at *half* draught.
+
 **W13 — the recipe book; the gate reaches zero.** The eight named dishes and *one of every kind* as recipe rows in
 the trade that makes each, their output rows, and the testbed workshops that make them (the café gets real props).
 **Two halves:** W13a the eight named dishes and the workshops they need; W13b one of every
@@ -2181,7 +2237,7 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W10a~~ | done | about 2 h 35 min | measured, on a box at load 14–31 with three siblings: writing the rows 45 min; the census 3 min 30 s; one boot after `reset:db` 13 min; server `tsc` 9 min beside `test:near`; 13 packs' vitest 20 min one after another; `test:near` 75 min for the server's 1,003 files (six reds: five files of 5 s timeouts that pass with time, `check-soak-drives` known), the packs after it |
 | ~~W10b~~ | done | about 3 h, past the 2 h 45 min given | measured, on a box at load 17–41 with three siblings: writing the rows 30 min; two boots after `reset:db`, 8 min alone and 16 min beside our own pack tests (past the runner's 900 s, though the world came up); server `tsc` 10 min and 13 min 30 s; the census 1 min 47 s, and 14 min at load 40; `test:near` scoped to the wave's own changes (`-- 2fa2f1da36`) about 47 min for 624 server files (five red files: four of 5 s timeouts that pass alone, one of them only with more time, and `check-soak-drives`, known); ten packs' vitest 11 min. ⚠ A first, full `test:near` was stopped and its vitest went on unseen for 40 min beside the second: stop the run's own process, then look for its workers |
 | ~~W11~~ | done | about 2 h 30 min, as given | measured, on a box at load 7–26 with two siblings: writing the rows 20 min, and as long again meeting the ratchets; the census 1 min 25 s to 2 min; server `tsc` 6 min 28 s and 8 min 44 s; two boots after `reset:db`, 9 min 54 s and 14 min 41 s; fifteen packs' vitest 13 min one after another, twice that beside `test:near`; `test:near` scoped to the wave 15 min 30 s for the server's files, the packs after it (one red: `check-soak-drives`, known). What cost most: probing a cook's session in the world, about 40 min of it |
-| W12–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
+| W13–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 

@@ -1,0 +1,7 @@
+# Bitter liqueur still on the herbs.
+extends: /trade/distilling/idea/material/spirit/bitter-liqueur
+data:
+  name: steeping bitter spirit
+  keywords: [infusion, "steeping bitter spirit"]
+  appearance: sweet spirit going dark around roots and berries
+  tags: [liquid, alcoholic, spirit, infusing-bitter-liqueur]

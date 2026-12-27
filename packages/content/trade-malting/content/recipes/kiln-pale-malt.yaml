@@ -1,0 +1,15 @@
+# Pale malt — the kiln at half draught, two days, hardly warmer than a hand. ⭐ The bed
+# dries and never colors. The same bed at the kiln's full heat is brown by morning
+# (`kiln-malt`), so what beer it makes is decided at the damper.
+name: Pale malt
+keywords: [kiln-pale-malt, "pale malt"]
+discipline: malting
+difficulty: standard
+inputSlots:
+- { slot: green, category: green-malt, minGrade: poor, measureL: 20 }
+requiresHeatK: 303
+holdS: 172800
+maxHeatK: 325
+outputApplication: bulk
+outputTemplate: /trade/malting/thing/malt-sack
+outputMaterial: /stuff/idea/material/food/pale-malt

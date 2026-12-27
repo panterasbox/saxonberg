@@ -402,6 +402,21 @@ and sour by the fifth, the pH falls from 6 to about 3.4, and when the culture st
 no product: the batch goes on being its own cabbage and chili. `productMaterial` is what a batch turns *into*; this is
 what turns up *in* it.
 
+## ⭐ Standing on the root, and corked on the yeast (food-and-drink W12, 2026-12-26)
+
+Two families of rows over the shipped clock, with nothing added to it.
+
+- **An infusion** (`trade-distilling`'s `recipes/infusion/`, `maturation-profiles/infusion/`): spirit let down with water, sugar
+  if it is a liqueur, roots and peel, laid in an `infusing-jar`. `mechanism: chemical`, `sealedOnly`; a week or two
+  stoppered and the batch becomes bitters, orange liqueur, bitter liqueur or aperitivo. The recipe's own proportions come
+  to the strength and the sugar the product's row states (`bar-makers.test`). A fifth is three rows.
+- **A corked drink** (`trade-bottling`'s `recipes/carbonated/`): water, sugar, a flavoring and a spoon of a brewer's barm in a
+  `pressure-bottle`. ⭐ The gas is the barm's: a working vat breathes its carbon dioxide into the room, and a corked bottle has
+  nowhere to put it but the drink. So `sealedOnly: true` with `offGas` stated as nothing, which is sparkling wine's profile
+  again. Fourteen grams of sugar in a liter is seven of gas; the rest stays sweet. An open bottle stays flat.
+
+Both products are the substance their row describes, so a made bottle reads word for word as its shop twin does.
+
 ## Generalization notes — bread, yogurt, cheese (parked 2026-09-01)
 
 Assessed against the shipped model so the coming food trades inherit

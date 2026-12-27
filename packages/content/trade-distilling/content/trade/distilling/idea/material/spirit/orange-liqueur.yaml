@@ -18,3 +18,5 @@ data:
     - { type: alcohol, amount: 6.3 }
   heatOfCombustion: 22
   tags: [liquid, beverage, drinkable, alcoholic, spirit, liqueur, orange-liqueur]
+  nutrientAmounts: { water: 455000, sugar: 240000 }
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/sinensis, tissueType: fruit }

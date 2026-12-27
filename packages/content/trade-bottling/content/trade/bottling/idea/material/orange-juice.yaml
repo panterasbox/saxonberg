@@ -17,3 +17,7 @@ data:
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/sinensis, tissueType: fruit }
   # By its share of water; `boilingPoint` is what says whether it boils.
   latentHeatOfVaporization: 1990000
+  # A glass. It boils as the water it mostly is.
+  servingKg: 0.25
+  boilingPoint: 373
+  vapourMaterial: /stuff/idea/material/gas/water-vapor

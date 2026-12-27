@@ -24,3 +24,4 @@ data:
     sugar: 88600
     water: 905000
   tags: ["liquid", "grain-distillers-wort"]
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, tissueType: seed }

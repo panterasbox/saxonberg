@@ -120,7 +120,7 @@ export function EdibilityMixin<TBase extends MixinConstructor<Stuff>>(Base: TBas
      *
      * ⭐ A blend stores what went into it as mass FRACTIONS (`makeup`), and
      * a part's servings derive at the read: `fraction × hostKg / servingKg`.
-     * So this is what keeps a martini at gin 19 + vermouth 7: gin's serving
+     * So this is what keeps a martini at gin 19 + vermouth 1.4: gin's serving
      * is its bar measure (60 ml × 940 kg/m³), and a recipe that uses gin AT
      * its measure gives exactly one serving of it.
      */

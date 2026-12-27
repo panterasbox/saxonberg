@@ -9,7 +9,7 @@ difficulty: easy
 inputSlots:
 - slot: grapes
   kind: item
-  category: grape
+  category: red-grape
   minGrade: poor
   count: 6
 toolCapabilities: [press]

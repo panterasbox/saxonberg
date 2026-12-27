@@ -65,7 +65,7 @@ export default class SteepController extends CommandController<SteepModel> {
     const steepsInto = solute.getSteepsInto();
     const soaks =
       steepsInto === "" && MixinApi.isTangible(solute)
-        ? await CraftingApi.recipeTaking("", solute.getMaterial()?.getTags() ?? [])
+        ? await CraftingApi.recipeTaking("", solute)
         : null;
     if (steepsInto === "" && soaks === null) {
       return this.fail(

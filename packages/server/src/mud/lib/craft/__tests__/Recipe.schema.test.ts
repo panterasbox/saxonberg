@@ -293,6 +293,54 @@ describe('Recipe schema round-trip', () => {
       expect(fails({ outputApplication: 'tangible', portionKg: 0.1 })).toBe('portionKg');
     });
 
+    it('⭐ a flight is small pours of other drinks (D70): it round-trips, and a pour is the same drink made small', () => {
+      const pour = { recipe: '/x/recipes/sour', measureL: 0.03, called: 'a sour' };
+      const row = {
+        name: 'Flight',
+        pours: [pour, { recipe: '/x/recipes/pint', measureL: 0.03, called: 'a dark ale', of: 'ale' }],
+        toolCapabilities: ['flight-board'],
+        outputTemplate: '/x/thing/taster',
+      };
+      const flight = Recipe.fromData(row, '/x/recipes/flight');
+      expect(flight.getPours()).toEqual(row.pours);
+      expect(Recipe.fromData(flight.toData(), '/x/recipes/flight').toData()).toEqual(flight.toData());
+
+      const drink = (inputSlots: unknown[], more: Record<string, unknown> = {}): Recipe =>
+        Recipe.fromData({ inputSlots, outputTemplate: '/x/thing/coupe', ice: 'cubes', garnish: { category: 'lime' }, ...more }, '/x/recipes/sour');
+      const whole = drink([
+        { slot: 'base', category: 'rum', minGrade: 'fair', measureL: 0.06 },
+        { slot: 'sour', category: 'lime-juice', minGrade: 'fair', measureL: 0.04 },
+      ]);
+      const small = whole.asPour(pour, '/x/thing/taster');
+      expect(small.getInputSlots().map((s) => Number(s.measureL!.toFixed(6)))).toEqual([0.018, 0.012]);
+      expect(small.getShare()).toBeCloseTo(0.3, 9);
+      expect([small.getOutputTemplate(), small.getOutputAppearance(), small.wantsIce(), small.getGarnish()]).toEqual(['/x/thing/taster', 'a sour', false, null]);
+      // Still that recipe, and the whole one is untouched.
+      expect([small.getRecipeId(), small.getPath()]).toEqual(['sour', '/x/recipes/sour']);
+      expect([whole.getShare(), whole.getInputSlots()[0]!.measureL, whole.wantsIce()]).toEqual([1, 0.06, true]);
+
+      const pint = drink([{ slot: 'beer', category: 'beer', minGrade: 'fair', measureL: 0.5 }]);
+      expect(pint.asPour(flight.getPours()[1]!, '/x/thing/taster').getInputSlots()[0]!.category).toBe('ale');
+      expect(() => whole.asPour({ ...pour, of: 'ale' }, '/x/thing/taster')).toThrow(ContentError);
+      expect(() => drink([{ slot: 'fruit', category: 'lime', minGrade: 'fair', kind: 'item' }]).asPour(pour, '/x/thing/taster')).toThrow(ContentError);
+
+      const wrong = (over: Record<string, unknown>): string => {
+        try {
+          Recipe.fromData({ ...row, ...over }, '/x/recipes/flight');
+        } catch (err) {
+          return (err as ContentError).field ?? '';
+        }
+        return 'accepted';
+      };
+      expect(wrong({ pours: [pour] })).toBe('pours');
+      expect(wrong({ inputSlots: [] })).toBe('inputSlots');
+      expect(wrong({ toolCapabilities: [] })).toBe('toolCapabilities');
+      expect(wrong({ pours: [pour, { ...pour, called: 'sour' }] })).toBe('pours[1].called');
+      expect(wrong({ pours: [pour, { ...pour, measureL: 0 }] })).toBe('pours[1].measureL');
+      expect(wrong({ pours: [pour, { ...pour, recipe: 'sour' }] })).toBe('pours[1].recipe');
+      expect(wrong({ pours: [pour, { ...pour, ice: 'cubes' }] })).toBe('pours[1].ice');
+    });
+
     it('⭐ never says what its dish tastes like', () => {
       for (const key of ['tastes', 'aromas', 'sensations', 'flavor']) expect(fails({ [key]: [] })).toBe(key);
     });

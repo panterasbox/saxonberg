@@ -36,3 +36,5 @@ data:
   autoignitionTemperature: 636
   heatOfCombustion: 27
   biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/hordeum/vulgare, tissueType: seed }
+  # 63 parts in 100: under half of it, by weight, is water.
+  nutrientAmounts: { water: 446000 }

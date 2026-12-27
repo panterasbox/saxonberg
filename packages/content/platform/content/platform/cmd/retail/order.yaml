@@ -32,6 +32,9 @@ args:
   - name: cocktail
     type: string
     required: true
+    # `order tasting flight`, unquoted: the name runs to the next `with`, `for`,
+    # `from` or `off`.
+    greedy: true
     # Menu names are multi-word — "Old fashioned", "Gin & tonic",
     # "Glass of red". Greedy, stopping at `with` (the brand's
     # preposition) so `order martini with bombay` still splits.

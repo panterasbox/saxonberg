@@ -1,0 +1,15 @@
+# Bottled tonic, corked on its own yeast: two or three days somewhere warm and the gas has
+# nowhere to go but into the drink. ⭐ `sealedOnly`: with the stopper out it goes the way
+# a brewer's vat does, into the room.
+mechanism: microbial
+inputCategory: flat-tonic
+sealedOnly: true
+wildStrain: ale-yeast
+stallBelowK: 283
+happyK: 293
+damageAboveK: 303
+killK: 310
+ratePerDay: 0.4
+# The bottle is shut, so none of it gets out.
+offGas: { material: '', litresPerDay: 0 }
+productMaterial: /trade/bottling/idea/material/tonic

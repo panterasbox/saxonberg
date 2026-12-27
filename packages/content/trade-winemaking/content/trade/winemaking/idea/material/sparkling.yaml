@@ -10,7 +10,6 @@ data:
   density: 995
   # One serving, kg (the unit of its dose): a 150 ml glass at 995 kg/m³.
   servingKg: 0.14925
-  nutrients: ["water"]
   toxicity:
     - { type: alcohol, amount: 12 }
   # ⭐ Its pH (ceramics M7; B109) — the acid that draws lead from a glaze.

@@ -17,6 +17,7 @@ data:
     - { itemTemplatePath: /trade/farming/thing/crate/crate-of-cranberries, par: 4 }
     - { itemTemplatePath: /trade/farming/thing/crate/crate-of-grapefruits, par: 4 }
     - { itemTemplatePath: /trade/farming/thing/crate/crate-of-grapes, par: 4 }
+    - { itemTemplatePath: /trade/farming/thing/crate/crate-of-white-grapes, par: 4 }
     - { itemTemplatePath: /trade/farming/thing/crate/crate-of-juniper, par: 3 }
     - { itemTemplatePath: /trade/farming/thing/crate/crate-of-lemons, par: 4 }
     - { itemTemplatePath: /trade/farming/thing/crate/crate-of-limes, par: 6 }

@@ -13,3 +13,6 @@ data:
   toxicity:
     - { type: analgesia, amount: 2 }
   tags: [active, remedy, liquid]
+  # Bark is sharp: 4.5.
+  ph: 4.5
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/malpighiales/salicaceae/salix/alba, tissueType: bark }

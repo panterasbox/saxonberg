@@ -11,3 +11,6 @@ data:
   density: 1035
   nutrientAmounts: { water: 900000, sugar: 90000 }
   tags: ["liquid", "beverage", "drinkable", "grapefruit-soda", "mixer", "carbonated"]
+  # Grapefruit, let down: 3.
+  ph: 3.0
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/sapindales/rutaceae/citrus/paradisi, tissueType: fruit }

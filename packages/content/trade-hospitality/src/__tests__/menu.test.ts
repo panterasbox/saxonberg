@@ -79,6 +79,9 @@ const MENU = [
 ];
 const PRESSES = ['press-lime', 'press-lemon', 'press-orange', 'press-grapefruit'];
 
+/** A pack whose root is not its own name's. */
+const ROOTS: Record<string, string> = { 'panterasbox-lounge': '/world/lounge' };
+
 type Row = { path: string; class: string; data: Record<string, unknown> };
 
 /** The rows of `dir`'s named family folders. */
@@ -108,7 +111,7 @@ function docsOf(pack: string, dir: string): StoredDocument[] {
       const data = YAML.parse(readFileSync(join(abs, f), 'utf8')) as Record<string, unknown>;
       const kind = dir === 'recipes' ? 'recipe' : 'archetype';
       return {
-        getPath: () => `/${pack}/${dir}/${f.replace(/\.yaml$/, '')}`,
+        getPath: () => `${ROOTS[pack] ?? `/${pack.replace(/^trade-/, 'trade/')}`}/${dir}/${f.replace(/\.yaml$/, '')}`,
         getData: () => data,
         getKind: () => kind,
       } as unknown as StoredDocument;
@@ -205,7 +208,9 @@ class TestBartender extends EmployedMixin(
 
 let venue: Stuff & Container;
 let maker: TestBartender;
-const now = 1000;
+let now = 1000;
+/** Real milliseconds that pass at every look at the clock, as they do in a world. */
+let tickMs = 0;
 
 const slot = (o: Stuff) => BulkableApi.slotFor(o, undefined)!;
 const litres = (o: Stuff) => slot(o).getAmount().rawValue();
@@ -268,11 +273,13 @@ beforeAll(async () => {
           ...docsOf('trade-winemaking', 'recipes'),
           ...docsOf('trade-bottling', 'recipes'),
           ...docsOf('trade-cooking', 'recipes'),
+          ...docsOf('trade-distilling', 'recipes'),
+          ...docsOf('panterasbox-lounge', 'recipes'),
         ],
   );
 
   WorldClockApi._resetForTesting();
-  WorldClockApi._setNowProviderForTesting(() => now);
+  WorldClockApi._setNowProviderForTesting(() => (now += tickMs));
   if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
     makeStuffAtPath(() => new WorldClockRegistry(), TemplatePaths.worldClockRegistry);
   }
@@ -375,6 +382,70 @@ describe('trade-hospitality — the venue from the archetype', () => {
   });
 });
 
+describe('trade-hospitality — the tasting flight (food-and-drink D70)', () => {
+  const on = (board: Stuff): Stuff[] => (MixinApi.isPlacing(board) ? [...board.getPlaced()] : []);
+  const read = (board: Stuff): string => (MixinApi.isVisible(board) ? board.getLong() : '');
+
+  it('is refused whole, with nothing spent, while a glass or the board is wanting', async () => {
+    const rum = venue.getContents().find((c) => c.getTemplatePath() === '/trade/distilling/thing/spirit-bottle/rum-light')!;
+    const before = litres(rum);
+    expect(await craftAs(maker, { recipeRef: 'tasting-flight', makerMode: 'self' })).toMatchObject({
+      ok: false,
+      reason: 'missing-tool',
+      detail: 'flight board',
+    });
+    await stock(`${ROOT}/thing/flight-board`);
+    for (let i = 0; i < 3; i++) await stock(`${ROOT}/thing/serving-vessel/taster`);
+    expect(await craftAs(maker, { recipeRef: 'tasting-flight', makerMode: 'self' })).toMatchObject({ ok: false, reason: 'no-glass' });
+    expect(litres(rum)).toBe(before);
+  });
+
+  it('⭐ is four small glasses on a board, each its own drink, and the board says so word for word', async () => {
+    await stock(`${ROOT}/thing/serving-vessel/taster`);
+    await stock('/trade/farming/thing/crate/crate-of-limes');
+    const lime = await craftAs(maker, { recipeRef: 'press-lime', makerMode: 'self' });
+    expect(lime.ok).toBe(true);
+    const out = await craftAs(maker, { recipeRef: 'tasting-flight', makerMode: 'self' });
+    expect(out.ok, JSON.stringify(out)).toBe(true);
+    const board = (out as { output: Stuff }).output;
+    expect(read(board)).toBe('Four small glasses on a board: a dark ale, a dry red wine, a daiquiri and a gin and tonic.');
+    const glasses = on(board);
+    expect(glasses.map((g) => slot(g).getPayload()?.recipeId)).toEqual(['pint', 'glass-of-red', 'daiquiri', 'gin-tonic']);
+    expect(glasses.map((g) => slot(g).getPayload()?.maker ?? '')).toEqual(glasses.map(() => maker.getIdentityPath() ?? ''));
+    // Three centiliters of each; the shaken one has its share of the shaker's ice in it, and no more.
+    for (const [i, g] of glasses.entries()) {
+      expect(litres(g), String(i)).toBeGreaterThanOrEqual(0.03 - 1e-9);
+      expect(litres(g), String(i)).toBeLessThan(0.04);
+    }
+    // The ale, never the lager: `of` says which beer.
+    expect(slot(glasses[0]!).getPayload()?.makeup?.map((e) => e.materialPath)).toEqual(['/trade/brewing/idea/material/ale']);
+    // The same daiquiri, small: its proportions are the whole one's.
+    expect((await craftAs(maker, { recipeRef: 'press-lime', makerMode: 'self' })).ok).toBe(true);
+    const whole = await craftAs(maker, { recipeRef: 'daiquiri', makerMode: 'self' });
+    expect(whole.ok, JSON.stringify(whole)).toBe(true);
+    const shares = (g: Stuff) =>
+      Object.fromEntries((slot(g).getPayload()?.makeup ?? []).map((e) => [e.materialPath, Number(e.fraction.toFixed(4))]));
+    expect(shares(glasses[2]!)).toEqual(shares((whole as { output: Stuff }).output));
+    ((whole as { output: Stuff }).output as CraftVessel).wash();
+
+    // It is carried, and the glasses go with it.
+    ContainmentApi.move(board as never, maker as never);
+    expect(on(board)).toHaveLength(4);
+    for (const g of glasses) expect(MixinApi.isContainable(g) && g.getContainer()).toBe(maker);
+
+    // A glass drunk off is not on the list.
+    slot(glasses[2]!).setAmount(Quantity.of(0, 'L'));
+    expect(read(board)).toBe('Three small glasses on a board: a dark ale, a dry red wine and a gin and tonic.');
+    for (const g of glasses) slot(g).setAmount(Quantity.of(0, 'L'));
+    expect(read(board)).toMatch(/^A paddle of dark wood/);
+  });
+
+  it('takes no choices, and nothing it does not know', async () => {
+    const out = await craftAs(maker, { recipeRef: 'tasting-flight', makerMode: 'self', chosen: [{ word: 'olives', stuff: [] }] });
+    expect(out).toMatchObject({ ok: false, reason: 'nothing-to-choose' });
+  });
+});
+
 describe('trade-hospitality — the menu, every line', () => {
   const pressed: Record<string, Stuff> = {};
 
@@ -443,6 +514,31 @@ describe('trade-hospitality — the menu, every line', () => {
     expect(served['pint']!.getTemplatePath()).toBe(`${ROOT}/thing/serving-vessel/pint`);
     expect(served['glass-of-sparkling']!.getTemplatePath()).toBe(`${ROOT}/thing/serving-vessel/flute`);
     expect(served['moscow-mule']!.getTemplatePath()).toBe(`${ROOT}/thing/serving-vessel/copper-mug`);
+  });
+
+  it('⚠ an iced drink is read to an end while the clock runs (it emptied the stack, and the drinker could do nothing more)', async () => {
+    const out = await craftAs(maker, { recipeRef: 'gin-tonic', makerMode: 'self' });
+    expect(out.ok, JSON.stringify(out)).toBe(true);
+    const glass = (out as { output: Stuff }).output as CraftVessel;
+    tickMs = 5;
+    try {
+      expect(glass.getBulkAmount('interior').rawValue()).toBeGreaterThan(0.19);
+      expect(glass.getTemperature().rawValue()).toBeLessThan(295);
+    } finally {
+      tickMs = 0;
+    }
+    glass.wash();
+  });
+
+  it('⭐ every word that names a line of the menu names it still, with the makers of its bottles in the same book', () => {
+    const cat = StuffApi.findByTemplatePath<RecipeCatalogue>('/platform/idea/catalogue/RecipeCatalogue')!;
+    for (const id of MENU) {
+      const recipe = cat.getRecipe(id)!;
+      expect(cat.findByKeyword(recipe.getName())?.getRecipeId(), recipe.getName()).toBe(id);
+    }
+    for (const [word, id] of [['cola', 'soft-drink'], ['tonic', 'soft-drink'], ['coffee', 'coffee'], ['wine', null], ['gin and tonic', null], ['flight', 'tasting-flight'], ['tasting flight', 'tasting-flight'], ['red', 'glass-of-red'], ['white', 'glass-of-white'], ['beer', 'pint'], ['ale', 'pint']] as const) {
+      expect([word, cat.findByKeyword(word)?.getRecipeId() ?? null]).toEqual([word, id]);
+    }
   });
 
   it('the coupe pool bounds service: the rack runs dry, a washed coupe serves again', async () => {

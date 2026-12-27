@@ -866,7 +866,7 @@ export const PHRASE_SHAPE_CEILING = 5;
  * Ceramics W6 re-pointed the store's pot and jar lines to the pottery's
  * rows, whose names they answer to (69 → 68).
  */
-export const UNNAMEABLE_GOOD_CEILING = 68;
+export const UNNAMEABLE_GOOD_CEILING = 67;
 
 /**
  * ⭐⭐ **Arm A is a ZERO INVARIANT.** There is no ceiling: every command

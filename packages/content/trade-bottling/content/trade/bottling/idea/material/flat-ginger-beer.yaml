@@ -1,0 +1,8 @@
+# Ginger beer before the gas.
+# ⭐ What it tastes of is what went in, so nothing here says so and there is no fizz in it.
+extends: /trade/bottling/idea/material/ginger-beer
+data:
+  name: flat ginger beer
+  keywords: [flat, "flat ginger beer"]
+  appearance: "cloudy ginger water, perfectly still"
+  tags: [liquid, beverage, drinkable, flat-ginger-beer]

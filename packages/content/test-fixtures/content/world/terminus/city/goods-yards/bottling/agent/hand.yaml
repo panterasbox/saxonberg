@@ -30,7 +30,7 @@ data:
   # is a content pass of its own before go-live.
   archetype: hand
   competence:
-    - { discipline: fermenting, asserting: novice }
+    - { discipline: fermenting, asserting: competent }
   behaviors:
     - brain: /lib/behavior/greets
       trigger: arrival

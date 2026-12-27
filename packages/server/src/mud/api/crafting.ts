@@ -795,17 +795,18 @@ export class CraftingApi {
 
   /**
    * ⭐ The recipe an instrument would run for a stock: the one whose tool
-   * capability is `capability` and whose single item input names one of
-   * `tags` (a material's tags). So the stones take bone, or a dandelion
-   * root, because a recipe row says so — a second grindable is a row and
-   * a material tag, with no instrument's list to edit. A `capability` of `''`
+   * capability is `capability` and whose single item input `thing` answers:
+   * by what it is, or by what made it (a quern takes ROASTED coffee). So the
+   * stones take bone, or a dandelion root, because a recipe row says so — a
+   * second grindable is a row, with no instrument's list to edit. A
+   * `capability` of `''`
    * is no tool at all: the recipe that only lays such a thing in a liquid.
    */
   public static async recipeTaking(
     capability: string,
-    tags: readonly string[],
+    thing: Stuff,
   ): Promise<RecipeView | null> {
-    return logic().recipeTaking(capability, tags);
+    return logic().recipeTaking(capability, thing);
   }
 
   /**

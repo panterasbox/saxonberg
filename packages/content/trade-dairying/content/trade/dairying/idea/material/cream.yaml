@@ -14,3 +14,5 @@ data:
   tags: ["food", "dairy", "liquid", "perishable", "cream"]
   # Two tablespoons.
   servingKg: 0.03
+  # Sweet cream, 6.6.
+  ph: 6.6

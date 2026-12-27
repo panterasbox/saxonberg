@@ -44,7 +44,8 @@ data:
     # no time at all. That is a real arithmetic a player can do, and it
     # is the first time in this game that owning capital has had a
     # number attached to it.
-    - { itemTemplatePath: /trade/milling/thing/grist-sack, par: 6 }
+    - { itemTemplatePath: /trade/distribution/thing/grist-sack, par: 6 }
+    - { itemTemplatePath: /trade/distribution/thing/pale-grist-sack, par: 3 }
     # ⚠ No orange par line here, deliberately (nutrition-and-fitness
     # D25). The farm's hand already CONSIGNS its crates of citrus onto
     # this counter — the real supply chain — and the distributor is the
@@ -58,4 +59,5 @@ data:
     # a brew day's grain, reachable on the stipend with change left for
     # the carboy.
     /trade/distribution/thing/malt-sack: 5
-    /trade/milling/thing/grist-sack: 7
+    /trade/distribution/thing/grist-sack: 7
+    /trade/distribution/thing/pale-grist-sack: 7

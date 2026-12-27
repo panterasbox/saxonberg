@@ -36,6 +36,7 @@ data:
     - /trade/winemaking/recipes/glass-of-white
     - /trade/winemaking/recipes/glass-of-sparkling
     - /trade/bottling/recipes/soft-drink
+    - /world/lounge/recipes/tasting-flight
   # Authored flat prices (whole zorkmids) — the bartender's
   # willingness: every spirit drink, pint and glass of wine 3, a soft drink
   # or a coffee 1. Ordering a priced drink settles a presented Charge from
@@ -68,3 +69,4 @@ data:
     glass-of-white: 3
     glass-of-sparkling: 3
     soft-drink: 1
+    tasting-flight: 3

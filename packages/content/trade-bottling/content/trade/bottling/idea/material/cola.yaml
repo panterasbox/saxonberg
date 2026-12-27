@@ -9,3 +9,5 @@ data:
   density: 1040
   nutrientAmounts: { water: 890000, sugar: 105000 }
   tags: ["liquid", "beverage", "drinkable", "cola", "mixer", "carbonated"]
+  # One of the sharpest things anybody drinks: 2.6, under all that sugar.
+  ph: 2.6

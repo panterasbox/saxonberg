@@ -1,0 +1,18 @@
+# Bitters, laid down: two twists of gentian, a stick of cinnamon and an orange in
+# strong spirit let down by half, two liters at a time. It comes to 45 parts in 100,
+# as the dasher bottle says. ⭐ Nothing here is bitter yet but the root: the jar and a
+# fortnight do that (`/trade/distilling/maturation-profiles/infusion/bitters`).
+name: Steeped bitters
+keywords: [steep-bitters, "steeped bitters"]
+discipline: distilling
+difficulty: standard
+inputSlots:
+- { slot: spirit, category: neutral-spirit, minGrade: poor, measureL: 0.94 }
+- { slot: water, category: water, minGrade: poor, measureL: 1.06 }
+- { slot: root, category: gentian, minGrade: poor, kind: item, count: 2 }
+- { slot: spice, category: cinnamon, minGrade: poor, kind: item, count: 1 }
+- { slot: peel, category: orange, minGrade: poor, kind: item, count: 1 }
+outputApplication: bulk
+outputTemplate: /trade/distilling/thing/infusing-jar
+outputMaterial: /trade/distilling/idea/material/spirit/infusing-bitters
+outputAppearance: roots and peel standing in clear spirit

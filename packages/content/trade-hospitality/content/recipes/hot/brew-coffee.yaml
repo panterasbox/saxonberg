@@ -1,0 +1,22 @@
+# A kettle of coffee: a liter of it, water just off the boil over sixty grams of ground
+# beans, four minutes, and poured off the grounds. ⭐ The cup is what the water took, so
+# the grounds stay behind and nothing of them is in it.
+name: Brewed coffee
+keywords: [brew-coffee, "brewed coffee"]
+discipline: bartending
+difficulty: easy
+inputSlots:
+- { slot: grounds, category: "recipe:ground-coffee", minGrade: poor, measureL: 0.085 }
+- { slot: water, category: water, minGrade: poor, measureL: 0.915 }
+toolCapabilities: [pot]
+requiresHeatK: 365
+holdS: 240
+# Water carries no more than its own boil to it, over any fire but a forge.
+maxHeatK: 700
+medium: water
+outputApplication: bulk
+outputTemplate: /trade/cooking/thing/cookware/kettle
+outputMaterial: /trade/cooking/idea/material/coffee
+outputResidue:
+  template: /trade/hospitality/thing/coffee-grounds
+  count: 1

@@ -18,3 +18,5 @@ data:
   tags: ["liquid", "coagulant", "rennet"]
   # A spoonful, and nobody takes it neat.
   servingKg: 0.005
+  # Stomach juice in brine, let down: 5.5.
+  ph: 5.5

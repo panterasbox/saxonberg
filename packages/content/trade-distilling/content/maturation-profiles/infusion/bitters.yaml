@@ -1,0 +1,10 @@
+# Two weeks in a stoppered jar. ⭐ Nothing lives in it at that strength: the spirit is
+# drawing the root, and it draws slower in the cold.
+mechanism: chemical
+inputCategory: infusing-bitters
+sealedOnly: true
+stallBelowK: 278
+happyK: 293
+damageAboveK: 313
+ratePerDay: 0.07
+productMaterial: /trade/distilling/idea/material/spirit/bitters

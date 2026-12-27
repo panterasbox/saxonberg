@@ -1,0 +1,17 @@
+# Bitter liqueur, laid down: gentian, juniper and an orange in a quarter-strength
+# spirit with a cup of sugar. 25 parts in 100.
+name: Steeped bitter liqueur
+keywords: [steep-bitter-liqueur, "steeped bitter liqueur"]
+discipline: distilling
+difficulty: standard
+inputSlots:
+- { slot: spirit, category: neutral-spirit, minGrade: poor, measureL: 0.53 }
+- { slot: water, category: water, minGrade: poor, measureL: 1.34 }
+- { slot: sugar, category: sugar, minGrade: poor, measureL: 0.13 }
+- { slot: root, category: gentian, minGrade: poor, kind: item, count: 1 }
+- { slot: berry, category: juniper, minGrade: poor, kind: item, count: 1 }
+- { slot: peel, category: orange, minGrade: poor, kind: item, count: 1 }
+outputApplication: bulk
+outputTemplate: /trade/distilling/thing/infusing-jar
+outputMaterial: /trade/distilling/idea/material/spirit/infusing-bitter-liqueur
+outputAppearance: roots, berries and peel standing in sweetened spirit

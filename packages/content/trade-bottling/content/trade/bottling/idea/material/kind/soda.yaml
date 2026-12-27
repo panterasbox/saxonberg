@@ -18,3 +18,8 @@ data:
   latentHeatOfVaporization: 2020000
   # A glass.
   servingKg: 0.25
+  # It boils as the water it nearly is, to water vapor, and the gas goes long before.
+  boilingPoint: 373
+  vapourMaterial: /stuff/idea/material/gas/water-vapor
+  # Carbon dioxide in water makes an acid of its own: 4.
+  ph: 4

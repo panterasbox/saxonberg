@@ -48,6 +48,11 @@ data:
   # The husk is the filter bed the mash lauters through — throwing it out
   # is how you get a stuck mash, not a cleaner wort. That is why a
   # brewer's grind and a baker's grind are different acts on one machine.
+  # Pale malt before malt: it is both.
+  - inputTag: pale-malt
+    product: /stuff/idea/material/food/cereal/pale-grist
+    residueFraction: 0
+    vessel: /trade/milling/thing/grist-sack
   - inputTag: malt
     product: /stuff/idea/material/food/cereal/grist
     residueFraction: 0
