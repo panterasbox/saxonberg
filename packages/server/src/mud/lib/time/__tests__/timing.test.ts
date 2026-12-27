@@ -5,19 +5,21 @@
  */
 
 import '../../../../test-bootstrap';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import Hourglass from '../../../platform/thing/Hourglass';
 import StopwatchThing from '../../../platform/thing/Stopwatch';
 import AlarmClock from '../../../platform/thing/AlarmClock';
 import { Time } from '../Time';
 import { MixinApi } from '../../../api/mixin';
+import { WorldClockApi } from '../../../api/worldclock';
 import { makeStuff } from '../../security/__tests__/test-setup';
 
+/** The real instant, as the world's clock reads it. */
+let nowMs = 0;
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['Date'], now: 1_000_000 });
-});
-afterEach(() => {
-  vi.useRealTimers();
+  nowMs = 1_000_000;
+  WorldClockApi._resetForTesting();
+  WorldClockApi._setNowProviderForTesting(() => nowMs);
 });
 
 describe('an hourglass', () => {
@@ -33,9 +35,9 @@ describe('an hourglass', () => {
     expect(g.getLong()).toBe('Sand.');
     expect(g.startTimer(60, 'tea')).toEqual({ label: 'tea', spanS: 600, dueMs: 1_600_000 });
     expect(g.getLong()).toBe('Sand. The sand is running.');
-    vi.setSystemTime(1_599_999);
+    nowMs = 1_599_999;
     expect(g.timers()).toHaveLength(1);
-    vi.setSystemTime(1_600_000);
+    nowMs = 1_600_000;
     expect(g.timers()).toEqual([]);
     expect(g.getLong()).toBe('Sand.');
   });
@@ -43,7 +45,7 @@ describe('an hourglass', () => {
   it('turned again, it starts afresh; stopped, it is still', () => {
     const g = glass();
     g.startTimer(0, 'one');
-    vi.setSystemTime(1_300_000);
+    nowMs = 1_300_000;
     g.startTimer(0, 'two');
     expect(g.timers().map((t) => [t.label, t.dueMs])).toEqual([['two', 1_900_000]]);
     expect(g.cancelTimer('one')).toBeNull();
@@ -61,11 +63,11 @@ describe('a stopwatch', () => {
     const s = makeStuff(() => new StopwatchThing());
     expect([s.isStopwatchRunning(), s.stopwatchSeconds(), s.lapStopwatch(), s.stopStopwatch()]).toEqual([false, 0, null, null]);
     s.startStopwatch();
-    vi.setSystemTime(1_072_000);
+    nowMs = 1_072_000;
     expect(s.lapStopwatch()).toBe(72);
-    vi.setSystemTime(1_220_000);
+    nowMs = 1_220_000;
     expect(s.stopStopwatch()).toBe(220);
-    vi.setSystemTime(9_000_000);
+    nowMs = 9_000_000;
     expect([s.stopwatchSeconds(), s.laps()]).toEqual([220, [72]]);
     s.startStopwatch();
     expect([s.stopwatchSeconds(), s.laps()]).toEqual([0, []]);
