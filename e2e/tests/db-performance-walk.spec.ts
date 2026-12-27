@@ -12,7 +12,7 @@
  */
 
 import { test, expect } from '@playwright/test';
-import { openWorldAs, runCommand, sendUntil } from './helpers';
+import { openWorldAs, runCommand, sendAndSee } from './helpers';
 
 const START = '/world/lounge/place/bar';
 const PARCEL = '/world/lounge';
@@ -29,7 +29,7 @@ test.describe('db-performance — your standing is yours, across death', () => {
       committees: [PARCEL],
     });
     try {
-      await sendUntil(page, 'look', page.getByText(/bar/i).first());
+      await sendAndSee(page, 'look', page.getByText(/bar/i).first());
       await runCommand(page, 'say good evening, all');
       await runCommand(page, 'say anyone for a drink');
       await expect(async () => {
@@ -47,7 +47,7 @@ test.describe('db-performance — your standing is yours, across death', () => {
       }).toPass({ timeout: 90_000 });
 
       // As a shade: take part, and the standing is the same person's.
-      await sendUntil(page, 'say still here', page.getByText(/still here/i).first());
+      await sendAndSee(page, 'say still here', page.getByText(/still here/i).first());
       const before = await page.getByText(/^Play +\w+ +\d+/).count();
       await expect(async () => {
         await runCommand(page, 'standing');

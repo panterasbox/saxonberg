@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openWorldAs, sendUntil } from './helpers';
+import { openWorldAs, sendAndSee } from './helpers';
 
 /**
  * The summoned/right-column cockpit panes that live entirely in the
@@ -52,8 +52,7 @@ test('who is online is a card: `who` opens it, and it lists the viewer', async (
     // ⭐ The inspection column's tab is gone (client-surface): who is
     // online is the `who` card, opened the way a player opens anything.
     const card = page.locator('[data-card-kind="who"]');
-    // The first command after world entry can be dropped (see `sendUntil`).
-    await sendUntil(page, 'who', card);
+    await sendAndSee(page, 'who', card);
     // At least one player is online — the viewer themselves (a persistent
     // DB may hold lingering avatars, so not an exact count).
     await expect(card.getByText(/\d/).first()).toBeVisible();

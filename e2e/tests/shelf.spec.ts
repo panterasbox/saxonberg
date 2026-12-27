@@ -36,20 +36,15 @@ function shelfGroups(page: import('@playwright/test').Page) {
 }
 
 /**
- * Send a shelf command and wait for the bar to hold `count` rows,
- * RE-SENDING if it did not land — the first command after a world entry
- * can be dropped while the socket settles (see `sendUntil`). Pin and
- * unpin are idempotent, so a duplicate send changes nothing.
+ * Send a shelf command, once, and wait for the bar to hold `count` rows.
  */
 async function shelfCommand(
   page: import('@playwright/test').Page,
   cmd: string,
   count: number,
 ): Promise<void> {
-  await expect(async () => {
-    await runCommand(page, cmd);
-    await expect(shelfGroups(page)).toHaveCount(count, { timeout: 3_000 });
-  }).toPass({ timeout: 20_000 });
+  await runCommand(page, cmd);
+  await expect(shelfGroups(page)).toHaveCount(count, { timeout: 20_000 });
 }
 
 /** The rows the default shelf leaves off: the five hatched, and MAKE. */

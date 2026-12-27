@@ -1,5 +1,5 @@
 import { test } from '@playwright/test';
-import { openWorldAs, sendUntil } from './helpers';
+import { openWorldAs, sendAndSee } from './helpers';
 
 /**
  * Command round-trips: client → command bus → WebSocket → server →
@@ -7,10 +7,6 @@ import { openWorldAs, sendUntil } from './helpers';
  * and asserts on STABLE output — the actor's own echoed line or a room's
  * identity label — never on the room's occupant list, which accumulates
  * leftover test avatars in a persistent DB.
- *
- * `sendUntil` re-sends the command if the expected output doesn't land:
- * the first command right after world-entry can be dropped while the
- * WebSocket session is still settling.
  *
  * A fresh avatar spawns in the lounge (Avatar seed pins
  * `startLocation: /world/lounge/idea/warren`), which exits north to Dave's
@@ -22,7 +18,7 @@ test('`say` echoes the spoken line back to the speaker', async ({
 }) => {
   const { page, close } = await openWorldAs(browser, 'cmd-say');
   try {
-    await sendUntil(
+    await sendAndSee(
       page,
       'say Hello there',
       page.getByText(/You say, "Hello there"/i).first()
@@ -35,7 +31,7 @@ test('`say` echoes the spoken line back to the speaker', async ({
 test('`;smile` renders the emote back to the actor', async ({ browser }) => {
   const { page, close } = await openWorldAs(browser, 'cmd-smile');
   try {
-    await sendUntil(page, ';smile', page.getByText(/You smile\./i).first());
+    await sendAndSee(page, ';smile', page.getByText(/You smile\./i).first());
   } finally {
     await close();
   }
@@ -51,7 +47,7 @@ test('`inventory` lists a fresh avatar\'s born-with implant', async ({
   // aether-hosted, not container contents.
   const { page, close } = await openWorldAs(browser, 'cmd-inv');
   try {
-    await sendUntil(
+    await sendAndSee(
       page,
       'inventory',
       page.getByText(/You are carrying:.*aether implant/i).first()
@@ -75,11 +71,11 @@ test('movement traverses an exit into the adjoining room', async ({
   try {
     // Confirm we start in Dave's Bar (its long description is unique —
     // "…citrus peel and old wood…").
-    await sendUntil(page, 'look', page.getByText(/citrus peel/i).first());
+    await sendAndSee(page, 'look', page.getByText(/citrus peel/i).first());
 
     // Go south to the lounge; arriving auto-looks, so the lounge's room
     // identity ("the lounge") renders.
-    await sendUntil(page, 'south', page.getByText(/the lounge/i).first());
+    await sendAndSee(page, 'south', page.getByText(/the lounge/i).first());
   } finally {
     await close();
   }
@@ -88,7 +84,7 @@ test('movement traverses an exit into the adjoining room', async ({
 test('an unrecognized verb returns a parse error', async ({ browser }) => {
   const { page, close } = await openWorldAs(browser, 'cmd-bad');
   try {
-    await sendUntil(
+    await sendAndSee(
       page,
       'blarghnonsense',
       page.getByText(/I don't understand 'blarghnonsense'/i).first()

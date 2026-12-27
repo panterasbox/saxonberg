@@ -609,7 +609,7 @@ suite('moderation go-live — the gate, mute, emote-only, delete, eject, ban, re
     expect(act.text, act.text).toMatch(/the High Constable held someone to emotes in the realm uncited for 1 hour/);
     live.push(entryOf(act.text));
 
-    const wave = await say(iffy, 'wave');
+    const wave = await say(iffy, ';wave'); // a catalog emote wears its sigil (species)
     expectOk(wave.r);
     expect(wave.text, wave.text).toMatch(/You wave/);
     const happily = await say(iffy, 'dance happily');

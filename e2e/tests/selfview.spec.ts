@@ -1,5 +1,5 @@
 import { test } from '@playwright/test';
-import { openWorldAs, sendUntil } from './helpers';
+import { openWorldAs, sendAndSee } from './helpers';
 
 /**
  * The character self-view verbs — the read surfaces over the standing /
@@ -18,7 +18,7 @@ test('`score` summarizes the three influence stocks at their baseline', async ({
 }) => {
   const { page, close } = await openWorldAs(browser, 'view-score');
   try {
-    await sendUntil(
+    await sendAndSee(
       page,
       'score',
       page.getByText(/Play:.*Make:.*Renown:/i).first()
@@ -33,7 +33,7 @@ test('`standing` reports the go-live baseline for a fresh avatar', async ({
 }) => {
   const { page, close } = await openWorldAs(browser, 'view-standing');
   try {
-    await sendUntil(
+    await sendAndSee(
       page,
       'standing',
       page.getByText(/These are shown on .+, your Compact character\./).first()
@@ -48,7 +48,7 @@ test('`chronicle` renders the identity ledger view', async ({ browser }) => {
   try {
     // The chronicle self-view partitions into bio / prologue / deeds; the
     // "Deeds" heading is always present.
-    await sendUntil(page, 'chronicle', page.getByText(/\bDeeds\b/).first());
+    await sendAndSee(page, 'chronicle', page.getByText(/\bDeeds\b/).first());
   } finally {
     await close();
   }
@@ -57,7 +57,7 @@ test('`chronicle` renders the identity ledger view', async ({ browser }) => {
 test('`traits` renders the personality view', async ({ browser }) => {
   const { page, close } = await openWorldAs(browser, 'view-traits');
   try {
-    await sendUntil(page, 'traits', page.getByText(/\bTraits\b/).first());
+    await sendAndSee(page, 'traits', page.getByText(/\bTraits\b/).first());
   } finally {
     await close();
   }

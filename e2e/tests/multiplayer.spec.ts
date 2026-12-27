@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { mintSession, enterWorld, commandInput, sendUntil } from './helpers';
+import { mintSession, enterWorld, commandInput, sendAndSee } from './helpers';
 
 /**
  * Multiplayer message routing: two avatars in the same room, one speaks,
@@ -37,14 +37,13 @@ test('a spoken line reaches another avatar in the same room', async ({
   try {
     // Both spawned in Dave's Bar. Confirm each is actually there (the
     // bar's long description is unique — "…citrus peel and old wood…")
-    // before the speech round-trip, re-sending `look` if the first one
-    // dropped while the WebSocket session was still settling.
-    await sendUntil(
+    // before the speech round-trip.
+    await sendAndSee(
       speaker.page,
       'look',
       speaker.page.getByText(/citrus peel/i).first()
     );
-    await sendUntil(
+    await sendAndSee(
       listener.page,
       'look',
       listener.page.getByText(/citrus peel/i).first()

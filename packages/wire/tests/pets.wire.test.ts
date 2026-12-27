@@ -188,10 +188,11 @@ suite('⚠⚠ 21 · ownership says WHAT is yours, never where', () => {
 });
 
 suite('the verbs exist and are afforded by the animal', () => {
-  it.each(['pet', 'call', 'stay', 'name', 'offer'])(
-    '`%s` is a verb the game knows',
-    async (verb) => {
-      const said = plain(await (await keeper.cmd(`${verb} cat`)).said());
+  // ⚠ `offer cat` offers the CAT, so it asks what to offer and waits (#161).
+  it.each(['pet cat', 'call cat', 'stay cat', 'name cat', 'offer offal to cat'])(
+    '`%s` is a line the game knows',
+    async (line) => {
+      const said = plain(await (await keeper.cmd(line)).said());
       // A verb nothing affords answers "I don't understand" — the failure
       // this build's four-link reachability check exists to catch.
       expect(said).not.toMatch(/don't understand|unknown command/i);
