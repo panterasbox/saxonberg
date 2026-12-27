@@ -1429,16 +1429,19 @@ export class MixinApi {
   }
 
   /** Counts a span down. */
+  @CallSecurity(SecurityPolicies.Public)
   public static isTimer(obj: Stuff): obj is Stuff & Timer {
     return this.hasMixin(obj, Mixins.Timer);
   }
 
   /** Counts up from a start. */
+  @CallSecurity(SecurityPolicies.Public)
   public static isStopwatch(obj: Stuff): obj is Stuff & Stopwatch {
     return this.hasMixin(obj, Mixins.Stopwatch);
   }
 
   /** Goes off at an hour of the day. */
+  @CallSecurity(SecurityPolicies.Public)
   public static isAlarm(obj: Stuff): obj is Stuff & Alarm {
     return this.hasMixin(obj, Mixins.Alarm);
   }
