@@ -17,7 +17,10 @@ Christian(Jewish) folklore … I like the Bible as an aesthetic … I wanna lean
 magical, the mystical, I want that in the folklore too in a way that is almost clumsily bolted on … here I want the seams
 to show."*
 
-- **King James rhythm, numbered verses**, a book, a chapter and verses, for the reading interface. American spelling.
+- ⭐ **The register is the NIV's, not the King James** (the owner, 2026-12-27: *"NIV is what most Americans read"*):
+  plain modern English, short sentences, the strange thing said flat. No *thee* or *hath*. Our own words in its manner,
+  never its text.
+- **Numbered verses**, a book, a chapter and verses, for the reading interface.
 - **The seams show on purpose** (the exception to the usual blending): thaums, zorkmids, a civil hydra and rates of pay,
   stated flat in the middle of scripture.
 - **Every system is material**: species, the bestiary, spells, Disciplines, money and tropes. *"religion can tell the
@@ -82,34 +85,33 @@ anything.
 
 ### ⭐ The scripture: The Book of Tirzah, called The Crossing, chapter 3 **[APPROVED 2026-12-27: the owner, "this is wonderful"]**
 
-> **1** Now there was no sun upon that shore, for none had yet been arranged.
-> **2** But there was a spring in the high place, and it ran with light; and in the spring lay a hydra, having seven
-> heads, and it was civil.
-> **3** And Tirzah the orc made a law, saying, Every soul shall carry down one bucket of light each day, of three hundred
-> thaums, after the measure of the camp.
-> **4** And ye shall put a lid upon it, for light leaketh.
-> **5** And there was a halfling, Zebulun by name, whose bucket was always half. But the lid was on it, and no one knew,
-> save that the camp was dim.
-> **6** So Tirzah added to the law. Whoso bringeth a bucket lacking shall pay three zorkmids; and if he be a troll, five,
-> for he is able.
-> **7** And she added the breadth of the bucket, and the depth thereof, and what should be done if it were dropped upon a
-> gnome.
-> **8** And the law was forty cubits long, and they read it by feeling, for it was dark.
-> **9** Then Tirzah went up to the spring in her wrath, and said unto the hydra, Who robbeth the camp?
-> **10** And six of the heads looked at the seventh.
-> **11** And the seventh said, All of them. Didst thou not know? We had supposed it was the custom.
-> **12** And Tirzah went down, and found Zebulun upon the path, and said, Why half?
-> **13** And he said, Because everyone's is.
-> **14** And she took the lid from her own bucket, and it was full; and the light of it went out over the whole valley,
-> and he hid his face.
-> **15** And she said unto the hydra, Why didst thou not tell me?
-> **16** And the hydra answered with one voice, which it seldom did: Thou didst not ask.
-> **17** So they burned the law, and it was the warmest night they had yet had.
-> **18** And they made one great bowl, and set it in the midst, and took off all the lids.
-> **19** And this only they kept: *Carry what thou canst, and say what thou couldst not.*
+> **1** There was no sun on that shore, because no one had arranged for one yet.
+> **2** But there was a spring in the high place, and it ran with light. A hydra lived in the spring. It had seven heads,
+> and it was polite.
+> **3** Then Tirzah the orc made a law. "Each of you is to carry down one bucket of light a day," she said, "three hundred
+> thaums, by the camp's measure.
+> **4** Put a lid on it, because light leaks."
+> **5** Now there was a halfling named Zebulun, and his bucket was always half full. But the lid was on, so no one knew
+> it. They knew only that the camp was dim.
+> **6** So Tirzah added to the law: "Anyone who brings a bucket that is not full must pay three zorkmids. If he is a
+> troll, he must pay five, because he can manage it."
+> **7** She added the width of the bucket and the depth of the bucket, and what must be done if it is dropped on a gnome.
+> **8** The law was forty cubits long, and they had to read it by touch, because it was dark.
+> **9** Then Tirzah was angry, and she went up to the spring and said to the hydra, "Who is robbing the camp?"
+> **10** Six of the heads looked at the seventh.
+> **11** "All of them," said the seventh. "Didn't you know? We thought it was the custom."
+> **12** Tirzah went back down and met Zebulun on the path. "Why half?" she asked him.
+> **13** "Because everyone's is," he answered.
+> **14** Then she took the lid off her own bucket, and it was full. Its light filled the whole valley, and he covered his
+> face.
+> **15** Tirzah said to the hydra, "Why didn't you tell me?"
+> **16** And the hydra answered with one voice, which it rarely did: "You did not ask."
+> **17** So they burned the law, and it was the warmest night they had had there.
+> **18** They made one great bowl and set it in the middle of the camp, and they took off all the lids.
+> **19** They kept only this: *Carry what you can, and say what you couldn't.*
 
-- **Changed from the skeleton:** the spring runs with light (mana), so the lids can hide it (*neither do men light a
-  candle, and put it under a bushel*, Matthew 5:15), and everyone is cheating, each believing they are the only one.
+- **Changed from the skeleton:** the spring runs with light (mana), so the lids can hide it (the lamp
+  nobody puts under a bowl, Matthew 5:15; here the bowl is where the light ends up), and everyone is cheating, each believing they are the only one.
 - **Content it asks for:** a civil hydra · a lidded bucket that carries light.
 
 ## Book 2 — The Wandering
@@ -142,6 +144,43 @@ The spring flows and the law is one line long. Anyone who disagrees walks over t
   is one of the Compact's promises, and this is its cost: you can always leave, but then nobody has to come).
 - **It opens the next book:** they come down out of the valleys wanting someone who will be there, and she is the first
   Judge.
+
+### ⭐ The scripture: The Book of Tirzah, called The Wandering, chapter 5 **[APPROVED 2026-12-27: the owner, "this is good"; put into the NIV's register at their word]**
+
+> **1** By that time there was a sun, because Tirzah had asked for one. Every household went over a hill until it could
+> not hear the others. They called this freedom, and it was.
+> **2** Each household kept a drake, one of the small kind. It lies in the hearth and eats two stone of coal a week, and
+> it must be turned.
+> **3** You may put its dung on your barley, but not in the first year.
+> **4** A drake that has been fed gives off smoke, and by the morning smoke each neighbor knew that the others were alive.
+> They had no other conversation.
+> **5** Then came a winter when coal was four zorkmids a stone, and the road was closed.
+> **6** One morning there was smoke from every valley but one, and that valley was Tirzah's.
+> **7** The dwarves to the north said, "The elves are closer."
+> **8** The elves to the south said, "She is a private person. Besides, we are in mourning." They were in mourning for a
+> tree.
+> **9** The trolls to the east said, "Surely someone has gone by now," and they meant it kindly.
+> **10** In the west there was a wizard. He looked at the house from far away by his art, at a cost of thirty thaums. He
+> saw everything that was in it, and he wrote it down.
+> **11** For three days they all watched that part of the sky.
+> **12** On the fourth day Zebulun came over the snow. He had walked eleven leagues, and a halfling's league is a long
+> one. He had a bucket with him, and there was no lid on it.
+> **13** Tirzah was alive, and the drake was inside her coat. Asher her husband was dead. He had been alive the day before.
+> **14** Zebulun poured the light into the hearth, all of it, and set the drake in it. The drake coughed, and there was
+> smoke.
+> **15** "How did you know that no one had come?" she asked.
+> **16** He answered, "I know what it sounds like when everyone thinks it's everyone else."
+> **17** In the spring the wizard came with what he had written, and every word of it was true.
+> **18** "You saw this?" said Tirzah. "Yes," he said. "I have it all here."
+> **19** And she fed it to the drake.
+> **20** They kept this: *If you see it, go.*
+
+- **Changed from the skeleton:** the smoke is a kept beast's, so the story stands on ranching (feed, dung, warmth, a
+  death); and **the wizard**, from the owner's point about the durable record: a perfect record of someone freezing to
+  death is not help.
+- **A miracle comes with a bill:** magic in scripture states its thaums.
+- **Content it asks for:** the hearth drake, a small kept beast, kin to the pilot's dragon but not a person.
+- **Money is the zorkmid**, the same coin as in the reader's pocket. No second currency.
 
 ## Book 3 — The Judges
 
