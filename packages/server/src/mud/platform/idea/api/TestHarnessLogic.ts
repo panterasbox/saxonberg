@@ -17,6 +17,10 @@ import { ApiLogic } from '../../../lib/stuff/ApiLogic';
 import { CallSecurity } from '../../../lib/security/decorators';
 import { SecurityPolicies } from '../../../lib/security/SecurityPolicies';
 import { WorldClockApi } from '../../../api/worldclock';
+import { KeptApi, type KeptAudit } from '../../../api/kept';
+import type WorldClockRegistry from '../registry/WorldClockRegistry';
+import type CardRegistry from '../registry/CardRegistry';
+import type EventSubscriptions from '../EventSubscriptions';
 import DispositionEntry from '../../../lib/trait/DispositionEntry';
 import { DISPOSITION_AXES } from '../../../lib/trait/Disposition';
 import { PersistApi } from '../../../api/persist';
@@ -162,6 +166,15 @@ export interface ClockJump {
 }
 
 /** What a wall-clock jump reports (front-page D7): the real instant either side, epoch ms. */
+/** The keepers asked for, recounted, and what stands beside them (sweep-2 PG4). */
+export interface RecountReport {
+  readonly keepers: readonly KeptAudit[];
+  /** Asked for, and read by nobody since the boot: they keep nothing yet. */
+  readonly unread: readonly string[];
+  /** What a leak would show in: schedules, feeds of cards, event subscriptions, objects. */
+  readonly standing: { readonly schedules: number; readonly feeds: number; readonly subscriptions: number; readonly objects: number };
+}
+
 export interface WallJump {
   readonly before: number;
   readonly after: number;
@@ -546,6 +559,30 @@ export class TestHarnessLogic extends ApiLogic {
     return { before, after: WorldClockApi.wallNowMs() };
   }
 
+  /** See {@link TestHarnessApi.recount}. */
+  @CallSecurity(TestHarnessApiCallers)
+  public async recount(names: readonly string[]): Promise<RecountReport> {
+    const keepers: KeptAudit[] = [];
+    const unread: string[] = [];
+    for (const name of names) {
+      const audit = await KeptApi.auditNamed(name);
+      if (audit === null) unread.push(name);
+      else keepers.push(audit);
+    }
+    const clock = StuffApi.findByTemplatePath<WorldClockRegistry>(TemplatePaths.worldClockRegistry);
+    const cards = StuffApi.findByTemplatePath<CardRegistry>('/platform/idea/registry/CardRegistry');
+    const events = StuffApi.findByTemplatePath<EventSubscriptions>('/platform/idea/EventSubscriptions');
+    return {
+      keepers,
+      unread,
+      standing: {
+        schedules: clock?.scheduleCount() ?? 0,
+        feeds: cards?.feedCount() ?? 0,
+        subscriptions: events?.subscriptionCount() ?? 0,
+        objects: StuffApi.getObjectCount(),
+      },
+    };
+  }
 
   /** See {@link TestHarnessApi.pinWeather}. */
   @CallSecurity(TestHarnessApiCallers)

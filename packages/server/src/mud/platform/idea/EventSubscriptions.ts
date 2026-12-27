@@ -141,6 +141,14 @@ export default class EventSubscriptions extends Idea {
     return [...hist];
   }
 
+  /** How many subscriptions stand, on every event — the soak's growth read (sweep-2 PG4). */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'))
+  public subscriptionCount(): number {
+    let n = 0;
+    for (const set of this.subs.values()) n += set.size;
+    return n;
+  }
+
   /* ─── test seam ─── */
 
   @CallSecurity(EventApiCallers)

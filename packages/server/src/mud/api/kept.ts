@@ -357,6 +357,16 @@ export class KeptApi {
   public static audit(decl: KeptDeclaration): Promise<KeptAudit> {
     return logic().audit(decl);
   }
+
+  /**
+   * Recount the keeper called `name` — the soak's end-of-week read (sweep-2
+   * PG4), which names each shipped keeper itself: nothing lists them (D21).
+   * `null` when nobody has read it since the boot, so it keeps nothing yet.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'))
+  public static auditNamed(name: string): Promise<KeptAudit | null> {
+    return logic().auditNamed(name);
+  }
 }
 
 SecurityApi.decorateApiClass(KeptApi);

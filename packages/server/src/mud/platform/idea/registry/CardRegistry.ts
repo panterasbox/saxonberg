@@ -1710,6 +1710,12 @@ export default class CardRegistry extends CardRegistryBase {
     return holder as Stuff & Sensor;
   }
 
+  /** How many connections hold a feed of cards — the soak's growth read (sweep-2 PG4): one left behind is a leak. */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'))
+  public feedCount(): number {
+    return this.cards.size;
+  }
+
   /**
    * ⚠⚠ Resolve a subject card's Stuff **behind the perception gate**,
    * never via an `#<stuffId>` MQL seed. That seed is authoring-tier and

@@ -1232,6 +1232,12 @@ export default class WorldClockRegistry extends WorldClockRegistryBase {
     return null;
   }
 
+  /** How many schedules stand — the soak's growth read (sweep-2 PG4). */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/TestHarnessLogic#TestHarnessLogic'))
+  public scheduleCount(): number {
+    return this.schedules.size;
+  }
+
   private resolveName(
     value: number | string | undefined,
     names: string[],

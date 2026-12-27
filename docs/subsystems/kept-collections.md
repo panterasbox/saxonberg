@@ -115,6 +115,7 @@ order of registration).
 | `rowWritten(path)` | `DomainHook`, `DocumentLogic`, `RecordLogic` (the nightly wipe, which takes documents past their store) | a row under `path` changed |
 | `kindWritten(kind)` | the same, and `PackLogic` (an install) | a document of `kind` changed, wherever it lies |
 | `audit(decl)` | `TestHarnessApi` | recount one keeper against a fresh rebuild |
+| `auditNamed(name)` | `TestHarnessLogic` | the same, for a caller that holds a name and no declaration (the soak's route) |
 
 The readers and writers gates are the declaration's own policies, evaluated at
 the Api's gate (a `Custom` policy that reads the presented declaration) — the
@@ -192,7 +193,10 @@ under it).
 `KeptApi.audit(decl)` (a test world's harness only) rebuilds one keeper fresh
 and compares: `{ kept, recounted, missing (≤ 20, named), extra (a count), reads }`.
 Per keeper, not "every keeper": a list of every keeper would be the registry
-enumerating itself. The soak names the shipped declarations (sweep-2 W12).
+enumerating itself. `packages/wire/tests/sweep-2.soak.dirty.wire.test.ts` lives a week
+and then names every shipped keeper (`POST /auth/test-recount { keepers }` →
+`auditNamed`), so ⚠ **a new keeper is a line in that file's `KEEPERS`**. The route
+also counts what a leak would show in: schedules, feeds of cards, event subscriptions.
 
 ## The cost — and the mark that keeps it to one lookup
 

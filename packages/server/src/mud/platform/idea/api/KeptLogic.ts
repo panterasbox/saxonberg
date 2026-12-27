@@ -399,8 +399,15 @@ export class KeptLogic extends ApiLogic {
     registry().staleOfKind(kind);
   }
 
-  /** See {@link KeptApi.audit}. */
+  /** See {@link KeptApi.auditNamed}. */
   @CallSecurity(KeptApiCallers)
+  public async auditNamed(name: string): Promise<KeptAudit | null> {
+    const keeper = registry().keeperNamed(name);
+    return keeper === null ? null : this.audit(keeper.decl);
+  }
+
+  /** See {@link KeptApi.audit}. */
+  @CallSecurity(KeptApiOrSelf)
   public async audit(decl: KeptDeclaration): Promise<KeptAudit> {
     const reg = registry();
     const k = reg.keeper(decl);

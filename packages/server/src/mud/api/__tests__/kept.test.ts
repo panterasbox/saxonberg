@@ -12,6 +12,7 @@ import { KeptApi, type KeptDeclaration } from '../kept';
 import { StuffApi } from '../stuff';
 import { ContainmentApi } from '../containment';
 import { TestHarnessApi } from '../test-harness';
+import { TestHarnessLogic } from '../../platform/idea/api/TestHarnessLogic';
 import { SecurityPolicies } from '../../lib/security/SecurityPolicies';
 import { Idea } from '../../lib/stuff/Idea';
 import type { Stuff } from '../../lib/stuff/Stuff';
@@ -420,7 +421,20 @@ describe('KeptApi — audit', () => {
     expect(report.reads.calls).toBeGreaterThan(0);
   });
 
+  it('by name: the same recount, and nothing for a keeper nobody has read', async () => {
+    const decl = derivedDecl();
+    const named = (name: string) => withRootContext(TestHarnessLogic, 'recount', () => KeptApi.auditNamed(name));
+    expect(await named(decl.name)).toBeNull();
+    const a = makeStuff(() => new Box());
+    ContainmentApi.move(item(), a);
+    KeptApi.countOf(decl, `in:${a.stuffId}`);
+    const report = await named(decl.name);
+    expect(report?.name).toBe(decl.name);
+    expect(report?.missing).toEqual([]);
+  });
+
   it('is the test harness’s only', async () => {
     await expect(Promise.resolve().then(() => KeptApi.audit(derivedDecl()))).rejects.toThrow(/denied/);
+    await expect(Promise.resolve().then(() => KeptApi.auditNamed('player.online'))).rejects.toThrow(/denied/);
   });
 });

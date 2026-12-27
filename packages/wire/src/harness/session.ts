@@ -64,7 +64,28 @@ export const SERVER_URL = (): string =>
 const WS_URL = (): string => SERVER_URL().replace(/^http/, 'ws');
 
 /** How long any single frame may take to arrive before we call it lost. */
-const FRAME_TIMEOUT_MS = Number(process.env.WIRE_FRAME_TIMEOUT ?? 30_000);
+const FRAME_MS = Number(process.env.WIRE_FRAME_TIMEOUT ?? 30_000);
+
+/**
+ * ⭐ …and how long just after the clock has jumped (#379). A jump returns when
+ * the store is quiet, and every body in the world still has the skipped hours
+ * to live through: each does it whole, in one go, the first time anything reads
+ * it. Measured (sweep-2 W12): after six game hours the loop was busy 234 s of
+ * the next 240, in blocks of up to 73 s, so an answer nothing was wrong with
+ * came after the 30 s. No player meets this: their hours pass one at a time.
+ */
+const AFTER_JUMP_FRAME_MS = 180_000;
+const AFTER_JUMP_MS = 300_000;
+let jumpedAt = Number.NEGATIVE_INFINITY;
+
+/** The clock has jumped: answers may be slow in coming for a while. */
+export function noteClockJump(): void {
+  jumpedAt = Date.now();
+}
+
+function frameTimeoutMs(): number {
+  return Date.now() - jumpedAt < AFTER_JUMP_MS ? Math.max(FRAME_MS, AFTER_JUMP_FRAME_MS) : FRAME_MS;
+}
 /**
  * How long a prose read waits for the socket to fall quiet, and the cap on
  * that wait. A world under load (a boot-heavy heap, a GC pause between a
@@ -364,7 +385,7 @@ export class Session extends GameConnection {
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(
         () => reject(new Error(`wire: socket never opened at ${WS_URL()}`)),
-        FRAME_TIMEOUT_MS
+        frameTimeoutMs()
       );
       s.ws.once('open', () => {
         clearTimeout(timer);
@@ -420,7 +441,7 @@ export class Session extends GameConnection {
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(
         () => reject(new Error(`wire: socket never opened at ${WS_URL()}`)),
-        FRAME_TIMEOUT_MS
+        frameTimeoutMs()
       );
       s.ws.once('open', () => {
         clearTimeout(timer);
@@ -453,7 +474,7 @@ export class Session extends GameConnection {
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(
         () => reject(new Error(`wire: socket never opened at ${WS_URL()}`)),
-        FRAME_TIMEOUT_MS
+        frameTimeoutMs()
       );
       s.ws.once('open', () => {
         clearTimeout(timer);
@@ -510,7 +531,7 @@ export class Session extends GameConnection {
     const url = q.toString() ? `${WS_URL()}/?${q}` : WS_URL();
     s.ws = new WebSocket(url, { headers: { cookie } });
     await new Promise<void>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error(`wire: guest socket never opened at ${url}`)), FRAME_TIMEOUT_MS);
+      const timer = setTimeout(() => reject(new Error(`wire: guest socket never opened at ${url}`)), frameTimeoutMs());
       s.ws.once('open', () => {
         clearTimeout(timer);
         resolve();
@@ -522,7 +543,7 @@ export class Session extends GameConnection {
     });
     s.ws.on('message', (data) => s.receive(String(data)));
     await s.settle();
-    const deadline = Date.now() + FRAME_TIMEOUT_MS;
+    const deadline = Date.now() + frameTimeoutMs();
     for (;;) {
       const look = await s.cmd('look');
       if (look.status === 'ok') break;
@@ -569,7 +590,7 @@ export class Session extends GameConnection {
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(
         () => reject(new Error(`wire: socket never opened at ${WS_URL()}`)),
-        FRAME_TIMEOUT_MS
+        frameTimeoutMs()
       );
       s.ws.once('open', () => {
         clearTimeout(timer);
@@ -599,7 +620,7 @@ export class Session extends GameConnection {
     // --<carrier>`, stream arrival D4), exactly as the client sends it.
     s.ws.send(JSON.stringify({ type: 'command', payload: { text: `embody confirm${door.confirm ?? ''}` } }));
     await s.settle();
-    const deadline = Date.now() + FRAME_TIMEOUT_MS;
+    const deadline = Date.now() + frameTimeoutMs();
     for (;;) {
       const look = await s.cmd('look');
       if (look.status === 'ok') break;
@@ -659,7 +680,7 @@ export class Session extends GameConnection {
     // the arrival look, a restore's "would not fit anywhere on you") is kept
     // here before the first probe — `arrival()` reads it.
     this.arrivalProse = plain(this.proseFrames.join('\n'));
-    const deadline = Date.now() + FRAME_TIMEOUT_MS;
+    const deadline = Date.now() + frameTimeoutMs();
     for (;;) {
       const look = await this.cmd('look');
       if (look.status === 'ok') return;
@@ -877,7 +898,7 @@ export class Session extends GameConnection {
   async awaitEnvelope<T = CapturedEnvelope>(
     type: string,
     pred: (e: T) => boolean = () => true,
-    timeoutMs = FRAME_TIMEOUT_MS,
+    timeoutMs = frameTimeoutMs(),
   ): Promise<T> {
     const deadline = Date.now() + timeoutMs;
     for (;;) {
@@ -929,7 +950,7 @@ export class Session extends GameConnection {
 
   /** Wait for the roster frame and return the `index`th character's id. */
   private async awaitRoster(index = 0): Promise<string> {
-    const deadline = Date.now() + FRAME_TIMEOUT_MS;
+    const deadline = Date.now() + frameTimeoutMs();
     for (;;) {
       for (const frame of this.identity) {
         const chars = (frame.payload as { characters?: { playerId?: string }[] })
@@ -951,6 +972,11 @@ export class Session extends GameConnection {
         });
       });
     }
+  }
+
+  /** A command, waited for as long as a world just jumped may take ({@link frameTimeoutMs}). */
+  override async cmd(text: string, opts: { timeoutMs?: number } = {}): Promise<CommandResult> {
+    return super.cmd(text, { timeoutMs: opts.timeoutMs ?? frameTimeoutMs() });
   }
 
   /**
@@ -1003,10 +1029,10 @@ export class Session extends GameConnection {
           reject(
             new Error(
               `wire: no mql-query answer for '${query}' within ` +
-                `${FRAME_TIMEOUT_MS}ms`
+                `${frameTimeoutMs()}ms`
             )
           );
-        }, FRAME_TIMEOUT_MS);
+        }, frameTimeoutMs());
         this.pendingQueries.set(queryId, { resolve, reject, timer });
         this.ws.send(
           JSON.stringify({
@@ -1036,8 +1062,8 @@ export class Session extends GameConnection {
     return new Promise<WikiExcerptResultEnvelope>((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pendingExcerpts.delete(requestId);
-        reject(new Error(`wire: no wiki-excerpt-result for '${ref}' within ${FRAME_TIMEOUT_MS}ms`));
-      }, FRAME_TIMEOUT_MS);
+        reject(new Error(`wire: no wiki-excerpt-result for '${ref}' within ${frameTimeoutMs()}ms`));
+      }, frameTimeoutMs());
       this.pendingExcerpts.set(requestId, { resolve, reject, timer });
       this.ws.send(JSON.stringify({ type: 'wiki-excerpt', payload: { type: 'wiki-excerpt', requestId, ref } }));
     });
@@ -1053,8 +1079,8 @@ export class Session extends GameConnection {
     return new Promise<LocalityFactsResultEnvelope>((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pendingLocalityFacts.delete(requestId);
-        reject(new Error(`wire: no locality-facts-result for '${address}' within ${FRAME_TIMEOUT_MS}ms`));
-      }, FRAME_TIMEOUT_MS);
+        reject(new Error(`wire: no locality-facts-result for '${address}' within ${frameTimeoutMs()}ms`));
+      }, frameTimeoutMs());
       this.pendingLocalityFacts.set(requestId, { resolve, reject, timer });
       this.ws.send(JSON.stringify({ type: 'locality-facts', payload: { type: 'locality-facts', requestId, address } }));
     });
@@ -1071,8 +1097,8 @@ export class Session extends GameConnection {
     return new Promise<AffordanceResultEnvelope>((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pendingAffordances.delete(requestId);
-        reject(new Error(`wire: no affordance-result for '${stuffId}' within ${FRAME_TIMEOUT_MS}ms`));
-      }, FRAME_TIMEOUT_MS);
+        reject(new Error(`wire: no affordance-result for '${stuffId}' within ${frameTimeoutMs()}ms`));
+      }, frameTimeoutMs());
       this.pendingAffordances.set(requestId, { resolve, reject, timer });
       this.ws.send(
         JSON.stringify({
@@ -1105,10 +1131,10 @@ export class Session extends GameConnection {
         reject(
           new Error(
             `wire: no answer to subscribe '${source}' within ` +
-              `${FRAME_TIMEOUT_MS}ms`
+              `${frameTimeoutMs()}ms`
           )
         );
-      }, FRAME_TIMEOUT_MS);
+      }, frameTimeoutMs());
       this.pendingSubscriptions.set(subscriptionId, { resolve, timer });
       this.ws.send(
         JSON.stringify({
@@ -1143,7 +1169,7 @@ export class Session extends GameConnection {
    */
   async awaitActivity(
     engagementId: string,
-    timeoutMs = FRAME_TIMEOUT_MS
+    timeoutMs = frameTimeoutMs()
   ): Promise<Note[]> {
     const deadline = Date.now() + timeoutMs;
     for (;;) {
@@ -1285,7 +1311,7 @@ export class Session extends GameConnection {
       const timer = setTimeout(() => {
         this.pendingRefs.delete(ref);
         reject(new Error(`wire: no dispatch-response echoing ref ${ref} for '${text}'`));
-      }, FRAME_TIMEOUT_MS);
+      }, frameTimeoutMs());
       this.pendingRefs.set(ref, (e) => {
         clearTimeout(timer);
         resolve(e);

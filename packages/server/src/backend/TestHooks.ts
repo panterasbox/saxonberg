@@ -128,6 +128,7 @@ import {
   TestHarnessApi,
   type ClockJump,
   type WallJump,
+  type RecountReport,
   type StageReport,
   type WeatherPinReport,
   type TireReport,
@@ -698,6 +699,14 @@ export class TestHooks {
     return ExecutionContextApi.runRoot(TestHooks, 'advanceWallClock', () =>
       TestHarnessApi.advanceWallClock(seconds), { acting: { system: 'test-harness' } }
     );
+  }
+
+  /** TEST-ONLY: the keepers named recounted, and what stands (sweep-2 PG4). Same three gates as {@link advanceClock}. */
+  public static recount(names: readonly string[]): Promise<RecountReport> {
+    TestHooks.#assertTestMode('recount');
+    return ExecutionContextApi.runRoot(TestHooks, 'recount', () => TestHarnessApi.recount(names), {
+      acting: { system: 'test-harness' },
+    });
   }
 
   /** TEST-ONLY: the real instant now, epoch ms — the read half of {@link advanceWallClock}. */

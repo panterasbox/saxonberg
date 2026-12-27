@@ -51,7 +51,7 @@ import {
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { allFiles, currentFile } from './registry';
-import { SERVER_URL, type Session } from './session';
+import { SERVER_URL, noteClockJump, type Session } from './session';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, '..', '..', '..', '..');
@@ -398,6 +398,7 @@ async function advanceWorldClockOnce(
         `${body.error ?? JSON.stringify(body)}`
     );
   }
+  noteClockJump();
   return { before: body.before as number, after: body.after };
 }
 
@@ -426,6 +427,36 @@ export async function advanceWallClock(
     );
   }
   return { before: body.before, after: body.after };
+}
+
+/** One keeper of the kept layer, recounted against its source (`KeptApi.audit`). */
+export interface KeeperRecount {
+  name: string;
+  kept: number;
+  recounted: number;
+  missing: string[];
+  extra: number;
+  reads: { calls: number; maxReturned: number };
+}
+
+/**
+ * ⭐ Recount the keepers of the kept layer called `names`, and count what a
+ * leak would show in (`POST /auth/test-recount`, sweep-2 PG4). A read:
+ * nothing is mended. ⚠ `extra` is not a fault by itself in a keeper of a
+ * RELATION: it holds what a dormant body's record still says (sweep-2 D97).
+ */
+export async function recount(names: readonly string[]): Promise<{
+  keepers: KeeperRecount[];
+  /** Asked for, and read by nobody since the boot: they keep nothing yet. */
+  unread: string[];
+  standing: { schedules: number; feeds: number; subscriptions: number; objects: number };
+}> {
+  const res = await postTestRoute('/auth/test-recount', { keepers: names });
+  const body = (await res.json()) as { keepers?: KeeperRecount[]; standing?: Record<string, number>; error?: string };
+  if (!res.ok || !Array.isArray(body.keepers) || body.standing === undefined) {
+    throw new Error(`recount() failed (${res.status}): ${body.error ?? JSON.stringify(body).slice(0, 400)}`);
+  }
+  return body as Awaited<ReturnType<typeof recount>>;
 }
 
 /** The world's real instant now, epoch ms — `Date.now()` plus its wall jumps. */
