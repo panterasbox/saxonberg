@@ -1,0 +1,8 @@
+# Tea, as an author adds it: a cup, a saucer under it and a spoon to stir with.
+# `occasion` is what it is laid FOR, and the line says so.
+order: 5
+occasion: tea
+perPlace:
+  - { piece: cup, kinds: [cup, mug] }
+  - { piece: saucer, kinds: [saucer, /stuff/thing/vessel/saucer, /world/terminus/city/general-store/thing/saucer] }
+  - { piece: spoon }

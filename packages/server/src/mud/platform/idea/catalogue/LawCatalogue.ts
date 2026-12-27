@@ -33,6 +33,7 @@ import {
   LAW_LOCALS,
   Law,
   LawParameter,
+  NORM_DIMENSIONS,
   NormClause,
   ScheduleEntry,
   TROPE_PAYS,
@@ -40,6 +41,7 @@ import {
   type LawLocal,
   type LawLine,
   type LawRange,
+  type NormDimension,
   type CountingKind,
   type ProvisionRef,
   type TropePays,
@@ -69,7 +71,7 @@ const QUANTITY = /^(-?\d+(?:\.\d+)?(?:e[-+]?\d+)?)(?:\s+\S.*|[^\w\s.].*)$/u;
 const AWARD_CHAMBERS: ReadonlySet<string> = new Set(['play', 'make']);
 
 /** The keys a provision's `norm:` block may hold (sanitation D143). */
-const NORM_KEYS: ReadonlySet<string> = new Set(['upkeep', 'staffWash', 'at']);
+const NORM_KEYS: ReadonlySet<string> = new Set([...NORM_DIMENSIONS, 'at']);
 
 /** What a place's house rules expect, on each dimension (sanitation D144). */
 export interface NormAnswer {
@@ -77,6 +79,8 @@ export interface NormAnswer {
   upkeep: SoilBand | null;
   /** Whether staff wash there — false where no house rule says. */
   staffWash: boolean;
+  /** How a table is laid there, by the setting's word, or null where no house rule says. */
+  setting: string | null;
 }
 
 /** What the index holds — the Compact's law, read once. */
@@ -176,35 +180,34 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
    * P29 holds: a norm sets no setting, pays nothing and schedules nothing.
    */
   public async normAt(paths: readonly string[]): Promise<NormAnswer> {
-    const answer: NormAnswer = { upkeep: null, staffWash: false };
     const first = paths[0];
-    if (first === undefined) return answer;
+    if (first === undefined) return { upkeep: null, staffWash: false, setting: null };
     const { ParcelApi } = await import('../../../api/parcel');
     const covers = (at: string): boolean => paths.some((p) => p === at || p.startsWith(`${at}/`));
-    let upkeep: NormClause | null = null;
-    let staffWash: NormClause | null = null;
+    const decided: Partial<Record<NormDimension, NormClause>> = {};
     let record = ParcelApi.coveringParcelOfSync(first);
     const seen = new Set<string>();
     while (record !== null && !seen.has(record.getExtent())) {
       const extent = record.getExtent();
       seen.add(extent);
       // This parcel's clauses decide a dimension a nearer one left open.
-      let nearUpkeep: NormClause | null = null;
-      let nearWash: NormClause | null = null;
+      const near: Partial<Record<NormDimension, NormClause>> = {};
       for (const clause of await this.normsOf(extent)) {
         if (!covers(clause.getAt())) continue;
-        if (upkeep === null && clause.getUpkeep() !== null) nearUpkeep = this.nearer(nearUpkeep, clause);
-        if (staffWash === null && clause.getStaffWash() !== null) nearWash = this.nearer(nearWash, clause);
+        for (const d of NORM_DIMENSIONS) {
+          if (decided[d] === undefined && clause.getStates()[d] !== null) near[d] = this.nearer(near[d] ?? null, clause);
+        }
       }
-      upkeep ??= nearUpkeep;
-      staffWash ??= nearWash;
-      if (upkeep !== null && staffWash !== null) break;
+      Object.assign(decided, near);
+      if (NORM_DIMENSIONS.every((d) => decided[d] !== undefined)) break;
       const parent = record.getParentParcel();
       record = parent === null ? null : ParcelApi.coveringParcelOfSync(parent);
     }
-    answer.upkeep = upkeep?.getUpkeep() ?? null;
-    answer.staffWash = staffWash?.getStaffWash() ?? false;
-    return answer;
+    return {
+      upkeep: decided.upkeep?.getStates().upkeep ?? null,
+      staffWash: decided.staffWash?.getStates().staffWash ?? false,
+      setting: decided.setting?.getStates().setting ?? null,
+    };
   }
 
   /** The clause with the longer `at` (an extent's ties were settled when it was read). */
@@ -252,28 +255,21 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
         continue;
       }
       for (const clause of norms) {
-        let upkeep = clause.getUpkeep();
-        let staffWash = clause.getStaffWash();
-        for (const [dimension, set] of [['upkeep', upkeep !== null], ['staffWash', staffWash !== null]] as const) {
-          if (!set) continue;
-          const first = stated.get(`${dimension} ${clause.getAt()}`);
+        const states = { ...clause.getStates() };
+        for (const d of NORM_DIMENSIONS) {
+          if (states[d] === null) continue;
+          const first = stated.get(`${d} ${clause.getAt()}`);
           if (first === undefined) {
-            stated.set(`${dimension} ${clause.getAt()}`, clause);
+            stated.set(`${d} ${clause.getAt()}`, clause);
             continue;
           }
           await this.diagnose(
             doc.getPath(),
-            `${dimension} at ${clause.getAt()} is stated by ${first.getCitation()} and again by ${clause.getCitation()}; ${first.getCitation()} stands`,
+            `${d} at ${clause.getAt()} is stated by ${first.getCitation()} and again by ${clause.getCitation()}; ${first.getCitation()} stands`,
           );
-          if (dimension === 'upkeep') upkeep = null;
-          else staffWash = null;
+          states[d] = null;
         }
-        if (upkeep === null && staffWash === null) continue;
-        out.push(
-          upkeep === clause.getUpkeep() && staffWash === clause.getStaffWash()
-            ? clause
-            : new NormClause(clause.getRef(), upkeep, staffWash, clause.getAt()),
-        );
+        if (NORM_DIMENSIONS.some((d) => states[d] !== null)) out.push(new NormClause(clause.getRef(), states, clause.getAt()));
       }
     }
     return out;
@@ -545,7 +541,7 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
     if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) bad('norm must be a map');
     const n = raw as Record<string, unknown>;
     for (const key of Object.keys(n)) {
-      if (!NORM_KEYS.has(key)) bad(`norm: '${key}' is not a dimension a house rule sets (upkeep, staffWash, at)`);
+      if (!NORM_KEYS.has(key)) bad(`norm: '${key}' is not a dimension a house rule sets (${[...NORM_KEYS].join(', ')})`);
     }
     if (enforcement !== 'norm') bad('a norm is stated with enforcement: norm');
     if ((enactment as { process?: unknown } | null)?.process !== 'proprietary') bad('a norm is a house rule: enactment.process must be proprietary');
@@ -555,11 +551,13 @@ export default class LawCatalogue extends DocumentCatalogue<Law> {
     const upkeep = n.upkeep === undefined ? null : (SOIL_BANDS.find((b) => b === n.upkeep) ?? null);
     if (n.upkeep !== undefined && upkeep === null) bad(`norm upkeep is one of ${SOIL_BANDS.join(' · ')}`);
     if (n.staffWash !== undefined && typeof n.staffWash !== 'boolean') bad('norm staffWash is true or false');
-    if (upkeep === null && n.staffWash === undefined) bad('norm states neither upkeep nor staffWash');
+    if (n.setting !== undefined && (typeof n.setting !== 'string' || !SLUG.test(n.setting))) bad('norm setting is the word of a place setting');
+    if (upkeep === null && n.staffWash === undefined && n.setting === undefined) bad('norm states neither upkeep nor staffWash nor setting');
     if (n.at !== undefined && (typeof n.at !== 'string' || !n.at.startsWith('/'))) bad('norm at must be an absolute path');
     const at = (n.at as string | undefined) ?? extent;
     if (at !== extent && !at.startsWith(`${extent}/`)) bad(`norm at ${at} reaches past the holder's extent ${extent}`);
-    return new NormClause(ref, upkeep, (n.staffWash as boolean | undefined) ?? null, at);
+    const staffWash = (n.staffWash as boolean | undefined) ?? null;
+    return new NormClause(ref, { upkeep, staffWash, setting: (n.setting as string | undefined) ?? null }, at);
   }
 
   /** A non-negative number, or null when absent. */

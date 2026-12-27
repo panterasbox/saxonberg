@@ -1130,7 +1130,8 @@ export class NPC extends NPCBase {
    * what they expect to like best, and the cheaper of two they like alike.
    * `eaten` leaves out what is only drunk. Nothing for a made body, which runs on
    * no food. ⚠ A thing sold raw, or for a beast, is had only when there is nothing
-   * else; a seasoning is not a meal at all.
+   * else; a seasoning is not a meal at all, and what they say they don't eat is
+   * nothing they would have (D61).
    */
   private async chooseFare(boards: readonly Stuff[], want: { eaten: boolean }): Promise<Choice | null> {
     const self = this as unknown as Stuff;
@@ -1148,12 +1149,13 @@ export class NPC extends NPCBase {
         let meal = true;
         if (fare.kind === 'good') {
           const material = MixinApi.isTangible(fare.good) ? fare.good.getMaterial() : null;
-          if (!material || MixinApi.hasPinch(material)) continue;
+          if (!material || MixinApi.hasPinch(material) || (await this.wouldDecline(fare.good))) continue;
           await self.settleMouthful(fare.good);
           dish = self.dishOf(fare.good);
           flavor = taste.flavorOf(fare.good);
           meal = !material.hasTag('raw') && !material.hasTag('feed');
         } else {
+          if (await this.wouldDeclineDish(fare.recipeId)) continue;
           dish = fare.recipeId;
         }
         const liking = self.expectedLiking(dish, flavor);
@@ -1302,9 +1304,10 @@ export class NPC extends NPCBase {
     await this.clearAway(food);
   }
 
-  /** ⭐ It has what it is offered when it is hungry, or thinks it will like it. */
+  /** ⭐ It has what it is offered when it is hungry, or thinks it will like it; what it says it doesn't eat, never. */
   public override async wouldTake(food: Stuff, _from: Stuff, _named: string): Promise<OfferAnswer> {
     const self = this as unknown as Stuff;
+    if (await this.wouldDecline(food)) return 'refused';
     if (this.discomfort('hunger').band !== 'idle') return 'taken';
     if (!MixinApi.isPalate(self)) return 'refused';
     await self.settleMouthful(food);

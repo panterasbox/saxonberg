@@ -1,0 +1,56 @@
+# ⭐ `diet` (food-and-drink D61): what you don't eat, or what somebody here has
+# said. Every person has it, anywhere.
+# ⚠ `person` binds the people in the room and nobody else; a name that is not
+# theirs reaches the controller as typed, and that is all the refusal says. A
+# person called *add* or *remove* cannot be asked about by that name.
+# ⚠ It requires a DiningMixin body because every person is one and says what
+# they are not (*a cat isn't somebody who eats*) in words we already have.
+verbs: [diet]
+category: social
+controller: /platform/idea/cmd/social/people/diet/DietController
+description: "Say what you don't eat, or see what somebody here has said"
+help: |
+  `diet add meat` says you don't eat meat. Name a kind (**meat**, **fish**,
+  **milk**, **eggs**, **nuts**, **wheat**, **alcohol**) or any one
+  ingredient, and `diet remove meat` when you eat it again. `diet` alone reads
+  back what you have said.
+
+  Anyone in the room with you can read it: the cook may be a friend. `diet
+  <person>` reads theirs, if they are here, and they are not told you looked.
+
+  It is what you say, and nothing more. Nobody stops you eating it.
+validators:
+  - /lib/command/validators/requiresAwake
+fallthrough: true
+subcommands:
+  add:
+    controller: /platform/idea/cmd/social/people/diet/DietAddController
+    description: "Say you don't eat something"
+    help: |
+      Name a kind of food (**meat**, **fish**, **milk**, **eggs**, **nuts**,
+      **wheat**, **alcohol**) or any one ingredient.
+    examples:
+      - cmd: diet add meat
+        note: Anyone with you can see that
+    args:
+      - name: food
+        type: string
+        required: true
+        greedy: true
+  remove:
+    controller: /platform/idea/cmd/social/people/diet/DietRemoveController
+    description: "Say you eat it again"
+    help: |
+      Take back one thing you said you don't eat.
+    args:
+      - name: food
+        type: string
+        required: true
+        greedy: true
+args:
+  - name: person
+    type: object
+    required: false
+    scope: "~peers"
+    requires: DiningMixin
+    onExcess: prompt

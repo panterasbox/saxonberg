@@ -354,11 +354,26 @@ export class CountingMethod {
   }
 }
 
+/** What a house rule can speak to, one dimension at a time. */
+export const NORM_DIMENSIONS = ['upkeep', 'staffWash', 'setting'] as const;
+export type NormDimension = (typeof NORM_DIMENSIONS)[number];
+
+/** What one norm says on each; null where it says nothing. */
+export interface NormStates {
+  /** The worst band a user may leave the place in. */
+  upkeep: SoilBand | null;
+  /** Whether staff wash. */
+  staffWash: boolean | null;
+  /** How a table is laid there: the word of a place setting. */
+  setting: string | null;
+}
+
 /**
  * ⭐ A NORM — what a holder's house rule expects of the people who use a
  * place it covers (sanitation D143; requirements pattern 2): the worst
- * soil band a user may leave it in (`upkeep`), and whether the staff of a
- * Business operating there wash (`staffWash`). Read from a provision's
+ * soil band a user may leave it in (`upkeep`), whether the staff of a
+ * Business operating there wash (`staffWash`), and how a table is laid there
+ * when nobody says (`setting`, food-and-drink D62). Read from a provision's
  * `norm:` block on a proprietary instrument whose `enforcement` is `norm`.
  *
  * ⭐⭐ Never a refusal: the commons beats read it (`soil`, `tidy`), so the
@@ -369,8 +384,7 @@ export class CountingMethod {
 export class NormClause {
   constructor(
     private readonly _ref: ProvisionRef,
-    private readonly _upkeep: SoilBand | null,
-    private readonly _staffWash: boolean | null,
+    private readonly _states: NormStates,
     private readonly _at: string,
   ) {}
 
@@ -384,14 +398,9 @@ export class NormClause {
     return this._ref;
   }
 
-  /** The worst band a user may leave it in, or null when this clause says nothing of it. */
-  getUpkeep(): SoilBand | null {
-    return this._upkeep;
-  }
-
-  /** Whether staff wash, or null when this clause says nothing of it. */
-  getStaffWash(): boolean | null {
-    return this._staffWash;
+  /** What it says on each dimension; null where it says nothing. */
+  getStates(): NormStates {
+    return this._states;
   }
 
   /** The path it covers, and everything under it. */

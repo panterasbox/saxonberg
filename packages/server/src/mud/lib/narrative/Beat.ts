@@ -124,9 +124,11 @@ export const DETECTED_BEATS = Object.freeze({
     description: 'someone ate all of what another made, and the cook was there to see it (v4)',
   },
   'leave-place': {
-    roles: ['host', 'absent'],
+    roles: ['host'],
     durable: false,
-    description: 'someone laid a place at a table for one who is gone (v4)',
+    description:
+      'someone laid a table for one more than sat down to it, ate there, and the place stayed empty (v4). Who it ' +
+      'was for is theirs to know: nothing here could say',
   },
   tell: {
     roles: ['teller', 'told'],

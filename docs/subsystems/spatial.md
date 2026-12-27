@@ -984,6 +984,23 @@ other half is leaving the replacement findable from where the callers
 are. See [antipatterns.md § Rebuilding the two-leg reach by
 hand](../antipatterns.md).
 
+### ⭐ `arrange`: a surface laid to a pattern
+
+A `place-setting` document (`content/place-settings/`, `PlaceSetting`, served by `ContainmentApi.placeSettings()`; food-and-drink D62)
+lists pieces `perPlace:` and `shared:`, each `{ piece, kinds, where }`: what a sentence calls it, what will do for it (a vessel's
+`category`, a `utensilKind`, a tool capability, or a thing's row by path) and the placement it takes (`on` unless said). `order:` is its
+place in the list a player is told, `occasion:` what it is laid *for* (*tea*). Shipped: plain, bar, shared, hold; tea in the testbed. A
+shop window or an altar is a row (`ArrangeController.test`).
+
+- ⛔ **No state.** Laid is what stands on it: `lay(table, by, places?)` counts the clean pieces there, brings the rest with `move`, and
+  answers what is short. Take a fork off and it wants a fork.
+- **How many**: the number asked for, else one for each seat in the place (never a bed or the floor), as far as the table's edge goes: two
+  feet each, by its authored `dimensions`. A table of unknown size is never refused.
+- **Which**: the one named, else the surface's own `placeSetting:` (`PlacingMixin`), else the house rules' `norm: { setting }`
+  ([sanitation.md](./sanitation.md)), else plain. ⛔ Never anybody's culture.
+- **Whose**: what nobody owns, what the layer owns, and what has the table's own owner. That last is the leave: a house's plates go on the
+  house's table for anybody. Never off a counter or a check rack, and never what a person holds or wears.
+
 ### Verbs: `put`, `give`
 
 ⭐ **`put` resolves over N OFFERS**, not two branches. The controller

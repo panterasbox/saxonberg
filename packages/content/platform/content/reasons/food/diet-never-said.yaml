@@ -1,0 +1,5 @@
+# Taking back what they never said (food-and-drink D61).
+facts:
+  what: text
+says: "You never said you didn't eat {{ what }}."
+topic: act.deed

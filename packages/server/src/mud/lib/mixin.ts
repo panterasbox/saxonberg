@@ -681,6 +681,7 @@ export const Mixins = {
   // ⭐ The act of eating (`eat`), carved off digestion at controllers-are-io.
   Eating: 'EatingMixin',
   Dining: 'DiningMixin',
+  Dietary: 'DietaryMixin',
   NutritionLabel: 'NutritionLabelMixin',
   // The derived taste reading, projected through the taster's own
   // competence in the discipline that MADE the thing.

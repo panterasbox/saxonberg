@@ -1,0 +1,5 @@
+# A word no food answers to (food-and-drink D61).
+facts:
+  what: text
+says: "There's no food called \"{{ what }}\"."
+topic: act.deed

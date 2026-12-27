@@ -29,7 +29,7 @@ describe('the beat vocabulary (D29)', () => {
       provide: ['provider', 'provided', false],
       'share-meal': ['eater', 'companion', false],
       'finish-plate': ['eater', 'cook', false],
-      'leave-place': ['host', 'absent', false],
+      'leave-place': ['host', false],
       tell: ['teller', 'told', false],
       soil: ['soiler', 'affected', false],
       tidy: ['tidier', 'for', false],

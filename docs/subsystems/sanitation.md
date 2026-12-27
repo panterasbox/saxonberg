@@ -219,7 +219,7 @@ above declares `amenities.restroom`, or when it is born with a toilet.
   feels off"*). A norm is a typed clause of a provision in the holder's
   house rules (`law` documents at `<extent>/law/`, `process: proprietary`):
   `enforcement: norm` and `norm: { upkeep?: <soil band>, staffWash?: <bool>,
-  at?: <a path under the extent> }` (`NormClause`, `lib/governance/Law.ts`;
+  setting?: <a place setting's word>, at?: <a path under the extent> }` (`NormClause`, `lib/governance/Law.ts`;
   refused by citation — an unknown key, a band outside `SOIL_BANDS`, an `at`
   past the extent, a non-`norm` enforcement, a non-proprietary instrument).
   `LawCatalogue.normAt(paths)` walks the covering parcel and its parents;
@@ -233,7 +233,7 @@ above declares `amenities.restroom`, or when it is born with a toilet.
   (`lib/cleanliness/Commons.ts`), built where it is read: `surfaces()` (the
   floor, what stands there, what stands in a stall), `upkeep()` (the house
   rule, else *marked* where the place holds a toilet, else nothing — the one
-  default), `staffWash()`, `band()` (the worst kept surface), `past()`,
+  default), `staffWash()`, `setting()` (how a table is laid here, spatial.md), `band()` (the worst kept surface), `past()`,
   `holdsBasin()`. No place class carries a norm. The engine never refuses on
   one; the Sump is `soiled`, so the same unflushed stall plays nothing there.
 - **Dirt remembers who left it** — `SoilableMixin.leftBy` (`site|kind` →

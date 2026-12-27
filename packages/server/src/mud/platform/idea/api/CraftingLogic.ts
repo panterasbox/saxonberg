@@ -4275,10 +4275,10 @@ async function seasonImpl({ food, seasoning }: SeasonRequest): Promise<SeasonOut
   const word = seasoning.word.trim();
   if (word === '' && seasoning.stuff.length === 0) return { ok: false, reason: 'no-seasoning-named' };
   const target = await seasonable(food);
-  if (target === null) {
-    return { ok: false, reason: 'cannot-be-seasoned', facts: { what: food.presentationPhrase().indefinite() } };
-  }
   const actor = (ExecutionContextApi.getActingAuthor() ?? null) as Stuff | null;
+  // ⚠ In the cook's own words for it: a person is no food, and their name is theirs.
+  const called = (x: Stuff): string => (actor ? x.describeFor(actor) : x.presentationPhrase().indefinite());
+  if (target === null) return { ok: false, reason: 'cannot-be-seasoned', facts: { what: called(food) } };
   const recipes = await requireCatalogue();
   let pinch: PinchOf | null = null;
   let wrong: Stuff | null = null;
@@ -4294,7 +4294,7 @@ async function seasonImpl({ food, seasoning }: SeasonRequest): Promise<SeasonOut
   }
   if (pinch === null) {
     return wrong !== null
-      ? { ok: false, reason: 'not-a-seasoning', facts: { what: wrong.presentationPhrase().indefinite() } }
+      ? { ok: false, reason: 'not-a-seasoning', facts: { what: called(wrong) } }
       : { ok: false, reason: 'seasoning-not-in-reach', facts: { what: word } };
   }
   // Its heat first: a pot on the hob has gone on cooking since anybody looked,

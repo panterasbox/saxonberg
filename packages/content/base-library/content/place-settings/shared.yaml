@@ -1,0 +1,4 @@
+# One platter in the middle, and everybody's own hands.
+order: 3
+shared:
+  - { piece: platter }

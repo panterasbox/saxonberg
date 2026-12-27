@@ -69,6 +69,11 @@ export class Commons {
     return (await this.rules()).staffWash;
   }
 
+  /** The word of the setting a table is laid to here when nobody says one, or null where no house rule does. */
+  public async setting(): Promise<string | null> {
+    return (await this.rules()).setting;
+  }
+
   /**
    * ⭐ **The state this place is kept in** (sanitation D21): the worst soil
    * band among its surfaces — what a seat that `keeps` it is judged by at

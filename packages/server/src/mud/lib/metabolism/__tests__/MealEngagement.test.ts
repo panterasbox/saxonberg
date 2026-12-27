@@ -12,6 +12,7 @@ import SolidFood from '../../../platform/idea/material/SolidFood';
 import Provision from '../../../platform/thing/Provision';
 import PortionedFood from '../../../platform/thing/PortionedFood';
 import CraftVessel from '../../../platform/thing/CraftVessel';
+import Fitting from '../../../platform/thing/Fitting';
 import Location from '../../place/Location';
 import type Material from '../../material/Material';
 import type { Stuff } from '../../stuff/Stuff';
@@ -412,6 +413,64 @@ describe('a meal', () => {
       await as(onlooker, () => onlooker.eat(bowl()));
       await passes(1300);
       expect(beats).toEqual([]);
+    });
+
+    describe('⭐ *The Empty Chair*', () => {
+      const chairs = (): unknown[] => beats.filter((x) => x.beat === 'leave-place').map((x) => x.roles);
+      let table: Fitting;
+      /** A bowl on the table, and one of them eating out of it. */
+      const eats = async (d: Diner, litres = 0.4): Promise<void> => {
+        const b = bowl(litres);
+        ContainmentApi.move(b as never, table as never);
+        await as(d, () => d.eat(b));
+      };
+      beforeEach(() => {
+        table = makeStuff(() => new Fitting());
+        ContainmentApi.move(table as never, room as never);
+      });
+
+      it('laid for one more than sat: once, as the last of them finishes', async () => {
+        const [host, guest] = [diner(), diner()];
+        await as(host, async () => host.hasLaid(table, 3));
+        await eats(host, 0.1);
+        await eats(guest);
+        await passes(900);
+        expect(host.currentMeal()).toBeNull();
+        expect(chairs()).toEqual([]);
+        await passes(600);
+        expect(chairs()).toEqual([{ host: host.getIdentityPath() }]);
+        await eats(guest);
+        await passes(1300);
+        expect(chairs()).toHaveLength(1);
+      });
+
+      it('laid for who came, or for a party that hasn’t: a table not used yet is no empty chair', async () => {
+        const host = diner();
+        for (const places of [1, 4]) {
+          await as(host, async () => host.hasLaid(table, places));
+          await eats(host);
+          await passes(1300);
+        }
+        expect(chairs()).toEqual([]);
+      });
+
+      it('somebody sitting by with nothing to eat is not gone', async () => {
+        const host = diner();
+        diner();
+        await as(host, async () => host.hasLaid(table, 2));
+        await eats(host);
+        await passes(1300);
+        expect(chairs()).toEqual([]);
+      });
+
+      it('whoever laid it and ate elsewhere has left nobody a place, and nobody lays one in another’s name', async () => {
+        const [waiter, guest] = [diner(Postures.Stand), diner()];
+        await as(waiter, async () => waiter.hasLaid(table, 2));
+        await eats(guest);
+        await passes(1300);
+        expect(chairs()).toEqual([]);
+        expect(() => TestHarnessApi.actAs(guest, () => waiter.hasLaid(table, 2))).toThrow();
+      });
     });
 
     it('left unfinished, it is nobody’s', async () => {

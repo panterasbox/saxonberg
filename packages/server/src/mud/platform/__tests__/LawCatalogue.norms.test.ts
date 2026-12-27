@@ -62,7 +62,7 @@ describe("the norm clause (D143)", () => {
 
   it("⭐ a lounge's house rules parse with two norms, a dive bar's with one", () => {
     const lounge = cat().parse(loungeRules(), LOUNGE_RULES);
-    expect(lounge.getNorms().map((n) => [n.getCitation(), n.getAt(), n.getUpkeep(), n.getStaffWash()])).toEqual([
+    expect(lounge.getNorms().map((n) => [n.getCitation(), n.getAt(), n.getStates().upkeep, n.getStates().staffWash])).toEqual([
       ["house-rules/2.4", "/test/lounge/place/bar", null, true],
       ["house-rules/3.1", "/test/lounge/place/restroom", "clean", null],
     ]);
@@ -70,7 +70,7 @@ describe("the norm clause (D143)", () => {
     expect(lounge.getNorms()[1]?.getRef().text).toBe("Leave the restroom as clean as you found it.");
     const sump = cat().parse(sumpRules(), SUMP_RULES);
     expect(sump.getTitle()).toBe("House Rules of the Sump");
-    expect(sump.getNorms().map((n) => [n.getAt(), n.getUpkeep()])).toEqual([["/test/terminus/city/market/dive-bar", "soiled"]]);
+    expect(sump.getNorms().map((n) => [n.getAt(), n.getStates().upkeep])).toEqual([["/test/terminus/city/market/dive-bar", "soiled"]]);
   });
 
   it("`at` omitted is the holder's whole extent", () => {
@@ -146,25 +146,25 @@ describe("normAt — the house rules over a place (D144)", () => {
   });
 
   it("⭐ the lounge: clean at the restroom, staff wash at the bar, nothing in the lounge room", async () => {
-    expect(await cat().normAt(["/test/lounge/place/restroom"])).toEqual({ upkeep: "clean", staffWash: false });
-    expect(await cat().normAt(["/test/lounge/place/bar"])).toEqual({ upkeep: null, staffWash: true });
-    expect(await cat().normAt(["/test/lounge/place/lounge"])).toEqual({ upkeep: null, staffWash: false });
+    expect(await cat().normAt(["/test/lounge/place/restroom"])).toEqual({ upkeep: "clean", staffWash: false, setting: null });
+    expect(await cat().normAt(["/test/lounge/place/bar"])).toEqual({ upkeep: null, staffWash: true, setting: null });
+    expect(await cat().normAt(["/test/lounge/place/lounge"])).toEqual({ upkeep: null, staffWash: false, setting: null });
   });
 
   it("⭐ the Sump: soiled at both its rooms, through the market's parcel to the realm's; nothing in the square", async () => {
     for (const room of ["bar", "restroom"]) {
-      expect(await cat().normAt([`/test/terminus/city/market/dive-bar/${room}`])).toEqual({ upkeep: "soiled", staffWash: false });
+      expect(await cat().normAt([`/test/terminus/city/market/dive-bar/${room}`])).toEqual({ upkeep: "soiled", staffWash: false, setting: null });
     }
-    expect(await cat().normAt(["/test/terminus/city/market/square"])).toEqual({ upkeep: null, staffWash: false });
+    expect(await cat().normAt(["/test/terminus/city/market/square"])).toEqual({ upkeep: null, staffWash: false, setting: null });
   });
 
   it("a keyed room answers by its second path (its template path) when its key does not match", async () => {
-    expect(await cat().normAt(["/test/lounge/keyed/abc", "/test/lounge/place/restroom"])).toEqual({ upkeep: "clean", staffWash: false });
+    expect(await cat().normAt(["/test/lounge/keyed/abc", "/test/lounge/place/restroom"])).toEqual({ upkeep: "clean", staffWash: false, setting: null });
   });
 
   it("an unclaimed place, and an empty ask, expect nothing", async () => {
-    expect(await cat().normAt(["/test/nowhere/room"])).toEqual({ upkeep: null, staffWash: false });
-    expect(await cat().normAt([])).toEqual({ upkeep: null, staffWash: false });
+    expect(await cat().normAt(["/test/nowhere/room"])).toEqual({ upkeep: null, staffWash: false, setting: null });
+    expect(await cat().normAt([])).toEqual({ upkeep: null, staffWash: false, setting: null });
   });
 
   it("the longest `at` wins within one holder's rules", async () => {
@@ -181,7 +181,7 @@ describe("normAt — the house rules over a place (D144)", () => {
       doc("/test/terminus/law/r", rules([norm({ upkeep: "soiled", staffWash: true, at: "/test/terminus/city/market/bathhouse/hall" })])),
       doc("/test/terminus/city/market/bathhouse/law/r", rules([norm({ upkeep: "clean" })])),
     ];
-    expect(await cat().normAt(["/test/terminus/city/market/bathhouse/hall"])).toEqual({ upkeep: "clean", staffWash: true });
+    expect(await cat().normAt(["/test/terminus/city/market/bathhouse/hall"])).toEqual({ upkeep: "clean", staffWash: true, setting: null });
   });
 
   it("two clauses at one place on one dimension: said once, the first in path order stands", async () => {

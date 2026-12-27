@@ -166,7 +166,23 @@ an `NPC` answers for itself. A yes is one mouthful. The feeder is whoever the fo
 
 **What it was** (D64): finished, a meal raises `share-meal` for each person who ate beside them, `finish-plate` to a cook who is
 there, and `provide` from whoever's food it was ([narrative.md](./narrative.md)); in company the dish is remembered once more
-(`Palate.rememberFondly`). Left, or eaten alone, it raises nothing.
+(`Palate.rememberFondly`). Left, or eaten alone, it raises nothing. ⭐ The one that may be raised for somebody alone is `leave-place`:
+whoever laid the table (`arrange`, `DiningMixin.hasLaid`, runtime) for exactly one more than sat down to it, and ate there.
+
+### ⭐ What a person says they don't eat
+
+`DietaryMixin` (`lib/metabolism/Dietary.ts`, on `Character`; food-and-drink D61) keeps `declines`: words a person said (`diet add meat`)
+or a row states. It blocks no mouth and eating the thing says nothing. An animal's diet is its species' and unrelated.
+
+- **A word** is one of seven kinds, each a set of material tags (meat · fish · milk · eggs · nuts · wheat · alcohol), or a food by its
+  name, the last word of that, or a keyword its row files it under as a tag (*olives*, *cheese*, *pork*). A kind is true of a dish by what
+  went into it (`Palate.partsOf`): lard is meat, a rice loaf is not wheat, a loaf nobody recorded is.
+- ⛔ **Who may read it**: `declaredTo(asker)` answers the declarer, or a person in the same place asking for themself, and throws for
+  anybody else, never an empty answer. The road to it is the asker's own `dietOf(person)`, which only the one acting may call; so are
+  `declare` and `withdraw`. `wouldDecline` is the person's own to ask, or it could be read a food at a time. Nobody is told, nothing is
+  witnessed, and the refusal carries the typed word alone. The field is `spoiler: 2` by value and by name.
+- **An `NPC`** passes over what it declines: in `chooseFare` (a good by its parts; a dish by what the plain recipe asks for, any filler
+  of a slot counting) and in `wouldTake`, hungry or not.
 
 `BulkableApi.ingest` (liquid) and `BulkableApi.ingestSolid` (solid) are
 the two Api bridges; `eat`/`vomit` ride `cmd/bulk/` like `drink`/`sip`.

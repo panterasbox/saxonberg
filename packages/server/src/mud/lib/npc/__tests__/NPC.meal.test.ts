@@ -20,6 +20,8 @@ import { Quantity } from '../../quantity';
 import { PerceptionApi } from '../../../api/perception';
 import { BankingApi } from '../../../api/banking';
 import { ContainmentApi } from '../../../api/containment';
+import { CraftingApi } from '../../../api/crafting';
+import { MaterialApi } from '../../../api/material';
 import { WorldClockApi } from '../../../api/worldclock';
 import { buildAllModalities } from '../../perception/modalities/__tests__/test-helpers';
 import { PricedOfferMixin, type Fare } from '../../commerce/PricedOffer';
@@ -236,6 +238,26 @@ describe('⭐⭐ what they would have', () => {
     vi.spyOn(p as unknown as { entitledPlaces(): Promise<Stuff[]> }, 'entitledPlaces').mockResolvedValue([bar]);
     expect(await p.seeTo('hunger')).toBe(false);
     expect(lines).toEqual([]);
+  });
+
+  it('⭐ nothing it says it doesn’t eat (D61): not off a menu, not off a shelf, however much it likes it', async () => {
+    const supper = plate();
+    supper.getMaterial()!.setTags(['food', 'meat']);
+    menu.selling = [dish('hearty-stew', 6), { kind: 'good', good: supper, price: 5 }, drink('coffee', 3)];
+    const p = patron();
+    p.recordExposure([], { dish: 'hearty-stew', liked: 1 });
+    p.recordExposure([], { dish: 'coffee', liked: 0.1 });
+    p.setDeclines(['meat']);
+    const stew = { getInputSlots: () => [{ isOptional: () => false, category: 'meat' }] };
+    vi.spyOn(CraftingApi, 'recipes').mockReturnValue({ getRecipe: (id: string) => (id === 'hearty-stew' ? stew : null) } as never);
+    vi.spyOn(MaterialApi, 'findByTag').mockResolvedValue([supper.getMaterial()!]);
+    await p.orderRound();
+    expect(lines).toEqual([`order coffee off #${menu.stuffId}`]);
+    // Nor out of anybody's hand, hungry or not.
+    p.adjustReserve('satiation', Quantity.of(-90, '%'));
+    expect(await p.wouldTake(supper, p, 'a chop')).toBe('refused');
+    p.setDeclines([]);
+    expect(await p.wouldTake(supper, p, 'a chop')).toBe('taken');
   });
 
   it('raw food only when there is nothing else', async () => {

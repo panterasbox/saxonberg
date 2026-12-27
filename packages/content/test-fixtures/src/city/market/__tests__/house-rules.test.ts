@@ -24,7 +24,7 @@ describe('the shipped house rules (D143)', () => {
 
   it("⭐ the lounge's house rules parse with two norms, the Sump's with one", () => {
     const lounge = cat().parse(shipped('panterasbox-lounge/content/law/house-rules.yaml'), '/world/lounge/law/house-rules');
-    expect(lounge.getNorms().map((n) => [n.getCitation(), n.getAt(), n.getUpkeep(), n.getStaffWash()])).toEqual([
+    expect(lounge.getNorms().map((n) => [n.getCitation(), n.getAt(), n.getStates().upkeep, n.getStates().staffWash])).toEqual([
       ['house-rules/2.4', '/world/lounge/place/bar', null, true],
       ['house-rules/3.1', '/world/lounge/place/restroom', 'clean', null],
     ]);
@@ -32,7 +32,7 @@ describe('the shipped house rules (D143)', () => {
     expect(lounge.getNorms()[1]?.getRef().text).toBe('Leave the restroom as clean as you found it.');
     const sump = cat().parse(shipped('test-fixtures/content/law/sump-house-rules.yaml'), '/world/terminus/law/sump-house-rules');
     expect(sump.getTitle()).toBe('House Rules of the Sump');
-    expect(sump.getNorms().map((n) => [n.getAt(), n.getUpkeep()])).toEqual([['/world/terminus/city/market/dive-bar', 'soiled']]);
+    expect(sump.getNorms().map((n) => [n.getAt(), n.getStates().upkeep])).toEqual([['/world/terminus/city/market/dive-bar', 'soiled']]);
     expect(sump.getNorms()[0]?.getRef().text).toBe('Nobody here minds the state of the restroom.');
   });
 

@@ -16,7 +16,8 @@
  * The eater is the one body that holds the dish's maker, whoever ate beside
  * them, and whoever fed them, at the moment a meal is done; so the beats are
  * raised here: `share-meal` for each person who ate with them, `finish-plate`
- * to a cook who is there to see it, and `provide` from whoever fed them. ⛔ No
+ * to a cook who is there to see it, `provide` from whoever fed them, and
+ * `leave-place` for whoever laid the table for one more than sat at it. ⛔ No
  * reading here. Eating alone, leaving food and eating what you said you don't
  * play nothing.
  */
@@ -37,6 +38,7 @@ import type { Helping } from './Helping';
 import { MealEngagement, MEAL_TYPE, type MealEnd } from './MealEngagement';
 import { Postures } from '../slot/Postured';
 import { AppSettingKeys } from '../config/AppSettings';
+import { AccessApi } from '../../api/access';
 import { AppApi } from '../../api/app';
 import { BankingApi } from '../../api/banking';
 import { ExecutionContextApi } from '../../api/execution-context';
@@ -92,6 +94,10 @@ export interface Dining extends Eating {
   wouldTake(food: Stuff, from: Stuff, named: string): Promise<OfferAnswer>;
   /** They stop eating, whatever the reason, and leave what is left. */
   leaveMeal(): void;
+  /** They laid `board` for so many, and keep it in mind until a meal is had there. */
+  hasLaid(board: Stuff, places: number): void;
+  /** ⭐ Did they lay the table that meal was at for ONE more than sat down to it, and eat there themself? Asked once a laying. */
+  leftAPlace(their: Sitting, sat: number): boolean;
   /** Did they eat with somebody whose meal was this one? */
   ateAlongside(their: Sitting): boolean;
   /**
@@ -136,13 +142,33 @@ export function DiningMixin<
   abstract class DiningMixin extends Base implements Dining {
     static _mixinName: string = 'DiningMixin';
 
-    /** Holding food out is a person's own act, to anybody: no animal need be here to teach it. */
-    static commandContributions: CommandContributions = { self: ['platform/cmd/inventory/offer.yaml'] };
+    /**
+     * Holding food out is a person's own act, to anybody: no animal need be here
+     * to teach it; nor a table, to lay one.
+     */
+    static commandContributions: CommandContributions = {
+      self: ['platform/cmd/inventory/offer.yaml', 'platform/cmd/inventory/arrange.yaml'],
+    };
 
     static markupAugmenters: MarkupAugmenter[] = [eatingAugmenter];
 
     /** The meal they are at, or the last they had (runtime: nobody is found mid-meal after a restart). */
     private _sitting: Sitting | null = null;
+
+    /** The table they laid last, and for how many (runtime: after a restart the table stands and nobody recalls whose doing it was). */
+    private _laid: { board: string; places: number } | null = null;
+
+    public hasLaid(board: Stuff, places: number): void {
+      AccessApi.requireActor(this);
+      this._laid = { board: board.stuffId, places };
+    }
+
+    public leftAPlace(their: Sitting, sat: number): boolean {
+      if (this._laid === null || this._laid.board !== their.board || !this.ateAlongside(their)) return false;
+      const { places } = this._laid;
+      this._laid = null;
+      return places === sat + 1;
+    }
 
     public override currentMeal(): MealView | null {
       const at = this.getEngagementByType(MEAL_TYPE);
@@ -235,9 +261,33 @@ export function DiningMixin<
       if (helping.isCleared() && maker !== '' && maker !== idOf(this) && this.isHere(maker)) {
         beats.push(this.beat('finish-plate', { eater: idOf(this), cook: maker }, {}));
       }
+      const chair = this.emptyChair(sitting, company);
+      if (chair !== null) beats.push(chair);
       const from = this.fedBy(food, maker);
       if (from !== '') beats.push(await this.providedBy(from, hungry, dish, averse));
       this.tellOf(beats);
+    }
+
+    /**
+     * ⭐ *The Empty Chair*: whoever laid this table laid it for ONE more than sat
+     * down to it, and ate at it themself. Read as the last of them finishes. A
+     * table laid for a party and used by two of them is only a table not used
+     * yet, and somebody sitting by with nothing to eat is not gone (whoever is
+     * eating at another table is not at this one).
+     */
+    private emptyChair(sitting: Sitting, company: readonly Stuff[]): BeatOccurrence | null {
+      const here = MixinApi.isContainable(this) ? this.getContainer() : null;
+      if (sitting.board === '' || here === null || !MixinApi.isContainer(here)) return null;
+      const eating = (x: Stuff): boolean => MixinApi.isDining(x) && x.currentMeal() !== null;
+      if (company.some(eating)) return null;
+      const ate = [this.stuffId, ...company.map((x) => x.stuffId)];
+      const people = here.getContents();
+      const idle = people.filter(
+        (x) => !ate.includes(x.stuffId) && MixinApi.isPosed(x) && x.getPosture() === Postures.Sit && !eating(x),
+      );
+      const host = people.find((x) => MixinApi.isDining(x) && x.leftAPlace(sitting, ate.length + idle.length));
+      if (host === undefined) return null;
+      return this.beat('leave-place', { host: idOf(host) }, {});
     }
 
     /** Whoever owned it, or made it, when it was neither theirs nor nobody's. */

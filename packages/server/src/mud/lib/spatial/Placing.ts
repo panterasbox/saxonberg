@@ -260,6 +260,12 @@ export interface Placing {
   getAirExposure(): number;
   setAirExposure(v: number): void;
 
+  /** The place setting this surface is laid to when nobody names one, by path; `''` leaves it to the place. */
+  getPlaceSetting(): string;
+  setPlaceSetting(path: string): Promise<void>;
+
+  /** Public so the applier can reflect into it. Not the contract. */
+  placeSetting: string;
   /** Public so the applier can reflect into it. Not the contract. */
   airExposure: number;
   /** Public so the applier can reflect into it. Not the contract. */
@@ -285,6 +291,7 @@ export function PlacingMixin<TBase extends MixinConstructor>(Base: TBase) {
     static fieldMeta: FieldMeta = {
       userFacingDetail: { persistent: true, authorable: true },
       airExposure: { persistent: true, authorable: true },
+      placeSetting: { persistent: true, authorable: true },
       placements: { persistent: true, authorable: true },
       // ⭐ Per instance, never authored (D-W10-12): a row's choice is whether
       // a chamber closes at all; whether it is shut now is this thing's.
@@ -391,6 +398,9 @@ export function PlacingMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /** `[0, 1]` — how much of a placed thing the air reaches. Default airy. */
     public airExposure = 1;
+
+    /** A tea table's own setting; empty on nearly every surface (`PlaceSettingCatalogue.settingFor`). */
+    public placeSetting = '';
 
     /**
      * ⭐ What a host whose row names no placements offers — a surface, which
@@ -589,6 +599,16 @@ export function PlacingMixin<TBase extends MixinConstructor>(Base: TBase) {
     setAirExposure(v: number): void {
       if (!Number.isFinite(v)) return;
       this.airExposure = v < 0 ? 0 : v > 1 ? 1 : v;
+    }
+
+    getPlaceSetting(): string {
+      return this.placeSetting;
+    }
+
+    /** Loads the setting it names, so a row naming none fails where it is named. */
+    async setPlaceSetting(path: string): Promise<void> {
+      if (path !== '') await ContainmentApi.placeSettings().ensure(path);
+      this.placeSetting = path;
     }
 
     public bearingLoadN(_item: Stuff & Containable): number {

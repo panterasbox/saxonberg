@@ -259,6 +259,7 @@ it reuses or generalizes.
 | N27 | `BlendLabel.ph()`, `Fresh.getPh()`; `Freshness.acidTerm` (`@internal`); `Fusion.meltsAtK(makeup)`; `MaturationProfile.makes`; material class `FrozenFood`; `trade-dairying`'s `IceCream` | instance methods · a static the ceiling does not count · field · classes | *acidity* | W9. N13's two terms, and D35's acid as matter |
 | N28 | material class `CulinaryHerb` (`S/platform/idea/material/`): `PinchMixin` + `KineticMixin` on `EdibleHerb`; `PungentHerb` is `MouthfeelMixin` on it | class | — | W10b. D11 put a herb's fading on the kind, and `EdibleHerb` had no kinetics to put it in. *Not* on `EdibleHerb` itself: hay and a silkworm's mulberry leaf are that, and nobody seasons with hay |
 | N29 | `DiningMixin` (`S/lib/metabolism/Dining.ts`) on `Character`, `MixinApi.isDining` (gated `Public`); `Helping` (`S/lib/metabolism/Helping.ts`); `Eating.helpingOf` · `sitDownTo` · `currentMeal`; `Portioned.beginPortion`; `Hygiene.touchFood`; `share` on `Metabolic.ingest`; `PromptOpts.lapsesInMs`; `ToxinBehavior.harmlessUnder`; settings `eating.mealMinS` · `mealMaxS` · `body.sweatSaltPerL`; `offer` conferred on a person | mixin · value class · methods · keys | *stopping a meal* | W16. `DiningMixin` is the plan's `MealingMixin`: a cat never sits to a meal (P2). `Helping` replaces the two arms of `eat`, so a bite and a meal cannot differ. `lapsesInMs` because nothing could withdraw a question; searched `api/prompt.ts`, `Interactive` |
+| N30 | W17's additions to N9, N10 and N21: `Dietary.dietOf` · `wouldDecline` · `wouldDeclineDish`, `MixinApi.isDietary` (gated `Public`); `Palate.partsOf`; `Dining.hasLaid` · `leftAPlace`; `placeSetting` on `PlacingMixin`; `NormStates` / `NORM_DIMENSIONS` (`Law.ts`), `Commons.setting()`; `joinList`'s last word and comma | methods · one authored field · a refactor | — | W17. `placeSetting` is authored data on the host whose sentence it fits (P2). No new Api, singleton or class but the two listed |
 | N18 | `testharness palate-stage`; `scripts/flavor-census.ts` | test tools | — | tools the drive owes (see *Test & gate strategy*) |
 | N19 | setting `sleep.fairNight`; settings `eating.*` | settings rows | — | dials beside the shipped `sleep.goodNight` |
 
@@ -885,11 +886,15 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
 
 ### Diet and the table (W17)
 
+- ⚠ *D61 as built: the gate is on `declaredTo`, reached by the asker's own `dietOf(person)`, because a controller is no body and could not pass a gate that asks who is standing there. A word is kept as it is said, and a food is its name,
+  the last word of it, or a keyword its row also files it under as a tag; `lint:producers` has no say, a test reads the shipped rows. ⛔ **No cap**: a seventeenth would need a line nobody has approved.*
 - **D61 — Diet.** `declare(word)` accepts one of the kinds *meat, fish, milk, eggs, nuts, wheat, alcohol* (each a
   material tag; the list is the requirements' and lives in the `diet` view's help and a reason row, checked against
   tags by `lint:producers` arm T's tag index) or any word that resolves to one food material by keyword; anything
   else is `no-such-food`. Capped at 16. Eating a declared food does nothing and says nothing. An animal's
   species diet is untouched and unrelated.
+- ⚠ *D62 as built: a surface had no capacity to refuse with (`on` bounds nothing), so *room for six* is its edge, 0.6 m a person, by its authored size, and a table of unknown size is never refused. The Empty Chair is not derived: what stands on a
+  table cannot say who laid it, nor tell a place nobody took from a spare plate, so whoever laid it remembers doing so until a meal is had there.*
 - **D62 — Arranging keeps no state.** `arrange` reads the setting (the named one, else the premises' house-rule
   `norm: { setting: <word> }` — P37, a clause of the holder's `law` document through `LawCatalogue.normAt` — else
   `plain`), counts seats at the table (posture slots within reach of it) when no number is given, gathers clean
@@ -910,7 +915,7 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
   amount (D7). Hydration credited by a drink is multiplied by `0.5 + 0.5 × saltShare`. No word, no gauge (G11).
 - **D64 — Beats.** `share-meal` (roles eater · companion; raised at a meal's finish for each other person who ate
   from the same dish or at the same table within it), `finish-plate` (eater · cook; raised at *finished* when the
-  dish's maker is present), `leave-place` (host · absent; D62), and `provide` for a person (provider · provided;
+  dish's maker is present), `leave-place` (host; ⚠ as built, no `absent`: W17), and `provide` for a person (provider · provided;
   raised when an offered mouthful is accepted or a dish someone else made or bought is finished by a body that was
   hungry and had no means — `needy` param from the shipped discomfort band and balance). All non-durable, raised
   by `EatingMixin`, which becomes the eighth seat of `NarrativeApi.occurred` (`lint:characterization`'s seat list
@@ -2549,6 +2554,39 @@ controller and row, `S/lib/metabolism/Dietary.ts` (+ `Mixins.Dietary`, `Characte
 frame search of B9; nothing told to anyone), `PlaceSetting.test`, `ArrangeController.test` (every line of the
 table). *Depends on:* W16 (the Empty Chair). *Independent of:* W14, W15. *Commit:* `feat(food): diet and arrange`.
 
+**W17 done (2026-12-27).** A table is laid from what is about, and a person says what they don't eat to whoever is in the room.
+
+*What changed, against D57, D61, D62, D64:*
+- **Diet.** `DietaryMixin` on `Character`. `declaredTo` refuses everybody but the declarer and a person in the same place asking for themself; the asker's `dietOf` is the one road to it, and only the one acting may take it. A kind reads what went into a dish (`Palate.partsOf`): lard is meat, a rice loaf
+  is not wheat, a loaf nobody recorded is. An `NPC` passes over what it declines, off a shelf, off a menu and out of a hand, hungry or not.
+- **Arranging.** `PlaceSetting.lay` counts what stands there and brings the rest. The rule that keeps other people's things: nobody's, the layer's own, or the same owner as the table. A counter, a check rack, anybody's hands and another table of the same row are left alone.
+- **The setting:** the table's own (`placeSetting:` on `PlacingMixin`), else the house rules' `norm: { setting }` (`NormClause` holds its dimensions as one record now, so a fourth is one word), else plain. No row states either yet: *→ W18*, the lounge's `shared`.
+- **The Empty Chair**: exactly ONE more than sat (the requirements' word; a party half of whom has yet to come is a table not used yet), by a host who ate there, read as the last of them finishes. `leave-place` has one role, `host`: *who is gone* is nobody this world can name, and a cast that asked would never be filled.
+  Loyalty is `constancy`, the axis *Keeping your word* writes.
+
+*Decided, and by what:* `occasion:` on a setting row is what makes *for tea*; *You lay four places for plain* is nobody's sentence, and the approved unnamed line serves the rest (B5). A chair, a stool and a bed are no table, though things may be put on them. A bodily seat is one that is not a bed or the floor. `hold` takes a
+platter where no board is cut: nothing ships a trencher. *Loafs* and *knifes* are *loaves* and *knives* in every counted line (`GrammarApi`). The fish muscle's row carries the tag `fish`, which it had not. The deal table and the café's say their size, and the deal table's description seats six where it sat two.
+
+*Only the world showed:* ⚠ `arrange` was nobody's: a class's own `commandContributions` is hidden by its subclass's, and `Avatar` has one, so the plan's host (`Character`) reached NPCs and no player; `lint:reachability` cannot see it. It is `DiningMixin`'s, beside `offer`. ⚠ The second table was laid by stripping the first. ⚠ `arrange chair` laid
+a chair. ⚠ `season <a stranger>` gave away a true name, the `| item` trap by another road (`presentationPhrase`); mended with `arrange`'s: say `describeFor(asker)`.
+
+*Seen* (own port; pieces handed over, nothing else staged):
+```
+> arrange table for 4     You lay four places. You're a plate, two forks, two knives and a cup short.      (the room) … lays the table.
+> arrange table for 4 as tea     You lay four places for tea. You're two saucers short.      > arrange table for 2     The table is already laid.
+> arrange table for 20     There's room for four.      > arrange chair     You can't lay places on a bentwood chair.      > arrange 2nd table for 2     There's nothing here to lay it with.
+> arrange table for 4 as banquet     You don't know how to lay a table as "banquet". You know plain, bar, shared, hold and tea.
+> diet add meat     You don't eat meat. Anyone with you can see that.      > diet     You don't eat meat or olives.      > diet add florb     There's no food called "florb".
+(another player, in the room) > diet human     a human doesn't eat meat or olives.      (from the square) > diet w17-wren     W17-wren isn't here.      (after a restart) > diet     You don't eat meat or olives.
+(laid for two, one sat, one slice eaten) constancy +1, trope:the-empty-chair, nothing said
+```
+
+*For W18:* a lounge table says `placeSetting:` or the lounge's house rules `norm: { setting: shared }`, and an `authored dimensions` or it seats any number. No NPC's story says there is anything it doesn't eat, so none declines anything. *For W19:* steps 27 and 30 as above; two drives in one café collide on its cups; whoever
+laid the table forgets it when they sign out, so lay and eat in one session.
+
+⛔ **For the lead.** `lint:subcommand-words` is **red, 71 against 70, on purpose**: `diet remove` beside the flat `remove` (take a garment off). It is a word on the agreed command sheet, reached only through `diet`, and every earlier such word was a reviewed rise; this build's rules name two rises and this is not one. Not raised.
+⛔ **Parked, for the owner.** The cap of sixteen: a seventeenth would need a line. Proposed: *You've named sixteen already. Take one off first.* Until then there is no cap.
+
 **W18 — the lounge.** D41–D45, D65–D67, G1 and G13 as ruled. *Files:*
 `S/lib/behavior/caters.ts`, `S/lib/character/Character.ts` (D66),
 the session sites (D67), `C/panterasbox-lounge/content/world/lounge/{place/lounge.yaml,place/kitchen.yaml,place/bar.yaml,idea/business.yaml,thing/*}`,
@@ -2588,7 +2626,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W13b~~ | done | about 2 h, of the 2 h 30 min given | measured, on a box at load 3–18 with two siblings: reading in 10 min; the rows 25 min; server `tsc` 6 min 50 s beside a sibling's and 3 min 43 s; the census 2 to 4 min; two boots after `reset:db` 10 and 13 min beside our own lints; ten packs' vitest 20 min one after another; `test:near` scoped to the wave 12 min for 294 server files and two packs (one red: `check-soak-drives`, known). Two test-fixtures files timed out at load 18 and pass alone. ⚠ A row that `extends:` a row of a pack its own does not depend on fails that whole pack at boot, and `lint:pack-extends` says so in seconds: run it before a boot |
 | ~~W14 + W15~~ | done | about 2 h 10 min, of the 3 given | measured together, on a box at load 4–17 with two siblings: reading in 20 min, both waves written in 30; the census 1 min 37 s; server `tsc` 4 min 21 s, 5 min 24 s and 5 min 32 s; seven boots, 5 min on the kept database and 6 to 7 after `reset:db`, one of 16 beside `test:near`; a day's clock jump 90 s to 2 min; `test:near` scoped to the two 31 min for 735 server files (two reds: the count of collections, mended, and `check-soak-drives`, known); eight packs' vitest 8 min; about 90 lint gates 25 min. ⚠ A red server run ends `test:near` before the packs: run them by hand. What cost most was the world, and it was worth it: nobody raised, nobody able to pay, no maker for an NPC's order, a glass never quite empty |
 | ~~W16~~ | done | about 3 h, of the 3 h 15 min given | measured, on a box at load 5–24 with two or three siblings booting: reading in 10 min; the code, its tests and the docs 45 min; server `tsc` five times, 3 min 20 s to 12 min 30 s, and once waiting for a sibling's; three boots, 7 min 24 s after `reset:db`, 7 min 34 s, and one of 15 min that passed the runner's 900 s while the world came up (`WIRE_REUSE=1` attached to it); `test:near` scoped to the wave 21 min 30 s for 740 server files (two reds: a census of ferments W12 had broken, mended, and `check-soak-drives`, known); thirteen packs' vitest 16 min; 45 lint gates 14 min. The world earned its boots: `offer` that nobody could type, the line said in the next room, a stranger's name given away |
-| W17–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
+| ~~W17~~ | done | W17_COST |
+| W18–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 
@@ -2601,7 +2640,7 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | choices | `cook … with` | the hearth/stove confers `cook` (shipped) | recipe rows with `optional`/`oneOf`/`upTo` | `RecipeCatalogue` (stood at boot by `CraftingApi`'s `needs`, shipped) | `with`: `type: objects`, `~reachable` |
 | portions | `cut` | `PortionedMixin.commandContributions` (`environment`, `peers`: `cut.yaml`) — ⚠ without this a pizza on a table affords no `cut` to someone holding no rope | `portions:` on the recipe or row | — | target `requires: any` (shipped) |
 | seasoning | `season` | `EatingMixin.commandContributions.self` adds `season.yaml` | `pinch:` on the material | the source's material is resident when held | `food` and `with` objects, `~reachable`, `with` **optional** |
-| arranging | `arrange` | `Character.commandContributions.self` (every person, anywhere; it is not an act of eating) | `place-setting` rows; a `norm: { setting }` clause | the catalogue on first use | `table`: object, scope `~here`/`~peers`, `requires: any` — the model refuses a non-surface with the approved *You can't lay places on a lantern.*, which a `requires: PlacingMixin` gate would swallow |
+| arranging | `arrange` | `DiningMixin.commandContributions.self` (⚠ not `Character`'s: a class's own list is hidden by its subclass's, and `Avatar` has one) | `place-setting` rows; a `norm: { setting }` clause | the catalogue on first use | `table`: object, scope `~here`/`~peers`, `requires: any` — the model refuses a non-surface with the approved *You can't lay places on a lantern.*, which a `requires: PlacingMixin` gate would swallow |
 | diet | `diet` | `DietaryMixin.commandContributions.self`: `diet.yaml` | `declines` | — | bare form's `person` optional, `~peers`, falls to a handle so *Iffy isn't here.* can be said |
 | offering to a person | `offer` | shipped (`inventory`) | — | — | recipient no longer `BondedMixin`-only (probe 10) |
 | carrying a portion | `get` (shipped) | shipped | `portions:` on the whole | — | probe 16 |

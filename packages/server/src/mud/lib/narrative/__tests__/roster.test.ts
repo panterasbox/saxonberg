@@ -354,6 +354,13 @@ describe('the tropes of the table', () => {
     expect(regard).toEqual([[BO, ANN, 2], [BO, ANN, 1.2]]);
   });
 
+  it('*The Empty Chair*: whoever laid the place, and nobody else', async () => {
+    await raise('leave-place', { host: ANN });
+    await raise('leave-place', { host: ANN });
+    expect(traits('the-empty-chair')).toEqual([['constancy', 1], ['constancy', 0.6]]);
+    expect(regard).toEqual([]);
+  });
+
   it('*The Bad Meal* is a person’s now, too', async () => {
     await raise('provide', { provider: ANN, provided: BO }, { kind: 'food', needy: false, sickened: true });
     expect(regard).toEqual([[BO, ANN, -25]]);

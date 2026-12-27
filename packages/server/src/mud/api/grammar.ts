@@ -141,8 +141,12 @@ const DURATION_NUMBER_WORDS: Readonly<Record<string, number>> = {
   twenty: 20, thirty: 30,
 };
 
-/** The regular English plural: `watch` → `watches`, `berry` → `berries`. */
+/** The words in -f and -fe that turn (*knives*, *loaves*, *halves*); the rest only take an s (*reefs*). */
+const VES = /(kni|li|wi|loa|lea|shea|hal|shel|cal|wol|thie|el|sel)fe?$/i;
+
+/** The regular English plural: `watch` → `watches`, `berry` → `berries`, `knife` → `knives`. */
 function pluralOf(word: string): string {
+  if (VES.test(word)) return word.replace(/fe?$/i, 'ves');
   if (/(s|x|z|ch|sh)$/i.test(word)) return `${word}es`;
   if (/[^aeiou]y$/i.test(word)) return `${word.slice(0, -1)}ies`;
   return `${word}s`;
@@ -575,12 +579,16 @@ export class GrammarApi {
    * authored prose. For non-list joining (CSV, tags) callers should
    * use `Array.join` directly; this method exists for natural-prose
    * sentences ("Added Iffy, Bobalu, and Jane to your friends list.").
+   *
+   * `word` joins the last by another word (*meat or milk*), and `serial: false`
+   * leaves the comma before it out (*plain, bar and tea*).
    */
-  static joinList(items: readonly string[]): string {
+  static joinList(items: readonly string[], opts: { word?: 'and' | 'or'; serial?: boolean } = {}): string {
     if (items.length === 0) return '';
     if (items.length === 1) return items[0]!;
-    if (items.length === 2) return `${items[0]} and ${items[1]}`;
-    return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
+    const { word = 'and', serial = true } = opts;
+    const comma = serial && items.length > 2 ? ',' : '';
+    return `${items.slice(0, -1).join(', ')}${comma} ${word} ${items[items.length - 1]}`;
   }
 
   /**

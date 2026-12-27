@@ -1,0 +1,48 @@
+# ⭐ `arrange <table> [for <n>] [as <setting>]` (food-and-drink D62): places laid
+# from what is about. Innate: every person has it, anywhere.
+# ⚠ `requires: any`: the setting says what it goes on (*You can't lay places on
+# a lantern.*), and what it is short of.
+verbs: [arrange]
+category: inventory
+controller: /platform/idea/cmd/inventory/ArrangeController
+description: "Lay a table, from what is on hand"
+help: |
+  `arrange table` lays a place for each seat about it: the plates, forks,
+  knives and cups come from whatever is clean and in reach. `arrange table
+  for 4` lays four, and says what you were short of.
+
+  `arrange table as bar` lays it another way. Each house has its own way of
+  laying a table and that is what you get when you don't say; a house with
+  none lays it **plain**. Name a setting nobody has and you are told the ones
+  there are.
+
+  What a person is holding or wearing stays with them, and so does anything
+  that belongs to somebody else. A house's own plates may go on the house's
+  own table.
+examples:
+  - cmd: arrange table
+    note: One place for each seat
+  - cmd: arrange table for 2 as hold
+    note: Two places, the way the Hold does it
+validators:
+  - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresConscious
+  - /lib/command/validators/requiresEmbodied
+args:
+  - name: table
+    type: object
+    required: true
+    scope: "~reachable"
+    requires: any
+    validators:
+      - /lib/command/validators/canReach
+  - name: places
+    type: number
+    required: false
+    prepositionRequired: true
+    prepositions: [for]
+  - name: setting
+    type: string
+    required: false
+    prepositionRequired: true
+    prepositions: [as]

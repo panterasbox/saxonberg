@@ -1,0 +1,14 @@
+key: the-empty-chair
+title: The Empty Chair
+reference: ours
+# Somebody laid a table for one more than sat down to it, and ate there beside
+# the place nobody took. Loyalty, which here is constancy; and nobody is told,
+# because who it was for is theirs.
+cast:
+  host: { is: person }
+plot:
+  - beat: leave-place
+    roles: { host: host }
+writes:
+  - { to: host, trait: constancy, valence: 1 }
+repeat: { window: 2592000, falloff: 0.6 }

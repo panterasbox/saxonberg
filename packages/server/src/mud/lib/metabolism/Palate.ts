@@ -56,6 +56,7 @@ import { AppApi } from '../../api/app';
 import { AppSettingKeys } from '../config/AppSettings';
 import { TemplatePaths } from '../paths';
 import { Bite } from './Bite';
+import { BlendLabel, type FoodPart } from './BlendLabel';
 
 /** The widest a born sensitivity moves a taste, in steps of its own ladder. */
 const BORN_TASTE_SPREAD = 0.5;
@@ -198,6 +199,8 @@ export interface Palate {
   recordExposure(notes: readonly TasteNote[], lesson?: Lesson): void;
   /** The dish `food` is, as a palate remembers one; `''` for what is no food. */
   dishOf(food: Stuff): string;
+  /** What is in `food`, by weight: the record of what went in, and the substance for the rest. */
+  partsOf(food: Stuff): readonly FoodPart[];
   /**
    * ⭐ They ate it in good company: once more on top of the meal itself, so a
    * dish shared grows on them faster, and fades like any other.
@@ -439,6 +442,10 @@ export function PalateMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) 
     public dishOf(food: Stuff): string {
       const material = matterOf(food);
       return material ? this.foodKeyOf(recordAt(food)?.recipeId, material) : '';
+    }
+
+    public partsOf(food: Stuff): readonly FoodPart[] {
+      return new BlendLabel(recordAt(food), matterOf(food)).parts();
     }
 
     public takeMouthful(food: Stuff, opts: { helping?: boolean; at?: number } = {}): Savor | null {
