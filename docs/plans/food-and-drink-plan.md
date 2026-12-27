@@ -2664,6 +2664,27 @@ fail once), B8 (the meal's activity line, the dish's inspection card and the lou
 phone), the subsystem docs' drafts, `lint:family`, `pnpm test`, the MR. *Commit:* `test(food): the drive, the walk;
 code-complete`.
 
+**W19a done (2026-12-27).** Code-complete but for the owner's one gate: the family's other reds are mended, the soak drive is written, the subsystem docs say what ships.
+
+*The gates, each by its reason:*
+- `whole-table`: `diet add olives` read every material to find olives. The store is asked by the word now (`MaterialCatalogue.called`, `Template.findByPathInfix`'s `called`, two new indexes on `content`): it costs the rows that answer, and
+  the write of a row is what keeps it current. ⚠ It amends D61: a food is its name or one of its keywords, singular or plural, and no longer the last word of a name its row does not also list as a keyword (*seed*, *leaf*).
+- `on-create`: `ManaOven` had brought a third copy of *stand the line up*. It is `ManaPoweredMixin`'s own birth now; the oven's and the reclaimer's hooks are gone, and a lamp wired to a line, which never stood its line up, does.
+- `clock-scale`: the meal's test moves the clock by the world's own scale. `descriptors`: oats, rice, rice flour and a cookie reworded.
+- `wire-content` 145 → 146 for the soak file, the rise agreed for this wave. `subcommand-words` stays red at 71 / 70, the owner's.
+
+*The soak drive*, `food-and-drink.soak.dirty.wire.test.ts`: three clocks. A fortnight (S4), a month in the lounge (S1 and S5 together), a season in the testbed's pigpen (S2 and S3 together). The month's reads are collected once and judged one at a time.
+@@PROOF@@
+
+*Docs:* `food.md` is new and short, an index to the owners; crafting, bulk, thermal, metabolism and race lost what the old mint said.
+
+### When wearables (!933) reaches master
+
+1. **D52**: `Palate.bornDraw` becomes an `Inheritance` read seeded on `bornKey()`; `Palate.heritage()` and `Olfactory`'s call go.
+2. **The house-rule subject `setting`**: build-1 reports the owner's ruling (2026-12-27) that no house-rule subject is named in law code; the part of the game that judges one declares it. `setting` moves out of `Law.ts` / `LawCatalogue.ts` to where a
+   table is laid (`Commons.setting()`), on !933's mechanism.
+3. **`BEAT_VOCABULARY_VERSION`**: whichever lands second takes the next number (this branch is at 4).
+
 ## Time to merge (updated 2026-12-25, build start)
 
 No wave has a measured time yet; each finished wave adds its real cost here.
@@ -2690,7 +2711,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W16~~ | done | about 3 h, of the 3 h 15 min given | measured, on a box at load 5–24 with two or three siblings booting: reading in 10 min; the code, its tests and the docs 45 min; server `tsc` five times, 3 min 20 s to 12 min 30 s, and once waiting for a sibling's; three boots, 7 min 24 s after `reset:db`, 7 min 34 s, and one of 15 min that passed the runner's 900 s while the world came up (`WIRE_REUSE=1` attached to it); `test:near` scoped to the wave 21 min 30 s for 740 server files (two reds: a census of ferments W12 had broken, mended, and `check-soak-drives`, known); thirteen packs' vitest 16 min; 45 lint gates 14 min. The world earned its boots: `offer` that nobody could type, the line said in the next room, a stranger's name given away |
 | ~~W17~~ | done | about 1 h 45 min, of the 2 h 30 min given | measured, on a box at load 2–14: reading in 10 min; the code, its tests and the docs 40 min; server `tsc` three times, 3 to 4 min each; three boots, 7 min after `reset:db` and 5 min 25 s on the kept database; `test:near` scoped to the wave 22 min 45 s for 686 server files beside the lints (two reds: `check-soak-drives`, known, and `check-subcommand-words`, the ceiling above); 51 lint gates about 21 min beside it; eleven packs' vitest about 5 min. The world earned its boots again: a verb no player had, a table stripped to lay its twin, a chair laid for six. ⚠ A test that reads `packages/content` with `readdirSync(…, { recursive: true })` walks into `node_modules` and never ends: go pack by pack, `<pack>/content` |
 | ~~W18~~ | done | about 3 h 5 min, R22 among it, of the 3 h 45 min given: measured, on a box at load 2–18: reading in 15 min; the code and rows 45 min, the ratchets 25 of it; server `tsc` four times, 3 to 5 min; three boots after `reset:db`, 8 min, 5 min 30 s and about 4; `test:near` scoped to the wave 23 min (three reds: a pinned count this wave lowered, mended, and `check-soak-drives` and `check-subcommand-words`, known); 60 lint gates in batches. The world took an hour and found every real defect: a cook with no maker, dough it did not know for dough, the bar missing from its own room. ⚠ `reload <brain>` goes live only once its type-check line is printed; ⚠ a clock jump over a game day is refused in a dirty drive: take it in two |
-| W19 | W18 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
+@@LEDGER@@
+| W19b: the blocking drive's file, the walk, `pnpm test`, the MR | W19a | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 
@@ -2759,7 +2781,7 @@ W17 · 31 → W16 · 32–35 → W18 · 36 → all. 19's flight → W12. **Unmap
   | 36 | short | `restartWorld()` |
 
   All 36 are the **blocking drive** (the exit criterion). **Soak drive:** S1–S5, named
-  `food-and-drink.soak.wire.test.ts`, run by the soak lane after merge.
+  `food-and-drink.soak.dirty.wire.test.ts`, run by the soak lane after merge.
 - **The walk** (`e2e/tests/food-and-drink-walk.spec.ts`) runs once at code-complete: order at the bar and taste;
   sit on the lounge floor, watch Stew bring a pizza, eat a slice as a meal with the stop control; `look` in
   the kitchen; sign out and in beside a second window.
@@ -2830,4 +2852,4 @@ call*, sanitation.md § *The keepers*, persistence.md § *Who keeps what*, lint-
 ## Drive record
 
 *(appended at build time)* — the blocking drive's output step by step, what each found, the flavor census's
-before/after for the 26 bar lines, and the soak drive's name for the lane (`food-and-drink.soak.wire.test.ts`).
+before/after for the 26 bar lines, and the soak drive's name for the lane (`food-and-drink.soak.dirty.wire.test.ts`).
