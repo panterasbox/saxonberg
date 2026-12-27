@@ -68,8 +68,9 @@ describe('what a ferment breathes (D22)', () => {
       const p = new MaturationProfile();
       p.mechanism = (r.data.mechanism as never) ?? 'microbial';
       if (r.data.offGas !== undefined) {
-        // Only this build's rows author it.
-        expect(r.path).toMatch(/cleanliness|lavoir|stale-urine|chandlery/);
+        // The rows that author it: the lye and urine works, a corked bottle (none
+        // of its gas gets out) and a crock of pickle, which breathes less than beer.
+        expect(r.path).toMatch(/cleanliness|lavoir|stale-urine|chandlery|\/carbonated\/|\/lacto\.yaml$/);
         continue;
       }
       const gas = p.getOffGas();
