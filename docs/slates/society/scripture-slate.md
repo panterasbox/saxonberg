@@ -1,10 +1,11 @@
 # Scripture slate — the launch religion's book, parable by parable
 
-> **Status: DRAFTING** in conversation with the owner, begun 2026-12-27. The design is
+> **Status: FIRST DRAFT of all six books' key chapters**, one each, approved in conversation 2026-12-27. *The Names*, the
+> open book, is unwritten. The design is
 > [faith-slate](./faith-slate.md) §§ 7–8a: folklore rather than lore, the Compact's own story, the same people turning up
 > again and again, each story a telling of tropes in the one book. Nothing here is canon for the
 > [story bible](../../story-bible.md), and nothing is built.
-> **Left:** the rest of the books · the launch set of tropes, sorted as the stories find them · the reading interface ·
+> **Left:** a read straight through · more chapters in each book · the launch set of tropes, sorted as the stories find them · the reading interface ·
 > the religion's name.
 
 **How a story gets written.** Its need comes from the game's own argument; the lenses pick its ending; the tropes it plays
@@ -436,6 +437,49 @@ They have failed five times, and they know the sixth can fail too. Not a triumph
 - **Tropes:** *Tending the Stranger* · *Making an Acquaintance*. No new one: it pays off what the others opened.
 - **What decided it:** lens 7 (five lines, each with a story behind it: the whole faith on one page) · lens 4 (nothing
   stops them, and they sign anyway) · lens 3 (**the stranger is the player**, and *The Names* opens with what she writes).
+
+### ⭐ The scripture: The Book of Huldah, called The Signing, chapter 7 **[APPROVED 2026-12-27: the owner, "yeah this is good stuff"]**
+
+> **1** So they picked up their buckets and followed Huldah's goats, and by evening they came to the spring.
+> **2** The hydra was there with all its heads. "You have been a long time," it said. It was polite again.
+> **3** No one wanted to go back down and begin again in the same way. So they sat around the spring and told the old
+> stories. Huldah told her own, which was hard for her.
+> **4** Baruch had brought paper. After each story they wrote down what it had cost them to learn:
+> **5** *Carry what you can, and say what you couldn't.*
+> *If you see it, go.*
+> *Give your reasons.*
+> *Take your turn at the gate.*
+> *If you know the path, say so.*
+> **6** Adah had come up last, on foot, with the iron golem behind her. She taught it the voice of everyone who was there,
+> and it took until dark.
+> **7** The clay golems were asked whether they would sign. No one had ever asked them anything. They thought about it, and
+> then they pressed their thumbs to the page.
+> **8** The hydra asked whether it should sign once or seven times. This was the first case to come under the law, and it
+> took until midnight. It was decided that the hydra should sign once, because it had one stomach. The reasons were
+> written down.
+> **9** Then the archwizards came and gave Baruch back his pen. He did not keep it. He laid it on the page, where anyone
+> could reach it.
+> **10** A child said, "If that is a wizard's pen, then whatever we write with it will be so."
+> **11** "It will make the law so," said Baruch. "It will not make us so."
+> **12** "Then what happens if someone signs it and doesn't mean it?" "Then it won't work," said Huldah.
+> **13** "What stops them?" "Nothing."
+> **14** They thought about that for a long time. Then Adah signed it, and after her the others, one by one.
+> **15** Two households would not sign. They filled their buckets and went over the hill, and no one stopped them. But
+> every morning after that, someone looked for their smoke.
+> **16** It was getting light when a stranger came up the path. She was soaked through and shaking, and she was wearing
+> nothing but an undershirt.
+> **17** They put a blanket around her and set a bucket beside her with the lid off.
+> **18** When she could speak, she looked at the page. "Is that everybody?" she said.
+> **19** "No," said Huldah, and she held out the pen.
+
+- ⭐⭐ **The thesis it carries [the owner]:** *"games take rules and rules are laws, and computer games take code, and law
+  is also code. wizards write code. the code enforces the law. the people write the law. and everyone follows the rules.
+  this is how we're organized and it's essentially digital, we couldn't organize like this in real life."* The pen is
+  Baruch's, taken in The Kings; verse 11 marks its limit: it makes the law so, and not the people.
+- **The hydra's case** is one person, one vote, and the first ruling with its reasons written down. **The undershirt** is
+  a new player's.
+- **The five laws are these**; they replace the skeleton's list (*Take your turn at the gate* for *Let no one keep the
+  key*).
 
 ## The tropes the stories find
 
