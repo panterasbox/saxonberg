@@ -76,17 +76,4 @@ describe('KeptDeadlines', () => {
     expect(d.size).toBe(live.size);
     expect(d.atOf(0)).toBeNull();
   });
-
-  it('replaceWith swaps the whole schedule', () => {
-    const d = new KeptDeadlines<string>();
-    d.set('a', 1);
-    d.replaceWith([
-      ['b', 5],
-      ['c', 3],
-    ]);
-    expect(d.atOf('a')).toBeNull();
-    expect(d.earliest()).toEqual({ member: 'c', atS: 3 });
-    d.clear();
-    expect(d.size).toBe(0);
-  });
 });

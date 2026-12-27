@@ -335,7 +335,6 @@ M3 | packages/server/src/mud/platform/idea/reading/RoomsReading.ts | RoomsReadin
 D4 | packages/server/src/mud/platform/idea/registry/AccessRegistry.ts | AccessRegistry.loadReaders | DocumentApi.listOfKind | LEGIT | readers settings load (warm)
 M2 | packages/server/src/mud/platform/idea/registry/CardRegistry.ts | CardRegistry._clearAll | cards.values() | LEGIT | test clear
 M2 | packages/server/src/mud/platform/idea/registry/CardRegistry.ts | CardRegistry._getSize | cards.values() | LEGIT | test size
-M2 | packages/server/src/mud/platform/idea/registry/CardRegistry.ts | CardRegistry.sweep | cards.entries() | LEGIT | eviction sweep over every card
 D1 | packages/server/src/mud/platform/idea/registry/ChattelRegistry.ts | ChattelRegistry.rebuildIndex | ChattelRecord.findAll | LEGIT | boot rebuild of chattel index
 M2 | packages/server/src/mud/platform/idea/registry/ForumSubscriptionRegistry.ts | ForumSubscriptionRegistry.routeFire | for-of indexSubs | LEGIT | fires to the kept set of index subscribers (all are the audience)
 M2 | packages/server/src/mud/platform/idea/registry/ForumSubscriptionRegistry.ts | ForumSubscriptionRegistry.pokeSubscriptions | for-of registry | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): re-pokes the live subscriptions
@@ -361,7 +360,6 @@ D1 | packages/server/src/mud/platform/idea/registry/ParcelRegistry.ts | ParcelRe
 M2 | packages/server/src/mud/platform/idea/registry/ReactionRegistry.ts | ReactionRegistry.cancelSink | for-of scopeSinks | sweep-5 | bounded (census FINE): scope set small
 M2 | packages/server/src/mud/platform/idea/registry/ReactionRegistry.ts | ReactionRegistry.flush | interactiveSinks.values() | sweep-5 | census WARM; keep: index sinks by scope they see
 M2 | packages/server/src/mud/platform/idea/registry/ReactionRegistry.ts | ReactionRegistry.flush | scopeSinks.values() | sweep-5 | census WARM; keep: index sinks by scope
-M2 | packages/server/src/mud/platform/idea/registry/ReactionRegistry.ts | ReactionRegistry.gc | for-of acts | LEGIT | TTL gc sweep
 M2 | packages/server/src/mud/platform/idea/registry/SchedulerRegistry.ts | SchedulerRegistry._clearAllForTesting | completionTimers.values() | LEGIT | test clear
 M2 | packages/server/src/mud/platform/idea/registry/SchedulerRegistry.ts | SchedulerRegistry._clearAllForTesting | emissionTimers.values() | LEGIT | test clear
 M2 | packages/server/src/mud/platform/idea/registry/SchedulerRegistry.ts | SchedulerRegistry._clearAllForTesting | hostSubscriptions.values() | LEGIT | test clear

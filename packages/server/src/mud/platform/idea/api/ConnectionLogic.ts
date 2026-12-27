@@ -301,6 +301,7 @@ export class ConnectionLogic extends ApiLogic {
     }
     target.addInteractive(interactive);
     interactive.setHolder(target);
+    interactive.cardRulesChanged();
 
     // Fire Witness hooks AFTER state mutation. Per-connection
     // notifications fire for both endpoints; presence transitions

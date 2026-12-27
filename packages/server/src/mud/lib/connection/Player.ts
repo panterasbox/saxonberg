@@ -918,6 +918,17 @@ export function PlayerMixin<TBase extends PlayerBase>(Base: TBase) {
     /** How long a signed-out body something is holding waits before it asks again. */
     static SIGN_OUT_RECHECK_MS = 5_000;
 
+    /**
+     * @hook How long this player's open cards last is theirs to set
+     * (`cards.window`, `cards.keep`): each connection's cards are looked at
+     * again. Chains `super`.
+     */
+    public override onSettingWritten(key: string): void {
+      super.onSettingWritten(key);
+      if (!key.startsWith('cards.')) return;
+      for (const interactive of this.getInteractives()) interactive.cardRulesChanged();
+    }
+
     /** @see HasInteractive.hasLiveSession — a linkdead body's session stays open. */
     public override hasLiveSession(): boolean {
       return super.hasLiveSession() || this.sessionActive;

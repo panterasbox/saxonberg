@@ -8,12 +8,15 @@
  */
 
 import '../../../test-bootstrap';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { CardApi } from '../card';
 import { StuffApi } from '../stuff';
 import { EventApi } from '../event';
 import { ShadowApi } from '../shadow';
 import { SubscriptionApi } from '../subscription';
+import { ShellApi } from '../shell';
+import { WorldClockApi } from '../worldclock';
+import Avatar from '../../platform/agent/PrimaryAvatar';
 import { CARDS } from '../../lib/connection/Cards';
 import { makeHarness, makeContext, type Harness } from './card-harness';
 import Interactive from '../../platform/idea/Interactive';
@@ -351,5 +354,89 @@ describe('the lifetime knobs', () => {
     expect(() =>
       h.avatar.setSetting('cards.window.nonsense', 10, h.avatar),
     ).toThrow();
+  });
+});
+
+/**
+ * ⭐ The sweep looks at a feed only when one of its cards could end (sweep-2
+ * K13). So whatever brings an end NEARER has to be heard — each case here
+ * looks once first, which files the feed ten minutes out, then changes what
+ * decides it.
+ */
+describe('a feed is looked at when it is due', () => {
+  const sweep = (inMs: number): number => CardApi._sweepNowForTesting(FALLBACK, Date.now() + inMs);
+
+  beforeEach(() => {
+    StuffApi.clearAll();
+    ShadowApi._clearAllForTesting();
+    EventApi._clearAllForTesting();
+    SubscriptionApi._clearAllForTesting();
+    CardApi._clearAllForTesting();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('⭐ until then it is not read at all', async () => {
+    const h = await makeHarness();
+    openWho(h);
+    sweep(0);
+    const read = vi.spyOn(ShellApi, 'resolveSetting');
+    sweep(DEFAULT_WINDOW - 1_000);
+    expect(read).not.toHaveBeenCalled();
+    expect(sweep(DEFAULT_WINDOW + 1_000)).toBe(1);
+  });
+
+  it('a touched card only puts the look off', async () => {
+    const h = await makeHarness();
+    openWho(h);
+    sweep(0);
+    const at = Date.now();
+    vi.spyOn(WorldClockApi, 'wallNowMs').mockReturnValue(at + 300_000);
+    h.interactive.touchCard('who');
+    expect(CardApi._sweepNowForTesting(FALLBACK, at + DEFAULT_WINDOW + 1_000)).toBe(0);
+    expect(CardApi._sweepNowForTesting(FALLBACK, at + 300_000 + DEFAULT_WINDOW + 1_000)).toBe(1);
+  });
+
+  it('⭐ a shorter window, for every kind or for one, and taking a longer one back', async () => {
+    const h = await makeHarness();
+    openWho(h);
+    h.avatar.setSetting('cards.window.who', 3600, h.avatar);
+    sweep(0);
+    expect(sweep(DEFAULT_WINDOW + 1_000)).toBe(0);
+    h.avatar.unsetSetting('cards.window.who', h.avatar);
+    expect(sweep(DEFAULT_WINDOW - 1_000)).toBe(0);
+    h.avatar.setSetting('cards.window', 5, h.avatar);
+    expect(sweep(6_000)).toBe(1);
+  });
+
+  it('a smaller keep-count; a new card over it', async () => {
+    const h = await makeHarness();
+    for (let i = 0; i < 5; i++) openWho(h);
+    expect(sweep(0)).toBe(0);
+    h.avatar.setSetting('cards.keep', 4, h.avatar);
+    expect(sweep(0)).toBe(1);
+    openWho(h);
+    expect(sweep(0)).toBe(1);
+  });
+
+  it('an unpinned card, which was in no look while pinned', async () => {
+    const h = await makeHarness();
+    openWho(h);
+    h.interactive.setCardPinned('who', true);
+    expect(sweep(DEFAULT_WINDOW * 3)).toBe(0);
+    h.interactive.setCardPinned('who', false);
+    expect(sweep(DEFAULT_WINDOW + 1_000)).toBe(1);
+  });
+
+  it("another holder's settings rule from the next look", async () => {
+    const h = await makeHarness();
+    openWho(h);
+    sweep(0);
+    const other = await StuffApi.create(() => new Avatar());
+    other.setSetting('cards.window', 5, other);
+    vi.spyOn(other, 'onEnvelope').mockImplementation(() => {});
+    h.interactive.transferTo(other);
+    expect(sweep(6_000)).toBe(1);
   });
 });

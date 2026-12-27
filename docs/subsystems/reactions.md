@@ -168,7 +168,8 @@ fires per moved scope; `BroadcastFeed` taps it the same way it taps
 
 ### GC
 
-A single TTL pass inside `flush()` drops acts older than the TTL
+A single TTL pass inside `flush()` drops acts older than the TTL —
+read off a heap of when each is due, never a walk of every act —
 (default 5 min), approximating the chat ring's 200-cap conceptual
 bound. Room speech/emotes have no persistent ring, so a TTL is the
 correct GC for them. No per-ring eviction listener in v1.

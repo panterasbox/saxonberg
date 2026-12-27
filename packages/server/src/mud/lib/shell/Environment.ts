@@ -167,6 +167,12 @@ export interface Environment {
   getOwnSetting<T>(key: string): T | undefined;
   setSetting<T>(key: string, value: T, actor: Stuff): void;
   unsetSetting(key: string, actor: Stuff): void;
+  /**
+   * @hook The setting declared as `key` was just set or unset on this host
+   * (the declared key: an override by kind or factor says its base). A host
+   * something else rests on extends it and chains `super`.
+   */
+  onSettingWritten(key: string): void;
   listSettings(): SettingsSnapshotEntry[];
   describeSetting(key: string): SettingsSchemaEntry | undefined;
   /**
@@ -543,6 +549,7 @@ export function EnvironmentMixin<TBase extends MixinConstructor>(Base: TBase) {
       // ⭐ Fires: a screen showing a setting (your pace) re-reads it.
       SubscriptionApi.fireFieldChange(this, 'settings', was, value);
       this.pushMirror(entry);
+      this.onSettingWritten(entry.key);
     }
 
     @Unshadowable
@@ -562,6 +569,12 @@ export function EnvironmentMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       SubscriptionApi.fireFieldChange(this, 'settings', was, undefined);
       this.pushMirror(entry);
+      this.onSettingWritten(entry.key);
+    }
+
+    /** See {@link Environment.onSettingWritten}: nothing rests on one here. */
+    onSettingWritten(key: string): void {
+      void key;
     }
 
     /** See {@link Environment.teachOnce}. */

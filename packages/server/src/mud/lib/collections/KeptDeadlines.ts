@@ -1,16 +1,17 @@
 /**
- * KeptDeadlines — ⭐ **a heap by deadline, with removal**: the storage a kept
- * collection uses when its answer is "what is due" or "what is next" (the
- * kept-collection layer, `docs/subsystems/kept-collections.md`).
+ * KeptDeadlines — ⭐ **a heap by deadline, with removal**: what a registry
+ * holds its own schedule in when it is asked "what is due" or "what is next"
+ * (`docs/subsystems/kept-collections.md` § A schedule is not a keeper).
  *
  * A binary min-heap keyed on `atS`, with a position map so a member is
  * re-timed or dropped in `O(log n)` without a search. `earliest()` is the
  * root; `due(nowS)` walks only the part of the heap that is due (a child is
  * never earlier than its parent, so a branch whose root is not due holds
- * nothing due) — the cost is the answer's, never the schedule's.
+ * nothing due) — the cost is the answer's, never the schedule's. ⚠ Equal
+ * deadlines come out in no promised order: an owner whose order matters sorts.
  *
- * Storage only: what a member's deadline IS, and when it changes, is the
- * declaration's and the act's. Members compare by identity.
+ * Storage only: what a member's deadline IS, and when it changes, is its
+ * owner's. Members compare by identity.
  */
 
 interface Slot<M> {
@@ -23,7 +24,10 @@ export class KeptDeadlines<M> {
   /** member → its index in the heap. */
   #pos = new Map<M, number>();
 
-  /** Give `member` the deadline `atS` (game seconds), replacing any it had. */
+  /**
+   * Give `member` the deadline `atS` — in whatever clock its owner counts in
+   * (game seconds, or real milliseconds) — replacing any it had.
+   */
   public set(member: M, atS: number): void {
     const at = this.#pos.get(member);
     if (at !== undefined) {
@@ -86,14 +90,6 @@ export class KeptDeadlines<M> {
   /** How many members are scheduled. */
   public get size(): number {
     return this.#heap.length;
-  }
-
-  /** Replace the whole schedule — a rebuild; built aside, then swapped in. */
-  public replaceWith(entries: Iterable<readonly [M, number]>): void {
-    const next = new KeptDeadlines<M>();
-    for (const [member, atS] of entries) next.set(member, atS);
-    this.#heap = next.#heap;
-    this.#pos = next.#pos;
   }
 
   /** Empty the schedule. */

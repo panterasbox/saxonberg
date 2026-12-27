@@ -46,6 +46,8 @@ import { StuffApi } from '../../../api/stuff';
 import { ShellApi } from '../../../api/shell';
 import { ScheduleApi, type ScheduleHandle } from '../../../api/schedule';
 import { SecurityApi } from '../../../api/security';
+import { WorldClockApi } from '../../../api/worldclock';
+import { KeptDeadlines } from '../../../lib/collections/KeptDeadlines';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { ReactionFiredEvent } from '../../../lib/events/ReactionFiredEvent';
 import { ReactionScopeDeltaEvent } from '../../../lib/events/ReactionScopeDeltaEvent';
@@ -193,6 +195,8 @@ export default class ReactionRegistry extends Idea {
   }
   /* ─── state ─── */
   private acts: Map<string, ActRecord> = new Map();
+  /** Every act by the instant it is forgotten (sweep-2 K13) — kept beside `acts`. */
+  private expiry = new KeptDeadlines<string>();
   private dirty: Set<string> = new Set();
   private scopeSinks: Map<string, Set<ReactionSink>> = new Map();
   private interactiveSinks: Map<Interactive, InteractiveReactionSink> =
@@ -203,7 +207,7 @@ export default class ReactionRegistry extends Idea {
   private flushHandle: ScheduleHandle | null = null;
 
   /** Injectable real clock; tests swap it for deterministic GC. */
-  private nowMs: () => number = Date.now;
+  private nowMs: () => number = () => WorldClockApi.wallNowMs();
   /** Suppress the live timer; tests drive `_flushNow()` manually. */
   private testMode = false;
 
@@ -334,12 +338,15 @@ export default class ReactionRegistry extends Idea {
     // Always refresh the per-subject "last act" pointer.
     this.lastBySubject.set(subjectId, req.commandId);
     if (this.acts.has(req.commandId)) return; // idempotent on commandId
+    const createdAt = this.nowMs();
+    // Forgotten once PAST its time, never at it (whole milliseconds).
+    this.expiry.set(req.commandId, createdAt + DEFAULTS.ttlMs + 1);
     this.acts.set(req.commandId, {
       commandId: req.commandId,
       subjectId,
       scope: req.scope,
       ...(req.form !== undefined ? { form: req.form } : {}),
-      createdAt: this.nowMs(),
+      createdAt,
       reactions: new Map(),
       aggregated: false,
     });
@@ -721,14 +728,13 @@ export default class ReactionRegistry extends Idea {
 
   /** Drop acts past their TTL; their tallies go with them. */
   private gc(now: number): void {
-    const ttl = DEFAULTS.ttlMs;
-    for (const [id, act] of this.acts) {
-      if (now - act.createdAt > ttl) {
-        this.acts.delete(id);
-        this.dirty.delete(id);
-        if (this.lastBySubject.get(act.subjectId) === id) {
-          this.lastBySubject.delete(act.subjectId);
-        }
+    for (const id of this.expiry.due(now)) {
+      const act = this.acts.get(id);
+      this.expiry.drop(id);
+      this.acts.delete(id);
+      this.dirty.delete(id);
+      if (act !== undefined && this.lastBySubject.get(act.subjectId) === id) {
+        this.lastBySubject.delete(act.subjectId);
       }
     }
   }
@@ -772,6 +778,7 @@ export default class ReactionRegistry extends Idea {
       this.flushHandle = null;
     }
     this.acts.clear();
+    this.expiry.clear();
     this.dirty.clear();
     this.scopeSinks.clear();
     this.interactiveSinks.clear();

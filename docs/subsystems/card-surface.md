@@ -443,12 +443,17 @@ by what was typed, never an id.
 ## ⭐ One sweep, and exactly one clock
 
 Lifetime is a **relevance window since last touched**, evicted by ONE
-recurring pass over the whole set — the `ResidencyLogic` shape, through
+recurring pass — the `ResidencyLogic` shape, through
 `ScheduleApi.recurring`, never a bare `setInterval` and never a timer
-per card.
+per card. ⭐ The pass looks only at the feeds that are DUE a look
+(sweep-2 K13): the registry holds, for each connection, the first instant
+one of its cards could age out. Touching a card writes nothing there (it only
+puts the end off, and a look that comes early works out the next); whatever
+brings an end nearer says so (`lookAgain`): a card opened, unpinned or out of
+its role, the holder's `cards.*` settings, another holder.
 
 ```
-for interactive, card in cardSet:
+for interactive, card in feeds due a look:
   if card.pinned: continue                 # pinned is the whole axis
   if now - card.lastTouchedAt < windowMs: continue
   close(card, 'aged-out')                  # → card-closed, which the husk renders
