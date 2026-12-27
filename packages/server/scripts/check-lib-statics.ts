@@ -103,7 +103,9 @@
 
 import { readFileSync } from 'fs';
 import { join, relative } from 'path';
-import { MUD, packSources, packSrcFiles } from './pack-roots';
+import ts from 'typescript';
+import { MUD, mudSourceFiles, packSources, packSrcFiles, parseTs } from './pack-roots';
+import { scan, type Corpus } from './check-mixin-order';
 
 const REPO_ROOT = join(MUD, '../../../..');
 
@@ -238,12 +240,18 @@ const REPO_ROOT = join(MUD, '../../../..');
  * light walk + `Light.add` — a value-object factory/lookup, the category
  * this file's own doctrine admits, not world logic wanting a `*Logic`.
  */
-export const LIB_STATICS_CEILING = 320; // master merge (culture-language): both falls, ours −6 and theirs −1 (NameBank.fromData deleted, the catalogue constructs, D11), from 327. // sweep-2 W4: −6 — Freshness's six counted statics (killTemperatureK, killOver, inoculum, bandFor, doseFor, blendLoads) moved to MaterialLogic behind MaterialApi (D14, D41); the @internal tally fell 203 → 193 (Freshness six, ArchiveEvent four; Freshness.nowSeconds stays, D44). Was: master merge (money sweep): base 333, standing −5, money-sweep −1 (W1 −2, W7 +1 Currency.bySign) → 327. // master's: money-sweep W7 follow-up: +1 Currency.bySign — the only caller is the MQL amount grammar (api/mql/desugar, PG2), which read the whole table (lint:whole-table); the lookup belongs to the registry that owns the records, and the branch still nets −1 against master's 333. Earlier: money-sweep W1: −2, re-pinned — Currency lost faceValueOf, perCoinMass, baseDenomination, describeDenomination, stackValue and gained soleDenomination + a public denominationOf.
+// sweep-2 W11: 320 → 464 — not growth, a hole closed: the 144 statics tagged `@internal` count now (G6). The tag kept
+// them out of the ratchet, which is the dodge the owner ruled out on 2026-11-10; no static was added.
+export const LIB_STATICS_CEILING = 464; // master merge (culture-language): both falls, ours −6 and theirs −1 (NameBank.fromData deleted, the catalogue constructs, D11), from 327. // sweep-2 W4: −6 — Freshness's six counted statics (killTemperatureK, killOver, inoculum, bandFor, doseFor, blendLoads) moved to MaterialLogic behind MaterialApi (D14, D41); the @internal tally fell 203 → 193 (Freshness six, ArchiveEvent four; Freshness.nowSeconds stays, D44). Was: master merge (money sweep): base 333, standing −5, money-sweep −1 (W1 −2, W7 +1 Currency.bySign) → 327. // master's: money-sweep W7 follow-up: +1 Currency.bySign — the only caller is the MQL amount grammar (api/mql/desugar, PG2), which read the whole table (lint:whole-table); the lookup belongs to the registry that owns the records, and the branch still nets −1 against master's 333. Earlier: money-sweep W1: −2, re-pinned — Currency lost faceValueOf, perCoinMass, baseDenomination, describeDenomination, stackValue and gained soleDenomination + a public denominationOf.
 // ours: standing W6: −2 — TwitchProfile.findByTwitchUserId and KickProfile.findByKickUserId left with the profile classes; AccountLink's four finders are login machinery, class-level @internal as User's are (no rise to escape: 332 ≤ 333 counted); the slack the census held is taken in.
 // floor W1: −1 — ConvictionTally's statics went with the conviction store; HouseCount and RankedCount are built by constructors. master's ceiling: front-page-sources W4's −1 left with demand (D21r). load-on-use W4: MaturationProfile.byKey/cultureForStrain/forMaterial and FractionSchedule.byKey/forMaterial went to the catalogues. Was 338 (W3)
 
+/** ⭐ A function held in a static field: `static foo = (x) => …` is the same static under another shape. */
+const STATIC_FUNCTION =
+  /^\s*(?:public\s+)?static\s+(?:override\s+)?(?:readonly\s+)?([a-zA-Z]\w*)\s*(?::[^=]+)?=\s*(?:async\b\s*)?(?:function\b|\([^)]*\)\s*(?::[^=]+)?=>|\w+\s*=>)/;
+
 const STATIC =
-  /^\s*(?:public\s+)?static\s+(?:async\s+)?(?!readonly\b|get\b|set\b|_)([a-zA-Z]\w*)\s*[(<]/;
+  /^\s*(?:public\s+)?static\s+(?:override\s+)?(?:async\s+)?(?!readonly\b|get\b|set\b|_)([a-zA-Z]\w*)\s*[(<]/;
 
 /**
  * Statics the framework reaches **by name**, reflectively — so they can
@@ -329,9 +337,12 @@ export function exportedClasses(
 ): { cls: string; body: string; internal: boolean }[] {
   const out: { cls: string; body: string; internal: boolean }[] = [];
   const deferred = deferredExportNames(source);
-  const decl = /^(?:export\s+(?:default\s+)?)?(?:abstract\s+)?class\s+(\w+)/gm;
+  const decl =
+    /^(?:export\s+(?:default\s+)?)?(?:abstract\s+)?class\s+(\w+)|^\s+(?:return\s+)?(?:abstract\s+)?class\s+(\w+Mixin)\b/gm;
   for (const m of source.matchAll(decl)) {
-    if (!m[0].startsWith('export') && !deferred.has(m[1]!)) continue;
+    // The class a mixin factory returns: a static on it is a static on every host.
+    if (m[2]) m[1] = m[2];
+    else if (!m[0].startsWith('export') && !deferred.has(m[1]!)) continue;
     // A CLASS-level `@internal` is detected so it can be reported
     // separately. ⛔ It is not a way to leave the ceiling (owner,
     // 2026-11-10): a static's home is a catalogue or logic singleton.
@@ -373,13 +384,12 @@ export function publicStaticsOf(body: string): string[] {
 }
 
 /**
- * Split a class body's public statics into the ones that breach the
- * invariant and the ones that **declare** they do not.
+ * Split a class body's public statics into the untagged and the
+ * `@internal`.
  *
- * ⛔ `@internal` is NOT an escape (owner, 2026-11-10): the gate counts it
- * separately and prints it so a rising `declaredInternal` is a reviewable
- * fact, and tagging a static to drop it from the ceiling is the dodge
- * the ratchet exists to stop.
+ * ⛔ `@internal` is NOT an escape (owner, 2026-11-10): **both halves count
+ * toward the ceiling** since sweep-2 W11. Until then the tagged half was
+ * printed and left out, and 144 statics stood outside the ratchet.
  */
 export function statsOf(body: string): {
   surface: string[];
@@ -408,7 +418,7 @@ export function statsOf(body: string): {
           sawDocRecently = true;
         }
       } else {
-        const m = STATIC.exec(raw);
+        const m = STATIC.exec(raw) ?? STATIC_FUNCTION.exec(raw);
         if (m && !FRAMEWORK.has(m[1]!)) {
           (sawDocRecently && docIsInternal ? declaredInternal : surface).push(m[1]!);
         }
@@ -437,24 +447,108 @@ function sourceFiles(): string[] {
   return files.filter((f) => f.endsWith('.ts') && !f.includes('__tests__'));
 }
 
+/** Every public static in one file, tagged or not: `internal` is how many of them carry the tag. */
+export function countIn(source: string): { rows: Array<{ cls: string; statics: string[] }>; internal: number } {
+  const rows: Array<{ cls: string; statics: string[] }> = [];
+  let internal = 0;
+  for (const { cls, body, internal: classInternal } of exportedClasses(source)) {
+    const { surface, declaredInternal } = statsOf(body);
+    internal += declaredInternal.length + (classInternal ? surface.length : 0);
+    if (surface.length + declaredInternal.length) rows.push({ cls, statics: [...surface, ...declaredInternal] });
+  }
+  return { rows, internal };
+}
+
 function census(): { rows: StaticRow[]; internal: number } {
   const rows: StaticRow[] = [];
   let internal = 0;
   for (const file of sourceFiles()) {
-    const source = readFileSync(file, 'utf8');
-    for (const { cls, body, internal: classInternal } of exportedClasses(source)) {
-      if (cls.endsWith('Api')) continue;
-      const { surface, declaredInternal } = statsOf(body);
-      internal += declaredInternal.length;
-      if (classInternal) {
-        internal += surface.length;
-        continue;
-      }
-      if (surface.length) rows.push({ file: relative(REPO_ROOT, file), cls, statics: surface });
-    }
+    const counted = countIn(readFileSync(file, 'utf8'));
+    internal += counted.internal;
+    for (const r of counted.rows) rows.push({ file: relative(REPO_ROOT, file), ...r });
   }
   rows.sort((a, b) => b.statics.length - a.statics.length || a.cls.localeCompare(b.cls));
   return { rows, internal };
+}
+
+/** A tag that says why: `@internal — <three words or more>`. */
+export function isReasoned(doc: string): boolean {
+  const text = doc
+    .replace(/^\/\*\*|\*\/$/g, '')
+    .split('\n')
+    .map((l) => l.replace(/^\s*\*?\s?/, ''))
+    .join(' ');
+  const m = /@internal\s+—\s+([^@]*)/.exec(text);
+  return m !== null && (m[1]!.match(/[\w'`.]+/g) ?? []).length >= 3;
+}
+
+/**
+ * ⭐ Every public method that hides from the docs without saying why: an
+ * `@internal` tag with no reason on a Stuff or mixin class's method (which
+ * an author finds on the object and then cannot look up), and a public
+ * `_`-named static with no reasoned tag anywhere — a leading underscore
+ * takes a static out of the count above, so it must say what earned it.
+ */
+export function unreasonedIn(
+  file: string,
+  source: string,
+  isStuff: (file: string, cls: string) => boolean,
+): Array<{ line: number; name: string }> {
+  const sf = parseTs(file, source);
+  const out: Array<{ line: number; name: string }> = [];
+  const visit = (n: ts.Node, factory: boolean): void => {
+    const inFactory = factory || (ts.isFunctionDeclaration(n) && /Mixin$/.test(n.name?.text ?? ''));
+    if (ts.isClassLike(n)) {
+      const stuff = inFactory || (n.name !== undefined && isStuff(file, n.name.text));
+      const said = new Set<string>(); // an overload set documents itself once
+      for (const m of n.members) {
+        if (!ts.isMethodDeclaration(m) && !ts.isGetAccessor(m) && !ts.isSetAccessor(m)) continue;
+        const flags = ts.getCombinedModifierFlags(m);
+        if (flags & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected)) continue;
+        const name = m.name.getText(sf);
+        // Trailing ranges too: a tag on the line of the brace or member before it is this member's.
+        const at = m.getFullStart();
+        const doc = [...(ts.getTrailingCommentRanges(source, at) ?? []), ...(ts.getLeadingCommentRanges(source, at) ?? [])]
+          .map((r) => source.slice(r.pos, r.end))
+          .filter((d) => d.startsWith('/**'))
+          .at(-1);
+        const tagged = doc !== undefined && /(^|\n)\s*(\/\*\*|\*)?\s*@internal\b/.test(doc);
+        if (tagged && isReasoned(doc)) {
+          said.add(name);
+          continue;
+        }
+        const underscored = (flags & ts.ModifierFlags.Static) !== 0 && /^_[a-z]/.test(name) && !said.has(name);
+        if ((tagged && stuff) || underscored) {
+          out.push({ line: sf.getLineAndCharacterOfPosition(m.getStart(sf)).line + 1, name });
+        }
+      }
+    }
+    ts.forEachChild(n, (c) => visit(c, inFactory));
+  };
+  visit(sf, false);
+  return out;
+}
+
+/** Does a class descend from `Stuff`, by the `extends` links? */
+export function stuffTest(corpus: Corpus): (file: string, cls: string) => boolean {
+  return (file, cls) => {
+    let ref: { file: string; name: string } | null = { file, name: cls };
+    for (let hops = 0; ref && hops < 40; hops++) {
+      if (/lib\/stuff\/Stuff\.ts$/.test(ref.file)) return true;
+      ref = corpus.bases.get(`${ref.file}#${ref.name}`)?.baseRef ?? null;
+    }
+    return false;
+  };
+}
+
+function unreasoned(): string[] {
+  const files = mudSourceFiles().map(({ file, owner }) => ({ file, owner, text: readFileSync(file, 'utf8') }));
+  const isStuff = stuffTest(scan(files, MUD, { everyClass: true }));
+  return files
+    .filter((f) => !/mud\/api\//.test(f.file) && /@internal|static\s+(async\s+)?_/.test(f.text))
+    .flatMap((f) =>
+      unreasonedIn(f.file, f.text, isStuff).map((u) => `${relative(REPO_ROOT, f.file)}:${u.line}  ${u.name}`),
+    );
 }
 
 function main(): void {
@@ -469,8 +563,19 @@ function main(): void {
       console.log(`    ${r.file}`);
     }
     console.log(`\n${total} public statics in total`);
-    console.log(`${internal} more are declared @internal (dropped by TypeDoc)`);
+    console.log(`${internal} of them are declared @internal (dropped by TypeDoc, counted here)`);
     return;
+  }
+
+  const silent = unreasoned();
+  if (silent.length > 0) {
+    console.error(
+      `\n✖ lint:lib-statics — ${silent.length} public method(s) hidden without a reason. A tag reads only ` +
+        `as \`@internal — <why nobody outside may call it>\`; a public \`_\` static carries one too. ⛔ If ` +
+        `there is no reason to write, the method is on the wrong class: move it, or make it private.\n`,
+    );
+    for (const u of silent) console.error(`  ${u}`);
+    process.exit(1);
   }
 
   if (total > LIB_STATICS_CEILING) {
@@ -486,7 +591,7 @@ function main(): void {
         `    only lib/ + platform/idea/api/ call it -> it is NOT author ` +
         `surface, and it still moves: a lookup to its family's catalogue ` +
         `singleton, a computation about the world to a logic singleton\n\n` +
-        `  ⛔ Never meet this gate by tagging @internal, by turning the ` +
+        `  ⛔ Never meet this gate by tagging @internal (it counts), by turning the ` +
         `static into an instance method, or by raising the ceiling ` +
         `without the owner: a falling count is not the deliverable, the ` +
         `reason is.\n\n` +
@@ -512,7 +617,7 @@ function main(): void {
 
   console.log(
     `✔ lint:lib-statics — ${total} public static(s) on non-Api classes ` +
-      `(ceiling ${LIB_STATICS_CEILING}); ${internal} declared @internal.`,
+      `(ceiling ${LIB_STATICS_CEILING}); ${internal} of them declared @internal.`,
   );
 }
 
