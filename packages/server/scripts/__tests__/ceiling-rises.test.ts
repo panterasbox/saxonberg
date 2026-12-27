@@ -59,6 +59,35 @@ describe('ceiling-rises — what a rise is', () => {
     expect(risesIn(GATE, [''], ceiling(9))).toEqual([]);
   });
 
+  it.each([
+    ['a ceiling written as a sum', ceiling(4), 'const THING_CEILING = 4 + 1;\n'],
+    ['a ceiling moved behind another name', ceiling(4), 'const THING_CEILING = BASE;\nconst BASE = 9;\n'],
+    ['a ceiling renamed and raised', ceiling(4), 'const THING_LIMIT = 5;\n'],
+    ['an entry in an inline Set', "const EXEMPT = new Set<string>(['a']);\n", "const EXEMPT = new Set<string>(['a', 'b']);\n"],
+    ['an entry in an inline Map', "const EXEMPT_METHODS = new Map<string, string>([['a', 'x, y']]);\n", "const EXEMPT_METHODS = new Map<string, string>([['a', 'x, y'], ['b', 'z']]);\n"],
+    ['an entry in an inline list of records', "export const ALLOWLIST: Entry[] = [\n  { file: 'a', n: 1 }, // one\n];\n", "export const ALLOWLIST: Entry[] = [\n  { file: 'a', n: 1 }, // one\n  { file: 'b', n: 1 },\n];\n"],
+    ['a count inside an inline list', "const ALLOWLIST = [{ file: 'a', count: 1 }];\n", "const ALLOWLIST = [{ file: 'a', count: 2 }];\n"],
+    ['an entry in the list a ceiling is the length of', "const ROOMS = ['a'];\nconst R_CEILING = ROOMS.length;\n", "const ROOMS = ['a', 'b'];\nconst R_CEILING = ROOMS.length;\n"],
+  ])('%s is a rise (W11)', (_n, before, after) => {
+    expect(risesIn(GATE, [before], after)).toHaveLength(1);
+    expect(risesIn(GATE, [after], after)).toEqual([]);
+  });
+
+  it('a ceiling renamed at its number, or deleted with its rule, is not', () => {
+    expect(risesIn(GATE, [ceiling(4)], 'const OTHER_CEILING = 4;\n')).toEqual([]);
+    expect(risesIn(GATE, [ceiling(4)], 'const LINES = 2;\n')).toEqual([]);
+    expect(risesIn(GATE, ["const EXEMPT = new Set(['a', 'b']);\n"], "const EXEMPT = new Set(['a']); // 'b', 'c'\n")).toEqual([]);
+  });
+
+  it('a list deleted beside a new one that repeats it is the same list, renamed', () => {
+    const change = (path: string, before: string | null, after: string | null) => ({ path, befores: [before], after });
+    const NEXT = 'packages/server/scripts/thing-baseline.txt';
+    const old = change(LIST, 'src/a.ts 3\nsrc/b.ts 1\n', null);
+    expect(judge([old, change(NEXT, null, 'src/a.ts 4\nsrc/b.ts 1\n')]).rises).toHaveLength(1);
+    expect(judge([old, change(NEXT, null, 'src/a.ts 3\n')]).rises).toEqual([]);
+    expect(judge([old, change(NEXT, null, 'lib/x.ts#X 9\n')]).rises).toEqual([]);
+  });
+
   it('in a merge, a value rises only past BOTH parents', () => {
     expect(risesIn(GATE, [ceiling(4), ceiling(6)], ceiling(6))).toEqual([]);
     expect(risesIn(GATE, [ceiling(4), ceiling(6)], ceiling(7))).toHaveLength(1);

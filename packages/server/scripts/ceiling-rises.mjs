@@ -30,8 +30,17 @@
  *     four recommendations"*). Any other line is keyed by its text with the
  *     numbers taken out.
  *
+ *   - an exemption list written INSIDE a gate script (a constant named
+ *     `…ALLOW…`, `…EXEMPT…`, `…SANCTIONED…`, `…IGNORED…`, `…SKIP…`,
+ *     `…KNOWN…`, `…FRAMEWORK…` or `…READERS`) that holds more entries (W11;
+ *     asked of a commit only when the commit before it already carried this
+ *     rule, so nobody is judged by a rule they could not read).
+ *
  * A file or a constant that did not exist before is not a rise: a new
- * gate's first baseline is its census. In a merge a value rises only if it
+ * gate's first baseline is its census. ⚠ Unless it took the place of one
+ * (W11): a ceiling that is no longer a plain number (`4 + 1`), one renamed to
+ * a bigger number, and a list deleted beside a new one that says more are
+ * each the old limit, raised. In a merge a value rises only if it
  * exceeds BOTH parents'.
  *
  * ## The rule
@@ -40,6 +49,11 @@
  * above) and its message carries a line
  *
  *     Owner: "<the owner's words approving it>"
+ *
+ * ⚠ What it cannot see: a quote nobody said, a gate edited to look away, a
+ * list deleted in one commit and written again in another, and a limit held
+ * in a script that is not a `check-*.ts`. A person reads the diff of
+ * `packages/server/scripts/` at `/finalize` for those.
  *
  * ## Where it runs
  *
@@ -70,6 +84,91 @@ export function isLimitFile(path) {
 /** A file a ceiling commit may carry. */
 export function isGateFile(path) {
   return isGateScript(path) || isLimitFile(path);
+}
+
+/** Every ceiling's name in a script, a plain number or not. */
+const CEILING_NAME_RE = /\bconst\s+([A-Z][A-Z0-9_]*_(?:CEILING|BASELINE))\b\s*(?::[^=\n]+)?=\s*([^;\n]*)/g;
+/** Any other upper-case number a script declares. */
+const NUMBER_RE = /\bconst\s+([A-Z][A-Z0-9_]*)\b\s*(?::[^=\n]+)?=\s*([0-9][0-9_]*)\s*;/g;
+const EXEMPTION_RE =
+  /\bconst\s+([A-Z0-9_]*(?:ALLOW|EXEMPT|SANCTIONED|IGNORED|SKIP|KNOWN|FRAMEWORK|READERS)[A-Z0-9_]*)\b[^=\n]*=\s*(?:new\s+(?:Set|Map)(?:<[^=]*?>)?\s*\(\s*)?([[{])/g;
+
+/** Ceilings whose value is an expression: `X_CEILING = 4 + 1`. */
+export function computedCeilings(text) {
+  const out = new Map();
+  for (const m of text.matchAll(CEILING_NAME_RE)) {
+    const value = m[2].replace(/\/[/*].*$/, "").trim();
+    if (/^[0-9][0-9_]*$/.test(value) || value === "") continue;
+    out.set(m[1], value);
+  }
+  return out;
+}
+
+/** How many top-level entries the bracket at `open` holds, reading past strings and comments. */
+function entriesAt(text, open) {
+  return walkBracket(text, open).entries;
+}
+
+/** Where the bracket at `open` closes. */
+function closeOf(text, open) {
+  return walkBracket(text, open).end;
+}
+
+function walkBracket(text, open) {
+  let depth = 0;
+  let entries = 0;
+  let filled = false;
+  for (let i = open; i < text.length; i++) {
+    const c = text[i];
+    if (c === "/" && text[i + 1] === "/") {
+      i = text.indexOf("\n", i);
+      if (i < 0) break;
+      continue;
+    }
+    if (c === "/" && text[i + 1] === "*") {
+      i = text.indexOf("*/", i) + 1;
+      if (i <= 0) break;
+      continue;
+    }
+    if (c === '"' || c === "'" || c === "`") {
+      filled = true;
+      for (i++; i < text.length && text[i] !== c; i++) if (text[i] === "\\") i++;
+      continue;
+    }
+    if (c === "[" || c === "{" || c === "(") {
+      if (depth > 0) filled = true;
+      depth++;
+    } else if (c === "]" || c === "}" || c === ")") {
+      depth--;
+      if (depth === 0) return { entries: entries + (filled ? 1 : 0), end: i };
+    } else if (c === "," && depth === 1) {
+      if (filled) entries++;
+      filled = false;
+    } else if (depth > 0 && !/\s/.test(c)) filled = true;
+  }
+  return { entries, end: text.length };
+}
+
+/**
+ * `NAME → size` for every exemption list written inside a script — the named
+ * kinds, and any list a computed ceiling is the length of (`X_CEILING =
+ * ROOMS.length`). A size is its entries plus every `count: n` they carry.
+ */
+export function exemptionsOf(text) {
+  const out = new Map();
+  const add = (name, open) => {
+    const end = closeOf(text, open);
+    const counts = [...text.slice(open, end).matchAll(/\bcount:\s*(\d+)/g)].reduce((n, m) => n + Number(m[1]), 0);
+    out.set(name, entriesAt(text, open) + counts);
+  };
+  for (const m of text.matchAll(EXEMPTION_RE)) add(m[1], m.index + m[0].length - 1);
+  for (const value of computedCeilings(text).values()) {
+    for (const [name] of value.matchAll(/\b[A-Z][A-Z0-9_]+\b/g)) {
+      const at = new RegExp(`\\bconst\\s+${name}\\b[^=\\n]*=\\s*([[{])`).exec(text);
+      if (at && !out.has(name)) add(name, at.index + at[0].length - 1);
+    }
+  }
+  return out;
 }
 
 /** `NAME → number` for every ceiling or baseline constant in a script. */
@@ -135,7 +234,7 @@ function siteSurplus(then, now) {
  * The rises in one file: `after` against every parent's text (`null` where
  * the file does not exist in that parent).
  */
-export function risesIn(path, befores, after) {
+export function risesIn(path, befores, after, { exemptions = true } = {}) {
   if (after === null) return [];
   const present = befores.filter((b) => b !== null);
   if (present.length === 0) return []; // a new file: its census, not a rise
@@ -147,6 +246,26 @@ export function risesIn(path, befores, after) {
       const known = thens.filter((t) => t.has(name));
       if (known.length > 0 && known.every((t) => value > t.get(name))) {
         rises.push(`${path}: ${name} ${Math.max(...known.map((t) => t.get(name)))} → ${value}`);
+      }
+    }
+    for (const [name, value] of computedCeilings(after)) {
+      if (thens.every((t) => t.has(name)) && present.every((b) => !computedCeilings(b).has(name))) {
+        rises.push(`${path}: ${name} is no longer a plain number (${value})`);
+      }
+    }
+    // A ceiling gone from a script that stays, beside a new and bigger number: renamed and raised.
+    const numbers = [...after.matchAll(NUMBER_RE)].map((m) => [m[1], Number(m[2].replace(/_/g, ""))]);
+    for (const [name, value] of thens[0]) {
+      if (now.has(name) || computedCeilings(after).has(name) || !thens.every((t) => t.has(name))) continue;
+      const heir = numbers.find(([n, v]) => v > value && present.every((b) => !new RegExp(`\\b${n}\\b`).test(b)));
+      if (heir) rises.push(`${path}: ${name} ${value} is gone and ${heir[0]} ${heir[1]} is new`);
+    }
+    if (exemptions) {
+      const was = present.map(exemptionsOf);
+      for (const [name, count] of exemptionsOf(after)) {
+        if (was.every((t) => t.has(name) && count > t.get(name))) {
+          rises.push(`${path}: ${name} exempts ${count}, from ${Math.max(...was.map((t) => t.get(name)))}`);
+        }
       }
     }
   } else if (isLimitFile(path)) {
@@ -172,9 +291,33 @@ export function risesIn(path, befores, after) {
   return rises;
 }
 
+/**
+ * A list or gate written new beside one deleted took its place: read it
+ * against the one it replaced, so a new name is not a new census.
+ */
+function withPredecessors(changes) {
+  const gone = changes.filter((c) => c.after === null && c.befores.some((b) => b !== null));
+  return changes.map((c) => {
+    if (c.after === null || c.befores.some((b) => b !== null)) return c;
+    const alike = gone.filter((g) => (isLimitFile(c.path) && isLimitFile(g.path)) || (isGateScript(c.path) && isGateScript(g.path)));
+    // Only the one it repeats: most of the old lines are in the new text.
+    const heirOf = alike.find((g) => {
+      const lines = g.befores.find((b) => b !== null).split("\n").map(bare).filter((l) => l.length > 3);
+      const mine = new Set(c.after.split("\n").map(bare));
+      return lines.length > 0 && lines.filter((l) => mine.has(l)).length * 2 >= lines.length;
+    });
+    return heirOf ? { ...c, befores: heirOf.befores } : c;
+  });
+}
+
+/** A line with its numbers taken out. */
+function bare(line) {
+  return line.replace(/\d+/g, "#").trim();
+}
+
 /** The decision for one commit's changes. */
-export function judge(changes, message) {
-  const rises = changes.flatMap((c) => risesIn(c.path, c.befores, c.after));
+export function judge(changes, message, opts = {}) {
+  const rises = withPredecessors(changes).flatMap((c) => risesIn(c.path, c.befores, c.after, opts));
   const errors = [];
   if (rises.length > 0) {
     const others = changes.map((c) => c.path).filter((p) => !isGateFile(p));
@@ -249,7 +392,9 @@ function main(argv) {
     const shas = (git(["rev-list", "--no-merges", "--reverse", `${base}..HEAD`]) ?? "").split("\n").filter(Boolean);
     let failed = 0;
     for (const sha of shas) {
-      const verdict = judge(commitChanges(sha), git(["log", "-1", "--format=%B", sha]) ?? "");
+      // The exemption-list rule binds a commit whose parent already carried it.
+      const exemptions = (show(`${sha}^`, `${SCRIPTS}ceiling-rises.mjs`) ?? "").includes("export function exemptionsOf");
+      const verdict = judge(commitChanges(sha), git(["log", "-1", "--format=%B", sha]) ?? "", { exemptions });
       if (verdict.errors.length > 0) {
         failed += 1;
         report(`commit ${sha.slice(0, 10)}`, verdict);
