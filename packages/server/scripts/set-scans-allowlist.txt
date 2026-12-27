@@ -219,7 +219,6 @@ D1 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | snapshotCen
 M1 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | captureAtShutdownImpl | findByMixin | LEGIT | shutdown capture of every persistable
 M1 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | preloadTreeMarshallers | getDeepContents | LEGIT | persistence hook: one host's own deep contents before capture
 M3 | packages/server/src/mud/platform/idea/api/PersistableLogic.ts | assertUniqueKey | KeyedHosts.all() | FP | KeyedHosts pair index (row,key)
-M1 | packages/server/src/mud/platform/idea/api/PlayerLogic.ts | PlayerLogic.activeMemberCount | connectedAvatars | sweep-2 | census WARM; plan K/Q table; keep: keep an active-member set/count updated on connect + avatar save
 M1 | packages/server/src/mud/platform/idea/api/PresenceLogic.ts | fanImpl | connectedAvatars | LEGIT | presence fan-out to every connected viewer
 M1 | packages/server/src/mud/platform/idea/api/PresenceLogic.ts | onlineImpl | connectedAvatars | FP | forwarder to PlayerApi.connectedAvatars (see PlayerLogic:592)
 D3 | packages/server/src/mud/platform/idea/api/RecordLogic.ts | RecordLogic.wipe | PersistApi.find(?) | LEGIT | nightly record wipe sweep

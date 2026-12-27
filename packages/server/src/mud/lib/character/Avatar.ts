@@ -998,6 +998,24 @@ export default abstract class Avatar extends AvatarBase {
     // Explicit self-key (D1); a keyless capture would also reuse the stashed
     // key set at login, but pass it for clarity and independence from order.
     await PersistableApi.capture(this, this.getIdentityPath() ?? undefined);
+    if (this.shouldPersist()) this.noteRecorded();
+  }
+
+  /**
+   * Has this body written its record since it came into the world? Until it
+   * has — the first minutes of a session, a guest always — the record says
+   * nothing of the person being here (`PlayerApi.activeMemberCount`).
+   */
+  private recorded = false;
+
+  public isRecorded(): boolean {
+    return this.recorded;
+  }
+
+  private noteRecorded(): void {
+    if (this.recorded) return;
+    this.recorded = true;
+    KeptApi.touch(this);
   }
 
   /**

@@ -9,6 +9,7 @@
 import '../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { KeptApi, type KeptDeclaration } from '../kept';
+import { PersistApi } from '../persist';
 import { PlayerApi } from '../player';
 import { ConnectionApi } from '../connection';
 import { SandboxApi } from '../sandbox';
@@ -150,6 +151,31 @@ describe('who is online', () => {
     StuffApi.destruct(ada);
     line().transferTo(person('p-ada', 'Ada'));
     expect(online()).toEqual(['Zed', 'Cy', 'Ada']);
+    await recount();
+  });
+
+  it('⭐ only somebody who has not saved this session is asked about when the active are counted', async () => {
+    vi.spyOn(PersistableApi, 'capture').mockResolvedValue(undefined);
+    const asked: unknown[] = [];
+    vi.spyOn(PersistApi, 'count').mockImplementation(async (_c, q) => {
+      const scope = (q as { scope: { $in?: string[] } }).scope;
+      if (scope.$in === undefined) return 2; // written lately, whoever is on
+      asked.push(scope.$in);
+      return 0; // none of those asked about
+    });
+    const ada = person('p-ada', 'Ada');
+    const bo = person('p-bo', 'Bo');
+    line().transferTo(ada);
+    line().transferTo(bo);
+    expect(await PlayerApi.activeMemberCount()).toBe(4);
+    vi.mocked(ada.save).mockRestore();
+    await ada.save();
+    expect(await PlayerApi.activeMemberCount()).toBe(3);
+    expect(asked).toEqual([
+      [Avatar.getTemplatePath('p-ada'), Avatar.getTemplatePath('p-bo')],
+      [Avatar.getTemplatePath('p-bo')],
+    ]);
+    expect(online(), 'still on the line').toEqual(['Ada', 'Bo']);
     await recount();
   });
 

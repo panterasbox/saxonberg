@@ -168,6 +168,9 @@ function daysDial(key: string, floor: number): number {
 /** Who may read this logic's keepers: this logic, whose Api answers everybody else. */
 const PlayerLogicReads = SecurityPolicies.FromModule('/platform/idea/api/PlayerLogic#PlayerLogic');
 
+/** The key of the online whose record has not been written since they came in. */
+const UNRECORDED = 'unrecorded';
+
 /** The slot-holding bodies under one of `PlayerLogic.BODIES`' keys. */
 function bodiesUnder(key: string): Avatar[] {
   return [...KeptApi.members(PlayerLogic.BODIES, key)] as Avatar[];
@@ -237,11 +240,13 @@ export class PlayerLogic extends ApiLogic {
 
   /**
    * ⭐⭐ **Who is online** (sweep-2 K2) — the one answer: every slot-holding
-   * body with a live connection, under `''` and `name:<lower case name>`. A
+   * body with a live connection, under `''`, `name:<lower case name>` and,
+   * until its record is written this session, {@link UNRECORDED}. A
    * linkdead body is not online; a parked one is while its player is on the
    * line in the circle. Kept by what changes it: a connection taken or
    * dropped, the slot swapped, the body parked or unparked, its player going
-   * on or off the line in a circle (`Avatar.noticePlayerElsewhere`), a rename.
+   * on or off the line in a circle (`Avatar.noticePlayerElsewhere`), a rename,
+   * its first save.
    */
   static readonly ONLINE: KeptDeclaration<Stuff> = {
     name: 'player.online',
@@ -249,10 +254,10 @@ export class PlayerLogic extends ApiLogic {
     feed: {
       kind: 'derived',
       from: Mixins.Player,
-      reads: ['HasInteractiveMixin.interactives', 'Avatar.parked', 'Avatar.slotHeld', 'NamedMixin.name'],
+      reads: ['HasInteractiveMixin.interactives', 'Avatar.parked', 'Avatar.slotHeld', 'Avatar.recorded', 'NamedMixin.name'],
       keysOf: (body) =>
         body instanceof Avatar && body.holdsSlot() && body.isConnected()
-          ? ['', `name:${(body.getName() ?? '').toLowerCase()}`]
+          ? ['', `name:${(body.getName() ?? '').toLowerCase()}`, ...(body.isRecorded() ? [] : [UNRECORDED])]
           : [],
     },
     lifetime: 'live',
@@ -375,22 +380,26 @@ export class PlayerLogic extends ApiLogic {
    * See {@link PlayerApi.activeMemberCount}: every avatar whose snapshot was
    * written inside the short clock (economic bootstrap D16), and the online
    * whose snapshot is older or not yet written. Two counts over
-   * `holder_snapshots`' own indexes: nothing is fetched.
+   * `holder_snapshots`' own indexes: nothing is fetched. ⭐ Only somebody
+   * online who has not saved this session can be the second (a session's
+   * saves are minutes apart, the clock is days), so only they are asked about.
    */
   @CallSecurity(PlayerApiCallers)
   public async activeMemberCount(): Promise<number> {
-    const online = this.connectedAvatars().map((a) => a.getIdentityPath()).filter((k): k is string => k !== null);
+    const unwritten = [...KeptApi.members(PlayerLogic.ONLINE, UNRECORDED)]
+      .map((a) => a.getIdentityPath())
+      .filter((k): k is string => k !== null);
     const writtenAt = { $gt: nowMs() - daysDial(AppSettingKeys.estateDormantAfterDays, 30) * DAY_MS };
     try {
       const recent = await PersistApi.count(Collections.HolderSnapshots, {
         writtenAt,
         scope: { $gte: AVATAR_IDENTITY_PREFIX, $lt: `${AVATAR_IDENTITY_PREFIX.slice(0, -1)}0` },
       });
-      const counted = await PersistApi.count(Collections.HolderSnapshots, { scope: { $in: online }, writtenAt });
-      return recent + (online.length - counted);
+      const counted = await PersistApi.count(Collections.HolderSnapshots, { scope: { $in: unwritten }, writtenAt });
+      return recent + (unwritten.length - counted);
     } catch {
       // @quiet persistence offline (a unit fixture): the online set is the count.
-      return online.length;
+      return KeptApi.countOf(PlayerLogic.ONLINE);
     }
   }
 
