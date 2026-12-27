@@ -1644,6 +1644,14 @@ bar lulls."*
 - **It gives the barback a close:** the last stretch of a shift is filling everything for the next hand.
 - ⚠ **Needed:** a roster change that waits for a lull (no order waiting), and the stock read at the change.
 
-**Resume at:** what is left of the list: calling Dave to trouble (10) and showing the new kid (13). Bringing people in (8)
-is talked through above; the count and the order (12) ships.
+**Calling Dave [the owner].** *"I thought there was a bell or something. he's just in the next room dont' overthink it."*
+**A bell behind the bar: ring it and Dave comes out.** ⚠ No bell exists. Staff can already call him out (the `call-out`
+dialogue effect, when a player asks a bartender about work), but only an NPC may; the bell gives the same call to
+whoever has the bar.
+
+**Showing the new kid (13):** talked through above (he shows you, you do it while he watches, you do it alone). The first
+time somebody is hired under you, you are the one showing.
+
+**All thirteen duties are talked through.** What the build needs is each **Needed** line above, with *An order goes to a
+person* as its first piece.
 
