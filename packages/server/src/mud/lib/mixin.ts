@@ -409,8 +409,10 @@ export const Mixins = {
   Tearable: 'TearableMixin',
   // Displays game-time — a pocket watch, a clock tower, a sundial.
   Timekeeping: 'TimekeepingMixin',
-  // The windable/drifting clockwork inside a mechanical timepiece.
-  MechanicalMovement: 'MechanicalMovementMixin',
+  // Keeps its own time, and so goes wrong — a watch, a clock tower with works.
+  ClockDrifting: 'ClockDriftingMixin',
+  // Runs down until it is wound — a watch, a music box.
+  Windable: 'WindableMixin',
   // Goes off when what it was asked for comes due: a span run down, an hour come round.
   Reminding: 'RemindingMixin',
   // Counts up from a start.

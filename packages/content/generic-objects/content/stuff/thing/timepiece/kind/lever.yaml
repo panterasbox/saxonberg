@@ -3,11 +3,10 @@
 # out by minutes. Its plain steel spring still loses in the warm and gains in
 # the cold.
 #
-# ABSTRACT: a kind of movement, not a thing. The figures are the verge's own
-# (`timepiece/kind/verge`), seconds a day.
+# ABSTRACT: a kind of movement, not a thing, so it names no case. The figures
+# are the ones the verge states (`timepiece/kind/verge`), seconds a day.
 abstract: true
 extends: /stuff/thing/kind/timepiece
-class: /platform/thing/Wristwatch
 data:
   beatError: 20
   tempCoeff: -11

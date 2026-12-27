@@ -1645,7 +1645,8 @@ a manifest declares which, so the script still says).
 - `mud/lib/employment/Offstage.ts` (`OffstageMixin`, the off-shift
   parking role) + `mud/platform/place/Offstage.ts` (the clonable every
   venue's `offstage` row names — both retired 2026-11-24,
-  persistence-model D15); `mud/lib/time/MechanicalMovement.ts`;
+  persistence-model D15); the clockwork (now
+  `mud/lib/time/{ClockDrifting,Windable}.ts`);
   the commons classes `mud/platform/thing/{CraftVessel,GradedReceptacle,
   NeonSign,CocktailShaker,TipJar,Menu}.ts` — the wave-4b graduations.
 - `mud/lib/paths.ts` — `NON_TEMPLATE_DIRS` (the fixed dirs; the
@@ -1804,7 +1805,7 @@ cocktail recipes) and cooking's second pass rides along —
 `lib/employment` (`OffstageMixin` + the concrete
 `platform/place/Offstage`; both venues' casts park through it, the
 hearthworks gaining an `offstage` row — and the `shifts` brain it gained here was retired onto the roster tick by MR !316),
-`MechanicalMovement` → `lib/time`, and the composition-only classes
+the clockwork → `lib/time` (now `ClockDrifting` and `Windable`), and the composition-only classes
 (`CraftVessel`, `GradedReceptacle`, `NeonSign`, `CocktailShaker`,
 `TipJar`, the three menus collapsed to ONE `Menu`) → `platform/thing/`
 (`CocktailShaker` went on to `trade-hospitality` in thing-rows W3).

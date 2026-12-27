@@ -77,6 +77,8 @@ import type { Lockable } from '../lib/boundary/Lockable';
 import type { Foldable } from '../lib/slot/Foldable';
 import type { Tearable } from '../lib/material/Tearable';
 import type { Timekeeping } from '../lib/time/Timekeeping';
+import type { ClockDrifting } from '../lib/time/ClockDrifting';
+import type { Windable } from '../lib/time/Windable';
 import type { Reminding } from '../lib/time/Reminding';
 import type { Stopwatch } from '../lib/time/Stopwatch';
 import type { CartesianCoordinates } from '../lib/place/CartesianCoordinates';
@@ -1417,6 +1419,18 @@ export class MixinApi {
 
   public static isTimekeeping(obj: Stuff): obj is Stuff & Timekeeping {
     return this.hasMixin(obj, Mixins.Timekeeping);
+  }
+
+  /** Keeps its own time, and so goes wrong. */
+  @CallSecurity(SecurityPolicies.Public)
+  public static isClockDrifting(obj: Stuff): obj is Stuff & ClockDrifting {
+    return this.hasMixin(obj, Mixins.ClockDrifting);
+  }
+
+  /** Runs down until it is wound. */
+  @CallSecurity(SecurityPolicies.Public)
+  public static isWindable(obj: Stuff): obj is Stuff & Windable {
+    return this.hasMixin(obj, Mixins.Windable);
   }
 
   /** Goes off when what it was asked for comes due: a span run down, or an hour. */

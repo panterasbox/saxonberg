@@ -327,9 +327,9 @@ afterAll(async () => {
 /* ───────────────── steps 1–5: `source::verb` ───────────────── */
 
 const WATCH = '/world/testbed/thing/timepiece/pocket-watch';
-/** The mainspring of a watch, in seconds; `null` until it is first wound. */
+/** What is left of a watch's winding, in seconds; `null` until it first goes. */
 const spring = (s: Session, id: string): Promise<number | null> =>
-  ev<number | null>(s, `((w) => { const r = w.getReserve('mainspring'); return r ? r.current.rawValue() : null; })(${byId(id)})`);
+  ev<number | null>(s, `((w) => { const r = w.getReserve('winding'); return r ? r.current.rawValue() : null; })(${byId(id)})`);
 const notesOf = (r: CommandResult): string =>
   JSON.stringify(r.notes.map((n) => [n.kind, (n as { reason?: string }).reason ?? null]));
 const reasonOf = (r: CommandResult): string | null =>

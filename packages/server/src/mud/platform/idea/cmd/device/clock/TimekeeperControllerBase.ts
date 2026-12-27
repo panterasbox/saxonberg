@@ -9,10 +9,9 @@ import { CommandController } from '../../../../../lib/command/CommandController'
 import type { CommandContext, CommandModel } from '../../../../../api/command';
 import type { MqlOneResult } from '../../../../../api/mql';
 import { MixinApi } from '../../../../../api/mixin';
-import { Mixins } from '../../../../../lib/mixin';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
 import type { Reminding, ReminderKind } from '../../../../../lib/time/Reminding';
-import type { MechanicalMovement } from '../../../../../lib/time/MechanicalMovement';
+import type { ClockDrifting } from '../../../../../lib/time/ClockDrifting';
 
 export interface TimekeeperModel extends CommandModel {
   /** `with <timekeeper>`. */
@@ -38,9 +37,9 @@ export abstract class TimekeeperControllerBase<M extends TimekeeperModel> extend
     return this.timekeepers(model, context, (it): it is Stuff & Reminding => MixinApi.isReminding(it) && it.canKeep(kind));
   }
 
-  /** The truest movement first; what has none keeps time as it is, and comes before them. */
+  /** The truest first; what keeps no time of its own cannot go wrong, and comes before them. */
   private byExactness(things: readonly Stuff[]): Stuff[] {
-    const goes = (it: Stuff): it is Stuff & MechanicalMovement => MixinApi.hasMixin(it, Mixins.MechanicalMovement);
+    const goes = (it: Stuff): it is Stuff & ClockDrifting => MixinApi.isClockDrifting(it);
     const worse = (a: Stuff, b: Stuff): boolean => goes(a) && (!goes(b) || a.isFurtherOutThan(b));
     return [...things].sort((a, b) => (worse(a, b) ? 1 : worse(b, a) ? -1 : 0));
   }

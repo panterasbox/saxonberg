@@ -4,7 +4,7 @@
  * Sets a reachable mechanical timepiece's hands to an explicit time
  * (24-hour `HH:MM`). There is no clock to sync to — the player reads the
  * tower and dials it in by hand, which is exactly why the movement
- * drifts. `MechanicalMovementMixin` (lib/time) offers the verb, and the
+ * drifts. `ClockDriftingMixin` (lib/time) offers the verb, and the
  * controller narrows its target on the same mixin. Rejects a missing target
  * and an unparseable time.
  */
@@ -13,12 +13,11 @@ import { CommandController } from '../../../../lib/command/CommandController';
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import { MqlApi, type MqlOneResult } from '../../../../api/mql';
 import { MixinApi } from '../../../../api/mixin';
-import { Mixins } from '../../../../lib/mixin';
 import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
 import { Time } from '../../../../lib/time/Time';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
-import type { MechanicalMovement } from '../../../../lib/time/MechanicalMovement';
+import type { ClockDrifting } from '../../../../lib/time/ClockDrifting';
 
 interface AdjustModel extends CommandModel {
   target?: MqlOneResult;
@@ -54,12 +53,11 @@ export default class AdjustController extends CommandController<AdjustModel> {
       return;
     }
 
-    const movement = MqlApi.effectiveTarget(
+    const timepiece = MqlApi.effectiveTarget(
       target,
-      (s): s is Stuff & MechanicalMovement =>
-        MixinApi.hasMixin(s, Mixins.MechanicalMovement),
+      (s): s is Stuff & ClockDrifting => MixinApi.isClockDrifting(s),
     );
-    if (!movement) {
+    if (!timepiece) {
       MessageApi.scene(commandGiver)
         .topic('act.deed')
         .toSelf(Mml.compose`You can't adjust that.`)
@@ -91,15 +89,15 @@ export default class AdjustController extends CommandController<AdjustModel> {
       return;
     }
 
-    movement.setTime(time.minutes);
+    timepiece.setTime(time.minutes);
 
     MessageApi.scene(commandGiver)
       .topic('act.deed')
       .toSelf(
-        Mml.compose`You thumb the crown and set ${Mml.thing(movement)} to ${time.format()}.`,
+        Mml.compose`You thumb the crown and set ${Mml.thing(timepiece)} to ${time.format()}.`,
       )
       .toPeers(
-        Mml.compose`${Mml.actor(commandGiver)} sets ${Mml.thing(movement)}.`,
+        Mml.compose`${Mml.actor(commandGiver)} sets ${Mml.thing(timepiece)}.`,
       )
       .send();
   }

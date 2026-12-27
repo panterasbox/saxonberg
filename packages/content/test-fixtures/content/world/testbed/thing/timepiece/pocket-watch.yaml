@@ -1,8 +1,8 @@
-# A pocket watch — a brass hunter case over the kernel's drifting, windable
-# movement, sold at the testbed shop's counter. It is unset and its verge is
+# A pocket watch — a brass hunter case over a verge movement, sold at the testbed shop's counter. It is unset and its verge is
 # minutes out by the day's end, so there is something to `adjust` and a reason to read a true
 # clock. ⚠ TEST-ONLY.
 extends: /stuff/thing/timepiece/kind/verge
+class: /platform/thing/Watch
 data:
   shortDescription: plain brass pocket-watch
   keywords: [watch, pocketwatch, "pocket watch", brass, hunter, pocket-watch]

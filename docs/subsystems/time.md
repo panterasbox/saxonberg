@@ -764,7 +764,7 @@ path. Instruments are `Thing`s carrying the verb via
 
 ## Timepieces
 
-What a person reads the hour off — the display seam (`Timekeeping`), the mechanical movement and its drift, the
+What a person reads the hour off — the display seam (`Timekeeping`), what keeps its own time and what is wound, the
 wrist, the things that time a span, and the smartwatch — is [timepieces.md](./timepieces.md).
 
 ---

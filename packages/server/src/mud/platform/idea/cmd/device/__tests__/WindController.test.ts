@@ -1,7 +1,7 @@
 /**
- * WindController — winds a reachable mechanical timepiece's mainspring
+ * WindController — winds something in reach
  * back to full; rejects a non-mechanical / missing target. The verb is
- * gated on the MechanicalMovement mixin, so it works any timepiece that
+ * gated on the Windable mixin, so it works any timepiece that
  * composes it.
  */
 
@@ -86,9 +86,10 @@ describe('WindController', () => {
   function drainedWatch(): Watch {
     const w = makeStuff(() => new Watch());
     w.open();
+    w.setWindingRunsS(600);
     (w as unknown as Reserved).setReserve(
       new Reserve(
-        'mainspring',
+        'winding',
         Quantity.of(600, 's'),
         Quantity.of(0, 's'),
         'mechanical',
@@ -101,11 +102,11 @@ describe('WindController', () => {
 
   it('winds the named mechanical timepiece back to full', async () => {
     const w = drainedWatch();
-    expect(w.mainspringRemaining()).toBe(0);
+    expect(w.runLeftS()).toBe(0);
 
     await ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new WindController()).execute({ target: one(w, 'watch') } as CommandModel, ctx$)))(ctxFor(avatar, room));
 
-    expect(w.mainspringRemaining()).toBe(600);
+    expect(w.runLeftS()).toBe(600);
     expect(avatar.received.length).toBeGreaterThan(0);
   });
 

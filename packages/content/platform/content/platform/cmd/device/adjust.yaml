@@ -16,8 +16,8 @@ args:
     type: object
     required: true
     scope: ["~here", "~here:exits", "~here:~buildings", "~peers", "~person"]
-    # The thing that offers this verb: `MechanicalMovementMixin` contributes
-    # this view, so every windable timepiece binds and nothing else does.
+    # The thing that offers this verb: `ClockDriftingMixin` contributes
+    # this view, so whatever keeps its own time binds and nothing else does.
     requires: [affords]
   - name: time
     type: string

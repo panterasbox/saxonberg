@@ -42,17 +42,27 @@ needs no mechanism and no instanceable class — the detail seam is
 enough. The tower is the honest reference: it always shows true civic
 time.
 
-## The movement — what makes a watch wrong
+## Keeping its own time — what makes a watch wrong
 
-A *mechanical* timepiece drifts because nobody ever sets it right and its
-mainspring runs down. That physics lives in
-**`MechanicalMovementMixin`** in `lib/time/`, beside `Timekeeping`, and any
-pack's clockwork may compose it. The concrete timepiece (`Watch`) is the kernel's
-(`platform/thing/Watch`), and so are the two verbs, which the mixin offers.
-The mixin folds
-`TimekeepingMixin` over `ReservedMixin` (a composing class is
-`isTimekeeping` and `isReserved` for free), re-defining the read with its
-drift model:
+Two things, and so two mixins in `lib/time/`, neither knowing the other:
+
+| | keeps its own time, and so goes wrong | runs down until it is wound |
+|---|---|---|
+| mixin | **`ClockDriftingMixin`** | **`WindableMixin`** |
+| verb it offers | `adjust` | `wind` |
+| the row says | the four figures of its escapement | how long a full winding runs (`windingRunsS`, two days if it says nothing) |
+| a pocket watch, a wristwatch, an alarm clock | ✓ | ✓ |
+| a watch on a battery | ✓ | — |
+| a clock in a tower | ✓ | ✓, eight days |
+| a music box | — | ✓ |
+| the smartwatch | — (it copies the true hour) | — |
+
+`lib/time/__tests__/what-drives-it.test.ts` builds the battery watch, the tower clock and the music box; no row ships
+one.
+
+### The drift
+
+`ClockDriftingMixin` folds in `TimekeepingMixin` and answers its read:
 
 ```
 displayed = setTo + runSeconds + gainedSeconds
@@ -81,41 +91,47 @@ grade), minutes gained by one that beats fast / slow:
 | verge | +150 / −150 | +95 / −205 | +260 / −40 | −300 / −600 |
 | lever | +10 / −10 | −45 / −65 | +120 / +100 | −140 / −160 |
 
-(`MechanicalMovement.drift.test.ts` reads the shipped rows and holds this
-table.) `runSeconds` is the game-time the mainspring has *permitted* the
-movement to run since it was last set. The mainspring is a `Reserve` depleted
-lazily against elapsed game-time; when it floors, both freeze and the movement
-holds at its stop-time until wound. The full spring installs lazily on first
-touch (a stored `reserves` record from hydrate is honoured wholesale), so no
-mixin constructor is needed.
+(`ClockDrifting.test.ts` reads the shipped rows and holds this table.)
 
-Two verbs, the platform's — the views at `platform/cmd/device/{wind,adjust}`
-and the controllers at `platform/idea/cmd/device/`:
+### What drives it
 
-- **`wind <timepiece>`** (`WindController`) — refills the mainspring to
-  full; the movement resumes ticking.
-- **`adjust <timepiece> <HH:MM>`** (`AdjustController`) — sets the hands to an explicit time and re-anchors the
-  drift. There is no clock to sync to: the player reads the tower and
+⭐⭐ **The clock asks one question: `secondsRun()`, how long has it run in all?** The answer is a count that only grows
+and stands still while the thing is stopped. The clock keeps the count it last saw and moves its hands by what it has
+grown. By default the count is the world's clock, so a timepiece never stops. Whatever can stop it answers instead:
+
+- **a winding** — `WindableMixin` keeps the count, and answers because it is composed outside the clock
+  (`lint:mixin-order` holds that order);
+- **a battery** — the class answers off `BatteryMixin`: it is its own drawer (`drawnBy`), and adds to the count what
+  each settle of the battery could drive.
+
+⭐ It is a running total, and not *how much of the last hour did you run?*, so it does not matter who reads which first,
+or how often. A watch that stopped, was wound, and is looked at only a day later has gone for what it went and no more.
+For the same reason nothing has to tell the clock that it is being wound, and setting the hands of one that has run down
+does not start it.
+
+What is left of a winding is a `Reserve` (`winding`, in seconds) spent against game-time when it is read, full the
+first time the thing goes.
+
+### The two verbs
+
+The platform's: the views at `platform/cmd/device/{wind,adjust}` and the controllers at `platform/idea/cmd/device/`.
+
+- **`wind <thing>`** (`WindController`) — full again, and it goes on.
+- **`adjust <timepiece> <HH:MM>`** (`AdjustController`) — sets the hands to an explicit time; the drift starts again
+  from there. There is no clock to sync to: the player reads the tower and
   dials it in by hand, which is exactly why it re-drifts.
 
-⭐⭐ **The mixin is both the GATE and the CONFERRER.** The views are the
-platform's, so the kernel may name them: `MechanicalMovementMixin` contributes
-both on `inventory` and `environment`, and every composer — a pocket watch, a
-clock in any pack — is windable and settable with nothing more to say. A
-composing class's own `commandContributions` adds to the mixin's and never
-replaces it (class-chain statics union across mixins). The controllers narrow
-on the same mixin, never on `instanceof Watch`, so an accurate/aether
-timepiece composing plain `Timekeeping` offers neither verb — which is the
-whole point.
+⭐⭐ **Each mixin is both the GATE and the CONFERRER of its verb.** It contributes the view on `inventory` and
+`environment`, so one in the hand and one that stands in the room both answer, and a composer has nothing more to say.
+A composing class's own `commandContributions` adds to the mixins' and never replaces them (class-chain statics union
+across mixins). The controllers narrow on the same mixin, so an accurate timepiece is offered neither verb and a battery
+watch only `adjust`.
 
-`Watch` (`platform/thing/Watch.ts`) is the concrete demonstrator —
-a brass hunter-cased pocket watch = `Sealable` (the lid; shut → dial
-hidden → `currentReading()` null) + `MechanicalMovement` + `Detailed`
-over `Good`. It adds only the lid. ⭐ *The dial reads 14:07.* is the
-movement's own line on `look`, wherever `currentReading()` answers. The testbed shop sells
-one (`/world/testbed/thing/timepiece/pocket-watch`). `Wristwatch` is the same clockwork
-worn on a wrist (`wrist:left`, or `wear … --right`) with its dial open;
-`AlarmClock` is it with a bell.
+`Watch` (`platform/thing/Watch.ts`) is a brass hunter-cased pocket watch: both mixins and a lid (`Sealable`; shut, the
+dial is hidden and `currentReading()` is null). ⭐ *The dial reads 14:07.* is `ClockDriftingMixin`'s own line on `look`,
+wherever `currentReading()` answers. The testbed shop sells
+one (`/world/testbed/thing/timepiece/pocket-watch`). `Wristwatch` is both on a wrist (`wrist:left`, or
+`wear … --right`) with its dial open; `AlarmClock` is both with a bell.
 
 ⭐ **Two clocks disagree, and nothing points it out.** The tower shows true civic time and the watch does not:
 the world is legibly inconsistent because its objects have honest
@@ -166,7 +182,7 @@ too (`Avatar`), because a person can count in their head; nobody has a stopwatch
 player with no phone, is given the verb by being given the thing. When no carrier shows your line, the dispatcher
 passes the Clock over for the verb's next offer, and with none it refuses as for any app, naming what is wrong or how
 to install it. `TimekeeperControllerBase` finds what answers: the Clock on your line, when something you carry shows
-it, then the things in reach, the truest movement first. `with <timekeeper>` names one, and a phone or a watch that
+it, then the things in reach, the truest first. `with <timekeeper>` names one, and a phone or a watch that
 shows your line *is* your Clock.
 
 - A timer's span and a stopwatch's are **real** time. An alarm is an hour of the **game** day, by the clock it is
@@ -189,7 +205,7 @@ they were away arrives at their next login.
 
 ## The smartwatch
 
-`Smartwatch` is an accurate `Timekeeping` with no movement: it reads the world's clock while its battery lasts and
+`Smartwatch` is an accurate `Timekeeping`: it reads the world's clock while its battery lasts and
 is a dark screen after. It is a **line carrier** on the phone's terms ([aether-devices.md](./aether-devices.md)) and a
 `Tool` of capability `vitals`, both only while it is worn and charged: in a hand it is neither.
 
@@ -209,8 +225,9 @@ figure of a body is in the line, the card or the frame. Nothing in the game is d
 
 ## Authoring one
 
-- **A mechanical piece** extends an escapement's kind row and states what it is on top: a name, a material, a mass, and
-  `slotClaims` for a wrist. A better one is a better grade, never a smaller figure. A new escapement is a kind row
+- **A mechanical piece** extends an escapement's kind row, which is a movement and names no case, and states what it is
+  on top: its class, a name, a material, a mass, `slotClaims` for a wrist, and `windingRunsS` when it is not a watch's
+  two days. A better one is a better grade, never a smaller figure. A new escapement is a kind row
   with the four figures.
 - The six reference pieces are the testbed's (`/world/testbed/thing/timepiece/`), sold at its shop's counter. The
   launch world has none.
@@ -221,7 +238,7 @@ figure of a body is in the line, the card or the frame. Nothing in the game is d
 
 | Artifact | Path |
 |---|---|
-| `TimekeepingMixin` · `MechanicalMovementMixin` · `RemindingMixin` · `StopwatchMixin` · `Waits` · `CountingActivity` | `lib/time/` |
+| `TimekeepingMixin` · `ClockDriftingMixin` · `WindableMixin` · `RemindingMixin` · `StopwatchMixin` · `Waits` · `CountingActivity` | `lib/time/` |
 | `ClockApp` | `platform/idea/`; its row `/platform/idea/app/clock`, its listing `apps/clock.yaml` |
 | `Time` (the value a dial reads) | `lib/time/Time.ts` |
 | `Watch` · `Wristwatch` · `AlarmClock` · `Hourglass` · `Stopwatch` · `Smartwatch` | `platform/thing/` |

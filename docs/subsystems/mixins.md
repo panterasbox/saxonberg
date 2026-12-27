@@ -290,6 +290,7 @@ key-agnostic). controllers-are-io D6 made five:
 | `MetabolicMixin` | `EatingMixin` | `Creature` | eating is how food reaches digestion |
 | `LoadBearingMixin` | `BuoyantMixin` | `Creature` | the water's question, not the burden's |
 | `ChattelMixin` | `MadeFromMixin` | `Good`, `Vessel` only | an animal is a chattel nobody made |
+| `ClockDriftingMixin` (was the mechanical movement) | `WindableMixin` | the watches, the alarm clock | a battery watch drifts and is never wound; a music box is wound and tells no time |
 
 ### ⭐⭐ A capability of an app is a mixin like any other
 
@@ -302,6 +303,15 @@ default: *how do you go off?* (`Reminding.goOff`), *who do you tell?*
 this person's line*. So the same mixin composes on a thing (an alarm clock's
 bell) or a body (somebody asked to say when), with no phone in it, and a unit
 test on a bare host is what holds it to that.
+
+### Two mixins and one question
+
+When one half needs an answer the other half has, both declare the same method and neither names the other's class: the
+asker with a default that is right alone, the answerer composed outside it (`// mixin-order: outside …` on the answerer,
+so `lint:mixin-order` holds the nesting). `ClockDriftingMixin.secondsRun()` answers *it never stops*;
+`WindableMixin.secondsRun()` answers with what the winding drove; a class on a battery overrides it. ⭐ Make the answer a
+running total, not *what since last time?*: then no order of reads can lose any of it
+([timepieces.md](./timepieces.md) § *What drives it*).
 
 ### ⭐ The file rule — a factory `FooMixin` lives in `Foo.ts`
 

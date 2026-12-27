@@ -1,16 +1,17 @@
 # Horology slate — clocks, timers, and knowing what time it is
 
 > **Status: UNBUILT** — designed at high level 2026-10-20 with the owner, out of
-> the gap walk. ⚠ **What ships is a prototype, not a foundation**: `Timekeeping`
-> (a readable face), `MechanicalMovement` (drift as a constant `rate 0.995`, a
-> mainspring), the `wind` and `adjust` verbs and the University Avenue tower
-> ([time.md](../../subsystems/time.md)). The owner: *"don't put too much stock in
+> the gap walk. **What ships** ([timepieces.md](../../subsystems/timepieces.md)):
+> `Timekeeping` (a readable face), `ClockDriftingMixin` (keeps its own time; a rate
+> off the escapement, grade, temperature, wear and being worn: § 3 but for oil, a
+> real service and a ship's motion), `WindableMixin` (runs down until it is wound,
+> for as long as the row says), `wind` and `adjust`, and the timers of § 2. The
+> University Avenue tower is still prose. The owner, of the prototype before it: *"don't put too much stock in
 > this existing watch stuff. It was built with one application in mind, Gus's
 > watch, and it was built long ago before lots of our other decisions were made."*
 > Keep the read seam and the idea that drift is physics; re-derive the rest.
-> **Left:** the 12× decisions · the clock/timer split and elapsed time on the
-> instrumentation ladder · drift derived from the mechanism (escapement, grade,
-> temperature, wear, motion) · the reference chain (observatory → regulator →
+> **Left:** the 12× decisions · elapsed time on the
+> instrumentation ladder · a pendulum, and a ship's motion · the reference chain (observatory → regulator →
 > time ball, noon gun, bells) · the longitude fix by chronometer · ship's time ·
 > the sundial and the equation of time · local and standard time · the horology
 > Discipline (making, keeping, rating) · the epoch ladder
@@ -31,7 +32,7 @@ and some of the interactions get a little weird."*
   hours.** Winding becomes a once-a-session ritual: wind your watch when you sit
   down, as a person winds it each morning. Honest, and a little nagging.
 - ⭐ **The nagging is the lesson.** The nuisance motivated the inventions: the
-  **eight-day clock**, and the **self-winding watch** (Perrelet, 1770s), wound by
+  **eight-day clock** (a row's `windingRunsS` today), and the **self-winding watch** (Perrelet, 1770s), wound by
   the wearer's motion — and [exertion](../../subsystems/exertion.md)'s movement
   ships, so a self-winding watch runs off your walking. Lens 5's ladder is driven
   by a nuisance the game makes you feel.
@@ -67,7 +68,9 @@ and some of the interactions get a little weird."*
 
 ## 3. ⭐⭐ Drift is derived from the mechanism **[DECIDED]**
 
-`rate` stops being a constant. A timepiece's rate comes from what is inside it:
+A timepiece's rate comes from what is inside it. Shipped for the verge and the lever
+([timepieces.md](../../subsystems/timepieces.md) § *Keeping its own time*); left: the
+pendulum, compensation, oil and a ship's motion.
 
 - **The escapement** — the epoch ladder: verge and foliot (on the order of a
   quarter-hour a day) → Huygens' pendulum (1656; seconds a day) → the lever
@@ -180,5 +183,8 @@ implant's aether time. The same `read` and the same timer act at every rung.
 2. **The equation of time** — whether the celestial model carries the orbit's
    shape.
 3. **Standard time** — whether the realm is wide enough for local time to differ.
-4. **What replaces the prototype** — the read seam kept, the drift model and verbs
-   re-derived.
+4. ~~What replaces the prototype~~ — answered: the read seam kept, the drift and the
+   winding re-derived as two mixins ([timepieces.md](../../subsystems/timepieces.md)).
+5. **What a big clock says when it is wound and set** — `wind` tells of a mainspring's
+   soft ratchet and `adjust` of thumbing a crown, both a pocket watch's; a weight-driven
+   clock wants words of its own.

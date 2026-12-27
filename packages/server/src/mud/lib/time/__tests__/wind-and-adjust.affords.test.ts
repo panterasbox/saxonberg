@@ -1,8 +1,7 @@
 /**
- * ⭐ `wind` and `adjust` are the movement's: whatever composes
- * `MechanicalMovementMixin` offers them with nothing more to say, through
- * the binder's validator on the REAL views, and a thing without a movement
- * is refused in the verb's words.
+ * ⭐ `adjust` is offered by whatever keeps its own time and `wind` by whatever
+ * runs down, each with nothing more to say, through the binder's validator on
+ * the REAL views; what offers neither is refused in the verb's words.
  */
 
 import '../../../../test-bootstrap';
@@ -10,7 +9,9 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { CommandApi, type CommandContributions } from '../../../api/command';
 import Good from '../../stuff/Good';
 import Watch from '../../../platform/thing/Watch';
-import { MechanicalMovementMixin } from '../MechanicalMovement';
+import { ClockDriftingMixin } from '../ClockDrifting';
+import { WindableMixin } from '../Windable';
+import { ReservedMixin } from '../../reserve/Reserved';
 import { TimekeepingMixin } from '../Timekeeping';
 import { makeStuff } from '../../security/__tests__/test-setup';
 import type { Stuff } from '../../stuff/Stuff';
@@ -18,9 +19,9 @@ import type { Stuff } from '../../stuff/Stuff';
 const TURN = 'platform/cmd/device/turn.yaml';
 
 /** A timepiece with no lid and nothing of its own to say. */
-class MantelClock extends MechanicalMovementMixin(Good) {}
-/** One that offers a verb of its own as well: its static does not hide the movement's. */
-class MusicBox extends MechanicalMovementMixin(Good) {
+class MantelClock extends WindableMixin(ReservedMixin(ClockDriftingMixin(Good))) {}
+/** One that offers a verb of its own as well: its static does not hide the mixins'. */
+class FigureClock extends WindableMixin(ReservedMixin(ClockDriftingMixin(Good))) {
   static override commandContributions: CommandContributions = {
     self: [],
     inventory: [TURN],
@@ -43,15 +44,15 @@ beforeAll(async () => {
   await CommandApi.preloadAll();
 });
 
-describe('wind and adjust bind any mechanical timepiece', () => {
+describe('wind and adjust bind a clock that is wound', () => {
   for (const verb of ['wind', 'adjust']) {
     it(`⭐ ${verb}: a watch, a clock, and one with a verb of its own`, async () => {
       expect(await check(verb, makeStuff(() => new Watch()))).toBeUndefined();
       expect(await check(verb, makeStuff(() => new MantelClock()))).toBeUndefined();
-      expect(await check(verb, makeStuff(() => new MusicBox()))).toBeUndefined();
+      expect(await check(verb, makeStuff(() => new FigureClock()))).toBeUndefined();
     });
 
-    it(`${verb}: a face with no movement is refused in the verb's words`, async () => {
+    it(`${verb}: an accurate face is refused in the verb's words`, async () => {
       expect(String(await check(verb, makeStuff(() => new AetherClock())))).toMatch(
         new RegExp(`^You can't ${verb} `),
       );

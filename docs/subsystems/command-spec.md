@@ -777,10 +777,10 @@ failure. One of the two is a lie.
 one that gets forgotten.** Of the fifteen dead views the reachability
 sweep opened on (2026-10-07), the timepiece verbs — `wind` and `adjust`,
 then one locality's views — had never run: the watch's class reasoned
-correctly that the capability gate belongs on `MechanicalMovementMixin`
+correctly that the capability gate belongs on the movement's mixin
 and concluded that it need contribute none, picking the gate and no
 conferrer. The rule: **a mixin confers the platform's views itself**
-(`MechanicalMovementMixin` offers `wind` and `adjust`, now the
+(`WindableMixin` offers `wind` and `ClockDriftingMixin` `adjust`, now the
 platform's), **and a view a pack ships is conferred by a class or mixin in
 that pack** — the kernel may never name a pack's view.
 

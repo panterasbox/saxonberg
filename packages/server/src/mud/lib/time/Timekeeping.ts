@@ -6,15 +6,15 @@
  * The surface is a single read contract — `currentReading(): Time | null`
  * (null = the face is unreadable right now, e.g. a shut hunter lid) — and
  * what a look at the face shows everybody else ({@link Timekeeping.glancedAt}).
- * The mixin deliberately grants **no verbs**: `wind` and `adjust` are the
- * *movement's* (`MechanicalMovementMixin`). The capability marks "reads time",
- * not "operates a mechanism"; an accurate timepiece is `Timekeeping` with no
- * movement, so it affords neither verb.
+ * The mixin deliberately grants **no verbs**. The capability marks "reads
+ * time", not "operates a mechanism": `adjust` belongs to what keeps its own
+ * time (`ClockDriftingMixin`) and `wind` to what runs down (`WindableMixin`),
+ * so an accurate timepiece affords neither.
  *
  * The base implementation returns null; every real timepiece overrides
- * `currentReading()` with its own physics — a mechanical movement
- * (`MechanicalMovementMixin`) drifts off a mainspring `Reserve`; an
- * accurate movement would read `WorldClockApi` straight.
+ * `currentReading()` with its own physics — one that keeps its own time
+ * drifts (`ClockDriftingMixin`); an accurate one reads `WorldClockApi`
+ * straight.
  */
 
 import type { MixinConstructor } from '../mixin';

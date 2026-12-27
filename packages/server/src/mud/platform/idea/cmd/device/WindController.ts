@@ -1,20 +1,19 @@
 /**
- * WindController — `wind <timepiece>`.
+ * WindController — `wind <thing>`.
  *
- * Winds a reachable mechanical timepiece's mainspring back to full so it
- * resumes ticking. `MechanicalMovementMixin` (lib/time) offers the verb, and
- * the controller narrows its target on the same mixin.
+ * Winds something in reach full again, so that it goes: a watch, a clock,
+ * whatever runs down until it is wound. `WindableMixin` (lib/time) offers the
+ * verb, and the controller narrows its target on the same mixin.
  */
 
 import { CommandController } from '../../../../lib/command/CommandController';
 import type { CommandContext, CommandModel } from '../../../../api/command';
 import { MqlApi, type MqlOneResult } from '../../../../api/mql';
 import { MixinApi } from '../../../../api/mixin';
-import { Mixins } from '../../../../lib/mixin';
 import { MessageApi } from '../../../../api/message';
 import { Mml } from '../../../../api/mml';
 import type { Stuff } from '../../../../lib/stuff/Stuff';
-import type { MechanicalMovement } from '../../../../lib/time/MechanicalMovement';
+import type { Windable } from '../../../../lib/time/Windable';
 
 interface WindModel extends CommandModel {
   target?: MqlOneResult;
@@ -49,12 +48,11 @@ export default class WindController extends CommandController<WindModel> {
       return;
     }
 
-    const movement = MqlApi.effectiveTarget(
+    const wound = MqlApi.effectiveTarget(
       target,
-      (s): s is Stuff & MechanicalMovement =>
-        MixinApi.hasMixin(s, Mixins.MechanicalMovement),
+      (s): s is Stuff & Windable => MixinApi.isWindable(s),
     );
-    if (!movement) {
+    if (!wound) {
       MessageApi.scene(commandGiver)
         .topic('act.deed')
         .toSelf(Mml.compose`You can't wind that.`)
@@ -67,15 +65,15 @@ export default class WindController extends CommandController<WindModel> {
       return;
     }
 
-    movement.wind();
+    wound.wind();
 
     MessageApi.scene(commandGiver)
       .topic('act.deed')
       .toSelf(
-        Mml.compose`You wind ${Mml.thing(movement)}; the mainspring tightens with a soft ratchet.`,
+        Mml.compose`You wind ${Mml.thing(wound)}; the mainspring tightens with a soft ratchet.`,
       )
       .toPeers(
-        Mml.compose`${Mml.actor(commandGiver)} winds ${Mml.thing(movement)}.`,
+        Mml.compose`${Mml.actor(commandGiver)} winds ${Mml.thing(wound)}.`,
       )
       .send();
   }

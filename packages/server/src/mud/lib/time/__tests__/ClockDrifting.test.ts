@@ -1,5 +1,5 @@
 /**
- * ⭐ What a movement does to the time: each term of its rate alone, and a
+ * ⭐ What a timepiece's own works do to the time: each term of its rate alone, and a
  * month of it for each escapement off the shipped rows, by arithmetic.
  */
 
@@ -51,7 +51,7 @@ function after(days: number, w: Wristwatch): number {
   return w.gainedSeconds;
 }
 
-describe('a mechanical movement', () => {
+describe('a timepiece that keeps its own time', () => {
   beforeEach(() => {
     installV1QuantityMarshallers();
     WorldClockApi._resetForTesting();

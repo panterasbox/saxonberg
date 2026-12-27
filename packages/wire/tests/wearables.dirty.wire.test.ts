@@ -970,7 +970,7 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
 
   it('23: run down, it shows the hour it stopped, until it is wound', async () => {
     const id = await wornId(s, 'wristwatch');
-    await ev(wiz, `((w) => { w.adjustReserve('mainspring', w.getReserve('mainspring').current.scale(-0.9999)); return 1; })(${byId(id)})`);
+    await ev(wiz, `((w) => { w.adjustReserve('winding', w.getReserve('winding').current.scale(-0.9999)); return 1; })(${byId(id)})`);
     await advanceLiving('1 hour', [s]);
     const stopped = await dial(s, 'wristwatch');
     await advanceLiving('1 hour', [s]);

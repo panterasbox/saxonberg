@@ -1169,6 +1169,13 @@ clock and calendar steps (13–15, 19–22, and `public-calendar.dirty`'s 4 and 
   drop the whole house-rules document; now it is said once and only that subject is lost. A value may be looked up
   (`read` may be async), for a subject whose value names a row (food and drink's `setting`).
 
+- **R8.** `ClockDriftingMixin` and `WindableMixin` (`lib/time/`); `MechanicalMovementMixin` is gone. "Drifting" alone was
+  the river's and the mine's word. The seam is one method both declare, `secondsRun()`: a running total, not *how much of
+  this stretch*, so whoever is read first changes nothing and winding need not tell the clock. `Windable` is composed
+  outside; `lint:mixin-order` holds it. ⭐ One edge differs: setting the hands of a watch that ran down unseen used to
+  start it again on the spring it had when last read; now it stays stopped until it is wound, as the law says. `setAt`,
+  which nothing read, went. Reserve key `mainspring` is `winding`.
+
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |
@@ -1180,7 +1187,7 @@ clock and calendar steps (13–15, 19–22, and `public-calendar.dirty`'s 4 and 
 | footing | — (on its own) | — | hazard rows in a place's `props:` | staged with the place | — |
 | glass | `drop` | shipped | glass's and terracotta's `brokenTemplate` → `Shards` rows | at the break | — |
 | shoeing | `order`, `forge`, `fit` | Garrick's tariff; forge and anvil; the horseshoe in hand | tariff row, recipe row, horseshoe rows | cited paths | `fit`'s `whole` must admit `FootingMixin` — ⚠ the fail-closed link |
-| `wind`, `adjust` | the two views | `MechanicalMovementMixin.commandContributions` — ⚠ a subclass with its own static shadows a base class's (the `SewingTool` note); mixins union, so the contribution must stay on the **mixin** | timepiece rows | shipped | `requires: [affords]` (shipped) |
+| `wind`, `adjust` | the two views | `WindableMixin` / `ClockDriftingMixin` `.commandContributions` — ⚠ a subclass with its own static shadows a base class's (the `SewingTool` note); mixins union, so the contribution must stay on the **mixin** | timepiece rows | shipped | `requires: [affords]` (shipped) |
 | wrist | `wear --left` | shipped | slots on the plan; `slotClaims` on watch rows | plan | `wear`'s `requires: WearableMixin` — a watch class must compose it |
 | Clock | `timer`, `stopwatch`, `alarm` | ⚠ the three views must reach a person with **no** Clock (to count, and to be told they have nothing) — contributed `self` by `Character`; the app adds nothing but its state | app row, listing, `installedApps` in `PrimaryAvatar.yaml` | restore re-hosts | `<span>` parsed by `WorldClockApi.durationSeconds`' grammar; a required arg with no default fails closed and silent — bare forms are separate rules |
 | things that time | same verbs | found by the controller among what the person holds, wears or reaches | testbed rows | staged | — |

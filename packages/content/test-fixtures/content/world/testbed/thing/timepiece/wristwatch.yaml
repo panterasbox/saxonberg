@@ -1,5 +1,6 @@
 # A wristwatch — the lever movement on a strap. ⚠ TEST-ONLY.
 extends: /stuff/thing/timepiece/kind/lever
+class: /platform/thing/Wristwatch
 data:
   shortDescription: wristwatch
   keywords: [watch, wristwatch, steel]

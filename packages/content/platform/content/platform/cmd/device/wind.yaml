@@ -16,6 +16,6 @@ args:
     type: object
     required: true
     scope: ["~here", "~here:exits", "~here:~buildings", "~peers", "~person"]
-    # The thing that offers this verb: `MechanicalMovementMixin` contributes
-    # this view, so every windable timepiece binds and nothing else does.
+    # The thing that offers this verb: `WindableMixin` contributes this
+    # view, so whatever runs down until it is wound binds and nothing else does.
     requires: [affords]

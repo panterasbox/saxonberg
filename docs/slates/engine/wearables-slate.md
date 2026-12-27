@@ -302,7 +302,7 @@ why genuinely new).
 | shoes off, shoes required | culture's practice rows (culture build); sanitation's house rules | reuse |
 | shoemaking (R3) | trade-tanning (leather), trade-tailoring (`cut` → `sew` → `alter`), the `leatherwork` Discipline, the Mayfield Row cobbler (repair) | reuse the chain; a last-and-foot cut is the new step |
 | wrist slots | the biped body plan's slot list | reuse — two rows |
-| timepieces | `TimekeepingMixin` (`currentReading`), `MechanicalMovementMixin` (drift, mainspring), University Avenue's `wind` / `adjust` | generalize: drift from the mechanism; the verbs to the platform |
+| timepieces | `TimekeepingMixin` (`currentReading`), `ClockDriftingMixin` (drift), `WindableMixin` (the winding), University Avenue's `wind` / `adjust` | generalize: drift from the mechanism; the verbs to the platform |
 | smartwatch | aether-devices (the kind decides manifestation), `AetherHostMixin` apps, the battery and charger (`ChargedMixin`) | reuse — a new device kind |
 | body readings | instrumentation's `Reading` rows; medicine's `patient` and `blood` readings | reuse — new rows on the body |
 | stopwatch, timer | `WorldClockApi.after` / `every`, `ScheduleApi`; the phone's apps | reuse |

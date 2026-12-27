@@ -443,8 +443,8 @@ suite('1–8. the verbs that shipped and could not be said', () => {
   }, 300_000);
 
   it('⭐⭐ 4. a watch you can BUY, and `wind`/`adjust` reach it', async () => {
-    // The verbs are afforded by the movement itself
-    // (`MechanicalMovementMixin`), and a watch is on the shop's counter: a
+    // The verbs are afforded by the watch itself
+    // (`WindableMixin`, `ClockDriftingMixin`), and a watch is on the shop's counter: a
     // verb whose one instrument belonged to an NPC would be reachable in
     // theory and not in fact.
     expectOk(await act(k, `goto ${WATCH_SHOP}`));
