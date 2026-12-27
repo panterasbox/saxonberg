@@ -114,6 +114,12 @@ class Sealed {
   }
 }
 
+/** A value's own way to print itself (`toMml`), or `null`. */
+function printerOf(value: object): (() => unknown) | null {
+  const toMml = (value as { toMml?: () => unknown }).toMml;
+  return typeof toMml === 'function' ? () => toMml.call(value) : null;
+}
+
 /** `value` as a template may hold it: plain data is copied through, anything else is {@link Sealed}. */
 function seal(value: unknown, seen: Map<object, unknown> = new Map()): unknown {
   if (typeof value === 'function') return new Sealed(value);
@@ -129,8 +135,7 @@ function seal(value: unknown, seen: Map<object, unknown> = new Map()): unknown {
   }
   const proto: unknown = Object.getPrototypeOf(value);
   // Plain data, unless it says how it prints itself (`toMml`).
-  const prints = typeof (value as { toMml?: unknown }).toMml === 'function';
-  if (!prints && (proto === Object.prototype || proto === null)) {
+  if (printerOf(value) === null && (proto === Object.prototype || proto === null)) {
     const copy: Record<string, unknown> = {};
     seen.set(value, copy);
     for (const [k, v] of Object.entries(value)) copy[k] = seal(v, seen);
@@ -157,9 +162,9 @@ function outputEscapeMmlAware(sealed: unknown): string {
   if (value === null || value === undefined) return '';
   if (value instanceof Mml) return value.toString();
   if (typeof value === 'object' && value !== null) {
-    const toMml = (value as { toMml?: () => unknown }).toMml;
-    if (typeof toMml === 'function') {
-      const fragment = toMml.call(value);
+    const print = printerOf(value);
+    if (print !== null) {
+      const fragment = print();
       return fragment instanceof Mml
         ? fragment.toString()
         : Mml.escape(String(fragment));

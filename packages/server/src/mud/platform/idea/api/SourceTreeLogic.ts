@@ -458,7 +458,7 @@ function bothEnds(a: string, b: string, work: () => Promise<void>): Promise<void
 }
 
 /** File endings the tree never serves: keys, logs, dumps. */
-const UNSERVED_ENDINGS: readonly string[] = ['.share', '.pem', '.key', '.log', '.heapsnapshot'];
+const UNSERVED_ENDING = /\.(?:share|pem|key|log|heapsnapshot)$/i;
 
 /**
  * ⭐ Is this a file the code tree does not serve? The tree is the project's
@@ -471,8 +471,7 @@ function isUnserved(absolutePath: string): boolean {
   if (!absolutePath.startsWith(root + path.sep)) return false;
   const parts = absolutePath.slice(root.length + 1).split(path.sep);
   if (parts.some((p) => (p.startsWith('.') && p !== '.') || p === 'node_modules')) return true;
-  const leaf = parts[parts.length - 1]!.toLowerCase();
-  return UNSERVED_ENDINGS.some((end) => leaf.endsWith(end));
+  return UNSERVED_ENDING.test(parts[parts.length - 1]!);
 }
 
 /** Throw for a file {@link isUnserved} — worded as the missing file it reads as. */

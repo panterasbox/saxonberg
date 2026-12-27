@@ -205,7 +205,7 @@ describe('PressLogic fan-out (inline, presence-public)', () => {
     await flush();
     v1.received = []; // drop the publish upsert; assert only the retract
 
-    await PressApi.retract(b.getReleaseId());
+    await publishAs(author, () => PressApi.retract(b.getReleaseId()));
     await flush();
 
     expect(v1.received).toHaveLength(1);
@@ -226,7 +226,7 @@ describe('PressLogic fan-out (inline, presence-public)', () => {
     await flush();
     v1.received = [];
 
-    await PressApi.edit(b.getReleaseId(), { headline: 'revised' });
+    await publishAs(author, () => PressApi.edit(b.getReleaseId(), { headline: 'revised' }));
     await flush();
 
     expect(v1.received).toHaveLength(1);
@@ -248,7 +248,7 @@ describe('PressLogic fan-out (inline, presence-public)', () => {
 
     // Set expiry to the past — the row drops out of the window, so clients
     // (which don't filter on expiry) must be told to remove it.
-    await PressApi.edit(b.getReleaseId(), { expiresAt: 1 });
+    await publishAs(author, () => PressApi.edit(b.getReleaseId(), { expiresAt: 1 }));
     await flush();
 
     expect(v1.received).toHaveLength(1);

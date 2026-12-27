@@ -458,7 +458,7 @@ describe('CmsApi — source backend', () => {
     vi.spyOn(AccessApi, 'isWizard').mockResolvedValue(true);
     // The CMS source backend is rooted at the mudlib, so the temp tree
     // must live under mud/ and CMS paths are mud-relative.
-    const name = `.tmp-cms-${Date.now()}`;
+    const name = `tmp-cms-${Date.now()}`;
     tempDir = path.join(SANDBOX_ROOT, 'server', 'src', 'mud', name);
     await fs.mkdir(tempDir, { recursive: true });
     tempLogical = `/${name}`;
@@ -890,7 +890,7 @@ describe('⭐ CmsApi — versions on the source backend', () => {
     vi.spyOn(AccessApi, 'can').mockResolvedValue(true);
     vi.spyOn(AccessApi, 'resolveSourceFolderZone').mockResolvedValue(null);
     vi.spyOn(HotReloadApi, 'reload').mockResolvedValue(undefined);
-    const name = `.tmp-cms-v-${Date.now()}`;
+    const name = `tmp-cms-v-${Date.now()}`;
     tempDir = path.join(SANDBOX_ROOT, 'server', 'src', 'mud', name);
     await fs.mkdir(tempDir, { recursive: true });
     tempLogical = `/${name}`;
