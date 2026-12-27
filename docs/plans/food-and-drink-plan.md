@@ -2478,6 +2478,10 @@ eats three a day for about 16 z, twice what an eight-hour shift pays, until a qu
 ⛔ **Parked for the owner (after W14 and W15, 2026-12-27).** *Brakk* is on nobody's shelf. Proposed: a keg at the wine and spirits merchant and a line on the bar's board, *brakk, 3 z*, as culture-slate has it; it would want a recipe of its own (`brakk`, not `pint`), or nobody can be fond of it by name. New names and descriptions: *roasted malt*, *brakk mash*, *brakk wort*, *brakk*.
 A regular sets an empty glass on the floor (*Jory Merrow drops a wine glass.*, the shipped line of `drop`), because the counter holds nothing: proposed, that the bar's counter takes a glass, and *sets a wine glass on the bar.*
 
+**Lead, after W14 and W15 (2026-12-27).** `NPC.obtain` turns the house's card back with a plain call after the purchase; a throw in between leaves the house's hand paying from their own wages → `try/finally`, **first thing in W16**, with a
+test. **⛔ Parked for the owner:** *brakk* on the bar's menu (3 zorkmids, a keg from the wine and spirits merchant); and a finished glass set on the bar (*sets a wine glass on the bar.*) where a regular now drops it on the floor.
+Hungry bar staff finding nothing to eat → **W18**: the kitchen is their answer too.
+
 **W16 — the meal.** D46–D51, D63, D64, the person half of `offer` (G8), `--quick`, the waterskin row and its
 grocer line (the line itself lands with W18 if front-page has not merged). *Files:*
 `S/lib/metabolism/{Eating,MealEngagement}.ts`, `S/lib/character/Posed.ts`, `S/platform/idea/api/LocomotionLogic.ts`,
