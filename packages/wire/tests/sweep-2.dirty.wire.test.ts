@@ -59,6 +59,7 @@ import {
   plain,
   expectOk,
   arrive,
+  advanceWallClock,
   advanceWorldClock,
   BANK,
   TESTBED,
@@ -752,9 +753,9 @@ describe('sweep 2 — the foundation, driven', () => {
     // Nobody holds the seat, so nobody may do what its Speaker does.
     expect((await say(d, 'chamber hold 1 "a word"')).text).toContain("Only the house's Speaker holds its count.");
     for (const s of [c, d, e]) expectOk((await say(s, 'election close labor')).r);
-    await advanceWorldClock('70 minutes');
+    await advanceWallClock('70 minutes');
     await say(c, 'election labor');
-    await advanceWorldClock('70 minutes');
+    await advanceWallClock('70 minutes');
     const open = await say(c, 'election labor');
     expect(open.text, open.text).toContain('The vote is open until');
     expectOk((await say(d, `election vote labor ${dName}`)).r);
@@ -800,8 +801,8 @@ describe('sweep 2 — the foundation, driven', () => {
   }, 1_800_000);
 
   it('steps 20, 19 [staged] — the vote closed while nobody read it: weighed by the roll at its close (#319), and whoever it seats is its Speaker', async () => {
-    // The restart lost the floor's wake: the window ends and nobody has read it.
-    await advanceWorldClock('1 day');
+    // The floor keeps real time, and the restart lost its wake: the window ends and nobody has read it.
+    await advanceWallClock('1 day');
     // After the close, two of the three lose what they held.
     for (const line of [awards.c, awards.d]) expectOk((await say(founder, `standing reverse ${line} s2-2 after the close`)).r);
     const told = await say(c, 'election labor');

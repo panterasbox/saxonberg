@@ -377,8 +377,14 @@ export class Session extends GameConnection {
     });
     s.ws.on('message', (data) => s.receive(String(data)));
 
-    const playerId = await s.awaitRoster(opts.character ?? 0);
-    await s.enterWorld(playerId);
+    // ⚠ A session that never got in is closed here: nobody holds it, so a
+    // drive that goes on would have a player online whom it cannot sign out.
+    try {
+      await s.enterWorld(await s.awaitRoster(opts.character ?? 0));
+    } catch (err) {
+      s.close();
+      throw err;
+    }
     s.proseFrames.length = 0;
     Session.inWorld.add(s);
     return s;

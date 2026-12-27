@@ -255,8 +255,8 @@ WorldClockApi.isPaused(): boolean;
 ⭐ **`realAt` converts an INSTANT, the other two a span.** The game clock
 stands still while the world is down and a jump passes many game seconds at
 once, so a past game instant cannot be reckoned from a span. It is for asking a
-record kept in game time against one kept in real time (a vote's close against
-the standing ledger).
+record kept in game time against one kept in real time (a seat's dates against
+a vote's close), and answers on the clock `wallNowMs` reads.
 
 ⭐ **`toRealSeconds` / `toGameSeconds` are the ONE conversion off the
 world clock.** A duration that must run on real seconds (a held breath,

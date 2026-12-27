@@ -211,7 +211,9 @@ slip and pairs it **in memory** with that member's scalar as it stands
 **then** — the weight is measured at the close, never at the cast. ⭐ The
 close is the vote's own time, `closesAtS`, however late the read that finds it
 due (#319): a stock's roll is folded from the ledger's lines up to that
-instant (`WorldClockApi.realAt`), a seat's read off its appointments' dates.
+instant, a seat's read off its appointments' dates (game time, each asked for
+the real instant it fell at: `WorldClockApi.realAt`). ⭐ The close, the ledger's
+lines and a stage are all on `WorldClockApi.wallNowMs()`, the one real clock.
 The vote keeps the instant (`rollAt`), never the roll. ⚠ A group keeps no
 dates, so a group's roll is read as it is when the vote is counted. It then
 counts (`RankedCount`, floor D46): each round every ballot stands behind its highest-ranked answer
