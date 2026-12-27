@@ -1631,5 +1631,19 @@ what kind of person they want drinking on their shift."*
 - **Tropes:** none of its own; none is forced onto it.
 - ⚠ **Needed:** a hand on shift refusing to serve a person until they clock off.
 
-**Resume at:** the handoff.
+**The handoff [the owner].** *"it was private is what it was. but if something was public it was the stock, because you're
+expected to hand the bar off fully stocked unless its in the middle of a rush but shift change is meant to happen when the
+bar lulls."*
+- **The process: hand it off fully stocked.** Bin, tray, glasses, bottles. A rush is the one excuse.
+- ⭐ **It happens at a lull, not on the hour.** The roster's 6:00, 14:00 and 22:00 are when it comes due; the hand going
+  off stays until the bar goes quiet. That is also when whoever is leaving asks who is coming out.
+- ⭐ **What they say to each other is private.** The room sees two people talking low and hears nothing. What a hand passes
+  on (who was cut off, who is having a bad night) is their own to choose.
+- **Trope: *Leaving It for the Next Person*** ships, for a place left worse than expected. An empty bin at shift change is
+  the same story behind the bar. ⚠ Today it reads dirt, not stock.
+- **It gives the barback a close:** the last stretch of a shift is filling everything for the next hand.
+- ⚠ **Needed:** a roster change that waits for a lull (no order waiting), and the stock read at the change.
+
+**Resume at:** what is left of the list: calling Dave to trouble (10) and showing the new kid (13). Bringing people in (8)
+is talked through above; the count and the order (12) ships.
 
