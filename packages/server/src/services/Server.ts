@@ -95,6 +95,10 @@ export class Server {
    * Setup all middleware.
    */
   private setupMiddleware(): void {
+    // ⭐ A query value is a string (or a list of them), never an object a
+    // caller shaped: set before the first middleware builds the parser.
+    this.app.set('query parser', 'simple');
+
     // ⭐ From the reboot's zero until the process exits, every page is the
     // maintenance page (live-ops.md); `/healthz` says the world is stopping.
     // A sign-in is refused the same way whatever its method (`/auth/guest`
@@ -466,10 +470,11 @@ export class Server {
       process.exit(1);
     });
 
-    // Handle unhandled promise rejections
-    process.on('unhandledRejection', (reason, promise) => {
-      console.error('Server: Unhandled rejection at:', promise, 'reason:', reason);
-      process.exit(1);
+    // ⭐ A rejection nobody handled is one act's failure, not the world's: it
+    // is reported and everyone else plays on. An uncaught EXCEPTION still
+    // exits (above) — it unwound a stack mid-step.
+    process.on('unhandledRejection', (reason) => {
+      console.error('Server: Unhandled rejection:', reason);
     });
 
     console.info('Server: Shutdown handlers configured');

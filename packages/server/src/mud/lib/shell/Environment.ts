@@ -53,6 +53,9 @@ import { SubscriptionApi } from '../../api/subscription';
  * `type: SettingTypes.String` rather than the bare literal. Mirrors
  * the `PropOperations` pattern in `lib/stuff/Propertied.ts`.
  */
+/** The longest string a setting holds. */
+const SETTING_MAX_LENGTH = 4_000;
+
 export const SettingTypes = {
   String: 'string',
   Number: 'number',
@@ -514,6 +517,11 @@ export function EnvironmentMixin<TBase extends MixinConstructor>(Base: TBase) {
             `EnvironmentMixin: invalid value for '${key}': ${result}`,
           );
         }
+      }
+      if (typeof value === 'string' && value.length > SETTING_MAX_LENGTH) {
+        throw new Error(
+          `EnvironmentMixin: invalid value for '${key}': at most ${SETTING_MAX_LENGTH} characters`,
+        );
       }
       if (entry.private) this.assertOwnWrite(key, actor);
       const lifetime = entry.lifetime ?? 'persistent';

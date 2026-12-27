@@ -22,6 +22,7 @@ import { EmploymentApi } from '../../../api/employment';
 import { CompactApi } from '../../../api/compact';
 import { PlayerApi } from '../../../api/player';
 import { GroupApi } from '../../../api/group';
+import { DiagnosticApi } from '../../../api/diagnostics';
 import { MessageApi } from '../../../api/message';
 import { CommandApi } from '../../../api/command';
 import { ExecutionContextApi } from '../../../api/execution-context';
@@ -121,6 +122,21 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   StuffApi.clearAll();
+});
+
+describe('an organization writes only the rolls under its own path', () => {
+  it.each(['/platform/groups/wizards', '/stuff/idea/Organization/test-roll-guild-two/members', `${GUILD}/../elsewhere`, GUILD])(
+    '⭐ a seat naming %s admits nobody and strikes nobody',
+    async (foreign) => {
+      vi.spyOn(DiagnosticApi, 'record').mockResolvedValue(undefined as never);
+      guild.appointingAuthority = { kind: 'entity', path: IFFY } as never;
+      guild.positions = [{ key: 'member', label: 'a member', noun: 'member', wageRate: 0, membership: true, roll: foreign }] as never;
+      await as(iffy, () => guild.appoint(iffy as never, 'member')).catch(() => undefined);
+      await as(iffy, () => guild.dismiss(bea as never)).catch(() => undefined);
+      expect(GroupApi.ensureMember).not.toHaveBeenCalled();
+      expect(GroupApi.dropMember).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe('one guild list — the group is who holds a seat that names its roll (paths W3c)', () => {

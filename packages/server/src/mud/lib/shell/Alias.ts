@@ -241,6 +241,11 @@ function keyOf(name: string, at: 'verb' | 'query'): string {
 }
 
 /** Match the alias name shape: identifier-like, allows hyphen/underscore. */
+/** The longest alias kept, name and body together. */
+const ALIAS_MAX_LENGTH = 4_000;
+/** The most aliases one character keeps. */
+const ALIAS_MAX_COUNT = 500;
+
 const NAME_RE = /^[A-Za-z_][A-Za-z0-9_-]*$/;
 
 /** Detects any positional ref — `$1`..`$9` or `$@` (bare or braced). */
@@ -383,6 +388,12 @@ export function AliasMixin<TBase extends MixinConstructor>(Base: TBase) {
           `AliasMixin: invalid alias name '${name}' (must match ` +
             `[A-Za-z_][A-Za-z0-9_-]*)`,
         );
+      }
+      if (name.length + body.length > ALIAS_MAX_LENGTH) {
+        throw new Error(`AliasMixin: an alias is at most ${ALIAS_MAX_LENGTH} characters`);
+      }
+      if (Object.keys(this.aliases ?? {}).length >= ALIAS_MAX_COUNT && !(keyOf(name, opts.at ?? 'verb') in (this.aliases ?? {}))) {
+        throw new Error(`AliasMixin: you keep ${ALIAS_MAX_COUNT} aliases already`);
       }
       if (opts.at === 'query') {
         // A query alias respells a query's head word; its body is the query.

@@ -307,6 +307,8 @@ the saxonberg pack and held by the guild's organization; the guild's
 house counts `roll: { group: /guild/moderators/members }`, and admission
 through the ad adds the member to it (the membership seat names it:
 `roll:` on the position). The hire is the record of how they came in.
+An organization's seats write only rolls kept **under its own path**; a
+`roll:` anywhere else admits and strikes nobody, and is a diagnostic.
 
 ## Future directions
 

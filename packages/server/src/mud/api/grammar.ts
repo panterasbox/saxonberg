@@ -544,7 +544,7 @@ export class GrammarApi {
       total += Number(m[1]) * unit;
       at = re.lastIndex;
     }
-    if (at !== t.length || at === 0) return null;
+    if (at !== t.length || at === 0 || !Number.isFinite(total)) return null;
     return Math.round(total);
   }
 

@@ -67,7 +67,7 @@ export class WebSocketService {
     this.wss = new WebSocketServer({
       noServer: true,
       clientTracking: true,
-      maxPayload: 50 * 1024 * 1024, // 50MB
+      maxPayload: 1024 * 1024, // 1 MB — the longest thing typed is a post
     });
 
     this.warnRetiredStreamEnv();

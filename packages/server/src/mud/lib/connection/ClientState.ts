@@ -64,6 +64,35 @@ export interface ClientStateSchemaEntry<T = unknown> {
  * Memoized per-constructor schema walk. A `WeakMap` so a hot-reloaded
  * class does not pin its predecessor.
  */
+/** The most one stored value may take, as JSON characters. */
+const CLIENT_VALUE_MAX_CHARS = 64 * 1024;
+/** How deep one stored value may nest. */
+const CLIENT_VALUE_MAX_DEPTH = 32;
+
+/**
+ * Why a value the client sent may not be stored, or `null`. ⭐ These values
+ * ride the body's one record, so a value the store would refuse would refuse
+ * every later save of that body with it: too big, too deep, or a key holding
+ * a null character.
+ */
+function clientValueRefusal(value: unknown): string | null {
+  let level: unknown[] = [value];
+  for (let depth = 0; level.length > 0; depth++) {
+    if (depth > CLIENT_VALUE_MAX_DEPTH) return `nested past ${CLIENT_VALUE_MAX_DEPTH} levels`;
+    const next: unknown[] = [];
+    for (const v of level) {
+      if (typeof v !== 'object' || v === null) continue;
+      for (const [k, child] of Object.entries(v)) {
+        if (k.includes('\u0000')) return 'a key holds a null character';
+        next.push(child);
+      }
+    }
+    level = next;
+  }
+  const size = JSON.stringify(value)?.length ?? 0;
+  return size > CLIENT_VALUE_MAX_CHARS ? `longer than ${CLIENT_VALUE_MAX_CHARS} characters` : null;
+}
+
 const SCHEMA_CACHE = new WeakMap<object, ClientStateSchemaEntry[]>();
 
 /**
@@ -240,6 +269,10 @@ export function ClientStateMixin<
               `'${key}': ${ok}`,
           );
         }
+      }
+      const oversize = clientValueRefusal(value);
+      if (oversize !== null) {
+        throw new Error(`ClientState.setClientState: '${key}' refused: ${oversize}`);
       }
       if (entry.transient) {
         if (!this._transientClientState) this._transientClientState = {};

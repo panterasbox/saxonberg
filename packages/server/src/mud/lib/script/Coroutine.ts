@@ -161,7 +161,23 @@ export class Coroutine {
 
   /* ─────────────────────────── the pump ─────────────────────────── */
 
+  /**
+   * Run until the script ends or suspends. ⭐ Never rejects: every caller
+   * detaches it, so a fault anywhere in a step — the dispatch, a suspension
+   * the clock refuses — ends THIS script, reported.
+   */
   private async pump(start: Next): Promise<void> {
+    try {
+      await this.pumpSteps(start);
+    } catch (error) {
+      await CommandApi.reportFailure(error, null, "script");
+      if (this.state !== "cancelled" && this.state !== "done") {
+        this.finish({ aborted: "step-declined", stopped: { line: "", refusal: null, notes: [] } });
+      }
+    }
+  }
+
+  private async pumpSteps(start: Next): Promise<void> {
     if (this.state === "cancelled" || this.state === "done") return;
     this.state = "running";
     let next: Next = start;

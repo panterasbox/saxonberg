@@ -13,7 +13,7 @@
  *   - exists / isFile / isDir / read / list / write / mkdir / rm /
  *     cp / mv all work against a temp dir under the sandbox root.
  *
- * Mutating ops write into `packages/server/.tmp-source-tree-test/`
+ * Mutating ops write into `packages/server/tmp-source-tree-test/`
  * which is inside the sandbox; the directory is created in the
  * `beforeEach` and torn down in the `afterEach`.
  */
@@ -196,7 +196,7 @@ describe('SourceTreeApi filesystem ops', () => {
 
   beforeEach(async () => {
     // Inside the sandbox so resolvePath would accept paths here too.
-    tempDir = path.join(SANDBOX_ROOT, 'server', `.tmp-st-${Date.now()}`);
+    tempDir = path.join(SANDBOX_ROOT, 'server', `tmp-st-${Date.now()}`);
     tempLogical = SourceTreeApi.toDisplayPath(tempDir);
     await fs.mkdir(tempDir, { recursive: true });
   });
@@ -388,5 +388,28 @@ describe('SourceTreeLogic singleton encapsulation', () => {
     // The test module is not `mud/api/source-tree#SourceTreeApi`, so the
     // FromModule gate on the logic's own methods denies the call.
     expect(() => logic!.getSandboxRoot()).toThrow(SecurityError);
+  });
+});
+
+describe('what the code tree does not serve', () => {
+  it('⭐ a dot-file, a key, a log and an installed package read as absent, and are not listed', async () => {
+    const dir = await fs.mkdtemp(path.join(SANDBOX_ROOT, 'server', 'tmp-unserved-'));
+    try {
+      for (const f of ['.env', 'half.share', 'run.log', 'Plain.ts']) await fs.writeFile(path.join(dir, f), 'needle');
+      expect((await SourceTreeApi.list(dir)).map((e) => e.name)).toEqual(['Plain.ts']);
+      for (const f of ['.env', 'half.share', 'run.log']) {
+        const abs = path.join(dir, f);
+        expect(await SourceTreeApi.exists(abs)).toBe(false);
+        expect(await SourceTreeApi.isFile(abs)).toBe(false);
+        await expect(SourceTreeApi.read(abs)).rejects.toThrow(/ENOENT/);
+        await expect(SourceTreeApi.cp(abs, path.join(dir, 'copy.ts'))).rejects.toThrow(/ENOENT/);
+        await expect(SourceTreeApi.mv(abs, path.join(dir, 'moved.ts'))).rejects.toThrow(/ENOENT/);
+      }
+      const found = await SourceTreeApi.search(dir, 'needle', { recursive: true });
+      expect(found.ok && found.matches.map((m) => path.basename(m.absolutePath))).toEqual(['Plain.ts']);
+      expect(await SourceTreeApi.isDir(path.join(SANDBOX_ROOT, 'server', 'node_modules'))).toBe(false);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -254,8 +254,23 @@ async function withEmbeds<T extends { body: string }>(row: T, reader?: Stuff): P
   return { ...row, body: rendered.body };
 }
 
-async function publishImpl(req: PublishRequest): Promise<Release> {
+/**
+ * ⭐ The per-publisher entitlement, asked by every act that writes a release
+ * — publish, edit and retract alike — of whoever is acting. A position at
+ * some OTHER publisher is not one here.
+ */
+function requirePublishingPosition(
+  publisher: Stuff & Publisher,
+  named: string,
+  act: 'publish' | 'edit' | 'retract',
+): void {
   const acting = ExecutionContextApi.getActingAuthor() as Stuff | null;
+  if (!MixinApi.isOrganization(publisher) || !publisher.allowsPublishingBy(acting)) {
+    throw new Error(`PressApi.${act}: you hold no publishing position at ${named}`);
+  }
+}
+
+async function publishImpl(req: PublishRequest): Promise<Release> {
   const author = resolveAuthorImpl();
   if (!author) {
     throw new Error(
@@ -282,14 +297,7 @@ async function publishImpl(req: PublishRequest): Promise<Release> {
   // authority does not pass this — appointment and exercise are different
   // powers, and the committee that fills the press office's positions
   // cannot publish through it by virtue of being the committee.
-  if (
-    !MixinApi.isOrganization(publisher) ||
-    !publisher.allowsPublishingBy(acting)
-  ) {
-    throw new Error(
-      `PressApi.publish: you hold no publishing position at ${req.publisher}`
-    );
-  }
+  requirePublishingPosition(publisher, req.publisher, 'publish');
 
   refuseIfModerated(`${req.headline}\n${req.body ?? ''}`);
   const body = await stampBody(req.body ?? '');
@@ -333,6 +341,7 @@ async function editImpl(
   if (!existing) return null;
   const publisher = await resolvePublisherImpl(existing.getOwner());
   if (!publisher) return null;
+  requirePublishingPosition(publisher, existing.getOwner(), 'edit');
   if (patch.headline !== undefined || patch.body !== undefined) {
     refuseIfModerated(`${patch.headline ?? ''}\n${patch.body ?? ''}`);
   }
@@ -365,6 +374,7 @@ async function retractImpl(releaseId: string): Promise<Release | null> {
   if (!existing) return null;
   const publisher = await resolvePublisherImpl(existing.getOwner());
   if (!publisher) return null;
+  requirePublishingPosition(publisher, existing.getOwner(), 'retract');
   // Soft delete: the document stays (archive truthfulness), but the window
   // filters it out. No hard delete.
   const updated = existing.withPatch({ retracted: true });

@@ -232,6 +232,26 @@ describe("persistence makes and loses no coin (money-sweep D8)", () => {
     expect(await PersistableApi.hasRecord(CHEST, CHEST)).toBe(true);
   });
 
+  it("⭐ a record too large to keep refuses the retire while the host still stands, holding what it held", async () => {
+    class Hoarder extends Kept {
+      static _mixinName = "MoneyPersistenceHoarder";
+      static fieldMeta = { blob: { persistent: true } };
+      public blob = "";
+    }
+    const dave = makeStuffAtPath(() => new Hoarder(), DAVE);
+    vi.spyOn(DiagnosticApi, "record").mockResolvedValue(undefined as never);
+    await issue(dave, 10_000);
+    await PersistableApi.capture(dave, DAVE);
+    dave.blob = "x".repeat(9 * 1024 * 1024);
+    const retire = (): Promise<boolean> =>
+      asModule("/platform/idea/api/ResidencyLogic#ResidencyLogic", () => PersistableApi.retire(dave, { key: DAVE }));
+    await expect(retire()).rejects.toThrow(/at most/);
+    expect(dave.isDestroyed()).toBe(false);
+    expect(worth(dave)).toBe(10_000);
+    dave.blob = "";
+    expect(await retire()).toBe(true);
+  });
+
   it("finding 4: retire is refused to anything but a body, a warren and the residency sweep", async () => {
     const dave = standUp(DAVE);
     expect(() => asModule("/platform/idea/cmd/inventory/DropController#DropController", () =>

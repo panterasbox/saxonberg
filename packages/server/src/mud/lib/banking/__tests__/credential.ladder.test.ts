@@ -132,6 +132,15 @@ describe("Credential risk ladder", () => {
     expect(asSystem(() => BankingApi.balanceOf(accountId)).minor).toBe(850);
   });
 
+  it("⭐ a card is reissued only on an account that is the asker's own", async () => {
+    const { accountId } = await pocket(1000, 1000);
+    const bea = avatar("/platform/agent/Avatar/bea");
+    const clone = vi.spyOn(StuffApi, "clone");
+    await expect(asOwner(bea, () => BankingApi.issueCard(accountId, 1000))).rejects.toThrow(/house-card-declined/);
+    await expect(asOwner(bea, () => BankingApi.issueCard("no-such-account", 1000))).rejects.toThrow(/house-card-declined/);
+    expect(clone).not.toHaveBeenCalled();
+  });
+
   it("the person holds the payment link as their own state; a card is the carryable one (the Exchange build)", () => {
     class Person extends HasLineMixin(AetherHostMixin(CredentialWalletMixin(Idea))) {}
     const person = makeStuffAtPath(() => new Person(), "/platform/agent/Avatar/ladder");

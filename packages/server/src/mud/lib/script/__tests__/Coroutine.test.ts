@@ -12,7 +12,8 @@
 
 import type { Affordance, AffordanceMatch } from "../../command/CommandGiver";
 import "../../../../test-bootstrap";
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { CommandApi } from "../../../api/command";
 import { Interpreter } from "../Interpreter";
 import type { DispatchFn, RescheduleFn, ResourceLimits } from "../Interpreter";
 import { Scope } from "../Scope";
@@ -192,5 +193,33 @@ describe("cancellation", () => {
     // The wait timer was cancelled — the tail never runs.
     await tick(20000);
     expect(r.echoed).toEqual(["a"]);
+  });
+});
+
+describe("a fault in a suspension", () => {
+  it("⭐ ends that script, reported — the detached run never rejects", async () => {
+    const rejected: unknown[] = [];
+    const onRejection = (e: unknown): void => void rejected.push(e);
+    process.on("unhandledRejection", onRejection);
+    const report = vi.spyOn(CommandApi, "reportFailure").mockResolvedValue(undefined as never);
+    vi.spyOn(WorldClockApi, "after").mockImplementation(() => {
+      throw new TypeError("the clock refuses");
+    });
+    try {
+      const r = recorder();
+      const co = new Interpreter(fakeGiver(), LIMITS).startCoroutine(
+        scriptOf(cmd("wait", lit("10s")), echo("b")),
+        new Scope(),
+        r.dispatch,
+        r.reschedule,
+      );
+      expect((await co.whenSettled()).aborted).toBe("step-declined");
+      await new Promise((res) => setTimeout(res, 5));
+      expect(report).toHaveBeenCalled();
+      expect(rejected).toEqual([]);
+    } finally {
+      process.off("unhandledRejection", onRejection);
+      vi.restoreAllMocks();
+    }
   });
 });
