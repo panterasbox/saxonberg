@@ -250,9 +250,9 @@ suite('stream arrival — the program, the arrival, the instruments', () => {
     expect(await hasVerb(cal, 'stream'), 'stream is no verb for anyone').toBe(false);
     const store = await (await cal.cmd('apps')).said();
     expect(store).toMatch(/rodney/i);
-    // On the PHONE, named: a body is also born with an implant that runs apps,
-    // and switching the phone off must be what stops the verb.
-    expectOk(await cal.cmd('apps install rodney on phone'));
+    // The app goes on her LINE (the Exchange), which her phone shows; nobody is
+    // born with an implant any more, so the phone off is the line out of reach.
+    expectOk(await cal.cmd('apps install rodney'));
     expectOk(await cal.cmd(`program create ${PC}`));
     expectOk(await cal.cmd(`program channel ${PC} twitch`));
     expectOk(await cal.cmd(`program run ${PC}`));
@@ -266,12 +266,12 @@ suite('stream arrival — the program, the arrival, the instruments', () => {
     expectOk(await cal.cmd('switch phone off'));
     const off = await cal.cmd('rodney back');
     expect(reasonOf(off), JSON.stringify(off.notes)).toBe('aether-off');
-    // Next to the desk (the approach, one open doorway from the hut), it
-    // runs — the other offer.
+    // At the desk it runs — the other offer. (In its own room: next door only
+    // a person offers a verb, since the which audit.)
     expectOk(await cal.cmd(`go ${EXITS.bank.plaza}`));
     expectOk(await cal.cmd(`go ${EXITS.plaza.approach}`));
-    expectOk(await cal.cmd('rodney back'));
     expectOk(await cal.cmd(`go ${EXITS.approach.hut}`));
+    expectOk(await cal.cmd('rodney back'));
     const lit = await (await cal.cmd('look sign')).said();
     expect(lit).toMatch(/LIT/);
 

@@ -1371,7 +1371,9 @@ suite('paths — the blocking drive (steps 1–40)', () => {
     expect(Math.floor(taxable * 0.08), 'the realm rate would differ').not.toBe(tax);
 
     const here = await say(carol, 'government');
-    expect(here.text, here.text).toContain("Local law here: sales tax 5% (Market Street) — the realm's is 8%.");
+    // Where she stands and how she is, said with a failure: this read is the place's.
+    const at = here.text.includes('Local law here') ? '' : ` · look "${(await say(carol, 'look')).text.slice(0, 300)}" · assess "${(await say(carol, 'assess me')).text.slice(0, 300)}"`;
+    expect(here.text, here.text + at).toContain("Local law here: sales tax 5% (Market Street) — the realm's is 8%.");
     const square = await Session.open(uniqueHandle('paths-dora'), { startLocation: SQUARE });
     try {
       expectOk(await square.cmd('introduce'));

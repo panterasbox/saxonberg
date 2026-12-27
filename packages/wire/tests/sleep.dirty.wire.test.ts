@@ -331,6 +331,11 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     expect((await row(cy)).sleepiness).toBe('exhausted');
     expect(await say(wiz, 'testharness soil bed all 0')).toMatch(/clean/);
     expect(await say(wiz, 'testharness soil floor all 0')).toMatch(/clean/);
+    // ⭐ And a warm one: the hall's own air runs 3–12 °C, which took a fifth off
+    // the bed and left whether 8 hours made up a sleepless day to the weather
+    // (48 % and 62 % of the 70 a rested body has). At step 11's 20 °C this
+    // sleeper, in day clothes, still rests `cold` and makes 70 by a hair.
+    expectOk(await wiz.cmd(`testharness air-pin 298 --at ${HALL}`));
     expectOk(await cy.cmd('lie bed'));
     expectOk(await cy.cmd('sleep'));
     try {
@@ -345,6 +350,7 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
     } finally {
       await say(cy, 'wake');
       await say(cy, 'stand');
+      await say(wiz, `testharness air-unpin --at ${HALL}`);
     }
   }, 600_000);
 
@@ -469,7 +475,10 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
   }, 600_000);
 
   it('17 · a dropped connection is held, then signs out', async () => {
-    expectOk(await wiz.cmd('config connection.dropGraceMs 15000'));
+    // ⭐ Two graces, each on its own side of the box's speed (#379): the return
+    // has minutes, so a loaded box cannot run it out, and the leaving has five
+    // seconds, waited for and never timed. One grace of 15 s had to be both.
+    expectOk(await wiz.cmd('config connection.dropGraceMs 180000'));
     try {
       const jo = await person('jo', HALL);
       const id = await ref(jo.s);
@@ -478,9 +487,14 @@ suite('sleep — the body is taken, the mind is not, the body asks for it', () =
       expect(await say(bo.s, `look ${id}`)).toMatch(/Now: .*away/);
       const back = await reopen(jo.handle);
       expect(await ref(back)).toBe(id); // the same body, found
+      expectOk(await wiz.cmd('config connection.dropGraceMs 5000'));
       back.drop();
-      await new Promise((r) => setTimeout(r, 20_000));
-      expect(await say(bo.s, `look ${id}`)).toMatch(/don't see/i);
+      let seen = '';
+      for (let i = 0; i < 30 && !/don't see/i.test(seen); i++) {
+        await new Promise((r) => setTimeout(r, 3_000));
+        seen = await say(bo.s, `look ${id}`);
+      }
+      expect(seen).toMatch(/don't see/i);
       if (NIGHT) {
         await advanceWorldClock('6 hours');
         const after = await reopen(jo.handle);

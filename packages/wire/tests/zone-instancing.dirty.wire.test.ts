@@ -172,6 +172,8 @@ async function buyLot(handle: string): Promise<{ leaf: string; side: string }> {
     const bought = await doing(reg, `title buy ${leaf}`);
     const side = /gate is on the (\w+) side/i.exec(bought)?.[1] ?? '';
     expect(side, `the sale names the gate side: ${bought}`).toBeTruthy();
+    // What they hold, as they read it themselves (sweep-2 step 29).
+    expect(await read(reg, 'title'), 'the buyer holds the lot').toMatch(new RegExp(`You hold:[^]*\\b${leaf}\\b`));
     return { leaf, side };
   } finally {
     reg.close();

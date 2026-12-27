@@ -37,6 +37,7 @@ import {
   expectOk,
   expectRefused,
   expectNote,
+  fundedAccount,
 } from '../src/harness';
 
 export const DIRTY_REASON =
@@ -50,11 +51,12 @@ declareFile({
 });
 
 const LANE = '/world/terminus/hills/hinkley-hills/place/lane';
-const BANK = '/world/terminus/city/counting-houses/banking-hall';
 const STORE = '/world/terminus/city/general-store/shop-floor';
 const PARCEL = '--parcel /world/terminus/hills/hinkley-hills';
 /** One `feeds` cadence (60s) plus slack. */
 const CADENCE_MS = 65_000;
+/** One beat of an animal nobody is watching (two minutes: the nightly beat) plus slack. */
+const UNWATCHED_MS = 130_000;
 /** `APPROACH_MS` (6s) plus slack. */
 const BEAT_MS = 7_500;
 
@@ -80,16 +82,10 @@ beforeAll(async () => {
   // bootstrap: the reserve no longer issues coin by hand — the override
   // is the one hand-typed number, and it lands in an account, on the
   // record, with its reason). Then spent — the real economy.
-  let me = await Session.open(handle, { startLocation: BANK });
-  expectOk(await me.cmd('bank open'));
-  const gov = await Session.open('founder', { startLocation: BANK });
-  try {
-    expectOk(await gov.cmd(`reserve override 500 to ${handle} "wire: pets-offer funding"`));
-  } finally {
-    gov.close();
-  }
-  me.close();
-  me = await Session.open(handle, { startLocation: STORE });
+  // ⚠ Through the harness: the override is the Governor's alone, and the
+  // founder no longer sits in that chair by default (#161).
+  await fundedAccount(handle, 500, 'wire: pets-offer funding');
+  const me = await Session.open(handle, { startLocation: STORE });
   for (let i = 0; i < 3; i++) expectOk(await me.cmd('buy rations'));
   me.close();
   // The keeper reads and stages the cat by `eval --parcel` Hinkley Hills:
@@ -133,11 +129,11 @@ suite('1 · ⭐ the step-back rule is a mechanism', () => {
 
   it('⭐ and it is gone once you have stepped out', async () => {
     expectOk(await keeper.cmd('east'));
-    await sleep(CADENCE_MS);
+    await sleep(UNWATCHED_MS);
     expectOk(await keeper.cmd('west'));
     await keeper.drainProse();
     expect(squash(await keeper.prose('look'))).not.toMatch(/ration/i);
-  }, 150_000);
+  }, 240_000);
 });
 
 suite('2 · ⭐⭐ hold still and it comes', () => {

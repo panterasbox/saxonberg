@@ -1124,6 +1124,29 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D144 — `lint:object-verbs`' 316 lines carry their Api's surveyed reason (build W11).** The plan said 63; that was the clean-up's guess, and the gate counts
   302, then 314 with the subjects it had missed behind a local type name, `ContainmentApi.move` among them. A method written on an exempt Api since that sweep
   carries its Api's reason unexamined, and the file's head says so: sweep-5 reads them one by one.
+- **D145 — the soak names the keepers, and the route takes names (build W12).** `POST /auth/test-recount { keepers }` → `KeptApi.auditNamed`,
+  because the layer enumerates nothing (D21) and a pack's keeper is no import of the kernel's. A name nobody has read since the boot is answered
+  *unread*, not zero. Beside it the route counts what a leak shows in: schedules, connections with a feed of cards, event subscriptions, objects. Three small
+  reads on their registries, each gated to `TestHarnessLogic`; substrate not in the ledger, one consumer, PG4's.
+- **D146 — #379: a request starves behind the world living the skipped hours, not behind the heap (build W12).** Measured in § Drive record. The
+  drain of a jump is synchronous and always was (the old walk never yielded either), and it is short: 1.0–1.1 s for six game hours, 750 fires over
+  some 40 schedules, of which the heap is nothing. What holds the server is after it: every body integrates the whole gap at its first read, in one
+  synchronous go, and a body in a breathing crisis replays its beats inside the drain. None of it is this branch's. No player meets it, since live hours
+  pass one at a time, so the harness is what was wrong: it gave an answer 30 s in any case, and now gives three minutes for five minutes after a jump.
+- **D147 — #371 is three different things (build W12).** 8: species W2 made the testbed's porter a troll, whose rest is 8–16; the step asks him at his own
+  hours now. 17: the drive's `feed` waters the animals too. 11: green with no change here; the return was rewritten by the sanitation build (!918), after the issue
+  was written.
+- **D148 — #376: a seedling drank for a grown stem (build W12).** A labeled plant's pocket is sized to its roots and its drink was not: 0.07 L against
+  0.16 L a day, so it was dry six hours after each can, and a wheat seedling watered daily in a field held at a tenth died with it. The drink from the
+  pocket is by the same share of the roots now (`Plant`, one method; no part of the Growing / Soil split). The ground's own account is charged as before, at
+  every stage as for a grown plant: changing that moves every pot and field, and is sweep-4's to weigh. Two halves were the drive's: six days a hair over the
+  wilting point kill any stand by the sixth, which is why step 10 found its *kept* field dead; the week is dry and not lethal now, as step 10 had already learned.
+- **D149 — `sleep.dirty` step 10 was the weather's (build W12).** Eight hours in a good bed make up a sleepless day only if the bed is warm. The hall's own air ran at
+  3–5 °C in the red runs (`cold`: a fifth off) and the sleeper woke at 48 % and 62 % of the 70 that is rested. Step 11 pins the air and says why; step 10 does now, at 25 °C.
+  Neither this branch's nor a defect of master's game. Step 17's one grace of 15 s had to be long enough for a return and short enough to wait out; there are two.
+- **D150 — `court.dirty` 13 is not a bug the show would notice (build W12).** The overlay did hear that the poll ended. A poll's number is its parent's since the
+  paths build, so the jury's open poll is number 1 too, and the step asked whether *any* poll 1 was still on the overlay. 11 is a heading the list no longer has, and 12 and
+  16 were red because 11 stops before it ends its poll.
 
 ## Host placement
 
@@ -1550,6 +1573,21 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
    (`LIMING_TAG`, `SLOW_AMENDMENT_TAG`, `TOILET_PAPER_TAG`, `ACTIVE_TAG`). Nothing is new: they stand today, unread. Recommended: yes to both, each in a commit
    quoting you, so that sweep-4 and sweep-5 begin with an honest number.
 
+### Deferred issues (texts, W12a) — on master too, none of them this branch's
+
+1. **A body that slept through a clock jump lives the gap in one synchronous go.** `MetabolicMixin.reconcileMetabolism` integrates the whole gap at the first read, slice by slice, each slice
+   re-reading core temperature, sleep, mood and pain: 2–10 s of a held server for one body after six game hours, dozens of bodies after a jump. Live play passes one hour at a time, so
+   nobody meets it but the test worlds and the soak lane, and a player who returns to a long-unread body. Fix: read the cross-layer inputs once a slice, not once a term. (labels: `performance`, `soak`)
+2. **A breathing crisis replays every beat in a jump at full price.** `respirationDrainTick` asks `organWorks` → `functionAt` → `reconcileConditions` → `restRead` each beat: 724 beats at 94 ms held the server
+   for 68 s (#357 took one read out of the same beat). Coalesce the drain engagement as `coalesce` schedules are, or skip a beat whose elapsed time is under a second.
+3. **`NPC.chooseFood` prices the whole counter to find a loaf.** Every good is priced (`Stock.askWith` walks the counter for each) before it is asked whether it is food: quadratic in the shelf, 74 % of
+   a 15 s sample at a stocked counter. Ask the material first.
+4. **A scroll of identify does nothing.** `recite` never asks what to use it on, prints *The working needs something to look at.* and spends the scroll: `MagicEffects.needsTarget` answers no for every `sense`
+   effect, though `identify-item` and `misidentify` act on one thing. Found by sweep-2 step 27, which stages a cursed wand instead.
+5. **A veiled person reads *an a veiled, indistinct figure*.** The three disguise phrases of `Spell/veil` carry their own article and the name adds one. The hood's phrase has none. Drop the articles from the row.
+6. **A labeled plant's fate depends on how often it is looked at.** Its pocket's moisture over a window is the mean of the window's two ends, so a day read whole is wetter than the same day read
+   in four. #376's fix makes it harmless for wheat; the integral is still coarse, and the ground charges a seedling a grown plant's drink. Sweep-4 (Growing / Soil).
+
 ## Deferred seams
 
 Nothing is stubbed. Left as slates, unchanged: sweeps 3–5 in platform-shape-slate § 3; Mobile's engaged mode and
@@ -1612,6 +1650,58 @@ of 4–9 s stand in these runs' logs). That is a lead, not a proof. Cost: ~5 h.
 ## Drive record
 
 *(appended at build time)*
+
+### Where each of the forty steps is driven (build W12a)
+
+`sweep-2.dirty` is the file unless another is named; the test is found by the words given.
+
+| step | file | test |
+|---|---|---|
+| 1, 2, 3, 5 | `sweep-2.dirty` | *steps 1, 2, 3, 5 — who, across a drop, a return, a second window and a sign-out* |
+| 4 | `sweep-2.dirty` | *step 4 — a player in a circle is still online* |
+| 6, 7, 8, 9 | `sweep-2.dirty` | *step 6*, *step 7*, *step 8*, *step 9*. ⚠ 8 as parked (4): nothing is left behind, a new guest comes back |
+| 10 | `sweep-2.dirty` | *step 10*; *step 10, the death* (parked 3) |
+| 11 | `sweep-2.dirty` | *step 11 — ten online* |
+| 12, 13 | `sweep-2.dirty` | *step 12*, *step 13* |
+| 14 | `hiring.dirty` | *step 14 — a dismissed hand is dealt no house card at the next hour pass (#392)* |
+| 15, 16 | `sweep-2.dirty` | *step 15*, *step 16* |
+| 17 | `court.dirty` | the jury pool told and the ballot: *step 3*; Court Day and the host's overlay: *step 13*; pleading while signed out, told at sign-in: *step 7*; the clock moves: *step 9* |
+| 18 | `floor.dirty`, `sweep-2.dirty` | filed, seconded, signed and told: `floor.dirty` *steps 2, 6, 8, 10*; the roll against a recount: `sweep-2.dirty` *step 18* and `floor.census.dirty` |
+| 19, 20 | `sweep-2.dirty` | *steps 20, 19* (after the restart) |
+| 21 | `sweep-2.dirty` | *step 21 — a watch claimed off the board* |
+| 22 | `sweep-2.dirty` | *step 22* |
+| 23 | `hiring.dirty` | *step 23 — a bank whose branch stands up after boot prices a transfer by its own terms* |
+| 24 | `sweep-2.dirty` | *step 24*; the unnamed build is `crafting`'s |
+| 25, 26, 27, 28 | `sweep-2.dirty` | *step 25* … *step 28* — **new (W12a)**: nobody drove them |
+| 29 | `zone-instancing.dirty` | *6. a student let a Duncan Hall unit walks in and out*; the holder's own read is the lots' buyer typing `title` (*1.*, **new, W12a**). ⚠ `title` names lots on a plat book, never a let room, and no verb lets one but Katie's talk: what a tenant's units read as has no line to drive |
+| 30, 31 | `sweep-2.dirty` | *step 30*, *step 31* |
+| 32 | `sweep-2.dirty` | *step 32* — **new (W12a)**, with the push to whoever has the veiled one open |
+| 33 | `sweep-2.dirty`, `blood-economy.dirty` | *step 33*; the donation window is *the ward shows the window under a dead Goodkin sign* |
+| 34, 35 | `sweep-2.dirty` | *step 34*, *step 35* |
+| 36 | `sweep-2.dirty` | *step 36* — **new (W12a)** |
+| 37 | `sweep-2.dirty` | *step 37* |
+| 38, 40 | `zone-instancing.dirty` | *11. restart: each is back in their own place in seconds, in its own light, and next door works* (D93) |
+| 39 | `sweep-2.dirty` | *step 39*; the jury pool after a restart is `court.dirty` *step 16* |
+
+### W12a: what a jump holds up (2026-12-27, build-4, wire world on 2019, every pack, local Mongo, box load 3–16)
+
+Temporary marks in the clock (none committed): the time inside the drain, by tag; the event loop's lateness for four minutes after it; and CPU profiles
+through the inspector. One world, jumps of six game hours.
+
+| | drain (synchronous) | fired | schedules | then, until the store was quiet |
+|---|---|---|---|---|
+| first jumps | 1.1 s · 1.1 s | 754 · 747 | 41 · 38 | 24.7 s · 15.8 s |
+| with one to four bodies whose sleep alarm fell due | 2.6 s · 11.9 s | 745 · 751 | 42 · 37 | 3.7 s · 14.2 s |
+| with one body in a breathing crisis | **68.9 s** (724 beats at 94 ms) | 1,474 | 41 | **131 s** |
+
+- After that last jump the loop was busy **234 s of the next 240**, in single blocks of up to **73 s**. A command asked then waits for the block, and `look` was not
+  answered in 30 s three minutes on. That is `floor.dirty` 16's `election`, and its *over 200 s*.
+- The time in those blocks: 93 % `reconcileMetabolism` (one body integrating its whole gap at once, a slice at a time, each slice asking the thermal, sleep, mind and pain layers
+  again: 2–10 s a body) in one sample; 74 % `NPC.chooseFood` in another (it prices every good on a counter before asking whether the good is food, and each price
+  walks the counter); 94 % the breathing beat in the drain.
+- The heap: one ordered pass over about 40 schedules. The clock's own `fire:tick` is 0.6 ms a fire. Neither the heap nor the walk before it yields.
+- Master's soak lane shows the same: its jumps of six hours settled in 10 s at the median and 36 s at most in the canary, 3.4 s and 100 s in the sanitation soak.
+
 
 ### W0 probe (2026-12-24, build-4, wire world on 2019, test world with every pack, dirty DB, box load ~11)
 

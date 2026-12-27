@@ -139,7 +139,7 @@ const HELD = '/trade/brewing';
 const WAND = '/stuff/thing/magic/wand-of-stonefist';
 const RING = '/stuff/thing/magic/ring-of-veil';
 const VEILING = '/stuff/thing/magic/potion-of-veiling';
-const RATIONS = '/world/terminus/city/general-store/thing/rations';
+const RATIONS = '/stuff/thing/items/prunes';
 
 const squash = (t: string): string =>
   plain(t).replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/\s+/g, ' ').trim();

@@ -57,6 +57,15 @@ function memberKey(decl: KeptDeclaration, member: Stuff): unknown {
   return ProxyApi.unwrap(member).getIdentityPath();
 }
 
+/**
+ * What a kept value says, for the recount. ⚠ Not its two dates: a document
+ * with none in the store is stamped with the moment it was read, so two reads
+ * of one row never matched (found by the soak's first recount).
+ */
+function told(value: unknown): string {
+  return JSON.stringify(value, (key, x: unknown) => (key === 'createdAt' || key === 'updatedAt' ? undefined : x)) ?? '';
+}
+
 /** The keys `member` sits under, asked across the circle boundary (D7). */
 function keysFor(self: KeptLogic, decl: KeptDeclaration, member: Stuff): readonly string[] {
   const feed = decl.feed;
@@ -439,7 +448,7 @@ export class KeptLogic extends ApiLogic {
         recounted += 1;
         const was = k.values.get(key);
         if (was !== undefined) found += 1;
-        if (JSON.stringify(was) !== JSON.stringify(value)) miss(key);
+        if (told(was) !== told(value)) miss(key);
       }
     }
     return {
