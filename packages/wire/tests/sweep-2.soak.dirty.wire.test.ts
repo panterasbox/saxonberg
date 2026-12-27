@@ -35,6 +35,7 @@ import {
   advanceWorldClock,
   recount,
   hand,
+  fundedAccount,
   isOwnedTestWorld,
   BANK,
   BANK_BUSINESS,
@@ -44,7 +45,7 @@ import {
 } from '../src/harness';
 
 export const DIRTY_REASON =
-  'hires and dismisses a teller at the testbed bank each day for a week, pays them from fifty appropriated to it, ' +
+  'hires and dismisses a teller at the testbed bank each day for a week, pays them from fifty appropriated to it, mints five, ' +
   'files a report, and moves the world clock seven days';
 
 declareFile({
@@ -148,6 +149,13 @@ suite.skipIf(!isOwnedTestWorld())('sweep 2 — a week, and every keeper recounte
     });
     expectOk(await reader.cmd(`zap #${wand} at #${thing}`));
     reader.close();
+    // A payment is priced by its bank's branch.
+    const payer = uniqueHandle('s2k-payer');
+    await fundedAccount(payer, 5, 'wire: sweep-2 soak');
+    expect(await say(officer, 'bank open')).toMatch(/account/i);
+    const paying = await Session.open(payer, { startLocation: BANK });
+    expect(await say(paying, `pay ${officer.handle} 1`)).toMatch(/You pay 1 zorkmid/);
+    paying.close();
     const { wrong, seen } = await faults('S0');
     expect(wrong, 'each keeper matches its source').toEqual([]);
     expect(seen.unread, 'every shipped keeper has been read').toEqual([]);
