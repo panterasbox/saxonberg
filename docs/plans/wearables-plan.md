@@ -1253,7 +1253,7 @@ Read first, in this order:
 ## Drive record
 
 **First run, 2026-12-26 22:33 to 01:22** (fresh database, one world): `the-exchange` 9 of 9, step 15 with it; `one-clock` 11;
-then both drive files, 44 of 52 tests, **25 of 30 requirement steps** (2 h 26 for the two files). Red: 2, 9, 17c, 23, 24.
+then both drive files, 44 of 52 tests, **24 of 30 requirement steps** (2 h 26 for the two files). Red: 2, 9, 17c, 23, 24, and 25 for sizes, hooves and watches.
 In 2, 9 the drive was wrong (a waiting customer off eating; somebody else's shoes on the shop floor); 17c, 23 and 24 met a
 world that did not answer.
 
