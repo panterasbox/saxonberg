@@ -967,8 +967,8 @@ arrival beats; the honored-custom trope; a testbed house rule. *Acceptance:* dri
   the last sentence is gone.
 - **Seen on the wire** (two worlds, both kept): 12, whole; 17 on Market Street (dry, wet, walked with every lamp out, and
   a run in the dark that falls) and in the lounge (0.26 g/dL, at a run, at 23:00, boots a size too big); 18, both ways;
-  and W6's ridden mare. ⚠ **Not yet:** Stew on the glass with the steel fix in, which a unit test holds. Run
-  `-t 'nobody who works there'` in `agent-rows-content.dirty` on the next first boot.
+  and W6's ridden mare. ⚠ **Not yet:** Stew on the glass with the steel fix in, which a unit test holds. Seen at
+  the consolidation (W11).
 - ⚠ **A kept animal keeps the fields of its row as they were when it was last saved**: the mare's record said `mount:1` from
   before her row said `back:1`, and nobody could ride her until the drive's world was told. A fresh world has no such record.
 - ⚠ **Snow knee-deep covers the ground and not what is on it**: *whatever is under it is under it. One cobble sits loose…*
@@ -1023,9 +1023,7 @@ body reads. *Acceptance:* drive 24. *Commit:* `feat(wearables): the smartwatch r
   frame or card of a look at their watch; dead, a bare wrist. Each step shown to fail with its cause taken away.
 - ⚠ **`look iffy's watch` is not said that way**: a possessive is one word to the query grammar. `look iffy:i:watch`
   (or a click) is, and is what the drive says.
-- ⚠ **Not yet:** Stew on the glass (`-t 'nobody who works there'` in `agent-rows-content.dirty`) and the watch steps of
-  `controllers-are-io.dirty`. The wave's second world came up in 24 minutes on a box at load 35–45 and its first clock
-  jump never settled, with everybody going to bed at once. Run both on the next first boot, before any jump.
+- Stew on the glass and the watch steps of `controllers-are-io.dirty` were seen at the consolidation (W11).
 
 **W11 — Drive, walk, docs.** The blocking drive end to end with step 25's restart; `e2e/tests/wearables-walk.spec.ts`
 once; subsystem docs (new `docs/subsystems/footing.md` and `timepieces.md`; updates to textiles, embodiment, hazard,
@@ -1062,6 +1060,16 @@ the walk are still to come). Decided on the way:
   would have no owner, and a `Body` keeps no state. New substrate, one mixin: a move out of `Footing`, no new concern.
 - **The soak drive** is `wearables.soak.dirty.wire.test.ts`: S2 first, then one month walked by three people at once (S1, S4, S5)
   with the watches wound beside them (S3), then S1's month in shoes. S4's boots start at a tenth of a sole, or it is 15 000 crossings.
+
+- **Checked, on the code merged with front-page:** the server's typecheck and those of the six packs and `wire`; every unit test
+  of the areas touched (1 411 files) and the six packs' own (96); 33 gates by name, green. Three test files were wrong and are
+  fixed: a mocked species with half a surface, a snapshot of the fields a panel shows, and a fake `Date` the world's clock never
+  reads. `isTimer`, `isStopwatch` and `isAlarm` had stated no gate (`lint:api-gates`).
+- **Seen on the wire** (one world, kept, restarted once by the drive): the bar's staff on the glass, Stew with them; `wind` in
+  `controllers-are-io` 1 to 4 (5 is red on master too); 2, 12, 17 and 18 in the launch world; 23 and 24 whole, with nothing of
+  a body in any frame or card of a look at somebody else's smartwatch; and Dave's floor after a restart, each piece on it once.
+- **`fitOn` is in 1.5 % of a 30 s profile** of a world catching up a day (it was 46 %), `bodyInsulation` in 11 to 18 %, and nothing
+  else of ours in as much as 0.3 %; with the clock running as it does, neither reaches half of one per cent.
 
 **Merge of master, 2026-12-26 (front-page, 82e7247ee0).** It brought the real clock (`WorldClockApi.wallNowMs`,
 `testharness wall-advance`), the kept bar with a staged rail, five seats at the bar and none a player can take, accounts
