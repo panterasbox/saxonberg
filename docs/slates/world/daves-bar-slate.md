@@ -1603,5 +1603,20 @@ people and bring their own.** Said aloud and heard nearby · seen by looking (*w
 is handed over · handed back if it is wrong, at the house's cost · gone with the customer if they give up and walk out,
 which the bar remembers. Serving out of turn is allowed, and everyone can see who got served.
 
-**Resume at:** the tropes each duty plays, where it takes a person.
+#### ⭐⭐ The tropes a duty plays (2026-12-27) **[IN PROGRESS — the owner: "let's not forget about tropes and morality"]**
+
+**The process half already has a trope, *Just Doing the Job*, which ships. The other tropes live where a duty takes a
+person**, because that is where somebody chooses.
+
+**The money.**
+- ⭐⭐ **House rule [DECIDED — the owner]:** *"if a bartender comps you its out of their own tip jar not the till, with the
+  exception of Dave who generally doesn't comp people unless they did him a favor."*
+- **So a comp is really *The Gift*** (ships): it costs the one who gives it. When Dave comps, it is a favor returned.
+- **The heavy pour is the other story**: being generous with somebody else's gin. Candidate for the book, *The Unjust
+  Steward* (Luke 16:1–9). It is why *never overpour* is the first real lesson: a comp is paid for and a heavy pour is
+  not. The stock count is what can find it.
+- ⚠ **Needed:** paying for somebody else's drink. It is one act whether a bartender comps a regular or a customer buys a
+  round. Not checked whether anything ships for it.
+
+**Resume at:** cutting someone off.
 
