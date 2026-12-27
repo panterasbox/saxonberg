@@ -13,7 +13,10 @@ import { describe, it, expect } from 'vitest';
 import {
   exportedClasses,
   publicStaticsOf,
+  countIn,
+  isReasoned,
   statsOf,
+  unreasonedIn,
   LIB_STATICS_CEILING,
 } from '../check-lib-statics';
 
@@ -165,7 +168,7 @@ describe('publicStaticsOf', () => {
   });
 });
 
-describe('⭐ @internal is the declared escape, and it is counted separately', () => {
+describe('⛔ @internal is not an escape: a tagged static is told apart and still counts', () => {
   it('moves a documented-@internal static out of the surface count', () => {
     const body = [
       '  /** @internal a test seam */',
@@ -203,6 +206,82 @@ describe('⭐ @internal is the declared escape, and it is counted separately', (
     const body = ['  /** Ordinary docs. */', '  static real(): void {}'].join('\n');
     expect(statsOf(body).surface).toEqual(['real']);
     expect(statsOf(body).declaredInternal).toEqual([]);
+  });
+});
+
+describe('the count (sweep-2 W11)', () => {
+  it('⭐ a method tag and a class tag both leave the static in the count', () => {
+    const src = [
+      '/** @internal — plumbing of the ledger alone. */',
+      'export class Hidden {',
+      '  static a(): void {}',
+      '}',
+      'export class Half {',
+      '  /** @internal — a seam for the suite. */',
+      '  static b(): void {}',
+      '  static c(): void {}',
+      '}',
+    ].join('\n');
+    const counted = countIn(src);
+    expect(counted.rows.flatMap((r) => r.statics).sort()).toEqual(['a', 'b', 'c']);
+    expect(counted.internal).toBe(2);
+  });
+
+  it.each([
+    ['an arrow held in a static field', '  static blend = (a: number) => a;'],
+    ['a readonly one', '  static readonly blend: Blend = (a) => a;'],
+    ['a function expression', '  static blend = async function (a) {};'],
+    ['a bare-parameter arrow', '  static blend = a => a;'],
+    ['an override', '  static override blend(a) {}'],
+  ])('%s counts', (_n, line) => {
+    expect(publicStaticsOf(line)).toEqual(['blend']);
+  });
+
+  it('a class named like an Api outside api/ counts, and so does a static in a mixin factory', () => {
+    const src = [
+      'export class BlendApi {',
+      '  static a(): void {}',
+      '}',
+      'export function BlendMixin(Base) {',
+      '  return class BlendMixin extends Base {',
+      '    static b(): void {}',
+      '  };',
+      '}',
+    ].join('\n');
+    expect(countIn(src).rows.flatMap((r) => r.statics)).toEqual(['a', 'b']);
+  });
+
+  it('data is not a static function', () => {
+    expect(publicStaticsOf("  static label = 'x';\n  static readonly all = [1, 2];")).toEqual([]);
+  });
+});
+
+describe('the reason (sweep-2 W11)', () => {
+  const at = (src: string, stuff = true) => unreasonedIn('lib/x.ts', src, () => stuff).map((u) => u.name);
+
+  it('reads only `@internal — <a reason>`', () => {
+    expect(isReasoned('/** @internal — the clone pipeline stamps it. */')).toBe(true);
+    expect(isReasoned('/**\n * @internal — the clone pipeline\n * stamps it.\n */')).toBe(true);
+    for (const no of ['@internal', '@internal the pipeline stamps it', '@internal — internal', '@internal —']) {
+      expect(isReasoned(`/** ${no} */`), no).toBe(false);
+    }
+  });
+
+  it('an unreasoned tag on a Stuff or a mixin method is found, static or not; on a value class it is not', () => {
+    const src = 'export class Rope { /** @internal */ belay() {} /** @internal */ static of() {} }';
+    expect(at(src)).toEqual(['belay', 'of']);
+    expect(at(src, false)).toEqual([]);
+    expect(at('export function RopeMixin(B) { return class extends B { /** @internal */ belay() {} }; }', false)).toEqual(['belay']);
+  });
+
+  it('⭐ a public `_` static, which the count passes over, says why anywhere', () => {
+    expect(at('export class V { static _fold() {} }', false)).toEqual(['_fold']);
+    expect(at('export class V { /** @internal — a seam for the suite. */ static _fold() {} }', false)).toEqual([]);
+    expect(at('export class V { private static _fold() {} }', false)).toEqual([]);
+  });
+
+  it('prose that mentions the tag is not a tag', () => {
+    expect(at('export class V { /** Hides nothing; see `@internal`. */ go() {} }')).toEqual([]);
   });
 });
 
