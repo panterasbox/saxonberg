@@ -1,0 +1,11 @@
+# Hops are set as pieces of the root. Only a female plant bears cones, and nobody can
+# tell that from a seed.
+extends: /trade/farming/thing/seed/kind/garden-seed
+data:
+  shortDescription: hop set
+  keywords: [set, seed, hop, hops, root, "hop set"]
+  longDescription: |
+    A length of brown root as thick as a finger, with a row of pink buds along it.
+  growsIntoPath: /trade/farming/thing/plant/garden-crop/hops
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/rosales/cannabaceae/humulus/lupulus
+  mass: 0.04

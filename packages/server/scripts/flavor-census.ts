@@ -116,7 +116,7 @@ const BULK_PINS: Readonly<Record<string, BulkPin>> = {
   'bitter-liqueur': { material: '/trade/distilling/idea/material/spirit/bitter-liqueur' },
   bitters: { material: '/trade/distilling/idea/material/spirit/bitters' },
   blackstrap: { material: '/trade/sugar/idea/material/blackstrap' },
-  blood: { material: '/stuff/idea/material/tissue/blood' },
+  blood: { material: '/stuff/idea/material/food/meat/blood' },
   'bone-meal': { material: '/stuff/idea/material/mineral/bone-meal' },
   bran: { material: '/stuff/idea/material/food/cereal/bran' },
   brine: { material: '/stuff/idea/material/bulk/salt-water' },
@@ -612,7 +612,7 @@ const LARDER_HEATS: readonly { name: string; kelvin: number; minutes: number }[]
 /** A raw food and what heat makes of it, or `null` when heat has nothing to say. */
 async function larderLine(path: string): Promise<string | null> {
   const m = await StuffApi.singleton<Material>(path);
-  if (!MixinApi.hasKinetic(m) || !['raw', 'pulse', 'grain', 'herb', 'spice', 'oilseed', 'apple'].some((t) => m.hasTag(t))) return null;
+  if (!MixinApi.hasKinetic(m) || !['raw', 'pulse', 'grain', 'herb', 'spice', 'oilseed', 'apple', 'coffee-bean', 'tea-leaf'].some((t) => m.hasTag(t))) return null;
   const kinetics = m.getKinetics();
   if (kinetics === null) return null;
   const cells: string[] = [];

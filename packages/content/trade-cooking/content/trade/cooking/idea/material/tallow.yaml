@@ -11,7 +11,6 @@ data:
   keywords: [suet, tallow, fat, dripping]
   appearance: pale, waxy rendered tallow
   density: 900
-  thermalConductivity: 0.17
   # Phase change: tallow is solid at room temperature and melts in the pan
   # (beef tallow ≈ 320 K). It has no useful boiling point — long before it
   # would boil it passes its smoke point and breaks down, which is exactly

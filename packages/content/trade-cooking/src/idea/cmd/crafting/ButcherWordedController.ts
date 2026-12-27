@@ -29,6 +29,7 @@ export default class ButcherWordedController extends ButcherController {
       blade: ButcherController.bladeOf(model.blade),
       tools: model.tools?.stuff ?? [],
       block: ButcherController.blockOf(model.block),
+      vessels: model.vessel?.stuff ?? [],
       cut: model.cut ?? '',
     });
     if (plan === null) return;

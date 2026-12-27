@@ -220,15 +220,24 @@ build ago.
 - ⚠⚠ The sausage deliberately does **not** take `offal`, so the bakery's
   dog loaf keeps its cheapest line. The two goods want different things
   off the same animal.
-- ⚠ **The knife catches no blood.** `butcher` once declared a `vessel`
-  arg ("what to catch the blood in") that nothing ever read — no
-  butchering caught any — so controller-liquidity (C3) deleted it with
-  its help line. Catching blood at the kill is the blood loop's to design
-  ([blood.md](./blood.md)); until then a pudding's blood comes from
-  there, not from the knife.
+- ⭐⭐ **The first cut bleeds it** (food-and-drink W11). What blood is still in the
+  carcass, its own `bloodVolume`, runs into the vessel the butcher carries (or the
+  one named, `butcher pig into pail`): the roomiest that is empty or already holds
+  blood. What it will not hold, and all of it with no vessel, is lost. ⚠ Only in the
+  first hour (`getDecayStage() === 'fresh'`): then it has set. The vital is the
+  ledger, so a body is bled once, and one that bled out in a fight has little; a
+  carcass with no hour of death was dressed by whoever hung it. It is
+  `food/meat/blood` (tag `blood`), a food; a ward's unit (`tissue/blood`) is not
+  tagged and never fills a pudding.
+- **A pig is pork.** `BodyPlan/swine`'s modules carry muscles of their own
+  (`/stuff/idea/material/tissue/muscles/pork/…`, kind `pork`) and leave cuts of
+  their own (`/trade/cooking/thing/cut/pork/…`): sweeter and less savory than an ox's,
+  and it smells of its own fat. Every other quadruped still shares one set of muscles.
+- **Horn** is a line on the `horn` module, and cattle carry the module.
 - **Lard is not suet.** `leaf-fat` is tagged `cooking-fat` and **not**
   `tallow`, so the chandler's dip refuses a pig's fat by tag arithmetic
-  with nothing anywhere checking for a pig.
+  with nothing anywhere checking for a pig. It comes off in sheets of a kilo and a
+  half, and `render-lard` makes lard of one.
 - The general store prices a **loin at 12 against trim at 3** — the same
   animal is worth four times as much cut well, which is why a butcher is
   worth paying.

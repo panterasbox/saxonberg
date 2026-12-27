@@ -19,6 +19,11 @@
  * a body that carries no record still breaks down once, whole. `Corpse`
  * overrides it with its tissue record.
  *
+ * ⭐⭐ **The first cut bleeds it** (food-and-drink W11). What blood is still in the
+ * body (its own vital, so one that bled out in a fight has little) runs into the
+ * vessel the butcher has ready, and is lost with none; after the first hour it has
+ * set, and nothing runs. The vital IS the ledger: bled once, there is none left.
+ *
  * It was the `butcher` key of `Cuttable`'s ten-verb answer map; that map is
  * gone (D14 — cutting is several acts, each its own small protocol).
  */
@@ -39,6 +44,7 @@ import { StuffApi } from '../../api/stuff';
 import { SpeciesApi } from '../../api/species';
 import { ContainmentApi } from '../../api/containment';
 import { MaterialApi } from '../../api/material';
+import { BulkableApi } from '../../api/bulk';
 import { CelestialApi } from '../../api/celestial';
 import { WorldClockApi } from '../../api/worldclock';
 import { EARTH_LIKE } from '../time/CelestialProfile';
@@ -48,6 +54,7 @@ import type { DressLine } from '../species/Species';
 import type { Body, YieldLine } from '../species/Body';
 import type { Organism } from '../species/Organism';
 import type { FlawKind } from '../material/Flawed';
+import type { Bulkable } from '../bulk/Bulkable';
 
 /** One line of a species' yield, as the butcher asks the carcass about it. */
 export interface CarcassLine {
@@ -86,6 +93,9 @@ export type ButcherPlan = ActPlan<ButcherCarcass, ButcherDone, never>;
 /** The Discipline a butchering credits and reads its hand from. */
 const BUTCHERY = 'butchery';
 
+/** Where a poured yield comes from on its way to a vessel (`Producing.pourTake`'s source). */
+const UNBOUNDED_RECEPTACLE = '/platform/thing/UnboundedReceptacle';
+
 /**
  * The condition a body with no stamp is assumed to have died in — the
  * middle of the range (a person's corpse, a fixture, anything that died
@@ -112,6 +122,9 @@ const BUTCHER_SOILS: readonly SoilSpec[] = [
   { kind: '/platform/dirt/blood', amount: 0.1, where: 'floor' },
 ];
 
+/** What a butcher catches: the kitchen's blood, never a person's typed unit. */
+const BLOOD = '/stuff/idea/material/food/meat/blood';
+
 /**
  * What a carcass carries into the meat when the gut is opened badly — and
  * the mix is the lesson: `salmonella` dies in a proper cook, `perfringens`
@@ -132,6 +145,8 @@ export interface ButcherKit {
   tools: readonly Stuff[];
   /** The block worked at, or `null`: nothing left behind to contaminate. */
   block: Stuff | null;
+  /** What the blood may be caught in: the roomiest that will take it is used. */
+  vessels: readonly Stuff[];
   /** `butcher ewe for loin` — matched against the cut rows' keywords; `''` = all. */
   cut: string;
 }
@@ -167,6 +182,8 @@ export interface ButcherWant {
 /** What the done words need. */
 export interface ButcherDressed {
   body: Stuff;
+  /** What the body was called while there was one: a spent one is gone by the telling. */
+  called: string;
   blade: Stuff;
   /** Every piece laid down. */
   cuts: readonly Stuff[];
@@ -344,6 +361,8 @@ export function ButcherableMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
         }
       }
 
+      await catchBlood(body, kit.vessels);
+
       const cuts: Stuff[] = [];
       const wanting: ButcherWant[] = [];
       const alreadyGone: string[] = [];
@@ -434,9 +453,10 @@ export function ButcherableMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
         await actor.creditDeed({ discipline: BUTCHERY, difficulty: 'standard', outcome: 'success' });
       }
       // ⭐⭐⭐ The body stays until every line is off it.
+      const called = body.getPresentation();
       const left = await ledger.onComplete();
       if (left.ok && left.facts.spent) await StuffApi.destruct(body);
-      return { ok: true, facts: { body, blade, cuts, wanting, alreadyGone } };
+      return { ok: true, facts: { body, called, blade, cuts, wanting, alreadyGone } };
     }
 
     /** @hook The body's ledger; the default keeps none and is spent at once. */
@@ -450,6 +470,39 @@ export function ButcherableMixin<TBase extends MixinConstructor<Stuff>>(Base: TB
       };
     }
   };
+}
+
+/**
+ * ⭐⭐ The first cut bleeds the carcass: what is still in it runs, into the
+ * roomiest vessel that will take it, and what that will not hold is lost. After
+ * the first hour it has set in the body and nothing runs; a carcass with no hour
+ * of death on it was bled and dressed by whoever hung it.
+ */
+async function catchBlood(body: Stuff, vessels: readonly Stuff[]): Promise<void> {
+  if (!MixinApi.isPostmortem(body) || !MixinApi.isVitals(body) || !body.hasVitalSign('bloodVolume')) return;
+  if (body.sinceDeath() === null || body.getDecayStage() !== 'fresh') return;
+  const litres = body.getVitalSign('bloodVolume').rawValue();
+  if (!(litres > 0)) return;
+  body.loseBlood(litres, { site: 'body.torso', severity: 1, external: false });
+  const blood = await MaterialApi.materials().ensure(BLOOD);
+  const into = vessels
+    .filter((v) => !MixinApi.isSealable(v) || v.isOpen())
+    .flatMap((v) => BulkableApi.slotFor(v, undefined) ?? [])
+    .filter((slot) => slot.isEmpty() || slot.getMaterial() === blood)
+    .sort((a, b) => b.remaining() - a.remaining())[0];
+  if (into === undefined) return;
+  const source = await StuffApi.clone<Stuff & Bulkable>(UNBOUNDED_RECEPTACLE);
+  try {
+    source.setBulkMaterial('interior', blood);
+    const from = BulkableApi.slotFor(source, undefined)!;
+    // Its clock starts at the knife, as milk's does at the pail.
+    new Freshness(from).load();
+    BulkableApi.transfer(from, into, { kind: 'measure', litres, mode: 'lenient' });
+  } finally {
+    await StuffApi.destruct(source);
+  }
+  const holder = into.getHolder();
+  if (MixinApi.isContaminable(body) && MixinApi.isContaminable(holder)) body.transferContaminationTo(holder);
 }
 
 /** The competence rank a difficulty needs for the joint rather than trim. */

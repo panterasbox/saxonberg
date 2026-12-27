@@ -17,3 +17,4 @@ data:
   work: 0.1
   composition:
     - { materialPath: /stuff/idea/material/organic/animal-fat, fraction: 0.03 }
+  biologicalSource: { speciesPath: /stuff/idea/species/animalia/chordata/aves/galliformes/phasianidae/gallus/domesticus, tissueType: muscle }

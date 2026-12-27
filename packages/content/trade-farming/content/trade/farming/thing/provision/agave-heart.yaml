@@ -1,0 +1,9 @@
+# The heart of an agave with its blades cut off. A big one takes two people.
+class: /platform/thing/Provision
+data:
+  shortDescription: agave heart
+  keywords: [agave, heart, pina, crop]
+  longDescription: |
+    A pale heavy globe scored all over in diamonds where the blades were hacked away, like a pineapple the size of a sheep.
+  _materialPath: /trade/farming/idea/material/vegetable/agave
+  mass: 20

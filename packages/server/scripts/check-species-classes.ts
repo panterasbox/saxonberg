@@ -88,7 +88,7 @@ import {
  * human and the tiefling carry no temperament — the baseline body, and a
  * human body whose treatment is culture's.
  */
-export const DATA_GAP_CEILING = 484; // culture-language (2026-12-23): fell 486 → 484 on this branch (measured), re-pinned.
+export const DATA_GAP_CEILING = 483; // food-and-drink W11: a pig says how it is fed. Was 484: // culture-language (2026-12-23): fell 486 → 484 on this branch (measured), re-pinned.
 
 /**
  * Arm (e)'s ceiling: non-person organism BODY rows (a class over

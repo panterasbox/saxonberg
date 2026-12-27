@@ -67,6 +67,16 @@ export class KineticRecord {
     if (this.data.origin === null) this.data.origin = origin;
   }
 
+  /**
+   * The record of what it BECAME, starting `nowS`: what was done to the piece
+   * stays said of it (its prose, who fired it, what is still to be credited), and
+   * every measure of the change starts over.
+   */
+  public succeededBy(origin: string, nowS: number): KineticRecord {
+    const { prose, firedBy, uncredited, lastTransitionAtS } = this.data;
+    return new KineticRecord({ ...new KineticRecord().data, origin, checkedS: nowS, prose, firedBy, uncredited, lastTransitionAtS });
+  }
+
   /** The hottest it has been and the steepest it has changed. */
   public noteHeat(peakK: number, rateKPerS: number): void {
     if (peakK > this.data.peakK) this.data.peakK = peakK;

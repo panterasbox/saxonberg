@@ -58,6 +58,25 @@ describe('the farm animals yield named joints, from their bodies', () => {
     expect(rowsOf(PLAN('quadruped')).has('suet')).toBe(true);
   });
 
+  it('⭐ what a sow gives is pork, joint for joint (food-and-drink W11)', () => {
+    const plan = yaml<{ data: { modules: { module: string }[] } }>(PLAN('swine'));
+    const cuts = plan.data.modules.flatMap(
+      (m) => yaml<{ comesOffAs?: { tissue: string; cut: string }[] }>(moduleFile(m.module)).comesOffAs ?? [],
+    );
+    const joints = cuts.filter((c) => c.tissue.includes('/muscles/'));
+    expect(joints.length).toBeGreaterThanOrEqual(9);
+    for (const j of joints) {
+      expect(j.tissue).toContain('/muscles/pork/');
+      expect(j.cut).toContain('/cut/pork/');
+    }
+  });
+
+  it('⭐ cattle carry horns, and a horn comes off as one', () => {
+    const file = `${CONTENT}trade-ranching/content/stuff/idea/species/animalia/chordata/mammalia/artiodactyla/bovidae/bos/taurus.yaml`;
+    const added = yaml<{ data: { body: { add: { module: string }[] } } }>(file).data.body.add.map((m) => m.module);
+    expect(rowsOf(PLAN('quadruped'), added).has('horn')).toBe(true);
+  });
+
   it('⭐ the vell comes off a calf\'s own part — no adult plan names it', () => {
     expect(rowsOf(PLAN('quadruped')).has('vell')).toBe(false);
     expect(rowsOf(PLAN('quadruped'), ['/trade/ranching/body-modules/abomasum']).has('vell')).toBe(true);

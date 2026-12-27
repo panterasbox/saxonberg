@@ -16,3 +16,5 @@ data:
   nutrients: ["water"]
   nutrientAmounts: { water: 900000 }
   tags: ["liquid", "coagulant", "rennet"]
+  # A spoonful, and nobody takes it neat.
+  servingKg: 0.005

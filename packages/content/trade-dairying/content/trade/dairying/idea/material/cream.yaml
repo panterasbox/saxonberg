@@ -12,3 +12,5 @@ data:
   spoilActivationEnergy: 60000
   waterActivity: 0.98
   tags: ["food", "dairy", "liquid", "perishable", "cream"]
+  # Two tablespoons.
+  servingKg: 0.03

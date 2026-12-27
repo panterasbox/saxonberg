@@ -1,7 +1,8 @@
 /**
  * ⭐⭐ Wet cocoa left warm becomes cocoa (food-and-drink W10): the shipped rows
  * on a real good, by the clock and the air alone, with nobody doing anything.
- * Left cold, it does not.
+ * Left cold, it does not. And tea (W11): a day on the floor of a warm room, then
+ * the fire, and never the fire alone; and a coffee cherry dried down to its bean.
  */
 import '@saxonberg/server/test-bootstrap';
 import { readFileSync } from 'fs';
@@ -16,7 +17,8 @@ import { Quantity } from '@saxonberg/server/mud/lib/quantity';
 import { StuffApi } from '@saxonberg/server/mud/api/stuff';
 import { ContainmentApi } from '@saxonberg/server/mud/api/containment';
 import { WorldClockApi } from '@saxonberg/server/mud/api/worldclock';
-import '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
+import WorldClockRegistry from '@saxonberg/server/mud/platform/idea/registry/WorldClockRegistry';
+import { TemplatePaths } from '@saxonberg/server/mud/lib/paths';
 import { makeStuff, makeStuffAtPath } from '@saxonberg/server/mud/lib/security/__tests__/test-setup';
 
 const CONTENT = fileURLToPath(new URL('../../content', import.meta.url));
@@ -37,17 +39,25 @@ function shipped(path: string): void {
   }, path);
 }
 
-async function beansIn(kelvin: number): Promise<Provision> {
-  const room = makeStuff(() => {
+function roomAt(kelvin: number): Place {
+  return makeStuff(() => {
     const r = new Place();
     r.setTemperature(Quantity.of(kelvin, 'K'));
     return r;
   });
+}
+
+async function beansIn(kelvin: number): Promise<Provision> {
+  return goodIn(kelvin, 'clutch of wet cocoa beans', '/trade/farming/idea/material/wet-cocoa', 0.12);
+}
+
+async function goodIn(kelvin: number, called: string, path: string, kg: number): Promise<Provision> {
+  const room = roomAt(kelvin);
   const beans = makeStuff(() => {
     const p = new Provision();
-    p.setShortDescription('clutch of wet cocoa beans');
-    p._materialPath = '/trade/farming/idea/material/wet-cocoa';
-    p.setMass(Quantity.of(0.12, 'kg'));
+    p.setShortDescription(called);
+    p._materialPath = path;
+    p.setMass(Quantity.of(kg, 'kg'));
     return p;
   });
   await ContainmentApi.move(beans, room);
@@ -60,6 +70,9 @@ describe('wet cocoa', () => {
   beforeEach(() => {
     StuffApi.clearAll();
     WorldClockApi._resetForTesting();
+    if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
+      makeStuffAtPath(() => new WorldClockRegistry(), TemplatePaths.worldClockRegistry);
+    }
     clockS = 1_000;
     WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
     shipped('/trade/farming/idea/material/wet-cocoa');
@@ -87,5 +100,66 @@ describe('wet cocoa', () => {
     clockS += 30 * DAY;
     beans.reconcileKinetics();
     expect(beans.getMaterial()?.getName()).toBe('wet cocoa beans');
+  });
+});
+
+describe('tea and coffee', () => {
+  const FARM = '/trade/farming/idea/material';
+  beforeEach(() => {
+    StuffApi.clearAll();
+    WorldClockApi._resetForTesting();
+    if (!StuffApi.findByTemplatePath(TemplatePaths.worldClockRegistry)) {
+      makeStuffAtPath(() => new WorldClockRegistry(), TemplatePaths.worldClockRegistry);
+    }
+    clockS = 1_000;
+    WorldClockApi._setNowProviderForTesting(() => WorldClockApi.toRealSeconds(clockS) * 1000);
+    for (const row of ['vegetable/fresh-tea', 'vegetable/withered-tea', 'spice/tea-leaf', 'coffee-cherry', 'coffee-bean']) shipped(`${FARM}/${row}`);
+  });
+  afterEach(() => {
+    WorldClockApi._resetForTesting();
+    StuffApi.clearAll();
+  });
+
+  it('⭐ a leaf withered for a day and then fired is black tea', async () => {
+    const tea = await goodIn(298, 'heap of fresh tea leaves', `${FARM}/vegetable/fresh-tea`, 0.2);
+    clockS += DAY;
+    tea.reconcileKinetics();
+    expect(tea.getShortDescription()).toBe('heap of withered tea leaves');
+    await ContainmentApi.move(tea, roomAt(370));
+    await tea.restamp();
+    clockS += 3 * 3600;
+    tea.reconcileKinetics();
+    expect(tea.getMaterial()?.getName()).toBe('black tea');
+    expect(tea.getMass().rawValue()).toBeCloseTo(0.2 * 0.45 * 0.5, 3);
+  });
+
+  it('⭐ burnt as it fires, it is burnt tea and not burnt leaf', async () => {
+    const tea = await goodIn(298, 'heap of fresh tea leaves', `${FARM}/vegetable/fresh-tea`, 0.2);
+    clockS += DAY;
+    tea.reconcileKinetics();
+    await ContainmentApi.move(tea, roomAt(560));
+    await tea.restamp();
+    clockS += 3600;
+    tea.reconcileKinetics();
+    expect(tea.getMaterial()?.getName()).toBe('black tea');
+    expect(tea.getMakeup().map((e) => e.materialPath)).not.toContain(`${FARM}/vegetable/withered-tea`);
+  });
+
+  it('⭐ fired the hour it was picked, it never is', async () => {
+    const tea = await goodIn(370, 'heap of fresh tea leaves', `${FARM}/vegetable/fresh-tea`, 0.2);
+    clockS += DAY;
+    tea.reconcileKinetics();
+    expect(tea.getMaterial()?.getName()).toBe('fresh tea leaves');
+  });
+
+  it('coffee cherries in the sun are beans in a week or so, a fifth of the weight', async () => {
+    const cherries = await goodIn(310, 'handful of coffee cherries', `${FARM}/coffee-cherry`, 0.3);
+    clockS += 3 * DAY;
+    cherries.reconcileKinetics();
+    expect(cherries.getMaterial()?.getName()).toBe('coffee cherries');
+    clockS += 5 * DAY;
+    cherries.reconcileKinetics();
+    expect(cherries.getShortDescription()).toBe('handful of coffee beans');
+    expect(cherries.getMass().rawValue()).toBeCloseTo(0.06, 3);
   });
 });

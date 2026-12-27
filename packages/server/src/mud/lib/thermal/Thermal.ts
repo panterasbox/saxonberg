@@ -2075,6 +2075,22 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       for (const { c, conv } of reached) {
         if (this.applyRung(c, conv, nowS) === "cast") return;
       }
+      if (reached.some(({ c, conv }) => conv.rung === c.getLadder().length - 1)) this.startOnWhatItBecame(nowS);
+    }
+
+    /**
+     * ⭐ A piece that has finished becoming something ELSE goes on by that
+     * matter's own changes, from now (food-and-drink W11): withered tea wants
+     * firing, a dried coffee bean colors in the pan. Until the ladder is done,
+     * and for ever when what it became has no changes of its own, the record
+     * stays with what the piece was: a clay climbs three rungs as clay.
+     */
+    private startOnWhatItBecame(nowS: number): void {
+      const now = MixinApi.isTangible(this.thermalHost) ? this.thermalHost.getMaterial() : null;
+      const path = now?.getTemplatePath() ?? null;
+      if (this.kineticRecord === null || path === null || path === this.kineticRecord.origin) return;
+      if (this.kineticsOf(now) === null) return;
+      this.kineticRecord = new KineticRecord(this.kineticRecord).succeededBy(path, nowS).toData();
     }
 
     /** The piece's own share of an agent (ruling B) — never its neighbours'. */
@@ -2233,6 +2249,17 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       }
       const was = self.getMaterial();
       self.setMaterial(mat);
+      // A food whose heat is on record is on record as what it WAS: that part of it
+      // is the new matter now, with the new matter's own flavor.
+      if (MixinApi.isComposition(piece) && was !== null) {
+        const stale = was.getTemplatePath();
+        const makeup = piece.getMakeup();
+        if (makeup.some((e) => e.materialPath === stale)) {
+          piece.setMakeup(
+            makeup.map((e) => (e.materialPath === stale ? { materialPath: out.materialPath, fraction: e.fraction } : e)),
+          );
+        }
+      }
       const rung = c.getLadder()[conv.rung];
       restampProse(piece, rec.data, was, mat, rung?.describes ?? "");
       // ⭐ A vapor in the chamber's air at the rung lays a fused coat on the

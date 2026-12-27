@@ -33,6 +33,11 @@ help: |
   liquid, while a loin or a tenderloin is fine-grained and wants to be
   quick and hot. Get that backwards and you will know.
 
+  ⭐ **Bring something to catch the blood in.** A fresh carcass bleeds at the
+  first cut, into the pail you are holding or the one you name (`butcher pig
+  into pail`), and onto the floor if there is none. It only runs for the first
+  hour. After that it has set, and there is no pudding in it.
+
   ⭐ **A live animal is slaughtered, not butchered.** Killing and dressing
   are two acts: `slaughter` leaves a body, and this takes the body apart.
   Any body — a beast killed in a fight, taken by a fox, dead of old age or
@@ -110,8 +115,14 @@ args:
     default: "~reachable:[mixin.ToolMixin]"
     scope: ["~reachable"]
     requires: [ToolMixin]
-  # ⛔ The `vessel` arg ("what to catch the blood in") is GONE
-  # (controller-liquidity C3): nothing ever read it — no butchering caught
-  # any blood — and a help line promising a pudding nobody could make is
-  # the fiction betraying itself. Catching the blood is the blood loop's
-  # to design (`blood.md`), not a dead slot here.
+  # ⭐ WHAT THE BLOOD IS CAUGHT IN (food-and-drink W11). Bare, it is what you
+  # are carrying, as `milk`'s pail is; `into` names one that is standing by. The
+  # carcass takes the roomiest that is empty or already holds blood, and with
+  # none the blood is lost, as it is.
+  - name: vessel
+    type: objects
+    required: false
+    prepositions: [into]
+    default: "~person:[mixin.BulkableMixin]"
+    scope: ["~inventory", "~reachable"]
+    requires: [BulkableMixin]

@@ -41,6 +41,8 @@ data:
   # The floor was taken down through the drift and the clay and into the
   # granite before they gave up on it.
   floorDepthM: 2.5
+  # ⭐ The iron pan is not on the list: nobody digging stone ever wanted the
+  # ochre, so it is still there (food-and-drink W11).
   wonByBand:
     /stuff/idea/material/bulk/drift: 999
     /stuff/idea/material/earth/clay: 999

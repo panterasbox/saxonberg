@@ -1,0 +1,10 @@
+# Pork tenderloin, off a pig.
+extends: /trade/cooking/thing/cut/cut-tenderloin
+data:
+  shortDescription: pork tenderloin
+  keywords: [tenderloin, fillet, "pork tenderloin", cut]
+  longDescription: >-
+    A soft tapering strip no longer than a forearm, rosy and almost without fat.
+  _materialPath: /stuff/idea/material/tissue/muscles/pork/tenderloin
+  tissues:
+    - /stuff/idea/material/tissue/muscles/pork/tenderloin

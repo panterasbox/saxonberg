@@ -1,0 +1,24 @@
+# Blood, as a butcher catches it: what runs out of a beast in the first few minutes
+# and sets like junket after that (food-and-drink W11).
+#
+# ⚠ NOT a unit out of a person's arm (`tissue/blood`), which is medicine: that one is
+# typed, labeled and nobody's supper, and a pudding does not ask for it.
+#
+# Thin and salt and metallic, and it goes off faster than anything else on the
+# animal. ⭐ Heat sets it: blood thickens a pudding the way egg sets a custard.
+extends: /stuff/idea/material/kind/soft-tissue
+data:
+  name: blood
+  keywords: [blood]
+  appearance: dark red blood, skinning over where it stands
+  density: 1060
+  specificHeat: 3620
+  thermalConductivity: 0.52
+  electricalConductivity: 0.7
+  smells: [{ aroma: /base-library/aromas/living/blood, strength: 300 }]
+  # Three grams of sodium a liter, and all that iron.
+  tastes: [{ type: salty, amount: 8 }, { type: umami, amount: 1.5 }]
+  spoilActivationEnergy: 92000
+  nutrients: [water, protein]
+  nutrientAmounts: { water: 800000, protein: 180000, fat: 2000 }
+  tags: [food, blood, liquid, animal, organic, raw, once-living]

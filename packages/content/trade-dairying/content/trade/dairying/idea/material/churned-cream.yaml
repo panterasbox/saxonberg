@@ -1,16 +1,10 @@
 # Churned cream — cream the churn has BROKEN (dairy D5): butter grains
 # standing in buttermilk. The `churning` schedule separates it as it is
 # drawn — the buttermilk comes off, the butter stays. Its residue share
-# (the butter) derives from this fat.
-extends: /stuff/idea/material/kind/dairy
+# (the butter) derives from this fat. It is still the cream it was, in pieces.
+extends: /trade/dairying/idea/material/cream
 data:
-  smells: [{ aroma: /base-library/aromas/food/milk/cream, strength: 100 }]
-  tastes: [{ type: sweet, amount: 30 }]
   name: "churned cream"
   keywords: [cream, "churned cream", butter]
   appearance: broken into yellow grains in a thin milk
-  density: 1000
-  nutrientAmounts: { fat: 400000, protein: 20000, sugar: 30000, water: 545000 }
-  spoilActivationEnergy: 60000
-  waterActivity: 0.98
   tags: ["food", "dairy", "liquid", "perishable", "churned-cream"]

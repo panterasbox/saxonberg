@@ -69,7 +69,7 @@ const PLANTS = [
 ];
 
 describe('a crop closes its own circle', () => {
-  it('covers the larder', () => expect(PLANTS.length).toBe(34));
+  it('covers the larder', () => expect(PLANTS.length).toBe(39));
 
   it.each(PLANTS)('%s: its seed grows it, and its harvest is made of its own species', (path) => {
     const plant = data(path);
@@ -174,5 +174,50 @@ describe('⭐⭐ cocoa and vanilla are made, not picked', () => {
     expect(held(`${FARM}/cocoa`, 293, 60).smell(CHOCOLATE)).toBeLessThan(5);
     expect(held(`${FARM}/cocoa`, 410, 30).smell(CHOCOLATE)).toBeGreaterThan(400);
     expect(held(`${FARM}/cocoa`, 560, 30).taste('burnt')).toBeGreaterThan(20);
+  });
+});
+
+describe('⭐⭐ what is drunk: the fire makes it, or the clock does', () => {
+  const FARM = '/trade/farming/idea/material';
+  const BEAN = `${FARM}/coffee-bean`;
+  const COFFEE = '/base-library/aromas/food/coffee';
+
+  it('a coffee bean is hay, then coffee, then charcoal', () => {
+    const green = held(BEAN, 293, 60);
+    expect(green.smell(COFFEE)).toBe(0);
+    expect(green.taste('bitter')).toBeLessThan(0.2);
+    const roasted = held(BEAN, 495, 12);
+    expect(roasted.smell(COFFEE)).toBeGreaterThan(700);
+    expect(roasted.taste('burnt')).toBe(0);
+    expect(roasted.taste('bitter')).toBeGreaterThan(green.taste('bitter') * 2);
+    const burnt = held(BEAN, 560, 15);
+    expect(burnt.taste('burnt')).toBeGreaterThan(20);
+    expect(burnt.smell(COFFEE)).toBeLessThan(200);
+  });
+
+  it('⭐ a light roast is sharper than a dark one, and no boiling roasts it', () => {
+    expect(held(BEAN, 495, 3).taste('sour')).toBeGreaterThan(held(BEAN, 495, 20).taste('sour') * 1.2);
+    expect(held(BEAN, 373, 600).smell(COFFEE)).toBe(0);
+  });
+
+  it('⭐ hops: boiled an hour they are bitter and smell of nothing much; put in last, the other way', () => {
+    const HOPS = `${FARM}/kitchen-herb/hops`;
+    const NOSE = '/base-library/aromas/living/green/hops';
+    const [first, last] = [held(HOPS, 373, 60), held(HOPS, 373, 5)];
+    expect(first.taste('bitter')).toBeGreaterThan(last.taste('bitter') * 5);
+    expect(last.smell(NOSE)).toBeGreaterThan(first.smell(NOSE) * 5);
+  });
+
+  it('⭐ an agave heart is sweet after a day at the boil, and not after an hour', () => {
+    const AGAVE = `${FARM}/vegetable/agave`;
+    expect(held(AGAVE, 373, 60).taste('sweet')).toBeLessThan(30);
+    expect(held(AGAVE, 373, 24 * 60).taste('sweet')).toBeGreaterThan(150);
+  });
+
+  it('nothing in the kitchen is as bitter as gentian', () => {
+    const bitter = (path: string): number => held(path, 293, 0).taste('bitter');
+    for (const other of ['cocoa', 'spice/black-pepper', 'spice/tea-leaf', 'spice/cumin']) {
+      expect(bitter(`${FARM}/spice/gentian`), other).toBeGreaterThan(bitter(`${FARM}/${other}`) * 5);
+    }
   });
 });

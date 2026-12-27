@@ -25,3 +25,11 @@ data:
   tags: ["liquid", "beverage", "drinkable", "coffee"]
   # By its share of water; `boilingPoint` is what says whether it boils.
   latentHeatOfVaporization: 2230000
+  # Brewed coffee, 4.85 to 5.1.
+  ph: 5
+  # A cup.
+  servingKg: 0.25
+  # It boils as the water it nearly is.
+  boilingPoint: 373
+  vapourMaterial: /stuff/idea/material/gas/water-vapor
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/coffea/arabica, tissueType: seed }

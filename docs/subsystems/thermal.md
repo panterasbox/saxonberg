@@ -242,7 +242,9 @@ For each dose-law change:
   `Burning` combustible accrues nothing.
 
 The changes read are the ORIGIN material's (`kineticRecord.origin`), so a clay
-keeps climbing through terracotta to stoneware. ⭐ The piece keeps its
+keeps climbing through terracotta to stoneware. ⭐ When its ladder is DONE and what it
+became has changes of its own, the record starts over on those (`succeededBy`,
+food-and-drink W11): withered tea then wants firing. ⭐ The piece keeps its
 identity throughout: the same jug comes out of the kiln it went in. `fire`
 stamps `kineticRecord.firedBy`; a rung records its `discipline` in
 `kineticRecord.uncredited`, which `Burner.settleFiring` drains to the firer

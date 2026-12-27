@@ -256,6 +256,12 @@ data:
     - { itemTemplatePath: /trade/farming/thing/seed/tree-seed/cocoa, par: 2 }
     - { itemTemplatePath: /trade/farming/thing/seed/tree-seed/apple, par: 2 }
     - { itemTemplatePath: /trade/farming/thing/seed/tree-seed/almond, par: 2 }
+    # ⭐ …and what is drunk (W11).
+    - { itemTemplatePath: /trade/farming/thing/seed/tree-seed/coffee, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/tree-seed/tea, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/hops, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/agave, par: 2 }
+    - { itemTemplatePath: /trade/farming/thing/seed/garden-seed/gentian, par: 2 }
     - { itemTemplatePath: /trade/forestry/thing/seed/hazel-cob, par: 2 }
     # The homebrew line (fermentation D15/P13): the whole kit on the
     # stipend — carboy, small press, small mash tun, culture jar, and
@@ -649,6 +655,11 @@ data:
     /trade/farming/thing/seed/tree-seed/cocoa: 10
     /trade/farming/thing/seed/tree-seed/apple: 6
     /trade/farming/thing/seed/tree-seed/almond: 6
+    /trade/farming/thing/seed/tree-seed/coffee: 10
+    /trade/farming/thing/seed/tree-seed/tea: 8
+    /trade/farming/thing/seed/garden-seed/hops: 4
+    /trade/farming/thing/seed/garden-seed/agave: 8
+    /trade/farming/thing/seed/garden-seed/gentian: 5
     /trade/forestry/thing/seed/hazel-cob: 3
     /trade/farming/thing/seed/lime: 6
     /trade/farming/thing/seed/lemon: 6

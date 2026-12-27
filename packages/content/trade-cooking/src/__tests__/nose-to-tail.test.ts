@@ -85,10 +85,22 @@ describe('⭐⭐ the chain closes: gut → casing → sausage', () => {
 });
 
 describe('⭐ blood → pudding, if you came prepared', () => {
-  it('a pudding asks for BLOOD, fat, grain and a casing', () => {
+  it('a pudding asks for BLOOD, fat, meal and a casing, and water to simmer in', () => {
     expect(cats(recipe('black-pudding')).sort()).toEqual(
-      ['blood', 'casing', 'fat', 'grain'].sort(),
+      ['blood', 'casing', 'fat', 'oatmeal', 'water'].sort(),
     );
+  });
+
+  it('⭐ the casing keeps the water out: nearly all of it goes back', () => {
+    const water = recipe('black-pudding').inputSlots.find((s) => s.category === 'water')!;
+    expect((water as { returns?: number }).returns).toBeGreaterThan(0.9);
+  });
+
+  it('⚠ what a ward keeps in its fridge is not what a pudding asks for', () => {
+    const unit = row('../../../base-library/content/stuff/idea/material/tissue/blood.yaml');
+    const caught = row('../../../base-library/content/stuff/idea/material/food/meat/blood.yaml');
+    expect(unit.data.tags).not.toContain('blood');
+    expect(caught.data.tags).toContain('blood');
   });
 
   it('⭐⭐ and it is a long WET cook, so the cooking law applies to it', () => {

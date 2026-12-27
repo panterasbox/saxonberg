@@ -1,0 +1,17 @@
+# Coffee beans through a quern. ⭐ What goes in is what comes out: roast them first, or
+# it is green coffee still, only smaller.
+name: Ground coffee
+keywords: ["ground-coffee", "ground coffee"]
+inputSlots:
+- slot: whole
+  kind: item
+  category: coffee-bean
+  minGrade: poor
+  count: 1
+toolCapabilities:
+- millstone
+outputApplication: bulk
+outputTemplate: /stuff/thing/items/bowl
+outputMaterial: /trade/farming/idea/material/coffee-bean
+massYield: 1
+outputAppearance: a dark coarse meal

@@ -2007,6 +2007,91 @@ blood for the pudding; coffee, tea, hops, agave, gentian`.
 code-complete. `PackLogic.newbie-wilds` sits at its 5 s limit (4.7 s alone) and `check-row-repeats` re-reads the tree in every test → a `deferred` issue at the MR. No shop sells the spices
 themselves, only seed: the testbed's grocer gains them in **W13a**, where the recipes want them.
 
+**W11 done (2026-12-26).** Pork, blood, crab, whale and horn off an animal; coffee, tea, hops, agave and gentian from a packet to a good; ochre from the ground. Cranberry and grapefruit had whole chains already (seed, plant, fruit, matter; nothing to do). `lint:producers` arm A **32 → 27**.
+
+*Where it lives:* pork's muscles `/stuff/idea/material/tissue/muscles/pork/` and cuts `/trade/cooking/thing/cut/pork/`; lard and its crock in trade-cooking, `render-lard` beside the sausage; the drink plants with W10b's; `roasted-coffee` in trade-hospitality's `hot/`, `ground-coffee` with the grinds; the pen `/world/testbed/place/pigpen`
+(southeast of the yard; its book, bin and trough in `thing/pig/`), the only pigs there are.
+
+*Decided:*
+- **Pork is a matter of its own.** Every quadruped shared one set of muscles, so a pig's shoulder was an ox's. What tells them apart on a tongue is the fat and the sugar, so the swine modules name pork muscles and leave pork cuts: rows only. Sheep, goat, horse and ox still share a set (a mutton is the same step).
+- ⭐ **The first cut bleeds the carcass** (`Butcherable`, no new hook). The blood is the body's own `bloodVolume`, so one that bled out in a fight has little; it runs into the roomiest vessel the butcher carries, or the one named (`butcher pig into pail`); with none it is lost. After the first game hour it has set. The word `into` is `milk`'s; the view had an arg like it that nothing read (cut in controller-liquidity). It is help text and one argument: *for the owner to read.*
+- **Butcher's blood is a food; a ward's unit is not** and no longer carries the tag, or a pudding could have been made of somebody.
+- **The pudding is a pudding now:** 0.5 L of blood, a cup of oatmeal, two spoons of lard, a casing, and two liters of water that go back (`returns`). It had asked for a whole 25 kg sack of grain and a kilo and a half of fat. A pig's fat comes off in sheets of 1.5 kg, not one lump of thirty.
+- **Horn:** the line on the horn module was not enough, since only satyrs and tieflings carried the module. Cattle carry it now.
+- **Ochre** is the iron pan on top of the Hill Quarry's clay, ten centimeters of it.
+- ⛔ **Lead white is cut, not made** (D39): the corrosion is easily a row, but **no ore in the realm gives lead**, so its first step would only have moved the gap. Gone: the recipe, the cake and its crust. The colorman sells the ground pigment instead, the drive lost its grinding step, and `metabolism.leadDustDose` waits with nothing to grind → paint-slate's corrosion jar, which wants a lead ore first.
+- **A finished change hands over** (`Thermal.startOnWhatItBecame`, `KineticRecord.succeededBy`): a thing that had become something else never ran its new matter's own changes, so withered tea could not be fired. No shipped ladder ends on a matter with changes of its own, so nothing else moved. And a food burnt on its way through a rung is recorded as what it became.
+- **Tea is a day on the floor of a warm room, then the fire**; fired the hour it was picked it stays a green leaf. **A light roast is sharper than a dark one.** ⭐ **Hops boiled an hour are bitter and smell of nothing; put in last, the other way.** An agave is sweet after a day at the boil.
+- `preserved` for the toasted ration was not trivial (no food states it) → W13a, as planned.
+- Mended in passing: a carcass worked to nothing read *You open something with…*; churned cream now extends cream.
+
+*How the gaps were met.* Twenty materials brought 112 blanks; fats, fired clay, bast and dairy pay for all of them (how they bend, split, burn, are served), and the lead crust took 45 with it: `lint:material-classes` **6432** (was 6478). Ideas 1724 → 1722, subject folders 266 → 263, species blanks 484 → 483.
+
+| food | raw | an hour at the boil, alone | forty minutes in a 450 K oven |
+|---|---|---|---|
+| ox shoulder *(shipped, for comparison)* | faintly umami · faintly of flesh — good | clearly umami · clearly of cooked meat — delicious | clearly umami, faintly bitter · clearly of roast meat — delicious |
+| pork shoulder (each pork cut alike) | faintly umami, barely sweet, faintly rich · faintly of flesh — delicious | faintly umami, barely sweet, faintly rich · faintly of cooked pork — delicious | clearly umami, faintly sweet, faintly rich · clearly of roast pork — delicious |
+| crab meat | faintly umami, faintly salty, barely sweet · barely of crab — delicious | clearly umami, faintly sweet, faintly salty · faintly of crab — delicious | clearly umami, faintly sweet, faintly salty, faintly bitter · faintly of toast — delicious |
+| whale meat | faintly umami, faintly bitter · faintly of flesh — good | clearly umami, faintly bitter · clearly of cooked meat — good | clearly umami, faintly bitter · clearly of roast meat — delicious |
+| blood | clearly salty, faintly umami · faintly of blood — unpleasant | clearly umami, clearly salty · clearly of cooked meat — delicious | clearly umami, clearly salty, faintly bitter · clearly of roast meat — delicious |
+| coffee cherries | clearly sour, clearly sweet · barely of fruit — delicious | the same | the same |
+| green coffee | faintly bitter, faintly sour, rich · faintly of green — delicious | the same: water never roasts it | clearly bitter, faintly sour, rich · clearly of coffee — good |
+| fresh tea leaves | strongly bitter · barely of green — indifferent | strongly bitter · faintly of vegetables — indifferent | strongly bitter · faintly of vegetables — indifferent |
+| withered tea leaves | strongly bitter, barely sour · faintly of tea — indifferent | the same | the same |
+| black tea | overpoweringly bitter, faintly sour, dry in the mouth · clearly of tea — unpleasant | the same | the same, *faintly of tea* |
+| hops | faintly bitter · clearly of hops — indifferent | overpoweringly bitter · faintly of hops — revolting | overpoweringly bitter · barely of hops — revolting |
+| agave heart | clearly bitter, barely sweet · barely of green — indifferent | clearly bitter, faintly sweet · barely of caramel — good | strongly sweet, barely bitter · faintly of caramel — delicious |
+| gentian root | overpoweringly bitter, faintly sweet · barely of earth — revolting | the same | the same |
+
+| made | taste | liking |
+|---|---|---|
+| **black pudding** (it could not be made before) | clearly umami, faintly salty, rich · clearly of cooked meat | delicious |
+| **roasted coffee**, at its own heat | strongly bitter, faintly sour, rich · clearly of coffee | good |
+| the same, over a fire far too hot | overpoweringly bitter, clearly burnt, rich · clearly of burning | revolting |
+| **rendered lard** | rich · barely of fat | good |
+
+*(`flavor-census-after-w11.md`. No bar line and no other dish moved. Green coffee reads* delicious *because the census taster likes rich food; W14's palates are where it is not.)*
+
+*Seen in a world* (own port, two clean boots; the hour, the herd and the cook's competence staged; `(…)` is mine):
+```
+> look
+… Four head of the testbed sows are grazing it.
+> draft 1 · slaughter sow · butcher body into pail         (a boning knife and a meat saw in hand, the block beside)
+It is quick. a sow goes down where it stood, and what is left is a body.
+You open something with a boning knife and work it down to 42 piece(s). Already off it: chop.      (*something* is mended)
+> look pail
+… It holds dark red blood, skinning over where it stands, about half.
+> taste pail
+You take a small sip from a wooden pail. It tastes faintly salty and faintly umami. It smells faintly of blood. You do not like it.
+> taste shoulder
+You take a small bite of a pork shoulder. It tastes barely umami, barely sweet, and rich. It smells barely of fat and barely of raw meat. It is delicious.
+> cook black-pudding                                       (in the shop: a pail of that blood, lard, oatmeal, a casing, water, a pot)
+You cook a black pudding.
+> taste pudding
+You take a small bite of a black pudding. It tastes faintly umami, faintly salty, and rich. It smells clearly of cooked meat. It is delicious.
+> cook seared-cut                                          (the pork shoulder)
+… It tastes faintly umami, faintly bitter, and rich. It smells clearly of roast pork. It is delicious.
+> taste beans                                              (green)
+You take a small bite of a handful of coffee beans. It tastes faintly bitter, faintly sour, and rich. It smells faintly of green. It is delicious.
+> draught hearth banked · cook roasted-coffee              (535 K, a skillet)
+You take a small bite of a scoop of roasted coffee. It tastes strongly bitter, barely sour, and rich. It smells clearly of coffee.
+> draught hearth low · cook roasted-coffee                 (566 K)
+… The outside is scorched black. … It tastes overpoweringly bitter, strongly burnt, and rich. It smells clearly of burning. It is revolting.
+```
+The coffee beans were a cherry staged into beans, and `roasted-coffee`'s hold was corrected on the running world (210 s; ten minutes at a banked hearth's heat was charcoal) and then in the row.
+
+⚠ **What is not true yet:**
+- **A thing lying in a dry pan on the fire does not get hot** (the pan does, to 700 K; what is in it stays at the room's 286 K). Only a build or a recipe cooks in a pan; a thing set on the hearth itself, or in an oven, does take the heat.
+- **Beans set on a banked hearth warm truthfully** (461 K after sixteen minutes, *barely of coffee*) and are then called scorched and blackened at 470 K for a minute, the shared ceiling for food whose working states none (`ThermalDose.DEFAULT_CEILING_K`), just where their own roast begins. So a roast wants the recipe, which states its ceiling. A matter that says for itself when it chars should be asked: kernel, left.
+- An untrained hand takes trim off a pig, not a shoulder (the shipped rule: joint or trim), so a drive wants a competent butcher. `butcher` comes with a block; the pen has one.
+- A coffee cherry dries in a week at 310 K and three at 295 K, and wants airing or it molds, as a vanilla pod does: seen in `trade-farming/src/__tests__/curing.test.ts`, not in the world.
+
+*For W12* (all 26 of its arm-A slots stand, by name): soda water ×4, ginger beer ×3, cola, tonic, grapefruit soda, any mixer · cranberry juice · vodka ×4, tequila ×2, orange liqueur ×2, bitters ×2, bitter liqueur, aperitivo · coffee, tea. Asks by tag: `coffee-bean` (bulk when ground; roast it first, or the cup is grassy),
+`tea-leaf`, `hops`, `agave` (cook it a day), `gentian`, `cranberry`, `grapefruit`. `tea-leaf` carries 60 g/kg of tannin and tastes *overpoweringly bitter* whole: a cup must draw a share of it, as a bean must. *For W13a:* `preserved` (1 slot, the toasted ration); pork by the tag `pork`, `lard` and `fat`; a slab of whale is still half a ton.
+*For W13b:* the dog loaf's bone meal (arm T 1). *For W19:* the pig drive starts at the pigpen.
+⛔ **Parked for the owner (after W11, 2026-12-26).** New words for the nose: **cooked pork · roast pork · crab · tea · hops**. All the new names and descriptions; the words coffee, tea and cherries say on `look` as they turn; the recipe names *Render Lard*, *Roasted coffee*, *Ground coffee*; `butcher … into` and its help paragraph.
+**Two lines nobody says yet.** The blood goes in the pail, or on the floor, and nothing tells the butcher which. Proposed, after the count of pieces: *The blood runs into the pail.* · *The blood runs out on the ground: you had nothing to catch it in.*
+
 **W12 — the bar's missing makers, and the tasting flight (D70).** One infusion shape (a maturation profile: spirit + plant + time) for bitters,
 orange liqueur, bitter liqueur and aperitivo; one carbonation recipe (water + the gas off a brewer's vat, in a
 pressure bottle) for soda water, tonic, cola and ginger beer; vodka as cut and filtered neutral spirit; tequila from
@@ -2085,7 +2170,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W8 + W9~~ | done | about 2 h 40 min | measured together, on a box at load 5–20 with three siblings: server `tsc` 3 min 30 s to 4 min alone, and half an hour waiting for the siblings' at the end; four boots 4 to 7 min each (W9's defects showed only in the world); 14 packs' vitest 11 min; the census 1 min 10 s; `test:near` 39 min for the server's 1,002 files, the packs after it (four reds: `LookController` mended, `check-soak-drives` known, two wake-matrix tests that pass alone); a clock jump of a day 1 to 2 min, two weeks over 10 |
 | ~~W10a~~ | done | about 2 h 35 min | measured, on a box at load 14–31 with three siblings: writing the rows 45 min; the census 3 min 30 s; one boot after `reset:db` 13 min; server `tsc` 9 min beside `test:near`; 13 packs' vitest 20 min one after another; `test:near` 75 min for the server's 1,003 files (six reds: five files of 5 s timeouts that pass with time, `check-soak-drives` known), the packs after it |
 | ~~W10b~~ | done | about 3 h, past the 2 h 45 min given | measured, on a box at load 17–41 with three siblings: writing the rows 30 min; two boots after `reset:db`, 8 min alone and 16 min beside our own pack tests (past the runner's 900 s, though the world came up); server `tsc` 10 min and 13 min 30 s; the census 1 min 47 s, and 14 min at load 40; `test:near` scoped to the wave's own changes (`-- 2fa2f1da36`) about 47 min for 624 server files (five red files: four of 5 s timeouts that pass alone, one of them only with more time, and `check-soak-drives`, known); ten packs' vitest 11 min. ⚠ A first, full `test:near` was stopped and its vitest went on unseen for 40 min beside the second: stop the run's own process, then look for its workers |
-| W11–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
+| ~~W11~~ | done | cost follows |
+| W12–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 

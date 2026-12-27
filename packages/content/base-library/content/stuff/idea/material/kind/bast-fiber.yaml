@@ -10,3 +10,7 @@ data:
   specificHeat: 1360
   degradation: {"rot": {"perYear": 0.05}, "mold": {"perYear": 0.06}}
   thermalConductivity: 0.05
+  # A stem's fiber splits down its length nearly for nothing: that is how it was got.
+  cleavability: 0.9
+  # Bleached bast leaves a hundredth of itself as ash.
+  ashFraction: 0.01

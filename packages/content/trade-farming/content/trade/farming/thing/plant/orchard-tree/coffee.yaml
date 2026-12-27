@@ -1,0 +1,23 @@
+# A coffee tree: a cool hill in a hot country, and shade at noon. Frost kills it
+# in a night.
+extends: /trade/farming/thing/plant/kind/orchard-tree
+data:
+  shortDescription: coffee tree
+  keywords: [coffee, tree, bush, "coffee tree", plant]
+  longDescription: |
+    Dark polished leaves in pairs along drooping branches, so evenly spaced that the tree looks as though somebody had drawn it with a ruler.
+  _speciesPath: /stuff/idea/species/plantae/tracheophyta/magnoliopsida/gentianales/rubiaceae/coffea/arabica
+  seedTemplatePath: /trade/farming/thing/seed/tree-seed/coffee
+  harvestTemplatePath: /trade/farming/thing/provision/coffee-cherry
+  profile:
+    moistureHappyAt: 0.4
+    moistureWiltAt: 0.12
+    litresPerGameDay: 0.25
+    luxHappyAt: 70
+    luxDarkAt: 8
+    coldStopK: 282
+    warmHappyK: 294
+    rootDemand: { seedling: 0.4, young: 1.8, established: 4.5, mature: 8.0 }
+    daysToStage: { young: 60, established: 200, mature: 400 }
+    fruitSetCount: 8
+    fruitFillDays: 75
