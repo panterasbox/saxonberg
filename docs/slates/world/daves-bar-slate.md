@@ -1540,8 +1540,10 @@ leave, or Dave comes out. That is the job done badly, and needs no safety net.
    seat, hired on the spot, is the nearest pattern) · ice that melts in the bin · garnish cut ahead, no good by the end of
    the night · the bartender noticing whether the bin and the tray were full.
 
-**After it:** cutting someone off, giving up and leaving, the handoff, the busy night, the new kid. ⚠ To settle on the
-way: how long a drink should take to make before watching it turns into waiting.
+**After it:** cutting someone off, giving up and leaving, the handoff, the busy night, the new kid. 
+
+**How long a drink takes [DECIDED — the owner, "that sounds right"]:** 15 to 20 real seconds for a mixed drink, a few
+seconds for a beer or a shot. Long enough to watch, short of waiting. The same for staff and players.
 
 **Resume at:** the barback's shift, start to finish.
 
