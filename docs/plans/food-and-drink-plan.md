@@ -2393,6 +2393,9 @@ Not cooked in a world: cocoa, white pizza, honey cake, sauerkraut (each in the c
 after a comma. `cut` on a batch still says *It's already in cookies.*; proposed: *They're already separate.* And hardtack says *It is in eight biscuits.*; it would say *Eight biscuits.* if it were a *batch of ship's biscuits*. **Words for the nose that are not nouns**, all shipped: *of herbal*, *of sour*, *of green*; proposed *of herbs*, *of souring*, *of cut leaves*.
 **Gin smells *of wood*** to anybody untrained, because its juniper sits under wood and resin; proposed: under herbs, which moves five bar lines.
 
+**Lead, after W13b (2026-12-27).** W14 and W15 go to one agent, two commits, one verification. D52 (tastes inherited through `Inheritance`) waits for wearables (!933, open) and lands as its own commit after the merge, as the plan
+allows; W14 leaves `bornDraw` as it ships. `eat` taking a fork to a cookie → **W16**. The sandwich that refuses a cloned ham is staging's problem, not a player's (a ham somebody made always counts) → W19 makes its ham.
+
 **W14 — palates.** D52–D58. *Files:* `S/lib/metabolism/Palate.ts`, `S/lib/perception/Olfactory.ts`,
 `S/lib/character/Persona.ts`, `S/lib/culture/Culture.ts`, the culture kind row, `scripts/check-cultures.ts`,
 `packages/server/src/schema/palates.yaml` + `pnpm gen:schema`, `C/cultures` rows (Ninefold Hold's five foods —
