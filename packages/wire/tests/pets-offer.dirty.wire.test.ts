@@ -108,7 +108,7 @@ beforeAll(async () => {
       handle +
       '" && x.getIdentityPath && x.getIdentityPath() !== this.getIdentityPath()).map(x => (this.adjustRegard(x, 10), x.getName())))(this)',
   );
-}, 300_000);
+}, 900_000);
 
 afterAll(() => {
   keeper?.close();

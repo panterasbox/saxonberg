@@ -1157,6 +1157,9 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
   `offer cat` offers the cat, so it asks what; the stray eats on an unwatched beat, which is two minutes and not one; the Governor's override is the Governor's.
 - **D153 — #131's second half (build W12).** `sendUntil` re-sent a command until its answer showed, in 21 browser specs; it is `sendAndSee`, which sends once, and the shelf's and the walks' own loops are gone
   with it. A lost first command is red now. Loops that wait on the WORLD (a body dying, a hand's beat) stay.
+- **D154 — `paths.dirty` 36: whoever stood outdoors through step 31's two nights (build W12).** The step moves its people in for the night, for its own earlier lesson, all but Carol, and it is Carol who is asked in 36.
+  With her indoors it is green, and 18 and 19 with their two packs. *No government claims this ground* is the shipped answer on Market Street and says nothing; what was missing was the line under it. Not proven beyond
+  that: her death was not caught in the act (in this run Wren, out of doors, died of the cold on the same two nights), and the line was there for her once, unsheltered, on another world. A failure says where she stood and how she was now.
 
 ## Host placement
 
@@ -1434,7 +1437,7 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   `packages/wire/tests/sweep-2.soak.dirty.wire.test.ts` (soak, through PG4's route), the red drives (#371
   organism-sleep 8, 11, 17; #379 floor.dirty and sleep 17; #376 field-population 7, 10 per RQ1; #161 pets), and
   `e2e/tests/sweep-2-walk.spec.ts` (sign in, `who`, a second window, sign out and back). Then the full suite.
-  **W12a, the code half (2026-12-27).** D145–D153; § Drive record holds the step table, the measurement of a jump and the deferred issues' texts. Fixed in the game: a labeled seedling's
+  **W12a, the code half (2026-12-27).** D145–D154; § Drive record holds the step table, the measurement of a jump and the deferred issues' texts. Fixed in the game: a labeled seedling's
   drink (#376). Everything else on the list was the drive's, or the harness's. Six of the forty steps had nobody driving them (25, 26, 27, 28, 32, 36) and are in `sweep-2.dirty`; 29's holder's
   read is in `zone-instancing.dirty`. The soak drive is written, its short part run: 22 keepers named, each equal to its recount.
 
