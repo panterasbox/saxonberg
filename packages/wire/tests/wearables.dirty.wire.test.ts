@@ -40,6 +40,9 @@ afterAll(homeward);
 
 const TESTBED = '/world/testbed';
 const COBBLER = '/world/testbed/cobbler/place/shop';
+/** By her row, wherever she is: off shift she is not in the shop. */
+const OTTILIE = '/world/testbed/cobbler/agent/cobbler';
+const RACK = '/world/testbed/cobbler/thing/rack';
 const CUSTOMER = '/world/testbed/cobbler/agent/customer';
 
 // ───────────────────────── sizes ─────────────────────────
@@ -147,7 +150,7 @@ suite('⭐ step 1 (the look), 2, and the sizes of 25 — a body is its own size'
     expect(squash(await two.prose('look me'))).toMatch(/You are tall for a human, and in good flesh\./);
 
     // 2: the cobbler's row states her; the two who wait are one row.
-    const ottilie = await measure(one, 'apron');
+    const ottilie = await measure(one, OTTILIE);
     expect(ottilie).toMatchObject({ statureM: 1.62, footM: 0.24 });
     expect(squash(await one.prose('look apron'))).toMatch(/Short for a human, and /);
     const wiz = await Session.open(uniqueHandle('wear-wiz'), { startLocation: COBBLER, wizard: true, committees: [TESTBED] });
@@ -173,7 +176,7 @@ suite('⭐ step 1 (the look), 2, and the sizes of 25 — a body is its own size'
     const size = (m: Measured): number[] => [m.statureM, m.footM];
     expect(size(await measure(oneAgain, 'me'))).toEqual(size(a));
     expect(size(await measure(twoAgain, 'me'))).toEqual(size(tall));
-    expect(size(await measure(oneAgain, 'apron'))).toEqual(size(ottilie));
+    expect(size(await measure(oneAgain, OTTILIE))).toEqual(size(ottilie));
     expect((await sizesOf(wiz, CUSTOMER)).map(size)).toEqual(waiting.map(size));
     const [on] = await onFeet(twoAgain);
     expect(on, 'still on').toBeTruthy();
@@ -776,6 +779,19 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
   /** Who ordered, and when. */
   let buyer: Session;
   let orderedAt = 0;
+  /** Whose order it is, and the pairs the rack keeps for them, each by its own id, with whether it is really there. */
+  let customer = '';
+  const keptFor = async (keeper: Session): Promise<Array<{ id: string; there: number }>> =>
+    ev(
+      keeper,
+      `((rack) => rack.holdingsOf('${customer}').map((h) => ({ id: h.itemChattelId, there: rack.getContents().filter((t) => t.getChattelId() === h.itemChattelId).length })))(${byPath(RACK)})`,
+    );
+  const keeperAt = async (): Promise<Session> => {
+    const keeper = await Session.open(uniqueHandle('wear-keeper'), { startLocation: COBBLER, wizard: true, committees: [TESTBED] });
+    open.push(keeper);
+    return keeper;
+  };
+  let boots = '';
   /** How many pairs of a make are on the rack, as anybody looking sees them. */
   const onRack = async (who: Session, make = /leather boots/g): Promise<number> => {
     const look = squash(await who.prose('look in rack'));
@@ -807,6 +823,13 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
     );
     expect(await onRack(buyer), 'on the rack').toBe(1);
     expect(await carried(buyer, 'boots')).toEqual([]);
+    const keeper = await keeperAt();
+    customer = await ev<string>(keeper, `${byId(await idOf(buyer))}.getIdentityPath()`);
+    const [made, more] = await keptFor(keeper);
+    expect(made?.there, 'their pair, and it is there').toBe(1);
+    expect(more, 'one order, one pair').toBeUndefined();
+    boots = made!.id;
+    keeper.close();
 
     // Too soon: asked for again, reached for, and walked in on.
     expect(squash(await (await buyer.cmd('order boots')).said())).toMatch(/"Not yet\. Tomorrow\."/);
@@ -817,7 +840,6 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
     expectOk(await buyer.cmd('go cobbler'));
     expect(squash(await buyer.listen(4_000, { sinceDrain: true }))).toMatch(/"?Not yet\. Tomorrow\."?/);
     poor.close();
-
   }, 600_000);
 
   it('23: it goes on the left wrist, reads, winds and sets; a glance at it is seen; a pair of shoes has no left', async () => {
@@ -876,8 +898,7 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
     }
     expect(Math.max(Math.abs(verge.off), Math.abs(lever.off)), 'and by enough to read').toBeGreaterThanOrEqual(1);
 
-    expectOk(await s.cmd('remove wristwatch'));
-    await s.listen(300);
+    await dressing(s, 'remove wristwatch');
     expect(await dressing(s, 'wear wristwatch --right')).toMatch(/^You put on a wristwatch, on your right wrist\.$/);
     const names = s.handle;
     let before = lever;
@@ -909,6 +930,9 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
     const [pair, second] = await carried(buyer, 'boots');
     expect(pair).toBeTruthy();
     expect(second, 'one pair').toBeUndefined();
+    const keeper = await keeperAt();
+    expect(await ev<string>(keeper, `${byId(pair!)}.getChattelId()`), 'the pair that was ordered').toBe(boots);
+    expect(await keptFor(keeper), 'and nothing of theirs is kept').toEqual([]);
     expect(await onRack(buyer)).toBe(0);
     expect(await seen(buyer, `#${pair}`)).not.toMatch(/size|pinch|loose on you/);
     await dressing(buyer, 'remove me:i:shoes:worn');
@@ -921,12 +945,12 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
     expect(squash(await buyer.listen(4_000, { sinceDrain: true }))).not.toMatch(/hands you|Not yet/);
     // Another pair, which the shop is to keep through a restart.
     expect(squash(await buyer.prose('order shoes'))).toMatch(/"Shoes to your foot\. Come back tomorrow\." You pay Ottilie Marrow 12 zorkmids\./);
-    expect(await onRack(buyer, /leather shoes/g)).toBe(1);
-    const name = buyer.handle;
+    expect(await onRack(buyer, /leather shoes/g)).toBeGreaterThanOrEqual(1);
+    const waiting = await keptFor(keeper);
+    expect(waiting.map((k) => k.there)).toEqual([1]);
+    expect(waiting[0]!.id).not.toBe(boots);
     kept.set('a pair paid for, on the rack', { check: async () => {
-      const back = await Session.open(name, { startLocation: COBBLER });
-      open.push(back);
-      expect(await onRack(back, /leather shoes/g), 'one pair, still kept').toBe(1);
+      expect(await keptFor(await keeperAt()), 'the same pair, once').toEqual(waiting);
     } });
   }, 300_000);
 

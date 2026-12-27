@@ -54,9 +54,9 @@ async function ordered(owner: Shopper): Promise<Piece> {
   });
   return pair;
 }
-function ctx(config: Record<string, unknown> = {}, subject?: Stuff): BrainContext {
+function ctx(config: Record<string, unknown> = {}, subject?: Stuff, host: Shopper = maker): BrainContext {
   return {
-    host: maker,
+    host,
     config: { from: RACK, ...config },
     state: {},
     ...(subject ? { perceived: { frame: {} as never, subject } } : {}),
@@ -149,6 +149,46 @@ describe('the hand at the post', () => {
     expect(handed).toHaveLength(1);
     expect(rack.heldGoods).toEqual([]);
     expect(handsover.urgency(ctx()).band).toBe('idle');
+  });
+
+  it('two hands on shift see one customer in: one hands it over, the other has nothing to give', async () => {
+    const owner = person('owner');
+    const second = person('second');
+    const pair = await ordered(owner);
+    nowS += 86_400;
+    const holding = rack.holdingFor(pair.getChattelId());
+    expect(holding).not.toBeNull();
+    const early = { early: 'Not yet. Tomorrow.' };
+    for (const hand of [maker, second]) handsover.act(ctx(early, owner, hand));
+    for (const hand of [second, maker]) handsover.act(ctx({}, undefined, hand));
+    expect(handed).toHaveLength(1);
+    expect(spoken).toEqual([]);
+    expect(owner.getContents().filter((t) => t === pair)).toHaveLength(1);
+    expect(rack.holdingFor(pair.getChattelId())).toBeNull();
+    expect(rack.getContents()).not.toContain(pair);
+  });
+
+  it('out of the door and in again in the same moment, it is given once; a second order is its own pair', async () => {
+    const owner = person('owner');
+    const street = makeStuff(() => new Place());
+    const first = await ordered(owner);
+    nowS += 86_400;
+    const next = await ordered(owner);
+    for (let i = 0; i < 3; i++) {
+      handsover.act(ctx({}, owner));
+      ContainmentApi.move(owner, street);
+      // Gone again before the hand has turned round: nothing is given to an empty doorway.
+      handsover.act(ctx({}, owner));
+      ContainmentApi.move(owner, room);
+    }
+    expect(handed).toHaveLength(1);
+    expect(first.getContainer()).toBe(owner);
+    expect(next.getContainer()).toBe(rack);
+    expect(rack.heldGoods.map((h) => h.itemChattelId)).toEqual([next.getChattelId()]);
+    nowS += 86_400;
+    handsover.act(ctx({}, owner));
+    expect(handed).toHaveLength(2);
+    expect(rack.heldGoods).toEqual([]);
   });
 
   it('come back too soon, you are told so; with nothing on order, nothing is said', async () => {
