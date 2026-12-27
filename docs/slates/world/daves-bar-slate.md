@@ -1545,5 +1545,30 @@ leave, or Dave comes out. That is the job done badly, and needs no safety net.
 **How long a drink takes [DECIDED — the owner, "that sounds right"]:** 15 to 20 real seconds for a mixed drink, a few
 seconds for a beer or a shot. Long enough to watch, short of waiting. The same for staff and players.
 
-**Resume at:** the barback's shift, start to finish.
+#### ⭐⭐ A barback's shift, walked (2026-12-27) **[APPROVED — the owner: "that feels right"]**
+
+**Getting the job:** Dave hires in person, as he does everyone. He comes out, looks you over and points at the bar.
+
+**A quiet afternoon, Tolla on the rail** (whoever is on shift plays the part their own way):
+
+1. **You wash your hands.** If you do not, she waits until you do.
+2. **One word: "Bin."** It is half melted. You bring a bag up from the cellar and fill it.
+3. **You cut limes.** One has gone hard, and you toss it. She looks at the full tray, which is all the praise there is.
+4. **Nothing happens for a while.** There is no work, and you are standing next to her. This is when you would ask about
+   the finger.
+5. **Four people walk in together.** She builds one drink after another, and each takes a clean glass, ice and a wedge.
+   You wash glasses as fast as they come back.
+6. ⭐ **She reaches for a glass without looking, and it is there.** That is the whole job. Or it is not, and she looks at
+   you.
+7. **It dies down.** She counts your cut of the jar into your hand.
+
+- **Step 6 is the skill:** not chores off a list, but watching somebody's hands and guessing what they need next.
+  **Step 4 is the reason to come back:** paid to stand next to somebody and talk.
+- ⭐⭐ **When it is slow, the bartender sends you home**, and you are off the clock. This answers
+  [bar-audition-slate](./bar-audition-slate.md) § 18.7 (what keeps the barback's wage from paying idlers) with no timer
+  and no rule: a person decides they do not need you. Somebody who works hard is kept longer next time.
+- ⚠ **Needed:** the bartender on shift ending a barback's shift · the jar's split by the bartender (today the first to
+  `collect` takes it all).
+
+**Resume at:** the first night on the rail: what an order is while it waits.
 
