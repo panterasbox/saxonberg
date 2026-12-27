@@ -1,0 +1,322 @@
+# lint:object-verbs — each Api static whose first parameter is a world object and whose mandate keeps it on the Api:
+# `mandate | Api.method | reason`. The mandates (docs/antipatterns.md § Thin Api Wrappers): a subjectless service ·
+# b framework lifecycle around a least-trusted host · c the import or authority boundary · d cross-cutting dispatch.
+# Until sweep-2 W11 whole Apis were exempt, so any new object verb on one of 51 of them passed unread. ⚠ Each line's
+# reason is its Api's, as the object-verbs sweep surveyed it; a method written on an exempt Api SINCE that sweep carries
+# it unexamined, and reading them one by one is sweep-5's. A line may go, never come: a new one quotes the owner (G10).
+c | AccessApi.agentRefusal | an authority check on a principal that may be null, closed on null
+c | AccessApi.can | an authority check on a principal that may be null, closed on null
+c | AccessApi.canAtPath | an authority check on a principal that may be null, closed on null
+c | AccessApi.canMutateZone | an authority check on a principal that may be null, closed on null
+c | AccessApi.heldExtents | an authority check on a principal that may be null, closed on null
+c | AccessApi.homesOpenTo | an authority check on a principal that may be null, closed on null
+c | AccessApi.isArchwizard | an authority check on a principal that may be null, closed on null
+c | AccessApi.isWizard | an authority check on a principal that may be null, closed on null
+c | AccessApi.mayReadAs | an authority check on a principal that may be null, closed on null
+c | AccessApi.mayWriteAllAs | an authority check on a principal that may be null, closed on null
+c | AccessApi.requireActor | an authority check on a principal that may be null, closed on null
+c | AccessApi.sourceWriteRefusal | an authority check on a principal that may be null, closed on null
+a | AddressApi.deregisterLocality | a containment walk, or Locality registration
+a | AddressApi.localityOwnTreasuryAccountId | a containment walk, or Locality registration
+a | AddressApi.registerLocality | a containment walk, or Locality registration
+a | AddressApi.resolveFor | a containment walk, or Locality registration
+a | AddressApi.resolveLocalityFor | a containment walk, or Locality registration
+a | AddressApi.traceResolveFor | a containment walk, or Locality registration
+c | BankingApi.cashOnHand | a credential walk: the credential is carried, not a mixin on the actor
+c | BankingApi.issueCash | a credential walk: the credential is carried, not a mixin on the actor
+c | BankingApi.linkAccount | a credential walk: the credential is carried, not a mixin on the actor
+c | BankingApi.quoteSettle | a credential walk: the credential is carried, not a mixin on the actor
+c | BankingApi.unlinkAccount | a credential walk: the credential is carried, not a mixin on the actor
+a | BiomeApi.airFor | the resolve family: a place-keyed field read
+a | BiomeApi.airSegmentsFor | the resolve family: a place-keyed field read
+a | BiomeApi.airShareOf | the resolve family: a place-keyed field read
+a | BiomeApi.exposureOf | the resolve family: a place-keyed field read
+a | BiomeApi.hasBreathableShare | the resolve family: a place-keyed field read
+a | BiomeApi.isSkyExposed | the resolve family: a place-keyed field read
+a | BiomeApi.localHumidityFor | the resolve family: a place-keyed field read
+a | BiomeApi.mediumFor | the resolve family: a place-keyed field read
+a | BiomeApi.outsideTemperatureFor | the resolve family: a place-keyed field read
+a | BiomeApi.resolveAtmosphereContentsFor | the resolve family: a place-keyed field read
+a | BiomeApi.resolveAtmosphereFor | the resolve family: a place-keyed field read
+a | BiomeApi.resolveGravityFor | the resolve family: a place-keyed field read
+a | BiomeApi.resolveHumidityFor | the resolve family: a place-keyed field read
+a | BiomeApi.resolvePressureFor | the resolve family: a place-keyed field read
+a | BiomeApi.resolveTemperatureFor | the resolve family: a place-keyed field read
+a | BiomeApi.resolveWindFor | the resolve family: a place-keyed field read
+a | BiomeApi.restampThermalContentsOf | the resolve family: a place-keyed field read
+a | BiomeApi.suctionHeadFor | the resolve family: a place-keyed field read
+a | BiomeApi.traceResolveAll | the resolve family: a place-keyed field read
+a | BiomeApi.traceResolveAtmosphereFor | the resolve family: a place-keyed field read
+a | BiomeApi.traceResolveGravityFor | the resolve family: a place-keyed field read
+a | BiomeApi.traceResolveHumidityFor | the resolve family: a place-keyed field read
+a | BiomeApi.traceResolvePressureFor | the resolve family: a place-keyed field read
+a | BiomeApi.traceResolveTemperatureFor | the resolve family: a place-keyed field read
+a | BiomeApi.traceResolveWindFor | the resolve family: a place-keyed field read
+b | BoundaryApi.detach | an exit destroyed, the lifecycle sibling of StuffApi.destruct
+b | BulkableApi.compareClosure | a transfer between two objects, or physics keyed by a vocabulary
+b | BulkableApi.floorPuddleSummary | a transfer between two objects, or physics keyed by a vocabulary
+b | BulkableApi.floorSurfaceNear | a transfer between two objects, or physics keyed by a vocabulary
+b | BulkableApi.ingest | a transfer between two objects, or physics keyed by a vocabulary
+b | BulkableApi.ingestSolid | a transfer between two objects, or physics keyed by a vocabulary
+b | BulkableApi.requiredClosureFor | a transfer between two objects, or physics keyed by a vocabulary
+b | BulkableApi.slotFor | a transfer between two objects, or physics keyed by a vocabulary
+b | BulkableApi.transfer | a transfer between two objects, or physics keyed by a vocabulary
+a | CelestialApi.atNextSunrise | a place-keyed sky read
+a | CelestialApi.atNextSunset | a place-keyed sky read
+a | CelestialApi.currentSeason | a place-keyed sky read
+a | CelestialApi.daylightAt | a place-keyed sky read
+a | CelestialApi.daylightFractionAt | a place-keyed sky read
+a | CelestialApi.daylightHere | a place-keyed sky read
+a | CelestialApi.isDayAt | a place-keyed sky read
+a | CelestialApi.moonAltitude | a place-keyed sky read
+a | CelestialApi.moonAzimuth | a place-keyed sky read
+a | CelestialApi.nextSunChange | a place-keyed sky read
+a | CelestialApi.nextSunrise | a place-keyed sky read
+a | CelestialApi.nextSunset | a place-keyed sky read
+a | CelestialApi.profileFor | a place-keyed sky read
+a | CelestialApi.sunAltitude | a place-keyed sky read
+a | CelestialApi.sunAzimuth | a place-keyed sky read
+b | ChatApi.attachChat | channel minting
+b | ChatApi.historyFor | channel minting
+b | ChatApi.resolveFor | channel minting
+b | ChatApi.setAnonymity | channel minting
+b | CombatApi.arenaMaxBandFor | the fight as a session, or a read total over people not fighting
+b | CombatApi.bandBetween | the fight as a session, or a read total over people not fighting
+b | CombatApi.join | the fight as a session, or a read total over people not fighting
+b | CombatApi.openSession | the fight as a session, or a read total over people not fighting
+b | CombatApi.sessionFor | the fight as a session, or a read total over people not fighting
+b | CombatApi.splashSetFor | the fight as a session, or a read total over people not fighting
+b | CombatApi.standingTermsOf | the fight as a session, or a read total over people not fighting
+d | CommandApi.applyContainmentDelta | dispatch over the running session
+d | CommandApi.applyHostedAppDelta | dispatch over the running session
+d | CommandApi.applyShadowDelta | dispatch over the running session
+d | CommandApi.collectHostedAppDefs | dispatch over the running session
+d | CommandApi.resolveAffordances | dispatch over the running session
+d | CommandApi.which | dispatch over the running session
+d | CommandApi.whichRelations | dispatch over the running session
+c | CompactApi.compactCharacterOf | an authority check on a principal that may be null, closed on null
+c | CompactApi.designateCompactCharacter | an authority check on a principal that may be null, closed on null
+c | CompactApi.holdsOffice | an authority check on a principal that may be null, closed on null
+c | CompactApi.inJuryPool | an authority check on a principal that may be null, closed on null
+c | CompactApi.isCommitteeMember | an authority check on a principal that may be null, closed on null
+c | CompactApi.officesOf | an authority check on a principal that may be null, closed on null
+c | CompactApi.readWorldAs | an authority check on a principal that may be null, closed on null
+b | ConditionApi.die | the condition seam: one door for every affliction
+b | ConditionApi.embodyForSession | the condition seam: one door for every affliction
+b | ConditionApi.inflict | the condition seam: one door for every affliction
+b | ConditionApi.reembody | the condition seam: one door for every affliction
+b | ConditionApi.sever | the condition seam: one door for every affliction
+b | ConditionApi.treatWorstResolvable | the condition seam: one door for every affliction
+b | ContainmentApi.arrivalRefusal | movement orchestration
+b | ContainmentApi.forceMove | movement orchestration
+b | ContainmentApi.move | movement orchestration
+b | ContainmentApi.placeDirect | movement orchestration
+b | ContainmentApi.putPlanFor | movement orchestration
+b | ContainmentApi.reachableFrom | movement orchestration
+a | CorpoApi.brandOf | mark resolution over any Stuff
+a | CorpoApi.corpoOf | mark resolution over any Stuff
+d | CraftingApi.fulfillingHand | the request-object shape, left by decision
+d | CraftingApi.offeredRecipes | the request-object shape, left by decision
+d | CraftingApi.scorchCeilingFor | the request-object shape, left by decision
+c | DocumentApi.callUp | the publisher-gated write at a path
+c | DocumentApi.checkMeaning | the publisher-gated write at a path
+c | DocumentApi.mayWrite | the publisher-gated write at a path
+c | DocumentApi.saveAsBusiness | the publisher-gated write at a path
+c | DocumentApi.saveBerth | the publisher-gated write at a path
+c | DocumentApi.saveCalendar | the publisher-gated write at a path
+c | DocumentApi.saveRelease | the publisher-gated write at a path
+c | DocumentApi.saveToRegister | the publisher-gated write at a path
+c | DocumentApi.shownOn | the publisher-gated write at a path
+d | ElectricityApi.groundNodeFor | the conduction walk
+d | ElectricityApi.pathToGround | the conduction walk
+a | EmploymentApi.adNamed | a registry inverse whose principal may be null
+a | EmploymentApi.boardAt | a registry inverse whose principal may be null
+d | EmploymentApi.bringCurrent | settlement: pay crosses the house, the hand and the bank
+a | EmploymentApi.businessOfProprietor | a registry inverse whose principal may be null
+a | EmploymentApi.couldHold | a registry inverse whose principal may be null
+d | EmploymentApi.flowSplitsFor | settlement: pay crosses the house, the hand and the bank
+a | EmploymentApi.goodsFor | a registry inverse whose principal may be null
+a | EmploymentApi.holdsAuthority | a registry inverse whose principal may be null
+a | EmploymentApi.noticesAt | a registry inverse whose principal may be null
+a | EmploymentApi.operatingAccountOf | a registry inverse whose principal may be null
+a | EmploymentApi.operatorsAt | a registry inverse whose principal may be null
+d | EmploymentApi.payHouseWage | settlement: pay crosses the house, the hand and the bank
+d | EmploymentApi.payroll | settlement: pay crosses the house, the hand and the bank
+d | EmploymentApi.settlePiecework | settlement: pay crosses the house, the hand and the bank
+d | EmploymentApi.settleShiftWage | settlement: pay crosses the house, the hand and the bank
+a | EmploymentApi.tipRecipientFor | a registry inverse whose principal may be null
+a | EmploymentApi.vacate | a registry inverse whose principal may be null
+a | EmploymentApi.workingBand | a registry inverse whose principal may be null
+b | ForumsApi.lightBoard | board minting
+b | ForumsApi.resolveBoard | board minting
+a | GovernmentApi.domicileAddressOf | a jurisdiction walk whose result may be null
+a | GovernmentApi.holdsSeat | a jurisdiction walk whose result may be null
+a | GovernmentApi.residentOf | a jurisdiction walk whose result may be null
+a | GovernmentApi.subjectTo | a jurisdiction walk whose result may be null
+d | GrammarApi.article | prose over any Stuff at all
+d | GrammarApi.pluralize | prose over any Stuff at all
+d | GrammarApi.possessive | prose over any Stuff at all
+d | GrammarApi.pronoun | prose over any Stuff at all
+b | KeptApi.forget | the unregister funnel telling the kept-collection layer a member left
+b | KeptApi.touch | a member reporting itself to the kept-collection layer
+b | LocomotionApi.announceArrival | movement orchestration
+b | LocomotionApi.announceDeparture | movement orchestration
+b | LocomotionApi.bodyPlanAllows | movement orchestration
+b | LocomotionApi.bodyRefusals | movement orchestration
+b | LocomotionApi.canEngage | movement orchestration
+b | LocomotionApi.canTraverseExit | movement orchestration
+b | LocomotionApi.checkEnablement | movement orchestration
+b | LocomotionApi.defaultModeFor | movement orchestration
+b | LocomotionApi.eligibleModes | movement orchestration
+b | LocomotionApi.emissionAt | movement orchestration
+b | LocomotionApi.engageAround | movement orchestration
+b | LocomotionApi.findConveyanceHost | movement orchestration
+b | LocomotionApi.go | movement orchestration
+b | LocomotionApi.isTransientEngagement | movement orchestration
+b | LocomotionApi.postureAllows | movement orchestration
+b | LocomotionApi.preloadActorAnatomy | movement orchestration
+b | LocomotionApi.resolveHostMode | movement orchestration
+b | LocomotionApi.waterBand | movement orchestration
+a | MagicApi.suppressionAt | a suppression walk whose place may be null
+a | MagicApi.suppressionAtDeep | a suppression walk whose place may be null
+a | MaterialApi.bodyResistance | response physics whose material may be null
+a | MaterialApi.contactResistance | response physics whose material may be null
+a | MaterialApi.dryingCrackRiskOf | response physics whose material may be null
+a | MaterialApi.hostTemperatureK | response physics whose material may be null
+a | MaterialApi.isPerishable | response physics whose material may be null
+a | MaterialApi.makeupOf | response physics whose material may be null
+a | MaterialApi.materialScale | response physics whose material may be null
+a | MaterialApi.seriesResistanceOfCoveringStack | response physics whose material may be null
+a | MaterialApi.spoilageGrowthRate | response physics whose material may be null
+d | MessageApi.getSensors | the one entry of the messaging substrate
+d | MessageApi.messageContainer | the one entry of the messaging substrate
+d | MessageApi.messageContents | the one entry of the messaging substrate
+d | MessageApi.refOf | the one entry of the messaging substrate
+d | MessageApi.scene | the one entry of the messaging substrate
+a | ParcelApi.extentsOwnedBy | owner-ref resolution
+a | ParcelApi.institutionExtentsHeldBy | owner-ref resolution
+a | PartyApi.areAllied | a read total over people in no party
+a | PartyApi.formationPathOf | a read total over people in no party
+a | PartyApi.isCaptain | a read total over people in no party
+a | PartyApi.roleOf | a read total over people in no party
+a | PartyApi.sideOf | a read total over people in no party
+d | PerceptionApi.canMakeOutMarks | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.canPerceive | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.canReach | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.effectivePerception | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.hasDiscovered | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.hideLevelFor | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.hintsFor | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.horizonFor | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.isAnotherPerson | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.lightBandFor | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.observe | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.perceiveAt | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.perceived | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.perceivedHow | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.perceives | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.preloadForSenseGate | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.reach | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.reachableAmong | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.recordDiscovery | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.resolveAmbush | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.resolveSearch | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.sensorium | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.visibleContentsOf | a viewer and a target across the shadow seam, where neither side owns the answer
+d | PerceptionApi.witnessesOf | a viewer and a target across the shadow seam, where neither side owns the answer
+b | PersistableApi.adoptRider | the persistence spine, around a least-trusted host
+b | PersistableApi.capture | the persistence spine, around a least-trusted host
+b | PersistableApi.captureBatch | the persistence spine, around a least-trusted host
+b | PersistableApi.captureHostOf | the persistence spine, around a least-trusted host
+b | PersistableApi.captureValueMove | the persistence spine, around a least-trusted host
+b | PersistableApi.forkRuntimeState | the persistence spine, around a least-trusted host
+b | PersistableApi.materialize | the persistence spine, around a least-trusted host
+b | PersistableApi.mergeRuntimeState | the persistence spine, around a least-trusted host
+b | PersistableApi.placeIdOf | the persistence spine, around a least-trusted host
+b | PersistableApi.restoreOrSeed | the persistence spine, around a least-trusted host
+b | PersistableApi.retire | the persistence spine, around a least-trusted host
+b | PlayerApi.isAvatarStuff | the session registry
+b | PlayerApi.registerAvatar | the session registry
+b | PlayerApi.unregisterAvatar | the session registry
+c | PressApi.holdsAnyPublishingPosition | an entitlement on a principal that may be null
+c | PressApi.rowFor | an entitlement on a principal that may be null
+c | PressApi.toRow | an entitlement on a principal that may be null
+d | PromptApi.renderPromptRefresh | the resolver map
+d | ReactionApi.locationScopeFor | audience-scope key derivation
+d | RecordApi.backfill | wire plumbing over the running session
+d | RecordApi.record | wire plumbing over the running session
+d | RecordApi.retract | wire plumbing over the running session
+b | SandboxApi.enter | the circle boundary, framework lifecycle
+b | SandboxApi.exit | the circle boundary, framework lifecycle
+b | SandboxApi.handleWireLinkdead | the circle boundary, framework lifecycle
+b | SandboxApi.handleWireQuit | the circle boundary, framework lifecycle
+b | SandboxApi.reconnect | the circle boundary, framework lifecycle
+b | SandboxApi.seedCopy | the circle boundary, framework lifecycle
+b | SchedulerApi.cancelAll | engagement lifecycle over a host
+b | SchedulerApi.cancelByPredicate | engagement lifecycle over a host
+b | SchedulerApi.cancelByType | engagement lifecycle over a host
+b | ScriptApi.cancelAll | interpreter lifecycle
+b | ScriptApi.runSandboxed | interpreter lifecycle
+b | ShadowApi.attach | shadow attachment, framework lifecycle
+b | ShadowApi.detach | shadow attachment, framework lifecycle
+b | ShadowApi.getAllShadows | shadow attachment, framework lifecycle
+b | ShadowApi.getShadows | shadow attachment, framework lifecycle
+a | ShellApi.lookupSyntheticVar | the settings chain over any host
+a | ShellApi.resolveSetting | the settings chain over any host
+a | SpeciesApi.buildDossier | anatomy with an answer for what is no organism
+a | SpeciesApi.getKingdom | anatomy with an answer for what is no organism
+a | SpeciesApi.isAnimate | anatomy with an answer for what is no organism
+a | SpeciesApi.preloadAnatomy | anatomy with an answer for what is no organism
+a | SpeciesApi.tryGetBodyPlanPath | anatomy with an answer for what is no organism
+d | StackableApi.applyQuantity | dispatch over a list
+a | StandingApi.rollOf | the derive for a host roll-up
+a | StandingApi.standingForHost | the derive for a host roll-up
+d | StreamApi.issueToken | wire plumbing over the running session
+d | StreamApi.post | wire plumbing over the running session
+d | StreamApi.programGate | wire plumbing over the running session
+d | StreamApi.resolveTarget | wire plumbing over the running session
+d | StreamApi.tune | wire plumbing over the running session
+d | StreamApi.tunedTargetsFor | wire plumbing over the running session
+d | StreamApi.untune | wire plumbing over the running session
+b | StuffApi.copyField | object lifecycle
+b | StuffApi.destruct | object lifecycle
+b | StuffApi.forceDestruct | object lifecycle
+b | StuffApi.getDestroyedMetadata | object lifecycle
+b | StuffApi.isTrackedAsDestroyed | object lifecycle
+b | StuffApi.register | object lifecycle
+b | StuffApi.unregister | object lifecycle
+b | SubjectApi.allowReader | subject minting
+b | SubjectApi.close | subject minting
+b | SubjectApi.fork | subject minting
+b | SubjectApi.light | subject minting
+b | SubjectApi.make | subject minting
+b | SubjectApi.mayPost | subject minting
+b | SubjectApi.nameFor | subject minting
+b | SubjectApi.readableBy | subject minting
+b | SubjectApi.readableFor | subject minting
+b | SubjectApi.resolve | subject minting
+b | SubjectApi.setChildren | subject minting
+d | SubscriptionApi.noteRead | the field-projection seam
+d | SubscriptionApi.perceivedAmong | the field-projection seam
+d | SubscriptionApi.projectAspect | the field-projection seam
+d | SubscriptionApi.projectFields | the field-projection seam
+b | TemplateApi.restoreFromTemplate | re-hydration, the clone pipeline sibling
+a | WeatherApi.climateAt | a place-keyed field read
+a | WeatherApi.dailyRangeAt | a place-keyed field read
+a | WeatherApi.deviatedFieldFor | a place-keyed field read
+a | WeatherApi.deviationFor | a place-keyed field read
+a | WeatherApi.forecastFor | a place-keyed field read
+a | WeatherApi.freezeThawDaysAt | a place-keyed field read
+a | WeatherApi.peekSkyType | a place-keyed field read
+a | WeatherApi.resolveWeatherFor | a place-keyed field read
+a | WeatherApi.sampleFor | a place-keyed field read
+a | WeatherApi.seasonAt | a place-keyed field read
+a | WeatherApi.skyReadFor | a place-keyed field read
+a | WeatherApi.snowCoverAt | a place-keyed field read
+a | WeatherApi.temperatureAt | a place-keyed field read
+b | WorldClockApi.cancelByHost | schedule bookkeeping keyed by host
+b | WorldClockApi.onDate | schedule bookkeeping keyed by host
+b | WorldClockApi.rebaseHost | schedule bookkeeping keyed by host
+a | ZoneApi.climateSiteFor | a walk of the zone graph
+a | ZoneApi.elevationFor | a walk of the zone graph
+a | ZoneApi.getEnclosingZone | a walk of the zone graph
