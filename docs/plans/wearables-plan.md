@@ -1031,6 +1031,37 @@ body reads. *Acceptance:* drive 24. *Commit:* `feat(wearables): the smartwatch r
 once; subsystem docs (new `docs/subsystems/footing.md` and `timepieces.md`; updates to textiles, embodiment, hazard,
 ground, exertion, sleep, time, calendar, retail, instrumentation, aether-devices, race, slot); the soak drive file.
 *Commit:* `docs(wearables): the drive record; footing and timepieces`.
+🔶 **Consolidated 2026-12-26** (the docs, the soak drive, the fit's cost, the hoof's mixin; the whole blocking drive and
+the walk are still to come). Decided on the way:
+- **The fit was 2 to 8 times master's cost**, called for every layer of every part of every body on every heat reckoning. Now
+  (median CPU µs of two runs each, a shipped biped in six pieces, after and master by turns on a shared box at load 4 to 11;
+  the first three rows and the last two are two sittings, so read across and not down):
+
+  | | before | after | master |
+  |---|---|---|---|
+  | `fitOn`, a shirt | 195 | 109 · 122 | 110 · 111 |
+  | a coat | 346 | 116 · 103 | 109 · 104 |
+  | a hat | 329 | 111 · 105 | 119 · 116 |
+  | shoes over socks, asked alone | 652 | 205 · 210 | 84 · 102 |
+  | shoes over socks, as the heat asks (the stack in hand) | 652 | 152 · 146 | 144 · 176 |
+  | the warmth of the whole body (`bodyInsulation`) | 9 375 | 6 876 · 6 560 | 8 410 · 8 808 |
+
+  A shoe asked about alone still costs twice master's, for a thing master did not read: what is inside it. No step asks that
+  (`Footing` asks when what is on the foot changes, or a hazard lies there).
+- **A born size is kept on the body with the `KindMeasures` it was drawn by**, which its species retires when it is told
+  otherwise or goes; the body's own line, species and stated height are compared on the read. A species that leaves its
+  height to its plan is drawn each time: nothing tells it when the plan's changes.
+- **What a claim goes over is `Body.coverOf`**, kept per body and claim, neither of which changes; whether a body lacks a slot
+  is `Body.closes`, asked only of a kind that `shapesBodies()` and only for what a body stands on.
+- **`insulationAt` is as shipped**; `bodyInsulation` holds each piece against the body once a call and not once a part.
+- **A person's body is had without asking their sex and age** (`Organism.getBody`), in every reader of it.
+- **The pinch was stale after the foot changed** (`body-measure`, another species): it is keyed on the foot too now.
+- **P21: the hoof is `HoovedMixin`** (`lib/ground/Hooved.ts`), on `Creature` outside `FootingMixin`, whose `tread`, `restFeet` and
+  `isShod` it extends. P2 was weighed: nearly every creature answers `null` to `hoofKind()`, but which bodies are hooved is the
+  species', and a person becomes a centaur, so no class is the hooved one. On `Horseshoe` or `Tariff` the horn of a bare hoof
+  would have no owner, and a `Body` keeps no state. New substrate, one mixin: a move out of `Footing`, no new concern.
+- **The soak drive** is `wearables.soak.dirty.wire.test.ts`: S2 first, then one month walked by three people at once (S1, S4, S5)
+  with the watches wound beside them (S3), then S1's month in shoes. S4's boots start at a tenth of a sole, or it is 15 000 crossings.
 
 ## Reachability wiring
 
