@@ -520,6 +520,13 @@ and whether it is hot, in words.
   | `arrange <table> … with <pieces>` | which pieces, before any others | the approved lines |
   | `diet add meat, milk and eggs` · `diet remove …` | several at once | *You don't eat meat, milk or eggs. Anyone with you can see that.* |
   | `cut <whole> into <n>` | how many portions | *You cut the pizza into six slices.* |
+- **R25 · The open questions, all yes** (owner, 2026-12-27):
+  - **Blood**: *The blood runs into the pail.* · *The blood runs out on the ground: you had nothing to catch it in.*
+  - **A diet holds sixteen**: *You've named sixteen already. Take one off first.*
+  - **Hungry bar staff** may eat from a pizza standing in the kitchen.
+  - **`look pizza`** no longer says who owns it: food the house gives away is not marked as somebody's.
+  - **Smell words**: *herbal* → *herbs*, *sour* → *souring*, *green* → *cut leaves*.
+  - `lint:subcommand-words` stands at 71, for `diet remove`.
 
 ## Lens pass
 
