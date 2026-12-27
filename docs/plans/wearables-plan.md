@@ -1105,6 +1105,24 @@ its twins can jump the wall clock; the three timing mixins read `wallNowMs` now)
 floor is in a room that keeps its things, so the bottle and the spill must come back from a restart once each, not twice);
 **18** (the harness's sign-in). `lint:mass` is 182: 185 less our one and master's two, measured.
 
+## Review rework — fewer mixins (owner, 2026-12-27: *"I think you're right about your recommendations"*)
+
+Five new mixins become three. No player-visible change; every approved line stays word for word.
+
+- **R1 — `HoovedMixin` goes.** Nearly every creature answered `null` (P2). Horn and callus are one idea, a natural sole
+  that walking changes (skin grows, horn wears), so `FootingMixin` holds one natural-sole rule; nailing on, loosening
+  and throwing a shoe belong to the shoe; what kind of hoof a body has is its `Body`'s read.
+- **R2 — `TimerMixin` and `AlarmMixin` become one mixin for something that goes off.** It stores what is due, waits,
+  tells, keeps what nobody was there to hear, and catches up after a restart. Its host answers two questions: what can
+  you keep, and how do you tell. The calendar's pings and reminders use the same waiting code. `StopwatchMixin` stays.
+- **R3 — It knows nothing of apps** (owner: a mixin built for an App should give an NPC the same capability with no
+  phone). A unit test composes it onto a bare agent. No NPC gets it in play: that is the owner's to design.
+- **R4 — Small folds:** "The dial reads …" is said once, by the movement; the smartwatch and the phone share their
+  battery and signal handling.
+
+Counting in your head stays its own activity (it takes your attention). `/finalize`'s drive re-runs the hoof, watch,
+clock and calendar steps.
+
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |
