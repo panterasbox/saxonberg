@@ -196,6 +196,8 @@ export default class CraftVessel extends CraftVesselBase {
 
   /** Reentry guard for the ice plateau (see `reconcileThermal`). */
   private _iceReconciling = false;
+  /** Reentry guard: a read of the amount reconciles, and a reconcile reads the amount. */
+  private _amountReconciling = false;
 
   /**
    * Wash it: tip the dregs, destroy whatever was garnishing it, drop the
@@ -306,8 +308,16 @@ export default class CraftVessel extends CraftVesselBase {
 
   /** Reading the amount reconciles first — the melt is a real credit. */
   override getBulkAmount(affordance: BulkAffordance): Quantity<'L'> {
-    if (affordance === 'interior' && this.iceKg > 0 && !this._iceReconciling) {
-      this.reconcileThermal();
+    // ⚠ Once: the reconcile itself reads how much there is (what is in a glass
+    // goes on changing as it warms), and the clock has always moved on by then,
+    // so without the guard a held iced drink reconciled itself until the stack ran out.
+    if (affordance === 'interior' && this.iceKg > 0 && !this._iceReconciling && !this._amountReconciling) {
+      this._amountReconciling = true;
+      try {
+        this.reconcileThermal();
+      } finally {
+        this._amountReconciling = false;
+      }
     }
     return super.getBulkAmount(affordance);
   }
