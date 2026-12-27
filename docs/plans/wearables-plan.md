@@ -1004,6 +1004,26 @@ mechanism`.
 default install; the three verbs; `countOff`; `alerts` and `felt`; `--remind` and `snooze`; wall entries ping.
 ⚑G2, G3, G4. *Acceptance:* drive 19–22. *Commit:* `feat(wearables): timer, stopwatch, alarm; reminders and
 snooze`.
+✅ **Built 2026-12-26.** Decided on the way:
+- **One hook more than the table, `AetherHosted.onReached`.** D29's premise was wrong: a restore comes before anybody is
+  connected (the character screen stands up every character), so a past deadline fired *at restore* tells nobody and is
+  spent. An app owes what it could not tell and tries again when the person may be reachable: they came in, woke, acted, or
+  readied a phone. The alternative was asking every few seconds. The shipped calendar ping had the same fault, and is told
+  at the next login now too.
+- **The app owes, the line tells**: `HasLine.alert(notice)` picks one carrier, felt before heard, so a watch on the wrist
+  answers for the phone in the pocket. `LineCarrier.alertsFor(bearer)` is the class's answer and not a row's field (D31): no
+  row had a different one, and a list the content must match is a fifth closed vocabulary.
+- **The three verbs are on `Avatar`** (one class's own list hides its base's, so on `Character` no player had them), so a person
+  with no clock can still ask; `countOff` is `Character`'s; and the controllers sit in a sub-area
+  (`device/clock/`), `device/` being full.
+- **An alarm keeps the moment it is due on its host's own clock** (`alarmClockS`), which for an alarm clock is what its dial
+  has counted. A clock that will run down first arms nothing.
+- **An hourglass answers bare only for its own ten minutes**; named, it runs what it has and says so. It makes no sound.
+- **A count in the head** is out by up to a fifth either way, 3 % at the best `awareness`, by who counts and the second they began.
+- **`stopwatch start` while it runs changes nothing**; stopped, it starts from zero. Bare `stopwatch` is about the running one.
+- **A reminder is kept as `remindS`, told off `remindedAtMs`**, so a weekly entry reminds weekly and five missed weeks remind
+  once. `calendar snooze` puts off whatever reminded you last, a clinician's date too.
+- `GrammarApi.exactSpan` is a new static, the third of the span family (about · in words · to the second).
 
 **W10 — The smartwatch.** D34, D35. `Smartwatch` and its testbed row; `BodyReading` and three rows; the two new
 body reads. *Acceptance:* drive 24. *Commit:* `feat(wearables): the smartwatch reads its wearer`.

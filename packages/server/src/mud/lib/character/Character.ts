@@ -67,7 +67,6 @@ import { TemplatePaths } from '../paths';
 import { Postures } from '../slot/Postured';
 import type { RestReason, SleepAnswer, WakeCause } from '../vitals/Vitals';
 import type { MarkupAugmenter } from '../../api/mml';
-import type { CommandContributions } from '../../api/command';
 import type { CompetenceBandName } from '../advancement/CompetenceBand';
 import { Seeded } from '../Seeded';
 import { CountingActivity } from '../time/CountingActivity';
@@ -277,13 +276,6 @@ export abstract class Character extends CharacterBase {
 
   static fieldMeta: FieldMeta = {
     _domicileAddress: { persistent: true },
-  };
-
-  /** Anybody may ask for the time to be kept, with a clock or without. */
-  static commandContributions: CommandContributions = {
-    self: ['platform/cmd/device/clock/timer.yaml', 'platform/cmd/device/clock/stopwatch.yaml', 'platform/cmd/device/clock/alarm.yaml'],
-    peers: [],
-    environment: [],
   };
 
   /**

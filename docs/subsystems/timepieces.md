@@ -156,8 +156,8 @@ nothing.
 
 ## The three verbs
 
-`timer`, `stopwatch` and `alarm` (`platform/cmd/device/clock/`) are `Character`'s, not the app's, because a person
-with no clock at all may still ask. `TimekeeperControllerBase` finds what answers: the Clock on your line, when
+`timer`, `stopwatch` and `alarm` (`platform/cmd/device/clock/`) are the person's (`Avatar`), not the app's, because
+somebody with no clock at all may still ask. `TimekeeperControllerBase` finds what answers: the Clock on your line, when
 something you carry shows it, then the things in reach, the truest movement first. `with <timekeeper>` names one, and
 a phone or a watch that shows your line *is* your Clock.
 
