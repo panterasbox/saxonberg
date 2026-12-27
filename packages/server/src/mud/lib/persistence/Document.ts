@@ -58,6 +58,7 @@
 
 import { PersistApi, type BatchWrite, type FindOptions } from '../../api/persist';
 import { MixinApi, type AnyConstructor } from '../../api/mixin';
+import { SerialQueue } from '../SerialQueue';
 
 type Indexable = Record<string, unknown>;
 
@@ -261,6 +262,31 @@ export class Document {
     const savedId = await PersistApi.save(collection, doc);
     if (!this._id) this._id = savedId;
     this.afterSave();
+  }
+
+  /** Each row's changes, one at a time — with the record, so a reloaded logic never starts a second line beside this one. */
+  private static readonly turns = new SerialQueue();
+
+  /** Do `work` in this row's turn, after every earlier one. ⚠ `work` must not take the same row's turn again: it would wait on itself. */
+  public inTurn<T>(work: () => Promise<T> | T): Promise<T> {
+    return Document.turns.run(`${this.getCollectionName()}/${this._id}`, work);
+  }
+
+  /**
+   * ⭐ Change this row in its own turn (forums D15): read it fresh, `change`
+   * it, save it — so two changes at once both land. A record several hands
+   * change at once is written only this way: a save of a copy read earlier
+   * writes back whatever another turn changed since. A refusal thrown by
+   * `change` writes nothing. Answers the row as saved.
+   */
+  public amend(change: (fresh: this) => void | Promise<void>): Promise<this> {
+    return this.inTurn(async () => {
+      const fresh = (await (this.constructor as typeof Document).findById(this._id!)) as this | null;
+      const row = fresh ?? this;
+      await change(row);
+      await row.save();
+      return row;
+    });
   }
 
   /**

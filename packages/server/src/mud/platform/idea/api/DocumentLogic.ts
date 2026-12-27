@@ -1388,6 +1388,10 @@ const KEPT_LEAF = /^[A-Za-z0-9][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)*$/;
  * turn and the record written before the turn ends, so two filings in one
  * moment never share a number, and a folder the nightly reset emptied
  * numbers from 1 again (nothing is remembered between turns).
+ *
+ * ⭐ A keeper whose ONE change touches several records takes the turn of the
+ * path they lie under ({@link DocumentApi.keptTurns}) — a home, a board —
+ * outside these: a folder's or a record's turn is always the inner one.
  */
 const keptFolders = new SerialQueue();
 
@@ -2265,6 +2269,13 @@ export class DocumentLogic extends ApiLogic {
     where: KeptWhere,
   ): Promise<{ path: string; n: number | null }> {
     return fileKeptImpl(kind, parentPath, data, where);
+  }
+
+  /** See {@link DocumentApi.keptTurns}. */
+  @CallSecurity(DocumentApiCallers)
+  public keptTurns(kind: string): SerialQueue {
+    keptKind('keptTurns', kind);
+    return keptFolders;
   }
 
   /** See {@link DocumentApi.readKept}. */

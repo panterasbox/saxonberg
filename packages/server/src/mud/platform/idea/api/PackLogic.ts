@@ -162,6 +162,11 @@ function isInTreePath(parts: readonly string[], dirName: string): boolean {
  * its pack at the flat-key check (`kind` is unique).
  */
 function activeDocumentKinds(): DocumentKind[] {
+  return declaredKinds().kinds;
+}
+
+/** The declarations and the dir names they reserve, read once per installer run. */
+function declaredKinds(): DeclaredKinds {
   if (declaredKindsCache) return declaredKindsCache;
   const byName = new Map<string, DocumentKind>([[DocumentKind.BOOTSTRAP_NAME, DocumentKind.BOOTSTRAP]]);
   const fromPack = (pack: ResolvedPack): void => {
@@ -181,7 +186,17 @@ function activeDocumentKinds(): DocumentKind[] {
   for (const pack of [...extraKindPacks, ...discoverUnfiltered()]) fromPack(pack);
   const resident = StuffApi.findByTemplatePath<DocumentKindCatalogue>(KIND_CATALOGUE);
   for (const k of resident?.declared() ?? []) if (!byName.has(k.getName())) byName.set(k.getName(), k);
-  declaredKindsCache = [...byName.values()].filter((k) => k.shipped() !== null);
+  const kinds = [...byName.values()].filter((k) => k.shipped() !== null);
+  const nonTemplate = new Set(NON_TEMPLATE_DIRS);
+  const shipped = new Set<string>();
+  for (const k of kinds) {
+    const decl = k.shipped();
+    // An in-tree kind's dir (`cmd`) at the top of a tree is views too.
+    const dir = decl?.dir ?? decl?.inTree;
+    if (dir) nonTemplate.add(dir);
+    if (decl?.dir) shipped.add(decl.dir);
+  }
+  declaredKindsCache = { kinds, nonTemplate, shipped };
   return declaredKindsCache;
 }
 
@@ -205,8 +220,15 @@ function declaredKindNamed(name: string): DocumentKind | null {
 /** Where the kind declarations are served. */
 const KIND_CATALOGUE = '/platform/idea/catalogue/DocumentKindCatalogue';
 
-/** The shipped declarations, read once per installer run (`beginKindRun`). */
-let declaredKindsCache: DocumentKind[] | null = null;
+/** ⭐ The shipped declarations and both dir sets they make: an install asks the sets per record key (P36). */
+interface DeclaredKinds {
+  kinds: DocumentKind[];
+  nonTemplate: ReadonlySet<string>;
+  shipped: ReadonlySet<string>;
+}
+
+/** Read once per installer run (`beginKindRun`). */
+let declaredKindsCache: DeclaredKinds | null = null;
 
 /** Which pack declared each shipped kind (filled beside `declaredKindsCache`). */
 const kindDeclarers = new Map<string, string>();
@@ -237,34 +259,7 @@ function inTreeDirNames(): ReadonlySet<string> {
  * declarations — a runtime-only kind reserves nothing).
  */
 function nonTemplateDirs(): ReadonlySet<string> {
-  return kindDirSets().nonTemplate;
-}
-
-/**
- * ⭐ Both dir sets, derived once per declared-kind list (P36): an install
- * asks them per record key, and they change only when the kinds do (the
- * list is cached, so its identity is the key).
- */
-let kindDirMemo: {
-  kinds: DocumentKind[];
-  nonTemplate: ReadonlySet<string>;
-  shipped: ReadonlySet<string>;
-} | null = null;
-
-function kindDirSets(): { nonTemplate: ReadonlySet<string>; shipped: ReadonlySet<string> } {
-  const kinds = activeDocumentKinds();
-  if (kindDirMemo !== null && kindDirMemo.kinds === kinds) return kindDirMemo;
-  const nonTemplate = new Set(NON_TEMPLATE_DIRS);
-  const shipped = new Set<string>();
-  for (const k of kinds) {
-    const decl = k.shipped();
-    // An in-tree kind's dir (`cmd`) at the top of a tree is views too.
-    const dir = decl?.dir ?? decl?.inTree;
-    if (dir) nonTemplate.add(dir);
-    if (decl?.dir) shipped.add(decl.dir);
-  }
-  kindDirMemo = { kinds, nonTemplate, shipped };
-  return kindDirMemo;
+  return declaredKinds().nonTemplate;
 }
 
 /**
@@ -281,7 +276,7 @@ function kindDirSets(): { nonTemplate: ReadonlySet<string>; shipped: ReadonlySet
  * refuses a template row in a kind-named folder one level down.
  */
 function shippedKindDirNames(): ReadonlySet<string> {
-  return kindDirSets().shipped;
+  return declaredKinds().shipped;
 }
 
 /**

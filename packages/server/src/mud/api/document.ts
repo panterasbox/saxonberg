@@ -48,6 +48,7 @@ import type { ApiNeed } from './security';
 import DocumentKindCatalogue from '../platform/idea/catalogue/DocumentKindCatalogue';
 import type { DocumentKind } from '../lib/document/DocumentKind';
 import type { Display } from '../lib/display/Display';
+import type { SerialQueue } from '../lib/SerialQueue';
 import { ExecutionContextApi } from './execution-context';
 import { PlayerApi } from './player';
 import { MixinApi } from './mixin';
@@ -559,6 +560,20 @@ export class DocumentApi {
   @CallSecurity(KEPT_CALLERS)
   static deleteKept(kind: string, path: string): Promise<boolean> {
     return logic().deleteKept(kind, path);
+  }
+
+  /**
+   * ⭐ **The turns `kind`'s keeper takes at a path it keeps several records
+   * under** — `keptTurns('draft').run('/home/ada', …)`: one change at a time under that
+   * path, where one change is more than one record (a draft filed and the
+   * folder pruned; a gig's row re-read and its paper re-filed). The store
+   * holds the line, so a reloaded keeper never starts a second one. ⚠ A
+   * record's own filing takes its folder's turn inside this one, never the
+   * other way round, and a turn never takes itself again.
+   */
+  @CallSecurity(KEPT_CALLERS)
+  static keptTurns(kind: string): SerialQueue {
+    return logic().keptTurns(kind);
   }
 
   /** ⚠ **Every kept record of `kind` under `parentPath`**, as its keeper reads them (see {@link readKept}). */

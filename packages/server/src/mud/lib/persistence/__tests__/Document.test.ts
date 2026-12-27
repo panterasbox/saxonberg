@@ -397,3 +397,53 @@ describe('Document', () => {
     });
   });
 });
+
+describe("a row's turn — amend (sweep-2 W11)", () => {
+  /** A store of one widget row, its reads and writes each a tick apart. */
+  function storeOf(row: Record<string, unknown>): Map<string, Record<string, unknown>> {
+    const rows = new Map([[row._id as string, row]]);
+    const pm = PersistenceManager.get();
+    const tick = () => new Promise((r) => setTimeout(r, 1));
+    vi.spyOn(pm, 'findById').mockImplementation(async (_c, id) => {
+      const doc = rows.get(id);
+      const copy = doc ? { ...doc } : null;
+      await tick();
+      return copy;
+    });
+    vi.spyOn(pm, 'save').mockImplementation(async (_c, doc) => {
+      await tick();
+      rows.set((doc as { _id: string })._id, { ...(doc as Record<string, unknown>) });
+      return (doc as { _id: string })._id;
+    });
+    return rows;
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('⭐ two changes at once from two copies both land', async () => {
+    const rows = storeOf({ _id: 'w1', name: 'a', count: 0 });
+    const [one, other] = [await Widget.findById<Widget>('w1'), await Widget.findById<Widget>('w1')];
+    const add = (w: Widget): void => {
+      w.count += 1;
+    };
+    await Promise.all([one!.amend(add), other!.amend(add)]);
+    expect(rows.get('w1')!.count).toBe(2);
+  });
+
+  it('a change that throws writes nothing, and the next one still runs', async () => {
+    const rows = storeOf({ _id: 'w1', name: 'a', count: 0 });
+    const w = (await Widget.findById<Widget>('w1'))!;
+    const refused = w.amend((fresh) => {
+      fresh.count = 9;
+      throw new Error('locked');
+    });
+    const next = w.amend((fresh) => {
+      fresh.name = 'b';
+    });
+    await expect(refused).rejects.toThrow('locked');
+    await next;
+    expect(rows.get('w1')).toMatchObject({ name: 'b', count: 0 });
+  });
+});

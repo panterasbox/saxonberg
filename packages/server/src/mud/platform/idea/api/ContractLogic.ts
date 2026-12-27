@@ -231,15 +231,6 @@ async function claimRecord(
 const GIG_KIND = "gig";
 
 /**
- * ⭐ **One board's papers in order** (paths D11): a gig's paper is filed and
- * re-filed inside its BOARD's turn, re-read fresh inside it, so two
- * transitions of one gig (a claim, then its lapse) can never land on the
- * paper out of order. Outer to the document store's folder turn, never
- * inside the contract's section (SerialQueue's lock order).
- */
-const papers = new SerialQueue();
-
-/**
  * What the board shows of a gig, as its paper: the work, the reward, where
  * it stands and the contract it is the paper of. `wipedWithAccounts` sends
  * it with its contract row at the nightly reset (the `contracts`
@@ -256,11 +247,18 @@ function paperOf(record: ContractRecord): Record<string, unknown> {
   };
 }
 
-/** Re-file a numbered gig's paper from its row, read fresh inside the board's turn. */
+/**
+ * Re-file a numbered gig's paper from its row. ⭐ **One board's papers in
+ * order** (paths D11): a paper is filed and re-filed inside its BOARD's turn
+ * ({@link DocumentApi.keptTurns}), its row re-read fresh inside it, so two
+ * transitions of one gig (a claim, then its lapse) can never land on the
+ * paper out of order. Never inside the contract's section (SerialQueue's
+ * lock order).
+ */
 async function followPaper(record: ContractRecord): Promise<void> {
   if (record.kind !== "gig" || record.n === undefined || record.boardPath === "") return;
   const n = record.n;
-  await papers.run(record.boardPath, async () => {
+  await DocumentApi.keptTurns(GIG_KIND).run(record.boardPath, async () => {
     const fresh = (await contractAt(record.contractId)) ?? record;
     await DocumentApi.fileKept(GIG_KIND, fresh.boardPath, paperOf(fresh), { n });
   });
@@ -275,7 +273,7 @@ async function followPaper(record: ContractRecord): Promise<void> {
  */
 async function fileFirstPaper(record: ContractRecord, rules: BoardRules | null): Promise<void> {
   const audience = rules?.audience ?? null;
-  const filed = await papers.run(record.boardPath, () =>
+  const filed = await DocumentApi.keptTurns(GIG_KIND).run(record.boardPath, () =>
     DocumentApi.fileKept(GIG_KIND, record.boardPath, paperOf(record), {
       n: "next",
       ...(audience !== null ? { readers: { mode: "private" as const, allow: audience } } : {}),

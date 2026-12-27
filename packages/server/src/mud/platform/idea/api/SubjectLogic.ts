@@ -18,7 +18,6 @@ import { ModerationApi } from '../../../api/moderation';
 import { ParcelApi } from '../../../api/parcel';
 import { PlayerApi } from '../../../api/player';
 import { TemplatePaths } from '../../../lib/paths';
-import { SerialQueue } from '../../../lib/SerialQueue';
 import { Refusal } from '../../../lib/errors';
 import { Stuff } from '../../../lib/stuff/Stuff';
 import Subject, {
@@ -91,13 +90,6 @@ function draftLeaf(place: string): string {
 function isDraftPlace(place: string): boolean {
   return place.length <= DRAFT_PLACE_MAX && DRAFT_PLACE_SHAPE.test(place);
 }
-
-/**
- * One home's kept records (its drafts, its follows) change one at a time:
- * a draft filing prunes the folder, and a follow record is derived from the
- * stored bit, each inside the home's turn.
- */
-const homeWrites = new SerialQueue();
 
 /** Where `holder`'s draft for `place` is kept, or null for someone with no home (a guest). */
 function draftPathOf(holder: Stuff, place: string): { home: string; path: string } | null {
@@ -174,7 +166,8 @@ export class SubjectLogic extends ApiLogic {
       v !== undefined && v.trim() !== '' ? v.slice(0, DRAFT_LINE_MAX) : undefined;
     const title = line(draft.title);
     const flair = line(draft.flair);
-    await homeWrites.run(where.home, async () => {
+    // In the home's turn: a draft filing prunes the folder beside it.
+    await DocumentApi.keptTurns(DRAFT_KIND).run(where.home, async () => {
       const fresh = (await DocumentApi.readKept(DRAFT_KIND, where.path)) === null;
       await DocumentApi.fileKept(
         DRAFT_KIND,
@@ -541,7 +534,7 @@ async function keepFollowRecord(avatar: Avatar, path: string): Promise<void> {
   const home = ParcelApi.homePathFor(who);
   if (home === null || who === null) return;
   const leaf = draftLeaf(path);
-  await homeWrites.run(home, async () => {
+  await DocumentApi.keptTurns(FOLLOW_KIND).run(home, async () => {
     const at = `${home}/${FOLLOWS_FOLDER}/${leaf}`;
     // Read inside the turn: the bit as it stands after every earlier write.
     if (!storedFollow(avatar, path)) {

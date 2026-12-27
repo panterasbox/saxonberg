@@ -17,6 +17,7 @@
 import { vi } from 'vitest';
 import { DocumentApi } from '../../../api/document';
 import { AccessApi } from '../../../api/access';
+import { SerialQueue } from '../../SerialQueue';
 import type { StoredDocument } from '../StoredDocument';
 
 type Data = Record<string, unknown>;
@@ -74,6 +75,8 @@ export function installKeptFake(): KeptFake {
     const d = docs.get(path);
     return d !== undefined && d.kind === kind && docs.delete(path);
   });
+  const turns = new SerialQueue();
+  vi.spyOn(DocumentApi, 'keptTurns').mockImplementation(() => turns);
   vi.spyOn(DocumentApi, 'listKept').mockImplementation(async (kind, parentPath) =>
     [...docs]
       .filter(([path, d]) => d.kind === kind && path.startsWith(`${parentPath}/`))

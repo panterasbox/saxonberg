@@ -400,13 +400,16 @@ export class GroupLogic extends ApiLogic {
     // the soul committee is the Minister of Culture's, the Prime Minister's
     // while the seat is vacant: `group add soul <player>` (culture-language
     // ruling 34; drive step 15 found it refused as *no group of yours*).
-    // ⚠ The pen is asked only of a committee the word NAMES (P36): a walk
-    // of every committee's pen per `group` line cost in proportion to the
-    // Compact, for an answer about one leaf.
-    for (const doc of await DocumentApi.listKept(GROUP_KIND, COMMITTEES)) {
-      const path = doc.getPath();
-      if (paths.includes(path) || GrammarApi.pathAmong(expanded, [path]).kind === 'none') continue;
-      if (await holdsPen(path)) paths.push(path);
+    // ⭐ A committee is kept at `/compact/committees/<name>`, so the word's
+    // last segment IS the record to read, and one pen is asked (P36).
+    const committee = `${COMMITTEES}/${leafOf(expanded).toLowerCase()}`;
+    if (
+      !paths.includes(committee) &&
+      GrammarApi.pathAmong(expanded, [committee]).kind !== 'none' &&
+      (await readGroup(committee)) !== null &&
+      (await holdsPen(committee))
+    ) {
+      paths.push(committee);
     }
     const answer = GrammarApi.pathAmong(expanded, paths);
     if (answer.kind === 'one') return { ok: true, facts: { path: answer.one } };
