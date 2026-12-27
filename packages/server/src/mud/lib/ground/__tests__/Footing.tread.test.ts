@@ -198,6 +198,16 @@ describe('a shoe on a heel', () => {
     expect(wounds(loose)).toEqual([]);
   });
 
+  it('a foot that is another size now is measured again in the same pair', () => {
+    const c = walker('human');
+    wear(c, pair());
+    walk(c, boards(), 400);
+    expect(c.rub.heel).toBe(0);
+    c.setBornFoot(peoples.human.getFootMean() / 0.93);
+    walk(c, boards(), 100);
+    expect(c.rub.heel).toBeGreaterThan(0);
+  });
+
   it('nobody but a feeling person: not an animal', () => {
     const c = walker('human', 1 / 0.93);
     c.person = false;

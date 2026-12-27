@@ -71,6 +71,7 @@ import { ConcealableMixin } from '../concealment/Concealable';
 import { SlottableMixin } from '../slot/Slottable';
 import { AttiredMixin } from '../slot/Attired';
 import { FootingMixin } from '../ground/Footing';
+import { HoovedMixin } from '../ground/Hooved';
 import { PostmortemMixin } from '../mortality/Postmortem';
 import { Quantity } from '../quantity';
 import { Postures } from '../slot/Postured';
@@ -176,7 +177,8 @@ import type { AnyActRefusal } from '../craft/ActPlan';
 // Thermal, rebaseClocks) and the order of a body's look lines
 // (markupAugmenters).
 // ⭐ Footing beside the burden it reads: every creature has a step and a fall.
-const CreatureBase = PalateMixin(OlfactoryMixin(HygieneMixin(PostmortemMixin(FootingMixin(
+// Hooved outside it: what the ground does to a hoof, where a foot would be.
+const CreatureBase = PalateMixin(OlfactoryMixin(HygieneMixin(PostmortemMixin(HoovedMixin(FootingMixin(
   ConcealableMixin(
   // ⭐ Buoyancy beside the burden (controllers-are-io D6 co-use split).
   BuoyantMixin(
@@ -280,7 +282,7 @@ const CreatureBase = PalateMixin(OlfactoryMixin(HygieneMixin(PostmortemMixin(Foo
   )
   ))
   )
-))))));
+)))))));
 
 /**
  * The body-condition bands, thin to fat — ⭐ a CLOSED, ordinal

@@ -524,9 +524,9 @@ export default class Tariff extends TariffBase {
   private async shoeingPlan(req: OrderRequest, key: string): Promise<OrderAnswer> {
     const { by } = req;
     const body = req.subject ?? by;
-    const kind = MixinApi.isFooting(body) ? body.hoofKind() : null;
+    const kind = MixinApi.isHooved(body) ? body.hoofKind() : null;
     const shoeing = kind === null ? undefined : this.shoeings[key]?.[kind];
-    if (!MixinApi.isFooting(body) || shoeing === undefined) {
+    if (!MixinApi.isHooved(body) || shoeing === undefined) {
       const whom = body.stuffId === by.stuffId ? '' : ` for ${body.getPresentation()}`;
       return { ok: false, reason: 'not-offered', facts: { phrase: `${req.phrase}${whom}` } };
     }

@@ -77,7 +77,7 @@ args:
     prepositions: [to, on, in, into, onto]
     scope: ["~reachable"]
     # A body answers too: a shoe is fitted to a hoof.
-    requires: AssembledMixin|FacedMixin|FootingMixin
+    requires: AssembledMixin|FacedMixin|HoovedMixin
   # ⭐ WHICH TOOL — declared, not hunted for (`lint:controller-resolution`). Bare,
   # the binder hands over every reachable tool; the joint decides which
   # capability it wants.

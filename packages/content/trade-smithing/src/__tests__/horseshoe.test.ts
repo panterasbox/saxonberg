@@ -23,7 +23,7 @@ import Stone from '@saxonberg/server/mud/platform/idea/material/Stone';
 import StructuralTissue from '@saxonberg/server/mud/platform/idea/material/StructuralTissue';
 import Metal from '@saxonberg/server/mud/platform/idea/material/ElementalMetal';
 import BodyPlan from '@saxonberg/server/mud/platform/idea/species/BodyPlan';
-import { HORN_RESERVE_KEY } from '@saxonberg/server/mud/lib/ground/Footing';
+import { HORN_RESERVE_KEY } from '@saxonberg/server/mud/lib/ground/Hooved';
 import type { BodyDelta } from '@saxonberg/server/mud/lib/species/Body';
 import type { Creature } from '@saxonberg/server/mud/lib/creature/Creature';
 import type Material from '@saxonberg/server/mud/lib/material/Material';

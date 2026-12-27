@@ -17,9 +17,7 @@
  * ground wears a shoe's sole, or rubs a bare soft one raw; a tight shoe rubs a
  * heel into a blister; ice chills a bare foot; and a bare sole that goes on
  * grows a callus and takes it. An animal's sole and a scaled one are made for
- * it. A hoof is too, and wears: unshod, hard ground takes horn faster than it
- * grows, and a hoof worn short bruises; shod, it is the shoe that works loose
- * and is thrown. Each thing is said once, when it comes.
+ * it. Each thing is said once, when it comes. Hooves are {@link HoovedMixin}'s.
  *
  * Composed on `Creature`: every creature has footing. One with nothing to
  * stand on (a fish, a shade) has no soles and never falls.
@@ -34,13 +32,11 @@ import type { BurdenBand } from '../encumbrance/LoadBearing';
 import type { Floor } from './Floor';
 import type { LocomotionMode } from '../../platform/idea/LocomotionMode';
 import type { InsultKind } from '../../platform/idea/Condition';
+import type { Body } from '../species/Body';
 import type { MarkupAugmenter } from '../../api/mml';
 import { Quantity } from '../quantity';
 import { Reserve } from '../reserve/Reserved';
 import { FIT_SAYS_NOTHING_BELOW } from '../slot/SizeChart';
-import type { Slottable } from '../slot/Slottable';
-import type { Containable } from '../spatial/Containable';
-import { ContainmentApi } from '../../api/containment';
 import { MixinApi } from '../../api/mixin';
 import { MessageApi } from '../../api/message';
 import { Mml } from '../../api/mml';
@@ -102,7 +98,7 @@ export interface Footing {
   isBarefoot(): boolean;
   /**
    * ⭐ Are these feet in shoes? A sock is not one, bare or soled by nature is
-   * not either; `null` for a body on hooves, or on nothing a shoe goes on.
+   * not either; `null` for a body that stands on nothing a shoe goes on.
    */
   isShod(): boolean | null;
   /** Time off them: a rub eases, the chill goes, and a callus in a shoe fades. */
@@ -112,34 +108,7 @@ export interface Footing {
    * soles are as hard as soles get. Nothing for anybody else, or a second time.
    */
   hardenSoles(): void;
-  /** ⭐ What this body stands on when it is hooves: their kind (`hoof`, `cloven-hoof`), else `null`. */
-  hoofKind(): string | null;
-  /** The hooves with no shoe on them, near fore first. */
-  bareHooves(): string[];
-  /**
-   * ⭐ `fit <shoe> to <body>`: nail one shoe to a hoof that wants it — a bare
-   * one, else one whose shoe is loose, which comes off. Its own words for it;
-   * `null` when no hoof here wants this shoe.
-   */
-  fitShoe(shoe: Stuff, by: Stuff): ShoeFitted | null;
-  /**
-   * ⭐ The farrier's round: every hoof trimmed and no longer sore, every shoe
-   * on it set fast again, and `shoes` nailed to the bare ones in order.
-   */
-  shoeAll(shoes: readonly (Stuff & Slottable & Containable)[]): void;
-  /** ⭐ The shoe at `hoof` comes off underfoot: it lies on the floor, and the hoof bruises. */
-  castShoe(shoe: Stuff & Containable, hoof: string): void;
 }
-
-/** One shoe nailed on by hand: what the body says of it, and the shoe it replaced. */
-export interface ShoeFitted {
-  readonly self: Mml;
-  readonly peers: Mml;
-  readonly came: (Stuff & Containable) | null;
-}
-
-/** The hoof reserve's key: `100` a whole hoof, `0` none left. */
-export const HORN_RESERVE_KEY = 'horn';
 
 /** The callus reserve's key: `0` a soft sole, `100` as hard as it gets. */
 export const CALLUS_RESERVE_KEY = 'callus';
@@ -175,51 +144,6 @@ function feetAugmenter(text: string, host: Stuff, viewer: Stuff): string {
   if (rubbed.has('chafing')) lines.push('Your heels are blistered.');
   if (rubbed.has('scraping')) lines.push(RAW_SOLES);
   if (callusOf(host) >= dial(AppSettingKeys.footingCallusHardAt, 60)) lines.push('The soles of your feet are hard as leather.');
-  if (lines.length === 0) return text;
-  const line = lines.join(' ');
-  return text && text.length > 0 ? `${text}\n\n${line}` : line;
-}
-
-/** Which hoof a part is, as a farrier says it: *near fore*; *near*, on two feet. */
-function whichHoof(hoof: string): string {
-  const side = /left/i.test(hoof) ? 'near' : 'off';
-  const end = /front/i.test(hoof) ? ' fore' : /rear/i.test(hoof) ? ' hind' : '';
-  return `${side}${end}`;
-}
-
-/** The same, standing alone in a sentence: *near fore*, *near hoof*. */
-function theHoof(hoof: string): string {
-  const which = whichHoof(hoof);
-  return which.includes(' ') ? which : `${which} hoof`;
-}
-
-/** An animal has no stated pronouns; it goes by its sex. */
-function pronounOf(self: Stuff, kind: 'subj' | 'poss'): string {
-  const sex = !MixinApi.isGendered(self) && MixinApi.isOrganism(self) ? self.getSex() : null;
-  if (sex === 'female') return kind === 'subj' ? 'she' : 'her';
-  if (sex === 'male') return kind === 'subj' ? 'he' : 'his';
-  return GrammarApi.pronoun(self, kind);
-}
-
-/** ⭐ How a hoofed body is shod, to anybody who looks. */
-function hoovesAugmenter(text: string, host: Stuff, viewer: Stuff): string {
-  if (!MixinApi.isFooting(host) || !MixinApi.isAttired(host) || host.hoofKind() === null) return text;
-  const own = host === viewer;
-  const plural = !own && MixinApi.isGendered(host) && pronounOf(host, 'subj') === 'they';
-  const whose = own ? 'Your' : GrammarApi.cap(pronounOf(host, 'poss'));
-  const hooves = host.footSites();
-  const lines: string[] = [];
-  const loose = hooves.filter((h) => {
-    const shoe = host.outermostAt(h) as Stuff | null;
-    return shoe !== null && MixinApi.isWearable(shoe) && shoe.fitOn(host).looseness > FIT_SAYS_NOTHING_BELOW;
-  });
-  if (host.bareHooves().length === 0) {
-    const is = own || plural ? 'are' : 'is';
-    lines.push(`${own ? 'You' : GrammarApi.cap(pronounOf(host, 'subj'))} ${is} shod${loose.length === 0 && hooves.length > 2 ? ' all round' : ''}.`);
-  } else if (hornOf(host) <= dial(AppSettingKeys.footingHornShortAt, 20)) {
-    lines.push(`${whose} hooves are worn short.`);
-  }
-  for (const h of loose) lines.push(`${whose} ${whichHoof(h)} shoe is loose.`);
   if (lines.length === 0) return text;
   const line = lines.join(' ');
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
@@ -301,20 +225,10 @@ function setCallus(self: Stuff, pct: number): void {
   self.setReserve(new Reserve(CALLUS_RESERVE_KEY, Quantity.of(100, '%'), Quantity.of(pct, '%'), 'biological', null));
 }
 
-/** How much hoof this body has left, `0..100`; whole until hard ground has had some. */
-function hornOf(self: Stuff): number {
-  return MixinApi.isReserved(self) ? (self.reserves[HORN_RESERVE_KEY]?.currentValue ?? 100) : 100;
-}
-
-function setHorn(self: Stuff, pct: number): void {
-  if (!MixinApi.isReserved(self)) return;
-  self.setReserve(new Reserve(HORN_RESERVE_KEY, Quantity.of(100, '%'), Quantity.of(Math.max(0, pct), '%'), 'biological', null));
-}
-
 export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase) {
   return class FootingMixin extends Base implements Footing {
     static _mixinName = 'FootingMixin';
-    static markupAugmenters: MarkupAugmenter[] = [feetAugmenter, hoovesAugmenter];
+    static markupAugmenters: MarkupAugmenter[] = [feetAugmenter];
     static fieldMeta: FieldMeta = {
       rub: { persistent: true, runtimeState: true },
       walkedM: { persistent: true, runtimeState: true },
@@ -452,13 +366,11 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       this.walkedM = this.walkedTodayM() + distanceM;
       this.walkedDay = today();
       if (!MixinApi.isAttired(self) || !MixinApi.isOrganism(self)) return;
-      const foot = self.getBody()?.standingParts()[0];
-      if (foot === undefined) return;
+      const body = self.getBody();
+      const foot = body?.standingParts()[0];
+      // A hoof is no foot: what the ground does to it is `HoovedMixin`'s.
+      if (body === null || foot === undefined || body.moduleSlotAt(foot) !== null) return;
       const roughM = floor.roughness() * distanceM;
-      if (this.hoofKind() !== null) {
-        if (roughM > 0) this.treadHooves(roughM);
-        return;
-      }
       const layers = self.coveringAt(foot) as readonly Stuff[];
       const shoe = layers[0];
       if (shoe === undefined) {
@@ -470,7 +382,7 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
         shoe.treadOn(self, foot, roughM);
         if (MixinApi.isDurable(shoe) && shoe.isBroken() && hasFeelingFeet(self)) this.scrape(foot, roughM);
       }
-      const tightness = this.pinchOf(shoe, layers);
+      const tightness = this.pinchOf(shoe, layers, body);
       if (tightness > 0) this.chafe(shoe, tightness, distanceM);
     }
 
@@ -497,115 +409,6 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
       if (chill >= 1) this.wound('cold', null);
     }
 
-    /** Hard ground under hooves: each shoe takes it, and what is bare wears. */
-    private treadHooves(roughM: number): void {
-      const self = this as unknown as Stuff;
-      const hooves = this.feet();
-      for (const hoof of hooves) {
-        const { shoe } = this.soleAt(hoof);
-        if (shoe !== null && MixinApi.isWearable(shoe)) shoe.treadOn(self, hoof, roughM);
-      }
-      const bare = this.bareHooves();
-      const [sore] = bare;
-      if (sore === undefined) return;
-      const worn = (100 * roughM * bare.length) / hooves.length / dial(AppSettingKeys.footingHornM, 40000);
-      setHorn(self, hornOf(self) - worn);
-      if (hornOf(self) > dial(AppSettingKeys.footingHornShortAt, 20) || this.isBruised(sore)) return;
-      this.tellFeet('Your hooves are worn short.');
-      this.goLame(sore, Mml.compose`${Mml.actor(self).capitalized()} goes lame on the ${Mml.text(theHoof(sore))}.`);
-    }
-
-    /** Has this hoof a bruise on it already? */
-    private isBruised(hoof: string): boolean {
-      const self = this as unknown as Stuff;
-      return MixinApi.isVitals(self) && self.getConditions().some((c) => c.kind === 'trauma' && c.type === 'contusion' && c.site === hoof);
-    }
-
-    /** ⭐ The hoof bruises, and whatever walks on it goes lame: what the room reads of it. */
-    private goLame(hoof: string, line: Mml): void {
-      const self = this as unknown as Stuff;
-      MessageApi.scene(self).topic('act.deed').toPeers(line).send();
-      ConditionApi.inflict(self, { mechanism: 'blunt', site: hoof, energy: dial(AppSettingKeys.footingHoofBruiseEnergy, 3) });
-    }
-
-    public hoofKind(): string | null {
-      const self = this as unknown as Stuff;
-      const body = MixinApi.isOrganism(self) ? self.getBody() : null;
-      const slot = body?.moduleSlotAt(body.standingParts()[0] ?? '');
-      return slot?.name.split(':')[0] ?? null;
-    }
-
-    public bareHooves(): string[] {
-      if (this.hoofKind() === null) return [];
-      const self = this as unknown as Stuff;
-      const has = (h: string): boolean => !MixinApi.isVitals(self) || self.getPart(h)?.missing !== true;
-      return this.feet().filter((h) => has(h) && this.soleAt(h).shoe === null);
-    }
-
-    public fitShoe(shoe: Stuff, by: Stuff): ShoeFitted | null {
-      const self = this as unknown as Stuff;
-      if (this.hoofKind() === null || !MixinApi.isSlotted(self) || !MixinApi.isSlottable(shoe) || !MixinApi.isContainable(shoe)) return null;
-      const takes = this.feet().filter((h) => self.canOccupy(shoe, this.hoofSlot(h)));
-      if (takes.length === 0) return null;
-      const loose = (h: string): number => {
-        const on = this.soleAt(h).shoe;
-        return on === null ? 1 : MixinApi.isWearable(on) ? on.fitOn(self).looseness : 0;
-      };
-      const hoof = [...takes].sort((a, b) => loose(b) - loose(a))[0]!;
-      if (loose(hoof) <= FIT_SAYS_NOTHING_BELOW) return null;
-      const old = this.soleAt(hoof).shoe;
-      if (old !== null && MixinApi.isSlottable(old)) self.vacate(this.hoofSlot(hoof), old);
-      self.seatInSlots(shoe, [this.hoofSlot(hoof)]);
-      const what = shoe.presentationPhrase().definite();
-      const own = self.stuffId === by.stuffId;
-      const phrase = self.presentationPhrase();
-      const whose = (phrase.register === 'proper' ? phrase : phrase.withRegister('definite')).possessive();
-      const where = `${own ? '' : `${whose} `}${theHoof(hoof)}`;
-      const poss = GrammarApi.possessive(by);
-      return {
-        self: Mml.compose`You fit ${Mml.text(what)} to ${Mml.text(own ? `your ${where}` : where)} and nail it home.`,
-        peers: Mml.compose`${Mml.actor(by).capitalized()} fits ${Mml.text(what)} to ${Mml.text(own ? `${poss} ${where}` : where)} and nails it home.`,
-        came: old !== null && MixinApi.isContainable(old) ? old : null,
-      };
-    }
-
-    /** The slot a hoof has of its own. */
-    private hoofSlot(hoof: string): string {
-      const self = this as unknown as Stuff;
-      return (MixinApi.isOrganism(self) ? self.getBody()?.moduleSlotAt(hoof)?.name : undefined) ?? '';
-    }
-
-    public shoeAll(shoes: readonly (Stuff & Slottable & Containable)[]): void {
-      const self = this as unknown as Stuff;
-      if (this.hoofKind() === null || !MixinApi.isSlotted(self)) return;
-      setHorn(self, 100);
-      const fresh = [...shoes];
-      for (const hoof of this.feet()) {
-        if (MixinApi.isVitals(self)) {
-          for (const c of [...self.getConditions()]) {
-            if (c.kind === 'trauma' && c.type === 'contusion' && c.site === hoof) self.relieve(c);
-          }
-        }
-        const on = this.soleAt(hoof).shoe;
-        const slot = this.hoofSlot(hoof);
-        // Off and on again: a shoe is set fast by being nailed.
-        if (on !== null && MixinApi.isSlottable(on)) self.vacate(slot, on);
-        const next = on ?? (this.bareHooves().includes(hoof) ? fresh.shift() : null) ?? null;
-        if (next !== null && MixinApi.isSlottable(next) && MixinApi.isContainable(next)) self.seatInSlots(next, [slot]);
-      }
-    }
-
-    public castShoe(shoe: Stuff & Containable, hoof: string): void {
-      const self = this as unknown as Stuff;
-      const place = MixinApi.isContainable(self) ? self.getContainer() : null;
-      if (MixinApi.isSlotted(self) && MixinApi.isSlottable(shoe)) self.vacate(this.hoofSlot(hoof), shoe);
-      if (place !== null) ContainmentApi.move(shoe, place);
-      this.tellFeet('You throw a shoe, and the hoof bruises.');
-      const she = GrammarApi.cap(pronounOf(self, 'subj'));
-      const goes = MixinApi.isGendered(self) && pronounOf(self, 'subj') === 'they' ? 'go' : 'goes';
-      this.goLame(hoof, Mml.compose`${Mml.actor(self).capitalized()} throws a shoe. ${Mml.text(she)} ${Mml.text(goes)} lame on the ${Mml.text(theHoof(hoof))}.`);
-    }
-
     public isBarefoot(): boolean {
       const self = this as unknown as Stuff;
       const [foot] = this.feet();
@@ -615,7 +418,7 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
     public isShod(): boolean | null {
       const self = this as unknown as Stuff;
       const [foot] = this.feet();
-      if (foot === undefined || !MixinApi.isAttired(self) || this.hoofKind() !== null) return null;
+      if (foot === undefined || !MixinApi.isAttired(self)) return null;
       const layers = self.coveringAt(foot) as readonly Stuff[];
       return layers.some((l) => !MixinApi.isConstructed(l) || (l.getConstruction()?.getFabric()?.stretch ?? 1) <= 1);
     }
@@ -628,10 +431,6 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
         this.rub = { heel: heel * kept, sole: sole * kept, chill: chill * 0.5 ** (minutes / 60 / CHILL_HALF_LIFE_H) };
       }
       const self = this as unknown as Stuff;
-      // A hoof grows whatever is under it: half of what it lacks in so many days.
-      const lost = 100 - hornOf(self);
-      const hornDays = dial(AppSettingKeys.footingHornHalfLifeDays, 10);
-      if (lost > 0 && hornDays > 0) setHorn(self, 100 - lost * 0.5 ** (minutes / 1440 / hornDays));
       const callus = callusOf(self);
       if (callus <= 0 || !MixinApi.isReserved(self)) return;
       const [foot] = this.feet();
@@ -649,13 +448,14 @@ export function FootingMixin<TBase extends MixinConstructor<Stuff>>(Base: TBase)
 
     /**
      * How much a shoe pinches, or `0` where it says nothing of its fit or
-     * nobody feels it. Measured when what is on the foot changes, not at every step.
+     * nobody feels it. Measured when what is on the foot, its cut or the foot
+     * itself changes, not at every step.
      */
-    private pinchOf(shoe: Stuff, layers: readonly Stuff[]): number {
-      if (!MixinApi.isWearable(shoe)) return 0;
-      const on = `${layers.map((l) => l.stuffId).join()}:${shoe.getCutToFoot()}`;
+    private pinchOf(shoe: Stuff, layers: readonly Stuff[], body: Body): number {
+      const self = this as unknown as Stuff;
+      if (!MixinApi.isWearable(shoe) || !MixinApi.isOrganism(self)) return 0;
+      const on = `${layers.map((l) => l.stuffId).join()}:${shoe.getCutToFoot()}:${self.bornMeasure('foot', body)}`;
       if (this._pinch?.on !== on) {
-        const self = this as unknown as Stuff;
         const tightness = hasFeelingFeet(self) ? shoe.fitOn(self).tightness : 0;
         this._pinch = { on, tightness: tightness > FIT_SAYS_NOTHING_BELOW ? tightness : 0 };
       }

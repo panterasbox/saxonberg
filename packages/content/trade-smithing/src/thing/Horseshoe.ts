@@ -80,7 +80,7 @@ export default class Horseshoe extends HorseshoeBase {
     // No two hooves take their nails alike: four shoes never go together.
     const holds = 0.75 + 0.5 * Seeded.unit(Seeded.ofString(wearer.getIdentityPath() ?? wearer.stuffId), Seeded.ofString(foot));
     this.seat = Math.max(0, this.seat - roughM / (seatLifeM() * holds));
-    if (this.seat === 0 && MixinApi.isFooting(wearer)) wearer.castShoe(this, foot);
+    if (this.seat === 0 && MixinApi.isHooved(wearer)) wearer.castShoe(this, foot);
   }
 
   /** @hook Off the hoof there is nothing to be loose from. */

@@ -5072,7 +5072,7 @@ async function fitImpl(req: FitRequest): Promise<FitOutcome> {
   if (!whole || !part) return { ok: false, reason: 'insufficient-input', detail: 'nothing-to-fit' };
   // ⭐ A living whole answers for itself: a shoe is nailed to a hoof, with
   // whatever strikes, and no joint is made.
-  if (MixinApi.isFooting(whole)) {
+  if (MixinApi.isHooved(whole)) {
     if (whole.hoofKind() === null) return { ok: false, reason: 'no-line', detail: 'not-an-assembly' };
     if (!tools.some((t) => t.hasCapability('striking'))) return { ok: false, reason: 'missing-tool', detail: 'striking' };
     const fitted = whole.fitShoe(part, maker);
