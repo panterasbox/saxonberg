@@ -937,7 +937,9 @@ bare `label` names it after the labeler — label with text). It has a
 nitrogen reserve, seeded at the bed's fractions): `water`/`feed` aimed at
 it reach the zone alone; the zone relaxes toward the ground's MEAN
 moisture with a two-day constant (nitrogen ten), so a plant watered daily
-holds above its field and a neglected one falls back; the plant never
+holds above its field and a neglected one falls back; what it drinks from its
+pocket is by the share of the grown roots it has yet, as the pocket's size is
+(#376: a seedling drinking for a grown stem ran its pocket dry in six hours); the plant never
 moves the ground's reserve. It is NOT an area crop — it is listed among
 loose contents (*"You also see: trial."*) and reads the pot read — but
 ⭐ it develops on the FIELD rule (`isAreaCrop() || _fromStand`): a sample
