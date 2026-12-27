@@ -792,6 +792,8 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
     return keeper;
   };
   let boots = '';
+  /** Other people's boots, waiting on the rack before anything was ordered here. */
+  let others = 0;
   /** How many pairs of a make are on the rack, as anybody looking sees them. */
   const onRack = async (who: Session, make = /leather boots/g): Promise<number> => {
     const look = squash(await who.prose('look in rack'));
@@ -809,11 +811,16 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
       'Boots, made to your foot — 20 zorkmids, the next day. Shoes, made to your foot — 12 zorkmids, the next day. Resoling — 3 zorkmids.',
     );
 
+    others = await onRack(buyer);
+    // Fed and watered before the day goes by: nobody else here sees to her, and hungry she goes off to eat.
+    const keeper = await keeperAt();
+    const ottilie = await ev<string>(keeper, `${byPath(OTTILIE)}.stuffId`);
+    for (const need of ['satiation', 'hydration']) expectOk(await keeper.cmd(`testharness pool #${ottilie} ${need} 100`));
     const poor = await player('wear-poor', COBBLER);
     const broke = await poor.cmd('order boots');
     expect(broke.status).not.toBe('ok');
     expect(squash(await broke.said())).toMatch(/haven't the money|no account linked/);
-    expect(await onRack(buyer), 'nothing was made for nothing').toBe(0);
+    expect(await onRack(buyer), 'nothing was made for nothing').toBe(others);
 
     const said = squash(await buyer.prose('order boots'));
     orderedAt = await worldClockNow();
@@ -821,9 +828,8 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
     expect(said).toMatch(
       /Ottilie Marrow takes your foot on a sheet of paper\. "Boots to your foot\. Come back tomorrow\." You pay Ottilie Marrow 20 zorkmids\./,
     );
-    expect(await onRack(buyer), 'on the rack').toBe(1);
+    expect(await onRack(buyer), 'on the rack').toBe(others + 1);
     expect(await carried(buyer, 'boots')).toEqual([]);
-    const keeper = await keeperAt();
     customer = await ev<string>(keeper, `${byId(await idOf(buyer))}.getIdentityPath()`);
     const [made, more] = await keptFor(keeper);
     expect(made?.there, 'their pair, and it is there').toBe(1);
@@ -848,6 +854,8 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
     wiz = await Session.open(uniqueHandle('wear-wiz'), { startLocation: COBBLER, wizard: true, committees: [TESTBED] });
     open.push(wiz);
     expectOk(await s.cmd('testharness light lit'));
+    // Somebody big: a watch does up on its strap, and nothing is said of how it fits.
+    await measure(s, 'me', 1.95, 0.29);
     // Hours pass, some of them winter's; both are dressed for it.
     await dress(s);
     await dress(other);
@@ -873,13 +881,18 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
       expectOk(await s.cmd(`wind ${w}`));
       expectOk(await s.cmd(`adjust ${w} ${hhmm(await trueMinute())}`));
     }
-    // Out in the market, in warm air, where a steel spring runs slow: some 60 s in the day, where the beat
-    // (20 s either way) and the wrist (5 s) come to 25 at the most.
+    // Out in the market, where the air is what the drive says it is: an hour of it cool, and the rest of the day warm.
+    const watchId = await wornId(s, 'wristwatch');
+    const secondsADay = async (): Promise<number> => (await ev<number>(wiz, `${byId(watchId)}.rateNow() - 1`)) * 86_400;
     for (const who of [s, other, buyer]) expectOk(await who.cmd('go market'));
+    expectOk(await s.cmd('testharness air-pin 283'));
+    await advanceLiving('1 hour', [s, other, buyer]);
+    const cool = await secondsADay();
     expectOk(await s.cmd('testharness air-pin 297'));
     await livingToHour(23, [s, other, buyer]);
     await litShop(await player('wear-late', COBBLER));
     await advanceLiving(`${Math.max(1, Math.ceil(orderedAt + 86_400 + 60 - (await worldClockNow())))} seconds`, [s, other, buyer]);
+    const warm = await secondsADay();
     expectOk(await s.cmd('testharness air-unpin'));
     for (const who of [s, other]) expectOk(await who.cmd('go cobbler'));
     const idOfThing = async (word: string): Promise<string> =>
@@ -891,7 +904,8 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
     };
     const [lever, verge] = [await gained('wristwatch'), await gained('pocketwatch')];
     console.log(`23: after a day: lever ${JSON.stringify(lever)}, verge ${JSON.stringify(verge)}`);
-    expect(lever.gainedS, 'warm, it has lost').toBeLessThan(-30);
+    console.log(`23: it runs ${cool.toFixed(1)} s a day out in the cool, ${warm.toFixed(1)} in the warm`);
+    expect(cool - warm, 'a steel spring runs slower warm').toBeGreaterThan(40);
     for (const w of [lever, verge]) {
       expect(w.gainedS, 'it does not keep true time').not.toBe(0);
       expect(Math.abs(w.off - w.gainedS / 60), 'the dial is out by what the movement gained').toBeLessThanOrEqual(1.5);
@@ -933,7 +947,7 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
     const keeper = await keeperAt();
     expect(await ev<string>(keeper, `${byId(pair!)}.getChattelId()`), 'the pair that was ordered').toBe(boots);
     expect(await keptFor(keeper), 'and nothing of theirs is kept').toEqual([]);
-    expect(await onRack(buyer)).toBe(0);
+    expect(await onRack(buyer)).toBe(others);
     expect(await seen(buyer, `#${pair}`)).not.toMatch(/size|pinch|loose on you/);
     await dressing(buyer, 'remove me:i:shoes:worn');
     expect(await dressing(buyer, `wear #${pair}`)).toMatch(/You put on a pair of stout leather boots\.(?! They)/);

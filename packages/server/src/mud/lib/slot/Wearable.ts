@@ -149,7 +149,8 @@ export interface Wearable extends Slottable {
   sizeChart(): SizeChart | null;
   /**
    * How this piece sits on `wearer`, in words — said as it goes on (`worn`),
-   * or of a piece not on them yet (`would`). `''` for a good fit.
+   * or of a piece not on them yet (`would`). `''` for a good fit, and for what
+   * covers no part of a body: a ring, a belt, a watch on its strap.
    */
   fitPhrase(wearer: Stuff, when: 'worn' | 'would'): string;
   /** Its size in words, naming the people when they are not `viewer`'s; `''` for none. */
@@ -353,7 +354,7 @@ function sizeAugmenter(text: string, host: Stuff, viewer: Stuff): string {
   const size = host.sizePhrase(viewer);
   const on = MixinApi.isAttired(viewer) && viewer.wears(host);
   // A pair made to one foot has no size, and still fits or does not.
-  const fit = host.coversBody() ? host.fitPhrase(viewer, on ? 'worn' : 'would') : '';
+  const fit = host.fitPhrase(viewer, on ? 'worn' : 'would');
   const line = [size, fit].filter((l) => l !== '').join(' ');
   if (line === '') return text;
   return text && text.length > 0 ? `${text}\n\n${line}` : line;
@@ -624,6 +625,7 @@ export function WearableMixin<
     }
 
     public fitPhrase(wearer: Stuff, when: 'worn' | 'would'): string {
+      if (!this.coversBody()) return '';
       const fit = this.fitOn(wearer);
       const plan = MixinApi.isOrganism(wearer) ? wearer.getSpecies()?.getBodyPlan() : null;
       if (!fit.measurable || !plan) return '';

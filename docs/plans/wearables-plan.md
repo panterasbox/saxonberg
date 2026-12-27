@@ -1269,5 +1269,46 @@ What it cost, and what was done about it:
 - **A jump of the clock drains its schedule in one go**, nothing else answered meanwhile: the fire tick, each 30 game seconds, in every
   place somebody is in, reads the heat of everything lying there. The drive sends its people home when they are done.
 
-The record run is `-t 'wearables (2|12|17|18)'` of `agent-rows-content.dirty` (that file's own restart is another build's) and the
-whole of `wearables.dirty`.
+### The record: 30 of 30 steps, on two runs of one world
+
+**The record run, 2026-12-27 03:18 to 04:05** (a database reset for it; 47 minutes with the boot and one restart): `-t 'wearables
+(2|12|17|18)'` of `agent-rows-content.dirty` (that file's own restart is another build's), 9 of 9, then the whole of `wearables.dirty`,
+42 of 46 tests. **The re-run, 04:06 to 04:30**, of what was red, on the same world with a second restart. Every red was the drive's
+own: a `wear` typed before the hands were free of a `remove`; Ottilie looked for by a word when she was off shift.
+
+| step | record run | re-run |
+|---|---|---|
+| 1 · 2 · 3 · 4 · 4a · 4b · 5 · 6 · 7 · 8 · 9 | green | 1, 2, 3 (at night) again; 8, but for its rack (below) |
+| 10 · 11 · 12 · 13 · 14 · 15 · 16 | green | |
+| 17 · 17a · 17b · 17c · 18 | green | |
+| 19 · 20 · 21 · 22 | green | |
+| 23 | worn, read, wound, set; the rest **red** | green: the drift in warm air, run down and wound |
+| 24 | green | green |
+| 25 | green for the pair on the rack, the glass and whose it is, calluses, hooves and shoes, timers and alarms; **red** for sizes and watches | green for sizes and the worn shoes, and for the watch |
+
+**Green in the record run: 28 of 30. Green after the re-run: 30 of 30.** 14's quieter `sneak` is a unit test: nothing in the game reads
+how loud a step is. 18's two beats are read through the holder's regard, which is all that keeps them.
+
+**The two pairs on the rack in the re-run** were two orders: two holdings, two owners, a day and three quarters apart, the first left
+there by the record run for its restart. Nothing is handed over twice: the holding goes before the piece moves, in one unbroken act,
+and unit tests hold two hands on one customer and an owner in and out of the door (`handsover.test`). The drive follows its own pair by id.
+
+**Found after the re-run, and fixed:** *You put on a wristwatch, on your left wrist. It is tight on you.*, to a wearer of 1.95 m: `look`
+asked whether a piece covers any part of a body before it spoke of its fit, and `wear` did not. `Wearable.fitPhrase` asks it now, for
+both; step 23's wearer is somebody big. Seen on the wire on the fixed code, with the two rates of the watch in cool air and in warm.
+Step 8 is green in the record run, and unit tests pin one
+hand-over an order. Three later tries of it, with the drive following its pair by id, were on a worn world and a box at load 16:
+timeouts, leftovers and a cobbler gone hungry, and nothing new.
+
+### The walk
+
+`e2e/tests/wearables-walk.spec.ts` against the production client on the record's world, 23 stations, green; `the-exchange-walk` green.
+Its first two tries were the walk's own to fix (a sign-in asked twice while the world caught up made two people of one name; hands
+still busy). What a newcomer meets, all of it shipped before this build:
+
+- *You take off a pair of canvas shoes.* and then, for some seconds, *Your hands are busy with something else.*; `look me` calls it
+  *Now: dressing step.*
+- `remove canvas shoes` answers *You aren't wearing shoes.* to somebody who is: the second word is read as the manner. `drop canvas
+  shoes` says to quote it.
+- `look floor` on setts is headed *A featureless plain floor.*, the default floor's words.
+- The Clock's lines stand under a blank one, as the calendar's do.

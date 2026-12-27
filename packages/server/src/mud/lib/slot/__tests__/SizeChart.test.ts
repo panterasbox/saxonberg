@@ -163,6 +163,16 @@ describe('how it sits', () => {
     expect(await at('L', shirt)).toEqual(['It hangs loose on you.', 'It would hang loose on you.']);
   });
 
+  it('is not said of what covers nothing, on a big body or a small one: a watch does up on its strap', () => {
+    for (const [stature, foot] of [[1.2, 1.1], [0.85, 0.9]] as const) {
+      const c = body('human', stature, foot);
+      const watch = piece(['neck'], { massKg: 0.06 });
+      expect(watch.fitPhrase(c, 'would')).toBe('');
+      expect(wear(c, 'neck', watch).fitPhrase(c, 'worn')).toBe('');
+      expect(shirt().fitPhrase(c, 'would'), 'a shirt of the same size says so').not.toBe('');
+    }
+  });
+
   it('⭐ socks take up a size too big, and make a size too small worse; two sizes too big is still too big', async () => {
     const human = body('human');
     wear(human, 'feet', socks());
