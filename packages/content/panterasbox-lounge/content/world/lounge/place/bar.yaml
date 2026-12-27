@@ -219,6 +219,7 @@ data:
     - { template: /world/eternal-city/grocer/thing/mixer-bottle/orange-juice, count: 2, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/greengrocer/thing/produce-bag/limes, count: 2, on: /trade/hospitality/thing/back-bar }
     - { template: /trade/farming/thing/provision/lime, count: 8, on: /trade/hospitality/thing/back-bar }
+    - { template: /world/lounge/thing/pressed-lime, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/greengrocer/thing/produce-bag/lemons, count: 3, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/greengrocer/thing/produce-bag/oranges, count: 3, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/greengrocer/thing/produce-bag/grapefruit, count: 3, on: /trade/hospitality/thing/back-bar }

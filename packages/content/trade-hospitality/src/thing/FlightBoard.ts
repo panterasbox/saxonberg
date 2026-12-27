@@ -22,6 +22,8 @@ import { MixinApi } from '@saxonberg/server/mud/api/mixin';
 /** What a board with drinks on it answers to; a bare one is only a board. */
 const FLIGHT = ['flight', 'tasting flight'];
 
+// mixin-order: diverges -- a subclass cannot reorder its base: Tool already
+// composes Assembled, so this stack's Placing sits outside it.
 export default class FlightBoard extends VesselKindMixin(PlacingMixin(Tool)) {
   /** ⭐ `flight` is the one somebody has poured, never the bare boards behind the bar. */
   override getKeywords(): string[] {

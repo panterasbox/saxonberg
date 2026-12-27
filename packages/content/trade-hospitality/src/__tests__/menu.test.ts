@@ -392,7 +392,7 @@ describe('trade-hospitality — the tasting flight (food-and-drink D70)', () => 
     expect(await craftAs(maker, { recipeRef: 'tasting-flight', makerMode: 'self' })).toMatchObject({
       ok: false,
       reason: 'missing-tool',
-      detail: 'flight board',
+      detail: 'tasting board',
     });
     await stock(`${ROOT}/thing/flight-board`);
     for (let i = 0; i < 3; i++) await stock(`${ROOT}/thing/serving-vessel/taster`);

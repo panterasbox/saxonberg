@@ -2130,6 +2130,12 @@ Kernel: `Recipe.pours` / `asPour` / `getShare`, and `craftImpl` in two halves (`
 - **Spirits, wines and beers state the water that is in them**, so a drink waters its drinker by that much (a martini 1 → 6 of water).
 - **Barm is food** (it raises bread), so it is a `LiquidFood`. **Red grapes are `red-grape`.** Malt is the brown of a biscuit now and pale malt the color of straw; the kiln makes pale malt at *half* draught and burns it at full.
 - **The counter's grist sacks shipped empty** (the mill's own sack, which a mill fills). The distributor sells filled ones of its own now (`grist-sack`, `pale-grist-sack`). No other row that ships goods ships empty (read off every row: what is left is vessels and springs).
+- ⚠⚠ **An iced drink in the hand broke whoever held it** (W4's, found in this wave's world, mended in its own commit): how much is in a glass with ice in it reconciles the glass, and since W4 the reconcile reads how much is in it.
+  With a clock that runs it never ended (*Maximum call stack size exceeded* at every `look`, `drop` and `order`); with a test's still clock it ended at once, so no test saw it. `CraftVessel`, one guard, and a test whose clock moves at every look.
+- **How hard a flight is to serve is its own row's to say.** ⚠ Shipped, and worth the owner's knowing: a `competent` bartender may not make a *standard* drink, so on every shift but Tolla's the bar answers `order daiquiri` with *Nobody here knows how to make that, and nobody here could.*
+  Ten of the twenty cocktails are standard. Left alone; the flight, which is easy, is served on every shift.
+- A glass with a drink in it, standing on something you carry, is no longer listed *a small glass: empty.* in your inventory.
+- `CraftingApi.recipeTaking` takes the thing and not its tags, so the quern can be asked for the roasted coffee and not the green.
 - `order`'s name runs to the next `with`, `for`, `from` or `off`, so `order tasting flight` needs no quotes, as the transcript has it. So do *tom collins* and *glass of red*.
 - The bar's par list is 50 lines; the opening advance (170) still covers a carriage by the line (150) but no longer a day's wages over it. One courier run carries every line, so it is a ceiling: *the owner's number stands*.
 
@@ -2163,7 +2169,41 @@ Kernel: `Recipe.pours` / `asPour` / `getShare`, and `craftImpl` in two halves (`
 *The census* (`flavor-census-after-w12.md`). No bar line tastes different; liking moved by a few hundredths where the vermouth is weaker. Twins: a cut vodka loses the shop's *barely bitter* (nothing bitter went in); a made vermouth is a
 shade less bitter and less sweet than the shop's, which has more than juniper in it. *Bottled cola* and *Brewed tea* are listed as not made there only because a cured pod and a fired leaf are states of a thing and no shop row holds one.
 
-*By hand* (R14): each new maker has a hand route by the shipped rule, a pot and a finishing vessel: the four infusions, the five corked drinks, vodka, cranberry juice, coffee, tea, the agave mash, white must and lager wort. ⚠ Two asks of the hand: the agave
+*Seen in a world* (own port, three clean boots; `(…)` is mine):
+```
+> order tasting flight                                     (an ordinary player, 20 zorkmids in the bank)
+  a tasting board is set down in front of you. (3 zorkmids)
+> look flight
+  Four small glasses on a board: a dark ale, a dry red wine, a daiquiri and a gin and tonic.
+  ── On it: a small glass +3 more.                         (the shipped line of anything with things on it)
+> taste me:i:ale       It tastes clearly bitter, barely sweet, and barely sour. It smells clearly of alcohol. You like it.
+> taste me:i:wine      It tastes clearly sour, barely bitter, and faintly dry. It smells clearly of alcohol. It is delicious.
+> taste me:i:daiquiri  It tastes strongly sour, clearly sweet, and warming. It smells faintly of alcohol. It is delicious.
+> taste me:i:gin-tonic It tastes clearly sweet, faintly bitter, and fizzy. It smells faintly of wood. It is delicious.
+> drink me:i:daiquiri · drop flight · get flight · look flight
+  Three small glasses on a board: a dark ale, a dry red wine and a gin and tonic.
+> pour coffee into skillet · heat skillet · plate skillet  (a banked hearth)
+  You've worked out how to cook Roasted coffee …
+> pour "second bowl" into kettle --amount 0.085L · pour pail into kettle --amount 0.915L · heat kettle · plate kettle into mug
+  You plate up coffee. You've worked out how to cook Brewed coffee …      (the bowl of ground coffee was handed over)
+> taste mug            It tastes strongly bitter and barely sour. It smells clearly of coffee.
+> plate pot into jar   You plate up steeping red spirit. … It holds oranges and cherries standing in thin sweet spirit.
+> plate pot into bottle   You plate up flat tonic. … It bubbles steadily, a yeasty breath rising off it.
+> look bottle          (corked, four hours on, in an unheated hall in spring)   It sits cold and sluggish. Nothing is moving in it.
+```
+```
+(both batches staged to within a hair of done, and twenty minutes)
+> look bottle          It holds bitter, fizzing tonic water … It lies still — the work is done, and the air over it is clean.
+> taste bottle         It tastes clearly sweet, faintly bitter, and fizzy. It smells faintly of citrus. It is delicious.
+> taste infusing       (bitters) It tastes overpoweringly bitter, clearly sweet, and burning on the way down.
+```
+⚠ `taste ale` at the bar asks *which target?*, because the kegs behind the bar are ale too; `me:i:ale` is what you carry. Drive step 19 wants that, or to step away from the bar.
+
+⚠⚠ **For whoever owns the bar's opening:** nobody there ever presses a fruit. Every sour drink (*tom collins, gimlet, mule, cosmopolitan, whiskey sour, daiquiri, margarita, paloma*) answers *There isn't enough lime-juice to make that* on a fresh bar and for
+good. The flight needs a spoon of it, so the opening stock has one bottle of pressed lime (`/world/lounge/thing/pressed-lime`), sixty flights' worth; the lemon, and who refills either, are not mine to decide.
+⚠ Eight small glasses and two boards are two flights at once; a patron walks off with the board, and Stew takes one left outside the bar to the lost-and-found, since it is not a glass.
+
+*By hand* (R14): each new maker has a hand route by the shipped rule, a pot and a finishing vessel: the four infusions, the five corked drinks, vodka, cranberry juice, coffee, tea, the agave mash, white must and lager wort. ⛔ None is left that cannot be learned. ⚠ Two asks of the hand: the agave
 heart weighs twenty kilos, and pale malt wants ten liters of green malt over a fire at *half* draught.
 
 **W13 — the recipe book; the gate reaches zero.** The eight named dishes and *one of every kind* as recipe rows in
@@ -2237,6 +2277,7 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W10a~~ | done | about 2 h 35 min | measured, on a box at load 14–31 with three siblings: writing the rows 45 min; the census 3 min 30 s; one boot after `reset:db` 13 min; server `tsc` 9 min beside `test:near`; 13 packs' vitest 20 min one after another; `test:near` 75 min for the server's 1,003 files (six reds: five files of 5 s timeouts that pass with time, `check-soak-drives` known), the packs after it |
 | ~~W10b~~ | done | about 3 h, past the 2 h 45 min given | measured, on a box at load 17–41 with three siblings: writing the rows 30 min; two boots after `reset:db`, 8 min alone and 16 min beside our own pack tests (past the runner's 900 s, though the world came up); server `tsc` 10 min and 13 min 30 s; the census 1 min 47 s, and 14 min at load 40; `test:near` scoped to the wave's own changes (`-- 2fa2f1da36`) about 47 min for 624 server files (five red files: four of 5 s timeouts that pass alone, one of them only with more time, and `check-soak-drives`, known); ten packs' vitest 11 min. ⚠ A first, full `test:near` was stopped and its vitest went on unseen for 40 min beside the second: stop the run's own process, then look for its workers |
 | ~~W11~~ | done | about 2 h 30 min, as given | measured, on a box at load 7–26 with two siblings: writing the rows 20 min, and as long again meeting the ratchets; the census 1 min 25 s to 2 min; server `tsc` 6 min 28 s and 8 min 44 s; two boots after `reset:db`, 9 min 54 s and 14 min 41 s; fifteen packs' vitest 13 min one after another, twice that beside `test:near`; `test:near` scoped to the wave 15 min 30 s for the server's files, the packs after it (one red: `check-soak-drives`, known). What cost most: probing a cook's session in the world, about 40 min of it |
+| ~~W12~~ | done | about 3 h 10 min, past the 2 h 45 min given | measured, on a box at load 6–35 with two siblings: writing the rows 25 min and the ratchets as long again; server `tsc` with 8 GB 9 to 14 min (4 GB dies, twice lost to it); the census 2 min; four boots after `reset:db`: 13 min 40 s, 26 min 29 s beside a `tsc` and our own pack tests, 8 min 51 s alone; seventeen packs' vitest 25 min; `test:near` scoped to the wave @@NEAR@@. What cost most was the world: three defects showed only there (the quotes, the lime, the iced drink), and two of the four boots were for them |
 | W13–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |

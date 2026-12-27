@@ -7,6 +7,6 @@ data:
   longDescription: |
     A paddle of dark wood with four shallow rounds cut in it, each stained with a ring.
   category: flight-board
-  capabilities: [flight-board]
+  capabilities: [tasting-board]
   _materialPath: /stuff/idea/material/wood/oak
   mass: 0.5

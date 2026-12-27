@@ -1,0 +1,8 @@
+# The bottle of lime juice behind the bar, pressed before the doors opened. ⭐ The sour
+# drinks and the flight are poured from it; when it is empty somebody takes a lime to
+# the press.
+extends: /trade/hospitality/thing/serving-vessel/juice-bottle
+data:
+  longDescription: A half-litre glass bottle with a pouring spout and a strip of tape on it that says LIME, TODAY.
+  interiorMaterial: /trade/hospitality/idea/material/lime-juice
+  interiorAmount: 0.5

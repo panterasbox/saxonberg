@@ -25,7 +25,10 @@ import Location from '../../../../../lib/place/Location';
 import { installV1QuantityMarshallers } from '../../../../../lib/persistence/__tests__/quantity-marshaller-test-helpers';
 import { installShapes } from '../../../../../lib/spatial/__tests__/size-fixture';
 import { makeBody, tool, hold, wornBag, wornGarment, pack, type Body } from '../../../../../lib/slot/__tests__/carrying-fixture';
-import { makeStuff, withRootContext } from '../../../../../lib/security/__tests__/test-setup';
+import CraftVessel from '../../../../thing/CraftVessel';
+import Material from '../../../../../lib/material/Material';
+import { Quantity } from '../../../../../lib/quantity';
+import { makeStuff, makeStuffAtPath, withRootContext } from '../../../../../lib/security/__tests__/test-setup';
 import { TestHarnessApi } from '../../../../../api/test-harness';
 
 let said: string[];
@@ -97,6 +100,23 @@ describe('query --ledger — yourself by tier (D28)', () => {
     ContainmentApi.move(key, coat, 'left pocket');
     return { me, plan, belt, rucksack };
   }
+
+  it('a cup on the belt with a drink in it is not called empty, and a dry one is', async () => {
+    const { me, belt } = await kitted();
+    const cup = makeStuff(() => new CraftVessel());
+    cup.setShortDescription('tin cup');
+    cup.setMass(Quantity.of(0.1, 'kg'));
+    cup.interiorBulk = true;
+    cup.setInteriorCapacity(Quantity.of(0.3, 'L'));
+    carry(me, cup);
+    ContainmentApi.move(cup, belt, Placements.FROM);
+    expect(await query(me)).toMatch(/tin cup[^\n]*: empty/);
+    cup.interiorMaterial = makeStuffAtPath(() => new Material(), '/test/ale').getTemplatePath();
+    cup.setInteriorAmount(Quantity.of(0.2, 'L'));
+    const out = await query(me);
+    expect(out).toMatch(/Hanging from your [^\n]*tin cup/);
+    expect(out).not.toMatch(/tin cup[^\n]*: empty/);
+  });
 
   it('the default view: in hand · ready · worn · packed, and the burden', async () => {
     const { me } = await kitted();
