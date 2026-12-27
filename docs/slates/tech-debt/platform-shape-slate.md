@@ -111,7 +111,49 @@ are ThermalDose, CombatNarration, ContractRecord, AccountBalance, Freshness, Arc
 | **sweep-2: the foundation** (requirements: `docs/requirements/sweep-2-requirements.md`) | the kept-collection layer and **every HOT scan** onto it (#383 + the census's); the index gaps; the five never-refreshed caches; who-is-online; Avatar → `HasInteractive` / `PlayerMixin` / the person; the teardown chain and Mobile's hook probes + arrival presentation; the 7 `@internal` classes; **all ten guards at today's baselines** (G9 counts only until sweep-4); bugs #303 #265 #158 #131 #64 #48 #68 #392 #319 #191 #156 #190 #373 + #264's leftover; red drives #371 #379 #376 #161 | hiring, court, floor, paths, pets, field-population, sleep, organism-sleep, the restart |
 | **sweep-3: subsystems that never got a home** | credit out of ContractLogic; the broadcast half out of StreamLogic; mortality out of ConditionLogic; assembly out of CraftingLogic; routing and the map out of NavigationLogic; spawning out of ResidencyLogic; DocumentLogic's privileged writers to their kinds; StandingLogic's wording to its controllers; estates out of PlayerLogic; street lighting off Locality | money, broadcast, death/reembody, crafting/repair, route, spawn |
 | **sweep-4: physics back where it belongs** | Vitals, Thermal, Atmospheric, Bulkable (+ the per-field blend hook; **G9 switches on**), Burner, Respiration, Growing, Soil, Metabolic, Creature's fronted stocks; trade physics to the trade packs; host-kind branches in these to override hooks; bugs #314/#345/#363 (negative thermal clock), #217, #389, #305 | grain, sugar, ceramics, cooking, diving, farming, sleep, bulk |
-| **sweep-5: the ratchets to zero** | the 63 WARM scans; the cohesion splits and host-kind branches the baselines froze; the rest of `@internal` (#286); the drifted headers; Mobile's engaged mode and verbs (class-cleanup-slate § 2) | whatever each touches |
+| **sweep-5: the ratchets to zero** | the scans left standing and the `KeptApi` retrofits (below); the cohesion splits and host-kind branches the baselines froze; the rest of `@internal` (#286); the drifted headers; Mobile's engaged mode and verbs (class-cleanup-slate § 2) | whatever each touches |
+
+### Sweep-5: what sweep-2 left it (2026-12-27)
+
+The owner, 2026-12-27, on the retrofits below: *"just make sure it's documented but I'm fine with doing this as a follow
+on item."* The layer they use is [kept-collections](../../subsystems/kept-collections.md). Every scan still standing has a
+line and a reason in `packages/server/scripts/set-scans-allowlist.txt` (verdict `sweep-5`, 73 of them): most are bounded
+and may simply become `LEGIT`; about twenty are worth work, and several of those want a database index or a reverse map in
+their own registry, not a keeper.
+
+**Retrofits onto `KeptApi`, best first:**
+
+1. **Land held by institutions.** `ParcelApi.institutionExtentsHeldBy` asks every title-holding group, office and
+   organization in turn whether the person belongs, and access checks reach it through `AccessApi.heldExtents`. A keyed
+   answer needs an index from authority to institution that also covers organizations not loaded. The gate cannot see this
+   loop, because it iterates a keeper.
+2. **Which bodies a person belongs to** (`FloorLogic.myBodies`) and **which private channels they can see**
+   (`ChannelCatalogue.visibleChannels`): kept by member.
+3. **Herds** (`HerdRegistry.all`, `reapStrays`): by name, and live animals by herd.
+4. **Finding a person by part of a name** (`findAvatarByName`) still ranks everybody loaded. It iterates a keeper too, so
+   the gate cannot see it either. `EmploymentApi.organizations` (a name read by its first letters) is the pattern.
+
+**Survey the catalogues first, then decide.** The kernel has 47 (`platform/idea/catalogue/`), and sweep-2 found five
+caches elsewhere that filled once and never refreshed. Nobody has checked how each catalogue loads and what makes it load
+again. The questions: does an installed, edited or struck row reach it; does a hot reload; and would a `rows` feed replace
+its hand-written warm-up? No claim is made here that any of them is stale.
+
+**Not for `KeptApi`:** a schedule (`KeptDeadlines` in the registry that owns it), and a short list that is cheap to read.
+
+**Owed besides the scans:**
+
+- The baselines sweep-2 froze: `cohesion-baseline.txt` (G3), `host-branches-baseline.txt` (G4), `hook-chains-baseline.txt`
+  (G7, `containment.ts`'s own hook probe among them), `logic-state-baseline.txt` (G8: `SupplyAggregate`, the standings,
+  `AppSettings`, `WorldClockState` and the rest).
+- `@internal` (#286): 144 statics count now. Four say plainly that they have no honest reason: `EmbodyController.loadConfig`,
+  `QueryController.ledger`, `LaneCatalogue.exitBetween`, and the fixture `Realtor.offers`.
+- `object-verbs-allowlist.txt`: 316 methods carry their Api's old reason unread. Read them one by one.
+- `Freshness.nowSeconds` belongs on `WorldClockApi`, but any new import in `Contaminable.ts` breaks module load. Untangle that
+  cycle first.
+- `ConditionLogic.playerBodyOf` is a structural probe (P4).
+- `Avatar`'s undecided members: `setClientState`, `installDefaultLoadout`, `subscribableFields`.
+- `Events.StuffCreated` is emitted and nobody listens: delete it if that is still so.
+- `Archetype.effectiveRows` still walks every recipe for one industry.
 
 ## 4. The guards (owner: all ten; built in sweep-2)
 
