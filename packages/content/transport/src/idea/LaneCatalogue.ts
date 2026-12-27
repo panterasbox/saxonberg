@@ -439,8 +439,9 @@ export default class LaneCatalogue extends WayIndexMixin(Idea) {
    * the Journey re-validates before each leg (D4's transaction boundary
    * per leg), and a cached exit would let a journey walk through a door
    * that has since been blocked.
-   * @internal one caller outside this file, plus this module — not author surface.
    *
+   * @internal — the journey's live check before each leg. ⚠ A static on a catalogue answers
+   * nothing the catalogue holds: owed to sweep-5, which moves it to the journey.
    */
   static async exitBetween(
     fromPath: string,

@@ -895,7 +895,8 @@ export function CommandGiverMixin<TBase extends MixinConstructor<Stuff>>(Base: T
      * push for inventory/environment changes; tests use it
      * indirectly via getAvailableCommands.
      *
-     * @internal
+     * @internal — the command layer's seed, called by `CommandLogic` before it pushes an entry;
+     * it is idempotent.
      */
     _ensureSelfEntry(): void {
       const exists = this._commandStack.some(

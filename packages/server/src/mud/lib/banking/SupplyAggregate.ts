@@ -157,7 +157,11 @@ export default class SupplyAggregate extends Document {
     SupplyAggregate.#index.put(currency, { minted, drained });
   }
 
-  /** Test seam — reset the warmed mirror. */
+  /**
+   * Test seam — reset the warmed mirror.
+   *
+   * @internal — a test seam: a suite warms a fresh mirror.
+   */
   static _resetForTesting(): void {
     SecurityApi.assertTestOnly("SupplyAggregate._resetForTesting");
     SupplyAggregate.#index.clear();

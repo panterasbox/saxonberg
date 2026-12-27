@@ -241,7 +241,7 @@ export default class GotoController extends CommandController<GotoModel> {
    * location" means when the target IS a location. Non-Container
    * targets resolve exactly as before.
    */
-  static _resolveDestinationContainer(
+  private static _resolveDestinationContainer(
     focused: Stuff,
   ): (Stuff & Container) | null {
     // ⚠ **You go TO a fixture, never INTO it.** Found by driving: a TPA

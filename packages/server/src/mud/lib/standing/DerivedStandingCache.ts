@@ -47,7 +47,11 @@ export class DerivedStandingCache<T> {
    */
   private static readonly instances = new Set<DerivedStandingCache<unknown>>();
 
-  /** Test/HMR seam — drop every cache's derived fold state. */
+  /**
+   * Test/HMR seam — drop every cache's derived fold state.
+   *
+   * @internal — a test seam: a suite empties every standing cache between cases.
+   */
   public static _clearAllForTesting(): void {
     for (const c of DerivedStandingCache.instances) c.clear();
   }

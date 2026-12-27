@@ -3975,7 +3975,11 @@ export class AppSettings extends Document {
     return { ...this.values };
   }
 
-  /** Test seam — drop the cache so each test warms a fresh instance. */
+  /**
+   * Test seam — drop the cache so each test warms a fresh instance.
+   *
+   * @internal — a test seam: a suite warms a fresh instance.
+   */
   static _resetForTesting(): void {
     SecurityApi.assertTestOnly("AppSettings._resetForTesting");
     AppSettings._cached = null;

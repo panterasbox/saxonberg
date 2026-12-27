@@ -375,6 +375,9 @@ export default class TemplateApplier extends Idea {
    * Clear the per-process de-dup set. ⚠ Test seam, and it has to exist:
    * the de-dup is deliberately process-wide, so a second test in the
    * same file would otherwise observe nothing and pass vacuously.
+   *
+   * @internal — a test seam: the de-dup lasts the process, so a second case would pass
+   * vacuously.
    */
   public static _resetReportedForTesting(): void {
     TemplateApplier.#reported.clear();

@@ -177,12 +177,22 @@ export abstract class Stuff {
   /** See {@link RecognitionFace}. */
   static #recognitionFace: (() => RecognitionFace) | null = null;
 
-  /** Framework wiring seam — see {@link RecognitionFace}. @internal */
+  /**
+   * Framework wiring seam — see {@link RecognitionFace}.
+   *
+   * @internal — boot wiring: the recognition catalogue registers itself once, and nothing else
+   * may answer for it.
+   */
   public static _registerRecognitionFace(face: () => RecognitionFace): void {
     Stuff.#recognitionFace = face;
   }
 
-  /** The registered face, or null in a bare harness. @internal */
+  /**
+   * The registered face, or null in a bare harness.
+   *
+   * @internal — how `lib/` asks the recognition singleton without importing it; an author asks
+   * `PerceptionApi`.
+   */
   public static _recognitionFace(): RecognitionFace | null {
     return Stuff.#recognitionFace ? Stuff.#recognitionFace() : null;
   }
@@ -882,7 +892,9 @@ export abstract class Stuff {
    * and bypass `FromTemplate`-based call-security policies. The
    * symbol-keyed shape this replaces was defense-by-obscurity;
    * this is the actual capability check.
-   * @internal
+   *
+   * @internal — the clone pipeline's stamp, before the object is registered; its caller
+   * allowlist is the gate.
    */
   public static _stampTemplatePath(
     stuff: Stuff,
@@ -897,7 +909,9 @@ export abstract class Stuff {
    * `asIdentityPath` channel) — caller-gated exactly like
    * `_stampTemplatePath`. Skips any reindex for the same reason: the
    * clone pipeline stamps before the register pass.
-   * @internal
+   *
+   * @internal — the clone pipeline's stamp, before the object is registered; its caller
+   * allowlist is the gate.
    */
   public static _stampIdentityPath(
     stuff: Stuff,
@@ -913,7 +927,9 @@ export abstract class Stuff {
    * vessel overrides `getIdentityPath()` to PROJECT another identity;
    * indexing through the method would file the vessel under the path it
    * projects. Caller-gated like the stamp seams.
-   * @internal
+   *
+   * @internal — what the registry index keys on; everybody else asks `getIdentityPath()`, which
+   * a vessel may project.
    */
   public static _identityStampOf(stuff: Stuff): string | null {
     Stuff.#assertStampGateAllowed('_identityStampOf');
@@ -1069,7 +1085,9 @@ export abstract class Stuff {
    * `mud/api/stuff.ts`, the test-setup helper, and `*.test.ts`
    * files may invoke this. Anyone else trying to forge a zone
    * stamp through this seam is rejected.
-   * @internal
+   *
+   * @internal — the clone pipeline's stamp, before the object is registered; its caller
+   * allowlist is the gate.
    */
   public static _stampZone(stuff: Stuff, zone: SpatialZone | null): void {
     Stuff.#assertStampGateAllowed('_stampZone');
@@ -1116,7 +1134,9 @@ export abstract class Stuff {
    * Pre-register stamp seam for the circle scope — used by `StuffApi`'s
    * register path to stamp newborns from the minting context's scope,
    * BEFORE the proxy wrap. Caller-gated identically to `_stampZone`.
-   * @internal
+   *
+   * @internal — the register path's stamp, before the proxy wraps the object; its caller
+   * allowlist is the gate.
    */
   public static _stampCircleScope(stuff: Stuff, scope: string | null): void {
     Stuff.#assertStampGateAllowed('_stampCircleScope');
@@ -1198,7 +1218,9 @@ export abstract class Stuff {
    *
    * The leading underscore signals "framework-internal"; matches the
    * existing convention (see `StuffApi._validateClassPath` test seam).
-   * @internal
+   *
+   * @internal — `StuffApi`'s construction sentinel; its caller allowlist is what keeps `new`
+   * out of everybody else's hands.
    */
   public static _beginConstruction(): boolean {
     Stuff.#assertConstructionGateAllowed('_beginConstruction');
@@ -1213,7 +1235,9 @@ export abstract class Stuff {
    * value returned from the matching `_beginConstruction` to enable
    * nested begin/end pairs (otherwise pass `false`). Same stack-walk
    * allowlist applies.
-   * @internal
+   *
+   * @internal — `StuffApi`'s construction sentinel, restored; the same caller allowlist as
+   * `_beginConstruction`.
    */
   public static _endConstruction(prev: boolean = false): void {
     Stuff.#assertConstructionGateAllowed('_endConstruction');
@@ -1356,7 +1380,8 @@ export abstract class Stuff {
    * id — because the vite-plugin / tsx / node-hook loaders stamp default
    * exports differently; identity is loader-agnostic.
    *
-   * @internal
+   * @internal — the five branch files' own registration at module load; a sixth branch is not
+   * an author's to add.
    */
   public static _registerTopLevelBranch(ctor: AnyClassRef): void {
     const url = ModuleApi.getImmediateCallerUrl(Stuff.#SELF_URL);
@@ -1621,7 +1646,8 @@ export abstract class Stuff {
    * negative shift fast-forwards a cask or a crop): the body itself,
    * cast-in-winter's walk, or a person's own night walking what it holds.
    *
-   * @internal
+   * @internal — a clock walk (cast in winter, a billed night) moves cursors, and its gate
+   * admits only the walks.
    */
   @CallSecurity(SecurityPolicies.AnyOf(
     SecurityPolicies.SelfOnly,
@@ -1647,7 +1673,7 @@ export abstract class Stuff {
    * night was just materialized (its wakes are booked afresh) or has just
    * come back into the story (cast-in-winter's walk moved them).
    *
-   * @internal
+   * @internal — the body's own billed night walks what it holds; the gate is `SelfOnly`.
    */
   @CallSecurity(SecurityPolicies.SelfOnly)
   public shiftHeldClocks(deltaS: number): void {

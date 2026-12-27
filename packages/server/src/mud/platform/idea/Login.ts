@@ -358,8 +358,7 @@ export default class Login extends LoginBase {
    * `culturePath` is that culture — the char-gen config's
    * `upbringing.culture`, which the guest mint has already read.
    *
-   * @internal login internals — one caller, in this file, plus the test that
-   * white-boxes it.
+   * @internal — the guest mint's own step; only `Login` and its test call it.
    */
   static async generateGuestName(culturePath: string | undefined): Promise<{
     name: string;
