@@ -2689,6 +2689,11 @@ once from end to end: the one time it began, `job complete` had no answer in a m
    table is laid (`Commons.setting()`), on !933's mechanism.
 3. **`BEAT_VOCABULARY_VERSION`**: whichever lands second takes the next number (this branch is at 4).
 
+### Code-complete (2026-12-27)
+
+`lint:family` at `a118fb40a1`: 141 of 147; the five that were ours are fixed by name in W19a; `lint:subcommand-words` (71 / 70, `diet remove`) waits for the owner. Master `82e7247ee0`..`49a3c516ca` merged: design docs only, nothing re-run. The MR is open;
+the blocking drive and the walk run beside review. Not in yet: D67 (sweep-2), D52 and the two joins above (wearables).
+
 ## Time to merge (updated 2026-12-25, build start)
 
 No wave has a measured time yet; each finished wave adds its real cost here.
