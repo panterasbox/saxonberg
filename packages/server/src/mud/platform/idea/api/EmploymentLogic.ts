@@ -755,6 +755,16 @@ async function isProprietorOfImpl(
   // an elected office heads is its house's — while vacant its caretaker
   // acts (the charter), never the executive's override.
   if (authority?.kind === 'body-seat') return false;
+  return standsInForAny(subject);
+}
+
+/**
+ * The executive's override, asked in one place: may this person stand in for
+ * an organization's own authority? Which organizations it reaches is
+ * {@link isProprietorOfImpl}'s to say; {@link businessesConcerning} only asks
+ * whether every house is worth asking about.
+ */
+async function standsInForAny(subject: Stuff): Promise<boolean> {
   return CompactApi.holdsOffice(subject, 'prime-minister');
 }
 
@@ -1104,7 +1114,7 @@ function businessUnder(what: 'loc' | 'prop', path: string): BusinessStuff | null
  * to be asked about.
  */
 async function businessesConcerning(actor: Stuff, who: string): Promise<BusinessStuff[]> {
-  if (await CompactApi.holdsOffice(actor, 'prime-minister')) return businessesUnder('');
+  if (await standsInForAny(actor)) return businessesUnder('');
   const own: BusinessStuff[] = [];
   if (MixinApi.isEmployed(actor)) {
     for (const record of actor.getEmployments()) {

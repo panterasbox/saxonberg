@@ -207,6 +207,7 @@ afterAll(async () => {
   // The estate clocks and the edition window, back to the shipped Schedule.
   await founder.cmd('config press.indexEditionGameHours 6');
   if (basketBefore) await founder.cmd(`testharness setting reserve.indexBasket ${basketBefore}`);
+  await founder.cmd('testharness setting retail.stockingElasticity 0.5');
   await founder.cmd('testharness setting estate.dormantAfterDays 30');
   await founder.cmd('testharness setting estate.escheatAfterDays 180');
   await founder.cmd('testharness setting employment.absenceVacatesAfterDays 14');
@@ -637,12 +638,14 @@ describe('11. a player escheats', () => {
 describe('12. the Gazette prints the index', () => {
   it('⭐ the editor prints the basket in words; buy out a shelf and the next edition\'s number moves', async () => {
     const AVENUE = '/world/terminus/city/counting-houses/avenue-block';
-    // ⭐ Staged: this shop is the basket. The index reads the four Market Street
-    // counters since alpha-places (D21), all trade only, so a shelf bought out
-    // here moved no number.
+    // ⭐ Staged: this shop is the basket, and an empty shelf is dear. The index
+    // reads the four Market Street counters since alpha-places (D21), and none
+    // of them prices by its shelf; this shop does, for two of its 189 kinds,
+    // which at the shipped half-again moves the mean by a quarter of a percent.
     basketBefore = (await founder.prose('config reserve.indexBasket')).match(/=\s*(\S+)/)?.[1] ?? '';
     expect(basketBefore).toMatch(/^\//);
     expectOk(await founder.cmd(`testharness setting reserve.indexBasket ${STORE_COUNTER}`));
+    expectOk(await founder.cmd('testharness setting retail.stockingElasticity 3'));
     // The edition window shortened so a second edition may follow the first.
     expectOk(await founder.cmd('config press.indexEditionGameHours 0.001'));
     await fire(AVENUE, EDITOR, '/lib/behavior/prints');

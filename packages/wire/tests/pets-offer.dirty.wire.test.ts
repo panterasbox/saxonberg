@@ -56,8 +56,8 @@ const STORE = '/world/terminus/city/general-store/shop-floor';
 const PARCEL = '--parcel /world/terminus/hills/hinkley-hills';
 /** One `feeds` cadence (60s) plus slack. */
 const CADENCE_MS = 65_000;
-/** One beat of an animal nobody is watching (two minutes: the nightly beat) plus slack. */
-const UNWATCHED_MS = 130_000;
+/** Two beats of an animal nobody is watching (two minutes each: the nightly beat) plus slack. */
+const UNWATCHED_MS = 250_000;
 /** `APPROACH_MS` (6s) plus slack. */
 const BEAT_MS = 7_500;
 
@@ -136,7 +136,7 @@ suite('1 · ⭐ the step-back rule is a mechanism', () => {
     expectOk(await keeper.cmd('west'));
     await keeper.drainProse();
     expect(squash(await keeper.prose('look'))).not.toMatch(/ration/i);
-  }, 240_000);
+  }, 360_000);
 });
 
 suite('2 · ⭐⭐ hold still and it comes', () => {

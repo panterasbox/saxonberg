@@ -1150,8 +1150,10 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D151 — `economic-bootstrap.dirty` 6 and 12 (build W12).** 6: the pantry's floor is cold on a spring morning, so its hand walks to the baths every few minutes, and a beat fires
   only at the post: the step ran out its quarter of an hour on her walks. Both floors are pinned mild. Behind that stood a second cause: with both hands on crates the keeper packs a
   sack of coffee INTO a crate of limes (a carrier routes what it cannot hold), shelves the two as one and counts one sack for ever; the step reads the loan off the lender's book now. 12: *a second purchase
-  refused* did not come back in two runs and a probe (six crates bought, no refusal), and a refusal would name its reason now. What was red behind it is the price index: it reads the four Market
-  Street counters since alpha-places, so a shelf bought out in this shop moved nothing; the drive makes this shop the basket. All the drive's, and none of it the account index's (D109's doubt).
+  refused* did not come back in two full runs nor in a probe. The ledger of the last one says which account was asked: three crates at 10, 11.67 and 13.33 zorkmids, every leg from the customer's own account, which held 42.50 after.
+  So the accounts index (K7, D96) answered right each time. The soak lane's run of this file on master (`6d3e78cdcd`) is red at crate ONE with `no-means-of-payment`: its 7b fails first (*no free pitch*, our
+  `e78bbed046`), and 7b is what gives this customer an account, so it shows nothing about ours. What W9 saw has no reason code on record, so its cause stays unknown; a refusal now fails the step with its notes.
+  What was red behind it is the price index: it reads the four Market Street counters since alpha-places, so a shelf bought out in this shop moved nothing; the drive makes this shop the basket, with a dearer empty shelf. All the drive's, and none of it the account index's (D109's doubt).
 - **D152 — the stale steps (build W12).** `platform-smoke`: Help is the Post's channel since standing W4 (the soak lane's own finding, 26 December). `moderation-go-live` 12: a catalog emote wears its sigil.
   `stream-arrival` 7: the app goes on the line, nobody is born with an implant, the desk offers its verbs in its own room only (the which audit, 23 November) and reaches an installed Rodney. #161's `pets`:
   `offer cat` offers the cat, so it asks what; the stray eats on an unwatched beat, which is two minutes and not one; the Governor's override is the Governor's.
@@ -1160,6 +1162,9 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D154 — `paths.dirty` 36: whoever stood outdoors through step 31's two nights (build W12).** The step moves its people in for the night, for its own earlier lesson, all but Carol, and it is Carol who is asked in 36.
   With her indoors it is green, and 18 and 19 with their two packs. *No government claims this ground* is the shipped answer on Market Street and says nothing; what was missing was the line under it. Not proven beyond
   that: her death was not caught in the act (in this run Wren, out of doors, died of the cold on the same two nights), and the line was there for her once, unsheltered, on another world. A failure says where she stood and how she was now.
+- **D155 — two gates this branch had left red (build W12).** `lint:actor-claims`: W9's `buysFor` asked the Prime Minister's office of its actor in the open, beside `isProprietorOf`, which decides it. The override
+  is one yes-or-no question asked in one place now (`standsInForAny`), and both ask it; `buysFor` still lists candidates and decides nothing. `lint:test-bootstrap`: a gate's own test. Neither was in a wave's list. The
+  whole roster but `family` was run by name at the end of W12a, for the first time on this branch.
 
 ## Host placement
 
@@ -1437,7 +1442,7 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   `packages/wire/tests/sweep-2.soak.dirty.wire.test.ts` (soak, through PG4's route), the red drives (#371
   organism-sleep 8, 11, 17; #379 floor.dirty and sleep 17; #376 field-population 7, 10 per RQ1; #161 pets), and
   `e2e/tests/sweep-2-walk.spec.ts` (sign in, `who`, a second window, sign out and back). Then the full suite.
-  **W12a, the code half (2026-12-27).** D145–D154; § Drive record holds the step table, the measurement of a jump and the deferred issues' texts. Fixed in the game: a labeled seedling's
+  **W12a, the code half (2026-12-27).** D145–D155; § Drive record holds the step table, the measurement of a jump and the deferred issues' texts. Fixed in the game: a labeled seedling's
   drink (#376). Everything else on the list was the drive's, or the harness's. Six of the forty steps had nobody driving them (25, 26, 27, 28, 32, 36) and are in `sweep-2.dirty`; 29's holder's
   read is in `zone-instancing.dirty`. The soak drive is written, its short part run: 22 keepers named, each equal to its recount.
 
@@ -1608,6 +1613,8 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
 8. **`chat` failed once on a light band of `undefined`.** `ChatPostController: Quantity.compareTag: tag 'undefined' is not registered for unit 'lux'`, from `VisionModality.canSee` under a recognition read, in a
    world whose previous drive had been killed mid-run and its people purged. Not seen on a clean world. A reader or a place that was already gone is the likely half.
 9. **A guest's sign-in writes a stack trace to the log every time** (`users.findById('anon:…')`: *input must be a 24 character hex string*): the standing engine asks who the account is. On master's log too.
+10. **The Gazette's price index cannot move.** The basket is the four Market Street import counters (alpha-places D21), and not one of their lines prices by its shelf (`pricing: stocking`): 100, whatever is bought.
+   The only counters that do are the reference world's general store (2 of 189 kinds, a quarter of a percent each when empty) and an icehouse. Either Market Street prices by its shelves, or the paper prints something else.
 
 ## Deferred seams
 
