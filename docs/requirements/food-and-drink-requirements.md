@@ -567,6 +567,8 @@ and whether it is hot, in words.
 
 ### Soak drive
 
+`food-and-drink.soak.dirty.wire.test.ts`, run by the soak lane after the merge.
+
 | # | step | pace |
 |---|---|---|
 | S1 | A game month at the lounge: pizza keeps coming, the bar's stock keeps up, the restroom stays kept, the bar does not go broke on flour | span |
