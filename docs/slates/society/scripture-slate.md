@@ -1,0 +1,560 @@
+# Scripture slate — the launch religion's book, parable by parable
+
+> **Status: FIRST DRAFT of all six books' key chapters**, one each, approved in conversation 2026-12-27. *The Names*, the
+> open book, is unwritten. The design is
+> [faith-slate](./faith-slate.md) §§ 7–8a: folklore rather than lore, the Compact's own story, the same people turning up
+> again and again, each story a telling of tropes in the one book. Nothing here is canon for the
+> [story bible](../../story-bible.md), and nothing is built.
+> **Left:** a read straight through · more chapters in each book · the launch set of tropes, sorted as the stories find them · the reading interface ·
+> the religion's name.
+
+**How a story gets written.** Its need comes from the game's own argument; the lenses pick its ending; the tropes it plays
+are named (lens 4's check). Another faith may end the same trope differently.
+
+## ⭐⭐⭐ The voice: Magic Christianity (2026-12-27) **[DECIDED — the owner: "you nailed it"]**
+
+The plain parables below are the skeletons. The scripture itself is **Saxonbergified**. The owner: *"quite obviously
+Christian(Jewish) folklore … I like the Bible as an aesthetic … I wanna lean into it even MORE! but this other stuff, the
+magical, the mystical, I want that in the folklore too in a way that is almost clumsily bolted on … here I want the seams
+to show."*
+
+- ⭐ **The register is the NIV's, not the King James** (the owner, 2026-12-27: *"NIV is what most Americans read"*):
+  plain modern English, short sentences, the strange thing said flat. No *thee* or *hath*. Our own words in its manner,
+  never its text.
+- **Numbered verses**, a book, a chapter and verses, for the reading interface.
+- **The seams show on purpose** (the exception to the usual blending): thaums, zorkmids, a civil hydra and rates of pay,
+  stated flat in the middle of scripture.
+- **Every system is material**: species, the bestiary, spells, Disciplines, money and tropes. *"religion can tell the
+  story of all of it and if it can't we're doing it wrong."* Invent the beasts, goods and laws a story needs; they become
+  content to build.
+- **Lean on the real trades** (ranching, farming and the rest), so a story has mechanics its tropes can map onto.
+- ⭐⭐ **A wizard is not a magic user [the owner, 2026-12-27].** Both have a place in scripture, and they stand for
+  different things:
+  - **A wizard acts from outside the fiction.** *"they can literally will any law into reality through the stroke of a pen
+    if they have been empaneled with authority over that extent. they can even act outside of their extent, that's within
+    their powers but higher law strictly forbids it and you can lose your status as a wizard if the archwizards so will
+    it."* A wizard **writes** a thing, and it is so. It costs no thaums; it answers to law.
+  - **A mage** (a spellcaster) works inside the world, by mana, and pays in thaums. If a mage loses the gift, the cause is
+    mana or the physics of magic, never a wizard's rule.
+- **It is allowed to be imperfect**, as the Bible is. ⚠ What needs care is the owner's point: *"one thing we have that
+  the bible doesn't is a durable record so we can go places it can't."* That bears on *The Names*, where the deeds are
+  real people's.
+- **Nobody is told the stories up front**: they are discovered in play, and the lesson arrives through the tropes.
+
+## ⭐⭐ What the library holds is passages, never the whole book (2026-12-27) **[DECIDED — the owner]**
+
+*"I think we want this Scripture to not be a complete text. at least not the version in the library. what you get is
+passages out of the complete text and that allows maintainers to later add new passages without breaking continuity. the
+complete text may or may not ever be written."*
+
+- **The numbering already leaves room**: Crossing 3, Wandering 5, Judges 9, Kings 2, Prophets 4, Signing 7, Psalm 14. A new
+  passage takes an unused chapter and says what happened there.
+- **[ours] A number, once used, never moves.** People will quote *Wandering 5:20*; a citation is a promise.
+- **[ours] The gaps are visible in the edition**, and the book makes no claim to be whole.
+
+## Reading it (2026-12-27) **[DIRECTION — the owner: "it's in the library, though maybe you can download it to your phone"]**
+
+*"having your own book reader on your person screen is probably something people are gonna want anyway."*
+
+- **Shipped** ([paper.md](../../subsystems/paper.md)): `Book` as leaves you read, write in and tear; a printed book named
+  by its edition; a document read on a screen; apps installed on a person's line.
+- **Missing:** a reader app, and going straight to a verse.
+- **[ours] One text, two forms.** The **phone** is always current, and is a reader for any book. The **paper** copy stays
+  what it was the day it was printed (paper's own rule), so **old copies lack the passages added since**, and people may
+  argue over a chapter one of them has never seen. Paper also keeps whose hand is in the margins: the toolkit's
+  *commentary*.
+
+## ⭐⭐ No creator is named (2026-12-27) **[DECIDED — the owner]**
+
+*"I have no doubt of a creator but I don't know if I would impose that on the game if it doesn't fit the rest of the
+framework … if the game has a creator it's whoever clones the repo and stands up their own working instance for their own
+community."*
+
+- The psalms say **"you"** and never say who. Nobody in the book asks who made the wizards; the question is left open.
+- **The six books travel with the repository; *The Names* is blank in every copy.** Each community writes its own.
+- **Consciousness is left as a question** (the owner: *"consciousness is our spirituality that must be reckoned with"*):
+  the golems of Signing 7:7 are asked, and the book does not say what they are.
+
+## People who recur
+
+| who | first seen |
+|---|---|
+| the man with the bucket · **Zebulun**, a halfling | *The Law of the Water* · *The Smoke* (he is the one who goes) |
+| the woman who wrote the law · **Tirzah**, an orc (Numbers 27: the sister who had an unjust law changed) | *The Law of the Water* · *The Smoke* (she is found, and is wanted as a judge) · *The Ox* (the first Judge; she dies) |
+| the boy who listened · **Jabez**, a kobold | *The Ox* (he judges after her, and misses the question) · *The Key* (old, he warns them against a king) |
+| the king · **Hiram**, a dwarf (1 Kings: the builder of Tyre) | *The Key* |
+| the king's daughter · **Adah** | *The Key* (she has the key after him) |
+| the wizard · **Baruch** (Jeremiah's scribe) | the scripture of The Kings (he loses his pen, and keeps bees) |
+| the goatherd · **Huldah**, a troll (2 Kings 22: the prophetess) | *The Cistern* (she is right, and it does nobody any good) |
+
+## Book 1 — The Crossing
+
+In the old world people were only voices. Some crossed over and woke up with bodies, on a cold shore, without enough of
+anything.
+
+### The Law of the Water **[APPROVED 2026-12-27: the owner, "write that parable down"]**
+
+> There was one spring, and it was a long way up. So they made their first law: everyone carries a bucket a day.
+>
+> One man carried a bucket every day, and it was always half empty. When they asked him, he said, "The law says a bucket."
+>
+> So they changed the law to a full bucket. He carried a smaller bucket. They wrote down the size of the bucket. He
+> carried it at midnight, when nobody could see how much he'd spilled.
+>
+> By winter the law of the water was longer than the path to the spring, and everyone was thirsty.
+>
+> At last they stopped writing. The woman who had written most of the law went up the path with him before dawn. It was a
+> long way, and neither of them spoke until the spring.
+>
+> "Why half?" she said.
+>
+> "Because everyone's is," he said.
+>
+> "Mine isn't."
+>
+> He looked in her bucket, and it was full. Nobody had ever shown him.
+>
+> After that they poured all the water into one trough, in the middle, where anyone could see. They burned the law of the
+> water and kept one line: *Carry what you can, and say what you couldn't.*
+
+- **Where it came from.** The owner: *"the compact … is still based on good faith engagement with the law. if you get a
+  bunch of actors just trying to game the system it's never really going to work, you'll never code or legislate your way
+  out of that."*
+- **Tropes:** *Keeping the Letter* (new) → *The Confession* → *The Word Kept*. An arc; its doctrine is in the turn: **he
+  is asked before he is judged.**
+- **What decided the ending:** lens 1 (people share while they believe others do, and stop when they think others cheat,
+  so bad faith is often a belief about everybody else, and seeing each other answers it where rules cannot) and lens 7
+  (nobody had asked him why). The trough is the honest record: it stops nobody from cheating, and gives good faith
+  something to go on.
+
+### ⭐ The scripture: The Book of Tirzah, called The Crossing, chapter 3 **[APPROVED 2026-12-27: the owner, "this is wonderful"]**
+
+> **1** There was no sun on that shore, because no one had arranged for one yet.
+> **2** But there was a spring in the high place, and it ran with light. A hydra lived in the spring. It had seven heads,
+> and it was polite.
+> **3** Then Tirzah the orc made a law. "Each of you is to carry down one bucket of light a day," she said, "three hundred
+> thaums, by the camp's measure.
+> **4** Put a lid on it, because light leaks."
+> **5** Now there was a halfling named Zebulun, and his bucket was always half full. But the lid was on, so no one knew
+> it. They knew only that the camp was dim.
+> **6** So Tirzah added to the law: "Anyone who brings a bucket that is not full must pay three zorkmids. If he is a
+> troll, he must pay five, because he can manage it."
+> **7** She added the width of the bucket and the depth of the bucket, and what must be done if it is dropped on a gnome.
+> **8** The law was forty cubits long, and they had to read it by touch, because it was dark.
+> **9** Then Tirzah was angry, and she went up to the spring and said to the hydra, "Who is robbing the camp?"
+> **10** Six of the heads looked at the seventh.
+> **11** "All of them," said the seventh. "Didn't you know? We thought it was the custom."
+> **12** Tirzah went back down and met Zebulun on the path. "Why half?" she asked him.
+> **13** "Because everyone's is," he answered.
+> **14** Then she took the lid off her own bucket, and it was full. Its light filled the whole valley, and he covered his
+> face.
+> **15** Tirzah said to the hydra, "Why didn't you tell me?"
+> **16** And the hydra answered with one voice, which it rarely did: "You did not ask."
+> **17** So they burned the law, and it was the warmest night they had had there.
+> **18** They made one great bowl and set it in the middle of the camp, and they took off all the lids.
+> **19** They kept only this: *Carry what you can, and say what you couldn't.*
+
+- **Changed from the skeleton:** the spring runs with light (mana), so the lids can hide it (the lamp
+  nobody puts under a bowl, Matthew 5:15; here the bowl is where the light ends up), and everyone is cheating, each believing they are the only one.
+- **Content it asks for:** a civil hydra · a lidded bucket that carries light.
+
+## Book 2 — The Wandering
+
+The spring flows and the law is one line long. Anyone who disagrees walks over the next hill to a valley of their own.
+**Leaving solves every argument**, so the story finds the one thing leaving cannot solve.
+
+### The Smoke **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> In those days every family had its own valley, and nobody told anybody anything. They kept one custom. In the morning
+> you lit your fire, and your neighbors saw the smoke and knew you'd lived through the night.
+>
+> One winter morning there was smoke from every valley but one.
+>
+> The family to the north saw it and said, "The ones to the south are closer." The family to the south said, "They're a
+> private people." The family to the east said, "Someone will have gone." They were good people, and they all watched that
+> piece of sky for three days.
+>
+> On the fourth day a man came down through the snow with a bucket. He lived farther away than any of them.
+>
+> The woman who had written the law was alive. Her husband was not. He had been alive the day before.
+>
+> "How did you know nobody had come?" she asked.
+>
+> "I know what it sounds like," he said, "when everyone thinks it's everyone else."
+
+- **Tropes:** *Somebody Will Have Gone* (new) → *Tending the Stranger*. He goes because he is the only one who has been
+  wrong that way before.
+- **What decided it:** lens 1 (people are slower to help when they think others have seen it too) and lens 7 (free exit
+  is one of the Compact's promises, and this is its cost: you can always leave, but then nobody has to come).
+- **It opens the next book:** they come down out of the valleys wanting someone who will be there, and she is the first
+  Judge.
+
+### ⭐ The scripture: The Book of Tirzah, called The Wandering, chapter 5 **[APPROVED 2026-12-27: the owner, "this is good"; put into the NIV's register at their word]**
+
+> **1** By that time there was a sun, because Tirzah had asked a wizard for one, and he had written it. Every household
+> went over a hill until it could not hear the others. They called this freedom, and it was.
+> **2** Each household kept a drake, one of the small kind. It lies in the hearth and eats two stone of coal a week, and
+> it must be turned.
+> **3** You may put its dung on your barley, but not in the first year.
+> **4** A drake that has been fed gives off smoke, and by the morning smoke each neighbor knew that the others were alive.
+> They had no other conversation.
+> **5** Then came a winter when coal was four zorkmids a stone, and the road was closed.
+> **6** One morning there was smoke from every valley but one, and that valley was Tirzah's.
+> **7** The dwarves to the north said, "The elves are closer."
+> **8** The elves to the south said, "She is a private person. Besides, we are in mourning." They were in mourning for a
+> tree.
+> **9** The trolls to the east said, "Surely someone has gone by now," and they meant it kindly.
+> **10** In the west there was a mage. He looked at the house from far away by his art, at a cost of thirty thaums. He
+> saw everything that was in it, and he wrote it down.
+> **11** For three days they all watched that part of the sky.
+> **12** On the fourth day Zebulun came over the snow. He had walked eleven leagues, and a halfling's league is a long
+> one. He had a bucket with him, and there was no lid on it.
+> **13** Tirzah was alive, and the drake was inside her coat. Asher her husband was dead. He had been alive the day before.
+> **14** Zebulun poured the light into the hearth, all of it, and set the drake in it. The drake coughed, and there was
+> smoke.
+> **15** "How did you know that no one had come?" she asked.
+> **16** He answered, "I know what it sounds like when everyone thinks it's everyone else."
+> **17** In the spring the mage came with what he had written, and every word of it was true.
+> **18** "You saw this?" said Tirzah. "Yes," he said. "I have it all here."
+> **19** And she fed it to the drake.
+> **20** They kept this: *If you see it, go.*
+
+- **Changed from the skeleton:** the smoke is a kept beast's, so the story stands on ranching (feed, dung, warmth, a
+  death); and **the mage**, from the owner's point about the durable record: a perfect record of someone freezing to
+  death is not help. ⭐ Two people write in this chapter: the wizard writes a sun and there is one; the mage writes down a
+  freezing woman and nothing changes.
+- **A miracle comes with a bill:** magic in scripture states its thaums.
+- **Content it asks for:** the hearth drake, a small kept beast, kin to the pilot's dragon but not a person.
+- **Money is the zorkmid**, the same coin as in the reader's pocket. No second currency.
+
+## Book 3 — The Judges
+
+They have someone who is there when it matters, and she is good at it. The trouble is what happens to people who rely on
+one good person.
+
+### The Ox **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> People brought her their quarrels. She would ask a few questions, walk out to look at the thing, and say what would be
+> done. It was always right, and nobody ever asked her why.
+>
+> A boy came every day to listen. One year two brothers fought over an ox, and she gave it to the younger. The next year
+> two sisters fought over an ox, and she gave it to the elder.
+>
+> "Last year you said the other thing," said the boy.
+>
+> "It was a different ox," she said. Everyone laughed and went home.
+>
+> When she was dying they asked who would judge after her. "The boy," she said. "He was listening."
+>
+> The first to come to him were two cousins and an ox. He remembered both of her rulings, word for word. He gave it to the
+> younger.
+>
+> "She would have asked who fed it through the winter," said the elder.
+>
+> The boy had heard her ask that, both times. He had thought she was making conversation.
+
+- **Tropes:** *Keeping the Peace* → *Because She Said So* (new).
+- **What decided it:** lens 7 (a judgment with no stated reason is still a rule, one nobody can read, argue with or use
+  after its maker is gone; constitution V.4, *every verdict states its reasons on the record*) and lens 1 (he memorized
+  the answers and missed the question).
+- ⭐ **Where the religion comes from:** after he fails, people tell each other her cases, trying to work out what she had
+  been asking. Those tellings are the first scripture, and the reason this faith has no commandment without a story.
+- **It opens the next book:** everyone remembers her cases the way that has them winning, and they start wanting somebody
+  who does not need to be interpreted.
+
+### ⭐ The scripture: The Book of Tirzah, called The Judges, chapter 9 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** Then the people came down out of the valleys, because they wanted Tirzah near them, and she judged them for forty
+> years.
+> **2** She sat beside the great bowl. Her fee was one zorkmid, to be returned if she was wrong. It was never returned.
+> **3** A kobold boy named Jabez came every day to listen.
+> **4** In the tenth year two halfling brothers came to her, fighting over a basilisk. Now a basilisk is worth forty
+> zorkmids, for if you walk one past a row of saplings, you have a fence.
+> **5** They had brought it with them as evidence, so Tirzah heard the case with a bucket on her head.
+> **6** From inside the bucket she asked how their mother was, and what they were paying for coal, and which of them had
+> fed it through the winter, and whether the road was mended yet.
+> **7** Then she gave the basilisk to the younger brother.
+> **8** In the eleventh year two halfling sisters came, fighting over a basilisk. Tirzah put on the bucket. She asked
+> after their father, and the price of barley, and who had been getting up in the night to feed it, and whether the roof
+> had held.
+> **9** Then she gave the basilisk to the elder sister.
+> **10** "Last year you gave it to the younger," said Jabez.
+> **11** "It was a different basilisk," said Tirzah. Everyone laughed and went home.
+> **12** When Tirzah was old and about to die, they said to her, "Who will judge us after you?" She said, "Jabez. He was
+> listening."
+> **13** So they buried her beside the bowl, and they gave Jabez the bucket.
+> **14** The first to come to him were two halfling cousins with a basilisk. Jabez remembered both of her judgments, word
+> for word.
+> **15** "In the tenth year it went to the younger," he said, "and in the eleventh year to the elder. So this year it goes
+> to the younger."
+> **16** The elder cousin said, "She would have asked which of us fed it."
+> **17** Jabez was silent in the bucket for a long time. He had heard her ask it both times. He had thought she was making
+> conversation.
+> **18** So the basilisk went home with the younger cousin, who did not know that you must feed it from behind. He is still
+> there, at the end of the fence.
+> **19** After this the people began to tell one another her cases, to find out what she had been asking. That is how these
+> writings began.
+> **20** They kept this: *Give your reasons.*
+
+- **Changed from the skeleton:** a basilisk for the ox, and **verse 18**: *who fed it?* was also *who knows how to stay
+  alive around it?*, so a ruling without its reason kills someone.
+- **Content it asks for:** the kept basilisk, and the fence it makes.
+
+## Book 4 — The Kings
+
+A bad king teaches only *don't pick a bad one*. This is about a good king, and what it costs to have had one.
+
+### The Key **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> The boy who had listened was old by then, and he told them not to ask for a king. "What will you do when he's wrong?"
+> he said. But the man they chose wasn't wrong, and they pointed that out.
+>
+> He built the road and the mill. The town had outgrown its trough, so he built a great cistern with an iron gate, and he
+> kept the key, so that no one could take more than their share.
+>
+> Three times he held out the key and said, "One of you should have this." Three times they said, "You keep it. You're
+> better at it." And he was. In all his years nobody went thirsty.
+>
+> Then he died, and his daughter had the key. She wasn't cruel. She was busy. Some mornings the gate opened at noon, and
+> some mornings it didn't.
+>
+> They stood at the gate with their buckets, and an old woman said, "We used to carry it down from the spring."
+>
+> They all agreed that they should. But the king's road didn't go there, and nobody living had ever walked the path.
+
+- **Tropes:** *The Word Kept* → *You're Better at It* (new).
+- **What decided it:** lens 7 (the king did nothing wrong; there was no way to take the key back, and nobody noticed
+  until they needed one, which is why the Compact can unseat a Prime Minister) and lens 1 (when someone does a thing for
+  you long enough, you forget how it is done).
+- **It reaches back:** in *The Law of the Water* everyone hated the walk to the spring. By now the walk is what they have
+  lost.
+- **It opens the next book:** a locked gate, and a path nobody remembers.
+
+### ⭐ The scripture: The Book of Hiram, called The Kings, chapter 2 **[APPROVED 2026-12-27: the owner, "love it"]**
+
+> **1** When Jabez was old, the people said to him, "Appoint a king for us. No one will have to work out what a king
+> meant."
+> **2** Jabez told them, "A king will count you. He will take a tenth of your barley and every tenth drake, and one
+> zorkmid a year for each chimney."
+> **3** "What will he do with it?" they asked. Jabez had to admit that he would build a road. They said, "We would like a
+> road."
+> **4** "And what will you do when he is wrong?" said Jabez. But they had already chosen Hiram the dwarf, and he was not
+> wrong, and they pointed this out.
+> **5** Hiram built the road and the mill. The great bowl had grown too small for them, so he built a cistern to hold the
+> light of ten thousand buckets. It cost ninety thousand zorkmids. The accounts were read aloud, and they balanced.
+> **6** He made golems of clay to carry the light down by night, and a golem of iron to stand at the gate. They knew one
+> voice, and it was his.
+> **7** Now the king saw how far it was to the spring, and he was sorry for the golems. He said to Baruch the wizard,
+> "Write the spring into the city."
+> **8** "The spring is not in my extent," said Baruch. "But could you do it?" said the king. "Yes," said Baruch.
+> **9** So he wrote it, because he had been asked kindly. And there was the spring in the middle of Mill Street, with the
+> hydra in it, and the hydra was not polite.
+> **10** Before evening the archwizards had struck out what he wrote and taken away his pen. That is what is done with
+> wizards.
+> **11** It did not occur to anyone to ask what is done with kings.
+> **12** Three times Hiram stood at the gate and said, "Let me teach it one of your voices." Three times they said, "You
+> do it. You're better at it." And he was. In all his years no house was dark.
+> **13** When he was about to die, he taught it his daughter's voice, because she was the one who was there.
+> **14** Adah was not cruel. She was busy. Some mornings the gate opened at noon, and some mornings it did not open.
+> **15** They stood at the gate in the dark with their buckets. An old troll said, "We used to carry it down ourselves."
+> **16** They all agreed that they should. But the golems went by night, and no one had ever followed them, and no one
+> living had met the hydra.
+> **17** "Let us ask the wizard," said one of them. But Baruch was keeping bees by then, and he was happier.
+> **18** They kept this: *Take your turn at the gate.*
+
+- **Changed from the skeleton:** the key is a voice the gate knows; **the wizard's law is what the kingdom lacked** (a
+  pen can be taken back, and nobody asked how a king's is); and the kept line speaks to the people who said no three
+  times. ⚠ *The Page*'s list must change with it (*Let no one keep the key* → *Take your turn at the gate*).
+- **Content it asks for:** golems that answer to one voice.
+
+## Book 5 — The Prophets
+
+Every book breaks on something good: a law, freedom, a wise judge, a fine king. Here it is being right.
+
+### The Cistern **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> A goatherd noticed that the wall below the cistern was wet where it ought to be dry. She came down and told them the
+> cistern was cracked. They looked in, and it was full.
+>
+> She told them every morning. She told them at the market and at weddings. She told them they were fools, which was true.
+> After a while they didn't hear the words anymore, only a voice.
+>
+> One night the wall went. In the morning the street was mud and the cistern was empty, and they stood around it with
+> their buckets.
+>
+> "I told you," she said.
+>
+> "What do we do?" they said.
+>
+> "There's the spring. My goats found the path a year ago."
+>
+> Nobody spoke for a while. Then an old man said, "You told us every day that it was cracked. You never told us there was
+> a path."
+
+- **Tropes:** *The Slight* → *I Told You So* (new).
+- **What decided it:** lens 1 (a warning that only frightens is tuned out; one that also says what to do is heard) and
+  lens 4 (both sides are at fault, and a player may be on either).
+- **Source:** Jeremiah 2:13, *the fountain of living waters* and *broken cisterns, that can hold no water*, seen from the
+  other side.
+- **The nearest it comes to end times:** *they didn't hear the words anymore, only a voice.* Voices are what they were
+  before the Crossing; it is what happens to people who stop hearing each other. Nobody has to point it out.
+- **It opens the last book:** they have tried everything, and they follow her goats.
+
+### ⭐ The scripture: The Book of Huldah, called The Prophets, chapter 4 **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> **1** In the days of Queen Adah there was a troll named Huldah, who kept goats on the slope below the cistern.
+> **2** One year the goats began to give milk that shone. She made cheese from it, and you could read by the cheese. It
+> sold for six zorkmids a wheel.
+> **3** Now Huldah was no fool. She followed the goats to see what they were eating, and the grass was wet with light. She
+> put her hand to the cistern wall, and there was a crack in it as wide as a finger, and she was a troll.
+> **4** So she went up and told the queen, "The cistern is cracked." Adah went and looked in, and it was full.
+> **5** It was full because the golems were now making two trips a night. No one knew this, because no one had asked them.
+> **6** Huldah told the people every morning at the market. She told them at weddings. She said, "You are fools," which was
+> true, "and your children will be fools in the dark," which was unnecessary.
+> **7** "But the cheese is very good," they said. And she went on selling it to them.
+> **8** Some mages came and measured the crack, at a cost of twelve thaums, and they agreed with her. Their report was
+> filed under Cheese.
+> **9** After eleven years the people no longer heard her words. They heard only a voice.
+> **10** Then one night the wall came down. All the light in the cistern ran down the valley to the sea, and for an hour it
+> was as bright as noon. Everyone came out of their houses to look, and it was beautiful.
+> **11** Then it was dark.
+> **12** Before dawn the golems came with their buckets. There was no cistern, so they set the buckets down and did not
+> move again.
+> **13** The people stood in the street. "I told you," said Huldah.
+> **14** "What should we do?" they asked.
+> **15** "Go up to the spring," she said. "My goats found the way years ago. They like the hydra."
+> **16** No one spoke for some time. Then the old man who kept the mill said, "You told us every day that it was cracked.
+> You never told us there was a path."
+> **17** And for the first time in eleven years Huldah had nothing to say.
+> **18** They kept this: *If you know the path, say so.*
+
+- **Changed from the skeleton:** the story stands on dairying, and **the cheese makes it everybody's fault**: the leak
+  made something good that sold, and the prophet was its seller. Verse 5 hides the failure behind the golems' extra work.
+- **Content it asks for:** goats on light-wet grass, luminous milk and cheese.
+
+## Book 6 — The Signing
+
+They have failed five times, and they know the sixth can fail too. Not a triumph.
+
+### The Page **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> At the spring they put down their buckets, and nobody wanted to go back and start over the same way.
+>
+> So they told the old stories, all of them, and after each one they wrote down what it had cost them to learn.
+>
+> *Say what you couldn't carry.*
+> *If you see it, go.*
+> *Give your reasons.*
+> *Let no one keep the key.*
+> *If you know the path, say so.*
+>
+> The king's daughter had brought the key. She laid it on the ground, and nobody picked it up.
+>
+> "What happens," said a child, "if somebody signs it and doesn't mean it?"
+>
+> "Then it won't work," said the goatherd.
+>
+> "What stops them?"
+>
+> "Nothing."
+>
+> They thought about that for a long time. Then the king's daughter signed it, and after her the others, one by one. Two
+> families wouldn't. They filled their buckets and went over the hill, and nobody stopped them.
+>
+> It was getting light when a stranger came up the path, soaked through and shaking. They put a blanket around her. When
+> she could speak, she looked at the page.
+>
+> "Is that everybody?" she said.
+>
+> "No," said the goatherd, and held out the pen.
+
+- **Tropes:** *Tending the Stranger* · *Making an Acquaintance*. No new one: it pays off what the others opened.
+- **What decided it:** lens 7 (five lines, each with a story behind it: the whole faith on one page) · lens 4 (nothing
+  stops them, and they sign anyway) · lens 3 (**the stranger is the player**, and *The Names* opens with what she writes).
+
+### ⭐ The scripture: The Book of Huldah, called The Signing, chapter 7 **[APPROVED 2026-12-27: the owner, "yeah this is good stuff"]**
+
+> **1** So they picked up their buckets and followed Huldah's goats, and by evening they came to the spring.
+> **2** The hydra was there with all its heads. "You have been a long time," it said. It was polite again.
+> **3** No one wanted to go back down and begin again in the same way. So they sat around the spring and told the old
+> stories. Huldah told her own, which was hard for her.
+> **4** Baruch had brought paper. After each story they wrote down what it had cost them to learn:
+> **5** *Carry what you can, and say what you couldn't.*
+> *If you see it, go.*
+> *Give your reasons.*
+> *Take your turn at the gate.*
+> *If you know the path, say so.*
+> **6** Adah had come up last, on foot, with the iron golem behind her. She taught it the voice of everyone who was there,
+> and it took until dark.
+> **7** The clay golems were asked whether they would sign. No one had ever asked them anything. They thought about it, and
+> then they pressed their thumbs to the page.
+> **8** The hydra asked whether it should sign once or seven times. This was the first case to come under the law, and it
+> took until midnight. It was decided that the hydra should sign once, because it had one stomach. The reasons were
+> written down.
+> **9** Then the archwizards came and gave Baruch back his pen. He did not keep it. He laid it on the page, where anyone
+> could reach it.
+> **10** A child said, "If that is a wizard's pen, then whatever we write with it will be so."
+> **11** "It will make the law so," said Baruch. "It will not make us so."
+> **12** "Then what happens if someone signs it and doesn't mean it?" "Then it won't work," said Huldah.
+> **13** "What stops them?" "Nothing."
+> **14** They thought about that for a long time. Then Adah signed it, and after her the others, one by one.
+> **15** Two households would not sign. They filled their buckets and went over the hill, and no one stopped them. But
+> every morning after that, someone looked for their smoke.
+> **16** It was getting light when a stranger came up the path. She was soaked through and shaking, and she was wearing
+> nothing but an undershirt.
+> **17** They put a blanket around her and set a bucket beside her with the lid off.
+> **18** When she could speak, she looked at the page. "Is that everybody?" she said.
+> **19** "No," said Huldah, and she held out the pen.
+
+- ⭐⭐ **The thesis it carries [the owner]:** *"games take rules and rules are laws, and computer games take code, and law
+  is also code. wizards write code. the code enforces the law. the people write the law. and everyone follows the rules.
+  this is how we're organized and it's essentially digital, we couldn't organize like this in real life."* The pen is
+  Baruch's, taken in The Kings; verse 11 marks its limit: it makes the law so, and not the people.
+- **The hydra's case** is one person, one vote, and the first ruling with its reasons written down. **The undershirt** is
+  a new player's.
+- **The five laws are these**; they replace the skeleton's list (*Take your turn at the gate* for *Let no one keep the
+  key*).
+
+## The Psalms
+
+Added because everybody in the six books works and almost nobody plays.
+
+### ⭐ Psalm 14 **[APPROVED 2026-12-27: the owner, "yeah"]**
+
+> *A song for the way up. Of Zebulun the halfling. For seven voices, or one hydra.*
+>
+> **1** I used to go up in the dark with the lid on, / counting my steps so I would not have to think.
+> **2** Now I go up singing, and I sing badly. / The trolls have asked me to stop, and I will not stop.
+>
+> **3** Who is that ahead of me on the path? / I know you by your bucket, how it knocks against your knee.
+> **4** Who is that behind me? / I hear you breathing, and I am not afraid.
+>
+> **5** You were cold, and I brought you what I had. / I was ashamed, and you took off your lid.
+> **6** What is a bucket, that I was so proud of it? / It holds three hundred thaums, and it leaks.
+>
+> **7** Let the drakes cough for joy in their hearths! / Let the goats be wherever they should not be!
+> **8** Let the wizard's bees go up like smoke, / and let the basilisk dance, with its back to us.
+>
+> **9** When I have poured it out, my bucket is lighter, / and so am I.
+> **10** The hill is long, and I am small, / but someone always looks for my smoke.
+>
+> **11** Come up with me again tomorrow. / We have light enough for a week.
+> **12** There is no need to go at all. / We will take the long way.
+
+- **Model:** the Songs of Ascents (Psalms 120–134). The walk is a law, then a chore, then forgotten; here it is done for
+  the company.
+- **It can really be sung**: material for a performer.
+
+## The tropes the stories find
+
+| trope | from | pile |
+|---|---|---|
+| **Keeping the Letter** *(working name)*: obeying a rule's words to defeat its purpose | *The Law of the Water* | needed. The engine cannot see it; a court's finding on a law's purpose could record it |
+| The Confession · The Word Kept | *The Law of the Water* · The Word Kept again in *The Key* | shipped |
+| **Somebody Will Have Gone** *(working name)*: you saw the need and left it to someone else | *The Smoke* | needed. Dying and a harm's witnesses are recorded today; seeing it and walking on is not |
+| Tending the Stranger | *The Smoke* | shipped |
+| **Because She Said So** *(working name)*: a ruling everybody accepts and nobody understands | *The Ox* | ahead of the game: nothing records that a reason was never asked for |
+| Keeping the Peace | *The Ox* | shipped |
+| **You're Better at It** *(working name)*: you are offered a share of the power and hand it back because its holder is good at it | *The Key* | ahead of the game: an offer refused is not a beat today (not surveyed) |
+| **I Told You So** *(working name)*: you were right, and it did nobody any good | *The Cistern* | ahead of the game: the engine cannot judge a warning |
+| The Slight | *The Cistern* | shipped |

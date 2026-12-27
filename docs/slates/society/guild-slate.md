@@ -638,7 +638,7 @@ law**; harm to *people* is **meta-state** (moderation) — the membrane.
 | **The Free Company** | private, plural, examined | contract arms + the fighting school (melee, blades, command; sparring floor under consented terms); *lightning/destroy* | tuition; culls (a landholder pays for wolf control); wilds escort; **marshal's writs** |
 | **The Ironwrights** *(rename open — region is broader than iron)* | private, examined; corpo wings natural | **making across materials** — forge / loom / kiln wings; construction forms, repair; *fire/create* | the **wear economy** (`DurableMixin` condition → repair demand on every used good); arms, tools, clothing (`clo`/warmth is real physics); metal **imported until the Delve opens** — its own story |
 | **The Grange** | private, electoral, broad | cultivation, soil, husbandry + breeding (herd wing lags the ranching stub), genetics | **metabolism is the paymaster** — everyone eats; per-capita demand never zero; supply to Victuallers + the store; the Reserve's welfare **floor-buy** (polity paper) |
-| **The Victuallers** | private, open-door | cooking, **brewing/distilling** (fermentation crafts land here, not the Grange), mixology, hospitality | the deepest *shipped* loop (bar wages/tips live); metabolism again; Dave's Bar = a chapter. ⚠ *2026-11-16 lean: split into trade guilds (a **Bartenders' Guild** beside brewers, distillers, cooks), the Victuallers kept at most as their federation — § The Bartenders' Guild* |
+| **The Victuallers** | private, open-door | cooking, **brewing/distilling** (fermentation crafts land here, not the Grange), mixology, hospitality | the deepest *shipped* loop (bar wages/tips live); metabolism again; ~~Dave's Bar = a chapter~~ (⛔ 2026-12-26: it is not a guild). ⚠ *2026-11-16 lean: split into trade guilds (a **Bartenders' Guild** beside brewers, distillers, cooks), the Victuallers kept at most as their federation — § The Bartenders' Guild* |
 | **The College of Physic** | private, examined, service | medicine, anatomy, toxicology, triage; *body/perceive* | combat + hazards generate injury natively; treatment fees, retainers (Company, mines), polity public-health paper. **2026-07-31: the vertical is designed → [health-vertical-slate](../trades/health-vertical-slate.md)** — it staffs the public-health office and its paper stream is the outbreak work |
 | **The Wardens** | private, plural, field | survival, tracking, awareness/stealth, hazard-craft, weather-reading, taming; *beast/plant/sense* | hazard **abatement for landholders** (parcel owners pay to clear traps/beasts); the **pet supply chain** (taming feeds the shops — pets W1); guiding/rescue off the TPA grid |
 | **The Landwrights** | private charter **holding public contracts** | survey, valuation, conveyancing/title-law, development, tenancy-stewardship; *earth/perceive* | the polity **assessment contract** (DAU-independent); see the deep-dive |
@@ -1079,7 +1079,7 @@ asymmetry down as a known political problem the members manage.**
 | form | where | politics |
 |---|---|---|
 | **wing** | inside one hall | corpo flavour, sponsorship, prestige competition *(already designed above)* |
-| **chapter** | another hall, same charter | geographic autonomy — union locals, masonic lodges. Dave's Bar is already called a chapter of the Victuallers |
+| **chapter** | another hall, same charter | geographic autonomy — union locals, masonic lodges. ~~Dave's Bar is already called a chapter of the Victuallers~~ (⛔ 2026-12-26) |
 | **schism** | its own charter | rivalry — ⭐ and under the claim rule **it takes part of the map with it** |
 
 ⭐ **Chapters are growth-without-swelling**: a guild expands by founding
@@ -1667,3 +1667,71 @@ any."*
   rows.
 - Hiring's first guild (the Moderators' Guild) is an institution with a `member` seat, a roster and an ad, and no
   guild-specific grants yet — by § *The generic institution*, a club until those grants ship.
+
+## ⭐⭐⭐ In conversation 2026-12-26 — what a guild is for, union shops, and the university **[IN PROGRESS — the owner, topic by topic]**
+
+Follows [executive-slate](./executive-slate.md) Part 10 (the guild is the craft, a chapter the organization, the charter
+picks the shape). The worked example is a second guild, a bartenders' guild, wanted with a different structure from the
+Moderators'.
+
+### Dave's Bar is not a guild **[DECIDED]**
+
+The owner: *"let's start with Dave's Bar as the guild? Certainly not. That said, the idea of a business fronting a guild
+hall or guild hall fronting a business I dont think is bad. Its just not at all what I want the bar to be."* To a guild,
+Dave's Bar is an employer and nothing more. **Supersedes** *"Dave's Bar = a chapter"* wherever this slate says it (the
+Victuallers' row, § *Growth has three forms*). A business fronting a hall, or a hall fronting a business, stays open to
+any charter elsewhere.
+
+### What a guild is made of **[LEAN — ours, from the owner's question]**
+
+The owner: *"why don't university labs have bartenders labs for bartenders class? I guess because it's expensive to host
+all that but I mean we don't have that problem. Our university can be the Wikipedia of universities because it's 100%
+digital. So where does that put guilds?"* So the split is **not** science at the university and craft at the guild.
+
+- **The university can teach everything, crafts included**: a lab for every trade, open to anyone, as many tries as you
+  want. Its materials might not even be real, on the sandbox's pattern (nothing leaves the room). ⚠ Not surveyed: whether
+  practice there could earn credit.
+- **What stays scarce is other people**: their attention, their opinion, their name beside yours. **A guild is made of
+  that.** An employer gives a job, a wage and its own trust; a guild gives a reputation that is good anywhere else.
+- **The university is where you practice; the hall is where it counts**: real goods, in front of people who do it for a
+  living.
+
+### The hall can be narrow **[the owner]**
+
+*"I do think like a bartenders guild hall would have a basic wet bar on premises, if for socialization if nothing else.
+but it's a venue to show off your skills or train or whatever. the guild can be very narrow in its application and the
+facilities it provides for."* A hall needs a room, the tools of one trade and the people who practice it, not a
+curriculum. ⚠ An empty lab still works; an empty hall offers nothing.
+
+### Union and non-union shops **[DIRECTION — the owner: "I like most of this"]**
+
+The owner, from film: *"There's definitely an important aspect of the industry for non-union shoots. Its how a lot of new
+talent gets in."*
+
+- **Being union belongs to the shop.** A house signs with a chapter or does not. A union house hires members, pays the
+  guild's scale and follows its rules, and the guild vouches for whoever shows up. A non-union house hires anyone and
+  pays what it likes.
+- **Three doors into a guild, none the only one:** a degree, entering partway up · hours worked at non-union houses · a
+  union house taking a chance on you (film's Taft-Hartley).
+- **University → guild → labor market is the smoothest road, never the only one.** The owner: *"I'd prefer if the
+  university feeds the guilds feeds the labor market but I also dont want to lock anyone in to anything."* A guild may
+  withhold its name, never the learning (the standing invariant: it never gates learning).
+- **Whether members may work non-union jobs** is each charter's.
+- **Each of the bar's staff may or may not be union**, decided as each is drafted, not carried by Tolla alone. The
+  owner: *"this tension is all good content for the bar."* **[LEAN]** Dave's is a non-union shop.
+
+### Open
+
+1. **What brings people to the hall on an ordinary night?**
+2. With one bar in the game, a reputation good elsewhere has nowhere to go. Does a bartenders' guild at alpha exist only
+   through the people who belong to it?
+3. The bartenders' guild's own structure, and whether its craft is the rail alone (bartending and mixology).
+4. ⭐⭐ **Three parties may train you: the university, the guild and the worksite** (Dave trains his own staff:
+   [daves-bar-slate](../world/daves-bar-slate.md) § 14). The owner: *"I think that's fine but it does present a choice to
+   the player that I'm not sure they can reason through right now … I think we need to work out who's doing what and how
+   they do it … if we're going to design one we need to design them all."* The university and the guild have no staff
+   designed yet. **Parked 2026-12-27.**
+
+**Parked from the same conversation:** a small stub for Eternal University, wanted at alpha or soon after, as its own
+place (⛔ not on Market Street) · Stew's kitchen as a possible sublet · the runner's job against freight and transit ·
+one or two invented religions, then religion's relation to culture · where the zorkmids go.
