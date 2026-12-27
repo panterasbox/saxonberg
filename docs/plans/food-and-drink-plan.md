@@ -2539,6 +2539,10 @@ A bowl at 352 K in a winter café (about 278 K) is under 345 in some forty real 
 description is new. (3) If the tropes of the table should be told, proposed: *{{ eater }} and {{ companion }} ate together, and had not met.* · *{{ host }} fed {{ guest }}, who had nothing.* · nothing for the cook's thanks. (4) Sea water's poison cannot harm anybody: 35 g of salt over 70 kg is 0.5 against a
 first band of 8 (shipped, not mended here).
 
+**Lead, after W16 (2026-12-27).** The waterskin on a trade-only counter is a **defect**, not a question: the approved surface puts it on Market Street's grocer at 3 zorkmids, for a person to buy → **W18**. *You shake your head.* (told to whoever refuses an
+offer) is on the owner's reading list. Two defects that ship on master, found here → `deferred` issues at the MR: a reason row that words a **person** with `| item` prints a stranger's true name (`cannot-consent`), and sea water's poison can
+never harm anyone.
+
 **W17 — diet and the table.** D61, D62. *Files:* `diet.yaml` + three controllers and rows, `arrange.yaml` +
 controller and row, `S/lib/metabolism/Dietary.ts` (+ `Mixins.Dietary`, `Character`), `S/lib/spatial/PlaceSetting.ts`, the kind row, the catalogue, setting rows,
 `LawCatalogue`'s `NORM_KEYS`, reason rows, help topics. *Tests:* `Dietary.test` (the gate from another room; the
