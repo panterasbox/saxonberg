@@ -36,7 +36,11 @@ import { Refusal } from '../../lib/errors';
 import { PersistenceManager } from '../../../backend/PersistenceManager';
 import { withSaveMany } from '../../lib/persistence/__tests__/pm-fake';
 import { Document } from '../../lib/persistence/Document';
-import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
+import { makeStuff, makeStuffAtPath, withRootContext } from '../../lib/security/__tests__/test-setup';
+import { KeptApi } from '../kept';
+import { TestHarnessApi } from '../test-harness';
+import { ModerationLogic } from '../../platform/idea/api/ModerationLogic';
+import { ModerationNode } from '../../lib/moderation/ModerationNode';
 import type { Sanction } from '../../lib/moderation/Sanction';
 import type Interactive from '../../platform/idea/Interactive';
 import Login from '../../platform/idea/Login';
@@ -45,7 +49,6 @@ import type { StoredDocument } from '../../lib/document/StoredDocument';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import { CitizenMixin } from '../../lib/governance/Citizen';
 import { BeliefStoreMixin, RECOGNITION } from '../../lib/belief/BeliefStore';
-import { ModerationNode } from '../../lib/moderation/ModerationNode';
 import ModerationEvent from '../../lib/moderation/ModerationEvent';
 import { VocalMixin } from '../../lib/message/Vocal';
 import { SensorMixin } from '../../lib/message/Sensor';
@@ -111,7 +114,12 @@ function at(doc: Doc, key: string): unknown {
 
 function matches(doc: Doc, query: Record<string, unknown>): boolean {
   return Object.entries(query).every(([k, v]) => {
+    if (k === '$or') return (v as Array<Record<string, unknown>>).some((q) => matches(doc, q));
     const got = at(doc, k);
+    if (v && typeof v === 'object' && '$gte' in (v as object)) {
+      const r = v as { $gte: string; $lt: string };
+      return typeof got === 'string' && got >= r.$gte && got < r.$lt;
+    }
     if (v && typeof v === 'object' && '$in' in (v as object)) {
       return ((v as { $in: unknown[] }).$in).includes(got);
     }
@@ -1074,6 +1082,56 @@ describe('W5 — report, the queue, appeal, and the gated doors', () => {
     expect(await as(iffy, () => ModerationApi.history('mine'))).toEqual([]);
     const refused = await as(nobody, () => ModerationApi.queue());
     expect((refused as Refusal).reason).toBe('moderation-not-seated');
+  });
+
+  it('⭐ the open queue is kept as the record is written: what is open is what the whole record says is open', async () => {
+    const asked = async (): Promise<number[]> => ((await as(founder, () => ModerationApi.queue())) as QueueRow[]).map((q) => q.entry);
+    /** The walk it replaced: every report and flag ever filed, less every one an act or a resolution refers to. */
+    const walked = (): number[] => {
+      const rows = col('moderation_events');
+      const answered = new Set(
+        rows.filter((r) => r.kind === 'act' || (r.kind === 'resolve' && r.resolution !== 'release')).map((r) => r.refers),
+      );
+      return rows.filter((r) => (r.kind === 'report' || r.kind === 'flag') && !answered.has(r.n)).map((r) => r.n as number).sort((a, b) => b - a);
+    };
+    // Asked once first: what follows is KEPT, never found by the first read.
+    expect(await asked()).toEqual([]);
+    const filed: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      filed.push((await beaReports()).entry);
+      expect((await asked()).sort()).toEqual(walked().sort());
+    }
+    await as(founder, () => ModerationApi.resolve(filed[0]!, 'dismiss'));
+    expect((await asked()).sort()).toEqual(walked().sort());
+    await as(founder, () => ModerationApi.act({ act: 'mute', report: filed[2]!, duration: '10m' }));
+    expect((await asked()).sort()).toEqual(walked().sort());
+    expect((await asked()).sort()).toEqual([filed[1], filed[3]].sort());
+    const audit = await withRootContext(TestHarnessApi, 'audit', () => KeptApi.audit(ModerationLogic.OPEN));
+    expect([audit.kept, audit.missing, audit.extra]).toEqual([2, [], 0]);
+  });
+
+  it('⭐ the log inside a seat\'s reach is paged by the store: the pages the whole log, filtered, would have', async () => {
+    const mod = standUpPost();
+    const filed = await beaReports();
+    await as(founder, () => ModerationApi.act({ act: 'mute', report: filed.entry, duration: '10m' }));
+    const like = col('moderation_events').find((r) => r.kind === 'act')!;
+    const nodes = [`channel:${POST_HELP}`, 'realm', 'channels:/test/post/channels', 'channel:/test/post/channelsish', 'place:/test/post/channels'];
+    for (let i = 0; i < 160; i++) {
+      col('moderation_events').push({ ...like, _id: `row-${i}`, n: 1000 + i, at: Number(like.at) + 1000 + i, node: nodes[i % nodes.length] });
+    }
+    // What it holds title over: the place, and the channels at and beneath it.
+    const reaches = ['channels:/test/post/channels', 'place:/test/post/channels'].map((k) => new ModerationNode(k));
+    const whole = col('moderation_events')
+      .filter((r) => r.kind === 'act' && reaches.some((x) => x.covers(new ModerationNode(String(r.node)))))
+      .sort((a, b) => Number(b.at) - Number(a.at))
+      .map((r) => r.n);
+    expect(whole.length).toBe(96);
+    const page = async (n: number): Promise<number[]> => (await as(mod, () => ModerationApi.history('reach', n))).map((r: LogRow) => r.entry);
+    expect(await page(0)).toEqual(whole.slice(0, 50));
+    expect(await page(1)).toEqual(whole.slice(50));
+    expect(await page(2)).toEqual([]);
+    // The realm's seat reaches every node there is.
+    expect((await as(founder, () => ModerationApi.history('reach', 0))).map((r: LogRow) => r.entry)).toHaveLength(50);
   });
 
   it('a report names someone, and cites a rule that exists', async () => {
