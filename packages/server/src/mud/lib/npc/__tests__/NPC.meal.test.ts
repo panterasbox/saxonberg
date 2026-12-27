@@ -1,7 +1,9 @@
 /**
- * ⭐ A loaf is several meals (food-and-drink D8), so a hungry hand finishes
- * the one it bought before it buys another. The verbs are stubbed; what this
- * proves is the choice.
+ * What a hungry hand has, and what a regular has at the bar. ⭐ A loaf is several
+ * meals (food-and-drink D8), so it finishes the one it bought before it buys
+ * another; and of what the boards sell it takes what it expects to like best, at
+ * a quarter of its purse and under (D59). The verbs are stubbed; what this proves
+ * is the choice.
  */
 
 import '../../../../test-bootstrap';
@@ -14,6 +16,15 @@ import { StuffApi } from '../../../api/stuff';
 import { makeStuff, makeStuffAtPath } from '../../security/__tests__/test-setup';
 import { installV1QuantityMarshallers } from '../../persistence/__tests__/quantity-marshaller-test-helpers';
 import { Quantity } from '../../quantity';
+import { BankingApi } from '../../../api/banking';
+import { ContainmentApi } from '../../../api/containment';
+import { WorldClockApi } from '../../../api/worldclock';
+import { buildAllModalities } from '../../perception/modalities/__tests__/test-helpers';
+import { PricedOfferMixin, type Fare } from '../../commerce/PricedOffer';
+import { ContainerMixin } from '../../spatial/Container';
+import Good from '../../stuff/Good';
+import Location from '../../place/Location';
+import type { Stuff } from '../../stuff/Stuff';
 
 const HAND = '/test/npc-meal/agent/hand';
 
@@ -57,5 +68,171 @@ describe('a hungry hand and the loaf in its pocket', () => {
     const { p, lines } = hungry('/test/npc-meal/idea/the-bakery');
     await p.seeTo('hunger');
     expect(lines).toEqual([]);
+  });
+});
+
+/** A board that sells what it is told to. */
+class Board extends PricedOfferMixin(ContainerMixin(Good)) {
+  public selling: readonly Fare[] = [];
+  public override fare(): readonly Fare[] {
+    return this.selling;
+  }
+}
+
+const drink = (recipeId: string, price: number): Fare => ({ kind: 'dish', recipeId, price, eaten: false });
+const dish = (recipeId: string, price: number): Fare => ({ kind: 'dish', recipeId, price, eaten: true });
+
+describe('⭐⭐ what they would have', () => {
+  let bar: Location;
+  let menu: Board;
+  let lines: string[];
+  let now: number;
+  let linked: string[];
+  let paysFrom: string;
+  let paid: string[];
+  /** The card a purchasing hand is dealt: it pays from the house until it is turned. */
+  const card = {
+    hasAccount: (id: string) => linked.includes(id),
+    linkAccount: (id: string) => linked.push(id),
+    getActiveAccount: () => paysFrom,
+    setActiveAccount: (id: string) => {
+      paysFrom = id;
+    },
+  };
+
+  beforeEach(() => {
+    installV1QuantityMarshallers();
+    buildAllModalities();
+    now = 5000;
+    vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => Quantity.of(now, 's'));
+    // Forty in the bank: ten is the most a round may cost.
+    vi.spyOn(BankingApi, 'primaryAccountIdOf').mockResolvedValue('acct');
+    vi.spyOn(BankingApi, 'balanceOf').mockReturnValue({ minor: 40 } as never);
+    vi.spyOn(BankingApi, 'activeCredential').mockReturnValue(card as never);
+    linked = ['house'];
+    paysFrom = 'house';
+    paid = [];
+    bar = makeStuffAtPath(() => new Location(), '/test/npc-fare/place/bar');
+    menu = makeStuff(() => new Board());
+    ContainmentApi.move(menu as never, bar as never);
+    lines = [];
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    StuffApi.clearAll();
+  });
+
+  /** Somebody at the bar; `serves` is what an order puts on the bar in front of them. */
+  function patron(serves: (line: string) => Stuff | null = () => null): NPC {
+    const p = makeStuffAtPath(() => new NPC(), HAND) as NPC;
+    p.setMass(Quantity.of(70, 'kg'));
+    ContainmentApi.move(p as never, bar as never);
+    const run = async (line: string) => {
+      lines.push(line);
+      paid.push(paysFrom);
+      const came = serves(line);
+      if (came) ContainmentApi.move(came as never, bar as never);
+      return { ok: true } as never;
+    };
+    vi.spyOn(p, 'forceCommand').mockImplementation(run);
+    vi.spyOn(p, 'executeCommand').mockImplementation(run);
+    return p;
+  }
+
+  function plate(): Provision {
+    const food = makeStuffAtPath(() => {
+      const m = new SolidFood();
+      m.setTags(['food']);
+      return m;
+    }, '/test/npc-fare/idea/material/supper') as unknown as Material;
+    const p = makeStuff(() => new Provision());
+    p.setMass(Quantity.of(0.3, 'kg'));
+    p.setMaterial(food);
+    return p;
+  }
+
+  it('passes over the dearer drink it likes less, and orders the one it likes', async () => {
+    menu.selling = [drink('negroni', 9), drink('gin-tonic', 6), drink('coffee', 3)];
+    const p = patron();
+    p.recordExposure([], { dish: 'negroni', liked: 0.2 });
+    p.recordExposure([], { dish: 'gin-tonic', liked: 0.8 });
+    p.recordExposure([], { dish: 'coffee', liked: 0.1 });
+    await p.orderRound();
+    expect(lines).toEqual([`order gin-tonic off #${menu.stuffId}`]);
+  });
+
+  it('⭐ pays its own way: a house’s card is turned to its own account and back again, and one with no card is issued one', async () => {
+    menu.selling = [drink('coffee', 3)];
+    const p = patron();
+    await p.orderRound();
+    expect(paid).toEqual(['acct']);
+    expect(paysFrom).toBe('house');
+    vi.mocked(BankingApi.activeCredential).mockReturnValue(null);
+    const issued = vi.spyOn(BankingApi, 'issueCard').mockResolvedValue({} as never);
+    now += 3600;
+    await p.orderRound();
+    expect(issued).toHaveBeenCalledWith('acct', expect.any(Number), p);
+  });
+
+  it('takes nothing off the menu it cannot afford, however much it likes it', async () => {
+    menu.selling = [drink('champagne', 11), drink('coffee', 3)];
+    const p = patron();
+    p.recordExposure([], { dish: 'champagne', liked: 1 });
+    p.recordExposure([], { dish: 'coffee', liked: 0.1 });
+    await p.orderRound();
+    expect(lines).toEqual([`order coffee off #${menu.stuffId}`]);
+    menu.selling = [drink('champagne', 11)];
+    expect(await p.orderRound()).toBeNull();
+    expect(lines).toHaveLength(1);
+  });
+
+  it('between two it likes alike, the cheaper', async () => {
+    menu.selling = [drink('one', 9), drink('other', 6)];
+    const p = patron();
+    for (const d of ['one', 'other']) p.recordExposure([], { dish: d, liked: 0.5 });
+    await p.orderRound();
+    expect(lines).toEqual([`order other off #${menu.stuffId}`]);
+  });
+
+  it('⭐ hungry, it orders a dish off a menu and eats it; a drink is no supper', async () => {
+    menu.selling = [drink('gin-tonic', 6), dish('hearty-stew', 5)];
+    const stew = plate();
+    const p = patron((line) => (line.startsWith('order') ? stew : null));
+    p.recordExposure([], { dish: 'gin-tonic', liked: 1 });
+    vi.spyOn(p, 'dishOf').mockReturnValue('hearty-stew');
+    vi.spyOn(p as unknown as { entitledPlaces(): Promise<Stuff[]> }, 'entitledPlaces').mockResolvedValue([bar]);
+    expect(await p.seeTo('hunger')).toBe(true);
+    expect(lines).toEqual([`order hearty-stew off #${menu.stuffId}`, `eat #${stew.stuffId}`]);
+  });
+
+  it('a board that serves nothing is left alone for an hour', async () => {
+    menu.selling = [dish('hearty-stew', 5)];
+    const p = patron();
+    expect(await p.orderRound()).toBeNull();
+    expect(await p.orderRound()).toBeNull();
+    expect(lines).toHaveLength(1);
+    now += 3600;
+    await p.orderRound();
+    expect(lines).toHaveLength(2);
+  });
+
+  it('a made body orders nothing, whatever is on the board', async () => {
+    menu.selling = [drink('gin-tonic', 6), dish('hearty-stew', 5)];
+    const p = patron();
+    vi.spyOn(p, 'isMadeBody').mockReturnValue(true);
+    expect(await p.orderRound()).toBeNull();
+    vi.spyOn(p as unknown as { entitledPlaces(): Promise<Stuff[]> }, 'entitledPlaces').mockResolvedValue([bar]);
+    expect(await p.seeTo('hunger')).toBe(false);
+    expect(lines).toEqual([]);
+  });
+
+  it('raw food only when there is nothing else', async () => {
+    const raw = plate();
+    raw.getMaterial()!.setTags(['food', 'raw']);
+    menu.selling = [{ kind: 'good', good: raw, price: 1 }, dish('hearty-stew', 9)];
+    const p = patron();
+    p.recordExposure([], { dish: 'hearty-stew', liked: -0.1 });
+    await p.orderRound();
+    expect(lines).toEqual([`order hearty-stew off #${menu.stuffId}`]);
   });
 });

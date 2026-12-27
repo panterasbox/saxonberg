@@ -31,9 +31,14 @@ import { CommandLineApi } from '../../api/command-line';
 import type { Container } from '../spatial/Container';
 import type { Placing } from '../spatial/Placing';
 import { Quantity } from '../quantity';
+import { UNCAPPED } from '../credential/Credential';
 import type { OffShiftPlacement } from '../employment/Employed';
 import type { LentBehavior } from '../behavior/brain';
 import type { Stuff } from '../stuff/Stuff';
+import type { Fare, PricedOffer } from '../commerce/PricedOffer';
+import type { Flavor } from '../perception/Flavor';
+import type { TasteModality } from '../../platform/idea/modalities/TasteModality';
+import { PerceptionApi } from '../../api/perception';
 import type { Organization } from '../employment/Organization';
 import type { Position } from '../employment/Position';
 import { StuffApi } from '../../api/stuff';
@@ -101,8 +106,28 @@ const DAY_S = 86_400;
 /** How much warmer than here a place must be to be worth going to for warmth, K. */
 const WARMER_BY_K = 3;
 
-/** The share of its purse a hand will spend on a meal (the `eats` brain's rule, folded in). */
+/** The share of its purse a hand will spend on a meal or a round. */
 const SPEND_FRACTION = 0.25;
+
+/** How long a board that served nothing is left alone, game seconds. */
+const UNSERVED_S = 3600;
+
+/** What somebody has settled on, and who sells it. */
+interface Choice {
+  board: Stuff & PricedOffer;
+  fare: Fare;
+}
+
+/** What came of an order, and whether it is eaten or drunk. */
+export interface Serving {
+  thing: Stuff;
+  eaten: boolean;
+}
+
+/** A dish is eaten unless it is poured; a good off a shelf is food. */
+function isEaten(fare: Fare): boolean {
+  return fare.kind === 'good' || fare.eaten;
+}
 
 /** A word the verbs will find this thing by — its first keyword. */
 function keywordOf(thing: Stuff): string | null {
@@ -586,16 +611,16 @@ export class NPC extends NPCBase {
     if (!target) return false;
     if (!this.goToAnswer(target)) return false;
     if (kind === 'cold') return true;
-    const word = keywordOf(target);
-    if (!word) return false;
     if (kind === 'thirst') {
+      const word = keywordOf(target);
+      if (!word) return false;
       await self.forceCommand(`drink from ${word} --amount 500ml`);
       return true;
     }
-    const loaf = await this.chooseFood(target);
-    if (!loaf) return false;
-    await self.forceCommand(`buy ${loaf}`);
-    await self.forceCommand(`eat ${loaf}`);
+    const choice = await this.chooseFare([target], { eaten: true });
+    const meal = choice ? await this.obtain(choice) : null;
+    if (!meal) return false;
+    await this.haveServing({ thing: meal, eaten: true });
     return true;
   }
 
@@ -988,7 +1013,8 @@ export class NPC extends NPCBase {
   /**
    * ⭐ **What answers a discomfort, for this hand** (D11, D13) — found in
    * the places it may use, by what the fixtures already are: water from
-   * anything water is drawn from, food from a priced offer it can afford,
+   * anything water is drawn from, food from what a board sells that it can
+   * afford and would like best ({@link chooseFare}),
    * warmth from the warmest of its places, if it is warmer than here by a
    * few degrees. In a town's commons only what the town lists is public.
    */
@@ -1019,6 +1045,12 @@ export class NPC extends NPCBase {
     }
     for (const place of ordered) {
       if (!MixinApi.isContainer(place)) continue;
+      // Every board of a place at once: the shelf and the menu are one choice.
+      if (kind === 'hunger') {
+        const choice = await this.chooseFare(place.getContents().filter((x) => usable(place, x)), { eaten: true });
+        if (choice) return choice.board;
+        continue;
+      }
       for (const thing of place.getContents()) {
         if (!usable(place, thing)) continue;
         // ⭐ Water from what HOLDS water now, by the source's own answer
@@ -1026,7 +1058,6 @@ export class NPC extends NPCBase {
         // not a drink — choosing it by kind sent a thirsty hand back to the
         // same empty bag every beat (48 % of one soak world's dispatches).
         if (kind === 'thirst' && MixinApi.isWaterDrawable(thing) && (await thing.drawWaterFor(self)).ok) return thing;
-        if (kind === 'hunger' && MixinApi.isPricedOffer(thing) && (await this.chooseFood(thing))) return thing;
         // A bed (D14): something it can lie on, free, that rests better than
         // the ground — and a slot this body may take (found by the drive:
         // a free slot it could not occupy sent a town to queue at one tub).
@@ -1082,30 +1113,155 @@ export class NPC extends NPCBase {
     return null;
   }
 
-  /** The dearest loaf on `counter` the purse can carry (a quarter of it), as a word (eats' rule). */
-  private async chooseFood(counter: Stuff): Promise<string | null> {
-    if (!MixinApi.isContainer(counter)) return null;
+  /**
+   * ⭐⭐ **What this person would have** (food-and-drink D59): of everything the
+   * boards sell that costs no more than a quarter of what they have in the bank,
+   * what they expect to like best, and the cheaper of two they like alike.
+   * `eaten` leaves out what is only drunk. Nothing for a made body, which runs on
+   * no food. ⚠ A thing sold raw, or for a beast, is had only when there is nothing
+   * else; a seasoning is not a meal at all.
+   */
+  private async chooseFare(boards: readonly Stuff[], want: { eaten: boolean }): Promise<Choice | null> {
     const self = this as unknown as Stuff;
-    let balance = 0;
+    if (!MixinApi.isPalate(self) || (MixinApi.isOrganism(self) && self.isMadeBody())) return null;
+    const ceiling = (await this.bankBalance()) * SPEND_FRACTION;
+    const now = WorldClockApi.getNow().rawValue();
+    const taste = PerceptionApi.modalityByName('taste') as TasteModality;
+    let best: (Choice & { meal: boolean; liking: number }) | null = null;
+    for (const board of boards) {
+      if (!MixinApi.isPricedOffer(board) || now - (this._unserved.get(board.stuffId) ?? -Infinity) < UNSERVED_S) continue;
+      for (const fare of board.fare()) {
+        if (fare.price > ceiling || (want.eaten && !isEaten(fare))) continue;
+        let dish: string;
+        let flavor: Flavor | undefined;
+        let meal = true;
+        if (fare.kind === 'good') {
+          const material = MixinApi.isTangible(fare.good) ? fare.good.getMaterial() : null;
+          if (!material || MixinApi.hasPinch(material)) continue;
+          await self.settleMouthful(fare.good);
+          dish = self.dishOf(fare.good);
+          flavor = taste.flavorOf(fare.good);
+          meal = !material.hasTag('raw') && !material.hasTag('feed');
+        } else {
+          dish = fare.recipeId;
+        }
+        const liking = self.expectedLiking(dish, flavor);
+        const better =
+          best === null ||
+          (meal !== best.meal ? meal : liking !== best.liking ? liking > best.liking : fare.price < best.fare.price);
+        if (better) best = { board, fare, meal, liking };
+      }
+    }
+    return best && { board: best.board, fare: best.fare };
+  }
+
+  /** Boards that served nothing when asked, and when (transient). */
+  private _unserved = new Map<string, number>();
+
+  /** What they have in the bank, minor units; nothing for a hand never paid. */
+  private async bankBalance(): Promise<number> {
+    const self = this as unknown as Stuff;
     try {
-      const accountId = await BankingApi.primaryAccountIdOf(self.getIdentityPath() ?? "");
-      if (accountId) balance = BankingApi.balanceOf(accountId).minor;
+      const accountId = await BankingApi.primaryAccountIdOf(self.getIdentityPath() ?? '');
+      return accountId ? BankingApi.balanceOf(accountId).minor : 0;
     } catch {
       // @quiet no account (a hand never paid): it can afford nothing
-      balance = 0;
+      return 0;
     }
-    const ceiling = balance * SPEND_FRACTION;
-    let best: { word: string; price: number } | null = null;
-    for (const item of counter.getContents()) {
-      const path = item.getTemplatePath() ?? '';
-      const price = MixinApi.isPricedOffer(counter) ? counter.priceFor(path) : null;
-      const word = keywordOf(item);
-      if (price === null || !word || price > ceiling) continue;
-      const m = MixinApi.isTangible(item) ? item.getMaterial() : null;
-      if (!m || !(m.hasTag('bread') || m.hasTag('food'))) continue;
-      if (!best || price > best.price) best = { word, price };
+  }
+
+  /**
+   * Have it, by the verb a player uses: `buy` a good, `order` a dish. Answers
+   * what came, or null when nothing did; that board is then left alone for a
+   * while, so a hungry hand does not stand asking an empty bar every beat.
+   */
+  private async obtain({ board, fare }: Choice): Promise<Stuff | null> {
+    const self = this as unknown as Stuff;
+    if (!MixinApi.isCommandGiver(self)) return null;
+    const putBack = await this.payOwnWay();
+    const had = new Set(this.nearToHand().map((x) => x.stuffId));
+    if (fare.kind === 'good') {
+      // By its line's own word: `loaf` would buy whichever loaf came first.
+      const line = (fare.good.getTemplatePath() ?? '').split('/').pop() ?? '';
+      await self.forceCommand(`buy ${CommandLineApi.word(line)} from #${board.stuffId}`);
+    } else {
+      // Not forced: an order finds who it is for and who makes it through the
+      // acting author, which a forced frame never has (`cellars`' finding).
+      await self.executeCommand(`order ${CommandLineApi.word(fare.recipeId)} off #${board.stuffId}`);
     }
-    return best?.word ?? null;
+    putBack();
+    const came = this.nearToHand().find((x) => !had.has(x.stuffId) && this.isServing(x, fare));
+    if (!came) this._unserved.set(board.stuffId, WorldClockApi.getNow().rawValue());
+    return came ?? null;
+  }
+
+  /**
+   * ⭐ Out of their own pocket. An authored person has wages in the bank and no
+   * line to pay by, so it is a bank's card: the one they carry, turned to their
+   * own account (a purchasing hand's was last the house's, and a supper charged to
+   * it would be the house's supper), else one issued on it. Answers what turns the
+   * card back, so the next crate of gin is the house's.
+   */
+  private async payOwnWay(): Promise<() => void> {
+    const asItWas = (): void => {};
+    const self = this as unknown as Stuff;
+    const account = await BankingApi.primaryAccountIdOf(self.getIdentityPath() ?? '');
+    if (!account) return asItWas;
+    const card = BankingApi.activeCredential();
+    if (!card) {
+      await BankingApi.issueCard(account, UNCAPPED, self);
+      return asItWas;
+    }
+    const before = card.getActiveAccount();
+    if (!card.hasAccount(account)) card.linkAccount(account);
+    card.setActiveAccount(account);
+    return before === null || before === account ? asItWas : () => card.setActiveAccount(before);
+  }
+
+  /** What they carry, and what lies about where they are: a hand with both full is served on the floor. */
+  private nearToHand(): Stuff[] {
+    const self = this as unknown as Stuff;
+    const place = MixinApi.isContainable(self) ? self.getContainer() : null;
+    return [
+      ...(MixinApi.isContainer(self) ? self.getCarriedContents() : []),
+      ...(place && MixinApi.isContainer(place) ? place.getLooseContents() : []),
+    ];
+  }
+
+  /** Whether `x` is what `fare` bought: a dish by that name, or a good of that line that is theirs now. */
+  private isServing(x: Stuff, fare: Fare): boolean {
+    const self = this as unknown as Stuff;
+    if (fare.kind === 'dish') return MixinApi.isPalate(self) && self.dishOf(x) === fare.recipeId;
+    const owner = MixinApi.isChattel(x) ? x.stampedOwner() : null;
+    return (
+      x.getTemplatePath() === fare.good.getTemplatePath() &&
+      owner?.kind === 'player' &&
+      owner.templatePath === self.getIdentityPath()
+    );
+  }
+
+  /**
+   * ⭐ One round (D60): what they would like best of what the boards here sell,
+   * ordered as anybody orders it. Answers what came, for {@link haveServing}.
+   */
+  public async orderRound(): Promise<Serving | null> {
+    const self = this as unknown as Stuff;
+    const place = MixinApi.isContainable(self) ? self.getContainer() : null;
+    if (!place || !MixinApi.isContainer(place)) return null;
+    const choice = await this.chooseFare(place.getContents(), { eaten: false });
+    const came = choice ? await this.obtain(choice) : null;
+    return choice && came ? { thing: came, eaten: isEaten(choice.fare) } : null;
+  }
+
+  /** Eat or drink what was served, and set down the glass or the plate for the house to find. */
+  public async haveServing({ thing, eaten }: Serving): Promise<void> {
+    const self = this as unknown as Stuff;
+    if (thing.isDestroyed() || !MixinApi.isCommandGiver(self) || !this.nearToHand().includes(thing)) return;
+    await self.forceCommand(`${eaten ? 'eat' : 'drink'} #${thing.stuffId}`);
+    // Done with it, whatever is left in it: a melting cube, or more than they had room for.
+    if (thing.isDestroyed() || !MixinApi.isBulkable(thing) || !MixinApi.isContainable(thing)) return;
+    if (thing.getContainer()?.stuffId !== self.stuffId) return;
+    await self.forceCommand(`drop #${thing.stuffId}`);
   }
 
   /** A reconcile that could not finish, on this person's own diagnostics channel. */

@@ -25,6 +25,8 @@ data:
   upbringing:
     culture: /culture/ninefold-hold/cultures/ninefold-hold
     locality: /address/ninefold-hold
+  # Her Saturday glass is a beer, taken slowly at the end of the rail.
+  favorites: [/trade/brewing/recipes/pint]
   # Her own traits, over the dwarf's seed and Ninefold's (daves-bar-slate
   # § 7): strongly honest and fair, a count she made herself over any
   # assurance; shy and slightly aloof, warm only inside her circle.

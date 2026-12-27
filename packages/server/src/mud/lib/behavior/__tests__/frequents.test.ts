@@ -15,6 +15,7 @@ import { ContainmentApi } from '../../../api/containment';
 import { WorldClockApi } from '../../../api/worldclock';
 import { MixinApi } from '../../../api/mixin';
 import { Quantity } from '../../quantity';
+import { NPC } from '../../npc/NPC';
 import { makeStuff, stampTemplatePathForTest } from '../../security/__tests__/test-setup';
 
 const BAR = '/test/frequents/bar';
@@ -86,6 +87,38 @@ describe('frequents', () => {
     ContainmentApi.move(host as never, bar as never);
     expect(frequents.wants(ctx({ visiting: true }))).toBe('leave');
     expect(frequents.wants(ctx())).toBeNull();
+  });
+
+  it('⭐ seated where something is sold: one round a visit, then it has it, and no second', async () => {
+    at(2, 20);
+    const regular = makeStuff(() => new NPC());
+    ContainmentApi.move(regular as never, bar as never);
+    vi.spyOn(regular, 'currentRest').mockReturnValue({} as never);
+    vi.spyOn(frequents, 'sellsHere').mockReturnValue(true);
+    const glass = { thing: bar as unknown as Stuff, eaten: false };
+    const round = vi.spyOn(regular, 'orderRound').mockResolvedValue(glass);
+    const have = vi.spyOn(regular, 'haveServing').mockResolvedValue();
+    const c = { ...ctx(), host: regular as unknown as Stuff };
+    expect(frequents.wants(c)).toBe('order');
+    // The room sees the order and not a reason for it.
+    expect(frequents.urgency(c).because).toBe('');
+    await frequents.act(c);
+    expect(frequents.wants(c)).toBe('have');
+    await frequents.act(c);
+    expect(have).toHaveBeenCalledWith(glass);
+    at(2, 21);
+    expect(frequents.wants(c)).toBeNull();
+    expect(round).toHaveBeenCalledTimes(1);
+    // Next week's visit is another one.
+    at(9, 20);
+    expect(frequents.wants(c)).toBe('order');
+  });
+
+  it('nothing sold here, or nowhere to sit: no round', () => {
+    at(2, 20);
+    const regular = makeStuff(() => new NPC());
+    ContainmentApi.move(regular as never, bar as never);
+    expect(frequents.wants({ ...ctx(), host: regular as unknown as Stuff })).toBeNull();
   });
 
   it('⚠ never while on shift — the roster tick owns a working hand', () => {

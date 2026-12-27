@@ -18,7 +18,7 @@
  */
 
 import Good from '../stuff/Good';
-import { PricedOfferMixin, type Offering, type OrderAnswer, type OrderDone, type OrderRefusal, type OrderRequest } from './PricedOffer';
+import { PricedOfferMixin, type Fare, type Offering, type OrderAnswer, type OrderDone, type OrderRefusal, type OrderRequest } from './PricedOffer';
 import { RecipeKnowledge } from '../craft/RecipeKnowledge';
 import { ContainmentApi } from '../../api/containment';
 import { MessageApi } from '../../api/message';
@@ -106,6 +106,21 @@ export default class CommerceMenu extends CommerceMenuBase {
       }
     }
     return offered.map((r) => ({ kind: 'recipe' as const, recipeId: r.recipeId, name: r.name }));
+  }
+
+  /**
+   * ⭐ The dishes and drinks on it that carry a price. ⚠ An unpriced line is a
+   * work board's (the brewhouse's mash), and a flight of small pours is four
+   * drinks and not one.
+   */
+  override fare(): readonly Fare[] {
+    const recipes = CraftingApi.recipes();
+    return this.offeredRecipes.flatMap((path): Fare[] => {
+      const recipe = recipes.getRecipeAt(path);
+      const price = this.priceFor(leafOf(path));
+      if (!recipe || price === null || recipe.getPours().length > 0) return [];
+      return [{ kind: 'dish', recipeId: recipe.getRecipeId(), price, eaten: recipe.getOutputApplication() !== 'bulk' }];
+    });
   }
 
   /**

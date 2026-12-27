@@ -155,6 +155,15 @@ export type Offering =
   | { kind: 'service'; key: string; price: number | null }
   | { kind: 'recipe'; recipeId: string; name: string };
 
+/**
+ * One thing a board sells that a person could eat or drink, at what it asks
+ * (minor units): a good on its shelf (`buy`), or a dish somebody makes to order
+ * (`order`).
+ */
+export type Fare =
+  | { kind: 'good'; good: Stuff; price: number }
+  | { kind: 'dish'; recipeId: string; price: number; eaten: boolean };
+
 /** The public price-list surface a priced-offer venue exposes. */
 export interface PricedOffer {
   /**
@@ -176,6 +185,12 @@ export interface PricedOffer {
    * `Tariff` and `CommerceMenu` override it.
    */
   offerings(reader: Stuff): Promise<readonly Offering[]>;
+  /**
+   * ⭐ What here a person could eat or drink, priced. The default sells none:
+   * a tariff of services, a fare. ⚠ Unlike {@link offerings} it marks nothing:
+   * somebody deciding on supper is not reading a recipe source.
+   */
+  fare(): readonly Fare[];
   /** The ask (minor units) for `key`, or null if unpriced — derived by a Stock's stocking rule, authored elsewhere. */
   priceFor(key: string): number | null;
   /** The AUTHORED base price for `key` (what `priceFor` derives from), in minor units, or null. */
@@ -254,6 +269,11 @@ export function PricedOfferMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     /** See {@link PricedOffer.offerings}. */
     public async offerings(_reader: Stuff): Promise<readonly Offering[]> {
+      return [];
+    }
+
+    /** See {@link PricedOffer.fare}. */
+    public fare(): readonly Fare[] {
       return [];
     }
 

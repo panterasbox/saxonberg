@@ -258,7 +258,7 @@ it reuses or generalizes.
 | N26 | `PinchMixin` + `PinchMeasure` (`S/lib/material/Pinch.ts`), `MixinApi.hasPinch`, material classes `Condiment`, `Sugar`; recipe key `pinch`; `Builds.reviseContribution`; `ToxinTag.maker`; `HedonicCurve.spoils` | capability · value class · classes · key · method · fields | — | W8. *Genuinely new* capability, in place of N16's field on `EdibilityMixin` (as N24 was). `reviseContribution` because a pinch in a pot being filled is not a contribution |
 | N27 | `BlendLabel.ph()`, `Fresh.getPh()`; `Freshness.acidTerm` (`@internal`); `Fusion.meltsAtK(makeup)`; `MaturationProfile.makes`; material class `FrozenFood`; `trade-dairying`'s `IceCream` | instance methods · a static the ceiling does not count · field · classes | *acidity* | W9. N13's two terms, and D35's acid as matter |
 | N28 | material class `CulinaryHerb` (`S/platform/idea/material/`): `PinchMixin` + `KineticMixin` on `EdibleHerb`; `PungentHerb` is `MouthfeelMixin` on it | class | — | W10b. D11 put a herb's fading on the kind, and `EdibleHerb` had no kinetics to put it in. *Not* on `EdibleHerb` itself: hay and a silkworm's mulberry leaf are that, and nobody seasons with hay |
-| N18 | `testharness palate-stage` · `testharness body-need`; `scripts/flavor-census.ts` | test tools | — | tools the drive owes (see *Test & gate strategy*) |
+| N18 | `testharness palate-stage`; `scripts/flavor-census.ts` | test tools | — | tools the drive owes (see *Test & gate strategy*) |
 | N19 | setting `sleep.fairNight`; settings `eating.*` | settings rows | — | dials beside the shipped `sleep.goodNight` |
 
 **No new Api class, no logic singleton, no registry, no global event, no new module category.** Not built, though the
@@ -833,9 +833,14 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
   `min(0.3, 0.03 × decayed n)` as shipped. The cap of 64 keys evicts the stalest, as shipped.
 - **D71 — Fond memories.** When a meal finishes and `share-meal` is raised (D64), the dish's familiarity gains `n += 2` instead of 1, so
   food eaten in company grows on you faster and fades by the same half-life. No new field and no line.
+- ⚠ *D54 as built: the mouth forgets half a run in eight game hours, in place of a window that shuts after a day. A window measured from the last
+  helping never shuts on somebody who has the same breakfast every morning; a half-life does. Five in a row still costs 0.45 and the next day 0.*
 - **D54 — Palling.** `run` counts consecutive servings of one `dish:` key within `palling.windowS` (one game day);
   liking for that dish loses `0.15 × max(0, run − 2)`, floored at −0.45, and `run` resets once the window passes
   with the dish uneaten. Five in a row is plainly worse; the next game day it is good again (drive 22).
+- ⚠ *D55 as built: a childhood is fifty meals shared among its foods (ten each for the hold's five, 3.6 each for Terminus's fourteen), in place of
+  ten for every food, which would have made a port that eats everything fonder of everything than a hold is of its cheese. Its bonus stands beside the
+  lived one with a cap of its own, or a month of eating would have made a stranger and a native the same.*
 - **D55 — Raised.** `culture.foodways: [{ food, expresses }]` (`food` a material path or a recipe path).
   `raiseIn` gains step 4, **once**: when the palate's `childhood` is empty, `seedChildhood(foods)` writes, for each
   food's notes and dish key, a familiarity of `childhood.n` (10, the shipped cap's worth) stamped at mint. It is
@@ -863,6 +868,9 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
 
 ### NPCs choose (W15)
 
+- ⚠ *D59 as built: "else 0" for a dish nobody has had would have settled everybody on coffee for life: it is the cheapest unknown, it reads 0.06, and
+  0.06 beats 0. An unknown dish is a hunch, 0.4 give or take a born 0.3, so a person tries what they fancy until something is as good as they hoped. What
+  they made of a dish is kept on its exposure (`liked`), which the plan's `{ n, at, run }` had no place for.*
 - **D59 — `chooseFare`.** `NPC.chooseFare(offers)` replaces `chooseFood`: among what a counter stocks **and** what a
   menu in reach lists, at or under the shipped spend share of its balance, it takes the highest
   `palate.expectedLiking`, skipping anything it declines. `expectedLiking(foodKey, flavor?)`: the remembered
@@ -923,7 +931,7 @@ no field moves from rows to a class default; `wedgesPerWheel` is renamed on its 
   | tool | stages | for steps |
   |---|---|---|
   | `testharness palate-stage <body> <food> <times> [over <duration>]` | exposures as if eaten that often over that long | 17, 21, 22 |
-  | `testharness body-need <body> <hunger|thirst|salt> <percent>` | a reserve level | 23, 26, 31 |
+  | ~~`testharness body-need`~~ ⚠ *ships already:* `testharness pool <body> <key> <0–100>` sets any reserve (`satiation`, `hydration`; `salt` when W16 seeds it) | a reserve level | 23, 26, 31 |
   | `testharness clock-advance` (shipped) | malt, mash, pickles, kimchi, a night away | 2, 14, 15, 22, 35 |
   | `eval` + `clone --into` (shipped) | a pig's shoulder, filthy hands (`soilFrom`), no flour in the kitchen | 6, 28, 32 |
   | a waterskin handed already holding `fouled-water` (W0 probe 13: the reach runs clean in spring) | doubtful water | 31 |
@@ -2406,9 +2414,69 @@ seeded once and never again at a Cast's second mint, a Terminus-raised palate af
 counts. *Depends on:* W5; D52 on wearables. *Independent of:* W6–W13 except the hold's rows. *Commit:* `feat(food):
 palates — born, raised and lived, and an NPC keeps what it learns`.
 
+**W14 done (2026-12-27).** A palate is born, raised and lived, and an authored person keeps what they learn.
+
+*What changed:*
+- **Lived.** Every mouthful teaches each taste, sensation and plain smell in it (three times its threshold or over, so the traces do not crowd out the 64), and the dish, each at most once a game hour. It fades by half in
+  28 game days, chili's mildness with it. Five of one dish running palls and the next day it is good. A `sip` and a `taste` teach, and never pall.
+- **Raised.** `foodways:` on a culture, `raiseIn`'s step 4, `Palate.seedChildhood` once in a life. `lint:no-degree` is unchanged: 32 sites in 10 listed pairs, no member named for either word. `lint:cultures` refuses a food that no pack ships or that cites no claim.
+- **Kept.** Collection `palates`, class `PalateRecord` (a file of its own, `S/lib/metabolism/PalateRecord.ts`, as the belief store's document has). At once on the first lesson, then at most once a game hour, and when the body leaves the world. ⭐ A palate whose
+  record could not be read is never written over it.
+- **Brakk is a drink now.** It did not ship. `roast-malt` (450 K, two hours) in malting; `brakk-mash` (nine parts grist, one roasted, gentian by the 300 g), its wort, its ferment (the ale barm, in a colder room) and *brakk* in brewing, on the brewhouse board.
+  Strongly bitter, faintly sweet, over toast. No keg, shelf or menu line sells it (parked). ⚠ Beer off a tap is a *pint* to a palate whatever is in the keg, as the shipped recipe has it.
+- **Blandness** (from W13a): in the curve, for every food. A pleasant mouthful is worth its liking times how much there is to it (its notes' strengths, against four).
+- `testharness palate-stage <body> <food> <times> [over <duration>]`: the food is a thing in reach, so what is staged is exactly what it tastes of.
+
+*The census* (`flavor-census-after-w15.md`, against w13b): **no taste, smell or label moved. Liking moved in 176 of 574 readings, every one down, all by blandness.** Hardtack 0.92 → 0.53 (*good*), cooked rice 0.94 → 0.35, boiled roots 0.83 → 0.56, noodles 0.70 → 0.45, bottled soda water 0.74 → 0.14,
+clear broth 0.80 → 0.67 and porridge 0.89 → 0.80 (still *delicious*). Loaf, flatbread and 25 of the bar's 26 lines keep their figure (vodka soda 1.00 → 0.91). Water is *indifferent*, as before, and nobody grows fond of it by drinking it.
+
+*Decided, and by what:* the four notes marked *as built* under D54, D55, D59 and D68 above. `body-need` was not built: `pool` ships and does it (P12). Terminus gained one condition, `abundant: [transport]`, because every food must cite one and *a port eats what lands* is the requirements' own reason; the story bible says it.
+Citations are the row's own claims, which ruling 25 renamed since the slate's food table (*scarce farmland* is `food-raw`; flatbread and brakk cite `fuel`).
+
+*The ceilings:* `lint:material-classes` stands at **6429**. Two materials brought 27 blanks, paid by saying how much of its water a microbe can use for the kinds *wort* (0.985), *beer* (0.985), *soda* (0.99) and *wash* (0.98), and cask ale. `lint:floating-promises` was red at 178 since W13a and is **176** again: its two (a cast setting in a pot, a pour off a piece) say when they fail.
+`lint:census` reads `favorites:`.
+
+*Surprises:* ⚠ **Nobody had been raised on anything in the first world.** People are made at a boot before the sense of taste stands; every unit test was green. `seedChildhood` stands it up. ⚠ `testharness`-less logins (every wire account) are not enrolled, so they have no childhood: a drive
+that wants *a Terminus-raised player* must go through `embody` (→ W19, steps 20 and 21).
+
+*For W16:* call `takeMouthful(food)` once, at the start of a meal. Before the last bite keep `dish = palate.dishOf(food)`; when the meal is finished in company call `palate.rememberFondly(dish)`, which is the second of D71's two. *For W17:* `declines` is not read anywhere yet; the one place is
+`NPC.chooseFare`, beside the `hasPinch` line: skip a fare whose dish or material the person declines. *For wearables' merge (D52):* `bornDraw` and `heritage()` are as they shipped, and there is one new draw, `liking:dish:<key>`, the hunch.
+
 **W15 — NPCs choose.** D59, D60. *Files:* `S/lib/npc/NPC.ts`, `S/lib/behavior/{fends,frequents}.ts`. *Tests:*
 `NPC.relief.test` rewritten (passes over a dearer drink it likes less; takes nothing it declines; orders from a
 menu), `pets-brains.test` unchanged. *Depends on:* W14. *Commit:* `feat(npc): they order what they expect to like`.
+
+**W15 done (2026-12-27).** A hungry hand and a regular on a stool both have what they expect to like best, of what the counters and the menus sell, at or under a quarter of what they have in the bank.
+
+*What changed:*
+- `PricedOffer.fare()` says what a board sells that a person could eat or drink (none by default; a counter's food; a menu's priced lines, so no brewhouse board and no flight). `NPC.chooseFare` ranks it by `Palate.expectedLiking`, the cheaper on a tie, nothing for a made body, and the rest of its own loaf still first.
+  Raw food and a beast's are had only when there is nothing else (`raw`, `feed`), a seasoning never. `chooseFood` is gone.
+- `frequents`: seated where something is sold, one round a visit, had on the next beat, the glass set down. Its reason is not said, so the room sees only the serve and the drink, which are shipped lines. The guard against a second round is the visit's own window, read hour by hour.
+- Tolla's `favorites:` is a pint (her Saturday glass, daves-bar-slate). Nobody else's story names one.
+
+*Three things only the world showed, each mended:*
+1. ⚠⚠ **No NPC could pay for anything.** Wages go into an account and an authored person has no line and no card, so every `buy` a hungry hand made was refused as broke, and one with a house card would have charged its supper to the house. `NPC.payOwnWay` turns the card they carry to their own account, or has the bank issue one (`BankingApi.issueCard`, the house card's way).
+2. **An order needs an acting author**, which a forced command never has (`cellars` had found it): `no-maker`, with the bartender standing there. `order` runs unforced.
+3. **An iced glass is never quite empty**, so Wren kept the highball. A glass is set down when they are done with it, whatever is left in it.
+
+*Seen* (own port; the clock moved, nothing else staged):
+```
+Wren Harrowtide looks for somewhere to sit. · Wren Harrowtide sits down. · Wren Harrowtide drinks from a highball glass.
+Jory Merrow drinks from a wine glass. · Jory Merrow drops a wine glass.
+wren: 19.18 → 16.18 in the bank · expected paloma 0.69, pint 0.64, gimlet 0.56 … screwdriver 0.17 · ordered the paloma · made of it 0.92 · expects 0.95 of the next
+jory: 24.06 → 21.06 · ordered the aperol spritz · made of it 0.61
+(the world restarted) wren, made again: paloma, had once, 0.92; expects 0.95 · jory: aperol spritz, 0.61 · Tolla's childhood still dated from the first minute
+(her next visit) Wren Harrowtide is served a highball glass. · drinks from a highball glass. · drops a highball glass.   the paloma again, 16.18 → 13.18, and no second round
+the same wedge of hard cheese: Tolla expects 0.95 · a stranger 0.72, and 1.00 after sixty of them over 28 days
+> eat flatbread (five running)      … It is delicious. ×4 · It goes down well.      (a day later)  … It is delicious.
+```
+*What a day of an NPC's eating costs, from the code:* a body burns 79 points a day (`BASAL_SATIATION_PER_MIN` 0.055) and looks for food under 50. A slice of a lean loaf is 33: 2.4 slices a day, a slice every ten hours, **a loaf every three days or so, 0.6 to 1.2 z a day** (it was three loaves a day before W3). A bowl of stew off a menu is 24 points for 5 z, so somebody who prefers it
+eats three a day for about 16 z, twice what an eight-hour shift pays, until a quarter of the purse no longer covers a bowl. A regular's round is 3 z a visit, one to three visits a week. ⚠ *Not staged:* a hand buying a loaf in the world. All nine authored people of Terminus with a bank account had nothing in it after five game days (jumped, so few shifts were lived), and the bar sells no food; what was staged is the round. → the soak (S1) should read whether anybody buys bread.
+
+*For W16:* `haveServing` types `eat #<id>` sitting, so a dish a regular orders becomes a meal by itself; it sets the plate down in the same beat, which a meal must not (move that to the meal's end). *For W17:* the `declines` join is in `chooseFare`, beside `hasPinch`. *For W18:* the bar has nothing to eat, so its hungry staff *goes to find something to eat* and finds nothing.
+
+⛔ **Parked for the owner (after W14 and W15, 2026-12-27).** *Brakk* is on nobody's shelf. Proposed: a keg at the wine and spirits merchant and a line on the bar's board, *brakk, 3 z*, as culture-slate has it; it would want a recipe of its own (`brakk`, not `pint`), or nobody can be fond of it by name. New names and descriptions: *roasted malt*, *brakk mash*, *brakk wort*, *brakk*.
+A regular sets an empty glass on the floor (*Jory Merrow drops a wine glass.*, the shipped line of `drop`), because the counter holds nothing: proposed, that the bar's counter takes a glass, and *sets a wine glass on the bar.*
 
 **W16 — the meal.** D46–D51, D63, D64, the person half of `offer` (G8), `--quick`, the waterskin row and its
 grocer line (the line itself lands with W18 if front-page has not merged). *Files:*
@@ -2463,7 +2531,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W12~~ | done | about 3 h 10 min, past the 2 h 45 min given | measured, on a box at load 6–35 with two siblings: writing the rows 25 min and the ratchets as long again; server `tsc` with 8 GB 9 to 14 min (4 GB dies, twice lost to it); the census 2 min; four boots after `reset:db`: 13 min 40 s, 26 min 29 s beside a `tsc` and our own pack tests, 8 min 51 s alone; seventeen packs' vitest 25 min; `test:near` scoped to the wave 30 min for 727 server files and three packs (one red: `check-soak-drives`, known). What cost most was the world: three defects showed only there (the quotes, the lime, the iced drink), and two of the four boots were for them |
 | ~~W13a~~ | done | about 2 h 15 min, of the 3 given | measured, on a box at load 3–17 with one to three siblings: reading in 20 min; the rows and the mechanism 40 min; server `tsc` 4 min 18 s and 4 min 53 s; the census 2 min to 4 min; four boots after `reset:db`, 6 to 9 min; `test:near` scoped to the wave 17 min for 404 server files and two packs (one red: `check-soak-drives`, known); ten packs' vitest 6 min. The world earned its boots: the set butter, the burnt soup and the oven's reach showed only there. ⚠ A half-day's clock jump took 2 to 4 min beside `test:near` |
 | ~~W13b~~ | done | about 2 h, of the 2 h 30 min given | measured, on a box at load 3–18 with two siblings: reading in 10 min; the rows 25 min; server `tsc` 6 min 50 s beside a sibling's and 3 min 43 s; the census 2 to 4 min; two boots after `reset:db` 10 and 13 min beside our own lints; ten packs' vitest 20 min one after another; `test:near` scoped to the wave 12 min for 294 server files and two packs (one red: `check-soak-drives`, known). Two test-fixtures files timed out at load 18 and pass alone. ⚠ A row that `extends:` a row of a pack its own does not depend on fails that whole pack at boot, and `lint:pack-extends` says so in seconds: run it before a boot |
-| W14–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
+| ~~W14 + W15~~ | done | about 2 h 10 min, of the 3 given | measured together, on a box at load 4–17 with two siblings: reading in 20 min, both waves written in 30; the census 1 min 37 s; server `tsc` 4 min 21 s, 5 min 24 s and 5 min 32 s; seven boots, 5 min on the kept database and 6 to 7 after `reset:db`, one of 16 beside `test:near`; a day's clock jump 90 s to 2 min; `test:near` scoped to the two 31 min for 735 server files (two reds: the count of collections, mended, and `check-soak-drives`, known); eight packs' vitest 8 min; about 90 lint gates 25 min. ⚠ A red server run ends `test:near` before the packs: run them by hand. What cost most was the world, and it was worth it: nobody raised, nobody able to pay, no maker for an NPC's order, a glass never quite empty |
+| W16–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 
@@ -2524,10 +2593,10 @@ W17 · 31 → W16 · 32–35 → W18 · 36 → all. 19's flight → W12. **Unmap
   | 5, 8, 16, 18, 24, 26, 32 | short (real waits of minutes: a bake, an hour of onions at 14 real minutes, a meal) | — |
   | 2, 14, 15 | short, staged | `testharness clock-advance` |
   | 17, 21, 22 | staged | `testharness palate-stage` (new) + `clock-advance` |
-  | 20 | staged | rows only (Tolla's upbringing); `body-need` equalizes hunger |
-  | 23 | short, staged | `body-need` (new) on the NPC; its row's `favorites` |
+  | 20 | staged | rows only (Tolla's upbringing); `pool` equalizes hunger |
+  | 23 | short, staged | `pool` on the NPC; its row's `favorites` |
   | 28 | short, staged | `eval` `soilFrom` on one eater's hands |
-  | 31 | short, staged | `body-need salt`; the testbed's reach |
+  | 31 | short, staged | `pool <body> salt`; the testbed's reach |
   | 35 | short, staged | sign out, `clock-advance` a night, sign in |
   | 36 | short | `restartWorld()` |
 

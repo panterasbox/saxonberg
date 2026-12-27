@@ -18,8 +18,8 @@ this doc notes the seams they plug into.
 
 *(This section was the `eats` brain until 2026-11-29. `eats` gave the grain
 chain its first demand — two hands bought a loaf every morning with the
-purse choosing it — and is folded in here: its rule survives as
-`NPC.useAmenity('hunger')`'s, and its two rows lost their spec.)*
+purse choosing it — and is folded in here. The purse is only the ceiling now;
+what they have is their palate's.)*
 
 **Cold, thirst, hunger and sleep are candidates in the one deliberation**,
 not a brain each. `fends` is declared ONCE, on the person kind
@@ -50,10 +50,25 @@ inherits it visibly and one who must not says `{ remove:
   (each house's `operatingLocations`), its home (its presence's off-shift
   place), and the town's **commons** (`Locality.commons`, the one
   declaration: what in the town is public). Water is anything water is
-  drawn from (`WaterDrawable`), food a priced offer it can afford, warmth
+  drawn from (`WaterDrawable`), food what a board there sells, warmth
   the warmest of those places if it is a few degrees warmer than here. A
   house or a home declares nothing; a second dairy, or a cottage, works by
   what stands in it.
+- ⭐⭐ **What they have is what they expect to like** (food-and-drink D59).
+  `chooseFare` asks every board of a place at once for its `fare()` — a
+  counter's food, a menu's priced dishes — and takes the highest
+  `Palate.expectedLiking` at or under a quarter of what they have in the bank,
+  the cheaper of two they like alike. Raw food and a beast's are had only when
+  there is nothing else, a seasoning never. A made body chooses nothing. Then
+  `buy` or `order` as a player would, and the rest of a loaf it bought comes
+  before buying another (`keptMeal`). A board that served nothing is left alone
+  for a game hour. ⭐ They pay their own way (`payOwnWay`): an authored person
+  has wages in the bank and no line to pay by, so it is a bank's card, turned to
+  their own account or issued on it. ⚠ `order` is the one verb here that is not
+  forced: it finds its patron and its maker through the acting author.
+- ⭐ **A regular has one round** (D60). `frequents`, seated where something is
+  sold, orders by the same choice (`NPC.orderRound`), has it on the next beat
+  (`haveServing`), sets the glass down, and orders no second in that visit.
 - **Sleep's three rungs** (`seeTo('sleep')`): already resting on a BED
   (a host that takes lying and rests better than the ground,
   `restQualityAsKept() > 1` — never the floor it stands on, which takes
