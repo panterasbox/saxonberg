@@ -397,6 +397,7 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
   const patron = uniqueHandle('food-soak-patron');
   const carrier = uniqueHandle('food-soak-carrier');
   const eater = uniqueHandle('food-soak-eater');
+  const eaterName = 'Perrin' + String(Date.now()).slice(-3).replace(/\d/g, (d) => 'abcdefghij'[Number(d)]!);
 
   /** What the par sheet names, each with the piece that fills it. */
   let pieces: Record<string, string> = {};
@@ -515,6 +516,8 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
 
   async function dinner(day: number): Promise<void> {
     const s = await Session.open(eater, { startLocation: HALL });
+    // Staging finds a character by its name, and an embodied one's is not its account's.
+    s.handle = eaterName;
     await s.drainProse();
     await nourish(s);
     const me = String((await s.queryOne('me', 'ref'))?.stuffId);
@@ -543,7 +546,7 @@ suite.skipIf(!isOwnedTestWorld())('the month: the lounge, and one diet (S1, S5)'
     await fundedAccount(patron, 1_500, 'food soak: a month at the bar');
     await fundedAccount(carrier, 1, 'food soak: the carrier');
     // ⚠ Only somebody who came in by the door was raised anywhere (`embody`).
-    (await Session.embody(eater, { name: 'Perrin' + String(Date.now()).slice(-3).replace(/\d/g, (d) => 'abcdefghij'[Number(d)]!) })).close();
+    (await Session.embody(eater, { name: eaterName })).close();
     pieces = Object.fromEntries((await ev<Array<{ category: string; exemplar: string }>>(`${at(HOUSE)}.getParLines()`)).map((l) => [l.category, l.exemplar]));
     log('S1 the par sheet', `${Object.keys(pieces).length} lines; the house holds ${await balance()} z`);
     for (const line of KITCHEN_LINES) expect(pieces[line], `the kitchen's ${line}`).toBeTruthy();

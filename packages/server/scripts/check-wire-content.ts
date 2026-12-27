@@ -188,7 +188,11 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // reads a month of the lounge's own kitchen, its par sheet and its cook, Market
 // Street's goods, and whether the city's hands still buy the baker's bread. Those are
 // the subject; its crocks, its crops and its pig stand in the testbed.
-export const WIRE_CONTENT_CEILING = 146;
+// food and drink W19: +1 (146 → 147, a test-only rise, agreed in the plan) —
+// `food-and-drink.dirty`, the blocking drive: the bar's menu and its flight, the
+// lounge, its kitchen and Stew's pies, Market Street's grocer and its waterskin, and the testbed
+// market's café, bakery, cookhouse and Crowsfoot floor are the subject. No game code.
+export const WIRE_CONTENT_CEILING = 147;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 
