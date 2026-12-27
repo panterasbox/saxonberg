@@ -643,8 +643,9 @@ the **title's**.
 1. **An office is added only when a tree needs someone separate to answer for it**, never because the tree exists. Until
    then a minister appoints a deputy (every office heads a committee, Part 9).
 2. ⚠ **Biomes and species sit oddly under Trade**, being no goods. Fine at alpha; the first thing to split off.
-3. **Morality gets no minister.** An official in charge of right and wrong is what the design avoids. Tropes ship as sets
-   a community chooses, so **each set belongs to whoever wrote it** **[PROPOSED]**, as a religion's scripture does.
+3. **Morality gets no minister.** An official in charge of right and wrong is what the design avoids. ⭐ **Amended
+   2026-12-27:** within a realm there is **one book of tropes, tightly held**, and authors write tellings, never tropes
+   ([faith-slate](./faith-slate.md) § 8a). Who holds it later is open.
 
 ---
 
