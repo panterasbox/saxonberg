@@ -72,6 +72,7 @@ import {
   SHOP,
   fundedAccount,
   SERVER_URL,
+  nourish,
   restartWorld,
 } from '../src/harness';
 import type { CommandResult } from '../src/harness';
@@ -611,6 +612,9 @@ describe('sweep 2 — the foundation, driven', () => {
   }, 300_000);
 
   it('step 21 [short] — a watch claimed off the board: whoever stands the post is found, and paid', async () => {
+    // Step 10 moved the clock most of a day and this moves it again: a founder who has not eaten or drunk since dies of it,
+    // and is a shade who knows nobody from here on.
+    await nourish(founder);
     rich.close();
     rich = await Session.open(richName, { startLocation: PLAZA });
     const posted = await say(rich, 'job post watch here for 1 hours for 4');
@@ -641,6 +645,7 @@ describe('sweep 2 — the foundation, driven', () => {
   }, 900_000);
 
   it('step 30 [instant] — a teleport within your extent works as shipped', async () => {
+    await nourish(founder);
     await say(founder, 'goto /world/testbed/place/market', 1_500);
     const look = await say(founder, 'look');
     expect(look.text, look.text).toMatch(/market/i);
