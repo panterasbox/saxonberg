@@ -1726,6 +1726,11 @@ talent gets in."*
 2. With one bar in the game, a reputation good elsewhere has nowhere to go. Does a bartenders' guild at alpha exist only
    through the people who belong to it?
 3. The bartenders' guild's own structure, and whether its craft is the rail alone (bartending and mixology).
+4. ⭐⭐ **Three parties may train you: the university, the guild and the worksite** (Dave trains his own staff:
+   [daves-bar-slate](../world/daves-bar-slate.md) § 14). The owner: *"I think that's fine but it does present a choice to
+   the player that I'm not sure they can reason through right now … I think we need to work out who's doing what and how
+   they do it … if we're going to design one we need to design them all."* The university and the guild have no staff
+   designed yet. **Parked 2026-12-27.**
 
 **Parked from the same conversation:** a small stub for Eternal University, wanted at alpha or soon after, as its own
 place (⛔ not on Market Street) · Stew's kitchen as a possible sublet · the runner's job against freight and transit ·
