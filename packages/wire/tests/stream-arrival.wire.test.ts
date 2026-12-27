@@ -275,9 +275,13 @@ suite('stream arrival — the program, the arrival, the instruments', () => {
     const lit = await (await cal.cmd('look sign')).said();
     expect(lit).toMatch(/LIT/);
 
-    // A second character with no app, at the desk: both verbs, not this program.
+    // A second character at the desk: both verbs, and with the app, not this program.
     const dee = await Session.open(uniqueHandle('sa-dee'), { startLocation: HUT });
     expect(await hasVerb(dee, 'program')).toBe(true);
+    // (The desk only REACHES an installed Rodney: with none, it says so.)
+    const deskOnly = await (await dee.cmd(`program run ${PC}`)).said();
+    expect(deskOnly).toMatch(/Rodney isn't on your line/);
+    expectOk(await dee.cmd('apps install rodney'));
     expect(reasonOf(await dee.cmd(`program run ${PC}`))).toBe('not-your-program');
 
     // Walking out on air: still on air, and the window goes dark behind them.
