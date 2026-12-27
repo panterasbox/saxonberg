@@ -57,17 +57,27 @@ get an eight-character base58 id, typeable.
 
 | holder | how it holds the Agenda | store | who writes | who reads |
 |---|---|---|---|---|
-| a played person (`Avatar`) | **`CalendarMixin`** (`lib/calendar/Calendar.ts`, `Mixins.Calendar`, `MixinApi.isCalendarKeeping`) — `calendarEntries` | the body's snapshot (`PersistableMixin`, `holder_snapshots`) | the body; medicine (`addCalendarEntry`) | the body |
+| a played person | **`CalendarApp`**, the Calendar on their line, which composes **`CalendarMixin`** (`lib/calendar/Calendar.ts`, `Mixins.Calendar`, `MixinApi.isCalendarKeeping`) — `calendarEntries` | the person's snapshot, nested under `apps` ([exchange.md](./exchange.md)) | the person; medicine (`addCalendarEntry`) | the person |
 | a publishing organization | the `calendar` document at `<publisher>/calendar` | the document tree, filing transport `calendar` (`DocumentApi.saveCalendar`, gated to `PressLogic`) | a publishing position (`press post --as`'s rule) | anyone |
 | a program | `ProgramData.calendar` | its own record (`DocumentApi.saveProgram`) | the program's pen | anyone |
 
-⚠ **Why only the body composes the mixin.** An Organization is a
+⭐ **The calendar lives in the app** (owner: *"yeah the calendar should live in
+the app"*): installed it is kept, uninstalled it is forgotten, and an NPC has
+none. A person's calendar is found by what it is, never by name:
+`person.getHostedApp((a) => MixinApi.isCalendarKeeping(a))`; the `calendar`
+controllers ask it in one place (`CalendarControllerBase.ownCalendar`).
+
+⭐ **The mixin knows no app, line or player.** Its host says who it tells
+(`calendarKeeper`, by default itself; the app answers its person), so a diary or
+somebody who minds their own could keep one as it is. Nothing ships that does.
+
+⚠ **Why the other two do not compose the mixin.** An Organization is a
 template-hydrated singleton with no runtime store of its own, and
 `lint:instanceable` invariant 15 keeps `PersistableMixin` off a
 non-container; a `Program` is a value object over its document, not a
 Stuff. So both keep the same `Agenda` in the store they already have, and
-the mixin stays the body's hold on one. ⚠ The body's entries are written
-in memory and captured with the body (logout, the periodic save, the
+the mixin stays a Stuff's hold on one. ⚠ A person's entries are written
+in memory and captured with the person (logout, the periodic save, the
 shutdown sweep) — no explicit capture per entry, as before.
 
 The mixin: `addCalendarEntry({label, whenGameS, source})` (game; the
@@ -80,24 +90,23 @@ precedent), `amendCalendar(change)` (one `CalendarChange` — `{kind: 'add', wor
 
 ## The ping (game entries)
 
-`rescheduleCalendarPing()` cancels the prior handle and books a one-shot
-`WorldClockApi.at(nextDue, cb, { host: this })`; re-armed in
-`Avatar.onCreate` after `materialize` and after every add. The callback
+`rescheduleCalendarPing()` waits for the next game entry and the next reminder
+(`Waits`, one wait on each clock, shared with `RemindingMixin`:
+[timepieces.md](./timepieces.md)); it is asked again after every change and
+when the person's record is back (`CalendarApp.onRestored`). What comes
 stamps `firedAtS` and pushes *"Your calendar: <label>."* to self (topic
 `session.notice`). ⭐ The ping is **timeliness, never validity** —
 `calendar` lists overdue entries regardless of whether the one-shot fired.
 ⭐ One that comes due with nobody at the other end is not stamped: it is told
-when they next can be (`CalendarApp.onReached`: they came in, or acted). Until
-the wearables build it was stamped as the body was stood up, before anybody was
-connected, and lost.
+when they next can be (`CalendarApp.onReached`: they came in, or acted).
 
 ## Reminders (wall entries)
 
 `calendar add … --remind <span>` keeps `remindS` on the entry, and its keeper is
 told that long before each occurrence: *Your calendar: The show, in 30 minutes.*
 `CalendarEntry.nextReminderMs()` derives the moment, from the first occurrence
-they have not been told of; the mixin waits for the soonest of them with one
-`ScheduleApi` timer, re-armed as the ping is. There is still no wall-clock
+they have not been told of; the mixin waits for the soonest of them as it does for the
+ping. There is still no wall-clock
 scheduler: a wait is a wait, and a moment already past is told at once.
 
 - A weekly entry reminds every week; after five weeks away, once.
@@ -111,7 +120,7 @@ scheduler: a wait is a wait, and a moment already past is told at once.
 
 **`CalendarApp`** (`platform/idea/CalendarApp.ts`, row
 `/platform/idea/app/calendar`) is installed on the person by
-`Avatar.installDefaultLoadout`; its `commandContributions.self` flows the
+the row's `installedApps`; its `commandContributions.self` flows the
 **`calendar`** verb onto the host (view
 `platform/cmd/social/gathering/calendar.yaml`):
 
@@ -132,7 +141,7 @@ scheduler: a wait is a wait, and a moment already past is told at once.
   body by its path (`/compact/legislature`) → `FloorApi.calendarOf`, read
   only. The path names the holder; **the holder's own logic decides who may
   write** (`calendar-not-yours`, `not-your-program`); `calendar-no-holder`
-  for a path that keeps none, `no-calendar` for a body that keeps none;
+  for a path that keeps none, `no-calendar` for somebody whose line keeps none;
   `calendar-derived` when a floor body is written to — its elections are its
   calendar.
 - `calendar follow <calendar>` · `calendar unfollow <calendar>` — by path or
@@ -213,7 +222,8 @@ entries, and closes with *You follow: …*.
   legislature). ⭐ `CalendarMixin` stores only the DEVIATIONS from them —
   `calendarFollowed` and `calendarUnfollowed` — so a default added later
   reaches everybody who has not said no. `calendarFollows(defaults)` answers
-  the list; both fields fork to a character's other bodies.
+  the list; both fields fork to the Calendar on a character's other bodies (`forkSlice_Calendar`, carried
+  by the line's slice), whose own entries start empty.
 - **A name is one more way to say a path** (`GrammarApi.nameAmong` over the
   calendars the reader already sees), then read as a typed path is.
 - ⚠ `calendar` is an app: a shade keeps its follows and gets the shipped
@@ -243,9 +253,9 @@ occurrence; the client formats both in the visitor's zone with the one
 ## The medicine consumer
 
 `suture` and `operate` (`trade-medicine`) write the return date when a
-`competent+` treater acts: `patient.addCalendarEntry({ label, whenGameS,
-source: 'medicine' })`, narrowed by `isCalendarKeeping` (a no-op on an NPC
-patient). ⚠ **`assess` stays present-state only** — never a future date.
+`competent+` treater acts, on the patient's own Calendar. A patient whose line
+keeps none, and an NPC, get no entry, and `suture` says *The return date is on
+their calendar.* only when it is. ⚠ **`assess` stays present-state only** — never a future date.
 
 ## History
 
@@ -254,4 +264,5 @@ calendar by front-page-sources W8 (MR !686; its plan retired at the sweep,
 W8): the clock and the weekly repeat, the organization's and the
 program's calendars, `calendar add|delete|--as`; the release event date,
 the program slot and `program schedule` retired. Following, and a floor
-body's calendar, are the front-page build's (2026-12, MR !927).
+body's calendar, are the front-page build's (2026-12, MR !927). The calendar moved off
+the body and into the app with the wearables build (2026-12).

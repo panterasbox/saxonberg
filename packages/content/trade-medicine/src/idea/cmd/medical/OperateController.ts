@@ -138,15 +138,14 @@ export default class OperateController extends CommandController<OperateModel> {
           treater: giver as unknown as Stuff,
           ...(MixinApi.isSoilable(kit) ? { instrumentTier: kit.cleanTier() } : {}),
         });
-        // The follow-up date — a competent hand's prognosis (D12).
-        if (
-          CompetenceBand.atOrAbove(band, 'competent') &&
-          MixinApi.isCalendarKeeping(target)
-        ) {
+        // The follow-up date — a competent hand's prognosis — on the
+        // patient's own calendar, when they keep one.
+        const calendar = MixinApi.isAetherHost(target) ? target.getHostedApp((a) => MixinApi.isCalendarKeeping(a)) : null;
+        if (CompetenceBand.atOrAbove(band, 'competent') && calendar !== null) {
           const now = WorldClockApi.getNow().rawValue();
           const predictedS =
             (match.wound.severity) / HARM_DEFAULTS.DRESSED_HEAL_PER_SEC;
-          target.addCalendarEntry({
+          calendar.addCalendarEntry({
             label: `Follow-up: ${op.label}`,
             whenGameS: now + Math.max(0, predictedS),
             source: 'medicine',

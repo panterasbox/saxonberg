@@ -3,7 +3,7 @@
  * and `--as` an organization's, a program's or a body's (front-page D8);
  * `follow` and `unfollow` (front-page D9). The controllers are IO —
  * the holder's seam is stubbed where it is another Api (`PressApi`,
- * `StreamApi`) and real where it is the body's own (`CalendarMixin`).
+ * `StreamApi`) and real where it is your own (`CalendarMixin`, on an app of yours).
  * Output is captured by spying `Mml.fromMarkup`; refusals by `context.refuse`.
  */
 
@@ -30,9 +30,13 @@ import { Agenda } from '../../../../../../../lib/calendar/Agenda';
 import { Refusal } from '../../../../../../../lib/errors';
 import { Program } from '../../../../../../../lib/livestream/Program';
 import Good from '../../../../../../../lib/stuff/Good';
+import App from '../../../../../App';
+import { AetherHostMixin } from '../../../../../../../lib/augmentation/AetherHost';
 import type { CommandContext } from '../../../../../../../api/command';
 
-class Keeper extends CalendarMixin(Good) {}
+/** Your own calendar, and a person whose line it is on. */
+class Keeper extends CalendarMixin(App) {}
+class Person extends AetherHostMixin(Good) {}
 
 const ORG = '/compact/executive/organization/prime-minister';
 const PROGRAM = '/platform/programs/cafe-hour';
@@ -44,6 +48,7 @@ describe('the calendar controllers', () => {
   let refuse: ReturnType<typeof vi.fn>;
   let ctx: CommandContext;
   let keeper: Keeper;
+  let me: Person;
 
   beforeEach(() => {
     output = [];
@@ -65,14 +70,16 @@ describe('the calendar controllers', () => {
     vi.spyOn(FloorApi, 'calendarOf').mockResolvedValue(new Refusal('floor-no-such-body', { word: 'x' }));
     vi.spyOn(AppApi, 'setting').mockReturnValue('');
     keeper = makeStuff(() => new Keeper());
-    ctx = { commandGiver: keeper, note: vi.fn(), refuse } as unknown as CommandContext;
+    me = makeStuff(() => new Person());
+    me.hostApp(keeper);
+    ctx = { commandGiver: me, note: vi.fn(), refuse } as unknown as CommandContext;
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  function run(model: CalendarModel, giver: unknown = keeper): Promise<void> {
+  function run(model: CalendarModel, giver: unknown = me): Promise<void> {
     const ctrl: CalendarControllerBase =
       model.subcommand === 'add'
         ? makeStuff(() => new CalendarAddController())
@@ -150,8 +157,10 @@ describe('the calendar controllers', () => {
     expect(output.at(-1)).toContain(`Removed [${id}] from your calendar.`);
   });
 
-  it('a body that keeps no calendar is told so by its row', async () => {
+  it('somebody whose line keeps no calendar is told so by its row', async () => {
     await run({}, makeStuff(() => new Good()));
+    expect(refusedWith()).toBe('no-calendar');
+    await run({}, makeStuff(() => new Person()));
     expect(refusedWith()).toBe('no-calendar');
   });
 

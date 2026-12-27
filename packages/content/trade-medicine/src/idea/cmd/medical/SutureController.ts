@@ -99,18 +99,17 @@ export default class SutureController extends CommandController<SutureModel> {
         : {}),
     });
 
-    // ⭐ The return date — a competent hand's prognosis (D12). Written to
-    // the patient's calendar at a bed's rate; a novice writes nothing.
+    // ⭐ The return date — a competent hand's prognosis. Written to the
+    // patient's own calendar, when they keep one, at a bed's rate; a novice
+    // writes nothing.
     let wroteDate = false;
-    if (
-      CompetenceBand.atOrAbove(band, 'competent') &&
-      MixinApi.isCalendarKeeping(patient)
-    ) {
+    const calendar = MixinApi.isAetherHost(patient) ? patient.getHostedApp((a) => MixinApi.isCalendarKeeping(a)) : null;
+    if (CompetenceBand.atOrAbove(band, 'competent') && calendar !== null) {
       const predictedS =
         (wound.severity - HARM_DEFAULTS.CLOT_SEVERITY) /
         HARM_DEFAULTS.SUTURED_HEAL_PER_SEC;
       const now = WorldClockApi.getNow().rawValue();
-      patient.addCalendarEntry({
+      calendar.addCalendarEntry({
         label: 'Remove stitches',
         whenGameS: now + Math.max(0, predictedS),
         source: 'medicine',

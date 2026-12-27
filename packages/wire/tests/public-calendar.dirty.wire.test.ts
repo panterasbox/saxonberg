@@ -201,7 +201,7 @@ suite('the public calendar — follow, unfollow, a body\'s elections, the broadc
     try {
       const r = await wiz.cmd(
         `eval --parcel ${TESTBED} JSON.stringify((() => { const b = PlayerApi.findAvatarByPlayerId('${reader.playerId}'); ` +
-          `return { path: b.getTemplatePath(), follows: b.calendarFollows(['${COMPACT}', '/compact/executive/organization/prime-minister']) }; })())`,
+          `return { path: b.getTemplatePath(), follows: b.getHostedApp((a) => MixinApi.isCalendarKeeping(a)).calendarFollows(['${COMPACT}', '/compact/executive/organization/prime-minister']) }; })())`,
       );
       const said = (await r.said()).trim();
       const m = /^\S+: ("(?:[^"\\]|\\.)*")\s*$/m.exec(said);

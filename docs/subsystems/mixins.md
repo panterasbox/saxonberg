@@ -291,6 +291,18 @@ key-agnostic). controllers-are-io D6 made five:
 | `LoadBearingMixin` | `BuoyantMixin` | `Creature` | the water's question, not the burden's |
 | `ChattelMixin` | `MadeFromMixin` | `Good`, `Vessel` only | an animal is a chattel nobody made |
 
+### ⭐⭐ A capability of an app is a mixin like any other
+
+An app is an `Idea` on a person's line, and what it can do is composed, not
+written into it: `ClockApp` is `StopwatchMixin(RemindingMixin(App))`, and the
+Calendar is `CalendarMixin(App)`. ⭐ The mixin must not know it is on an app. It
+does the whole of its work and asks its host the one thing that differs, with a
+default: *how do you go off?* (`Reminding.goOff`), *who do you tell?*
+(`CalendarKeeping.calendarKeeper`). Only the app says *through whatever carries
+this person's line*. So the same mixin composes on a thing (an alarm clock's
+bell) or a body (somebody asked to say when), with no phone in it, and a unit
+test on a bare host is what holds it to that.
+
 ### ⭐ The file rule — a factory `FooMixin` lives in `Foo.ts`
 
 One factory, one file, named for it, without the suffix — in the kernel's

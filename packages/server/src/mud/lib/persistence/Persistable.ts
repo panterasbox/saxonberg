@@ -262,7 +262,7 @@ export interface Persistable {
 // mixin-order: outside BehavedMixin, BondedMixin -- canEvict, onCreate: this layer wraps the inner one's
 // mixin-order: outside ContainerMixin, WarrenMemberMixin -- cleanupOnDestruct: the framework walks this layer first; canEvict: this layer wraps the inner one's
 // mixin-order: outside SingletonMixin -- getDurableHandle: this layer wraps the inner one's
-// mixin-order: outside CalendarMixin, SlottedMixin -- cleanupOnDestruct: the framework walks this layer first
+// mixin-order: outside SlottedMixin -- cleanupOnDestruct: the framework walks this layer first
 // mixin-order: outside ImprovableMixin -- _reverting: this layer's answer stands over the inner one's
 // mixin-order: outside WorkingMixin -- onCreate: this layer wraps the inner one's
 export function PersistableMixin<

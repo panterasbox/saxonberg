@@ -330,3 +330,38 @@ describe('⭐ reminders: an entry says something beforehand when its keeper aske
     expect(told).toEqual(Array(2).fill('Your calendar: Remove stitches.'));
   });
 });
+
+describe('⭐ a calendar on something that is not its keeper', () => {
+  /** A pocket diary: it is told to whoever it belongs to, and to nobody when it is nobody's. */
+  class Diary extends CalendarMixin(Good) {
+    whose: Good | null = null;
+    override calendarKeeper(): Good | null {
+      return this.whose;
+    }
+  }
+
+  it('says what comes to its keeper, no line and no app about it; what comes while it is nobody\'s waits', async () => {
+    await bootstrapEvents();
+    atGameSeconds(1000);
+    const told: unknown[] = [];
+    vi.spyOn(MessageApi, 'scene').mockImplementation((who: unknown) => {
+      const b: Record<string, unknown> = {};
+      b.topic = () => b;
+      b.toSelf = (line: { toString(): string }) => (told.push(who, line.toString()), b);
+      b.send = () => {};
+      return b as never;
+    });
+    const diary = makeStuff(() => new Diary());
+    const owner = makeStuff(() => new Good());
+    diary.addCalendarEntry({ label: 'Market day', whenGameS: 990, source: 'calendar' });
+    diary.tellDueCalendarEntries();
+    expect(told).toEqual([]);
+    diary.whose = owner;
+    diary.tellDueCalendarEntries();
+    diary.tellDueCalendarEntries();
+    expect(told).toEqual([owner, 'Your calendar: Market day.']);
+    vi.restoreAllMocks();
+    WorldClockApi._resetForTesting();
+    StuffApi.clearAll();
+  });
+});

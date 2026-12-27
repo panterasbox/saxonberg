@@ -126,8 +126,9 @@ person's own host is never in its own container chain.
   an act, or a phone was readied, switched on or charged. An app that owes
   somebody something tries again there (the Clock, the Calendar).
 - **The Clock** (`ClockApp`, `platform/idea/app/clock`) is on every line and
-  removable, as the Calendar is; its timers and alarms are the app's own state
-  ([timepieces.md](./timepieces.md)).
+  removable, as the Calendar is. ⭐ What either keeps is the app's own state, kept
+  while it is installed: the timers and alarms ([timepieces.md](./timepieces.md)),
+  the entries and follows ([calendar.md](./calendar.md)).
 
 ## How a carrier tells you
 

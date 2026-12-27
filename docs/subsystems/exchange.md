@@ -168,10 +168,10 @@ pass re-hosts the apps from `installedApps` first, then `hydrateSlice` gives
 each its fields back; an entry whose app is no longer installed is skipped
 with a warning. Uninstalling destructs the instance, so what it kept is gone
 and a reinstall starts empty. ⚠ The fork slice `Line` carries the installed
-list only, never an app's state: a shade's Rodney is a fresh, offline one.
-⚠ `CalendarMixin` is the same mistake Rodney was — the calendar's entries sit
-on the body while its verbs are `CalendarApp`'s; moving them onto the app
-(fields on the app, the ping re-booked at restore) is deferred
+list and not what an app keeps: a shade's Rodney is a fresh, offline one. An app
+that has something to send along composes `ForkableMixin` and answers its own
+fork slices, which ride `Line` under its row path: the Calendar sends what is
+followed on it, and none of its entries
 ([calendar.md](./calendar.md)). `openLine` (at
 loadout) finds the works, relinks the payment credential from the person's
 accounts, and runs any renewal due.
@@ -204,8 +204,7 @@ are its own state, so the Business that takes the cut now IS the works
 ## Deferred
 
 The Exchange's Terms as a posted document · a corpo publishing a PAID app ·
-a credential kind made of rows · the calendar's entries moving onto
-`CalendarApp` · cutting a line, delisting an app (and the
+a credential kind made of rows · cutting a line, delisting an app (and the
 criterion, appeal and tier owed with them) · the works on the grid · aether
 locks and the fob · the message-frame tooltip · an app degrading on a carrier
 that cannot show it · `wallet grant`. See aether-devices-slate § 12.

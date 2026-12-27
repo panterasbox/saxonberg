@@ -39,14 +39,12 @@ const EXPECTED = [
   'Anatomy',
   'Trauma',
   'CauseOfDeath',
-  // The Exchange build W9: the character's apps and credentials.
+  // The Exchange build W9: the character's apps and credentials, and what an
+  // app says goes with it (the Calendar: what they follow).
   'Line',
   // The mind build: the level carries in (a shade, a circle body); it comes
   // home only through the shade's handback, never the sandbox merge.
   'Equanimity',
-  // The public calendar: what the character follows, read in a shade or a
-  // circle body and never merged back by the sandbox.
-  'Calendar',
 ].sort();
 
 describe('⭐⭐ an Avatar offers exactly these fork slices', () => {

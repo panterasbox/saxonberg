@@ -372,7 +372,6 @@ export const Mixins = {
   Forums: 'ForumsMixin',
   Calendar: 'CalendarMixin',
   Prescription: 'PrescriptionMixin',
-  CalendarApp: 'CalendarAppMixin',
   Perceptible: 'PerceptibleMixin',
   // Presence-concealment — "how hard is it to notice this is here?". One
   // level on every loose perceivable (Thing/Creature/Exit); subsumes the

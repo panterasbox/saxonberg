@@ -50,7 +50,6 @@ import type { Battery } from '../lib/supply/Battery';
 import type { Comms } from '../lib/comms/Comms';
 import type { Forums } from '../lib/forum/Forums';
 import type { CalendarKeeping } from '../lib/calendar/Calendar';
-import type { CalendarAppSurface } from '../lib/calendar/CalendarApp';
 import type { Prescription } from '../lib/vitals/Prescription';
 import type { Named } from '../lib/description/Named';
 import type { Gendered } from '../lib/character/Gendered';
@@ -1278,10 +1277,6 @@ export class MixinApi {
 
   public static isCalendarKeeping(obj: Stuff): obj is Stuff & CalendarKeeping {
     return this.hasMixin(obj, Mixins.Calendar);
-  }
-
-  public static isCalendarApp(obj: Stuff): obj is Stuff & CalendarAppSurface {
-    return this.hasMixin(obj, Mixins.CalendarApp);
   }
 
   public static isPrescription(obj: Stuff): obj is Stuff & Prescription {

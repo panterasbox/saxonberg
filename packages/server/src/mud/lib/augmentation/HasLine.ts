@@ -167,6 +167,8 @@ export interface UninstallDone {
 interface LineSlice {
   installedApps: string[];
   credentials: SerializedCredential[];
+  /** What an app says goes with it to another body (its own fork slices), by its row path. */
+  apps: Record<string, Record<string, unknown>>;
 }
 
 /** The public shape of a person with a line: a host of apps and a holder of credentials. */
@@ -418,6 +420,12 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
       const slice: LineSlice = {
         installedApps: [...this.getInstalledApps()],
         credentials: this.getCredentials().map((c) => c.toData()),
+        apps: Object.fromEntries(
+          this.getHostedApps().flatMap((app) => {
+            const at = app.getTemplatePath();
+            return at && MixinApi.isForkable(app) ? [[at, app.collectForkSlices()]] : [];
+          }),
+        ),
       };
       return slice;
     }
@@ -448,6 +456,10 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
           }
         }
         await this.setInstalledApps(wanted);
+        for (const app of this.getHostedApps()) {
+          const state = s.apps?.[app.getTemplatePath() ?? ''];
+          if (state !== undefined && MixinApi.isForkable(app)) await app.applyForkedState(state);
+        }
       })();
     }
 

@@ -1473,7 +1473,7 @@ suite('⭐⭐ steps 19, 20, 21, 22, and the timers and alarms of 25 — the Cloc
     expect(past, 'and that is all').not.toMatch(/Your calendar:/);
 
     // A clinician's date, on the game's clock, still says so when it comes, and can be put off too.
-    await ev(wiz, `(${byId(await idOf(s))}.addCalendarEntry({ label: 'Remove stitches', whenGameS: ${(await worldClockNow()) + 600}, source: 'medicine' }), 1)`);
+    await ev(wiz, `(${byId(await idOf(s))}.getHostedApp((a) => MixinApi.isCalendarKeeping(a)).addCalendarEntry({ label: 'Remove stitches', whenGameS: ${(await worldClockNow()) + 600}, source: 'medicine' }), 1)`);
     await s.drainProse();
     await advanceWorldClock('11 minutes');
     expect(squash(await s.listen(500, { sinceDrain: true }))).toMatch(/Your calendar: Remove stitches\./);

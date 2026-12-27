@@ -40,12 +40,16 @@ import type { StoredDocument } from '../../../../../../../lib/document/StoredDoc
 import { makeStuff } from '../../../../../../../lib/security/__tests__/test-setup';
 import { CalendarMixin } from '../../../../../../../lib/calendar/Calendar';
 import Good from '../../../../../../../lib/stuff/Good';
+import App from '../../../../../App';
+import { AetherHostMixin } from '../../../../../../../lib/augmentation/AetherHost';
 import BusinessEntity from '../../../../../Business';
 import ReasonCatalogue from '../../../../../catalogue/ReasonCatalogue';
 import type { CommandContext } from '../../../../../../../api/command';
 import type { BusinessStuff } from '../../../../../../../api/employment';
 
-class Keeper extends CalendarMixin(Good) {}
+/** Your own calendar, and a person whose line it is on. */
+class Keeper extends CalendarMixin(App) {}
+class Person extends AetherHostMixin(Good) {}
 
 const HOUR = 3600;
 const DAY = 24 * HOUR;
@@ -93,6 +97,7 @@ const realSpan = (gameS: number): string => GrammarApi.aboutSpan(WorldClockApi.t
 describe('bare `calendar` — the day ahead, in real time (one-clock W6)', () => {
   let said: string[];
   let keeper: Keeper;
+  let me: Person;
   let place: Good;
   let house: BusinessStuff | null;
 
@@ -121,6 +126,8 @@ describe('bare `calendar` — the day ahead, in real time (one-clock W6)', () =>
     // A game entry books its ping on the world clock; the ping is not this suite's.
     vi.spyOn(WorldClockApi, 'at').mockReturnValue({ cancel: () => undefined } as never);
     keeper = makeStuff(() => new Keeper());
+    me = makeStuff(() => new Person());
+    me.hostApp(keeper);
     place = makeStuff(() => new Good());
     house = null;
     vi.spyOn(EmploymentApi, 'businessAt').mockImplementation(() => house);
@@ -152,12 +159,12 @@ describe('bare `calendar` — the day ahead, in real time (one-clock W6)', () =>
   async function calendar(where: unknown = place): Promise<string[]> {
     const ctrl = makeStuff(() => new PinnedCalendar());
     const context = {
-      commandGiver: keeper,
+      commandGiver: me,
       location: where,
       note: vi.fn(),
       refuse: vi.fn(),
     } as unknown as CommandContext;
-    await TestHarnessApi.actAs(keeper as never, () => ctrl.execute({} as CalendarModel, context));
+    await TestHarnessApi.actAs(me as never, () => ctrl.execute({} as CalendarModel, context));
     expect(said).toHaveLength(1);
     return said[0]!.split('\n').filter((l) => l.length > 0);
   }

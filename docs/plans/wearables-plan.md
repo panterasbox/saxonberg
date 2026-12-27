@@ -1120,8 +1120,31 @@ Five new mixins become three. No player-visible change; every approved line stay
 - **R4 — Small folds:** "The dial reads …" is said once, by the movement; the smartwatch and the phone share their
   battery and signal handling.
 
+- **R5 — The calendar lives in the app** (owner, 2026-12-27: *"yeah the calendar should live in the app"*).
+  `CalendarMixin` leaves `Avatar` for `CalendarApp`; its entries, follows and snoozes are kept with the app, and
+  uninstalling forgets them.
+
 Counting in your head stays its own activity (it takes your attention). `/finalize`'s drive re-runs the hoof, watch,
-clock and calendar steps.
+clock and calendar steps (13–15, 19–22, and `public-calendar.dirty`'s 4 and 5).
+
+**Built, 2026-12-27.** What it came to, and what was decided on the way:
+
+- **R1.** `NaturalSole` in `Footing.ts`: skin rests at 0 and grows, horn rests at 100 and wears, one `restFeet` line
+  brings either back; the two reserve keys stay. `hoofKind` and `whichFoot` are `Body`'s; which foot wants a piece and
+  putting it there are `Attired`'s (`bareFootSites`, `footSlotFor`, `reseat`), said of any body's feet; coming off is
+  the horseshoe's (`Horseshoe.throwFrom`); `Footing` gains `goLame` and `tendFeet`. `Wearable` was weighed for the
+  seam and got nothing: for every wearable but one the answer would have been *no* (P2).
+- **R2.** `RemindingMixin` (`lib/time/Reminding.ts`) and the value `Waits` it shares with the calendar. ⭐ The three
+  refusals keep their words: `MixinRefusals` takes a sentence per verb, and a slot validator says the same one of a
+  clock of the other kind. Two alarms owed to somebody away are told in the order they came due, not the order they were
+  set. `StopwatchMixin` stays: it goes off for nothing.
+- **R3.** `lib/time/__tests__/Reminding.test.ts`, a porter; `lib/calendar/__tests__/Calendar.test.ts`, a diary.
+- **R4.** The dial's line is the movement's. `Battery.drawnBy` / `settleNow`, `Augment`'s `grants`, and a carrier that
+  is what tunes its bearer. Left apart: how each decides whether it works (hand or wrist, on or off, packed, whose), and
+  the once-a-second memo, which on a phone is keyed by where it is carried.
+- **R5.** A person's calendar is found by `getHostedApp`, never by name. The line's fork slice carries an app's own
+  (`ForkableMixin` on the app), so a shade still follows what its body did. `suture`'s line already claimed a date only
+  when one was written, and `operate`'s claims none, so no words were wanted.
 
 ## Reachability wiring
 
