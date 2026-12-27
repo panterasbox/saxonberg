@@ -1472,7 +1472,7 @@ One list, worked by staff and players alike. It hangs on the trust ladder of
 
 | rung | duties |
 |---|---|
-| **barback** (day one; nobody judges you) | 1 wash your hands · 2 glasses: bring in the empties, wash, rack · 3 ice and bottles: keep the bin full, bring stock up |
+| **barback** (day one; nobody judges you) | 1 wash your hands · 2 glasses: bring in the empties, wash, rack · 3 ice, bottles and garnish: keep the bin full, bring stock up, cut the fruit |
 | **bartender** (on the rail) | 4 the pour, never over · 5 the house drinks, his way · 6 people in order, a nod for everyone · 7 the money: every drink is paid for · 8 bring people in |
 | *the busy night* | everything on the rail at once; seen through it, he will leave you alone with his bar |
 | **cover** (alone, because you said you would be) | 9 cutting someone off, your call · 10 trouble: steel on the rack, call him early · 11 the handoff: count the till, say what happened |
@@ -1481,7 +1481,13 @@ One list, worked by staff and players alike. It hangs on the trust ladder of
 - ⭐ **Players are hired as a barback first [the owner]**, *"presuming there's work for it."* On a quiet day that work has
   to come from things on their own clock, not from customers. The owner: *"the ice thing is good cuz ice melts on a timer
   regardless of customers."*
-  - **Pressed juice does it today**: it is the shortest-lived stock in the house (`lime-juice`'s spoilage row).
+  - ⭐ **Cutting garnish is the quiet day's prep [the owner].** *"the bartender would juice limes when they're needed
+    unless it's a really busy bar and you really need to batch it. but cutting limes for garnish is something that needs
+    to be done in advance usually."* So juicing belongs to the drink, and cutting to the barback.
+  - ⚠ **Cut garnish does not exist.** A recipe's `garnish:` names the fruit with a count of one, and the whole item goes
+    into the glass: a gin and tonic takes a whole lime, a Negroni or an Old Fashioned a whole orange. The shift build
+    needs a cut piece (a lime gives several wedges, an orange several slices or twists), a cutting act, a garnish tray,
+    and the pieces drying out by the end of the day so that tomorrow needs more.
   - ⚠ **The bin's ice appears not to melt.** A block of ice melts in a warm room and ice melts in a drink, but the bin
     holds loose ice as a pool in a vacuum-insulated `Flask`, and the phase pass has a melt for solids and only freezing
     and boiling for pools. Read from code, not run. The shift build needs it to melt, at a rate worth a job.
