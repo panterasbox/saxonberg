@@ -176,7 +176,8 @@ margins (spo2) are deferred — nothing drives them off baseline yet
 the textiles build, a sibling `baseStature` (m). A `Creature` seeds its
 `getMass()` lazily, the first time mass is read: `Creature.getMass()`
 returns an explicitly-authored mass unchanged (the deviation wins), else
-adopts `species.getBaseMass()`, else stays at `0` (sessile / no plan —
+adopts the species' mass at its age by the square of its own height against
+the kind's mean ([race.md](./race.md) § *Size*), else stays at `0` (sessile / no plan —
 graceful, no throw). The "is mass still 0?" check is the idempotency
 guard; there is no persistent "seeded" flag.
 

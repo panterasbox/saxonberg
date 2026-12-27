@@ -31,7 +31,7 @@ could not become anybody's work.
 `/platform/thing/Tariff` = `PricedOfferMixin(Thing)` plus
 `services: Record<offerKey, ServiceKind>` over a **closed kernel
 vocabulary** — `repair` · `treatment` · `burial` · `transfusion` (the
-blood window's product) · `wash` · `bath` · `commission`. `OrderController` resolves the key and collects;
+blood window's product) · `wash` · `bath` · `commission` · `shoeing`. `OrderController` resolves the key and collects;
 the DISPATCH is kernel-owned but each **arm delegates to the subsystem
 that owns the capability** and inlines nothing: `repair` →
 `CraftingApi.repair`, `treatment` → `ConditionApi.treatWorstResolvable`,
@@ -86,6 +86,11 @@ rostered must be able to make what the slate offers.
 A slate with `serviceWords` reads in those words, in the order it lists them.
 A repair may go by the house's own word (`services: { resole: repair }`); its
 quote derives from that key's price.
+
+⭐ **Shoeing** is the service for whatever stands on hooves: `shoeings: { <key>: {
+hoof: { makes }, cloven-hoof: { makes } } }`. The hand on shift makes a shoe for
+each bare hoof, trims them all and sets fast what was loose, one price for the round
+(`Tariff.shoeingPlan` → `Hooved.shoeAll`, [footing.md](./footing.md) § *Hooves*).
 
 ### ⭐⭐ A priced service is performed by a PERSON (repair, 2026-10-17)
 

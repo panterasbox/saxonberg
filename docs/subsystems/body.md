@@ -34,6 +34,11 @@ Related: [race.md](./race.md) (materials, clades, species), [vitals.md](./vitals
   entries, override an `integument`) — the same delta shape a variant
   uses, applied first. Scaling renormalizes, so the sum stays 1.
 
+⭐ **A module may bring a slot** (`slots:` on the module: a hoof takes a shoe). It is named for the instance
+(`hoof:front-left`), covers it, and closes any plan slot whose every covered part it hangs below
+([slot.md](./slot.md) § *Slot universe*). `Species.shapesBodies()` is `false` for a kind whose every member has its
+plan's body, so nobody asks a person's sex and age to know where their arms are.
+
 ## Variants: sex, castration, stage — and development
 
 - `Species.variants`: `sex.<sex>`, `neutered`, `stage.<stage>`. A form

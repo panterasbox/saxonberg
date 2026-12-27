@@ -176,7 +176,7 @@ in the `HARM_DEFAULTS` const-object (the driver `*_DEFAULTS` convention).
 - **sprain** and **blister** are a foot's: passthroughs (`'wrenching'`; `'chafing'` in a tight shoe,
   `'scraping'` on rough ground) that no covering is in the way of. Both want rest (`resolution: 'rest'`); a
   blister closes in a night. Their producer is `FootingMixin` — see
-  [ground.md](./ground.md#the-ground-on-the-foot).
+  [footing.md](./footing.md).
 
 ## ⭐⭐ The sever — losing a part
 

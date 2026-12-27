@@ -49,44 +49,12 @@ The **Locus** axis is free — implicit in the host type (a deployable
 `Hazard`, or a `Location`/`Exit`/`Container` composing the mixin). The
 **Concealment** axis rides `ConcealableMixin` (a `Hazard` composes both).
 
-### Footing — what a floor does to a step
+### Footing — a hazard that stands
 
-The same mixin with `standing: true` is a feature of the ground, not a trap: a loose cobble, a root, wet
-stone, broken glass. Springing never spends it, `disarm` does not apply, and a place that lists none trips
-nobody — footing is never on the floor itself.
-
-| Field | What it says |
-|---|---|
-| `underfoot` | how it takes a foot: `catch` (a toe on it) · `slick` (nothing to hold) · `''` (what its delivery does: glass) |
-| `difficulty` | the care that clears it, `1` being a sober walk by day in shoes that fit. On a slick one, the difficulty for a foot that holds nothing; what the sole holds comes off it |
-| `presence` | when it is there: `{ every: <game hours>, share }` — a schedule seeded from the place, the same for everybody — or `{ when: wet \| frozen }`, read off the floor. Absent it is neither armed nor perceived |
-
-⭐⭐ **The step is decided, never rolled.** `FootingMixin` (`lib/ground/Footing.ts`, on `Creature`) answers
-`stepClears(hazard, mode)`: care starts at 1 and loses for a loose shoe, a run, the dark, drink and a load, and
-gains for a slow pace and for a hazard seen coming (`footing.*` dials). The step clears when care is at least the
-difficulty. `soleAt(foot)` is the outermost shoe, else the foot's own integument; grip is a material's
-(`SolidityMixin.grip`, dry and wet; `gripAgainst` the geometric mean of the pair) times the shoe's `tread`.
-Only a body going under its own power steps: a rider, a swimmer and a body thrown through a way do not, and
-what stands on a shelf is not underfoot. One step is one fall.
-
-`takeFall` is the one fall, a trap's `trip` included: the hands let go, the body lies down, and the foot is
-bruised or — at a run — turned (`sprain`). A body on more than two feet scrambles up.
-
-⭐ **What somebody left.** A brittle thing breaks into its material's `brokenTemplate`; when that is a hazard
-(`Shards`: sherds, broken glass) it remembers what it was and who let it fall (`ImpactSpec.by` → `leftBy`). A
-bare foot is cut on it and a sole as hard as shoe leather or stout cloth turns it. The cut writes one `harm`
-row, unconsented, whose `leftOn` says whether the floor was a kept one. ⛔ `placedBy` is `neverAuthored`: the
-applier refuses a row that states it, `leftBy` takes only whoever is acting, and `setPlacedBy` only the trap
-kit — nobody can be framed for a harm by a line of YAML.
-
-⭐ **The launch world's footing** is light on purpose, and pinned beside the content
-(`test-fixtures/src/launch/__tests__/footing.test.ts`): the lounge and Saxonberg list none. Market Street
-lists one loose cobble and the wet stone, at `difficulty` 0.44 and 0.65, so that somebody sober who WALKS in
-the shoes they were issued clears both in any light, the lamps out included; a run in the dark, or in drink,
-may not. Dave's Bar lists a broken bottle (a quarter of the six-hour watches) and a spill (a third). Any shoe
-turns the glass; it cuts a bare foot and is on nobody's record. Pieces with a `presence` are fixed in place:
-nobody pockets what is only sometimes there. The commons' own rows are harder (a loose cobble is 0.7), for a
-place that means it.
+With `standing: true` the same mixin is a feature of the ground, not a trap: a loose cobble, wet stone, broken
+glass. Springing never spends it, `disarm` does not apply, and three more fields say how it takes a foot
+(`underfoot`), what care clears it (`difficulty`) and when it is there (`presence`). Whether a step clears it, what
+the fall does, and who left it: [footing.md](./footing.md).
 
 ### Method surface + resolution
 

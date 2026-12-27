@@ -132,6 +132,8 @@ M or 3 (a human's).
 - **A shoe is measured by the foot alone** (`cutToFoot`): a piece whose
   every covered part is one the body stands on (`Body.standingParts`) is a
   shoe. Nothing flags it.
+  A shoe's reading carries no girth, as a coat's carries no foot, so nobody is
+  weighed to fit one.
 - **Socks** under a shoe add to the foot in it
   (`textiles.fit.sockTakeUpPerKg`, a share of the foot): a pair a size too
   big sits snug.

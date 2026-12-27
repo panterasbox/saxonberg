@@ -1,0 +1,165 @@
+# Footing — the step, the fall, and what the ground does to a foot
+
+A body that goes under its own power puts something down on something: a shoe's sole or its own, on a floor with
+whatever lies on it. `FootingMixin` (`lib/ground/Footing.ts`) is that, on `Creature`; `HoovedMixin`
+(`lib/ground/Hooved.ts`), outside it, is the same for a body that stands on hooves.
+
+- What a floor is made of: [ground.md](./ground.md). What a hazard is: [hazard.md](./hazard.md).
+- How a shoe fits: [embodiment.md](./embodiment.md) § *Sizes, shoes and socks*.
+- The injuries (`sprain`, `blister`, a cut, a frozen foot): [harm.md](./harm.md).
+
+⭐⭐ **Nothing here is rolled.** The same body crossing the same ground the same way always does the same thing,
+and every term is something it could have read first. ⛔ And a place that lists no hazard trips nobody: footing is
+never on the floor itself.
+
+## The sole
+
+`soleAt(foot)` is what comes down: the outermost thing worn there, else the foot's own outside (its integument), or
+for a made body what its kind is made of. It answers a material, the shoe if there is one, the shoe's `tread`
+(studs, hobnails; 1 for a plain sole) and how whole it is. What a body stands on is `Body.standingParts()`: the last
+part below each limb that serves locomotion.
+
+⭐ **Grip is a material's** (`SolidityMixin.grip`, dry and wet), and a pair's is the geometric mean
+(`gripAgainst`), times the tread. Rubber holds wet stone and flat iron does not, and nothing says so but their own
+rows.
+
+## The step
+
+A hazard with `standing: true` waits in the place. It states:
+
+| Field | What it says |
+|---|---|
+| `underfoot` | how it takes a foot: `catch` (a toe on it) · `slick` (nothing to hold) · `''` (what its delivery does: glass) |
+| `difficulty` | the care that clears it, `1` being a sober walk by day in shoes that fit. On a slick one, the difficulty for a foot that holds nothing; what the sole holds comes off it |
+| `presence` | when it is there: `{ every: <game hours>, share }` — a schedule seeded from the place, the same for everybody — or `{ when: wet \| frozen }`, read off the floor. Absent it is neither armed nor perceived |
+
+`stepClears(hazard, mode)` is care against difficulty. Care starts at 1 and
+
+| loses for | gains for |
+|---|---|
+| a loose shoe (`footing.looseCost`) | a pace under a walk (`footing.slowGain`) |
+| a pace over a walk (`footing.paceCost`) | a hazard seen coming: found before, or made out now in light enough to see by (`footing.seenGain`) |
+| the dark, by the light band (`footing.darkCost`) | |
+| drink (`footing.drinkCostPerBac`) | |
+| the load, by its burden band (`footing.loadCost`), weighed last and only when it could decide | |
+
+Only a body in its own gait steps: a rider, a swimmer and a body thrown through a way do not, and what stands on a
+shelf is not underfoot. One step is one fall.
+
+## The fall
+
+`takeFall(hazard, mode)` is the one fall, a trap's `trip` included: the hands let go and what they held goes
+flying, the body lies down, and the foot is bruised, or at a run turned (`sprain`, which no boot stops). A body on
+more than two feet scrambles up again and drops nothing.
+
+## What somebody left
+
+A brittle thing breaks into its material's `brokenTemplate`; when that is a hazard
+(`Shards`: sherds, broken glass) it remembers what it was and who let it fall (`ImpactSpec.by` → `leftBy`). A
+bare foot is cut on it and a sole as hard as shoe leather or stout cloth turns it. The cut writes one `harm`
+row, unconsented, whose `leftOn` says whether the floor was a kept one. ⛔ `placedBy` is `neverAuthored`: the
+applier refuses a row that states it, `leftBy` takes only whoever is acting, and `setPlacedBy` only the trap
+kit — nobody can be framed for a harm by a line of YAML.
+
+Beside the harm, the two beats `hazard-left` and `tripped` ([narrative.md](./narrative.md)) and the careless-host
+trope. A sharp edge asks `footOpenToEdge()`: hardness times how whole the sole is, against
+`footing.soleTurnsHardness`, so a worn-through canvas shoe lets the glass in and a sock turns nothing.
+
+## The tread
+
+`tread(floor, distanceM, mode)` runs after every crossing a body makes under its own power, beside `exertTraverse`
+(`LocomotionLogic.engageAround`), on the floor of the place it came into and over that place's linear extent. A
+rider, a body something else moves and a swimmer never tread. ⭐ Everything is **per metre**: no draw, no clock at the
+step, and a line is told once, when its state begins.
+
+| on the foot | what happens |
+|---|---|
+| a shoe | rough ground wears it (`Durable.wear`, so a resoled boot's *wear* part) by `metres × roughness ÷ (hardness × footing.soleLifeM)`; worn through, it lets the ground in |
+| a shoe that pinches | `rub.heel` fills by `tightness × metres`; at 1 both heels blister. A pair that says nothing of its fit rubs nothing, so nobody blisters in what they were issued |
+| a soft bare sole | `rub.sole` fills on rough ground, less what the `callus` reserve takes; at 1 the soles are raw |
+| any bare sole | a mire to the ankle, waste, and a filthy floor's dirt (`Floor.foulBareFeetOf`, never more than a share of what lies there); ice and snow ache at once and freeze a foot in `footing.chillM` |
+
+`Floor.roughness()` is the ground kind's share (rock and loose stone 1, paving and slab 0.4, the rest none) by how
+hard its material is, and nothing under snow or ice. **Who:** a person with a body that feels (`isBarefoot`); an animal's
+sole, a scale and a hoof are made for the ground, read off the foot's own outside (`footing.naturalSoleHardness`), and a made
+body has no feeling foot.
+
+It keeps the day's distance too (`walkedTodayM`), which a smartwatch reads.
+
+⭐ **The callus** (`callus`, a reserve installed at a soft-soled person's first bare step) builds by distance barefoot
+and fades by half-lives in a shoe (`Footing.restFeet`, off the metabolism slice, which also eases the rubs — so an
+absence fades nothing). From `footing.callusHardAt` a sole takes any ground. An NPC who comes into the world
+barefoot (`costume:` with the shoes removed) starts at 100 (`hardenSoles`).
+
+`look` says *You are barefoot* to anybody (`Creature.soilLookLine`, beside the dirt), and the blisters, the raw soles
+and *hard as leather* to yourself alone.
+
+### Shoes at a door
+
+`isShod()` is `true` in shoes, `false` in socks or bare, and `null` for a body nothing made for a foot goes on. A
+house rule about footwear reads it and refuses nobody ([sanitation.md](./sanitation.md)).
+
+## Hooves
+
+⭐ **A hoof is a body module with a slot of its own** ([race.md](./race.md)): a body has one wherever its body has the
+module, and `hoofKind()` names it (`hoof`; `cloven-hoof`, which takes a two-piece shoe) or answers `null`, as it does
+for nearly everybody. Hooves close the slots over the feet they stand in for, so a centaur and a satyr have nowhere
+to put a pair of boots, no foot to measure and no shoe size.
+
+| on hard ground | what happens |
+|---|---|
+| a bare hoof | the `horn` reserve wears by distance (`footing.hornM`), and half of what it lacks grows back in `footing.hornHalfLifeDays`. At `footing.hornShortAt` the hooves are *worn short* and the first bare one bruises: lame |
+| a shod one | the shoe takes it (`Wearable.treadOn`). A `Horseshoe` works loose, no two hooves alike; from half its hold it is loose (which costs care, as any loose shoe does), and at the end `castShoe` leaves it on the floor and the hoof bruised |
+
+A shoe is nailed on by hand, `fit horseshoe to <body>` with something that strikes in reach (`fitShoe`: a bare hoof
+first, then a loose one), or by a farrier, `order shoeing for <body>` (`shoeAll`: every hoof trimmed and sound, every
+loose shoe set fast, a new one made for each bare hoof). The kernel names no horseshoe: the piece answers for how it
+holds, through `fitOn` and `treadOn`. Iron, studs, the two-piece shoe, the recipe and the slate's `shoeing` service are
+the smithing trade's.
+
+⚠ A horse is shod if its row says so (`DraftAnimal.shod`). The shipped working horses are not: a day's work on
+paving never wears an unshod hoof short.
+
+## Authoring a place's footing
+
+- List the hazards in the place's `props:`. The commons (`/stuff/thing/footing/`) has a loose cobble, a curb, a root,
+  a step down, wet stone, ice and a spill; a place that is worse or kinder extends one and states its `difficulty`.
+- ⭐ **Say it so it can be read first.** `look floor` says what lies there, while it lies there; a hazard nobody could
+  have read is a trap.
+- State a `presence` for what comes and goes. Such a piece is fixed in place: nobody pockets what is only sometimes
+  there.
+- A `difficulty` that the worst issued pair clears at a walk in the dark is a street's. Over 1 it puts a sober walker
+  down by day.
+
+⭐ **The launch world's footing** is light on purpose, and pinned beside the content
+(`test-fixtures/src/launch/__tests__/footing.test.ts`): the lounge and Saxonberg list none. Market Street
+lists one loose cobble and the wet stone, at `difficulty` 0.44 and 0.65, so that somebody sober who WALKS in
+the shoes they were issued clears both in any light, the lamps out included; a run in the dark, or in drink,
+may not. Dave's Bar lists a broken bottle (a quarter of the six-hour watches) and a spill (a third). Any shoe
+turns the glass; it cuts a bare foot and is on nobody's record. Pieces with a `presence` are fixed in place:
+nobody pockets what is only sometimes there. The commons' own rows are harder (a loose cobble is 0.7), for a
+place that means it.
+
+## Dials
+
+`footing.*`, in the platform pack's `content/settings/body/footing.yaml`, each with what it comes to in metres or
+steps, and read at use.
+
+## Cost
+
+Every own-power crossing of every body runs `tread` once and `stepClears` once for each hazard in the place, so each
+reads what is on the foot once and asks the rest only of what is there. A shoe's pinch is measured when what is on
+the foot, its cut or the foot itself changes. `Mobile.crossing.bench.test.ts` and `Wearable.fit.bench.test.ts`
+(`pnpm test:gym`) print the cost.
+
+## Staging it in a drive
+
+| state | how |
+|---|---|
+| a body's height and foot | `testharness body-measure <body> <stature> <foot>`, or the wire harness's `measure` |
+| a garment of a size, in hand | `testharness garment <row> <size>` |
+| a hazard at a spot, and who left it | `testharness hazard <row> here [by <who>]` |
+| calluses | `testharness pool me callus <n>`, after one bare step (which installs the reserve) |
+| wet, ice | `testharness weather-pin` and `air-pin`; the ground follows when the weather next turns, inside six hours |
+| the dark | `testharness light` |
+| a shoe about to be thrown | its `setSeat`, through an `eval` on the testbed |
