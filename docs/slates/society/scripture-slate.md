@@ -27,6 +27,14 @@ to show."*
   story of all of it and if it can't we're doing it wrong."* Invent the beasts, goods and laws a story needs; they become
   content to build.
 - **Lean on the real trades** (ranching, farming and the rest), so a story has mechanics its tropes can map onto.
+- ⭐⭐ **A wizard is not a magic user [the owner, 2026-12-27].** Both have a place in scripture, and they stand for
+  different things:
+  - **A wizard acts from outside the fiction.** *"they can literally will any law into reality through the stroke of a pen
+    if they have been empaneled with authority over that extent. they can even act outside of their extent, that's within
+    their powers but higher law strictly forbids it and you can lose your status as a wizard if the archwizards so will
+    it."* A wizard **writes** a thing, and it is so. It costs no thaums; it answers to law.
+  - **A mage** (a spellcaster) works inside the world, by mana, and pays in thaums. If a mage loses the gift, the cause is
+    mana or the physics of magic, never a wizard's rule.
 - **It is allowed to be imperfect**, as the Bible is. ⚠ What needs care is the owner's point: *"one thing we have that
   the bible doesn't is a durable record so we can go places it can't."* That bears on *The Names*, where the deeds are
   real people's.
@@ -147,8 +155,8 @@ The spring flows and the law is one line long. Anyone who disagrees walks over t
 
 ### ⭐ The scripture: The Book of Tirzah, called The Wandering, chapter 5 **[APPROVED 2026-12-27: the owner, "this is good"; put into the NIV's register at their word]**
 
-> **1** By that time there was a sun, because Tirzah had asked for one. Every household went over a hill until it could
-> not hear the others. They called this freedom, and it was.
+> **1** By that time there was a sun, because Tirzah had asked a wizard for one, and he had written it. Every household
+> went over a hill until it could not hear the others. They called this freedom, and it was.
 > **2** Each household kept a drake, one of the small kind. It lies in the hearth and eats two stone of coal a week, and
 > it must be turned.
 > **3** You may put its dung on your barley, but not in the first year.
@@ -160,7 +168,7 @@ The spring flows and the law is one line long. Anyone who disagrees walks over t
 > **8** The elves to the south said, "She is a private person. Besides, we are in mourning." They were in mourning for a
 > tree.
 > **9** The trolls to the east said, "Surely someone has gone by now," and they meant it kindly.
-> **10** In the west there was a wizard. He looked at the house from far away by his art, at a cost of thirty thaums. He
+> **10** In the west there was a mage. He looked at the house from far away by his art, at a cost of thirty thaums. He
 > saw everything that was in it, and he wrote it down.
 > **11** For three days they all watched that part of the sky.
 > **12** On the fourth day Zebulun came over the snow. He had walked eleven leagues, and a halfling's league is a long
@@ -170,14 +178,15 @@ The spring flows and the law is one line long. Anyone who disagrees walks over t
 > smoke.
 > **15** "How did you know that no one had come?" she asked.
 > **16** He answered, "I know what it sounds like when everyone thinks it's everyone else."
-> **17** In the spring the wizard came with what he had written, and every word of it was true.
+> **17** In the spring the mage came with what he had written, and every word of it was true.
 > **18** "You saw this?" said Tirzah. "Yes," he said. "I have it all here."
 > **19** And she fed it to the drake.
 > **20** They kept this: *If you see it, go.*
 
 - **Changed from the skeleton:** the smoke is a kept beast's, so the story stands on ranching (feed, dung, warmth, a
-  death); and **the wizard**, from the owner's point about the durable record: a perfect record of someone freezing to
-  death is not help.
+  death); and **the mage**, from the owner's point about the durable record: a perfect record of someone freezing to
+  death is not help. ⭐ Two people write in this chapter: the wizard writes a sun and there is one; the mage writes down a
+  freezing woman and nothing changes.
 - **A miracle comes with a bill:** magic in scripture states its thaums.
 - **Content it asks for:** the hearth drake, a small kept beast, kin to the pilot's dragon but not a person.
 - **Money is the zorkmid**, the same coin as in the reader's pocket. No second currency.
