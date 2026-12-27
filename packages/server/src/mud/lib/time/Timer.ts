@@ -7,6 +7,7 @@
  */
 
 import type { FieldMeta, MixinConstructor } from '../mixin';
+import { WorldClockApi } from '../../api/worldclock';
 
 /** One span running down. */
 export interface TimerEntry {
@@ -39,7 +40,7 @@ export function TimerMixin<TBase extends MixinConstructor>(Base: TBase) {
     public timerEntries: TimerEntry[] = [];
 
     timers(): readonly TimerEntry[] {
-      const now = Date.now();
+      const now = WorldClockApi.wallNowMs();
       return this.timerEntries.filter((t) => t.dueMs > now).sort((a, b) => a.dueMs - b.dueMs);
     }
 
@@ -47,7 +48,7 @@ export function TimerMixin<TBase extends MixinConstructor>(Base: TBase) {
       if (!Number.isFinite(spanS) || spanS <= 0) {
         throw new RangeError(`Timer.startTimer: a timer needs a span, got ${spanS}`);
       }
-      const entry: TimerEntry = { label, spanS, dueMs: Date.now() + spanS * 1000 };
+      const entry: TimerEntry = { label, spanS, dueMs: WorldClockApi.wallNowMs() + spanS * 1000 };
       this.timerEntries = [...this.timers().filter((t) => t.label !== label), entry];
       return entry;
     }

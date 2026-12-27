@@ -401,6 +401,43 @@ async function advanceWorldClockOnce(
   return { before: body.before as number, after: body.after };
 }
 
+/**
+ * ⭐ **Move the WALL clock** (front-page D7) — what a real deadline reads
+ * (the floor's windows, its votes). Posts `{ wall: <seconds> }` to
+ * `/auth/test-clock`. Nothing fires and nothing is replayed, and the game
+ * clock does not move, so there is no cap and no soak line: `'7 days'` is
+ * a blocking step. The first read after it acts. Memory only — a restart
+ * drops the jump.
+ *
+ * @returns the real instant either side, epoch ms.
+ */
+export async function advanceWallClock(
+  duration: string
+): Promise<{ before: number; after: number }> {
+  const seconds = durationSecondsOf(duration);
+  if (seconds === null || seconds <= 0) {
+    throw new Error(`advanceWallClock('${duration}'): '<n> <second|minute|hour|day|week>s'`);
+  }
+  const res = await postTestRoute('/auth/test-clock', { wall: seconds });
+  const body = (await res.json()) as { before?: number; after?: number; error?: string };
+  if (!res.ok || typeof body.after !== 'number' || typeof body.before !== 'number') {
+    throw new Error(
+      `advanceWallClock('${duration}') failed (${res.status}): ${body.error ?? JSON.stringify(body)}`
+    );
+  }
+  return { before: body.before, after: body.after };
+}
+
+/** The world's real instant now, epoch ms — `Date.now()` plus its wall jumps. */
+export async function wallClockNow(): Promise<number> {
+  const res = await postTestRoute('/auth/test-clock', {});
+  const body = (await res.json()) as { wallNow?: number; error?: string };
+  if (!res.ok || typeof body.wallNow !== 'number') {
+    throw new Error(`wallClockNow() failed (${res.status}): ${body.error ?? JSON.stringify(body)}`);
+  }
+  return body.wallNow;
+}
+
 /** Game-seconds now, read through the same test-only route. */
 export async function worldClockNow(): Promise<number> {
   const res = await postTestRoute('/auth/test-clock', {});
@@ -1015,8 +1052,17 @@ export async function stopWorld(opts: { graceMs?: number } = {}): Promise<TimedS
  * file that imports the runner's boot or stop, or names the preflight.
  */
 export async function restartWorld(opts: { graceMs?: number; armed?: boolean } = {}): Promise<TimedStop | null> {
+  // ⭐ Real time does not run backwards across a restart (front-page D7): a
+  // world's staged wall jump is memory only, so the restart carries it over —
+  // read before the stop, jumped again after the boot. A world that answers
+  // no wall read (nothing listening) carries nothing.
+  const wallBefore = listenerPid() === null ? null : await wallClockNow().catch(() => null);
   const stop = await stopWorld(opts);
   process.env.WIRE_SERVER_URL = await bootOwnedWorld({ armed: opts.armed === true });
+  if (wallBefore !== null) {
+    const gapS = Math.ceil((wallBefore - (await wallClockNow())) / 1000);
+    if (gapS > 0) await advanceWallClock(`${gapS} seconds`);
+  }
   return stop;
 }
 

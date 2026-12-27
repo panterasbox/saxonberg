@@ -71,7 +71,7 @@ const BENCH_MAX_AHEAD_MS = 3 * 60 * 60 * 1000;
 /** What a bench sign-in may not ask for: a grant, a spawn, a stream, a linked account, an age. */
 const BENCH_REFUSED = [
   'wizard', 'offices', 'committees', 'parcels', 'vacate',
-  'streamer', 'linked', 'accountAgeS', 'startLocation',
+  'streamer', 'linked', 'accountAgeS', 'startLocation', 'over13',
 ] as const;
 
 export class TestAuthRoutes {
@@ -206,6 +206,7 @@ export class TestAuthRoutes {
           character?: unknown;
           accountAgeS?: unknown;
           vacate?: unknown;
+          over13?: unknown;
           surname?: unknown;
           name?: unknown;
         }
@@ -313,6 +314,9 @@ export class TestAuthRoutes {
       ...(index(body?.character) ? { character: body.character } : {}),
       ...(ageOk(body?.accountAgeS) ? { accountAgeS: body.accountAgeS } : {}),
       ...(Array.isArray(vacate) ? { vacate: vacate as string[] } : {}),
+      // ⭐ `over13: false` stages an account made before the age question
+      // (front-page D13); anything else answers 13 or older.
+      ...(body?.over13 === false ? { over13: false } : {}),
     };
 
     void TestHooks.authenticate(
@@ -393,6 +397,12 @@ export class TestAuthRoutes {
         application,
         handle,
         (err, user) => {
+          // A new person who has not answered (front-page D85): back to the
+          // page's question, no account made — as a provider's callback does.
+          if (!err && !user) {
+            AuthRoutes.finishUnanswered(res, req.query.popup === '1');
+            return;
+          }
           if (err || !user) {
             console.error('TestAuthRoutes: test-return failed:', err);
             res.status(500).json({ error: 'test-return failed' });
@@ -404,10 +414,20 @@ export class TestAuthRoutes {
               res.status(500).json({ error: 'session establishment failed' });
               return;
             }
-            AuthRoutes.finishSignIn(res, provider);
+            // ⭐ `popup=1` (front-page D16): the walk's popup comes back the
+            // way a provider's popup does, its flag riding the return.
+            AuthRoutes.finishSignIn(res, provider, req.query.popup === '1');
           });
         },
-        withCharacter
+        withCharacter,
+        undefined,
+        false,
+        [],
+        [],
+        [],
+        false,
+        {},
+        { unanswered: req.query.over13 !== '1' }
       );
     });
 
@@ -421,15 +441,31 @@ export class TestAuthRoutes {
         return;
       }
       const body = req.body as
-        | { advance?: unknown; soak?: unknown }
+        | { advance?: unknown; soak?: unknown; wall?: unknown }
         | undefined;
       const advance = body?.advance;
+      // ⭐ `wall` moves the WALL clock (front-page D7) — seconds, no cap:
+      // nothing fires, the game clock stays. Never with `advance`.
+      if (body?.wall !== undefined) {
+        const wall = body.wall;
+        if (typeof wall !== 'number' || !Number.isFinite(wall) || wall <= 0 || advance !== undefined) {
+          res.status(400).json({ error: 'wall must be a positive number of seconds, alone' });
+          return;
+        }
+        try {
+          res.json(TestHooks.advanceWallClock(wall));
+        } catch (err) {
+          console.error('TestAuthRoutes: test-clock wall failed:', err);
+          res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+        }
+        return;
+      }
       // No `advance` is a pure READ, which is what a drive uses to
       // assert the jump landed — and, with `scale`, to turn a game span
-      // into the real wait it takes.
+      // into the real wait it takes; `wallNow` is the wall clock's read.
       if (advance === undefined) {
         try {
-          res.json({ now: TestHooks.clockNow(), scale: TestHooks.clockScale() });
+          res.json({ now: TestHooks.clockNow(), scale: TestHooks.clockScale(), wallNow: TestHooks.wallNow() });
         } catch (err) {
           console.error('TestAuthRoutes: test-clock read failed:', err);
           res.status(500).json({ error: String(err) });

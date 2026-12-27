@@ -15,6 +15,8 @@ dist
 .git
 .gitignore
 docs
+# …but the policy pages: the front page serves them (front-page D27).
+!docs/policies
 public
 deploy
 .gitlab-ci.yml

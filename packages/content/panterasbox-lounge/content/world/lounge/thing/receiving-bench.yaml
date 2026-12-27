@@ -1,0 +1,4 @@
+# ⭐ Dave's Bar's own receiving bench (front-page D34): where its orders
+# land, cleared onto the rail by the head bartender every beat. Its own
+# path, for the board's reason: a supply gig names its destination by path.
+extends: /trade/haulage/thing/receiving-bench

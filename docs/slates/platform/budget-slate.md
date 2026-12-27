@@ -1,9 +1,9 @@
 # Budget — the game keeps its own books
 
-> **Status: UNBUILT** — design surface, 2026-09-04; not yet scoped to a build. The record today is a
-> credit card statement.
-> **Left:** the authored journal → generated export → runtime reads architecture · the chart of
-> accounts by office · the runtime as a producer of cost data (inference) · where the books live
+> **Status: PARTIAL** — design surface, 2026-09-04. **Shipped by the front-page build (MR !927, 2026-12):** the
+> journal, the generated export and its gate, the runtime read, the `books` skill, and December's estimate →
+> [books.md](../../subsystems/books.md).
+> **Left:** booking the first real invoices (the owner's, with the skill) · the chart by office · the runtime as a producer of cost data (inference) · where the books live
 > and who may read them · the runtime surface · cash or accrual · surviving incorporation
 > **Size:** a build — not yet scoped
 > ⭐ **Started sooner (the owner, 2026-11-20):** the front page's Fund line reads these books — the

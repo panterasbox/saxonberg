@@ -129,8 +129,6 @@ function fromBackend(app: Application) {
   return {
     findOrCreateUserFromProvider: (...a: Parameters<Application['findOrCreateUserFromProvider']>) =>
       edge(() => app.findOrCreateUserFromProvider(...a)),
-    findOrCreateUserFromGoogle: (...a: Parameters<Application['findOrCreateUserFromGoogle']>) =>
-      edge(() => app.findOrCreateUserFromGoogle(...a)),
   };
 }
 
@@ -399,7 +397,7 @@ describe('Application', () => {
     });
   });
 
-  describe('findOrCreateUserFromGoogle', () => {
+  describe('findOrCreateUserFromProvider (google)', () => {
     function pmStubs(): {
       finds: Array<{ collection: string; query: unknown }>;
       saves: Array<{ collection: string; doc: unknown }>;
@@ -459,7 +457,7 @@ describe('Application', () => {
         this._id = 'user-id';
       });
 
-      const id = await fromBackend(app).findOrCreateUserFromGoogle(fakeProfile());
+      const id = await fromBackend(app).findOrCreateUserFromProvider('google', fakeProfile(), undefined, true);
 
       expect(id).toBe('user-id');
       expect(saved).toHaveLength(1);
@@ -484,10 +482,11 @@ describe('Application', () => {
         displayName: 'Old Name',
       });
       const { saved } = linkStubs([existing]);
-      vi.spyOn(User, 'findById').mockResolvedValue({ _id: 'user-existing' } as never);
+      vi.spyOn(User, 'findById').mockResolvedValue(Object.assign(new User(), { _id: 'user-existing' }) as never);
       const userSave = vi.spyOn(User.prototype, 'save');
 
-      const result = await fromBackend(app).findOrCreateUserFromGoogle(fakeProfile());
+      // An existing account signs in with no answer, and is not written.
+      const result = await fromBackend(app).findOrCreateUserFromProvider('google', fakeProfile());
 
       expect(result).toBe('user-existing');
       expect(saved).toEqual([existing]);
@@ -500,7 +499,7 @@ describe('Application', () => {
       pmStubs();
       vi.spyOn(AccountLink, 'find').mockRejectedValue(new Error('db unavailable'));
       await expect(
-        fromBackend(app).findOrCreateUserFromGoogle(fakeProfile()),
+        fromBackend(app).findOrCreateUserFromProvider('google', fakeProfile(), undefined, true),
       ).rejects.toThrow(/db unavailable/);
     });
 
@@ -519,7 +518,7 @@ describe('Application', () => {
         .mockResolvedValue(undefined as never);
 
       await expect(
-        fromBackend(app).findOrCreateUserFromGoogle(fakeProfile()),
+        fromBackend(app).findOrCreateUserFromProvider('google', fakeProfile(), undefined, true),
       ).resolves.toBeDefined();
       // Zero avatars minted; no per-character template forked.
       expect(tmplSave).not.toHaveBeenCalled();

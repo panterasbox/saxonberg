@@ -15,6 +15,19 @@ escrow so the money is real: carry this there, watch that place for two
 hours, clean this room. Whoever posts says what has to be true, and the game
 checks it when you turn the gig in.
 
+## When a house is short of something {#orders}
+
+A house that runs low posts an **order**: so much of a good, brought to its
+receiving bench, for a price. Anyone can fill it, and how you came by the
+goods is your business. Buy them, grow them or make them.
+
+If the goods can be had from a supplier, the house also keeps one
+**courier** gig open for as long as it needs anything fetched. You don't
+claim either one. Buy what's wanted from that supplier, set it on the
+bench, and `job complete <#>` the order at the board. You're paid for the
+goods, and the courier's pay comes with it. Bring goods from anywhere else
+and you're paid for the goods alone.
+
 ## Numbers belong to the board {#numbers}
 
 Each board numbers its own gigs: *gig 3* is the third posted at that board.

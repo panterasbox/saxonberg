@@ -48,6 +48,7 @@
  * tests/standing-make-play.dirty.wire.test.ts` (from packages/wire).
  */
 
+import { existsSync } from 'node:fs';
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
 import {
   Session,
@@ -292,7 +293,11 @@ async function davesTicket(s: Session): Promise<void> {
   expect(fetched, fetched).toMatch(/Dave comes out from the back\./);
   expect((await say(s, 'talk dave')).r.status).toBe('ok');
   await choose(s, /Looking for work\?/);
-  const handed = squash(await s.listen(6_000));
+  // His answer too comes when he gets to it: listen until he hands it over (≤ 60 s).
+  let handed = '';
+  for (let i = 0; i < 15 && !handed.includes("On the house. Don't get lost."); i++) {
+    handed += ` ${squash(await s.listen(4_000, { sinceDrain: true }))}`;
+  }
   expect(handed, handed).toContain("On the house. Don't get lost.");
 }
 
@@ -325,7 +330,7 @@ async function joinGuild(s: Session, where: string): Promise<void> {
   const n = /(\d+) Moderators' Guild — by the Moderators' Guild/.exec(ads)?.[1];
   expect(n, ads).toBeDefined();
   const applied = await applyWith(s, `job apply ${n}`, GUILD_ANSWERS);
-  expect(applied.text, applied.text).toContain("Applied to join the Moderators' Guild.");
+  expect(applied.text, applied.text).toMatch(/Your application \d+ to the Moderators' Guild is filed\./);
   const founder = await founderAt(where);
   expectOk(await s.cmd('introduce'));
   const admitted = await say(founder, `house appoint ${nameOf(s)} to member at moderators`);
@@ -456,6 +461,12 @@ let lastCount = '';
 const before: Record<string, string> = {};
 
 beforeAll(async () => {
+  // Make's draw credits git authors from a generated, uncommitted file; with
+  // none, steps 12, 14 and 17 find an author with no Make at all.
+  expect(
+    existsSync(new URL('../../server/.generated/authorship.json', import.meta.url)),
+    'this worktree has no authorship projection — run `pnpm gen:authorship` first (about six minutes)',
+  ).toBe(true);
   // The PM's seat back with its holder, whoever a dirty world left in it.
   o = await founderAt(BAR, { vacate: ['prime-minister'] });
   await o.cmd('testharness sanction-clock clear');
@@ -612,15 +623,27 @@ suite('standing — Make and Play: the blocking drive', () => {
     await advanceWorldClock('2 hours');
     // The lapse is found on a touch (`expireStale`): the poster reads the board.
     // ⚠ After a jump the world is busy bringing places current: a long reply window.
-    await b.cmd('job', { timeoutMs: 240_000 });
+    // B is rested first (a body asleep reads no board), and the read must have worked.
+    await rested(nameOf(b));
+    const read = await b.cmd('job', { timeoutMs: 240_000 });
+    const board = squash(await read.said());
+    note(`7 board (A's claim was [${run.id}]): ${read.status} · ${flat(board).slice(0, 240)}`);
+    expect(read.status, board).toBe('ok');
+    // The claim lapsed: A's own run is back on the board, unclaimed.
+    expect(board, `[${run.id}] is open again: ${board}`).toMatch(new RegExp(`\\[${run.id}\\][^\\[]*unclaimed`));
     expectOk(await f.cmd('testharness setting contract.claimExpiryGameHours 48'));
     a = await Session.open(handle, { startLocation: PLAZA });
     open.set(handle, a);
-    const arrival = squash(a.arrival());
+    const lapsed = new RegExp(`The run for ${esc(nameOf(b))} lapsed while you were away; the escrow went back to (?:them|him|her)\\. No harm done\\.`);
+    // ⚠ The notice is the last thing an entry says, behind several reads, and
+    // the world is busy after the jump: `arrival()` keeps only what came
+    // before the socket's first quiet, so this reads the whole entry, then listens.
+    let arrival = squash(a.entered());
+    for (let i = 0; i < 30 && !lapsed.test(arrival); i++) {
+      arrival = squash(`${arrival} ${await a.listen(2_000, { sinceDrain: true })}`);
+    }
     note(`7 sign-in: ${flat(arrival).slice(-240)}`);
-    expect(arrival, arrival).toMatch(
-      new RegExp(`The run for ${esc(nameOf(b))} lapsed while you were away; the escrow went back to (?:them|him|her)\\. No harm done\\.`),
-    );
+    expect(arrival, arrival).toMatch(lapsed);
     const standing = (await say(a, 'standing')).text;
     // No new debt: what step 6 left (fading), never more.
     expect(debtOf(standing), standing).toBeLessThanOrEqual(debtAfter6);
@@ -1003,10 +1026,11 @@ suite('standing — Make and Play: the blocking drive', () => {
     expect(mine, mine).toMatch(/Dave's Bar found +\+2/);
   }, 120_000);
 
-  it('step 21 [short · player] — prices: a pint at the bar is 3z, a coffee 1z; the bartender\'s shift pays 1z a game-hour', async () => {
+  it('step 21 [short · player] — prices: a pint at the bar is 3z, a coffee 1z; the bar offers a player no seat', async () => {
     b = await at(bHandle, BAR, { characters: 2, character: 0 });
     const look = (await say(b, 'look')).text;
-    expect(look, look).toContain('HELP WANTED — bartender, 1 zorkmid a game-hour');
+    // No player seats at the bar (front-page D82; owner, 2026-12-25).
+    expect(look, look).not.toContain('HELP WANTED — bartender');
     const pint = await say(b, 'order pint', 1_200);
     note(`21 pint: ${flat(pint.text)}`);
     expectOk(pint.r);
@@ -1016,7 +1040,7 @@ suite('standing — Make and Play: the blocking drive', () => {
     expectOk(coffee.r);
     expect(coffee.text, coffee.text).toMatch(/That's 1 zorkmid\.|\(1 zorkmid\)/);
     const ads = (await say(b, 'job ads')).text;
-    expect(ads, ads).toMatch(/bartender — Dave's Bar: hires on the spot · 1 zorkmid a game-hour/);
+    expect(ads, ads).not.toMatch(/bartender — Dave's Bar/);
   }, 180_000);
 
   /** What a command answered, and nothing the room said meanwhile (an NPC's chatter). */

@@ -407,7 +407,12 @@ export default class OfficeRegistry extends OfficeRegistryBase {
     if (!office) return { kind: 'unknown', office: OfficeCatalogue.pathOf(officeRef) ?? officeRef };
     const path = office.getPath();
     const holder = await this.seatedHolder(office);
-    if (holder !== null) return { kind: 'seated', office: path, holderPlayerId: holder };
+    if (holder !== null) {
+      // ⭐ The founder default (no hand-off row): the seat is held *acting*
+      // (front-page W7 — the masthead's *Acting Prime Minister*).
+      const byDefault = path === PRIME_MINISTER_PATH && office.getElectedIn() === null && !(await this.handedOff(office));
+      return { kind: 'seated', office: path, holderPlayerId: holder, ...(byDefault ? { byDefault: true as const } : {}) };
+    }
     return { kind: 'vacant', office: path, dutiesWith: (await this.bearersOf(office))[0]?.ref ?? null };
   }
 
@@ -446,6 +451,12 @@ export default class OfficeRegistry extends OfficeRegistryBase {
     const row = await OfficeHolder.findByPath(office.getPath());
     if (row && row.holderId.length > 0) return row.holderId;
     return office.getPath() === PRIME_MINISTER_PATH ? this.founderSeatHolder() : null;
+  }
+
+  /** Whether a holder row seats the office (a hand-off), as opposed to the founder default. */
+  private async handedOff(office: Office): Promise<boolean> {
+    const row = await OfficeHolder.findByPath(office.getPath());
+    return row !== null && row.holderId.length > 0;
   }
 
   /** The player holding a body's seat, or null while it is vacant (the body's own record — `FloorApi.seatHolder`). */

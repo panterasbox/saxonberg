@@ -139,8 +139,8 @@ is one. Each keeps its own entries, persisted; none arms anything or tells anybo
 
 | Mixin | keeps | in |
 |---|---|---|
-| `TimerMixin` | spans running down, each by a label and the moment it is due | real seconds, so one falls due while nobody is here |
-| `StopwatchMixin` | one hand and its laps | real seconds |
+| `TimerMixin` | spans running down, each by a label and the moment it is due | real seconds (`WorldClockApi.wallNowMs`), so one falls due while nobody is here |
+| `StopwatchMixin` | one hand and its laps | real seconds, by the same read |
 | `AlarmMixin` | hours it is set for, once or daily | the game day |
 
 `Hourglass` is a timer of one `intervalS`, whatever it is asked for; `Stopwatch` a stopwatch and nothing else;

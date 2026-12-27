@@ -58,7 +58,7 @@ import type {
   SettlementReceipt,
 } from '../../../api/banking';
 import { WorldClockApi } from '../../../api/worldclock';
-import type { FrontAd, FrontEmployer, FrontGuild, FrontHiring, RuntimeDiagnostic } from '@saxonberg/types';
+import type { FrontEmployer, FrontGuild, FrontHiring, FrontPlayGig, FrontPlayList, RuntimeDiagnostic } from '@saxonberg/types';
 import { ContractApi } from '../../../api/contract';
 import { MessageApi } from '../../../api/message';
 import { Mml } from '../../../api/mml';
@@ -303,6 +303,15 @@ function holderBody(identityPath: string): Stuff | null {
 function actingIdentity(): string {
   const actor: unknown = ExecutionContextApi.getActor();
   return actor instanceof Stuff ? (actor.getIdentityPath() ?? '') : '';
+}
+
+/**
+ * ⭐ The `negotiated` fact a hiring line carries (front-page D19, G6): `yes`
+ * when the seat pays at a rate agreed when you're hired, and nothing
+ * otherwise — so the clause rides only those seats' lines.
+ */
+function negotiatedFact(seat: Position | undefined): { negotiated?: string } {
+  return seat?.basis() === 'negotiated' ? { negotiated: 'yes' } : {};
 }
 
 /**
@@ -2799,6 +2808,7 @@ export class EmploymentLogic extends ApiLogic {
     const nowRaw = now.rawValue();
     for (const business of this.allBusinesses()) {
       this.tickBusiness(business, date, nowRaw);
+      this.standUpHouse(business);
       // The closed sign — an async read of the snapshot clocks, written
       // back onto the house for the sync reads (counters, the book).
       void closedSignImpl(business).catch((err) =>
@@ -2834,6 +2844,26 @@ export class EmploymentLogic extends ApiLogic {
   private shiftStations = new Map<string, { slot: number; at: string }>();
   /** Off-shift rounds parked since this process started (the restart re-park). */
   private parkedOff = new Set<string>();
+
+  /** The houses whose stand-up asked for their opening advance this process. */
+  private stoodUp = new Set<string>();
+
+  /**
+   * ⭐ A house that is lent an opening advance opens its account at its first
+   * roster pass (front-page D31): the read that asks for the advance, and so
+   * posts the house's opening orders — at boot, with nobody inside, rather
+   * than at whatever first touches the account. Once per process; the
+   * advance's own once-test makes every later stand-up (a restart) a no-op,
+   * and a treasury that cannot lend it yet is asked again at the next touch.
+   */
+  private standUpHouse(business: BusinessStuff): void {
+    const path = business.getOrganizationPath();
+    if (!path || this.stoodUp.has(path) || business.getOpeningAdvance() <= 0) return;
+    this.stoodUp.add(path);
+    void operatingAccountOfImpl(business).catch((err) =>
+      console.error(`EmploymentLogic: ${path} could not open its account at its stand-up`, err),
+    );
+  }
 
   /** Rounds whose hand is being fetched to a stop — one load at a time. */
   private fetching = new Set<string>();
@@ -3222,7 +3252,11 @@ export class EmploymentLogic extends ApiLogic {
         words.membership ? 'hiring-admitted-notice' : 'hiring-appointed-notice',
         words.membership
           ? { organization: words.organizationLabel }
-          : { position: words.noun, organization: words.organizationLabel },
+          : {
+              position: words.noun,
+              organization: words.organizationLabel,
+              ...negotiatedFact(organization.getPosition(positionKey)),
+            },
       );
       if (worded !== null) MessageApi.scene(body).topic(worded.topic).toSelf(worded.line).send();
     }
@@ -3643,7 +3677,7 @@ export class EmploymentLogic extends ApiLogic {
         ok: false,
         kind: 'members',
         reason: 'hiring-through-guild',
-        facts: { ...facts, guild: via.guild, ...(ad !== null ? { ad } : {}) },
+        facts: { ...facts, guild: via.guild, ...(ad !== null ? { ad } : {}), ...negotiatedFact(position) },
       };
     }
     const ads = via?.kind === 'ads' ? via.ads : [];
@@ -4422,7 +4456,7 @@ export class EmploymentLogic extends ApiLogic {
           seat?.membership ? 'hiring-admitted-notice' : 'hiring-appointed-notice',
           seat?.membership
             ? { organization: words.organizationLabel }
-            : { position: words.noun, organization: words.organizationLabel },
+            : { position: words.noun, organization: words.organizationLabel, ...negotiatedFact(seat) },
         );
       }
     }
@@ -4650,7 +4684,6 @@ export class EmploymentLogic extends ApiLogic {
     ads.sort((a, b) => a.ad.title.localeCompare(b.ad.title) || a.path.localeCompare(b.path));
 
     const guilds: FrontGuild[] = [];
-    const also: FrontAd[] = [];
     // G14: open while one of its agreed jobs has an opening (D8's jobs).
     const isOpen = async (path: string): Promise<boolean> => {
       const read = await agreedJobs(path).catch(() => null);
@@ -4663,20 +4696,45 @@ export class EmploymentLogic extends ApiLogic {
       if (posterOrg && seat && seat.ads.includes(path)) {
         // D15 step 3: a guild box for the guild's own open ad.
         if (await isOpen(path)) guilds.push(await this.guildBox(posterOrg, seat, path));
-        continue;
       }
-      // D15 step 4 / B-D2: the first three others, by title — loading
-      // stops at the third.
-      if (also.length >= 3 || !(await isOpen(path))) continue;
-      // *Where* is the poster's name, or nothing when the ad is out of the
-      // fiction (the page reads *out of the fiction*) — G16: read from
-      // anywhere, with its poster agreeing (G13, the board's own test).
-      const out =
-        ad.readFromAnywhere() && poster !== null && MixinApi.isPublisher(poster) && poster.getRealm() === 'ooc';
-      const where = posterOrg ? EmploymentApi.organizationLabel(posterOrg) : ad.postedBy;
-      also.push({ title: ad.title, ...(out ? {} : { where }), path });
     }
-    return guilds.length === 0 && also.length === 0 ? null : { guilds, also };
+    return guilds.length === 0 ? null : { guilds };
+  }
+
+  /** See {@link EmploymentApi.frontGigs}. */
+  @CallSecurity(EmploymentApiCallers)
+  public async frontGigs(limit: number): Promise<FrontPlayList<FrontPlayGig>> {
+    // ⭐ Play's gigs (front-page D81 — *goods and gigs, any house*): every
+    // live house's open PAID seats, read off the same `openings()` the
+    // help-wanted sign derives (headcount − holders) — nothing stored,
+    // nothing new. A seat hired from a guild is Make's (the Labor House
+    // lists it), and a reviewed seat no ad names has no way in, so neither
+    // is Play's. P36: the live houses (the mixin index the roster tick
+    // reads) and their seats — never the world.
+    const found: { gig: FrontPlayGig; figure: number }[] = [];
+    for (const house of this.allBusinesses()) {
+      if (house.isClosed()) continue;
+      for (const opening of house.openings()) {
+        const seat = opening.position;
+        if (!seat.isPaid()) continue;
+        const via = await viaOf(house, seat, house.hiringModeOf(seat.key));
+        if (via?.kind === 'guild' || (via?.kind === 'ads' && via.ads.length === 0)) continue;
+        const basis = seat.basis();
+        // Highest pay first: the seat's own figure (a wage, a piece rate);
+        // a rate agreed at hire or a share has none, so it sorts after.
+        const figure = basis === 'time' ? seat.wageRate : basis === 'per-settlement' ? (seat.compensation?.rate ?? 0) : 0;
+        found.push({
+          gig: {
+            words: GrammarApi.cap(nounOf(seat).replace(/-/g, ' ')),
+            house: opening.houseLabel || EmploymentApi.organizationLabel(house),
+            pay: seat.payPhrase(),
+          },
+          figure,
+        });
+      }
+    }
+    found.sort((a, b) => b.figure - a.figure || a.gig.house.localeCompare(b.gig.house) || a.gig.words.localeCompare(b.gig.words));
+    return { rows: found.slice(0, Math.max(0, limit)).map((f) => f.gig), total: found.length };
   }
 
   /**
@@ -4698,8 +4756,8 @@ export class EmploymentLogic extends ApiLogic {
         seat: nounOf(hires),
         filled: (await this.membersOf(employer, hires)).length,
         ...(hires.headcount !== undefined ? { of: hires.headcount } : {}),
-        ...(hires.label !== '' ? { line: hires.label } : {}),
-        paid: hires.wageRate > 0,
+        ...(hires.summary ? { line: hires.summary } : {}),
+        paid: hires.isPaid(),
       });
     }
     const description = guild.getDescription();
@@ -4707,7 +4765,7 @@ export class EmploymentLogic extends ApiLogic {
       name: EmploymentApi.organizationLabel(guild),
       ...(description !== '' ? { description } : {}),
       members: (await this.membersOf(guild, seat)).length,
-      paid: seat.wageRate > 0,
+      paid: seat.isPaid(),
       ad: adPath,
       employers,
     };

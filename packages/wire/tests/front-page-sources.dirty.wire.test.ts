@@ -6,7 +6,7 @@
  *
  *  1  instant · player — the anonymous reads answer alone, set no cookie
  *  2  instant · staged — the founder, two characters, no hand-off: the
- *     MASTHEAD is the FIRST character, *Prime Minister* (never "Acting"), wearing the
+ *     MASTHEAD is the FIRST character, *Acting Prime Minister* (front-page D69), wearing the
  *     avatar it chose (a URL refused); the show names its host only; no
  *     credential in any anonymous body or in `office list`
  *  3  instant · player — at character select, `play <id> --compact`
@@ -73,7 +73,7 @@ interface Front {
   masthead?: Host;
   show?: { name: string; schedule?: string; nextShowAt?: number; host?: Host };
   events?: Array<{ headline: string; date: string; atMs?: number }>;
-  links?: { discord?: string; publicRecord?: string; privacy?: string };
+  links?: { discord?: string; publicRecord?: string };
 }
 
 /**
@@ -213,7 +213,7 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     // the seats default — set by whichever founder character holds them
     // now — and then the first character the Compact one again.
     for (const s of [founder0, founder1]) {
-      for (const k of ['stream.featuredProgram', 'front.discordUrl', 'front.privacyUrl', 'front.publicRecordUrl']) {
+      for (const k of ['stream.featuredProgram', 'front.discordUrl', 'front.publicRecordUrl']) {
         await s?.cmd(`config ${k} ""`).catch(() => undefined);
       }
     }
@@ -265,7 +265,7 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     const page = await front();
     expect(page.show?.name).toBe(PROGRAM);
     // ⭐ The seat is the masthead's (top of the page); the show names its host only.
-    expect(page.masthead, JSON.stringify(page)).toEqual({ name: 'founder', seat: 'Prime Minister' });
+    expect(page.masthead, JSON.stringify(page)).toEqual({ name: 'founder', seat: 'Prime Minister', acting: true });
     expect(page.show?.host, JSON.stringify(page.show)).toEqual({ name: 'founder' });
     // The avatar is the character's own (`player avatar`, a media key only).
     const url = await founder0.cmd('player avatar https://tracker.example/me.png');
@@ -292,7 +292,7 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     const page3 = await front();
     const host = page3.masthead;
     // The avatar was the FIRST character's: it does not follow the seat to the second.
-    expect(host).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister' });
+    expect(host).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister', acting: true });
     expect(page3.show?.host).toEqual({ name: FOUNDER_SECOND });
     // `player show` in the game says the same, on the other character.
     const shown = plain(await founder0.prose('player show'));
@@ -327,19 +327,23 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     const mainId = await idOf(holder0, holderHandle);
 
     // The Prime Minister's seat is elected (archive D5): the hand-off is to
-    // an executive seat the PM appoints.
-    const refused = await founder0.cmd(`office assign @${altId} archivist`);
+    // an executive seat the PM appoints. ⚠ The PM since step 3 is the
+    // founder's SECOND character (the seat follows the Compact character):
+    // the first holds no office, so it would be refused office-not-appointer
+    // before the target is read.
+    const pm = founder1!;
+    const refused = await pm.cmd(`office assign @${altId} archivist`);
     expect(reasonOf(refused), JSON.stringify(refused.notes)).toBe('office-needs-compact-character');
     // ⛔ The refusal never names the other account's Compact character.
     const refusal = plain(await refused.said()).split(`${holderHandle} Second`).join('');
     expect(refusal, refusal).not.toContain(holderHandle);
 
-    expectOk(await founder0.cmd(`office assign @${mainId} archivist`));
+    expectOk(await pm.cmd(`office assign @${mainId} archivist`));
     const page5 = await front();
     const host = page5.masthead;
     expect(page5.show?.host?.name).toBe(FOUNDER_SECOND);
     // The masthead is the Prime Minister's, and stays so.
-    expect(host).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister' });
+    expect(host).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister', acting: true });
     const listed = plain(await founder0.prose('office list'));
     expect(listed).toMatch(new RegExp(`Archivist \\[executive/statute\\] — ${holderName0}`));
     note(`5 green: refused office-needs-compact-character; the Archivist seated; masthead still ${JSON.stringify(host)}`);
@@ -357,9 +361,9 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     const stillThere = await altPlayer.session.cmd('look');
     expect(JSON.stringify(stillThere.notes), 'still at the roster').toContain('unknown-verb');
     altPlayer.session.close();
-    expectOk(await founder0.cmd('office vacate archivist'));
+    expectOk(await founder1!.cmd('office vacate archivist')); // the Prime Minister (step 5)
     expectOk(await holder1.cmd('player compact'));
-    expect((await front()).masthead).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister' });
+    expect((await front()).masthead).toEqual({ name: FOUNDER_SECOND, seat: 'Prime Minister', acting: true });
     holder0.close();
     holder1.close();
     note('6 green: compact-seated while seated (player compact; play --compact stayed at the roster); accepted after vacate');
@@ -463,15 +467,14 @@ suite('front-page sources — the host, the voice, the calendar, the footer', ()
     note(`9 green: event gone at +1 s; show rolled to ${new Date(next).toISOString()}`);
   }, 120_000);
 
-  it('step 13 [instant · staged] — Discord and Privacy set appear in the footer; the public record unset does not', async () => {
+  it('step 13 [instant · staged] — Discord set appears in the footer; the public record unset does not (front.privacyUrl retired, front-page W4)', async () => {
     // The founder's Compact character (the second, since step 3) holds the
     // default seats now — the first holds none, and a setting is the
     // Prime Minister's (offices seat characters, never accounts).
     founder0 = await Session.open('founder', { startLocation: PLAZA, characters: 2, character: 1 });
     expectOk(await founder0.cmd('config front.discordUrl https://discord.gg/panterasbox'));
-    expectOk(await founder0.cmd('config front.privacyUrl https://example.org/privacy'));
     const links = (await front()).links;
-    expect(links).toEqual({ discord: 'https://discord.gg/panterasbox', privacy: 'https://example.org/privacy' });
+    expect(links).toEqual({ discord: 'https://discord.gg/panterasbox' });
     note(`13 green: ${JSON.stringify(links)}`);
   }, 120_000);
 

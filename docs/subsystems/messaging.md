@@ -486,6 +486,17 @@ not exist yet, which is the only version that keeps working — it is what
 caught `analyze electrical` shipping conductivity, resistance and
 potential through bare `.format()`.
 
+### ⭐ `<when>` — a real instant, in the reader's own zone
+
+`Mml.when(atMs, form)` → `<when at="<epoch ms>" form="civic|entry">words</when>`
+(front-page D4). The words inside are the server's (`Mml.whenWords`, in
+Pacific — the server never learns a reader's zone), so flatten, the record,
+MCP and a wire drive read plain text; the client re-words `at` in the
+reader's zone (`formatWhen`, `client/src/lib/stream/showTime.ts` — the twin;
+the two must agree). `civic` is *Tue Jan 12, 6:00 PM*; `entry` is a
+calendar line's *Tue 2027-01-12 18:00 America/Los_Angeles*. A player may not
+write one.
+
 ### MarkupAugmenter — inline-affordance pipeline
 
 Authored prose (long descriptions, room narration) often wants

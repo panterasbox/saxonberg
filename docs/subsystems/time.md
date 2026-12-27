@@ -398,6 +398,15 @@ see the section at the top:
   (`#rearmHeartbeat` no-ops) so `_advanceForTesting` is the *only*
   driver — no real `setTimeout` can double-fire.
 
+### The real clock — `wallNowMs` (front-page D1)
+
+`WorldClockApi.wallNowMs()` is the one wall-clock read for anything that
+keeps a REAL deadline (the floor's windows and votes). It is `Date.now()`
+plus a test world's jump: `advanceWall(ms)` (`@TestOnly`; `testharness
+wall-advance <dur>`) moves it with nothing fired and no cap, since a real
+deadline acts at the first read past it. Memory only. The two clocks never
+move each other.
+
 ### Activity integration (D5)
 
 `SchedulerApi` (`api/scheduler.ts`) rides game-time. Completion

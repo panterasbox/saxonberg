@@ -1,7 +1,7 @@
 /**
  * Compensation — a Position's pay basis, as data (the arrangement schema:
  * every business model is authored as terms on the arrangement, never a
- * new subsystem). Three bases ship; the fourth (residual) is not a clause
+ * new subsystem). Four bases ship; the fifth (residual) is not a clause
  * at all — it is ownership, the draw (`BankingApi.payDraw`):
  *
  *   - **time** — pay for holding a maintain clause (the shipped wage:
@@ -13,13 +13,18 @@
  *   - **share-of-flow** — a conserved split leg at the moment a flow
  *     moves (commission/royalty — the consignment split, now nameable on
  *     an employment arrangement).
+ *   - **negotiated** — the seat pays, at a rate agreed when you're hired
+ *     (front-page D19; owner: *"the roles are paid; the rate is
+ *     negotiable"*). No figure is authored and nothing settles on its own
+ *     (`settleShiftWageImpl` pays `time` alone); the seat says it pays, and
+ *     its ad and its notices say *the rate is agreed when you're hired*.
  *
  * A value object (the `Position` precedent): plain data + validation, no
  * Stuff.
  */
 
 /** The compensation-basis vocabulary. */
-export const COMP_BASES = ["time", "per-settlement", "share-of-flow"] as const;
+export const COMP_BASES = ["time", "per-settlement", "share-of-flow", "negotiated"] as const;
 
 export type CompBasis = (typeof COMP_BASES)[number];
 

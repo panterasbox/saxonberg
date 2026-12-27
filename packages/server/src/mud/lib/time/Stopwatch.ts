@@ -5,6 +5,7 @@
  */
 
 import type { FieldMeta, MixinConstructor } from '../mixin';
+import { WorldClockApi } from '../../api/worldclock';
 
 export interface Stopwatch {
   isStopwatchRunning(): boolean;
@@ -42,7 +43,7 @@ export function StopwatchMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     stopwatchSeconds(): number {
-      return this.isStopwatchRunning() ? Math.max(0, Date.now() - this.stopwatchFromMs) / 1000 : this.stopwatchRanS;
+      return this.isStopwatchRunning() ? Math.max(0, WorldClockApi.wallNowMs() - this.stopwatchFromMs) / 1000 : this.stopwatchRanS;
     }
 
     laps(): readonly number[] {
@@ -50,7 +51,7 @@ export function StopwatchMixin<TBase extends MixinConstructor>(Base: TBase) {
     }
 
     startStopwatch(): void {
-      this.stopwatchFromMs = Date.now();
+      this.stopwatchFromMs = WorldClockApi.wallNowMs();
       this.stopwatchRanS = 0;
       this.stopwatchLaps = [];
     }

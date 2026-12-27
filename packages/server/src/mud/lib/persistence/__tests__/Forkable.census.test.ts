@@ -44,6 +44,9 @@ const EXPECTED = [
   // The mind build: the level carries in (a shade, a circle body); it comes
   // home only through the shade's handback, never the sandbox merge.
   'Equanimity',
+  // The public calendar: what the character follows, read in a shade or a
+  // circle body and never merged back by the sandbox.
+  'Calendar',
 ].sort();
 
 describe('⭐⭐ an Avatar offers exactly these fork slices', () => {

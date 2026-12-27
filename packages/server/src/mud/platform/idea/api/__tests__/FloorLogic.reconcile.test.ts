@@ -24,6 +24,7 @@ import { Body } from '../../../../lib/governance/Body';
 /** The Compact's body — three houses, each its stock's roll (bodies W9). */
 const COMPACT = new Body('/compact/legislature', {
   name: 'legislature',
+  calendarName: 'the Compact',
   houses: (['capital', 'labor', 'consumer'] as const).map((key) => ({
     key,
     name: `${key} house`,

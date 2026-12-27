@@ -30,7 +30,6 @@ import { StandingApi } from '../standing';
 import { PersistApi } from '../persist';
 import { VoteApi, type OwnedVoteSpec } from '../vote';
 import type { RollRef } from '../../lib/vote/Vote';
-import { Quantity } from '../../lib/quantity';
 import { Document } from '../../lib/persistence/Document';
 import { Collections } from '../../lib/persistence/Collections';
 import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
@@ -97,7 +96,8 @@ describe('the Votes Act 4.4 — by standing', () => {
     vi.stubEnv('SESSION_SECRET', 'votes-act-law-test-secret');
     PersistApi._resetEncryptionKeyForTest();
     nowS = 1_000_000;
-    vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => Quantity.of(nowS, 's'));
+    // The floor's votes run on the WALL clock (front-page D1): `nowS` is a real second.
+    vi.spyOn(WorldClockApi, 'wallNowMs').mockImplementation(() => nowS * 1000);
     vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: unknown) => s instanceof Member) as never);
   });
   afterEach(() => {

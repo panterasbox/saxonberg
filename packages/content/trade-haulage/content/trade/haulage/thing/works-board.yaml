@@ -9,6 +9,7 @@
 # content, and it costs one `props:` line per floor.
 class: /platform/thing/JobBoard
 data:
+  _materialPath: /stuff/idea/material/wood/pine
   shortDescription: works board
   keywords: [works-board, board, jobs, work, slate, works]
   longDescription: >

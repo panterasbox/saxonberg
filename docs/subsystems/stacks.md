@@ -145,6 +145,12 @@ binding re-validates against the new chain).
 > zorkmids`); `applyQuantity` converts a typed amount of coin to pieces and
 > refuses an over-count of carried coin with `insufficient-coin`.
 
+### `stackNoun` — what one whole stack is called
+
+Authored on the row, empty by default: a toilet paper row's `roll`. Read by
+what orders whole stacks (Play's *Toilet paper, three rolls*); without one a
+stack is said in its units (*six hundred sheets*, the ream's rule).
+
 ### Facts a pile compares beyond its identity fields
 
 `canMergeWith` also compares what is not a stored scalar: the material, the

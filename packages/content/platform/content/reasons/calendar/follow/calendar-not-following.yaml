@@ -1,0 +1,6 @@
+# `calendar unfollow <path>` for a calendar not followed (front-page D9).
+# The transcript: "You don't follow the Compact's calendar."
+facts:
+  holder: text
+says: "You don't follow {{ holder }}'s calendar."
+topic: act.deed

@@ -31,6 +31,9 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: CLIENT_URL,
+    // A click on something that isn't there fails by name in seconds, not as a
+    // closed browser at the test's own timeout.
+    actionTimeout: 20_000,
     // Authenticated by default (written by global-setup). Tests that
     // want a fresh visitor override with `test.use({ storageState: ... })`.
     storageState: '.auth/default.json',

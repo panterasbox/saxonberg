@@ -74,13 +74,29 @@ import { AppSettingKeys } from "../config/AppSettings";
  * ⚠ Which means a guard who watched the full term and was robbed blind
  * still gets paid. That is correct, and it is the same reason a delivery
  * pays on arrival rather than on the client being pleased.
-
+ *
+ * ## ⭐⭐ `courier` — the run a house's goods orders create (front-page D83)
+ *
+ * A house that orders goods its suppliers sell has a standing need for
+ * somebody to go and fetch them (the owner, 2026-12-25: *"there's a standing
+ * need for any amount of needed goods to hire a runner to go to market
+ * street and get them, if they dont come in any other way"*). The clause
+ * names the HOUSE (`item` is its identity) and the bench its orders land
+ * on, never a good: it is *whatever this house needs stocked*. It holds for
+ * a completer at the moment one of that house's open goods orders settles
+ * to them with pieces that are kinds the order's supplier sells on its
+ * counter — the goods came from the supplier, which is what a run is.
+ * Engine-verifiable over modelled state (the order's own settle, the
+ * delivered pieces' kinds, the supplier's posted prices); never at a
+ * bench on its own, so {@link CONDITION_TEMPLATES}' other predicates never
+ * hold for it.
  */
 export const CONDITION_TEMPLATES = [
   "delivery",
   "supply",
   "watch",
   "clean",
+  "courier",
 ] as const;
 
 export type ConditionTemplate = (typeof CONDITION_TEMPLATES)[number];
@@ -211,6 +227,10 @@ export class Condition {
         return "a watch condition needs an hour count greater than zero";
       }
     }
+    if (d.template === "courier" && item.kind !== "identity") {
+      // The run is for a HOUSE's orders, never for one good (D83).
+      return "a courier condition names the house whose orders it fetches";
+    }
     if (d.template === "supply") {
       const n = d.count;
       // ⚠ Whole things are counted in wholes; litres and kilos are not.
@@ -309,7 +329,8 @@ export class Condition {
    * The authoritative check, run at turn-in: does the condition hold for
    * this live `item` **now**? Walks the containment chain upward comparing
    * each ancestor's `templatePath` to the destination (bounded — "inside a
-   * chest inside Dave's bar" delivers), refusing if any ancestor is a
+   * chest inside Dave's bar" delivers), and each ancestor's surface (a bag
+   * of limes resting on the bench delivers its limes), refusing if any ancestor is a
    * {@link Creature} (strict possession: still-carried is not delivered),
    * and additionally accepts a direct `restingOn` surface match.
    * Viewer-blind by construction — engine code, no perception gate.
@@ -330,7 +351,12 @@ export class Condition {
     for (let depth = 0; node && depth < MAX_WALK_DEPTH; depth++) {
       if (node instanceof Creature) return false; // still in someone's hands
       if (node.getTemplatePath() === data.destinationPath) return true;
-      node = MixinApi.isContainable(node) ? node.getContainer() : null;
+      if (!MixinApi.isContainable(node)) break;
+      // ⭐ An ancestor resting ON the destination delivers what it holds —
+      // a bag of limes set on the receiving bench (front-page W8: a count
+      // line orders the fruit, and the fruit comes in the bag it is sold in).
+      if (node.getPlacement()?.host?.getTemplatePath() === data.destinationPath) return true;
+      node = node.getContainer();
     }
     return false;
   }

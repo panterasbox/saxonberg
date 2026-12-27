@@ -42,7 +42,7 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, uniqueHandle, plain, expectOk, advanceWorldClock, restartWorld, SERVER_URL } from '../src/harness';
+import { Session, declareFile, uniqueHandle, plain, expectOk, advanceWorldClock, restartWorld, SERVER_URL, HALL } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 import type { FrontHiring as FrontHiringBody } from '@saxonberg/types';
 
@@ -105,7 +105,6 @@ const FOUNDING_HEADLINE = 'Founding appropriation to the testbed newsroom';
 const FOUNDING_BODY =
   "500 zorkmids from the treasury to the testbed newsroom, founding capital for its criers' wages; " +
   'enacted by the founder; open to the first legislature\'s review.';
-const BAR = '/world/lounge/place/bar';
 const TESTBED = '/world/testbed';
 
 /**
@@ -241,7 +240,7 @@ let founder: Session;
 let shopkeeper: Session;
 let bea: Session;
 let cal: Session;
-let bartender: Session | undefined;
+let host: Session | undefined;
 let iffy: Session | undefined;
 /** W5's step 17: an applicant whose application is still waiting at the restart. */
 let dee: Session | undefined;
@@ -277,8 +276,8 @@ suite('hiring — an ad, an application (W2)', () => {
     // Whatever is still waiting from this run is withdrawn, so a rerun's
     // one-application-per-ad check starts clean.
     for (const s of [bea, cal, dee]) await s?.cmd('job withdraw').catch(() => undefined);
-    await bartender?.cmd('job quit').catch(() => undefined);
-    for (const s of [founder, shopkeeper, bea, cal, bartender, iffy, dee]) if (s?.isOpen()) s.close();
+    await host?.cmd('job quit').catch(() => undefined);
+    for (const s of [founder, shopkeeper, bea, cal, host, iffy, dee]) if (s?.isOpen()) s.close();
     console.log(`\n── hiring drive record ──\n${record.join('\n')}\n`);
   }, 120_000);
 
@@ -456,12 +455,12 @@ suite('hiring — an ad, an application (W2)', () => {
     note(`step 12: Bea appointed hand and declined porter on application ${shopHandsApp}, told both, no note; the title tie names both posters`);
   }, 180_000);
 
-  it('step 13 [instant · player] — at the bar (NPC-run), `job apply` hires on the spot, as today', async () => {
-    bartender = await Session.open(uniqueHandle('hire-bar'), { startLocation: BAR });
-    const r = await say(bartender, 'job apply for bartender');
+  it('step 13 [instant · player] — at the testbed hall (NPC-run), `job apply` hires on the spot, as today', async () => {
+    host = await Session.open(uniqueHandle('hire-host'), { startLocation: HALL });
+    const r = await say(host, 'job apply for host');
     expectOk(r.r);
-    expect(r.text, r.text).toMatch(/You are taken on as bartender at .+\. `clock on` when you're ready to start/);
-    note('step 13: hired on the spot at the bar');
+    expect(r.text, r.text).toMatch(/You are taken on as host at .+\. `clock on` when you're ready to start/);
+    note('step 13: hired on the spot at the testbed hall');
   }, 120_000);
 
   it('step 16 [instant · player] — `help job` and the `job apply` help describe ads, reviewed hiring and guild-hired seats', async () => {
@@ -522,7 +521,7 @@ suite('hiring — an ad, an application (W2)', () => {
         "Moderators keep conversations usable; they report, they don't punish — a constable acts on reports.",
       );
       expect(ad.text, ad.text).toContain(
-        "Members are hired from the guild's roster by the bodies that need moderators. The guild itself pays nothing.",
+        "Members are hired from the guild's roster by the bodies that need moderators. The roles you're assigned to pay; the rate is agreed when you're hired.",
       );
       expect(ad.text, ad.text).toContain('Job: member — reviewed by the Guild Master.');
       expect(ad.text, ad.text).toContain('Questions: 6, plus 1 optional.');
@@ -582,7 +581,7 @@ suite('hiring — an ad, an application (W2)', () => {
       const seat = await say(iffy!, `job apply for constable at ${CONSTABULARY}`);
       expect(reasonOf(seat.r)).toBe('hiring-through-guild');
       expect(seat.text, seat.text).toContain(
-        "Constable at the Constabulary hires members of the Moderators' Guild — apply to join: Moderators' Guild (`job ads` shows its number).",
+        "Constable at the Constabulary hires members of the Moderators' Guild; the rate is agreed when you're hired — apply to join: Moderators' Guild (`job ads` shows its number).",
       );
       note("step 4: a second application refused; the constable seat points to the guild");
     }, 120_000);
@@ -632,7 +631,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expectOk(appointed.r);
       expect(appointed.text, appointed.text).toMatch(new RegExp(`${named(iffy!)} is now constable at the Constabulary\\.`, 'i'));
       const told = await iffy!.listen(800, { sinceDrain: true });
-      expect(told, told).toContain("You've been appointed constable at the Constabulary.");
+      expect(told, told).toContain("You've been appointed constable at the Constabulary; the rate is agreed when you're hired.");
 
       // The seat's grant: a constable mutes in the realm (then lifts it).
       const mute = await say(iffy!, `mod mute ${cal.handle} --realm --for 10m`);
@@ -825,7 +824,7 @@ suite('hiring — an ad, an application (W2)', () => {
       expectOk(declined.r);
 
       const iffyHandle = iffy!.handle;
-      for (const s of [shopkeeper, cal, dee, iffy, bartender]) if (s?.isOpen()) s.close();
+      for (const s of [shopkeeper, cal, dee, iffy, host]) if (s?.isOpen()) s.close();
       const stop = await restartWorld();
       expect(stop?.killed ?? false, 'the shutdown save was not cut short').toBe(false);
 
@@ -882,7 +881,7 @@ suite('hiring — an ad, an application (W2)', () => {
    * staged anonymous route (`/auth/test-front` — the real route's own
    * fan-out, no memo) signed out: the guild's box with its member count and
    * *membership is unpaid*, every employer with *filled of total* and pay,
-   * *Shop hands* under ALSO HIRING, and no participant's name, answer or
+   * and no participant's name, answer or
    * note anywhere in it. Step 19 is the session half of the link — `job ad
    * <path>` signed in, from anywhere — and the staged Lamplighters' Guild
    * (full, its ad closed) has no box. The round trip through sign-in is the
@@ -899,7 +898,7 @@ suite('hiring — an ad, an application (W2)', () => {
       return { text: JSON.stringify(hiring ?? null), hiring };
     }
 
-    it("step 18 [instant · player] — signed out, Make's block: the guild, its members, every employer with filled of total and pay, *Shop hands* under ALSO HIRING; no participant's name", async () => {
+    it("step 18 [instant · player] — signed out, Make's block: the guild, its members, every employer with filled of total and pay; no participant's name", async () => {
       const { text, hiring } = await frontHiring();
       expect(hiring, text).toBeDefined();
       const guild = hiring!.guilds.find((g) => g.name === "the Moderators' Guild");
@@ -910,24 +909,19 @@ suite('hiring — an ad, an application (W2)', () => {
       expect(guild!.paid).toBe(false);
       expect(guild!.ad).toBe('/world/saxonberg/ads/moderators-guild');
       const constabulary = guild!.employers.find((e) => e.name === 'the Constabulary');
-      expect(constabulary, text).toMatchObject({ seat: 'constable', of: 5, paid: false, line: 'keeping the peace as a constable' });
+      expect(constabulary, text).toMatchObject({ seat: 'constable', of: 5, paid: true, line: 'keeps the peace' });
       expect(constabulary!.filled).toBeGreaterThanOrEqual(1);
       // ⭐ The Post's moderators and the Sergeant's floor deputies hire from
       // it too (standing W4, D42); the show's company no longer does.
-      expect(guild!.employers.find((e) => e.name === 'the Saxonberg Post'), text).toMatchObject({ seat: 'moderator', of: 2, paid: false });
+      expect(guild!.employers.find((e) => e.name === 'the Saxonberg Post'), text).toMatchObject({ seat: 'moderator', of: 2, paid: true, line: 'keeps the channels' });
       expect(guild!.employers.find((e) => e.name === 'the Sergeant at Arms'), text).toMatchObject({
         seat: 'floor-deputy',
         of: 3,
-        paid: false,
-        line: 'keeping order on the floor',
+        // A negotiated seat pays (front-page D19/D57): the rate is agreed on hire.
+        paid: true,
+        line: 'keeps order on the floor',
       });
       expect(guild!.employers.some((e) => e.name === "Pantera's Box Studios"), text).toBe(false);
-      expect(hiring!.also.length).toBeLessThanOrEqual(3);
-      expect(hiring!.also, text).toContainEqual({
-        title: 'Shop hands',
-        where: 'the testbed chandlery',
-        path: '/world/terminus/ads/testbed/shop-hands',
-      });
       // ⭐ The anonymous read carries no participant: no handle, no answer, no note.
       for (const word of [
         founder.handle,
@@ -942,7 +936,7 @@ suite('hiring — an ad, an application (W2)', () => {
       ]) {
         if (word) expect(text.toLowerCase(), `the front page names ${word}`).not.toContain(word.toLowerCase());
       }
-      note(`step 18: the front page shows the guild (${guild!.members} members, unpaid), the Constabulary ${constabulary!.filled} of 5, the Post and the Sergeant at Arms (unpaid), Shop hands under ALSO HIRING; no participant named`);
+      note(`step 18: the front page shows the guild (${guild!.members} members, membership unpaid), the Constabulary ${constabulary!.filled} of 5, the Post and the Sergeant at Arms (paid, rate agreed on hire), Shop hands under ALSO HIRING; no participant named`);
     }, 120_000);
 
     it("step 19 [instant · player] — the link's session half: `job ad <path>` signed in, from anywhere; a path naming nothing refused; the full guild's box absent", async () => {

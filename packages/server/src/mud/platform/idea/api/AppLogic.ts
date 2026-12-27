@@ -38,6 +38,8 @@ import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import { StuffApi } from '../../../api/stuff';
 import { GrammarApi } from '../../../api/grammar';
 import type LawCatalogue from '../catalogue/LawCatalogue';
+import BooksProjection from '../catalogue/BooksProjection';
+import type { FrontFundCosts } from '@saxonberg/types';
 import type { LawParameter } from '../../../lib/governance/Law';
 
 /** The Prime Minister's seat — Tier B's setter (wizard-axis D12). */
@@ -48,6 +50,9 @@ const GOVERNOR = 'central-bank-governor';
 const RESERVE_PREFIX = 'reserve.';
 
 const AppApiCallers = SecurityPolicies.FromModule('/api/app#AppApi');
+
+/** Where the books' projection stands (front-page D22). */
+const BOOKS = '/platform/idea/catalogue/BooksProjection';
 
 /** Where the law-as-provisions reader stands (standing plan N2). */
 const LAW_CATALOGUE = '/platform/idea/catalogue/LawCatalogue';
@@ -543,6 +548,12 @@ export class AppLogic extends ApiLogic {
   public version(recorded: BuildVersion): BuildVersion {
     if (!recorded.isKnown()) return recorded;
     return recorded.withPhase(AppSettings.getCached().getValue(AppSettingKeys.versionPhase) ?? '');
+  }
+
+  /** See {@link AppApi.books}: the projection's month rule (D24). */
+  @CallSecurity(AppApiCallers)
+  public books(nowMs: number): FrontFundCosts | null {
+    return StuffApi.singletonSync(BOOKS, () => new BooksProjection()).costsAt(nowMs);
   }
 
   /** See {@link AppApi.settings}. */

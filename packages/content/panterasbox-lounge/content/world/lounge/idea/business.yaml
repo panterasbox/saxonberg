@@ -34,8 +34,8 @@ data:
   # ⭐⭐ Who comes over when somebody orders. `regulars`: capability first,
   # then YOUR REGULAR (the barkeep who knows you and thinks well of you),
   # then whoever is freest, then rotation. The relational leg is why a
-  # patron can predict who serves them — and the rotation leg is why a
-  # newly hired player gets some orders instead of all of them or none.
+  # patron can predict who serves them — and the rotation leg is why no
+  # one barkeep gets every order or none.
   # ⚠ It replaced sorting candidates by identity path, which handed every
   # tie to the player forever (`/platform/…` sorts before `/world/…`) and,
   # between two NPCs, handed one of them every order of the bar's life.
@@ -49,21 +49,11 @@ data:
       # ⭐ What the room's roll-call says of whoever is on: "Jory Merrow,
       # behind the bar" — set when the shift begins, cleared when it ends.
       onShiftStatus: behind the bar
-      # ⚠⚠ **Found by driving.** This seat had NO `headcount`, so
-      # `openingsFor('bartender')` was 0 and `job apply for bartender` answered
-      # *"There's no work going here."* — in the venue whose whole story is
-      # that a player can join the crew. The requirements for this build
-      # said "a player can join the crew via the shipped bartender opening",
-      # and **there was no opening**: the premise was false and nothing
-      # anywhere said so, because a seat that advertises nothing looks
-      # exactly like a seat that is full.
-      #
-      # ⭐ Six, against five rostered holders (culture-language D8; daves-bar-
-      # slate § 1): the sixth seat stays open, which is a decision and not a
-      # number — it is what the help-wanted sign reads, where a player is
-      # hired once hiring opens, and what makes the call rule's rotation leg
-      # observable from a player's side.
-      headcount: 6
+      # ⭐ Five, one for each rostered barkeep: the NPC staff hold every
+      # place, and there is no player opening (owner, 2026-12-25: *"no
+      # bartender gig either. just the runner — that's the only
+      # player-filled job we're launching with"*).
+      headcount: 5
     # ⭐⭐ The owner (owner, 2026-11-28): *"if dave's in the office then he's
     # on shift. that's his job is to sit in the office and make sure
     # everything is in order."* No wage, serves nothing. On shift he is in
@@ -130,7 +120,7 @@ data:
       duties:
         # The back loop — moved from the head bartender's row, config unchanged.
         # The head bartender's back loop: on shift, read the par sheet from the rail,
-        # `wallet use house` and `job post` a carriage bounty for each short
+        # `wallet use house` and `job post` a goods order for each short
         # line that isn't already on the board, clear the receiving bench onto
         # the rail, then bus the soiled glasses (`get`, `wash`, `put … in
         # rack`). Every act is a literal verb a player could type; the seat is
@@ -150,31 +140,34 @@ data:
             # board and RECEIVES what a hauler leaves on the bench; she does
             # not go and get it, and there is no `teleport` left in the
             # brain at all.
-            board: /trade/haulage/thing/works-board
-            bench: /trade/haulage/thing/receiving-bench
-            # ⭐ The carriage, 3 a run. The reward is the goods at the
-            # supplier's posted prices PLUS this (owner, 2026-12-17): the
-            # hauler buys at the supplier and is reimbursed on delivery, so
-            # the supplier is still paid and the consignors still see their
-            # resale. That makes this the labor market's SECOND rung — the
-            # producer leg needs no capital at all, and this one needs
-            # enough to front a load.
+            # The bar's OWN board and bench (front-page D34) — the house's
+            # opening orders read them here too.
+            board: /world/lounge/thing/works-board
+            bench: /world/lounge/thing/receiving-bench
+            # ⭐ The carriage, 3 a run — the house's courier run's reward
+            # (front-page D83; the owner, 2026-12-25: "the goods demand
+            # create the demand for the courier"). An order pays the goods
+            # at the supplier's posted prices (owner, 2026-12-17); while any
+            # order needs fetching from a supplier, the house keeps ONE
+            # courier run open beside them, and whoever brings the goods
+            # from the supplier is paid this as well. The courier buys at
+            # the supplier and is reimbursed on delivery, so the supplier is
+            # still paid — the labor market's SECOND rung, needing enough to
+            # front a load; goods grown or made fill the order alone.
             reward: 3
     # ⭐⭐ The cleaner (sanitation D27; requirements § the commons and its
     # keepers): an hourly seat that keeps the lounge's restroom, paid from
     # the bar's account like every seat here — the restroom's upkeep is the
-    # bar's work (its glasses, its stock). TWO places: Stew holds one by
-    # the roster below, and the other is the opening a player takes on the
-    # spot (`job apply`, `clock on`). Its duty stands down while a colleague
-    # is on shift, so a player on shift does the work and Stew resumes when
-    # they clock off. `keeps` is what the shift is judged by (the commons
+    # bar's work (its glasses, its stock). ONE place, and Stew holds it by
+    # the roster below (owner, 2026-12-25: *"I don't think we need a
+    # cleaner for the bar, Stew will take care of that"*) — there is no
+    # player opening. `keeps` is what the shift is judged by (the commons
     # tropes, D21). Nobody keeping it, it visibly runs down.
     - key: cleaner
       noun: cleaner
       label: cleaner
       wageRate: 1
-      hiring: on-the-spot
-      headcount: 2
+      headcount: 1
       keeps: [/world/lounge/place/restroom]
       duties:
         - brain: /lib/behavior/tidies
@@ -212,7 +205,7 @@ data:
     # new names). Three 8-hour shifts — open 6–14, swing 14–22, close 22–6 —
     # and every hour of the week has its rostered bartender; the Friday swing
     # has two (19–22 is the regulars' hour). Each holds a home shift and two
-    # days off in a row; the sixth seat is open (the help-wanted sign).
+    # days off in a row; the five hold every place.
     #
     #   Tolla Ninthall   open Mon–Fri                      off Sat–Sun
     #   Ambrose Ennick   swing Tue–Sat                     off Sun–Mon
@@ -287,8 +280,8 @@ data:
         - { days: [1, 3, 5, 6], hours: [0, 1] }
         - { days: [6], hours: [14, 20] }
     # ⭐ Stew keeps the restroom round the clock (daves-bar-slate § Steward
-    # 6: *24/7 less charging* — the charge is a later build's). The second
-    # cleaner place is open.
+    # 6: *24/7 less charging* — the charge is a later build's). He holds
+    # the one cleaner place.
     - positionKey: cleaner
       assignee: /world/lounge/agent/stew
       station: /world/lounge/place/bar
@@ -321,15 +314,32 @@ data:
   #    26 (Dave and the head-bartender seat draw none).
   # 144 + 26 = 170 (it was 138 + 26 = 164, rounded up; the standing build's zorkmid
   # rebalance re-derived it; it was 1700 at 30 a line and 4 an hour).
-  # ⚠ Each bounty also reimburses the goods at Market Street's posted
-  # prices (owner, 2026-12-17) — about 1,150 escrowed for a full restock
-  # from an empty rail (a keg run 93, a gin run 83) — so the keeper orders
-  # only what the till funds, and the rail fills as the bar sells. The
+  # ⚠ Each order pays the goods at Market Street's posted prices (owner,
+  # 2026-12-17) — about 1,150 escrowed for a full restock from an empty
+  # rail — and the house's one courier run pays the carriage per run
+  # (front-page D83), so the keeper orders only what the till funds, and
+  # the rail fills as the bar sells. The carriage figure above was sized
+  # per line; with one run for every line it overstates what a restock's
+  # carriage costs — the owner's number stands. The
   # owner kept 170. When it runs out, and the law behind it, are a later
   # MR's (money-integrity-slate).
   # ⚠ Stew's cleaner seat (sanitation W9) draws 24 a day more, round the
   # clock; the advance was not re-sized — the owner's number stands.
   openingAdvance: 170
+  # ⭐⭐ The orders this house OPENS with (front-page D31; owner, 2026-12-23
+  # G1: "its all just staged content"): posted once, as the house, right
+  # after the Treasury lends the advance above — the same supply bounty the
+  # head bartender's beat posts, at Market Street's posted price (ale 30,
+  # gin 2 × 10, limes 2 × 2: 30 · 20 · 4), and beside them the house's one
+  # courier run for the carriage, 3 (front-page D83) — 57 escrowed of the
+  # 170. The opening rail (place/bar.yaml, laid once and
+  # kept by the room) is short by exactly these, so her first beat finds them already on the board. A
+  # reset world's treasury holds the staged float (reserve.stagedFloat), so
+  # they are on the board from the first minute with nobody signed in.
+  openingOrders:
+    - { category: ale, pieces: 1 }
+    - { category: gin, pieces: 2 }
+    - { category: lime, pieces: 2 }
   operatingLocations:
     - /world/lounge/place/bar
     # ⚠ AFTER the room: index 0 is where the house stands its people.

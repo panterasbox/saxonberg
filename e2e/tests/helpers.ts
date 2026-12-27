@@ -99,6 +99,8 @@ export async function mintSession(
     characters?: number;
     /** How old the account is, in seconds — the jury pool is account tenure (archive D14). */
     accountAgeS?: number;
+    /** Offices to empty at sign-in, before `offices:` (archive D36) — a seat back to its holder by rule. */
+    vacate?: string[];
   } = {}
 ): Promise<{ state: SessionState; handle: string }> {
   const handle = opts.handle ?? uniqueHandle('user');
@@ -120,6 +122,7 @@ export async function mintSession(
           ...(opts.linked ? { linked: opts.linked } : {}),
           ...(opts.characters ? { characters: opts.characters } : {}),
           ...(opts.accountAgeS !== undefined ? { accountAgeS: opts.accountAgeS } : {}),
+          ...(opts.vacate?.length ? { vacate: opts.vacate } : {}),
         },
         headers: TEST_AUTH_TOKEN ? { 'x-test-auth': TEST_AUTH_TOKEN } : {},
       });
@@ -213,6 +216,9 @@ export async function enterWorld(
     const play = page.getByRole('button', { name: /^Enter as / }).first();
     if (await play.isVisible().catch(() => false)) {
       await play.click().catch(() => {});
+    } else {
+      // An account with several characters opens on the list: pick the first.
+      await page.locator('[data-testid^="roster-card-"]').first().click({ timeout: 1_000 }).catch(() => {});
     }
     await expect(input).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 25_000 });
@@ -410,4 +416,44 @@ export async function tipText(page: Page, target: import('@playwright/test').Loc
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('tooltip')).toHaveCount(0, { timeout: 5_000 });
   return text;
+}
+
+/**
+ * ⭐ Answer the front page's age question (front-page D12) — the panel swaps
+ * to it in place when any sign-in button is pressed. `over` picks a birth
+ * thirty years ago (13 or older); `false` picks twelve years ago.
+ */
+export async function answerAge(page: Page, over = true): Promise<void> {
+  const question = page.getByTestId('age-question');
+  await expect(question).toBeVisible({ timeout: 15_000 });
+  const year = new Date().getFullYear() - (over ? 30 : 12);
+  await page.getByTestId('age-year').selectOption(String(year));
+  await page.getByTestId('age-month').selectOption('0');
+  await page.getByTestId('age-continue').click();
+}
+
+/**
+ * ⭐ Route a provider's start route to the test seam `/auth/test-return`, for
+ * every page of `context` — the sign-in popup included (front-page D16) — so
+ * the provider round trip is a real navigation that comes back the way a
+ * provider's callback does, its `popup=1` riding the return. ⭐ The age answer
+ * rides too: a new handle signing in without one comes back to the page's
+ * question with no account made, as a provider's callback answers (D85).
+ */
+export async function routeSignIn(
+  context: BrowserContext,
+  provider: 'google' | 'twitch' | 'kick',
+  handle: string,
+  serverUrl: string,
+): Promise<void> {
+  await context.route(new RegExp(`/auth/${provider}(\\?|$)`), (route) => {
+    const asked = new URL(route.request().url()).searchParams;
+    const flags = ['popup', 'over13'].filter((f) => asked.get(f) === '1').map((f) => `&${f}=1`).join('');
+    route.fulfill({
+      status: 302,
+      headers: {
+        location: `${serverUrl}/auth/test-return?handle=${handle}&provider=${provider}${flags}`,
+      },
+    });
+  });
 }

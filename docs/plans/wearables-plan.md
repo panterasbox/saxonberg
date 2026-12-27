@@ -1063,6 +1063,13 @@ the walk are still to come). Decided on the way:
 - **The soak drive** is `wearables.soak.dirty.wire.test.ts`: S2 first, then one month walked by three people at once (S1, S4, S5)
   with the watches wound beside them (S3), then S1's month in shoes. S4's boots start at a tenth of a sole, or it is 15 000 crossings.
 
+**Merge of master, 2026-12-26 (front-page, 82e7247ee0).** It brought the real clock (`WorldClockApi.wallNowMs`,
+`testharness wall-advance`), the kept bar with a staged rail, five seats at the bar and none a player can take, accounts
+that close, and the age question at sign-in. What it touches here: **steps 19, 20 and 22** (W9's: its precondition is met and
+its twins can jump the wall clock; the three timing mixins read `wallNowMs` now); **step 12 and the bar half of 2** (Dave's
+floor is in a room that keeps its things, so the bottle and the spill must come back from a restart once each, not twice);
+**18** (the harness's sign-in). `lint:mass` is 182: 185 less our one and master's two, measured.
+
 ## Reachability wiring
 
 | capability | verb | affordance | data | load | arg gate |
