@@ -255,6 +255,15 @@ rules did not hold* 5). So every delegated brief includes, inline:
    keeps the read current, does each call cost in proportion to the answer or to the world. **Never** meet a gate by
    moving a loop behind a new name, by reshaping into an exemption (`@quiet`, `@nothing`, a boolean return,
    `@internal`), or by a ceiling rise without the owner.
+10. ⭐⭐ **The shape of the class, inline** (sweep-2, 2026-12-27). The owner's test goes in every brief that adds a member
+   to a class: *"11 methods that go together and 1 that obviously does not … or 6 methods for one thing and 6 for
+   another."* With it, the four ways it goes wrong (P13): code put where the clock is; one trade's physics in a kernel
+   mixin; a branch on the host's kind where a hook belongs; a subsystem with no Logic landing in its neighbor's. And
+   **before a wave adds a queue, a cache, an index or a lock**, it looks for the owner that already does it: `KeptApi`,
+   `Document.amend`, `DocumentApi.keptTurns`, an index in `schema/<collection>.yaml` (B1).
+11. ⛔ **A ceiling, a baseline or an exemption that must grow is not the wave's to grow.** The agent leaves the gate red,
+   parks it in the plan with the reason, and says so; a rise is a commit of gate files only, quoting the owner's words
+   for that rise and no other (`lint:ceiling-rises`). Words given for one rise never cover the next.
 
 ### ⛔⛔ The watchdog — every delegation gets a measured trigger (2026-12-22)
 

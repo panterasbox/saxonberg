@@ -154,6 +154,12 @@ calling module is known:
   number files the record again at that number (the kind's `ledger` refuses
   anything but growth). A numbered record carries its number as `n`.
   Answers `{ path, n }`.
+- `keptTurns(kind).run(path, …)` (sweep-2 W11) — the turns a keeper takes at
+  a path it keeps several records under, where ONE change is more than one
+  record: a home's drafts filed and pruned, a home's follow record derived
+  from the stored bit, a board's gig re-read and its paper re-filed. The
+  same sequencer as the filings, held by the store. ⚠ The outer turn is the
+  home's or the board's; a filing takes its folder's or record's inside it.
 - `readKept(kind, path)` · `listKept(kind, parentPath)` · `findKept(kind,
   key, q)` — the keeper reads its own records **whoever is reading**, then
   projects what the viewer may see. Not `read`/`list`/`findByKey`, which ask

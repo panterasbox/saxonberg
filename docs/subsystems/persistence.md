@@ -83,6 +83,12 @@ trap, in a field nobody suspected was in it.
 
 ## `Document`
 
+⭐ **A row several hands change at once is changed with `row.amend((fresh) => …)`** (sweep-2 W11): in the row's own turn it
+is read fresh, changed and saved, so two changes at once both land; a refusal thrown inside writes nothing. `row.inTurn(work)`
+is the turn alone. The turn belongs to the record, never to the logic singleton that changes it, because a logic is
+rebuilt on a reload and a second line would start beside the first (`lint:logic-state`). A forum entry's reactions, counts,
+edits and locks go this way.
+
 `Document` lives at `lib/persistence/Document.ts` and is a **plain
 class** — it does not extend `Idea`/`Stuff`. There is no proxy, no
 registry membership, no security gate, and no lifecycle. It carries
