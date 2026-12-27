@@ -19,6 +19,10 @@ data:
     - { itemTemplatePath: /world/eternal-city/greengrocer/thing/produce-bag/grapefruit, par: 6 }
     - { itemTemplatePath: /world/eternal-city/greengrocer/thing/produce-bag/mint, par: 6 }
     - { itemTemplatePath: /world/eternal-city/greengrocer/thing/produce-bag/cranberries, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/greengrocer/thing/produce-bag/tomatoes, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/greengrocer/thing/produce-bag/basil, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/greengrocer/thing/produce-bag/garlic, par: 6 }
+    - { itemTemplatePath: /world/eternal-city/greengrocer/thing/produce-bag/oregano, par: 6 }
     - { itemTemplatePath: /world/eternal-city/greengrocer/thing/jar/olives, par: 6 }
     - { itemTemplatePath: /world/eternal-city/greengrocer/thing/jar/cherries, par: 6 }
   prices:
@@ -28,5 +32,9 @@ data:
     /world/eternal-city/greengrocer/thing/produce-bag/grapefruit: 2
     /world/eternal-city/greengrocer/thing/produce-bag/mint: 1
     /world/eternal-city/greengrocer/thing/produce-bag/cranberries: 2
+    /world/eternal-city/greengrocer/thing/produce-bag/tomatoes: 1
+    /world/eternal-city/greengrocer/thing/produce-bag/basil: 1
+    /world/eternal-city/greengrocer/thing/produce-bag/garlic: 1
+    /world/eternal-city/greengrocer/thing/produce-bag/oregano: 1
     /world/eternal-city/greengrocer/thing/jar/olives: 3
     /world/eternal-city/greengrocer/thing/jar/cherries: 3

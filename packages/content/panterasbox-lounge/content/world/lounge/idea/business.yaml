@@ -192,6 +192,49 @@ data:
               glasses: "collects the empty glasses."
               carry: "carries {{ thing }} to the lost-and-found box."
               broken: "notes the toilet is broken and tells Dave."
+    # ⭐⭐ The cook (food-and-drink D42; requirements R12): free pizza for whoever
+    # is in the lounge. Nobody orders it. A lounge room with somebody in it and no
+    # pie gets the next in turn, baked in the kitchen and walked out to them. ONE
+    # place, Stew's, with no player opening (owner, 2026-12-25). The restroom comes
+    # first when it needs him.
+    - key: cook
+      noun: cook
+      label: cook
+      wageRate: 1
+      headcount: 1
+      fulfills: [cooking, baking]
+      duties:
+        - brain: /lib/behavior/caters
+          trigger: candidate
+          config:
+            kitchen: /world/lounge/place/kitchen
+            counter: /world/lounge/thing/prep-counter
+            bin: /world/lounge/thing/midden/kitchen-bin
+            store: /trade/hospitality/thing/back-bar
+            bar: /world/lounge/place/bar
+            serves: /world/lounge/idea/warren
+            setsOn: /world/lounge/thing/brass-table
+            # In turn. What is on one means nothing (requirements R17).
+            dishes:
+              - { recipe: /trade/baking/recipes/pizza, by: cook pizza }
+              - { recipe: /trade/baking/recipes/pizza, by: cook pizza with olives }
+              - { recipe: /trade/baking/recipes/white-pizza, by: cook white-pizza }
+            # What a pie is made of that he makes first, and how much one takes.
+            prepares:
+              - { want: dough, by: bake dough, litres: 0.4 }
+              - { want: tomato-sauce, by: cook tomato-sauce, litres: 0.15 }
+            leaven: { into: dough, from: levain, amount: 20ml }
+            # Kilograms to have by him before he bakes again: a making's worth.
+            pantry: { flour: 0.6, levain: 0.02, salt: 0.02, olive-oil: 0.05, cheese: 0.25, tomato: 0.5, basil: 0.02, garlic: 0.02, oregano: 0.004, olive: 0.04 }
+            house: /world/lounge/idea/business
+            first: [/world/lounge/place/restroom]
+            # Game seconds: an hour of standing aside, half an hour before he
+            # looks again for what was missing, a day before a pie is past eating.
+            patienceS: 3600
+            retryS: 1800
+            staleAfterS: 86400
+            lines:
+              serves: 'sets {{ dish }} down on {{ table }}. "Mind. It is hot."'
 
   # The roster — the single source of truth for who tends and when. The
   # schedules are lifted verbatim from what each NPC's `shifts` brain read
@@ -285,6 +328,13 @@ data:
     - positionKey: cleaner
       assignee: /world/lounge/agent/stew
       station: /world/lounge/place/bar
+      schedule:
+        - { days: [0, 1, 2, 3, 4, 5, 6], hours: [0, 24] }
+    # ⭐ …and cooks, in the same hours: two seats, one body (requirements R12).
+    # ⚠ After his `cleaner` slot: one record a house, and it is the seat that pays.
+    - positionKey: cook
+      assignee: /world/lounge/agent/stew
+      station: /world/lounge/place/kitchen
       schedule:
         - { days: [0, 1, 2, 3, 4, 5, 6], hours: [0, 24] }
   # ⭐ When the door is open (one-clock W6; owner, 2026-12-12: "Dave's is
@@ -436,6 +486,19 @@ data:
     # ⭐ The restroom's supplies (sanitation D25): paper counted by the sheet
     # (three rolls), soap by the bar. Bought on Market Street like the glass,
     # and the runner brings them back; `put` restocks a holder or a dish.
+    # ⭐ The kitchen's (food-and-drink D45): what a pie is made of. Olives are the
+    # bar's line above. Kept on the back-bar like the rest, where the par sheet is
+    # read; Stew takes it through to the kitchen a bag at a time. The flour is a
+    # miller's good wherever somebody mills.
+    - { category: flour, unit: L, level: 7, supplier: /world/eternal-city/grocer/idea/grocer, exemplar: /world/eternal-city/grocer/thing/flour }
+    - { category: levain, unit: L, level: 0.4, supplier: /world/eternal-city/grocer/idea/grocer, exemplar: /world/eternal-city/grocer/thing/yeast }
+    - { category: salt, unit: L, level: 0.4, supplier: /world/eternal-city/grocer/idea/grocer, exemplar: /world/eternal-city/grocer/thing/salt }
+    - { category: olive-oil, unit: L, level: 1, supplier: /world/eternal-city/grocer/idea/grocer, exemplar: /world/eternal-city/grocer/thing/olive-oil }
+    - { category: cheese, unit: count, level: 2, supplier: /world/eternal-city/grocer/idea/grocer, exemplar: /world/eternal-city/grocer/thing/cheese }
+    - { category: tomato, unit: count, level: 12, supplier: /world/eternal-city/greengrocer/idea/greengrocer, exemplar: /world/eternal-city/greengrocer/thing/produce-bag/tomatoes }
+    - { category: basil, unit: count, level: 4, supplier: /world/eternal-city/greengrocer/idea/greengrocer, exemplar: /world/eternal-city/greengrocer/thing/produce-bag/basil }
+    - { category: garlic, unit: count, level: 3, supplier: /world/eternal-city/greengrocer/idea/greengrocer, exemplar: /world/eternal-city/greengrocer/thing/produce-bag/garlic }
+    - { category: oregano, unit: count, level: 4, supplier: /world/eternal-city/greengrocer/idea/greengrocer, exemplar: /world/eternal-city/greengrocer/thing/produce-bag/oregano }
     - { category: taster, unit: count, level: 8, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /world/eternal-city/restaurant-supply/thing/serving-vessel/taster }
     - { category: flight-board, unit: count, level: 2, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /world/eternal-city/restaurant-supply/thing/flight-board }
     - { category: toilet-paper, unit: count, level: 600, supplier: /world/eternal-city/restaurant-supply/idea/restaurant-supply, exemplar: /world/eternal-city/restaurant-supply/thing/toilet-paper }

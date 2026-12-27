@@ -118,9 +118,9 @@ describe("the picture", () => {
 
 describe("the room's description", () => {
   const long =
-    "A low-ceilinged room that has clearly been furnished by whoever " +
-    "passed through and left something behind. Mismatched armchairs " +
-    "and a sagging couch cluster around a rug worn pale down the middle.";
+    "A low-ceilinged room with no furniture to speak of, because the floor " +
+    "is the furniture: rugs laid over rugs, and floor cushions stitched " +
+    "with fans, brought from everywhere by whoever passed through.";
 
   it("shows it, clamped, with a way to see the rest", () => {
     render(
@@ -132,7 +132,7 @@ describe("the room's description", () => {
     // The text is all present — the clamp is presentational, so the
     // card never silently truncates what it claims to show.
     expect(screen.getByTestId("place-prose").textContent).toContain(
-      "Mismatched armchairs",
+      "rugs laid over rugs",
     );
     expect(screen.getByTestId("place-prose-toggle").textContent).toBe("more");
   });

@@ -1,0 +1,12 @@
+# The kitchen's bin: scraps, wrappings, and a pie nobody came for. It rots down as a
+# heap does.
+class: /platform/thing/Midden
+data:
+  shortDescription: bin
+  keywords: [bin, scraps, slops]
+  longDescription: |
+    A tall enameled bin with a brass pedal, a lid that shuts with a sigh, and a smell it keeps mostly to itself.
+  takesScraps: true
+  interiorCapacity: 400
+  _materialPath: /stuff/idea/material/element/iron
+  mass: 18

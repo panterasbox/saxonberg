@@ -559,6 +559,9 @@ importers:
       '@saxonberg/content-tpa':
         specifier: workspace:*
         version: link:../tpa
+      '@saxonberg/content-trade-baking':
+        specifier: workspace:*
+        version: link:../trade-baking
       '@saxonberg/content-trade-bottling':
         specifier: workspace:*
         version: link:../trade-bottling
@@ -568,6 +571,9 @@ importers:
       '@saxonberg/content-trade-cooking':
         specifier: workspace:*
         version: link:../trade-cooking
+      '@saxonberg/content-trade-dairying':
+        specifier: workspace:*
+        version: link:../trade-dairying
       '@saxonberg/content-trade-distilling':
         specifier: workspace:*
         version: link:../trade-distilling
@@ -580,6 +586,9 @@ importers:
       '@saxonberg/content-trade-hospitality':
         specifier: workspace:*
         version: link:../trade-hospitality
+      '@saxonberg/content-trade-milling':
+        specifier: workspace:*
+        version: link:../trade-milling
       '@saxonberg/content-trade-shopkeeping':
         specifier: workspace:*
         version: link:../trade-shopkeeping
@@ -733,6 +742,15 @@ importers:
       '@saxonberg/content-tpa':
         specifier: workspace:*
         version: link:../tpa
+      '@saxonberg/content-trade-baking':
+        specifier: workspace:*
+        version: link:../trade-baking
+      '@saxonberg/content-trade-cooking':
+        specifier: workspace:*
+        version: link:../trade-cooking
+      '@saxonberg/content-trade-farming':
+        specifier: workspace:*
+        version: link:../trade-farming
       '@saxonberg/content-trade-haulage':
         specifier: workspace:*
         version: link:../trade-haulage

@@ -51,9 +51,14 @@ interface MaterialRow {
   };
 }
 
+/** The tree the rows' own `extends:` name. */
+const KIND_ROOT = '/stuff/idea/material/';
+
 function row(rel: string): MaterialRow['data'] {
-  const text = readFileSync(join(MATERIALS, rel), 'utf8');
-  return (YAML.parse(text) as MaterialRow).data;
+  const doc = YAML.parse(readFileSync(join(MATERIALS, rel), 'utf8')) as MaterialRow & { extends?: string };
+  // What its kind says is the row's too (a stone's conductivity).
+  const kind = doc.extends?.startsWith(KIND_ROOT) ? row(`${doc.extends.slice(KIND_ROOT.length)}.yaml`) : {};
+  return { ...kind, ...doc.data };
 }
 
 /** The classifier, as `FloorMixin` runs it. */

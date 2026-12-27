@@ -9,7 +9,6 @@ data:
   keywords: [pigpen, pen, sty, pigs, testbed]
   register: definite
   _address: testbed/pigpen
-  ambientIntensity: 24000
   longDescription: |
     A pen of rough hurdles, the turf inside it rolled back in long strips wherever a snout has been to work. A low sty of stacked turf leans in one corner with its roof on crooked, and a long wooden trough runs down the near side with a feed bin at the end of it.
 

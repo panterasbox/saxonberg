@@ -2816,6 +2816,8 @@ export const AppSettingKeys = {
   sleepNightBloodFrac: "sleep.nightBloodFrac",
   /** Sleep — the rest read at or above which the night was a good one ("You slept well."). */
   sleepGoodNight: "sleep.goodNight",
+  /** Sleep — the rest read at or above which a night short of a good one was a fair one ("You slept all right."). */
+  sleepFairNight: "sleep.fairNight",
   /** Sleep — sweat load a sleeper deposits per game hour on its innermost layer at the trunk (8 h marks a clean shirt). */
   sleepSweatLoadPerH: "sleep.sweatLoadPerH",
   /** Sleep — the share of the night's sweat that lands on the bed, when it keeps dirt (about four nights soil it). */
@@ -3814,6 +3816,7 @@ export const AppSettingTiers: Readonly<
   sleepNightFloorPct: "B",
   sleepNightBloodFrac: "B",
   sleepGoodNight: "B",
+  sleepFairNight: "B",
   sleepSweatLoadPerH: "B",
   sleepBedShare: "B",
   sleepRigidComfort: "B",

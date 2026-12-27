@@ -1,0 +1,7 @@
+extends: /world/eternal-city/thing/kind/produce-bag
+data:
+  shortDescription: bag of oregano
+  keywords: [oregano, bag, "bag of oregano"]
+  longDescription: "A paper bag of oregano, four tied sprigs, and you know what it is before you open it. Imported by the Greengrocer, Market Street."
+  props:
+    - { template: /trade/farming/thing/provision/kitchen-herb/oregano, count: 4 }

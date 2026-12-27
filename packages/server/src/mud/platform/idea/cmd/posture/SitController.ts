@@ -73,9 +73,11 @@ export default class SitController extends CommandController<SitModel> {
       return;
     }
 
+    // A floor laid with something is sat on by that name (the lounge's cushions).
+    const on = MixinApi.isFloor(target) ? target.getCovering() : '';
     MessageApi.scene(giver)
       .topic('act.deed')
-      .toSelf(Mml.compose`You sit down.`)
+      .toSelf(on ? Mml.compose`You sit down on the ${on}.` : Mml.compose`You sit down.`)
       .toPeers(Mml.compose`${Mml.actor(giver)} sits down.`)
       .send();
     return;

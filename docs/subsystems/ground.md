@@ -296,6 +296,18 @@ protocol, never shapes.
 - Getting out is bare `stand` (posture.md); going in deliberately is bare
   `swim` (locomotion.md).
 
+## ⭐ A floor laid to live on (food-and-drink W18)
+
+Three authored facts on a floor ROW, and the lounge's cushions are the first to state them:
+
+- **`covering: cushions`**: what is laid over the ground, as a sentence says it. It is what you see, so the
+  ground's own sentence is masked (as deep snow masks it), and what you sit on (*You sit down on the cushions.*).
+- **`restQuality: 1.4`** (`Postured`'s own): ⭐ a body lying on NOTHING reads the room's floor
+  (`Vitals.restRead`), so somebody who signed out on their feet has slept on it. A floor that rests as the
+  ground does (1.0, every other row) is read as the ground always was, dirt and all.
+- **`shedsSoil: true`**: `takesSoil()` answers no, so crumbs, mud and feet leave nothing. It is dirt that sheds:
+  a thing dropped there is a thing, and lies where it fell. Spilled liquid still pools.
+
 ## Seams left open
 
 - **`dig` reads the floor** — `getGroundKind()`, `isOnGrade()`, and

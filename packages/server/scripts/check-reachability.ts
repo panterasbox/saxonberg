@@ -616,6 +616,7 @@ const CITATIONS: Record<string, string> = {
   bell: "the bell a hoist carries — the bell is propped by the water it hangs in (underwater)",
   stock: "as `shelf`",
   counter: "as `shelf`",
+  setsOn: "the table a cook sets a dish down on (`caters`) — named, not minted: every room it serves stands its own (food-and-drink W18)",
   furnace: "a keeper brain's furnace (`relines`) — propped by its room (ceramics W5)",
   kiln: "as `furnace` — the potter's kiln (`pots`), propped by her shop (ceramics W6)",
   clamp: "as `furnace` — the setter's clamp (`sets`), propped by the clamp ground (ceramics W6)",

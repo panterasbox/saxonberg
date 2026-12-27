@@ -864,6 +864,29 @@ dangling brain path is caught at author time, not silently at spawn. A house's
   here). The Wave 1 requirements + plan were retired into this doc at the
   pre-merge sweep.
 
+## `caters`: food taken to people (food-and-drink W18)
+
+`lib/behavior/caters.ts`, the cook seat's duty (Stew's second, on Dave's Bar). ⭐ Nobody orders: the rooms say
+what is owed. A member of the warren it `serves` with a person in it who could eat, and none of the seat's
+`dishes`, is owed the next in turn. One beat does the first that applies: a pie in hand goes to the nearest room
+owed one (else back to the kitchen); a stale one of its own is carried to the bin; a room owed one gets one baked
+and walked out.
+
+- **`critical` with a pie in hand, `pressing` when one is owed, else `idle`**, so the cleaning seat's `tidies`
+  (`wanted`) has the body the rest of the time. While a place in `first` is past its house rule it asks for
+  nothing; after `patienceS` one pie goes out anyway, or a stain no wash lifts would starve the room.
+- **`nextDish(dishes, room, served)`** is the one place that decides which. It reads no palate, culture or person.
+- **It makes a dish by typing the trade's command** (`by: cook pizza with olives`). ⚠ A brain has no acting author
+  outside a command, so `CraftingApi.craft` from a brain answers `no-maker`; and what the cook can make is what its
+  dossier says (Stew: baking *proficient*, cooking *competent*). What a dish is made of that is itself made it makes
+  first (`prepares:`, the dough leavened as it goes), and what the kitchen has under a making's worth of (`pantry:`,
+  kilograms) it fetches off the house's shelf (`store:`), so the par sheet sees it gone and the head bartender orders
+  more. With a bare shelf it does nothing, says nothing, and looks again after `retryS`.
+- **`tidies` finds its own way back**: standing somewhere none of its round leads out of (the kitchen, a room off the
+  lounge), it leaves by the way there is.
+- ⭐ **It walks by its own steps, not `goTo`**: a warren's rooms are clones of one row, so a route over the map
+  cannot tell them apart. Every step is a `go`.
+
 ## `tidies` and the restroom errand (sanitation, 2026-12)
 
 - **`tidies`** (`lib/behavior/tidies.ts`) — a keeper's round over the places its seat keeps: it walks the configured

@@ -15,6 +15,7 @@ import Receptacle from './Receptacle';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type Material from '../../lib/material/Material';
 import type { CommandContributions } from '../../api/command';
+import type { FieldMeta } from '../../lib/mixin';
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { Quantity } from '../../lib/quantity';
@@ -36,6 +37,28 @@ export type RefuseOutcome =
   | { ok: true; name: string };
 
 export default class Midden extends WasteSinkMixin(Receptacle) {
+  static fieldMeta: FieldMeta = {
+    takesScraps: { persistent: true, authorable: true },
+  };
+
+  // A heap, or a bin on the floor of a kitchen: nobody picks it up.
+  public override fixedInPlace = true;
+
+  /**
+   * ⭐ A kitchen's bin (food-and-drink W18): it takes what a kitchen throws out,
+   * food in any state and the paper it came in, and rots it down as a heap
+   * does. A yard's midden takes only what is refuse already.
+   */
+  public takesScraps = false;
+
+  public getTakesScraps(): boolean {
+    return this.takesScraps;
+  }
+
+  public setTakesScraps(value: boolean): void {
+    this.takesScraps = value === true;
+  }
+
   /**
    * ⭐ **A drain's end, the oldest one** (sanitation D10, the `WasteSink`
    * protocol): a premises may cite its midden as its `wasteSink`, and a
@@ -91,7 +114,9 @@ export default class Midden extends WasteSinkMixin(Receptacle) {
     const target = this as unknown as Stuff;
     const fromSlot = BulkableApi.slotFor(source, req.sourceVia);
     const m = fromSlot?.getMaterial() ?? null;
-    const heaped = m !== null && (m.hasTag('refuse') || m.hasTag('compost') || m.hasTag('urine'));
+    const heaped =
+      m !== null &&
+      (m.hasTag('refuse') || m.hasTag('compost') || m.hasTag('urine') || (this.takesScraps && m.hasTag('food')));
     if (fromSlot === null || !heaped) return super.receivePour(req);
     return {
       ok: true,
@@ -123,7 +148,8 @@ export default class Midden extends WasteSinkMixin(Receptacle) {
     // ⭐ Rotten food is refuse whatever it was (review): the most obvious
     // compost there is.
     const rotten = MixinApi.isFresh(item) && item.getFreshnessBand() === 'rotten';
-    if (!rotten && (!m || !(m.hasTag('refuse') || m.hasTag('compost')))) {
+    const scrap = this.takesScraps && m !== null && (m.hasTag('food') || m.hasTag('paper'));
+    if (!rotten && !scrap && (!m || !(m.hasTag('refuse') || m.hasTag('compost')))) {
       return { ok: false, reason: 'not-refuse' };
     }
     const kg = MixinApi.isTangible(item) ? item.getMass().rawValue() : 1;

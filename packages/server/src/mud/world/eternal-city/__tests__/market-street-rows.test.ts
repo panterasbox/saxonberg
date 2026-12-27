@@ -24,7 +24,7 @@ interface Row {
   data?: {
     tradeOnly?: boolean;
     skin?: Record<string, string>;
-    stockLines?: Array<{ itemTemplatePath: string; par: number }>;
+    stockLines?: Array<{ itemTemplatePath: string; par: number; toAnyone?: boolean }>;
     prices?: Record<string, number>;
   };
 }
@@ -55,11 +55,13 @@ const PRICE_LIST: Record<string, Record<string, number>> = {
   greengrocer: {
     'produce-bag/limes': 2, 'produce-bag/lemons': 2, 'produce-bag/oranges': 2, 'produce-bag/grapefruit': 2,
     'produce-bag/mint': 1, 'produce-bag/cranberries': 2, 'jar/olives': 3, 'jar/cherries': 3,
+    'produce-bag/tomatoes': 1, 'produce-bag/basil': 1, 'produce-bag/garlic': 1, 'produce-bag/oregano': 1,
   },
   grocer: {
     'mixer-bottle/tonic': 2, 'mixer-bottle/soda-water': 2, 'mixer-bottle/ginger-beer': 2, 'mixer-bottle/cola': 2,
     'mixer-bottle/grapefruit-soda': 2, 'mixer-bottle/orange-juice': 2, 'mixer-bottle/cranberry-juice': 2,
     sugar: 1, coffee: 6, syrup: 3, 'mixer-bottle/vinegar': 1, ice: 2,
+    flour: 2, yeast: 1, salt: 1, 'olive-oil': 3, cheese: 3, waterskin: 3,
   },
   'restaurant-supply': {
     'serving-vessel/rocks': 2, 'serving-vessel/highball': 2, 'serving-vessel/pint': 2, 'serving-vessel/collins': 2,
@@ -71,6 +73,13 @@ const PRICE_LIST: Record<string, Record<string, number>> = {
 };
 
 describe('Market Street sells § 6d at § 6d prices, to the trade only', () => {
+  it('⭐ one line in the street is for anybody: the grocer’s waterskin', () => {
+    const forAnyone = Object.keys(PRICE_LIST).flatMap((shop) =>
+      (row(`${shop}/thing/${shop}-counter.yaml`).data?.stockLines ?? []).filter((l) => l.toAnyone).map((l) => l.itemTemplatePath),
+    );
+    expect(forAnyone).toEqual(['/world/eternal-city/grocer/thing/waterskin']);
+  });
+
   it('the trade counter kind is a trade-only Stock', () => {
     const kind = row('thing/kind/trade-counter.yaml');
     expect(kind.class).toBe('/trade/shopkeeping/thing/Stock');

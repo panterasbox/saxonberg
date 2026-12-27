@@ -108,6 +108,12 @@ export interface StockLine {
    * never authored: see {@link Stock.bidFor}. Absent: the house buys none.
    */
   buys?: boolean;
+  /**
+   * ⭐ A `tradeOnly` counter sells THIS line to anybody, for coin or off their
+   * own account: the grocer's waterskin, which is what a person carries water
+   * in and no house orders. Absent: the counter's own rule.
+   */
+  toAnyone?: boolean;
 }
 
 /**
@@ -234,6 +240,13 @@ export default class Stock extends StockBase {
     }
     if (from && "store" in from) return { kind: "store", store: from.store };
     return { kind: "import" };
+  }
+
+  /** ⭐ Read off the good the word would buy, else the line it names (a bare shelf). */
+  protected override sellsToAnyone(word: string): boolean {
+    const good = this.resolveBuy(word);
+    const line = good ? this.lineFor(good.getTemplatePath() ?? "") : this.lineForWord(word);
+    return line?.toAnyone === true;
   }
 
   /** The stock line for a template, or null. */
@@ -720,7 +733,8 @@ export default class Stock extends StockBase {
     // settle moves nothing — the heap is named as one. One posting for the
     // whole count, its tax folded in.
     const total = price * n;
-    const paid = await this.settleHere(giver, total, total); // the whole price is the store's taxable revenue
+    const anyone = this.lineFor(shelfGood.getTemplatePath() ?? "")?.toAnyone === true;
+    const paid = await this.settleHere(giver, total, total, [], anyone); // the whole price is the store's taxable revenue
     if (!paid) return this.refusedBroke(shelfGood, word, total, n);
     const counted = n > 1 ? shelfGood.presentationPhrase().withCount(n).render() : undefined;
     const owner = await this.purchaserOf(giver, paid.receipt);

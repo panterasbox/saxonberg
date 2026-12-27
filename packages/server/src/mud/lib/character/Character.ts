@@ -475,15 +475,20 @@ export abstract class Character extends CharacterBase {
         sleptS: night,
         quality,
         reasons,
-        line: quality >= characterDial(AppSettingKeys.sleepGoodNight, 1.5)
-          ? 'You slept well.'
-          : `You slept badly — ${reasons.map((r) => REST_WORDS[r]).join(', ') || 'restlessly'}.`,
+        line: this.nightLine(quality, reasons),
       };
     } finally {
       this._inNight = false;
     }
     this.wake('return');
     return report;
+  }
+
+  /** ⭐ The night in words: well, all right (cushions, a bedroll, straw), or badly and why. */
+  private nightLine(quality: number, reasons: NightReport['reasons']): string {
+    if (quality >= characterDial(AppSettingKeys.sleepGoodNight, 1.5)) return 'You slept well.';
+    if (quality >= characterDial(AppSettingKeys.sleepFairNight, 1.3)) return 'You slept all right.';
+    return `You slept badly — ${reasons.map((r) => REST_WORDS[r]).join(', ') || 'restlessly'}.`;
   }
 
   /** The floor a night leaves (sleep D11 step 7), and what it could not settle. */
