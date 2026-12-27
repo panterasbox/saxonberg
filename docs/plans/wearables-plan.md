@@ -952,7 +952,7 @@ arrival beats; the honored-custom trope; a testbed house rule. *Acceptance:* dri
   boots or on Stew's steel feet keeps theirs). Pieces with a `presence` are fixed in place (`Shards.isFixedInPlace`).
 - **The street's words changed a little**: the slate's great slabs are the footways, and the roadway between them is
   granite setts. `/stuff/place/granite-setts` is the kind Market Street, Saxonberg and the testbed's yard now extend.
-- **The seat is `HygieneMixin.noteEntered`**, beside `noteLeftUnwashed`: `Commons` answers (`footwear()`, `holder()`) and
+- **The seat is `HygieneMixin.noteEntered`**, beside `noteLeftUnwashed`: `Commons` answers (`rule(FOOTWEAR)`, `holder()`) and
   the body raises, so the producer census stays at 7. Raised from `Commons` itself it would have been an eighth.
 - **The holder is whoever holds the place's title**, an organization's proprietor for it, else the institution. The trope
   wants a person who saw (`seen`): nobody thinks better of a guest they never saw.
@@ -961,7 +961,7 @@ arrival beats; the honored-custom trope; a testbed house rule. *Acceptance:* dri
   its own root, and ⚠ **nobody in the game can write a NEW law document** (the CMS makes scripts only).
 - **A made body stands on what it is made of** (`soleAt`): Stew read human skin off the biped plan, and the drive's staff
   check found the bottle would have cut him on his round.
-- `NormClause` and `normAt` hold their dimensions as a list, so the next one is a word and a check.
+- `NormClause` and `normAt` held their dimensions as a list; R7 took the list out of the law (§ Review rework).
 - **`look floor` at Dave's reads** *Old boards, sticky by the bar. It is oak, laid as boards. A broken bottle lies in
   pieces by the stools.*: every floor says what it is made of between its own words and what lies on it. In another watch
   the last sentence is gone.
@@ -1154,6 +1154,14 @@ clock and calendar steps (13–15, 19–22, and `public-calendar.dirty`'s 4 and 
 - **R5.** A person's calendar is found by `getHostedApp`, never by name. The line's fork slice carries an app's own
   (`ForkableMixin` on the app), so a shade still follows what its body did. `suture`'s line already claimed a date only
   when one was written, and `operate`'s claims none, so no words were wanted.
+- **R7.** `NormSubject<T>` (`lib/governance/NormSubject.ts`): a word, what may be written under it, what silence means.
+  P1: genuinely new; settings and commands are collected off a live host's class, and a law has no host to walk. So a
+  subject is an exported constant beside its judge (`UPKEEP` in `Soilable`, `FOOTWEAR` and `STAFF_WASH` in `Hygiene`)
+  and `SourceTreeApi.declared(kind)` finds it in the source, as a pack's mixin names are found, then loads it. It knows
+  nothing of law or norms, so the Compact's clauses may use it. `Commons` keeps `upkeep()` (the restroom's default) and
+  one `rule(subject)`; `footwear()` and `staffWash()` are gone. ⭐ Changed: a bad value or an unknown subject used to
+  drop the whole house-rules document; now it is said once and only that subject is lost. A value may be looked up
+  (`read` may be async), for a subject whose value names a row (food and drink's `setting`).
 
 ## Reachability wiring
 

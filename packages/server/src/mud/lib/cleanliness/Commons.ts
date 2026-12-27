@@ -22,12 +22,11 @@
 
 import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
-import { SOIL_BANDS, type SoilBand, type Soilable } from './Soilable';
+import { SOIL_BANDS, UPKEEP, type SoilBand, type Soilable } from './Soilable';
 import type Location from '../place/Location';
 import type { Stuff } from '../stuff/Stuff';
 import type LawCatalogue from '../../platform/idea/catalogue/LawCatalogue';
-import type { NormAnswer } from '../../platform/idea/catalogue/LawCatalogue';
-import type { FootwearRule } from '../governance/Law';
+import type { NormSubject } from '../governance/NormSubject';
 
 /** Where the one reader of law stands (`AppLogic`'s path). */
 const LAW_CATALOGUE = '/platform/idea/catalogue/LawCatalogue';
@@ -60,19 +59,20 @@ export class Commons {
    * on a dining room's floor plays nothing until its holder writes a rule.
    */
   public async upkeep(): Promise<SoilBand | null> {
-    const ruled = (await this.rules()).upkeep;
+    const ruled = await this.rule(UPKEEP);
     if (ruled !== null) return ruled;
     return (await this.holdsToilet()) ? 'marked' : null;
   }
 
-  /** Whether the staff of a Business operating here wash — the house rules' word, else no. */
-  public async staffWash(): Promise<boolean> {
-    return (await this.rules()).staffWash;
-  }
-
-  /** ⭐ What the house rules say of shoes here — off at the door, or on — else null. */
-  public async footwear(): Promise<FootwearRule | null> {
-    return (await this.rules()).footwear;
+  /**
+   * ⭐ **What the house rules over this place say on `subject`** — the answer
+   * in the subject's own type, and what silence means where none speaks of it.
+   * By the place's premises and its template path (D144).
+   */
+  public async rule<T>(subject: NormSubject<T>): Promise<T> {
+    const paths = [this.place.premisesPath(), this.place.getTemplatePath()].filter((p): p is string => !!p);
+    const { default: Catalogue } = await import('../../platform/idea/catalogue/LawCatalogue');
+    return StuffApi.singletonSync<LawCatalogue>(LAW_CATALOGUE, () => new Catalogue()).normAt(subject, paths);
   }
 
   /**
@@ -99,7 +99,9 @@ export class Commons {
    * here keeps it.
    */
   public async keepsFloor(): Promise<boolean> {
-    if ((await this.upkeep()) !== null || (await this.staffWash())) return true;
+    // ⚠ Imported on use: a body's hands sit above the commons in the import graph.
+    const { STAFF_WASH } = await import('./Hygiene');
+    if ((await this.upkeep()) !== null || (await this.rule(STAFF_WASH))) return true;
     const path = this.place.getTemplatePath();
     const { EmploymentApi } = await import('../../api/employment');
     const house = path === null ? null : EmploymentApi.businessAt(path);
@@ -147,12 +149,5 @@ export class Commons {
     return this.place
       .getContents()
       .some((c) => c instanceof Toilet || (c instanceof Booth && c.getContents().some((t) => t instanceof Toilet)));
-  }
-
-  /** The house rules over this place, by its premises and its template path (D144). */
-  private async rules(): Promise<NormAnswer> {
-    const paths = [this.place.premisesPath(), this.place.getTemplatePath()].filter((p): p is string => !!p);
-    const { default: Catalogue } = await import('../../platform/idea/catalogue/LawCatalogue');
-    return StuffApi.singletonSync<LawCatalogue>(LAW_CATALOGUE, () => new Catalogue()).normAt(paths);
   }
 }

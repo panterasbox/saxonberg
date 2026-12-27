@@ -32,6 +32,7 @@ import type { SoilSpec } from './SoilSpec';
 import { CleanserUse } from './CleanserUse';
 import { CarriedLoads } from './CarriedLoads';
 import { Commons } from './Commons';
+import { NormSubject } from '../governance/NormSubject';
 import { type Washable, type WashPlan, type WashRefusal, type WashRequest } from './Washable';
 import { MixinApi } from '../../api/mixin';
 import { AppApi } from '../../api/app';
@@ -43,6 +44,24 @@ import { ExecutionContextApi } from '../../api/execution-context';
 import type Location from '../place/Location';
 import type LawCatalogue from '../../platform/idea/catalogue/LawCatalogue';
 import { AppSettingKeys } from '../config/AppSettings';
+
+/** What a house rule may say of shoes: they come off at the door, or stay on. */
+export const FOOTWEAR_RULES = ['off', 'required'] as const;
+export type FootwearRule = (typeof FOOTWEAR_RULES)[number];
+
+/** What a house rule says of shoes at the door — judged as somebody comes in ({@link Hygiene.noteEntered}). */
+export const FOOTWEAR = new NormSubject<FootwearRule | null>('footwear', {
+  unstated: null,
+  legal: `is one of ${FOOTWEAR_RULES.join(' · ')}`,
+  read: (stated) => FOOTWEAR_RULES.find((r) => r === stated),
+});
+
+/** What a house rule says of the staff's hands — judged of a body on shift ({@link Hygiene.washesForWork}). */
+export const STAFF_WASH = new NormSubject<boolean>('staffWash', {
+  unstated: false,
+  legal: 'is true or false',
+  read: (stated) => (typeof stated === 'boolean' ? stated : undefined),
+});
 
 /** What a body that is kept clean can be asked. */
 export interface Hygiene {
@@ -494,7 +513,7 @@ export function HygieneMixin<
       if (!(entered instanceof Place)) return;
       const place: Location = entered;
       const commons = new Commons(place);
-      const rule = await commons.footwear();
+      const rule = await commons.rule(FOOTWEAR);
       const shod = rule === null ? null : self.isShod();
       if (rule === null || shod === null) return;
       const holder = await commons.holder();
@@ -555,7 +574,7 @@ export function HygieneMixin<
       const { default: Catalogue } = await import('../../platform/idea/catalogue/LawCatalogue');
       const laws = StuffApi.singletonSync<LawCatalogue>('/platform/idea/catalogue/LawCatalogue', () => new Catalogue());
       for (const path of paths) {
-        if ((await laws.normAt([path])).staffWash) return true;
+        if (await laws.normAt(STAFF_WASH, [path])) return true;
       }
       return false;
     }

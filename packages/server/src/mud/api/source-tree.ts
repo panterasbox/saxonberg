@@ -50,6 +50,16 @@ export interface DirEntry {
   isDir: boolean;
 }
 
+/** The class of a declaration {@link SourceTreeApi.declared} looks for. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- any constructor will do: it is matched, never called.
+export type DeclaredKind<T> = new (...args: any[]) => T;
+
+/** One constant {@link SourceTreeApi.declared} found, and the module that exports it (`/lib/cleanliness/Hygiene`). */
+export interface Declared<T> {
+  value: T;
+  module: string;
+}
+
 /** One line {@link SourceTreeApi.search} matched. */
 export interface SearchMatch {
   absolutePath: string;
@@ -299,6 +309,20 @@ export class SourceTreeApi {
    */
   public static async read(absolutePath: string): Promise<string> {
     return logic().read(absolutePath);
+  }
+
+  /**
+   * ⭐ Every exported constant the kernel or a discovered pack declares with
+   * `export const X = new <kind>(…)`, in path order. Read from the source and
+   * then loaded, so the answer is what is declared, never what happens to
+   * have been imported already. How a class that owns a word (a house rule's
+   * subject) is found with no list anywhere naming it. A module that will not
+   * load is said in `errors` and left out. It loads what it finds, so each
+   * reader is named here.
+   */
+  @CallSecurity(SecurityPolicies.FromModule('/platform/idea/catalogue/LawCatalogue'))
+  public static async declared<T>(kind: DeclaredKind<T>): Promise<Array<Declared<T>>> {
+    return logic().declared(kind);
   }
 
   /** A folder's entries — gated for an access token as {@link read} is. */

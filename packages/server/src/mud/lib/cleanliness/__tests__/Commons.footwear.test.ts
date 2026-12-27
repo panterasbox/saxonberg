@@ -174,6 +174,7 @@ describe('the house rule on shoes', () => {
     const c = guest('shoes');
     norm = { upkeep: 'clean' };
     const room = await enter(c);
+    await c.noteEntered(room); // the rules read, and the subjects they speak of found
     const list = vi.mocked(DocumentApi.list).mock.calls.length;
     const from = performance.now();
     for (let i = 0; i < 2_000; i++) await c.noteEntered(room);

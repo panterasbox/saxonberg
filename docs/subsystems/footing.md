@@ -104,7 +104,9 @@ and *hard as leather* to yourself alone.
 ### Shoes at a door
 
 `isShod()` is `true` in shoes, `false` in socks or bare, and `null` for a body nothing made for a foot goes on. A
-house rule about footwear reads it and refuses nobody ([sanitation.md](./sanitation.md)).
+house rule about footwear reads it and refuses nobody. The subject is `FOOTWEAR`, declared beside the body that notices
+(`HygieneMixin.noteEntered`); the law knows it only as a word ([sanitation.md](./sanitation.md) § *The commons* says how
+to declare another).
 
 ## Hooves
 

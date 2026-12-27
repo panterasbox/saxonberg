@@ -473,8 +473,7 @@ The sanitation build ([sanitation.md](./sanitation.md)) gave dirt a memory and a
   `sweepUp`) take the cleaner as `by` and raise the `tidy` beat when the dirt was somebody else's.
 - **`carried`** — a deposit may carry live pathogen loads with whose they were (`CarriedLoads`); a hand passes them on
   through `HygieneMixin.handInoculum()`. Hands that come up clean carry nothing.
-- **Norms** — what a place is expected to be left in is a clause of its holder's house rules (`norm: { upkeep,
-  staffWash, at }` on an `enforcement: norm` provision; `LawCatalogue.normAt`), read through `new Commons(place)`
+- **Norms** — what a place is expected to be left in is a clause of its holder's house rules (`norm: { upkeep, at }` on an `enforcement: norm` provision; `LawCatalogue.normAt`), read through `new Commons(place)`
   (`lib/cleanliness/Commons.ts`; *marked* by default where a toilet stands); `noteFoundBy(finder)` and
   `noteLeftUnwashed(placeLeft)` raise the commons beats only past it. See [sanitation.md](./sanitation.md).
 - **Soap in reach** — a bare `wash` uses the nearest soap in reach (*, with soap* on the shipped line); a `Basin`
