@@ -14,6 +14,7 @@ import { MixinApi } from '../../../api/mixin';
 import { EventApi } from '../../../api/event';
 import { WorldClockApi } from '../../../api/worldclock';
 import { Quantity } from '../../quantity';
+import type { Reserved } from '../../reserve/Reserved';
 import { makeStuff } from '../../security/__tests__/test-setup';
 
 /** The real instant, as the world's clock reads it. */
@@ -156,7 +157,7 @@ describe('an alarm clock goes off by its own hands', () => {
     expect(c.gameSecondsUntil(6 * 3_600 + true7)).toBeCloseTo(true7, 0);
     c.beatError = 3_600;
     expect(c.gameSecondsUntil(6 * 3_600 + true7)!).toBeLessThan(true7 - 600);
-    c.adjustReserve('mainspring', Quantity.of(-150_000, 's'));
+    (c as unknown as Reserved).adjustReserve('mainspring', Quantity.of(-150_000, 's'));
     expect(c.gameSecondsUntil(6 * 3_600 + true7)).toBeNull();
     c.wind();
     expect(c.gameSecondsUntil(6 * 3_600 + true7)).not.toBeNull();

@@ -1023,6 +1023,13 @@ snooze`.
 - **`stopwatch start` while it runs changes nothing**; stopped, it starts from zero. Bare `stopwatch` is about the running one.
 - **A reminder is kept as `remindS`, told off `remindedAtMs`**, so a weekly entry reminds weekly and five missed weeks remind
   once. `calendar snooze` puts off whatever reminded you last, a clinician's date too.
+- **Seen on the wire** (drive 19 to 22, and 25's half; the world kept between runs): a timer told by itself and to nobody else, the
+  glass, *About ten minutes have gone by, you reckon.*; laps; *Your phone rings: 00:49. You wake.* and the sleeper beside with
+  it, set to vibrate and tapped by a watch that sleeper sleeping on, the bell for both; the reminder and its snooze, a
+  clinician's date and its snooze; over a restart the timers and the alarm still set and the one that ran out told once. Each
+  step was shown to fail with its cause taken away. `public-calendar.dirty` whole, `the-exchange` 1 to 9.
+- ⚠ **A kept world whose real clock was moved** fails `one-clock.dirty` 11: it adds an entry by this machine's clock.
+- ⚠ **A dropped hourglass may break**: it is glass.
 - `GrammarApi.exactSpan` is a new static, the third of the span family (about · in words · to the second).
 
 **W10 — The smartwatch.** D34, D35. `Smartwatch` and its testbed row; `BodyReading` and three rows; the two new

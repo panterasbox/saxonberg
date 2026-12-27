@@ -1248,13 +1248,13 @@ suite('⭐⭐ steps 19, 20, 21, 22, and the timers and alarms of 25 — the Cloc
     await s.drainProse();
     expect(squash(await s.listen(6_000))).toMatch(/^Your phone chimes: egg\.$/);
 
-    await hand(s, HOURGLASS);
+    const glass = await hand(s, HOURGLASS);
     expect(await say(s, 'timer 4m tea with hourglass'), 'it has one length in it').toBe('Timer set: tea, 10 minutes.');
     expect(await seen(s, 'hourglass')).toMatch(/The sand is running\.$/);
     expect(await after(s, '10 minutes'), 'sand makes no sound').not.toMatch(/tea/);
     expect(await seen(s, 'hourglass')).not.toMatch(/The sand is running/);
-    expectOk(await s.cmd('drop hourglass'));
-    expectOk(await s.cmd('testharness vanish hourglass'));
+    // Out of the hand, and not dropped: it is glass.
+    expectOk(await s.cmd(`testharness vanish #${glass}`));
 
     // Nothing that shows the Clock, and nothing that times.
     expectOk(await s.cmd('switch phone off'));
@@ -1312,6 +1312,14 @@ suite('⭐⭐ steps 19, 20, 21, 22, and the timers and alarms of 25 — the Cloc
     expect(again).toMatch(/Your calendar: The show, in (18|19|20) minutes\./);
     const past = await after(s, '1 hour');
     expect(past, 'and that is all').not.toMatch(/Your calendar:/);
+
+    // A clinician's date, on the game's clock, still says so when it comes, and can be put off too.
+    await ev(wiz, `(${byId(await idOf(s))}.addCalendarEntry({ label: 'Remove stitches', whenGameS: ${(await worldClockNow()) + 600}, source: 'medicine' }), 1)`);
+    await s.drainProse();
+    await advanceWorldClock('11 minutes');
+    expect(squash(await s.listen(500, { sinceDrain: true }))).toMatch(/Your calendar: Remove stitches\./);
+    expect(await say(s, 'calendar snooze 1m')).toBe('Reminded again in 1 minute.');
+    expect(await after(s, '1 minute')).toMatch(/Your calendar: Remove stitches\./);
   }, 300_000);
 
   it('21: an alarm rings and wakes the room; set to vibrate, or tapped by a watch, it wakes one', async () => {
@@ -1365,12 +1373,12 @@ suite('⭐⭐ steps 19, 20, 21, 22, and the timers and alarms of 25 — the Cloc
     await s.listen(300);
 
     // The bell on a clock of its own, by its own hands.
-    await hand(s, ALARM_CLOCK);
-    expectOk(await s.cmd('wind bell'));
-    expectOk(await s.cmd('adjust bell 06:30'));
-    expect(await say(s, 'alarm 07:00 with bell')).toBe('Alarm set for 07:00.');
-    expect(await seen(s, 'bell')).toMatch(/It is set for 07:00\.$/);
-    expectOk(await s.cmd('drop bell'));
+    const bell = `#${await hand(s, ALARM_CLOCK)}`;
+    expectOk(await s.cmd(`wind ${bell}`));
+    expectOk(await s.cmd(`adjust ${bell} 06:30`));
+    expect(await say(s, `alarm 07:00 with ${bell}`)).toBe('Alarm set for 07:00.');
+    expect(await seen(s, bell)).toMatch(/It is set for 07:00\.$/);
+    expectOk(await s.cmd(`drop ${bell}`));
     await other.cmd('lie');
     expectOk(await other.cmd('sleep'));
     await other.drainProse();
@@ -1380,10 +1388,12 @@ suite('⭐⭐ steps 19, 20, 21, 22, and the timers and alarms of 25 — the Cloc
     console.log(`21, the bell: ${JSON.stringify(rang)}`);
     for (const heard of rang) expect(heard).toMatch(/An alarm clock clangs\./);
     expect(await asleep(other)).toBe(false);
+    expectOk(await s.cmd(`testharness vanish ${bell}`));
     await up();
   }, 900_000);
 
   it('25: timers and alarms are still set after a restart; what came meanwhile is told at the next login, once', async () => {
+    await s.drainProse();
     expect(await say(s, 'alarm 07:00 --every day')).toBe('Alarm set for 07:00, every day.');
     expect(await say(s, 'alarm cancel 08:00')).toBe('You have no alarm at 08:00.');
     expect(await say(s, 'timer 90s toast')).toBe('Timer set: toast, 1 minute 30 seconds.');
