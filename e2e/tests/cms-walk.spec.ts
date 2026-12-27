@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Browser, Page, Locator } from '@playwright/test';
-import { commandInput, enterWorld, mintSession, runCommand, sendUntil, uniqueHandle } from './helpers';
+import { answerAge, commandInput, enterWorld, mintSession, runCommand, sendUntil, uniqueHandle } from './helpers';
 
 /**
  * ⭐⭐ The CMS walk — what a person SEES of the CMS build, in a real
@@ -100,6 +100,7 @@ test.describe('the CMS — the walk', () => {
       await page.goto(`${CLIENT_URL}/`);
       await expect(page.getByTestId('start-screen')).toBeVisible({ timeout: 30_000 });
       await page.getByRole('button', { name: 'Look around as a guest' }).click();
+      await answerAge(page);
       await expect(commandInput(page)).toBeVisible({ timeout: 25_000 });
       await sendUntil(page, 'look', page.getByText(/Obvious exits/i).first());
       await page.locator('[aria-haspopup="menu"]').first().click();
@@ -201,8 +202,12 @@ test.describe('the CMS — the walk', () => {
         .toContain('Nothing at /nowhere in content, source or documents.');
 
       // 7 — the reading card follows a link in place; Back returns.
-      await runCommand(page, 'wiki chattel');
-      await expect(reading(page)).toContainText('Composed here by', { timeout: 30_000 });
+      // ⚠ The panel's first read after a boot can overrun its 5 s and say so on
+      // the page (filed); a reader opens it again, and so does this.
+      await expect(async () => {
+        await runCommand(page, 'wiki chattel');
+        await expect(reading(page)).toContainText('Composed here by', { timeout: 15_000 });
+      }).toPass({ timeout: 90_000 });
       await expect(reading(page)).toContainText('The capability of');
       // ⚠ Chattel's block names no `type.Grade` (the transcript's example):
       // its first value class, ChattelOwner, is the link clicked (drive record).

@@ -11,7 +11,7 @@ import { openWorldAs, runCommand } from './helpers';
  *    and Terminus's names.* before any species is chosen, and after one;
  * 2. `chronicle` after embodying: *Raised in Terminus.*;
  * 3. the bar's `look` on a weekday morning: *Tolla Ninthall, behind the bar*
- *    and the help-wanted sign;
+ *    and no help-wanted sign (the staff hold every place);
  * 4. `talk to tolla`: the stranger's opening, a choice, *Hall work.*;
  * 5. `read tally`: the tally-script line;
  * 6. `calendar`: the next holiday, First Cut.
@@ -111,8 +111,8 @@ test.describe('culture-language — walked', () => {
       await expect
         .poll(async () => (await sayAwaiting(page, 'look', /Dave's Bar/)).replace(/\s+/g, ' '), { timeout: 60_000, intervals: [2000, 3000] })
         .toMatch(/Tolla Ninthall\s*, behind the bar/);
-      expect(look + (await transcript(page))).toContain('HELP WANTED — bartender, 1 zorkmid a game-hour; no prerequisite.');
-      console.log('walk 3: the roll call — Tolla Ninthall, behind the bar; the help-wanted sign');
+      expect(look + (await transcript(page))).not.toContain('HELP WANTED — bartender');
+      console.log('walk 3: the roll call — Tolla Ninthall, behind the bar; no help-wanted sign');
 
       // 4 — talk to Tolla: her opening, then her hand.
       await sayAwaiting(page, 'talk to tolla', /What'll it be\./);

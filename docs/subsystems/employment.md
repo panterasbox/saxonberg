@@ -1211,8 +1211,11 @@ retired.
   test per venue (`world/<venue>/__tests__/offstage.test.ts` — the file
   name is historical; it asserts `offShift: out` and no parking room).
 - **`restocks`** (libations) — the keeper reads the par sheet and posts
-  the shortfall as carriage orders; the reward is the goods at the
-  supplier's posted prices plus the carriage (the duty's `reward`, 3z;
+  the shortfall as goods orders; an order's reward is the goods at the
+  supplier's posted prices, and the duty's `reward` (3z) is the carriage
+  the house's ONE courier run pays, kept open beside the orders while
+  anything needs fetching from a supplier (front-page D83;
+  [contract.md § The courier run](./contract.md#-the-courier-run--one-per-house-front-page-d83),
   [logistics.md](./logistics.md)); **`consigns`** — a producer's floor hand carries stock
   to a distributor's counter and consigns it as the business. A floor that
   also holds the house's own INPUTS names what it makes in `carries:`
@@ -1813,8 +1816,9 @@ mid-shift is judged on what the places are at `clock off`, which is the same rea
 off` or an NPC's shift end reads each kept place's band (`Commons.band()`) against its norm and raises one beat — *Just Doing the Job*
 or *Letting It Go*. `clock on` / `clock off` for such a seat count in the places it keeps (D111). A duty may stand
 down while another holder of its seat is on shift (`tidies`; `Business.isSeatManned`). The cleaner seat on Dave's
-Bar is `hiring: on-the-spot`, two places (Stew holds one round the clock; a player takes the other), `wageRate: 1`
-(24 a day for Stew; the house's advance was not re-sized). See [sanitation.md](./sanitation.md).
+Bar is one place, Stew's round the clock, with no player opening (front-page D82), `wageRate: 1` (24 a day; the
+house's advance was not re-sized). ⭐ **No seat at Dave's Bar has a player opening** (the owner, 2026-12-25): every
+`headcount` equals its rostered hands. See [sanitation.md](./sanitation.md).
 
 ## History — off shift is null; the company files its table (2026-11-24)
 

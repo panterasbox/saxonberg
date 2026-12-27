@@ -23,7 +23,7 @@
  * | `counting` | how a ballot weighs — `standing` (floor D10); absent = one each (`heads`) |
  * | `method` | `ranked` (counted in rounds at the close: floor D30); absent = one answer each |
  * | `weighs` | whose roll a standing-counted vote counts and how a member weighs ({@link RollRef}) |
- * | `closesAtS` | the game second it ends on its own (closed on the first read at or after it) |
+ * | `closesAtS` | the real second (epoch, front-page D1) it ends on its own (closed on the first read at or after it) |
  * | `rounds` | a closed ranked vote's rounds — each one's totals, never a name or a ballot's weight (G5) |
  * | `wipedWithAccounts` | `true` on a vote that dies with the accounts at the nightly reset (floor D32) |
  *
@@ -224,7 +224,7 @@ export default class Vote {
 
   /**
    * ⭐ Has its time come — a vote that ends on its own at `closesAtS`,
-   * still open at game second `nowS`? (Closed on read: floor D11's shape.)
+   * still open at real second `nowS`? (Closed on read: floor D11's shape.)
    */
   public isDue(nowS: number): boolean {
     return this.isOpen() && this.closesAtS !== null && nowS >= this.closesAtS;

@@ -48,6 +48,9 @@ import { AppApi, type StopRequest } from '../mud/api/app';
 import type { PlannedStop } from '../backend/Backend';
 import { MaintenanceListener } from './MaintenanceListener';
 
+/** How long a stop lets requests under way finish before it cuts their connections. */
+const HTTP_CLOSE_GRACE_MS = 3_000;
+
 /**
  * Server - Main application server.
  */
@@ -403,12 +406,7 @@ export class Server {
 
       // Close HTTP server
       if (this.httpServer) {
-        await new Promise<void>((resolve, reject) => {
-          this.httpServer!.close((err) => {
-            if (err) reject(err);
-            else resolve();
-          });
-        });
+        await Server.closeHttp(this.httpServer);
       }
 
       // The sockets and the HTTP close timed apart from the save (#197).
@@ -417,6 +415,26 @@ export class Server {
       console.error('Server: Error during shutdown:', error);
       throw error;
     }
+  }
+
+  /**
+   * Close the HTTP server: no new connection, requests under way get
+   * {@link HTTP_CLOSE_GRACE_MS} to finish, then every connection left is cut.
+   *
+   * ⚠ `close()` alone can wait forever. It ends connections that are idle
+   * between requests, but not one that has never sent any: a browser opens
+   * spare ones ahead of need, and one open tab held a saved world's process
+   * up until it was killed (front-page finalize, 2026-12-25).
+   */
+  public static closeHttp(server: HttpServer, graceMs = HTTP_CLOSE_GRACE_MS): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+      const cut = setTimeout(() => server.closeAllConnections(), graceMs);
+      server.close((err) => {
+        clearTimeout(cut);
+        if (err) reject(err);
+        else resolve();
+      });
+    });
   }
 
   /**

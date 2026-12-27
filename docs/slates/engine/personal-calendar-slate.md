@@ -16,6 +16,8 @@
 > program's own record); `calendar add|delete|--as` writes wall entries, the
 > holder deciding who may (an organization's publishing position, a
 > program's pen). See [calendar.md](../../subsystems/calendar.md).
+> ⭐ **Following shipped (front-page build, MR !927, 2026-12):** `calendar follow|unfollow` by path or name, and a floor
+> body's elections as a calendar.
 > **Left:** per-event reminders/snooze, and any ping for a WALL entry (there
 > is no wall-clock scheduler); repeats other than weekly, and recurring
 > GAME entries; a player writing a game-clock date (no game-date parser);

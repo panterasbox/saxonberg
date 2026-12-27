@@ -4,8 +4,14 @@
 # PROVEN at attach, and the player in its
 # chair. Written only by its transport: the owner holds the pen on the title,
 # never on a feed (you file; you do not hold the pen).
+#
+# ⭐ A pack may ship one (front-page D33): `content/programs/<name>.yaml`,
+# naming its `path:` (`/platform/programs/<name>` — the one register of
+# names). The three-way reconcile keeps what the runtime changed — the feeds
+# its pen proves, its runner — on every reinstall.
 title: Program
 traits:
+  shipped: { dir: programs, at: path }
   filed: program
   catalogued: { by: /platform/idea/catalogue/ProgramCatalogue, load: per-path }
   titled: { field: title }

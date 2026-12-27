@@ -1,0 +1,30 @@
+; The Compact's books — what Saxonberg costs to run, and what other people
+; have given toward it. Cash basis: a cost is booked in the month it is paid.
+;
+; ⚠ Written only by merging this file (code review). The `books` skill knows
+; the chart and the three directives; after any edit run `pnpm gen:books` and
+; `pnpm lint:books` (the front page reads packages/server/books.json, generated
+; from this file).
+;
+; Running costs = every Expenses:* posting, whoever paid. Support =
+; Income:Support:* only — money from other people. The founder's own money is
+; Equity:Founder and is never support.
+
+; ── The chart of accounts (budget-slate § The first books) ──────────────────
+
+2026-12-01 open Expenses:Infrastructure:Hosting      USD  ; Lightsail
+2026-12-01 open Expenses:Infrastructure:DNS          USD  ; Route 53
+2026-12-01 open Expenses:Infrastructure:Secrets      USD  ; Secrets Manager (until removed)
+2026-12-01 open Expenses:Infrastructure:Domains      USD  ; registrar renewals
+2026-12-01 open Expenses:Infrastructure:Email        USD  ; Google Workspace
+2026-12-01 open Expenses:Making:Claude               USD
+2026-12-01 open Expenses:Show:Video                  USD  ; Descript, in full
+2026-12-01 open Expenses:Show:Equipment              USD  ; replacements, when bought
+2026-12-01 open Income:Support:Twitch                USD  ; subs, bits
+2026-12-01 open Income:Support:YouTube               USD  ; memberships, Super Chat
+2026-12-01 open Income:Support:Kick                  USD
+2026-12-01 open Equity:Founder                       USD  ; what the founder puts in
+
+; ── December 2026 ────────────────────────────────────────────────────────────
+
+2026-12-01 custom "estimate" "2026-12" 244.00 USD

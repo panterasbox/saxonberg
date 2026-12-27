@@ -276,7 +276,7 @@ describe('#7 — sign and veto ask the window against the clock (D217)', () => {
     const body = fixture({ executive: { office: 'prime-minister', veto: true } });
     rigMember(body);
     vi.spyOn(proto() as never, 'windows' as never).mockImplementation((() => ({ vetoWindowS: 500 })) as never);
-    vi.spyOn(proto() as never, 'dateWords' as never).mockImplementation(((atS: number) => `at ${atS}`) as never);
+    vi.spyOn(proto() as never, 'whenFact' as never).mockImplementation(((atS: number) => `at ${atS}`) as never);
     vi.spyOn(CompactApi, 'office').mockResolvedValue({ getDisplayName: () => 'Prime Minister' } as never);
     vi.spyOn(CompactApi, 'holdsOffice').mockResolvedValue(true);
     vi.spyOn(proto() as never, 'billTyped' as never).mockImplementation((async () => ({ n: 4, events: [] })) as never);

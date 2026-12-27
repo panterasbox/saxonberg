@@ -388,6 +388,16 @@ export const AppSettingKeys = {
    */
   reserveMoneyPerActiveMember: "reserve.moneyPerActiveMember",
   /**
+   * Reserve — the perpetual rule's **staged float** (whole zorkmids; the
+   * reader converts to minor): what the reserve buys of the state's
+   * perpetual BEFORE any member is active, beside the per-member rule, so a
+   * reset world's treasury can lend the opening advance with nobody signed
+   * in (front-page D31; owner, 2026-12-23: *"Seed the treasury."*). Bought
+   * once per world — the lane's outstanding is the ledger's, so a restart
+   * buys nothing. Money Act 3.1 · Schedule S.1.
+   */
+  reserveStagedFloat: "reserve.stagedFloat",
+  /**
    * Reserve — the **window rate** per game-year (a fraction): what a
    * chartered bank pays on a window advance. Set ABOVE the bank rate so the
    * window is used in need rather than for profit.
@@ -829,15 +839,13 @@ export const AppSettingKeys = {
 
   /**
    * ⭐ The front page's footer links (front-page-sources D29) — an
-   * operator's Discord invite, the public record, the privacy page. Each
+   * operator's Discord invite, the public record. Each
    * is an `https:` URL or empty; shipped EMPTY, and an empty key is no
    * link at all (never a placeholder). A set value that is not an
    * `https:` URL is logged by `/api/front` and left off the page.
    */
   frontDiscordUrl: "front.discordUrl",
   frontPublicRecordUrl: "front.publicRecordUrl",
-  frontPrivacyUrl: "front.privacyUrl",
-
   /**
    * ⭐ The game's own name — Saxonberg is the PLATFORM, and a deployment
    * runs a game that needs a name of its own ("Pantera's Box"). Shipped by
@@ -3170,6 +3178,7 @@ export const AppSettingTiers: Readonly<
   bankingDefaultCustodianBank: "B",
   bankingIndemnityOpen: "C:minister-of-finance",
   reserveMoneyPerActiveMember: "B",
+  reserveStagedFloat: "B",
   reserveWindowRatePerYear: "B",
   reserveHaircut: "B",
   reserveWindowOpen: "C:central-bank-governor",
@@ -3256,7 +3265,6 @@ export const AppSettingTiers: Readonly<
   streamFeaturedProgram: "B",
   frontDiscordUrl: "B",
   frontPublicRecordUrl: "B",
-  frontPrivacyUrl: "B",
   gameName: "B",
   kickReplayWindowSec: "B",
   kickDedupTtlSec: "B",

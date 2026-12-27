@@ -319,9 +319,9 @@ untouched — any character, by play standing.
   the account pointer on every live body of the account (D6).
 - **The public face**: `CompactApi.publicFaceOf(playerId)` → `{ name }` —
   the account's Compact character's stored name, and nothing else; the
-  show tile's host line reads it.
+  featured show's host line reads it.
   ⭐ `CompactApi.publicFaceOfOffice(officeKey)` answers whoever holds a SEAT:
-  `{ name, seat, avatar? }` — the seat's display name and the holder's
+  `{ name, seat, acting?, avatar? }` — the seat's display name and the holder's
   `avatar` (`PersonaMixin`, a media key), or `null` while the seat is
   vacant — the front page's **masthead** is the Prime
   Minister's (client-shell.md § The front door). Neither can carry a

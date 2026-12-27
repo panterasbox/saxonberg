@@ -145,7 +145,8 @@ export const PASTED_CEILINGS: Readonly<Record<string, number | null>> = {
   // (three locker rows dropped the line) and a fitted holder's kind's.
   // 842 (master merge, sanitation !918, 2026-12-24): base 847, culture-language
   // W5 −4, sanitation W5 +1, sanitation W8 −2 → 842, measured.
-  thing: 842,
+  // front-page W5 −1 (the produce bag's `open: true` — a staged Vessel now) → 841.
+  thing: 841,
   // 1735 (idea-rows W8, armed): 4,283 measured before the build. An empty
   // list became a default (W1, −149 with the thing branch's); the material
   // and species classes took their true rows; kinds took the families

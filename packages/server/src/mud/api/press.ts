@@ -123,6 +123,13 @@ const LOGIC_CLASS_FILE = fileURLToPath(
   new URL('../platform/idea/api/PressLogic', import.meta.url)
 );
 
+/** A publisher's calendar and the name it goes by ({@link PressApi.calendarOf}). */
+export interface PublisherCalendar {
+  /** Its masthead — `the Office of the Prime Minister`. */
+  name: string;
+  agenda: Agenda;
+}
+
 /** Resolve the HMR-able PressLogic singleton (sync). */
 function logic(): PressLogic {
   return StuffApi.singletonSync(
@@ -223,12 +230,25 @@ export class PressApi {
   }
 
   /**
-   * A publishing organization's calendar (W8 C1a), read by anyone — what
-   * an organization has dated is its public schedule. Throws the
-   * `calendar-no-holder` {@link Refusal} when `publisherPath` names no
-   * live publisher.
+   * ⭐ One **anonymous** release by its id (front-page D26 — a notice's own
+   * page, readable signed out): the {@link PublicReleaseRow} when the public
+   * archive would list it — a front-page publisher's, `public`, not
+   * retracted — else null. The same null for a release that does not exist
+   * and one the public may not read.
    */
-  public static calendarOf(publisherPath: string): Promise<Agenda> {
+  @CallSecurity(SecurityPolicies.Public)
+  public static publicRelease(releaseId: string): Promise<PublicReleaseRow | null> {
+    return logic().publicRelease(releaseId);
+  }
+
+  /**
+   * A publishing organization's calendar (W8 C1a), read by anyone — what
+   * an organization has dated is its public schedule — with the name it
+   * goes by (its masthead, `the Office of the Prime Minister`: front-page
+   * D9's *You follow …*). Throws the `calendar-no-holder` {@link Refusal}
+   * when `publisherPath` names no live publisher.
+   */
+  public static calendarOf(publisherPath: string): Promise<PublisherCalendar> {
     return logic().calendarOf(publisherPath);
   }
 

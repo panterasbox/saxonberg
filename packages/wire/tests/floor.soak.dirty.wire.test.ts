@@ -1,8 +1,13 @@
 /**
  * The floor — **the soak drive** (floor requirements § Soak drive; plan
  * § Test & gate strategy), run by the soak lane after merge (`pnpm
- * wire:soak floor.soak`), never before one. The two span steps, on the
- * floor's real windows — nothing shortened with `config`:
+ * wire:soak floor.soak`), never before one. The span steps, on the
+ * floor's real windows — nothing shortened with `config`.
+ *
+ * ⭐ **Real days** (front-page D1, S1): every floor window is wall time, so
+ * the days pass on the WALL clock (`advanceWallClock`) — the game clock is
+ * not the floor's and is never moved here. A wall jump fires nothing; the
+ * first read after it acts, which is what each step reads.
  *
  * - **[span] a week of held positions** — conviction grows to full over
  *   `conviction.buildPeriodSeconds` (7 days): the Capital House's count
@@ -18,6 +23,11 @@
  *   clock** — an unseconded bill lapses at 14 days; a bill passed by two
  *   houses is enacted by silence when the Prime Minister's 7 days run out.
  *   Staged twins: blocking steps 8 and 10.
+ * - **[span] S1 — a Speaker election on real days across a restart**: the
+ *   Consumer House's nominations close by their count, the vote opens for 7
+ *   real days, the world restarts mid-vote (as the box does at night), and
+ *   the vote closes at its real instant: the Speaker is seated, once.
+ *   Staged twin: front-page drive steps 26–27.
  *
  * Cast: P the Prime Minister (by the test seam), W, A, B, C with capital
  * standing staged, and consumer standing staged large enough that the
@@ -30,7 +40,7 @@
  */
 
 import { describe as suite, it, expect, beforeAll, afterAll } from 'vitest';
-import { Session, declareFile, uniqueHandle, plain, stageStanding, advanceWorldClock, PLAZA, SERVER_URL } from '../src/harness';
+import { Session, declareFile, uniqueHandle, plain, stageStanding, advanceWallClock, restartWorld, PLAZA, SERVER_URL } from '../src/harness';
 
 export const DIRTY_REASON = 'files bills and opens their votes, enacts a law, and writes drafts in homes';
 
@@ -68,6 +78,14 @@ async function writeDocument(s: Session, path: string, data: Record<string, unkn
     body: JSON.stringify({ backend: 'document', path, body: JSON.stringify(data), version: version ?? 'new' }),
   });
   expect(res.status, `write ${path}`).toBe(200);
+}
+
+async function readDocument(s: Session, path: string): Promise<Record<string, unknown>> {
+  const res = await fetch(`${SERVER_URL()}/api/cms/read?backend=document&path=${encodeURIComponent(path)}`, {
+    headers: { cookie: s.cookie },
+  });
+  const read = (await res.json()) as { content?: string; body?: string };
+  return JSON.parse(read.content ?? read.body ?? '{}') as Record<string, unknown>;
 }
 
 let p: Session;
@@ -127,7 +145,7 @@ suite('the floor — the soak drive', () => {
     let last = -1;
     let crossedOn: number | null = null;
     for (let day = 1; day <= 7; day++) {
-      await advanceWorldClock('1 day');
+      await advanceWallClock('1 day');
       const one = await say(c, `bill ${n}`);
       const support = Number(/Capital House: (?:support|carried)[^%]*?(\d+)%/.exec(one)?.[1] ?? NaN);
       if (!Number.isNaN(support)) {
@@ -140,7 +158,7 @@ suite('the floor — the soak drive', () => {
     // of the house — day 4 — and certifies itself three days later.
     expect(crossedOn, 'the Capital House crossed during the week').not.toBeNull();
     const end = await say(c, `bill ${n}`);
-    expect(end, end).toMatch(/Capital House: carried — certified \d+ [A-Z][a-z]+ \d\d:\d\d/);
+    expect(end, end).toMatch(/Capital House: carried — certified [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?/);
     // A week on, every position weighs its full standing.
     const supporting = /Supporting: (.*?) Opposing:/.exec(end)?.[1] ?? '';
     expect(supporting, end).toContain('Capital 900');
@@ -154,7 +172,7 @@ suite('the floor — the soak drive', () => {
     const passing = await file('Two houses carry this');
     for (const s of [a, b, c]) expect(await say(s, `bill support ${passing}`)).toContain(`You support bill ${passing}.`);
     // Conviction builds and both houses certify (~day 6): passed, with the Prime Minister.
-    await advanceWorldClock('10 days');
+    await advanceWallClock('10 days');
     const awaiting = await say(c, 'bill');
     expect(awaiting, awaiting).toMatch(new RegExp(`Awaiting the Prime Minister: ${passing} Two houses carry this — the Prime Minister has until`));
     // Not yet lapsed at 10 days.
@@ -162,10 +180,43 @@ suite('the floor — the soak drive', () => {
     // Five more days: past 14 for the unseconded bill, and past the Prime
     // Minister's 7 for the passed one (passed about day 6 — capital carries at
     // a third of its ramp, day ~3.2, and certifies three days later).
-    await advanceWorldClock('5 days');
+    await advanceWallClock('5 days');
     const after = await say(c, 'bill');
     expect(after, after).toMatch(new RegExp(`${unseconded} lapsed \\(no second in 14 days\\)\\.`));
     expect(after, after).toContain(`${passing} enacted by silence.`);
     expect(await say(p, `bill sign ${passing}`)).toMatch(new RegExp(`The window to act on bill ${passing} closed`));
+  }, 3_600_000);
+
+  it('[span] S1 — a Speaker election on real days across a restart: the vote closes at its real instant; the seating happens once', async () => {
+    expect(await say(w, 'election stand consumer "Every count, the day it is certified."')).toContain('You stand for Speaker of the Consumer House.');
+    for (const s of [a, b, c]) expect(await say(s, 'election close consumer')).toContain('You support closing nominations for Speaker of the Consumer House.');
+    // The closing count carries at a third of its 7-day ramp (~day 2.3) and
+    // certifies itself 3 days later: by day 6 the vote is open, 7 real days long.
+    await advanceWallClock('6 days');
+    const open = await say(c, 'election consumer');
+    expect(open, open).toMatch(
+      /Speaker of the Consumer House — nominations closed [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?\. The vote is open until [A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d\d [AP]M ?\./,
+    );
+    for (const s of [a, b, c]) expect(await say(s, `election vote consumer ${handles.w}`)).toContain('Your ballot: 1.');
+    // The nightly restart, mid-vote. Staged standing is memory only: restaged.
+    for (const s of [p, w, a, b, c]) if (s?.isOpen()) s.close();
+    await restartWorld();
+    w = await Session.open(handles.w, { startLocation: PLAZA });
+    a = await Session.open(handles.a, { startLocation: PLAZA });
+    b = await Session.open(handles.b, { startLocation: PLAZA });
+    c = await Session.open(handles.c, { startLocation: PLAZA });
+    p = await Session.open(handles.p, { startLocation: PLAZA });
+    for (const h of [handles.a, handles.b, handles.c]) await stageStanding(h, 'consumer', 100_000);
+    const after = await say(c, 'election consumer');
+    expect(after, after).toMatch(/The vote is open until /);
+    // A week of real time from the opening: the first read counts it and seats the winner.
+    await advanceWallClock('7 days');
+    const seated = await say(c, 'election consumer');
+    expect(seated.toLowerCase(), seated).toMatch(new RegExp(`speaker of the consumer house — ${handles.w.toLowerCase()}, seated `));
+    expect(await say(a, 'election consumer')).toBe(seated);
+    // Once: the record holds one seating.
+    const record = await readDocument(c, '/compact/legislature/elections/consumer/1');
+    const events = (record.events as Array<{ kind: string }> | undefined) ?? [];
+    expect(events.filter((e) => e.kind === 'seated').length, JSON.stringify(events)).toBe(1);
   }, 3_600_000);
 });

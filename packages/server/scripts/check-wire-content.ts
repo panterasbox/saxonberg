@@ -178,7 +178,13 @@ const REPO_ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)), "..", ".
 // → 143 (master merge, sanitation !918, 2026-12-24; test-only): both sides' two drives
 // rose from the same 139, so the union counts all four — culture-language.dirty,
 // culture-language.soak, sanitation.dirty, sanitation.soak.dirty — measured; no other file.
-export const WIRE_CONTENT_CEILING = 143;
+// → 145 (front-page W8, 2026-12-24; test-only, the sanitation precedent):
+// `front-page.dirty` and `front-page.soak.dirty` drive Dave's Bar — its staged
+// rail, its opening orders on its own board, a delivery to its bench — and
+// hand the carrier Market Street's goods by their rows: the bar's restocking
+// IS the front page's Play block (requirements steps 10–12, S2), and the
+// scaffold has no house that buys. The owner approved the +2 (2026-12-24).
+export const WIRE_CONTENT_CEILING = 145;
 
 const PLACEHOLDER = [/\/world\/(?!testbed(?:\/|\b))[a-z]/, /\/corpo\/[a-z]/];
 

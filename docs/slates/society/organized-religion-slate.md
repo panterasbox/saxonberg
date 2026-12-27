@@ -17,6 +17,9 @@
 > the cost of leaving
 > **Size:** a build, when it comes; most of it is content over shipped substrate
 
+> ⭐ **2026-12-26 → [faith-slate](./faith-slate.md) § *A religion is a library of stories*:** a canon is a set of tropes
+> and arcs told the faith's way; nothing computes fidelity; church, corpo and guild compared. This half stands.
+>
 > ⭐ **2026-11-28 → [faith-slate](./faith-slate.md) § *Reconciled*:** a faith is a moral pack you join
 > (tropes scoped to members); a schism forks the pack while title still decides the property (§ 3);
 > alignment and its pantheon are an optional pack ([alignment-slate](./alignment-slate.md) § *Reconciled*).

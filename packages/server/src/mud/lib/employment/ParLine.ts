@@ -27,7 +27,8 @@
  * discrete items, `kg` sums bulk mass.
  *
  * ⭐ A line carries no price: what an order of it pays is the goods at
- * the supplier's posted prices plus the carriage, read when it is posted
+ * the supplier's posted prices, read when it is posted — the fetching is the
+ * house's courier run's to pay
  * (the `restocks` brain; owner, 2026-12-17).
  */
 
@@ -78,6 +79,17 @@ export class ParLine {
       String(data.supplier ?? ''),
       String(data.exemplar ?? ''),
     );
+  }
+
+  /**
+   * ⭐ How many pieces cover `shortfall` of this line when one piece holds
+   * `holds` of it (front-page D18) — to the thousandth, so a 0.75 L bottle's
+   * 6 L is 8, never 9. The keeper's order and the front page's words read
+   * this one rule. `0` when a piece holds nothing.
+   */
+  public piecesFor(shortfall: number, holds: number): number {
+    if (!(holds > 0) || !(shortfall > 0)) return 0;
+    return Math.ceil(Math.round((shortfall / holds) * 1000) / 1000);
   }
 
   /** The plain-data round-trip form. */

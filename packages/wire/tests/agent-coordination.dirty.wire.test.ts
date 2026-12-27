@@ -20,7 +20,7 @@ import {
   Session,
   declareFile,
   uniqueHandle,
-  expectOk,
+  hand,
   expectRefused,
 } from '../src/harness';
 import type { CommandResult } from '../src/harness';
@@ -28,11 +28,11 @@ import type { CommandResult } from '../src/harness';
 /**
  * ⚠ Why this file cannot run twice.
  *
- * It APPOINTS a newcomer into the bar's `bartender` seat and clocks them on,
- * and it EARNS them a chronicle deed by building a drink by hand. Neither
- * reverts: the seat has no headcount cap so the appointment is harmless on a
- * second run, but the deed is permanent and the later "cannot mix what you
- * have not learned" checkpoint would pass for the wrong reason.
+ * It EARNS a newcomer a chronicle deed by building a drink by hand. That
+ * does not revert: the deed is permanent and the later "cannot mix what you
+ * have not learned" checkpoint would pass for the wrong reason. (Checkpoint
+ * 8, a player taking the bar's fifth bartender place, left with the bar's
+ * player seats — front-page D82.)
  *
  * ⭐ The dirty reason is a question for the owning trade, and this one is
  * the same one `trades-and-labor` already asked from the other side:
@@ -42,8 +42,7 @@ import type { CommandResult } from '../src/harness';
  * reboots. A finding for `livelihood-slate` §5.4 and `crafting.md`.
  */
 export const DIRTY_REASON =
-  "appoints a newcomer into the bar's `bartender` seat and leaves them on " +
-  'the chart, and earns them a permanent chronicle deed for one cocktail — ' +
+  'earns a newcomer a permanent chronicle deed for one cocktail — ' +
   'nothing fires anybody and nothing un-learns a recipe, so the ' +
   'knowledge-ladder checkpoints only hold on a fresh realm';
 
@@ -75,7 +74,7 @@ let patron: Session;
 let regular: Session;
 let hearth: Session;
 let market: Session;
-/** The newcomer who takes the bar's second seat. */
+/** The newcomer at the rail (the knowledge ladder, 10–13). */
 let hire: Session;
 /** The founder: evals the beats (a wizard) and stocks the rail (cloning a
  * `/trade/*` kind is the Minister of Trade's, a seat the founder holds). */
@@ -117,9 +116,8 @@ async function beat(keyword: string, brain: string): Promise<void> {
 }
 
 /**
- * ⭐ **Stocking is SETUP, not the claim.** The rail ships EMPTY on purpose
- * (`business.yaml`: a fresh realm boots with nothing behind the bar and the
- * keeper buys against the par sheet), and restocking runs through carriage
+ * ⭐ **Stocking is SETUP, not the claim.** The rail opens stocked but
+ * for the lines its opening orders name (`place/bar.yaml`), and restocking runs through carriage
  * bounties over game hours — days of real time at 12×. The claim here is
  * *who the resolver picks and what the refusals say*, so the matter is put
  * on the rail directly and the coordination is driven against it.
@@ -159,6 +157,10 @@ beforeAll(async () => {
     committees: ['/world/lounge'],
   });
   await stockTheRail();
+  // ⭐ Setup too: the bar asks for the price before it asks who can make the
+  // drink (money-sweep #312), and a drive's character signs no Arrival Note —
+  // so the patron carries coin (forty zorkmids; a coin is a hundredth).
+  await hand(patron, '/stuff/thing/Coin', { quantity: 4_000 });
 }, 300_000);
 
 afterAll(() => {
@@ -312,11 +314,11 @@ suite('6 — the world did not break', () => {
 });
 
 suite('7 — two on the rail share the work', () => {
-  it('⭐⭐ six repeated orders are each answered, and the realm names who served', async () => {
+  it('⭐⭐ six repeated orders are each answered, and a served one says so', async () => {
     // ⚠ The retired defect: candidates sorted by identity path, so one NPC
     // served every order of the bar's life. The rotation leg is what makes
     // this checkpoint able to fail.
-    const servers = new Set<string>();
+    const unsaid: string[] = [];
     let served = 0;
     let answered = 0;
     for (let i = 0; i < 6; i++) {
@@ -324,64 +326,25 @@ suite('7 — two on the rail share the work', () => {
       if (said.length > 0 || result.status === 'ok') answered++;
       if (result.status !== 'ok') continue;
       served++;
-      for (const name of ['Tolla', 'Ambrose', 'Wren', 'Bev', 'Jory', 'Dave']) {
-        if (said.includes(name)) servers.add(name);
-      }
+      if (!/is set down in front of you\./i.test(said)) unsaid.push(said.slice(0, 200));
     }
     // ⚠⚠ **Read the name of this checkpoint, not the defect it retired.**
     // It is hour-and-stock bound: an empty rail serves nothing, and in most
     // hours only ONE barkeep is on, so a DISTRIBUTION cannot be asserted
     // live — the drive cannot choose its own hour. What it does prove is
     // that six repeated orders are each ANSWERED (served or refused, never
-    // silent) and that the realm names who served, which is what a stable
-    // resolver means and is exactly what the retired identity-path sort
-    // could not have given. The rotation's distribution is proved
+    // silent). ⚠ It never proved the realm NAMES who served: until the patron
+    // carried coin nothing was served here, and a drink's line is "… is set
+    // down in front of you." unless its recipe authors serving words (coffee
+    // and tea do). The rotation's distribution is proved
     // exhaustively in `CallPolicy.test.ts` — 30 calls, three hands, ten
     // each. ⭐ An earlier draft of this comment claimed the live run proved
     // the rotation; it never did, and a checkpoint that overstates itself is
     // worse than one that admits a limit.
     expect(answered, 'every order is answered, served or refused').toBe(6);
-    if (served > 0) {
-      expect(servers.size, 'the realm says who served').toBeGreaterThan(0);
-    }
+    expect(served, 'a patron with coin is served').toBeGreaterThan(0);
+    expect(unsaid, 'a served drink is said to be').toEqual([]);
   }, 180_000);
-});
-
-suite('8 — a hired player gets SOME orders', () => {
-  it('⭐⭐ a player can apply for the bar\'s place and clock on to it', async () => {
-    // ⚠⚠ **What this does NOT prove, said plainly.** The requirement is
-    // *"a newly hired player gets SOME orders and not all of them"*, and
-    // this checkpoint stops at the hiring. Observing the share needs two
-    // candidates on shift in the same hour, which the drive cannot choose
-    // (see checkpoint 7's note); asserting it conditionally would be a
-    // vacuous assertion that reads like a passing one. The share itself is
-    // proved in `CallPolicy.test.ts`, where a player-shaped candidate takes
-    // its tenth of thirty calls like any other. ⭐ The gap is the drive's,
-    // not the mechanism's, and it is recorded in the plan's acceptance map.
-    const applied = await act(hire, 'job apply for bartender');
-    if (applied.result.status === 'ok') {
-      const clocked = await act(hire, 'clock on');
-      expectOk(clocked.result);
-      const state = await hire.prose('clock');
-      expect(state.toLowerCase()).toMatch(/on shift|on-shift|shift/);
-    } else {
-      // ⚠⚠ **The first run of this drive answered "There's no work going
-      // here."** — because the bar's `bartender` seat carried NO `headcount`,
-      // so `openingsFor` was 0 and there was no opening to apply for, in the
-      // venue whose whole story is that a player can join the crew. The
-      // requirements asserted "the shipped bartender opening" and there was
-      // none. `headcount: 5` against four holders fixed it; this branch is
-      // the guard against it coming back.
-      expect(
-        applied.said,
-        'the bar advertises its one place — a seat with no headcount advertises nothing',
-      ).not.toMatch(/no work going/i);
-      expect(
-        /opening|criteri|band|gigs|already|full/i.test(applied.said),
-        `an application refusal names a criterion (got: ${applied.said.slice(0, 200)})`,
-      ).toBe(true);
-    }
-  }, 120_000);
 });
 
 suite('10–13 — the ladder, at a rail', () => {
@@ -393,7 +356,7 @@ suite('10–13 — the ladder, at a rail', () => {
     const { result, said } = await act(hire, `mix ${STANDARD}`);
     expectRefused(result);
     expect(
-      /haven't learned|work it by hand/i.test(said),
+      /never made one — the hands have to learn it/i.test(said),
       `the refusal names what is lacking and how to get it (got: ${said.slice(0, 200)})`,
     ).toBe(true);
   }, 120_000);

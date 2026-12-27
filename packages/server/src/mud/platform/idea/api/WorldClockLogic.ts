@@ -169,6 +169,16 @@ export class WorldClockLogic extends ApiLogic {
     return resolveRegistry().isPaused();
   }
 
+  @CallSecurity(WorldClockApiCallers)
+  public wallNowMs(): number {
+    return resolveRegistry().wallNowMs();
+  }
+
+  @CallSecurity(WorldClockApiCallers)
+  public advanceWall(ms: number): void {
+    resolveRegistry().advanceWall(ms);
+  }
+
   /* ──────────────────── persistence (own-thing model) ──────────────────── */
 
   /** See {@link WorldClockApi.snapshot}. */

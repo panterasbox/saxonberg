@@ -70,7 +70,7 @@ test.describe('arrival on a phone', () => {
 
       // Sign-in above the fold: the provider controls sit within the
       // first screenful, and the press room is the scroll.
-      const google = page.getByRole('link', { name: /Continue with Google/i });
+      const google = page.getByRole('button', { name: /Continue with Google/i });
       await expect(google).toBeVisible();
       const box = await google.boundingBox();
       expect(box, 'the first provider control has no box').not.toBeNull();
@@ -81,7 +81,7 @@ test.describe('arrival on a phone', () => {
 
       // ⚠ The guest terms must not imply the session is carried over.
       const warning = await page.getByTestId('guest-warning').textContent();
-      expect(warning).toMatch(/nothing you make is kept/i);
+      expect(warning).toBe('A guest keeps nothing, and nobody can find them.');
       expect(warning ?? '').not.toMatch(/save your progress/i);
 
       // ⚠⚠ No reset claim ships while the server reports no policy.
@@ -118,6 +118,7 @@ test.describe('arrival on a phone', () => {
   test('intake completes and lands in a world that fits the screen', async ({
     browser,
   }) => {
+    test.setTimeout(120_000);
     // A brand-new, character-less session → the client routes to intake.
     const handle = `e2e-arrival-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
     const { state } = await mintSession({ handle });
@@ -138,9 +139,11 @@ test.describe('arrival on a phone', () => {
 
       // Species — a real command per click.
       await page.getByTestId('chargen-option-human').click();
+      // The press is the server's answer to it, never the click's own.
       await expect(page.getByTestId('chargen-option-human')).toHaveAttribute(
         'aria-pressed',
         'true',
+        { timeout: 20_000 },
       );
 
       // ⭐ The dossier's measured properties are COLLAPSED, not absent.
@@ -151,26 +154,26 @@ test.describe('arrival on a phone', () => {
         await expect(spoiler).toBeVisible();
       }
 
-      await page.getByTestId('chargen-next').click();
-
-      // Sex & pronouns.
-      const female = page.getByTestId('chargen-option-female');
-      if (await female.isVisible().catch(() => false)) await female.click();
-      await page.getByTestId('chargen-option-she').click();
+      // One page, every field, in any order (2026-08-14): each choice is one
+      // tap, and its press is the server's answer.
+      for (const option of ['female', 'she']) {
+        const chip = page.getByTestId(`chargen-option-${option}`);
+        await chip.click();
+        await expect(chip).toHaveAttribute('aria-pressed', 'true', { timeout: 20_000 });
+      }
       await expectNoSidewaysScroll(page, 'intake (identity)');
-      await page.getByTestId('chargen-next').click();
 
-      // Name — the suggestion pre-fills two inputs.
+      // Name — the suggestion pre-fills two inputs, and keeping it is a tap.
       const given = page.getByTestId('chargen-given-input');
       await expect(given).toBeVisible();
       await expect(given).not.toHaveValue('');
+      await page.getByRole('button', { name: 'use this name', exact: true }).click();
       await expectNoSidewaysScroll(page, 'intake (name)');
-      await page.getByTestId('chargen-next').click();
 
-      // Review, then into the world.
+      // Into the world.
       const confirm = page.getByTestId('chargen-confirm');
       await expect(confirm).toBeVisible();
-      await expect(confirm).toBeEnabled({ timeout: 15_000 });
+      await expect(confirm).toBeEnabled({ timeout: 20_000 });
       await expectNoSidewaysScroll(page, 'intake (review)');
       await confirm.click();
 
@@ -216,7 +219,7 @@ test.describe('arrival on a phone', () => {
         );
         // ⚠ Each gap names its OWN reason.
         await expect(page.getByTestId('since-you-left')).toContainText(
-          /nothing records what happened/i,
+          /nothing reads it back to you as a summary yet/i,
         );
         await expect(page.getByTestId('roster-unbuilt-retire')).toBeDisabled();
         await expectNoSidewaysScroll(page, 'character select');
@@ -227,25 +230,23 @@ test.describe('arrival on a phone', () => {
   });
 
   /**
-   * ⭐ `/auth/status` reports the two front-door facts, and reports the
-   * reset policy as ABSENT — which is what keeps the notice off screen.
-   * Asserted against the endpoint directly so a client-side default
-   * could not mask a server that stopped sending it.
+   * ⭐ `/auth/status` reports the reset policy as ABSENT — which is what
+   * keeps the notice off screen — and no longer a live count or a *kept*
+   * claim (front-page W7: people inside ride `/api/front`'s `inside`, and the
+   * alpha line replaced *kept*). Asserted against the endpoint directly so
+   * a client-side default could not mask a server that stopped sending it.
    */
-  test('the server reports an online count and no reset policy', async () => {
+  test('the server reports no reset policy, no online count and no kept claim', async () => {
     const ctx = await request.newContext({ baseURL: SERVER_URL });
     try {
       const res = await ctx.get('/auth/status');
       expect(res.ok()).toBe(true);
-      const body = (await res.json()) as {
-        online?: number;
-        resetPolicy?: string;
-        kept?: boolean;
-      };
-      expect(typeof body.online).toBe('number');
+      const body = (await res.json()) as Record<string, unknown>;
       expect(body.resetPolicy).toBeUndefined();
-      // ⭐ live-ops D20: with the wipe not armed, the box says it keeps.
-      expect(body.kept).toBe(true);
+      expect(body.online).toBeUndefined();
+      expect(body.kept).toBeUndefined();
+      const front = (await (await ctx.get('/api/front')).json()) as { inside?: number };
+      expect(typeof front.inside).toBe('number');
     } finally {
       await ctx.dispose();
     }

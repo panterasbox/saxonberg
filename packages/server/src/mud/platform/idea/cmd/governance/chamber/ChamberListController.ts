@@ -80,15 +80,15 @@ export default class ChamberListController extends CommandController<ChamberList
           houseName: c.houseName,
           seat: c.seat,
           ...(c.speaker !== null ? { speaker: c.speaker.name } : {}),
-          ...(c.speaker?.since ? { since: c.speaker.since } : {}),
+          ...(c.speaker?.since ? { since: Mml.when(c.speaker.since.at, 'civic', c.speaker.since.words) } : {}),
         },
       },
       { reason: 'floor-chamber-members', facts: { members: this.weight(c.members), quorum: this.weight(c.quorum), total: this.weight(c.total) } },
     ];
     if (c.room !== null) lines.push({ reason: 'floor-chamber-room', facts: { path: c.room.path, readers: c.room.readers } });
-    const items = await Promise.all(c.waiting.map((w) => this.part('floor-chamber-waiting-item', { ...w })));
+    const items = await Promise.all(c.waiting.map((w) => this.part('floor-chamber-waiting-item', { n: w.n, carried: Mml.when(w.carried.at, 'civic', w.carried.words), deadline: Mml.when(w.deadline.at, 'civic', w.deadline.words) })));
     lines.push({ reason: 'floor-chamber-waiting', facts: items.length > 0 ? { items: this.joined(items, ', ') } : {} });
-    for (const h of c.held) lines.push({ reason: 'floor-chamber-held', facts: { ...h } });
+    for (const h of c.held) lines.push({ reason: 'floor-chamber-held', facts: { n: h.n, reason: h.reason, since: Mml.when(h.since.at, 'civic', h.since.words) } });
     return lines;
   }
 

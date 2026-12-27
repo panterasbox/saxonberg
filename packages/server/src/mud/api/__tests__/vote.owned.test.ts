@@ -33,6 +33,7 @@ import { ExecutionContextApi } from '../execution-context';
 import { PlayerApi } from '../player';
 import { ModuleApi } from '../module';
 import { WorldClockApi } from '../worldclock';
+import { Quantity } from '../../lib/quantity';
 import { StandingApi } from '../standing';
 import { RecordApi } from '../record';
 import { PackApi } from '../pack';
@@ -44,7 +45,6 @@ import { DocumentApi } from '../document';
 import { EmploymentApi } from '../employment';
 import type { RollRef } from '../../lib/vote/Vote';
 import { Refusal } from '../../lib/errors';
-import { Quantity } from '../../lib/quantity';
 import { Document } from '../../lib/persistence/Document';
 import { Collections } from '../../lib/persistence/Collections';
 import { makeStuff, makeStuffAtPath } from '../../lib/security/__tests__/test-setup';
@@ -151,7 +151,8 @@ beforeEach(() => {
   Document.setMarshallerResolver(() => undefined, async () => undefined);
   vi.stubEnv('SESSION_SECRET', 'vote-owned-test-secret');
   PersistApi._resetEncryptionKeyForTest();
-  vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => Quantity.of(nowS, 's'));
+  // The floor's votes run on the WALL clock (front-page D1): `nowS` is a real second.
+    vi.spyOn(WorldClockApi, 'wallNowMs').mockImplementation(() => nowS * 1000);
   vi.spyOn(PlayerApi, 'isAvatarStuff').mockImplementation(((s: unknown) => s instanceof Body) as never);
   nowS = 1_000_000;
   dee = body('dee');
@@ -339,6 +340,25 @@ describe('a Speaker election — secret, ranked, weighed at the close (D30, G5)'
     expect(result!.rankings.map((r) => r.join(',')).sort()).toEqual(['1,2', '2', '3,1']);
     expect(votes()[0]).toMatchObject({ totals: [1, 1, 1] });
     expect(votes()[0]!.closedAt).not.toBeNull();
+  });
+
+  it('⭐⭐ front-page D1: a 7-day vote survives a 30-game-day jump and closes on the first read after a 7-day WALL jump', async () => {
+    stage('dee', 'capital', 10);
+    stage('cal', 'capital', 5);
+    const n = await asFloor(null, () => VoteApi.askOwned(election(nowS + WEEK)));
+    expect(await asFloor(dee, () => VoteApi.cast(n, [1]))).toBeNull();
+    // The game clock jumps thirty game days; the wall clock does not move.
+    const gameNow = WorldClockApi.getNow().value;
+    const game = vi.spyOn(WorldClockApi, 'getNow').mockImplementation(() => Quantity.of(gameNow + 30 * 86_400, 's'));
+    expect(await asFloor(cal, () => VoteApi.cast(n, [2]))).toBeNull();
+    expect(await asFloor(null, () => VoteApi.rankedResult(n))).toBeNull();
+    expect(votes()[0]!.closedAt).toBeNull();
+    game.mockRestore();
+    // A week of REAL time: the first read at or after the close counts it.
+    nowS += WEEK;
+    expect(reasonOf(await asFloor(cal, () => VoteApi.cast(n, [1])))).toBe('floor-vote-not-open');
+    expect(votes()[0]!.closedAt).not.toBeNull();
+    expect((await asFloor(null, () => VoteApi.rankedResult(n)))?.winner).toBe(1);
   });
 
   it('a tie, an empty ballot box, an exhausted ballot', async () => {

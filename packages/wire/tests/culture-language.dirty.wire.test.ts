@@ -309,7 +309,7 @@ suite.skipIf(!isOwnedTestWorld())('culture-language — the blocking drive', () 
 
   /* ───────────── 3–11 · Monday morning at the bar ───────────── */
 
-  it('3 · a weekday morning: "Tolla Ninthall, behind the bar" and the help-wanted sign [staged clock]', async () => {
+  it('3 · a weekday morning: "Tolla Ninthall, behind the bar", and no help-wanted sign: the staff hold every place [staged clock]', async () => {
     await advanceToHour(7);
     const t = await now();
     note(`3: the clock → day ${t.day}, weekday ${t.weekday}, ${t.hour}:00`);
@@ -319,7 +319,8 @@ suite.skipIf(!isOwnedTestWorld())('culture-language — the blocking drive', () 
     const look = await lookUntil(player, /Tolla Ninthall, behind the bar/);
     note(`3: ${hereLine(look)}`);
     expect(look).toMatch(/── Here: [^─]*Tolla Ninthall, behind the bar/);
-    expect(look).toContain(`A notice here: HELP WANTED — bartender, 1 zorkmid a game-hour; no prerequisite.${B2M}`);
+    // No player seats at the bar (front-page D82; owner, 2026-12-25), so no sign.
+    expect(look).not.toContain('HELP WANTED');
   }, 600_000);
 
   it('4 · `chronicle tolla`: her prologue and "Raised in Ninefold Hold." [player] (jory, bev: step 13)', async () => {
@@ -590,6 +591,19 @@ suite.skipIf(!isOwnedTestWorld())('culture-language — the blocking drive', () 
     expect(hereLine(look)).toMatch(/Dave[^,]*, behind the bar/);
     expect(hereLine(look)).not.toContain('Tolla Ninthall, behind the bar');
     const w = await stager();
+    // ⚠ Staged: something to order, and the money for it. A keeper whose
+    // short lines are all on the board, or past what the house can fund, is
+    // idle (step 6), and then the back loop is rightly not what he is doing.
+    const founder = await Session.open('founder', { startLocation: BAR });
+    expect((await founder.cmd(`treasury appropriate 60 to ${BUSINESS}`)).status).toBe('ok');
+    founder.close();
+    await stage(BUSINESS, 'setParLine', {
+      category: 'vodka',
+      unit: 'L',
+      level: 12,
+      supplier: '/world/eternal-city/merchant/idea/merchant',
+      exemplar: '/world/eternal-city/merchant/thing/spirit-bottle/vodka',
+    });
     await w.cmd('testharness beat /world/lounge/agent/dave restocks');
     const intention = JSON.stringify(await ev(`StuffApi.findByTemplatePath('${DAVE}').getIntention()`));
     note(`14: Dave's intention → ${intention}`);
@@ -735,7 +749,8 @@ suite.skipIf(!isOwnedTestWorld())('culture-language — the blocking drive', () 
     const guest = await Session.guest();
     opened.push(guest);
     const score = await read(guest, 'score');
-    const surname = /^Guest (\w+)/.exec(score)?.[1] ?? '';
+    // Not anchored: on a busy world the welcome can still be arriving.
+    const surname = /\bGuest ([A-Z]\w+)/.exec(score)?.[1] ?? '';
     note(`17: the guest → ${score.slice(0, 40)}`);
     expect(terminusBank().surname.has(surname), `'${surname}' is a Terminus surname`).toBe(true);
     guest.close();
