@@ -1,0 +1,34 @@
+# Hardtack: flour and water, and then two hours of drying more than baking.
+#
+# ⭐ `cure.moisture` is the recipe. With the water gone nothing can live on it,
+# so it is as good in a year as it is today. It was never very good. There is no
+# salt in it because the beef has the salt, and no leaven because nothing in it
+# is meant to be alive.
+name: Hardtack
+keywords: [hardtack, "ship's biscuit", biscuit]
+inputSlots:
+- slot: flour
+  category: flour
+  minGrade: poor
+  measureL: 1.4
+- slot: water
+  category: water
+  minGrade: poor
+  measureL: 0.3
+toolCapabilities: []
+outputTemplate: /trade/baking/thing/hardtack
+outputApplication: tangible
+outputMaterial: /stuff/idea/material/food/hardtack
+portions: 8
+portionNoun: biscuit
+cure:
+  moisture: 0.15
+# A slow oven, banked right down: any hotter and it browns, and a browned biscuit is
+# still wet inside.
+requiresHeatK: 370
+maxHeatK: 414
+holdS: 7200
+difficulty: easy
+discipline: baking
+soils:
+- { kind: /platform/dirt/flour, amount: 0.1, where: hands }

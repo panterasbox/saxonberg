@@ -1,0 +1,11 @@
+# A packed lunch: supper for somebody who will be away. ⭐ Four foods in one box, each its
+# own and eaten cold, in whatever order the day goes.
+extends: /trade/cooking/thing/lunch-box
+data:
+  shortDescription: packed lunch
+  keywords: [lunch, "packed lunch", box, "lunch box", lunchbox]
+  props:
+    - /trade/baking/thing/flatbread
+    - /trade/cooking/thing/provision/sausage
+    - /trade/farming/thing/provision/tomato
+    - /trade/farming/thing/provision/apple

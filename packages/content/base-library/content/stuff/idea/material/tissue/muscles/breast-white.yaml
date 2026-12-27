@@ -12,9 +12,10 @@
 # ⚠ Texture is DERIVED from `work`, never authored on the cut.
 extends: /stuff/idea/material/kind/muscle-cut
 data:
-  name: breast-white
-  keywords: [breast, white]
+  name: chicken breast
+  keywords: [breast, chicken, white, "chicken breast"]
   work: 0.1
   composition:
     - { materialPath: /stuff/idea/material/organic/animal-fat, fraction: 0.03 }
   biologicalSource: { speciesPath: /stuff/idea/species/animalia/chordata/aves/galliformes/phasianidae/gallus/domesticus, tissueType: muscle }
+  tags: [tissue, animal, muscle, organic, edible, food, meat, poultry, chicken, raw]

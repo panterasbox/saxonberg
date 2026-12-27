@@ -124,6 +124,7 @@ const BULK_PINS: Readonly<Record<string, BulkPin>> = {
   coffee: { material: '/trade/cooking/idea/material/coffee' },
   cola: { material: '/trade/bottling/idea/material/cola' },
   'cooking-fat': { material: '/trade/cooking/idea/material/tallow' },
+  'olive-oil': { material: '/trade/cooking/idea/material/olive-oil' },
   'cranberry-juice': { material: '/trade/bottling/idea/material/cranberry-juice' },
   'dark-rum': { material: '/trade/distilling/idea/material/spirit/rum-dark' },
   dough: { material: '/stuff/idea/material/food/dough/dough', madeBy: 'dough' },
@@ -137,6 +138,8 @@ const BULK_PINS: Readonly<Record<string, BulkPin>> = {
   'grapefruit-soda': { material: '/trade/bottling/idea/material/grapefruit-soda' },
   'green-malt': { material: '/trade/malting/idea/material/green-malt' },
   grist: { material: '/stuff/idea/material/food/cereal/grist' },
+  'brined-vegetable': { material: '/trade/cooking/idea/material/salted-cabbage', madeBy: 'salted-cabbage' },
+  butter: { material: '/trade/dairying/idea/material/butter' },
   honey: { material: '/trade/apiculture/idea/material/honey' },
   ice: { material: '/stuff/idea/material/bulk/ice' },
   'lemon-juice': { material: '/trade/hospitality/idea/material/lemon-juice' },
@@ -197,6 +200,9 @@ const ITEM_PINS: Readonly<Record<string, string>> = {
   olive: '/trade/farming/thing/provision/olive',
   orange: '/trade/farming/thing/provision/orange',
   preserved: '/stuff/thing/items/ration-stock',
+  tomato: '/trade/farming/thing/provision/tomato',
+  onion: '/trade/farming/thing/crop/onion',
+  chicken: '/trade/cooking/thing/cut/cut-breast',
   salt: '/stuff/thing/salt-crystals',
   sand: '/trade/glass/thing/sand',
   suet: '/trade/ranching/thing/suet',
@@ -307,6 +313,8 @@ class CensusCook extends ThermalMixin(ContainerMixin(ContainableMixin(Idea))) {
 /** The nutrition label, borrowed for hosts that do not wear one. */
 class CensusLabel extends NutritionLabelMixin(Good) {}
 
+/** The pickling crock's profile: a vegetable in salt makes its own acid. */
+const LACTO = '/trade/cooking/maturation-profiles/lacto';
 const OAK = '/stuff/idea/material/wood/oak';
 const FILL_L = 5;
 /** What everything is read at, K: a room's. */
@@ -459,7 +467,7 @@ interface Made {
 const leafOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 
 /** One recipe, made once by one cook from reference inputs; throws with the reason it cannot be. */
-async function make(shelf: Shelf, cat: RecipeCatalogue, craftAs: CraftAs, recipe: Recipe, fireK = recipe.getRequiresHeatK()): Promise<Made> {
+async function make(shelf: Shelf, cat: RecipeCatalogue, craftAs: CraftAs, recipe: Recipe, fireK = recipe.getPeakHeatK()): Promise<Made> {
   const kitchen = makeStuff(() => new CensusKitchen()) as unknown as Stuff & Container;
   const cook = makeStuff(() => new CensusCook());
   ContainmentApi.move(cook as never, kitchen as never);
@@ -471,9 +479,12 @@ async function make(shelf: Shelf, cat: RecipeCatalogue, craftAs: CraftAs, recipe
     if (slot.isOptional()) continue;
     const category = slot.category;
     if (category.startsWith('recipe:')) {
-      const dish = await make(shelf, cat, craftAs, recipeNamed(cat, category.slice('recipe:'.length)));
-      put(dish.output);
-      from.push(dish.name.toLowerCase());
+      const many = slot.count ?? 1;
+      for (let i = 0; i < many; i++) {
+        const dish = await make(shelf, cat, craftAs, recipeNamed(cat, category.slice('recipe:'.length)));
+        put(dish.output);
+        if (i === 0) from.push(`${slot.measureL ? `${slot.measureL} L ` : many > 1 ? `${many} × ` : ''}${dish.name.toLowerCase()}`);
+      }
       continue;
     }
     if (slot.kind === 'item') {
@@ -490,7 +501,7 @@ async function make(shelf: Shelf, cat: RecipeCatalogue, craftAs: CraftAs, recipe
         got += pieces;
         kg += MixinApi.isTangible(thing) ? thing.getMass().rawValue() * pieces : 0;
       }
-      from.push(`${slot.massKg === undefined ? slot.count ?? 1 : got} × ${leafOf(row)}`);
+      from.push(slot.massKg === undefined ? `${slot.count ?? 1} × ${leafOf(row)}` : `${slot.massKg} kg ${leafOf(row)}`);
       continue;
     }
     const material = choose(shelf, 'bulk', category);
@@ -505,8 +516,8 @@ async function make(shelf: Shelf, cat: RecipeCatalogue, craftAs: CraftAs, recipe
     from.push(`${slot.measureL ?? 'no measure of'}${slot.measureL ? ' L' : ''} ${leafOf(material)}${madeBy ? ` (from ${madeBy})` : ''}`);
   }
 
-  const medium = recipe.getMedium();
-  if (medium) {
+  for (const { medium } of recipe.getStages()) {
+    if (!medium) continue;
     const carried = choose(shelf, 'bulk', medium);
     if (carried !== null) put(await vesselOf(carried, FILL_L));
   }
@@ -527,7 +538,7 @@ async function make(shelf: Shelf, cat: RecipeCatalogue, craftAs: CraftAs, recipe
     put(await StuffApi.clone<Stuff>(row));
   }
   if (recipe.getOutputApplication() !== 'tangible') put(await StuffApi.clone<Stuff>(recipe.getOutputTemplate()));
-  if (recipe.getRequiresHeatK() > 0) {
+  if (recipe.needsFire()) {
     cook.fireK = fireK;
     await StuffApi.singleton<Material>(OAK);
     const oven = makeStuff(() => new Oven());
@@ -588,7 +599,7 @@ const KITCHEN_FIRES: readonly { name: string; kelvin: number }[] = [
 async function fireLine(shelf: Shelf, cat: RecipeCatalogue, craftAs: CraftAs, recipe: Recipe): Promise<string> {
   const cells: string[] = [];
   for (const { kelvin } of KITCHEN_FIRES) {
-    if (kelvin < recipe.getRequiresHeatK()) {
+    if (kelvin < recipe.getPeakHeatK()) {
       cells.push('not hot enough');
       continue;
     }
@@ -670,9 +681,23 @@ export async function takeFlavorCensus(stage: string, craftAs: CraftAs): Promise
   }
   const fires: string[] = [];
   for (const recipe of recipes) {
-    if (recipe.getRequiresHeatK() > 0 && (await isFoodRecipe(shelf, recipe))) {
+    if (recipe.needsFire() && (await isFoodRecipe(shelf, recipe))) {
       fires.push(await fireLine(shelf, cat, craftAs, recipe));
     }
+  }
+  // ⭐ What the crock makes of what was packed in it: its own acid, all of it, by its row.
+  const soured: string[] = [];
+  const { inputCategory, makes } = (await BulkableApi.maturationProfiles().ensure(LACTO))!;
+  for (const recipe of recipes) {
+    const material = recipe.getOutputMaterial();
+    if (!material || !(await StuffApi.singleton<Material>(material)).hasTag(inputCategory) || !makes) continue;
+    await StuffApi.singleton<Material>(makes.material);
+    const { output } = await make(shelf, cat, craftAs, recipe);
+    const slot = BulkableApi.slotFor(output, undefined)!;
+    const parts = (slot.getPayload()?.makeup ?? []).map((e) => ({ ...e, fraction: e.fraction * (1 - makes.fraction) }));
+    slot.setPayload({ ...slot.getPayload(), makeup: [...parts, { materialPath: makes.material, fraction: makes.fraction }] });
+    const r = await readingOf(output);
+    soured.push(`| **${cell(recipe.getName())}** | ${r.taste} | ${r.smell} | ${r.liking} |`);
   }
   const materials: string[] = [];
   for (const path of shelf.foods) {
@@ -705,6 +730,9 @@ export async function takeFlavorCensus(stage: string, craftAs: CraftAs): Promise
     '## The cooked ones, over the fires a kitchen has', '',
     'Above, every fire held exactly what the recipe asks for. Here nobody touched the damper.', '',
     `| dish | ${KITCHEN_FIRES.map((f) => f.name).join(' | ')} |`, `|---|${KITCHEN_FIRES.map(() => '---|').join('')}`, ...fires, '',
+    '## Out of the pickling crock', '',
+    'The same, once the crock has made all the acid it is going to.', '',
+    '| what | on the tongue · at the back of the nose | to the nose | liking |', '|---|---|---|---|', ...soured, '',
     '## Could not be made', '', ...(cannot.length > 0 ? cannot : ['Nothing.']), '',
     '## The larder, raw and cooked', '',
     'Each raw food alone, by its own rates; nothing added and nothing it stands in.', '',

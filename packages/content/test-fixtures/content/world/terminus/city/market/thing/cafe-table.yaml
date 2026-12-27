@@ -1,0 +1,7 @@
+extends: /stuff/thing/fixture/fitting/table
+data:
+  shortDescription: marble table
+  keywords: [table, marble, top]
+  longDescription: |
+    A round of white marble on one iron foot, cold to lean on, with a ring worn into the polish wherever a cup has always been set down.
+  mass: 35

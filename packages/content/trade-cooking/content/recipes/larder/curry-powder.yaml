@@ -1,0 +1,39 @@
+# Curry powder: whole spices broken up together in a mortar and kept in a jar by
+# the fire. ⭐ Nobody's is the same as anybody else's; this is one house's, and it
+# leans on the chili. It keeps for months, so it is made on a quiet day.
+name: Curry Powder
+keywords: [curry-powder, "curry powder", "curry spice"]
+inputSlots:
+- slot: cumin
+  category: cumin
+  minGrade: poor
+  kind: item
+  count: 2
+- slot: chili
+  category: chili
+  minGrade: poor
+  kind: item
+  count: 5
+- slot: mustard
+  category: mustard
+  minGrade: poor
+  kind: item
+  massKg: 0.01
+- slot: pepper
+  category: black-pepper
+  minGrade: poor
+  kind: item
+  massKg: 0.005
+- slot: cinnamon
+  category: cinnamon
+  minGrade: poor
+  kind: item
+  massKg: 0.005
+toolCapabilities: [mortar]
+outputTemplate: /trade/cooking/thing/spice-jar
+outputAppearance: a coarse red-brown powder that gets up your nose
+outputApplication: bulk
+outputPortionL: 0.05
+pinch: { word: pinch, grams: 1 }
+difficulty: easy
+discipline: cooking

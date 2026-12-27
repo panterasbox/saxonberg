@@ -96,4 +96,5 @@ data:
   ph: 5.4
   # One serving: 50 g, the label's figure for bread.
   servingKg: 0.05
+  biologicalSource: { speciesPath: /stuff/idea/species/plantae/tracheophyta/liliopsida/poales/poaceae/triticum/aestivum, tissueType: seed }
   tags: ["food", "bread", "baking"]

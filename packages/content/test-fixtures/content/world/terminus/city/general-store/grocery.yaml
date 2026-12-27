@@ -1,0 +1,53 @@
+# The grocery end of the counter (food-and-drink W13a): what a cook buys to eat, where
+# the main counter sells what a grower buys to plant. ⭐ The spices themselves, not only
+# their seed: a jar of curry powder starts here. Its own Stock, so a packet of cumin
+# seed and a twist of cumin never answer the same `buy cumin`.
+class: /trade/shopkeeping/thing/Stock
+data:
+  shortDescription: grocery shelf
+  keywords: [grocery, groceries, "grocery shelf", spices]
+  register: definite
+  longDescription: |
+    The end of the counter that smells best. Small drawers with brass pulls run up the wall behind it, each lettered in white paint with a spice, and the wet goods stand below them in tubs and flat baskets. A cat has been asked not to sleep on the rice.
+  businessPath: /world/terminus/city/general-store/business
+  mass: 45
+  stockLines:
+    - { itemTemplatePath: /trade/farming/thing/provision/spice/cumin, par: 6 }
+    - { itemTemplatePath: /trade/farming/thing/provision/spice/chili, par: 12 }
+    - { itemTemplatePath: /trade/farming/thing/provision/spice/black-pepper, par: 6 }
+    - { itemTemplatePath: /trade/farming/thing/provision/spice/mustard, par: 4 }
+    - { itemTemplatePath: /trade/farming/thing/provision/spice/cinnamon, par: 4 }
+    - { itemTemplatePath: /trade/farming/thing/crop/ginger, par: 4 }
+    - { itemTemplatePath: /trade/farming/thing/crop/garlic, par: 6 }
+    - { itemTemplatePath: /trade/farming/thing/crop/onion, par: 6 }
+    - { itemTemplatePath: /trade/farming/thing/crop/cabbage, par: 4 }
+    - { itemTemplatePath: /trade/farming/thing/provision/tomato, par: 12 }
+    - { itemTemplatePath: /trade/farming/thing/provision/mushroom, par: 4 }
+    - { itemTemplatePath: /trade/farming/thing/provision/olive, par: 24 }
+    - { itemTemplatePath: /trade/farming/thing/provision/lemon, par: 4 }
+    - { itemTemplatePath: /trade/farming/thing/provision/kitchen-herb/basil, par: 4 }
+    - { itemTemplatePath: /trade/farming/thing/crop/rice, par: 1 }
+    - { itemTemplatePath: /trade/farming/thing/crop/lentil, par: 1 }
+    - { itemTemplatePath: /trade/cooking/thing/cut/cut-breast, par: 2 }
+    - { itemTemplatePath: /trade/cooking/thing/spice-jar, par: 3 }
+    - { itemTemplatePath: /world/terminus/city/general-store/thing/packed-lunch, par: 2 }
+  prices:
+    /trade/farming/thing/provision/spice/cumin: 2
+    /trade/farming/thing/provision/spice/chili: 1
+    /trade/farming/thing/provision/spice/black-pepper: 4
+    /trade/farming/thing/provision/spice/mustard: 1
+    /trade/farming/thing/provision/spice/cinnamon: 4
+    /trade/farming/thing/crop/ginger: 1
+    /trade/farming/thing/crop/garlic: 1
+    /trade/farming/thing/crop/onion: 1
+    /trade/farming/thing/crop/cabbage: 1
+    /trade/farming/thing/provision/tomato: 1
+    /trade/farming/thing/provision/mushroom: 1
+    /trade/farming/thing/provision/olive: 1
+    /trade/farming/thing/provision/lemon: 1
+    /trade/farming/thing/provision/kitchen-herb/basil: 1
+    /trade/farming/thing/crop/rice: 20
+    /trade/farming/thing/crop/lentil: 22
+    /trade/cooking/thing/cut/cut-breast: 5
+    /trade/cooking/thing/spice-jar: 1
+    /world/terminus/city/general-store/thing/packed-lunch: 5

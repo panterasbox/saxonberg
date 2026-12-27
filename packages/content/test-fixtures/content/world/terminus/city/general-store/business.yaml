@@ -101,4 +101,5 @@ data:
     # log line, because the bucket was `continue`d before it ever reached
     # `job post`.
     - /world/terminus/city/general-store/counter
+    - /world/terminus/city/general-store/grocery
     - /world/terminus/city/general-store/shop-floor

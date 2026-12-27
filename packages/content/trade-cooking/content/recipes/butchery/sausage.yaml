@@ -30,7 +30,8 @@ inputSlots:
   oneOf: [fat, suet]
   minGrade: poor
   kind: item
-  count: 1
+  # A quarter as much as the meat, cut off the lump.
+  massKg: 0.2
 - slot: casing
   category: casing
   minGrade: poor

@@ -43,6 +43,9 @@ data:
     - /stuff/thing/fixture/water-butt
     - /trade/cooking/thing/package/kitchen-salt
     - /trade/cooking/thing/cookware/baking-sheet
+    - /trade/cooking/thing/cookware/pie-tin
+    # ⭐ For a pizza, which bread's own oven is not hot enough for.
+    - /trade/baking/thing/hot-oven
     - /world/terminus/city/market/thing/bread-counter
     - /world/terminus/city/market/thing/bakery-shelf
     # ⭐⭐ **Fuel, in reach of the fire.** The fire build made a burner's

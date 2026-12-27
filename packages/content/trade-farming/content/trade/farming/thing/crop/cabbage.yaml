@@ -2,7 +2,7 @@
 class: /platform/thing/Crop
 data:
   shortDescription: head of cabbage
-  keywords: [cabbage, head, vegetable]
+  keywords: [cabbage, head, vegetable, "head of cabbage"]
   longDescription: |
     A pale green head as big as a skull and heavier than it looks, with two loose outer leaves still round it and the cut stalk showing white.
   _materialPath: /trade/farming/idea/material/vegetable/cabbage

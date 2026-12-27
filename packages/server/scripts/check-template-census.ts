@@ -989,6 +989,8 @@ const IGNORED_PATH_FIELDS: readonly string[] = [
   // `burning`, an impart's `type`. `lint:aromas` resolves every one against
   // the aroma documents the packs ship, with the dependency reach checked.
   'smells',
+  // …and a SENSATION's, its sibling (`sensations: [{ type: /base-library/sensations/heat }]`).
+  'sensations',
   'burning',
   'imparts',
   'combustionImparts',
@@ -1566,7 +1568,7 @@ const BY_ENTRY_FIELDS = ['props', 'cast', 'costume', 'adornments'] as const;
  *
  * Census-then-ratchet: it may fall, never rise.
  */
-const PURE_REPEAT_CEILING = 45;
+const PURE_REPEAT_CEILING = 44;
 
 function countPureRepeats(rows: Map<string, string>): number {
   let extra = 0;

@@ -29,9 +29,20 @@ data:
     # ⭐ The drop-in (sanitation D13): a kind, and no destination.
     restroom:
       kind: /stuff/idea/exits/restroom-door
+  # ⭐ Somewhere to sit down to a meal: a table, a chair and something to eat off.
+  props:
+    - { template: /world/terminus/city/market/thing/cafe-table, count: 3 }
+    - { template: /world/terminus/city/market/thing/cafe-chair, count: 6 }
+    - /world/terminus/city/market/thing/cafe-counter
+    - { template: /stuff/thing/items/bowl, count: 3 }
+    - { template: /stuff/thing/items/plated-dish, count: 3 }
+    - { template: /stuff/thing/cutlery/horn-spoon, count: 3 }
+    - { template: /stuff/thing/cutlery/table-knife, count: 2 }
+    - { template: /stuff/thing/cutlery/table-fork, count: 2 }
+    - { template: /trade/hospitality/thing/serving-vessel/mug, count: 3 }
   details:
     urn:
-      keywords: [urn, brass, counter, zinc]
+      keywords: [urn, brass]
       description: |
         A tall brass urn with a spigot and a gauge glass, polished where hands go and dull everywhere else.
     sign:

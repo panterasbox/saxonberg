@@ -23,4 +23,6 @@ data:
   # Water absorption capacity (% of dry mass): a heavy weave swells shut
   # as it wets, which is why canvas sheds a shower.
   waterAbsorptionCapacity: 25
+  # The weave gives more than the thread does.
+  elasticity: 9
   tags: ["textile", "fibre", "organic", "plant", "cellulose", "once-living"]

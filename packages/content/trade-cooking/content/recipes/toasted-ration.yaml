@@ -10,7 +10,7 @@ inputSlots:
   count: 1
 toolCapabilities: []
 outputTemplate: /stuff/thing/items/plated-dish
-outputAppearance: toasted biscuit and crisped sausage, still steaming
+outputAppearance: hard rations toasted brown at the edges, still steaming
 outputApplication: edible
 outputPortionL: 0.3
 requiresHeatK: 450

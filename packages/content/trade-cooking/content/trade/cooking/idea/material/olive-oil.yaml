@@ -25,4 +25,4 @@ data:
   nutrients: [fat]
   nutrientAmounts:
     fat: 1000000
-  tags: [liquid, food, fat, cooking-fat, pressed]
+  tags: [liquid, food, fat, cooking-fat, olive-oil, pressed]

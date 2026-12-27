@@ -2219,6 +2219,91 @@ kind, then the gate. All five `lint:producers` ceilings to 0 and the constants d
 `C/trade-cooking`, `-baking`, `-dairying`, `-fishing`, `-hospitality`; `C/test-fixtures` venues. *Depends on:*
 W6–W12. *Commit:* `content(food): the recipe book; lint:producers at zero`.
 
+**W13a done (2026-12-26).** The eight named dishes are rows, and a cook with no code made every one. `lint:producers` arm A **1 → 0**; T still 1 (the dog loaf's bone meal, W13b's).
+
+*Where it lives:* pizza, hardtack, a layer of sponge and the birthday cake in `trade-baking/content/recipes/`; the larder (tomato sauce, cooked rice, curry powder, kimchi) and the suppers (onion soup, chicken curry, lentil stew, the shared
+platter, hardtack and salt beef) in `trade-cooking/content/recipes/{larder,supper}/`. New things: `hot-oven` (700 K, D45's shape), `lunch-box`, `spice-jar`, the `mortar`. Four materials: pizza, cake, hardtack, kimchi. No new class, mixin, Api member, view, verb or option.
+
+*The grammar's gaps, each mended where it belongs; no dish is named in code:*
+- **A slot that asks a weight took a whole sack** (25 kg of rice in one bowl, three kilos of suet in a sausage). `massKg` now takes that much OFF a piece more than twice as big, and the rest stays (`RecipeSlot.cutFrom`; the rule is a mend's). By hand `pour rice into
+  pot --amount 0.2L` does what the option always said. Sausage and toasted cheese ask by weight now.
+- **A fat that has set could not be used at all.** Lard is a lump in its crock at 8 °C and butter in any room, and `cook onion-soup` in the cold cookhouse threw (*conservation breach*). A poured slot takes a knob off the lump, by either route (`Ingredient.setLitres`). And a pool that sets
+  is empty at once with its lump a moment behind, so the cook waits for it to stand (`Thermal.settled`).
+- **A thing you hold weighed only what was carried into it**: a pizza would have been its cheese. It weighs what was poured in too. Black pudding is 0.89 kg (it was 0.18), a dog loaf and a scraped casing the same way.
+- **`cure` threw a food's record away.** It meant *packed in salt, brushed off*; hardtack is only dried, and is flour and water. And a salted cut lost its salt in the pot; it brings it now.
+- **A pizza did not come hot**, because only a dish in a bowl did. `servedHot` works for a thing you hold.
+- **A thing in a dry pan on a fire cooks and burns** (W11's finding): the holder rung that gave a bath's heat gives the pan's, along the pan's own curve (`Thermal.vesselAround`).
+
+*Decided, and what decided it:*
+- **A packed lunch is not a recipe.** A recipe that mixed four foods into one would be a lie; the row is a box, and `props:` packs it. `put` packs it by hand, and each food is learned by its own route.
+- **The name on the cake is `label`**, shipped: `label cake Wren's birthday cake`, and it reads *Wren's birthday cake* from then on. ⚠ The label IS the name: `label cake for Iffy` reads *for Iffy*, with no cake in it. A slice of it is *a slice of birthday cake*.
+- **A pizza's topping is any `food`** (lens 2: nobody says what belongs on one). Forty grams of each.
+- **`preserved` is hardtack's word**, so the toasted ration is honest: dry rations toasted. Its look said *sausage* and does not now.
+- **Salt beef is `cure`'s own salted cut**, whatever it was cut from: the ox and the ewe share their muscle rows and nothing says *beef*. ⚠ So salt pork answers too. A beef of its own, as W11 gave pork, is wide.
+- The steamer and the grill wait for W13b: nothing here asks for one.
+- The chicken shipped (the hen, her white breast and its cut); it only needed its tag.
+
+| dish | what it tastes and smells of | one sitting feeds | why it reads right |
+|---|---|---|---|
+| **red pizza** | clearly salty, faintly umami, faintly sweet, faintly rich · clearly of toasted cheese | 47 food, 23 protein (a slice) | the cheese and the crust, and the sauce under them |
+| **onion soup** | clearly sweet, faintly salty, faintly rich · of cooked onions, and toasted cheese to the nose | 46 food, 39 water | nothing sweet went in; the raw onion is *clearly bitter*. Over a hot range: *clearly of caramel* |
+| **chicken curry with rice** | faintly umami, faintly salty, **clearly spicy**, faintly rich · faintly of cooked meat | 54 food, 43 protein | the jar alone is *hot enough to make your eyes water*, and the rice puts some of it out |
+| **kimchi** | packed: clearly salty, clearly spicy · of garlic. **Out of the crock: strongly sour**, clearly salty, clearly spicy | 14 food, 40 vitamin c | the acid is the crock's, and no recipe says so |
+| **packed lunch** | a flatbread, a sausage, a tomato and an apple, each its own | each its own | nothing is mixed, so nothing blurs |
+| **birthday cake** | strongly sweet, rich · clearly of caramel | 138 food (a slice) | butter, sugar and cream, and the crust the sugar made. ⚠ Baked paler than 470 K it smells *clearly of cooked egg*, which is what it is |
+| **shared platter** | faintly salty, faintly sweet, faintly sour · clearly of bread | 73 food, 40 protein (a quarter) | the bread is the plate, and it is what you smell |
+| **hardtack and salt beef** | faintly salty, barely umami, barely sweet · faintly of cooked meat | 58 food, 40 protein | dull, and it fills you. Hardtack alone: *faintly sweet*, of porridge, and nothing else |
+
+*(`flavor-census-after-w13a.md`; it has a new table, *Out of the pickling crock*.)* ⚠ The census taster calls hardtack *delicious*: liking knows what is wrong with a food and nothing of what is missing from one. → W14.
+Moved besides: an olive is *faintly* bitter now, as brined olives are (a pizza with ten on it read *clearly bitter*); butter smokes at 423 K; no bar line moved.
+
+*How the gaps were met.* Four materials brought 27 blanks, paid with the elasticity and boiling points of the metals, three cloths' give and the wheat bread is made of: `lint:material-classes` **6429** (was 6432).
+Twelve goods of the grocer's answer to their whole printed name (*twist of cumin*).
+
+*The testbed:* a **grocery shelf** in the general store sells the spices themselves, and vegetables, rice, lentils, a breast of chicken and a packed lunch; the café has tables, chairs, a counter and crockery; the bakery has the hot oven and a pie tin; the cookhouse a mortar and a spice jar. ⚠ `buy cumin` is the spice now; the seed is `packet of cumin seed`.
+
+*By hand:* every one has a shipped route (a pot, a sheet, the mortar; the lunch by `put`), and `trade-cooking/src/__tests__/by-hand.test.ts` holds each to it against every shipped recipe. ⚠ The onion soup is two heats: the water goes in for the second, or there was no hour in butter.
+
+*Seen in a world* (own port, four clean boots; the cook's competence staged, `(…)` is mine):
+```
+> cook tomato-sauce                                        You cook a tomato sauce.
+> cook pizza with olives and mushrooms                     (the hot oven lit; at 700 K, before the hold came down to ten seconds)
+  You cook a red pizza with olives and mushrooms.
+> cut pizza                                                You cut the pizza into eight slices.
+> get slice from pizza                                     You take a slice of red pizza with olives and mushrooms.
+> eat slice                                                You eat the slice of red pizza with olives and mushrooms with your fingers. It goes down well.
+> taste onions                                             (raw) It tastes faintly bitter, faintly sweet, and faintly sour. It smells clearly of onion.
+> cook onion-soup                                          (the kitchen at 8 °C, the butter hard in its crock)
+> taste me:i:bowl
+  It tastes faintly sweet, faintly salty, scalding, and faintly rich. It smells faintly of cooked onions. It is delicious.
+> cook chicken-curry · taste me:i:platter
+  It tastes faintly salty, scalding, clearly spicy, and faintly rich. … You pick out cumin, chili, mustard seed, black pepper, cinnamon, butter, …
+> put meat in skillet · put egg in skillet · put skillet on oven        (eight minutes at 478 K)
+> get meat from skillet                                    You pick up a wrapped cut of stew meat. It scalds your hand!
+> taste me:i:meat                                          It tastes clearly umami, barely bitter, and faintly rich. It smells clearly of cooked meat. It is delicious.
+> taste me:i:egg                                           (in from the start, and forgotten) It tastes overpoweringly bitter, strongly burnt, … It is revolting.
+> open lunch · eat tomato · get sausage from lunch · eat flatbread
+  You eat the tomato … It is delicious. · You pull out your sausage from your packed lunch. · You eat a piece of flatbread …
+> cook birthday-cake                                       (two layers made first; the butter a lump beside its crock)
+> taste me:i:cake                                          It tastes strongly sweet, faintly umami, faintly bitter, and rich. It smells clearly of bread. … It is delicious.
+> label me:i:cake Wren's birthday cake · look me:i:cake    You label it: Wren's birthday cake. · Wren's birthday cake …
+> cook kimchi · pour pail into "pickling crock"            (the room held at 295 K)
+> taste "pickling crock"                                   (packed) It tastes clearly salty, faintly bitter, faintly sweet, and clearly spicy.
+> taste "pickling crock"                                   (a day and a half, two fifths worked) It tastes strongly salty, faintly sour, faintly sweet, and clearly spicy.
+> cook hardtack · get biscuit from hardtack                (the clay oven banked) It tastes barely sweet. It smells faintly of porridge.
+```
+⚠ **What is not true yet:**
+- A fire left burning nine hours in the shut cookhouse goes yellow, smokes and goes out, and whoever lights it next *can't breathe*. True of a shut room, and a trap for a drive: open the window first, and it was open here.
+- `look` at a shut box lists what is in it (every chest, shipped).
+- A dried food weighs what it did wet, and its label still counts the water (hardtack: 7 water a biscuit). The water state is not a weight anywhere → preservation slate.
+
+*For W13b:* `massKg` is the way to ask for some of anything; a lump of butter or lard fills a poured slot. White pizza is `pizza` without the sauce: a recipe of its own beside it. The sponge layer is there for a honey cake, and the hot oven for the flatbread. The steamer and the grill want their recipes.
+*For W18:* the recipe is `/trade/baking/recipes/pizza` (*Pizza*), its thing `/trade/baking/thing/red-pizza`, and the oven's shape `/trade/baking/thing/hot-oven` (wood; the lounge's runs on mana). It wants tomato sauce made first: the par list needs a bowl of it or the tomatoes, oil, garlic and salt.
+*For W19:* steps 8, 9, 14, 15 can be driven in the cookhouse; a crock wants a room at 293 K, and the test world's cookhouse stands at 280.
+
+⛔ **Parked for the owner (after W13a, 2026-12-26).** All the new names and descriptions: *red pizza · batch of hardtack · layer of sponge · birthday cake · shared platter · kimchi · lunch box · packed lunch · spice jar · stone mortar · domed oven · grocery shelf*, and the recipes' own (*Hardtack and Salt Beef* …).
+One sentence of `help pour` changed, to say what `--amount` does with food: *Food goes in the same way, whole, or as much of it as `--amount` says: a cup of rice out of the sack.*
+
 **W14 — palates.** D52–D58. *Files:* `S/lib/metabolism/Palate.ts`, `S/lib/perception/Olfactory.ts`,
 `S/lib/character/Persona.ts`, `S/lib/culture/Culture.ts`, the culture kind row, `scripts/check-cultures.ts`,
 `packages/server/src/schema/palates.yaml` + `pnpm gen:schema`, `C/cultures` rows (Ninefold Hold's five foods —
@@ -2284,7 +2369,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W10b~~ | done | about 3 h, past the 2 h 45 min given | measured, on a box at load 17–41 with three siblings: writing the rows 30 min; two boots after `reset:db`, 8 min alone and 16 min beside our own pack tests (past the runner's 900 s, though the world came up); server `tsc` 10 min and 13 min 30 s; the census 1 min 47 s, and 14 min at load 40; `test:near` scoped to the wave's own changes (`-- 2fa2f1da36`) about 47 min for 624 server files (five red files: four of 5 s timeouts that pass alone, one of them only with more time, and `check-soak-drives`, known); ten packs' vitest 11 min. ⚠ A first, full `test:near` was stopped and its vitest went on unseen for 40 min beside the second: stop the run's own process, then look for its workers |
 | ~~W11~~ | done | about 2 h 30 min, as given | measured, on a box at load 7–26 with two siblings: writing the rows 20 min, and as long again meeting the ratchets; the census 1 min 25 s to 2 min; server `tsc` 6 min 28 s and 8 min 44 s; two boots after `reset:db`, 9 min 54 s and 14 min 41 s; fifteen packs' vitest 13 min one after another, twice that beside `test:near`; `test:near` scoped to the wave 15 min 30 s for the server's files, the packs after it (one red: `check-soak-drives`, known). What cost most: probing a cook's session in the world, about 40 min of it |
 | ~~W12~~ | done | about 3 h 10 min, past the 2 h 45 min given | measured, on a box at load 6–35 with two siblings: writing the rows 25 min and the ratchets as long again; server `tsc` with 8 GB 9 to 14 min (4 GB dies, twice lost to it); the census 2 min; four boots after `reset:db`: 13 min 40 s, 26 min 29 s beside a `tsc` and our own pack tests, 8 min 51 s alone; seventeen packs' vitest 25 min; `test:near` scoped to the wave 30 min for 727 server files and three packs (one red: `check-soak-drives`, known). What cost most was the world: three defects showed only there (the quotes, the lime, the iced drink), and two of the four boots were for them |
-| W13–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
+| ~~W13a~~ | done | about 2 h 15 min, of the 3 given | measured, on a box at load 3–17 with one to three siblings: reading in 20 min; the rows and the mechanism 40 min; server `tsc` 4 min 18 s and 4 min 53 s; the census 2 min to 4 min; four boots after `reset:db`, 6 to 9 min; `test:near` scoped to the wave 17 min for 404 server files and two packs (one red: `check-soak-drives`, known); ten packs' vitest 6 min. The world earned its boots: the set butter, the burnt soup and the oven's reach showed only there. ⚠ A half-day's clock jump took 2 to 4 min beside `test:near` |
+| W13b–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 

@@ -2,7 +2,7 @@
 class: /platform/thing/Crop
 data:
   shortDescription: bunch of onions
-  keywords: [onions, onion, bunch, vegetable]
+  keywords: [onions, onion, bunch, vegetable, "bunch of onions"]
   longDescription: |
     Four brown onions knotted together by their dried tops. The skins are dry as paper and come off on the fingers, and nothing about them warns you.
   _materialPath: /trade/farming/idea/material/vegetable/onion

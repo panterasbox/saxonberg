@@ -2,7 +2,7 @@
 extends: /trade/farming/thing/provision/kind/spice
 data:
   shortDescription: twist of peppercorns
-  keywords: [peppercorns, pepper, "black pepper", twist, spice]
+  keywords: [peppercorns, pepper, "black pepper", twist, spice, "twist of peppercorns"]
   longDescription: |
     A twist of paper with a spoonful of hard black corns in it. They were green when they were picked and three days in the sun did the rest.
   _materialPath: /trade/farming/idea/material/spice/black-pepper
