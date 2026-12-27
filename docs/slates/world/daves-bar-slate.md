@@ -1394,3 +1394,76 @@ single meter should:
 - **His story in layers:** charm → the schemes → the *Merrow* was sold → the debt, and how close he is to the sum.
 - **Pleases him:** banter, sharing, news from the river. **Displeases him:** stinginess, being lectured, being shown up
   in front of Tolla, mocking the boat.
+
+### 14. Working a shift: the job, the person, and what Dave trusts you with (2026-12-26/27) **[IN PROGRESS — in conversation; parked by the owner, resume here]**
+
+Wanted eventually: *"player bartenders at dave's covering shifts here and there."* The owner: *"there's a lot of little bits
+and pieces here but we don't have a coherent model that's pulling them all together."*
+
+**One document, read by both [the owner].** *"break down 'work a shift at dave's bar' into an enumeration of duties …
+ideally … there's one point of convergence where a player and an NPC are reading the same basic document or content or
+state … mixing a drink is mixing a drink."* What differs is the failure modes, the stakes and the Disciplines exercised.
+Proposed layers: **the bar** says what needs doing (real state: a customer waiting, a dirty glass, stock running low) ·
+**the seat** says whose it is · **the person** decides how and in what order.
+
+**A player is hired as themselves [the owner].** *"I'm hired as 'bobalu' and I have the same duties as the rest of the
+staff but the stakes are different for me and thus my personal preferences for how to do the job are going to pull from
+any and all of the staff."* Proposed reading: a staff member's character decides how they work; how a player works
+decides their character (tropes already write traits). The staff are examples of the job, never roles to be cast in.
+
+**Advancement is an open question [the owner].** *"I still don't have a coherent answer for 'how do you advance?' 'how do
+you know if you're winning?' 'what's the difference between a veteran and a newbie?'"*, zorkmids excepted.
+
+- **[LEAN] You advance by being handed things**: a shift, the keys, a guild's name, an extent, an office. ⛔ **Not a trust
+  model, a meter or a ladder in code** (nothing in `NPC.ts`). The owner's test: *"do you trust a Nazi as a rational actor?
+  … that's just a prediction."* Trust is prediction **and** goodwill, and both are already evidenced: *can you* (the
+  transcript), *will you* (traits, promises kept and broken), *do you care about me* (how you treated me, which moves my
+  regard). **The trust is the act of handing something over**, and the grant is what gets saved.
+- **It survives staging** because none of it is on the set: the player's record is the player's, a Cast member's regard
+  is theirs, the grant is the house's (as the runners' list is). An author who wants no such ladder writes none.
+- ⚠ **Missing: the judgment.** Nothing tells an NPC like Dave how to weigh the evidence. A fight needs the same thing.
+
+**What Dave needs to see [the owner]: *"he'd have to see you handle a busy night first."*** Proposed: a judgment reads
+**stories, not numbers**. *The busy night* as a trope Dave has seen with you in it: more orders waiting than hands, served
+roughly in order, nobody gives up and leaves, the till right at the end, help called for rather than faked. ⚠ Customers at
+alpha are players, so *busy* means more orders than one person can handle, not a full room. ⚠ A customer giving up may not
+be recorded today.
+
+**Dave trains people [the owner]:** *"what we really want is for Dave to train people. and then of course as part of your
+training he'd be watching you work."* Proposed: he teaches from the same list of duties, one at a time: he shows you, you
+do it while he watches, you do it alone; the busy night is every duty at once; and later **he hands you the new kid**. He
+teaches *Dave's*, not bartending, and still never tends bar.
+
+**What the bar is for (2026-12-27) [the owner, "as a former barfly"].** *"the best bartenders are just the ones that adopt
+you into 'the bar' … there's always a larger scene you can choose to participate in and that's the appeal of the bar. if I
+just want a drink I can do that at home."* So the duty list has a member that is not about drinks: **bring people in.** Read
+as acts [ours]: remember what someone had · say who somebody is · put two people together with one thing they share, and
+walk away. An NPC cannot be a player's friend; it can introduce them to one.
+
+**You are a regular when you leave together [the owner].** *"for me, it's getting out of the bar. so going out with other
+regulars … the bar's a meeting place."* The bar bookends the outing, and what happened out there becomes a story when it
+is told on the stools ([npc-behavior-slate](../engine/npc-behavior-slate.md), *The Coat*). A sign the bar works [ours]:
+groups that leave together who did not know each other when they came in. Never a score of a person.
+
+- ⭐ **No last call; the push comes when a shift ends [DECIDED — the owner].** Dave's stays open all night. Whoever is
+  getting off says where they are headed and asks who is coming. The shifts end at 6:00, 14:00 and 22:00 game time, so
+  about every two real hours. Who asks, how often, and whether they go along is each staff member's own character (Stew
+  does not socialize).
+- ⚠ **An outing needs an out.** At alpha there is little to go to; a dated festival in Saxonberg is one answer. ⛔ Not
+  Market Street.
+- ⚠ **Staging:** a cast member's exit takes them offstage, billed and not simulated
+  ([stage-and-simulation-slate](./stage-and-simulation-slate.md)). One who goes along on an outing stays on stage
+  somewhere else, which that design does not cover.
+
+**Dave's quarrel with the school and the guild [the owner].** He *"thinks either the guild or the university or both teach
+something wrong, and he wants to make sure you learn it his way"*, and who is right is open. **Never overpour: he has a
+business to run. Cutting someone off or pouring them short is a judgment call for whoever has the bar.** Reading the
+customer as a technique is what *"some academic who's never worked a real bar"* would teach. Proposed: his complaint is
+that neither mentions the six people waiting or who pays for the bottle, and he judges by the stock, the till and whether
+anyone gave up.
+
+**Who teaches what [LEAN, ours]:** the university, you read and then practice; the guild, you learn from the company; the
+job, you do it for real. Only the job can teach *this* room.
+
+**Resume at:** the duty list, in the order Dave shows it, with bringing people in on it.
+
