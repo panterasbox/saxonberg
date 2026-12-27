@@ -616,3 +616,20 @@ The zones are the *what*; academia is the *who* and the *how*, crossing every zo
 1. **A circle that holds a class** — the holodeck lab's one technical check.
 2. **Secret societies as the corpos' recruiting ground** — confirm.
 3. **Which subjects have a physical home** beyond the signature list — the rest live in the general labs.
+
+## The library (2026-12-27) **[DECIDED in direction — the owner]**
+
+*"we're definitely going to have a library, maybe not in the alpha but by the beta for sure. it's where you learn most
+spells that you're qualified to study because the spellbooks are there. plus we're also going to have museums which are
+just relic libraries or art libraries or whatever."* And: *"Probably directories in the beginning that just list things in
+the game, materials, biomes, anything else. The wiki does most of that work out of fiction but if you want that info in
+fiction, put it in a book."*
+
+- **The shelves:** spellbooks, directories (materials, biomes and the rest), and the launch religion's scripture
+  ([scripture-slate](../society/scripture-slate.md)).
+- **[ours] A directory could be printed from the game's own rows**, as an edition with a date, so it goes out of date as a
+  real one does; the wiki stays current out of fiction. The Gazette's Terminus Directory is the shipped precedent for a
+  printed directory. ⚠ Generating one from rows is not surveyed.
+- **[LEAN, ours] The library could be the university's first stub**: one building, made as final content, that teaches
+  with no faculty to write.
+
