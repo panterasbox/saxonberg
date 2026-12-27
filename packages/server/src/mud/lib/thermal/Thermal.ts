@@ -80,6 +80,7 @@ import { Grade } from "../craft/Grade";
 import { Freshness } from "../material/Freshness";
 import { Contamination } from "../material/Contaminable";
 import { Evaporation } from "../material/Evaporation";
+import { BlendLabel } from "../metabolism/BlendLabel";
 import { DetachedError } from "../errors";
 import {
   Piecewise,
@@ -2549,7 +2550,16 @@ function boilingAmong(parts: readonly CompositionEntry[]): number {
   return ceilingK;
 }
 
-/** `look` reads each change in words, through the senses its row names. */
+/** What a burnt dish says of itself: a burnt piece's own words (`ThermalDose`), of what is in the bowl. */
+const BURNT_CONTENTS = "What is in it is burnt through, black and bitter.";
+
+/** Is what stands in it burnt, by the changes heat has made in its parts? A working that scorched it made them too. */
+function holdsBurnt(host: Stuff): boolean {
+  if (!MixinApi.isBulkable(host) || !host.hasInteriorBulk() || host.isBulkEmpty("interior")) return false;
+  return new BlendLabel(host.getBulkPayload("interior"), host.getBulkMaterial("interior")).isBurnt();
+}
+
+/** `look` reads each change in words, through the senses its row names; and what a vessel holds, when it is burnt. */
 function kineticAugmenter(
   text: string,
   host: Stuff,
@@ -2562,6 +2572,7 @@ function kineticAugmenter(
     .filter((p) => !opts?.filter || !p.senses || p.senses.some((c) => opts.filter!.includes(c)))
     .map((p) => p.phrase)
     .filter((l) => l !== "");
+  if ((!opts?.filter || opts.filter.includes("vision")) && holdsBurnt(host)) lines.push(BURNT_CONTENTS);
   if (lines.length === 0) return text;
   const block = lines.join(" ");
   return text && text.length > 0 ? `${text}\n\n${block}` : block;

@@ -22,6 +22,12 @@ inputSlots:
   minGrade: fair
   kind: item
   count: 1
+# A cup of wine in the pot is the cook's to add; the plain stew never opens a bottle.
+- slot: wine
+  category: wine
+  minGrade: poor
+  measureL: 0.1
+  optional: true
 # ⭐⭐ Two game hours in the pot, stated rather than defaulted. ⚠ It was
 # ABSENT, so the recipe silently rode the universe default — which read as
 # a quick simmer and would have made this stew no better for a shoulder
