@@ -2206,6 +2206,12 @@ good. The flight needs a spoon of it, so the opening stock has one bottle of pre
 *By hand* (R14): each new maker has a hand route by the shipped rule, a pot and a finishing vessel: the four infusions, the five corked drinks, vodka, cranberry juice, coffee, tea, the agave mash, white must and lager wort. ⛔ None is left that cannot be learned. ⚠ Two asks of the hand: the agave
 heart weighs twenty kilos, and pale malt wants ten liters of green malt over a fire at *half* draught.
 
+**Lead, after W12 (2026-12-26).** ⚠ **Most of the cocktail list cannot be ordered on most shifts** (on master since !923, not this wave): the staff's `mixology` is *competent* for Jory, Ambrose, Wren, Bev and Dave, which licenses `easy`
+only (`canMakeImpl`); nine cocktails are `standard` (Tolla alone, *proficient*) and the mojito is `hard` (nobody). And nobody presses fruit: the house buys limes and lemons while the drinks ask for juice. Both → **W18**, since *a
+player at the bar can name what is in a drink by tasting it* needs the drink. **⛔ Parked for the owner**, proposed: every bartender *proficient* and Tolla *expert*, so each drink on the menu can be made on some shift and all but the
+mojito on every shift; and a bartender on shift presses a bottle when the juice runs low, as part of the job, with no line but the ordinary sight of them doing it.
+The house's advance (170) covers its first deliveries (150) but not a day's wages with them, at 50 par lines: the number is the owner's.
+
 **W13 — the recipe book; the gate reaches zero.** The eight named dishes and *one of every kind* as recipe rows in
 the trade that makes each, their output rows, and the testbed workshops that make them (the café gets real props).
 **Two halves:** W13a the eight named dishes and the workshops they need; W13b one of every
