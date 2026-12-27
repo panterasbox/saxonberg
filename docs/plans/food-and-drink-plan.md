@@ -2687,7 +2687,11 @@ once from end to end: the one time it began, `job complete` had no answer in a m
 1. **D52**: `Palate.bornDraw` becomes an `Inheritance` read seeded on `bornKey()`; `Palate.heritage()` and `Olfactory`'s call go.
 2. **The house-rule subject `setting`**: build-1 reports the owner's ruling (2026-12-27) that no house-rule subject is named in law code; the part of the game that judges one declares it. `setting` moves out of `Law.ts` / `LawCatalogue.ts` to where a
    table is laid (`Commons.setting()`), on !933's mechanism.
-3. **`BEAT_VOCABULARY_VERSION`**: whichever lands second takes the next number (this branch is at 4).
+3. **`BEAT_VOCABULARY_VERSION`**: wearables is at 5, so this build takes 6.
+
+   For item 2, from build-1 (`7f2a44ba7c` on `build/wearables`; not run on this branch, and not to be used before !933 is on master): take their `Law.ts` and `LawCatalogue.ts`; drop `NORM_DIMENSIONS`, `NormStates`, `NormAnswer.setting`,
+   `Commons.setting()` and our parse edits; declare beside `arrange`'s own model `export const TABLE_SETTING = new NormSubject<string | null>('setting', { unstated: null, legal: 'is the word of a place setting', read: async (stated) =>
+   (typeof stated === 'string' && (await <row lookup>(stated)) ? stated : undefined) })`; read it with `await new Commons(place).rule(TABLE_SETTING)`. In tests `getUpkeep()` / `getStates()` become `getStated('upkeep')`. How to: sanitation.md there.
 
 ### Code-complete (2026-12-27)
 
