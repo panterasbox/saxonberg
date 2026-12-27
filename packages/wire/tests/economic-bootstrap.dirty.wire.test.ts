@@ -38,6 +38,8 @@ const DISTRIBUTOR = '/world/terminus/city/counting-houses/distributor/idea/busin
 const FARM_YARD = '/world/terminus/city/goods-yards/farm/place/yard';
 const PANTRY_FLOOR = '/world/terminus/city/goods-yards/pantry/place/floor';
 const FARM_HAND = '/world/terminus/city/goods-yards/farm/agent/hand';
+/** Where the Gazette's editor stands, out of doors. */
+const AVENUE = '/world/terminus/city/counting-houses/avenue-block';
 const PANTRY_HAND = '/world/terminus/city/goods-yards/pantry/agent/hand';
 const EDITOR = '/world/terminus/city/gazette/agent/editor';
 const SHOP_FLOOR = '/world/terminus/city/general-store/shop-floor';
@@ -86,6 +88,8 @@ async function fire(npcRoom: string, npcPath: string, brain: string): Promise<vo
     there = await until(async () => (await where()).endsWith(`${npcRoom}"`), 120_000);
   }
   expect(there, `${npcPath} at ${npcRoom}: ${await where()}`).toBe(true);
+  // Nothing of her own presses harder than the beat asked for.
+  await nourishCast(npcPath).catch(() => undefined);
   // ⚠ Fired, never awaited: the beat's promise lasts the whole act (there and
   // back on foot), longer than an `eval` may run. `false` is nobody there, or
   // nobody who does that.
@@ -195,15 +199,16 @@ beforeAll(async () => {
   // both are put back in afterAll.
   expectOk(await founder.cmd('reserve set reserve.windowOpen 1'));
   await stage('/world/terminus/city/general-store/business', 'setOpeningAdvance', 50);
-  // ⭐ Staged (sweep-2 W12): two mild floors. A spring morning on an open yard
+  // ⭐ Staged (sweep-2 W12): three mild places. A spring morning on an open yard
   // sends a hand to the baths to warm up every few minutes, and a beat fires
-  // only at the post: step 6 ran out its quarter of an hour on her walks.
-  for (const floor of [FARM_YARD, PANTRY_FLOOR]) expectOk(await founder.cmd(`testharness air-pin 293 --at ${floor}`));
+  // only at the post: step 6 ran out its quarter of an hour on her walks. The
+  // editor, chilled through on the avenue, made up no second edition (step 12).
+  for (const floor of [FARM_YARD, PANTRY_FLOOR, AVENUE]) expectOk(await founder.cmd(`testharness air-pin 293 --at ${floor}`));
 });
 
 afterAll(async () => {
   if (startLocationBefore) await founder.cmd(`config defaultStartLocation ${startLocationBefore}`);
-  for (const floor of [FARM_YARD, PANTRY_FLOOR]) await founder.cmd(`testharness air-unpin --at ${floor}`);
+  for (const floor of [FARM_YARD, PANTRY_FLOOR, AVENUE]) await founder.cmd(`testharness air-unpin --at ${floor}`);
   // The estate clocks and the edition window, back to the shipped Schedule.
   await founder.cmd('config press.indexEditionGameHours 6');
   if (basketBefore) await founder.cmd(`testharness setting reserve.indexBasket ${basketBefore}`);
@@ -637,7 +642,6 @@ describe('11. a player escheats', () => {
 
 describe('12. the Gazette prints the index', () => {
   it('⭐ the editor prints the basket in words; buy out a shelf and the next edition\'s number moves', async () => {
-    const AVENUE = '/world/terminus/city/counting-houses/avenue-block';
     // ⭐ Staged: this shop is the basket, and an empty shelf is dear. The index
     // reads the four Market Street counters since alpha-places (D21), and none
     // of them prices by its shelf; this shop does, for two of its 189 kinds,
@@ -648,8 +652,8 @@ describe('12. the Gazette prints the index', () => {
     expectOk(await founder.cmd('testharness setting retail.stockingElasticity 3'));
     // The edition window shortened so a second edition may follow the first.
     expectOk(await founder.cmd('config press.indexEditionGameHours 0.001'));
-    await fire(AVENUE, EDITOR, '/lib/behavior/prints');
-    expect(await until(async () => /Prices: the basket stands at/.test(await wizard.prose('press')), 30_000)).toBe(true);
+    const PRINTS = '/lib/behavior/prints';
+    expect(await fireUntil(AVENUE, EDITOR, PRINTS, async () => /Prices: the basket stands at/.test(await wizard.prose('press')))).toBe(true);
     const first = (await wizard.prose('press')).match(/Prices: the basket stands at [^\n]+/)?.[0] ?? '';
     // A shelf bought out: the general store's limes, three of them — the
     // stocking rule's ask climbs as the counter empties, and the index with it.
@@ -659,13 +663,13 @@ describe('12. the Gazette prints the index', () => {
       expect(bought.status, `crate ${i + 1}: ${JSON.stringify(bought.notes)}`).toBe('ok');
     }
     expect(await onHand(STORE_COUNTER, LIMES)).toBe(0);
-    await fire(AVENUE, EDITOR, '/lib/behavior/prints');
     expect(
-      await until(async () => {
+      await fireUntil(AVENUE, EDITOR, PRINTS, async () => {
         const page = await wizard.prose('press');
         const editions = page.match(/Prices: the basket stands at [^\n]+/g) ?? [];
         return editions.length >= 2 && editions.some((e) => e !== first);
-      }, 30_000),
+      }),
+      'a second edition, with another number',
     ).toBe(true);
-  }, 180_000);
+  }, 600_000);
 });
