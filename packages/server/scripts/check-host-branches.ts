@@ -24,14 +24,35 @@
  *
  *   1. inside a class returned by a mixin factory (an exported function
  *      named `…Mixin`): a `MixinApi.is…` / `MixinApi.has…` call whose
- *      first argument is `this` or an alias of it (`const self = this`,
- *      `this as unknown as X`);
+ *      first argument is `this`, its constructor, or an alias of either
+ *      (`const self = this`, `this as unknown as X`), called by name or
+ *      destructured — ⭐ **unless every class the mixin is composed onto
+ *      carries the capability asked about** (W11, below);
  *   2. inside the same: `<this or alias> instanceof X`;
- *   3. inside the same: a `===` / `!==` between a string literal and a
- *      `.kind` (or `getKind()`) read whose chain starts at `this` or an
- *      alias — a discriminant on the host's own kind;
+ *   3. inside the same: a `===` / `!==`, or a `switch` over string cases,
+ *      on a `.kind` / `getKind()` / `constructor.name` read whose chain
+ *      starts at `this` or an alias — a discriminant on the host's own kind;
  *   4. anywhere: `x instanceof X` where `X` is imported from a module under
  *      `platform/`.
+ *
+ * ## ⭐ The line between a branch and a narrowing (sweep-2 W11)
+ *
+ * W4's census counted 882 sites, and most were not the sin. `Behaved` asks
+ * `MixinApi.isVitals(this)` because TypeScript does not know that every
+ * mind that acts has a body; no host answers no, so nothing branches.
+ * The line is drawn by the COMPOSITIONS, which the script reads: when every
+ * class carrying mixin M also carries mixin X, `MixinApi.isX(this)` inside
+ * M has one answer and cannot be a question about the host's kind. When
+ * some hosts of M carry X and some do not, it separates them, and that is
+ * the sin's shape. The day a host composes M without X, the site counts
+ * again by itself.
+ *
+ * What stays counted that a reader may forgive: an OPTIONAL capability
+ * (`isContainable(this) ? this.getContainer() : null` on a mixin rooms carry
+ * too). It does separate hosts, and a hook with a default would answer it;
+ * whether it is worth one is a reader's judgment, so the baseline holds it.
+ * A predicate the script cannot resolve, or a mixin with no composition it
+ * can find, is counted (closed, never open).
  *
  * ⚠ A branch on ANOTHER object (`MixinApi.isMould(target)`) is not this
  * rule's: that is P11 (the destination decides inside the primitive), and
@@ -44,6 +65,7 @@
  * Usage:
  *   tsx scripts/check-host-branches.ts            # the gate
  *   tsx scripts/check-host-branches.ts --report   # every site
+ *   tsx scripts/check-host-branches.ts --narrowings  # the sites that separate no two hosts
  *   tsx scripts/check-host-branches.ts --census   # `file count` lines
  */
 
@@ -51,7 +73,8 @@ import { existsSync, readFileSync } from "fs";
 import { dirname, join, relative } from "path";
 import { fileURLToPath } from "url";
 import ts from "typescript";
-import { MUD, packSources, packSrcFiles } from "./pack-roots";
+import { MUD, mudSourceFiles, packSources, packSrcFiles } from "./pack-roots";
+import { baseChain, scan, type Corpus } from "./check-mixin-order";
 import { judge, parseBaseline } from "./check-logic-state";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -63,6 +86,73 @@ export interface BranchSite {
   file: string;
   line: number;
   what: string;
+  /** For a `MixinApi.is…(this)` site: the factory it stands in and the predicate it asks. */
+  asks?: { factory: string; predicate: string };
+}
+
+/**
+ * ⭐ Which capabilities every host of a mixin carries — the test that tells
+ * a narrowing from a branch (header). Read from the compositions.
+ */
+export class HostGraph {
+  /** Mixin factory → the classes that carry it, anywhere in their chain. */
+  private readonly hosts = new Map<string, Set<string>>();
+
+  constructor(
+    corpus: Corpus,
+    /** `isThermal` → `ThermalMixin`. */
+    private readonly predicates: ReadonlyMap<string, string>,
+  ) {
+    for (const key of corpus.bases.keys()) {
+      const name = key.slice(key.lastIndexOf("#") + 1);
+      // The class a factory builds is a layer, not a host; `default` is the class again.
+      if (corpus.factories.has(name) || name === "default") continue;
+      const file = key.slice(0, key.lastIndexOf("#"));
+      for (const layer of baseChain({ file, name }, corpus)) {
+        const set = this.hosts.get(layer) ?? new Set<string>();
+        set.add(key);
+        this.hosts.set(layer, set);
+      }
+    }
+  }
+
+  /** Does every class carrying `factory` answer yes to `predicate`? Unknown is no. */
+  impliedOnEveryHost(factory: string, predicate: string): boolean {
+    const asked = this.predicates.get(predicate);
+    if (!asked) return false;
+    if (asked === factory) return true;
+    const carrying = this.hosts.get(factory);
+    const answering = this.hosts.get(asked);
+    if (!carrying || carrying.size === 0 || !answering) return false;
+    for (const host of carrying) if (!answering.has(host)) return false;
+    return true;
+  }
+
+  /** `MixinApi`'s predicates, each with the one mixin it asks about (a predicate with a second condition is not one). */
+  static predicatesIn(mixinApi: string, registry: string): Map<string, string> {
+    const names = new Map<string, string>();
+    for (const m of registry.matchAll(/^\s*(\w+):\s*['"](\w+Mixin)['"]/gm)) names.set(m[1]!, m[2]!);
+    const out = new Map<string, string>();
+    for (const m of mixinApi.matchAll(
+      /static (is\w+)\(\s*\w+: [^)]*\)[^{]*\{\s*return this\.hasMixin\(\w+, Mixins\.(\w+)\);?\s*\}/g,
+    )) {
+      const mixin = names.get(m[2]!);
+      if (mixin) out.set(m[1]!, mixin);
+    }
+    return out;
+  }
+
+  /** The graph of the tree as it stands. */
+  static live(): HostGraph {
+    const files = mudSourceFiles().map(({ file, owner }) => ({ file, owner, text: readFileSync(file, "utf8") }));
+    return new HostGraph(
+      scan(files, MUD, { everyClass: true }),
+      HostGraph.predicatesIn(
+        readFileSync(join(MUD, "api", "mixin.ts"), "utf8"),
+        readFileSync(join(MUD, "lib", "mixin.ts"), "utf8"),
+      ),
+    );
+  }
 }
 
 function strip(e: ts.Expression): ts.Expression {
@@ -99,10 +189,14 @@ function isMixinFactory(n: ts.Node): n is ts.FunctionDeclaration {
   );
 }
 
-/** Is this a `.kind` / `getKind()` read? */
+/** Is this a `.kind` / `getKind()` / `constructor.name` read? */
 function isKindRead(e: ts.Expression): boolean {
   const q = strip(e);
-  if (ts.isPropertyAccessExpression(q)) return q.name.text === "kind";
+  if (ts.isPropertyAccessExpression(q)) {
+    if (q.name.text === "kind") return true;
+    const on = strip(q.expression);
+    return q.name.text === "name" && ts.isPropertyAccessExpression(on) && on.name.text === "constructor";
+  }
   if (ts.isCallExpression(q) && ts.isPropertyAccessExpression(q.expression)) return q.expression.name.text === "getKind";
   return false;
 }
@@ -133,33 +227,83 @@ export function scanFile(file: string, text: string): BranchSite[] {
     if (nb && ts.isNamedImports(nb)) for (const el of nb.elements) if (!el.isTypeOnly) platformNames.add(el.name.text);
   }
 
-  /** Inside a mixin class body: `this` or an alias of it. */
+  // `const { isMould } = MixinApi`, `const isMould = MixinApi.isMould`: the predicate under a local name.
+  const localPredicates = new Map<string, string>();
+  const collect = (n: ts.Node): void => {
+    if (ts.isVariableDeclaration(n) && n.initializer) {
+      const init = strip(n.initializer);
+      if (ts.isObjectBindingPattern(n.name) && init.getText(sf) === "MixinApi") {
+        for (const el of n.name.elements) {
+          if (ts.isIdentifier(el.name)) localPredicates.set(el.name.text, (el.propertyName ?? el.name).getText(sf));
+        }
+      }
+      if (ts.isIdentifier(n.name) && ts.isPropertyAccessExpression(init) && init.expression.getText(sf) === "MixinApi") {
+        localPredicates.set(n.name.text, init.name.text);
+      }
+    }
+    ts.forEachChild(n, collect);
+  };
+  if (text.includes("MixinApi")) collect(sf);
+
+  /** The `MixinApi` predicate a call asks, whatever it is called here. */
+  const predicateOf = (callee: ts.Expression): string | null => {
+    const q = strip(callee);
+    if (ts.isIdentifier(q)) return localPredicates.get(q.text) ?? null;
+    if (ts.isPropertyAccessExpression(q) && q.expression.getText(sf) === "MixinApi") return q.name.text;
+    return null;
+  };
+
+  /** Inside a mixin class body: `this` (or its constructor), or an alias of it. */
   const isSelf = (e: ts.Expression, aliases: ReadonlySet<string>): boolean => {
-    const q = strip(e);
+    let q = strip(e);
+    if (ts.isPropertyAccessExpression(q) && q.name.text === "constructor") q = strip(q.expression);
     return q.kind === ts.SyntaxKind.ThisKeyword || (ts.isIdentifier(q) && aliases.has(q.text));
   };
 
-  const visit = (n: ts.Node, inMixin: boolean, aliases: Set<string>): void => {
+  /** Is the local declared here written again in its function? */
+  const reassigned = (decl: ts.VariableDeclaration, name: string): boolean => {
+    if (decl.parent.flags & ts.NodeFlags.Const) return false;
+    let fn: ts.Node = decl;
+    while (fn.parent && !ts.isFunctionLike(fn)) fn = fn.parent;
+    let hit = false;
+    const look = (n: ts.Node): void => {
+      if (
+        ts.isBinaryExpression(n) &&
+        n.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+        ts.isIdentifier(n.left) &&
+        n.left.text === name
+      ) {
+        hit = true;
+      }
+      if (!hit) ts.forEachChild(n, look);
+    };
+    look(fn);
+    return hit;
+  };
+
+  const visit = (n: ts.Node, inMixin: string | null, aliases: Set<string>): void => {
     let mixin = inMixin;
     let al = aliases;
     if (isMixinFactory(n)) {
-      mixin = true;
+      mixin = n.name!.text;
       al = new Set<string>();
+    } else if (mixin && ts.isFunctionLike(n)) {
+      al = new Set(aliases); // an alias is its own function's; `cursor` in the next method is somebody else
     }
     if (mixin && ts.isVariableDeclaration(n) && n.initializer && ts.isIdentifier(n.name)) {
-      if (strip(n.initializer).kind === ts.SyntaxKind.ThisKeyword) al.add(n.name.text);
+      // A cursor that starts at `this` and walks outward (`let c = this; … c = c.getContainer()`) is not `this`.
+      if (isSelf(n.initializer, al) && !reassigned(n, n.name.text)) al.add(n.name.text);
     }
     if (mixin && ts.isCallExpression(n)) {
-      const callee = n.expression;
-      if (
-        ts.isPropertyAccessExpression(callee) &&
-        callee.expression.getText(sf) === "MixinApi" &&
-        /^(is|has)[A-Z]/.test(callee.name.text) &&
-        n.arguments.length > 0 &&
-        isSelf(n.arguments[0]!, al)
-      ) {
-        add(n, `MixinApi.${callee.name.text}(this) — a mixin asking what its host is`);
+      const predicate = predicateOf(n.expression);
+      if (predicate && /^(is|has)[A-Z]/.test(predicate) && n.arguments.length > 0 && isSelf(n.arguments[0]!, al)) {
+        add(n, `MixinApi.${predicate}(this) — a mixin asking what its host is`);
+        out[out.length - 1]!.asks = { factory: mixin, predicate };
       }
+    }
+    if (mixin && ts.isSwitchStatement(n) && isKindRead(n.expression) && isSelf(chainRoot(n.expression), al)) {
+      const cases = n.caseBlock.clauses.filter((c) => ts.isCaseClause(c) && isStringLit(c.expression));
+      if (cases.length > 0) add(n, `switch (${strip(n.expression).getText(sf)}) — a mixin branching on its host's kind`);
     }
     if (ts.isBinaryExpression(n)) {
       const op = n.operatorToken.kind;
@@ -189,7 +333,7 @@ export function scanFile(file: string, text: string): BranchSite[] {
     }
     ts.forEachChild(n, (c) => visit(c, mixin, al));
   };
-  visit(sf, false, new Set());
+  visit(sf, null, new Set());
   return out;
 }
 
@@ -203,8 +347,20 @@ export function libFiles(): string[] {
   return out;
 }
 
-/** Every site, files repo-relative. */
-export function scanAll(): BranchSite[] {
+/** A question every host of the mixin answers yes to separates nobody: a narrowing, not a branch. */
+export function isNarrowing(site: BranchSite, graph: HostGraph): boolean {
+  return site.asks !== undefined && graph.impliedOnEveryHost(site.asks.factory, site.asks.predicate);
+}
+
+/** Every branch, files repo-relative; narrowings go to `narrowings` when it is given. */
+export function scanAll(narrowings: BranchSite[] = []): BranchSite[] {
+  const graph = HostGraph.live();
+  const all = scanSites();
+  narrowings.push(...all.filter((s) => isNarrowing(s, graph)));
+  return all.filter((s) => !isNarrowing(s, graph));
+}
+
+function scanSites(): BranchSite[] {
   const out: BranchSite[] = [];
   for (const full of libFiles()) {
     out.push(...scanFile(relative(REPO, full).split("\\").join("/"), readFileSync(full, "utf8")));
@@ -213,7 +369,9 @@ export function scanAll(): BranchSite[] {
 }
 
 function main(): void {
-  const sites = scanAll();
+  const narrowings: BranchSite[] = [];
+  const sites = scanAll(narrowings);
+  if (process.argv.includes("--narrowings")) for (const s of narrowings) console.log(`  ${s.file}:${s.line}\t${s.what}`);
   if (process.argv.includes("--report")) for (const s of sites) console.log(`  ${s.file}:${s.line}\t${s.what}`);
   if (process.argv.includes("--census")) {
     const counts = new Map<string, number>();
@@ -223,7 +381,7 @@ function main(): void {
   }
   const baseline = existsSync(BASELINE_FILE) ? parseBaseline(readFileSync(BASELINE_FILE, "utf8")) : new Map();
   const { over, fallen } = judge(sites, baseline);
-  console.log(`check-host-branches: ${sites.length} host-kind branch(es) on ${new Set(sites.map((s) => s.file)).size} lib file(s).`);
+  console.log(`check-host-branches: ${sites.length} host-kind branch(es) on ${new Set(sites.map((s) => s.file)).size} lib file(s); ${narrowings.length} narrowing(s) every host answers yes to.`);
   let failed = false;
   if (over.length > 0) {
     failed = true;

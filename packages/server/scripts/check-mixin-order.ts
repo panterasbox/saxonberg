@@ -280,7 +280,12 @@ function resolveImport(fromFile: string, spec: string, mudDir: string): string |
 }
 
 /** Read the whole corpus: factories, stacks, and what every class extends. */
-export function scan(files: readonly SourceFileIn[], mudDir: string = MUD): Corpus {
+export function scan(
+  files: readonly SourceFileIn[],
+  mudDir: string = MUD,
+  /** Read every file, not only those that name a mixin — a class graph needs the plain `extends` links between. */
+  opts: { everyClass?: boolean } = {},
+): Corpus {
   const factories = new Map<string, Factory>();
   const stacks: Stack[] = [];
   const bases = new Map<string, { layers: string[]; baseRef: { file: string; name: string } | null }>();
@@ -288,7 +293,7 @@ export function scan(files: readonly SourceFileIn[], mudDir: string = MUD): Corp
   const pendingFactoryMarkers: Array<{ factory: Factory; text: string }> = [];
 
   for (const { file, owner, text } of files) {
-    if (!text.includes("Mixin")) continue;
+    if (!opts.everyClass && !text.includes("Mixin")) continue;
     const sf = parseTs(file, text);
 
     // Imports: local name → (file, exported name).
@@ -537,7 +542,7 @@ export function canonicalOrder(set: readonly string[], corpus: Corpus, constrain
 }
 
 /** The resolved chain beneath a stack: the base's layers, recursively (outer → inner). */
-function baseChain(ref: { file: string; name: string } | null, corpus: Corpus, depth = 0): string[] {
+export function baseChain(ref: { file: string; name: string } | null, corpus: Corpus, depth = 0): string[] {
   if (!ref || depth > 40) return [];
   const b = corpus.bases.get(`${ref.file}#${ref.name}`);
   if (!b) return [];
