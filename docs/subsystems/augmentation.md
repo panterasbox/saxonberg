@@ -311,7 +311,7 @@ what says no *physical* modality may ever be granted that way.)
   composes around an `Idea`: a `getHost()`/`setHost()` back-ref and the
   must-be-hosted invariant. Every app is an `App` (`platform/idea/App.ts`);
   a capability mixin (`ForumsMixin`, `CredentialWalletMixin`,
-  `CalendarAppMixin`) composes on a subclass (`ForumsApp`, `WalletApp`,
+  `CalendarMixin`) composes on a subclass (`ForumsApp`, `WalletApp`,
   `CalendarApp`); Messages is the bare `App` row.
 - **Host side** — `AetherHostMixin` (`lib/augmentation/AetherHost.ts`,
   split out of `AetherMixin` by aether-devices D2) carries `_hostedApps` (the

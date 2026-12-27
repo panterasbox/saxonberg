@@ -78,8 +78,8 @@ saxonberg players to have on their phones that's made just for interacting with 
 - **Programs.** Is a program (the show's standing record, its channels, its calendar) platform — anyone may run a
   channel the game relays — or the show's? Linking and relays say platform; agenda, segments and the log say show.
 - **Is the envelope seam one more head?** It must replace the feed's show-specific branches, not sit beside them (C2).
-- **CalendarMixin** is the same pattern on the body (exchange.md, deferred) — the calendar app's move is a smaller,
-  separate one and can go first as the rehearsal for the app-hook seam.
+- **CalendarMixin** was the same pattern on the body; it moved onto the Calendar app with the wearables build
+  (2026-12-27), by the app hooks that ship.
 - **Rodney's tokens** (from the MCP build, !886): `rodney token`'s secret line is still kept by the record layer
   (its `tell` takes no tags; the MCP's `record:never` tag would keep it out), and the stream tokens are a second
   token store beside access tokens. The pack may adopt access tokens when it moves.

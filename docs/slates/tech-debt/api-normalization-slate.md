@@ -1037,8 +1037,7 @@ Found while building seat duties; logged here for the Api pass, not fixed:
    `look`, the sign, `CommandGiver`, Avatar, and `Stuff.ts`'s on-air read (a livestream predicate named in the base
    class). W7 declined a finder (*it would be `getHostedApps().find`*); a host-side `hostedApp(predicate)` on
    `AetherHostMixin` is the candidate unification. `BroadcastMixin` now keeps twelve persisted fields on its one host,
-   `RodneyApp`. Beside it, the calendar's entries still sit on the body (`CalendarMixin`) while its verbs are
-   `CalendarApp`'s — the same move, deferred.
+   `RodneyApp`. The calendar's entries made the same move, onto `CalendarApp`, with the wearables build.
 
 ## 8.12 Row folders (2026-12-06) — [templates.md](../../subsystems/templates.md) § A folder is a family
 
