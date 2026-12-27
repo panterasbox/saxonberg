@@ -154,6 +154,7 @@ suite.skipIf(!isOwnedTestWorld())('sweep 2 — a week, and every keeper recounte
     await fundedAccount(payer, 5, 'wire: sweep-2 soak');
     expect(await say(officer, 'bank open')).toMatch(/account/i);
     const paying = await Session.open(payer, { startLocation: BANK });
+    await say(officer, 'introduce'); // the payer has to know who they pay
     expect(await say(paying, `pay ${officer.handle} 1`)).toMatch(/You pay 1 zorkmid/);
     paying.close();
     const { wrong, seen } = await faults('S0');

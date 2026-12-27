@@ -5,6 +5,7 @@
  * holds the list to shrinking. Asserts the invariant, never today's count.
  */
 
+import "../../src/test-bootstrap";
 import { readFileSync } from 'fs';
 import { describe, it, expect } from 'vitest';
 import { buildProject, classify, parseAllowlist, scanFile, touchMisses, RULES, type Hit } from '../check-set-scans';
