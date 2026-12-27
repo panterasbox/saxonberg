@@ -1735,6 +1735,24 @@ through the inspector. One world, jumps of six game hours.
 - Master's soak lane shows the same: its jumps of six hours settled in 10 s at the median and 36 s at most in the canary, 3.4 s and 100 s in the sanitation soak.
 
 
+### What the record run needs (W12a → the next agent)
+
+One world at a time, port 2019, a fresh database (`pnpm --filter @saxonberg/server reset:db`) wherever it says so. ⚠ Nothing else may open a wire file while a drive runs: every run purges the test characters at its start.
+
+| order | drive | database | env | last seen here |
+|---|---|---|---|---|
+| 1 | `sweep-2.dirty` | fresh | – | its six new steps green on three worlds; not run end to end since they went in |
+| 2 | `paths.dirty` | fresh | `WIRE_EXTRA_PACKS=paths-second-listing,paths-archetype-clash` | 48 of 48 |
+| 3 | `court.dirty`, then on the same world `moderation-go-live.dirty` | fresh | – | 18 of 18; 12 of its first 12 with the sigils in |
+| 4 | `economic-bootstrap.dirty` | fresh, and first on it | – | 1–11 green; ⚠ 12's last read not seen green |
+| 5 | `floor.dirty` | fresh | – | ⚠ 16 not re-run since the harness waits after a jump |
+| 6 | `organism-sleep.dirty` | fresh | – | 8 and 11 green alone; ⚠ 17 not re-run since the yard is watered |
+| 7 | `field-population.dirty` | fresh | – | ⚠ not run; the fix behind its 7 has a unit test |
+| 8 | `sleep.dirty` | fresh | – | 9, 10, 17 green |
+| 9 | `zone-instancing.dirty` | fresh | – | ⚠ not run since `title` was added to the sale; 3 and 10 are red on D94 |
+| 10 | `hiring.dirty`, `floor.census.dirty`, `blood-economy.dirty`, `pets.wire`, `pets-offer.dirty`, `stream-arrival`, `platform-smoke` | any | – | `platform-smoke` 10 of 10; `pets.wire` 17 of 17; `stream-arrival` 7 green; ⚠ `pets-offer` 1's third and 4 not seen green (the wait is two beats now) |
+| soak lane | `sweep-2.soak.dirty` | its own | `WIRE_SOAK=1` | its short part green, 22 keepers; the week not run |
+
 ### W0 probe (2026-12-24, build-4, wire world on 2019, test world with every pack, dirty DB, box load ~11)
 
 A throwaway wire file leased a Duncan Hall dorm (Katie → `unit-1`, a keyed `CirculationWarren` room) for one player
