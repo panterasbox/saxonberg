@@ -1033,6 +1033,55 @@ paragraph). `PlayerMixin` sits beside `PlayerApi` / `PlayerLogic`, which already
 - **D123 — step 39's listed B was a connection the harness left open (merge !927).** The step before it timed out inside
   `Session.open`, after the socket had opened: the session was thrown away and the socket kept, so B was on the line and the list was
   right. `Session.open` closes what it cannot bring in. No hole in `player.online`.
+- **D124 — a schedule is not a keeper (build W10b; changes K12's and K13's rows).** The plan put the clock's schedules, the
+  card sweep and the reactions' expiry behind `KeptApi`. They are held by the registries that own them, in the same storage
+  classes (`KeptDeadlines`, `KeptIndex`): the entries are that registry's own (a callback, a socket's cards), nobody else asks,
+  one method writes each deadline, and through the layer's gated tiers an arm costs more than the walk it replaced, with the
+  world's clock standing on a second singleton. So the layer's `deadlines` storage had no reader; it is gone, with
+  `KeptApi.earliest` and `due`. Weighed: a declaration whose rebuild reads the registry back out (an audit of the registry by
+  itself). The proof is the walk itself, kept in the tests.
+- **D125 — two due at one second fire in the order they were registered, and that is a contract (build W10b, K12).** The walk
+  sorted a list in registration order by deadline; the heap promises no order among equals, so the clock sorts by a number each
+  schedule takes when it is registered. A repeating one keeps its first place, and one held for a host out of the story does too.
+- **D126 — a feed of cards is looked at when one of its cards could end (build W10b, K13).** Per connection, not per card: the
+  window and the keep-count are the holder's settings, read when the feed is looked at. Touching a card writes nothing. What
+  brings an end nearer says so: a card opened, unpinned or out of its role, a `cards.*` setting, another holder. Cards and
+  reactions count on `wallNowMs` now.
+- **D127 — K17 was already kept, by forums (build W10b).** Forums' own audit put the count on each thread's root, written by the
+  claim that changes it, so a second keeper by subject would hold the same number twice. What was left: the badge read every
+  root of every argument board. It asks for the roots that have an open objection, by a new index. The whole-board read is the
+  board being opened, and says its filter.
+- **D128 — K18 keeps WHERE a subject lies, never who may read it (build W10b; changes K18's row).** By audience, the keys would
+  rest on a holder, a group's members, an office, an organization's people and a setting, each with its own events, and one
+  missed shows somebody a private subject or hides one of their own. A home a path lies in is the path's own fact. So the
+  subjects are kept under their home, or under nobody's, by the subject documents alone, and a reader is asked about: nobody's
+  ground, their own home, and the homes with a readers setting in them (`AccessRegistry`, the one writer of settings). Any other
+  home is its member's alone by the read rule itself. The rule is then asked of every candidate, live, exactly as before. The
+  system, and a person with a moderating seat (who may be inspecting any home), are asked about every subject.
+- **D129 — a `rows` keeper may name document KINDS (build W10b).** A subject lies wherever its holder put it, so no prefix hears
+  it but `/`, and that rebuilt at every draft saved. `kindWritten` is said beside every `rowWritten`, by the nightly wipe, and by
+  a pack's sync, which told the kind's service and never the layer.
+- **D130 — `DocumentApi.documentsIn`, `isFolder`, and a `limit` on `foldersUnder` (build W10b, Q5).** One level of a folder, whether
+  a path is one, and whether a folder has any. Each is held against the read it replaced, hidden and secret folders and the
+  pens' names included.
+- **D131 — `recall`'s fallback (build W10b, PG1).** At most 50 and never more than the setting; newest first (the shipped read had no
+  order). A page of 50 at a time, ten pages at most; a row the asker may not have is dropped before the cap. The forums' read is
+  by the subjects the asker may read, so a post on a subject whose document is gone (which no command could open) is no longer
+  found. ⚠ Finding nothing still makes the database read every live page of the wiki, or every post the asker may read: a part of
+  a word has no index. Nothing of it comes back to the server.
+- **D132 — the active members: only somebody online whose record is not yet written this session is asked about (build W10b).**
+  Everybody else online has a record minutes old, which the count of recent records already holds. The body says when it has
+  saved; `player.online` keeps the rest under a key of their own. ⚠ For the minutes between a nightly wipe and the next save,
+  somebody online is not counted; the treasury's rule only ever buys a shortfall, so it buys it a few minutes later.
+- **D133 — the moderation queue is kept; the log in a seat's reach is one page of the store's (build W10b).** The record's one writer
+  opens an entry under every node that covers it and closes it when an act or a resolution refers to it. `ModerationNode` says
+  its own rule from below and to the store (`coveredBy`, `storedWithin`), and one test holds the three together. No command
+  reads the log by reach today; `conduct log` was already paged.
+- **D134 — the drive feeds its founder (build W10b).** Milling was moved ahead of the clock (step 24) and the drink went with it, so after
+  two jumps of most of a day the founder died of starvation, and a shade carried on. Nothing refused, except that a shade knows
+  nobody the living body was introduced to: `house appoint <name>` answered *No such person.* (step 16), and
+  `moderation-go-live.dirty`, run on the same world, was red for the same reason. The founder eats before each jump now.
+  ⚠ That the dead forget who they knew is shipped, and is parked (15).
 
 ## Host placement
 
@@ -1280,6 +1329,16 @@ each, fetch; if a sibling has merged, merge `origin/master` into this branch, re
   in 39's place (seated 70 % to 30 % by a roll of three, read when one was left on it); 10 and its death red on a 30 s dispatch timeout,
   and 39 with them (it expects the hand that step kills to be dead); 24 wants a world whose clock no other drive has run on.
   The merge of build/front-page (!927) moved the closes to the wall clock, as this wave's note asked: D117–D123.
+  ✅ **W10b, the second half, done.** K12, K13, K17, K18, Q5, the recall cap, the active members, the moderation queue
+  (D124–D134). `lint:set-scans` has no `sweep-2` line left (17 lines fewer than this half began with), and
+  a clock line and a card line marked for later went with them. What is due is a heap, held to the walk it replaced by
+  random schedules, line for line. Steps 33, 34 and 35 are in the drive; 24 is settled where it stands. Surprise: the founder of
+  the drive starved to death half way, and everything after it was done by a shade who knew nobody (D134).
+  Drives, fresh databases: `sweep-2.dirty` twice end to end, 23 of 24 each time; 16 red both times for D134's reason, green with
+  the founder fed. `hiring.dirty` 21/21, `sleep.dirty` 1–8 and 17, `forums` 56/56, `blood-economy`'s window. `cms.dirty` 14/21: the
+  seven want the API reference built (`pnpm docs`), which this worktree has not. `moderation-go-live.dirty`: 6 wants the
+  automod dials step 37 raises (green on the world that had restarted since); 12 types `wave`, a bare word that has been no emote
+  since species, so the drive is stale (W12).
 - **W11 — the guards close.** G3, G6 (its re-base is its own commit, quoting the owner), the `check-object-verbs`
   and `check-thin-forwarder` changes, `RegistryWideReaders` pinned; `lint:set-scans` refuses `sweep-2` verdicts; the
   docs (P13, B1, the build skill's wave doctrine, `docs/lint-family.md` rows for the seven gates). `CLAUDE.md`'s
@@ -1426,6 +1485,11 @@ Nothing here blocks a wave; each is built the way that keeps what a player reads
    Closing an account vacates the Compact's appointed offices, and an elected seat is not one of them: `chamber labor` then says
    *Speaker: somebody no longer on the rolls*, nobody may do what the Speaker does, and no election can open for the seat. Recommended:
    the seat falls vacant when the account closes, and the house may elect again. It is a rule about a seat, so it needs your word.
+15. **The dead know nobody (found by W10b's drive, on master too).** A person who dies carries on as a shade who has never met anyone:
+   those introduced to them are *a human* again, cannot be named in a command, and what a shade learns is not the body's when
+   it comes back. A living person's memory is kept with their body's record, and a shade has none — though the shade's own
+   header says beliefs carry on, because they were once kept by person. Recommended: a shade knows whom the person knew. It is a
+   bug by the code's own words, and what a player reads after dying, so it is yours to schedule.
 
 ## Deferred seams
 
