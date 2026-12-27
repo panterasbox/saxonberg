@@ -90,6 +90,7 @@ export const ALLOWLIST: AllowEntry[] = [
   { file: "packages/content/transport/src/idea/LaneCatalogue.ts", count: 2, reads: "raw", reason: "the transport system compiling its own index of its lanes and service routes, under its own namespace — once, lazily" },
   { file: "packages/content/energy/src/idea/GridCatalogue.ts", count: 1, reads: "raw", reason: "the energy system compiling its own feeder reachability, under its own namespace — once, lazily" },
   { file: "packages/server/src/mud/lib/expanse/Expanse.ts", count: 1, reads: "hydrated", reason: "a sea compiling its own nodes and bands — the rows under its own extent, which it owns (Expanse.compile)" },
+  { file: "packages/server/src/mud/platform/idea/api/MagicLogic.ts", count: 1, reads: "raw", reason: "the keeper of the decoy names a cursed identify borrows (`magic.decoyKinds`): every row that states an `identifiedName`, read when first asked and again only after a row is written — the owner, 2026-12-27" },
   // ── the wrong-way references the sweep flips ── (none left: controller-liquidity W9 — the smelt asks `Material.getCastTemplate()`)
   // ── the unobserved economy ──
   { file: "packages/server/src/mud/platform/idea/api/ResidencyLogic.ts", count: 1, reads: "hydrated", reason: "the residency spawn sweep's censusKey read — the unobserved economy's faucet, kept by the scan sweep (→ unobserved-economy-slate)" },
