@@ -185,8 +185,10 @@ suite('⭐ step 1 (the tape), 3 (the shelves), 4, 5 — sizes, off the shelf', (
     expect(squash(await other.prose('measure figure'))).toMatch(/Nothing off the shelf will fit you; have it made\./);
   }, 600_000);
 
-  it('3: the shop is lit, and the shelves say their sizes', async () => {
+  it('3: the shop is lit, Ottilie is in it, and the shelves and the slate say what there is', async () => {
     await litShop(s);
+    expect(squash(await s.prose('look here')), 'the cobbler').toMatch(/Ottilie Marrow|apron/);
+    expect(squash(await s.prose('menu'))).toMatch(/^Boots, made to your foot — 20 zorkmids, the next day\. Shoes, /);
     expect(await seen(s, 'counter')).toMatch(/On the shelves: canvas-shoes \(1–5\) \(3\), leather-boots \(1–5\) \(8\), wool-socks \(1\)\./);
   }, 120_000);
 
@@ -217,6 +219,11 @@ suite('⭐ step 1 (the tape), 3 (the shelves), 4, 5 — sizes, off the shelf', (
     await dressing(s, `remove #${small}`);
     await setDown();
 
+    // A foot a size up, whose shelf nobody has bought from: the bare count, in your size.
+    await measure(s, 'me', 1.75, 0.285);
+    expect(squash(await s.prose('buy canvas-shoes 2')), 'two pairs, both your size').toMatch(/You buy 2 pairs of canvas shoes \(4\) for 6 zorkmids\./);
+    await setDown();
+    await measure(s, 'me', ...AVERAGE);
     expect(squash(await s.prose('buy canvas-shoes 2 --size 5')), 'the count is still a count').toMatch(/You buy 2 pairs of canvas shoes \(5\) for 6 zorkmids\./);
     // Buy the size out, however many the shelf holds.
     let bareShelf = await s.cmd('buy canvas-shoes --size 5');
@@ -515,6 +522,16 @@ suite('⭐ steps 10, 11 — a loose cobble, wet and dark', () => {
     expect(said).not.toMatch(/sprawling|out from under/);
     expect(squash(await fit.prose('look me'))).not.toMatch(/ankle/);
   }, 300_000);
+
+  it('11: …and wet, the same walk by day is still a yard', async () => {
+    expectOk(await fit.cmd('go north'));
+    await groundAfter(watcher, 'rain', /Water stands in a film over the stone/);
+    const said = await crossing(fit, 'walk south');
+    console.log(`11, wet: ${said}`);
+    expect(said).toMatch(/testbed cobbled yard/i);
+    expect(said).not.toMatch(/sprawling|out from under/);
+    expect(squash(await fit.prose('look me'))).not.toMatch(/ankle|lying down/);
+  }, 600_000);
 
   it('10: run across at night, wet, in boots a size too big — down you go, and the cup with you', async () => {
     loose = await player('wear-loose', MARKET);
@@ -1064,14 +1081,19 @@ suite('⭐⭐ steps 23, 24, and the watches of 25 — what a wrist wears', () =>
     expect(Math.abs(apart(await dial(s, 'watch'), 14 * 60 + 5))).toBeLessThanOrEqual(1);
   }, 300_000);
 
-  it('23, 25: most of a day on, it has drifted by what its movement gained; so has the other kind, by minutes; a restart keeps both, and the wrist', async () => {
+  it('23, 25: warm, and most of a day on, it has drifted by what its movement gained; so has the other kind, by minutes; a restart keeps both, and the wrist', async () => {
     await hand(s, WATCH);
     expectOk(await s.cmd('open pocketwatch'));
     for (const w of ['wristwatch', 'pocketwatch']) {
       expectOk(await s.cmd(`wind ${w}`));
       expectOk(await s.cmd(`adjust ${w} ${hhmm(await trueMinute())}`));
     }
+    // Out in the market, in warm air: a steel spring runs slow in it, by more than the beat is ever out.
+    for (const who of [s, other]) expectOk(await who.cmd('go market'));
+    expectOk(await s.cmd('testharness air-pin 297'));
     await advanceLiving('23h', [s, other]);
+    expectOk(await s.cmd('testharness air-unpin'));
+    for (const who of [s, other]) expectOk(await who.cmd('go cobbler'));
     const idOfThing = async (word: string): Promise<string> =>
       String(((await s.query(`me:i:${word}`, { fields: 'ref' })) as Array<{ stuffId: string }>)[0]!.stuffId);
     const gained = async (word: string): Promise<{ dial: number; off: number; gainedS: number }> => {
@@ -1081,6 +1103,7 @@ suite('⭐⭐ steps 23, 24, and the watches of 25 — what a wrist wears', () =>
     };
     const [lever, verge] = [await gained('wristwatch'), await gained('pocketwatch')];
     console.log(`23: after 23 h: lever ${JSON.stringify(lever)}, verge ${JSON.stringify(verge)}`);
+    expect(lever.gainedS, 'warm, it has lost').toBeLessThan(-60);
     for (const w of [lever, verge]) {
       expect(w.gainedS, 'it does not keep true time').not.toBe(0);
       expect(Math.abs(w.off - w.gainedS / 60), 'the dial is out by what the movement gained').toBeLessThanOrEqual(1.5);
