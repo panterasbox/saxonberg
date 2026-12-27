@@ -443,8 +443,8 @@ The gated forwarding pair (the `ProvenanceApi`↔`ProvenanceLogic` shape):
    minGrade`, available litres ≥ `measureL`, per-bottle claims
    tracked. Item: `count` units drawn greedily across candidates by
    the same tag rule (a glob covers many units, a discrete Tangible
-   one; ungraded stock counts `fair`); per-source claimed units
-   tracked. Honor `brand`, else highest grade → decline
+   one; ungraded stock counts `fair`), or `massKg` of them, off a piece
+   more than twice as big; per-source claimed units tracked. Honor `brand`, else highest grade → decline
    `insufficient-input`.
 5. **Match tools** — per required capability, a present tool with
    `hasCapability` → decline `missing-tool`. (A **broken** tool offers
@@ -461,18 +461,20 @@ The gated forwarding pair (the `ProvenanceApi`↔`ProvenanceLogic` shape):
      `Σ measureL` / `outputPortionL`. The substance is **derived by
      default**: the slot points at the ONE generic blend base
      (`/platform/idea/material/blend` / `/platform/idea/material/cooked`) and a per-instance
-     **`BulkPayload`** carries the blend's identity (recipe
-     name/appearance/keywords) + macros **summed from the consumed
-     inputs** — macros in = macros out (a martini's 26 mg of alcohol
-     IS gin 19 + vermouth 7; a stew's carbs ARE its roots'). An
-     authored `outputMaterial` remains a supported override (fills
-     with that substance, no payload — asserts edibility for
+     **`BulkPayload`** carries the recipe, what the cook chose, and the
+     record of every input by its share of the mass, with what the heat of
+     the working did to each. What it feeds, tastes of and poisons with are
+     read off that, never written. An authored `outputMaterial` remains a
+     supported override (that substance, with the same record when it is
+     food; paint and lye keep none — asserts edibility for
      `'edible'`). See [bulk.md](./bulk.md) § BulkPayload and the
      fixed-vocabulary rule in [race.md](./race.md).
    - `'tangible'` — `applyTangibleOutput`: flow the **primary matched
      item input's Material** + the summed consumed mass onto the
      cloned Tangible (an iron ingot makes an iron knife —
-     mass-conserving; the `ThermalLogic` casting-stamp surface).
+     mass-conserving; the `ThermalLogic` casting-stamp surface). A food you
+     hold (a loaf, a pizza) carries the same record a bowl's does, in its own
+     fields, and weighs everything that went in, poured or carried.
 10. **Stamp** — a `tangible`/`assembled` output: assert
     `isCrafted(output)` (else throw — output template misauthored),
     `output.stamp({maker, grade, recipe, craftedAt})`. ⭐ A `bulk`/`edible`
@@ -482,7 +484,8 @@ The gated forwarding pair (the `ProvenanceApi`↔`ProvenanceLogic` shape):
     potter's whatever the cook plates in it.
 11. **Consume inputs** — `consumeBulkInputs` (strict `BulkableApi`
     debits) + `consumeItemInputs` (a glob debited by exactly the
-    matched units, destructed when fully drawn; a discrete Tangible
+    matched units, destructed when fully drawn; what a `massKg` slot cut or a
+    portion took comes off a piece that stays; any other discrete Tangible is
     destructed whole — its chattel id released by the shipped
     `onDestruct` path). Short debits throw (conservation breach).
 12. **Wear tools** — each matched tool `.wear()` (Law 2), then takes
@@ -1369,13 +1372,9 @@ Alloyed output, which is what keeps a carburized bar's carbon.
 
 ## Drink → metabolism (honest alcohol)
 
-The output glass is `Bulkable`, holding the recipe's authored cocktail
-`Material` (`edibility: true` + `toxicity: [{type:'alcohol', amount}]`).
-The existing `drink`/`sip` → `BulkableApi` → `MetabolicMixin.ingest` →
-`getBAC` path is unchanged, so the drinker's BAC rises by how much they
-drink. Per-instance ABV-from-spirit-choice is **deferred** — v1's
-cocktail Material is fixed per recipe; the instance variable is the
-*volume*. Quality stays a `Grade` verdict, never a number.
+The output glass is `Bulkable` and holds the generic blend with a record of what went in, so a drink's alcohol is its
+spirits': change the bottle and it changes. `drink`/`sip` → `BulkableApi` → `MetabolicMixin.ingest` → `getBAC` doses by
+how much of it goes down. Quality stays a `Grade` verdict, never a number.
 
 ## Surface presentation: resting items aren't loose
 
@@ -1800,17 +1799,15 @@ and reads at the floor:
 
 | band | what you get |
 |---|---|
-| untrained / novice | the dominant basic tastes |
+| untrained / novice | the tastes, sensations and smells, each with its strength, and how you like it |
 | competent | …and the ingredients, by name |
 | proficient / expert | …and the grade of the making |
 
-⭐ **No dish anywhere authors what it tastes like.** `BulkPayload` carries
-`parts` (the ingredients, by their Materials' names) and `tastes` (the
-union of their basic tastes), both derived at the craft; change what goes
-in and the reading changes with nothing else edited. `Material.tastes` is
-a CLOSED five-word set — sweet · salty · sour · bitter · umami, the
-physiology's own list, not a flavour-note bank. A per-dish flavour string
-is the retired per-dish-material anti-pattern wearing a different hat.
+⭐ **No dish anywhere authors what it tastes like.** Its tastes, smells and sensations are read off the record of what
+went in and what heat did to it (`BlendLabel.notes`), each at its own strength; change what goes in and the reading
+changes with nothing else edited. `Material.tastes` is a CLOSED five-word set (sweet · salty · sour · bitter · umami, the
+physiology's own list, not a flavor-note bank); what a mouth feels beside them is a `sensation` any pack ships. The
+whole of it is [food.md](./food.md) and [metabolism.md](./metabolism.md#aroma-taste-and-the-palate).
 
 The competence read is the SYNC digest cache, and a cold cache reads as
 the floor band — honest rather than defective: an unexercised palate IS a
@@ -1999,7 +1996,7 @@ pieces that attach at the same place and should land together:
 
 - **Substrate consumed:** [templates](./templates.md),
   [persistence](./persistence.md), [race](./race.md) (Material),
-  [bulk](./bulk.md), [metabolism](./metabolism.md),
+  [bulk](./bulk.md), [metabolism](./metabolism.md), [food](./food.md),
   [spatial](./spatial.md) (Placing + `getLooseContents`),
   [provenance](./provenance.md) (the authorship ledger this instance-mark
   sits beside), [command-routing](./command-routing.md) /

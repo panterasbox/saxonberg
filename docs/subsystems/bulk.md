@@ -619,6 +619,9 @@ reduced it to facts nothing else can recover:
 |---|---|---|
 | `makeup` | **what went in** — Material PATHS + mass fractions of the pool. Everything below reads this. | `lib/material/Composition` |
 | `recipeId` | which recipe made it. Not a property of the ingredients: the same inputs worked by a cook and a bartender are different makings. | `lib/bulk` |
+| `choices` | what the cook chose to put in it, in words: the part of a dish's name its recipe cannot say. | `lib/craft/BlendIdentity` |
+| `startedOn` | somebody has eaten or drunk from it, so no recipe reaches for it by itself. | `lib/craft/Ingredient` |
+| `handCarried` | what an eater's hand left in it, and whose. | `lib/cleanliness/CarriedLoads` |
 | `cookedAtK` | the temperature the working REACHED. The heat-labile toxin kill depends on it. | `lib/bulk` |
 | `appearance` | ⚠ a boundary: rendered by `bulkContentsAugmenter` in `lib/bulk`, which may not import `lib/craft` to ask the recipe. | `lib/bulk` |
 | `keywords` | ⚠ how the blend is FOUND. A missed lookup is not a degraded reading — it is an object that stopped existing. | `lib/bulk` |
@@ -629,7 +632,7 @@ reduced it to facts nothing else can recover:
 | `liquorDrainStampS` · `liquorDrainDueS` | a mould's spent liquor running out over its days (D13) — a fact about THAT mould, stripped on landing. | `lib/thermal/Thermal` |
 
 Everything else is **read**: the tastes and the tags (`BlendLabel` unions
-the ingredients'), the whole nutrition label (`BlendLabel`, each part's
+the ingredients', each part's at what heat has made of it: `CompositionEntry.changes`), the whole nutrition label (`BlendLabel`, each part's
 servings derived from its share of the host's mass — which is why the
 makeup carries shares), the name and
 the discipline (`BlendIdentity`, off the recipe, falling back to the
@@ -719,9 +722,9 @@ down rather than shadowing it. `KNOWN_COLLISIONS` went with `pour`, its last row
 | `sip X` | holder → discard sink | a fixed small measure; fires `ingest` |
 
 Four verbs joined the category later, each still a direction over
-`transfer`: **`eat X`** — the solid analog of `drink`, a discrete edible
-item handed to `ingest` as solid intake via `BulkableApi.ingestSolid`
-([metabolism.md](./metabolism.md)); **`water <plant> [with <source>]`** —
+`transfer`: **`eat X`** — the solid analog of `drink`: a sitting's share off
+a solid or out of a dish (`Helping`), the rest left where it is
+([metabolism.md](./metabolism.md#a-bite-takes-its-own-weight)); **`water <plant> [with <source>]`** —
 `drink` with the plant's moisture reserve in place of `ingest`
 ([husbandry.md](./husbandry.md)); **`feed <bed> [with <source>]`** —
 `water`'s twin, line for line, crediting compost to the ground's nitrogen
@@ -733,21 +736,16 @@ was designed and is not built; none of the bulk verbs is durative.
 ### The ingest seam (`lib/creature/Creature.ts`)
 
 `drink` / `sip` hand the consumed `{ material, amount }` to
-`Creature.ingest(material, amount)` (via `BulkableApi.ingest`). v1 is a
-deliberate **no-op** — the socket exists; nothing is plugged in. A
-future `Metabolic` / `Digestive` capability overrides it. Per-entity
-method, not a registry (substrate has no content hooks).
-
-⭐ **Plugged in since the metabolism build.** `MetabolicMixin` (composed
-on `Creature`) overrides `ingest(material, amount, phase, payload)`: it
-reconciles first, caps intake by the digestion buffer's liquid / solid
-sub-volume, returns the litres actually accepted (the `eat` verb consumes
-a discrete item only on full acceptance) and routes the material's tags
-to their handlers — [metabolism.md § The digestion
-buffer](./metabolism.md). Arcana's `PotableMixin` duck-types the same
-bridge, so a draught's effect fires on every ingestion route without bulk
-importing magic ([magic-items.md](./magic-items.md)). The seam's shape
-above held; only the no-op is history.
+`Creature.ingest(material, amount)` (via `BulkableApi.ingest`): a per-entity
+method, not a registry (substrate has no content hooks). `MetabolicMixin`
+(composed on `Creature`) answers it with `ingest(material, amount, phase,
+payload, hostKg, share)`: it reconciles first, caps intake by the digestion
+buffer's liquid / solid sub-volume, returns the liters accepted, and routes
+what the record says went in to its handlers
+([metabolism.md § The digestion buffer](./metabolism.md)). Arcana's
+`PotableMixin` rides the same bridge, so a draught's effect fires on every
+ingestion route without bulk importing magic
+([magic-items.md](./magic-items.md)).
 
 The [respiration](./respiration.md) **air tank** (`obj/AirTank.ts`, a worn
 `Bulkable` whose `interior` is `air`) is another consumer of this surface:

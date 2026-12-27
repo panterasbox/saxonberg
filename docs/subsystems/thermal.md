@@ -252,6 +252,13 @@ stamps `kineticRecord.firedBy`; a rung records its `discipline` in
 unwatched rung waits for whoever held the firing. Two stacks of different
 material, or fired differently, no longer merge (`Stackable.canMergeWith`).
 
+⭐⭐ **A food's parts change too, in a pool as in a piece.** A change with a
+`flavor:` is not the body's but its ingredients': `reconcileParts` runs each
+part's own changes over the same trajectory and writes how far they have gone on
+the makeup entry (`CompositionEntry.changes`), so an onion goes on sweetening in
+the pot it was cooked in. A pool is held at the boil of the liquid in it. What it
+does to taste and smell is [spoilage.md](./spoilage.md#kinetics--what-a-substance-does-by-itself-over-time)'s.
+
 ⚠ The ring is 24 breakpoints: a long burn re-stoked many times unread could
 lose its oldest stretch. The settle reads every body at the end of a hold.
 

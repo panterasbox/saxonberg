@@ -16,6 +16,8 @@ clock now-source is the existing `WorldClockApi.getNow()`, the tag-router
 is a private method (one caller), and the dials are a module const-object
 (`METABOLIC_DEFAULTS`, the `LOAD_BEARING_DEFAULTS` precedent).
 
+> What a dish is, and how its parts meet: [food.md](./food.md). This page is the body's half.
+
 ## Composition + the lazy time drive
 
 ⭐ **Eating is `EatingMixin`'s, digestion is `MetabolicMixin`'s**
