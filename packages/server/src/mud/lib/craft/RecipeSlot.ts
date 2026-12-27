@@ -13,7 +13,7 @@
  *
  * The last two, and a `oneOf`, are the cook's to choose. `measureL`, `count` or
  * `massKg` is the amount of EACH thing that fills the slot: a pour, so many
- * pieces, or as many pieces as weigh that much (two apples, or thirty cherries).
+ * pieces, or as much as weighs that: two apples, thirty cherries, a cup out of a sack of rice.
  *
  * A slot's name is a singular noun: a refusal counts it (*up to three toppings*).
  *
@@ -38,7 +38,7 @@ export interface RecipeInputSlot {
   measureL?: number;
   /** Units consumed — item slots only (default 1). */
   count?: number;
-  /** As many pieces as come to this weight, instead of a `count` — item slots only. */
+  /** As many pieces as come to this weight, or this much off a big one, instead of a `count` — item slots only. */
   massKg?: number;
   /** May be left out. */
   optional?: boolean;
@@ -172,6 +172,17 @@ export class RecipeSlot {
   /** Whether this many pieces, weighing this, are enough for one filling of it. */
   public isFilledBy(pieces: number, kg: number): boolean {
     return this.massKg !== undefined ? kg >= this.massKg - 1e-9 : pieces >= (this.count ?? 1);
+  }
+
+  /**
+   * ⭐ How much a slot that asks a weight takes OFF a piece weighing `eachKg`,
+   * with `kg` of it filled: what is still wanted, when the piece is more than
+   * twice all the slot asks (a cup out of a sack, a knob off a lump of suet);
+   * `0` when it goes in whole, as an apple does. Twice, as a mend draws its stock.
+   */
+  public cutFrom(eachKg: number, kg = 0): number {
+    if (this.massKg === undefined || eachKg <= 2 * this.massKg) return 0;
+    return Math.max(0, this.massKg - kg);
   }
 
   /** What it wants, in words, for a refusal (`tomato sauce`). */

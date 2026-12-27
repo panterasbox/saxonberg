@@ -1398,7 +1398,8 @@ export class Recipe {
    *  - **The scale floor.** The measured mass must reach `minScale` of the
    *    recipe's: a half measure is still a martini, a thimble is a taste.
    *  - **Item slots are COUNTED** (R1-D3), or weighed when the slot is a weight:
-   *    as many pieces as reach it, and no more.
+   *    as many pieces as reach it, and no more. A whole sack where a cup was wanted
+   *    is a leftover: a hand measures it out (`pour … --amount`).
    *  - ⭐ **What the plain dish leaves out may be left out** (D22): an optional
    *    slot by none, an `upTo` by none to N, a `oneOf` by any of them, and none
    *    of that moves the proportion. A chosen pour still has to be about as
@@ -1431,7 +1432,7 @@ export class Recipe {
       let any = false;
       for (let i = 0; i < build.length && filled < most; i++) {
         const c = build[i]!;
-        if (joined[i] !== undefined || !takes(slot, c)) continue;
+        if (joined[i] !== undefined || !takes(slot, c) || slot.cutFrom((c.massKg ?? 0) / (c.count ?? 1)) > 0) continue;
         joined[i] = slot;
         any = true;
         pieces += c.count ?? 1;
@@ -1459,13 +1460,15 @@ export class Recipe {
     }
     for (let i = 0; i < build.length; i++) {
       const c = build[i]!;
-      if (joined[i] !== undefined || (c.kind ?? 'bulk') !== 'bulk') continue;
-      const slot = poured.find((s) => takes(s, c));
+      if (joined[i] !== undefined || ((c.kind ?? 'bulk') !== 'bulk' && !c.setL)) continue;
+      // A knob of butter melts: it is a pour of butter by the time anybody tastes it.
+      const slot = poured.find((s) => takes(s, { ...c, kind: 'bulk' }));
       if (!slot) continue; // a leftover — refused below
       const into = [...wanted.values()].find((w) => w.slots.includes(slot))!;
       const rho = (c.materialPath ? densities.get(c.materialPath) : undefined) || 1000;
-      into.L += Math.max(0, c.measureL);
-      into.kg += (Math.max(0, c.measureL) * rho) / 1000;
+      const litres = c.setL ?? Math.max(0, c.measureL);
+      into.L += litres;
+      into.kg += (litres * rho) / 1000;
       into.n += 1;
       joined[i] = slot;
     }

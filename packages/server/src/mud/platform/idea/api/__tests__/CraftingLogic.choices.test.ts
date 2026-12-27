@@ -11,6 +11,7 @@ import { CraftingApi } from '../../../../api/crafting';
 import type { CraftOutcome, CraftRequest } from '../../../../api/crafting';
 import { StuffApi } from '../../../../api/stuff';
 import { ContainmentApi } from '../../../../api/containment';
+import { BiomeApi } from '../../../../api/biome';
 import { ExecutionContextApi } from '../../../../api/execution-context';
 import { WorldClockApi } from '../../../../api/worldclock';
 import { PersistenceManager } from '../../../../../backend/PersistenceManager';
@@ -18,6 +19,8 @@ import { Quantity } from '../../../../lib/quantity';
 import type Material from '../../../../lib/material/Material';
 import LiquidFood from '../../material/LiquidFood';
 import SolidFood from '../../material/SolidFood';
+import Fat from '../../material/Fat';
+import Casting from '../../../thing/Casting';
 import Provision from '../../../thing/Provision';
 import PortionedFood from '../../../thing/PortionedFood';
 import CraftVessel from '../../../thing/CraftVessel';
@@ -243,6 +246,16 @@ const RECIPES: Record<string, unknown>[] = [
     portions: 6, portionNoun: 'square',
   },
   {
+    recipeId: 'topped-dough', name: 'Topped Dough', keywords: ['topped-dough'],
+    inputSlots: [pour('dough', 0.4, { category: 'wine' }), item('cheese', { category: 'cheese', massKg: 0.2 })],
+    outputTemplate: PIE, outputMaterial: `${M}bread`, outputApplication: 'tangible', requiresHeatK: 480, servedHot: true,
+  },
+  {
+    recipeId: 'dry-biscuit', name: 'Dry Biscuit', keywords: ['dry-biscuit'],
+    inputSlots: [pour('flour', 0.4, { category: 'oil' }), pour('water', 0.1, { category: 'water' })],
+    outputTemplate: PIE, outputMaterial: `${M}bread`, outputApplication: 'tangible', cure: { moisture: 0.2 },
+  },
+  {
     recipeId: 'badly-written', name: 'Badly Written', keywords: ['badly-written'],
     inputSlots: [item('dough', { category: 'dough' })],
     outputTemplate: PIE, outputMaterial: `${M}bread`, outputApplication: 'tangible',
@@ -407,6 +420,82 @@ describe('⭐⭐ the hand and the one-shot make one dish', () => {
 });
 
 describe('a slot that is a weight', () => {
+  it('⭐ takes what it wants off a lump much bigger than that, and leaves the rest', async () => {
+    const sack = food('sack of tomatoes', `${M}tomato`, room, 25);
+    bowl();
+    const dish = await made('compote');
+    expect(sack.getMass().rawValue()).toBeCloseTo(24.7, 6);
+    expect(held(dish).makeup).toHaveLength(1);
+    // One no more than twice as big goes in whole.
+    sack.setMass(Quantity.of(0.5, 'kg'));
+    bowl();
+    await made('compote');
+    expect(sack.isDestroyed()).toBe(true);
+  });
+
+  it('⭐ by hand a whole sack is not a cup of it, and a measured cup is', async () => {
+    const whole = put(food('sack of tomatoes', `${M}tomato`, room, 25));
+    expect((await byHand([whole], [])).recipeId).toBe('');
+    expect((await byHand([{ ...whole, massKg: 0.3 }], [])).recipeId).toBe('compote');
+  });
+
+  it('⭐ a food weighs what was poured into it as well as what was laid on it, and comes hot when it is served hot', async () => {
+    bottle(`${M}wine`, 1);
+    food('cheese', `${M}cheese`, room, 0.2);
+    const pie = (await made('topped-dough')) as Provision;
+    expect(pie.getMass().rawValue()).toBeCloseTo(0.6, 6);
+    expect(shares(pie.getMakeup())).toEqual({ wine: 0.666667, cheese: 0.333333 });
+    expect(pie.getTemperature().rawValue()).toBeCloseTo(373, 0);
+  });
+
+  it('⭐ a biscuit baked bone dry is still flour and water; only a salting is brushed off', async () => {
+    vi.spyOn(BiomeApi, 'localHumidityFor').mockReturnValue(Quantity.of(20, '%') as never);
+    bottle(`${M}oil`, 1);
+    bottle(`${M}water`, 1);
+    const biscuit = (await made('dry-biscuit')) as Provision;
+    expect((biscuit as unknown as { _moisture: number })._moisture).toBeCloseTo(0.2, 6);
+    expect(shares(biscuit.getMakeup())).toEqual({ oil: 0.8, water: 0.2 });
+  });
+
+  it('⭐ a fat that has gone hard in its crock is cut to the measure, and the rest stays', async () => {
+    makeStuffAtPath(() => {
+      const m = new Fat();
+      m.setName('butter');
+      m.setTags(['oil', 'butter']);
+      m.setDensity(Quantity.of(900, 'kg/m³'));
+      m.setMeltingPoint(Quantity.of(305, 'K'));
+      return m;
+    }, `${M}butter`);
+    const crock = makeStuffAtPath(() => new CraftVessel(), '/test/ch-crock');
+    (crock as unknown as { interiorBulk: boolean }).interiorBulk = true;
+    ContainmentApi.move(crock, room);
+    const lump = makeStuff(() => new Casting());
+    lump.setMaterial(mat(`${M}butter`));
+    lump.setMass(Quantity.of(0.9, 'kg'));
+    ContainmentApi.move(lump, crock);
+    bottle(`${M}water`, 1);
+    const biscuit = (await made('dry-biscuit')) as Provision;
+    expect(lump.getMass().rawValue()).toBeCloseTo(0.54, 6);
+    expect(biscuit.getMass().rawValue()).toBeCloseTo(0.46, 6);
+    // By hand it goes in the pot as it is, and is a pour of butter all the same.
+    lump.setMass(Quantity.of(0.36, 'kg'));
+    const banked = new Ingredient(lump, mat(`${M}butter`)).banked();
+    const water = put(bottle(`${M}water`, 1), 0.1);
+    const out = await as(cook, () => CraftingApi.mintFromBuild({ vessel: bowl(), contributions: [banked, water], heats: [], heatedToK: 0 }));
+    expect(out.ok && out.recipeId).toBe('dry-biscuit');
+  });
+
+  it('⭐ a salted cut takes its salt into the pot with it', async () => {
+    const cut = food('cut of beef', `${M}meat`);
+    cut.setWaterState({ moisture: 1, solute: 0.5 });
+    bottle(`${M}water`, 2);
+    bowl();
+    const stew = await made('stew');
+    const salt = held(stew).makeup!.find((e) => e.materialPath === '/stuff/idea/material/mineral/salt');
+    // Thirty grams in the kilo, a fifth of a kilo of it, in six hundred grams of stew.
+    expect(salt?.fraction).toBeCloseTo((0.2 * 0.03) / 0.6, 6);
+  });
+
   it('takes as many pieces as come to it, by either route', async () => {
     const fruit = [1, 2, 3].map(() => food('tomato', `${M}tomato`));
     bowl();

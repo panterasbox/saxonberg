@@ -80,6 +80,8 @@ export interface BuildContribution {
    * mass is derived, `measureL × ρ`, and is never banked.
    */
   massKg?: number;
+  /** ⭐ What a food that had set comes to as a pour, L: it melts in the pot (`Ingredient.setLitres`). */
+  setL?: number;
   /**
    * ⭐ The contribution's **microbial load** at the moment it was banked.
    *
@@ -339,7 +341,7 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
         // not.
         (!MixinApi.isCrafted(source) || MixinApi.hasEdibility(source.getMaterial()!))
       ) {
-        return this.ingredientPlan(source);
+        return this.ingredientPlan(source, req);
       }
       return { ok: false, reason: "not-a-holder", facts: { source, target } };
     }
@@ -421,11 +423,19 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
     /**
      * The discrete ingredient, at completion: consumed whole (chattel released
      * by the shipped path) and banked as an item-contribution (category by
-     * tags, grade or `fair`, a stack's stack as its count).
+     * tags, grade or `fair`, a stack's stack as its count). ⭐ `--amount` measures
+     * it as it measures a pour, when that is less than there is: a cup of rice out
+     * of the sack, and the sack stays.
      */
-    private async ingredientPlan(ingredient: Stuff): Promise<PourAnswer> {
+    private async ingredientPlan(ingredient: Stuff, req: PourRequest): Promise<PourAnswer> {
       const target = this as unknown as Stuff & Builds;
-      const material = MixinApi.isTangible(ingredient) ? ingredient.getMaterial() : null;
+      const tangible = MixinApi.isTangible(ingredient) ? ingredient : null;
+      const material = tangible?.getMaterial() ?? null;
+      const asked = BulkableApi.amountFromOption(req.amount, { kind: "all" });
+      const wantedKg =
+        asked.kind === "measure" && material !== null && !MixinApi.isStackable(ingredient)
+          ? (asked.litres * (material.getDensity().rawValue() || 1000)) / 1000
+          : 0;
       const belly = await this.belly();
       return {
         ok: true,
@@ -437,9 +447,16 @@ export function ManualBuildMixin<TBase extends NestingConstructor>(Base: TBase) 
             return { ok: false, reason: "ingredient-gone", facts: { source: ingredient, target } };
           }
           this.takeInBelly(belly);
-          this.addContribution(new Ingredient(ingredient, material).banked());
-          // The words name it, and go first: the destruct is the last thing.
+          const banked = new Ingredient(ingredient, material).banked();
           const out = { ok: true as const, facts: { kind: "added" as const, source: ingredient, target, notes: [] } };
+          if (tangible !== null && wantedKg > 0 && wantedKg < tangible.getMass().rawValue()) {
+            const share = wantedKg / tangible.getMass().rawValue();
+            this.addContribution({ ...banked, massKg: wantedKg, ...(banked.setL ? { setL: banked.setL * share } : {}) });
+            void tangible.lighten(wantedKg);
+            return out;
+          }
+          this.addContribution(banked);
+          // The words name it, and go first: the destruct is the last thing.
           void StuffApi.destruct(ingredient);
           return out;
         },

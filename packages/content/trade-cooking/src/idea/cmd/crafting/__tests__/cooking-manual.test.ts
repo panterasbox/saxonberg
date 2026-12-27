@@ -73,9 +73,9 @@ function makeDish(): CraftVessel {
   return d;
 }
 
-async function addIngredient(item: Stuff): Promise<void> {
+async function addIngredient(item: Stuff, amount?: string): Promise<void> {
   await executeAs(actor, () =>
-    ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new PourController()).execute({ source: ref(item, 'x'), target: ref(pot, 'pot') } as never, ctx$)))(makeContext(actor, room, `add ${item.getPresentation()}`)),
+    ((ctx$) => TestHarnessApi.actAs(ctx$.commandGiver, () => makeStuff(() => new PourController()).execute({ source: ref(item, 'x'), target: ref(pot, 'pot'), ...(amount ? { amount } : {}) } as never, ctx$)))(makeContext(actor, room, `add ${item.getPresentation()}`)),
   );
   await completeStep(3000);
 }
@@ -126,6 +126,17 @@ describe('the by-hand cooking path', () => {
     await addIngredient(veg);
     expect(veg.isDestroyed()).toBe(true);
     expect(pot.getContributions()).toHaveLength(1);
+  });
+
+  it('⭐ `--amount` measures a cup out of a sack, and the sack stays', async () => {
+    const sack = makeStock(VEG, 25);
+    ContainmentApi.move(sack, room);
+    const density = (StuffApi.findByTemplatePath<Material>(VEG) as unknown as Material).getDensity().rawValue() || 1000;
+    await addIngredient(sack, '0.5L');
+    const kg = (0.5 * density) / 1000;
+    expect(pot.getContributions()[0]!.massKg).toBeCloseTo(kg, 6);
+    expect(sack.isDestroyed()).toBe(false);
+    expect(sack.getMass().rawValue()).toBeCloseTo(25 - kg, 6);
   });
 
   it('add/stir/heat/plate mints the stew at the authored portion', async () => {

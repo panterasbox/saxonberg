@@ -31,12 +31,7 @@ import { CraftingApi } from '../../../api/crafting';
 import { AppApi } from '../../../api/app';
 import { AppSettingKeys } from '../../../lib/config/AppSettings';
 import { TemplatePaths } from '../../../lib/paths';
-
-/**
- * Salt in a kilogram of food cured as far as a cure goes (`solute` 1), g. A
- * salted ham (0.55) holds about 33, sea water's salt, which is what one tastes of.
- */
-const CURE_SALT_G_PER_KG = 60;
+import { CURE_SALT_G_PER_KG } from '../../../lib/material/Moisture';
 
 /**
  * How strongly a dish at the edge of scalding, or of stone cold, reads: well
@@ -145,7 +140,8 @@ export class TasteModality extends Modality {
    */
   private temperatureNote(food: Stuff, payload: BulkPayload | null, material: Material | null): TasteNote | null {
     if (!MixinApi.isThermal(food)) return null;
-    const recipeId = payload?.recipeId;
+    // A dish's recipe rides what it holds, a pizza's the pizza.
+    const recipeId = payload?.recipeId ?? (payload === null && MixinApi.isCrafted(food) ? food.getRecipe() : '');
     const servedHot = recipeId
       ? CraftingApi.recipes().getRecipe(recipeId)?.isServedHot() === true
       : material?.getTemplatePath() === TemplatePaths.genericCooked;

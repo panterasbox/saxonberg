@@ -231,7 +231,19 @@ a **`Document`** managed by a catalogue singleton — the
     Material carries the `category` tag — an ingot, a root vegetable;
     ungraded stock derives at `fair`).
     ⭐ `massKg` in place of `count`: as many pieces as come to that weight
-    (two apples, or thirty cherries).
+    (two apples, or thirty cherries), or that much OFF a piece more than twice
+    as big (a cup out of a 25 kg sack of rice, a knob off a lump of suet) and
+    the rest stays (`RecipeSlot.cutFrom`). By hand `pour rice into pot --amount
+    0.2L` measures it; a whole sack tipped in is a leftover, and no recipe.
+  - ⭐ **A poured slot takes a food that has SET** (`Ingredient.setLitres`): lard
+    goes hard in its crock in a cold pantry and butter in any room, and the
+    cook cuts the measure off the lump. By hand it goes in the pot as it is,
+    and is matched as the pour it melts to.
+  - ⭐ **A food weighs everything that went in it**, poured or carried, and what
+    is `servedHot` comes off the fire hot, a pizza as much as a stew.
+  - ⭐ `cure.solute` packs a piece in salt that is brushed off again; `cure.moisture`
+    dries it and leaves its record alone (hardtack is flour and water). A salted
+    piece cooked into a dish brings the salt it took up (`Moist.withSaltTakenUp`).
   - ⭐⭐ **What a slot leaves to the cook** (food-and-drink D20; the decision is
     `lib/craft/RecipeSlot.ts`): `optional: true`; `oneOf: [fat, suet]` in place
     of `category` (the plain dish uses the first); `upTo: 3` — none, or up to
@@ -1183,7 +1195,8 @@ R1-D2/D3; `matchBuild` → `Recipe.workedBy` + `Recipe.fit`). A build is a recip
   `crafting.proportion.minScale` (0.5) of the recipe's — a half measure
   is still a martini, a thimble is a taste;
 - **item slots are COUNTED** (a stack sums into its slot), so a workpiece build
-  matches as it always did; a `massKg` slot takes as many pieces as reach it;
+  matches as it always did; a `massKg` slot takes as many pieces as reach it,
+  none more than twice its weight;
 - ⭐ **the plain dish's gaps may be gaps** (D22): an optional slot by none, an
   `upTo` by none to N, a `oneOf` by any of them, none of it moving the
   proportion. A chosen pour has to be about the recipe's measure beside the rest;

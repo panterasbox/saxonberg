@@ -16,6 +16,7 @@
 import type { BulkSlot } from '../bulk/Bulkable';
 import type { ChattelOwner } from '../chattel/ChattelRecord';
 import type Material from '../material/Material';
+import type { CompositionEntry } from '../material/Mixture';
 import type { Stuff } from '../stuff/Stuff';
 import { TemplatePaths } from '../paths';
 import { Grade } from './Grade';
@@ -114,6 +115,19 @@ export class Ingredient implements SlotMatter {
   }
 
   /**
+   * ⭐ How much it comes to as a pour, L, when it is a food that SET out of one:
+   * lard gone hard in a cold pantry, butter in any room. `0` for anything
+   * else. A recipe that asks for a measure of fat takes a knob off it.
+   */
+  public setLitres(): number {
+    const { stuff, material } = this;
+    if (this.slot !== null || !MixinApi.isMeltable(stuff) || !MixinApi.isTangible(stuff)) return 0;
+    if (!MixinApi.hasEdibility(material) || !MixinApi.hasFusion(material)) return 0;
+    const density = material.getDensity().rawValue();
+    return density > 0 ? (stuff.getMass().rawValue() * 1000) / density : 0;
+  }
+
+  /**
    * ⭐ The record a build keeps of it: all of a thing you carry, or `litres` of
    * a pour. Read while it is still there, before the bottle is drained or the
    * onion is gone: how far gone it is, what lives in it, what it was made of.
@@ -152,12 +166,21 @@ export class Ingredient implements SlotMatter {
       count,
       // Every unit's mass: `getMass()` is one unit's.
       massKg: MixinApi.isTangible(stuff) ? stuff.getMass().rawValue() * count : 0,
+      ...(this.setLitres() > 0 ? { setL: this.setLitres() } : {}),
       freshnessLoad: MixinApi.isFresh(stuff) ? stuff.getMicrobialLoad() : 0,
       pathogenLoads: MixinApi.isContaminable(stuff) ? stuff.getPathogenLoads() : {},
       ...(MixinApi.isFresh(stuff) ? { imparted: stuff.getImparted() } : {}),
       // A loaf dropped in the pot is still flour and salt.
-      makeup: MixinApi.isComposition(stuff) ? stuff.effectiveMakeup() : undefined,
+      makeup: this.brings(),
     };
+  }
+
+  /** What a thing you carry is made of, the salt it was cured in with it. */
+  private brings(): readonly CompositionEntry[] | undefined {
+    const { stuff } = this;
+    if (!MixinApi.isComposition(stuff)) return undefined;
+    const makeup = stuff.effectiveMakeup();
+    return MixinApi.isMoist(stuff) ? stuff.withSaltTakenUp(makeup) : makeup;
   }
 
   /**

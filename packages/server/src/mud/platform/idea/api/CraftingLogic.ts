@@ -58,7 +58,7 @@ import type {
 import { RecipeSlot } from '../../../lib/craft/RecipeSlot';
 import { MakeupFold } from '../../../lib/material/MakeupFold';
 import type { PinchMeasure } from '../../../lib/material/Pinch';
-import { Ingredient } from '../../../lib/craft/Ingredient';
+import { Ingredient, type SlotMatter } from '../../../lib/craft/Ingredient';
 import { Template } from '../../../lib/stuff/Template';
 import {
   Techniques,
@@ -243,6 +243,10 @@ interface MatchedItemInput {
   stack: boolean;
   /** True ⇒ `count` portions off a cut whole, which stays (food-and-drink D31). */
   portion?: true;
+  /** ⭐ Only this much cut or measured off it, kg; the rest of it stays (a cup out of a sack of rice). */
+  drawnKg?: number;
+  /** ⭐ It filled a poured slot: a fat that had set, and this many liters of it ({@link Ingredient.setLitres}). */
+  poursL?: number;
   /** The source's grade (joins the weakest-link derivation). */
   grade: Grade;
   /** The source's Material (flows onto a tangible output's primary). */
@@ -780,6 +784,16 @@ async function collectCandidate(
   into: GatheredMatter,
   recipes: RecipeCatalogue | null,
 ): Promise<void> {
+  // ⭐ Its heat first: what it holds may have set since anybody looked, and a
+  // recipe that matched it as a pour would find nothing there to draw.
+  if (MixinApi.isBulkable(c) && MixinApi.isThermal(c)) await c.settled();
+  // …and what set in a crock is still in the crock.
+  if (MixinApi.isCrafted(c) && MixinApi.isBulkable(c) && MixinApi.isContainer(c) && c.isBulkEmpty('interior')) {
+    for (const lump of c.getContents()) {
+      const material = MixinApi.isTangible(lump) ? lump.getMaterial() : null;
+      if (material !== null && new Ingredient(lump, material).setLitres() > 0) await collectCandidate(lump, into, recipes);
+    }
+  }
   const making = (path: string | null): readonly string[] => recipes?.wordsMaking(path ?? '') ?? [];
   if (MixinApi.isTool(c)) into.tools.push(c);
   // A Crafted bulk vessel is a glass — the output pool — and, with something in
@@ -1089,10 +1103,13 @@ function pickCandidate(
  * `pickBulkInput`); greedy across sources until the slot's
  * `count` (or weight) is covered (a stack covers many units, a discrete Tangible one).
  * `claimedUnits` tracks per-source draw so two slots never double-claim.
+ * ⭐ A slot that asks a WEIGHT takes only that weight off a thing much bigger
+ * than it: a cup out of a sack of rice, a knob off a lump of suet
+ * ({@link RecipeSlot.cutFrom}).
  * Returns the matched draws, or null when the slot cannot be covered.
  */
 function pickItemInputs(
-  slot: Pick<RecipeSlot, 'isFilledBy'>,
+  slot: Pick<RecipeSlot, 'isFilledBy' | 'cutFrom'>,
   items: ItemCandidate[],
   claimedUnits: Map<Stuff, number>,
   brandPath: string | null,
@@ -1133,6 +1150,21 @@ function pickItemInputs(
     if (avail <= 0) continue;
     const whole = cutWhole(cand);
     const each = whole?.portionKg() ?? (MixinApi.isTangible(cand.stuff) ? cand.stuff.getMass().rawValue() : 0);
+    const wantedKg = divides && !MixinApi.isStackable(cand.stuff) ? slot.cutFrom(each, kg) : 0;
+    if (wantedKg > 0) {
+      claimedUnits.set(cand.stuff, held(cand));
+      picked.push({
+        stuff: cand.stuff,
+        count: 1,
+        stack: false,
+        drawnKg: wantedKg,
+        grade: cand.grade,
+        material: cand.material,
+      });
+      kg += wantedKg;
+      pieces++;
+      break;
+    }
     let take = 0;
     while (take < avail && !slot.isFilledBy(pieces, kg)) {
       take++;
@@ -1150,6 +1182,36 @@ function pickItemInputs(
     });
   }
   return slot.isFilledBy(pieces, kg) ? picked : null;
+}
+
+/**
+ * ⭐ A poured slot nothing pours for, filled off a food that SET: a cook in a cold
+ * kitchen cuts the lard. The same measure, by weight; `null` when there is not
+ * enough of it.
+ */
+function pickSet(
+  fill: SlotFill,
+  need: number,
+  items: readonly ItemCandidate[],
+  claimedUnits: Map<Stuff, number>,
+  brandPath: string | null,
+  cook: Stuff,
+  carried: ReadonlySet<Stuff>,
+): MatchedItemInput[] | null {
+  const hard = items.filter(({ stuff, offers }) =>
+    offers.setLitres() > 0 &&
+    fill.slot.takes({ kind: 'bulk', tags: offers.tags, madeBy: offers.madeBy, grade: offers.grade }, fill.asks) &&
+    (fill.wants.length > 0 ? fill.wants.some((w) => w.stuff === stuff) : offers.isOpenTo(cook, carried.has(stuff))));
+  const first = hard[0];
+  if (first === undefined || !(need > 0)) return null;
+  // One substance: a measure of butter is not half lard.
+  const same = hard.filter((c) => c.material === first.material);
+  const needKg = bulkPartKg(first.material, need);
+  const picked = pickItemInputs(
+    { isFilledBy: (_pieces, kg) => kg >= needKg - EPS, cutFrom: (eachKg, kg = 0) => (eachKg > needKg - kg ? needKg - kg : 0) },
+    same, claimedUnits, brandPath, null, true,
+  );
+  return picked?.map((m) => ({ ...m, poursL: matchedItemKg(m) / (bulkPartKg(m.material, 1) || 1) })) ?? null;
 }
 
 /**
@@ -1640,6 +1702,7 @@ function steepedItem(
  * whichever route cooked them; a massless unit falls back to a serving.
  */
 function matchedItemKg(m: MatchedItemInput): number {
+  if (m.drawnKg !== undefined) return m.drawnKg;
   if (m.portion && MixinApi.isPortioned(m.stuff)) return m.stuff.portionKg(m.count);
   const unitKg = MixinApi.isTangible(m.stuff) ? m.stuff.getMass().rawValue() : 0;
   return unitKg > 0 ? unitKg * Math.max(0, m.count) : itemPartKg(m.material, m.count);
@@ -1650,7 +1713,8 @@ function matchedItemKg(m: MatchedItemInput): number {
  * each with its own record (food-and-drink D4). For FOOD two things are left
  * out: a medium that is not food ({@link joinsDish}), and the salt a cure is
  * packed in, which is brushed off again: what the cut took up is its water
- * state's to say, and its weight never counted the box of salt.
+ * state's to say, and its weight never counted the box of salt. ⭐ Cooked into
+ * a dish, a cured cut brings that salt with it ({@link Moist.withSaltTakenUp}).
  */
 function inputParts(
   recipe: Recipe,
@@ -1658,7 +1722,12 @@ function inputParts(
   matched: readonly MatchedInput[],
   matchedItems: readonly MatchedItemInput[],
 ): MakeupPart[] {
-  const packed = food && recipe.getCure() !== null;
+  const packed = food && isPackedInSalt(recipe);
+  const brought = (stuff: Stuff): readonly CompositionEntry[] | undefined => {
+    const makeup = MixinApi.isComposition(stuff) ? stuff.effectiveMakeup() : undefined;
+    // A cure keeps the piece, and its water state goes with it.
+    return makeup && recipe.getCure() === null && MixinApi.isMoist(stuff) ? stuff.withSaltTakenUp(makeup) : makeup;
+  };
   const joins = (m: Material): boolean => !food || joinsDish(m, recipe);
   // Their heat first: a crock by the hob has gone on cooking since anybody
   // looked, and what that did to it is in the record read below.
@@ -1682,9 +1751,14 @@ function inputParts(
       .map((m) => ({
         material: m.material,
         kg: matchedItemKg(m),
-        makeup: MixinApi.isComposition(m.stuff) ? m.stuff.effectiveMakeup() : undefined,
+        makeup: brought(m.stuff),
       })),
   ];
+}
+
+/** A cure that salts, as against one that dries: a biscuit baked bone dry keeps its flour and water. */
+function isPackedInSalt(recipe: Recipe): boolean {
+  return recipe.getCure()?.solute !== undefined;
 }
 
 /**
@@ -1822,6 +1896,10 @@ function stampBatch(target: BatchTarget, batch: Batch): Grade {
     if (recipe && MixinApi.isDosed(piece)) {
       const { doseS, scorchS } = donenessAtMint(recipe, batch.worked);
       if (doseS > 0 || scorchS > 0) piece.stampThermalDose(doseS, scorchS);
+    }
+    // ⭐ One its recipe serves hot comes off the fire hot, as a dish does.
+    if (recipe?.isServedHot() === true && MixinApi.isThermal(piece)) {
+      piece.setContentsTemperature(Math.min(recipe.getRequiresHeatK(), FOOD_HOTTEST_K));
     }
     // The mark is the caller's `stamp` (a piece composes Crafted), and the
     // ruin the piece's own reconcile, which reads the mark.
@@ -2143,14 +2221,16 @@ async function itemYieldL(
   recipe: Recipe,
   matchedItems: readonly MatchedItemInput[],
 ): Promise<number> {
-  if (matchedItems.length === 0) return 0;
+  const solid = matchedItems.filter((m) => m.poursL === undefined);
+  const melted = matchedItems.reduce((sum, m) => sum + (m.poursL ?? 0), 0);
+  if (solid.length === 0) return melted;
   const share = recipe.getMassYield();
   const authored = recipe.getOutputMaterial();
-  if (!(share > 0) || !authored) return recipe.getOutputPortionL();
+  if (!(share > 0) || !authored) return recipe.getOutputPortionL() + melted;
   const material = await StuffApi.singleton<Material>(authored);
   const density = material.getDensity().rawValue();
-  const kg = matchedItems.reduce((sum, m) => sum + matchedItemKg(m), 0) * share;
-  return kg / ((density > 0 ? density : 1000) / 1000);
+  const kg = solid.reduce((sum, m) => sum + matchedItemKg(m), 0) * share;
+  return kg / ((density > 0 ? density : 1000) / 1000) + melted;
 }
 
 /**
@@ -2384,7 +2464,7 @@ async function applyTangibleOutput(
     if (!MixinApi.isTangible(m.stuff)) continue;
     const unitKg = m.stuff.getMass().rawValue();
     // A stack's mass is per-unit (the stack is `quantity` instances).
-    totalKg += m.portion ? matchedItemKg(m) : m.stack ? unitKg * m.count : unitKg;
+    totalKg += m.portion || m.drawnKg !== undefined ? matchedItemKg(m) : m.stack ? unitKg * m.count : unitKg;
   }
   // ⭐⭐ **An authored `outputMaterial` wins; otherwise the stock's flows.**
   // The field existed and the edible and bulk paths already read it; the
@@ -2474,6 +2554,12 @@ async function applyTangibleOutput(
   const outMaterial = output.getMaterial();
   const food = outMaterial !== null && MixinApi.hasEdibility(outMaterial);
   const parts = inputParts(recipe, food, matched, matchedItems);
+  // ⭐ A food weighs everything that went in it, poured or carried: a pizza is its
+  // dough and its sauce as well as its cheese.
+  if (food && primary && !isPackedInSalt(recipe)) {
+    const kg = parts.reduce((sum, p) => sum + p.kg, 0);
+    if (kg > 0) output.setMass(Quantity.of(kg, 'kg'));
+  }
   stampBatch(
     { kind: 'piece', piece: output },
     {
@@ -2571,7 +2657,12 @@ async function applyEdibleOutput(output: Stuff, recipe: Recipe, w: Working): Pro
  */
 async function consumeItemInputs(matched: MatchedItemInput[]): Promise<void> {
   for (const m of matched) {
-    if (m.stack) {
+    if (m.drawnKg !== undefined) {
+      if (!MixinApi.isTangible(m.stuff) || m.stuff.getMass().rawValue() < m.drawnKg) {
+        throw new Error('CraftingLogic: conservation breach — a lump is short of the weight drawn from it');
+      }
+      await m.stuff.lighten(m.drawnKg);
+    } else if (m.stack) {
       if (!MixinApi.isStackable(m.stuff)) {
         throw new Error(
           'CraftingLogic: conservation breach — a stack input lost its stack',
@@ -3738,11 +3829,11 @@ async function mintPiece(recipe: Recipe, build: MintBuild): Promise<CraftOutcome
     );
   }
   output.setMaterial(material);
-  const kg = of.reduce((sum, p) => sum + p.kg, 0);
-  if (kg > 0) output.setMass(Quantity.of(kg, 'kg'));
   // The salt a cure is packed in is brushed off again, as the one-shot's is.
   const treatment = recipe.getCure();
-  const joined = (treatment ? of : parts).filter((p) => p.material !== null && joinsDish(p.material, recipe));
+  const joined = (isPackedInSalt(recipe) ? of : parts).filter((p) => p.material !== null && joinsDish(p.material, recipe));
+  const kg = joined.reduce((sum, p) => sum + p.kg, 0);
+  if (kg > 0) output.setMass(Quantity.of(kg, 'kg'));
   stampBatch(
     { kind: 'piece', piece: output },
     { ...batch, grade, makeup: recordOf(recipe, material, joined) },
@@ -3839,7 +3930,7 @@ async function mintVessel(
       ? GENERIC_COOKED_MATERIAL
       : GENERIC_MIXED_MATERIAL;
     const material = await StuffApi.singleton<Material>(authored || genericPath);
-    let amountL = drawn.reduce((sum, c) => sum + c.measureL, 0);
+    let amountL = drawn.reduce((sum, c) => sum + c.measureL + (c.setL ?? 0), 0);
     if (recipe && recipe.getOutputApplication() === 'edible') {
       amountL = recipe.getOutputPortionL();
     } else if (!recipe && hasItems && charge !== null) {
@@ -4224,7 +4315,7 @@ interface Matched {
   matchedItems: MatchedItemInput[];
   usedTools: (Stuff & Tooled)[];
   worked: WorkedStage[];
-  went: { slot: RecipeSlot; matter: Ingredient; word: string }[];
+  went: { slot: RecipeSlot; matter: Pick<SlotMatter, 'kind' | 'tags' | 'madeBy'>; word: string }[];
   grade: Grade;
   ice: { candidate: BottleCandidate; kg: number; form: string } | null;
   garnish: MatchedItemInput[];
@@ -4371,7 +4462,7 @@ async function matchCraft(
   const matchedItems: MatchedItemInput[] = [];
   const grades: Grade[] = [];
   const stages = recipe.getStages();
-  const went: { slot: RecipeSlot; matter: Ingredient; word: string }[] = [];
+  const went: { slot: RecipeSlot; matter: Pick<SlotMatter, 'kind' | 'tags' | 'madeBy'>; word: string }[] = [];
   const short = (fill: SlotFill): CraftFailure => ({
     ok: false,
     reason: 'insufficient-input',
@@ -4422,7 +4513,17 @@ async function matchCraft(
     const cand =
       pickCandidate(need, offered, claimed, brandPath, stages) ??
       pickCandidate(need, offered, claimed, brandPath);
-    if (!cand) return short(fill);
+    if (!cand) {
+      const set = pickSet(fill, need, items, claimedUnits, brandPath, maker, carried);
+      if (!set) return short(fill);
+      matchedItems.push(...set);
+      for (const { stuff, material, grade } of set) {
+        grades.push(grade);
+        const matter = new Ingredient(stuff, material);
+        went.push({ slot: inSlot, matter: { kind: 'bulk', tags: matter.tags, madeBy: matter.madeBy }, word: material.getName().toLowerCase() });
+      }
+      continue;
+    }
     claimed.set(cand.stuff, (claimed.get(cand.stuff) ?? 0) + need);
     matched.push({
       slot: cand.slot,
@@ -4503,7 +4604,7 @@ async function matchCraft(
     const g = recipe.getGarnish();
     if (g) {
       const picks = pickItemInputs(
-        { isFilledBy: (pieces) => pieces >= (g.count ?? 1) },
+        { isFilledBy: (pieces) => pieces >= (g.count ?? 1), cutFrom: () => 0 },
         items.filter(
           (i) =>
             i.material.hasTag(g.category) &&

@@ -1279,6 +1279,13 @@ passes under it.
   in a keepnet is at the bath's temperature, not the room's air. Any
   interior bulk counts (there is no cheap phase predicate; a body buried
   in grain is at the grain's temperature too).
+- ⭐ **A dry vessel gives what lies in it the heat it has** (food-and-drink
+  W13a). The same rung with nothing poured in: a steak in a skillet on the
+  fire is at the skillet's temperature, so it cooks by hand and burns by
+  neglect, and it cools with the pan once the pan is off. The body follows the
+  vessel's own **trajectory**, not where it got to, so a pan that was slow
+  to warm did not cook anything while it was cold. Only a vessel made to
+  hold a pour (`interiorBulk`): a loaf in a bag is still in the room's air.
 - ⭐⭐ **The latent-heat plateau for a boiling vessel.**
   `reconcileBulkPhase` used to flash a vessel's whole interior to steam
   the instant it reached the boil, so every pot on every fire boiled dry

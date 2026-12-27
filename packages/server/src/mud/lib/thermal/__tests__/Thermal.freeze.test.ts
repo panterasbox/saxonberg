@@ -127,7 +127,10 @@ describe('the honest freeze', () => {
   it('⭐ a vessel that holds things keeps its ice IN it — a pit freezes in the pit, not out onto the yard', async () => {
     const water = liquid({ mp: 273, latent: 334_000 });
     water.castTemplate = '/stuff/thing/_freeze/ice';
-    vi.spyOn(StuffApi, 'clone').mockImplementation((async () => makeStuff(() => new Casting())) as never);
+    vi.spyOn(StuffApi, 'clone').mockImplementation((async () => {
+      await new Promise<void>((r) => setTimeout(r, 5));
+      return makeStuff(() => new Casting());
+    }) as never);
     try {
       const pit = makeStuff(() => {
         const p = new Pit();
@@ -143,8 +146,9 @@ describe('the honest freeze', () => {
       pit.setStampedTemperatureK(180);
       pit.setLastAmbientK(180);
       pit.reconcilePhase();
-      for (let i = 0; i < 8; i++) await new Promise<void>((r) => setTimeout(r, 0));
+      // ⭐ Empty at once, and the lump a moment behind: `settled` is how a cook waits for it.
       expect(pit.getBulkAmount('interior').rawValue()).toBe(0);
+      await pit.settled();
       expect(pit.getContents()).toHaveLength(1);
       expect(shed.getContents()).toEqual([pit]);
     } finally {

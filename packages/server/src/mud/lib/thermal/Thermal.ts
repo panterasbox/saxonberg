@@ -454,6 +454,12 @@ export interface Thermal {
   getTau(): Quantity<"s">;
   /** Lazy reconcile — drift the stamped temperature over elapsed game-time. */
   reconcileThermal(): void;
+  /**
+   * ⭐ Bring it to now, and wait for whatever set in it to stand. A pool that sets
+   * is empty at once and its lump is a moment behind, so whoever reads
+   * a crock for what it HOLDS asks this first.
+   */
+  settled(): Promise<void>;
   /** Resolve fresh ambient, freeze current T under the old ambient, re-stamp. */
   restamp(): Promise<void>;
   /**
@@ -625,26 +631,24 @@ function enclosingCoolbox(host: Stuff): (Stuff & Coolbox & Thermal) | null {
 }
 
 /**
- * ⭐ **The bath holding this body**, or null — the second holder rung
- * (silk W4): a solid IMMERSED in a vessel's bulk is at the bulk's
- * temperature, not the room's air. A bolt of raw silk in a copper of
- * simmering water is at the water's temperature; so is a wheel in brine
- * and a fish in a keepnet. Before this rung every one of them read the
- * room, which made boiling anything in a liquid unrepresentable.
+ * ⭐ **The vessel this body lies in**, or null — the second holder rung
+ * (silk W4, food-and-drink W13a): a solid in a vessel made to hold a pour is at
+ * the vessel's temperature, not the room's air. Under a bath that is the
+ * bath's: a bolt of raw silk in a copper of simmering water, a wheel in brine,
+ * a fish in a keepnet. In a dry one it is the vessel's own: a steak in a
+ * skillet on the fire cooks, and burns if nobody takes it off. Off the
+ * fire the pan cools, and what is in it with it.
  *
- * ⚠ Immediate holder only (the {@link enclosingCoolbox} discipline), and
- * any interior bulk counts: a body buried in a sack of grain is at the
- * grain's temperature too. Fails fast for a body in a room — one
+ * ⚠ Immediate holder only: a bag is no vessel for a pour, so a loaf in a bag is
+ * still in the room's air. Fails fast for a body in a room — one
  * `isBulkable` lookup that answers no.
  */
-function enclosingBath(host: Stuff): (Stuff & Thermal) | null {
+function vesselAround(host: Stuff): (Stuff & Thermal) | null {
   const scope = ambientScopeOf(host);
   if (scope === null) return null;
   if (!MixinApi.isBulkable(scope) || !MixinApi.isThermal(scope)) return null;
   if (!MixinApi.isContainer(scope)) return null;
-  if (!scope.hasInteriorBulk()) return null;
-  if (!(scope.getBulkAmount("interior").rawValue() > 0)) return null;
-  return scope;
+  return scope.hasInteriorBulk() ? scope : null;
 }
 
 function assertFiniteNonNeg(value: number, what: string): void {
@@ -1381,7 +1385,13 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       const heat = this.heatSourceK();
       if (heat !== null) return flat(heat);
       const holderCold = this.holderK();
-      if (holderCold !== null) return flat(holderCold);
+      if (holderCold !== null) {
+        // ⭐ A pan warms and cools while nobody looks, so its curve and not where
+        // it got to: a steak put in a cold skillet did not spend the
+        // first five minutes at a red heat.
+        const vessel = enclosingCoolbox(self) === null ? vesselAround(self) : null;
+        return vessel === null ? flat(holderCold) : vessel.temperatureTrajectory(fromS, toS);
+      }
       const scope = airScopeOf(self);
       // ⚠ Only an APPLYING envelope publishes a trajectory the pull side
       // reads — the same split the scalar `refreshAmbientFromEnvelope`
@@ -1484,6 +1494,11 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
      */
     private isThermallyUntouched(): boolean {
       return this.thermalClockStamp === 0 && this.thermalLog.length === 0;
+    }
+
+    public async settled(): Promise<void> {
+      this.getTemperature();
+      await settingIn.get(this.thermalHost.stuffId);
     }
 
     public reconcileThermal(): void {
@@ -2343,12 +2358,11 @@ export function ThermalMixin<TBase extends MixinConstructor>(Base: TBase) {
       const self = this.thermalHost;
       const holder = enclosingCoolbox(self);
       if (holder === null) {
-        // ⭐ Rung two: immersed in a bath, a body is at the bath's
-        // temperature (see `enclosingBath`). Read in the same position
-        // on the pull and the push side as the coolbox, for the same
-        // reason.
-        const bath = enclosingBath(self);
-        return bath === null ? null : bath.getContentsTemperature().rawValue();
+        // ⭐ Rung two: in a vessel, a body is at the vessel's temperature (see
+        // `vesselAround`). Read in the same position on the pull and
+        // the push side as the coolbox, for the same reason.
+        const vessel = vesselAround(self);
+        return vessel === null ? null : vessel.getContentsTemperature().rawValue();
       }
       const coldest = holder.coldestMass() as unknown as Stuff | null;
       if (coldest !== null && coldest.stuffId === (self as Stuff).stuffId) {
@@ -3266,7 +3280,7 @@ function reconcileBulkPhase(
       // the mould's shape row (one ingot row for copper, tin and iron); a
       // `liquid`-tagged pool (water) has its own solid row (ice), which the
       // shape row authors and keeps.
-      void v
+      const casting = v
         .castInto({
           material: mat,
           massKg,
@@ -3281,12 +3295,24 @@ function reconcileBulkPhase(
         .catch((err: unknown) => {
           console.error('Thermal: what froze in the mould could not be cast', err);
         });
+      noteSetting(v, casting);
       return;
     }
-    void setLump(scope as Stuff & Container, mat, massKg, setPayload, mp).catch((err: unknown) => {
+    const lump = setLump(scope as Stuff & Container, mat, massKg, setPayload, mp).catch((err: unknown) => {
       console.error('Thermal: what froze could not be set', err);
     });
+    noteSetting(v, lump);
   }
+}
+
+/** What is setting out of a vessel's pool, until it stands: the pool is empty at once, and the lump is a clone away. */
+const settingIn = new Map<string, Promise<unknown>>();
+
+function noteSetting(v: Stuff, standing: Promise<unknown>): void {
+  settingIn.set(v.stuffId, standing);
+  void standing.finally(() => {
+    if (settingIn.get(v.stuffId) === standing) settingIn.delete(v.stuffId);
+  });
 }
 
 /**
