@@ -1570,5 +1570,38 @@ seconds for a beer or a shot. Long enough to watch, short of waiting. The same f
 - ⚠ **Needed:** the bartender on shift ending a barback's shift · the jar's split by the bartender (today the first to
   `collect` takes it all).
 
-**Resume at:** the first night on the rail: what an order is while it waits.
+#### ⭐⭐⭐ Every duty is a process that runs until it reaches a person (2026-12-27) **[DECIDED — the owner: "that holds up"]**
+
+The owner: *"in a digital environment, you can pretty much whittle everything in the game down to process … I know some
+corporate executives that could build a process and force the entire organization to run it verbatim the way a machine runs
+code. but I also know people who would think such an environment is a nightmare. they need people involved in the executive
+function with all the intuition and emotion people bring to the equation. the bar needs to show off both. npcs can run a
+process but the process doesn't define them, and anyone else can run the process, even real players who have different
+failure modes than an NPC."*
+
+**So each duty is written in two halves: the steps, and the spot where the steps run out.**
+
+| duty | the process | where it takes a person |
+|---|---|---|
+| garnish | cut until the tray is full | how much tonight will need |
+| making a drink | glass, ice, pour, stir, strain | this one needs it strong, or weak |
+| who is next | first come, first served | the one who has waited politely for ten minutes |
+| the money | it costs what it costs | a regular who is short this once |
+| cutting off | there is none | all of it |
+| the handoff | count, write it down | "watch the one at the end" |
+
+- **The left half is anybody's**: staff, player or script (msh). Once it is automatic, the right half is the job.
+- **The balance is each person's, never ours.** One hand leans on the process and is fair by it; another goes by feel, is
+  everyone's friend, and is always off on the count.
+- **It is a venue's choice too.** An author may build a bar where every step is scripted. At Dave's somebody has to look
+  up.
+
+#### An order while it waits (2026-12-27) **[PROPOSED — discussed]**
+
+It lives on the person who made it, with no ticket window, no countdown and **no patience meter: the customers are real
+people and bring their own.** Said aloud and heard nearby · seen by looking (*waiting on a Negroni*) · paid for when it
+is handed over · handed back if it is wrong, at the house's cost · gone with the customer if they give up and walk out,
+which the bar remembers. Serving out of turn is allowed, and everyone can see who got served.
+
+**Resume at:** the tropes each duty plays, where it takes a person.
 
