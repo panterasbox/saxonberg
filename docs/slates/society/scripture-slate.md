@@ -14,8 +14,8 @@ are named (lens 4's check). Another faith may end the same trope differently.
 
 | who | first seen |
 |---|---|
-| the man with the bucket | *The Law of the Water* |
-| the woman who wrote the law | *The Law of the Water* |
+| the man with the bucket | *The Law of the Water* · *The Smoke* (he is the one who goes) |
+| the woman who wrote the law | *The Law of the Water* · *The Smoke* (she is found, and is wanted as a judge) |
 
 ## Book 1 — The Crossing
 
@@ -57,9 +57,42 @@ anything.
   (nobody had asked him why). The trough is the honest record: it stops nobody from cheating, and gives good faith
   something to go on.
 
+## Book 2 — The Wandering
+
+The spring flows and the law is one line long. Anyone who disagrees walks over the next hill to a valley of their own.
+**Leaving solves every argument**, so the story finds the one thing leaving cannot solve.
+
+### The Smoke **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> In those days every family had its own valley, and nobody told anybody anything. They kept one custom. In the morning
+> you lit your fire, and your neighbors saw the smoke and knew you'd lived through the night.
+>
+> One winter morning there was smoke from every valley but one.
+>
+> The family to the north saw it and said, "The ones to the south are closer." The family to the south said, "They're a
+> private people." The family to the east said, "Someone will have gone." They were good people, and they all watched that
+> piece of sky for three days.
+>
+> On the fourth day a man came down through the snow with a bucket. He lived farther away than any of them.
+>
+> The woman who had written the law was alive. Her husband was not. He had been alive the day before.
+>
+> "How did you know nobody had come?" she asked.
+>
+> "I know what it sounds like," he said, "when everyone thinks it's everyone else."
+
+- **Tropes:** *Somebody Will Have Gone* (new) → *Tending the Stranger*. He goes because he is the only one who has been
+  wrong that way before.
+- **What decided it:** lens 1 (people are slower to help when they think others have seen it too) and lens 7 (free exit
+  is one of the Compact's promises, and this is its cost: you can always leave, but then nobody has to come).
+- **It opens the next book:** they come down out of the valleys wanting someone who will be there, and she is the first
+  Judge.
+
 ## The tropes the stories find
 
 | trope | from | pile |
 |---|---|---|
 | **Keeping the Letter** *(working name)*: obeying a rule's words to defeat its purpose | *The Law of the Water* | needed. The engine cannot see it; a court's finding on a law's purpose could record it |
 | The Confession · The Word Kept | *The Law of the Water* | shipped |
+| **Somebody Will Have Gone** *(working name)*: you saw the need and left it to someone else | *The Smoke* | needed. Dying and a harm's witnesses are recorded today; seeing it and walking on is not |
+| Tending the Stranger | *The Smoke* | shipped |
