@@ -655,6 +655,23 @@ describe('⭐⭐ heat is recorded on the part it was done to', () => {
     ]);
     expect(half[0]!.changes!.browning).toBeCloseTo(0.4, 9);
   });
+
+  it('⭐ roasted beans through a quern are roasted still: ground is the same matter', async () => {
+    await withRecipes({
+      recipeId: 'comp-grind',
+      name: 'Grind',
+      keywords: ['comp-grind'],
+      inputSlots: [{ slot: 'whole', category: 'meat', minGrade: 'poor', kind: 'item', count: 1 }],
+      outputTemplate: LOAF,
+      outputMaterial: MEAT,
+      outputApplication: 'tangible',
+    });
+    const roast = meat(0.6);
+    roast.setMakeup([{ materialPath: MEAT, fraction: 1, changes: { browning: 0.8 } }]);
+    const ground = await craftAs(cook, { recipeRef: 'comp-grind', makerMode: 'self' });
+    if (!MixinApi.isComposition(ground)) throw new Error('not Composition');
+    expect(ground.getMakeup()).toEqual([{ materialPath: MEAT, fraction: 1, changes: { browning: 0.8 } }]);
+  });
 });
 
 describe('⭐⭐ a piece keeps the poison and the smoke it was made with (D14)', () => {

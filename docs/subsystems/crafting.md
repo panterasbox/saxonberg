@@ -249,8 +249,13 @@ a **`Document`** managed by a catalogue singleton — the
     of `category` (the plain dish uses the first); `upTo: 3` — none, or up to
     three things of the category. Every key is closed: an unknown one is a
     `ContentError`. A slot's name is a singular noun, because a refusal counts it.
+    ⭐ Sentences go on after a dish's `outputAppearance` (*… with olives*, *you eat … with
+    a spoon*), so write one that ends in the food: *a soft folded yellow omelette*, never
+    *an omelette, folded and still trembling*.
   - `category: recipe:<word>` — **the making of that recipe** ([below](#a-dish-as-an-ingredient)).
-  - `returns: 0.9` on a poured slot — a frying medium: that share goes back where it was drawn from.
+  - `returns: 0.9` on a poured slot — that share of it is not in the dish. A fat goes
+    back in its crock, tasting a little of what it fried; water is tipped out, so
+    nobody's butt tastes of a pudding.
   - `stages: [{ requiresHeatK, holdS, maxHeatK, medium }, …]` — a dish worked in
     stretches, in place of the single four. Those four then read as the LAST
     stretch's; `getPeakHeatK()` is the fire it needs.
@@ -710,7 +715,8 @@ roast), baking's `Loaf`, the dairy's `Wheel`. Not `Provision`: an egg would answ
 
 - **What a row or a recipe says:** `portions` and `portionNoun` (*slice*, *wedge*, *piece*). A recipe's win over its output's row
   (`stampBatch`), and a recipe that states them over a class that does not divide throws. A food that comes out of the oven divided
-  (a tray of cookies) states `division: neat`.
+  (a tray of cookies) states `division: neat`. ⭐ A whole that is nothing but its portions is named for them (`batch of oat cookies`,
+  noun `cookie`): `look` says *Twelve cookies.* and one taken away is *an oat cookie*.
 - ⭐⭐ **One number, so bites and portions never double-count.** What is left is kept in portions (`5.9` of eight) and a portion weighs
   the mass over that. Whatever comes off goes through `Tangible.lighten(kg)`, the one way matter leaves a thing that stays itself, which
   moves both. A wheel that dries has drier wedges, not fewer.

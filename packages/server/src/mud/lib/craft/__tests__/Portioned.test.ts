@@ -262,6 +262,7 @@ describe('a whole food in portions', () => {
       ['flatbread', 'piece', 'piece of flatbread'],
       ['red pizza with a sprig of basil', 'slice', 'slice of red pizza with a sprig of basil'],
       ['batch of cookies', 'cookie', 'cookie'],
+      ['batch of oat cookies', 'cookie', 'oat cookie'],
     ])('%s → %s → %s', (whole, noun, called) => {
       const p = pizza();
       p.setShortDescription(whole);
@@ -270,6 +271,17 @@ describe('a whole food in portions', () => {
       expect(p.callsAPortion(noun)).toBe(true);
       expect(p.callsAPortion(`${noun}s`)).toBe(true);
       expect(p.callsAPortion('pizza')).toBe(false);
+    });
+
+    it('⭐ a batch of things already apart is told as what it is: twelve cookies, not something in twelve', async () => {
+      const p = pizza();
+      p.setShortDescription('batch of oat cookies');
+      p.setPortions(12);
+      p.setPortionNoun('cookie');
+      p.setDivision('neat');
+      expect(look(p)).toMatch(/(^|\n)Twelve cookies\.$/);
+      expect(look(await take(p, person()))).toContain('An oat cookie, one of a batch.');
+      expect(look(p)).toMatch(/(^|\n)Eleven cookies are left\.$/);
     });
 
     it('⭐ off an uncut whole it is pulled off, ragged, and the pie is ragged from then on', async () => {

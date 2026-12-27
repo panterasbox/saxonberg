@@ -221,6 +221,11 @@ const RECIPES: Record<string, unknown>[] = [
     ...plated, requiresHeatK: 440, medium: 'oil',
   },
   {
+    recipeId: 'poached', name: 'Poached Egg', keywords: ['poached'],
+    inputSlots: [item('egg', { category: 'egg' }), pour('water', 1, { category: 'water', returns: 0.9 })],
+    ...plated, requiresHeatK: 360, medium: 'water',
+  },
+  {
     recipeId: 'braise', name: 'Braise', keywords: ['braise'],
     inputSlots: [item('meat', { category: 'meat' }), pour('water', 0.4, { category: 'water' })],
     ...plated,
@@ -293,7 +298,14 @@ beforeEach(async () => {
   material(`${M}tomato`, 'tomato', ['tomato']);
   material(`${M}water`, 'water', ['water'], 373);
   material(`${M}wine`, 'red wine', ['wine'], 373);
-  material(`${M}oil`, 'olive oil', ['oil']);
+  makeStuffAtPath(() => {
+    const m = new Fat();
+    m.setName('olive oil');
+    m.setTags(['food', 'oil']);
+    m.setDensity(Quantity.of(1000, 'kg/m³'));
+    m.setSmokePoint(Quantity.of(463, 'K'));
+    return m;
+  }, `${M}oil`);
   material(BLEND, 'blend', ['blend']);
   material(COOKED, 'cooked fare', ['cooked']);
   const catalogue = makeStuffAtPath(() => new RecipeCatalogue(), '/platform/idea/catalogue/RecipeCatalogue');
@@ -582,6 +594,15 @@ describe('⭐ the fat a dish is fried in goes back', () => {
     const back = shares(held(oil).makeup);
     expect(back.egg).toBeGreaterThan(0);
     expect(back.egg).toBeLessThan(0.01);
+  });
+
+  it('⭐ water is tipped out: nobody drinks what an egg was poached in', async () => {
+    food('egg', `${M}egg`);
+    const water = bottle(`${M}water`, 2);
+    bowl();
+    expect(shares(held(await made('poached')).makeup)).toEqual({ egg: 0.666667, water: 0.333333 });
+    expect(litres(water)).toBeCloseTo(1, 9);
+    expect(held(water).makeup).toBeUndefined();
   });
 
   it('by hand the same', async () => {

@@ -85,6 +85,8 @@ export interface Portioned extends Cuttable {
   portionKg(count?: number): number;
   /** A portion of this, as a sentence names it: *a slice of red pizza*. */
   portionPhrase(): NounPhrase;
+  /** The whole is nothing but its portions, and is called by them: a batch of cookies. */
+  isItsPortions(): boolean;
   /** The one word the whole goes by: *pizza*, *loaf*, *wheel*. */
   wholeWord(): string;
   /** Does `word` name one of its portions (`slice`, `slices`)? */
@@ -106,7 +108,9 @@ function portionsAugmenter(text: string, host: Stuff, _viewer: Stuff, opts?: Aug
   const count = `${GrammarApi.inWords(left)} ${host.getDivision() === 'ragged' ? 'ragged ' : ''}${noun}`;
   const line =
     left === host.getPortions()
-      ? `It is in ${count}.`
+      ? host.isItsPortions()
+        ? `${GrammarApi.cap(count)}.`
+        : `It is in ${count}.`
       : `${GrammarApi.cap(count)} ${left === 1 ? 'is' : 'are'} left.`;
   return text ? `${text}\n\n${line}` : line;
 }
@@ -204,13 +208,28 @@ export function PortionedMixin<TBase extends NestingConstructor<Stuff & Tangible
     /**
      * *slice of red pizza*. A measure gives way to the portion's own (*loaf of
      * bread*, *slice of bread*), and a portion that is the thing itself is
-     * only that (*a cookie*, never *a cookie of cookies*).
+     * only that (*an oat cookie*, never *a cookie of oat cookies*).
      */
     private portionStem(): string {
       const stem = this.presentationPhrase().bare();
       if (this.portions < 2) return stem;
-      const of = stem.replace(/^\S+ of /, '');
-      return of === GrammarApi.pluralize(this, this.portionNoun) ? this.portionNoun : `${this.portionNoun} of ${of}`;
+      const of = this.unmeasured();
+      return this.isItsPortions()
+        ? of.slice(0, of.length - this.portionPlural().length) + this.portionNoun
+        : `${this.portionNoun} of ${of}`;
+    }
+
+    /** What it is, with the measure it comes in taken off: *oat cookies*, of a batch of them. */
+    private unmeasured(): string {
+      return this.presentationPhrase().bare().replace(/^\S+ of /, '');
+    }
+
+    private portionPlural(): string {
+      return GrammarApi.pluralize(this, this.portionNoun);
+    }
+
+    public isItsPortions(): boolean {
+      return ` ${this.unmeasured()}`.endsWith(` ${this.portionPlural()}`);
     }
 
     public portionPhrase(): NounPhrase {
@@ -365,7 +384,8 @@ export function PortionedMixin<TBase extends NestingConstructor<Stuff & Tangible
       const said = GrammarApi.cap(GrammarApi.phrase(ragged ? `ragged ${stem}` : stem).indefinite());
       if (MixinApi.isVisible(portion)) {
         portion.setShortDescription(stem);
-        portion.setLongDescription(`${said}, ${ragged ? 'pulled' : 'cut'} from the whole.`);
+        const off = this.isItsPortions() ? 'one of a batch' : `${ragged ? 'pulled' : 'cut'} from the whole`;
+        portion.setLongDescription(`${said}, ${off}.`);
       }
       // ⚠ Never the whole's own word: `get slice from pizza` with a slice in
       // hand would find the slice.

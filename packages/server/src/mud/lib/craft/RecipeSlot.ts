@@ -44,7 +44,7 @@ export interface RecipeInputSlot {
   optional?: boolean;
   /** Nothing, or up to this many things of the category. */
   upTo?: number;
-  /** The share of a poured measure that goes back where it came from: the fat a dish is fried in. */
+  /** The share of a poured measure that is not in the dish: fat goes back in its crock, and boiling water is tipped out. */
   returns?: number;
 }
 

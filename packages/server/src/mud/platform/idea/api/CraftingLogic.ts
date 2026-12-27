@@ -1784,7 +1784,9 @@ function joinsDish(material: Material, recipe: Recipe): boolean {
  * went in, leaving a residue behind (a wort is not grist and water), and one
  * thing TURNED into another (juice from a lemon, malt from green malt, a loaf
  * from dough nobody recorded). Recording "lemon, 100 %" there would make the
- * juice a small lemon and the ricotta a small bowl of whey.
+ * juice a small lemon and the ricotta a small bowl of whey. ⭐ What is still the
+ * same matter (roasted beans through a quern) was not turned into anything, and
+ * keeps what the fire did to it.
  */
 function recordOf(
   recipe: Recipe | null,
@@ -1798,7 +1800,8 @@ function recordOf(
   const went = parts.filter((p) => p.kg > 0);
   const kinds = new Set(went.map((p) => p.material?.getTemplatePath() ?? ''));
   const mixture = kinds.size > 1 || went.some((p) => (p.makeup?.length ?? 0) > 1);
-  return mixture ? makeup : [];
+  const unturned = kinds.size === 1 && kinds.has(material.getTemplatePath() ?? '');
+  return mixture || unturned ? makeup : [];
 }
 
 /**
@@ -2733,6 +2736,8 @@ interface GivenBack {
 /**
  * ⭐ **The fat a dish was fried in goes back in the crock** (D24), tasting a
  * little of what was fried: onions in it, and next week's potatoes know.
+ * ⭐ Water does not: what a pudding was boiled in is tipped out, never back in
+ * the butt for the whole house to drink. A fat is what has a smoke point.
  * Worked out while the food is still there to read; `parts` is the dish's.
  */
 function givenBack(
@@ -2742,6 +2747,7 @@ function givenBack(
 ): GivenBack[] {
   return drawn.flatMap(({ slot, litres, material, makeup }) => {
     if (!(litres > 0) || material === null) return [];
+    if (!MixinApi.hasCombustion(material) || !(material.getSmokePoint().rawValue() > 0)) return [];
     const food = parts
       .filter((p) => p.material !== material)
       .map((p) => ({ ...p, kg: p.kg * LEFT_IN_THE_FAT }));
