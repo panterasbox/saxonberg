@@ -58,8 +58,13 @@ NPC class. What a seat lets you do is data on the seat now
 ```ts
 export interface Augment {
   confers(): readonly string[];  // mixin names this augment activates
+  conferralRefusal(): AugmentRefusal | null;  // what stops it right now
 }
 ```
+
+A subclass states what it activates (`grants`) and, when something can stop it,
+why it is not working (`conferralRefusal`: a phone switched off, a watch on no
+wrist). `confers()` is the one while nothing answers the other.
 
 Lives at `lib/augmentation/Augment.ts`. The augment names mixins; the
 mixins describe their own grants. Decentralized declarations beat
@@ -228,9 +233,7 @@ export default class AetherImplant
 {
   static readonly TEMPLATE_PATH = '/stuff/thing/AetherImplant';
 
-  override confers(): readonly string[] {
-    return ['AetherMixin'];
-  }
+  protected override readonly grants: readonly string[] = ['AetherMixin'];
 }
 ```
 
@@ -530,7 +533,7 @@ class AetherImplant extends AugmentMixin(...) {
 
 // RIGHT — augment names mixins; the mixin owns its grants
 class AetherImplant extends AugmentMixin(...) {
-  override confers() { return ['AetherMixin']; }
+  protected override readonly grants = ['AetherMixin'];
 }
 // AetherMixin declares its own:
 class AetherMixin {

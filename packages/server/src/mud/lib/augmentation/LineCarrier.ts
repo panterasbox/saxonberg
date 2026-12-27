@@ -83,9 +83,10 @@ export interface LineCarrier {
    * Why this carrier will not show `bearer`'s line to `reader` right now, or
    * `null`. `reader === null` is the bearer's own use.
    *
-   * @hook Default: `null`, except `card-only` when it manifests `none` and
-   *   there is no reader. `Phone` answers from its own state; `TravelCard`
-   *   shows the line only to a travel node.
+   * @hook Default: a carrier that is also what tunes its bearer shows the
+   *   line exactly when it tunes them (`Augment.conferralRefusal`), and one
+   *   that manifests `none` shows its bearer nothing (`card-only`).
+   *   `TravelCard` shows the line only to a travel node.
    */
   lineRefusalFor(bearer: Stuff, reader: Stuff | null): CarrierRefusal | null;
 }
@@ -158,7 +159,8 @@ export function LineCarrierMixin<TBase extends MixinConstructor>(Base: TBase) {
     /** @nothing a carrier with no conditions of its own shows the line. */
     lineRefusalFor(_bearer: Stuff, reader: Stuff | null): CarrierRefusal | null {
       if (this._manifestsAs === 'none' && reader === null) return 'card-only';
-      return null;
+      const self = this as unknown as Stuff;
+      return MixinApi.isAugment(self) ? self.conferralRefusal() : null;
     }
   };
 }

@@ -45,7 +45,5 @@ const AetherImplantBase = TangibleMixin(
 export default class AetherImplant extends AetherImplantBase {
   static readonly TEMPLATE_PATH = TemplatePaths.aetherImplant;
 
-  override confers(): readonly string[] {
-    return ['AetherMixin'];
-  }
+  protected override readonly grants: readonly string[] = ['AetherMixin'];
 }

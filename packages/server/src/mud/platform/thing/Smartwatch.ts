@@ -14,7 +14,7 @@
 
 import Good from '../../lib/stuff/Good';
 import { AugmentMixin, type AugmentRefusal } from '../../lib/augmentation/Augment';
-import { LineCarrierMixin, type CarrierRefusal, type LineAlert } from '../../lib/augmentation/LineCarrier';
+import { LineCarrierMixin, type LineAlert } from '../../lib/augmentation/LineCarrier';
 import { BatteryMixin } from '../../lib/supply/Battery';
 import { ReservedMixin } from '../../lib/reserve/Reserved';
 import { ToolMixin } from '../../lib/craft/Tool';
@@ -30,9 +30,6 @@ const SmartwatchBase = WearableMixin(
   ToolMixin(TimekeepingMixin(BatteryMixin(ReservedMixin(LineCarrierMixin(AugmentMixin(Good)))))),
 );
 
-/** What it confers when nothing stops it. */
-const CONFERS: readonly string[] = ['AetherMixin'];
-
 export default class Smartwatch extends SmartwatchBase {
   constructor() {
     super();
@@ -43,18 +40,11 @@ export default class Smartwatch extends SmartwatchBase {
   /** The game second its battery was last settled at: once a second is enough. */
   private _settledAtS = -1;
 
-  override confers(): readonly string[] {
-    return this.conferralRefusal() === null ? CONFERS : [];
-  }
+  protected override readonly grants: readonly string[] = ['AetherMixin'];
 
   override conferralRefusal(): AugmentRefusal | null {
-    if (this.wearer() === null) return 'not-borne';
+    if (this.drawnBy() === null) return 'not-borne';
     return this.hasCharge() ? null : 'dead';
-  }
-
-  /** It shows the line exactly when it tunes its wearer. */
-  override lineRefusalFor(_bearer: Stuff, _reader: Stuff | null): CarrierRefusal | null {
-    return this.conferralRefusal();
   }
 
   /** What it has to say to its wearer is a tap nobody else notices. */
@@ -84,25 +74,16 @@ export default class Smartwatch extends SmartwatchBase {
     return this.hasCharge() && super.hasCapability(cap);
   }
 
-  /** Set on a charger or lifted off one: settle across where it was. */
-  public override placementChanged(was: string, now: string): void {
-    super.placementChanged(was, now);
-    this.settleAfterMove(Math.floor(WorldClockApi.getNow().value));
-  }
-
   /** Whoever has it on a wrist, or `null`. */
-  private wearer(): Stuff | null {
+  override drawnBy(): Stuff | null {
     const host = this.getOccupiedHost();
     return host !== null && MixinApi.isAttired(host) && host.wears(this) ? host : null;
   }
 
-  /** Is there charge in it now? Brings the battery up to now first, for whoever wears it. */
+  /** Is there charge in it now? Brings the battery up to now first. */
   private hasCharge(): boolean {
     const nowS = Math.floor(WorldClockApi.getNow().value);
-    if (nowS !== this._settledAtS) {
-      this._settledAtS = nowS;
-      this.settleBattery(nowS, this.wearer()?.stuffId ?? null);
-    }
+    if (nowS !== this._settledAtS) this._settledAtS = this.settleNow();
     return !this.isDead(nowS);
   }
 }

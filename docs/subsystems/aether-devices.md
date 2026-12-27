@@ -175,9 +175,10 @@ arrives while the person is unconscious or cannot see.
 on the shared `Reserve`. Nothing runs on a timer; it settles when read for
 an act:
 
-- **draw** — `standbyW` while on and drawn by a live body (the phone settles
-  in its once-a-game-second conferral check; a new drawer starts fresh, so
-  an offline body drew nothing);
+- **draw** — `standbyW` while on and drawn by a live body, which the thing
+  itself names (`drawnBy`: whoever bears a phone switched on, whoever wears a
+  watch). Each settles in its once-a-game-second conferral check; a new drawer
+  starts fresh, so an offline body drew nothing;
 - **charge** — resting on anything that answers the kernel `Powered` shape:
   `min(acceptW, availablePowerW)` × powered seconds since the stamp; no
   online bound, so a phone on a charger fills while its owner is away;
