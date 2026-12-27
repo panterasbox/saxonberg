@@ -2587,6 +2587,10 @@ laid the table forgets it when they sign out, so lay and eat in one session.
 ⛔ **For the lead.** `lint:subcommand-words` is **red, 71 against 70, on purpose**: `diet remove` beside the flat `remove` (take a garment off). It is a word on the agreed command sheet, reached only through `diet`, and every earlier such word was a reviewed rise; this build's rules name two rises and this is not one. Not raised.
 ⛔ **Parked, for the owner.** The cap of sixteen: a seventeenth would need a line. Proposed: *You've named sixteen already. Take one off first.* Until then there is no cap.
 
+**Lead, after W17 (2026-12-27).** **⛔ Parked for the owner:** (1) `lint:subcommand-words` 70 → 71 for `diet remove`, which is on the approved sheet: the gate's own remedy is a reviewed rise; red until then. (2) `diet` has no cap yet: proposed, at the
+seventeenth, *You've named sixteen already. Take one off first.* (3) The bartenders' skill, pressing juice, *brakk* on the menu, and a glass set on the bar: asked, not answered; **W18 builds everything else** and these go in as one small commit when
+ruled. **W18 lands without D67** (dozing off and waking): both session sites are sweep-2's, not merged; D67 is its own commit after that merge, as D52 is after wearables'.
+
 **W18 — the lounge.** D41–D45, D65–D67, G1 and G13 as ruled. *Files:*
 `S/lib/behavior/caters.ts`, `S/lib/character/Character.ts` (D66),
 the session sites (D67), `C/panterasbox-lounge/content/world/lounge/{place/lounge.yaml,place/kitchen.yaml,place/bar.yaml,idea/business.yaml,thing/*}`,
