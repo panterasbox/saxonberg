@@ -81,6 +81,10 @@ suite('blood economy — the window, read and stocked', () => {
     const look = await lc(wiz, 'look');
     expect(look).toContain('window');
     expect(look).toMatch(/goodkin|dead|unlit/);
+    // The window itself, looked at (sweep-2 step 33).
+    const sill = await lc(wiz, 'look window');
+    expect(sill).toContain('low barred counter');
+    expect(sill).toContain('never asks a donor for a thing');
   });
 
   it('analyze bank reads the typed lots, and the runner stocks the fridge', async () => {

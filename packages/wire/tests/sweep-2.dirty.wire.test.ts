@@ -2,7 +2,7 @@
  * ⭐ **Sweep 2 — the foundation, the blocking drive** (the steps no shipped
  * drive asserts, by the requirements' own numbers). Every wave adds its own;
  * W6b's (9, 10, 30), W6c's (6, 7, 8), W7's (1–5, 11, 31, 39 — who is
- * online) and W9's (12, 13, 21, 22, 24 — work and money; W10a's are 15, 16, 18, 19, 20 and 37, with 17 `court.dirty`'s; 14 and 23, which
+ * online) and W9's (12, 13, 21, 22, 24 — work and money; W10a's are 15, 16, 18, 19, 20 and 37, W10b's 33, 34 and 35, with 17 `court.dirty`'s; 14 and 23, which
  * want a house and a bank of the reference world, are `hiring.dirty`'s). 38 and 40 — back in your own place after a restart — are
  * `zone-instancing.dirty`'s: it is the drive with a house, a let room and a
  * ship to come back to:
@@ -23,6 +23,10 @@
  *   nothing else (the smithy's by-hand build is `crafting`'s);
  * - steps 15, 16 — a release posted from a publishing seat and refused without
  *   one; `committee show` is who is in the office's seats and signed in;
+ * - step 33 — the chronicle of a house (the donation window is `blood-economy.dirty`’s);
+ * - step 34 — a folder's children in the CMS and with `ls`; a wiki search;
+ *   `recall` of a post, by whoever may read it and nobody else;
+ * - step 35 — `mod queue` and `conduct log`: a report is open until answered;
  * - step 37 — an argument board with objections: the rail and the lens agree;
  * - step 18 — a house's roll is who has standing in it, as each award and
  *   reversal lands (the bill filed, seconded and signed is `floor.dirty`'s);
@@ -76,7 +80,7 @@ import { WIRE_LOG } from '../src/runner/boot';
 export const DIRTY_REASON =
   'appropriates fifty from the treasury to the testbed bank and pays two shifts from it, hires a teller, ' +
   'kills a character, hires at the testbed chandlery, leaves a gig posted, posts a release, awards Make ' +
-  'standing and reverses some of it, seats a Speaker of the Labor House, shortens the floor’s windows and ' +
+  'standing and reverses some of it, files three reports and a mute, seats a Speaker of the Labor House, shortens the floor’s windows and ' +
   'moves the world clock';
 
 declareFile({
@@ -111,6 +115,8 @@ const dName = uniqueHandle('s2-d');
 const eName = uniqueHandle('s2-e');
 /** The Make awards step 18 lands, by whom — reversed after the close. */
 const awards = { c: '', d: '' };
+/** The report step 35 leaves open, read back after the restart. */
+let openReport = 0;
 
 /** The Prime Minister's office: a seat in it posts as it. */
 const EXECUTIVE = '/compact/executive/organization/prime-minister';
@@ -716,6 +722,77 @@ describe('sweep 2 — the foundation, driven', () => {
     expect(await rail(), JSON.stringify(board.snapshot.records)).toBe(open);
   }, 180_000);
 
+  it('step 33 [instant] — the chronicle of a house (the donation window is `blood-economy.dirty`’s)', async () => {
+    const house = await say(founder, 'chronicle the testbed chandlery');
+    expectOk(house.r);
+    expect(house.text, house.text).toMatch(/chandlery has lost nobody and answers for nothing/i);
+  }, 120_000);
+
+  it('step 34 [instant] — a folder lists its children, in the CMS and with ls; a wiki search works; recall finds a post, for whoever may read it', async () => {
+    const home = `/home/${d.playerId}`;
+    const board = `${home}/subjects/s2-tolls`;
+    const tree = async (s: Session, path: string): Promise<{ status: number; entries: Array<{ path: string; kind: string }> }> => {
+      const res = await fetch(`${SERVER_URL()}/api/cms/tree?backend=document&path=${encodeURIComponent(path)}`, { headers: { cookie: s.cookie } });
+      return { status: res.status, entries: ((await res.json()) as { entries?: Array<{ path: string; kind: string }> }).entries ?? [] };
+    };
+    // One level each: the home names the folder, the folder names the board.
+    expect((await tree(d, home)).entries).toContainEqual(expect.objectContaining({ path: `${home}/subjects`, kind: 'folder' }));
+    expect((await tree(d, home)).entries.map((x) => x.path)).not.toContain(board);
+    expect((await tree(d, `${home}/subjects`)).entries).toContainEqual(expect.objectContaining({ path: board, kind: 'leaf' }));
+    expect((await say(d, 'ls ~/subjects')).text).toContain(board);
+    // Another's home names nothing to a stranger.
+    expect((await tree(c, `${home}/subjects`)).status).toBe(403);
+    expect((await say(d, 'cd ~/subjects')).text).toContain(`You are in ${home}/subjects/.`);
+    expect((await say(d, 'cd ~/no-such-folder')).text).toContain(`no folder at ${home}/no-such-folder`);
+    await say(d, 'cd');
+    // Part of a word: what the text index does not know, the fallback finds.
+    const wiki = await say(d, 'recall --scope wiki ambre');
+    expect(wiki.text, wiki.text).toMatch(/lambret/i);
+    const mine = await say(d, 'recall --scope forums somebod mend');
+    expect(mine.text, mine.text).toMatch(/somebody has to mend it/);
+    // ⭐ The board is in D's home, and private: C is told of no such post, and no such board.
+    const theirs = await say(c, 'recall --scope forums somebod mend');
+    expect(theirs.text, theirs.text).not.toMatch(/has to mend it/);
+    const rail = async (): Promise<string[]> =>
+      ((await c.subscribe('/platform/idea/registry/ForumSubscriptionRegistry', { scope: { kind: 'subjects', id: '' } })) as {
+        snapshot: { records: Array<{ path: string }> };
+      }).snapshot.records.map((x) => x.path);
+    expect(await rail()).not.toContain(board);
+    // Opened, C reads both at once; shut again, neither.
+    expectOk((await say(d, `title readers ${board} public`)).r);
+    expect(await rail()).toContain(board);
+    expect((await say(c, 'recall --scope forums somebod mend')).text).toMatch(/somebody has to mend it/);
+    expectOk((await say(d, `title readers ${board} private`)).r);
+    expect(await rail()).not.toContain(board);
+    expect((await say(c, 'recall --scope forums somebod mend')).text).not.toMatch(/has to mend it/);
+  }, 240_000);
+
+  it('step 35 [instant] — the queue and the log: a report is in the queue until it is answered, and an act is in the log', async () => {
+    const file = async (note: string): Promise<number> => {
+      const { r, text } = await say(c, `conduct report ${dName} --rule 2 --note "${note}"`);
+      expectOk(r);
+      return Number(/Your report is filed \(entry (\d+)\)/.exec(text)?.[1] ?? NaN);
+    };
+    const queue = async (): Promise<number[]> => [...(await say(founder, 'mod queue')).text.matchAll(/#(\d+) · /g)].map((m) => Number(m[1]));
+    const before = await queue();
+    const [first, second, third] = [await file('the first'), await file('the second'), await file('the third')];
+    // Newest first, over whatever was there.
+    expect(await queue()).toEqual([third, second, first, ...before]);
+    expectOk((await say(founder, `mod dismiss ${second}`)).r);
+    expect(await queue()).toEqual([third, first, ...before]);
+    const act = await say(founder, `mod mute --report ${third} --for 5m --rule 2`);
+    expectOk(act.r);
+    const muted = Number(/Entry (\d+)/i.exec(act.text)?.[1] ?? NaN);
+    expect(await queue()).toEqual([first, ...before]);
+    // The act is in the log; what was dismissed and what is open are not.
+    const log = (await say(d, 'conduct log')).text;
+    expect(log, log).toMatch(new RegExp(`#${muted} · [^#]*muted`));
+    expect(log).not.toMatch(new RegExp(`#${first} · `));
+    expect((await say(d, `conduct log --before ${muted}`)).text).not.toMatch(new RegExp(`#${muted} · `));
+    expectOk((await say(founder, `mod mute --entry ${muted} --lift`)).r);
+    openReport = first;
+  }, 240_000);
+
   it('step 18 [staged] — a house’s roll is who has standing in it, as each award and reversal lands; the vote for its Speaker opens', async () => {
     for (const [key, seconds] of [
       ['conviction.buildPeriodSeconds', 3600],
@@ -798,6 +875,7 @@ describe('sweep 2 — the foundation, driven', () => {
     await say(p, 'look');
     expect(await work()).toEqual(books);
     expect({ who: await who(), members: await members() }).toEqual(before);
+    expect((await say(founder, 'mod queue')).text, 'the open report is open still').toMatch(new RegExp(`#${openReport} · `));
     b = await Session.open(bName, { cookie: b.cookie });
     expect(await who()).toEqual([1, 1]);
   }, 1_800_000);
