@@ -45,7 +45,12 @@
  *   to the moment they left and not an hour more;
  * - step 10, the death — a hand dies on shift: the wage is paid to the death,
  *   once, however often the dead come back;
- * - step 30 — a teleport within your extent.
+ * - step 30 — a teleport within your extent;
+ * - step 25 — a pet is not given the name of somebody online; step 26 — a crew
+ *   mustered again; step 27 — a cursed reading names the same wrong kind twice;
+ *   step 28 — a titled good used up takes its title with it; step 32 — a veil
+ *   reaches whoever has the veiled one open; step 36 — a room's row is saved
+ *   and the map and the route still find the room.
  *
  * People: the founder (who funds the testbed bank), P (the bank's officer, on
  * the testbed committee), B (its teller), C (nobody's member until step 9).
@@ -56,6 +61,7 @@
 import { readFileSync } from 'fs';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import WebSocket from 'ws';
+import { SUBSCRIPTION_SOURCES } from '@saxonberg/types';
 import {
   Session,
   declareFile,
@@ -74,6 +80,10 @@ import {
   SERVER_URL,
   nourish,
   restartWorld,
+  CAT,
+  EXITS,
+  hand,
+  storedRows,
 } from '../src/harness';
 import type { CommandResult } from '../src/harness';
 import { WIRE_LOG } from '../src/runner/boot';
@@ -86,7 +96,7 @@ export const DIRTY_REASON =
 
 declareFile({
   file: 'sweep-2.dirty.wire.test.ts',
-  packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg', 'compact-law'],
+  packs: ['platform', 'test-fixtures', 'generic-objects', 'saxonberg', 'compact-law', 'arcana', 'arcane-library'],
   dirtyReason: DIRTY_REASON,
 });
 
@@ -124,6 +134,12 @@ const EXECUTIVE = '/compact/executive/organization/prime-minister';
 /** The Ministry of Trade: its people are the committee of what it holds. */
 const MINISTRY = '/compact/executive/organization/trade';
 const HELD = '/trade/brewing';
+
+/** What steps 27, 28 and 32 hand over. */
+const WAND = '/stuff/thing/magic/wand-of-stonefist';
+const RING = '/stuff/thing/magic/ring-of-veil';
+const VEILING = '/stuff/thing/magic/potion-of-veiling';
+const RATIONS = '/world/terminus/city/general-store/thing/rations';
 
 const squash = (t: string): string =>
   plain(t).replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/\s+/g, ' ').trim();
@@ -650,6 +666,115 @@ describe('sweep 2 — the foundation, driven', () => {
     const look = await say(founder, 'look');
     expect(look.text, look.text).toMatch(/market/i);
   }, 60_000);
+
+  it('step 25 [staged] — a pet does not take the name of somebody online; a free name it takes', async () => {
+    // The bond is staged (naming is the animal's to allow): a second cat, in the hall, that has followed P home.
+    const made = await say(founder, `clone ${CAT} --here`);
+    const cat = /\(([^)\s]+)\)/.exec(made.text.split('→')[1] ?? '')?.[1];
+    expect(cat, made.text).toBeDefined();
+    const bond = await say(
+      founder,
+      `eval --parcel ${TESTBED} ((c, me) => (c.handling = 0.7, c.adjustRegard(me, 100), c.rememberFollowed(me), 'bonded'))` +
+        `(StuffApi.findById('${cat}'), StuffApi.findByIdentityPath('/platform/agent/Avatar/${p.playerId}')[0])`,
+    );
+    expect(bond.text, bond.text).toContain('bonded');
+    const taken = await say(p, `name #${cat} ${bName}`);
+    expect(taken.r.status, taken.text).not.toBe('ok');
+    expect(taken.text, taken.text).toContain('Somebody already goes by that name.');
+    const free = `Mouse${Date.now().toString(36).replace(/[^a-z]/g, '')}`;
+    const named = await say(p, `name #${cat} ${free}`);
+    expectOk(named.r);
+    expect(named.text, named.text).toContain(`${free}.`);
+    expect((await say(p, `look #${cat}`)).text).toContain(free);
+  }, 120_000);
+
+  it('step 26 [instant] — a crew stood down and mustered again lists who is in it', async () => {
+    const crew = `Wardens${Date.now().toString(36)}`;
+    expectOk((await say(p, `party form ${crew} --durable`)).r);
+    expectOk((await say(p, `party invite ${cName}`)).r);
+    expectOk((await say(c, 'party accept')).r);
+    expectOk((await say(p, 'party standdown')).r);
+    const back = await say(p, `party muster ${crew}`);
+    expectOk(back.r);
+    const show = await say(p, 'party show');
+    expect(show.text, show.text).toContain(crew);
+    expect(show.text, show.text).toContain('2 member(s)');
+    expectOk((await say(p, 'party disband')).r);
+  }, 120_000);
+
+  it('step 27 [staged] — a cursed reading names a kind that exists and is not this one: the same one, twice', async () => {
+    // Staged as a cursed wand of identify. ⚠ No scroll does it: `recite` never
+    // asks what a scroll of identify is for, and spends it on nothing (on
+    // master too; recorded in the plan for an issue).
+    // Read by somebody with nothing else to do: a cursed wand is not let go of.
+    const reader = await Session.open(uniqueHandle('s2-reader'), { startLocation: BANK });
+    const thing = await hand(reader, RING);
+    const wand = await hand(reader, WAND, { carriedSpellPath: '/stuff/idea/magic/Spell/identify', blessingBand: 'cursed' });
+    const said: string[] = [];
+    for (let i = 0; i < 2; i++) {
+      const { text } = await say(reader, `zap #${wand} at #${thing}`, 3_000);
+      const name = /The letters crawl, and you know it: (.+?)\.(?:\s|$)/.exec(text)?.[1];
+      expect(name, text).toBeDefined();
+      said.push(name!);
+    }
+    expect(said[0]).toBe(said[1]);
+    expect(said[0], 'never its own kind, and a real one').not.toMatch(/veil|entirely harmless/i);
+    reader.close();
+  }, 120_000);
+
+  it('step 28 [instant] — a titled good is used up, and its title goes with it', async () => {
+    const mine = () => storedRows('chattel', { 'owner.templatePath': `/platform/agent/Avatar/${p.playerId}` }).map((x) => String(x.chattelId));
+    const before = new Set(mine());
+    const pack = await hand(p, RATIONS);
+    expect(await soon(async () => mine().some((x) => !before.has(x))), 'the good is titled to who holds it').toBe(true);
+    const title = mine().find((x) => !before.has(x))!;
+    const eaten = await say(p, `eat #${pack}`);
+    expect(eaten.text, eaten.text).toMatch(/You eat /);
+    expect(await soon(async () => !mine().includes(title)), 'eaten: nobody holds it').toBe(true);
+    expect(storedRows('chattel', { chattelId: title }), 'and no title to it stands').toEqual([]);
+  }, 120_000);
+
+  it('step 32 [staged] — somebody is veiled: whoever looks, and whoever has them open, reads the figure', async () => {
+    const id = String((await c.query('me', { fields: ['displayName'] }))[0]?.stuffId ?? '');
+    const sub = await p.subscribe(SUBSCRIPTION_SOURCES.mql, { query: `#${id}`, cardinality: 'one', fields: ['displayName', 'shortDescription'] });
+    expect(sub.type, JSON.stringify(sub)).toBe('subscription-result');
+    const flask = await hand(c, VEILING);
+    await p.drainProse();
+    p.clearCaptures();
+    const drank = await say(c, `drink #${flask}`, 3_000);
+    expect(drank.text, drank.text).toContain('The veil settles');
+    // Pushed to whoever has them open, unasked …
+    const pushed = await p.awaitEnvelope('subscription-delta', (e) => JSON.stringify(e).includes('veiled, indistinct figure'), 20_000);
+    expect(JSON.stringify(pushed)).toContain(id);
+    // … and read by whoever looks.
+    const seen = await say(p, `look #${id}`);
+    expect(seen.text, seen.text).toContain('veiled, indistinct figure');
+    expect(seen.text, seen.text).not.toContain(cName);
+  }, 120_000);
+
+  it('step 36 [staged] — a room’s row is saved: the map and the route still find the room', async () => {
+    const headers = { cookie: founder.cookie };
+    const { token } = (await (await fetch(`${SERVER_URL()}/api/cms/csrf`, { headers })).json()) as { token: string };
+    const read = (await (
+      await fetch(`${SERVER_URL()}/api/cms/read?backend=content&path=${encodeURIComponent(BANK)}`, { headers })
+    ).json()) as { content?: string; body?: string; version?: string };
+    // Known by walking it: out to the plaza, and the way back is asked for.
+    expectOk((await say(p, `go ${EXITS.bank.plaza}`)).r);
+    const route = async () => (await say(p, 'route to the testbed bank')).text;
+    const map = async () => (await say(p, 'map')).text;
+    const before = { route: await route(), map: await map() };
+    expect(before.route, before.route).toMatch(/The way to the testbed bank: west/);
+    expect(before.map, before.map).toMatch(/testbed — \d+ places?/);
+    const res = await fetch(`${SERVER_URL()}/api/cms/write`, {
+      method: 'POST',
+      headers: { ...headers, 'content-type': 'application/json', 'X-CMS-CSRF': token },
+      body: JSON.stringify({ backend: 'content', path: BANK, body: read.content ?? read.body, version: read.version }),
+    });
+    expect(res.status, await res.clone().text()).toBe(200);
+    expect({ route: await route(), map: await map() }).toEqual(before);
+    const back = await say(p, `go ${EXITS.plaza.bank}`);
+    expect(back.text, back.text).toContain('the testbed bank');
+  }, 180_000);
 
   it('step 15 [instant] — press post with a publishing seat, and without one', async () => {
     // A hire is made to somebody's face: both stand in the bank.
