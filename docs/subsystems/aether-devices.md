@@ -97,13 +97,13 @@ last segment.
   `content/apps/<key>.yaml` (kind `app-listing`, `app: <App row>`); the
   listing is named by the shortest unique suffix of its path — its leaf
   while one pack lists that word, more of the path when two do (paths W4:
-  the kind's `unique` was dropped, so two packs may each ship a `clock`;
+  the kind's `unique` was dropped, so two packs may each list one word;
   `AppStore.lookup` answers a shared word with every path, and `apps
   install` refuses `app-ambiguous` naming them). `AppStore` (`platform/idea/AppStore.ts`, a
   `DocumentCatalogue`, reached as `TemplateApi.appStore()`) reads them;
   `AetherHostMixin.availableApps()` is async over it. `offersApps` (the
   per-device offer list) is deleted. Shipped listings: `messages`,
-  `wallet`, `calendar`, `forums`, `rodney`.
+  `wallet`, `calendar`, `clock`, `forums`, `rodney`.
 - ⭐ **An installed app's verbs are its person's** (the Exchange build
   retired device lending — `CommandLogic.lendHostedApps` is gone): apps live
   on the person's line, `apps install rodney` puts `program` and `rodney` on
@@ -119,6 +119,32 @@ last segment.
 `apps uninstall <app>`, each with an optional `on <device>`. Afforded by the
 host through `environment`, so it reaches whoever bears a device; a
 person's own host is never in its own container chain.
+
+- ⭐ **The hooks an app has**: `onRestored` (the record is back; nobody is
+  connected yet), `onPersonActed`, `onClientFact`, and `onReached` — the
+  person may be reachable now where they were not: they came in, woke, finished
+  an act, or a phone was readied, switched on or charged. An app that owes
+  somebody something tries again there (the Clock, the Calendar).
+- **The Clock** (`ClockApp`, `platform/idea/app/clock`) is on every line and
+  removable, as the Calendar is; its timers and alarms are the app's own state
+  ([timepieces.md](./timepieces.md)).
+
+## How a carrier tells you
+
+An app with something to say (an alarm, a timer) asks the person's line,
+`HasLine.alert(notice)`. It goes to ONE carrier, by what it answers
+(`LineCarrier.alertsFor(bearer)`, the class's to say):
+
+| `alertsFor` | what happens | whose |
+|---|---|---|
+| `felt` | a tap on the body: *Your watch taps at your wrist: 07:00.* It wakes its wearer, and nobody else can tell | a smartwatch; a phone on `vibrate` |
+| `sound` | *Your phone rings: 07:00.* An alarm is a sound from there (`loudnessDb`, a shout by default) to everyone in earshot, *A phone rings.*, and wakes them by the shipped rules; a timer's chime is only for whose it is | a phone, `aloud` |
+| `known` | the line and nothing else: on the screen, or in the mind | an implant, a headset, a shade; a phone on `silent` |
+
+`felt` comes before `sound`, so a watch on the wrist answers for the phone in
+the pocket. The phone's is its bearer's setting, **`phone.alerts`** (`aloud`,
+`vibrate`, `silent`), declared on `HasLineMixin`. A silent screen and a sleeper is
+not telling anybody: the app still owes it.
 
 ## Held, never silent
 

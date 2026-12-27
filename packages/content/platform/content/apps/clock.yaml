@@ -1,0 +1,3 @@
+# The Clock, in the store: preinstalled on every line and removable —
+# `apps install clock` puts it back, free.
+app: /platform/idea/app/clock

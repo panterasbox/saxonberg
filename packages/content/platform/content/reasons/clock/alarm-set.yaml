@@ -1,0 +1,7 @@
+# `alarm <HH:MM>`, and a line for each in bare `alarm`.
+facts:
+  at: text
+  daily: text?
+  label: text?
+says: "Alarm set for {{ at }}{% if daily %}, every day{% endif %}{% if label %}: {{ label }}{% endif %}."
+topic: act.deed

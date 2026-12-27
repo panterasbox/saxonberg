@@ -19,7 +19,7 @@ is the shared game date. A calendar here is somebody's diary or schedule.
 
 **`CalendarEntry`** (`lib/calendar/CalendarEntry.ts`, a value object) is
 `{ id, label, source, addedAtS, firedAtS?, clock, whenGameS?, on?, at?,
-zone?, every? }`:
+zone?, every?, remindS?, remindFromMs?, remindedAtMs?, snoozedUntilMs? }`:
 
 - **`clock: 'game'`** — `whenGameS`, a world-clock second. What medicine
   writes; it **pings** its keeper when it comes due. An entry stored
@@ -28,9 +28,9 @@ zone?, every? }`:
 - **`clock: 'wall'`** — `on` (`YYYY-MM-DD`), optionally `at` (`HH:MM`) and
   the IANA `zone` it is told in, held by `WallTime` (front-page-sources
   D16): a moment in the visitor's real week. The show and the Office's
-  events. ⚠ **A wall entry never pings** — there is no wall-clock
-  scheduler (and none may be added), and an organization's calendar has
-  nobody to ping.
+  events. ⚠ **A wall entry says nothing when it comes, unless its keeper
+  asked to be reminded** (§ Reminders), and only a person's own calendar
+  takes a reminder: an organization has nobody to remind.
 - **`every: 'week'`** (wall entries) — repeats on the weekday of `on`,
   **starting on `on`**: *the show returns Jan 2, weekly* is one entry, and
   a break is simply the weeks before `on` (this replaced the program's
@@ -74,8 +74,9 @@ The mixin: `addCalendarEntry({label, whenGameS, source})` (game; the
 author seam, `@Final @Unshadowable`, UNGATED — the `creditDeed`
 precedent), `amendCalendar(change)` (one `CalendarChange` — `{kind: 'add', words}` | `{kind: 'remove', id}` — judged by `Agenda.applying`; throws the refusal),
 `getCalendar()`, `getCalendarEntries()`, `removeCalendarEntry(id)` (throws
-`calendar-no-such-entry`), `dueCalendarEntries(nowS)` and
-`rescheduleCalendarPing()` (game entries only).
+`calendar-no-such-entry`), `dueCalendarEntries(nowS)` (game entries),
+`rescheduleCalendarPing()`, `tellDueCalendarEntries()` and
+`snoozeReminder(spanS)`.
 
 ## The ping (game entries)
 
@@ -85,6 +86,26 @@ precedent), `amendCalendar(change)` (one `CalendarChange` — `{kind: 'add', wor
 stamps `firedAtS` and pushes *"Your calendar: <label>."* to self (topic
 `session.notice`). ⭐ The ping is **timeliness, never validity** —
 `calendar` lists overdue entries regardless of whether the one-shot fired.
+⭐ One that comes due with nobody at the other end is not stamped: it is told
+when they next can be (`CalendarApp.onReached`: they came in, or acted). Until
+the wearables build it was stamped as the body was stood up, before anybody was
+connected, and lost.
+
+## Reminders (wall entries)
+
+`calendar add … --remind <span>` keeps `remindS` on the entry, and its keeper is
+told that long before each occurrence: *Your calendar: The show, in 30 minutes.*
+`CalendarEntry.nextReminderMs()` derives the moment, from the first occurrence
+they have not been told of; the mixin waits for the soonest of them with one
+`ScheduleApi` timer, re-armed as the ping is. There is still no wall-clock
+scheduler: a wait is a wait, and a moment already past is told at once.
+
+- A weekly entry reminds every week; after five weeks away, once.
+- `calendar snooze [<span>]` puts off **the last thing that reminded you**, a
+  clinician's date included (`snoozedUntilMs`; ten minutes when you do not say).
+- Once the occurrence has begun the line no longer says how soon.
+- ⛔ Nothing followed ever reminds anybody, and an entry with no `--remind`
+  never says anything. `--remind` with `--as` is refused.
 
 ## The verb — `calendar`
 
@@ -98,10 +119,11 @@ stamps `firedAtS` and pushes *"Your calendar: <label>."* to self (topic
   overdue first (on the world's calendar, `DefaultCalendar.formatDate`),
   then wall entries by their next occurrence in their own zone, the past
   ones last; each with its `[id]`.
-- `calendar add <date> [<time>] <what> [--zone <iana>] [--every week]` — a
-  wall entry. A time needs `--zone`. Game-clock entries stay code-written
+- `calendar add <date> [<time>] <what> [--zone <iana>] [--every week]
+  [--remind <span>]` — a wall entry. A time needs `--zone`. Game-clock entries stay code-written
   (medicine); there is no game-date parser.
 - `calendar delete <id>`.
+- `calendar snooze [<span>]` — § Reminders.
 - `--as <path>` (verb-scoped) — whose calendar: an organization by its
   path (`/compact/executive/organization/prime-minister`) → `PressApi.calendarOf` / `amendCalendar`; a
   program by its record's (`/platform/programs/<name>`) →

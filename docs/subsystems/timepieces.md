@@ -3,9 +3,6 @@
 What tells a person the hour, what is wrong with it, and what else a thing on a wrist can say. The world's
 own clock is [time.md](./time.md)'s; nothing here is an authority on the time.
 
-⚠ **The Clock app's verbs — `timer`, `stopwatch`, `alarm` — and calendar reminders are not built.** The three
-things that time (§ *What times*) keep their state and nothing sets or rings them yet.
-
 ## Reading the hour — `Timekeeping`
 
 The world clock ([time.md](./time.md)) answers "what time is it"; **`Timekeeping`**
@@ -135,7 +132,7 @@ at her wrist.*), and the time it showed is not told.
 ## What times: a span, a run, an hour
 
 Reading the hour and measuring a span are two jobs, so three mixins sit beside `Timekeeping` and none of them
-is one. Each keeps its own entries, persisted; none arms anything or tells anybody.
+is one. Each keeps its own entries, persisted. How the end of one is told is its host's.
 
 | Mixin | keeps | in |
 |---|---|---|
@@ -143,8 +140,42 @@ is one. Each keeps its own entries, persisted; none arms anything or tells anybo
 | `StopwatchMixin` | one hand and its laps | real seconds, by the same read |
 | `AlarmMixin` | hours it is set for, once or daily | the game day |
 
-`Hourglass` is a timer of one `intervalS`, whatever it is asked for; `Stopwatch` a stopwatch and nothing else;
-`AlarmClock` one alarm on a movement, so it is as wrong as its hands.
+| host | is | tells you |
+|---|---|---|
+| `ClockApp` | all three, on a person's line | by whatever they carry (below) |
+| `Hourglass` | a timer of one `intervalS`, whatever it is asked for | nothing: sand makes no sound, so look at it |
+| `Stopwatch` | a stopwatch | by its hand |
+| `AlarmClock` | one alarm on a movement | a bell (`loudnessDb`, over a shout) to whoever is in earshot |
+
+⭐ **Every entry keeps its own moment**, because nothing scheduled outlives a restart: a timer the real instant it is
+due, an alarm the moment *on its host's own clock* (`alarmClockS`: the world's, or for a movement what its dial has
+counted). The host arms one wait for the next (`armAlarms`; the app's own for timers) when it is back in the world,
+and a moment that went by meanwhile is told then, once: an alarm for every day skips every day it missed. An
+alarm clock re-arms when it is wound, set or moved, at the pace it goes now, and one that will run down first arms
+nothing.
+
+## The three verbs
+
+`timer`, `stopwatch` and `alarm` (`platform/cmd/device/clock/`) are `Character`'s, not the app's, because a person
+with no clock at all may still ask. `TimekeeperControllerBase` finds what answers: the Clock on your line, when
+something you carry shows it, then the things in reach, the truest movement first. `with <timekeeper>` names one, and
+a phone or a watch that shows your line *is* your Clock.
+
+- A timer's span and a stopwatch's are **real** time. An alarm is an hour of the **game** day, by the clock it is
+  set on.
+- **With nothing to time it by you count in your head** (`Character.countOff`, a `CountingActivity` on the
+  attention). It is out by up to a fifth either way at no `awareness`, 3 % at the best, settled by who is counting and
+  the second they began: never drawn, so asking again does not improve it. Interrupted, it is lost.
+- An hourglass answers bare only for the span that is in it. Named, it runs what it has and says so.
+
+## Being told
+
+⭐ **The app owes it; the person's line tells it.** `HasLine.alert(notice)` picks one carrier that shows the line,
+one that is felt before one the room hears, and `LineCarrier.alert` does the telling
+([aether-devices.md](./aether-devices.md) § *How a carrier tells you*). Its answer is whether that reached anybody. While
+it did not (nobody connected, no carrier working, a silent screen and a sleeper), the app goes on owing it and tries
+again at `onReached`: the person came in, woke, acted, or readied a phone. That is also how one that came due while
+they were away arrives at their next login.
 
 ## The smartwatch
 
@@ -180,8 +211,10 @@ figure of a body is in the line, the card or the frame. Nothing in the game is d
 
 | Artifact | Path |
 |---|---|
-| `TimekeepingMixin` · `MechanicalMovementMixin` · `TimerMixin` · `StopwatchMixin` · `AlarmMixin` | `lib/time/` |
+| `TimekeepingMixin` · `MechanicalMovementMixin` · `TimerMixin` · `StopwatchMixin` · `AlarmMixin` · `CountingActivity` | `lib/time/` |
+| `ClockApp` | `platform/idea/`; its row `/platform/idea/app/clock`, its listing `apps/clock.yaml` |
 | `Time` (the value a dial reads) | `lib/time/Time.ts` |
 | `Watch` · `Wristwatch` · `AlarmClock` · `Hourglass` · `Stopwatch` · `Smartwatch` | `platform/thing/` |
 | `WindController` · `AdjustController` | `platform/idea/cmd/device/` |
+| the timer, stopwatch and alarm controllers | `platform/idea/cmd/device/clock/` |
 | `BodyReading` | `platform/idea/reading/` |

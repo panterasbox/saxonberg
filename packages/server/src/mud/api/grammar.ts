@@ -24,6 +24,8 @@ import {
 } from '../lib/description/NounPhrase';
 import { MixinApi } from './mixin';
 import { SecurityApi } from './security';
+import { CallSecurity } from '../lib/security/decorators';
+import { SecurityPolicies } from '../lib/security/SecurityPolicies';
 
 export type PronounKind = 'subj' | 'obj' | 'poss' | 'reflex';
 
@@ -634,6 +636,24 @@ export class GrammarApi {
     const hours = Math.round(s / 3600);
     if (hours < 48) return `about ${unit(hours, 'hour')}`;
     return `about ${unit(Math.round(s / 86_400), 'day')}`;
+  }
+
+  /**
+   * A span to the second, as a stopwatch or a timer says it: *"4 minutes"*,
+   * *"1 minute 12 seconds"*, *"1 hour 30 minutes"*, *"2 days"*. Digits, and
+   * the units that are nothing left out; *"0 seconds"* for none at all.
+   */
+  @CallSecurity(SecurityPolicies.Public)
+  static exactSpan(seconds: number): string {
+    const s = Math.max(0, Math.round(Number.isFinite(seconds) ? seconds : 0));
+    const parts = [
+      [Math.floor(s / 86_400), 'day'],
+      [Math.floor(s / 3600) % 24, 'hour'],
+      [Math.floor(s / 60) % 60, 'minute'],
+      [s % 60, 'second'],
+    ] as const;
+    const said = parts.filter(([n]) => n > 0).map(([n, unit]) => `${n} ${unit}${n === 1 ? '' : 's'}`);
+    return said.length === 0 ? '0 seconds' : said.join(' ');
   }
 
   /**

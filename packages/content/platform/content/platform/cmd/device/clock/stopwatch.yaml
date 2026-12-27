@@ -1,0 +1,44 @@
+verbs: [stopwatch]
+category: device
+controller: /platform/idea/cmd/device/clock/stopwatch/StopwatchController
+description: "See how long something takes"
+help: |
+  `stopwatch start` sets it going from nothing, `stopwatch lap` says how
+  long it has run and lets it run on, and `stopwatch stop` stops it.
+  Bare `stopwatch` says where it stands.
+
+  It counts real time, and it runs on the Clock, the app on your line.
+  `with` names another: `stopwatch start with "brass stopwatch"`.
+examples:
+  - cmd: stopwatch start
+    note: From nothing
+  - cmd: stopwatch lap
+    note: How long so far, and it runs on
+  - cmd: stopwatch stop
+    note: And what it stands at
+validators:
+  - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresAwake
+fallthrough: true
+args: &with
+  # `with <timekeeper>`: a thing that times, or what shows your Clock.
+  - name: timekeeper
+    type: object
+    required: false
+    prepositions: [with]
+    prepositionRequired: true
+    scope: ["~peers", "~person"]
+    requires: StopwatchMixin|LineCarrierMixin
+subcommands:
+  start:
+    controller: /platform/idea/cmd/device/clock/stopwatch/StopwatchStartController
+    description: "Set it going from nothing"
+    args: *with
+  stop:
+    controller: /platform/idea/cmd/device/clock/stopwatch/StopwatchStopController
+    description: "Stop it, and say what it stands at"
+    args: *with
+  lap:
+    controller: /platform/idea/cmd/device/clock/stopwatch/StopwatchLapController
+    description: "Say how long it has run, and let it run on"
+    args: *with

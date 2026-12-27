@@ -12,8 +12,15 @@
 
 import { CalendarAppMixin } from '../../lib/calendar/CalendarApp';
 import App from './App';
+import { MixinApi } from '../../api/mixin';
 import { TemplatePaths } from '../../lib/paths';
 
 export default class CalendarApp extends CalendarAppMixin(App) {
   static readonly TEMPLATE_PATH = TemplatePaths.calendarApp;
+
+  /** What came due while they were not there to be told is told now. */
+  override onReached(): void {
+    const person = this.getOperator();
+    if (person !== null && MixinApi.isCalendarKeeping(person)) person.tellDueCalendarEntries();
+  }
 }

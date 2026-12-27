@@ -1,0 +1,5 @@
+# `stopwatch lap`.
+facts:
+  span: text
+says: "Lap: {{ span }}."
+topic: act.deed

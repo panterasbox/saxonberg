@@ -19,7 +19,8 @@
  * hosts no apps — borne and working, it shows its bearer's line, every app
  * on it — and what arrives through it is READ off the screen
  * (`manifestsAs: read`, D9). It shows the line to a reader (a terminal) on
- * exactly the terms it tunes its bearer. It switches (`switch
+ * exactly the terms it tunes its bearer. It rings, buzzes or keeps quiet as
+ * its bearer has set it (`phone.alerts`). It switches (`switch
  * phone off`, `SwitchableMixin`), and it carries its maker's mark
  * (`BrandedMixin` — phone brands are corpos).
  *
@@ -35,7 +36,8 @@
 
 import Good from '../../lib/stuff/Good';
 import { AugmentMixin, type AugmentRefusal } from '../../lib/augmentation/Augment';
-import { LineCarrierMixin, type CarrierRefusal } from '../../lib/augmentation/LineCarrier';
+import { LineCarrierMixin, type CarrierRefusal, type LineAlert } from '../../lib/augmentation/LineCarrier';
+import { ShellApi } from '../../api/shell';
 import { SwitchableMixin } from '../../lib/boundary/Switchable';
 import { BrandedMixin } from '../../lib/corpo/Branded';
 import { BatteryMixin } from '../../lib/supply/Battery';
@@ -112,6 +114,12 @@ export default class Phone extends PhoneBase {
     const refusal = this.decideRefusal(bearer, at);
     this._refusalMemo = { at, where, refusal };
     return refusal;
+  }
+
+  /** As whoever bears it has set it: `phone.alerts`. */
+  override alertsFor(bearer: Stuff): LineAlert {
+    const said = ShellApi.resolveSetting<string>(bearer, 'phone.alerts');
+    return said === 'vibrate' ? 'felt' : said === 'silent' ? 'known' : 'sound';
   }
 
   /** A phone shows the line exactly when it tunes its bearer. */

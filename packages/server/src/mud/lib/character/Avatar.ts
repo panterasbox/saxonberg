@@ -1271,6 +1271,13 @@ export default abstract class Avatar extends AvatarBase {
     }
     // Whatever waited while you were gone (aether-devices D8).
     await this.flushHeld();
+    this.notifyAppsReached();
+  }
+
+  /** What tunes this person may have changed: their messages move, and an app that owes them something tries again. */
+  public override noticeTuning(): void {
+    super.noticeTuning();
+    this.notifyAppsReached();
   }
 
   /**

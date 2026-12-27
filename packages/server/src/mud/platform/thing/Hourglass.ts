@@ -1,7 +1,8 @@
 /**
  * Hourglass — sand that takes one length of time to fall, whoever asks and
  * whatever for. Turned over, it runs its interval; turned again before it is
- * through, it starts afresh.
+ * through, it starts afresh. Sand makes no sound: whoever wants to know
+ * whether it has run out looks at it.
  */
 
 import Good from '../../lib/stuff/Good';
@@ -29,9 +30,14 @@ export default class Hourglass extends HourglassBase {
     this.intervalS = value;
   }
 
+  /** It answers for its own span, and no other. */
+  override canTime(spanS: number): boolean {
+    return spanS === this.intervalS;
+  }
+
   /** The glass has one span in it, whatever was asked for. */
   override startTimer(_spanS: number, label: string): TimerEntry {
-    for (const was of this.timers()) this.cancelTimer(was.label);
+    this.timerEntries = [];
     return super.startTimer(this.intervalS, label);
   }
 

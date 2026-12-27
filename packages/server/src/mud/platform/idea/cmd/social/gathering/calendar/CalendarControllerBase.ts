@@ -47,6 +47,10 @@ export interface CalendarModel extends CommandModel {
   words?: string;
   zone?: string;
   every?: CalendarRepeat;
+  /** `calendar add --remind`: how long before it, real seconds. */
+  remind?: number;
+  /** `calendar snooze`: for how long, real seconds. */
+  span?: number;
   /** `calendar delete`'s entry id. */
   id?: string;
   /** `calendar follow` / `unfollow`'s holder, by path or by name. */

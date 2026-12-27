@@ -11,6 +11,7 @@ import '../../../../../../../../test-bootstrap';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import CalendarController from '../CalendarController';
 import CalendarAddController from '../CalendarAddController';
+import CalendarSnoozeController from '../CalendarSnoozeController';
 import CalendarDeleteController from '../CalendarDeleteController';
 import type { CalendarModel, CalendarControllerBase } from '../CalendarControllerBase';
 import { PressApi } from '../../../../../../../api/press';
@@ -75,6 +76,8 @@ describe('the calendar controllers', () => {
     const ctrl: CalendarControllerBase =
       model.subcommand === 'add'
         ? makeStuff(() => new CalendarAddController())
+        : model.subcommand === 'snooze'
+          ? makeStuff(() => new CalendarSnoozeController())
         : model.subcommand === 'delete'
           ? makeStuff(() => new CalendarDeleteController())
           : model.subcommand === 'follow'
@@ -100,6 +103,25 @@ describe('the calendar controllers', () => {
     vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code) => ({ line: Mml.text(code), topic: 'shell.result' }));
     await run({});
     expect(output.some((o) => o.includes(`The show [${entry.getId()}]`))).toBe(true);
+  });
+
+  it('⭐ with a reminder, it says what was added and when you will be told; the last one is snoozed; nobody but you is reminded', async () => {
+    const rows: [string, unknown][] = [];
+    vi.spyOn(CommandApi, 'wordReason').mockImplementation(async (code, facts) => (rows.push([code, facts]), { line: Mml.text(code), topic: 'act.deed' }));
+    await run({ subcommand: 'snooze', span: 600 });
+    expect(refusedWith()).toBe('calendar-nothing-to-snooze');
+    await run({ subcommand: 'add', date: '2027-01-02', words: '10:00 The show', zone: 'UTC', remind: 1800 });
+    expect(rows).toEqual([
+      ['calendar-reminder-added', { label: 'The show', day: 'Saturday the 2nd of January', time: '10:00', span: '30 minutes' }],
+    ]);
+    const entry = keeper.getCalendarEntries()[0]!;
+    expect(entry.remindS).toBe(1800);
+    entry.remindedAtMs = 1;
+    await run({ subcommand: 'snooze', span: 600 });
+    expect(rows.at(-1)).toEqual(['calendar-snoozed', { span: '10 minutes' }]);
+    expect(keeper.getCalendarEntries()[0]!.snoozedUntilMs).toBeGreaterThan(0);
+    await run({ subcommand: 'add', as: ORG, date: '2027-01-02', words: 'x', remind: 1800 });
+    expect(refusedWith()).toBe('calendar-reminds-its-keeper');
   });
 
   it('each bad part is refused by its row and nothing is stored', async () => {

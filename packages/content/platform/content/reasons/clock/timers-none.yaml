@@ -1,0 +1,4 @@
+# Bare `timer`, or `timer cancel`, with none running.
+facts: {}
+says: "No timers running."
+topic: shell.result

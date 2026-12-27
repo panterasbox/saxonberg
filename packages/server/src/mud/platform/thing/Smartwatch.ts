@@ -14,7 +14,7 @@
 
 import Good from '../../lib/stuff/Good';
 import { AugmentMixin, type AugmentRefusal } from '../../lib/augmentation/Augment';
-import { LineCarrierMixin, type CarrierRefusal } from '../../lib/augmentation/LineCarrier';
+import { LineCarrierMixin, type CarrierRefusal, type LineAlert } from '../../lib/augmentation/LineCarrier';
 import { BatteryMixin } from '../../lib/supply/Battery';
 import { ReservedMixin } from '../../lib/reserve/Reserved';
 import { ToolMixin } from '../../lib/craft/Tool';
@@ -55,6 +55,11 @@ export default class Smartwatch extends SmartwatchBase {
   /** It shows the line exactly when it tunes its wearer. */
   override lineRefusalFor(_bearer: Stuff, _reader: Stuff | null): CarrierRefusal | null {
     return this.conferralRefusal();
+  }
+
+  /** What it has to say to its wearer is a tap nobody else notices. */
+  override alertsFor(_bearer: Stuff): LineAlert {
+    return 'felt';
   }
 
   /** The hour, exactly; nothing on a dark screen. */

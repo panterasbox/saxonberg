@@ -67,6 +67,21 @@ import { TemplatePaths } from '../paths';
 import { Postures } from '../slot/Postured';
 import type { RestReason, SleepAnswer, WakeCause } from '../vitals/Vitals';
 import type { MarkupAugmenter } from '../../api/mml';
+import type { CommandContributions } from '../../api/command';
+import type { CompetenceBandName } from '../advancement/CompetenceBand';
+import { Seeded } from '../Seeded';
+import { CountingActivity } from '../time/CountingActivity';
+import { SchedulerApi, type StartResult } from '../../api/scheduler';
+import { WorldClockApi } from '../../api/worldclock';
+
+/** How far out a count in the head may be, as a share of what is counted. */
+const COUNT_OUT_BY: Readonly<Record<CompetenceBandName, number>> = {
+  untrained: 0.2,
+  novice: 0.15,
+  competent: 0.1,
+  proficient: 0.06,
+  expert: 0.03,
+};
 
 // Compose the PERSON mixins on top of the `Actor` rung.
 //
@@ -264,6 +279,13 @@ export abstract class Character extends CharacterBase {
     _domicileAddress: { persistent: true },
   };
 
+  /** Anybody may ask for the time to be kept, with a clock or without. */
+  static commandContributions: CommandContributions = {
+    self: ['platform/cmd/device/clock/timer.yaml', 'platform/cmd/device/clock/stopwatch.yaml', 'platform/cmd/device/clock/alarm.yaml'],
+    peers: [],
+    environment: [],
+  };
+
   /**
    * ⭐⭐ **Put these garments on.** Clone each template path, move it
    * onto this body, and occupy the slots its own `slotClaim` names for
@@ -344,6 +366,21 @@ export abstract class Character extends CharacterBase {
       }
     }
     return worn;
+  }
+
+  /**
+   * ⭐ Count `spanS` real seconds off in your head, with nothing to time it
+   * by. It is out by up to a fifth, one way or the other, and by less the
+   * more this person notices (`awareness`); which way, and by how much, was
+   * settled when they began. The answer is the scheduler's: whether they
+   * could give their mind to it.
+   */
+  public async countOff(spanS: number): Promise<StartResult> {
+    const band = await this.competenceBandFor('awareness');
+    const nowS = Math.floor(WorldClockApi.getNow().rawValue());
+    const lean = 2 * Seeded.unit(Seeded.ofString(this.bornKey()), nowS) - 1;
+    const countedS = spanS * (1 + lean * COUNT_OUT_BY[band]);
+    return SchedulerApi.start(new CountingActivity(this, spanS, WorldClockApi.toGameSeconds(countedS) * 1000));
   }
 
   public getDomicileAddress(): string | null {

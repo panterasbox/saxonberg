@@ -1,0 +1,5 @@
+# The Clock — a timer, a stopwatch and an alarm, on every line by the default
+# loadout. What is set lives on the app, so uninstalling it forgets it all.
+class: /platform/idea/ClockApp
+data:
+  appName: Clock

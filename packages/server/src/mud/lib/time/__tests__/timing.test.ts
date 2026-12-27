@@ -5,13 +5,15 @@
  */
 
 import '../../../../test-bootstrap';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Hourglass from '../../../platform/thing/Hourglass';
 import StopwatchThing from '../../../platform/thing/Stopwatch';
 import AlarmClock from '../../../platform/thing/AlarmClock';
 import { Time } from '../Time';
 import { MixinApi } from '../../../api/mixin';
+import { EventApi } from '../../../api/event';
 import { WorldClockApi } from '../../../api/worldclock';
+import { Quantity } from '../../quantity';
 import { makeStuff } from '../../security/__tests__/test-setup';
 
 /** The real instant, as the world's clock reads it. */
@@ -20,7 +22,10 @@ beforeEach(() => {
   nowMs = 1_000_000;
   WorldClockApi._resetForTesting();
   WorldClockApi._setNowProviderForTesting(() => nowMs);
+  // A wait on the world's clock watches for its host going; nothing here does.
+  vi.spyOn(EventApi, 'on').mockReturnValue({ cancel: () => {}, unsubscribe: () => {} } as never);
 });
+afterEach(() => vi.restoreAllMocks());
 
 describe('an hourglass', () => {
   const glass = (): Hourglass => {
@@ -96,5 +101,77 @@ describe('an alarm clock', () => {
       [false, true, false, false],
       [false, false, true, true],
     ]);
+  });
+});
+
+describe('an alarm clock goes off by its own hands', () => {
+  /** Real ms to a game second of the world's clock. */
+  const gameS = (s: number): number => WorldClockApi.toRealSeconds(s) * 1000;
+  let rung: string[];
+  const clock = (): AlarmClock => {
+    const c = makeStuff(() => new AlarmClock());
+    c.setShortDescription('alarm clock');
+    c.beatSign = 1;
+    c.setTime(6 * 60);
+    vi.spyOn(c, 'emit').mockImplementation((o) => void rung.push(`${o.description} (${o.db})`));
+    return c;
+  };
+  beforeEach(() => {
+    rung = [];
+  });
+
+  it('once is once; every day is every day; and it says so to whoever hears', () => {
+    const c = clock();
+    c.setAlarm(Time.parse('07:00'), '', false);
+    c.armAlarms();
+    expect(rung, 'not yet').toEqual([]);
+    nowMs += gameS(3_601);
+    c.armAlarms();
+    expect(rung).toEqual(['an alarm clock clangs (95)']);
+    expect(c.alarms()).toEqual([]);
+    c.setAlarm(Time.parse('08:00'), '', true);
+    nowMs += gameS(3_600);
+    c.armAlarms();
+    c.armAlarms();
+    expect(rung).toHaveLength(2);
+    expect(c.alarms()).toHaveLength(1);
+  });
+
+  it('kept over days nobody came by, one set for every day goes off once, not once a day', () => {
+    const c = clock();
+    c.setAlarm(Time.parse('07:00'), '', true);
+    const kept = JSON.parse(JSON.stringify(c.alarmEntries)) as typeof c.alarmEntries;
+    const again = clock();
+    again.alarmEntries = kept;
+    nowMs += gameS(40 * 3_600);
+    again.armAlarms();
+    again.armAlarms();
+    expect(rung).toHaveLength(1);
+    expect(again.alarms().map((a) => a.at.format())).toEqual(['07:00']);
+  });
+
+  it('one that runs fast comes to its hour early, and one that will run down first never does', () => {
+    const c = clock();
+    const true7 = 25 * 3_600;
+    expect(c.gameSecondsUntil(6 * 3_600 + true7)).toBeCloseTo(true7, 0);
+    c.beatError = 3_600;
+    expect(c.gameSecondsUntil(6 * 3_600 + true7)!).toBeLessThan(true7 - 600);
+    c.adjustReserve('mainspring', Quantity.of(-150_000, 's'));
+    expect(c.gameSecondsUntil(6 * 3_600 + true7)).toBeNull();
+    c.wind();
+    expect(c.gameSecondsUntil(6 * 3_600 + true7)).not.toBeNull();
+  });
+
+  it('its hands moved past the hour, the bell waits for the next time they come round', () => {
+    const c = clock();
+    c.setAlarm(Time.parse('07:00'), '', false);
+    c.setTime(8 * 60);
+    nowMs += gameS(3_600);
+    c.armAlarms();
+    expect(rung).toEqual([]);
+    c.setTime(6 * 60 + 59);
+    nowMs += gameS(61);
+    c.armAlarms();
+    expect(rung).toHaveLength(1);
   });
 });

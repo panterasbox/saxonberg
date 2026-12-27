@@ -18,6 +18,7 @@
 import { Refusal } from '../errors';
 import { WallTime } from '../time/WallTime';
 import { SecurityApi } from '../../api/security';
+import { WorldClockApi } from '../../api/worldclock';
 import {
   CalendarEntry,
   type CalendarEntryStored,
@@ -33,6 +34,8 @@ export interface CalendarWords {
   /** The IANA zone a time is told in — required with a time. */
   zone?: string;
   every?: CalendarRepeat;
+  /** Remind its keeper this long before, real seconds. */
+  remindS?: number;
   /** Provenance (`'calendar'` for the verb). */
   source: string;
 }
@@ -114,6 +117,7 @@ export class Agenda {
       ...(moment.isTimed() ? { at: moment.at } : {}),
       ...(moment.zone.length > 0 ? { zone: moment.zone } : {}),
       ...(words.every ? { every: words.every } : {}),
+      ...(words.remindS !== undefined ? { remindS: words.remindS, remindFromMs: WorldClockApi.wallNowMs() } : {}),
     });
     return { agenda: this.with(entry), entry };
   }
@@ -125,6 +129,15 @@ export class Agenda {
    */
   applying(change: CalendarChange, addedAtS: number): Agenda {
     return change.kind === 'add' ? this.adding(change.words, addedAtS).agenda : this.without(change.id);
+  }
+
+  /** The entry its keeper was reminded of last, or `null` when none has. */
+  lastReminded(): CalendarEntry | null {
+    let last: CalendarEntry | null = null;
+    for (const entry of this.getEntries()) {
+      if ((entry.getRemindedAtMs() ?? 0) > (last?.getRemindedAtMs() ?? 0)) last = entry;
+    }
+    return last;
   }
 
   /** This agenda without the entry `id`; throws `calendar-no-such-entry`. */

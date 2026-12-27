@@ -80,6 +80,15 @@ export interface AetherHosted {
    *   Default: nothing.
    */
   onClientFact(key: string): void;
+  /**
+   * The person may be reachable now where they were not: they came in, woke,
+   * finished an act, or a carrier of theirs was readied, switched or charged.
+   * An app that owes them something tries again.
+   *
+   * @hook Raised by the host ({@link AetherHost.notifyAppsReached}), often:
+   *   an override with nothing owed returns at once. Default: nothing.
+   */
+  onReached(): void;
 }
 
 export function AetherHostedMixin<TBase extends MixinConstructor<Stuff>>(
@@ -138,6 +147,9 @@ export function AetherHostedMixin<TBase extends MixinConstructor<Stuff>>(
 
     /** See {@link AetherHosted.onClientFact}. Default: not listening. */
     onClientFact(_key: string): void {}
+
+    /** See {@link AetherHosted.onReached}. Default: nothing owed. */
+    onReached(): void {}
 
     /**
      * R2.x live-ref cleanup. If this update is destructed directly

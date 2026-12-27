@@ -9,6 +9,8 @@ import { WorldClockApi } from '../../api/worldclock';
 
 export interface Stopwatch {
   isStopwatchRunning(): boolean;
+  /** Stopped, and with nothing on it. */
+  isStopwatchAtZero(): boolean;
   /** How long it has run since it was last at zero, real seconds. */
   stopwatchSeconds(): number;
   /** The laps marked this run, real seconds since the start, oldest first. */
@@ -40,6 +42,10 @@ export function StopwatchMixin<TBase extends MixinConstructor>(Base: TBase) {
 
     isStopwatchRunning(): boolean {
       return this.stopwatchFromMs > 0;
+    }
+
+    isStopwatchAtZero(): boolean {
+      return !this.isStopwatchRunning() && this.stopwatchRanS === 0;
     }
 
     stopwatchSeconds(): number {

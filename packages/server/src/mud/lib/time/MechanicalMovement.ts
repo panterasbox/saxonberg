@@ -101,6 +101,8 @@ export interface MechanicalMovement {
    * how worn, and whether somebody is wearing it.
    */
   rateNow(): number;
+  /** Which of two keeps the worse time as they go now, fast or slow. */
+  isFurtherOutThan(other: MechanicalMovement): boolean;
 }
 
 export function MechanicalMovementMixin<TBase extends MixinConstructor>(
@@ -188,6 +190,10 @@ export function MechanicalMovementMixin<TBase extends MixinConstructor>(
 
     public rateNow(): number {
       return this.rateAt(this.temperatureOver(null));
+    }
+
+    public isFurtherOutThan(other: MechanicalMovement): boolean {
+      return Math.abs(this.rateNow() - 1) > Math.abs(other.rateNow() - 1);
     }
 
     /** The rate at one temperature of its own, K; everything else as it stands. */

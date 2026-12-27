@@ -15,9 +15,9 @@
  *   - **`wall`** — `on` (a civil date), optionally `at` (`HH:MM`) and the
  *     IANA `zone` it is told in: a moment in the visitor's real week
  *     (D16, {@link WallTime}). The show and the Office's dated events are
- *     on this clock. Nothing in the fiction reads it, and it never pings —
- *     there is no wall-clock scheduler, and an organization's calendar has
- *     nobody to ping.
+ *     on this clock. Nothing in the fiction reads it. It says nothing when
+ *     it comes unless it carries a **reminder** (`remindS`), and only a
+ *     person's own calendar takes one: an organization has nobody to remind.
  *
  * ⭐ `every: 'week'` repeats a wall entry on the weekday of its `on` date,
  * **starting** on that date — *the show returns Jan 2, weekly* is one
@@ -66,6 +66,14 @@ export interface CalendarEntryStored {
   zone?: string;
   /** Repeats (wall entries only). */
   every?: CalendarRepeat;
+  /** How long before each occurrence its keeper asked to be told, real seconds. */
+  remindS?: number;
+  /** When it was written, wall-clock ms; no reminder is owed from before it. */
+  remindFromMs?: number;
+  /** When it last reminded its keeper, wall-clock ms. */
+  remindedAtMs?: number;
+  /** Put off till then, wall-clock ms. */
+  snoozedUntilMs?: number;
 }
 
 const WEEK_MS = 7 * 86_400_000;
@@ -198,6 +206,57 @@ export class CalendarEntry {
       return `${days}${time ? ` at ${time}` : ''}, from ${moment.on}`;
     }
     return time ? `${moment.on} ${time}` : moment.on;
+  }
+
+  /** How long before it its keeper asked to be told, real seconds, or `null`. */
+  getReminderS(): number | null {
+    return this.data.remindS ?? null;
+  }
+
+  /** When it last reminded its keeper, wall-clock ms, or `null`. */
+  getRemindedAtMs(): number | null {
+    return this.data.remindedAtMs ?? null;
+  }
+
+  /**
+   * ⭐ When this entry is next to remind its keeper, wall-clock ms, or `null`
+   * for never: when it was put off till, else its span before the first
+   * occurrence they have not been told of. It may be past, and is then owed —
+   * once, however many weeks of it went by.
+   */
+  nextReminderMs(): number | null {
+    const snoozed = this.data.snoozedUntilMs ?? null;
+    const asked = this.askedReminderMs();
+    if (snoozed === null || asked === null) return snoozed ?? asked;
+    return Math.min(snoozed, asked);
+  }
+
+  private askedReminderMs(): number | null {
+    if (this.data.remindS === undefined) return null;
+    const aheadMs = this.data.remindS * 1000;
+    const told = this.data.remindedAtMs;
+    let next = this.occurrenceAfter(told ?? this.data.remindFromMs ?? 0);
+    while (next !== null && told !== undefined && next.startMs() - aheadMs <= told) {
+      next = this.getRepeat() === 'week' ? next.plusDays(7) : null;
+    }
+    return next === null ? null : next.startMs() - aheadMs;
+  }
+
+  /** How long until the occurrence a reminder at `nowMs` is about, real seconds; `null` once it has begun, and for a game entry. */
+  leadS(nowMs: number): number | null {
+    const next = this.occurrenceAfter(nowMs)?.startMs() ?? null;
+    return next !== null && next > nowMs && next - nowMs <= (this.data.remindS ?? 0) * 1000 ? (next - nowMs) / 1000 : null;
+  }
+
+  /** The same entry, its keeper told of it at `nowMs`. */
+  remindedAt(nowMs: number): CalendarEntry {
+    const { snoozedUntilMs: _done, ...rest } = this.data;
+    return new CalendarEntry({ ...rest, remindedAtMs: nowMs });
+  }
+
+  /** The same entry, put off till `untilMs`. */
+  snoozedUntil(untilMs: number): CalendarEntry {
+    return new CalendarEntry({ ...this.data, snoozedUntilMs: untilMs });
   }
 
   /** The stored shape. */

@@ -8,9 +8,9 @@
  */
 
 import { describe as suite, it, expect, afterAll } from 'vitest';
-import { Session, advanceLiving, advanceToHour, advanceWorldClock, declareFile, dress, uniqueHandle, expectOk, fundedAccount, hand, measure, plain, restartWorld, storedRows, worldClockNow, type Measured } from '../src/harness';
+import { Session, advanceLiving, advanceToHour, advanceWallClock, advanceWorldClock, declareFile, dress, uniqueHandle, expectOk, fundedAccount, hand, measure, plain, restartWorld, storedRows, wallClockNow, worldClockNow, type Measured } from '../src/harness';
 
-export const DIRTY_REASON = 'buys and orders shoes, hands clothes and a watch into the world, states players\' sizes, sets the hour, the weather, the air and the light, stages a species, breaks a bottle, and restarts the world';
+export const DIRTY_REASON = 'moves the real clock, buys and orders shoes, hands clothes and a watch into the world, states players\' sizes, sets the hour, the weather, the air and the light, stages a species, breaks a bottle, and restarts the world';
 
 declareFile({
   file: 'wearables.dirty.wire.test.ts',
@@ -1196,6 +1196,221 @@ suite('⭐⭐ steps 23, 24, and the watches of 25 — what a wrist wears', () =>
     expect(squash(await other.prose('measure body')), 'a bare wrist').toMatch(NOTHING_READS);
     expectOk(await s.cmd('testharness light clear'));
   }, 300_000);
+});
+
+// ───────────────────────── the Clock and the calendar ─────────────────────────
+
+suite('⭐⭐ steps 19, 20, 21, 22, and the timers and alarms of 25 — the Clock', () => {
+  let s: Session;
+  let other: Session;
+  let wiz: Session;
+  const HOURGLASS = '/world/testbed/thing/timepiece/hourglass';
+  const ALARM_CLOCK = '/world/testbed/thing/timepiece/alarm-clock';
+  const MECHANICAL = '/world/testbed/thing/timepiece/stopwatch';
+
+  const say = async (who: Session, line: string): Promise<string> => squash(await who.prose(line));
+  /** Real time goes by, they do something, and everything they were told. */
+  const after = async (who: Session, span: string): Promise<string> => {
+    await who.drainProse();
+    await advanceWallClock(span);
+    expectOk(await who.cmd('look me'));
+    return squash(await who.listen(500, { sinceDrain: true }));
+  };
+  const asleep = async (who: Session): Promise<boolean> => ev<boolean>(wiz, `${byId(await idOf(who))}.isSleeping()`);
+
+  it('19: a timer is told when it runs out, by itself and to nobody else; it is listed and cancelled; with nothing to time by, you count', async () => {
+    s = await player('wear-timer', COBBLER);
+    other = await player('wear-beside', COBBLER);
+    wiz = await Session.open(uniqueHandle('wear-wiz'), { startLocation: COBBLER, wizard: true, committees: [TESTBED] });
+    open.push(wiz);
+    expectOk(await s.cmd('testharness light lit'));
+    await dress(s);
+    await dress(other);
+
+    expect(await say(s, 'timer')).toBe('No timers running.');
+    expect(await say(s, 'timer 4m tea')).toBe('Timer set: tea, 4 minutes.');
+    await advanceWallClock('2 minutes');
+    expect(await say(s, 'timer')).toMatch(/^tea: (2 minutes|1 minute \d+ seconds?) left\.$/);
+    expect(await say(s, 'timer cancel tea')).toBe('Timer cancelled: tea.');
+    expect(await say(s, 'timer')).toBe('No timers running.');
+
+    await say(s, 'timer 4m tea');
+    await other.drainProse();
+    const told = await after(s, '4 minutes');
+    console.log(`19: ${told}`);
+    expect(told).toMatch(/Your phone chimes: tea\./);
+    expect(squash(await other.listen(300, { sinceDrain: true })), 'nobody else').not.toMatch(/phone|chimes|tea/);
+    expect(await say(s, 'timer')).toBe('No timers running.');
+    expect(await after(s, '10 minutes'), 'once').not.toMatch(/chimes/);
+
+    // …and by itself, with nobody lifting a finger.
+    expect(await say(s, 'timer 3s egg')).toBe('Timer set: egg, 3 seconds.');
+    await s.drainProse();
+    expect(squash(await s.listen(6_000))).toMatch(/^Your phone chimes: egg\.$/);
+
+    await hand(s, HOURGLASS);
+    expect(await say(s, 'timer 4m tea with hourglass'), 'it has one length in it').toBe('Timer set: tea, 10 minutes.');
+    expect(await seen(s, 'hourglass')).toMatch(/The sand is running\.$/);
+    expect(await after(s, '10 minutes'), 'sand makes no sound').not.toMatch(/tea/);
+    expect(await seen(s, 'hourglass')).not.toMatch(/The sand is running/);
+    expectOk(await s.cmd('drop hourglass'));
+    expectOk(await s.cmd('testharness vanish hourglass'));
+
+    // Nothing that shows the Clock, and nothing that times.
+    expectOk(await s.cmd('switch phone off'));
+    expect(await say(s, 'alarm 07:00')).toBe('You have nothing to keep time with.');
+    expect(await say(s, 'stopwatch start')).toBe('You have nothing to keep time with.');
+    expect(await say(s, 'timer 10m')).toBe('You start counting.');
+    await s.drainProse();
+    // Ten real minutes is 42.5 of the game's; a count is out by a fifth at most.
+    await advanceWorldClock('33 minutes');
+    expect(squash(await s.listen(500, { sinceDrain: true }))).not.toMatch(/you reckon/);
+    await advanceWorldClock('19 minutes');
+    const reckoned = squash(await s.listen(1_000, { sinceDrain: true }));
+    console.log(`19: ${reckoned}`);
+    expect(reckoned).toMatch(/About ten minutes have gone by, you reckon\./);
+    expectOk(await s.cmd('switch phone on'));
+  }, 600_000);
+
+  it('20: a stopwatch, on the phone and in the hand', async () => {
+    expect(await say(s, 'stopwatch')).toBe('The stopwatch is stopped at zero.');
+    expect(await say(s, 'stopwatch start')).toBe('The stopwatch is running.');
+    await advanceWallClock('70 seconds');
+    expect(await say(s, 'stopwatch lap')).toMatch(/^Lap: 1 minute 1\d seconds\.$/);
+    expect(await say(s, 'stopwatch')).toMatch(/^Running: 1 minute [12]\d seconds\.$/);
+    await advanceWallClock('140 seconds');
+    const stopped = await say(s, 'stopwatch stop');
+    expect(stopped).toMatch(/^Stopped at 3 minutes [34]\d seconds\.$/);
+    await advanceWallClock('1 hour');
+    expect(await say(s, 'stopwatch')).toBe(stopped);
+    await hand(s, MECHANICAL);
+    expect(await say(s, 'stopwatch start with stopwatch')).toBe('The stopwatch is running.');
+    expect(await say(s, 'stopwatch stop with phone'), 'the phone\'s is another').toBe(stopped);
+    expect(await say(s, 'stopwatch stop')).toMatch(/^Stopped at \d+ seconds?\.$/);
+  }, 300_000);
+
+  it('22: a reminder, half an hour before; snoozed, again; an entry with none says nothing', async () => {
+    // The next whole minute at least 40 minutes off, in the world's real time.
+    const start = new Date(Math.ceil(((await wallClockNow()) + 40 * 60_000) / 60_000) * 60_000);
+    const iso = start.toISOString();
+    const day = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(start);
+    const month = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' }).format(start);
+    const added = await say(s, `calendar add ${iso.slice(0, 10)} ${iso.slice(11, 16)} The show --zone UTC --remind 30m`);
+    console.log(`22: ${added}`);
+    expect(added).toMatch(new RegExp(`^Added: The show, ${day} the \\d+(st|nd|rd|th) of ${month} at ${iso.slice(11, 16)} — reminder 30 minutes before\\.$`));
+    expect(await say(s, 'calendar snooze'), 'nothing yet').not.toMatch(/Reminded again/);
+    expect(await say(s, `calendar add ${iso.slice(0, 10)} ${iso.slice(11, 16)} A quiet one --zone UTC`)).toMatch(/^Added to your calendar: /);
+    expect(await after(s, '5 minutes'), 'not yet').not.toMatch(/Your calendar:/);
+    const told = await after(s, '7 minutes');
+    console.log(`22: ${told}`);
+    expect(told).toMatch(/Your calendar: The show, in (28|29|30) minutes\./);
+    expect(told).not.toMatch(/quiet/);
+    expect(await say(s, 'calendar snooze')).toBe('Reminded again in 10 minutes.');
+    expect(await after(s, '5 minutes')).not.toMatch(/Your calendar:/);
+    const again = await after(s, '5 minutes');
+    console.log(`22: ${again}`);
+    expect(again).toMatch(/Your calendar: The show, in (18|19|20) minutes\./);
+    const past = await after(s, '1 hour');
+    expect(past, 'and that is all').not.toMatch(/Your calendar:/);
+  }, 300_000);
+
+  it('21: an alarm rings and wakes the room; set to vibrate, or tapped by a watch, it wakes one', async () => {
+    /** Both turn in; an hour on, an alarm of `s`'s has gone off. */
+    const night = async (): Promise<{ hour: string; mine: string; theirs: string }> => {
+      const hour = hhmm((await trueMinute()) + 40);
+      const line = await say(s, `alarm ${hour}`);
+      expect(line).toBe(`Alarm set for ${hour}.`);
+      for (const who of [s, other]) {
+        await who.cmd('lie');
+        expectOk(await who.cmd('sleep'));
+        await who.drainProse();
+      }
+      expect([await asleep(s), await asleep(other)]).toEqual([true, true]);
+      await advanceWorldClock('42 minutes');
+      const [mine, theirs] = [squash(await s.listen(1_000, { sinceDrain: true })), squash(await other.listen(300, { sinceDrain: true }))];
+      console.log(`21, ${hour}: «${mine}» «${theirs}»`);
+      return { hour, mine, theirs };
+    };
+    const up = async (): Promise<void> => {
+      for (const who of [s, other]) {
+        await who.cmd('wake');
+        await who.cmd('stand');
+      }
+    };
+    await up();
+    const aloud = await night();
+    expect(aloud.mine).toMatch(new RegExp(`Your phone rings: ${aloud.hour}\\. You wake\\.`));
+    expect(aloud.theirs).toMatch(/A phone rings\./);
+    expect([await asleep(s), await asleep(other)], 'the room').toEqual([false, false]);
+    expect(await say(s, 'alarm'), 'once').toBe('No alarms set.');
+    await up();
+
+    expectOk(await s.cmd('settings set phone.alerts vibrate'));
+    const felt = await night();
+    expect(felt.mine).toMatch(/You wake\./);
+    expect(felt.mine).not.toMatch(/rings/);
+    expect(felt.theirs).not.toMatch(/phone|rings/);
+    expect([await asleep(s), await asleep(other)], 'only them').toEqual([false, true]);
+    await up();
+    expectOk(await s.cmd('settings set phone.alerts aloud'));
+
+    await hand(s, SMARTWATCH);
+    expect(await dressing(s, 'wear smartwatch')).toMatch(/on your left wrist\.$/);
+    const tapped = await night();
+    expect(tapped.mine).toMatch(new RegExp(`Your watch taps at your wrist: ${tapped.hour}\\. You wake\\.`));
+    expect(tapped.theirs, 'nothing').not.toMatch(/phone|watch|taps|rings/);
+    expect([await asleep(s), await asleep(other)], 'only them').toEqual([false, true]);
+    await up();
+    expectOk(await s.cmd('remove smartwatch'));
+    await s.listen(300);
+
+    // The bell on a clock of its own, by its own hands.
+    await hand(s, ALARM_CLOCK);
+    expectOk(await s.cmd('wind bell'));
+    expectOk(await s.cmd('adjust bell 06:30'));
+    expect(await say(s, 'alarm 07:00 with bell')).toBe('Alarm set for 07:00.');
+    expect(await seen(s, 'bell')).toMatch(/It is set for 07:00\.$/);
+    expectOk(await s.cmd('drop bell'));
+    await other.cmd('lie');
+    expectOk(await other.cmd('sleep'));
+    await other.drainProse();
+    await s.drainProse();
+    await advanceWorldClock('32 minutes');
+    const rang = [squash(await s.listen(500, { sinceDrain: true })), squash(await other.listen(300, { sinceDrain: true }))];
+    console.log(`21, the bell: ${JSON.stringify(rang)}`);
+    for (const heard of rang) expect(heard).toMatch(/An alarm clock clangs\./);
+    expect(await asleep(other)).toBe(false);
+    await up();
+  }, 900_000);
+
+  it('25: timers and alarms are still set after a restart; what came meanwhile is told at the next login, once', async () => {
+    expect(await say(s, 'alarm 07:00 --every day')).toBe('Alarm set for 07:00, every day.');
+    expect(await say(s, 'alarm cancel 08:00')).toBe('You have no alarm at 08:00.');
+    expect(await say(s, 'timer 90s toast')).toBe('Timer set: toast, 1 minute 30 seconds.');
+    expect(await say(s, 'timer 5h bread')).toBe('Timer set: bread, 5 hours.');
+    const name = s.handle;
+    for (const x of [s, other, wiz]) x.close();
+    await restartWorld();
+    await advanceWallClock('2 minutes');
+    s = await Session.open(name, { startLocation: COBBLER });
+    open.push(s);
+    const told = squash(`${s.entered()} ${await s.listen(3_000, { sinceDrain: true })}`);
+    console.log(`25: ${told.slice(-300)}`);
+    expect(told.match(/Your phone chimes: toast\./g), 'once').toHaveLength(1);
+    expect(await say(s, 'timer')).toMatch(/^bread: 4 hours \d+ minutes( \d+ seconds?)? left\.$/);
+    expect(await say(s, 'alarm')).toBe('Alarm set for 07:00, every day.');
+    await s.drainProse();
+    expectOk(await s.cmd('look me'));
+    expect(squash(await s.listen(500, { sinceDrain: true })), 'and not again').not.toMatch(/toast/);
+
+    expect(await say(s, 'alarm cancel 07:00')).toBe('Alarm cancelled: 07:00.');
+    expect(await say(s, 'alarm')).toBe('No alarms set.');
+    // Off the line, it takes what was set with it.
+    expectOk(await s.cmd('apps uninstall clock'));
+    expect(await say(s, 'alarm')).toBe('You have nothing to keep time with.');
+    expectOk(await s.cmd('apps install clock'));
+    expect(await say(s, 'timer')).toBe('No timers running.');
+  }, 1_200_000);
 });
 
 // Last: nothing after it needs the day back, and a jump of most of a day is minutes of settling.

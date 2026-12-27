@@ -1,0 +1,5 @@
+# `timer cancel`: what it was for, or how long it was when it was for nothing said.
+facts:
+  what: text
+says: "Timer cancelled: {{ what }}."
+topic: act.deed

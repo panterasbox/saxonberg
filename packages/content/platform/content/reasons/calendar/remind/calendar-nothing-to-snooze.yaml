@@ -1,0 +1,4 @@
+# `calendar snooze` when nothing on your calendar has reminded you yet.
+facts: {}
+says: "Nothing has reminded you yet."
+topic: act.deed

@@ -1,0 +1,67 @@
+verbs: [timer]
+category: device
+controller: /platform/idea/cmd/device/clock/TimerController
+description: "Be told when a length of real time has gone by"
+help: |
+  `timer 4m tea` tells you when four minutes have gone by, and what for;
+  bare `timer` says what is running and how long each has left. `timer
+  cancel tea` stops that one, and `timer cancel` the one nearest its end.
+
+  The time is real time, not the game's: four minutes is four minutes at
+  your keyboard. A timer runs while you are away, and one that ran out
+  meanwhile tells you when you come back.
+
+  It runs on the Clock, the app on your line, through whatever you carry
+  that shows it. `with` names something else: `timer 10m with hourglass`
+  turns the glass, which has one length of time in it and makes no sound.
+  With nothing to time it by you count in your head, and you will be out
+  by some, less the more you notice.
+
+  How your phone tells you is the setting `phone.alerts`: `aloud`,
+  `vibrate` or `silent`.
+examples:
+  - cmd: timer 4m tea
+    note: Four real minutes, for the tea
+  - cmd: timer
+    note: What is running
+  - cmd: timer cancel tea
+    note: Never mind
+validators:
+  - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresAwake
+# Bare `timer` lists; a length of time starts one; `cancel` stops one.
+fallthrough: true
+args:
+  - name: span
+    type: duration
+    min: "1 second"
+    required: false
+  - name: label
+    type: string
+    required: false
+    greedy: true
+  # `with <timekeeper>`: a thing that times, or what shows your Clock.
+  - name: timekeeper
+    type: object
+    required: false
+    prepositions: [with]
+    prepositionRequired: true
+    scope: ["~peers", "~person"]
+    requires: TimerMixin|LineCarrierMixin
+subcommands:
+  cancel:
+    controller: /platform/idea/cmd/device/clock/TimerCancelController
+    description: "Stop a timer before its time"
+    args:
+      - name: label
+        type: string
+        required: false
+        greedy: true
+      # `with <timekeeper>`: a thing that times, or what shows your Clock.
+      - name: timekeeper
+        type: object
+        required: false
+        prepositions: [with]
+        prepositionRequired: true
+        scope: ["~peers", "~person"]
+        requires: TimerMixin|LineCarrierMixin

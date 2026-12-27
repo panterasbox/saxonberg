@@ -1,0 +1,68 @@
+verbs: [alarm]
+category: device
+controller: /platform/idea/cmd/device/clock/AlarmController
+description: "Be told, or woken, at an hour of the day"
+help: |
+  `alarm 07:00` goes off at seven by the clock your phone shows, which is
+  the game's: its day is five hours and forty minutes of yours. `--every
+  day` makes it every game day. Bare `alarm` says what is set, and `alarm
+  cancel 07:00` takes one off. For an hour of your own day, use `calendar
+  add … --remind`.
+
+  A phone rings aloud and wakes whoever is asleep in earshot. The setting
+  `phone.alerts` changes that: `vibrate` is felt by you and nobody else,
+  and `silent` shows on the screen only. A smartwatch taps at your wrist.
+  One that goes off while you are away tells you when you come back.
+
+  `with` names another clock: `alarm 07:00 with "alarm clock"` sets the
+  bell on that one, and it rings by its own hands, right or wrong.
+examples:
+  - cmd: alarm 07:00 --every day
+    note: Seven, every game day
+  - cmd: alarm
+    note: What is set
+  - cmd: alarm cancel 07:00
+    note: Take it off
+validators:
+  - /lib/command/validators/requiresAnimate
+  - /lib/command/validators/requiresAwake
+fallthrough: true
+args:
+  - name: time
+    type: string
+    required: false
+  - name: label
+    type: string
+    required: false
+    greedy: true
+  # `with <timekeeper>`: a thing that times, or what shows your Clock.
+  - name: timekeeper
+    type: object
+    required: false
+    prepositions: [with]
+    prepositionRequired: true
+    scope: ["~peers", "~person"]
+    requires: AlarmMixin|LineCarrierMixin
+options:
+  every:
+    type: enum
+    values: [day]
+    field: every
+    description: "Every game day at that hour, not once"
+subcommands:
+  cancel:
+    controller: /platform/idea/cmd/device/clock/AlarmCancelController
+    description: "Take an alarm off, by its hour or its label"
+    args:
+      - name: which
+        type: string
+        required: false
+        greedy: true
+      # `with <timekeeper>`: a thing that times, or what shows your Clock.
+      - name: timekeeper
+        type: object
+        required: false
+        prepositions: [with]
+        prepositionRequired: true
+        scope: ["~peers", "~person"]
+        requires: AlarmMixin|LineCarrierMixin

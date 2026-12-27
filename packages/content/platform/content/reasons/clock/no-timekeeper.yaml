@@ -1,0 +1,4 @@
+# `alarm` or `stopwatch` with no clock on your line and none in reach.
+facts: {}
+says: "You have nothing to keep time with."
+topic: act.deed

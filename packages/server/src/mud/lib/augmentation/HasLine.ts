@@ -40,6 +40,7 @@ import { PersistableApi } from '../../api/persistable';
 import { ExecutionContextApi } from '../../api/execution-context';
 import { GrammarApi, type NameAnswer } from '../../api/grammar';
 import { AppSettingKeys } from '../config/AppSettings';
+import { SettingTypes, type SettingsSchemaEntry } from '../shell/Environment';
 import { Money } from '../banking/Money';
 import { Refusal, type RefusalFacts } from '../errors';
 import { SecurityError } from '../security/errors';
@@ -49,7 +50,7 @@ import type { AetherHost } from './AetherHost';
 import type { CredentialByKind, CredentialWallet } from '../credential/CredentialWallet';
 import type { CredentialKind, LicenseState, SerializedCredential } from '../credential/Credential';
 import type { AetherHosted } from './AetherHosted';
-import type { LineCarrier } from './LineCarrier';
+import type { LineAlert, LineCarrier, LineNotice } from './LineCarrier';
 import type { AppWorks } from './AppWorks';
 import { LineReach, type BlockedCarrier } from './LineReach';
 import type { StoreApp, LicenseKind } from '../../platform/idea/AppStore';
@@ -178,6 +179,14 @@ export interface HasLine extends AetherHost, CredentialWallet {
   appRefusal(app: Stuff & AetherHosted): Refusal | null;
   /** The aether sense active with no working borne tuner conferring it (a shade). */
   tunedByNature(): boolean;
+  /**
+   * ⭐ Tell this person what an app has come to (a timer run out, an alarm):
+   * by one carrier that shows their line, one they feel before one the room
+   * hears. `false` when it could not reach them now — nobody is there, no
+   * carrier works, or it is a silent screen and they are asleep — and the app
+   * still owes it.
+   */
+  alert(notice: LineNotice): boolean;
   /** The carriers borne, working or not. */
   getCarriers(): readonly (Stuff & LineCarrier)[];
   /** The Exchange's works, or `null` with no exchange pack. */
@@ -227,6 +236,19 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
 
     /** A person is born holding an (empty) payment link, a floored travel record, an (empty) keychain and no licenses. */
     static defaultCredentialKinds: readonly CredentialKind[] = ['payment', 'travel', 'key', 'license'];
+
+    static settings: SettingsSchemaEntry[] = [
+      {
+        key: 'phone.alerts',
+        type: SettingTypes.Enum,
+        enumValues: ['aloud', 'vibrate', 'silent'],
+        default: 'aloud',
+        description:
+          'How your phone tells you an alarm or a timer. `aloud` rings, and the ' +
+          'room hears it; `vibrate` is felt by you and nobody else; `silent` ' +
+          'shows on the screen only.',
+      },
+    ];
 
     static fieldMeta: FieldMeta = {
       // The Exchange's works — weak: a singleton nobody owns through a person.
@@ -350,6 +372,19 @@ export function HasLineMixin<TBase extends LineBase>(Base: TBase) {
           a.conferralRefusal() === null &&
           a.confers().includes('AetherMixin'),
       );
+    }
+
+    alert(notice: LineNotice): boolean {
+      const me = this as unknown as Stuff;
+      if (MixinApi.isHasInteractive(me) && !me.isConnected()) return false;
+      if (MixinApi.isVitals(me) && !['conscious', 'asleep'].includes(me.getConsciousness())) return false;
+      const reach = this.lineReach(null);
+      const by = (how: LineAlert): (Stuff & LineCarrier) | undefined => reach.through.find((c) => c.alertsFor(me) === how);
+      const carrier = by('felt') ?? by('sound') ?? by('known');
+      if (carrier !== undefined) return carrier.alert(me, notice);
+      if (!reach.byNature) return false;
+      MessageApi.scene(me).topic('session.notice').toSelf(Mml.compose`Your clock: ${notice.about}.`).send();
+      return true;
     }
 
     getCarriers(): readonly (Stuff & LineCarrier)[] {

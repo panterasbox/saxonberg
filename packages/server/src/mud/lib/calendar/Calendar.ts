@@ -30,6 +30,11 @@
  * Nothing a followed calendar holds is copied here. The two lists travel to
  * a shade or a wire body by the fork slice (never merged back).
  *
+ * ⭐ **What says something when it comes**: a game entry, at its moment, and a
+ * wall entry its keeper asked to be reminded of (`calendar add … --remind`),
+ * that long before. Nothing else does, and nothing followed ever does. One
+ * that comes while nobody is there waits for them.
+ *
  * The ping is TIMELINESS, never VALIDITY: `calendar` lists overdue entries
  * regardless of whether the one-shot fired, so correctness never depends on
  * it. A world calendar (`lib/time`) is a different thing — that is the
@@ -41,7 +46,12 @@ import type { Stuff } from '../stuff/Stuff';
 import { Final, Unshadowable } from '../security/decorators';
 import { WorldClockApi } from '../../api/worldclock';
 import type { ClockHandle } from '../../api/worldclock';
+import { ExecutionContextApi } from '../../api/execution-context';
+import { GrammarApi } from '../../api/grammar';
+import { MixinApi } from '../../api/mixin';
+import { ScheduleApi, type ScheduleHandle } from '../../api/schedule';
 import { SecurityApi } from '../../api/security';
+import { Refusal } from '../errors';
 import { MessageApi } from '../../api/message';
 import { Mml } from '../../api/mml';
 import { Quantity } from '../quantity';
@@ -71,8 +81,15 @@ export interface CalendarKeeping {
   removeCalendarEntry(id: string): void;
   /** Game entries due at/before `nowS` that have not yet pinged. */
   dueCalendarEntries(nowS: number): CalendarEntryStored[];
-  /** (Re)book the one-shot ping at the next unfired game entry. Idempotent. */
+  /** (Re)book the one-shot pings: the next unfired game entry, and the next reminder. Idempotent. */
   rescheduleCalendarPing(): void;
+  /** Tell the keeper whatever has come due, if they are there to be told. */
+  tellDueCalendarEntries(): void;
+  /**
+   * ⭐ Put off the last reminder: it comes again in `spanS` real seconds.
+   * Throws `calendar-nothing-to-snooze` when nothing has reminded them.
+   */
+  snoozeReminder(spanS: number): void;
   /**
    * ⭐ Follow the public calendar at `path` (front-page D9). `defaults` are
    * the calendars everyone follows unless they unfollow one. Answers false
@@ -96,6 +113,9 @@ interface CalendarFollowSlice {
 }
 
 const TOPIC = 'session.notice';
+
+/** The longest wait a real timer takes at once, ms; a longer one is asked again. */
+const LONGEST_WAIT_MS = 2 ** 31 - 1;
 
 export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
   Base: TBase,
@@ -163,6 +183,9 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
     /** The live one-shot ping handle — transient, re-armed in onCreate. */
     private calendarPingHandle: ClockHandle | null = null;
 
+    /** The live wait for the next reminder, in real time — transient, as the ping is. */
+    private calendarReminderHandle: ScheduleHandle | null = null;
+
     @Final
     @Unshadowable
     public addCalendarEntry(spec: {
@@ -213,36 +236,98 @@ export function CalendarMixin<TBase extends MixinConstructor<Stuff>>(
     }
 
     public rescheduleCalendarPing(): void {
+      this.dropCalendarWaits();
+      this.bookNextGameEntry();
+      this.bookNextReminder();
+    }
+
+    static cleanupOnDestruct(host: Stuff): void {
+      (host as unknown as { dropCalendarWaits(): void }).dropCalendarWaits();
+    }
+
+    private dropCalendarWaits(): void {
       this.calendarPingHandle?.cancel();
       this.calendarPingHandle = null;
-      // ⚠ Game entries only: a wall entry never pings (W8 C2 — there is no
-      // wall-clock scheduler, and an organization has nobody to ping).
-      const pending = this.calendarEntries
+      if (this.calendarReminderHandle !== null) ScheduleApi.cancel(this.calendarReminderHandle);
+      this.calendarReminderHandle = null;
+    }
+
+    private bookNextGameEntry(): void {
+      const next = this.calendarEntries
         .filter((e) => e.firedAtS === undefined)
         .map((e) => new CalendarEntry(e).getWhenGameS())
         .filter((when): when is number => when !== null)
-        .sort((a, b) => a - b);
-      const next = pending[0];
-      if (next === undefined) return;
+        .sort((a, b) => a - b)[0];
+      if (next === undefined || (next <= WorldClockApi.getNow().rawValue() && !this.isThereToBeTold())) return;
       const self = this as unknown as Stuff;
       this.calendarPingHandle = WorldClockApi.at(
         Quantity.of(next, 's'),
-        () => this.onCalendarPing(),
+        () => this.onCalendarWait(),
         { host: self },
       );
     }
 
-    /** The ping fired (or a re-arm found overdue entries): stamp and tell. */
-    private onCalendarPing(): void {
+    private bookNextReminder(): void {
+      const next = this.nextReminders()[0];
+      if (next === undefined || (next.dueMs <= WorldClockApi.wallNowMs() && !this.isThereToBeTold())) return;
+      // The body's own upkeep, begun by nobody's command.
+      this.calendarReminderHandle = ExecutionContextApi.runAsSelf(() =>
+        ScheduleApi.schedule(
+          Math.min(LONGEST_WAIT_MS, Math.max(0, next.dueMs - WorldClockApi.wallNowMs())),
+          () => this.onCalendarWait(),
+          { propagateAttribution: false },
+        ),
+      );
+    }
+
+    /** A wait is over: tell what has come, and wait for the next. */
+    private onCalendarWait(): void {
+      if ((this as unknown as Stuff).isDestroyed()) return;
+      this.tellDueCalendarEntries();
+      this.rescheduleCalendarPing();
+    }
+
+    /** Nobody at the other end of a dropped line: what is owed waits, and is asked for again when they are. */
+    private isThereToBeTold(): boolean {
+      const self = this as unknown as Stuff;
+      return !MixinApi.isHasInteractive(self) || self.isConnected();
+    }
+
+    /** The reminders to come or owed, soonest first. */
+    private nextReminders(): { entry: CalendarEntry; dueMs: number }[] {
+      return this.getCalendar()
+        .getEntries()
+        .map((entry) => ({ entry, dueMs: entry.nextReminderMs() }))
+        .filter((r): r is { entry: CalendarEntry; dueMs: number } => r.dueMs !== null)
+        .sort((a, b) => a.dueMs - b.dueMs);
+    }
+
+    public tellDueCalendarEntries(): void {
+      if (this.calendarEntries.length === 0 || !this.isThereToBeTold()) return;
       const self = this as unknown as Stuff;
       const nowS = WorldClockApi.getNow().rawValue();
-      for (const e of this.dueCalendarEntries(nowS)) {
-        e.firedAtS = nowS;
-        MessageApi.scene(self)
-          .topic(TOPIC)
-          .toSelf(Mml.fromMarkup(`Your calendar: ${Mml.escape(e.label)}.`))
-          .send();
+      const nowMs = WorldClockApi.wallNowMs();
+      const come = this.dueCalendarEntries(nowS).map((e) => new CalendarEntry(e).firedAt(nowS));
+      const reminders = this.nextReminders().filter((r) => r.dueMs <= nowMs).map((r) => r.entry);
+      if (come.length === 0 && reminders.length === 0) return;
+      for (const entry of [...come, ...reminders]) {
+        this.calendarEntries = this.calendarEntries.map((e) =>
+          e.id === entry.getId() ? entry.remindedAt(nowMs).toData() : e,
+        );
+        const lead = entry.leadS(nowMs);
+        const about =
+          lead === null ? entry.getLabel() : `${entry.getLabel()}, in ${GrammarApi.exactSpan(Math.max(60, Math.round(lead / 60) * 60))}`;
+        MessageApi.scene(self).topic(TOPIC).toSelf(Mml.compose`Your calendar: ${about}.`).send();
       }
+      this.rescheduleCalendarPing();
+    }
+
+    public snoozeReminder(spanS: number): void {
+      const last = this.getCalendar().lastReminded();
+      if (last === null) throw new Refusal('calendar-nothing-to-snooze', {});
+      this.calendarEntries = this.getCalendar()
+        .with(last.snoozedUntil(WorldClockApi.wallNowMs() + spanS * 1000))
+        .toData();
       this.rescheduleCalendarPing();
     }
   }

@@ -3,7 +3,7 @@ extends: /stuff/thing/kind/timepiece
 class: /platform/thing/Smartwatch
 data:
   shortDescription: smartwatch
-  keywords: [smartwatch, watch, screen]
+  keywords: [watch, smartwatch, screen]
   longDescription: A square of dark glass on a rubber strap.
   slotClaims:
     "/stuff/idea/species/BodyPlan/biped": ["wrist:left"]
