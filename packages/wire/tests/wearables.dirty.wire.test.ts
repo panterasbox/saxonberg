@@ -32,9 +32,11 @@ async function player(tag: string, where: string): Promise<Session> {
   return s;
 }
 
-afterAll(() => {
-  for (const s of open) s.close();
-});
+/** Everybody goes home. A place with nobody in it costs a jump of the clock nothing; one with a lamp and forty goods, a great deal. */
+const homeward = (): void => {
+  for (const s of open.splice(0)) s.close();
+};
+afterAll(homeward);
 
 const TESTBED = '/world/testbed';
 const COBBLER = '/world/testbed/cobbler/place/shop';
@@ -116,6 +118,7 @@ async function sizesOf(wiz: Session, row: string): Promise<Measured[]> {
 }
 
 suite('⭐ step 1 (the look), 2, and the sizes of 25 — a body is its own size', () => {
+  afterAll(homeward);
   it('two people are two heights, each says so to the other; a Cast is as stated; two of a role are two', async () => {
     // Clear from the start, so the ground is dry by the time anybody walks on it.
     const sky = await player('wear-sky', COBBLER);
@@ -189,6 +192,7 @@ async function litShop(who: Session): Promise<void> {
 // ───────────────────────── sizes, off the shelf ─────────────────────────
 
 suite('⭐ step 1 (the tape), 3 (the shelves), 4, 5 — sizes, off the shelf', () => {
+  afterAll(homeward);
   const buyerName = uniqueHandle('wear-buyer');
   let s: Session;
 
@@ -284,6 +288,7 @@ suite('⭐ step 1 (the tape), 3 (the shelves), 4, 5 — sizes, off the shelf', (
 });
 
 suite('⭐ step 6 — a pair a size too big, and the socks that fill it', () => {
+  afterAll(homeward);
   it('loose bare, snug over wool', async () => {
     const s = await player('wear-socks', COBBLER);
     await measure(s, 'me', ...AVERAGE);
@@ -300,6 +305,7 @@ suite('⭐ step 6 — a pair a size too big, and the socks that fill it', () => 
 });
 
 suite('⭐ steps 4a, 4b — sizes are of a people, and everybody arrives in clothes that fit', () => {
+  afterAll(homeward);
   it('a halfling and a troll arrive dressed to their size, and each takes the shoes off and puts them back; the halfling\'s shop has none for a troll', async () => {
     const fresh: Record<string, Session> = {};
     for (const [species, name] of [['halfling', 'Pipwick'], ['troll', 'Grumbold']] as const) {
@@ -338,6 +344,7 @@ suite('⭐ steps 4a, 4b — sizes are of a people, and everybody arrives in clot
 });
 
 suite('⭐ a mechanical timepiece offers `wind` and `adjust`', () => {
+  afterAll(homeward);
   it('without one you do not have the verb; with one in hand it winds and sets', async () => {
     const s = await player('wear-winder', MARKET);
     const bare = await s.cmd('wind watch');
@@ -361,6 +368,7 @@ suite('⭐ a mechanical timepiece offers `wind` and `adjust`', () => {
 });
 
 suite('⭐ the cobbler\'s, off the market', () => {
+  afterAll(homeward);
   it('you walk in from the market, it is lit, and Ottilie is in reach of her slate', async () => {
     const s = await player('wear-caller', MARKET);
     expectOk(await s.cmd('go cobbler'));
@@ -413,6 +421,7 @@ async function groundAfter(s: Session, sky: 'clear' | 'rain', lies: RegExp): Pro
 }
 
 suite('⭐ steps 11, 12 — a loose cobble, dry, by day', () => {
+  afterAll(homeward);
   let watcher: Session;
   let fit: Session;
 
@@ -486,6 +495,7 @@ async function lead(s: Session): Promise<void> {
 }
 
 suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and people who stand on hooves', () => {
+  afterAll(homeward);
   let wiz: Session;
   let groom: Session;
   let hooved: Session;
@@ -700,6 +710,7 @@ const carried = async (s: Session, word: string): Promise<string[]> =>
   ((await s.query(`me:i:${word}:carried`, { fields: 'ref' })) as Array<{ stuffId: string }>).map((r) => r.stuffId);
 
 suite('⭐ step 9 — shoes made by your own hand, to your own foot', () => {
+  afterAll(homeward);
   it('the pattern is in the kit; the pair fits who it was cut for and nobody else as well', async () => {
     await workday();
     const s = await player('wear-maker', COBBLER);
@@ -758,6 +769,7 @@ const wornId = async (s: Session, word: string): Promise<string> =>
   String(((await s.query(`me:i:${word}:worn`, { fields: 'ref' })) as Array<{ stuffId: string }>)[0]?.stuffId ?? '');
 
 suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot, and what a wrist wears', () => {
+  afterAll(homeward);
   let s: Session;
   let other: Session;
   let wiz: Session;
@@ -870,6 +882,9 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
     const names = s.handle;
     let before = lever;
     kept.set('a watch as late as it was, on the wrist it was on', { stage: async () => {
+      s = await Session.open(names, { startLocation: COBBLER });
+      wiz = await Session.open(uniqueHandle('wear-wiz'), { startLocation: COBBLER, wizard: true, committees: [TESTBED] });
+      open.push(s, wiz);
       before = await gained('wristwatch');
     }, check: async () => {
     s = await Session.open(names, { startLocation: COBBLER });
@@ -1009,6 +1024,7 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
 });
 
 suite('⭐ steps 10, 11 — a loose cobble, wet and dark', () => {
+  afterAll(homeward);
   let watcher: Session;
   let loose: Session;
 
@@ -1057,6 +1073,7 @@ suite('⭐ steps 10, 11 — a loose cobble, wet and dark', () => {
 });
 
 suite('⭐ step 17a — flat iron on wet setts', () => {
+  afterAll(homeward);
   let wiz: Session;
   let groom: Session;
   let onLooker: Session;
@@ -1127,6 +1144,7 @@ async function barefoot(tag: string, where: string): Promise<Session> {
 }
 
 suite('⭐ steps 14, 15, 16, and the soles of 25 — barefoot', () => {
+  afterAll(homeward);
   it('14: boards ask nothing of a bare foot; a mire fouls it; ice aches, and says so once', async () => {
     const watcher = await player('wear-ground', LANE);
     expectOk(await watcher.cmd('testharness light lit'));
@@ -1197,6 +1215,7 @@ suite('⭐ steps 14, 15, 16, and the soles of 25 — barefoot', () => {
 });
 
 suite('⭐ steps 4b (the walk), 7 — a long walk in the shoes you were given, and in a pair a size too small', () => {
+  afterAll(homeward);
   // The hour is nobody's business here: each place walked is held as light as day.
   const daylight = async (tag: string, ...places: string[]): Promise<void> => {
     for (const [i, place] of places.entries()) {
@@ -1245,6 +1264,7 @@ suite('⭐ steps 4b (the walk), 7 — a long walk in the shoes you were given, a
 });
 
 suite('⭐ step 13, and the glass of 25 — glass one person leaves cuts another', () => {
+  afterAll(homeward);
   it('the cut, the line, the record of who left it; a sole turns it', async () => {
     const host = await player('wear-host', STORE);
     const guest = await player('wear-guest-bare', SETTS);
@@ -1301,6 +1321,7 @@ suite('⭐ step 13, and the glass of 25 — glass one person leaves cuts another
 // ───────────────────────── the Clock and the calendar ─────────────────────────
 
 suite('⭐⭐ steps 19, 20, 21, 22, and the timers and alarms of 25 — the Clock', () => {
+  afterAll(homeward);
   let s: Session;
   let other: Session;
   let wiz: Session;
@@ -1495,6 +1516,8 @@ suite('⭐⭐ steps 19, 20, 21, 22, and the timers and alarms of 25 — the Cloc
   it('25 (what is to be kept): an alarm every day, and two timers', async () => {
     const name = s.handle;
     kept.set('timers and alarms, and what came meanwhile told once', { stage: async () => {
+    s = await Session.open(name, { startLocation: COBBLER });
+    open.push(s);
     await s.drainProse();
     expect(await say(s, 'alarm 07:00 --every day')).toBe('Alarm set for 07:00, every day.');
     expect(await say(s, 'alarm cancel 08:00')).toBe('You have no alarm at 08:00.');
@@ -1535,7 +1558,7 @@ suite('⭐⭐ step 25 — the restart: what every step above left is as it was',
         kept.set(what, { check: () => Promise.reject(err) });
       });
     }
-    for (const s of open) s.close();
+    homeward();
     await restartWorld();
   }, 1_500_000);
 

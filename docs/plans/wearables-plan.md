@@ -1252,4 +1252,22 @@ Read first, in this order:
 
 ## Drive record
 
-*(appended at build time)*
+**First run, 2026-12-26 22:33 to 01:22** (fresh database, one world): `the-exchange` 9 of 9, step 15 with it; `one-clock` 11;
+then both drive files, 44 of 52 tests, **25 of 30 requirement steps** (2 h 26 for the two files). Red: 2, 9, 17c, 23, 24.
+In 2, 9 the drive was wrong (a waiting customer off eating; somebody else's shoes on the shop floor); 17c, 23 and 24 met a
+world that did not answer.
+
+**Second run, 01:32 to 03:00** (the same world, its eighth and ninth boot; the drive reshaped to one restart): every step but 13, 17c, 23
+and 25. In 13, 17c, 23 the drive was wrong; 25's restart outran its limit. Not a record.
+
+What it cost, and what was done about it:
+- **Seven restarts were most of the drive** (10 to 22 minutes each); there is one now, at the end, and each step leaves its own check
+  for it. Two waits of a game day are one, and night falls inside it.
+- **A restart puts another par on every counter in the world** (#405, `Stock.onCreate`, as on master): eight boots took the
+  greengrocer from 144 cranberries to 1 152 and a boot from 5 minutes to over 30, since a good put on a counter is told of every other
+  there. Nothing of this build's grows but by that rule: 402 and 160 pieces on the two testbed counters, of 22 926.
+- **A jump of the clock drains its schedule in one go**, nothing else answered meanwhile: the fire tick, each 30 game seconds, in every
+  place somebody is in, reads the heat of everything lying there. The drive sends its people home when they are done.
+
+The record run is `-t 'wearables (2|12|17|18)'` of `agent-rows-content.dirty` (that file's own restart is another build's) and the
+whole of `wearables.dirty`.
