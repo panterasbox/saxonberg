@@ -47,7 +47,9 @@ args:
     prepositions: [with]
     prepositionRequired: true
     scope: ["~peers", "~person"]
-    requires: TimerMixin|LineCarrierMixin
+    requires: RemindingMixin|LineCarrierMixin
+    validators:
+      - /lib/command/validators/countsDown
 subcommands:
   cancel:
     controller: /platform/idea/cmd/device/clock/TimerCancelController
@@ -64,4 +66,6 @@ subcommands:
         prepositions: [with]
         prepositionRequired: true
         scope: ["~peers", "~person"]
-        requires: TimerMixin|LineCarrierMixin
+        requires: RemindingMixin|LineCarrierMixin
+        validators:
+          - /lib/command/validators/countsDown

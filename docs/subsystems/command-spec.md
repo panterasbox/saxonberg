@@ -1483,6 +1483,11 @@ check at spec-load and prepends it to the slot's validator chain; the
 refusal sentence comes from `MixinRefusals` in the same file, where `{}`
 stands for the target's presentation.
 
+A capability two verbs ask different things of (`timer` and `alarm` both want a
+`RemindingMixin`) has a sentence for each, by the verb. When a thing has the
+mixin and still not what the verb wants of it, a validator on the slot says the
+same sentence (`countsDown`, `hasAnAlarm`).
+
 ⭐⭐ **A pack may name its own mixin** (2026-09-14). It could not until
 then: the validator checked `Object.values(Mixins)`, a kernel const a
 pack cannot edit, so `trade-haulage` shipped `ShipmentDeskMixin`,

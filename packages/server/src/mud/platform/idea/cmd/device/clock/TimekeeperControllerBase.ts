@@ -11,6 +11,7 @@ import type { MqlOneResult } from '../../../../../api/mql';
 import { MixinApi } from '../../../../../api/mixin';
 import { Mixins } from '../../../../../lib/mixin';
 import type { Stuff } from '../../../../../lib/stuff/Stuff';
+import type { Reminding, ReminderKind } from '../../../../../lib/time/Reminding';
 import type { MechanicalMovement } from '../../../../../lib/time/MechanicalMovement';
 
 export interface TimekeeperModel extends CommandModel {
@@ -30,6 +31,11 @@ export abstract class TimekeeperControllerBase<M extends TimekeeperModel> extend
     // A phone or a watch that shows your line is your Clock.
     const shows = MixinApi.isLineCarrier(it) && it.lineRefusalFor(giver, null) === null;
     return (shows ? onLine : [it]).filter(is);
+  }
+
+  /** What there is that can be asked for a span, or for an hour. */
+  protected keepersOf(kind: ReminderKind, model: M, context: CommandContext): (Stuff & Reminding)[] {
+    return this.timekeepers(model, context, (it): it is Stuff & Reminding => MixinApi.isReminding(it) && it.canKeep(kind));
   }
 
   /** The truest movement first; what has none keeps time as it is, and comes before them. */

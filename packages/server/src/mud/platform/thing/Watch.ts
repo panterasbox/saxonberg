@@ -8,10 +8,8 @@
  * rate off its own beat, grade, warmth and wear, which is why it is also
  * `Crafted`, `Durable` and `Thermal`) over a `Good`.
  *
- * All the clockwork lives on `MechanicalMovementMixin`; Watch adds the
- * two lid-aware overrides — `currentReading()` gates the movement
- * reading on the open lid, and `getLong()` renders the live dial (or the
- * shut case).
+ * All the clockwork lives on `MechanicalMovementMixin`, the dial's line
+ * included; Watch adds the lid: shut, there is no reading, and a look says so.
  *
  * `wind` and `adjust` are the movement's (`MechanicalMovementMixin`), so
  * this class names no verb of its own. An accurate/aether timepiece
@@ -40,17 +38,8 @@ export default class Watch extends WatchBase {
     return super.currentReading();
   }
 
-  /**
-   * Dynamic long description — recomputed each look (`getMarkupLong`
-   * calls `getLong` afresh). Lid shut → shows the closed case; open →
-   * the static engraving prose plus the live reading.
-   */
+  /** What it looks like: the dial through an open lid, or the lid. */
   override getLong(): string {
-    const reading = this.currentReading();
-    const base = super.getLong();
-    if (reading === null) {
-      return `${base} The hunter lid is shut, hiding the dial.`;
-    }
-    return `${base} The dial reads ${reading.format()}.`;
+    return this.isOpen() ? super.getLong() : `${super.getLong()} The hunter lid is shut, hiding the dial.`;
   }
 }

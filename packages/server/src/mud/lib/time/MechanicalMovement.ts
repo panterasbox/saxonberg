@@ -45,6 +45,7 @@
 
 import type { MixinConstructor, FieldMeta } from '../mixin';
 import type { Stuff } from '../stuff/Stuff';
+import type { Visible } from '../description/Visible';
 import { Seeded } from '../Seeded';
 import { MixinApi } from '../../api/mixin';
 import type { CommandContributions } from '../../api/command';
@@ -105,7 +106,7 @@ export interface MechanicalMovement {
   isFurtherOutThan(other: MechanicalMovement): boolean;
 }
 
-export function MechanicalMovementMixin<TBase extends MixinConstructor>(
+export function MechanicalMovementMixin<TBase extends MixinConstructor<Stuff & Visible>>(
   Base: TBase,
 ) {
   return class MechanicalMovementMixin extends TimekeepingMixin(
@@ -186,6 +187,12 @@ export function MechanicalMovementMixin<TBase extends MixinConstructor>(
     currentReading(): Time | null {
       this.reconcileMainspring();
       return Time.ofMinutes(this.setTo + (this.runSeconds + this.gainedSeconds) / 60);
+    }
+
+    /** What it looks like, and what its dial reads, where the dial can be seen. */
+    getLong(): string {
+      const reading = this.currentReading();
+      return reading === null ? super.getLong() : `${super.getLong()} The dial reads ${reading.format()}.`;
     }
 
     public rateNow(): number {

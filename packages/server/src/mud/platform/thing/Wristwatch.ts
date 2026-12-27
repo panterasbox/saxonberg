@@ -18,11 +18,4 @@ const WristwatchBase = WearableMixin(
   ThermalMixin(MechanicalMovementMixin(DurableMixin(CraftedMixin(Good)))),
 );
 
-export default class Wristwatch extends WristwatchBase {
-  /** What it looks like, and what the dial reads. */
-  override getLong(): string {
-    const reading = this.currentReading();
-    const base = super.getLong();
-    return reading === null ? base : `${base} The dial reads ${reading.format()}.`;
-  }
-}
+export default class Wristwatch extends WristwatchBase {}

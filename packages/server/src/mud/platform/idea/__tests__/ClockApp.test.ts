@@ -64,27 +64,27 @@ function wait(s: number): void {
 
 describe('a timer on the Clock', () => {
   it('is told when it runs out, by its label or by its length, and then it is gone', () => {
-    clock.startTimer(240, 'tea');
-    clock.startTimer(60, '');
+    clock.remindIn(240, 'tea');
+    clock.remindIn(60, '');
     wait(59);
     expect(me.told).toEqual([]);
     wait(1);
     expect(me.told).toEqual(['timer: 1 minute']);
     wait(180);
     expect(me.told).toEqual(['timer: 1 minute', 'timer: tea']);
-    expect(clock.timers()).toEqual([]);
-    expect(clock.timerEntries).toEqual([]);
+    expect(clock.reminders('span')).toEqual([]);
+    expect(clock.reminderEntries).toEqual([]);
   });
 
   it('kept over a restart it still runs; one that ran out meanwhile is told once, when there is somebody to tell', () => {
-    clock.startTimer(240, 'tea');
-    clock.startTimer(3_600, 'bread');
-    const kept = JSON.parse(JSON.stringify(clock.timerEntries)) as typeof clock.timerEntries;
+    clock.remindIn(240, 'tea');
+    clock.remindIn(3_600, 'bread');
+    const kept = JSON.parse(JSON.stringify(clock.reminderEntries)) as typeof clock.reminderEntries;
     StuffApi.destruct(clock);
     nowMs += 1_000_000;
     me.there = false;
     const again = onLine();
-    again.timerEntries = kept;
+    again.reminderEntries = kept;
     again.onRestored();
     expect(me.told, 'nobody there').toEqual([]);
     me.there = true;
@@ -92,30 +92,30 @@ describe('a timer on the Clock', () => {
     again.onReached();
     again.onRestored();
     expect(me.told).toEqual(['timer: tea']);
-    expect(again.timers().map((t) => t.label)).toEqual(['bread']);
+    expect(again.reminders('span').map((t) => t.label)).toEqual(['bread']);
     wait(2_600);
     expect(me.told).toEqual(['timer: tea', 'timer: bread']);
   });
 
   it('a second under the same label replaces it; cancelled, it says nothing', () => {
-    clock.startTimer(60, 'tea');
-    clock.startTimer(120, 'tea');
+    clock.remindIn(60, 'tea');
+    clock.remindIn(120, 'tea');
     wait(61);
     expect(me.told).toEqual([]);
-    expect(clock.cancelTimer('tea')?.spanS).toBe(120);
+    expect(clock.cancelReminder('span', 'tea')?.spanS).toBe(120);
     wait(120);
     expect(me.told).toEqual([]);
   });
 
   it('telling it may bring the person straight back to the app, and it is still told once', () => {
     me.onTold = () => clock.onReached();
-    clock.startTimer(60, 'tea');
+    clock.remindIn(60, 'tea');
     wait(60);
     expect(me.told).toEqual(['timer: tea']);
   });
 
   it('uninstalled, nothing is left waiting', () => {
-    clock.startTimer(60, 'tea');
+    clock.remindIn(60, 'tea');
     StuffApi.destruct(clock);
     wait(120);
     expect(me.told).toEqual([]);
@@ -132,7 +132,7 @@ describe('an alarm on the Clock', () => {
 
   it('goes off at its hour, with what it is for; missed for days, one set for every day is told once', () => {
     const at = inAnHour();
-    clock.setAlarm(at, 'work', true);
+    clock.remindAt(at.format(), 'work', true);
     gameHours(1.1);
     clock.onReached();
     expect(me.told).toEqual([`alarm: ${at.format()}, work`]);
@@ -145,7 +145,7 @@ describe('an alarm on the Clock', () => {
     clock.onReached();
     clock.onReached();
     expect(me.told).toHaveLength(2);
-    expect(clock.alarms()).toHaveLength(1);
+    expect(clock.reminders('hour')).toHaveLength(1);
     gameHours(24);
     clock.onReached();
     expect(me.told).toHaveLength(3);
@@ -153,14 +153,14 @@ describe('an alarm on the Clock', () => {
 
   it('one set once is gone once told, and owed until then', () => {
     const at = inAnHour();
-    clock.setAlarm(at, '', false);
+    clock.remindAt(at.format(), '', false);
     me.there = false;
     gameHours(2);
     clock.onRestored();
-    expect(clock.alarms()).toHaveLength(1);
+    expect(clock.reminders('hour')).toHaveLength(1);
     me.there = true;
     clock.onReached();
     expect(me.told).toEqual([`alarm: ${at.format()}`]);
-    expect(clock.alarms()).toEqual([]);
+    expect(clock.reminders('hour')).toEqual([]);
   });
 });

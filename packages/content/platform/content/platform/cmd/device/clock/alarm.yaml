@@ -42,7 +42,9 @@ args:
     prepositions: [with]
     prepositionRequired: true
     scope: ["~peers", "~person"]
-    requires: AlarmMixin|LineCarrierMixin
+    requires: RemindingMixin|LineCarrierMixin
+    validators:
+      - /lib/command/validators/hasAnAlarm
 options:
   every:
     type: enum
@@ -65,4 +67,6 @@ subcommands:
         prepositions: [with]
         prepositionRequired: true
         scope: ["~peers", "~person"]
-        requires: AlarmMixin|LineCarrierMixin
+        requires: RemindingMixin|LineCarrierMixin
+        validators:
+          - /lib/command/validators/hasAnAlarm

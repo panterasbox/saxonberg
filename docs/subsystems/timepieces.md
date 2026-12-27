@@ -111,7 +111,8 @@ whole point.
 `Watch` (`platform/thing/Watch.ts`) is the concrete demonstrator —
 a brass hunter-cased pocket watch = `Sealable` (the lid; shut → dial
 hidden → `currentReading()` null) + `MechanicalMovement` + `Detailed`
-over `Good`. It adds only the two lid-aware overrides. The testbed shop sells
+over `Good`. It adds only the lid. ⭐ *The dial reads 14:07.* is the
+movement's own line on `look`, wherever `currentReading()` answers. The testbed shop sells
 one (`/world/testbed/thing/timepiece/pocket-watch`). `Wristwatch` is the same clockwork
 worn on a wrist (`wrist:left`, or `wear … --right`) with its dial open;
 `AlarmClock` is it with a bell.
@@ -131,28 +132,31 @@ at her wrist.*), and the time it showed is not told.
 
 ## What times: a span, a run, an hour
 
-Reading the hour and measuring a span are two jobs, so three mixins sit beside `Timekeeping` and none of them
-is one. Each keeps its own entries, persisted. How the end of one is told is its host's.
+Reading the hour and measuring a span are two jobs, so two mixins sit beside `Timekeeping` and neither is one.
 
 | Mixin | keeps | in |
 |---|---|---|
-| `TimerMixin` | spans running down, each by a label and the moment it is due | real seconds (`WorldClockApi.wallNowMs`), so one falls due while nobody is here |
+| `RemindingMixin` | what it was asked to go off for: a **span** running down, by a label; an **hour** come round, once or daily | a span in real seconds (`WorldClockApi.wallNowMs`), so one falls due while nobody is here; an hour in the game day |
 | `StopwatchMixin` | one hand and its laps | real seconds, by the same read |
-| `AlarmMixin` | hours it is set for, once or daily | the game day |
 
-| host | is | tells you |
-|---|---|---|
-| `ClockApp` | all three, on a person's line | by whatever they carry (below) |
-| `Hourglass` | a timer of one `intervalS`, whatever it is asked for | nothing: sand makes no sound, so look at it |
-| `Stopwatch` | a stopwatch | by its hand |
-| `AlarmClock` | one alarm on a movement | a bell (`loudnessDb`, over a shout) to whoever is in earshot |
+⭐⭐ **`RemindingMixin` knows nothing of who is told, or by what.** It stores what is due, waits, goes off, goes on
+owing what reached nobody, and catches up after a restart. Its host answers for the rest, each with a default:
 
-⭐ **Every entry keeps its own moment**, because nothing scheduled outlives a restart: a timer the real instant it is
-due, an alarm the moment *on its host's own clock* (`alarmClockS`: the world's, or for a movement what its dial has
-counted). The host arms one wait for the next (`armAlarms`; the app's own for timers) when it is back in the world,
-and a moment that went by meanwhile is told then, once: an alarm for every day skips every day it missed. An
-alarm clock re-arms when it is wound, set or moved, at the pace it goes now, and one that will run down first arms
-nothing.
+| the host says | default | `ClockApp`, on a person's line | `Hourglass` | `AlarmClock` |
+|---|---|---|---|---|
+| what it can keep (`canKeep`) | either kind | either | its own `intervalS`, whatever it is asked for | an hour |
+| whether it keeps only one (`keepsOnlyOne`) | no | no | yes | yes |
+| by what clock (`reminderClockS`, `gameSecondsUntil`) | the world's | the world's | — | its own hands, at the pace they go; never, when the spring will run down first |
+| how it goes off (`goOff`, which answers whether that reached anybody) | nothing hears it | by whatever they carry (below) | nothing: sand makes no sound, so look at it | a bell (`loudnessDb`, over a shout) to whoever is in earshot |
+
+So anything with a voice could be asked to say when: `lib/time/__tests__/Reminding.test.ts` does it with a porter who
+has no phone, no app and no line. Nobody in the game does yet.
+
+⭐ **Every entry keeps its own moment**, because nothing scheduled outlives a restart. `settleReminders()` lets what
+is due go off and waits for the next; the host calls it when it is back in the world, and when somebody may be there to
+be told who was not. A moment that went by meanwhile is told then, once: an hour for every day skips every day it
+missed. An alarm clock settles again when it is wound, set or moved. The waiting itself is `Waits`, one wait on each
+clock, which the calendar uses too ([calendar.md](./calendar.md)).
 
 ## The three verbs
 
@@ -163,6 +167,8 @@ a phone or a watch that shows your line *is* your Clock.
 
 - A timer's span and a stopwatch's are **real** time. An alarm is an hour of the **game** day, by the clock it is
   set on.
+- What `with` names must keep the kind that is asked of it: an hourglass *has no alarm to set*, an alarm clock *doesn't
+  count down* (`MixinRefusals`, by the verb).
 - **With nothing to time it by you count in your head** (`Character.countOff`, a `CountingActivity` on the
   attention). It is out by up to a fifth either way at no `awareness`, 3 % at the best, settled by who is counting and
   the second they began: never drawn, so asking again does not improve it. Interrupted, it is lost.
@@ -211,7 +217,7 @@ figure of a body is in the line, the card or the frame. Nothing in the game is d
 
 | Artifact | Path |
 |---|---|
-| `TimekeepingMixin` · `MechanicalMovementMixin` · `TimerMixin` · `StopwatchMixin` · `AlarmMixin` · `CountingActivity` | `lib/time/` |
+| `TimekeepingMixin` · `MechanicalMovementMixin` · `RemindingMixin` · `StopwatchMixin` · `Waits` · `CountingActivity` | `lib/time/` |
 | `ClockApp` | `platform/idea/`; its row `/platform/idea/app/clock`, its listing `apps/clock.yaml` |
 | `Time` (the value a dial reads) | `lib/time/Time.ts` |
 | `Watch` · `Wristwatch` · `AlarmClock` · `Hourglass` · `Stopwatch` · `Smartwatch` | `platform/thing/` |

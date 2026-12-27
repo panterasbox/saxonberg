@@ -2,7 +2,7 @@
 
 import { GrammarApi } from '../../../../../api/grammar';
 import type { ReasonLine } from '../../../../../lib/command/CommandController';
-import type { RunningTimer, TimerEntry } from '../../../../../lib/time/Timer';
+import type { Reminder } from '../../../../../lib/time/Reminding';
 import { TimekeeperControllerBase, type TimekeeperModel } from './TimekeeperControllerBase';
 
 export interface TimerModel extends TimekeeperModel {
@@ -14,12 +14,12 @@ export interface TimerModel extends TimekeeperModel {
 
 export abstract class TimerControllerBase extends TimekeeperControllerBase<TimerModel> {
   /** One line a timer, or that there are none. */
-  protected listed(running: readonly RunningTimer[]): ReasonLine[] {
+  protected listed(running: readonly Reminder<'span'>[]): ReasonLine[] {
     if (running.length === 0) return [{ reason: 'timers-none', facts: {} }];
     return running.map((t) => ({ reason: 'timer-left', facts: { ...this.labelled(t), span: GrammarApi.exactSpan(t.leftS) } }));
   }
 
-  protected labelled(t: TimerEntry): { label?: string } {
+  protected labelled(t: Reminder<'span'>): { label?: string } {
     return t.label === '' ? {} : { label: t.label };
   }
 }

@@ -7,6 +7,11 @@ import { describe, expect, it } from 'vitest';
 import { CommandApi } from '../../../../../../api/command';
 import { CommandLineApi } from '../../../../../../api/command-line';
 import { CommandDefinition } from '../../../../../../lib/command/CommandDefinition';
+import Good from '../../../../../../lib/stuff/Good';
+import type { Stuff } from '../../../../../../lib/stuff/Stuff';
+import { makeStuff } from '../../../../../../lib/security/__tests__/test-setup';
+import Hourglass from '../../../../../thing/Hourglass';
+import AlarmClock from '../../../../../thing/AlarmClock';
 import Avatar from '../../../../../../lib/character/Avatar';
 
 const CMD = fileURLToPath(new URL('../../../../../../../../../content/platform/content/platform/cmd/', import.meta.url));
@@ -57,5 +62,38 @@ describe('the lines a clock takes', () => {
   it('every player may say them, a clock on them or not', () => {
     const own = Avatar.commandContributions.self ?? [];
     for (const view of [TIMER, STOPWATCH, ALARM]) expect(own).toContain(`platform/cmd/${view}.yaml`);
+  });
+});
+
+describe('what `with` names must keep what is asked of it', () => {
+  /** What the slot answers of `it`, for a line that names it. */
+  async function refusal(verb: 'timer' | 'alarm' | 'stopwatch', it: Stuff): Promise<string | undefined> {
+    const def = CommandDefinition.fromYaml(readFileSync(`${CMD}device/clock/${verb}.yaml`, 'utf-8'), `device/clock/${verb}`);
+    await CommandApi.resolveValidators(def);
+    const slot = def.args.find((a) => a.name === 'timekeeper')!;
+    for (const check of slot._resolvedValidators ?? []) {
+      const said = check({ stuff: it, raw: 'it' }, 'timekeeper', undefined as never, undefined as never);
+      if (said !== undefined) return said;
+    }
+    return undefined;
+  }
+  const called = <T extends Good>(make: () => T, name: string): T => {
+    const it = makeStuff(make);
+    it.setShortDescription(name);
+    return it;
+  };
+
+  it('each verb in its own words, of a mug and of a clock of the other kind', async () => {
+    const mug = called(() => new Good(), 'mug');
+    const glass = called(() => new Hourglass(), 'hourglass');
+    glass.setIntervalS(60);
+    const bell = called(() => new AlarmClock(), 'alarm clock');
+    expect(await refusal('timer', mug)).toBe("a mug doesn't count down");
+    expect(await refusal('timer', bell)).toBe("an alarm clock doesn't count down");
+    expect(await refusal('timer', glass)).toBeUndefined();
+    expect(await refusal('alarm', mug)).toBe('a mug has no alarm to set');
+    expect(await refusal('alarm', glass)).toBe(`${glass.getPresentation()} has no alarm to set`);
+    expect(await refusal('alarm', bell)).toBeUndefined();
+    expect(await refusal('stopwatch', glass)).toBe(`${glass.getPresentation()} isn't a stopwatch`);
   });
 });

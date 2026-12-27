@@ -124,10 +124,11 @@ const KNOWN_MIXINS = new Set<string>([
  * mixin carries its phrase as `static _mixinRefusal` beside its name,
  * and `MixinApi.refusalFor` reads the pair the same way at runtime.
  */
-function refusalFor(name: string): string | undefined {
+function refusalFor(name: string, verb: string): string | undefined {
   const pack = PACK_MIXINS.find((d) => d.name === name);
   if (pack?.refusal !== undefined) return pack.refusal;
-  return (MixinRefusals as Record<string, string | undefined>)[name];
+  const own = (MixinRefusals as Record<string, string | Record<string, string> | undefined>)[name];
+  return typeof own === "object" ? own[verb] : own;
 }
 
 /**
@@ -337,7 +338,7 @@ function main(): void {
   const phraseless = new Set<string>();
   for (const f of constrained) {
     for (const n of f.named) {
-      if (KNOWN_MIXINS.has(n) && refusalFor(n) === undefined) phraseless.add(n);
+      if (KNOWN_MIXINS.has(n) && refusalFor(n, f.verb) === undefined) phraseless.add(n);
     }
   }
   if (phraseless.size > 0) {

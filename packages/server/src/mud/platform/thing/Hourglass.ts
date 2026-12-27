@@ -6,10 +6,10 @@
  */
 
 import Good from '../../lib/stuff/Good';
-import { TimerMixin, type TimerEntry } from '../../lib/time/Timer';
+import { RemindingMixin, type Reminder, type ReminderKind } from '../../lib/time/Reminding';
 import type { FieldMeta } from '../../lib/mixin';
 
-const HourglassBase = TimerMixin(Good);
+const HourglassBase = RemindingMixin(Good);
 
 export default class Hourglass extends HourglassBase {
   static fieldMeta: FieldMeta = {
@@ -31,18 +31,21 @@ export default class Hourglass extends HourglassBase {
   }
 
   /** It answers for its own span, and no other. */
-  override canTime(spanS: number): boolean {
-    return spanS === this.intervalS;
+  override canKeep(kind: ReminderKind, spanS = this.intervalS): boolean {
+    return kind === 'span' && spanS === this.intervalS;
+  }
+
+  override keepsOnlyOne(): boolean {
+    return true;
   }
 
   /** The glass has one span in it, whatever was asked for. */
-  override startTimer(_spanS: number, label: string): TimerEntry {
-    this.timerEntries = [];
-    return super.startTimer(this.intervalS, label);
+  override remindIn(_spanS: number, label: string): Reminder<'span'> {
+    return super.remindIn(this.intervalS, label);
   }
 
   /** What it looks like, and whether the sand is falling. */
   override getLong(): string {
-    return this.timers().length === 0 ? super.getLong() : `${super.getLong()} The sand is running.`;
+    return this.reminders('span').length === 0 ? super.getLong() : `${super.getLong()} The sand is running.`;
   }
 }

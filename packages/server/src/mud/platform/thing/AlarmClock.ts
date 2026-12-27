@@ -5,13 +5,12 @@
  */
 
 import Good from '../../lib/stuff/Good';
-import { AlarmMixin, type AlarmEntry } from '../../lib/time/Alarm';
+import { RemindingMixin, type AnyReminder, type ReminderKind } from '../../lib/time/Reminding';
 import { MechanicalMovementMixin } from '../../lib/time/MechanicalMovement';
 import { ThermalMixin } from '../../lib/thermal/Thermal';
 import { CraftedMixin } from '../../lib/craft/Crafted';
 import { DurableMixin } from '../../lib/material/Durable';
 import { AudibleMixin } from '../../lib/perception/Audible';
-import type { Time } from '../../lib/time/Time';
 import type { FieldMeta } from '../../lib/mixin';
 import type { Stuff } from '../../lib/stuff/Stuff';
 import type { Container } from '../../lib/spatial/Container';
@@ -22,7 +21,7 @@ const AlarmClockBase = ThermalMixin(
     DurableMixin(
       CraftedMixin(
         AudibleMixin(
-          AlarmMixin(Good),
+          RemindingMixin(Good),
         ),
       ),
     ),
@@ -37,20 +36,30 @@ export default class AlarmClock extends AlarmClockBase {
   /** How loud the bell is, dB at the clock: over a shout, so that it wakes a sleeper. */
   public loudnessDb = 95;
 
+  /** An hour its bell is set for; it counts nothing down. */
+  override canKeep(kind: ReminderKind): boolean {
+    return kind === 'hour';
+  }
+
+  /** One bell, one hour: setting it again moves the hand. */
+  override keepsOnlyOne(): boolean {
+    return true;
+  }
+
   /** What the dial has counted: the hour it was set to, and all it has run since, right or wrong. */
-  override alarmClockS(): number {
+  override reminderClockS(): number {
     this.reconcileMainspring();
     return this.setTo * 60 + this.runSeconds + this.gainedSeconds;
   }
 
   /** At the pace it goes now; never, when the spring will run down first. */
   override gameSecondsUntil(dueS: number): number | null {
-    const waitS = (dueS - this.alarmClockS()) / this.rateNow();
+    const waitS = (dueS - this.reminderClockS()) / this.rateNow();
     return waitS > this.mainspringRemaining() ? null : waitS;
   }
 
   /** The bell, to whoever is in earshot of the clock. */
-  override goOff(_entry: AlarmEntry): boolean {
+  override goOff(_reminder: AnyReminder): boolean {
     const name = this.getShortDescription();
     this.emit({ db: this.loudnessDb, character: 'bell', description: `${GrammarApi.articleFor(name)} ${name} clangs` });
     return true;
@@ -58,33 +67,22 @@ export default class AlarmClock extends AlarmClockBase {
 
   override wind(): void {
     super.wind();
-    this.armAlarms();
+    this.settleReminders();
   }
 
   override setTime(minutes: number): void {
     super.setTime(minutes);
-    this.resetAlarms();
+    this.resetHours();
   }
 
   /** Set down somewhere, or back in the world after a restart: it waits for its hour again. */
   public onMoved(_from: (Stuff & Container) | null, _to: (Stuff & Container) | null): void {
-    this.armAlarms();
-  }
-
-  /** One bell, one hour: setting it again moves the hand. */
-  override setAlarm(at: Time, label: string, daily: boolean): AlarmEntry {
-    for (const was of this.alarms()) this.cancelAlarm(was.at.format());
-    return super.setAlarm(at, label, daily);
+    this.settleReminders();
   }
 
   /** What it looks like, what the dial reads, and what the bell is set for. */
   override getLong(): string {
-    const reading = this.currentReading();
-    const [set] = this.alarms();
-    return [
-      super.getLong(),
-      ...(reading === null ? [] : [`The dial reads ${reading.format()}.`]),
-      ...(set === undefined ? [] : [`It is set for ${set.at.format()}.`]),
-    ].join(' ');
+    const [set] = this.reminders('hour');
+    return set === undefined ? super.getLong() : `${super.getLong()} It is set for ${set.at.format()}.`;
   }
 }

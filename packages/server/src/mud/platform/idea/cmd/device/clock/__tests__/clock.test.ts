@@ -137,7 +137,7 @@ describe('`alarm`', () => {
     bad.beatError = 600;
     reach = [bad, good];
     await run(AlarmController, { time: '07:00' } as never);
-    expect([bad.alarms().length, good.alarms().length]).toEqual([0, 1]);
+    expect([bad.reminders('hour').length, good.reminders('hour').length]).toEqual([0, 1]);
   });
 });
 

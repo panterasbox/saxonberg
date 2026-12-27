@@ -78,9 +78,8 @@ import type { Lockable } from '../lib/boundary/Lockable';
 import type { Foldable } from '../lib/slot/Foldable';
 import type { Tearable } from '../lib/material/Tearable';
 import type { Timekeeping } from '../lib/time/Timekeeping';
-import type { Timer } from '../lib/time/Timer';
+import type { Reminding } from '../lib/time/Reminding';
 import type { Stopwatch } from '../lib/time/Stopwatch';
-import type { Alarm } from '../lib/time/Alarm';
 import type { CartesianCoordinates } from '../lib/place/CartesianCoordinates';
 import type { SphericalCoordinates } from '../lib/place/SphericalCoordinates';
 import type { AroundSaveHook } from '../lib/persistence/AroundSaveHook';
@@ -657,11 +656,15 @@ export class MixinApi {
    * kernel's {@link MixinRefusals} map answers for a kernel one. A
    * caller with neither should fall back to a usable generic sentence
    * rather than a placeholder — worse copy, never a broken verb.
+   *
+   * `verb` is the verb that wanted it, for a mixin whose sentence depends on
+   * what was asked of it.
    */
-  public static refusalFor(name: string): string | undefined {
+  public static refusalFor(name: string, verb?: string): string | undefined {
     const declared = MixinApi.#declaredMixins.get(name);
     if (declared?.refusal !== undefined) return declared.refusal;
-    return MixinRefusals[name as MixinName];
+    const own = MixinRefusals[name as MixinName];
+    return typeof own === 'object' ? own[verb ?? ''] : own;
   }
 
   /**
@@ -1421,22 +1424,16 @@ export class MixinApi {
     return this.hasMixin(obj, Mixins.Timekeeping);
   }
 
-  /** Counts a span down. */
+  /** Goes off when what it was asked for comes due: a span run down, or an hour. */
   @CallSecurity(SecurityPolicies.Public)
-  public static isTimer(obj: Stuff): obj is Stuff & Timer {
-    return this.hasMixin(obj, Mixins.Timer);
+  public static isReminding(obj: Stuff): obj is Stuff & Reminding {
+    return this.hasMixin(obj, Mixins.Reminding);
   }
 
   /** Counts up from a start. */
   @CallSecurity(SecurityPolicies.Public)
   public static isStopwatch(obj: Stuff): obj is Stuff & Stopwatch {
     return this.hasMixin(obj, Mixins.Stopwatch);
-  }
-
-  /** Goes off at an hour of the day. */
-  @CallSecurity(SecurityPolicies.Public)
-  public static isAlarm(obj: Stuff): obj is Stuff & Alarm {
-    return this.hasMixin(obj, Mixins.Alarm);
   }
 
   public static isCartesianCoordinates(obj: Stuff): obj is Stuff & CartesianCoordinates {

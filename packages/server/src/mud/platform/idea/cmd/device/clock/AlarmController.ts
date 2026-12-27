@@ -4,9 +4,8 @@
  */
 
 import type { CommandContext } from '../../../../../api/command';
-import { MixinApi } from '../../../../../api/mixin';
 import type { ReasonLine } from '../../../../../lib/command/CommandController';
-import type { AlarmEntry } from '../../../../../lib/time/Alarm';
+import type { Reminder } from '../../../../../lib/time/Reminding';
 import { TimekeeperControllerBase, type TimekeeperModel } from './TimekeeperControllerBase';
 
 interface AlarmModel extends TimekeeperModel {
@@ -19,20 +18,20 @@ interface AlarmModel extends TimekeeperModel {
 
 export default class AlarmController extends TimekeeperControllerBase<AlarmModel> {
   async execute(model: AlarmModel, context: CommandContext): Promise<void> {
-    const keepers = this.timekeepers(model, context, (it) => MixinApi.isAlarm(it));
+    const keepers = this.keepersOf('hour', model, context);
     const [keeper] = keepers;
     if (keeper === undefined) return this.nothingToKeepTimeWith(context);
     const typed = model.time;
     if (typed === undefined) {
-      const set = keepers.flatMap((k) => [...k.alarms()]);
+      const set = keepers.flatMap((k) => [...k.reminders('hour')]);
       return this.sayRows(context, set.length === 0 ? [{ reason: 'alarms-none', facts: {} }] : set.map((a) => this.line(a)));
     }
-    const asked = keeper.wakeAt(typed, model.label ?? '', model.every !== undefined);
+    const asked = keeper.remindAt(typed, model.label ?? '', model.every !== undefined);
     if (!asked.ok) return this.refuse(context, asked);
-    return this.sayRows(context, [this.line(asked.alarm)]);
+    return this.sayRows(context, [this.line(asked.reminder)]);
   }
 
-  private line(a: AlarmEntry): ReasonLine {
+  private line(a: Reminder<'hour'>): ReasonLine {
     return {
       reason: 'alarm-set',
       facts: { at: a.at.format(), ...(a.daily ? { daily: 'yes' } : {}), ...(a.label === '' ? {} : { label: a.label }) },

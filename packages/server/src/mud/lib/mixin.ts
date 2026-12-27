@@ -412,10 +412,10 @@ export const Mixins = {
   Timekeeping: 'TimekeepingMixin',
   // The windable/drifting clockwork inside a mechanical timepiece.
   MechanicalMovement: 'MechanicalMovementMixin',
-  // Measuring a span, and an hour to be told of: what times, beside what tells the time.
-  Timer: 'TimerMixin',
+  // Goes off when what it was asked for comes due: a span run down, an hour come round.
+  Reminding: 'RemindingMixin',
+  // Counts up from a start.
   Stopwatch: 'StopwatchMixin',
-  Alarm: 'AlarmMixin',
   AroundSaveHook: 'AroundSaveHookMixin',
   AroundDeleteHook: 'AroundDeleteHookMixin',
   HasInteractive: 'HasInteractiveMixin',
@@ -1134,8 +1134,11 @@ export type MixinName = typeof Mixins[keyof typeof Mixins];
  * The gate also *reports* the reverse — a phrase nothing requires — but
  * does not fail on it: dead copy is harmless, and it may be sitting
  * there for a constraint about to be written.
+ *
+ * ⭐ A capability more than one verb asks for, each wanting something else of
+ * it, says so by the verb: a map from the view's verb to its sentence.
  */
-export const MixinRefusals: Partial<Record<MixinName, string>> = {
+export const MixinRefusals: Partial<Record<MixinName, string | Readonly<Record<string, string>>>> = {
   OdorMixin: '{} has no smell of its own',
   OlfactoryMixin: '{} has no nose',
   PalateMixin: '{} has no palate',
@@ -1216,9 +1219,8 @@ export const MixinRefusals: Partial<Record<MixinName, string>> = {
   WaterSourceMixin: "{} can't read a water",
   WayIndexMixin: "{} doesn't know the ways",
   LockableMixin: "{} doesn't lock",
-  TimerMixin: "{} doesn't count down",
+  RemindingMixin: { timer: "{} doesn't count down", alarm: '{} has no alarm to set' },
   StopwatchMixin: "{} isn't a stopwatch",
-  AlarmMixin: "{} has no alarm to set",
   SwitchableMixin: "{} doesn't switch on and off",
   AetherHostMixin: "{} runs no apps",
   HasLineMixin: "{} has no line at the Exchange",
