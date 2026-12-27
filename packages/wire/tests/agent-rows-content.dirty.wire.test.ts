@@ -67,14 +67,6 @@ const byPath = (p: string): string => `StuffApi.findByTemplatePath('${p}')`;
 const at = (place: string, handle: string, committees: string[]): Promise<Session> =>
   Session.open(handle, { startLocation: place, wizard: true, committees });
 
-/** Advance the clock to the next `h`:00 — the animals are looked at by daylight. */
-async function advanceTo(h: number): Promise<void> {
-  const m = /(\d\d):\d\d/.exec(await founder.prose('testharness clock'));
-  if (!m) throw new Error('clock unreadable');
-  const by = (h - Number(m[1]) + 24) % 24 || 24;
-  await advanceWorldClock(`${by}h`);
-}
-
 beforeAll(async () => {
   founder = await Session.open('founder', { startLocation: BAR, wizard: true, committees: [LOUNGE] });
   // The testbed works takes nothing: hold its smith's stand open across this
@@ -83,7 +75,7 @@ beforeAll(async () => {
   expect((await founder.cmd('testharness setting employment.unpaidStandGameDays 60')).status).toBe('ok');
   // ⭐ Noon: the mule's yard and the frog's pool are outdoors, and at night
   // `look` there reads "pitch dark" — a true answer, and not this drive's.
-  await advanceTo(12);
+  await advanceToHour(12);
 }, 300_000);
 
 afterAll(async () => {
