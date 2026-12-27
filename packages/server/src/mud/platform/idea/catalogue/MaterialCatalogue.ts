@@ -19,7 +19,9 @@
  *       makeup, a face's coats) loads them through its restoring setter
  *       ({@link ensureCited}) — the act that wrote it held the rows;
  *   (d) **the roster** — the few reads that ask for every material (the
- *       wiki's listing, a pattern's metals) await {@link ensureRoster}.
+ *       wiki's listing, a pattern's metals) await {@link ensureRoster};
+ *   (e) **a word** — what somebody typed ({@link called}) finds the few rows
+ *       that go by it and loads those.
  *
  * The sync read is {@link need}: a non-empty path nothing loaded throws
  * `DocumentNotResidentError`, never "no material" ({@link peek} for a read
@@ -168,6 +170,16 @@ export default class MaterialCatalogue extends MaterialCatalogueBase {
     );
   }
 
+  /**
+   * ⭐ The materials `word` names, by a row's name or one of its keywords, one
+   * or several of it. It asks the store by the word (both are indexed) and
+   * loads only what answers, so it costs what it finds, and the write of a row
+   * is all that has to keep it current. ⚠ It never needs the roster.
+   */
+  public async called(word: string): Promise<Material[]> {
+    return this.stand(await Template.findByPathInfix(MATERIAL_INFIX, { called: singularsOf(word) }));
+  }
+
   /** Every authored material carrying `tag` (exact-string match). */
   public byTag(tag: string): Material[] {
     return this.roster().filter((m) => m.hasTag(tag));
@@ -190,8 +202,15 @@ export default class MaterialCatalogue extends MaterialCatalogueBase {
    * live). Returns the count stood.
    */
   public async warm(): Promise<number> {
-    const templates = await Template.findByPathInfix(MATERIAL_INFIX);
-    let stood = 0;
+    const stood = (await this.stand(await Template.findByPathInfix(MATERIAL_INFIX))).length;
+    MaterialCatalogue.#stood = true;
+    console.info(`MaterialCatalogue: ${stood} material singleton(s) live`);
+    return stood;
+  }
+
+  /** The materials among these rows, live. A row that will not stand is said, and left out. */
+  private async stand(templates: readonly Template[]): Promise<Material[]> {
+    const stood: Material[] = [];
     const isMaterial = new Map<string, boolean>();
     for (const tpl of templates) {
       if (tpl.abstract === true) continue; // a kind: never stood up (idea-rows D2.1)
@@ -200,14 +219,11 @@ export default class MaterialCatalogue extends MaterialCatalogueBase {
       }
       if (!isMaterial.get(tpl.class)) continue;
       try {
-        await StuffApi.singleton(tpl.path);
-        stood++;
+        stood.push(await StuffApi.singleton<Material>(tpl.path));
       } catch (err) {
         console.warn(`MaterialCatalogue: '${tpl.path}' failed to stand up:`, err);
       }
     }
-    MaterialCatalogue.#stood = true;
-    console.info(`MaterialCatalogue: ${stood} material singleton(s) live`);
     return stood;
   }
 
@@ -222,6 +238,22 @@ export default class MaterialCatalogue extends MaterialCatalogueBase {
       reason: 'MaterialCatalogue is a system singleton; never destructed',
     };
   }
+}
+
+/**
+ * `word`, and every word it could be more than one of: *olives* is *olive*,
+ * *cherries* is *cherry*, *loaves* is *loaf*. A form nothing is called finds nothing.
+ */
+function singularsOf(word: string): string[] {
+  const typed = word.trim().toLowerCase();
+  const ends: readonly (readonly [string, readonly string[]])[] = [
+    ['ves', ['f', 'fe']],
+    ['ies', ['y']],
+    ['es', ['']],
+    ['s', ['']],
+  ];
+  const ones = ends.flatMap(([many, one]) => (typed.endsWith(many) ? one.map((o) => typed.slice(0, -many.length) + o) : []));
+  return [typed, ...ones].filter((w) => w !== '');
 }
 
 /** Does `classPath` resolve to a class whose prototype chain includes `Material`? (The `ZoneApi.isFolderClass` precedent.) */

@@ -101,7 +101,7 @@ const settle = async (): Promise<void> => {
   await new Promise((r) => setImmediate(r));
 };
 const passes = async (gameS: number): Promise<void> => {
-  WorldClockApi._advanceForTesting(gameS * 1000);
+  WorldClockApi._advanceForTesting(WorldClockApi.toRealSeconds(gameS) * 1000);
   await settle();
 };
 const as = <T,>(who: Diner, fn: () => Promise<T>): Promise<T> => TestHarnessApi.actAs(who, fn);
@@ -122,7 +122,6 @@ beforeEach(async () => {
   installV1QuantityMarshallers();
   StuffApi.clearAll();
   WorldClockApi._resetForTesting();
-  WorldClockApi.setScale(1);
   SchedulerApi._clearAllForTesting();
   EventApi._clearAllForTesting();
   await standEvents();

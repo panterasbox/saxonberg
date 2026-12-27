@@ -5,7 +5,7 @@ extends: /stuff/idea/material/kind/grain
 data:
   name: rice
   keywords: [rice, grain]
-  appearance: "short tan grains, translucent when held to the light"
+  appearance: "plump tan grains, translucent when held to the light"
   density: 790
   waterAbsorptionCapacity: 30
   hardness: 25

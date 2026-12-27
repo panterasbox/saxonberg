@@ -70,3 +70,12 @@ indexes:
       process away from where it was caused. An existing duplicate makes
       this index creation throw E11000, which the outer catch logs without
       crashing: loud, admin-fixable, and at the right moment.
+  - keys: { data.name: 1 }
+    why: |
+      With `data.keywords`, what a word names (`Template.findByPathInfix`'s
+      `called`): a person typed the name of a food, and the few rows that go
+      by it are wanted out of thousands. Mongo answers the `$or` from the two
+      indexes; without either one it is a collection scan.
+  - keys: { data.keywords: 1 }
+    why: |
+      The other half of the read above (multikey: one entry a keyword).

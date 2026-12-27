@@ -4,7 +4,7 @@ extends: /stuff/idea/material/kind/flour
 data:
   name: rice flour
   keywords: [flour, rice, "rice flour"]
-  appearance: "white and very fine, squeaking when it is pinched"
+  appearance: "white and very fine, squeaking when it is rubbed"
   density: 600
   waterAbsorptionCapacity: 80
   smells: [{ aroma: /base-library/aromas/food/grain/flour, strength: 6 }]

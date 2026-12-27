@@ -1037,17 +1037,22 @@ export abstract class Template extends Document {
    * of {@link findDescendants}: a reference roster that lives under the
    * same branch in every pack is found by the branch, never by a list
    * of roots. `ignoreCase` matches the infix whatever its case (the CMS
-   * search's content arm, cms D2).
+   * search's content arm, cms D2). ⭐ `called` keeps only the rows whose OWN
+   * `name`, or one of whose own `keywords`, is one of these words: two
+   * indexed point reads, so it costs what it finds and not the branch, and a
+   * row's own write is what keeps it current. A name is never inherited, so
+   * no union with the rows that name a parent.
    */
   static async findByPathInfix(
     infix: string,
-    opts: { ignoreCase?: boolean } = {},
+    opts: { ignoreCase?: boolean; called?: readonly string[] } = {},
   ): Promise<Template[]> {
     const escaped = infix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const docs = (await PersistApi.find(
-      Template.collectionName,
-      { path: opts.ignoreCase === true ? { $regex: escaped, $options: 'i' } : { $regex: escaped } }
-    )) as DomainDoc[];
+    const words = opts.called === undefined ? null : { $in: [...opts.called] };
+    const docs = (await PersistApi.find(Template.collectionName, {
+      path: opts.ignoreCase === true ? { $regex: escaped, $options: 'i' } : { $regex: escaped },
+      ...(words ? { $or: [{ 'data.name': words }, { 'data.keywords': words }] } : {}),
+    })) as DomainDoc[];
     return Promise.all(docs.map((d) => Template._materialize(d)));
   }
 

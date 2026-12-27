@@ -135,8 +135,8 @@ function isWhat(food: Material, declared: string): boolean {
 
 /** The foods `word` names, by path; none for a word no food answers to. */
 async function foodsNamed(word: string): Promise<string[]> {
-  const foods = (await MaterialApi.all()).filter((m) => MixinApi.hasEdibility(m));
-  return foods.filter((m) => isWhat(m, word)).map((m) => m.getTemplatePath() ?? '');
+  const named = await MaterialApi.materials().called(word);
+  return named.flatMap((m) => (MixinApi.hasEdibility(m) && isWhat(m, word) ? [m.getTemplatePath()!] : [])).sort();
 }
 
 export function DietaryMixin<TBase extends MixinConstructor<Stuff & Palate>>(Base: TBase) {

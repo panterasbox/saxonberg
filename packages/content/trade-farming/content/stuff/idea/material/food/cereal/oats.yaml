@@ -5,7 +5,7 @@ extends: /stuff/idea/material/kind/grain
 data:
   name: oats
   keywords: [oats, oat, grain, groats]
-  appearance: "long pale grains, creased and a little furry"
+  appearance: "pale grains, each creased down one side and a little furry"
   density: 700
   waterAbsorptionCapacity: 35
   hardness: 10

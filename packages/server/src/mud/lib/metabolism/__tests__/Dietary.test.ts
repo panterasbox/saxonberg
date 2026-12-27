@@ -20,6 +20,7 @@ import SolidFood from '../../../platform/idea/material/SolidFood';
 import ElementalMetal from '../../../platform/idea/material/ElementalMetal';
 import Location from '../../place/Location';
 import { Recipe } from '../../craft/Recipe';
+import { Template } from '../../stuff/Template';
 import type Material from '../../material/Material';
 import type { Stuff } from '../../stuff/Stuff';
 import { CommandApi, type CommandContext, type CommandModel } from '../../../api/command';
@@ -114,6 +115,12 @@ beforeEach(() => {
     return m;
   }, '/test/diet/idea/material/iron');
   MaterialApi.standRosterForTesting();
+  // The store's answer to a word: the rows whose own name or keywords it is.
+  vi.spyOn(Template, 'findByPathInfix').mockImplementation(async (infix, opts = {}) =>
+    StuffApi.findByPathGlob<Material>(`/**${infix}**`)
+      .filter((m) => [m.getName(), ...m.getKeywords()].some((w) => opts.called?.includes(w)))
+      .map((m) => ({ path: m.getTemplatePath(), class: '/platform/idea/material/SolidFood' }) as unknown as Template),
+  );
   kitchen = makeStuffAtPath(() => new Location(), '/test/diet/place/kitchen');
   yard = makeStuffAtPath(() => new Location(), '/test/diet/place/yard');
   me = person('Wren', kitchen);

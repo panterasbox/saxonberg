@@ -4,7 +4,7 @@ extends: /stuff/idea/material/food/cake
 data:
   name: cookie
   keywords: [cookie, cookies]
-  appearance: a rough brown crumb, crisp at the edge
+  appearance: a rough brown crumb, crisp all round
   density: 600
   hardness: 4.5
   waterActivity: 0.5

@@ -48,12 +48,6 @@ export default class ManaOven extends ManaOvenBase {
     ]);
   }
 
-  public override async onCreate(context?: unknown): Promise<void> {
-    await super.onCreate(context);
-    this.installChargeReserve();
-    await this.armSupply();
-  }
-
   /** ⭐ Has it something to run on now? A cell in the bay answers for itself, whatever the line is doing. */
   private isSupplied(): boolean {
     if (this.getSupplyMode() !== 'cell') {
