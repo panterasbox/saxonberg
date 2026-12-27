@@ -601,11 +601,12 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
     hooved = await Session.open(hoovedName, { startLocation: SHED });
     open.push(hooved);
     expectOk(await wiz.cmd(`testharness species ${hooved.handle} ${SATYRUS}`));
-    expectOk(await hooved.cmd('get shoes'));
-    const wearing = squash(await (await hooved.cmd('wear shoes')).said());
+    // By their own word: a horseshoe lies here too, and answers to `shoes`.
+    expectOk(await hooved.cmd('get canvas'));
+    const wearing = squash(await (await hooved.cmd('wear canvas')).said());
     console.log(`17c: ${wearing}`);
     expect(wearing).toMatch(/canvas shoes was not cut for a body like yours — it will not go on\./);
-    expectOk(await hooved.cmd('drop shoes'));
+    expectOk(await hooved.cmd('drop canvas'));
     await hand(hooved, '/trade/tailoring/thing/measure-book');
     const tape = squash(await hooved.prose('measure figure'));
     console.log(`17c, the tape: ${tape}`);
@@ -655,7 +656,7 @@ suite('⭐⭐ steps 17a, 17b, 17c, and the hooves of 25 — a shod mare, and peo
     // …and the two who stand waiting are shod for whoever pays.
     for (const kind of ['satyr', 'centaur']) {
       // One who has gone off for a meal has another of the row stand in.
-      if ((await hooved.query(`"waiting ${kind}"`, { fields: 'ref' })).length === 0) expectOk(await wiz.cmd(`clone /world/testbed/agent/stand-in/${kind} --here`));
+      if (/don't see any/.test(await shape(hooved, `"waiting ${kind}"`))) expectOk(await wiz.cmd(`clone /world/testbed/agent/stand-in/${kind} --here`));
     }
     const satyr = squash(await hooved.prose('order shoeing for "waiting satyr"'));
     const centaur = squash(await hooved.prose('order shoeing for "waiting centaur"'));
@@ -838,7 +839,8 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
       expectOk(await s.cmd(`wind ${w}`));
       expectOk(await s.cmd(`adjust ${w} ${hhmm(await trueMinute())}`));
     }
-    // Out in the market, in warm air: a steel spring runs slow in it, by more than the beat is ever out.
+    // Out in the market, in warm air, where a steel spring runs slow: some 60 s in the day, where the beat
+    // (20 s either way) and the wrist (5 s) come to 25 at the most.
     for (const who of [s, other, buyer]) expectOk(await who.cmd('go market'));
     expectOk(await s.cmd('testharness air-pin 297'));
     await livingToHour(23, [s, other, buyer]);
@@ -855,7 +857,7 @@ suite('⭐⭐ steps 8, 23, 24, and 3 at night — a game day: boots to your foot
     };
     const [lever, verge] = [await gained('wristwatch'), await gained('pocketwatch')];
     console.log(`23: after a day: lever ${JSON.stringify(lever)}, verge ${JSON.stringify(verge)}`);
-    expect(lever.gainedS, 'warm, it has lost').toBeLessThan(-60);
+    expect(lever.gainedS, 'warm, it has lost').toBeLessThan(-30);
     for (const w of [lever, verge]) {
       expect(w.gainedS, 'it does not keep true time').not.toBe(0);
       expect(Math.abs(w.off - w.gainedS / 60), 'the dial is out by what the movement gained').toBeLessThanOrEqual(1.5);
