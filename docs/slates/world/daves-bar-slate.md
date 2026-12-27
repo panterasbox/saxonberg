@@ -1521,21 +1521,27 @@ drink, and **the busy night cannot happen**, since it is defined by orders waiti
 | 12 the count and the order | works: `house stock`, `house par`, the works board |
 | 13 the new kid | ⛔ missing: no trainer, no trainee, no list |
 
-**⭐⭐ Two builds, and the barback is the first (2026-12-27).** The owner, on a question about who covers a player who
-leaves an order waiting: *"if you're only ever a bar back why would someone else need to step in?"* A barback takes no
-orders; a staff bartender is always on the rail, and the customer is theirs. So **orders may stay instant for the first
-build.**
+**⭐⭐⭐ An order goes to a person, and that person makes it (2026-12-27) [DECIDED — the owner].** *"if the bartenders
+aren't really mixing drinks I think we need to fix that."* Staff and players alike: the hand on shift takes the order and
+builds the drink with the verbs that ship for making one by hand (a glass off the rack, ice, `pour`, `stir`, `strain`,
+`garnish`), the same lines a player types. *Mixing a drink is mixing a drink.* What follows from it:
 
-1. **The barback.** The work matters because the supplies are real: every drink uses a clean glass, ice and garnish. Done
-   well, the bartender never runs out; neglected, they stop and do it themselves (as `restocks` does today), so no
-   customer waits on a player.
-   - a **barback seat** at Dave's (none exists; the `cleaner` seat, hired on the spot, is the pattern);
-   - **ice that melts** in the bin;
-   - **garnish cut ahead** that is no good by the end of the night;
-   - **the bartender noticing** whether the bin and the tray were full when they reached for them.
-2. **The rail**, when a player is ready to move up: an order that waits for a hand, and what hangs on it (people in order,
-   the pour, cutting someone off, giving up and leaving, the busy night, the handoff). Its open question, who picks up an
-   order a player leaves waiting, belongs here.
+- **there is something to watch**, an act in full for whoever is focused on it;
+- **it takes time**, so a second order waits behind the first, and *busy* happens by itself for staff and players;
+- **the supplies matter**: they reach for the ice, and it is there or it is not.
+
+⛔ **Nobody covers for anybody [the owner]**, on a proposal that a coworker pick up an order a player leaves waiting: *"why
+would that ever happen?"* Whoever has the bar has it. Walk off and people stand there without a drink: they complain, or
+leave, or Dave comes out. That is the job done badly, and needs no safety net.
+
+**The build, in one piece:**
+1. **the order that waits for a hand**, and the staff's brain that makes the drink;
+2. **the barback**, who takes no orders and keeps the bartender supplied: a seat at Dave's (none exists; the `cleaner`
+   seat, hired on the spot, is the nearest pattern) · ice that melts in the bin · garnish cut ahead, no good by the end of
+   the night · the bartender noticing whether the bin and the tray were full.
+
+**After it:** cutting someone off, giving up and leaving, the handoff, the busy night, the new kid. ⚠ To settle on the
+way: how long a drink should take to make before watching it turns into waiting.
 
 **Resume at:** the barback's shift, start to finish.
 
