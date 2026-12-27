@@ -338,8 +338,8 @@ example an author adds; it ships in the testbed so `as` has something to choose.
   a bite.
 - **A meal is about three to five real minutes** for a full portion, and less for less.
 - **A bite feeds you exactly as well as the same food eaten slowly.**
-- **The place's setting is the default**; a table may state its own; with neither, *plain*. The game never picks a setting from
-  anyone's culture.
+- **The place's setting is the default**, from its house rules; with none, *plain*. The game never picks a setting from anyone's
+  culture. (A table stating its own was dropped at review, 2026-12-27: `as` already says it.)
 - **The cushions** rest you better than the ground and worse than a bed, seat anyone, and don't hold dirt while the game has no
   laundry at launch. Crumbs and pie do not stay on them; what lands on the table does, until Stew clears it.
 - **A lounge logout or login** reads as dozing off or waking. Elsewhere the lines are unchanged, and so is where you arrive.
@@ -505,6 +505,8 @@ and whether it is hot, in words.
 - **R22 · The bar can serve its menu** (owner, 2026-12-27): every bartender is good enough for the standard drinks, and Tolla for the mojito; a
   bartender on shift presses juice when it runs low, with nothing announced; *brakk* is on the bar's menu at 3 zorkmids; a finished glass is
   set on the bar, and others read *Wren sets a wine glass on the bar.*
+- **R23 · Any food, in a row** (owner, at review, 2026-12-27): any food may state a sensation or a pinch; any drinkable food freezes and thaws as
+  it was (*a block of frozen milk*, words to be read); a table's setting comes from the place's house rules, never the table.
 
 ## Lens pass
 
