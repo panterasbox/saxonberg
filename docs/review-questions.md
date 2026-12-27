@@ -163,6 +163,17 @@ unlocks the door and either uses force or calls the authorities … it's the wor
 as a real pattern we should follow"* — deleted, and the keeper's key, the constabulary and the player's own on-drop
 choice went to the bathroom slate.
 
+### R13. Does a surface that lists the world read what anyone has posted, or only the one place that ships today?
+
+For every page, card, board or summary that shows *the economy*, *the jobs*, *the offices*, *the calendar*, say what
+it reads and what puts a thing on it. It should show whatever anyone has posted, in the posting's own terms, with no
+line that names or assumes the one house, item or wage the launch content happens to have. Then describe it twice:
+with nothing posted, and with fifty houses posting. ⚠ A thin launch world makes the special case look like the design.
+*Evidence:* front page !927. Requirements drew *Play* as "Dave's Bar is buying supplies", read from the bar's own
+board. The owner, at the first look: *"this page is supposed to be built for our economy not some bespoke thing based
+on the very very small ammount of content we're launching the alpha with"* — three review rounds turned it into goods
+and gigs from any house.
+
 ## P — plan
 
 ### P1. Every new mixin, Api, class, hook, registry and document kind cites the ledger
@@ -600,6 +611,13 @@ false for three rounds), cleanliness (a prompt id read wrong for 19 runs),
 climate (blind to a locomotion refusal), cover (a refused `eval` answered
 ok), sugar (the glowcap hid a dark room).
 
+⭐ **And is every required step really driven, by a test that types its command?** When a step is mapped to a drive
+(this build's file or an older one), name the **test** that types the step's command and asserts its result, and read
+that test — never map a step to a file by its subject. Every older drive the map relies on runs on this branch
+**during the build**, not first at /finalize. *Evidence:* front page !927. Step 9 asked that `chat` post from a new
+player's phone and was mapped to `aether-devices`, which only ever types `dm` and had never been run on the branch;
+both came out in the last hour of /finalize, along with a step in that file that could not pass on master (#419).
+
 ### B3. Walk it in a browser — once, at code-complete, not first at /finalize
 The wire drive proves the flow; the browser walk proves a person can use it.
 It runs once, beside the blocking drive at code-complete — never per review
@@ -653,6 +671,12 @@ say what it does. Fix, re-screenshot, repeat. *Evidence:* forums !916 — the ow
 explained nothing, unlabeled buttons, a wall of statutes in the list, dead space and posts that ran together; three
 visual-pass rounds followed (*"you need to be running more posts with different bodies and click around … I dont
 want to have to ditch back into claude design for this"*).
+
+⭐ **Realistic means a running game, not a fresh one.** A reset world has nobody signed in, no office filled and
+nothing posted, so blocks that hide when empty are simply missing. Before the owner looks: fill the seats the screen
+names, post a notice, put orders and jobs on the boards — and show the fresh world as a second state, labeled.
+*Evidence:* front page !927. The owner's first look was a freshly reset world: *"there's no mention of the acting PM
+anywhere on this page … there's no release notes anywhere"*. Both blocks were built, and hidden.
 
 ### B9. Does the data sent with a line say more than the line does?
 
