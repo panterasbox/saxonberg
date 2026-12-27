@@ -269,15 +269,17 @@ export class AccessApi {
   }
 
   /**
-   * ⭐ **The homes somebody but their member may read something of**
-   * (sweep-2 K18) — each has a readers setting filed in it; every other home
-   * is its member's alone (and an inspecting seat's). It NARROWS where a
-   * reader's subjects are looked for; {@link mayRead} still decides each one.
-   * Gated to the subject logic: it says whose home has something shared.
+   * ⭐ **The homes `person` may read something of** (sweep-2 K18): their own,
+   * and every home with a readers setting filed in it — any other home is its
+   * member's alone, by the read rule itself. `null`: any home at all, for
+   * somebody with a moderating seat, who may be inspecting one. Nobody
+   * (`person` null) has none of their own. It NARROWS where a reader's
+   * subjects are looked for; {@link mayRead} still decides each one. Gated to
+   * the subject logic: it says whose home has something shared.
    */
   @CallSecurity(SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic'))
-  public static async homesWithReaders(): Promise<string[]> {
-    return asAuthorityQuery(() => logic().homesWithReaders());
+  public static async homesOpenTo(person: Stuff | null): Promise<string[] | null> {
+    return asAuthorityQuery(() => logic().homesOpenTo(person));
   }
 
   /**

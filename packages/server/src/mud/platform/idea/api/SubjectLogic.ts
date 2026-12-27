@@ -623,18 +623,16 @@ async function readableImpl(person?: Stuff): Promise<Subject[]> {
 
 /**
  * ⭐ Where a reader's subjects can lie (sweep-2 K18): on nobody's home
- * ground, in their own home, and in the homes with something shared in them.
- * Any other home is its member's alone, so none of its subjects is asked
- * about — ⚠ except for the system, and for somebody with a moderating seat,
- * who may be inspecting any home: they are asked about every subject there is.
+ * ground, and in the homes they may read something of (`homesOpenTo`). Any
+ * other home is its member's alone, so none of its subjects is asked about —
+ * ⚠ except for the system, and for somebody who may be inspecting any home:
+ * they are asked about every subject there is.
  */
 async function placesFor(person?: Stuff): Promise<string[]> {
   if (person === undefined && ExecutionContextApi.actingSystem() !== null) return [EVERY_SUBJECT];
   const acting: unknown = person ?? ExecutionContextApi.getActor();
-  if (!(acting instanceof Stuff)) return [NO_HOME, ...(await AccessApi.homesWithReaders())];
-  if (await ModerationApi.moderates(acting.stuffId)) return [EVERY_SUBJECT];
-  const home = ParcelApi.homePathFor(acting.getIdentityPath());
-  return [...new Set([NO_HOME, ...(home !== null ? [home] : []), ...(await AccessApi.homesWithReaders())])];
+  const homes = await AccessApi.homesOpenTo(acting instanceof Stuff ? acting : null);
+  return homes === null ? [EVERY_SUBJECT] : [NO_HOME, ...homes];
 }
 
 /**

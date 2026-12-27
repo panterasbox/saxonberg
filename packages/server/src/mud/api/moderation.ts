@@ -699,14 +699,13 @@ export class ModerationApi {
    * Does this body (by its own `stuffId`) hold any seat that may moderate —
    * an appointed seat whose position carries `moderates`, or a chair held
    * ex officio? What the line menu's **Moderate** item reads; every act is
-   * gated on the seat again. The subject logic asks it too: only somebody
-   * with a seat can be inspecting a home, so only they are asked about every
-   * home (sweep-2 K18).
+   * gated on the seat again. The access logic asks it too: only somebody
+   * with a seat can be inspecting a home (`AccessApi.homesOpenTo`).
    */
   @CallSecurity(
     SecurityPolicies.AnyOf(
       FromTheBodyItself,
-      SecurityPolicies.FromModule('/platform/idea/api/SubjectLogic#SubjectLogic'),
+      SecurityPolicies.FromModule('/platform/idea/api/AccessLogic#AccessLogic'),
     ),
   )
   public static moderates(bodyId: string): Promise<boolean> {
