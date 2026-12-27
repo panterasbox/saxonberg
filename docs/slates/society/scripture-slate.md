@@ -190,6 +190,46 @@ Every book breaks on something good: a law, freedom, a wise judge, a fine king. 
   before the Crossing; it is what happens to people who stop hearing each other. Nobody has to point it out.
 - **It opens the last book:** they have tried everything, and they follow her goats.
 
+## Book 6 — The Signing
+
+They have failed five times, and they know the sixth can fail too. Not a triumph.
+
+### The Page **[APPROVED 2026-12-27: the owner, "save it"]**
+
+> At the spring they put down their buckets, and nobody wanted to go back and start over the same way.
+>
+> So they told the old stories, all of them, and after each one they wrote down what it had cost them to learn.
+>
+> *Say what you couldn't carry.*
+> *If you see it, go.*
+> *Give your reasons.*
+> *Let no one keep the key.*
+> *If you know the path, say so.*
+>
+> The king's daughter had brought the key. She laid it on the ground, and nobody picked it up.
+>
+> "What happens," said a child, "if somebody signs it and doesn't mean it?"
+>
+> "Then it won't work," said the goatherd.
+>
+> "What stops them?"
+>
+> "Nothing."
+>
+> They thought about that for a long time. Then the king's daughter signed it, and after her the others, one by one. Two
+> families wouldn't. They filled their buckets and went over the hill, and nobody stopped them.
+>
+> It was getting light when a stranger came up the path, soaked through and shaking. They put a blanket around her. When
+> she could speak, she looked at the page.
+>
+> "Is that everybody?" she said.
+>
+> "No," said the goatherd, and held out the pen.
+
+- **Tropes:** *Tending the Stranger* · *Making an Acquaintance*. No new one: it pays off what the others opened.
+- **What decided it:** lens 7 (five lines, each with a story behind it: the whole faith on one page) · lens 4 (nothing
+  stops them, and they sign anyway) · lens 3 (**the stranger is the player**, and *The Names* opens with what she writes).
+
 ## The tropes the stories find
 
 | trope | from | pile |
