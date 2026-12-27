@@ -1,0 +1,12 @@
+# A pint of brakk, drawn as any beer is. ⭐ A line of its own and not `pint`'s *any
+# beer*: somebody who grew up on it, or came to like it here, asks for it by name.
+name: Brakk
+keywords: [brakk]
+discipline: bartending
+difficulty: easy
+inputSlots:
+- { slot: beer, category: brakk, minGrade: fair, measureL: 0.5 }
+toolCapabilities: [tap]
+outputApplication: bulk
+outputTemplate: /trade/hospitality/thing/serving-vessel/pint
+outputAppearance: a pint of near-black beer under a tan head

@@ -52,7 +52,7 @@ data:
     - "Kept the rail himself for years before there were staff to hand it to."
   competence:
     - { discipline: bartending, asserting: expert }
-    - { discipline: mixology, asserting: competent }
+    - { discipline: mixology, asserting: proficient }
     - { discipline: business-administration, asserting: competent }
   renown:
     - { asserting: familiar }

@@ -887,6 +887,10 @@ and walked out.
 - ⭐ **It walks by its own steps, not `goTo`**: a warren's rooms are clones of one row, so a route over the map
   cannot tell them apart. Every step is a `go`.
 
+⭐ **The bar's juice is `restocks`' too** (R22): a seat lent it with `presses: [{ juice, by, keepL }]` puts one fruit a
+beat through the press when what is behind the bar runs under `keepL`, and says nothing. The bartender's seat has it and
+nothing else of the back loop.
+
 ## `tidies` and the restroom errand (sanitation, 2026-12)
 
 - **`tidies`** (`lib/behavior/tidies.ts`) — a keeper's round over the places its seat keeps: it walks the configured

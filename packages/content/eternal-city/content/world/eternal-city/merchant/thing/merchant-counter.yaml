@@ -40,6 +40,7 @@ data:
     - { itemTemplatePath: /world/eternal-city/merchant/thing/wine-bottle/premium-white-wine, par: 4 }
     - { itemTemplatePath: /world/eternal-city/merchant/thing/keg/ale-keg, par: 4 }
     - { itemTemplatePath: /world/eternal-city/merchant/thing/keg/lager-keg, par: 4 }
+    - { itemTemplatePath: /world/eternal-city/merchant/thing/keg/brakk-keg, par: 2 }
   prices:
     /world/eternal-city/merchant/thing/spirit-bottle/gin: 10
     /world/eternal-city/merchant/thing/spirit-bottle/vodka: 10
@@ -65,3 +66,5 @@ data:
     /world/eternal-city/merchant/thing/wine-bottle/premium-white-wine: 8
     /world/eternal-city/merchant/thing/keg/ale-keg: 30
     /world/eternal-city/merchant/thing/keg/lager-keg: 30
+    # Roasted in the Hold and carried down: a fifth dearer than an ale.
+    /world/eternal-city/merchant/thing/keg/brakk-keg: 36

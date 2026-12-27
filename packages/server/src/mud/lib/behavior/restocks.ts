@@ -76,6 +76,11 @@
  * Not presence-gated and not ambient: the back loop runs unwatched, on
  * the authored cadence.
  *
+ * ⭐ **And the day's juice** (food-and-drink R22): any seat lent this brain with
+ * `presses: [{ juice, by, keepL }]` presses a fruit into the bottle when what is
+ * behind the bar runs under `keepL`, one a beat, and stands the bottle back on
+ * `shelf`. The bartender's seat has it with nothing else to do.
+ *
  * config: `{ shelf: string, rack?: string, bin?: string, cold?: string,
  * batch?: number, board?: string, bench?: string, reward?: number }` —
  * template paths of the fixtures in the keeper's own room (bottles and
@@ -94,6 +99,7 @@ import { MixinApi } from '../../api/mixin';
 import { StuffApi } from '../../api/stuff';
 import { EmploymentApi, type Business, type StockSheetLine, type SupplyCounter } from '../../api/employment';
 import { ContractApi } from '../../api/contract';
+import { CraftingApi } from '../../api/crafting';
 import { BankingApi } from '../../api/banking';
 import type { ConditionData } from '../employment/Condition';
 import type { CommandGiver } from '../command/CommandGiver';
@@ -152,6 +158,9 @@ export const brain = class {
     if (!MixinApi.isContainable(host)) return new Urgency("idle");
     const home = host.getContainer();
     if (!home || !MixinApi.isContainer(home)) return new Urgency("idle");
+    // No word of why: anybody watching sees them do it.
+    if (juiceToPress(ctx, home) !== null) return new Urgency('wanted');
+    if (!buysOrBusses(ctx)) return new Urgency('idle');
     const business = await businessHere(host as unknown as Stuff, home);
     if (!business) return new Urgency("idle");
     const keeper = host as unknown as Keeper;
@@ -192,6 +201,9 @@ export const brain = class {
       return;
     const home = keeper.getContainer();
     if (!home || !MixinApi.isContainer(home)) return;
+    const juice = juiceToPress(ctx, home);
+    if (juice !== null) return pressJuice(ctx, keeper, home, juice);
+    if (!buysOrBusses(ctx)) return;
 
     // The business she buys for HERE — the one operating where she stands.
     const business = await businessHere(keeper, home);
@@ -274,6 +286,59 @@ export const brain = class {
     }
   }
 } satisfies BrainStatics;
+
+/** One juice the seat keeps: its material tag, the command that presses a fruit into the bottle, and how much to keep. */
+interface Pressed {
+  juice: string;
+  by: string;
+  keepL: number;
+}
+
+/**
+ * ⭐ A juice behind the bar that has run low while there is fruit for it (food
+ * and drink, R22): the first of the seat's `presses`. The recipe says which
+ * fruit; with none on the shelf there is nothing to do about it.
+ */
+function juiceToPress(ctx: BrainContext, home: Stuff & Container): Pressed | null {
+  const presses = Array.isArray(ctx.config.presses) ? (ctx.config.presses as Partial<Pressed>[]) : [];
+  for (const { juice, by, keepL } of presses) {
+    if (typeof juice !== 'string' || typeof by !== 'string' || typeof keepL !== 'number') continue;
+    let litres = 0;
+    for (const t of home.getContents()) {
+      if (!MixinApi.isBulkable(t) || !t.hasInteriorBulk() || t.isBulkEmpty('interior')) continue;
+      if (t.getBulkMaterial('interior')?.hasTag(juice)) litres += t.getBulkAmount('interior').rawValue();
+    }
+    if (litres < keepL && hasFruitFor(by, home)) return { juice, by, keepL };
+  }
+  return null;
+}
+
+/** Is there a fruit in reach the recipe `by` presses? In a bag of them counts. */
+function hasFruitFor(by: string, home: Stuff & Container): boolean {
+  const recipe = CraftingApi.recipes().getRecipe(by.split(' ').pop() ?? '');
+  const fruit = recipe?.getInputSlots()[0]?.category;
+  if (!fruit) return false;
+  const isIt = (t: Stuff): boolean => MixinApi.isTangible(t) && t.getMaterial()?.hasTag(fruit) === true;
+  return home.getContents().some((t) => isIt(t) || (MixinApi.isContainer(t) && !t.isAgent() && t.getContents().some(isIt)));
+}
+
+/** One fruit through the press into the day's bottle, and the bottle back where it stands. */
+async function pressJuice(ctx: BrainContext, keeper: Keeper, home: Stuff & Container, { juice, by }: Pressed): Promise<void> {
+  // Typed as their own act: the maker of a thing is whoever is acting.
+  await keeper.executeCommand(by);
+  const shelfKw = fixtureKeyword(home, ctx.config.shelf);
+  for (const held of keeper.getContents() as Stuff[]) {
+    if (!shelfKw || !MixinApi.isBulkable(held) || !held.hasInteriorBulk()) continue;
+    if (held.getBulkMaterial('interior')?.hasTag(juice)) {
+      await keeper.forceCommand(`put #${held.stuffId} on ${CommandLineApi.word(shelfKw)}`);
+    }
+  }
+}
+
+/** Does this wiring keep the stock or bus the glasses, or only press the juice? */
+function buysOrBusses(ctx: BrainContext): boolean {
+  return typeof ctx.config.bench === 'string' || typeof ctx.config.rack === 'string';
+}
 
 /** The short lines of the sheet, read from the rail, grouped by supplier. */
 function shortBySupplier(business: Stuff & Business, keeper: Keeper): Map<string, StockSheetLine[]> {

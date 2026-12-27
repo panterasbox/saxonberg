@@ -149,12 +149,12 @@ describe("Dave's Bar — the rail is staged once, then bought (libations D14, fr
     });
   });
 
-  it("the menu offers every one of the 26 libation lines and the tasting flight, each priced — 3z a drink, 1z a coffee or soft drink (standing W11)", () => {
+  it("the menu offers every one of the 26 libation lines, brakk and the tasting flight, each priced — 3z a drink, 1z a coffee or soft drink (standing W11)", () => {
     const menu = loadLounge("thing/bar-menu.yaml").data ?? {};
     // Offered by PATH; priced by the recipe's word (the path's leaf).
     const offered = (menu.offeredRecipes as string[]).map((p) => p.slice(p.lastIndexOf("/") + 1));
     const prices = menu.prices as Record<string, number>;
-    expect(offered.length).toBe(27);
+    expect(offered.length).toBe(28);
     for (const id of offered) {
       expect(prices[id], id).toBe(id === "coffee" || id === "soft-drink" ? 1 : 3);
     }
@@ -266,10 +266,10 @@ describe("the Treasury's opening advance — Dave's Bar alone (money-sweep W10)"
     // every line at once (front-page D83), so it is a ceiling and not a cost.
     const lines = (bar.data?.parLines ?? []) as { level: number }[];
     const carriage = lines.length * 3;
-    // ⚠ The kitchen's nine made it 59, and the sum by the line passed the
+    // ⚠ The kitchen's nine and the keg of brakk made it 60, and the sum by the line passed the
     // advance (food-and-drink W18). What the house pays on its first day is the
     // three opening orders and one run, 57; the number is the owner's.
-    expect(carriage).toBe(177);
+    expect(carriage).toBe(180);
     expect(bar.data?.openingAdvance).toBe(170);
     expect(bar.data?.openingAdvance).toBeGreaterThanOrEqual(57);
   });

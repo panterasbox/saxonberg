@@ -44,6 +44,7 @@ import { PerceptionApi } from '../../api/perception';
 import type { Organization } from '../employment/Organization';
 import type { Position } from '../employment/Position';
 import { StuffApi } from '../../api/stuff';
+import { ContainmentApi } from '../../api/containment';
 import { MixinApi } from '../../api/mixin';
 import { ScheduleApi } from '../../api/schedule';
 import { WorldClockApi } from '../../api/worldclock';
@@ -1315,14 +1316,25 @@ export class NPC extends NPCBase {
     return self.expectedLiking(self.dishOf(food), taste.flavorOf(food)) > 0 ? 'taken' : 'refused';
   }
 
-  /** Set down what it was served in, if it is holding it. */
+  /** Set down what it was served in, if it is holding it: on the counter it is served at, else where it stands. */
   private async clearAway(thing: Stuff): Promise<void> {
     const self = this as unknown as Stuff;
     if (!MixinApi.isCommandGiver(self)) return;
     // Done with it, whatever is left in it: a melting cube, or more than they had room for.
     if (thing.isDestroyed() || !MixinApi.isBulkable(thing) || !MixinApi.isContainable(thing)) return;
     if (thing.getContainer()?.stuffId !== self.stuffId) return;
-    await self.forceCommand(`drop #${thing.stuffId}`);
+    // At a bar it goes on the bar, where whoever is behind it finds it.
+    const place = MixinApi.isContainable(self) ? self.getContainer() : null;
+    const counter = place?.getContents().find((x) => MixinApi.isAttendant(x) && MixinApi.isPlacing(x));
+    if (counter && MixinApi.isPlacing(counter)) {
+      const glass = thing.presentationPhrase().indefinite();
+      ContainmentApi.move(thing, counter);
+      if (thing.getPlacement()?.host === counter) {
+        if (MixinApi.isSoul(self)) self.emoteFree(`sets ${glass} on ${counter.presentationPhrase().definite()}.`);
+        return;
+      }
+    }
+    if (thing.getContainer()?.stuffId === self.stuffId) await self.forceCommand(`drop #${thing.stuffId}`);
   }
 
   /** A reconcile that could not finish, on this person's own diagnostics channel. */

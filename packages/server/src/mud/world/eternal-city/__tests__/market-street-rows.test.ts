@@ -50,7 +50,7 @@ const PRICE_LIST: Record<string, Record<string, number>> = {
     'wine-bottle/dry-vermouth': 7, 'wine-bottle/sweet-vermouth': 7, 'spirit-bottle/bitters': 8,
     'wine-bottle/red-wine': 5, 'wine-bottle/white-wine': 5, 'wine-bottle/sparkling-wine': 5,
     'wine-bottle/premium-red-wine': 8, 'wine-bottle/premium-white-wine': 8,
-    'keg/ale-keg': 30, 'keg/lager-keg': 30,
+    'keg/ale-keg': 30, 'keg/lager-keg': 30, 'keg/brakk-keg': 36,
   },
   greengrocer: {
     'produce-bag/limes': 2, 'produce-bag/lemons': 2, 'produce-bag/oranges': 2, 'produce-bag/grapefruit': 2,

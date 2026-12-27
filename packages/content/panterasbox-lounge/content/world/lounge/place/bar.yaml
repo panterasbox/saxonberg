@@ -214,6 +214,7 @@ data:
     - { template: /world/eternal-city/merchant/thing/wine-bottle/sparkling-wine, count: 4, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/merchant/thing/keg/ale-keg, count: 2, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/merchant/thing/keg/lager-keg, count: 3, on: /trade/hospitality/thing/back-bar }
+    - { template: /world/eternal-city/merchant/thing/keg/brakk-keg, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/grocer/thing/mixer-bottle/soda-water, count: 6, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/grocer/thing/mixer-bottle/tonic, count: 6, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/grocer/thing/mixer-bottle/ginger-beer, count: 4, on: /trade/hospitality/thing/back-bar }
@@ -224,6 +225,7 @@ data:
     - { template: /world/eternal-city/greengrocer/thing/produce-bag/limes, count: 2, on: /trade/hospitality/thing/back-bar }
     - { template: /trade/farming/thing/provision/lime, count: 8, on: /trade/hospitality/thing/back-bar }
     - { template: /world/lounge/thing/pressed-lime, on: /trade/hospitality/thing/back-bar }
+    - { template: /world/lounge/thing/pressed-lemon, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/greengrocer/thing/produce-bag/lemons, count: 3, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/greengrocer/thing/produce-bag/oranges, count: 3, on: /trade/hospitality/thing/back-bar }
     - { template: /world/eternal-city/greengrocer/thing/produce-bag/grapefruit, count: 3, on: /trade/hospitality/thing/back-bar }

@@ -24,7 +24,7 @@ data:
     - "Spent long seasons alone with a flock in the high country, reading."
   competence:
     - { discipline: bartending, asserting: competent }
-    - { discipline: mixology, asserting: competent }
+    - { discipline: mixology, asserting: proficient }
   behaviors:
     # Intrinsic auto-introduce: name themselves to newcomers so patrons
     # learn who they are (the NPC half of the auto-introduce feature).

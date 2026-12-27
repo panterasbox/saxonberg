@@ -54,6 +54,19 @@ data:
       # bartender gig either. just the runner — that's the only
       # player-filled job we're launching with"*).
       headcount: 5
+      duties:
+        # ⭐ The day's juice (requirements R22): whoever is on presses a lime or
+        # a lemon into the bottle when it runs low, so no sour is refused while
+        # there is fruit. The back loop's own brain, with only this to do.
+        - brain: /lib/behavior/restocks
+          as: juice
+          trigger: candidate
+          config:
+            shelf: /trade/hospitality/thing/back-bar
+            # Kept above ten drinks' worth; one fruit a beat.
+            presses:
+              - { juice: lime-juice, by: mix press-lime, keepL: 0.25 }
+              - { juice: lemon-juice, by: mix press-lemon, keepL: 0.25 }
     # ⭐⭐ The owner (owner, 2026-11-28): *"if dave's in the office then he's
     # on shift. that's his job is to sit in the office and make sure
     # everything is in order."* No wage, serves nothing. On shift he is in
@@ -454,6 +467,7 @@ data:
     - { category: sparkling, unit: L, level: 3, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/wine-bottle/sparkling-wine }
     - { category: ale, unit: L, level: 60, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/keg/ale-keg }
     - { category: lager, unit: L, level: 60, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/keg/lager-keg }
+    - { category: brakk, unit: L, level: 20, supplier: /world/eternal-city/merchant/idea/merchant, exemplar: /world/eternal-city/merchant/thing/keg/brakk-keg }
     - { category: soda-water, unit: L, level: 6, supplier: /world/eternal-city/grocer/idea/grocer, exemplar: /world/eternal-city/grocer/thing/mixer-bottle/soda-water }
     - { category: tonic, unit: L, level: 6, supplier: /world/eternal-city/grocer/idea/grocer, exemplar: /world/eternal-city/grocer/thing/mixer-bottle/tonic }
     - { category: ginger-beer, unit: L, level: 4, supplier: /world/eternal-city/grocer/idea/grocer, exemplar: /world/eternal-city/grocer/thing/mixer-bottle/ginger-beer }

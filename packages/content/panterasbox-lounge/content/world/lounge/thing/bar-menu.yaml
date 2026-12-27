@@ -5,7 +5,7 @@ data:
   shortDescription: chalkboard menu
   keywords: [board, menu, chalkboard]
   longDescription: A chalkboard propped behind the bar, cocktails listed in a tidy hand.
-  # The 26 lines of the libations menu (slate Part 9): the hospitality
+  # The 26 lines of the libations menu, brakk beside the pint, and the flight (slate Part 9): the hospitality
   # trade's 20 cocktails + coffee, and the pint / glass-of-wine / soft-drink
   # lines each serving trade ships with its stub. Every one consumes real
   # matter off the rail the keeper bought.
@@ -32,6 +32,7 @@ data:
     - /trade/hospitality/recipes/aperol-spritz
     - /trade/hospitality/recipes/coffee
     - /trade/brewing/recipes/pint
+    - /trade/brewing/recipes/brakk
     - /trade/winemaking/recipes/glass-of-red
     - /trade/winemaking/recipes/glass-of-white
     - /trade/winemaking/recipes/glass-of-sparkling
@@ -65,6 +66,7 @@ data:
     aperol-spritz: 3
     coffee: 1
     pint: 3
+    brakk: 3
     glass-of-red: 3
     glass-of-white: 3
     glass-of-sparkling: 3

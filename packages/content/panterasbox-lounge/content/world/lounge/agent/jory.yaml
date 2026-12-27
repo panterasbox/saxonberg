@@ -25,7 +25,7 @@ data:
     - "Grew up on the boats at Gullwater, where everyone has a deal going."
   competence:
     - { discipline: bartending, asserting: competent }
-    - { discipline: mixology, asserting: competent }
+    - { discipline: mixology, asserting: proficient }
   behaviors:
     # ⭐ Off shift, a regular here on Friday evenings before his close.
     - brain: /lib/behavior/frequents

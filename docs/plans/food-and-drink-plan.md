@@ -2603,6 +2603,61 @@ in turn; the restroom first; out of flour), `lint:roster-stations`, `lint:menu-s
 `lint:counters`, `lint:authored-prose`. *Depends on:* W6, W7, W13, W16; front-page merged; sweep-2 for D67.
 *Commit:* `feat(lounge): the kitchen, Stew's second seat, free pizza; the cushioned floor and the brass table`.
 
+**W18 done (2026-12-27).** Free pizza walks into any lounge room with somebody in it; the floor is cushions; the bar can serve its menu.
+
+*What changed, against D41–D45, D65, D66:*
+- ⚠ **D42 had the craft wrong.** `CraftingApi.craft` finds its maker through the acting author, and a brain has none outside a command, so it
+  answered `no-maker` every time (only the world showed it). `caters` types the trade's own command instead: a dish is `{ recipe, by }`
+  (`by: cook pizza with olives`). So the room sees the shipped *cooks a red pizza*, and Stew must be able: his dossier has baking *proficient*,
+  cooking *competent*.
+- **`nextDish(dishes, room, served)`** as D43a has it. The bands are `critical` with a pie in hand, `pressing` when one is owed; D44's `wanted` for
+  both would have tied, and a tie goes to whoever has the body, so no pie would ever have come.
+- ⭐ **The restroom first, and not for ever**: past its rule he stands aside, and after a game hour of that one pie goes out. A stain no wash
+  lifts would have starved the lounge.
+- **He walks by the live ways, not `goTo`**: lounge rooms are clones of one row and a route cannot tell them apart. `tidies` had no way out of
+  the kitchen or of a room off the lounge; it takes the one there is now.
+- **The pantry**: dough and sauce are made first, the dough leavened from the crock; what is under a making's worth he fetches off the back-bar,
+  so the par sheet sees it go. What has turned and the paper it came in go in the bin (a `Midden` with `takesScraps`).
+- **Three more shelf lines than the plan's six**: garlic, oregano and salt, 1 zorkmid each. The white pie and the sauce want them.
+- **`ManaOven`** as re-planned; `fireLook()` is the one new hook, on `Burner`, so a heat with no fire does not talk about a flame.
+- **The floor**: `covering`, `shedsSoil` on `FloorMixin`; `restRead` reads a floor only where it rests better or worse than the ground does.
+- **The waterskin**: `toAnyone: true` on a trade-only counter's line.
+- ⭐ **A lounge room that closes** moves what is loose in it to the first room. It destroyed it, and Stew standing there with a pie would have
+  gone with it.
+- **R22**: five bartenders *proficient*, Tolla *expert*; `restocks` presses juice on any seat lent it with `presses:` (one fruit a beat, kept above
+  a quarter liter); `brakk` is a recipe, a keg at 36 on Market Street, a par line, 3 on the menu; `AttendancePoint` takes things on it, and
+  `NPC` sets a finished glass there.
+
+*Decided, and by what:* the seat's station is the kitchen, its wage never drawn (one record a house, the cleaner's); an hour of standing aside, half an
+hour before he looks again for flour, a day before a pie is stale (grain, all rows); a pie is owed by a person who could eat, so a made body alone in a
+room gets none; the bar's description gained the way to the kitchen; brakk a fifth dearer than ale for the road; Tolla's own glass is brakk now, as
+daves-bar-slate has it.
+
+*Hungry bar staff* (from W14): ⚠ **the kitchen cannot be their answer.** The shipped rule only looks at what a board sells, and a pie is on none. They still go
+to find something to eat and find nothing. Proposed: a pie standing where they work is food to them, → the lead.
+
+*Seen* (own port, three clean boots; the second room opened with `setThresholds`, a fresh stranger throughout, nothing staged but the clock and what I carried off):
+```
+(in the kitchen)   Stew walks in from the west. ⏎ Steward 6 works a dough in a dough trough. ⏎ Steward 6 pours from a crock of yeast into a dough trough. ⏎ Steward 6 cooks a tomato sauce. ⏎ Steward 6 cooks a red pizza. ⏎ Stew walks west.
+(in the lounge)    Stew walks in from the north. ⏎ Steward 6 sets a red pizza down on the low brass table. "Mind. It is hot."
+> sit             You sit down on the cushions.              > cut pizza    You pull the pizza apart into eight ragged slices.
+> eat pizza       You settle in with a slice of red pizza. ⏎ It tastes clearly salty, clearly umami, scalding, and rich. It is delicious.        (the room) a human sits down to a slice of red pizza.
+(two rooms)        … sets a red pizza with olives down …        (next door) Stew walks in from the west. ⏎ … sets a white pizza down …
+(the flour carried off, and a day on)      Stew walks in from below. ⏎ Steward 6 picks up a red pizza with olives. ⏎ Stew walks north.        (and in two and a half minutes more: no pie, not a word)
+(signed out standing, nine hours)          You slept all right.
+> look oven       … There is no fire in it, only heat.              (the kitchen at one in the morning reads as by day)
+> buy waterskin   The register rings. You buy a goatskin waterskin for 3 zorkmids.              > buy sugar    … TRADE ONLY.
+> order brakk     a pint glass is set down in front of you. (3 zorkmids)              > taste    It tastes strongly bitter and barely sweet. It smells clearly of bread. You like it.
+> order whiskey-sour    (Wren, on the night)    a rocks glass is set down in front of you.
+(the lemon juice poured down to 170 ml)    Wren Harrowtide mixes a juice bottle. ⏎ Wren Harrowtide puts a juice bottle on the back-bar.      (three times, to 250)
+> put wine glass on bar    You put a wine glass on the bar.              (hers, handed to her)    Wren Harrowtide sets a wine glass on the bar.
+```
+*Only the world showed:* no maker for a brain's craft; the dough never leavened nor recognized as dough; a last tomato that kept him from fetching more; the bar
+itself missing from the room, five meters long in a four-meter cell. ⚠ A prop too big for its room is left out and nothing says so (shipped).
+
+*For W19:* steps 32–35 can be driven in the lounge: `setThresholds({ budThreshold: 1, mergeWatermark: 0 })` on the warren opens a second room for a
+second person. Stew unwatched thinks every two real minutes, so a pie takes one to four. A stranger reads *Steward 6* where a friend reads *Stew*.
+
 **W19 — the drive, the walk, code-complete.** `packages/wire/tests/food-and-drink.dirty.wire.test.ts` (the 36
 blocking steps), the soak drives for S1–S5, `e2e/tests/food-and-drink-walk.spec.ts`, B2 (each checkpoint made to
 fail once), B8 (the meal's activity line, the dish's inspection card and the lounge at a wide window, a laptop and a
@@ -2634,7 +2689,8 @@ No wave has a measured time yet; each finished wave adds its real cost here.
 | ~~W14 + W15~~ | done | about 2 h 10 min, of the 3 given | measured together, on a box at load 4–17 with two siblings: reading in 20 min, both waves written in 30; the census 1 min 37 s; server `tsc` 4 min 21 s, 5 min 24 s and 5 min 32 s; seven boots, 5 min on the kept database and 6 to 7 after `reset:db`, one of 16 beside `test:near`; a day's clock jump 90 s to 2 min; `test:near` scoped to the two 31 min for 735 server files (two reds: the count of collections, mended, and `check-soak-drives`, known); eight packs' vitest 8 min; about 90 lint gates 25 min. ⚠ A red server run ends `test:near` before the packs: run them by hand. What cost most was the world, and it was worth it: nobody raised, nobody able to pay, no maker for an NPC's order, a glass never quite empty |
 | ~~W16~~ | done | about 3 h, of the 3 h 15 min given | measured, on a box at load 5–24 with two or three siblings booting: reading in 10 min; the code, its tests and the docs 45 min; server `tsc` five times, 3 min 20 s to 12 min 30 s, and once waiting for a sibling's; three boots, 7 min 24 s after `reset:db`, 7 min 34 s, and one of 15 min that passed the runner's 900 s while the world came up (`WIRE_REUSE=1` attached to it); `test:near` scoped to the wave 21 min 30 s for 740 server files (two reds: a census of ferments W12 had broken, mended, and `check-soak-drives`, known); thirteen packs' vitest 16 min; 45 lint gates 14 min. The world earned its boots: `offer` that nobody could type, the line said in the next room, a stranger's name given away |
 | ~~W17~~ | done | about 1 h 45 min, of the 2 h 30 min given | measured, on a box at load 2–14: reading in 10 min; the code, its tests and the docs 40 min; server `tsc` three times, 3 to 4 min each; three boots, 7 min after `reset:db` and 5 min 25 s on the kept database; `test:near` scoped to the wave 22 min 45 s for 686 server files beside the lints (two reds: `check-soak-drives`, known, and `check-subcommand-words`, the ceiling above); 51 lint gates about 21 min beside it; eleven packs' vitest about 5 min. The world earned its boots again: a verb no player had, a table stripped to lay its twin, a chair laid for six. ⚠ A test that reads `packages/content` with `readdirSync(…, { recursive: true })` walks into `node_modules` and never ends: go pack by pack, `<pack>/content` |
-| W18–W19 | in order; W18 also on front-page (!927, open) and sweep-2 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
+| ~~W18~~ | done | about 3 h 5 min, R22 among it, of the 3 h 45 min given: measured, on a box at load 2–18: reading in 15 min; the code and rows 45 min, the ratchets 25 of it; server `tsc` four times, 3 to 5 min; three boots after `reset:db`, 8 min, 5 min 30 s and about 4; `test:near` scoped to the wave 23 min (three reds: a pinned count this wave lowered, mended, and `check-soak-drives` and `check-subcommand-words`, known); 60 lint gates in batches. The world took an hour and found every real defect: a cook with no maker, dough it did not know for dough, the bar missing from its own room. ⚠ `reload <brain>` goes live only once its type-check line is printed; ⚠ a clock jump over a game day is refused in a dirty drive: take it in two |
+| W19 | W18 | unknown | W0 50 min, W1 80 min, W2 125 min, W3 85 min, W4 below |
 | blocking drive, 36 steps | W19 | unknown | first run sets it |
 | walk · `lint:family` · full suite | drive green | 15 · 10 · 15–30 min | last build's runs |
 

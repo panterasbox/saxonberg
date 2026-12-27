@@ -25,8 +25,8 @@ data:
   upbringing:
     culture: /culture/ninefold-hold/cultures/ninefold-hold
     locality: /address/ninefold-hold
-  # Her Saturday glass is a beer, taken slowly at the end of the rail.
-  favorites: [/trade/brewing/recipes/pint]
+  # Her Saturday glass is the Hold's own beer, taken slowly at the end of the rail.
+  favorites: [/trade/brewing/recipes/brakk]
   # Her own traits, over the dwarf's seed and Ninefold's (daves-bar-slate
   # § 7): strongly honest and fair, a count she made herself over any
   # assurance; shy and slightly aloof, warm only inside her circle.
@@ -50,7 +50,7 @@ data:
     - "Has tended bar longer than Dave has been alive."
   competence:
     - { discipline: bartending, asserting: proficient }
-    - { discipline: mixology, asserting: proficient }
+    - { discipline: mixology, asserting: expert }
     - { discipline: business-administration, asserting: competent }
   # Her work clothes (daves-bar-slate § 8): over the person kind's, the
   # shirt and shoes replaced by her own, a waistcoat and an apron added.
