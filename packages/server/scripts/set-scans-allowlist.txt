@@ -378,12 +378,5 @@ M3 | packages/server/src/mud/platform/idea/registry/WikiRegistry.ts | WikiRegist
 M4 | packages/server/src/mud/platform/idea/registry/WikiRegistry.ts | WikiRegistry.onDestruct | for-of composersWatch | LEGIT | census gap g3: teardown
 D4 | packages/server/src/mud/platform/idea/registry/WikiRegistry.ts | embedFor | DocumentApi.list | sweep-5 | forums !916, listed sweep-5 by the owner 2026-12-25 ("yes to all four recommendations"): an embed's listed documents
 M2 | packages/server/src/mud/platform/idea/registry/WorldClockRegistry.ts | WorldClockRegistry._resetForTesting | schedules.values() | LEGIT | test reset
-M2 | packages/server/src/mud/platform/idea/registry/WorldClockRegistry.ts | WorldClockRegistry.cancelAllForScope | schedules.values() | sweep-2 | census WARM; plan K/Q table; keep: index schedules by birthScope
-M2 | packages/server/src/mud/platform/idea/registry/WorldClockRegistry.ts | WorldClockRegistry.cancelByHost | schedules.values() | sweep-2 | census WARM; plan K/Q table; keep: index schedules by host
-M2 | packages/server/src/mud/platform/idea/registry/WorldClockRegistry.ts | WorldClockRegistry.cancelByTag | schedules.values() | sweep-2 | census WARM; plan K/Q table; keep: index schedules by (tag, host)
-M2 | packages/server/src/mud/platform/idea/registry/WorldClockRegistry.ts | WorldClockRegistry.drainDue | schedules.values() | sweep-5 | bounded (census FINE): admin-only; rescans per drained step
-M2 | packages/server/src/mud/platform/idea/registry/WorldClockRegistry.ts | WorldClockRegistry.earliestDeadline | schedules.values() | sweep-2 | census HOT (per-event:every schedule register/cancel/fire (rearmHeartbeat)); keep: min-heap keyed by nextFireAtS
-M2 | packages/server/src/mud/platform/idea/registry/WorldClockRegistry.ts | WorldClockRegistry.onHeartbeat | schedules.values() | sweep-2 | census HOT (per-tick:world-clock heartbeat); keep: priority queue by nextFireAtS
-M2 | packages/server/src/mud/platform/idea/registry/WorldClockRegistry.ts | WorldClockRegistry.rebaseHost | schedules.values() | sweep-2 | census WARM; plan K/Q table; keep: index schedules by host
 M1b | packages/server/src/mud/platform/thing/HireBook.ts | HireBook.hiresOut | findAllByTemplatePath | sweep-5 | bounded (census FINE): scans live boats of its kinds; few boats
 D4 | packages/server/src/mud/platform/thing/RegisterBook.ts | RegisterBook.currentPage | DocumentApi.list | sweep-5 | census WARM; keep: sorted ranged query with limit LINES_PER_PAGE
